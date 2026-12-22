@@ -47,7 +47,7 @@
     <string name="automations_stale">このリクエストはすでに回答済みか、内容が変わりました。実行を開いて、現在の内容を確認してください。</string>
     <string name="automations_problem_needs_trust">まだ信頼されていません。先に %1$s でオートメーションを開いて信頼してください。</string>
     <string name="automations_problem_model">モデルに接続できません。</string>
-    <string name="automations_problem_mcp">オートメーションに必要な接続が確立されていません。</string>
+    <string name="automations_problem_mcp">オートメーションに必要なコネクタが接続されていません。</string>
     <string name="automations_problem_script">このコマンドは無人実行では許可されていません。%1$s で許可してください。</string>
     <string name="automations_problem_folder">オートメーションが監視しているフォルダが見つからないか、読み取れません。</string>
     <string name="automations_problem_busy">スキップ：前回の実行がまだ続いていました。</string>

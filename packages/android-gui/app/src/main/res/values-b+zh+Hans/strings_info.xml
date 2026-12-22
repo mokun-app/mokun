@@ -43,7 +43,7 @@
     <string name="info_tools_builtin_note">在此聊天中始终可用——无需启用。</string>
     <string name="info_connectors">连接器</string>
     <string name="info_connectors_enabled_for">已为 %1$s 启用</string>
-    <string name="info_connectors_empty">没有连接器。请在 %1$s 上的 Mokun App 中添加。</string>
+    <string name="info_connectors_empty">没有连接器。请在 %1$s 上的 Mokun 应用中添加。</string>
     <string name="info_turns">轮次 %1$d</string>
     <string name="info_running_count">%1$d 个运行中</string>
     <string name="info_todo_done">已完成</string>
@@ -57,6 +57,6 @@
     <string name="info_tools_builtin">内置</string>
     <string name="info_connector_bundled">内置</string>
     <string name="info_connectors_none">没有连接器</string>
-    <string name="info_connectors_none_message">请在 %1$s 上的 Mokun App 中添加连接器。它们会显示在这里，可按项目启用。</string>
+    <string name="info_connectors_none_message">请在 %1$s 上的 Mokun 应用中添加连接器。它们会显示在这里，可按项目启用。</string>
     <string name="info_connectors_note">这些连接器在你的 %1$s 上运行。这里只显示在 %1$s 的设置中启用的连接器，且只有你打开的连接器才能在此项目的聊天中调用。</string>
 </resources>

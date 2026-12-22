@@ -13,7 +13,7 @@
     <string name="report_privacy_url">https://mokun.app/app-privacy.html</string>
     <string name="report_send">Enviar</string>
     <string name="report_sending">Enviando…</string>
-    <string name="report_offline">No se ha enviado. Comprueba tu conexión a internet e inténtalo de nuevo.</string>
+    <string name="report_offline">No se envió. Comprueba tu conexión a internet e inténtalo de nuevo.</string>
     <string name="report_refused">Ahora no se puede denunciar. Inténtalo más tarde.</string>
     <string name="report_received">Denuncia recibida</string>
     <string name="report_no_reply">Gracias. Las denuncias no llevan remitente, así que no recibirás respuesta.</string>

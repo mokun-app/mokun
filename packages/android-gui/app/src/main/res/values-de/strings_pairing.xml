@@ -7,7 +7,7 @@
     <string name="pair_link_expired">Dieser Kopplungslink ist abgelaufen. Erstelle auf dem Computer einen neuen.</string>
     <string name="pair_confirm_action">Koppeln</string>
     <string name="pair_working">Wird gekoppelt…</string>
-    <string name="pair_keystore_refused">Der Kopplungsschlüssel ließ sich auf diesem Telefon nicht speichern. Es wurde nichts hinzugefügt.</string>
+    <string name="pair_keystore_refused">Der Kopplungsschlüssel ließ sich auf diesem Smartphone nicht speichern. Es wurde nichts hinzugefügt.</string>
     <string name="pair_failed_expired">Dieser Kopplungscode ist abgelaufen.</string>
     <string name="pair_failed_rejected">Der Computer hat diesen Code abgelehnt. Vielleicht wurde er schon benutzt.</string>
     <string name="pair_failed_locked">Von dieser Adresse wurden zu viele falsche Codes versucht.</string>
@@ -17,12 +17,12 @@
     <string name="pair_failed_unreadable">Der Computer hat in einer Form geantwortet, die diese App nicht versteht.</string>
     <string name="pair_next_new_code">Erstelle auf dem Computer einen neuen Code und scanne ihn.</string>
     <string name="pair_next_wait">Warte ein paar Minuten und versuche es dann erneut.</string>
-    <string name="pair_next_same_network">Prüfe, ob Telefon und Computer im selben Netzwerk sind.</string>
+    <string name="pair_next_same_network">Prüfe, ob Smartphone und Computer im selben Netzwerk sind.</string>
     <string name="pair_next_allow_local">Erlaube den Zugriff auf das lokale Netzwerk in den Systemeinstellungen und versuche es erneut.</string>
     <string name="pair_next_update">Aktualisiere Mokun auf deinem Computer und versuche es erneut.</string>
     <string name="localnet_title">Lokales Netzwerk</string>
     <string name="localnet_why">Mokun muss deinen Computer in deinem Heim- oder Büronetzwerk erreichen. Das System fragt einmal nach.</string>
-    <string name="localnet_denied">Der Zugriff auf das lokale Netzwerk ist für Mokun aus. Schalte ihn in den Systemeinstellungen ein und komm dann zurück.</string>
+    <string name="localnet_denied">Der Zugriff auf das lokale Netzwerk ist für Mokun aus. Schalte ihn in den Systemeinstellungen ein und komme dann zurück.</string>
     <string name="localnet_allow">Erlauben</string>
     <string name="localnet_check_again">Erneut prüfen</string>
     <string name="scan_camera_why">Mokun nutzt die Kamera nur, um den Kopplungscode zu lesen.</string>
@@ -35,5 +35,5 @@
     <string name="pair_address">Adresse</string>
     <string name="pair_fingerprint">Fingerabdruck</string>
     <string name="pair_different_link">Anderen Link verwenden</string>
-    <string name="pair_footer">Die Mokun-App auf deinem Computer zeigt einen einmaligen Kopplungscode. Er läuft nach wenigen Minuten ab und gilt für ein Telefon.</string>
+    <string name="pair_footer">Die Mokun-App auf deinem Computer zeigt einen einmaligen Kopplungscode. Er läuft nach wenigen Minuten ab und gilt für ein Smartphone.</string>
 </resources>

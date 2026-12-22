@@ -6,13 +6,13 @@
     <string name="asks_close">Schließen</string>
     <string name="asks_skip">Überspringen</string>
     <string name="asks_run_for_real">Echt ausführen</string>
-    <string name="asks_dry_run_hint">Mokun prüft, was dieses Tool tun würde. Erlaube es, um es echt auszuführen, oder überspring es.</string>
+    <string name="asks_dry_run_hint">Mokun prüft, was dieses Tool tun würde. Erlaube es, um es echt auszuführen, oder überspringe es.</string>
     <string name="asks_refused_note">Mokun führt das nicht aus.</string>
     <string name="asks_not_remembered_note">Das lässt sich nicht merken – du wirst jedes Mal gefragt.</string>
     <string name="asks_agent_purpose">Agent: %1$s</string>
     <string name="asks_remember_menu">Diese Antwort merken</string>
     <string name="asks_unknown_title">Anfrage nicht erkannt</string>
-    <string name="asks_unknown_note">Das Handy kann sie nicht lesen und deshalb hier nicht erlauben. Beantworte sie an deinem %1$s.</string>
+    <string name="asks_unknown_note">Dieses Smartphone kann sie nicht lesen und deshalb hier nicht erlauben. Beantworte sie an deinem %1$s.</string>
     <string name="asks_offline">Keine Verbindung zu deinem %1$s. Du kannst antworten, sobald sie wieder steht.</string>
     <string name="asks_notice_answered_elsewhere">Auf deinem %1$s schon beantwortet.</string>
     <string name="asks_notice_allowed_once">Die Regel ließ sich nicht speichern – einmal erlaubt.</string>

@@ -15,7 +15,7 @@
         <item quantity="many">%1$d pestañas</item>
         <item quantity="other">%1$d pestañas</item>
     </plurals>
-    <string name="browser_crashed">Esta pestaña se ha cerrado inesperadamente.</string>
+    <string name="browser_crashed">Esta pestaña se cerró inesperadamente.</string>
     <string name="browser_load_failed">No se pudo cargar la página: %1$s</string>
     <plurals name="browser_errors">
         <item quantity="one">%1$d error en la consola</item>
@@ -39,7 +39,7 @@
     <string name="browser_cert_title">Tu conexión no es privada</string>
     <string name="browser_cert_untrusted">%1$s presentó un certificado en el que el navegador de Mokun no confía. Es normal en un router u otro dispositivo de tu propia red, pero también puede significar que alguien está interceptando la conexión.</string>
     <string name="browser_cert_hostname">%1$s presentó un certificado emitido para otro nombre. Puede que alguien esté interceptando la conexión.</string>
-    <string name="browser_cert_expired">El certificado de %1$s ha caducado o todavía no es válido.</string>
+    <string name="browser_cert_expired">El certificado de %1$s caducó o todavía no es válido.</string>
     <string name="browser_cert_other">El certificado de %1$s no es válido.</string>
     <string name="browser_cert_refused">%1$s presentó un certificado que no se puede aceptar, así que la página permanece cerrada.</string>
     <string name="browser_cert_back">Volver a un sitio seguro</string>
@@ -47,8 +47,8 @@
     <string name="browser_prompt_says">%1$s dice</string>
     <string name="browser_prompt_ok">OK</string>
     <string name="browser_prompt_cancel">Cancelar</string>
-    <string name="browser_prompt_file">Esta página quiere que elijas un archivo. Respóndelo en el %1$s.</string>
-    <string name="browser_prompt_passkey">Esta página solicita una passkey. Respóndelo en el %1$s.</string>
+    <string name="browser_prompt_file">Esta página quiere que elijas un archivo. Responde en el %1$s.</string>
+    <string name="browser_prompt_passkey">Esta página solicita una passkey. Responde en el %1$s.</string>
     <string name="browser_prompt_choose">Elegir una opción</string>
     <string name="browser_prompt_username">Usuario</string>
     <string name="browser_prompt_password">Contraseña</string>

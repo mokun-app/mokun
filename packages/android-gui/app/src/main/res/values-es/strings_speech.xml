@@ -34,7 +34,7 @@
     <string name="talk_tap_to_interrupt">Toca para interrumpir</string>
     <string name="talk_note_tap">Esta salida de audio no cancela el eco, así que Mokun no escucha mientras habla. Toca la pantalla o usa auriculares para interrumpirlo.</string>
     <string name="talk_note_send_failed">No se pudo enviar tu mensaje. Comprueba la conexión e inténtalo de nuevo.</string>
-    <string name="talk_pause_interrupted">Otra app está usando el audio. La conversación continúa cuando termine.</string>
+    <string name="talk_pause_interrupted">Otra app está usando el audio. El modo de conversación se reanuda cuando termine.</string>
     <string name="talk_pause_route">La salida de audio cambió. Reanuda cuando quieras.</string>
     <string name="talk_fail_recognizer">El reconocimiento de voz no está disponible en este teléfono.</string>
     <string name="talk_fail_unexpected">El modo de conversación terminó inesperadamente.</string>

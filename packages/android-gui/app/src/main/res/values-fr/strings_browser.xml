@@ -12,19 +12,19 @@
     <string name="browser_dismiss">Ignorer</string>
     <plurals name="browser_tabs">
         <item quantity="one">%1$d onglet</item>
-        <item quantity="many">%1$d onglets</item>
+        <item quantity="many">%1$d d’onglets</item>
         <item quantity="other">%1$d onglets</item>
     </plurals>
     <string name="browser_crashed">Cet onglet a planté.</string>
     <string name="browser_load_failed">La page n’a pas pu être chargée : %1$s</string>
     <plurals name="browser_errors">
         <item quantity="one">%1$d erreur dans la console</item>
-        <item quantity="many">%1$d erreurs dans la console</item>
+        <item quantity="many">%1$d d’erreurs dans la console</item>
         <item quantity="other">%1$d erreurs dans la console</item>
     </plurals>
     <plurals name="browser_requests_failed">
         <item quantity="one">%1$d requête a échoué</item>
-        <item quantity="many">%1$d requêtes ont échoué</item>
+        <item quantity="many">%1$d de requêtes ont échoué</item>
         <item quantity="other">%1$d requêtes ont échoué</item>
     </plurals>
     <string name="browser_open_failed">Impossible d’ouvrir la page.</string>

@@ -3,7 +3,7 @@
     <string name="code_starting">Démarrage sur votre %1$s…</string>
     <string name="code_waking">%1$s démarre. Cela peut prendre quelques secondes.</string>
     <string name="code_disabled_title">Les chats de code sont désactivés</string>
-    <string name="code_disabled_message">Activez les chats de code pour ce téléphone dans les réglages de Mokun sur votre %1$s.</string>
+    <string name="code_disabled_message">Activez les chats de code pour ce téléphone dans les paramètres de Mokun sur votre %1$s.</string>
     <string name="code_could_not_start_title">Votre %1$s n’a pas pu le démarrer</string>
     <string name="code_could_not_start_message">Ouvrez %1$s dans Mokun sur votre %2$s, puis réessayez.</string>
     <string name="code_unreachable_title">%1$s est injoignable</string>

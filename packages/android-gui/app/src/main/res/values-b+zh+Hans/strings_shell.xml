@@ -9,15 +9,15 @@
     <string name="draft_chats">聊天</string>
     <string name="draft_incognito">无痕</string>
     <string name="incognito_leave_title">退出无痕模式？</string>
-    <string name="incognito_leave_message">离开后,此聊天将被删除。</string>
+    <string name="incognito_leave_message">离开后，此聊天会立即删除。</string>
     <string name="incognito_leave_confirm">退出并删除</string>
     <string name="banner_connecting">正在连接…</string>
     <string name="banner_offline">离线</string>
     <string name="banner_offline_synced">离线 · 上次同步 %1$s</string>
     <string name="stop_needs_pairing">此手机已不再与电脑配对。请使用新代码重新配对。</string>
     <string name="stop_token_lost">无法读取此手机的配对密钥。请重新配对电脑。</string>
-    <string name="stop_pin_mismatch">电脑返回的证书与配对时不同,连接可能被拦截。只有在你更换过电脑时才重新配对。</string>
-    <string name="stop_local_network">此应用的本地网络访问已关闭,无法连接电脑。请在系统设置中开启。</string>
-    <string name="stop_surface_forbidden">这台电脑不允许从手机使用此部分。请在电脑的设置中更改。</string>
-    <string name="stop_surface_refused">电脑拒绝了此部分。请稍后重试。</string>
+    <string name="stop_pin_mismatch">电脑返回的证书与配对时不同，连接可能遭到拦截。只有在你更换过电脑时才重新配对。</string>
+    <string name="stop_local_network">此应用的本地网络访问已关闭，无法连接电脑。请在系统设置中开启。</string>
+    <string name="stop_surface_forbidden">这台电脑不允许通过手机使用此功能。请在电脑的设置中更改。</string>
+    <string name="stop_surface_refused">电脑拒绝了此功能。请稍后重试。</string>
 </resources>

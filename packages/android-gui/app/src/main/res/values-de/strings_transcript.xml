@@ -11,9 +11,9 @@
     <string name="tr_continue">Weiter</string>
     <string name="tr_conversation_minutes">Gespräch · %1$d Min.</string>
     <string name="tr_copy">Kopieren</string>
-    <string name="tr_duration_hm">%1$dh %2$dmin</string>
-    <string name="tr_duration_ms">%1$dmin %2$ds</string>
-    <string name="tr_duration_s">%1$ds</string>
+    <string name="tr_duration_hm">%1$d Std. %2$d Min.</string>
+    <string name="tr_duration_ms">%1$d Min. %2$d Sek.</string>
+    <string name="tr_duration_s">%1$d Sek.</string>
     <plurals name="tr_earlier_steps">
         <item quantity="one">%1$d früherer Schritt</item>
         <item quantity="other">%1$d frühere Schritte</item>
@@ -36,7 +36,7 @@
     <string name="tr_jump_to_latest">Zum Neuesten</string>
     <string name="tr_load_image">Bild laden</string>
     <string name="tr_loading_full_message">Ganze Nachricht wird geladen…</string>
-    <string name="tr_open_in_mail">In Mail öffnen</string>
+    <string name="tr_open_in_mail">In E-Mail-App öffnen</string>
     <string name="tr_plan_item">Schritt %1$d von %2$d: %3$s</string>
     <string name="tr_read_aloud">Vorlesen</string>
     <string name="tr_regenerate">Antwort neu generieren</string>
@@ -50,7 +50,7 @@
     <string name="tr_revert_failed">Das ließ sich nicht rückgängig machen.</string>
     <string name="tr_revert_title">Änderungen an dieser Datei rückgängig machen?</string>
     <string name="tr_rewind_failed">Das ließ sich nicht wiederherstellen.</string>
-    <string name="tr_rewind_message">Dateien und Unterhaltung werden auf den Stand vor dieser Nachricht zurückgesetzt. Spätere Änderungen gehen verloren.</string>
+    <string name="tr_rewind_message">Dateien und Chatverlauf werden auf den Stand vor dieser Nachricht zurückgesetzt. Spätere Änderungen gehen verloren.</string>
     <string name="tr_rewind_title">Bis zu dieser Nachricht wiederherstellen?</string>
     <string name="tr_round">Runde %1$d</string>
     <plurals name="tr_run_edits">
@@ -64,7 +64,7 @@
     <string name="tr_running">Läuft</string>
     <string name="tr_share">Teilen…</string>
     <string name="tr_show_full_message">Ganze Nachricht anzeigen</string>
-    <string name="tr_show_full_output">Ganze Ausgabe zeigen</string>
+    <string name="tr_show_full_output">Ganze Ausgabe anzeigen</string>
     <string name="tr_shows_steps">Zeigt die Schritte</string>
     <plurals name="tr_steps_count">
         <item quantity="one">%1$d Schritt</item>

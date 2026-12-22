@@ -27,14 +27,14 @@
     <string name="automations_filter_problems">Probleme</string>
     <string name="automations_results_failed">Ergebnisse konnten nicht geladen werden</string>
     <string name="automations_results_empty">Noch keine Läufe. Abgeschlossene Läufe deiner Automationen erscheinen hier.</string>
-    <string name="automations_connection_note">Mitteilungen kommen an, solange die App mit deinem %1$s verbunden ist.</string>
+    <string name="automations_connection_note">Benachrichtigungen kommen an, solange die App mit deinem %1$s verbunden ist.</string>
     <string name="automations_status_running">Läuft</string>
     <string name="automations_status_failed">Fehlgeschlagen</string>
     <string name="automations_skipped">%1$d× übersprungen</string>
     <string name="automations_agents_failed">Automationen konnten nicht geladen werden</string>
     <string name="automations_agents_empty">Noch keine Automationen. Erstelle Automationen auf deinem %1$s.</string>
     <string name="automations_trust_title">Auf deinem %1$s vertrauen</string>
-    <string name="automations_trust_note">Er läuft nicht von selbst, und „Jetzt ausführen“ wird abgelehnt, bis du ihm auf deinem %1$s vertraust.</string>
+    <string name="automations_trust_note">Sie läuft nicht von selbst, und „Jetzt ausführen“ wird abgelehnt, bis du ihr auf deinem %1$s vertraust.</string>
     <string name="automations_active">Aktiv</string>
     <string name="automations_active_for">%1$s aktiv</string>
     <string name="automations_run_now">Jetzt ausführen</string>
@@ -47,8 +47,8 @@
     <string name="automations_stale">Diese Anfrage wurde schon beantwortet oder hat sich geändert. Öffne den Lauf, um zu sehen, was er jetzt anfragt.</string>
     <string name="automations_problem_needs_trust">Noch nicht vertraut. Öffne die Automation auf deinem %1$s und vertraue ihr zuerst.</string>
     <string name="automations_problem_model">Das Modell ist nicht erreichbar.</string>
-    <string name="automations_problem_mcp">Eine Verbindung, die die Automation braucht, ist nicht verbunden.</string>
-    <string name="automations_problem_script">Sein Befehl ist ohne dich nicht erlaubt. Erlaube ihn auf deinem %1$s.</string>
+    <string name="automations_problem_mcp">Ein Connector, den die Automation braucht, ist nicht verbunden.</string>
+    <string name="automations_problem_script">Ihr Befehl ist ohne dich nicht erlaubt. Erlaube ihn auf deinem %1$s.</string>
     <string name="automations_problem_folder">Ein Ordner, den die Automation beobachtet, fehlt oder lässt sich nicht lesen.</string>
     <string name="automations_problem_busy">Übersprungen: Der vorherige Lauf lief noch.</string>
     <string name="automations_problem_queue">Dieser eingereihte Lauf wurde entfernt, bevor er startete.</string>

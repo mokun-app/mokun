@@ -6,7 +6,7 @@
     <string name="voice_multilingual">Multilingue</string>
     <string name="voice_downloaded">Voix téléchargées</string>
     <string name="voice_remove">Retirer</string>
-    <string name="voice_remove_title">Retirer les voix téléchargées ?</string>
+    <string name="voice_remove_title">Retirer les voix téléchargées ?</string>
     <string name="voice_remove_message">Elles seront téléchargées à nouveau depuis votre ordinateur à la prochaine lecture à voix haute.</string>
     <string name="voice_terms">Conditions des modèles fournis</string>
     <string name="voice_not_loaded">Impossible de charger les voix.</string>

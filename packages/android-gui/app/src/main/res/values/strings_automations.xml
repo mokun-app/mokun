@@ -47,7 +47,7 @@
     <string name="automations_stale">This request was already answered or has changed. Open the run to see what it asks now.</string>
     <string name="automations_problem_needs_trust">Not trusted yet. Open the automation on your %1$s and trust it first.</string>
     <string name="automations_problem_model">The model cannot be reached.</string>
-    <string name="automations_problem_mcp">A connection the automation needs is not connected.</string>
+    <string name="automations_problem_mcp">A connector the automation needs is not connected.</string>
     <string name="automations_problem_script">Its command is not allowed when unattended. Allow it on your %1$s.</string>
     <string name="automations_problem_folder">A folder the automation watches is missing or unreadable.</string>
     <string name="automations_problem_busy">Skipped: the previous run was still going.</string>

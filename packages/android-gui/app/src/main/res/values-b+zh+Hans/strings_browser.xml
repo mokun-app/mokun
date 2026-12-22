@@ -29,7 +29,7 @@
     <string name="browser_address_or_search">地址或搜索</string>
     <string name="browser_running_here">在此聊天中运行</string>
     <string name="browser_recent">此项目中最近打开</string>
-    <string name="browser_started">%1$s启动</string>
+    <string name="browser_started">%1$s 启动</string>
     <string name="browser_cert_title">你的连接不是私密连接</string>
     <string name="browser_cert_untrusted">%1$s 出示的证书不受 Mokun 浏览器信任。路由器或你自己网络中的其他设备通常如此，但也可能有人正在拦截这个连接。</string>
     <string name="browser_cert_hostname">%1$s 出示的证书是为另一个名称签发的，可能有人正在拦截这个连接。</string>
@@ -39,7 +39,7 @@
     <string name="browser_cert_back">返回安全页面</string>
     <string name="browser_cert_proceed">仍然继续（不安全）</string>
     <string name="browser_prompt_says">%1$s 提示</string>
-    <string name="browser_prompt_ok">好</string>
+    <string name="browser_prompt_ok">确定</string>
     <string name="browser_prompt_cancel">取消</string>
     <string name="browser_prompt_file">此页面需要你选择一个文件。请在 %1$s 上回应。</string>
     <string name="browser_prompt_passkey">此页面需要通行密钥。请在 %1$s 上回应。</string>

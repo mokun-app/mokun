@@ -34,9 +34,9 @@
     <string name="automations_agents_failed">Impossible de charger les automatisations</string>
     <string name="automations_agents_empty">Aucune automatisation pour l’instant. Créez des automatisations sur votre %1$s.</string>
     <string name="automations_trust_title">Faire confiance sur votre %1$s</string>
-    <string name="automations_trust_note">Il ne s’exécute pas tout seul et « Exécuter maintenant » est refusé tant que vous ne lui avez pas fait confiance sur votre %1$s.</string>
+    <string name="automations_trust_note">Elle ne s’exécute pas toute seule et « Exécuter maintenant » est refusé tant que vous ne lui avez pas fait confiance sur votre %1$s.</string>
     <string name="automations_active">Active</string>
-    <string name="automations_active_for">%1$s actif</string>
+    <string name="automations_active_for">%1$s active</string>
     <string name="automations_run_now">Exécuter maintenant</string>
     <string name="automations_run_now_for">Exécuter %1$s maintenant</string>
     <string name="automations_next_run">Prochaine exécution %1$s</string>
@@ -47,12 +47,12 @@
     <string name="automations_stale">Cette demande a déjà reçu une réponse ou a changé. Ouvrez l’exécution pour voir ce qu’elle demande maintenant.</string>
     <string name="automations_problem_needs_trust">Pas encore de confiance accordée. Ouvrez l’automatisation sur votre %1$s et faites-lui d’abord confiance.</string>
     <string name="automations_problem_model">Le modèle est inaccessible.</string>
-    <string name="automations_problem_mcp">Une connexion nécessaire à l’automatisation n’est pas connectée.</string>
+    <string name="automations_problem_mcp">Un connecteur nécessaire à l’automatisation n’est pas connecté.</string>
     <string name="automations_problem_script">Sa commande n’est pas autorisée sans surveillance. Autorisez-la sur votre %1$s.</string>
     <string name="automations_problem_folder">Un dossier surveillé par l’automatisation est introuvable ou illisible.</string>
     <string name="automations_problem_busy">Ignoré : l’exécution précédente était encore en cours.</string>
     <string name="automations_problem_queue">Cette exécution en file d’attente a été retirée avant de démarrer.</string>
     <string name="automations_problem_missed">Ignoré : le %1$s n’était pas actif à l’heure prévue.</string>
     <string name="automations_problem_generic">Mokun ne peut pas démarrer cette automatisation pour le moment.</string>
-    <string name="automations_unread">Non lus</string>
+    <string name="automations_unread">Non lu</string>
 </resources>

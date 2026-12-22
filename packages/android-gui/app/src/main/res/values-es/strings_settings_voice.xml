@@ -2,7 +2,7 @@
 <resources>
     <string name="voice_answers">Voz de las respuestas</string>
     <string name="voice_speed">Velocidad</string>
-    <string name="voice_automatic">Automático</string>
+    <string name="voice_automatic">Automática</string>
     <string name="voice_multilingual">Multilingüe</string>
     <string name="voice_downloaded">Voces descargadas</string>
     <string name="voice_remove">Quitar</string>

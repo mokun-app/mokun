@@ -23,9 +23,9 @@
     </plurals>
     <string name="notify_settings_title">Notificaciones</string>
     <string name="notify_choice_computer">Igual que en tu %1$s</string>
-    <string name="notify_choice_all">Todos</string>
+    <string name="notify_choice_all">Todas</string>
     <string name="notify_choice_important">Importantes</string>
-    <string name="notify_choice_off">Desactivado</string>
+    <string name="notify_choice_off">Desactivadas</string>
     <string name="notify_ongoing">Mostrar un aviso mientras se escribe una respuesta</string>
     <string name="notify_connected_only">Las notificaciones llegan mientras esta app está conectada a tu %1$s.</string>
     <string name="notify_allow_title">Permitir notificaciones</string>

@@ -5,7 +5,7 @@
     <string name="composer_add">Añadir</string>
     <string name="composer_stop">Detener la generación</string>
     <string name="composer_save_edit">Guardar edición</string>
-    <string name="composer_send_steer">Enviar como indicación</string>
+    <string name="composer_send_steer">Enviar ya</string>
     <string name="composer_send">Enviar mensaje</string>
     <string name="composer_cancel">Cancelar</string>
     <string name="composer_editing">Editando el mensaje</string>
@@ -33,7 +33,7 @@
     <string name="composer_queue_gone">Ese mensaje ya salió de la cola.</string>
     <string name="composer_queue_no_answer">El %1$s no respondió. El mensaje sigue en cola.</string>
     <string name="composer_queue_refused">No se pudo enviar ya este mensaje (%1$s). Sigue en cola.</string>
-    <string name="composer_steer_placeholder">Redirigir…</string>
+    <string name="composer_steer_placeholder">Enviar ya…</string>
     <string name="composer_photo">Foto</string>
     <string name="composer_camera">Cámara</string>
     <string name="composer_file">Archivo</string>
@@ -76,8 +76,8 @@
     <string name="composer_no_answer_send">No se pudo contactar con el %1$s. El mensaje no se envió.</string>
     <string name="composer_needs_connection">Los adjuntos y las ediciones necesitan conexión con tu %1$s.</string>
     <string name="composer_draft_not_created">El %1$s no inició el chat. Inténtalo de nuevo.</string>
-    <string name="composer_too_many">Hasta %1$d adjuntos por mensaje: omitidos %2$d.</string>
-    <string name="composer_photo_unreadable">No se pudo leer la foto %1$d de la fototeca.</string>
+    <string name="composer_too_many">Hasta %1$d adjuntos por mensaje (%2$d omitidos).</string>
+    <string name="composer_photo_unreadable">No se pudo leer la foto %1$d de la galería.</string>
     <string name="composer_photo_not_encoded">No se pudo codificar la foto.</string>
     <string name="composer_file_unreadable">No se pudo leer %1$s.</string>
     <string name="composer_file_too_large">Ese archivo es demasiado grande para enviarlo desde el teléfono.</string>

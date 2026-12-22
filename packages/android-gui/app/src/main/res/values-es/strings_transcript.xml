@@ -9,13 +9,13 @@
     <string name="tr_code_copy">Copiar código</string>
     <string name="tr_compacting">Compactando el contexto…</string>
     <string name="tr_continue">Continuar</string>
-    <string name="tr_conversation_minutes">Conversación · %1$d min.</string>
+    <string name="tr_conversation_minutes">Conversación · %1$d min</string>
     <string name="tr_copy">Copiar</string>
     <string name="tr_duration_hm">%1$d h %2$d min</string>
     <string name="tr_duration_ms">%1$d min %2$d s</string>
     <string name="tr_duration_s">%1$d s</string>
     <plurals name="tr_earlier_steps">
-        <item quantity="many">%1$d de pasos anteriores</item>
+        <item quantity="many">%1$d pasos anteriores</item>
         <item quantity="one">%1$d paso anterior</item>
         <item quantity="other">%1$d pasos anteriores</item>
     </plurals>
@@ -24,7 +24,7 @@
     <string name="tr_exit_code">Código de salida %1$d</string>
     <string name="tr_explored">Explorado</string>
     <plurals name="tr_failed_count">
-        <item quantity="many">%1$d de fallidos</item>
+        <item quantity="many">%1$d fallidos</item>
         <item quantity="one">%1$d fallido</item>
         <item quantity="other">%1$d fallidos</item>
     </plurals>
@@ -39,7 +39,7 @@
     <string name="tr_jump_to_latest">Ir a lo último</string>
     <string name="tr_load_image">Cargar imagen</string>
     <string name="tr_loading_full_message">Cargando el mensaje completo…</string>
-    <string name="tr_open_in_mail">Abrir en Mail</string>
+    <string name="tr_open_in_mail">Abrir en la app de correo</string>
     <string name="tr_plan_item">Paso %1$d de %2$d: %3$s</string>
     <string name="tr_read_aloud">Leer en voz alta</string>
     <string name="tr_regenerate">Regenerar respuesta</string>
@@ -57,12 +57,12 @@
     <string name="tr_rewind_title">¿Restaurar hasta este mensaje?</string>
     <string name="tr_round">Ronda %1$d</string>
     <plurals name="tr_run_edits">
-        <item quantity="many">%1$d de ediciones</item>
+        <item quantity="many">%1$d ediciones</item>
         <item quantity="one">%1$d edición</item>
         <item quantity="other">%1$d ediciones</item>
     </plurals>
     <plurals name="tr_run_searches">
-        <item quantity="many">%1$d de búsquedas</item>
+        <item quantity="many">%1$d búsquedas</item>
         <item quantity="one">%1$d búsqueda</item>
         <item quantity="other">%1$d búsquedas</item>
     </plurals>
@@ -72,7 +72,7 @@
     <string name="tr_show_full_output">Mostrar la salida completa</string>
     <string name="tr_shows_steps">Muestra los pasos</string>
     <plurals name="tr_steps_count">
-        <item quantity="many">%1$d de pasos</item>
+        <item quantity="many">%1$d pasos</item>
         <item quantity="one">%1$d paso</item>
         <item quantity="other">%1$d pasos</item>
     </plurals>

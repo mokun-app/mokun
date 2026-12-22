@@ -13,23 +13,23 @@
     <string name="notify_automation_waiting">%1$s braucht eine Freigabe: %2$s</string>
     <string name="notify_channel_asks">Fragen und Freigaben</string>
     <string name="notify_channel_results">Fertige Antworten</string>
-    <string name="notify_channel_automations">Automatisierungen</string>
+    <string name="notify_channel_automations">Automationen</string>
     <string name="notify_channel_run">Läuft gerade</string>
     <string name="notify_run_working">Arbeite</string>
     <plurals name="notify_run_many">
         <item quantity="one">%d Chat arbeitet</item>
         <item quantity="other">%d Chats arbeiten</item>
     </plurals>
-    <string name="notify_settings_title">Mitteilungen</string>
+    <string name="notify_settings_title">Benachrichtigungen</string>
     <string name="notify_choice_computer">Wie auf deinem %1$s</string>
     <string name="notify_choice_all">Alle</string>
     <string name="notify_choice_important">Wichtig</string>
     <string name="notify_choice_off">Aus</string>
     <string name="notify_ongoing">Hinweis zeigen, während eine Antwort entsteht</string>
-    <string name="notify_connected_only">Mitteilungen kommen an, solange die App mit deinem %1$s verbunden ist.</string>
-    <string name="notify_allow_title">Mitteilungen erlauben</string>
+    <string name="notify_connected_only">Benachrichtigungen kommen an, solange die App mit deinem %1$s verbunden ist.</string>
+    <string name="notify_allow_title">Benachrichtigungen erlauben</string>
     <string name="notify_allow_reason">Damit du merkst, wenn eine Antwort fertig ist oder Mokun dich braucht. Nichts verlässt deinen %1$s.</string>
     <string name="notify_allow">Erlauben</string>
     <string name="notify_not_now">Nicht jetzt</string>
-    <string name="notify_open_system">Mitteilungen in den Systemeinstellungen erlauben</string>
+    <string name="notify_open_system">Benachrichtigungen in den Systemeinstellungen erlauben</string>
 </resources>

@@ -11,9 +11,9 @@
     <string name="tr_continue">続ける</string>
     <string name="tr_conversation_minutes">会話 · %1$d 分</string>
     <string name="tr_copy">コピー</string>
-    <string name="tr_duration_hm">%1$d時間%2$d分</string>
-    <string name="tr_duration_ms">%1$d分%2$d秒</string>
-    <string name="tr_duration_s">%1$d秒</string>
+    <string name="tr_duration_hm">%1$d 時間 %2$d 分</string>
+    <string name="tr_duration_ms">%1$d 分 %2$d 秒</string>
+    <string name="tr_duration_s">%1$d 秒</string>
     <plurals name="tr_earlier_steps">
         <item quantity="other">以前の %1$d ステップ</item>
     </plurals>

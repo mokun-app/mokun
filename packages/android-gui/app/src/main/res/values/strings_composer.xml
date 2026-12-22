@@ -43,7 +43,7 @@
     <string name="composer_connectors">Connectors</string>
     <string name="composer_commands">Commands</string>
     <string name="composer_skills">Skills</string>
-    <string name="composer_skills_and_commands">Skills &amp; Commands</string>
+    <string name="composer_skills_and_commands">Skills &amp; commands</string>
     <string name="composer_search">Search</string>
     <string name="composer_no_commands">No commands</string>
     <string name="composer_back">Back</string>
@@ -77,7 +77,7 @@
     <string name="composer_needs_connection">Attachments and edits need a connection to your %1$s.</string>
     <string name="composer_draft_not_created">The %1$s did not start the chat. Try again.</string>
     <string name="composer_too_many">Up to %1$d attachments per message — skipped %2$d.</string>
-    <string name="composer_photo_unreadable">Couldn\'t read photo %1$d from the library.</string>
+    <string name="composer_photo_unreadable">Couldn\'t read photo %1$d from the gallery.</string>
     <string name="composer_photo_not_encoded">Couldn\'t encode the photo.</string>
     <string name="composer_file_unreadable">Couldn\'t read %1$s.</string>
     <string name="composer_file_too_large">That file is too large to send from the phone.</string>

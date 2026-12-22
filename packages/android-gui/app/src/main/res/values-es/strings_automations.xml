@@ -34,7 +34,7 @@
     <string name="automations_agents_failed">No se pudieron cargar las automatizaciones</string>
     <string name="automations_agents_empty">Aún no hay automatizaciones. Crea automatizaciones en tu %1$s.</string>
     <string name="automations_trust_title">Confiar en la automatización desde tu %1$s</string>
-    <string name="automations_trust_note">No se ejecuta por sí solo y «Ejecutar ahora» se rechaza hasta que confíes en él en tu %1$s.</string>
+    <string name="automations_trust_note">No se ejecuta por sí sola y «Ejecutar ahora» se rechaza hasta que confíes en ella en tu %1$s.</string>
     <string name="automations_active">Activa</string>
     <string name="automations_active_for">%1$s activa</string>
     <string name="automations_run_now">Ejecutar ahora</string>
@@ -43,16 +43,16 @@
     <string name="automations_agents_header">Tus automatizaciones</string>
     <string name="automations_notice_title">Mokun</string>
     <string name="automations_notice_ok">OK</string>
-    <string name="automations_no_answer">El %1$s no ha respondido.</string>
-    <string name="automations_stale">Esta solicitud ya se respondió o ha cambiado. Abre la ejecución para ver qué pide ahora.</string>
+    <string name="automations_no_answer">El %1$s no respondió.</string>
+    <string name="automations_stale">Esta solicitud ya se respondió o cambió. Abre la ejecución para ver qué pide ahora.</string>
     <string name="automations_problem_needs_trust">Aún no es de confianza. Abre la automatización en tu %1$s y confía en ella primero.</string>
     <string name="automations_problem_model">No se puede acceder al modelo.</string>
-    <string name="automations_problem_mcp">Una conexión que la automatización necesita no está conectada.</string>
+    <string name="automations_problem_mcp">Un conector que la automatización necesita no está conectado.</string>
     <string name="automations_problem_script">Su comando no está permitido sin supervisión. Permítelo en tu %1$s.</string>
     <string name="automations_problem_folder">Falta una carpeta que la automatización vigila o no se puede leer.</string>
     <string name="automations_problem_busy">Omitido: la ejecución anterior seguía en curso.</string>
     <string name="automations_problem_queue">Esta ejecución en cola se quitó antes de empezar.</string>
     <string name="automations_problem_missed">Omitido: el %1$s no estaba encendido cuando tocaba.</string>
     <string name="automations_problem_generic">Mokun no puede iniciar esta automatización ahora mismo.</string>
-    <string name="automations_unread">No leídos</string>
+    <string name="automations_unread">Sin leer</string>
 </resources>

@@ -8,7 +8,7 @@
     <string name="report_reason_other">其他</string>
     <string name="report_note">备注（可选）</string>
     <string name="report_with_answer">附上回答的文本</string>
-    <string name="report_what_is_sent">原因、备注、模型（%1$s）、App 版本和你的语言会发送给 Mokun 的开发者。你的名字和聊天的其余内容不会发送。</string>
+    <string name="report_what_is_sent">原因、备注、模型（%1$s）、应用版本和你的语言会发送给 Mokun 的开发者。你的名字和聊天的其余内容不会发送。</string>
     <string name="report_privacy">隐私政策</string>
     <string name="report_privacy_url">https://mokun.app/app-privacy.html</string>
     <string name="report_send">发送</string>

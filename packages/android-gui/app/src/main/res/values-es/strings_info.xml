@@ -31,7 +31,7 @@
     <string name="info_file_from_design">Del diseño «%1$s»</string>
     <string name="info_file_from_automation">De la automatización «%1$s»</string>
     <string name="info_file_by_you">Añadido por ti</string>
-    <string name="info_file_skill_output">Salida de skills</string>
+    <string name="info_file_skill_output">Salida de skill</string>
     <string name="info_file_upload">Subido</string>
     <string name="info_agents_empty">Aún no hay subagentes en este chat</string>
     <string name="info_task">Encargo</string>
@@ -39,7 +39,7 @@
     <string name="info_steps">Pasos</string>
     <plurals name="info_tokens">
         <item quantity="one">%1$d token</item>
-        <item quantity="many">%1$d de tokens</item>
+        <item quantity="many">%1$d tokens</item>
         <item quantity="other">%1$d tokens</item>
     </plurals>
     <string name="info_tools_builtin_note">Siempre disponible en este chat: no hay nada que activar.</string>
@@ -55,7 +55,7 @@
     <string name="info_connectors_failed">No se pudieron cargar los conectores.</string>
     <plurals name="info_steps_omitted">
         <item quantity="one">%1$d paso anterior no se muestra</item>
-        <item quantity="many">%1$d de pasos anteriores no se muestran</item>
+        <item quantity="many">%1$d pasos anteriores no se muestran</item>
         <item quantity="other">%1$d pasos anteriores no se muestran</item>
     </plurals>
     <string name="info_tools_builtin">Integrado</string>

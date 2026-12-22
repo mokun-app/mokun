@@ -34,7 +34,7 @@
     <string name="talk_tap_to_interrupt">Tap to interrupt</string>
     <string name="talk_note_tap">This audio output does not cancel echo, so Mokun does not listen while it speaks. Tap the screen or use headphones to interrupt it.</string>
     <string name="talk_note_send_failed">Your message could not be sent. Check the connection and try again.</string>
-    <string name="talk_pause_interrupted">Another app is using the audio. Talk goes on when it is done.</string>
+    <string name="talk_pause_interrupted">Another app is using the audio. Talk mode resumes when it is done.</string>
     <string name="talk_pause_route">The audio output changed. Resume when you are ready.</string>
     <string name="talk_fail_recognizer">Speech recognition is not available on this phone.</string>
     <string name="talk_fail_unexpected">Talk mode ended unexpectedly.</string>

@@ -11,7 +11,7 @@
     <string name="settings_text_size_sample">The quick brown fox jumps over the lazy dog.</string>
     <string name="settings_haptics">Haptic feedback</string>
     <string name="settings_version">Version</string>
-    <string name="settings_licenses">Open-Source Licenses</string>
+    <string name="settings_licenses">Open-source licenses</string>
     <string name="settings_link_connected">Connected</string>
     <string name="settings_link_connecting">Connecting…</string>
     <string name="settings_link_not_connected">Not connected</string>

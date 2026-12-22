@@ -25,7 +25,7 @@
     <string name="notify_choice_important">重要</string>
     <string name="notify_choice_off">关</string>
     <string name="notify_ongoing">回复生成期间显示通知</string>
-    <string name="notify_connected_only">只有此 App 与你的 %1$s 保持连接时，才会收到通知。</string>
+    <string name="notify_connected_only">只有此应用与你的 %1$s 保持连接时，才会收到通知。</string>
     <string name="notify_allow_title">允许通知</string>
     <string name="notify_allow_reason">在回复就绪或 Mokun 需要你时通知你。内容不会离开你的 %1$s。</string>
     <string name="notify_allow">允许</string>

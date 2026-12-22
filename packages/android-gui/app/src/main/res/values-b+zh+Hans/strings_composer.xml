@@ -5,7 +5,7 @@
     <string name="composer_add">添加</string>
     <string name="composer_stop">停止生成</string>
     <string name="composer_save_edit">保存编辑</string>
-    <string name="composer_send_steer">作为引导发送</string>
+    <string name="composer_send_steer">立即发送</string>
     <string name="composer_send">发送消息</string>
     <string name="composer_cancel">取消</string>
     <string name="composer_editing">正在编辑消息</string>
@@ -25,7 +25,7 @@
     <string name="composer_save">保存</string>
     <string name="composer_message">消息</string>
     <string name="composer_edit">编辑</string>
-    <string name="composer_copy">拷贝</string>
+    <string name="composer_copy">复制</string>
     <string name="composer_queue_attachments_after">带附件的消息会在本轮结束后发送。</string>
     <string name="composer_queue_command_after">命令会在当前任务完成后运行。</string>
     <string name="composer_queue_goal_after">/goal 后续消息会在当前任务完成后运行。</string>
@@ -33,7 +33,7 @@
     <string name="composer_queue_gone">该消息已离开队列。</string>
     <string name="composer_queue_no_answer">%1$s 未响应——消息仍在排队中。</string>
     <string name="composer_queue_refused">无法立即发送此消息（%1$s）。它仍在排队中。</string>
-    <string name="composer_steer_placeholder">调整方向…</string>
+    <string name="composer_steer_placeholder">立即发送…</string>
     <string name="composer_photo">照片</string>
     <string name="composer_camera">相机</string>
     <string name="composer_file">文件</string>
@@ -61,10 +61,10 @@
     <string name="composer_built_in_note">在此聊天中始终可用——无需启用。</string>
     <string name="composer_enabled_for">已为 %1$s 启用</string>
     <string name="composer_enabled">已启用</string>
-    <string name="composer_no_connectors">没有连接器。请在 %1$s 上的 Mokun App 中添加。</string>
+    <string name="composer_no_connectors">没有连接器。请在 %1$s 上的 Mokun 应用中添加。</string>
     <string name="composer_connectors_note">这些连接器在你的 %1$s 上运行。这里只显示在 %2$s 的设置中启用的连接器，且只有你打开的连接器才能在此项目的聊天中调用。</string>
     <string name="composer_bundled">内置</string>
-    <string name="composer_loading">正在载入…</string>
+    <string name="composer_loading">正在加载…</string>
     <string name="composer_tools_on">已开启 %1$d 项</string>
     <string name="composer_full_auto_title">开启全自动？</string>
     <string name="composer_full_auto_confirm">开启全自动</string>
@@ -75,7 +75,7 @@
     <string name="composer_refused">消息未发送（%1$s）。</string>
     <string name="composer_no_answer_send">无法连接 %1$s——消息未发送。</string>
     <string name="composer_needs_connection">附件和编辑需要连接到你的 %1$s。</string>
-    <string name="composer_draft_not_created">%1$s 未能创建对话，请重试。</string>
+    <string name="composer_draft_not_created">%1$s 未能新建聊天，请重试。</string>
     <string name="composer_too_many">每条消息最多 %1$d 个附件，已跳过 %2$d 个。</string>
     <string name="composer_photo_unreadable">无法从图库读取第 %1$d 张照片。</string>
     <string name="composer_photo_not_encoded">无法编码照片。</string>

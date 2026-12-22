@@ -17,13 +17,13 @@
     <string name="project_delete_confirm">Projekt und seine Chats löschen</string>
     <string name="project_change_failed">Das Projekt konnte nicht geändert werden</string>
     <string name="project_create_failed">Das Projekt konnte nicht erstellt werden.</string>
-    <string name="project_instructions_failed">Die Anweisungen konnten nicht geladen werden. Beim Sichern bleiben sie unverändert, solange du keine neuen schreibst.</string>
+    <string name="project_instructions_failed">Die Anweisungen konnten nicht geladen werden. Beim Speichern bleiben sie unverändert, solange du keine neuen schreibst.</string>
     <string name="project_instructions_none">Noch keine</string>
     <string name="project_dismiss">OK</string>
     <string name="project_instructions_set">Festgelegt</string>
     <string name="project_instructions_loading">Anweisungen werden geladen…</string>
     <string name="project_missing_title">Dieses Projekt ist nicht mehr auf deinem Computer</string>
-    <string name="project_missing_message">Es wurde dort gelöscht oder verschoben. Geh zur Liste zurück, um deine Projekte zu sehen.</string>
+    <string name="project_missing_message">Es wurde dort gelöscht oder verschoben. Gehe zur Liste zurück, um deine Projekte zu sehen.</string>
     <string name="project_no_answer">Dein Computer hat nicht geantwortet. Prüfe die Verbindung und versuche es erneut.</string>
     <string name="project_icon_folder">Ordner</string>
     <string name="project_icon_rocket_launch">Rakete</string>

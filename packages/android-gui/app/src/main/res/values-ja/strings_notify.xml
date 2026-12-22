@@ -10,7 +10,7 @@
     <string name="notify_approval_other">別のチャットが承認を待っています</string>
     <string name="notify_question_named">%1$s が回答を待っています</string>
     <string name="notify_question_other">別のチャットが回答を待っています</string>
-    <string name="notify_automation_waiting">%1$s の承認が必要です: %2$s</string>
+    <string name="notify_automation_waiting">%1$s の承認が必要です：%2$s</string>
     <string name="notify_channel_asks">質問と承認</string>
     <string name="notify_channel_results">完了した応答</string>
     <string name="notify_channel_automations">オートメーション</string>

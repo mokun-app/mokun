@@ -5,7 +5,7 @@
     <string name="composer_add">Ajouter</string>
     <string name="composer_stop">Arrêter la génération</string>
     <string name="composer_save_edit">Enregistrer la modification</string>
-    <string name="composer_send_steer">Envoyer comme consigne</string>
+    <string name="composer_send_steer">Envoyer maintenant</string>
     <string name="composer_send">Envoyer le message</string>
     <string name="composer_cancel">Annuler</string>
     <string name="composer_editing">Modification du message</string>
@@ -33,7 +33,7 @@
     <string name="composer_queue_gone">Ce message a déjà quitté la file d’attente.</string>
     <string name="composer_queue_no_answer">Le %1$s n’a pas répondu — le message reste en file d’attente.</string>
     <string name="composer_queue_refused">Impossible d’envoyer maintenant ce message (%1$s). Il reste en file d’attente.</string>
-    <string name="composer_steer_placeholder">Réorienter…</string>
+    <string name="composer_steer_placeholder">Envoyer maintenant…</string>
     <string name="composer_photo">Photo</string>
     <string name="composer_camera">Appareil photo</string>
     <string name="composer_file">Fichier</string>
@@ -62,7 +62,7 @@
     <string name="composer_enabled_for">Activé pour %1$s</string>
     <string name="composer_enabled">Activés</string>
     <string name="composer_no_connectors">Aucun connecteur. Ajoutez-en dans l’app Mokun sur votre %1$s.</string>
-    <string name="composer_connectors_note">Ces connecteurs s’exécutent sur votre %1$s. Seuls les connecteurs activés dans les réglages du %2$s apparaissent ici, et seuls ceux que vous activez peuvent être appelés depuis les chats de ce projet.</string>
+    <string name="composer_connectors_note">Ces connecteurs s’exécutent sur votre %1$s. Seuls les connecteurs activés dans les paramètres du %2$s apparaissent ici, et seuls ceux que vous activez peuvent être appelés depuis les chats de ce projet.</string>
     <string name="composer_bundled">intégré</string>
     <string name="composer_loading">Chargement…</string>
     <string name="composer_tools_on">%1$d actifs</string>
@@ -75,9 +75,9 @@
     <string name="composer_refused">Le message n’a pas été envoyé (%1$s).</string>
     <string name="composer_no_answer_send">Impossible de joindre le %1$s — message non envoyé.</string>
     <string name="composer_needs_connection">Les pièces jointes et les modifications nécessitent une connexion à votre %1$s.</string>
-    <string name="composer_draft_not_created">Le %1$s n’a pas créé la conversation. Réessayez.</string>
-    <string name="composer_too_many">Jusqu’à %1$d pièces jointes par message — ignorées : %2$d.</string>
-    <string name="composer_photo_unreadable">Impossible de lire la photo %1$d de la photothèque.</string>
+    <string name="composer_draft_not_created">Le %1$s n’a pas démarré le chat. Réessayez.</string>
+    <string name="composer_too_many">Jusqu’à %1$d pièces jointes par message — %2$d ignorées.</string>
+    <string name="composer_photo_unreadable">Impossible de lire la photo %1$d de la galerie.</string>
     <string name="composer_photo_not_encoded">Impossible d’encoder la photo.</string>
     <string name="composer_file_unreadable">Impossible de lire %1$s.</string>
     <string name="composer_file_too_large">Ce fichier est trop volumineux pour être envoyé depuis le téléphone.</string>

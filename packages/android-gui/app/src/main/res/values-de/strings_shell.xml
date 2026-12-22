@@ -14,10 +14,10 @@
     <string name="banner_connecting">Verbindung wird hergestellt…</string>
     <string name="banner_offline">Offline</string>
     <string name="banner_offline_synced">Offline · zuletzt synchronisiert %1$s</string>
-    <string name="stop_needs_pairing">Dieses Telefon ist nicht mehr mit dem Computer gekoppelt. Koppel es mit einem neuen Code erneut.</string>
-    <string name="stop_token_lost">Der Kopplungsschlüssel dieses Telefons ließ sich nicht lesen. Koppel den Computer erneut.</string>
-    <string name="stop_pin_mismatch">Der Computer hat ein anderes Zertifikat vorgelegt als beim Koppeln. Möglicherweise fängt jemand die Verbindung ab. Koppel nur erneut, wenn du den Computer geändert hast.</string>
+    <string name="stop_needs_pairing">Dieses Smartphone ist nicht mehr mit dem Computer gekoppelt. Kopple es mit einem neuen Code erneut.</string>
+    <string name="stop_token_lost">Der Kopplungsschlüssel dieses Smartphones ließ sich nicht lesen. Kopple den Computer erneut.</string>
+    <string name="stop_pin_mismatch">Der Computer hat ein anderes Zertifikat vorgelegt als beim Koppeln. Möglicherweise fängt jemand die Verbindung ab. Kopple nur erneut, wenn du den Computer geändert hast.</string>
     <string name="stop_local_network">Der Zugriff auf das lokale Netzwerk ist für diese App aus, daher ist der Computer nicht erreichbar. Schalte ihn in den Systemeinstellungen ein.</string>
-    <string name="stop_surface_forbidden">Dieser Computer erlaubt diesen Bereich nicht vom Telefon aus. Ändere das in den Einstellungen des Computers.</string>
+    <string name="stop_surface_forbidden">Dieser Computer erlaubt diesen Bereich nicht vom Smartphone aus. Ändere das in den Einstellungen des Computers.</string>
     <string name="stop_surface_refused">Der Computer hat diesen Bereich abgelehnt. Versuche es gleich noch einmal.</string>
 </resources>

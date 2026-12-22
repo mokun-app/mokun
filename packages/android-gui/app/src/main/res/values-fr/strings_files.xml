@@ -18,6 +18,6 @@
     <string name="files_system_message">Ce type de fichier s’ouvre dans une autre application.</string>
     <string name="files_page_crashed">Cette page ne fonctionne plus.</string>
     <string name="files_pdf_page">Page %1$d sur %2$d</string>
-    <string name="files_open_address">Ouvrir cette adresse ?</string>
+    <string name="files_open_address">Ouvrir cette adresse ?</string>
     <string name="files_open">Ouvrir</string>
 </resources>

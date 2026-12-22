@@ -8,7 +8,7 @@
     <string name="speech_mic_denied">マイクへのアクセスが拒否されています。設定で許可してください。</string>
     <string name="speech_no_microphone">使用できるマイクがありません。</string>
     <string name="speech_dictation_stopped">音声入力を停止しました。</string>
-    <string name="speech_no_recognizer">音声入力には、この端末上で動作する音声認識が必要ですが、インストールされていません。代わりに音声をサーバーへ送ることはありません。</string>
+    <string name="speech_no_recognizer">音声入力には、この端末上で動作する音声認識が必要ですが、インストールされていません。代わりに音声をサーバへ送ることはありません。</string>
     <string name="speech_language_missing">%1$s の音声認識モデルがありません。</string>
     <string name="speech_download">ダウンロード</string>
     <string name="speech_stop_reading">読み上げを停止</string>
@@ -32,9 +32,9 @@
     <string name="talk_close">閉じる</string>
     <string name="talk_resume">再開</string>
     <string name="talk_tap_to_interrupt">タップして中断</string>
-    <string name="talk_note_tap">この音声出力ではエコーを打ち消せないため、Mokun は話している間は聞き取りません。中断するには、画面をタップするかヘッドフォンを使ってください。</string>
+    <string name="talk_note_tap">この音声出力ではエコーを打ち消せないため、Mokun は話している間は聞き取りません。中断するには、画面をタップするかヘッドホンを使ってください。</string>
     <string name="talk_note_send_failed">メッセージを送信できませんでした。接続を確認して、もう一度お試しください。</string>
-    <string name="talk_pause_interrupted">別のアプリが音声を使用中です。終わると会話が再開します。</string>
+    <string name="talk_pause_interrupted">別のアプリが音声を使用中です。終わると会話モードが再開します。</string>
     <string name="talk_pause_route">音声出力が変わりました。準備ができたら再開してください。</string>
     <string name="talk_fail_recognizer">この端末では音声認識を利用できません。</string>
     <string name="talk_fail_unexpected">会話モードが予期せず終了しました。</string>

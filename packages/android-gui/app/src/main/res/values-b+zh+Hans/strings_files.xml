@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="files_share_file">共享文件</string>
-    <string name="files_share_page">以网页形式共享</string>
-    <string name="files_share_pdf">以 PDF 共享</string>
-    <string name="files_share_picture">以图片共享</string>
-    <string name="files_share_slides">以幻灯片共享</string>
-    <string name="files_share_failed">无法共享此文件</string>
+    <string name="files_share_file">分享文件</string>
+    <string name="files_share_page">以网页形式分享</string>
+    <string name="files_share_pdf">以 PDF 分享</string>
+    <string name="files_share_picture">以图片分享</string>
+    <string name="files_share_slides">以幻灯片分享</string>
+    <string name="files_share_failed">无法分享此文件</string>
     <string name="files_load_failed">无法加载 %1$s</string>
     <string name="files_http_status">你的 %1$s 返回了 HTTP %2$d。</string>
     <string name="files_not_connected">未连接到你的 %1$s。</string>

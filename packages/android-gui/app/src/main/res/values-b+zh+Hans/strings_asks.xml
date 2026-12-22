@@ -18,7 +18,7 @@
     <string name="asks_notice_allowed_once">无法保存该规则，已仅本次允许。</string>
     <string name="asks_notice_failed">无法回答（%1$s）。</string>
     <string name="asks_notice_no_answer">%1$s 没有响应。</string>
-    <string name="asks_notice_input_not_reached">你的回答没有送达%1$s。请重试。</string>
+    <string name="asks_notice_input_not_reached">你的回答没有送达 %1$s。请重试。</string>
     <string name="asks_plan_title">计划批准</string>
     <string name="asks_plan_note">在你批准计划之前，更改将暂停。</string>
     <string name="asks_plan_approve">批准计划</string>

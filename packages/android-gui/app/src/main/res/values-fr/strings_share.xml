@@ -2,5 +2,5 @@
 <resources>
     <string name="share_label">Envoyer à Mokun</string>
     <string name="share_nothing_kept">Rien de ce partage n’a pu être conservé.</string>
-    <string name="share_some_left_out">Certains éléments ont été omis : trop nombreux, trop volumineux ou illisibles.</string>
+    <string name="share_some_left_out">Certains éléments ont été omis : trop nombreux, trop volumineux ou illisibles.</string>
 </resources>

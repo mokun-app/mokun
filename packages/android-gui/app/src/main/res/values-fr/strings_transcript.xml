@@ -11,9 +11,9 @@
     <string name="tr_continue">Continuer</string>
     <string name="tr_conversation_minutes">Conversation · %1$d min</string>
     <string name="tr_copy">Copier</string>
-    <string name="tr_duration_hm">%1$dh %2$dmin</string>
-    <string name="tr_duration_ms">%1$dmin %2$ds</string>
-    <string name="tr_duration_s">%1$ds</string>
+    <string name="tr_duration_hm">%1$d h %2$d min</string>
+    <string name="tr_duration_ms">%1$d min %2$d s</string>
+    <string name="tr_duration_s">%1$d s</string>
     <plurals name="tr_earlier_steps">
         <item quantity="many">%1$d d’étapes précédentes</item>
         <item quantity="one">%1$d étape précédente</item>
@@ -39,8 +39,8 @@
     <string name="tr_jump_to_latest">Aller au plus récent</string>
     <string name="tr_load_image">Charger l’image</string>
     <string name="tr_loading_full_message">Chargement du message complet…</string>
-    <string name="tr_open_in_mail">Ouvrir dans Mail</string>
-    <string name="tr_plan_item">Étape %1$d sur %2$d : %3$s</string>
+    <string name="tr_open_in_mail">Ouvrir dans l’app e-mail</string>
+    <string name="tr_plan_item">Étape %1$d sur %2$d : %3$s</string>
     <string name="tr_read_aloud">Lire à voix haute</string>
     <string name="tr_regenerate">Régénérer la réponse</string>
     <string name="tr_regenerate_failed">Impossible de régénérer la réponse.</string>
@@ -72,7 +72,7 @@
     <string name="tr_show_full_output">Afficher toute la sortie</string>
     <string name="tr_shows_steps">Affiche les étapes</string>
     <plurals name="tr_steps_count">
-        <item quantity="many">%1$d étapes</item>
+        <item quantity="many">%1$d d’étapes</item>
         <item quantity="one">%1$d étape</item>
         <item quantity="other">%1$d étapes</item>
     </plurals>

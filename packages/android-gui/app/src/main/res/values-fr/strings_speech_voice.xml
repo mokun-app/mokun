@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="voice_download_title">Télécharger la voix ?</string>
+    <string name="voice_download_title">Télécharger la voix ?</string>
     <string name="voice_download_message">La voix (%1$s) est téléchargée une seule fois depuis votre ordinateur, puis parle directement sur ce téléphone.</string>
     <string name="voice_consent_intro">La voix est synthétique. Ses modèles vocaux sont soumis à des conditions d’utilisation qui s’appliquent lorsque vous l’utilisez.</string>
     <string name="voice_consent_read">Lire les conditions</string>
     <string name="voice_consent_accept">Compris</string>
     <string name="voice_preparing">Préparation de la voix…</string>
-    <string name="voice_downloading">Téléchargement de la voix : %1$s sur %2$s</string>
+    <string name="voice_downloading">Téléchargement de la voix : %1$s sur %2$s</string>
     <string name="voice_host_unavailable">Les voix ne sont pas disponibles pour le moment.</string>
     <string name="voice_no_space">Il n’y a pas assez d’espace libre sur ce téléphone pour la voix.</string>
 </resources>

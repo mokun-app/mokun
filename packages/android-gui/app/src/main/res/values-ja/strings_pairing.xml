@@ -29,11 +29,11 @@
     <string name="scan_camera_allow">カメラを許可</string>
     <string name="scan_camera_refused">Mokun のカメラがオフです。代わりにペアリングリンクを入力できます。</string>
     <string name="scan_type_link">リンクを入力</string>
-    <string name="pair_scan_qr">ペアリングQRをスキャン</string>
+    <string name="pair_scan_qr">ペアリング QR をスキャン</string>
     <string name="pair_link_header">ペアリングリンク</string>
     <string name="pair_link_ok">Mokun ペアリングリンク</string>
     <string name="pair_address">アドレス</string>
     <string name="pair_fingerprint">フィンガープリント</string>
     <string name="pair_different_link">別のリンクを使う</string>
-    <string name="pair_footer">コンピュータのMokunアプリに1回限りのペアリングコードが表示されます。数分で期限が切れ、1台のスマートフォンでのみ使えます。</string>
+    <string name="pair_footer">コンピュータの Mokun アプリに 1 回限りのペアリングコードが表示されます。数分で期限が切れ、1 台のスマートフォンでのみ使えます。</string>
 </resources>

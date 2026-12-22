@@ -27,7 +27,7 @@
     <string name="asks_plan_sending">Sending…</string>
     <string name="asks_plan_feedback_hint">What should change in the plan?</string>
     <string name="asks_plan_failed">Could not approve the plan (%1$s).</string>
-    <string name="asks_input_title">Input Needed</string>
+    <string name="asks_input_title">Input needed</string>
     <string name="asks_input_default_question">Mokun needs your input</string>
     <string name="asks_input_cancel">Cancel</string>
     <string name="asks_input_placeholder">Type your answer…</string>

@@ -27,8 +27,8 @@
         <item quantity="other">%1$d failed</item>
     </plurals>
     <plurals name="tr_files_changed">
-        <item quantity="one">%1$d File Changed</item>
-        <item quantity="other">%1$d Files Changed</item>
+        <item quantity="one">%1$d file changed</item>
+        <item quantity="other">%1$d files changed</item>
     </plurals>
     <string name="tr_full_message_failed">The full message could not be loaded.</string>
     <string name="tr_image">Image</string>
@@ -36,7 +36,7 @@
     <string name="tr_jump_to_latest">Jump to latest</string>
     <string name="tr_load_image">Load image</string>
     <string name="tr_loading_full_message">Loading full message…</string>
-    <string name="tr_open_in_mail">Open in Mail</string>
+    <string name="tr_open_in_mail">Open in email app</string>
     <string name="tr_plan_item">Step %1$d of %2$d: %3$s</string>
     <string name="tr_read_aloud">Read aloud</string>
     <string name="tr_regenerate">Regenerate response</string>

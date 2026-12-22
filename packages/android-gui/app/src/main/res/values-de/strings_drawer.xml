@@ -11,9 +11,9 @@
     <string name="drawer_chats">Chats</string>
     <string name="drawer_settings">Einstellungen</string>
     <string name="drawer_search_hint">Chats, Projekte und Dateien durchsuchen</string>
-    <string name="age_minutes">%dmin</string>
-    <string name="age_hours">%dh</string>
-    <string name="age_days">%dd</string>
+    <string name="age_minutes">%d Min.</string>
+    <string name="age_hours">%d Std.</string>
+    <string name="age_days">%d T.</string>
     <string name="drawer_new_chat_in">Neuer Chat in %1$s</string>
     <string name="drawer_code_footer">Sie laufen auf deinem %1$s.</string>
     <string name="chat_untitled">Neuer Chat</string>
@@ -30,7 +30,7 @@
     <string name="archive_empty">Keine archivierten Chats</string>
     <string name="search_no_results">Keine Ergebnisse</string>
     <string name="search_unavailable">Die Suche braucht deinen Computer, und der ist gerade nicht erreichbar.</string>
-    <string name="search_from_copy">Ergebnisse aus der Kopie auf diesem Telefon; dein Computer ist nicht erreichbar.</string>
+    <string name="search_from_copy">Ergebnisse aus der Kopie auf diesem Smartphone; dein Computer ist nicht erreichbar.</string>
     <string name="search_files">Dateien</string>
     <string name="search_scope_all">Alle Chats</string>
     <string name="search_scope_archived">Archiviert</string>

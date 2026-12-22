@@ -9,7 +9,7 @@
     <string name="action_clear">Effacer</string>
     <string name="action_computers">Ordinateurs</string>
     <string name="action_delete">Supprimer</string>
-    <string name="action_open_settings">Ouvrir les réglages</string>
+    <string name="action_open_settings">Ouvrir les paramètres</string>
     <string name="action_pair_again">Associer à nouveau</string>
     <string name="action_pin">Épingler</string>
     <string name="action_unpin">Désépingler</string>

@@ -5,7 +5,7 @@
     <string name="composer_add">Hinzufügen</string>
     <string name="composer_stop">Generierung stoppen</string>
     <string name="composer_save_edit">Änderung speichern</string>
-    <string name="composer_send_steer">Als Steuerung senden</string>
+    <string name="composer_send_steer">Sofort senden</string>
     <string name="composer_send">Nachricht senden</string>
     <string name="composer_cancel">Abbrechen</string>
     <string name="composer_editing">Nachricht wird bearbeitet</string>
@@ -33,7 +33,7 @@
     <string name="composer_queue_gone">Diese Nachricht hat die Warteschlange bereits verlassen.</string>
     <string name="composer_queue_no_answer">Der %1$s hat nicht geantwortet – die Nachricht bleibt in der Warteschlange.</string>
     <string name="composer_queue_refused">Diese Nachricht konnte nicht sofort zugestellt werden (%1$s). Sie bleibt in der Warteschlange.</string>
-    <string name="composer_steer_placeholder">Nachsteuern…</string>
+    <string name="composer_steer_placeholder">Sofort senden…</string>
     <string name="composer_photo">Foto</string>
     <string name="composer_camera">Kamera</string>
     <string name="composer_file">Datei</string>
@@ -64,7 +64,7 @@
     <string name="composer_no_connectors">Keine Connectors. Füge sie in der Mokun-App auf deinem %1$s hinzu.</string>
     <string name="composer_connectors_note">Diese Connectors laufen auf deinem %1$s. Hier erscheinen nur Connectors, die in den Einstellungen des %2$s aktiviert sind, und nur die, die du einschaltest, können aus den Chats dieses Projekts aufgerufen werden.</string>
     <string name="composer_bundled">mitgeliefert</string>
-    <string name="composer_loading">Lädt…</string>
+    <string name="composer_loading">Wird geladen…</string>
     <string name="composer_tools_on">%1$d an</string>
     <string name="composer_full_auto_title">Vollautomatik einschalten?</string>
     <string name="composer_full_auto_confirm">Vollautomatik einschalten</string>
@@ -76,13 +76,13 @@
     <string name="composer_no_answer_send">%1$s nicht erreichbar – Nachricht nicht gesendet.</string>
     <string name="composer_needs_connection">Anhänge und Änderungen brauchen eine Verbindung zu deinem %1$s.</string>
     <string name="composer_draft_not_created">Der %1$s hat den Chat nicht gestartet. Versuche es erneut.</string>
-    <string name="composer_too_many">Höchstens %1$d Anhänge pro Nachricht – übersprungen: %2$d.</string>
-    <string name="composer_photo_unreadable">Foto %1$d konnte nicht aus der Mediathek gelesen werden.</string>
+    <string name="composer_too_many">Höchstens %1$d Anhänge pro Nachricht – %2$d übersprungen.</string>
+    <string name="composer_photo_unreadable">Foto %1$d konnte nicht aus der Galerie gelesen werden.</string>
     <string name="composer_photo_not_encoded">Foto konnte nicht kodiert werden.</string>
     <string name="composer_file_unreadable">%1$s konnte nicht gelesen werden.</string>
-    <string name="composer_file_too_large">Diese Datei ist zu groß, um sie vom iPhone zu senden.</string>
+    <string name="composer_file_too_large">Diese Datei ist zu groß, um sie vom Smartphone zu senden.</string>
     <string name="composer_upload_no_answer">Der %1$s war zum Hochladen des Anhangs nicht erreichbar.</string>
-    <string name="composer_upload_unreadable">Der %1$s hat auf den Upload unlesbar geantwortet.</string>
+    <string name="composer_upload_unreadable">Die Antwort des %1$s auf den Upload war unlesbar.</string>
     <string name="composer_upload_rejected">Der %1$s hat den Anhang abgelehnt.</string>
     <string name="composer_mode_no_answer">Der %1$s hat nicht geantwortet – der Freigabemodus bleibt unverändert.</string>
     <string name="composer_mode_refused">Freigabemodus konnte nicht geändert werden (%1$s).</string>

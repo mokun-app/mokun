@@ -31,7 +31,7 @@
     <string name="browser_recent">このプロジェクトで最近</string>
     <string name="browser_started">%1$s に開始</string>
     <string name="browser_cert_title">接続はプライベートではありません</string>
-    <string name="browser_cert_untrusted">%1$s が提示した証明書は、Mokun のブラウザが信頼していないものです。ルーターなど、お使いのネットワーク内の機器では普通のことですが、第三者が接続を傍受している可能性もあります。</string>
+    <string name="browser_cert_untrusted">%1$s が提示した証明書は、Mokun のブラウザが信頼していないものです。ルータなど、お使いのネットワーク内の機器では普通のことですが、第三者が接続を傍受している可能性もあります。</string>
     <string name="browser_cert_hostname">%1$s が提示した証明書は、別の名前に対して発行されたものです。第三者が接続を傍受している可能性があります。</string>
     <string name="browser_cert_expired">%1$s の証明書は有効期限が切れているか、まだ有効ではありません。</string>
     <string name="browser_cert_other">%1$s の証明書は無効です。</string>

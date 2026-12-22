@@ -13,7 +13,7 @@
     <string name="info_folder_error">Dossier : certains fichiers illisibles</string>
     <string name="info_context_window">Fenêtre de contexte</string>
     <string name="info_context_summary">%1$s tokens · %2$d %%</string>
-    <string name="info_context_assumed">Le serveur n’a pas indiqué sa fenêtre de contexte, cette taille est donc supposée. Réglez-la dans Réglages › Avancé › Contexte si elle est incorrecte.</string>
+    <string name="info_context_assumed">Le serveur n’a pas indiqué sa fenêtre de contexte, cette taille est donc supposée. Réglez-la dans Paramètres › Avancé › Contexte si elle est incorrecte.</string>
     <string name="info_plan">Plan</string>
     <string name="info_expanded">Développé</string>
     <string name="info_collapsed">Réduit</string>
@@ -31,7 +31,7 @@
     <string name="info_file_from_design">Du design « %1$s »</string>
     <string name="info_file_from_automation">De l’automatisation « %1$s »</string>
     <string name="info_file_by_you">Ajouté par vous</string>
-    <string name="info_file_skill_output">Sortie de skills</string>
+    <string name="info_file_skill_output">Sortie de skill</string>
     <string name="info_file_upload">Téléversé</string>
     <string name="info_agents_empty">Aucun sous-agent dans ce chat pour l’instant</string>
     <string name="info_task">Mission</string>
@@ -39,7 +39,7 @@
     <string name="info_steps">Étapes</string>
     <plurals name="info_tokens">
         <item quantity="one">%1$d token</item>
-        <item quantity="many">%1$d tokens</item>
+        <item quantity="many">%1$d de tokens</item>
         <item quantity="other">%1$d tokens</item>
     </plurals>
     <string name="info_tools_builtin_note">Toujours disponible dans ce chat — rien à activer.</string>
@@ -55,12 +55,12 @@
     <string name="info_connectors_failed">Les connecteurs n’ont pas pu être chargés.</string>
     <plurals name="info_steps_omitted">
         <item quantity="one">%1$d étape antérieure masquée</item>
-        <item quantity="many">%1$d étapes antérieures masquées</item>
+        <item quantity="many">%1$d d’étapes antérieures masquées</item>
         <item quantity="other">%1$d étapes antérieures masquées</item>
     </plurals>
     <string name="info_tools_builtin">Intégré</string>
     <string name="info_connector_bundled">intégré</string>
     <string name="info_connectors_none">Aucun connecteur</string>
     <string name="info_connectors_none_message">Ajoutez des connecteurs dans l’app Mokun sur votre %1$s. Ils apparaîtront ici pour être activés par projet.</string>
-    <string name="info_connectors_note">Ces connecteurs s’exécutent sur votre %1$s. Seuls les connecteurs activés dans les réglages du %1$s apparaissent ici, et seuls ceux que vous activez peuvent être appelés depuis les chats de ce projet.</string>
+    <string name="info_connectors_note">Ces connecteurs s’exécutent sur votre %1$s. Seuls les connecteurs activés dans les paramètres du %1$s apparaissent ici, et seuls ceux que vous activez peuvent être appelés depuis les chats de ce projet.</string>
 </resources>

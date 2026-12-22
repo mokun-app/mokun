@@ -4,10 +4,10 @@
     <string name="voice_speed">Geschwindigkeit</string>
     <string name="voice_automatic">Automatisch</string>
     <string name="voice_multilingual">Mehrsprachig</string>
-    <string name="voice_downloaded">Geladene Stimmen</string>
+    <string name="voice_downloaded">Heruntergeladene Stimmen</string>
     <string name="voice_remove">Entfernen</string>
     <string name="voice_remove_title">Heruntergeladene Stimmen entfernen?</string>
-    <string name="voice_remove_message">Beim nächsten Vorlesen werden sie erneut von deinem Computer geladen.</string>
+    <string name="voice_remove_message">Beim nächsten Vorlesen werden sie erneut von deinem Computer heruntergeladen.</string>
     <string name="voice_terms">Bedingungen für mitgelieferte Modelle</string>
     <string name="voice_not_loaded">Die Stimmen konnten nicht geladen werden.</string>
 </resources>

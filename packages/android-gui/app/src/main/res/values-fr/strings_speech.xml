@@ -2,7 +2,7 @@
 <resources>
     <string name="speech_dictate">Dicter</string>
     <string name="speech_stop_dictation">Arrêter la dictée</string>
-    <string name="speech_mic_reason_title">Autoriser le micro ?</string>
+    <string name="speech_mic_reason_title">Autoriser le micro ?</string>
     <string name="speech_mic_reason_body">Mokun n’écoute que pendant que vous dictez ou parlez. La voix est reconnue sur ce téléphone et le son n’est envoyé nulle part.</string>
     <string name="speech_continue">Continuer</string>
     <string name="speech_mic_denied">Accès au micro refusé — autorisez-le dans les paramètres.</string>
@@ -34,7 +34,7 @@
     <string name="talk_tap_to_interrupt">Touchez pour interrompre</string>
     <string name="talk_note_tap">Cette sortie audio n’annule pas l’écho : Mokun n’écoute donc pas pendant qu’il parle. Touchez l’écran ou utilisez un casque pour l’interrompre.</string>
     <string name="talk_note_send_failed">Votre message n’a pas pu être envoyé. Vérifiez la connexion et réessayez.</string>
-    <string name="talk_pause_interrupted">Une autre app utilise l’audio. La conversation reprend dès qu’elle a fini.</string>
+    <string name="talk_pause_interrupted">Une autre app utilise l’audio. Le mode conversation reprend dès qu’elle a fini.</string>
     <string name="talk_pause_route">La sortie audio a changé. Reprenez quand vous voulez.</string>
     <string name="talk_fail_recognizer">La reconnaissance vocale n’est pas disponible sur ce téléphone.</string>
     <string name="talk_fail_unexpected">Le mode conversation s’est terminé de façon inattendue.</string>

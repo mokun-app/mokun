@@ -3,16 +3,16 @@
     <string name="speech_dictate">Diktieren</string>
     <string name="speech_stop_dictation">Diktat beenden</string>
     <string name="speech_mic_reason_title">Mikrofon erlauben?</string>
-    <string name="speech_mic_reason_body">Mokun hört nur zu, solange du diktierst oder sprichst. Die Sprache wird auf diesem Telefon erkannt, der Ton wird nirgends hin gesendet.</string>
+    <string name="speech_mic_reason_body">Mokun hört nur zu, solange du diktierst oder sprichst. Die Sprache wird auf diesem Smartphone erkannt, der Ton wird nirgendwohin gesendet.</string>
     <string name="speech_continue">Weiter</string>
     <string name="speech_mic_denied">Kein Zugriff auf das Mikrofon – aktiviere ihn in den Einstellungen.</string>
     <string name="speech_no_microphone">Kein Mikrofon verfügbar.</string>
     <string name="speech_dictation_stopped">Diktat beendet.</string>
-    <string name="speech_no_recognizer">Zum Diktieren braucht es eine Spracherkennung, die auf diesem Telefon selbst läuft, und keine ist installiert. Mokun schickt deine Stimme nicht stattdessen an einen Server.</string>
+    <string name="speech_no_recognizer">Zum Diktieren wird eine lokale Spracherkennung auf diesem Smartphone benötigt, derzeit ist jedoch keine installiert. Mokun sendet deine Stimme stattdessen nicht an einen Server.</string>
     <string name="speech_language_missing">Kein Spracherkennungsmodell für %1$s.</string>
-    <string name="speech_download">Laden</string>
+    <string name="speech_download">Herunterladen</string>
     <string name="speech_stop_reading">Vorlesen stoppen</string>
-    <string name="speech_no_voice">Für diese Sprache ist auf diesem Telefon keine Stimme installiert. Mokun nutzt nur Stimmen, die ohne Netz funktionieren.</string>
+    <string name="speech_no_voice">Für diese Sprache ist auf diesem Smartphone keine Stimme installiert. Mokun nutzt nur Stimmen, die ohne Netz funktionieren.</string>
     <string name="speech_voice_failed">Diese Nachricht konnte nicht vorgelesen werden.</string>
     <string name="talk_speak">Sprechen</string>
     <string name="talk_speak_hint">Mit Mokun sprechen</string>
@@ -32,11 +32,11 @@
     <string name="talk_close">Schließen</string>
     <string name="talk_resume">Fortsetzen</string>
     <string name="talk_tap_to_interrupt">Zum Unterbrechen tippen</string>
-    <string name="talk_note_tap">Dieser Audioausgang unterdrückt kein Echo, deshalb hört Mokun nicht zu, solange es spricht. Tippe auf den Bildschirm oder nutze Kopfhörer, um zu unterbrechen.</string>
+    <string name="talk_note_tap">Dieser Audioausgang unterdrückt kein Echo, deshalb hört Mokun beim Sprechen nicht zu. Tippe auf den Bildschirm oder nutze Kopfhörer, um zu unterbrechen.</string>
     <string name="talk_note_send_failed">Deine Nachricht konnte nicht gesendet werden. Prüfe die Verbindung und versuche es erneut.</string>
-    <string name="talk_pause_interrupted">Eine andere App nutzt den Ton. Das Gespräch geht weiter, sobald sie fertig ist.</string>
-    <string name="talk_pause_route">Der Audioausgang hat sich geändert. Mach weiter, wenn du bereit bist.</string>
-    <string name="talk_fail_recognizer">Die Spracherkennung ist auf diesem Telefon nicht verfügbar.</string>
+    <string name="talk_pause_interrupted">Eine andere App nutzt gerade die Audioausgabe. Der Sprachmodus geht weiter, sobald sie fertig ist.</string>
+    <string name="talk_pause_route">Der Audioausgang hat sich geändert. Setze fort, sobald du bereit bist.</string>
+    <string name="talk_fail_recognizer">Die Spracherkennung ist auf diesem Smartphone nicht verfügbar.</string>
     <string name="talk_fail_unexpected">Der Sprachmodus wurde unerwartet beendet.</string>
-    <string name="talk_fail_audio">Der Sprachmodus wurde beendet, weil eine andere App den Ton übernommen hat.</string>
+    <string name="talk_fail_audio">Der Sprachmodus wurde beendet, weil eine andere App die Audioausgabe übernommen hat.</string>
 </resources>
