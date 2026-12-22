@@ -16,8 +16,9 @@ import { failOpenBounds, withLearnedDeadline } from "../utils/deadline.js";
 import { opClass } from "../utils/learned-deadline.js";
 import { sortByRrf } from "../retrieval/hybrid-fusion.js";
 import {
-  MEMORY_DAY_MS,
+  formatMemoryNamedDay,
   formatMemoryRecordedDay,
+  memoryDayEnd,
   parseMemoryDay,
   trimMemoryContentToSentence
 } from "./memory-record-format.js";
@@ -35,6 +36,8 @@ const HYBRID_RECALL_DEADLINE_MS = 2_500;
 
 /** Earlier versions shown with a recalled memory; older ones are reachable through `asOf`. */
 const MAX_EARLIER_VERSIONS = 2; // @provenance cap
+/** Earlier versions read before the same-fact filter picks the ones to show. */
+const EARLIER_VERSIONS_READ = 20; // @provenance cap
 
 /** How many of the best hits have their same-theme neighbours followed. */
 const RELATED_FROM_TOP_HITS = 3; // @provenance design
@@ -131,7 +134,7 @@ function toRecallMemoryItem(m: MemoryRecord, earlier: readonly MemoryRecord[]): 
     source: m.source,
     tags: m.tags,
     recordedAt: formatMemoryRecordedDay(m.createdAt),
-    ...(m.validFrom !== undefined ? { since: formatMemoryRecordedDay(m.validFrom) } : {}),
+    ...(m.validFrom !== undefined ? { since: formatMemoryNamedDay(m.validFrom) } : {}),
     ...(m.state === "superseded" && m.deletedAt !== undefined
       ? { replacedAt: formatMemoryRecordedDay(m.deletedAt) }
       : {}),
@@ -166,7 +169,7 @@ export class RecallMemoriesTool {
         return { success: false, totalCount: 0, error: "asOf must be a YYYY-MM-DD day." };
       }
       // The whole named day counts: read at its last millisecond.
-      const asOf = day === undefined ? undefined : day + MEMORY_DAY_MS - 1;
+      const asOf = day === undefined ? undefined : memoryDayEnd(day);
 
       // Determine search vs list approach
       if (input.query) {
@@ -315,10 +318,11 @@ export class RecallMemoriesTool {
     if (!result.success || hits.length === 0) return result;
     try {
       const sources = hits.slice(0, RELATED_FROM_TOP_HITS);
+      // A neighbour that is itself a hit is skipped below, so ask for that many more.
       const neighbours = await this.service.embeddings.relatedTo(
         sources.map((hit) => hit.id),
         this.workspaceHashes,
-        MAX_RELATED_RECALLED
+        MAX_RELATED_RECALLED + hits.length
       );
       const minConfidence = input.minConfidence ?? DEFAULT_RECALL_MIN_CONFIDENCE;
       const shown = new Set(hits.map((hit) => hit.id));
@@ -345,7 +349,7 @@ export class RecallMemoriesTool {
   /** A live memory carries what it replaced; a replaced one is itself the earlier version. */
   private toItem(memory: MemoryRecord): RecalledMemory {
     const earlier =
-      memory.state === "live" ? this.service.replacedBy(memory.id, MAX_EARLIER_VERSIONS * 2) : [];
+      memory.state === "live" ? this.service.replacedBy(memory.id, EARLIER_VERSIONS_READ) : [];
     return toRecallMemoryItem(memory, earlier);
   }
 

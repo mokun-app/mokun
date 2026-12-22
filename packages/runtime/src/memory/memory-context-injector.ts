@@ -59,14 +59,6 @@ export function buildMemoryRetrievalQuery(
   return [currentMessage.trim(), ...context].filter((part) => part.length > 0).join("\n");
 }
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// MemoryContextInjector — injects memories into agent context
-// ---------------------------------------------------------------------------
-
 /** Retrieval scope shared by every conversation's injector of one process. */
 interface SharedMemoryInjection {
   config: ResolvedMemoryInjectionConfig;
@@ -323,8 +315,9 @@ export class MemoryContextInjector {
       // them out of the staleness demotion. Runs once per submit (snapshot).
       this.config.memoryService.markUsed(memories.memories.map((m) => m.id));
 
+      const index = collectMemoryIndex(this.config, maxTokens);
       if (memories.memories.length === 0) {
-        this.cachedInjection = emptyInjection();
+        this.cachedInjection = { ...emptyInjection(), index };
         return this.cachedInjection;
       }
 
@@ -332,7 +325,6 @@ export class MemoryContextInjector {
         formatMemoryOriginTag(workspaceHash, this.config.workspaceHash, this.config.workspaceLabels)
       );
       const categoriesIncluded = [...new Set(memories.memories.map((m) => m.category))];
-      const index = collectMemoryIndex(this.config, maxTokens);
 
       this.cachedInjection = {
         success: true,
@@ -340,7 +332,7 @@ export class MemoryContextInjector {
         memoryCount: memories.memories.length,
         tokenEstimate: Math.max(16, countTokens(message)),
         categoriesIncluded,
-        ...(index ? { index } : {})
+        index
       };
       return this.cachedInjection;
     } catch (error) {
@@ -357,20 +349,27 @@ export class MemoryContextInjector {
 
   /**
    * The index notice this submit owes the conversation, or undefined when its
-   * history is current. The whole index is written while history does not hold
-   * one (`isInHistory`: the first submit, or after a compaction folded it
-   * away); afterwards only what the store gained or lost since.
+   * history is current. The whole index is written while history holds none
+   * (`isInHistory`: the first submit of a workspace that needs one, or after a
+   * compaction folded it away); afterwards only a delta: what the store gained
+   * or lost since. A delta is news each time, so it is flagged for a write that
+   * an identical earlier delta does not suppress.
    */
-  indexNotice(isInHistory: (notice: string) => boolean): string | undefined {
+  indexNotice(
+    isInHistory: (notice: string) => boolean
+  ): { text: string; delta: boolean } | undefined {
     const index = this.cachedInjection?.index;
     if (!index) return undefined;
     if (!this.announcedIndex || !isInHistory(this.announcedIndex.anchor)) {
+      this.announcedIndex = null;
+      if (index.text === undefined) return undefined;
       this.announcedIndex = { anchor: index.text, entries: index.entries };
-      return index.text;
+      return { text: index.text, delta: false };
     }
-    const delta = renderMemoryIndexDelta(this.announcedIndex.entries, index.entries);
-    this.announcedIndex = { anchor: this.announcedIndex.anchor, entries: index.entries };
-    return delta;
+    const delta = renderMemoryIndexDelta(this.announcedIndex.entries, index);
+    if (!delta) return undefined;
+    this.announcedIndex = { anchor: this.announcedIndex.anchor, entries: delta.entries };
+    return { text: delta.text, delta: true };
   }
 
   /**

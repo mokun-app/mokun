@@ -136,13 +136,17 @@ export class SessionSearchService {
   async search(
     query: string,
     limit = 15,
-    options: { sessions?: readonly SessionLike[] } = {}
+    options: {
+      sessions?: readonly SessionLike[];
+      /** Match what the user and the assistant wrote only, never a tool or system row. */
+      conversationOnly?: boolean;
+    } = {}
   ): Promise<SessionSearchHit[]> {
     const q = query.trim();
     if (q.length === 0) return [];
     const sessions = options.sessions ?? this.deps.listSessions();
 
-    const lexical = this.lexicalSearch(q, sessions, limit);
+    const lexical = this.lexicalSearch(q, sessions, limit, options.conversationOnly === true);
     if (semanticSearchTerms(q).length < MIN_SEMANTIC_QUERY_TERMS) {
       return lexical;
     }
@@ -207,7 +211,8 @@ export class SessionSearchService {
   private lexicalSearch(
     query: string,
     sessions: readonly SessionLike[],
-    limit: number
+    limit: number,
+    conversationOnly = false
   ): SessionSearchHit[] {
     const needle = foldForMatch(query);
     const words = [...new Set(segmentWords(needle))];
@@ -227,8 +232,11 @@ export class SessionSearchService {
         if (hits.length >= limit) break;
         continue;
       }
-      const content = this.lexicalSession(session);
-      if (!content) continue;
+      const read = this.lexicalSession(session);
+      if (!read) continue;
+      const content = conversationOnly
+        ? { messages: read.messages.filter((m) => m.role === "user" || m.role === "assistant") }
+        : read;
       const hit = (message: LexicalSession["messages"][number], at: number): SessionSearchHit => {
         const start = Math.max(0, rawIndexAtFolded(message.raw, at) - 40);
         return {

@@ -352,15 +352,17 @@ describe("moveSessionToProject", { timeout: 60_000 }, () => {
     const service = new MemoryService({ dbPath: path.join(b.ctx.configDir, "memories.db") });
     b.ctx.memoryService = service;
     const sourceHash = hashWorkspace(b.alphaRoot);
-    const remember = (sessionId: string, topic: string) =>
+    const remember = (sessionId: string, topic: string, extra = {}) =>
       service.create({
         workspaceHash: sourceHash,
         sessionId,
         category: "fact",
         topic,
-        content: `${topic} is settled`
+        content: `${topic} is settled`,
+        ...extra
       });
-    remember(b.sessionId, "release cadence");
+    const since = new Date(2026, 2, 1).getTime();
+    remember(b.sessionId, "release cadence", { validFrom: since, fromOutsideContent: true });
     remember("11111111-1111-4111-8111-111111111111", "another chat's fact");
 
     const result = move(b, b.beta.id, { copyMemories: true });
@@ -368,6 +370,8 @@ describe("moveSessionToProject", { timeout: 60_000 }, () => {
     expect(result).toMatchObject({ success: true, memoriesCopied: 1 });
     const copied = service.getStore().list({ workspaceHash: hashWorkspace(b.betaRoot) });
     expect(copied.map((memory) => memory.topic)).toEqual(["release cadence"]);
+    // The copy keeps the day the fact began to hold and where its text came from.
+    expect(copied[0]).toMatchObject({ validFrom: since, fromOutsideContent: true });
     expect(service.getStore().list({ workspaceHash: sourceHash })).toHaveLength(2);
   });
 });

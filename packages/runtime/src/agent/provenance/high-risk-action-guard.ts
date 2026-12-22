@@ -271,7 +271,7 @@ export function writeUntrustedInstructionBlock(path: string): PolicyRefusal {
   };
 }
 
-function assessWriteHighRiskText(input: {
+export function assessWriteHighRiskText(input: {
   text: string;
   path: string;
   trustedMessages: ProviderMessage[];
@@ -347,22 +347,6 @@ function assessWriteHighRiskText(input: {
     ...(shouldBlock && namedHost ? { askedForHost: namedHost } : {}),
     ...(paraphraseOnly ? { paraphraseOnly: true as const } : {})
   };
-}
-
-/**
- * Whether a text kept beyond this chat repeats untrusted content of the run in
- * its wording: the lexical half of the test a persistent sink is asked on, for
- * a caller that records the answer with what it stores.
- */
-export function persistedTextReusesUntrusted(input: {
-  text: string;
-  trustedMessages: ProviderMessage[];
-  ledger: UntrustedContentLedger;
-}): boolean {
-  return (
-    assessWriteHighRiskText({ ...input, path: "", standingInstruction: true }).reusesUntrusted ===
-    true
-  );
 }
 
 /**

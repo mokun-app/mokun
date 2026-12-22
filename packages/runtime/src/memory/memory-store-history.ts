@@ -52,18 +52,46 @@ export function replacedChainIds(db: DatabaseSync, id: string): string[] {
 }
 
 /**
- * A removed memory takes its earlier versions with it: they leave the
- * `superseded` state, so no read of the past can bring back a fact the user
- * deleted. Returns the number of versions it retired.
+ * Remove a memory together with its earlier versions, in one transaction:
+ * they leave the `superseded` state with it, so no read of the past can bring
+ * back a fact the user deleted. Returns the number of versions it retired.
  */
-export function retireReplacedChain(db: DatabaseSync, id: string, now: number): number {
-  const ids = replacedChainIds(db, id);
-  for (const batch of batches(ids)) {
-    db.prepare(
-      `UPDATE memories SET state = 'deleted', deleted_at = ?, last_validated_at = ? WHERE id IN (${placeholders(batch)})`
-    ).run(now, now, ...batch);
+export function removeWithEarlierVersions(db: DatabaseSync, id: string, now: number): number {
+  const ids = [id, ...replacedChainIds(db, id)];
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    for (const batch of batches(ids)) {
+      db.prepare(
+        `UPDATE memories SET state = 'deleted', deleted_at = ?, last_validated_at = ? WHERE id IN (${placeholders(batch)})`
+      ).run(now, now, ...batch);
+    }
+    db.exec("COMMIT");
+  } catch (error) {
+    rollback(db);
+    throw error;
   }
-  return ids.length;
+  return ids.length - 1;
+}
+
+/**
+ * Earlier versions whose successor is gone or deleted (a build that did not
+ * retire the chain deleted it, or its purge cut the link) leave the history:
+ * what the user removed must not come back through a read of the past. Runs
+ * to a fixed point, since retiring one version orphans the one before it.
+ */
+export function retireOrphanedVersions(db: DatabaseSync, now: number): number {
+  const statement = db.prepare(
+    `UPDATE memories SET state = 'deleted', deleted_at = COALESCE(deleted_at, ?)
+     WHERE state = 'superseded'
+       AND (supersedes IS NULL
+            OR supersedes NOT IN (SELECT id FROM memories WHERE state != 'deleted'))`
+  );
+  let retired = 0;
+  for (;;) {
+    const changed = Number(statement.run(now).changes);
+    if (changed === 0) return retired;
+    retired += changed;
+  }
 }
 
 /**
@@ -105,12 +133,16 @@ export function purgeTombstoneRows(db: DatabaseSync, cutoff: number | undefined)
     db.exec("COMMIT");
     return removed;
   } catch (error) {
-    try {
-      db.exec("ROLLBACK");
-    } catch (rollbackError) {
-      noteSuppressedError("memory-store-history.rollback", rollbackError, "probe");
-    }
+    rollback(db);
     throw error;
+  }
+}
+
+function rollback(db: DatabaseSync): void {
+  try {
+    db.exec("ROLLBACK");
+  } catch (rollbackError) {
+    noteSuppressedError("memory-store-history.rollback", rollbackError, "probe");
   }
 }
 

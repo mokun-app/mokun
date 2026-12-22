@@ -83,6 +83,20 @@ describe("a memory the user writes by hand", () => {
     expect(live(FOCUSED)).toEqual([]);
   });
 
+  it("stands beside an earlier note on the same topic instead of replacing it", async () => {
+    const note = { workspaceRoot: "/p/named", category: "fact", topic: "Team" };
+    await handleMemoryAction(context, "createMemory", {
+      ...note,
+      content: "Four people work on the board."
+    });
+    await handleMemoryAction(context, "createMemory", {
+      ...note,
+      content: "The design is done by an agency."
+    });
+
+    expect(live(NAMED)).toEqual(["Team", "Team"]);
+  });
+
   it("answers with an error where the project's memory is off", async () => {
     const reply = await handleMemoryAction(context, "createMemory", {
       workspaceRoot: "/p/off",
@@ -106,10 +120,26 @@ describe("the Markdown export of a project's memory", () => {
     });
 
     const result = resultOf(reply) as { success: boolean; count: number; markdown: string };
-    expect(result).toMatchObject({ success: true, count: 1 });
+    expect(result).toMatchObject({ success: true, count: 1, title: "Go club" });
     expect(result.markdown).toContain("# Go club\n");
     expect(result.markdown).toContain("### named-topic");
     expect(result.markdown).not.toContain("focused-topic");
+  });
+});
+
+describe("the export's title", () => {
+  it("is the chat project's name when the client sends none", async () => {
+    remember(NAMED, "named-topic");
+    (context.deps as { listChatProjectRecords?: () => unknown[] }).listChatProjectRecords = () => [
+      { id: "go-club-1a2b3c", name: "Go club", rootPath: "/p/named" }
+    ];
+
+    const reply = await handleMemoryAction(context, "exportMemories", {
+      workspaceRoot: "/p/named"
+    });
+
+    expect(resultOf(reply)).toMatchObject({ success: true, title: "Go club" });
+    expect((resultOf(reply) as { markdown: string }).markdown.startsWith("# Go club\n")).toBe(true);
   });
 });
 

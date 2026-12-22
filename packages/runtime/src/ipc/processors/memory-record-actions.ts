@@ -3,6 +3,7 @@ import { exportMemoriesMarkdown } from "../../memory/memory-export.js";
 import { normalizeMemoryTags } from "../../memory/memory-store-schema.js";
 import type { MemoryCategory } from "../../memory/types.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
+import { asRecord } from "../../utils/unknown-record.js";
 import type { IpcActionResult } from "../protocol.js";
 import type { MemoryProcessorContext } from "./memory-processor.js";
 
@@ -130,16 +131,30 @@ function createMemory(context: MemoryProcessorContext, params: unknown): IpcActi
   if (!service) {
     return { handled: true, result: { success: false, error: "Memory service not available" } };
   }
-  const { record } = service.create({
+  const memory = service.createByHand({
     workspaceHash: hash,
     sessionId: HAND_WRITTEN_SESSION,
     category,
     topic: topic.trim(),
     content: content.trim(),
-    source: "user",
     ...(Array.isArray(tags) ? { tags: normalizeMemoryTags(tags) } : {})
   });
-  return { handled: true, result: { success: true, memory: record } };
+  return { handled: true, result: { success: true, memory } };
+}
+
+/** The name the user gave the chat project at `workspaceRoot`, when it is one. */
+function projectNameAt(
+  context: MemoryProcessorContext,
+  workspaceRoot: string | undefined
+): string | undefined {
+  if (!workspaceRoot) return undefined;
+  for (const record of context.deps.listChatProjectRecords?.() ?? []) {
+    const row = asRecord(record);
+    if (row?.rootPath === workspaceRoot && typeof row.name === "string") {
+      return row.name.trim() || undefined;
+    }
+  }
+  return undefined;
 }
 
 async function exportMemories(
@@ -155,9 +170,10 @@ async function exportMemories(
   if (!service) {
     return { handled: true, result: { success: false, error: "Memory service not available" } };
   }
+  const heading = title?.trim() || projectNameAt(context, workspaceRoot) || "Memory";
   try {
-    const exported = await exportMemoriesMarkdown(service, hash, title?.trim() || "Memory");
-    return { handled: true, result: { success: true, ...exported } };
+    const exported = await exportMemoriesMarkdown(service, hash, heading);
+    return { handled: true, result: { success: true, title: heading, ...exported } };
   } catch (error) {
     return { handled: true, result: { success: false, error: unknownErrorMessage(error) } };
   }

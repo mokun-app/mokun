@@ -45,6 +45,22 @@ describe("SessionSearchService", () => {
     expect(hits[1]?.snippet).toContain("German");
   });
 
+  it("reads only what the user and the assistant wrote when asked for the conversation", async () => {
+    const service = new SessionSearchService({
+      listSessions: () => [{ id: "build", title: "Build log", messageCount: 2 }],
+      loadSession: () => ({
+        messages: [
+          { role: "user", text: "Please run the build." },
+          { role: "tool", text: "warning: harbor-token expires soon" }
+        ]
+      }),
+      embed: async () => null
+    });
+
+    expect((await service.search("harbor-token")).map((hit) => hit.sessionId)).toEqual(["build"]);
+    expect(await service.search("harbor-token", 15, { conversationOnly: true })).toEqual([]);
+  });
+
   it("keeps semantic related hits for multi-word queries when similarity is strong", async () => {
     const service = new SessionSearchService({
       listSessions: () => [

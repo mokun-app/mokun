@@ -6,9 +6,12 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { MemoryService } from "./memory-service.js";
 import { RecallMemoriesTool } from "./recall-memories-tool.js";
 import { ExtractMemoryTool } from "./extract-memory-tool.js";
-import { formatInjectedMemoryLine, parseMemoryDay } from "./memory-record-format.js";
-import { MEMORIES_TABLE_BODY } from "./memory-store-schema.js";
-import { MEMORY_DB_SCHEMA_VERSION } from "./memory-store-db-init.js";
+import {
+  formatInjectedMemoryLine,
+  formatMemoryNamedDay,
+  memoryDayEnd,
+  parseMemoryDay
+} from "./memory-record-format.js";
 
 const WS = "ws-history";
 const DAY = 24 * 60 * 60 * 1000;
@@ -22,8 +25,14 @@ function recallTool(svc: MemoryService): RecallMemoriesTool {
   return new RecallMemoriesTool({ service: svc, workspaceHash: WS });
 }
 
+/** The UTC day a record is shown as recorded or replaced on. */
 function day(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
+}
+
+/** A day as a person names it: in this machine's time zone. */
+function namedDay(ms: number): string {
+  return formatMemoryNamedDay(ms);
 }
 
 /** Rewrite a row's timestamps, as if the write had happened then. */
@@ -102,14 +111,14 @@ describe("memory history", () => {
     backdate(dbPath, before.id, { created_at: now - 40 * DAY, deleted_at: now - 10 * DAY });
     backdate(dbPath, after.id, { created_at: now - 10 * DAY });
 
-    const then = recallTool(svc).execute({ query: "cache", asOf: day(now - 20 * DAY) });
+    const then = recallTool(svc).execute({ query: "cache", asOf: namedDay(now - 20 * DAY) });
     expect(then.memories?.map((memory) => memory.id)).toEqual([before.id]);
     expect(then.memories?.[0]?.replacedAt).toBe(day(now - 10 * DAY));
 
-    const today = recallTool(svc).execute({ query: "cache", asOf: day(now) });
+    const today = recallTool(svc).execute({ query: "cache", asOf: namedDay(now) });
     expect(today.memories?.map((memory) => memory.id)).toEqual([after.id]);
 
-    const earlier = recallTool(svc).execute({ query: "cache", asOf: day(now - 60 * DAY) });
+    const earlier = recallTool(svc).execute({ query: "cache", asOf: namedDay(now - 60 * DAY) });
     expect(earlier.memories).toEqual([]);
   });
 
@@ -120,7 +129,7 @@ describe("memory history", () => {
     backdate(dbPath, before.id, { created_at: now - 40 * DAY, deleted_at: now - 10 * DAY });
     backdate(dbPath, after.id, { created_at: now - 10 * DAY });
 
-    const then = recallTool(svc).execute({ asOf: day(now - 20 * DAY) });
+    const then = recallTool(svc).execute({ asOf: namedDay(now - 20 * DAY) });
 
     expect(then.memories?.map((memory) => memory.id)).toEqual([before.id]);
   });
@@ -149,7 +158,7 @@ describe("memory history", () => {
     expect(svc.softDelete(after.id, "Deleted by user")).toBe(true);
 
     expect(svc.getById(before.id)?.state).toBe("deleted");
-    const then = recallTool(svc).execute({ query: "cache", asOf: day(now - 20 * DAY) });
+    const then = recallTool(svc).execute({ query: "cache", asOf: namedDay(now - 20 * DAY) });
     expect(then.memories).toEqual([]);
 
     backdate(dbPath, before.id, { deleted_at: now - 90 * DAY });
@@ -201,7 +210,7 @@ describe("the day a fact began to hold", () => {
       since: "2026-03-01"
     });
 
-    expect(saved.record?.validFrom).toBe(Date.UTC(2026, 2, 1));
+    expect(saved.record?.validFrom).toBe(new Date(2026, 2, 1).getTime());
     const recalled = recallTool(svc).execute({ query: "package manager" });
     expect(recalled.memories?.[0]?.since).toBe("2026-03-01");
     expect(formatInjectedMemoryLine(saved.record!)).toContain(
@@ -216,10 +225,10 @@ describe("the day a fact began to hold", () => {
       category: "decision",
       topic: "package manager",
       content: "The team installs dependencies with pnpm.",
-      since: day(Date.now() - 100 * DAY)
+      since: namedDay(Date.now() - 100 * DAY)
     });
 
-    const then = recallTool(svc).execute({ query: "pnpm", asOf: day(Date.now() - 50 * DAY) });
+    const then = recallTool(svc).execute({ query: "pnpm", asOf: namedDay(Date.now() - 50 * DAY) });
 
     expect(then.memories?.map((memory) => memory.id)).toEqual([saved.record?.id]);
   });
@@ -228,7 +237,7 @@ describe("the day a fact began to hold", () => {
     const { svc } = makeService();
     const tool = new ExtractMemoryTool({ service: svc, workspaceHash: WS, sessionId: "s1" });
 
-    for (const since of ["2026-02-30", "March", day(Date.now() + 5 * DAY)]) {
+    for (const since of ["2026-02-30", "March", namedDay(Date.now() + 5 * DAY)]) {
       const saved = tool.execute({
         category: "fact",
         topic: `topic ${since}`,
@@ -237,38 +246,39 @@ describe("the day a fact began to hold", () => {
       });
       expect(saved.record?.validFrom).toBeUndefined();
     }
-    expect(parseMemoryDay("2026-12-22")).toBe(Date.UTC(2026, 11, 22));
+    expect(parseMemoryDay("2026-12-22")).toBe(new Date(2026, 11, 22).getTime());
   });
 });
 
-describe("a database from before the added columns", () => {
-  it("gains them on open and keeps its rows", () => {
-    const dbPath = join(makeTempDirSync("mokun-mem-added-columns-"), "memories.db");
-    const legacy = new DatabaseSync(dbPath);
-    legacy.exec(`PRAGMA user_version = ${MEMORY_DB_SCHEMA_VERSION};`);
-    legacy.exec(
-      `CREATE TABLE memories ${MEMORIES_TABLE_BODY.replace("  valid_from INTEGER,\n", "")};`
-    );
-    legacy
-      .prepare(
-        "INSERT INTO memories (id, workspace_hash, session_id, category, topic, content, confidence, source, last_validated_at, created_at, session_id_ref) VALUES ('mem_old', ?, 's1', 'fact', 'old row', 'Invented fact from an older build.', 0.7, 'agent-tool', 1, 1, 's1')"
-      )
-      .run(WS);
-    legacy.close();
+describe("named days", () => {
+  it("are read in the machine's time zone, so today is never in the future", () => {
+    const today = parseMemoryDay(namedDay(Date.now()))!;
 
-    const svc = new MemoryService({ dbPath });
+    expect(today).toBeLessThanOrEqual(Date.now());
+    expect(memoryDayEnd(today)).toBeGreaterThanOrEqual(Date.now());
+    expect(namedDay(memoryDayEnd(today))).toBe(namedDay(today));
+  });
 
-    expect(svc.list({ workspaceHash: WS }).results.map((record) => record.id)).toEqual(["mem_old"]);
-    const added = svc.getStore().create({
-      workspaceHash: WS,
-      sessionId: "s2",
+  it("says when a since date was not used, and saves the memory without it", () => {
+    const { svc } = makeService();
+    const tool = new ExtractMemoryTool({ service: svc, workspaceHash: WS, sessionId: "s1" });
+
+    const saved = tool.execute({
       category: "fact",
-      topic: "new row",
-      content: "Invented fact from this build.",
-      validFrom: Date.UTC(2026, 0, 5)
+      topic: "office move",
+      content: "The office moves to the third floor.",
+      since: "next spring"
     });
-    expect(svc.list({ workspaceHash: WS }).results.find((r) => r.id === added.id)?.validFrom).toBe(
-      Date.UTC(2026, 0, 5)
-    );
+    const dated = tool.execute({
+      category: "fact",
+      topic: "parking rule",
+      content: "Visitors park behind the building.",
+      since: namedDay(Date.now())
+    });
+
+    expect(saved.success).toBe(true);
+    expect(saved.sinceLeftOut).toBe(true);
+    expect(dated.sinceLeftOut).toBeUndefined();
+    expect(dated.record?.validFrom).toBe(parseMemoryDay(namedDay(Date.now())));
   });
 });

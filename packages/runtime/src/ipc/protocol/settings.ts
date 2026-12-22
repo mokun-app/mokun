@@ -52,10 +52,20 @@ export interface IpcSettingsMethods {
     };
     result: { success: boolean; memory?: unknown; error?: string };
   };
-  /** The workspace's live memories as one Markdown document (`memory/memory-export.ts`); the client saves it. */
+  /**
+   * The workspace's live memories as one Markdown document (`memory/memory-export.ts`); the client
+   * saves it. `title` in the result is the document's heading: the one sent, else the chat project's
+   * name, and fits as the file's name.
+   */
   exportMemories: {
     params: { workspaceHash?: string; workspaceRoot?: string; title?: string };
-    result: { success: boolean; markdown?: string; count?: number; error?: string };
+    result: {
+      success: boolean;
+      markdown?: string;
+      title?: string;
+      count?: number;
+      error?: string;
+    };
   };
   clearMemories: {
     params: { workspaceHash?: string; workspaceRoot?: string; hard?: boolean };

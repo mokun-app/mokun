@@ -96,4 +96,54 @@ describe("memory-history-commit (R7)", () => {
     expect(memoryInjector.buildInjectionMessage).toHaveBeenCalledTimes(2);
     expect(addSystemNoticeOnce).toHaveBeenCalledTimes(2);
   });
+
+  it("writes the whole index once-only and a delta as a state change, both ahead of the snapshot", async () => {
+    const calls: Array<[string, { latestOnly?: boolean } | undefined]> = [];
+    const addSystemNoticeOnce = (content: string, options?: { latestOnly?: boolean }): boolean => {
+      calls.push([content, options]);
+      return true;
+    };
+    const whole = mockInjector({ indexNotice: vi.fn(() => ({ text: "[INDEX]", delta: false })) });
+    const delta = mockInjector({ indexNotice: vi.fn(() => ({ text: "[DELTA]", delta: true })) });
+
+    commitPreparedMemoryInjectionToHistory({
+      memoryInjector: whole,
+      addSystemNoticeOnce,
+      hasSystemNotice
+    });
+    commitPreparedMemoryInjectionToHistory({
+      memoryInjector: delta,
+      addSystemNoticeOnce,
+      hasSystemNotice
+    });
+
+    expect(calls).toEqual([
+      ["[INDEX]", undefined],
+      ["[MEMORY] user prefers tabs", undefined],
+      ["[DELTA]", { latestOnly: true }],
+      ["[MEMORY] user prefers tabs", undefined]
+    ]);
+  });
+
+  it("writes an index delta even when the request shows no memory", async () => {
+    const addSystemNoticeOnce = vi.fn(() => true);
+    const memoryInjector = mockInjector({
+      buildInjectionMessage: vi.fn(() => ({
+        success: true,
+        memoryCount: 0,
+        tokenEstimate: 0,
+        categoriesIncluded: []
+      })),
+      indexNotice: vi.fn(() => ({ text: "[DELTA]", delta: true }))
+    });
+
+    expect(
+      commitPreparedMemoryInjectionToHistory({
+        memoryInjector,
+        addSystemNoticeOnce,
+        hasSystemNotice
+      })
+    ).toBe(true);
+    expect(addSystemNoticeOnce).toHaveBeenCalledWith("[DELTA]", { latestOnly: true });
+  });
 });

@@ -27,6 +27,8 @@ export interface ExtractMemoryToolResult {
   superseded?: string[];
   /** Memories about the same theme that stay stored beside the new one. */
   related?: Array<{ id: string; topic: string }>;
+  /** `since` was given but is no past calendar day: the memory was saved without it. */
+  sinceLeftOut?: true;
   error?: string;
 }
 
@@ -114,7 +116,7 @@ export class ExtractMemoryTool {
     if (input.confidence !== undefined) createInput.confidence = input.confidence;
     if (input.tags !== undefined && input.tags.length > 0) createInput.tags = input.tags;
     const validFrom = parseMemoryDay(input.since);
-    if (validFrom !== undefined) createInput.validFrom = validFrom;
+    if (validFrom !== undefined && validFrom <= Date.now()) createInput.validFrom = validFrom;
     if (input.fromOutsideContent === true) createInput.fromOutsideContent = true;
     return createInput;
   }
@@ -129,6 +131,7 @@ export class ExtractMemoryTool {
         success: true,
         record: result.record
       };
+      if (input.since?.trim() && createInput.validFrom === undefined) response.sinceLeftOut = true;
 
       if (result.duplicates !== undefined && result.duplicates.length > 0) {
         response.duplicates = result.duplicates.map((d) => ({
@@ -201,6 +204,7 @@ export class ExtractMemoryTool {
         success: true,
         record: result.record
       };
+      if (input.since?.trim() && createInput.validFrom === undefined) response.sinceLeftOut = true;
       if (result.confirmedExisting) response.confirmedExisting = true;
       if (result.duplicates !== undefined && result.duplicates.length > 0) {
         response.duplicates = result.duplicates.map((d) => ({

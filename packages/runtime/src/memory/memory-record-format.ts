@@ -37,24 +37,33 @@ export function formatMemoryRecordedDay(ms: number): string {
 }
 
 /**
- * A `YYYY-MM-DD` calendar day as its first UTC millisecond, or undefined for
- * anything else: a writer's date is taken literally or not at all.
+ * A `YYYY-MM-DD` calendar day as its first millisecond in this machine's time
+ * zone, or undefined for anything else: a writer's date is taken literally or
+ * not at all. The zone is the one the model is told today's date in, so "today"
+ * never lies in the future and a read "as of today" includes this evening.
  */
 export function parseMemoryDay(text: string | undefined): number | undefined {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text?.trim() ?? "");
   if (!match) return undefined;
   const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
-  const ms = Date.UTC(year, month - 1, day);
-  const parsed = new Date(ms);
+  const parsed = new Date(year, month - 1, day);
   const real =
-    parsed.getUTCFullYear() === year &&
-    parsed.getUTCMonth() === month - 1 &&
-    parsed.getUTCDate() === day;
-  return real ? ms : undefined;
+    parsed.getFullYear() === year && parsed.getMonth() === month - 1 && parsed.getDate() === day;
+  return real ? parsed.getTime() : undefined;
 }
 
-/** Length of a UTC day, to read "as of a day" as that day's last millisecond. */
-export const MEMORY_DAY_MS = 24 * 60 * 60 * 1000; // @provenance derived
+/** The last millisecond of the day that starts at `dayStart` ({@link parseMemoryDay}). */
+export function memoryDayEnd(dayStart: number): number {
+  const day = new Date(dayStart);
+  return new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1).getTime() - 1;
+}
+
+/** A day a writer named ({@link parseMemoryDay}), back as `YYYY-MM-DD`. */
+export function formatMemoryNamedDay(ms: number): string {
+  const day = new Date(ms);
+  const pad = (value: number): string => String(value).padStart(2, "0");
+  return `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+}
 
 /** Newest origin timestamp in a cluster — the as-of for a consolidated rewrite. */
 export function newestMemoryRecordedAt(records: ReadonlyArray<{ createdAt: number }>): number {
@@ -79,7 +88,7 @@ export function formatInjectedMemoryLine(
   const day =
     memory.validFrom === undefined
       ? recorded
-      : `since ${formatMemoryRecordedDay(memory.validFrom)}, recorded ${recorded}`;
+      : `since ${formatMemoryNamedDay(memory.validFrom)}, recorded ${recorded}`;
   const topic = neutralizeControlMarkers(memory.topic);
   const content = trimMemoryContentToSentence(neutralizeControlMarkers(memory.content));
   return `${sourceTag}${originTag}*${topic}* (${day}): ${content}`;

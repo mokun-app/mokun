@@ -137,6 +137,17 @@ export class MemoryService {
     return createMemory(this.writeDeps(), redactMemoryInput(rawInput));
   }
 
+  /**
+   * Store a memory the user typed: it is added beside whatever the project
+   * already holds on its topic. Which of two notes stays is the user's call in
+   * the list, never a side effect of adding one.
+   */
+  createByHand(rawInput: CreateMemoryInput): MemoryRecord {
+    return createMemory(this.writeDeps(), redactMemoryInput({ ...rawInput, source: "user" }), {
+      retire: false
+    }).record;
+  }
+
   /** Create with semantic write-time dedup; falls back to `create` without embeddings. */
   createWithSemanticDedup(rawInput: CreateMemoryInput): Promise<CreateMemoryDedupResult> {
     return createMemoryWithSemanticDedup(this.writeDeps(), redactMemoryInput(rawInput));

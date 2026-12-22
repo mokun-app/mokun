@@ -220,7 +220,8 @@ export class HistoryManager {
     return Promise.resolve(
       commitPreparedMemoryInjectionToHistory({
         memoryInjector: this.memoryInjector,
-        addSystemNoticeOnce: (content) => this.addSystemNoticeOnce(content, { origin: "memory" }),
+        addSystemNoticeOnce: (content, options) =>
+          this.addSystemNoticeOnce(content, { ...options, origin: "memory" }),
         hasSystemNotice: (content) => this.hasSystemNotice(content),
         promptBudgetTokens
       })

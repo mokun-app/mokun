@@ -83,8 +83,10 @@ describe("MemoryCompactor groups", () => {
     expect(liveTopics(store)).toEqual(["naming", "package manager", "style"]);
     const survivors = store.getAllForWorkspace(WS);
     expect(survivors.find((r) => r.topic === "naming")?.id).toBe(ids[0]);
-    expect(store.getById(ids[1]!)?.state).toBe("superseded");
-    expect(store.getById(ids[3]!)?.state).toBe("superseded");
+    // A copy is removed, not kept as an earlier version of the leader; it still names it.
+    expect(store.getById(ids[1]!)).toMatchObject({ state: "deleted", supersedes: ids[0] });
+    expect(store.getById(ids[3]!)?.state).toBe("deleted");
+    expect(store.replacedBy(ids[0]!, 10)).toEqual([]);
   });
 
   it("never merges across categories", async () => {

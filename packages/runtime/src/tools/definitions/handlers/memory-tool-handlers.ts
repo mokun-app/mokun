@@ -130,6 +130,7 @@ export async function handleMemoryTool(
           ...(r.contradiction ? { contradiction: r.contradiction } : {}),
           ...(r.superseded ? { superseded: r.superseded } : {}),
           ...(r.related ? { related: r.related } : {}),
+          ...(r.sinceLeftOut ? { sinceLeftOut: true } : {}),
           ...(r.error ? { error: r.error } : {})
         }))
       });
@@ -174,7 +175,8 @@ export async function handleMemoryTool(
       ...(typeof args.category === "string" ? { category: args.category as never } : {}),
       ...(typeof args.maxResults === "number" ? { maxResults: args.maxResults } : {}),
       ...(typeof args.minConfidence === "number" ? { minConfidence: args.minConfidence } : {}),
-      ...(typeof args.asOf === "string" ? { asOf: args.asOf } : {})
+      // An empty string is how a model leaves an optional key unset.
+      ...(typeof args.asOf === "string" && args.asOf.trim() ? { asOf: args.asOf } : {})
     });
     return JSON.stringify(result);
   }

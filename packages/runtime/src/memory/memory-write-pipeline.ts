@@ -83,7 +83,8 @@ function strongest(records: MemoryRecord[]): MemoryRecord {
  */
 export function createMemory(
   deps: MemoryWriteDeps,
-  rawInput: CreateMemoryInput
+  rawInput: CreateMemoryInput,
+  options: { retire?: boolean } = {}
 ): CreateMemoryResult {
   const { store, query, embeddings, obs } = deps;
   const input = { ...rawInput, confidence: incomingConfidence(rawInput) };
@@ -111,7 +112,9 @@ export function createMemory(
   // for the read-time ranker / later consolidation. A model-sourced write never
   // retires a memory a person wrote, whatever confidence it states.
   const newConfidence = incomingConfidence(input);
-  const supersedeTargets = (contradiction?.conflictingRecords ?? []).filter(
+  const supersedeTargets = (
+    options.retire === false ? [] : (contradiction?.conflictingRecords ?? [])
+  ).filter(
     (c) =>
       newConfidence >= c.confidence &&
       (isHumanAuthored(input.source) || !isHumanAuthored(c.source)) &&
@@ -127,6 +130,10 @@ export function createMemory(
 
   for (const target of supersedeTargets) {
     store.markSuperseded(target.id, record.id, "superseded by newer memory (recency-wins)");
+  }
+  // The writer reads the outcome: a conflict the save resolved is not one left to keep or review.
+  if (contradiction && supersedeTargets.length === contradiction.conflictingRecords.length) {
+    contradiction = { ...contradiction, suggestedAction: "overwrite" };
   }
 
   // Fire-and-forget semantic vector — never blocks or fails the save.

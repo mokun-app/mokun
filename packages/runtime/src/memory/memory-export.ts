@@ -8,7 +8,7 @@
  * back.
  */
 
-import { formatMemoryRecordedDay } from "./memory-record-format.js";
+import { formatMemoryNamedDay, formatMemoryRecordedDay } from "./memory-record-format.js";
 import { sameFactText } from "./memory-compactor.js";
 import type { MemoryService } from "./memory-service.js";
 import type { MemoryRecord } from "./types.js";
@@ -17,6 +17,8 @@ import type { MemoryRecord } from "./types.js";
 const MAX_RELATED_LISTED = 5; // @provenance cap
 /** Earlier versions listed under one entry, newest first. */
 const MAX_EARLIER_LISTED = 5; // @provenance cap
+/** Earlier versions read before the same-fact filter picks the ones to list. */
+const EARLIER_VERSIONS_READ = 20; // @provenance cap
 
 export interface MemoryExport {
   markdown: string;
@@ -36,7 +38,7 @@ function entryLines(
   const lines = [`### ${oneLine(memory.topic)}`, "", memory.content.trim(), ""];
   lines.push(`- recorded: ${formatMemoryRecordedDay(memory.createdAt)}`);
   if (memory.validFrom !== undefined) {
-    lines.push(`- since: ${formatMemoryRecordedDay(memory.validFrom)}`);
+    lines.push(`- since: ${formatMemoryNamedDay(memory.validFrom)}`);
   }
   lines.push(`- source: ${memory.source}`);
   if (memory.fromOutsideContent === true) lines.push("- outside content: yes");
@@ -81,7 +83,7 @@ export async function exportMemoriesMarkdown(
       lines.push(`## ${category}`, "");
     }
     const earlier = service
-      .replacedBy(memory.id, MAX_EARLIER_LISTED * 2)
+      .replacedBy(memory.id, EARLIER_VERSIONS_READ)
       .filter((previous) => !sameFactText(previous, memory))
       .slice(0, MAX_EARLIER_LISTED);
     const relatedTopics = (related.get(memory.id) ?? [])

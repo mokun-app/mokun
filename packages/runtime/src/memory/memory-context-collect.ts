@@ -165,21 +165,22 @@ export function searchInjectionMemories(
 }
 
 /**
- * The topic index of the conversation's own workspace, or undefined while a
- * request can show everything it stores: an index of what is already shown
- * would say it twice.
+ * The topic index of the conversation's own workspace. While a request can
+ * show everything the workspace stores it has no text of its own (an index of
+ * what is already shown would say it twice), but it still says what is stored,
+ * so a conversation that was given an index earlier keeps it current.
  */
 export function collectMemoryIndex(
   config: ResolvedMemoryInjectionConfig,
   maxTokens: number
-): MemoryIndex | undefined {
+): MemoryIndex {
   const stored = config.memoryService.list({
     workspaceHash: config.workspaceHash,
     minConfidence: config.minConfidence,
     maxResults: MAX_INDEXED_MEMORIES
   }).results;
-  if (stored.length <= config.maxMemories) return undefined;
-  return buildMemoryIndex(stored, Math.floor(maxTokens * MEMORY_INDEX_BUDGET_SHARE));
+  const index = buildMemoryIndex(stored, Math.floor(maxTokens * MEMORY_INDEX_BUDGET_SHARE));
+  return stored.length > config.maxMemories ? index : { ...index, text: undefined };
 }
 
 /**

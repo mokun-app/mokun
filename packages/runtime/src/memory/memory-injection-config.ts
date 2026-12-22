@@ -47,7 +47,7 @@ export interface MemoryInjectionResult {
   memoryCount: number;
   tokenEstimate: number;
   categoriesIncluded: string[];
-  /** Topics of everything the workspace stores, when it stores more than a request shows. */
+  /** Topics of everything the conversation's workspace stores (`memory-index.ts`). */
   index?: MemoryIndex;
   error?: string;
 }

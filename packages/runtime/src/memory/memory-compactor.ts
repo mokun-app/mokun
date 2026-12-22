@@ -133,7 +133,7 @@ export class MemoryCompactor {
       // but stay as tombstones for the audit window. The leader keeps its
       // precise topic, content, and confidence.
       for (const duplicate of group.slice(1)) {
-        if (this.store.markSuperseded(duplicate.id, leader.id, "collapsed near-duplicate")) {
+        if (this.store.retireCopy(duplicate.id, leader.id)) {
           merged++;
         }
       }

@@ -56,8 +56,9 @@ function conversation(svc: MemoryService) {
     await injector.prepareSubmit({ query });
     commitPreparedMemoryInjectionToHistory({
       memoryInjector: injector,
-      addSystemNoticeOnce: (content) => {
-        if (history.includes(content)) return false;
+      addSystemNoticeOnce: (content, options) => {
+        const stated = options?.latestOnly ? history.at(-1) === content : history.includes(content);
+        if (stated) return false;
         history.push(content);
         return true;
       },
@@ -76,10 +77,11 @@ describe("buildMemoryIndex", () => {
     const index = buildMemoryIndex(records, 500);
     const reversed = buildMemoryIndex([...records].reverse(), 500);
 
-    expect(index?.text).toContain("decision: cache backend · package manager · release day");
-    expect(index?.text).toContain("fact: billing provider · invoice numbering · staging host name");
-    expect(index?.entries.size).toBe(TOPICS.length);
-    expect(reversed?.text).toBe(index?.text);
+    expect(index.text).toContain("decision: cache backend · package manager · release day");
+    expect(index.text).toContain("fact: billing provider · invoice numbering · staging host name");
+    expect(index.entries.size).toBe(TOPICS.length);
+    expect(index.stored.size).toBe(TOPICS.length);
+    expect(reversed.text).toBe(index.text);
   });
 
   it("keeps what a person wrote when the budget cuts the list, and counts the rest", () => {
@@ -96,16 +98,17 @@ describe("buildMemoryIndex", () => {
 
     const index = buildMemoryIndex([...records, own], 60);
 
-    expect(index?.text).toContain("office door code policy");
-    expect(index!.entries.size).toBeLessThan(TOPICS.length + 1);
-    expect(index?.text).toMatch(/\(\d+ more are stored and not listed\.\)$/);
+    expect(index.text).toContain("office door code policy");
+    expect(index.entries.size).toBeLessThan(TOPICS.length + 1);
+    expect(index.stored.size).toBe(TOPICS.length + 1);
+    expect(index.text).toMatch(/\(\d+ more are stored and not listed\.\)$/);
   });
 
   it("lists a topic once when two memories share it", () => {
     const svc = makeService();
     const records = [save(svc, "fact", "billing provider"), save(svc, "fact", "billing provider")];
 
-    expect(buildMemoryIndex(records, 500)?.entries.size).toBe(1);
+    expect(buildMemoryIndex(records, 500).entries.size).toBe(1);
   });
 });
 
@@ -113,20 +116,44 @@ describe("renderMemoryIndexDelta", () => {
   it("names what was added and what is gone, and nothing when the index is unchanged", () => {
     const svc = makeService();
     const records = seedAll(svc);
-    const before = buildMemoryIndex(records, 500)!;
+    const before = buildMemoryIndex(records, 500);
     const after = buildMemoryIndex(
       [
         ...records.filter((r) => r.topic !== "warehouse move"),
         save(svc, "decision", "search engine")
       ],
       500
-    )!;
+    );
 
-    const delta = renderMemoryIndexDelta(before.entries, after.entries);
+    const delta = renderMemoryIndexDelta(before.entries, after);
 
-    expect(delta).toContain("+ decision: search engine");
-    expect(delta).toContain("- context: warehouse move");
-    expect(renderMemoryIndexDelta(before.entries, before.entries)).toBeUndefined();
+    expect(delta?.text).toContain("+ decision: search engine");
+    expect(delta?.text).toContain("- context: warehouse move");
+    expect(delta?.entries.size).toBe(TOPICS.length);
+    expect(renderMemoryIndexDelta(before.entries, before)).toBeUndefined();
+  });
+
+  it("does not call a note gone that the budget only pushed out of the listing", () => {
+    const svc = makeService();
+    const records = seedAll(svc);
+    const tight = buildMemoryIndex(records, 60);
+    const strong = svc.getStore().create({
+      workspaceHash: WS,
+      sessionId: "s1",
+      category: "fact",
+      topic: "office door code policy",
+      content: "Invented note the user typed in.",
+      source: "user"
+    });
+    const after = buildMemoryIndex([...records, strong], 60);
+    const pushedOut = [...tight.entries.keys()].filter((key) => !after.entries.has(key));
+
+    const delta = renderMemoryIndexDelta(tight.entries, after);
+
+    expect(pushedOut.length).toBeGreaterThan(0);
+    expect(delta?.text).toContain("+ fact: office door code policy");
+    expect(delta?.text).not.toContain("\n- ");
+    for (const key of pushedOut) expect(delta?.entries.has(key)).toBe(true);
   });
 });
 
@@ -183,5 +210,55 @@ describe("the index in a conversation's history", () => {
 
     expect(written[0]).toContain("## Project Knowledge index\n");
     expect(written[0]).toContain("search engine");
+  });
+
+  it("tells a change again when the same change comes back", async () => {
+    const svc = makeService();
+    seedAll(svc);
+    const { submit } = conversation(svc);
+    await submit("what is our cache backend?");
+
+    const first = save(svc, "decision", "search engine");
+    const added = await submit("anything new?");
+    svc.softDelete(first.id);
+    const removed = await submit("and now?");
+    save(svc, "decision", "search engine");
+    const addedAgain = await submit("and now?");
+
+    const deltaOf = (written: string[]): string | undefined =>
+      written.find((notice) => notice.includes("Project Knowledge index, changed"));
+    expect(deltaOf(added)).toContain("+ decision: search engine");
+    expect(deltaOf(removed)).toContain("- decision: search engine");
+    expect(deltaOf(addedAgain)).toBe(deltaOf(added));
+  });
+
+  it("keeps the index current when the workspace shrinks to what a request shows, and when it is cleared", async () => {
+    const svc = makeService();
+    const records = seedAll(svc);
+    const { submit } = conversation(svc);
+    await submit("what is our cache backend?");
+
+    for (const record of records.slice(0, 4)) svc.softDelete(record.id);
+    const shrunk = await submit("what is left?");
+    for (const record of records.slice(4)) svc.softDelete(record.id);
+    const cleared = await submit("and now?");
+
+    expect(shrunk.join("\n")).toContain(
+      "- decision: cache backend · package manager · release day"
+    );
+    expect(cleared.join("\n")).toContain("- preference: short answers");
+    expect(cleared.some((notice) => notice.includes("(from persistent memory)"))).toBe(false);
+  });
+
+  it("gives a small workspace no index, and none after its first delta-free submits", async () => {
+    const svc = makeService();
+    TOPICS.slice(0, 4).forEach(([category, topic]) => save(svc, category, topic));
+    const { submit } = conversation(svc);
+    await submit("what is our cache backend?");
+
+    save(svc, "decision", "search engine");
+    const written = await submit("anything new?");
+
+    expect(written.some((notice) => notice.includes("Project Knowledge index"))).toBe(false);
   });
 });

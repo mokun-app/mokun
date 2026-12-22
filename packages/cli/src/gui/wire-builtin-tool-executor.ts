@@ -361,7 +361,7 @@ export function createBoundExecuteBuiltinTool(
         ...latestUserAttachmentDeps(store),
         ...memoryToolDeps(ctx, scope, project),
         searchChats: (query, sessions, limit) =>
-          ctx.sessionSearchService.search(query, limit, { sessions }),
+          ctx.sessionSearchService.search(query, limit, { sessions, conversationOnly: true }),
         sessionId,
         ...(scope.incognito ? { incognito: true } : {}),
         sessionWriteScope: {

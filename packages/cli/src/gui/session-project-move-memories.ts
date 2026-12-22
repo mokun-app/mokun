@@ -40,7 +40,9 @@ export function copySessionMemories(
         confidence: memory.confidence,
         source: memory.source,
         tags: memory.tags,
-        createdAt: memory.createdAt
+        createdAt: memory.createdAt,
+        validFrom: memory.validFrom,
+        fromOutsideContent: memory.fromOutsideContent
       });
       copied += 1;
     } catch (error) {

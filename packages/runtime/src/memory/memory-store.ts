@@ -23,12 +23,12 @@ import type {
 } from "./types.js";
 import { MEMORY_DB_SCHEMA_VERSION, initializeMemoryDatabase } from "./memory-store-db-init.js";
 import { hardDeleteMemories } from "./memory-store-hard-delete.js";
+import { listMemoryRecords } from "./memory-store-list.js";
 import {
-  heldAtClause,
   purgeTombstoneRows,
   replacedBy,
-  replacedChainIds,
-  retireReplacedChain
+  removeWithEarlierVersions,
+  replacedChainIds
 } from "./memory-store-history.js";
 import { rescopeBySession } from "./memory-store-rescope.js";
 import { searchMemories } from "./memory-store-search.js";
@@ -159,56 +159,9 @@ export class MemoryStore {
     return rowToRecord(result);
   }
 
-  /** List memories matching filters */
+  /** List memories matching filters (`memory-store-list.ts`). */
   list(filters: MemoryFilters): MemoryRecord[] {
-    const conditions: string[] = [];
-    const params: SQLInputValue[] = [];
-
-    if (filters.workspaceHash) {
-      conditions.push("workspace_hash = ?");
-      params.push(filters.workspaceHash);
-    }
-
-    if (filters.category) {
-      const categories = Array.isArray(filters.category) ? filters.category : [filters.category];
-      const placeholders = categories.map(() => "?").join(", ");
-      conditions.push(`category IN (${placeholders})`);
-      params.push(...categories);
-    }
-
-    if (filters.topic) {
-      conditions.push("topic = ?");
-      params.push(filters.topic);
-    }
-
-    if (filters.source) {
-      const sources = Array.isArray(filters.source) ? filters.source : [filters.source];
-      const placeholders = sources.map(() => "?").join(", ");
-      conditions.push(`source IN (${placeholders})`);
-      params.push(...sources);
-    }
-
-    if (filters.minConfidence !== undefined) {
-      conditions.push("confidence >= ?");
-      params.push(filters.minConfidence);
-    }
-
-    let table = "live_memories";
-    if (filters.asOf !== undefined) {
-      const held = heldAtClause("", filters.asOf);
-      table = "memories";
-      conditions.push(held.sql);
-      params.push(...held.params);
-    }
-
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
-    const limit = filters.maxResults ?? 50;
-    params.push(limit);
-
-    const query = `SELECT * FROM ${table} ${whereClause} ORDER BY created_at DESC LIMIT ?`;
-    const rows = rowsOf<SqlRow>(this.db.prepare(query), ...params);
-
-    return rows.map((r) => rowToRecord(r));
+    return listMemoryRecords(this.db, filters);
   }
 
   /** Tag-aware list — memories matching any of the specified tags */
@@ -308,15 +261,21 @@ export class MemoryStore {
         )
         .run(newId, now, now, oldId);
     } else {
-      this.db
-        .prepare(
-          "UPDATE memories SET state = 'deleted', deleted_at = ?, last_validated_at = ? WHERE id = ?"
-        )
-        .run(now, now, oldId);
-      retireReplacedChain(this.db, oldId, now);
+      removeWithEarlierVersions(this.db, oldId, now);
     }
     this.db.prepare("DELETE FROM memory_embeddings WHERE memory_id = ?").run(oldId);
     this.vectors.invalidate();
+    return true;
+  }
+
+  /**
+   * Retire a near-copy of `leaderId`. A copy is the leader's own fact in other
+   * words, not what the leader replaced: it is removed (and purged after the
+   * audit window) while still naming the leader it was collapsed into.
+   */
+  retireCopy(id: string, leaderId: string): boolean {
+    if (!this.markSuperseded(id, null)) return false;
+    this.db.prepare("UPDATE memories SET supersedes = ? WHERE id = ?").run(leaderId, id);
     return true;
   }
 

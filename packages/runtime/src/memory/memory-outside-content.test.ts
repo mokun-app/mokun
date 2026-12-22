@@ -8,7 +8,10 @@ import { formatInjectedMemoryLine } from "./memory-record-format.js";
 import { sameFactText } from "./memory-compactor.js";
 import { handleMemoryTool } from "../tools/definitions/handlers/memory-tool-handlers.js";
 import { runWithOutsideContentCheck } from "../tools/tool-call-context.js";
-import { persistedTextReusesUntrusted } from "../agent/provenance/high-risk-action-guard.js";
+import {
+  outsideContentCheckOf,
+  persistedTextReusesUntrusted
+} from "../agent/provenance/outside-content-check.js";
 import { buildToolResultProvenance } from "../agent/provenance/tool-result-provenance.js";
 import { UntrustedContentLedger } from "../agent/provenance/untrusted-content-ledger.js";
 import type { ProviderMessage } from "../provider/openai-compatible-gateway.js";
@@ -61,7 +64,10 @@ describe("a memory saved from outside content", () => {
     const deps = { memoryService: svc, workspaceHash: WS, sessionId: "s1" };
 
     await runWithOutsideContentCheck(
-      (text) => persistedTextReusesUntrusted({ text, trustedMessages: USER_TURN, ledger }),
+      outsideContentCheckOf({
+        history: { getHistory: () => USER_TURN },
+        untrustedContentLedger: ledger
+      }),
       () =>
         handleMemoryTool(
           "extract_memory",
