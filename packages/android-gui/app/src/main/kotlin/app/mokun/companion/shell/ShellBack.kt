@@ -12,7 +12,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import app.mokun.companion.navigation.DrawerController
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.Flow
 
 /**
  * Back, in the order of D10: a dialog or sheet closes with its own window; then the drawer's page (or its
@@ -26,41 +25,59 @@ import kotlinx.coroutines.flow.Flow
 internal fun ShellBackHandler(state: ShellState, controller: DrawerController) {
     val activity = LocalActivity.current
     PredictiveBackHandler { events ->
-        if (controller.isOpen) backInDrawer(state, controller, events)
-        else backFromChat(controller, events) { activity?.moveTaskToBack(true) }
+        val back = if (controller.isOpen) DrawerBack(state, controller) else ChatBack(controller) { activity?.moveTaskToBack(true) }
+        try {
+            events.collect(back::follow)
+            back.finish()
+        } catch (cancelled: CancellationException) {
+            back.cancel()
+            throw cancelled
+        }
     }
 }
 
-private suspend fun backInDrawer(state: ShellState, controller: DrawerController, events: Flow<BackEventCompat>) {
-    val route = state.vm.route.value
-    val searching = state.drawerVm.query.value.isNotEmpty()
-    try {
-        if (route != DrawerRoute.Root || searching) {
-            events.collect { }
-            if (searching && route == DrawerRoute.Root) state.drawerVm.query.value = "" else state.vm.setRoute(route.parent)
-        } else {
-            events.collect { controller.scrubTo(1f - it.progress) }
-            controller.close()
-        }
-    } catch (cancelled: CancellationException) {
-        controller.open()
-        throw cancelled
-    }
+/** One Back, from the first sign of it to its end. A Back that is no swipe only finishes. */
+private interface BackStep {
+    fun follow(event: BackEventCompat)
+
+    fun finish()
+
+    fun cancel()
 }
 
-/** [leave] runs for every Back that is not a swipe from the left edge; the Back button reports no swipe at all. */
-private suspend fun backFromChat(controller: DrawerController, events: Flow<BackEventCompat>, leave: () -> Unit) {
-    var pulling = false
-    try {
-        events.collect {
-            if (it.swipeEdge != BackEventCompat.EDGE_LEFT) return@collect
-            pulling = true
-            controller.scrubTo(it.touchX / controller.widthPx)
-        }
-        if (pulling) controller.open() else leave()
-    } catch (cancelled: CancellationException) {
+/** Back in the open drawer: out of a page or a search first, then the drawer itself. */
+private class DrawerBack(private val state: ShellState, private val controller: DrawerController) : BackStep {
+    private val route = state.vm.route.value
+    private val searching = state.drawerVm.query.value.isNotEmpty()
+    private val closes = route == DrawerRoute.Root && !searching
+
+    override fun follow(event: BackEventCompat) {
+        if (closes) controller.scrubTo(1f - event.progress)
+    }
+
+    override fun finish() = when {
+        closes -> controller.close()
+        route == DrawerRoute.Root -> state.drawerVm.query.value = ""
+        else -> state.vm.setRoute(route.parent)
+    }
+
+    override fun cancel() = controller.open()
+}
+
+/** Back in the chat: a swipe from the left edge pulls the drawer in, every other one leaves. */
+private class ChatBack(private val controller: DrawerController, private val leave: () -> Unit) : BackStep {
+    private var pulling = false
+
+    override fun follow(event: BackEventCompat) {
+        if (event.swipeEdge != BackEventCompat.EDGE_LEFT) return
+        pulling = true
+        controller.scrubTo(event.touchX / controller.widthPx)
+    }
+
+    override fun finish() = if (pulling) controller.open() else leave()
+
+    override fun cancel() {
         if (pulling) controller.close()
-        throw cancelled
     }
 }
 
