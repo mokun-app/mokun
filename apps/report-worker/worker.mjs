@@ -1,7 +1,6 @@
 // Takes a reported answer from the phone app and sends it on as an e-mail. It stores and logs nothing.
-import { MAX_BYTES, parseReport, reportMail } from "./report.mjs";
+import { MAX_BYTES, SENDER, parseReport, reportMail } from "./report.mjs";
 
-const SENDER = "meldung@report.mokun.app";
 const RECIPIENT = "hello@mokun.app";
 
 const answer = (status, headers = {}) =>

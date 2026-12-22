@@ -3,6 +3,9 @@ import contract from "../../contracts/answer-report.json" with { type: "json" };
 
 export const MAX_BYTES = contract.maxBytes;
 
+/** The mail domain set up for the worker is the host it answers on. */
+export const SENDER = `meldung@${new URL(contract.endpoint).hostname}`;
+
 // The e-mail is read by the operator, whose language is German.
 const REASON_LABELS = {
   dangerous: "Gefährlicher Inhalt",

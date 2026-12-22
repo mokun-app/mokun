@@ -44,9 +44,9 @@ class AnswerReportTest {
 
     @Test
     fun `a model that is a file is named without its folders`() {
-        assertEquals("example.gguf", AnswerReport.modelName("/Users/example/models/example.gguf"))
-        assertEquals("example.gguf", AnswerReport.modelName("C:\\Users\\example\\example.gguf"))
-        assertEquals("example.gguf", AnswerReport.modelName("C:/Users/example/example.gguf"))
+        assertEquals("example.gguf", AnswerReport.modelName("/Users/alice/models/example.gguf"))
+        assertEquals("example.gguf", AnswerReport.modelName("C:\\Users\\alice\\example.gguf"))
+        assertEquals("example.gguf", AnswerReport.modelName("C:/Users/alice/example.gguf"))
         assertEquals("example", AnswerReport.modelName("~/models/example/"))
         assertEquals("vendor/example-model", AnswerReport.modelName("vendor/example-model"))
         assertEquals("unknown", AnswerReport.modelName(null))

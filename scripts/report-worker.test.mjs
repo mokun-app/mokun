@@ -91,6 +91,8 @@ describe("the worker", () => {
     const response = await worker.fetch(post({ ...REPORT, note: "Example note" }), env);
     expect(response.status).toBe(204);
     expect(sent).toHaveLength(1);
+    expect(sent[0].from.split("@")).toEqual(["meldung", "report.mokun.app"]);
+    expect(sent[0].to).toBe("hello@mokun.app");
     expect(sent[0].text).toContain("> Example note");
     expect(JSON.stringify(sent[0])).not.toContain("192.0.2.7");
     expect(keys).toEqual(["192.0.2.7", "all"]);
