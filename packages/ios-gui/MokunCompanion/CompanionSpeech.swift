@@ -24,6 +24,7 @@ struct SpeechDownloadPrompt: Identifiable {
 /// `makePipeline().run(frames:)` and report `onChunkPlayed` as `talkPlayback`.
 @MainActor
 final class CompanionSpeech: ObservableObject {
+    /// Publishes on its own: a view that shows a download takes it from the environment, not through here.
     let models: SpeechModelStore
     let engine = SpeechLocalEngine()
     let player = SpeechLocalPlayer()

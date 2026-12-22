@@ -35,6 +35,7 @@ enum SpeechVoiceLabel {
 /// settings, so every client speaks alike; the downloaded models are this phone's.
 struct SettingsVoicePage: View {
     @EnvironmentObject private var speech: CompanionSpeech
+    @EnvironmentObject private var models: SpeechModelStore
     @EnvironmentObject private var api: CompanionAPI
     @State private var confirmingRemoval = false
 
@@ -53,7 +54,7 @@ struct SettingsVoicePage: View {
                         .settingsRow()
                 }
             }
-            if speech.models.diskBytes > 0 {
+            if models.diskBytes > 0 {
                 Section { downloadedRow }
             }
             Section {
@@ -72,7 +73,7 @@ struct SettingsVoicePage: View {
         .navigationTitle("Voice")
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            speech.models.refresh()
+            models.refresh()
             await speech.refreshStatus(api: api)
         }
         .confirmationDialog("Remove the downloaded voices?", isPresented: $confirmingRemoval, titleVisibility: .visible) {
@@ -118,7 +119,7 @@ struct SettingsVoicePage: View {
         HStack(spacing: CompanionSpace.s12) {
             SettingsLabel(String(localized: "Downloaded voices"), systemImage: "arrow.down.circle")
             Spacer(minLength: 0)
-            Text(SpeechByteCount.text(speech.models.diskBytes))
+            Text(SpeechByteCount.text(models.diskBytes))
                 .companionFont(CompanionTheme.chrome(CompanionType.body))
                 .foregroundStyle(CompanionTheme.inkMuted)
             Button("Remove", role: .destructive) { confirmingRemoval = true }

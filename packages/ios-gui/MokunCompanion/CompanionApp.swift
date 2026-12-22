@@ -19,6 +19,7 @@ struct CompanionApp: App {
             .environmentObject(api)
             .environmentObject(mcpSelection)
             .environmentObject(speech)
+            .environmentObject(speech.models)
             .task {
                 api.onHostKind = { hostStore.setKind($1, for: $0) }
                 api.onHostEndpoints = { hostStore.setAlternateURLs($1, for: $0) }

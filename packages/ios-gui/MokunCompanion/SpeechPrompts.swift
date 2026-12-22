@@ -80,9 +80,10 @@ struct SpeechConsentSheet: View {
 /// The chat's one line while a voice downloads: what moved so far, and a way out.
 struct SpeechDownloadRow: View {
     @EnvironmentObject private var speech: CompanionSpeech
+    @EnvironmentObject private var models: SpeechModelStore
 
     var body: some View {
-        if let activity = speech.models.activity {
+        if let activity = models.activity {
             HStack(spacing: CompanionSpace.s8) {
                 ProgressView(value: activity.isChecking ? nil : activity.fraction)
                     .progressViewStyle(.linear)

@@ -18,7 +18,7 @@ private enum TalkModeMetrics {
 struct TalkModeView: View {
     @ObservedObject var talk: TalkModeController
     @EnvironmentObject private var api: CompanionAPI
-    @EnvironmentObject private var speech: CompanionSpeech
+    @EnvironmentObject private var models: SpeechModelStore
     let sessionId: String
 
     private var state: CompanionState? { api.state.sessionId == sessionId ? api.state : nil }
@@ -139,7 +139,7 @@ struct TalkModeView: View {
 
     /// The voice or recognition model being prepared: a determinate bar once the size is known.
     private var progress: TalkProgress? {
-        if let activity = speech.models.activity {
+        if let activity = models.activity {
             return TalkProgress(fraction: activity.isChecking ? nil : activity.fraction)
         }
         return talk.modelPreparation.map { TalkProgress(fraction: $0.fraction) }
@@ -173,7 +173,7 @@ struct TalkModeView: View {
     }
 
     private var idleLabel: String {
-        if talk.modelPreparation != nil || speech.models.activity != nil { return String(localized: "Preparing the speech model…") }
+        if talk.modelPreparation != nil || models.activity != nil { return String(localized: "Preparing the speech model…") }
         return talk.stage == .starting ? String(localized: "Starting…") : String(localized: "Connecting…")
     }
 

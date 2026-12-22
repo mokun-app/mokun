@@ -1,4 +1,5 @@
 import CryptoKit
+import SwiftUI
 import XCTest
 @testable import MokunCompanion
 
@@ -40,6 +41,8 @@ final class CompanionSpeechModelTests: XCTestCase {
         var manifestEntry: SpeechModelEngineEntry
         var bodies: [String: Data]
         var ignoreRange = false
+        /// Held before each file until the test lets it go.
+        var hold: (@Sendable () async -> Void)?
         private(set) var requests: [(name: String, offset: Int64)] = []
 
         init(_ entry: SpeechModelEngineEntry, _ bodies: [String: Data]) {
@@ -57,6 +60,7 @@ final class CompanionSpeechModelTests: XCTestCase {
             progress: @Sendable (Int64) -> Void
         ) async throws {
             requests.append((file.name, offset))
+            await hold?()
             let body = bodies[file.name] ?? Data()
             let start = ignoreRange ? 0 : Int(offset)
             var existing = (start > 0) ? ((try? Data(contentsOf: destination)) ?? Data()).prefix(start) : Data().prefix(0)
@@ -271,5 +275,32 @@ final class CompanionSpeechModelTests: XCTestCase {
         XCTAssertTrue(mac.requests.isEmpty)
         XCTAssertNil(store.folder(of: .supertonic))
         XCTAssertNil(store.activity)
+    }
+
+    /// The chat's download line is told by the store itself: it leaves when the download is over.
+    @MainActor
+    func testTheDownloadLineLeavesWithTheDownload() async throws {
+        let (entry, bodies) = Self.supertonic(version: "v1")
+        let mac = FakeMac(entry, bodies)
+        let (gate, open) = AsyncStream<Void>.makeStream()
+        mac.hold = { for await _ in gate { return } }
+        let speech = CompanionSpeech(models: SpeechModelStore(root: try tempRoot()))
+        let host = UIHostingController(
+            rootView: SpeechDownloadRow().environmentObject(speech).environmentObject(speech.models))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 400))
+        window.rootViewController = host
+        window.isHidden = false
+        func height() -> CGFloat { host.sizeThatFits(in: CGSize(width: 390, height: 400)).height }
+        func settle(_ done: () -> Bool) async throws {
+            for _ in 0..<100 where !done() { try await Task.sleep(for: .milliseconds(20)) }
+        }
+        let empty = height()
+        let download = Task { try await speech.models.ensureReady(.supertonic, using: mac) { _, _ in true } }
+        try await settle { height() > empty }
+        XCTAssertGreaterThan(height(), empty)
+        open.finish()
+        _ = try await download.value
+        try await settle { height() == empty }
+        XCTAssertEqual(height(), empty)
     }
 }
