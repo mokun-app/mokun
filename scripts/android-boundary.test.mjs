@@ -117,10 +117,16 @@ describe("kotlin source scan", () => {
       "        x + 1",
       "",
       "    fun one() = 2",
+      "}",
+      "",
+      "fun top() = 3",
+      "",
+      "class B {",
+      "    val x = 1",
       "}"
     ].join("\n");
     const found = Object.fromEntries(functionLengths(text).map((f) => [f.name, f.length]));
-    expect(found).toEqual({ block: 4, expr: 2, one: 1 });
+    expect(found).toEqual({ block: 4, expr: 2, one: 1, top: 1 });
   });
 });
 

@@ -32,14 +32,6 @@ export function functionLengths(text) {
     let end = i;
     for (let j = i; j < lines.length; j += 1) {
       const line = lines[j];
-      for (const ch of line) {
-        if (ch === "{") {
-          depth += 1;
-          opened = true;
-        } else if (ch === "}") depth -= 1;
-      }
-      end = j;
-      if (opened && depth <= 0) break;
       if (
         !opened &&
         j > i &&
@@ -51,6 +43,14 @@ export function functionLengths(text) {
         while (end > i && !/\S/.test(lines[end])) end -= 1;
         break;
       }
+      for (const ch of line) {
+        if (ch === "{") {
+          depth += 1;
+          opened = true;
+        } else if (ch === "}") depth -= 1;
+      }
+      end = j;
+      if (opened && depth <= 0) break;
     }
     found.push({ name: head[2], line: i + 1, length: end - i + 1 });
   }
