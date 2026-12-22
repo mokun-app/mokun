@@ -121,6 +121,45 @@ export function listProjectChats(input: {
   return summaries;
 }
 
+/**
+ * Finds chats among `sessions` by wording and meaning (the palette's session
+ * search), best first.
+ */
+export type ProjectChatSearch = (
+  query: string,
+  sessions: readonly SessionMeta[],
+  limit: number
+) => Promise<ReadonlyArray<{ sessionId: string; snippet: string }>>;
+
+/** The project's other chats that `search` finds for `query`, in its order, each with the passage that matched. */
+export async function searchProjectChats(input: {
+  workspaceRoot: string;
+  currentSessionId?: string;
+  query: string;
+  maxResults?: number;
+  search: ProjectChatSearch;
+}): Promise<ProjectChatSummary[]> {
+  if (!isProjectChatHistoryEnabled(input.workspaceRoot)) return [];
+  const sessions = scopedSiblingSessions(input.workspaceRoot, input.currentSessionId);
+  const byId = new Map(sessions.map((session) => [session.id, session]));
+  const limit = Math.max(1, Math.min(50, input.maxResults ?? 50));
+  const hits = await input.search(input.query, sessions, limit);
+  const summaries: ProjectChatSummary[] = [];
+  for (const hit of hits) {
+    const session = byId.get(hit.sessionId);
+    if (!session) continue;
+    const preview = hit.snippet.replace(/\s+/g, " ").trim();
+    summaries.push({
+      id: session.id,
+      title: session.title ?? "Untitled chat",
+      updatedAt: session.updatedAt,
+      messageCount: session.messageCount,
+      ...(preview ? { preview: truncate(preview, MAX_PREVIEW_CHARS - 3, "...") } : {})
+    });
+  }
+  return summaries;
+}
+
 export function readProjectChat(input: {
   workspaceRoot: string;
   currentSessionId?: string;

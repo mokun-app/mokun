@@ -360,6 +360,8 @@ export function createBoundExecuteBuiltinTool(
         commitRunGoal: (goal, meta) => scope.controller?.commitRunGoal(goal, meta),
         ...latestUserAttachmentDeps(store),
         ...memoryToolDeps(ctx, scope, project),
+        searchChats: (query, sessions, limit) =>
+          ctx.sessionSearchService.search(query, limit, { sessions }),
         sessionId,
         ...(scope.incognito ? { incognito: true } : {}),
         sessionWriteScope: {

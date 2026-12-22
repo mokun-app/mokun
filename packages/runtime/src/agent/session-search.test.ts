@@ -26,6 +26,25 @@ describe("SessionSearchService", () => {
     expect(hits.every((hit) => hit.matchType === "lexical")).toBe(true);
   });
 
+  it("finds a chat whose message holds every query word apart, behind a chat that holds the phrase", async () => {
+    const texts: Record<string, string> = {
+      scattered: "For the launch we still need a price list; the German one comes later.",
+      phrase: "Here is the german price list you asked for.",
+      partial: "The price went up again."
+    };
+    const service = new SessionSearchService({
+      listSessions: () =>
+        Object.keys(texts).map((id) => ({ id, title: `Chat ${id}`, messageCount: 1 })),
+      loadSession: (id) => ({ messages: [{ role: "user", text: texts[id]! }] }),
+      embed: async () => null
+    });
+
+    const hits = await service.search("german price list");
+
+    expect(hits.map((hit) => hit.sessionId)).toEqual(["phrase", "scattered"]);
+    expect(hits[1]?.snippet).toContain("German");
+  });
+
   it("keeps semantic related hits for multi-word queries when similarity is strong", async () => {
     const service = new SessionSearchService({
       listSessions: () => [

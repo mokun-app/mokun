@@ -78,7 +78,8 @@ export async function dispatchKnowledgeTools(
 
   return handleProjectChatTool(name, args, {
     workspaceRoot,
-    ...(sessionId ? { currentSessionId: sessionId } : {})
+    ...(sessionId ? { currentSessionId: sessionId } : {}),
+    ...(deps.searchChats ? { searchChats: deps.searchChats } : {})
   });
 }
 

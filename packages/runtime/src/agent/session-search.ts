@@ -29,7 +29,8 @@ import {
   foldForMatch,
   graphemeCutIndex,
   rawIndexAtFolded,
-  searchTerms
+  searchTerms,
+  segmentWords
 } from "../utils/text-segmentation.js";
 import { onSessionEnd } from "../utils/session-end.js";
 import { previewOfAnswer } from "./session-preview.js";
@@ -209,7 +210,10 @@ export class SessionSearchService {
     limit: number
   ): SessionSearchHit[] {
     const needle = foldForMatch(query);
+    const words = [...new Set(segmentWords(needle))];
     const hits: SessionSearchHit[] = [];
+    // A chat whose message holds every query word, but not the phrase, ranks behind the phrase hits.
+    const wordHits: SessionSearchHit[] = [];
     for (const session of sessions) {
       const title = session.title ?? "";
       if (foldForMatch(title).includes(needle)) {
@@ -225,22 +229,29 @@ export class SessionSearchService {
       }
       const content = this.lexicalSession(session);
       if (!content) continue;
-      for (const message of content.messages) {
-        const idx = message.folded.indexOf(needle);
-        if (idx === -1) continue;
-        const start = Math.max(0, rawIndexAtFolded(message.raw, idx) - 40);
-        hits.push({
+      const hit = (message: LexicalSession["messages"][number], at: number): SessionSearchHit => {
+        const start = Math.max(0, rawIndexAtFolded(message.raw, at) - 40);
+        return {
           sessionId: session.id,
           title: title || "Untitled",
           snippet: message.raw.slice(start, start + SNIPPET_CHARS).trim(),
           score: 0.3,
           matchType: "lexical"
-        });
-        break;
+        };
+      };
+      const phrase = content.messages.find((message) => message.folded.includes(needle));
+      if (phrase) {
+        hits.push(hit(phrase, phrase.folded.indexOf(needle)));
+        if (hits.length >= limit) break;
+        continue;
       }
-      if (hits.length >= limit) break;
+      if (words.length < 2) continue;
+      const scattered = content.messages.find((message) =>
+        words.every((word) => message.folded.includes(word))
+      );
+      if (scattered) wordHits.push(hit(scattered, scattered.folded.indexOf(words[0]!)));
     }
-    return hits;
+    return [...hits, ...wordHits].slice(0, limit);
   }
 
   /**

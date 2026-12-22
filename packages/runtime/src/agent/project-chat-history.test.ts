@@ -12,8 +12,11 @@ import { prepareControllerTools } from "./prepare-tools.js";
 import {
   isProjectChatHistoryEnabled,
   listProjectChats,
-  readProjectChat
+  readProjectChat,
+  searchProjectChats,
+  type ProjectChatSearch
 } from "./project-chat-history.js";
+import { handleProjectChatTool } from "../tools/definitions/handlers/project-chat-tool-handlers.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 const mockedListSessions = vi.mocked(listSessions);
@@ -141,6 +144,97 @@ describe("project chat history", () => {
     expect(listProjectChats({ workspaceRoot: root, query })).toMatchObject([
       { id: "s1", preview: text }
     ]);
+  });
+
+  function threeChats(root: string): void {
+    mockedListSessions.mockReturnValue(
+      ["active", "pricing", "hiring"].map(
+        (id, index) =>
+          ({
+            id,
+            title: `Chat ${id}`,
+            updatedAt: index,
+            messageCount: 1,
+            workspaceRoot: root
+          }) as never
+      )
+    );
+    mockedLoadSession.mockImplementation(
+      (id: string) =>
+        ({
+          id,
+          createdAt: 1,
+          updatedAt: 1,
+          settings: {} as never,
+          messages: [
+            {
+              role: "user",
+              text: id === "pricing" ? "We settled on three price tiers." : "Two roles are open.",
+              createdAt: 1
+            }
+          ]
+        }) as never
+    );
+  }
+
+  it("returns what the session search finds, in its order, with the passage that matched", async () => {
+    const root = workspace("project-search");
+    threeChats(root);
+    const search = vi.fn<ProjectChatSearch>(async () => [
+      { sessionId: "pricing", snippet: "We settled on\n three price tiers." },
+      { sessionId: "active", snippet: "never offered" },
+      { sessionId: "foreign", snippet: "not a chat of this project" }
+    ]);
+
+    const found = await searchProjectChats({
+      workspaceRoot: root,
+      currentSessionId: "active",
+      query: "what did we decide about prices",
+      search
+    });
+
+    expect(found).toEqual([
+      {
+        id: "pricing",
+        title: "Chat pricing",
+        updatedAt: 1,
+        messageCount: 1,
+        preview: "We settled on three price tiers."
+      }
+    ]);
+    expect(search.mock.calls[0]?.[1].map((session) => session.id)).toEqual(["pricing", "hiring"]);
+  });
+
+  it("the tool searches through the session search and falls back to the phrase match when it fails", async () => {
+    const root = workspace("project-tool");
+    threeChats(root);
+    const deps = { workspaceRoot: root, currentSessionId: "active" };
+
+    const searched = JSON.parse(
+      (await handleProjectChatTool(
+        "list_project_chats",
+        { query: "prices" },
+        {
+          ...deps,
+          searchChats: async () => [{ sessionId: "pricing", snippet: "three price tiers" }]
+        }
+      ))!
+    ) as { chats: Array<{ id: string }> };
+    const failed = JSON.parse(
+      (await handleProjectChatTool(
+        "list_project_chats",
+        { query: "roles are open" },
+        {
+          ...deps,
+          searchChats: async () => {
+            throw new Error("index unavailable");
+          }
+        }
+      ))!
+    ) as { chats: Array<{ id: string }> };
+
+    expect(searched.chats.map((chat) => chat.id)).toEqual(["pricing"]);
+    expect(failed.chats.map((chat) => chat.id)).toEqual(["hiring"]);
   });
 
   it("cuts a transcript and a preview on a character boundary", () => {
