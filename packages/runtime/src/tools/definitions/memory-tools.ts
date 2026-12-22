@@ -36,7 +36,11 @@ export const MEMORY_TOOLS: ProviderToolDefinition[] = [
                 topic: { type: "string", description: "Short descriptive label" },
                 content: { type: "string", description: "The actual memory content" },
                 confidence: { type: "number", minimum: 0.0, maximum: 1.0 },
-                tags: { type: "array", items: { type: "string" } }
+                tags: { type: "array", items: { type: "string" } },
+                since: {
+                  type: "string",
+                  description: "YYYY-MM-DD the fact began to hold, only when the user gave a date"
+                }
               },
               required: ["category", "topic", "content"]
             }
@@ -52,7 +56,8 @@ export const MEMORY_TOOLS: ProviderToolDefinition[] = [
     type: "function",
     function: {
       name: "recall_memories",
-      description: "Search and retrieve stored memories from previous sessions.",
+      description:
+        "Search and retrieve stored memories from previous sessions. A memory that replaced an earlier one shows it under `replaced`.",
       parameters: {
         type: "object",
         properties: {
@@ -67,6 +72,10 @@ export const MEMORY_TOOLS: ProviderToolDefinition[] = [
             minimum: 0.0,
             maximum: 1.0,
             default: DEFAULT_RECALL_MIN_CONFIDENCE
+          },
+          asOf: {
+            type: "string",
+            description: "YYYY-MM-DD: recall what held on that day, replaced memories included"
           }
         }
       }

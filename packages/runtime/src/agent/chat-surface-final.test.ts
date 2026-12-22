@@ -34,25 +34,25 @@ const EXPECTED: Record<string, Record<WireMode, WireFingerprint>> = {
   default: {
     "intent-off": {
       count: 33,
-      bytes: 45217,
-      hash: "28247cdd883cfc25157004f4aa72d3bbdda7ba2f52e6f38ec36e25956aa2b09b"
+      bytes: 45500,
+      hash: "c139d9f0df16b5f2327bb01b366c62ae3ad1a10f998a5f92d62ba618db7d7b17"
     },
     "intent-on": {
       count: 33,
-      bytes: 45920,
-      hash: "999bf5cc773fd9a6981cb54a5e179c700b80a6121b1a2e7015a83a9a1de79656"
+      bytes: 46203,
+      hash: "09b12fe57ec1927f8c10f5c920a2a31b66ad6c5cc1625bbc8e53441aa512319d"
     }
   },
   project: {
     "intent-off": {
       count: 38,
-      bytes: 48293,
-      hash: "372a856fd444ebca7467023e15af3bed3f31bad0627a1a4a97c1cc072f2792a5"
+      bytes: 48576,
+      hash: "0802f0a4377e6ff232a06219f309ba75a2267a75e61ab7e77e2eba387c006a32"
     },
     "intent-on": {
       count: 38,
-      bytes: 49105,
-      hash: "9e22306211b1ffcd4abd687423247b5f4d9351824e52827b0217010f8e211e49"
+      bytes: 49388,
+      hash: "94e66acc659c12e487057ea77d3afb7f6c89883774a72241d9a1e162c922314e"
     }
   },
   "design-website": {

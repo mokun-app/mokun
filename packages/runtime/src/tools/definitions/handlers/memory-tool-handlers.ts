@@ -104,7 +104,8 @@ export async function handleMemoryTool(
           topic: m.topic as string,
           content: m.content as string,
           confidence: typeof m.confidence === "number" ? m.confidence : undefined,
-          tags: Array.isArray(m.tags) ? (m.tags as string[]) : undefined
+          tags: Array.isArray(m.tags) ? (m.tags as string[]) : undefined,
+          since: typeof m.since === "string" ? m.since : undefined
         }));
       if (items.length === 0) {
         return JSON.stringify({
@@ -146,7 +147,8 @@ export async function handleMemoryTool(
         topic: args.topic,
         content: args.content,
         confidence: typeof args.confidence === "number" ? args.confidence : undefined,
-        tags: Array.isArray(args.tags) ? (args.tags as string[]) : undefined
+        tags: Array.isArray(args.tags) ? (args.tags as string[]) : undefined,
+        since: typeof args.since === "string" ? args.since : undefined
       })
     );
   }
@@ -168,7 +170,8 @@ export async function handleMemoryTool(
       ...(typeof args.query === "string" ? { query: args.query } : {}),
       ...(typeof args.category === "string" ? { category: args.category as never } : {}),
       ...(typeof args.maxResults === "number" ? { maxResults: args.maxResults } : {}),
-      ...(typeof args.minConfidence === "number" ? { minConfidence: args.minConfidence } : {})
+      ...(typeof args.minConfidence === "number" ? { minConfidence: args.minConfidence } : {}),
+      ...(typeof args.asOf === "string" ? { asOf: args.asOf } : {})
     });
     return JSON.stringify(result);
   }

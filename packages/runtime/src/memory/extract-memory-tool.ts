@@ -6,6 +6,7 @@
 
 import type { CreateMemoryInput, MemoryRecord } from "./types.js";
 import { type MemoryService } from "./memory-service.js";
+import { parseMemoryDay } from "./memory-record-format.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 
 // ---------------------------------------------------------------------------
@@ -27,6 +28,17 @@ export interface ExtractMemoryToolResult {
   /** Memories about the same theme that stay stored beside the new one. */
   related?: Array<{ id: string; topic: string }>;
   error?: string;
+}
+
+/** One memory as the tool receives it. */
+export interface ExtractMemoryItem {
+  category: CreateMemoryInput["category"];
+  topic: string;
+  content: string;
+  confidence?: number | undefined;
+  tags?: string[] | undefined;
+  /** `YYYY-MM-DD` day the fact began to hold; anything else is not a date and is left out. */
+  since?: string | undefined;
 }
 
 // ---------------------------------------------------------------------------
@@ -60,6 +72,10 @@ export const extractMemoryToolParams = {
       type: "array",
       items: { type: "string" },
       description: "Searchable tags to categorize the memory"
+    },
+    since: {
+      type: "string",
+      description: "YYYY-MM-DD the fact began to hold, when the user gave a date"
     }
   },
   required: ["category", "topic", "content"]
@@ -84,30 +100,25 @@ export class ExtractMemoryTool {
    * Execute the extract_memory tool.
    * Saves a memory record with quality checks (deduplication, contradiction detection).
    */
-  execute(input: {
-    category: CreateMemoryInput["category"];
-    topic: string;
-    content: string;
-    confidence?: number | undefined;
-    tags?: string[] | undefined;
-  }): ExtractMemoryToolResult {
+  private createInputOf(input: ExtractMemoryItem): CreateMemoryInput {
+    const createInput: CreateMemoryInput = {
+      workspaceHash: this.workspaceHash,
+      sessionId: this.sessionId,
+      category: input.category,
+      topic: input.topic,
+      content: input.content,
+      source: "agent-tool"
+    };
+    if (input.confidence !== undefined) createInput.confidence = input.confidence;
+    if (input.tags !== undefined && input.tags.length > 0) createInput.tags = input.tags;
+    const validFrom = parseMemoryDay(input.since);
+    if (validFrom !== undefined) createInput.validFrom = validFrom;
+    return createInput;
+  }
+
+  execute(input: ExtractMemoryItem): ExtractMemoryToolResult {
     try {
-      const createInput: CreateMemoryInput = {
-        workspaceHash: this.workspaceHash,
-        sessionId: this.sessionId,
-        category: input.category,
-        topic: input.topic,
-        content: input.content,
-        source: "agent-tool"
-      };
-
-      if (input.confidence !== undefined) {
-        createInput.confidence = input.confidence;
-      }
-
-      if (input.tags !== undefined && input.tags.length > 0) {
-        createInput.tags = input.tags;
-      }
+      const createInput = this.createInputOf(input);
 
       const result = this.service.create(createInput);
 
@@ -157,15 +168,7 @@ export class ExtractMemoryTool {
    * call. Items are validated independently — one bad item never blocks the
    * rest of the batch.
    */
-  executeBatch(
-    inputs: Array<{
-      category: CreateMemoryInput["category"];
-      topic: string;
-      content: string;
-      confidence?: number | undefined;
-      tags?: string[] | undefined;
-    }>
-  ): {
+  executeBatch(inputs: Array<ExtractMemoryItem>): {
     success: boolean;
     savedCount: number;
     results: ExtractMemoryToolResult[];
@@ -185,24 +188,9 @@ export class ExtractMemoryTool {
    * of inserting a near-copy. Preferred for all agent/auto-extraction paths;
    * the sync execute() remains for callers without an event loop to spare.
    */
-  async executeWithDedup(input: {
-    category: CreateMemoryInput["category"];
-    topic: string;
-    content: string;
-    confidence?: number | undefined;
-    tags?: string[] | undefined;
-  }): Promise<ExtractMemoryToolResult> {
+  async executeWithDedup(input: ExtractMemoryItem): Promise<ExtractMemoryToolResult> {
     try {
-      const createInput: CreateMemoryInput = {
-        workspaceHash: this.workspaceHash,
-        sessionId: this.sessionId,
-        category: input.category,
-        topic: input.topic,
-        content: input.content,
-        source: "agent-tool"
-      };
-      if (input.confidence !== undefined) createInput.confidence = input.confidence;
-      if (input.tags !== undefined && input.tags.length > 0) createInput.tags = input.tags;
+      const createInput = this.createInputOf(input);
 
       const result = await this.service.createWithSemanticDedup(createInput);
 
@@ -245,13 +233,7 @@ export class ExtractMemoryTool {
 
   /** Batch variant of {@link executeWithDedup} — sequential so near-dups within one batch collapse too. */
   async executeBatchWithDedup(
-    inputs: Array<{
-      category: CreateMemoryInput["category"];
-      topic: string;
-      content: string;
-      confidence?: number | undefined;
-      tags?: string[] | undefined;
-    }>
+    inputs: Array<ExtractMemoryItem>
   ): Promise<{ success: boolean; savedCount: number; results: ExtractMemoryToolResult[] }> {
     const results: ExtractMemoryToolResult[] = [];
     for (const input of inputs) {

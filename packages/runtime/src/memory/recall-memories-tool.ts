@@ -15,7 +15,13 @@ import { countTokens } from "../utils/tokenizer.js";
 import { failOpenBounds, withLearnedDeadline } from "../utils/deadline.js";
 import { opClass } from "../utils/learned-deadline.js";
 import { sortByRrf } from "../retrieval/hybrid-fusion.js";
-import { formatMemoryRecordedDay } from "./memory-record-format.js";
+import {
+  MEMORY_DAY_MS,
+  formatMemoryRecordedDay,
+  parseMemoryDay,
+  trimMemoryContentToSentence
+} from "./memory-record-format.js";
+import { sameFactText } from "./memory-compactor.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 
 /**
@@ -26,6 +32,9 @@ import { unknownErrorMessage } from "../utils/unknown-error.js";
  * @provenance prior
  */
 const HYBRID_RECALL_DEADLINE_MS = 2_500;
+
+/** Earlier versions shown with a recalled memory; older ones are reachable through `asOf`. */
+const MAX_EARLIER_VERSIONS = 2; // @provenance cap
 
 // ---------------------------------------------------------------------------
 // Tool result shape
@@ -43,6 +52,12 @@ export interface RecallMemoriesToolResult {
     tags: string[];
     /** UTC calendar day the fact was recorded (`createdAt`). */
     recordedAt: string;
+    /** Day the fact began to hold, when its writer named one. */
+    since?: string;
+    /** Day a newer memory replaced this one; only on a record read through `asOf`. */
+    replacedAt?: string;
+    /** What this memory replaced, newest first. */
+    replaced?: Array<{ content: string; recordedAt: string; replacedAt: string }>;
   }>;
   totalCount: number;
   message?: string;
@@ -78,17 +93,38 @@ export const recallMemoriesToolParams = {
       maximum: 1.0,
       default: DEFAULT_RECALL_MIN_CONFIDENCE,
       description: "Minimum confidence threshold"
+    },
+    asOf: {
+      type: "string",
+      description: "YYYY-MM-DD: recall what held on that day, replaced memories included"
     }
   }
 } as const;
+
+export interface RecallMemoriesInput {
+  query?: string;
+  category?: MemoryCategory | undefined;
+  maxResults?: number;
+  minConfidence?: number;
+  /** `YYYY-MM-DD`: read what held on that day instead of what is live now. */
+  asOf?: string;
+}
 
 // ---------------------------------------------------------------------------
 // RecallMemoriesTool — agent tool implementation
 // ---------------------------------------------------------------------------
 
-function toRecallMemoryItem(
-  m: MemoryRecord
-): NonNullable<RecallMemoriesToolResult["memories"]>[number] {
+type RecalledMemory = NonNullable<RecallMemoriesToolResult["memories"]>[number];
+
+function toRecallMemoryItem(m: MemoryRecord, earlier: readonly MemoryRecord[]): RecalledMemory {
+  const replaced = earlier
+    .filter((previous) => !sameFactText(previous, m))
+    .slice(0, MAX_EARLIER_VERSIONS)
+    .map((previous) => ({
+      content: trimMemoryContentToSentence(previous.content),
+      recordedAt: formatMemoryRecordedDay(previous.createdAt),
+      replacedAt: formatMemoryRecordedDay(previous.deletedAt ?? 0)
+    }));
   return {
     id: m.id,
     category: m.category,
@@ -97,7 +133,12 @@ function toRecallMemoryItem(
     confidence: m.confidence,
     source: m.source,
     tags: m.tags,
-    recordedAt: formatMemoryRecordedDay(m.createdAt)
+    recordedAt: formatMemoryRecordedDay(m.createdAt),
+    ...(m.validFrom !== undefined ? { since: formatMemoryRecordedDay(m.validFrom) } : {}),
+    ...(m.state === "superseded" && m.deletedAt !== undefined
+      ? { replacedAt: formatMemoryRecordedDay(m.deletedAt) }
+      : {}),
+    ...(replaced.length > 0 ? { replaced } : {})
   };
 }
 
@@ -118,15 +159,16 @@ export class RecallMemoriesTool {
    * Execute the recall_memories tool.
    * Queries stored knowledge with optional search, filtering, and ranking.
    */
-  execute(input: {
-    query?: string;
-    category?: MemoryCategory | undefined;
-    maxResults?: number;
-    minConfidence?: number;
-  }): RecallMemoriesToolResult {
+  execute(input: RecallMemoriesInput): RecallMemoriesToolResult {
     try {
       let memories: MemoryRecord[];
       const maxResults = input.maxResults ?? 10;
+      const day = input.asOf === undefined ? undefined : parseMemoryDay(input.asOf);
+      if (input.asOf !== undefined && day === undefined) {
+        return { success: false, totalCount: 0, error: "asOf must be a YYYY-MM-DD day." };
+      }
+      // The whole named day counts: read at its last millisecond.
+      const asOf = day === undefined ? undefined : day + MEMORY_DAY_MS - 1;
 
       // Determine search vs list approach
       if (input.query) {
@@ -135,7 +177,8 @@ export class RecallMemoriesTool {
             workspaceHash,
             searchTerm: input.query!,
             minConfidence: input.minConfidence ?? DEFAULT_RECALL_MIN_CONFIDENCE,
-            maxResults
+            maxResults,
+            ...(asOf !== undefined ? { asOf } : {})
           };
 
           if (input.category !== undefined) {
@@ -149,7 +192,8 @@ export class RecallMemoriesTool {
           const filters: Parameters<typeof this.service.list>[0] = {
             workspaceHash,
             minConfidence: input.minConfidence ?? DEFAULT_RECALL_MIN_CONFIDENCE,
-            maxResults
+            maxResults,
+            ...(asOf !== undefined ? { asOf } : {})
           };
 
           if (input.category) {
@@ -170,14 +214,16 @@ export class RecallMemoriesTool {
           totalCount: 0,
           memories: [],
           message:
-            "No memories stored for this workspace yet. Use extract_memory to save project facts, decisions, and conventions."
+            asOf === undefined
+              ? "No memories stored for this workspace yet. Use extract_memory to save project facts, decisions, and conventions."
+              : `No stored memory held on ${input.asOf}.`
         };
       }
 
       return {
         success: true,
         totalCount: memories.length,
-        memories: memories.map(toRecallMemoryItem)
+        memories: memories.map((memory) => this.toItem(memory))
       };
     } catch (error) {
       return {
@@ -193,15 +239,11 @@ export class RecallMemoriesTool {
    * via Reciprocal Rank Fusion when an embedding model is configured.
    * Degrades transparently to the plain lexical result otherwise.
    */
-  async executeHybrid(input: {
-    query?: string;
-    category?: MemoryCategory | undefined;
-    maxResults?: number;
-    minConfidence?: number;
-  }): Promise<RecallMemoriesToolResult> {
+  async executeHybrid(input: RecallMemoriesInput): Promise<RecallMemoriesToolResult> {
     const lexical = this.execute(input);
     const embeddings = this.service.embeddings;
-    if (!input.query || !embeddings?.isEnabled() || !lexical.success) {
+    // A replaced record keeps no vector, so a read of the past is keyword-only.
+    if (!input.query || input.asOf !== undefined || !embeddings?.isEnabled() || !lexical.success) {
       return lexical;
     }
 
@@ -245,12 +287,19 @@ export class RecallMemoriesTool {
       return {
         success: true,
         totalCount: fused.length,
-        memories: fused.map(toRecallMemoryItem)
+        memories: fused.map((memory) => this.toItem(memory))
       };
     } catch {
       // Embedding server hiccup — the lexical result is still good.
       return lexical;
     }
+  }
+
+  /** A live memory carries what it replaced; a replaced one is itself the earlier version. */
+  private toItem(memory: MemoryRecord): RecalledMemory {
+    const earlier =
+      memory.state === "live" ? this.service.replacedBy(memory.id, MAX_EARLIER_VERSIONS * 2) : [];
+    return toRecallMemoryItem(memory, earlier);
   }
 
   /** Get memories suitable for context injection */

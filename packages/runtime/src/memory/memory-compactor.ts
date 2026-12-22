@@ -207,6 +207,11 @@ function toProfile(memory: MemoryRecord): RelatedProfile {
   };
 }
 
+/** Whether two records state the same fact in near-identical words (the compactor's own test). */
+export function sameFactText(a: MemoryRecord, b: MemoryRecord): boolean {
+  return areRelated(toProfile(a), toProfile(b), DEFAULT_CONFIG.similarityThreshold ?? 0.6);
+}
+
 /**
  * Two memories are the SAME fact only when their contents overlap heavily,
  * or an almost-identical topic pairs with substantial content overlap.

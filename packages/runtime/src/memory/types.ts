@@ -68,8 +68,10 @@ export interface MemoryRecord {
   sessionIdRef: string;
   /** Lifecycle state — the authoritative liveness signal (defaults to "live") */
   state: MemoryState;
-  /** Timestamp the record left the "live" state, if any */
+  /** Timestamp the record left the "live" state, if any; on a replaced record, the day it stopped holding */
   deletedAt: number | undefined;
+  /** Day the fact began to hold, when its writer named one; otherwise it holds from `createdAt` */
+  validFrom?: number | undefined;
 }
 
 // ---------------------------------------------------------------------------
@@ -91,6 +93,8 @@ export interface CreateMemoryInput {
    * so a rewrite does not look "recorded today". Defaults to now; never in the future.
    */
   createdAt?: number;
+  /** Day the fact began to hold (ms), when the writer names one; never in the future. */
+  validFrom?: number | undefined;
 }
 
 export interface UpdateMemoryInput {
@@ -124,6 +128,8 @@ export interface MemoryFilters {
   source?: MemorySource | MemorySource[];
   minConfidence?: number;
   maxResults?: number; // default 50
+  /** Read what held at this moment (ms) instead of what is live now: replaced records included. */
+  asOf?: number | undefined;
 }
 
 export interface MemorySearchQuery {
@@ -132,6 +138,8 @@ export interface MemorySearchQuery {
   category?: MemoryCategory;
   minConfidence?: number;
   maxResults?: number;
+  /** Search what held at this moment (ms) instead of what is live now: replaced records included. */
+  asOf?: number | undefined;
 }
 
 // ---------------------------------------------------------------------------

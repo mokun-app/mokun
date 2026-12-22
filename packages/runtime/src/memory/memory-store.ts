@@ -23,6 +23,13 @@ import type {
 } from "./types.js";
 import { MEMORY_DB_SCHEMA_VERSION, initializeMemoryDatabase } from "./memory-store-db-init.js";
 import { hardDeleteMemories } from "./memory-store-hard-delete.js";
+import {
+  heldAtClause,
+  purgeTombstoneRows,
+  replacedBy,
+  replacedChainIds,
+  retireReplacedChain
+} from "./memory-store-history.js";
 import { rescopeBySession } from "./memory-store-rescope.js";
 import { searchMemories } from "./memory-store-search.js";
 import {
@@ -88,9 +95,16 @@ export class MemoryStore {
       typeof input.createdAt === "number" && Number.isFinite(input.createdAt) && input.createdAt > 0
         ? Math.min(input.createdAt, now)
         : now;
+    const validFrom =
+      typeof input.validFrom === "number" &&
+      Number.isFinite(input.validFrom) &&
+      input.validFrom > 0 &&
+      input.validFrom <= now
+        ? input.validFrom
+        : undefined;
 
     const statement = this.db.prepare(
-      `INSERT INTO memories (id, workspace_hash, session_id, category, topic, content, confidence, source, last_validated_at, created_at, supersedes, tags, session_id_ref, state) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'live')`
+      `INSERT INTO memories (id, workspace_hash, session_id, category, topic, content, confidence, source, last_validated_at, created_at, supersedes, tags, session_id_ref, state, valid_from) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'live', ?)`
     );
 
     statement.run(
@@ -106,7 +120,8 @@ export class MemoryStore {
       createdAt,
       input.supersedes ?? null,
       JSON.stringify(normalizeMemoryTags(input.tags ?? [])),
-      input.sessionId
+      input.sessionId,
+      validFrom ?? null
     );
 
     const record: MemoryRecord = {
@@ -124,7 +139,8 @@ export class MemoryStore {
       tags: normalizeMemoryTags(input.tags ?? []),
       sessionIdRef: input.sessionId,
       state: "live",
-      deletedAt: undefined
+      deletedAt: undefined,
+      ...(validFrom !== undefined ? { validFrom } : {})
     };
     return record;
   }
@@ -175,11 +191,19 @@ export class MemoryStore {
       params.push(filters.minConfidence);
     }
 
+    let table = "live_memories";
+    if (filters.asOf !== undefined) {
+      const held = heldAtClause("", filters.asOf);
+      table = "memories";
+      conditions.push(held.sql);
+      params.push(...held.params);
+    }
+
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
     const limit = filters.maxResults ?? 50;
     params.push(limit);
 
-    const query = `SELECT * FROM live_memories ${whereClause} ORDER BY created_at DESC LIMIT ?`;
+    const query = `SELECT * FROM ${table} ${whereClause} ORDER BY created_at DESC LIMIT ?`;
     const rows = rowsOf<SqlRow>(this.db.prepare(query), ...params);
 
     return rows.map((r) => rowToRecord(r));
@@ -287,17 +311,26 @@ export class MemoryStore {
           "UPDATE memories SET state = 'deleted', deleted_at = ?, last_validated_at = ? WHERE id = ?"
         )
         .run(now, now, oldId);
+      retireReplacedChain(this.db, oldId, now);
     }
     this.db.prepare("DELETE FROM memory_embeddings WHERE memory_id = ?").run(oldId);
     this.vectors.invalidate();
     return true;
   }
 
-  /** Hard delete — permanently remove a record (use with caution) */
+  /** Hard delete — permanently remove a record and the earlier versions it replaced. */
   hardDelete(id: string): boolean {
+    for (const earlier of replacedChainIds(this.db, id)) {
+      hardDeleteMemories(this.db, "id = ?", earlier);
+    }
     const deleted = hardDeleteMemories(this.db, "id = ?", id) > 0;
     if (deleted) this.vectors.invalidate();
     return deleted;
+  }
+
+  /** The records `id` replaced, newest replacement first (`memory-store-history.ts`). */
+  replacedBy(id: string, limit: number): MemoryRecord[] {
+    return replacedBy(this.db, id, limit);
   }
 
   /** Permanently remove every record of a workspace in any lifecycle state; returns the row count. */
@@ -491,33 +524,17 @@ export class MemoryStore {
   // Maintenance
   // ------------------------------------------------------------------
 
-  /** Purge tombstone records (confidence 0). When `olderThanDays` is given,
-   * only tombstones whose last update predates the cutoff are removed — this
-   * keeps a recent audit trail of supersessions/deletions while still bounding
-   * unbounded growth. Embedding rows are already cleared on tombstone, but we
-   * sweep any stragglers for safety.
+  /**
+   * Purge tombstones for good. With `olderThanDays` only what left the live
+   * state before that goes, and a replaced record stays while its successor is
+   * stored (`purgeTombstoneRows`); without it every row that is not live goes.
    */
   purgeTombstones(olderThanDays?: number): number {
-    // Live rows may still point at tombstones via `supersedes` — clear refs before
-    // DELETE or SQLite raises FOREIGN KEY constraint failed.
-    this.db.exec(
-      `UPDATE memories SET supersedes = NULL WHERE supersedes IN (SELECT id FROM memories WHERE state != 'live')`
-    );
-    this.db.exec(
-      `DELETE FROM memory_embeddings WHERE memory_id IN (SELECT id FROM memories WHERE state != 'live')`
-    );
+    const cutoff =
+      olderThanDays === undefined ? undefined : Date.now() - olderThanDays * 24 * 60 * 60 * 1000;
+    const removed = purgeTombstoneRows(this.db, cutoff);
     this.vectors.invalidate();
-    if (olderThanDays !== undefined) {
-      const cutoff = Date.now() - olderThanDays * 24 * 60 * 60 * 1000;
-      const result = this.db
-        .prepare(
-          "DELETE FROM memories WHERE state != 'live' AND COALESCE(deleted_at, last_validated_at) < ?"
-        )
-        .run(cutoff);
-      return Number(result.changes);
-    }
-    const result = this.db.prepare("DELETE FROM memories WHERE state != 'live'").run();
-    return Number(result.changes);
+    return removed;
   }
 
   /** Page/freelist snapshot for health checks and tests. */

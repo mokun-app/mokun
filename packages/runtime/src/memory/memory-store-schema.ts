@@ -19,6 +19,7 @@ export type SqlRow = {
   session_id_ref: string;
   state: string;
   deleted_at: number | null;
+  valid_from?: number | null;
 };
 
 /**
@@ -72,8 +73,17 @@ export const MEMORIES_TABLE_BODY = `(
   session_id_ref TEXT NOT NULL,
   state TEXT NOT NULL DEFAULT 'live' CHECK(state IN ('live', 'superseded', 'deleted')),
   deleted_at INTEGER,
+  valid_from INTEGER,
   FOREIGN KEY(supersedes) REFERENCES memories(id)
 )`;
+
+/**
+ * Columns a database created by an earlier build lacks. Each is nullable or
+ * defaulted, so that build still reads and writes the file once they exist.
+ */
+export const ADDED_MEMORY_COLUMNS: ReadonlyArray<readonly [name: string, definition: string]> = [
+  ["valid_from", "INTEGER"]
+];
 
 /** One vector per memory: little-endian Float32 bytes (`encodeVector`), `dimensions` floats long. */
 export const MEMORY_EMBEDDINGS_TABLE_BODY = `(
@@ -106,7 +116,8 @@ export function rowToRecord(row: SqlRow): MemoryRecord {
     tags: normalizeMemoryTags(safeParseTags(row.tags)),
     sessionIdRef: row.session_id_ref,
     state: (row.state as MemoryState | undefined) ?? "live",
-    deletedAt: row.deleted_at ?? undefined
+    deletedAt: row.deleted_at ?? undefined,
+    ...(typeof row.valid_from === "number" ? { validFrom: row.valid_from } : {})
   };
 }
 

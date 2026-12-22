@@ -155,6 +155,11 @@ export class MemoryService {
     return this.store.getById(id);
   }
 
+  /** The records `id` replaced, newest replacement first: its earlier versions. */
+  replacedBy(id: string, limit: number): MemoryRecord[] {
+    return this.store.replacedBy(id, limit);
+  }
+
   /** List memories matching filters */
   list(filters: MemoryFilters): SearchResult {
     // Apply default minimum confidence if not specified

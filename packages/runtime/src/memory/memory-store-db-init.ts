@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import {
+  ADDED_MEMORY_COLUMNS,
   MEMORIES_TABLE_BODY,
   MEMORY_EMBEDDINGS_MODEL_INDEX,
   MEMORY_EMBEDDINGS_TABLE_BODY
@@ -31,6 +32,7 @@ export function initializeMemoryDatabase(db: DatabaseSync, state: MemoryDbInitSt
   if (fresh) db.exec(`PRAGMA user_version = ${MEMORY_DB_SCHEMA_VERSION};`);
 
   db.exec(`CREATE TABLE IF NOT EXISTS memories ${MEMORIES_TABLE_BODY};`);
+  if (!fresh) addMissingMemoryColumns(db);
 
   db.exec(`CREATE INDEX IF NOT EXISTS idx_memories_workspace ON memories(workspace_hash);`);
   db.exec(`CREATE INDEX IF NOT EXISTS idx_memories_category ON memories(category);`);
@@ -71,14 +73,25 @@ function rejectUnversionedDatabase(db: DatabaseSync): void {
  */
 function dropJsonEmbeddings(db: DatabaseSync): void {
   db.exec("DROP TABLE IF EXISTS memory_embeddings_migration;");
-  const columns = new Set(
-    (db.prepare("PRAGMA table_info(memory_embeddings)").all() as Array<{ name: string }>).map(
-      (column) => column.name
-    )
-  );
+  const columns = columnNames(db, "memory_embeddings");
   if (columns.has("vector_json") && !columns.has("vector")) {
     db.exec("DROP TABLE memory_embeddings;");
   }
+}
+
+function addMissingMemoryColumns(db: DatabaseSync): void {
+  const columns = columnNames(db, "memories");
+  for (const [name, definition] of ADDED_MEMORY_COLUMNS) {
+    if (!columns.has(name)) db.exec(`ALTER TABLE memories ADD COLUMN ${name} ${definition};`);
+  }
+}
+
+function columnNames(db: DatabaseSync, table: "memories" | "memory_embeddings"): Set<string> {
+  return new Set(
+    (db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>).map(
+      (column) => column.name
+    )
+  );
 }
 
 function userVersionOf(db: DatabaseSync): number {

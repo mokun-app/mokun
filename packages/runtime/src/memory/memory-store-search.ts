@@ -2,6 +2,7 @@ import type { DatabaseSync, SQLInputValue } from "node:sqlite";
 import type { MemoryRecord, MemorySearchQuery } from "./types.js";
 import { buildFtsMatchQuery, rowToRecord, type SqlRow } from "./memory-store-schema.js";
 import { escapeLikePattern } from "./like-pattern.js";
+import { heldAtClause } from "./memory-store-history.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isUnspacedScriptWord, searchTerms } from "../utils/text-segmentation.js";
 import { rowsOf } from "../utils/sqlite-file.js";
@@ -9,6 +10,16 @@ import { rowsOf } from "../utils/sqlite-file.js";
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000; // @provenance derived
 
 type ScoredRow = { row: SqlRow; score: number };
+
+/** Which rows a search reads: the live ones, or what held at the query's `asOf`. */
+function readableRows(
+  searchQuery: MemorySearchQuery,
+  alias: "" | "m."
+): { sql: string; params: number[] } {
+  return searchQuery.asOf === undefined
+    ? { sql: `${alias}state = 'live'`, params: [] }
+    : heldAtClause(alias, searchQuery.asOf);
+}
 
 /**
  * Weights 0.6 relevance / 0.25 confidence / 0.15 recency over 30 days, calibrated on
@@ -46,7 +57,8 @@ export function searchMemories(
     );
     if (match || unspacedTerms.length > 0) {
       try {
-        const now = Date.now();
+        // Recency is measured from the moment the search reads.
+        const now = searchQuery.asOf ?? Date.now();
         const byId = new Map<string, ScoredRow>();
         const keep = (scored: ScoredRow): void => {
           const existing = byId.get(scored.row.id);
@@ -79,8 +91,9 @@ function ftsLane(
   limit: number,
   now: number
 ): ScoredRow[] {
-  const conditions = ["memories_fts MATCH ?", "m.workspace_hash = ?", "m.state = 'live'"];
-  const params: SQLInputValue[] = [match, searchQuery.workspaceHash];
+  const readable = readableRows(searchQuery, "m.");
+  const conditions = ["memories_fts MATCH ?", "m.workspace_hash = ?", readable.sql];
+  const params: SQLInputValue[] = [match, searchQuery.workspaceHash, ...readable.params];
   if (searchQuery.category) {
     conditions.push("m.category = ?");
     params.push(searchQuery.category);
@@ -116,8 +129,9 @@ function unspacedLane(
 ): ScoredRow[] {
   if (terms.length === 0) return [];
   const anyTerm = terms.map(() => "(topic LIKE ? OR content LIKE ? OR tags LIKE ?)").join(" OR ");
-  const conditions = ["workspace_hash = ?", `(${anyTerm})`];
-  const params: SQLInputValue[] = [searchQuery.workspaceHash];
+  const readable = readableRows(searchQuery, "");
+  const conditions = ["workspace_hash = ?", readable.sql, `(${anyTerm})`];
+  const params: SQLInputValue[] = [searchQuery.workspaceHash, ...readable.params];
   for (const term of terms) params.push(`%${term}%`, `%${term}%`, `%${term}%`);
   if (searchQuery.category) {
     conditions.push("category = ?");
@@ -128,7 +142,7 @@ function unspacedLane(
     params.push(searchQuery.minConfidence);
   }
   params.push(limit * 3);
-  const sql = `SELECT * FROM live_memories WHERE ${conditions.join(" AND ")}
+  const sql = `SELECT * FROM memories WHERE ${conditions.join(" AND ")}
     ORDER BY confidence DESC, created_at DESC LIMIT ?`;
   const rows = rowsOf<SqlRow>(db.prepare(sql), ...params);
   return rows.map((row) => {
@@ -143,11 +157,13 @@ function likeSearchMemories(db: DatabaseSync, searchQuery: MemorySearchQuery): M
   const term = searchQuery.searchTerm.trim();
   if (!term) return [];
   const pattern = `%${escapeLikePattern(term)}%`;
+  const readable = readableRows(searchQuery, "");
   const conditions = [
     "workspace_hash = ?",
+    readable.sql,
     "(topic LIKE ? ESCAPE '\\' OR content LIKE ? ESCAPE '\\')"
   ];
-  const params: SQLInputValue[] = [searchQuery.workspaceHash, pattern, pattern];
+  const params: SQLInputValue[] = [searchQuery.workspaceHash, ...readable.params, pattern, pattern];
 
   if (searchQuery.category) {
     conditions.push("category = ?");
@@ -164,7 +180,7 @@ function likeSearchMemories(db: DatabaseSync, searchQuery: MemorySearchQuery): M
   params.push(limit);
 
   const whereClause = `WHERE ${conditions.join(" AND ")}`;
-  const sql = `SELECT * FROM live_memories ${whereClause} ORDER BY CASE WHEN topic LIKE ? ESCAPE '\\' THEN 1 ELSE 2 END, confidence DESC, created_at DESC LIMIT ?`;
+  const sql = `SELECT * FROM memories ${whereClause} ORDER BY CASE WHEN topic LIKE ? ESCAPE '\\' THEN 1 ELSE 2 END, confidence DESC, created_at DESC LIMIT ?`;
 
   const rows = rowsOf<SqlRow>(db.prepare(sql), ...params);
   return rows.map((r) => rowToRecord(r));

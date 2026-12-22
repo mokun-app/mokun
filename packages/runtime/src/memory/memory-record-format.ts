@@ -36,6 +36,26 @@ export function formatMemoryRecordedDay(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
+/**
+ * A `YYYY-MM-DD` calendar day as its first UTC millisecond, or undefined for
+ * anything else: a writer's date is taken literally or not at all.
+ */
+export function parseMemoryDay(text: string | undefined): number | undefined {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text?.trim() ?? "");
+  if (!match) return undefined;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const ms = Date.UTC(year, month - 1, day);
+  const parsed = new Date(ms);
+  const real =
+    parsed.getUTCFullYear() === year &&
+    parsed.getUTCMonth() === month - 1 &&
+    parsed.getUTCDate() === day;
+  return real ? ms : undefined;
+}
+
+/** Length of a UTC day, to read "as of a day" as that day's last millisecond. */
+export const MEMORY_DAY_MS = 24 * 60 * 60 * 1000; // @provenance derived
+
 /** Newest origin timestamp in a cluster — the as-of for a consolidated rewrite. */
 export function newestMemoryRecordedAt(records: ReadonlyArray<{ createdAt: number }>): number {
   let newest = 0;
@@ -46,11 +66,15 @@ export function newestMemoryRecordedAt(records: ReadonlyArray<{ createdAt: numbe
 }
 
 export function formatInjectedMemoryLine(
-  memory: Pick<MemoryRecord, "topic" | "content" | "source" | "createdAt">,
+  memory: Pick<MemoryRecord, "topic" | "content" | "source" | "createdAt" | "validFrom">,
   originTag = ""
 ): string {
   const sourceTag = memory.source === "user" ? "[USER] " : "";
-  const day = formatMemoryRecordedDay(memory.createdAt);
+  const recorded = formatMemoryRecordedDay(memory.createdAt);
+  const day =
+    memory.validFrom === undefined
+      ? recorded
+      : `since ${formatMemoryRecordedDay(memory.validFrom)}, recorded ${recorded}`;
   const topic = neutralizeControlMarkers(memory.topic);
   const content = trimMemoryContentToSentence(neutralizeControlMarkers(memory.content));
   return `${sourceTag}${originTag}*${topic}* (${day}): ${content}`;
