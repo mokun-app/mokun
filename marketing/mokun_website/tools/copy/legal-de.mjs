@@ -89,7 +89,7 @@ export default {
 
     privacy: {
       title: "Datenschutzerklärung (Website)",
-      date: "16. Dezember 2026",
+      date: "22. Dezember 2026",
       heading: "Datenschutzerklärung für die Website",
       description:
         "Datenschutzerklärung für mokun.app nach Art. 13 DSGVO: Hosting bei GitHub Pages, Kontakt per E-Mail, keine Cookies, kein Tracking.",
@@ -175,10 +175,10 @@ export default {
 
         <h2>7. Kontakt per E-Mail</h2>
         <p>
-          Die Adresse hello@mokun.app leitet <strong>Cloudflare Email Routing</strong> an ein privates
-          Postfach weiter. Cloudflare verarbeitet dafür Ihre Nachricht und ihre Metadaten (Absender,
-          Empfänger, Betreff, Zeitpunkt, Inhalt) auf dem Weg dorthin; im Postfach liegt sie bei meinem
-          E-Mail-Anbieter. Ich verwende Ihre Angaben (E-Mail-Adresse, Name, Inhalt) nur, um Ihre Anfrage zu
+          Das Postfach hello@mokun.app liegt bei der <strong>Proton AG</strong> (Route de la Galaise 32, 1228
+          Plan-les-Ouates, Schweiz), die Ihre Nachricht und ihre Metadaten (Absender, Empfänger, Betreff,
+          Zeitpunkt, Inhalt) für mich verarbeitet. Für die Schweiz besteht ein Angemessenheitsbeschluss der
+          EU-Kommission. Ich verwende Ihre Angaben (E-Mail-Adresse, Name, Inhalt) nur, um Ihre Anfrage zu
           beantworten.
         </p>
         <p>
@@ -211,6 +211,7 @@ ${RIGHTS}
 
     app: {
       title: "Datenschutzerklärung (App)",
+      date: "22. Dezember 2026",
       heading: "Datenschutzerklärung für die Mokun-Apps",
       description:
         "Datenschutzerklärung für Mokun auf macOS, Windows und Linux sowie die iPhone-App Mokun Companion: welche Daten auf Ihrem Gerät bleiben und wohin Verbindungen gehen.",
@@ -227,7 +228,7 @@ ${RIGHTS}
         <h2>1. Verantwortlicher und Kurzfassung</h2>
         <p>${OPERATOR}<br />E-Mail: <a href="mailto:hello@mokun.app">hello@mokun.app</a></p>
         <ul>
-          <li><strong>Ich betreibe keinen Server, auf dem Mokun Ihre Daten sammelt.</strong> Es gibt kein Konto, keine Anmeldung bei mir, keine Nutzungsstatistik, keine Absturzberichte, keine Werbung und kein Tracking. Ich erhalte keine Daten aus der App.</li>
+          <li><strong>Ich betreibe keinen Server, auf dem Mokun Ihre Daten sammelt.</strong> Es gibt kein Konto, keine Anmeldung bei mir, keine Nutzungsstatistik, keine Absturzberichte, keine Werbung und kein Tracking. Daten aus der App erhalte ich nur, wenn Sie mir eine Antwort melden (Abschnitt 5.1).</li>
           <li>Ihre Chats, Dateien, Erinnerungen und Einstellungen liegen auf Ihrem Gerät.</li>
           <li>Mokun verbindet sich nur dann mit anderen Servern, wenn Sie eine Funktion nutzen, die das braucht: ein Sprachmodell eines Anbieters, den Sie einrichten, die Websuche, ein Konnektor, den Sie anschalten, oder ein Download. Abschnitt 4 nennt jede dieser Verbindungen. An diese Dritten gehen Daten, auf die ich keinen Einfluss habe; sie sind für ihre Verarbeitung selbst verantwortlich.</li>
           <li>Mit einem lokalen Modell (LM Studio, Ollama, llama.cpp) auf Ihrem Rechner verlässt der Inhalt Ihrer Chats das Gerät nicht.</li>
@@ -365,10 +366,34 @@ ${RIGHTS}
           Teil von Mokun; für Tailscale gelten dessen Bedingungen.
         </p>
 
+        <h3>5.1 Eine Antwort melden (Android-App)</h3>
+        <p>
+          In der Android-App können Sie eine Antwort melden, die gefährlich, beleidigend oder irreführend
+          ist. Erst wenn Sie auf „Senden“ tippen, überträgt die App: den gewählten Grund, Ihre Anmerkung,
+          falls Sie eine schreiben, den Namen des Modells, die App-Version und Ihre Sprache. Der Text der
+          Antwort geht nur mit, wenn Sie das einschalten. Ihr Name, eine E-Mail-Adresse, der übrige Chat und
+          Ihre Dateien werden nicht gesendet.
+        </p>
+        <p>
+          Die Meldung geht an einen kleinen Dienst von mir unter report.mokun.app, der bei
+          <strong>Cloudflare, Inc.</strong> (101 Townsend St, San Francisco, CA 94107, USA) läuft. Er macht
+          daraus eine E-Mail an mich und behält keine Kopie. Cloudflare verarbeitet Ihre IP-Adresse, um die
+          Anfrage zuzustellen und um zu begrenzen, wie viele Meldungen ein Anschluss senden kann; in der
+          E-Mail steht sie nicht. Cloudflare nimmt nach eigenen Angaben am EU-US Data Privacy Framework teil.
+          Die E-Mail liegt in meinem Postfach bei der Proton AG in der Schweiz, für die ein
+          Angemessenheitsbeschluss der EU-Kommission besteht.
+        </p>
+        <p>
+          Ich verwende Meldungen nur, um schädliches Verhalten von Mokun zu finden und zu beheben und um zu
+          entscheiden, welche Modelle es vorschlägt. Rechtsgrundlage ist Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;f
+          DSGVO (mein Interesse an einer App, die nicht schadet). Ich lösche eine Meldung spätestens nach 90
+          Tagen. Da sie keinen Absender nennt, kann ich nicht antworten und sie auch nicht über Ihren Namen
+          wiederfinden; schreiben Sie bitte keine personenbezogenen Daten in die Anmerkung.
+        </p>
+
         <h2>6. Weitergabe, Verkauf, Kinder</h2>
         <p>
-          Ich verkaufe keine Daten und gebe keine Daten zu Werbe- oder Analysezwecken weiter, weil ich keine
-          erhalte. Mokun richtet sich nicht an Kinder.
+          Ich verkaufe keine Daten und gebe keine Daten zu Werbe- oder Analysezwecken weiter, und erhalte außer den Meldungen aus Abschnitt 5.1 auch keine. Mokun richtet sich nicht an Kinder.
         </p>
 
         <h2>7. Speicherdauer, Löschen und Widerruf</h2>
@@ -383,7 +408,7 @@ ${RIGHTS}
         </p>
 
         <h2>8. Fragen und Beschwerde</h2>
-        <p>Fragen zu dieser Erklärung beantworte ich unter <a href="mailto:hello@mokun.app">hello@mokun.app</a>. Da ich keine personenbezogenen Daten aus der App erhalte, gibt es dort nichts, was ich auskunfts- oder löschpflichtig verwalte; für Daten bei den Anbietern aus Abschnitt 4 wenden Sie sich an diese. Zuständige Aufsichtsbehörde: ${AUTHORITY}.</p>
+        <p>Fragen zu dieser Erklärung beantworte ich unter <a href="mailto:hello@mokun.app">hello@mokun.app</a>. Außer den Meldungen aus Abschnitt 5.1, die keinen Absender nennen, erhalte ich keine Daten aus der App; mehr verwalte ich dort also nicht, worüber ich Auskunft geben oder was ich löschen müsste; für Daten bei den Anbietern aus Abschnitt 4 wenden Sie sich an diese. Zuständige Aufsichtsbehörde: ${AUTHORITY}.</p>
 
         <h2>Änderungen</h2>
         <p>Ändert sich, wohin Mokun Verbindungen aufbaut, passe ich diese Erklärung an; das Datum steht oben.</p>`

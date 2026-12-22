@@ -90,7 +90,7 @@ export default {
 
     privacy: {
       title: "Privacy policy (website)",
-      date: "16 December 2026",
+      date: "22 December 2026",
       heading: "Privacy policy for the website",
       description:
         "Privacy policy for mokun.app under Art. 13 GDPR: hosting on GitHub Pages, contact by e-mail, no cookies, no tracking.",
@@ -173,9 +173,9 @@ export default {
 
         <h2>7. Contact by e-mail</h2>
         <p>
-          <strong>Cloudflare Email Routing</strong> forwards the address hello@mokun.app to a private
-          mailbox. To do so Cloudflare processes your message and its metadata (sender, recipient, subject,
-          time, content) in transit; in the mailbox it is held by my e-mail provider. I use what you tell me
+          The mailbox hello@mokun.app is held by <strong>Proton AG</strong> (Route de la Galaise 32, 1228
+          Plan-les-Ouates, Switzerland), which processes your message and its metadata (sender, recipient,
+          subject, time, content) for me. For Switzerland the EU Commission has issued an adequacy decision. I use what you tell me
           (e-mail address, name, content) only to answer your request.
         </p>
         <p>
@@ -206,6 +206,7 @@ ${RIGHTS}
 
     app: {
       title: "Privacy policy (app)",
+      date: "22 December 2026",
       heading: "Privacy policy for the Mokun apps",
       description:
         "Privacy policy for Mokun on macOS, Windows and Linux and the iPhone app Mokun Companion: what stays on your device and where connections go.",
@@ -223,7 +224,7 @@ ${RIGHTS}
         <h2>1. Controller and short version</h2>
         <p>${OPERATOR}<br />E-mail: <a href="mailto:hello@mokun.app">hello@mokun.app</a></p>
         <ul>
-          <li><strong>I run no server on which Mokun collects your data.</strong> There is no account, no sign-in with me, no usage statistics, no crash reports, no advertising and no tracking. I receive no data from the app.</li>
+          <li><strong>I run no server on which Mokun collects your data.</strong> There is no account, no sign-in with me, no usage statistics, no crash reports, no advertising and no tracking. I receive data from the app only if you report an answer to me (section 5.1).</li>
           <li>Your chats, files, memories and settings are stored on your device.</li>
           <li>Mokun connects to other servers only when you use a feature that needs it: a language model from a provider you set up, web search, a connector you switch on, or a download. Section 4 lists every such connection. Those third parties receive data that I do not control; each is responsible for its own processing.</li>
           <li>With a local model (LM Studio, Ollama, llama.cpp) on your own computer, the content of your chats does not leave the device.</li>
@@ -356,9 +357,31 @@ ${RIGHTS}
           of Mokun; its own terms apply.
         </p>
 
+        <h3>5.1 Reporting an answer (Android app)</h3>
+        <p>
+          In the Android app you can report an answer that is dangerous, offensive or misleading. Only when
+          you press Send does the app transmit: the reason you chose, your note if you write one, the name of
+          the model, the app version and your language. The text of the answer goes along only if you switch
+          that on. Your name, an e-mail address, the rest of the chat and your files are not sent.
+        </p>
+        <p>
+          The report goes to a small service of mine at report.mokun.app, which runs at
+          <strong>Cloudflare, Inc.</strong> (101 Townsend St, San Francisco, CA 94107, USA). It turns the
+          report into an e-mail to me and keeps no copy. Cloudflare processes your IP address to deliver the
+          request and to limit how many reports one connection can send; the address is not part of the
+          e-mail. Cloudflare says it takes part in the EU-US Data Privacy Framework. The e-mail is held in my
+          mailbox at Proton AG in Switzerland, for which the EU Commission has issued an adequacy decision.
+        </p>
+        <p>
+          I use reports only to find and fix harmful behavior in Mokun and to choose which models it
+          suggests. The legal basis is Art.&nbsp;6(1)(f) GDPR (my interest in an app that does no harm). I
+          delete a report after 90 days at the latest. Because it names no sender, I cannot reply to it, nor
+          find it again by your name; please do not write personal data into the note.
+        </p>
+
         <h2>6. Sharing, sale, children</h2>
         <p>
-          I do not sell data and do not pass data on for advertising or analytics, because I receive none.
+          I do not sell data and do not pass data on for advertising or analytics, and I receive none beyond the reports in section 5.1.
           Mokun is not directed at children.
         </p>
 
@@ -373,7 +396,7 @@ ${RIGHTS}
         </p>
 
         <h2>8. Questions and complaints</h2>
-        <p>I answer questions about this policy at <a href="mailto:hello@mokun.app">hello@mokun.app</a>. Because I receive no personal data from the app, there is nothing there that I hold for access or deletion; for data at the providers in section 4, turn to them. Responsible authority: ${AUTHORITY}.</p>
+        <p>I answer questions about this policy at <a href="mailto:hello@mokun.app">hello@mokun.app</a>. Apart from the reports in section 5.1, which name no sender, I receive no data from the app, so there is nothing else that I hold for access or deletion; for data at the providers in section 4, turn to them. Responsible authority: ${AUTHORITY}.</p>
 
         <h2>Changes</h2>
         <p>If the places Mokun connects to change, I update this policy; the date is at the top.</p>`
