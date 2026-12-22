@@ -8,7 +8,7 @@ import { outcomeFailureMessage } from "../application/command-outcome.js";
 import { uiText } from "../i18n/ui-text.js";
 import { saveTextFile } from "../infrastructure/export/download-file.js";
 
-/** Suggested name of the exported file; the save dialog lets the user change it. */
+/** Suggested name of the exported file when the runtime names no title; the save dialog lets the user change it. */
 const MEMORY_EXPORT_FILENAME = "memory.md";
 
 async function deleteMemory(chatStore: RuntimePort, id: string): Promise<boolean> {
@@ -94,8 +94,9 @@ export function memoryActionsFor(chatStore: RuntimePort): MemoryActions {
       ) {
         return false;
       }
+      const title = typeof outcome.result.title === "string" ? outcome.result.title : "";
       const saved = await saveTextFile({
-        filename: MEMORY_EXPORT_FILENAME,
+        filename: title ? `${title}.md` : MEMORY_EXPORT_FILENAME,
         content: outcome.result.markdown,
         mimeType: "text/markdown"
       });
