@@ -5,6 +5,7 @@
  */
 
 import { readFont, readRadius, readShadow } from "./whiteboard-design.js";
+import { ignoredFrameKeyNotes } from "./whiteboard-input-notes.js";
 import { contentBottom, contentRight, expandBoxShorthand } from "./whiteboard-shorthand.js";
 import {
   coerceId,
@@ -74,6 +75,7 @@ function normalizeFrame(
     return undefined;
   }
   const rawFrame = expandBoxShorthand(frameValue as Record<string, unknown>);
+  dropped.push(...ignoredFrameKeyNotes(rawFrame, index));
   // No id given: a readable one from the name (`frame_risks`), renumbered on a repeat.
   const id =
     typeof rawFrame.id === "string" && rawFrame.id.trim()

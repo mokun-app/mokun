@@ -4,6 +4,7 @@ import { makeTempDir } from "@mokun/core/test-support";
 
 import { executeBuiltinTool } from "./definitions/builtin-tool-executor.js";
 import { webFetchPageFromContent } from "./web-fetch-result.js";
+import { applyWhiteboardOps } from "./whiteboard-ops.js";
 import { normalizeWhiteboardSpec } from "./whiteboard-spec.js";
 
 const boxes = ["1", "2", "3"].map((id, index) => ({
@@ -121,5 +122,65 @@ describe("create_whiteboard_artifact with arrows under `connections`", () => {
       "whiteboard.connections: 2 arrows read as connectors — arrows go in whiteboard.connectors as {from, to, label}"
     ]);
     expect(JSON.stringify(parsed.board)).toContain("connector");
+  });
+});
+
+describe("elements without a kind and with unread keys", () => {
+  it("keeps words with a width and height as text and says how to name a box", () => {
+    const { spec, dropped } = normalizeWhiteboardSpec({
+      elements: [
+        { id: "start", label: "Start", x: 40, y: 40, width: 200, height: 80 },
+        { id: "note", text: "Just words" }
+      ]
+    });
+    const [start, note] = spec.elements ?? [];
+    expect(start?.kind).toBe("text");
+    expect(note?.kind).toBe("text");
+    expect(dropped).toHaveLength(1);
+    expect(dropped[0]).toMatch(/^board element 1: no kind named, so it was read as text/);
+    expect(dropped[0]).toContain('{shape:"roundRect", text}');
+  });
+
+  it("keeps a text with only a width as text, and a named kind as named", () => {
+    const { spec, dropped } = normalizeWhiteboardSpec({
+      elements: [
+        { text: "Wide", x: 10, y: 10, w: 300 },
+        { kind: "text", text: "Sized text", x: 10, y: 60, w: 300, h: 40 }
+      ]
+    });
+    expect(spec.elements?.map((element) => element.kind)).toEqual(["text", "text"]);
+    expect(dropped).toEqual([]);
+  });
+
+  it("says the same for an add op", () => {
+    const base = normalizeWhiteboardSpec({ frames: [{ name: "Flow", w: 800, h: 400 }] }).spec;
+    const result = applyWhiteboardOps(base, [
+      { op: "add", frame: "Flow", label: "Review", x: 40, y: 40, width: 160, height: 60 }
+    ]);
+    expect(result.spec.frames[0]?.elements[0]?.kind).toBe("text");
+    expect(result.dropped.join("\n")).toContain("so it was read as text");
+  });
+
+  it("names element keys the reader does not use, in a spec and in an op", () => {
+    const { dropped } = normalizeWhiteboardSpec({
+      elements: [{ sticky: "Idea", glow: true, z: 3 }]
+    });
+    expect(dropped).toHaveLength(1);
+    expect(dropped[0]).toMatch(
+      /^board element 1: glow, z ignored — an element reads text, content/
+    );
+    const base = normalizeWhiteboardSpec({ frames: [{ name: "Flow", w: 800, h: 400 }] }).spec;
+    const result = applyWhiteboardOps(base, [
+      { op: "add", frame: "Flow", sticky: "Idea", glow: 1 }
+    ]);
+    expect(result.dropped.join("\n")).toMatch(/glow ignored/);
+  });
+
+  it("names frame keys the reader does not use", () => {
+    const { dropped } = normalizeWhiteboardSpec({
+      frames: [{ name: "Plan", colour: "red", background: "blue" }]
+    });
+    expect(dropped).toHaveLength(1);
+    expect(dropped[0]).toMatch(/^frame 1: colour, background ignored — a frame reads id, name/);
   });
 });

@@ -166,6 +166,25 @@ export function kindWasGuessed(expanded: object): boolean {
   return guessedKinds.has(expanded);
 }
 
+/**
+ * Expanded elements read as text although they named no kind and carry a
+ * width and height: the same shape is a sized text box in the editor and a
+ * node box in a model's flowchart, so the reader keeps text and says so.
+ */
+const sizedTextGuesses = new WeakSet<object>();
+
+export function sizedTextWasGuessed(expanded: object): boolean {
+  return sizedTextGuesses.has(expanded);
+}
+
+/** Words plus an explicit width AND height, with no kind named. */
+function hasFullSize(raw: RawElement, words: ElementWords): boolean {
+  if (raw.mind === true || words.bullets || words.numbered || words.text === undefined)
+    return false;
+  const box = raw.box;
+  return isRecord(box) && box.width !== undefined && box.height !== undefined;
+}
+
 /** The element kind `value` names (kind/type, a kind key, or a field only that kind has) — never one guessed from words. */
 export function namedElementKind(value: unknown): string | undefined {
   const expanded = expandElementShorthand(value);
@@ -236,7 +255,7 @@ interface ElementWords {
 function resolveElementKind(
   rawIn: RawElement,
   words: ElementWords
-): { raw: RawElement; guessed: boolean } {
+): { raw: RawElement; guessed: boolean; sized: boolean } {
   let raw = rawIn;
   const { text, stickyText, bullets, numbered } = words;
   // `{type: "table", …}` / `{type: "sticky"}`: `type` names the kind when it is one.
@@ -265,6 +284,7 @@ function resolveElementKind(
     if (grid) raw.rows = grid;
   }
   let guessed = false;
+  let sized = false;
   // Words that are only an emoji ("🎉") are an emoji sticker, not a text box.
   if (
     raw.kind === undefined &&
@@ -301,6 +321,7 @@ function resolveElementKind(
     else if (text !== undefined || raw.content !== undefined || bullets || numbered) {
       raw.kind = "text";
       guessed = true;
+      sized = hasFullSize(raw, words);
     }
   }
   // `{text, mind: true}`: only a shape is a mind-map node — the flag names the kind the words alone did not.
@@ -309,7 +330,7 @@ function resolveElementKind(
     raw.shape = "roundRect";
     guessed = false;
   }
-  return { raw, guessed };
+  return { raw, guessed, sized };
 }
 
 /** Text and sticky elements: the words (or list) become `content`, and flat bold / italic flags become marks. */
@@ -382,6 +403,7 @@ export function expandElementShorthand(value: unknown): unknown {
   fillTextContent(raw, words);
   if (raw.kind === "shape") raw = fillShapeFields(raw, words.text);
   if (resolved.guessed) guessedKinds.add(raw);
+  if (resolved.sized) sizedTextGuesses.add(raw);
   return raw;
 }
 

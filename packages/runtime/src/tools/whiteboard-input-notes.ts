@@ -9,6 +9,7 @@
 import { BOARD_SPEC_KEYS, edgeListsOutsideSpec } from "./whiteboard-input-coerce.js";
 import {
   kindWasGuessed,
+  sizedTextWasGuessed,
   WHITEBOARD_MIND_MAP_FORM,
   WHITEBOARD_MIND_NODE_OP
 } from "./whiteboard-shorthand.js";
@@ -90,7 +91,157 @@ export function readingNotes(
         `add a node: ${WHITEBOARD_MIND_NODE_OP}`
     );
   }
+  if (element.kind === "text" && sizedTextWasGuessed(raw)) {
+    notes.push(
+      `element ${index + 1}: no kind named, so it was read as text although it has a width and height. ` +
+        `For a box, name it {shape:"roundRect", text}; a text needs no height`
+    );
+  }
+  notes.push(...ignoredElementKeyNotes(raw, index));
   return notes;
+}
+
+/** Keys every element kind may carry (position, grouping, the edit op around it). */
+const ELEMENT_COMMON_KEYS = [
+  "id",
+  "kind",
+  "type",
+  "op",
+  "box",
+  "x",
+  "y",
+  "w",
+  "h",
+  "width",
+  "height",
+  "rotation",
+  "group",
+  "locked",
+  "remove",
+  "delete"
+];
+
+/** What the element reader takes beyond the common keys: its own fields plus the flat shorthand. */
+const ELEMENT_OWN_KEYS = [
+  "text",
+  "content",
+  "label",
+  "body",
+  "caption",
+  "bullets",
+  "numbered",
+  "list",
+  "marks",
+  "bold",
+  "italic",
+  "underline",
+  "strike",
+  "highlight",
+  "size",
+  "fontSize",
+  "font",
+  "align",
+  "lineHeight",
+  "tracking",
+  "color",
+  "fill",
+  "stroke",
+  "strokeWidth",
+  "textColor",
+  "radius",
+  "colorTweak",
+  "fillTweak",
+  "sizeTweak",
+  "shape",
+  "mind",
+  "sticky",
+  "note",
+  "card",
+  "title",
+  "assignee",
+  "due",
+  "emoji",
+  "table",
+  "rows",
+  "data",
+  "cells",
+  "header",
+  "points",
+  "src",
+  "alt",
+  "page",
+  "path",
+  "ref",
+  "missing",
+  "device",
+  "min",
+  "max",
+  "value",
+  "parent",
+  "parentId",
+  "parent_id",
+  "under",
+  "children",
+  "mindmap",
+  "element",
+  "item"
+];
+
+/** The keys the element reader takes (all kinds together). */
+export const ELEMENT_KEYS: ReadonlySet<string> = new Set([
+  ...ELEMENT_COMMON_KEYS,
+  ...ELEMENT_OWN_KEYS
+]);
+
+/** What a frame reads; any other key of it is ignored. */
+export const FRAME_KEYS: ReadonlySet<string> = new Set([
+  "id",
+  "name",
+  "title",
+  "op",
+  "box",
+  "x",
+  "y",
+  "w",
+  "h",
+  "width",
+  "height",
+  "elements",
+  "notes",
+  "tweakIds",
+  "hidden",
+  "locked",
+  "font",
+  "radius",
+  "shadow",
+  "remove",
+  "delete"
+]);
+
+function ignoredKeys(raw: Raw, known: ReadonlySet<string>): string[] {
+  return Object.keys(raw).filter((key) => !known.has(key) && raw[key] !== undefined);
+}
+
+/** An element (the expanded input) sent keys the reader does not use, with the keys it does. */
+export function ignoredElementKeyNotes(raw: Raw, index: number): string[] {
+  const extra = ignoredKeys(raw, ELEMENT_KEYS);
+  if (extra.length === 0) return [];
+  return [
+    `element ${index + 1}: ${extra.join(", ")} ignored — an element reads ${ELEMENT_OWN_KEYS.filter(
+      (name) => name !== "element" && name !== "item"
+    ).join(", ")}, and its position as x, y, width, height`
+  ];
+}
+
+/** A frame sent keys the reader does not use, with the keys it does. */
+export function ignoredFrameKeyNotes(raw: Raw, index: number): string[] {
+  const extra = ignoredKeys(raw, FRAME_KEYS);
+  if (extra.length === 0) return [];
+  return [
+    `frame ${index + 1}: ${extra.join(", ")} ignored — a frame reads ${[...FRAME_KEYS]
+      .filter((name) => name !== "remove" && name !== "delete" && name !== "op")
+      .join(", ")}`
+  ];
 }
 
 /** Aliases of the board color: read, but not a spec key worth naming. */
