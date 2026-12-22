@@ -1,9 +1,9 @@
 # Publishes the marketing site (marketing/mokun_website) to GitHub Pages at mokun.app,
 # on every push to main that touches the site or this file, whenever a release is
-# published, or by hand. Each run writes the blog again first (tools/build-blog.mjs), so
-# the release notes on the site always list exactly the releases published on GitHub. Pages is set to
-# "GitHub Actions" with the custom domain in the repository settings (a CNAME file is
-# ignored for Actions deployments). The page tooling (tools/) and its notes (*.md) are not
+# published, or by hand. Each deploy writes the blog again first (tools/build-blog.mjs),
+# so the release notes on the site always list exactly the releases published on GitHub.
+# Pages is set to "GitHub Actions" with the custom domain in the repository settings (a
+# CNAME file is ignored for Actions deployments). The page tooling (tools/) and its notes (*.md) are not
 # published.
 name: Website
 
@@ -25,7 +25,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A release event runs on its tag, and the github-pages environment deploys from main
+  # only, so a published release starts this workflow again on main. A run that
+  # GITHUB_TOKEN dispatches is the one kind of run that token may start.
+  release-handoff:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - name: Deploy from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run website.yml --repo "$GITHUB_REPOSITORY" --ref main
+
   deploy:
+    if: github.event_name != 'release'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -35,11 +50,9 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      # A release event checks out its tag; the site is always built from main.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
           persist-credentials: false
 
       - name: Setup Node
