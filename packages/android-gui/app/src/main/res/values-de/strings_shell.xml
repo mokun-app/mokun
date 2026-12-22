@@ -11,9 +11,10 @@
     <string name="incognito_leave_title">Inkognito verlassen?</string>
     <string name="incognito_leave_message">Dieser Chat wird beim Verlassen gelöscht.</string>
     <string name="incognito_leave_confirm">Verlassen und löschen</string>
-    <string name="banner_connecting">Verbindung wird hergestellt…</string>
-    <string name="banner_offline">Offline</string>
-    <string name="banner_offline_synced">Offline · zuletzt synchronisiert %1$s</string>
+    <string name="banner_connecting">Verbinde mit deinem %1$s</string>
+    <string name="banner_unreachable_title">%1$s nicht erreichbar</string>
+    <string name="banner_unreachable_hint">Schläft er, oder ist Mokun dort geschlossen?</string>
+    <string name="banner_last_synced">Zuletzt synchronisiert %1$s.</string>
     <string name="stop_needs_pairing">Dieses Smartphone ist nicht mehr mit dem Computer gekoppelt. Kopple es mit einem neuen Code erneut.</string>
     <string name="stop_token_lost">Der Kopplungsschlüssel dieses Smartphones ließ sich nicht lesen. Kopple den Computer erneut.</string>
     <string name="stop_pin_mismatch">Der Computer hat ein anderes Zertifikat vorgelegt als beim Koppeln. Möglicherweise fängt jemand die Verbindung ab. Kopple nur erneut, wenn du den Computer geändert hast.</string>

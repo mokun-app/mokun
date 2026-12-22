@@ -1,6 +1,5 @@
 package app.mokun.companion.speech
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,25 +12,30 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import app.mokun.companion.R
 import app.mokun.design.components.ButtonLook
 import app.mokun.design.components.MokunButton
+import app.mokun.design.components.breathAlpha
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
 import app.mokun.design.theme.MokunTheme
 import app.mokun.design.tokens.IconSize
+import app.mokun.design.tokens.Opacity
 import app.mokun.design.tokens.Space
 import app.mokun.design.tokens.TouchTarget
 import app.mokun.design.tokens.TypeSize
 import app.mokun.kit.speech.DictationProblem
 
-/** The microphone beside the composer's field: a tap starts dictation, a tap on the active one stops it. */
+/**
+ * The microphone beside the composer's field: a tap starts dictation, a tap on the active one stops it.
+ * While it listens the microphone stays and turns red and breathes, so the button never changes shape.
+ */
 @Composable
 internal fun DictationButton(ui: DictationUi, modifier: Modifier = Modifier) {
     val colors = MokunTheme.colors
@@ -40,19 +44,17 @@ internal fun DictationButton(ui: DictationUi, modifier: Modifier = Modifier) {
     Box(
         modifier
             .size(TouchTarget)
+            .clip(CircleShape)
             .clickable(role = Role.Button, onClick = ui.toggle)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Box(
-            Modifier.size(36.dp).clip(CircleShape).let { if (active) it.background(colors.accentFill) else it },
-            contentAlignment = Alignment.Center,
-        ) {
-            MokunIcon(
-                if (active) SpeechGlyphs.Stop else SpeechGlyphs.Microphone, null, size = IconSize.empty,
-                tint = if (active) colors.onAccent else colors.ink,
-            )
-        }
+        MokunIcon(
+            SpeechGlyphs.Microphone, null,
+            modifier = if (active) Modifier.alpha(breathAlpha(softest = Opacity.dimmed)) else Modifier,
+            size = IconSize.empty,
+            tint = if (active) colors.danger else colors.ink,
+        )
     }
 }
 

@@ -52,7 +52,7 @@ class ShellPolicyTest {
     fun `the banner says it once and in the right register`() {
         assertEquals(ConnectionBanner.None, ConnectionBanner.of(ConnectionState.Connected, 5))
         assertEquals(ConnectionBanner.Connecting, ConnectionBanner.of(ConnectionState.Connecting(0), 5))
-        assertEquals(ConnectionBanner.Offline(5), ConnectionBanner.of(ConnectionState.Connecting(2, RetryCause.Unreachable), 5))
+        assertEquals(ConnectionBanner.Unreachable(5), ConnectionBanner.of(ConnectionState.Connecting(2, RetryCause.Unreachable), 5))
         assertEquals(ConnectionBanner.Stopped(StopReason.PinMismatch, null), ConnectionBanner.of(ConnectionState.Stopped(StopReason.PinMismatch), null))
     }
 

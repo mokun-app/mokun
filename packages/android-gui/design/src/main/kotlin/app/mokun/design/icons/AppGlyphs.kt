@@ -32,6 +32,7 @@ object AppGlyphs {
     const val ClearField = 0xE4F8
     const val Check = 0xE182
     const val Retry = 0xE036
+    const val WifiSlash = 0xE4F2
     const val More = 0xE1FE
     const val NewChat = 0xE34C
     const val Warning = 0xE4E0

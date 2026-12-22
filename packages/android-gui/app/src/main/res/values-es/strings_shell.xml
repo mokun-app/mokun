@@ -11,9 +11,10 @@
     <string name="incognito_leave_title">¿Salir del modo incógnito?</string>
     <string name="incognito_leave_message">Este chat se elimina al salir.</string>
     <string name="incognito_leave_confirm">Salir y eliminar</string>
-    <string name="banner_connecting">Conectando…</string>
-    <string name="banner_offline">Sin conexión</string>
-    <string name="banner_offline_synced">Sin conexión · última sincronización %1$s</string>
+    <string name="banner_connecting">Conectando con tu %1$s</string>
+    <string name="banner_unreachable_title">%1$s inaccesible</string>
+    <string name="banner_unreachable_hint">¿Está en reposo o Mokun está cerrado allí?</string>
+    <string name="banner_last_synced">Última sincronización: %1$s.</string>
     <string name="stop_needs_pairing">Este teléfono ya no está vinculado al equipo. Vincúlalo de nuevo con un código nuevo.</string>
     <string name="stop_token_lost">No se pudo leer la clave de vinculación de este teléfono. Vincula el equipo de nuevo.</string>
     <string name="stop_pin_mismatch">El equipo respondió con otro certificado distinto al de la vinculación. Alguien podría estar interceptando la conexión. Vuelve a vincular solo si cambiaste el equipo.</string>

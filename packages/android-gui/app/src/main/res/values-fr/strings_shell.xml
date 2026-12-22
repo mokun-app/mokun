@@ -11,9 +11,10 @@
     <string name="incognito_leave_title">Quitter le mode incognito ?</string>
     <string name="incognito_leave_message">Ce chat est supprimé quand vous le quittez.</string>
     <string name="incognito_leave_confirm">Quitter et supprimer</string>
-    <string name="banner_connecting">Connexion…</string>
-    <string name="banner_offline">Hors ligne</string>
-    <string name="banner_offline_synced">Hors ligne · dernière synchronisation %1$s</string>
+    <string name="banner_connecting">Connexion à votre %1$s</string>
+    <string name="banner_unreachable_title">%1$s injoignable</string>
+    <string name="banner_unreachable_hint">Est-il en veille, ou Mokun y est-il fermé ?</string>
+    <string name="banner_last_synced">Dernière synchronisation : %1$s.</string>
     <string name="stop_needs_pairing">Ce téléphone n’est plus associé à l’ordinateur. Associez-le à nouveau avec un nouveau code.</string>
     <string name="stop_token_lost">La clé d’association de ce téléphone est illisible. Associez à nouveau l’ordinateur.</string>
     <string name="stop_pin_mismatch">L’ordinateur a présenté un autre certificat que celui de l’association. Quelqu’un intercepte peut-être la connexion. N’associez à nouveau que si vous avez modifié l’ordinateur.</string>

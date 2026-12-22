@@ -11,9 +11,10 @@
     <string name="incognito_leave_title">退出无痕模式？</string>
     <string name="incognito_leave_message">离开后，此聊天会立即删除。</string>
     <string name="incognito_leave_confirm">退出并删除</string>
-    <string name="banner_connecting">正在连接…</string>
-    <string name="banner_offline">离线</string>
-    <string name="banner_offline_synced">离线 · 上次同步 %1$s</string>
+    <string name="banner_connecting">正在连接你的 %1$s</string>
+    <string name="banner_unreachable_title">无法连接 %1$s</string>
+    <string name="banner_unreachable_hint">它可能已进入睡眠，或 Mokun 已关闭。</string>
+    <string name="banner_last_synced">上次同步 %1$s。</string>
     <string name="stop_needs_pairing">此手机已不再与电脑配对。请使用新代码重新配对。</string>
     <string name="stop_token_lost">无法读取此手机的配对密钥。请重新配对电脑。</string>
     <string name="stop_pin_mismatch">电脑返回的证书与配对时不同，连接可能遭到拦截。只有在你更换过电脑时才重新配对。</string>

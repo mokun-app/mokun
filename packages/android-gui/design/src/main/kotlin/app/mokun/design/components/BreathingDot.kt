@@ -22,19 +22,23 @@ import app.mokun.design.tokens.MotionTokens
 /** The dot of a running thing: it breathes with the shared period, and holds still when animations are removed. */
 @Composable
 fun BreathingDot(color: Color, diameter: Dp, description: String?, modifier: Modifier = Modifier) {
-    val reduced = LocalReducedMotion.current
-    val alpha = if (reduced) {
-        1f
-    } else {
-        rememberInfiniteTransition(label = "breath").animateFloat(
-            initialValue = MotionTokens.AliveMinOpacity,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween((MotionTokens.AliveBreathPeriodS * MILLIS / 2).toInt()), RepeatMode.Reverse),
-            label = "breath",
-        ).value
-    }
     val semantic = if (description == null) modifier else modifier.semantics { contentDescription = description }
-    Box(semantic.size(diameter).alpha(alpha).background(color, CircleShape))
+    Box(semantic.size(diameter).alpha(breathAlpha()).background(color, CircleShape))
+}
+
+/**
+ * The opacity of something alive right now: one shared breath down to [softest], and full when animations
+ * are removed. A control that must stay readable passes a higher [softest] than a dot.
+ */
+@Composable
+fun breathAlpha(softest: Float = MotionTokens.AliveMinOpacity): Float {
+    if (LocalReducedMotion.current) return 1f
+    return rememberInfiniteTransition(label = "breath").animateFloat(
+        initialValue = softest,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween((MotionTokens.AliveBreathPeriodS * MILLIS / 2).toInt()), RepeatMode.Reverse),
+        label = "breath",
+    ).value
 }
 
 private const val MILLIS = 1000f

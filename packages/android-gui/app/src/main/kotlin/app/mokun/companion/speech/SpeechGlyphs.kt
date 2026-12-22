@@ -7,5 +7,4 @@ internal object SpeechGlyphs {
     const val Waveform = 0xE802
     const val Keyboard = 0xE2D8
     const val SpeakerHigh = 0xE44A
-    const val Stop = 0xE46C
 }
