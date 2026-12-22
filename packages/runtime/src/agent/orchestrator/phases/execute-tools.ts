@@ -63,9 +63,11 @@ import {
   REFUSED_BATCH_LIMIT
 } from "../tool-call-post-effects-context.js";
 import { SUB_AGENT_TOOL_NAMES } from "../sub-agent-spawn-turn.js";
+import { persistedTextReusesUntrusted } from "../../provenance/high-risk-action-guard.js";
 import {
   observedToolResultsFrom,
   runWithObservedToolResults,
+  runWithOutsideContentCheck,
   runWithToolContextBudget
 } from "../../../tools/tool-call-context.js";
 
@@ -207,14 +209,23 @@ async function guardAndExecuteBatch(
     runWithObservedToolResults(
       () => observedToolResultsFrom(host.history.getHistory()),
       () =>
-        runToolGuardAndExecute(
-          host,
-          regularCalls,
-          spawnCalls.length,
-          role,
-          loopCtx,
-          modelProfile,
-          admitted
+        runWithOutsideContentCheck(
+          (text) =>
+            persistedTextReusesUntrusted({
+              text,
+              trustedMessages: host.history.getHistory(),
+              ledger: host.untrustedContentLedger
+            }),
+          () =>
+            runToolGuardAndExecute(
+              host,
+              regularCalls,
+              spawnCalls.length,
+              role,
+              loopCtx,
+              modelProfile,
+              admitted
+            )
         )
     )
   );

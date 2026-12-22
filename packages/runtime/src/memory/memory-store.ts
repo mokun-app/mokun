@@ -104,7 +104,7 @@ export class MemoryStore {
         : undefined;
 
     const statement = this.db.prepare(
-      `INSERT INTO memories (id, workspace_hash, session_id, category, topic, content, confidence, source, last_validated_at, created_at, supersedes, tags, session_id_ref, state, valid_from) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'live', ?)`
+      `INSERT INTO memories (id, workspace_hash, session_id, category, topic, content, confidence, source, last_validated_at, created_at, supersedes, tags, session_id_ref, state, valid_from, outside_content) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'live', ?, ?)`
     );
 
     statement.run(
@@ -121,7 +121,8 @@ export class MemoryStore {
       input.supersedes ?? null,
       JSON.stringify(normalizeMemoryTags(input.tags ?? [])),
       input.sessionId,
-      validFrom ?? null
+      validFrom ?? null,
+      input.fromOutsideContent === true ? 1 : 0
     );
 
     const record: MemoryRecord = {
@@ -140,7 +141,8 @@ export class MemoryStore {
       sessionIdRef: input.sessionId,
       state: "live",
       deletedAt: undefined,
-      ...(validFrom !== undefined ? { validFrom } : {})
+      ...(validFrom !== undefined ? { validFrom } : {}),
+      ...(input.fromOutsideContent === true ? { fromOutsideContent: true } : {})
     };
     return record;
   }

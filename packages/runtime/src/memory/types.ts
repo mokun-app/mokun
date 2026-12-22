@@ -72,6 +72,8 @@ export interface MemoryRecord {
   deletedAt: number | undefined;
   /** Day the fact began to hold, when its writer named one; otherwise it holds from `createdAt` */
   validFrom?: number | undefined;
+  /** Its text repeats content the writing run took in from outside (a web page, a connector result, a foreign file) */
+  fromOutsideContent?: boolean | undefined;
 }
 
 // ---------------------------------------------------------------------------
@@ -95,6 +97,8 @@ export interface CreateMemoryInput {
   createdAt?: number;
   /** Day the fact began to hold (ms), when the writer names one; never in the future. */
   validFrom?: number | undefined;
+  /** The text repeats content the writing run took in from outside. */
+  fromOutsideContent?: boolean | undefined;
 }
 
 export interface UpdateMemoryInput {

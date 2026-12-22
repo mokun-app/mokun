@@ -66,10 +66,15 @@ export function newestMemoryRecordedAt(records: ReadonlyArray<{ createdAt: numbe
 }
 
 export function formatInjectedMemoryLine(
-  memory: Pick<MemoryRecord, "topic" | "content" | "source" | "createdAt" | "validFrom">,
+  memory: Pick<
+    MemoryRecord,
+    "topic" | "content" | "source" | "createdAt" | "validFrom" | "fromOutsideContent"
+  >,
   originTag = ""
 ): string {
-  const sourceTag = memory.source === "user" ? "[USER] " : "";
+  const sourceTag =
+    (memory.source === "user" ? "[USER] " : "") +
+    (memory.fromOutsideContent === true ? "[from outside content] " : "");
   const recorded = formatMemoryRecordedDay(memory.createdAt);
   const day =
     memory.validFrom === undefined

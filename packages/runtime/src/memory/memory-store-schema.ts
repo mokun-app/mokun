@@ -20,6 +20,7 @@ export type SqlRow = {
   state: string;
   deleted_at: number | null;
   valid_from?: number | null;
+  outside_content?: number | null;
 };
 
 /**
@@ -74,6 +75,7 @@ export const MEMORIES_TABLE_BODY = `(
   state TEXT NOT NULL DEFAULT 'live' CHECK(state IN ('live', 'superseded', 'deleted')),
   deleted_at INTEGER,
   valid_from INTEGER,
+  outside_content INTEGER NOT NULL DEFAULT 0,
   FOREIGN KEY(supersedes) REFERENCES memories(id)
 )`;
 
@@ -82,7 +84,8 @@ export const MEMORIES_TABLE_BODY = `(
  * defaulted, so that build still reads and writes the file once they exist.
  */
 export const ADDED_MEMORY_COLUMNS: ReadonlyArray<readonly [name: string, definition: string]> = [
-  ["valid_from", "INTEGER"]
+  ["valid_from", "INTEGER"],
+  ["outside_content", "INTEGER NOT NULL DEFAULT 0"]
 ];
 
 /** One vector per memory: little-endian Float32 bytes (`encodeVector`), `dimensions` floats long. */
@@ -117,7 +120,8 @@ export function rowToRecord(row: SqlRow): MemoryRecord {
     sessionIdRef: row.session_id_ref,
     state: (row.state as MemoryState | undefined) ?? "live",
     deletedAt: row.deleted_at ?? undefined,
-    ...(typeof row.valid_from === "number" ? { validFrom: row.valid_from } : {})
+    ...(typeof row.valid_from === "number" ? { validFrom: row.valid_from } : {}),
+    ...(row.outside_content === 1 ? { fromOutsideContent: true } : {})
   };
 }
 

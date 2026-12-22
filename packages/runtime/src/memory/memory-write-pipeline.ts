@@ -46,6 +46,18 @@ export function isHumanAuthored(source: MemorySource | undefined): boolean {
 }
 
 /**
+ * A memory built from outside content never acts on one that is not: it can
+ * neither retire it nor strengthen it. What a page said stands beside what the
+ * project's own chats established.
+ */
+function mayActOn(
+  input: Pick<CreateMemoryInput, "fromOutsideContent">,
+  existing: Pick<MemoryRecord, "fromOutsideContent">
+): boolean {
+  return input.fromOutsideContent !== true || existing.fromOutsideContent === true;
+}
+
+/**
  * Ceiling of a model-supplied confidence: the user level (1.0) is not the model's to claim.
  * @provenance cap
  */
@@ -101,7 +113,9 @@ export function createMemory(
   const newConfidence = incomingConfidence(input);
   const supersedeTargets = (contradiction?.conflictingRecords ?? []).filter(
     (c) =>
-      newConfidence >= c.confidence && (isHumanAuthored(input.source) || !isHumanAuthored(c.source))
+      newConfidence >= c.confidence &&
+      (isHumanAuthored(input.source) || !isHumanAuthored(c.source)) &&
+      mayActOn(input, c)
   );
 
   const createInput =
@@ -163,12 +177,14 @@ async function confirmNearDuplicate(
     existing.confidence,
     Math.min(0.95, Math.max(existing.confidence, incoming) + 0.05)
   );
-  const updated = store.update({ id: existing.id, confidence: bumped }) ?? existing;
+  const updated = mayActOn(input, existing)
+    ? (store.update({ id: existing.id, confidence: bumped }) ?? existing)
+    : existing;
   obs.duplicatesFlagged++;
   logMemory("confirmed-existing", {
     topic: textRef(existing.topic),
     similarity: Math.round(near.similarity * 100) / 100,
-    confidence: bumped
+    confidence: updated.confidence
   });
   return {
     record: updated,

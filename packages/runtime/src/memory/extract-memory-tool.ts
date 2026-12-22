@@ -39,6 +39,8 @@ export interface ExtractMemoryItem {
   tags?: string[] | undefined;
   /** `YYYY-MM-DD` day the fact began to hold; anything else is not a date and is left out. */
   since?: string | undefined;
+  /** The content repeats what the saving run took in from outside; decided by the host, never by the model. */
+  fromOutsideContent?: boolean | undefined;
 }
 
 // ---------------------------------------------------------------------------
@@ -113,6 +115,7 @@ export class ExtractMemoryTool {
     if (input.tags !== undefined && input.tags.length > 0) createInput.tags = input.tags;
     const validFrom = parseMemoryDay(input.since);
     if (validFrom !== undefined) createInput.validFrom = validFrom;
+    if (input.fromOutsideContent === true) createInput.fromOutsideContent = true;
     return createInput;
   }
 

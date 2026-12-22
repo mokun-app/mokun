@@ -2,6 +2,7 @@ import { ExtractMemoryTool } from "../../../memory/extract-memory-tool.js";
 import { RecallMemoriesTool } from "../../../memory/recall-memories-tool.js";
 import type { MemoryService } from "../../../memory/memory-service.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
+import { textRepeatsOutsideContent } from "../../tool-call-context.js";
 
 const MEMORY_TOOL_NAMES = new Set(["extract_memory", "recall_memories"]);
 
@@ -105,7 +106,8 @@ export async function handleMemoryTool(
           content: m.content as string,
           confidence: typeof m.confidence === "number" ? m.confidence : undefined,
           tags: Array.isArray(m.tags) ? (m.tags as string[]) : undefined,
-          since: typeof m.since === "string" ? m.since : undefined
+          since: typeof m.since === "string" ? m.since : undefined,
+          fromOutsideContent: textRepeatsOutsideContent(m.content as string)
         }));
       if (items.length === 0) {
         return JSON.stringify({
@@ -148,7 +150,8 @@ export async function handleMemoryTool(
         content: args.content,
         confidence: typeof args.confidence === "number" ? args.confidence : undefined,
         tags: Array.isArray(args.tags) ? (args.tags as string[]) : undefined,
-        since: typeof args.since === "string" ? args.since : undefined
+        since: typeof args.since === "string" ? args.since : undefined,
+        fromOutsideContent: textRepeatsOutsideContent(args.content)
       })
     );
   }

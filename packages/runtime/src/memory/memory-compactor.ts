@@ -195,6 +195,8 @@ export class MemoryCompactor {
 /** What {@link areRelated} compares, segmented once per record. */
 interface RelatedProfile {
   category: MemoryCategory;
+  /** A copy built from outside content is never collapsed with one that is not. */
+  outside: boolean;
   content: ReadonlySet<string>;
   topic: ReadonlySet<string>;
 }
@@ -202,6 +204,7 @@ interface RelatedProfile {
 function toProfile(memory: MemoryRecord): RelatedProfile {
   return {
     category: memory.category,
+    outside: memory.fromOutsideContent === true,
     content: lexicalWordSet(memory.content),
     topic: lexicalWordSet(memory.topic)
   };
@@ -218,7 +221,7 @@ export function sameFactText(a: MemoryRecord, b: MemoryRecord): boolean {
  * (Looser thresholds merge loosely related memories into lossy blobs.)
  */
 function areRelated(a: RelatedProfile, b: RelatedProfile, threshold: number): boolean {
-  if (a.category !== b.category) {
+  if (a.category !== b.category || a.outside !== b.outside) {
     return false;
   }
   const contentOverlap = wordSetOverlap(a.content, b.content);

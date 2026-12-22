@@ -41,10 +41,6 @@ const RELATED_FROM_TOP_HITS = 3; // @provenance design
 /** Same-theme neighbours a recall adds beyond the hits themselves. */
 const MAX_RELATED_RECALLED = 3; // @provenance cap
 
-// ---------------------------------------------------------------------------
-// Tool result shape
-// ---------------------------------------------------------------------------
-
 export interface RecallMemoriesToolResult {
   success: boolean;
   memories?: Array<{
@@ -65,15 +61,13 @@ export interface RecallMemoriesToolResult {
     replaced?: Array<{ content: string; recordedAt: string; replacedAt: string }>;
     /** Topic of the hit this memory is on the same theme as; it did not match the query itself. */
     relatedTo?: string;
+    /** Its text repeats a web page, connector result or foreign file the saving chat had read. */
+    fromOutsideContent?: true;
   }>;
   totalCount: number;
   message?: string;
   error?: string;
 }
-
-// ---------------------------------------------------------------------------
-// Tool parameters schema (for documentation)
-// ---------------------------------------------------------------------------
 
 export const recallMemoriesToolParams = {
   type: "object",
@@ -117,10 +111,6 @@ export interface RecallMemoriesInput {
   asOf?: string;
 }
 
-// ---------------------------------------------------------------------------
-// RecallMemoriesTool — agent tool implementation
-// ---------------------------------------------------------------------------
-
 type RecalledMemory = NonNullable<RecallMemoriesToolResult["memories"]>[number];
 
 function toRecallMemoryItem(m: MemoryRecord, earlier: readonly MemoryRecord[]): RecalledMemory {
@@ -145,7 +135,8 @@ function toRecallMemoryItem(m: MemoryRecord, earlier: readonly MemoryRecord[]): 
     ...(m.state === "superseded" && m.deletedAt !== undefined
       ? { replacedAt: formatMemoryRecordedDay(m.deletedAt) }
       : {}),
-    ...(replaced.length > 0 ? { replaced } : {})
+    ...(replaced.length > 0 ? { replaced } : {}),
+    ...(m.fromOutsideContent === true ? { fromOutsideContent: true as const } : {})
   };
 }
 

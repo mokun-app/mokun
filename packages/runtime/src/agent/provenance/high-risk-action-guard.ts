@@ -350,6 +350,22 @@ function assessWriteHighRiskText(input: {
 }
 
 /**
+ * Whether a text kept beyond this chat repeats untrusted content of the run in
+ * its wording: the lexical half of the test a persistent sink is asked on, for
+ * a caller that records the answer with what it stores.
+ */
+export function persistedTextReusesUntrusted(input: {
+  text: string;
+  trustedMessages: ProviderMessage[];
+  ledger: UntrustedContentLedger;
+}): boolean {
+  return (
+    assessWriteHighRiskText({ ...input, path: "", standingInstruction: true }).reusesUntrusted ===
+    true
+  );
+}
+
+/**
  * What a plain file write is held against. A source the user allowed into a
  * file of this chat stops counting for further writes to that file, but not
  * where the text reads as an instruction or the file is one a later run obeys:

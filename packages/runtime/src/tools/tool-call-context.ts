@@ -23,6 +23,10 @@
  *   refetching or knowing the producer. Read lazily, never copied per call.
  *   The user's own messages ride along: a check that asks "did the user give
  *   this figure" reads them here.
+ * - Outside content: whether a text repeats what this run took in from
+ *   outside (a web page, a connector result, a foreign file), by the
+ *   provenance plane's own test. A handler that keeps text beyond the chat
+ *   records that with it.
  */
 
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -51,6 +55,17 @@ export type ObservedResults = readonly ObservedToolResult[] & {
 };
 
 const observedScope = new AsyncLocalStorage<(() => ObservedResults) | undefined>();
+const outsideContentScope = new AsyncLocalStorage<(text: string) => boolean>();
+
+/** Run a tool batch with the run's "does this text repeat outside content" test in scope. */
+export function runWithOutsideContentCheck<T>(repeats: (text: string) => boolean, fn: () => T): T {
+  return outsideContentScope.run(repeats, fn);
+}
+
+/** Whether `text` repeats content the running call's run took in from outside; false outside a run. */
+export function textRepeatsOutsideContent(text: string): boolean {
+  return outsideContentScope.getStore()?.(text) === true;
+}
 
 /**
  * Judges a redirect hop of a fetch the running call started: the refusal text

@@ -65,11 +65,12 @@ Today's date is given in the user message. Treat a newer recorded day as the cur
 Reply with ONLY a JSON array of 1-2 items: [{"category":"preference|fact|decision|convention|context|project-structure","topic":"3-6 word title","content":"1-3 self-contained sentences"}]
 If these are actually DISTINCT facts that must not be merged, reply with exactly [].`;
 
-/** Only model-written, non-episode, live memories may be rewritten. */
+/** Only model-written, non-episode, live memories from the project's own chats may be rewritten: a merge would lose where a text came from. */
 function isConsolidatable(record: MemoryRecord): boolean {
   return (
     record.state === "live" &&
     !isHumanAuthored(record.source) &&
+    record.fromOutsideContent !== true &&
     record.confidence < 0.95 &&
     !record.tags.includes("episode")
   );
