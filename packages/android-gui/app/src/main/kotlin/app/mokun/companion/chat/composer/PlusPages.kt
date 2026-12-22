@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +31,7 @@ import app.mokun.design.components.GroupRow
 import app.mokun.design.components.GroupSwitchRow
 import app.mokun.design.components.GroupTextInset
 import app.mokun.design.components.MokunTextField
+import app.mokun.design.components.keyedItemsIndexed
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
@@ -49,13 +49,11 @@ internal class Choice(val id: String, val label: String, val glyph: Int?, val en
 @Composable
 internal fun ChoiceList(choices: List<Choice>, selected: String?, footer: String?, onPick: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = Space.s24)) {
-        choices.forEachIndexed { i, choice ->
+        keyedItemsIndexed(choices, key = { it.id }) { i, choice ->
             val first = i == 0 || choices[i - 1].section != choice.section
             val last = i == choices.lastIndex || choices[i + 1].section != choice.section
-            if (first && choice.section != null) item(key = "section-${choice.section}") { GroupHeader(choice.section) }
-            item(key = choice.id) {
-                GroupPart(first, last, dividerStart = if (choice.glyph == null) Space.s20 else GroupTextInset) { ChoiceRow(choice, choice.id == selected) { onPick(choice.id) } }
-            }
+            if (first) choice.section?.let { GroupHeader(it) }
+            GroupPart(first, last, dividerStart = if (choice.glyph == null) Space.s20 else GroupTextInset) { ChoiceRow(choice, choice.id == selected) { onPick(choice.id) } }
         }
         footer?.let { item(key = "footer") { GroupFooter(it) } }
     }
@@ -140,14 +138,14 @@ internal fun ConnectorsPage(plus: PlusUi, kind: HostKind, onToggle: (String, Boo
         }
         if (plus.catalog.isNotEmpty()) {
             item { GroupHeader(stringResource(R.string.composer_built_in)) }
-            itemsIndexed(plus.catalog, key = { _, it -> "catalog-${it.id}" }) { i, group ->
+            keyedItemsIndexed(plus.catalog, key = { "catalog-${it.id}" }) { i, group ->
                 GroupPart(i == 0, i == plus.catalog.lastIndex, dividerStart = Space.s20) { GroupRow(group.label, detail = group.summary?.takeIf(String::isNotEmpty)) }
             }
             item { GroupFooter(stringResource(R.string.composer_built_in_note)) }
         }
         item { GroupHeader(plus.projectName?.let { stringResource(R.string.composer_enabled_for, it) } ?: stringResource(R.string.composer_enabled)) }
         if (plus.servers.isEmpty()) item { GroupFooter(stringResource(R.string.composer_no_connectors, host)) }
-        itemsIndexed(plus.servers, key = { _, it -> "server-${it.name}" }) { i, server ->
+        keyedItemsIndexed(plus.servers, key = { "server-${it.name}" }) { i, server ->
             val about = listOfNotNull(server.transport?.takeIf(String::isNotEmpty), if (server.bundled) stringResource(R.string.composer_bundled) else server.scope)
             GroupPart(i == 0, i == plus.servers.lastIndex, dividerStart = Space.s20) {
                 GroupSwitchRow(server.name, server.name in plus.enabledServers, { onToggle(server.name, it) }, detail = about.joinToString(" · ").takeIf(String::isNotEmpty))
@@ -176,7 +174,7 @@ internal fun CommandsPage(plus: PlusUi, onPick: (CommandHint) -> Unit) {
 private fun LazyListScope.commandGroup(title: Int, key: String, commands: List<CommandHint>, onPick: (CommandHint) -> Unit) {
     if (commands.isEmpty()) return
     item { GroupHeader(stringResource(title)) }
-    itemsIndexed(commands, key = { _, it -> "$key-${it.id}" }) { i, command ->
+    keyedItemsIndexed(commands, key = { "$key-${it.id}" }) { i, command ->
         GroupPart(i == 0, i == commands.lastIndex, dividerStart = Space.s20) { CommandRow(command, onPick) }
     }
 }

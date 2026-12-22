@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +43,7 @@ import app.mokun.design.components.MokunDialog
 import app.mokun.design.components.MokunMenu
 import app.mokun.design.components.MokunMenuItem
 import app.mokun.design.components.MokunTextField
+import app.mokun.design.components.keyedItems
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
@@ -59,7 +59,7 @@ import app.mokun.design.tokens.TypeSize
 internal fun AttachmentChips(chips: List<AttachmentChip>, onRemove: (String) -> Unit, onTap: (AttachmentChip) -> Unit) {
     val colors = MokunTheme.colors
     LazyRow(horizontalArrangement = Arrangement.spacedBy(Space.s6)) {
-        items(chips, key = { it.id }) { chip ->
+        keyedItems(chips, key = { it.id }) { chip ->
             val shape = RoundedCornerShape(CHIP_RADIUS)
             Row(
                 Modifier

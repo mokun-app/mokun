@@ -82,6 +82,18 @@ describe("android regex engine", () => {
   });
 });
 
+describe("android lazy lists", () => {
+  it("keys rows through keyedItems, so a repeated id from the computer never crashes a list", () => {
+    for (const s of handWritten.filter(
+      (x) => !x.isTest && !x.rel.endsWith("/components/KeyedItems.kt")
+    )) {
+      for (const [call] of s.text.matchAll(/\bitems(?:Indexed)?\([^\n]*key = \{[^\n]*/g)) {
+        expect(call, s.rel).toMatch(/key = \{ (?:it|index, _ -> index) \}/);
+      }
+    }
+  });
+});
+
 describe("android size limits", () => {
   it("keeps hand-written files within the line limit", () => {
     for (const s of handWritten) {

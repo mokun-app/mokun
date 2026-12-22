@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
@@ -30,6 +29,7 @@ import app.mokun.design.components.MokunRow
 import app.mokun.design.components.MokunTextField
 import app.mokun.design.components.SectionHeader
 import app.mokun.design.components.SegmentedChoice
+import app.mokun.design.components.keyedItems
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
@@ -100,15 +100,15 @@ private fun androidx.compose.foundation.lazy.LazyListScope.doneItems(
     if (state.result.isEmpty) item(key = "none") { EmptyState(stringResource(R.string.search_no_results), AppGlyphs.Search, Modifier.fillMaxWidth()) }
     if (state.result.chats.isNotEmpty()) {
         item(key = "h-chats") { SectionHeader(stringResource(R.string.drawer_chats), horizontalPadding = DrawerMetrics.inset) }
-        items(state.result.chats, key = { "c-" + it.id }) { hit -> HitRow(hit, query, badge = hit.archived) { onOpenChat(chat(hit, hit.id)) } }
+        keyedItems(state.result.chats, key = { "c-" + it.id }) { hit -> HitRow(hit, query, badge = hit.archived) { onOpenChat(chat(hit, hit.id)) } }
     }
     if (state.result.projects.isNotEmpty()) {
         item(key = "h-projects") { SectionHeader(stringResource(R.string.drawer_projects), horizontalPadding = DrawerMetrics.inset) }
-        items(state.result.projects, key = { "p-" + it.id }) { hit -> HitRow(hit, query, badge = false) { onOpenProject(hit.id) } }
+        keyedItems(state.result.projects, key = { "p-" + it.id }) { hit -> HitRow(hit, query, badge = false) { onOpenProject(hit.id) } }
     }
     if (state.result.artifacts.isNotEmpty()) {
         item(key = "h-files") { SectionHeader(stringResource(R.string.search_files), horizontalPadding = DrawerMetrics.inset) }
-        items(state.result.artifacts, key = { "a-" + it.id }) { hit ->
+        keyedItems(state.result.artifacts, key = { "a-" + it.id }) { hit ->
             HitRow(hit, query, badge = false) { hit.chatId?.let { onOpenChat(chat(hit, it)) } }
         }
     }

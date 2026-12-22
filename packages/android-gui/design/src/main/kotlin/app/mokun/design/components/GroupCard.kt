@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -76,8 +75,8 @@ fun GroupPart(first: Boolean, last: Boolean, modifier: Modifier = Modifier, divi
 }
 
 /** The rows of one group in a lazy list, sharing a card. */
-fun <T> LazyListScope.groupItems(items: List<T>, key: (T) -> Any, dividerStart: Dp = GroupTextInset, content: @Composable (T) -> Unit) {
-    itemsIndexed(items, key = { _, item -> key(item) }) { index, item ->
+fun <T> LazyListScope.groupItems(items: List<T>, key: (T) -> String, dividerStart: Dp = GroupTextInset, content: @Composable (T) -> Unit) {
+    keyedItemsIndexed(items, key) { index, item ->
         GroupPart(index == 0, index == items.lastIndex, dividerStart = dividerStart) { content(item) }
     }
 }

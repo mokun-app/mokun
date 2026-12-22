@@ -2,7 +2,6 @@ package app.mokun.companion.drawer
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -10,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import app.mokun.companion.R
 import app.mokun.design.components.SectionHeader
+import app.mokun.design.components.keyedItems
 import app.mokun.design.icons.AppGlyphs
 
 /** What the drawer's first page opens: the pages and sheets behind its rows. */
@@ -62,7 +62,7 @@ fun DrawerChatList(
             }
             if (ui.rows.isNotEmpty()) {
                 item(key = "chats-header") { SectionHeader(stringResource(R.string.drawer_chats), horizontalPadding = DrawerMetrics.inset) }
-                items(ui.rows, key = { it.id }) { session ->
+                keyedItems(ui.rows, key = { it.id }) { session ->
                     ChatRowView(
                         session = session, current = session.id == currentId, activity = ui.activity[session.id], callbacks = rows,
                         showsOrigin = true, reservesGlyph = ui.reservesGlyph,

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
@@ -31,6 +30,7 @@ import app.mokun.companion.chats.CodeProject
 import app.mokun.companion.chats.ListScope
 import app.mokun.companion.projects.ProjectGlyph
 import app.mokun.design.components.MokunRow
+import app.mokun.design.components.keyedItems
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
@@ -55,7 +55,7 @@ fun DrawerProjectsList(
     PullToRefreshBox(isRefreshing = refreshing, onRefresh = onRefresh, modifier = modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize()) {
             item(key = "new") { DrawerNavRow(stringResource(R.string.project_new), AppGlyphs.Plus, onNew) }
-            items(ui.projects, key = { it.id }) { project -> ProjectRow(project, showsChevron = true, trailing = null) { onOpen(project.id) } }
+            keyedItems(ui.projects, key = { it.id }) { project -> ProjectRow(project, showsChevron = true, trailing = null) { onOpen(project.id) } }
             if (ui.archivedProjects.isNotEmpty()) {
                 item(key = "archived") { DrawerFootRow(stringResource(R.string.drawer_archived_projects), onArchived) }
             }
@@ -67,7 +67,7 @@ fun DrawerProjectsList(
 @Composable
 fun DrawerArchivedProjects(ui: DrawerUi, onOpen: (String) -> Unit, modifier: Modifier = Modifier, onRestore: ((ChatProjectGroup) -> Unit)? = null) {
     LazyColumn(modifier.fillMaxSize()) {
-        items(ui.archivedProjects, key = { it.id }) { project ->
+        keyedItems(ui.archivedProjects, key = { it.id }) { project ->
             ProjectRow(project, showsChevron = false, trailing = onRestore?.let { restore -> { restore(project) } }) { onOpen(project.id) }
         }
     }
@@ -105,7 +105,7 @@ fun DrawerCodeList(
     val colors = MokunTheme.colors
     PullToRefreshBox(isRefreshing = refreshing, onRefresh = onRefresh, modifier = modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize()) {
-            items(ui.repos, key = { it.projectId }) { repo -> CodeRepoRow(repo, indicatorOf(repo, ui)) { onOpen(repo.projectId) } }
+            keyedItems(ui.repos, key = { it.projectId }) { repo -> CodeRepoRow(repo, indicatorOf(repo, ui)) { onOpen(repo.projectId) } }
             item(key = "footer") {
                 Text(
                     stringResource(R.string.drawer_code_footer, hostNoun),
@@ -159,6 +159,6 @@ fun DrawerRepoChats(
         if (repo != null) {
             item(key = "new") { DrawerNavRow(stringResource(R.string.drawer_new_chat_in, repo.name), AppGlyphs.Plus, onNewChat, isPrimary = true) }
         }
-        items(layout.rows, key = { it.id }) { session -> ChatRowView(session, session.id == currentId, ui.activity[session.id], rows) }
+        keyedItems(layout.rows, key = { it.id }) { session -> ChatRowView(session, session.id == currentId, ui.activity[session.id], rows) }
     }
 }

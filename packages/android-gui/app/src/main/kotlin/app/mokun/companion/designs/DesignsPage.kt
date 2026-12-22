@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -46,6 +45,7 @@ import app.mokun.design.components.EmptyState
 import app.mokun.design.components.GroupPart
 import app.mokun.design.components.MokunButton
 import app.mokun.design.components.MokunRow
+import app.mokun.design.components.keyedItemsIndexed
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
@@ -81,7 +81,7 @@ internal fun DesignsContent(ui: DesignsUi, model: DesignsViewModel, hostName: St
             )
             ui.designs.isEmpty() -> EmptyState(stringResource(R.string.designs_empty), AppGlyphs.Designs, Modifier.align(Alignment.Center), stringResource(R.string.designs_empty_message, hostName))
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = Space.s8, bottom = pageEnd())) {
-                itemsIndexed(ui.designs, key = { _, design -> design.id }) { index, design ->
+                keyedItemsIndexed(ui.designs, key = { design -> design.id }) { index, design ->
                     GroupPart(index == 0, index == ui.designs.lastIndex, dividerStart = ThumbnailTextInset) { DesignRow(design, ui, model, onOpen) }
                 }
                 item(key = "footer") {

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,6 +47,7 @@ import app.mokun.design.components.MokunDialog
 import app.mokun.design.components.MokunMenu
 import app.mokun.design.components.MokunMenuItem
 import app.mokun.design.components.SectionHeader
+import app.mokun.design.components.keyedItems
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
@@ -102,7 +102,7 @@ private fun ProjectBody(project: ChatProjectGroup, ui: ProjectUi, model: Project
     LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = Space.s24)) {
         item(key = "entry") { EntryRow(project, ui, model, shell) }
         item(key = "knowledge") { Knowledge(project, instructions, canEdit = ProjectAction.Edit in ui.actions) { model.perform(ProjectAction.Edit) } }
-        items(ui.chats, key = { it.id }) { session ->
+        keyedItems(ui.chats, key = { it.id }) { session ->
             ChatRowView(session, session.id == shell.currentSessionId, ui.activity[session.id], callbacks)
         }
     }

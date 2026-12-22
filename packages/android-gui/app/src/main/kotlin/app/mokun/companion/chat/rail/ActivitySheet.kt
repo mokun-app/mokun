@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -56,6 +55,7 @@ import app.mokun.companion.chat.transcript.ToolIndex
 import app.mokun.companion.chat.transcript.TurnUi
 import app.mokun.design.components.ChromePill
 import app.mokun.design.components.MokunSheet
+import app.mokun.design.components.keyedItems
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
@@ -101,7 +101,7 @@ internal fun ActivitySheet(turn: TurnUi, live: Boolean, tools: ToolIndex, action
             SheetPage.Overview -> Overview(sections, live, tools, actions) { stack.add(it) }
             is SheetPage.Explore -> chips[page.chipId]?.let { chip ->
                 LazyColumn(Modifier.padding(horizontal = Space.s16)) {
-                    items(chip.members, key = { it.id }) { step -> StepLine(step, failure = failureReason(step, tools[step]), onOpen = openerFor(step, tools) { stack.add(SheetPage.Step(step.id)) }) }
+                    keyedItems(chip.members, key = { it.id }) { step -> StepLine(step, failure = failureReason(step, tools[step]), onOpen = openerFor(step, tools) { stack.add(SheetPage.Step(step.id)) }) }
                 }
             }
             is SheetPage.Step -> steps[page.stepId]?.let { StepPage(it, tools[it], actions) }
@@ -149,9 +149,7 @@ private fun SheetHeader(page: SheetPage, onBack: () -> Unit, onDone: () -> Unit,
 @Composable
 private fun Overview(sections: List<DisplaySection>, live: Boolean, tools: ToolIndex, actions: RailActions, push: (SheetPage) -> Unit) {
     LazyColumn(Modifier.fillMaxWidth().heightIn(max = SHEET_MAX_HEIGHT), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Space.s24, vertical = Space.s8)) {
-        sections.forEach { section ->
-            item(key = "s:${section.id}") { SectionView(section, live, tools, actions, push) }
-        }
+        keyedItems(sections, key = { it.id }) { SectionView(it, live, tools, actions, push) }
     }
 }
 

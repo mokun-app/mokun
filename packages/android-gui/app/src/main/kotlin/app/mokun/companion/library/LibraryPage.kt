@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
@@ -59,6 +58,7 @@ import app.mokun.design.components.GroupRowHeight
 import app.mokun.design.components.MokunButton
 import app.mokun.design.components.MokunMenu
 import app.mokun.design.components.MokunMenuItem
+import app.mokun.design.components.keyedItemsIndexed
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
@@ -144,7 +144,7 @@ private fun Body(ui: LibraryUi, model: LibraryViewModel, hostName: String, onOpe
         !ui.hasFiles -> EmptyState(stringResource(R.string.library_empty), AppGlyphs.Books, Modifier.fillMaxSize(), stringResource(R.string.library_empty_message))
         ui.rows.isEmpty() -> EmptyState(stringResource(R.string.library_no_match), AppGlyphs.Search, Modifier.fillMaxSize())
         else -> LazyColumn(Modifier.fillMaxSize().testTag("LibraryList"), contentPadding = PaddingValues(top = Space.s8, bottom = pageEnd())) {
-            itemsIndexed(ui.rows, key = { _, row -> row.entry.id }) { index, row ->
+            keyedItemsIndexed(ui.rows, key = { row -> row.entry.id }) { index, row ->
                 GroupPart(index == 0, index == ui.rows.lastIndex) { FileRow(row, ui, hostName, onOpen) }
             }
             item(key = "end") {

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +31,7 @@ import app.mokun.companion.R
 import app.mokun.design.components.MokunSheet
 import app.mokun.design.components.MokunTextField
 import app.mokun.design.components.SendCircle
+import app.mokun.design.components.keyedItems
 import app.mokun.design.theme.MokunText
 import app.mokun.design.theme.MokunTheme
 import app.mokun.design.tokens.IconSize
@@ -51,7 +51,7 @@ internal fun DesignCommentsSheet(state: CommentsUi, model: DesignCommentsModel, 
                 Text(stringResource(R.string.designs_no_comments), Modifier.padding(horizontal = Space.s20, vertical = Space.s12), style = MokunText.chrome(TypeSize.body, color = MokunTheme.colors.inkMuted))
             } else {
                 LazyColumn(Modifier.heightIn(max = MAX_LIST_HEIGHT)) {
-                    items(open, key = { it.id }) { CommentRow(it, canResend = !state.sending) { model.resend(it) } }
+                    keyedItems(open, key = { it.id }) { CommentRow(it, canResend = !state.sending) { model.resend(it) } }
                 }
             }
             state.failure?.let {

@@ -1,5 +1,7 @@
 package app.mokun.companion.chat.transcript
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -10,11 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -34,9 +33,10 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.mokun.companion.R
+import app.mokun.companion.shell.LocalChatTopInset
+import app.mokun.design.components.keyedItems
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
-import app.mokun.companion.shell.LocalChatTopInset
 import app.mokun.design.theme.MokunTheme
 import app.mokun.design.tokens.IconSize
 import app.mokun.design.tokens.Space
@@ -84,7 +84,7 @@ internal fun TranscriptList(
             verticalArrangement = Arrangement.spacedBy(Space.s24, Alignment.Top),
         ) {
             item(key = "footer") { footer() }
-            items(reversed, key = { it.key }, contentType = { if (it is RowUi.Live) "live" else (it as RowUi.Msg).message.role }) { row ->
+            keyedItems(reversed, key = { it.key }, contentType = { if (it is RowUi.Live) "live" else (it as RowUi.Msg).message.role }) { row ->
                 TranscriptRowView(row, ctx)
             }
         }

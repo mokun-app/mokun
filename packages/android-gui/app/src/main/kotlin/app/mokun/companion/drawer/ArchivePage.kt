@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,13 +24,14 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.mokun.client.wire.SessionSummary
 import app.mokun.companion.R
-import app.mokun.companion.navigation.pageEnd
 import app.mokun.companion.chats.ChatListLayout
 import app.mokun.companion.chats.ChatListRepository
 import app.mokun.companion.chats.ChatRowAction
+import app.mokun.companion.navigation.pageEnd
 import app.mokun.companion.seam.HostHandle
 import app.mokun.companion.seam.ShellActions
 import app.mokun.design.components.EmptyState
+import app.mokun.design.components.keyedItems
 import app.mokun.design.icons.AppGlyphs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -103,7 +103,7 @@ fun ArchivePage(host: HostHandle, shell: ShellActions, onBack: () -> Unit, modif
             }
         } else {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = pageEnd())) {
-                items(rows, key = { it.id }) { session -> ChatRowView(session, shell.currentSessionId == session.id, null, callbacks) }
+                keyedItems(rows, key = { it.id }) { session -> ChatRowView(session, shell.currentSessionId == session.id, null, callbacks) }
             }
         }
     }
