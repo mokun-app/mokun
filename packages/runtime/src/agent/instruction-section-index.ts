@@ -90,7 +90,7 @@ export function boundInstructionBody(
     let fit = 0;
     while (fit < endOf(0) && charsOf(lines, 0, fit + 1) <= maxChars) fit++;
     inlinedLines = fit;
-    inlined = fit > 0 ? lines.slice(0, fit).join("\n") : text.slice(0, maxChars);
+    inlined = fit > 0 ? lines.slice(0, fit).join("\n") : truncate(text, maxChars, "");
     if (fit < endOf(0)) {
       const title = sections[0]!.title;
       entries.push({
