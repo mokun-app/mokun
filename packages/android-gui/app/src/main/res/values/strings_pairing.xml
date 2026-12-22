@@ -1,16 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pair_title">Pair a computer</string>
     <string name="pair_scan_hint">On your computer, open Mokun and show the pairing code, then point the camera at it.</string>
-    <string name="pair_type_hint">Paste the pairing link your computer shows.</string>
     <string name="pair_link_placeholder">mokun-companion://pair?…</string>
-    <string name="pair_continue">Continue</string>
-    <string name="pair_scan_instead">Scan instead</string>
     <string name="pair_type_instead">Type the link instead</string>
     <string name="pair_link_unreadable">That is not a Mokun pairing link.</string>
     <string name="pair_link_expired">This pairing link has expired. Create a new one on your computer.</string>
-    <string name="pair_confirm_title">Is this your computer?</string>
-    <string name="pair_confirm_body">Check that the address and fingerprint are the ones your computer shows.</string>
     <string name="pair_confirm_action">Pair</string>
     <string name="pair_working">Pairing…</string>
     <string name="pair_keystore_refused">The pairing key could not be saved on this phone. Nothing was added.</string>
@@ -35,4 +29,11 @@
     <string name="scan_camera_allow">Allow camera</string>
     <string name="scan_camera_refused">The camera is off for Mokun. You can type the pairing link instead.</string>
     <string name="scan_type_link">Type the link</string>
+    <string name="pair_scan_qr">Scan pairing QR</string>
+    <string name="pair_link_header">Pairing link</string>
+    <string name="pair_link_ok">Mokun pairing link</string>
+    <string name="pair_address">Address</string>
+    <string name="pair_fingerprint">Fingerprint</string>
+    <string name="pair_different_link">Use a different link</string>
+    <string name="pair_footer">Your computer’s Mokun app shows a one-time pairing code. It expires after a few minutes and works for one phone.</string>
 </resources>

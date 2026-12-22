@@ -3,6 +3,8 @@
     <string name="action_archive">Archiver</string>
     <string name="action_back">Retour</string>
     <string name="action_done">Terminé</string>
+    <string name="action_close">Fermer</string>
+    <string name="action_share">Partager</string>
     <string name="action_cancel">Annuler</string>
     <string name="action_clear">Effacer</string>
     <string name="action_computers">Ordinateurs</string>

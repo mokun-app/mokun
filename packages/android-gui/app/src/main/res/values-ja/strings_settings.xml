@@ -16,4 +16,12 @@
     <string name="settings_link_connecting">接続中…</string>
     <string name="settings_link_not_connected">未接続</string>
     <string name="settings_text_size_value">%1$d pt</string>
+    <string name="settings_voice">音声</string>
+    <string name="voice_dictation">音声入力</string>
+    <string name="voice_read_aloud">読み上げ</string>
+    <string name="voice_none">インストールなし</string>
+    <string name="voice_unavailable">このスマートフォンでは利用できません</string>
+    <string name="voice_unreadable">言語を読み込めませんでした。</string>
+    <string name="voice_system">このスマートフォンの音声設定</string>
+    <string name="voice_footer">認識と音声はネットワークなしでこのスマートフォン上で動作します。言語の追加はシステム設定で行います。</string>
 </resources>

@@ -140,7 +140,7 @@ class FileViewerScreenTest {
     fun `back leaves the viewer`() {
         serve("library/walk.md", "x")
         show("library/walk.md")
-        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithContentDescription("Close").performClick()
         assertTrue(backs == 1)
     }
 }

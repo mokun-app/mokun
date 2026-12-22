@@ -12,4 +12,7 @@
     <string name="welcome_body">将此手机与你的 Mac 或 PC 配对,继续在原处进行的聊天。</string>
     <string name="welcome_scan">扫描配对码</string>
     <string name="welcome_type_link">改为输入链接</string>
+    <string name="hosts_default_name">我的 %1$s</string>
+    <string name="hosts_footer_enable">Mokun 会连接到电脑上的 Mokun 应用。请先在那里开启配套连接。</string>
+    <string name="hosts_footer_remove">长按电脑可重命名、重新配对或移除。配对密钥保存在此手机的密钥库中。</string>
 </resources>

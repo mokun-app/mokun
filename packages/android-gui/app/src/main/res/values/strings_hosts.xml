@@ -12,4 +12,7 @@
     <string name="welcome_body">Pair this phone with your Mac or PC to continue your chats where they run.</string>
     <string name="welcome_scan">Scan pairing code</string>
     <string name="welcome_type_link">Type the link instead</string>
+    <string name="hosts_default_name">My %1$s</string>
+    <string name="hosts_footer_enable">Mokun connects to the Mokun app on your computer. Switch on the companion connection there first.</string>
+    <string name="hosts_footer_remove">Press and hold a computer to rename, pair again or remove it. The pairing key stays in this phone’s key store.</string>
 </resources>

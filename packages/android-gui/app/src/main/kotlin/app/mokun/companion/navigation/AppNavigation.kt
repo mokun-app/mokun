@@ -173,9 +173,7 @@ private fun AddComputerEntry(dest: Dest.AddComputer, nav: AppNavigator) {
     val vm: PairingViewModel = viewModel(key = "pair-${dest.link}-${dest.replacing}", factory = viewModelFactory {
         initializer { PairingViewModel(graph.pairing, graph.hostStore, graph.permission, android.os.Build.MODEL, dest.replacing, initialLink = dest.link, onLinkUsed = UsedPairingLink(context)::mark) }
     })
-    PageFrame(stringResource(R.string.pair_title), onBack = { nav.pop() }, leave = stringResource(R.string.action_cancel)) {
-        PairingScreen(vm, scanFirst = dest.scan, onClose = { nav.pop() }, onDone = { nav.popToHome() })
-    }
+    PairingScreen(vm, scanFirst = dest.scan, onClose = { nav.pop() }, onDone = { nav.popToHome() })
 }
 
 @Composable
@@ -183,9 +181,10 @@ private fun PageEntry(page: ShellPage, ui: HomeUi, nav: AppNavigator, env: AppEn
     val handle = (ui as? HomeUi.Ready)?.handle ?: return
     val back = { nav.pop(); Unit }
     val shell: ShellActions = env.actionsFor(handle, rememberShellViewModel(handle), LocalContext.current)
-    PageFrame(stringResource(pageTitle(page)), onBack = back, head = if (page == ShellPage.Settings) PageHead.Inline else PageHead.Large) {
+    if (page == ShellPage.Settings) return SettingsScreen(handle, shell, back)
+    PageFrame(stringResource(pageTitle(page)), onBack = back) {
         when (page) {
-            ShellPage.Settings -> SettingsScreen(handle, shell, back)
+            ShellPage.Settings -> Unit
             ShellPage.Archive -> app.mokun.companion.drawer.ArchivePage(handle, shell, back)
             ShellPage.Automations -> AutomationsPage(handle, shell, back)
             ShellPage.Designs -> DesignsPage(handle, shell, back)

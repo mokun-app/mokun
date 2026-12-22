@@ -58,6 +58,18 @@ fun GroupCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
     )
 }
 
+/** One row's share of a [GroupCard], for a long group whose rows a lazy list draws one by one. */
+@Composable
+fun GroupPart(first: Boolean, last: Boolean, modifier: Modifier = Modifier, dividerStart: Dp = GroupTextInset, content: @Composable ColumnScope.() -> Unit) {
+    val top = if (first) Radius.group else Space.s0
+    val bottom = if (last) Radius.group else Space.s0
+    val shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
+    Column(modifier.padding(horizontal = Space.s20).fillMaxWidth().clip(shape).background(MokunTheme.colors.panelBackground, shape)) {
+        content()
+        if (!last) GroupDivider(dividerStart)
+    }
+}
+
 /** The hairline between two rows of a group. */
 @Composable
 fun GroupDivider(start: Dp = GroupTextInset) {

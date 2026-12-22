@@ -41,6 +41,7 @@ object AppGlyphs {
     const val Info = 0xE2CE
     const val CaretUpDown = 0xE140
     const val Globe = 0xE288
+    const val Share = 0xEAF0
     const val Compass = 0xE1C8
     const val Copy = 0xE710
     const val Bell = 0xE0CE
@@ -56,6 +57,8 @@ object AppGlyphs {
     const val FileText = 0xE23A
     const val File = 0xE230
     const val Images = 0xE836
+    const val Image = 0xE2CA
+    const val Play = 0xE3D0
     const val Pencil = 0xE3B4
     const val PencilLine = 0xEBC6
     const val Alert = 0xE4E2

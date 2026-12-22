@@ -3,6 +3,7 @@ package app.mokun.companion.chat.composer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,13 +21,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.mokun.client.wire.ApprovalMode
 import app.mokun.client.wire.HostKind
 import app.mokun.companion.R
+import app.mokun.design.components.ChromeButton
 import app.mokun.design.components.MokunDialog
 import app.mokun.design.components.MokunSheet
 import app.mokun.design.icons.AppGlyphs
@@ -122,7 +124,7 @@ private fun Page(page: PlusPage, plus: PlusUi, actions: PlusActions, onDismiss: 
 private fun Home(plus: PlusUi, canAttach: Boolean, actions: PlusActions, onOpen: (PlusPage) -> Unit, onDismiss: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = Space.s20).padding(bottom = Space.s24), verticalArrangement = Arrangement.spacedBy(Space.s20)) {
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s12)) {
-            Tile(ComposerGlyphs.Image, stringResource(R.string.composer_photo), canAttach, Modifier.weight(1f)) { onDismiss(); actions.photo() }
+            Tile(AppGlyphs.Images, stringResource(R.string.composer_photo), canAttach, Modifier.weight(1f)) { onDismiss(); actions.photo() }
             actions.camera?.let { camera -> Tile(AppGlyphs.Camera, stringResource(R.string.composer_camera), canAttach, Modifier.weight(1f)) { onDismiss(); camera() } }
             Tile(ComposerGlyphs.File, stringResource(R.string.composer_file), canAttach, Modifier.weight(1f)) { onDismiss(); actions.file() }
         }
@@ -160,7 +162,7 @@ private fun RouteRow(title: String, value: String, enabled: Boolean, divider: Bo
     val colors = MokunTheme.colors
     Column(Modifier.alpha(if (enabled) 1f else Opacity.dimmed)) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = TouchTarget).clickable(enabled = enabled, onClick = onClick).padding(vertical = Space.s12),
+            Modifier.fillMaxWidth().heightIn(min = TouchTarget).clickable(enabled = enabled, onClick = onClick).padding(vertical = Space.s14),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Space.s8),
         ) {
@@ -174,13 +176,9 @@ private fun RouteRow(title: String, value: String, enabled: Boolean, divider: Bo
 
 @Composable
 private fun PageHeader(title: String, onBack: () -> Unit) {
-    val back = stringResource(R.string.composer_back)
-    Row(Modifier.fillMaxWidth().padding(horizontal = Space.s8), verticalAlignment = Alignment.CenterVertically) {
-        Row(
-            Modifier.heightIn(min = TouchTarget).clickable(onClick = onBack).semantics { contentDescription = back }.padding(horizontal = Space.s12),
-            verticalAlignment = Alignment.CenterVertically,
-        ) { MokunIcon(AppGlyphs.CaretLeft, null, size = IconSize.large) }
-        Text(title, style = MokunText.chrome(TypeSize.callout, FontWeight.SemiBold))
+    Box(Modifier.fillMaxWidth().padding(horizontal = Space.s16).padding(bottom = Space.s8), contentAlignment = Alignment.Center) {
+        ChromeButton(AppGlyphs.CaretLeft, stringResource(R.string.composer_back), onBack, Modifier.align(Alignment.CenterStart))
+        Text(title, Modifier.semantics { heading() }, style = MokunText.chrome(TypeSize.body, FontWeight.SemiBold))
     }
 }
 

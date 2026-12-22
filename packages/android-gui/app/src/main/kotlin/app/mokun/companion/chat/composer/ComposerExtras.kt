@@ -19,8 +19,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import app.mokun.client.wire.HostKind
 import app.mokun.companion.R
 import app.mokun.design.components.MokunDialog
+import app.mokun.design.components.MokunMenu
+import app.mokun.design.components.MokunMenuItem
 import app.mokun.design.components.MokunTextField
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
@@ -209,9 +209,9 @@ private fun QueueRowView(row: QueueRow, onSteer: (QueueRow) -> Unit, onRemove: (
         Row(Modifier.heightIn(min = TouchTarget).clickable { onRemove(row) }.semantics { contentDescription = remove }.padding(horizontal = Space.s12), verticalAlignment = Alignment.CenterVertically) {
             MokunIcon(AppGlyphs.Close, null, size = IconSize.caption, tint = colors.inkSecondary)
         }
-        DropdownMenu(menu, { menu = false }) {
-            if (row.canEdit) DropdownMenuItem({ Text(stringResource(R.string.composer_edit)) }, { menu = false; onEdit() })
-            DropdownMenuItem({ Text(stringResource(R.string.composer_copy)) }, { menu = false; onCopy() })
+        MokunMenu(menu, { menu = false }) {
+            if (row.canEdit) MokunMenuItem(stringResource(R.string.composer_edit), { menu = false; onEdit() }, glyph = AppGlyphs.Pencil)
+            MokunMenuItem(stringResource(R.string.composer_copy), { menu = false; onCopy() }, glyph = AppGlyphs.Copy)
         }
     }
 }

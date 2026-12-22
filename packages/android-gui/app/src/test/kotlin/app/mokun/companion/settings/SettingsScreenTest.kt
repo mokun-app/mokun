@@ -28,10 +28,13 @@ class SettingsScreenTest {
     private val ui = SettingsUi("Studio Mac", LinkStatus.Connected, AppPrefs(), "1.0", 7, hasNotices = true)
     private var computers = 0
     private var picked: Appearance? = null
+    private var haptics: Boolean? = null
+    private var textSizes = 0
+    private var voices = 0
 
     private fun show(dark: Boolean = false, fontScale: Float = 1f) = compose.setContent {
         SliceFrame(dark, fontScale) {
-            SettingsContent(ui, { picked = it }, { }, { }, { computers++ }, { "Library one 1.0 - Apache-2.0" })
+            SettingsContent(ui, { picked = it }, { haptics = it }, { computers++ }, { textSizes++ }, { voices++ }, { "Library one 1.0 - Apache-2.0" })
         }
     }
 
@@ -62,12 +65,36 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `the computer row leads to the computers and a choice reaches the model`() {
+    fun `the computer row leads to the computers`() {
         show()
         compose.onNodeWithText("Studio Mac").performClick()
         assertEquals(1, computers)
+        compose.onNodeWithText("Connected").assertIsDisplayed()
+    }
+
+    @Test
+    fun `appearance is one row that opens its choices in a menu`() {
+        show()
+        compose.onNodeWithTag("SettingsAppearance").performClick()
         compose.onNodeWithText("Dark").performClick()
         assertEquals(Appearance.Dark, picked)
+    }
+
+    @Test
+    fun `text size shows its value and opens its own page, voice does too`() {
+        show()
+        compose.onNodeWithText("17 pt").assertIsDisplayed()
+        compose.onNodeWithTag("SettingsTextSizeRow").performClick()
+        compose.onNodeWithTag("SettingsVoiceRow").performClick()
+        assertEquals(1, textSizes)
+        assertEquals(1, voices)
+    }
+
+    @Test
+    fun `the haptics row is a switch over the whole row`() {
+        show()
+        compose.onNodeWithTag("SettingsHaptics").performClick()
+        assertEquals(false, haptics)
     }
 
     @Test
@@ -75,5 +102,13 @@ class SettingsScreenTest {
         show()
         compose.onNodeWithTag("SettingsLicenses").performClick()
         compose.onNodeWithText("Library one 1.0 - Apache-2.0").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the text size page keeps the slider and its sample`() {
+        compose.setContent { SliceFrame(false, 1f) { TextSizePage(19, { }) } }
+        compose.onNodeWithTag("SettingsTextSize").assertIsDisplayed()
+        compose.onNodeWithText("19 pt").assertIsDisplayed()
+        Shots.save(compose.onRoot(), "p7-settings-textsize")
     }
 }

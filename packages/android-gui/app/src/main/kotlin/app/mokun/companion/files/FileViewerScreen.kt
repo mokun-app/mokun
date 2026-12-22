@@ -8,14 +8,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -27,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import app.mokun.companion.R
@@ -35,11 +31,12 @@ import app.mokun.companion.chat.markdown.ChatImageSource
 import app.mokun.companion.chat.markdown.MarkdownEnv
 import app.mokun.companion.chat.markdown.MarkdownView
 import app.mokun.design.components.ButtonLook
+import app.mokun.design.components.ChromeButton
 import app.mokun.design.components.EmptyState
 import app.mokun.design.components.MokunButton
-import app.mokun.design.icons.ActionIcon
+import app.mokun.design.components.MokunMenu
+import app.mokun.design.components.MokunMenuItem
 import app.mokun.design.icons.AppGlyphs
-import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
 import app.mokun.design.theme.MokunTheme
 import app.mokun.design.tokens.IconSize
@@ -88,8 +85,8 @@ internal fun FileViewerScreen(
 
 @Composable
 private fun ViewerBar(model: FileViewerModel, env: ViewerEnv, handing: Handoff, title: String, onBack: () -> Unit, trailing: (@Composable () -> Unit)?) {
-    Row(Modifier.fillMaxWidth().heightIn(min = TouchTarget), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s4)) {
-        BarButton(AppGlyphs.CaretLeft, stringResource(R.string.action_back), onBack)
+    Row(Modifier.fillMaxWidth().padding(horizontal = Space.s14, vertical = Space.s6), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s8)) {
+        ChromeButton(AppGlyphs.Close, stringResource(R.string.action_close), onBack)
         Text(
             title,
             Modifier.weight(1f).padding(end = Space.s8),
@@ -99,13 +96,6 @@ private fun ViewerBar(model: FileViewerModel, env: ViewerEnv, handing: Handoff, 
         )
         trailing?.invoke()
         ShareControl(model, env, handing)
-    }
-}
-
-@Composable
-internal fun BarButton(glyph: Int, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Box(modifier.size(TouchTarget).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
-        MokunIcon(glyph, description, size = IconSize.large)
     }
 }
 
@@ -123,22 +113,12 @@ private fun ShareControl(model: FileViewerModel, env: ViewerEnv, handing: Handof
     var open by remember { mutableStateOf(false) }
     val share = { format: ShareFormat -> model.hand(format) { file, mime -> env.handoff.share(file, mime) } }
     Box {
-        Box(
-            Modifier.size(TouchTarget).testTag("ShareButton").clickable(role = Role.Button) {
-                if (model.formats.size == 1) share(model.formats.single()) else open = true
-            },
-            contentAlignment = Alignment.Center,
-        ) { ActionIcon("design.share", size = IconSize.large) }
-        DropdownMenu(open, { open = false }) {
-            model.formats.forEach { format ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(format.title()), style = MokunText.chrome(TypeSize.label)) },
-                    onClick = {
-                        open = false
-                        share(format)
-                    },
-                )
-            }
+        ChromeButton(
+            AppGlyphs.Share, stringResource(R.string.action_share), { if (model.formats.size == 1) share(model.formats.single()) else open = true },
+            Modifier.testTag("ShareButton"),
+        )
+        MokunMenu(open, { open = false }) {
+            model.formats.forEach { format -> MokunMenuItem(stringResource(format.title()), { open = false; share(format) }) }
         }
     }
 }
@@ -241,3 +221,6 @@ private fun SystemCard(model: FileViewerModel, env: ViewerEnv) {
         },
     )
 }
+
+@Composable
+internal fun BarButton(glyph: Int, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) = ChromeButton(glyph, description, onClick, modifier)

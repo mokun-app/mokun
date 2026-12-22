@@ -1,16 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pair_title">配对电脑</string>
     <string name="pair_scan_hint">在电脑上打开 Mokun 并显示配对码,然后用相机对准它。</string>
-    <string name="pair_type_hint">粘贴电脑上显示的配对链接。</string>
     <string name="pair_link_placeholder">mokun-companion://pair?…</string>
-    <string name="pair_continue">继续</string>
-    <string name="pair_scan_instead">改为扫描</string>
     <string name="pair_type_instead">改为输入链接</string>
     <string name="pair_link_unreadable">这不是 Mokun 配对链接。</string>
     <string name="pair_link_expired">此配对链接已过期。请在电脑上重新创建。</string>
-    <string name="pair_confirm_title">这是你的电脑吗?</string>
-    <string name="pair_confirm_body">请核对地址和指纹与电脑上显示的一致。</string>
     <string name="pair_confirm_action">配对</string>
     <string name="pair_working">正在配对…</string>
     <string name="pair_keystore_refused">无法在此手机上保存配对密钥,未添加任何内容。</string>
@@ -35,4 +29,11 @@
     <string name="scan_camera_allow">允许使用相机</string>
     <string name="scan_camera_refused">Mokun 的相机已关闭。你可以改为输入配对链接。</string>
     <string name="scan_type_link">输入链接</string>
+    <string name="pair_scan_qr">扫描配对二维码</string>
+    <string name="pair_link_header">配对链接</string>
+    <string name="pair_link_ok">Mokun 配对链接</string>
+    <string name="pair_address">地址</string>
+    <string name="pair_fingerprint">指纹</string>
+    <string name="pair_different_link">使用其他链接</string>
+    <string name="pair_footer">电脑上的 Mokun 应用会显示一次性配对码。几分钟后失效，且仅适用于一部手机。</string>
 </resources>

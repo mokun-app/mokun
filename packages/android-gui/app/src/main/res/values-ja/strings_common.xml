@@ -3,6 +3,8 @@
     <string name="action_archive">アーカイブ</string>
     <string name="action_back">戻る</string>
     <string name="action_done">完了</string>
+    <string name="action_close">閉じる</string>
+    <string name="action_share">共有</string>
     <string name="action_cancel">キャンセル</string>
     <string name="action_clear">消去</string>
     <string name="action_computers">コンピュータ</string>

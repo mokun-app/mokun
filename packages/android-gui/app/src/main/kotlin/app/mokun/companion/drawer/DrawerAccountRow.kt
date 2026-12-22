@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.mokun.client.store.SavedHost
 import app.mokun.companion.R
+import app.mokun.companion.hosts.friendlyName
 import app.mokun.design.components.MokunMenu
 import app.mokun.design.components.MokunMenuItem
 import app.mokun.design.icons.AppGlyphs
@@ -73,7 +74,7 @@ fun DrawerAccountRow(
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Space.s8),
             ) {
                 MokunIcon(AppGlyphs.Desktop, null, size = IconSize.large, tint = colors.inkSecondary)
-                Text(current.name, style = MokunText.chrome(TypeSize.body, FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(current.friendlyName(), style = MokunText.chrome(TypeSize.body, FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             HostMenu(menu, { menu = false }, current, hosts, onSelect, onAddComputer)
         }
@@ -88,7 +89,7 @@ private fun HostMenu(open: Boolean, onDismiss: () -> Unit, current: SavedHost, h
     MokunMenu(open, onDismiss) {
         hosts.forEach { host ->
             val chosen = host.id == current.id
-            MokunMenuItem(host.name, { onDismiss(); onSelect(host) }, glyph = AppGlyphs.Check.takeIf { chosen }, selected = chosen)
+            MokunMenuItem(host.friendlyName(), { onDismiss(); onSelect(host) }, glyph = AppGlyphs.Check.takeIf { chosen }, selected = chosen)
         }
         MokunMenuItem(stringResource(R.string.hosts_add), { onDismiss(); onAdd() }, glyph = AppGlyphs.Plus)
     }

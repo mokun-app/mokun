@@ -16,4 +16,12 @@
     <string name="settings_link_connecting">Verbindung wird hergestellt…</string>
     <string name="settings_link_not_connected">Nicht verbunden</string>
     <string name="settings_text_size_value">%1$d pt</string>
+    <string name="settings_voice">Sprachfunktionen</string>
+    <string name="voice_dictation">Diktieren</string>
+    <string name="voice_read_aloud">Vorlesen</string>
+    <string name="voice_none">Keine installiert</string>
+    <string name="voice_unavailable">Auf diesem Telefon nicht verfügbar</string>
+    <string name="voice_unreadable">Die Sprachen konnten nicht gelesen werden.</string>
+    <string name="voice_system">Spracheinstellungen dieses Telefons</string>
+    <string name="voice_footer">Erkennung und Stimmen laufen ohne Netzwerk auf diesem Telefon. Weitere Sprachen fügst du in den Systemeinstellungen hinzu.</string>
 </resources>

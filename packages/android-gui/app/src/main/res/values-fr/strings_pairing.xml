@@ -1,16 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pair_title">Associer un ordinateur</string>
     <string name="pair_scan_hint">Sur votre ordinateur, ouvrez Mokun, affichez le code d’association et pointez l’appareil photo dessus.</string>
-    <string name="pair_type_hint">Collez le lien d’association affiché par votre ordinateur.</string>
     <string name="pair_link_placeholder">mokun-companion://pair?…</string>
-    <string name="pair_continue">Continuer</string>
-    <string name="pair_scan_instead">Scanner à la place</string>
     <string name="pair_type_instead">Saisir le lien</string>
     <string name="pair_link_unreadable">Ce n’est pas un lien d’association Mokun.</string>
     <string name="pair_link_expired">Ce lien d’association a expiré. Créez-en un nouveau sur votre ordinateur.</string>
-    <string name="pair_confirm_title">Est-ce votre ordinateur ?</string>
-    <string name="pair_confirm_body">Vérifiez que l’adresse et l’empreinte correspondent à celles affichées par votre ordinateur.</string>
     <string name="pair_confirm_action">Associer</string>
     <string name="pair_working">Association…</string>
     <string name="pair_keystore_refused">La clé d’association n’a pas pu être enregistrée sur ce téléphone. Rien n’a été ajouté.</string>
@@ -35,4 +29,11 @@
     <string name="scan_camera_allow">Autoriser l’appareil photo</string>
     <string name="scan_camera_refused">L’appareil photo est désactivé pour Mokun. Vous pouvez saisir le lien d’association à la place.</string>
     <string name="scan_type_link">Saisir le lien</string>
+    <string name="pair_scan_qr">Scanner le QR d’association</string>
+    <string name="pair_link_header">Lien d’association</string>
+    <string name="pair_link_ok">Lien d’association Mokun</string>
+    <string name="pair_address">Adresse</string>
+    <string name="pair_fingerprint">Empreinte</string>
+    <string name="pair_different_link">Utiliser un autre lien</string>
+    <string name="pair_footer">L’app Mokun de ton ordinateur affiche un code d’association à usage unique. Il expire après quelques minutes et ne vaut que pour un téléphone.</string>
 </resources>
