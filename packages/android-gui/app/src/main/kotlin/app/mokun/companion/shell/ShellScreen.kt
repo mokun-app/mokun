@@ -57,13 +57,13 @@ private const val CARD_SHADOW_DP = 18f
 fun ShellScreen(host: HostHandle, hosts: List<SavedHost>, env: ShellEnv, modifier: Modifier = Modifier) {
     val shellVm = rememberShellViewModel(host)
     val drawerVm: DrawerViewModel = viewModel(key = "drawer-${host.host.id}", factory = viewModelFactory {
-        initializer { DrawerViewModel(host.chats, CodeCatalog(HostCaller.over(host.connection.actions)), host.connection.store.state) }
+        initializer { DrawerViewModel(host.chats, CodeCatalog(HostCaller.over(host.connection.actions)), host.connection.store.state, host.connection.state) }
     })
     val scope = rememberCoroutineScope()
     val reduced by rememberReducedMotion()
     val controller = remember(shellVm) { DrawerController(scope, shellVm.drawerOpen, { reduced }, shellVm::setDrawerOpen) }
     val shell = remember(host, shellVm) { ShellController(host, shellVm, env, controller::open, controller::close) }
-    LaunchedEffect(drawerVm) { drawerVm.refreshQuietly() }
+    LaunchedEffect(drawerVm, controller.isOpen) { if (controller.isOpen) drawerVm.refreshQuietly() }
     BoxWithConstraints(modifier.fillMaxSize().background(MokunTheme.colors.sidebarBackground)) {
         val wide = maxWidth >= WideBreakpoint
         val state = ShellState(host, hosts, shell, shellVm, drawerVm, env, wide, maxWidth >= InfoColumnBreakpoint)

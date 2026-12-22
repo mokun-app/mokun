@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import app.mokun.design.theme.MokunText
 import app.mokun.design.theme.MokunTheme
@@ -62,7 +63,7 @@ fun MokunTextField(
             ) {
                 leading?.invoke()
                 Box(Modifier.weight(1f).padding(vertical = Space.s10)) {
-                    if (value.isEmpty()) Text(placeholder, style = MokunText.chrome(TypeSize.body, color = colors.inkMuted), maxLines = 1)
+                    if (value.isEmpty()) Text(placeholder, style = MokunText.chrome(TypeSize.body, color = colors.inkMuted), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     inner()
                 }
                 trailing?.invoke()

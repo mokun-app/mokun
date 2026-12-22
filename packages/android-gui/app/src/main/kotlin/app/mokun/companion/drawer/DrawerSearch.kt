@@ -52,7 +52,7 @@ fun DrawerSearchField(text: String, onChange: (String) -> Unit, onSubmit: () -> 
         modifier = modifier.fillMaxWidth().padding(start = Space.s16, end = Space.s16, top = Space.s8, bottom = Space.s4),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = false),
         keyboardActions = KeyboardActions(onSearch = { onSubmit() }),
-        leading = { MokunIcon(AppGlyphs.Search, null, size = IconSize.toolbar, tint = colors.inkMuted) },
+        leading = { MokunIcon(AppGlyphs.Search, null, size = IconSize.large, tint = colors.inkMuted) },
         trailing = if (text.isEmpty()) {
             null
         } else {

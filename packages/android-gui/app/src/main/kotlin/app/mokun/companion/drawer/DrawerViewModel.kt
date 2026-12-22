@@ -2,6 +2,7 @@ package app.mokun.companion.drawer
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.mokun.client.connection.ConnectionState
 import app.mokun.client.wire.ChatProjectEntry
 import app.mokun.client.wire.CompanionState
 import app.mokun.client.wire.SessionActivity
@@ -26,8 +27,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
@@ -71,6 +75,7 @@ class DrawerViewModel(
     private val chats: ChatListRepository,
     private val code: CodeCatalog,
     chatState: StateFlow<CompanionState>,
+    link: StateFlow<ConnectionState>,
 ) : ViewModel() {
     val query = MutableStateFlow("")
     val scope = MutableStateFlow(SearchScope.All)
@@ -89,6 +94,11 @@ class DrawerViewModel(
     /** The search for the typed query, after a pause in typing; a new query or scope starts from nothing. */
     val search: StateFlow<SearchUi> = combine(query, scope, ::Pair).flatMapLatest { (text, scope) -> searchFlow(text.trim(), scope) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, SearchUi.Idle)
+
+    init {
+        // The computer can only name its repos once it answers, which is after the first frame of a cold start.
+        link.filter { it == ConnectionState.Connected }.onEach { code.refresh() }.launchIn(viewModelScope)
+    }
 
     fun refresh() {
         viewModelScope.launch {
