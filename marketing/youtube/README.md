@@ -8,6 +8,7 @@ node marketing/youtube/render.mjs crew --stills 0,8  # single frames at these be
 node marketing/youtube/render.mjs --check            # text against the safe area
 node marketing/youtube/render.mjs --serve            # live preview (?short=crew&safe)
 node marketing/youtube/channel.mjs                   # banner and profile picture → out/
+node marketing/youtube/thumbs.mjs                    # thumbnails, 2160×3840 → out/thumbs/
 node marketing/youtube/capture.mjs                   # app captures; needs the Tauri dev server on :1420
 node marketing/youtube/music-loops.mjs               # tempo, key and loop points of the pieces in music/
 ```
@@ -41,6 +42,7 @@ One piece per Short by Kevin MacLeod (incompetech.com), licensed under [CC BY 4.
 - **Safe area** x 48–888, y 288–1248 on 1080×1920, from Google's _Universal Video Ad Safe Zones_. `--check` lists what stays outside it.
 - **File** H.264 High, 60 fps, BT.709, faststart, AAC 48 kHz, −14 LUFS, at most −1 dBTP.
 - **Banner** 2560×1440, under 6 MB; name and line inside the centred 1544×423 that every device shows.
+- **Thumbnails** 9:16, under 50 MB, uploaded in YouTube Studio on a computer. They name the result in a few big words; everything lies in the 4:5 middle, because some previews are cut to it.
 - **Profile picture** 800×800, read as a circle, checked down to 24 px (`out/crops/`).
 
 ## Files

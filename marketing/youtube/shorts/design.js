@@ -39,7 +39,7 @@ const FILES = [
 ];
 
 /** The slide everybody has made, and what the four brand pieces turn it into. */
-function slide(parent, top) {
+export function slide(parent, top) {
   const node = el(parent, "card", { left: 60, top, width: 828, height: 466, overflow: "hidden" });
   node.innerHTML = `
     <div class="fill" data-part="ground" style="background:#17594f;transform-origin:12% 100%"></div>

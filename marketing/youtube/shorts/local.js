@@ -33,7 +33,7 @@ const SERVERS = [
 ];
 
 /** A laptop in ink lines: the lid, the deck, and the lid's second print. */
-const laptopSvg = (print, inside = "") =>
+export const laptopSvg = (print, inside = "") =>
   `<svg viewBox="0 0 700 500" width="700" height="500" style="overflow:visible;fill:none;stroke:${C.ink};stroke-width:7;stroke-linejoin:round;stroke-linecap:round">
     <path d="M78 26 q0 -20 20 -20 h504 q20 0 20 20 v380 h-544 z" transform="translate(16 16)" fill="${print}"/>
     <path pathLength="1" d="M78 406 V26 q0 -20 20 -20 h504 q20 0 20 20 v380" fill="${C.white}"/>

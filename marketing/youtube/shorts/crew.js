@@ -21,7 +21,7 @@ import {
 } from "../kit/kit.js";
 import { endCard } from "../kit/end.js";
 
-const HAND = "/marketing/mokun_website/assets/img/hand/sub-";
+export const HAND = "/marketing/mokun_website/assets/img/hand/sub-";
 // The names Mokun gives its sub-agents (packages/runtime/src/agent/sub-agent/name-generator.ts).
 const ALL = [
   "espresso",
@@ -49,7 +49,7 @@ const ALL = [
   "dalgona",
   "espressino"
 ];
-const CREW = [
+export const CREW = [
   ["cortado", "Cortado", "Compares quotes", 13.4],
   ["bombon", "Bombon", "Checks warranty", 14.4],
   ["latte", "Latte", "Looks up costs", 12.4],

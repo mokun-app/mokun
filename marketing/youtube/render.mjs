@@ -11,24 +11,11 @@ import { once } from "node:events";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ORDER } from "./order.js";
 import { serveRepo } from "./serve.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const outDir = join(here, "out");
-// In posting order: what everybody can use first, what developers look for last.
-const ORDER = [
-  "design",
-  "talk",
-  "whiteboard",
-  "receipts",
-  "build",
-  "connect",
-  "skills",
-  "monday",
-  "crew",
-  "local",
-  "code"
-];
 const FPS = 60;
 // The frame that stands for the Short in a grid: the hook, with everything in it up.
 const COVER = {

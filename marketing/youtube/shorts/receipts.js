@@ -26,7 +26,7 @@ import {
 } from "../kit/kit.js";
 import { endCard } from "../kit/end.js";
 
-const SHOPS = [
+export const SHOPS = [
   ["Book shop", "€23.90"],
   ["Rail ticket", "€49.00"],
   ["Desk lamp", "€34.50"],
@@ -37,7 +37,7 @@ const SHOPS = [
   ["Bistro", "€41.20"]
 ];
 // The rows and sums of the app's own receipts example (site-showcase.ts).
-const ROWS = [
+export const ROWS = [
   ["Work equipment", 6, "€318.40"],
   ["Books, teaching", 19, "€412.75"],
   ["Commute", 12, "€588.00"],

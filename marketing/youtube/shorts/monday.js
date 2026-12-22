@@ -38,7 +38,7 @@ const STOCK = [
 ];
 
 /** One flap of the clock: the old upper half folds down, the new lower half lands on it. */
-function flap(parent, x, from, to) {
+export function flap(parent, x, from, to) {
   const w = 208;
   const h = 280;
   const half = (digit, top) => {

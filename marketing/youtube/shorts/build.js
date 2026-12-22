@@ -31,7 +31,7 @@ const CHANGES = [
 ];
 
 /** The quiz as the class sees it. */
-function quiz(parent) {
+export function quiz(parent) {
   const window_ = el(parent, "card", {
     left: 0,
     top: 0,

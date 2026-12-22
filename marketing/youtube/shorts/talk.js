@@ -30,8 +30,11 @@ const STATES = [
 ];
 
 /** An oven glove seen from above, its cuff at the top. */
-const glove = (fill) =>
+export const glove = (fill) =>
   `<svg width="300" height="420" viewBox="0 0 300 420" style="position:absolute;left:-150px;top:-400px;overflow:visible" stroke="${C.ink}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"><path d="M70 40 H230 V190 Q262 236 250 306 Q236 396 150 400 Q58 398 52 304 Q50 270 60 240 Q18 250 8 214 Q2 186 34 168 Q62 156 70 130 Z" fill="${fill}"/><path d="M50 -900 H250 V54 H50 Z" fill="${C.coral}"/><path d="M50 0 H250 V54 H50 Z" fill="#fff"/><path d="M106 300 Q150 330 196 300 M112 252 Q150 276 190 252" fill="none" stroke-width="6"/></svg>`;
+
+/** The dough, standing on its middle. */
+export const DOUGH = `<svg width="820" height="400" viewBox="-410 -330 820 400" style="position:absolute;left:-410px;top:-330px;overflow:visible" stroke="${C.ink}" stroke-width="8" stroke-linejoin="round"><path d="M-330 18 Q-392 -60 -322 -140 Q-270 -236 -130 -240 Q0 -290 140 -238 Q290 -226 334 -128 Q386 -50 318 18 Q0 66 -330 18 Z" transform="translate(18 18)" fill="${C.ink}"/><path d="M-330 18 Q-392 -60 -322 -140 Q-270 -236 -130 -240 Q0 -290 140 -238 Q290 -226 334 -128 Q386 -50 318 18 Q0 66 -330 18 Z" fill="#f6dfb6"/><path d="M-250 -40 Q-214 -8 -160 -14 M182 -20 Q236 -20 262 -58" fill="none" stroke-width="6" stroke-linecap="round"/></svg>`;
 
 /** Bars that move with a voice; `loud` 0..1. */
 function voice(parent, count, { x, y, w, h, color }) {
@@ -86,7 +89,7 @@ export default {
       borderTop: `8px solid ${C.ink}`
     });
     const dough = el(first.layer, "abs", { left: 540, top: 1560, width: 0, height: 0 });
-    dough.innerHTML = `<svg width="820" height="400" viewBox="-410 -330 820 400" style="position:absolute;left:-410px;top:-330px;overflow:visible" stroke="${C.ink}" stroke-width="8" stroke-linejoin="round"><path d="M-330 18 Q-392 -60 -322 -140 Q-270 -236 -130 -240 Q0 -290 140 -238 Q290 -226 334 -128 Q386 -50 318 18 Q0 66 -330 18 Z" transform="translate(18 18)" fill="${C.ink}"/><path d="M-330 18 Q-392 -60 -322 -140 Q-270 -236 -130 -240 Q0 -290 140 -238 Q290 -226 334 -128 Q386 -50 318 18 Q0 66 -330 18 Z" fill="#f6dfb6"/><path d="M-250 -40 Q-214 -8 -160 -14 M182 -20 Q236 -20 262 -58" fill="none" stroke-width="6" stroke-linecap="round"/></svg>`;
+    dough.innerHTML = DOUGH;
     const hands = [-1, 1].map((side) => {
       const node = el(first.layer, "abs", { left: 0, top: 0, width: 0, height: 0 });
       node.innerHTML = `<div style="transform:scaleX(${side})">${glove(C.white)}</div>`;
