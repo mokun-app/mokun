@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -68,6 +70,18 @@ fun GroupPart(first: Boolean, last: Boolean, modifier: Modifier = Modifier, divi
         content()
         if (!last) GroupDivider(dividerStart)
     }
+}
+
+/** The rows of one group in a lazy list, sharing a card. */
+fun <T> LazyListScope.groupItems(items: List<T>, key: (T) -> Any, dividerStart: Dp = GroupTextInset, content: @Composable (T) -> Unit) {
+    itemsIndexed(items, key = { _, item -> key(item) }) { index, item ->
+        GroupPart(index == 0, index == items.lastIndex, dividerStart = dividerStart) { content(item) }
+    }
+}
+
+/** One lone row of a lazy list as a card of its own. */
+fun LazyListScope.groupItem(key: Any, content: @Composable () -> Unit) {
+    item(key = key) { GroupPart(first = true, last = true) { content() } }
 }
 
 /** The hairline between two rows of a group. */

@@ -23,4 +23,4 @@ fun ProjectBadge(icon: String?, color: String?, modifier: Modifier = Modifier, s
 }
 
 /** Fraction of the project colour the tile shows behind its glyph. @provenance design */
-private const val TILE_ALPHA = 0.16f
+private const val TILE_ALPHA = 0.15f

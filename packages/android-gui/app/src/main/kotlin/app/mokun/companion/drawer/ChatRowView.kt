@@ -1,6 +1,5 @@
 package app.mokun.companion.drawer
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,6 +27,7 @@ import app.mokun.companion.chats.ChatRowAction
 import app.mokun.companion.chats.ChatRowOrigin
 import app.mokun.companion.chats.ChatRowPolicy
 import app.mokun.companion.chats.updatedMillis
+import app.mokun.companion.projects.ProjectGlyph
 import app.mokun.design.components.MokunRow
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
@@ -113,7 +113,7 @@ private fun OriginSlot(session: SessionSummary, showsOrigin: Boolean, reservesGl
         showsOrigin && origin is ChatRowOrigin.Code ->
             MokunIcon(AppGlyphs.Code, stringResource(R.string.origin_code), size = DrawerMetrics.glyph, tint = colors.inkMuted)
         showsOrigin && origin is ChatRowOrigin.Project ->
-            MokunIcon(AppGlyphs.Folder, origin.name ?: stringResource(R.string.origin_project), size = DrawerMetrics.glyph, tint = colors.inkMuted)
+            ProjectGlyph(session.projectIcon, session.projectColor, size = DrawerMetrics.glyph)
         reservesGlyph -> Spacer(Modifier.size(DrawerMetrics.glyph))
         else -> Spacer(Modifier.width(Space.s0))
     }

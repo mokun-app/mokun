@@ -1,11 +1,12 @@
 package app.mokun.companion.projects
 
 import androidx.compose.runtime.Composable
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import app.mokun.companion.chats.ChatProjectGroup
 import app.mokun.companion.seam.HostHandle
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 /** The calls of one computer's chat runtime for projects, kept while the computer is on screen. */
 @Composable
@@ -28,4 +29,13 @@ fun NewProjectSheet(host: HostHandle, onDismiss: () -> Unit, onCreated: (String)
 
 private fun CoroutineScope.launchRefresh(host: HostHandle) {
     launch { host.chats.refresh() }
+}
+
+/** Brings an archived project back to the list; null when the computer does not offer it. */
+@Composable
+fun rememberProjectRestore(host: HostHandle): ((ChatProjectGroup) -> Unit)? {
+    val calls = rememberProjectCalls(host)
+    val scope = rememberCoroutineScope()
+    val runner = remember(host) { ProjectActionRunner(calls) { host.chats.refresh() } }
+    return { project: ChatProjectGroup -> scope.launch { runner.run(ProjectAction.Restore, project) }; Unit }.takeIf { calls.allows("updateChatProject") }
 }

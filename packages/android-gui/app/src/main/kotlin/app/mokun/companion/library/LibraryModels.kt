@@ -41,7 +41,8 @@ internal data class LibraryListing(val entries: List<LibraryEntry>, val projects
     fun projectName(id: String): String? = projects.firstOrNull { it.id == id }?.name
 }
 
-internal data class ProjectChip(val id: String, val name: String, val count: Int)
+/** A project's chip: the computer's name and how many files it holds, with the project's own icon and colour ids. */
+internal data class ProjectChip(val id: String, val name: String, val count: Int, val icon: String? = null, val color: String? = null)
 
 /** The page's pure rules: reading the reply, counting, filtering, and the chat a file is read through. */
 internal object LibraryLogic {

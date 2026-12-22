@@ -1,9 +1,5 @@
 package app.mokun.companion.navigation
 
-import app.mokun.client.wire.HostKind
-import app.mokun.client.wire.SessionSummary
-import app.mokun.companion.shell.ChatTarget
-import app.mokun.companion.share.ShareStorage
 import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +20,8 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import app.mokun.client.connection.ConnectionState
 import app.mokun.client.store.SavedHost
+import app.mokun.client.wire.HostKind
+import app.mokun.client.wire.SessionSummary
 import app.mokun.companion.R
 import app.mokun.companion.automations.AutomationsPage
 import app.mokun.companion.designs.DesignsPage
@@ -43,14 +41,15 @@ import app.mokun.companion.pairing.openAppSettings
 import app.mokun.companion.seam.HostHandle
 import app.mokun.companion.seam.ShellActions
 import app.mokun.companion.settings.SettingsScreen
+import app.mokun.companion.share.ShareStorage
+import app.mokun.companion.shell.ChatTarget
 import app.mokun.companion.shell.ConnectionBanner
 import app.mokun.companion.shell.HomeShellPolicy
+import app.mokun.companion.shell.ShellController
 import app.mokun.companion.shell.ShellEnv
 import app.mokun.companion.shell.ShellScreen
-import app.mokun.companion.shell.ShellController
-import app.mokun.companion.shell.rememberShellViewModel
 import app.mokun.companion.shell.StopAction
-import app.mokun.companion.shell.StopCopies
+import app.mokun.companion.shell.rememberShellViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** The deep link the activity was opened with, waiting to be taken once. */
@@ -182,11 +181,12 @@ private fun PageEntry(page: ShellPage, ui: HomeUi, nav: AppNavigator, env: AppEn
     val back = { nav.pop(); Unit }
     val shell: ShellActions = env.actionsFor(handle, rememberShellViewModel(handle), LocalContext.current)
     if (page == ShellPage.Settings) return SettingsScreen(handle, shell, back)
-    PageFrame(stringResource(pageTitle(page)), onBack = back) {
+    val bar = remember(page) { PageBarSlot() }
+    PageFrame(stringResource(pageTitle(page)), onBack = back, actions = { bar.content?.invoke() }) {
         when (page) {
             ShellPage.Settings -> Unit
             ShellPage.Archive -> app.mokun.companion.drawer.ArchivePage(handle, shell, back)
-            ShellPage.Automations -> AutomationsPage(handle, shell, back)
+            ShellPage.Automations -> AutomationsPage(handle, shell, back, bar = bar)
             ShellPage.Designs -> DesignsPage(handle, shell, back)
             ShellPage.Library -> LibraryPage(handle, shell, back)
         }

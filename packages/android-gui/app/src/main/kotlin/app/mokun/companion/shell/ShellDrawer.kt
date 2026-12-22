@@ -24,13 +24,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import app.mokun.client.connection.ConnectionState
 import app.mokun.client.store.SavedHost
 import app.mokun.client.wire.SessionSummary
 import app.mokun.companion.R
+import app.mokun.companion.chats.ChatProjectGroup
 import app.mokun.companion.chats.ChatRowAction
 import app.mokun.companion.drawer.ChatRowCallbacks
 import app.mokun.companion.drawer.DrawerAccountRow
@@ -74,9 +74,13 @@ interface DrawerHost {
 
     fun addComputer()
 
-    /** The page of one project, shown in the drawer under the back bar. */
+    /** The page of one project, with its own back bar. */
     @Composable
-    fun projectPage(id: String)
+    fun projectPage(id: String, onBack: () -> Unit)
+
+    /** Brings an archived project back; null when the computer does not offer it. */
+    @Composable
+    fun projectRestore(): ((ChatProjectGroup) -> Unit)?
 
     /** The sheet that makes a project; [onCreated] gets the new project's id. */
     @Composable
@@ -113,7 +117,7 @@ fun ShellDrawer(
     Column(modifier.fillMaxSize().background(MokunTheme.colors.sidebarBackground).statusBarsPadding()) {
         if (route == DrawerRoute.Root) {
             DrawerSearchField(query, { vm.query.value = it }, onSubmit = {})
-        } else {
+        } else if (route !is DrawerRoute.Project) {
             PageBar(pageTitle(route, ui), onBack = { host.setRoute(route.parent) })
         }
         Box(Modifier.weight(1f)) {
@@ -139,7 +143,7 @@ private fun pageTitle(route: DrawerRoute, ui: app.mokun.companion.drawer.DrawerU
     DrawerRoute.Projects -> stringResource(R.string.drawer_projects)
     DrawerRoute.ArchivedProjects -> stringResource(R.string.drawer_archived_projects)
     DrawerRoute.Code -> stringResource(R.string.drawer_code)
-    // The project's own page opens with its name.
+    // The project's own page draws its bar.
     is DrawerRoute.Project -> ""
     is DrawerRoute.CodeProject -> ui.repos.firstOrNull { it.projectId == route.id }?.name ?: stringResource(R.string.drawer_code)
 }
@@ -170,13 +174,13 @@ private fun DrawerPage(
             DrawerProjectsList(ui, refreshing, vm::refresh, open, { creating = true }, { host.setRoute(DrawerRoute.ArchivedProjects) })
             if (creating) host.newProjectSheet({ creating = false }) { creating = false; open(it) }
         }
-        DrawerRoute.ArchivedProjects -> DrawerArchivedProjects(ui, { host.setRoute(DrawerRoute.Project(it)) })
+        DrawerRoute.ArchivedProjects -> DrawerArchivedProjects(ui, { host.setRoute(DrawerRoute.Project(it)) }, onRestore = host.projectRestore())
         DrawerRoute.Code -> DrawerCodeList(ui, stringResource(R.string.host_noun_computer), refreshing, vm::refresh, { host.setRoute(DrawerRoute.CodeProject(it)) })
         is DrawerRoute.CodeProject -> {
             val repo = ui.repos.firstOrNull { it.projectId == route.id }
             DrawerRepoChats(ui, repo, currentId, { repo?.let { host.newCodeChat(CodeRepo(it.projectId, it.name)) } }, rows)
         }
-        is DrawerRoute.Project -> host.projectPage(route.id)
+        is DrawerRoute.Project -> host.projectPage(route.id) { host.setRoute(route.parent) }
     }
 }
 
@@ -195,16 +199,18 @@ private class RowHandler(
     }
 }
 
-/** The back bar of a drawer page. */
+/** The back bar of a drawer page; [trailing] stands at its end. */
 @Composable
-fun PageBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun PageBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifier, trailing: @Composable () -> Unit = {}) {
     val colors = MokunTheme.colors
-    Row(modifier.fillMaxWidth().heightIn(min = TouchTarget), verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier.size(TouchTarget).clickable(role = Role.Button, onClick = onBack),
-            contentAlignment = Alignment.Center,
-        ) { MokunIcon(AppGlyphs.CaretLeft, stringResource(R.string.action_back), size = IconSize.large, tint = colors.ink) }
-        Text(title, style = MokunText.chrome(TypeSize.callout, FontWeight.SemiBold, colors.ink), maxLines = 1)
-        Box(Modifier.padding(end = Space.s12))
+    Row(
+        modifier.fillMaxWidth().padding(horizontal = Space.s12, vertical = Space.s4).heightIn(min = TouchTarget),
+        Arrangement.spacedBy(Space.s8), Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(TouchTarget).clickable(role = Role.Button, onClick = onBack), contentAlignment = Alignment.Center) {
+            MokunIcon(AppGlyphs.CaretLeft, stringResource(R.string.action_back), size = IconSize.large, tint = colors.ink)
+        }
+        Text(title, Modifier.weight(1f), style = MokunText.chrome(TypeSize.heading, FontWeight.SemiBold, colors.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        trailing()
     }
 }

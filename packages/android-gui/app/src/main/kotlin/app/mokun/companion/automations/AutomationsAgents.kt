@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,6 +19,9 @@ import androidx.compose.ui.text.font.FontWeight
 import app.mokun.companion.R
 import app.mokun.design.components.ButtonLook
 import app.mokun.design.components.MokunButton
+import app.mokun.design.components.MokunSwitch
+import app.mokun.design.components.groupItem
+import app.mokun.design.components.groupItems
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
@@ -36,21 +36,21 @@ internal fun LazyListScope.agentsSection(ui: AutomationsUi, model: AutomationsVi
     sectionTitle("agents-title") { stringResource(R.string.automations_agents_header) }
     if (ui.agents.isEmpty()) {
         when (ui.agentsState) {
-            LoadState.Failed -> item(key = "agents-failed") { Message(stringResource(R.string.automations_agents_failed), retry = model::retryAgents) }
-            LoadState.Loaded -> item(key = "agents-empty") { Message(stringResource(R.string.automations_agents_empty, stringResource(R.string.host_noun_computer))) }
+            LoadState.Failed -> groupItem("agents-failed") { Message(stringResource(R.string.automations_agents_failed), retry = model::retryAgents) }
+            LoadState.Loaded -> groupItem("agents-empty") { Message(stringResource(R.string.automations_agents_empty, stringResource(R.string.host_noun_computer))) }
             LoadState.Loading -> Unit
         }
     }
-    items(ui.agents, key = { "agent-${it.agent.id}" }) { row -> AgentCard(row, busy = row.agent.id in ui.busy, model, open) }
+    groupItems(ui.agents, key = { "agent-${it.agent.id}" }, dividerStart = Space.s16) { row -> AgentCard(row, busy = row.agent.id in ui.busy, model, open) }
     // The first empty state carries this note already.
-    if (ui.runs.isNotEmpty() || ui.runsState == LoadState.Loading) item(key = "agents-note") { Column(Modifier.padding(horizontal = Space.s24, vertical = Space.s8)) { ConnectionNote() } }
+    if (ui.runs.isNotEmpty() || ui.runsState == LoadState.Loading) item(key = "agents-note") { ConnectionNote() }
 }
 
 @Composable
 private fun AgentCard(row: AgentRow, busy: Boolean, model: AutomationsViewModel, open: (String, String?) -> Unit) {
     val colors = MokunTheme.colors
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = Space.s16, vertical = Space.s6).cardLook().padding(Space.s16).testTag("Agent-${row.agent.name}"),
+        Modifier.fillMaxWidth().padding(Space.s16).testTag("Agent-${row.agent.name}"),
         verticalArrangement = Arrangement.spacedBy(Space.s8),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s8)) {
@@ -94,15 +94,9 @@ private fun ActiveSwitch(row: AgentRow, busy: Boolean, model: AutomationsViewMod
     val description = stringResource(R.string.automations_active_for, row.agent.title)
     Row(horizontalArrangement = Arrangement.spacedBy(Space.s8), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.automations_active), style = MokunText.chrome(TypeSize.caption, color = colors.inkSecondary))
-        Switch(
-            checked = !row.paused,
-            onCheckedChange = { model.setPaused(row, !it) },
-            enabled = !busy,
+        MokunSwitch(
+            on = !row.paused, enabled = !busy, onChange = { model.setPaused(row, !it) },
             modifier = Modifier.semantics { contentDescription = description }.testTag("Active-${row.agent.name}"),
-            colors = SwitchDefaults.colors(
-                checkedTrackColor = colors.accentFill, checkedThumbColor = colors.onAccent, uncheckedTrackColor = colors.chromeFill,
-                uncheckedThumbColor = colors.inkMuted, uncheckedBorderColor = colors.border,
-            ),
         )
     }
 }

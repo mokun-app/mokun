@@ -1,7 +1,10 @@
 package app.mokun.companion.drawer
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -14,7 +17,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import app.mokun.client.wire.SessionSummary
@@ -23,6 +29,7 @@ import app.mokun.companion.chats.ChatListLayout
 import app.mokun.companion.chats.ChatProjectGroup
 import app.mokun.companion.chats.CodeProject
 import app.mokun.companion.chats.ListScope
+import app.mokun.companion.projects.ProjectGlyph
 import app.mokun.design.components.MokunRow
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
@@ -30,6 +37,7 @@ import app.mokun.design.theme.MokunText
 import app.mokun.design.theme.MokunTheme
 import app.mokun.design.tokens.IconSize
 import app.mokun.design.tokens.Space
+import app.mokun.design.tokens.TouchTarget
 import app.mokun.design.tokens.TypeSize
 
 /** The drawer's projects page: every project (pinned first, then recent), New project, and a row to the archived ones. */
@@ -46,8 +54,8 @@ fun DrawerProjectsList(
 ) {
     PullToRefreshBox(isRefreshing = refreshing, onRefresh = onRefresh, modifier = modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize()) {
-            items(ui.projects, key = { it.id }) { project -> ProjectRow(project, showsChevron = true) { onOpen(project.id) } }
-            item(key = "new") { DrawerNavRow(stringResource(R.string.project_new), AppGlyphs.Plus, onNew) }
+            item(key = "new") { DrawerNavRow(stringResource(R.string.project_new), AppGlyphs.Plus, onNew, bottomGap = Space.s8) }
+            items(ui.projects, key = { it.id }) { project -> ProjectRow(project, showsChevron = true, trailing = null) { onOpen(project.id) } }
             if (ui.archivedProjects.isNotEmpty()) {
                 item(key = "archived") { DrawerFootRow(stringResource(R.string.drawer_archived_projects), onArchived) }
             }
@@ -55,22 +63,31 @@ fun DrawerProjectsList(
     }
 }
 
-/** The archived projects: each opens its page. */
+/** The archived projects: each opens its page, and "Restore" at its end brings it back to the list when [onRestore] is given. */
 @Composable
-fun DrawerArchivedProjects(ui: DrawerUi, onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
+fun DrawerArchivedProjects(ui: DrawerUi, onOpen: (String) -> Unit, modifier: Modifier = Modifier, onRestore: ((ChatProjectGroup) -> Unit)? = null) {
     LazyColumn(modifier.fillMaxSize()) {
-        items(ui.archivedProjects, key = { it.id }) { project -> ProjectRow(project, showsChevron = false) { onOpen(project.id) } }
+        items(ui.archivedProjects, key = { it.id }) { project ->
+            ProjectRow(project, showsChevron = false, trailing = onRestore?.let { restore -> { restore(project) } }) { onOpen(project.id) }
+        }
     }
 }
 
 @Composable
-private fun ProjectRow(project: ChatProjectGroup, showsChevron: Boolean, onClick: () -> Unit) {
+private fun ProjectRow(project: ChatProjectGroup, showsChevron: Boolean, trailing: (() -> Unit)?, onClick: () -> Unit) {
     val colors = MokunTheme.colors
     MokunRow(onClick = onClick, horizontalPadding = DrawerMetrics.inset, verticalPadding = Space.s16, spacing = DrawerMetrics.glyphSpacing) {
-        MokunIcon(AppGlyphs.Folder, null, size = DrawerMetrics.glyph, tint = colors.inkMuted)
+        Box(Modifier.size(DrawerMetrics.glyph), contentAlignment = Alignment.Center) { ProjectGlyph(project.icon, project.color, size = DrawerMetrics.glyph) }
         Text(project.name, Modifier.weight(1f), style = MokunText.chrome(DrawerMetrics.titleSize), maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (project.pinned) MokunIcon(AppGlyphs.Pin, stringResource(R.string.row_pinned), size = IconSize.caption, tint = colors.railInk)
         if (showsChevron) MokunIcon(AppGlyphs.CaretRight, null, size = IconSize.tiny, tint = colors.inkMuted)
+        if (trailing != null) {
+            Text(
+                stringResource(R.string.action_restore),
+                Modifier.heightIn(min = TouchTarget).clickable(role = Role.Button, onClick = trailing).wrapContentHeight(Alignment.CenterVertically),
+                style = MokunText.chrome(TypeSize.label, FontWeight.Medium),
+            )
+        }
     }
 }
 
@@ -108,7 +125,7 @@ private fun CodeRepoRow(repo: CodeProject, indicator: ActivityIndicator?, onClic
     val colors = MokunTheme.colors
     MokunRow(onClick = onClick, horizontalPadding = DrawerMetrics.inset, verticalPadding = Space.s16, spacing = Space.s10) {
         MokunIcon(AppGlyphs.Code, null, size = IconSize.large, tint = colors.inkMuted)
-        Text(repo.name, Modifier.weight(1f), style = MokunText.chrome(DrawerMetrics.titleSize), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(repo.name, Modifier.weight(1f, fill = false), style = MokunText.chrome(DrawerMetrics.titleSize), maxLines = 1, overflow = TextOverflow.Ellipsis)
         when {
             indicator != null -> ActivityBadge(indicator)
             repo.live -> RunningDot()

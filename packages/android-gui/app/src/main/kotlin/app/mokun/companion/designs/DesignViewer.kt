@@ -21,14 +21,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import app.mokun.companion.files.FullScreenDialog
 import app.mokun.client.connection.CompanionConnection
 import app.mokun.client.wire.HostKind
 import app.mokun.companion.R
-import app.mokun.companion.files.BarButton
+import app.mokun.companion.files.FullScreenDialog
 import app.mokun.companion.files.ViewerContentHost
 import app.mokun.companion.files.rememberChatFiles
 import app.mokun.design.components.ButtonLook
+import app.mokun.design.components.ChromeButton
 import app.mokun.design.components.EmptyState
 import app.mokun.design.components.MokunButton
 import app.mokun.design.icons.AppGlyphs
@@ -84,7 +84,7 @@ private fun PageView(
             title = design.name, zoomPages = true,
             trailing = {
                 if (pages.size > 1) PageMenu(page, pages, onPick)
-                BarButton(
+                ChromeButton(
                     UiActionTable.getValue("design.comment").rest.codePoint,
                     stringResource(R.string.designs_comments),
                     { showComments = true },
@@ -105,7 +105,7 @@ private fun PageView(
 private fun PageMenu(current: DesignPageRef, pages: List<DesignPageRef>, onPick: (DesignPageRef) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        BarButton(AppGlyphs.Designs, stringResource(R.string.designs_pages), { open = true }, Modifier.testTag("DesignPages"))
+        ChromeButton(AppGlyphs.Designs, stringResource(R.string.designs_pages), { open = true }, Modifier.testTag("DesignPages"))
         DropdownMenu(open, { open = false }) {
             for (page in pages) {
                 DropdownMenuItem(
@@ -125,7 +125,7 @@ private fun EmptyView(design: DesignSummary, ui: DesignsUi, model: DesignsViewMo
     val hostName = stringResource(if (hostKind == HostKind.Pc) R.string.composer_host_pc else R.string.composer_host_mac)
     androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
         androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            BarButton(AppGlyphs.CaretLeft, stringResource(R.string.action_back), onClose)
+            ChromeButton(AppGlyphs.CaretLeft, stringResource(R.string.action_back), onClose)
             Text(design.name, style = MokunText.chrome(TypeSize.callout, androidx.compose.ui.text.font.FontWeight.SemiBold), maxLines = 1)
         }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {

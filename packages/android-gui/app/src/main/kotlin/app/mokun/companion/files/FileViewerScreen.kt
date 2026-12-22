@@ -221,6 +221,3 @@ private fun SystemCard(model: FileViewerModel, env: ViewerEnv) {
         },
     )
 }
-
-@Composable
-internal fun BarButton(glyph: Int, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) = ChromeButton(glyph, description, onClick, modifier)

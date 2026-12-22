@@ -2,19 +2,16 @@ package app.mokun.companion.designs
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
-import app.mokun.design.tokens.TouchTarget
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
@@ -28,9 +25,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import app.mokun.companion.R
-import app.mokun.companion.files.BarButton
+import app.mokun.design.components.ChromeButton
 import app.mokun.design.components.MokunSheet
 import app.mokun.design.components.MokunTextField
 import app.mokun.design.icons.AppGlyphs
@@ -38,6 +37,7 @@ import app.mokun.design.theme.MokunText
 import app.mokun.design.theme.MokunTheme
 import app.mokun.design.tokens.IconSize
 import app.mokun.design.tokens.Space
+import app.mokun.design.tokens.TouchTarget
 import app.mokun.design.tokens.TypeSize
 
 /** The page's open comments, and a field to add one: saving it sends it to Mokun. */
@@ -75,7 +75,7 @@ private fun Composer(draft: String, onChange: (String) -> Unit, sending: Boolean
         if (sending) {
             CircularProgressIndicator(Modifier.padding(Space.s12).size(IconSize.large), strokeWidth = Space.s2, color = MokunTheme.colors.inkMuted)
         } else if (canSend) {
-            BarButton(AppGlyphs.CaretRight, stringResource(R.string.designs_send_to_mokun), onSend, Modifier.testTag("DesignCommentSend"))
+            ChromeButton(AppGlyphs.CaretRight, stringResource(R.string.designs_send_to_mokun), onSend, Modifier.testTag("DesignCommentSend"))
         }
     }
 }

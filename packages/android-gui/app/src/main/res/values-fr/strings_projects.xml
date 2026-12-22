@@ -11,7 +11,6 @@
     <string name="project_instructions">Instructions</string>
     <string name="project_knowledge">Connaissances</string>
     <string name="project_files_in_context">Fichiers dans le contexte</string>
-    <string name="project_chats">Récemment dans ce projet</string>
     <string name="project_delete">Supprimer le projet</string>
     <string name="project_delete_title">Supprimer le projet ?</string>
     <string name="project_delete_message">Cela supprime le projet et tous ses chats — fichiers compris.</string>
@@ -23,7 +22,6 @@
     <string name="project_dismiss">OK</string>
     <string name="project_instructions_set">Définies</string>
     <string name="project_instructions_loading">Chargement des instructions…</string>
-    <string name="project_chats_empty">Aucun chat pour l’instant</string>
     <string name="project_missing_title">Ce projet n’est plus sur votre ordinateur</string>
     <string name="project_missing_message">Il a été supprimé ou déplacé. Revenez à la liste pour voir vos projets.</string>
     <string name="project_no_answer">Votre ordinateur n’a pas répondu. Vérifiez la connexion et réessayez.</string>
@@ -63,4 +61,7 @@
     <string name="project_color_teal">Bleu sarcelle</string>
     <string name="project_color_sage">Sauge</string>
     <string name="project_color_slate">Ardoise</string>
+    <string name="project_restore">Restaurer le projet</string>
+    <string name="project_instructions_footer">Ajoutées à chaque chat de ce projet — comme les instructions de projet de Claude/ChatGPT.</string>
+    <string name="archive_empty_message">Les chats que vous archivez apparaissent ici.</string>
 </resources>

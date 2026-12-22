@@ -11,7 +11,6 @@
     <string name="project_instructions">指示</string>
     <string name="project_knowledge">ナレッジ</string>
     <string name="project_files_in_context">コンテキスト内のファイル</string>
-    <string name="project_chats">このプロジェクトで最近</string>
     <string name="project_delete">プロジェクトを削除</string>
     <string name="project_delete_title">プロジェクトを削除しますか？</string>
     <string name="project_delete_message">プロジェクトとその中のすべてのチャットが削除されます。ファイルも含まれます。</string>
@@ -23,7 +22,6 @@
     <string name="project_dismiss">OK</string>
     <string name="project_instructions_set">設定済み</string>
     <string name="project_instructions_loading">指示を読み込み中…</string>
-    <string name="project_chats_empty">チャットはまだありません</string>
     <string name="project_missing_title">このプロジェクトはコンピュータにありません</string>
     <string name="project_missing_message">削除または移動されました。一覧に戻してプロジェクトを確認してください。</string>
     <string name="project_no_answer">コンピュータから応答がありません。接続を確認して、もう一度お試しください。</string>
@@ -63,4 +61,7 @@
     <string name="project_color_teal">ティール</string>
     <string name="project_color_sage">セージ</string>
     <string name="project_color_slate">スレート</string>
+    <string name="project_restore">プロジェクトを復元</string>
+    <string name="project_instructions_footer">このプロジェクトのすべてのチャットに挿入されます。Claude/ChatGPT のプロジェクト指示と同様です。</string>
+    <string name="archive_empty_message">アーカイブしたチャットはここに表示されます。</string>
 </resources>

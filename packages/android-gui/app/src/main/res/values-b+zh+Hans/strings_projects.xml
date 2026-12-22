@@ -11,7 +11,6 @@
     <string name="project_instructions">指令</string>
     <string name="project_knowledge">知识</string>
     <string name="project_files_in_context">上下文中的文件</string>
-    <string name="project_chats">此项目中最近打开</string>
     <string name="project_delete">删除项目</string>
     <string name="project_delete_title">删除项目？</string>
     <string name="project_delete_message">这会移除该项目及其中的所有聊天——包括文件。</string>
@@ -23,7 +22,6 @@
     <string name="project_dismiss">好</string>
     <string name="project_instructions_set">已设置</string>
     <string name="project_instructions_loading">正在加载指令…</string>
-    <string name="project_chats_empty">暂无聊天</string>
     <string name="project_missing_title">此项目已不在你的电脑上</string>
     <string name="project_missing_message">它已在电脑上被删除或移动。返回列表查看你的项目。</string>
     <string name="project_no_answer">你的电脑没有响应。请检查连接后重试。</string>
@@ -63,4 +61,7 @@
     <string name="project_color_teal">青绿色</string>
     <string name="project_color_sage">鼠尾草绿</string>
     <string name="project_color_slate">石板灰</string>
+    <string name="project_restore">恢复项目</string>
+    <string name="project_instructions_footer">会注入此项目的每个聊天——类似 Claude/ChatGPT 的项目指令。</string>
+    <string name="archive_empty_message">你归档的聊天会显示在这里。</string>
 </resources>

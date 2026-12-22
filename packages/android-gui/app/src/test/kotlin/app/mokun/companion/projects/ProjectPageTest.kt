@@ -64,7 +64,7 @@ class ProjectPageTest {
     @Test
     fun `the project page in light, dark and at 200 percent`() {
         show(model())
-        compose.onNodeWithText("Atlas of the old town").assertIsDisplayed()
+        compose.onNodeWithText("New chat in Atlas of the old town").assertIsDisplayed()
         compose.onNodeWithText("Cafe stops", useUnmergedTree = true).assertIsDisplayed()
         shot("light")
     }
@@ -113,5 +113,6 @@ class ProjectPageTest {
         compose.onNodeWithText("Edit project").performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("ProjectEditSheet").assertIsDisplayed()
+        Shots.save(compose.onNodeWithTag("ProjectEditSheet"), "p7-project-edit")
     }
 }

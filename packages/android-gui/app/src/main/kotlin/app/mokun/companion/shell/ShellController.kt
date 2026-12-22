@@ -3,9 +3,11 @@ package app.mokun.companion.shell
 import androidx.compose.runtime.Composable
 import app.mokun.client.store.SavedHost
 import app.mokun.client.wire.SessionSummary
+import app.mokun.companion.chats.ChatProjectGroup
 import app.mokun.companion.navigation.ShellPage
 import app.mokun.companion.projects.NewProjectSheet
 import app.mokun.companion.projects.ProjectPage
+import app.mokun.companion.projects.rememberProjectRestore
 import app.mokun.companion.seam.HostHandle
 import app.mokun.companion.seam.ShellActions
 
@@ -87,7 +89,10 @@ class ShellController(
     override fun setRoute(route: DrawerRoute) = vm.setRoute(route)
 
     @Composable
-    override fun projectPage(id: String) = ProjectPage(hostHandle, id, this)
+    override fun projectPage(id: String, onBack: () -> Unit) = ProjectPage(hostHandle, id, this, onBack)
+
+    @Composable
+    override fun projectRestore(): ((ChatProjectGroup) -> Unit)? = rememberProjectRestore(hostHandle)
 
     @Composable
     override fun newProjectSheet(onDismiss: () -> Unit, onCreated: (String) -> Unit) = NewProjectSheet(hostHandle, onDismiss, onCreated)

@@ -25,12 +25,12 @@ object ProjectAppearance {
     )
 
     private val light = mapOf(
-        "amber" to 0xFFF08B42, "terracotta" to 0xFFCD6B54, "rose" to 0xFFC8677C, "plum" to 0xFF946CA9,
+        "amber" to 0xFFBD7A2E, "terracotta" to 0xFFCD6B54, "rose" to 0xFFC8677C, "plum" to 0xFF946CA9,
         "indigo" to 0xFF6776BD, "teal" to 0xFF3B948F, "sage" to 0xFF739A66, "slate" to 0xFF737B86,
     )
 
     private val dark = mapOf(
-        "amber" to 0xFFF7A066, "terracotta" to 0xFFE18E78, "rose" to 0xFFDF8FA0, "plum" to 0xFFB992CE,
+        "amber" to 0xFFE29252, "terracotta" to 0xFFE18E78, "rose" to 0xFFDF8FA0, "plum" to 0xFFB992CE,
         "indigo" to 0xFF909FDC, "teal" to 0xFF67BDB4, "sage" to 0xFF95BE85, "slate" to 0xFF9EA8B4,
     )
 

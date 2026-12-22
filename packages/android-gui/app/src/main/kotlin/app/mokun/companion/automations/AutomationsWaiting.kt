@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -22,7 +21,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import app.mokun.companion.R
 import app.mokun.design.components.ButtonLook
+import app.mokun.design.components.GroupFooter
 import app.mokun.design.components.MokunButton
+import app.mokun.design.components.groupItems
 import app.mokun.design.theme.MokunText
 import app.mokun.design.theme.MokunTheme
 import app.mokun.design.tokens.Space
@@ -33,23 +34,17 @@ import app.mokun.design.tokens.TypeSize
 internal fun LazyListScope.waitingSection(ui: AutomationsUi, model: AutomationsViewModel, open: (String, String?) -> Unit) {
     if (ui.waiting.isEmpty()) return
     sectionTitle("waiting-title") { stringResource(R.string.automations_waiting_header) }
-    items(ui.waiting, key = { "waiting-${it.sessionId}" }) { item ->
+    groupItems(ui.waiting, key = { "waiting-${it.sessionId}" }, dividerStart = Space.s16) { item ->
         WaitingCard(item, busy = item.sessionId in ui.busy, model, open)
     }
-    item(key = "waiting-footer") {
-        Text(
-            stringResource(R.string.automations_waiting_footer),
-            Modifier.padding(horizontal = Space.s24, vertical = Space.s8),
-            style = MokunText.chrome(TypeSize.badge, color = MokunTheme.colors.inkMuted),
-        )
-    }
+    item(key = "waiting-footer") { GroupFooter(stringResource(R.string.automations_waiting_footer)) }
 }
 
 @Composable
 private fun WaitingCard(item: AgentWaiting, busy: Boolean, model: AutomationsViewModel, open: (String, String?) -> Unit) {
     val colors = MokunTheme.colors
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = Space.s16, vertical = Space.s6).cardLook().padding(Space.s16).testTag("Waiting-${item.sessionId}"),
+        Modifier.fillMaxWidth().padding(Space.s16).testTag("Waiting-${item.sessionId}"),
         verticalArrangement = Arrangement.spacedBy(Space.s8),
     ) {
         Column(Modifier.fillMaxWidth().heightIn(min = TouchTarget).clickable(role = Role.Button) { open(item.sessionId, item.title) }) {

@@ -23,4 +23,5 @@
     <string name="library_cat_images">图片</string>
     <string name="library_cat_web_pages">网页</string>
     <string name="library_cat_other">其他</string>
+    <string name="library_show_all_projects">显示所有项目</string>
 </resources>

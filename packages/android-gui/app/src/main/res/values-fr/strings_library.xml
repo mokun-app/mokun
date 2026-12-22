@@ -23,4 +23,5 @@
     <string name="library_cat_images">Images</string>
     <string name="library_cat_web_pages">Pages web</string>
     <string name="library_cat_other">Autres</string>
+    <string name="library_show_all_projects">Afficher tous les projets</string>
 </resources>

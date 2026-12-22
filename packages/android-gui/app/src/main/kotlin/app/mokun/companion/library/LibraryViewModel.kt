@@ -2,6 +2,7 @@ package app.mokun.companion.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.mokun.client.wire.ChatProjectEntry
 import app.mokun.client.wire.SessionSummary
 import app.mokun.companion.projects.HostLine
 import app.mokun.companion.projects.HostResult
@@ -40,7 +41,11 @@ internal data class LibraryUi(
 }
 
 /** The Library page's state: the listing from the computer, the filters, and the rows they leave. */
-internal class LibraryViewModel(private val line: HostLine, sessions: StateFlow<List<SessionSummary>>) : ViewModel() {
+internal class LibraryViewModel(
+    private val line: HostLine,
+    sessions: StateFlow<List<SessionSummary>>,
+    catalog: StateFlow<List<ChatProjectEntry>?> = MutableStateFlow(null),
+) : ViewModel() {
     private data class Filters(
         val query: String = "",
         val kind: ProjectFilesFilter = ProjectFilesFilter.ALL,
@@ -54,7 +59,7 @@ internal class LibraryViewModel(private val line: HostLine, sessions: StateFlow<
     private val filters = MutableStateFlow(Filters())
     private var running: Job? = null
 
-    val ui: StateFlow<LibraryUi> = combine(load, filters, sessions) { loaded, chosen, chats -> build(loaded, chosen, chats) }
+    val ui: StateFlow<LibraryUi> = combine(load, filters, sessions, catalog) { loaded, chosen, chats, projects -> build(loaded, chosen, chats, projects) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), LibraryUi())
 
     init {
@@ -79,7 +84,7 @@ internal class LibraryViewModel(private val line: HostLine, sessions: StateFlow<
 
     fun pickProject(id: String?) = filters.update { it.copy(projectId = if (it.projectId == id) null else id) }
 
-    private fun build(loaded: Load, chosen: Filters, chats: List<SessionSummary>): LibraryUi {
+    private fun build(loaded: Load, chosen: Filters, chats: List<SessionSummary>, projects: List<ChatProjectEntry>?): LibraryUi {
         val listing = loaded.listing
         val all = listing?.entries.orEmpty()
         val scoped = chosen.projectId?.let { id -> all.filter { it.projectId == id } } ?: all
@@ -91,7 +96,9 @@ internal class LibraryViewModel(private val line: HostLine, sessions: StateFlow<
             query = chosen.query, kind = chosen.kind, category = chosen.category, projectId = chosen.projectId,
             kindChips = ProjectFilesFilter.visible(counts, chosen.kind).map { it to (counts[it] ?: 0) },
             categories = LibraryLogic.categories(scoped),
-            projectChips = LibraryLogic.projectChips(all, listing?.projects.orEmpty(), chosen.projectId),
+            projectChips = LibraryLogic.projectChips(all, listing?.projects.orEmpty(), chosen.projectId).map { chip ->
+                projects?.firstOrNull { it.id == chip.id }?.let { chip.copy(icon = it.icon, color = it.color) } ?: chip
+            },
             rows = rows,
         )
     }

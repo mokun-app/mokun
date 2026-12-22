@@ -23,4 +23,5 @@
     <string name="library_cat_images">画像</string>
     <string name="library_cat_web_pages">Web ページ</string>
     <string name="library_cat_other">その他</string>
+    <string name="library_show_all_projects">すべてのプロジェクトを表示</string>
 </resources>

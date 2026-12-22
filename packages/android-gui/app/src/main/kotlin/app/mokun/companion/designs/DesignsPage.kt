@@ -7,14 +7,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -43,6 +41,7 @@ import app.mokun.companion.seam.HostHandle
 import app.mokun.companion.seam.ShellActions
 import app.mokun.design.components.ButtonLook
 import app.mokun.design.components.EmptyState
+import app.mokun.design.components.GroupPart
 import app.mokun.design.components.MokunButton
 import app.mokun.design.components.MokunRow
 import app.mokun.design.icons.AppGlyphs
@@ -80,11 +79,13 @@ internal fun DesignsContent(ui: DesignsUi, model: DesignsViewModel, hostName: St
             )
             ui.designs.isEmpty() -> EmptyState(stringResource(R.string.designs_empty), AppGlyphs.Designs, Modifier.align(Alignment.Center), stringResource(R.string.designs_empty_message, hostName))
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(top = Space.s8)) {
-                items(ui.designs, key = { it.id }) { DesignRow(it, ui, model, onOpen) }
+                itemsIndexed(ui.designs, key = { _, design -> design.id }) { index, design ->
+                    GroupPart(index == 0, index == ui.designs.lastIndex, dividerStart = ThumbnailTextInset) { DesignRow(design, ui, model, onOpen) }
+                }
                 item(key = "footer") {
                     Text(
                         stringResource(R.string.designs_footer, hostName),
-                        Modifier.padding(horizontal = Space.s20, vertical = Space.s12).navigationBarsPadding(),
+                        Modifier.padding(horizontal = Space.s40, vertical = Space.s8).navigationBarsPadding(),
                         style = MokunText.chrome(TypeSize.caption, color = MokunTheme.colors.inkMuted),
                     )
                 }
@@ -97,7 +98,7 @@ internal fun DesignsContent(ui: DesignsUi, model: DesignsViewModel, hostName: St
 private fun DesignRow(design: DesignSummary, ui: DesignsUi, model: DesignsViewModel, onOpen: (DesignSummary) -> Unit) {
     LaunchedEffect(design.id) { model.load(design) }
     val first = ui.pages(design).firstOrNull()
-    MokunRow(onClick = { onOpen(design) }, Modifier.testTag("DesignRow"), spacing = Space.s12) {
+    MokunRow(onClick = { onOpen(design) }, Modifier.testTag("DesignRow"), horizontalPadding = Space.s20, verticalPadding = Space.s10, spacing = Space.s12) {
         Thumbnail(first, model)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.s2)) {
             Text(design.name, style = MokunText.chrome(TypeSize.body, FontWeight.Medium), maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -107,6 +108,11 @@ private fun DesignRow(design: DesignSummary, ui: DesignsUi, model: DesignsViewMo
     }
 }
 
+private val ThumbnailWidth = 80.dp
+
+/** Where a row's text starts: the card's inset, the thumbnail and the gap; the dividers start there too. */
+private val ThumbnailTextInset = Space.s20 + ThumbnailWidth + Space.s12
+
 /** A page's picture, asked of the computer when it first shows; a quiet frame until it arrives or when there is none. */
 @Composable
 private fun Thumbnail(page: DesignPageRef?, model: DesignsViewModel) {
@@ -114,9 +120,9 @@ private fun Thumbnail(page: DesignPageRef?, model: DesignsViewModel) {
     LaunchedEffect(page?.pictureKey) { picture = page?.let { model.picture(it) } }
     val colors = MokunTheme.colors
     val shape = RoundedCornerShape(Radius.row)
-    Box(Modifier.size(80.dp, 56.dp).clip(shape).background(colors.sidebarBackground).border(Space.s1, colors.borderSoft, shape), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(ThumbnailWidth, 56.dp).clip(shape).background(colors.sidebarBackground).border(Space.s1, colors.borderSoft, shape), contentAlignment = Alignment.Center) {
         val shown = picture
         if (shown != null) Image(shown.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        else MokunIcon(AppGlyphs.Designs, null, size = IconSize.large, tint = colors.inkMuted)
+        else MokunIcon(AppGlyphs.Image, null, size = IconSize.large, tint = colors.inkMuted)
     }
 }
