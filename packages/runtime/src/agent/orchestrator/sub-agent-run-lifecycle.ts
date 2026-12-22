@@ -32,6 +32,8 @@ export interface SubAgentEntry {
   resultSeen: boolean;
   /** Set when the run serves on a model other than the chat's; unset = the role gateway. */
   pick?: SubAgentModelPick;
+  /** Runs it waited for in its endpoint's lane before starting; unset = it started at once. */
+  queuedBehind?: number;
 }
 
 /** Where a run's lifecycle events go: the orchestrator that owns the sub-agents. */
@@ -96,7 +98,8 @@ export function settleRun(
   const formatted = formatRunReport(
     entry.session,
     { ...result, filesWritten: [...written] },
-    entry.pick
+    entry.pick,
+    entry.queuedBehind
   );
   const callResult: SubAgentCallResult = carried
     ? {

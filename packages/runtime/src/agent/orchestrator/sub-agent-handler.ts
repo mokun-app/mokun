@@ -429,7 +429,7 @@ export class SubAgentHandler {
     detachParentAbort: () => void
   ): Promise<{ result: SubAgentRunResult; written: Set<string> }> {
     const { state } = entry.session;
-    const releaseSlot = await this.acquireRunSlot(signal, this.gatewayOf(entry));
+    const releaseSlot = await this.acquireRunSlot(entry, signal);
     try {
       if (!releaseSlot) {
         return {
@@ -476,9 +476,10 @@ export class SubAgentHandler {
 
   /** The slot's release; null when the run was cancelled while it waited (no slot is held then). */
   private async acquireRunSlot(
-    signal: AbortSignal,
-    gateway: ProviderGateway | OpenAICompatibleGateway
+    entry: SubAgentEntry,
+    signal: AbortSignal
   ): Promise<(() => void) | null> {
+    const gateway = this.gatewayOf(entry);
     const url = gateway.getEndpointUrl?.() ?? "";
     const key = url ? servingEndpointKey(url) : "";
     let lane = this.runLanes.get(key);
@@ -488,6 +489,9 @@ export class SubAgentHandler {
     }
     const slots = lane;
     const limit = await endpointDecodeWidth(HOSTED_SUB_AGENT_WIDTH, gateway);
+    const ahead = slots.runsAhead(limit);
+    if (ahead > 0) entry.queuedBehind = ahead;
+    else delete entry.queuedBehind;
     return (await slots.acquire(limit, signal)) ? () => slots.release() : null;
   }
 

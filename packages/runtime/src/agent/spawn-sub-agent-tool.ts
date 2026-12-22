@@ -83,6 +83,23 @@ function modelCatalog(models: readonly SubAgentModelChoice[]): string {
   );
 }
 
+const SERIAL_LANE_NOTE =
+  "\n\nThis session's server decodes one request at a time: sub-agents run one after another here, not side by side, and each re-reads its whole brief from scratch. " +
+  "Several sub-agents therefore take several times as long as one. Spawn several only when the work splits into independent parts that are each worth that time; otherwise do it yourself or hand it to a single sub-agent.";
+
+/**
+ * The sub-agent card for a session whose server runs one request at a time
+ * (resolved once at session start; the card then stays byte-stable). Every
+ * other tool, and the card of any other server, passes through unchanged.
+ */
+export function withSerialLaneNote(tools: readonly ToolDescriptor[]): ToolDescriptor[] {
+  return tools.map((tool) =>
+    tool.name === "spawn_subagent"
+      ? { ...tool, description: `${tool.description ?? ""}${SERIAL_LANE_NOTE}` }
+      : tool
+  );
+}
+
 /**
  * `spawn_subagent` and `subagent_task` — pass both or neither to the tool
  * surface. `definitions` (project / user / imported agent files) are read

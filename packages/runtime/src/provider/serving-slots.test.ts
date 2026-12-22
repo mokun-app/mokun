@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   capToServingSlots,
@@ -6,6 +6,7 @@ import {
   parseLlamaCppTotalSlots,
   resolveModelServingSlots,
   servingLane,
+  sharesSerialLane,
   servingLocality
 } from "./serving-slots.js";
 
@@ -91,14 +92,42 @@ describe("resolveModelServingSlots", () => {
 
 describe("servingLane", () => {
   it("gates a local server with one slot or an unknown count, never a remote or multi-slot one", () => {
-    expect(servingLane({ locality: "local", slots: 1 })).toEqual({ warn: true, gated: true });
-    expect(servingLane({ locality: "local", slots: null })).toEqual({ warn: true, gated: true });
-    expect(servingLane({ locality: "local", slots: 4 })).toEqual({ warn: false, gated: false });
-    expect(servingLane({ locality: "remote", slots: null })).toEqual({ warn: false, gated: false });
-    expect(servingLane({ locality: "unknown", slots: null })).toEqual({
-      warn: false,
-      gated: false
-    });
+    const lane = (gated: boolean) => ({ warn: gated, gated });
+    expect(servingLane({ locality: "local", slots: 1 })).toEqual(lane(true));
+    expect(servingLane({ locality: "local", slots: null })).toEqual(lane(true));
+    expect(servingLane({ locality: "local", slots: 4 })).toEqual(lane(false));
+    expect(servingLane({ locality: "remote", slots: null })).toEqual(lane(false));
+    expect(servingLane({ locality: "unknown", slots: null })).toEqual(lane(false));
+  });
+});
+
+describe("sharesSerialLane", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const gateway = (url: string): Parameters<typeof sharesSerialLane>[0] => ({
+    getEndpointUrl: () => url,
+    getProviderIdentity: () => "custom",
+    getProbeHeaders: () => ({})
+  });
+
+  it("is true only for the same one-slot local endpoint", async () => {
+    clearServingSlotsCache();
+    vi.stubGlobal("fetch", props({ total_slots: 1 }));
+    const chat = gateway("http://127.0.0.1:18080/v1");
+    expect(await sharesSerialLane(chat, gateway("http://127.0.0.1:18080/v1"))).toBe(true);
+    expect(await sharesSerialLane(chat, gateway("http://127.0.0.1:18081/v1"))).toBe(false);
+  });
+
+  it("is false when the server reports several slots or says nothing", async () => {
+    clearServingSlotsCache();
+    vi.stubGlobal("fetch", props({ total_slots: 4 }));
+    const chat = gateway("http://127.0.0.1:18090/v1");
+    expect(await sharesSerialLane(chat, chat)).toBe(false);
+    clearServingSlotsCache();
+    vi.stubGlobal("fetch", props({}));
+    expect(await sharesSerialLane(chat, chat)).toBe(false);
   });
 });
 

@@ -10,6 +10,8 @@ import type { ToolDescriptor } from "../sub-agent/types.js";
 import { endpointDecodeWidth } from "../../provider/serving-slots.js";
 import type { SubAgentModelChoice } from "../sub-agent/sub-agent-model-pick.js";
 import { SubAgentHandler } from "./sub-agent-handler.js";
+import { queuedText } from "./sub-agent-run-report.js";
+import { RunSlots } from "./sub-agent-run-slots.js";
 
 type Request = { model: string; messages: ProviderMessage[] };
 
@@ -585,6 +587,27 @@ describe("SubAgentHandler run-slot limit follows the endpoint's decode slots", (
     const hosted = { url: "https://api.example.com/v1", provider: "openai" };
     expect(await limitOn(hosted, slots(1), 3)).toBe(3);
     expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("sub-agent lane wait", () => {
+  it("counts the runs a new run waits for", async () => {
+    const slots = new RunSlots();
+    const open = new AbortController().signal;
+    expect(slots.runsAhead(1)).toBe(0);
+    await slots.acquire(1, open);
+    expect(slots.runsAhead(1)).toBe(1);
+    void slots.acquire(1, open);
+    expect(slots.runsAhead(1)).toBe(2);
+    expect(slots.runsAhead(4)).toBe(0);
+  });
+
+  it("names the wait in the report header only when there was one", () => {
+    expect(queuedText(undefined)).toBe("");
+    expect(queuedText(1)).toBe(
+      ", started after 1 earlier sub-agent run on the same endpoint finished"
+    );
+    expect(queuedText(2)).toContain("2 earlier sub-agent runs");
   });
 });
 

@@ -1,10 +1,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AgentController } from "./agent-controller.js";
 import { AgentStore } from "./agent-store.js";
+import { createSubAgentToolDescriptors } from "./spawn-sub-agent-tool.js";
+import { clearServingSlotsCache } from "../provider/serving-slots.js";
 import type { ChatCompletionChunk } from "../provider/openai-compatible-gateway.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
@@ -267,6 +269,69 @@ describe("AgentController default deferred code tools", () => {
     expect(await wire()).toEqual(cold);
     internalsOf(controller).toolSurface.resetForSession();
     expect(await wire()).toContain("notebook_edit");
+  });
+});
+
+describe("AgentController sub-agent card on a one-slot server", () => {
+  const SLOT_NOTE = "decodes one request at a time";
+  const subAgentTools = createSubAgentToolDescriptors();
+
+  function build(url: string) {
+    const gateway = {
+      getEndpointUrl: () => url,
+      getProviderIdentity: () => "custom",
+      getProbeHeaders: () => ({})
+    };
+    const controller = new AgentController(new AgentStore({ activeModel: "test" }), {
+      gateway: gateway as any,
+      selectionStore: {} as any,
+      workspaceRoot: testWorkspaceRoot,
+      getWorkspaceSummary: () => "root: /tmp/mokun-test\nproject: code",
+      docsyncManager: {} as any,
+      executeBuiltinTool: async () => "",
+      subAgentTools
+    });
+    const card = async (): Promise<string> => {
+      const { routerTools } = await internalsOf(controller).prepareTools("fix the failing test");
+      const spawn = routerTools.find((t) => t.name === "spawn_subagent") as
+        { description?: string } | undefined;
+      return spawn?.description ?? "";
+    };
+    return { controller, card };
+  }
+
+  const serve = (body: unknown): void => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify(body)))
+    );
+  };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    clearServingSlotsCache();
+  });
+
+  it("tells the model sub-agents queue, and keeps the card when the server changes mid-session", async () => {
+    clearServingSlotsCache();
+    serve({ total_slots: 1 });
+    const { controller, card } = build("http://127.0.0.1:18101/v1");
+    const first = await card();
+    expect(first).toContain(SLOT_NOTE);
+    clearServingSlotsCache();
+    serve({ total_slots: 4 });
+    expect(await card()).toBe(first);
+    internalsOf(controller).toolSurface.resetForSession();
+    expect(await card()).not.toContain(SLOT_NOTE);
+  });
+
+  it("leaves the card alone when the server does not answer or has several slots", async () => {
+    clearServingSlotsCache();
+    serve({});
+    expect(await build("http://127.0.0.1:18102/v1").card()).not.toContain(SLOT_NOTE);
+    clearServingSlotsCache();
+    serve({ total_slots: 3 });
+    expect(await build("http://127.0.0.1:18103/v1").card()).not.toContain(SLOT_NOTE);
   });
 });
 

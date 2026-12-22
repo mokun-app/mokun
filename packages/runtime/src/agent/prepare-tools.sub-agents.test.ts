@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createSubAgentToolDescriptors } from "./spawn-sub-agent-tool.js";
+import { createSubAgentToolDescriptors, withSerialLaneNote } from "./spawn-sub-agent-tool.js";
 import { CHAT_SURFACE_SENTINEL, prepareControllerTools } from "./prepare-tools.js";
 
 function ctx(overrides: Record<string, unknown> = {}) {
@@ -65,6 +65,17 @@ describe("spawn_subagent card", () => {
     expect(spawn?.description).toContain("a skill tells you to");
     expect(spawn?.description).toContain('agent_type "explore"');
     expect(spawn?.description).toContain("Otherwise do the work yourself");
+  });
+});
+
+describe("withSerialLaneNote", () => {
+  it("adds the queue sentence to the spawn card only", () => {
+    const base = createSubAgentToolDescriptors();
+    const [spawn, task] = withSerialLaneNote(base);
+    expect(spawn?.description).toContain("one request at a time");
+    expect(spawn?.description?.startsWith(base[0]?.description ?? "?")).toBe(true);
+    expect(task).toBe(base[1]);
+    expect(base[0]?.description).not.toContain("one request at a time");
   });
 });
 

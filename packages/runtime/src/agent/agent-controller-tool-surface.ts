@@ -32,6 +32,8 @@ import {
   type ToolDiagnostics
 } from "./prepare-tools.js";
 import { buildFrozenWireToolSpecs } from "./wire-tool-specs.js";
+import { sharesSerialLane } from "../provider/serving-slots.js";
+import { withSerialLaneNote } from "./spawn-sub-agent-tool.js";
 import { readCodeSessionFacts, resolveCodeDeferredToolNames } from "./code-surface-policy.js";
 import { CHAT_SURFACE_SENTINEL } from "./prepare-tools-shared.js";
 import { matchDeclaredMcpServersToPool } from "../skills/skill-tool-vocabulary.js";
@@ -127,6 +129,13 @@ export class ControllerToolSurface {
   /** Memory / manifest facts read at the session's first prepare: the project tools never follow a later switch. */
   private sessionChatProjectFacts: ChatProjectFacts | undefined;
   private sessionBrowserChromeEngine: boolean | undefined;
+  /**
+   * Whether sub-agents would queue one at a time behind this chat on its own
+   * one-slot server, latched at the first prepare: it adds a sentence to the
+   * `spawn_subagent` card, so it must not follow a later probe (KV). An
+   * unanswered probe latches false. Cleared on session switch.
+   */
+  private sessionSerialSubAgents: boolean | undefined;
 
   constructor(
     private readonly deps: AgentControllerDeps,
@@ -345,6 +354,7 @@ export class ControllerToolSurface {
     this.sessionToolProfile = undefined;
     this.sessionBrowserDeveloperMode = undefined;
     this.sessionBrowserChromeEngine = undefined;
+    this.sessionSerialSubAgents = undefined;
   }
 
   /**
@@ -423,6 +433,14 @@ export class ControllerToolSurface {
     if (this.sessionBrowserChromeEngine === undefined && this.deps.getBrowserChromeEngine) {
       this.sessionBrowserChromeEngine = await this.deps.getBrowserChromeEngine();
     }
+    if (this.sessionSerialSubAgents === undefined) {
+      this.sessionSerialSubAgents = this.deps.subAgentTools
+        ? await sharesSerialLane(
+            this.deps.gateway,
+            this.deps.gatewayForRole?.("subagent") ?? this.deps.gateway
+          )
+        : false;
+    }
     const chatSurface = workspaceSummary.includes(CHAT_SURFACE_SENTINEL);
     this.sessionDeferred ??= await this.resolveSessionDeferred(chatSurface);
     const deferredToolNames = this.sessionDeferred;
@@ -435,7 +453,10 @@ export class ControllerToolSurface {
       pinnedMcpToolNames: this.deps.pinnedMcpToolNames,
       clientToolProfile: this.sessionToolProfile,
       taskEnabledMcpServers: this.taskEnabledMcpServers,
-      subAgentTools: this.deps.subAgentTools,
+      subAgentTools:
+        this.deps.subAgentTools && this.sessionSerialSubAgents
+          ? withSerialLaneNote(this.deps.subAgentTools)
+          : this.deps.subAgentTools,
       browserDeveloperMode: this.sessionBrowserDeveloperMode,
       browserChromeEngine: this.sessionBrowserChromeEngine,
       mcpConfiguredServerNames: this.deps.mcpConfiguredServerNames,

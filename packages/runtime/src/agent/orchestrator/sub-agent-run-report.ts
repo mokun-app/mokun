@@ -56,7 +56,8 @@ export function plain(output: string): SubAgentCallResult {
 export function formatRunReport(
   session: SubAgentSession,
   result: SubAgentRunResult,
-  pick?: SubAgentModelPick
+  pick?: SubAgentModelPick,
+  queuedBehind?: number
 ): { text: string; outcome: SubAgentResultOutcome } {
   const { id, name, type } = session.state;
   const body =
@@ -79,7 +80,7 @@ export function formatRunReport(
   const written =
     result.filesWritten.length > 0 ? `\nFiles written: ${result.filesWritten.join(", ")}` : "";
   return {
-    text: `${header} id: ${id}, type: ${type}${servedOnText(pick)}${written}\n\n${capped || "(no report text)"}`,
+    text: `${header} id: ${id}, type: ${type}${servedOnText(pick)}${queuedText(queuedBehind)}${written}\n\n${capped || "(no report text)"}`,
     outcome
   };
 }
@@ -97,6 +98,12 @@ export function servedOnText(pick: SubAgentModelPick | undefined): string {
         ? ", the chat's own provider"
         : ", not the chat's provider";
   return `, model: ${pick.model} (${pick.providerLabel ?? pick.provider}${where})`;
+}
+
+/** A run that waited for its endpoint's lane says so: its wall time includes the wait. */
+export function queuedText(queuedBehind: number | undefined): string {
+  if (!queuedBehind) return "";
+  return `, started after ${queuedBehind} earlier sub-agent run${queuedBehind === 1 ? "" : "s"} on the same endpoint finished`;
 }
 
 export function unknownAgentMessage(idOrName: string): string {

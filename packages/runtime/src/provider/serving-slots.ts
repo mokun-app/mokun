@@ -141,18 +141,50 @@ export function capToServingSlots(requested: number, serving: ModelServingSlots)
   return requested;
 }
 
-/** {@link capToServingSlots} for the endpoint behind `gateway` (no endpoint URL → `requested`). */
-export async function endpointDecodeWidth(
-  requested: number,
-  gateway: Pick<ProviderGateway, "getEndpointUrl" | "getProviderIdentity" | "getProbeHeaders">
-): Promise<number> {
-  const limit = Math.max(1, requested);
+type EndpointGateway = Pick<
+  ProviderGateway,
+  "getEndpointUrl" | "getProviderIdentity" | "getProbeHeaders"
+>;
+
+/** Where `gateway` is served and its slot count; null when it has no endpoint URL. */
+export async function resolveGatewayServing(
+  gateway: EndpointGateway
+): Promise<ModelServingSlots | null> {
   const baseUrl = gateway.getEndpointUrl?.() ?? "";
-  if (!baseUrl) return limit;
-  const serving = await resolveModelServingSlots({
+  if (!baseUrl) return null;
+  return resolveModelServingSlots({
     provider: gateway.getProviderIdentity?.() ?? "",
     baseUrl,
     apiKey: (gateway.getProbeHeaders?.().authorization ?? "").replace(/^Bearer\s+/i, "")
   });
-  return capToServingSlots(limit, serving);
+}
+
+/** {@link capToServingSlots} for the endpoint behind `gateway` (no endpoint URL → `requested`). */
+export async function endpointDecodeWidth(
+  requested: number,
+  gateway: EndpointGateway
+): Promise<number> {
+  const limit = Math.max(1, requested);
+  const serving = await resolveGatewayServing(gateway);
+  return serving ? capToServingSlots(limit, serving) : limit;
+}
+
+/**
+ * Whether `runner` is served on the very endpoint of `host` and that
+ * endpoint's server reports one slot: work handed to `runner` then queues
+ * behind `host`'s own requests, one at a time. A server that does not answer,
+ * or a different endpoint, is not serial.
+ */
+export async function sharesSerialLane(
+  host: EndpointGateway,
+  runner: EndpointGateway
+): Promise<boolean> {
+  const hostUrl = host.getEndpointUrl?.() ?? "";
+  const runnerUrl = runner.getEndpointUrl?.() ?? "";
+  if (!hostUrl || !runnerUrl || servingEndpointKey(hostUrl) !== servingEndpointKey(runnerUrl)) {
+    return false;
+  }
+  const serving = await resolveGatewayServing(runner);
+  // Only a reported single slot counts: an unanswered probe is gated for runs but proves nothing here.
+  return serving?.locality === "local" && serving.slots === 1;
 }

@@ -7,6 +7,11 @@ export class RunSlots {
   private active = 0;
   private readonly waiters: Array<() => void> = [];
 
+  /** Runs that must finish before a run asking for a slot now can start (0 = it starts at once). */
+  runsAhead(limit: number): number {
+    return Math.max(0, this.active + this.waiters.length - limit + 1);
+  }
+
   /** False when the run was cancelled while it waited: no slot is held then. */
   async acquire(limit: number, signal: AbortSignal): Promise<boolean> {
     while (this.active >= limit) {
