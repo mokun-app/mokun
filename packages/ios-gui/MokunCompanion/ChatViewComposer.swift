@@ -167,18 +167,21 @@ extension ChatView {
         }
     }
 
-    /// Whether the Mac serves a voice and this phone can recognize speech, with the Mac connected; a
-    /// draft has no chat on the Mac to talk in yet.
+    /// Whether the Mac serves a voice and this phone can recognize speech, with the Mac connected.
     private var canTalk: Bool {
-        draft == nil && TalkAvailability.canTalk(status: speech.status, connected: api.status == .connected)
+        !sendingDraft && TalkAvailability.canTalk(status: speech.status, connected: api.status == .connected)
     }
 
     private var talkButton: some View {
         ComposerTalkButton(side: composerButtonSide) {
             Haptics.tap()
             voice.stop()
-            Task { await talk.start(api: api, speech: speech, sessionId: session.id) }
+            if let draft { talkInDraft(draft) } else { startTalk() }
         }
+    }
+
+    func startTalk() {
+        Task { await talk.start(api: api, speech: speech, sessionId: session.id) }
     }
 
     // MARK: - Approval mode (per chat; runtime `approvalMode`)

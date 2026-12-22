@@ -90,6 +90,7 @@ internal class ComposerModel(
             canSubmit = submit,
             editing = misc.editing != null,
             uploading = misc.uploads > 0,
+            sending = misc.sending,
             chips = held,
             queue = QueueRow.of(own?.composerQueue.orEmpty(), misc.steering),
             notice = misc.notice,
@@ -111,6 +112,11 @@ internal class ComposerModel(
 
     /** The whole field text while words are being dictated into it. */
     fun dictated(text: String) = state.setText(text)
+
+    /** Hands [open] the id of the chat to talk in; a draft's chat is made first. */
+    fun talk(open: (String) -> Unit) {
+        scope.launch { (link.sessionId ?: send.openDraft())?.let(open) }
+    }
 
     /** Send, or the edit of a message when one is open. */
     fun submit() {

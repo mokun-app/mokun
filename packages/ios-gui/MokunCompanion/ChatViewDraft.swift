@@ -26,9 +26,27 @@ extension ChatView {
         }
     }
 
+    /// Talk mode needs a chat on the Mac: it is created without a message and talk starts in it.
+    func talkInDraft(_ draft: DraftChat) {
+        guard !sendingDraft else { return }
+        sendingDraft = true
+        composerNotice = nil
+        Task {
+            if let created = await createdSession(for: draft) {
+                shell.adoptToTalk(created)
+            } else {
+                Haptics.warning()
+                composerNotice = Self.draftNotCreated
+            }
+            sendingDraft = false
+        }
+    }
+
+    private static var draftNotCreated: String { String(localized: "Could not start the chat. Check the connection and try again.") }
+
     private func sendDraft(_ draft: DraftChat, text: String, typed: String, servers: [String]) async {
         guard let created = await createdSession(for: draft) else {
-            restoreDraft(typed, notice: String(localized: "Could not start the chat. Check the connection and try again."))
+            restoreDraft(typed, notice: Self.draftNotCreated)
             return
         }
         switch await uploadDraftAttachments(to: created) {

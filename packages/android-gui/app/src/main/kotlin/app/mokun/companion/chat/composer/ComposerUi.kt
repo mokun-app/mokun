@@ -29,6 +29,7 @@ internal data class ComposerUi(
     val canSubmit: Boolean = false,
     val editing: Boolean = false,
     val uploading: Boolean = false,
+    val sending: Boolean = false,
     val chips: List<AttachmentChip> = emptyList(),
     val queue: List<QueueRow> = emptyList(),
     val notice: ComposerNotice? = null,

@@ -133,6 +133,6 @@ public sealed interface TalkEvent {
 
 /** Whether talk mode can start from here. */
 public object TalkAvailability {
-    public fun canTalk(connected: Boolean, chatExists: Boolean, composerEmpty: Boolean, recognizerOnDevice: Boolean): Boolean =
-        connected && chatExists && composerEmpty && recognizerOnDevice
+    public fun canTalk(connected: Boolean, composerEmpty: Boolean, recognizerOnDevice: Boolean): Boolean =
+        connected && composerEmpty && recognizerOnDevice
 }

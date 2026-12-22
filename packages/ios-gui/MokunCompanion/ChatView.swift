@@ -237,8 +237,12 @@ struct ChatView: View {
             cachedTodos = cached?.todos ?? []
             await api.openSession(session.id)
             await api.refreshThinkingMode()
-            await speech.refreshStatus(api: api)
+            if shell.takeTalk(session.id) { startTalk() }
             applyPendingShareIfNeeded()
+        }
+        // Which voices the Mac serves decides whether the composer offers talk mode.
+        .task(id: api.status == .connected) {
+            if api.status == .connected { await speech.refreshStatus(api: api) }
         }
         .onChange(of: photoItems) { _, items in
             guard !items.isEmpty else { return }

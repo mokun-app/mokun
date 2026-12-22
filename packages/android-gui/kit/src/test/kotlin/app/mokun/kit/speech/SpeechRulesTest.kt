@@ -140,10 +140,9 @@ class SpeechRulesTest {
 class TalkAvailabilityTest {
     @Test
     fun everyConditionIsNeeded() {
-        assertTrue(TalkAvailability.canTalk(connected = true, chatExists = true, composerEmpty = true, recognizerOnDevice = true))
-        assertFalse(TalkAvailability.canTalk(connected = false, chatExists = true, composerEmpty = true, recognizerOnDevice = true))
-        assertFalse(TalkAvailability.canTalk(connected = true, chatExists = false, composerEmpty = true, recognizerOnDevice = true))
-        assertFalse(TalkAvailability.canTalk(connected = true, chatExists = true, composerEmpty = false, recognizerOnDevice = true))
-        assertFalse(TalkAvailability.canTalk(connected = true, chatExists = true, composerEmpty = true, recognizerOnDevice = false))
+        assertTrue(TalkAvailability.canTalk(connected = true, composerEmpty = true, recognizerOnDevice = true))
+        assertFalse(TalkAvailability.canTalk(connected = false, composerEmpty = true, recognizerOnDevice = true))
+        assertFalse(TalkAvailability.canTalk(connected = true, composerEmpty = false, recognizerOnDevice = true))
+        assertFalse(TalkAvailability.canTalk(connected = true, composerEmpty = true, recognizerOnDevice = false))
     }
 }

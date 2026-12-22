@@ -142,6 +142,22 @@ class SendFlowTest {
     }
 
     @Test
+    fun `talking in a draft makes its chat without a message`() = blocking {
+        ChatRig(sessionId = null, draft = DraftSpec()).use { rig ->
+            rig.gateway.onAction("createSession") { GatewayReply.Ok(buildJsonObject { put("sessionId", "made-1") }) }
+            val model = rig.composer()
+            var adopted: SessionSummary? = null
+            var talkIn: String? = null
+            model.adopt = { adopted = it }
+            model.talk { talkIn = it }
+            eventually("talking") { talkIn != null }
+            assertEquals("made-1", talkIn)
+            assertEquals("made-1", adopted?.id)
+            assertTrue(rig.gateway.actionsNamed("sendMessage").isEmpty())
+        }
+    }
+
+    @Test
     fun `a draft chat is created, its files uploaded and the message sent in that order, then adopted`() = blocking {
         ChatRig(sessionId = null, draft = DraftSpec()).use { rig ->
             rig.gateway.onAction("createSession") { GatewayReply.Ok(buildJsonObject { put("sessionId", "made-1") }) }

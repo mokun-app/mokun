@@ -36,6 +36,18 @@ final class CompanionChatShellTests: XCTestCase {
 
     // MARK: - Draft chat
 
+    @MainActor
+    func testAChatMadeToTalkInStartsTalkOnceAndOnlyThere() throws {
+        let made = try XCTUnwrap(rows(#"[{"id":"made"}]"#).first)
+        let shell = ChatShellModel()
+        shell.showToTalk(made)
+        XCTAssertEqual(shell.target.viewId, ChatTarget.chat(made).viewId)
+        XCTAssertTrue(shell.takeTalk(in: "made"))
+        XCTAssertFalse(shell.takeTalk(in: "made"))
+        shell.showToTalk(made)
+        XCTAssertFalse(shell.takeTalk(in: "other"))
+    }
+
     func testTheProjectPickerOffersLiveChatProjectsOnly() throws {
         let archived = ChatProjectGroup(
             id: "old", name: "Old", sessions: [], workspaceRoot: "/p/old", icon: nil, color: nil, archived: true)

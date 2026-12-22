@@ -86,14 +86,39 @@ internal class SendFlow(
         return null
     }
 
+    /** The draft's chat on the computer, with what was picked for it; one made by an earlier try is used again. */
+    private suspend fun makeChat(draft: DraftSpec): MadeChat {
+        val sessionId = state.createdSessionId.value ?: link.calls.createSession(draft) ?: return MadeChat.Refused(ComposerNotice.DraftNotCreated)
+        state.createdSessionId.value = sessionId
+        link.display(sessionId)
+        return applyDraftChoices(sessionId)?.let(MadeChat::Refused) ?: MadeChat.Ready(sessionId)
+    }
+
+    /** Makes the draft's chat before any message, for talk mode; null (with a notice) when that did not work. */
+    suspend fun openDraft(): String? {
+        val draft = link.draft ?: return null
+        if (state.sending.value) return null
+        state.sending.value = true
+        try {
+            return when (val made = makeChat(draft)) {
+                is MadeChat.Refused -> null.also {
+                    haptics.tryEmit(Haptic.Warning)
+                    state.post(made.notice)
+                }
+                is MadeChat.Ready -> made.id.also { finishDraft(it, draft) }
+            }
+        } finally {
+            state.sending.value = false
+        }
+    }
+
     suspend fun deliverDraft(plan: SendPlan) {
         try {
             val draft = link.draft ?: return
-            val sessionId = state.createdSessionId.value ?: link.calls.createSession(draft)
-            if (sessionId == null) return restoreDraft(plan, ComposerNotice.DraftNotCreated)
-            state.createdSessionId.value = sessionId
-            link.display(sessionId)
-            applyDraftChoices(sessionId)?.let { return restoreDraft(plan, it) }
+            val sessionId = when (val made = makeChat(draft)) {
+                is MadeChat.Refused -> return restoreDraft(plan, made.notice)
+                is MadeChat.Ready -> made.id
+            }
             val ids = when (val up = attachments.uploadHeld(sessionId)) {
                 is UploadResult.Failed -> return restoreDraft(plan, up.notice)
                 is UploadResult.Uploaded -> up.ids
@@ -185,6 +210,12 @@ internal class SendFlow(
         projectIcon = draft.project?.icon,
         projectColor = draft.project?.color,
     )
+}
+
+private sealed interface MadeChat {
+    data class Ready(val id: String) : MadeChat
+
+    data class Refused(val notice: ComposerNotice) : MadeChat
 }
 
 internal fun noticeOf(rejected: SendResult.Rejected): ComposerNotice = rejected.reason?.let(ComposerNotice::HostSaid) ?: when (rejected.code) {

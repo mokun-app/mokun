@@ -160,6 +160,8 @@ struct ChatShellView: View {
             openDrawer: { setDrawer(true) },
             present: { shell.sheet = $0 },
             adopt: { shell.show(.chat($0)) },
+            adoptToTalk: { shell.showToTalk($0) },
+            takeTalk: { shell.takeTalk(in: $0) },
             retargetDraft: { retarget($0, carry: $1) },
             takeCarry: { shell.takeCarry(for: $0) },
             picker: DraftPickerLayout.make(projects: api.projects, code: codeCatalog.reply),

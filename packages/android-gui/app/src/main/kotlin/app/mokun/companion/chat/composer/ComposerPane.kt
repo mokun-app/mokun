@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -42,6 +43,7 @@ import app.mokun.companion.speech.TalkButton
 import app.mokun.companion.speech.TalkModeScreen
 import app.mokun.companion.speech.rememberCanTalk
 import app.mokun.companion.speech.rememberDictation
+import app.mokun.companion.speech.talkSessionId
 import app.mokun.design.components.MokunDialog
 import app.mokun.design.haptics.LocalHaptics
 import app.mokun.design.tokens.Space
@@ -97,15 +99,19 @@ fun ComposerPane(chat: ChatHandle, shell: ShellActions, modifier: Modifier = Mod
     var showPlus by rememberSaveable { mutableStateOf(false) }
     if (chat.target is ChatTarget.Draft) ShareIntoDraft(model)
     val dictation = key(model) { rememberDictation(model.state.text(), model::dictated) }
-    var talking by rememberSaveable { mutableStateOf(false) }
-    val canTalk = rememberCanTalk(chat, model.state.text().isEmpty() && ui.chips.isEmpty() && !ui.generating && !ui.editing)
-    if (talking) FullScreenDialog({ talking = false }) { TalkModeScreen(chat, shell) { talking = false } }
+    var talkIn by rememberSaveable { mutableStateOf<String?>(null) }
+    val canTalk = rememberCanTalk(chat, model.state.text().isEmpty() && ui.chips.isEmpty() && !ui.generating && !ui.sending && !ui.editing)
+    if (talkIn != null && talkIn == chat.talkSessionId()) {
+        FullScreenDialog({ talkIn = null }) { TalkModeScreen(chat, shell) { talkIn = null } }
+        // The conversation belongs to this stay in the chat: coming back later does not reopen it.
+        DisposableEffect(talkIn) { onDispose { talkIn = null } }
+    }
     Column(modifier) {
         WaitingMessages(chat, ui.hostKind) { model.append(it) }
         dictation?.let { DictationNotice(it) }
         ComposerContent(ui, model, onPlus = { model.openPlus(); showPlus = true }) {
             dictation?.let { DictationButton(it) }
-            if (canTalk && dictation?.state?.active != true) TalkButton({ talking = true })
+            if (canTalk && dictation?.state?.active != true) TalkButton({ model.talk { talkIn = it } })
         }
     }
     if (showPlus) {

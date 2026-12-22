@@ -64,8 +64,8 @@ internal class ChatTalkHost(private val chat: ChatHandle, private val sessionId:
 internal fun ChatHandle.talkSessionId(): String? = (target as? ChatTarget.Chat)?.session?.id
 
 /**
- * Whether the composer offers the talk button: the computer answers, the chat exists, the field is empty and
- * the phone has a recognizer that runs on the device. The button is never drawn dead.
+ * Whether the composer offers the talk button: the computer answers, the field is empty and the
+ * phone has a recognizer that runs on the device. The button is never drawn dead.
  */
 @Composable
 internal fun rememberCanTalk(chat: ChatHandle, composerEmpty: Boolean): Boolean {
@@ -74,7 +74,6 @@ internal fun rememberCanTalk(chat: ChatHandle, composerEmpty: Boolean): Boolean 
     val recognizer = remember(context) { OnDeviceRecognizer(context).isAvailable() }
     return TalkAvailability.canTalk(
         connected = connection is ConnectionState.Connected,
-        chatExists = chat.talkSessionId() != null,
         composerEmpty = composerEmpty,
         recognizerOnDevice = recognizer,
     )
