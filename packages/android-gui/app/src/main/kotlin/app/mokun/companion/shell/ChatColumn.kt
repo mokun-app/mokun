@@ -12,11 +12,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.onSizeChanged
@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.mokun.companion.browser.BrowserPage
+import app.mokun.companion.browser.BrowserTarget
 import app.mokun.companion.seam.ChatHandle
 import app.mokun.design.theme.MokunTheme
 import app.mokun.design.tokens.Space
@@ -45,7 +46,7 @@ internal fun ChatColumn(state: ShellState, showsMenuButton: Boolean) {
     val dialogs = remember { ChatDialogState() }
     state.shell.showRename = { dialogs.rename = true }
     state.shell.showInfoRequest = { dialogs.info = true }
-    state.shell.showBrowserRequest = { dialogs.browser = true }
+    state.shell.showBrowserRequest = { dialogs.browser = it }
     val density = LocalDensity.current
     var headerPx by remember { mutableStateOf(0) }
     val inset = with(density) { headerPx.toDp() }
@@ -55,7 +56,7 @@ internal fun ChatColumn(state: ShellState, showsMenuButton: Boolean) {
             if (state.infoColumn && dialogs.info) Box(Modifier.width(InfoColumnWidth).padding(top = inset)) { InfoHost(chat, state.shell) { dialogs.info = false } }
         }
         FloatingHeader(state, target, showsMenuButton, Modifier.onSizeChanged { headerPx = it.height })
-        if (dialogs.browser) BrowserPage(chat, state.shell, { dialogs.browser = false })
+        dialogs.browser?.let { BrowserPage(chat, it, { dialogs.browser = null }) }
     }
     if (!state.infoColumn && dialogs.info) InfoSheetHost(chat, state.shell) { dialogs.info = false }
     ChatDialogs(dialogs, target, pending, state.vm)
@@ -85,5 +86,5 @@ private fun stopAction(state: ShellState, action: StopAction) = when (action) {
 class ChatDialogState {
     var rename by mutableStateOf(false)
     var info by mutableStateOf(false)
-    var browser by mutableStateOf(false)
+    var browser by mutableStateOf<BrowserTarget?>(null)
 }

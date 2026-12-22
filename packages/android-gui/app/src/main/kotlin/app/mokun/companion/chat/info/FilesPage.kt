@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -30,6 +31,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import app.mokun.companion.R
+import app.mokun.companion.automations.RunAge
 import app.mokun.companion.library.LibraryGlyphs
 import app.mokun.design.components.ButtonLook
 import app.mokun.design.components.EmptyState
@@ -70,7 +72,7 @@ private fun FileRow(file: ChatFile, inProject: Boolean, onOpen: () -> Unit) {
         file.kind?.let { stringResource(if (it == FileKind.SkillOutput) R.string.info_file_skill_output else R.string.info_file_upload) },
         originText(file.origin),
         file.size?.let { Formatter.formatShortFileSize(context, it) },
-        file.modifiedAtMs?.let { InfoFormat.age(context, it, System.currentTimeMillis()) },
+        file.modifiedAtMs?.let { RunAge.ago(it, System.currentTimeMillis(), LocalConfiguration.current.locales[0], abbreviated = true) },
     ).joinToString(" · ")
     val marks = listOfNotNull(
         if (file.isKept) stringResource(if (inProject) R.string.info_file_in_project else R.string.info_file_in_library) else null,

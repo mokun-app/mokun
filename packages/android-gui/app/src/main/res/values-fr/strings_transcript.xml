@@ -5,6 +5,7 @@
     <string name="tr_cancel">Annuler</string>
     <string name="tr_checked">Vérifié</string>
     <string name="tr_checked_in_browser">Vérifié dans le navigateur</string>
+    <string name="tr_show_in_browser">Afficher dans le panneau du navigateur</string>
     <string name="tr_code_copy">Copier le code</string>
     <string name="tr_compacting">Compactage du contexte…</string>
     <string name="tr_continue">Continuer</string>

@@ -25,9 +25,9 @@ class BrowserFrameTest {
         val state = read.state!!
         assertEquals(true, state.canGoBack)
         assertEquals(390.0, state.viewportWidth)
-        assertEquals(1, state.tabCount)
+        assertEquals(1, state.tabs.size)
         assertTrue(state.activeTabCrashed)
-        assertEquals("net::ERR_FAILED", state.loadError)
+        assertEquals("net::ERR_FAILED", state.loadError?.message)
         assertTrue(state.userDriving)
     }
 
@@ -51,6 +51,6 @@ class BrowserFrameTest {
     fun `a state missing every field is quiet, and a loading blank page is not blank`() {
         assertEquals(BrowserPaneState(), BrowserPaneState.of(kotlinx.serialization.json.JsonObject(emptyMap())))
         assertEquals(false, BrowserPaneState(loading = true).isBlank)
-        assertEquals(false, BrowserPaneState(loadError = "x").isBlank)
+        assertEquals(false, BrowserPaneState(loadError = BrowserLoadError("u", "x", null)).isBlank)
     }
 }

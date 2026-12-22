@@ -3,6 +3,7 @@ package app.mokun.companion.shell
 import androidx.compose.runtime.Composable
 import app.mokun.client.store.SavedHost
 import app.mokun.client.wire.SessionSummary
+import app.mokun.companion.browser.BrowserTarget
 import app.mokun.companion.chats.ChatProjectGroup
 import app.mokun.companion.navigation.ShellPage
 import app.mokun.companion.projects.NewProjectSheet
@@ -37,11 +38,9 @@ class ShellController(
     private val openDrawerAction: () -> Unit,
     private val closeDrawerAction: () -> Unit,
 ) : ShellActions, DrawerHost, HeaderActions {
-    var infoOpen = false
-    var browserOpen = false
     var showRename: () -> Unit = {}
     var showInfoRequest: () -> Unit = {}
-    var showBrowserRequest: () -> Unit = {}
+    var showBrowserRequest: (BrowserTarget) -> Unit = {}
 
     override val currentSessionId: String? get() = (vm.target.value as? ChatTarget.Chat)?.session?.id
 
@@ -99,7 +98,9 @@ class ShellController(
 
     override fun showInfo() = showInfoRequest()
 
-    override fun showBrowser() = showBrowserRequest()
+    override fun showBrowser() = showBrowser(BrowserTarget())
+
+    override fun showBrowser(target: BrowserTarget) = showBrowserRequest(target)
 
     override fun rename() = showRename()
 

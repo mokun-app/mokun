@@ -1,16 +1,17 @@
 package app.mokun.companion.seam
 
-import app.mokun.kit.outbox.OutboxQueue
-import app.mokun.companion.graph.HostKeeping
 import androidx.compose.runtime.Immutable
 import app.mokun.client.connection.CompanionConnection
 import app.mokun.client.store.SavedHost
 import app.mokun.client.wire.SessionSummary
+import app.mokun.companion.browser.BrowserTarget
 import app.mokun.companion.chats.ChatListRepository
+import app.mokun.companion.graph.HostKeeping
 import app.mokun.companion.navigation.ShellPage
 import app.mokun.companion.shell.ChatTarget
 import app.mokun.companion.shell.CodeRepo
 import app.mokun.companion.shell.DraftProject
+import app.mokun.kit.outbox.OutboxQueue
 
 /** The computer on screen and what the screens read of it: its chat-surface connection and its chat list. */
 @Immutable
@@ -36,8 +37,8 @@ class ChatHandle(val hostHandle: HostHandle, val target: ChatTarget) {
 
 /** What the screens inside the shell can ask of it. Navigation lives behind this; a screen never reaches the stack. */
 interface ShellActions {
-    /** The browser of the chat on screen, over it. */
-    fun showBrowser() = Unit
+    /** The browser of the chat on screen, over it; [target] is where it goes. */
+    fun showBrowser(target: BrowserTarget = BrowserTarget()) = Unit
 
     /** The chat on the main screen, null on a draft. */
     val currentSessionId: String?

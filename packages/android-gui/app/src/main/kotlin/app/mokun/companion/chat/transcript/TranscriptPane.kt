@@ -1,14 +1,5 @@
 package app.mokun.companion.chat.transcript
 
-import app.mokun.companion.speech.rememberReadAloud
-import kotlinx.serialization.json.put
-import kotlinx.serialization.json.buildJsonObject
-import app.mokun.kit.policy.ChatFileLink
-import app.mokun.companion.files.rememberChatFiles
-import app.mokun.companion.chat.markdown.ChatImageSource
-import app.mokun.companion.files.ChatFileViewer
-import app.mokun.companion.offline.KeptTranscriptData
-import app.mokun.companion.offline.HostCopy
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -37,19 +28,27 @@ import app.mokun.client.connection.CompanionConnection
 import app.mokun.client.wire.ChatMessage
 import app.mokun.client.wire.TurnFilesChangedFile
 import app.mokun.companion.R
+import app.mokun.companion.browser.BrowserTarget
 import app.mokun.companion.chat.asks.PlanApprovalCard
 import app.mokun.companion.chat.composer.rememberComposerController
+import app.mokun.companion.chat.markdown.ChatImageSource
 import app.mokun.companion.chat.markdown.MarkdownEnv
 import app.mokun.companion.chat.rail.ActivitySheet
 import app.mokun.companion.chat.rail.RailActions
+import app.mokun.companion.files.ChatFileViewer
+import app.mokun.companion.files.rememberChatFiles
+import app.mokun.companion.offline.HostCopy
+import app.mokun.companion.offline.KeptTranscriptData
 import app.mokun.companion.seam.ChatHandle
 import app.mokun.companion.seam.ShellActions
 import app.mokun.companion.shell.ChatTarget
+import app.mokun.companion.speech.rememberReadAloud
 import app.mokun.design.components.MokunDialog
 import app.mokun.design.theme.MokunText
 import app.mokun.design.theme.MokunTheme
 import app.mokun.design.tokens.Space
 import app.mokun.design.tokens.TypeSize
+import app.mokun.kit.policy.ChatFileLink
 import kotlinx.coroutines.launch
 
 /** Entry point of this feature: the chat on the main screen, drawn from its connection's state stream. */
@@ -70,12 +69,7 @@ fun TranscriptPane(chat: ChatHandle, shell: ShellActions, modifier: Modifier = M
             images = files.images,
             fileBase = ChatFileLink.chatBase(chat.target.repo != null, session?.workspaceRoot),
             onOpenFile = { file = it },
-            onOpenDevPage = { url ->
-                scope.launch {
-                    connection.actions.call("browserPaneNavigate", buildJsonObject { put("url", url) })
-                    shell.showBrowser()
-                }
-            },
+            showInBrowser = shell::showBrowser,
             onSpeak = readAloud::speak,
             onEdit = composer::requestEdit,
             onContinue = {
@@ -142,7 +136,7 @@ internal fun TranscriptContent(model: TranscriptModel, callbacks: TranscriptCall
             val whole = turn.turnId?.let(wholeTurns::get)
             if (turn.bodiesDeferred) turn.turnId?.let { androidx.compose.runtime.LaunchedEffect(it) { model.loadTurn(it) } }
             val shown = if (whole != null) turn.copy(steps = whole) else turn
-            val rail = remember(env, callbacks) { RailActions(env, callbacks.onOpenSubAgent) { model.stepBodies(it) } }
+            val rail = remember(env, callbacks) { RailActions(env, callbacks.showInBrowser) { model.stepBodies(it) } }
             ActivitySheet(shown, live = ui.rows.any { it.key == key && it is RowUi.Live }, tools = ui.tools, actions = rail) { sheetKey = null }
         }
     }
@@ -165,7 +159,7 @@ internal fun TranscriptContent(model: TranscriptModel, callbacks: TranscriptCall
 private fun route(url: String, callbacks: TranscriptCallbacks) {
     when (val target = LinkRoute.of(url, callbacks.fileBase)) {
         is LinkRoute.ChatFile -> callbacks.onOpenFile(target.ref)
-        is LinkRoute.DevPage -> callbacks.onOpenDevPage(target.url)
+        is LinkRoute.DevPage -> callbacks.showInBrowser(BrowserTarget(url = target.url))
         is LinkRoute.External -> callbacks.onOpenLink(target.url)
     }
 }
@@ -212,7 +206,7 @@ private fun systemCallbacks(
     images: ChatImageSource,
     fileBase: String,
     onOpenFile: (String) -> Unit,
-    onOpenDevPage: (String) -> Unit,
+    showInBrowser: (BrowserTarget) -> Unit,
     onSpeak: (String, String) -> Unit,
     onEdit: (messageId: String, text: String) -> Unit,
     onContinue: () -> Unit,
@@ -226,7 +220,7 @@ private fun systemCallbacks(
         images = images,
         fileBase = fileBase,
         onOpenFile = onOpenFile,
-        onOpenDevPage = onOpenDevPage,
+        showInBrowser = showInBrowser,
         onSpeak = onSpeak,
         onEdit = onEdit,
         onContinue = onContinue,

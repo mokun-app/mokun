@@ -24,6 +24,8 @@ import app.mokun.client.wire.PresentationPhase
 import app.mokun.client.wire.TurnStepSnapshot
 import app.mokun.companion.R
 import app.mokun.companion.agents.AgentCup
+import app.mokun.companion.chat.info.RunState
+import app.mokun.companion.chat.info.SubAgentRun
 import app.mokun.companion.chat.transcript.TranscriptGlyphs
 import app.mokun.design.components.BreathingDot
 import app.mokun.design.icons.AppGlyphs
@@ -159,22 +161,23 @@ internal fun ExploreLine(chip: DisplayChip, onOpen: () -> Unit) {
 
 /** A sub-agent's row: its cup, the agent's name as the runtime titled it, and whether it still runs. */
 @Composable
-internal fun AgentLine(chip: DisplayChip, icon: String?, onOpen: ((String) -> Unit)?) {
+internal fun AgentLine(chip: DisplayChip, run: SubAgentRun?, onOpen: (() -> Unit)?) {
     val colors = MokunTheme.colors
-    val agent = chip.chip.agentId
-    val tap = if (onOpen != null && agent != null) Modifier.clickable { onOpen(agent) }.semantics { role = Role.Button } else Modifier
+    val running = run?.isRunning ?: chip.latest.isInFlight
+    val failed = (run?.state == RunState.Failed) || (run == null && chip.latest.phase == PresentationPhase.Failed)
+    val tap = if (onOpen != null) Modifier.clickable(onClick = onOpen).semantics { role = Role.Button } else Modifier
     Row(
         Modifier.fillMaxWidth().defaultMinSize(minHeight = TouchTarget).then(tap).padding(vertical = Space.s10),
         horizontalArrangement = Arrangement.spacedBy(Space.s12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AgentCup(icon, side = GlyphColumn)
+        AgentCup(run?.icon, side = GlyphColumn)
         Column(Modifier.weight(1f)) {
-            Text(chip.latest.title.ifBlank { stringResource(R.string.tr_sub_agent) }, style = MokunText.chrome(TypeSize.label), maxLines = 2, overflow = TextOverflow.Ellipsis)
-            chip.latest.subtitle?.takeIf { it.isNotBlank() }?.let { Muted(it, maxLines = 2) }
+            Text(run?.name ?: chip.latest.title.ifBlank { stringResource(R.string.tr_sub_agent) }, style = MokunText.chrome(TypeSize.label, color = if (failed) colors.danger else colors.ink), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            (run?.title ?: chip.latest.subtitle)?.takeIf { it.isNotBlank() }?.let { Muted(it, maxLines = 2) }
         }
-        if (chip.latest.isInFlight) BreathingDot(colors.accent, IconSize.statusDot, stringResource(R.string.tr_running))
-        if (onOpen != null && agent != null) MokunIcon(AppGlyphs.CaretRight, null, size = IconSize.caption, tint = colors.inkMuted)
+        if (running) BreathingDot(colors.accent, IconSize.statusDot, stringResource(R.string.tr_running))
+        if (onOpen != null) MokunIcon(AppGlyphs.CaretRight, null, size = IconSize.caption, tint = colors.inkMuted)
     }
 }
 

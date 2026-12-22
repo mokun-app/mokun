@@ -10,7 +10,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.changedToUp
@@ -18,12 +17,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import app.mokun.companion.R
-import app.mokun.design.components.EmptyState
-import app.mokun.design.icons.AppGlyphs
+import app.mokun.kit.browser.AgentGeometry
 import app.mokun.kit.browser.Pt
 import app.mokun.kit.browser.Sz
 import app.mokun.kit.browser.ViewportMapping
@@ -42,16 +38,17 @@ internal fun BrowserSurface(ui: BrowserUi, model: BrowserViewModel) {
             .pointerInput(model) { touches(model) { container } },
     ) {
         val image = ui.image
-        if (image != null && ui.state?.isBlank != true) {
+        if (image != null) {
             val bitmap = remember(image) { image.bitmap.asImageBitmap() }
             Canvas(Modifier.fillMaxSize()) {
                 val rect = ViewportMapping.imageRect(Sz(size.width.toDouble(), size.height.toDouble()), Sz(image.meta.width.toDouble(), image.meta.height.toDouble()))
                 drawImage(bitmap, dstOffset = IntOffset(rect.x.toInt(), rect.y.toInt()), dstSize = IntSize(rect.width.toInt(), rect.height.toInt()), srcSize = IntSize(bitmap.width, bitmap.height))
             }
-        } else if (ui.state?.isBlank == true) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                EmptyState(stringResource(R.string.browser_new_page), AppGlyphs.Link, message = stringResource(R.string.browser_new_page_hint))
-            }
+            val state = ui.state
+            val intent = state?.agentIntent?.takeIf { AgentGeometry.isFresh(it.ageMs, it.tabId, state.activeTabId) }
+            val viewport = Sz(state?.viewportWidth ?: image.meta.width.toDouble(), state?.viewportHeight ?: image.meta.height.toDouble())
+            val rect = ViewportMapping.imageRect(container, Sz(image.meta.width.toDouble(), image.meta.height.toDouble()))
+            BrowserAgentOverlay(intent, state?.userDriving == true, rect, viewport)
         }
     }
 }

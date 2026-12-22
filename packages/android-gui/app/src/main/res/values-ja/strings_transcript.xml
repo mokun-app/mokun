@@ -5,6 +5,7 @@
     <string name="tr_cancel">キャンセル</string>
     <string name="tr_checked">確認済み</string>
     <string name="tr_checked_in_browser">ブラウザで確認済み</string>
+    <string name="tr_show_in_browser">ブラウザペインで表示</string>
     <string name="tr_code_copy">コードをコピー</string>
     <string name="tr_compacting">コンテキストを圧縮中…</string>
     <string name="tr_continue">続ける</string>

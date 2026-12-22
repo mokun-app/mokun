@@ -10,7 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import app.mokun.companion.R
+import app.mokun.companion.automations.RunAge
 import app.mokun.design.components.groupItems
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
@@ -38,7 +39,6 @@ internal fun BackgroundPage(tasks: List<BackgroundTask>) {
 @Composable
 private fun TaskRow(task: BackgroundTask) {
     val colors = MokunTheme.colors
-    val context = LocalContext.current
     val status = stringResource(
         when (task.state) {
             TaskState.Running -> R.string.info_running
@@ -53,7 +53,7 @@ private fun TaskRow(task: BackgroundTask) {
         TaskState.Stopped -> colors.inkMuted
         TaskState.Failed -> colors.danger
     }
-    val started = task.startedAtMs?.let { InfoFormat.age(context, it, System.currentTimeMillis()) }
+    val started = task.startedAtMs?.let { RunAge.ago(it, System.currentTimeMillis(), LocalConfiguration.current.locales[0], abbreviated = true) }
     val line = listOfNotNull(status, started).joinToString(" · ")
     Row(
         Modifier.fillMaxWidth().padding(horizontal = Space.s20, vertical = Space.s10).clearAndSetSemantics { contentDescription = "${task.title}, $line" },

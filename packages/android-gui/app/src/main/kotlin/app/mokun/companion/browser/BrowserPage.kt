@@ -1,39 +1,43 @@
 package app.mokun.companion.browser
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.testTag
-import androidx.activity.compose.BackHandler
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.mokun.client.wire.HostKind
 import app.mokun.companion.automations.AgentsLine
 import app.mokun.companion.seam.ChatHandle
-import app.mokun.companion.seam.ShellActions
 import app.mokun.companion.shell.ChatTarget
 import app.mokun.design.theme.MokunTheme
 
-/** Entry point of the chat's browser view, full screen over the chat; [onBack] closes it. */
+/** Entry point of the chat's browser view, full screen over the chat; [target] is where it goes first, [onBack] closes it. */
 @Composable
-fun BrowserPage(chat: ChatHandle, shell: ShellActions, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun BrowserPage(chat: ChatHandle, target: BrowserTarget, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val connection = chat.connection
-    val sessionId = when (val target = chat.target) {
-        is ChatTarget.Chat -> target.session.id
-        is ChatTarget.Draft -> target.id
+    val sessionId = when (val shown = chat.target) {
+        is ChatTarget.Chat -> shown.session.id
+        is ChatTarget.Draft -> shown.id
     }
     val model = viewModel<BrowserViewModel>(key = "browser/$sessionId") {
         BrowserViewModel(
@@ -43,9 +47,12 @@ fun BrowserPage(chat: ChatHandle, shell: ShellActions, onBack: () -> Unit, modif
         )
     }
     PollWhileVisible(model)
-    BackHandler(onBack = onBack)
+    LaunchedEffect(model, target) { model.open(target) }
+    val close = { model.closed(); onBack() }
+    BackHandler(onBack = close)
     val ui by model.ui.collectAsState()
-    BrowserContent(ui, model, onBack, modifier)
+    val hostKind by connection.hostKind.collectAsState()
+    BrowserContent(ui, model, close, modifier, hostKind)
 }
 
 /** The poll runs only while this page is on screen and the app in front. */
@@ -71,13 +78,30 @@ private fun PollWhileVisible(model: BrowserViewModel) {
 
 /** The page over its state; the entry point above only wires the computer in. */
 @Composable
-internal fun BrowserContent(ui: BrowserUi, model: BrowserViewModel, onBack: () -> Unit, modifier: Modifier = Modifier) {
+internal fun BrowserContent(ui: BrowserUi, model: BrowserViewModel, onBack: () -> Unit, modifier: Modifier = Modifier, hostKind: HostKind = HostKind.Mac) {
     var typing by remember { mutableStateOf(false) }
-    Column(modifier.fillMaxSize().background(MokunTheme.colors.windowBackground).windowInsetsPadding(WindowInsets.statusBars).testTag("BrowserPage")) {
-        AddressBar(ui, model, onBack)
-        StatusLines(ui, model)
-        Box(Modifier.weight(1f).fillMaxSize()) { BrowserSurface(ui, model) }
-        if (typing) TypingField(model)
-        BrowserBottomBar(ui, model, typing) { typing = !typing }
+    val address = remember { FocusRequester() }
+    // A tap into a page field raises the keyboard, a tap elsewhere drops it.
+    LaunchedEffect(ui.focus) {
+        val focus = ui.focus ?: return@LaunchedEffect
+        typing = focus.takesText
     }
+    Column(modifier.fillMaxSize().background(MokunTheme.colors.windowBackground).windowInsetsPadding(WindowInsets.statusBars).imePadding().testTag("BrowserPage")) {
+        BrowserHeader(ui, model, onBack)
+        AddressBar(ui, model, address)
+        StatusLines(ui, model)
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            BrowserSurface(ui, model)
+            val state = ui.state
+            val certificate = state?.certificate
+            if (certificate != null) {
+                BrowserCertificateWarning(certificate, { model.navigateAction("dismissWarning") }, { model.navigateAction("proceedUnsafe") })
+            } else if (ui.hasAnswer && (state?.isBlank ?: true)) {
+                BrowserLaunchpadView(ui.launchpad ?: BrowserLaunchpad(), model::navigate, { runCatching { address.requestFocus() } })
+            }
+        }
+        if (typing) TypingBar(model, ui.focus?.seq)
+        BrowserControls(ui, model) { typing = !typing }
+    }
+    BrowserPrompts(ui, model, hostKind)
 }

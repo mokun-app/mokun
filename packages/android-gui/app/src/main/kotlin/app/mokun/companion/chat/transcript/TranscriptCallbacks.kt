@@ -3,6 +3,7 @@ package app.mokun.companion.chat.transcript
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import app.mokun.client.wire.ChatMessage
+import app.mokun.companion.browser.BrowserTarget
 import app.mokun.companion.chat.markdown.ChatImageSource
 
 /** What the transcript hands to the rest of the app; every one is the host's to carry out. */
@@ -16,10 +17,8 @@ class TranscriptCallbacks(
     val onShare: (String) -> Unit,
     /** Open an e-mail draft in the mail app (`mailto:` address). */
     val onOpenMail: (String) -> Unit = {},
-    /** Open a sub-agent's run. */
-    val onOpenSubAgent: ((String) -> Unit)? = null,
-    /** A page of the project's dev server: the browser pane; defaults to the external route. */
-    val onOpenDevPage: (String) -> Unit = onOpenLink,
+    /** The chat's browser: a page of the project's dev server, or the page a browser step was on. */
+    val showInBrowser: (BrowserTarget) -> Unit = {},
     /** Open a file of the chat (a link or the files-changed card). */
     val onOpenFile: (String) -> Unit = {},
     /** Read a message aloud; null hides the control. */
