@@ -180,7 +180,7 @@ struct DrawerChatList: View {
                     shell.present(.library)
                 }
                 if !designs.isEmpty {
-                    DrawerNavRow(title: String(localized: "Designs"), systemImage: "square.on.square.dashed") {
+                    DrawerNavRow(title: String(localized: "Designs"), systemImage: "paintpalette") {
                         shell.present(.designs)
                     }
                 }

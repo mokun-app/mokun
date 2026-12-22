@@ -44,7 +44,7 @@ struct DesignsPage: View {
         .overlay {
             if designs.isEmpty {
                 CompanionEmptyState(
-                    title: Text("No designs yet"), systemImage: "square.on.square.dashed",
+                    title: Text("No designs yet"), systemImage: "paintpalette",
                     message: Text("Designs you make on your \(api.hostKind.name) show up here."))
             }
         }
