@@ -145,7 +145,7 @@ internal fun AssistantText(message: ChatMessage, full: FullText?, env: MarkdownE
 @Composable
 internal fun AnswerActions(message: ChatMessage, generating: Boolean, actions: RowActions) {
     Row(Modifier.offset(x = -(ACTION_SLOT - ACTION_GLYPH) / 2)) {
-        ActionButton(AppGlyphs.Copy, stringResource(R.string.tr_copy)) { actions.copy(message) }
+        ActionButton(TranscriptGlyphs.copy, stringResource(R.string.tr_copy)) { actions.copy(message) }
         actions.speak?.let { speak -> ActionButton(AppGlyphs.Speaker, stringResource(R.string.tr_read_aloud)) { speak(message) } }
         if (message.offers("regenerate", generating)) ActionButton(TranscriptGlyphs.regenerate, stringResource(R.string.tr_regenerate)) { actions.regenerate(message) }
     }

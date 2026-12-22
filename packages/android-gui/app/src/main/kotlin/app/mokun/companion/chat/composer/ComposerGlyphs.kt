@@ -6,7 +6,6 @@ internal object ComposerGlyphs {
     const val Paperclip = 0xE39A
     const val Image = 0xE2CA
     const val File = 0xE230
-    const val Copy = 0xE1CA
     const val XCircle = 0xE4F8
     const val CaretUp = 0xE13C
     const val CaretRight = 0xE13A

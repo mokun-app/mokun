@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.mokun.companion.R
+import app.mokun.companion.chat.transcript.TranscriptGlyphs
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.LocalChatTextSize
@@ -84,7 +85,7 @@ private fun CodeHeader(language: String, code: String) {
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            MokunIcon(if (copied) AppGlyphs.Check else AppGlyphs.Copy, label, size = IconSize.toolbar, tint = MokunTheme.colors.inkSecondary)
+            MokunIcon(if (copied) AppGlyphs.Check else TranscriptGlyphs.copy, label, size = IconSize.toolbar, tint = MokunTheme.colors.inkSecondary)
         }
     }
 }

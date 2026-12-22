@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.mokun.client.wire.HostKind
 import app.mokun.companion.R
+import app.mokun.companion.chat.transcript.TranscriptGlyphs
 import app.mokun.design.components.MokunDialog
 import app.mokun.design.components.MokunMenu
 import app.mokun.design.components.MokunMenuItem
@@ -211,7 +212,7 @@ private fun QueueRowView(row: QueueRow, onSteer: (QueueRow) -> Unit, onRemove: (
         }
         MokunMenu(menu, { menu = false }) {
             if (row.canEdit) MokunMenuItem(stringResource(R.string.composer_edit), { menu = false; onEdit() }, glyph = AppGlyphs.Pencil)
-            MokunMenuItem(stringResource(R.string.composer_copy), { menu = false; onCopy() }, glyph = AppGlyphs.Copy)
+            MokunMenuItem(stringResource(R.string.composer_copy), { menu = false; onCopy() }, glyph = TranscriptGlyphs.copy)
         }
     }
 }

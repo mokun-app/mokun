@@ -9,12 +9,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -28,10 +24,12 @@ import app.mokun.companion.R
 import app.mokun.companion.chats.SearchHighlight
 import app.mokun.companion.chats.SearchHit
 import app.mokun.companion.chats.SearchScope
+import app.mokun.design.components.Choice
 import app.mokun.design.components.EmptyState
 import app.mokun.design.components.MokunRow
 import app.mokun.design.components.MokunTextField
 import app.mokun.design.components.SectionHeader
+import app.mokun.design.components.SegmentedChoice
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
@@ -118,16 +116,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.doneItems(
 
 @Composable
 private fun ScopeRow(scope: SearchScope, onScope: (SearchScope) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = DrawerMetrics.inset, vertical = Space.s4)) {
-        SearchScope.entries.forEachIndexed { index, entry ->
-            SegmentedButton(
-                selected = entry == scope,
-                onClick = { onScope(entry) },
-                shape = SegmentedButtonDefaults.itemShape(index, SearchScope.entries.size),
-                label = { Text(stringResource(if (entry == SearchScope.All) R.string.search_scope_all else R.string.search_scope_archived)) },
-            )
-        }
-    }
+    val choices = SearchScope.entries.map { Choice(it, stringResource(if (it == SearchScope.All) R.string.search_scope_all else R.string.search_scope_archived)) }
+    SegmentedChoice(choices, scope, onScope, Modifier.padding(horizontal = DrawerMetrics.inset, vertical = Space.s4))
 }
 
 /** The one statement that these hits are the phone's own copy (A2). */

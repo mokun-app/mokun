@@ -44,7 +44,6 @@ object AppGlyphs {
     const val Globe = 0xE288
     const val Share = 0xEAF0
     const val Compass = 0xE1C8
-    const val Copy = 0xE710
     const val Bell = 0xE0CE
     const val BellRinging = 0xE5E8
     const val Contrast = 0xE18C
