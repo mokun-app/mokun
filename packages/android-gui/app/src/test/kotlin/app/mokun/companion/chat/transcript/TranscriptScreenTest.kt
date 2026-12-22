@@ -1,9 +1,19 @@
 package app.mokun.companion.chat.transcript
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
@@ -11,9 +21,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -62,6 +69,34 @@ class TranscriptScreenTest {
         compose.onNodeWithTag("menu-Report").performClick()
         compose.waitForIdle()
         assertEquals(listOf("a1"), reported)
+    }
+
+    @Test
+    fun `a screen reader stops at every part of an answer, finds its headings and gets the menu as actions`() {
+        val reported = mutableListOf<String>()
+        val answer = "## Packing\n\nTwo days by the lake.\n\n- Map\n- Jacket\n\n| Thing | Count |\n| --- | --- |\n| Apples | 6 |"
+        val chat = TestChat(listOf(TestMessage("u1", "user", "Plan a trip"), TestMessage("a1", "assistant", answer)))
+        show(chat, callbacks = TranscriptCallbacks(onOpenLink = {}, onEdit = { _, _ -> }, onShare = {}, onReport = { reported += it.id }))
+        compose.onNodeWithText("Packing").assert(isHeading())
+        compose.onNode(hasText("Map") and hasText("•")).assertIsDisplayed()
+        compose.onNode(hasText("Apples") and hasText("6")).assertIsDisplayed()
+        val stop = compose.onNodeWithText("Two days by the lake.").fetchSemanticsNode()
+        assertEquals(listOf("Two days by the lake."), stop.config[SemanticsProperties.Text].map { it.text })
+        val report = stop.config[SemanticsActions.CustomActions].last()
+        assertEquals("Report answer", report.label)
+        compose.runOnIdle { report.action() }
+        assertEquals(listOf("a1"), reported)
+        val question = compose.onNodeWithText("Plan a trip").fetchSemanticsNode()
+        assertEquals(listOf("Copy", "Share…"), question.config[SemanticsActions.CustomActions].map { it.label })
+    }
+
+    @Test
+    fun `no icon glyph reaches a screen reader`() {
+        show(TestChat(listOf(TestMessage("u1", "user", "Plan a trip"), TestMessage("a1", "assistant", "Sure.\n\n```kotlin\nval a = 1\n```"))))
+        val glyphs = SemanticsMatcher("text with a private-use character") { node ->
+            node.config.getOrElse(SemanticsProperties.Text) { emptyList() }.any { text -> text.text.any { it in '\uE000'..'\uF8FF' } }
+        }
+        compose.onAllNodes(glyphs).assertCountEquals(0)
     }
 
     @Test

@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -147,7 +148,7 @@ private fun Tile(glyph: Int, label: String, enabled: Boolean, modifier: Modifier
             .heightIn(min = TouchTarget)
             .alpha(if (enabled) 1f else Opacity.dimmed)
             .background(colors.chromeFill, RoundedCornerShape(Radius.card))
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(vertical = Space.s16),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Space.s6),
@@ -162,7 +163,7 @@ private fun RouteRow(title: String, value: String, enabled: Boolean, divider: Bo
     val colors = MokunTheme.colors
     Column(Modifier.alpha(if (enabled) 1f else Opacity.dimmed)) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = TouchTarget).clickable(enabled = enabled, onClick = onClick).padding(vertical = Space.s14),
+            Modifier.fillMaxWidth().heightIn(min = TouchTarget).clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(vertical = Space.s14),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Space.s8),
         ) {

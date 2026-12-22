@@ -32,6 +32,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import app.mokun.client.connection.ConnectionState
@@ -42,6 +45,7 @@ import app.mokun.companion.graph.LocalAppGraph
 import app.mokun.companion.navigation.pageEnd
 import app.mokun.companion.settings.ConnectionStatusLine
 import app.mokun.companion.settings.LinkStatus
+import app.mokun.companion.settings.label
 import app.mokun.companion.settings.link
 import app.mokun.design.components.GroupCard
 import app.mokun.design.components.GroupDivider
@@ -136,14 +140,24 @@ private fun HostRowView(row: HostRow, link: LinkStatus, onClick: () -> Unit, onR
     val rename = stringResource(R.string.action_rename)
     val again = stringResource(R.string.action_pair_again)
     val remove = stringResource(R.string.hosts_remove)
+    val retry = stringResource(R.string.action_retry)
+    val retries = row.selected && link == LinkStatus.NotConnected
     val name = row.host.friendlyName()
-    val summary = listOfNotNull(name, stringResource(R.string.hosts_needs_pairing).takeIf { row.host.needsPairing }).joinToString(", ")
+    val summary = listOfNotNull(name, when {
+        row.host.needsPairing -> stringResource(R.string.hosts_needs_pairing)
+        row.selected -> stringResource(link.label)
+        else -> null
+    }).joinToString(", ")
     Box {
         MokunRow(
             onClick = onClick, onLongClick = { menu = true }, horizontalPadding = Space.s20, verticalPadding = Space.s10, spacing = Space.s12,
             modifier = Modifier.clearAndSetSemantics {
                 contentDescription = summary
-                customActions = listOf(
+                selected = row.selected
+                role = Role.Button
+                onClick { onClick(); true }
+                customActions = listOfNotNull(
+                    CustomAccessibilityAction(retry) { onRetry(); true }.takeIf { retries },
                     CustomAccessibilityAction(rename) { onRename(); true },
                     CustomAccessibilityAction(again) { onPairAgain(); true },
                     CustomAccessibilityAction(remove) { onRemove(); true },
@@ -159,9 +173,9 @@ private fun HostRowView(row: HostRow, link: LinkStatus, onClick: () -> Unit, onR
                     else -> Text(row.host.baseUrl.substringAfter("://"), style = MokunText.mono(TypeSize.caption, colors.inkMuted), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            if (row.selected && link == LinkStatus.NotConnected) {
+            if (retries) {
                 Text(
-                    stringResource(R.string.action_retry),
+                    retry,
                     Modifier.clickable(role = Role.Button, onClick = onRetry).defaultMinSize(minHeight = TouchTarget).wrapContentHeight(Alignment.CenterVertically),
                     style = MokunText.chrome(TypeSize.label, FontWeight.SemiBold, colors.ink),
                 )

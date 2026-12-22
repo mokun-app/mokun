@@ -28,7 +28,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -121,6 +125,8 @@ private fun Header(ask: PermissionAsk) {
             Text(
                 ask.card?.title?.takeIf { it.isNotEmpty() } ?: ask.toolName.ifEmpty { stringResource(R.string.asks_title_fallback) },
                 style = MokunText.chrome(TypeSize.callout, FontWeight.SemiBold),
+                // The run stands still until this is answered, so a screen reader says it when the card appears.
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
             ask.card?.subtitle?.takeIf { it.isNotEmpty() }?.let {
                 Text(it, style = MokunText.chrome(TypeSize.caption, color = colors.inkMuted), maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
@@ -283,8 +289,8 @@ private fun RememberMenu(label: String, options: List<RememberOption>, enabled: 
         Row(
             Modifier
                 .heightIn(min = TouchTarget)
-                .clickable(enabled = enabled) { open = true }
-                .semantics { contentDescription = description }
+                .clickable(enabled = enabled, role = Role.Button) { open = true }
+                .clearAndSetSemantics { contentDescription = description }
                 .padding(horizontal = Space.s10),
             horizontalArrangement = Arrangement.spacedBy(Space.s4),
             verticalAlignment = Alignment.CenterVertically,

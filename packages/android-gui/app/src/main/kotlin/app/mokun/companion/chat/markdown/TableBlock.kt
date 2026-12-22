@@ -97,7 +97,7 @@ private fun TableRow(
     size: TextUnit,
     modifier: Modifier,
 ) {
-    Row(modifier) {
+    Row(modifier.readingStop()) {
         widths.forEachIndexed { column, width ->
             val text = cells.getOrNull(column)
             Text(

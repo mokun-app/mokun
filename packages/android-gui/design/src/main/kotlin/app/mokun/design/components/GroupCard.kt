@@ -146,7 +146,7 @@ fun GroupRow(
     Row(
         modifier.fillMaxWidth()
             .let { row ->
-                if (onClick == null) row else row.clickable(role = Role.Button) {
+                if (onClick == null) row.semantics(mergeDescendants = true) {} else row.clickable(role = Role.Button) {
                     haptics.perform(Haptic.Selection)
                     onClick()
                 }

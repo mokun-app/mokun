@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -155,7 +156,7 @@ private fun TopBar(presentation: UserInputStepPresentation, busy: Boolean, canMo
     val colors = MokunTheme.colors
     Box(Modifier.fillMaxWidth().heightIn(min = TouchTarget), contentAlignment = Alignment.Center) {
         ChromePill(stringResource(R.string.asks_input_cancel), { if (!busy) actions.onCancel() }, Modifier.align(Alignment.CenterStart), enabled = !busy)
-        Text(stringResource(R.string.asks_input_title), style = MokunText.chrome(TypeSize.body, FontWeight.SemiBold, colors.ink))
+        Text(stringResource(R.string.asks_input_title), Modifier.semantics { heading() }, style = MokunText.chrome(TypeSize.body, FontWeight.SemiBold, colors.ink))
         presentation.progress?.let { progress ->
             Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s4)) {
                 StepButton(AppGlyphs.CaretLeft, stringResource(R.string.asks_input_previous), !presentation.isFirstStep && !busy, actions.onBack)
@@ -170,7 +171,7 @@ private fun TopBar(presentation: UserInputStepPresentation, busy: Boolean, canMo
 private fun StepButton(glyph: Int, label: String, enabled: Boolean, onClick: () -> Unit) {
     val colors = MokunTheme.colors
     Row(
-        Modifier.heightIn(min = TouchTarget).clickable(enabled = enabled, onClick = onClick).padding(horizontal = Space.s8),
+        Modifier.heightIn(min = TouchTarget).clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = Space.s8),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MokunIcon(glyph, label, size = IconSize.caption, tint = if (enabled) colors.ink else colors.inkMuted)

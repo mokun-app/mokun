@@ -35,4 +35,5 @@
     <string name="search_scope_all">Todos los chats</string>
     <string name="search_scope_archived">Archivados</string>
     <string name="search_archived_badge">Archivado</string>
+    <string name="drawer_close">Cerrar el menú</string>
 </resources>

@@ -30,7 +30,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.mokun.companion.R
 import app.mokun.companion.shell.LocalChatTopInset
@@ -117,7 +116,7 @@ private fun JumpButton(modifier: Modifier, onClick: () -> Unit) {
     val colors = MokunTheme.colors
     Box(
         modifier.size(TouchTarget).background(colors.panelBackground, CircleShape).border(1.dp, colors.border, CircleShape)
-            .clickable(onClick = onClick).semantics { role = Role.Button }.testTag("JumpToLatest"),
+            .clickable(role = Role.Button, onClick = onClick).testTag("JumpToLatest"),
         contentAlignment = Alignment.Center,
     ) {
         MokunIcon(AppGlyphs.CaretDown, stringResource(R.string.tr_jump_to_latest), size = IconSize.toolbar)

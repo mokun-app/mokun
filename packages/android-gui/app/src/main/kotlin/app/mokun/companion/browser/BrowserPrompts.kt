@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -127,7 +128,7 @@ private fun SelectSheet(prompt: BrowserPrompt, kind: BrowserPrompt.Kind.Select, 
                     if (index > 0) GroupDivider(Space.s0)
                     Row(
                         Modifier.fillMaxWidth().defaultMinSize(minHeight = TouchTarget).alpha(if (option.disabled) Opacity.faint else 1f)
-                            .clickable(enabled = !option.disabled) { model.answer(prompt, accept = true, index = index) }.padding(horizontal = Space.s16, vertical = Space.s10),
+                            .clickable(enabled = !option.disabled, role = Role.Button) { model.answer(prompt, accept = true, index = index) }.padding(horizontal = Space.s16, vertical = Space.s10),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s8),
                     ) {
                         Text(option.label, Modifier.weight(1f), style = MokunText.chrome(TypeSize.body))

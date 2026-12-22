@@ -122,7 +122,7 @@ class AsksUiTest {
     @Test
     fun `several remembered scopes are a menu`() {
         card(permission(options = listOf(option("a", "prefix", "git", "git"), option("b", "prefix", "npm", "npm"))))
-        compose.onNodeWithText("Always").performClick()
+        compose.onNodeWithContentDescription("Remember this answer").performClick()
         compose.onNodeWithText("Always npm").performClick()
         assertEquals("b", (decisions.single() as ApprovalDecision.Allow).option.id)
     }

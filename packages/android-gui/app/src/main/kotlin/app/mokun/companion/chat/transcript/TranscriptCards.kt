@@ -1,6 +1,5 @@
 package app.mokun.companion.chat.transcript
 
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -8,18 +7,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.ui.draw.clip
-import app.mokun.design.components.MokunMenu
-import app.mokun.design.components.MokunMenuItem
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,21 +24,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import app.mokun.client.wire.TurnFilesChangedFile
 import app.mokun.client.wire.TurnFilesChangedSummary
 import app.mokun.companion.R
 import app.mokun.companion.chat.rail.DiffStat
 import app.mokun.companion.chat.rail.Muted
 import app.mokun.design.components.BreathingDot
+import app.mokun.design.components.MokunMenu
+import app.mokun.design.components.MokunMenuItem
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
@@ -89,7 +88,7 @@ private fun FileRow(file: TurnFilesChangedFile, onOpenFile: (String) -> Unit, on
         horizontalArrangement = Arrangement.spacedBy(Space.s10),
     ) {
         Row(
-            Modifier.weight(1f).defaultMinSize(minHeight = TouchTarget).clickable { onOpenFile(file.path) }.semantics { role = Role.Button },
+            Modifier.weight(1f).defaultMinSize(minHeight = TouchTarget).clickable(role = Role.Button) { onOpenFile(file.path) },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Space.s10),
         ) {
@@ -107,7 +106,7 @@ private fun FileRow(file: TurnFilesChangedFile, onOpenFile: (String) -> Unit, on
 private fun FileMenu(file: TurnFilesChangedFile, onRevert: (TurnFilesChangedFile) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        Box(Modifier.size(TouchTarget).clickable { open = true }.semantics { role = Role.Button }, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(TouchTarget).clickable(role = Role.Button) { open = true }, contentAlignment = Alignment.Center) {
             MokunIcon(AppGlyphs.More, stringResource(R.string.tr_file_actions), size = IconSize.large, tint = MokunTheme.colors.ink)
         }
         MokunMenu(open, { open = false }) {
@@ -164,7 +163,7 @@ internal fun CompactionRow(title: String, checkpoint: JsonObject) {
     Column(Modifier.fillMaxWidth().padding(vertical = Space.s4), verticalArrangement = Arrangement.spacedBy(Space.s8)) {
         val expandable = display?.isExpandable == true
         Row(
-            Modifier.fillMaxWidth().defaultMinSize(minHeight = TouchTarget).let { if (expandable) it.clickable { open = !open }.semantics { role = Role.Button } else it },
+            Modifier.fillMaxWidth().defaultMinSize(minHeight = TouchTarget).let { if (expandable) it.clickable(role = Role.Button) { open = !open } else it },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Space.s10),
         ) {

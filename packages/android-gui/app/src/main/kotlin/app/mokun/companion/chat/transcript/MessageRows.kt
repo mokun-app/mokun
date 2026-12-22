@@ -1,9 +1,7 @@
 package app.mokun.companion.chat.transcript
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,12 +12,12 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import app.mokun.design.icons.AppGlyphs
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -36,8 +35,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.mokun.client.wire.ChatMessage
 import app.mokun.companion.R
+import app.mokun.companion.chat.markdown.LocalReadingActions
 import app.mokun.companion.chat.markdown.MarkdownEnv
 import app.mokun.companion.chat.markdown.MarkdownView
+import app.mokun.design.components.onLongPress
+import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.LocalChatTextSize
 import app.mokun.design.theme.MokunText
@@ -50,7 +52,6 @@ import app.mokun.design.tokens.TypeSize
 import app.mokun.kit.markdown.CitationMarkers
 
 /** A sent message: its attachment chips above, its words in a bubble at the trailing edge. */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun UserMessage(message: ChatMessage, full: FullText?, generating: Boolean, actions: RowActions, onLoadFull: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
@@ -59,13 +60,15 @@ internal fun UserMessage(message: ChatMessage, full: FullText?, generating: Bool
         AttachmentChips(TranscriptMessages.attachmentChips(message))
         val text = (full as? FullText.Loaded)?.text ?: message.text.orEmpty()
         if (text.isNotEmpty()) {
+            val offered = readingActions(message, generating, actions)
             Box(Modifier.testTag("user-bubble")) {
                 Text(
                     text,
                     style = MokunText.chrome(LocalChatTextSize.current),
                     modifier = Modifier
                         .background(colors.chromeFill, BUBBLE_SHAPE)
-                        .combinedClickable(onClick = {}, onLongClick = { menu = true }, role = Role.Button)
+                        .onLongPress { menu = true }
+                        .semantics { customActions = offered }
                         .padding(horizontal = Space.s14, vertical = Space.s10),
                 )
                 MessageMenuView(message, generating, menu, { menu = false }, actions)
@@ -109,20 +112,20 @@ internal fun FullTextControl(full: FullText?, onLoad: () -> Unit) {
     Text(
         stringResource(label),
         style = MokunText.chrome(TypeSize.caption, FontWeight.Medium, MokunTheme.colors.accent),
-        modifier = Modifier.defaultMinSize(minHeight = TouchTarget).clickable(enabled = full != FullText.Loading, onClick = onLoad).semantics { role = Role.Button }.padding(vertical = Space.s12),
+        modifier = Modifier.defaultMinSize(minHeight = TouchTarget).clickable(enabled = full != FullText.Loading, role = Role.Button, onClick = onLoad).padding(vertical = Space.s12),
     )
 }
 
 /** The answer's prose with its sources numbered; the long-press menu is the same as a bubble's. */
-@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AssistantText(message: ChatMessage, full: FullText?, env: MarkdownEnv, generating: Boolean, actions: RowActions, onLoadFull: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     val raw = (full as? FullText.Loaded)?.text ?: message.text.orEmpty()
     if (raw.isEmpty()) return
     val text = remember(raw, message.citations) { CitationMarkers.linked(raw, message.citations.map { it.url }) }
-    Box(Modifier.fillMaxWidth().combinedClickable(onClick = {}, onLongClick = { menu = true }).testTag("assistant-text")) {
-        MarkdownView(text, env)
+    Box(Modifier.fillMaxWidth().onLongPress { menu = true }.testTag("assistant-text")) {
+        CompositionLocalProvider(LocalReadingActions provides readingActions(message, generating, actions)) { MarkdownView(text, env) }
         MessageMenuView(message, generating, menu, { menu = false }, actions)
     }
     if (message.textDeferred == true && full !is FullText.Loaded) FullTextControl(full, onLoadFull)
@@ -134,7 +137,7 @@ internal fun AssistantText(message: ChatMessage, full: FullText?, env: MarkdownE
                     style = MokunText.chrome(TypeSize.caption, color = MokunTheme.colors.accent),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.widthIn(max = CHIP_MAX_WIDTH).defaultMinSize(minHeight = TouchTarget).clickable { env.onLink(source.url) }.semantics { role = Role.Button }.padding(vertical = Space.s12),
+                    modifier = Modifier.widthIn(max = CHIP_MAX_WIDTH).defaultMinSize(minHeight = TouchTarget).clickable(role = Role.Button) { env.onLink(source.url) }.padding(vertical = Space.s12),
                 )
             }
         }
@@ -159,7 +162,7 @@ private val ACTION_GLYPH = 18.dp
 
 @Composable
 private fun ActionButton(glyph: Int, description: String, onClick: () -> Unit) {
-    Box(Modifier.size(ACTION_SLOT, TouchTarget).clickable(onClick = onClick).semantics { role = Role.Button }, contentAlignment = Alignment.Center) {
+    Box(Modifier.size(ACTION_SLOT, TouchTarget).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
         MokunIcon(glyph, description, size = ACTION_GLYPH, tint = MokunTheme.colors.inkMuted)
     }
 }

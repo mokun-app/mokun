@@ -16,6 +16,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -61,19 +63,19 @@ private fun BlockView(block: RenderBlock, env: MarkdownEnv, voice: MarkdownVoice
         is RenderBlock.Heading -> Text(
             remember(block, inline) { block.text.toAnnotated(size, inline, env.onLink) },
             style = (if (thought) MokunText.chrome(headingSize(block.level, size), FontWeight.SemiBold, ink) else MokunText.prose(headingSize(block.level, size), FontWeight.SemiBold, ink)),
-            modifier = Modifier.padding(top = if (block.level <= 2) Space.s4 else Space.s0),
+            modifier = Modifier.padding(top = if (block.level <= 2) Space.s4 else Space.s0).semantics { heading() }.readingStop(),
         )
-        is RenderBlock.Prose -> Text(remember(block, inline) { block.text.toAnnotated(size, inline, env.onLink) }, style = body(), modifier = Modifier.fillMaxWidth())
+        is RenderBlock.Prose -> Text(remember(block, inline) { block.text.toAnnotated(size, inline, env.onLink) }, style = body(), modifier = Modifier.fillMaxWidth().readingStop())
         is RenderBlock.ListBlock -> Column(verticalArrangement = Arrangement.spacedBy((size.value * ITEM_GAP_RATIO).dp)) {
             block.items.forEach { item ->
-                Row(Modifier.padding(start = (item.depth * size.value * INDENT_RATIO).dp), horizontalArrangement = Arrangement.spacedBy(Space.s8)) {
+                Row(Modifier.readingStop().padding(start = (item.depth * size.value * INDENT_RATIO).dp), horizontalArrangement = Arrangement.spacedBy(Space.s8)) {
                     val marker = item.number?.let { "$it." } ?: if (item.depth == 0) "•" else "◦"
                     Text(marker, style = body().copy(color = colors.inkSecondary, textAlign = TextAlign.End), modifier = Modifier.widthIn(min = 16.dp))
                     Text(remember(item, inline) { item.text.toAnnotated(size, inline, env.onLink) }, style = body(), modifier = Modifier.weight(1f))
                 }
             }
         }
-        is RenderBlock.Quote -> Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Space.s8)) {
+        is RenderBlock.Quote -> Row(Modifier.readingStop().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Space.s8)) {
             Spacer(Modifier.width(3.dp).fillMaxHeight().background(colors.border))
             Text(remember(block, inline) { block.text.toAnnotated(size, inline, env.onLink) }, style = body().copy(color = colors.inkSecondary, fontStyle = FontStyle.Italic))
         }

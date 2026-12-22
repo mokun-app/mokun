@@ -25,6 +25,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -45,7 +47,7 @@ import app.mokun.design.tokens.TypeSize
 /** How a button is drawn; one shape and one press feel for all of them. */
 enum class ButtonLook { Prominent, Bordered, Quiet, Destructive }
 
-/** The app's button: at least 48 dp, a press that gives by [MotionTokens.PressScale] unless animations are removed. */
+/** The app's button: at least 48 dp, a press that gives by [MotionTokens.PressScale] unless animations are removed. [spoken] is what a screen reader says in place of [text]. */
 @Composable
 fun MokunButton(
     text: String,
@@ -54,6 +56,7 @@ fun MokunButton(
     look: ButtonLook = ButtonLook.Prominent,
     enabled: Boolean = true,
     glyph: Int? = null,
+    spoken: String? = null,
 ) {
     val colors = MokunTheme.colors
     val source = remember { MutableInteractionSource() }
@@ -84,6 +87,7 @@ fun MokunButton(
                 haptics.perform(Haptic.Tap)
                 onClick()
             }
+            .let { if (spoken != null) it.clearAndSetSemantics { contentDescription = spoken } else it }
             .padding(horizontal = Space.s16, vertical = Space.s10),
         horizontalArrangement = Arrangement.spacedBy(Space.s8, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,

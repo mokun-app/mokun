@@ -56,7 +56,7 @@ internal fun TextSizePage(size: Int, onChange: (Int) -> Unit, modifier: Modifier
                 onValueChange = { onChange(it.toInt()) },
                 valueRange = ChatTextSize.MIN.toFloat()..ChatTextSize.MAX.toFloat(),
                 steps = ChatTextSize.MAX - ChatTextSize.MIN - 1,
-                modifier = Modifier.weight(1f).semantics { contentDescription = label; stateDescription = value }.testTag("SettingsTextSize"),
+                modifier = Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = label; stateDescription = value }.testTag("SettingsTextSize"),
                 colors = SliderDefaults.colors(thumbColor = colors.accent, activeTrackColor = colors.accent, inactiveTrackColor = colors.borderSoft),
             )
             MokunIcon(AppGlyphs.TextSize, null, size = IconSize.prominent, tint = colors.inkMuted)

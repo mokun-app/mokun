@@ -21,6 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.mokun.companion.browser.BrowserPage
@@ -69,7 +72,12 @@ private fun FloatingHeader(state: ShellState, target: ChatTarget, showsMenuButto
     val drawerUi by state.drawerVm.ui.collectAsState()
     val ground = MokunTheme.colors.windowBackground
     val fade = Brush.verticalGradient(0f to ground, HEADER_SOLID to ground.copy(alpha = 0.95f), 1f to ground.copy(alpha = 0f))
-    Column(modifier.fillMaxWidth().background(fade).statusBarsPadding().padding(bottom = Space.s14)) {
+    // It lies over the transcript but comes first when read aloud.
+    val readFirst = Modifier.semantics {
+        isTraversalGroup = true
+        traversalIndex = -1f
+    }
+    Column(modifier.then(readFirst).fillMaxWidth().background(fade).statusBarsPadding().padding(bottom = Space.s14)) {
         ChatHeader(target, incognito, DraftChoices(drawerUi.projects, drawerUi.repos), state.shell, showsMenuButton)
         ConnectionBannerView(banner, { stopAction(state, it) })
     }

@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -59,7 +60,7 @@ internal fun CodeBlock(language: String, code: String, modifier: Modifier = Modi
             text = tinted,
             style = MokunText.mono((size.value - 1).sp, colors.ink),
             softWrap = false,
-            modifier = Modifier.horizontalScroll(rememberScrollState()).padding(Space.s12),
+            modifier = Modifier.readingStop().horizontalScroll(rememberScrollState()).padding(Space.s12),
         )
     }
 }
@@ -78,7 +79,7 @@ private fun CodeHeader(language: String, code: String) {
         Text(language, style = MokunText.chrome(TypeSize.micro, FontWeight.Medium, MokunTheme.colors.inkMuted))
         val label = stringResource(R.string.tr_code_copy)
         Row(
-            Modifier.size(TouchTarget, HEADER_HEIGHT).clickable {
+            Modifier.size(TouchTarget, HEADER_HEIGHT).clickable(role = Role.Button) {
                 clipboard.setText(AnnotatedString(code))
                 copied = true
             },

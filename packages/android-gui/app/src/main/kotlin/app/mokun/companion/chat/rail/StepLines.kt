@@ -17,8 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import app.mokun.client.wire.PresentationPhase
 import app.mokun.client.wire.TurnStepSnapshot
@@ -66,7 +64,7 @@ internal fun StepLine(
             merged = mergedDetail != null,
         )
     }
-    val tap = if (onOpen != null) Modifier.clickable(onClick = onOpen).semantics { role = Role.Button } else Modifier
+    val tap = if (onOpen != null) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier
     val title = step.title.ifBlank { stringResource(R.string.tr_working) }
     val detail = facts.detail
     val mono = !failed && detail != null && (!step.targetPath.isNullOrEmpty() || looksLikeUrlOrHost(detail))
@@ -145,7 +143,7 @@ internal fun ExploreLine(chip: DisplayChip, onOpen: () -> Unit) {
     val colors = MokunTheme.colors
     val targets = chip.chip.targetsDetail { list, more -> stringResource(R.string.tr_targets_and_more, list, more) }
     Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = TouchTarget).clickable(onClick = onOpen).semantics { role = Role.Button }.padding(vertical = Space.s10),
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = TouchTarget).clickable(role = Role.Button, onClick = onOpen).padding(vertical = Space.s10),
         horizontalArrangement = Arrangement.spacedBy(Space.s12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -165,7 +163,7 @@ internal fun AgentLine(chip: DisplayChip, run: SubAgentRun?, onOpen: (() -> Unit
     val colors = MokunTheme.colors
     val running = run?.isRunning ?: chip.latest.isInFlight
     val failed = (run?.state == RunState.Failed) || (run == null && chip.latest.phase == PresentationPhase.Failed)
-    val tap = if (onOpen != null) Modifier.clickable(onClick = onOpen).semantics { role = Role.Button } else Modifier
+    val tap = if (onOpen != null) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier
     Row(
         Modifier.fillMaxWidth().defaultMinSize(minHeight = TouchTarget).then(tap).padding(vertical = Space.s10),
         horizontalArrangement = Arrangement.spacedBy(Space.s12),
@@ -188,7 +186,7 @@ internal fun RunLine(chip: DisplayChip, onOpen: () -> Unit) {
     val run = chip.run
     val facts = run?.rounds.orEmpty().flatMap { RailRunLabelsFacts.of(it) }.groupBy { it.first }.map { (key, parts) -> key to parts.sumOf { it.second } }
     Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = TouchTarget).clickable(onClick = onOpen).semantics { role = Role.Button }.padding(vertical = Space.s10),
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = TouchTarget).clickable(role = Role.Button, onClick = onOpen).padding(vertical = Space.s10),
         horizontalArrangement = Arrangement.spacedBy(Space.s12),
         verticalAlignment = Alignment.CenterVertically,
     ) {

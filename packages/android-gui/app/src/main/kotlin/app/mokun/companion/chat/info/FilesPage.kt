@@ -79,7 +79,7 @@ private fun FileRow(file: ChatFile, inProject: Boolean, onOpen: () -> Unit) {
         if (file.inContext) stringResource(R.string.info_file_in_context) else null,
     )
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onOpen).defaultMinSize(minHeight = GroupRowHeight).padding(horizontal = Space.s20, vertical = Space.s10).clearAndSetSemantics {
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).defaultMinSize(minHeight = GroupRowHeight).padding(horizontal = Space.s20, vertical = Space.s10).clearAndSetSemantics {
             contentDescription = (listOf(file.name, line) + marks).filter(String::isNotEmpty).joinToString(", ")
             role = Role.Button
             onClick { onOpen(); true }

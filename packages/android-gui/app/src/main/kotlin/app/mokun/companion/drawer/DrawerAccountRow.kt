@@ -20,12 +20,17 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.mokun.client.store.SavedHost
 import app.mokun.companion.R
 import app.mokun.companion.hosts.friendlyName
+import app.mokun.companion.settings.LinkStatus
+import app.mokun.companion.settings.dot
+import app.mokun.companion.settings.label
 import app.mokun.design.components.MokunMenu
 import app.mokun.design.components.MokunMenuItem
 import app.mokun.design.icons.AppGlyphs
@@ -37,15 +42,12 @@ import app.mokun.design.tokens.Space
 import app.mokun.design.tokens.TouchTarget
 import app.mokun.design.tokens.TypeSize
 
-/** How the drawer's foot dot reads the connection. */
-enum class LinkTone { Up, Waiting, Down }
-
 /** The pinned bottom row: the connected computer (its menu switches or adds one) and the Settings gear. */
 @Composable
 fun DrawerAccountRow(
     current: SavedHost,
     hosts: List<SavedHost>,
-    tone: LinkTone,
+    link: LinkStatus,
     onSelect: (SavedHost) -> Unit,
     onAddComputer: () -> Unit,
     onSettings: () -> Unit,
@@ -53,11 +55,7 @@ fun DrawerAccountRow(
 ) {
     val colors = MokunTheme.colors
     var menu by remember { mutableStateOf(false) }
-    val dot = when (tone) {
-        LinkTone.Up -> colors.success
-        LinkTone.Waiting -> colors.warning
-        LinkTone.Down -> colors.danger
-    }
+    val status = stringResource(link.label)
     Row(
         modifier
             .fillMaxWidth()
@@ -66,10 +64,10 @@ fun DrawerAccountRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Space.s8),
     ) {
-        Box(Modifier.size(DrawerMetrics.statusDot).background(dot, CircleShape))
+        Box(Modifier.size(DrawerMetrics.statusDot).background(link.dot, CircleShape))
         Box(Modifier.weight(1f)) {
             Row(
-                Modifier.clickable(role = Role.Button) { menu = true }.padding(vertical = Space.s12),
+                Modifier.clickable(role = Role.Button) { menu = true }.semantics { stateDescription = status }.padding(vertical = Space.s12),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Space.s8),
             ) {

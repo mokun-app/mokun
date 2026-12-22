@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -95,7 +96,7 @@ private fun ChipView(chip: Chip) {
     val colors = MokunTheme.colors
     val tint = if (chip.warn) colors.warning else colors.inkSecondary
     Row(
-        Modifier.background(colors.panelBackground, CircleShape).border(1.dp, colors.borderSoft, CircleShape).padding(horizontal = Space.s8, vertical = Space.s4).semantics { contentDescription = chip.description },
+        Modifier.background(colors.panelBackground, CircleShape).border(1.dp, colors.borderSoft, CircleShape).padding(horizontal = Space.s8, vertical = Space.s4).clearAndSetSemantics { contentDescription = chip.description },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.s4),
     ) {

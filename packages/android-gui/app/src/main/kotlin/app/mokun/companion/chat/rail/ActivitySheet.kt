@@ -134,13 +134,13 @@ private fun openerFor(step: TurnStepSnapshot, tools: ToolIndex, open: () -> Unit
 private fun SheetHeader(page: SheetPage, onBack: () -> Unit, onDone: () -> Unit, titleFor: @Composable (SheetPage) -> String) {
     Box(Modifier.fillMaxWidth().padding(horizontal = Space.s16).defaultMinSize(minHeight = TouchTarget)) {
         if (page != SheetPage.Overview) {
-            Box(Modifier.align(Alignment.CenterStart).size(TouchTarget).clickable(onClick = onBack).semantics { role = Role.Button }, contentAlignment = Alignment.Center) {
+            Box(Modifier.align(Alignment.CenterStart).size(TouchTarget).clickable(role = Role.Button, onClick = onBack), contentAlignment = Alignment.Center) {
                 MokunIcon(AppGlyphs.CaretLeft, stringResource(R.string.tr_back), size = IconSize.toolbar)
             }
         }
         Text(
             titleFor(page), style = MokunText.chrome(TypeSize.callout, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.align(Alignment.Center).padding(horizontal = TouchTarget + Space.s24),
+            modifier = Modifier.align(Alignment.Center).semantics { heading() }.padding(horizontal = TouchTarget + Space.s24),
         )
         if (page == SheetPage.Overview) ChromePill(stringResource(R.string.action_done), onDone, Modifier.align(Alignment.CenterEnd))
     }
@@ -163,7 +163,7 @@ private fun SectionView(section: DisplaySection, live: Boolean, tools: ToolIndex
             Text(
                 pluralStringResource(R.plurals.tr_earlier_steps, section.foldedSteps, section.foldedSteps),
                 style = MokunText.chrome(TypeSize.caption, color = MokunTheme.colors.inkSecondary),
-                modifier = Modifier.heightIn(min = TouchTarget).clickable { revealed = true }.semantics { role = Role.Button }.padding(vertical = Space.s12),
+                modifier = Modifier.heightIn(min = TouchTarget).clickable(role = Role.Button) { revealed = true }.padding(vertical = Space.s12),
             )
         }
         section.beats.drop(hidden).forEach { beat ->
@@ -196,7 +196,7 @@ private fun BeatView(beat: DisplayBeat, openWindow: Boolean, tools: ToolIndex, a
         Column(Modifier.weight(1f)) {
             if (beat.thought.isNotEmpty()) {
                 val limit = if (whole) Int.MAX_VALUE else if (openWindow) LIVE_THOUGHT_LINES else THOUGHT_LINES
-                Box(Modifier.defaultMinSize(minHeight = TouchTarget).padding(vertical = Space.s10).clickable { whole = !whole }.semantics { role = Role.Button }, contentAlignment = Alignment.CenterStart) {
+                Box(Modifier.defaultMinSize(minHeight = TouchTarget).padding(vertical = Space.s10).clickable(role = Role.Button) { whole = !whole }, contentAlignment = Alignment.CenterStart) {
                     ClippedThought(beat.thought, limit, actions.env)
                 }
             }

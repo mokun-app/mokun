@@ -24,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import app.mokun.client.connection.ConnectionState
@@ -43,11 +45,11 @@ import app.mokun.companion.drawer.DrawerRepoChats
 import app.mokun.companion.drawer.DrawerSearchField
 import app.mokun.companion.drawer.DrawerSearchResults
 import app.mokun.companion.drawer.DrawerViewModel
-import app.mokun.companion.drawer.LinkTone
 import app.mokun.companion.drawer.RowDialog
 import app.mokun.companion.drawer.RowDialogs
 import app.mokun.companion.hosts.hostNoun
 import app.mokun.companion.navigation.ShellPage
+import app.mokun.companion.settings.link
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
@@ -110,11 +112,6 @@ fun ShellDrawer(
     var dialog by remember { mutableStateOf<RowDialog?>(null) }
     val route = host.route()
     val rows = remember(vm, host) { RowHandler(vm, host, { dialog = it }) }
-    val tone = when (link) {
-        ConnectionState.Connected -> LinkTone.Up
-        is ConnectionState.Stopped -> LinkTone.Down
-        else -> LinkTone.Waiting
-    }
     Column(modifier.fillMaxSize().background(MokunTheme.colors.sidebarBackground).statusBarsPadding()) {
         if (route == DrawerRoute.Root) {
             DrawerSearchField(query, { vm.query.value = it }, onSubmit = {})
@@ -132,7 +129,7 @@ fun ShellDrawer(
             }
         }
         DrawerAccountRow(
-            current, hosts, tone, host::selectHost, host::addComputer, { host.present(ShellPage.Settings) },
+            current, hosts, link.link(), host::selectHost, host::addComputer, { host.present(ShellPage.Settings) },
         )
     }
     RowDialogs(dialog, { dialog = null }, vm::rename, vm::delete)
@@ -211,7 +208,7 @@ fun PageBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifier, tr
         Box(Modifier.size(TouchTarget).clickable(role = Role.Button, onClick = onBack), contentAlignment = Alignment.Center) {
             MokunIcon(AppGlyphs.CaretLeft, stringResource(R.string.action_back), size = IconSize.large, tint = colors.ink)
         }
-        Text(title, Modifier.weight(1f), style = MokunText.chrome(TypeSize.heading, FontWeight.SemiBold, colors.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, Modifier.weight(1f).semantics { heading() }, style = MokunText.chrome(TypeSize.heading, FontWeight.SemiBold, colors.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
         trailing()
     }
 }

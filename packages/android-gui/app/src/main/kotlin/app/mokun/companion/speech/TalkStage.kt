@@ -17,7 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.mokun.companion.R
+import app.mokun.design.components.MokunButton
 import app.mokun.design.motion.LocalReducedMotion
 import app.mokun.design.theme.MokunText
 import app.mokun.design.theme.MokunTheme
@@ -35,7 +36,6 @@ import app.mokun.kit.speech.TalkNote
 import app.mokun.kit.speech.TalkPhase
 import app.mokun.kit.speech.TalkState
 import app.mokun.kit.speech.TalkTurnPolicy
-import app.mokun.design.components.MokunButton
 
 /** An answer this long (Latin-equivalent) is read as lyrics, with the orb made smaller. */
 private const val LONG_ANSWER_LENGTH = 120
@@ -50,7 +50,7 @@ internal fun TalkStage(state: TalkState, level: Float, onInterrupt: () -> Unit, 
     Column(
         modifier
             .fillMaxSize()
-            .let { if (canTap) it.clickable(onClick = onInterrupt) else it }
+            .let { if (canTap) it.clickable(role = Role.Button, onClick = onInterrupt) else it }
             .semantics { if (canTap) onClick(tapLabel) { onInterrupt(); true } }
             .padding(horizontal = Space.s24, vertical = Space.s16),
         horizontalAlignment = Alignment.CenterHorizontally,

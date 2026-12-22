@@ -14,11 +14,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import app.mokun.companion.chat.composer.ChatLink
 import app.mokun.companion.seam.ChatHandle
 import app.mokun.companion.seam.ShellActions
@@ -103,7 +104,7 @@ internal fun AsksContent(
             Text(
                 notice.text(context, ui.hostKind),
                 style = MokunText.chrome(TypeSize.caption, color = MokunTheme.colors.inkSecondary),
-                modifier = Modifier.heightIn(min = TouchTarget).clickable(onClick = onDismissNotice).wrapContentHeight(),
+                modifier = Modifier.heightIn(min = TouchTarget).clickable(role = Role.Button, onClick = onDismissNotice).wrapContentHeight(),
             )
         }
     }

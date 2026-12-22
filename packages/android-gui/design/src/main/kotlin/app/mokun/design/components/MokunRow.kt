@@ -2,6 +2,7 @@ package app.mokun.design.components
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -10,6 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -86,6 +89,19 @@ fun SectionHeader(title: String, modifier: Modifier = Modifier, horizontalPaddin
         style = MokunText.chrome(TypeSize.label, FontWeight.SemiBold, MokunTheme.colors.inkMuted),
         maxLines = 1,
     )
+}
+
+/** A long press (or a mouse's right button) runs [open]. It adds no accessibility node, so what is inside stays readable part by part. */
+@Composable
+fun Modifier.onLongPress(open: () -> Unit): Modifier {
+    val haptics = LocalHaptics.current
+    val opening by rememberUpdatedState(open)
+    return onSecondaryClick { opening() }.pointerInput(Unit) {
+        detectTapGestures(onLongPress = {
+            haptics.perform(Haptic.Press)
+            opening()
+        })
+    }
 }
 
 /** A mouse's right button acts like a long press (AND-8); touch and the primary button are left alone. */

@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import app.mokun.client.connection.CompanionConnection
 import app.mokun.client.wire.ChatMessage
@@ -215,7 +216,7 @@ private fun Banner(outcome: ActionOutcome, modifier: Modifier, onDismiss: () -> 
     Text(
         stringResource(text),
         style = MokunText.chrome(TypeSize.caption, color = MokunTheme.colors.danger),
-        modifier = modifier.padding(Space.s16).clickable(onClick = onDismiss).testTag("Banner"),
+        modifier = modifier.padding(Space.s16).clickable(role = Role.Button, onClick = onDismiss).testTag("Banner"),
     )
 }
 

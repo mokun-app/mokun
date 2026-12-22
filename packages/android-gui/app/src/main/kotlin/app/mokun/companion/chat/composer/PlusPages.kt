@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -182,7 +183,7 @@ private fun LazyListScope.commandGroup(title: Int, key: String, commands: List<C
 @Composable
 private fun CommandRow(command: CommandHint, onPick: (CommandHint) -> Unit) {
     val colors = MokunTheme.colors
-    Column(Modifier.fillMaxWidth().heightIn(min = TouchTarget).clickable { onPick(command) }.padding(horizontal = Space.s20, vertical = Space.s10)) {
+    Column(Modifier.fillMaxWidth().heightIn(min = TouchTarget).clickable(role = Role.Button) { onPick(command) }.padding(horizontal = Space.s20, vertical = Space.s10)) {
         Text("/${command.id}", style = MokunText.mono(TypeSize.label, colors.ink))
         command.label?.takeIf { it.isNotEmpty() }?.let { Text(it, style = MokunText.chrome(TypeSize.label)) }
         command.detail?.takeIf { it.isNotEmpty() }?.let { Text(it, style = MokunText.chrome(TypeSize.caption, color = colors.inkMuted), maxLines = 2, overflow = TextOverflow.Ellipsis) }

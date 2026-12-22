@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import app.mokun.client.wire.ChatMessage
 import app.mokun.companion.R
 import app.mokun.design.components.MokunMenu
@@ -36,22 +37,34 @@ internal class RowActions(
     val speak: ((ChatMessage) -> Unit)?,
 )
 
+private class MenuEntry(val label: Int, val glyph: Int, val run: (ChatMessage) -> Unit)
+
+private fun RowActions.entry(action: MenuAction): MenuEntry = when (action) {
+    MenuAction.Copy -> MenuEntry(R.string.tr_copy, TranscriptGlyphs.copy, copy)
+    MenuAction.Share -> MenuEntry(R.string.tr_share, TranscriptGlyphs.share, share)
+    MenuAction.Regenerate -> MenuEntry(R.string.tr_regenerate, TranscriptGlyphs.regenerate, regenerate)
+    MenuAction.Edit -> MenuEntry(R.string.tr_edit, TranscriptGlyphs.edit, edit)
+    MenuAction.Restore -> MenuEntry(R.string.tr_restore_here, TranscriptGlyphs.restore, restore)
+    MenuAction.Report -> MenuEntry(R.string.report_title, AppGlyphs.Flag, report)
+}
+
+/** The menu for a screen reader, which cannot long-press a paragraph: the same entries as named actions. */
+@Composable
+internal fun readingActions(message: ChatMessage, generating: Boolean, actions: RowActions): List<CustomAccessibilityAction> =
+    MessageMenu.actions(message, generating).map { action ->
+        val entry = actions.entry(action)
+        CustomAccessibilityAction(stringResource(entry.label)) { entry.run(message); true }
+    }
+
 @Composable
 internal fun MessageMenuView(message: ChatMessage, generating: Boolean, expanded: Boolean, onDismiss: () -> Unit, actions: RowActions) {
     val items = MessageMenu.actions(message, generating)
     MokunMenu(expanded, onDismiss, Modifier.testTag("MessageMenu")) {
         items.forEach { action ->
-            val (label, glyph, run) = when (action) {
-                MenuAction.Copy -> Triple(R.string.tr_copy, TranscriptGlyphs.copy, actions.copy)
-                MenuAction.Share -> Triple(R.string.tr_share, TranscriptGlyphs.share, actions.share)
-                MenuAction.Regenerate -> Triple(R.string.tr_regenerate, TranscriptGlyphs.regenerate, actions.regenerate)
-                MenuAction.Edit -> Triple(R.string.tr_edit, TranscriptGlyphs.edit, actions.edit)
-                MenuAction.Restore -> Triple(R.string.tr_restore_here, TranscriptGlyphs.restore, actions.restore)
-                MenuAction.Report -> Triple(R.string.report_title, AppGlyphs.Flag, actions.report)
-            }
+            val entry = actions.entry(action)
             MokunMenuItem(
-                stringResource(label), { onDismiss(); run(message) }, Modifier.testTag("menu-${action.name}"),
-                glyph = glyph, destructive = action == MenuAction.Restore,
+                stringResource(entry.label), { onDismiss(); entry.run(message) }, Modifier.testTag("menu-${action.name}"),
+                glyph = entry.glyph, destructive = action == MenuAction.Restore,
             )
         }
     }

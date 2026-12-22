@@ -15,8 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import app.mokun.companion.R
@@ -67,11 +65,11 @@ private fun OnceOrEnd(item: AgentWaiting, busy: Boolean, model: AutomationsViewM
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s10), verticalArrangement = Arrangement.spacedBy(Space.s8)) {
         MokunButton(
             stringResource(R.string.automations_allow_once), { model.answer(item, WaitingChoice.Once) },
-            Modifier.describe(stringResource(R.string.automations_allow_once_for, item.title)).testTag("AllowOnce"), enabled = !busy,
+            Modifier.testTag("AllowOnce"), enabled = !busy, spoken = stringResource(R.string.automations_allow_once_for, item.title),
         )
         MokunButton(
             stringResource(R.string.automations_end_run), { model.askToEnd(item) },
-            Modifier.describe(stringResource(R.string.automations_end_run_for, item.title)).testTag("EndRun"), look = ButtonLook.Destructive, enabled = !busy,
+            Modifier.testTag("EndRun"), look = ButtonLook.Destructive, enabled = !busy, spoken = stringResource(R.string.automations_end_run_for, item.title),
         )
     }
     Text(
@@ -92,14 +90,12 @@ private fun DryRunAnswers(item: AgentWaiting, dryRun: DryRunAsk, busy: Boolean, 
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s10), verticalArrangement = Arrangement.spacedBy(Space.s8)) {
         MokunButton(
             stringResource(R.string.automations_dry_run), { model.answer(item, WaitingChoice.Once) },
-            Modifier.describe(stringResource(R.string.automations_dry_run_for, item.title)).testTag("RunForReal"), look = ButtonLook.Bordered, enabled = !busy,
+            Modifier.testTag("RunForReal"), look = ButtonLook.Bordered, enabled = !busy, spoken = stringResource(R.string.automations_dry_run_for, item.title),
         )
         MokunButton(
             stringResource(R.string.automations_dry_skip), { model.answer(item, WaitingChoice.Skip) },
-            Modifier.describe(stringResource(R.string.automations_dry_skip_for, item.title)).testTag("SkipCall"), look = ButtonLook.Bordered, enabled = !busy,
+            Modifier.testTag("SkipCall"), look = ButtonLook.Bordered, enabled = !busy, spoken = stringResource(R.string.automations_dry_skip_for, item.title),
         )
     }
     Text(stringResource(R.string.automations_dry_note), style = MokunText.chrome(TypeSize.badge, color = colors.inkMuted))
 }
-
-private fun Modifier.describe(text: String): Modifier = semantics { contentDescription = text }

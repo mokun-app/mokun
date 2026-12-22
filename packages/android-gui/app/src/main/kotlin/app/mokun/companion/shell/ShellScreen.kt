@@ -18,17 +18,22 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.mokun.client.store.SavedHost
+import app.mokun.companion.R
 import app.mokun.companion.chats.CodeCatalog
 import app.mokun.companion.chats.KeptCodeProjects
 import app.mokun.companion.drawer.DrawerViewModel
@@ -118,7 +123,8 @@ private fun NarrowShell(state: ShellState, controller: DrawerController, contain
         ) {
             ChatColumn(state, showsMenuButton = true)
             if (progress > 0f) {
-                Box(Modifier.fillMaxSize().testTag("drawerScrim").background(MokunTheme.colors.sidebarBackground.copy(alpha = Opacity.dimmed * progress)).clickable(enabled = controller.isOpen) { controller.close() })
+                val closeMenu = stringResource(R.string.drawer_close)
+                Box(Modifier.fillMaxSize().testTag("drawerScrim").background(MokunTheme.colors.sidebarBackground.copy(alpha = Opacity.dimmed * progress)).clickable(enabled = controller.isOpen, role = Role.Button) { controller.close() }.semantics { contentDescription = closeMenu })
             }
         }
     }

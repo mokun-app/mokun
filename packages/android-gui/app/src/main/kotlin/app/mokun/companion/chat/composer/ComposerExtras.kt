@@ -8,7 +8,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,7 +30,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,6 +47,7 @@ import app.mokun.design.components.MokunMenu
 import app.mokun.design.components.MokunMenuItem
 import app.mokun.design.components.MokunTextField
 import app.mokun.design.components.keyedItems
+import app.mokun.design.components.onLongPress
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
@@ -66,7 +70,7 @@ internal fun AttachmentChips(chips: List<AttachmentChip>, onRemove: (String) -> 
                     .heightIn(min = TouchTarget)
                     .background(colors.chromeFill, shape)
                     .border(BorderStroke(1.dp, colors.borderSoft), shape)
-                    .clickable(enabled = chip.limitation != null) { onTap(chip) }
+                    .clickable(enabled = chip.limitation != null, role = Role.Button) { onTap(chip) }
                     .padding(start = Space.s10),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Space.s6),
@@ -76,7 +80,7 @@ internal fun AttachmentChips(chips: List<AttachmentChip>, onRemove: (String) -> 
                 if (chip.limited) MokunIcon(AppGlyphs.Warning, stringResource(R.string.composer_limited), size = IconSize.caption, tint = colors.danger)
                 val remove = stringResource(R.string.composer_remove_named, chip.label)
                 Row(
-                    Modifier.heightIn(min = TouchTarget).clickable { onRemove(chip.id) }.semantics { contentDescription = remove }.padding(horizontal = Space.s10),
+                    Modifier.heightIn(min = TouchTarget).clickable(role = Role.Button) { onRemove(chip.id) }.semantics { contentDescription = remove }.padding(horizontal = Space.s10),
                     verticalAlignment = Alignment.CenterVertically,
                 ) { MokunIcon(ComposerGlyphs.XCircle, null, size = IconSize.control, tint = colors.inkMuted) }
             }
@@ -99,7 +103,7 @@ internal fun EditingBanner(onCancel: () -> Unit) {
         Text(
             stringResource(R.string.composer_cancel),
             style = MokunText.chrome(TypeSize.caption, color = colors.inkSecondary),
-            modifier = Modifier.heightIn(min = TouchTarget).clickable(onClick = onCancel).padding(horizontal = Space.s8),
+            modifier = Modifier.heightIn(min = TouchTarget).clickable(role = Role.Button, onClick = onCancel).padding(horizontal = Space.s8),
         )
     }
 }
@@ -111,7 +115,7 @@ internal fun NoticeRow(notice: ComposerNotice, kind: HostKind, onDismiss: () -> 
     Text(
         notice.text(context, kind),
         style = MokunText.chrome(TypeSize.caption, color = MokunTheme.colors.danger),
-        modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget).clickable(onClick = onDismiss).testTag("ComposerNotice").padding(vertical = Space.s4),
+        modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget).clickable(role = Role.Button, onClick = onDismiss).testTag("ComposerNotice").padding(vertical = Space.s4),
     )
 }
 
@@ -145,7 +149,7 @@ internal fun QueueList(
                 Text(
                     stringResource(R.string.composer_queue_clear),
                     style = MokunText.chrome(TypeSize.caption, FontWeight.Medium, colors.inkSecondary),
-                    modifier = Modifier.heightIn(min = TouchTarget).clickable(onClick = onClear).semantics { contentDescription = all }.padding(horizontal = Space.s8),
+                    modifier = Modifier.heightIn(min = TouchTarget).clickable(role = Role.Button, onClick = onClear).clearAndSetSemantics { contentDescription = all }.padding(horizontal = Space.s8),
                 )
             }
         }
@@ -164,18 +168,22 @@ internal fun QueueList(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun QueueRowView(row: QueueRow, onSteer: (QueueRow) -> Unit, onRemove: (QueueRow) -> Unit, onEdit: () -> Unit, onCopy: () -> Unit) {
     val colors = MokunTheme.colors
     val shape = RoundedCornerShape(Radius.control)
     var menu by remember { mutableStateOf(false) }
+    val offered = listOfNotNull(
+        CustomAccessibilityAction(stringResource(R.string.composer_edit)) { onEdit(); true }.takeIf { row.canEdit },
+        CustomAccessibilityAction(stringResource(R.string.composer_copy)) { onCopy(); true },
+    )
     Row(
         Modifier
             .fillMaxWidth()
             .background(colors.panelBackground, shape)
             .border(BorderStroke(1.dp, colors.borderSoft), shape)
-            .combinedClickable(onClick = {}, onLongClick = { menu = true })
+            .onLongPress { menu = true }
+            .semantics(mergeDescendants = true) { customActions = offered }
             .padding(start = Space.s10),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.s8),
@@ -196,8 +204,8 @@ private fun QueueRowView(row: QueueRow, onSteer: (QueueRow) -> Unit, onRemove: (
             Row(
                 Modifier
                     .heightIn(min = TouchTarget)
-                    .clickable(enabled = row.canSteer) { onSteer(row) }
-                    .semantics { contentDescription = "$steerLabel. $hint" }
+                    .clickable(enabled = row.canSteer, role = Role.Button) { onSteer(row) }
+                    .clearAndSetSemantics { contentDescription = "$steerLabel. $hint" }
                     .padding(horizontal = Space.s8),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Space.s4),
@@ -207,7 +215,7 @@ private fun QueueRowView(row: QueueRow, onSteer: (QueueRow) -> Unit, onRemove: (
             }
         }
         val remove = stringResource(R.string.composer_queue_remove)
-        Row(Modifier.heightIn(min = TouchTarget).clickable { onRemove(row) }.semantics { contentDescription = remove }.padding(horizontal = Space.s12), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.heightIn(min = TouchTarget).clickable(role = Role.Button) { onRemove(row) }.semantics { contentDescription = remove }.padding(horizontal = Space.s12), verticalAlignment = Alignment.CenterVertically) {
             MokunIcon(AppGlyphs.Close, null, size = IconSize.caption, tint = colors.inkSecondary)
         }
         MokunMenu(menu, { menu = false }) {

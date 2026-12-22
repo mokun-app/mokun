@@ -1,20 +1,20 @@
 package app.mokun.design.icons
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.platform.LocalDensity
 import app.mokun.design.theme.MokunTheme
 import app.mokun.design.theme.PhosphorFamily
 
@@ -27,7 +27,8 @@ public fun MokunIcon(
     size: Dp = 20.dp,
     tint: Color = MokunTheme.colors.ink,
 ) {
-    val semantic = if (description == null) modifier else modifier.semantics { contentDescription = description }
+    // The font's codepoint is no word: a screen reader gets the name or nothing.
+    val semantic = modifier.clearAndSetSemantics { if (description != null) contentDescription = description }
     // The glyph is sized in dp terms: an `sp` size would outgrow its box once the font scale rises.
     val glyphSize = with(LocalDensity.current) { size.toSp() }
     Box(semantic.size(size), contentAlignment = Alignment.Center) {

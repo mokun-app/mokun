@@ -24,6 +24,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import app.mokun.companion.R
@@ -89,7 +92,7 @@ private fun ViewerBar(model: FileViewerModel, env: ViewerEnv, handing: Handoff, 
         ChromeButton(AppGlyphs.Close, stringResource(R.string.action_close), onBack)
         Text(
             title,
-            Modifier.weight(1f).padding(end = Space.s8),
+            Modifier.weight(1f).semantics { heading() }.padding(end = Space.s8),
             style = MokunText.chrome(TypeSize.callout, FontWeight.SemiBold),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -140,7 +143,7 @@ private fun HandoffNotice(handing: Handoff, hostName: String, dismiss: () -> Uni
     }
     Text(
         text,
-        Modifier.fillMaxWidth().clickable(onClick = dismiss).padding(horizontal = Space.s16, vertical = Space.s8).testTag("HandoffNotice"),
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = dismiss).padding(horizontal = Space.s16, vertical = Space.s8).testTag("HandoffNotice"),
         style = MokunText.chrome(TypeSize.caption, color = MokunTheme.colors.danger),
     )
 }
