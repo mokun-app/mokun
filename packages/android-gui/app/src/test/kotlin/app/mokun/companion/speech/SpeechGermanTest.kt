@@ -53,7 +53,7 @@ class SpeechGermanTest {
             }
         }
         compose.onNodeWithContentDescription("Diktieren").performClick()
-        compose.onNodeWithText("Laden").performClick()
+        compose.onNodeWithText("Herunterladen").performClick()
         assertEquals(listOf("toggle", "download"), log)
         Shots.save(compose.onRoot(), "speech-dictation-notice-de")
     }
