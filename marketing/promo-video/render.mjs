@@ -7,12 +7,12 @@
 // The app captures come from capture.mjs (run that first). Frames are piped straight into
 // ffmpeg, so no frame folder is left behind.
 import { chromium } from "playwright";
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { synthesize } from "./audio.mjs";
+import { normalize, synthesize } from "./audio.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const outDir = join(here, "out");
@@ -43,31 +43,6 @@ const browser = await chromium.launch({
     "--ignore-gpu-blocklist"
   ]
 });
-
-/** Two-pass EBU R128 loudnorm to −14 LUFS integrated, −2 dBTP (AAC adds up to a decibel): the level social and YouTube play at. */
-function normalize(wav, target) {
-  const filter = "loudnorm=I=-14:TP=-2:LRA=11";
-  const probe = spawnSync(
-    "ffmpeg",
-    ["-hide_banner", "-i", wav, "-af", `${filter}:print_format=json`, "-f", "null", "-"],
-    { encoding: "utf8" }
-  );
-  const json = probe.stderr.slice(probe.stderr.lastIndexOf("{"));
-  const m = JSON.parse(json.slice(0, json.indexOf("}") + 1));
-  const second = `${filter}:linear=true:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}`;
-  spawnSync("ffmpeg", [
-    "-y",
-    "-loglevel",
-    "error",
-    "-i",
-    wav,
-    "-af",
-    second,
-    "-ar",
-    "48000",
-    target
-  ]);
-}
 
 async function renderCut(cut) {
   const { format: cutFormat, file } = CUTS[cut];

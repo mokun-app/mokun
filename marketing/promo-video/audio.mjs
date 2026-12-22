@@ -1,9 +1,12 @@
 // Soundtrack for the promo, synthesized from code: a lo-fi electric piano over a soft kit at
 // 100 BPM, and foley that the timeline asks for — paper landing on the pile, a print landing,
 // a key going down. No samples; one seeded generator, so the same cues give the same WAV.
-// Loudness is set afterwards by render.mjs (EBU R128 loudnorm to −14 LUFS).
+// Loudness is set afterwards by `normalize` (EBU R128 loudnorm to −14 LUFS). The instruments are
+// shared with the YouTube Shorts (marketing/youtube/audio.mjs).
 
-const RATE = 48_000;
+import { spawnSync } from "node:child_process";
+
+export const RATE = 48_000;
 const BEAT = 0.6; // 100 BPM: every scene cut sits on this grid
 const BAR = BEAT * 4;
 // The bar grid starts one half bar early, so the first cut (3.6 s) lands on a downbeat.
@@ -18,16 +21,16 @@ const CHORDS = [
 ];
 const TONIC = { root: 38, ep: [54, 57, 61, 64, 69] };
 
-const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
+export const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const TAU = Math.PI * 2;
 
-function seeded(seed) {
+export function seeded(seed) {
   let state = seed;
   return () => (state = (state * 16807) % 2147483647) / 2147483647;
 }
 
-function bus(samples) {
+export function bus(samples) {
   return { left: new Float32Array(samples), right: new Float32Array(samples) };
 }
 
@@ -38,7 +41,7 @@ function put(out, i, sample, pan) {
 }
 
 /** One electric-piano note: two-operator FM with a decaying index and a short tine. */
-function epNote(out, { at, midi, length, gain, pan }) {
+export function epNote(out, { at, midi, length, gain, pan }) {
   const f = hz(midi);
   const from = Math.floor(at * RATE);
   const n = Math.floor((length + 0.5) * RATE);
@@ -55,7 +58,7 @@ function epNote(out, { at, midi, length, gain, pan }) {
   }
 }
 
-function chordHit(out, chord, at, length, velocity) {
+export function chordHit(out, chord, at, length, velocity) {
   chord.ep.forEach((midi, n) => {
     epNote(out, {
       at: at + n * 0.011,
@@ -67,7 +70,7 @@ function chordHit(out, chord, at, length, velocity) {
   });
 }
 
-function bassNote(out, at, midi, length, gain) {
+export function bassNote(out, at, midi, length, gain) {
   const f = hz(midi);
   const from = Math.floor(at * RATE);
   const n = Math.floor((length + 0.15) * RATE);
@@ -80,7 +83,7 @@ function bassNote(out, at, midi, length, gain) {
   }
 }
 
-function kick(out, at, gain) {
+export function kick(out, at, gain) {
   const from = Math.floor(at * RATE);
   let phase = 0;
   for (let k = 0; k < 0.45 * RATE; k++) {
@@ -91,7 +94,11 @@ function kick(out, at, gain) {
 }
 
 /** Filtered noise burst: `hp` 0..1 how much low end to remove, `decay` per second. */
-function noise(out, rnd, { at, length, gain, decay, hp, pan = 0, tone = 0, toneDecay = 40 }) {
+export function noise(
+  out,
+  rnd,
+  { at, length, gain, decay, hp, pan = 0, tone = 0, toneDecay = 40 }
+) {
   const from = Math.floor(at * RATE);
   let prev = 0;
   let low = 0;
@@ -107,13 +114,13 @@ function noise(out, rnd, { at, length, gain, decay, hp, pan = 0, tone = 0, toneD
 }
 
 /** Paper landing on paper: a soft thump and a short slap. */
-function paper(out, rnd, at) {
+export function paper(out, rnd, at) {
   noise(out, rnd, { at, length: 0.16, gain: 0.32, decay: 26, hp: 0.15, tone: 92, toneDecay: 34 });
   noise(out, rnd, { at: at + 0.004, length: 0.06, gain: 0.09, decay: 70, hp: 0.9, pan: 0.2 });
 }
 
 /** A print landing: a dry tick. */
-function print(out, rnd, at) {
+export function print(out, rnd, at) {
   noise(out, rnd, {
     at,
     length: 0.04,
@@ -125,21 +132,21 @@ function print(out, rnd, at) {
   });
 }
 
-function key(out, rnd, at) {
+export function key(out, rnd, at) {
   const pan = (rnd() - 0.5) * 0.3;
   noise(out, rnd, { at, length: 0.02, gain: 0.022 + rnd() * 0.01, decay: 220, hp: 0.7, pan });
 }
 
 /** Two cross-fed delay lines on the piano bus: a little room without a reverb. */
-function addSpace(out) {
-  const taps = [Math.floor(BEAT * 0.75 * RATE), Math.floor(BEAT * 1.25 * RATE)];
+export function addSpace(out, beat = BEAT) {
+  const taps = [Math.floor(beat * 0.75 * RATE), Math.floor(beat * 1.25 * RATE)];
   for (let i = taps[1]; i < out.left.length; i++) {
     out.left[i] += out.right[i - taps[0]] * 0.22;
     out.right[i] += out.left[i - taps[1]] * 0.2;
   }
 }
 
-function toWav({ left, right }) {
+export function toWav({ left, right }) {
   let peak = 0;
   for (let i = 0; i < left.length; i++) {
     peak = Math.max(peak, Math.abs(left[i]), Math.abs(right[i]));
@@ -164,6 +171,31 @@ function toWav({ left, right }) {
   header.write("data", 36);
   header.writeUInt32LE(data.length, 40);
   return Buffer.concat([header, data]);
+}
+
+/** Two-pass EBU R128 loudnorm to −14 LUFS integrated, −2 dBTP (AAC adds up to a decibel): the level social and YouTube play at. */
+export function normalize(wav, target) {
+  const filter = "loudnorm=I=-14:TP=-2:LRA=11";
+  const probe = spawnSync(
+    "ffmpeg",
+    ["-hide_banner", "-i", wav, "-af", `${filter}:print_format=json`, "-f", "null", "-"],
+    { encoding: "utf8" }
+  );
+  const json = probe.stderr.slice(probe.stderr.lastIndexOf("{"));
+  const m = JSON.parse(json.slice(0, json.indexOf("}") + 1));
+  const second = `${filter}:linear=true:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}`;
+  spawnSync("ffmpeg", [
+    "-y",
+    "-loglevel",
+    "error",
+    "-i",
+    wav,
+    "-af",
+    second,
+    "-ar",
+    "48000",
+    target
+  ]);
 }
 
 /**

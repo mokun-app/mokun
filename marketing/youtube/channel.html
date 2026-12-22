@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mokun channel art</title>
+    <link rel="stylesheet" href="kit/style.css" />
+    <style>
+      #stage {
+        width: 2560px;
+        height: 1440px;
+      }
+      .shelf {
+        position: absolute;
+        left: -20px;
+        width: 2600px;
+        height: 30px;
+        background: #fff;
+        border: 5px solid var(--ink);
+        box-shadow: 0 14px 0 var(--ink);
+      }
+      .line {
+        position: absolute;
+        font: 400 52px/1 var(--serif);
+        letter-spacing: -0.015em;
+        white-space: nowrap;
+      }
+      .line i {
+        letter-spacing: -0.005em;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script type="module" src="channel.js"></script>
+  </body>
+</html>
