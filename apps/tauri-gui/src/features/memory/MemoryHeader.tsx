@@ -1,7 +1,7 @@
 /**
  * Memory panel header — Swift `panelHeader`: the "off" line
  * (the count is the All chip's; the title sits in the shell modal header) and (projects only) the "How memory
- * works" popover, refresh and the clear-all action (it asks first), followed by a
+ * works" popover, add, export, refresh and the clear-all action (it asks first), followed by a
  * hairline.
  */
 
@@ -31,6 +31,8 @@ export interface MemoryHeaderProps {
   loading: boolean;
   /** Session maintenance counters (runtime `getMemoryStats`); read when the popover opens. */
   loadStats?: (() => Promise<MemoryObservability | null>) | undefined;
+  onAdd: () => void;
+  onExport: () => void;
   onRefresh: () => void;
   onClear: () => void;
 }
@@ -41,6 +43,8 @@ export function MemoryHeader({
   total,
   loading,
   loadStats,
+  onAdd,
+  onExport,
   onRefresh,
   onClear
 }: MemoryHeaderProps): JSX.Element {
@@ -104,6 +108,25 @@ export function MemoryHeader({
                 </div>
               ) : null}
             </span>
+            <button
+              type="button"
+              aria-label={uiText("memory.header.add")}
+              title={uiText("memory.header.add")}
+              onClick={onAdd}
+              style={{ color: palette.inkSecondary, flexShrink: 0 }}
+            >
+              <PhosphorGlyph id="plus" size={iconSizes.control} />
+            </button>
+            <button
+              type="button"
+              aria-label={uiText("memory.header.exportMarkdown")}
+              title={uiText("memory.header.exportMarkdown")}
+              disabled={loading || total === 0}
+              onClick={onExport}
+              style={{ color: palette.inkSecondary, flexShrink: 0 }}
+            >
+              <PhosphorGlyph id="upload-simple" size={iconSizes.control} />
+            </button>
             <button
               type="button"
               aria-label={uiText("memory.header.refresh")}

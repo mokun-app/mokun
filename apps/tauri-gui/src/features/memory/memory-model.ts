@@ -39,6 +39,23 @@ export function readMemoryObservability(value: unknown): MemoryObservability | n
   };
 }
 
+/** The categories a memory can be saved under, in the order the add form offers them (as on the Mac). */
+export const MEMORY_CATEGORIES = [
+  "fact",
+  "decision",
+  "convention",
+  "preference",
+  "context",
+  "project-structure"
+] as const;
+
+export interface MemoryDraft {
+  category: string;
+  topic: string;
+  content: string;
+  tags: string[];
+}
+
 export interface MemoryActions {
   list: (search: string) => Promise<{
     memories: MemoryEntry[];
@@ -50,7 +67,11 @@ export interface MemoryActions {
     id: string,
     fields: { topic: string; content: string; tags: string[] }
   ) => Promise<boolean>;
+  /** Store a memory the user wrote by hand (runtime `createMemory`). */
+  add: (fields: MemoryDraft) => Promise<boolean>;
   remove: (id: string) => Promise<boolean>;
+  /** Save the project's memories as one Markdown file (runtime `exportMemories`); false when it failed. */
+  exportMarkdown: () => Promise<boolean>;
   clearAll: () => Promise<{ cleared: number }>;
   stats?: () => Promise<MemoryObservability | null>;
 }

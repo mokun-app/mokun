@@ -39,8 +39,16 @@ function actions(overrides: Partial<MemoryActions> = {}): MemoryActions & { call
       calls.push("save");
       return true;
     },
+    add: async (fields) => {
+      calls.push(`add:${fields.category}:${fields.topic}:${fields.tags.join("+")}`);
+      return true;
+    },
     remove: async () => {
       calls.push("remove");
+      return true;
+    },
+    exportMarkdown: async () => {
+      calls.push("export");
       return true;
     },
     clearAll: async () => {
@@ -58,6 +66,52 @@ async function settled(actions: MemoryActions): Promise<void> {
 }
 
 describe("MemoryView", () => {
+  it("adds a memory the user writes under the category they pick", async () => {
+    const api = actions();
+    await settled(api);
+
+    fireEvent.click(screen.getByRole("button", { name: "Add memory" }));
+    fireEvent.click(screen.getByRole("button", { name: "Memory category" }));
+    fireEvent.click(await screen.findByRole("menuitemradio", { name: "Decision" }));
+    fireEvent.change(screen.getByLabelText("Memory topic"), { target: { value: " Release day " } });
+    fireEvent.change(screen.getByLabelText("Memory content"), {
+      target: { value: "We release on Thursdays." }
+    });
+    fireEvent.change(screen.getByLabelText("Memory tags"), { target: { value: "release, team" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(api.calls).toContain("add:decision:Release day:release+team"));
+    await waitFor(() => expect(screen.queryByLabelText("Memory topic")).toBeNull());
+    expect(api.calls.filter((call) => call.startsWith("list:")).length).toBeGreaterThan(1);
+  });
+
+  it("keeps the form and says so when a new memory could not be saved", async () => {
+    const api = actions({ add: async () => false });
+    await settled(api);
+
+    fireEvent.click(screen.getByRole("button", { name: "Add memory" }));
+    fireEvent.change(screen.getByLabelText("Memory topic"), { target: { value: "Release day" } });
+    fireEvent.change(screen.getByLabelText("Memory content"), { target: { value: "Thursdays." } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText("Could not save memory")).toBeTruthy();
+    expect(screen.getByLabelText("Memory topic")).toBeTruthy();
+  });
+
+  it("exports the memories as Markdown", async () => {
+    const api = actions();
+    await settled(api);
+    fireEvent.click(screen.getByRole("button", { name: "Export memories as Markdown" }));
+    await waitFor(() => expect(api.calls).toContain("export"));
+    expect(screen.queryByText("Could not export memories")).toBeNull();
+  });
+
+  it("reports a failed export", async () => {
+    await settled(actions({ exportMarkdown: async () => false }));
+    fireEvent.click(screen.getByRole("button", { name: "Export memories as Markdown" }));
+    expect(await screen.findByText("Could not export memories")).toBeTruthy();
+  });
+
   it("shows the remember hint when no memory exists yet", async () => {
     render(
       <MemoryView

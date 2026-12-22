@@ -6,6 +6,10 @@ import { readMemoryEntry, type MemoryActions } from "../features/memory/MemoryVi
 import { readMemoryByCategory, readMemoryObservability } from "../features/memory/memory-model.js";
 import { outcomeFailureMessage } from "../application/command-outcome.js";
 import { uiText } from "../i18n/ui-text.js";
+import { saveTextFile } from "../infrastructure/export/download-file.js";
+
+/** Suggested name of the exported file; the save dialog lets the user change it. */
+const MEMORY_EXPORT_FILENAME = "memory.md";
 
 async function deleteMemory(chatStore: RuntimePort, id: string): Promise<boolean> {
   const outcome = await chatStore.executeRaw("deleteMemory", { id });
@@ -70,9 +74,32 @@ export function memoryActionsFor(chatStore: RuntimePort): MemoryActions {
         outcome.kind === "ok" && (!isRecord(outcome.result) || outcome.result.success !== false)
       );
     },
+    add: async (fields) => {
+      const outcome = await chatStore.executeRaw("createMemory", { ...fields });
+      categories = undefined;
+      return (
+        outcome.kind === "ok" && (!isRecord(outcome.result) || outcome.result.success !== false)
+      );
+    },
     remove: async (id: string) => {
       categories = undefined;
       return deleteMemory(chatStore, id);
+    },
+    exportMarkdown: async () => {
+      const outcome = await chatStore.executeRaw("exportMemories", {});
+      if (
+        outcome.kind !== "ok" ||
+        !isRecord(outcome.result) ||
+        typeof outcome.result.markdown !== "string"
+      ) {
+        return false;
+      }
+      const saved = await saveTextFile({
+        filename: MEMORY_EXPORT_FILENAME,
+        content: outcome.result.markdown,
+        mimeType: "text/markdown"
+      });
+      return saved !== "unavailable";
     },
     stats: () => readMemoryStats(chatStore),
     clearAll: async () => {

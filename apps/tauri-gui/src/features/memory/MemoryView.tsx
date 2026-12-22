@@ -23,6 +23,7 @@ import {
   MEMORY_SEARCH_DEBOUNCE_MS,
   memoryCategoryCounts,
   type MemoryActions,
+  type MemoryDraft,
   type MemoryEntry
 } from "./memory-model.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
@@ -118,13 +119,13 @@ function useDebouncedMemories(
 }
 
 export function MemoryView({ mode, actions, memoryEnabled = true }: MemoryViewProps): JSX.Element {
-  const palette = paletteFor(mode);
   const [query, setQuery] = useState("");
   const [loaded, setLoaded] = useState<LoadedMemories>(NOTHING_LOADED);
   const { memories: entries, total, byCategory } = loaded;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const confirm = useConfirmAlert(mode);
@@ -165,6 +166,13 @@ export function MemoryView({ mode, actions, memoryEnabled = true }: MemoryViewPr
         total={total}
         loading={loading}
         loadStats={actions.stats}
+        onAdd={() => setAdding(true)}
+        onExport={() => {
+          void actions
+            .exportMarkdown()
+            .catch(() => false)
+            .then((ok) => setError(ok ? null : uiText("memory.header.exportFailed")));
+        }}
         onRefresh={() => reload(query)}
         onClear={() =>
           confirm.ask(clearAllRequest(() => void actions.clearAll().then(() => reload(query))))
@@ -196,73 +204,138 @@ export function MemoryView({ mode, actions, memoryEnabled = true }: MemoryViewPr
             </InlineError>
           ) : null}
 
-          {/* List area (Swift `listArea`). */}
-          {loading && entries.length === 0 ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "12px 16px" }}>
-              {[0, 1, 2, 3].map((row) => (
-                <div
-                  key={row}
-                  aria-hidden="true"
-                  className="cx-skeleton cx-fade-in"
-                  style={{
-                    height: 56,
-                    borderRadius: radii.control,
-                    background: withAlpha(palette.panelMuted, 0.6)
-                  }}
-                />
-              ))}
+          {adding ? (
+            <div style={{ padding: "0 16px" }}>
+              <EditForm
+                mode={mode}
+                onCancel={() => setAdding(false)}
+                onSave={(fields) => {
+                  void actions
+                    .add(fields)
+                    .catch(() => false)
+                    .then((ok) => {
+                      if (!ok) return setError(uiText("memory.row.saveFailed"));
+                      setAdding(false);
+                      reload(query);
+                    });
+                }}
+              />
             </div>
-          ) : visible.length === 0 ? (
-            <MemoryEmpty mode={mode} filtered={Boolean(query || selectedCategory)} />
-          ) : (
-            <ul
-              aria-label={uiText("memory.view.listLabel")}
-              style={{
-                listStyle: "none",
-                margin: 0,
-                padding: "12px 16px",
-                overflowY: "auto",
-                flex: 1,
-                minHeight: 0,
-                display: "flex",
-                flexDirection: "column",
-                gap: 8
-              }}
-            >
-              {visible.map((entry) =>
-                editingId === entry.id ? (
-                  <li key={entry.id} style={{ listStyle: "none" }}>
-                    <EditForm
-                      mode={mode}
-                      entry={entry}
-                      onCancel={() => setEditingId(null)}
-                      onSave={(fields) => {
-                        void actions.save(entry.id, fields).then((ok) => {
-                          if (ok) {
-                            setEditingId(null);
-                            reload(query);
-                          }
-                        });
-                      }}
-                    />
-                  </li>
-                ) : (
-                  <MemoryRow
-                    key={entry.id}
-                    mode={mode}
-                    entry={entry}
-                    isDeleting={deletingId === entry.id}
-                    onEdit={() => setEditingId(entry.id)}
-                    onDelete={() => confirm.ask(deleteRequest(entry, () => removeEntry(entry.id)))}
-                  />
-                )
-              )}
-            </ul>
-          )}
+          ) : null}
+
+          <MemoryListArea
+            mode={mode}
+            entries={entries}
+            visible={visible}
+            loading={loading}
+            hideEmpty={adding}
+            filtered={Boolean(query || selectedCategory)}
+            editingId={editingId}
+            deletingId={deletingId}
+            onEdit={setEditingId}
+            onSave={(entry, fields) => {
+              void actions.save(entry.id, fields).then((ok) => {
+                if (ok) {
+                  setEditingId(null);
+                  reload(query);
+                }
+              });
+            }}
+            onDelete={(entry) => confirm.ask(deleteRequest(entry, () => removeEntry(entry.id)))}
+          />
         </>
       )}
       {confirm.element}
     </div>
+  );
+}
+
+/** The list (Swift `listArea`): skeleton while the first page loads, the empty state, or the rows. */
+function MemoryListArea({
+  mode,
+  entries,
+  visible,
+  loading,
+  hideEmpty,
+  filtered,
+  editingId,
+  deletingId,
+  onEdit,
+  onSave,
+  onDelete
+}: {
+  mode: ThemeMode;
+  entries: readonly MemoryEntry[];
+  visible: readonly MemoryEntry[];
+  loading: boolean;
+  /** The add form stands where the empty state would. */
+  hideEmpty: boolean;
+  filtered: boolean;
+  editingId: string | null;
+  deletingId: string | null;
+  onEdit: (id: string | null) => void;
+  onSave: (entry: MemoryEntry, fields: MemoryDraft) => void;
+  onDelete: (entry: MemoryEntry) => void;
+}): JSX.Element | null {
+  const palette = paletteFor(mode);
+  if (loading && entries.length === 0) {
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "12px 16px" }}>
+        {[0, 1, 2, 3].map((row) => (
+          <div
+            key={row}
+            aria-hidden="true"
+            className="cx-skeleton cx-fade-in"
+            style={{
+              height: 56,
+              borderRadius: radii.control,
+              background: withAlpha(palette.panelMuted, 0.6)
+            }}
+          />
+        ))}
+      </div>
+    );
+  }
+  if (visible.length === 0) {
+    return hideEmpty ? null : <MemoryEmpty mode={mode} filtered={filtered} />;
+  }
+  return (
+    <ul
+      aria-label={uiText("memory.view.listLabel")}
+      style={{
+        listStyle: "none",
+        margin: 0,
+        padding: "12px 16px",
+        overflowY: "auto",
+        flex: 1,
+        minHeight: 0,
+        display: "flex",
+        flexDirection: "column",
+        gap: 8
+      }}
+    >
+      {visible.map((entry) =>
+        editingId === entry.id ? (
+          <li key={entry.id} style={{ listStyle: "none" }}>
+            <EditForm
+              mode={mode}
+              entry={entry}
+              onCancel={() => onEdit(null)}
+              onSave={(fields) => onSave(entry, fields)}
+            />
+          </li>
+        ) : (
+          <MemoryRow
+            key={entry.id}
+            mode={mode}
+            entry={entry}
+            isDeleting={deletingId === entry.id}
+            onEdit={() => onEdit(entry.id)}
+            onDelete={() => onDelete(entry)}
+          />
+        )
+      )}
+    </ul>
   );
 }
 

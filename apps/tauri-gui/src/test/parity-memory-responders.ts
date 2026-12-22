@@ -59,6 +59,7 @@ export function registerMemoryResponders(scripted: ParityScripted): void {
   scripted.respondOk("listMemories", parityMemories);
   scripted.respondOk("saveMemory", () => ({ success: true }));
   scripted.respondOk("deleteMemory", () => ({ success: true }));
+  scripted.respondOk("createMemory", () => ({ success: true }));
   scripted.respondOk("clearMemories", () => ({ cleared: 3 }));
   scripted.respondOk("getDocSyncEnabled", () => ({ enabled: true }));
   scripted.respondOk("setDocSyncEnabled", () => ({ success: true }));

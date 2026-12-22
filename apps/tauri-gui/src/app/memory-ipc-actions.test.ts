@@ -40,4 +40,28 @@ describe("memoryActionsFor", () => {
     await actions.list("x");
     expect(statsCalls(calls)).toBe(4);
   });
+
+  it("stores a hand-written memory through createMemory and refreshes the counts afterwards", async () => {
+    const { calls, actions } = store();
+    await actions.list("");
+
+    const saved = await actions.add({
+      category: "decision",
+      topic: "Release day",
+      content: "We release on Thursdays.",
+      tags: ["release"]
+    });
+    await actions.list("release");
+
+    expect(saved).toBe(true);
+    expect(calls).toContain("createMemory");
+    expect(statsCalls(calls)).toBe(2);
+  });
+
+  it("reports a failed export when the runtime sends no document", async () => {
+    const { calls, actions } = store();
+
+    expect(await actions.exportMarkdown()).toBe(false);
+    expect(calls).toContain("exportMemories");
+  });
 });

@@ -28,6 +28,9 @@ const en = {
     written: "Written",
     merged: "Merged (compaction)",
     superseded: "Superseded",
+    add: "Add memory",
+    exportMarkdown: "Export memories as Markdown",
+    exportFailed: "Could not export memories",
     refresh: "Refresh memories",
     clearAll: "Clear all memories",
     clearAllTitle: "Clear all memories for this project",
@@ -54,6 +57,9 @@ const en = {
     listLabel: "Memories"
   },
   row: {
+    category: "Category",
+    categoryLabel: "Memory category",
+    saveFailed: "Could not save memory",
     topic: "Topic",
     content: "Content",
     tags: "Tags (comma-separated)",
@@ -108,6 +114,9 @@ export const memory: SectionCatalogs<typeof en> = {
       written: "Geschrieben",
       merged: "Zusammengeführt (Verdichtung)",
       superseded: "Ersetzt",
+      add: "Erinnerung hinzufügen",
+      exportMarkdown: "Erinnerungen als Markdown exportieren",
+      exportFailed: "Erinnerungen konnten nicht exportiert werden",
       refresh: "Erinnerungen aktualisieren",
       clearAll: "Alle Erinnerungen löschen",
       clearAllTitle: "Alle Erinnerungen dieses Projekts löschen",
@@ -134,6 +143,9 @@ export const memory: SectionCatalogs<typeof en> = {
       listLabel: "Erinnerungen"
     },
     row: {
+      category: "Kategorie",
+      categoryLabel: "Kategorie der Erinnerung",
+      saveFailed: "Erinnerung konnte nicht gespeichert werden",
       topic: "Thema",
       content: "Inhalt",
       tags: "Tags (durch Kommas getrennt)",
@@ -185,6 +197,9 @@ export const memory: SectionCatalogs<typeof en> = {
       written: "Escritos",
       merged: "Combinados (compactación)",
       superseded: "Reemplazados",
+      add: "Añadir recuerdo",
+      exportMarkdown: "Exportar recuerdos como Markdown",
+      exportFailed: "No se pudieron exportar los recuerdos",
       refresh: "Actualizar recuerdos",
       clearAll: "Borrar todos los recuerdos",
       clearAllTitle: "Borrar todos los recuerdos de este proyecto",
@@ -211,6 +226,9 @@ export const memory: SectionCatalogs<typeof en> = {
       listLabel: "Recuerdos"
     },
     row: {
+      category: "Categoría",
+      categoryLabel: "Categoría del recuerdo",
+      saveFailed: "No se pudo guardar el recuerdo",
       topic: "Tema",
       content: "Contenido",
       tags: "Etiquetas (separadas por comas)",
@@ -262,6 +280,9 @@ export const memory: SectionCatalogs<typeof en> = {
       written: "Écrits",
       merged: "Fusionnés (compaction)",
       superseded: "Remplacés",
+      add: "Ajouter un souvenir",
+      exportMarkdown: "Exporter les souvenirs en Markdown",
+      exportFailed: "Impossible d’exporter les souvenirs",
       refresh: "Actualiser les souvenirs",
       clearAll: "Effacer tous les souvenirs",
       clearAllTitle: "Effacer tous les souvenirs de ce projet",
@@ -288,6 +309,9 @@ export const memory: SectionCatalogs<typeof en> = {
       listLabel: "Souvenirs"
     },
     row: {
+      category: "Catégorie",
+      categoryLabel: "Catégorie du souvenir",
+      saveFailed: "Impossible d’enregistrer le souvenir",
       topic: "Sujet",
       content: "Contenu",
       tags: "Tags (séparés par des virgules)",
@@ -339,6 +363,9 @@ export const memory: SectionCatalogs<typeof en> = {
       written: "已写入",
       merged: "已合并（压缩）",
       superseded: "已被取代",
+      add: "添加记忆",
+      exportMarkdown: "将记忆导出为 Markdown",
+      exportFailed: "无法导出记忆",
       refresh: "刷新记忆",
       clearAll: "清除所有记忆",
       clearAllTitle: "清除此项目的所有记忆",
@@ -363,6 +390,9 @@ export const memory: SectionCatalogs<typeof en> = {
       listLabel: "记忆"
     },
     row: {
+      category: "类别",
+      categoryLabel: "记忆类别",
+      saveFailed: "无法保存记忆",
       topic: "主题",
       content: "内容",
       tags: "标签（以逗号分隔）",
@@ -414,6 +444,9 @@ export const memory: SectionCatalogs<typeof en> = {
       written: "書き込み",
       merged: "統合（圧縮）",
       superseded: "置き換え済み",
+      add: "メモリを追加",
+      exportMarkdown: "メモリを Markdown として書き出す",
+      exportFailed: "メモリを書き出せませんでした",
       refresh: "メモリを更新",
       clearAll: "すべてのメモリを消去",
       clearAllTitle: "このプロジェクトのメモリをすべて消去",
@@ -440,6 +473,9 @@ export const memory: SectionCatalogs<typeof en> = {
       listLabel: "メモリ"
     },
     row: {
+      category: "カテゴリ",
+      categoryLabel: "メモリのカテゴリ",
+      saveFailed: "メモリを保存できませんでした",
       topic: "トピック",
       content: "内容",
       tags: "タグ（カンマ区切り）",

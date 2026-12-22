@@ -23,15 +23,19 @@ import {
 import { Button } from "../../ui/primitives/Button.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { PopupMenuButton } from "../../ui/primitives/PopupMenuButton.js";
 import {
+  MEMORY_CATEGORIES,
   categoryLabel,
   memoryCategoryColor,
   memoryRelativeDate,
+  type MemoryDraft,
   type MemoryEntry
 } from "./memory-model.js";
 
 export { categoryLabel };
 
+/** The memory form: the fields of `entry` while editing one, an empty form with a category while adding. */
 export function EditForm({
   mode,
   entry,
@@ -39,14 +43,15 @@ export function EditForm({
   onCancel
 }: {
   mode: ThemeMode;
-  entry: MemoryEntry;
-  onSave: (fields: { topic: string; content: string; tags: string[] }) => void;
+  entry?: MemoryEntry;
+  onSave: (fields: MemoryDraft) => void;
   onCancel: () => void;
 }): JSX.Element {
   const palette = paletteFor(mode);
-  const [topic, setTopic] = useState(entry.topic);
-  const [content, setContent] = useState(entry.content);
-  const [tagsText, setTagsText] = useState(entry.tags.join(", "));
+  const [category, setCategory] = useState<string>(entry?.category ?? MEMORY_CATEGORIES[0]);
+  const [topic, setTopic] = useState(entry?.topic ?? "");
+  const [content, setContent] = useState(entry?.content ?? "");
+  const [tagsText, setTagsText] = useState(entry?.tags.join(", ") ?? "");
   const field = (label: string, input: JSX.Element): JSX.Element => (
     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <span style={inkStyle(palette.inkMuted, "body", "semibold")}>{label}</span>
@@ -55,6 +60,20 @@ export function EditForm({
   );
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12, padding: "10px 0" }}>
+      {entry
+        ? null
+        : field(
+            uiText("memory.row.category"),
+            <PopupMenuButton
+              mode={mode}
+              variant="bezel"
+              ariaLabel={uiText("memory.row.categoryLabel")}
+              options={MEMORY_CATEGORIES.map((value) => ({ value, label: categoryLabel(value) }))}
+              value={category}
+              onSelect={setCategory}
+              align="start"
+            />
+          )}
       {field(
         uiText("memory.row.topic"),
         <TextField
@@ -98,6 +117,7 @@ export function EditForm({
           disabled={topic.trim().length === 0 || content.trim().length === 0}
           onClick={() =>
             onSave({
+              category,
               topic: topic.trim(),
               content: content.trim(),
               tags: tagsText
