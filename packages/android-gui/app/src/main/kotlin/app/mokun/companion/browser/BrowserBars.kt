@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -111,6 +112,7 @@ internal fun AddressBar(ui: BrowserUi, model: BrowserViewModel, focusRequester: 
     val url = ui.state?.url.orEmpty().takeUnless { it == "about:blank" }.orEmpty()
     var text by remember { mutableStateOf(url) }
     var focused by remember { mutableStateOf(false) }
+    val focus = LocalFocusManager.current
     LaunchedEffect(url) { if (!focused) text = url }
     Row(Modifier.fillMaxWidth().padding(horizontal = Space.s12, vertical = Space.s8), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s8)) {
         MokunTextField(
@@ -119,7 +121,7 @@ internal fun AddressBar(ui: BrowserUi, model: BrowserViewModel, focusRequester: 
             placeholder = stringResource(R.string.browser_address_or_search),
             modifier = Modifier.weight(1f).focusRequester(focusRequester).onFocusChanged { focused = it.isFocused }.testTag("BrowserAddress"),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go, autoCorrectEnabled = false),
-            keyboardActions = KeyboardActions(onGo = { model.navigate(text) }),
+            keyboardActions = KeyboardActions(onGo = { focus.clearFocus(); model.navigate(text) }),
         )
         if (ui.state?.loading == true) {
             CircularProgressIndicator(Modifier.size(IconSize.control).testTag("BrowserLoading"), color = MokunTheme.colors.inkSecondary, strokeWidth = Space.s2)

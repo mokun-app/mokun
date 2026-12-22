@@ -1,5 +1,7 @@
 package app.mokun.design.components
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,14 +20,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import app.mokun.design.haptics.Haptic
 import app.mokun.design.haptics.LocalHaptics
 import app.mokun.design.icons.MokunIcon
@@ -66,9 +68,9 @@ fun MokunButton(
     val shape = RoundedCornerShape(Radius.control)
     val (fill, ink, stroke) = when (look) {
         ButtonLook.Prominent -> Triple(Brush.verticalGradient(listOf(Color(colors.roles.accentFillTop), Color(colors.roles.accentFillBottom))), colors.onAccent, null)
-        ButtonLook.Bordered -> Triple(Brush.verticalGradient(listOf(colors.panelBackground, colors.panelBackground)), colors.ink, colors.border)
+        ButtonLook.Bordered -> Triple(SolidColor(colors.chromeFill), colors.ink, colors.borderSoft)
         ButtonLook.Quiet -> Triple(null, colors.ink, null)
-        ButtonLook.Destructive -> Triple(Brush.verticalGradient(listOf(colors.panelBackground, colors.panelBackground)), colors.danger, colors.border)
+        ButtonLook.Destructive -> Triple(SolidColor(colors.chromeFill), colors.danger, colors.borderSoft)
     }
     Row(
         modifier
@@ -87,6 +89,6 @@ fun MokunButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (glyph != null) MokunIcon(glyph, null, size = IconSize.large, tint = ink)
-        Text(text, style = MokunText.chrome(TypeSize.body, FontWeight.SemiBold, ink))
+        Text(text, style = MokunText.chrome(TypeSize.body, FontWeight.SemiBold, ink), textAlign = TextAlign.Center)
     }
 }

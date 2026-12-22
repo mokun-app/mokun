@@ -61,7 +61,7 @@ fun TranscriptPane(chat: ChatHandle, shell: ShellActions, modifier: Modifier = M
     val session = (chat.target as? ChatTarget.Chat)?.session
     val files = rememberChatFiles(connection, session?.id.orEmpty(), chat.target.repo != null)
     var file by remember(chat) { mutableStateOf<String?>(null) }
-    val readAloud = rememberReadAloud()
+    val readAloud = rememberReadAloud(connection)
     DisposableEffect(chat) { onDispose { readAloud.stop() } }
     val callbacks = remember(context, chat, composer, files, readAloud) {
         systemCallbacks(
@@ -136,7 +136,7 @@ internal fun TranscriptContent(model: TranscriptModel, callbacks: TranscriptCall
             val whole = turn.turnId?.let(wholeTurns::get)
             if (turn.bodiesDeferred) turn.turnId?.let { androidx.compose.runtime.LaunchedEffect(it) { model.loadTurn(it) } }
             val shown = if (whole != null) turn.copy(steps = whole) else turn
-            val rail = remember(env, callbacks) { RailActions(env, callbacks.showInBrowser) { model.stepBodies(it) } }
+            val rail = remember(model, callbacks) { railActions(model, callbacks) { sheetKey = null } }
             ActivitySheet(shown, live = ui.rows.any { it.key == key && it is RowUi.Live }, tools = ui.tools, actions = rail) { sheetKey = null }
         }
     }
@@ -154,6 +154,19 @@ internal fun TranscriptContent(model: TranscriptModel, callbacks: TranscriptCall
             onConfirm = { model.revertFile(run, file.path); revert = null }, onDismiss = { revert = null },
         )
     }
+}
+
+/** What the steps sheet may do. A page of this app opens under the sheet's window, so the sheet [leave]s first. */
+private fun railActions(model: TranscriptModel, callbacks: TranscriptCallbacks, leave: () -> Unit): RailActions {
+    val onLink = { url: String ->
+        if (LinkRoute.of(url, callbacks.fileBase) !is LinkRoute.External) leave()
+        route(url, callbacks)
+    }
+    return RailActions(
+        MarkdownEnv(onLink, images = callbacks.images, fileBase = callbacks.fileBase),
+        showInBrowser = { leave(); callbacks.showInBrowser(it) },
+        loadBodies = model::stepBodies,
+    )
 }
 
 private fun route(url: String, callbacks: TranscriptCallbacks) {

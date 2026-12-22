@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -112,7 +111,7 @@ private fun Header(ask: PermissionAsk) {
     val colors = MokunTheme.colors
     val glyph = when {
         ask.toolName.startsWith("mcp_") -> ComposerGlyphs.Puzzle
-        ask.toolName == "browser" -> AppGlyphs.Link
+        ask.toolName == "browser" -> AppGlyphs.Globe
         ask.card?.options?.any { it.kind == RememberKind.Path } == true -> AppGlyphs.Folder
         else -> ComposerGlyphs.Terminal
     }
@@ -239,10 +238,9 @@ private fun PurposeRow(text: String) {
 
 @Composable
 private fun Actions(ask: PermissionAsk, choices: ApprovalChoices, allowed: Boolean, busy: Boolean, onDecide: (ApprovalDecision) -> Unit) {
-    val options = ask.card?.options.orEmpty()
     val refused = choices.kind == ApprovalChoices.Kind.REFUSED || !ask.canAllow
-    val denyLook = if (choices.denyIsDefault || refused) ButtonLook.Prominent else ButtonLook.Bordered
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.s8), verticalAlignment = Alignment.CenterVertically) {
+    val remembers = !refused && choices.remember.isNotEmpty() && ask.card?.options.orEmpty().isNotEmpty()
+    AnswerRow {
         MokunButton(
             text = stringResource(
                 when {
@@ -252,16 +250,10 @@ private fun Actions(ask: PermissionAsk, choices: ApprovalChoices, allowed: Boole
                 },
             ),
             onClick = { if (!busy) onDecide(ApprovalDecision.Deny) },
-            look = denyLook,
+            look = if (choices.denyIsDefault || refused) ButtonLook.Prominent else ButtonLook.Bordered,
         )
-        Spacer(Modifier.weight(1f))
+        if (remembers) RememberAnswer(ask, allowed, busy, onDecide)
         if (!refused) {
-            val only = options.singleOrNull()
-            if (only != null && choices.remember.isNotEmpty()) {
-                MokunButton(ask.card?.alwaysLabel?.takeIf { it.isNotEmpty() } ?: only.label, { if (!busy) onDecide(ApprovalDecision.Allow(only)) }, look = ButtonLook.Bordered, enabled = allowed)
-            } else if (options.isNotEmpty() && choices.remember.isNotEmpty()) {
-                RememberMenu(ask.card?.alwaysLabel.orEmpty(), options, allowed && !busy, onDecide)
-            }
             MokunButton(
                 text = stringResource(if (choices.kind == ApprovalChoices.Kind.DRY_RUN) R.string.asks_run_for_real else R.string.asks_allow),
                 onClick = { if (!busy) onDecide(ApprovalDecision.AllowOnce) },
@@ -272,12 +264,22 @@ private fun Actions(ask: PermissionAsk, choices: ApprovalChoices, allowed: Boole
     }
 }
 
+/** One remembered answer is a button; several are a menu. */
+@Composable
+private fun RememberAnswer(ask: PermissionAsk, allowed: Boolean, busy: Boolean, onDecide: (ApprovalDecision) -> Unit) {
+    val options = ask.card?.options.orEmpty()
+    val label = ask.card?.alwaysLabel.orEmpty()
+    val only = options.singleOrNull()
+    if (only == null) return RememberMenu(label, options, allowed && !busy, onDecide)
+    MokunButton(label.ifEmpty { only.label }, { if (!busy) onDecide(ApprovalDecision.Allow(only)) }, look = ButtonLook.Bordered, enabled = allowed)
+}
+
 @Composable
 private fun RememberMenu(label: String, options: List<RememberOption>, enabled: Boolean, onDecide: (ApprovalDecision) -> Unit) {
     val colors = MokunTheme.colors
     var open by remember { mutableStateOf(false) }
     val description = stringResource(R.string.asks_remember_menu)
-    Box {
+    Box(contentAlignment = Alignment.Center) {
         Row(
             Modifier
                 .heightIn(min = TouchTarget)

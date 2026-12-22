@@ -1,6 +1,5 @@
 package app.mokun.companion.chat.asks
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,12 +17,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ModalBottomSheetProperties
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,8 +36,9 @@ import androidx.compose.ui.unit.dp
 import app.mokun.client.wire.HostKind
 import app.mokun.companion.R
 import app.mokun.companion.chat.composer.ComposerGlyphs
-import app.mokun.design.components.ButtonLook
+import app.mokun.design.components.ChromePill
 import app.mokun.design.components.MokunButton
+import app.mokun.design.components.MokunSheet
 import app.mokun.design.components.MokunTextField
 import app.mokun.design.components.SendCircle
 import app.mokun.design.icons.AppGlyphs
@@ -74,20 +69,11 @@ internal class UserInputActions(
  * step goes one step back, and Back on the first one does nothing. A questionnaire of several steps shows
  * its progress and sends every answer at its last step.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun UserInputSheet(request: PendingInput, busy: Boolean, notice: AsksNotice?, hostKind: HostKind, actions: UserInputActions) {
-    val colors = MokunTheme.colors
     val presentation = presentationOf(request)
-    ModalBottomSheet(
-        onDismissRequest = {},
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { it != SheetValue.Hidden }),
-        shape = RoundedCornerShape(topStart = Radius.sheet, topEnd = Radius.sheet),
-        containerColor = colors.windowBackground,
-        scrimColor = colors.scrim,
-        properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
-    ) {
-        BackHandler(enabled = true) { if (presentation.walksSteps && !presentation.isFirstStep && !busy) actions.onBack() }
+    val back = actions.onBack.takeIf { presentation.walksSteps && !presentation.isFirstStep && !busy }
+    MokunSheet(onDismiss = {}, onBack = back, held = true) {
         UserInputContent(request, busy, notice, hostKind, actions)
     }
 }
@@ -113,7 +99,7 @@ internal fun UserInputContent(request: PendingInput, busy: Boolean, notice: Asks
     val pending = if (presentation.isMultiSelect) UserInputAnswerComposer.multi(request.choices, selected, text) else UserInputAnswerComposer.typed(text)
     val context = androidx.compose.ui.platform.LocalContext.current
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Space.s20, vertical = Space.s16),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Space.s20).padding(bottom = Space.s16),
         verticalArrangement = Arrangement.spacedBy(Space.s14),
     ) {
         TopBar(presentation, busy, stepAnswer != null, actions) { stepAnswer?.let { actions.onSubmit(it, presentation.forwardMove) } }
@@ -168,8 +154,8 @@ internal fun UserInputContent(request: PendingInput, busy: Boolean, notice: Asks
 private fun TopBar(presentation: UserInputStepPresentation, busy: Boolean, canMoveOn: Boolean, actions: UserInputActions, onForward: () -> Unit) {
     val colors = MokunTheme.colors
     Box(Modifier.fillMaxWidth().heightIn(min = TouchTarget), contentAlignment = Alignment.Center) {
-        MokunButton(stringResource(R.string.asks_input_cancel), onClick = { if (!busy) actions.onCancel() }, look = ButtonLook.Quiet, enabled = !busy, modifier = Modifier.align(Alignment.CenterStart))
-        Text(stringResource(R.string.asks_input_title), style = MokunText.chrome(TypeSize.label, FontWeight.SemiBold, colors.ink))
+        ChromePill(stringResource(R.string.asks_input_cancel), { if (!busy) actions.onCancel() }, Modifier.align(Alignment.CenterStart), enabled = !busy)
+        Text(stringResource(R.string.asks_input_title), style = MokunText.chrome(TypeSize.body, FontWeight.SemiBold, colors.ink))
         presentation.progress?.let { progress ->
             Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s4)) {
                 StepButton(AppGlyphs.CaretLeft, stringResource(R.string.asks_input_previous), !presentation.isFirstStep && !busy, actions.onBack)

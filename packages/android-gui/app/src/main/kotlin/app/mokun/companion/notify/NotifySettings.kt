@@ -53,7 +53,7 @@ fun NotifySettingsSection(
                 GroupDivider()
                 GroupRow(
                     stringResource(if (canAsk) R.string.notify_allow_title else R.string.notify_open_system),
-                    Modifier.testTag("NotifyPermission"), if (canAsk) AppGlyphs.Bell else AppGlyphs.Alert, onClick = onPermission,
+                    Modifier.testTag("NotifyPermission"), AppGlyphs.Alert, onClick = onPermission,
                 )
             }
             GroupDivider()

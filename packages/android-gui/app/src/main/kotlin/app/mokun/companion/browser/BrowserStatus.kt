@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import app.mokun.companion.R
 import app.mokun.design.components.ButtonLook
@@ -41,7 +42,7 @@ internal fun StatusLines(ui: BrowserUi, model: BrowserViewModel) {
             if (state.agentActing || state.userDriving) {
                 BrowserAgentDock(state, onStop = model::stopRun, onDrive = model::drive)
             } else if (state.lastAction != null) {
-                Line(state.lastAction.label, colors.inkMuted, maxLines = 1)
+                Line(state.lastAction.label, colors.inkMuted, maxLines = 1, align = TextAlign.Center)
             }
             ui.diagnostics?.let { DiagnosticsHint(it) }
             // The certificate warning covering the page already says why it did not load.
@@ -57,10 +58,10 @@ internal fun StatusLines(ui: BrowserUi, model: BrowserViewModel) {
 }
 
 @Composable
-private fun Line(text: String, color: Color, modifier: Modifier = Modifier, maxLines: Int = 3) {
+private fun Line(text: String, color: Color, modifier: Modifier = Modifier, maxLines: Int = 3, align: TextAlign = TextAlign.Start) {
     Text(
         text, modifier.fillMaxWidth().padding(horizontal = Space.s12, vertical = Space.s4),
-        style = MokunText.chrome(TypeSize.caption, color = color), maxLines = maxLines, overflow = TextOverflow.Ellipsis,
+        style = MokunText.chrome(TypeSize.caption, color = color), maxLines = maxLines, overflow = TextOverflow.Ellipsis, textAlign = align,
     )
 }
 

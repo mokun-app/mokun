@@ -38,17 +38,14 @@ class BrowserViewModelTest {
     private var reply: (String) -> AgentsReply = { AgentsReply.Answered(true, null) }
     private var next = 1L
     private var failNext = 0
-
     private var state = BrowserPaneState(url = "https://example.test/", viewportWidth = 400.0, viewportHeight = 800.0)
     private var stateless = false
-
     private val source = FrameSource { _, afterSeq, _ ->
         asked += afterSeq
         if (failNext > 0) { failNext--; return@FrameSource null }
         kotlinx.coroutines.delay(1_000)
         FrameRead(FrameMeta(next++, "image/png", 400, 800), state.takeUnless { stateless }, byteArrayOf(1))
     }
-
     private val bitmaps = FrameBitmaps({ 4 to 4 }, { _, _ -> bitmap })
     private val line = AgentsLine { method, params, id -> sent += Triple(method, params, id); reply(method) }
 

@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -26,7 +27,6 @@ import app.mokun.design.theme.LocalChatTextSize
 import app.mokun.design.theme.MokunText
 import app.mokun.design.theme.MokunTheme
 import app.mokun.design.tokens.Space
-import app.mokun.design.tokens.TypeSize
 import app.mokun.kit.markdown.MarkdownBlock
 
 /**
@@ -68,7 +68,7 @@ private fun BlockView(block: RenderBlock, env: MarkdownEnv, voice: MarkdownVoice
             block.items.forEach { item ->
                 Row(Modifier.padding(start = (item.depth * size.value * INDENT_RATIO).dp), horizontalArrangement = Arrangement.spacedBy(Space.s8)) {
                     val marker = item.number?.let { "$it." } ?: if (item.depth == 0) "•" else "◦"
-                    Text(marker, style = body().copy(color = colors.inkSecondary), modifier = Modifier.widthIn(min = 16.dp))
+                    Text(marker, style = body().copy(color = colors.inkSecondary, textAlign = TextAlign.End), modifier = Modifier.widthIn(min = 16.dp))
                     Text(remember(item, inline) { item.text.toAnnotated(size, inline, env.onLink) }, style = body(), modifier = Modifier.weight(1f))
                 }
             }
@@ -85,7 +85,7 @@ private fun BlockView(block: RenderBlock, env: MarkdownEnv, voice: MarkdownVoice
 @Composable
 private fun PlainBlock(block: MarkdownBlock, env: MarkdownEnv, size: TextUnit) {
     when (block) {
-        is MarkdownBlock.Code -> CodeBlock(block.lang, block.code)
+        is MarkdownBlock.Code -> CodeBlock(block.lang, block.code, size = size)
         is MarkdownBlock.Mermaid -> DiagramBlock(DiagramKind.Mermaid, block.code)
         is MarkdownBlock.Math -> DiagramBlock(DiagramKind.Math, block.code)
         MarkdownBlock.Rule -> Spacer(Modifier.fillMaxWidth().height(1.dp).background(MokunTheme.colors.borderSoft))

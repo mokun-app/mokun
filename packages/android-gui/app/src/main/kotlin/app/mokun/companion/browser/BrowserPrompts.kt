@@ -127,7 +127,7 @@ private fun SelectSheet(prompt: BrowserPrompt, kind: BrowserPrompt.Kind.Select, 
                     if (index > 0) GroupDivider(Space.s0)
                     Row(
                         Modifier.fillMaxWidth().defaultMinSize(minHeight = TouchTarget).alpha(if (option.disabled) Opacity.faint else 1f)
-                            .clickable(enabled = !option.disabled) { model.answer(prompt, accept = true, index = index) }.padding(vertical = Space.s10),
+                            .clickable(enabled = !option.disabled) { model.answer(prompt, accept = true, index = index) }.padding(horizontal = Space.s16, vertical = Space.s10),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s8),
                     ) {
                         Text(option.label, Modifier.weight(1f), style = MokunText.chrome(TypeSize.body))
@@ -154,7 +154,7 @@ private fun AuthSheet(prompt: BrowserPrompt, kind: BrowserPrompt.Kind.Auth, mode
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = Space.s24)) {
             GroupHeader(stringResource(R.string.browser_prompt_sign_in_to, prompt.site))
             GroupCard {
-                Column(Modifier.padding(vertical = Space.s10), verticalArrangement = Arrangement.spacedBy(Space.s10)) {
+                Column(Modifier.padding(horizontal = Space.s16, vertical = Space.s10), verticalArrangement = Arrangement.spacedBy(Space.s10)) {
                     MokunTextField(
                         username, { username = it }, stringResource(R.string.browser_prompt_username), Modifier.fillMaxWidth().testTag("BrowserAuthUser"),
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
