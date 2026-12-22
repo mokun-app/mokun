@@ -421,6 +421,12 @@
       "fix": "Windows/Linux: Rückgängig / Einfügen"
     },
     {
+      "id": "android-apple-terms",
+      "pattern": "Mitteilung(en)?|Mediathek|\\bKoppel\\b",
+      "surfaces": ["android"],
+      "fix": "Android: Benachrichtigungen / Galerie / Kopple"
+    },
+    {
       "id": "em-dash",
       "pattern": " — ",
       "fix": "German dash \" – \"",

@@ -1,9 +1,10 @@
 /**
  * Every translated UI string of every client, by locale and surface, and the
  * glossary checks of `contracts/l10n-glossary/<locale>.json` run over them.
- * Surfaces: `apple` (Mac, iOS Companion, share extension, shared kit String
- * Catalogs), `tauri` (catalog sections), `extension` (the browser extension's
- * `_locales`), `runtime` (display catalog and the artifact/design chrome tables).
+ * Surfaces: `android` (Android Companion `strings*.xml`), `apple` (Mac, iOS
+ * Companion, share extension, shared kit String Catalogs), `tauri` (catalog
+ * sections), `extension` (the browser extension's `_locales`), `runtime`
+ * (display catalog and the artifact/design chrome tables).
  * Run directly to list the violations:
  * `node scripts/release/l10n-catalog-strings.mjs [locale] [surface]`.
  */
@@ -25,6 +26,16 @@ export const STRING_CATALOGS = [
   "packages/ios-gui/MokunShare/Localizable.xcstrings"
 ];
 
+const ANDROID_RES = "packages/android-gui/app/src/main/res";
+/** Android names its resource folders with qualifiers: `values` is base English and `values-b+zh+Hans` is `zh-Hans`. */
+const ANDROID_LOCALE_DIRS = {
+  en: "values",
+  de: "values-de",
+  es: "values-es",
+  fr: "values-fr",
+  ja: "values-ja",
+  "zh-Hans": "values-b+zh+Hans"
+};
 const TAURI_SECTIONS = "apps/tauri-gui/src/i18n/catalogs/sections";
 const EXTENSION_LOCALES = "apps/browser-extension/public/_locales";
 /** Chrome names its locale folders with an underscore: `zh_CN` is the glossary's `zh-Hans`. */
@@ -255,9 +266,71 @@ function runtimeStrings(locale, root) {
   return out;
 }
 
+function decodeAndroidXml(text) {
+  return text
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/\\n/g, "\n")
+    .replace(/\\t/g, "\t")
+    .replace(/\\'/g, "'")
+    .replace(/\\"/g, '"')
+    .replace(/\\\\/g, "\\");
+}
+
+function androidStrings(locale, root) {
+  const dirName = ANDROID_LOCALE_DIRS[locale] ?? `values-${locale}`;
+  const dir = path.join(root, ANDROID_RES, dirName);
+  const out = [];
+  for (const file of readdirSync(dir)
+    .filter((name) => name.startsWith("strings") && name.endsWith(".xml"))
+    .sort()) {
+    const xml = readFileSync(path.join(dir, file), "utf8");
+    const rel = `${ANDROID_RES}/${dirName}/${file}`;
+    for (const [, name, attrs, body] of xml.matchAll(
+      /<string\s+name="([^"]+)"([^>]*)>([\s\S]*?)<\/string>/g
+    )) {
+      if (attrs.includes('translatable="false"')) continue;
+      out.push({ surface: "android", where: `${rel} ${name}`, text: decodeAndroidXml(body) });
+    }
+    for (const [, name, attrs, body] of xml.matchAll(
+      /<plurals\s+name="([^"]+)"([^>]*)>([\s\S]*?)<\/plurals>/g
+    )) {
+      if (attrs.includes('translatable="false"')) continue;
+      for (const [, quantity, itemBody] of body.matchAll(
+        /<item\s+quantity="([^"]+)">([\s\S]*?)<\/item>/g
+      )) {
+        out.push({
+          surface: "android",
+          where: `${rel} ${name}[${quantity}]`,
+          text: decodeAndroidXml(itemBody)
+        });
+      }
+    }
+    for (const [, name, attrs, body] of xml.matchAll(
+      /<string-array\s+name="([^"]+)"([^>]*)>([\s\S]*?)<\/string-array>/g
+    )) {
+      if (attrs.includes('translatable="false"')) continue;
+      let idx = 0;
+      for (const [, itemBody] of body.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+        out.push({
+          surface: "android",
+          where: `${rel} ${name}[${idx}]`,
+          text: decodeAndroidXml(itemBody)
+        });
+        idx += 1;
+      }
+    }
+  }
+  return out;
+}
+
 export function catalogStrings(locale, root = REPO_ROOT) {
   if (locale === "en") {
     return [
+      ...androidStrings(locale, root),
       ...appleEnglishStrings(root),
       ...tauriStrings(locale, root),
       ...extensionStrings(locale, root),
@@ -265,6 +338,7 @@ export function catalogStrings(locale, root = REPO_ROOT) {
     ];
   }
   return [
+    ...androidStrings(locale, root),
     ...appleStrings(locale, root),
     ...tauriStrings(locale, root),
     ...extensionStrings(locale, root),

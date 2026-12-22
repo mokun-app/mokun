@@ -271,7 +271,7 @@
     },
     {
       "en": "phone",
-      "use": "iPhone"
+      "use": "iPhone (Apple) / スマートフォン・端末 (Android)"
     },
     {
       "en": "dismiss",
@@ -377,7 +377,7 @@
     {
       "id": "phone-term",
       "pattern": "電話",
-      "fix": "iPhone"
+      "fix": "iPhone (Apple) / スマートフォン・端末 (Android)"
     },
     {
       "id": "dismiss-term",

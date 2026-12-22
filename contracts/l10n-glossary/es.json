@@ -407,6 +407,13 @@
       "fix": "Intro"
     },
     {
+      "id": "android-apple-terms",
+      "pattern": "fototeca",
+      "flags": "i",
+      "surfaces": ["android"],
+      "fix": "Android: galería"
+    },
+    {
       "id": "em-dash",
       "pattern": " — ",
       "fix": "\": \" or a new sentence",

@@ -395,8 +395,15 @@
       "id": "tauri-settings",
       "pattern": "réglages",
       "flags": "i",
-      "surfaces": ["tauri"],
-      "fix": "Windows/Linux: Paramètres / paramètres"
+      "surfaces": ["tauri", "android"],
+      "fix": "Windows/Linux/Android: Paramètres / paramètres"
+    },
+    {
+      "id": "android-apple-terms",
+      "pattern": "photothèque",
+      "flags": "i",
+      "surfaces": ["android"],
+      "fix": "Android: galerie"
     },
     {
       "id": "tauri-return-key",

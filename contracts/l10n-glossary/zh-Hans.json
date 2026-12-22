@@ -405,8 +405,20 @@
     {
       "id": "tauri-apple-terms",
       "pattern": "拷贝|点按|^好$",
-      "surfaces": ["tauri"],
-      "fix": "Windows/Linux: 复制 / 点击 / 确定"
+      "surfaces": ["tauri", "android"],
+      "fix": "Windows/Linux/Android: 复制 / 点击 / 确定"
+    },
+    {
+      "id": "android-share-term",
+      "pattern": "共享",
+      "surfaces": ["android"],
+      "fix": "Android: 分享"
+    },
+    {
+      "id": "android-ascii-punct",
+      "pattern": "[\\u4e00-\\u9fff][,;?]|[,;][\\u4e00-\\u9fff]",
+      "surfaces": ["android"],
+      "fix": "full-width Chinese punctuation ，；？"
     },
     {
       "id": "cjk-latin-space",

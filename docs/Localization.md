@@ -1,11 +1,12 @@
 # Localization
 
-Mokun's UI ships in English (base), German, Spanish, French, Japanese and Simplified Chinese. Five
+Mokun's UI ships in English (base), German, Spanish, French, Japanese and Simplified Chinese. Six
 surfaces carry translated text, and every language must read the same on all of them:
 
 | Surface                                                            | Where the strings live                                                                                                                                                                                                                                                    |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Mac app, iOS Companion, share extension, shared kit                | String Catalogs: `packages/swift-gui/Mokun/{Localizable,InfoPlist}.xcstrings`, `packages/ios-gui/MokunCompanion/{Localizable,InfoPlist}.xcstrings`, `packages/ios-gui/MokunShare/Localizable.xcstrings`, `packages/MokunGUIKit/Sources/MokunGUIKit/Localizable.xcstrings` |
+| Android Companion                                                  | Android XML string catalogs: `packages/android-gui/app/src/main/res/values*/strings*.xml` (`values` is English, `values-b+zh+Hans` is `zh-Hans`)                                                                                                                          |
 | Tauri (Windows / Linux)                                            | one file per UI area, all languages side by side: `apps/tauri-gui/src/i18n/catalogs/sections/<area>.ts`                                                                                                                                                                   |
 | Browser extension (Chrome, Edge, Brave)                            | `chrome.i18n` catalogs: `apps/browser-extension/public/_locales/<lang>/messages.json` (`zh_CN` is the glossary's `zh-Hans`)                                                                                                                                               |
 | Runtime display text (step labels, notices, questions, stop lines) | `packages/runtime/src/agent/presentation/display-catalog/*-<locale>.ts`, resolved per client from `X-Mokun-Ui-Locale` (`contracts/ui-locale.json`)                                                                                                                        |
@@ -31,7 +32,7 @@ Each catalog language has `contracts/l10n-glossary/<locale>.json`:
   plural handling and the platform words that differ between Apple and Windows/Linux.
 - `terms` — one translation per product concept (`id` from `contracts/l10n-glossary/terms.json`).
 - `checks` — regular expressions for wordings and typography the language must not use, optionally limited to
-  a surface (`apple`, `tauri`, `extension`, `runtime`) and with an `except` pattern.
+  a surface (`android`, `apple`, `tauri`, `extension`, `runtime`) and with an `except` pattern.
 
 `scripts/release/l10n-glossary.inventory.test.mjs` enforces it: every catalog language has a glossary,
 every concept of `terms.json` has a translation in every glossary, and no translated string on any surface

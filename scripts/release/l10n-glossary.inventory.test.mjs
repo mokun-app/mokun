@@ -1,10 +1,10 @@
 /**
  * Every UI language follows its glossary on every client. Each catalog locale
  * of `contracts/ui-locale.json` has `contracts/l10n-glossary/<locale>.json`
- * (register, style, terms, checks), and no translated string of the Mac/iOS
- * String Catalogs, the Tauri sections, the browser extension or the runtime
- * display tables trips one of its checks. A new language starts by writing
- * its glossary (docs/Localization.md).
+ * (register, style, terms, checks), and no translated string of the Android
+ * XML catalogs, Mac/iOS String Catalogs, Tauri sections, browser extension or
+ * runtime display tables trips one of its checks. A new language starts by
+ * writing its glossary (docs/Localization.md).
  */
 
 import { existsSync } from "node:fs";
@@ -50,7 +50,7 @@ describe("l10n glossary", () => {
 
   it.each(LOCALES)("%s strings are found on every surface", (locale) => {
     const surfaces = new Set(catalogStrings(locale).map((entry) => entry.surface));
-    expect([...surfaces].sort()).toEqual(["apple", "extension", "runtime", "tauri"]);
+    expect([...surfaces].sort()).toEqual(["android", "apple", "extension", "runtime", "tauri"]);
   });
 
   it.each(LOCALES)("%s catalogs pass the glossary checks", (locale) => {
