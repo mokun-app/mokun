@@ -1,0 +1,327 @@
+{
+  "description": "How a touch client drives the streamed browser page, shared by the iPhone Companion and the Android Companion. Rects are [x, y, width, height], sizes and points [a, b]; all in the unit the case names (surface points for a container, CSS px for a viewport). `imageRect` fits a frame into its container, top aligned and horizontally centred. `viewportPoint` maps a touch inside that rect to viewport px (rounded half away from zero, clamped to the last pixel; the rect's right and bottom edges are outside). `wheelDelta` is the finger's travel scaled to the viewport with the web sign. `classify` is a tap within `tapSlop` points of travel, a long press once held for `longPressDelaySeconds`, a pan farther. `resizeTarget` is the page area rounded to whole px, null while it is smaller than `minViewportSide` on a side. `pacing` is the pause after one read of the frame long poll in ms (null: ask again at once); failures double the pause from `failurePauseMs` up to `maxFailurePauseMs`. `queue` merges consecutive wheel steps (deltas add, the later position wins) and consecutive text (joined); clicks and keys are never merged. `editing` turns a change of the typing field into Backspace keys for the characters (grapheme clusters) past the common prefix, then the new tail as text. The `agent` part is the pointer's geometry: `surfaceRect` and `tip` map a target in viewport px onto the drawn page, `glide` is the pointer's travel time in seconds, `fresh` tells whether an intent is still worth playing.",
+  "tapSlop": 10,
+  "longPressDelaySeconds": 0.5,
+  "minViewportSide": 40,
+  "maxDeviceScale": 2,
+  "pacing": {
+    "backgroundPauseMs": 500,
+    "failurePauseMs": 250,
+    "maxFailurePauseMs": 4000,
+    "cases": [
+      {
+        "name": "read, app active: ask again at once",
+        "answered": true,
+        "appActive": true,
+        "failures": 0,
+        "expectMs": null
+      },
+      {
+        "name": "read, app in the background: short pause",
+        "answered": true,
+        "appActive": false,
+        "failures": 0,
+        "expectMs": 500
+      },
+      {
+        "name": "first failure",
+        "answered": false,
+        "appActive": true,
+        "failures": 1,
+        "expectMs": 250
+      },
+      {
+        "name": "no count is the first failure",
+        "answered": false,
+        "appActive": true,
+        "failures": 0,
+        "expectMs": 250
+      },
+      {
+        "name": "third failure doubles twice",
+        "answered": false,
+        "appActive": true,
+        "failures": 3,
+        "expectMs": 1000
+      },
+      {
+        "name": "fifth failure reaches the cap",
+        "answered": false,
+        "appActive": true,
+        "failures": 5,
+        "expectMs": 4000
+      },
+      {
+        "name": "sixth failure stays at the cap",
+        "answered": false,
+        "appActive": true,
+        "failures": 6,
+        "expectMs": 4000
+      },
+      {
+        "name": "forty failures stay at the cap",
+        "answered": false,
+        "appActive": true,
+        "failures": 40,
+        "expectMs": 4000
+      },
+      {
+        "name": "a failure in the background still backs off",
+        "answered": false,
+        "appActive": false,
+        "failures": 2,
+        "expectMs": 500
+      }
+    ]
+  },
+  "imageRect": [
+    {
+      "name": "tall frame in a square",
+      "container": [400, 400],
+      "image": [400, 800],
+      "expect": [100, 0, 200, 400]
+    },
+    { "name": "no container", "container": [0, 0], "image": [400, 800], "expect": [0, 0, 0, 0] },
+    { "name": "no frame", "container": [400, 400], "image": [0, 800], "expect": [0, 0, 0, 0] },
+    {
+      "name": "wide frame fills the width",
+      "container": [300, 600],
+      "image": [600, 300],
+      "expect": [0, 0, 300, 150]
+    },
+    {
+      "name": "narrow container margin is split",
+      "container": [411, 800],
+      "image": [400, 800],
+      "expect": [5.5, 0, 400, 800]
+    }
+  ],
+  "viewportPoint": [
+    {
+      "name": "middle",
+      "local": [200, 100],
+      "rect": [100, 0, 200, 400],
+      "viewport": [400, 800],
+      "expect": [200, 200]
+    },
+    {
+      "name": "left of the frame",
+      "local": [50, 100],
+      "rect": [100, 0, 200, 400],
+      "viewport": [400, 800],
+      "expect": null
+    },
+    {
+      "name": "bottom right stays on the last pixel",
+      "local": [299.9, 399.9],
+      "rect": [100, 0, 200, 400],
+      "viewport": [400, 800],
+      "expect": [399, 799]
+    },
+    {
+      "name": "top left corner is inside",
+      "local": [100, 0],
+      "rect": [100, 0, 200, 400],
+      "viewport": [400, 800],
+      "expect": [0, 0]
+    },
+    {
+      "name": "the right edge is outside",
+      "local": [300, 100],
+      "rect": [100, 0, 200, 400],
+      "viewport": [400, 800],
+      "expect": null
+    },
+    {
+      "name": "no frame drawn",
+      "local": [10, 10],
+      "rect": [0, 0, 0, 0],
+      "viewport": [400, 800],
+      "expect": null
+    },
+    {
+      "name": "half rounds up",
+      "local": [100.25, 0.25],
+      "rect": [100, 0, 200, 400],
+      "viewport": [400, 800],
+      "expect": [1, 1]
+    }
+  ],
+  "wheelDelta": [
+    {
+      "name": "dragging up scrolls down",
+      "travel": [5, -30],
+      "rect": [0, 0, 200, 400],
+      "viewport": [400, 800],
+      "expect": [-10, 60]
+    },
+    {
+      "name": "dragging down scrolls up",
+      "travel": [0, 40],
+      "rect": [0, 0, 200, 400],
+      "viewport": [400, 800],
+      "expect": [0, -80]
+    },
+    {
+      "name": "no frame drawn",
+      "travel": [5, 5],
+      "rect": [0, 0, 0, 0],
+      "viewport": [400, 800],
+      "expect": [0, 0]
+    }
+  ],
+  "classify": [
+    { "name": "short and quick", "travel": 3, "durationSeconds": 0.1, "expect": "tap" },
+    { "name": "short and held", "travel": 3, "durationSeconds": 0.8, "expect": "longPress" },
+    { "name": "far", "travel": 40, "durationSeconds": 0.8, "expect": "pan" },
+    {
+      "name": "exactly the slop is still a touch",
+      "travel": 10,
+      "durationSeconds": 0.5,
+      "expect": "longPress"
+    },
+    { "name": "just past the slop", "travel": 10.5, "durationSeconds": 0.1, "expect": "pan" }
+  ],
+  "resizeTarget": [
+    { "name": "a sheet mid-animation", "size": [20, 600], "expect": null },
+    { "name": "rounds to whole px", "size": [390.4, 610.6], "expect": [390, 611] },
+    { "name": "half rounds up", "size": [390.5, 610.5], "expect": [391, 611] },
+    { "name": "the smallest page", "size": [40, 40], "expect": [40, 40] },
+    { "name": "just too small", "size": [39.9, 100], "expect": null }
+  ],
+  "deviceScale": [
+    { "screenScale": 3, "expect": 2 },
+    { "screenScale": 2, "expect": 2 },
+    { "screenScale": 1.5, "expect": 1.5 },
+    { "screenScale": 0.5, "expect": 1 }
+  ],
+  "queue": [
+    {
+      "name": "a burst collapses, clicks and keys stay",
+      "inputs": [
+        { "kind": "wheel", "x": 1, "y": 1, "deltaX": 0, "deltaY": 10 },
+        { "kind": "wheel", "x": 2, "y": 3, "deltaX": 1, "deltaY": 5 },
+        { "kind": "click", "x": 4, "y": 4, "button": "left", "clickCount": 1 },
+        { "kind": "text", "text": "a" },
+        { "kind": "text", "text": "b" },
+        { "kind": "key", "key": "Enter" }
+      ],
+      "expect": [
+        { "kind": "wheel", "x": 2, "y": 3, "deltaX": 1, "deltaY": 15 },
+        { "kind": "click", "x": 4, "y": 4, "button": "left", "clickCount": 1 },
+        { "kind": "text", "text": "ab" },
+        { "kind": "key", "key": "Enter" }
+      ]
+    },
+    {
+      "name": "two clicks are two clicks",
+      "inputs": [
+        { "kind": "click", "x": 4, "y": 4, "button": "left", "clickCount": 1 },
+        { "kind": "click", "x": 4, "y": 4, "button": "left", "clickCount": 1 }
+      ],
+      "expect": [
+        { "kind": "click", "x": 4, "y": 4, "button": "left", "clickCount": 1 },
+        { "kind": "click", "x": 4, "y": 4, "button": "left", "clickCount": 1 }
+      ]
+    },
+    {
+      "name": "a key between texts keeps them apart",
+      "inputs": [
+        { "kind": "text", "text": "a" },
+        { "kind": "key", "key": "Backspace" },
+        { "kind": "text", "text": "b" }
+      ],
+      "expect": [
+        { "kind": "text", "text": "a" },
+        { "kind": "key", "key": "Backspace" },
+        { "kind": "text", "text": "b" }
+      ]
+    },
+    {
+      "name": "wheels apart by a click do not add",
+      "inputs": [
+        { "kind": "wheel", "x": 1, "y": 1, "deltaX": 0, "deltaY": 10 },
+        { "kind": "click", "x": 4, "y": 4, "button": "right", "clickCount": 1 },
+        { "kind": "wheel", "x": 1, "y": 1, "deltaX": 0, "deltaY": 10 }
+      ],
+      "expect": [
+        { "kind": "wheel", "x": 1, "y": 1, "deltaX": 0, "deltaY": 10 },
+        { "kind": "click", "x": 4, "y": 4, "button": "right", "clickCount": 1 },
+        { "kind": "wheel", "x": 1, "y": 1, "deltaX": 0, "deltaY": 10 }
+      ]
+    }
+  ],
+  "editing": [
+    { "old": "", "new": "hi", "expect": [{ "kind": "text", "text": "hi" }] },
+    { "old": "hi", "new": "hit", "expect": [{ "kind": "text", "text": "t" }] },
+    { "old": "hit", "new": "hi", "expect": [{ "kind": "key", "key": "Backspace" }] },
+    {
+      "old": "hello",
+      "new": "help",
+      "expect": [
+        { "kind": "key", "key": "Backspace" },
+        { "kind": "key", "key": "Backspace" },
+        { "kind": "text", "text": "p" }
+      ]
+    },
+    { "old": "abc", "new": "abc", "expect": [] },
+    { "old": "x👨‍👩‍👧", "new": "x", "expect": [{ "kind": "key", "key": "Backspace" }] },
+    { "old": "", "new": "ü", "expect": [{ "kind": "text", "text": "ü" }] }
+  ],
+  "agent": {
+    "idleFadeMs": 1500,
+    "freshMs": 1500,
+    "glideBaseSeconds": 0.18,
+    "glideSpanSeconds": 0.14,
+    "glideFullDistance": 400,
+    "surfaceRect": [
+      {
+        "name": "scaled into the drawn page",
+        "region": [100, 200, 50, 40],
+        "rect": [20, 0, 200, 400],
+        "viewport": [400, 800],
+        "expect": [70, 100, 25, 20],
+        "tip": [82.5, 110]
+      },
+      {
+        "name": "a target at the far corner",
+        "region": [390, 790, 10, 10],
+        "rect": [20, 0, 200, 400],
+        "viewport": [400, 800],
+        "expect": [215, 395, 5, 5],
+        "tip": [217.5, 397.5]
+      },
+      {
+        "name": "a target above the page is held at its edge",
+        "region": [-100, -100, 50, 50],
+        "rect": [20, 0, 200, 400],
+        "viewport": [400, 800],
+        "expect": [-30, -50, 25, 25],
+        "tip": [20, 0]
+      },
+      {
+        "name": "no frame drawn",
+        "region": [100, 200, 50, 40],
+        "rect": [0, 0, 0, 0],
+        "viewport": [400, 800],
+        "expect": null,
+        "tip": null
+      }
+    ],
+    "glide": [
+      { "distance": 0, "expect": 0.18 },
+      { "distance": 200, "expect": 0.25 },
+      { "distance": 400, "expect": 0.32 },
+      { "distance": 800, "expect": 0.32 }
+    ],
+    "fresh": [
+      { "name": "just published", "ageMs": 100, "tab": null, "active": null, "expect": true },
+      { "name": "played already", "ageMs": 1500, "tab": null, "active": null, "expect": false },
+      { "name": "last moment", "ageMs": 1499, "tab": null, "active": null, "expect": true },
+      { "name": "same tab", "ageMs": 100, "tab": "t1", "active": "t1", "expect": true },
+      { "name": "another tab", "ageMs": 100, "tab": "t1", "active": "t2", "expect": false },
+      { "name": "no active tab known", "ageMs": 100, "tab": "t1", "active": null, "expect": true },
+      { "name": "intent without a tab", "ageMs": 100, "tab": null, "active": "t2", "expect": true }
+    ]
+  }
+}

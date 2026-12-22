@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browser_title">Browser</string>
+    <string name="browser_done">Done</string>
+    <string name="browser_address">Address</string>
+    <string name="browser_back">Back</string>
+    <string name="browser_forward">Forward</string>
+    <string name="browser_reload">Reload</string>
+    <string name="browser_keyboard">Keyboard</string>
+    <string name="browser_type_on_page">Type on the page</string>
+    <string name="browser_delete">Delete</string>
+    <string name="browser_dismiss">Dismiss</string>
+    <plurals name="browser_tabs">
+        <item quantity="one">%1$d tab</item>
+        <item quantity="other">%1$d tabs</item>
+    </plurals>
+    <string name="browser_crashed">This tab crashed.</string>
+    <string name="browser_load_failed">The page failed to load: %1$s</string>
+    <plurals name="browser_errors">
+        <item quantity="one">%1$d error in the console</item>
+        <item quantity="other">%1$d errors in the console</item>
+    </plurals>
+    <plurals name="browser_requests_failed">
+        <item quantity="one">%1$d request failed</item>
+        <item quantity="other">%1$d requests failed</item>
+    </plurals>
+    <string name="browser_open_failed">The page could not be opened.</string>
+    <string name="browser_answer_failed">The page did not take the answer.</string>
+    <string name="browser_not_connected">The runtime is not connected.</string>
+    <string name="browser_new_page">New page</string>
+    <string name="browser_new_page_hint">Open an address, or ask the chat to open a page.</string>
+    <string name="browser_address_or_search">Address or search</string>
+    <string name="browser_running_here">Running in this chat</string>
+    <string name="browser_recent">Recently in this project</string>
+    <string name="browser_started">Started %1$s</string>
+    <string name="browser_cert_title">Your connection is not private</string>
+    <string name="browser_cert_untrusted">%1$s presented a certificate that Mokun\'s browser does not trust. That is normal for a router or another device on your own network, but it can also mean someone is intercepting the connection.</string>
+    <string name="browser_cert_hostname">%1$s presented a certificate issued for a different name. Someone may be intercepting the connection.</string>
+    <string name="browser_cert_expired">The certificate of %1$s has expired or is not valid yet.</string>
+    <string name="browser_cert_other">The certificate of %1$s is not valid.</string>
+    <string name="browser_cert_refused">%1$s presented a certificate that cannot be accepted, so the page stays closed.</string>
+    <string name="browser_cert_back">Back to safety</string>
+    <string name="browser_cert_proceed">Proceed anyway (unsafe)</string>
+    <string name="browser_prompt_says">%1$s says</string>
+    <string name="browser_prompt_ok">OK</string>
+    <string name="browser_prompt_cancel">Cancel</string>
+    <string name="browser_prompt_file">This page wants you to choose a file. Answer it on the %1$s.</string>
+    <string name="browser_prompt_passkey">This page asks for a passkey. Answer it on the %1$s.</string>
+    <string name="browser_prompt_choose">Choose an option</string>
+    <string name="browser_prompt_username">Username</string>
+    <string name="browser_prompt_password">Password</string>
+    <string name="browser_prompt_sign_in_to">Sign in to %1$s</string>
+    <string name="browser_prompt_sign_in">Sign in</string>
+    <string name="browser_dock_you">You are driving the page</string>
+    <string name="browser_dock_mokun">Mokun is driving the page</string>
+    <string name="browser_dock_step">Step %1$d of %2$d</string>
+    <string name="browser_dock_stop">Stop</string>
+    <string name="browser_dock_resume">Resume</string>
+    <string name="browser_dock_take">Take control</string>
+    <string name="browser_pointer_paused">paused</string>
+    <string name="browser_task_running">Running</string>
+    <string name="browser_task_exit">Exit code %1$d</string>
+    <string name="browser_task_signal">Ended by signal %1$s</string>
+    <string name="browser_task_exited">Exited</string>
+</resources>

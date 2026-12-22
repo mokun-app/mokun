@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browser_title">Navigateur</string>
+    <string name="browser_done">Terminé</string>
+    <string name="browser_address">Adresse</string>
+    <string name="browser_back">Retour</string>
+    <string name="browser_forward">Suivant</string>
+    <string name="browser_reload">Recharger</string>
+    <string name="browser_keyboard">Clavier</string>
+    <string name="browser_type_on_page">Saisir sur la page</string>
+    <string name="browser_delete">Supprimer</string>
+    <string name="browser_dismiss">Ignorer</string>
+    <plurals name="browser_tabs">
+        <item quantity="one">%1$d onglet</item>
+        <item quantity="many">%1$d onglets</item>
+        <item quantity="other">%1$d onglets</item>
+    </plurals>
+    <string name="browser_crashed">Cet onglet a planté.</string>
+    <string name="browser_load_failed">La page n’a pas pu être chargée : %1$s</string>
+    <plurals name="browser_errors">
+        <item quantity="one">%1$d erreur dans la console</item>
+        <item quantity="many">%1$d erreurs dans la console</item>
+        <item quantity="other">%1$d erreurs dans la console</item>
+    </plurals>
+    <plurals name="browser_requests_failed">
+        <item quantity="one">%1$d requête a échoué</item>
+        <item quantity="many">%1$d requêtes ont échoué</item>
+        <item quantity="other">%1$d requêtes ont échoué</item>
+    </plurals>
+    <string name="browser_open_failed">Impossible d’ouvrir la page.</string>
+    <string name="browser_answer_failed">La page n’a pas accepté la réponse.</string>
+    <string name="browser_not_connected">Le runtime n’est pas connecté.</string>
+    <string name="browser_new_page">Nouvelle page</string>
+    <string name="browser_new_page_hint">Ouvrez une adresse ou demandez au chat d’ouvrir une page.</string>
+    <string name="browser_address_or_search">Adresse ou recherche</string>
+    <string name="browser_running_here">En cours dans ce chat</string>
+    <string name="browser_recent">Récemment dans ce projet</string>
+    <string name="browser_started">Démarré %1$s</string>
+    <string name="browser_cert_title">Votre connexion n’est pas privée</string>
+    <string name="browser_cert_untrusted">%1$s a présenté un certificat auquel le navigateur de Mokun ne fait pas confiance. C’est normal pour un routeur ou un autre appareil de votre propre réseau, mais cela peut aussi signifier que quelqu’un intercepte la connexion.</string>
+    <string name="browser_cert_hostname">%1$s a présenté un certificat émis pour un autre nom. Quelqu’un intercepte peut-être la connexion.</string>
+    <string name="browser_cert_expired">Le certificat de %1$s a expiré ou n’est pas encore valide.</string>
+    <string name="browser_cert_other">Le certificat de %1$s n’est pas valide.</string>
+    <string name="browser_cert_refused">%1$s a présenté un certificat qui ne peut pas être accepté ; la page reste donc fermée.</string>
+    <string name="browser_cert_back">Retour en lieu sûr</string>
+    <string name="browser_cert_proceed">Continuer quand même (non sécurisé)</string>
+    <string name="browser_prompt_says">%1$s indique</string>
+    <string name="browser_prompt_ok">OK</string>
+    <string name="browser_prompt_cancel">Annuler</string>
+    <string name="browser_prompt_file">Cette page demande de choisir un fichier. Répondez sur le %1$s.</string>
+    <string name="browser_prompt_passkey">Cette page demande une passkey. Répondez sur le %1$s.</string>
+    <string name="browser_prompt_choose">Choisir une option</string>
+    <string name="browser_prompt_username">Nom d’utilisateur</string>
+    <string name="browser_prompt_password">Mot de passe</string>
+    <string name="browser_prompt_sign_in_to">Se connecter à %1$s</string>
+    <string name="browser_prompt_sign_in">Se connecter</string>
+    <string name="browser_dock_you">Vous pilotez la page</string>
+    <string name="browser_dock_mokun">Mokun pilote la page</string>
+    <string name="browser_dock_step">Étape %1$d sur %2$d</string>
+    <string name="browser_dock_stop">Arrêter</string>
+    <string name="browser_dock_resume">Reprendre</string>
+    <string name="browser_dock_take">Prendre la main</string>
+    <string name="browser_pointer_paused">en pause</string>
+    <string name="browser_task_running">En cours d’exécution</string>
+    <string name="browser_task_exit">Code de sortie %1$d</string>
+    <string name="browser_task_signal">Arrêté par le signal %1$s</string>
+    <string name="browser_task_exited">Terminé</string>
+</resources>

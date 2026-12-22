@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browser_title">ブラウザ</string>
+    <string name="browser_done">完了</string>
+    <string name="browser_address">アドレス</string>
+    <string name="browser_back">戻る</string>
+    <string name="browser_forward">進む</string>
+    <string name="browser_reload">再読み込み</string>
+    <string name="browser_keyboard">キーボード</string>
+    <string name="browser_type_on_page">ページに入力</string>
+    <string name="browser_delete">削除</string>
+    <string name="browser_dismiss">閉じる</string>
+    <plurals name="browser_tabs">
+        <item quantity="other">%1$d 個のタブ</item>
+    </plurals>
+    <string name="browser_crashed">このタブはクラッシュしました。</string>
+    <string name="browser_load_failed">ページを読み込めませんでした：%1$s</string>
+    <plurals name="browser_errors">
+        <item quantity="other">コンソールに %1$d 件のエラー</item>
+    </plurals>
+    <plurals name="browser_requests_failed">
+        <item quantity="other">%1$d 件のリクエストが失敗</item>
+    </plurals>
+    <string name="browser_open_failed">ページを開けませんでした。</string>
+    <string name="browser_answer_failed">ページが回答を受け付けませんでした。</string>
+    <string name="browser_not_connected">ランタイムに接続されていません。</string>
+    <string name="browser_new_page">新しいページ</string>
+    <string name="browser_new_page_hint">アドレスを開くか、チャットにページを開くよう頼んでください。</string>
+    <string name="browser_address_or_search">アドレスまたは検索</string>
+    <string name="browser_running_here">このチャットで実行中</string>
+    <string name="browser_recent">このプロジェクトで最近</string>
+    <string name="browser_started">%1$s に開始</string>
+    <string name="browser_cert_title">接続はプライベートではありません</string>
+    <string name="browser_cert_untrusted">%1$s が提示した証明書は、Mokun のブラウザが信頼していないものです。ルーターなど、お使いのネットワーク内の機器では普通のことですが、第三者が接続を傍受している可能性もあります。</string>
+    <string name="browser_cert_hostname">%1$s が提示した証明書は、別の名前に対して発行されたものです。第三者が接続を傍受している可能性があります。</string>
+    <string name="browser_cert_expired">%1$s の証明書は有効期限が切れているか、まだ有効ではありません。</string>
+    <string name="browser_cert_other">%1$s の証明書は無効です。</string>
+    <string name="browser_cert_refused">%1$s が提示した証明書は受け入れられないため、ページは開かれません。</string>
+    <string name="browser_cert_back">安全な場所に戻る</string>
+    <string name="browser_cert_proceed">このまま続行（安全ではありません）</string>
+    <string name="browser_prompt_says">%1$s からのメッセージ</string>
+    <string name="browser_prompt_ok">OK</string>
+    <string name="browser_prompt_cancel">キャンセル</string>
+    <string name="browser_prompt_file">このページはファイルの選択を求めています。%1$s で応答してください。</string>
+    <string name="browser_prompt_passkey">このページはパスキーを求めています。%1$s で応答してください。</string>
+    <string name="browser_prompt_choose">選択肢を選ぶ</string>
+    <string name="browser_prompt_username">ユーザ名</string>
+    <string name="browser_prompt_password">パスワード</string>
+    <string name="browser_prompt_sign_in_to">%1$s にサインイン</string>
+    <string name="browser_prompt_sign_in">サインイン</string>
+    <string name="browser_dock_you">自分でページを操作しています</string>
+    <string name="browser_dock_mokun">Mokun がページを操作しています</string>
+    <string name="browser_dock_step">ステップ %1$d / %2$d</string>
+    <string name="browser_dock_stop">停止</string>
+    <string name="browser_dock_resume">再開</string>
+    <string name="browser_dock_take">自分で操作</string>
+    <string name="browser_pointer_paused">一時停止中</string>
+    <string name="browser_task_running">実行中</string>
+    <string name="browser_task_exit">終了コード %1$d</string>
+    <string name="browser_task_signal">シグナル %1$s で終了</string>
+    <string name="browser_task_exited">終了</string>
+</resources>
