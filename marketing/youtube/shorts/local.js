@@ -1,6 +1,7 @@
 // Short 1 — the local model that only talks gets a pair of hands.
 import { BASE, COFFEE_LINE as COFFEE, blinks, cup } from "../kit/cup.js";
 import {
+  LOOP,
   C,
   E,
   H,
@@ -20,7 +21,7 @@ import {
   underline,
   wrap
 } from "../kit/kit.js";
-import { END_CUP, endCard } from "../kit/end.js";
+import { endCard } from "../kit/end.js";
 
 const TALK =
   "Sure! Here’s how you can sort\nthe files yourself:\n1. Open each of the 52 PDFs\n2. Write down the amount\n3. Add it to a spreadsheet";
@@ -40,8 +41,6 @@ const laptopSvg = (print, inside = "") =>
 
 export default {
   id: "local",
-  beats: 32,
-  frames: 1152, // 19.2 s, 100 BPM
   cues: [
     ...Array.from({ length: 13 }, (_, i) => ({ b: i * 0.28 + 0.1, kind: "key" })),
     { b: 3.35, kind: "whoosh" },
@@ -58,9 +57,7 @@ export default {
     { b: 22, kind: "whoosh" },
     { b: 23.1, kind: "stroke" },
     { b: 24.4, kind: "pop" },
-    { b: 26.6, kind: "whoosh" },
-    { b: 27.6, kind: "print" },
-    { b: 31.2, kind: "pop" }
+    { b: 35.2, kind: "pop" }
   ],
   build(stage, marks) {
     const g0 = ground(stage, "apricot");
@@ -172,28 +169,26 @@ export default {
     });
     const drawInside = cup(stage);
 
-    const g4 = ground(stage, "apricot");
-    const drawEnd = cup(stage);
-    const end = endCard(stage);
+    const end = endCard(stage, { from: [470, 1080] });
 
     return (b) => {
-      const w = wrap(b, 30);
+      const w = wrap(b, LOOP);
       // ---- the chat that only gives advice
-      show(g0.node, b < 9.6 || b >= 30);
+      show(g0.node, b < 9.6 || b >= 34);
       talks(w, -1.5, 3.3);
       type(w, -0.9, 34);
       const flat = P(w, 3.92, 0.14, E.in);
-      const pop = b >= 30 ? P(b, 31, 0.8, E.expo) : 1;
+      const pop = b >= 34 ? P(b, 35, 0.8, E.expo) : 1;
       put(bubble, {
         sx: (1 + flat * 0.08) * pop,
         sy: pop * (1 - flat * 0.86) + knock(w, 4.05, 1.4, 5) * 0.07,
         y: P(w, 7.8, 0.5, E.in) * 900,
-        o: b < 8.4 || b >= 31 ? 1 : 0
+        o: b < 8.4 || b >= 35 ? 1 : 0
       });
       put(bubbleText, { o: 1 - P(w, 3.9, 0.12) });
-      show(tail, b < 3.94 || b >= 31);
-      const sink = P(w, 7.7, 0.6, E.in) * 900 + (b > 30 ? (1 - P(b, 30.4, 0.8, E.expo)) * 900 : 0);
-      put(speaker, { y: sink + knock(b, 4, 1.5, 4) * 34, o: b < 8.4 || b > 30.4 ? 1 : 0 });
+      show(tail, b < 3.94 || b >= 35);
+      const sink = P(w, 7.7, 0.6, E.in) * 900 + (b > 34 ? (1 - P(b, 34.4, 0.8, E.expo)) * 900 : 0);
+      put(speaker, { y: sink + knock(b, 4, 1.5, 4) * 34, o: b < 8.4 || b > 34.4 ? 1 : 0 });
       hands(b, 4.25, 7.6);
 
       // ---- the cup lands, then the paper opens behind it
@@ -376,35 +371,7 @@ export default {
       });
 
       // ---- the name
-      g4.open(470, 1080, b < 30 ? P(b, 26.6, 0.9, E.inOut) : 0);
-      const leave = P(b, 30.0, 0.7, E.in);
-      drawEnd({
-        x: END_CUP.x,
-        y:
-          key(b, [
-            [26.8, -80],
-            [27.55, END_CUP.y, E.in2]
-          ]) -
-          leave * 1100,
-        size: END_CUP.size,
-        squash: knock(b, 27.55, 1.35, 3.4) * 0.26 - leave * 0.12,
-        blink: blinks(b, [27.65, 29.2]),
-        look: [
-          0,
-          key(b, [
-            [28, 0],
-            [28.3, 2],
-            [29, 2],
-            [29.3, 0]
-          ])
-        ],
-        time: b,
-        heart: spring(b, 28.2),
-        steam: P(b, 27.8, 0.8),
-        print: C.white,
-        o: b > 26.8 && leave < 1 ? 1 : 0
-      });
-      end(b, 27.2, 30.0);
+      end(b);
     };
   }
 };

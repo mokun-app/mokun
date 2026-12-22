@@ -1,5 +1,5 @@
 // Renders the Shorts frame by frame into MP4s.
-//   node marketing/youtube/render.mjs                      all five → out/<n>-<id>.mp4 + covers
+//   node marketing/youtube/render.mjs                      all of them → out/<n>-<id>.mp4 + covers
 //   node marketing/youtube/render.mjs local crew           only these
 //   … --stills 0,4,8.5      single frames at these beats → out/stills/
 //   … --check               text against the safe area, and the loop's seam
@@ -15,10 +15,35 @@ import { serveRepo } from "./serve.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const outDir = join(here, "out");
-const ORDER = ["local", "receipts", "code", "monday", "crew"];
+// In posting order: what everybody can use first, what developers look for last.
+const ORDER = [
+  "design",
+  "talk",
+  "whiteboard",
+  "receipts",
+  "build",
+  "connect",
+  "skills",
+  "monday",
+  "crew",
+  "local",
+  "code"
+];
 const FPS = 60;
 // The frame that stands for the Short in a grid: the hook, with everything in it up.
-const COVER = { local: 3, receipts: 2.6, code: 2, monday: 2.6, crew: 3 };
+const COVER = {
+  design: 13.4,
+  talk: 2.1,
+  whiteboard: 6.8,
+  receipts: 2.6,
+  build: 17,
+  connect: 4.2,
+  skills: 15.6,
+  monday: 2.6,
+  crew: 3,
+  local: 3,
+  code: 2
+};
 const SAFE = { left: 48, top: 288, right: 888, bottom: 1248 };
 
 const args = process.argv.slice(2);
@@ -82,7 +107,8 @@ async function check(id) {
     for (const [name, ...box] of boxes) {
       now.set(name, box);
       const old = before.get(name);
-      const still = old && box.every((v, i) => Math.abs(v - old[i]) < 3);
+      const seen = box[0] < 1080 && box[1] < 1920 && box[2] > 0 && box[3] > 0;
+      const still = seen && old && box.every((v, i) => Math.abs(v - old[i]) < 3);
       const over = Math.max(
         SAFE.left - box[0],
         SAFE.top - box[1],

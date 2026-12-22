@@ -1,6 +1,7 @@
 // Short 2 — 52 receipts fall into the cup; one sorted sheet comes back out.
 import { BASE, COFFEE, blinks, cup } from "../kit/cup.js";
 import {
+  LOOP,
   C,
   E,
   P,
@@ -23,7 +24,7 @@ import {
   underline,
   wrap
 } from "../kit/kit.js";
-import { END_CUP, endCard } from "../kit/end.js";
+import { endCard } from "../kit/end.js";
 
 const SHOPS = [
   ["Book shop", "€23.90"],
@@ -49,8 +50,6 @@ const RAIN_END = 8.2;
 
 export default {
   id: "receipts",
-  beats: 32,
-  frames: 1080, // 18.0 s, 106.7 BPM
   cues: [
     ...Array.from({ length: 16 }, (_, i) => ({ b: i * 0.5 + 0.25, kind: "paper" })),
     ...Array.from({ length: 12 }, (_, i) => ({ b: 4.2 + i * 0.26, kind: "key" })),
@@ -63,9 +62,7 @@ export default {
     { b: 21.6, kind: "stroke" },
     { b: 23, kind: "pop" },
     { b: 23.5, kind: "pop" },
-    { b: 24, kind: "pop" },
-    { b: 26.6, kind: "whoosh" },
-    { b: 27.6, kind: "print" }
+    { b: 24, kind: "pop" }
   ],
   build(stage, marks) {
     const g0 = ground(stage, "paper");
@@ -174,13 +171,11 @@ export default {
       r
     }));
 
-    const g3 = ground(stage, "apricot");
-    const drawEnd = cup(stage);
-    const end = endCard(stage);
+    const end = endCard(stage, { exit: "shrink" });
 
     return (b) => {
-      const w = wrap(b, 30);
-      show(g0.node, b < 11.5 || b >= 30);
+      const w = wrap(b, LOOP);
+      show(g0.node, b < 11.5 || b >= 34);
       hook(w, -1.5, 3.4);
       const askIn = P(b, 3.7, 0.7, E.expo);
       const askOut = P(b, 9.9, 0.5, E.in);
@@ -189,7 +184,7 @@ export default {
       type(b, 4.1, 17);
 
       // ---- the cup swallows: it opens to each receipt and gulps on the beat
-      const raining = b < RAIN_END || b >= 30;
+      const raining = b < RAIN_END || b >= LOOP;
       const gulps = drops.reduce(
         (sum, d) => sum + (raining ? knock(w, d.at + FALL - 0.02, 2, 6) : 0),
         0
@@ -208,7 +203,7 @@ export default {
             [11.4, 2262]
           ]) +
           P(w, 18.2, 0.7, E.in) * 900 +
-          (b >= 30 ? (1 - P(b, 30.2, 0.9, E.expo)) * 1000 : 0),
+          (b >= 34 ? (1 - P(b, 34.2, 0.9, E.expo)) * 1000 : 0),
         size,
         squash:
           gulps * 0.1 +
@@ -233,8 +228,8 @@ export default {
         steam: raining ? 0 : brew * 1.4,
         time: b * (brew > 0 ? 3 : 1),
         heart: 0,
-        print: b < 11.1 || b >= 30 ? C.apricot : C.white,
-        o: b < 19.2 || b >= 30 ? 1 : 0
+        print: b < 11.1 || b >= 34 ? C.apricot : C.white,
+        o: b < 19.2 || b >= 34 ? 1 : 0
       };
       back(pose);
       const lipX = pose.x + (COFFEE.x - BASE.x) * size;
@@ -305,26 +300,7 @@ export default {
         });
       });
 
-      g3.open(540, 1300, b < 30 ? P(b, 26.6, 0.9, E.inOut) : 0);
-      const leave = P(b, 30.0, 0.7, E.in);
-      drawEnd({
-        x: END_CUP.x,
-        y:
-          key(b, [
-            [26.8, -80],
-            [27.55, END_CUP.y, E.in2]
-          ]) -
-          leave * 1100,
-        size: END_CUP.size,
-        squash: knock(b, 27.55, 1.35, 3.4) * 0.26 - leave * 0.12,
-        blink: blinks(b, [27.65, 29.2]),
-        time: b,
-        heart: spring(b, 28.2),
-        steam: P(b, 27.8, 0.8),
-        print: C.white,
-        o: b > 26.8 && leave < 1 ? 1 : 0
-      });
-      end(b, 27.2, 30.0);
+      end(b);
     };
   }
 };

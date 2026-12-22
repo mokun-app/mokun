@@ -1,6 +1,7 @@
 // Short 5 — one cup is not enough, so it calls the crew: sub-agents, each one a coffee.
 import { BASE, COFFEE, blinks, cup } from "../kit/cup.js";
 import {
+  LOOP,
   C,
   E,
   P,
@@ -18,7 +19,7 @@ import {
   spring,
   wrap
 } from "../kit/kit.js";
-import { END_CUP, endCard } from "../kit/end.js";
+import { endCard } from "../kit/end.js";
 
 const HAND = "/marketing/mokun_website/assets/img/hand/sub-";
 // The names Mokun gives its sub-agents (packages/runtime/src/agent/sub-agent/name-generator.ts).
@@ -60,8 +61,6 @@ const POP = [4.2, 4.7, 5.2, 5.7];
 
 export default {
   id: "crew",
-  beats: 32,
-  frames: 1024, // 17.1 s, 112.5 BPM
   cues: [
     { b: 0.02, kind: "paper" },
     { b: 1, kind: "dull" },
@@ -82,9 +81,7 @@ export default {
     { b: 20.2, kind: "ding" },
     { b: 21.9, kind: "whoosh" },
     ...Array.from({ length: 6 }, (_, i) => ({ b: 22.7 + i * 0.25, kind: "pop", n: i })),
-    { b: 26.6, kind: "whoosh" },
-    { b: 27.6, kind: "print" },
-    ...[30.9, 31.2, 31.5].map((b) => ({ b, kind: "paper" }))
+    ...[34.9, 35.2, 35.5].map((b) => ({ b, kind: "paper" }))
   ],
   build(stage, marks) {
     const g0 = ground(stage, "apricot");
@@ -201,13 +198,11 @@ export default {
       )
     );
 
-    const g4 = ground(stage, "apricot");
-    const drawEnd = cup(stage);
     const end = endCard(stage);
 
     return (b) => {
-      const w = wrap(b, 30);
-      const late = b >= 30;
+      const w = wrap(b, LOOP);
+      const late = b >= LOOP;
       show(g0.node, b < 9.2 || late);
       one(w, -1.5, 3.5);
       // ---- the pile on its head
@@ -226,7 +221,7 @@ export default {
       const dent = [1, 2, 3].reduce((s, at) => s + knock(w, at, 2.4, 5), 0);
       const pose = {
         x: 510,
-        y: 1440 + out * 1100 + (late ? (1 - P(b, 30.2, 0.8, E.expo)) * 1100 : 0),
+        y: 1440 + out * 1100 + (late ? (1 - P(b, 34.2, 0.8, E.expo)) * 1100 : 0),
         size,
         squash:
           load * 0.2 * (1 - free) +
@@ -407,26 +402,7 @@ export default {
         });
       });
 
-      g4.open(540, 1300, b < 30 ? P(b, 26.6, 0.9, E.inOut) : 0);
-      const leave = P(b, 30.0, 0.6, E.in);
-      drawEnd({
-        x: END_CUP.x,
-        y:
-          key(b, [
-            [26.8, -80],
-            [27.55, END_CUP.y, E.in2]
-          ]) -
-          leave * 1100,
-        size: END_CUP.size,
-        squash: knock(b, 27.55, 1.35, 3.4) * 0.26 - leave * 0.12,
-        blink: blinks(b, [27.65, 29.2]),
-        time: b,
-        heart: spring(b, 28.2),
-        steam: P(b, 27.8, 0.8),
-        print: C.white,
-        o: b > 26.8 && leave < 1 ? 1 : 0
-      });
-      end(b, 27.2, 30.0);
+      end(b);
     };
   }
 };

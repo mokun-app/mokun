@@ -1,6 +1,7 @@
 // Short 3 — a dead button on somebody else's phone: find the cause, fix it, check it, then say done.
 import { blinks, cup } from "../kit/cup.js";
 import {
+  LOOP,
   C,
   E,
   P,
@@ -19,7 +20,7 @@ import {
   underline,
   wrap
 } from "../kit/kit.js";
-import { END_CUP, endCard } from "../kit/end.js";
+import { endCard } from "../kit/end.js";
 
 const K = "#e8684f";
 const S = "#eba06a";
@@ -59,8 +60,6 @@ function phone(stage) {
 
 export default {
   id: "code",
-  beats: 32,
-  frames: 1104, // 18.4 s, 104.3 BPM
   cues: [
     ...TAPS.map((b) => ({ b, kind: "tap" })),
     ...TAPS.map((b) => ({ b: b + 0.12, kind: "dull" })),
@@ -79,9 +78,7 @@ export default {
     { b: 22.4, kind: "whoosh" },
     { b: 23.4, kind: "print" },
     { b: 24.5, kind: "stroke" },
-    { b: 25, kind: "thud" },
-    { b: 26.6, kind: "whoosh" },
-    { b: 27.6, kind: "print" }
+    { b: 25, kind: "thud" }
   ],
   build(stage, marks) {
     const g0 = ground(stage, "ink");
@@ -224,14 +221,12 @@ export default {
       "DONE"
     );
 
-    const g3 = ground(stage, "apricot");
-    const drawEnd = cup(stage);
-    const end = endCard(stage);
+    const end = endCard(stage, { exit: "hold" });
 
     return (b) => {
-      const w = wrap(b, 30);
-      show(g0.node, b < 17.6 || b >= 30);
-      if (b >= 30) g0.open(540, 960, P(b, 30.0, 0.9, E.inOut));
+      const w = wrap(b, LOOP);
+      show(g0.node, b < 17.6 || b >= 34);
+      if (b >= 34) g0.open(540, 960, P(b, 34, 0.9, E.inOut));
       else g0.node.style.clipPath = "none";
       works(w, -1.15, 3.6);
       reads(b, 4.3, 11.6);
@@ -242,8 +237,8 @@ export default {
       const tapAt = second ? [21] : TAPS;
       const press = tapAt.reduce((sum, at) => sum + clamp(1 - Math.abs(b - at) / 0.13), 0);
       const works2 = b > 21.1 && second;
-      const phoneIn = second ? P(b, 16.9, 0.9, E.expo) : b >= 30 ? P(b, 30.7, 1.1, E.expo) : 1;
-      const phoneOut = second ? P(b, 22.4, 0.6, E.in) : b < 30 ? P(b, 3.7, 0.7, E.in) : 0;
+      const phoneIn = second ? P(b, 16.9, 0.9, E.expo) : b >= 34 ? P(b, 34.7, 1.1, E.expo) : 1;
+      const phoneOut = second ? P(b, 22.4, 0.6, E.in) : b < 34 ? P(b, 3.7, 0.7, E.in) : 0;
       const shake = second ? 0 : TAPS.reduce((sum, at) => sum + knock(b, at + 0.05, 5, 5), 0);
       const px = second ? 400 : 440 + shake * 16;
       const py = second ? 1120 : 1130;
@@ -252,7 +247,7 @@ export default {
         y: py + (1 - phoneIn) * 1300 + (second ? phoneOut * 1400 : 0),
         r: (second ? 0 : -3) - (1 - phoneIn) * 8 - (second ? 0 : phoneOut * 20),
         s: second ? 1.02 : 1.14,
-        o: phoneOut < 1 && (b < 5 || second || b > 30.6) ? 1 : 0
+        o: phoneOut < 1 && (b < 5 || second || b > 34.6) ? 1 : 0
       });
       pay.textContent = works2 ? "Paid ✓" : "Pay €48.00";
       pay.style.background = works2 ? C.apricot : C.ink;
@@ -267,11 +262,11 @@ export default {
           (1 - press) * 26 +
           (second
             ? (1 - P(b, 20.0, 0.8, E.out)) * 600
-            : phoneOut * -900 + (b > 30 ? (1 - P(b, 31, 0.9, E.out)) * 700 : 0)),
+            : phoneOut * -900 + (b > 34 ? (1 - P(b, 35, 0.9, E.out)) * 700 : 0)),
         y: buttonY + (1 - press) * 34 + (second ? phoneOut * 1400 : 0),
         s: 1.25 - press * 0.1,
         r: -14,
-        o: (second ? b > 20 : b < 4.6 || b > 31) && phoneOut < 1 ? 1 : 0
+        o: (second ? b > 20 : b < 4.6 || b > 35) && phoneOut < 1 ? 1 : 0
       });
       show(rings, b < 3.8 || (second && b < 22.4));
       rings.innerHTML = `<svg width="1080" height="1920" style="position:absolute;overflow:visible">${tapAt
@@ -434,29 +429,10 @@ export default {
         o: b > 24.7 && drop < 1 ? Math.min(1, hit * 2) : 0
       });
 
-      g3.open(540, 1300, b < 30.95 ? P(b, 26.6, 0.9, E.inOut) : 0);
-      const leave = P(b, 30.0, 0.7, E.in);
-      drawEnd({
-        x: END_CUP.x,
-        y:
-          key(b, [
-            [26.8, -80],
-            [27.55, END_CUP.y, E.in2]
-          ]) -
-          leave * 1100,
-        size: END_CUP.size,
-        squash: knock(b, 27.55, 1.35, 3.4) * 0.26 - leave * 0.12,
-        blink: blinks(b, [27.65, 29.2]),
-        time: b,
-        heart: spring(b, 28.2),
-        steam: P(b, 27.8, 0.8),
-        print: C.white,
-        o: b > 26.8 && leave < 1 ? 1 : 0
-      });
-      end(b, 27.2, 30.0);
+      end(b);
       // The night ground has to print over the end card, so it changes places for the last beats.
-      g0.node.style.zIndex = b >= 30 ? "1" : "";
-      for (const n of [works.node, device, finger, rings]) n.style.zIndex = b >= 30 ? "2" : "";
+      g0.node.style.zIndex = b >= 34 ? "1" : "";
+      for (const n of [works.node, device, finger, rings]) n.style.zIndex = b >= 34 ? "2" : "";
     };
   }
 };

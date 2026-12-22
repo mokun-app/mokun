@@ -204,32 +204,58 @@ body {
 
 .end__word {
   position: absolute;
-  left: 240px;
-  top: 800px;
-  width: 600px;
+  left: 290px;
+  top: 640px;
+  width: 500px;
 }
-.end__line {
+.end__what,
+.end__runs {
   position: absolute;
   left: 0;
   right: 0;
-  top: 985px;
-  text-align: center;
-  font: 400 58px/1.1 var(--serif);
-  letter-spacing: -0.01em;
+  width: max-content;
+  margin: 0 auto;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.end__what {
+  top: 812px;
+  font: 400 76px/1 var(--serif);
+  letter-spacing: -0.02em;
+}
+.end__tile {
+  top: 922px;
+  width: 173px;
+  height: 142px;
+  border-radius: 24px;
+  --print: var(--ink);
+  --reach: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 600 32px/1 var(--sans);
+  letter-spacing: -0.02em;
+}
+.end__runs {
+  top: 1092px;
+  font: 500 40px/1.1 var(--sans);
+  letter-spacing: -0.015em;
 }
 .end__url {
   position: absolute;
-  left: 355px;
-  top: 1098px;
-  width: 370px;
-  height: 112px;
+  left: 375px;
+  top: 1152px;
+  width: 330px;
+  height: 88px;
   display: grid;
   place-items: center;
   border: var(--line);
-  border-radius: 26px;
+  border-radius: 24px;
   background: var(--ink);
   color: #fff;
-  font: 600 52px/1 var(--sans);
+  font: 600 46px/1 var(--sans);
   letter-spacing: -0.015em;
-  box-shadow: calc(var(--o, 1) * 10px) calc(var(--o, 1) * 10px) 0 #fff;
+  box-shadow: calc(var(--o, 1) * 9px) calc(var(--o, 1) * 9px) 0 #fff;
 }

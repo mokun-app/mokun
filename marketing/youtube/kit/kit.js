@@ -2,6 +2,9 @@
 // Everything is a pure function of the beat `b`, so a frame can be drawn in any order and the
 // last frame of a Short runs into its first one.
 
+import { BEATS, LOOP } from "./beats.js";
+
+export { BEATS, LOOP };
 export const W = 1080;
 export const H = 1920;
 // The area Google keeps free of buttons and captions on a 1080 × 1920 video (README, "Safe area").
@@ -54,7 +57,7 @@ export const spring = (b, at, freq = 1.5, damp = 5.5) =>
 export const knock = (b, at, freq = 1.6, damp = 4) =>
   b <= at ? 0 : Math.exp(-damp * (b - at)) * Math.sin(2 * Math.PI * freq * (b - at));
 /** Beats after `from` belong to the next pass: what they show is already in place at beat 0. */
-export const wrap = (b, from = 30, beats = 32) => (b >= from ? b - beats : b);
+export const wrap = (b, from = LOOP, beats = BEATS) => (b >= from ? b - beats : b);
 
 export function seeded(seed) {
   let s = seed;

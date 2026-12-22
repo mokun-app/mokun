@@ -1,6 +1,7 @@
 // Short 4 — Monday, eight o'clock: the job runs while its owner sleeps.
 import { blinks, cup } from "../kit/cup.js";
 import {
+  LOOP,
   C,
   E,
   P,
@@ -19,7 +20,7 @@ import {
   spring,
   wrap
 } from "../kit/kit.js";
-import { END_CUP, endCard } from "../kit/end.js";
+import { endCard } from "../kit/end.js";
 
 const HOPS = [9, 10, 11, 12, 13, 14];
 const ORDERS = [
@@ -87,8 +88,6 @@ function flap(parent, x, from, to) {
 
 export default {
   id: "monday",
-  beats: 32,
-  frames: 1200, // 20.0 s, 96 BPM
   cues: [
     { b: 0.5, kind: "clock" },
     { b: 1, kind: "clock" },
@@ -115,9 +114,7 @@ export default {
     { b: 19.9, kind: "whoosh" },
     { b: 20.9, kind: "print" },
     { b: 24.4, kind: "tap" },
-    { b: 24.6, kind: "ding" },
-    { b: 26.6, kind: "whoosh" },
-    { b: 27.6, kind: "print" }
+    { b: 24.6, kind: "ding" }
   ],
   build(stage, marks) {
     const night = ground(stage, "ink");
@@ -264,31 +261,29 @@ export default {
     const arrow = el(stage, "abs", { left: 0, top: 0, width: 80, height: 100 });
     arrow.innerHTML = `<svg width="90" height="110" viewBox="0 0 45 55"><path d="M4 3 L4 42 L14 33 L21 49 L29 45 L22 30 L36 30 Z" fill="${C.ink}" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg>`;
 
-    const g3 = ground(stage, "apricot");
-    const drawEnd = cup(stage);
-    const end = endCard(stage);
+    const end = endCard(stage, { exit: "hold" });
     const again = [asleep.node, clock, ...zees];
 
     return (b) => {
-      const w = wrap(b, 30);
-      const late = b >= 30;
+      const w = wrap(b, LOOP);
+      const late = b >= LOOP;
       // ---- night: the clock turns to eight
-      if (late) night.open(540, 1500, P(b, 30.0, 0.9, E.inOut));
+      if (late) night.open(540, 1500, P(b, 34, 0.9, E.inOut));
       else {
         night.node.style.clipPath = "none";
         show(night.node, b < 6.4);
       }
       asleep(w, -1.3, 4.3);
-      const inn = late ? P(b, 30.5, 1.0, E.expo) : 1;
+      const inn = late ? P(b, 34.5, 1.0, E.expo) : 1;
       const up = P(w, 7.7, 0.5, E.in);
       put(clock, {
         y: 660 - (1 - inn) * 1100 - up * 1000,
         x: 0,
         r: knock(b, 4.7, 3, 3) * 2.4,
-        o: b < 8.3 || b > 30.5 ? 1 : 0
+        o: b < 8.3 || b > 34.5 ? 1 : 0
       });
       flaps.forEach((f, i) => f(w, 4.5 - i * 0.15));
-      colon.style.color = b > 5.4 && b < 30 ? C.ink : C.cream;
+      colon.style.color = b > 5.4 && b < 34 ? C.ink : C.cream;
       const deep = w < 4.7;
       zees.forEach((z, i) => {
         const p = ((((w + 2) * 0.42 + i / 3) % 1) + 1) % 1;
@@ -298,8 +293,8 @@ export default {
           s: 0.35 + p * 0.75,
           r: 10 - p * 24,
           o:
-            deep && (b < 5 || b > 31)
-              ? Math.min(1, p * 5, (1 - p) * 4) * (late ? P(b, 31, 0.6) : 1)
+            deep && (b < 5 || b > 35)
+              ? Math.min(1, p * 5, (1 - p) * 4) * (late ? P(b, 35, 0.6) : 1)
               : 0
         });
       });
@@ -381,7 +376,7 @@ export default {
           toShelf * 90 -
           jump -
           hop * 130 +
-          (late ? (1 - P(b, 30.4, 1, E.expo)) * 1100 : 0) +
+          (late ? (1 - P(b, 34.4, 1, E.expo)) * 1100 : 0) +
           P(w, 19.9, 0.6, E.in) * 900,
         size: lerp(8.6, 5.6, onBelt),
         squash:
@@ -403,7 +398,7 @@ export default {
         time: b,
         heart: sleepy > 0 ? 0 : b < 8 ? spring(b, 6.2) : 0,
         print: b < 5.4 || b > 8.4 ? C.apricot : C.white,
-        o: b < 20.8 || b >= 30.4 ? 1 : 0
+        o: b < 20.8 || b >= 34.4 ? 1 : 0
       });
 
       // ---- the dry run, in the real app
@@ -431,26 +426,7 @@ export default {
       put(note, { s: spring(b, 24.7), y: drop * 1500, r: -1.4, o: b > 24.7 && drop < 1 ? 1 : 0 });
       offset(note, P(b, 25, 0.5, E.expo));
 
-      g3.open(540, 1300, b < 30.95 ? P(b, 26.6, 0.9, E.inOut) : 0);
-      const leave = P(b, 30.0, 0.7, E.in);
-      drawEnd({
-        x: END_CUP.x,
-        y:
-          key(b, [
-            [26.8, -80],
-            [27.55, END_CUP.y, E.in2]
-          ]) -
-          leave * 1100,
-        size: END_CUP.size,
-        squash: knock(b, 27.55, 1.35, 3.4) * 0.26 - leave * 0.12,
-        blink: blinks(b, [27.65, 29.2]),
-        time: b,
-        heart: spring(b, 28.2),
-        steam: P(b, 27.8, 0.8),
-        print: C.white,
-        o: b > 26.8 && leave < 1 ? 1 : 0
-      });
-      end(b, 27.2, 30.0);
+      end(b);
       night.node.style.zIndex = late ? "1" : "";
       for (const n of [...again, drawCup.node]) n.style.zIndex = late ? "2" : "";
     };

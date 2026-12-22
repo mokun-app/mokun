@@ -1,15 +1,12 @@
-// Soundtrack for the Shorts: the promo's electric piano and soft kit, one key and one groove per
-// Short, and a sound for everything that moves. No samples, and the same cues give the same file.
-// The audio loops like the picture does: whatever still rings after the last beat is folded
-// back onto the first.
-import { rmSync, writeFileSync } from "node:fs";
+// Soundtrack for the Shorts: a stretch of the Short's piece (music.js) cut to loop, and a sound
+// for everything that moves, in the key of that piece. The audio loops like the picture does:
+// whatever still rings after the last beat is folded back onto the first.
+import { spawnSync } from "node:child_process";
+import { existsSync, rmSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import {
   RATE,
-  addSpace,
-  bassNote,
   bus,
-  chordHit,
-  epNote,
   hz,
   kick,
   noise,
@@ -19,208 +16,36 @@ import {
   seeded,
   toWav
 } from "../promo-video/audio.mjs";
+import { MUSIC } from "./music.js";
 
 const TAU = Math.PI * 2;
 const TAIL = 5; // seconds of ring-out that get folded back
-
-const c = (root, ...ep) => ({ root, ep });
-
-// Patterns are sixteenths of one bar. `drums` = beat the kit comes in, `rest` = beats it stays out.
-// `tune` is a two-bar phrase, [beat, note]; `home` and `turn` are the end card's two chords.
-const TRACKS = {
-  // The promo's own chords in D: this is the Short that introduces Mokun.
-  local: {
-    chords: [
-      c(38, 54, 57, 61, 64),
-      c(35, 57, 61, 62, 66),
-      c(31, 59, 62, 66, 69),
-      c(33, 55, 59, 62, 64)
-    ],
-    home: c(38, 54, 57, 61, 64, 69),
-    turn: c(33, 55, 59, 62, 66),
-    logo: 74,
-    comp: [
-      [0, 1, 2.2],
-      [2.5, 0.55, 1.2]
-    ],
-    bass: [
-      [0, 0, 1.6],
-      [2.5, 12, 0.4],
-      [3.5, 7, 0.4]
-    ],
-    kick: "x.......x.....x.",
-    rim: "....x.......x...",
-    hat: "x.x.x.x.x.x.x.x.",
-    swing: 0.16,
-    drums: 4,
-    rest: [[13.4, 15]],
-    tune: [
-      [0.5, 78],
-      [1, 81],
-      [1.5, 78],
-      [3, 76],
-      [4.5, 74],
-      [5, 76],
-      [6.5, 71],
-      [7, 74]
-    ]
-  },
-  // F, short chords and a shaker: paper going through a machine.
-  receipts: {
-    chords: [
-      c(41, 57, 60, 64, 67),
-      c(38, 53, 57, 60, 64),
-      c(31, 58, 62, 65, 69),
-      c(36, 58, 62, 65, 69)
-    ],
-    home: c(29, 57, 60, 64, 67, 72),
-    turn: c(36, 58, 62, 65, 69),
-    logo: 77,
-    comp: [
-      [0, 0.9, 0.5],
-      [1.5, 0.7, 0.35],
-      [2.5, 0.8, 0.9]
-    ],
-    bass: [
-      [0, 0, 0.6],
-      [1.5, 0, 0.35],
-      [2, 7, 0.5],
-      [3.5, 12, 0.3]
-    ],
-    kick: "x.....x...x.....",
-    rim: "....x.......x...",
-    hat: "x.xxx.xxx.xxx.xx",
-    swing: 0.1,
-    drums: 0,
-    rest: [[8.5, 10.6]],
-    tune: [
-      [0, 72],
-      [0.75, 74],
-      [1.5, 77],
-      [2.5, 76],
-      [4, 74],
-      [4.75, 72],
-      [5.5, 69],
-      [6.5, 72]
-    ]
-  },
-  // E minor until the tests pass, then its major neighbour.
-  code: {
-    chords: [
-      c(40, 55, 59, 62, 66),
-      c(36, 52, 55, 59, 62),
-      c(33, 55, 59, 60, 64),
-      c(35, 54, 57, 61, 64)
-    ],
-    home: c(31, 59, 62, 66, 69, 74),
-    turn: c(38, 55, 60, 64, 69),
-    logo: 79,
-    comp: [
-      [0, 0.9, 1.4],
-      [1.75, 0.5, 0.5],
-      [3, 0.6, 0.8]
-    ],
-    bass: [
-      [0, 0, 0.7],
-      [1, 0, 0.3],
-      [1.75, 12, 0.3],
-      [3, 7, 0.7]
-    ],
-    kick: "x...x...x...x...",
-    rim: "....x.......x...",
-    hat: "..x...x...x.x.x.",
-    swing: 0.04,
-    drums: 4,
-    rest: [[11.6, 13.4]],
-    tune: [
-      [0, 76],
-      [0.5, 79],
-      [1, 83],
-      [1.75, 79],
-      [4, 74],
-      [4.5, 78],
-      [5, 81],
-      [5.75, 78]
-    ]
-  },
-  // C, nothing but slow chords and the clock until eight; then the day starts.
-  monday: {
-    chords: [
-      c(36, 52, 55, 59, 62),
-      c(33, 55, 59, 60, 64),
-      c(29, 57, 60, 64, 67),
-      c(31, 53, 57, 60, 64)
-    ],
-    home: c(36, 55, 59, 62, 64, 71),
-    turn: c(31, 53, 57, 60, 64),
-    logo: 72,
-    comp: [
-      [0, 0.95, 2.6],
-      [3, 0.45, 0.8]
-    ],
-    bass: [
-      [0, 0, 1.4],
-      [2.5, 7, 0.4],
-      [3, 12, 0.7]
-    ],
-    kick: "x.........x.....",
-    rim: "....x.......x..x",
-    hat: "x.x.x.x.x.x.x.x.",
-    swing: 0.2,
-    drums: 6,
-    rest: [[19.9, 20.9]],
-    tune: [
-      [0, 76],
-      [1, 79],
-      [1.5, 81],
-      [2.5, 79],
-      [4, 76],
-      [5, 74],
-      [5.5, 72],
-      [6.5, 74]
-    ]
-  },
-  // G, a bossa: the crew is made of coffees.
-  crew: {
-    chords: [
-      c(31, 54, 59, 62, 69),
-      c(40, 55, 59, 62, 66),
-      c(33, 55, 60, 64, 71),
-      c(38, 54, 60, 64, 69)
-    ],
-    home: c(31, 54, 59, 62, 66, 69),
-    turn: c(38, 54, 60, 64, 69),
-    logo: 79,
-    comp: [
-      [0, 0.9, 0.7],
-      [1.5, 0.7, 0.4],
-      [2.5, 0.75, 0.5],
-      [3.5, 0.5, 0.4]
-    ],
-    bass: [
-      [0, 0, 1.2],
-      [1.5, 7, 0.4],
-      [2, 7, 1.2],
-      [3.5, 0, 0.4]
-    ],
-    kick: "x.....x.x.....x.",
-    rim: "x..x..x...x..x..",
-    hat: "x.xxx.xxx.xxx.xx",
-    swing: 0,
-    drums: 4,
-    rest: [[15.9, 17]],
-    tune: [
-      [0.5, 74],
-      [1, 76],
-      [1.5, 79],
-      [3, 78],
-      [4.5, 76],
-      [5, 74],
-      [5.5, 71],
-      [7, 74]
-    ]
-  }
+const SEAM = 0.03; // seconds in which the end of the stretch gives way to the bar before its start
+const MUSIC_LEVEL = 0.13; // RMS of the music before the mix is brought to −14 LUFS
+const LEAD = 1; // seconds before a cue in which its sound may already begin
+// How loud each sound is against the music's average, in dB.
+const LEVELS = {
+  key: -11,
+  scan: -10,
+  stroke: -9,
+  clock: -8,
+  rumble: -8,
+  tick: -5,
+  tap: -5,
+  whoosh: -5,
+  dive: -4,
+  strike: -5,
+  flip: -4,
+  paper: -4,
+  plug: -4,
+  print: -3,
+  pop: -3,
+  ding: -2,
+  dull: -2,
+  stamp: 1,
+  thud: 2
 };
+const SCALES = { major: [0, 2, 4, 7, 9], minor: [0, 3, 5, 7, 10] }; // no step clashes with a chord
 
 /** Adds one sample at frame `i`, panned −1..1. */
 function add(out, i, sample, pan = 0) {
@@ -272,7 +97,7 @@ function slide(out, at, [f0, f1], length, gain, pan = 0) {
   }
 }
 
-/** One foley sound per cue kind. `tone(n)` is the n-th note of the Short's own chord. */
+/** One foley sound per cue kind. `tone(n)` is the n-th note of the piece's own scale. */
 const SOUNDS = {
   key: ({ out, rnd, at }) =>
     noise(out, rnd, {
@@ -403,120 +228,81 @@ const SOUNDS = {
     noise(out, rnd, { at, length: 0.05, gain: 0.2, decay: 70, hp: 0.45, tone: 310, toneDecay: 60 })
 };
 
-function music({ track, beat, beats, keys, kit, rnd }) {
-  const END = 27.6; // the cup lands on the end card
-  const quiet = (b) =>
-    b < track.drums || track.rest.some(([a, z]) => b >= a && b < z) || (b >= 26.5 && b < END);
-  const kicks = [];
-  for (let bar = 0; bar < beats / 4; bar++) {
-    const chord = track.chords[bar % track.chords.length];
-    for (const [b, velocity, length] of track.comp) {
-      if (bar * 4 + b < 27) chordHit(keys, chord, (bar * 4 + b) * beat, length * beat, velocity);
-    }
-    for (const [b, up, length] of track.bass) {
-      const when = bar * 4 + b;
-      if (when < 26.5 && !quiet(when))
-        bassNote(kit, when * beat, chord.root + up, length * beat, 0.2);
-    }
-    for (let step = 0; step < 16; step++) {
-      const b =
-        bar * 4 +
-        step / 4 +
-        (step % 4 === 2 ? track.swing * 0.5 : step % 2 ? track.swing * 0.25 : 0);
-      if (quiet(b)) continue;
-      const at = b * beat;
-      const light = b >= END; // only the hats keep going under the end card, into the next round
-      if (track.kick[step] === "x" && !light) {
-        kick(kit, at, step === 0 ? 0.55 : 0.42);
-        kicks.push(at);
-      }
-      if (track.rim[step] === "x" && !light)
-        noise(kit, rnd, {
-          at,
-          length: 0.12,
-          gain: 0.085,
-          decay: 34,
-          hp: 0.6,
-          tone: 190,
-          toneDecay: 50
-        });
-      if (track.hat[step] === "x")
-        noise(kit, rnd, {
-          at,
-          length: 0.05,
-          gain: (step % 4 ? 0.026 : 0.038) * (light ? 0.7 : 1),
-          decay: 85,
-          hp: 1,
-          pan: step % 4 ? 0.25 : -0.2
-        });
-    }
+/** The Short's stretch of its piece, `loop` frames long, running from its end into its start. */
+function music(track, loop) {
+  const out = bus(loop);
+  const file = fileURLToPath(new URL(`music/${track.file}.mp3`, import.meta.url));
+  if (!existsSync(file)) {
+    console.warn(`${track.title}: music/${track.file}.mp3 is missing, effects only`);
+    return out;
   }
-  // The phrase plays twice in the middle, the second time an answer an octave below the first.
-  for (const [b, note] of track.tune) {
-    mallet(keys, (8 + b) * beat, note, 0.06, { pan: 0.2 });
-    mallet(keys, (16 + b) * beat, note, 0.06, { pan: -0.2 });
-    epNote(keys, { at: (16 + b) * beat, midi: note - 12, length: 0.3, gain: 0.03, pan: 0.2 });
-  }
-  // The same four notes sign off every Short.
-  chordHit(keys, track.home, END * beat, beat * 2.1, 1.1);
-  bassNote(kit, END * beat, track.home.root, beat * 2, 0.22);
-  kick(kit, END * beat, 0.5);
-  [
-    [0.4, 0],
-    [0.9, 7],
-    [1.15, 5],
-    [1.65, 12]
-  ].forEach(([b, up]) =>
-    mallet(keys, (END + b) * beat, track.logo + up, 0.09, { bright: 0.5, decay: 4 })
+  const seam = Math.round(SEAM * RATE);
+  const run = spawnSync(
+    "ffmpeg",
+    [
+      ...["-v", "error", "-i", file, "-ss", String(track.from - SEAM)],
+      ...["-t", String(loop / RATE + SEAM), "-ac", "2", "-ar", String(RATE), "-f", "f32le", "-"]
+    ],
+    { maxBuffer: 1 << 28 }
   );
-  chordHit(keys, track.turn, 30 * beat, beat * 1.6, 0.75);
-  return kicks;
+  if (run.status !== 0) throw new Error(`${file}: ${run.stderr}`);
+  const pcm = new Float32Array(Uint8Array.from(run.stdout).buffer);
+  let power = 0;
+  for (let i = 0; i < loop; i++) {
+    // The last `seam` frames fade into the ones that lead up to the start.
+    const into = Math.max(0, (i - (loop - seam)) / seam);
+    ["left", "right"].forEach((side, channel) => {
+      const body = pcm[(i + seam) * 2 + channel] ?? 0;
+      const lead = into > 0 ? pcm[(i - loop + seam) * 2 + channel] : 0;
+      const v = body * Math.cos((into * Math.PI) / 2) + lead * Math.sin((into * Math.PI) / 2);
+      out[side][i] = v;
+      power += v * v;
+    });
+  }
+  const gain = MUSIC_LEVEL / Math.sqrt(power / (loop * 2));
+  for (const side of ["left", "right"]) for (let i = 0; i < loop; i++) out[side][i] *= gain;
+  return out;
 }
 
-/** The piano steps back for a moment under each kick. */
-function duck(out, kicks) {
-  const gain = new Float32Array(out.left.length).fill(1);
-  for (const at of kicks) {
-    const from = Math.floor(at * RATE);
-    for (let k = 0; k < 0.3 * RATE && from + k < gain.length; k++) {
-      const t = k / RATE;
-      gain[from + k] = Math.min(
-        gain[from + k],
-        1 - 0.32 * Math.min(1, t / 0.004) * Math.exp(-t * 11)
-      );
-    }
+/** The loudest 40 ms of a sound, as RMS. */
+function loudest({ left, right }) {
+  const n = Math.round(0.04 * RATE);
+  let best = 0;
+  for (let from = 0; from + n <= left.length; from += n / 2) {
+    let sum = 0;
+    for (let i = from; i < from + n; i++) sum += left[i] ** 2 + right[i] ** 2;
+    best = Math.max(best, sum);
   }
-  for (let i = 0; i < gain.length; i++) {
-    out.left[i] *= gain[i];
-    out.right[i] *= gain[i];
-  }
+  return Math.sqrt(best / (n * 2)) || 1;
 }
 
 /** Writes the finished track of one Short, at −14 LUFS and exactly one loop long. */
 export function soundtrack({ id, seconds, beats, cues }, target) {
-  const track = TRACKS[id];
+  const track = MUSIC[id];
   const beat = seconds / beats;
   const loop = Math.round(seconds * RATE);
-  const [keys, kit, fx] = [0, 1, 2].map(() => bus(loop + TAIL * RATE));
+  const fx = bus(loop + TAIL * RATE);
   const rnd = seeded(11);
-
-  const kicks = music({ track, beat, beats, keys, kit, rnd });
-  const scale = [...track.home.ep.slice(0, 4), ...track.home.ep.slice(0, 4).map((n) => n + 12)];
-  const tone = (n) => scale[n % scale.length] + 12;
+  const [tonic, mode] = track.key;
+  // Upwards from the octave above middle C, where the pops are heard over the band.
+  const tone = (n) =>
+    72 + tonic - (tonic > 6 ? 12 : 0) + SCALES[mode][n % 5] + 12 * Math.floor(n / 5);
   for (const cue of cues) {
     const sound = SOUNDS[cue.kind];
     if (!sound) throw new Error(`${id}: no sound for "${cue.kind}"`);
-    sound({ out: fx, rnd, at: cue.b * beat, beat, tone, b: cue.b, n: cue.n });
+    // On its own first, so its loudest moment can be set against the band.
+    const alone = bus((LEAD + TAIL) * RATE);
+    sound({ out: alone, rnd, at: LEAD, beat, tone, b: cue.b, n: cue.n });
+    const gain = (MUSIC_LEVEL * 10 ** (LEVELS[cue.kind] / 20)) / loudest(alone);
+    const shift = Math.round((cue.b * beat - LEAD) * RATE);
+    for (const side of ["left", "right"])
+      for (let i = Math.max(0, -shift); i < alone[side].length; i++)
+        if (i + shift < fx[side].length) fx[side][i + shift] += alone[side][i] * gain;
   }
-
-  duck(keys, kicks);
-  addSpace(keys, beat);
-  const out = bus(loop);
+  const out = music(track, loop);
   for (const side of ["left", "right"]) {
-    for (let i = 0; i < loop + TAIL * RATE; i++) {
-      out[side][i % loop] += keys[side][i] + kit[side][i] + fx[side][i];
-    }
-    for (let i = 0; i < loop; i++) out[side][i] = Math.tanh(out[side][i] * 1.35);
+    for (let i = 0; i < loop + TAIL * RATE; i++) out[side][i % loop] += fx[side][i];
+    for (let i = 0; i < loop; i++) out[side][i] = Math.tanh(out[side][i] * 1.2);
   }
   const raw = `${target}.raw.wav`;
   writeFileSync(raw, toWav(out));
