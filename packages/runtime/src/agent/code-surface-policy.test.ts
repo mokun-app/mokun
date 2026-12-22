@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  CODE_DEFAULT_DEFERRED_TOOLS,
   CODE_DEMAND_ONLY_TOOLS,
   CODE_MICRO_CORE_TOOLS,
   CODE_MODE_LEGACY_FRONTDOOR_EXCLUSIONS,
   CODE_MODE_NON_CODING_EXCLUSIONS,
   CODE_PLANNING_TOOLS,
   CODE_VERIFY_PIN_TOOLS,
+  resolveCodeDeferredToolNames,
   resolveCodeMicroCorePins,
   resolveFullCodeSurfacePins
 } from "./code-surface-policy.js";
@@ -90,5 +92,23 @@ describe("code-surface-policy", () => {
     ]) {
       expect(exported).not.toContain(removed);
     }
+  });
+
+  it("defers the code long tail and offers notebook_edit when the session starts with a notebook", () => {
+    expect([...resolveCodeDeferredToolNames({ hasNotebooks: false })].sort()).toEqual(
+      [...CODE_DEFAULT_DEFERRED_TOOLS].sort()
+    );
+    const withNotebook = resolveCodeDeferredToolNames({ hasNotebooks: true });
+    expect(withNotebook.has("notebook_edit")).toBe(false);
+    expect(withNotebook.has("deep_research")).toBe(true);
+  });
+
+  it("never defers a pinned code tool: harness voices name them unconditionally", () => {
+    const pinned = new Set<string>([
+      ...CODE_MICRO_CORE_TOOLS,
+      ...CODE_PLANNING_TOOLS,
+      ...CODE_DEMAND_ONLY_TOOLS
+    ]);
+    for (const name of CODE_DEFAULT_DEFERRED_TOOLS) expect(pinned.has(name), name).toBe(false);
   });
 });

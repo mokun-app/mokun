@@ -141,21 +141,23 @@ function deferredPurpose(description: string | undefined): string {
 }
 
 /**
- * A chat that keeps builtins off the wire (the default long tail, or what the
- * user switched off) names them on `search_mcp_tools`, each with its purpose,
- * so the model knows they exist and what for. The list is the session's
- * latched one: the tool block never changes mid-session, and a chat with
- * nothing deferred keeps the plain bytes.
+ * A session that keeps builtins off the wire (a surface's default long tail,
+ * or what the user switched off in chat) names them on `search_mcp_tools`,
+ * each with its purpose, so the model knows they exist and what for. The list
+ * is the session's latched one: the tool block never changes mid-session, and
+ * a session with nothing deferred keeps the plain bytes.
  */
-export function withDeferredChatToolNotice<T extends ProviderToolDefinition>(
+export function withDeferredToolNotice<T extends ProviderToolDefinition>(
   tools: T[],
-  deferredNames: readonly string[] | undefined
+  deferredNames: readonly string[] | undefined,
+  chatSurface: boolean
 ): Array<T | ProviderToolDefinition> {
   if (!deferredNames || deferredNames.length === 0) return tools;
-  // The purpose comes from the card the model would get on the wire (compacted,
-  // chat overlays), never from the raw definition that may name code-only tools.
+  // The purpose comes from the card the model would get on this surface's wire
+  // (compacted, overlays), never from the raw definition that may name tools
+  // the surface does not offer.
   const byName = new Map(
-    buildFrozenWireToolSpecs(tools, { intentTracing: false, chatSurface: true }).map((tool) => [
+    buildFrozenWireToolSpecs(tools, { intentTracing: false, chatSurface }).map((tool) => [
       tool.function.name,
       tool
     ])

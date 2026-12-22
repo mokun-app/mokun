@@ -6,7 +6,7 @@
  * - search → `searchMcpCapabilities` over the bridge's tool list + connector catalog;
  * - call admission (orchestrator rewrite, `capability-call-admission.ts`) →
  *   `resolveMcpCapabilityCall`, the inner tool runs as `mcp_<server>_<tool>`;
- *   a switched-off chat builtin runs as itself, through `call_mcp_tool` or by
+ *   a deferred builtin runs as itself, through `call_mcp_tool` or by
  *   name, and stays off the wire for the whole conversation;
  * - call handler (not admitted) → the structured reason, or the connector
  *   consent through the runtime→GUI question channel (`parkUserInput` →
@@ -56,7 +56,7 @@ export type McpCapabilityStateHost = Pick<
   | "getTaskEnabledMcpServers"
   | "getToolDiagnostics"
   | "resolveMcpUnavailableServers"
-  | "getSwitchedOffChatTools"
+  | "getDeferredBuiltinTools"
 >;
 
 export function buildMcpCapabilityState(host: McpCapabilityStateHost): McpCapabilityState {
@@ -75,7 +75,7 @@ export function buildMcpCapabilityState(host: McpCapabilityStateHost): McpCapabi
     ),
     wireToolNames: new Set(host.getToolDiagnostics().visibleToolNames),
     connectors: MCP_CONNECTOR_CATALOG,
-    switchedOffBuiltins: host.getSwitchedOffChatTools(),
+    deferredBuiltins: host.getDeferredBuiltinTools(),
     failedServers: (deps.getMcpServerFailures?.() ?? []).map(({ server, error }) => ({
       server,
       error: redactSecretText(error)
@@ -128,7 +128,7 @@ function admittedBuiltin(tool: AdmittedTool): AdmittedTool {
 
 /**
  * Orchestrator rewrite: an admissible `call_mcp_tool` becomes the inner bridged
- * call with the same id. A call that names a deferred chat builtin directly is
+ * call with the same id. A call that names a deferred builtin directly is
  * admitted as itself. Undefined = not admissible → the handler answers.
  */
 export function admitMcpCapabilityCall(
@@ -138,7 +138,7 @@ export function admitMcpCapabilityCall(
   if (call.function.name !== "call_mcp_tool") {
     const name = call.function.name;
     if (host.getToolDiagnostics().visibleToolNames.includes(name)) return undefined;
-    const deferred = host.getSwitchedOffChatTools().find((tool) => tool.name === name);
+    const deferred = host.getDeferredBuiltinTools().find((tool) => tool.name === name);
     return deferred ? { call, tool: admittedBuiltin(deferred) } : undefined;
   }
   const args = parseNormalizedToolArguments(call.function.arguments ?? "", {

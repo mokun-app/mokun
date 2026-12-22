@@ -68,7 +68,7 @@ export interface McpCapabilityState {
   /** Configured servers that broke on their own, with the last connect error (already redacted). */
   failedServers?: ReadonlyArray<{ server: string; error: string }>;
   /** Chat builtins kept off the wire: the default pool and what the user switched off (Settings › Active tools). */
-  switchedOffBuiltins?: readonly McpCapabilityTool[];
+  deferredBuiltins?: readonly McpCapabilityTool[];
 }
 
 export interface McpFailedServer {
@@ -117,7 +117,7 @@ export interface ResolvedMcpTool {
   rawName: string;
   qualifiedName: string;
   route: McpServerRoute;
-  /** A deferred chat builtin: no server, its bare name is the match name. */
+  /** A deferred builtin: no server, its bare name is the match name. */
   builtin?: true;
 }
 
@@ -185,7 +185,7 @@ export function listCapabilityTools(state: McpCapabilityState): ResolvedMcpTool[
       })
     };
   });
-  const builtins = (state.switchedOffBuiltins ?? []).map((tool): ResolvedMcpTool => ({
+  const builtins = (state.deferredBuiltins ?? []).map((tool): ResolvedMcpTool => ({
     tool,
     serverId: "",
     rawName: tool.name,
@@ -346,7 +346,7 @@ function stateKey(state: McpCapabilityState): string {
     sorted(state.configuredServerIds),
     sorted(state.pinnedServerIds),
     sorted(state.wireToolNames),
-    (state.switchedOffBuiltins ?? []).map((tool) => tool.name).join(","),
+    (state.deferredBuiltins ?? []).map((tool) => tool.name).join(","),
     state.connectors.length
   ].join("|");
 }

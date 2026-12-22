@@ -198,7 +198,7 @@ function baseContext(
 /** What a fresh chat of this workspace kind defers: the default pool, announced on `search_mcp_tools`. */
 function defaultDeferral(workspaceSummary: string): Partial<PrepareControllerToolsContext> {
   const deferred = resolveChatDeferredToolNames({}, resolveChatClientProfile(workspaceSummary));
-  return { chatDeferredToolNames: deferred, chatDeferredToolNotice: [...deferred].sort() };
+  return { deferredToolNames: deferred, deferredToolNotice: [...deferred].sort() };
 }
 
 const DEMO_MCP_TOOLS = [

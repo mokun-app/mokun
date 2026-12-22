@@ -102,7 +102,7 @@ describe("AgentController design project tool profile", () => {
 /** The controller internals the project-facts tests drive. */
 type ToolSurfaceInternals = {
   prepareTools(query: string): Promise<{ routerTools: Array<{ name: string }> }>;
-  toolSurface: { resetForSession(): void; switchedOffChatTools: ReadonlyArray<{ name: string }> };
+  toolSurface: { resetForSession(): void; deferredBuiltinTools: ReadonlyArray<{ name: string }> };
 };
 const internalsOf = (controller: AgentController): ToolSurfaceInternals =>
   controller as unknown as ToolSurfaceInternals;
@@ -166,7 +166,7 @@ describe("AgentController project tool facts", () => {
     const { state, controller, wire } = build(PROJECT, DOCS);
     await wire();
     const deferred = (): string[] =>
-      internalsOf(controller).toolSurface.switchedOffChatTools.map((t) => t.name);
+      internalsOf(controller).toolSurface.deferredBuiltinTools.map((t) => t.name);
     expect(deferred()).toEqual(expect.arrayContaining(DOCS));
     state.summary = SHARED;
     const warm = await wire();
@@ -199,7 +199,7 @@ describe("AgentController default deferred chat tools", () => {
       expect(names, name).not.toContain(name);
     }
     expect(names).toEqual(expect.arrayContaining(["mark_chapter", "suggest_followups"]));
-    expect(internalsOf(controller).toolSurface.switchedOffChatTools.map((t) => t.name)).toContain(
+    expect(internalsOf(controller).toolSurface.deferredBuiltinTools.map((t) => t.name)).toContain(
       "create_presentation"
     );
   });
@@ -218,6 +218,55 @@ describe("AgentController default deferred chat tools", () => {
     const next = await wire();
     expect(next).toContain("create_presentation");
     expect(next).not.toContain("web_fetch");
+  });
+});
+
+describe("AgentController default deferred code tools", () => {
+  function build() {
+    const controller = new AgentController(new AgentStore({ activeModel: "test" }), {
+      gateway: {} as any,
+      selectionStore: {} as any,
+      workspaceRoot: testWorkspaceRoot,
+      getWorkspaceSummary: () => "root: /tmp/mokun-test\nproject: code",
+      docsyncManager: {} as any,
+      executeBuiltinTool: async () => ""
+    });
+    const wire = async (): Promise<string[]> =>
+      (await internalsOf(controller).prepareTools("fix the failing test")).routerTools.map(
+        (t) => t.name
+      );
+    const deferred = (): string[] =>
+      internalsOf(controller).toolSurface.deferredBuiltinTools.map((t) => t.name);
+    return { controller, wire, deferred };
+  }
+
+  it("keeps the code long tail off the wire and reachable by search", async () => {
+    const { wire, deferred } = build();
+    const names = await wire();
+    for (const name of ["deep_research", "download_file", "mokun_app_status", "notebook_edit"]) {
+      expect(names, name).not.toContain(name);
+      expect(deferred(), name).toContain(name);
+    }
+    expect(names).toEqual(
+      expect.arrayContaining(["workspace_edit_anchored", "run_analysis", "search_mcp_tools"])
+    );
+  });
+
+  it("offers notebook_edit when the workspace has a notebook at session start", async () => {
+    mkdirSync(join(testWorkspaceRoot, "analysis"), { recursive: true });
+    writeFileSync(join(testWorkspaceRoot, "analysis", "report.ipynb"), "{}");
+    const { wire, deferred } = build();
+    expect(await wire()).toContain("notebook_edit");
+    expect(deferred()).not.toContain("notebook_edit");
+  });
+
+  it("keeps the wire when a notebook appears mid-session, and reads it in a new session", async () => {
+    const { controller, wire } = build();
+    const cold = await wire();
+    writeFileSync(join(testWorkspaceRoot, "scratch.ipynb"), "{}");
+    expect(await wire()).toEqual(cold);
+    internalsOf(controller).toolSurface.resetForSession();
+    expect(await wire()).toContain("notebook_edit");
   });
 });
 

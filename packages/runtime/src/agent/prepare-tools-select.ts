@@ -6,20 +6,24 @@ import {
 import type { TurnPins } from "./prepare-tools-pins.js";
 
 /**
- * Chat: fixed chat builtins plus loaded MCP. Code: the full capability pool, no
- * topN truncation. Canonical `routerVisibleTools` order, so the serialized
- * schema does not reshuffle when membership is unchanged.
+ * Chat: fixed chat builtins plus loaded MCP. Code: the full capability pool
+ * minus the deferred long tail, no topN truncation. Canonical
+ * `routerVisibleTools` order, so the serialized schema does not reshuffle when
+ * membership is unchanged.
  */
 function selectCanonicalSurface(
   routerVisibleTools: ControllerTool[],
   turnAlwaysOnNames: Set<string>,
-  isChatSurface: boolean
+  isChatSurface: boolean,
+  deferredToolNames: ReadonlySet<string> | undefined
 ): ControllerTool[] {
   const selectedRouterTools = isChatSurface
     ? routerVisibleTools.filter(
         (tool) => turnAlwaysOnNames.has(tool.name) && hasExecutableTool(tool)
       )
-    : routerVisibleTools.filter(hasExecutableTool);
+    : routerVisibleTools.filter(
+        (tool) => hasExecutableTool(tool) && !deferredToolNames?.has(tool.name)
+      );
   const canonicalToolIndex = new Map(routerVisibleTools.map((tool, i) => [tool.name, i]));
   selectedRouterTools.sort(
     (a, b) => (canonicalToolIndex.get(a.name) ?? 0) - (canonicalToolIndex.get(b.name) ?? 0)
@@ -79,12 +83,14 @@ export function selectMonotonicTools(
     isChatSurface: boolean;
     rerankReason: string;
     sessionExposedToolNames: readonly string[] | undefined;
+    deferredToolNames: ReadonlySet<string> | undefined;
   }
 ): ControllerTool[] {
   const selectedRouterTools = selectCanonicalSurface(
     args.routerVisibleTools,
     args.turnAlwaysOnNames,
-    args.isChatSurface
+    args.isChatSurface,
+    args.deferredToolNames
   );
   return applyMonotonicGrowth({ ...args, selectedRouterTools });
 }

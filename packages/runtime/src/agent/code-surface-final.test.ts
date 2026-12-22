@@ -3,8 +3,11 @@ import { describe, expect, it } from "vitest";
 import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
 import { CHAT_SURFACE_ARTIFACT_TOOL_SET } from "./artifact-tool-names.js";
 import {
+  CODE_DEFAULT_DEFERRED_TOOLS,
   CODE_MODE_LEGACY_FRONTDOOR_EXCLUSIONS,
-  CODE_MODE_NON_CODING_EXCLUSIONS
+  CODE_MODE_NON_CODING_EXCLUSIONS,
+  resolveCodeDeferredToolNames,
+  type CodeSessionFacts
 } from "./code-surface-policy.js";
 import { CHAT_PROJECT_ONLY_TOOLS, prepareControllerTools } from "./prepare-tools.js";
 import { buildFrozenWireToolSpecs, fingerprintWireToolSpecs } from "./wire-tool-specs.js";
@@ -13,7 +16,7 @@ import { INTENT_DESCRIPTION } from "./intent-field.js";
 const MCP_DEPENDENT = ["enable_mcp_server", "run_mcp_script"];
 const SHELL_FRONTDOOR_FAMILY = ["shell_exec", "shell_start", "shell_task"] as const;
 
-const expectedCodePool = BUILTIN_TOOLS.map((tool) => tool.function.name).filter(
+const codeCapabilityPool = BUILTIN_TOOLS.map((tool) => tool.function.name).filter(
   (name) =>
     !CHAT_PROJECT_ONLY_TOOLS.has(name) &&
     !CHAT_SURFACE_ARTIFACT_TOOL_SET.has(name) &&
@@ -21,14 +24,23 @@ const expectedCodePool = BUILTIN_TOOLS.map((tool) => tool.function.name).filter(
     !CODE_MODE_NON_CODING_EXCLUSIONS.has(name) &&
     !MCP_DEPENDENT.includes(name)
 );
+const CODE_DEFERRED: readonly string[] = CODE_DEFAULT_DEFERRED_TOOLS;
+const expectedCodePool = codeCapabilityPool.filter((name) => !CODE_DEFERRED.includes(name));
 
-function baseCtx() {
+/** What a code session latches at its first prepare (`readCodeSessionFacts`). */
+function codeDeferral(facts: CodeSessionFacts) {
+  const deferred = resolveCodeDeferredToolNames(facts);
+  return { deferredToolNames: deferred, deferredToolNotice: [...deferred].sort() };
+}
+
+function baseCtx(facts: CodeSessionFacts = { hasNotebooks: false }) {
   return {
     query: "read the config file",
     workspaceSummary: "root: /tmp/mokun-test\nproject: code",
     executeBuiltinTool: async () => "",
     taskEnabledMcpServers: new Set<string>(),
-    resolveMcpUnavailableServers: () => [] as string[]
+    resolveMcpUnavailableServers: () => [] as string[],
+    ...codeDeferral(facts)
   };
 }
 
@@ -60,7 +72,7 @@ describe("final offered code surface", () => {
     // The code-family loader builtin is gone, not merely excluded.
     expect(BUILTIN_TOOLS.map((tool) => tool.function.name)).not.toContain("enable_tool_family");
     expect(result.exposedToolNames).toHaveLength(expectedCodePool.length);
-    expect(result.exposedToolNames.length).toBe(40);
+    expect(result.exposedToolNames.length).toBe(36);
     for (const name of CODE_MODE_LEGACY_FRONTDOOR_EXCLUSIONS) {
       expect(result.exposedToolNames).not.toContain(name);
     }
@@ -71,7 +83,7 @@ describe("final offered code surface", () => {
       expect(result.exposedToolNames).toContain(name);
     }
     const subAgentNames = new Set(result.subAgentTools.map((tool) => tool.name));
-    for (const name of ["shell_task", "git", "workplan", "workspace_read"]) {
+    for (const name of ["shell_task", "git", "workplan", "workspace_read", ...CODE_DEFERRED]) {
       expect(subAgentNames.has(name)).toBe(true);
     }
     for (const name of CODE_MODE_LEGACY_FRONTDOOR_EXCLUSIONS) {
@@ -94,11 +106,11 @@ describe("final offered code surface", () => {
     );
     const fingerprint = fingerprintWireToolSpecs(fragile);
     expect(fingerprint.count).toBe(expectedCodePool.length);
-    expect(fingerprint.count).toBe(40);
-    expect(fingerprint.bytes).toBe(54377);
-    expect(fingerprint.estimatedTokens).toBe(13595);
+    expect(fingerprint.count).toBe(36);
+    expect(fingerprint.bytes).toBe(50076);
+    expect(fingerprint.estimatedTokens).toBe(12519);
     expect(fingerprint.hash).toBe(
-      "2b90a591864fd37e5b7079b185cdaba017b0e19a1da2865f9c2d00088ba47927"
+      "ffe4ba8e3c1ff33b4a9d4f05615a5b093d2bbddbe5ce6e3754acaf08fbce1fce"
     );
     for (const name of CODE_MODE_LEGACY_FRONTDOOR_EXCLUSIONS) {
       expect(fingerprint.names).not.toContain(name);
@@ -218,6 +230,26 @@ describe("final offered code surface", () => {
     expect(disconnected.exposedToolNames).toEqual(
       some.exposedToolNames.filter((name) => !name.startsWith("mcp_"))
     );
+  });
+
+  it("names the deferred long tail on search_mcp_tools and keeps notebooks on the wire when present", async () => {
+    const cold = await prepareControllerTools(baseCtx());
+    const search = cold.routerTools.find((tool) => tool.name === "search_mcp_tools");
+    for (const name of CODE_DEFERRED) {
+      expect(cold.exposedToolNames, name).not.toContain(name);
+      expect(search?.description, name).toContain(`\`${name}\``);
+    }
+    const notebooks = await prepareControllerTools(baseCtx({ hasNotebooks: true }));
+    expect(notebooks.exposedToolNames).toContain("notebook_edit");
+  });
+
+  it("keeps a deferred tool a warm session already offered", async () => {
+    const before = await prepareControllerTools(baseCtx({ hasNotebooks: true }));
+    const warm = await prepareControllerTools({
+      ...baseCtx(),
+      sessionExposedToolNames: before.exposedToolNames
+    });
+    expect(warm.exposedToolNames).toEqual(before.exposedToolNames);
   });
 
   it("does not reshuffle a warm second submit", async () => {

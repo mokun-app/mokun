@@ -48,7 +48,7 @@ describe("run_mcp_script over a live stdio server", () => {
         mcpConfiguredServerNames: ["echo"]
       } as McpCapabilityStateHost["deps"],
       getTaskEnabledMcpServers: () => new Set(),
-      getSwitchedOffChatTools: () => [],
+      getDeferredBuiltinTools: () => [],
       getToolDiagnostics: () =>
         ({ visibleToolNames: [] }) as unknown as ReturnType<
           McpCapabilityStateHost["getToolDiagnostics"]

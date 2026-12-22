@@ -122,8 +122,8 @@ async function prepareDefault(overrides: Partial<PrepareControllerToolsContext>)
   const result = await prepareControllerTools(
     context({
       ...overrides,
-      chatDeferredToolNames: deferred,
-      chatDeferredToolNotice: [...deferred].sort()
+      deferredToolNames: deferred,
+      deferredToolNotice: [...deferred].sort()
     })
   );
   const notice =

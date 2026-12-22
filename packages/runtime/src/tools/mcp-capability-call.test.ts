@@ -186,7 +186,7 @@ describe("resolveMcpCapabilityCall", () => {
       parameters: SCHEMA,
       execute: async () => "ok"
     };
-    const withBuiltin = () => state({ switchedOffBuiltins: [deferred] });
+    const withBuiltin = () => state({ deferredBuiltins: [deferred] });
 
     it("is admitted under its bare name with schema-valid arguments", () => {
       expect(
@@ -226,7 +226,7 @@ describe("resolveMcpCapabilityCall", () => {
       parameters: shaped,
       execute: async () => "ok"
     };
-    const live = state({ switchedOffBuiltins: [builtin] });
+    const live = state({ deferredBuiltins: [builtin] });
     const digest = mcpSchemaDigest(shaped);
     const ok = resolveMcpCapabilityCall(live, {
       name: "edit_document",

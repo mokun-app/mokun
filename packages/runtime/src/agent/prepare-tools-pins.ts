@@ -32,11 +32,11 @@ function resolveChatAlwaysOn(args: {
   mcpTools: PrepareControllerToolsContext["mcpTools"];
   routerVisibleTools: ControllerTool[];
   mcpAlwaysOnNames: Set<string>;
-  chatDeferredToolNames: ReadonlySet<string> | undefined;
+  deferredToolNames: ReadonlySet<string> | undefined;
 }): string[] {
-  const { mcpTools, routerVisibleTools, mcpAlwaysOnNames, chatDeferredToolNames } = args;
+  const { mcpTools, routerVisibleTools, mcpAlwaysOnNames, deferredToolNames } = args;
   return [
-    ...resolveChatToolSurface(args.profile).filter((name) => !chatDeferredToolNames?.has(name)),
+    ...resolveChatToolSurface(args.profile).filter((name) => !deferredToolNames?.has(name)),
     ...((mcpTools?.length ?? 0) > 0 ? ["enable_mcp_server"] : []),
     ...routerVisibleTools.filter((t) => mcpAlwaysOnNames.has(t.name)).map((t) => t.name)
   ];
@@ -91,7 +91,7 @@ export function resolveAlwaysOnPins(args: {
   routerVisibleTools: ControllerTool[];
   mcpAlwaysOnNames: Set<string>;
   availableCodeNames: Set<string>;
-  chatDeferredToolNames: ReadonlySet<string> | undefined;
+  deferredToolNames: ReadonlySet<string> | undefined;
 }): AlwaysOnPins {
   const chatAlwaysOn = args.isChatSurface ? resolveChatAlwaysOn(args) : undefined;
   const code = args.isChatSurface

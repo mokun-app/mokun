@@ -1,7 +1,7 @@
 import type { ProviderToolDefinition } from "../provider/openai-compatible-gateway.js";
 import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
 import { withBrowserSurface } from "../tools/definitions/browser-pane-tools.js";
-import { withDeferredChatToolNotice } from "../tools/definitions/mcp-task-tools.js";
+import { withDeferredToolNotice } from "../tools/definitions/mcp-task-tools.js";
 import { resolveChatClientProfile } from "../tools/chat-tool-profiles.js";
 import { CHAT_SURFACE_ARTIFACT_TOOL_SET } from "./artifact-tool-names.js";
 import {
@@ -124,7 +124,7 @@ function selectSurfaceBuiltinTools(
     PrepareControllerToolsContext,
     | "browserDeveloperMode"
     | "browserChromeEngine"
-    | "chatDeferredToolNotice"
+    | "deferredToolNotice"
     | "mcpTools"
     | "mcpDisabledServerNames"
     | "sessionExposedToolNames"
@@ -133,12 +133,13 @@ function selectSurfaceBuiltinTools(
   project: ChatProjectFacts
 ): ProviderToolDefinition[] {
   const surfaceToolsForMode = withoutIdleMcpBuiltins(
-    isChatSurface
-      ? withDeferredChatToolNotice(
-          selectChatModeBuiltinTools(BUILTIN_TOOLS, project),
-          ctx.chatDeferredToolNotice
-        )
-      : selectCodeModeBuiltinTools(BUILTIN_TOOLS),
+    withDeferredToolNotice(
+      isChatSurface
+        ? selectChatModeBuiltinTools(BUILTIN_TOOLS, project)
+        : selectCodeModeBuiltinTools(BUILTIN_TOOLS),
+      ctx.deferredToolNotice,
+      isChatSurface
+    ),
     ctx
   );
   return withBrowserSurface(surfaceToolsForMode, {
@@ -189,7 +190,7 @@ export function prepareControllerTools(ctx: PrepareControllerToolsContext): Prep
     routerVisibleTools,
     mcpAlwaysOnNames,
     availableCodeNames,
-    chatDeferredToolNames: ctx.chatDeferredToolNames
+    deferredToolNames: ctx.deferredToolNames
   });
   const turnPins = resolveTurnPins({
     isChatSurface,
@@ -206,14 +207,15 @@ export function prepareControllerTools(ctx: PrepareControllerToolsContext): Prep
     routerVisibleTools,
     isChatSurface,
     rerankReason,
-    sessionExposedToolNames: ctx.sessionExposedToolNames
+    sessionExposedToolNames: ctx.sessionExposedToolNames,
+    deferredToolNames: ctx.deferredToolNames
   });
   const visibleToolNames = executableRouterTools.map((t) => t.name);
   const toolDiagnostics = buildToolDiagnostics(ctx, {
     isChatSurface,
     rerankReason,
     visibleToolNames,
-    deferredToolNames: [...(ctx.chatDeferredToolNames ?? [])].filter((name) =>
+    deferredToolNames: [...(ctx.deferredToolNames ?? [])].filter((name) =>
       availableCodeNames.has(name)
     ),
     alwaysOn,

@@ -9,7 +9,7 @@
  * tool-result budget, labels, and read-only sub-agent rules all see the inner
  * tool exactly as a native call — there is no second permission identity.
  *
- * A switched-off chat builtin is admitted the same way and runs as itself.
+ * A deferred builtin is admitted the same way and runs as itself.
  *
  * Everything else is a structured result the `call_mcp_tool` handler returns
  * (or, for a catalog connector the user has not connected, a consent ask). An

@@ -32,6 +32,8 @@ import {
   type ToolDiagnostics
 } from "./prepare-tools.js";
 import { buildFrozenWireToolSpecs } from "./wire-tool-specs.js";
+import { readCodeSessionFacts, resolveCodeDeferredToolNames } from "./code-surface-policy.js";
+import { CHAT_SURFACE_SENTINEL } from "./prepare-tools-shared.js";
 import { matchDeclaredMcpServersToPool } from "../skills/skill-tool-vocabulary.js";
 
 function emptyToolDiagnostics(): ToolDiagnostics {
@@ -105,23 +107,23 @@ export class ControllerToolSurface {
    */
   private sessionBrowserDeveloperMode: boolean | undefined;
   /**
-   * Chat builtins kept off the wire (default pool and user switches), as the last prepare's pool holds them.
+   * Builtins kept off the wire (the surface's default pool, chat switches), as the last prepare's pool holds them.
    * Search and capability-call admission reach them by name; running one never
    * changes the tool block.
    */
-  switchedOffChatTools: readonly ToolDescriptor[] = [];
+  deferredBuiltinTools: readonly ToolDescriptor[] = [];
   /** Wire-rendered card of a deferred builtin, built once per name (what `search_mcp_tools` returns). */
   private readonly deferredWireCards = new Map<
     string,
     { description?: string; parameters?: Record<string, unknown> }
   >();
   /**
-   * The chat builtins kept off the wire, latched at the session's first
-   * prepare like the browser mode: the tool block and the names
-   * `search_mcp_tools` announces both follow it, so a Settings change reaches
+   * The builtins kept off the wire, latched at the session's first prepare
+   * like the browser mode: the tool block and the names `search_mcp_tools`
+   * announces both follow it, so a Settings change or a new notebook reaches
    * the next conversation only. Cleared on session switch.
    */
-  private sessionChatDeferred: ReadonlySet<string> | undefined;
+  private sessionDeferred: ReadonlySet<string> | undefined;
   /** Memory / manifest facts read at the session's first prepare: the project tools never follow a later switch. */
   private sessionChatProjectFacts: ChatProjectFacts | undefined;
   private sessionBrowserChromeEngine: boolean | undefined;
@@ -336,9 +338,9 @@ export class ControllerToolSurface {
     this.sessionComposerMcpPins.clear();
     this.autoSurfaceUseWatermark = 0;
     this.taskEnabledMcpServers.clear();
-    this.switchedOffChatTools = [];
+    this.deferredBuiltinTools = [];
     this.deferredWireCards.clear();
-    this.sessionChatDeferred = undefined;
+    this.sessionDeferred = undefined;
     this.sessionChatProjectFacts = undefined;
     this.sessionToolProfile = undefined;
     this.sessionBrowserDeveloperMode = undefined;
@@ -346,14 +348,15 @@ export class ControllerToolSurface {
   }
 
   /**
-   * The cards the switched-off tools would carry on the chat wire (compaction,
+   * The cards the deferred tools would carry on this surface's wire (compaction,
    * shapes, overlays; no intent field). They render beside the wire tools, so an
    * overlay sees every tool the model can reach: the wire set plus the deferred
    * pool behind `call_mcp_tool`.
    */
   private cacheDeferredWireCards(
     wireTools: readonly ToolDescriptor[],
-    deferred: readonly ToolDescriptor[]
+    deferred: readonly ToolDescriptor[],
+    chatSurface: boolean
   ): void {
     if (deferred.every((tool) => this.deferredWireCards.has(tool.name))) return;
     const spec = (tool: ToolDescriptor): ProviderToolDefinition => ({
@@ -366,7 +369,7 @@ export class ControllerToolSurface {
     });
     const rendered = buildFrozenWireToolSpecs([...deferred, ...wireTools].map(spec), {
       intentTracing: false,
-      chatSurface: true
+      chatSurface
     });
     for (const tool of deferred) {
       if (this.deferredWireCards.has(tool.name)) continue;
@@ -376,6 +379,21 @@ export class ControllerToolSurface {
         ...(wire?.parameters ? { parameters: wire.parameters } : {})
       });
     }
+  }
+
+  /**
+   * Chat: the default pool and the user's switches (none without the
+   * Settings hook). Code: its long tail, minus what the workspace's own files
+   * call for when the session starts.
+   */
+  private async resolveSessionDeferred(chatSurface: boolean): Promise<ReadonlySet<string>> {
+    if (!chatSurface) {
+      return resolveCodeDeferredToolNames(await readCodeSessionFacts(this.deps.workspaceRoot));
+    }
+    const overrides = this.deps.getChatToolOverrides?.();
+    return overrides
+      ? resolveChatDeferredToolNames(overrides, this.sessionToolProfile)
+      : new Set<string>();
   }
 
   private withPinnedMcpDescriptions(
@@ -405,11 +423,9 @@ export class ControllerToolSurface {
     if (this.sessionBrowserChromeEngine === undefined && this.deps.getBrowserChromeEngine) {
       this.sessionBrowserChromeEngine = await this.deps.getBrowserChromeEngine();
     }
-    const overrides = this.deps.getChatToolOverrides?.();
-    this.sessionChatDeferred ??= overrides
-      ? resolveChatDeferredToolNames(overrides, this.sessionToolProfile)
-      : new Set<string>();
-    const chatDeferredToolNames = this.sessionChatDeferred;
+    const chatSurface = workspaceSummary.includes(CHAT_SURFACE_SENTINEL);
+    this.sessionDeferred ??= await this.resolveSessionDeferred(chatSurface);
+    const deferredToolNames = this.sessionDeferred;
     const result = prepareControllerTools({
       query: input.query,
       rerankReason: input.rerankReason,
@@ -428,14 +444,14 @@ export class ControllerToolSurface {
       mcpDisabledToolsByServer: this.deps.mcpDisabledToolsByServer,
       resolveMcpUnavailableServers: () => this.resolveMcpUnavailableServers(),
       sessionExposedToolNames: this.sessionExposedToolNames,
-      chatDeferredToolNames,
-      chatDeferredToolNotice: [...chatDeferredToolNames].sort(),
+      deferredToolNames,
+      deferredToolNotice: [...deferredToolNames].sort(),
       chatProjectFacts: this.sessionChatProjectFacts
     });
     this.toolDiagnostics = result.toolDiagnostics;
-    const deferred = result.subAgentTools.filter((tool) => chatDeferredToolNames.has(tool.name));
-    this.cacheDeferredWireCards(result.routerTools, deferred);
-    this.switchedOffChatTools = deferred.map((tool) => ({
+    const deferred = result.subAgentTools.filter((tool) => deferredToolNames.has(tool.name));
+    this.cacheDeferredWireCards(result.routerTools, deferred, chatSurface);
+    this.deferredBuiltinTools = deferred.map((tool) => ({
       ...tool,
       ...this.deferredWireCards.get(tool.name)
     }));

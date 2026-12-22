@@ -101,15 +101,16 @@ export interface PrepareControllerToolsContext {
    */
   sessionExposedToolNames?: readonly string[] | undefined;
   /**
-   * Chat builtins kept off the wire (`resolveChatDeferredToolNames`). They stay
-   * in the capability pool; a tool already on this session's wire keeps its place.
+   * Builtins kept off the wire (`resolveChatDeferredToolNames`,
+   * `resolveCodeDeferredToolNames`). They stay in the capability pool; a tool
+   * already on this session's wire keeps its place.
    */
-  chatDeferredToolNames?: ReadonlySet<string> | undefined;
+  deferredToolNames?: ReadonlySet<string> | undefined;
   /**
    * The deferred names `search_mcp_tools` announces, latched at the session's
-   * first prepare (`withDeferredChatToolNotice`). Chat surface only.
+   * first prepare (`withDeferredToolNotice`).
    */
-  chatDeferredToolNotice?: readonly string[] | undefined;
+  deferredToolNotice?: readonly string[] | undefined;
   /**
    * The project facts latched at the session's first prepare; without it they
    * are read from `workspaceSummary` (eval, tests).

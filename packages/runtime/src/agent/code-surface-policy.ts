@@ -9,6 +9,7 @@
  * invariant-recovery path, not a routing plan.
  */
 
+import { findWorkspaceFiles } from "../tools/workspace-scan-utils.js";
 import { WRITE_GATED_VERIFIER_WIRE_TOOLS } from "./harness-check-plan.js";
 
 /**
@@ -141,6 +142,62 @@ export const CODE_PLANNING_TOOLS = [
  * micro-core.
  */
 export const CODE_DEMAND_ONLY_TOOLS = new Set<string>(["run_analysis"]);
+
+/**
+ * The long tail a code session keeps off the wire, reachable through
+ * `search_mcp_tools` / `call_mcp_tool` and direct-name admission
+ * (`capability-call-admission.ts`); running one never changes the tool block.
+ * A tool a harness voice names unconditionally stays on the wire
+ * (`workspace_edit_anchored` in edit recovery, `workspace_bootstrap_stack` in
+ * bootstrap guidance, `run_analysis` in attachment evidence): a strict tool
+ * grammar only admits offered names, so the model could not follow the voice.
+ */
+export const CODE_DEFAULT_DEFERRED_TOOLS = [
+  "deep_research",
+  "download_file",
+  "mokun_app_status",
+  "notebook_edit"
+] as const;
+
+/** What the workspace held when the code session started; latched with the surface. */
+export interface CodeSessionFacts {
+  hasNotebooks: boolean;
+}
+
+/** A deferred tool that joins the wire when the session starts with this fact. */
+const CODE_WIRE_WHEN: Partial<
+  Record<(typeof CODE_DEFAULT_DEFERRED_TOOLS)[number], keyof CodeSessionFacts>
+> = {
+  notebook_edit: "hasNotebooks"
+};
+
+/**
+ * How deep the session-start probe looks for a notebook; a notebook buried
+ * deeper still runs `notebook_edit` through `call_mcp_tool`.
+ * @provenance design
+ */
+const NOTEBOOK_PROBE_DEPTH = 4;
+
+/** Reads the facts a code session latches at its first prepare. */
+export async function readCodeSessionFacts(workspaceRoot: string): Promise<CodeSessionFacts> {
+  const notebooks = await findWorkspaceFiles({
+    workspaceRoot,
+    limit: 1,
+    filePattern: /\.ipynb$/i,
+    maxDepth: NOTEBOOK_PROBE_DEPTH
+  });
+  return { hasNotebooks: notebooks.length > 0 };
+}
+
+/** Code builtins kept off the wire for a session that starts with these facts. */
+export function resolveCodeDeferredToolNames(facts: CodeSessionFacts): Set<string> {
+  return new Set(
+    CODE_DEFAULT_DEFERRED_TOOLS.filter((name) => {
+      const fact = CODE_WIRE_WHEN[name];
+      return fact === undefined || !facts[fact];
+    })
+  );
+}
 
 const SNAKE_TOOL_RE = /\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/gi;
 

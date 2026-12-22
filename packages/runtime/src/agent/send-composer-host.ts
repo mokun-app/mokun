@@ -67,8 +67,8 @@ export interface SendComposerHost {
   incrementEpoch(): number;
 
   getTaskEnabledMcpServers(): Set<string>;
-  /** Chat builtins kept off the wire (`ControllerToolSurface.switchedOffChatTools`). */
-  getSwitchedOffChatTools(): readonly ToolDescriptor[];
+  /** Builtins kept off the wire (`ControllerToolSurface.deferredBuiltinTools`). */
+  getDeferredBuiltinTools(): readonly ToolDescriptor[];
   /** Session-scoped composer MCP pins (not the settings pool). */
   getSessionComposerMcpPins(): Set<string>;
 

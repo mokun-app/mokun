@@ -144,7 +144,7 @@ export function buildSendComposerHost(input: ControllerHostInput): SendComposerH
     incrementEpoch: () => ++session.epoch,
 
     getTaskEnabledMcpServers: () => surface.taskEnabledMcpServers,
-    getSwitchedOffChatTools: () => surface.switchedOffChatTools,
+    getDeferredBuiltinTools: () => surface.deferredBuiltinTools,
     getSessionComposerMcpPins: () => surface.sessionComposerMcpPins,
 
     getToolDiagnostics: () => surface.toolDiagnostics,

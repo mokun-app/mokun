@@ -184,7 +184,7 @@ describe("mcp capability search", () => {
       execute: run
     };
     const [match] = searchMcpCapabilities(
-      state({ switchedOffBuiltins: [builtin] }),
+      state({ deferredBuiltins: [builtin] }),
       "edit document",
       3
     );

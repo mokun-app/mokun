@@ -1,7 +1,7 @@
 /**
  * Capability-call admission — the one unwrap point for wrapper tools whose
  * real effect is ANOTHER tool (today: `call_mcp_tool` → `mcp_<server>_<tool>`
- * or a switched-off chat builtin), and the one point where a call naming a
+ * or a deferred builtin), and the one point where a call naming a
  * deferred tool directly is admitted as itself.
  *
  * The wrapper call stays in model history exactly as the model wrote it (the

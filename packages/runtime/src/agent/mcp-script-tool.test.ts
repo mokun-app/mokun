@@ -73,7 +73,7 @@ function host(tools: McpCapabilityTool[]): McpCapabilityStateHost {
       mcpConfiguredServerNames: ["garden", "weather"]
     } as McpCapabilityStateHost["deps"],
     getTaskEnabledMcpServers: () => new Set(),
-    getSwitchedOffChatTools: () => [],
+    getDeferredBuiltinTools: () => [],
     getToolDiagnostics: () =>
       ({ visibleToolNames: [] }) as unknown as ReturnType<
         McpCapabilityStateHost["getToolDiagnostics"]
