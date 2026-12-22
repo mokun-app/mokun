@@ -1,6 +1,6 @@
 # Mokun on YouTube
 
-Channel art and eleven Shorts in the website's riso print look, all drawn from code.
+Channel art and twelve Shorts in the website's riso print look, all drawn from code.
 
 ```bash
 node marketing/youtube/render.mjs                    # all Shorts and their covers → out/
@@ -30,12 +30,13 @@ node marketing/youtube/music-loops.mjs               # tempo, key and loop point
 | 9   | `crew`       | Sub-agents in parallel                           | 18.6 s | One cup isn't _enough._       |
 | 10  | `local`      | Finds the local model server, then does the work | 23.5 s | Your local model can _talk._  |
 | 11  | `code`       | Fixes the cause and checks before it says done   | 18.0 s | “It works on _my_ phone.”     |
+| 12  | `phone`      | Phone app: ask, approve, read the result         | 18.6 s | You can’t _get up._           |
 
-Every Short is 36 beats long and ends where it starts, in picture and in sound; its length follows from the tempo of its music. The hook is complete in frame 0, everything reads without sound, and the last bars say what Mokun is and where to get it. App pictures are captures of the real client with invented data; the quiz in `build`, the slide in `design` and the letter in `skills` are drawn.
+Every Short is 36 beats long and ends where it starts, in picture and in sound; its length follows from the tempo of its music. The hook is complete in frame 0, everything reads without sound, and the last bars say what Mokun is and where to get it. App pictures are captures of the real client with invented data; the quiz in `build`, the slide in `design` and the letter in `skills` are drawn. So is the phone in `phone`, which stands for the iOS and the Android app alike.
 
 ## Music
 
-One piece per Short by Kevin MacLeod (incompetech.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cut to a loop. The licence asks for credit, so each video description names the piece, the author and the licence. `music.js` lists the titles.
+One piece per Short (`crew` and `phone` use two stretches of the same one) by Kevin MacLeod (incompetech.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cut to a loop. The licence asks for credit, so each video description names the piece, the author and the licence. `music.js` lists the titles.
 
 ## Rules the files follow
 

@@ -2,6 +2,7 @@
 // Everything stays between y 285 and 1635, the 4:5 middle that is left when a preview is cut.
 import { cup, loadCup } from "./kit/cup.js";
 import { C, el, grain, ground, headline, put, receipt, screen, show } from "./kit/kit.js";
+import { answer, cat, handset, said, step } from "./kit/phone.js";
 import { quiz } from "./shorts/build.js";
 import { CREW, HAND } from "./shorts/crew.js";
 import { slide } from "./shorts/design.js";
@@ -352,6 +353,18 @@ const THUMBS = {
       C.apricot
     );
     mokun(840, 1625, 4.6, { print: C.apricot, steam: 0, heart: 0 });
+  },
+  phone() {
+    ground(stage, "apricot");
+    title(["Your AI,", "*on your phone.*"], 164);
+    const phone = handset(stage, C.ink);
+    put(phone.node, { x: 82, y: 740, s: 1.06 });
+    said(phone.view, "Sort my Downloads folder.<br>It’s chaos.");
+    step(phone.view, "✓", "Worked 48s");
+    answer(phone.view, 336, "Done. All 214 files are sorted.").style.fontSize = "66px";
+    const sleeper = cat(stage, C.white);
+    put(sleeper, { x: 560, y: 1610, s: 1.08 });
+    mokun(815, 1306, 3.1, { steam: 0 });
   }
 };
 

@@ -1,4 +1,4 @@
-// The music of each Short: one piece per Short by Kevin MacLeod (incompetech.com), CC BY 4.0,
+// The music of each Short: a stretch of a piece by Kevin MacLeod (incompetech.com), CC BY 4.0,
 // so his name belongs in the video's description. The files live in music/, which is not in git.
 // `from` is the second where the loop starts and `key` its tonic and mode, as music-loops.mjs
 // measures them.
@@ -61,5 +61,12 @@ export const MUSIC = {
     bpm: 120,
     from: 50.266,
     key: [4, "major"]
+  },
+  phone: {
+    title: "Casa Bossa Nova",
+    file: "casa-bossa-nova",
+    bpm: 116,
+    from: 138.638,
+    key: [7, "major"]
   }
 };

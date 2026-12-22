@@ -29,7 +29,8 @@ const COVER = {
   monday: 2.6,
   crew: 3,
   local: 3,
-  code: 2
+  code: 2,
+  phone: 2.6
 };
 const SAFE = { left: 48, top: 288, right: 888, bottom: 1248 };
 

@@ -1,5 +1,5 @@
 // The order the Shorts are posted in, which numbers their files: what everybody can use first,
-// what developers look for last.
+// then what developers look for, and the phone app, which comes out later than the rest.
 export const ORDER = [
   "design",
   "talk",
@@ -11,5 +11,6 @@ export const ORDER = [
   "monday",
   "crew",
   "local",
-  "code"
+  "code",
+  "phone"
 ];
