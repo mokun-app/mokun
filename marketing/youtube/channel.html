@@ -9,23 +9,38 @@
         width: 2560px;
         height: 1440px;
       }
-      .shelf {
+      .title {
         position: absolute;
-        left: -20px;
-        width: 2600px;
-        height: 30px;
-        background: #fff;
-        border: 5px solid var(--ink);
-        box-shadow: 0 14px 0 var(--ink);
-      }
-      .line {
-        position: absolute;
-        font: 400 52px/1 var(--serif);
-        letter-spacing: -0.015em;
+        font: 400 118px/1.04 var(--serif);
+        letter-spacing: -0.02em;
         white-space: nowrap;
       }
-      .line i {
-        letter-spacing: -0.005em;
+      .mark {
+        position: relative;
+        display: inline-block;
+        font-style: italic;
+      }
+      .mark svg {
+        position: absolute;
+        left: -3%;
+        bottom: -0.1em;
+        width: 106%;
+        height: 0.22em;
+        overflow: visible;
+      }
+      .mark path {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 4px;
+        stroke-linecap: round;
+      }
+      .window {
+        position: absolute;
+        border: 5px solid var(--ink);
+        border-radius: 26px;
+        overflow: hidden;
+        background: #fbfaf8;
+        box-shadow: 20px 20px 0 #fff;
       }
     </style>
   </head>

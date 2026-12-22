@@ -1,44 +1,11 @@
-// The channel's banner and profile picture. The banner is the coffee shelf: Mokun and its name on
-// the middle board, which is all a phone and a browser show, and the 24 sub-agents around it.
+// The channel's banner and profile picture. The banner follows the store art: the name and what
+// Mokun is on the left, the real app on the right with the cup sitting on its window.
 import { cup, loadCup } from "./kit/cup.js";
 import { C, el, grain } from "./kit/kit.js";
 
-const HAND = "/marketing/mokun_website/assets/img/hand/sub-";
-const SHELVES = [
-  {
-    y: 432,
-    x: [140, 390, 650, 900, 1160, 1420, 1670, 1930, 2190, 2430],
-    ids: [
-      "espresso",
-      "mazagran",
-      "cappuccino",
-      "cortado",
-      "latte",
-      "freddo",
-      "romano",
-      "americano",
-      "galao",
-      "ristretto"
-    ]
-  },
-  { y: 902, x: [130, 356, 2206, 2424], ids: ["lungo", "bombon", "macchiato", "frappe"] },
-  {
-    y: 1392,
-    x: [110, 405, 680, 925, 1235, 1490, 1715, 1965, 2200, 2440],
-    ids: [
-      "dalgona",
-      "breve",
-      "espressino",
-      "corretto",
-      "doppio",
-      "marocchino",
-      "cafezinho",
-      "affogato",
-      "cortadito",
-      "piccolo"
-    ]
-  }
-];
+const HAND = "/marketing/mokun_website/assets/img/hand/";
+const APP = "/docs/images/";
+const STROKE = `<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M3 9 C 28 4, 50 12, 82 7 S 138 3, 166 8 S 190 10, 197 5"/></svg>`;
 
 const query = new URLSearchParams(location.search);
 const stage = document.getElementById("stage");
@@ -64,43 +31,28 @@ if (query.has("avatar")) {
     o: 1
   });
 } else {
-  for (const { y, x, ids } of SHELVES) {
-    el(stage, "shelf", { top: y });
-    ids.forEach((id, i) => {
-      const n = el(
-        stage,
-        "abs",
-        { left: x[i] - 210, top: y - 420 * 0.815, width: 420, height: 420 },
-        `<img src="${HAND}${id}.svg" width="420" height="420">`
-      );
-      n.dataset.id = id;
-    });
-  }
-  cup(stage)({
-    x: 730,
-    y: 903,
-    size: 4.8,
-    time: 0.4,
-    blink: 0,
-    steam: 1,
-    heart: 0,
-    print: C.white,
-    look: [1.4, 0],
-    squash: 0,
-    lean: 0,
-    o: 1
-  });
   el(
     stage,
     "abs",
-    { left: 985, top: 566, width: 610 },
-    `<img src="/marketing/promo-video/brand/wordmark.svg" style="width:100%;display:block">`
+    { left: 564, top: 556 },
+    `<img src="${HAND}wordmark.svg" style="height:58px;display:block">`
   );
   el(
     stage,
-    "line",
-    { left: 992, top: 776 },
-    `Built for <i>local</i> models. Works with any model.`
+    "title",
+    { left: 560, top: 642 },
+    `Your AI<br><span class="mark">workspace${STROKE}</span>`
+  );
+  // Only a television shows what lies below the middle strip.
+  const window_ = (name, at) =>
+    el(stage, "window", at, `<img src="${APP}${name}.webp" style="width:100%;display:block">`);
+  window_("design-light", { left: 150, top: 1046, width: 960, transform: "rotate(-5deg)" });
+  window_("chat-light", { left: 1230, top: 716, width: 1240 });
+  el(
+    stage,
+    "abs",
+    { left: 1500, top: 512 },
+    `<img src="${HAND}cup.svg" style="width:228px;display:block">`
   );
 }
 await Promise.all([...document.images].map((n) => n.decode()));
