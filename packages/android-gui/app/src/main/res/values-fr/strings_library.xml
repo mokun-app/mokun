@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_search">Rechercher dans les fichiers et les chats</string>
+    <string name="library_filter_type">Filtrer par type</string>
+    <string name="library_all_types">Tous les types</string>
+    <string name="library_filter_project">Filtrer par projet</string>
+    <string name="library_clear_filter">Effacer</string>
+    <string name="library_truncated">Seuls les fichiers les plus récents sont affichés.</string>
+    <string name="library_failed">Impossible de charger la bibliothèque</string>
+    <string name="library_empty">Aucun fichier pour l’instant</string>
+    <string name="library_empty_message">Les fichiers que vos chats créent et enregistrent apparaissent ici.</string>
+    <string name="library_no_match">Aucun fichier correspondant</string>
+    <string name="library_open_on_host">Ouvrez-le sur votre %1$s.</string>
+    <string name="library_in_context">Dans le contexte</string>
+    <string name="library_filter_all">Tous</string>
+    <string name="library_filter_kept">Dans le projet</string>
+    <string name="library_filter_in_context">Dans le contexte</string>
+    <string name="library_filter_from_chats">Seulement dans un chat</string>
+    <string name="library_cat_documents">Documents</string>
+    <string name="library_cat_presentations">Présentations</string>
+    <string name="library_cat_spreadsheets">Feuilles de calcul</string>
+    <string name="library_cat_dashboards">Tableaux de bord</string>
+    <string name="library_cat_images">Images</string>
+    <string name="library_cat_web_pages">Pages web</string>
+    <string name="library_cat_other">Autres</string>
+</resources>

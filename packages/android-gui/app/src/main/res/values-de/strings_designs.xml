@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="designs_empty">Noch keine Designs</string>
+    <string name="designs_empty_message">Designs, die du auf deinem %1$s erstellst, erscheinen hier.</string>
+    <string name="designs_footer">Um ein Design zu ändern, öffne es auf deinem %1$s.</string>
+    <string name="designs_no_pages">Noch keine Seiten</string>
+    <string name="designs_no_pages_message">Seiten erscheinen hier, sobald Mokun sie erstellt hat.</string>
+    <string name="designs_pages">Seiten</string>
+    <string name="designs_deck_hint">Wische nach links oder rechts, um die Folien zu wechseln.</string>
+    <string name="designs_comments">Kommentare</string>
+    <string name="designs_no_comments">Keine offenen Kommentare</string>
+    <string name="designs_comment_hint">Diese Seite kommentieren</string>
+    <string name="designs_send_to_mokun">An Mokun senden</string>
+    <string name="designs_sent">Gesendet</string>
+    <string name="designs_you">Du</string>
+    <string name="designs_whole_page">Ganze Seite</string>
+    <string name="designs_not_saved">Der Kommentar konnte nicht gespeichert werden.</string>
+    <string name="designs_not_sent">Die Nachricht konnte nicht gesendet werden.</string>
+    <string name="designs_load_failed">Das Design konnte nicht geladen werden</string>
+    <string name="designs_load_failed_message">Prüfe die Verbindung zu deinem %1$s und versuche es noch einmal.</string>
+    <string name="designs_resend">Senden</string>
+    <string name="designs_done">Fertig</string>
+    <string name="designs_page_menu">Seite</string>
+</resources>

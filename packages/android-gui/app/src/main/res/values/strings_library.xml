@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_search">Search files and chats</string>
+    <string name="library_filter_type">Filter by type</string>
+    <string name="library_all_types">All types</string>
+    <string name="library_filter_project">Filter by project</string>
+    <string name="library_clear_filter">Clear</string>
+    <string name="library_truncated">Only the newest files are listed.</string>
+    <string name="library_failed">Couldn\'t load the Library</string>
+    <string name="library_empty">No files yet</string>
+    <string name="library_empty_message">Files your chats make and save show up here.</string>
+    <string name="library_no_match">No matching files</string>
+    <string name="library_open_on_host">Open it on your %1$s.</string>
+    <string name="library_in_context">In context</string>
+    <string name="library_filter_all">All</string>
+    <string name="library_filter_kept">In project</string>
+    <string name="library_filter_in_context">In context</string>
+    <string name="library_filter_from_chats">Only in a chat</string>
+    <string name="library_cat_documents">Documents</string>
+    <string name="library_cat_presentations">Presentations</string>
+    <string name="library_cat_spreadsheets">Spreadsheets</string>
+    <string name="library_cat_dashboards">Dashboards</string>
+    <string name="library_cat_images">Images</string>
+    <string name="library_cat_web_pages">Web pages</string>
+    <string name="library_cat_other">Other</string>
+</resources>

@@ -58,9 +58,9 @@ internal fun ImageBlock(alt: String, url: String, env: MarkdownEnv) {
     val remote = RemoteImagePolicy.isRemote(url)
     val ref = if (remote) null else env.fileBase?.let { ChatFileLink.refForAddress(url, it) }
     var requested by remember(url) { mutableStateOf(false) }
-    var state by remember(url) { mutableStateOf<Loaded>(Loaded.Pending) }
+    var state by remember(url, env.images) { mutableStateOf<Loaded>(Loaded.Pending) }
     val wanted = if (remote) requested else ref != null
-    LaunchedEffect(url, wanted) {
+    LaunchedEffect(url, wanted, env.images) {
         if (!wanted) return@LaunchedEffect
         val bitmap = if (remote) env.images.remote(url) else ref?.let { env.images.chatFile(it) }
         state = bitmap?.let(Loaded::Done) ?: Loaded.Failed

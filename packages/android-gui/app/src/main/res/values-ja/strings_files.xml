@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_share_file">ファイルを共有</string>
+    <string name="files_share_page">Web ページとして共有</string>
+    <string name="files_share_pdf">PDF として共有</string>
+    <string name="files_share_picture">画像として共有</string>
+    <string name="files_share_slides">スライドとして共有</string>
+    <string name="files_share_failed">ファイルを共有できませんでした</string>
+    <string name="files_load_failed">%1$s を読み込めませんでした</string>
+    <string name="files_http_status">%1$s から HTTP %2$d が返されました。</string>
+    <string name="files_not_connected">%1$s に接続されていません。</string>
+    <string name="files_zoom_in">拡大</string>
+    <string name="files_zoom_out">縮小</string>
+    <string name="files_open_with">別のアプリで開く…</string>
+    <string name="files_too_large">このファイルは大きすぎて、スマートフォンでは開けません。</string>
+    <string name="files_unreadable">このファイルはスマートフォンでは表示できません。</string>
+    <string name="files_no_app">このファイルを開けるアプリがスマートフォンにありません。</string>
+    <string name="files_system_message">この種類のファイルは別のアプリで開きます。</string>
+    <string name="files_page_crashed">このページは動作しなくなりました。</string>
+    <string name="files_pdf_page">%1$d / %2$d ページ</string>
+    <string name="files_open_address">このアドレスを開きますか？</string>
+    <string name="files_open">開く</string>
+</resources>

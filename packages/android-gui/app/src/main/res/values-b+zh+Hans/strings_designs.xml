@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="designs_empty">还没有设计</string>
+    <string name="designs_empty_message">你在 %1$s 上创建的设计会显示在这里。</string>
+    <string name="designs_footer">要修改设计，请在你的 %1$s 上打开。</string>
+    <string name="designs_no_pages">还没有页面</string>
+    <string name="designs_no_pages_message">Mokun 创建页面后会显示在这里。</string>
+    <string name="designs_pages">页面</string>
+    <string name="designs_deck_hint">左右滑动以切换幻灯片。</string>
+    <string name="designs_comments">评论</string>
+    <string name="designs_no_comments">没有未解决的评论</string>
+    <string name="designs_comment_hint">评论此页面</string>
+    <string name="designs_send_to_mokun">发送给 Mokun</string>
+    <string name="designs_sent">已发送</string>
+    <string name="designs_you">你</string>
+    <string name="designs_whole_page">整个页面</string>
+    <string name="designs_not_saved">无法保存评论。</string>
+    <string name="designs_not_sent">无法发送消息。</string>
+    <string name="designs_load_failed">无法加载此设计</string>
+    <string name="designs_load_failed_message">请检查与你的 %1$s 的连接，然后重试。</string>
+    <string name="designs_resend">发送</string>
+    <string name="designs_done">完成</string>
+    <string name="designs_page_menu">页面</string>
+</resources>

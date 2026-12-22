@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_share_file">Partager le fichier</string>
+    <string name="files_share_page">Partager en page web</string>
+    <string name="files_share_pdf">Partager en PDF</string>
+    <string name="files_share_picture">Partager en image</string>
+    <string name="files_share_slides">Partager en diapositives</string>
+    <string name="files_share_failed">Le fichier n’a pas pu être partagé</string>
+    <string name="files_load_failed">Impossible de charger %1$s</string>
+    <string name="files_http_status">Votre %1$s a répondu avec HTTP %2$d.</string>
+    <string name="files_not_connected">Non connecté à votre %1$s.</string>
+    <string name="files_zoom_in">Zoom avant</string>
+    <string name="files_zoom_out">Zoom arrière</string>
+    <string name="files_open_with">Ouvrir avec…</string>
+    <string name="files_too_large">Ce fichier est trop volumineux pour être ouvert sur le téléphone.</string>
+    <string name="files_unreadable">Le téléphone ne peut pas afficher ce fichier.</string>
+    <string name="files_no_app">Aucune application du téléphone ne peut ouvrir ce fichier.</string>
+    <string name="files_system_message">Ce type de fichier s’ouvre dans une autre application.</string>
+    <string name="files_page_crashed">Cette page ne fonctionne plus.</string>
+    <string name="files_pdf_page">Page %1$d sur %2$d</string>
+    <string name="files_open_address">Ouvrir cette adresse ?</string>
+    <string name="files_open">Ouvrir</string>
+</resources>

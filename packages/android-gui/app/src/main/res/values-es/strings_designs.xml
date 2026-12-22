@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="designs_empty">Aún no hay diseños</string>
+    <string name="designs_empty_message">Los diseños que crees en tu %1$s aparecen aquí.</string>
+    <string name="designs_footer">Para cambiar un diseño, ábrelo en tu %1$s.</string>
+    <string name="designs_no_pages">Aún no hay páginas</string>
+    <string name="designs_no_pages_message">Las páginas aparecen aquí en cuanto Mokun las crea.</string>
+    <string name="designs_pages">Páginas</string>
+    <string name="designs_deck_hint">Desliza a izquierda o derecha para cambiar de diapositiva.</string>
+    <string name="designs_comments">Comentarios</string>
+    <string name="designs_no_comments">No hay comentarios abiertos</string>
+    <string name="designs_comment_hint">Comentar esta página</string>
+    <string name="designs_send_to_mokun">Enviar a Mokun</string>
+    <string name="designs_sent">Enviado</string>
+    <string name="designs_you">Tú</string>
+    <string name="designs_whole_page">Página completa</string>
+    <string name="designs_not_saved">No se pudo guardar el comentario.</string>
+    <string name="designs_not_sent">No se pudo enviar el mensaje.</string>
+    <string name="designs_load_failed">No se pudo cargar este diseño</string>
+    <string name="designs_load_failed_message">Comprueba la conexión con tu %1$s e inténtalo de nuevo.</string>
+    <string name="designs_resend">Enviar</string>
+    <string name="designs_done">Listo</string>
+    <string name="designs_page_menu">Página</string>
+</resources>

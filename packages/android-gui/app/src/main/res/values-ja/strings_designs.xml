@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="designs_empty">デザインはまだありません</string>
+    <string name="designs_empty_message">%1$s で作成したデザインがここに表示されます。</string>
+    <string name="designs_footer">デザインの変更は、%1$s で開いてください。</string>
+    <string name="designs_no_pages">ページはまだありません</string>
+    <string name="designs_no_pages_message">Mokun がページを作成すると、ここに表示されます。</string>
+    <string name="designs_pages">ページ</string>
+    <string name="designs_deck_hint">左右にスワイプしてスライドを切り替えます。</string>
+    <string name="designs_comments">コメント</string>
+    <string name="designs_no_comments">未解決のコメントはありません</string>
+    <string name="designs_comment_hint">このページにコメント</string>
+    <string name="designs_send_to_mokun">Mokun に送信</string>
+    <string name="designs_sent">送信済み</string>
+    <string name="designs_you">あなた</string>
+    <string name="designs_whole_page">ページ全体</string>
+    <string name="designs_not_saved">コメントを保存できませんでした。</string>
+    <string name="designs_not_sent">メッセージを送信できませんでした。</string>
+    <string name="designs_load_failed">このデザインを読み込めませんでした</string>
+    <string name="designs_load_failed_message">%1$s との接続を確認して、もう一度お試しください。</string>
+    <string name="designs_resend">送信</string>
+    <string name="designs_done">完了</string>
+    <string name="designs_page_menu">ページ</string>
+</resources>

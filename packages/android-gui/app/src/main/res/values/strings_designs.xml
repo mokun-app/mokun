@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="designs_empty">No designs yet</string>
+    <string name="designs_empty_message">Designs you make on your %1$s show up here.</string>
+    <string name="designs_footer">To change a design, open it on your %1$s.</string>
+    <string name="designs_no_pages">No pages yet</string>
+    <string name="designs_no_pages_message">Pages show up here as soon as Mokun has made them.</string>
+    <string name="designs_pages">Pages</string>
+    <string name="designs_deck_hint">Swipe left or right to change slides.</string>
+    <string name="designs_comments">Comments</string>
+    <string name="designs_no_comments">No open comments</string>
+    <string name="designs_comment_hint">Comment on this page</string>
+    <string name="designs_send_to_mokun">Send to Mokun</string>
+    <string name="designs_sent">Sent</string>
+    <string name="designs_you">You</string>
+    <string name="designs_whole_page">Whole page</string>
+    <string name="designs_not_saved">The comment could not be saved.</string>
+    <string name="designs_not_sent">The message could not be sent.</string>
+    <string name="designs_load_failed">Couldn\'t load this design</string>
+    <string name="designs_load_failed_message">Check the connection to your %1$s and try again.</string>
+    <string name="designs_resend">Send</string>
+    <string name="designs_done">Done</string>
+    <string name="designs_page_menu">Page</string>
+</resources>

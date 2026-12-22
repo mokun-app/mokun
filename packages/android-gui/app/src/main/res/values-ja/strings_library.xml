@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_search">ファイルとチャットを検索</string>
+    <string name="library_filter_type">種類で絞り込む</string>
+    <string name="library_all_types">すべての種類</string>
+    <string name="library_filter_project">プロジェクトで絞り込む</string>
+    <string name="library_clear_filter">消去</string>
+    <string name="library_truncated">最新のファイルのみ表示しています。</string>
+    <string name="library_failed">ライブラリを読み込めませんでした</string>
+    <string name="library_empty">ファイルはまだありません</string>
+    <string name="library_empty_message">チャットで作成・保存したファイルがここに表示されます。</string>
+    <string name="library_no_match">一致するファイルはありません</string>
+    <string name="library_open_on_host">%1$s で開いてください。</string>
+    <string name="library_in_context">コンテキスト内</string>
+    <string name="library_filter_all">すべて</string>
+    <string name="library_filter_kept">プロジェクト内</string>
+    <string name="library_filter_in_context">コンテキスト内</string>
+    <string name="library_filter_from_chats">チャット内のみ</string>
+    <string name="library_cat_documents">ドキュメント</string>
+    <string name="library_cat_presentations">プレゼンテーション</string>
+    <string name="library_cat_spreadsheets">スプレッドシート</string>
+    <string name="library_cat_dashboards">ダッシュボード</string>
+    <string name="library_cat_images">画像</string>
+    <string name="library_cat_web_pages">Web ページ</string>
+    <string name="library_cat_other">その他</string>
+</resources>
