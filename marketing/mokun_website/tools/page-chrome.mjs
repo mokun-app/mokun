@@ -1,7 +1,7 @@
 // The parts every page shares — <head>, header and footer — for the landing pages
 // (build-pages.mjs) and the legal pages (build-legal.mjs), so the two builds cannot drift.
 // Their words come from tools/copy/<lang>.mjs (nav, footer).
-import { REPO } from "./legal-pages.mjs";
+import { REPO, YOUTUBE_URL } from "./legal-pages.mjs";
 
 const esc = (text) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -118,6 +118,7 @@ export function siteFooter({ base, copy, legalLinks, home = "" }) {
           <div class="foot__brand">
             ${brand(base)}
             <p>${copy.tagline}</p>
+            <p class="foot__social"><a href="${YOUTUBE_URL}">YouTube</a></p>
           </div>
           <div>
             <h2>${copy.product}</h2>

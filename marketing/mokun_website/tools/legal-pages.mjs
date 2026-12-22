@@ -5,6 +5,7 @@
 
 export const SITE_URL = "https://mokun.app/";
 export const REPO = "mokun-app/mokun";
+export const YOUTUBE_URL = "https://www.youtube.com/channel/UC0Iz75hwhJb96TyS_tOMU_g";
 export const EXTENSION_STORE_URL =
   "https://chromewebstore.google.com/detail/mokun/khnpkbmlkeehkgmfbpclkmdommbjkpnn";
 

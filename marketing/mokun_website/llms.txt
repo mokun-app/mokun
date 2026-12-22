@@ -36,6 +36,7 @@ Mokun is an independent project, built by one person for their own use first. No
 
 - [Website](https://mokun.app/)
 - [Source code (Apache 2.0)](https://github.com/mokun-app/mokun)
+- [YouTube](https://www.youtube.com/channel/UC0Iz75hwhJb96TyS_tOMU_g)
 - [Downloads](https://github.com/mokun-app/mokun/releases/latest)
 - [Blog](https://mokun.app/blog/)
 - [Release notes](https://mokun.app/blog/releases.html)

@@ -1,7 +1,7 @@
 // Structured data (schema.org JSON-LD) for the landing pages: who makes Mokun, the site, the app
 // and the page's questions, as one @graph. Search engines and AI answer engines read this to
 // name, describe and cite the app; every value is a fact the page itself states.
-import { REPO, SITE_URL } from "./legal-pages.mjs";
+import { REPO, SITE_URL, YOUTUBE_URL } from "./legal-pages.mjs";
 
 const strip = (html) =>
   html
@@ -25,7 +25,7 @@ export function structuredData({ lang, url, description, features = [], faq = []
       url: SITE_URL,
       logo: `${SITE_URL}assets/img/apple-touch-icon.png`,
       email: "hello@mokun.app",
-      sameAs: [`https://github.com/${REPO}`]
+      sameAs: [`https://github.com/${REPO}`, YOUTUBE_URL]
     },
     {
       "@type": "WebSite",

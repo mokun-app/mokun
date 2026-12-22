@@ -136,6 +136,118 @@
       <article class="post__article releases">
         <p class="post__meta"><a href="./">All posts</a></p>
         <h1>Release notes</h1>
+        <section class="release" id="v1-6-0">
+          <h2>1.6.0</h2>
+          <p class="post__meta">
+            <time datetime="2026-12-22">22 December 2026</time> ·
+            <a href="https://github.com/mokun-app/mokun/releases/tag/v1.6.0"
+              >Downloads for this version</a
+            >
+          </p>
+          <p>
+            A much lighter start for local models, web search that answers, and a fix for a crash on
+            the Mac.
+          </p>
+          <h3 id="local-models">Local models</h3>
+          <ul>
+            <li>
+              <strong>Lighter first request:</strong> a new chat now sends 33 tools instead of more
+              than 50. Rarely used ones, such as the Office renderers, the page checker and deep
+              research, are loaded the moment a chat needs them. Code sessions leave a few rare
+              tools out the same way.
+            </li>
+            <li>
+              <strong>Fewer full re-reads:</strong> turning memory on in the middle of a chat, or
+              running a tool you switched off, no longer makes the model read the whole conversation
+              again.
+            </li>
+            <li>
+              <strong>Shorter tool calls with thinking on:</strong> when a model thinks before it
+              answers, its tool calls no longer carry a separate one-line plan.
+            </li>
+            <li>
+              <strong>Sub-agents on a one-slot server:</strong> when your local server runs one
+              request at a time, Mokun tells the model that sub-agents wait their turn, so it
+              doesn't split a small task into several.
+            </li>
+            <li>
+              <strong>Long instruction files:</strong> when an <code>AGENTS.md</code> is too long to
+              include in full, the model gets its first sections and a list of the others with where
+              to read them, instead of text cut off in the middle.
+            </li>
+          </ul>
+          <h3 id="web-search">Web search</h3>
+          <ul>
+            <li>
+              <strong>Built-in multi-search by default:</strong> web search now asks many free
+              search engines at once. The free DuckDuckGo and Exa endpoints often turn requests
+              away, so searches came back empty about half the time. If you kept the old default,
+              Mokun switches over once; a search engine you chose yourself stays.
+            </li>
+            <li>
+              <strong>Clear empty results:</strong> when a search finds nothing, the answer says
+              whether the engines found nothing or did not answer.
+            </li>
+          </ul>
+          <h3 id="chats">Chats</h3>
+          <ul>
+            <li>
+              <strong>Site icons in the sources:</strong> a page Mokun actually loaded shows its
+              site's icon in the Overview's list of sources. The icon comes from that site only,
+              never from an icon service, and a mere search hit loads nothing.
+            </li>
+            <li>
+              <strong>A calmer activity line:</strong> when the line that says what Mokun is doing
+              changes, the words that stay the same keep their place and only the changed part
+              slides. On the Mac, Windows, Linux and the iPhone.
+            </li>
+            <li>
+              <strong>Thoughts:</strong> a thought's dot marks its first line, also while the
+              thought is still being written.
+            </li>
+            <li>
+              <strong>Whiteboards:</strong> flowcharts arrive complete when the model writes arrows
+              or boxes in an unexpected form, and it is told about anything it sent that the board
+              left out.
+            </li>
+            <li>
+              <strong>Artifacts keep their history:</strong> an artifact changed through a plain
+              file edit now keeps its earlier version too.
+            </li>
+            <li>
+              <strong>Word comments:</strong> a comment without the passage it belongs to is refused
+              instead of landing on the first paragraph.
+            </li>
+            <li>
+              <strong>Skills:</strong> a skill that writes into its output folder no longer creates
+              stray folders when the path contains spaces.
+            </li>
+          </ul>
+          <h3 id="mac">Mac</h3>
+          <ul>
+            <li>
+              <strong>Context breakdown:</strong> opening a part of the context breakdown, such as
+              Tools or System prompt, no longer closes Mokun. The parts now open without an
+              animation.
+            </li>
+          </ul>
+          <h3 id="iphone">iPhone</h3>
+          <ul>
+            <li>
+              <strong>Automations say why:</strong> a run that failed or was skipped says why, in
+              the list and in the notice.
+            </li>
+            <li>
+              <strong>Edits and voice reach the Mac:</strong> an edited e-mail draft, the voice and
+              pace you chose, and stopping read-aloud now arrive on the Mac. Before, the Mac turned
+              them away.
+            </li>
+            <li>
+              <strong>Files from chats open:</strong> links to files in a chat's folder open, and
+              their images show, also when a folder name has a space in it.
+            </li>
+          </ul>
+        </section>
         <section class="release" id="v1-5-0">
           <h2>1.5.0</h2>
           <p class="post__meta">
@@ -894,6 +1006,9 @@
                 height="32" /><span class="brand__word" role="img" aria-label="Mokun"></span
             ></a>
             <p>An open-source AI agent, built for local models.</p>
+            <p class="foot__social">
+              <a href="https://www.youtube.com/channel/UC0Iz75hwhJb96TyS_tOMU_g">YouTube</a>
+            </p>
           </div>
           <div>
             <h2>Product</h2>
