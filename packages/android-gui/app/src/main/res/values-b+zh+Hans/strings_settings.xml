@@ -21,6 +21,6 @@
     <string name="voice_none">未安装</string>
     <string name="voice_unavailable">此手机上不可用</string>
     <string name="voice_unreadable">无法读取语言。</string>
-    <string name="voice_system">此手机的语音设置</string>
-    <string name="voice_footer">识别和语音无需网络，直接在此手机上运行。更多语言可在系统设置中添加。</string>
+    <string name="voice_system">此手机的语言设置</string>
+    <string name="voice_footer">识别和语音无需网络，直接在此手机上运行。更多听写语言可在系统设置中添加。</string>
 </resources>

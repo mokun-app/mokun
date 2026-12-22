@@ -21,6 +21,6 @@
     <string name="voice_none">None installed</string>
     <string name="voice_unavailable">Not available on this phone</string>
     <string name="voice_unreadable">The languages could not be read.</string>
-    <string name="voice_system">Voice settings of this phone</string>
-    <string name="voice_footer">Recognition and voices run on this phone without a network. Add more languages in the system settings.</string>
+    <string name="voice_system">Language settings of this phone</string>
+    <string name="voice_footer">Recognition and voices run on this phone without a network. Add more dictation languages in the system settings.</string>
 </resources>

@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -116,9 +117,16 @@ fun GroupFooter(text: String, modifier: Modifier = Modifier) {
     )
 }
 
+/** Large system text leaves no room for a value beside its title: it goes under it, as the iPhone does. */
+@Composable
+private fun stacksValues(): Boolean = LocalDensity.current.fontScale >= STACKING_FONT_SCALE
+
+/** Where the iPhone's accessibility text sizes begin. @provenance design */
+private const val STACKING_FONT_SCALE = 1.5f
+
 /**
  * One row of a group: glyph, title, an optional [detail] line under it and what stands at the end. [value] is
- * the muted value; [opens] draws the chevron of a row that leads to a page.
+ * the muted value; [below] stands under the title; [opens] draws the chevron of a row that leads to a page.
  */
 @Composable
 fun GroupRow(
@@ -130,9 +138,11 @@ fun GroupRow(
     opens: Boolean = false,
     titleColor: Color = MokunTheme.colors.ink,
     onClick: (() -> Unit)? = null,
+    below: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val colors = MokunTheme.colors
+    val stacked = stacksValues()
     val haptics = LocalHaptics.current
     Row(
         modifier.fillMaxWidth()
@@ -151,8 +161,10 @@ fun GroupRow(
         Column(Modifier.weight(1f)) {
             Text(title, style = MokunText.chrome(TypeSize.body, color = titleColor))
             if (detail != null) Text(detail, style = MokunText.chrome(TypeSize.caption, color = colors.inkMuted))
+            if (value != null && stacked) Text(value, style = MokunText.chrome(TypeSize.body, color = colors.inkMuted))
+            below?.invoke()
         }
-        if (value != null) Text(value, style = MokunText.chrome(TypeSize.body, color = colors.inkMuted), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (value != null && !stacked) Text(value, style = MokunText.chrome(TypeSize.body, color = colors.inkMuted), maxLines = 1, overflow = TextOverflow.Ellipsis)
         trailing?.invoke()
         if (opens) MokunIcon(AppGlyphs.CaretRight, null, size = IconSize.toolbar, tint = colors.inkMuted)
     }
@@ -180,7 +192,7 @@ data class Choice<T>(val value: T, val label: String)
 @Composable
 fun <T> GroupChoiceRow(title: String, choices: List<Choice<T>>, selected: T, onSelect: (T) -> Unit, modifier: Modifier = Modifier, glyph: Int? = null) {
     var open by remember { mutableStateOf(false) }
-    GroupRow(title, modifier, glyph, onClick = { open = true }) {
+    val chosen: @Composable () -> Unit = {
         Box {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s4)) {
                 Text(choices.firstOrNull { it.value == selected }?.label.orEmpty(), style = MokunText.chrome(TypeSize.body), maxLines = 1)
@@ -193,4 +205,6 @@ fun <T> GroupChoiceRow(title: String, choices: List<Choice<T>>, selected: T, onS
             }
         }
     }
+    val stacked = stacksValues()
+    GroupRow(title, modifier, glyph, onClick = { open = true }, below = chosen.takeIf { stacked }, trailing = chosen.takeUnless { stacked })
 }

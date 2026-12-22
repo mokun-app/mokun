@@ -29,8 +29,9 @@ internal data class VoiceFacts(val dictationAvailable: Boolean, val dictation: L
         }
 
         fun openSystemSettings(context: Context) {
-            val tts = Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            runCatching { context.startActivity(tts) }.onFailure {
+            // The language page leads to speech recognition; no public action opens that page itself.
+            val languages = Intent("android.settings.LANGUAGE_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { context.startActivity(languages) }.onFailure {
                 runCatching { context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             }
         }

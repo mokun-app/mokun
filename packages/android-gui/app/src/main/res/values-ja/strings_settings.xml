@@ -21,6 +21,6 @@
     <string name="voice_none">インストールなし</string>
     <string name="voice_unavailable">このスマートフォンでは利用できません</string>
     <string name="voice_unreadable">言語を読み込めませんでした。</string>
-    <string name="voice_system">このスマートフォンの音声設定</string>
-    <string name="voice_footer">認識と音声はネットワークなしでこのスマートフォン上で動作します。言語の追加はシステム設定で行います。</string>
+    <string name="voice_system">このスマートフォンの言語設定</string>
+    <string name="voice_footer">認識と音声はネットワークなしでこのスマートフォン上で動作します。音声入力の言語の追加はシステム設定で行います。</string>
 </resources>
