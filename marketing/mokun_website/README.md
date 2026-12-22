@@ -51,9 +51,10 @@ node marketing/mokun_website/tools/build-blog.mjs
 
 - **Posts** are Markdown files in `tools/blog/posts/<slug>.md`. The front matter holds `title`,
   `description` (the lede under the heading and the search snippet), `draft: true` or a `date`
-  (`YYYY-MM-DD`), and optionally `source`, a repository path the post's "Read the code" button
-  opens. `tools/blog/markdown.mjs` reads a small subset: headings, paragraphs, lists, fenced code,
-  quotes, tables, inline code, bold, italic and links.
+  (`YYYY-MM-DD`), and optionally `author`, the writer's name shown beside the date (without it
+  the post is Mokun's and names no one), and `source`, a repository path the post's "Read the
+  code" button opens. `tools/blog/markdown.mjs` reads a small subset: headings, paragraphs, lists,
+  fenced code, quotes, tables, inline code, bold, italic and links.
 - **Nothing goes live while every post is a draft.** Then there is no `blog/` folder, no "Blog"
   link in the header and footer, and no blog lines in `sitemap.xml` or `llms.txt`.
 - **Preview:** every build writes the whole blog, drafts included, to `tools/blog/preview/`

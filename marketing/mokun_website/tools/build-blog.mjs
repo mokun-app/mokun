@@ -20,6 +20,7 @@ import { BLOG_URL, loadPosts } from "./blog/posts.mjs";
 
 const site = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = join(site, "..", "..");
+/** Who stands behind the site; also the author of a post that names none. */
 const AUTHOR = "Mokun";
 
 /** Where a set of pages goes: the live blog, or the preview with every draft. */
@@ -103,8 +104,9 @@ ${main}
 `;
 }
 
+/** The post as schema.org data; `<` is escaped so no front-matter value can close the script. */
 function postLd(post) {
-  return JSON.stringify({
+  const data = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
@@ -112,9 +114,12 @@ function postLd(post) {
     datePublished: post.date,
     url: post.url,
     image: `${SITE_URL}assets/img/og.png`,
-    author: { "@type": "Organization", name: AUTHOR, url: SITE_URL },
+    author: post.author
+      ? { "@type": "Person", name: post.author }
+      : { "@type": "Organization", name: AUTHOR, url: SITE_URL },
     publisher: { "@type": "Organization", name: AUTHOR, url: SITE_URL }
   });
+  return data.replace(/</g, "\\u003c");
 }
 
 function renderPost(target, post) {
@@ -129,7 +134,7 @@ function renderPost(target, post) {
     type: "article",
     head: post.draft ? "" : `<script type="application/ld+json">${postLd(post)}</script>`,
     main: `      <article class="post__article">
-        <p class="post__meta"><a href="./">${w.back}</a> · ${stamp} · ${w.minutes(post.minutes)}</p>
+        <p class="post__meta"><a href="./">${w.back}</a> · ${stamp}${post.author ? ` · ${esc(post.author)}` : ""} · ${w.minutes(post.minutes)}</p>
         <h1>${esc(post.title)}</h1>
         <p class="post__lede">${esc(post.description)}</p>
 ${renderMarkdown(post.body)}
@@ -213,7 +218,9 @@ function renderFeed(posts, releases) {
     <link href="${post.url}" />
     <id>${post.url}</id>
     <updated>${post.date}T00:00:00Z</updated>
-    <summary>${esc(post.description)}</summary>
+    <summary>${esc(post.description)}</summary>${
+      post.author ? `\n    <author><name>${esc(post.author)}</name></author>` : ""
+    }
     <content type="html">${esc(renderMarkdown(post.body))}</content>
   </entry>`
     )

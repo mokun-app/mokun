@@ -34,6 +34,7 @@ export function loadPosts() {
         slug,
         ...meta,
         draft: meta.draft === true,
+        author: typeof meta.author === "string" && meta.author ? meta.author : null,
         body,
         minutes: Math.max(1, Math.round(wordCount(body) / WORDS_PER_MINUTE)),
         url: `${BLOG_URL}${slug}.html`
