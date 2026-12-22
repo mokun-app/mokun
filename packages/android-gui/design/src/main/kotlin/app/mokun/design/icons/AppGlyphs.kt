@@ -35,6 +35,7 @@ object AppGlyphs {
     const val More = 0xE1FE
     const val NewChat = 0xE34C
     const val Warning = 0xE4E0
+    const val Flag = 0xE244
     const val Lock = 0xE2FA
     const val Plug = 0xE946
     const val Clock = 0xE19A

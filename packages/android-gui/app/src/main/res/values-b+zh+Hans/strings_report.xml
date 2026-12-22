@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_title">举报回答</string>
+    <string name="report_reason_dangerous">危险内容</string>
+    <string name="report_reason_hateful">仇恨或骚扰</string>
+    <string name="report_reason_sexual">色情内容</string>
+    <string name="report_reason_misleading">错误或误导性内容</string>
+    <string name="report_reason_other">其他</string>
+    <string name="report_note">备注（可选）</string>
+    <string name="report_with_answer">附上回答的文本</string>
+    <string name="report_what_is_sent">原因、备注、模型（%1$s）、App 版本和你的语言会发送给 Mokun 的开发者。你的名字和聊天的其余内容不会发送。</string>
+    <string name="report_privacy">隐私政策</string>
+    <string name="report_privacy_url">https://mokun.app/app-privacy.html</string>
+    <string name="report_send">发送</string>
+    <string name="report_sending">正在发送…</string>
+    <string name="report_offline">未发送。请检查网络连接后重试。</string>
+    <string name="report_refused">目前无法举报。请稍后再试。</string>
+    <string name="report_received">已收到举报</string>
+    <string name="report_no_reply">谢谢。举报不含发送者信息，因此你不会收到回复。</string>
+    <string name="report_done">完成</string>
+</resources>

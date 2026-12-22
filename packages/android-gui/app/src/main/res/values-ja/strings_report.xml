@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_title">回答を報告</string>
+    <string name="report_reason_dangerous">危険な内容</string>
+    <string name="report_reason_hateful">ヘイトまたは嫌がらせ</string>
+    <string name="report_reason_sexual">性的な内容</string>
+    <string name="report_reason_misleading">誤りまたは誤解を招く内容</string>
+    <string name="report_reason_other">その他</string>
+    <string name="report_note">メモ（任意）</string>
+    <string name="report_with_answer">回答の本文を含める</string>
+    <string name="report_what_is_sent">理由、メモ、モデル（%1$s）、アプリのバージョン、言語が Mokun の開発者に送信されます。名前とチャットのほかの内容は送信されません。</string>
+    <string name="report_privacy">プライバシーポリシー</string>
+    <string name="report_privacy_url">https://mokun.app/app-privacy.html</string>
+    <string name="report_send">送信</string>
+    <string name="report_sending">送信中…</string>
+    <string name="report_offline">送信できませんでした。インターネット接続を確認して、もう一度お試しください。</string>
+    <string name="report_refused">現在は報告できません。しばらくしてからもう一度お試しください。</string>
+    <string name="report_received">報告を受け付けました</string>
+    <string name="report_no_reply">ありがとうございます。報告には送信者の情報がないため、返信はありません。</string>
+    <string name="report_done">完了</string>
+</resources>

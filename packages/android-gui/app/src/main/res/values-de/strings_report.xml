@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_title">Antwort melden</string>
+    <string name="report_reason_dangerous">Gefährlich</string>
+    <string name="report_reason_hateful">Hass oder Belästigung</string>
+    <string name="report_reason_sexual">Sexueller Inhalt</string>
+    <string name="report_reason_misleading">Falsch oder irreführend</string>
+    <string name="report_reason_other">Etwas anderes</string>
+    <string name="report_note">Anmerkung (optional)</string>
+    <string name="report_with_answer">Text der Antwort mitsenden</string>
+    <string name="report_what_is_sent">Der Grund, deine Anmerkung, das Modell (%1$s), die App-Version und deine Sprache gehen an die Macher von Mokun. Dein Name und der übrige Chat werden nicht gesendet.</string>
+    <string name="report_privacy">Datenschutzerklärung</string>
+    <string name="report_privacy_url">https://mokun.app/de/app-datenschutz.html</string>
+    <string name="report_send">Senden</string>
+    <string name="report_sending">Wird gesendet…</string>
+    <string name="report_offline">Nicht gesendet. Prüfe deine Internetverbindung und versuche es noch einmal.</string>
+    <string name="report_refused">Melden geht gerade nicht. Versuche es später noch einmal.</string>
+    <string name="report_received">Meldung angekommen</string>
+    <string name="report_no_reply">Danke. Meldungen haben keinen Absender, deshalb bekommst du keine Antwort.</string>
+    <string name="report_done">Fertig</string>
+</resources>

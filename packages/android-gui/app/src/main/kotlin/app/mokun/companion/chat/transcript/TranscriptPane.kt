@@ -39,6 +39,8 @@ import app.mokun.companion.files.ChatFileViewer
 import app.mokun.companion.files.rememberChatFiles
 import app.mokun.companion.offline.HostCopy
 import app.mokun.companion.offline.KeptTranscriptData
+import app.mokun.companion.report.AnswerReportSheet
+import app.mokun.companion.report.ReportedAnswer
 import app.mokun.companion.seam.ChatHandle
 import app.mokun.companion.seam.ShellActions
 import app.mokun.companion.shell.ChatTarget
@@ -61,6 +63,7 @@ fun TranscriptPane(chat: ChatHandle, shell: ShellActions, modifier: Modifier = M
     val session = (chat.target as? ChatTarget.Chat)?.session
     val files = rememberChatFiles(connection, session?.id.orEmpty(), chat.target.repo != null)
     var file by remember(chat) { mutableStateOf<String?>(null) }
+    var reported by remember(chat) { mutableStateOf<ReportedAnswer?>(null) }
     val readAloud = rememberReadAloud(connection)
     DisposableEffect(chat) { onDispose { readAloud.stop() } }
     val callbacks = remember(context, chat, composer, files, readAloud) {
@@ -72,6 +75,7 @@ fun TranscriptPane(chat: ChatHandle, shell: ShellActions, modifier: Modifier = M
             showInBrowser = shell::showBrowser,
             onSpeak = readAloud::speak,
             onEdit = composer::requestEdit,
+            onReport = { reported = ReportedAnswer(it.text.orEmpty(), connection.store.state.value.activeModel) },
             onContinue = {
                 scope.launch {
                     connection.actions.call("resume")
@@ -82,6 +86,7 @@ fun TranscriptPane(chat: ChatHandle, shell: ShellActions, modifier: Modifier = M
         )
     }
     ChatFileViewer(files, file, chat.hostHandle.host.kind, onClose = { file = null })
+    reported?.let { AnswerReportSheet(it, callbacks.onOpenLink, onDismiss = { reported = null }) }
     TranscriptScreen(connection, session?.id, callbacks, modifier, chat.hostHandle.keeping?.copy)
 }
 
@@ -194,6 +199,7 @@ private fun rowActions(
         regenerate = { m -> ui().rows.filterIsInstance<RowUi.Msg>().firstOrNull { it.message.id == m.id }?.repliesTo?.let { model.regenerate(it, m.id) } },
         edit = { m -> withText(m) { callbacks.onEdit(m.id, it) } },
         restore = { m -> m.checkpointRunId?.let(askRewind) },
+        report = callbacks.onReport,
         speak = callbacks.onSpeak?.let { speak -> { m -> withText(m) { speak(m.id, it) } } },
     )
 }
@@ -222,6 +228,7 @@ private fun systemCallbacks(
     showInBrowser: (BrowserTarget) -> Unit,
     onSpeak: (String, String) -> Unit,
     onEdit: (messageId: String, text: String) -> Unit,
+    onReport: (ChatMessage) -> Unit,
     onContinue: () -> Unit,
     planCard: @Composable (ChatMessage) -> Unit,
 ): TranscriptCallbacks {
@@ -236,6 +243,7 @@ private fun systemCallbacks(
         showInBrowser = showInBrowser,
         onSpeak = onSpeak,
         onEdit = onEdit,
+        onReport = onReport,
         onContinue = onContinue,
         planCard = planCard,
         onShare = { text ->

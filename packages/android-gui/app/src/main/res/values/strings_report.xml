@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_title">Report answer</string>
+    <string name="report_reason_dangerous">Dangerous</string>
+    <string name="report_reason_hateful">Hate or harassment</string>
+    <string name="report_reason_sexual">Sexual content</string>
+    <string name="report_reason_misleading">False or misleading</string>
+    <string name="report_reason_other">Something else</string>
+    <string name="report_note">Add a note (optional)</string>
+    <string name="report_with_answer">Include the text of the answer</string>
+    <string name="report_what_is_sent">The reason, your note, the model (%1$s), the app version and your language go to the makers of Mokun. Your name and the rest of the chat are not sent.</string>
+    <string name="report_privacy">Privacy policy</string>
+    <string name="report_privacy_url">https://mokun.app/app-privacy.html</string>
+    <string name="report_send">Send</string>
+    <string name="report_sending">Sending…</string>
+    <string name="report_offline">Not sent. Check your internet connection and try again.</string>
+    <string name="report_refused">Reporting does not work right now. Try again later.</string>
+    <string name="report_received">Report received</string>
+    <string name="report_no_reply">Thank you. Reports carry no sender, so you will not get a reply.</string>
+    <string name="report_done">Done</string>
+</resources>

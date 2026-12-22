@@ -23,6 +23,8 @@ class TranscriptCallbacks(
     val onOpenFile: (String) -> Unit = {},
     /** Read a message aloud; null hides the control. */
     val onSpeak: ((messageId: String, text: String) -> Unit)? = null,
+    /** Report an answer to the people who make Mokun. */
+    val onReport: (ChatMessage) -> Unit = {},
     /** Continue a run that stopped before finishing. */
     val onContinue: () -> Unit = {},
     val images: ChatImageSource = ChatImageSource.None,

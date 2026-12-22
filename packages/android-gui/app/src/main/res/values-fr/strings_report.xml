@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_title">Signaler la réponse</string>
+    <string name="report_reason_dangerous">Dangereux</string>
+    <string name="report_reason_hateful">Haine ou harcèlement</string>
+    <string name="report_reason_sexual">Contenu sexuel</string>
+    <string name="report_reason_misleading">Faux ou trompeur</string>
+    <string name="report_reason_other">Autre chose</string>
+    <string name="report_note">Remarque (facultatif)</string>
+    <string name="report_with_answer">Joindre le texte de la réponse</string>
+    <string name="report_what_is_sent">Le motif, votre remarque, le modèle (%1$s), la version de l’app et votre langue sont envoyés aux créateurs de Mokun. Votre nom et le reste du chat ne sont pas envoyés.</string>
+    <string name="report_privacy">Politique de confidentialité</string>
+    <string name="report_privacy_url">https://mokun.app/app-privacy.html</string>
+    <string name="report_send">Envoyer</string>
+    <string name="report_sending">Envoi…</string>
+    <string name="report_offline">Non envoyé. Vérifiez votre connexion Internet et réessayez.</string>
+    <string name="report_refused">Le signalement ne fonctionne pas pour le moment. Réessayez plus tard.</string>
+    <string name="report_received">Signalement reçu</string>
+    <string name="report_no_reply">Merci. Les signalements n’ont pas d’expéditeur, vous ne recevrez donc pas de réponse.</string>
+    <string name="report_done">Terminé</string>
+</resources>

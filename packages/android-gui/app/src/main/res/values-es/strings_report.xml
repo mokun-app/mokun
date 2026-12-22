@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_title">Denunciar respuesta</string>
+    <string name="report_reason_dangerous">Peligroso</string>
+    <string name="report_reason_hateful">Odio o acoso</string>
+    <string name="report_reason_sexual">Contenido sexual</string>
+    <string name="report_reason_misleading">Falso o engañoso</string>
+    <string name="report_reason_other">Otra cosa</string>
+    <string name="report_note">Nota (opcional)</string>
+    <string name="report_with_answer">Incluir el texto de la respuesta</string>
+    <string name="report_what_is_sent">El motivo, tu nota, el modelo (%1$s), la versión de la app y tu idioma se envían a los creadores de Mokun. Tu nombre y el resto del chat no se envían.</string>
+    <string name="report_privacy">Política de privacidad</string>
+    <string name="report_privacy_url">https://mokun.app/app-privacy.html</string>
+    <string name="report_send">Enviar</string>
+    <string name="report_sending">Enviando…</string>
+    <string name="report_offline">No se ha enviado. Comprueba tu conexión a internet e inténtalo de nuevo.</string>
+    <string name="report_refused">Ahora no se puede denunciar. Inténtalo más tarde.</string>
+    <string name="report_received">Denuncia recibida</string>
+    <string name="report_no_reply">Gracias. Las denuncias no llevan remitente, así que no recibirás respuesta.</string>
+    <string name="report_done">Listo</string>
+</resources>

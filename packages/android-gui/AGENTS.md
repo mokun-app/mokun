@@ -19,6 +19,7 @@ The Android modules are included only when an SDK is found (`ANDROID_HOME`, `AND
 - **No dynamic colour.** `MokunTheme` fills Material 3 from our palette; Material is behaviour, not the brand.
 - **Exact versions** in `gradle/libs.versions.toml`, every download verified through `gradle/verification-metadata.xml`. After a dependency change: `./gradlew --write-verification-metadata sha256 <the tasks CI runs>` and review the diff.
 - **No new dependency** outside the plan's list without a decision; no account, telemetry or crash reporter.
+- **One request leaves for Mokun itself**: a reported answer (`report/`), sent only when the person presses Send. A field added to it needs `contracts/answer-report.json`, the worker, the sheet's sentence on what is sent and the privacy policy.
 - The adaptive icon, its monochrome layer and the notification icon are generated from the one drawing by `scripts/generate-app-icons.mjs`.
 
 ## Build and test

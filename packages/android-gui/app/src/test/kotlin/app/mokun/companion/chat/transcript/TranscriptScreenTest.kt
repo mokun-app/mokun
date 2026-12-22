@@ -51,6 +51,20 @@ class TranscriptScreenTest {
     }
 
     @Test
+    fun `an answer can be reported, a question cannot`() {
+        val reported = mutableListOf<String>()
+        val chat = TestChat(listOf(TestMessage("u1", "user", "Plan a trip"), TestMessage("a1", "assistant", "Sure, here is a plan.")))
+        show(chat, callbacks = TranscriptCallbacks(onOpenLink = {}, onEdit = { _, _ -> }, onShare = {}, onReport = { reported += it.id }))
+        compose.onNodeWithText("Plan a trip").performTouchInput { longClick() }
+        compose.onNodeWithTag("menu-Report").assertDoesNotExist()
+        compose.onNodeWithTag("menu-Copy").performClick()
+        compose.onNodeWithTag("assistant-text").performTouchInput { longClick() }
+        compose.onNodeWithTag("menu-Report").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("a1"), reported)
+    }
+
+    @Test
     fun `scrolling up away from the newest row shows the jump button and it brings the newest back`() {
         val chat = TestChat(long(30))
         show(chat)
