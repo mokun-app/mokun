@@ -11,7 +11,7 @@ object AppGlyphs {
     const val Bolt = 0xE2DE
     const val Folder = 0xE24A
     const val Books = 0xE758
-    const val Designs = 0xE464
+    const val Designs = 0xEAF8
     const val Code = 0xE1BC
     const val Gear = 0xE270
     const val Archive = 0xE00C
@@ -39,4 +39,25 @@ object AppGlyphs {
     const val Clock = 0xE19A
     const val Robot = 0xE762
     const val Info = 0xE2CE
+    const val CaretUpDown = 0xE140
+    const val Globe = 0xE288
+    const val Compass = 0xE1C8
+    const val Copy = 0xE710
+    const val Bell = 0xE0CE
+    const val BellRinging = 0xE5E8
+    const val Contrast = 0xE18C
+    const val TextSize = 0xE6EE
+    const val Phone = 0xE1E0
+    const val Speaker = 0xE44A
+    const val MoreCircle = 0xE200
+    const val DoneCircle = 0xE184
+    const val Grid = 0xE464
+    const val Puzzle = 0xE596
+    const val FileText = 0xE23A
+    const val File = 0xE230
+    const val Images = 0xE836
+    const val Pencil = 0xE3B4
+    const val PencilLine = 0xEBC6
+    const val Alert = 0xE4E2
+    const val PauseCircle = 0xE3A0
 }

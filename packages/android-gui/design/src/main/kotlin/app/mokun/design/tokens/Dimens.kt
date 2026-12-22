@@ -36,6 +36,12 @@ object Radius {
     val bubble = 16.dp
     val emptyCard = 18.dp
     val composer = 20.dp
+
+    /** A group card and a menu. */
+    val group = 26.dp
+
+    /** The shoulders of a sheet or a page drawn as one. */
+    val sheet = 38.dp
 }
 
 /** Glyph sizes, the Mac `MokunIconSize` values. */

@@ -2,6 +2,7 @@
 <resources>
     <string name="action_archive">归档</string>
     <string name="action_back">返回</string>
+    <string name="action_done">完成</string>
     <string name="action_cancel">取消</string>
     <string name="action_clear">清除</string>
     <string name="action_computers">电脑</string>

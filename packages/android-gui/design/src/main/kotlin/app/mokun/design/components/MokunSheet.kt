@@ -1,5 +1,7 @@
 package app.mokun.design.components
 
+import app.mokun.design.tokens.Radius
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -28,7 +30,8 @@ fun MokunSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier, onBack: (()
         onDismissRequest = onDismiss,
         modifier = modifier,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = colors.panelBackground,
+        shape = RoundedCornerShape(topStart = Radius.sheet, topEnd = Radius.sheet),
+        containerColor = colors.windowBackground,
         scrimColor = colors.scrim,
         dragHandle = { SheetHandle() },
     ) {

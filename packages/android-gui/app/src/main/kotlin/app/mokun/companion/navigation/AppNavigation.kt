@@ -161,7 +161,7 @@ private fun stopAction(action: StopAction, host: SavedHost, nav: AppNavigator, c
 private fun ComputersEntry(nav: AppNavigator, home: HomeViewModel) {
     val graph = LocalAppGraph.current
     val vm: HostListViewModel = viewModel(factory = viewModelFactory { initializer { HostListViewModel(graph.hostStore, graph.signOut, home::removed) } })
-    PageFrame(stringResource(R.string.hosts_title), onBack = { nav.pop() }) {
+    PageFrame(stringResource(R.string.hosts_title), onBack = { nav.pop() }, head = PageHead.Nested) {
         HostListScreen(vm, onAdd = { nav.push(Dest.AddComputer(scan = true)) }, onPairAgain = { nav.push(Dest.AddComputer(replacing = it.id)) }, onSelected = { nav.popToHome() })
     }
 }
@@ -173,7 +173,7 @@ private fun AddComputerEntry(dest: Dest.AddComputer, nav: AppNavigator) {
     val vm: PairingViewModel = viewModel(key = "pair-${dest.link}-${dest.replacing}", factory = viewModelFactory {
         initializer { PairingViewModel(graph.pairing, graph.hostStore, graph.permission, android.os.Build.MODEL, dest.replacing, initialLink = dest.link, onLinkUsed = UsedPairingLink(context)::mark) }
     })
-    PageFrame(stringResource(R.string.pair_title), onBack = { nav.pop() }) {
+    PageFrame(stringResource(R.string.pair_title), onBack = { nav.pop() }, leave = stringResource(R.string.action_cancel)) {
         PairingScreen(vm, scanFirst = dest.scan, onClose = { nav.pop() }, onDone = { nav.popToHome() })
     }
 }
@@ -183,7 +183,7 @@ private fun PageEntry(page: ShellPage, ui: HomeUi, nav: AppNavigator, env: AppEn
     val handle = (ui as? HomeUi.Ready)?.handle ?: return
     val back = { nav.pop(); Unit }
     val shell: ShellActions = env.actionsFor(handle, rememberShellViewModel(handle), LocalContext.current)
-    PageFrame(stringResource(pageTitle(page)), onBack = back) {
+    PageFrame(stringResource(pageTitle(page)), onBack = back, head = if (page == ShellPage.Settings) PageHead.Inline else PageHead.Large) {
         when (page) {
             ShellPage.Settings -> SettingsScreen(handle, shell, back)
             ShellPage.Archive -> app.mokun.companion.drawer.ArchivePage(handle, shell, back)

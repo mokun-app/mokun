@@ -2,6 +2,7 @@
 <resources>
     <string name="action_archive">Archivar</string>
     <string name="action_back">Atrás</string>
+    <string name="action_done">Listo</string>
     <string name="action_cancel">Cancelar</string>
     <string name="action_clear">Borrar</string>
     <string name="action_computers">Equipos</string>
