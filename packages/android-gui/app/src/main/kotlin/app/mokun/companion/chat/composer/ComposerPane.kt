@@ -1,5 +1,12 @@
 package app.mokun.companion.chat.composer
 
+import app.mokun.companion.speech.rememberDictation
+import app.mokun.companion.speech.rememberCanTalk
+import app.mokun.companion.speech.TalkModeScreen
+import app.mokun.companion.speech.TalkButton
+import app.mokun.companion.speech.DictationNotice
+import app.mokun.companion.speech.DictationButton
+import app.mokun.companion.files.FullScreenDialog
 import app.mokun.companion.outbox.WaitingMessages
 import app.mokun.companion.share.ShareIntoDraft
 import app.mokun.companion.shell.ChatTarget
@@ -12,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -88,9 +96,17 @@ fun ComposerPane(chat: ChatHandle, shell: ShellActions, modifier: Modifier = Mod
     val launchers = rememberAttachLaunchers(model)
     var showPlus by rememberSaveable { mutableStateOf(false) }
     if (chat.target is ChatTarget.Draft) ShareIntoDraft(model)
+    val dictation = key(model) { rememberDictation(model.state.text(), model::dictated) }
+    var talking by rememberSaveable { mutableStateOf(false) }
+    val canTalk = rememberCanTalk(chat, model.state.text().isEmpty() && ui.chips.isEmpty() && !ui.generating && !ui.editing)
+    if (talking) FullScreenDialog({ talking = false }) { TalkModeScreen(chat, shell) { talking = false } }
     Column(modifier) {
         WaitingMessages(chat, ui.hostKind) { model.append(it) }
-        ComposerContent(ui, model, onPlus = { model.openPlus(); showPlus = true })
+        dictation?.let { DictationNotice(it) }
+        ComposerContent(ui, model, onPlus = { model.openPlus(); showPlus = true }) {
+            dictation?.let { DictationButton(it) }
+            if (canTalk && dictation?.state?.active != true) TalkButton({ talking = true })
+        }
     }
     if (showPlus) {
         PlusSheet(
@@ -126,7 +142,7 @@ fun ComposerPane(chat: ChatHandle, shell: ShellActions, modifier: Modifier = Mod
 
 /** The pane's body without its sheets, so each state can be shown and tested on its own. */
 @Composable
-internal fun ComposerContent(ui: ComposerUi, model: ComposerModel, modifier: Modifier = Modifier, onPlus: () -> Unit) {
+internal fun ComposerContent(ui: ComposerUi, model: ComposerModel, modifier: Modifier = Modifier, onPlus: () -> Unit, speech: @Composable () -> Unit = {}) {
     val context = LocalContext.current
     val chatPlaceholders = stringArrayResource(R.array.composer_placeholders_chat)
     val codePlaceholders = stringArrayResource(R.array.composer_placeholders_code)
@@ -150,6 +166,7 @@ internal fun ComposerContent(ui: ComposerUi, model: ComposerModel, modifier: Mod
                         onImages = { uris -> model.documents(uris.map { PickedUri(context.contentResolver, it) }) },
                         modifier = Modifier.weight(1f).padding(vertical = Space.s12),
                     )
+                    speech()
                     TrailingControls(ui.trailing, ui.editing, ui.generating, model::submit, model::stop)
                 }
             }

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speech_dictate">Dictate</string>
+    <string name="speech_stop_dictation">Stop dictation</string>
+    <string name="speech_mic_reason_title">Allow the microphone?</string>
+    <string name="speech_mic_reason_body">Mokun listens only while you dictate or talk. Your speech is recognized on this phone and the sound is not sent anywhere.</string>
+    <string name="speech_continue">Continue</string>
+    <string name="speech_mic_denied">Microphone access denied — enable it in Settings.</string>
+    <string name="speech_no_microphone">No microphone available.</string>
+    <string name="speech_dictation_stopped">Dictation stopped.</string>
+    <string name="speech_no_recognizer">Dictation needs a speech recognizer that works on this phone, and none is installed. Mokun does not send your voice to a server instead.</string>
+    <string name="speech_language_missing">No speech recognition model for %1$s.</string>
+    <string name="speech_download">Download</string>
+    <string name="speech_stop_reading">Stop reading</string>
+    <string name="speech_no_voice">No voice for this language is installed on this phone. Mokun uses only voices that work without a network.</string>
+    <string name="speech_voice_failed">The voice could not speak this message.</string>
+    <string name="talk_speak">Speak</string>
+    <string name="talk_speak_hint">Talk with Mokun out loud</string>
+    <string name="talk_listening">Listening</string>
+    <string name="talk_speaking">Speaking</string>
+    <string name="talk_thinking">Thinking it over</string>
+    <string name="talk_waiting_answer">Waiting for your answer</string>
+    <string name="talk_starting">Starting…</string>
+    <string name="talk_paused">Paused</string>
+    <string name="talk_greeting">I\'m here. Just start talking.</string>
+    <string name="talk_you_said">You said: %1$s</string>
+    <string name="talk_mute">Mute microphone</string>
+    <string name="talk_unmute">Unmute microphone</string>
+    <string name="talk_type_instead">Type instead</string>
+    <string name="talk_end">End</string>
+    <string name="talk_synthetic">Synthetic voice</string>
+    <string name="talk_close">Close</string>
+    <string name="talk_resume">Resume</string>
+    <string name="talk_tap_to_interrupt">Tap to interrupt</string>
+    <string name="talk_note_tap">This audio output does not cancel echo, so Mokun does not listen while it speaks. Tap the screen or use headphones to interrupt it.</string>
+    <string name="talk_note_send_failed">Your message could not be sent. Check the connection and try again.</string>
+    <string name="talk_pause_interrupted">Another app is using the audio. Talk goes on when it is done.</string>
+    <string name="talk_pause_route">The audio output changed. Resume when you are ready.</string>
+    <string name="talk_fail_recognizer">Speech recognition is not available on this phone.</string>
+    <string name="talk_fail_unexpected">Talk mode ended unexpectedly.</string>
+    <string name="talk_fail_audio">Talk mode ended because another app took the audio.</string>
+</resources>

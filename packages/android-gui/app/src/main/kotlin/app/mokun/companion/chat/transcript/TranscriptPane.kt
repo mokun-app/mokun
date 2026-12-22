@@ -1,5 +1,6 @@
 package app.mokun.companion.chat.transcript
 
+import app.mokun.companion.speech.rememberReadAloud
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.buildJsonObject
 import app.mokun.kit.policy.ChatFileLink
@@ -61,7 +62,9 @@ fun TranscriptPane(chat: ChatHandle, shell: ShellActions, modifier: Modifier = M
     val session = (chat.target as? ChatTarget.Chat)?.session
     val files = rememberChatFiles(connection, session?.id.orEmpty(), chat.target.repo != null)
     var file by remember(chat) { mutableStateOf<String?>(null) }
-    val callbacks = remember(context, chat, composer, files) {
+    val readAloud = rememberReadAloud()
+    DisposableEffect(chat) { onDispose { readAloud.stop() } }
+    val callbacks = remember(context, chat, composer, files, readAloud) {
         systemCallbacks(
             context,
             images = files.images,
@@ -73,6 +76,7 @@ fun TranscriptPane(chat: ChatHandle, shell: ShellActions, modifier: Modifier = M
                     shell.showBrowser()
                 }
             },
+            onSpeak = readAloud::speak,
             onEdit = composer::requestEdit,
             onContinue = {
                 scope.launch {
@@ -209,6 +213,7 @@ private fun systemCallbacks(
     fileBase: String,
     onOpenFile: (String) -> Unit,
     onOpenDevPage: (String) -> Unit,
+    onSpeak: (String, String) -> Unit,
     onEdit: (messageId: String, text: String) -> Unit,
     onContinue: () -> Unit,
     planCard: @Composable (ChatMessage) -> Unit,
@@ -222,6 +227,7 @@ private fun systemCallbacks(
         fileBase = fileBase,
         onOpenFile = onOpenFile,
         onOpenDevPage = onOpenDevPage,
+        onSpeak = onSpeak,
         onEdit = onEdit,
         onContinue = onContinue,
         planCard = planCard,

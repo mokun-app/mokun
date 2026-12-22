@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speech_dictate">音声入力</string>
+    <string name="speech_stop_dictation">音声入力を停止</string>
+    <string name="speech_mic_reason_title">マイクを許可しますか？</string>
+    <string name="speech_mic_reason_body">Mokun は、音声入力や会話をしている間だけ聞き取ります。音声はこの端末上で認識され、どこにも送信されません。</string>
+    <string name="speech_continue">続ける</string>
+    <string name="speech_mic_denied">マイクへのアクセスが拒否されています。設定で許可してください。</string>
+    <string name="speech_no_microphone">使用できるマイクがありません。</string>
+    <string name="speech_dictation_stopped">音声入力を停止しました。</string>
+    <string name="speech_no_recognizer">音声入力には、この端末上で動作する音声認識が必要ですが、インストールされていません。代わりに音声をサーバーへ送ることはありません。</string>
+    <string name="speech_language_missing">%1$s の音声認識モデルがありません。</string>
+    <string name="speech_download">ダウンロード</string>
+    <string name="speech_stop_reading">読み上げを停止</string>
+    <string name="speech_no_voice">この言語の音声はこの端末にインストールされていません。Mokun はネットワークなしで動作する音声だけを使います。</string>
+    <string name="speech_voice_failed">このメッセージを読み上げられませんでした。</string>
+    <string name="talk_speak">話す</string>
+    <string name="talk_speak_hint">Mokun と声で会話する</string>
+    <string name="talk_listening">聞いています</string>
+    <string name="talk_speaking">話しています</string>
+    <string name="talk_thinking">考え中</string>
+    <string name="talk_waiting_answer">回答を待っています</string>
+    <string name="talk_starting">起動中…</string>
+    <string name="talk_paused">一時停止中</string>
+    <string name="talk_greeting">準備できています。いつでも話しかけてください。</string>
+    <string name="talk_you_said">発言：%1$s</string>
+    <string name="talk_mute">マイクをミュート</string>
+    <string name="talk_unmute">マイクのミュートを解除</string>
+    <string name="talk_type_instead">代わりに入力</string>
+    <string name="talk_end">終了</string>
+    <string name="talk_synthetic">合成音声</string>
+    <string name="talk_close">閉じる</string>
+    <string name="talk_resume">再開</string>
+    <string name="talk_tap_to_interrupt">タップして中断</string>
+    <string name="talk_note_tap">この音声出力ではエコーを打ち消せないため、Mokun は話している間は聞き取りません。中断するには、画面をタップするかヘッドフォンを使ってください。</string>
+    <string name="talk_note_send_failed">メッセージを送信できませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="talk_pause_interrupted">別のアプリが音声を使用中です。終わると会話が再開します。</string>
+    <string name="talk_pause_route">音声出力が変わりました。準備ができたら再開してください。</string>
+    <string name="talk_fail_recognizer">この端末では音声認識を利用できません。</string>
+    <string name="talk_fail_unexpected">会話モードが予期せず終了しました。</string>
+    <string name="talk_fail_audio">別のアプリが音声を使用したため、会話モードを終了しました。</string>
+</resources>

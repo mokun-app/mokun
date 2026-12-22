@@ -109,6 +109,9 @@ internal class ComposerModel(
         if (text.isNotEmpty()) state.setText(ComposerTextMerge.restored(state.text(), text))
     }
 
+    /** The whole field text while words are being dictated into it. */
+    fun dictated(text: String) = state.setText(text)
+
     /** Send, or the edit of a message when one is open. */
     fun submit() {
         val plan = send.begin() ?: return
