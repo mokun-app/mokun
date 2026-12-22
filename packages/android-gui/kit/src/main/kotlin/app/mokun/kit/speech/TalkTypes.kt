@@ -46,6 +46,8 @@ public data class TalkState(
     val speakingIndex: Int = -1,
     /** The voice can be interrupted by speaking over it; otherwise by a tap. */
     val fullDuplex: Boolean = false,
+    /** The person cut the answer off and has not handed on new words yet. */
+    val interrupted: Boolean = false,
     val awaitingAsk: Boolean = false,
     val notes: Set<TalkNote> = emptySet(),
 ) {

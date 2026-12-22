@@ -167,6 +167,7 @@ class TalkMachineTest {
         handOver("what is the weather today")
         answer("It is sunny.", "Take a hat.")
         val effects = send(TalkEvent.Interrupt)
+        assertTrue(machine.state.interrupted)
         assertTrue(TalkEffect.StopSpeaking in effects)
         assertEquals(TalkPhase.Listening, phase())
     }

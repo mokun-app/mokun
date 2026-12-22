@@ -57,6 +57,7 @@ private class FakePlayer : ChunkPlayer {
     var stops = 0
     var released = false
     override var queuedSeconds = 0.0
+    override var level = 0f
 
     override fun enqueue(pcm: Pcm, speed: Float, onStarted: () -> Unit, onDone: () -> Unit) {
         queued += Queued(pcm, speed, onStarted, onDone)

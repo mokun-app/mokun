@@ -41,6 +41,9 @@ public interface ChunkPlayer {
     /** Seconds of sound queued and not yet played; synthesis waits on it to stay a little ahead. */
     public val queuedSeconds: Double
 
+    /** The loudness of what plays right now, 0..1; 0 in silence. Read from any thread. */
+    public val level: Float
+
     /** Queues [pcm] at [speed]; [onStarted] when its first sample plays, [onDone] when it was heard to its end. */
     public fun enqueue(pcm: Pcm, speed: Float, onStarted: () -> Unit, onDone: () -> Unit)
 

@@ -4,6 +4,7 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.media.PlaybackParams
+import app.mokun.kit.speech.AudioLevel
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.roundToLong
@@ -42,6 +43,9 @@ public class AudioTrackPlayer(private val use: VoiceUse) : ChunkPlayer {
     @Volatile private var closed = false
 
     @Volatile private var live: AudioTrack? = null
+
+    @Volatile override var level: Float = 0f
+        private set
     private val thread = Thread(::run, "mokun-voice-out").apply { isDaemon = true }
 
     override val queuedSeconds: Double get() = queuedMs.get() / MS_PER_SECOND
@@ -155,9 +159,20 @@ public class AudioTrackPlayer(private val use: VoiceUse) : ChunkPlayer {
         return before + samples.size
     }
 
+    /** Tells what the playback position has passed, and measures what it is on. */
     private fun report(track: AudioTrack?, written: ArrayDeque<Written>) {
         if (track == null || written.isEmpty()) return
         val head = track.playbackHeadPosition.toLong() and UINT_MASK
+        tell(head, written)
+        level = written.firstOrNull()?.let { loudness(it, head) } ?: 0f
+    }
+
+    private fun loudness(playing: Written, head: Long): Float {
+        val pcm = playing.item.pcm
+        return AudioLevel.ofFloat(pcm.samples, (head - playing.startFrame).toInt(), pcm.sampleRate / LEVEL_WINDOWS_PER_SECOND)
+    }
+
+    private fun tell(head: Long, written: ArrayDeque<Written>) {
         while (written.isNotEmpty()) {
             val first = written.first()
             if (!first.started && head >= first.startFrame) {
@@ -179,6 +194,7 @@ public class AudioTrackPlayer(private val use: VoiceUse) : ChunkPlayer {
     }
 
     private fun silence(track: AudioTrack) {
+        level = 0f
         try {
             track.pause()
             track.flush()
@@ -191,6 +207,12 @@ public class AudioTrackPlayer(private val use: VoiceUse) : ChunkPlayer {
 
     private companion object {
         const val MS_PER_SECOND = 1000.0
+
+        /**
+         * Loudness is measured over a twentieth of a second: a syllable, not a single wave.
+         * @provenance design
+         */
+        const val LEVEL_WINDOWS_PER_SECOND = 20
 
         /** The playback position is an unsigned 32-bit count of frames. */
         const val UINT_MASK = 0xFFFFFFFFL

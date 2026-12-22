@@ -46,7 +46,7 @@ class TalkSurfaceTest {
     private fun show(state: TalkState, taps: Taps = Taps(), dark: Boolean = false, fontScale: Float = 1f) {
         compose.setContent {
             ThemedForTest(dark, fontScale) {
-                TalkSurface(state, 0.4f, { taps.log += "interrupt" }, { taps.log += "resume" }, { taps.log += "mute" }, { taps.log += "end" })
+                TalkSurface(state, { 0.4f }, { taps.log += "interrupt" }, { taps.log += "resume" }, { taps.log += "mute" }, { taps.log += "end" })
             }
         }
     }

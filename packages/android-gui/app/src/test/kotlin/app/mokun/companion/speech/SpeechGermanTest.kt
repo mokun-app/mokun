@@ -32,7 +32,7 @@ class SpeechGermanTest {
     @Test
     fun `talk mode speaks German`() {
         compose.setContent {
-            ThemedForTest { TalkSurface(TalkState(phase = TalkPhase.Listening), 0.2f, {}, {}, {}, {}) }
+            ThemedForTest { TalkSurface(TalkState(phase = TalkPhase.Listening), { 0.2f }, {}, {}, {}, {}) }
         }
         compose.onNodeWithText("Hört zu").assertIsDisplayed()
         compose.onNodeWithContentDescription("Mikrofon stummschalten").assertIsDisplayed()

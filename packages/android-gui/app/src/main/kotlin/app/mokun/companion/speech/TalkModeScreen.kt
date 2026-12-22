@@ -81,14 +81,13 @@ fun TalkModeScreen(chat: ChatHandle, shell: ShellActions, onClose: () -> Unit) {
     }
     val live = session
     val state by (live?.state ?: remember { MutableStateFlow(TalkState()) }).collectAsState()
-    val level by (live?.level ?: remember { MutableStateFlow(0f) }).collectAsState()
     val shown = refused?.let { TalkState(phase = TalkPhase.Failed, failure = it) } ?: state
     val end = { if (live == null || shown.isOver) onClose() else live.dispatch(TalkEvent.End) }
     TalkLifecycle(live, shown, shell.currentSessionId == sessionId, onClose)
     BackHandler(onBack = end)
     VoicePromptHost(hub, onCancelDownload = end)
     TalkSurface(
-        shown, level,
+        shown, { live?.level },
         onInterrupt = { live?.dispatch(TalkEvent.Interrupt) },
         onResume = { live?.dispatch(TalkEvent.Resume) },
         onMute = { live?.dispatch(TalkEvent.ToggleMute) },
@@ -100,7 +99,7 @@ fun TalkModeScreen(chat: ChatHandle, shell: ShellActions, onClose: () -> Unit) {
 @Composable
 internal fun TalkSurface(
     state: TalkState,
-    level: Float,
+    level: () -> Float?,
     onInterrupt: () -> Unit,
     onResume: () -> Unit,
     onMute: () -> Unit,

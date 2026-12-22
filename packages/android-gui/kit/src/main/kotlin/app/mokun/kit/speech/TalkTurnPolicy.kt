@@ -157,6 +157,16 @@ public object AudioLevel {
         return normalized(Math.sqrt(sum / count).toFloat())
     }
 
+    /** The same for [count] float samples from [from] on, as far as there are any. */
+    public fun ofFloat(samples: FloatArray, from: Int, count: Int): Float {
+        val start = from.coerceIn(0, samples.size)
+        val end = (start + count).coerceIn(start, samples.size)
+        if (end == start) return 0f
+        var sum = 0.0
+        for (i in start until end) sum += samples[i].toDouble() * samples[i]
+        return normalized(Math.sqrt(sum / (end - start)).toFloat())
+    }
+
     public fun normalized(rms: Float): Float {
         if (!rms.isFinite() || rms <= 0f) return 0f
         val decibels = 20f * Math.log10(rms.toDouble()).toFloat()

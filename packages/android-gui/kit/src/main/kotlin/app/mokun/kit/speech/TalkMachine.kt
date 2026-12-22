@@ -151,7 +151,7 @@ public class TalkMachine(private val newId: () -> String) {
     private fun stopAnswer(effects: MutableList<TalkEffect>) {
         effects += TalkEffect.StopSpeaking
         dropAnswer = true
-        update { copy(speakingIndex = -1, heard = answer.size) }
+        update { copy(speakingIndex = -1, heard = answer.size, interrupted = true) }
         setPhase(TalkPhase.Listening, effects)
     }
 
@@ -195,7 +195,7 @@ public class TalkMachine(private val newId: () -> String) {
             if (state.phase == TalkPhase.Speaking) effects += TalkEffect.StopSpeaking
             answerFinished = false
             dropAnswer = false
-            update { copy(lastUserText = text, answer = emptyList(), heard = 0, speakingIndex = -1, notes = notes - TalkNote.SendFailed) }
+            update { copy(lastUserText = text, answer = emptyList(), heard = 0, speakingIndex = -1, interrupted = false, notes = notes - TalkNote.SendFailed) }
             effects += TalkEffect.Send(text, newId())
             setPhase(TalkPhase.Thinking, effects)
         }

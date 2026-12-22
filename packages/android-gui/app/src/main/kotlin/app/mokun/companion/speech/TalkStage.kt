@@ -32,17 +32,18 @@ import app.mokun.design.theme.MokunTheme
 import app.mokun.design.tokens.Space
 import app.mokun.design.tokens.TypeSize
 import app.mokun.kit.speech.PauseReason
+import app.mokun.kit.speech.TalkBeingPhase
 import app.mokun.kit.speech.TalkNote
 import app.mokun.kit.speech.TalkPhase
 import app.mokun.kit.speech.TalkState
 import app.mokun.kit.speech.TalkTurnPolicy
 
-/** An answer this long (Latin-equivalent) is read as lyrics, with the orb made smaller. */
+/** An answer this long (Latin-equivalent) is read as lyrics, with the being made smaller. */
 private const val LONG_ANSWER_LENGTH = 120
 
-/** The stage: the orb, what it is doing, the person's last words, the answer as it is said, standing notes. */
+/** The stage: the being, what it is doing, the person's last words, the answer as it is said, standing notes. */
 @Composable
-internal fun TalkStage(state: TalkState, level: Float, onInterrupt: () -> Unit, onResume: () -> Unit, modifier: Modifier = Modifier) {
+internal fun TalkStage(state: TalkState, level: () -> Float?, onInterrupt: () -> Unit, onResume: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MokunTheme.colors
     val compact = TalkTurnPolicy.latinEquivalentLength(state.answer.joinToString(" ")) > LONG_ANSWER_LENGTH
     val canTap = state.phase == TalkPhase.Speaking
@@ -56,7 +57,7 @@ internal fun TalkStage(state: TalkState, level: Float, onInterrupt: () -> Unit, 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = if (state.answer.isEmpty()) Arrangement.Center else Arrangement.Top,
     ) {
-        TalkOrb(state.phase, level, if (compact) 110.dp else 180.dp)
+        TalkBeing(TalkBeingPhase.of(state), level, if (compact) 110.dp else 180.dp)
         val label = phaseLabel(state)
         Text(
             label,

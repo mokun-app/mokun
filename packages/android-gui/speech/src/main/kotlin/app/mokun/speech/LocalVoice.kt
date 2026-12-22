@@ -36,6 +36,8 @@ public class LocalVoice(
     private var cancel = CancelFlag()
     private var epoch = 0
 
+    override val level: Float? get() = if (fallbackRuns.isEmpty()) player.level else null
+
     override var sink: VoiceSink? = null
         set(value) {
             field = value

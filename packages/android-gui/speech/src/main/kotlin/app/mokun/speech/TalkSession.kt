@@ -6,6 +6,7 @@ import app.mokun.kit.speech.TalkEffect
 import app.mokun.kit.speech.TalkEvent
 import app.mokun.kit.speech.TalkFailure
 import app.mokun.kit.speech.TalkMachine
+import app.mokun.kit.speech.TalkPhase
 import app.mokun.kit.speech.TalkState
 import app.mokun.kit.speech.TalkTimer
 import java.util.UUID
@@ -44,7 +45,7 @@ public class TalkSession(
 ) {
     private val machine = TalkMachine(newId)
     private val _state = MutableStateFlow(machine.state)
-    private val _level = MutableStateFlow(0f)
+    private var microphoneLevel = 0f
     private val timers = mutableMapOf<TalkTimer, Job>()
     private val queue = ArrayDeque<TalkEvent>()
     private var draining = false
@@ -57,8 +58,8 @@ public class TalkSession(
 
     public val state: StateFlow<TalkState> = _state
 
-    /** The microphone's loudness, 0..1, for the being. */
-    public val level: StateFlow<Float> = _level
+    /** What the being moves to, 0..1: the answer's voice while it speaks (null when that voice cannot tell), else the microphone. */
+    public val level: Float? get() = if (_state.value.phase == TalkPhase.Speaking) voice.level else microphoneLevel
 
     public fun start() {
         if (started) return
@@ -138,7 +139,7 @@ public class TalkSession(
         listening.release()
         voice.shutdown()
         audio.release()
-        _level.value = 0f
+        microphoneLevel = 0f
     }
 
     /** The microphone is open now, so the canceller is a fact; a different one than told changes who may interrupt. */
@@ -155,7 +156,7 @@ public class TalkSession(
             is ListeningEvent.Partial -> dispatch(TalkEvent.Heard(session, event.text, isFinal = false, atMs = clock()))
             is ListeningEvent.Final -> dispatch(TalkEvent.Heard(session, event.text, isFinal = true, atMs = clock()))
             is ListeningEvent.Level -> {
-                _level.value = event.value
+                microphoneLevel = event.value
                 dispatch(TalkEvent.Level(event.value, clock()))
             }
             is ListeningEvent.Ended -> dispatch(ended(session, event.reason))

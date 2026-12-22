@@ -108,6 +108,9 @@ public interface VoiceSink {
 public interface VoiceEngine {
     public var sink: VoiceSink?
 
+    /** The loudness of what is being said, 0..1; null when this voice cannot tell. */
+    public val level: Float? get() = null
+
     /** Queues [sentences] after what is already queued; [firstIndex] numbers the first one. */
     public fun speak(run: Int, firstIndex: Int, sentences: List<String>, languageTag: String?)
 
