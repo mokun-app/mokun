@@ -30,6 +30,7 @@ import {
   ResolutionContext,
 } from '../types';
 import { stripCommentsForRegex } from '../strip-comments';
+import { trimEnds } from '../../utils';
 
 // ---------------------------------------------------------------------------
 // Public surface — see comment at top of file. This file owns four NestJS
@@ -502,7 +503,7 @@ function parseGraphqlName(args: string, handler: string | null): string {
 /** Join a controller prefix and method path into a single normalised `/path`. */
 function joinHttpPath(prefix: string, sub: string): string {
   const parts = [prefix, sub]
-    .map((p) => p.trim().replace(/^\/+|\/+$/g, ''))
+    .map((p) => trimEnds(p.trim(), '/'))
     .filter((p) => p.length > 0);
   return '/' + parts.join('/');
 }

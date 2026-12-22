@@ -12,6 +12,7 @@ import { withoutTypeArguments } from '../src/resolution/name-matcher';
 import { drupalResolver } from '../src/resolution/frameworks/drupal';
 import { vaporResolver } from '../src/resolution/frameworks/swift';
 import { extractSearchTerms } from '../src/search/query-utils';
+import { trimTrailing } from '../src/utils';
 
 /** Generous bound for a linear scan of the inputs below, even on a slow CI runner. */
 const LINEAR_BUDGET_MS = 1000;
@@ -142,6 +143,21 @@ describe('extractSearchTerms compounds', () => {
 
   it('is linear on a long run of humps', () => {
     const { ms } = timed(() => extractSearchTerms(`${'Aa'.repeat(50_000)}_`));
+    expect(ms).toBeLessThan(LINEAR_BUDGET_MS);
+  });
+});
+
+describe('trimTrailing', () => {
+  it('drops only the run that ends the text', () => {
+    expect(trimTrailing('a\n\n', '\n')).toBe('a');
+    expect(trimTrailing('play:with:', ':')).toBe('play:with');
+    expect(trimTrailing('a:b', ':')).toBe('a:b');
+  });
+
+  it('is linear on a long run that does not end the text', () => {
+    const text = `${'\n'.repeat(400_000)}x`;
+    const { value, ms } = timed(() => trimTrailing(text, '\n'));
+    expect(value).toBe(text);
     expect(ms).toBeLessThan(LINEAR_BUDGET_MS);
   });
 });

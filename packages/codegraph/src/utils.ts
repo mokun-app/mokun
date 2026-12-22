@@ -197,6 +197,25 @@ export function safeJsonParse<T>(value: string, fallback: T): T {
 }
 
 /**
+ * `text` without its trailing run of characters from `chars`. `/\n+$/` restarts
+ * at every character of a run that does not end the text and scans the run
+ * again, so a long run is quadratic; lint refuses such a regex.
+ */
+export function trimTrailing(text: string, chars: string): string {
+  let end = text.length;
+  while (end > 0 && chars.includes(text[end - 1]!)) end--;
+  return text.slice(0, end);
+}
+
+/** `text` without the runs of characters from `chars` at both ends (see `trimTrailing`). */
+export function trimEnds(text: string, chars: string): string {
+  let start = 0;
+  const trimmed = trimTrailing(text, chars);
+  while (start < trimmed.length && chars.includes(trimmed[start]!)) start++;
+  return trimmed.slice(start);
+}
+
+/**
  * Clamp a numeric value to a range.
  * Used to enforce sane limits on MCP tool inputs.
  */

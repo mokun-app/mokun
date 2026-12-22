@@ -7,7 +7,7 @@
 import { Node } from '../../types';
 import { FrameworkResolver, UnresolvedRef, ResolvedRef, ResolutionContext } from '../types';
 import { stripCommentsForRegex } from '../strip-comments';
-import { CONFIG_KEY_NODE_PREFIX } from '../../utils';
+import { CONFIG_KEY_NODE_PREFIX, trimEnds } from '../../utils';
 
 export const springResolver: FrameworkResolver = {
   name: 'spring',
@@ -505,7 +505,7 @@ function parseMappingPath(args: string): string {
 
 /** Join a class-level prefix and a method sub-path into one normalized `/path`. */
 function joinPath(prefix: string, sub: string): string {
-  const parts = [prefix, sub].map((p) => p.replace(/^\/+|\/+$/g, '')).filter(Boolean);
+  const parts = [prefix, sub].map((p) => trimEnds(p, '/')).filter(Boolean);
   return '/' + parts.join('/');
 }
 

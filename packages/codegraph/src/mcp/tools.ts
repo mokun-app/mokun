@@ -26,7 +26,7 @@ import {
   existsSync,
   readFileSync,
 } from 'fs';
-import { clamp, isConfigKeyNode, validatePathWithinRoot, validateProjectPath } from '../utils';
+import { clamp, isConfigKeyNode, trimTrailing, validatePathWithinRoot, validateProjectPath } from '../utils';
 import { isGeneratedFile } from '../extraction/generated-detection';
 import { resolve as resolvePath } from 'path';
 
@@ -2185,7 +2185,7 @@ export class ToolHandler {
         ? Math.min(Math.max(0, budget.maxOutputChars - totalChars - 200), Math.round(budget.maxCharsPerFile * 1.5))
         : budget.maxCharsPerFile * 3;
       if (fileLines.length <= WHOLE_FILE_MAX_LINES && fileContent.length <= WHOLE_FILE_MAX_CHARS) {
-        const body = fileContent.replace(/\n+$/, '');
+        const body = trimTrailing(fileContent, '\n');
         let wholeSection = exploreLineNumbersEnabled() ? numberSourceLines(body, 1) : body;
         const uniqSymbols = [...new Set(
           group.nodes
@@ -2792,11 +2792,13 @@ export class ToolHandler {
     // "/", "./" or "\". Normalize all of those before matching so the agent
     // gets results instead of falling back to Read/Glob (see #426).
     const normalizedFilter = pathFilter
-      ? pathFilter
-          .replace(/\\/g, '/')
-          .replace(/^(?:\.?\/+)+/, '')
-          .replace(/^\.$/, '')
-          .replace(/\/+$/, '')
+      ? trimTrailing(
+          pathFilter
+            .replace(/\\/g, '/')
+            .replace(/^(?:\.?\/+)+/, '')
+            .replace(/^\.$/, ''),
+          '/',
+        )
       : '';
     let files = normalizedFilter
       ? allFiles.filter(f => f.path === normalizedFilter || f.path.startsWith(normalizedFilter + '/'))

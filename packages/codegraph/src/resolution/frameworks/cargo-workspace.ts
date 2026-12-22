@@ -170,10 +170,9 @@ function expandGlobMember(member: string, context: ResolutionContext): string[] 
   if (!context.listDirectories) return [];
 
   const firstGlobIdx = member.search(GLOB_CHARS);
-  const staticPrefix = member
-    .slice(0, firstGlobIdx)
-    .replace(/[^/]*$/, '')
-    .replace(/\/$/, '');
+  // Everything before the last `/` ahead of the first glob character.
+  const beforeGlob = member.slice(0, firstGlobIdx);
+  const staticPrefix = beforeGlob.slice(0, Math.max(0, beforeGlob.lastIndexOf('/')));
 
   const matcher = picomatch(member, { dot: false });
   const matches: string[] = [];

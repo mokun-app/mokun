@@ -7,6 +7,7 @@
 import { Node } from '../../types';
 import { FrameworkResolver, UnresolvedRef, ResolvedRef, ResolutionContext } from '../types';
 import { stripCommentsForRegex } from '../strip-comments';
+import { trimEnds } from '../../utils';
 
 export const aspnetResolver: FrameworkResolver = {
   name: 'aspnet',
@@ -227,7 +228,7 @@ export const aspnetResolver: FrameworkResolver = {
 
 /** Join a class-level [Route] prefix and an action's path into one normalized `/path`. */
 function joinCsPath(prefix: string, sub: string): string {
-  const parts = [prefix, sub].map((p) => p.replace(/^\/+|\/+$/g, '')).filter(Boolean);
+  const parts = [prefix, sub].map((p) => trimEnds(p, '/')).filter(Boolean);
   return '/' + parts.join('/');
 }
 

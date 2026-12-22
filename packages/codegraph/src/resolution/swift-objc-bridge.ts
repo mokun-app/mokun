@@ -34,6 +34,8 @@
  * `['play']` — the resolver looks up Swift methods named `play`.
  */
 
+import { trimTrailing } from '../utils';
+
 /**
  * Capitalize the first character of a string. Used for the "With"-prefix
  * form on the first selector keyword when the Swift declaration has an
@@ -197,7 +199,7 @@ export function swiftBaseNamesForObjcSelector(selector: string): string[] {
   if (!selector) return [];
 
   // Strip trailing colons and split into keywords.
-  const keywords = selector.replace(/:+$/g, '').split(':');
+  const keywords = trimTrailing(selector, ':').split(':');
   const firstKeyword = keywords[0];
   if (!firstKeyword) return [];
 
