@@ -1,5 +1,6 @@
 package app.mokun.speech
 
+import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
@@ -28,6 +29,7 @@ internal class MicCapture(private val onLevel: (Float) -> Unit) {
     val cancellerOn: Boolean get() = echo?.enabled == true
 
     /** Starts reading; false when the microphone cannot be opened (no permission, taken by a call). */
+    @SuppressLint("MissingPermission") // The app asks for the microphone; a refusal lands in the catch below.
     fun open(): Boolean {
         if (record != null) return true
         val bytes = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
