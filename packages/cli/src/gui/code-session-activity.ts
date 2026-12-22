@@ -94,7 +94,7 @@ export function startCodeActivityPublisher(
 const WATCH_COALESCE_MS = 100;
 
 export interface CodeActivityFeedOptions {
-  /** The Mac's "Allow code chats from the iPhone", read at every call. */
+  /** The Mac's "Allow code chats from your phone", read at every call. */
   allow: () => boolean;
   read?: () => CodeLeaseActivity[];
   /** Directories whose changes mean a lease or the switch changed; none: only the timer re-reads. */

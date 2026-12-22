@@ -298,7 +298,7 @@ export interface IpcSessionMethods {
   /**
    * The code projects the phone may open (companion runtime): a name, the stable
    * `projectId` its `/code/<projectId>/` base path carries, and whether the Mac's code
-   * runtime for it is up. Never a path. `enabled` is the Mac's "Allow code chats from the iPhone".
+   * runtime for it is up. Never a path. `enabled` is the Mac's "Allow code chats from your phone".
    */
   listCodeProjects: {
     params: undefined;
@@ -307,7 +307,7 @@ export interface IpcSessionMethods {
   /**
    * Ask the Mac to start the code runtime of a code project (companion runtime, chat surface
    * only). `live`: its runtime is up; `waking`: the request waits for the Mac app (poll
-   * `listCodeProjects` for `live`); `disabled`: "Allow code chats from the iPhone" is off;
+   * `listCodeProjects` for `live`); `disabled`: "Allow code chats from your phone" is off;
    * `unknown`: not a project `listCodeProjects` lists.
    */
   wakeCodeProject: {

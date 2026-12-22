@@ -266,7 +266,17 @@ export const SETTINGS_NAV: readonly SettingsCategoryEntry[] = [
     label: uiText("settings.categories.companion.label"),
     description: uiText("settings.categories.companion.description"),
     glyph: "device-mobile",
-    searchTerms: ["ios", "companion", "iphone", "qr", "pairing", "port", "token"]
+    searchTerms: [
+      "ios",
+      "android",
+      "companion",
+      "iphone",
+      "phone",
+      "qr",
+      "pairing",
+      "port",
+      "token"
+    ]
   },
   {
     id: "keyboard",

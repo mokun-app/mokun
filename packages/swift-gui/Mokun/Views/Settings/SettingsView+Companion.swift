@@ -4,11 +4,11 @@ import CoreImage.CIFilterBuiltins
 import UniformTypeIdentifiers
 
 extension SettingsView {
-    // MARK: - iOS Companion
+    // MARK: - Companion app
 
     @ViewBuilder
     var companionSection: some View {
-        settingsSection(String(localized: "iOS Companion")) {
+        settingsSection(String(localized: "Companion app")) {
             Toggle(SettingsRowLabel.allowCompanion.title, isOn: $companionEnabled)
                 .onChange(of: companionEnabled) { _, enabled in
                     Task { @MainActor in
@@ -25,7 +25,7 @@ extension SettingsView {
                     title: String(localized: "Allow connections from other devices"),
                     detail: companionAllowNetwork
                         ? String(localized: "The companion listens on all interfaces. Keep the port reachable only on your trusted network — never port-forward it to the internet. Model & API keys stay on this Mac.")
-                        : String(localized: "The companion only accepts connections from this Mac. Allow connections from other devices to pair your iPhone."),
+                        : String(localized: "The companion only accepts connections from this Mac. Allow connections from other devices to pair your phone."),
                     isOn: $companionAllowNetwork
                 )
                 .onChange(of: companionAllowNetwork) { _, _ in
@@ -35,8 +35,8 @@ extension SettingsView {
                 }
 
                 SettingsToggleRow(
-                    title: String(localized: "Allow code chats from the iPhone"),
-                    detail: String(localized: "Your iPhone can open, continue and start code chats in your repositories. When it asks, Mokun starts that project on this Mac."),
+                    title: String(localized: "Allow code chats from your phone"),
+                    detail: String(localized: "Your phone can open, continue and start code chats in your repositories. When it asks, Mokun starts that project on this Mac."),
                     isOn: Binding(
                         get: { runtimeManager.companionAllowCodeChats },
                         set: { allow in
@@ -101,7 +101,7 @@ extension SettingsView {
         let allowNetwork = companionAllowNetwork
         CompanionLoaded(id: allowNetwork, interval: nil, load: { Self.companionEndpoints(allowNetwork: allowNetwork) }) { endpoints in
             if allowNetwork, let address = endpoints?.first?.address {
-                settingsSection(String(localized: "Pair your iPhone")) {
+                settingsSection(String(localized: "Pair your phone")) {
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         let offer = runtimeManager.companionPairing
                         let remaining = offer.map { $0.expiresAt.timeIntervalSince(context.date) } ?? 0

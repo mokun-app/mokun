@@ -258,7 +258,7 @@ Categories appear in this order. Memory & search and Import data speak for the g
 | Language servers    | Detected language servers per language, one-click install for npm-based servers (exact versions from `packages/runtime/src/lsp/lsp-pin.json`, refreshed with `npm run lsp:update-pins`)                                                                                                          |
 | Import data         | Memories, chats and projects from ChatGPT, Claude and other assistants; every import made so far and its undo. On the Code tab it leads to the Chat tab                                                                                                                                          |
 | Backup              | Local backup (export, import merge / replace; optional password), **Share setup** (`.mokun-setup` export / import), settings file export / import                                                                                                                                                |
-| iOS Companion       | See [iOS Companion](#ios-companion)                                                                                                                                                                                                                                                              |
+| Companion app       | See [Companion app](#companion-app)                                                                                                                                                                                                                                                              |
 | Keyboard            | Remappable shortcuts                                                                                                                                                                                                                                                                             |
 | Advanced            | Context (match the model's context size automatically, fixed size, room kept for the answer), Connection (timeout, retries), projects kept ready in the background, Save tokens (compact tool data), rebuild the project index, reset; harness counters and task budget under **For developers** |
 
@@ -520,19 +520,19 @@ Every move between surfaces (Open in Design, **In a chat project…**, **Have it
 
 ---
 
-## iOS Companion
+## Companion app
 
-Settings → **iOS Companion** starts a second runtime that the iPhone app connects to.
+Settings → **Companion app** starts a second runtime that the iPhone app connects to.
 
 - The card shows the status, the Mac's LAN / network addresses, a one-time pairing QR code, the paired devices with **Revoke**, and recent connections
 - Default port **8790** (editable while stopped); HTTPS with a pinned certificate and a per-device token on every request
 - **Allow connections from other devices** widens the listener from `127.0.0.1` to all interfaces — required to pair a phone (changing it restarts the companion)
-- **Allow code chats from the iPhone** lets the phone open and write in your repos' code chats (on by default)
+- **Allow code chats from your phone** lets the phone open and write in your repos' code chats (on by default)
 - Quitting the Mac app stops the companion; the toggle brings it back on the next launch
 
 The phone lists your designs (drawer → **Designs**) to look at and comment on: pick a page or variant, pinch to zoom, swipe through a deck's slides, and send a comment about the whole page to Mokun. Changing or sharing a design stays on the computer.
 
-Full walkthrough and threat model: [iOS Companion setup](ios-companion-setup.md). iOS project: `packages/ios-gui/`.
+Full walkthrough and threat model: [Companion app setup](ios-companion-setup.md). iOS project: `packages/ios-gui/`.
 
 ---
 

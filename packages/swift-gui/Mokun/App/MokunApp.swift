@@ -234,7 +234,7 @@ struct MokunApp: App {
                         }
                     }
 
-                    // Honor a persisted "Allow iOS companion" toggle across app
+                    // Honor a persisted "Allow companion app" toggle across app
                     // restarts — the phone expects the Mac to come back on its own.
                     if UserDefaults.standard.bool(forKey: MokunDefaultsKey.companionEnabled) {
                         Task { @MainActor in

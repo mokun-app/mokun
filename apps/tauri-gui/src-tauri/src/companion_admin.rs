@@ -150,7 +150,7 @@ pub async fn list_devices(target: &AdminTarget<'_>) -> Result<Vec<PairedDevice>,
         .map(|value| parse_devices(&value))
 }
 
-/// The "allow code chats from the iPhone" switch the companion runtime keeps.
+/// The "allow code chats from your phone" switch the companion runtime keeps.
 pub async fn allow_code_chats(target: &AdminTarget<'_>) -> Result<bool, String> {
     let value = call(target, "settings", None).await?;
     parse_allow_code_chats(&value)

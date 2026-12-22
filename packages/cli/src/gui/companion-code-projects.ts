@@ -2,7 +2,7 @@
 // What `listCodeProjects` answers on the phone's gateway: each repo that has code
 // conversations and still exists, most recently used first, by the id its `/code/<projectId>/` base path carries and its folder
 // name, with whether the Mac's code runtime for it is up. No path, no branch. Nothing
-// at all while the Mac's "Allow code chats from the iPhone" switch is off. `wakeCodeProject`
+// at all while the Mac's "Allow code chats from your phone" switch is off. `wakeCodeProject`
 // asks the Mac app, through the companion access store's wake queue, to start a project's
 // runtime: only the Mac's admin route reads the repo root queued with it.
 import { existsSync } from "node:fs";

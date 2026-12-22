@@ -13,6 +13,6 @@
     <string name="welcome_scan">ペアリングコードをスキャン</string>
     <string name="welcome_type_link">リンクを入力</string>
     <string name="hosts_default_name">自分の %1$s</string>
-    <string name="hosts_footer_enable">Mokun はコンピュータの Mokun アプリに接続します。先にそちらでコンパニオン接続をオンにしてください。</string>
+    <string name="hosts_footer_enable">Mokun Companion はコンピュータの Mokun アプリに接続します。コンピュータ側で有効にしてください：Mokun → 設定 → コンパニオンアプリ。</string>
     <string name="hosts_footer_remove">コンピュータを長押しすると、名前の変更、再ペアリング、削除ができます。ペアリングキーはこのスマートフォンのキーストアに保存されます。</string>
 </resources>

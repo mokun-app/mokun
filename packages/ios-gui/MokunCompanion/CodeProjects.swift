@@ -9,7 +9,7 @@ struct CodeProject: Equatable, Hashable, Identifiable {
     var id: String { projectId }
 }
 
-/// The `listCodeProjects` answer. `enabled` is the Mac's "Allow code chats from the iPhone" switch.
+/// The `listCodeProjects` answer. `enabled` is the Mac's "Allow code chats from your phone" switch.
 struct CodeProjectsReply: Equatable {
     var enabled = false
     var projects: [CodeProject] = []

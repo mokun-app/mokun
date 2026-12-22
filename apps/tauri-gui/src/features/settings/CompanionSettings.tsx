@@ -1,5 +1,5 @@
 /**
- * iOS Companion pane — Swift `companionSection` (`SettingsView+Companion.swift`).
+ * Companion app pane — Swift `companionSection` (`SettingsView+Companion.swift`).
  * The listener is the runtime's own `gui run --companion` process (pinned TLS,
  * per-device tokens, one-time pairing codes, per-address lockout); the native
  * shell starts/stops it and relays the pairing offer, the device list and

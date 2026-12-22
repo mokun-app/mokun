@@ -20,7 +20,7 @@ This hub is the **product + contributor** entry point. Engineering trackers and 
 | [MCP Integration](MCP-Integration.md)           | Connecting MCP servers (stdio / streamable-http, OAuth, MCP Apps)              |
 | [Mokun as an MCP server](Mokun-MCP-Server.md)   | `mokun mcp` — expose chats, memory and task runs to other agents               |
 | [Skill System](Skill-System.md)                 | `SKILL.md` packages, Claude Code plugins, installs, setup bundles              |
-| [iOS Companion setup](ios-companion-setup.md)   | Phone client for the runtime on your computer                                  |
+| [Companion app setup](ios-companion-setup.md)   | Phone client for the runtime on your computer                                  |
 
 ## Contributor guides
 
@@ -56,6 +56,6 @@ This hub is the **product + contributor** entry point. Engineering trackers and 
 - **Verification** — [auto-verify and Done checks](Verification-Harness.md)
 - **Memory** — [hybrid retrieval and on-device embeddings](Knowledge-Systems.md#memory)
 - **Backup** — [local export / import](GUI-Guide.md#backup)
-- **Trust model** — [README](../README.md#trust-model) · [Architecture security](Architecture.md#security-model) · [iOS Companion](ios-companion-setup.md)
+- **Trust model** — [README](../README.md#trust-model) · [Architecture security](Architecture.md#security-model) · [Companion app](ios-companion-setup.md)
 - **Build** — [running the macOS app](Development.md#running-the-macos-app) · [Tauri client](Development.md#linux--windows-client-tauri)
 - **Release** — [releasing](Releasing.md) · [release checklist](Development.md#release-checklist)

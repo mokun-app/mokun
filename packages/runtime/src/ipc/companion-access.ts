@@ -45,7 +45,7 @@ export interface CompanionAccess {
   createPairing(): { code: string; expiresAt: number };
   listDevices(): CompanionDevice[];
   revokeDevice(id: string): boolean;
-  /** The Mac's "Allow code chats from the iPhone": read per request, so a toggle is live. Default on. */
+  /** The Mac's "Allow code chats from your phone": read per request, so a toggle is live. Default on. */
   allowCodeChats(): boolean;
   setAllowCodeChats(allow: boolean): void;
   /** Runtimes the phone needs started; the Mac app drains it through `GET /api/companion/wake`. */

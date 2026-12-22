@@ -120,7 +120,7 @@ struct CodeSurfaceStateView: View {
         case .disabled:
             CompanionEmptyState(
                 title: Text("Code chats are turned off"), systemImage: "chevron.left.forwardslash.chevron.right",
-                message: Text("Turn on “Allow code chats from the iPhone” in Settings › iOS Companion on your \(kind.name).")
+                message: Text("Turn on “Allow code chats from your phone” in Settings › Companion app on your \(kind.name).")
             )
         case .couldNotStart:
             CompanionEmptyState(

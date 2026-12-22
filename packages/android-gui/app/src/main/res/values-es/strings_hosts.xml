@@ -13,6 +13,6 @@
     <string name="welcome_scan">Escanear código de vinculación</string>
     <string name="welcome_type_link">Escribir el enlace</string>
     <string name="hosts_default_name">Mi %1$s</string>
-    <string name="hosts_footer_enable">Mokun se conecta con la app Mokun de tu equipo. Activa allí primero la conexión del companion.</string>
+    <string name="hosts_footer_enable">Mokun Companion se conecta a la app Mokun de tu equipo. Actívalo allí: Mokun → Ajustes → App complementaria.</string>
     <string name="hosts_footer_remove">Mantén pulsado un equipo para renombrarlo, vincularlo de nuevo o quitarlo. La clave de vinculación se queda en el almacén de claves de este teléfono.</string>
 </resources>

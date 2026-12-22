@@ -200,7 +200,7 @@ describe("settings-categories", () => {
       "Language servers",
       "Import data",
       "Backup",
-      "iOS Companion",
+      "Companion app",
       "Keyboard",
       "Advanced"
     ]);

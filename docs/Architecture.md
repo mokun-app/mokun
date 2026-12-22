@@ -79,7 +79,7 @@ The native macOS application (SwiftUI, macOS Tahoe 26+, Apple Silicon / arm64 on
 
 ### `packages/ios-gui`
 
-Optional **Mokun Companion** iPhone client (iOS 26). Talks to a companion-mode runtime on the Mac; reaching it from the phone (LAN, Tailscale) is a network path the user sets up. See [iOS Companion setup](ios-companion-setup.md).
+Optional **Mokun Companion** iPhone client (iOS 26). Talks to a companion-mode runtime on the Mac; reaching it from the phone (LAN, Tailscale) is a network path the user sets up. See [Companion app setup](ios-companion-setup.md).
 
 ### `apps/tauri-gui`
 
@@ -138,7 +138,7 @@ Node.js child process  ←  packages/cli/src/gui-server.ts
 
 **Action robustness** (`ipc/ipc-http.ts`, `ipc/ipc-action-deadline.ts`): every action runs under an AbortSignal that fires when the client disconnects or the method's server deadline passes (110 s, under the clients' 120 s transport timeout; 10 s for control-lane methods) — the answer is then a structured 504 "outcome unknown", and the router never dispatches an action whose caller already gave up (`throwIfIpcActionAborted` at a long action's point of no return). Control-lane methods (`contracts/ipc-control-lane-methods.json`: cancel, resolvePermission, resolveUserInput, steerComposerQueue, clearComposerQueue) ride a separate `URLSession` connection pool on the Mac and the iOS companion, so a Stop or an approval never queues behind slow actions; Tauri's reqwest pool has no per-host cap. `sendMessage` carries a client-minted `clientMessageId` (UUID); the conversation's `ComposerAdmissionLedger` (on its `AgentController`, bounded) answers a repeated id with the first admission (`duplicate: true`), so a client retry after a timeout never sends twice.
 
-The IPC port and auth token are printed to stdout by the CLI process. `RuntimeManager` reads them and passes them to `MokunAPIService`. **Mac GUI traffic stays on `127.0.0.1`.** The iOS companion runs as its own runtime process (`gui run --companion`, default port 8790) that binds `MOKUN_COMPANION_BIND` (default `127.0.0.1`) and authenticates with a stable companion token (`MOKUN_COMPANION_TOKEN` override) — see [iOS Companion setup](ios-companion-setup.md).
+The IPC port and auth token are printed to stdout by the CLI process. `RuntimeManager` reads them and passes them to `MokunAPIService`. **Mac GUI traffic stays on `127.0.0.1`.** The iOS companion runs as its own runtime process (`gui run --companion`, default port 8790) that binds `MOKUN_COMPANION_BIND` (default `127.0.0.1`) and authenticates with a stable companion token (`MOKUN_COMPANION_TOKEN` override) — see [Companion app setup](ios-companion-setup.md).
 
 ---
 
@@ -300,4 +300,4 @@ Between tool execution and the final response, Mokun enforces completion through
 | API keys           | Mac: macOS Keychain with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly`; MCP OAuth tokens sealed via the OS secret store; never written to disk in plaintext                                                            |
 | Process isolation  | Stdio MCP servers run as child processes with an allowlisted environment (`mcp-child-env.ts`); shell commands run in detached process groups                                                                            |
 
-Companion threat notes: [iOS Companion setup](ios-companion-setup.md). User-facing summary: [README Trust model](../README.md#trust-model).
+Companion threat notes: [Companion app setup](ios-companion-setup.md). User-facing summary: [README Trust model](../README.md#trust-model).

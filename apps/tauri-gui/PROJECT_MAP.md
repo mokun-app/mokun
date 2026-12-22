@@ -152,7 +152,7 @@ session semantics, tool presentation or workspace authorization.
   `WindowControls.tsx`, `AppMenu.tsx`, `application/app-menu-model.ts`
   (one command model for the macOS native menu and the one titlebar
   menu button on Windows/Linux, dispatched through `use-native-shell-wiring.ts`).
-- iOS Companion: `features/settings/CompanionSettings.tsx` →
+- Companion app: `features/settings/CompanionSettings.tsx` →
   `infrastructure/tauri/companion-bridge.ts` → `src-tauri/src/companion.rs`
   (second runtime in `gui run --companion` mode, loopback unless the user opts
   into network access).

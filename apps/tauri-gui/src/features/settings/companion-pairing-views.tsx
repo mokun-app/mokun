@@ -1,5 +1,5 @@
 /**
- * Pairing rows of the iOS Companion pane — Swift `companionCopyRow`,
+ * Pairing rows of the Companion app pane — Swift `companionCopyRow`,
  * `companionPairingSection`, `companionDevicesView` and
  * `companionConnectionsView` (`SettingsView+Companion.swift`). Display only:
  * values arrive from the native companion owner; the code, the devices and

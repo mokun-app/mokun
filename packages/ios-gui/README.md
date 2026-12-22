@@ -40,7 +40,7 @@ The phone keeps what it has seen so it reads without the Mac (`ChatCache.swift`,
 
 ## Connect
 
-Mac Settings → iOS Companion → enable, allow other devices, then scan the one-time pairing QR in the app's "Add Mac" sheet (or paste its link). The QR carries the Mac's certificate fingerprint; every connection (HTTP, WebSocket, artifact web views) pins it in `CertificatePinning.swift`, no CA is trusted. `Info.plist` carries one ATS exception, for `ts.net`: ATS lets the self-signed certificate through on private addresses only, so a Mac reached over Tailscale is reached by its MagicDNS name (the pin still decides). A Mac saved by an older build shows "Pair again".
+Mac Settings → Companion app → enable, allow other devices, then scan the one-time pairing QR in the app's "Add Mac" sheet (or paste its link). The QR carries the Mac's certificate fingerprint; every connection (HTTP, WebSocket, artifact web views) pins it in `CertificatePinning.swift`, no CA is trusted. `Info.plist` carries one ATS exception, for `ts.net`: ATS lets the self-signed certificate through on private addresses only, so a Mac reached over Tailscale is reached by its MagicDNS name (the pin still decides). A Mac saved by an older build shows "Pair again".
 
 ## Contract
 

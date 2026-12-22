@@ -401,8 +401,8 @@ ${RIGHTS}
           Die Daten bleiben auf Ihrem Gerät, bis Sie sie löschen. Zum Löschen entfernen Sie Chats und
           Projekte in der App, löschen den Datenordner aus Abschnitt 2 oder deinstallieren die App und
           entfernen den Ordner. Schlüssel entfernen Sie in den Einstellungen (und im Schlüsselbund bzw.
-          Anmeldedatenspeicher). Gekoppelte iPhones trennen Sie am Mac in den Einstellungen zum
-          iOS-Companion (Widerruf einzeln oder für alle); in der iPhone-App entfernen Sie einen Mac, oder
+          Anmeldedatenspeicher). Gekoppelte iPhones trennen Sie am Mac in den Einstellungen zur
+          Begleit-App (Widerruf einzeln oder für alle); in der iPhone-App entfernen Sie einen Mac, oder
           Sie löschen die App. Konnektoren und Websuche schalten Sie in den Einstellungen aus. Wie lange
           Anbieter aus Abschnitt 4 Daten speichern und wie Sie dort löschen lassen, regeln deren Erklärungen.
         </p>

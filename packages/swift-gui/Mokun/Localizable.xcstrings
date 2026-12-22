@@ -21657,36 +21657,70 @@
         }
       }
     },
-    "Allow code chats from the iPhone" : {
+    "Allow code chats from your phone" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Code-Chats vom iPhone erlauben"
+            "value" : "Code-Chats vom Smartphone erlauben"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permitir chats de código desde el iPhone"
+            "value" : "Permitir chats de código desde el teléfono"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autoriser les chats de code depuis l’iPhone"
+            "value" : "Autoriser les chats de code depuis le téléphone"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone からのコードチャットを許可"
+            "value" : "スマートフォンからのコードチャットを許可"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "允许 iPhone 使用代码聊天"
+            "value" : "允许手机使用代码聊天"
+          }
+        }
+      }
+    },
+    "Allow companion app" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Begleit-App erlauben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir la app complementaria"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser l’app compagnon"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コンパニオンアプリを許可"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许配套应用"
           }
         }
       }
@@ -21857,40 +21891,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允许访问互联网"
-          }
-        }
-      }
-    },
-    "Allow iOS companion" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS-Begleit-App erlauben"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permitir la app complementaria de iOS"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autoriser l’app compagnon iOS"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS コンパニオンを許可"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "允许 iOS 配套应用"
           }
         }
       }
@@ -36055,6 +36055,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "代码库"
+          }
+        }
+      }
+    },
+    "Companion app" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Begleit-App"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App complementaria"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App compagnon"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コンパニオンアプリ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配套应用"
           }
         }
       }
@@ -58537,7 +58571,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle gekoppelten iPhones werden getrennt und müssen neu gekoppelt werden."
+            "value" : "Alle gekoppelten Smartphones werden getrennt und müssen neu gekoppelt werden."
           }
         },
         "es" : {
@@ -58555,7 +58589,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ペアリング済みのすべての iPhone が切断され、再度ペアリングが必要になります。"
+            "value" : "ペアリング済みのすべてのスマートフォンが切断され、再度ペアリングが必要になります。"
           }
         },
         "zh-Hans" : {
@@ -75292,40 +75326,6 @@
         }
       }
     },
-    "iOS Companion" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS-Begleit-App"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App complementaria de iOS"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App compagnon iOS"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS コンパニオン"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS 配套应用"
-          }
-        }
-      }
-    },
     "Is the server running? The model list below is from %@ and still usable once it answers." : {
       "localizations" : {
         "de" : {
@@ -78952,36 +78952,36 @@
         }
       }
     },
-    "Let the Mokun iPhone app connect to this Mac over your local network." : {
+    "Let the Mokun Companion app on your phone connect to this Mac over your local network." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erlaube der Mokun-iPhone-App, sich über dein lokales Netzwerk mit diesem Mac zu verbinden."
+            "value" : "Erlaube der App Mokun Companion auf deinem Smartphone, sich über dein lokales Netzwerk mit diesem Mac zu verbinden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que la app de Mokun para iPhone se conecte a este Mac a través de tu red local."
+            "value" : "Permite que la app Mokun Companion de tu teléfono se conecte a este Mac a través de tu red local."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autoriser l’app Mokun pour iPhone à se connecter à ce Mac via votre réseau local."
+            "value" : "Autoriser l’app Mokun Companion de votre téléphone à se connecter à ce Mac via votre réseau local."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun の iPhone アプリがローカルネットワーク経由でこの Mac に接続できるようにします。"
+            "value" : "スマートフォンの Mokun Companion アプリがローカルネットワーク経由でこの Mac に接続できるようにします。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "允许 Mokun iPhone 应用通过本地网络连接到这台 Mac。"
+            "value" : "允许手机上的 Mokun Companion 应用通过本地网络连接到这台 Mac。"
           }
         }
       }
@@ -91169,7 +91169,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch kein iPhone gekoppelt."
+            "value" : "Noch kein Smartphone gekoppelt."
           }
         },
         "es" : {
@@ -91187,7 +91187,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ペアリング済みの iPhone はまだありません。"
+            "value" : "ペアリング済みのスマートフォンはまだありません。"
           }
         },
         "zh-Hans" : {
@@ -99589,36 +99589,36 @@
         }
       }
     },
-    "Pair your iPhone" : {
+    "Pair your phone" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone koppeln"
+            "value" : "Smartphone koppeln"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vincula tu iPhone"
+            "value" : "Vincula tu teléfono"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Associer votre iPhone"
+            "value" : "Associer votre téléphone"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone をペアリング"
+            "value" : "スマートフォンをペアリング"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "配对你的 iPhone"
+            "value" : "配对你的手机"
           }
         }
       }
@@ -113538,7 +113538,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn du ein iPhone widerrufst, wird es sofort getrennt und muss mit einem neuen Code erneut gekoppelt werden."
+            "value" : "Wenn du ein Smartphone widerrufst, wird es sofort getrennt und muss mit einem neuen Code erneut gekoppelt werden."
           }
         },
         "es" : {
@@ -113556,7 +113556,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone を取り消すとすぐに切断され、新しいコードで再度ペアリングする必要があります。"
+            "value" : "スマートフォンを取り消すとすぐに切断され、新しいコードで再度ペアリングする必要があります。"
           }
         },
         "zh-Hans" : {
@@ -135932,7 +135932,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Code ist abgelaufen. Erstelle einen neuen, um ein iPhone zu koppeln."
+            "value" : "Der Code ist abgelaufen. Erstelle einen neuen, um ein Smartphone zu koppeln."
           }
         },
         "es" : {
@@ -135950,7 +135950,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コードの有効期限が切れました。iPhone をペアリングするには新しいコードを作成してください。"
+            "value" : "コードの有効期限が切れました。スマートフォンをペアリングするには新しいコードを作成してください。"
           }
         },
         "zh-Hans" : {
@@ -136165,36 +136165,36 @@
         }
       }
     },
-    "The companion only accepts connections from this Mac. Allow connections from other devices to pair your iPhone." : {
+    "The companion only accepts connections from this Mac. Allow connections from other devices to pair your phone." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Begleit-App akzeptiert nur Verbindungen von diesem Mac. Erlaube Verbindungen von anderen Geräten, um dein iPhone zu koppeln."
+            "value" : "Die Begleit-App akzeptiert nur Verbindungen von diesem Mac. Erlaube Verbindungen von anderen Geräten, um dein Smartphone zu koppeln."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La app complementaria solo acepta conexiones desde este Mac. Permite conexiones desde otros dispositivos para vincular tu iPhone."
+            "value" : "La app complementaria solo acepta conexiones desde este Mac. Permite conexiones desde otros dispositivos para vincular tu teléfono."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’app compagnon n’accepte que les connexions de ce Mac. Autorisez les connexions depuis d’autres appareils pour associer votre iPhone."
+            "value" : "L’app compagnon n’accepte que les connexions de ce Mac. Autorisez les connexions depuis d’autres appareils pour associer votre téléphone."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コンパニオンはこの Mac からの接続のみを受け付けます。iPhone をペアリングするには、他のデバイスからの接続を許可してください。"
+            "value" : "コンパニオンはこの Mac からの接続のみを受け付けます。スマートフォンをペアリングするには、他のデバイスからの接続を許可してください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "配套应用只接受来自这台 Mac 的连接。请允许来自其他设备的连接，以便配对你的 iPhone。"
+            "value" : "配套应用只接受来自这台 Mac 的连接。请允许来自其他设备的连接，以便配对你的手机。"
           }
         }
       }
@@ -152941,7 +152941,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Welches iPhone sich verbunden hat und welches eine Anfrage freigegeben hat."
+            "value" : "Welches Smartphone sich verbunden hat und welches eine Anfrage freigegeben hat."
           }
         },
         "es" : {
@@ -152959,7 +152959,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "どの iPhone が接続し、どの iPhone が確認を承認したかを表示します。"
+            "value" : "どのスマートフォンが接続し、どのスマートフォンが確認を承認したかを表示します。"
           }
         },
         "zh-Hans" : {
@@ -155204,40 +155204,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的名字"
-          }
-        }
-      }
-    },
-    "Your iPhone can open, continue and start code chats in your repositories. When it asks, Mokun starts that project on this Mac." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein iPhone kann Code-Chats in deinen Repositories öffnen, fortsetzen und neue beginnen. Fragt es an, startet Mokun das Projekt auf diesem Mac."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu iPhone puede abrir y continuar chats de código en tus repositorios, y crear otros nuevos. Cuando lo pide, Mokun inicia ese proyecto en este Mac."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre iPhone peut ouvrir et poursuivre des chats de code dans vos dépôts, et en créer de nouveaux. Lorsqu’il le demande, Mokun démarre ce projet sur ce Mac."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone からリポジトリのコードチャットを開いて続けたり、新しく始めたりできます。iPhone から要求があると、Mokun がこの Mac でそのプロジェクトを起動します。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的 iPhone 可以打开并继续仓库中的代码聊天，也可以新建代码聊天。iPhone 发出请求时，Mokun 会在这台 Mac 上启动该项目。"
           }
         }
       }
@@ -161966,6 +161932,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在应用中已关闭"
+          }
+        }
+      }
+    },
+    "Your phone can open, continue and start code chats in your repositories. When it asks, Mokun starts that project on this Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Smartphone kann Code-Chats in deinen Repositories öffnen, fortsetzen und neue beginnen. Fragt es an, startet Mokun das Projekt auf diesem Mac."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu teléfono puede abrir y continuar chats de código en tus repositorios, y crear otros nuevos. Cuando lo pide, Mokun inicia ese proyecto en este Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre téléphone peut ouvrir et poursuivre des chats de code dans vos dépôts, et en créer de nouveaux. Lorsqu’il le demande, Mokun démarre ce projet sur ce Mac."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スマートフォンからリポジトリのコードチャットを開いて続けたり、新しく始めたりできます。スマートフォンから要求があると、Mokun がこの Mac でそのプロジェクトを起動します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手机可以打开并继续仓库中的代码聊天，也可以新建代码聊天。手机发出请求时，Mokun 会在这台 Mac 上启动该项目。"
           }
         }
       }

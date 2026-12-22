@@ -265,7 +265,7 @@ enum SettingsRowLabel: CaseIterable {
         case .importFromAssistant: return String(localized: "Import from another assistant")
         case .importAndReplace: return String(localized: "Import and replace")
         case .rebuildIndex: return String(localized: "Rebuild index")
-        case .allowCompanion: return String(localized: "Allow iOS companion")
+        case .allowCompanion: return String(localized: "Allow companion app")
         case .port: return String(localized: "Port")
         case .bundledBrowser: return String(localized: "Bundled browser")
         case .requestTimeout: return String(localized: "Wait for an answer up to")

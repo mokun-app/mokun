@@ -196,6 +196,16 @@ describe("android app shell contract", () => {
     for (const dir of locales) expect(texts(dir), dir).toEqual(english);
   });
 
+  it("never calls the phone an iPhone", () => {
+    const res = path.join(app, "res");
+    const hits = [];
+    for (const dir of readdirSync(res).filter((d) => d.startsWith("values")))
+      for (const file of readdirSync(path.join(res, dir)).filter((f) => f.startsWith("strings")))
+        for (const line of readFileSync(path.join(res, dir, file), "utf8").split("\n"))
+          if (/iPhone|iPad|\biOS\b/.test(line)) hits.push(`${dir}/${file}: ${line.trim()}`);
+    expect(hits).toEqual([]);
+  });
+
   it("pins the Gradle distribution by checksum", () => {
     const props = readFileSync(
       path.join(ANDROID, "gradle/wrapper/gradle-wrapper.properties"),

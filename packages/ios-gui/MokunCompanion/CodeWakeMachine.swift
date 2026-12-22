@@ -6,7 +6,7 @@ enum CodeSurfacePhase: Equatable {
     /// The Mac is starting that repo's runtime.
     case starting
     case live
-    /// "Allow code chats from the iPhone" is off on the Mac.
+    /// "Allow code chats from your phone" is off on the Mac.
     case disabled
     /// The runtime did not come up in time, or the Mac cannot be asked to start it.
     case couldNotStart

@@ -234,9 +234,9 @@
     },
     {
       "id": "companion-pane",
-      "en": "iOS Companion (Mac settings pane)",
-      "use": "App complementaria de iOS",
-      "notes": "The iPhone app's own name stays \"Mokun Companion\"."
+      "en": "Companion app (settings pane)",
+      "use": "App complementaria",
+      "notes": "The phone app's own name stays \"Mokun Companion\"."
     },
     {
       "id": "tokens",
@@ -397,8 +397,8 @@
     },
     {
       "id": "companion-label",
-      "pattern": "iOS Companion",
-      "fix": "App complementaria de iOS"
+      "pattern": "iOS Companion|Companion app|complementaria de iOS",
+      "fix": "App complementaria"
     },
     {
       "id": "tauri-return-key",

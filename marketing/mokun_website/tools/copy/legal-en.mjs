@@ -390,7 +390,7 @@ ${RIGHTS}
           The data stays on your device until you delete it. To delete it, remove chats and projects in the
           app, delete the data folder from section 2, or uninstall the app and remove the folder. Remove
           keys in the settings (and in the Keychain or credential store). Disconnect paired iPhones on the Mac
-          under the iOS Companion settings (one at a time or all); on the iPhone, remove a Mac in the app or
+          in the companion settings (one at a time or all); on the iPhone, remove a Mac in the app or
           delete the app. Switch connectors and web search off in the settings. How long the providers in
           section 4 keep data, and how to have it deleted there, is set out in their policies.
         </p>

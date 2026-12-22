@@ -10,7 +10,7 @@
 - [MCP Integration](MCP-Integration.md)
 - [Mokun as an MCP server](Mokun-MCP-Server.md)
 - [Skill System](Skill-System.md)
-- [iOS Companion setup](ios-companion-setup.md)
+- [Companion app setup](ios-companion-setup.md)
 
 ### Contributors
 

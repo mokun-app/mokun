@@ -37,7 +37,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .languageServers: return String(localized: "Language servers")
         case .dataImport: return String(localized: "Import data", comment: "Settings page")
         case .backup: return String(localized: "Backup")
-        case .companion: return String(localized: "iOS Companion")
+        case .companion: return String(localized: "Companion app")
         case .keyboard: return String(localized: "Keyboard")
         case .advanced: return String(localized: "Advanced")
         }
@@ -59,7 +59,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .languageServers: return String(localized: "Give Mokun the same code understanding your editor has.")
         case .dataImport: return String(localized: "Bring memories, chats and projects over from ChatGPT, Claude and other assistants.")
         case .backup: return String(localized: "Back up this Mac's Mokun data and share your setup.")
-        case .companion: return String(localized: "Let the Mokun iPhone app connect to this Mac over your local network.")
+        case .companion: return String(localized: "Let the Mokun Companion app on your phone connect to this Mac over your local network.")
         case .keyboard: return String(localized: "Click a shortcut, then press the new keys. Esc cancels; conflicts are blocked.")
         case .advanced: return String(localized: "Context window, connection, token savings and repairs.")
         }
@@ -153,7 +153,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .backup:
             return ["backup", "export", "import", "zip", "restore", "share setup", "mokun-setup", "settings file", "json"]
         case .companion:
-            return ["ios", "companion", "iphone", "qr", "pairing", "port", "token"]
+            return ["ios", "android", "companion", "iphone", "phone", "qr", "pairing", "port", "token"]
         case .keyboard:
             return [
                 "keyboard", "shortcut", "hotkey", "keybinding", "command",

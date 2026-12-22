@@ -15,7 +15,7 @@
     { "id": "languageServers", "title": "Language servers" },
     { "id": "dataImport", "title": "Import data" },
     { "id": "backup", "title": "Backup" },
-    { "id": "companion", "title": "iOS Companion" },
+    { "id": "companion", "title": "Companion app" },
     { "id": "keyboard", "title": "Keyboard" },
     { "id": "advanced", "title": "Advanced" }
   ]

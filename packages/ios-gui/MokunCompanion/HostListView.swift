@@ -23,7 +23,7 @@ struct HostListView: View {
                     Text("No computers yet")
                         .companionFont(CompanionTheme.chrome(CompanionType.heading, weight: .semibold))
                         .foregroundStyle(CompanionTheme.ink)
-                    Text("On your Mac or PC: Mokun → Settings → iOS Companion → enable. It shows a one-time pairing QR.")
+                    Text("On your Mac or PC: Mokun → Settings → Companion app → enable. It shows a one-time pairing QR.")
                         .companionFont(CompanionTheme.chrome(CompanionType.label))
                         .foregroundStyle(CompanionTheme.inkSecondary)
                         .multilineTextAlignment(.center)
@@ -212,7 +212,7 @@ struct AddHostView: View {
                             .font(.caption.monospaced())
                         Button("Use a different link") { link = "" }
                     } else {
-                        TextField("Paste from Settings → iOS Companion", text: $link)
+                        TextField("Paste from Settings → Companion app", text: $link)
                             .keyboardType(.URL)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
@@ -224,7 +224,7 @@ struct AddHostView: View {
                     }
                 }
                 Section {
-                    Text("Settings → iOS Companion in the Mokun app shows a one-time pairing QR. It expires after a few minutes and works for one phone.")
+                    Text("Settings → Companion app in the Mokun app shows a one-time pairing QR. It expires after a few minutes and works for one phone.")
                         .font(.caption)
                         .foregroundStyle(CompanionTheme.inkMuted)
                 }

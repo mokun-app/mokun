@@ -162,7 +162,7 @@ final class CompanionAPI: ObservableObject {
         activateOfflineCache(for: host)
         guard !host.needsPairing, var hostURL = URL(string: host.baseURL) else {
             shouldStayConnected = false
-            status = .failed(String(localized: "This \(HostKind.current.name) must be paired again. Remove it and scan the new code in Settings → iOS Companion."))
+            status = .failed(String(localized: "This \(HostKind.current.name) must be paired again. Remove it and scan the new code in Settings → Companion app."))
             return
         }
         refusal = nil
@@ -208,7 +208,7 @@ final class CompanionAPI: ObservableObject {
                 // otherwise cancels it) so it doesn't linger past the give-up.
                 shouldStayConnected = false
                 pathMonitor?.cancel(); pathMonitor = nil
-                status = .failed(String(localized: "This iPhone is no longer paired with the \(HostKind.current.name) (401). Remove the \(HostKind.current.name) and pair again from Settings → iOS Companion."))
+                status = .failed(String(localized: "This iPhone is no longer paired with the \(HostKind.current.name) (401). Remove the \(HostKind.current.name) and pair again from Settings → Companion app."))
                 return
             case 429:
                 // Locked out; back off and retry (the lockout clears after minutes).

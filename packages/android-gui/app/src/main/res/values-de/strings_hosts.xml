@@ -13,6 +13,6 @@
     <string name="welcome_scan">Kopplungscode scannen</string>
     <string name="welcome_type_link">Link stattdessen eingeben</string>
     <string name="hosts_default_name">Mein %1$s</string>
-    <string name="hosts_footer_enable">Mokun verbindet sich mit der Mokun-App auf deinem Computer. Schalte dort zuerst die Companion-Verbindung ein.</string>
+    <string name="hosts_footer_enable">Mokun Companion verbindet sich mit der Mokun-App auf deinem Computer. Aktiviere es dort: Mokun → Einstellungen → Begleit-App.</string>
     <string name="hosts_footer_remove">Halte einen Computer gedrückt, um ihn umzubenennen, erneut zu koppeln oder zu entfernen. Der Kopplungsschlüssel bleibt im Schlüsselspeicher dieses Telefons.</string>
 </resources>

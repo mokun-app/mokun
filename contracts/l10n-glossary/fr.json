@@ -239,9 +239,9 @@
     },
     {
       "id": "companion-pane",
-      "en": "iOS Companion (Mac settings pane)",
-      "use": "App compagnon iOS",
-      "notes": "The iPhone app's own name stays \"Mokun Companion\"."
+      "en": "Companion app (settings pane)",
+      "use": "App compagnon",
+      "notes": "The phone app's own name stays \"Mokun Companion\"."
     },
     {
       "id": "tokens",
@@ -388,8 +388,8 @@
     },
     {
       "id": "companion-label",
-      "pattern": "iOS Companion",
-      "fix": "App compagnon iOS"
+      "pattern": "iOS Companion|Companion app|compagnon iOS",
+      "fix": "App compagnon"
     },
     {
       "id": "tauri-settings",

@@ -223,7 +223,7 @@
       "id": "companion-pane",
       "en": "companion app",
       "use": "配套应用",
-      "notes": "Mac settings pane \"iOS Companion\" = \"iOS 配套应用\"; the iPhone app's own name stays \"Mokun Companion\"."
+      "notes": "Settings pane \"Companion app\" = \"配套应用\"; the phone app's own name stays \"Mokun Companion\"."
     },
     {
       "id": "tokens",
@@ -348,8 +348,8 @@
     },
     {
       "id": "companion-term",
-      "pattern": "伴侣|iOS Companion",
-      "fix": "配套应用 / iOS 配套应用"
+      "pattern": "伴侣|iOS Companion|Companion app|iOS 配套应用",
+      "fix": "配套应用"
     },
     {
       "id": "load-term",

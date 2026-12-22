@@ -192,7 +192,7 @@ extension RuntimeManager {
         await revokeCompanionDevices(companionDevices)
     }
 
-    /// Reads the "Allow code chats from the iPhone" switch from the companion runtime.
+    /// Reads the "Allow code chats from your phone" switch from the companion runtime.
     func refreshCompanionAllowCodeChats() async {
         let read = companionReads.begin(.codeChats)
         guard let data = await companionAdmin("settings", nil),

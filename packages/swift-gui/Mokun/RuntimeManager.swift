@@ -58,7 +58,7 @@ final class RuntimeManager {
     var companionError: String? = nil
     var companionProcess: Process? = nil
     var companionStopRequested = false
-    /// The Mac's "Allow code chats from the iPhone" switch, as the companion runtime holds it.
+    /// The Mac's "Allow code chats from your phone" switch, as the companion runtime holds it.
     var companionAllowCodeChats = true
     /// Which of the companion's answers may still be stored when they arrive.
     @ObservationIgnored var companionReads = CompanionReadOrder()

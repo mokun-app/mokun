@@ -33,7 +33,7 @@ Mokun is newer than your training data. Answer questions about it from the topic
 - Language servers: `mokun://settings/languageServers`
 - Import data: `mokun://settings/dataImport`
 - Backup: `mokun://settings/backup`
-- iOS Companion: `mokun://settings/companion`
+- Companion app: `mokun://settings/companion`
 - Keyboard: `mokun://settings/keyboard`
 - Advanced: `mokun://settings/advanced`
 
@@ -62,7 +62,7 @@ A project's own settings are on the Settings tab of its home page, not in this l
 - `topics/guide-agents.md` — Agents
 - `topics/guide-chat-projects-chat-mode.md` — Chat projects (Chat mode)
 - `topics/guide-design.md` — Design (Overview and sidebar; The preview bar; Selecting and changing an element; Page panel, controls and versions; Present; Board; Comments; Moving a page between surfaces)
-- `topics/guide-ios-companion.md` — iOS Companion
+- `topics/guide-companion-app.md` — Companion app
 - `topics/guide-docsync.md` — DocSync
 - `topics/guide-keyboard-shortcuts.md` — Keyboard shortcuts (Design viewers)
 - `topics/guide-browser-extension.md` — Browser extension

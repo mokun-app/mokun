@@ -839,40 +839,6 @@
         }
       }
     },
-    "Mokun Companion connects to the Mokun app on your computer. Enable it there: Mokun → Settings → iOS Companion." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun Companion verbindet sich mit der Mokun-App auf deinem Computer. Aktiviere es dort: Mokun → Einstellungen → iOS-Begleit-App."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun Companion se conecta a la app Mokun de tu equipo. Actívalo allí: Mokun → Ajustes → App complementaria de iOS."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun Companion se connecte à l’app Mokun sur votre ordinateur. Activez l’option sur votre ordinateur : Mokun → Réglages → App compagnon iOS."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun Companion はコンピュータの Mokun アプリに接続します。コンピュータ側で有効にしてください：Mokun → 設定 → iOS コンパニオン。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun Companion 会连接到你电脑上的 Mokun App。请在电脑上启用：Mokun → 设置 → iOS 配套应用。"
-          }
-        }
-      }
-    },
     "Multilingual" : {
       "localizations" : {
         "de" : {
@@ -13319,6 +13285,40 @@
         }
       }
     },
+    "Mokun Companion connects to the Mokun app on your computer. Enable it there: Mokun → Settings → Companion app." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun Companion verbindet sich mit der Mokun-App auf deinem Computer. Aktiviere es dort: Mokun → Einstellungen → Begleit-App."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun Companion se conecta a la app Mokun de tu equipo. Actívalo allí: Mokun → Ajustes → App complementaria."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun Companion se connecte à l’app Mokun sur votre ordinateur. Activez l’option sur votre ordinateur : Mokun → Réglages → App compagnon."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun Companion はコンピュータの Mokun アプリに接続します。コンピュータ側で有効にしてください：Mokun → 設定 → コンパニオンアプリ。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun Companion 会连接到你电脑上的 Mokun App。请在电脑上启用：Mokun → 设置 → 配套应用。"
+          }
+        }
+      }
+    },
     "More" : {
       "localizations" : {
         "de" : {
@@ -14920,6 +14920,40 @@
         }
       }
     },
+    "On your Mac or PC: Mokun → Settings → Companion app → enable. It shows a one-time pairing QR." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf deinem Mac oder PC: Mokun → Einstellungen → Begleit-App → aktivieren. Dort erscheint der QR-Code für die einmalige Kopplung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu Mac o PC: Mokun → Ajustes → App complementaria → actívala. Allí aparece el QR de vinculación de un solo uso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur votre Mac ou PC : Mokun → Réglages → App compagnon → activez-la. Elle affiche le QR d’association à usage unique."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac または PC で Mokun → 設定 → コンパニオンアプリを有効にすると、1 回限りのペアリング QR コードが表示されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你的 Mac 或 PC 上：Mokun → 设置 → 配套应用 → 启用。这里会显示一次性配对二维码。"
+          }
+        }
+      }
+    },
     "Only the newest files are listed." : {
       "localizations" : {
         "de" : {
@@ -15636,36 +15670,36 @@
         }
       }
     },
-    "Paste from Settings → iOS Companion" : {
+    "Paste from Settings → Companion app" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aus Einstellungen → iOS-Begleit-App einfügen"
+            "value" : "Aus Einstellungen → Begleit-App einfügen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pegar desde Ajustes → App complementaria de iOS"
+            "value" : "Pegar desde Ajustes → App complementaria"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coller depuis Réglages → App compagnon iOS"
+            "value" : "Coller depuis Réglages → App compagnon"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "設定 → iOS コンパニオンから貼り付け"
+            "value" : "設定 → コンパニオンアプリから貼り付け"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从 设置 → iOS 配套应用 粘贴"
+            "value" : "从 设置 → 配套应用 粘贴"
           }
         }
       }
@@ -18634,36 +18668,36 @@
         }
       }
     },
-    "Settings → iOS Companion in the Mokun app shows a one-time pairing QR. It expires after a few minutes and works for one phone." : {
+    "Settings → Companion app in the Mokun app shows a one-time pairing QR. It expires after a few minutes and works for one phone." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einstellungen → iOS-Begleit-App in der Mokun-App zeigt einen QR-Code für die einmalige Kopplung. Er läuft nach wenigen Minuten ab und gilt für ein iPhone."
+            "value" : "Einstellungen → Begleit-App in der Mokun-App zeigt einen QR-Code für die einmalige Kopplung. Er läuft nach wenigen Minuten ab und gilt für ein iPhone."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajustes → App complementaria de iOS en la app Mokun muestra un QR de vinculación de un solo uso. Caduca en unos minutos y sirve para un teléfono."
+            "value" : "Ajustes → App complementaria en la app Mokun muestra un QR de vinculación de un solo uso. Caduca en unos minutos y sirve para un teléfono."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réglages → App compagnon iOS dans l’app Mokun affiche un QR d’association à usage unique. Il expire au bout de quelques minutes et ne sert que pour un téléphone."
+            "value" : "Réglages → App compagnon dans l’app Mokun affiche un QR d’association à usage unique. Il expire au bout de quelques minutes et ne sert que pour un téléphone."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun アプリの設定 → iOS コンパニオンに、1 回限りのペアリング QR コードが表示されます。数分で失効し、1 台の iPhone にのみ使えます。"
+            "value" : "Mokun アプリの設定 → コンパニオンアプリに、1 回限りのペアリング QR コードが表示されます。数分で失効し、1 台の iPhone にのみ使えます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun App 中的 设置 → iOS 配套应用会显示一次性配对二维码。它几分钟后失效，只能用于一部手机。"
+            "value" : "Mokun App 中的 设置 → 配套应用会显示一次性配对二维码。它几分钟后失效，只能用于一部手机。"
           }
         }
       }
@@ -22302,36 +22336,36 @@
         }
       }
     },
-    "This %@ must be paired again. Remove it and scan the new code in Settings → iOS Companion." : {
+    "This %@ must be paired again. Remove it and scan the new code in Settings → Companion app." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieser %@ muss neu gekoppelt werden. Entferne ihn und scanne den neuen Code unter Einstellungen → iOS-Begleit-App."
+            "value" : "Dieser %@ muss neu gekoppelt werden. Entferne ihn und scanne den neuen Code unter Einstellungen → Begleit-App."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este %@ debe vincularse de nuevo. Quítalo y escanea el código nuevo en Ajustes → App complementaria de iOS."
+            "value" : "Este %@ debe vincularse de nuevo. Quítalo y escanea el código nuevo en Ajustes → App complementaria."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce %@ doit être associé à nouveau. Supprimez-le et scannez le nouveau code dans Réglages → App compagnon iOS."
+            "value" : "Ce %@ doit être associé à nouveau. Supprimez-le et scannez le nouveau code dans Réglages → App compagnon."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この %@ は再度ペアリングが必要です。削除してから、設定 → iOS コンパニオンで新しいコードをスキャンしてください。"
+            "value" : "この %@ は再度ペアリングが必要です。削除してから、設定 → コンパニオンアプリで新しいコードをスキャンしてください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此 %@ 需要重新配对。请移除它，并在 设置 → iOS 配套应用中扫描新代码。"
+            "value" : "此 %@ 需要重新配对。请移除它，并在 设置 → 配套应用中扫描新代码。"
           }
         }
       }
@@ -22472,36 +22506,36 @@
         }
       }
     },
-    "This iPhone is no longer paired with the %@ (401). Remove the %@ and pair again from Settings → iOS Companion." : {
+    "This iPhone is no longer paired with the %@ (401). Remove the %@ and pair again from Settings → Companion app." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieses iPhone ist nicht mehr mit dem %@ gekoppelt (401). Entferne den %@ und koppel erneut unter Einstellungen → iOS-Begleit-App."
+            "value" : "Dieses iPhone ist nicht mehr mit dem %@ gekoppelt (401). Entferne den %@ und koppel erneut unter Einstellungen → Begleit-App."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este iPhone ya no está vinculado con el %@ (401). Quita el %@ y vuelve a vincular desde Ajustes → App complementaria de iOS."
+            "value" : "Este iPhone ya no está vinculado con el %@ (401). Quita el %@ y vuelve a vincular desde Ajustes → App complementaria."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cet iPhone n’est plus associé au %@ (401). Supprimez le %@ et associez-le à nouveau depuis Réglages → App compagnon iOS."
+            "value" : "Cet iPhone n’est plus associé au %@ (401). Supprimez le %@ et associez-le à nouveau depuis Réglages → App compagnon."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この iPhone は %@ とのペアリングが解除されています（401）。%@ を削除し、設定 → iOS コンパニオンから再度ペアリングしてください。"
+            "value" : "この iPhone は %@ とのペアリングが解除されています（401）。%@ を削除し、設定 → コンパニオンアプリから再度ペアリングしてください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此 iPhone 已不再与该 %@ 配对（401）。请移除该 %@，并在 设置 → iOS 配套应用中重新配对。"
+            "value" : "此 iPhone 已不再与该 %@ 配对（401）。请移除该 %@，并在 设置 → 配套应用中重新配对。"
           }
         }
       }
@@ -23188,36 +23222,36 @@
         }
       }
     },
-    "Turn on “Allow code chats from the iPhone” in Settings › iOS Companion on your %@." : {
+    "Turn on “Allow code chats from your phone” in Settings › Companion app on your %@." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schalte auf deinem %@ unter Einstellungen › iOS-Companion „Code-Chats vom iPhone erlauben“ ein."
+            "value" : "Schalte auf deinem %@ unter Einstellungen › Begleit-App „Code-Chats vom Smartphone erlauben“ ein."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activa «Permitir chats de código desde el iPhone» en Ajustes › App complementaria de iOS de tu %@."
+            "value" : "Activa «Permitir chats de código desde el teléfono» en Ajustes › App complementaria de tu %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activez « Autoriser les chats de code depuis l’iPhone » dans Réglages › App compagnon iOS sur votre %@."
+            "value" : "Activez « Autoriser les chats de code depuis le téléphone » dans Réglages › App compagnon sur votre %@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お使いの %@ の「設定 › iOS コンパニオン」で「iPhone からのコードチャットを許可」をオンにしてください。"
+            "value" : "お使いの %@ の「設定 › コンパニオンアプリ」で「スマートフォンからのコードチャットを許可」をオンにしてください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请在你的 %@ 的“设置 › iOS 配套应用”中开启“允许来自 iPhone 的代码聊天”。"
+            "value" : "请在你的 %@ 的“设置 › 配套应用”中开启“允许手机使用代码聊天”。"
           }
         }
       }
@@ -24844,40 +24878,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加连接器的后续消息会在当前任务完成后运行。"
-          }
-        }
-      }
-    },
-    "On your Mac or PC: Mokun → Settings → iOS Companion → enable. It shows a one-time pairing QR." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf deinem Mac oder PC: Mokun → Einstellungen → iOS-Begleit-App → aktivieren. Dort erscheint der QR-Code für die einmalige Kopplung."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En tu Mac o PC: Mokun → Ajustes → App complementaria de iOS → actívala. Allí aparece el QR de vinculación de un solo uso."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sur votre Mac ou PC : Mokun → Réglages → App compagnon iOS → activez-la. Elle affiche le QR d’association à usage unique."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac または PC で Mokun → 設定 → iOS コンパニオンを有効にすると、1 回限りのペアリング QR コードが表示されます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在你的 Mac 或 PC 上：Mokun → 设置 → iOS 配套应用 → 启用。这里会显示一次性配对二维码。"
           }
         }
       }

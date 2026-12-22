@@ -43,8 +43,8 @@ export default {
 
         <h2>3. Turn on the iPhone connection on the Mac</h2>
         <ul>
-          <li>Open <strong>Mokun → Settings → iOS Companion</strong>.</li>
-          <li>Turn on <strong>Allow iOS companion</strong>, then <strong>Allow connections from other
+          <li>Open <strong>Mokun → Settings → Companion app</strong> (“iOS Companion” up to version 1.6).</li>
+          <li>Turn on <strong>Allow companion app</strong> (“Allow iOS companion” up to version 1.6), then <strong>Allow connections from other
             devices</strong>.</li>
           <li>A one-time pairing QR code appears. It works for one phone and expires after five minutes;
             <strong>New code</strong> makes another.</li>

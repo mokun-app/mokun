@@ -239,9 +239,9 @@
     },
     {
       "id": "companion-pane",
-      "en": "iOS Companion (Mac settings pane)",
-      "use": "iOS-Begleit-App",
-      "notes": "The iPhone app's own name stays \"Mokun Companion\"."
+      "en": "Companion app (settings pane)",
+      "use": "Begleit-App",
+      "notes": "The phone app's own name stays \"Mokun Companion\"."
     },
     {
       "id": "tokens",
@@ -400,8 +400,8 @@
     },
     {
       "id": "companion-label",
-      "pattern": "iOS Companion",
-      "fix": "iOS-Begleit-App"
+      "pattern": "iOS Companion|Companion app|iOS-Begleit-App",
+      "fix": "Begleit-App"
     },
     {
       "id": "short-imperative",

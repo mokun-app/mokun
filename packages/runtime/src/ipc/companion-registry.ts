@@ -170,7 +170,7 @@ export function companionSettingsFile(configDir: string): string {
 }
 
 /**
- * "Allow code chats from the iPhone" as another process sees it: the phone runtime writes
+ * "Allow code chats from your phone" as another process sees it: the phone runtime writes
  * the file, every call re-reads it once it changed.
  */
 export function followAllowCodeChats(configDir: string): () => boolean {

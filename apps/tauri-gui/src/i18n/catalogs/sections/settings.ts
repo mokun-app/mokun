@@ -268,8 +268,9 @@ const en = {
       description: "Back up {{device}}'s Mokun data and share your setup."
     },
     companion: {
-      label: "iOS Companion",
-      description: "Let the Mokun iPhone app connect to {{device}} over your local network."
+      label: "Companion app",
+      description:
+        "Let the Mokun Companion app on your phone connect to {{device}} over your local network."
     },
     keyboard: {
       label: "Keyboard",
@@ -439,7 +440,7 @@ const en = {
     },
     companion: {
       enable: {
-        title: "iOS Companion",
+        title: "Companion app",
         subtitle: "QR pairing"
       },
       port: {
@@ -705,7 +706,7 @@ const en = {
       "New designs start from this system's colors and type, and so do plain chats while Design quality in every chat is on. A project or folder system comes first."
   },
   companion: {
-    title: "iOS Companion",
+    title: "Companion app",
     starting: "Starting…",
     running: "Running on port {{port}}",
     notRunning: "Not running",
@@ -713,7 +714,7 @@ const en = {
       "Windows Firewall may ask whether Node.js can accept connections — allow Private networks only, never Public.",
     firewallLinux:
       "If a firewall (ufw, firewalld) is active, allow TCP {{port}} from your LAN or tailnet only.",
-    allow: "Allow iOS companion",
+    allow: "Allow companion app",
     endpointLan: "LAN",
     endpointNetwork: "Network",
     desktopOnly: "Available in the Mokun desktop app.",
@@ -742,7 +743,7 @@ const en = {
       authFailed: "auth failed"
     },
     recent: "Recent connections",
-    pairTitle: "Pair your iPhone",
+    pairTitle: "Pair your phone",
     qrScan: "Scan with the Mokun companion app",
     codeExpiresIn: "The code works once and expires in {{time}}.",
     codeExpired: "The code has expired. Create a new one to pair a phone.",
@@ -759,9 +760,9 @@ const en = {
       revokeAll: "Revoke all devices",
       revokeAllHint: "Every paired phone is disconnected and must pair again."
     },
-    codeChats: "Allow code chats from the iPhone",
+    codeChats: "Allow code chats from your phone",
     codeChatsDetail:
-      "Your iPhone can open, continue and start code chats in your repositories. When it asks, Mokun starts that project on {{device}}."
+      "Your phone can open, continue and start code chats in your repositories. When it asks, Mokun starts that project on {{device}}."
   },
   projectGroup: {
     group: "This project · {{project}}",
@@ -1367,9 +1368,9 @@ export const settings: SectionCatalogs<typeof en> = {
         description: "Sichere die Mokun-Daten von {{device}} und teile dein Setup."
       },
       companion: {
-        label: "iOS-Begleit-App",
+        label: "Begleit-App",
         description:
-          "Lass die Mokun-App fürs iPhone über dein lokales Netzwerk mit {{device}} verbinden."
+          "Lass die App Mokun Companion auf deinem Smartphone über dein lokales Netzwerk mit {{device}} verbinden."
       },
       keyboard: {
         label: "Tastatur",
@@ -1539,7 +1540,7 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       companion: {
         enable: {
-          title: "iOS-Begleit-App",
+          title: "Begleit-App",
           subtitle: "Koppeln per QR-Code"
         },
         port: {
@@ -1809,7 +1810,7 @@ export const settings: SectionCatalogs<typeof en> = {
         "Neue Designs starten mit den Farben und der Schrift dieses Systems, einfache Chats ebenfalls, solange Design-Qualität in jedem Chat aktiv ist. Ein Projekt- oder Ordnersystem hat Vorrang."
     },
     companion: {
-      title: "iOS-Begleit-App",
+      title: "Begleit-App",
       starting: "Wird gestartet…",
       running: "Läuft auf Port {{port}}",
       notRunning: "Läuft nicht",
@@ -1817,7 +1818,7 @@ export const settings: SectionCatalogs<typeof en> = {
         "Die Windows-Firewall fragt eventuell, ob Node.js Verbindungen annehmen darf – erlaube nur private Netzwerke, nie öffentliche.",
       firewallLinux:
         "Wenn eine Firewall (ufw, firewalld) aktiv ist, erlaube TCP {{port}} nur aus deinem LAN oder Tailnet.",
-      allow: "iOS-Begleit-App erlauben",
+      allow: "Begleit-App erlauben",
       endpointLan: "LAN",
       endpointNetwork: "Netzwerk",
       desktopOnly: "In der Mokun-Desktop-App verfügbar.",
@@ -1826,17 +1827,17 @@ export const settings: SectionCatalogs<typeof en> = {
       portRange: "Wähle einen Port zwischen 1024 und 65535.",
       network: "Verbindungen von anderen Geräten erlauben",
       networkDetail:
-        "Lauscht auf allen Netzwerkschnittstellen, damit ein iPhone in deinem LAN oder Tailnet es erreicht. Aus: nur auf {{device}} (127.0.0.1).",
+        "Lauscht auf allen Netzwerkschnittstellen, damit ein Smartphone in deinem LAN oder Tailnet es erreicht. Aus: nur auf {{device}} (127.0.0.1).",
       loopbackNote:
-        "Lauscht nur auf {{device}}. Schalte „Verbindungen von anderen Geräten erlauben“ ein, um ein iPhone über dein LAN oder Tailnet zu koppeln.",
+        "Lauscht nur auf {{device}}. Schalte „Verbindungen von anderen Geräten erlauben“ ein, um ein Smartphone über dein LAN oder Tailnet zu koppeln.",
       noAddress:
-        "Keine Netzwerkadresse gefunden. Verbinde dich mit einem LAN oder Tailnet, um ein iPhone zu koppeln.",
+        "Keine Netzwerkadresse gefunden. Verbinde dich mit einem LAN oder Tailnet, um ein Smartphone zu koppeln.",
       port: "Port",
       portLabel: "Port der Begleit-App",
       networkNote:
         "Die Begleit-App lauscht auf allen Schnittstellen. Halte den Port nur in deinem vertrauenswürdigen Netzwerk erreichbar – leite ihn nie ins Internet weiter. Modell und API-Schlüssel bleiben auf {{device}}.",
       localNote:
-        "Die Begleit-App lauscht nur auf {{device}}. Zum Koppeln eines iPhones brauchst du „Verbindungen von anderen Geräten erlauben“ – halte den Port dann nur in deinem vertrauenswürdigen Netzwerk erreichbar. Modell und API-Schlüssel bleiben auf {{device}}.",
+        "Die Begleit-App lauscht nur auf {{device}}. Zum Koppeln eines Smartphones brauchst du „Verbindungen von anderen Geräten erlauben“ – halte den Port dann nur in deinem vertrauenswürdigen Netzwerk erreichbar. Modell und API-Schlüssel bleiben auf {{device}}.",
       copyAddress: "Adresse kopieren ({{label}})",
       qrLabel: "QR-Code zum Koppeln",
       audit: {
@@ -1847,27 +1848,29 @@ export const settings: SectionCatalogs<typeof en> = {
         authFailed: "Anmeldung fehlgeschlagen"
       },
       recent: "Letzte Verbindungen",
-      pairTitle: "iPhone koppeln",
+      pairTitle: "Smartphone koppeln",
       qrScan: "Mit der App Mokun Companion scannen",
       codeExpiresIn: "Der Code gilt einmal und läuft in {{time}} ab.",
-      codeExpired: "Der Code ist abgelaufen. Erstelle einen neuen, um ein iPhone zu koppeln.",
+      codeExpired: "Der Code ist abgelaufen. Erstelle einen neuen, um ein Smartphone zu koppeln.",
       newCode: "Neuer Code",
       copyLink: "Kopplungslink kopieren",
-      recentDetail: "Welches iPhone sich verbunden hat und welches eine Anfrage freigegeben hat.",
+      recentDetail:
+        "Welches Smartphone sich verbunden hat und welches eine Anfrage freigegeben hat.",
       devices: {
         title: "Gekoppelte Geräte",
         detail:
-          "Wenn du ein iPhone widerrufst, wird es sofort getrennt und muss mit einem neuen Code erneut gekoppelt werden.",
-        none: "Noch kein iPhone gekoppelt.",
+          "Wenn du ein Smartphone widerrufst, wird es sofort getrennt und muss mit einem neuen Code erneut gekoppelt werden.",
+        none: "Noch kein Smartphone gekoppelt.",
         lastSeen: "Zuletzt aktiv {{when}}",
         neverConnected: "Noch nie verbunden",
         revoke: "Freigabe widerrufen",
         revokeAll: "Alle Geräte widerrufen",
-        revokeAllHint: "Alle gekoppelten iPhones werden getrennt und müssen neu gekoppelt werden."
+        revokeAllHint:
+          "Alle gekoppelten Smartphones werden getrennt und müssen neu gekoppelt werden."
       },
-      codeChats: "Code-Chats vom iPhone erlauben",
+      codeChats: "Code-Chats vom Smartphone erlauben",
       codeChatsDetail:
-        "Dein iPhone kann Code-Chats in deinen Repositories öffnen, fortsetzen und neue beginnen. Fragt es an, startet Mokun das Projekt auf {{device}}."
+        "Dein Smartphone kann Code-Chats in deinen Repositories öffnen, fortsetzen und neue beginnen. Fragt es an, startet Mokun das Projekt auf {{device}}."
     },
     projectGroup: {
       group: "Dieses Projekt · {{project}}",
@@ -2479,9 +2482,9 @@ export const settings: SectionCatalogs<typeof en> = {
           "Haz una copia de los datos de Mokun de {{device}} y comparte tu configuración."
       },
       companion: {
-        label: "App complementaria de iOS",
+        label: "App complementaria",
         description:
-          "Permite que la app de Mokun para iPhone se conecte a {{device}} a través de tu red local."
+          "Permite que la app Mokun Companion de tu teléfono se conecte a {{device}} a través de tu red local."
       },
       keyboard: {
         label: "Teclado",
@@ -2651,7 +2654,7 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       companion: {
         enable: {
-          title: "App complementaria de iOS",
+          title: "App complementaria",
           subtitle: "Vinculación por QR"
         },
         port: {
@@ -2921,7 +2924,7 @@ export const settings: SectionCatalogs<typeof en> = {
         "Los diseños sin sistema propio parten de este, y los chats también mientras Calidad de diseño en cada chat esté activada."
     },
     companion: {
-      title: "App complementaria de iOS",
+      title: "App complementaria",
       starting: "Iniciando…",
       running: "En ejecución en el puerto {{port}}",
       notRunning: "No está en ejecución",
@@ -2929,7 +2932,7 @@ export const settings: SectionCatalogs<typeof en> = {
         "Es posible que el Firewall de Windows pregunte si Node.js puede aceptar conexiones: permite solo redes privadas, nunca públicas.",
       firewallLinux:
         "Si hay un firewall activo (ufw, firewalld), permite TCP {{port}} solo desde tu LAN o tailnet.",
-      allow: "Permitir la app complementaria de iOS",
+      allow: "Permitir la app complementaria",
       endpointLan: "LAN",
       endpointNetwork: "Red",
       desktopOnly: "Disponible en la app de escritorio de Mokun.",
@@ -2959,7 +2962,7 @@ export const settings: SectionCatalogs<typeof en> = {
         authFailed: "error de autenticación"
       },
       recent: "Conexiones recientes",
-      pairTitle: "Vincula tu iPhone",
+      pairTitle: "Vincula tu teléfono",
       qrScan: "Escanea con la app complementaria de Mokun",
       codeExpiresIn: "El código sirve una sola vez y caduca en {{time}}.",
       codeExpired: "El código venció. Crea uno nuevo para vincular un teléfono.",
@@ -2977,9 +2980,9 @@ export const settings: SectionCatalogs<typeof en> = {
         revokeAll: "Revocar todos los dispositivos",
         revokeAllHint: "Todos los teléfonos vinculados se desconectan y deben vincularse de nuevo."
       },
-      codeChats: "Permitir chats de código desde el iPhone",
+      codeChats: "Permitir chats de código desde el teléfono",
       codeChatsDetail:
-        "Tu iPhone puede abrir y continuar chats de código en tus repositorios, y crear otros nuevos. Cuando lo pide, Mokun inicia ese proyecto en {{device}}."
+        "Tu teléfono puede abrir y continuar chats de código en tus repositorios, y crear otros nuevos. Cuando lo pide, Mokun inicia ese proyecto en {{device}}."
     },
     projectGroup: {
       group: "Este proyecto · {{project}}",
@@ -3599,9 +3602,9 @@ export const settings: SectionCatalogs<typeof en> = {
         description: "Sauvegardez les données Mokun de {{device}} et partagez votre configuration."
       },
       companion: {
-        label: "App compagnon iOS",
+        label: "App compagnon",
         description:
-          "Permettez à l’app Mokun pour iPhone de se connecter à {{device}} via votre réseau local."
+          "Permettez à l’app Mokun Companion de votre téléphone de se connecter à {{device}} via votre réseau local."
       },
       keyboard: {
         label: "Clavier",
@@ -3772,7 +3775,7 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       companion: {
         enable: {
-          title: "App compagnon iOS",
+          title: "App compagnon",
           subtitle: "Association par QR code"
         },
         port: {
@@ -4044,7 +4047,7 @@ export const settings: SectionCatalogs<typeof en> = {
         "Les designs sans système propre partent de celui-ci, tout comme les chats tant que Qualité de design dans chaque chat est activée."
     },
     companion: {
-      title: "App compagnon iOS",
+      title: "App compagnon",
       starting: "Démarrage…",
       running: "Actif sur le port {{port}}",
       notRunning: "Arrêté",
@@ -4052,7 +4055,7 @@ export const settings: SectionCatalogs<typeof en> = {
         "Le pare-feu Windows peut demander si Node.js peut accepter des connexions — autorisez uniquement les réseaux privés, jamais les réseaux publics.",
       firewallLinux:
         "Si un pare-feu (ufw, firewalld) est actif, autorisez TCP {{port}} uniquement depuis votre LAN ou votre tailnet.",
-      allow: "Autoriser l’app compagnon iOS",
+      allow: "Autoriser l’app compagnon",
       endpointLan: "LAN",
       endpointNetwork: "Réseau",
       desktopOnly: "Disponible dans l’app de bureau Mokun.",
@@ -4082,7 +4085,7 @@ export const settings: SectionCatalogs<typeof en> = {
         authFailed: "échec d’authentification"
       },
       recent: "Connexions récentes",
-      pairTitle: "Associer votre iPhone",
+      pairTitle: "Associer votre téléphone",
       qrScan: "Scannez avec l’app compagnon Mokun",
       codeExpiresIn: "Le code ne fonctionne qu’une fois et expire dans {{time}}.",
       codeExpired: "Le code a expiré. Créez-en un nouveau pour associer un téléphone.",
@@ -4101,9 +4104,9 @@ export const settings: SectionCatalogs<typeof en> = {
         revokeAllHint:
           "Tous les téléphones associés sont déconnectés et doivent être associés à nouveau."
       },
-      codeChats: "Autoriser les chats de code depuis l’iPhone",
+      codeChats: "Autoriser les chats de code depuis le téléphone",
       codeChatsDetail:
-        "Votre iPhone peut ouvrir et poursuivre des chats de code dans vos dépôts, et en créer de nouveaux. Lorsqu’il le demande, Mokun démarre ce projet sur {{device}}."
+        "Votre téléphone peut ouvrir et poursuivre des chats de code dans vos dépôts, et en créer de nouveaux. Lorsqu’il le demande, Mokun démarre ce projet sur {{device}}."
     },
     projectGroup: {
       group: "Ce projet · {{project}}",
@@ -4707,8 +4710,8 @@ export const settings: SectionCatalogs<typeof en> = {
         description: "备份{{device}}上的 Mokun 数据，并分享你的配置。"
       },
       companion: {
-        label: "iOS 配套应用",
-        description: "允许 Mokun iPhone 应用通过本地网络连接到{{device}}。"
+        label: "配套应用",
+        description: "允许手机上的 Mokun Companion 应用通过本地网络连接到{{device}}。"
       },
       keyboard: {
         label: "键盘",
@@ -4878,7 +4881,7 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       companion: {
         enable: {
-          title: "iOS 配套应用",
+          title: "配套应用",
           subtitle: "二维码配对"
         },
         port: {
@@ -5139,7 +5142,7 @@ export const settings: SectionCatalogs<typeof en> = {
       detail: "没有自带设计系统的设计会以它为起点；开启“每个聊天都有设计品质”后，聊天也一样。"
     },
     companion: {
-      title: "iOS 配套应用",
+      title: "配套应用",
       starting: "正在启动…",
       running: "正在端口 {{port}} 上运行",
       notRunning: "未运行",
@@ -5147,7 +5150,7 @@ export const settings: SectionCatalogs<typeof en> = {
         "Windows 防火墙可能会询问是否允许 Node.js 接受连接——只允许专用网络，切勿允许公用网络。",
       firewallLinux:
         "如果启用了防火墙（ufw、firewalld），请只允许来自局域网或 tailnet 的 TCP {{port}}。",
-      allow: "允许 iOS 配套应用",
+      allow: "允许配套应用",
       endpointLan: "局域网",
       endpointNetwork: "网络",
       desktopOnly: "可在 Mokun 桌面应用中使用。",
@@ -5175,7 +5178,7 @@ export const settings: SectionCatalogs<typeof en> = {
         authFailed: "认证失败"
       },
       recent: "最近的连接",
-      pairTitle: "配对你的 iPhone",
+      pairTitle: "配对你的手机",
       qrScan: "使用 Mokun 配套应用扫描",
       codeExpiresIn: "该代码只能使用一次，将在 {{time}} 后失效。",
       codeExpired: "代码已失效。请创建新代码来配对手机。",
@@ -5192,9 +5195,9 @@ export const settings: SectionCatalogs<typeof en> = {
         revokeAll: "撤销所有设备",
         revokeAllHint: "所有已配对的手机都会断开连接，需要重新配对。"
       },
-      codeChats: "允许 iPhone 使用代码聊天",
+      codeChats: "允许手机使用代码聊天",
       codeChatsDetail:
-        "你的 iPhone 可以打开并继续仓库中的代码聊天，也可以新建代码聊天。iPhone 发出请求时，Mokun 会在{{device}}上启动该项目。"
+        "你的手机可以打开并继续仓库中的代码聊天，也可以新建代码聊天。手机发出请求时，Mokun 会在{{device}}上启动该项目。"
     },
     projectGroup: {
       group: "此项目 · {{project}}",
@@ -5780,9 +5783,9 @@ export const settings: SectionCatalogs<typeof en> = {
         description: "{{device}}の Mokun データをバックアップし、セットアップを共有します。"
       },
       companion: {
-        label: "iOS コンパニオン",
+        label: "コンパニオンアプリ",
         description:
-          "Mokun の iPhone アプリがローカルネットワーク経由で{{device}}に接続できるようにします。"
+          "スマートフォンの Mokun Companion アプリがローカルネットワーク経由で{{device}}に接続できるようにします。"
       },
       keyboard: {
         label: "キーボード",
@@ -5953,7 +5956,7 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       companion: {
         enable: {
-          title: "iOS コンパニオン",
+          title: "コンパニオンアプリ",
           subtitle: "QR コードでペアリング"
         },
         port: {
@@ -6221,7 +6224,7 @@ export const settings: SectionCatalogs<typeof en> = {
         "独自のデザインシステムがないデザインはこれをもとに始まります。「すべてのチャットでデザイン品質を保つ」がオンの間は、チャットも同様です。"
     },
     companion: {
-      title: "iOS コンパニオン",
+      title: "コンパニオンアプリ",
       starting: "起動中…",
       running: "ポート {{port}} で実行中",
       notRunning: "停止中",
@@ -6229,7 +6232,7 @@ export const settings: SectionCatalogs<typeof en> = {
         "Windows ファイアウォールが Node.js の接続受け入れを確認することがあります。プライベートネットワークのみ許可し、パブリックは許可しないでください。",
       firewallLinux:
         "ファイアウォール（ufw、firewalld）が有効な場合は、LAN または tailnet からの TCP {{port}} のみ許可してください。",
-      allow: "iOS コンパニオンを許可",
+      allow: "コンパニオンアプリを許可",
       endpointLan: "LAN",
       endpointNetwork: "ネットワーク",
       desktopOnly: "Mokun デスクトップアプリで利用できます。",
@@ -6238,17 +6241,17 @@ export const settings: SectionCatalogs<typeof en> = {
       portRange: "1024〜65535 のポートを選んでください。",
       network: "ほかのデバイスからの接続を許可",
       networkDetail:
-        "すべてのネットワークインターフェイスで待ち受け、LAN や tailnet 上の iPhone から接続できるようにします。オフ：{{device}}のみ（127.0.0.1）。",
+        "すべてのネットワークインターフェイスで待ち受け、LAN や tailnet 上のスマートフォンから接続できるようにします。オフ：{{device}}のみ（127.0.0.1）。",
       loopbackNote:
-        "{{device}}でのみ待ち受けています。LAN や tailnet 経由で iPhone をペアリングするには「ほかのデバイスからの接続を許可」をオンにしてください。",
+        "{{device}}でのみ待ち受けています。LAN や tailnet 経由でスマートフォンをペアリングするには「ほかのデバイスからの接続を許可」をオンにしてください。",
       noAddress:
-        "ネットワークアドレスが見つかりません。iPhone をペアリングするには LAN または tailnet に接続してください。",
+        "ネットワークアドレスが見つかりません。スマートフォンをペアリングするには LAN または tailnet に接続してください。",
       port: "ポート",
       portLabel: "コンパニオンのポート",
       networkNote:
         "コンパニオンはすべてのインターフェイスで待ち受けています。ポートは信頼できるネットワーク内でのみ到達可能にし、インターネットへのポート転送は絶対にしないでください。モデルと API キーは{{device}}に残ります。",
       localNote:
-        "コンパニオンは{{device}}でのみ待ち受けています。iPhone をペアリングするには「ほかのデバイスからの接続を許可」が必要です。その後、ポートは信頼できるネットワーク内でのみ到達可能にしてください。モデルと API キーは{{device}}に残ります。",
+        "コンパニオンは{{device}}でのみ待ち受けています。スマートフォンをペアリングするには「ほかのデバイスからの接続を許可」が必要です。その後、ポートは信頼できるネットワーク内でのみ到達可能にしてください。モデルと API キーは{{device}}に残ります。",
       copyAddress: "アドレスをコピー（{{label}}）",
       qrLabel: "ペアリング用 QR コード",
       audit: {
@@ -6259,29 +6262,30 @@ export const settings: SectionCatalogs<typeof en> = {
         authFailed: "認証失敗"
       },
       recent: "最近の接続",
-      pairTitle: "iPhone をペアリング",
+      pairTitle: "スマートフォンをペアリング",
       qrScan: "Mokun Companion アプリでスキャン",
       codeExpiresIn: "コードは 1 回のみ有効で、{{time}} 後に失効します。",
       codeExpired:
-        "コードの有効期限が切れました。iPhone をペアリングするには新しいコードを作成してください。",
+        "コードの有効期限が切れました。スマートフォンをペアリングするには新しいコードを作成してください。",
       newCode: "新しいコード",
       copyLink: "ペアリングリンクをコピー",
-      recentDetail: "どの iPhone が接続し、どの iPhone が確認を承認したかを表示します。",
+      recentDetail:
+        "どのスマートフォンが接続し、どのスマートフォンが確認を承認したかを表示します。",
       devices: {
         title: "ペアリング済みデバイス",
         detail:
-          "iPhone を取り消すとすぐに切断され、新しいコードで再度ペアリングする必要があります。",
-        none: "ペアリング済みの iPhone はまだありません。",
+          "スマートフォンを取り消すとすぐに切断され、新しいコードで再度ペアリングする必要があります。",
+        none: "ペアリング済みのスマートフォンはまだありません。",
         lastSeen: "最終接続 {{when}}",
         neverConnected: "未接続",
         revoke: "取り消す",
         revokeAll: "すべてのデバイスを取り消す",
         revokeAllHint:
-          "ペアリング済みのすべての iPhone が切断され、再度ペアリングが必要になります。"
+          "ペアリング済みのすべてのスマートフォンが切断され、再度ペアリングが必要になります。"
       },
-      codeChats: "iPhone からのコードチャットを許可",
+      codeChats: "スマートフォンからのコードチャットを許可",
       codeChatsDetail:
-        "iPhone からリポジトリのコードチャットを開いて続けたり、新しく始めたりできます。iPhone から要求があると、Mokun が{{device}}でそのプロジェクトを起動します。"
+        "スマートフォンからリポジトリのコードチャットを開いて続けたり、新しく始めたりできます。スマートフォンから要求があると、Mokun が{{device}}でそのプロジェクトを起動します。"
     },
     projectGroup: {
       group: "このプロジェクト · {{project}}",

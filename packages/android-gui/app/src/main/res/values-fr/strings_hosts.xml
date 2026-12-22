@@ -13,6 +13,6 @@
     <string name="welcome_scan">Scanner le code d’association</string>
     <string name="welcome_type_link">Saisir le lien</string>
     <string name="hosts_default_name">Mon %1$s</string>
-    <string name="hosts_footer_enable">Mokun se connecte à l’app Mokun de votre ordinateur. Activez d’abord la connexion companion là-bas.</string>
+    <string name="hosts_footer_enable">Mokun Companion se connecte à l’app Mokun sur votre ordinateur. Activez l’option sur votre ordinateur : Mokun → Paramètres → App compagnon.</string>
     <string name="hosts_footer_remove">Maintiens un ordinateur appuyé pour le renommer, l’associer de nouveau ou le retirer. La clé d’association reste dans le magasin de clés de ce téléphone.</string>
 </resources>

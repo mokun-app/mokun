@@ -30,7 +30,7 @@ struct SettingsComputersPage: View {
                 .settingsRow()
             } footer: {
                 VStack(alignment: .leading, spacing: CompanionSpace.s8) {
-                    Text("Mokun Companion connects to the Mokun app on your computer. Enable it there: Mokun → Settings → iOS Companion.")
+                    Text("Mokun Companion connects to the Mokun app on your computer. Enable it there: Mokun → Settings → Companion app.")
                     Text("Swipe a computer to remove it. Tokens are stored in the iOS Keychain.")
                 }
                 .companionFont(CompanionTheme.chrome(CompanionType.sectionLabel))

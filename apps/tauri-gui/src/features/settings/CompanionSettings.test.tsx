@@ -99,7 +99,7 @@ describe("CompanionSettings", () => {
   it("is honestly unavailable outside the desktop shell", () => {
     render(<CompanionSettings mode="light" bridge={null} platform="linux" />);
     const toggle = screen.getByRole("switch", {
-      name: "Allow iOS companion"
+      name: "Allow companion app"
     }) as HTMLButtonElement;
     expect(toggle.disabled).toBe(true);
     expect(toggle.getAttribute("aria-checked")).toBe("false");
@@ -110,7 +110,7 @@ describe("CompanionSettings", () => {
     const native = bridge(STOPPED);
     render(<CompanionSettings mode="light" bridge={native} platform="linux" />);
     const toggle = (await screen.findByRole("switch", {
-      name: "Allow iOS companion"
+      name: "Allow companion app"
     })) as HTMLButtonElement;
     await waitFor(() => expect(toggle.disabled).toBe(false));
     expect(toggle.getAttribute("aria-checked")).toBe("false");
@@ -139,7 +139,7 @@ describe("CompanionSettings", () => {
     const native = bridge(RUNNING_LOOPBACK);
     render(<CompanionSettings mode="light" bridge={native} platform="windows" />);
     const codeChats = await screen.findByRole("switch", {
-      name: "Allow code chats from the iPhone"
+      name: "Allow code chats from your phone"
     });
     expect(screen.getByText(/starts that project on this PC\./)).toBeTruthy();
     expect(codeChats.getAttribute("aria-checked")).toBe("true");

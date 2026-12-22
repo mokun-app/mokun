@@ -228,8 +228,8 @@
     },
     {
       "id": "companion-pane",
-      "en": "iOS Companion (Mac settings pane)",
-      "definition": "The Mac/desktop settings pane that pairs the iPhone app; iPhone texts must name it exactly."
+      "en": "Companion app (settings pane)",
+      "definition": "The Mac/desktop settings pane that pairs a phone, iPhone or Android; the phone apps' texts must name it exactly."
     },
     {
       "id": "tokens",

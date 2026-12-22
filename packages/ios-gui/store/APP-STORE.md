@@ -128,7 +128,7 @@ In short:
 1. Install Mokun on a Mac with Apple silicon (macOS 26) from https://github.com/mokun-app/mokun/releases/latest
 2. In the Mac's first-start setup, on "Choose who does the thinking", click "Add key" next to OpenRouter, paste the test key below, click "Fetch models", tick deepseek/deepseek-v4.1-flash and save.
    Test key: <PASTE TEST KEY HERE>
-3. On the Mac: Settings > iOS Companion > turn on "Allow iOS companion" and "Allow connections from other devices". A pairing QR code appears.
+3. On the Mac: Settings > Companion app ("iOS Companion" up to version 1.6) > turn on "Allow companion app" ("Allow iOS companion") and "Allow connections from other devices". A pairing QR code appears.
 4. On the iPhone (same Wi-Fi): tap + (Add computer) > Scan pairing QR, allow camera and local network, tap Pair.
 5. Open a chat, send a message, try dictation.
 

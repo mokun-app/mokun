@@ -510,7 +510,7 @@ impl CompanionManager {
         }
     }
 
-    /// Sets "Allow code chats from the iPhone"; the shown value is the runtime's answer.
+    /// Sets "Allow code chats from your phone"; the shown value is the runtime's answer.
     pub async fn set_allow_code_chats(&self, allow: bool) -> Result<(), String> {
         let (port, token, fingerprint) = self.admin_session()?;
         let target = AdminTarget {
@@ -673,7 +673,7 @@ fn prefs_root() -> Result<PathBuf, String> {
     mokun_data_root()
 }
 
-/// Swift `MokunApp`: a persisted "Allow iOS companion" comes back on launch.
+/// Swift `MokunApp`: a persisted "Allow companion app" comes back on launch.
 pub fn restore_on_launch(app: &AppHandle) {
     let Ok(root) = prefs_root() else { return };
     let prefs = load_prefs(&root);
@@ -784,7 +784,7 @@ pub async fn companion_revoke_all(
     Ok(state.status(load_prefs(&prefs_root()?)))
 }
 
-/// "Allow code chats from the iPhone": a phone may open, continue and start code chats.
+/// "Allow code chats from your phone": a phone may open, continue and start code chats.
 #[tauri::command]
 pub async fn companion_set_allow_code_chats(
     state: State<'_, CompanionManager>,

@@ -130,7 +130,7 @@ for (const [pane, file] of [
   ["Integrations", "settings-integrations"],
   ["Voice", "settings-voice"],
   ["Backup", "settings-backup"],
-  ["iOS Companion", "settings-companion"],
+  ["Companion app", "settings-companion"],
   ["Privacy", "settings-privacy"],
   ["Keyboard", "settings-keyboard"],
   ["Advanced", "settings-advanced"]
