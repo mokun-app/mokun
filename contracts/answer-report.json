@@ -1,0 +1,8 @@
+{
+  "$comment": "What a client sends when somebody reports an answer: one JSON POST to `endpoint`. The worker (apps/report-worker) reads this file and refuses anything else; the Android kit's AnswerReport reproduces it (AnswerReportTest). Lengths are UTF-16 units. `answer` is present only when the person chose to include it.",
+  "endpoint": "https://report.mokun.app/",
+  "reasons": ["dangerous", "hateful", "sexual", "misleading", "other"],
+  "required": { "reason": 32, "model": 120, "app": 60, "locale": 20 },
+  "optional": { "note": 1000, "answer": 8000 },
+  "maxBytes": 65536
+}

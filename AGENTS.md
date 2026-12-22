@@ -33,7 +33,7 @@ A new `if` in `orchestrator.ts` or the Nth boolean in `qa-gate.ts` is a smell: d
 
 ## Repository layout
 
-`packages/runtime` (agent loop, tools, IPC, memory, providers — **core backend**), `packages/cli` (GUI server, CLI, bundles runtime), `packages/core` (config, paths, utilities), `packages/MokunGUIKit` (pure Swift presentation helpers for Mac + Companion), `packages/swift-gui` (macOS 26+ SwiftUI client), `packages/ios-gui` (iOS Companion, see its `README.md`), `apps/tauri-gui` (Linux/Windows React + Rust shell; its `PROJECT_MAP.md` / `CONTRACTS.md` are subordinate to this file), `apps/browser-extension` (MV3 extension behind `engine: "chrome"`; `design.md` is the protocol spec).
+`packages/runtime` (agent loop, tools, IPC, memory, providers — **core backend**), `packages/cli` (GUI server, CLI, bundles runtime), `packages/core` (config, paths, utilities), `packages/MokunGUIKit` (pure Swift presentation helpers for Mac + Companion), `packages/swift-gui` (macOS 26+ SwiftUI client), `packages/ios-gui` (iOS Companion, see its `README.md`), `apps/tauri-gui` (Linux/Windows React + Rust shell; its `PROJECT_MAP.md` / `CONTRACTS.md` are subordinate to this file), `apps/browser-extension` (MV3 extension behind `engine: "chrome"`; `design.md` is the protocol spec), `apps/report-worker` (Cloudflare Worker that mails a reported answer; no npm workspace).
 
 npm workspaces: core, runtime, cli, `apps/tauri-gui`, `apps/browser-extension`; Swift/iOS build with Xcode. The Node release is pinned once (`scripts/bundle-dep-pin.json`, `.nvmrc`), moved only by `node scripts/update-node-pin.mjs v<version>`.
 

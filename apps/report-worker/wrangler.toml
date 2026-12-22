@@ -1,0 +1,28 @@
+name = "mokun-report"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+[[routes]]
+pattern = "report.mokun.app"
+custom_domain = true
+
+# The privacy policy says the service keeps no copy of a report, so nothing is logged.
+[observability]
+enabled = false
+
+[[send_email]]
+name = "MAIL"
+destination_address = "hello@mokun.app"
+
+# One sender, and everybody together: the mailbox is what a flood would hit.
+[[ratelimits]]
+name = "PER_SENDER"
+namespace_id = "7301"
+simple = { limit = 5, period = 60 }
+
+[[ratelimits]]
+name = "ALL_SENDERS"
+namespace_id = "7302"
+simple = { limit = 30, period = 60 }
