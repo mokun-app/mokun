@@ -29,6 +29,8 @@ Cross-session knowledge with quality gates (deduplication, contradiction detecti
 1. **FTS5/BM25** — porter-stemmed, prefix-matched full-text search (topic weighted 4×, tags 2×) fused with confidence and recency. Always available.
 2. **Embeddings** — cosine similarity over stored vectors, fused with the lexical ranking via Reciprocal Rank Fusion (k=60). A memory titled "sign in handler" is found for the query "authentication" with zero token overlap.
 
+**Related memories.** Two memories whose vectors are at or above the related band (cosine 0.73) are about the same theme. Nothing is stored for that: `recall_memories` reads it from the stored vectors when it answers (`MemoryEmbeddingService.relatedTo`, no model call), follows the three best hits one step and appends up to three such neighbours the query did not match, each marked `relatedTo` with the topic of its hit. The category and confidence filters of the call apply to them too; a read with `asOf` and a recall with **Search by meaning** off add none.
+
 **Context injection is query-aware and KV-cache-safe.** Once per user message, `MemoryContextInjector.prepareSubmit()` ranks memories against your actual request and freezes the snapshot for the whole run. The snapshot is committed **append-only into history** as a system notice (`agent/orchestrator/memory-history-commit.ts`), never re-served from the request tail, so the provider's prefix cache survives every tool-loop turn.
 
 ### Single-slot memory protocol

@@ -22,7 +22,7 @@ import {
   trimMemoryContentToSentence
 } from "./memory-record-format.js";
 import { sameFactText } from "./memory-compactor.js";
-import { unknownErrorMessage } from "../utils/unknown-error.js";
+import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 
 /**
  * Prior budget for the semantic half of hybrid recall. A cold or busy embedding
@@ -35,6 +35,11 @@ const HYBRID_RECALL_DEADLINE_MS = 2_500;
 
 /** Earlier versions shown with a recalled memory; older ones are reachable through `asOf`. */
 const MAX_EARLIER_VERSIONS = 2; // @provenance cap
+
+/** How many of the best hits have their same-theme neighbours followed. */
+const RELATED_FROM_TOP_HITS = 3; // @provenance design
+/** Same-theme neighbours a recall adds beyond the hits themselves. */
+const MAX_RELATED_RECALLED = 3; // @provenance cap
 
 // ---------------------------------------------------------------------------
 // Tool result shape
@@ -58,6 +63,8 @@ export interface RecallMemoriesToolResult {
     replacedAt?: string;
     /** What this memory replaced, newest first. */
     replaced?: Array<{ content: string; recordedAt: string; replacedAt: string }>;
+    /** Topic of the hit this memory is on the same theme as; it did not match the query itself. */
+    relatedTo?: string;
   }>;
   totalCount: number;
   message?: string;
@@ -246,9 +253,18 @@ export class RecallMemoriesTool {
     if (!input.query || input.asOf !== undefined || !embeddings?.isEnabled() || !lexical.success) {
       return lexical;
     }
+    return this.withRelated(await this.fuseWithSemantic(input, input.query, lexical), input);
+  }
+
+  /** The lexical result fused with the semantic ranking; the lexical result when that half is unavailable. */
+  private async fuseWithSemantic(
+    input: RecallMemoriesInput,
+    query: string,
+    lexical: RecallMemoriesToolResult
+  ): Promise<RecallMemoriesToolResult> {
+    const embeddings = this.service.embeddings;
 
     try {
-      const { query } = input;
       const maxResults = input.maxResults ?? 10;
       const semanticScores = await withLearnedDeadline(
         opClass("embed", "memory-recall"),
@@ -292,6 +308,46 @@ export class RecallMemoriesTool {
     } catch {
       // Embedding server hiccup — the lexical result is still good.
       return lexical;
+    }
+  }
+
+  /**
+   * One step along: memories on the same theme as the best hits that the query
+   * did not match, appended after the hits and marked with the hit they belong
+   * to. A failure here leaves the result as it was.
+   */
+  private async withRelated(
+    result: RecallMemoriesToolResult,
+    input: RecallMemoriesInput
+  ): Promise<RecallMemoriesToolResult> {
+    const hits = result.memories ?? [];
+    if (!result.success || hits.length === 0) return result;
+    try {
+      const sources = hits.slice(0, RELATED_FROM_TOP_HITS);
+      const neighbours = await this.service.embeddings.relatedTo(
+        sources.map((hit) => hit.id),
+        this.workspaceHashes,
+        MAX_RELATED_RECALLED
+      );
+      const minConfidence = input.minConfidence ?? DEFAULT_RECALL_MIN_CONFIDENCE;
+      const shown = new Set(hits.map((hit) => hit.id));
+      const added: RecalledMemory[] = [];
+      for (const source of sources) {
+        for (const { memoryId } of neighbours.get(source.id) ?? []) {
+          if (added.length >= MAX_RELATED_RECALLED) break;
+          if (shown.has(memoryId)) continue;
+          const record = this.service.getById(memoryId);
+          if (!record || record.state !== "live" || record.confidence < minConfidence) continue;
+          if (input.category && record.category !== input.category) continue;
+          shown.add(memoryId);
+          added.push({ ...this.toItem(record), relatedTo: source.topic });
+        }
+      }
+      if (added.length === 0) return result;
+      return { ...result, totalCount: hits.length + added.length, memories: [...hits, ...added] };
+    } catch (error) {
+      noteSuppressedError("recall-memories-tool.withRelated", error, "best-effort");
+      return result;
     }
   }
 

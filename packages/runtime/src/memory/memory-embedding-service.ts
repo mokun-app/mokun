@@ -243,6 +243,38 @@ export class MemoryEmbeddingService {
     return best;
   }
 
+  /**
+   * Stored memories on the same theme as each of `ids` (cosine at or above
+   * {@link MEMORY_RELATED_SIMILARITY}), nearest first, at most `perMemory`
+   * each. Read from the stored vectors: no model call, so it answers while
+   * the model is cold. A memory without a vector has no entry.
+   */
+  async relatedTo(
+    ids: readonly string[],
+    workspaceHashes: string[],
+    perMemory: number
+  ): Promise<Map<string, Array<{ memoryId: string; similarity: number }>>> {
+    const related = new Map<string, Array<{ memoryId: string; similarity: number }>>();
+    if (!this.enabled || ids.length === 0 || perMemory <= 0) return related;
+    const stored = await this.store.loadEmbeddingsForWorkspaces(this.provider.id, workspaceHashes);
+    const vectors = new Map(stored.map((entry) => [entry.memoryId, entry.vector]));
+    for (const id of ids) {
+      const own = vectors.get(id);
+      if (!own) continue;
+      const neighbours = stored
+        .filter((entry) => entry.memoryId !== id)
+        .map((entry) => ({
+          memoryId: entry.memoryId,
+          similarity: cosineSimilarity(own, entry.vector)
+        }))
+        .filter((entry) => entry.similarity >= MEMORY_RELATED_SIMILARITY)
+        .sort((x, y) => y.similarity - x.similarity)
+        .slice(0, perMemory);
+      if (neighbours.length > 0) related.set(id, neighbours);
+    }
+    return related;
+  }
+
   /** Shared document→document similarity scan above `threshold`. */
   private async findMostSimilar(
     topic: string,
