@@ -127,6 +127,8 @@ internal class ComposerModel(
 
     fun openPlus() = choices.open()
 
+    suspend fun followPlus() = choices.follow()
+
     fun setThinking(id: String) = choices.setThinking(id)
 
     fun setModel(row: ModelRow) = choices.setModel(row)

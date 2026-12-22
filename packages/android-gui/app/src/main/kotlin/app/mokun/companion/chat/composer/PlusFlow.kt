@@ -42,8 +42,12 @@ internal class PlusFlow(
         }
     }
 
-    /** Re-reads the broadcast values: called when the sheet opens and whenever the state changes under it. */
-    fun refreshFromState() {
+    /** Keeps the open sheet on the state the computer broadcasts; runs as long as the sheet stands. */
+    suspend fun follow() {
+        link.state.collect { refreshFromState() }
+    }
+
+    private fun refreshFromState() {
         // A draft has no run of its own yet: the models on offer are the computer's, whatever chat it has open.
         val run = link.runState(link.state.value) ?: link.state.value.takeIf { link.draft != null }
         val picked = composer.draftModel.value

@@ -1,16 +1,5 @@
 package app.mokun.companion.chat.composer
 
-import app.mokun.companion.speech.rememberDictation
-import app.mokun.companion.speech.rememberCanTalk
-import app.mokun.companion.speech.TalkModeScreen
-import app.mokun.companion.speech.TalkButton
-import app.mokun.companion.speech.DictationNotice
-import app.mokun.companion.speech.DictationButton
-import app.mokun.companion.files.FullScreenDialog
-import app.mokun.companion.outbox.WaitingMessages
-import app.mokun.companion.share.ShareIntoDraft
-import app.mokun.companion.shell.ChatTarget
-import app.mokun.companion.notify.LocalNotifyHub
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,8 +29,19 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.mokun.client.wire.ApprovalMode
 import app.mokun.companion.R
+import app.mokun.companion.files.FullScreenDialog
+import app.mokun.companion.notify.LocalNotifyHub
+import app.mokun.companion.outbox.WaitingMessages
 import app.mokun.companion.seam.ChatHandle
 import app.mokun.companion.seam.ShellActions
+import app.mokun.companion.share.ShareIntoDraft
+import app.mokun.companion.shell.ChatTarget
+import app.mokun.companion.speech.DictationButton
+import app.mokun.companion.speech.DictationNotice
+import app.mokun.companion.speech.TalkButton
+import app.mokun.companion.speech.TalkModeScreen
+import app.mokun.companion.speech.rememberCanTalk
+import app.mokun.companion.speech.rememberDictation
 import app.mokun.design.components.MokunDialog
 import app.mokun.design.haptics.LocalHaptics
 import app.mokun.design.tokens.Space
@@ -109,6 +109,7 @@ fun ComposerPane(chat: ChatHandle, shell: ShellActions, modifier: Modifier = Mod
         }
     }
     if (showPlus) {
+        LaunchedEffect(model) { model.followPlus() }
         PlusSheet(
             plus = plus,
             canAttach = ui.canAttachMore,

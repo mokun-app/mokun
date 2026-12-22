@@ -1,7 +1,7 @@
 package app.mokun.companion.chat.composer
 
-import app.mokun.client.wire.ApprovalMode
 import app.mokun.client.api.SendResult
+import app.mokun.client.wire.ApprovalMode
 import app.mokun.client.wire.SessionSummary
 import app.mokun.testing.GatewayReply
 import kotlin.test.Test
@@ -9,6 +9,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
@@ -121,6 +122,22 @@ class SendFlowTest {
             val order = rig.gateway.actions.filter { it.method in setOf("createSession", "setModel", "setApprovalMode", "sendMessage") }
             assertEquals(listOf("createSession", "setModel", "setApprovalMode", "sendMessage"), order.map { it.method })
             assertEquals(listOf("made-1", "made-1", "made-1"), order.drop(1).map { it.sessionId })
+        }
+    }
+
+    @Test
+    fun `the open sheet follows a change the computer answers with`() = blocking {
+        ChatRig().use { rig ->
+            rig.gateway.onAction("setApprovalMode") { GatewayReply.Ok(buildJsonObject { put("success", true) }) }
+            val model = rig.composer()
+            model.openPlus()
+            val sheet = rig.scope.launch { model.followPlus() }
+            model.setMode(ApprovalMode.Ask)
+            eventually("sent") { rig.gateway.actionsNamed("setApprovalMode").isNotEmpty() }
+            assertEquals(ApprovalMode.AcceptEdits, model.plus.value.approvalMode)
+            rig.set { copy(approvalMode = ApprovalMode.Ask) }
+            eventually("the mark moved") { model.plus.value.approvalMode == ApprovalMode.Ask }
+            sheet.cancel()
         }
     }
 
