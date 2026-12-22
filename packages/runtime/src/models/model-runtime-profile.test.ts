@@ -18,6 +18,7 @@ import {
 import {
   deriveModelAdaptivity,
   resolveModelRuntimeProfile,
+  resolveRequestIntentTracing,
   resolveServingModelRuntimeProfile,
   resolveMaxContextMessages,
   HOSTED_MIN_CONTEXT_MESSAGES,
@@ -512,5 +513,15 @@ describe("serving-class surface and history caps (L9)", () => {
     expect(resolveMaxContextMessages(30, "hosted")).toBe(HOSTED_MIN_CONTEXT_MESSAGES);
     expect(resolveMaxContextMessages(30, "local_capable")).toBe(HOSTED_MIN_CONTEXT_MESSAGES);
     expect(resolveMaxContextMessages(2_000, "hosted")).toBe(2_000);
+  });
+});
+
+describe("resolveRequestIntentTracing", () => {
+  it("drops the intent field when template thinking plans before the call", () => {
+    const fragile = deriveModelAdaptivity("fragile");
+    expect(fragile.intentTracing).toBe("on");
+    expect(resolveRequestIntentTracing(fragile, false)).toBe("on");
+    expect(resolveRequestIntentTracing(fragile, true)).toBe("off");
+    expect(resolveRequestIntentTracing(deriveModelAdaptivity("capable"), false)).toBe("off");
   });
 });

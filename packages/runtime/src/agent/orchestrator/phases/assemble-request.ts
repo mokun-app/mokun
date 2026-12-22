@@ -10,7 +10,10 @@ import { PLAN_MODE_NOTICE } from "../../../permissions/approval-mode.js";
 import { TALK_MODE_NOTICE } from "../../../speech/talk/talk-mode-notice.js";
 import { fromProvider, inRequestPreparation } from "../../../provider/openai-error-mapping.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
-import type { ModelRuntimeProfile } from "../../../models/model-runtime-profile.js";
+import {
+  resolveRequestIntentTracing,
+  type ModelRuntimeProfile
+} from "../../../models/model-runtime-profile.js";
 import type { ModelRole } from "../../../models/types.js";
 import { lastUserMessageText } from "../tool-call-parsing.js";
 import {
@@ -424,7 +427,11 @@ async function assembleRequest(host: AssembleRequestHost, tctx: TurnContext): Pr
   const runLevelThinking = commitRequestContextIdentity(host, turnModel);
   const nativeMessages = await buildNativeRequestMessages(host, tctx, turnModel);
 
-  const toolSurface = assembleRequestToolSurface(host, tctx, nativeMessages, modelProfile);
+  const surfaceProfile: ModelRuntimeProfile = {
+    ...modelProfile,
+    intentTracing: resolveRequestIntentTracing(modelProfile, runLevelThinking)
+  };
+  const toolSurface = assembleRequestToolSurface(host, tctx, nativeMessages, surfaceProfile);
   const { effectiveThinking, modelFamilySystemHint, modelFamilyTailHint } = resolveTurnThinking(
     host,
     selectedModel,
@@ -455,7 +462,7 @@ async function assembleRequest(host: AssembleRequestHost, tctx: TurnContext): Pr
     host,
     tctx,
     budget.historyMessages,
-    modelProfile,
+    surfaceProfile,
     toolSurface
   );
   loopCtx.steering.clearRequiredToolChoice();

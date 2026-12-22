@@ -146,6 +146,19 @@ export interface ModelRuntimeProfile extends ModelAdaptivity {
 }
 
 /**
+ * The intent knob a request serves. With template thinking on, the model
+ * plans in its thinking channel before it picks the tool, so the `i` field
+ * would only repeat that plan. Template thinking is latched per run (it is
+ * part of the request context identity), so the tool block stays byte-stable.
+ */
+export function resolveRequestIntentTracing(
+  profile: Pick<ModelAdaptivity, "intentTracing">,
+  templateThinking: boolean
+): IntentTracing {
+  return templateThinking ? "off" : profile.intentTracing;
+}
+
+/**
  * The single place that maps a reliability tier to the adaptivity knobs.
  * Fragile models (small or those that emit malformed native tool calls)
  * get forgiving input handling, more steering, eager verification, and compact
