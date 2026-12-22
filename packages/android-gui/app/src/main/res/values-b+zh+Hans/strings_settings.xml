@@ -18,7 +18,6 @@
     <string name="settings_text_size_value">%1$d pt</string>
     <string name="settings_voice">语音</string>
     <string name="voice_dictation">听写</string>
-    <string name="voice_read_aloud">朗读</string>
     <string name="voice_none">未安装</string>
     <string name="voice_unavailable">此手机上不可用</string>
     <string name="voice_unreadable">无法读取语言。</string>

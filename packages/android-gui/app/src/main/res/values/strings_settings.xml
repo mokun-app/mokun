@@ -18,7 +18,6 @@
     <string name="settings_text_size_value">%1$d pt</string>
     <string name="settings_voice">Voice</string>
     <string name="voice_dictation">Dictation</string>
-    <string name="voice_read_aloud">Read aloud</string>
     <string name="voice_none">None installed</string>
     <string name="voice_unavailable">Not available on this phone</string>
     <string name="voice_unreadable">The languages could not be read.</string>

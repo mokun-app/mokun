@@ -18,7 +18,6 @@
     <string name="settings_text_size_value">%1$d pt</string>
     <string name="settings_voice">Voix</string>
     <string name="voice_dictation">Dictée</string>
-    <string name="voice_read_aloud">Lecture à voix haute</string>
     <string name="voice_none">Aucune installée</string>
     <string name="voice_unavailable">Indisponible sur ce téléphone</string>
     <string name="voice_unreadable">Les langues n’ont pas pu être lues.</string>

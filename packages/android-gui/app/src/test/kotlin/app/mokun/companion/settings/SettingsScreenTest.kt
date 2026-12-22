@@ -31,10 +31,11 @@ class SettingsScreenTest {
     private var haptics: Boolean? = null
     private var textSizes = 0
     private var voices = 0
+    private var licenses = 0
 
     private fun show(dark: Boolean = false, fontScale: Float = 1f) = compose.setContent {
         SliceFrame(dark, fontScale) {
-            SettingsContent(ui, { picked = it }, { haptics = it }, { computers++ }, { textSizes++ }, { voices++ }, { "Library one 1.0 - Apache-2.0" })
+            SettingsContent(ui, { picked = it }, { haptics = it }, { computers++ }, { textSizes++ }, { voices++ }, { licenses++ })
         }
     }
 
@@ -98,10 +99,10 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `licenses open as text`() {
+    fun `the licenses row opens its page`() {
         show()
         compose.onNodeWithTag("SettingsLicenses").performClick()
-        compose.onNodeWithText("Library one 1.0 - Apache-2.0").assertIsDisplayed()
+        assertEquals(1, licenses)
     }
 
     @Test

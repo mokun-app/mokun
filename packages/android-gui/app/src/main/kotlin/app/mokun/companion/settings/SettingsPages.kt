@@ -3,10 +3,8 @@ package app.mokun.companion.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,14 +12,8 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -31,10 +23,7 @@ import androidx.compose.ui.unit.sp
 import app.mokun.companion.R
 import app.mokun.companion.navigation.pageEnd
 import app.mokun.design.components.GroupCard
-import app.mokun.design.components.GroupDivider
 import app.mokun.design.components.GroupFooter
-import app.mokun.design.components.GroupHeader
-import app.mokun.design.components.GroupRow
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
@@ -73,42 +62,5 @@ internal fun TextSizePage(size: Int, onChange: (Int) -> Unit, modifier: Modifier
             MokunIcon(AppGlyphs.TextSize, null, size = IconSize.prominent, tint = colors.inkMuted)
         }
         GroupFooter(value)
-    }
-}
-
-/** What this phone can recognize and speak without a network, and the way to the system's voice settings. */
-@Composable
-internal fun VoicePage(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    var facts by remember { mutableStateOf<VoiceFacts?>(null) }
-    LaunchedEffect(Unit) { facts = VoiceFacts.load(context) }
-    val loaded = facts
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("SettingsVoicePage").padding(top = Space.s8, bottom = pageEnd())) {
-        if (loaded != null) {
-            GroupHeader(stringResource(R.string.voice_dictation))
-            LanguageCard(loaded.dictation, unavailable = !loaded.dictationAvailable)
-            GroupHeader(stringResource(R.string.voice_read_aloud))
-            LanguageCard(loaded.reading, unavailable = false)
-        }
-        Spacer(Modifier.height(Space.s20))
-        GroupCard {
-            GroupRow(stringResource(R.string.voice_system), Modifier.testTag("SettingsVoiceSystem"), AppGlyphs.Gear, opens = true, onClick = { VoiceFacts.openSystemSettings(context) })
-        }
-        GroupFooter(stringResource(R.string.voice_footer))
-    }
-}
-
-@Composable
-private fun LanguageCard(languages: List<String>?, unavailable: Boolean) {
-    GroupCard {
-        when {
-            unavailable -> GroupRow(stringResource(R.string.voice_unavailable))
-            languages == null -> GroupRow(stringResource(R.string.voice_unreadable))
-            languages.isEmpty() -> GroupRow(stringResource(R.string.voice_none))
-            else -> languages.forEachIndexed { index, name ->
-                if (index > 0) GroupDivider(Space.s20)
-                GroupRow(name)
-            }
-        }
     }
 }

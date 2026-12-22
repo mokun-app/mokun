@@ -2,6 +2,8 @@ package app.mokun.companion.offline
 
 import app.mokun.client.wire.SessionSummary
 import app.mokun.client.wire.Wire
+import app.mokun.companion.chats.CodeProjectsReply
+import app.mokun.companion.chats.KeptCodeProjects
 import app.mokun.companion.chats.KeptCopy
 import app.mokun.kit.offline.OfflinePaths
 import java.text.Normalizer
@@ -17,7 +19,7 @@ import kotlinx.serialization.json.contentOrNull
  * background, long texts, step data and small pictures. All disk work runs on [io] (one thread at a time, so
  * writes land in the order they were asked for). A damaged file reads as absent and is deleted.
  */
-class HostCopy(val files: OfflineFiles, private val io: CoroutineDispatcher) : KeptCopy {
+class HostCopy(val files: OfflineFiles, private val io: CoroutineDispatcher) : KeptCopy, KeptCodeProjects {
     // region list
 
     override suspend fun holds(): Boolean = withContext(io) { files.exists(OfflinePaths.SESSIONS) }
@@ -51,6 +53,12 @@ class HostCopy(val files: OfflineFiles, private val io: CoroutineDispatcher) : K
         rows.filter { row ->
             row.id in inText || listOfNotNull(row.title, row.projectName, row.preview).any { fold(it).contains(needle) }
         }.sortedByDescending { it.updatedAt ?: 0.0 }
+    }
+
+    override suspend fun load(): CodeProjectsReply? = readJson(OfflinePaths.CODE_PROJECTS)?.let(CodeProjectsReply::of)
+
+    override suspend fun save(reply: CodeProjectsReply) {
+        withContext(io) { files.write(OfflinePaths.CODE_PROJECTS, KeptCodeProjectsJson.encode(reply).toString().toByteArray()) }
     }
 
     // endregion

@@ -32,6 +32,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The hand-made object graph: one place that builds every long-lived part and passes it down by
@@ -56,22 +58,41 @@ class AppGraph(
         .stateIn(scope, SharingStarted.Eagerly, false)
     val notify: NotifyHub = NotifyHub(application, StoredNotifyPreferences.of(application), scope)
 
-    private val sessions = HashMap<String, HostSession>()
+    private val sessions = HostSessions<HostSession>(HostSession::close)
 
-    /** The running session of [host], made and started on first use; null when its token cannot be read back. */
-    suspend fun sessionFor(host: SavedHost): HostSession? {
-        sessions[host.id]?.let { return it }
+    /** Open while a background refresh runs; the quiet fetch counts it as being in front. */
+    val refreshWindow = RefreshWindow()
+
+    /** The running session of [host], made and started on first use; null when its token cannot be read back. Opening it ends the session of any other computer. */
+    suspend fun sessionFor(host: SavedHost): HostSession? = sessions.on(host.id) {
         val token = (hostStore.token(host.id) as? TokenRead.Present)?.token
-        val session = HostSession(host, token, { after -> configFor(host, after) }, scope, { HostKeeping(application, host.id, copies, notify.prefs, visible, it) })
-        sessions[host.id] = session
-        session.open()
-        return session
+        val keeping = { s: CoroutineScope -> HostKeeping(application, host.id, copies, notify.prefs, visible, s, refreshWindow::isOpen) }
+        HostSession(host, token, { after -> configFor(host, after) }, scope, keeping).also { it.open() }
+    }
+
+    /** Ends the connections of one computer; what the phone kept of it stays. */
+    fun release(hostId: String) {
+        sessions.release(hostId)
     }
 
     /** A computer was removed: its connections end and everything kept of it on the phone goes. */
     fun forget(hostId: String) {
-        sessions.remove(hostId)?.close()
+        release(hostId)
         scope.launch { copies.purge(hostId) }
+    }
+
+    /**
+     * The quiet work of a connect (lists, waiting messages, the newest chats) for the selected computer while
+     * the app is closed. A session made only for this ends with it; one the app already held stays.
+     */
+    suspend fun refreshInBackground() = withContext(Dispatchers.Main) {
+        val host = hostStore.selected()?.takeUnless(SavedHost::needsPairing) ?: return@withContext
+        val held = sessions.has(host.id)
+        refreshWindow.within {
+            val session = sessionFor(host) ?: return@within
+            withTimeoutOrNull(REFRESH_TIMEOUT_MS) { session.refreshQuietly() }
+        }
+        if (!held && !visible.value) release(host.id)
     }
 
     /** What an earlier process left behind: half-written files, and shares nobody opened. */
@@ -100,6 +121,12 @@ class AppGraph(
     )
 
     companion object {
+        /**
+         * The system allows a background job about ten minutes; a refresh that has not settled by then is left for the next one.
+         * @provenance external
+         */
+        private const val REFRESH_TIMEOUT_MS = 8L * 60 * 1000
+
         fun create(application: Application): AppGraph {
             val store: DataStore<Preferences> = PreferenceDataStoreFactory.create(
                 scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),

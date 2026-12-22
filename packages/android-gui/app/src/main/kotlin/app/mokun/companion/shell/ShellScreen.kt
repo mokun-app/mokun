@@ -31,6 +31,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.mokun.client.store.SavedHost
 import app.mokun.companion.chats.CodeCatalog
+import app.mokun.companion.chats.KeptCodeProjects
 import app.mokun.companion.drawer.DrawerViewModel
 import app.mokun.companion.graph.HostCaller
 import app.mokun.companion.navigation.DrawerController
@@ -57,7 +58,7 @@ private const val CARD_SHADOW_DP = 18f
 fun ShellScreen(host: HostHandle, hosts: List<SavedHost>, env: ShellEnv, modifier: Modifier = Modifier) {
     val shellVm = rememberShellViewModel(host)
     val drawerVm: DrawerViewModel = viewModel(key = "drawer-${host.host.id}", factory = viewModelFactory {
-        initializer { DrawerViewModel(host.chats, CodeCatalog(HostCaller.over(host.connection.actions)), host.connection.store.state, host.connection.state) }
+        initializer { DrawerViewModel(host.chats, CodeCatalog(HostCaller.over(host.connection.actions), host.keeping?.copy ?: KeptCodeProjects.None), host.connection.store.state, host.connection.state) }
     })
     val scope = rememberCoroutineScope()
     val reduced by rememberReducedMotion()

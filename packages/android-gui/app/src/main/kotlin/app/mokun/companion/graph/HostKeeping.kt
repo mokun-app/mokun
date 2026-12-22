@@ -47,6 +47,8 @@ class HostKeeping(
     private val prefs: NotifyPreferences,
     private val visible: StateFlow<Boolean>,
     private val scope: CoroutineScope,
+    /** A background refresh was granted: the quiet fetch may run although the app is not in front. */
+    private val inRefreshWindow: () -> Boolean = { false },
 ) {
     val copy: HostCopy = copies.forHost(hostId)
     val outbox: OutboxStore = OutboxStore(copies.filesOf(hostId), copies.io, scope)
@@ -89,7 +91,7 @@ class HostKeeping(
     /** The quiet end of the connect order: the computer's settings the phone follows, then the newest chats. */
     suspend fun preload(connection: CompanionConnection, chats: ChatListRepository) {
         connection.actions.result("getSettings")?.let { computerLevel = (it["notificationLevel"] as? JsonPrimitive)?.contentOrNull }
-        OfflinePrefetcher(ActionsChatReader(connection.actions), copy, { network.now(visible.value) }, { connection.displayedChat })
+        OfflinePrefetcher(ActionsChatReader(connection.actions), copy, { network.now(visible.value || inRefreshWindow()) }, { connection.displayedChat })
             .run(chats.sessions.value)
     }
 

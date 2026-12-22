@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -60,7 +59,7 @@ import app.mokun.design.tokens.Space
 import app.mokun.design.tokens.TypeSize
 
 /** The pages inside Settings; the root is the list. */
-private enum class SettingsPage { Root, TextSize, Voice }
+private enum class SettingsPage { Root, TextSize, Voice, Licenses }
 
 /**
  * Entry point of Settings. It draws its own frame because its pages inside (text size, voice) change the bar:
@@ -82,13 +81,14 @@ fun SettingsScreen(host: HostHandle, shell: ShellActions, onBack: () -> Unit, mo
             SettingsContent(
                 ui, model::setAppearance, model::setHaptics, shell::openComputers,
                 onTextSize = { page = SettingsPage.TextSize }, onVoice = { page = SettingsPage.Voice },
-                notices = { Notices.read(context) },
+                onLicenses = { page = SettingsPage.Licenses },
             ) { LocalNotifyHub.current?.let { NotifySettingsHost(it, host.host.kind) } }
         }
         SettingsPage.TextSize -> PageFrame(stringResource(R.string.settings_text_size), toList, modifier, head = PageHead.Nested) {
             TextSizePage(ui.prefs.chatTextSize, model::setChatTextSize)
         }
-        SettingsPage.Voice -> PageFrame(stringResource(R.string.settings_voice), toList, modifier, head = PageHead.Nested) { VoicePage() }
+        SettingsPage.Voice -> PageFrame(stringResource(R.string.settings_voice), toList, modifier, head = PageHead.Nested) { VoicePage(host.connection) }
+        SettingsPage.Licenses -> PageFrame(stringResource(R.string.settings_licenses), toList, modifier, head = PageHead.Nested) { NoticesPage() }
     }
 }
 
@@ -101,11 +101,10 @@ internal fun SettingsContent(
     onComputers: () -> Unit,
     onTextSize: () -> Unit,
     onVoice: () -> Unit,
-    notices: () -> String?,
+    onLicenses: () -> Unit,
     modifier: Modifier = Modifier,
     notifications: @Composable () -> Unit = {},
 ) {
-    var showNotices by remember { mutableStateOf(false) }
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("SettingsScreen").padding(top = Space.s8, bottom = pageEnd())) {
         GroupCard { ComputerSummary(ui, onComputers) }
         Spacer(Modifier.height(Space.s20))
@@ -129,11 +128,10 @@ internal fun SettingsContent(
             GroupRow(stringResource(R.string.settings_version), glyph = AppGlyphs.Info, value = ui.versionLine)
             if (ui.hasNotices) {
                 GroupDivider()
-                GroupRow(stringResource(R.string.settings_licenses), Modifier.testTag("SettingsLicenses"), AppGlyphs.FileText, opens = true, onClick = { showNotices = true })
+                GroupRow(stringResource(R.string.settings_licenses), Modifier.testTag("SettingsLicenses"), AppGlyphs.FileText, opens = true, onClick = onLicenses)
             }
         }
     }
-    if (showNotices) NoticesSheet(notices(), onDismiss = { showNotices = false })
 }
 
 private fun appearanceLabel(option: Appearance): Int = when (option) {

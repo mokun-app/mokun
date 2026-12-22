@@ -32,13 +32,37 @@ data class CodeProjectsReply(val enabled: Boolean = false, val projects: List<Co
     }
 }
 
-/** The repos the phone may open code chats in; refreshed when the shell appears, when the drawer opens and on pull to refresh. */
-class CodeCatalog(private val caller: HostCaller) {
+/** What the phone kept of the last `listCodeProjects` answer, so the Code row survives the computer being away. */
+interface KeptCodeProjects {
+    suspend fun load(): CodeProjectsReply?
+
+    suspend fun save(reply: CodeProjectsReply)
+
+    companion object {
+        val None: KeptCodeProjects = object : KeptCodeProjects {
+            override suspend fun load(): CodeProjectsReply? = null
+
+            override suspend fun save(reply: CodeProjectsReply) = Unit
+        }
+    }
+}
+
+/**
+ * The repos the phone may open code chats in; refreshed when the shell appears, when the drawer opens and on pull to refresh.
+ * An answer is kept; when the computer gives none, the kept one stands, and without one the row is absent.
+ */
+class CodeCatalog(private val caller: HostCaller, private val kept: KeptCodeProjects = KeptCodeProjects.None) {
     private val _reply = MutableStateFlow(CodeProjectsReply())
     val reply: StateFlow<CodeProjectsReply> = _reply.asStateFlow()
 
     suspend fun refresh() {
         val answer = caller.call("listCodeProjects", JsonObject(emptyMap()))
-        _reply.value = if (answer is HostReply.Ok) CodeProjectsReply.of(answer.result) else CodeProjectsReply()
+        if (answer is HostReply.Ok) {
+            val fresh = CodeProjectsReply.of(answer.result)
+            _reply.value = fresh
+            kept.save(fresh)
+        } else {
+            _reply.value = kept.load() ?: CodeProjectsReply()
+        }
     }
 }

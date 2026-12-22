@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Overrides the label Compose gives a sheet's dimmed background for a screen reader. -->
+    <string name="close_sheet" tools:override="true">Cerrar</string>
+</resources>

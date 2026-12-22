@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import app.mokun.companion.graph.LocalAppGraph
 import app.mokun.companion.navigation.AppNavigation
 import app.mokun.companion.navigation.PendingLink
+import app.mokun.companion.offline.OfflineRefreshWork
 import app.mokun.companion.pairing.UsedPairingLink
 import app.mokun.companion.settings.rememberAppPrefs
 import app.mokun.design.motion.LocalReducedMotion
@@ -47,6 +48,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) take(intent)
         val graph = (application as MokunApplication).graph
+        OfflineRefreshWork.schedule(applicationContext)
         setContent {
             val prefs = rememberAppPrefs()
             val dark = prefs.appearance.isDark(isSystemInDarkTheme())

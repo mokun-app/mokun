@@ -18,7 +18,6 @@
     <string name="settings_text_size_value">%1$d pt</string>
     <string name="settings_voice">音声</string>
     <string name="voice_dictation">音声入力</string>
-    <string name="voice_read_aloud">読み上げ</string>
     <string name="voice_none">インストールなし</string>
     <string name="voice_unavailable">このスマートフォンでは利用できません</string>
     <string name="voice_unreadable">言語を読み込めませんでした。</string>
