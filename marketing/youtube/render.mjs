@@ -30,7 +30,9 @@ const COVER = {
   crew: 3,
   local: 3,
   code: 2,
-  phone: 2.6
+  phone: 2.6,
+  memory: 2,
+  train: 2
 };
 const SAFE = { left: 48, top: 288, right: 888, bottom: 1248 };
 

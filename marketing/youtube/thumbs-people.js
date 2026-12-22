@@ -1,0 +1,57 @@
+// The thumbnails that show Mokun around people: on the phone, on a trip, on a train.
+import { C, ground, put } from "./kit/kit.js";
+import { answer, cat, handset, said, step } from "./kit/phone.js";
+import { trainWindow } from "./kit/train-window.js";
+import { FACTS, folder, grandma, note } from "./shorts/memory.js";
+import { card, mokun, stage, tick, title } from "./thumb-kit.js";
+
+export const PEOPLE = {
+  phone() {
+    ground(stage, "apricot");
+    title(["Your AI,", "*on your phone.*"], 164);
+    const phone = handset(stage, C.ink);
+    put(phone.node, { x: 82, y: 740, s: 1.06 });
+    said(phone.view, "Sort my Downloads folder.<br>It’s chaos.");
+    step(phone.view, "✓", "Worked 48s");
+    answer(phone.view, 336, "Done. All 214 files are sorted.").style.fontSize = "66px";
+    const sleeper = cat(stage, C.white);
+    put(sleeper, { x: 560, y: 1610, s: 1.08 });
+    mokun(815, 1306, 3.1, { steam: 0 });
+  },
+  memory() {
+    ground(stage, "paper");
+    title(["An AI that", "*remembers.*"], 180);
+    const trip = folder(stage, "Family trip", 500, C.ink);
+    put(trip, { x: 112, y: 780, s: 1.12 });
+    FACTS.slice(0, 2).forEach((text, i) => {
+      note(trip, text, 170 + i * 142).style.fontSize = "56px";
+    });
+    const granny = grandma(stage, C.apricot);
+    granny.face(1);
+    put(granny, { x: 270, y: 1630, s: 0.94 });
+    mokun(720, 1625, 4.4, { print: C.apricot, steam: 0 });
+  },
+  train() {
+    ground(stage, "ink");
+    title(["Code from", "*your phone.*"], 184, true);
+    trainWindow(stage, { x: 40, y: 790, w: 1000, h: 840 }).roll(5.2);
+    const phone = handset(stage, C.apricot);
+    put(phone.node, { x: 90, y: 750, s: 0.98 });
+    said(phone.view, "The form takes 31 February.<br>Fix it and test it.");
+    answer(phone.view, 284, "Fixed. 31 February is refused now.").style.fontSize = "66px";
+    card(
+      stage,
+      {
+        left: 150,
+        top: 1400,
+        width: 540,
+        height: 150,
+        padding: "0 34px",
+        gap: 26,
+        font: "650 60px/1 var(--sans)"
+      },
+      `${tick(90)}12 tests pass`
+    );
+    mokun(880, 1625, 4, { print: C.apricot, steam: 0 });
+  }
+};

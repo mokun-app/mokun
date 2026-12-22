@@ -1,6 +1,6 @@
 # Mokun on YouTube
 
-Channel art and twelve Shorts in the website's riso print look, all drawn from code.
+Channel art and fourteen Shorts in the website's riso print look, all drawn from code.
 
 ```bash
 node marketing/youtube/render.mjs                    # all Shorts and their covers → out/
@@ -17,26 +17,28 @@ node marketing/youtube/music-loops.mjs               # tempo, key and loop point
 
 ## The Shorts
 
-| #   | Short        | Feature                                          | Length | Hook                          |
-| --- | ------------ | ------------------------------------------------ | ------ | ----------------------------- |
-| 1   | `design`     | Slides from a template or in your own look       | 18.3 s | Slides are due _tomorrow._    |
-| 2   | `talk`       | Talk mode: ask out loud, hear the answer         | 21.0 s | Your hands are _full._        |
-| 3   | `whiteboard` | One sentence becomes a board you can rearrange   | 19.6 s | So many _ideas_ in one head.  |
-| 4   | `receipts`   | A folder of files becomes one sheet              | 21.2 s | 52 receipts. _One_ ask.       |
-| 5   | `build`      | Describe a small app, then change it by asking   | 22.0 s | “I can’t _code.”_             |
-| 6   | `connect`    | Connectors: one click per app, then one question | 18.9 s | Which app was that list _in?_ |
-| 7   | `skills`     | Skills: teach it once, call it with a slash      | 22.5 s | You explain it _every_ month. |
-| 8   | `monday`     | Automations, with a dry run first                | 22.0 s | It's Monday. You're _asleep._ |
-| 9   | `crew`       | Sub-agents in parallel                           | 18.6 s | One cup isn't _enough._       |
-| 10  | `local`      | Finds the local model server, then does the work | 23.5 s | Your local model can _talk._  |
-| 11  | `code`       | Fixes the cause and checks before it says done   | 18.0 s | “It works on _my_ phone.”     |
-| 12  | `phone`      | Phone app: ask, approve, read the result         | 18.6 s | You can’t _get up._           |
+| #   | Short        | Feature                                          | Length | Hook                             |
+| --- | ------------ | ------------------------------------------------ | ------ | -------------------------------- |
+| 1   | `design`     | Slides from a template or in your own look       | 18.3 s | Slides are due _tomorrow._       |
+| 2   | `talk`       | Talk mode: ask out loud, hear the answer         | 21.0 s | Your hands are _full._           |
+| 3   | `whiteboard` | One sentence becomes a board you can rearrange   | 19.6 s | So many _ideas_ in one head.     |
+| 4   | `receipts`   | A folder of files becomes one sheet              | 21.2 s | 52 receipts. _One_ ask.          |
+| 5   | `build`      | Describe a small app, then change it by asking   | 22.0 s | “I can’t _code.”_                |
+| 6   | `connect`    | Connectors: one click per app, then one question | 18.9 s | Which app was that list _in?_    |
+| 7   | `skills`     | Skills: teach it once, call it with a slash      | 22.5 s | You explain it _every_ month.    |
+| 8   | `monday`     | Automations, with a dry run first                | 22.0 s | It's Monday. You're _asleep._    |
+| 9   | `crew`       | Sub-agents in parallel                           | 18.6 s | One cup isn't _enough._          |
+| 10  | `local`      | Finds the local model server, then does the work | 23.5 s | Your local model can _talk._     |
+| 11  | `code`       | Fixes the cause and checks before it says done   | 18.0 s | “It works on _my_ phone.”        |
+| 12  | `phone`      | Phone app: ask, approve, read the result         | 18.6 s | You can’t _get up._              |
+| 13  | `memory`     | Projects and their memory                        | 22.5 s | Grandma hates _stairs._          |
+| 14  | `train`      | Phone app: a coding job on the computer at home  | 21.2 s | Bug report. You’re on a _train._ |
 
-Every Short is 36 beats long and ends where it starts, in picture and in sound; its length follows from the tempo of its music. The hook is complete in frame 0, everything reads without sound, and the last bars say what Mokun is and where to get it. App pictures are captures of the real client with invented data; the quiz in `build`, the slide in `design` and the letter in `skills` are drawn. So is the phone in `phone`, which stands for the iOS and the Android app alike.
+Every Short is 36 beats long and ends where it starts, in picture and in sound; its length follows from the tempo of its music. The hook is complete in frame 0, everything reads without sound, and the last bars say what Mokun is and where to get it. App pictures are captures of the real client with invented data; the quiz in `build`, the slide in `design` and the letter in `skills` are drawn. So are the scenes of `memory` and the phone in `phone` and `train`, which stands for the iOS and the Android app alike.
 
 ## Music
 
-One piece per Short (`crew` and `phone` use two stretches of the same one) by Kevin MacLeod (incompetech.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cut to a loop. The licence asks for credit, so each video description names the piece, the author and the licence. `music.js` lists the titles.
+One piece per Short (`phone`, `memory` and `train` use a second stretch of the one in `crew`, `skills` and `receipts`) by Kevin MacLeod (incompetech.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cut to a loop. The licence asks for credit, so each video description names the piece, the author and the licence. `music.js` lists the titles.
 
 ## Rules the files follow
 

@@ -68,5 +68,13 @@ export const MUSIC = {
     bpm: 116,
     from: 138.638,
     key: [7, "major"]
-  }
+  },
+  memory: {
+    title: "No Frills Cumbia",
+    file: "no-frills-cumbia",
+    bpm: 96,
+    from: 5.95,
+    key: [2, "minor"]
+  },
+  train: { title: "Aces High", file: "aces-high", bpm: 102, from: 68.247, key: [9, "minor"] }
 };

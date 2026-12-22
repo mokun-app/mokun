@@ -1,8 +1,7 @@
 // One still per Short that says what you get from it: a few big words and the result as a picture.
 // Everything stays between y 285 and 1635, the 4:5 middle that is left when a preview is cut.
-import { cup, loadCup } from "./kit/cup.js";
-import { C, el, grain, ground, headline, put, receipt, screen, show } from "./kit/kit.js";
-import { answer, cat, handset, said, step } from "./kit/phone.js";
+import { loadCup } from "./kit/cup.js";
+import { C, el, grain, ground, put, receipt, screen, show } from "./kit/kit.js";
 import { quiz } from "./shorts/build.js";
 import { CREW, HAND } from "./shorts/crew.js";
 import { slide } from "./shorts/design.js";
@@ -10,43 +9,8 @@ import { laptopSvg } from "./shorts/local.js";
 import { flap } from "./shorts/monday.js";
 import { ROWS, SHOPS } from "./shorts/receipts.js";
 import { DOUGH, glove } from "./shorts/talk.js";
-
-const stage = document.getElementById("stage");
-const LATE = 99; // a beat after every entrance
-
-const title = (lines, size, dark = false) =>
-  headline(stage, lines, {
-    size,
-    x: 66,
-    y: 318,
-    color: dark ? C.cream : C.ink,
-    stroke: dark ? C.apricot : C.ink
-  })(LATE, 0);
-const mokun = (x, y, size, more = {}) => cup(stage)({ x, y, size, print: C.white, ...more });
-const at = (x, y, r = 0, s = 1) => {
-  const node = el(stage, "abs", { left: 0, top: 0, width: 0, height: 0 });
-  put(node, { x, y, r, s });
-  return node;
-};
-/** A card with text, `print` its second colour. */
-function card(parent, css, html, print = C.ink) {
-  const node = el(
-    parent,
-    "card",
-    {
-      display: "flex",
-      alignItems: "center",
-      letterSpacing: "-0.025em",
-      whiteSpace: "nowrap",
-      ...css
-    },
-    html
-  );
-  node.style.setProperty("--print", print);
-  return node;
-}
-const tick = (size = 84) =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 84 84" style="flex:none"><circle cx="42" cy="42" r="38" fill="${C.apricot}" stroke="${C.ink}" stroke-width="6"/><path d="M25 44 L38 56 L60 30" fill="none" stroke="${C.ink}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+import { LATE, at, card, mokun, stage, tick, title } from "./thumb-kit.js";
+import { PEOPLE } from "./thumbs-people.js";
 
 const THUMBS = {
   design() {
@@ -354,18 +318,7 @@ const THUMBS = {
     );
     mokun(840, 1625, 4.6, { print: C.apricot, steam: 0, heart: 0 });
   },
-  phone() {
-    ground(stage, "apricot");
-    title(["Your AI,", "*on your phone.*"], 164);
-    const phone = handset(stage, C.ink);
-    put(phone.node, { x: 82, y: 740, s: 1.06 });
-    said(phone.view, "Sort my Downloads folder.<br>It’s chaos.");
-    step(phone.view, "✓", "Worked 48s");
-    answer(phone.view, 336, "Done. All 214 files are sorted.").style.fontSize = "66px";
-    const sleeper = cat(stage, C.white);
-    put(sleeper, { x: 560, y: 1610, s: 1.08 });
-    mokun(815, 1306, 3.1, { steam: 0 });
-  }
+  ...PEOPLE
 };
 
 await loadCup();
