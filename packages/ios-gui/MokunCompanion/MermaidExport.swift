@@ -65,11 +65,11 @@ final class MermaidLoadWaiter: NSObject, WKNavigationDelegate {
     private var result: Bool?
     private var timer: Task<Void, Never>?
 
-    /// Resolves false when the page does not finish within the render deadline.
+    /// Resolves false when the page does not finish within the start deadline.
     func finished() async -> Bool {
         if let result { return result }
         timer = Task { @MainActor [weak self] in
-            guard (try? await Task.sleep(for: MermaidRenderer.renderDeadline)) != nil else { return }
+            guard (try? await Task.sleep(for: MermaidRenderer.startDeadline)) != nil else { return }
             self?.finish(false)
         }
         return await withCheckedContinuation { continuation = $0 }

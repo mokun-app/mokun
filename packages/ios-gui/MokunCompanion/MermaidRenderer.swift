@@ -31,9 +31,15 @@ final class MermaidRenderer {
     /// SVG is tens of kilobytes; this keeps scrolling back free without growing with the chat.
     private static let cacheCapacity = 48
 
-    /// Longest a single render may run. @provenance cap — only bounds a hung engine so the
-    /// serialized queue behind it cannot stall; real renders take tens of milliseconds.
+    /// Longest a single render may run on a started page. @provenance cap — only bounds a hung
+    /// engine so the serialized queue behind it cannot stall; real renders take tens of milliseconds.
     static let renderDeadline: Duration = .seconds(20)
+
+    /// Longest a page may take to start: the web content process launch plus the injected library.
+    /// @provenance measured — a cold start takes 1.7 s on an Apple-silicon simulator and from 30 s
+    /// to about a minute on a GitHub macos-26 runner whose simulator clones are still booting. A start
+    /// that slow is busy, not hung, so the cap sits above the slowest one seen.
+    static let startDeadline: Duration = .seconds(90)
 
     private struct Key: Hashable {
         let source: String
@@ -44,6 +50,9 @@ final class MermaidRenderer {
     private var inflight: [Key: Task<MermaidRenderOutcome, Never>] = [:]
     private var engine: MermaidEngine?
     private var isBusy = false
+    /// When the last page start failed. Renders asked before it share that answer instead of each
+    /// starting a page again, so a failed start stalls the queue once, not once per diagram.
+    private var lastStartFailure: ContinuousClock.Instant?
     private var waiters: [CheckedContinuation<Void, Never>] = []
     private static var themes: [Bool: MermaidTheme] = [:]
 
@@ -66,11 +75,12 @@ final class MermaidRenderer {
         let key = Key(source: source, theme: theme.json)
         if let hit = cache.value(for: key) { return hit }
         if let running = inflight[key] { return await running.value }
+        let asked = ContinuousClock.now
         let task = Task { @MainActor [self] in
             await acquire()
             defer { release() }
             if let hit = cache.value(for: key) { return hit }
-            let outcome = await run(source: source, theme: theme)
+            let outcome = await run(source: source, theme: theme, asked: asked)
             switch outcome {
             case .diagram, .invalid: cache.insert(outcome, for: key)
             case .unavailable: break
@@ -103,13 +113,15 @@ final class MermaidRenderer {
 
     // MARK: - Engine
 
-    private func run(source: String, theme: MermaidTheme) async -> MermaidRenderOutcome {
+    private func run(source: String, theme: MermaidTheme, asked: ContinuousClock.Instant) async -> MermaidRenderOutcome {
         let unloadable = MermaidRenderOutcome.unavailable(String(localized: "The diagram engine could not be loaded."))
+        if let failed = lastStartFailure, asked < failed { return unloadable }
         guard let rules = await MermaidNetworkRule.resolve() else { return unloadable }
         if engine?.isDead == true { discardEngine() }
         if engine == nil { engine = MermaidEngine(rules: rules) }
         guard let engine, await engine.start() else {
             discardEngine()
+            lastStartFailure = .now
             return unloadable
         }
         let outcome = await Self.withDeadline { await engine.render(source: source, themeJSON: theme.json) }
@@ -217,7 +229,7 @@ private final class MermaidEngine: NSObject, WKNavigationDelegate {
             }
             state = .loading
             loadTimer = Task { @MainActor [weak self] in
-                guard (try? await Task.sleep(for: MermaidRenderer.renderDeadline)) != nil else { return }
+                guard (try? await Task.sleep(for: MermaidRenderer.startDeadline)) != nil else { return }
                 self?.finishLoading(false)
             }
             webView.loadHTMLString(MermaidPage.engine(), baseURL: nil)
