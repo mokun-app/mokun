@@ -121,6 +121,7 @@ packages/android-gui/.gradle/
 packages/android-gui/.kotlin/
 packages/android-gui/**/build/
 packages/android-gui/local.properties
+packages/android-gui/speech/libs/
 packages/android-gui/**/*.jks
 packages/android-gui/**/*.keystore
 packages/android-gui/.idea/

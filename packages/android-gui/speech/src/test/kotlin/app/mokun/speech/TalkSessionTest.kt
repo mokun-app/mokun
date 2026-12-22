@@ -154,4 +154,17 @@ class TalkSessionTest {
         assertTrue(listening.started.single().ownTap)
         assertFalse(TalkNote.TapToInterrupt in s.state.value.notes)
     }
+
+    @Test
+    fun theOpenMicrophoneCorrectsWhatWasToldOfTheCanceller() = runTest {
+        val s = session(canceller = true)
+        audio.route = app.mokun.kit.speech.TalkRoute(app.mokun.kit.speech.TalkRoute.Output.BuiltIn, inputBuiltIn = true)
+        s.start()
+        listening.cancellerOn = false
+        listening.emit(listening.started.last().session, ListeningEvent.Ready)
+        assertFalse(s.state.value.fullDuplex)
+        val begun = listening.started.size
+        listening.emit(listening.started.last().session, ListeningEvent.Ready)
+        assertEquals(begun, listening.started.size)
+    }
 }

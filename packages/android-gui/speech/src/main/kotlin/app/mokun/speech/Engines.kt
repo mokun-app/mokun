@@ -69,7 +69,7 @@ public interface ListeningEngine {
     /** Whether the recognizer takes sound from the app's own tap (so echo cancellation can apply to it). */
     public val supportsOwnTap: Boolean
 
-    /** Whether the echo canceller of the own tap exists and is on. */
+    /** Whether the echo canceller of the own tap is on; before the tap opens, whether the device has one. */
     public val cancellerOn: Boolean
 
     /** The languages whose packs are installed; null when the platform cannot tell. */
@@ -79,13 +79,29 @@ public interface ListeningEngine {
     public fun downloadLanguage(languageTag: String): Boolean
 }
 
+/** Why a voice could not speak a request. */
+public enum class VoiceProblem {
+    /** No voice that works without the network is installed for the language. */
+    NoVoice,
+
+    /** The voice files are not on the phone and the computer cannot give them now. */
+    Unavailable,
+
+    /** The phone has no room for the voice files. */
+    NoSpace,
+
+    /** The person turned down the download or the terms: nothing to report. */
+    Declined,
+    Failed,
+}
+
 /** What a voice reports; [run] and [index] name the sentence of the request that was spoken. */
 public interface VoiceSink {
     public fun started(run: Int, index: Int)
 
     public fun done(run: Int, index: Int)
 
-    public fun failed(run: Int, noOfflineVoice: Boolean)
+    public fun failed(run: Int, problem: VoiceProblem)
 }
 
 /** Text to speech with offline voices only. Calls come from the main thread. */

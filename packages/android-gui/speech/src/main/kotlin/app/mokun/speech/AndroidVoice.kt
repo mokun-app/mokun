@@ -34,7 +34,7 @@ public class AndroidVoice(context: Context) : VoiceEngine {
                 if (ready) configure()
                 val queued = waiting.toList()
                 waiting.clear()
-                queued.forEach { (run, action) -> if (ready) action() else sink?.failed(run, noOfflineVoice = true) }
+                queued.forEach { (run, action) -> if (ready) action() else sink?.failed(run, VoiceProblem.NoVoice) }
             }
         }
     }
@@ -42,10 +42,10 @@ public class AndroidVoice(context: Context) : VoiceEngine {
     override fun speak(run: Int, firstIndex: Int, sentences: List<String>, languageTag: String?) {
         whenReady(run) {
             val tts = engine ?: return@whenReady
-            if (!choose(tts, languageTag)) return@whenReady sink?.failed(run, noOfflineVoice = true) ?: Unit
+            if (!choose(tts, languageTag)) return@whenReady sink?.failed(run, VoiceProblem.NoVoice) ?: Unit
             sentences.forEachIndexed { i, text ->
                 val id = "$run.${firstIndex + i}"
-                if (tts.speak(text, TextToSpeech.QUEUE_ADD, Bundle.EMPTY, id) == TextToSpeech.ERROR) sink?.failed(run, noOfflineVoice = false)
+                if (tts.speak(text, TextToSpeech.QUEUE_ADD, Bundle.EMPTY, id) == TextToSpeech.ERROR) sink?.failed(run, VoiceProblem.Failed)
             }
         }
     }
@@ -64,7 +64,7 @@ public class AndroidVoice(context: Context) : VoiceEngine {
     private fun whenReady(run: Int, action: () -> Unit) {
         when {
             ready -> action()
-            failedToStart -> sink?.failed(run, noOfflineVoice = true)
+            failedToStart -> sink?.failed(run, VoiceProblem.NoVoice)
             else -> waiting.addLast(run to action)
         }
     }
@@ -102,10 +102,10 @@ public class AndroidVoice(context: Context) : VoiceEngine {
         override fun onDone(utteranceId: String) = post(utteranceId) { run, index -> sink?.done(run, index) }
 
         @Deprecated("Replaced by the version with an error code")
-        override fun onError(utteranceId: String) = post(utteranceId) { run, _ -> sink?.failed(run, noOfflineVoice = false) }
+        override fun onError(utteranceId: String) = post(utteranceId) { run, _ -> sink?.failed(run, VoiceProblem.Failed) }
 
         override fun onError(utteranceId: String, errorCode: Int) =
-            post(utteranceId) { run, _ -> sink?.failed(run, noOfflineVoice = errorCode == TextToSpeech.ERROR_NOT_INSTALLED_YET) }
+            post(utteranceId) { run, _ -> sink?.failed(run, if (errorCode == TextToSpeech.ERROR_NOT_INSTALLED_YET) VoiceProblem.NoVoice else VoiceProblem.Failed) }
     }
 
     private fun post(utteranceId: String, action: (run: Int, index: Int) -> Unit) {

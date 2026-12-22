@@ -140,12 +140,23 @@ abstract class WriteNotices : DefaultTask() {
     }
 }
 
+// The voice library comes as a pinned AAR (`speech/sherpa-pin.json`) and carries ONNX Runtime inside its native code,
+// so neither shows up as a dependency of its own.
+@Suppress("UNCHECKED_CAST")
+val sherpaPin = groovy.json.JsonSlurper().parse(rootProject.projectDir.resolve("speech/sherpa-pin.json")) as Map<String, Any>
+
+@Suppress("UNCHECKED_CAST")
+val onnxRuntimePin = sherpaPin.getValue("onnxRuntime") as Map<String, String>
+
 val writeNotices = tasks.register<WriteNotices>("writeNotices") {
     libraries.set(
         provider {
             configurations.getByName("releaseRuntimeClasspath").incoming.resolutionResult.allComponents
                 .mapNotNull { it.moduleVersion }
                 .map { "${it.group}:${it.name}:${it.version}" }
+                .filterNot { it.endsWith(":sherpa:unspecified") }
+                .plus("com.k2fsa.sherpa.onnx:sherpa-onnx:${sherpaPin["version"]} (${sherpaPin["license"]})")
+                .plus("com.microsoft.onnxruntime:onnxruntime:${onnxRuntimePin["version"]} (${onnxRuntimePin["license"]}, inside sherpa-onnx)")
                 .distinct()
         },
     )
@@ -174,6 +185,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)

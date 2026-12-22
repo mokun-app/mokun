@@ -16,7 +16,7 @@ class FakeListening : ListeningEngine {
     var downloads = mutableListOf<String>()
     override var onEvent: (Int, ListeningEvent) -> Unit = { _, _ -> }
     override val supportsOwnTap = true
-    override val cancellerOn = true
+    override var cancellerOn = true
 
     override fun isAvailable() = available
 

@@ -48,6 +48,9 @@ public class TalkSession(
     private val timers = mutableMapOf<TalkTimer, Job>()
     private val queue = ArrayDeque<TalkEvent>()
     private var draining = false
+
+    /** What the machine last heard of the echo canceller. */
+    private var cancellerTold = false
     private var voiceRun = 0
     private var answerJob: Job? = null
     private var started = false
@@ -62,11 +65,15 @@ public class TalkSession(
         started = true
         listening.onEvent = ::listeningEvent
         voice.sink = voiceSink
-        audio.onEvent = ::dispatch
+        audio.onEvent = { event ->
+            if (event is TalkEvent.RouteChanged) cancellerTold = event.cancellerWorks
+            dispatch(event)
+        }
+        cancellerTold = cancellerAvailable && listening.supportsOwnTap
         when {
             !listening.isAvailable() -> dispatch(TalkEvent.Failed(TalkFailure.RecognizerUnavailable))
             !audio.acquire() -> dispatch(TalkEvent.Failed(TalkFailure.AudioTaken))
-            else -> dispatch(TalkEvent.Started(audio.currentRoute(), cancellerAvailable && listening.supportsOwnTap))
+            else -> dispatch(TalkEvent.Started(audio.currentRoute(), cancellerTold))
         }
     }
 
@@ -134,9 +141,17 @@ public class TalkSession(
         _level.value = 0f
     }
 
+    /** The microphone is open now, so the canceller is a fact; a different one than told changes who may interrupt. */
+    private fun tellCanceller() {
+        val works = cancellerAvailable && listening.supportsOwnTap && listening.cancellerOn
+        if (works == cancellerTold) return
+        cancellerTold = works
+        dispatch(TalkEvent.RouteChanged(audio.currentRoute(), works))
+    }
+
     private fun listeningEvent(session: Int, event: ListeningEvent) {
         when (event) {
-            ListeningEvent.Ready -> Unit
+            ListeningEvent.Ready -> tellCanceller()
             is ListeningEvent.Partial -> dispatch(TalkEvent.Heard(session, event.text, isFinal = false, atMs = clock()))
             is ListeningEvent.Final -> dispatch(TalkEvent.Heard(session, event.text, isFinal = true, atMs = clock()))
             is ListeningEvent.Level -> {
@@ -165,7 +180,7 @@ public class TalkSession(
             if (run == voiceRun) dispatch(TalkEvent.SentenceDone(index))
         }
 
-        override fun failed(run: Int, noOfflineVoice: Boolean) {
+        override fun failed(run: Int, problem: VoiceProblem) {
             if (run == voiceRun) dispatch(TalkEvent.SpeakingFailed)
         }
     }

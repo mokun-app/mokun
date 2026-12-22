@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_download_title">Download the voice?</string>
+    <string name="voice_download_message">The voice (%1$s) comes from your computer once and then speaks on this phone.</string>
+    <string name="voice_consent_intro">The voice is synthetic. Its speech models come with terms of use that apply when you use it.</string>
+    <string name="voice_consent_read">Read terms</string>
+    <string name="voice_consent_accept">Understood</string>
+    <string name="voice_preparing">Preparing the voice…</string>
+    <string name="voice_downloading">Downloading the voice: %1$s of %2$s</string>
+    <string name="voice_host_unavailable">The voices are not available right now.</string>
+    <string name="voice_no_space">There is not enough free space on this phone for the voice.</string>
+</resources>

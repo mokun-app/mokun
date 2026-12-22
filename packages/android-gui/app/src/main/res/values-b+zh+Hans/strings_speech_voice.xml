@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_download_title">要下载语音吗？</string>
+    <string name="voice_download_message">语音（%1$s）只需从你的电脑下载一次，之后直接在此手机上朗读。</string>
+    <string name="voice_consent_intro">这是合成语音。使用时会适用随附语音模型的使用条款。</string>
+    <string name="voice_consent_read">阅读条款</string>
+    <string name="voice_consent_accept">知道了</string>
+    <string name="voice_preparing">正在准备语音…</string>
+    <string name="voice_downloading">正在下载语音：%1$s / %2$s</string>
+    <string name="voice_host_unavailable">语音暂时不可用。</string>
+    <string name="voice_no_space">此手机上没有足够的可用空间来存放语音。</string>
+</resources>

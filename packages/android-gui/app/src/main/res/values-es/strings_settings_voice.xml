@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_answers">Voz de las respuestas</string>
+    <string name="voice_speed">Velocidad</string>
+    <string name="voice_automatic">Automático</string>
+    <string name="voice_multilingual">Multilingüe</string>
+    <string name="voice_downloaded">Voces descargadas</string>
+    <string name="voice_remove">Quitar</string>
+    <string name="voice_remove_title">¿Quitar las voces descargadas?</string>
+    <string name="voice_remove_message">Se descargarán de nuevo desde tu equipo la próxima vez que se lea algo en voz alta.</string>
+    <string name="voice_terms">Condiciones de los modelos incluidos</string>
+    <string name="voice_not_loaded">No se pudieron cargar las voces.</string>
+</resources>

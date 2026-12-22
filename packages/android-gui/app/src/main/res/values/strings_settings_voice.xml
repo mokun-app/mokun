@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_answers">Voice for answers</string>
+    <string name="voice_speed">Speed</string>
+    <string name="voice_automatic">Automatic</string>
+    <string name="voice_multilingual">Multilingual</string>
+    <string name="voice_downloaded">Downloaded voices</string>
+    <string name="voice_remove">Remove</string>
+    <string name="voice_remove_title">Remove the downloaded voices?</string>
+    <string name="voice_remove_message">They download again from your computer the next time something is read aloud.</string>
+    <string name="voice_terms">Terms for bundled models</string>
+    <string name="voice_not_loaded">The voices could not be loaded.</string>
+</resources>

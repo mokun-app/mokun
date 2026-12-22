@@ -21,8 +21,11 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 /**
  * The platform's recognizer that runs on the device (`createOnDeviceSpeechRecognizer`). It is the only
  * recognizer this app has: where none exists, [isAvailable] is false and nothing offers dictation, because
- * the other recognizer on a phone may send the sound to a server. A new recognizer serves each session
- * and is destroyed with it, so a late callback of an earlier session cannot reach a later one.
+ * the other recognizer on a phone may send the sound to a server.
+ *
+ * One recognizer serves every question and session until [release]. The system gives an app a single connection
+ * to its service, so destroying one recognizer cuts off another that has just begun. Words that arrive before a
+ * session is ready belong to the one before it and are dropped.
  */
 public class OnDeviceRecognizer(private val context: Context) : ListeningEngine {
     private val main = Handler(Looper.getMainLooper())
@@ -32,26 +35,33 @@ public class OnDeviceRecognizer(private val context: Context) : ListeningEngine 
 
     private var currentSession = 0
 
+    /** The service was gone when a session began, and that session has been given a fresh recognizer once. */
+    private var reconnected = false
+
     override var onEvent: (session: Int, ListeningEvent) -> Unit = { _, _ -> }
 
     override fun isAvailable(): Boolean = SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
 
     override val supportsOwnTap: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
-    override val cancellerOn: Boolean get() = tap?.cancellerOn == true
+    override val cancellerOn: Boolean get() = tap?.cancellerOn ?: (supportsOwnTap && Canceller.isAvailable())
 
     override fun start(request: ListeningRequest) {
+        reconnected = false
+        begin(request)
+    }
+
+    private fun begin(request: ListeningRequest) {
         endSession()
         currentSession = request.session
         if (!isAvailable()) return onEvent(request.session, ListeningEvent.Ended(ListeningEnd.Unavailable))
-        val created = SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
-        recognizer = created
-        created.setRecognitionListener(listener(request.session))
+        val listening = connected()
+        listening.setRecognitionListener(listener(request))
         val intent = baseIntent(request.languageTag)
         val ownTap = request.ownTap && supportsOwnTap
         if (ownTap && !attachTap(intent)) return onEvent(request.session, ListeningEvent.Ended(ListeningEnd.NoMicrophone))
         if (!ownTap) closeTap()
-        created.startListening(intent)
+        listening.startListening(intent)
     }
 
     override fun stopCapture() {
@@ -65,37 +75,38 @@ public class OnDeviceRecognizer(private val context: Context) : ListeningEngine 
 
     override fun release() {
         endSession()
+        disconnect()
         closeTap()
     }
 
     override suspend fun installedLanguages(): List<String>? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || !isAvailable()) return null
-        val probe = SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
-        return try {
-            suspendCancellableCoroutine { continuation ->
-                val executor = Executor { main.post(it) }
-                probe.checkRecognitionSupport(
-                    baseIntent("und"), executor,
-                    object : RecognitionSupportCallback {
-                        override fun onSupportResult(recognitionSupport: RecognitionSupport) {
-                            continuation.resume(recognitionSupport.installedOnDeviceLanguages)
-                        }
+        return suspendCancellableCoroutine { continuation ->
+            connected().checkRecognitionSupport(
+                baseIntent("und"), Executor { main.post(it) },
+                object : RecognitionSupportCallback {
+                    override fun onSupportResult(recognitionSupport: RecognitionSupport) {
+                        continuation.resume(recognitionSupport.installedOnDeviceLanguages)
+                    }
 
-                        override fun onError(error: Int) = continuation.resume(null)
-                    },
-                )
-            }
-        } finally {
-            probe.destroy()
+                    override fun onError(error: Int) = continuation.resume(null)
+                },
+            )
         }
     }
 
     override fun downloadLanguage(languageTag: String): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || !isAvailable()) return false
-        val probe = SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
-        probe.triggerModelDownload(baseIntent(languageTag))
-        main.postDelayed({ probe.destroy() }, DOWNLOAD_HANDOFF_MS)
+        connected().triggerModelDownload(baseIntent(languageTag))
         return true
+    }
+
+    private fun connected(): SpeechRecognizer =
+        recognizer ?: SpeechRecognizer.createOnDeviceSpeechRecognizer(context).also { recognizer = it }
+
+    private fun disconnect() {
+        recognizer?.destroy()
+        recognizer = null
     }
 
     private fun baseIntent(languageTag: String): Intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
@@ -130,12 +141,7 @@ public class OnDeviceRecognizer(private val context: Context) : ListeningEngine 
     }
 
     private fun endSession() {
-        recognizer?.let {
-            it.setRecognitionListener(null)
-            it.cancel()
-            it.destroy()
-        }
-        recognizer = null
+        recognizer?.cancel()
         tap?.route(null)
         pipe?.forEach { fd ->
             try {
@@ -152,28 +158,44 @@ public class OnDeviceRecognizer(private val context: Context) : ListeningEngine 
         tap = null
     }
 
-    private fun listener(session: Int) = object : RecognitionListener {
-        override fun onReadyForSpeech(params: Bundle?) = onEvent(session, ListeningEvent.Ready)
+    private fun listener(request: ListeningRequest) = object : RecognitionListener {
+        private val session = request.session
+        private var ready = false
+
+        override fun onReadyForSpeech(params: Bundle?) {
+            ready = true
+            onEvent(session, ListeningEvent.Ready)
+        }
 
         override fun onBeginningOfSpeech() = Unit
 
         override fun onRmsChanged(rmsdB: Float) {
-            if (tap == null) onEvent(session, ListeningEvent.Level(AudioLevel.ofRecognizerDb(rmsdB)))
+            if (ready && tap == null) onEvent(session, ListeningEvent.Level(AudioLevel.ofRecognizerDb(rmsdB)))
         }
 
         override fun onBufferReceived(buffer: ByteArray?) = Unit
 
         override fun onEndOfSpeech() = Unit
 
-        override fun onError(error: Int) = onEvent(session, ListeningEvent.Ended(endOf(error)))
+        override fun onError(error: Int) {
+            if (session != currentSession) return
+            if (error == SpeechRecognizer.ERROR_SERVER_DISCONNECTED) disconnect()
+            if (!ready && !reconnected && error == SpeechRecognizer.ERROR_SERVER_DISCONNECTED) {
+                reconnected = true
+                begin(request)
+            } else {
+                onEvent(session, ListeningEvent.Ended(endOf(error)))
+            }
+        }
 
         override fun onResults(results: Bundle?) {
+            if (!ready) return
             best(results)?.let { onEvent(session, ListeningEvent.Final(it)) }
             onEvent(session, ListeningEvent.Ended(ListeningEnd.Normal))
         }
 
         override fun onPartialResults(partialResults: Bundle?) {
-            best(partialResults)?.let { onEvent(session, ListeningEvent.Partial(it)) }
+            if (ready) best(partialResults)?.let { onEvent(session, ListeningEvent.Partial(it)) }
         }
 
         override fun onEvent(eventType: Int, params: Bundle?) = Unit
@@ -189,13 +211,8 @@ public class OnDeviceRecognizer(private val context: Context) : ListeningEngine 
         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> ListeningEnd.PermissionDenied
         SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> ListeningEnd.LanguageMissing
         SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER,
-        SpeechRecognizer.ERROR_SERVER_DISCONNECTED, SpeechRecognizer.ERROR_CANNOT_CHECK_SUPPORT,
+        SpeechRecognizer.ERROR_CANNOT_CHECK_SUPPORT,
         -> ListeningEnd.Unavailable
         else -> ListeningEnd.Other
-    }
-
-    private companion object {
-        /** The download request is handed to the system service; the probe may go after this. */
-        const val DOWNLOAD_HANDOFF_MS = 5_000L
     }
 }

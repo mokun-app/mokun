@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_answers">回答の音声</string>
+    <string name="voice_speed">速度</string>
+    <string name="voice_automatic">自動</string>
+    <string name="voice_multilingual">多言語</string>
+    <string name="voice_downloaded">ダウンロード済みの音声</string>
+    <string name="voice_remove">削除</string>
+    <string name="voice_remove_title">ダウンロード済みの音声を削除しますか？</string>
+    <string name="voice_remove_message">次に読み上げるときに、コンピュータから再度ダウンロードされます。</string>
+    <string name="voice_terms">同梱モデルの利用条件</string>
+    <string name="voice_not_loaded">音声を読み込めませんでした。</string>
+</resources>

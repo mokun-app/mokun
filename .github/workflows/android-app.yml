@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - "packages/android-gui/**"
+      - "scripts/fetch-android-speech-lib.mjs"
       - "contracts/**"
       - "packages/ios-gui/Fixtures/**"
       - "apps/tauri-gui/src/ui/theme/fonts/**"
@@ -19,6 +20,7 @@ on:
   pull_request:
     paths:
       - "packages/android-gui/**"
+      - "scripts/fetch-android-speech-lib.mjs"
       - "contracts/**"
       - "packages/ios-gui/Fixtures/**"
       - "apps/tauri-gui/src/ui/theme/fonts/**"
@@ -79,6 +81,9 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ hashFiles('packages/android-gui/gradle/**', 'packages/android-gui/**/*.gradle.kts') }}
           restore-keys: gradle-
+
+      - name: Fetch the on-device voice library
+        run: node scripts/fetch-android-speech-lib.mjs
 
       - name: Build and test
         working-directory: packages/android-gui

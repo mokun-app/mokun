@@ -32,9 +32,8 @@ public class ReadAloudSession(
                 publish()
             }
 
-            override fun failed(run: Int, noOfflineVoice: Boolean) {
-                val problem = if (noOfflineVoice) ReadAloudProblem.NoOfflineVoice else ReadAloudProblem.Failed
-                perform(machine.failed(run, problem))
+            override fun failed(run: Int, problem: VoiceProblem) {
+                perform(if (problem == VoiceProblem.Declined) machine.stop() else machine.failed(run, problemOf(problem)))
                 publish()
             }
         }
@@ -62,6 +61,13 @@ public class ReadAloudSession(
     public fun release() {
         stop()
         voice.shutdown()
+    }
+
+    private fun problemOf(problem: VoiceProblem): ReadAloudProblem = when (problem) {
+        VoiceProblem.NoVoice -> ReadAloudProblem.NoOfflineVoice
+        VoiceProblem.Unavailable -> ReadAloudProblem.Unavailable
+        VoiceProblem.NoSpace -> ReadAloudProblem.NoSpace
+        VoiceProblem.Declined, VoiceProblem.Failed -> ReadAloudProblem.Failed
     }
 
     private fun perform(effects: List<ReadAloudEffect>) {

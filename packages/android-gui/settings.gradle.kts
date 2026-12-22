@@ -40,4 +40,7 @@ val sdkDir: String? =
         }
 if (sdkDir != null && file(sdkDir).isDirectory) {
     include(":design", ":client", ":speech", ":testing", ":app")
+    // Republishes the pinned voice library AAR (`speech/libs`, fetched by scripts/fetch-android-speech-lib.mjs).
+    include(":sherpa")
+    project(":sherpa").projectDir = file("speech/sherpa")
 }

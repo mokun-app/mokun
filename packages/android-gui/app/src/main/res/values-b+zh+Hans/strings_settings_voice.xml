@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_answers">回答语音</string>
+    <string name="voice_speed">速度</string>
+    <string name="voice_automatic">自动</string>
+    <string name="voice_multilingual">多语言</string>
+    <string name="voice_downloaded">已下载的语音</string>
+    <string name="voice_remove">移除</string>
+    <string name="voice_remove_title">要移除已下载的语音吗？</string>
+    <string name="voice_remove_message">下次朗读时会从你的电脑重新下载。</string>
+    <string name="voice_terms">随附模型条款</string>
+    <string name="voice_not_loaded">无法加载语音。</string>
+</resources>

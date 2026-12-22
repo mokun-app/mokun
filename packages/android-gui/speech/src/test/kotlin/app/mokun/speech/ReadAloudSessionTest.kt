@@ -42,13 +42,32 @@ class ReadAloudSessionTest {
     @Test
     fun noOfflineVoiceIsAProblemOfThatMessageNotASilentCloudFallback() {
         session.speak("m1", "One.")
-        voice.sink!!.failed(voice.said.single().run, noOfflineVoice = true)
+        voice.sink!!.failed(voice.said.single().run, VoiceProblem.NoVoice)
         assertEquals(ReadAloudProblem.NoOfflineVoice, session.state.value.problem)
         assertEquals("m1", session.state.value.problemMessageId)
         val first = session.state.value
         session.speak("m1", "Once more.")
-        voice.sink!!.failed(voice.said.last().run, noOfflineVoice = true)
+        voice.sink!!.failed(voice.said.last().run, VoiceProblem.NoVoice)
         assertTrue(session.state.value != first)
+        assertFalse(focus.held)
+    }
+
+    @Test
+    fun theVoiceFilesMissingOrTheDiskFullAreTheirOwnProblems() {
+        session.speak("m1", "One.")
+        voice.sink!!.failed(voice.said.last().run, VoiceProblem.Unavailable)
+        assertEquals(ReadAloudProblem.Unavailable, session.state.value.problem)
+        session.speak("m1", "One.")
+        voice.sink!!.failed(voice.said.last().run, VoiceProblem.NoSpace)
+        assertEquals(ReadAloudProblem.NoSpace, session.state.value.problem)
+    }
+
+    @Test
+    fun declinedDownloadStopsTheReadingWithoutAProblem() {
+        session.speak("m1", "One.")
+        voice.sink!!.failed(voice.said.last().run, VoiceProblem.Declined)
+        assertNull(session.state.value.messageId)
+        assertNull(session.state.value.problem)
         assertFalse(focus.held)
     }
 

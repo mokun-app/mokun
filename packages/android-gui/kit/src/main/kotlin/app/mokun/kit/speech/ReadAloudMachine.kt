@@ -4,6 +4,12 @@ package app.mokun.kit.speech
 public enum class ReadAloudProblem {
     /** The device has no installed voice for the language that works without the network. */
     NoOfflineVoice,
+
+    /** The voice files are not on the phone and the computer cannot give them now. */
+    Unavailable,
+
+    /** The phone has no room for the voice files. */
+    NoSpace,
     Failed,
 }
 

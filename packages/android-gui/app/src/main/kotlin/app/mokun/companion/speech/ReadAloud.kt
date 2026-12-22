@@ -17,24 +17,32 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.mokun.companion.R
 import app.mokun.kit.speech.ReadAloudProblem
 import app.mokun.kit.speech.ReadAloudState
+import app.mokun.client.connection.CompanionConnection
 import app.mokun.speech.AndroidAudioFocus
 import app.mokun.speech.AndroidVoice
+import app.mokun.speech.AudioTrackPlayer
+import app.mokun.speech.LocalVoice
 import app.mokun.speech.PlatformLanguageDetector
 import app.mokun.speech.ReadAloudSession
+import app.mokun.speech.VoiceUse
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /**
- * Read aloud for the transcript: one message at a time, with voices that work without a network. The voice
- * engine starts at the first request. [speak] is `TranscriptCallbacks.onSpeak`.
+ * Read aloud for the transcript: one message at a time, in the voice of the computer's settings, spoken on this
+ * phone (the voice files come once from the computer). The phone's own text to speech stands in only for a
+ * computer that has no voice files. The engine starts at the first request. [speak] is `TranscriptCallbacks.onSpeak`.
  */
 @Stable
-internal class ReadAloud(private val context: Context, private val scope: CoroutineScope) {
+internal class ReadAloud(private val context: Context, private val scope: CoroutineScope, connection: CompanionConnection) {
+    private val hub = VoiceHub.of(context)
+    private val speech = hub.speechFor(connection)
     private val detector by lazy { PlatformLanguageDetector(context) }
     private val session by lazy {
-        ReadAloudSession(AndroidVoice(context), AndroidAudioFocus(context)) { detector.languageOf(it) }.also { created ->
+        val voice = LocalVoice(scope, speech, hub.synthesizer, AudioTrackPlayer(VoiceUse.ReadAloud), fallback = AndroidVoice(context))
+        ReadAloudSession(voice, AndroidAudioFocus(context)) { detector.languageOf(it) }.also { created ->
             scope.launch { created.state.collect { _state.value = it } }
         }
     }
@@ -60,16 +68,22 @@ internal class ReadAloud(private val context: Context, private val scope: Corout
     }
 }
 
-/** The read-aloud holder of the screen it is called from: it stops when the app leaves the screen and frees the voice with it. */
+/**
+ * The read-aloud holder of the screen it is called from: it stops when the app leaves the screen and frees the voice
+ * with it. It also draws what the voice asks the person (terms, a big download) and the progress of a download.
+ */
 @Composable
-internal fun rememberReadAloud(): ReadAloud {
+internal fun rememberReadAloud(connection: CompanionConnection): ReadAloud {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val readAloud = remember(context) { ReadAloud(context, scope) }
+    val readAloud = remember(context, connection) { ReadAloud(context, scope, connection) }
+    VoicePromptHost(remember(context) { VoiceHub.of(context) }) { readAloud.stop() }
     val state by readAloud.state.collectAsState()
     LaunchedEffect(state.problemRun) {
         val text = when (state.problem) {
             ReadAloudProblem.NoOfflineVoice -> R.string.speech_no_voice
+            ReadAloudProblem.Unavailable -> R.string.voice_host_unavailable
+            ReadAloudProblem.NoSpace -> R.string.voice_no_space
             ReadAloudProblem.Failed -> R.string.speech_voice_failed
             null -> return@LaunchedEffect
         }
