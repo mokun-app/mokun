@@ -209,3 +209,20 @@ describe("htmlQualityReport hostile fragments", () => {
     expect(compact).toContain("H1: a b");
   });
 });
+
+describe("htmlQualityReport malformed closing tags", () => {
+  it("warns on a closing tag with attributes and passes space before `>`", () => {
+    expect(statusOf(SHELL("", '<div>x</div class="a">'), "malformed-tags")).toBe("warn");
+    expect(statusOf(SHELL("", "<div>x</div >"), "malformed-tags")).toBe("pass");
+  });
+
+  it("checks a closing tag followed by a long run of white space in linear time", () => {
+    const start = performance.now();
+    htmlQualityReport(
+      `</a${"\t".repeat(200_000)}${"<style".repeat(20_000)}`,
+      "artifacts/x/index.html",
+      "k"
+    );
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+});

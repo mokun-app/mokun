@@ -78,3 +78,19 @@ describe("findBalanceErrors on HTML", () => {
     ]);
   });
 });
+
+describe("findBalanceErrors on hostile markup", () => {
+  it("skips a comment that ends with `--!>`", () => {
+    expect(findBalanceErrors("index.html", "<div><!-- <span> --!></div>")).toEqual([]);
+  });
+
+  it("reads tags with space after `<` and after `/`", () => {
+    expect(findBalanceErrors("index.html", "< div>x< / div>")).toEqual([]);
+  });
+
+  it("scans a long run of white space after `<` in linear time", () => {
+    const start = performance.now();
+    findBalanceErrors("index.html", `<${"\t".repeat(200_000)}`);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+});

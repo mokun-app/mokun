@@ -9,14 +9,15 @@ import type {
 } from "./artifact-manifest.js";
 
 function textFromHtmlFragment(fragment: string): string {
-  return removeSpans(fragment, /<script/gi, /<\/script>/gi, () => " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
+  const withoutScripts = removeSpans(fragment, /<script/gi, /<\/script>/gi, () => " ");
+  return removeSpans(withoutScripts, /<style/gi, /<\/style>/gi, () => " ")
+    .replace(/<[^<>]+>/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
 
-const MALFORMED_CLOSING_TAG_RE = /<\/[a-z][a-z0-9-]*\s+[^>]+>/i;
+/** A closing tag with text after its name; that text starts at a non-space and stops at the next `<`. */
+const MALFORMED_CLOSING_TAG_RE = /<\/[a-z][a-z0-9-]*\s+[^\s<>][^<>]*>/i;
 const DEAD_CONTROL_RE = /href=["']#["']|javascript:void\(0\)|onclick=["']\s*alert\(/i;
 
 /**

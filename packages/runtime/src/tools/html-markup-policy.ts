@@ -10,7 +10,7 @@ import { removeSpans } from "../utils/text-utils.js";
 
 /** Strip HTML/XML comments so structural scans see only live markup. */
 export function stripHtmlComments(content: string): string {
-  return removeSpans(content, /<!--/g, /-->/g);
+  return removeSpans(content, /<!--/g, /--!?>/g);
 }
 
 /**

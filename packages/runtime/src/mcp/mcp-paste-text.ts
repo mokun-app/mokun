@@ -9,6 +9,7 @@
  */
 
 import { tokenizeSegment } from "../tools/shell-command-segments.js";
+import { trimTrailing } from "../utils/text-utils.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { normalizeMcpServerEntry, normalizeMcpServers } from "./mcp-config-normalize.js";
@@ -324,9 +325,12 @@ function packageSlug(reference: string): string {
 }
 
 function slug(value: string): string {
-  const cleaned = value
-    .toLowerCase()
-    .replace(/[^a-z0-9_-]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  const cleaned = trimTrailing(
+    value
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, "-")
+      .replace(/^-+/, ""),
+    "-"
+  );
   return cleaned || "mcp-server";
 }

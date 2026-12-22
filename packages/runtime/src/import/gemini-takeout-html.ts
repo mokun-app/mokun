@@ -124,11 +124,10 @@ function readCell(chunk: string): Cell | undefined {
   ];
   const segments = segmentsOf(body);
   const stampAt = segments.findIndex((segment, i) => i > 0 && isStamp(segment));
-  const html = segments
-    .slice(stampAt < 0 ? 1 : stampAt + 1)
-    .map((segment) => segment.map(markupOf).join(""))
-    .join("<br>");
-  const blank = html.replace(/<[^>]*>/g, "").trim() === "" && !/<img\b/i.test(html);
+  const kept = segments.slice(stampAt < 0 ? 1 : stampAt + 1);
+  const html = kept.map((segment) => segment.map(markupOf).join("")).join("<br>");
+  const shown = kept.flat().filter((node) => node.nodeType === ELEMENT || node.nodeType === TEXT);
+  const blank = textOf(shown).trim() === "" && !/<img\b/i.test(html);
   const notes = stampAt < 0 ? [] : segments.slice(1, stampAt).map((s) => textOf(s));
   const previews = root.querySelectorAll(".image-preview").length;
   const pictures = root.querySelectorAll("img").length;

@@ -146,3 +146,13 @@ describe("placeholders", () => {
     );
   });
 });
+
+describe("placeholder scan on hostile text", () => {
+  it("reads repeated unclosed `${A:-` in linear time", () => {
+    const start = performance.now();
+    const text = "${A:-".repeat(100_000);
+    expect(mcpSecretRefIds({ name: "x", args: [text] })).toEqual([]);
+    expect(isMcpCredentialEntry("NOTE", text)).toBe(false);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+});

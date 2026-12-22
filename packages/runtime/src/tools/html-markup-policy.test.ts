@@ -56,3 +56,9 @@ describe("stripHtmlComments hostile input", () => {
     expect(stripHtmlComments("a<!--x-->b<!--y")).toBe("ab<!--y");
   });
 });
+
+describe("stripHtmlComments comment ends", () => {
+  it("ends a comment at `--!>` as HTML parsers do", () => {
+    expect(stripHtmlComments("a<!--x--!>b")).toBe("ab");
+  });
+});

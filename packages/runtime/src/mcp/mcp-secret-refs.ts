@@ -26,10 +26,15 @@ export interface McpSecretBearing {
   headers?: Record<string, string>;
 }
 
+/**
+ * `${secret:id}`, `${NAME}`, `${env:NAME}` and `${NAME:-default}`. A default
+ * holds no brace, so the scan from each `${` stops at the next one: a text of
+ * repeated unclosed `${A:-` is not rescanned to its end from every opening.
+ */
 const PLACEHOLDER =
-  /\$\{(?:secret:([A-Za-z0-9._-]{1,128})|(?:env:)?([A-Z_][A-Z0-9_]*)(?::-([^}]*))?)\}/g;
+  /\$\{(?:secret:([A-Za-z0-9._-]{1,128})|(?:env:)?([A-Z_][A-Z0-9_]*)(?::-([^{}]*))?)\}/g;
 const SECRET_TOKEN = /\$\{secret:[A-Za-z0-9._-]{1,128}\}/;
-const ENV_TOKEN = /\$\{(?:env:)?[A-Z_][A-Z0-9_]*(?::-[^}]*)?\}/;
+const ENV_TOKEN = /\$\{(?:env:)?[A-Z_][A-Z0-9_]*(?::-[^{}]*)?\}/;
 const ID_RANDOM_BYTES = 3; // @provenance design six hex characters keep ids readable and collisions improbable
 
 export const mcpSecretToken = (id: string): string => `\${secret:${id}}`;

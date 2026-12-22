@@ -171,7 +171,7 @@ function findMarkupBalanceErrors(content: string, html: boolean): string[] {
   const keepLines = (span: string) => span.replace(/[^\n]/g, "");
   const sanitized = (
     [
-      [/<!--/g, /-->/g],
+      [/<!--/g, /--!?>/g],
       [/<!\[CDATA\[/g, /\]\]>/g],
       [/<script\b/gi, /<\/script\s*>/gi],
       [/<style\b/gi, /<\/style\s*>/gi],
@@ -195,7 +195,10 @@ function findMarkupBalanceErrors(content: string, html: boolean): string[] {
     "wbr"
   ]);
   const stack: Array<{ tag: string; line: number }> = [];
-  const tagRe = /<\s*(\/)?\s*([A-Za-z][\w:-]*)(?:\s[^<>]*)?>/g;
+  // The space after `<` and after `/` sit in separate groups so no run of
+  // white space can be split between two quantifiers.
+  const tagRe = /<\s*(?:(\/)\s*)?([A-Za-z][\w:-]*)(?:\s[^<>]*)?>/g;
+  const lineAt = lineCounter(sanitized);
   let match: RegExpExecArray | null;
 
   while ((match = tagRe.exec(sanitized)) !== null) {
@@ -205,7 +208,7 @@ function findMarkupBalanceErrors(content: string, html: boolean): string[] {
     if (!tag || full.startsWith("<!") || full.startsWith("<?")) continue;
     if (!closing && (voidTags.has(tag) || /\/\s*>$/.test(full))) continue;
 
-    const line = lineNumberAt(sanitized, match.index);
+    const line = lineAt(match.index);
     if (!closing) {
       stack.push({ tag, line });
       continue;
@@ -236,12 +239,17 @@ function findMarkupBalanceErrors(content: string, html: boolean): string[] {
   return errors;
 }
 
-function lineNumberAt(content: string, index: number): number {
+/**
+ * Line number of each offset in `content`, asked in ascending order: every line
+ * break is counted once, where counting from the start per tag is quadratic.
+ */
+function lineCounter(content: string): (index: number) => number {
+  let at = 0;
   let line = 1;
-  for (let i = 0; i < index; i++) {
-    if (content[i] === "\n") line += 1;
-  }
-  return line;
+  return (index) => {
+    for (; at < index; at++) if (content[at] === "\n") line += 1;
+    return line;
+  };
 }
 
 export function findBalanceErrors(relativePath: string, content: string): string[] {

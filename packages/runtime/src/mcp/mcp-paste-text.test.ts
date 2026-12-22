@@ -117,3 +117,16 @@ describe("serverNameFor", () => {
     expect(serverNameFor({ command: "./bin/tool" })).toBe("tool");
   });
 });
+
+describe("serverNameFor slug", () => {
+  it("drops dashes at both ends of the name", () => {
+    expect(serverNameFor({ command: "./bin/--tool--" })).toBe("tool");
+  });
+
+  it("slugs a name with a long inner run of dashes in linear time", () => {
+    const start = performance.now();
+    const name = serverNameFor({ command: `a${"-".repeat(200_000)}!b` });
+    expect(name).toBe(`a${"-".repeat(200_001)}b`);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+});
