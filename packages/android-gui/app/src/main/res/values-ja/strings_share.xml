@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_label">Mokun に送信</string>
+    <string name="share_nothing_kept">この共有から保存できるものはありませんでした。</string>
+    <string name="share_some_left_out">一部の項目は、数が多すぎる、大きすぎる、または読み取れないため除外されました。</string>
+</resources>

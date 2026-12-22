@@ -1,5 +1,9 @@
 package app.mokun.companion.chat.info
 
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.clickable
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,12 +32,9 @@ import app.mokun.design.theme.MokunTheme
 import app.mokun.design.tokens.Space
 import app.mokun.design.tokens.TypeSize
 
-/**
- * The files of this chat. A row is not a button: opening a file full screen is a page of its own, and the
- * list shows no control that leads nowhere.
- */
+/** The files of this chat; a row opens its file full screen. */
 @Composable
-internal fun FilesPage(files: FilesUi, inProject: Boolean, onRetry: () -> Unit) {
+internal fun FilesPage(files: FilesUi, inProject: Boolean, onRetry: () -> Unit, onOpen: (String) -> Unit) {
     when {
         files.loading && files.files.isEmpty() -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) { CircularProgressIndicator(color = MokunTheme.colors.inkMuted) }
         files.failed && files.files.isEmpty() -> EmptyState(
@@ -44,13 +45,13 @@ internal fun FilesPage(files: FilesUi, inProject: Boolean, onRetry: () -> Unit) 
         )
         files.files.isEmpty() -> EmptyState(stringResource(R.string.info_files_empty), AppGlyphs.Folder, Modifier.fillMaxSize(), stringResource(R.string.info_files_empty_message))
         else -> LazyColumn(Modifier.fillMaxSize().testTag("InfoFiles"), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = Space.s8)) {
-            items(files.files, key = { it.path }) { FileRow(it, inProject) }
+            items(files.files, key = { it.path }) { FileRow(it, inProject) { onOpen(it.path) } }
         }
     }
 }
 
 @Composable
-private fun FileRow(file: ChatFile, inProject: Boolean) {
+private fun FileRow(file: ChatFile, inProject: Boolean, onOpen: () -> Unit) {
     val colors = MokunTheme.colors
     val context = LocalContext.current
     val facts = listOfNotNull(
@@ -62,7 +63,11 @@ private fun FileRow(file: ChatFile, inProject: Boolean) {
     )
     val line = facts.joinToString(" · ")
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = Space.s20, vertical = Space.s8).clearAndSetSemantics { contentDescription = listOf(file.name, line).filter(String::isNotEmpty).joinToString(", ") },
+        Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(horizontal = Space.s20, vertical = Space.s8).clearAndSetSemantics {
+            contentDescription = listOf(file.name, line).filter(String::isNotEmpty).joinToString(", ")
+            role = Role.Button
+            onClick { onOpen(); true }
+        },
         verticalArrangement = Arrangement.spacedBy(Space.s2),
     ) {
         Text(file.name, style = MokunText.chrome(TypeSize.body), maxLines = 2, overflow = TextOverflow.Ellipsis)

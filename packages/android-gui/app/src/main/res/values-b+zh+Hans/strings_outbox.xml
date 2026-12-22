@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="outbox_waiting">正在等待你的 %1$s</string>
+    <string name="outbox_refused">你的 %1$s 未接受此消息。</string>
+    <string name="outbox_edit">编辑</string>
+    <string name="outbox_cancel">取消</string>
+    <string name="outbox_edit_cd">编辑等待中的消息</string>
+    <string name="outbox_cancel_cd">取消等待中的消息</string>
+</resources>

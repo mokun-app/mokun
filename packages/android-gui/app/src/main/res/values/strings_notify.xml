@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notify_brand">Mokun</string>
+    <string name="notify_needs_you">Mokun needs you</string>
+    <string name="notify_done">Response ready.</string>
+    <string name="notify_blocked">Stopped before finishing — open the chat to continue.</string>
+    <string name="notify_failed">The run failed.</string>
+    <string name="notify_permission">Permission</string>
+    <string name="notify_approval_named">%1$s needs approval</string>
+    <string name="notify_approval_other">Another chat is waiting for your approval</string>
+    <string name="notify_question_named">%1$s is waiting for your answer</string>
+    <string name="notify_question_other">Another chat is waiting for your answer</string>
+    <string name="notify_automation_waiting">%1$s needs approval: %2$s</string>
+    <string name="notify_channel_asks">Questions and approvals</string>
+    <string name="notify_channel_results">Finished responses</string>
+    <string name="notify_channel_automations">Automations</string>
+    <string name="notify_channel_run">Running now</string>
+    <string name="notify_run_working">Working</string>
+    <plurals name="notify_run_many">
+        <item quantity="one">%d chat is working</item>
+        <item quantity="other">%d chats are working</item>
+    </plurals>
+    <string name="notify_settings_title">Notifications</string>
+    <string name="notify_choice_computer">Same as your %1$s</string>
+    <string name="notify_choice_all">All</string>
+    <string name="notify_choice_important">Important</string>
+    <string name="notify_choice_off">Off</string>
+    <string name="notify_ongoing">Show a notice while a response is being written</string>
+    <string name="notify_connected_only">Notifications arrive while this app is connected to your %1$s.</string>
+    <string name="notify_allow_title">Allow notifications</string>
+    <string name="notify_allow_reason">So you hear when an answer is ready or Mokun needs you. Nothing leaves your %1$s.</string>
+    <string name="notify_allow">Allow</string>
+    <string name="notify_not_now">Not now</string>
+    <string name="notify_open_system">Allow notifications in system settings</string>
+</resources>

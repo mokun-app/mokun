@@ -53,13 +53,13 @@ class HomeViewModel(private val graph: AppGraph) : ViewModel() {
 
     private suspend fun open(host: SavedHost): HostHandle? {
         val session = graph.sessionFor(host) ?: return null
-        return HostHandle(host, session.connection, session.chats, session::codeSurface)
+        return HostHandle(host, session.connection, session.chats, session::codeSurface, session.keeping)
     }
 
     fun select(host: SavedHost) {
         viewModelScope.launch { graph.hostStore.select(host.id) }
     }
 
-    /** A computer left the list: its connections end. */
-    fun removed(hostId: String) = graph.release(hostId)
+    /** A computer left the list: its connections and what the phone kept of it go. */
+    fun removed(hostId: String) = graph.forget(hostId)
 }

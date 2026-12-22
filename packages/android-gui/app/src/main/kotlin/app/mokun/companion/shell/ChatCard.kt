@@ -1,5 +1,6 @@
 package app.mokun.companion.shell
 
+import app.mokun.client.connection.ConnectionState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,7 +37,11 @@ fun ChatCardBody(
 ) {
     val target = chat.target
     val shownChat = (target as? ChatTarget.Chat)?.session?.id
-    LaunchedEffect(chat.connection, shownChat) { chat.connection.show(shownChat) }
+    LaunchedEffect(chat.connection, shownChat) {
+        chat.connection.show(shownChat)
+        // A message the computer would not take while another chat was open there may go now.
+        if (chat.connection.state.value == ConnectionState.Connected) chat.hostHandle.keeping?.flush(chat.outboxSurface, chat.connection.actions)
+    }
     Box(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))) {
         Column(Modifier.fillMaxSize()) {
             ConnectionBannerView(banner, onBannerAction)

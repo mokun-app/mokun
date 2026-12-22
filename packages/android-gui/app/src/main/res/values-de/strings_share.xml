@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_label">An Mokun senden</string>
+    <string name="share_nothing_kept">Aus dieser Freigabe konnte nichts übernommen werden.</string>
+    <string name="share_some_left_out">Einige Elemente fehlen: zu viele, zu groß oder nicht lesbar.</string>
+</resources>

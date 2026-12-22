@@ -80,7 +80,7 @@ fun ShellScreen(host: HostHandle, hosts: List<SavedHost>, env: ShellEnv, modifie
 @Composable
 fun rememberShellViewModel(host: HostHandle): ShellViewModel = viewModel(key = "shell-${host.host.id}", factory = viewModelFactory {
     initializer {
-        ShellViewModel(createSavedStateHandle(), host.chats, host.connection.state, host.connection.lastSyncedAt, host.connection.store.state, host.connection.displayedChat)
+        ShellViewModel(createSavedStateHandle(), host.chats, host.connection.state, host.keeping?.lastSyncedAt ?: host.connection.lastSyncedAt, host.connection.store.state, host.connection.displayedChat)
     }
 })
 

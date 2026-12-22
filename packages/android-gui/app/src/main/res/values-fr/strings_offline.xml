@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offline_not_kept">Pas encore sur ce téléphone</string>
+    <string name="offline_opens_when_reachable">Ce chat s’ouvrira dès que votre %1$s sera joignable.</string>
+</resources>

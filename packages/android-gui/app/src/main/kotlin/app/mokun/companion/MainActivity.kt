@@ -1,5 +1,7 @@
 package app.mokun.companion
 
+import app.mokun.companion.notify.NotificationTap
+import app.mokun.companion.notify.LocalNotifyHub
 import android.app.UiModeManager
 import android.content.Context
 import android.content.Intent
@@ -53,6 +55,7 @@ class MainActivity : ComponentActivity() {
             MokunTheme(darkTheme = dark, increasedContrast = rememberIncreasedContrast()) {
                 CompositionLocalProvider(
                     LocalAppGraph provides graph,
+                    LocalNotifyHub provides graph.notify,
                     LocalReducedMotion provides rememberReducedMotion().value,
                     LocalHaptics provides rememberHaptics { haptics },
                     LocalChatTextSize provides prefs.chatTextSize.sp,
@@ -76,6 +79,7 @@ class MainActivity : ComponentActivity() {
 
     /** A pairing link opened from outside waits for the navigation to take it; a share link is the composer's. */
     private fun take(intent: Intent?) {
+        (application as MokunApplication).graph.notify.taps.deliver(NotificationTap.parse(intent))
         val url = intent?.dataString ?: return
         if (CompanionDeepLink.route(url) is CompanionDeepLink.Pair && !UsedPairingLink(this).isUsed(url)) pending.link.value = url
     }

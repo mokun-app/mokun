@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notify_brand">Mokun</string>
+    <string name="notify_needs_you">Mokun が待っています</string>
+    <string name="notify_done">応答の準備ができました。</string>
+    <string name="notify_blocked">完了前に停止しました。続けるにはチャットを開いてください。</string>
+    <string name="notify_failed">実行に失敗しました。</string>
+    <string name="notify_permission">許可</string>
+    <string name="notify_approval_named">%1$s の承認が必要です</string>
+    <string name="notify_approval_other">別のチャットが承認を待っています</string>
+    <string name="notify_question_named">%1$s が回答を待っています</string>
+    <string name="notify_question_other">別のチャットが回答を待っています</string>
+    <string name="notify_automation_waiting">%1$s の承認が必要です: %2$s</string>
+    <string name="notify_channel_asks">質問と承認</string>
+    <string name="notify_channel_results">完了した応答</string>
+    <string name="notify_channel_automations">オートメーション</string>
+    <string name="notify_channel_run">実行中</string>
+    <string name="notify_run_working">作業中</string>
+    <plurals name="notify_run_many">
+        <item quantity="other">%d 件のチャットが作業中</item>
+    </plurals>
+    <string name="notify_settings_title">通知</string>
+    <string name="notify_choice_computer">%1$s と同じ</string>
+    <string name="notify_choice_all">すべて</string>
+    <string name="notify_choice_important">重要</string>
+    <string name="notify_choice_off">オフ</string>
+    <string name="notify_ongoing">応答の作成中に通知を表示</string>
+    <string name="notify_connected_only">このアプリが %1$s に接続されている間、通知が届きます。</string>
+    <string name="notify_allow_title">通知を許可</string>
+    <string name="notify_allow_reason">応答の準備ができたときや Mokun が待っているときにお知らせします。%1$s の外には何も出ません。</string>
+    <string name="notify_allow">許可</string>
+    <string name="notify_not_now">今はしない</string>
+    <string name="notify_open_system">システム設定で通知を許可</string>
+</resources>

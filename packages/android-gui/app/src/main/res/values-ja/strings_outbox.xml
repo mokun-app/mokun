@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="outbox_waiting">%1$s を待っています</string>
+    <string name="outbox_refused">%1$s がこのメッセージを受け付けませんでした。</string>
+    <string name="outbox_edit">編集</string>
+    <string name="outbox_cancel">キャンセル</string>
+    <string name="outbox_edit_cd">待機中のメッセージを編集</string>
+    <string name="outbox_cancel_cd">待機中のメッセージを取り消す</string>
+</resources>

@@ -43,6 +43,7 @@ internal class SendFlow(
     private val newId: () -> String,
     private val onCreated: (SessionSummary) -> Unit,
     private val now: () -> Long,
+    private val onSent: () -> Unit,
 ) {
     /** The id of a send whose answer was lost, with the text it carried. */
     private var lost: Pair<String, String>? = null
@@ -70,7 +71,10 @@ internal class SendFlow(
         val result = plan.editId?.let { link.calls.edit(sessionId, it, plan.text, plan.chips.map(AttachmentChip::id)) }
             ?: link.calls.send(sessionId, plan.text, plan.chips.map(AttachmentChip::id), servers(), plan.clientId)
         when (result) {
-            SendResult.Sent -> lost = null
+            SendResult.Sent -> {
+                lost = null
+                onSent()
+            }
             is SendResult.Rejected -> rejected(plan, result, sessionId)
         }
     }
@@ -100,7 +104,10 @@ internal class SendFlow(
                     if (result.code == SendResult.UNREACHABLE_CODE) lost = plan.text to plan.clientId
                     restoreDraft(plan, noticeOf(result))
                 }
-                SendResult.Sent -> finishDraft(sessionId, draft)
+                SendResult.Sent -> {
+                    finishDraft(sessionId, draft)
+                    onSent()
+                }
             }
         } finally {
             state.sending.value = false

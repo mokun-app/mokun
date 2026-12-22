@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offline_not_kept">尚未保存到此手机</string>
+    <string name="offline_opens_when_reachable">你的 %1$s 可以连接后，即可打开此聊天。</string>
+</resources>

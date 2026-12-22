@@ -46,6 +46,6 @@ object TestHosts {
             })
         }
         val caller = HostCaller { method, _ -> if (method == "listSessions") HostReply.Ok(body) else HostReply.Failed }
-        return HostHandle(saved, connection, ChatListRepository(caller)) { error("no code surface in this test") }
+        return HostHandle(saved, connection, ChatListRepository(caller), { error("no code surface in this test") })
     }
 }

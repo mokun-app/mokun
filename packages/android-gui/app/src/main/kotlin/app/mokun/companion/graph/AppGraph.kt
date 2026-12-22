@@ -1,5 +1,15 @@
 package app.mokun.companion.graph
 
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import app.mokun.companion.share.ShareStorage
+import app.mokun.companion.offline.OfflineCopies
+import app.mokun.companion.notify.StoredNotifyPreferences
+import app.mokun.companion.notify.NotifyHub
+import androidx.lifecycle.ProcessLifecycleOwner
+import androidx.lifecycle.Lifecycle
 import android.app.Application
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -34,10 +44,17 @@ class AppGraph(
     val signals: NetworkSignals,
     val localNetwork: LocalNetworkAccess,
     val permission: PermissionSource,
+    private val copies: OfflineCopies = OfflineCopies.at(application),
     val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
 ) {
     val pairing: PairingClient = PairingClient(localNetwork)
     val signOut: HostSignOut = HostSignOut(contracts.lanes)
+
+    /** The app is in front; what is announced and what is fetched quietly both follow it. */
+    val visible: StateFlow<Boolean> = ProcessLifecycleOwner.get().lifecycle.currentStateFlow
+        .map { it.isAtLeast(Lifecycle.State.STARTED) }
+        .stateIn(scope, SharingStarted.Eagerly, false)
+    val notify: NotifyHub = NotifyHub(application, StoredNotifyPreferences.of(application), scope)
 
     private val sessions = HashMap<String, HostSession>()
 
@@ -45,15 +62,24 @@ class AppGraph(
     suspend fun sessionFor(host: SavedHost): HostSession? {
         sessions[host.id]?.let { return it }
         val token = (hostStore.token(host.id) as? TokenRead.Present)?.token
-        val session = HostSession(host, token, { after -> configFor(host, after) }, scope)
+        val session = HostSession(host, token, { after -> configFor(host, after) }, scope, { HostKeeping(application, host.id, copies, notify.prefs, visible, it) })
         sessions[host.id] = session
         session.open()
         return session
     }
 
-    /** Ends the connections of [hostId] (a computer removed or switched away from). */
-    fun release(hostId: String) {
+    /** A computer was removed: its connections end and everything kept of it on the phone goes. */
+    fun forget(hostId: String) {
         sessions.remove(hostId)?.close()
+        scope.launch { copies.purge(hostId) }
+    }
+
+    /** What an earlier process left behind: half-written files, and shares nobody opened. */
+    fun tidyUp() {
+        scope.launch {
+            copies.sweepLeftovers()
+            ShareStorage.inbox(application).load()
+        }
     }
 
     private fun configFor(host: SavedHost, after: app.mokun.client.connection.AfterConnect) = ConnectionConfig(

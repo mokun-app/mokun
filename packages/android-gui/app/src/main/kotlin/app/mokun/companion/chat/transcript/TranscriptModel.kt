@@ -1,5 +1,6 @@
 package app.mokun.companion.chat.transcript
 
+import kotlinx.coroutines.flow.combine
 import androidx.compose.runtime.Immutable
 import app.mokun.client.state.StateStore
 import app.mokun.client.wire.CompanionState
@@ -12,7 +13,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -40,13 +40,20 @@ internal class TranscriptModel(
     /** The chat on screen; the stream follows the computer's focus, so another chat's state draws nothing here. */
     private val chatId: String?,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+    /** The phone's copy of the chat, drawn until the computer's own state of it is there. */
+    private val kept: suspend (String) -> CompanionState? = { null },
 ) {
-    val ui: StateFlow<TranscriptUiState> = store.state
-        .map(::rowsOf)
-        .stateIn(scope, SharingStarted.Eagerly, rowsOf(store.current()))
+    private val copy = MutableStateFlow<CompanionState?>(null)
 
-    private fun rowsOf(state: CompanionState): TranscriptUiState =
-        TranscriptBuilder.build(if (chatId != null && state.sessionId == chatId) state else CompanionState())
+    val ui: StateFlow<TranscriptUiState> = combine(store.state, copy, ::rowsOf)
+        .stateIn(scope, SharingStarted.Eagerly, rowsOf(store.current(), null))
+
+    init {
+        if (chatId != null && store.sessionId != chatId) scope.launch { copy.value = kept(chatId) }
+    }
+
+    private fun rowsOf(state: CompanionState, copy: CompanionState?): TranscriptUiState =
+        TranscriptBuilder.build(listOfNotNull(state, copy).firstOrNull { chatId != null && it.sessionId == chatId } ?: CompanionState())
 
     private val full = MutableStateFlow<Map<String, FullText>>(emptyMap())
     val fullTexts: StateFlow<Map<String, FullText>> = full.asStateFlow()

@@ -1,5 +1,9 @@
 package app.mokun.companion.chat.composer
 
+import app.mokun.companion.outbox.WaitingMessages
+import app.mokun.companion.share.ShareIntoDraft
+import app.mokun.companion.shell.ChatTarget
+import app.mokun.companion.notify.LocalNotifyHub
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,9 +52,12 @@ internal class ComposerViewModel(link: ChatLink, deps: ComposerDeps) : ViewModel
 internal fun rememberComposerModel(chat: ChatHandle): ComposerModel {
     val context = LocalContext.current
     val link = remember(chat) { ChatLink.of(chat) }
+    val asker = LocalNotifyHub.current?.asker
     val factory = remember(link) {
         val stores = ComposerStores.of(context)
-        val deps = ComposerDeps(stores.drafts, stores.files, stores.settings, AndroidImageCodec)
+        val keeping = chat.hostHandle.keeping
+        val outbox = keeping?.outbox?.composerFor(chat.outboxSurface) ?: ComposerOutbox.None
+        val deps = ComposerDeps(stores.drafts, stores.files, stores.settings, AndroidImageCodec, outbox, onSent = { asker?.onFirstUsefulMoment(keeping?.computerLevel) })
         object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T = ComposerViewModel(link, deps) as T
@@ -80,7 +87,11 @@ fun ComposerPane(chat: ChatHandle, shell: ShellActions, modifier: Modifier = Mod
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { model.saveFromUi() }
     val launchers = rememberAttachLaunchers(model)
     var showPlus by rememberSaveable { mutableStateOf(false) }
-    ComposerContent(ui, model, modifier, onPlus = { model.openPlus(); showPlus = true })
+    if (chat.target is ChatTarget.Draft) ShareIntoDraft(model)
+    Column(modifier) {
+        WaitingMessages(chat, ui.hostKind) { model.append(it) }
+        ComposerContent(ui, model, onPlus = { model.openPlus(); showPlus = true })
+    }
     if (showPlus) {
         PlusSheet(
             plus = plus,

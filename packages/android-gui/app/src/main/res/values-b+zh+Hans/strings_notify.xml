@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notify_brand">Mokun</string>
+    <string name="notify_needs_you">Mokun 需要你</string>
+    <string name="notify_done">回复已就绪。</string>
+    <string name="notify_blocked">在完成前已停止——打开聊天以继续。</string>
+    <string name="notify_failed">运行失败。</string>
+    <string name="notify_permission">权限</string>
+    <string name="notify_approval_named">%1$s 需要批准</string>
+    <string name="notify_approval_other">另一个聊天正在等待你的批准</string>
+    <string name="notify_question_named">%1$s 正在等待你的回答</string>
+    <string name="notify_question_other">另一个聊天正在等待你的回答</string>
+    <string name="notify_automation_waiting">%1$s 需要批准：%2$s</string>
+    <string name="notify_channel_asks">提问与批准</string>
+    <string name="notify_channel_results">已完成的回复</string>
+    <string name="notify_channel_automations">自动化</string>
+    <string name="notify_channel_run">正在运行</string>
+    <string name="notify_run_working">正在处理</string>
+    <plurals name="notify_run_many">
+        <item quantity="other">%d 个聊天正在处理</item>
+    </plurals>
+    <string name="notify_settings_title">通知</string>
+    <string name="notify_choice_computer">与你的 %1$s 相同</string>
+    <string name="notify_choice_all">全部</string>
+    <string name="notify_choice_important">重要</string>
+    <string name="notify_choice_off">关</string>
+    <string name="notify_ongoing">回复生成期间显示通知</string>
+    <string name="notify_connected_only">只有此 App 与你的 %1$s 保持连接时，才会收到通知。</string>
+    <string name="notify_allow_title">允许通知</string>
+    <string name="notify_allow_reason">在回复就绪或 Mokun 需要你时通知你。内容不会离开你的 %1$s。</string>
+    <string name="notify_allow">允许</string>
+    <string name="notify_not_now">暂不</string>
+    <string name="notify_open_system">在系统设置中允许通知</string>
+</resources>

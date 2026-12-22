@@ -1,5 +1,9 @@
 package app.mokun.companion.chat.info
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import app.mokun.companion.files.rememberChatFiles
+import app.mokun.companion.files.ChatFileViewer
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,7 +49,10 @@ fun ChatInfoSheet(chat: ChatHandle, shell: ShellActions, onDismiss: () -> Unit, 
         )
     }
     val ui by model.ui.collectAsState()
-    ChatInfoContent(ui, model, modifier)
+    val files = rememberChatFiles(chat.connection, (chat.target as? ChatTarget.Chat)?.session?.id.orEmpty(), chat.target.repo != null)
+    var file by remember(chat) { mutableStateOf<String?>(null) }
+    ChatInfoContent(ui, model, modifier) { file = it }
+    ChatFileViewer(files, file, chat.hostHandle.host.kind, onClose = { file = null })
 }
 
 private fun subjectOf(target: ChatTarget): InfoSubject = when (target) {
@@ -64,14 +71,14 @@ private class ComposerEnabled(context: Context, private val hostId: String) : En
 
 /** The sheet over its state; the entry point above only wires the chat in. */
 @Composable
-internal fun ChatInfoContent(ui: InfoUi, model: ChatInfoViewModel, modifier: Modifier = Modifier) {
+internal fun ChatInfoContent(ui: InfoUi, model: ChatInfoViewModel, modifier: Modifier = Modifier, onOpenFile: (String) -> Unit = {}) {
     Column(modifier.fillMaxSize().testTag("ChatInfoSheet")) {
         Header(ui)
         InfoSlotRow(ui.slots, ui.selected, ui.running, model::select)
         Box(Modifier.fillMaxWidth().weight(1f, fill = true)) {
             when (ui.selected) {
                 InfoSlot.Overview -> OverviewPage(ui, onShowFiles = { model.select(InfoSlot.Files) })
-                InfoSlot.Files -> FilesPage(ui.files, ui.tools.projectName != null, model::loadFiles)
+                InfoSlot.Files -> FilesPage(ui.files, ui.tools.projectName != null, model::loadFiles, onOpenFile)
                 InfoSlot.Agents -> AgentsPage(ui.agents, ui.openAgent, model::openAgent)
                 InfoSlot.Background -> BackgroundPage(ui.tasks)
                 InfoSlot.Tools -> ToolsPage(ui.tools, model::setConnector, model::loadConnectors)

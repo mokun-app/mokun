@@ -1,5 +1,13 @@
 package app.mokun.companion.chat.transcript
 
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.buildJsonObject
+import app.mokun.kit.policy.ChatFileLink
+import app.mokun.companion.files.rememberChatFiles
+import app.mokun.companion.chat.markdown.ChatImageSource
+import app.mokun.companion.files.ChatFileViewer
+import app.mokun.companion.offline.KeptTranscriptData
+import app.mokun.companion.offline.HostCopy
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -50,9 +58,21 @@ fun TranscriptPane(chat: ChatHandle, shell: ShellActions, modifier: Modifier = M
     val connection = chat.connection
     val composer = rememberComposerController(chat)
     val scope = rememberCoroutineScope()
-    val callbacks = remember(context, chat, composer) {
+    val session = (chat.target as? ChatTarget.Chat)?.session
+    val files = rememberChatFiles(connection, session?.id.orEmpty(), chat.target.repo != null)
+    var file by remember(chat) { mutableStateOf<String?>(null) }
+    val callbacks = remember(context, chat, composer, files) {
         systemCallbacks(
             context,
+            images = files.images,
+            fileBase = ChatFileLink.chatBase(chat.target.repo != null, session?.workspaceRoot),
+            onOpenFile = { file = it },
+            onOpenDevPage = { url ->
+                scope.launch {
+                    connection.actions.call("browserPaneNavigate", buildJsonObject { put("url", url) })
+                    shell.showBrowser()
+                }
+            },
             onEdit = composer::requestEdit,
             onContinue = {
                 scope.launch {
@@ -63,12 +83,16 @@ fun TranscriptPane(chat: ChatHandle, shell: ShellActions, modifier: Modifier = M
             planCard = { PlanApprovalCard(chat, it.id) },
         )
     }
-    TranscriptScreen(connection, (chat.target as? ChatTarget.Chat)?.session?.id, callbacks, modifier)
+    ChatFileViewer(files, file, chat.hostHandle.host.kind, onClose = { file = null })
+    TranscriptScreen(connection, session?.id, callbacks, modifier, chat.hostHandle.keeping?.copy)
 }
 
 @Composable
-internal fun TranscriptScreen(connection: CompanionConnection, chatId: String?, callbacks: TranscriptCallbacks, modifier: Modifier = Modifier) {
-    val model = remember(connection, chatId) { TranscriptModel(connection.store, ActionsTranscriptData(connection.actions), chatId) }
+internal fun TranscriptScreen(connection: CompanionConnection, chatId: String?, callbacks: TranscriptCallbacks, modifier: Modifier = Modifier, copy: HostCopy? = null) {
+    val model = remember(connection, chatId) {
+        val live = ActionsTranscriptData(connection.actions)
+        TranscriptModel(connection.store, copy?.let { KeptTranscriptData(live, it) } ?: live, chatId, kept = { copy?.transcript(it)?.asState() })
+    }
     DisposableEffect(model) { onDispose(model::close) }
     TranscriptContent(model, callbacks, modifier)
 }
@@ -181,6 +205,10 @@ private fun Banner(outcome: ActionOutcome, modifier: Modifier, onDismiss: () -> 
 /** The system's own ways of carrying out what the transcript asks: custom tabs, the share sheet, mail. */
 private fun systemCallbacks(
     context: Context,
+    images: ChatImageSource,
+    fileBase: String,
+    onOpenFile: (String) -> Unit,
+    onOpenDevPage: (String) -> Unit,
     onEdit: (messageId: String, text: String) -> Unit,
     onContinue: () -> Unit,
     planCard: @Composable (ChatMessage) -> Unit,
@@ -190,6 +218,10 @@ private fun systemCallbacks(
     }
     return TranscriptCallbacks(
         onOpenLink = { url -> view(url) },
+        images = images,
+        fileBase = fileBase,
+        onOpenFile = onOpenFile,
+        onOpenDevPage = onOpenDevPage,
         onEdit = onEdit,
         onContinue = onContinue,
         planCard = planCard,

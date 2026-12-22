@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offline_not_kept">Not on this phone yet</string>
+    <string name="offline_opens_when_reachable">This chat opens once your %1$s is reachable.</string>
+</resources>

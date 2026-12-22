@@ -1,5 +1,7 @@
 package app.mokun.companion.seam
 
+import app.mokun.kit.outbox.OutboxQueue
+import app.mokun.companion.graph.HostKeeping
 import androidx.compose.runtime.Immutable
 import app.mokun.client.connection.CompanionConnection
 import app.mokun.client.store.SavedHost
@@ -18,6 +20,8 @@ class HostHandle(
     val chats: ChatListRepository,
     /** The connection of a repo's code runtime, made on first use and kept while the computer is on screen. */
     val codeSurface: (projectId: String) -> CompanionConnection,
+    /** What the phone keeps of this computer; null where nothing is kept (tests, previews). */
+    val keeping: HostKeeping? = null,
 )
 
 /** One chat or draft on the main screen: the computer plus the target. A code target reads on [surface]. */
@@ -25,10 +29,16 @@ class HostHandle(
 class ChatHandle(val hostHandle: HostHandle, val target: ChatTarget) {
     val connection: CompanionConnection
         get() = target.repo?.let { hostHandle.codeSurface(it.projectId) } ?: hostHandle.connection
+
+    /** Where this chat's waiting messages go out: the chat surface, or its repo's. */
+    val outboxSurface: String get() = target.repo?.projectId ?: OutboxQueue.CHAT
 }
 
 /** What the screens inside the shell can ask of it. Navigation lives behind this; a screen never reaches the stack. */
 interface ShellActions {
+    /** The browser of the chat on screen, over it. */
+    fun showBrowser() = Unit
+
     /** The chat on the main screen, null on a draft. */
     val currentSessionId: String?
 

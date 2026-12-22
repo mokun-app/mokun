@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_label">Enviar a Mokun</string>
+    <string name="share_nothing_kept">No se pudo conservar nada de lo compartido.</string>
+    <string name="share_some_left_out">Se omitieron algunos elementos: demasiados, demasiado grandes o ilegibles.</string>
+</resources>

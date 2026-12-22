@@ -27,6 +27,8 @@ internal class ComposerDeps(
     val settings: ComposerSettings,
     val codec: ImageCodec,
     val outbox: ComposerOutbox = ComposerOutbox.None,
+    /** A message was sent from here; the first one is the moment to ask for notifications. */
+    val onSent: () -> Unit = {},
     val newId: () -> String = { UUID.randomUUID().toString() },
     val now: () -> Long = System::currentTimeMillis,
 )
@@ -51,7 +53,7 @@ internal class ComposerModel(
     private val attachments = AttachmentFlow(state, link, AttachmentPrep(deps.codec), deps.files, deps.now)
     private val queue = QueueFlow(link, haptics)
     private val servers = MutableStateFlow<Set<String>>(emptySet())
-    private val send = SendFlow(state, link, attachments, deps.outbox, { servers.value.sorted() }, haptics, deps.newId, { adopt(it) }, deps.now)
+    private val send = SendFlow(state, link, attachments, deps.outbox, { servers.value.sorted() }, haptics, deps.newId, { adopt(it) }, deps.now, deps.onSent)
     private var running: Job? = null
     private val restored = MutableStateFlow(false)
 
@@ -101,6 +103,11 @@ internal class ComposerModel(
 
     /** The text typed into the field. */
     fun typed(value: String) = state.typed(value)
+
+    /** Puts [text] into the field from outside it (a waiting message taken back, a share), after what is typed there. */
+    fun append(text: String) {
+        if (text.isNotEmpty()) state.setText(ComposerTextMerge.restored(state.text(), text))
+    }
 
     /** Send, or the edit of a message when one is open. */
     fun submit() {

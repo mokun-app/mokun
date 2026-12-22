@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="outbox_waiting">Waiting for your %1$s</string>
+    <string name="outbox_refused">Your %1$s did not take this message.</string>
+    <string name="outbox_edit">Edit</string>
+    <string name="outbox_cancel">Cancel</string>
+    <string name="outbox_edit_cd">Edit waiting message</string>
+    <string name="outbox_cancel_cd">Cancel waiting message</string>
+</resources>

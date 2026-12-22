@@ -1,5 +1,9 @@
 package app.mokun.companion.navigation
 
+import app.mokun.client.wire.HostKind
+import app.mokun.client.wire.SessionSummary
+import app.mokun.companion.shell.ChatTarget
+import app.mokun.companion.share.ShareStorage
 import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +35,7 @@ import app.mokun.companion.hosts.HostListViewModel
 import app.mokun.companion.hosts.StoppedScreen
 import app.mokun.companion.hosts.WelcomeScreen
 import app.mokun.companion.library.LibraryPage
+import app.mokun.companion.notify.NotifyPrompts
 import app.mokun.companion.pairing.PairingScreen
 import app.mokun.companion.pairing.PairingViewModel
 import app.mokun.companion.pairing.UsedPairingLink
@@ -76,6 +81,7 @@ fun AppNavigation(pending: PendingLink, modifier: Modifier = Modifier) {
         onBack = { nav.pop() },
         entryProvider = { dest -> NavEntry(dest) { Entry(dest, ui, nav, env, home) } },
     )
+    NotifyPrompts(graph.notify, (ui as? HomeUi.Ready)?.handle?.host?.kind ?: HostKind.Mac)
 }
 
 @Composable
@@ -102,15 +108,39 @@ private fun HomeEntry(ui: HomeUi, nav: AppNavigator, env: AppEnv) {
 @Composable
 private fun ReadyEntry(ui: HomeUi.Ready, nav: AppNavigator, env: AppEnv, context: Context) {
     val state by ui.handle.connection.state.collectAsState()
-    val synced by ui.handle.connection.lastSyncedAt.collectAsState()
+    val synced by (ui.handle.keeping?.lastSyncedAt ?: ui.handle.connection.lastSyncedAt).collectAsState()
     val hasConnected = remember(ui.handle) { HasConnected() }
     if (state == ConnectionState.Connected) hasConnected.value = true
     val stopped = state as? ConnectionState.Stopped
     val shows = HomeShellPolicy.showsShell(hasConnected.value, state == ConnectionState.Connected, stopped != null, holdsKept = synced != null)
     if (shows || stopped == null) {
+        ArrivalsFromOutside(ui, nav, env)
         ShellScreen(ui.handle, ui.all, env.bound(context))
     } else {
         StoppedScreen(ConnectionBanner.Stopped(stopped.reason, synced), { stopAction(it, ui.handle.host, nav, context, ui.handle) })
+    }
+}
+
+/** A tapped notification opens its chat, on its computer; a share opens a new draft, which takes it. */
+@Composable
+private fun ArrivalsFromOutside(ui: HomeUi.Ready, nav: AppNavigator, env: AppEnv) {
+    val graph = LocalAppGraph.current
+    val shell = rememberShellViewModel(ui.handle)
+    val share by ShareStorage.inbox(LocalContext.current).pending.collectAsState()
+    LaunchedEffect(share?.id) {
+        if (share == null) return@LaunchedEffect
+        nav.popToHome()
+        if (shell.target.value !is ChatTarget.Draft) shell.go(ChatTarget.Draft())
+    }
+    LaunchedEffect(ui.handle) {
+        graph.notify.taps.taps.collect { tap ->
+            val host = ui.all.firstOrNull { it.id == tap.hostId }
+            if (host != null && host.id != ui.handle.host.id) return@collect env.select(host)
+            graph.notify.taps.consumed()
+            val id = tap.sessionId ?: return@collect
+            nav.popToHome()
+            shell.openChat(ui.handle.chats.sessions.value.firstOrNull { it.id == id } ?: SessionSummary(id = id))
+        }
     }
 }
 
@@ -174,6 +204,8 @@ private fun pageTitle(page: ShellPage): Int = when (page) {
 
 /** What the shell asks of the navigation, over the one stack. */
 private class AppEnv(private val nav: AppNavigator, private val home: HomeViewModel) {
+    fun select(host: SavedHost) = home.select(host)
+
     fun bound(context: Context): ShellEnv = object : ShellEnv {
         override fun present(page: ShellPage) = nav.push(Dest.Page(page))
 

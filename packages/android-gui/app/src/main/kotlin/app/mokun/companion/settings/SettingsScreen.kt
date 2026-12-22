@@ -1,5 +1,7 @@
 package app.mokun.companion.settings
 
+import app.mokun.companion.notify.NotifySettingsHost
+import app.mokun.companion.notify.LocalNotifyHub
 import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
@@ -56,7 +58,9 @@ fun SettingsScreen(host: HostHandle, shell: ShellActions, onBack: () -> Unit, mo
         SettingsViewModel(StoredAppPreferences.of(context), host.host.name, host.connection.state, AppFacts.read(context))
     }
     val ui by model.ui.collectAsState()
-    SettingsContent(ui, model::setAppearance, model::setChatTextSize, model::setHaptics, shell::openComputers, { Notices.read(context) }, modifier)
+    SettingsContent(ui, model::setAppearance, model::setChatTextSize, model::setHaptics, shell::openComputers, { Notices.read(context) }, modifier) {
+        LocalNotifyHub.current?.let { NotifySettingsHost(it, host.host.kind) }
+    }
 }
 
 /** The page over its state; the entry point above only wires the app's stores and the computer in. */
@@ -69,6 +73,7 @@ internal fun SettingsContent(
     onComputers: () -> Unit,
     notices: () -> String?,
     modifier: Modifier = Modifier,
+    notifications: @Composable () -> Unit = {},
 ) {
     var showNotices by remember { mutableStateOf(false) }
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("SettingsScreen").padding(bottom = Space.s24)) {
@@ -78,6 +83,7 @@ internal fun SettingsContent(
         AppearanceChoice(ui.prefs.appearance, onAppearance)
         TextSizeRow(ui.prefs.chatTextSize, onTextSize)
         SwitchRow(stringResource(R.string.settings_haptics), ui.prefs.haptics, onHaptics)
+        notifications()
         SectionHeader(stringResource(R.string.settings_about))
         ValueRow(stringResource(R.string.settings_version), ui.versionLine)
         if (ui.hasNotices) {

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notify_brand">Mokun</string>
+    <string name="notify_needs_you">Mokun te necesita</string>
+    <string name="notify_done">Respuesta lista.</string>
+    <string name="notify_blocked">Se detuvo antes de terminar: abre el chat para continuar.</string>
+    <string name="notify_failed">La ejecución falló.</string>
+    <string name="notify_permission">Permiso</string>
+    <string name="notify_approval_named">%1$s necesita aprobación</string>
+    <string name="notify_approval_other">Otro chat espera tu aprobación</string>
+    <string name="notify_question_named">%1$s espera tu respuesta</string>
+    <string name="notify_question_other">Otro chat espera tu respuesta</string>
+    <string name="notify_automation_waiting">%1$s necesita aprobación: %2$s</string>
+    <string name="notify_channel_asks">Preguntas y aprobaciones</string>
+    <string name="notify_channel_results">Respuestas terminadas</string>
+    <string name="notify_channel_automations">Automatizaciones</string>
+    <string name="notify_channel_run">En curso</string>
+    <string name="notify_run_working">Trabajando</string>
+    <plurals name="notify_run_many">
+        <item quantity="one">%d chat está trabajando</item>
+        <item quantity="other">%d chats están trabajando</item>
+        <item quantity="many">%d chats están trabajando</item>
+    </plurals>
+    <string name="notify_settings_title">Notificaciones</string>
+    <string name="notify_choice_computer">Igual que en tu %1$s</string>
+    <string name="notify_choice_all">Todos</string>
+    <string name="notify_choice_important">Importantes</string>
+    <string name="notify_choice_off">Desactivado</string>
+    <string name="notify_ongoing">Mostrar un aviso mientras se escribe una respuesta</string>
+    <string name="notify_connected_only">Las notificaciones llegan mientras esta app está conectada a tu %1$s.</string>
+    <string name="notify_allow_title">Permitir notificaciones</string>
+    <string name="notify_allow_reason">Para que sepas cuándo hay una respuesta lista o Mokun te necesita. Nada sale de tu %1$s.</string>
+    <string name="notify_allow">Permitir</string>
+    <string name="notify_not_now">Ahora no</string>
+    <string name="notify_open_system">Permitir notificaciones en los ajustes del sistema</string>
+</resources>
