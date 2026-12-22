@@ -1,6 +1,5 @@
 package app.mokun.companion.shell
 
-import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -41,7 +40,6 @@ import app.mokun.companion.seam.HostHandle
 import app.mokun.design.motion.rememberReducedMotion
 import app.mokun.design.theme.MokunTheme
 import app.mokun.design.tokens.Opacity
-import kotlinx.coroutines.CancellationException
 
 /** From this width the drawer stands beside the chat instead of behind it. */
 val WideBreakpoint = 600.dp
@@ -103,7 +101,7 @@ private fun NarrowShell(state: ShellState, controller: DrawerController, contain
     val focus = LocalFocusManager.current
     LaunchedEffect(controller.isOpen) { focus.clearFocus() }
     ShellBackHandler(state, controller)
-    Box(Modifier.fillMaxSize().drawerGestures(controller, containerPx, with(density) { 10.dp.toPx() })) {
+    Box(Modifier.fillMaxSize().keepsLeftEdge(controller).drawerGestures(controller, containerPx, with(density) { 10.dp.toPx() })) {
         Box(Modifier.width(with(density) { width.toDp() }).fillMaxHeight().placedWhen { controller.progress > 0f }.graphicsLayer { translationX = DrawerGeometry.drawerOffset(progress, width) }) {
             DrawerOf(state)
         }
@@ -154,28 +152,4 @@ private fun DrawerOf(state: ShellState) {
 /** Reads the route from state so the drawer recomposes when it changes. */
 private class RouteBound(private val inner: ShellController, private val route: DrawerRoute) : DrawerHost by inner {
     override fun route(): DrawerRoute = route
-}
-
-/**
- * Back, in the order of D10: a dialog or sheet closes with its own window; then the drawer's page (or its
- * search), then the drawer, then the app leaves. The drawer is scrubbed shut under the finger.
- */
-@Composable
-private fun ShellBackHandler(state: ShellState, controller: DrawerController) {
-    PredictiveBackHandler(enabled = controller.isOpen) { events ->
-        val route = state.vm.route.value
-        val searching = state.drawerVm.query.value.isNotEmpty()
-        try {
-            if (route != DrawerRoute.Root || searching) {
-                events.collect { }
-                if (searching && route == DrawerRoute.Root) state.drawerVm.query.value = "" else state.vm.setRoute(route.parent)
-            } else {
-                events.collect { controller.scrubTo(1f - it.progress) }
-                controller.close()
-            }
-        } catch (cancelled: CancellationException) {
-            controller.open()
-            throw cancelled
-        }
-    }
 }

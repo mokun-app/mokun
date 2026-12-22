@@ -1,5 +1,6 @@
 package app.mokun.companion.shell
 
+import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.test.assertIsDisplayed
@@ -117,6 +118,30 @@ class ShellScreenTest {
         back()
         compose.waitForIdle()
         assertTrue(!drawerIsOpen(), "the second back closes the drawer")
+    }
+
+    /** A Back swipe from [edge] over a third of the screen, let go or taken back. */
+    private fun swipeBack(edge: Int, finish: Boolean = true) {
+        compose.activityRule.scenario.onActivity {
+            val back = it.onBackPressedDispatcher
+            back.dispatchOnBackStarted(BackEventCompat(0f, 400f, 0f, edge))
+            back.dispatchOnBackProgressed(BackEventCompat(120f, 400f, 0.3f, edge))
+            if (finish) back.onBackPressed() else back.dispatchOnBackCancelled()
+        }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `a back swipe from the left edge opens the drawer, one from the right edge leaves`() {
+        show()
+        swipeBack(BackEventCompat.EDGE_LEFT, finish = false)
+        assertTrue(!drawerIsOpen())
+        swipeBack(BackEventCompat.EDGE_RIGHT)
+        assertTrue(!drawerIsOpen())
+        swipeBack(BackEventCompat.EDGE_LEFT)
+        assertTrue(drawerIsOpen())
+        swipeBack(BackEventCompat.EDGE_LEFT)
+        assertTrue(!drawerIsOpen())
     }
 
     @Test
