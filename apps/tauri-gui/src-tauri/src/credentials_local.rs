@@ -14,8 +14,8 @@ use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use aes_gcm::aead::{Aead, KeyInit, OsRng};
-use aes_gcm::{AeadCore, Aes256Gcm, Key, Nonce};
+use aes_gcm::aead::{Aead, Generate, KeyInit};
+use aes_gcm::{Aes256Gcm, Nonce};
 use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine;
 use hkdf::Hkdf;
@@ -133,8 +133,7 @@ impl LocalSeal {
             return Ok(salt);
         }
         fs::create_dir_all(&self.config_dir).map_err(store_error)?;
-        let mut salt = [0_u8; SALT_BYTES];
-        aes_gcm::aead::rand_core::RngCore::fill_bytes(&mut OsRng, &mut salt);
+        let salt = <[u8; SALT_BYTES]>::generate();
         // Losing the create race is fine: the winner's salt is read back below.
         let _ = write_owner_only(&path, &salt, true);
         fs::read(&path).map_err(store_error)
@@ -147,7 +146,7 @@ impl LocalSeal {
         Hkdf::<Sha256>::new(Some(&salt), ikm.as_bytes())
             .expand(ACCOUNT.as_bytes(), &mut key)
             .map_err(store_error)?;
-        Ok(Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(&key)))
+        Aes256Gcm::new_from_slice(&key).map_err(store_error)
     }
 
     /// Every sealed value; an absent file is empty, an unopenable one an error.
@@ -162,12 +161,11 @@ impl LocalSeal {
         let mut sealed = decode(&file.sealed.data)?;
         sealed.extend(decode(&file.sealed.tag)?);
         let iv = decode(&file.sealed.iv)?;
-        if iv.len() != 12 {
-            return Err(store_error("sealed credentials carry a malformed nonce"));
-        }
+        let nonce = Nonce::try_from(iv.as_slice())
+            .map_err(|_| store_error("sealed credentials carry a malformed nonce"))?;
         let plain = self
             .cipher()?
-            .decrypt(Nonce::from_slice(&iv), sealed.as_slice())
+            .decrypt(&nonce, sealed.as_slice())
             .map_err(|_| store_error("sealed credentials cannot be opened on this machine"))?;
         serde_json::from_slice(&plain).map_err(store_error)
     }
@@ -182,7 +180,7 @@ impl LocalSeal {
                 Err(error) => Err(store_error(error)),
             };
         }
-        let nonce = Aes256Gcm::generate_nonce(&mut OsRng);
+        let nonce = Nonce::generate();
         let plain = serde_json::to_vec(values).map_err(store_error)?;
         let mut sealed = self
             .cipher()?
