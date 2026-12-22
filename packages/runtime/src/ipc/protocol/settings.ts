@@ -40,6 +40,23 @@ export interface IpcSettingsMethods {
     };
     result: { success: boolean; memory?: unknown; error?: string };
   };
+  /** A memory the user writes by hand: stored as theirs (`source: "user"`), which no model write retires. */
+  createMemory: {
+    params: {
+      workspaceHash?: string;
+      workspaceRoot?: string;
+      category: string;
+      topic: string;
+      content: string;
+      tags?: string[];
+    };
+    result: { success: boolean; memory?: unknown; error?: string };
+  };
+  /** The workspace's live memories as one Markdown document (`memory/memory-export.ts`); the client saves it. */
+  exportMemories: {
+    params: { workspaceHash?: string; workspaceRoot?: string; title?: string };
+    result: { success: boolean; markdown?: string; count?: number; error?: string };
+  };
   clearMemories: {
     params: { workspaceHash?: string; workspaceRoot?: string; hard?: boolean };
     result: { success: boolean; count?: number; error?: string };

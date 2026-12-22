@@ -49,6 +49,11 @@ export const IPC_PARAM_REFINEMENTS: Readonly<
       throw new Error(`${method} maxResults must be a non-negative integer`);
     }
   },
+  createMemory: (method, input) => {
+    if (!nonEmpty(input.topic) || !nonEmpty(input.content)) {
+      throw new Error(`${method} needs a topic and a content`);
+    }
+  },
   workspaceFileOperation: (method, input) => {
     if (!WORKSPACE_FILE_OPERATION_KINDS.includes(input.op as WorkspaceFileOperationKind)) {
       throw new Error(`${method} op is not supported`);

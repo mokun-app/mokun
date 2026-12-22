@@ -15,7 +15,7 @@ export async function handleMemoryAction(
   params: unknown
 ): Promise<IpcActionResult> {
   if (!IPC_MEMORY_METHODS.has(method as IpcMethod)) return { handled: false };
-  const records = handleMemoryRecordAction(context, method, params);
+  const records = await handleMemoryRecordAction(context, method, params);
   if (records) return records;
   const { deps } = context;
 

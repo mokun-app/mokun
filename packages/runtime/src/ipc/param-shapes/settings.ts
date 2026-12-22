@@ -17,6 +17,15 @@ export const SETTINGS_PARAM_SHAPES: ParamShapes<IpcSettingsMethods> = {
     "tags?": "array",
     "confidence?": "number"
   },
+  createMemory: {
+    "workspaceHash?": "string",
+    "workspaceRoot?": "string",
+    category: ["project-structure", "decision", "convention", "fact", "context", "preference"],
+    topic: "string",
+    content: "string",
+    "tags?": "array"
+  },
+  exportMemories: { "workspaceHash?": "string", "workspaceRoot?": "string", "title?": "string" },
   clearMemories: { "workspaceHash?": "string", "workspaceRoot?": "string", "hard?": "boolean" },
   getMemoryStats: { "workspaceHash?": "string", "workspaceRoot?": "string" },
   getProjectKnowledgeStatus: { "workspaceRoot?": "string" },

@@ -1,5 +1,8 @@
 import type { MemoryService } from "../../memory/memory-service.js";
+import { exportMemoriesMarkdown } from "../../memory/memory-export.js";
 import { normalizeMemoryTags } from "../../memory/memory-store-schema.js";
+import type { MemoryCategory } from "../../memory/types.js";
+import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import type { IpcActionResult } from "../protocol.js";
 import type { MemoryProcessorContext } from "./memory-processor.js";
 
@@ -111,6 +114,55 @@ function updateMemory(context: MemoryProcessorContext, params: unknown): IpcActi
   return { handled: true, result: { success: true, memory } };
 }
 
+/** Session label of a memory the user typed in the app: no chat wrote it. */
+const HAND_WRITTEN_SESSION = "hand-written";
+
+function createMemory(context: MemoryProcessorContext, params: unknown): IpcActionResult {
+  const { workspaceHash, workspaceRoot, category, topic, content, tags } = params as {
+    workspaceHash?: string;
+    workspaceRoot?: string;
+    category: MemoryCategory;
+    topic: string;
+    content: string;
+    tags?: string[];
+  };
+  const { service, hash } = memoryTarget(context, workspaceRoot, workspaceHash);
+  if (!service) {
+    return { handled: true, result: { success: false, error: "Memory service not available" } };
+  }
+  const { record } = service.create({
+    workspaceHash: hash,
+    sessionId: HAND_WRITTEN_SESSION,
+    category,
+    topic: topic.trim(),
+    content: content.trim(),
+    source: "user",
+    ...(Array.isArray(tags) ? { tags: normalizeMemoryTags(tags) } : {})
+  });
+  return { handled: true, result: { success: true, memory: record } };
+}
+
+async function exportMemories(
+  context: MemoryProcessorContext,
+  params: unknown
+): Promise<IpcActionResult> {
+  const { workspaceHash, workspaceRoot, title } = (params ?? {}) as {
+    workspaceHash?: string;
+    workspaceRoot?: string;
+    title?: string;
+  };
+  const { service, hash } = memoryTarget(context, workspaceRoot, workspaceHash);
+  if (!service) {
+    return { handled: true, result: { success: false, error: "Memory service not available" } };
+  }
+  try {
+    const exported = await exportMemoriesMarkdown(service, hash, title?.trim() || "Memory");
+    return { handled: true, result: { success: true, ...exported } };
+  } catch (error) {
+    return { handled: true, result: { success: false, error: unknownErrorMessage(error) } };
+  }
+}
+
 function clearMemories(context: MemoryProcessorContext, params: unknown): IpcActionResult {
   const { workspaceHash, workspaceRoot, hard } = (params ?? {}) as {
     workspaceHash?: string;
@@ -149,14 +201,22 @@ function getMemoryStats(context: MemoryProcessorContext, params: unknown): IpcAc
 
 const RECORD_ACTIONS: Record<
   string,
-  (context: MemoryProcessorContext, params: unknown) => IpcActionResult
-> = { listMemories, deleteMemory, updateMemory, clearMemories, getMemoryStats };
+  (context: MemoryProcessorContext, params: unknown) => IpcActionResult | Promise<IpcActionResult>
+> = {
+  listMemories,
+  deleteMemory,
+  updateMemory,
+  createMemory,
+  exportMemories,
+  clearMemories,
+  getMemoryStats
+};
 
-/** The memory-record methods (list, edit, delete, clear, stats); `undefined` for any other. */
+/** The memory-record methods (list, add, edit, delete, export, clear, stats); `undefined` for any other. */
 export function handleMemoryRecordAction(
   context: MemoryProcessorContext,
   method: string,
   params: unknown
-): IpcActionResult | undefined {
+): IpcActionResult | Promise<IpcActionResult> | undefined {
   return RECORD_ACTIONS[method]?.(context, params);
 }

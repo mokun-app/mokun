@@ -54,6 +54,8 @@ pub const RENDERER_PATH_KEYS: &[(&str, &[&str])] = &[
     ("listMemories", &["workspaceRoot"]),
     ("deleteMemory", &["workspaceRoot"]),
     ("updateMemory", &["workspaceRoot"]),
+    ("createMemory", &["workspaceRoot"]),
+    ("exportMemories", &["workspaceRoot"]),
     ("clearMemories", &["workspaceRoot"]),
     ("getMemoryStats", &["workspaceRoot"]),
     ("refreshWorkspaceSummary", &["workspaceRoot"]),

@@ -21,6 +21,7 @@ import type {
 } from "../embeddings/embedding-provider.js";
 import { cosineSimilarity } from "../embeddings/contrastive-match.js";
 import { getLocalEmbeddingProvider } from "../embeddings/local-embedding-provider.js";
+import { CooperativeSlice, STEPS_PER_CLOCK_READ } from "../utils/cooperative-slice.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 
 export interface MemoryEmbeddingStatus {
@@ -258,7 +259,10 @@ export class MemoryEmbeddingService {
     if (!this.enabled || ids.length === 0 || perMemory <= 0) return related;
     const stored = await this.store.loadEmbeddingsForWorkspaces(this.provider.id, workspaceHashes);
     const vectors = new Map(stored.map((entry) => [entry.memoryId, entry.vector]));
+    // A whole workspace asked at once is a quadratic scan: it yields between memories.
+    const slice = new CooperativeSlice();
     for (const id of ids) {
+      if (slice.expired(STEPS_PER_CLOCK_READ)) await slice.yield();
       const own = vectors.get(id);
       if (!own) continue;
       const neighbours = stored

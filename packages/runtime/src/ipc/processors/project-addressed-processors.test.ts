@@ -50,6 +50,69 @@ beforeEach(() => {
 
 afterEach(() => service.close());
 
+describe("a memory the user writes by hand", () => {
+  it("is stored as the user's own in the named project and a model write does not retire it", async () => {
+    const reply = await handleMemoryAction(context, "createMemory", {
+      workspaceRoot: "/p/named",
+      category: "decision",
+      topic: " board colour ",
+      content: " The board stays dark green. ",
+      tags: ["design", 7]
+    });
+
+    expect(resultOf(reply)).toMatchObject({
+      success: true,
+      memory: {
+        workspaceHash: NAMED,
+        topic: "board colour",
+        content: "The board stays dark green.",
+        source: "user",
+        confidence: 1,
+        tags: ["design", "7"]
+      }
+    });
+    service.create({
+      workspaceHash: NAMED,
+      sessionId: "s2",
+      category: "decision",
+      topic: "board colour",
+      content: "Everything turns bright orange next quarter.",
+      confidence: 0.95
+    });
+    expect(live(NAMED)).toEqual(["board colour", "board colour"]);
+    expect(live(FOCUSED)).toEqual([]);
+  });
+
+  it("answers with an error where the project's memory is off", async () => {
+    const reply = await handleMemoryAction(context, "createMemory", {
+      workspaceRoot: "/p/off",
+      category: "fact",
+      topic: "board size",
+      content: "Nineteen by nineteen."
+    });
+
+    expect(resultOf(reply)).toMatchObject({ success: false });
+  });
+});
+
+describe("the Markdown export of a project's memory", () => {
+  it("holds the named project's memories under the title the client gave", async () => {
+    remember(FOCUSED, "focused-topic");
+    remember(NAMED, "named-topic");
+
+    const reply = await handleMemoryAction(context, "exportMemories", {
+      workspaceRoot: "/p/named",
+      title: "Go club"
+    });
+
+    const result = resultOf(reply) as { success: boolean; count: number; markdown: string };
+    expect(result).toMatchObject({ success: true, count: 1 });
+    expect(result.markdown).toContain("# Go club\n");
+    expect(result.markdown).toContain("### named-topic");
+    expect(result.markdown).not.toContain("focused-topic");
+  });
+});
+
 describe("memory of a named project", () => {
   it("lists and counts the named project, not the focused one", async () => {
     remember(FOCUSED, "focused-topic");

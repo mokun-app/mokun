@@ -97,6 +97,8 @@ export const IPC_MEMORY_METHODS = new Set<IpcMethod>([
   "listMemories",
   "deleteMemory",
   "updateMemory",
+  "createMemory",
+  "exportMemories",
   "clearMemories",
   "getMemoryStats",
   "getProjectKnowledgeStatus",
