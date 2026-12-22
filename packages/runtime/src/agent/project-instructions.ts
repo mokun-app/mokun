@@ -26,6 +26,7 @@ import { readPlainWorkspaceFile } from "../tools/workspace-write/harness-fs.js";
 import { DEFAULT_SCAN_IGNORED_DIRS } from "../tools/workspace-scan-utils.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { truncate } from "../utils/text-utils.js";
+import { boundInstructionBody } from "./instruction-section-index.js";
 
 export interface ProjectInstructions {
   /** Combined instruction text ready for prompt injection ("" when none). */
@@ -142,12 +143,12 @@ function readBoundedDetailed(filePath: string, maxChars: number, root?: string):
       }
       text = read.text;
     }
-    const raw = neutralizeControlMarkers(text.trim());
-    if (raw.length <= maxChars) return { text: raw, refused: false };
-    return {
-      text: `${raw.slice(0, maxChars)}\n\n[… truncated — file exceeds ${maxChars} chars]`,
-      refused: false
-    };
+    const trimmed = text.trim();
+    const raw = neutralizeControlMarkers(trimmed);
+    const leading = text.slice(0, text.length - text.trimStart().length);
+    const lineOffset = leading.split("\n").length - 1;
+    const readPath = root === undefined ? filePath : path.relative(root, filePath);
+    return { text: boundInstructionBody(raw, maxChars, readPath, lineOffset), refused: false };
   } catch (error) {
     noteSuppressedError("project-instructions.readBounded", error, "probe");
     return { text: "", refused: false };

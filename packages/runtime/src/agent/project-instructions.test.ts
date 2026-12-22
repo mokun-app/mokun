@@ -9,6 +9,7 @@ import {
   clearProjectInstructionsCache,
   resolveNearestInstructionFile,
   collectNestedInstructionAdmits,
+  loadNestedInstructionNotice,
   extractAgentsMdCheckCommands
 } from "./project-instructions.js";
 import { makeTempDir } from "@mokun/core/test-support";
@@ -384,5 +385,33 @@ describe("refused instruction files", () => {
     expect(loaded.content).toContain("AGENTS.md links outside this folder and was not loaded");
     expect(loaded.content).not.toContain("outside rules");
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("AGENTS.md"));
+  });
+});
+
+describe("oversized instruction files", () => {
+  it("keeps a file under the bound byte-identical and indexes a larger one", async () => {
+    const root = await tmpRoot();
+    const small = "# Rules\n\nBe kind.\n\n## Build\nnpm test";
+    await writeFile(path.join(root, "AGENTS.md"), small, "utf8");
+    expect(loadProjectInstructions(root).content).toContain(`(AGENTS.md)\n${small}`);
+
+    const big = `# Rules\n${"a ".repeat(10_000)}\n\n## Deploy\n${"b ".repeat(10_000)}\n\n## Last\nend`;
+    await writeFile(path.join(root, "AGENTS.md"), big, "utf8");
+    clearProjectInstructionsCache();
+    const a = loadProjectInstructions(root);
+    expect(a.content).toContain("[… truncated — file exceeds 32768 chars]");
+    expect(a.content).toContain("`AGENTS.md`");
+    expect(a.content).toContain(": Last");
+    expect(loadProjectInstructions(root).content).toBe(a.content);
+  });
+
+  it("indexes a nested body past its bound", async () => {
+    const root = await tmpRoot();
+    await mkdir(path.join(root, "web"), { recursive: true });
+    const body = `# Web\n${"a ".repeat(7_000)}\n\n## Styles\nuse tokens`;
+    await writeFile(path.join(root, "web", "AGENTS.md"), body, "utf8");
+    const notice = loadNestedInstructionNotice(root, "web/AGENTS.md");
+    expect(notice).toContain("`web/AGENTS.md`");
+    expect(notice).toContain(": Styles");
   });
 });
