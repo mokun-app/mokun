@@ -3,9 +3,10 @@ package app.mokun.companion.chat.asks
 import android.content.Context
 import app.mokun.client.wire.HostKind
 import app.mokun.companion.R
+import app.mokun.companion.hosts.noun
 
 internal fun hostName(context: Context, kind: HostKind): String =
-    context.getString(if (kind == HostKind.Pc) R.string.asks_host_pc else R.string.asks_host_mac)
+    kind.noun(context)
 
 /** The words of the line under an ask. */
 internal fun AsksNotice.text(context: Context, kind: HostKind): String {

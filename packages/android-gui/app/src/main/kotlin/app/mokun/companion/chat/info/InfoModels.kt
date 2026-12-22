@@ -131,7 +131,7 @@ sealed interface FileOrigin {
 }
 
 /** One file of this chat from `GET api/artifacts/<id>`: a ref like `artifacts/report.html` or `uploads/brief.pdf`. */
-data class ChatFile(val path: String, val size: Long?, val inContext: Boolean, val origin: FileOrigin) {
+data class ChatFile(val path: String, val size: Long?, val inContext: Boolean, val origin: FileOrigin, val modifiedAtMs: Long? = null) {
     val name: String get() = path.substringAfterLast('/')
 
     /** Kept in the project's library. */
@@ -150,7 +150,7 @@ data class ChatFile(val path: String, val size: Long?, val inContext: Boolean, v
     companion object {
         fun all(result: JsonObject?, sessionId: String): List<ChatFile> = result?.items("artifacts").orEmpty().mapNotNull { row ->
             val path = row.str("path") ?: return@mapNotNull null
-            ChatFile(path, row.long("size"), row.bool("inContext") == true, FileOrigin.of(row.sub("origin")))
+            ChatFile(path, row.long("size"), row.bool("inContext") == true, FileOrigin.of(row.sub("origin")), row.long("modifiedAt"))
         }.filter { it.belongsTo(sessionId) }
     }
 }

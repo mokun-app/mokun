@@ -56,4 +56,9 @@
         <item quantity="one">%1$d earlier step not shown</item>
         <item quantity="other">%1$d earlier steps not shown</item>
     </plurals>
+    <string name="info_tools_builtin">Built in</string>
+    <string name="info_connector_bundled">bundled</string>
+    <string name="info_connectors_none">No connectors</string>
+    <string name="info_connectors_none_message">Add connectors in the Mokun app on your %1$s. They\'ll appear here to enable per project.</string>
+    <string name="info_connectors_note">These connectors run on your %1$s. Only connectors enabled in the %1$s settings appear here, and only the ones you turn on can be called from this project\'s chats.</string>
 </resources>

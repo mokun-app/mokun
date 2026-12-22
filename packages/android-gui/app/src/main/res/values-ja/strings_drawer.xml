@@ -16,7 +16,6 @@
     <string name="age_days">%d日</string>
     <string name="drawer_new_chat_in">%1$s に新規チャット</string>
     <string name="drawer_code_footer">お使いの %1$s で実行されます。</string>
-    <string name="host_noun_computer">コンピュータ</string>
     <string name="chat_untitled">新規チャット</string>
     <string name="row_pinned">ピン留め済み</string>
     <string name="activity_running">実行中</string>

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,6 +18,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import app.mokun.companion.R
+import app.mokun.design.components.groupItems
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
@@ -31,7 +31,7 @@ import app.mokun.design.tokens.TypeSize
 @Composable
 internal fun BackgroundPage(tasks: List<BackgroundTask>) {
     LazyColumn(Modifier.fillMaxSize().testTag("InfoBackground"), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = Space.s8)) {
-        items(tasks, key = { it.id }) { TaskRow(it) }
+        groupItems(tasks, key = { it.id }) { TaskRow(it) }
     }
 }
 

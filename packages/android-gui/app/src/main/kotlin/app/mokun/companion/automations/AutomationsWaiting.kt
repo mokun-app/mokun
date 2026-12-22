@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import app.mokun.companion.R
+import app.mokun.companion.hosts.hostNoun
 import app.mokun.design.components.ButtonLook
 import app.mokun.design.components.GroupFooter
 import app.mokun.design.components.MokunButton
@@ -74,7 +75,7 @@ private fun OnceOrEnd(item: AgentWaiting, busy: Boolean, model: AutomationsViewM
         )
     }
     Text(
-        stringResource(R.string.automations_allow_note, stringResource(R.string.host_noun_computer)),
+        stringResource(R.string.automations_allow_note, hostNoun()),
         style = MokunText.chrome(TypeSize.badge, color = colors.inkMuted),
     )
 }

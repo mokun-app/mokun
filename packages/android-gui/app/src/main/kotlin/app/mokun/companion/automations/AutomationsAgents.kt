@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import app.mokun.companion.R
+import app.mokun.companion.hosts.hostNoun
 import app.mokun.design.components.ButtonLook
 import app.mokun.design.components.MokunButton
 import app.mokun.design.components.MokunSwitch
@@ -37,7 +38,7 @@ internal fun LazyListScope.agentsSection(ui: AutomationsUi, model: AutomationsVi
     if (ui.agents.isEmpty()) {
         when (ui.agentsState) {
             LoadState.Failed -> groupItem("agents-failed") { Message(stringResource(R.string.automations_agents_failed), retry = model::retryAgents) }
-            LoadState.Loaded -> groupItem("agents-empty") { Message(stringResource(R.string.automations_agents_empty, stringResource(R.string.host_noun_computer))) }
+            LoadState.Loaded -> groupItem("agents-empty") { Message(stringResource(R.string.automations_agents_empty, hostNoun())) }
             LoadState.Loading -> Unit
         }
     }
@@ -56,7 +57,7 @@ private fun AgentCard(row: AgentRow, busy: Boolean, model: AutomationsViewModel,
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s8)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.s2)) {
                 Text(row.agent.title, style = MokunText.chrome(TypeSize.callout, FontWeight.SemiBold))
-                if (row.needsTrust) TrustNote(noun = stringResource(R.string.host_noun_computer)) else nextRunText(row)?.let {
+                if (row.needsTrust) TrustNote(noun = hostNoun()) else nextRunText(row)?.let {
                     Text(it, style = MokunText.chrome(TypeSize.caption, color = colors.inkMuted))
                 }
             }

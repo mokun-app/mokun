@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="asks_host_mac">Mac</string>
-    <string name="asks_host_pc">PC</string>
     <string name="asks_title_fallback">Tool request</string>
     <string name="asks_deny">Deny</string>
     <string name="asks_allow">Allow</string>

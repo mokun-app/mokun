@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.mokun.design.haptics.Haptic
 import app.mokun.design.haptics.LocalHaptics
 import app.mokun.design.icons.AppGlyphs
@@ -90,15 +92,19 @@ fun GroupDivider(start: Dp = GroupTextInset) {
     Box(Modifier.padding(start = start, end = Space.s20).fillMaxWidth().height(1.dp).background(MokunTheme.colors.borderSoft))
 }
 
-/** The title over a group. */
+/** The title over a group; in [capitals] inside a sheet, as the iPhone sets it there. */
 @Composable
-fun GroupHeader(title: String, modifier: Modifier = Modifier) {
+fun GroupHeader(title: String, modifier: Modifier = Modifier, capitals: Boolean = false) {
     Text(
-        title,
+        if (capitals) title.uppercase(LocalConfiguration.current.locales[0]) else title,
         modifier.semantics { heading() }.padding(start = Space.s40, end = Space.s40, top = Space.s24, bottom = Space.s10),
-        style = MokunText.chrome(TypeSize.label, FontWeight.SemiBold, MokunTheme.colors.inkSecondary),
+        style = MokunText.chrome(if (capitals) TypeSize.caption else TypeSize.label, FontWeight.SemiBold, MokunTheme.colors.inkSecondary)
+            .let { if (capitals) it.copy(letterSpacing = CAPITALS_SPACING) else it },
     )
 }
+
+/** Capitals need air between them. @provenance design */
+private val CAPITALS_SPACING = 0.8.sp
 
 /** The explanation under a group. */
 @Composable

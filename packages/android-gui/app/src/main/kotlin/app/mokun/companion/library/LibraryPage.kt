@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.mokun.companion.R
+import app.mokun.companion.hosts.hostNoun
 import app.mokun.companion.automations.RunAge
 import app.mokun.companion.chat.info.FileOrigin
 import app.mokun.companion.files.ChatFileViewer
@@ -77,7 +78,7 @@ fun LibraryPage(host: HostHandle, shell: ShellActions, onBack: () -> Unit, modif
     val ui by model.ui.collectAsState()
     val hostKind by host.connection.hostKind.collectAsState()
     var opened by remember { mutableStateOf<LibraryRowUi?>(null) }
-    LibraryContent(ui, model, hostName = stringResource(if (hostKind == app.mokun.client.wire.HostKind.Pc) R.string.composer_host_pc else R.string.composer_host_mac), onOpen = { opened = it }, modifier)
+    LibraryContent(ui, model, hostName = hostNoun(hostKind), onOpen = { opened = it }, modifier)
     opened?.let { row ->
         val kit = rememberChatFiles(host.connection, row.readVia.orEmpty(), isCode = false)
         ChatFileViewer(kit, row.entry.path, hostKind, onClose = { opened = null })

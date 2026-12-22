@@ -23,6 +23,8 @@ import app.mokun.client.store.SavedHost
 import app.mokun.client.wire.HostKind
 import app.mokun.client.wire.SessionSummary
 import app.mokun.companion.R
+import app.mokun.companion.hosts.LocalHostKind
+import androidx.compose.runtime.CompositionLocalProvider
 import app.mokun.companion.automations.AutomationsPage
 import app.mokun.companion.designs.DesignsPage
 import app.mokun.companion.graph.LocalAppGraph
@@ -74,13 +76,17 @@ fun AppNavigation(pending: PendingLink, modifier: Modifier = Modifier) {
         nav.push(Dest.AddComputer(link = taken))
     }
     val env = remember(nav, home) { AppEnv(nav, home) }
-    NavDisplay(
-        backStack = nav.stack,
-        modifier = modifier,
-        onBack = { nav.pop() },
-        entryProvider = { dest -> NavEntry(dest) { Entry(dest, ui, nav, env, home) } },
-    )
-    NotifyPrompts(graph.notify, (ui as? HomeUi.Ready)?.handle?.host?.kind ?: HostKind.Mac)
+    val connection = (ui as? HomeUi.Ready)?.handle?.connection
+    val kind = connection?.hostKind?.collectAsState()?.value ?: HostKind.Mac
+    CompositionLocalProvider(LocalHostKind provides kind) {
+        NavDisplay(
+            backStack = nav.stack,
+            modifier = modifier,
+            onBack = { nav.pop() },
+            entryProvider = { dest -> NavEntry(dest) { Entry(dest, ui, nav, env, home) } },
+        )
+        NotifyPrompts(graph.notify, kind)
+    }
 }
 
 @Composable

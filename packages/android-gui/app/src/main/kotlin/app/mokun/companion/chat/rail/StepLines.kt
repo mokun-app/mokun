@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -24,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import app.mokun.client.wire.PresentationPhase
 import app.mokun.client.wire.TurnStepSnapshot
 import app.mokun.companion.R
+import app.mokun.companion.agents.AgentCup
 import app.mokun.companion.chat.transcript.TranscriptGlyphs
 import app.mokun.design.components.BreathingDot
 import app.mokun.design.icons.AppGlyphs
@@ -157,9 +157,9 @@ internal fun ExploreLine(chip: DisplayChip, onOpen: () -> Unit) {
     }
 }
 
-/** A sub-agent's row: its glyph, the agent's name as the runtime titled it, and whether it still runs. */
+/** A sub-agent's row: its cup, the agent's name as the runtime titled it, and whether it still runs. */
 @Composable
-internal fun AgentLine(chip: DisplayChip, onOpen: ((String) -> Unit)?) {
+internal fun AgentLine(chip: DisplayChip, icon: String?, onOpen: ((String) -> Unit)?) {
     val colors = MokunTheme.colors
     val agent = chip.chip.agentId
     val tap = if (onOpen != null && agent != null) Modifier.clickable { onOpen(agent) }.semantics { role = Role.Button } else Modifier
@@ -168,7 +168,7 @@ internal fun AgentLine(chip: DisplayChip, onOpen: ((String) -> Unit)?) {
         horizontalArrangement = Arrangement.spacedBy(Space.s12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MokunIcon(AppGlyphs.Robot, null, Modifier.width(GlyphColumn), size = IconSize.title, tint = colors.inkMuted)
+        AgentCup(icon, side = GlyphColumn)
         Column(Modifier.weight(1f)) {
             Text(chip.latest.title.ifBlank { stringResource(R.string.tr_sub_agent) }, style = MokunText.chrome(TypeSize.label), maxLines = 2, overflow = TextOverflow.Ellipsis)
             chip.latest.subtitle?.takeIf { it.isNotBlank() }?.let { Muted(it, maxLines = 2) }

@@ -16,7 +16,8 @@
     <string name="age_days">%dd</string>
     <string name="drawer_new_chat_in">New chat in %1$s</string>
     <string name="drawer_code_footer">These run on your %1$s.</string>
-    <string name="host_noun_computer">computer</string>
+    <string name="host_noun_mac" translatable="false">Mac</string>
+    <string name="host_noun_pc" translatable="false">PC</string>
     <string name="chat_untitled">New chat</string>
     <string name="row_pinned">Pinned</string>
     <string name="activity_running">Running</string>

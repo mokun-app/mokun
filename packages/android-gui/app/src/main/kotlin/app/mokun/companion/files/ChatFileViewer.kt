@@ -2,6 +2,7 @@ package app.mokun.companion.files
 
 import android.content.Context
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -12,11 +13,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.activity.compose.BackHandler
 import app.mokun.client.connection.CompanionConnection
 import app.mokun.client.wire.HostKind
 import app.mokun.companion.R
 import app.mokun.companion.chat.markdown.ChatImageSource
+import app.mokun.companion.hosts.hostNoun
 import app.mokun.design.components.MokunDialog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -85,7 +86,7 @@ internal fun ViewerContentHost(
         FileViewerModel(scope, kit.files, ref, ref.substringAfterLast('/'), handoff, offeredExports)
     }
     DisposableEffect(model) { onDispose { model.close() } }
-    val hostName = stringResource(if (hostKind == HostKind.Pc) R.string.composer_host_pc else R.string.composer_host_mac)
+    val hostName = hostNoun(hostKind)
     val env = remember(kit, hostName) { ViewerEnv(kit.files, kit.images, handoff, hostName, { openInBrowser(context, it) }, { asking = it }, onFile) }
     FileViewerScreen(model, env, onBack, modifier, title, zoomPages, trailing, footer)
     asking?.let { address ->

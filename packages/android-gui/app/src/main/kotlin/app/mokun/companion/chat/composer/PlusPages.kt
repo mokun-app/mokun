@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import app.mokun.client.wire.ApprovalMode
 import app.mokun.client.wire.HostKind
 import app.mokun.companion.R
+import app.mokun.companion.hosts.hostNoun
 import app.mokun.design.components.GroupFooter
 import app.mokun.design.components.GroupHeader
 import app.mokun.design.components.GroupPart
@@ -109,7 +110,7 @@ internal fun modeGlyph(mode: ApprovalMode): Int = when (mode) {
 
 @Composable
 internal fun modelChoices(plus: PlusUi, kind: HostKind): List<Choice> {
-    val host = stringResource(if (kind == HostKind.Pc) R.string.composer_host_pc else R.string.composer_host_mac)
+    val host = hostNoun(kind)
     return plus.modelGroups.flatMap { group ->
         group.rows.map { row ->
             Choice(
@@ -131,7 +132,7 @@ internal fun modelChoices(plus: PlusUi, kind: HostKind): List<Choice> {
 /** The connectors page: the always-on groups, then the computer's servers with a switch each. */
 @Composable
 internal fun ConnectorsPage(plus: PlusUi, kind: HostKind, onToggle: (String, Boolean) -> Unit) {
-    val host = stringResource(if (kind == HostKind.Pc) R.string.composer_host_pc else R.string.composer_host_mac)
+    val host = hostNoun(kind)
     LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = Space.s24)) {
         if (!plus.serversLoaded && plus.catalog.isEmpty()) {
             item { GroupFooter(stringResource(R.string.composer_loading)) }

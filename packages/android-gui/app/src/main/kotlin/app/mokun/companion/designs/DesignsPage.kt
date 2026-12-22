@@ -34,8 +34,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import app.mokun.client.wire.HostKind
 import app.mokun.companion.R
+import app.mokun.companion.hosts.hostNoun
 import app.mokun.companion.projects.HostLine
 import app.mokun.companion.seam.HostHandle
 import app.mokun.companion.seam.ShellActions
@@ -62,7 +62,7 @@ fun DesignsPage(host: HostHandle, shell: ShellActions, onBack: () -> Unit, modif
     val ui by model.ui.collectAsState()
     val hostKind by host.connection.hostKind.collectAsState()
     var viewing by remember { mutableStateOf<DesignSummary?>(null) }
-    DesignsContent(ui, model, stringResource(if (hostKind == HostKind.Pc) R.string.composer_host_pc else R.string.composer_host_mac), { viewing = it }, modifier)
+    DesignsContent(ui, model, hostNoun(hostKind), { viewing = it }, modifier)
     viewing?.let { DesignViewer(it, model, host.connection, hostKind, onClose = { viewing = null }) }
 }
 

@@ -54,4 +54,9 @@
     <plurals name="info_steps_omitted">
         <item quantity="other">以前の %1$d ステップは表示されていません</item>
     </plurals>
+    <string name="info_tools_builtin">内蔵</string>
+    <string name="info_connector_bundled">同梱</string>
+    <string name="info_connectors_none">コネクタなし</string>
+    <string name="info_connectors_none_message">%1$s の Mokun アプリでコネクタを追加してください。ここに表示され、プロジェクトごとに有効にできます。</string>
+    <string name="info_connectors_note">これらのコネクタは %1$s 上で動作します。ここには %1$s の設定で有効になっているコネクタだけが表示され、オンにしたものだけをこのプロジェクトのチャットから呼び出せます。</string>
 </resources>

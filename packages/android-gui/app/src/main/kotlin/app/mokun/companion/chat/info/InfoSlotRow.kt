@@ -67,7 +67,7 @@ internal fun InfoSlotRow(slots: List<InfoSlot>, selected: InfoSlot, running: Map
                     .semantics { contentDescription = label; runningText?.let { stateDescription = it } },
                 contentAlignment = Alignment.Center,
             ) {
-                MokunIcon(slot.glyph(), null, size = IconSize.toolbar, tint = if (on) colors.ink else colors.inkMuted)
+                MokunIcon(slot.glyph(), null, size = IconSize.large, tint = if (on) colors.ink else colors.inkMuted)
                 if (count > 0) Badge(count, Modifier.align(Alignment.TopEnd).padding(Space.s4))
             }
         }

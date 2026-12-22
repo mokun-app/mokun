@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import app.mokun.client.wire.HostKind
 import app.mokun.companion.R
 import app.mokun.companion.chat.composer.ComposerGlyphs
+import app.mokun.companion.hosts.hostNoun
 import app.mokun.design.components.ButtonLook
 import app.mokun.design.components.MokunButton
 import app.mokun.design.components.MokunMenu
@@ -104,7 +105,7 @@ internal fun ApprovalCard(
 }
 
 @Composable
-private fun hostName(kind: HostKind): String = stringResource(if (kind == HostKind.Pc) R.string.asks_host_pc else R.string.asks_host_mac)
+private fun hostName(kind: HostKind): String = hostNoun(kind)
 
 @Composable
 private fun Header(ask: PermissionAsk) {

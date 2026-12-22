@@ -231,7 +231,7 @@ internal fun DisclosureRow(title: String, count: Int, onClick: () -> Unit, modif
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.s8),
     ) {
-        Text(title, Modifier.weight(1f), style = MokunText.chrome(TypeSize.body, FontWeight.Medium))
+        Text(title, Modifier.weight(1f), style = MokunText.chrome(TypeSize.body))
         Text(count.toString(), style = MokunText.chrome(TypeSize.label, color = colors.inkSecondary))
         MokunIcon(AppGlyphs.CaretRight, null, size = IconSize.toolbar, tint = colors.inkMuted)
     }

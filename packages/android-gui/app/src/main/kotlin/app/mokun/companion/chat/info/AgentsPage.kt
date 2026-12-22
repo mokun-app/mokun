@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -31,7 +30,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import app.mokun.companion.R
+import app.mokun.companion.agents.AgentCup
 import app.mokun.design.components.EmptyState
+import app.mokun.design.components.groupItems
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
@@ -50,7 +51,7 @@ internal fun AgentsPage(agents: List<SubAgentRun>, open: SubAgentRun?, onOpen: (
         else -> {
             val now = rememberNow(agents.any { it.isRunning })
             LazyColumn(Modifier.fillMaxSize().testTag("InfoAgents"), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = Space.s8)) {
-                items(agents, key = { it.callId }) { AgentRow(it, now) { onOpen(it.callId) } }
+                groupItems(agents, key = { it.callId }) { AgentRow(it, now) { onOpen(it.callId) } }
             }
         }
     }
@@ -79,9 +80,9 @@ private fun AgentRow(run: SubAgentRun, now: Long, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(Space.s12),
         verticalAlignment = Alignment.Top,
     ) {
-        MokunIcon(AppGlyphs.Robot, null, size = IconSize.prominent, tint = if (run.state == RunState.Failed) colors.danger else colors.inkSecondary)
+        AgentCup(run.icon, side = IconSize.display)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.s2)) {
-            Text(run.name, style = MokunText.chrome(TypeSize.body, FontWeight.Medium, if (run.state == RunState.Failed) colors.danger else colors.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(run.name, style = MokunText.chrome(TypeSize.body, FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
             run.title?.let { Text(it, style = MokunText.chrome(TypeSize.label, color = colors.inkSecondary), maxLines = 2, overflow = TextOverflow.Ellipsis) }
             StatusLine(run, now)
         }
@@ -116,7 +117,10 @@ private fun AgentDetail(run: SubAgentRun, onBack: () -> Unit) {
             Text(stringResource(R.string.info_agents), style = MokunText.chrome(TypeSize.label, color = colors.inkSecondary))
         }
         Column(verticalArrangement = Arrangement.spacedBy(Space.s4)) {
-            Text(run.name, style = MokunText.chrome(TypeSize.heading, FontWeight.SemiBold, if (run.state == RunState.Failed) colors.danger else colors.ink))
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.s10), verticalAlignment = Alignment.CenterVertically) {
+                AgentCup(run.icon, side = IconSize.display)
+                Text(run.name, style = MokunText.chrome(TypeSize.heading, FontWeight.SemiBold))
+            }
             run.title?.let { Text(it, style = MokunText.chrome(TypeSize.label, color = colors.inkSecondary)) }
             StatusLine(run, now)
         }

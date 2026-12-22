@@ -56,4 +56,9 @@
         <item quantity="one">%1$d früherer Schritt ausgeblendet</item>
         <item quantity="other">%1$d frühere Schritte ausgeblendet</item>
     </plurals>
+    <string name="info_tools_builtin">Integriert</string>
+    <string name="info_connector_bundled">mitgeliefert</string>
+    <string name="info_connectors_none">Keine Connectors</string>
+    <string name="info_connectors_none_message">Füge Connectors in der Mokun-App auf deinem %1$s hinzu. Sie erscheinen dann hier und lassen sich pro Projekt aktivieren.</string>
+    <string name="info_connectors_note">Diese Connectors laufen auf deinem %1$s. Hier erscheinen nur Connectors, die in den Einstellungen des %1$s aktiviert sind, und nur die, die du einschaltest, können aus den Chats dieses Projekts aufgerufen werden.</string>
 </resources>

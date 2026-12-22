@@ -58,4 +58,9 @@
         <item quantity="many">%1$d étapes antérieures masquées</item>
         <item quantity="other">%1$d étapes antérieures masquées</item>
     </plurals>
+    <string name="info_tools_builtin">Intégré</string>
+    <string name="info_connector_bundled">intégré</string>
+    <string name="info_connectors_none">Aucun connecteur</string>
+    <string name="info_connectors_none_message">Ajoutez des connecteurs dans l’app Mokun sur votre %1$s. Ils apparaîtront ici pour être activés par projet.</string>
+    <string name="info_connectors_note">Ces connecteurs s’exécutent sur votre %1$s. Seuls les connecteurs activés dans les réglages du %1$s apparaissent ici, et seuls ceux que vous activez peuvent être appelés depuis les chats de ce projet.</string>
 </resources>

@@ -3,12 +3,13 @@ package app.mokun.companion.automations
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import app.mokun.companion.R
+import app.mokun.companion.hosts.hostNoun
 import app.mokun.kit.agents.AgentProblemCodes
 
 /** The phone's words for the computer's language-free problem codes; a code it does not know reads as a generic sentence, never as the code. */
 @Composable
 fun problemSentence(code: String): String {
-    val noun = stringResource(R.string.host_noun_computer)
+    val noun = hostNoun()
     return when (code) {
         "needs_trust" -> stringResource(R.string.automations_problem_needs_trust, noun)
         "model_no_endpoint", "model_unreachable" -> stringResource(R.string.automations_problem_model)
@@ -25,7 +26,7 @@ fun problemSentence(code: String): String {
 /** What a refused or unanswered call says. */
 @Composable
 fun failureText(failure: AgentFailure): String = when (failure) {
-    AgentFailure.NoAnswer -> stringResource(R.string.automations_no_answer, stringResource(R.string.host_noun_computer))
+    AgentFailure.NoAnswer -> stringResource(R.string.automations_no_answer, hostNoun())
     AgentFailure.Stale -> stringResource(R.string.automations_stale)
     is AgentFailure.Problems -> failure.codes.map { problemSentence(it) }.joinToString(" ")
     is AgentFailure.Cause -> when (val reading = failure.reading) {

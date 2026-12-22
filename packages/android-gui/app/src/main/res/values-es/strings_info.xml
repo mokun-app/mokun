@@ -58,4 +58,9 @@
         <item quantity="many">%1$d de pasos anteriores no se muestran</item>
         <item quantity="other">%1$d pasos anteriores no se muestran</item>
     </plurals>
+    <string name="info_tools_builtin">Integrado</string>
+    <string name="info_connector_bundled">incluido</string>
+    <string name="info_connectors_none">No hay conectores</string>
+    <string name="info_connectors_none_message">Añade conectores en la app Mokun de tu %1$s. Aparecerán aquí para activarlos por proyecto.</string>
+    <string name="info_connectors_note">Estos conectores se ejecutan en tu %1$s. Aquí solo aparecen los conectores activados en los ajustes del %1$s, y solo los que actives se pueden usar desde los chats de este proyecto.</string>
 </resources>

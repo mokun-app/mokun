@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.LocalContext
 import app.mokun.client.store.SavedHost
 import app.mokun.client.wire.HostKind
 import app.mokun.companion.R
+import app.mokun.companion.hosts.noun
 import java.net.URI
 
 /** What a computer is called on screen: its own name, or "My Mac" / "My PC" while the name is only its address. */
@@ -13,7 +14,7 @@ internal object HostNames {
     private val addressLiteral = Regex("""^\d{1,3}(\.\d{1,3}){3}(:\d+)?$""")
 
     fun defaultName(context: Context, kind: HostKind): String =
-        context.getString(R.string.hosts_default_name, context.getString(if (kind == HostKind.Pc) R.string.asks_host_pc else R.string.asks_host_mac))
+        context.getString(R.string.hosts_default_name, kind.noun(context))
 
     fun label(context: Context, host: SavedHost): String = label(host, { defaultName(context, it) })
 

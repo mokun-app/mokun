@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.mokun.client.wire.TurnStepSnapshot
 import app.mokun.companion.R
+import app.mokun.companion.projects.str
 import app.mokun.companion.chat.markdown.MarkdownEnv
 import app.mokun.companion.chat.markdown.MarkdownView
 import app.mokun.companion.chat.markdown.MarkdownVoice
@@ -208,7 +209,7 @@ private val DOT_TOP = 14.dp
 private fun ChipView(chip: DisplayChip, tools: ToolIndex, actions: RailActions, push: (SheetPage) -> Unit) {
     when (chip.chip.kind) {
         app.mokun.kit.rail.RailChip.Kind.EXPLORE -> ExploreLine(chip) { push(SheetPage.Explore(chip.chip.id)) }
-        app.mokun.kit.rail.RailChip.Kind.AGENT -> AgentLine(chip, actions.onOpenSubAgent)
+        app.mokun.kit.rail.RailChip.Kind.AGENT -> AgentLine(chip, chip.members.firstNotNullOfOrNull { tools[it]?.subAgentRun?.str("icon") }, actions.onOpenSubAgent)
         app.mokun.kit.rail.RailChip.Kind.RUN -> RunLine(chip) { push(SheetPage.Run(chip.chip.id)) }
         app.mokun.kit.rail.RailChip.Kind.TOOL -> {
             val merged = if (chip.chip.count > 1) chip.chip.targetsDetail { list, more -> stringResource(R.string.tr_targets_and_more, list, more) } else null

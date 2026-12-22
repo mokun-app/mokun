@@ -8,7 +8,6 @@ import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
@@ -96,8 +95,7 @@ internal fun ChatInfoContent(ui: InfoUi, model: ChatInfoViewModel, modifier: Mod
 private fun Header(ui: InfoUi) {
     val colors = MokunTheme.colors
     Row(Modifier.fillMaxWidth().padding(start = Space.s20, end = Space.s20, top = Space.s12, bottom = Space.s8), horizontalArrangement = Arrangement.spacedBy(Space.s12), verticalAlignment = Alignment.Bottom) {
-        ui.title?.let { Text(it, Modifier.weight(1f, fill = false).semantics { heading() }, style = MokunText.chrome(TypeSize.heading, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-        Spacer(Modifier.weight(1f))
+        ui.title?.let { Text(it, Modifier.weight(1f).semantics { heading() }, style = MokunText.chrome(TypeSize.heading, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis) }
         ui.projectName?.let { Text(it, style = MokunText.chrome(TypeSize.label, color = colors.inkMuted), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = PROJECT_MAX_WIDTH)) }
     }
 }

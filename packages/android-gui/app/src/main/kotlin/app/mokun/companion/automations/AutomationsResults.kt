@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import app.mokun.companion.R
+import app.mokun.companion.hosts.hostNoun
 import app.mokun.design.components.ButtonLook
 import app.mokun.design.components.Choice
 import app.mokun.design.components.GroupFooter
@@ -78,7 +79,7 @@ internal fun Message(text: String, retry: (() -> Unit)? = null, note: Boolean = 
 }
 
 @Composable
-private fun connectionNote(): String = stringResource(R.string.automations_connection_note, stringResource(R.string.host_noun_computer))
+private fun connectionNote(): String = stringResource(R.string.automations_connection_note, hostNoun())
 
 @Composable
 internal fun ConnectionNote() = GroupFooter(connectionNote())

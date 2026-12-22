@@ -46,6 +46,7 @@ import app.mokun.companion.drawer.DrawerViewModel
 import app.mokun.companion.drawer.LinkTone
 import app.mokun.companion.drawer.RowDialog
 import app.mokun.companion.drawer.RowDialogs
+import app.mokun.companion.hosts.hostNoun
 import app.mokun.companion.navigation.ShellPage
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
@@ -175,7 +176,7 @@ private fun DrawerPage(
             if (creating) host.newProjectSheet({ creating = false }) { creating = false; open(it) }
         }
         DrawerRoute.ArchivedProjects -> DrawerArchivedProjects(ui, { host.setRoute(DrawerRoute.Project(it)) }, onRestore = host.projectRestore())
-        DrawerRoute.Code -> DrawerCodeList(ui, stringResource(R.string.host_noun_computer), refreshing, vm::refresh, { host.setRoute(DrawerRoute.CodeProject(it)) })
+        DrawerRoute.Code -> DrawerCodeList(ui, hostNoun(), refreshing, vm::refresh, { host.setRoute(DrawerRoute.CodeProject(it)) })
         is DrawerRoute.CodeProject -> {
             val repo = ui.repos.firstOrNull { it.projectId == route.id }
             DrawerRepoChats(ui, repo, currentId, { repo?.let { host.newCodeChat(CodeRepo(it.projectId, it.name)) } }, rows)

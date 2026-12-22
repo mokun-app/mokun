@@ -26,8 +26,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.mokun.client.wire.ApprovalMode
-import app.mokun.client.wire.HostKind
 import app.mokun.companion.R
+import app.mokun.companion.hosts.hostNoun
 import app.mokun.design.components.ChromeButton
 import app.mokun.design.components.MokunDialog
 import app.mokun.design.components.MokunSheet
@@ -109,7 +109,7 @@ private fun Page(page: PlusPage, plus: PlusUi, actions: PlusActions, onDismiss: 
         ) { id -> ApprovalMode.entries.firstOrNull { it.wire == id }?.let(actions.setMode) }
         PlusPage.Model -> {
             val rows = plus.modelGroups.flatMap { it.rows }
-            val hostName = stringResource(if (host == HostKind.Pc) R.string.composer_host_pc else R.string.composer_host_mac)
+            val hostName = hostNoun(host)
             ChoiceList(modelChoices(plus, host), rows.firstOrNull { it.active }?.id, stringResource(R.string.composer_model_footer, hostName)) { id ->
                 rows.firstOrNull { it.id == id }?.let(actions.setModel)
             }

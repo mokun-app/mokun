@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import app.mokun.client.connection.CompanionConnection
 import app.mokun.client.connection.ConnectionState
 import app.mokun.companion.R
+import app.mokun.companion.hosts.hostNoun
 import app.mokun.companion.projects.HostLine
 import app.mokun.companion.projects.HostResult
 import app.mokun.companion.seam.ChatHandle
@@ -61,7 +62,7 @@ fun CodePage(chat: ChatHandle, repo: CodeRepo, shell: ShellActions, modifier: Mo
 @Composable
 internal fun CodePageContent(phase: CodeSurfacePhase, repoName: String, onTryAgain: () -> Unit, modifier: Modifier = Modifier) {
     if (phase == CodeSurfacePhase.Live) return
-    val noun = stringResource(R.string.host_noun_computer)
+    val noun = hostNoun()
     Box(modifier.fillMaxSize().background(MokunTheme.colors.panelBackground).testTag("CodePage"), contentAlignment = Alignment.Center) {
         when (phase) {
             CodeSurfacePhase.Connecting -> Waiting(stringResource(R.string.code_starting, noun), null)

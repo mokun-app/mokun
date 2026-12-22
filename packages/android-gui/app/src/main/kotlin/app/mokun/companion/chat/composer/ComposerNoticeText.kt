@@ -3,10 +3,11 @@ package app.mokun.companion.chat.composer
 import android.content.Context
 import app.mokun.client.wire.HostKind
 import app.mokun.companion.R
+import app.mokun.companion.hosts.noun
 
 /** The words of the line under the composer; the computer's own sentence is passed through as it came. */
 internal fun ComposerNotice.text(context: Context, kind: HostKind): String {
-    val host = context.getString(if (kind == HostKind.Pc) R.string.composer_host_pc else R.string.composer_host_mac)
+    val host = kind.noun(context)
     return when (this) {
         is ComposerNotice.HostSaid -> reason
         is ComposerNotice.Refused -> context.getString(R.string.composer_refused, code)
@@ -33,7 +34,7 @@ internal fun ComposerNotice.text(context: Context, kind: HostKind): String {
 
 /** The caption under a follow-up the computer would not steer. */
 internal fun steerRefusalText(context: Context, reason: String, kind: HostKind): String {
-    val host = context.getString(if (kind == HostKind.Pc) R.string.composer_host_pc else R.string.composer_host_mac)
+    val host = kind.noun(context)
     return when (reason) {
         "attachments_after_run" -> context.getString(R.string.composer_queue_attachments_after)
         "command_after_run" -> context.getString(R.string.composer_queue_command_after)

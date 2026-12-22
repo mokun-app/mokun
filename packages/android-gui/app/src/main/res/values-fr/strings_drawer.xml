@@ -16,7 +16,6 @@
     <string name="age_days">%dj</string>
     <string name="drawer_new_chat_in">Nouveau chat dans %1$s</string>
     <string name="drawer_code_footer">Ils s’exécutent sur votre %1$s.</string>
-    <string name="host_noun_computer">ordinateur</string>
     <string name="chat_untitled">Nouveau chat</string>
     <string name="row_pinned">Épinglé</string>
     <string name="activity_running">En cours d’exécution</string>

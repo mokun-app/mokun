@@ -27,6 +27,7 @@ import app.mokun.companion.R
 import app.mokun.companion.files.FullScreenDialog
 import app.mokun.companion.files.ViewerContentHost
 import app.mokun.companion.files.rememberChatFiles
+import app.mokun.companion.hosts.hostNoun
 import app.mokun.design.components.ButtonLook
 import app.mokun.design.components.ChromeButton
 import app.mokun.design.components.EmptyState
@@ -122,7 +123,7 @@ private fun PageMenu(current: DesignPageRef, pages: List<DesignPageRef>, onPick:
 
 @Composable
 private fun EmptyView(design: DesignSummary, ui: DesignsUi, model: DesignsViewModel, hostKind: HostKind, onClose: () -> Unit) {
-    val hostName = stringResource(if (hostKind == HostKind.Pc) R.string.composer_host_pc else R.string.composer_host_mac)
+    val hostName = hostNoun(hostKind)
     androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
         androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             ChromeButton(AppGlyphs.CaretLeft, stringResource(R.string.action_back), onClose)

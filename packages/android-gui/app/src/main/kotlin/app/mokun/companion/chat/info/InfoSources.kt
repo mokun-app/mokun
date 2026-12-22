@@ -39,7 +39,8 @@ fun interface FilesSource {
 private const val HTTP_OK = 200
 
 /** One connector the chat's project can switch on, with whether it is on. */
-data class ConnectorRow(val name: String, val enabled: Boolean)
+/** [transport] and [scope] are the computer's own words; a bundled one says so in the phone's. */
+data class ConnectorRow(val name: String, val enabled: Boolean, val transport: String? = null, val scope: String? = null, val bundled: Boolean = false)
 
 /** The connectors of the computer for this chat's project, and the per-project choice kept on this phone. */
 interface ConnectorSource {
@@ -70,7 +71,7 @@ class HostConnectors(private val line: HostLine, private val kept: EnabledConnec
         val params = buildJsonObject { workspaceRoot?.let { put("workspaceRoot", it) } }
         val reply = (line.call("listMcpServers", params) as? HostResult.Done)?.value ?: return null
         val on = kept.enabled(projectId)
-        return reply.items("servers").filter { it.bool("enabled") != false }.mapNotNull { row -> row.str("name")?.let { ConnectorRow(it, it in on) } }
+        return reply.items("servers").filter { it.bool("enabled") != false }.mapNotNull { row -> row.str("name")?.let { ConnectorRow(it, it in on, row.str("transport"), row.str("scope"), row.bool("bundled") == true) } }
     }
 
     override suspend fun set(projectId: String, name: String, on: Boolean) = kept.set(projectId, name, on)
