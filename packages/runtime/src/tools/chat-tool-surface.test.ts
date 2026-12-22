@@ -174,10 +174,10 @@ describe("resolveChatDeferredToolNames (default pool, switches, pins)", () => {
     expect(deferred.has("create_presentation")).toBe(true);
   });
 
-  it("applies the default pool to the general chat only, a switch to every profile", () => {
+  it("applies the default pool to the general chat only, and switches only to tools the profile allows", () => {
     expect(resolveChatDeferredToolNames({}, "design-project:website").size).toBe(0);
     const switched = resolveChatDeferredToolNames(
-      { switchedOff: ["workspace_browser_verify"] },
+      { switchedOff: ["workspace_browser_verify", "create_document", "run_analysis"] },
       "design-project:website"
     );
     expect([...switched]).toEqual(["workspace_browser_verify"]);

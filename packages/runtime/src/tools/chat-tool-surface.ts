@@ -209,7 +209,7 @@ export function isChatToolDeferredByDefault(toolName: string): boolean {
  * finds it, `call_mcp_tool` or a direct call runs it
  * (`capability-call-admission.ts`) — and running it never changes the tool
  * block. The default pool applies to the general chat surface only; a switch
- * the user made applies to every profile.
+ * the user made applies to tools the profile allows.
  */
 export function resolveChatDeferredToolNames(
   overrides: ChatToolOverrides = {},
@@ -220,7 +220,14 @@ export function resolveChatDeferredToolNames(
     ...(profile === "default" ? CHAT_DEFAULT_DEFERRED_TOOLS : []),
     ...(overrides.switchedOff ?? [])
   ];
-  return new Set(deferred.filter((name) => isChatToolDeferrable(name) && !pinned.has(name)));
+  return new Set(
+    deferred.filter(
+      (name) =>
+        isChatToolDeferrable(name) &&
+        isToolAllowedForClientProfile(profile, name) &&
+        !pinned.has(name)
+    )
+  );
 }
 
 /** One-line capability summary per catalog group — GUI hint copy, never model-facing. */
