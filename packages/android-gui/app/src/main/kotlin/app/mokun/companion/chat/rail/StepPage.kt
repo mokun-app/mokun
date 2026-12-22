@@ -152,7 +152,7 @@ internal fun RunPage(chip: DisplayChip, tools: ToolIndex, onStep: (String) -> Un
         run.rounds.forEach { round ->
             val facts = RailRunLabelsFacts.of(round).map { (key, n) -> RunFactText.of(key, n) }.joinToString(" · ")
             Text(stringResource(R.string.tr_round, round.number) + if (facts.isNotEmpty()) " · $facts" else "", style = MokunText.chrome(TypeSize.caption, FontWeight.SemiBold, MokunTheme.colors.inkSecondary), modifier = Modifier.padding(top = Space.s12))
-            round.steps.forEach { step -> StepLine(step, onOpen = if (!step.isInFlight && StepBody.of(step, tools[step]) != null) ({ onStep(step.id) }) else null) }
+            round.steps.forEach { step -> StepLine(step, failure = failureReason(step, tools[step]), onOpen = if (!step.isInFlight && StepBody.of(step, tools[step]) != null) ({ onStep(step.id) }) else null) }
         }
     }
 }

@@ -93,7 +93,7 @@ internal fun ActivitySheet(turn: TurnUi, live: Boolean, tools: ToolIndex, action
             SheetPage.Overview -> Overview(sections, live, tools, actions) { stack.add(it) }
             is SheetPage.Explore -> chips[page.chipId]?.let { chip ->
                 LazyColumn(Modifier.padding(horizontal = Space.s16)) {
-                    items(chip.members, key = { it.id }) { step -> StepLine(step, onOpen = openerFor(step, tools) { stack.add(SheetPage.Step(step.id)) }) }
+                    items(chip.members, key = { it.id }) { step -> StepLine(step, failure = failureReason(step, tools[step]), onOpen = openerFor(step, tools) { stack.add(SheetPage.Step(step.id)) }) }
                 }
             }
             is SheetPage.Step -> steps[page.stepId]?.let { StepPage(it, tools[it], actions) }
@@ -213,7 +213,7 @@ private fun ChipView(chip: DisplayChip, tools: ToolIndex, actions: RailActions, 
         app.mokun.kit.rail.RailChip.Kind.TOOL -> {
             val merged = if (chip.chip.count > 1) chip.chip.targetsDetail { list, more -> stringResource(R.string.tr_targets_and_more, list, more) } else null
             val last = chip.latest
-            StepLine(last, mergedDetail = merged, retried = chip.retried.size, onOpen = openerFor(last, tools) { push(SheetPage.Step(last.id)) })
+            StepLine(last, mergedDetail = merged, retried = chip.retried.size, failure = failureReason(last, tools[last]), onOpen = openerFor(last, tools) { push(SheetPage.Step(last.id)) })
         }
     }
 }

@@ -119,7 +119,7 @@ internal fun TranscriptContent(model: TranscriptModel, callbacks: TranscriptCall
     }
     val actions = remember(model, callbacks) { rowActions(model, callbacks, clipboard::setText, scope, { ui }, { rewind = it }) }
     val ctx = RowContext(
-        env = env, callbacks = callbacks, actions = actions, fullTexts = fullTexts, generating = ui.answering,
+        env = env, callbacks = callbacks, actions = actions, fullTexts = fullTexts, generating = ui.answering, tools = ui.tools,
         loadFull = model::loadFullText, openSteps = { sheetKey = it }, revert = { run, file -> revert = run to file },
         nowMs = System::currentTimeMillis,
     )

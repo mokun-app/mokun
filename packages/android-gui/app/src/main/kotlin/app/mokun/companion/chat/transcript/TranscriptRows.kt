@@ -22,6 +22,7 @@ internal class RowContext(
     val actions: RowActions,
     val fullTexts: Map<String, FullText>,
     val generating: Boolean,
+    val tools: ToolIndex,
     val loadFull: (String) -> Unit,
     val openSteps: (rowKey: String) -> Unit,
     val revert: (runId: String, TurnFilesChangedFile) -> Unit,
@@ -56,7 +57,7 @@ private fun AssistantMessage(row: RowUi.Msg, full: FullText?, ctx: RowContext) {
     val message = row.message
     val turn = row.turn
     val summary = remember(turn) { turn?.let { TurnActivitySummary.of(it.steps, it.groups, ctx.nowMs()) } }
-    if (turn != null && summary != null) FinishedActivityLine(turn, summary, onOpen = { ctx.openSteps(row.key) })
+    if (turn != null && summary != null) FinishedActivityLine(turn, summary, ctx.tools, onOpen = { ctx.openSteps(row.key) })
     AssistantText(message, full, ctx.env, ctx.generating, ctx.actions) { ctx.loadFull(message.id) }
     message.openWorkCard?.let { OpenWorkCard(it) }
     if (message.text.orEmpty().isNotEmpty()) AnswerActions(message, ctx.generating, ctx.actions)

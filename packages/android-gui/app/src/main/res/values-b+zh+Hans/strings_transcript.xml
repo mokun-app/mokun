@@ -11,7 +11,7 @@
     <string name="tr_conversation_minutes">对话 · %1$d 分钟</string>
     <string name="tr_copy">拷贝</string>
     <string name="tr_duration_hm">%1$d小时%2$d分钟</string>
-    <string name="tr_duration_ms">%1$d分%2$d秒</string>
+    <string name="tr_duration_ms">%1$d分钟%2$d秒</string>
     <string name="tr_duration_s">%1$d秒</string>
     <plurals name="tr_earlier_steps">
         <item quantity="other">更早的 %1$d 个步骤</item>
@@ -78,4 +78,5 @@
     <string name="tr_working">正在处理</string>
     <string name="tr_file_undo">撤销对此文件的更改</string>
     <string name="tr_file_actions">文件操作</string>
+    <string name="tr_step_failed_plain">出了点问题。</string>
 </resources>

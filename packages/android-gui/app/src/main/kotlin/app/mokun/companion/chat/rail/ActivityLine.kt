@@ -14,13 +14,12 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.width
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -29,6 +28,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -39,8 +39,10 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
 import app.mokun.companion.R
 import app.mokun.companion.chat.transcript.LiveUi
+import app.mokun.companion.chat.transcript.ToolIndex
 import app.mokun.companion.chat.transcript.TurnUi
 import app.mokun.design.components.BreathingDot
 import app.mokun.design.icons.AppGlyphs
@@ -67,7 +69,7 @@ internal fun rememberNow(running: Boolean): State<Long> = produceState(System.cu
 
 /** A finished turn's work in one quiet line; a tap opens the steps. Null turn or nothing to open draws nothing. */
 @Composable
-internal fun FinishedActivityLine(turn: TurnUi, summary: TurnActivitySummary, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+internal fun FinishedActivityLine(turn: TurnUi, summary: TurnActivitySummary, tools: ToolIndex, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MokunTheme.colors
     val base = RailText.headline(summary.headline, 0)
     val failed = if (summary.failedRows > 0) RailText.failed(summary.failedRows) else null
@@ -83,7 +85,10 @@ internal fun FinishedActivityLine(turn: TurnUi, summary: TurnActivitySummary, on
         summary.toolRows > 0 -> AppGlyphs.DoneCircle to colors.inkMuted
         else -> BRAIN to colors.inkMuted
     }
-    LineRow(text, onOpen, modifier, leading = leading)
+    val reason = summary.lastFailure?.let { step ->
+        failureWithTarget(step, remember(step, tools) { failureReason(step, tools[step]) } ?: stringResource(R.string.tr_step_failed_plain))
+    }
+    LineRow(text, onOpen, modifier, leading = leading, reason = reason)
 }
 
 /** The running turn's line: what it waits for or does now, with the clock; the words slide as they change. */
@@ -136,19 +141,25 @@ private fun slide(reduced: Boolean): ContentTransform {
 }
 
 @Composable
-private fun LineRow(text: AnnotatedString, onOpen: () -> Unit, modifier: Modifier, leading: Pair<Int, Color>?) {
+private fun LineRow(text: AnnotatedString, onOpen: () -> Unit, modifier: Modifier, leading: Pair<Int, Color>?, reason: String? = null) {
     val description = stringResource(R.string.tr_shows_steps)
-    Row(
-        modifier.fillMaxWidth().defaultMinSize(minHeight = TouchTarget).clickable(onClick = onOpen)
-            .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = "$text. $description" },
-        horizontalArrangement = Arrangement.spacedBy(Space.s8),
-        verticalAlignment = Alignment.CenterVertically,
+    val spoken = listOfNotNull(text, reason, description).joinToString(". ")
+    Column(
+        modifier.fillMaxWidth().clickable(onClick = onOpen)
+            .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = spoken },
     ) {
-        if (leading != null) {
-            Box(Modifier.width(GLYPH_COLUMN), contentAlignment = Alignment.Center) { MokunIcon(leading.first, null, size = IconSize.large, tint = leading.second) }
+        Row(
+            Modifier.defaultMinSize(minHeight = TouchTarget),
+            horizontalArrangement = Arrangement.spacedBy(Space.s8),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (leading != null) {
+                Box(Modifier.width(GLYPH_COLUMN), contentAlignment = Alignment.Center) { MokunIcon(leading.first, null, size = IconSize.large, tint = leading.second) }
+            }
+            Text(text, style = MokunText.chrome(TypeSize.label, color = MokunTheme.colors.inkSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            MokunIcon(AppGlyphs.CaretRight, null, size = IconSize.toolbar, tint = MokunTheme.colors.inkMuted)
         }
-        Text(text, style = MokunText.chrome(TypeSize.label, color = MokunTheme.colors.inkSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-        MokunIcon(AppGlyphs.CaretRight, null, size = IconSize.toolbar, tint = MokunTheme.colors.inkMuted)
+        if (reason != null) Muted(reason, maxLines = 2, color = MokunTheme.colors.danger, modifier = Modifier.padding(start = GLYPH_COLUMN + Space.s8, bottom = Space.s6))
     }
 }
 

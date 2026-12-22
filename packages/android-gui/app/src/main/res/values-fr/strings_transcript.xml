@@ -10,9 +10,9 @@
     <string name="tr_continue">Continuer</string>
     <string name="tr_conversation_minutes">Conversation · %1$d min</string>
     <string name="tr_copy">Copier</string>
-    <string name="tr_duration_hm">%1$d h %2$d min</string>
-    <string name="tr_duration_ms">%1$d min %2$d s</string>
-    <string name="tr_duration_s">%1$d s</string>
+    <string name="tr_duration_hm">%1$dh %2$dmin</string>
+    <string name="tr_duration_ms">%1$dmin %2$ds</string>
+    <string name="tr_duration_s">%1$ds</string>
     <plurals name="tr_earlier_steps">
         <item quantity="many">%1$d d’étapes précédentes</item>
         <item quantity="one">%1$d étape précédente</item>
@@ -90,4 +90,5 @@
     <string name="tr_working">Travaille</string>
     <string name="tr_file_undo">Annuler les modifications de ce fichier</string>
     <string name="tr_file_actions">Actions du fichier</string>
+    <string name="tr_step_failed_plain">Un problème est survenu.</string>
 </resources>

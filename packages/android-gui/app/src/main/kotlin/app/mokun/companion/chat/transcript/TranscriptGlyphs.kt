@@ -29,7 +29,7 @@ internal object TranscriptGlyphs {
         "search" to 0xE30C, // magnifying-glass
         "git" to 0xE278, // git-branch
         "document" to 0xE23A, // file-text
-        "browser" to 0xE0F4, // browser
+        "browser" to AppGlyphs.Compass,
         "memory" to 0xE74E, // brain
         "image" to 0xE2CA, // image
         "tool" to 0xE5D4, // wrench

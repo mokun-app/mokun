@@ -81,7 +81,7 @@ internal fun TranscriptList(
             reverseLayout = true,
             modifier = Modifier.fillMaxSize().testTag("TranscriptList"),
             contentPadding = PaddingValues(start = Space.s20, end = Space.s20, top = LocalChatTopInset.current + Space.s8, bottom = Space.s16),
-            verticalArrangement = Arrangement.spacedBy(Space.s16, Alignment.Top),
+            verticalArrangement = Arrangement.spacedBy(Space.s24, Alignment.Top),
         ) {
             item(key = "footer") { footer() }
             items(reversed, key = { it.key }, contentType = { if (it is RowUi.Live) "live" else (it as RowUi.Msg).message.role }) { row ->

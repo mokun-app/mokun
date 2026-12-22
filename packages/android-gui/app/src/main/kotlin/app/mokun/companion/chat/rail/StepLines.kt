@@ -47,6 +47,7 @@ internal fun StepLine(
     modifier: Modifier = Modifier,
     mergedDetail: String? = null,
     retried: Int = 0,
+    failure: String? = null,
     onOpen: (() -> Unit)? = null,
 ) {
     val colors = MokunTheme.colors
@@ -82,19 +83,20 @@ internal fun StepLine(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.s2)) {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.s8), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(Space.s8), verticalAlignment = Alignment.CenterVertically) {
-                Text(title, style = MokunText.chrome(TypeSize.label, color = if (failed) colors.danger else colors.ink), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                if (detail != null) {
-                    Text(
-                        detail,
-                        style = if (mono) MokunText.mono(TypeSize.caption, colors.inkSecondary) else MokunText.chrome(TypeSize.caption, color = colors.inkSecondary),
-                        maxLines = 1,
-                        overflow = if (mergedDetail == null) TextOverflow.MiddleEllipsis else TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(2f, fill = false),
-                    )
-                }
+                    Text(title, style = MokunText.chrome(TypeSize.label), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (detail != null) {
+                        Text(
+                            detail,
+                            style = if (mono) MokunText.mono(TypeSize.caption, colors.inkSecondary) else MokunText.chrome(TypeSize.caption, color = colors.inkSecondary),
+                            maxLines = 1,
+                            overflow = if (mergedDetail == null) TextOverflow.MiddleEllipsis else TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                    }
                 }
                 Trailing(step, running, outcome, failed)
             }
+            if (failed && failure != null && failure != detail) Muted(failure, maxLines = 2, color = colors.danger)
             if (retried > 0) Muted(stringResource(R.string.tr_retried), maxLines = 1)
         }
         if (onOpen != null) MokunIcon(AppGlyphs.CaretRight, null, size = IconSize.caption, tint = colors.inkMuted)
@@ -132,8 +134,8 @@ internal fun DiffStat(additions: Int, deletions: Int, modifier: Modifier = Modif
 }
 
 @Composable
-internal fun Muted(text: String, maxLines: Int = Int.MAX_VALUE, color: Color = MokunTheme.colors.inkSecondary) =
-    Text(text, style = MokunText.chrome(TypeSize.caption, color = color), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+internal fun Muted(text: String, maxLines: Int = Int.MAX_VALUE, color: Color = MokunTheme.colors.inkSecondary, modifier: Modifier = Modifier) =
+    Text(text, modifier, style = MokunText.chrome(TypeSize.caption, color = color), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
 
 /** The quiet line of reads and searches of one thought: "Explored", the targets it names, how many. */
 @Composable

@@ -84,7 +84,7 @@ internal fun FilesChangedCard(summary: TurnFilesChangedSummary, onOpenFile: (Str
 private fun FileRow(file: TurnFilesChangedFile, onOpenFile: (String) -> Unit, onRevert: ((TurnFilesChangedFile) -> Unit)?) {
     val colors = MokunTheme.colors
     Row(
-        Modifier.fillMaxWidth().padding(start = Space.s12, end = if (onRevert == null) Space.s12 else Space.s0),
+        Modifier.fillMaxWidth().padding(start = Space.s12, end = if (onRevert == null) Space.s12 else Space.s0, top = Space.s6, bottom = Space.s6),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.s10),
     ) {

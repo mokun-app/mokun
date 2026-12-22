@@ -84,4 +84,5 @@
     <string name="tr_working">Working</string>
     <string name="tr_file_undo">Undo changes to this file</string>
     <string name="tr_file_actions">File actions</string>
+    <string name="tr_step_failed_plain">Something went wrong.</string>
 </resources>
