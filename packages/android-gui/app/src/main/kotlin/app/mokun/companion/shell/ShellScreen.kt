@@ -62,6 +62,7 @@ fun ShellScreen(host: HostHandle, hosts: List<SavedHost>, env: ShellEnv, modifie
     val reduced by rememberReducedMotion()
     val controller = remember(shellVm) { DrawerController(scope, shellVm.drawerOpen, { reduced }, shellVm::setDrawerOpen) }
     val shell = remember(host, shellVm) { ShellController(host, shellVm, env, controller::open, controller::close) }
+    LaunchedEffect(shellVm, controller) { shellVm.drawerClosings.collect { controller.close() } }
     LaunchedEffect(drawerVm, controller.isOpen) { if (controller.isOpen) drawerVm.refreshQuietly() }
     BoxWithConstraints(modifier.fillMaxSize().background(MokunTheme.colors.sidebarBackground)) {
         val wide = maxWidth >= WideBreakpoint

@@ -66,11 +66,15 @@ class ShellScreenTest {
         SessionSummary(id = "c2", title = "Budget notes", updatedAt = now - 90_000_000),
     )
     private val env = RecordingEnv()
+    private lateinit var model: ShellViewModel
 
     private fun show(dark: Boolean = false, fontScale: Float = 1f) = compose.setContent {
         val scope = rememberCoroutineScope()
         val handle = androidx.compose.runtime.remember { TestHosts.handle(scope, chats).also { runBlocking { it.chats.refresh() } } }
-        ThemedForTest(dark, fontScale) { ShellScreen(handle, listOf(TestHosts.saved), env) }
+        ThemedForTest(dark, fontScale) {
+            model = rememberShellViewModel(handle)
+            ShellScreen(handle, listOf(TestHosts.saved), env)
+        }
     }
 
     private fun back() = compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
@@ -142,6 +146,17 @@ class ShellScreenTest {
         assertTrue(drawerIsOpen())
         swipeBack(BackEventCompat.EDGE_LEFT)
         assertTrue(!drawerIsOpen())
+    }
+
+    @Test
+    fun `a chat asked for from outside comes into view from behind an open drawer`() {
+        show()
+        swipeBack(BackEventCompat.EDGE_LEFT)
+        assertTrue(drawerIsOpen())
+        compose.runOnIdle { model.arriveAt(ChatTarget.Chat(chats.first())) }
+        compose.waitForIdle()
+        assertTrue(!drawerIsOpen())
+        assertEquals("c1", (model.target.value as ChatTarget.Chat).session.id)
     }
 
     @Test

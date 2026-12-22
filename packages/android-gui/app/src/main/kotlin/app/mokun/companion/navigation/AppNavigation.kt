@@ -135,7 +135,7 @@ private fun ArrivalsFromOutside(ui: HomeUi.Ready, nav: AppNavigator, env: AppEnv
     LaunchedEffect(share?.id) {
         if (share == null) return@LaunchedEffect
         nav.popToHome()
-        if (shell.target.value !is ChatTarget.Draft) shell.go(ChatTarget.Draft())
+        shell.arriveAt(shell.target.value as? ChatTarget.Draft ?: ChatTarget.Draft())
     }
     LaunchedEffect(ui.handle) {
         graph.notify.taps.taps.collect { tap ->
@@ -144,7 +144,7 @@ private fun ArrivalsFromOutside(ui: HomeUi.Ready, nav: AppNavigator, env: AppEnv
             graph.notify.taps.consumed()
             val id = tap.sessionId ?: return@collect
             nav.popToHome()
-            shell.openChat(ui.handle.chats.sessions.value.firstOrNull { it.id == id } ?: SessionSummary(id = id))
+            shell.arriveAt(ChatTarget.Chat(ui.handle.chats.sessions.value.firstOrNull { it.id == id } ?: SessionSummary(id = id)))
         }
     }
 }

@@ -7,16 +7,19 @@ import app.mokun.client.connection.ConnectionState
 import app.mokun.client.wire.CompanionState
 import app.mokun.client.wire.SessionSummary
 import app.mokun.companion.chats.ChatListRepository
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.launch
 
 /** Something the shell tells the person after an action of its own, with the way back from it. */
@@ -52,6 +55,11 @@ class ShellViewModel(
     val pendingLeave: StateFlow<ChatTarget?> = _pendingLeave.asStateFlow()
     val notices: SharedFlow<ShellNotice> = _notices.asSharedFlow()
 
+    private val arrivals = Channel<Unit>(Channel.CONFLATED)
+
+    /** Something from outside the app wants the chat in view; it waits here until the screen takes it. */
+    val drawerClosings: Flow<Unit> = arrivals.receiveAsFlow()
+
     val drawerOpen: Boolean get() = saved[OPEN] ?: false
 
     val banner: StateFlow<ConnectionBanner> = combine(connectionState, lastSyncedAt, ConnectionBanner::of)
@@ -85,7 +93,7 @@ class ShellViewModel(
         saved[ROUTE] = DrawerRoute.encode(route)
     }
 
-    /** Shows [next] at once, closing the drawer. */
+    /** Shows [next] at once. */
     fun show(next: ChatTarget) {
         _target.value = next
         saved[TARGET] = ChatTargetCodec.encode(next)
@@ -102,6 +110,12 @@ class ShellViewModel(
     }
 
     fun openChat(session: SessionSummary) = go(ChatTarget.Chat(session))
+
+    /** Like [go] for a tapped notification or a share: it must not land behind an open drawer. */
+    fun arriveAt(next: ChatTarget) {
+        arrivals.trySend(Unit)
+        go(next)
+    }
 
     /** On a draft, "New chat" keeps what was typed and only moves its project. */
     fun newChat(project: DraftProject?) {
