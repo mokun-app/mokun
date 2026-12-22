@@ -1,5 +1,7 @@
 # Publishes the marketing site (marketing/mokun_website) to GitHub Pages at mokun.app,
-# on every push to main that touches the site or this file, or by hand. Pages is set to
+# on every push to main that touches the site or this file, whenever a release is
+# published, or by hand. Each run writes the blog again first (tools/build-blog.mjs), so
+# the release notes on the site always list exactly the releases published on GitHub. Pages is set to
 # "GitHub Actions" with the custom domain in the repository settings (a CNAME file is
 # ignored for Actions deployments). The page tooling (tools/) and its notes (*.md) are not
 # published.
@@ -11,6 +13,8 @@ on:
     paths:
       - "marketing/mokun_website/**"
       - ".github/workflows/website.yml"
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -31,12 +35,33 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # A release event checks out its tag; the site is always built from main.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      # The blog build only needs Prettier, at the version the lockfile pins; it goes into a
+      # folder of its own instead of installing the whole workspace.
+      - name: Write the blog and the release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package-lock.json').packages['node_modules/prettier'].version")"
+          npm install --prefix "$RUNNER_TEMP/site-tools" --no-save --no-package-lock --ignore-scripts "prettier@$version"
+          ln -s "$RUNNER_TEMP/site-tools/node_modules" marketing/mokun_website/node_modules
+          node marketing/mokun_website/tools/build-blog.mjs
 
       - name: Collect the published files
         run: |
-          rsync -a --exclude tools --exclude '*.md' --exclude '.gitignore' marketing/mokun_website/ _site/
+          rsync -a --exclude tools --exclude node_modules --exclude '*.md' --exclude '.gitignore' marketing/mokun_website/ _site/
           touch _site/.nojekyll
 
       - name: Configure Pages

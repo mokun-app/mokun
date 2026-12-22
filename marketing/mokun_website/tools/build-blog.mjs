@@ -1,6 +1,6 @@
 // Writes the blog once its first post is published: blog/index.html, one page per published post
-// in tools/blog/posts/*.md, the release notes (blog/releases.html, from docs/releases/<version>.md
-// and the date of each `v<version>` tag), the Atom feed (blog/feed.xml), the blog lines of
+// in tools/blog/posts/*.md, the release notes (blog/releases.html: docs/releases/<version>.md of
+// every release published on GitHub, read with the GitHub CLI `gh`), the Atom feed (blog/feed.xml), the blog lines of
 // sitemap.xml and llms.txt. While every post is a draft none of that exists on the site.
 //   node marketing/mokun_website/tools/build-blog.mjs
 // Every build also writes a preview of the whole blog, drafts included, to tools/blog/preview/
@@ -38,27 +38,50 @@ const longDate = (iso) =>
     timeZone: "UTC"
   }).format(new Date(`${iso}T00:00:00Z`));
 
-/** docs/releases/<version>.md for every version that has its tag, newest first. */
+/**
+ * Tag → publish day (UTC) of every release published on GitHub. A draft, a pre-release or a tag
+ * without a release stays off the page, so the page lists exactly what can be downloaded.
+ */
+function publishedReleases() {
+  let out;
+  try {
+    out = execFileSync(
+      "gh",
+      [
+        "release",
+        "list",
+        "--repo",
+        REPO,
+        "--limit",
+        "1000",
+        "--exclude-drafts",
+        "--exclude-pre-releases",
+        "--json",
+        "tagName,publishedAt"
+      ],
+      { cwd: repoRoot, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }
+    );
+  } catch (error) {
+    throw new Error(
+      `The release notes need the published releases from GitHub: install the GitHub CLI and run \`gh auth login\`.\n${error.stderr ?? error.message}`
+    );
+  }
+  return new Map(JSON.parse(out).map((r) => [r.tagName, r.publishedAt.slice(0, 10)]));
+}
+
+/** docs/releases/<version>.md of every published release, newest first. */
 function loadReleases() {
   const dir = join(repoRoot, "docs", "releases");
+  const published = publishedReleases();
   const byVersion = (a, b) => b.version.localeCompare(a.version, "en", { numeric: true });
   return readdirSync(dir)
     .map((name) => /^(\d+\.\d+\.\d+)\.md$/.exec(name)?.[1])
-    .filter(Boolean)
-    .map((version) => {
-      let date = "";
-      try {
-        date = execFileSync("git", ["log", "-1", "--format=%ad", "--date=short", `v${version}`], {
-          cwd: repoRoot,
-          encoding: "utf8",
-          stdio: ["ignore", "pipe", "ignore"]
-        }).trim();
-      } catch {
-        // No tag yet: the notes are for a coming release and stay off the page.
-      }
-      return { version, date, body: readFileSync(join(dir, `${version}.md`), "utf8") };
-    })
-    .filter((release) => release.date)
+    .filter((version) => version && published.has(`v${version}`))
+    .map((version) => ({
+      version,
+      date: published.get(`v${version}`),
+      body: readFileSync(join(dir, `${version}.md`), "utf8")
+    }))
     .sort(byVersion);
 }
 

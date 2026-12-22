@@ -68,9 +68,11 @@ node marketing/mokun_website/tools/build-blog.mjs
   `build-pages.mjs` and `build-legal.mjs` (the header link). The first published post brings the
   blog live: `blog/index.html`, the post pages, the Atom feed `blog/feed.xml`, the release notes and
   the sitemap and `llms.txt` lines.
-- **Release notes** (`blog/releases.html`) come from `docs/releases/<version>.md`, newest first,
-  dated by the `v<version>` tag; notes without a tag yet stay off the page. Build again after a
-  release.
+- **Release notes** (`blog/releases.html`) come from `docs/releases/<version>.md` of every release
+  published on GitHub, newest first, dated by the day it was published; a draft or a tag without
+  a release stays off the page. The build reads that list with the GitHub CLI (`gh auth login`
+  once). Nothing to do after a release: publishing it starts the Website workflow, which writes
+  the blog again before every deploy.
 - The words around the posts are in `tools/copy/blog.mjs`.
 
 A post follows the page's copy rules (`design-spec.md`): plain and concrete, every number from the
