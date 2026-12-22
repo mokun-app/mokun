@@ -106,7 +106,7 @@ private fun PageView(
 private fun PageMenu(current: DesignPageRef, pages: List<DesignPageRef>, onPick: (DesignPageRef) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        ChromeButton(AppGlyphs.Designs, stringResource(R.string.designs_pages), { open = true }, Modifier.testTag("DesignPages"))
+        ChromeButton(AppGlyphs.Pages, stringResource(R.string.designs_pages), { open = true }, Modifier.testTag("DesignPages"))
         DropdownMenu(open, { open = false }) {
             for (page in pages) {
                 DropdownMenuItem(
@@ -136,7 +136,7 @@ private fun EmptyView(design: DesignSummary, ui: DesignsUi, model: DesignsViewMo
                     stringResource(R.string.designs_load_failed_message, hostName),
                     action = { MokunButton(stringResource(R.string.action_retry), { model.load(design, force = true) }, look = ButtonLook.Prominent) },
                 )
-                ui.units[design.id] != null -> EmptyState(stringResource(R.string.designs_no_pages), AppGlyphs.Designs, Modifier.fillMaxSize(), stringResource(R.string.designs_no_pages_message))
+                ui.units[design.id] != null -> EmptyState(stringResource(R.string.designs_no_pages), AppGlyphs.Pages, Modifier.fillMaxSize(), stringResource(R.string.designs_no_pages_message))
                 else -> CircularProgressIndicator(color = MokunTheme.colors.inkMuted)
             }
         }

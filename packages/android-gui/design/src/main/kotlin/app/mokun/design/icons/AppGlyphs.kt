@@ -11,7 +11,8 @@ object AppGlyphs {
     const val Bolt = 0xE2DE
     const val Folder = 0xE24A
     const val Books = 0xE758
-    const val Designs = 0xEAF8
+    const val Designs = 0xE6C8
+    const val Pages = 0xEAF8
     const val Code = 0xE1BC
     const val Gear = 0xE270
     const val Archive = 0xE00C
