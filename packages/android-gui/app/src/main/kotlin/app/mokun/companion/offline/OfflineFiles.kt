@@ -1,5 +1,6 @@
 package app.mokun.companion.offline
 
+import app.mokun.companion.files.readStart
 import app.mokun.kit.offline.OfflineBudget
 import java.io.File
 import java.io.IOException
@@ -63,7 +64,7 @@ class OfflineFiles(val root: File, private val budget: Long = OfflineBudget.DEFA
     fun head(path: String, count: Int): ByteArray? {
         val file = resolve(path)?.takeIf { it.isFile } ?: return null
         return try {
-            file.inputStream().use { it.readNBytes(count) }
+            file.readStart(count)
         } catch (_: IOException) {
             null
         }

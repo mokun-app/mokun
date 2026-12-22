@@ -1,13 +1,20 @@
 package app.mokun.design.components
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.mokun.design.theme.MokunTheme
+import app.mokun.design.tokens.Space
 
 /**
  * A bottom sheet for a menu or a short choice; whole pages are navigation destinations, not sheets. A sheet
@@ -23,9 +30,19 @@ fun MokunSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier, onBack: (()
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = colors.panelBackground,
         scrimColor = colors.scrim,
+        dragHandle = { SheetHandle() },
     ) {
         // Inside the sheet, because its window has the back handling; one registered outside is never asked.
         BackHandler(enabled = onBack != null) { onBack?.invoke() }
         content()
     }
+}
+
+/** The bar that shows the sheet can be pulled down. It is silent: Back closes the sheet, and Material's own handle speaks its library's words. */
+@Composable
+private fun SheetHandle() {
+    Box(
+        Modifier.padding(vertical = Space.s12).size(width = Space.s32, height = Space.s4)
+            .background(MokunTheme.colors.inkMuted, CircleShape).clearAndSetSemantics {},
+    )
 }

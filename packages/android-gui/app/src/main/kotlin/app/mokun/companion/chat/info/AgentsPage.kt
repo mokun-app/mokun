@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -38,7 +39,6 @@ import app.mokun.design.theme.MokunTheme
 import app.mokun.design.tokens.IconSize
 import app.mokun.design.tokens.Space
 import app.mokun.design.tokens.TypeSize
-import java.util.Locale
 import kotlinx.coroutines.delay
 
 /** The sub-agents this chat started, running ones first; a row opens that run. */
@@ -138,11 +138,12 @@ private const val TASK_PREVIEW_LINES = 3
 
 @Composable
 private fun usageLine(run: SubAgentRun): String? {
+    val locale = LocalConfiguration.current.locales[0]
     val tokens = (run.promptTokens ?: 0L) + (run.completionTokens ?: 0L)
     val parts = listOfNotNull(
         run.turns?.takeIf { it > 0 }?.let { stringResource(R.string.info_turns, it) },
         tokens.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.info_tokens, it.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), it) },
-        run.costUsd?.takeIf { it > 0 }?.let { String.format(Locale.getDefault(), "$%.2f", it) },
+        run.costUsd?.takeIf { it > 0 }?.let { String.format(locale, "$%.2f", it) },
     )
     return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }

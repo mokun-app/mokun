@@ -22,8 +22,8 @@ enum class SessionDateBucket {
         /** Calendar days between [updatedMillis] and [nowMillis]; a future time (clock skew) counts as today. */
         fun of(pinned: Boolean, updatedMillis: Long, nowMillis: Long, zone: ZoneId): SessionDateBucket {
             if (pinned) return Pinned
-            val updated = LocalDate.ofInstant(Instant.ofEpochMilli(updatedMillis), zone)
-            val now = LocalDate.ofInstant(Instant.ofEpochMilli(nowMillis), zone)
+            val updated = Instant.ofEpochMilli(updatedMillis).atZone(zone).toLocalDate()
+            val now = Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate()
             return when (ChronoUnit.DAYS.between(updated, now)) {
                 in Long.MIN_VALUE..0 -> Today
                 1L -> Yesterday

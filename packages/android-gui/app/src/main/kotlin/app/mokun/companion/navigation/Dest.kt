@@ -48,8 +48,8 @@ object DestCodec {
 
     private fun queryOf(text: String): Map<String, String> = text.split('&').mapNotNull { pair ->
         val at = pair.indexOf('=')
-        if (at < 0) null else pair.substring(0, at) to URLDecoder.decode(pair.substring(at + 1), Charsets.UTF_8)
+        if (at < 0) null else pair.substring(0, at) to URLDecoder.decode(pair.substring(at + 1), "UTF-8")
     }.toMap()
 
-    private fun encode(text: String): String = URLEncoder.encode(text, Charsets.UTF_8)
+    private fun encode(text: String): String = URLEncoder.encode(text, "UTF-8")
 }

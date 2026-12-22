@@ -10,7 +10,11 @@ java {
 
 kotlin {
     jvmToolchain(25)
-    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        // The toolchain is newer than what a phone runs: a list call must not bind to a member Android lacks.
+        freeCompilerArgs.add("-Xjdk-release=17")
+    }
 }
 
 dependencies {

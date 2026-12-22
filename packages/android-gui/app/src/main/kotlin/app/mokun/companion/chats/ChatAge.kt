@@ -39,7 +39,7 @@ object ChatAge {
         return format.format(Date(thenMillis))
     }
 
-    private fun dayOf(millis: Long, zone: ZoneId): LocalDate = LocalDate.ofInstant(Instant.ofEpochMilli(millis), zone)
+    private fun dayOf(millis: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
 
     private const val MILLIS_PER_SECOND = 1000L
     private const val SECONDS_PER_MINUTE = 60L

@@ -1,6 +1,7 @@
 package app.mokun.companion.share
 
 import app.mokun.companion.chat.composer.PickedItem
+import app.mokun.companion.files.readStart
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -11,7 +12,7 @@ internal class SharedFile(private val file: File, override val mimeType: String?
     override val declaredBytes: Long? = file.length()
 
     override suspend fun read(limit: Long): ByteArray? = withContext(Dispatchers.IO) {
-        runCatching { file.inputStream().use { it.readNBytes((limit + 1).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()) } }.getOrNull()
+        runCatching { file.readStart((limit + 1).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()) }.getOrNull()
     }
 }
 
