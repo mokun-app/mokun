@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
