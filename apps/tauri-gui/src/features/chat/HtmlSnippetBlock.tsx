@@ -22,6 +22,7 @@ import {
   sizeStyle
 } from "../../ui/theme/tokens.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { trimEnds } from "../../domain/char-trim.js";
 
 export interface HtmlSnippetBlockProps {
   mode: ThemeMode;
@@ -42,7 +43,7 @@ export function HtmlSnippetBlock({ mode, html }: HtmlSnippetBlockProps): JSX.Ele
   const [showPreview, setShowPreview] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [copied, flashCopied] = useTransientFlag();
-  const trimmed = html.replace(/^\n+|\n+$/g, "");
+  const trimmed = trimEnds(html, "\n");
   const srcDoc = useMemo(() => {
     const clean = sanitizeDocumentHtml(trimmed);
     return documentShell(clean || "<p></p>", mode);

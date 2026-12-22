@@ -8,6 +8,7 @@
 import type { MokunSurfaceMode } from "@mokun/runtime/ipc/browser";
 import type { AppShellState, ShellInspectorMode } from "./app-shell-store.js";
 import type { SidebarMode } from "./derived/shell-layout.js";
+import { trimTrailing } from "../domain/char-trim.js";
 
 /** What the window switcher shows: the two runtime surfaces plus the Design tab. */
 export type ClientSurface = MokunSurfaceMode | "design";
@@ -211,7 +212,7 @@ export function servesRoot(
   projectRoot: string | undefined
 ): boolean {
   if (!served || !projectRoot) return false;
-  const norm = (p: string) => p.replace(/\\/g, "/").replace(/\/+$/, "");
+  const norm = (p: string) => trimTrailing(p.replace(/\\/g, "/"), "/");
   const a = norm(served);
   const b = norm(projectRoot);
   return a === b || a.startsWith(`${b}/`);

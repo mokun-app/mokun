@@ -4,7 +4,6 @@ import {
   decodeUriComponentOrRaw,
   numericCore,
   removeSpans,
-  trimTrailing,
   truncate,
   truncateStart,
   truncateTrimmed,
@@ -128,14 +127,6 @@ describe("truncateWithin", () => {
     expect(truncateWithin("abcde", 5)).toBe("abcde");
     expect(truncateWithin("abcdef", 5)).toBe("abcd…");
     expect(truncateWithin("abcdef", 5)).toHaveLength(5);
-  });
-});
-
-describe("trimTrailing", () => {
-  it("drops only the run that ends the text", () => {
-    expect(trimTrailing("https://a.example/x?!.,", ".,;:!?")).toBe("https://a.example/x");
-    expect(trimTrailing("a,b", ",")).toBe("a,b");
-    expect(trimTrailing(",,,", ",")).toBe("");
   });
 });
 

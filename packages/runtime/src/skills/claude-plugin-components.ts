@@ -15,6 +15,7 @@ import path from "node:path";
 import { resolveEnabledClaudePlugins, type ClaudePluginInstall } from "./claude-plugin-skills.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
+import { trimEnds } from "../utils/char-trim.js";
 
 export interface ClaudePluginComponents {
   install: ClaudePluginInstall;
@@ -118,10 +119,6 @@ export function discoverClaudePluginComponents(
 
 /** MCP server name a plugin's server gets in Mokun (`<plugin>-<server>`, id-safe). */
 export function pluginMcpServerName(pluginName: string, serverName: string): string {
-  const safe = (text: string) =>
-    text
-      .toLowerCase()
-      .replace(/[^a-z0-9-]+/g, "-")
-      .replace(/^-+|-+$/g, "");
+  const safe = (text: string) => trimEnds(text.toLowerCase().replace(/[^a-z0-9-]+/g, "-"), "-");
   return `${safe(pluginName)}-${safe(serverName)}`;
 }

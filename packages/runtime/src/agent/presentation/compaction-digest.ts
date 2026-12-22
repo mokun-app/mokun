@@ -12,7 +12,7 @@ import {
   TOOL_RECEIPTS_SECTION
 } from "../orchestrator/context-bridge-render.js";
 import { foldForMatch } from "../../utils/text-segmentation.js";
-import { trimTrailing } from "../../utils/text-utils.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 const HEADING_RE = /^#{2,3}\s+([\s\S]*)$/;
 const BULLET_RE = /^(\s*)[-*]\s+(.*)$/;

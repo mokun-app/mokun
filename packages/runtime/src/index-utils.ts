@@ -9,6 +9,7 @@ export {
 export { readPidStartTime, readPidStartTimeAsync } from "./utils/process-identity.js";
 export { MediaService } from "./utils/media-service.js";
 export { foldLatinDiacritics } from "./utils/text-segmentation.js";
+export { trimEnds, trimLeading, trimTrailing } from "./utils/char-trim.js";
 export { AttachmentRegistry } from "./attachments/attachment-registry.js";
 export {
   toStoreAttachment,

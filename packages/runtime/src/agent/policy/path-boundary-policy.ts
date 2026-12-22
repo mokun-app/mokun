@@ -48,7 +48,6 @@ import {
 } from "../../tools/workspace-write/path-identity.js";
 import { isCodeMockupSegments } from "../../design/code-mockups.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { trimTrailing } from "../../utils/text-utils.js";
 import {
   buildHarnessOwnedPathRefusal,
   buildHarnessScratchGuidance
@@ -63,6 +62,7 @@ import {
   HARNESS_OWNED_DIRECTORY_NAMES,
   projectControlEntry
 } from "./path-boundary-roots.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 export { boundaryRefusal, evaluateReadBoundary, externalReadPaths } from "./path-boundary-read.js";
 export {

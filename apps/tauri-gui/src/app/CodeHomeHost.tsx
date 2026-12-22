@@ -50,6 +50,7 @@ import { useProjectChatRows } from "./use-project-chat-rows.js";
 import { useProjectHomeFacts, type ProjectHomeFacts } from "./use-project-home-facts.js";
 import { usePortPanes } from "./use-project-panes.js";
 import { useInstructionFile, type InstructionFile } from "./use-instruction-file.js";
+import { trimTrailing } from "../domain/char-trim.js";
 
 export interface CodeHomeHostInput {
   theme: ThemeMode;
@@ -226,7 +227,7 @@ export function CodeHomeHost(input: CodeHomeHostInput): JSX.Element {
   const facts = useProjectHomeFacts(panes, `${key}:${tab}`, connected);
   const openPath = (path: string, reveal = false): void =>
     void openManagedPath(path, reveal).catch(() => {});
-  const absolute = (path: string): string => `${root.replace(/[\\/]+$/, "")}/${path}`;
+  const absolute = (path: string): string => `${trimTrailing(root, "\\/")}/${path}`;
   const instruction = useInstructionFile({
     chatStore: input.chatStore,
     connected,

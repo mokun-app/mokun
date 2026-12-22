@@ -5,6 +5,7 @@ import path from "node:path";
 import { writeFileAtomicAsync } from "../../utils/atomic-write.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import { openHarnessOwnedDir } from "../workspace-write/harness-fs.js";
+import { trimEnds } from "../../utils/char-trim.js";
 
 /**
  * Pre-write hook for every scaffold file — the executor write plane's
@@ -41,7 +42,7 @@ function noteScaffoldWritten(relPath: string): void {
 }
 
 export function sanitizeProjectName(dirName: string): string {
-  const cleaned = dirName.replace(/[^a-zA-Z0-9-_]/g, "-").replace(/^-+|-+$/g, "");
+  const cleaned = trimEnds(dirName.replace(/[^a-zA-Z0-9-_]/g, "-"), "-");
   return cleaned || "app";
 }
 

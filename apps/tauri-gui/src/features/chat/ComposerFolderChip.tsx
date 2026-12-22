@@ -21,6 +21,7 @@ import { chipStyle } from "../../ui/primitives/Chip.js";
 import { ComposerPopoverAnchor } from "./ComposerPopover.js";
 import { FolderIndexDetails, FolderIndexRing } from "./FolderIndexStatus.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { trimTrailing } from "../../domain/char-trim.js";
 
 export interface ComposerFolderChipProps {
   mode: ThemeMode;
@@ -164,7 +165,7 @@ export function ComposerFolderChip({
             transcription={transcription}
             onOpenFile={
               onOpenFile
-                ? (relative) => onOpenFile(`${path.replace(/[/\\]+$/, "")}${separator}${relative}`)
+                ? (relative) => onOpenFile(`${trimTrailing(path, "/\\")}${separator}${relative}`)
                 : undefined
             }
           />

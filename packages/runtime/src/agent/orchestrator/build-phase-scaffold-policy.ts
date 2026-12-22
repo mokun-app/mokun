@@ -13,12 +13,13 @@ import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.
 import { readTargetPaths } from "./tool-call-parsing.js";
 import { isExploreOnlyCall } from "./explore-budget-policy.js";
 import type { LoopTurnContext } from "./loop-turn-context.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 const BOOTSTRAP_MARKER_REL = ".mokun/stack-bootstrap.json";
 
 /** Normalize workspace-relative paths for ledger membership. */
 export function normalizeScaffoldPath(value: string): string {
-  return normalizeWorkspaceRelPath(value).replace(/\/+$/, "");
+  return trimTrailing(normalizeWorkspaceRelPath(value), "/");
 }
 
 /**

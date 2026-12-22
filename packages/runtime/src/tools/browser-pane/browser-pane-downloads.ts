@@ -22,6 +22,7 @@ import { truncateUtf8Bytes } from "../../utils/text-utils.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import { openHarnessOwnedDir } from "../workspace-write/harness-fs.js";
 import { MAX_DOWNLOAD_BYTES } from "../definitions/handlers/web-tool-handlers-types.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 export type BrowserPaneDownloadState = "running" | "done" | "failed";
 
@@ -93,11 +94,14 @@ const UNSAFE_NAME_CHARS = /[\u0000-\u001f\u007f<>:"/\\|?*]/g;
 /** One file name from a page's suggestion: no folder part, no control or reserved characters, no leading dot. */
 export function safeDownloadName(suggested: string): string {
   const last = suggested.split(/[\\/]/).pop() ?? "";
-  const cleaned = last
-    .replace(UNSAFE_NAME_CHARS, "_")
-    .trim()
-    .replace(/^[.\s]+/, "")
-    .replace(/[.\s]+$/, "");
+  const cleaned = trimTrailing(
+    last
+      .replace(UNSAFE_NAME_CHARS, "_")
+      .trim()
+      .replace(/^[.\s]+/, ""),
+    ".",
+    true
+  );
   if (!cleaned) return FALLBACK_NAME;
   const ext = path.extname(cleaned);
   const stem = truncateUtf8Bytes(

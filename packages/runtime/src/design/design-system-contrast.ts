@@ -392,7 +392,7 @@ export function repairSystemContrast(css: string): { css: string; repairs: Contr
     }
     if (added.length > 0) {
       const end = bodyStart + block[2]!.length;
-      const tail = /\s*$/.exec(block[2]!)?.[0] ?? "";
+      const tail = block[2]!.slice(block[2]!.trimEnd().length);
       const indent = /\n([ \t]*)\S/.exec(block[2]!)?.[1] ?? "";
       const multiline = block[2]!.includes("\n");
       const semicolon = /;\s*$/.test(block[2]!) || block[2]!.trim() === "" ? "" : ";";

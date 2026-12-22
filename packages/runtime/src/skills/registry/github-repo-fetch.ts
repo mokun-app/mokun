@@ -21,10 +21,10 @@ import {
 } from "../../platform/learned-exec.js";
 import { buildUserToolEnv } from "../../platform/user-tool-env.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { trimTrailing } from "../../utils/text-utils.js";
 import { HOST_GIT_FETCH_ENV, hostGitFetchArgs } from "../../tools/host-git.js";
 import { isPathInsideRoot } from "../skill-package-links.js";
 import { makeHostStagingDirSync } from "../../platform/host-staging.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 /**
  * Deadline a skill-repository git call (`ls-remote`, `fetch`, `clone`) starts with, until the

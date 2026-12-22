@@ -14,6 +14,7 @@
 
 import { allCallMarkup } from "../dialect/dialect-registry.js";
 import { isRecord } from "../../utils/unknown-record.js";
+import { trimEnds } from "../../utils/char-trim.js";
 
 /** Normalization note: a string argument ends in a call block's delimiters. */
 export const LEAKED_CALL_MARKUP_NOTE = "leaked_call_markup:";
@@ -102,5 +103,5 @@ export function leakedCallMarkupNotes(value: unknown, pointer = "/"): string[] {
 export function leakedCallMarkupArguments(normalizations: readonly string[]): string[] {
   return normalizations
     .filter((note) => note.startsWith(LEAKED_CALL_MARKUP_NOTE))
-    .map((note) => note.slice(LEAKED_CALL_MARKUP_NOTE.length).replace(/^\/+|\/+$/g, ""));
+    .map((note) => trimEnds(note.slice(LEAKED_CALL_MARKUP_NOTE.length), "/"));
 }

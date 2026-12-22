@@ -1,3 +1,5 @@
+import { trimTrailing } from "./char-trim.js";
+
 /**
  * Workspace-relative path algebra shared by the explorer and the editor tabs.
  * Paths are POSIX, relative, without leading/trailing slashes; `""` is the
@@ -36,10 +38,10 @@ export function ancestorsOf(path: string): string[] {
  */
 export function relativeUnder(root: string, absolute: string): string | null {
   if (root.length === 0) return null;
-  const base = root.replace(/\\/g, "/").replace(/\/+$/, "");
+  const base = trimTrailing(root.replace(/\\/g, "/"), "/");
   const full = absolute.replace(/\\/g, "/");
   if (!full.startsWith(`${base}/`)) return null;
-  const rest = full.slice(base.length + 1).replace(/\/+$/, "");
+  const rest = trimTrailing(full.slice(base.length + 1), "/");
   if (rest === "" || rest.split("/").some((part) => part === ".." || part === "")) return null;
   return rest;
 }

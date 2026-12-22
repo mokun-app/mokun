@@ -10,6 +10,7 @@ import path from "node:path";
 import { getGlobalConfigDirFromEnv } from "@mokun/core";
 
 import { skillNameHash } from "./skill-identity.js";
+import { trimEnds } from "../utils/char-trim.js";
 
 /**
  * Who a skill is, for state keying: only the skill's own package location
@@ -130,11 +131,7 @@ export function getSkillStateDir(skillId: string, scope: SkillStateScope = {}): 
   const safeId = CANONICAL_SKILL_ID_RE.test(trimmed)
     ? trimmed.replace(/:/g, "__")
     : `${
-        trimmed
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-+$/g, "")
-          .slice(0, 48) || "skill"
+        trimEnds(trimmed.toLowerCase().replace(/[^a-z0-9]+/g, "-"), "-").slice(0, 48) || "skill"
       }-${skillNameHash(trimmed)}`;
   // A project skill is workspace-controlled: it gets a directory of its own
   // (keyed by its package location) so it never shares the state of a global

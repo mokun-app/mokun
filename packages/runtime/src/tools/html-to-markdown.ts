@@ -14,6 +14,7 @@ import type TurndownService from "turndown";
 import { loadOnce } from "../utils/load-once.js";
 import { latinEquivalentLength } from "../utils/text-segmentation.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
+import { trimEnds } from "../utils/char-trim.js";
 
 // The parser, article finder and writer load on the first conversion; a start without one never pays for them.
 const requireOwn = createRequire(import.meta.url);
@@ -283,7 +284,7 @@ function addContentRules(service: DomTurndown, baseUrl: string | undefined): voi
     filter: "pre",
     replacement: (_content, node) => {
       const pre = domElement(node);
-      const code = (pre.textContent ?? "").replace(/^\n+|\n+$/g, "");
+      const code = trimEnds(pre.textContent ?? "", "\n");
       const longestRun = Math.max(0, ...(code.match(/`+/g) ?? []).map((run) => run.length));
       const fence = "`".repeat(Math.max(3, longestRun + 1));
       return `\n\n${fence}${codeLanguage(pre)}\n${code}\n${fence}\n\n`;
@@ -303,9 +304,7 @@ function addContentRules(service: DomTurndown, baseUrl: string | undefined): voi
     filter: "li",
     replacement: (content, node) => {
       const prefix = listItemPrefix(domElement(node));
-      const body = content
-        .replace(/^\n+|\n+$/g, "")
-        .replace(/\n/g, `\n${" ".repeat(prefix.length)}`);
+      const body = trimEnds(content, "\n").replace(/\n/g, `\n${" ".repeat(prefix.length)}`);
       return body ? `${prefix}${body}\n` : "";
     }
   });

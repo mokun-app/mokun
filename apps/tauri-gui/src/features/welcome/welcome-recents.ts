@@ -7,6 +7,7 @@
 import type { ChatRuntimeLaunch } from "../../application/welcome-launch.js";
 import type { WelcomeRecentSpace } from "./WelcomeRecentSpaceRow.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { trimTrailing } from "../../domain/char-trim.js";
 
 export type WelcomeRecentKind = "folder" | "chat" | "design";
 
@@ -39,7 +40,7 @@ export interface WelcomeProjectRecord {
 export const WELCOME_RECENT_LIMIT = 6;
 
 function normalizedPath(path: string): string {
-  return path.replace(/\\/g, "/").replace(/\/+$/, "");
+  return trimTrailing(path.replace(/\\/g, "/"), "/");
 }
 
 /**

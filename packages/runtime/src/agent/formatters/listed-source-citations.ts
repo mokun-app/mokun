@@ -1,15 +1,5 @@
-/**
- * Sources a plain-text tool result lists itself — for tools that declare no
- * structure (MCP search tools returning prose cards). Only lines that present
- * a URL as the source of an item count: a bare URL line, "label: URL" with a
- * short label, or a markdown link that is the whole line. Links inside running
- * prose never match. A document body (an article with its link and reference
- * sections) is told apart by density: a result lists sources only when they
- * come at least once per {@link LIST_CHARS_PER_SOURCE} characters.
- */
-
-import { trimTrailing } from "../../utils/text-utils.js";
 import type { MessageCitation } from "../agent-store.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 /**
  * Most characters per source line of a result that is a source list. Measured on

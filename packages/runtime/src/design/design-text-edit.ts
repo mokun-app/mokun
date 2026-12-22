@@ -133,7 +133,7 @@ function editTextRuns(html: string, edit: TextRunsEdit): TextEditResult {
     const node = nodes[index]!;
     const source = html.slice(node.start, node.end);
     const lead = /^\s*/.exec(source)![0];
-    const trail = /\s*$/.exec(source)![0];
+    const trail = source.slice(source.trimEnd().length);
     const text = lead + escapeHtmlText(edit.runs[index]!.to.trim()) + trail;
     out = out.slice(0, node.start) + text + out.slice(node.end);
   }
@@ -150,7 +150,7 @@ export function editText(html: string, edit: TextEdit | TextRunsEdit): TextEditR
   if (node) {
     const source = html.slice(node.start, node.end);
     const lead = /^\s*/.exec(source)![0];
-    const trail = /\s*$/.exec(source)![0];
+    const trail = source.slice(source.trimEnd().length);
     const text = lead + escapeHtmlText(edit.to.trim()) + trail;
     return { ok: true, html: html.slice(0, node.start) + text + html.slice(node.end) };
   }

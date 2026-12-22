@@ -17,6 +17,7 @@ import {
 } from "./folder-index-presentation.js";
 import { uiText } from "../i18n/ui-text.js";
 import { isRecord } from "./is-record.js";
+import { trimTrailing } from "./char-trim.js";
 
 /** A file the index could not read — named, never a bare message. */
 export interface KnowledgeFileError {
@@ -294,7 +295,7 @@ function rowState(files: number, errors: number): KnowledgeIndexRowState {
 function errorRow(error: KnowledgeFileError, root: string | null): KnowledgeIndexErrorRow {
   let file = error.path.split(/[/\\]/).filter(Boolean).pop() ?? error.path;
   if (root) {
-    const base = root.replace(/[/\\]+$/, "");
+    const base = trimTrailing(root, "/\\");
     if (error.path.startsWith(`${base}/`) || error.path.startsWith(`${base}\\`)) {
       file = error.path.slice(base.length + 1);
     }

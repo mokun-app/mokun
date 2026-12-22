@@ -25,6 +25,7 @@ import { DiagramViewer } from "./DiagramViewer.js";
 import { exportDiagramPng, exportDiagramSvg } from "./diagram-export.js";
 import type { RenderedDiagram } from "./diagram-renderer.js";
 import { useChatViewportHeight, useCoarsePointer, useDiagram } from "./use-diagram.js";
+import { trimEnds } from "../../../domain/char-trim.js";
 
 const MARGIN = "8px 0";
 
@@ -85,7 +86,7 @@ function DiagramFrame({ mode, code, diagram }: DiagramFrameProps): JSX.Element {
   const chatHeight = useChatViewportHeight(frameRef);
 
   const copy = (): void => {
-    void navigator.clipboard?.writeText(code.replace(/^\n+|\n+$/g, "")).catch(() => undefined);
+    void navigator.clipboard?.writeText(trimEnds(code, "\n")).catch(() => undefined);
     flashCopied();
   };
   const exportFailed = (): void =>

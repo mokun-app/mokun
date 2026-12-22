@@ -2,6 +2,7 @@ import type { ProviderMessage } from "../../provider/openai-compatible-gateway.j
 import { skillBodiesIn } from "../../skills/skill-history.js";
 import { graphemeCutIndex } from "../../utils/text-segmentation.js";
 import { PASSAGE_GAP_MARKER } from "../../tools/web-passage-select.js";
+import { trimLeading, trimTrailing } from "../../utils/char-trim.js";
 
 /** Longest identifier kept in the closet (chars). @provenance cap */
 const MAX_IDENTIFIER_LENGTH = 180;
@@ -46,7 +47,7 @@ const IDENTIFIER_PATTERNS: Array<{
 ];
 
 function normalizeIdentifier(value: string): string {
-  return value.replace(/^[\s"'`(]+|[\s"'`),.;:]+$/g, "").trim();
+  return trimLeading(trimTrailing(value, "\"'`),.;:", true), "\"'`(", true).trim();
 }
 
 function extractToolResultIdentifiers(text: string, maxItems = 80): ToolResultIdentifier[] {

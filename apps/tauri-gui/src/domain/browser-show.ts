@@ -6,11 +6,12 @@
 
 import type { BrowserShowTarget } from "./presentation-browser-step.js";
 import type { BrowserPaneTabView } from "./browser-pane.js";
+import { trimTrailing } from "./char-trim.js";
 
 function pageKey(url: string): string | null {
   try {
     const parsed = new URL(url);
-    return `${parsed.origin}${parsed.pathname.replace(/\/+$/, "")}`;
+    return `${parsed.origin}${trimTrailing(parsed.pathname, "/")}`;
   } catch {
     return null;
   }

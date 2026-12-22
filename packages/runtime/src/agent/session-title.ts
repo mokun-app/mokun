@@ -11,7 +11,7 @@
  */
 
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../utils/text-segmentation.js";
-import { trimTrailing } from "../utils/text-utils.js";
+import { trimEnds, trimLeading, trimTrailing } from "../utils/char-trim.js";
 
 /** Presentation-step labels that must never be treated as a chat title. */
 const PRESENTATION_TITLE_STUBS = new Set([
@@ -89,6 +89,12 @@ export function sessionTitleIsDerived(
  * markers, surrounding quotes or a closing full stop, capped like a derived
  * title. Undefined when nothing is left.
  */
+const FULL_STOPS = ".。．";
+const OPENING_QUOTE = /[\p{Pi}\p{Pf}"'`„‚「『《]/u;
+const CLOSING_QUOTE = /[\p{Pi}\p{Pf}"'`」』》]/u;
+const isOpeningQuote = (unit: string): boolean => OPENING_QUOTE.test(unit);
+const isClosingQuote = (unit: string): boolean => CLOSING_QUOTE.test(unit);
+
 export function cleanModelTitle(reply: string): string | undefined {
   const line =
     reply
@@ -96,12 +102,10 @@ export function cleanModelTitle(reply: string): string | undefined {
       .map((part) => part.trim())
       .find((part) => part.length > 0) ?? "";
   // The full stop goes before and after unwrapping: it may sit outside or inside the quotes.
-  const bare = line
-    .replace(/^(?:#{1,6}\s+|[-*•]\s+)/u, "")
-    .replace(/[.。．]+$/u, "")
-    .replace(/^[*_`]+|[*_`]+$/gu, "")
-    .replace(/^[\p{Pi}\p{Pf}"'`„‚「『《]+|[\p{Pi}\p{Pf}"'`」』》]+$/gu, "")
-    .replace(/[.。．]+$/u, "");
+  const unmarked = line.replace(/^(?:#{1,6}\s+|[-*•]\s+)/u, "");
+  const unemphasized = trimEnds(trimTrailing(unmarked, FULL_STOPS), "*_`");
+  const unquoted = trimLeading(trimTrailing(unemphasized, isClosingQuote), isOpeningQuote);
+  const bare = trimTrailing(unquoted, FULL_STOPS);
   const title = capTitle(bare);
   return title && !isPresentationTitleStub(title) ? title : undefined;
 }

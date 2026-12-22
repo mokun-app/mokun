@@ -28,6 +28,7 @@ import {
   type WhiteboardElement,
   type WhiteboardText
 } from "./whiteboard-spec-types.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 export function clampNumber(value: unknown, min: number, max: number, fallback: number): number {
   const n = typeof value === "number" ? value : Number(value);
@@ -84,17 +85,19 @@ export function hasMadeUpId(element: object): boolean {
 
 /** First words of `text` as an id slug: ascii, lowercase, `_`-joined. */
 export function idSlug(text: string): string {
-  return text
-    .replace(/ß/g, "ss")
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter(Boolean)
-    .slice(0, 4)
-    .join("_")
-    .slice(0, 32)
-    .replace(/_+$/, "");
+  return trimTrailing(
+    text
+      .replace(/ß/g, "ss")
+      .normalize("NFKD")
+      .replace(/[̀-ͯ]/g, "")
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter(Boolean)
+      .slice(0, 4)
+      .join("_")
+      .slice(0, 32),
+    "_"
+  );
 }
 
 /** The words an element shows (a card's title, a table's first cell) — what its readable id is made of. */

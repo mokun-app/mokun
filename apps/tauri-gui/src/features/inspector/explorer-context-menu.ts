@@ -14,6 +14,7 @@ import { artifactKindOf } from "../../domain/artifact-kind.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { uiAction } from "../../ui/actions/ui-actions.js";
 import type { MenuEntry } from "../../ui/primitives/Menu.js";
+import { trimTrailing } from "../../domain/char-trim.js";
 
 /** A PowerPoint file Open in Design turns into a deck (`.potx` templates stay files). */
 const POWERPOINT_FILE = /\.pptx$/i;
@@ -63,7 +64,7 @@ export interface ExplorerMenuActions {
 export function explorerAbsolutePath(workspaceRoot: string, relativePath: string): string {
   const windows = /^[A-Za-z]:\\/.test(workspaceRoot) || workspaceRoot.startsWith("\\\\");
   const separator = windows ? "\\" : "/";
-  const root = workspaceRoot.replace(/[\\/]+$/, "");
+  const root = trimTrailing(workspaceRoot, "\\/");
   const rel = relativePath
     .replace(/^[\\/]+/, "")
     .split(/[\\/]/)

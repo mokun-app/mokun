@@ -40,6 +40,7 @@ import {
   withoutDates,
   writtenValues
 } from "./numeric-tokens.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 export type { EvidencePassages } from "./numeric-derivation.js";
 
@@ -105,7 +106,7 @@ export function evidenceValues(texts: readonly string[]): Set<string> {
   for (const text of texts) {
     const normalized = asciiDigits(text).replace(DATE_LIKE_RE, " ");
     for (const match of normalized.matchAll(/[-+]?\d[\d.,\u202f\u00a0'’]*/g)) {
-      const raw = match[0].replace(/[.,'’]+$/, "");
+      const raw = trimTrailing(match[0], ".,'’");
       // "5k" / "1.2M" in a brief: the thousands or millions it abbreviates.
       const scale = SI_SCALE[normalized.charAt((match.index ?? 0) + match[0].length)] ?? 1;
       // "Januar,12000,8000" (a CSV line) is three cells, not one figure.

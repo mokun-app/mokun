@@ -182,7 +182,7 @@ const CELL_OUTPUT_CHARS = 800;
 export const NOTEBOOK_VIEW_MAX_CHARS = 60_000; // @provenance derived scaleToolBudget scales it to the live window
 
 function clip(text: string, max: number): string {
-  return truncate(text.replace(/\s+$/u, ""), max, "…");
+  return truncate(text.trimEnd(), max, "…");
 }
 
 function joinText(value: unknown): string {

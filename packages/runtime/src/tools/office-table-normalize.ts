@@ -8,6 +8,7 @@ import { OFFICE_LIMITS } from "./office-spec-limits.js";
 import type { OfficeDroppedItem } from "./office-dropped.js";
 import { truncate } from "../utils/text-utils.js";
 import { isRecord, asScalarString } from "../utils/unknown-record.js";
+import { trimEnds, trimTrailing } from "../utils/char-trim.js";
 
 /** Table theme — same fields as DocumentTheme; kept here to avoid import cycles. */
 export interface OfficeTableTheme {
@@ -42,15 +43,19 @@ const WINDOWS_RESERVED_STEM = /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])$/i;
  * Leading dots never make a hidden file, trailing dots/spaces never survive.
  */
 export function titleFileStem(raw: string, fallback: string): string {
-  const cleaned = raw
-    .normalize("NFC")
-    .replace(FILE_NAME_HAZARD_RUN, (run) => (/\s/.test(run) ? " " : "-"))
-    .replace(/\s+/g, " ")
-    .replace(/^[\s.-]+|[\s.-]+$/g, "");
-  const stem = Array.from(cleaned)
-    .slice(0, MAX_TITLE_FILE_STEM_CHARS)
-    .join("")
-    .replace(/[\s.-]+$/g, "");
+  const cleaned = trimEnds(
+    raw
+      .normalize("NFC")
+      .replace(FILE_NAME_HAZARD_RUN, (run) => (/\s/.test(run) ? " " : "-"))
+      .replace(/\s+/g, " "),
+    ".-",
+    true
+  );
+  const stem = trimTrailing(
+    Array.from(cleaned).slice(0, MAX_TITLE_FILE_STEM_CHARS).join(""),
+    ".-",
+    true
+  );
   return stem && !WINDOWS_RESERVED_STEM.test(stem) ? stem : fallback;
 }
 

@@ -15,6 +15,7 @@ import type {
   ArtifactLineageView
 } from "./artifact-lineage.js";
 import { basename } from "./workspace-path.js";
+import { trimTrailing } from "./char-trim.js";
 
 /** Where a click goes; a chat's `path` is optional because a unit source names no single page. */
 export type ProvenanceRoute =
@@ -51,7 +52,7 @@ export interface ProvenanceView {
 
 export type ProvenanceForm = "from" | "copied";
 
-const norm = (value: string): string => value.replace(/\\/g, "/").replace(/\/+$/, "");
+const norm = (value: string): string => trimTrailing(value.replace(/\\/g, "/"), "/");
 
 /** The key a code folder is found by in `ProvenanceWorld.recentFolders`. */
 export const folderKey = norm;

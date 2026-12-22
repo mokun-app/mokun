@@ -1,6 +1,7 @@
 /** What a browser step card says about itself, from the runtime's card facts (`BrowserStepCardView`). */
 
 import type { BrowserStepCardView } from "../../domain/presentation-browser-step.js";
+import { trimTrailing } from "../../domain/char-trim.js";
 
 /** The step the card is busy with: the first running one, else the last. */
 export function currentBrowserStep(card: BrowserStepCardView): number {
@@ -14,7 +15,7 @@ export function currentBrowserStep(card: BrowserStepCardView): number {
 export function cardWhere(card: BrowserStepCardView): { host: string; path: string } {
   try {
     const url = new URL(card.show?.url ?? "");
-    return { host: url.host, path: url.pathname.replace(/\/+$/, "") + url.search };
+    return { host: url.host, path: trimTrailing(url.pathname, "/") + url.search };
   } catch {
     return { host: card.host ?? "", path: "" };
   }

@@ -1,6 +1,5 @@
 import { normalizeWorkspaceRelPath } from "../../tools/workspace-scan-utils.js";
 import { foreignSourcePathsFromCall } from "./foreign-source-paths.js";
-import { trimTrailing } from "../../utils/text-utils.js";
 import { listedFileBlocks } from "./listed-file-blocks.js";
 import { callListsMatchedFiles, capturesExternalPixels, readPathsOfCall } from "./result-origin.js";
 import {
@@ -25,6 +24,7 @@ import {
   type OfferedSources,
   type ResultOrigin
 } from "./ledger-support.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 export type { OfferedSources, ResultOrigin } from "./ledger-support.js";
 

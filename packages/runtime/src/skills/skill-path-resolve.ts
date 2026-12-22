@@ -13,6 +13,7 @@ import { defaultAgentSkillReadMaxBytes } from "./skill-progressive-disclosure.js
 import { getHomeDir, getSkillStateDir, HARNESS_SKILL_INSTALL_PREFIXES } from "./skill-paths.js";
 import { rewriteForeignMcpToolNames } from "./skill-tool-vocabulary.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 export interface SkillPathLookup {
   id: string;
@@ -36,7 +37,7 @@ function harnessInstallSpellings(skillId: string, workspaceRoot?: string): strin
   const dotted = rels.map((rel) => `./${rel}`);
   const abs =
     workspaceRoot && workspaceRoot.trim()
-      ? rels.map((rel) => `${workspaceRoot.replace(/\\/g, "/").replace(/\/+$/, "")}/${rel}`)
+      ? rels.map((rel) => `${trimTrailing(workspaceRoot.replace(/\\/g, "/"), "/")}/${rel}`)
       : [];
   return [...abs, ...dotted, ...rels].sort((a, b) => b.length - a.length);
 }
@@ -63,7 +64,7 @@ export function rewriteHarnessSkillInstallPaths(
   for (const skill of skills) {
     const id = skill.id.trim();
     if (!isSafeSkillPathId(id)) continue;
-    const dest = (options?.destForSkill?.(skill) ?? skill.sourceDir).replace(/[/\\]+$/, "");
+    const dest = trimTrailing(options?.destForSkill?.(skill) ?? skill.sourceDir, "/\\");
     if (!dest) continue;
     // One pass over every spelling (longest first) so a replaced path is never
     // rescanned, and never inside a longer path: `<root>/.claude/skills/<id>`

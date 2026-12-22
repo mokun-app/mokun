@@ -7,7 +7,7 @@
  */
 
 import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
-import { trimTrailing } from "../utils/text-utils.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 export interface ResearchSearchHit {
   title: string;

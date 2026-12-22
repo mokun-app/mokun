@@ -23,6 +23,7 @@ import path from "node:path";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import type { PolicyAccess, PolicyRule } from "./policy-engine.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 const ALLOWED_WRITE_PATHS_FILE = "allowed-write-paths.json";
 
@@ -62,7 +63,7 @@ function normalizeAllowedPathEntries(value: unknown): AllowedPathEntry[] {
       if (typeof record.project === "string" && record.project.trim()) project = record.project;
     }
     if (!pathPrefix) continue;
-    const trimmed = pathPrefix.trim().replace(/\/+$/, "");
+    const trimmed = trimTrailing(pathPrefix.trim(), "/");
     if (!trimmed) continue;
     const existing = out.findIndex(
       (entry) => entry.pathPrefix === trimmed && entry.project === project

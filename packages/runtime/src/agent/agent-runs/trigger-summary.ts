@@ -20,6 +20,7 @@ import { resolveDisplayLocale, type DisplayLocale } from "../presentation/displa
 import { parseTriggers, type AgentTrigger } from "../sub-agent/agent-definition-fields.js";
 import { parseCron, type CronExpr } from "./cron.js";
 import { nextOccurrence, type ScheduleDay, type ScheduleTrigger } from "./schedule.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 const TEXT: { readonly [L in DisplayLocale]: AgentTriggerWords } = {
   en: AGENT_TRIGGER_TEXT_EN,
@@ -168,7 +169,7 @@ export function describeTrigger(
   const resolved = resolveDisplayLocale(locale);
   if (trigger.kind === "schedule") return scheduleSummary(trigger, resolved, now);
   const words = TEXT[resolved];
-  const folder = path.basename(trigger.path.replace(/[\\/]+$/, "")) || trigger.path;
+  const folder = path.basename(trimTrailing(trigger.path, "\\/")) || trigger.path;
   const base = trigger.pattern
     ? fill(words.folderPattern, { pattern: trigger.pattern, folder })
     : fill(words.folderAny, { folder });

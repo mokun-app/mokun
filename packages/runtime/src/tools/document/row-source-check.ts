@@ -35,6 +35,7 @@ import type { RefAnchor } from "./ref.js";
 import type { DocumentArtifact } from "./types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { escapeRegExp } from "../../utils/literal-string.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 /** A cell that names a file, optionally with an anchor: `name.ext` or `name.ext#…`. */
 export const FILE_REF_RE = /^[^\n]{1,240}?\.[A-Za-z][A-Za-z0-9]{1,5}(?:#[^\n]*)?$/;
@@ -77,7 +78,7 @@ function unitText(artifact: DocumentArtifact, anchor: RefAnchor | null): string 
 
 /** What this conversation's tools returned for a URL or identifier. */
 function observedText(token: string, observed: readonly ObservedToolResult[]): string | null {
-  const keys = URL_RE.test(token) ? [token, token.replace(/[/#?]+$/, "")] : [token];
+  const keys = URL_RE.test(token) ? [token, trimTrailing(token, "/#?")] : [token];
   const patterns = [...new Set(keys)].filter(Boolean).map(tokenPattern);
   const parts: string[] = [];
   for (const result of observed) {

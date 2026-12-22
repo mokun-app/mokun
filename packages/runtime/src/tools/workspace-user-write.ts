@@ -28,6 +28,7 @@ import {
   relativeInside
 } from "./workspace-write/path-identity.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 export interface WorkspaceUserWriteOptions {
   workspaceRoot: string;
@@ -267,7 +268,7 @@ function resolveSubject(
   relativePath: string | undefined,
   label: string
 ): { abs: string; rel: string } | { error: string } {
-  const rel = (relativePath ?? "").trim().replace(/\\/g, "/").replace(/\/+$/, "");
+  const rel = trimTrailing((relativePath ?? "").trim().replace(/\\/g, "/"), "/");
   if (!rel) return { error: `${label} is required` };
   if (path.isAbsolute(rel)) return { error: `${label} must be workspace-relative` };
   if (rel.split("/").some((segment) => segment === "" || segment === "." || segment === "..")) {

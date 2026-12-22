@@ -19,6 +19,7 @@ import {
 import { escapeLike, trimSnippet } from "./project-knowledge-helpers.js";
 import type { KnowledgeVectorCache } from "./project-knowledge-vector-cache.js";
 import type { ProjectKnowledgeSearchResult } from "./project-knowledge-types.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 export type KnowledgeSearchLevel = "chunks" | "files";
 
@@ -122,7 +123,7 @@ export function filterSql(
     );
     clauses.push(`(${parts.join(" OR ")})`);
     for (const prefix of filter.pathPrefixes) {
-      params.push(prefix, `${escapeLike(prefix.replace(/\/+$/, ""))}/%`);
+      params.push(prefix, `${escapeLike(trimTrailing(prefix, "/"))}/%`);
     }
   }
   return { sql: clauses.join(" AND "), params };

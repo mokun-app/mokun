@@ -8,6 +8,7 @@
 
 import { uiText } from "../i18n/ui-text.js";
 import { isRecord } from "./is-record.js";
+import { trimEnds } from "./char-trim.js";
 
 export interface FailureNotice {
   title: string;
@@ -62,25 +63,22 @@ function quotedJsonField(text: string, key: string): string | null {
   return match?.[1] ?? null;
 }
 
-const TRIM_EDGES = /^[\s;.]+|[\s;.]+$/g;
-
 /** One readable line: no request dump, no raw JSON body, no HTTP prefix; `capped` shortens provider text of unknown length. */
 function conciseDetail(text: string, capped = true): string | null {
-  let value = text
-    .replace(/Request:\s*.*$/s, "")
-    .replace(/\s+/g, " ")
-    .replace(TRIM_EDGES, "");
+  let value = trimEnds(text.replace(/Request:\s*.*$/s, "").replace(/\s+/g, " "), ";.", true);
   if (looksLikeJson(value)) {
     const extracted = quotedJsonField(value, "message");
     if (extracted !== null) value = extracted;
-    else if (value.includes("{"))
-      value = value.slice(0, value.indexOf("{")).replace(/^[\s;:]+|[\s;:]+$/g, "");
+    else if (value.includes("{")) value = trimEnds(value.slice(0, value.indexOf("{")), ";:", true);
   }
-  value = value
-    .replace(/^Provider request failed with\s*\d{3}\s*:?\s*/i, "")
-    .replace(/^HTTP\s+\d{3}\s*:?\s*/i, "")
-    .replace(/\s+/g, " ")
-    .replace(TRIM_EDGES, "");
+  value = trimEnds(
+    value
+      .replace(/^Provider request failed with\s*\d{3}\s*:?\s*/i, "")
+      .replace(/^HTTP\s+\d{3}\s*:?\s*/i, "")
+      .replace(/\s+/g, " "),
+    ";.",
+    true
+  );
   if (value.length === 0 || looksLikeJson(value) || value.startsWith("{")) return null;
   const cells = Array.from(graphemes.segment(value), (part) => part.segment);
   if (capped && cells.length > MAX_DETAIL_WIDTH) {

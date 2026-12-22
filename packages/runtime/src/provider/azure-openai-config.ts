@@ -14,18 +14,19 @@
 
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { normalizeProviderBaseUrl } from "./provider-url-utils.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 const OPENAI_V1_SUFFIX = "/openai/v1";
 
 /** Normalize a user-pasted Azure / Foundry endpoint to the OpenAI v1 base URL. */
 export function normalizeAzureOpenAIBaseUrl(raw: string): string {
-  const trimmed = raw.trim().replace(/\/+$/, "");
+  const trimmed = trimTrailing(raw.trim(), "/");
   if (!trimmed) return "";
 
   let url = trimmed;
   try {
     const parsed = new URL(normalizeProviderBaseUrl(trimmed, "azure"));
-    url = `${parsed.protocol}//${parsed.host}${parsed.pathname}`.replace(/\/+$/, "");
+    url = trimTrailing(`${parsed.protocol}//${parsed.host}${parsed.pathname}`, "/");
   } catch (error) {
     // Keep the trimmed string — factory/gateway will fail loudly on bad URLs.
     noteSuppressedError("azure-openai-config.normalizeAzureOpenAIBaseUrl", error, "probe");

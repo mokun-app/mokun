@@ -9,6 +9,7 @@
  */
 
 import { looseWords, parseShell, type ShellWord } from "./shell-parse.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 export type { ShellWord };
 
@@ -37,7 +38,7 @@ const INLINE_CODE_LONG_FLAGS = new Set(["--eval", "--print", "--command"]);
 
 /** True when `stage` runs the interpreter `word` on code spelled on its own command line. */
 export function hasInlineCodeFlag(word: string, stage: string): boolean {
-  const flags = INLINE_CODE_FLAGS[word.replace(/[\d.]+$/, "")];
+  const flags = INLINE_CODE_FLAGS[trimTrailing(word, "0123456789.")];
   if (flags === undefined) return false;
   const words = shellWords(stage).map((entry) => entry.text);
   const args = words.slice(

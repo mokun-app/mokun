@@ -8,14 +8,16 @@ import {
   chatProjectLibraryRoot,
   chatSessionRoot,
   chatWorkspaceSummaryHead,
+  type DesignProjectFact,
   foldLatinDiacritics,
-  listKeptFiles,
   type InContextFile,
-  type ProjectKnowledgeSource,
-  noteSuppressedError,
+  listKeptFiles,
   normalizeDesignProjectFact,
+  noteSuppressedError,
+  type ProjectKnowledgeSource,
   resolveLibraryDocument,
-  type DesignProjectFact
+  trimEnds,
+  trimTrailing
 } from "@mokun/runtime";
 import { canonicalizePath, hashWorkspace } from "./lockfile.js";
 import { resolveMemoryLinks } from "./memory-links.js";
@@ -101,16 +103,20 @@ function isHomeLevelContainer(dir: string): boolean {
  * their slugs; a Japanese name no longer collapses to "".
  */
 export function slugifyChatName(input: string | undefined, fallback: string): string {
-  const slug = [
-    ...foldLatinDiacritics((input ?? "").trim().normalize("NFC"))
-      .toLowerCase()
-      .replace(/['"]/g, "")
-      .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-")
-      .replace(/^-+|-+$/g, "")
-  ]
-    .slice(0, 54)
-    .join("")
-    .replace(/-+$/, "");
+  const slug = trimTrailing(
+    [
+      ...trimEnds(
+        foldLatinDiacritics((input ?? "").trim().normalize("NFC"))
+          .toLowerCase()
+          .replace(/['"]/g, "")
+          .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-"),
+        "-"
+      )
+    ]
+      .slice(0, 54)
+      .join(""),
+    "-"
+  );
   return slug || fallback;
 }
 

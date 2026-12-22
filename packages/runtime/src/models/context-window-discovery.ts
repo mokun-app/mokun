@@ -62,6 +62,7 @@ import {
   type FetchLike,
   type ProbeHeaders
 } from "./serving-metadata-probe.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 /** Re-exported so context consumers import the budget default from one place. */
 export { DEFAULT_MAX_CONTEXT_TOKENS };
@@ -258,7 +259,7 @@ export async function fetchContextWindow(
   }
 
   let providerContext: DiscoveredContextWindow | undefined;
-  const ownModelsUrl = `${baseUrl.replace(/\/+$/, "")}/models`;
+  const ownModelsUrl = `${trimTrailing(baseUrl, "/")}/models`;
   const held = listingBody(options?.listing, baseUrl, modelId);
   for (const url of new Set([`${root}/v1/models`, `${root}/models`, ownModelsUrl])) {
     const body = held && url === ownModelsUrl ? held : await probeJson(probe, url);

@@ -10,6 +10,7 @@
  */
 
 import { isRecord } from "../../utils/unknown-record.js";
+import { trimEnds } from "../../utils/char-trim.js";
 
 /** Normalization note: a string argument ends inside an opened quotation. */
 export const TRUNCATED_QUOTE_NOTE = "truncated_quote:";
@@ -56,5 +57,5 @@ export function truncatedQuoteNotes(value: unknown, pointer = "/"): string[] {
 export function truncatedQuoteArguments(normalizations: readonly string[]): string[] {
   return normalizations
     .filter((note) => note.startsWith(TRUNCATED_QUOTE_NOTE))
-    .map((note) => note.slice(TRUNCATED_QUOTE_NOTE.length).replace(/^\/+|\/+$/g, ""));
+    .map((note) => trimEnds(note.slice(TRUNCATED_QUOTE_NOTE.length), "/"));
 }

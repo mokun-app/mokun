@@ -7,6 +7,7 @@ import { escapeRegExp, replaceLiteral } from "../utils/literal-string.js";
 import { rewriteHarnessSkillInstallPaths, type SkillPathLookup } from "./skill-path-resolve.js";
 import { quoteHarnessPathVariables } from "./skill-shell-path-quoting.js";
 import { ensureSkillStateDir, getHomeDir, getSkillStateDir } from "./skill-paths.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 export type RewriteShellSkillOutputOptions = {
   /** Absolute skill_output root of this chat (collapse abs paths). */
@@ -32,7 +33,8 @@ export function rewriteShellSkillOutputPaths(
   if (!scoped || command.includes("$MOKUN_SKILL_OUTPUT")) return command;
   let out = command;
 
-  const skillOutputAbs = options?.skillOutputAbs?.replace(/\/+$/, "");
+  const skillOutputAbs =
+    options?.skillOutputAbs === undefined ? undefined : trimTrailing(options.skillOutputAbs, "/");
   if (skillOutputAbs) {
     out = replaceLiteral(out, skillOutputAbs, "$MOKUN_SKILL_OUTPUT", true);
   }
@@ -83,7 +85,7 @@ function remapUserContentPaths(
   for (const dir of USER_CONTENT_DIR_NAMES) {
     const dirAbs = `${homeDir}/${dir}`;
     const rels = keepRoots
-      .map((root) => root.replace(/\/+$/, ""))
+      .map((root) => trimTrailing(root, "/"))
       .filter((root) => root === dirAbs || root.startsWith(`${dirAbs}/`))
       .map((root) => root.slice(dirAbs.length));
     for (const prefix of [dirAbs, `~/${dir}`, `$HOME/${dir}`, `\${HOME}/${dir}`]) {

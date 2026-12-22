@@ -44,9 +44,9 @@ import {
 } from "./user-named-hosts.js";
 import { trustedUserTexts } from "../user-authored-text.js";
 import type { UntrustedContentLedger } from "./untrusted-content-ledger.js";
-import { trimTrailing } from "../../utils/text-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { PolicyRefusal } from "../steering-render.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 /** Tools whose arguments name a remote destination directly. */
 const URL_ARGUMENT_TOOLS = new Set([

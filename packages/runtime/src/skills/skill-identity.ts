@@ -22,6 +22,7 @@
 
 import { createHash } from "node:crypto";
 import path from "node:path";
+import { trimEnds, trimTrailing } from "../utils/char-trim.js";
 
 export interface SkillIdentity {
   id: string;
@@ -32,13 +33,16 @@ export interface SkillIdentity {
 
 /** `[a-z0-9-]` slug of `raw` (≤ 64 chars, no edge dashes); "" when nothing survives. */
 function asciiSkillSlug(raw: string): string {
-  return raw
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 64)
-    .replace(/-+$/g, "");
+  return trimTrailing(
+    trimEnds(
+      raw
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-"),
+      "-"
+    ).slice(0, 64),
+    "-"
+  );
 }
 
 /**
@@ -76,7 +80,7 @@ export function normalizeSkillIdSegment(raw: string): string {
   }
   // Fold diacritics for a readable stem (`über` → `uber-…`); the hash keeps it unique.
   const slug = asciiSkillSlug(raw.normalize("NFKD").replace(/\p{M}+/gu, ""));
-  const base = (slug || "skill").slice(0, 64 - HASH_SUFFIX_LENGTH).replace(/-+$/g, "");
+  const base = trimTrailing((slug || "skill").slice(0, 64 - HASH_SUFFIX_LENGTH), "-");
   return `${base || "skill"}-${skillNameHash(raw)}`;
 }
 

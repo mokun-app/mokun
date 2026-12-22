@@ -16,6 +16,7 @@ import type { AttributeEdit } from "../../design/design-image-edit.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
+import { trimEnds, trimTrailing } from "../../utils/char-trim.js";
 
 /** A replacement as the client sends it, before its file is staged. */
 export interface ImageReplace {
@@ -58,12 +59,10 @@ export function parseAttributeEdit(raw: unknown): AttributeEdit | null {
 
 /** A name that is the file's own stem in ASCII plus a slice of its content hash, so one picture is one file. */
 export function stagedImageName(label: string, sourceHash: string, extension: string): string {
-  const stem = path
-    .parse(label)
-    .name.replace(/[^A-Za-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, NAME_STEM_CHARS)
-    .replace(/-+$/, "");
+  const stem = trimTrailing(
+    trimEnds(path.parse(label).name.replace(/[^A-Za-z0-9]+/g, "-"), "-").slice(0, NAME_STEM_CHARS),
+    "-"
+  );
   const hash = sourceHash.replace(/[^0-9a-f]/gi, "").slice(0, 8);
   return `${stem || "image"}${hash ? `-${hash}` : ""}${extension}`;
 }

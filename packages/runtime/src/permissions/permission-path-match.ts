@@ -10,6 +10,7 @@ import picomatch from "picomatch";
 
 import { canonicalizeSandboxPath } from "../tools/shell-sandbox/cache-paths.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 /** Characters that are literal in a path but syntax in a glob. */
 const GLOB_SYNTAX = /[\\*?[\]{}()|!+@]/g;
@@ -211,7 +212,7 @@ export function rootRespellings(abs: string, workspaceRoot: string): string[] {
 
 /** A directory glob also names what is inside it (`secrets`, `secrets/` → `secrets/**`). */
 export function withDescendants(glob: string): string[] {
-  const dir = glob.replace(/\/+$/, "");
+  const dir = trimTrailing(glob, "/");
   return dir === "" ? [glob] : [glob, `${dir}/**`];
 }
 
@@ -231,7 +232,7 @@ export function literalGlobDirectory(glob: string): string {
 
 /** Whether `ancestor` is `descendant` or a directory above it (both absolute, `/`-separated). */
 export function isAncestorOrSame(ancestor: string, descendant: string): boolean {
-  const base = ancestor.replace(/\/+$/u, "");
+  const base = trimTrailing(ancestor, "/");
   return descendant === base || descendant.startsWith(`${base}/`);
 }
 

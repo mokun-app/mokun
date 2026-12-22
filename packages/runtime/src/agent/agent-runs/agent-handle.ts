@@ -6,6 +6,7 @@
  */
 
 import { AGENT_NAME_MAX_CHARS, isValidAgentName } from "../sub-agent/agent-definitions.js";
+import { trimEnds, trimTrailing } from "../../utils/char-trim.js";
 
 const FALLBACK_HANDLE = "agent";
 
@@ -25,11 +26,10 @@ function slug(title: string): string {
     .replace(/\p{M}+/gu, "")
     .toLowerCase()
     .replace(/[ßæœøđł]/gu, (letter) => FOLDED[letter] ?? "");
-  return folded
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, AGENT_NAME_MAX_CHARS - 4)
-    .replace(/-+$/, "");
+  return trimTrailing(
+    trimEnds(folded.replace(/[^a-z0-9]+/g, "-"), "-").slice(0, AGENT_NAME_MAX_CHARS - 4),
+    "-"
+  );
 }
 
 /** A valid handle for `title` that none of `taken` (compared case-insensitively) already uses. */

@@ -7,6 +7,7 @@ import { EPHEMERAL_URL_WARNING } from "./verify-target.js";
 import type { BrowserVerifyRunResult, VerifyColorScheme, VerifyDevice } from "./types.js";
 import type { CompareReport } from "./verify-compare.js";
 import { verifyDeviceViewport } from "./verify-device.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 export interface VerifyReportInput {
   result: BrowserVerifyRunResult;
@@ -49,7 +50,7 @@ function buildFailureSummary(input: VerifyReportInput): string {
         : "")
     );
   }
-  const reason = (result.error ?? "assertions failed").replace(/[.\s]+$/, "");
+  const reason = trimTrailing(result.error ?? "assertions failed", ".", true);
   return `Browser verify failed${target.htmlPath ? ` (${target.htmlPath})` : ""}: ${reason}.`;
 }
 

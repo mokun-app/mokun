@@ -75,7 +75,7 @@ function activeTrailingTableRange(text: string): { start: number; end: number } 
 function hideActiveTrailingTable(text: string): string {
   const range = activeTrailingTableRange(text);
   if (!range) return text;
-  return text.slice(0, range.start).replace(/\s+$/u, "");
+  return text.slice(0, range.start).trimEnd();
 }
 
 function activeTrailingDeferredFence(text: string): { start: number; end: number } | null {
@@ -113,11 +113,11 @@ function activeTrailingImageMarkdown(text: string): { start: number; end: number
 function hideActiveTrailingDeferredBlock(text: string): string {
   if (!text) return text;
   const fence = activeTrailingDeferredFence(text);
-  if (fence) return text.slice(0, fence.start).replace(/\s+$/u, "");
+  if (fence) return text.slice(0, fence.start).trimEnd();
   const math = activeTrailingMathBlock(text);
-  if (math) return text.slice(0, math.start).replace(/\s+$/u, "");
+  if (math) return text.slice(0, math.start).trimEnd();
   const image = activeTrailingImageMarkdown(text);
-  if (image) return text.slice(0, image.start).replace(/\s+$/u, "");
+  if (image) return text.slice(0, image.start).trimEnd();
   return text;
 }
 

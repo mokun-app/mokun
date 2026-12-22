@@ -12,6 +12,7 @@
 
 import type { ChatCitation } from "../../domain/presentation.js";
 import type { CitationOpenTarget } from "../../ui/markdown/safe-link-policy.js";
+import { trimEnds } from "../../domain/char-trim.js";
 
 /** Chip / row domain label: host without `www.`, or the file name of a local source. */
 export function citationHostLabel(target: CitationOpenTarget): string {
@@ -44,7 +45,7 @@ export function normalizeCitationUrl(raw: string): string {
   }
   const scheme = url?.protocol.replace(/:$/, "").toLowerCase();
   if (!url || (scheme !== "http" && scheme !== "https")) {
-    return trimmed.toLowerCase().replace(/^\/+|\/+$/g, "");
+    return trimEnds(trimmed.toLowerCase(), "/");
   }
   let host = url.hostname.toLowerCase();
   if (host.startsWith("www.")) host = host.slice(4);

@@ -7,6 +7,7 @@
  */
 
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
+import { trimTrailing } from "../../../utils/char-trim.js";
 
 const BUILTIN_FORMATS: Record<number, string> = {
   0: "General",
@@ -223,7 +224,7 @@ function literalParts(section: string): { prefix: string; suffix: string } {
   }
   return {
     prefix: literalText(section.slice(0, firstDigit)).replace(/^\s+/, ""),
-    suffix: literalText(section.slice(lastDigit + 1)).replace(/\s+$/, "")
+    suffix: literalText(section.slice(lastDigit + 1)).trimEnd()
   };
 }
 
@@ -243,7 +244,7 @@ function formatNumberSection(value: number, section: string): string {
     const [integer = "0", fraction] = fixed.split(".");
     const grouped = /[0#?],[0#?]/.test(skeleton) ? groupThousands(integer) : integer;
     const trimmedFraction =
-      fraction && /#/.test(decimalPart) ? fraction.replace(/0+$/, "") : fraction;
+      fraction && /#/.test(decimalPart) ? trimTrailing(fraction, "0") : fraction;
     body = trimmedFraction ? `${grouped}.${trimmedFraction}` : grouped;
   }
   const { prefix, suffix } = literalParts(section);

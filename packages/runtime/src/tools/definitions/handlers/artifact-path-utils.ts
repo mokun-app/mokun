@@ -1,7 +1,7 @@
 import path from "node:path";
 
 import { unicodeSlug } from "../../../utils/text-segmentation.js";
-import { trimTrailing } from "../../../utils/text-utils.js";
+import { trimTrailing } from "../../../utils/char-trim.js";
 const HTML_SAMPLE = "<!doctype html><html></html>";
 
 function posixBasename(filePath: string): string {

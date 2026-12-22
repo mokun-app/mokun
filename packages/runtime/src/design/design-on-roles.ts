@@ -75,7 +75,8 @@ export function withStatusOnRoles(css: string): string {
     );
     if (added.length === 0) continue;
     const end = match.index + match[0].length - 1;
-    const tail = /\s*$/.exec(css.slice(0, end))?.[0] ?? "";
+    const head = css.slice(0, end);
+    const tail = head.slice(head.trimEnd().length);
     const at = end - tail.length;
     const multiline = tail.includes("\n") || body.includes("\n");
     const indent = /\n([ \t]*)\S/.exec(body)?.[1] ?? "";

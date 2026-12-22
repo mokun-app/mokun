@@ -44,15 +44,13 @@ import { observeContinuationReplay } from "./wire-support-evidence.js";
 import { parseGeminiModelServingCatalog } from "../models/serving-model-discovery.js";
 import { recordServingModelDescriptor } from "../models/serving-model-registry.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 const MAX_MODEL_PAGES = 5; // @provenance cap
 
 /** Native API root for a configured Gemini URL (drops the OpenAI-compat `/openai` suffix). */
 export function geminiNativeBaseUrl(baseUrl: string): string {
-  return baseUrl
-    .trim()
-    .replace(/\/+$/, "")
-    .replace(/\/openai$/i, "");
+  return trimTrailing(baseUrl.trim(), "/").replace(/\/openai$/i, "");
 }
 
 /** True for a Google AI (Gemini API) URL that is NOT the OpenAI-compat endpoint. */

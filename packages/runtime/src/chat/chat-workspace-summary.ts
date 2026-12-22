@@ -16,6 +16,7 @@ import {
   type DesignOutputType,
   type DesignProjectFact
 } from "../design/design-project.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 /**
  * Structural marker of a Design tab project and its declared output type. The
@@ -55,7 +56,8 @@ const MAX_LISTED_ENTRIES = 20;
 
 export function chatWorkspaceSummaryHead(input: ChatWorkspaceSummaryHead): string[] {
   const linked = input.linkedProjectNames ?? [];
-  const library = input.libraryRoot?.replace(/[\\/]+$/, "");
+  const library =
+    input.libraryRoot === undefined ? undefined : trimTrailing(input.libraryRoot, "\\/");
   const libraryEntries = input.libraryEntries ?? [];
   const keptFiles = input.keptFiles ?? [];
   return [

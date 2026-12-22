@@ -18,6 +18,7 @@ import { gitDeadline } from "../../platform/learned-exec.js";
 import { hostGitLearned } from "../../tools/host-git.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { HARNESS_OWNED_DIRECTORIES } from "./path-boundary-policy.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 /** The package is CommonJS: its export is the factory, typed differently per module mode. */
 const newIgnore = ignoreModule as unknown as () => Ignore;
@@ -28,7 +29,7 @@ export const HARNESS_EXCLUDE_COMMENT = "# Mokun (generated local state)";
 export function excludeCoversDirectory(content: string, dir: string): boolean {
   return newIgnore()
     .add(content)
-    .ignores(`${dir.replace(/\/+$/, "")}/entry`);
+    .ignores(`${trimTrailing(dir, "/")}/entry`);
 }
 
 /** The block to append to `content`, or `undefined` when every directory is already covered. */

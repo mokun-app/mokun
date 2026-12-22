@@ -43,6 +43,7 @@ import {
   unknownErrorMessage
 } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 /**
  * Everything the SDK's OAuth flow needs to survive a restart. Token/client
@@ -86,7 +87,7 @@ const sanitizedFileStem = (serverId: string): string => serverId.replace(/[^a-zA
 export function canonicalMcpEndpoint(serverUrl: string): string {
   try {
     const url = new URL(serverUrl.trim());
-    return `${url.origin}${url.pathname.replace(/\/+$/, "")}${url.search}`;
+    return `${url.origin}${trimTrailing(url.pathname, "/")}${url.search}`;
   } catch (error) {
     noteSuppressedError("mcp-oauth-store.canonicalEndpoint", error, "probe");
     return serverUrl.trim();

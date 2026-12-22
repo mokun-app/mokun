@@ -5,7 +5,8 @@ import { unknownErrorMessage } from "../../../utils/unknown-error.js";
 import { resolveValidatedWriteTarget, type WriteTargetContext } from "../write-target.js";
 import { displayGrantedPath } from "./sandbox-roots.js";
 
-import { trimTrailing, truncate } from "../../../utils/text-utils.js";
+import { truncate } from "../../../utils/text-utils.js";
+import { trimEnds, trimTrailing } from "../../../utils/char-trim.js";
 export interface WebCollectPage {
   url: string;
   engine: "crawl4ai" | "web_fetch";
@@ -56,12 +57,8 @@ export function lowSignalShare(records: WebCollectRecord[]): number {
 export function slugFromUrl(url: string): string {
   try {
     const parsed = new URL(url);
-    const raw = `${parsed.hostname}${parsed.pathname}`.replace(/\/+$/, "") || parsed.hostname;
-    return raw
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 80);
+    const raw = trimTrailing(`${parsed.hostname}${parsed.pathname}`, "/") || parsed.hostname;
+    return trimEnds(raw.toLowerCase().replace(/[^a-z0-9]+/g, "-"), "-").slice(0, 80);
   } catch {
     return `collection-${Date.now()}`;
   }

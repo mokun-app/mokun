@@ -26,6 +26,7 @@ import {
 } from "../utils/global-provider-settings.js";
 import { getProviderConnectionInfo } from "./provider-factory.js";
 import { isLoopbackProviderUrl, providerServerRoot } from "./provider-url-utils.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 export type LocalServerStatus = "running" | "running-no-models" | "not-running";
 
@@ -139,10 +140,10 @@ function urlKey(url: string): string {
   try {
     const parsed = new URL(url);
     const host = parsed.hostname === "localhost" ? "127.0.0.1" : parsed.hostname;
-    return `${parsed.protocol}//${host}:${parsed.port}${parsed.pathname.replace(/\/+$/, "")}`;
+    return `${parsed.protocol}//${host}:${parsed.port}${trimTrailing(parsed.pathname, "/")}`;
   } catch (error) {
     noteSuppressedError("local-server-discovery.urlKey", error, "probe");
-    return url.trim().replace(/\/+$/, "").toLowerCase();
+    return trimTrailing(url.trim(), "/").toLowerCase();
   }
 }
 
@@ -366,7 +367,7 @@ export async function discoverLocalServers(
       const apiKey =
         members.find((member) => member.providerPointsHere && member.apiKey)?.apiKey ?? "";
       const listing = isProbeable(baseUrl)
-        ? parseListing(await getJson(fetchImpl, `${baseUrl.replace(/\/+$/, "")}/models`, apiKey))
+        ? parseListing(await getJson(fetchImpl, `${trimTrailing(baseUrl, "/")}/models`, apiKey))
         : NOT_RUNNING;
       const custom = customProviderFor(settings, key);
       const shared = {

@@ -7,6 +7,7 @@ import { openHarnessOwnedDir } from "../../workspace-write/harness-fs.js";
 import { writeFileAtomicAsync } from "../../../utils/atomic-write.js";
 import { isRecord } from "../../../utils/unknown-record.js";
 import { assertBesideArtifact } from "./artifact-resolve.js";
+import { trimEnds } from "../../../utils/char-trim.js";
 
 export type ArtifactQualityStatus = "pass" | "warn" | "fail" | "info";
 
@@ -181,13 +182,14 @@ export function inferArtifactTitle(rel: string, content: string, requested: unkn
 }
 
 export function artifactStateKey(rel: string): string {
-  const slug = rel
-    .replace(/^artifacts\//, "")
-    .replace(/\.[a-z0-9]+$/i, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
+  const slug = trimEnds(
+    rel
+      .replace(/^artifacts\//, "")
+      .replace(/\.[a-z0-9]+$/i, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-"),
+    "-"
+  ).slice(0, 80);
   return `mokun:${slug || "artifact"}:state`;
 }
 

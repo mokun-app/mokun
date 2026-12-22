@@ -10,7 +10,7 @@
  */
 
 import { isUnspacedScriptWord } from "./text-segmentation.js";
-import { trimTrailing } from "./text-utils.js";
+import { trimTrailing } from "./char-trim.js";
 
 /** Private-use brackets around a stash index; the input is scrubbed of them first. */
 const STASH_OPEN = "\uE000";

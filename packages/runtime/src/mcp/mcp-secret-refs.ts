@@ -17,6 +17,7 @@
 import { randomBytes } from "node:crypto";
 
 import { isCredentialEntryName, textHasSecret } from "../replay/redaction.js";
+import { trimEnds } from "../utils/char-trim.js";
 
 export interface McpSecretBearing {
   name: string;
@@ -57,11 +58,7 @@ export class McpSecretMissingError extends Error {
 }
 
 const slug = (text: string): string =>
-  text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40) || "x";
+  trimEnds(text.toLowerCase().replace(/[^a-z0-9]+/g, "-"), "-").slice(0, 40) || "x";
 
 export function mintMcpSecretId(serverName: string, entryKey: string): string {
   return `${slug(serverName)}.${slug(entryKey)}.${randomBytes(ID_RANDOM_BYTES).toString("hex")}`;

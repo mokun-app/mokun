@@ -19,7 +19,6 @@
  * nor a template (hosted APIs, vLLM, Ollama).
  */
 import { providerServerRoot } from "../provider/provider-url-utils.js";
-import { trimTrailing } from "../utils/text-utils.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { resolveEndpointDialect } from "../provider/request-context-identity.js";
 import type { ModelListingSource } from "./model-listing-facts.js";
@@ -34,6 +33,7 @@ import {
   type ProbeHeaders
 } from "./serving-metadata-probe.js";
 import { fetchTemplateReasoning } from "./template-reasoning-probe.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 export interface ReasoningCapability {
   /**

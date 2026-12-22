@@ -14,6 +14,7 @@ import { Parser, type Language, type Node } from "web-tree-sitter";
 import { loadGrammarLanguage } from "../symbols/language-parser.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { WORD_NODES, childNodes, dequote, isGlobOrBrace } from "./shell-dequote.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 export type ShellRole = "assign" | "name" | "arg" | "redirect" | "target" | "operator";
 
@@ -353,7 +354,7 @@ function visit(node: Node, b: Builder, connector: ShellConnector | null): void {
   if (COMPOUND.has(type)) {
     const first = childNodes(node).find((c) => c.isNamed && STATEMENTS.has(c.type));
     const end = first ? first.startIndex : node.endIndex;
-    const headEnd = b.source.slice(node.startIndex, end).replace(/[\s;]+$/, "").length;
+    const headEnd = trimTrailing(b.source.slice(node.startIndex, end), ";", true).length;
     const head = childNodes(node).filter((c) => c.endIndex <= end);
     pushUnit(
       b,

@@ -29,6 +29,19 @@ export default tseslint.config(
       "no-console": "off",
       "no-control-regex": "off",
       "no-empty": ["error", { allowEmptyCatch: false }],
+      "no-restricted-syntax": [
+        "error",
+        {
+          // A pattern that is one repeated character or class before `$` (`/\/+$/`,
+          // `/[.\s]+$/`), alone or after `^…+|` (`/^-+|-+$/g`), restarts at every
+          // character of a run that does not end the text and scans the run again:
+          // quadratic on outside text.
+          selector:
+            "Literal[regex.pattern=/^(?:\\^(?:\\\\.|\\[[^\\]]*\\]|[^\\\\[(^|])[+*]\\|)?(?:\\\\.|\\[[^\\]]*\\]|[^\\\\[(^|])[+*]\\$$/]",
+          message:
+            "A trailing-run regex rescans the run from each of its characters. Use trimTrailing() / trimEnds() (runtime utils/char-trim, Tauri domain/char-trim) or trimEnd()."
+        }
+      ],
       "@typescript-eslint/no-explicit-any": "off",
       "@typescript-eslint/no-unused-vars": [
         "error",

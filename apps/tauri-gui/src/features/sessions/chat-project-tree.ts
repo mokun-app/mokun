@@ -18,6 +18,7 @@ import {
   type SessionSummary
 } from "../../application/session-store.js";
 import { SHARED_CHAT_PROJECT_ID } from "../../domain/new-chat-target.js";
+import { trimTrailing } from "../../domain/char-trim.js";
 
 /**
  * Projects shown before "Show more": about five collapsed rows fit under the
@@ -51,7 +52,7 @@ function text(value: unknown): string | undefined {
 
 /** A folder path in one spelling, so a row and a project index agree on it. */
 function normalizedRoot(path: string): string {
-  return path.replace(/\\/g, "/").replace(/\/+$/, "");
+  return trimTrailing(path.replace(/\\/g, "/"), "/");
 }
 
 /**

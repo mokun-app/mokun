@@ -12,6 +12,7 @@ import {
 import { workspacePathKey } from "../../domain/workspace-path.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { isInContextEntry, libraryOriginOf, type LibraryEntry } from "../library/library-model.js";
+import { trimTrailing } from "../../domain/char-trim.js";
 
 /** How many recent files the overview names before "All N". @provenance design (Swift `recentFilesShown`) */
 export const RECENT_FILES_SHOWN = 4;
@@ -59,7 +60,7 @@ export function glanceHasContext(glance: ProjectGlance): boolean {
 
 /** `path` with the home directory written as `~`, whatever its separators or (Windows) case. */
 export function abbreviateHome(path: string, home: string): string {
-  const base = home.replace(/[\\/]+$/, "");
+  const base = trimTrailing(home, "\\/");
   if (!base) return path;
   const plain = path.replace(/^\\\\\?\\(?!UNC\\)/i, "");
   const rest = plain.slice(base.length);

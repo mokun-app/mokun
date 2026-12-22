@@ -5,6 +5,7 @@ import {
   overlapsDeferredExecution,
   resolveDeferredExecutionPaths
 } from "../tools/shell-sandbox/cache-paths.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 /**
  * Folder prefix offered as "always allow" for an out-of-workspace write. A file
@@ -26,7 +27,7 @@ export function pathPrefixForRemembering(
   const lastSlash = normalized.lastIndexOf("/");
   if (lastSlash <= 0) return normalized;
   const folder = normalized.slice(0, lastSlash);
-  const homeDir = home.replace(/\\/g, "/").replace(/\/+$/, "");
+  const homeDir = trimTrailing(home.replace(/\\/g, "/"), "/");
   const coversHome = homeDir === folder || homeDir.startsWith(`${folder}/`);
   if (coversHome) return normalized;
   const underHome = folder.startsWith(`${homeDir}/`) ? folder.slice(homeDir.length + 1) : "";

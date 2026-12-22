@@ -15,6 +15,7 @@ import { gitDeadline } from "../platform/learned-exec.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { hostGitLearned } from "./host-git.js";
 import { DEFAULT_SCAN_IGNORED_DIRS } from "./workspace-scan-utils.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 /**
  * Directory basenames that must never be recursively watched.
@@ -106,7 +107,7 @@ function ignoredDirectoriesOf(entries: string[]): IgnoredDirectories {
   sorted.forEach((entry, index) => {
     if (!entry.endsWith("/")) return;
     if (sorted[index + 1]?.startsWith(entry)) return;
-    directories.add(entry.replace(/\/+$/, ""));
+    directories.add(trimTrailing(entry, "/"));
   });
   return directories;
 }

@@ -12,6 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { LeaveGuard } from "../application/leave-guard.js";
 import type { ChatProjectSummary } from "../application/session-store.js";
 import { LazyWorkspaceEditor } from "./lazy-panes.js";
+import { trimTrailing } from "../domain/char-trim.js";
 
 type EditorProps = ComponentProps<typeof LazyWorkspaceEditor>;
 
@@ -34,7 +35,7 @@ function projectOf(
 ): Pick<ChatProjectSummary, "name" | "workspaceRoot"> | null {
   let best: Pick<ChatProjectSummary, "name" | "workspaceRoot"> | null = null;
   for (const project of projects) {
-    const base = project.workspaceRoot?.replace(/\/+$/, "");
+    const base = project.workspaceRoot && trimTrailing(project.workspaceRoot, "/");
     if (!base || (root !== base && !root.startsWith(`${base}/`))) continue;
     if (!best || base.length > (best.workspaceRoot?.length ?? 0)) best = project;
   }

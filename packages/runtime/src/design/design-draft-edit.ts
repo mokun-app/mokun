@@ -14,6 +14,7 @@ import { parseJsonLenient } from "../tools/json-repair.js";
 import { replaceLiteral } from "../utils/literal-string.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { repairPartialHtml } from "./design-draft-html.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 /** One edit as far as it has streamed. */
 export interface StreamedEdit {
@@ -73,7 +74,7 @@ export function streamedEditsOf(
 
 /** The arguments without an escape the stream has started but not finished (a lone trailing backslash). */
 function withoutDanglingEscape(rawArgs: string): string {
-  const trailing = /\\+$/.exec(rawArgs)?.[0].length ?? 0;
+  const trailing = rawArgs.length - trimTrailing(rawArgs, "\\").length;
   return trailing % 2 === 1 ? rawArgs.slice(0, -1) : rawArgs;
 }
 

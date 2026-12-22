@@ -7,10 +7,11 @@
 import type { ProjectHomeSection } from "../../application/project-home.js";
 import type { ChatProjectSummary } from "../../application/session-store.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { trimTrailing } from "../../domain/char-trim.js";
 
 /** A folder path in one spelling, so a chat's root and a project's agree on it. */
 function sameRoot(a: string, b: string): boolean {
-  const norm = (path: string): string => path.replace(/\\/g, "/").replace(/\/+$/, "");
+  const norm = (path: string): string => trimTrailing(path.replace(/\\/g, "/"), "/");
   return norm(a) === norm(b);
 }
 

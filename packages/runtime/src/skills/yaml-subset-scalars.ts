@@ -1,3 +1,5 @@
+import { trimTrailing } from "../utils/char-trim.js";
+
 /**
  * Quoted-scalar helpers for the YAML subset (`yaml-subset.ts`).
  */
@@ -60,8 +62,7 @@ export function unescapeDoubleQuoted(text: string): string {
 }
 
 function endsWithEscapedBreak(line: string): boolean {
-  const m = /\\+$/.exec(line);
-  return Boolean(m && m[0].length % 2 === 1);
+  return (line.length - trimTrailing(line, "\\").length) % 2 === 1;
 }
 
 /**
@@ -72,14 +73,14 @@ function endsWithEscapedBreak(line: string): boolean {
 export function foldQuotedLines(inner: string, doubleQuoted: boolean): string {
   if (!inner.includes("\n")) return inner;
   const lines = inner.split("\n");
-  let out = lines[0]!.replace(/[ \t]+$/, "");
+  let out = trimTrailing(lines[0]!, " \t");
   let pendingBlank = 0;
   let joinTight = doubleQuoted && endsWithEscapedBreak(lines[0]!);
   if (joinTight) out = out.slice(0, -1);
   for (let i = 1; i < lines.length; i++) {
     const isLast = i === lines.length - 1;
     let line = lines[i]!.replace(/^[ \t]+/, "");
-    if (!isLast) line = line.replace(/[ \t]+$/, "");
+    if (!isLast) line = trimTrailing(line, " \t");
     if (line === "" && !isLast) {
       pendingBlank++;
       continue;

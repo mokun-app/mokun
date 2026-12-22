@@ -5,6 +5,7 @@ import { getGlobalConfigDirFromEnv } from "@mokun/core";
 import { HOST_ONLY_ENV_KEYS, isCredentialEnvKey } from "../platform/host-only-env.js";
 import { hostSpawnCwd } from "../platform/host-spawn-cwd.js";
 import { envValue } from "../platform/user-tool-env.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 const BASE_ENV_ALLOWLIST = new Set([
   "PATH",
@@ -212,7 +213,7 @@ export function buildRichPath(
 
   // Windows paths ignore case and a trailing separator; POSIX entries compare verbatim.
   const identity = (entry: string): string =>
-    win ? entry.replace(/[\\/]+$/, "").toLowerCase() : entry;
+    win ? trimTrailing(entry, "\\/").toLowerCase() : entry;
   const seen = new Set<string>();
   return parts
     .filter((entry) => entry && !seen.has(identity(entry)) && seen.add(identity(entry)))

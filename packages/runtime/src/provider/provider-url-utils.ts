@@ -1,9 +1,10 @@
 /** Strip `/v1` suffixes so llama-server native routes (`/props`, `/slots`) resolve. */
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isLocalProvider } from "./provider-types.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 export function providerServerRoot(baseUrl: string): string {
-  return baseUrl.replace(/\/v\d+\/?$/i, "").replace(/\/+$/, "");
+  return trimTrailing(baseUrl.replace(/\/v\d+\/?$/i, ""), "/");
 }
 
 /**

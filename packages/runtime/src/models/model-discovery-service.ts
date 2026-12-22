@@ -32,6 +32,7 @@ import {
 import type { FetchLike } from "./serving-metadata-probe.js";
 import type { ModelCatalog } from "./types.js";
 import { fetchLmStudioServingCatalog } from "./lmstudio-native-listing.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 type CatalogGateway = Pick<ProviderGateway, "listModels"> &
   Partial<
@@ -240,10 +241,10 @@ export class ModelDiscoveryService {
    * TTL: what the serving probes read instead of fetching `/models` again.
    */
   listingFor(baseUrl: string): readonly ListingRow[] | undefined {
-    const wanted = baseUrl.replace(/\/+$/, "");
+    const wanted = trimTrailing(baseUrl, "/");
     const now = this.now();
     for (const [provider, entry] of this.loaded()) {
-      if (entry.fetchedAt === null || entry.baseUrl.replace(/\/+$/, "") !== wanted) continue;
+      if (entry.fetchedAt === null || trimTrailing(entry.baseUrl, "/") !== wanted) continue;
       if (now - entry.fetchedAt < catalogTtlMs(provider, entry.baseUrl)) {
         return entry.models;
       }

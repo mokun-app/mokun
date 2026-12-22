@@ -13,6 +13,7 @@ import { ReplayRedactor } from "../replay/redaction.js";
 import { escapeRegExp } from "../utils/literal-string.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { TimelineGroup } from "./log-timeline.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 const CREDENTIAL_HEADER =
   /\b((?:proxy-)?authorization|(?:set-)?cookie|x-api-key)(["']?\s*[:=]\s*["']?)(?!<SECRET_)[^\r\n"]+/gi;
@@ -28,7 +29,7 @@ export interface DiagnosticRedactionOptions {
 
 /** The home folder as it appears raw and JSON-escaped, longest spelling first. */
 function homeDirSpellings(homeDir: string): string[] {
-  const trimmed = homeDir.replace(/[\\/]+$/, "");
+  const trimmed = trimTrailing(homeDir, "\\/");
   if (trimmed === "") return [];
   return [...new Set([trimmed.replace(/\\/g, "\\\\"), trimmed])];
 }
@@ -126,7 +127,7 @@ function isPlainChoice(value: string): boolean {
 /** One `key=value` field of a log line: numbers and flags as they are, choices if short, else omitted. */
 function projectField(key: string, rawValue: string): string | null {
   if (!FIELD_KEY.test(key) || SECRET_KEY.test(key)) return null;
-  const value = rawValue.startsWith('"') ? "" : rawValue.replace(/[,;.]+$/, "");
+  const value = rawValue.startsWith('"') ? "" : trimTrailing(rawValue, ",;.");
   if (NUMBER.test(value) || value === "true" || value === "false") return `${key}=${value}`;
   if (CHOICE_KEYS.has(key) && isPlainChoice(value)) return `${key}=${value}`;
   if (MODEL_KEYS.has(key) && MODEL_ID.test(value)) return `${key}=${value}`;

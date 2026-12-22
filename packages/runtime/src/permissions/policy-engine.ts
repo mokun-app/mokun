@@ -5,6 +5,7 @@ import {
   type ParsedPermissionRule,
   type PermissionCallFacts
 } from "./permission-rules.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 /**
  * Static risk of a tool call: low runs, medium asks. Hard denials are not a
@@ -72,7 +73,7 @@ const PRECEDENCE: Record<PolicyDecision, number> = { deny: 3, ask: 2, allow: 1 }
 
 /** `/a/b` covers `/a/b` and `/a/b/…`, never `/a/bc` and never `/a/b/../c`. */
 function pathWithinPrefix(candidate: string, prefix: string): boolean {
-  const normalizedPrefix = posix.normalize(prefix.replace(/\\/g, "/")).replace(/\/+$/, "");
+  const normalizedPrefix = trimTrailing(posix.normalize(prefix.replace(/\\/g, "/")), "/");
   const normalized = posix.normalize(candidate.replace(/\\/g, "/"));
   return normalized === normalizedPrefix || normalized.startsWith(`${normalizedPrefix}/`);
 }

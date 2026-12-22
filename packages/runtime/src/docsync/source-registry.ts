@@ -2,6 +2,7 @@ import { readHarnessOwnedText } from "../tools/workspace-write/harness-fs.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { DocSource } from "./types.js";
 import { isSafeDocSegment } from "./version-utils.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 const SOURCES: DocSource[] = [
   {
@@ -88,7 +89,7 @@ export function loadUserDocSources(workspaceRoot: string): DocSource[] {
       if (!entry || typeof entry !== "object") continue;
       const raw = entry as Record<string, unknown>;
       const tech = typeof raw.tech === "string" ? raw.tech.trim().toLowerCase() : "";
-      const baseUrl = typeof raw.baseUrl === "string" ? raw.baseUrl.trim().replace(/\/+$/, "") : "";
+      const baseUrl = typeof raw.baseUrl === "string" ? trimTrailing(raw.baseUrl.trim(), "/") : "";
       if (!isSafeDocSegment(tech) || !/^https:\/\//i.test(baseUrl)) {
         skipped("source", tech || "(no tech)");
         continue;

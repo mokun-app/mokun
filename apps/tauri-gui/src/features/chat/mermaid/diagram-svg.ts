@@ -9,6 +9,7 @@
  */
 
 import type { Size } from "./diagram-layout.js";
+import { trimEnds } from "../../../domain/char-trim.js";
 
 const ROOT_TAG = /<svg\b(?:"[^"]*"|'[^']*'|[^'">])*>/i;
 const SIZING_ATTRS = /\s(?:width|height|style)\s*=\s*(?:"[^"]*"|'[^']*')/gi;
@@ -49,10 +50,7 @@ export function naturalSize(svg: string): Size | null {
 /** The root's inline style without its box declarations; empty when nothing is left. */
 function keptStyle(tag: string): string {
   const style = attribute(tag, "style") ?? "";
-  return style
-    .replace(BOX_DECLARATION, "")
-    .replace(/^[\s;]+|[\s;]+$/g, "")
-    .replace(/"/g, "&quot;");
+  return trimEnds(style.replace(BOX_DECLARATION, ""), ";", true).replace(/"/g, "&quot;");
 }
 
 function rewriteRoot(svg: string, extra: string, boxStyle = ""): string {

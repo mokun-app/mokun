@@ -10,6 +10,7 @@ import type { BrowserStepCardView } from "../../domain/presentation-browser-step
 import { railRowFacts } from "../../domain/rail-row-facts.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { isBrowserCardStep, isRunning, type BeatProjection, type RailChip } from "./rail-beats.js";
+import { trimTrailing } from "../../domain/char-trim.js";
 
 export interface ChipView {
   /** First step id: stable while the chip grows or its fold changes. */
@@ -79,7 +80,7 @@ export function beatViews(
 export function runningLabel(step: ChatStepView): string {
   const title = step.title.trim();
   if (title.endsWith("…") || title.endsWith("...")) return title;
-  return title ? `${title.replace(/\.*$/, "")}…` : uiText("chat.turn.working");
+  return title ? `${trimTrailing(title, ".")}…` : uiText("chat.turn.working");
 }
 
 /** The words a chip prints besides its targets: what it did, in the running form while a step runs. */

@@ -15,6 +15,7 @@ import {
   type YamlNode
 } from "./yaml-subset.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 /** `---` fence; tolerates a UTF-8 BOM, CRLF, trailing blanks, and an empty block. */
 const FRONTMATTER_RE = /^\uFEFF?---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/;
@@ -56,7 +57,7 @@ export function parseFrontmatterDocument(raw: string): {
 /** Top-level scalar as the flat projection spells it (source text; booleans lowercased). */
 function projectScalar(node: YamlNode): string | undefined {
   if (node.kind !== "scalar") return undefined;
-  if (node.style === "literal" || node.style === "folded") return node.value.replace(/\n+$/, "");
+  if (node.style === "literal" || node.style === "folded") return trimTrailing(node.value, "\n");
   if (node.style !== "plain") return node.value;
   const resolved = resolvePlainScalar(node.value);
   if (resolved === null) return undefined;
@@ -150,10 +151,7 @@ export function splitAllowedTools(raw: string): string[] {
  * `[Bash` that matches no tool would silently leave Bash enabled (fail closed).
  */
 function cleanToolEntry(raw: string): string {
-  return raw
-    .trim()
-    .replace(/^\[+/, "")
-    .replace(/\]+$/, "")
+  return trimTrailing(raw.trim().replace(/^\[+/, ""), "]")
     .trim()
     .replace(/^["']|["']$/g, "")
     .trim();

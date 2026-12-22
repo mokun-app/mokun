@@ -34,6 +34,7 @@ import {
   browserTakesScreenshot,
   isExternalPageUrl
 } from "./browser-call-facts.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 /** The user's unsandboxed terminal carries whatever they ran or pasted there: never trusted text, and its content must not reach a network sink unasked. */
 const USER_TERMINAL_READ_TOOL = "read_terminal";
@@ -142,7 +143,8 @@ function pathSegments(filePath: string): string[] {
  */
 export function isDependencyTreePath(filePath: string, workspaceRoot?: string): boolean {
   const normalized = filePath.replace(/\\/g, "/");
-  const root = workspaceRoot?.replace(/\\/g, "/").replace(/\/+$/, "");
+  const root =
+    workspaceRoot === undefined ? undefined : trimTrailing(workspaceRoot.replace(/\\/g, "/"), "/");
   const segments = pathSegments(normalized);
   const hasParentStep = segments.includes("..");
   let below: string[] | undefined;

@@ -11,6 +11,7 @@
  */
 
 import { defaultStorage, readJson, removeKey, writeJson, type StorageLike } from "./storage.js";
+import { trimTrailing } from "../domain/char-trim.js";
 
 export interface WorkspaceState {
   root: string;
@@ -28,7 +29,7 @@ const CODE_STORAGE_KEY = "mokun.codeWorkspace";
 
 /** Last path segment for both separators; falls back to the full path. */
 export function workspaceNameFromPath(path: string): string {
-  const trimmed = path.replace(/[\\/]+$/, "");
+  const trimmed = trimTrailing(path, "\\/");
   const segment = trimmed.split(/[\\/]/).pop() ?? "";
   return segment.length > 0 ? segment : trimmed.length > 0 ? trimmed : path;
 }

@@ -1,15 +1,18 @@
+import { trimEnds, trimTrailing } from "../utils/char-trim.js";
+
 /** The ASCII slug of a name, empty when it has no ASCII letter or digit. */
 export function slugBase(name: string): string {
-  return (
-    name
-      .normalize("NFKD")
-      // Decomposed accents are marks, not word breaks: "é" keeps its "e" in the word.
-      .replace(/\p{M}+/gu, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 60)
-      .replace(/-+$/, "")
+  return trimTrailing(
+    trimEnds(
+      name
+        .normalize("NFKD")
+        // Decomposed accents are marks, not word breaks: "é" keeps its "e" in the word.
+        .replace(/\p{M}+/gu, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-"),
+      "-"
+    ).slice(0, 60),
+    "-"
   );
 }
 

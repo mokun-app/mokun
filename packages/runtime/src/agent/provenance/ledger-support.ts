@@ -6,7 +6,7 @@
 import { normalizeWorkspaceRelPath } from "../../tools/workspace-scan-utils.js";
 import { extractEgressUrls } from "./egress-destination-policy.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { trimTrailing } from "../../utils/text-utils.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 /** Where a stored untrusted result came from: the tool that returned it and the one page it fetched, when the call named exactly one. */
 export interface ResultOrigin {

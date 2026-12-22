@@ -19,6 +19,7 @@ import {
   type GrantPathContext
 } from "./sandbox-roots.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
+import { trimTrailing } from "../../../utils/char-trim.js";
 
 export interface RequestedAnalysisInput {
   ref: string;
@@ -124,7 +125,7 @@ export function resolveAnalysisInputs(
       return { ok: false, error: `run_analysis: input file not found: ${file}` };
     }
     if (!anchor && statSync(absPath).isDirectory()) {
-      const folder = file.replace(/[\\/]+$/, "");
+      const folder = trimTrailing(file, "\\/");
       const names = folderEntries(absPath);
       if (names.length === 0) {
         return {

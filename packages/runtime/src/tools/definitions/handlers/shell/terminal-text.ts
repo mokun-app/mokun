@@ -14,6 +14,7 @@ import {
   type BoundedShellOutput,
   type ShellOutputWindowRead
 } from "./shell-output-window.js";
+import { trimTrailing } from "../../../../utils/char-trim.js";
 
 /** One complete escape sequence at the start of a string. */
 const SEQUENCE_AT_START_RE =
@@ -95,7 +96,7 @@ class LineBuffer {
 
   /** The line as drawn; blanks after the last character carry nothing. */
   take(): string {
-    const line = this.cells.join("").replace(/ +$/, "");
+    const line = trimTrailing(this.cells.join(""), " ");
     this.cells = [];
     this.col = 0;
     return line;

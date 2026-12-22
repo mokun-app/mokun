@@ -23,7 +23,6 @@
   },
   "humanTextCuts": {
     "packages/runtime/src/agent/airlock/default-dual-channel.ts": 1,
-    "packages/runtime/src/design/design-system-library.ts": 1,
     "packages/runtime/src/design/motion-sound/abc.ts": 1,
     "packages/runtime/src/design/native-components/swift-expr.ts": 1,
     "packages/runtime/src/tools/artifact-video.ts": 1,

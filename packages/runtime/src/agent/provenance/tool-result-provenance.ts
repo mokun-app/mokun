@@ -2,9 +2,9 @@ import { createHash } from "node:crypto";
 
 import type { ProvenanceClass, ToolResultProvenance } from "./types.js";
 import { latinEquivalentLength } from "../../utils/text-segmentation.js";
-import { trimTrailing } from "../../utils/text-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { resultCarriesForeignText } from "./result-origin.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 /**
  * Shingle window and stride, in units: a character fills as many units as it

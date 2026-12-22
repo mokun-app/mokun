@@ -26,6 +26,7 @@ import { uiText } from "../../i18n/ui-text.js";
 import type { SyntaxRun } from "../editor/editor-highlight.js";
 import type { ThemeMode } from "../../ui/theme/tokens.js";
 import { CODE_LINE_HEIGHT_RATIO } from "./markdown-prose-metrics.js";
+import { trimEnds } from "../../domain/char-trim.js";
 
 /**
  * Syntax runs for the block, loaded lazily (the parser packs are code-split);
@@ -75,7 +76,7 @@ export function MarkdownCodeBlock({
   const [copied, flashCopied] = useTransientFlag();
   const runs = useSyntaxRuns(source, language, mode, !wrapCodeBlocks);
   const copy = (): void => {
-    void navigator.clipboard?.writeText(source.replace(/^\n+|\n+$/g, "")).catch(() => undefined);
+    void navigator.clipboard?.writeText(trimEnds(source, "\n")).catch(() => undefined);
     flashCopied();
   };
   return (

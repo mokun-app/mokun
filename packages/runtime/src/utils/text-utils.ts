@@ -60,18 +60,6 @@ export function truncateTrimmed(text: string, maxLen: number): string {
 }
 
 /**
- * `text` without its trailing run of characters from `chars` (one UTF-16 unit
- * each). For text from outside: `/[.,;]+$/` rescans a run that does not end the
- * text from each of its characters, so a page with 50,000 commas blocks the
- * event loop for a second. White space has `trimEnd()`.
- */
-export function trimTrailing(text: string, chars: string): string {
-  let end = text.length;
-  while (end > 0 && chars.includes(text[end - 1]!)) end--;
-  return text.slice(0, end);
-}
-
-/**
  * `text` without its spans from a match of `open` to the next match of `close`
  * (both global); a span that never closes stays. `/open[\s\S]*?close/g` scans to
  * the end once per unclosed opening; here the first missing `close` ends the search.

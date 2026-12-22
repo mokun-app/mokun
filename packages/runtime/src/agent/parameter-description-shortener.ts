@@ -123,7 +123,7 @@ function withoutAsides(text: string): string {
       const close = text.indexOf(")", i);
       const inner = close > i ? text.slice(i + 1, close) : "";
       if (close > i && !inner.includes("(") && !/\b(?:e\.g|i\.e)\./.test(inner)) {
-        out = out.replace(/\s+$/, "");
+        out = out.trimEnd();
         i = close;
         continue;
       }

@@ -7,6 +7,7 @@
 
 import { AGENT_HANDLE_PATTERN } from "./agent-editor.js";
 import type { AgentView } from "./agents.js";
+import { trimEnds } from "./char-trim.js";
 
 export interface AgentRunLink {
   /** The agent's handle. */
@@ -52,7 +53,7 @@ export function parseAgentRunLink(raw: string): AgentRunLink | null {
     return null;
   }
   if (url.protocol !== "mokun:" || url.hostname.toLowerCase() !== "agent") return null;
-  if (url.pathname.replace(/^\/+|\/+$/g, "").toLowerCase() !== "run") return null;
+  if (trimEnds(url.pathname, "/").toLowerCase() !== "run") return null;
   const query = new URLSearchParams(url.search.replace(/\+/g, "%2B"));
   const name = query.get("name")?.trim() ?? "";
   if (!AGENT_HANDLE_PATTERN.test(name)) return null;

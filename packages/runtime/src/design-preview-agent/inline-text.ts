@@ -211,7 +211,7 @@ export class InlineText {
     nodes.forEach((node, index) => {
       const data = node.data;
       const lead = /^\s*/.exec(data)![0];
-      const trail = /\s*$/.exec(data)![0];
+      const trail = data.slice(data.trimEnd().length);
       node.data = lead + runs[index]!.trim() + trail;
     });
     if (edited.typing) this.caretToEnd(el);

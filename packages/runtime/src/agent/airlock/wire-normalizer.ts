@@ -14,6 +14,7 @@ import { stripIntentField } from "../intent-field.js";
 import { leakedCallMarkupNotes } from "./leaked-call-markup.js";
 import { truncatedQuoteNotes } from "./truncated-quote.js";
 import { isRecord } from "../../utils/unknown-record.js";
+import { trimEnds } from "../../utils/char-trim.js";
 
 export interface WireNormalizationResult {
   value: Record<string, unknown>;
@@ -238,7 +239,7 @@ function repairGluedKeys(
     if (!match || !name || !(name in properties)) continue;
     notes.push(`${MANGLED_KEY_NOTE}${pointer}${name}`);
     const current: Record<string, unknown> = out ?? { ...value };
-    const glued = (match[2] ?? "").replace(/^["'\s]+|["'\s]+$/g, "");
+    const glued = trimEnds(match[2] ?? "", "\"'", true);
     const nameSchema = properties[name];
     const nameTakesText =
       isRecord(nameSchema) && nameSchema.type === "string" && !(name in current);

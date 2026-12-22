@@ -20,6 +20,7 @@ import path from "node:path";
 import { isAtomicTempSibling } from "../../utils/atomic-write.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { resolveMokunStateProtection } from "./cache-paths.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 type SrtModule = typeof import("@anthropic-ai/sandbox-runtime");
 
@@ -31,10 +32,7 @@ export type ProfileExclusionModules = Pick<
 type SrtWinSpawn = { exe: string; prependArgs: readonly string[] };
 
 function normalized(target: string): string {
-  return path.win32
-    .normalize(target)
-    .replace(/[\\/]+$/, "")
-    .toLowerCase();
+  return trimTrailing(path.win32.normalize(target), "\\/").toLowerCase();
 }
 
 function contains(outer: string, inner: string): boolean {

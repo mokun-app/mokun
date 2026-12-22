@@ -18,6 +18,7 @@ import {
   tokenizeSegment
 } from "../../tools/shell-command-segments.js";
 import { downloadedPathsFromToolResult } from "./shell-retrieval.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 /** `git clone` options that take the next token as their value. */
 const CLONE_VALUE_FLAGS = new Set([
@@ -43,7 +44,7 @@ const CLONE_VALUE_FLAGS = new Set([
 
 /** The directory a clone creates when none is named: the last path part of the repository, minus `.git`. */
 function defaultCloneDirectory(repository: string): string {
-  const tail = repository.replace(/\/+$/, "").split(/[/:]/).pop() ?? "";
+  const tail = trimTrailing(repository, "/").split(/[/:]/).pop() ?? "";
   return tail.replace(/\.git$/, "");
 }
 

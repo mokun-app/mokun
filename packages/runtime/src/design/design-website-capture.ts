@@ -20,6 +20,7 @@ import { isInertSvgLogo } from "./design-svg-logo.js";
 import { PAGE_SCRIPT, type RawPageCapture } from "./design-website-page-script.js";
 import { summarizeCapture, type WebsiteTokens } from "./design-website-tokens.js";
 import { truncate } from "../utils/text-utils.js";
+import { trimEnds } from "../utils/char-trim.js";
 
 /**
  * A live website as a read-only design source: one page and the stylesheets
@@ -104,12 +105,13 @@ interface StagedFile {
 
 export const websiteSlug = (url: URL): string => {
   const host =
-    url.hostname
-      .toLowerCase()
-      .replace(/^www\./, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 40) || "site";
+    trimEnds(
+      url.hostname
+        .toLowerCase()
+        .replace(/^www\./, "")
+        .replace(/[^a-z0-9]+/g, "-"),
+      "-"
+    ).slice(0, 40) || "site";
   const key = `${url.origin}${url.pathname}${url.search}`.toLowerCase();
   return `${host}-${createHash("sha1").update(key).digest("hex").slice(0, 8)}`;
 };

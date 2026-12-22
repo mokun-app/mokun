@@ -8,7 +8,7 @@ import { dialectFromChatTemplate } from "../agent/dialect/dialect-registry.js";
 import type { Dialect } from "../agent/dialect/dialect-types.js";
 import { credibleTokens } from "./serving-metadata-probe.js";
 import { asNonEmptyString, asRecord } from "../utils/unknown-record.js";
-import { trimTrailing } from "../utils/text-utils.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 export const SERVING_DISCOVERY_SOURCES = [
   "lmstudio",

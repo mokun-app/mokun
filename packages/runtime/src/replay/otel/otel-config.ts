@@ -17,6 +17,7 @@
  */
 
 import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 export interface OtelExportConfig {
   tracesUrl: string | null;
@@ -85,7 +86,7 @@ function signalUrl(
   if (!base) return null;
   const root = httpUrl(base);
   if (!root) return null;
-  return `${root.replace(/\/+$/, "")}/v1/${signal.toLowerCase()}`;
+  return `${trimTrailing(root, "/")}/v1/${signal.toLowerCase()}`;
 }
 
 export function resolveOtelExportConfig(env: Env = process.env): OtelExportConfig | null {

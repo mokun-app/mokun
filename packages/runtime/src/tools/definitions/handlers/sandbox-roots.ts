@@ -31,6 +31,7 @@ import { validateSandbox } from "../../workspace-write/guards.js";
 import { canonicalizeFsPath, relativeInside } from "../../workspace-write/path-identity.js";
 import type { ReadOnlyDocument } from "../../shell-sandbox/types.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
+import { trimTrailing } from "../../../utils/char-trim.js";
 
 export const WORKSPACE_GRANT_ORIGINS = [
   "working-folder",
@@ -83,7 +84,7 @@ function grantId(origin: WorkspaceGrantOrigin, grantPath: string): string {
 
 function cleanPath(raw: string): string {
   const plain = stripWindowsVerbatimPrefix(raw.trim());
-  return path.resolve(plain).replace(/[\\/]+$/, "") || path.resolve(plain);
+  return trimTrailing(path.resolve(plain), "\\/") || path.resolve(plain);
 }
 
 export function makeWorkspaceGrant(

@@ -7,6 +7,7 @@ import { loadRequiredLanguageParsers } from "../../symbols/language-parser.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { asRecord } from "../../utils/unknown-record.js";
 import { tokenKind } from "../design-tokens.js";
+import { trimEnds } from "../../utils/char-trim.js";
 
 /**
  * The token values a web client declares, for deciding whether a native client
@@ -113,12 +114,13 @@ export const memberKey = (name: string): string =>
     .toLowerCase();
 
 export const kebab = (name: string): string =>
-  name
-    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
-    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2")
-    .replace(/[^A-Za-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .toLowerCase();
+  trimEnds(
+    name
+      .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+      .replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2")
+      .replace(/[^A-Za-z0-9]+/g, "-"),
+    "-"
+  ).toLowerCase();
 
 /** The tokens of a list-shaped `tokens.json` (`code-components/tokens.ts`): each value, per theme when it has any. */
 export function webTokensFromJson(json: Record<string, unknown> | null): WebToken[] {

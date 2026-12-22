@@ -8,6 +8,7 @@
 
 import { isRecord } from "./is-record.js";
 import { ancestorsOf } from "./workspace-path.js";
+import { trimTrailing } from "./char-trim.js";
 
 export type FolderChangeKind = "created" | "modified" | "deleted";
 
@@ -93,6 +94,6 @@ export function freshChangePath(
 
 /** Last segment of the folder's path (either separator), or the path itself. */
 export function folderDisplayName(root: string): string {
-  const trimmed = root.replace(/[\\/]+$/, "");
+  const trimmed = trimTrailing(root, "\\/");
   return trimmed.split(/[\\/]/).pop() || trimmed || root;
 }

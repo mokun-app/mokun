@@ -6,6 +6,7 @@
  */
 
 import { listInspectorShellTasks, shellTaskRoots } from "./inspector-shell-tasks.js";
+import { trimEnds } from "../utils/char-trim.js";
 
 export interface BackgroundTaskWire {
   id: string;
@@ -29,11 +30,7 @@ const FALLBACK_TITLE = "command";
 export function backgroundTaskTitle(command: string): string {
   const words = command.trim().split(/\s+/u);
   const program = words.find((word) => !/^[A-Za-z_][A-Za-z0-9_]*=/u.test(word)) ?? "";
-  const name =
-    program
-      .replace(/^["']+|["']+$/gu, "")
-      .split(/[\\/]/u)
-      .pop() ?? "";
+  const name = trimEnds(program, "\"'").split(/[\\/]/u).pop() ?? "";
   return /[\p{L}\p{N}]/u.test(name) ? name : FALLBACK_TITLE;
 }
 

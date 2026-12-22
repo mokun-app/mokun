@@ -8,6 +8,7 @@ import {
 } from "../steering-render.js";
 import type { ServingClass } from "../task-harness-types.js";
 import { isMatchingRecoveryPath } from "./anchor-recovery-policy.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 export type RecoveryModeKind =
   | "explore_exhausted"
@@ -239,7 +240,7 @@ export function renderSteerTraceFromMode(mode: RecoveryModeState, _toolName: str
  * `fromHere` is a remedy description, not a refusal paragraph.
  */
 export function renderSteerTraceFromRemedy(fromHere: string): string {
-  const next = fromHere.trim().replace(/\.+$/, "") || "switch tool or strategy";
+  const next = trimTrailing(fromHere.trim(), ".") || "switch tool or strategy";
   return `[STEER] This call ran. From here: ${next}.`;
 }
 

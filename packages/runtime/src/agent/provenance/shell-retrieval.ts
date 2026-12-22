@@ -17,6 +17,7 @@ import { SHELL_WRITE_TOOLS } from "../../tools/tool-effects.js";
 import { extractUrlsAndDomains } from "./tool-result-provenance.js";
 import { textNamesHost } from "./user-named-hosts.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 /** Commands that execute what they are given — never part of a plain retrieval line. */
 const CODE_RUNNERS = new Set([
@@ -235,7 +236,7 @@ function urlBasename(url: string): string | null {
 }
 
 function joinDir(dir: string | undefined, name: string): string {
-  return dir ? `${dir.replace(/\/+$/, "")}/${name}` : name;
+  return dir ? `${trimTrailing(dir, "/")}/${name}` : name;
 }
 
 /** Where a curl/wget segment writes: explicit output, remote name, directory prefix or `>` redirect. */

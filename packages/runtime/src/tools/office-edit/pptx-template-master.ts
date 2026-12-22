@@ -24,6 +24,7 @@ import {
   REL_SLIDE
 } from "./pptx-slide-list.js";
 import { fitSlide, stretchSlide } from "./pptx-template-scale.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 export { rels, type Rel };
 
@@ -65,7 +66,7 @@ function ensureType(pkg: OoxmlPackage, part: string, type: string | null): void 
 function freeName(pkg: OoxmlPackage, wanted: string): string {
   if (!pkg.has(wanted)) return wanted;
   const ext = path.posix.extname(wanted);
-  const stem = wanted.slice(0, wanted.length - ext.length).replace(/\d+$/, "");
+  const stem = trimTrailing(wanted.slice(0, wanted.length - ext.length), "0123456789");
   for (let n = 1; ; n++) if (!pkg.has(`${stem}${n}${ext}`)) return `${stem}${n}${ext}`;
 }
 

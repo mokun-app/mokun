@@ -24,6 +24,7 @@ import { escapeRuleLiteral, literalRulePath } from "./dry-run.js";
 import { FOLDER_PROBLEM_TEXT, globFolderProblem } from "./folder-scope.js";
 import type { GrantFolderLevel } from "./grant-sections.js";
 import type { PermissionCatalogServerWire } from "./permission-catalog.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 export type AgentGrantChange =
   | { kind: "tool"; server: string; tool: string; allowed: boolean }
@@ -142,7 +143,7 @@ function editTool(
  * home paths as `~/…`, anything else relative to the workspace.
  */
 function folderGlob(folderPath: string): string {
-  const trimmed = folderPath.trim().replace(/\\/g, "/").replace(/\/+$/u, "");
+  const trimmed = trimTrailing(folderPath.trim().replace(/\\/g, "/"), "/");
   if (trimmed === "") throw new Error("A folder needs a path");
   if (trimmed === "~") throw new Error("Name a folder inside the home folder");
   if (trimmed.startsWith("~/")) return `~/${escapeRuleLiteral(trimmed.slice(2))}/**`;

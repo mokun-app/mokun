@@ -7,6 +7,7 @@
 import { createContext, useContext } from "react";
 import { isRecord } from "../../domain/is-record.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { trimTrailing } from "../../domain/char-trim.js";
 
 export interface McpAppToolReply {
   result?: unknown;
@@ -99,10 +100,7 @@ export function isWebLink(url: string): boolean {
 
 /** Loopback, link-local, private and CGNAT hosts: a view never opens these (a GET at a local service is a CSRF). */
 function isLocalNetworkHost(hostname: string): boolean {
-  const host = hostname
-    .toLowerCase()
-    .replace(/^\[|\]$/g, "")
-    .replace(/\.+$/, "");
+  const host = trimTrailing(hostname.toLowerCase().replace(/^\[|\]$/g, ""), ".");
   if (
     host === "" ||
     host === "localhost" ||

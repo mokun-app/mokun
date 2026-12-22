@@ -15,6 +15,7 @@ import type { RenderDeckPages } from "./design-system-office-render.js";
 import { OFFICE_TEMPLATE_FILE } from "./project-office-template.js";
 import { designSourcesDir, fetchDesignSource, fetchWebsiteSource } from "./design-sources.js";
 import type { WebsiteGuard } from "./design-website-fetch.js";
+import { trimEnds } from "../utils/char-trim.js";
 
 /**
  * "Set up your design system" (the Design tab's guided form): turn what the
@@ -84,13 +85,14 @@ const clean = (list: readonly string[] | undefined): string[] => [
 ];
 
 function draftSlug(file: string, fallback: string): string {
-  const stem = path
-    .basename(file, path.extname(file))
-    .normalize("NFKD")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40);
+  const stem = trimEnds(
+    path
+      .basename(file, path.extname(file))
+      .normalize("NFKD")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-"),
+    "-"
+  ).slice(0, 40);
   const hash = createHash("sha1").update(path.resolve(file)).digest("hex").slice(0, 8);
   return `${stem || fallback}-${hash}`;
 }

@@ -13,6 +13,7 @@ import { opClass } from "../utils/learned-deadline.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { toolCallTimeoutSignal } from "./tool-call-context.js";
 import { detectTextLanguage } from "../agent/chat-language-quality.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 const SEARCH_PRIOR_MS = 15_000; // @provenance prior
 
@@ -203,7 +204,7 @@ export async function searchSearXNG(
   page = 1
 ): Promise<SearchResult[] | null> {
   try {
-    const cleanUrl = baseUrl.replace(/\/+$/, "");
+    const cleanUrl = trimTrailing(baseUrl, "/");
     // SearXNG accepts day/month/year — week widens to month rather than dropping the filter.
     const timeRange = recency
       ? { day: "day", week: "month", month: "month", year: "year" }[recency]

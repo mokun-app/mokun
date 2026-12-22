@@ -21,6 +21,7 @@ import {
   writeDesignSystem,
   type DesignSystemImportLayout
 } from "./design-system-import.js";
+import { trimEnds, trimTrailing } from "../utils/char-trim.js";
 
 /**
  * The user's design-system library: systems imported once in the Design tab
@@ -75,13 +76,16 @@ export const designSystemLibraryDir = (configDir: string): string =>
 
 /** ASCII identifier from a title; titles without ASCII letters or digits fall back to a fixed stem. */
 function slugOf(title: string): string {
-  const slug = title
-    .normalize("NFKD")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, MAX_SLUG_CHARS)
-    .replace(/-+$/, "");
+  const slug = trimTrailing(
+    trimEnds(
+      title
+        .normalize("NFKD")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-"),
+      "-"
+    ).slice(0, MAX_SLUG_CHARS),
+    "-"
+  );
   return slug || "design-system";
 }
 

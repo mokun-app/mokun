@@ -14,6 +14,7 @@ import { strictJsonStructure, TEXT_MAP_KEYS, TEXT_SCALAR_KEYS } from "./tool-arg
 import { stripReplaceEditChrome } from "./workspace-write/replacers.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { asRecord } from "../utils/unknown-record.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 export { repairJsonLikeToolString } from "./json-repair.js";
 
@@ -151,10 +152,7 @@ export function coerceLooseJsonValue(value: unknown): unknown {
  * padded twin.
  */
 export function argumentKey(record: Record<string, unknown>, key: string): string {
-  const trimmed = key
-    .trim()
-    .replace(/^["']+/, "")
-    .replace(/[\s:"']+$/, "");
+  const trimmed = trimTrailing(key.trim().replace(/^["']+/, ""), ":\"'", true);
   return trimmed && trimmed !== key && !Object.prototype.hasOwnProperty.call(record, trimmed)
     ? trimmed
     : key;

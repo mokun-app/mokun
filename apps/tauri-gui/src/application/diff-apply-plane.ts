@@ -6,6 +6,7 @@
 
 import type { TurnFilesChangedFileView, TurnFilesChangedView } from "../domain/presentation.js";
 import { uiText } from "../i18n/ui-text.js";
+import { trimTrailing } from "../domain/char-trim.js";
 
 export function visibleChangedFiles(
   summary: TurnFilesChangedView,
@@ -23,7 +24,7 @@ export function relativePathForEditor(
   if (!path) return null;
   const root = workspaceRoot?.trim() ?? "";
   if (!root) return path.startsWith("/") ? null : path;
-  const normalizedRoot = root.replace(/\/+$/, "");
+  const normalizedRoot = trimTrailing(root, "/");
   if (path === normalizedRoot) return null;
   if (path.startsWith(`${normalizedRoot}/`)) return path.slice(normalizedRoot.length + 1);
   if (path.startsWith("/")) return null;

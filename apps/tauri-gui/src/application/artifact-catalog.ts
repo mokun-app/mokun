@@ -25,6 +25,7 @@ import {
 } from "../domain/design-handoff-source.js";
 import { isRecord } from "../domain/is-record.js";
 import { uiText } from "../i18n/ui-text.js";
+import { trimTrailing } from "../domain/char-trim.js";
 
 /** `folder`: a deliverable the runtime wrote into the chat's working folder (absolute path). */
 export type ArtifactOrigin = "generated" | "uploaded" | "folder";
@@ -119,7 +120,7 @@ function refRoot(path: string): string {
 }
 
 function normalizeSlashes(path: string): string {
-  return path.replace(/\\/g, "/").replace(/\/+$/, "");
+  return trimTrailing(path.replace(/\\/g, "/"), "/");
 }
 
 /**

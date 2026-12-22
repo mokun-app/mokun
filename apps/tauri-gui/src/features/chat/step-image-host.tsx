@@ -13,6 +13,7 @@ import { basename } from "../../domain/workspace-path.js";
 import { managedPathFromFileUrl } from "../../ui/markdown/safe-link-policy.js";
 import { filePresentation } from "../editor/editor-file-kind.js";
 import type { ArtifactPreviewLoader } from "../inspector/ArtifactPreview.js";
+import { trimTrailing } from "../../domain/char-trim.js";
 
 export interface StepImageHost {
   sessionId: string;
@@ -60,7 +61,7 @@ export function stepImageRef(
   if (isAbsoluteLocalPath(path) || isChatFileRef(path)) return path;
   const segments = path.replace(/\\/g, "/").split("/");
   if (!workspaceRoot || segments.some((segment) => segment === ".." || segment === "")) return null;
-  return `${workspaceRoot.replace(/[\\/]+$/, "")}/${segments.filter((s) => s !== ".").join("/")}`;
+  return `${trimTrailing(workspaceRoot, "\\/")}/${segments.filter((s) => s !== ".").join("/")}`;
 }
 
 /**

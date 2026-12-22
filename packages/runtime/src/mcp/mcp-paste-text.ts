@@ -9,11 +9,11 @@
  */
 
 import { tokenizeSegment } from "../tools/shell-command-segments.js";
-import { trimTrailing } from "../utils/text-utils.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { normalizeMcpServerEntry, normalizeMcpServers } from "./mcp-config-normalize.js";
 import type { NormalizedMcpServer } from "./mcp-config-normalize.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 /** Pasted text in any supported form → its servers, or `undefined` when it is none of them. */
 export function parsePastedMcpText(

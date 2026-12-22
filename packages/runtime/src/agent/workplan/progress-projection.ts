@@ -14,6 +14,7 @@ import { stepHasSliceFields } from "./slice-view.js";
 import { ECOSYSTEM_ROOT_MANIFESTS } from "../project-map/stack-detection.js";
 import { BUILD_PHASE_NOTES, VERIFY_PHASE_NOTES } from "./phase.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 export type ProjectedStepStatus = "pending" | "active" | "done" | "cancelled";
 
@@ -55,7 +56,7 @@ function looksLikePath(token: string): boolean {
 
 /** The first file path a structure step's title names, in whatever language the title is written. */
 export function pathFromStructureStepTitle(title: string): string | undefined {
-  const tokens = title.split(/[\s()（）[\]`"'“”‘’,，、]+/).map((t) => t.replace(/[:;。.]+$/u, ""));
+  const tokens = title.split(/[\s()（）[\]`"'“”‘’,，、]+/).map((t) => trimTrailing(t, ":;。."));
   return tokens.find((token) => token && looksLikePath(token));
 }
 

@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { findWorkspaceFiles } from "../../tools/workspace-scan-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 /**
  * Reference pictures of the real native components, stored beside their web
@@ -58,7 +59,7 @@ const flat = (text: string): string => text.replace(/[^A-Za-z0-9]/g, "").toLower
 function namesOf(file: string): string[] {
   const stem = flat(path.posix.basename(file).replace(/\.png$/i, ""));
   const bare = stem.replace(/^test/, "");
-  return [stem, bare, stem.replace(/\d+$/, ""), bare.replace(/\d+$/, "")];
+  return [stem, bare, trimTrailing(stem, "0123456789"), trimTrailing(bare, "0123456789")];
 }
 
 async function readPng(abs: string): Promise<Uint8Array | null> {

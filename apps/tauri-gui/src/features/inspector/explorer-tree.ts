@@ -14,6 +14,7 @@ import {
   remapPath
 } from "../../domain/workspace-path.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { trimTrailing } from "../../domain/char-trim.js";
 
 export interface TreeEntry {
   path: string;
@@ -154,7 +155,7 @@ export function typeAheadMatch(
 }
 
 function normalizeStatusPath(path: string): string {
-  return path.replace(/\/+$/, "");
+  return trimTrailing(path, "/");
 }
 
 /**

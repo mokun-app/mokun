@@ -15,6 +15,7 @@ import {
   type SettingsRecord
 } from "./provider-settings-model.js";
 import type { LocalServer } from "./local-servers.js";
+import { trimTrailing } from "../../domain/char-trim.js";
 
 /**
  * The address typed for an OpenAI-compatible server: http(s) with a host,
@@ -38,9 +39,9 @@ function serverKey(url: string): string {
   try {
     const parsed = new URL(url);
     const host = parsed.hostname === "localhost" ? "127.0.0.1" : parsed.hostname;
-    return `${parsed.protocol}//${host}:${parsed.port}${parsed.pathname.replace(/\/+$/, "")}`;
+    return `${parsed.protocol}//${host}:${parsed.port}${trimTrailing(parsed.pathname, "/")}`;
   } catch {
-    return url.trim().replace(/\/+$/, "").toLowerCase();
+    return trimTrailing(url.trim(), "/").toLowerCase();
   }
 }
 

@@ -13,12 +13,13 @@ import path from "node:path";
 import { stripWindowsVerbatimPrefix } from "@mokun/core";
 
 import { noteSuppressedError } from "../utils/unknown-error.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 export function normalizeWorkingFolderPath(raw: string): string {
   const trimmed = stripWindowsVerbatimPrefix(raw.trim());
   if (!trimmed) return "";
   const expanded = trimmed.startsWith("~/") ? path.join(os.homedir(), trimmed.slice(2)) : trimmed;
-  return path.resolve(expanded).replace(/\/+$/, "");
+  return trimTrailing(path.resolve(expanded), "/");
 }
 
 /** True when `candidate` is the folder or a path inside it. */

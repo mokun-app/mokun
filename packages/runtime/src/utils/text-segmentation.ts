@@ -1,3 +1,5 @@
+import { trimEnds, trimTrailing } from "./char-trim.js";
+
 /**
  * Language-neutral text segmentation.
  *
@@ -365,11 +367,8 @@ export function ellipsizeToWidth(
  */
 export function unicodeSlug(raw: string, fallback: string, max = 60): string {
   const text = raw.normalize("NFC");
-  const slug = text
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\p{M}]+/gu, "-")
-    .replace(/^-+|-+$/g, "");
-  const cut = slug.slice(0, graphemeCutIndex(slug, max)).replace(/-+$/g, "");
+  const slug = trimEnds(text.toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, "-"), "-");
+  const cut = trimTrailing(slug.slice(0, graphemeCutIndex(slug, max)), "-");
   if (cut) return cut;
   return text.trim() ? `${fallback}-${fnv1a32(text)}` : fallback;
 }

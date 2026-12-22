@@ -24,6 +24,7 @@ import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error
 import { DesignRefusalError, refuse, type DesignRefusal } from "./design-error.js";
 import { captureWebsite } from "./design-website-capture.js";
 import { parseWebsiteUrl, type WebsiteGuard } from "./design-website-fetch.js";
+import { trimEnds, trimTrailing } from "../utils/char-trim.js";
 
 /**
  * Design context sources from GitHub: a repository (or a folder of one) the
@@ -185,14 +186,17 @@ export function parseDesignSourceUrl(input: string): { url: string; key: string 
 }
 
 function slugFor(url: string, key: string): string {
-  const readable = url
-    .replace(/^https:\/\/github\.com\//, "")
-    .replace(/\/tree\//, "-")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60)
-    .replace(/-+$/, "");
+  const readable = trimTrailing(
+    trimEnds(
+      url
+        .replace(/^https:\/\/github\.com\//, "")
+        .replace(/\/tree\//, "-")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-"),
+      "-"
+    ).slice(0, 60),
+    "-"
+  );
   const hash = createHash("sha1").update(key).digest("hex").slice(0, 8);
   return `${readable || "source"}-${hash}`;
 }

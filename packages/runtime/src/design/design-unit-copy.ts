@@ -26,6 +26,7 @@ import {
 import { looseArtifactFiles } from "../tools/artifact-loose-files.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { snapshotBasePages, writeBasePage } from "./design-unit-base.js";
+import { trimLeading, trimTrailing } from "../utils/char-trim.js";
 
 /**
  * Copying one artifact unit (`artifacts/<folder>`, or a page that sits
@@ -41,10 +42,7 @@ const HTML_PAGE = /\.html?$/i;
 /** Folder names come from disk already; only separators and control characters go (any script stays). */
 export function safeFolderName(name: string, fallback: string = "design"): string {
   return (
-    name
-      .replace(/[\p{Cc}/\\:]+/gu, "-")
-      .replace(/^[-.]+|-+$/g, "")
-      .trim() || fallback
+    trimLeading(trimTrailing(name.replace(/[\p{Cc}/\\:]+/gu, "-"), "-"), "-.").trim() || fallback
   );
 }
 
