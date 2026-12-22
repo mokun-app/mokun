@@ -2,6 +2,26 @@ import { Node, Edge, ExtractionResult, ExtractionError, UnresolvedReference, Lan
 import { generateNodeId } from './tree-sitter-helpers';
 import { TreeSitterExtractor } from './tree-sitter';
 import { isLanguageSupported } from './grammars';
+import { blockLineRanges, findMarkupBlocks, lineBreaksBefore } from './markup-blocks';
+
+/**
+ * `{expr}` spans of one template line, as `/\{([^}#/:@][^}]*)\}/g` finds them
+ * (Svelte block syntax `{#if}`, `{:else}`, `{/if}`, `{@html}` excluded), but
+ * a line with no `}` left is not rescanned from each later `{`.
+ */
+function* templateExpressions(line: string): Generator<{ expr: string; index: number }> {
+  let open = line.indexOf('{');
+  while (open >= 0) {
+    const close = line.indexOf('}', open + 1);
+    if (close < 0) return;
+    if (close > open + 1 && !'#/:@'.includes(line[open + 1]!)) {
+      yield { expr: line.slice(open + 1, close), index: open };
+      open = line.indexOf('{', close + 1);
+    } else {
+      open = line.indexOf('{', open + 1);
+    }
+  }
+}
 
 /** Svelte 5 rune names — compiler builtins, not real functions */
 const SVELTE_RUNES = new Set([
@@ -122,12 +142,7 @@ export class SvelteExtractor {
       isTypeScript: boolean;
     }> = [];
 
-    const scriptRegex = /<script(\s[^>]*)?>(?<content>[\s\S]*?)<\/script>/g;
-    let match;
-
-    while ((match = scriptRegex.exec(this.source)) !== null) {
-      const attrs = match[1] || '';
-      const content = match.groups?.content || match[2] || '';
+    for (const { attrs, content, contentStart } of findMarkupBlocks(this.source, ['script'])) {
 
       // Detect TypeScript from lang attribute
       const isTypeScript = /lang\s*=\s*["'](ts|typescript)["']/.test(attrs);
@@ -135,13 +150,8 @@ export class SvelteExtractor {
       // Detect module script
       const isModule = /context\s*=\s*["']module["']/.test(attrs);
 
-      // Calculate start line of the script content (line after <script>)
-      const beforeScript = this.source.substring(0, match.index);
-      const scriptTagLine = (beforeScript.match(/\n/g) || []).length;
-      // The content starts on the line after the opening <script> tag
-      const openingTag = match[0].substring(0, match[0].indexOf('>') + 1);
-      const openingTagLines = (openingTag.match(/\n/g) || []).length;
-      const contentStartLine = scriptTagLine + openingTagLines + 1; // 0-indexed line
+      // The content starts on the line after the opening <script> tag (0-indexed line)
+      const contentStartLine = lineBreaksBefore(this.source, contentStart) + 1;
 
       blocks.push({
         content,
@@ -229,30 +239,19 @@ export class SvelteExtractor {
     _scriptBlocks: Array<{ content: string; startLine: number }>
   ): void {
     // Build a set of line ranges covered by <script> and <style> blocks so we skip them
-    const coveredRanges: Array<[number, number]> = [];
-
-    // Find all <script>...</script> and <style>...</style> ranges
-    const tagRegex = /<(script|style)(\s[^>]*)?>[\s\S]*?<\/\1>/g;
-    let tagMatch;
-    while ((tagMatch = tagRegex.exec(this.source)) !== null) {
-      const startLine = (this.source.substring(0, tagMatch.index).match(/\n/g) || []).length;
-      const endLine = startLine + (tagMatch[0].match(/\n/g) || []).length;
-      coveredRanges.push([startLine, endLine]);
-    }
+    const coveredRanges = blockLineRanges(this.source, findMarkupBlocks(this.source, ['script', 'style']));
 
     // Find template expressions: {...} outside of script/style blocks
     // Matches curly-brace expressions, excluding Svelte block syntax ({#if}, {:else}, {/if}, {@html}, {@render})
     const lines = this.source.split('\n');
-    const exprRegex = /\{([^}#/:@][^}]*)\}/g;
 
     for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
       // Skip lines inside script/style blocks
       if (coveredRanges.some(([start, end]) => lineIdx >= start && lineIdx <= end)) continue;
 
       const line = lines[lineIdx]!;
-      let exprMatch;
-      while ((exprMatch = exprRegex.exec(line)) !== null) {
-        const expr = exprMatch[1]!;
+      for (const exprMatch of templateExpressions(line)) {
+        const expr = exprMatch.expr;
         // Extract function calls: identifiers followed by (
         // Matches: cn(...), buttonVariants(...), obj.method(...)
         const callRegex = /\b([a-zA-Z_$][\w$.]*)\s*\(/g;
@@ -287,14 +286,7 @@ export class SvelteExtractor {
    */
   private extractTemplateComponents(componentNodeId: string): void {
     // Build ranges covered by <script> and <style> blocks to skip them
-    const coveredRanges: Array<[number, number]> = [];
-    const tagRegex = /<(script|style)(\s[^>]*)?>[\s\S]*?<\/\1>/g;
-    let tagMatch;
-    while ((tagMatch = tagRegex.exec(this.source)) !== null) {
-      const startLine = (this.source.substring(0, tagMatch.index).match(/\n/g) || []).length;
-      const endLine = startLine + (tagMatch[0].match(/\n/g) || []).length;
-      coveredRanges.push([startLine, endLine]);
-    }
+    const coveredRanges = blockLineRanges(this.source, findMarkupBlocks(this.source, ['script', 'style']));
 
     const lines = this.source.split('\n');
     // Match PascalCase opening/self-closing tags (closing tags </Foo> start with </ so won't match)

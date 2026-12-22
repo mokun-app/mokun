@@ -25,6 +25,7 @@ import type { Edge, Node } from '../types';
 import type { QueryBuilder } from '../db/queries';
 import type { ResolutionContext } from './types';
 import { isGeneratedFile } from '../extraction/generated-detection';
+import { findMarkupBlocks } from '../extraction/markup-blocks';
 import { stripCommentsForRegex } from './strip-comments';
 
 const REGISTRAR_NAME = /^(on[A-Z]\w*|subscribe|addListener|addEventListener|register|watch|listen|addCallback)$/;
@@ -677,7 +678,7 @@ function vueTemplateEdges(ctx: ResolutionContext): Edge[] {
     // Composable-destructure map: alias → { composable, key }. Lets us resolve a
     // template handler that isn't a local function but a destructured composable
     // return (`@click="closeSidebar"` ← `const { close: closeSidebar } = useSidebarControl()`).
-    const script = content.match(/<script[^>]*>([\s\S]*?)<\/script>/i)?.[1] ?? '';
+    const script = findMarkupBlocks(content, ['script'])[0]?.content ?? '';
     const destructured = new Map<string, { composable: string; key: string }>();
     VUE_DESTRUCTURE_RE.lastIndex = 0;
     let dm: RegExpExecArray | null;

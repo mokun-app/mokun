@@ -291,6 +291,23 @@ function inferCppReceiverType(
 }
 
 /**
+ * `type` without its `<…>` type arguments, nested ones included
+ * (`Map<String, List<Item>>` → `Map`); an unclosed `<` drops the rest.
+ * A depth count, since `/<[^>]*>/g` leaves the outer `>` of nested arguments
+ * behind and rescans to the end of the text from every unclosed `<`.
+ */
+export function withoutTypeArguments(type: string): string {
+  let depth = 0;
+  let out = '';
+  for (const char of type) {
+    if (char === '<') depth++;
+    else if (char === '>' && depth > 0) depth--;
+    else if (depth === 0) out += char;
+  }
+  return out;
+}
+
+/**
  * Java/Kotlin: infer a receiver's declared type by walking field declarations
  * in the class enclosing the call site. The field's `signature` is already in
  * the form "<TypeName> <fieldName>" (set by tree-sitter.ts extractField), so we
@@ -341,7 +358,7 @@ function inferJavaFieldReceiverType(
   const typeRaw = beforeName.trim();
   if (!typeRaw) return null;
 
-  const typeNoGenerics = typeRaw.replace(/<[^>]*>/g, '').trim();
+  const typeNoGenerics = withoutTypeArguments(typeRaw).trim();
   const typeNoArray = typeNoGenerics.replace(/\[\s*\]/g, '').replace(/\.\.\.$/, '').trim();
   const parts = typeNoArray.split(/[.\s]+/).filter(Boolean);
   const lastPart = parts[parts.length - 1];

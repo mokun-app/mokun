@@ -107,21 +107,36 @@ export function getStemVariants(term: string): string[] {
  * Also generates stem variants (e.g., "caching"→"cache", "eviction"→"evict")
  * so FTS prefix matching can find related code symbols.
  */
+/** A whole word of letters and digits that starts with a letter. */
+const ALNUM_WORD = /\b[a-zA-Z][a-zA-Z0-9]*\b/g;
+const TRAILING_HUMP = /[A-Z][a-z]+$/;
+const PASCAL_COMPOUND = /^[A-Z][a-z]+[A-Z][a-zA-Z]*$/;
+
+/**
+ * camelCase or PascalCase: the word ends in a capitalised hump that is not its
+ * first character (`scrapeLoop`, `getHTTPResponse`), or it is letters only and
+ * starts with two humps (`UserService`, `XmlHTTP`). Checked per word, since one
+ * regex with both shapes backtracks quadratically over a long run of humps.
+ */
+function isCompoundIdentifier(word: string): boolean {
+  const hump = TRAILING_HUMP.exec(word);
+  return (hump !== null && hump.index > 0) || PASCAL_COMPOUND.test(word);
+}
+
 export function extractSearchTerms(query: string, options?: { stems?: boolean }): string[] {
   const includeStems = options?.stems !== false;
   const tokens = new Set<string>();
 
   // First, extract and preserve compound identifiers before splitting
   // CamelCase: scrapeLoop, UserService, getCallGraph
-  const compoundPattern = /\b([a-zA-Z][a-zA-Z0-9]*(?:[A-Z][a-z]+)+|[A-Z][a-z]+(?:[A-Z][a-z]*)+)\b/g;
-  let match;
-  while ((match = compoundPattern.exec(query)) !== null) {
-    if (match[1] && match[1].length >= 3) {
-      tokens.add(match[1].toLowerCase()); // preserve full compound: "scrapeloop"
+  for (const [word] of query.matchAll(ALNUM_WORD)) {
+    if (word.length >= 3 && isCompoundIdentifier(word)) {
+      tokens.add(word.toLowerCase()); // preserve full compound: "scrapeloop"
     }
   }
 
   // snake_case: scrape_loop, user_service
+  let match;
   const snakePattern = /\b([a-zA-Z][a-zA-Z0-9]*(?:_[a-zA-Z0-9]+)+)\b/g;
   while ((match = snakePattern.exec(query)) !== null) {
     if (match[1] && match[1].length >= 3) {

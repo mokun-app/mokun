@@ -202,6 +202,32 @@ function extractDrupalRoutes(
 // Hook detection helpers
 // ---------------------------------------------------------------------------
 
+const IMPLEMENTS_HOOK = /(?:@|\*\s+)Implements\s+(hook_\w+)\s*\(\)/;
+/** After a docblock's `*` + `/`: blank lines, then the function definition at a line start. */
+const FUNCTION_AFTER_DOCBLOCK = /\s*\nfunction\s+(\w+)\s*\(/y;
+
+/**
+ * `[hook, function]` for every docblock that says `Implements hook_X().` and
+ * is followed by a function definition. Each docblock is read once up to its
+ * own end: one regex spanning docblock and function backtracks exponentially
+ * over the blank lines between them, and a lazy span reaches into later comments.
+ */
+function docblockHooks(content: string): Array<[hook: string, func: string]> {
+  const found: Array<[string, string]> = [];
+  for (let open = content.indexOf('/**'); open >= 0; ) {
+    const close = content.indexOf('*/', open + 3);
+    if (close < 0) break;
+    const hook = IMPLEMENTS_HOOK.exec(content.slice(open + 3, close));
+    if (hook) {
+      FUNCTION_AFTER_DOCBLOCK.lastIndex = close + 2;
+      const fn = FUNCTION_AFTER_DOCBLOCK.exec(content);
+      if (fn) found.push([hook[1]!, fn[1]!]);
+    }
+    open = content.indexOf('/**', close + 2);
+  }
+  return found;
+}
+
 const HOOK_FILE_EXTENSIONS = ['.module', '.install', '.theme', '.inc'];
 
 function isDrupalHookFile(filePath: string): boolean {
@@ -259,14 +285,10 @@ function extractDrupalHooks(
 
   // Strategy A: docblock `Implements hook_X().` followed by function definition.
   // The docblock and function may be separated by blank lines.
-  const docblockPattern =
-    /\/\*\*[\s\S]*?(?:@|\*\s+)Implements\s+(hook_\w+)\s*\(\)[\s\S]*?\*\/\s*\n(?:\s*\n)*function\s+(\w+)\s*\(/g;
   const docblockMatched = new Set<string>();
-  let match: RegExpExecArray | null;
-  while ((match = docblockPattern.exec(content)) !== null) {
-    const [, hookName, funcName] = match;
-    emitHookRef(hookName!, funcName!);
-    docblockMatched.add(funcName!);
+  for (const [hookName, funcName] of docblockHooks(content)) {
+    emitHookRef(hookName, funcName);
+    docblockMatched.add(funcName);
   }
 
   // Strategy B: fallback name-pattern matching for functions without docblocks.

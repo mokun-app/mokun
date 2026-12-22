@@ -1,6 +1,30 @@
 import { Node, Edge, ExtractionResult, ExtractionError, UnresolvedReference } from '../types';
 import { generateNodeId } from './tree-sitter-helpers';
 
+const SCHEMA_OPEN = /\{%-?\s*schema\s*-?%\}/g;
+const SCHEMA_CLOSE = /\{%-?\s*endschema\s*-?%\}/g;
+
+/**
+ * `{% schema %}…{% endschema %}` blocks. The first opening with no closing tag
+ * after it ends the search: a lazy `[\s\S]*?{% endschema %}` would rescan the
+ * rest of the file from every later opening.
+ */
+function schemaBlocks(source: string): Array<{ index: number; end: number; content: string }> {
+  const blocks: Array<{ index: number; end: number; content: string }> = [];
+  let from = 0;
+  for (;;) {
+    SCHEMA_OPEN.lastIndex = from;
+    const open = SCHEMA_OPEN.exec(source);
+    if (!open) break;
+    SCHEMA_CLOSE.lastIndex = SCHEMA_OPEN.lastIndex;
+    const close = SCHEMA_CLOSE.exec(source);
+    if (!close) break;
+    blocks.push({ index: open.index, end: SCHEMA_CLOSE.lastIndex, content: source.slice(SCHEMA_OPEN.lastIndex, close.index) });
+    from = SCHEMA_CLOSE.lastIndex;
+  }
+  return blocks;
+}
+
 /**
  * LiquidExtractor - Extracts relationships from Liquid template files
  *
@@ -238,14 +262,10 @@ export class LiquidExtractor {
    * Extract {% schema %}...{% endschema %} blocks
    */
   private extractSchema(fileNodeId: string): void {
-    // Match {% schema %}...{% endschema %}
-    const schemaRegex = /\{%[-]?\s*schema\s*[-]?%\}([\s\S]*?)\{%[-]?\s*endschema\s*[-]?%\}/g;
-    let match;
-
-    while ((match = schemaRegex.exec(this.source)) !== null) {
-      const [fullMatch, schemaContent] = match;
+    for (const match of schemaBlocks(this.source)) {
+      const schemaContent = match.content;
       const startLine = this.getLineNumber(match.index);
-      const endLine = this.getLineNumber(match.index + fullMatch.length);
+      const endLine = this.getLineNumber(match.end);
 
       // Try to parse the schema JSON to get the name
       let schemaName = 'schema';
