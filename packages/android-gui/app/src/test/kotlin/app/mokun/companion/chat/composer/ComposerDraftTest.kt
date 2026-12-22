@@ -13,7 +13,6 @@ class ComposerDraftTest {
     fun `typed text is saved per chat and comes back in a new model`() = blocking {
         ChatRig().use { rig ->
             val first = rig.composer()
-            eventually("restored") { true }
             first.state.setText("a long reply I am still writing")
             first.save()
             val again = rig.composer()

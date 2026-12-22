@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -76,7 +76,7 @@ internal class ComposerModel(
         link.sessionId?.let { link.display(it) }
         scope.launch { servers.value = deps.settings.enabledServers(link.hostId, link.projectId) }
         scope.launch { persist() }
-        scope.launch { link.connection.collect { if (link.isConnected) state.notice.update { notice -> notice.takeUnless { it == ComposerNotice.NeedsConnection } } } }
+        scope.launch { dropConnectionNotice() }
     }
 
     private fun compose(run: CompanionState, text: String, chips: List<AttachmentChip>, files: List<StoredFile>, misc: Misc): ComposerUi {
@@ -223,6 +223,12 @@ internal class ComposerModel(
         queue.refusal.value = null
     }
 
+    /** The notice leaves as soon as the computer answers, also when the line came back before anyone looked. */
+    private suspend fun dropConnectionNotice() {
+        combine(link.connection, state.notice) { _, notice -> notice == ComposerNotice.NeedsConnection && link.isConnected }
+            .collect { stale -> if (stale) state.notice.update { notice -> notice.takeUnless { it == ComposerNotice.NeedsConnection } } }
+    }
+
     private suspend fun restore() {
         val record = deps.drafts.load(link.hostId, link.chatKey)
         if (state.text().isEmpty() && record.text.isNotEmpty()) state.setText(record.text)
@@ -234,7 +240,6 @@ internal class ComposerModel(
 
     private suspend fun persist() {
         combine(restored, state.textFlow, state.chips, state.files, state.createdSessionId) { ok, _, _, _, _ -> ok }
-            .drop(1)
             .debounce(SAVE_DELAY_MS)
             .collect { ok -> if (ok) save() }
     }
@@ -243,9 +248,9 @@ internal class ComposerModel(
         scope.launch { save() }
     }
 
-    /** Saves now; called when the screen stops, so the last keystroke is never lost to the delay. */
+    /** Saves now; called when the screen stops, so the last keystroke is never lost to the delay; waits for the saved text to be back first. */
     suspend fun save() {
-        if (!restored.value) return
+        restored.first { it }
         if (link.incognito(link.state.value)) return
         deps.drafts.save(link.hostId, link.chatKey, state.record())
     }
