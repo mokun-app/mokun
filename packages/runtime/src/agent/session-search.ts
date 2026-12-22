@@ -11,7 +11,9 @@
  *
  * Index strategy: lazy and incremental. Nothing is embedded until the first
  * search; per session, only messages beyond the last indexed count are
- * embedded on later searches, and concurrent searches share one refresh. The
+ * embedded on later searches, and concurrent searches share one refresh. A
+ * search never waits for a whole library: past `SEMANTIC_WAIT_MS` it answers
+ * from what is indexed so far while the refresh carries on for the next one. The
  * lexical side keeps each transcript's folded text the same way (keyed by
  * message count), so typing does not re-read every chat file per keystroke.
  *
@@ -22,6 +24,7 @@
 
 import { cosineSimilarity } from "../embeddings/contrastive-match.js";
 import type { EmbeddingKind } from "../embeddings/embedding-provider.js";
+import { withDeadline } from "../utils/deadline.js";
 import {
   foldForMatch,
   graphemeCutIndex,
@@ -66,6 +69,8 @@ const MAX_CHUNKS_PER_SESSION = 60; // @provenance cap
 const CHUNK_CHARS = 600;
 const SNIPPET_CHARS = 140;
 const MIN_SEMANTIC_QUERY_TERMS = 2;
+/** What a typed query waits for the on-device model before it answers with less. @provenance design */
+const SEMANTIC_WAIT_MS = 1_500;
 /**
  * Query→chunk cosine floor (query embedded as `query`, chunks as `document`).
  * Calibrated 2026-10-07 against the bundled EmbeddingGemma 2 (q4,
@@ -141,19 +146,29 @@ export class SessionSearchService {
       return lexical;
     }
 
-    const queryVectors = await this.deps.embed([q], "query");
+    const askedAt = Date.now();
+    const queryVectors = await withDeadline(this.deps.embed([q], "query"), SEMANTIC_WAIT_MS, null);
     const queryVector = queryVectors?.[0];
-    if (!queryVector || queryVector.length === 0) {
-      return lexical;
-    }
+    if (!queryVector || queryVector.length === 0) return lexical;
+    const left = Math.max(0, SEMANTIC_WAIT_MS - (Date.now() - askedAt));
+    await withDeadline(this.refreshInTurn(sessions), left, null);
+    return this.withSemanticHits(queryVector, lexical, sessions, limit);
+  }
 
-    const refresh = this.refreshChain.then(() => this.refreshIndex(sessions));
-    this.refreshChain = refresh.catch((error: unknown) => {
-      noteSuppressedError("session-search.search", error, "probe");
-      return undefined;
-    });
-    await refresh;
+  /** Queues one refresh behind the running one; a failed refresh leaves the index as it was. */
+  private refreshInTurn(sessions: readonly SessionLike[]): Promise<void> {
+    this.refreshChain = this.refreshChain
+      .then(() => this.refreshIndex(sessions))
+      .catch((error: unknown) => noteSuppressedError("session-search.search", error, "probe"));
+    return this.refreshChain;
+  }
 
+  private withSemanticHits(
+    queryVector: number[],
+    lexical: readonly SessionSearchHit[],
+    sessions: readonly SessionLike[],
+    limit: number
+  ): SessionSearchHit[] {
     const semantic: SessionSearchHit[] = [];
     for (const session of sessions) {
       const indexed = this.index.get(session.id);

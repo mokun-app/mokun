@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { endSessionState } from "../utils/session-end.js";
 import { SessionSearchService } from "./session-search.js";
 
@@ -53,6 +53,38 @@ describe("SessionSearchService", () => {
 
     expect(hits[0]?.sessionId).toBe("food");
     expect(hits[0]?.matchType).toBe("semantic");
+  });
+
+  it("answers from what is indexed so far while a long refresh carries on", async () => {
+    vi.useFakeTimers();
+    try {
+      let release: () => void = () => undefined;
+      const slow = new Promise<void>((resolve) => (release = resolve));
+      const service = new SessionSearchService({
+        listSessions: () => [
+          { id: "bread", title: "Kitchen", messageCount: 1 },
+          { id: "bikes", title: "Harbour street workshop", messageCount: 1 }
+        ],
+        loadSession: (id) => ({ messages: [{ role: "assistant", text: `Notes on ${id}.` }] }),
+        embed: async (texts) => {
+          if (texts[0]?.includes("bikes")) await slow;
+          return texts.map(() => [1, 0]);
+        }
+      });
+
+      const first = service.search("harbour street");
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect((await first).map((hit) => [hit.sessionId, hit.matchType])).toEqual([
+        ["bread", "semantic"],
+        ["bikes", "lexical"]
+      ]);
+
+      release();
+      const second = await service.search("harbour street");
+      expect(second.every((hit) => hit.matchType === "semantic")).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("filters weak semantic similarities", async () => {
