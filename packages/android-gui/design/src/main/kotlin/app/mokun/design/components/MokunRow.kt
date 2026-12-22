@@ -1,7 +1,6 @@
 package app.mokun.design.components
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -13,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -32,7 +32,7 @@ import app.mokun.design.tokens.TypeSize
 
 /**
  * One tappable line: a minimum of 48 dp, the whole row one accessibility node, a long press for its menu.
- * [selected] draws the raised-card fill the open chat wears in the drawer.
+ * [selected] draws the raised card the open chat wears in the drawer, [fillInset] in from the row's edges.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -44,15 +44,16 @@ fun MokunRow(
     horizontalPadding: Dp = Space.s24,
     verticalPadding: Dp = Space.s12,
     spacing: Dp = Space.s14,
+    fillInset: Dp = Space.s0,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val colors = MokunTheme.colors
     val haptics = LocalHaptics.current
     val shape = RoundedCornerShape(Radius.panel)
     Row(
         modifier
+            .padding(horizontal = fillInset)
             .defaultMinSize(minHeight = TouchTarget)
-            .let { if (selected) it.background(colors.panelBackground, shape) else it }
+            .let { if (selected) it.opaqueChrome(shape) else it.clip(shape) }
             .let { base -> if (onLongClick != null) base.onSecondaryClick(onLongClick) else base }
             .combinedClickable(
                 role = Role.Button,
@@ -67,7 +68,7 @@ fun MokunRow(
                     onClick()
                 },
             )
-            .padding(horizontal = horizontalPadding, vertical = verticalPadding),
+            .padding(horizontal = horizontalPadding - fillInset, vertical = verticalPadding),
         horizontalArrangement = Arrangement.spacedBy(spacing),
         verticalAlignment = Alignment.CenterVertically,
         content = content,

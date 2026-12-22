@@ -1,12 +1,12 @@
 package app.mokun.companion.chat.composer
 
 import android.net.Uri
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.content.MediaType
-import androidx.compose.foundation.content.TransferableContent
 import androidx.compose.foundation.content.ReceiveContentListener
+import androidx.compose.foundation.content.TransferableContent
 import androidx.compose.foundation.content.consume
 import androidx.compose.foundation.content.contentReceiver
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.content.hasMediaType
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -22,7 +22,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusState
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
@@ -32,11 +31,12 @@ import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.mokun.design.theme.MokunText
@@ -135,7 +135,7 @@ internal fun ComposerField(
             decorator = { inner ->
                 Box {
                     if (state.text.isEmpty()) {
-                        Text(placeholder, style = MokunText.chrome(TypeSize.callout, color = colors.inkMuted), modifier = Modifier.alpha(1f))
+                        Text(placeholder, style = MokunText.chrome(TypeSize.callout, color = colors.inkMuted), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     inner()
                 }

@@ -5,18 +5,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -28,7 +25,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -40,10 +36,10 @@ import app.mokun.companion.graph.HostCaller
 import app.mokun.companion.navigation.DrawerController
 import app.mokun.companion.navigation.DrawerGeometry
 import app.mokun.companion.navigation.drawerGestures
-import app.mokun.companion.seam.ChatHandle
 import app.mokun.companion.seam.HostHandle
 import app.mokun.design.motion.rememberReducedMotion
 import app.mokun.design.theme.MokunTheme
+import app.mokun.design.tokens.Opacity
 import kotlinx.coroutines.CancellationException
 
 /** From this width the drawer stands beside the chat instead of behind it. */
@@ -54,7 +50,7 @@ val InfoColumnBreakpoint = 840.dp
 
 private val WideDrawerWidth = 360.dp
 private const val CARD_RADIUS_DP = 44f
-private const val SCRIM_ALPHA = 0.2f
+private const val CARD_SHADOW_DP = 18f
 
 /** The signed-in shell of one computer: the drawer behind the chat card, or beside it on a wide window. */
 @Composable
@@ -102,6 +98,7 @@ private fun NarrowShell(state: ShellState, controller: DrawerController, contain
     val width = DrawerGeometry.width(containerPx)
     controller.widthPx = width
     val progress = controller.progress
+    val shadow = MokunTheme.colors.shadowInk
     val focus = LocalFocusManager.current
     LaunchedEffect(controller.isOpen) { focus.clearFocus() }
     ShellBackHandler(state, controller)
@@ -114,11 +111,14 @@ private fun NarrowShell(state: ShellState, controller: DrawerController, contain
                 translationX = width * progress
                 shape = RoundedCornerShape((CARD_RADIUS_DP * progress).dp)
                 clip = progress > 0f
+                shadowElevation = CARD_SHADOW_DP.dp.toPx() * progress
+                ambientShadowColor = shadow
+                spotShadowColor = shadow
             },
         ) {
             ChatColumn(state, showsMenuButton = true)
             if (progress > 0f) {
-                Box(Modifier.fillMaxSize().testTag("drawerScrim").background(MokunTheme.colors.shadowInk.copy(alpha = SCRIM_ALPHA * progress)).clickable(enabled = controller.isOpen) { controller.close() })
+                Box(Modifier.fillMaxSize().testTag("drawerScrim").background(MokunTheme.colors.sidebarBackground.copy(alpha = Opacity.dimmed * progress)).clickable(enabled = controller.isOpen) { controller.close() })
             }
         }
     }
@@ -177,45 +177,4 @@ private fun ShellBackHandler(state: ShellState, controller: DrawerController) {
             throw cancelled
         }
     }
-}
-
-@Composable
-private fun ChatColumn(state: ShellState, showsMenuButton: Boolean) {
-    val target by state.vm.target.collectAsState()
-    val banner by state.vm.banner.collectAsState()
-    val incognito by state.vm.isIncognito.collectAsState()
-    val drawerUi by state.drawerVm.ui.collectAsState()
-    val pending by state.vm.pendingLeave.collectAsState()
-    val chat = remember(target.viewId, state.host) { ChatHandle(state.host, target) }
-    val dialogs = remember { ChatDialogState() }
-    state.shell.showRename = { dialogs.rename = true }
-    state.shell.showInfoRequest = { dialogs.info = true }
-    state.shell.showBrowserRequest = { dialogs.browser = true }
-    val choices = DraftChoices(drawerUi.projects, drawerUi.repos)
-    Column(Modifier.fillMaxSize().background(MokunTheme.colors.windowBackground).statusBarsPadding()) {
-        ChatHeader(target, incognito, choices, state.shell, showsMenuButton)
-        Row(Modifier.weight(1f)) {
-            ChatCardBody(
-                chat, banner, { stopAction(state, it) }, state.shell, dialogs.browser, { dialogs.browser = false },
-                Modifier.weight(1f),
-            )
-            if (state.infoColumn && dialogs.info) Box(Modifier.width(WideDrawerWidth)) { InfoHost(chat, state.shell) { dialogs.info = false } }
-        }
-    }
-    if (!state.infoColumn && dialogs.info) InfoSheetHost(chat, state.shell) { dialogs.info = false }
-    ChatDialogs(dialogs, target, pending, state.vm)
-}
-
-private fun stopAction(state: ShellState, action: StopAction) = when (action) {
-    StopAction.PairAgain -> state.env.pairAgain(state.host.host)
-    StopAction.OpenSettings -> state.env.openSystemSettings()
-    StopAction.Retry -> state.host.connection.retryNow()
-    StopAction.Computers -> state.env.openComputers()
-}
-
-/** The open dialogs of the chat screen; plain state, nothing here survives a rotation but the target does. */
-class ChatDialogState {
-    var rename by mutableStateOf(false)
-    var info by mutableStateOf(false)
-    var browser by mutableStateOf(false)
 }

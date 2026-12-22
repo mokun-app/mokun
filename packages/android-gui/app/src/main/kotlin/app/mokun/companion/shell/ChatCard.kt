@@ -1,38 +1,40 @@
 package app.mokun.companion.shell
 
-import app.mokun.client.connection.ConnectionState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import app.mokun.companion.browser.BrowserPage
+import androidx.compose.ui.graphics.Brush
+import app.mokun.client.connection.ConnectionState
 import app.mokun.companion.chat.asks.AsksPane
 import app.mokun.companion.chat.composer.ComposerPane
 import app.mokun.companion.chat.transcript.TranscriptPane
 import app.mokun.companion.code.CodePage
 import app.mokun.companion.seam.ChatHandle
 import app.mokun.companion.seam.ShellActions
+import app.mokun.design.theme.MokunTheme
+import app.mokun.design.tokens.Space
 
 /**
- * The chat card: the banner, the transcript with the greeting of an empty draft, the pending asks and the
+ * The chat card: the transcript with the greeting of an empty draft, the pending asks and the
  * composer. A code target also mounts [CodePage], the entry of the code surface's own views.
  */
 @Composable
 fun ChatCardBody(
     chat: ChatHandle,
-    banner: ConnectionBanner,
-    onBannerAction: (StopAction) -> Unit,
     shell: ShellActions,
-    showsBrowser: Boolean,
-    onBrowserClosed: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val target = chat.target
@@ -44,17 +46,23 @@ fun ChatCardBody(
     }
     Box(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))) {
         Column(Modifier.fillMaxSize()) {
-            ConnectionBannerView(banner, onBannerAction)
             Box(Modifier.weight(1f).fillMaxSize()) {
                 TranscriptPane(chat, shell)
                 if (target is ChatTarget.Draft) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { NewChatGreeting(isCode = target.code != null, key = target.viewId) }
+                    NewChatGreeting(isCode = target.code != null, key = target.viewId, Modifier.padding(top = LocalChatTopInset.current + Space.s64))
                 }
                 target.repo?.let { CodePage(chat, it, shell) }
+                DockFade(Modifier.align(Alignment.BottomCenter))
             }
             AsksPane(chat, shell)
             ComposerPane(chat, shell)
         }
-        if (showsBrowser) BrowserPage(chat, shell, onBrowserClosed)
     }
+}
+
+/** The transcript thins out toward the composer instead of ending on an edge. */
+@Composable
+private fun DockFade(modifier: Modifier) {
+    val ground = MokunTheme.colors.windowBackground
+    Box(modifier.fillMaxWidth().height(Space.s16).background(Brush.verticalGradient(listOf(ground.copy(alpha = 0f), ground))))
 }

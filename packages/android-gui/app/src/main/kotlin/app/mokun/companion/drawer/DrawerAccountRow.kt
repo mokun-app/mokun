@@ -1,7 +1,6 @@
 package app.mokun.companion.drawer
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -9,8 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,12 +16,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import app.mokun.client.store.SavedHost
 import app.mokun.companion.R
+import app.mokun.design.components.MokunMenu
+import app.mokun.design.components.MokunMenuItem
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
@@ -33,7 +35,6 @@ import app.mokun.design.tokens.IconSize
 import app.mokun.design.tokens.Space
 import app.mokun.design.tokens.TouchTarget
 import app.mokun.design.tokens.TypeSize
-import androidx.compose.ui.unit.dp
 
 /** How the drawer's foot dot reads the connection. */
 enum class LinkTone { Up, Waiting, Down }
@@ -59,8 +60,8 @@ fun DrawerAccountRow(
     Row(
         modifier
             .fillMaxWidth()
-            .border(1.dp, colors.borderSoft, androidx.compose.ui.graphics.RectangleShape)
-            .padding(start = DrawerMetrics.inset, end = Space.s12),
+            .drawBehind { drawRect(colors.borderSoft, size = Size(size.width, 1.dp.toPx())) }
+            .padding(start = DrawerMetrics.inset, end = Space.s12, top = Space.s6, bottom = Space.s6),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Space.s8),
     ) {
@@ -84,25 +85,11 @@ fun DrawerAccountRow(
 
 @Composable
 private fun HostMenu(open: Boolean, onDismiss: () -> Unit, current: SavedHost, hosts: List<SavedHost>, onSelect: (SavedHost) -> Unit, onAdd: () -> Unit) {
-    val colors = MokunTheme.colors
-    DropdownMenu(open, onDismiss, containerColor = colors.panelBackground) {
+    MokunMenu(open, onDismiss) {
         hosts.forEach { host ->
-            DropdownMenuItem(
-                text = { Text(host.name, style = MokunText.chrome(TypeSize.body)) },
-                leadingIcon = { if (host.id == current.id) MokunIcon(AppGlyphs.Check, null, size = IconSize.large) },
-                onClick = {
-                    onDismiss()
-                    onSelect(host)
-                },
-            )
+            val chosen = host.id == current.id
+            MokunMenuItem(host.name, { onDismiss(); onSelect(host) }, glyph = AppGlyphs.Check.takeIf { chosen }, selected = chosen)
         }
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.hosts_add), style = MokunText.chrome(TypeSize.body)) },
-            leadingIcon = { MokunIcon(AppGlyphs.Plus, null, size = IconSize.large) },
-            onClick = {
-                onDismiss()
-                onAdd()
-            },
-        )
+        MokunMenuItem(stringResource(R.string.hosts_add), { onDismiss(); onAdd() }, glyph = AppGlyphs.Plus)
     }
 }

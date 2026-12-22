@@ -10,7 +10,10 @@
     <string name="drawer_archive">已归档的聊天</string>
     <string name="drawer_chats">聊天</string>
     <string name="drawer_settings">设置</string>
-    <string name="drawer_search_hint">搜索</string>
+    <string name="drawer_search_hint">搜索聊天、项目和文件</string>
+    <string name="age_minutes">%d分钟</string>
+    <string name="age_hours">%d小时</string>
+    <string name="age_days">%d天</string>
     <string name="drawer_new_chat_in">在 %1$s 中新建聊天</string>
     <string name="drawer_code_footer">它们在你的 %1$s 上运行。</string>
     <string name="host_noun_computer">电脑</string>

@@ -45,11 +45,11 @@ internal fun DictationButton(ui: DictationUi, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier.size(40.dp).clip(CircleShape).background(if (active) colors.accentFill else colors.panelMuted),
+            Modifier.size(36.dp).clip(CircleShape).let { if (active) it.background(colors.accentFill) else it },
             contentAlignment = Alignment.Center,
         ) {
             MokunIcon(
-                if (active) SpeechGlyphs.Stop else SpeechGlyphs.Microphone, null, size = IconSize.large,
+                if (active) SpeechGlyphs.Stop else SpeechGlyphs.Microphone, null, size = IconSize.empty,
                 tint = if (active) colors.onAccent else colors.ink,
             )
         }

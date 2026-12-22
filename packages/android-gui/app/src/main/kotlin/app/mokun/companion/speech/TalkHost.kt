@@ -6,28 +6,28 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.mokun.client.api.SendResult
+import app.mokun.client.connection.ConnectionState
+import app.mokun.client.wire.CompanionState
 import app.mokun.companion.R
+import app.mokun.companion.seam.ChatHandle
+import app.mokun.companion.shell.ChatTarget
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunTheme
 import app.mokun.design.tokens.IconSize
 import app.mokun.design.tokens.TouchTarget
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
-import app.mokun.client.api.SendResult
-import app.mokun.client.connection.ConnectionState
-import app.mokun.client.wire.CompanionState
-import app.mokun.companion.seam.ChatHandle
-import app.mokun.companion.shell.ChatTarget
 import app.mokun.kit.speech.AnswerMessage
 import app.mokun.kit.speech.AnswerSnapshot
 import app.mokun.kit.speech.TalkAvailability
@@ -92,7 +92,7 @@ internal fun TalkButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(40.dp).clip(CircleShape).background(colors.panelMuted), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(36.dp).clip(CircleShape).background(colors.panelMuted), contentAlignment = Alignment.Center) {
             MokunIcon(SpeechGlyphs.Waveform, null, size = IconSize.large)
         }
     }

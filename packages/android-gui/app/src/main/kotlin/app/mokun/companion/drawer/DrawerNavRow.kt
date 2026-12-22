@@ -41,11 +41,12 @@ fun DrawerNavRow(
         onClick = onClick,
         modifier = modifier.padding(bottom = bottomGap),
         horizontalPadding = DrawerMetrics.inset,
-        verticalPadding = Space.s12,
+        verticalPadding = DrawerMetrics.navPadding,
         spacing = DrawerMetrics.glyphSpacing,
+        fillInset = DrawerMetrics.fillInset,
     ) {
         Box(Modifier.size(DrawerMetrics.glyph), contentAlignment = Alignment.Center) {
-            if (isPrimary) AccentPlus() else MokunIcon(glyph, null, size = IconSize.large, tint = colors.ink)
+            if (isPrimary) AccentPlus() else MokunIcon(glyph, null, size = DrawerMetrics.glyphFont, tint = colors.ink)
         }
         Text(title, Modifier.weight(1f), style = MokunText.chrome(DrawerMetrics.titleSize), maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (needsYou) {

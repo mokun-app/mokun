@@ -52,11 +52,11 @@ internal fun PlusControl(uploading: Boolean, onClick: () -> Unit) {
     val colors = MokunTheme.colors
     RoundControl(stringResource(R.string.composer_add), onClick, Modifier.testTag("ComposerPlus")) {
         Box(
-            Modifier.size(CONTROL).clip(CircleShape).background(colors.panelBackground).border(BorderStroke(1.dp, colors.borderSoft), CircleShape),
+            Modifier.size(TouchTarget).clip(CircleShape).background(colors.panelBackground).border(BorderStroke(1.dp, colors.borderSoft), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             if (uploading) CircularProgressIndicator(Modifier.size(IconSize.large), strokeWidth = 2.dp, color = colors.ink)
-            else MokunIcon(AppGlyphs.Plus, null, size = IconSize.large)
+            else MokunIcon(AppGlyphs.Plus, null, size = IconSize.empty)
         }
     }
 }
@@ -111,7 +111,7 @@ internal fun Capsule(modifier: Modifier = Modifier, content: @Composable () -> U
 }
 
 /** The circle inside a 48 dp target. @provenance design */
-private val CONTROL = 40.dp
+private val CONTROL = 36.dp
 
 /** The stop sign's square. @provenance design */
 private val STOP_SQUARE = 14.dp

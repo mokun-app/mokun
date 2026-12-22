@@ -1,10 +1,7 @@
 package app.mokun.companion.chats
 
 import android.icu.text.DateFormat
-import android.icu.text.MeasureFormat
 import android.icu.text.RelativeDateTimeFormatter
-import android.icu.util.Measure
-import android.icu.util.MeasureUnit
 import android.icu.util.ULocale
 import java.time.Instant
 import java.time.LocalDate
@@ -14,9 +11,12 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
+/** The formats of a count of minutes, hours and days ("%dm"), as short as the other clients write them. */
+data class AgeUnits(val minutes: String, val hours: String, val days: String)
+
 /** The quiet trailing age of a chat row: "now", "5m", "2h", "3d", then a short date, in the UI language's own formats. */
 object ChatAge {
-    fun text(thenMillis: Long, nowMillis: Long, zone: ZoneId, locale: Locale): String {
+    fun text(thenMillis: Long, nowMillis: Long, zone: ZoneId, locale: Locale, units: AgeUnits): String {
         val ulocale = ULocale.forLocale(locale)
         val seconds = (nowMillis - thenMillis) / MILLIS_PER_SECOND
         if (seconds < SECONDS_PER_MINUTE) {
@@ -26,12 +26,11 @@ object ChatAge {
         }
         val days = ChronoUnit.DAYS.between(dayOf(thenMillis, zone), dayOf(nowMillis, zone))
         if (days <= RECENT_DAYS) {
-            val measure = when {
-                seconds < SECONDS_PER_HOUR -> Measure(seconds / SECONDS_PER_MINUTE, MeasureUnit.MINUTE)
-                seconds < SECONDS_PER_DAY -> Measure(seconds / SECONDS_PER_HOUR, MeasureUnit.HOUR)
-                else -> Measure(maxOf(days, 1L), MeasureUnit.DAY)
+            return when {
+                seconds < SECONDS_PER_HOUR -> units.minutes.format(locale, seconds / SECONDS_PER_MINUTE)
+                seconds < SECONDS_PER_DAY -> units.hours.format(locale, seconds / SECONDS_PER_HOUR)
+                else -> units.days.format(locale, maxOf(days, 1L))
             }
-            return MeasureFormat.getInstance(ulocale, MeasureFormat.FormatWidth.NARROW).format(measure)
         }
         val sameYear = dayOf(thenMillis, zone).year == dayOf(nowMillis, zone).year
         val format = DateFormat.getInstanceForSkeleton(if (sameYear) "MMMd" else "yyMMMd", ulocale)

@@ -11,7 +11,9 @@ object DrawerMetrics {
     val titleSize = 18.sp
     val inset = Space.s24
     val rowPadding = Space.s16
+    val navPadding = Space.s16
     val glyph = IconSize.prominent
+    val glyphFont = IconSize.prominent
     val primaryGlyph = IconSize.display
     val glyphSpacing = Space.s14
     val groupGap = Space.s24

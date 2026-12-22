@@ -10,7 +10,10 @@
     <string name="drawer_archive">Chats archivados</string>
     <string name="drawer_chats">Chats</string>
     <string name="drawer_settings">Ajustes</string>
-    <string name="drawer_search_hint">Búsqueda</string>
+    <string name="drawer_search_hint">Buscar en chats, proyectos y archivos</string>
+    <string name="age_minutes">%d min</string>
+    <string name="age_hours">%d h</string>
+    <string name="age_days">%d d</string>
     <string name="drawer_new_chat_in">Nuevo chat en %1$s</string>
     <string name="drawer_code_footer">Se ejecutan en tu %1$s.</string>
     <string name="host_noun_computer">equipo</string>

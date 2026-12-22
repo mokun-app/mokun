@@ -9,8 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import app.mokun.companion.R
-import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.components.SectionHeader
+import app.mokun.design.icons.AppGlyphs
 
 /** What the drawer's first page opens: the pages and sheets behind its rows. */
 interface DrawerNavigation {
@@ -42,7 +42,7 @@ fun DrawerChatList(
     PullToRefreshBox(isRefreshing = refreshing, onRefresh = onRefresh, modifier = modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize()) {
             item(key = "new") {
-                DrawerNavRow(stringResource(R.string.drawer_new_chat), AppGlyphs.Plus, navigation::newChat, isPrimary = true, bottomGap = DrawerMetrics.primaryGap)
+                DrawerNavRow(stringResource(R.string.drawer_new_chat), AppGlyphs.Plus, navigation::newChat, bottomGap = DrawerMetrics.primaryGap)
             }
             item(key = "automations") {
                 DrawerNavRow(

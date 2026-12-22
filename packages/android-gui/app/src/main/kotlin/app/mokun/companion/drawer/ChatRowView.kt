@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import app.mokun.client.wire.SessionActivity
 import app.mokun.client.wire.SessionSummary
 import app.mokun.companion.R
+import app.mokun.companion.chats.AgeUnits
 import app.mokun.companion.chats.ChatAge
 import app.mokun.companion.chats.ChatRowAction
 import app.mokun.companion.chats.ChatRowOrigin
@@ -68,7 +69,7 @@ fun ChatRowView(
     val actions = ChatRowPolicy.menu(session)
     val title = session.displayTitle()
     val age = session.updatedAt?.let {
-        ChatAge.text(session.updatedMillis, nowMillis, ZoneId.systemDefault(), LocalConfiguration.current.locales[0])
+        ChatAge.text(session.updatedMillis, nowMillis, ZoneId.systemDefault(), LocalConfiguration.current.locales[0], ageUnits())
     }
     val labels = actions.associateWith { actionLabel(it) }
     val summary = rowSentence(title, age, session.isPinned && !session.isArchived, activity?.indicator())
@@ -79,6 +80,8 @@ fun ChatRowView(
             selected = current,
             horizontalPadding = DrawerMetrics.inset,
             verticalPadding = DrawerMetrics.rowPadding,
+            fillInset = DrawerMetrics.fillInset,
+            spacing = DrawerMetrics.glyphSpacing,
             modifier = Modifier.clearAndSetSemantics {
                 contentDescription = summary
                 customActions = actions.map { action ->
@@ -132,6 +135,10 @@ private fun rowSentence(title: String, age: String?, pinned: Boolean, indicator:
     )
     return parts.joinToString(", ")
 }
+
+/** The short units of [ChatAge] in the UI language. */
+@Composable
+private fun ageUnits() = AgeUnits(stringResource(R.string.age_minutes), stringResource(R.string.age_hours), stringResource(R.string.age_days))
 
 @Composable
 fun actionLabel(action: ChatRowAction): String = stringResource(

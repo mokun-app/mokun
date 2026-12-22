@@ -1,8 +1,5 @@
 package app.mokun.companion.drawer
 
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,33 +10,17 @@ import app.mokun.client.wire.SessionSummary
 import app.mokun.companion.R
 import app.mokun.companion.chats.ChatRowAction
 import app.mokun.design.components.MokunDialog
+import app.mokun.design.components.MokunMenu
+import app.mokun.design.components.MokunMenuItem
 import app.mokun.design.components.MokunTextField
 import app.mokun.design.icons.AppGlyphs
-import app.mokun.design.icons.MokunIcon
-import app.mokun.design.theme.MokunText
-import app.mokun.design.theme.MokunTheme
-import app.mokun.design.tokens.IconSize
-import app.mokun.design.tokens.TypeSize
 
 /** The menu of a row's actions, opened by a long press. */
 @Composable
 fun ChatRowMenu(expanded: Boolean, onDismiss: () -> Unit, actions: List<ChatRowAction>, onPick: (ChatRowAction) -> Unit) {
-    val colors = MokunTheme.colors
-    DropdownMenu(expanded = expanded && actions.isNotEmpty(), onDismissRequest = onDismiss, containerColor = colors.panelBackground) {
+    MokunMenu(expanded && actions.isNotEmpty(), onDismiss) {
         actions.forEach { action ->
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        actionLabel(action),
-                        style = MokunText.chrome(TypeSize.body, color = if (action == ChatRowAction.Delete) colors.danger else colors.ink),
-                    )
-                },
-                leadingIcon = { MokunIcon(glyphOf(action), null, size = IconSize.large, tint = if (action == ChatRowAction.Delete) colors.danger else colors.inkSecondary) },
-                onClick = {
-                    onDismiss()
-                    onPick(action)
-                },
-            )
+            MokunMenuItem(actionLabel(action), { onDismiss(); onPick(action) }, glyph = glyphOf(action), destructive = action == ChatRowAction.Delete)
         }
     }
 }

@@ -10,7 +10,10 @@
     <string name="drawer_archive">アーカイブ済みチャット</string>
     <string name="drawer_chats">チャット</string>
     <string name="drawer_settings">設定</string>
-    <string name="drawer_search_hint">検索</string>
+    <string name="drawer_search_hint">チャット、プロジェクト、ファイルを検索</string>
+    <string name="age_minutes">%d分</string>
+    <string name="age_hours">%d時間</string>
+    <string name="age_days">%d日</string>
     <string name="drawer_new_chat_in">%1$s に新規チャット</string>
     <string name="drawer_code_footer">お使いの %1$s で実行されます。</string>
     <string name="host_noun_computer">コンピュータ</string>
