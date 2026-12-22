@@ -163,10 +163,7 @@ struct ChatView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { headerToolbar }
         .incognitoChat(isActive: showsIncognito, action: incognitoPillAction)
-        .modifier(ChatLinkHost(
-            sessionId: session.id,
-            fileBase: ChatFileLink.chatBase(isCode: api.surface.isCode, workspaceRoot: session.workspaceRoot),
-            isPresented: $showBrowser))
+        .modifier(ChatLinkHost(sessionId: session.id, fileBase: fileBase, isPresented: $showBrowser))
         .sheet(isPresented: $showInfo) { infoSheet }
         .sheet(isPresented: $showPlan) { PlanSheet(todos: planTodos) }
         .sheet(isPresented: $showPlus, onDismiss: runPendingPlusAction) { plusSheet }
@@ -331,6 +328,10 @@ struct ChatView: View {
         }
     }
 
+    private var fileBase: String {
+        ChatFileLink.chatBase(isCode: api.surface.isCode, workspaceRoot: session.workspaceRoot)
+    }
+
     /// The steps of one transcript row's turn on the activity sheet. Keyed by the row, so a sheet opened on
     /// the live answer stays open, and turns to the finished steps, when the answer lands.
     private func activitySheet(rowId: String) -> some View {
@@ -345,6 +346,7 @@ struct ChatView: View {
             proseSize: proseSize,
             pendingPlan: finished == nil ? (runState?.todos ?? []).filter { $0.status == "pending" && $0.isCurrent } : []
         )
+        .modifier(ChatSheetLinkHost(sessionId: session.id, fileBase: fileBase))
         .environment(\.requestRailBodies, fullText.bodiesRequest(for: finished?.turnPresentation ?? live))
         .environment(\.companionRunMessages, runMessages)
         .environment(\.chatTextScale, proseSize / CompanionType.body)

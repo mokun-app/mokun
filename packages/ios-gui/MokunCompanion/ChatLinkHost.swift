@@ -4,6 +4,9 @@ import UIKit
 /// Hosts what a chat's links open: the browser pane sheet (the step card's "show in the browser pane",
 /// links to this chat's dev servers) and the file preview (file links in answers, changed files —
 /// resolved against `fileBase`, `ChatFileLink.chatBase`). Other links keep the system's way.
+///
+/// A sheet over the chat needs a host of its own (`ChatSheetLinkHost`): while it is up, the chat below
+/// cannot present anything.
 struct ChatLinkHost: ViewModifier {
     let sessionId: String
     let fileBase: String
@@ -44,5 +47,16 @@ struct ChatLinkHost: ViewModifier {
         case .system:
             await UIApplication.shared.open(url)
         }
+    }
+}
+
+/// `ChatLinkHost` for a sheet over the chat.
+struct ChatSheetLinkHost: ViewModifier {
+    let sessionId: String
+    let fileBase: String
+    @State private var showsBrowser = false
+
+    func body(content: Content) -> some View {
+        content.modifier(ChatLinkHost(sessionId: sessionId, fileBase: fileBase, isPresented: $showsBrowser))
     }
 }
