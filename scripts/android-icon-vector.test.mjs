@@ -1,6 +1,6 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 import { REPO_ROOT } from "./design/generate-palette.mjs";
 import { androidIconLayers, readShapes, writeAndroidIcons } from "./lib/android-icon-vector.mjs";
@@ -39,17 +39,13 @@ describe("android icon vectors", () => {
   });
 
   it("writes the five resource files", () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "android-icons-"));
-    try {
-      const written = writeAndroidIcons(drawing, dir);
-      expect(written).toHaveLength(5);
-      expect(readdirSync(path.join(dir, "drawable")).sort()).toEqual([
-        "ic_launcher_foreground.xml",
-        "ic_launcher_monochrome.xml",
-        "ic_notification.xml"
-      ]);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
+    const dir = makeTempDirSync("android-icons-");
+    const written = writeAndroidIcons(drawing, dir);
+    expect(written).toHaveLength(5);
+    expect(readdirSync(path.join(dir, "drawable")).sort()).toEqual([
+      "ic_launcher_foreground.xml",
+      "ic_launcher_monochrome.xml",
+      "ic_notification.xml"
+    ]);
   });
 });

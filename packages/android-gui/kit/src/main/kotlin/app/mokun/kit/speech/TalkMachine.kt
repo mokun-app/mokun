@@ -138,7 +138,8 @@ public class TalkMachine(private val newId: () -> String) {
         } else {
             partial = event.text
         }
-        update { copy(liveText = this@TalkMachine.liveText) }
+        val heard = joined(finalized, partial)
+        update { copy(liveText = heard) }
         if (phase == TalkPhase.Speaking && !bargedIn && TalkTurnPolicy.isBargeIn(liveText, true, event.isFinal, state.fullDuplex)) {
             bargedIn = true
             stopAnswer(effects)
