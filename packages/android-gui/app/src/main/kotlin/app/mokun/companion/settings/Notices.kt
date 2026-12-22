@@ -37,7 +37,7 @@ internal object Notices {
 
 @Composable
 internal fun NoticesSheet(text: String?, onDismiss: () -> Unit) {
-    MokunSheet(onDismiss) {
+    MokunSheet(onDismiss, full = true) {
         Column(Modifier.fillMaxWidth().heightIn(max = NOTICES_MAX_HEIGHT).padding(horizontal = Space.s20, vertical = Space.s8).testTag("NoticesSheet")) {
             Text(stringResource(R.string.settings_licenses), Modifier.semantics { heading() }.padding(bottom = Space.s12), style = MokunText.chrome(TypeSize.heading, FontWeight.SemiBold))
             Column(Modifier.verticalScroll(rememberScrollState())) {

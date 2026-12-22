@@ -10,9 +10,9 @@
     <string name="tr_continue">Weiter</string>
     <string name="tr_conversation_minutes">Gespräch · %1$d Min.</string>
     <string name="tr_copy">Kopieren</string>
-    <string name="tr_duration_hm">%1$d Std. %2$d Min.</string>
-    <string name="tr_duration_ms">%1$d Min. %2$d s</string>
-    <string name="tr_duration_s">%1$d s</string>
+    <string name="tr_duration_hm">%1$dh %2$dm</string>
+    <string name="tr_duration_ms">%1$dm %2$ds</string>
+    <string name="tr_duration_s">%1$ds</string>
     <plurals name="tr_earlier_steps">
         <item quantity="one">%1$d früherer Schritt</item>
         <item quantity="other">%1$d frühere Schritte</item>
@@ -69,7 +69,7 @@
         <item quantity="one">%1$d Schritt</item>
         <item quantity="other">%1$d Schritte</item>
     </plurals>
-    <string name="tr_steps_title">Schritte</string>
+    <string name="tr_steps_title">Aktivität</string>
     <string name="tr_stopped">Gestoppt</string>
     <string name="tr_sub_agent">Sub-Agent</string>
     <string name="tr_targets_and_more">%1$s und %2$d weitere</string>
@@ -82,4 +82,6 @@
     <string name="tr_waiting_permission">Wartet auf deine Freigabe…</string>
     <string name="tr_waiting_provider">Wartet auf Anbieter…</string>
     <string name="tr_working">Arbeite</string>
+    <string name="tr_file_undo">Änderungen an dieser Datei rückgängig machen</string>
+    <string name="tr_file_actions">Dateiaktionen</string>
 </resources>

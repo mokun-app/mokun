@@ -7,6 +7,11 @@ import app.mokun.companion.files.ChatFileViewer
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -90,8 +95,12 @@ internal fun ChatInfoContent(ui: InfoUi, model: ChatInfoViewModel, modifier: Mod
 @Composable
 private fun Header(ui: InfoUi) {
     val colors = MokunTheme.colors
-    Column(Modifier.fillMaxWidth().padding(horizontal = Space.s20, vertical = Space.s12), verticalArrangement = Arrangement.spacedBy(Space.s2)) {
-        ui.title?.let { Text(it, Modifier.semantics { heading() }, style = MokunText.chrome(TypeSize.heading, FontWeight.SemiBold), maxLines = 2, overflow = TextOverflow.Ellipsis) }
-        ui.projectName?.let { Text(it, style = MokunText.chrome(TypeSize.label, color = colors.inkSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    Row(Modifier.fillMaxWidth().padding(start = Space.s20, end = Space.s20, top = Space.s12, bottom = Space.s8), horizontalArrangement = Arrangement.spacedBy(Space.s12), verticalAlignment = Alignment.Bottom) {
+        ui.title?.let { Text(it, Modifier.weight(1f, fill = false).semantics { heading() }, style = MokunText.chrome(TypeSize.heading, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        Spacer(Modifier.weight(1f))
+        ui.projectName?.let { Text(it, style = MokunText.chrome(TypeSize.label, color = colors.inkMuted), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = PROJECT_MAX_WIDTH)) }
     }
 }
+
+/** The project name gives way to the title past this width. @provenance design */
+private val PROJECT_MAX_WIDTH = 140.dp

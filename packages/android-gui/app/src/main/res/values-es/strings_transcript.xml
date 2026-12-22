@@ -75,7 +75,7 @@
         <item quantity="one">%1$d paso</item>
         <item quantity="other">%1$d pasos</item>
     </plurals>
-    <string name="tr_steps_title">Pasos</string>
+    <string name="tr_steps_title">Actividad</string>
     <string name="tr_stopped">Detenido</string>
     <string name="tr_sub_agent">Subagente</string>
     <string name="tr_targets_and_more">%1$s y %2$d más</string>
@@ -88,4 +88,6 @@
     <string name="tr_waiting_permission">Esperando tu aprobación…</string>
     <string name="tr_waiting_provider">Esperando al proveedor…</string>
     <string name="tr_working">Trabajando</string>
+    <string name="tr_file_undo">Deshacer los cambios de este archivo</string>
+    <string name="tr_file_actions">Acciones del archivo</string>
 </resources>

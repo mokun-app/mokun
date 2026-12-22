@@ -1,22 +1,13 @@
 package app.mokun.companion.chat.transcript
 
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import app.mokun.client.wire.ChatMessage
 import app.mokun.companion.R
-import app.mokun.design.icons.MokunIcon
-import app.mokun.design.theme.MokunText
-import app.mokun.design.theme.MokunTheme
-import app.mokun.design.tokens.IconSize
-import app.mokun.design.tokens.TouchTarget
-import app.mokun.design.tokens.TypeSize
+import app.mokun.design.components.MokunMenu
+import app.mokun.design.components.MokunMenuItem
 
 /** What a long press on a message may offer. */
 internal enum class MenuAction { Copy, Share, Regenerate, Edit, Restore }
@@ -45,7 +36,7 @@ internal class RowActions(
 @Composable
 internal fun MessageMenuView(message: ChatMessage, generating: Boolean, expanded: Boolean, onDismiss: () -> Unit, actions: RowActions) {
     val items = MessageMenu.actions(message, generating)
-    DropdownMenu(expanded, onDismiss, containerColor = MokunTheme.colors.panelBackground, modifier = Modifier.testTag("MessageMenu")) {
+    MokunMenu(expanded, onDismiss, Modifier.testTag("MessageMenu")) {
         items.forEach { action ->
             val (label, glyph, run) = when (action) {
                 MenuAction.Copy -> Triple(R.string.tr_copy, TranscriptGlyphs.copy, actions.copy)
@@ -54,16 +45,9 @@ internal fun MessageMenuView(message: ChatMessage, generating: Boolean, expanded
                 MenuAction.Edit -> Triple(R.string.tr_edit, TranscriptGlyphs.edit, actions.edit)
                 MenuAction.Restore -> Triple(R.string.tr_restore_here, TranscriptGlyphs.restore, actions.restore)
             }
-            DropdownMenuItem(
-                text = {
-                    Row { Text(stringResource(label), style = MokunText.chrome(TypeSize.body, color = if (action == MenuAction.Restore) MokunTheme.colors.danger else MokunTheme.colors.ink)) }
-                },
-                leadingIcon = { MokunIcon(glyph, null, size = IconSize.toolbar, tint = MokunTheme.colors.inkSecondary) },
-                onClick = {
-                    onDismiss()
-                    run(message)
-                },
-                modifier = Modifier.defaultMinSize(minHeight = TouchTarget).testTag("menu-${action.name}"),
+            MokunMenuItem(
+                stringResource(label), { onDismiss(); run(message) }, Modifier.testTag("menu-${action.name}"),
+                glyph = glyph, destructive = action == MenuAction.Restore,
             )
         }
     }

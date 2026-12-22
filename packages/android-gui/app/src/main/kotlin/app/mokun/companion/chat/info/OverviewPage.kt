@@ -53,28 +53,39 @@ import app.mokun.kit.run.ContextUsage
 /** The overview: what the chat is doing now, its plan, its files and what it read. Empty, it says what will show here. */
 @Composable
 internal fun OverviewPage(ui: InfoUi, onShowFiles: () -> Unit) {
-    val quiet = ui.plan == null && ui.folder.chip() == null && ui.skills.isEmpty() && ui.context == null && ui.sources.isEmpty()
+    val context = ui.context?.takeIf { it.usedTokens > 0 }
+    val quiet = ui.plan == null && ui.folder.chip() == null && ui.skills.isEmpty() && context == null && ui.sources.isEmpty()
     if (quiet && ui.files.files.isEmpty()) {
         EmptyState(stringResource(R.string.info_no_tasks), AppGlyphs.Check, Modifier.fillMaxSize(), stringResource(R.string.info_no_tasks_message))
         return
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Space.s20, vertical = Space.s8), verticalArrangement = Arrangement.spacedBy(Space.s16)) {
-        StatusStrip(ui)
-        ui.context?.let { ContextRow(it) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Space.s16, vertical = Space.s8), verticalArrangement = Arrangement.spacedBy(Space.s12)) {
+        StatusCard(ui, context)
         ui.plan?.let { PlanCard(it) }
         if (ui.files.files.isNotEmpty()) DisclosureRow(stringResource(R.string.info_files), ui.files.files.size, onShowFiles, Modifier.testTag("InfoFilesRow"))
         if (ui.sources.isNotEmpty()) SourcesCard(ui.sources)
     }
 }
 
+/** The chips and the context window in one card, as the iPhone's run status strip. */
 @Composable
-private fun StatusStrip(ui: InfoUi) {
-    val chips = buildList {
-        ui.folder.chip()?.let { add(Chip(AppGlyphs.Folder, it.first, it.first, it.second)) }
+private fun StatusCard(ui: InfoUi, context: ContextUsage?) {
+    val chips = statusChips(ui)
+    if (chips.isEmpty() && context == null) return
+    val colors = MokunTheme.colors
+    val shape = RoundedCornerShape(Radius.bubble)
+    Column(Modifier.fillMaxWidth().background(colors.panelBackground, shape).border(1.dp, colors.borderSoft, shape).padding(Space.s14), verticalArrangement = Arrangement.spacedBy(Space.s10)) {
+        if (chips.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s8), verticalArrangement = Arrangement.spacedBy(Space.s8)) { chips.forEach { ChipView(it) } }
+        context?.let { ContextRow(it) }
+    }
+}
+
+@Composable
+private fun statusChips(ui: InfoUi): List<Chip> {
+    return buildList {
+        ui.folder.chip()?.let { add(Chip(AppGlyphs.PauseCircle.takeIf { _ -> ui.folder?.stage == "paused" } ?: AppGlyphs.Folder, it.first, it.first, it.second)) }
         if (ui.skills.isNotEmpty()) add(Chip(AppGlyphs.Bolt, ui.skills.joinToString(", "), ui.skills.joinToString(", "), false))
     }
-    if (chips.isEmpty()) return
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s8), verticalArrangement = Arrangement.spacedBy(Space.s8)) { chips.forEach { ChipView(it) } }
 }
 
 private data class Chip(val glyph: Int, val text: String, val description: String, val warn: Boolean)
@@ -156,7 +167,7 @@ private fun PlanCard(plan: PlanUi) {
     val colors = MokunTheme.colors
     var open by remember { mutableStateOf(false) }
     val state = stringResource(if (open) R.string.info_expanded else R.string.info_collapsed)
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.card)).background(colors.panelBackground).border(1.dp, colors.borderSoft, RoundedCornerShape(Radius.card))) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.bubble)).background(colors.panelBackground).border(1.dp, colors.borderSoft, RoundedCornerShape(Radius.bubble))) {
         Row(
             Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }.semantics { stateDescription = state }.padding(Space.s12).testTag("InfoPlan"),
             verticalAlignment = Alignment.CenterVertically,
@@ -215,7 +226,7 @@ private fun TodoRow(content: String, status: String) {
 internal fun DisclosureRow(title: String, count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MokunTheme.colors
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.card)).background(colors.panelBackground).border(1.dp, colors.borderSoft, RoundedCornerShape(Radius.card))
+        modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.bubble)).background(colors.panelBackground).border(1.dp, colors.borderSoft, RoundedCornerShape(Radius.bubble))
             .clickable(role = Role.Button, onClick = onClick).padding(Space.s12),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.s8),
@@ -231,15 +242,16 @@ private fun SourcesCard(sources: List<ChatSource>) {
     val colors = MokunTheme.colors
     var open by remember { mutableStateOf(false) }
     val uri = androidx.compose.ui.platform.LocalUriHandler.current
-    Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }.padding(vertical = Space.s8), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s8)) {
+    val shape = RoundedCornerShape(Radius.bubble)
+    Column(Modifier.fillMaxWidth().clip(shape).background(colors.panelBackground).border(1.dp, colors.borderSoft, shape)) {
+        Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }.padding(Space.s12), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s8)) {
             Text(stringResource(R.string.info_sources), Modifier.weight(1f), style = MokunText.chrome(TypeSize.body, FontWeight.Medium))
             Text(sources.size.toString(), style = MokunText.chrome(TypeSize.label, color = colors.inkSecondary))
             MokunIcon(if (open) AppGlyphs.CaretDown else AppGlyphs.CaretRight, null, size = IconSize.toolbar, tint = colors.inkMuted)
         }
         if (open) sources.forEach { source ->
             Row(
-                Modifier.fillMaxWidth().let { if (source.opensInBrowser) it.clickable(role = Role.Button) { uri.openUri(source.url) } else it }.padding(vertical = Space.s8),
+                Modifier.fillMaxWidth().let { if (source.opensInBrowser) it.clickable(role = Role.Button) { uri.openUri(source.url) } else it }.padding(horizontal = Space.s12, vertical = Space.s8),
                 horizontalArrangement = Arrangement.spacedBy(Space.s8),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

@@ -56,7 +56,7 @@ private fun BlockView(block: RenderBlock, env: MarkdownEnv, voice: MarkdownVoice
     val ink = if (thought) colors.railInk else colors.ink
     val inline = InlineColors(colors.accent, colors.inlineCodeFill, colors.ink)
     @Composable fun body(weight: FontWeight = FontWeight.Normal, textSize: TextUnit = size): TextStyle =
-        (if (thought) MokunText.chrome(textSize, weight, ink) else MokunText.prose(textSize, weight, ink))
+        (if (thought) MokunText.chrome(textSize, weight, ink) else MokunText.prose(textSize, weight, ink)).copy(lineHeight = textSize * LINE_RATIO)
     when (block) {
         is RenderBlock.Heading -> Text(
             remember(block, inline) { block.text.toAnnotated(size, inline, env.onLink) },
@@ -64,7 +64,7 @@ private fun BlockView(block: RenderBlock, env: MarkdownEnv, voice: MarkdownVoice
             modifier = Modifier.padding(top = if (block.level <= 2) Space.s4 else Space.s0),
         )
         is RenderBlock.Prose -> Text(remember(block, inline) { block.text.toAnnotated(size, inline, env.onLink) }, style = body(), modifier = Modifier.fillMaxWidth())
-        is RenderBlock.ListBlock -> Column(verticalArrangement = Arrangement.spacedBy(Space.s4)) {
+        is RenderBlock.ListBlock -> Column(verticalArrangement = Arrangement.spacedBy((size.value * ITEM_GAP_RATIO).dp)) {
             block.items.forEach { item ->
                 Row(Modifier.padding(start = (item.depth * size.value * INDENT_RATIO).dp), horizontalArrangement = Arrangement.spacedBy(Space.s8)) {
                     val marker = item.number?.let { "$it." } ?: if (item.depth == 0) "•" else "◦"
@@ -102,7 +102,13 @@ private fun headingSize(level: Int, base: TextUnit): TextUnit = when (level) {
 }
 
 /** Gap between blocks over the prose size. @provenance design */
-private const val BLOCK_GAP_RATIO = 0.7f
+private const val BLOCK_GAP_RATIO = 0.75f
 
 /** List indent per depth over the prose size. @provenance design */
 private const val INDENT_RATIO = 1.4f
+
+/** Gap between list items over the prose size. @provenance design */
+private const val ITEM_GAP_RATIO = 0.3f
+
+/** Line height over the prose size: the face's own leading plus 0.3 em between lines, as the iPhone sets it. @provenance design */
+private const val LINE_RATIO = 1.45f

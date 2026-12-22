@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -165,13 +166,15 @@ internal fun UserInputContent(request: PendingInput, busy: Boolean, notice: Asks
 @Composable
 private fun TopBar(presentation: UserInputStepPresentation, busy: Boolean, canMoveOn: Boolean, actions: UserInputActions, onForward: () -> Unit) {
     val colors = MokunTheme.colors
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s8)) {
-        MokunButton(stringResource(R.string.asks_input_cancel), onClick = { if (!busy) actions.onCancel() }, look = ButtonLook.Quiet, enabled = !busy)
-        Text(stringResource(R.string.asks_input_title), style = MokunText.chrome(TypeSize.label, FontWeight.SemiBold, colors.inkSecondary), modifier = Modifier.weight(1f))
+    Box(Modifier.fillMaxWidth().heightIn(min = TouchTarget), contentAlignment = Alignment.Center) {
+        MokunButton(stringResource(R.string.asks_input_cancel), onClick = { if (!busy) actions.onCancel() }, look = ButtonLook.Quiet, enabled = !busy, modifier = Modifier.align(Alignment.CenterStart))
+        Text(stringResource(R.string.asks_input_title), style = MokunText.chrome(TypeSize.label, FontWeight.SemiBold, colors.ink))
         presentation.progress?.let { progress ->
-            StepButton(AppGlyphs.CaretLeft, stringResource(R.string.asks_input_previous), !presentation.isFirstStep && !busy, actions.onBack)
-            Text(stringResource(R.string.asks_input_progress, progress.current, progress.total), style = MokunText.chrome(TypeSize.caption, FontWeight.SemiBold, colors.inkSecondary))
-            StepButton(AppGlyphs.CaretRight, stringResource(R.string.asks_input_next), !presentation.isLastStep && canMoveOn && !busy, onForward)
+            Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s4)) {
+                StepButton(AppGlyphs.CaretLeft, stringResource(R.string.asks_input_previous), !presentation.isFirstStep && !busy, actions.onBack)
+                Text(stringResource(R.string.asks_input_progress, progress.current, progress.total), style = MokunText.chrome(TypeSize.caption, FontWeight.SemiBold, colors.inkSecondary))
+                StepButton(AppGlyphs.CaretRight, stringResource(R.string.asks_input_next), !presentation.isLastStep && canMoveOn && !busy, onForward)
+            }
         }
     }
 }
@@ -183,7 +186,7 @@ private fun StepButton(glyph: Int, label: String, enabled: Boolean, onClick: () 
         Modifier.heightIn(min = TouchTarget).clickable(enabled = enabled, onClick = onClick).padding(horizontal = Space.s8),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MokunIcon(glyph, label, size = IconSize.large, tint = if (enabled) colors.ink else colors.inkMuted)
+        MokunIcon(glyph, label, size = IconSize.caption, tint = if (enabled) colors.ink else colors.inkMuted)
     }
 }
 

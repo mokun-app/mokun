@@ -21,15 +21,16 @@ import app.mokun.design.tokens.Space
 /**
  * A bottom sheet for a menu or a short choice; whole pages are navigation destinations, not sheets. A sheet
  * showing a page of its own passes [onBack]: Back then leaves that page, and closes the sheet once it is null.
+ * A tall one opens at half height and is pulled up, unless it is [full].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MokunSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier, onBack: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+fun MokunSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier, onBack: (() -> Unit)? = null, full: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val colors = MokunTheme.colors
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         modifier = modifier,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = full),
         shape = RoundedCornerShape(topStart = Radius.sheet, topEnd = Radius.sheet),
         containerColor = colors.windowBackground,
         scrimColor = colors.scrim,

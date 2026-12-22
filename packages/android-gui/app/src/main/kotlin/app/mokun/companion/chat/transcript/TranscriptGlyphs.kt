@@ -40,4 +40,29 @@ internal object TranscriptGlyphs {
         PresentationIcon.Mcp -> AppGlyphs.Plug
         else -> stepIcons.getValue(icon.name.lowercase())
     }
+
+    private val imageExt = setOf("png", "jpg", "jpeg", "gif", "heic", "heif", "tiff", "tif", "webp", "bmp", "ico", "avif", "raw")
+    private val htmlExt = setOf("html", "htm", "xhtml")
+    private val textExt = setOf("txt", "log", "md", "markdown", "rst", "adoc", "tex", "pdf", "docx", "doc", "docm", "dotx", "odt", "rtf", "pages", "epub", "mobi")
+    private val sheetExt = setOf("xlsx", "xls", "xlsm", "xltx", "ods", "numbers", "csv")
+    private val archiveExt = setOf("zip", "tar", "gz", "tgz", "bz2", "xz", "7z", "rar", "dmg", "iso")
+    private val codeExt = setOf(
+        "swift", "ts", "tsx", "js", "jsx", "mjs", "cjs", "py", "pyw", "ipynb", "rb", "go", "rs", "c", "h", "cc", "cpp", "cxx", "hpp",
+        "java", "kt", "kts", "cs", "php", "lua", "r", "dart", "ex", "exs", "sh", "zsh", "bash", "fish", "ps1", "css", "scss", "sass", "less",
+        "sql", "graphql", "gql", "proto", "yaml", "yml", "toml", "ini", "cfg", "env", "json", "jsonl", "ndjson", "xml",
+    )
+
+    /** The glyph of a changed file by its extension, the family table of the iPhone's `ArtifactFileKind`. */
+    fun forFile(path: String): Int {
+        val ext = path.substringAfterLast('/').substringAfterLast('.', "").lowercase()
+        return when (ext) {
+            in imageExt -> AppGlyphs.Images
+            in htmlExt -> AppGlyphs.Compass
+            in textExt -> AppGlyphs.FileText
+            in sheetExt -> AppGlyphs.Grid
+            in archiveExt -> AppGlyphs.Archive
+            in codeExt -> AppGlyphs.Code
+            else -> AppGlyphs.File
+        }
+    }
 }

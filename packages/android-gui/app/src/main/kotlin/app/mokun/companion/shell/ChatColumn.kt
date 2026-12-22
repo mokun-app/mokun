@@ -34,7 +34,7 @@ val LocalChatTopInset = compositionLocalOf<Dp> { 0.dp }
 private val InfoColumnWidth = 360.dp
 
 /** Where the header's ground starts to thin out toward its lower edge. @provenance design */
-private const val HEADER_SOLID = 0.6f
+private const val HEADER_SOLID = 0.72f
 
 /** The chat of the current target: its card, the floating header with the banner, and the sheets and pages over it. */
 @Composable
@@ -67,8 +67,8 @@ private fun FloatingHeader(state: ShellState, target: ChatTarget, showsMenuButto
     val incognito by state.vm.isIncognito.collectAsState()
     val drawerUi by state.drawerVm.ui.collectAsState()
     val ground = MokunTheme.colors.windowBackground
-    val fade = Brush.verticalGradient(0f to ground, HEADER_SOLID to ground.copy(alpha = 0.92f), 1f to ground.copy(alpha = 0f))
-    Column(modifier.fillMaxWidth().background(fade).statusBarsPadding().padding(bottom = Space.s8)) {
+    val fade = Brush.verticalGradient(0f to ground, HEADER_SOLID to ground.copy(alpha = 0.95f), 1f to ground.copy(alpha = 0f))
+    Column(modifier.fillMaxWidth().background(fade).statusBarsPadding().padding(bottom = Space.s14)) {
         ChatHeader(target, incognito, DraftChoices(drawerUi.projects, drawerUi.repos), state.shell, showsMenuButton)
         ConnectionBannerView(banner, { stopAction(state, it) })
     }

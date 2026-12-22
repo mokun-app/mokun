@@ -5,6 +5,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.LinkInteractionListener
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -47,15 +48,18 @@ internal fun InlineText.toAnnotated(base: TextUnit, colors: InlineColors, onLink
             if (link == null) {
                 withStyle(style) { append(run.text) }
             } else {
-                withLink(LinkAnnotation.Clickable(link, linkInteractionListener = LinkInteractionListener { onLink(link) })) {
+                withLink(LinkAnnotation.Clickable(link, styles = NO_LINK_STYLE, linkInteractionListener = LinkInteractionListener { onLink(link) })) {
                     withStyle(style) { append(run.text) }
                 }
             }
         }
     }
 
+/** A link takes its colour from the run itself and is never underlined, as on the iPhone. */
+private val NO_LINK_STYLE = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.None))
+
 /** Citation numbers sit smaller and raised, like a footnote. @provenance design */
 private const val CITATION_SCALE = 0.72f
 
 /** Inline code at a little under the prose size, so its x-height matches. @provenance design */
-private const val CODE_SCALE = 0.88f
+private const val CODE_SCALE = 0.86f

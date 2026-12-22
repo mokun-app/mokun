@@ -2,6 +2,7 @@ package app.mokun.companion.chat.rail
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -63,56 +64,70 @@ internal fun StepLine(
         )
     }
     val tap = if (onOpen != null) Modifier.clickable(onClick = onOpen).semantics { role = Role.Button } else Modifier
+    val title = step.title.ifBlank { stringResource(R.string.tr_working) }
+    val detail = facts.detail
+    val mono = !failed && detail != null && (!step.targetPath.isNullOrEmpty() || looksLikeUrlOrHost(detail))
+    val outcome = facts.outcome ?: facts.programs.joinToString(", ").ifEmpty { null }
     Row(
         modifier.fillMaxWidth().defaultMinSize(minHeight = TouchTarget).then(tap).padding(vertical = Space.s10),
         horizontalArrangement = Arrangement.spacedBy(Space.s12),
-        verticalAlignment = Alignment.Top,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        MokunIcon(
-            if (failed) AppGlyphs.Warning else TranscriptGlyphs.forStep(step.icon),
-            null,
-            Modifier.width(GlyphColumn),
-            size = IconSize.title,
-            tint = if (failed) colors.danger else colors.inkMuted,
-        )
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.s2)) {
-            Text(
-                step.title.ifBlank { stringResource(R.string.tr_working) },
-                style = MokunText.chrome(TypeSize.label, color = if (failed) colors.danger else colors.ink),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+        Box(Modifier.width(GlyphColumn), contentAlignment = Alignment.Center) {
+            MokunIcon(
+                if (failed) AppGlyphs.Warning else TranscriptGlyphs.forStep(step.icon), null,
+                size = IconSize.title, tint = if (failed) colors.danger else colors.inkMuted,
             )
-            val detail = facts.detail
-            if (detail != null) Muted(detail, maxLines = 2)
-            val extra = listOfNotNull(
-                facts.programs.joinToString(", ").ifEmpty { null },
-                facts.outcome,
-                if (retried > 0) stringResource(R.string.tr_retried) else null,
-            )
-            if (extra.isNotEmpty()) Muted(extra.joinToString(" · "), maxLines = 1)
         }
-        Trailing(step, running, onOpen != null)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.s2)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.s8), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(Space.s8), verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = MokunText.chrome(TypeSize.label, color = if (failed) colors.danger else colors.ink), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                if (detail != null) {
+                    Text(
+                        detail,
+                        style = if (mono) MokunText.mono(TypeSize.caption, colors.inkSecondary) else MokunText.chrome(TypeSize.caption, color = colors.inkSecondary),
+                        maxLines = 1,
+                        overflow = if (mergedDetail == null) TextOverflow.MiddleEllipsis else TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(2f, fill = false),
+                    )
+                }
+                }
+                Trailing(step, running, outcome, failed)
+            }
+            if (retried > 0) Muted(stringResource(R.string.tr_retried), maxLines = 1)
+        }
+        if (onOpen != null) MokunIcon(AppGlyphs.CaretRight, null, size = IconSize.caption, tint = colors.inkMuted)
     }
 }
 
 @Composable
-private fun Trailing(step: TurnStepSnapshot, running: Boolean, opens: Boolean) {
+private fun Trailing(step: TurnStepSnapshot, running: Boolean, outcome: String?, failed: Boolean) {
     val colors = MokunTheme.colors
-    Row(horizontalArrangement = Arrangement.spacedBy(Space.s6), verticalAlignment = Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.s8), verticalAlignment = Alignment.CenterVertically) {
         if (running) BreathingDot(colors.accent, IconSize.statusDot, stringResource(R.string.tr_running))
+        if (outcome != null) Text(outcome, style = MokunText.chrome(TypeSize.caption, color = if (failed) colors.danger else colors.railInk), maxLines = 1)
         val add = step.additions ?: 0
         val del = step.deletions ?: 0
-        if (step.countsInDiff == true && (add > 0 || del > 0)) DiffStat(add, del)
-        if (opens) MokunIcon(AppGlyphs.CaretRight, null, size = IconSize.caption, tint = colors.inkMuted)
+        if (!failed && step.countsInDiff == true && (add > 0 || del > 0)) DiffStat(add, del)
     }
+}
+
+private val hostPattern = Regex("^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}(:\\d+)?(/\\S*)?$")
+
+/** A URL or host reads in the monospace face, as the iPhone sets it. */
+private fun looksLikeUrlOrHost(text: String): Boolean {
+    val value = text.trim()
+    if (value.isEmpty() || value.any { it.isWhitespace() }) return false
+    return value.startsWith("http://") || value.startsWith("https://") || hostPattern.matches(value)
 }
 
 @Composable
 internal fun DiffStat(additions: Int, deletions: Int, modifier: Modifier = Modifier) {
     val colors = MokunTheme.colors
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(Space.s4)) {
-        if (additions > 0) Text("+$additions", style = MokunText.mono(TypeSize.caption, colors.success))
-        if (deletions > 0) Text("−$deletions", style = MokunText.mono(TypeSize.caption, colors.danger))
+        if (additions > 0) Text("+$additions", style = MokunText.chrome(TypeSize.label, color = colors.success.copy(alpha = 0.92f)).copy(fontFeatureSettings = "tnum"))
+        if (deletions > 0) Text("−$deletions", style = MokunText.chrome(TypeSize.label, color = colors.danger).copy(fontFeatureSettings = "tnum"))
     }
 }
 
@@ -131,9 +146,9 @@ internal fun ExploreLine(chip: DisplayChip, onOpen: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MokunIcon(TranscriptGlyphs.stepIcons.getValue("read"), null, Modifier.width(GlyphColumn), size = IconSize.title, tint = colors.inkMuted)
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.tr_explored), style = MokunText.chrome(TypeSize.label))
-            if (targets != null) Muted(targets, maxLines = 2)
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(Space.s8), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.tr_explored), style = MokunText.chrome(TypeSize.label), maxLines = 1)
+            if (targets != null) Muted(targets, maxLines = 1)
         }
         Text("${chip.chip.count}", style = MokunText.chrome(TypeSize.caption, color = colors.railInk))
         MokunIcon(AppGlyphs.CaretRight, null, size = IconSize.caption, tint = colors.inkMuted)

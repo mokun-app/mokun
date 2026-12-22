@@ -69,7 +69,7 @@
         <item quantity="one">%1$d step</item>
         <item quantity="other">%1$d steps</item>
     </plurals>
-    <string name="tr_steps_title">Steps</string>
+    <string name="tr_steps_title">Activity</string>
     <string name="tr_stopped">Stopped</string>
     <string name="tr_sub_agent">Sub-agent</string>
     <string name="tr_targets_and_more">%1$s and %2$d more</string>
@@ -82,4 +82,6 @@
     <string name="tr_waiting_permission">Waiting for your approval…</string>
     <string name="tr_waiting_provider">Waiting for provider…</string>
     <string name="tr_working">Working</string>
+    <string name="tr_file_undo">Undo changes to this file</string>
+    <string name="tr_file_actions">File actions</string>
 </resources>

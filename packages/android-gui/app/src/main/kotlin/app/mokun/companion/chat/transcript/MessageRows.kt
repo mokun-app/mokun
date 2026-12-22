@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import app.mokun.design.icons.AppGlyphs
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,16 +55,16 @@ import app.mokun.kit.markdown.CitationMarkers
 internal fun UserMessage(message: ChatMessage, full: FullText?, generating: Boolean, actions: RowActions, onLoadFull: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     val colors = MokunTheme.colors
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Space.s6)) {
+    Column(Modifier.fillMaxWidth().padding(start = Space.s48), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Space.s6)) {
         AttachmentChips(TranscriptMessages.attachmentChips(message))
         val text = (full as? FullText.Loaded)?.text ?: message.text.orEmpty()
         if (text.isNotEmpty()) {
-            Box(Modifier.widthIn(max = BUBBLE_MAX_WIDTH).testTag("user-bubble")) {
+            Box(Modifier.testTag("user-bubble")) {
                 Text(
                     text,
                     style = MokunText.chrome(LocalChatTextSize.current),
                     modifier = Modifier
-                        .background(colors.chromeFill, RoundedCornerShape(Radius.bubble))
+                        .background(colors.chromeFill, BUBBLE_SHAPE)
                         .combinedClickable(onClick = {}, onLongClick = { menu = true }, role = Role.Button)
                         .padding(horizontal = Space.s14, vertical = Space.s10),
                 )
@@ -73,7 +75,8 @@ internal fun UserMessage(message: ChatMessage, full: FullText?, generating: Bool
     }
 }
 
-private val BUBBLE_MAX_WIDTH = 320.dp
+/** One flat fill with a single small corner at the trailing bottom. */
+private val BUBBLE_SHAPE = RoundedCornerShape(topStart = Radius.composer, topEnd = Radius.composer, bottomStart = Radius.composer, bottomEnd = 6.dp)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -138,20 +141,25 @@ internal fun AssistantText(message: ChatMessage, full: FullText?, env: MarkdownE
     }
 }
 
-/** The icon row under a finished answer: copy, read aloud, regenerate. */
+/** The icon row under a finished answer: copy, read aloud, regenerate; the glyphs line up with the text's edge. */
 @Composable
 internal fun AnswerActions(message: ChatMessage, generating: Boolean, actions: RowActions) {
-    val colors = MokunTheme.colors
-    Row(horizontalArrangement = Arrangement.spacedBy(Space.s4)) {
-        ActionButton(TranscriptGlyphs.copy, stringResource(R.string.tr_copy)) { actions.copy(message) }
-        actions.speak?.let { speak -> ActionButton(TranscriptGlyphs.speak, stringResource(R.string.tr_read_aloud)) { speak(message) } }
+    Row(Modifier.offset(x = -(ACTION_SLOT - ACTION_GLYPH) / 2)) {
+        ActionButton(AppGlyphs.Copy, stringResource(R.string.tr_copy)) { actions.copy(message) }
+        actions.speak?.let { speak -> ActionButton(AppGlyphs.Speaker, stringResource(R.string.tr_read_aloud)) { speak(message) } }
         if (message.offers("regenerate", generating)) ActionButton(TranscriptGlyphs.regenerate, stringResource(R.string.tr_regenerate)) { actions.regenerate(message) }
     }
 }
 
+/** One icon's slot: narrower than the touch target so the glyphs sit close, the full height kept. @provenance design */
+private val ACTION_SLOT = 32.dp
+
+/** Drawn a step over the iPhone's 14 pt: this icon font fills less of its box. @provenance design */
+private val ACTION_GLYPH = 18.dp
+
 @Composable
 private fun ActionButton(glyph: Int, description: String, onClick: () -> Unit) {
-    Box(Modifier.size(TouchTarget).clickable(onClick = onClick).semantics { role = Role.Button }, contentAlignment = Alignment.Center) {
-        MokunIcon(glyph, description, size = IconSize.toolbar, tint = MokunTheme.colors.inkSecondary)
+    Box(Modifier.size(ACTION_SLOT, TouchTarget).clickable(onClick = onClick).semantics { role = Role.Button }, contentAlignment = Alignment.Center) {
+        MokunIcon(glyph, description, size = ACTION_GLYPH, tint = MokunTheme.colors.inkMuted)
     }
 }

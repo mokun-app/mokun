@@ -13,7 +13,11 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -74,7 +78,12 @@ internal fun FinishedActivityLine(turn: TurnUi, summary: TurnActivitySummary, on
             withStyle(SpanStyle(color = colors.danger)) { append(failed) }
         }
     }
-    LineRow(text, onOpen, modifier, leading = null)
+    val leading = when {
+        summary.failedRows > 0 -> AppGlyphs.Alert to colors.danger
+        summary.toolRows > 0 -> AppGlyphs.DoneCircle to colors.inkMuted
+        else -> BRAIN to colors.inkMuted
+    }
+    LineRow(text, onOpen, modifier, leading = leading)
 }
 
 /** The running turn's line: what it waits for or does now, with the clock; the words slide as they change. */
@@ -127,19 +136,27 @@ private fun slide(reduced: Boolean): ContentTransform {
 }
 
 @Composable
-private fun LineRow(text: AnnotatedString, onOpen: () -> Unit, modifier: Modifier, leading: Int?) {
+private fun LineRow(text: AnnotatedString, onOpen: () -> Unit, modifier: Modifier, leading: Pair<Int, Color>?) {
     val description = stringResource(R.string.tr_shows_steps)
     Row(
         modifier.fillMaxWidth().defaultMinSize(minHeight = TouchTarget).clickable(onClick = onOpen)
             .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = "$text. $description" },
-        horizontalArrangement = Arrangement.spacedBy(Space.s6),
+        horizontalArrangement = Arrangement.spacedBy(Space.s8),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (leading != null) MokunIcon(leading, null, size = IconSize.title, tint = MokunTheme.colors.inkMuted)
-        Text(text, style = MokunText.chrome(TypeSize.label, color = MokunTheme.colors.railInk), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-        MokunIcon(AppGlyphs.CaretRight, null, size = IconSize.caption, tint = MokunTheme.colors.inkMuted)
+        if (leading != null) {
+            Box(Modifier.width(GLYPH_COLUMN), contentAlignment = Alignment.Center) { MokunIcon(leading.first, null, size = IconSize.large, tint = leading.second) }
+        }
+        Text(text, style = MokunText.chrome(TypeSize.label, color = MokunTheme.colors.inkSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        MokunIcon(AppGlyphs.CaretRight, null, size = IconSize.toolbar, tint = MokunTheme.colors.inkMuted)
     }
 }
+
+/** The glyph column both activity lines share. @provenance design */
+private val GLYPH_COLUMN = 24.dp
+
+/** Phosphor `brain`, the glyph of a turn that only thought. */
+private const val BRAIN = 0xE74E
 
 /** One tick of the live clock. @provenance design */
 private const val TICK_MS = 1000L

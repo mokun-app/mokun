@@ -4,6 +4,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import app.mokun.design.components.ChromePill
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -77,7 +88,7 @@ internal fun ActivitySheet(turn: TurnUi, live: Boolean, tools: ToolIndex, action
     val steps = remember(turn) { turn.steps.associateBy { it.id } }
     val up = { stack.removeAt(stack.lastIndex); Unit }
     MokunSheet(onDismiss, onBack = up.takeIf { stack.size > 1 }) {
-        SheetHeader(page, onBack = up, titleFor = { titleOf(it, steps) })
+        SheetHeader(page, onBack = up, onDone = onDismiss, titleFor = { titleOf(it, steps) })
         when (page) {
             SheetPage.Overview -> Overview(sections, live, tools, actions) { stack.add(it) }
             is SheetPage.Explore -> chips[page.chipId]?.let { chip ->
@@ -102,23 +113,26 @@ private fun titleOf(page: SheetPage, steps: Map<String, TurnStepSnapshot>): Stri
 private fun openerFor(step: TurnStepSnapshot, tools: ToolIndex, open: () -> Unit): (() -> Unit)? =
     if (!step.isInFlight && StepBody.of(step, tools[step]) != null) open else null
 
+/** Title in the middle; the first page ends in a Done pill, a page of a step starts with Back. */
 @Composable
-private fun SheetHeader(page: SheetPage, onBack: () -> Unit, titleFor: @Composable (SheetPage) -> String) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = Space.s8), verticalAlignment = Alignment.CenterVertically) {
+private fun SheetHeader(page: SheetPage, onBack: () -> Unit, onDone: () -> Unit, titleFor: @Composable (SheetPage) -> String) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = Space.s16).defaultMinSize(minHeight = TouchTarget)) {
         if (page != SheetPage.Overview) {
-            Box(Modifier.width(TouchTarget).height(TouchTarget).clickable(onClick = onBack).semantics { role = Role.Button }, contentAlignment = Alignment.Center) {
+            Box(Modifier.align(Alignment.CenterStart).size(TouchTarget).clickable(onClick = onBack).semantics { role = Role.Button }, contentAlignment = Alignment.Center) {
                 MokunIcon(AppGlyphs.CaretLeft, stringResource(R.string.tr_back), size = IconSize.toolbar)
             }
-        } else {
-            Box(Modifier.width(Space.s16))
         }
-        Text(titleFor(page), style = MokunText.chrome(TypeSize.heading, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            titleFor(page), style = MokunText.chrome(TypeSize.callout, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.align(Alignment.Center).padding(horizontal = TouchTarget + Space.s24),
+        )
+        if (page == SheetPage.Overview) ChromePill(stringResource(R.string.action_done), onDone, Modifier.align(Alignment.CenterEnd))
     }
 }
 
 @Composable
 private fun Overview(sections: List<DisplaySection>, live: Boolean, tools: ToolIndex, actions: RailActions, push: (SheetPage) -> Unit) {
-    LazyColumn(Modifier.fillMaxWidth().heightIn(max = SHEET_MAX_HEIGHT), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Space.s16, vertical = Space.s8)) {
+    LazyColumn(Modifier.fillMaxWidth().heightIn(max = SHEET_MAX_HEIGHT), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Space.s24, vertical = Space.s8)) {
         sections.forEach { section ->
             item(key = "s:${section.id}") { SectionView(section, live, tools, actions, push) }
         }
@@ -130,9 +144,7 @@ private fun SectionView(section: DisplaySection, live: Boolean, tools: ToolIndex
     var revealed by remember(section.id) { mutableStateOf(false) }
     val hidden = RailDisplay.hiddenBeatCount(section, revealed)
     Column(Modifier.fillMaxWidth()) {
-        section.group?.headlineText?.takeIf { it.isNotBlank() }?.let { head ->
-            Text(head, style = MokunText.chrome(TypeSize.label, FontWeight.SemiBold), modifier = Modifier.padding(vertical = Space.s8))
-        }
+        SectionTitle(section, live)
         if (hidden > 0) {
             Text(
                 pluralStringResource(R.plurals.tr_earlier_steps, section.foldedSteps, section.foldedSteps),
@@ -147,18 +159,50 @@ private fun SectionView(section: DisplaySection, live: Boolean, tools: ToolIndex
 }
 
 @Composable
+private fun SectionTitle(section: DisplaySection, live: Boolean) {
+    val group = section.group?.takeIf { it.collapses } ?: return
+    val colors = MokunTheme.colors
+    val parts = group.header(null, expanded = true, hasFoldedRows = false).title.let { all -> if (live) all.filter { !it.isFailed } else all }
+    if (parts.isEmpty()) return
+    val text = buildAnnotatedString {
+        parts.forEachIndexed { index, part ->
+            if (index > 0) append(", ")
+            withStyle(SpanStyle(color = if (part.isFailed) colors.danger else colors.ink)) { append(part.text) }
+        }
+    }
+    Text(text, style = MokunText.chrome(TypeSize.caption, FontWeight.Medium), modifier = Modifier.padding(top = Space.s4, bottom = Space.s2).semantics { heading() })
+}
+
+/** One beat: the hairline with its dot on the left, the thought, then its calls. */
+@Composable
 private fun BeatView(beat: DisplayBeat, openWindow: Boolean, tools: ToolIndex, actions: RailActions, section: DisplaySection, push: (SheetPage) -> Unit) {
     var whole by remember(beat.id) { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth()) {
-        if (beat.thought.isNotEmpty()) {
-            val limit = if (whole) Int.MAX_VALUE else if (openWindow) LIVE_THOUGHT_LINES else THOUGHT_LINES
-            Box(Modifier.padding(start = GlyphColumn + Space.s12, top = Space.s8, bottom = Space.s4).clickable { whole = !whole }.semantics { role = Role.Button }) {
-                ClippedThought(beat.thought, limit, actions.env)
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Space.s12)) {
+        Spine(live = beat.streaming || openWindow)
+        Column(Modifier.weight(1f)) {
+            if (beat.thought.isNotEmpty()) {
+                val limit = if (whole) Int.MAX_VALUE else if (openWindow) LIVE_THOUGHT_LINES else THOUGHT_LINES
+                Box(Modifier.defaultMinSize(minHeight = TouchTarget).padding(vertical = Space.s10).clickable { whole = !whole }.semantics { role = Role.Button }, contentAlignment = Alignment.CenterStart) {
+                    ClippedThought(beat.thought, limit, actions.env)
+                }
             }
+            beat.chips.forEach { chip -> ChipView(chip, tools, actions, push) }
         }
-        beat.chips.forEach { chip -> ChipView(chip, tools, actions, push) }
     }
 }
+
+/** The beat's hairline with a dot level with the first line of its text; consecutive beats join into one line. */
+@Composable
+private fun Spine(live: Boolean) {
+    val colors = MokunTheme.colors
+    Box(Modifier.width(GlyphColumn).fillMaxHeight().clearAndSetSemantics {}) {
+        Box(Modifier.align(Alignment.TopCenter).width(1.dp).fillMaxHeight().background(colors.borderSoft))
+        Box(Modifier.align(Alignment.TopCenter).padding(top = DOT_TOP).size(IconSize.statusDot).background(if (live) colors.accent else colors.inkMuted, CircleShape))
+    }
+}
+
+/** Where the dot sits, level with the first line of the beat's text. @provenance design */
+private val DOT_TOP = 14.dp
 
 @Composable
 private fun ChipView(chip: DisplayChip, tools: ToolIndex, actions: RailActions, push: (SheetPage) -> Unit) {
@@ -180,7 +224,7 @@ private fun ClippedThought(text: String, lines: Int, env: MarkdownEnv) {
     if (lines == Int.MAX_VALUE) {
         MarkdownView(text, env, voice = MarkdownVoice.Thought, size = TypeSize.caption)
     } else {
-        Text(text, style = MokunText.chrome(TypeSize.caption, color = MokunTheme.colors.railInk), maxLines = lines, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MokunText.chrome(TypeSize.caption, color = MokunTheme.colors.inkSecondary), maxLines = lines, overflow = TextOverflow.Ellipsis)
     }
 }
 

@@ -59,12 +59,12 @@ private fun AssistantMessage(row: RowUi.Msg, full: FullText?, ctx: RowContext) {
     if (turn != null && summary != null) FinishedActivityLine(turn, summary, onOpen = { ctx.openSteps(row.key) })
     AssistantText(message, full, ctx.env, ctx.generating, ctx.actions) { ctx.loadFull(message.id) }
     message.openWorkCard?.let { OpenWorkCard(it) }
+    if (message.text.orEmpty().isNotEmpty()) AnswerActions(message, ctx.generating, ctx.actions)
     turn?.filesChanged?.takeIf { it.files.isNotEmpty() }?.let { files ->
         val runId = row.revertRunId
         FilesChangedCard(files, ctx.callbacks.onOpenFile, if (runId != null && !ctx.generating) ({ file -> ctx.revert(runId, file) }) else null)
     }
     if (row.isPlanCard) ctx.callbacks.planCard?.invoke(message)
-    if (message.text.orEmpty().isNotEmpty()) AnswerActions(message, ctx.generating, ctx.actions)
 }
 
 /** The answer being written: the running turn's line, then the words so far. */

@@ -63,7 +63,7 @@
     <plurals name="tr_steps_count">
         <item quantity="other">%1$d ステップ</item>
     </plurals>
-    <string name="tr_steps_title">ステップ</string>
+    <string name="tr_steps_title">アクティビティ</string>
     <string name="tr_stopped">停止しました</string>
     <string name="tr_sub_agent">サブエージェント</string>
     <string name="tr_targets_and_more">%1$s ほか %2$d 件</string>
@@ -76,4 +76,6 @@
     <string name="tr_waiting_permission">承認を待っています…</string>
     <string name="tr_waiting_provider">プロバイダを待っています…</string>
     <string name="tr_working">作業中</string>
+    <string name="tr_file_undo">このファイルの変更を取り消す</string>
+    <string name="tr_file_actions">ファイルの操作</string>
 </resources>

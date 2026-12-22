@@ -63,7 +63,7 @@
     <plurals name="tr_steps_count">
         <item quantity="other">%1$d 个步骤</item>
     </plurals>
-    <string name="tr_steps_title">步骤</string>
+    <string name="tr_steps_title">活动</string>
     <string name="tr_stopped">已停止</string>
     <string name="tr_sub_agent">子智能体</string>
     <string name="tr_targets_and_more">%1$s 等另外 %2$d 项</string>
@@ -76,4 +76,6 @@
     <string name="tr_waiting_permission">正在等待你的批准…</string>
     <string name="tr_waiting_provider">正在等待提供商…</string>
     <string name="tr_working">正在处理</string>
+    <string name="tr_file_undo">撤销对此文件的更改</string>
+    <string name="tr_file_actions">文件操作</string>
 </resources>

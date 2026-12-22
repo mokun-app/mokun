@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.mokun.design.haptics.Haptic
 import app.mokun.design.haptics.LocalHaptics
@@ -46,13 +47,13 @@ fun Modifier.opaqueChrome(shape: Shape = CircleShape): Modifier {
         .clip(shape)
 }
 
-/** A round header button with one glyph. [selected] is announced, for a toggle. */
+/** A round header button with one glyph, a pill when [width] is more than its height. [selected] is announced, for a toggle. */
 @Composable
-fun ChromeButton(glyph: Int, description: String, onClick: () -> Unit, modifier: Modifier = Modifier, selected: Boolean? = null, enabled: Boolean = true) {
+fun ChromeButton(glyph: Int, description: String, onClick: () -> Unit, modifier: Modifier = Modifier, selected: Boolean? = null, enabled: Boolean = true, width: Dp = ChromeSide) {
     val haptics = LocalHaptics.current
-    Box(modifier.size(TouchTarget).alpha(if (enabled) 1f else Opacity.faint), contentAlignment = Alignment.Center) {
+    Box(modifier.size(width + TouchTarget - ChromeSide, TouchTarget).alpha(if (enabled) 1f else Opacity.faint), contentAlignment = Alignment.Center) {
         Box(
-            Modifier.size(ChromeSide).opaqueChrome()
+            Modifier.size(width, ChromeSide).opaqueChrome()
                 .clickable(enabled = enabled, role = Role.Button) {
                     haptics.perform(Haptic.Tap)
                     onClick()

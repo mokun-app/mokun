@@ -13,6 +13,11 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.draw.clip
+import app.mokun.design.components.MokunMenu
+import app.mokun.design.components.MokunMenuItem
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -53,12 +58,12 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 
 
-/** The files a turn changed, with their line counts; with [onRevert] each file may be undone on its own. */
+/** The files a turn changed, with their line counts; with [onRevert] each file's menu may undo it on its own. */
 @Composable
 internal fun FilesChangedCard(summary: TurnFilesChangedSummary, onOpenFile: (String) -> Unit, onRevert: ((TurnFilesChangedFile) -> Unit)?) {
     val colors = MokunTheme.colors
     val shape = RoundedCornerShape(Radius.bubble)
-    Column(Modifier.fillMaxWidth().background(colors.panelBackground, shape).border(1.dp, colors.borderSoft, shape)) {
+    Column(Modifier.fillMaxWidth().background(colors.panelBackground, shape).border(1.dp, colors.borderSoft, shape).clip(shape)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = Space.s12, vertical = Space.s10), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 pluralStringResource(R.plurals.tr_files_changed, summary.files.size, summary.files.size),
@@ -67,27 +72,46 @@ internal fun FilesChangedCard(summary: TurnFilesChangedSummary, onOpenFile: (Str
             )
             DiffStat(summary.totalAdditions, summary.totalDeletions)
         }
-        summary.files.forEach { file ->
-            Row(
-                Modifier.fillMaxWidth().defaultMinSize(minHeight = TouchTarget).padding(start = Space.s12),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Space.s10),
-            ) {
-                Row(
-                    Modifier.weight(1f).defaultMinSize(minHeight = TouchTarget).clickable { onOpenFile(file.path) }.semantics { role = Role.Button },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(file.displayName, style = MokunText.chrome(TypeSize.caption, color = colors.inkSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                DiffStat(file.additions, file.deletions)
-                if (onRevert != null) {
-                    Box(Modifier.size(TouchTarget).clickable { onRevert(file) }.semantics { role = Role.Button }, contentAlignment = Alignment.Center) {
-                        MokunIcon(TranscriptGlyphs.restore, stringResource(R.string.tr_undo_file, file.displayName), size = IconSize.toolbar, tint = colors.inkSecondary)
-                    }
-                } else {
-                    Box(Modifier.width(Space.s12))
-                }
+        HorizontalDivider(thickness = 1.dp, color = colors.borderSoft.copy(alpha = 0.6f))
+        summary.files.forEachIndexed { index, file ->
+            FileRow(file, onOpenFile, onRevert)
+            if (index < summary.files.size - 1) HorizontalDivider(Modifier.padding(start = Space.s40), thickness = 1.dp, color = colors.borderSoft.copy(alpha = 0.6f))
+        }
+    }
+}
+
+@Composable
+private fun FileRow(file: TurnFilesChangedFile, onOpenFile: (String) -> Unit, onRevert: ((TurnFilesChangedFile) -> Unit)?) {
+    val colors = MokunTheme.colors
+    Row(
+        Modifier.fillMaxWidth().padding(start = Space.s12, end = if (onRevert == null) Space.s12 else Space.s0),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.s10),
+    ) {
+        Row(
+            Modifier.weight(1f).defaultMinSize(minHeight = TouchTarget).clickable { onOpenFile(file.path) }.semantics { role = Role.Button },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Space.s10),
+        ) {
+            Box(Modifier.widthIn(min = Space.s16), contentAlignment = Alignment.Center) {
+                MokunIcon(TranscriptGlyphs.forFile(file.path), null, size = IconSize.toolbar, tint = colors.inkMuted)
             }
+            Text(file.displayName, style = MokunText.chrome(TypeSize.caption, color = colors.inkSecondary), maxLines = 1, overflow = TextOverflow.MiddleEllipsis, modifier = Modifier.weight(1f, fill = false))
+        }
+        DiffStat(file.additions, file.deletions)
+        if (onRevert != null) FileMenu(file, onRevert)
+    }
+}
+
+@Composable
+private fun FileMenu(file: TurnFilesChangedFile, onRevert: (TurnFilesChangedFile) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Box(Modifier.size(TouchTarget).clickable { open = true }.semantics { role = Role.Button }, contentAlignment = Alignment.Center) {
+            MokunIcon(AppGlyphs.More, stringResource(R.string.tr_file_actions), size = IconSize.large, tint = MokunTheme.colors.ink)
+        }
+        MokunMenu(open, { open = false }) {
+            MokunMenuItem(stringResource(R.string.tr_file_undo), { open = false; onRevert(file) }, glyph = TranscriptGlyphs.restore, destructive = true)
         }
     }
 }

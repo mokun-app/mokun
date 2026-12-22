@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import app.mokun.companion.R
 import app.mokun.companion.chats.ChatProjectGroup
 import app.mokun.companion.chats.CodeProject
@@ -94,7 +95,7 @@ private fun ChatControls(incognito: Boolean, actions: HeaderActions) {
     var menu by remember { mutableStateOf(false) }
     ChromeButton(AppGlyphs.NewChat, stringResource(R.string.drawer_new_chat), actions::newChat)
     Box {
-        ChromeButton(AppGlyphs.More, stringResource(R.string.header_more), { menu = true })
+        ChromeButton(AppGlyphs.More, stringResource(R.string.header_more), { menu = true }, width = MORE_WIDTH)
         val pick = { act: () -> Unit -> { menu = false; act() } }
         MokunMenu(menu, { menu = false }) {
             MokunMenuItem(stringResource(R.string.header_info), pick(actions::showInfo), glyph = AppGlyphs.Info)
@@ -145,3 +146,6 @@ private fun DraftPlaces(draft: ChatTarget.Draft, choices: DraftChoices, actions:
 private fun PickerEntry(name: String, selected: Boolean, onClick: () -> Unit) {
     MokunMenuItem(name, onClick, glyph = AppGlyphs.Check.takeIf { selected }, selected = selected)
 }
+
+/** "More" is a pill, a little wider than the discs beside it. @provenance design */
+private val MORE_WIDTH = 56.dp

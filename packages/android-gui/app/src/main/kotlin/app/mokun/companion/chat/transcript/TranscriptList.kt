@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import app.mokun.companion.R
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
+import app.mokun.companion.shell.LocalChatTopInset
 import app.mokun.design.theme.MokunTheme
 import app.mokun.design.tokens.IconSize
 import app.mokun.design.tokens.Space
@@ -79,7 +80,7 @@ internal fun TranscriptList(
             state = state,
             reverseLayout = true,
             modifier = Modifier.fillMaxSize().testTag("TranscriptList"),
-            contentPadding = PaddingValues(horizontal = Space.s16, vertical = Space.s16),
+            contentPadding = PaddingValues(start = Space.s20, end = Space.s20, top = LocalChatTopInset.current + Space.s8, bottom = Space.s16),
             verticalArrangement = Arrangement.spacedBy(Space.s16, Alignment.Top),
         ) {
             item(key = "footer") { footer() }
