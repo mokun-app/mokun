@@ -136,7 +136,8 @@ final class MemoryViewModel {
     }
 
     /// Store a memory the user wrote, then reload so the list and the category counts include it.
-    func addMemory(_ draft: MemoryDraft, apiService: MokunAPIService, appState: MokunAppState) async {
+    /// False when it was not stored: the sheet then keeps what the user typed.
+    func addMemory(_ draft: MemoryDraft, apiService: MokunAPIService, appState: MokunAppState) async -> Bool {
         do {
             _ = try await apiService.createMemory(
                 category: draft.category,
@@ -147,24 +148,24 @@ final class MemoryViewModel {
             )
             apiService.invalidateMemoriesCache()
             loadMemories(apiService: apiService, appState: appState, force: true)
+            return true
         } catch {
             appState.showToast(String(localized: "Could not save memory — \(error.localizedDescription)"), isError: true)
+            return false
         }
     }
 
     /// The project's memories as Markdown, written where the user picks.
     func exportMarkdown(apiService: MokunAPIService, appState: MokunAppState) {
         let root = apiService.projectDataRoot
-        let name = root.map { URL(fileURLWithPath: $0).lastPathComponent } ?? ""
-        let title = name.isEmpty ? String(localized: "Memory") : name
         Task { @MainActor in
             do {
-                let markdown = try await apiService.exportMemories(title: title, workspaceRoot: root)
+                let export = try await apiService.exportMemories(workspaceRoot: root)
                 let panel = NSSavePanel()
                 panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
-                panel.nameFieldStringValue = "\(title).md"
+                panel.nameFieldStringValue = "\(export.title).md"
                 guard panel.runModal() == .OK, let url = panel.url else { return }
-                try Data(markdown.utf8).write(to: url, options: .atomic)
+                try Data(export.markdown.utf8).write(to: url, options: .atomic)
                 NSWorkspace.shared.activateFileViewerSelecting([url])
             } catch {
                 appState.showToast(
@@ -180,7 +181,7 @@ final class MemoryViewModel {
         _ draft: MemoryDraft,
         apiService: MokunAPIService,
         appState: MokunAppState
-    ) async {
+    ) async -> Bool {
         do {
             if let updated = try await apiService.updateMemory(
                 id: memory.id,
@@ -195,9 +196,11 @@ final class MemoryViewModel {
                 apiService.invalidateMemoriesCache()
                 loadMemories(apiService: apiService, appState: appState, force: true)
             }
+            return true
         } catch {
             errorMessage = String(localized: "Save failed: \(error.localizedDescription)")
             appState.showToast(String(localized: "Could not save memory — \(error.localizedDescription)"), isError: true)
+            return false
         }
     }
 

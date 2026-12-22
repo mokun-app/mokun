@@ -158,7 +158,8 @@ struct MemoryRowView: View {
 struct MemoryEditSheet: View {
     /// The memory being edited; nil while the user adds one.
     let memory: MokunAPIService.MemoryRecord?
-    let onSave: (MemoryDraft) async -> Void
+    /// False when nothing was saved: the sheet stays open with what the user typed.
+    let onSave: (MemoryDraft) async -> Bool
 
     @Environment(\.dismiss) private var dismiss
     @State private var category: String
@@ -167,7 +168,7 @@ struct MemoryEditSheet: View {
     @State private var tagsText: String
     @State private var isSaving = false
 
-    init(memory: MokunAPIService.MemoryRecord? = nil, onSave: @escaping (MemoryDraft) async -> Void) {
+    init(memory: MokunAPIService.MemoryRecord? = nil, onSave: @escaping (MemoryDraft) async -> Bool) {
         self.memory = memory
         self.onSave = onSave
         _category = State(initialValue: memory?.category ?? "fact")
@@ -179,8 +180,8 @@ struct MemoryEditSheet: View {
     private var parsedTags: [String] { MemoryTagParsing.parse(tagsText) }
 
     private var canSave: Bool {
-        !topic.trimmingCharacters(in: .whitespaces).isEmpty &&
-        !content.trimmingCharacters(in: .whitespaces).isEmpty && !isSaving
+        !topic.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isSaving
     }
 
     var body: some View {
@@ -247,14 +248,14 @@ struct MemoryEditSheet: View {
             Button {
                 isSaving = true
                 Task {
-                    await onSave(MemoryDraft(
+                    let saved = await onSave(MemoryDraft(
                         category: category,
                         topic: topic.trimmingCharacters(in: .whitespacesAndNewlines),
                         content: content.trimmingCharacters(in: .whitespacesAndNewlines),
                         tags: parsedTags
                     ))
                     isSaving = false
-                    dismiss()
+                    if saved { dismiss() }
                 }
             } label: {
                 if isSaving { MokunSpinner() } else { Text("Save") }

@@ -108,16 +108,16 @@ extension MokunAPIService {
         return try? IpcJSON.decode(mem, decoder: decoder) as MemoryRecord
     }
 
-    /// The project's memories as one Markdown document, titled `title`.
-    func exportMemories(title: String, workspaceRoot: String? = nil) async throws -> String {
+    /// The project's memories as one Markdown document, and the title the runtime gave it (the project's name).
+    func exportMemories(workspaceRoot: String? = nil) async throws -> (title: String, markdown: String) {
         let raw = try await performActionRaw(
-            method: "exportMemories", params: Self.params(["title": title], projectRoot: workspaceRoot)
+            method: "exportMemories", params: Self.params([:], projectRoot: workspaceRoot)
         ) as? [String: Any]
         guard (raw?["success"] as? Bool) == true, let markdown = raw?["markdown"] as? String else {
             let message = (raw?["error"] as? String) ?? String(localized: "Export failed")
             throw NSError(domain: "Mokun.Memory", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
         }
-        return markdown
+        return ((raw?["title"] as? String) ?? String(localized: "Memory"), markdown)
     }
 
     /// Clear all memories for a workspace (soft by default). Returns how many were cleared.
