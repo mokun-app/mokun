@@ -8,6 +8,7 @@ local (fonts, icons, screenshots).
 | -------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------- |
 | `index.html`                                                                                             | English  | Landing page (written by `tools/build-pages.mjs`); English only for now          |
 | `404.html`                                                                                               | English  | What GitHub Pages shows for a missing path (also `tools/build-pages.mjs`)        |
+| `roadmap.html`                                                                                           | English  | What is being built and what is planned (also `tools/build-pages.mjs`)           |
 | `app-review.html`                                                                                        | English  | Unlinked, noindex guide for Apple's App Review (`tools/copy/app-review.mjs`)     |
 | `impressum.html`, `privacy.html`, `app-privacy.html`, `extension-privacy.html`                           | English  | Legal notice and the three privacy policies (written by `tools/build-legal.mjs`) |
 | `de/impressum.html`, `de/datenschutz.html`, `de/app-datenschutz.html`, `de/erweiterung-datenschutz.html` | German   | The same four pages; the German texts are the legally binding ones               |
@@ -28,6 +29,10 @@ ways in, open source, the download cards and the questions. Then:
 ```bash
 node marketing/mokun_website/tools/build-pages.mjs     # writes index.html and 404.html, formatted
 ```
+
+The same build writes the roadmap, `roadmap.html`, linked in the header beside FAQ: its words are
+in `tools/copy/roadmap.mjs` (what is being built, then what is planned; a plan leaves the list once
+it ships and the release notes tell it), its layout in `tools/roadmap-page.mjs`.
 
 Never edit `index.html` by hand — the next build overwrites it. `tools/copy/de.mjs` only holds the
 header and footer words of the German legal pages; a German landing page can come back from the

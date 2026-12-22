@@ -95,7 +95,6 @@ ${main}
     ${siteFooter({
       base,
       copy: en.footer,
-      product: en.nav.links.concat([["#download", en.nav.download]]),
       legalLinks: legalFooterLinks("en", base),
       home: base
     })}

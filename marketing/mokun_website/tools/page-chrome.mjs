@@ -108,10 +108,10 @@ export function siteHeader({ base, copy, other, links, download, home = "" }) {
 }
 
 /**
- * @param {{ base: string, copy: Record<string, string>, product: [string, string][],
- *   legalLinks: string, home?: string }} options
+ * @param {{ base: string, copy: Record<string, any>, legalLinks: string, home?: string }} options
+ * `copy.links` fills the product column.
  */
-export function siteFooter({ base, copy, product, legalLinks, home = "" }) {
+export function siteFooter({ base, copy, legalLinks, home = "" }) {
   return `<footer class="foot grain">
       <div class="shell">
         <div class="foot__grid">
@@ -122,7 +122,7 @@ export function siteFooter({ base, copy, product, legalLinks, home = "" }) {
           <div>
             <h2>${copy.product}</h2>
             <ul>
-              ${product.map(([href, text]) => `<li><a href="${home}${href}">${text}</a></li>`).join("\n              ")}
+              ${copy.links.map(([href, text]) => `<li><a href="${home}${href}">${text}</a></li>`).join("\n              ")}
             </ul>
           </div>
           <div>

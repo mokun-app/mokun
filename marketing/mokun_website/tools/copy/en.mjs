@@ -3,6 +3,16 @@
 // README.md lists where each one comes from.
 import { blogIsLive } from "../blog/posts.mjs";
 
+const blog = blogIsLive();
+const links = [
+  ["#modes", "Product"],
+  ["#tuned", "Local models"],
+  ["#features", "Features"],
+  ["#faq", "FAQ"],
+  ["roadmap.html", "Roadmap"],
+  ...(blog ? [["blog/", "Blog"]] : [])
+];
+
 export default {
   lang: "en",
   title: "Mokun — an open-source AI agent for local models",
@@ -14,13 +24,7 @@ export default {
     skip: "Skip to content",
     home: "Mokun home",
     label: "Main",
-    links: [
-      ["#modes", "Product"],
-      ["#tuned", "Local models"],
-      ["#features", "Features"],
-      ["#faq", "FAQ"],
-      ...(blogIsLive() ? [["blog/", "Blog"]] : [])
-    ],
+    links,
     otherLanguage: "Deutsch",
     theme: "Dark theme",
     menu: "Menu",
@@ -285,6 +289,12 @@ export default {
   footer: {
     tagline: "An open-source AI agent, built for local models.",
     product: "Product",
+    // The header's links, then the release notes (part of the blog) and the downloads.
+    links: [
+      ...links,
+      ...(blog ? [["blog/releases.html", "Release notes"]] : []),
+      ["#download", "Download"]
+    ],
     openSource: "Open source",
     legal: "Legal",
     license: "Apache 2.0 license",

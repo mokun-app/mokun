@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Release notes — Mokun</title>
+    <meta name="description" content="What changed in each version of Mokun, newest first." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#eba06a" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1f1410" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href="https://mokun.app/blog/releases.html" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mokun" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://mokun.app/blog/releases.html" />
+    <meta property="og:title" content="Release notes — Mokun" />
+    <meta
+      property="og:description"
+      content="What changed in each version of Mokun, newest first."
+    />
+    <meta property="og:image" content="https://mokun.app/assets/img/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Release notes — Mokun" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Release notes — Mokun" />
+    <meta
+      name="twitter:description"
+      content="What changed in each version of Mokun, newest first."
+    />
+    <meta name="twitter:image" content="https://mokun.app/assets/img/og.png" />
+    <link rel="icon" href="../assets/img/hand/app-icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../assets/img/favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="../assets/fonts/pagella-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="../assets/fonts/geist.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script>
+      document.documentElement.classList.add("js");
+      try {
+        const stored = localStorage.getItem("mokun-theme");
+        document.documentElement.dataset.theme =
+          stored === "light" || stored === "dark"
+            ? stored
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="../assets/css/site.css" />
+    <script src="../assets/js/site.js" defer></script>
+    <link
+      rel="alternate"
+      type="application/atom+xml"
+      title="Mokun blog"
+      href="https://mokun.app/blog/feed.xml"
+    />
+  </head>
+  <body class="page--plain">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="top__bar">
+        <a class="brand" href="../" aria-label="Mokun home"
+          ><img
+            class="brand__icon"
+            src="../assets/img/hand/app-icon.svg"
+            alt=""
+            width="32"
+            height="32" /><span class="brand__word"></span
+        ></a>
+        <nav class="top__links" id="site-menu" aria-label="Main">
+          <a href="../#modes">Product</a>
+          <a href="../#tuned">Local models</a>
+          <a href="../#features">Features</a>
+          <a href="../#faq">FAQ</a>
+          <a href="../roadmap.html">Roadmap</a>
+          <a href="../blog/">Blog</a>
+        </nav>
+        <div class="top__end">
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-pressed="false"
+            aria-label="Dark theme"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+            </svg>
+          </button>
+          <a class="btn btn--primary" href="../#download">Download</a>
+          <button
+            class="menu-toggle"
+            type="button"
+            data-menu-toggle
+            aria-expanded="false"
+            aria-controls="site-menu"
+            aria-label="Menu"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path class="menu-toggle__bars" d="M4 7h16M4 12h16M4 17h16" />
+              <path class="menu-toggle__cross" d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="shell post">
+      <article class="post__article releases">
+        <p class="post__meta"><a href="./">All posts</a></p>
+        <h1>Release notes</h1>
+        <section class="release" id="v1-5-0">
+          <h2>1.5.0</h2>
+          <p class="post__meta">
+            <time datetime="2026-12-21">21 December 2026</time> ·
+            <a href="https://github.com/mokun-app/mokun/releases/tag/v1.5.0"
+              >Downloads for this version</a
+            >
+          </p>
+          <p>
+            Mokun now knows its own settings and can explain them, brings in chats from more
+            assistants, reads more naturally in every language, and the iPhone app keeps working
+            while the computer is away.
+          </p>
+          <h3 id="ask-mokun-about-mokun">Ask Mokun about Mokun</h3>
+          <ul>
+            <li>
+              <strong>Built-in manual:</strong> questions about Mokun's settings, features or errors
+              are answered from Mokun's own manual, not from what other apps do.
+            </li>
+            <li>
+              <strong>Your setup:</strong> Mokun can look up how your app is set up, such as the
+              model you are on, the approval mode, memory, skills and connectors, before it answers.
+            </li>
+            <li>
+              <strong>Links into Settings:</strong> when an answer names a Settings page, a click on
+              the link opens that page.
+            </li>
+          </ul>
+          <h3 id="import">Import</h3>
+          <ul>
+            <li>
+              <strong>Gemini:</strong> import your Gemini chats from a Google Takeout export, in the
+              default HTML format or as JSON.
+            </li>
+            <li>
+              <strong>Open WebUI:</strong> every export shape is read, from a single chat to a whole
+              archive. Reasoning and tool-call transcripts are left out, so only the answers come
+              in.
+            </li>
+            <li>
+              <strong>LibreChat:</strong> exports with nested message trees and agent turns are read
+              in full.
+            </li>
+            <li>
+              <strong>Export guides:</strong> each source in the import chooser shows its mark and
+              links to its own export guide.
+            </li>
+          </ul>
+          <h3 id="languages">Languages</h3>
+          <ul>
+            <li>
+              <strong>More natural wording:</strong> German, French, Spanish, Japanese and
+              Simplified Chinese were revised throughout the app, from greetings and status lines to
+              settings and onboarding.
+            </li>
+            <li>
+              <strong>Right script:</strong> places where Japanese and Chinese text had been mixed
+              up now show the right language.
+            </li>
+            <li>
+              <strong>Greetings that fit:</strong> developer-themed greetings and status lines
+              appear only in code mode; the start page and chats stay neutral.
+            </li>
+          </ul>
+          <h3 id="providers-and-settings">Providers and Settings</h3>
+          <ul>
+            <li>
+              <strong>Clearer provider list:</strong> providers take one line each, grouped as
+              self-hosted and cloud.
+            </li>
+            <li>
+              <strong>Fresh model lists:</strong> model lists are checked again when you open the
+              Providers page or the model picker, so a provider no longer reads as out of date for
+              days.
+            </li>
+            <li>
+              <strong>Settings fit their content:</strong> the Settings window is only as wide as
+              its pages, with more compact rows.
+            </li>
+            <li>
+              <strong>Onboarding:</strong> the last step fits the window, and the buttons at the
+              bottom stay in place on every step.
+            </li>
+          </ul>
+          <h3 id="iphone">iPhone</h3>
+          <ul>
+            <li>
+              <strong>Works while the Mac is away:</strong> the app opens on the chats it already
+              holds when the computer is asleep or Mokun is closed. It shows when it last synced and
+              keeps trying to reconnect.
+            </li>
+            <li>
+              <strong>Ready to read offline:</strong> your 30 most recent chats, code chats
+              included, are saved on the phone in the background.
+            </li>
+            <li>
+              <strong>Files from code chats:</strong> files that a code chat changed in its
+              repository open from its cards and links. Hidden files such as <code>.env</code> stay
+              closed.
+            </li>
+            <li>
+              <strong>Connection status:</strong> the connection status floats as a small capsule
+              over the chat instead of pushing it down.
+            </li>
+            <li>
+              <strong>Steady text field:</strong> long messages no longer jump while you type, and
+              the field grows with your text.
+            </li>
+          </ul>
+          <h3 id="windows-and-linux">Windows and Linux</h3>
+          <ul>
+            <li>
+              <strong>Same as the Mac:</strong> the provider list, Settings layout, onboarding and
+              import guides match the Mac app.
+            </li>
+            <li>
+              <strong>Updated components:</strong> newer libraries throughout, including the
+              WebKitGTK bindings on Linux.
+            </li>
+          </ul>
+        </section>
+        <section class="release" id="v1-4-0">
+          <h2>1.4.0</h2>
+          <p class="post__meta">
+            <time datetime="2026-12-20">20 December 2026</time> ·
+            <a href="https://github.com/mokun-app/mokun/releases/tag/v1.4.0"
+              >Downloads for this version</a
+            >
+          </p>
+          <p>
+            Connectors that install in one step and keep their keys safe, sub-agents without
+            settings, and a clear look at what fills the context window.
+          </p>
+          <h3 id="connectors-and-skills">Connectors and skills</h3>
+          <ul>
+            <li>
+              <strong>Install a bundle:</strong> open a <code>.mcpb</code> file to add a connector
+              in one step. Mokun shows what the bundle asks for before it installs.
+            </li>
+            <li>
+              <strong>Paste to add:</strong> paste a server URL, an install command or an install
+              link into the add panel, and Mokun fills in the connector for you.
+            </li>
+            <li>
+              <strong>Keys stay out of files:</strong> API keys and tokens of your connectors are
+              kept in your system's keychain, no longer in plain text in <code>mcp.json</code>.
+              Existing keys move there on their own.
+            </li>
+            <li>
+              <strong>In the sidebar:</strong> Skills and Connectors are now pages in the sidebar,
+              under Automations.
+            </li>
+            <li>
+              <strong>Per project:</strong> a project's settings show one list of the connectors and
+              skills it uses, with where each comes from. Switch single ones off for that project
+              without touching your other projects.
+            </li>
+            <li>
+              <strong>Your other tools' servers:</strong> MCP servers a repository sets up for other
+              tools (<code>.mcp.json</code>, <code>.cursor/mcp.json</code>,
+              <code>.vscode/mcp.json</code>) show up in the project, read-only.
+            </li>
+          </ul>
+          <h3 id="sub-agents">Sub-agents</h3>
+          <ul>
+            <li>
+              <strong>Always ready:</strong> sub-agents no longer need a setting. Mokun starts them
+              when you ask for them or when a large read-only task goes faster in parallel.
+            </li>
+            <li>
+              <strong>The right model:</strong> a sub-agent runs on your chat's model unless you
+              name another one. Mokun only picks a different model on its own when it comes from the
+              same provider and is ready to use, and it says which model each sub-agent ran on.
+            </li>
+          </ul>
+          <h3 id="context-window">Context window</h3>
+          <ul>
+            <li>
+              <strong>What fills it:</strong> the context ring in the text field opens a breakdown
+              of what takes up the window, such as instructions, tools, skills, tool results and the
+              chat itself, with a Compact button.
+            </li>
+            <li>
+              <strong>Up to date after compacting:</strong> the meter refreshes right after
+              <code>/compact</code>.
+            </li>
+          </ul>
+          <h3 id="mac">Mac</h3>
+          <ul>
+            <li>
+              <strong>Project home:</strong> a project's home opens only on the tab of its kind.
+            </li>
+            <li>
+              <strong>Calmer selection:</strong> the selected file is drawn as a raised card, like
+              the selected chat.
+            </li>
+          </ul>
+          <h3 id="iphone">iPhone</h3>
+          <ul>
+            <li>
+              <strong>Always means always:</strong> a single tap on Always remembers the approval.
+            </li>
+            <li>
+              <strong>Open chat:</strong> the chat you have open is drawn as a raised card in the
+              drawer.
+            </li>
+          </ul>
+          <h3 id="windows-and-linux">Windows and Linux</h3>
+          <ul>
+            <li>
+              <strong>Keys without a keyring:</strong> where the system has no keyring, Mokun asks
+              once before it keeps your keys encrypted on this computer, and never stores them in
+              plain text.
+            </li>
+            <li>
+              <strong>Linux packages:</strong> the <code>.deb</code> and <code>.rpm</code> packages
+              now install <code>secret-tool</code>, so keys go into your system's keyring.
+            </li>
+            <li>
+              <strong>Same details as the Mac:</strong> the context breakdown, the bundle installer,
+              the per-project lists and the sidebar pages match the Mac app.
+            </li>
+          </ul>
+        </section>
+        <section class="release" id="v1-3-0">
+          <h2>1.3.0</h2>
+          <p class="post__meta">
+            <time datetime="2026-12-19">19 December 2026</time> ·
+            <a href="https://github.com/mokun-app/mokun/releases/tag/v1.3.0"
+              >Downloads for this version</a
+            >
+          </p>
+          <p>
+            A calmer view of what Mokun is doing, an iPhone app that keeps working without your Mac,
+            and a Mac that stays awake while a task runs.
+          </p>
+          <h3 id="what-mokun-is-doing">What Mokun is doing</h3>
+          <ul>
+            <li>
+              <strong>One quiet line:</strong> every group of steps in a chat is now a single line.
+              While Mokun works, it names the step it is on or shows how long it has been thinking.
+            </li>
+            <li>
+              <strong>Thoughts and steps together:</strong> open the line to see each thought with
+              the steps that followed it, joined by a thin line with a dot for each thought. The
+              newest thought stays readable while tools run, and its dot follows the newest line as
+              it is written.
+            </li>
+            <li>
+              <strong>Whole sentences:</strong> a finished thought shows its last sentences in two
+              lines. Click it to read all of it.
+            </li>
+            <li>
+              <strong>Easier on the eye:</strong> thoughts and step names are set in a lighter ink,
+              so your answer stands out.
+            </li>
+            <li>
+              <strong>Clearer step names:</strong> a step with several files says &quot;and 2
+              more&quot; instead of &quot;+2&quot;, which read like a line count. File names are set
+              in the code font only in code projects.
+            </li>
+            <li>
+              <strong>Finished plans stay finished:</strong> a plan from an earlier message no
+              longer shows as running work, and a finished plan leaves the dock after your next
+              message.
+            </li>
+          </ul>
+          <h3 id="iphone">iPhone</h3>
+          <ul>
+            <li>
+              <strong>Read offline:</strong> the iPhone app keeps your chats, their plans and
+              pictures, so you can read them when your Mac is out of reach. It shows when it last
+              synced.
+            </li>
+            <li>
+              <strong>Send later:</strong> a message you write while your Mac is offline waits and
+              is sent once the Mac is back.
+            </li>
+            <li>
+              <strong>Plan at a glance:</strong> a code chat shows its plan above the text field.
+              Tap it to see every item.
+            </li>
+            <li>
+              <strong>The same activity view:</strong> the steps sheet shows thoughts and steps the
+              way the Mac does.
+            </li>
+            <li>
+              <strong>No more blank chats:</strong> the open chat keeps its text when the app reads
+              another chat.
+            </li>
+          </ul>
+          <h3 id="mac">Mac</h3>
+          <ul>
+            <li>
+              <strong>Stays awake for a task:</strong> while a task runs, including one you started
+              from your iPhone, your Mac no longer goes to sleep when idle. The display can still
+              turn off, and closing the lid still sleeps the Mac.
+            </li>
+          </ul>
+          <h3 id="windows-and-linux">Windows and Linux</h3>
+          <ul>
+            <li>
+              <strong>Sharper text on Windows:</strong> chat answers are crisp, and the text in
+              menus and settings is easier to read.
+            </li>
+            <li><strong>Skills registry:</strong> the list of skills to install scrolls again.</li>
+          </ul>
+          <h3 id="updates">Updates</h3>
+          <ul>
+            <li>
+              <strong>Components:</strong> Tauri 2.13, Playwright 1.66 with Chromium 160, Prettier
+              and the lint tools are on current versions.
+            </li>
+          </ul>
+        </section>
+        <section class="release" id="v1-2-0">
+          <h2>1.2.0</h2>
+          <p class="post__meta">
+            <time datetime="2026-12-18">18 December 2026</time> ·
+            <a href="https://github.com/mokun-app/mokun/releases/tag/v1.2.0"
+              >Downloads for this version</a
+            >
+          </p>
+          <p>
+            A new first start, tidier Settings, a faster web reader on Windows and Linux, and a code
+            index that stays inside your project.
+          </p>
+          <h3 id="first-start">First start</h3>
+          <ul>
+            <li>
+              <strong>Six steps in one window:</strong> the welcome tour now runs in a window of its
+              own size with six steps: Welcome, Model, Bring along, Connect, You and Ready. Each
+              step fits without scrolling, and one button says <strong>Skip for now</strong> until
+              you pick something.
+            </li>
+            <li>
+              <strong>Your local model first:</strong> if a model server is already running on your
+              computer, the Model step suggests it.
+            </li>
+            <li>
+              <strong>Bring along:</strong> drop export files or folders from ChatGPT, Claude and
+              other assistants straight onto the step.
+            </li>
+            <li>
+              <strong>Your window stays yours:</strong> quitting in the middle of the tour no longer
+              leaves the main window at the tour's size.
+            </li>
+          </ul>
+          <h3 id="settings">Settings</h3>
+          <ul>
+            <li>
+              <strong>One place for every setting:</strong> a new <strong>General</strong> page
+              holds the app language, notifications, opening at login, updates and the welcome tour.
+            </li>
+            <li>
+              <strong>Fewer pages:</strong> Context moved into <strong>Advanced</strong>, the
+              settings file into <strong>Backup</strong>, and the Privacy page is gone.
+            </li>
+            <li>
+              <strong>Web &amp; browser:</strong> the web search page also holds the browser pane,
+              the bundled browser and map lookups.
+            </li>
+            <li>
+              <strong>No doubles:</strong> the switch for memory in general chats now lives only
+              under <strong>Memory &amp; search</strong>, and <strong>Terse answers</strong> sits
+              next to the answer length in <strong>Personalization</strong>.
+            </li>
+            <li>
+              <strong>Search by meaning</strong> is at the top of
+              <strong>Memory &amp; search</strong>.
+            </li>
+            <li>
+              <strong>Windows and Linux:</strong> a code project's own settings open on the
+              project's home, as on the Mac.
+            </li>
+          </ul>
+          <h3 id="web">Web</h3>
+          <ul>
+            <li>
+              <strong>Faster page reading on Windows and Linux:</strong> Mokun now downloads the
+              same page reader there that the Mac already uses, checked against a pinned checksum.
+              Where it cannot start, pages are read with the built-in reader as before.
+            </li>
+            <li>
+              <strong>Skills registry:</strong> browsing and installing skills works again, now
+              through skills.sh, with its security audits shown before you install.
+            </li>
+          </ul>
+          <h3 id="code-index">Code index</h3>
+          <ul>
+            <li>
+              <strong>A leaner code index:</strong> Mokun ships its own build of CodeGraph. The app
+              is about 170 MB smaller, and no background process keeps running after you quit.
+            </li>
+            <li>
+              <strong>Stays inside the project:</strong> a link inside a project can no longer make
+              the index read a file outside it, and a system or credential folder is never indexed
+              as a project, however its path is written.
+            </li>
+            <li>
+              <strong>Your own CodeGraph stays untouched:</strong> an index written by a newer
+              CodeGraph is read without being changed.
+            </li>
+          </ul>
+          <h3 id="security">Security</h3>
+          <ul>
+            <li>
+              <strong>No more freezing on crafted text:</strong> certain texts from outside, such as
+              a skill from a cloned project, a long tool result or a model answer built to trip
+              Mokun up, could keep it busy for seconds. Mokun now reads them in a single pass.
+            </li>
+            <li>
+              <strong>Secrets stay hidden:</strong> hiding private keys in tool output and logs
+              stays fast, even with many unfinished key blocks.
+            </li>
+            <li>
+              <strong>Images from outside:</strong> the check that keeps answers from loading images
+              from the web keeps up with very long or broken image links.
+            </li>
+          </ul>
+          <h3 id="look">Look</h3>
+          <ul>
+            <li>
+              <strong>Windows:</strong> dialogs and Settings now blur the whole window behind them.
+            </li>
+          </ul>
+          <h3 id="updates">Updates</h3>
+          <ul>
+            <li>
+              <strong>Components:</strong> TypeScript, the test tools, the file watcher and the
+              bundled context7 connector are on current versions.
+            </li>
+          </ul>
+        </section>
+        <section class="release" id="v1-1-1">
+          <h2>1.1.1</h2>
+          <p class="post__meta">
+            <time datetime="2026-12-18">18 December 2026</time> ·
+            <a href="https://github.com/mokun-app/mokun/releases/tag/v1.1.1"
+              >Downloads for this version</a
+            >
+          </p>
+          <p>
+            This update makes Mokun harder to stall with crafted text and brings its components up
+            to date.
+          </p>
+          <h3 id="security">Security</h3>
+          <ul>
+            <li>
+              <strong>No more freezing on crafted text:</strong> certain texts from outside, such as
+              a skill from a cloned project, a long tool result or a model answer built to trip
+              Mokun up, could keep it busy for seconds and hold up every open chat. Mokun now reads
+              them in a single pass.
+            </li>
+            <li>
+              <strong>Secrets stay hidden:</strong> hiding private keys in tool output and logs now
+              works just as quickly when the text is full of unfinished key blocks.
+            </li>
+            <li>
+              <strong>Images from outside:</strong> the check that keeps answers from loading images
+              from the web now keeps up with any text, even very long or deliberately broken image
+              links.
+            </li>
+          </ul>
+          <h3 id="updates">Updates</h3>
+          <ul>
+            <li>
+              <strong>Components:</strong> TypeScript, the test tools, the file watcher and the
+              bundled context7 connector are on current versions.
+            </li>
+          </ul>
+        </section>
+        <section class="release" id="v1-1-0">
+          <h2>1.1.0</h2>
+          <p class="post__meta">
+            <time datetime="2026-12-18">18 December 2026</time> ·
+            <a href="https://github.com/mokun-app/mokun/releases/tag/v1.1.0"
+              >Downloads for this version</a
+            >
+          </p>
+          <p>
+            Connectors ask fewer and clearer questions, chats that work side by side keep each other
+            informed, and Mokun works more reliably on longer coding tasks: it decides when a task
+            is done from the checks it really ran.
+          </p>
+          <h3 id="connectors">Connectors</h3>
+          <ul>
+            <li>
+              <strong>Readable approvals:</strong> when a connector tool asks for permission, the
+              dialog now says what the call will do and shows its fields, instead of only the tool's
+              name.
+            </li>
+            <li>
+              <strong>Fewer dialogs:</strong> you can allow a connector tool for the rest of the
+              chat, also when the connector marks it as destructive. Loading a connector you already
+              set up no longer asks on its own. A call that carries text from a web page or another
+              tool still asks every time.
+            </li>
+            <li>
+              <strong>Every tool reachable:</strong> with a large connector, Mokun can now use all
+              of its tools, not only the ones it loaded first.
+            </li>
+            <li>
+              <strong>Folders stay:</strong> a connector that you started with its own folders keeps
+              them when Mokun connects.
+            </li>
+          </ul>
+          <h3 id="chats-working-together">Chats working together</h3>
+          <ul>
+            <li>
+              <strong>Messages as cards:</strong> a message from another chat now shows as a card
+              with the sender's name instead of raw text.
+            </li>
+            <li>
+              <strong>Notes without a run:</strong> a chat can tell another one something without
+              starting work there. Only a request starts a run.
+            </li>
+            <li>
+              <strong>Shared files:</strong> when another chat in the same project changed a file
+              the current one also writes, Mokun says so.
+            </li>
+            <li>
+              <strong>Waiting requests:</strong> if a chat you asked stops on a question or an
+              approval, the asking chat is told.
+            </li>
+          </ul>
+          <h3 id="coding">Coding</h3>
+          <ul>
+            <li>
+              <strong>Checks count only where they ran:</strong> a passing check on one page no
+              longer counts for another page, and one failed check no longer hides a second one.
+              Mokun ends a task only when the checks behind it really passed.
+            </li>
+            <li>
+              <strong>Fewer false test failures:</strong> a test that fails only because of the
+              environment, such as a missing tool or a cache, no longer holds up the end of a task.
+            </li>
+            <li>
+              <strong>Fewer interruptions:</strong> several warnings that rarely helped are gone.
+              The model now spends that time on the task itself.
+            </li>
+            <li>
+              <strong>Still open:</strong> what Mokun could not check at the end of a task now shows
+              as a card in your language.
+            </li>
+            <li>
+              <strong>Ask before writes:</strong> with <strong>Ask before writes</strong> set to
+              <strong>All</strong>, Mokun now also asks before it creates a project scaffold. Files
+              in <code>artifacts/</code> and Office documents still don't ask.
+            </li>
+          </ul>
+          <h3 id="look">Look</h3>
+          <ul>
+            <li>
+              <strong>Narrow windows:</strong> on Mac, the Code tab fits narrow columns, and the
+              file editor opens as its own column beside the chat.
+            </li>
+            <li>
+              <strong>Code in a sans font:</strong> in the Code tab, answers are set in a sans-serif
+              font that suits code. Chat keeps its serif.
+            </li>
+            <li>
+              <strong>Calmer colors:</strong> a selected file in the explorer looks like any other
+              selection, and task progress uses the apricot accent instead of a brown that read like
+              an error.
+            </li>
+          </ul>
+          <h3 id="fixed">Fixed</h3>
+          <ul>
+            <li>
+              <strong>Stylesheets stay:</strong> Mokun no longer deletes a stylesheet of a new
+              project after the model wrote its own.
+            </li>
+            <li>
+              <strong>Sub-agents:</strong> a sub-agent no longer replaces an existing file with an
+              empty one.
+            </li>
+            <li>
+              <strong>Spreadsheets in the chat:</strong> with a spreadsheet attached, other files of
+              the project can still be read.
+            </li>
+            <li>
+              <strong>Long chats:</strong> when Mokun summarizes a long chat, text from web pages
+              and connectors stays marked as outside content.
+            </li>
+            <li>
+              <strong>Figures in answers:</strong> fewer false warnings about amounts written in
+              ordinary ways, such as &quot;12 €&quot;.
+            </li>
+            <li>
+              <strong>Windows and Linux:</strong> the folder chip in the composer shrinks instead of
+              pushing the other controls out.
+            </li>
+          </ul>
+        </section>
+        <section class="release" id="v1-0-4">
+          <h2>1.0.4</h2>
+          <p class="post__meta">
+            <time datetime="2026-12-17">17 December 2026</time> ·
+            <a href="https://github.com/mokun-app/mokun/releases/tag/v1.0.4"
+              >Downloads for this version</a
+            >
+          </p>
+          <p>
+            Mokun can now work properly in your own Chrome, Edge or Brave, and the browser extension
+            for it is in the Chrome Web Store.
+          </p>
+          <h3 id="your-own-browser">Your own browser</h3>
+          <ul>
+            <li>
+              <strong>Extension in the store:</strong> install it from the
+              <a
+                href="https://chromewebstore.google.com/detail/mokun/khnpkbmlkeehkgmfbpclkmdommbjkpnn"
+                >Chrome Web Store</a
+              >, start a new chat and ask Mokun to use your own browser. It then works with the
+              sign-ins you already have.
+            </li>
+            <li>
+              <strong>Clear answers:</strong> Mokun now says which browser it is connected to and
+              which tabs you shared. Before, an empty list or &quot;no page is open&quot; could look
+              like a broken connection.
+            </li>
+            <li>
+              <strong>Sharing a tab:</strong> right-click a tab and add it to the orange
+              <strong>Mokun</strong> group. Mokun opens other pages beside your tab, never over it.
+            </li>
+            <li>
+              <strong>Several browsers:</strong> with the extension in more than one, name the one
+              you mean, for example &quot;in Edge&quot;.
+            </li>
+            <li>
+              <strong>Disconnect:</strong> once you disconnect Mokun in the extension, the running
+              task does not connect again, and the next one asks you first.
+            </li>
+            <li>
+              <strong>In the chat:</strong> the steps carry the name of your browser instead of
+              showing an empty preview.
+            </li>
+          </ul>
+          <h3 id="building-web-pages">Building web pages</h3>
+          <ul>
+            <li>
+              <strong>Pages with a camera:</strong> Mokun can test a page that uses the webcam, with
+              a picture or a test pattern. Your own camera stays out of it.
+            </li>
+            <li>
+              <strong>Only your code is judged:</strong> the checks leave out bundled libraries and
+              generated files, and no longer report errors in them.
+            </li>
+            <li>
+              <strong>Pages without installed packages:</strong> a page that brings its libraries
+              along passes the check without a <code>node_modules</code> folder.
+            </li>
+          </ul>
+          <h3 id="fixed">Fixed</h3>
+          <ul>
+            <li>
+              <strong>Fewer questions:</strong> checking the chat's own local server no longer asks
+              for permission as if it were an unknown address.
+            </li>
+            <li>
+              <strong>Sandbox:</strong> when the sandbox stops an app or blocks an address, Mokun
+              now knows the reason instead of looking for a fault in the program.
+            </li>
+            <li>
+              <strong>Desktop view:</strong> the browser pane's desktop size is now a real desktop
+              size, 1280 × 800.
+            </li>
+            <li>
+              <strong>Long commands:</strong> an opened command scrolls on its own, so its result
+              stays in view.
+            </li>
+          </ul>
+        </section>
+        <section class="release" id="v1-0-3">
+          <h2>1.0.3</h2>
+          <p class="post__meta">
+            <time datetime="2026-12-15">15 December 2026</time> ·
+            <a href="https://github.com/mokun-app/mokun/releases/tag/v1.0.3"
+              >Downloads for this version</a
+            >
+          </p>
+          <p>
+            This update closes two security gaps and makes the browser, MCP servers and code search
+            more dependable.
+          </p>
+          <h3 id="security">Security</h3>
+          <ul>
+            <li>
+              <strong>Logos from websites:</strong> when Mokun takes over the look of a website, it
+              now refuses logo files that could hide a script.
+            </li>
+            <li>
+              <strong>Freezing:</strong> certain texts from outside, such as a website's icon or a
+              tool description, could block Mokun and every open chat. They no longer do.
+            </li>
+          </ul>
+          <h3 id="fixed">Fixed</h3>
+          <ul>
+            <li>
+              <strong>Browser:</strong> after a page that could not be reached, the next one
+              sometimes failed as well. It now loads.
+            </li>
+            <li>
+              <strong>MCP servers:</strong> a project that was just opened could briefly go back to
+              an older server configuration.
+            </li>
+            <li>
+              <strong>Code search:</strong> files you changed or created right after opening a
+              project could be missing or out of date.
+            </li>
+            <li>
+              <strong>iPhone pairing:</strong> a late answer no longer replaces a newer message in
+              the pairing settings.
+            </li>
+            <li>
+              <strong>HTML mail:</strong> one invalid character no longer makes the whole mail
+              unreadable.
+            </li>
+          </ul>
+          <h3 id="updates">Updates</h3>
+          <ul>
+            <li>
+              <strong>What's new:</strong> before an update, Mokun now shows what has changed, on
+              the Mac and on Windows.
+            </li>
+          </ul>
+        </section>
+        <section class="release" id="v1-0-2">
+          <h2>1.0.2</h2>
+          <p class="post__meta">
+            <time datetime="2026-12-15">15 December 2026</time> ·
+            <a href="https://github.com/mokun-app/mokun/releases/tag/v1.0.2"
+              >Downloads for this version</a
+            >
+          </p>
+          <p>
+            Bring your ChatGPT and Claude history along: the import now reads their current exports
+            in full.
+          </p>
+          <h3 id="import-from-chatgpt-and-claude">Import from ChatGPT and Claude</h3>
+          <ul>
+            <li>
+              <strong>Claude:</strong> projects with their files and instructions and the memories
+              Claude kept now come along. Before, only the chats did. Edited messages no longer
+              appear twice.
+            </li>
+            <li>
+              <strong>ChatGPT:</strong> answers show their sources as links instead of codes like
+              <code>citeturn0search1</code>, voice chats are included, and exports over 400 MB can
+              be read.
+            </li>
+            <li>
+              <strong>Nothing goes missing quietly:</strong> the preview lists what stays behind,
+              such as images and files, and says when an export leaves out project names or which
+              chat belongs to which project.
+            </li>
+            <li>
+              <strong>Easier to find:</strong> importing has its own page,
+              <strong>Settings › Import data</strong>, and the first-launch setup says that you can
+              do it later. Both link to ChatGPT's and Claude's own export guides.
+            </li>
+            <li>
+              <strong>Claude's list of links:</strong> if you pick the file that only holds Claude's
+              download links, Mokun tells you what to do with it.
+            </li>
+          </ul>
+          <h3 id="fixed">Fixed</h3>
+          <ul>
+            <li>
+              <strong>Talk mode and read aloud on the Mac:</strong> if you switched chats while
+              talking, what you said or a stop could end up in the other chat.
+            </li>
+            <li>
+              <strong>Search:</strong> typing &quot;onboarding&quot; finds
+              <strong>Show welcome again</strong>, which now has the same name in the menu, the
+              search and Settings.
+            </li>
+          </ul>
+        </section>
+      </article>
+    </main>
+
+    <footer class="foot grain">
+      <div class="shell">
+        <div class="foot__grid">
+          <div class="foot__brand">
+            <a class="brand" href="../"
+              ><img
+                class="brand__icon"
+                src="../assets/img/hand/app-icon.svg"
+                alt=""
+                width="32"
+                height="32" /><span class="brand__word" role="img" aria-label="Mokun"></span
+            ></a>
+            <p>An open-source AI agent, built for local models.</p>
+          </div>
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="../#modes">Product</a></li>
+              <li><a href="../#tuned">Local models</a></li>
+              <li><a href="../#features">Features</a></li>
+              <li><a href="../#faq">FAQ</a></li>
+              <li><a href="../roadmap.html">Roadmap</a></li>
+              <li><a href="../blog/">Blog</a></li>
+              <li><a href="../blog/releases.html">Release notes</a></li>
+              <li><a href="../#download">Download</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Open source</h2>
+            <ul>
+              <li><a href="https://github.com/mokun-app/mokun">GitHub</a></li>
+              <li>
+                <a href="https://github.com/mokun-app/mokun/blob/main/LICENSE"
+                  >Apache 2.0 license</a
+                >
+              </li>
+              <li>
+                <a href="https://github.com/mokun-app/mokun#quick-start">Build from source</a>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h2>Legal</h2>
+            <nav aria-label="Legal">
+              <a href="mailto:hello@mokun.app">Contact</a>
+              <a href="../impressum.html">Legal notice</a>
+              <a href="../privacy.html">Website privacy</a>
+              <a href="../app-privacy.html">App privacy</a>
+              <a href="../extension-privacy.html">Extension privacy</a>
+            </nav>
+          </div>
+        </div>
+        <div class="foot__fine">
+          <span
+            >© 2026 Mokun · Open source under Apache 2.0 · Logos are trademarks of their
+            owners.</span
+          >
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

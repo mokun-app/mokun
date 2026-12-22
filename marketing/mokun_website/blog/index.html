@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blog — Mokun</title>
+    <meta
+      name="description"
+      content="How Mokun makes local models hold up as an agent: prompt caching, small-model tool calls, privacy and the design behind them."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#eba06a" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1f1410" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href="https://mokun.app/blog/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mokun" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://mokun.app/blog/" />
+    <meta property="og:title" content="Blog — Mokun" />
+    <meta
+      property="og:description"
+      content="How Mokun makes local models hold up as an agent: prompt caching, small-model tool calls, privacy and the design behind them."
+    />
+    <meta property="og:image" content="https://mokun.app/assets/img/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Blog — Mokun" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Blog — Mokun" />
+    <meta
+      name="twitter:description"
+      content="How Mokun makes local models hold up as an agent: prompt caching, small-model tool calls, privacy and the design behind them."
+    />
+    <meta name="twitter:image" content="https://mokun.app/assets/img/og.png" />
+    <link rel="icon" href="../assets/img/hand/app-icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../assets/img/favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="../assets/fonts/pagella-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="../assets/fonts/geist.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script>
+      document.documentElement.classList.add("js");
+      try {
+        const stored = localStorage.getItem("mokun-theme");
+        document.documentElement.dataset.theme =
+          stored === "light" || stored === "dark"
+            ? stored
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="../assets/css/site.css" />
+    <script src="../assets/js/site.js" defer></script>
+    <link
+      rel="alternate"
+      type="application/atom+xml"
+      title="Mokun blog"
+      href="https://mokun.app/blog/feed.xml"
+    />
+  </head>
+  <body class="page--plain">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="top__bar">
+        <a class="brand" href="../" aria-label="Mokun home"
+          ><img
+            class="brand__icon"
+            src="../assets/img/hand/app-icon.svg"
+            alt=""
+            width="32"
+            height="32" /><span class="brand__word"></span
+        ></a>
+        <nav class="top__links" id="site-menu" aria-label="Main">
+          <a href="../#modes">Product</a>
+          <a href="../#tuned">Local models</a>
+          <a href="../#features">Features</a>
+          <a href="../#faq">FAQ</a>
+          <a href="../roadmap.html">Roadmap</a>
+          <a href="../blog/">Blog</a>
+        </nav>
+        <div class="top__end">
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-pressed="false"
+            aria-label="Dark theme"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+            </svg>
+          </button>
+          <a class="btn btn--primary" href="../#download">Download</a>
+          <button
+            class="menu-toggle"
+            type="button"
+            data-menu-toggle
+            aria-expanded="false"
+            aria-controls="site-menu"
+            aria-label="Menu"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path class="menu-toggle__bars" d="M4 7h16M4 12h16M4 17h16" />
+              <path class="menu-toggle__cross" d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="shell post">
+      <header class="post__head">
+        <h1>Blog</h1>
+        <p class="post__lede">
+          Notes on building an AI agent for models that run on your own machine.
+        </p>
+      </header>
+      <ol class="post-list">
+        <li>
+          <time datetime="2026-12-22">22 December 2026</time>
+          <h2><a href="how-it-all-began.html">How it all began</a></h2>
+          <p>
+            Why I built Mokun, what I got wrong along the way, the first week after going live, and
+            what comes next.
+          </p>
+        </li>
+      </ol>
+      <a class="release-card" href="releases.html">
+        <span class="release-card__title">Release notes</span>
+        <span class="release-card__latest">Latest: 1.5.0</span>
+      </a>
+    </main>
+
+    <footer class="foot grain">
+      <div class="shell">
+        <div class="foot__grid">
+          <div class="foot__brand">
+            <a class="brand" href="../"
+              ><img
+                class="brand__icon"
+                src="../assets/img/hand/app-icon.svg"
+                alt=""
+                width="32"
+                height="32" /><span class="brand__word" role="img" aria-label="Mokun"></span
+            ></a>
+            <p>An open-source AI agent, built for local models.</p>
+          </div>
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="../#modes">Product</a></li>
+              <li><a href="../#tuned">Local models</a></li>
+              <li><a href="../#features">Features</a></li>
+              <li><a href="../#faq">FAQ</a></li>
+              <li><a href="../roadmap.html">Roadmap</a></li>
+              <li><a href="../blog/">Blog</a></li>
+              <li><a href="../blog/releases.html">Release notes</a></li>
+              <li><a href="../#download">Download</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Open source</h2>
+            <ul>
+              <li><a href="https://github.com/mokun-app/mokun">GitHub</a></li>
+              <li>
+                <a href="https://github.com/mokun-app/mokun/blob/main/LICENSE"
+                  >Apache 2.0 license</a
+                >
+              </li>
+              <li>
+                <a href="https://github.com/mokun-app/mokun#quick-start">Build from source</a>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h2>Legal</h2>
+            <nav aria-label="Legal">
+              <a href="mailto:hello@mokun.app">Contact</a>
+              <a href="../impressum.html">Legal notice</a>
+              <a href="../privacy.html">Website privacy</a>
+              <a href="../app-privacy.html">App privacy</a>
+              <a href="../extension-privacy.html">Extension privacy</a>
+            </nav>
+          </div>
+        </div>
+        <div class="foot__fine">
+          <span
+            >© 2026 Mokun · Open source under Apache 2.0 · Logos are trademarks of their
+            owners.</span
+          >
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

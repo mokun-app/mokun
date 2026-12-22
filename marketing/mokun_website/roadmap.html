@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Roadmap — Mokun</title>
+    <meta
+      name="description"
+      content="What is being built for Mokun and what is planned next: the Android app, automations with triggers, A2A, computer use and more."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#eba06a" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1f1410" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href="https://mokun.app/roadmap.html" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mokun" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://mokun.app/roadmap.html" />
+    <meta property="og:title" content="Roadmap — Mokun" />
+    <meta
+      property="og:description"
+      content="What is being built for Mokun and what is planned next: the Android app, automations with triggers, A2A, computer use and more."
+    />
+    <meta property="og:image" content="https://mokun.app/assets/img/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Roadmap — Mokun" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Roadmap — Mokun" />
+    <meta
+      name="twitter:description"
+      content="What is being built for Mokun and what is planned next: the Android app, automations with triggers, A2A, computer use and more."
+    />
+    <meta name="twitter:image" content="https://mokun.app/assets/img/og.png" />
+    <link rel="icon" href="assets/img/hand/app-icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/img/favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="assets/fonts/pagella-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      document.documentElement.classList.add("js");
+      try {
+        const stored = localStorage.getItem("mokun-theme");
+        document.documentElement.dataset.theme =
+          stored === "light" || stored === "dark"
+            ? stored
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="assets/css/site.css" />
+    <script src="assets/js/site.js" defer></script>
+  </head>
+  <body class="page--plain">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="top__bar">
+        <a class="brand" href="./" aria-label="Mokun home"
+          ><img
+            class="brand__icon"
+            src="assets/img/hand/app-icon.svg"
+            alt=""
+            width="32"
+            height="32" /><span class="brand__word"></span
+        ></a>
+        <nav class="top__links" id="site-menu" aria-label="Main">
+          <a href="./#modes">Product</a>
+          <a href="./#tuned">Local models</a>
+          <a href="./#features">Features</a>
+          <a href="./#faq">FAQ</a>
+          <a href="./roadmap.html">Roadmap</a>
+          <a href="./blog/">Blog</a>
+        </nav>
+        <div class="top__end">
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-pressed="false"
+            aria-label="Dark theme"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+            </svg>
+          </button>
+          <a class="btn btn--primary" href="./#download">Download</a>
+          <button
+            class="menu-toggle"
+            type="button"
+            data-menu-toggle
+            aria-expanded="false"
+            aria-controls="site-menu"
+            aria-label="Menu"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path class="menu-toggle__bars" d="M4 7h16M4 12h16M4 17h16" />
+              <path class="menu-toggle__cross" d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="shell post roadmap">
+      <header class="post__head">
+        <h1>Roadmap</h1>
+        <p class="post__lede">
+          What I'm building next. These are plans, not promises: the order can change, and so can
+          the plans.
+        </p>
+      </header>
+      <section class="roadmap__group">
+        <h2>Being built</h2>
+        <ol class="roadmap__list">
+          <li class="roadmap__item">
+            <h3>Android app</h3>
+            <p>
+              The companion for Android phones, with the same features as the iPhone app. An early
+              version is already built; next it has to prove itself on real phones.
+            </p>
+          </li>
+        </ol>
+      </section>
+      <section class="roadmap__group">
+        <h2>Planned</h2>
+        <ol class="roadmap__list">
+          <li class="roadmap__item">
+            <h3>Automations with triggers</h3>
+            <p>
+              Start an automation from outside: a webhook, a new GitHub issue or pull request, a
+              Slack message, mail or a calendar event. One run can hand its result to the next, and
+              watchers check something on a schedule and only speak up when it changed.
+            </p>
+          </li>
+          <li class="roadmap__item">
+            <h3>Push notifications, everywhere</h3>
+            <p>
+              Your phone tells you when a run is waiting for you, and you can reach your own
+              computer from wherever you are.
+            </p>
+          </li>
+          <li class="roadmap__item">
+            <h3>Computer use</h3>
+            <p>
+              Mokun works in your other desktop apps, not only in the browser, with permissions you
+              set per app.
+            </p>
+          </li>
+          <li class="roadmap__item">
+            <h3>A2A</h3>
+            <p>
+              Other agents can hand work to Mokun over the open Agent2Agent protocol, and Mokun can
+              hand work to them.
+            </p>
+          </li>
+          <li class="roadmap__item">
+            <h3>In your editor and in CI</h3>
+            <p>
+              Use Mokun from your code editor over the Agent Client Protocol, and in your pipeline
+              as a GitHub Action.
+            </p>
+          </li>
+          <li class="roadmap__item">
+            <h3>Always on, on your own server</h3>
+            <p>
+              Run Mokun's engine on your own server or NAS, so automations keep going while your
+              laptop is closed. Self-hosted first, and never required.
+            </p>
+          </li>
+          <li class="roadmap__item">
+            <h3>Menu bar and tray</h3>
+            <p>
+              See waiting runs and ask a quick question from the menu bar on the Mac and the tray on
+              Windows and Linux, without opening the window.
+            </p>
+          </li>
+          <li class="roadmap__item">
+            <h3>A built-in model runner</h3>
+            <p>
+              Download, load and switch local models inside Mokun, for when you don't want a
+              separate server app.
+            </p>
+          </li>
+          <li class="roadmap__item">
+            <h3>KV cache on disk</h3>
+            <p>
+              Long chats on a local model pick up where they left off after a restart, without
+              reading the whole conversation again.
+            </p>
+          </li>
+        </ol>
+      </section>
+      <aside class="post__end">
+        <h2>Missing something?</h2>
+        <p>Tell me what you'd like Mokun to do. An issue on GitHub is the best way.</p>
+        <p class="post__links">
+          <a class="btn btn--primary" href="https://github.com/mokun-app/mokun/issues"
+            >Open an issue</a
+          >
+          <a class="btn btn--plain" href="blog/releases.html">What already shipped</a>
+        </p>
+      </aside>
+    </main>
+
+    <footer class="foot grain">
+      <div class="shell">
+        <div class="foot__grid">
+          <div class="foot__brand">
+            <a class="brand" href="./"
+              ><img
+                class="brand__icon"
+                src="assets/img/hand/app-icon.svg"
+                alt=""
+                width="32"
+                height="32" /><span class="brand__word" role="img" aria-label="Mokun"></span
+            ></a>
+            <p>An open-source AI agent, built for local models.</p>
+          </div>
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="./#modes">Product</a></li>
+              <li><a href="./#tuned">Local models</a></li>
+              <li><a href="./#features">Features</a></li>
+              <li><a href="./#faq">FAQ</a></li>
+              <li><a href="./roadmap.html">Roadmap</a></li>
+              <li><a href="./blog/">Blog</a></li>
+              <li><a href="./blog/releases.html">Release notes</a></li>
+              <li><a href="./#download">Download</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Open source</h2>
+            <ul>
+              <li><a href="https://github.com/mokun-app/mokun">GitHub</a></li>
+              <li>
+                <a href="https://github.com/mokun-app/mokun/blob/main/LICENSE"
+                  >Apache 2.0 license</a
+                >
+              </li>
+              <li>
+                <a href="https://github.com/mokun-app/mokun#quick-start">Build from source</a>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h2>Legal</h2>
+            <nav aria-label="Legal">
+              <a href="mailto:hello@mokun.app">Contact</a>
+              <a href="impressum.html">Legal notice</a>
+              <a href="privacy.html">Website privacy</a>
+              <a href="app-privacy.html">App privacy</a>
+              <a href="extension-privacy.html">Extension privacy</a>
+            </nav>
+          </div>
+        </div>
+        <div class="foot__fine">
+          <span
+            >© 2026 Mokun · Open source under Apache 2.0 · Logos are trademarks of their
+            owners.</span
+          >
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,5 +1,5 @@
-// Writes the landing page (index.html), the not-found page (404.html) and the unlinked guide for
-// Apple's App Review team (app-review.html) from the copy in tools/copy/ (English only for now).
+// Writes the landing page (index.html), the not-found page (404.html), the roadmap (roadmap.html,
+// tools/roadmap-page.mjs) and the unlinked guide for Apple's App Review team (app-review.html) from the copy in tools/copy/ (English only for now).
 // One idea per screen; the written page is plain static HTML.
 //   node marketing/mokun_website/tools/build-pages.mjs
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -11,6 +11,7 @@ import en from "./copy/en.mjs";
 import appReview from "./copy/app-review.mjs";
 import { EXTENSION_STORE_URL, SITE_URL, REPO, legalFooterLinks } from "./legal-pages.mjs";
 import { siteHead, siteHeader, siteFooter, tourVideo } from "./page-chrome.mjs";
+import { renderRoadmap } from "./roadmap-page.mjs";
 import { structuredData } from "./structured-data.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -298,7 +299,6 @@ async function render() {
     ${siteFooter({
       base,
       copy: c.footer,
-      product: c.nav.links.concat([["#download", c.nav.download]]),
       legalLinks: legalFooterLinks("en", base)
     })}
   </body>
@@ -344,7 +344,6 @@ function renderNotFound() {
     ${siteFooter({
       base: root,
       copy: c.footer,
-      product: c.nav.links.concat([["#download", c.nav.download]]),
       legalLinks: legalFooterLinks("en", root),
       home: root
     })}
@@ -387,7 +386,6 @@ ${r.body}
     ${siteFooter({
       base,
       copy: c.footer,
-      product: c.nav.links.concat([["#download", c.nav.download]]),
       legalLinks: legalFooterLinks("en", base),
       home: "./"
     })}
@@ -399,6 +397,7 @@ ${r.body}
 for (const [name, page] of [
   ["index.html", render],
   ["404.html", renderNotFound],
+  ["roadmap.html", renderRoadmap],
   ["app-review.html", renderAppReview]
 ]) {
   const file = join(root, name);

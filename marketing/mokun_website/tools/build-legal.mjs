@@ -70,7 +70,6 @@ ${page.body}
     ${siteFooter({
       base,
       copy: site.footer,
-      product: site.nav.links.concat([["#download", site.nav.download]]),
       legalLinks: legalFooterLinks(lang),
       home
     })}
