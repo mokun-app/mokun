@@ -38,6 +38,7 @@ import {
 import { type ChatDeliverableScope } from "../../chat/chat-session-layout.js";
 import { prepareDesignPageAssets } from "../../design/design-system-page-assets.js";
 import { isToolResultFailure } from "../../agent/tool-result-outcome.js";
+import { versionArtifactPreImage } from "./handlers/artifact-manifest.js";
 import { isHarnessOwnedPath } from "../../agent/policy/path-boundary-policy.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { resolveWorkspaceToolAbsPath } from "../workspace-path-resolve.js";
@@ -441,6 +442,7 @@ export class ToolWriteSession {
     // design project's page gets the design-system files it links next to it.
     if (writeSucceeded(result)) {
       this.noteDeliverableWrites(result);
+      await this.versionEditedArtifacts();
       await this.prepareDesignPageAssets(result);
     }
     return settled;
@@ -513,6 +515,24 @@ export class ToolWriteSession {
       );
     }
     for (const path of written) note(path.replace(/\\/g, "/"));
+  }
+
+  /**
+   * Executor-owned writes are the tools outside the artifact family (the
+   * artifact tools write through their handler and version themselves): an
+   * artifact they changed keeps its replaced content as a version too.
+   */
+  private async versionEditedArtifacts(): Promise<void> {
+    for (const subject of this.executorSubjects) {
+      const before = this.preWriteContents.get(subject.physicalRel);
+      if (before == null || !isRegularFile(subject.abs)) continue;
+      if (readTextOrNull(subject.abs) === before) continue;
+      try {
+        await versionArtifactPreImage(this.deps.workspaceRoot, subject.abs, before, this.toolName);
+      } catch (error) {
+        noteSuppressedError("tool-write-plane.version-artifact", error, "best-effort");
+      }
+    }
   }
 
   /** Copies are checkpointed like any write (rewind removes them); a refused one is skipped. */

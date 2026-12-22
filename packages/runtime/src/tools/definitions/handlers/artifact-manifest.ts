@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { copyFile, readFile, stat } from "node:fs/promises";
+import { copyFile, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { isDesignOutputType, type DesignOutputType } from "../../../design/design-project.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
@@ -191,6 +191,19 @@ export function artifactStateKey(rel: string): string {
   return `mokun:${slug || "artifact"}:state`;
 }
 
+/** A fresh version id and file beside `abs`, its directory opened as harness-owned. */
+async function openVersionSlot(
+  abs: string
+): Promise<{ id: string; now: string; versionAbs: string }> {
+  const now = new Date().toISOString();
+  const id = now.replace(/[:.]/g, "-");
+  const ext = path.extname(abs);
+  const versionAbs = path.join(artifactVersionsDir(abs), `${id}${ext || ".txt"}`);
+  assertBesideArtifact(abs, versionAbs);
+  await openHarnessOwnedDir(path.dirname(abs), path.join(".mokun", "versions", path.basename(abs)));
+  return { id, now, versionAbs };
+}
+
 export async function createArtifactVersion(
   workspaceRoot: string,
   abs: string,
@@ -210,12 +223,7 @@ export async function createArtifactVersion(
     return null;
   }
   if (!existing.isFile()) return null;
-  const now = new Date().toISOString();
-  const id = now.replace(/[:.]/g, "-");
-  const ext = path.extname(abs);
-  const versionAbs = path.join(artifactVersionsDir(abs), `${id}${ext || ".txt"}`);
-  assertBesideArtifact(abs, versionAbs);
-  await openHarnessOwnedDir(path.dirname(abs), path.join(".mokun", "versions", path.basename(abs)));
+  const { id, now, versionAbs } = await openVersionSlot(abs);
   await copyFile(abs, versionAbs);
   for (const companion of companionFiles ?? []) {
     // First save has no companion yet — nothing to version beside the HTML.
@@ -230,6 +238,40 @@ export async function createArtifactVersion(
   };
   if (reason) version.reason = reason;
   return version;
+}
+
+/**
+ * A tool outside the artifact family (a workspace edit) changed an artifact:
+ * the replaced content still becomes a version, so the artifact's history
+ * does not depend on which tool wrote it. The quality report described the
+ * old content and is dropped until the next validation. A file without a
+ * manifest is not an artifact and is left alone; returns whether a version
+ * was kept.
+ */
+export async function versionArtifactPreImage(
+  workspaceRoot: string,
+  abs: string,
+  before: string,
+  reason: string
+): Promise<boolean> {
+  const manifest = await readArtifactManifest(abs);
+  if (!manifest) return false;
+  const { id, now, versionAbs } = await openVersionSlot(abs);
+  await writeFile(versionAbs, before, "utf8");
+  const version: ArtifactVersion = {
+    id,
+    path: path.relative(workspaceRoot, versionAbs),
+    createdAt: now,
+    bytes: Buffer.byteLength(before, "utf8"),
+    reason
+  };
+  const { quality: _stale, ...rest } = manifest;
+  await writeArtifactManifest(abs, {
+    ...rest,
+    updatedAt: now,
+    versions: [...(manifest.versions ?? []), version]
+  });
+  return true;
 }
 
 export async function artifactSummary(workspaceRoot: string, abs: string, rel: string) {
