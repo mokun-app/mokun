@@ -184,6 +184,8 @@ export function bridgeSocket(
   identity: IpcClientIdentity,
   queued: Array<{ data: RawData; isBinary: boolean }>
 ): void {
+  // A phone that left while its runtime was looked up gets no upstream: its close is already over.
+  if (phone.readyState !== WebSocket.OPEN) return;
   const remote = req.socket?.remoteAddress ?? "unknown";
   const device = identity.kind === "device" ? identity.name : undefined;
   const upstream = new WebSocket(`ws://127.0.0.1:${leg.lease.port}/`, {

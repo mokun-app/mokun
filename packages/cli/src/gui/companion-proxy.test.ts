@@ -80,7 +80,8 @@ interface Front {
 
 async function startFront(
   upstreamPort: number,
-  identity: IpcClientIdentity = PHONE
+  identity: IpcClientIdentity = PHONE,
+  probeHeld: Promise<void> = Promise.resolve()
 ): Promise<Front> {
   const state = {
     allowed: true,
@@ -99,11 +100,14 @@ async function startFront(
       (mode === "chat" ? state.chatLease && projectId === CHAT : state.lease)
         ? { port: upstreamPort, token: LEASE_TOKEN, projectId }
         : null,
-    probe: async () => ({
-      ok: state.healthy,
-      compatible: state.healthy,
-      ...(state.timedOut ? { timedOut: true } : {})
-    }),
+    probe: async () => {
+      await probeHeld;
+      return {
+        ok: state.healthy,
+        compatible: state.healthy,
+        ...(state.timedOut ? { timedOut: true } : {})
+      };
+    },
     audit: (event) => audit.push({ ...event })
   };
   const proxy = createCompanionProxy(host);
@@ -381,6 +385,24 @@ describe("code proxy over WebSocket", () => {
 
     ws.resume();
     await vi.waitFor(() => expect(received).toBe(frames), { timeout: 10_000 });
+  });
+
+  it("opens no upstream socket for a phone that left while the runtime was looked up", async () => {
+    const upstream = await startUpstream();
+    let release = (): void => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    const front = await startFront(upstream.port, PHONE, held);
+
+    const phone = new WebSocket(`ws://127.0.0.1:${front.port}/code/${PROJECT}/`);
+    await new Promise((resolve) => phone.once("open", resolve));
+    phone.close();
+    await new Promise((resolve) => phone.once("close", resolve));
+    // The front's side of the socket ends a moment after the phone's.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    release();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(upstream.sockets).toEqual([]);
   });
 
   it("closes the phone's socket when the owning runtime closes", async () => {
