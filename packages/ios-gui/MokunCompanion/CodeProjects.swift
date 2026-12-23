@@ -17,6 +17,10 @@ struct CodeProjectsReply: Equatable {
     /// The Code row of the drawer: only while the Mac allows code chats and has a repo to open.
     var showsInDrawer: Bool { enabled && !projects.isEmpty }
 
+    /// Whether a reply with this status says what the Mac offers: the list, or an older Mac's "no such
+    /// method". A sleeping runtime, a lockout or a failure says nothing about the repos.
+    static func isVerdict(status: Int) -> Bool { [200, 400, 403, 404].contains(status) }
+
     /// A reply an older Mac cannot give (`unknown method`, 403) reads as "no code" rather than an error.
     static func decode(reply data: Data?) -> CodeProjectsReply {
         struct Row: Decodable {
@@ -74,12 +78,14 @@ enum WakeAnswer: Equatable {
 }
 
 extension CompanionAPI {
-    /// The repos the phone may open code chats in (chat surface). An older Mac answers "no code".
+    /// The repos the phone may open code chats in (chat surface). An older Mac answers "no code"; while
+    /// the Mac cannot answer, the repos as last seen.
     func listCodeProjects() async -> CodeProjectsReply {
-        guard let data = await rawAction("listCodeProjects", params: [:])?.data else {
+        guard let answered = await rawAction("listCodeProjects", params: [:]),
+              CodeProjectsReply.isVerdict(status: answered.status) else {
             return ChatCache.loadCodeProjects().map(CodeProjectsReply.init(cached:)) ?? CodeProjectsReply()
         }
-        let reply = CodeProjectsReply.decode(reply: data)
+        let reply = CodeProjectsReply.decode(reply: answered.data)
         ChatCache.saveCodeProjects(CachedCodeProjects(reply))
         return reply
     }

@@ -172,6 +172,11 @@ final class CompanionCodeModeTests: XCTestCase {
         XCTAssertFalse(off.showsInDrawer)
     }
 
+    func testOnlyAVerdictReplacesTheRememberedRepos() {
+        for status in [200, 403, 404] { XCTAssertTrue(CodeProjectsReply.isVerdict(status: status), "\(status)") }
+        for status in [0, 401, 429, 500, 502, 503] { XCTAssertFalse(CodeProjectsReply.isVerdict(status: status), "\(status)") }
+    }
+
     // MARK: - Rows
 
     func testCodeChatsAreClassifiedAndKeptOutOfTheProjectGroups() throws {
