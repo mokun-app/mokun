@@ -32,7 +32,7 @@ and serving-diagnostics owners. It does not create a second request router.
   before the compact-and-retry.
 - `serving-model-discovery.ts` is the pure adapter for LM Studio native model
   metadata, llama.cpp `/props`, Ollama `/api/show`, and generic `/v1/models`.
-- `model-runtime-profile.ts` composes static family knowledge, cached models.dev
+- `model-runtime-profile.ts` composes the family rows, cached models.dev
   metadata, exact live serving evidence, and learned probes field by field.
 - Existing system-placement, vision, reasoning, and capability registries are
   keyed by provider + normalized endpoint + requested model + serving/template
@@ -51,8 +51,14 @@ For each field, the narrowest trustworthy source wins:
 3. Learned capability probes scoped to the same serving identity.
 4. Cached models.dev metadata: the provider's entry for a hosted model, the
    model's own record for weights on the user's server.
-5. The Hugging Face card, for a name neither a family row nor models.dev knows.
-6. Static family catalog and conservative defaults.
+5. The Hugging Face card, for a name models.dev does not list.
+6. Conservative defaults.
+
+No fact about a model is kept by hand. The family rows
+(`model-runtime-catalog.ts`) say only how Mokun treats a family: edit format,
+tool-call behaviour, completion budgets, and sampling a card splits by turn
+type. Window, images, tools, thinking and a maker's single sampling setting
+(`generation_config.json`) come from the sources above.
 
 Live served context is kept separate from a model architecture's theoretical
 maximum. A sole loaded LM Studio instance may provide a safe context ceiling,
@@ -72,7 +78,7 @@ capability hints for an unrelated requested alias.
 - models.dev is a fail-open metadata fallback with TTL, last-known-good,
   concurrent request de-duplication, and a failure cooldown. It never overrides
   exact live serving facts. For a hosted endpoint it is consulted even when a
-  static family row knows the id (`resolvePrimedServingProfile`): the
+  family row knows the id (`resolvePrimedServingProfile`): the
   provider's window beats the family's architecture maximum.
 - Weights on the user's own server are looked up in models.dev's list of the
   models themselves (`models-dev-model-list.ts`), where a name is unique.
@@ -80,9 +86,13 @@ capability hints for an unrelated requested alias.
   quantization). The bundled copy answers first; the live list is fetched whole,
   so no model name leaves the machine. A fine-tune is described by the model
   its Hub card says it was made from, else by the longest listed name it starts
-  with.
-- Hugging Face is asked only about a name neither a family row nor the list
-  knows: window (`config.json`, GGUF header), image input and base models.
+  with. A shortened name (`qwen3.6:35b`) gets only what every listed model it
+  can mean has in common.
+- Hugging Face is asked only about a name the list does not know: window
+  (`config.json`, GGUF header), sampling, image input and base models.
+- Both are kept in the config directory (`models-dev-store.ts`,
+  `huggingface-model-store.ts`), so a restart asks nobody and an offline start
+  has the last answer.
 
 Raw local paths and chat templates are not retained. Mokun stores only a path
 basename display hint and SHA-256 fingerprints needed for cache invalidation.

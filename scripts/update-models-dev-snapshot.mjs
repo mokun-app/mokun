@@ -88,6 +88,39 @@ function trimModel(row, fields = MODEL_FIELDS) {
   return out;
 }
 
+const SAMPLING_FIELDS = ["temperature", "top_p", "top_k", "min_p"];
+
+/** Requests at a time against the Hub; its anonymous limit is per five minutes, not per second. */
+const HUB_LANES = 8;
+
+function hubRepo(row) {
+  const link = (row.weights ?? []).find(({ url }) => url?.startsWith("https://huggingface.co/"));
+  return link && new URL(link.url).pathname.split("/").filter(Boolean).slice(0, 2).join("/");
+}
+
+/** The maker's `generation_config.json`; a gated or missing file means it publishes none. */
+async function publishedSampling(repo) {
+  const url = `https://huggingface.co/${repo}/resolve/main/generation_config.json`;
+  const response = await fetch(url);
+  if ([401, 403, 404].includes(response.status)) return undefined;
+  if (!response.ok) throw new Error(`${repo}: Hugging Face answered ${response.status}`);
+  const config = await response.json();
+  const fields = SAMPLING_FIELDS.filter((field) => typeof config[field] === "number");
+  if (fields.length === 0) return undefined;
+  return Object.fromEntries(fields.map((field) => [field, config[field]]));
+}
+
+async function joinPublishedSampling(models) {
+  const queue = Object.values(models).filter(hubRepo);
+  const lane = async () => {
+    for (let row = queue.pop(); row; row = queue.pop()) {
+      const sampling = await publishedSampling(hubRepo(row));
+      if (sampling) row.sampling = sampling;
+    }
+  };
+  await Promise.all(Array.from({ length: HUB_LANES }, lane));
+}
+
 function sourceArg(flag, fallback) {
   const index = process.argv.indexOf(flag);
   return index > 0 ? process.argv[index + 1] : fallback;
@@ -112,6 +145,7 @@ const models = Object.fromEntries(
     .sort()
     .map((key) => [key, trimModel(list[key], LIST_FIELDS)])
 );
+await joinPublishedSampling(models);
 if (Object.keys(models).length === 0) throw new Error("models.dev lists no models");
 const snapshot = {
   source: "https://models.dev/api.json",

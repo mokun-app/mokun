@@ -10,6 +10,8 @@
 
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { asRecord } from "../utils/unknown-record.js";
+import { publishedSampling, type SamplingParams } from "./sampling-policy.js";
+import { storeHubCard, storedHubCard } from "./huggingface-model-store.js";
 import { hubRepoOf, weightsNameOf } from "./weights-name.js";
 
 export interface HuggingFaceModelCard {
@@ -20,6 +22,8 @@ export interface HuggingFaceModelCard {
   baseModels?: string[];
   /** The Hub task takes images. */
   vision?: boolean;
+  /** The maker's `generation_config.json`. */
+  sampling?: SamplingParams;
 }
 
 const cache = new Map<string, HuggingFaceModelCard | null>();
@@ -36,7 +40,8 @@ export function resetHuggingFaceModelCache(): void {
 }
 
 export function cachedHuggingFaceModel(modelId: string): HuggingFaceModelCard | null | undefined {
-  return cache.get(modelId.trim());
+  const key = modelId.trim();
+  return cache.get(key) ?? storedHubCard(key)?.card ?? cache.get(key);
 }
 
 export function parseHuggingFaceModelPayload(body: unknown): HuggingFaceModelCard | undefined {
@@ -93,7 +98,10 @@ export function parseHuggingFaceSearchPayload(
   return matches.length === 1 ? matches[0] : undefined;
 }
 
-/** One lookup per id. Failures cache as a miss so a down Hub does not stall every turn. */
+/**
+ * One lookup per id. A failure falls back to the stored card, else caches as a
+ * miss, so a down Hub does not stall every turn.
+ */
 export async function primeHuggingFaceModel(
   modelId: string,
   fetchImpl: typeof fetch = fetch
@@ -102,6 +110,11 @@ export async function primeHuggingFaceModel(
   if (!key || key.length > 240) return undefined;
   const cached = cache.get(key);
   if (cached !== undefined) return cached ?? undefined;
+  const stored = storedHubCard(key);
+  if (stored?.fresh) {
+    cache.set(key, stored.card);
+    return stored.card;
+  }
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), LOOKUP_TIMEOUT_MS);
@@ -111,12 +124,14 @@ export async function primeHuggingFaceModel(
     const card = repo
       ? await fetchCard(fetchImpl, `${HF_API}/${encodeRepo(repo)}`, controller.signal)
       : await fetchSearch(fetchImpl, weightsNameOf(key), controller.signal);
-    const described = card && (await withConfiguredContext(fetchImpl, card, controller.signal));
-    cache.set(key, described ?? null);
-    return described;
-  } catch {
-    cache.set(key, null);
-    return undefined;
+    const described = card && (await withRepoFiles(fetchImpl, card, controller.signal));
+    if (described) await storeHubCard(key, described);
+    cache.set(key, described ?? stored?.card ?? null);
+    return described ?? stored?.card;
+  } catch (error) {
+    noteSuppressedError("huggingface-model-identity.primeHuggingFaceModel", error, "probe");
+    cache.set(key, stored?.card ?? null);
+    return stored?.card;
   } finally {
     clearTimeout(timer);
   }
@@ -139,25 +154,43 @@ async function fetchCard(
   return parseHuggingFaceModelPayload(await response.json());
 }
 
-/** The Hub record omits the window of an unquantized repo; its `config.json` has it. */
-async function withConfiguredContext(
+/** What the Hub record leaves out and the repo's own files say: the window and the sampling. */
+async function withRepoFiles(
   fetchImpl: typeof fetch,
   card: HuggingFaceModelCard,
   signal: AbortSignal
 ): Promise<HuggingFaceModelCard> {
-  if (card.contextTokens !== undefined) return card;
-  const url = `https://huggingface.co/${encodeRepo(card.id)}/resolve/main/config.json`;
+  const [config, generation] = await Promise.all([
+    card.contextTokens === undefined
+      ? fetchRepoJson(fetchImpl, card.id, "config.json", signal)
+      : undefined,
+    fetchRepoJson(fetchImpl, card.id, "generation_config.json", signal)
+  ]);
+  const contextTokens =
+    card.contextTokens ??
+    positiveContext(config?.max_position_embeddings) ??
+    positiveContext(asRecord(config?.text_config)?.max_position_embeddings);
+  const sampling = publishedSampling(generation);
+  return {
+    ...card,
+    ...(contextTokens === undefined ? {} : { contextTokens }),
+    ...(sampling ? { sampling } : {})
+  };
+}
+
+async function fetchRepoJson(
+  fetchImpl: typeof fetch,
+  repo: string,
+  file: string,
+  signal: AbortSignal
+): Promise<Record<string, unknown> | undefined> {
+  const url = `https://huggingface.co/${encodeRepo(repo)}/resolve/main/${file}`;
   try {
     const response = await fetchImpl(url, { signal, headers: { accept: "application/json" } });
-    if (!response.ok) return card;
-    const config = asRecord(await response.json());
-    const contextTokens =
-      positiveContext(config?.max_position_embeddings) ??
-      positiveContext(asRecord(config?.text_config)?.max_position_embeddings);
-    return contextTokens === undefined ? card : { ...card, contextTokens };
+    return response.ok ? asRecord(await response.json()) : undefined;
   } catch (error) {
-    noteSuppressedError("huggingface-model-identity.config", error, "probe");
-    return card;
+    noteSuppressedError("huggingface-model-identity.fetchRepoJson", error, "probe");
+    return undefined;
   }
 }
 

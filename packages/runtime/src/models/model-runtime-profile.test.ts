@@ -182,7 +182,7 @@ describe("resolveServingModelRuntimeProfile", () => {
     expect(served.maxContextTokens).toBe(160_000);
     expect(served.recommendedMaxPromptTokens).toBe(80_000);
 
-    // A catalog row (Qwen3.6-27B: 1M architecture window) loaded smaller.
+    // A listed model loaded with less than its own window.
     recordServingModelDescriptor(
       endpointUrl,
       parseLlamaCppServingProps({ model_alias: "qwen3.6-27b", n_ctx: 98_304 }, "qwen3.6-27b")!
@@ -190,13 +190,13 @@ describe("resolveServingModelRuntimeProfile", () => {
     expect(resolveServingModelRuntimeProfile("qwen3.6-27b", identity).maxContextTokens).toBe(
       98_304
     );
-    // Another endpoint reported nothing: the catalog row is the fallback.
+    // Another endpoint reported nothing: the model's own window is the fallback.
     expect(
       resolveServingModelRuntimeProfile("qwen3.6-27b", {
         provider: "custom",
         endpointUrl: "http://127.0.0.1:9191/v1"
       }).maxContextTokens
-    ).toBe(1_048_576);
+    ).toBe(262_144);
   });
 
   it("keeps the user's per-model window above what the endpoint declares", () => {
@@ -294,9 +294,9 @@ describe("resolveModelRuntimeProfile — small-model adaptations", () => {
 
   it("recognizes Gemma 4 and Mistral 2026 families as long-context agentic models", () => {
     const gemma = resolveModelRuntimeProfile("google/gemma-4-31B-it");
-    const mistral = resolveModelRuntimeProfile("mistral-small-4-0-26-03");
+    const mistral = resolveModelRuntimeProfile("mistral-small-2603");
     expect(gemma.maxContextTokens).toBeGreaterThanOrEqual(262_144);
-    expect(mistral.maxContextTokens).toBeGreaterThanOrEqual(262_144);
+    expect(mistral.maxContextTokens).toBeGreaterThanOrEqual(256_000);
   });
 
   it("leaves models without a size token on conservative defaults", () => {
@@ -312,9 +312,6 @@ describe("resolveModelRuntimeProfile — small-model adaptations", () => {
     expect(unknown27b.maxContextTokens).toBeGreaterThanOrEqual(65_536);
     expect(
       resolveModelRuntimeProfile("llama-3.1-8b-instruct").maxContextTokens
-    ).toBeGreaterThanOrEqual(65_536);
-    expect(
-      resolveModelRuntimeProfile("mistral-7b-instruct").maxContextTokens
     ).toBeGreaterThanOrEqual(65_536);
   });
 
@@ -357,9 +354,9 @@ describe("resolveModelRuntimeProfile — small-model adaptations", () => {
     }
   });
 
-  it("keeps GLM-5.3 on the GLM-5 catalog row (1M context, thinking)", () => {
+  it("keeps GLM-5.3 on the GLM-5 catalog row with its own window", () => {
     expect(resolveModelRuntimeProfile("glm-5.3").label).toBe("GLM-5/4.7");
-    expect(resolveModelRuntimeProfile("glm-5.3").maxContextTokens).toBe(1_048_576);
+    expect(resolveModelRuntimeProfile("glm-5.3").maxContextTokens).toBe(1_000_000);
   });
 
   it("leaves large models on native tool calling", () => {

@@ -62,7 +62,7 @@ describe("resolveChatThinkingCapabilities", () => {
   });
 
   it("exposes DeepSeek effort levels including low/max", () => {
-    const caps = resolveChatThinkingCapabilities("deepseek-chat", undefined, "openrouter");
+    const caps = resolveChatThinkingCapabilities("deepseek-v4-pro", undefined, "openrouter");
     expect(caps.levels.map((l) => l.id)).toEqual(["off", "low", "high", "max"]);
   });
 });

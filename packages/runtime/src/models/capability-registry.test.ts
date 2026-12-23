@@ -11,9 +11,9 @@ import { makeTempDir } from "@mokun/core/test-support";
 describe("CapabilityRegistry", () => {
   it("loads inferred capabilities and blocks non-vision models", () => {
     const registry = new CapabilityRegistry();
-    registry.loadFromModels([{ id: "qwen3.5-35b-a3b" }]);
+    registry.loadFromModels([{ id: "gpt-oss-20b" }]);
 
-    const gate = registry.gateVision("qwen3.5-35b-a3b");
+    const gate = registry.gateVision("gpt-oss-20b");
     expect(gate.enabled).toBe(false);
   });
 

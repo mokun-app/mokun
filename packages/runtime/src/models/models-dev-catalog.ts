@@ -7,7 +7,14 @@
 import { asNonEmptyString, asRecord } from "../utils/unknown-record.js";
 import { modelIdentityTargets } from "./model-identity.js";
 import bundledSnapshot from "./models-dev-snapshot.json" with { type: "json" };
-import { noteSuppressedError } from "../utils/unknown-error.js";
+import {
+  lastModelsDevFile,
+  loadModelsDevFile,
+  MODELS_DEV_TTL_MS,
+  resetModelsDevStore,
+  type ModelsDevFileOptions
+} from "./models-dev-store.js";
+import { publishedSampling, type SamplingParams } from "./sampling-policy.js";
 
 export interface ModelsDevCapabilities {
   tool_call?: boolean;
@@ -50,34 +57,16 @@ export interface ModelsDevModel {
   limits: ModelsDevLimits;
   /** List prices when the record has them (estimates only — `usage-cost-estimate.ts`). */
   cost?: ModelsDevCost;
+  /** The maker's published `generation_config.json`; only the model list carries it. */
+  sampling?: SamplingParams;
   source: "models.dev";
 }
 
-export interface ModelsDevCatalogOptions {
-  url?: string;
-  fetchImpl?: (input: string, init?: RequestInit) => Promise<Response>;
-  ttlMs?: number;
-  timeoutMs?: number;
-  now?: () => number;
-  /** Turns another models.dev file into the provider map this parser reads. */
-  adaptBody?: (body: unknown) => unknown;
-}
+export type ModelsDevCatalogOptions = ModelsDevFileOptions;
 
 const DEFAULT_URL = "https://models.dev/api.json";
-const DEFAULT_TTL_MS = 6 * 60 * 60 * 1_000;
-const DEFAULT_TIMEOUT_MS = 2_500;
-const FAILURE_RETRY_MS = 30_000;
-const MAX_URL_LENGTH = 2_048; // @provenance cap
 
 type Row = Record<string, unknown>;
-type CatalogSnapshot = { body: unknown; expiresAt: number };
-type CacheEntry = {
-  good?: CatalogSnapshot;
-  retryAt: number;
-  inflight?: Promise<unknown>;
-};
-
-const catalogCache = new Map<string, CacheEntry>();
 /**
  * `retryAt` marks a miss: one no live body confirmed (no body at all, or only
  * the snapshot / a stale last-known-good body because the fetch failed)
@@ -198,6 +187,20 @@ function resolveBaseModel(row: Row, models: Row | undefined): { canonicalId: str
   return { canonicalId: baseModel, ...(base ? { base } : {}) };
 }
 
+/** The ids a provider offers by the last file at hand, for when its own listing cannot be reached. */
+export function modelsDevProviderModelIds(providerId: string): string[] {
+  const file = asRecord(lastModelsDevFile(DEFAULT_URL) ?? bundledSnapshot);
+  const provider = asRecord(
+    (asRecord(file?.providers) ?? file)?.[modelsDevProviderKey(providerId)]
+  );
+  return Object.keys(asRecord(provider?.models) ?? {});
+}
+
+/** One row of models.dev's model list (`models-dev-model-list.ts`), under its key. */
+export function modelsDevRecord(key: string, row: Row): ModelsDevModel {
+  return { ...normalize({ key, row }, undefined), canonicalId: key };
+}
+
 function normalize(candidate: Candidate, models: Row | undefined): ModelsDevModel {
   const { canonicalId, base } = resolveBaseModel(candidate.row, models);
   const providerRow = base ? mergeRows(base, candidate.row) : candidate.row;
@@ -239,6 +242,7 @@ function normalize(candidate: Candidate, models: Row | undefined): ModelsDevMode
     const value = costRow?.[field];
     if (typeof value === "number" && Number.isFinite(value) && value >= 0) cost[key] = value;
   }
+  const sampling = publishedSampling(providerRow.sampling);
   return {
     canonicalId: canonicalId || `${candidate.providerId ?? ""}/${candidate.key}`,
     modelId: asNonEmptyString(candidate.row.id) ?? candidate.key,
@@ -249,6 +253,7 @@ function normalize(candidate: Candidate, models: Row | undefined): ModelsDevMode
     modalities: normalizedModalities,
     limits,
     ...(Object.keys(cost).length > 0 ? { cost } : {}),
+    ...(sampling ? { sampling } : {}),
     source: "models.dev"
   };
 }
@@ -277,19 +282,9 @@ export function parseModelsDevCatalog(
   return normalize(matches[0]!, modelTable(root));
 }
 
-/**
- * What a failed refresh falls back to: the last payload this process fetched,
- * else — for the public catalog only — the snapshot shipped with the runtime
- * (`npm run models-dev:snapshot`), so an offline first start still knows a
- * hosted model's window instead of planning it at the 65 536 default.
- */
-function lastKnownBody(url: string, entry: CacheEntry): unknown {
-  return entry.good?.body ?? (url === DEFAULT_URL ? bundledSnapshot : undefined);
-}
-
 /** Drop all process-cached payloads; useful for tests and explicit refreshes. */
 export function resetModelsDevCatalogCache(): void {
-  catalogCache.clear();
+  resetModelsDevStore();
   resolvedModelCache.clear();
 }
 
@@ -319,32 +314,6 @@ export function modelsDevNeedsPriming(
   return !entry || (entry.retryAt !== undefined && entry.retryAt <= now());
 }
 
-async function fetchCatalog(
-  url: string,
-  fetchImpl: (input: string, init?: RequestInit) => Promise<Response>,
-  timeoutMs: number,
-  adaptBody: (body: unknown) => unknown = (body) => body
-): Promise<unknown> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  timer.unref?.();
-  try {
-    const response = await fetchImpl(url, {
-      signal: controller.signal,
-      headers: { accept: "application/json" }
-    });
-    if (!response.ok) return undefined;
-    const body = adaptBody(await response.json());
-    const root = asRecord(body);
-    return root && providerCandidates(providerTable(root)).length > 0 ? body : undefined;
-  } catch (error) {
-    noteSuppressedError("models-dev-catalog.fetchCatalog", error, "probe");
-    return undefined;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 interface CatalogLookup {
   model?: ModelsDevModel | undefined;
   /** False for a miss that no live body confirmed: the fetch failed and only a fallback body (or none) was asked. */
@@ -353,63 +322,21 @@ interface CatalogLookup {
   retryAt: number;
 }
 
+/**
+ * A miss in a file no live answer backs is not settled. The public catalog
+ * then falls back to the snapshot shipped with the runtime
+ * (`npm run models-dev:snapshot`), so an offline first start still knows a
+ * hosted model's window instead of planning it at the 65 536 default.
+ */
 async function lookupCatalog(
   modelId: string,
   options: ModelsDevCatalogOptions
 ): Promise<CatalogLookup> {
   const url = (options.url ?? DEFAULT_URL).trim();
-  const unsettled: CatalogLookup = { settled: false, retryAt: 0 };
-  if (!url || url.length > MAX_URL_LENGTH) return unsettled;
-  let parsedUrl: URL;
-  try {
-    parsedUrl = new URL(url);
-  } catch {
-    return unsettled;
-  }
-  if (
-    parsedUrl.protocol !== "https:" &&
-    parsedUrl.hostname !== "localhost" &&
-    parsedUrl.hostname !== "127.0.0.1"
-  )
-    return unsettled;
-
-  const now = options.now ?? Date.now;
-  const current = now();
-  let entry = catalogCache.get(url);
-  if (entry?.good && entry.good.expiresAt > current) {
-    return { model: parseModelsDevCatalog(entry.good.body, modelId), settled: true, retryAt: 0 };
-  }
-  if (!entry) {
-    entry = { retryAt: 0 };
-    catalogCache.set(url, entry);
-  }
-  const fromFallback = (): CatalogLookup => {
-    const model = parseModelsDevCatalog(lastKnownBody(url, entry), modelId);
-    return { model, settled: model !== undefined, retryAt: entry.retryAt };
-  };
-  if (entry.inflight) {
-    const body = await entry.inflight;
-    if (body === undefined) return fromFallback();
-    return { model: parseModelsDevCatalog(body, modelId), settled: true, retryAt: 0 };
-  }
-  if (entry.retryAt > current) return fromFallback();
-
-  const request = fetchCatalog(
-    url,
-    options.fetchImpl ?? fetch,
-    Math.max(100, options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
-    options.adaptBody
-  );
-  entry.inflight = request;
-  const body = await request;
-  delete entry.inflight;
-  if (body === undefined) {
-    entry.retryAt = now() + FAILURE_RETRY_MS;
-    return fromFallback();
-  }
-  entry.good = { body, expiresAt: now() + Math.max(1_000, options.ttlMs ?? DEFAULT_TTL_MS) };
-  entry.retryAt = 0;
-  return { model: parseModelsDevCatalog(body, modelId), settled: true, retryAt: 0 };
+  const file = await loadModelsDevFile(url, options);
+  const body = file.body ?? (url === DEFAULT_URL ? bundledSnapshot : undefined);
+  const model = parseModelsDevCatalog(body, modelId);
+  return { model, settled: file.live || model !== undefined, retryAt: file.retryAt };
 }
 
 /**
@@ -449,18 +376,6 @@ export function modelsDevProviderKey(providerId: string): string {
   return MODELS_DEV_PROVIDER_KEYS[providerId] ?? providerId;
 }
 
-/** Keep a record found outside the provider catalog for a served id until the catalog TTL. */
-export function rememberModelsDevModel(
-  servedId: string,
-  providerId: string | undefined,
-  model: ModelsDevModel
-): void {
-  resolvedModelCache.set(resolvedKey(servedId, providerId), {
-    model,
-    retryAt: Date.now() + DEFAULT_TTL_MS
-  });
-}
-
 /**
  * Prime a provider-qualified id first, then accept an unqualified id only when
  * the catalog says it is unique. Both queries share the same downloaded body.
@@ -475,31 +390,18 @@ export async function primeModelsDevModel(
   options: ModelsDevCatalogOptions = {},
   endpointUrl?: string
 ): Promise<ModelsDevModel | undefined> {
-  const provider = providerId?.trim();
-  const catalogProvider = provider ? modelsDevProviderKey(provider) : undefined;
-  const names = [modelId.trim(), ...modelIdentityTargets(modelId, endpointUrl)];
-  return primeModelsDevRecord(modelId, provider, names, options, catalogProvider);
-}
-
-/** Keeps the record of the first name the catalog knows under the served id. */
-export async function primeModelsDevRecord(
-  servedId: string,
-  providerId: string | undefined,
-  names: readonly string[],
-  options: ModelsDevCatalogOptions,
-  catalogProvider?: string
-): Promise<ModelsDevModel | undefined> {
-  const id = servedId.trim();
+  const id = modelId.trim();
   const provider = providerId?.trim();
   if (!id) return undefined;
+  const catalogProvider = provider ? modelsDevProviderKey(provider) : undefined;
   let lookup: CatalogLookup = { settled: false, retryAt: 0 };
-  for (const name of names) {
+  for (const name of [id, ...modelIdentityTargets(id, endpointUrl)]) {
     lookup = await lookupModelsDevId(name, catalogProvider, options);
     if (lookup.model) break;
   }
   const now = options.now ?? Date.now;
   const missRetryAt = lookup.settled
-    ? now() + Math.max(1_000, options.ttlMs ?? DEFAULT_TTL_MS)
+    ? now() + Math.max(1_000, options.ttlMs ?? MODELS_DEV_TTL_MS)
     : lookup.retryAt;
   resolvedModelCache.set(resolvedKey(id, provider), {
     model: lookup.model ?? null,

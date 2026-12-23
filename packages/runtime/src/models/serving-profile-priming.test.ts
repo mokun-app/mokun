@@ -96,14 +96,16 @@ describe("resolvePrimedServingProfile", () => {
       .mockRejectedValueOnce(new Error("offline"))
       .mockImplementation(async () => new Response(JSON.stringify(catalog)));
     vi.stubGlobal("fetch", fetchMock);
+    const catalogCalls = () =>
+      fetchMock.mock.calls.filter(([url]) => url === "https://models.dev/api.json").length;
     const row = resolveServingModelRuntimeProfile("glm-4.7", identity).maxContextTokens;
 
     expect((await resolvePrimedServingProfile("glm-4.7", identity)).maxContextTokens).toBe(row);
     await resolvePrimedServingProfile("glm-4.7", identity);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(catalogCalls()).toBe(1);
 
     vi.setSystemTime(Date.now() + 60_000);
     expect((await resolvePrimedServingProfile("glm-4.7", identity)).maxContextTokens).toBe(204_800);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(catalogCalls()).toBe(2);
   });
 });

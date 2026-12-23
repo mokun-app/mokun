@@ -55,27 +55,12 @@ import {
 import { observeContinuationReplay } from "./wire-support-evidence.js";
 import { resolveEffectiveSystemPlacement } from "../models/system-placement-capability.js";
 import { recordServingModelDescriptor } from "../models/serving-model-registry.js";
+import { modelsDevProviderModelIds } from "../models/models-dev-catalog.js";
 import { parseAnthropicModelServingCatalog } from "../models/serving-model-discovery.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 
 const ANTHROPIC_VERSION = "2023-06-01";
 const MAX_MODEL_PAGES = 5; // @provenance cap
-
-/** Current models, offered only when the live listing cannot be reached. */
-const FALLBACK_MODELS = [
-  "claude-fable-5-1",
-  "claude-opus-5-5",
-  "claude-sonnet-5-5",
-  "claude-haiku-5-5",
-  "claude-opus-5",
-  "claude-sonnet-5",
-  "claude-fable-5",
-  "claude-opus-4-8",
-  "claude-opus-4-7",
-  "claude-opus-4-6",
-  "claude-sonnet-4-6",
-  "claude-haiku-4-5"
-] as const;
 
 /** One page of `GET /v1/models`; rows are parsed by `parseAnthropicModelServingCatalog`. */
 type AnthropicModelPage = {
@@ -186,7 +171,7 @@ export class AnthropicGateway implements ProviderGateway {
       console.warn(
         `[provider] anthropic model listing failed, offering the fallback list: ${this.lastModelListFailure}`
       );
-      return FALLBACK_MODELS.map((id) => ({ id }));
+      return modelsDevProviderModelIds("anthropic").map((id) => ({ id }));
     }
   }
 

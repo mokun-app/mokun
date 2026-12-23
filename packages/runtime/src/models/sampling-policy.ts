@@ -7,16 +7,19 @@
  * with the request. Profiles without a table send nothing, leaving the serving
  * stack in control (the previous behavior for every model).
  *
- * Source rule: only vendor model-card / Unsloth deployment numbers verified
- * against Hugging Face READMEs. No invented precision splits when
- * the card publishes a single config. When a card is silent or auth-gated,
- * omit the table — a wrong override is worse than the server default.
+ * Source rule: a maker's single published setting comes from its
+ * `generation_config.json` with the other model facts
+ * (`models-dev-model-list.ts`), never from a table here. A table exists only
+ * for what that file cannot say: the card's own split by turn type, or values
+ * the card states and the file leaves out.
  *
  * Repetition control note: presence_penalty in the Qwen non-thinking row is
  * the vendor's own anti-repetition knob (1.5). Applying it at sampling time
  * prevents the loops that stream-handler / loop-guards otherwise catch
  * reactively.
  */
+
+import { asRecord } from "../utils/unknown-record.js";
 
 export interface SamplingParams {
   temperature?: number;
@@ -72,7 +75,19 @@ export function resolveSamplingParams(args: {
   return table.thinking;
 }
 
-function uniform(params: SamplingParams): ModelSamplingTable {
+/** The sampling in a `generation_config.json`-shaped record; `-1` and `0` for top_k both mean off. */
+export function publishedSampling(value: unknown): SamplingParams | undefined {
+  const row = asRecord(value);
+  const sampling: SamplingParams = {};
+  for (const key of ["temperature", "top_p", "top_k", "min_p"] as const) {
+    const number = row?.[key];
+    if (typeof number === "number" && Number.isFinite(number)) sampling[key] = Math.max(0, number);
+  }
+  return Object.keys(sampling).length > 0 ? sampling : undefined;
+}
+
+/** One setting for every kind of turn. */
+export function uniformSampling(params: SamplingParams): ModelSamplingTable {
   return { thinking: params, nonThinking: params };
 }
 
@@ -80,29 +95,9 @@ function uniform(params: SamplingParams): ModelSamplingTable {
  * gpt-oss (OpenAI open-weight): harmony format trained at temperature 1.0 /
  * top_p 1.0 with no top_k truncation.
  */
-export const GPT_OSS_SAMPLING: ModelSamplingTable = uniform({
+export const GPT_OSS_SAMPLING: ModelSamplingTable = uniformSampling({
   temperature: 1.0,
   top_p: 1.0
-});
-
-/**
- * Gemma 4 (google/gemma-4-*-it "Best Practices"): one standardized config
- * across all use cases — no invented precision variant.
- */
-export const GEMMA_SAMPLING: ModelSamplingTable = uniform({
-  temperature: 1.0,
-  top_p: 0.95,
-  top_k: 64
-});
-
-/**
- * Meta Muse Glimmer 30B (meta-models/Muse-Glimmer-30B Best Practices, HF
- * trending): temperature 1.0, top_p 0.95, top_k 64.
- */
-export const MUSE_GLIMMER_SAMPLING: ModelSamplingTable = uniform({
-  temperature: 1.0,
-  top_p: 0.95,
-  top_k: 64
 });
 
 /**
@@ -140,23 +135,6 @@ export const QWEN4_SAMPLING: ModelSamplingTable = {
 };
 
 /**
- * DeepSeek-R1 (+ distillates): card recommends temperature 0.5–0.7 (0.6),
- * benchmarks use top_p 0.95. Single config — no invented precision split.
- */
-export const DEEPSEEK_R1_SAMPLING: ModelSamplingTable = uniform({
-  temperature: 0.6,
-  top_p: 0.95
-});
-
-/**
- * DeepSeek-V3.2 local deployment recommendation: temperature 1.0, top_p 0.95.
- */
-export const DEEPSEEK_V3_2_SAMPLING: ModelSamplingTable = uniform({
-  temperature: 1.0,
-  top_p: 0.95
-});
-
-/**
  * DeepSeek-V4-Pro-0813 / V4-Flash-0731 local deployment:
  * temperature 1.0; top_p 0.95 for agentic scenarios, 1.0 otherwise.
  */
@@ -168,40 +146,11 @@ export const DEEPSEEK_V4_SAMPLING: ModelSamplingTable = {
   nonThinking: { temperature: 1.0, top_p: 1.0 }
 };
 
-/**
- * GLM-4.6 / 4.7 / 5.x (Z.ai cards + migration docs): default temperature 1.0,
- * top_p 0.95. GLM-4.6 also documents top_k 40; later cards omit it — send
- * top_k only when the family traditionally publishes it (4.6 path below).
- * Do not invent a low-temp precision row: Cerebras/Z.ai warn against
- * temperature < 0.8 while thinking is enabled.
- */
-export const GLM_SAMPLING: ModelSamplingTable = uniform({
-  temperature: 1.0,
-  top_p: 0.95
-});
-
 /** GLM-4.6 explicitly documents top_k 40 alongside the 1.0 / 0.95 defaults. */
-export const GLM_4_6_SAMPLING: ModelSamplingTable = uniform({
+export const GLM_4_6_SAMPLING: ModelSamplingTable = uniformSampling({
   temperature: 1.0,
   top_p: 0.95,
   top_k: 40
-});
-
-/**
- * MiniMax-M2: temperature 1.0, top_p 0.95, top_k 40 (MiniMax-M2 README).
- */
-export const MINIMAX_M2_SAMPLING: ModelSamplingTable = uniform({
-  temperature: 1.0,
-  top_p: 0.95,
-  top_k: 40
-});
-
-/**
- * MiniMax-M3: temperature 1.0, top_p 0.95 (M3 / M3-MXFP8 cards; no top_k).
- */
-export const MINIMAX_M3_SAMPLING: ModelSamplingTable = uniform({
-  temperature: 1.0,
-  top_p: 0.95
 });
 
 /**
@@ -216,7 +165,7 @@ export const KIMI_K2_SAMPLING: ModelSamplingTable = {
 /**
  * Kimi-K2-Instruct (non-thinking coding instruct): recommended temperature 0.6.
  */
-export const KIMI_K2_INSTRUCT_SAMPLING: ModelSamplingTable = uniform({
+export const KIMI_K2_INSTRUCT_SAMPLING: ModelSamplingTable = uniformSampling({
   temperature: 0.6
 });
 
@@ -234,70 +183,14 @@ export const KIMI_K3_SAMPLING: ModelSamplingTable = {
 };
 
 /**
- * Devstral Small/Large 2 (mistralai Devstral HF examples + Unsloth):
- * temperature 0.15; Unsloth also documents min_p 0.01 for llama.cpp.
- */
-export const DEVSTRAL_SAMPLING: ModelSamplingTable = uniform({
-  temperature: 0.15,
-  min_p: 0.01
-});
-
-/**
- * Magistral (mistralai/Magistral-Small-2509 Sampling parameters section):
- * temperature 0.7, top_p 0.95.
- */
-export const MAGISTRAL_SAMPLING: ModelSamplingTable = uniform({
-  temperature: 0.7,
-  top_p: 0.95
-});
-
-/**
  * Llama 4 Scout / Maverick (Meta via Unsloth deployment guide — HF gated):
  * temperature 0.6, top_p 0.9, min_p 0.01.
  */
-export const LLAMA4_SAMPLING: ModelSamplingTable = uniform({
+export const LLAMA4_SAMPLING: ModelSamplingTable = uniformSampling({
   temperature: 0.6,
   top_p: 0.9,
   min_p: 0.01
 });
-
-/**
- * inclusionAI Ling-3.0 (Ling-3.0-tiny card, HF trending):
- * temperature 1.0, top_p 0.95, top_k 20.
- */
-export const LING3_SAMPLING: ModelSamplingTable = uniform({
-  temperature: 1.0,
-  top_p: 0.95,
-  top_k: 20
-});
-
-/**
- * NVIDIA Nemotron 3.5 Lightning (NVIDIA-Nemotron-3.5-Lightning card):
- * temperature 1.0, top_p 0.95.
- */
-export const NEMOTRON_SAMPLING: ModelSamplingTable = uniform({
-  temperature: 1.0,
-  top_p: 0.95
-});
-
-/** Xiaomi MiMo V2.6 (MiMo-V2.6-Flash card): temperature 1.0, top_p 0.95. */
-export const MIMO_SAMPLING: ModelSamplingTable = uniform({ temperature: 1.0, top_p: 0.95 });
-
-/** Tencent Hy3 / Hy4 (model cards): temperature 0.9, top_p 1.0. */
-export const HY_SAMPLING: ModelSamplingTable = uniform({ temperature: 0.9, top_p: 1.0 });
-
-/** IBM Granite 4.x (granite-4.2 card): temperature 1.0, top_p 0.95. */
-export const GRANITE_SAMPLING: ModelSamplingTable = uniform({ temperature: 1.0, top_p: 0.95 });
-
-/** Hermes 4.3 (NousResearch card): temperature 0.6, top_p 0.95, top_k 20. */
-export const HERMES_SAMPLING: ModelSamplingTable = uniform({
-  temperature: 0.6,
-  top_p: 0.95,
-  top_k: 20
-});
-
-/** ByteDance Seed-OSS-36B (card): temperature 1.1, top_p 0.95. */
-export const SEED_OSS_SAMPLING: ModelSamplingTable = uniform({ temperature: 1.1, top_p: 0.95 });
 
 /**
  * Inkling 2 Mini: temperature 1.0 (thinkingmachines generation_config.json);
@@ -305,7 +198,7 @@ export const SEED_OSS_SAMPLING: ModelSamplingTable = uniform({ temperature: 1.1,
  * server that fills silent fields with its own top-k / min-p (llama.cpp) does
  * not narrow it. No penalty is published.
  */
-export const INKLING2_SAMPLING: ModelSamplingTable = uniform({
+export const INKLING2_SAMPLING: ModelSamplingTable = uniformSampling({
   temperature: 1.0,
   top_p: 1.0,
   top_k: 0,

@@ -8,7 +8,7 @@ import {
   parseModelsDevCatalog,
   resetModelsDevCatalogCache
 } from "./models-dev-catalog.js";
-import { primeBundledModel } from "./models-dev-model-list.js";
+import { listedModel } from "./models-dev-model-list.js";
 import snapshot from "./models-dev-snapshot.json" with { type: "json" };
 
 afterEach(() => {
@@ -38,10 +38,12 @@ describe("bundled models.dev snapshot", () => {
   });
 
   it("lists the models themselves for weights the user serves", () => {
-    expect(primeBundledModel({ modelId: "x" }, ["Qwen4-35B-A3B-UD-Q4_K_M.gguf"])).toMatchObject({
-      canonicalId: "alibaba/qwen4-35b-a3b",
-      capabilities: { vision: true }
+    expect(listedModel(["Qwen4-35B-A3B-UD-Q4_K_M.gguf"])).toMatchObject({
+      exact: true,
+      model: { canonicalId: "alibaba/qwen4-35b-a3b", capabilities: { vision: true } }
     });
+    const sampled = Object.values(snapshot.models).filter((row) => "sampling" in row);
+    expect(sampled.length).toBeGreaterThan(0);
   });
 
   it("parses with the live parser", () => {

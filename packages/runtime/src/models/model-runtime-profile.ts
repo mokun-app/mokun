@@ -1,9 +1,10 @@
 import { DEFAULT_MAX_CONTEXT_TOKENS } from "@mokun/core";
-import type { ModelSamplingTable } from "./sampling-policy.js";
+import { uniformSampling, type ModelSamplingTable } from "./sampling-policy.js";
 import { buildModelRuntimeProfiles } from "./model-runtime-catalog.js";
-import { cachedHuggingFaceModel } from "./huggingface-model-identity.js";
+import { cachedHuggingFaceModel, type HuggingFaceModelCard } from "./huggingface-model-identity.js";
 import { declaredModelOverride, modelIdentityRefTarget } from "./model-identity.js";
 import { cachedModelsDevModel } from "./models-dev-catalog.js";
+import { listedModel, type ListedModel } from "./models-dev-model-list.js";
 import {
   applyDeclaredOverride,
   applyModelsDevEvidence,
@@ -286,7 +287,7 @@ function isLocalWeightPath(id: string): boolean {
 }
 
 function catalogLookupCandidates(
-  modelId: string,
+  modelId: string | undefined,
   relatedIds?: ReadonlyArray<string | null | undefined>
 ): string[] {
   const out: string[] = [];
@@ -318,54 +319,70 @@ function adaptCatalogProfile(known: ModelRuntimeProfile): ModelRuntimeProfile {
   return { ...known, ...deriveModelAdaptivity(tier) };
 }
 
+/** The names a served id stands for, strongest first; each may name a family row or a listed model. */
+function identityIds(
+  modelId: string,
+  relatedIds: readonly string[] | undefined,
+  hubCard: HuggingFaceModelCard | null | undefined
+): string[] {
+  // Only local weight paths count as related, so a hosted router override cannot steal the profile.
+  const paths = (relatedIds ?? []).filter((id) => typeof id === "string" && isLocalWeightPath(id));
+  const ref = modelIdentityRefTarget(modelId);
+  return [ref, modelId, ...paths, hubCard?.id, ...(hubCard?.baseModels ?? [])].filter(
+    (id): id is string => !!id?.trim()
+  );
+}
+
+/** What is known about the model: its own listed record, else its Hub card over its relatives' record. */
+function applyKnownFacts(
+  profile: ModelRuntimeProfile,
+  listed: ListedModel | undefined,
+  hubCard: HuggingFaceModelCard | null | undefined
+): ModelRuntimeProfile {
+  const known = listed ? applyModelsDevEvidence(profile, listed.model) : profile;
+  if (!hubCard || listed?.exact) return known;
+  const { contextTokens, vision, sampling } = hubCard;
+  return {
+    ...known,
+    ...(sampling && !profile.sampling ? { sampling: uniformSampling(sampling) } : {}),
+    ...(vision === undefined ? {} : { supportsVision: vision }),
+    ...(contextTokens === undefined
+      ? {}
+      : {
+          maxContextTokens: contextTokens,
+          recommendedMaxPromptTokens: recommendedPromptTokensForWindow(contextTokens)
+        })
+  };
+}
+
+/** Whether anything but the name itself describes this model (a list, a Hub card). */
+export function isKnownModel(modelId: string, relatedIds?: readonly string[]): boolean {
+  const hubCard = cachedHuggingFaceModel(modelId);
+  return !!hubCard || listedModel(identityIds(modelId, relatedIds, hubCard)) !== undefined;
+}
+
 export function resolveModelRuntimeProfile(
   modelId: string,
   relatedIds?: readonly string[]
 ): ModelRuntimeProfile {
-  for (const candidate of catalogLookupCandidates(modelId)) {
-    const known = matchCatalogProfile(candidate);
-    if (known) return adaptCatalogProfile(known);
-  }
-
-  // A served alias that misses the catalog inherits the row its ref points at.
-  // The nickname is not a family guess. A ref that itself misses falls through.
-  const refTarget = modelIdentityRefTarget(modelId);
-  if (refTarget) {
-    for (const candidate of catalogLookupCandidates(refTarget)) {
-      const known = matchCatalogProfile(candidate);
-      if (known) return adaptCatalogProfile(known);
-    }
-  }
-
-  // A served alias misses the catalog; a caller-verified local weight path can
-  // identify the same weights. Only local paths count, so a hosted router
-  // override cannot steal the profile.
-  if (relatedIds && relatedIds.length > 0) {
-    const localRelated = relatedIds.filter((id) => typeof id === "string" && isLocalWeightPath(id));
-    for (const candidate of catalogLookupCandidates("", localRelated)) {
-      const known = matchCatalogProfile(candidate);
-      if (known) return adaptCatalogProfile(known);
-    }
-  }
-
-  // A Hub card can name a catalog family the served id does not
-  // (`org/Some-New-Qwen3.6-35B-A3B`). Only a cached lookup is consulted here;
-  // the assemble path fills the cache before this resolve.
   const hubCard = cachedHuggingFaceModel(modelId);
-  if (hubCard?.id) {
-    for (const candidate of catalogLookupCandidates(hubCard.id, [hubCard.modelType])) {
-      const known = matchCatalogProfile(candidate);
-      if (known) return adaptCatalogProfile(known);
-    }
-  }
+  const ids = identityIds(modelId, relatedIds, hubCard);
+  const listed = listedModel(ids);
+  const row = catalogLookupCandidates(ids[0], [...ids.slice(1), hubCard?.modelType])
+    .map(matchCatalogProfile)
+    .find((profile) => profile !== undefined);
+  const profile = row ? adaptCatalogProfile(row) : profileFromName(modelId);
+  return applyKnownFacts(profile, listed, hubCard);
+}
 
+/** The profile of a model no family row covers, sized by what its name publishes. */
+function profileFromName(modelId: string): ModelRuntimeProfile {
   const normalized = modelId.toLowerCase();
-  const explicitContext = inferContextFromName(normalized);
-  // Unknown ids get the conservative 65k window until a Hub card, a size/context
-  // token in the name, or live `/props` discovery says otherwise — an absolute
-  // default above typical local n_ctx overflowed real servers. A published size
-  // token still picks edit format. Family names do not.
-  const maxContextTokens = hubCard?.contextTokens ?? explicitContext ?? DEFAULT_MAX_CONTEXT_TOKENS;
+  // Unknown ids get the conservative window until a size/context token in the
+  // name, the Hub or live `/props` discovery says otherwise: an absolute
+  // default above typical local n_ctx overflowed real servers. A published
+  // size token still picks edit format. Family names do not.
+  const maxContextTokens = inferContextFromName(normalized) ?? DEFAULT_MAX_CONTEXT_TOKENS;
   const paramSizeB = inferParamSizeBillionsFromName(normalized);
   const isSmallModel = paramSizeB !== undefined && paramSizeB <= 14;
   // An `A<n>B` token means mixture-of-experts: behaviour follows the ACTIVE
@@ -375,7 +392,7 @@ export function resolveModelRuntimeProfile(
   const activeParamSizeB = inferActiveParamSizeBillionsFromName(normalized);
   const behavesSmall = isSmallModel || (activeParamSizeB !== undefined && activeParamSizeB <= 14);
   // Fragile when small; capable when a published size is large. A size-less
-  // name stays unknown until a catalog row, ref, or Hub card identifies it.
+  // name stays unknown: being listed says nothing about reliability.
   const tier: ModelReliabilityTier = behavesSmall
     ? "fragile"
     : paramSizeB !== undefined
@@ -391,9 +408,6 @@ export function resolveModelRuntimeProfile(
     recommendedMaxPromptTokens: recommendedPromptTokensForWindow(maxContextTokens),
     toolLoopMaxTokens: 65_536,
     finalMaxTokens: 32_768,
-    // Unknown is not evidence. The Hub task, live serving metadata, models.dev, an
-    // explicit ref, or a named catalog row may opt vision in before image bytes are sent.
-    supportsVision: hubCard?.vision ?? false,
     // Small models: whole-file edits; MoE with small active params: hashline.
     forcedToolMode: isSmallModel,
     preferredEditFormat: isSmallModel
@@ -410,7 +424,8 @@ export function resolveModelRuntimeProfile(
 /**
  * The profile of one concrete provider endpoint. Evidence wins in this order:
  * the user's per-model declaration, what the endpoint reports for an exact
- * live model match, models.dev, and last the family catalog row.
+ * live model match, the provider's models.dev entry, and last what is known
+ * about the model itself.
  */
 export function resolveServingModelRuntimeProfile(
   modelId: string,
@@ -420,14 +435,6 @@ export function resolveServingModelRuntimeProfile(
   const catalog = cachedModelsDevModel(modelId, identity.provider) ?? cachedModelsDevModel(modelId);
   let profile = resolveModelRuntimeProfile(modelId, servingModelIdentityHints(descriptor));
   if (catalog) {
-    if (profile.label === modelId) {
-      const known = [catalog.canonicalId, catalog.modelId, catalog.family, catalog.name]
-        .filter((value): value is string => typeof value === "string")
-        .flatMap((value) => catalogLookupCandidates(value))
-        .map(matchCatalogProfile)
-        .find((value): value is ModelRuntimeProfile => value !== undefined);
-      if (known) profile = adaptCatalogProfile(known);
-    }
     profile = applyModelsDevEvidence(profile, catalog);
   }
   if (descriptor?.identity.status === "exact-match") {

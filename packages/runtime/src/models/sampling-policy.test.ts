@@ -1,10 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
-  DEEPSEEK_R1_SAMPLING,
   DEEPSEEK_V4_SAMPLING,
-  DEVSTRAL_SAMPLING,
   KIMI_K3_SAMPLING,
-  MAGISTRAL_SAMPLING,
   QWEN3_SAMPLING,
   QWEN4_SAMPLING,
   resolveSamplingParams
@@ -140,11 +137,10 @@ describe("model profile sampling tables", () => {
     }
   });
 
-  it("Devstral and Magistral publish distinct card values", () => {
-    expect(resolveModelRuntimeProfile("devstral-2-24b").sampling).toBe(DEVSTRAL_SAMPLING);
-    expect(resolveModelRuntimeProfile("magistral-medium").sampling).toBe(MAGISTRAL_SAMPLING);
-    expect(DEVSTRAL_SAMPLING.thinking).toEqual({ temperature: 0.15, min_p: 0.01 });
-    expect(MAGISTRAL_SAMPLING.thinking).toEqual({ temperature: 0.7, top_p: 0.95 });
+  it("takes a maker's single setting from its published generation config", () => {
+    const thinking = (id: string) => resolveModelRuntimeProfile(id).sampling?.thinking;
+    expect(thinking("magistral-small-2509")).toEqual({ temperature: 0.7, top_p: 0.95 });
+    expect(thinking("DeepSeek-R1-Distill-Qwen-32B")).toEqual({ temperature: 0.6, top_p: 0.95 });
   });
 
   it("generic Mistral 2026 still ships no table when the card is silent", () => {
@@ -163,12 +159,6 @@ describe("model profile sampling tables", () => {
       temperature: 1.0,
       top_p: 1.0
     });
-  });
-
-  it("DeepSeek-R1 keeps the card's 0.6 / 0.95 pair", () => {
-    expect(resolveModelRuntimeProfile("DeepSeek-R1-Distill-Qwen-32B").sampling).toBe(
-      DEEPSEEK_R1_SAMPLING
-    );
   });
 
   it("maps Aug-2026 HF-trending families to their card tables", () => {

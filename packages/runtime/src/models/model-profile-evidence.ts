@@ -1,6 +1,7 @@
 import type { DeclaredModelOverride } from "./model-identity.js";
 import type { ModelRuntimeProfile } from "./model-runtime-profile.js";
 import type { ModelsDevModel } from "./models-dev-catalog.js";
+import { uniformSampling } from "./sampling-policy.js";
 import type { ServingModelDescriptor } from "./serving-model-discovery.js";
 
 /**
@@ -56,8 +57,10 @@ export function applyModelsDevEvidence(
     catalog.limits.input !== undefined && (context === undefined || catalog.limits.input < context)
       ? catalog.limits.input
       : undefined;
+  const sampling = profile.sampling ?? (catalog.sampling && uniformSampling(catalog.sampling));
   return {
     ...profile,
+    ...(sampling ? { sampling } : {}),
     ...(typeof tools === "boolean" ? { supportsTools: tools } : {}),
     ...(typeof vision === "boolean" ? { supportsVision: vision } : {}),
     ...(typeof structured === "boolean" ? { supportsStructuredOutput: structured } : {}),
