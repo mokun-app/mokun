@@ -125,3 +125,51 @@ describe("editors keep a file's encoding", () => {
     expect((await ws.bytes("a.txt")).toString("utf8")).toBe("Gr\u00fc\u00dfe \u2713\n");
   });
 });
+
+describe("a damaged UTF-8 file is not read as a legacy encoding", () => {
+  /** Valid two-byte characters and one stray Latin-1 byte on the second line. */
+  const damaged = Buffer.concat([
+    Buffer.from("Gr\u00fc\u00dfe aus K\u00f6ln\nport = 1 ", "utf8"),
+    Buffer.from([0xfc]),
+    Buffer.from("\n", "utf8")
+  ]);
+  const offset = damaged.indexOf(0xfc);
+
+  it.each([
+    ["without a byte-order mark", damaged, offset],
+    [
+      "behind a byte-order mark",
+      Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), damaged]),
+      offset + 3
+    ]
+  ])("refuses every editor and names the first invalid byte, %s", async (_name, bytes, at) => {
+    const ws = await workspace({ "a.txt": bytes });
+    const named = `byte offset ${at} (line 2)`;
+    await expect(ws.tools.replace("a.txt", "port = 1", "port = \u00fc")).rejects.toThrow(named);
+    await expect(ws.tools.append("a.txt", "\u00fc")).rejects.toThrow(named);
+    expect(await ws.bytes("a.txt")).toEqual(bytes);
+  });
+
+  it("keeps a windows-1252 file whose letters happen to form one UTF-8 pair", async () => {
+    const bytes = Buffer.from("CAF\u00c9\u00bb\nK\u00f6ln, M\u00fcnchen\nport = 1\n", "latin1");
+    const ws = await workspace({ "a.txt": bytes });
+    await ws.tools.replace("a.txt", "port = 1", "port = 2");
+    expect((await ws.bytes("a.txt")).toString("latin1")).toContain("port = 2");
+    expect((await ws.bytes("a.txt")).length).toBe(bytes.length);
+  });
+
+  it("a symbol replacement keeps windows-1252 bytes", async () => {
+    const source =
+      "const label = 'Gr\u00f6\u00dfe';\n\nexport function port(): number {\n  return 1;\n}\n";
+    const ws = await workspace({ "a.ts": Buffer.from(source, "latin1") });
+    const results = await applySymbolReplacements(
+      ws.root,
+      [{ path: "a.ts", symbol: "port", text: "export function port(): number {\n  return 2;\n}" }],
+      (rel) => path.resolve(ws.root, rel)
+    );
+    expect(results.map((r) => r.success)).toEqual([true]);
+    expect(await ws.bytes("a.ts")).toEqual(
+      Buffer.from(source.replace("return 1", "return 2"), "latin1")
+    );
+  });
+});

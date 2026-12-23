@@ -44,10 +44,75 @@ export function withLineEnding(text: string, eol: LineEnding): string {
   return text.replace(/\r?\n/g, eol);
 }
 
+/**
+ * Length of the well-formed UTF-8 multi-byte sequence at `at`; 0 when the bytes
+ * there are none (a stray continuation byte, a cut or overlong sequence).
+ */
+function utf8SequenceLength(bytes: Buffer, at: number): number {
+  const lead = bytes[at]!;
+  const length =
+    lead >= 0xc2 && lead <= 0xdf ? 2 : lead >= 0xe0 && lead <= 0xef ? 3 : lead >= 0xf0 ? 4 : 0;
+  if (length === 0 || lead > 0xf4) return 0;
+  // The second byte's range excludes overlong forms, surrogates and code points past U+10FFFF.
+  const low = lead === 0xe0 ? 0xa0 : lead === 0xf0 ? 0x90 : 0x80;
+  const high = lead === 0xed ? 0x9f : lead === 0xf4 ? 0x8f : 0xbf;
+  for (let i = 1; i < length; i++) {
+    const byte = bytes[at + i];
+    if (byte === undefined || byte < (i === 1 ? low : 0x80) || byte > (i === 1 ? high : 0xbf)) {
+      return 0;
+    }
+  }
+  return length;
+}
+
+/**
+ * Where a UTF-8 file is damaged, or `undefined` for a file that is valid or was
+ * never UTF-8. A legacy single-byte text almost never forms a UTF-8 multi-byte
+ * sequence (it takes an accented capital directly before a symbol), so a file
+ * holding at least as many sequences as invalid bytes is UTF-8 with a fault. A
+ * byte-order mark declares UTF-8 by itself.
+ */
+function damagedUtf8Offset(bytes: Buffer, declaredUtf8: boolean): number | undefined {
+  let sequences = 0;
+  let invalid = 0;
+  let first: number | undefined;
+  for (let at = 0; at < bytes.length;) {
+    if (bytes[at]! < 0x80) {
+      at++;
+      continue;
+    }
+    const length = utf8SequenceLength(bytes, at);
+    if (length > 0) {
+      sequences++;
+      at += length;
+    } else {
+      invalid++;
+      first ??= at;
+      at++;
+    }
+  }
+  if (declaredUtf8) return first;
+  return sequences >= invalid && sequences > 0 ? first : undefined;
+}
+
+function damagedUtf8Error(bytes: Buffer, offset: number): string {
+  let line = 1;
+  for (let at = bytes.indexOf(10); at >= 0 && at < offset; at = bytes.indexOf(10, at + 1)) line++;
+  return (
+    `The file is UTF-8 with an invalid byte (0x${bytes[offset]!.toString(16).padStart(2, "0")}) ` +
+    `at byte offset ${offset} (line ${line}), so this editor cannot write it back without damaging it. ` +
+    "Repair that byte first."
+  );
+}
+
 export function decodeTextFile(
   bytes: Buffer
 ): { ok: true; text: string; codec: TextFileCodec } | { ok: false; error: string } {
   const decoded = decodeDelimitedBytes(bytes);
+  if (decoded.encoding !== "utf-8" && !decoded.encoding.startsWith("utf-16")) {
+    const offset = damagedUtf8Offset(bytes, decoded.encoding === "utf-8-bom");
+    if (offset !== undefined) return { ok: false, error: damagedUtf8Error(bytes, offset) };
+  }
   const refused = {
     ok: false as const,
     error: `The file is encoded as ${decoded.encoding}, which this editor cannot write back without damaging it. Edit it with a tool that preserves the encoding, or convert it to UTF-8 first.`
