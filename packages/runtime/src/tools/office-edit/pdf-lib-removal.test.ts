@@ -109,3 +109,37 @@ describe("pdf-lib engine: removed content leaves the file", () => {
     expect(saved.getPage(0).node.Annots()?.size()).toBe(1);
   }, 60_000);
 });
+
+/** A one-page PDF whose Resources dictionary has a stray token, so the parser keeps it as bytes. */
+function pdfWithRawResources(): Buffer {
+  const content = "BT /F1 12 Tf 20 100 Td (Hallo) Tj ET";
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] /Contents 4 0 R /Resources 6 0 R >>",
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    "<< /Font << /F1 5 0 R >> /Gen 1.2.3 ] >>"
+  ];
+  let pdf = "%PDF-1.4\n";
+  const offsets = objects.map((body, i) => {
+    const at = pdf.length;
+    pdf += `${i + 1} 0 obj\n${body}\nendobj\n`;
+    return String(at).padStart(10, "0");
+  });
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((o) => `${o} 00000 n \n`).join("")}`;
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(pdf, "latin1");
+}
+
+describe("pdf-lib engine: objects the parser kept as bytes", () => {
+  it("keeps what only they reference", async () => {
+    const dir = await makeTempDir("mokun-pdf-raw-");
+    const file = path.join(dir, "in.pdf");
+    await writeFile(file, pdfWithRawResources());
+    const out = path.join(dir, "out.pdf");
+    await pdfLibEdit(file, out, [{ op: "rotate" }]);
+    expect(await fileContains(out, "Helvetica")).toBe(true);
+  });
+});

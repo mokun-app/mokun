@@ -82,6 +82,16 @@ function stripStructureText(lib: PdfLib, doc: PdfDoc, removed: ReadonlySet<PDFOb
   }
 }
 
+/** The references spelled in an object the parser kept as raw bytes. */
+function rawReferences(lib: PdfLib, object: PDFObject): PDFRef[] {
+  const bytes = new Uint8Array(object.sizeInBytes());
+  object.copyBytesInto(bytes, 0);
+  const text = Buffer.from(bytes).toString("latin1");
+  return [...text.matchAll(/(\d+)\s+(\d+)\s+R(?![A-Za-z])/g)].map((m) =>
+    lib.PDFRef.of(Number(m[1]), Number(m[2]))
+  );
+}
+
 /** Delete every object the trailer no longer reaches; call right before saving. */
 export async function dropUnreachableObjects(lib: PdfLib, doc: PdfDoc): Promise<void> {
   // Pending fonts and images are only written on flush; they must exist before the walk.
@@ -97,6 +107,7 @@ export async function dropUnreachableObjects(lib: PdfLib, doc: PdfDoc): Promise<
     else if (object instanceof lib.PDFDict) pending.push(...object.values());
     else if (object instanceof lib.PDFArray) pending.push(...object.asArray());
     else if (object instanceof lib.PDFStream) pending.push(object.dict);
+    else if (object instanceof lib.PDFInvalidObject) pending.push(...rawReferences(lib, object));
   }
   for (const [ref] of doc.context.enumerateIndirectObjects()) {
     if (!reached.has(ref)) doc.context.delete(ref);
