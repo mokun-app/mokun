@@ -148,28 +148,4 @@ describe("streamed tool call presentation", () => {
     expect(bridge.streamedToolCallSignatures.size).toBe(0);
     expect(bridge.streamedToolCallPreviews.size).toBe(0);
   });
-
-  it("presents the synthetic final_answer call neither as a row nor as a committed preface", () => {
-    const { bridge, orchestrator } = harness();
-    orchestrator.emit({
-      type: "content",
-      orchestratorId: "main",
-      content: "Hello there.",
-      toolCalls: [
-        {
-          id: "call-final",
-          type: "function",
-          function: { name: "final_answer", arguments: JSON.stringify({ answer: "Hello there." }) }
-        }
-      ]
-    });
-    const state = bridge.store.getState();
-    expect(state.liveTurnPresentation?.steps.some((s) => s.toolCallId === "call-final")).not.toBe(
-      true
-    );
-    expect(state.messages.some((m) => m.toolCallId === "call-final")).toBe(false);
-    expect(
-      state.messages.filter((m) => m.role === "assistant" && m.text === "Hello there.")
-    ).toHaveLength(0);
-  });
 });

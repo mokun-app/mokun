@@ -6,7 +6,6 @@
 import type { AgentEventBridge } from "./agent-event-bridge.js";
 import type { ContentAgentEvent } from "./events.js";
 import { parseNormalizedToolArguments } from "../tools/tool-arg-normalize.js";
-import { FINAL_ANSWER_TOOL_NAME } from "./orchestrator/structured-tool-mode.js";
 import { buildToolPresentation, toolPresentationDisplayText } from "./presentation/index.js";
 import { argumentStreamActivity } from "./presentation/live-turn-tracker.js";
 import type { StepDesignDraft } from "./presentation/types.js";
@@ -225,12 +224,8 @@ function upsertStreamingToolPresentation(
 
 export function presentStreamingToolCalls(
   bridge: AgentEventBridge,
-  streamed: ContentAgentEvent["toolCalls"]
+  toolCalls: ContentAgentEvent["toolCalls"]
 ): void {
-  // The synthetic `final_answer` is the answer itself, committed as the turn's
-  // text: a row (and the stub that commits the preface before a tool row) would
-  // show the same words as a second message.
-  const toolCalls = streamed?.filter((call) => call.function?.name !== FINAL_ANSWER_TOOL_NAME);
   let willPresentNewTool = false;
   for (const toolCall of toolCalls ?? []) {
     const toolName = toolCall.function?.name?.trim();

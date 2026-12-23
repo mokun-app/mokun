@@ -361,7 +361,6 @@ export interface TurnContext {
   renderLivePrefix?: ((messages: ProviderMessage[]) => ProviderMessage[]) | undefined;
   /** Dialect actually applied to this turn's request, if any. */
   inbandDialectThisTurn: import("../../dialect/dialect-types.js").Dialect | undefined;
-  forcedToolModeThisTurn: boolean;
   forceRequiredToolChoiceThisTurn: boolean;
   researchOnlyTurn: boolean;
   samplingParams: SamplingParams | undefined;

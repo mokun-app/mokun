@@ -371,8 +371,8 @@ function turnHasUnrepairedToolCall(
   // An attempted call that did not survive repair is never delivered as an
   // answer — with or without prose around it, native or in-band (the in-band
   // scanner books unparseable blocks into `acc.toolCalls`). With prose, only a
-  // call no repair can fix counts: a valid call consumed upstream (final_answer)
-  // or an empty provider delta is not a failed attempt.
+  // call no repair can fix counts: a valid call consumed upstream or an
+  // empty provider delta is not a failed attempt.
   const attempted =
     state.content.trim().length === 0
       ? host.acc.toolCalls.length > 0

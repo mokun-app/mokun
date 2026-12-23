@@ -346,7 +346,6 @@ function createTurnContext(
     sessionTemplateThinking: false,
     structuredToolModeThisTurn: false,
     inbandDialectThisTurn: undefined,
-    forcedToolModeThisTurn: false,
     forceRequiredToolChoiceThisTurn: false,
     researchOnlyTurn: false,
     samplingParams: undefined,

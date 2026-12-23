@@ -23,7 +23,6 @@ const COMPACT_SCHEMA_TOOLS = new Set([
   "shell_exec",
   "shell_task",
   "shell_start",
-  "final_answer",
   // Deliverable schemas — large nested specs; compact on every surface.
   "create_presentation",
   "create_artifact",
@@ -85,7 +84,6 @@ const COMPACT_ROUTING_DESCRIPTION: Record<string, string> = {
     "Run a shell command. How: {command}. Optional working_directory (workspace-contained). With the OS sandbox on, writes stay in the workspace, temp folders and toolchain caches and the network reaches at most the package registries and localhost; after a sandbox denial retry with escalate=true and the user is asked. A non-zero exit is the command's own result. For reading or searching workspace files prefer workspace_read / workspace_search / workspace_ls pattern.",
   shell_task:
     "Operate a background task from shell_start/shell_exec. How: {action, task_id}: wait (timeout_ms), read (offset, max_chars), stdin (input, append_newline, close_stdin), kill; list takes no task_id (limit).",
-  final_answer: "End the turn with a user-visible answer.",
   create_presentation:
     "Create a .pptx from a compact JSON slide spec (not pptxgenjs, LibreOffice, or pip). One layout per slide; keys of another layout are ignored. Mode append or patch with inventory[].index.",
   create_artifact:

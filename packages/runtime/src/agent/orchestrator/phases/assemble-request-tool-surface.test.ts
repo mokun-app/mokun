@@ -28,7 +28,6 @@ function submitInputOf(traceSubmitId: string): SubmitInputState {
 
 const TEST_PROFILE = {
   preferredEditFormat: "replace",
-  forcedToolMode: false,
   intentTracing: "off"
 } as unknown as ModelRuntimeProfile;
 

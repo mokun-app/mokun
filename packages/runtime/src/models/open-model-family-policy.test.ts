@@ -21,7 +21,6 @@ const profile: ModelRuntimeProfile = {
   reasoningMode: "thinking",
   nonStreamingTools: true,
   disableReasoningRequestMode: "omit",
-  forcedToolMode: false,
   preferredEditFormat: "replace",
   preferStructuredToolCalls: false,
   normalization: "standard",

@@ -22,8 +22,7 @@ import {
 import { createToolRequestSnapshot } from "../tool-snapshot.js";
 import {
   buildStructuredToolCatalogDelta,
-  buildStructuredToolModeInstruction,
-  FINAL_ANSWER_TOOL_SPEC
+  buildStructuredToolModeInstruction
 } from "../structured-tool-mode.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import type { DialectHost } from "../host-dialect-state.js";
@@ -35,15 +34,13 @@ export interface AssembleToolSurfaceResult {
   historyMessages: ProviderMessage[];
   structuredToolModeThisTurn: boolean;
   inbandDialectThisTurn: Dialect | undefined;
-  forcedToolModeThisTurn: boolean;
   forceRequiredToolChoiceThisTurn: boolean;
   researchOnlyTurn: boolean;
   schemaFingerprint: WireToolSurfaceFingerprint;
 }
 
 /**
- * The frozen wire tool specs for this run (cache → forced final-answer tool →
- * compact/intent/ASCII freeze). Idempotent within a `toolSpecsVersion`.
+ * The frozen wire tool specs for this run (cache → compact/intent/ASCII freeze). Idempotent within a `toolSpecsVersion`.
  */
 function resolveFrozenToolSpecs(
   host: Pick<OrchestratorHost, "registry" | "responseMode"> &
@@ -52,7 +49,7 @@ function resolveFrozenToolSpecs(
     >,
   tctx: TurnContext,
   modelProfile: ModelRuntimeProfile
-): { toolSpecs: ProviderToolDefinition[] | undefined; forcedToolModeThisTurn: boolean } {
+): ProviderToolDefinition[] | undefined {
   // A per-turn "don't call tools" rule (research-only) belongs in the tail,
   // never the prefix tool block: stripping a warm
   // registry forces a full re-prefill on "ok"/"thanks" follow-ups.
@@ -83,11 +80,6 @@ function resolveFrozenToolSpecs(
   // through the existing edit-recovery guard. It must not strip definitions or
   // invalidate the frozen schema — that rewrites the front-of-prompt tool block
   // and forces a full conversation re-prefill.
-  const forcedToolModeThisTurn =
-    modelProfile.forcedToolMode && toolSpecs !== undefined && toolSpecs.length > 0;
-  if (forcedToolModeThisTurn) {
-    toolSpecs = [...toolSpecs!, FINAL_ANSWER_TOOL_SPEC];
-  }
   // The freeze keeps the rendered tool schema byte-stable across turns
   // (KV/prefix-cache), but it MUST be re-derived when the tool set
   // changes mid-run (enable_mcp_server, loop-recovery
@@ -111,7 +103,7 @@ function resolveFrozenToolSpecs(
     tctx.runFrozenToolSpecsVersion = host.toolSurface.toolSpecsVersion;
     toolSpecs = tctx.runFrozenToolSpecs;
   }
-  return { toolSpecs, forcedToolModeThisTurn };
+  return toolSpecs;
 }
 
 /**
@@ -140,7 +132,7 @@ export function commitStructuredToolModeCatalog(
   modelProfile: ModelRuntimeProfile
 ): boolean {
   if (!host.dialect.structuredToolFallbackActive) return false;
-  const { toolSpecs } = resolveFrozenToolSpecs(host, tctx, modelProfile);
+  const toolSpecs = resolveFrozenToolSpecs(host, tctx, modelProfile);
   if (!toolSpecs?.length) return false;
   const names = toolSpecs.map((spec) => spec.function.name);
   const instructionKey = names.join("\u0000");
@@ -310,8 +302,7 @@ export function assembleRequestToolSurface(
   modelProfile: ModelRuntimeProfile
 ): AssembleToolSurfaceResult {
   const { loopCtx } = tctx;
-  const frozen = resolveFrozenToolSpecs(host, tctx, modelProfile);
-  const forcedToolModeThisTurn = frozen.forcedToolModeThisTurn;
+  const frozenSpecs = resolveFrozenToolSpecs(host, tctx, modelProfile);
 
   // Drives the `[RESEARCH MODE]` ephemeral tail block and the todo-reminder
   // suppression downstream. It must NOT filter the tool schema: the flag is
@@ -324,7 +315,7 @@ export function assembleRequestToolSurface(
   // instead of a per-turn act-verb table over the latest user text.
   const researchOnlyTurn = loopCtx.taskHarness.researchOnly;
 
-  const transport = selectToolTransport(host, historyMessages, frozen.toolSpecs);
+  const transport = selectToolTransport(host, historyMessages, frozenSpecs);
   const { toolSpecs, inbandDialectThisTurn } = transport;
   observePromptLayerDrift(
     host,
@@ -334,21 +325,18 @@ export function assembleRequestToolSurface(
   );
 
   const structuredToolModeThisTurn =
-    host.dialect.structuredToolFallbackActive && Boolean(frozen.toolSpecs?.length);
+    host.dialect.structuredToolFallbackActive && Boolean(frozenSpecs?.length);
   tctx.streamHandler.suppressStructuredToolEnvelopePreview = structuredToolModeThisTurn;
 
   // The snapshot is what the model is offered this request, whichever transport
   // carries it (wire `tools`, in-band catalog, structured envelope).
-  host.toolSurface.setActiveToolSnapshot(
-    createToolRequestSnapshot(host.registry, frozen.toolSpecs)
-  );
+  host.toolSurface.setActiveToolSnapshot(createToolRequestSnapshot(host.registry, frozenSpecs));
   // High-rung locate is steer-only (guard-registry + loop-phase). Forcing
   // tool_choice:"required" while browse is deferred would deadlock — no legal
   // read AND no text answer. The one-shot flag is only read here: the surface
   // can be built twice per turn (budget compaction refresh), so the assemble
   // step consumes it once after the final surface.
   const forceRequiredToolChoiceThisTurn =
-    !forcedToolModeThisTurn &&
     toolSpecs !== undefined &&
     toolSpecs.length > 0 &&
     loopCtx.steering.forceToolChoiceRequiredNextTurn;
@@ -360,7 +348,6 @@ export function assembleRequestToolSurface(
     historyMessages: transport.historyMessages,
     structuredToolModeThisTurn,
     inbandDialectThisTurn,
-    forcedToolModeThisTurn,
     forceRequiredToolChoiceThisTurn,
     researchOnlyTurn,
     schemaFingerprint

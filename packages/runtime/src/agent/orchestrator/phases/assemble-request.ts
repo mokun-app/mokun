@@ -80,7 +80,6 @@ type TurnToolSurface = Pick<
   | "toolSpecs"
   | "structuredToolModeThisTurn"
   | "inbandDialectThisTurn"
-  | "forcedToolModeThisTurn"
   | "forceRequiredToolChoiceThisTurn"
   | "researchOnlyTurn"
 >;
@@ -142,7 +141,6 @@ function pickTurnToolSurface(surface: TurnToolSurface): TurnToolSurface {
     toolSpecs: surface.toolSpecs,
     structuredToolModeThisTurn: surface.structuredToolModeThisTurn,
     inbandDialectThisTurn: surface.inbandDialectThisTurn,
-    forcedToolModeThisTurn: surface.forcedToolModeThisTurn,
     forceRequiredToolChoiceThisTurn: surface.forceRequiredToolChoiceThisTurn,
     researchOnlyTurn: surface.researchOnlyTurn
   };

@@ -244,44 +244,34 @@ describe("resolveServingModelRuntimeProfile", () => {
 describe("resolveModelRuntimeProfile — small-model adaptations", () => {
   it("uses whole-file edits for a small model without granting tools from the family name", () => {
     const profile = resolveModelRuntimeProfile("llama-3.2-3b-instruct");
-    expect(profile.forcedToolMode).toBe(true);
     expect(profile.preferredEditFormat).toBe("whole");
   });
 
   it("uses whole-file edits for a 7B model without a catalog row", () => {
     const profile = resolveModelRuntimeProfile("mistral-7b-instruct-v0.3");
-    expect(profile.forcedToolMode).toBe(true);
     expect(profile.preferredEditFormat).toBe("whole");
   });
 
   it("reads an NxMb name as N times M billion parameters", () => {
-    expect(resolveModelRuntimeProfile("mixtral-8x7b-instruct").forcedToolMode).toBe(false);
-    expect(resolveModelRuntimeProfile("mistral-7b-instruct-v0.3").forcedToolMode).toBe(true);
+    expect(resolveModelRuntimeProfile("mixtral-8x7b-instruct").preferredEditFormat).toBe("replace");
+    expect(resolveModelRuntimeProfile("mistral-7b-instruct-v0.3").preferredEditFormat).toBe(
+      "whole"
+    );
   });
 
-  it("does not force tool mode for large models", () => {
+  it("edits by replace on large models", () => {
     const profile = resolveModelRuntimeProfile("llama-3.1-70b-instruct");
-    expect(profile.forcedToolMode).toBe(false);
     expect(profile.preferredEditFormat).toBe("replace");
   });
 
   it("uses hashline edit format for MoE names with small active params", () => {
     const profile = resolveModelRuntimeProfile("qwen9-coder-30b-a3b");
-    expect(profile.forcedToolMode).toBe(false);
     expect(profile.preferredEditFormat).toBe("hashline");
-  });
-
-  it("forces tool mode for a small dense model without native tool support", () => {
-    const profile = resolveModelRuntimeProfile("tinything-3b");
-    expect(profile.forcedToolMode).toBe(true);
-    // Whole-file edits are still the safer default for small models.
-    expect(profile.preferredEditFormat).toBe("whole");
   });
 
   it("assigns hashline to curated Qwen MoE coder profiles", () => {
     const profile = resolveModelRuntimeProfile("qwen3-coder-30b-a3b-instruct");
     expect(profile.label).toBe("Qwen3-Coder-30B-A3B-Instruct");
-    expect(profile.forcedToolMode).toBe(false);
     expect(profile.preferredEditFormat).toBe("hashline");
   });
 
@@ -301,7 +291,6 @@ describe("resolveModelRuntimeProfile — small-model adaptations", () => {
 
   it("leaves models without a size token on conservative defaults", () => {
     const profile = resolveModelRuntimeProfile("mystery-model");
-    expect(profile.forcedToolMode).toBe(false);
     expect(profile.preferredEditFormat).toBe("replace");
     expect(profile.preferStructuredToolCalls).toBe(false);
   });
@@ -493,7 +482,7 @@ describe("unnamed MoE models get the fragile ADAPTIVITY tier (M1)", () => {
    * capable-tier normalization, steering and verification.
    *
    * Scope is deliberate: only the adaptivity knobs. Total params keep deciding
-   * forcedToolMode / preferredEditFormat, which is what the curated MoE
+   * preferredEditFormat, which is what the curated MoE
    * profiles do and what "uses TOTAL parameter count for MoE names" pins above.
    */
   it("matches a small model's adaptivity, not a large one's", () => {
@@ -504,7 +493,6 @@ describe("unnamed MoE models get the fragile ADAPTIVITY tier (M1)", () => {
 
   it("prefers hashline over replace for unnamed MoE with small active params", () => {
     const profile = resolveModelRuntimeProfile("acme-40b-a2b-instruct");
-    expect(profile.forcedToolMode).toBe(false);
     expect(profile.preferredEditFormat).toBe("hashline");
   });
 

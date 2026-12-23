@@ -20,7 +20,6 @@ const DEFAULT_PROFILE: Omit<ModelRuntimeProfile, "idPattern" | "label"> = {
   systemPlacement: "leading_or_interleaved",
   nonStreamingTools: true,
   disableReasoningRequestMode: "omit",
-  forcedToolMode: false,
   preferredEditFormat: "replace",
   preferStructuredToolCalls: false
 };

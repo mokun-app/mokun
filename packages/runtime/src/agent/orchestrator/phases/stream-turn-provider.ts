@@ -161,14 +161,12 @@ function buildChatRequest(
           // Endpoints that reject it learn the omission once
           // (wire-support-evidence).
           parallel_tool_calls: true,
-          // Forced tool mode keeps small models in tool-calling mode
-          // every turn — they exit via the synthetic final_answer tool.
           // Structured mode serves the same tool block (the front of the
           // prompt) and forbids native use; the grammar below carries the
           // calls.
           tool_choice: tctx.structuredToolModeThisTurn
             ? ("none" as const)
-            : tctx.forcedToolModeThisTurn || tctx.forceRequiredToolChoiceThisTurn
+            : tctx.forceRequiredToolChoiceThisTurn
               ? ("required" as const)
               : ("auto" as const)
         }

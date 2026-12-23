@@ -128,4 +128,4 @@ To optimize reliability for a specific local model:
 - **Serving-class budgets** — `packages/runtime/src/agent/harness-strictness.ts` (one place for fragile vs capable/hosted limits)
 - **Adjust context compaction threshold** — `compactionThreshold` in `AgentOrchestratorConfig`, or Settings → Safety Buffer
 - **Tune corrective prompts** — `RecoveryMode` builders in `orchestrator/recovery-mode-builders.ts`; stop copy in `agent/harness-stop.ts`
-- **Model runtime profiles** — catalog rows in `packages/runtime/src/models/model-runtime-catalog.ts`, resolved by `model-runtime-profile.ts` (context budgets, edit format, forced tool mode)
+- **Model runtime profiles** — catalog rows in `packages/runtime/src/models/model-runtime-catalog.ts`, resolved by `model-runtime-profile.ts` (context budgets, edit format)

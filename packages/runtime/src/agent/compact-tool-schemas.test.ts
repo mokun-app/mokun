@@ -30,20 +30,6 @@ describe("compactToolDefinitions", () => {
     expect(props.properties?.path?.description).toBe("Relative path to read");
   });
 
-  it("keeps final_answer minimal description", () => {
-    const specs = compactToolDefinitions([
-      {
-        type: "function",
-        function: {
-          name: "final_answer",
-          description: "Long explanation of when to use final answer.",
-          parameters: { type: "object", properties: {} }
-        }
-      }
-    ]);
-    expect(specs[0]?.function.description).toContain("End the turn");
-  });
-
   it("compacts heavy create_* schemas to a one-line router description", () => {
     const specs = compactToolDefinitions([
       {

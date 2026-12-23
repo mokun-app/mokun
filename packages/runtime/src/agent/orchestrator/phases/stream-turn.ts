@@ -10,10 +10,7 @@ import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { recordStructuredEnvelopeLeak } from "../../../provider/wire-support-evidence.js";
 import { dedupeToolCallsBySignature } from "../../stream-accumulator.js";
-import {
-  resolveForcedFinalAnswerTool,
-  resolveStructuredToolEnvelope
-} from "../structured-tool-mode.js";
+import { resolveStructuredToolEnvelope } from "../structured-tool-mode.js";
 import {
   isSubstantialAssistantAnswer,
   mergeReasoningContent,
@@ -137,35 +134,25 @@ function extractTurnToolCalls(
   };
 }
 
-/** Rewrites, dedupes and unwraps the forced `final_answer` tool; the note reaches history once. */
+/** Rewrites and dedupes the calls of the turn. */
 function settleTurnToolCalls(
   host: Pick<StreamTurnHost, "history" | "traceRecorder"> &
     ToolSurfaceStateHost<"activeToolSnapshot">,
-  tctx: TurnContext,
   calls: ProviderToolCall[]
-): { toolCalls: ProviderToolCall[]; finalAnswerFromTool: string | undefined } {
+): ProviderToolCall[] {
   // Collapse exact-duplicate calls from every source (native dedup lives
   // in filterValidToolCalls; this also covers the XML and structured
   // envelope paths, which build their own arrays).
-  let toolCalls = rewriteInboundTurnToolCalls(host, calls);
-  toolCalls = dedupeToolCallsBySignature(toolCalls);
-  const forcedFinal = resolveForcedFinalAnswerTool(toolCalls);
-  toolCalls = forcedFinal.toolCalls;
-  if (forcedFinal.finalAnswerIgnoredNote) {
-    host.history.addSystemNoticeOnce(forcedFinal.finalAnswerIgnoredNote);
-  }
-  return { toolCalls, finalAnswerFromTool: forcedFinal.finalAnswerFromTool };
+  return dedupeToolCallsBySignature(rewriteInboundTurnToolCalls(host, calls));
 }
 
 /** The visible content and merged reasoning of the turn. */
 function splitTurnContent(
   host: Pick<OrchestratorHost, "acc">,
   extracted: ExtractedToolCalls,
-  toolCalls: ProviderToolCall[],
-  finalAnswerFromTool: string | undefined
+  toolCalls: ProviderToolCall[]
 ): { content: string; reasoningContentForTurn: string | undefined } {
   const rawContent =
-    finalAnswerFromTool ??
     extracted.structuredFinalMessage ??
     (extracted.structuredEnvelopeParsed && toolCalls.length > 0 ? "" : host.acc.content);
   const thinkingParts = splitThinkingContent(rawContent);
@@ -244,15 +231,10 @@ export async function runStreamTurnPhase(
   emitFinalStreamTelemetry(host, tctx);
 
   const extracted = extractTurnToolCalls(host, tctx);
-  const { toolCalls, finalAnswerFromTool } = settleTurnToolCalls(host, tctx, extracted.toolCalls);
+  const toolCalls = settleTurnToolCalls(host, extracted.toolCalls);
   host.transitionTurn("policy", "tool_calls_resolved");
 
-  const { content, reasoningContentForTurn } = splitTurnContent(
-    host,
-    extracted,
-    toolCalls,
-    finalAnswerFromTool
-  );
+  const { content, reasoningContentForTurn } = splitTurnContent(host, extracted, toolCalls);
 
   // A question the model ends its turn with is an answer, not a defect: the
   // user is right there. Discarding it and retrying toward request_user_input

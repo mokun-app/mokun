@@ -27,7 +27,7 @@ export const INTENT_DESCRIPTION =
 export const INTENT_FIELD_GUIDANCE = `For the optional \`${INTENT_FIELD}\` field on a tool call: ${INTENT_DESCRIPTION}`;
 
 /** Tools whose call is self-evident — an intent line would be pure overhead. */
-const INTENT_EXEMPT_TOOLS = new Set(["final_answer", "update_todo_list"]);
+const INTENT_EXEMPT_TOOLS = new Set(["update_todo_list"]);
 
 function injectIntoSchema(
   schema: Record<string, unknown>,

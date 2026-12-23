@@ -42,7 +42,7 @@ describe("injectIntentField", () => {
 
   it("skips tools whose call needs no explanation", () => {
     const [injected] = injectIntentField([
-      spec("final_answer", { type: "object", properties: { answer: { type: "string" } } })
+      spec("update_todo_list", { type: "object", properties: { todos: { type: "array" } } })
     ]);
     const properties = injected!.function.parameters!.properties as Record<string, unknown>;
     expect(properties[INTENT_FIELD]).toBeUndefined();

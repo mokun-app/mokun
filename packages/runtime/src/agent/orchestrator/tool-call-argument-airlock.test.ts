@@ -4,7 +4,6 @@ import { shellCommandFromToolCall } from "./discovery-craft-policy.js";
 import { isToolOutputArchiveCall } from "./explore-budget-policy.js";
 import { parseShellCommandFromToolCall } from "./verification-pre-guards.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
-import { resolveForcedFinalAnswerTool } from "./structured-tool-mode.js";
 import { canRunToolInParallel } from "./tool-executor.js";
 
 function call(name: string, args: string): ProviderToolCall {
@@ -38,12 +37,6 @@ describe("tool-call argument parsing goes through the airlock normalizer", () =>
   it("returns null/undefined for unparseable arguments, as before", () => {
     expect(parseShellCommandFromToolCall(call("shell_exec", "not json at all"))).toBeNull();
     expect(isToolOutputArchiveCall(call("workspace_search", "not json at all"))).toBe(false);
-  });
-
-  it("keeps a double-encoded final answer", () => {
-    const encoded = JSON.stringify(JSON.stringify({ answer: "готово 完成 done" }));
-    const out = resolveForcedFinalAnswerTool([call("final_answer", encoded)]);
-    expect(out.finalAnswerFromTool).toBe("готово 完成 done");
   });
 
   it("classifies a slipped read-only shell call as parallel-safe", () => {

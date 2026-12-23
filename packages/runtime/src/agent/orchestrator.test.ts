@@ -42,7 +42,6 @@ const profile: ModelRuntimeProfile = {
   reasoningMode: "thinking",
   nonStreamingTools: false,
   disableReasoningRequestMode: "omit",
-  forcedToolMode: false,
   preferredEditFormat: "replace",
   preferStructuredToolCalls: false,
   normalization: "standard",
@@ -3203,69 +3202,18 @@ describe("tryParseStructuredToolEnvelope", () => {
   });
 });
 
-describe("forced tool mode (small models)", () => {
-  it("sends tool_choice required and converts final_answer into the final response", async () => {
-    const requests: Array<{ tools?: Array<{ function: { name: string } }>; tool_choice?: string }> =
-      [];
-    const gateway = {
-      async *streamChatCompletion(request: {
-        tools?: Array<{ function: { name: string } }>;
-        tool_choice?: string;
-      }) {
-        requests.push(request);
-        yield toolCallChunk({
-          id: "call_fa",
-          type: "function",
-          function: {
-            name: "final_answer",
-            arguments: JSON.stringify({ answer: "Everything is wired up." })
-          }
-        });
-        yield finishChunk();
-      }
-    };
-
-    const orchestrator = new AgentOrchestrator({
-      workspaceRoot: TEST_WORKSPACE_ROOT,
-      gateway: gateway as unknown as ProviderGateway,
-      systemPrompt: "system",
-      tools: [{ name: "workspace_read", description: "read", execute: async () => "content" }],
-      maxTurns: 3,
-      // llama-3.2-3b → forcedToolMode=true via the small-model inference path.
-      modelForRole: async (role) => ({
-        role,
-        modelId: "llama-3.2-3b-instruct",
-        source: "default" as const
-      }),
-      enable_thinking: false
-    });
-
-    const result = await orchestrator.execute("do the thing", undefined, "main");
-
-    expect(result).toContain("Everything is wired up.");
-    const request = requests[0]!;
-    expect(request.tool_choice).toBe("required");
-    expect(request.tools?.some((t) => t.function.name === "final_answer")).toBe(true);
-    // History must contain a plain assistant text turn, not a tool call.
-    const history = orchestrator.getHistory();
-    const lastAssistant = [...history].reverse().find((m) => m.role === "assistant");
-    expect(lastAssistant?.content).toContain("Everything is wired up.");
-    expect(lastAssistant?.tool_calls).toBeUndefined();
-  });
-
-  it("accepts a substantial chat answer when a local model ignores required tool_choice", async () => {
+describe("tool choice of small models", () => {
+  it("lets a small model answer in plain text beside its tools", async () => {
     const answer = [
       "Here is the useful answer directly, without a tool call.",
       "",
-      "This is a complete chat response with enough concrete detail to be shown to the user.",
-      "It should not be silently discarded just because the previous recovery turn asked the",
-      "provider for a tool call. Local models sometimes ignore tool_choice and answer normally;",
-      "in chat mode the visible answer is better than throwing it away and generating another one."
+      "This is a complete chat response with enough concrete detail to be shown to the user."
     ].join(" ");
-    const requests: Array<{ tool_choice?: string }> = [];
+    const requests: Array<{ tools?: Array<{ function: { name: string } }>; tool_choice?: string }> =
+      [];
     const events: string[] = [];
     const gateway = {
-      async *streamChatCompletion(request: { tool_choice?: string }) {
+      async *streamChatCompletion(request: (typeof requests)[number]) {
         requests.push(request);
         yield contentChunk(answer);
         yield finishChunk();
@@ -3291,7 +3239,8 @@ describe("forced tool mode (small models)", () => {
     const result = await orchestrator.execute("answer normally", undefined, "main");
 
     expect(requests).toHaveLength(1);
-    expect(requests[0]?.tool_choice).toBe("required");
+    expect(requests[0]?.tool_choice).toBe("auto");
+    expect(requests[0]?.tools?.map((tool) => tool.function.name)).toEqual(["web_search"]);
     expect(events).not.toContain("turn_discarded");
     expect(result).toContain("useful answer directly");
   });

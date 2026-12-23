@@ -51,7 +51,7 @@ export type RemoteWirePolicy = {
    * and some models enter thinking server-side even when the client omits
    * enable_thinking. When false, the gateway coerces required → auto unless
    * thinking is explicitly off (OpenCode shape). Loopback keeps required so
-   * small local models retain forced-tool-mode reliability.
+   * a recovery turn can still ask a local model for a call.
    */
   allowToolChoiceRequired: boolean;
   /**

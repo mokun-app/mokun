@@ -5,11 +5,7 @@ import { parseMcpServerId } from "../../tools/mcp-tool-policy.js";
  * Everything else — all builtins — is enforceable.
  * MCP-bridged tools (`mcp_*`) are demoted by prefix in resolveToolAirlockMode.
  */
-export const AIRLOCK_ENFORCE_EXCLUDED = new Set([
-  "request_user_input",
-  "request_run_goal"
-  // final_answer is synthetic and never registered as a builtin
-]);
+export const AIRLOCK_ENFORCE_EXCLUDED = new Set(["request_user_input", "request_run_goal"]);
 
 /**
  * Audit/replay cohort — informational only.

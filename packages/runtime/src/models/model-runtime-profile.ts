@@ -84,7 +84,8 @@ export interface ModelRuntimeProfile extends ModelAdaptivity {
   systemPlacement?: ProviderSystemPlacement;
   /**
    * When true, tool calls use stream=false on loopback providers to work around a
-   * known LM Studio / llama.cpp bug (#1066). Remote LAN/VPN providers always use
+   * known LM Studio / llama.cpp bug (#1066). The engine Mokun brings along is
+   * pinned past it and always streams. Remote LAN/VPN providers always use
    * streaming so idle TCP sessions are not dropped by NAT while large tool
    * payloads generate.
    */
@@ -94,16 +95,6 @@ export interface ModelRuntimeProfile extends ModelAdaptivity {
    * some model templates ignore or reject them. "omit" keeps the payload clean.
    */
   disableReasoningRequestMode: ReasoningRequestMode;
-  /**
-   * Keep small models permanently in tool-calling mode. Small (≤14B) models
-   * are unreliable at choosing between a text response and a tool call —
-   * community benchmarks show free text/tool choice can drop multi-step
-   * workflow completion from ~100% to single digits on 8B models. When true,
-   * the orchestrator registers a synthetic `final_answer` tool, sends
-   * `tool_choice: "required"`, and converts `final_answer` calls back into a
-   * normal final text response.
-   */
-  forcedToolMode: boolean;
   /**
    * Preferred file-edit strategy for this model.
    * - "replace": search/replace + symbol tools as the happy path (Aider/Claude Code shape).
@@ -270,7 +261,6 @@ const DEFAULT_PROFILE: Omit<ModelRuntimeProfile, "idPattern" | "label"> = {
   // to handle streaming tool calls correctly can set this to false explicitly.
   nonStreamingTools: true,
   disableReasoningRequestMode: "omit",
-  forcedToolMode: false,
   preferredEditFormat: "replace",
   preferStructuredToolCalls: false
 };
@@ -409,14 +399,11 @@ function profileFromName(modelId: string): ModelRuntimeProfile {
     toolLoopMaxTokens: 65_536,
     finalMaxTokens: 32_768,
     // Small models: whole-file edits; MoE with small active params: hashline.
-    forcedToolMode: isSmallModel,
     preferredEditFormat: isSmallModel
       ? "whole"
       : activeParamSizeB !== undefined && activeParamSizeB <= 14
         ? "hashline"
         : "replace",
-    // Small dense models stay in tool-calling mode. A size token is enough for
-    // that; native-tool proof is a separate flag.
     preferStructuredToolCalls: false
   };
 }
@@ -453,23 +440,20 @@ export function resolveServingModelRuntimeProfile(
  * ACTIVE parameters from the `A<n>B` naming convention (`…-35B-A3B`).
  *
  * For a mixture-of-experts model the behaviour this file adapts to — malformed
- * native tool calls, failed search/replace anchors, needing forced tool mode —
- * tracks the ACTIVE size, not the total. `inferParamSizeBillionsFromName` takes
+ * native tool calls, failed search/replace anchors — tracks the ACTIVE size, not the total. `inferParamSizeBillionsFromName` takes
  * `Math.max` over every `<n>b` in the name, so `qwen3.6-35b-a3b` reads as 35B
  * and lands in the "capable" tier while behaving like a 3B model.
  *
  * The named-profile branch already encodes this: a curated MoE is put in the
  * `fragile` ADAPTIVITY tier ("behaviorally fragile … even though its total
  * parameter count is large") while keeping capable defaults for
- * `forcedToolMode` / `preferredEditFormat`. The unnamed branch never got that
+ * `preferredEditFormat`. The unnamed branch never got that
  * rule, so an MoE released last week — the normal state — runs with
  * capable-tier normalization, steering and verification until someone adds a
  * profile for it.
  *
  * Deliberately used ONLY for the adaptivity tier. Total params keep deciding
- * forced tool mode and edit format, exactly as the curated MoE profiles do; the
- * existing test "uses TOTAL parameter count for MoE names like 30b-a3b" pins
- * that, and it is right to.
+ * the edit format, exactly as the curated MoE profiles do.
  */
 function inferActiveParamSizeBillionsFromName(normalizedModelId: string): number | undefined {
   const match = normalizedModelId.match(/\ba(\d+(?:\.\d+)?)b\b/);

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   buildStructuredToolCatalogDelta,
   buildStructuredToolModeInstruction,
-  resolveForcedFinalAnswerTool,
   resolveStructuredToolEnvelope,
   tryParseStructuredToolEnvelope
 } from "./structured-tool-mode.js";
@@ -137,29 +136,6 @@ describe("structured envelope tolerates stringified arguments (X1)", () => {
     });
     const resolved = resolveStructuredToolEnvelope(envelope, 1);
     expect(resolved.toolCalls.map((c) => c.function.arguments)).toEqual(["{}", "{}"]);
-  });
-});
-
-describe("resolveForcedFinalAnswerTool", () => {
-  it("steers instead of silently dropping final_answer beside other tools", () => {
-    const result = resolveForcedFinalAnswerTool([
-      {
-        id: "1",
-        type: "function",
-        function: { name: "workspace_read", arguments: JSON.stringify({ path: "a.ts" }) }
-      },
-      {
-        id: "2",
-        type: "function",
-        function: { name: "final_answer", arguments: JSON.stringify({ answer: "done" }) }
-      }
-    ]);
-    expect(result.toolCalls).toHaveLength(1);
-    expect(result.toolCalls[0]!.function.name).toBe("workspace_read");
-    expect(result.finalAnswerFromTool).toBeUndefined();
-    expect(result.finalAnswerIgnoredNote).toBe(
-      "[TOOL OUTCOME] status=not_run code=final_answer_ignored other_tools=1\nOther tools ran in this turn; re-issue final_answer alone when done."
-    );
   });
 });
 

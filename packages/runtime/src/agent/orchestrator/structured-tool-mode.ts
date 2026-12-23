@@ -3,36 +3,6 @@ import type {
   ProviderToolDefinition
 } from "../../provider/openai-compatible-gateway.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { parseToolArgumentsJson } from "../../tools/tool-arg-normalize.js";
-import { renderHarnessAnswer } from "../airlock/outcome-renderer.js";
-
-/**
- * Synthetic completion tool used in forced tool mode (small-model profiles).
- * Small models are unreliable at choosing between plain text and a tool call;
- * keeping them permanently in tool-calling mode (`tool_choice: "required"`)
- * and giving them an explicit "I'm done" tool removes that ambiguity. The
- * orchestrator converts a `final_answer` call back into a normal final text
- * response — the tool never executes anything.
- */
-export const FINAL_ANSWER_TOOL_NAME = "final_answer";
-export const FINAL_ANSWER_TOOL_SPEC: ProviderToolDefinition = {
-  type: "function",
-  function: {
-    name: FINAL_ANSWER_TOOL_NAME,
-    description:
-      "Deliver your final response to the user and end this task. Call this when the work is complete and verified, or when your reply is a plain text answer rather than another tool action. Do not call this together with other tools.",
-    parameters: {
-      type: "object",
-      properties: {
-        answer: {
-          type: "string",
-          description: "The complete final response for the user, in Markdown."
-        }
-      },
-      required: ["answer"]
-    }
-  }
-};
 
 /**
  * Structured tool mode (grammar-constrained decoding).
@@ -222,9 +192,6 @@ export interface ResolvedModelToolCalls {
   structuredFinalMessage?: string;
   /** Reasoning carried inside the grammar envelope (preserves thinking). */
   structuredReasoning?: string;
-  finalAnswerFromTool?: string;
-  /** When final_answer was dropped because other tools ran. */
-  finalAnswerIgnoredNote?: string;
 }
 
 /** Parse grammar-constrained structured output into synthetic tool calls or a final message. */
@@ -310,57 +277,4 @@ export function resolveStructuredToolEnvelope(
     return withReasoning({ toolCalls: [], structuredFinalMessage: envelope.final_message });
   }
   return withReasoning({ toolCalls: [] });
-}
-
-/**
- * Forced tool mode: convert a solo `final_answer` call back into plain text.
- * The synthetic tool exists only so small models never have to choose between
- * text output and tool calling.
- */
-export function resolveForcedFinalAnswerTool(
-  toolCalls: ProviderToolCall[]
-): Pick<ResolvedModelToolCalls, "toolCalls" | "finalAnswerFromTool" | "finalAnswerIgnoredNote"> {
-  if (!toolCalls.some((tc) => tc.function.name === FINAL_ANSWER_TOOL_NAME)) {
-    return { toolCalls };
-  }
-  const finalCall = toolCalls.find((tc) => tc.function.name === FINAL_ANSWER_TOOL_NAME)!;
-  const otherCalls = toolCalls.filter((tc) => tc.function.name !== FINAL_ANSWER_TOOL_NAME);
-  const extractAnswer = (): string => {
-    try {
-      const parsed: unknown = parseToolArgumentsJson(finalCall.function.arguments);
-      if (
-        parsed !== null &&
-        typeof parsed === "object" &&
-        "answer" in parsed &&
-        typeof parsed.answer === "string"
-      ) {
-        return parsed.answer;
-      }
-      if (typeof parsed === "string") return parsed;
-    } catch {
-      return (finalCall.function.arguments ?? "").trim();
-    }
-    return (finalCall.function.arguments ?? "").trim();
-  };
-  if (otherCalls.length > 0) {
-    const answer = extractAnswer().trim();
-    return {
-      toolCalls: otherCalls,
-      ...(answer.length > 0
-        ? {
-            finalAnswerIgnoredNote: renderHarnessAnswer({
-              status: "not_run",
-              code: "final_answer_ignored",
-              fields: { other_tools: otherCalls.length },
-              body: "Other tools ran in this turn; re-issue final_answer alone when done."
-            })
-          }
-        : {})
-    };
-  }
-  const answer = extractAnswer();
-  return {
-    toolCalls: [],
-    ...(answer.trim().length > 0 ? { finalAnswerFromTool: answer } : {})
-  };
 }

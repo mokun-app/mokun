@@ -290,9 +290,9 @@ describe("handleMalformedToolJson", () => {
     expect(outcome).toBeNull();
   });
 
-  it("keeps an answer produced from a valid call consumed upstream (final_answer)", () => {
+  it("keeps an answer beside a valid call consumed upstream", () => {
     const { outcome } = run("Everything is wired up.", [
-      { name: "final_answer", args: '{"answer":"Everything is wired up."}' }
+      { name: "workspace_read", args: '{"path":"src/a.ts"}' }
     ]);
     expect(outcome).toBeNull();
   });
