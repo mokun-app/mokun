@@ -1,11 +1,12 @@
-import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { dirname } from "node:path";
+import { constants } from "node:fs";
+import { access, readFile } from "node:fs/promises";
 import { stripHashes } from "./line-hashing.js";
 import { AnchorStateManager } from "./anchor-state-manager.js";
 import { resolveAnchorTarget } from "./anchored-edit-resolve.js";
 import { resolveBlockRange } from "../symbols/block-range.js";
 import { FileLock } from "./workspace-write/guards.js";
 import { decodeTextFile, encodeTextFile } from "./workspace-write/text-file-codec.js";
+import { writeFileAtomicAsync } from "../utils/atomic-write.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 
 export type AnchoredEditType =
@@ -282,8 +283,13 @@ export async function applyAnchoredEditsToFile(
     const finalLines = applyEdits(lines, resolvedEdits);
     const encoded = encodeTextFile(finalLines.join(decoded.codec.eol), decoded.codec);
     if (!encoded.ok) return { path: relativePath, success: false, error: encoded.error };
-    await mkdir(dirname(absPath), { recursive: true });
-    await writeFile(absPath, encoded.bytes);
+    try {
+      // The atomic rename would replace a file the user made read-only.
+      await access(absPath, constants.W_OK);
+      await writeFileAtomicAsync(absPath, encoded.bytes, { followSymlinks: true });
+    } catch (err) {
+      return { path: relativePath, success: false, error: unknownErrorMessage(err) };
+    }
     AnchorStateManager.reconcile(absPath, finalLines, taskId);
 
     const normalizations = resolvedEdits.flatMap((e) => e.normalizations);
@@ -306,8 +312,15 @@ export async function applyAnchoredEditsBatch(
 ): Promise<AnchoredEditFileResult[]> {
   const results: AnchoredEditFileResult[] = [];
   for (const file of files) {
-    const absPath = resolvePath(file.path);
-    results.push(await applyAnchoredEditsToFile(absPath, file.path, file.edits ?? [], taskId));
+    // Earlier files are already written, so a failure is this file's result, never a throw.
+    try {
+      const edits = file.edits ?? [];
+      if (!Array.isArray(edits)) throw new Error('"edits" must be an array of edit objects.');
+      const absPath = resolvePath(file.path);
+      results.push(await applyAnchoredEditsToFile(absPath, file.path, edits, taskId));
+    } catch (error) {
+      results.push({ path: file.path, success: false, error: unknownErrorMessage(error) });
+    }
   }
   return results;
 }

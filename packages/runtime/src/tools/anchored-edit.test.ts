@@ -1,9 +1,13 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { writeFile, readFile, rm } from "node:fs/promises";
+import { chmod, lstat, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { resolveAnchorTarget } from "./anchored-edit-resolve.js";
-import { applyAnchoredEditsToFile } from "./anchored-edit.js";
+import {
+  applyAnchoredEditsBatch,
+  applyAnchoredEditsToFile,
+  type AnchoredEdit
+} from "./anchored-edit.js";
 import { AnchorStateManager } from "./anchor-state-manager.js";
 import { hashLinesStateful } from "./anchor-state-manager.js";
 import { makeTempDir } from "@mokun/core/test-support";
@@ -201,4 +205,69 @@ describe("applyAnchoredEditsToFile local-model cases", () => {
     expect(result.success).toBe(true);
     expect((await readFile(file, "utf8")).trimEnd()).toBe("const a = 10;\nconst b = 20;");
   });
+});
+
+describe("applyAnchoredEditsBatch", () => {
+  afterEach(() => AnchorStateManager.reset());
+
+  it("reports a bad second file next to the first one it wrote", async () => {
+    const root = await makeTempDir("mokun-anchored-batch-");
+    await writeFile(path.join(root, "a.txt"), "alpha\nbeta\n", "utf8");
+    await writeFile(path.join(root, "b.txt"), "gamma\n", "utf8");
+    const resolve = (rel: string): string => {
+      if (rel === "outside.txt") throw new Error("Path escapes workspace sandbox");
+      return path.join(root, rel);
+    };
+    const edit = { anchor: "alpha", text: "omega" };
+
+    const results = await applyAnchoredEditsBatch(
+      [
+        { path: "a.txt", edits: [edit] },
+        { path: "outside.txt", edits: [edit] },
+        { path: "b.txt", edits: { anchor: "gamma" } as unknown as AnchoredEdit[] },
+        { path: "b.txt", edits: [null as unknown as AnchoredEdit] }
+      ],
+      resolve
+    );
+
+    expect(results.map((r) => r.success)).toEqual([true, false, false, false]);
+    expect(results[1]?.error).toContain("escapes workspace sandbox");
+    expect(await readFile(path.join(root, "a.txt"), "utf8")).toBe("omega\nbeta\n");
+    expect(await readFile(path.join(root, "b.txt"), "utf8")).toBe("gamma\n");
+  });
+
+  it("replaces the file in one step and keeps a link pointing at its target", async () => {
+    const root = await makeTempDir("mokun-anchored-atomic-");
+    const target = path.join(root, "a.txt");
+    const link = path.join(root, "link.txt");
+    await writeFile(target, "alpha\n", "utf8");
+    await symlink(target, link);
+    const before = (await stat(target)).ino;
+
+    const result = await applyAnchoredEditsToFile(link, "link.txt", [
+      { anchor: "alpha", text: "omega" }
+    ]);
+
+    expect(result.success).toBe(true);
+    expect((await lstat(link)).isSymbolicLink()).toBe(true);
+    expect(await readFile(target, "utf8")).toBe("omega\n");
+    expect((await stat(target)).ino).not.toBe(before);
+  });
+
+  it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
+    "leaves a read-only file alone",
+    async () => {
+      const root = await makeTempDir("mokun-anchored-readonly-");
+      const target = path.join(root, "a.txt");
+      await writeFile(target, "alpha\n", "utf8");
+      await chmod(target, 0o444);
+
+      const result = await applyAnchoredEditsToFile(target, "a.txt", [
+        { anchor: "alpha", text: "omega" }
+      ]);
+
+      expect(result.success).toBe(false);
+      expect(await readFile(target, "utf8")).toBe("alpha\n");
+    }
+  );
 });
