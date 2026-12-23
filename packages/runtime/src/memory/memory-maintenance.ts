@@ -7,6 +7,7 @@ import type { MaintenanceResult, MemoryObservability, StaleMemory } from "./type
 import type { MemoryStore } from "./memory-store.js";
 import { MemoryCompactor } from "./memory-compactor.js";
 import { logMemory } from "./memory-log.js";
+import { isHumanAuthored } from "./memory-write-pipeline.js";
 
 /** What maintenance reads and counts on; owned by `MemoryService`. */
 export interface MemoryMaintenanceDeps {
@@ -45,12 +46,14 @@ export function findStaleMemories(
  * Demote stale, low-confidence memories (tombstone them) so they stop
  * polluting retrieval. Conservative by design: only memories below the
  * staleness confidence floor (see `findStaleMemories`) AND older than
- * `staleAfterDays` are retired, and the row is kept for an audit window.
+ * `staleAfterDays` are retired, and the row is kept for an audit window. A
+ * memory a person wrote is never retired.
  */
 export function demoteStale(deps: MemoryMaintenanceDeps, workspaceHash: string): number {
   const stale = findStaleMemories(deps, workspaceHash);
   let demoted = 0;
   for (const s of stale) {
+    if (isHumanAuthored(deps.store.getById(s.id)?.source)) continue;
     if (deps.store.markSuperseded(s.id, null, "demoted: stale (low confidence, aged out)")) {
       demoted++;
     }

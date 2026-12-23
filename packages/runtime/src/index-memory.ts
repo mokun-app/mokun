@@ -12,7 +12,6 @@ export {
   type SearchResult,
   type ContextMemoryResult,
   MemoryCompactor,
-  type CompactionConfig,
   ExtractMemoryTool,
   type ExtractMemoryToolResult,
   extractMemoryToolParams,
@@ -30,7 +29,6 @@ export type {
   MemoryFilters,
   MemorySearchQuery,
   CompactionResult,
-  CompactionOptions,
   MemoryContextInjection,
   ContradictionAlert,
   StaleMemory

@@ -14,7 +14,6 @@ export type {
   MemoryFilters,
   MemorySearchQuery,
   CompactionResult,
-  CompactionOptions,
   MemoryContextInjection,
   ContradictionAlert,
   StaleMemory
@@ -29,7 +28,7 @@ export {
   MEMORY_NEAR_DUPLICATE_SIMILARITY,
   MEMORY_RELATED_SIMILARITY
 } from "./memory-embedding-service.js";
-export { MemoryCompactor, type CompactionConfig } from "./memory-compactor.js";
+export { MemoryCompactor } from "./memory-compactor.js";
 export {
   ExtractMemoryTool,
   type ExtractMemoryToolResult,

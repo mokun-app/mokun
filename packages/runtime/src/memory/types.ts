@@ -159,13 +159,6 @@ export interface CompactionResult {
   categoriesProcessed: MemoryCategory[];
 }
 
-export interface CompactionOptions {
-  /** Minimum records in a category to trigger compaction */
-  minRecordsPerCategory?: number;
-  /** Maximum token budget for compacted output per category */
-  maxTokensPerCategory?: number; // default 2000
-}
-
 // ---------------------------------------------------------------------------
 // Context injection types
 // ---------------------------------------------------------------------------

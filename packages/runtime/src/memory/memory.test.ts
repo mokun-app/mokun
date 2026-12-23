@@ -1,6 +1,6 @@
 /**
  * Memory system tests — MemoryService, ExtractMemoryTool, RecallMemoriesTool,
- * MemoryCompactor, and MemoryContextInjector.
+ * and MemoryContextInjector.
  *
  * Each test gets a unique temp DB path to ensure full isolation.
  */
@@ -10,7 +10,6 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { join } from "node:path";
 import { MemoryService } from "./memory-service.js";
 import type { MemoryStore } from "./memory-store.js";
-import { MemoryCompactor } from "./memory-compactor.js";
 import { MemoryContextInjector } from "./memory-context-injector.js";
 import { ExtractMemoryTool } from "./extract-memory-tool.js";
 import { RecallMemoriesTool } from "./recall-memories-tool.js";
@@ -344,14 +343,14 @@ describe("MemoryService manage stage", () => {
     expect(stats.byCategory.context).toBe(0);
   });
 
-  it("maintenance collapses near-duplicates into the strongest record", async () => {
+  it("maintenance collapses copies into the strongest record", async () => {
     for (let i = 0; i < 5; i++) {
       svc.create({
         workspaceHash: WS,
         sessionId: SESSION,
         category: "convention",
-        topic: `rule-${i}`,
-        content: `Convention rule ${i}: always use camelCase for identifiers in code.`,
+        topic: "naming-rule",
+        content: `Always use camelCase for identifiers in code${i % 2 ? "" : "."}`,
         source: "agent-tool",
         confidence: 0.8
       });
@@ -360,10 +359,9 @@ describe("MemoryService manage stage", () => {
     expect(result.compactedMerges).toBeGreaterThan(0);
 
     const live = svc.list({ workspaceHash: WS, minConfidence: 0.4 }).results;
-    // Near-duplicates collapsed into the strongest original — no synthetic
-    // "-summary" blob, the surviving record keeps its precise topic/content.
+    // Copies collapsed into one original; no synthetic record.
     expect(live.length).toBe(1);
-    expect(live[0]!.topic).toMatch(/^rule-\d$/);
+    expect(live[0]!.topic).toBe("naming-rule");
     expect(live[0]!.content).toContain("camelCase");
   });
 
@@ -536,58 +534,6 @@ describe("RecallMemoriesTool", () => {
     expect(result.success).toBe(true);
     expect(result.totalCount).toBe(1);
     expect(result.memories?.[0]?.topic).toBe("legacy-project-summary");
-  });
-});
-
-// ---------------------------------------------------------------------------
-// MemoryCompactor
-// ---------------------------------------------------------------------------
-
-describe("MemoryCompactor", () => {
-  it("compacts a category with multiple related records", async () => {
-    const svc = makeService();
-
-    for (let i = 0; i < 5; i++) {
-      svc.create({
-        workspaceHash: WS,
-        sessionId: SESSION,
-        category: "convention",
-        topic: `naming-rule-${i}`,
-        content: `Naming convention rule ${i}: use camelCase for variables and functions.`,
-        source: "agent-tool",
-        confidence: 0.8
-      });
-    }
-
-    const before = svc.list({ workspaceHash: WS }).results.length;
-    const compactor = new MemoryCompactor(svc.getStore());
-    const stats = await compactor.compactWorkspace(WS);
-
-    expect(stats).toBeDefined();
-    expect(typeof stats.mergedCount).toBe("number");
-    expect(Array.isArray(stats.categoriesProcessed)).toBe(true);
-
-    // The store should have had some compaction work done (or at least not crashed).
-    const after = svc.list({ workspaceHash: WS }).results.length;
-    expect(after).toBeGreaterThan(0);
-    expect(before).toBeGreaterThanOrEqual(5);
-  });
-
-  it("skips categories with fewer than minRecordsPerCategory entries", async () => {
-    const svc = makeService();
-    svc.create({
-      workspaceHash: WS,
-      sessionId: SESSION,
-      category: "fact",
-      topic: "solo-fact",
-      content: "Only fact.",
-      source: "agent-tool"
-    });
-
-    const compactor = new MemoryCompactor(svc.getStore(), { minRecordsPerCategory: 3 });
-    const stats = await compactor.compactWorkspace(WS);
-    // fact category only has 1 record — should not be processed
-    expect(stats.categoriesProcessed).not.toContain("fact");
   });
 });
 
@@ -1369,15 +1315,15 @@ describe("sentence-boundary trimming for injected content", () => {
 });
 
 describe("maintenance of preference memories", () => {
-  it("compacts near-duplicate preferences of the workspace", async () => {
+  it("compacts copied preferences of the workspace", async () => {
     const svc = makeService();
     for (let i = 0; i < 3; i++) {
       svc.create({
         workspaceHash: WS,
         sessionId: SESSION,
         category: "preference",
-        topic: `style-pref-${i}`,
-        content: `The user prefers concise answers with short paragraphs ${i}.`,
+        topic: "style-pref",
+        content: `The user prefers concise answers with short paragraphs${" ".repeat(i)}.`,
         source: "agent-tool",
         confidence: 0.6
       });

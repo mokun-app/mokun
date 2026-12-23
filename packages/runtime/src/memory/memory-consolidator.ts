@@ -2,7 +2,7 @@
  * LLM-driven memory consolidation — the "sleep" pass of the memory system.
  *
  * Write-time semantic dedup stops exact paraphrases, and the lexical
- * compactor collapses near-identical rows, but months of auto-extraction
+ * compactor folds true copies, but months of auto-extraction
  * still accumulate many small RELATED facts ("uses React", "prefers React
  * with Vite", "the frontend is React 19") where one dense memory would
  * retrieve better. This pass finds such clusters via embedding similarity
