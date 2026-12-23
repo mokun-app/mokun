@@ -106,6 +106,10 @@ export function normalizeSemanticToolArguments(
     coerceReplaceTextFields(value, normalizations);
   }
 
+  if (toolName === "workspace_edit_anchored") {
+    coerceAnchoredEditText(value, normalizations);
+  }
+
   if (toolName === "workspace_replace_symbol") {
     coerceReplaceSymbolArgs(value, normalizations);
   }
@@ -168,6 +172,18 @@ function coerceReplaceSymbolArgs(value: Record<string, unknown>, normalizations:
           break;
         }
       }
+    }
+  }
+}
+
+/** An anchored edit's new content under `workspace_replace`'s vocabulary takes its own name, `text`. */
+function coerceAnchoredEditText(value: Record<string, unknown>, normalizations: string[]): void {
+  const files: unknown[] = Array.isArray(value.files) ? value.files : [];
+  for (const file of files) {
+    if (!isRecord(file) || !Array.isArray(file.edits)) continue;
+    for (const edit of file.edits) {
+      if (!isRecord(edit)) continue;
+      renameAlias(edit, "text", REPLACE_NEW_TEXT_KEYS, "anchored_edits_key_alias", normalizations);
     }
   }
 }
@@ -239,18 +255,23 @@ function renameReplaceAliases(
   note: string,
   normalizations: string[]
 ): void {
-  const pairs = [
-    ["old_string", REPLACE_OLD_TEXT_KEYS],
-    ["new_string", REPLACE_NEW_TEXT_KEYS]
-  ] as const;
-  for (const [canonical, aliases] of pairs) {
-    if (target[canonical] != null) continue;
-    const alias = aliases.find((key) => key !== canonical && target[key] != null);
-    if (!alias) continue;
-    target[canonical] = target[alias];
-    delete target[alias];
-    normalizations.push(note);
-  }
+  renameAlias(target, "old_string", REPLACE_OLD_TEXT_KEYS, note, normalizations);
+  renameAlias(target, "new_string", REPLACE_NEW_TEXT_KEYS, note, normalizations);
+}
+
+function renameAlias(
+  target: Record<string, unknown>,
+  canonical: string,
+  aliases: readonly string[],
+  note: string,
+  normalizations: string[]
+): void {
+  if (target[canonical] != null) return;
+  const alias = aliases.find((key) => key !== canonical && target[key] != null);
+  if (!alias) return;
+  target[canonical] = target[alias];
+  delete target[alias];
+  normalizations.push(note);
 }
 
 function applyInferredRegex(

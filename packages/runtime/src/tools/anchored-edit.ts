@@ -55,6 +55,16 @@ interface FailedEdit {
   error: string;
 }
 
+/** A missing `text` is a forgotten field, never a request to delete: only `""` asks for that. */
+function missingTextError(edit: AnchoredEdit): string | null {
+  const editType = edit.edit_type ?? "replace";
+  if (editType === "delete_block" || typeof edit.text === "string") return null;
+  return (
+    `This ${editType} edit has no "text", so nothing was applied for it. Send the new content as "text"; ` +
+    `"text": "" deletes the lines of a replace, and delete_block removes a whole block.`
+  );
+}
+
 interface EndResolution {
   normalizedLineHashes: string[];
   lines: string[];
@@ -141,6 +151,8 @@ async function resolveEdits(
     if (lineIdx !== -1 && endIdx !== -1 && endIdx < lineIdx) {
       diagnostics.push("Range error: anchor must precede or equal end_anchor.");
     }
+    const missingText = missingTextError(edit);
+    if (missingText) diagnostics.push(missingText);
 
     if (diagnostics.length > 0) {
       failedEdits.push({ edit, error: diagnostics.join(" ") });

@@ -311,3 +311,31 @@ describe("top-level replace key aliases", () => {
     expect(result.value).toMatchObject({ old_string: "a", new_string: "" });
   });
 });
+
+describe("anchored edit key aliases", () => {
+  it("renames new-content aliases to text on every edit", () => {
+    const result = normalizeSemanticToolArguments("workspace_edit_anchored", {
+      files: [
+        {
+          path: "a.py",
+          edits: [
+            { anchor: "b = 2", new_string: "b = 20" },
+            { anchor: "c = 3", text: "c = 30", new_string: "kept" }
+          ]
+        }
+      ]
+    });
+    expect(result.value).toEqual({
+      files: [
+        {
+          path: "a.py",
+          edits: [
+            { anchor: "b = 2", text: "b = 20" },
+            { anchor: "c = 3", text: "c = 30", new_string: "kept" }
+          ]
+        }
+      ]
+    });
+    expect(result.normalizations).toEqual(["anchored_edits_key_alias"]);
+  });
+});

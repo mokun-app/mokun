@@ -161,3 +161,27 @@ describe("anchored edits that collide are reported, not silently merged", () => 
     expect(await readFile(file, "utf8")).toBe("l1\nl2\nfirst\nsecond\nl3\nl4\nl5\n");
   });
 });
+
+describe("anchored edit without new content", () => {
+  const body = "a = 1\nb = 2\nc = 3\n";
+
+  it.each(["replace", "insert_after", "insert_before", "replace_block", "insert_after_block"])(
+    "%s is refused and the file stays",
+    async (editType) => {
+      const file = await fixture("v.py", body);
+      const result = await applyAnchoredEditsToFile(file, "v.py", [
+        { edit_type: editType as "replace", anchor: "b = 2", end_anchor: "b = 2" }
+      ]);
+      expect(result.success).toBe(false);
+      expect(result.error).toContain('"text"');
+      expect(await readFile(file, "utf8")).toBe(body);
+    }
+  );
+
+  it("still deletes the line for an explicit empty text", async () => {
+    const file = await fixture("v.py", body);
+    const result = await applyAnchoredEditsToFile(file, "v.py", [{ anchor: "b = 2", text: "" }]);
+    expect(result.success).toBe(true);
+    expect(await readFile(file, "utf8")).toBe("a = 1\nc = 3\n");
+  });
+});
