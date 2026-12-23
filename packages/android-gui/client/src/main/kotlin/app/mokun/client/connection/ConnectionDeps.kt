@@ -1,6 +1,10 @@
 package app.mokun.client.connection
 
 import app.mokun.client.api.CompanionActions
+import app.mokun.client.api.MethodLanes
+import app.mokun.client.net.ClientHeaders
+import app.mokun.client.net.PinnedHttpConfig
+import app.mokun.client.socket.SocketTiming
 import app.mokun.client.wire.HostKind
 import app.mokun.kit.link.ReconnectBackoff
 import kotlin.random.Random
@@ -95,3 +99,18 @@ public interface HostObserver {
         }
     }
 }
+
+/** Everything a connection is given besides its host: the rules, the signals and the places it reports to. */
+public class ConnectionConfig(
+    public val lanes: MethodLanes,
+    public val policy: ReconnectPolicy = ReconnectPolicy.Default,
+    /** The protocol number this app speaks (`contracts/companion-protocol-version.json`). */
+    public val appProtocolVersion: Int,
+    public val signals: NetworkSignals = NetworkSignals.None,
+    public val localNetwork: LocalNetworkAccess = LocalNetworkAccess.NotRequired,
+    public val after: AfterConnect = AfterConnect.None,
+    public val observer: HostObserver = HostObserver.None,
+    public val headers: ClientHeaders = ClientHeaders.system,
+    public val http: PinnedHttpConfig = PinnedHttpConfig(),
+    public val socket: SocketTiming = SocketTiming(),
+)

@@ -4,17 +4,13 @@ import app.mokun.client.api.ActionReply
 import app.mokun.client.api.AnswerListener
 import app.mokun.client.api.CompanionActions
 import app.mokun.client.api.CompanionRoutes
-import app.mokun.client.api.MethodLanes
-import app.mokun.client.net.ClientHeaders
 import app.mokun.client.net.DeviceToken
 import app.mokun.client.net.HttpOutcome
 import app.mokun.client.net.NoAnswerCause
 import app.mokun.client.net.PinnedHttp
-import app.mokun.client.net.PinnedHttpConfig
 import app.mokun.client.socket.DropReason
 import app.mokun.client.socket.SocketEnd
 import app.mokun.client.socket.SocketFrame
-import app.mokun.client.socket.SocketTiming
 import app.mokun.client.socket.StateSocket
 import app.mokun.client.state.StateStore
 import app.mokun.client.store.SavedHost
@@ -47,21 +43,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import okhttp3.HttpUrl
-
-/** Everything a connection is given besides its host: the rules, the signals and the places it reports to. */
-public class ConnectionConfig(
-    public val lanes: MethodLanes,
-    public val policy: ReconnectPolicy = ReconnectPolicy.Default,
-    /** The protocol number this app speaks (`contracts/companion-protocol-version.json`). */
-    public val appProtocolVersion: Int,
-    public val signals: NetworkSignals = NetworkSignals.None,
-    public val localNetwork: LocalNetworkAccess = LocalNetworkAccess.NotRequired,
-    public val after: AfterConnect = AfterConnect.None,
-    public val observer: HostObserver = HostObserver.None,
-    public val headers: ClientHeaders = ClientHeaders.system,
-    public val http: PinnedHttpConfig = PinnedHttpConfig(),
-    public val socket: SocketTiming = SocketTiming(),
-)
 
 /**
  * The connection to one computer and one surface: it owns the pinned clients, the socket, the actions
@@ -116,6 +97,7 @@ public class CompanionConnection(
     private var learnedAlternates: List<String>? = null
     private var job: Job? = null
     private var revival: Job? = null
+    private val refocusing = AtomicBoolean(false)
     private var socket: StateSocket? = null
 
     private val http = PinnedHttp(host.fingerprint.orEmpty(), { token }, config.headers, config.http)
@@ -194,6 +176,21 @@ public class CompanionConnection(
         // Focusing twice is focusing once, so a lost answer is worth a second try.
         if (actions.call(SWITCH_SESSION, params, sessionId = null) is ActionReply.NoAnswer) {
             actions.call(SWITCH_SESSION, params, sessionId = null)
+        }
+    }
+
+    /**
+     * Focuses the chat on screen again if the held state is of another one (another client moved the focus),
+     * so its stream resumes. Called when the person acts on the chat, never by itself: two phones would
+     * otherwise take the focus from each other without end.
+     */
+    public suspend fun refocus() {
+        val shown = displayedChat ?: return
+        if (store.sessionId == shown || !refocusing.compareAndSet(false, true)) return
+        try {
+            show(shown)
+        } finally {
+            refocusing.set(false)
         }
     }
 
