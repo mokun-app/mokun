@@ -17,6 +17,7 @@ struct BrowserStepCardView: View {
 struct BrowserStepCardBody: View {
     let card: BrowserStepCard
     @State private var save: BrowserFlowSaveModel
+    private let client: BrowserFlowSaveClient?
     @State private var expanded: Bool
     @State private var isHovered = false
     @Environment(\.chatFontSize) private var fontSize
@@ -26,8 +27,19 @@ struct BrowserStepCardBody: View {
 
     init(card: BrowserStepCard, client: BrowserFlowSaveClient?, startsExpanded: Bool = false) {
         self.card = card
+        self.client = client
         _expanded = State(initialValue: startsExpanded)
         _save = State(initialValue: BrowserFlowSaveModel(stepIds: card.stepIds, client: client))
+    }
+
+    /// The card grows while its run goes on: the save follows the steps, unless one is being named or written.
+    static func saveModel(
+        _ held: BrowserFlowSaveModel, stepIds: [String], client: BrowserFlowSaveClient?
+    ) -> BrowserFlowSaveModel {
+        switch held.phase {
+        case .naming, .saving: held
+        default: BrowserFlowSaveModel(stepIds: stepIds, client: client)
+        }
     }
 
     private var tabs: [BrowserPaneTab] { apiService.workspace.browserPane?.tabs ?? [] }
@@ -66,6 +78,7 @@ struct BrowserStepCardBody: View {
         .onHover { isHovered = $0 }
         .animation(MokunMotion.quick, value: isHovered)
         .browserFlowNameSheet(save)
+        .onChange(of: card.stepIds) { _, stepIds in save = Self.saveModel(save, stepIds: stepIds, client: client) }
         .accessibilityElement(children: .contain)
     }
 

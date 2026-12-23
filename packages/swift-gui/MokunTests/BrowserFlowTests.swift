@@ -23,6 +23,17 @@ final class BrowserFlowTests: XCTestCase {
         return try JSONDecoder().decode(BrowserStepCard.self, from: Data(json.utf8))
     }
 
+    func testTheSaveFollowsACardThatGrewWhileRunning() async {
+        let client = Recorder([BrowserFlowSaveResult(error: "none")])
+        let early = BrowserFlowSaveModel(stepIds: ["a", "b"], client: client)
+        let grown = BrowserStepCardBody.saveModel(early, stepIds: ["a", "b", "c"], client: client)
+        await grown.save(name: "Login")
+        XCTAssertEqual(client.calls.map(\.stepIds), [["a", "b", "c"]])
+
+        grown.beginNaming()
+        XCTAssertTrue(BrowserStepCardBody.saveModel(grown, stepIds: ["d"], client: client) === grown, "an open name prompt stays")
+    }
+
     func testOnlyAFinishedCardOffersTheSave() throws {
         XCTAssertTrue(BrowserFlowSaveModel.canOffer(try card(phase: "completed")))
         XCTAssertTrue(BrowserFlowSaveModel.canOffer(try card(phase: "failed")))
