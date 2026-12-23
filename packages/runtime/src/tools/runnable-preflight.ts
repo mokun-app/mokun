@@ -3,6 +3,8 @@ import path from "node:path";
 import { describeUnavailable } from "../platform/run-user-command.js";
 import { venvCreators, venvExecutable } from "../platform/venv-paths.js";
 import { runCommandDetailed, tailOutput } from "./stack-bootstrap/run-command.js";
+import { resolveNodeBin } from "./project-test-resolve.js";
+import { findAuthoredFiles } from "./workspace-scan-utils.js";
 import { opClass } from "../utils/learned-deadline.js";
 import { truncateTrimmed } from "../utils/text-utils.js";
 
@@ -24,11 +26,39 @@ export interface RunnablePreflightResult {
   success: boolean;
   skipped?: boolean;
   skipReason?: string;
+  /** Skipped because it could not run, as against not applying or being deferred. */
+  unavailable?: boolean;
   summary: string;
   output?: string;
 }
 
 const OUTPUT_MAX_CHARS = 1_200;
+/**
+ * Project Python files looked through for the folders to compile, shallow ones first.
+ * @provenance cap
+ */
+const PYTHON_SOURCE_LIMIT = 1_000;
+/** Folders inside a compiled one that hold installed or tool-owned code. */
+const COMPILE_EXCLUDE = String.raw`(^|[/\\])(node_modules|site-packages|\.[^/\\]+)[/\\]`;
+
+/**
+ * `python -m compileall` over the project's own Python files, whatever its
+ * layout; null when it has none. A fixed folder list compiles nothing in a
+ * project laid out differently and still exits 0.
+ */
+export async function pythonCompileArgs(workspaceRoot: string): Promise<string[] | null> {
+  const { paths } = await findAuthoredFiles({
+    workspaceRoot,
+    limit: PYTHON_SOURCE_LIMIT,
+    filePattern: /\.py$/i
+  });
+  // Root files and top-level folders: short enough for any command line.
+  const targets = [...new Set(paths.map((file) => file.split(/[/\\]/)[0]!))].sort();
+  if (targets.length === 0) return null;
+  // Errors only: warnings are not compile failures, and a fresh tree (no .pyc
+  // cache) prints them all, pushing the errors out of the capped excerpt.
+  return ["-W", "ignore", "-m", "compileall", "-q", "-x", COMPILE_EXCLUDE, ...targets];
+}
 
 /** Detect a single primary manifest for lightweight compile checks. */
 export function detectWorkspaceManifest(workspaceRoot: string): WorkspaceManifestKind | null {
@@ -51,14 +81,17 @@ async function runPreflight(
   command: string,
   args: string[],
   workspaceRoot: string,
-  priorMs = PREFLIGHT_TIMEOUT_MS
+  priorMs = PREFLIGHT_TIMEOUT_MS,
+  extraReadOnlyPaths: string[] = []
 ): Promise<RunnablePreflightResult> {
   // `check` is one of this file's fixed check names.
-  const outcome = await runCommandDetailed(command, args, workspaceRoot, {
-    key: opClass("preflight", check),
-    priorMs,
-    ceilingMs: PREFLIGHT_CEILING_MS
-  });
+  const outcome = await runCommandDetailed(
+    command,
+    args,
+    workspaceRoot,
+    { key: opClass("preflight", check), priorMs, ceilingMs: PREFLIGHT_CEILING_MS },
+    extraReadOnlyPaths
+  );
   const result = outcome.result;
   if (!result) {
     const reason = describeUnavailable(command, outcome);
@@ -67,6 +100,7 @@ async function runPreflight(
       success: true,
       skipped: true,
       skipReason: reason,
+      unavailable: true,
       summary: `${check} skipped (${reason}).`
     };
   }
@@ -77,6 +111,30 @@ async function runPreflight(
     summary: result.code === 0 ? `${check} passed.` : `${check} failed.`,
     output
   };
+}
+
+/** The project's own compiler (hoisted ones included); `npx` would fetch a foreign package. */
+async function typescriptPreflight(
+  workspaceRoot: string,
+  tsconfig: string
+): Promise<RunnablePreflightResult> {
+  const check = "typescript-check";
+  const tsc = resolveNodeBin(workspaceRoot, "tsc");
+  if (!tsc) {
+    const reason = "TypeScript is not installed in node_modules";
+    return {
+      check,
+      success: true,
+      skipped: true,
+      skipReason: reason,
+      unavailable: true,
+      summary: `${check} skipped (${reason}).`
+    };
+  }
+  // A hoisted `node_modules` sits above the project, which the sandbox must be told.
+  return runPreflight(check, tsc, ["--noEmit", "-p", tsconfig], workspaceRoot, 90_000, [
+    path.dirname(path.dirname(tsc))
+  ]);
 }
 
 export interface RunnablePreflightOptions {
@@ -102,10 +160,8 @@ export async function runStackRunnablePreflight(
       const python = existsSync(path.join(options.workspaceRoot, venvPython))
         ? venvPython
         : venvCreators()[0]!.command;
-      // Warnings are not compile failures, and a fresh tree (no .pyc cache) prints
-      // them all: without `-W ignore` they push the errors out of the capped
-      // excerpt, so a baseline tree and the workspace stop being comparable.
-      const args = ["-W", "ignore", "-m", "compileall", "-q", "src", "app", "lib", "tests"];
+      const args = await pythonCompileArgs(options.workspaceRoot);
+      if (!args) return [];
       return [await runPreflight("python-compile", python, args, options.workspaceRoot, 60_000)];
     }
     case "node": {
@@ -123,12 +179,7 @@ export async function runStackRunnablePreflight(
           }
         ];
       }
-      const localTsc = path.join(options.workspaceRoot, "node_modules", ".bin", "tsc");
-      const command = existsSync(localTsc) ? localTsc : "npx";
-      const args = existsSync(localTsc)
-        ? ["--noEmit", "-p", tsconfig]
-        : ["tsc", "--noEmit", "-p", tsconfig];
-      return [await runPreflight("typescript-check", command, args, options.workspaceRoot, 90_000)];
+      return [await typescriptPreflight(options.workspaceRoot, tsconfig)];
     }
     case "swift":
       if (!options.deep) {
@@ -163,11 +214,16 @@ export function formatRunnablePreflightReport(results: RunnablePreflightResult[]
       ...(r.output ? { detail: r.output } : {})
     }));
   const success = results.every((r) => r.skipped || r.success);
+  // Nothing ran because nothing could: not a failure, and not a pass either.
+  const notRun = results.every((r) => r.skipped) && results.some((r) => r.unavailable);
   return JSON.stringify(
     {
       success,
+      ...(notRun ? { partial: true } : {}),
       summary: success
-        ? "Runnable preflight passed."
+        ? notRun
+          ? `Runnable preflight did not run: ${results.map((r) => r.skipReason).join("; ")}.`
+          : "Runnable preflight passed."
         : `Runnable preflight failed: ${results
             .filter((r) => !r.skipped && !r.success)
             .map((r) => r.check)

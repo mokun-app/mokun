@@ -35,7 +35,8 @@ function missing(manifest: string, tool: string): ProjectTestResolution {
 async function rubyTest(root: string, lookup: BinaryLookup): Promise<ProjectTestResolution | null> {
   if (!has(root, "Gemfile")) return null;
   const specs = has(root, ".rspec") || (has(root, "spec") && !has(root, "test"));
-  if (!specs && !has(root, "Rakefile")) return null;
+  // `rake test` needs tests to run: an app that only uses Rake or Bundler for tooling has none.
+  if (!specs && !(has(root, "Rakefile") && has(root, "test"))) return null;
   if (!(await lookup("bundle"))) return missing("Gemfile", "bundler");
   return specs
     ? { command: "bundle", args: ["exec", "rspec"], label: "bundle-rspec" }

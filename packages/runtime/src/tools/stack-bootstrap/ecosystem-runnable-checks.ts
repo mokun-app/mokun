@@ -9,6 +9,7 @@ import {
   tailOutput
 } from "./run-command.js";
 import { describeUnavailable } from "../../platform/run-user-command.js";
+import { pythonCompileArgs } from "../runnable-preflight.js";
 import type { ProjectVerifyCheck } from "../project-verify-static-checks.js";
 import { truncateTrimmed } from "../../utils/text-utils.js";
 
@@ -123,16 +124,12 @@ export async function runEcosystemRunnableChecks(
 
   const venvPython = venvExecutable(".venv", "python");
   if (existsSync(path.join(workspaceRoot, venvPython))) {
-    checks.push(
-      await commandCheck(
-        "python-compile",
-        venvPython,
-        // Errors only: see `runStackRunnablePreflight` for why warnings are dropped.
-        ["-W", "ignore", "-m", "compileall", "-q", "src", "config", "tests"],
-        workspaceRoot,
-        120_000
-      )
-    );
+    const compileArgs = await pythonCompileArgs(workspaceRoot);
+    if (compileArgs) {
+      checks.push(
+        await commandCheck("python-compile", venvPython, compileArgs, workspaceRoot, 120_000)
+      );
+    }
     if (existsSync(path.join(workspaceRoot, "manage.py"))) {
       checks.push(
         await commandCheck(
@@ -145,12 +142,6 @@ export async function runEcosystemRunnableChecks(
       );
     }
     // pytest lives in runProjectTests — avoid double-running.
-  }
-
-  if (existsSync(path.join(workspaceRoot, "Gemfile"))) {
-    checks.push(
-      await commandCheck("rails-test", "bundle", ["exec", "rails", "test"], workspaceRoot)
-    );
   }
 
   const xcodeProjects = xcodeProjectNames(workspaceRoot);
@@ -195,6 +186,19 @@ async function xcodeProjectCheck(
   }
   const listingOutput = tailOutput(listed.stdout, listed.stderr);
   if (listed.code !== 0) {
+    // Command Line Tools alone ship an `xcodebuild` that refuses every action:
+    // if it cannot even name its version, the project was never looked at.
+    const version = await runCommand("xcodebuild", ["-version"], workspaceRoot);
+    if (version?.code !== 0) {
+      return {
+        check,
+        success: true,
+        skipped: true,
+        skipReason: "xcodebuild cannot run here (no full Xcode selected)",
+        unavailable: true,
+        output: truncateTrimmed(listingOutput, OUTPUT_MAX_CHARS)
+      };
+    }
     return {
       check,
       success: false,

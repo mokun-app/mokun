@@ -286,11 +286,6 @@
       "kind": "code-or-enum",
       "note": "curl option names and docker / kubectl verbs: CLI tokens, no human language — reviewed 2026-11-13"
     },
-    "tools/runnable-preflight.ts": {
-      "count": 1,
-      "kind": "code-or-enum",
-      "note": "python -W ignore -m compileall argv: CLI tokens and source folder names, no human language — reviewed 2026-11-28"
-    },
     "tools/shell-sandbox/denial-signatures.ts": {
       "count": 1,
       "kind": "code-or-enum",

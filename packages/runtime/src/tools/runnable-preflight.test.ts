@@ -41,6 +41,39 @@ describe("runnable-preflight", () => {
     expect(parsed.findings.length).toBeGreaterThan(0);
   });
 
+  it("compiles the project's Python whatever its folders are called", async () => {
+    const root = makeTempDirSync("mokun-pyflat-");
+    writeFileSync(path.join(root, "requirements.txt"), "");
+    writeFileSync(path.join(root, "main.py"), "def broken(:\n");
+    mkdirSync(path.join(root, "rechner", "node_modules"), { recursive: true });
+    writeFileSync(path.join(root, "rechner", "ok.py"), "x = 1\n");
+    writeFileSync(path.join(root, "rechner", "node_modules", "old.py"), "print 'x'\n");
+    const [result] = await runStackRunnablePreflight({ workspaceRoot: root });
+    expect(result?.success).toBe(false);
+    expect(result?.output).toContain("main.py");
+    expect(result?.output).not.toContain("old.py");
+  });
+
+  it("runs no compile check for a Python manifest without any Python file", async () => {
+    const root = makeTempDirSync("mokun-pyempty-");
+    writeFileSync(path.join(root, "pyproject.toml"), '[project]\nname = "demo"\n');
+    expect(await runStackRunnablePreflight({ workspaceRoot: root })).toEqual([]);
+  });
+
+  it("says TypeScript did not run instead of fetching a compiler or passing", async () => {
+    const root = makeTempDirSync("mokun-notsc-");
+    writeFileSync(path.join(root, "package.json"), "{}");
+    writeFileSync(path.join(root, "tsconfig.json"), "{}");
+    const results = await runStackRunnablePreflight({ workspaceRoot: root });
+    expect(results).toMatchObject([{ success: true, skipped: true, unavailable: true }]);
+    const report = JSON.parse(formatRunnablePreflightReport(results)) as {
+      partial?: boolean;
+      summary: string;
+    };
+    expect(report.partial).toBe(true);
+    expect(report.summary).toContain("did not run");
+  });
+
   it("reports Python compile errors, not the warnings a fresh tree prints", async () => {
     const root = makeTempDirSync("mokun-pycompile-");
     writeFileSync(path.join(root, "pyproject.toml"), '[project]\nname = "demo"\n');

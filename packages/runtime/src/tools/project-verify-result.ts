@@ -64,7 +64,7 @@ export function parseProjectVerifyResult(raw: string): ProjectVerifyParsed {
 
 /** Checks that build or run the project: one skipped means the verdict is partial, never a pass. */
 export const RUNNABLE_CHECK_RE =
-  /^(?:runnable-roots-truncated|xcode-projects-truncated|xcodebuild(?::.+)?|swift-build|cargo-build|go-build|python-compile|django-check|rails-test|prisma-validate|next-build)$/;
+  /^(?:runnable-roots-truncated|xcode-projects-truncated|xcodebuild(?::.+)?|swift-build|cargo-build|go-build|python-compile|django-check|prisma-validate|next-build)$/;
 
 export function composeVerifySummary(input: {
   failures: readonly ProjectVerifyCheck[];

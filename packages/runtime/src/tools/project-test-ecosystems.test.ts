@@ -36,7 +36,10 @@ describe("resolveEcosystemTest", () => {
       )
     ).toMatchObject({ args: ["exec", "rspec"] });
     expect(
-      await resolveEcosystemTest(project({ Gemfile: "", Rakefile: "" }), installed())
+      await resolveEcosystemTest(
+        project({ Gemfile: "", Rakefile: "", "test/a_test.rb": "" }),
+        installed()
+      )
     ).toMatchObject({
       skipped: true,
       skipReason: "Gemfile present but bundler is not installed"

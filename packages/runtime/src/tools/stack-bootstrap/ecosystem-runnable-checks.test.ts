@@ -5,11 +5,19 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { findNodeModulesRoot, runEcosystemRunnableChecks } from "./ecosystem-runnable-checks.js";
 
 const spawnReadPaths = vi.hoisted(() => [] as string[][]);
+/** Answers for `runCommand` by first argument after the target, instead of a real tool. */
+const scripted = vi.hoisted(() => ({
+  run: null as ((args: string[]) => { code: number; stdout: string; stderr: string }) | null
+}));
 
 vi.mock("./run-command.js", async (importOriginal) => {
   const original = await importOriginal<typeof import("./run-command.js")>();
   return {
     ...original,
+    runCommand: (
+      ...args: Parameters<typeof original.runCommand>
+    ): ReturnType<typeof original.runCommand> =>
+      scripted.run ? Promise.resolve(scripted.run(args[1])) : original.runCommand(...args),
     runCommandDetailed: (
       ...args: Parameters<typeof original.runCommandDetailed>
     ): ReturnType<typeof original.runCommandDetailed> => {
@@ -67,5 +75,28 @@ describe("schema validator checks", () => {
 
     const plain = makeTempDirSync("mokun-eco-schema-none-");
     expect(await runEcosystemRunnableChecks(plain)).toEqual([]);
+  });
+});
+
+describe("checks that have nothing to run or cannot run", () => {
+  it("does not run a Rails test for a project that only has a Gemfile", async () => {
+    const root = makeTempDirSync("mokun-eco-gem-");
+    writeFileSync(path.join(root, "Gemfile"), 'source "https://rubygems.org"\n');
+    expect(await runEcosystemRunnableChecks(root)).toEqual([]);
+  });
+
+  it("reports xcodebuild without a full Xcode as not run, not as a broken project", async () => {
+    const root = makeTempDirSync("mokun-eco-xcode-");
+    mkdirSync(path.join(root, "Demo.xcodeproj"));
+    scripted.run = () => ({ code: 1, stdout: "", stderr: "tool 'xcodebuild' requires Xcode" });
+    const stubbed = await runEcosystemRunnableChecks(root);
+    scripted.run = (args) =>
+      args[0] === "-version"
+        ? { code: 0, stdout: "Xcode 99.0", stderr: "" }
+        : { code: 74, stdout: "", stderr: "project is damaged" };
+    const damaged = await runEcosystemRunnableChecks(root);
+    scripted.run = null;
+    expect(stubbed).toMatchObject([{ success: true, skipped: true, unavailable: true }]);
+    expect(damaged).toMatchObject([{ success: false }]);
   });
 });
