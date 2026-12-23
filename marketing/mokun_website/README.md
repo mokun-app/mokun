@@ -4,14 +4,15 @@ Static marketing site for Mokun, published to GitHub Pages by `.github/workflows
 (started by hand until launch day). Plain HTML, CSS and a small script; every asset is
 local (fonts, icons, screenshots).
 
-| File                                                                                                     | Language | Purpose                                                                          |
-| -------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------- |
-| `index.html`                                                                                             | English  | Landing page (written by `tools/build-pages.mjs`); English only for now          |
-| `404.html`                                                                                               | English  | What GitHub Pages shows for a missing path (also `tools/build-pages.mjs`)        |
-| `roadmap.html`                                                                                           | English  | What is being built and what is planned (also `tools/build-pages.mjs`)           |
-| `app-review.html`                                                                                        | English  | Unlinked, noindex guide for Apple's App Review (`tools/copy/app-review.mjs`)     |
-| `impressum.html`, `privacy.html`, `app-privacy.html`, `extension-privacy.html`                           | English  | Legal notice and the three privacy policies (written by `tools/build-legal.mjs`) |
-| `de/impressum.html`, `de/datenschutz.html`, `de/app-datenschutz.html`, `de/erweiterung-datenschutz.html` | German   | The same four pages; the German texts are the legally binding ones               |
+| File                                                                                                     | Language | Purpose                                                                           |
+| -------------------------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------- |
+| `index.html`                                                                                             | English  | Landing page (written by `tools/build-pages.mjs`); English only for now           |
+| `404.html`                                                                                               | English  | What GitHub Pages shows for a missing path (also `tools/build-pages.mjs`)         |
+| `roadmap.html`                                                                                           | English  | What is being built and what is planned (also `tools/build-pages.mjs`)            |
+| `app-review.html`                                                                                        | English  | Unlinked, noindex guide for Apple's App Review (`tools/copy/app-review.mjs`)      |
+| `play-review.html`                                                                                       | English  | Unlinked, noindex guide for the Google Play review (`tools/copy/play-review.mjs`) |
+| `impressum.html`, `privacy.html`, `app-privacy.html`, `extension-privacy.html`                           | English  | Legal notice and the three privacy policies (written by `tools/build-legal.mjs`)  |
+| `de/impressum.html`, `de/datenschutz.html`, `de/app-datenschutz.html`, `de/erweiterung-datenschutz.html` | German   | The same four pages; the German texts are the legally binding ones                |
 
 The look is a riso print — flat apricot and paper, ink lines, hard offset prints, paper grain — the
 same as the Windows installer (`apps/tauri-gui/installer/setup/ui/`) and the Mac disk image
@@ -238,6 +239,8 @@ Read from the code, not from the docs — when one changes, change the copy:
 4. App Store submission: put `https://mokun.app/app-review.html` into App Store Connect → App
    Review Information → Notes, together with the cloud provider and a test key with a small spending
    limit (the key goes only into those notes, never onto the page), and attach a short screen
-   recording of pairing and a chat. Check the page's steps against the release you submit with.
+   recording of pairing and a chat. Google Play gets `https://mokun.app/play-review.html` the same way
+   (`packages/android-gui/store/PLAY-STORE.md`). Check the pages' steps against the release you submit
+   with.
 5. When the iPhone app is in the App Store, put its link on the page and into the website privacy
    section that says "once it is offered" (German: "sobald er angeboten wird").

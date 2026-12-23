@@ -1,5 +1,5 @@
 // Writes the landing page (index.html), the not-found page (404.html), the roadmap (roadmap.html,
-// tools/roadmap-page.mjs) and the unlinked guide for Apple's App Review team (app-review.html) from the copy in tools/copy/ (English only for now).
+// tools/roadmap-page.mjs) and the unlinked guides for the store reviewers (app-review.html for Apple, play-review.html for Google) from the copy in tools/copy/ (English only for now).
 // One idea per screen; the written page is plain static HTML.
 //   node marketing/mokun_website/tools/build-pages.mjs
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -9,6 +9,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import en from "./copy/en.mjs";
 import appReview from "./copy/app-review.mjs";
+import playReview from "./copy/play-review.mjs";
 import { EXTENSION_STORE_URL, SITE_URL, REPO, legalFooterLinks } from "./legal-pages.mjs";
 import { siteHead, siteHeader, siteFooter, tourVideo } from "./page-chrome.mjs";
 import { renderRoadmap } from "./roadmap-page.mjs";
@@ -353,12 +354,11 @@ function renderNotFound() {
 }
 
 /**
- * The guide for Apple's App Review team (copy/app-review.mjs): a plain page in the legal pages'
+ * A guide for a store's reviewers (copy/app-review.mjs, copy/play-review.mjs): a plain page in the legal pages'
  * layout, linked from nowhere on the site and kept out of search engines.
  */
-function renderAppReview() {
+function renderReviewGuide(name, r) {
   const c = en;
-  const r = appReview;
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -366,7 +366,7 @@ function renderAppReview() {
       base,
       title: r.title,
       description: r.description,
-      canonical: `${SITE_URL}app-review.html`,
+      canonical: `${SITE_URL}${name}`,
       alternates: [],
       robots: "noindex, nofollow"
     })}
@@ -398,11 +398,12 @@ for (const [name, page] of [
   ["index.html", render],
   ["404.html", renderNotFound],
   ["roadmap.html", renderRoadmap],
-  ["app-review.html", renderAppReview]
+  ["app-review.html", (name) => renderReviewGuide(name, appReview)],
+  ["play-review.html", (name) => renderReviewGuide(name, playReview)]
 ]) {
   const file = join(root, name);
   mkdirSync(dirname(file), { recursive: true });
   const options = (await prettier.resolveConfig(file)) ?? {};
-  writeFileSync(file, await prettier.format(await page(), { ...options, filepath: file }));
+  writeFileSync(file, await prettier.format(await page(name), { ...options, filepath: file }));
   console.log(`wrote ${name}`);
 }

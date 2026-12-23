@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Testing the Mokun Android app — Google Play review</title>
+    <meta
+      name="description"
+      content="How to test the Mokun Android app, which pairs with Mokun on a computer."
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#eba06a" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1f1410" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href="https://mokun.app/play-review.html" />
+
+    <link rel="icon" href="assets/img/hand/app-icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/img/favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="assets/fonts/pagella-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      document.documentElement.classList.add("js");
+      try {
+        const stored = localStorage.getItem("mokun-theme");
+        document.documentElement.dataset.theme =
+          stored === "light" || stored === "dark"
+            ? stored
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="assets/css/site.css" />
+    <script src="assets/js/site.js" defer></script>
+  </head>
+  <body class="page--plain">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="top__bar">
+        <a class="brand" href="./" aria-label="Mokun home"
+          ><img
+            class="brand__icon"
+            src="assets/img/hand/app-icon.svg"
+            alt=""
+            width="32"
+            height="32" /><span class="brand__word"></span
+        ></a>
+        <nav class="top__links" id="site-menu" aria-label="Main">
+          <a href="./#modes">Product</a>
+          <a href="./#tuned">Local models</a>
+          <a href="./#features">Features</a>
+          <a href="./#faq">FAQ</a>
+          <a href="./roadmap.html">Roadmap</a>
+          <a href="./blog/">Blog</a>
+        </nav>
+        <div class="top__end">
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-pressed="false"
+            aria-label="Dark theme"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+            </svg>
+          </button>
+          <a class="btn btn--primary" href="./#download">Download</a>
+          <button
+            class="menu-toggle"
+            type="button"
+            data-menu-toggle
+            aria-expanded="false"
+            aria-controls="site-menu"
+            aria-label="Menu"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path class="menu-toggle__bars" d="M4 7h16M4 12h16M4 17h16" />
+              <path class="menu-toggle__cross" d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="shell legal">
+      <article>
+        <h1>Testing the Mokun Android app</h1>
+        <p class="legal__stand">For the Google Play review team</p>
+
+        <p>
+          Mokun Companion for Android is a companion: it shows and continues the chats of
+          <strong>Mokun on a computer</strong>, which does the actual work. The phone runs no
+          language model of its own, and the app shows nothing until the two are paired. To test it
+          you need the free computer app and a model it can use. The steps below take about ten
+          minutes.
+        </p>
+
+        <h2>What you need</h2>
+        <ul>
+          <li>
+            A computer: Windows 10 or 11, a Mac with Apple silicon on macOS 26, or a Linux PC.
+          </li>
+          <li>A phone or tablet with Android 12 or later and the Mokun Companion app.</li>
+          <li>Both on the same Wi-Fi network.</li>
+          <li>
+            The test key from the sign-in details in Play Console, for a cloud model. No account is
+            needed anywhere.
+          </li>
+        </ul>
+
+        <h2>1. Install Mokun on the computer</h2>
+        <ul>
+          <li>
+            Open
+            <a href="https://github.com/mokun-app/mokun/releases/latest"
+              >the latest release on GitHub</a
+            >
+            and download the file for your computer: <code>Mokun-Setup-…-x64.exe</code> for Windows,
+            <code>Mokun-….dmg</code> for a Mac, <code>.deb</code> or <code>.rpm</code> for Linux.
+          </li>
+          <li>Install and start it.</li>
+        </ul>
+
+        <h2>2. Give it a model</h2>
+        <ul>
+          <li>
+            The first start walks through a short setup. On the step
+            <strong>Choose who does the thinking</strong>, click <strong>Add key</strong> next to
+            the provider named in the sign-in details, under “In the cloud” (<strong
+              >Show all providers</strong
+            >
+            lists the rest). Paste the test key, click <strong>Fetch models</strong>, tick the model
+            named there and save.
+          </li>
+          <li>
+            Finish the setup. The chat window opens; send any message to check that the model
+            answers.
+          </li>
+        </ul>
+
+        <h2>3. Turn on the phone connection on the computer</h2>
+        <ul>
+          <li>In Mokun on the computer, open <strong>Settings → Companion app</strong>.</li>
+          <li>
+            Turn on <strong>Allow companion app</strong>, then
+            <strong>Allow connections from other devices</strong>. If the computer’s firewall asks,
+            allow the connection.
+          </li>
+          <li>
+            A one-time pairing QR code appears. It works for one phone and expires after five
+            minutes; <strong>New code</strong> makes another.
+          </li>
+        </ul>
+
+        <h2>4. Pair the phone</h2>
+        <ul>
+          <li>
+            Open Mokun Companion, tap <strong>Scan pairing code</strong> and scan the code on the
+            computer. Android asks for the camera and, on recent versions, for the local network;
+            allow both.
+          </li>
+          <li>
+            Without a camera, for example in an emulator: click
+            <strong>Copy pairing link</strong> on the computer, then tap
+            <strong>Type the link instead</strong> in the app and paste it.
+          </li>
+          <li>Tap <strong>Pair</strong>. The app now shows the chats of the computer.</li>
+        </ul>
+
+        <h2>5. Try it</h2>
+        <ul>
+          <li>
+            Open the menu and the chat from step 2: it shows the same messages as the computer.
+          </li>
+          <li>
+            Send a new message from the phone, for example “Write a short packing list for a weekend
+            trip”. The answer streams in on the phone and on the computer at the same time.
+          </li>
+          <li>
+            Send another one and leave the app while it works. An ongoing notification shows the
+            connection to the computer (the app’s only foreground service); another one says when
+            the answer is ready.
+          </li>
+          <li>
+            Start a new chat, attach a photo, or use dictation (Android asks for the microphone the
+            first time).
+          </li>
+          <li>
+            If the model asks for permission before an action, the request appears on the phone and
+            can be answered there.
+          </li>
+        </ul>
+
+        <h2>Reporting an answer</h2>
+        <p>
+          An answer that is dangerous, offensive or misleading can be reported in the app: press and
+          hold the answer and choose <strong>Report answer</strong>. The report goes to the
+          developer only when you press <strong>Send</strong>; the sheet says what is in it.
+        </p>
+
+        <h2>Privacy and security</h2>
+        <ul>
+          <li>
+            The phone talks only to the paired computer, over HTTPS with a certificate pinned at
+            pairing. Apart from a report you send yourself, nothing goes through our servers; Mokun
+            has no accounts, analytics or tracking.
+          </li>
+          <li>
+            Chats stay on the computer. With a cloud model, the conversation goes from the computer
+            to that provider.
+          </li>
+          <li>Privacy policy: <a href="app-privacy.html">mokun.app/app-privacy.html</a>.</li>
+        </ul>
+
+        <h2>Contact</h2>
+        <p>Questions during review: <a href="mailto:hello@mokun.app">hello@mokun.app</a>.</p>
+      </article>
+    </main>
+
+    <footer class="foot grain">
+      <div class="shell">
+        <div class="foot__grid">
+          <div class="foot__brand">
+            <a class="brand" href="./"
+              ><img
+                class="brand__icon"
+                src="assets/img/hand/app-icon.svg"
+                alt=""
+                width="32"
+                height="32" /><span class="brand__word" role="img" aria-label="Mokun"></span
+            ></a>
+            <p>An open-source AI agent, built for local models.</p>
+            <p class="foot__social">
+              <a href="https://www.youtube.com/channel/UC0Iz75hwhJb96TyS_tOMU_g">YouTube</a>
+            </p>
+          </div>
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="./#modes">Product</a></li>
+              <li><a href="./#tuned">Local models</a></li>
+              <li><a href="./#features">Features</a></li>
+              <li><a href="./#faq">FAQ</a></li>
+              <li><a href="./roadmap.html">Roadmap</a></li>
+              <li><a href="./blog/">Blog</a></li>
+              <li><a href="./blog/releases.html">Release notes</a></li>
+              <li><a href="./#download">Download</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Open source</h2>
+            <ul>
+              <li><a href="https://github.com/mokun-app/mokun">GitHub</a></li>
+              <li>
+                <a href="https://github.com/mokun-app/mokun/blob/main/LICENSE"
+                  >Apache 2.0 license</a
+                >
+              </li>
+              <li>
+                <a href="https://github.com/mokun-app/mokun#quick-start">Build from source</a>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h2>Legal</h2>
+            <nav aria-label="Legal">
+              <a href="mailto:hello@mokun.app">Contact</a>
+              <a href="impressum.html">Legal notice</a>
+              <a href="privacy.html">Website privacy</a>
+              <a href="app-privacy.html">App privacy</a>
+              <a href="extension-privacy.html">Extension privacy</a>
+            </nav>
+          </div>
+        </div>
+        <div class="foot__fine">
+          <span
+            >© 2026 Mokun · Open source under Apache 2.0 · Logos are trademarks of their
+            owners.</span
+          >
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
