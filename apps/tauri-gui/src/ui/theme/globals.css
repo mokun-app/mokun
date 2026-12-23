@@ -1323,3 +1323,45 @@ body[data-resizing="true"] * {
 .cx-file-item {
   list-style: none;
 }
+
+/* `Slider`: the accent up to the middle of the handle, a quiet track after it. */
+.cx-slider {
+  --slider-handle-size: 16px;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: var(--slider-handle-size);
+  margin: 0;
+  background: transparent;
+}
+.cx-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--slider-fill)
+      calc(var(--slider-handle-size) / 2 + (100% - var(--slider-handle-size)) * var(--slider-part)),
+    var(--slider-rest) 0
+  );
+}
+.cx-slider::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: var(--slider-handle-size);
+  height: var(--slider-handle-size);
+  margin-top: calc((4px - var(--slider-handle-size)) / 2);
+  border: 2px solid var(--slider-fill);
+  border-radius: 50%;
+  background: var(--slider-handle);
+}
+.cx-slider:disabled {
+  opacity: 0.5;
+}
+@media (forced-colors: active) {
+  .cx-slider {
+    appearance: auto;
+  }
+  .cx-slider::-webkit-slider-thumb {
+    appearance: auto;
+  }
+}

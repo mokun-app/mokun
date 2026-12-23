@@ -17,6 +17,7 @@ import {
   type DesignFilmMark,
   type DesignMotionState
 } from "../../domain/design-motion.js";
+import { Slider } from "../../ui/primitives/Slider.js";
 import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
 import {
   opacity,
@@ -89,8 +90,8 @@ export function DesignMotionBar(props: DesignMotionBarProps): JSX.Element {
       />
       <span style={{ ...timeStyle, textAlign: "right" }}>{time}</span>
       <div style={{ flex: 1, minWidth: 0, display: "grid", gap: 2 }}>
-        <input
-          type="range"
+        <Slider
+          mode={mode}
           aria-label={uiText("designMotion.position")}
           aria-valuetext={
             scene
@@ -101,7 +102,6 @@ export function DesignMotionBar(props: DesignMotionBarProps): JSX.Element {
           max={motion.duration}
           step={MOTION_SCRUB_STEP}
           value={shown}
-          style={{ width: "100%", margin: 0, accentColor: palette.accentFill }}
           onChange={(event) => {
             const next = Number(event.target.value);
             setScrub(next);

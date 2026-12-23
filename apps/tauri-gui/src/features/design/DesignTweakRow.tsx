@@ -17,6 +17,7 @@ import {
 } from "../../domain/design-tweaks.js";
 import { PopupMenuButton } from "../../ui/primitives/PopupMenuButton.js";
 import { SegmentedControl } from "../../ui/primitives/SegmentedControl.js";
+import { Slider } from "../../ui/primitives/Slider.js";
 import { Switch } from "../../ui/primitives/Switch.js";
 import { paletteFor, type ThemeMode, sizeStyle, weights } from "../../ui/theme/tokens.js";
 
@@ -30,14 +31,13 @@ function ControlBody(props: {
   switch (control.control) {
     case "slider":
       return (
-        <input
-          type="range"
+        <Slider
+          mode={mode}
           aria-label={tweak.label}
           min={control.min}
           max={control.max}
           step={control.step}
           value={control.value}
-          style={{ width: "100%" }}
           onChange={(event) => edit.setTweak(tweak.id, Number(event.target.value))}
         />
       );

@@ -9,6 +9,7 @@ import type { JSX } from "react";
 import type { DesignEdit } from "../../app/use-design-edit.js";
 import { colorInputValue, designTokenNumber } from "../../domain/design-edit.js";
 import { PanelSection, PanelSectionHeader } from "../../ui/primitives/PanelList.js";
+import { Slider } from "../../ui/primitives/Slider.js";
 import { TextField } from "../../ui/primitives/TextField.js";
 import { DesignTweakRow } from "./DesignTweakRow.js";
 import { paletteFor, type ThemeMode, sizeStyle, weights } from "../../ui/theme/tokens.js";
@@ -102,8 +103,8 @@ function TokenRows(props: { mode: ThemeMode; edit: DesignEdit }): JSX.Element {
                 onChange={(event) => edit.setToken(token.name, event.target.value)}
               />
             ) : (
-              <input
-                type="range"
+              <Slider
+                mode={mode}
                 aria-label={token.name}
                 min={0}
                 max={number.max}
