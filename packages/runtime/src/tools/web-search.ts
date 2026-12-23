@@ -40,7 +40,9 @@ import {
   HTML_CONVERT_MAX_CHARS,
   formatHtmlSkeleton,
   looksLikeJsShell,
-  looksLikeThinMarkdown
+  looksLikeThinMarkdown,
+  readBodyPrefix,
+  TEXT_BODY_MAX_BYTES
 } from "./web-search-page-fetch.js";
 import { isFetchRefusal, safeFetch, validateFetchUrl } from "./web-search-ssrf.js";
 import type {
@@ -447,10 +449,10 @@ export class WebSearch {
     const contentType = (response.headers.get("content-type") || "").toLowerCase();
 
     if (contentType.includes("application/json")) {
-      const data = await response.json();
+      const body = await decodeResponseText(response, contentType);
       return {
         success: true,
-        content: JSON.stringify(data, null, 2).slice(0, FETCH_READ_MAX_CHARS),
+        content: prettyJson(body).slice(0, FETCH_READ_MAX_CHARS),
         ...resolvedMeta
       };
     }
@@ -587,13 +589,23 @@ export class WebSearch {
   }
 }
 
+/** JSON indented for reading; a body cut at the download cap or malformed stays as sent. */
+function prettyJson(body: string): string {
+  try {
+    return JSON.stringify(JSON.parse(body), null, 2);
+  } catch (error) {
+    noteSuppressedError("web-search.prettyJson", error, "probe");
+    return body;
+  }
+}
+
 /**
  * Body text in the page's own charset. `Response.text()` always decodes
  * UTF-8, so Shift_JIS / EUC-JP / GBK / Big5 / windows-1251 pages came back
  * garbled. Charset from Content-Type, else an HTML <meta charset>, else UTF-8.
  */
 export async function decodeResponseText(response: Response, contentType: string): Promise<string> {
-  const bytes = Buffer.from(await response.arrayBuffer());
+  const bytes = await readBodyPrefix(response, TEXT_BODY_MAX_BYTES);
   const declared =
     /charset\s*=\s*["']?([\w.:-]+)/i.exec(contentType)?.[1] ??
     /<meta[^>]+charset\s*=\s*["']?([\w.:-]+)/i.exec(

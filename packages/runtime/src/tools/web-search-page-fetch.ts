@@ -13,6 +13,7 @@ import { latinEquivalentCutIndex, latinEquivalentLength } from "../utils/text-se
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 
 import { truncate } from "../utils/text-utils.js";
+import { readCapped } from "../utils/guarded-fetch.js";
 /**
  * Safety cap on the page text a structured scrape extracts records from; the model sees records, not this text.
  * @provenance cap
@@ -38,6 +39,29 @@ export const HTML_CONVERT_MAX_CHARS = 600_000;
  * @provenance cap
  */
 export const PDF_MAX_BYTES = 50 * 1024 * 1024;
+
+/**
+ * Most of a text, HTML or JSON body web_fetch downloads; far above what
+ * survives `FETCH_READ_MAX_CHARS`, so only a data dump or log is cut.
+ * @provenance cap
+ */
+export const TEXT_BODY_MAX_BYTES = 8 * 1024 * 1024;
+
+/** The first `maxBytes` of a body; the rest of the stream is cancelled, never buffered. */
+export async function readBodyPrefix(response: Response, maxBytes: number): Promise<Buffer> {
+  const reader = response.body?.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (reader && total < maxBytes) {
+    const { done, value } = (await reader.read()) as
+      { done: true; value?: undefined } | { done: false; value: Uint8Array };
+    if (done) break;
+    chunks.push(value.subarray(0, maxBytes - total));
+    total += value.byteLength;
+  }
+  await reader?.cancel();
+  return Buffer.concat(chunks);
+}
 
 /**
  * SPA shells ship large HTML payloads (bundle references, hydration state)
@@ -139,11 +163,11 @@ export async function extractPdfResponse(
         error: `PDF at ${url} is ${Math.round(declaredBytes / 1024 / 1024)} MB — too large to extract (limit ${PDF_MAX_BYTES / 1024 / 1024} MB).`
       };
     }
-    const buffer = Buffer.from(await response.arrayBuffer());
-    if (buffer.byteLength > PDF_MAX_BYTES) {
+    const buffer = await readCapped(response, PDF_MAX_BYTES);
+    if (!buffer) {
       return {
         success: false,
-        error: `PDF at ${url} is ${Math.round(buffer.byteLength / 1024 / 1024)} MB — too large to extract (limit ${PDF_MAX_BYTES / 1024 / 1024} MB).`
+        error: `PDF at ${url} is too large to extract (limit ${PDF_MAX_BYTES / 1024 / 1024} MB).`
       };
     }
     writeFileSync(tmpPath, buffer);
