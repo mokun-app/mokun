@@ -450,13 +450,43 @@ export const DEFAULT_REPLACE_CASCADE: Replacer[] = [
   new BlockAnchorReplacer()
 ];
 
-/** Cascade through replacers. Enforces uniqueness unless replaceAll is set. */
+/** At least one CRLF and no bare LF: LF text restores to these bytes exactly. */
+function isUniformlyCrlf(content: string): boolean {
+  return content.includes("\r\n") && !/(?<!\r)\n/.test(content);
+}
+
+/**
+ * Cascade through replacers. Enforces uniqueness unless replaceAll is set.
+ * A CRLF file is matched and rebuilt as LF text, so no strategy can leave a
+ * bare LF in it.
+ */
 export function cascadeReplace(
   content: string,
   oldText: string,
   newText: string,
   replacers: Replacer[] = DEFAULT_REPLACE_CASCADE,
   options: ReplaceOptions = {}
+): ReplaceAttempt {
+  if (!isUniformlyCrlf(content)) {
+    return cascadeWithChrome(content, oldText, newText, replacers, options);
+  }
+  const lfContent = content.replace(/\r\n/g, "\n");
+  const attempt = cascadeWithChrome(lfContent, toLf(oldText), toLf(newText), replacers, options);
+  if (!attempt.ok) return attempt;
+  // A needle that spells its breaks unlike the file matched through line endings.
+  const viaEol = attempt.strategy === "simple" && !content.includes(oldText);
+  const reported = viaEol ? withEditedRegion(lfContent, { ...attempt, strategy: "eol" }) : attempt;
+  return reported.ok
+    ? { ...reported, content: withLineEnding(reported.content, "\r\n") }
+    : reported;
+}
+
+function cascadeWithChrome(
+  content: string,
+  oldText: string,
+  newText: string,
+  replacers: Replacer[],
+  options: ReplaceOptions
 ): ReplaceAttempt {
   // The model's bytes first: `- item` lists and `+`/`-` prose are real content.
   const raw = cascadeReplaceVerbatim(content, oldText, newText, replacers, options);

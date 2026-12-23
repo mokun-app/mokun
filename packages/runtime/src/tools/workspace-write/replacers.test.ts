@@ -495,3 +495,21 @@ describe("unique-fragment edges", () => {
     expect(result).toMatchObject({ ok: true, content: "const total = computeSum(items);\n" });
   });
 });
+
+describe("cascadeReplace keeps a CRLF file CRLF", () => {
+  const crlf = (text: string): string => text.replace(/\n/g, "\r\n");
+  const file = crlf("function total() {\n    let sum = 0;\n\n    return sum;\n}\n");
+
+  it.each([
+    ["one-line needle, several new lines", "let sum = 0;", "let sum = 0;\n    let count = 0;"],
+    ["indent-tolerant match", "  let sum = 0;\n\n  return sum;", "  let sum = 1;\n\n  return sum;"],
+    ["block anchors", "function total() {\n let sum = 0;\n}", "function total() {\n  return 0;\n}"],
+    ["unique fragment", "      return sum;  ", "      return sum + 1;\n    // done  "]
+  ])("%s", (_name, oldText, newText) => {
+    const result = cascadeReplace(file, oldText, newText);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.content).not.toBe(file);
+    expect(result.content.replace(/\r\n/g, "")).not.toMatch(/[\r\n]/);
+  });
+});
