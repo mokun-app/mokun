@@ -31522,40 +31522,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/dom-serializer@2.0.0",
+      "bom-ref": "pkg:npm/dom-serializer@3.2.0",
       "name": "dom-serializer",
-      "version": "2.0.0",
+      "version": "3.2.0",
       "scope": "required",
-      "purl": "pkg:npm/dom-serializer@2.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/dom-serializer@3.1.1",
-      "name": "dom-serializer",
-      "version": "3.1.1",
-      "scope": "required",
-      "purl": "pkg:npm/dom-serializer@3.1.1",
+      "purl": "pkg:npm/dom-serializer@3.2.0",
       "licenses": [
         {
           "license": {
@@ -31723,40 +31694,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/domutils@3.2.2",
+      "bom-ref": "pkg:npm/domutils@4.1.2",
       "name": "domutils",
-      "version": "3.2.2",
+      "version": "4.1.2",
       "scope": "required",
-      "purl": "pkg:npm/domutils@3.2.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "BSD-2-Clause"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/domutils@4.0.2",
-      "name": "domutils",
-      "version": "4.0.2",
-      "scope": "required",
-      "purl": "pkg:npm/domutils@4.0.2",
+      "purl": "pkg:npm/domutils@4.1.2",
       "licenses": [
         {
           "license": {
@@ -31897,35 +31839,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/entities@4.5.0",
-      "name": "entities",
-      "version": "4.5.0",
-      "scope": "required",
-      "purl": "pkg:npm/entities@4.5.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "BSD-2-Clause"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/entities@7.0.1",
       "name": "entities",
       "version": "7.0.1",
@@ -31960,6 +31873,35 @@
       "version": "8.1.0",
       "scope": "required",
       "purl": "pkg:npm/entities@8.1.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "mac,tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/entities@9.0.0",
+      "name": "entities",
+      "version": "9.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/entities@9.0.0",
       "licenses": [
         {
           "license": {
@@ -33577,11 +33519,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/htmlparser2@10.1.0",
+      "bom-ref": "pkg:npm/htmlparser2@12.0.0",
       "name": "htmlparser2",
-      "version": "10.1.0",
+      "version": "12.0.0",
       "scope": "required",
-      "purl": "pkg:npm/htmlparser2@10.1.0",
+      "purl": "pkg:npm/htmlparser2@12.0.0",
       "licenses": [
         {
           "license": {
