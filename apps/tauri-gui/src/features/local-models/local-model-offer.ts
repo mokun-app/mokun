@@ -138,6 +138,8 @@ export function memoryReason(suggestion: LocalSuggestionRow): string {
 export interface EngineStateLine {
   text: string;
   tone: "working" | "failed" | "ready";
+  /** The engine's own words can be asked for. */
+  hasLog?: true;
 }
 
 /** What the engine is doing with a model; null while none is loaded. */
@@ -155,7 +157,11 @@ export function engineStateLine(
     case "loading":
       return { text: status.loadingText ?? uiText("localModels.page.loading"), tone: "working" };
     case "failed":
-      return { text: status.failureText ?? uiText("localModels.page.failed"), tone: "failed" };
+      return {
+        text: status.failureText ?? uiText("localModels.page.failed"),
+        tone: "failed",
+        ...(status.hasLog ? { hasLog: true } : {})
+      };
     case "ready":
       return {
         text:

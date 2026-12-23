@@ -1,6 +1,6 @@
 /**
  * Mokun's own engine in the parity boot. `localModels=installed` starts with
- * chats on a model of its own, `localModels=first` with no provider at all,
+ * chats on a model of its own, `localModels=failed` with one that does not start, `localModels=first` with no provider at all,
  * `localModels=off` is a build without the engine. A download runs through in
  * a few seconds.
  */
@@ -29,6 +29,11 @@ import {
 } from "./fixtures/local-models.js";
 
 /** @provenance design */
+const ENGINE_LOG = [
+  "llama_model_load: error loading model: tensor 'blk.0.attn_q.weight' has wrong shape",
+  "llama_model_load_from_file_impl: failed to load model",
+  "srv    load_model: failed to load model"
+].join("\n");
 const DOWNLOAD = { steps: 12, everyMs: 500 } as const;
 
 const MOKUN: ConnectedProviderRow = {
@@ -68,8 +73,19 @@ function keepSettings(
   return () => settings;
 }
 
+const hasModels = (mode: string | null): boolean => mode === "installed" || mode === "failed";
+
+function engineAtFirst(mode: string | null): LocalEngineStatus {
+  if (mode === "installed") {
+    return { ...engineOff, phase: "ready", model: ownModel.id, usedMiB: 29_700 };
+  }
+  return mode === "failed"
+    ? { ...engineOff, phase: "failed", model: ownModel.id, failure: "unknown", hasLog: true }
+    : engineOff;
+}
+
 function firstSettings(mode: string | null): Record<string, unknown> {
-  if (mode !== "installed") return {};
+  if (!hasModels(mode)) return {};
   return {
     provider: MOKUN.provider,
     defaultModel: ownModel.id,
@@ -93,18 +109,14 @@ export function registerLocalModelResponders(
 ): LocalModelsSnapshot | null {
   const mode = params.get("localModels");
   if (mode === "off") return null;
-  let status: LocalEngineStatus =
-    mode === "installed"
-      ? { ...engineOff, phase: "ready", model: ownModel.id, usedMiB: 29_700 }
-      : engineOff;
-  let library: LocalLibraryView =
-    mode === "installed"
-      ? {
-          ...emptyLibrary,
-          folders: [{ ...standardFolder, models: 1 }, addedFolder],
-          models: [ownModel]
-        }
-      : emptyLibrary;
+  let status = engineAtFirst(mode);
+  let library: LocalLibraryView = hasModels(mode)
+    ? {
+        ...emptyLibrary,
+        folders: [{ ...standardFolder, models: 1 }, addedFolder],
+        models: [ownModel]
+      }
+    : emptyLibrary;
   const settings = mode ? keepSettings(transport, firstSettings(mode)) : () => ({});
   let timer: ReturnType<typeof setInterval> | undefined;
   const show = (next: LocalEngineStatus): void => {
@@ -210,10 +222,11 @@ export function registerLocalModelResponders(
     customized.set(idOf(query), (query as { choices: LocalModelChoices }).choices);
     return { success: true };
   });
+  transport.respondOk("getLocalEngineLog", () => ({ success: true, log: ENGINE_LOG }));
   transport.respondOk("unloadLocalModel", () => {
     show({ phase: "off", downloads: status.downloads });
     return { success: true };
   });
-  const connectedProviders = mode === "installed" ? [MOKUN] : mode === "first" ? [] : undefined;
+  const connectedProviders = hasModels(mode) ? [MOKUN] : mode === "first" ? [] : undefined;
   return { localEngine: status, ...(connectedProviders ? { connectedProviders } : {}) };
 }

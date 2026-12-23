@@ -16,8 +16,8 @@ struct LocalModelSetupChoices: View {
             if let table = setup.wordTable {
                 SettingsToggleRow(
                     title: String(localized: "Read the word table from the SSD"),
-                    detail: String(localized: "Saves \(LocalModelText.memory(table.sizeMiB)) of memory. Answers stay the same.", comment: "The argument is a size"),
-                    isOn: choice(\.tableOnDisk, automatic: setup.automatic.tableOnDisk)
+                    detail: LocalModelSetupText.wordTable(table, fromDrive: tableOnDisk.wrappedValue),
+                    isOn: tableOnDisk
                 )
             }
             settingsPickerRow(
@@ -28,6 +28,8 @@ struct LocalModelSetupChoices: View {
             )
         }
     }
+
+    private var tableOnDisk: Binding<Bool> { choice(\.tableOnDisk, automatic: setup.automatic.tableOnDisk) }
 
     private func choice<Value: Equatable>(_ path: WritableKeyPath<LocalModelChoices, Value?>, automatic: Value) -> Binding<Value> {
         Binding(get: { model.choices[keyPath: path] ?? automatic }, set: { model.choices[keyPath: path] = $0 == automatic ? nil : $0 })

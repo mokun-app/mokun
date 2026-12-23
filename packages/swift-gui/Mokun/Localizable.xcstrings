@@ -488,6 +488,41 @@
         }
       }
     },
+    "Engine log" : {
+      "comment" : "The local engine's own messages",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protokoll der Engine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registro del motor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journal du moteur"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エンジンのログ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "引擎日志"
+          }
+        }
+      }
+    },
     "Experimental. Sends table-like tool results in a compact format: cheaper and faster on small context windows." : {
       "localizations" : {
         "de" : {
@@ -586,6 +621,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导出诊断信息…"
+          }
+        }
+      }
+    },
+    "Hide log" : {
+      "comment" : "Closes the local engine's own messages",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protokoll ausblenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar registro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer le journal"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログを隠す"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏日志"
           }
         }
       }
@@ -1070,6 +1140,41 @@
         }
       }
     },
+    "Show log" : {
+      "comment" : "Opens the local engine's own messages",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protokoll anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar registro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le journal"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログを表示"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示日志"
+          }
+        }
+      }
+    },
     "skills.sh skill registry" : {
       "localizations" : {
         "de" : {
@@ -1100,6 +1205,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "skills.sh 技能库"
+          }
+        }
+      }
+    },
+    "The model is on a slow drive, so its answers take longer. Without this, it needs %@ more memory." : {
+      "comment" : "The argument is a size",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell liegt auf einem langsamen Laufwerk, deshalb dauern Antworten länger. Ohne diese Einstellung braucht es %@ mehr Arbeitsspeicher."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo está en un disco lento, por eso las respuestas tardan más. Sin esta opción necesita %@ más de memoria."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle se trouve sur un disque lent, ses réponses prennent donc plus de temps. Sans cette option, il lui faut %@ de mémoire en plus."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルが低速なディスクにあるため、回答に時間がかかります。オフにすると、RAM がさらに %@ 必要です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型位于较慢的磁盘上，因此回答需要更长时间。关闭后需要多占用 %@ 内存。"
           }
         }
       }

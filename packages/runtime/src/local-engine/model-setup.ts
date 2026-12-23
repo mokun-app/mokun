@@ -2,6 +2,7 @@
 
 import { existsSync } from "node:fs";
 
+import { isSlowDrive } from "./drive-speed.js";
 import type { LocalEngine } from "./local-engine.js";
 import { AUTOMATIC_IDLE_MINUTES } from "./local-engine.js";
 import type { LocalEngineSettings, LocalModelChoices } from "./local-engine-settings.js";
@@ -27,6 +28,8 @@ export async function modelSetup(
   ]);
   const { plan, trainedTokens, line, eyesMiB } = opening;
   const tableMiB = line ? line.tableMiB + (line.loadedTableMiB ?? 0) : 0;
+  const [first] = model.version.files;
+  const slowDrive = tableMiB > 0 && first && (await isSlowDrive(model.file, first.size));
   const { layers } = model.header;
   const { refused } = readStartOptions(choices.startOptions);
   return {
@@ -56,7 +59,15 @@ export async function modelSetup(
           }
         }
       : {}),
-    ...(tableMiB > 0 ? { wordTable: { sizeMiB: tableMiB, onDisk: line!.tableMiB > 0 } } : {}),
+    ...(tableMiB > 0
+      ? {
+          wordTable: {
+            sizeMiB: tableMiB,
+            onDisk: line!.tableMiB > 0,
+            ...(slowDrive ? { slowDrive } : {})
+          }
+        }
+      : {}),
     ...(layers ? { layers } : {}),
     images: model.projector !== undefined,
     ...(refused ? { refusedOption: refused } : {})

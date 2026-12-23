@@ -8,7 +8,13 @@ import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { PopupMenuButton } from "../../ui/primitives/PopupMenuButton.js";
 import { Spinner } from "../../ui/primitives/Spinner.js";
 import { Switch } from "../../ui/primitives/Switch.js";
-import { iconSizes, paletteFor, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
+import {
+  fontStacks,
+  iconSizes,
+  paletteFor,
+  sizeStyle,
+  type ThemeMode
+} from "../../ui/theme/tokens.js";
 import { LOCAL_ENGINE_PROVIDER, isCustomized } from "../local-models/local-model-actions.js";
 import { engineStateLine, type EngineStateLine } from "../local-models/local-model-offer.js";
 import { modelFacts } from "../local-models/local-model-text.js";
@@ -21,7 +27,35 @@ import { InUseOffPopover } from "./InUseOffPopover.js";
 import type { EnabledModel, SettingsRecord } from "./provider-settings-model.js";
 import { turnOffPlan } from "./provider-switch-plan.js";
 
-/** What the engine is doing with a model, and the way to free its memory. */
+/** About eight lines; the rest scrolls.
+ * @provenance design */
+const LOG_HEIGHT = 140;
+
+function EngineLog({ mode, log }: { mode: ThemeMode; log: string }): JSX.Element {
+  const palette = paletteFor(mode);
+  return (
+    <pre
+      tabIndex={0}
+      aria-label={uiText("localModels.page.log")}
+      style={{
+        ...sizeStyle("monoCaption"),
+        fontFamily: fontStacks.mono,
+        flexBasis: "100%",
+        margin: "6px 0 0",
+        maxHeight: LOG_HEIGHT,
+        overflow: "auto",
+        whiteSpace: "pre-wrap",
+        overflowWrap: "anywhere",
+        userSelect: "text",
+        color: palette.inkSecondary
+      }}
+    >
+      {log}
+    </pre>
+  );
+}
+
+/** What the engine is doing with a model, and the way to free its memory or to see why it failed. */
 export function EngineState({
   mode,
   local,
@@ -33,6 +67,14 @@ export function EngineState({
 }): JSX.Element {
   const palette = paletteFor(mode);
   const failed = line.tone === "failed";
+  const [log, setLog] = useState<string | null>(null);
+  const showLog = (): void => {
+    if (log !== null) return setLog(null);
+    void local.actions
+      .log()
+      .then(setLog)
+      .catch(() => undefined);
+  };
   return (
     <span
       style={{
@@ -62,6 +104,14 @@ export function EngineState({
           />
         </span>
       ) : null}
+      {line.hasLog ? (
+        <SettingsAccentLink
+          mode={mode}
+          label={uiText(log === null ? "localModels.page.showLog" : "localModels.page.hideLog")}
+          onClick={showLog}
+        />
+      ) : null}
+      {line.hasLog && log !== null ? <EngineLog mode={mode} log={log} /> : null}
     </span>
   );
 }

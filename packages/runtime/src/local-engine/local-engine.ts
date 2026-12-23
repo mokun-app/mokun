@@ -20,6 +20,7 @@ import {
   machineMemory,
   memoryLineOf,
   plainNeedMiB,
+  programRuns,
   type MachineMemory
 } from "./memory-measure.js";
 import {
@@ -52,6 +53,8 @@ export interface LocalEngineDeps {
     onlyRepo?: string
   ) => Promise<InstalledModel[]>;
   memory?: () => Promise<MachineMemory>;
+  /** Whether a program starts on this system. */
+  runs?: (program: string) => Promise<boolean>;
   line?: (model: InstalledModel, choices: LocalModelChoices) => Promise<MemoryLine | null>;
 }
 
@@ -96,6 +99,7 @@ export class LocalEngine {
       models:
         deps.models ?? ((settings, onlyRepo) => installedModels(modelRoots(settings), onlyRepo)),
       memory: deps.memory ?? machineMemory,
+      runs: deps.runs ?? programRuns,
       line:
         deps.line ??
         ((model, choices) =>
@@ -116,10 +120,17 @@ export class LocalEngine {
     return this.client.home.baseUrl();
   }
 
-  /** Whether this build carries an engine. */
+  /** Whether this build carries an engine, and none that turned out not to start here. */
   available(): boolean {
     this.present ??= this.deps.program() !== null;
     return this.present;
+  }
+
+  /** Tries the engine once where a build does not fit every system of its kind. */
+  async checked(platform: NodeJS.Platform = process.platform): Promise<boolean> {
+    const program = this.deps.program();
+    if (platform === "linux" && program) this.present = await this.deps.runs(program);
+    return this.available();
   }
 
   async models(settings: LocalEngineSettings | undefined): Promise<InstalledModel[]> {

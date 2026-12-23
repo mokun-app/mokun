@@ -47,6 +47,16 @@ describe("LocalEngineDetail", () => {
     expect(screen.getByRole("status").textContent).toBe("The file is gone.");
   });
 
+  it("shows the engine's own words only when asked", async () => {
+    const log = "error loading model: tensor 'blk.0' has wrong shape";
+    const actions = open({ phase: "failed", model: ownModel.id, hasLog: true });
+    vi.mocked(actions.log).mockResolvedValue(log);
+    fireEvent.click(await screen.findByRole("button", { name: "Show log" }));
+    expect((await screen.findByLabelText("Engine log")).textContent).toBe(log);
+    fireEvent.click(screen.getByRole("button", { name: "Hide log" }));
+    expect(screen.queryByLabelText("Engine log")).toBeNull();
+  });
+
   it("points at a model's file", async () => {
     const actions = open();
     fireEvent.click(await screen.findByRole("button", { name: "More for Wren 4B" }));

@@ -125,6 +125,10 @@ final class LocalModelsFake: LocalModelsServing {
     func downloadLocalModel(repo: String, version: String) async throws { try called("download \(repo):\(version)") }
     func actOnLocalModel(_ action: LocalModelAction, id: String) async throws { try called("\(action.rawValue) \(id)") }
     func unloadLocalModel() async throws { try called("unload") }
+    func localEngineLog() async throws -> String {
+        try called("log")
+        return ""
+    }
     func localModelSetup(_ id: String, choices: LocalModelChoices?, downloadBytes: Double?) async throws -> LocalModelSetup {
         try called("setup \(id)\(downloadBytes.map { " \(Int($0))" } ?? "")")
         guard let setup else { throw LocalModelsRefusal.notFound }
@@ -394,8 +398,18 @@ final class LocalModelsTests: XCTestCase {
         XCTAssertEqual(slow, LocalEngineStateLine(text: "Little memory is free.", isWorking: true))
         let failed = LocalEngineStateLine.make(try Fixtures.status(phase: "failed", extra: #","failure":"damaged-file","failureText":"The file is damaged.""#), library: library)
         XCTAssertEqual(failed, LocalEngineStateLine(text: "The file is damaged.", failed: true))
+        let spoke = LocalEngineStateLine.make(try Fixtures.status(phase: "failed", extra: #","failure":"unknown","hasLog":true"#), library: library)
+        XCTAssertEqual(spoke?.hasLog, true)
         let loaded = LocalEngineStateLine.make(try Fixtures.status(phase: "ready", extra: #","usedMiB":38912"#), library: library)
         XCTAssertEqual(loaded?.text.contains("38"), true)
+    }
+
+    func testTheWordTableOfASlowDriveSaysSoWhileItIsReadFromThere() {
+        let slow = LocalModelSetup.WordTable(sizeMiB: 20_900, onDisk: true, slowDrive: true)
+        XCTAssertTrue(LocalModelSetupText.wordTable(slow, fromDrive: true).contains("slow drive"))
+        XCTAssertFalse(LocalModelSetupText.wordTable(slow, fromDrive: false).contains("slow drive"))
+        let fast = LocalModelSetup.WordTable(sizeMiB: 20_900, onDisk: true)
+        XCTAssertFalse(LocalModelSetupText.wordTable(fast, fromDrive: true).contains("slow drive"))
     }
 
     func testTheWayToTheFoldersNamesWhatIsWrongFirst() throws {

@@ -88,6 +88,8 @@ export interface LocalEngineStatus {
   failure?: EngineFailureCode;
   /** The reason for the user, where one is known; localized for each client. */
   failureText?: string;
+  /** The engine said something before it failed (`getLocalEngineLog`). */
+  hasLog?: true;
   downloads: LocalDownloadRow[];
   /** Absent until a client asked for one. */
   suggestions?: LocalSuggestions;
@@ -180,7 +182,8 @@ export interface LocalModelSetup {
     longestTokens: number;
   };
   /** Only for a model that has one. */
-  wordTable?: { sizeMiB: number; onDisk: boolean };
+  /** `slowDrive`: its drive answers too slowly to read from it while the model writes. */
+  wordTable?: { sizeMiB: number; onDisk: boolean; slowDrive?: boolean };
   /** The most that can go on the graphics chip. */
   layers?: number;
   /** Whether it comes with a part that sees images. */

@@ -7,6 +7,7 @@ import { promisify } from "node:util";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { readGgufWeights, type GgufWeights } from "./gguf-header.js";
 import { engineEnv, llamaCppProgram } from "./llama-cpp.js";
+import { MemoryLines, programStamp } from "./memory-lines.js";
 import {
   AUTOMATIC_CONTEXT_TOKENS,
   MIN_CONTEXT_TOKENS,
@@ -42,6 +43,18 @@ async function run(program: string, args: string[]): Promise<string> {
     windowsHide: true
   });
   return stdout;
+}
+
+/** Whether the program starts at all: a Linux older than the one it was built on lacks what it links to. */
+export async function programRuns(program: string): Promise<boolean> {
+  try {
+    await run(program, ["--version"]);
+    return true;
+  } catch (error) {
+    noteSuppressedError("memory-measure.runs", error, "best-effort");
+    // Ended for taking too long: a slow drive, not a broken program.
+    return (error as { killed?: boolean }).killed === true;
+  }
 }
 
 export function machineMemoryOf(devices: EngineDevice[], totalBytes: number): MachineMemory {
@@ -105,8 +118,9 @@ export function machineMemory(): Promise<MachineMemory> {
 const DISK_TABLE_BYTES = 4 * 1024 * MIB;
 
 const lines = new Map<string, Promise<MemoryLine | null>>();
+let kept: MemoryLines | undefined;
 
-/** What an installed model needs, asked once per file; null when the engine cannot tell. */
+/** What an installed model needs, asked once per file and engine; null when the engine cannot tell. */
 export function memoryLineOf(
   model: MeasuredFiles,
   /** Tells a replaced file from the one measured. */
@@ -115,12 +129,24 @@ export function memoryLineOf(
   const key = [model.files[0], stamp, model.tableOnDisk, ...(model.args ?? [])].join("\0");
   const known = lines.get(key);
   if (known) return known;
-  const measured = measureMemoryLine(model).then((line) => {
+  const measured = keptOrMeasured(model, key).then((line) => {
     if (!line) lines.delete(key);
     return line;
   });
   lines.set(key, measured);
   return measured;
+}
+
+async function keptOrMeasured(model: MeasuredFiles, key: string): Promise<MemoryLine | null> {
+  const program = llamaCppProgram("llama-fit-params");
+  if (!program) return null;
+  kept ??= new MemoryLines();
+  const keptKey = `${programStamp(program)}\0${key}`;
+  const known = kept.get(keptKey);
+  if (known) return known;
+  const line = await measureMemoryLine(model);
+  if (line) await kept.put(keptKey, line);
+  return line;
 }
 
 export interface MeasuredFiles {

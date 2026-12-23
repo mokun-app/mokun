@@ -9,6 +9,8 @@ struct LocalEngineStateLine: Equatable {
     let text: String
     var isWorking = false
     var failed = false
+    /// The engine's own words can be asked for.
+    var hasLog = false
 
     static func make(_ status: LocalEngineStatus?, library: LocalLibrary?) -> LocalEngineStateLine? {
         guard let status else { return nil }
@@ -17,7 +19,7 @@ struct LocalEngineStateLine: Equatable {
         case .waiting: return LocalEngineStateLine(text: String(localized: "Waiting for another chat to finish…"), isWorking: true)
         case .loading: return LocalEngineStateLine(text: status.loadingText ?? String(localized: "Loading the model…"), isWorking: true)
         case .failed:
-            return LocalEngineStateLine(text: status.failureText ?? String(localized: "The model could not start."), failed: true)
+            return LocalEngineStateLine(text: status.failureText ?? String(localized: "The model could not start."), failed: true, hasLog: status.hasLog == true)
         case .ready:
             guard let used = status.usedMiB, let total = library?.computer.totalMiB else {
                 return LocalEngineStateLine(text: String(localized: "Loaded", comment: "A local model is in memory"))
@@ -34,7 +36,39 @@ struct LocalEngineStateText: View {
     let line: LocalEngineStateLine
     var onUnload: (() -> Void)?
 
+    @Environment(MokunAPIService.self) private var apiService
+    @State private var log: String?
+
     var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            state
+            if line.hasLog, let log {
+                ScrollView {
+                    Text(verbatim: log)
+                        .font(MokunType.mono(MokunType.monoCaption))
+                        .foregroundStyle(MokunTheme.inkSecondary)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(maxHeight: Self.logHeight)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(Text("Engine log", comment: "The local engine's own messages"))
+            }
+        }
+    }
+
+    /// About eight lines; the rest scrolls.
+    private static let logHeight: CGFloat = 140
+
+    private func showLog() {
+        if log != nil {
+            log = nil
+        } else {
+            Task { log = try? await apiService.localEngineLog() }
+        }
+    }
+
+    private var state: some View {
         HStack(spacing: 6) {
             if line.isWorking {
                 MokunSpinner()
@@ -51,6 +85,18 @@ struct LocalEngineStateText: View {
                     .fontWeight(.semibold)
                     .foregroundStyle(MokunTheme.accent)
                     .help("Frees the memory. The model loads again with your next message.")
+            }
+            if line.hasLog {
+                Button(action: showLog) {
+                    if log == nil {
+                        Text("Show log", comment: "Opens the local engine's own messages")
+                    } else {
+                        Text("Hide log", comment: "Closes the local engine's own messages")
+                    }
+                }
+                .buttonStyle(.mokunFocusablePlain(cornerRadius: MokunRadius.segment))
+                .fontWeight(.semibold)
+                .foregroundStyle(MokunTheme.accent)
             }
         }
         .font(MokunType.chrome(MokunType.bodySmall))

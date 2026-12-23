@@ -377,5 +377,6 @@ export const IPC_LOCAL_MODEL_METHODS = new Set<IpcMethod>([
   "getLocalModelSetup",
   "customizeLocalModel",
   "useLocalModelFolder",
+  "getLocalEngineLog",
   "unloadLocalModel"
 ]);

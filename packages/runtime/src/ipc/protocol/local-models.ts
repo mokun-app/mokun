@@ -74,6 +74,11 @@ export interface IpcLocalModelMethods {
     params: { path: string; use: ModelFolderUse };
     result: { success: true } | LocalModelsRefused;
   };
+  /** What the engine printed before it failed; it may name files, so it is asked for, never part of the state. */
+  getLocalEngineLog: {
+    params: undefined;
+    result: { success: true; log: string } | LocalModelsRefused;
+  };
   /** Frees the memory as soon as no answer is being written. */
   unloadLocalModel: { params: undefined; result: { success: true } | LocalModelsRefused };
 }

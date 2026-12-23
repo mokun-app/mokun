@@ -105,6 +105,8 @@ struct LocalEngineStatus: Codable, Hashable {
     let loadingText: String?
     /// Why the last start failed, where the reason is known.
     let failureText: String?
+    /// The engine said something before it failed.
+    var hasLog: Bool?
     /// Memory the loaded model takes.
     let usedMiB: Double?
     let downloads: [LocalDownload]
@@ -178,6 +180,8 @@ struct LocalModelSetup: Codable, Hashable {
     struct WordTable: Codable, Hashable {
         let sizeMiB: Double
         let onDisk: Bool
+        /// Its drive answers too slowly to read from it while the model writes.
+        var slowDrive: Bool?
     }
 
     let id: String

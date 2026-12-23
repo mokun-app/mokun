@@ -68,6 +68,7 @@ const HANDLERS: Handlers = {
     await library.useFolder(path, use);
     return DONE;
   },
+  getLocalEngineLog: (library) => Promise.resolve({ success: true, log: library.log() }),
   unloadLocalModel: async (library) => {
     await library.unload();
     return DONE;

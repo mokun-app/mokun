@@ -142,6 +142,7 @@ export class LocalLibrary {
       ...(loadingText ? { loadingText } : {}),
       ...(failure ? { failure: failure.code } : {}),
       ...(failureText ? { failureText } : {}),
+      ...(failure?.detail ? { hasLog: true } : {}),
       downloads: this.engine.client.downloads().map(downloadRow),
       ...(this.suggestionsAsked
         ? { suggestions: suggestionRows(this.engine.suggestions.known()) }
@@ -303,8 +304,20 @@ export class LocalLibrary {
     this.changed();
   }
 
-  /** Follows the downloads of the folder in use, so what was left unfinished goes on. */
-  async followDownloads(): Promise<void> {
+  /** With the runtime: sees whether the engine starts here, and goes on with what was left unfinished. */
+  async start(): Promise<void> {
+    const own = engineFileOf(this.deps.settings())?.found;
+    if (own ? this.engine.available() : await this.engine.checked()) await this.followDownloads();
+    else this.changed();
+  }
+
+  /** The engine's own last lines after a failed start. */
+  log(): string {
+    return this.engine.client.state().failure?.detail ?? "";
+  }
+
+  /** Follows the downloads of the folder in use. */
+  private async followDownloads(): Promise<void> {
     const dir = ownModelsDir(this.deps.settings());
     if (this.watchedDir === dir && this.engine.client.isConnected()) return;
     // An engine host is started only when there is something to follow.

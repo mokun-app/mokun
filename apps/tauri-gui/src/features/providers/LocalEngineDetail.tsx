@@ -176,9 +176,8 @@ export function LocalEngineDetail(props: LocalModelSettingsRowProps): JSX.Elemen
     );
   }
   // The state stands on the model's row; one whose files are gone has none.
-  const stray = models.some(({ id }) => id === status?.model)
-    ? null
-    : engineStateLine(status, library);
+  const hasRow = models.some(({ id }) => id === status?.model);
+  const stray = hasRow || (!library && local.loading) ? null : engineStateLine(status, library);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28, paddingTop: 8 }}>
       <header style={{ display: "flex", flexDirection: "column", gap: 10 }}>

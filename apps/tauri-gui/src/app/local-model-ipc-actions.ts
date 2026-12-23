@@ -79,6 +79,7 @@ export function localModelActionsFor(chatStore: RuntimePort): LocalModelActions 
     changeDownload: async (step, id) => void (await call(DOWNLOAD_METHODS[step], { id })),
     remove: async (id) => void (await call("removeLocalModel", { id })),
     unload: async () => void (await call("unloadLocalModel", undefined)),
+    log: async () => (await call("getLocalEngineLog", undefined)).log,
     setup: async (id, choices, downloadBytes) =>
       (
         await call("getLocalModelSetup", {

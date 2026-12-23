@@ -192,6 +192,7 @@ export function LocalModelSetupChoices(
 ): JSX.Element {
   const { mode, state, setup } = props;
   const { automatic, wordTable } = setup;
+  const fromDrive = state.choices.tableOnDisk ?? automatic.tableOnDisk;
   return (
     <SettingsCard mode={mode}>
       {setup.shortestTokens < setup.trainedTokens ? <LengthRow {...props} /> : null}
@@ -200,10 +201,13 @@ export function LocalModelSetupChoices(
         <SettingsToggleRow
           mode={mode}
           label={uiText("localModels.customize.tableOnDisk")}
-          detail={uiText("localModels.customize.tableOnDiskDetail", {
-            size: memorySize(wordTable.sizeMiB)
-          })}
-          checked={state.choices.tableOnDisk ?? automatic.tableOnDisk}
+          detail={uiText(
+            fromDrive && wordTable.slowDrive
+              ? "localModels.customize.tableOnSlowDrive"
+              : "localModels.customize.tableOnDiskDetail",
+            { size: memorySize(wordTable.sizeMiB) }
+          )}
+          checked={fromDrive}
           onChange={(on) => state.choose({ tableOnDisk: kept(on, automatic.tableOnDisk) })}
         />
       ) : null}

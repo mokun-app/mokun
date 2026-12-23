@@ -274,10 +274,27 @@ describe("LocalLibrary", () => {
     expect(shown.status()).toBe(shown.status());
     client.setState({ phase: "failed", model: Q4, failure: { code: "damaged-file", detail: "" } });
     expect(shown.status()!.failureText).toContain("damaged");
+    expect(shown.status()).not.toHaveProperty("hasLog");
+    const detail = "error loading model: /models/finch.gguf";
+    client.setState({ phase: "failed", model: Q4, failure: { code: "unknown", detail } });
+    expect(shown.status()!.hasLog).toBe(true);
+    expect(JSON.stringify(shown.status())).not.toContain("finch.gguf");
+    expect(shown.log()).toBe(detail);
     client.setState({ phase: "loading", model: Q4 });
     expect(shown.status()).not.toHaveProperty("loadingText");
     client.setState({ phase: "loading", model: Q4, littleMemory: true });
     expect(shown.status()!.loadingText).toContain("little memory");
+  });
+
+  it("offers nothing where the engine does not start", async () => {
+    const engine = new LocalEngine({
+      client: client as unknown as EngineClient,
+      program: () => "/engine/llama-server",
+      runs: async () => false
+    });
+    expect(await engine.checked("darwin")).toBe(true);
+    expect(await engine.checked("linux")).toBe(false);
+    expect(library({ engine }).status()).toBeUndefined();
   });
 
   it("deletes a model but keeps the side file another version needs", async () => {

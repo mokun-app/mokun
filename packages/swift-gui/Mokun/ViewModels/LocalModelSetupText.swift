@@ -33,6 +33,15 @@ enum LocalModelSetupText {
         )
     }
 
+    /// What reading the word table from its drive saves, or costs.
+    static func wordTable(_ table: LocalModelSetup.WordTable, fromDrive: Bool) -> String {
+        let size = LocalModelText.memory(table.sizeMiB)
+        if fromDrive, table.slowDrive == true {
+            return String(localized: "The model is on a slow drive, so its answers take longer. Without this, it needs \(size) more memory.", comment: "The argument is a size")
+        }
+        return String(localized: "Saves \(size) of memory. Answers stay the same.", comment: "The argument is a size")
+    }
+
     /// Every doubling takes the same way on the slider, so short lengths are as easy to hit as long ones.
     static func position(_ tokens: Int) -> Double { log2(Double(max(1, tokens))) }
 

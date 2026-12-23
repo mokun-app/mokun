@@ -34,9 +34,7 @@ export function localLibraryFor(
   });
   ctx.localLibrary = library;
   void library
-    .followDownloads()
-    .catch((error: unknown) =>
-      noteSuppressedError("local-library.follow-downloads", error, "best-effort")
-    );
+    .start()
+    .catch((error: unknown) => noteSuppressedError("local-library.start", error, "best-effort"));
   return library;
 }
