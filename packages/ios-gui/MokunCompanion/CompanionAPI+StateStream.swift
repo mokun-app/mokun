@@ -9,8 +9,10 @@ extension CompanionAPI {
         guard let baseURL else { return }
         var req = URLRequest(url: baseURL.appendingPathComponent("api/state"))
         req.setValue(token, forHTTPHeaderField: "X-Mokun-Token")
-        guard let (data, response) = try? await session.data(for: req) else { return }
-        guard let snapshot = try? JSONDecoder().decode(CompanionState.self, from: data) else { return }
+        let epoch = hostEpoch
+        guard let (data, response) = try? await session.data(for: req), epoch == hostEpoch else { return }
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard let snapshot = Self.answer(CompanionState.self, from: data, status: status) else { return }
         let rev = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: StateStreamRevision.header)
             .flatMap(Int.init)
         // The socket may have applied newer patches while this request was in flight.

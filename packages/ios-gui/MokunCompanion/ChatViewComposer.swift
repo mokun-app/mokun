@@ -15,7 +15,11 @@ extension ChatView {
                     .padding(.horizontal, CompanionSpace.s12)
                     .padding(.top, CompanionSpace.s8)
             }
-            OutboxList(outbox: Outbox.shared, sessionId: session.id) { text in
+            OutboxList(
+                outbox: Outbox.shared, sessionId: session.id,
+                // A removed refused message frees the ones behind it.
+                onRemove: { Task { await api.flushOutbox() } }
+            ) { text in
                 composerText = composerText.isEmpty ? text : composerText + "\n" + text
             }
             composer

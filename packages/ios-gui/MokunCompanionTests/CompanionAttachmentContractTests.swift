@@ -126,6 +126,18 @@ final class CompanionAttachmentContractTests: XCTestCase {
         guard case .rejected = SendResult.decode(from: nil) else { return XCTFail("expected rejection") }
     }
 
+    func testARuntimeThatIsNotRunningLeavesTheMessageWaiting() {
+        let asleep = data(#"{"error":"runtime_not_running","projectId":"p1"}"#)
+        XCTAssertTrue(SendResult.decode(from: asleep, status: 503).isUnreachable)
+        guard case .rejected(let code, _) = AttachResult.decode(from: asleep, httpStatus: 503) else {
+            return XCTFail("expected rejection")
+        }
+        XCTAssertNil(code)
+        XCTAssertFalse(SendResult.decode(from: data(#"{"error":"Not found"}"#), status: 404).isUnreachable)
+        XCTAssertFalse(
+            SendResult.decode(from: data(#"{"id":"r","error":{"code":503,"message":"busy"}}"#), status: 503).isUnreachable)
+    }
+
     // MARK: - transcript
 
     func testUserMessageDecodesAttachmentChips() throws {

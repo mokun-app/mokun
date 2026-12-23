@@ -37,6 +37,10 @@ final class CompanionAPI: ObservableObject {
     /// The network path as the monitor last saw it; prefetch checks it for Low Data Mode and metered links.
     var currentPath: NWPath?
     var prefetchTask: Task<Void, Never>?
+    /// Tries waiting messages again while the connection stands (`retryOutboxWhileConnected`).
+    var outboxRetry: Task<Void, Never>?
+    /// Bumped by `disconnect`: a reply that finds it changed answers for a Mac this client has left.
+    private(set) var hostEpoch = 0
     /// True while iOS runs an app refresh (`OfflineBackgroundRefresh`): the prefetch may run out of sight.
     var inRefreshWindow = false
     @Published var state = CompanionState() {
@@ -296,9 +300,19 @@ final class CompanionAPI: ObservableObject {
     func disconnect() {
         shouldStayConnected = false
         connectGeneration += 1
+        hostEpoch += 1
         backoffPending = false
         reconnectTask?.cancel(); reconnectTask = nil
         prefetchTask?.cancel(); prefetchTask = nil
+        outboxRetry?.cancel(); outboxRetry = nil
+        sessionsRefresh?.cancel(); sessionsRefresh = nil
+        sessionsRefreshPending = false
+        // Dropped, not written: the cache may already belong to the next Mac.
+        cacheSaveTask?.cancel(); cacheSaveTask = nil
+        cachePending = ChatCachePending()
+        baseURL = nil
+        token = ""
+        lastSyncedAt = nil
         lastHost = nil
         preferredOrigin = nil
         learnedAlternates = nil
@@ -310,6 +324,8 @@ final class CompanionAPI: ObservableObject {
         heldTranscript = nil
         sessions = []
         projectCatalog = nil
+        designChats = []
+        designFolderNames = [:]
         displayedSessionId = nil
         // Attachment ids belong to the host we just left.
         composerAttachments = [:]
@@ -339,7 +355,9 @@ final class CompanionAPI: ObservableObject {
     // MARK: - Actions
 
     private func fetchProjectCatalog() async -> [ChatProjectEntry]? {
-        guard let reply = await rawAction("listProjects", params: ChatProjectCatalog.listParams), reply.status == 200
+        let epoch = hostEpoch
+        guard let reply = await rawAction("listProjects", params: ChatProjectCatalog.listParams), reply.status == 200,
+              epoch == hostEpoch
         else { return nil }
         designFolderNames = ChatProjectEntry.decodeDesignFolderNames(reply: reply.data)
         return ChatProjectEntry.decodeList(reply: reply.data)
@@ -355,29 +373,31 @@ final class CompanionAPI: ObservableObject {
             repeat {
                 self?.sessionsRefreshPending = false
                 await self?.refreshSessions()
-            } while self?.sessionsRefreshPending == true
-            self?.sessionsRefresh = nil
+            } while self?.sessionsRefreshPending == true && !Task.isCancelled
+            // A cancelled pass was already replaced by `disconnect`.
+            if !Task.isCancelled { self?.sessionsRefresh = nil }
         }
     }
 
     func refreshSessions() async {
-        struct Wrapper: Codable { let result: SessionsResult? }
-        // action() returns nil on a failed request, so we only reach here with a
-        // real response — safe to replace + cache the last-known list.
-        if let wrapped: Wrapper = await action("listSessions", params: [:]) {
-            // A code surface lists one repo's chats: it has no chat projects and must not
-            // overwrite the drawer's cached chat list.
-            guard !surface.isCode else {
-                sessions = wrapped.result?.sessions ?? []
-                return
-            }
-            let catalog = await fetchProjectCatalog() ?? projectCatalog
-            projectCatalog = catalog
-            designChats = (wrapped.result?.sessions ?? []).filter(\.isDesignProject)
-            sessions = ChatProjectCatalog.reconcile(wrapped.result?.sessions ?? [], catalog: catalog)
-            ChatCache.saveSessions(sessions)
-            lastSyncedAt = Date()
+        // Only a reply that names a list replaces the one on screen and in the offline cache.
+        let epoch = hostEpoch
+        guard let reply = await rawAction("listSessions", params: [:]), epoch == hostEpoch,
+              let listed = Self.listedSessions(fromReply: reply.data, status: reply.status) else { return }
+        // A code surface lists one repo's chats: it has no chat projects and must not
+        // overwrite the drawer's cached chat list.
+        guard !surface.isCode else {
+            sessions = listed
+            return
         }
+        let catalog = await fetchProjectCatalog() ?? projectCatalog
+        guard epoch == hostEpoch else { return }
+        projectCatalog = catalog
+        designChats = listed.filter(\.isDesignProject)
+        sessions = ChatProjectCatalog.reconcile(listed, catalog: catalog)
+        // The next Mac may be selected before this client has left the old one.
+        if lastHost == nil || lastHost?.id == ChatCache.activeHost { ChatCache.saveSessions(sessions) }
+        lastSyncedAt = Date()
     }
 
     /// Display a chat and focus it on the runtime. Focus never stops another
@@ -520,12 +540,15 @@ final class CompanionAPI: ObservableObject {
 
     /// Edit a previous user message and re-run from there. With no new
     /// `attachmentIds` the runtime keeps the original message's attachments.
-    func editUserMessage(messageId: String, text: String, attachmentIds: [String] = []) async -> SendResult {
+    func editUserMessage(
+        messageId: String, text: String, attachmentIds: [String] = [], sessionId: String
+    ) async -> SendResult {
         let reply = await rawAction(
             "editUserMessage",
-            params: Self.editMessageParams(messageId: messageId, text: text, attachmentIds: attachmentIds)
+            params: Self.editMessageParams(messageId: messageId, text: text, attachmentIds: attachmentIds),
+            sessionId: sessionId
         )
-        return SendResult.decode(from: reply?.data)
+        return SendResult.decode(from: reply?.data, status: reply?.status)
     }
 
     /// `provider` names the picker group the model was chosen in; empty on a Mac that lists models flat.
@@ -582,19 +605,20 @@ final class CompanionAPI: ObservableObject {
     /// when attachments are present).
     /// `clientMessageId` names this send: the runtime admits it once, so a
     /// send that got no answer (it may have arrived) is retried once with the
-    /// same id — never a second message.
+    /// same id — never a second message. The caller names the chat: both
+    /// attempts go there, whichever chat is on screen by then.
     func sendMessage(
         _ text: String, attachmentIds: [String] = [], chatMcpServers: [String] = [],
-        clientMessageId: String = UUID().uuidString, sessionId: String? = nil
+        clientMessageId: String = UUID().uuidString, sessionId: String
     ) async -> SendResult {
         notifier.requestAuthorizationIfUseful(computerSetting: notificationLevelSetting)
         let params = Self.sendMessageParams(
             text: text, attachmentIds: attachmentIds, chatMcpServers: chatMcpServers,
             clientMessageId: clientMessageId
         )
-        let reply = await rawAction("sendMessage", params: params, sessionId: sessionId)
-        if reply != nil { return SendResult.decode(from: reply?.data) }
-        return SendResult.decode(from: await rawAction("sendMessage", params: params, sessionId: sessionId)?.data)
+        var reply = await rawAction("sendMessage", params: params, sessionId: sessionId)
+        if reply == nil { reply = await rawAction("sendMessage", params: params, sessionId: sessionId) }
+        return SendResult.decode(from: reply?.data, status: reply?.status)
     }
 
     /// Regenerate the last assistant reply (needs the user/assistant pair ids).
@@ -822,7 +846,7 @@ final class CompanionAPI: ObservableObject {
 
     private func action<T: Codable>(_ method: String, params: [String: Any]) async -> T? {
         guard let reply = await rawAction(method, params: params) else { return nil }
-        return try? JSONDecoder().decode(T.self, from: reply.data)
+        return Self.answer(T.self, from: reply.data, status: reply.status)
     }
 
     /// POST one IPC action; nil only when the request never got an answer.

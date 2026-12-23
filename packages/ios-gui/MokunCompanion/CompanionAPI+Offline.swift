@@ -85,9 +85,32 @@ extension CompanionAPI {
     func afterConnect() {
         noteSynced()
         prefetchTask?.cancel()
-        prefetchTask = Task { [weak self] in
+        // The flush runs beside the prefetch: cancelling that one must not cut off a send under way.
+        let flush = Task { [weak self] in
             await self?.flushOutbox()
+            self?.retryOutboxWhileConnected()
+        }
+        prefetchTask = Task { [weak self] in
+            await flush.value
             await self?.prefetchRecent()
+        }
+    }
+
+    /// While the connection stands, a waiting message is tried again after a growing pause: a send that
+    /// got no answer must not wait for the next reconnect.
+    func retryOutboxWhileConnected() {
+        guard outboxRetry == nil else { return }
+        outboxRetry = Task { [weak self] in
+            var attempt = 0
+            while !Task.isCancelled {
+                attempt += 1
+                try? await Task.sleep(for: .seconds(ReconnectBackoff.delay(attempt: attempt)))
+                guard let self, !Task.isCancelled, self.status == .connected,
+                      Outbox.shared.hasSendable(surface: self.surface) else { break }
+                await self.flushOutbox()
+            }
+            // A cancelled loop was already replaced by `disconnect`.
+            if !Task.isCancelled { self?.outboxRetry = nil }
         }
     }
 

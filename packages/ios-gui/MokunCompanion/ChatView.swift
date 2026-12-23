@@ -48,6 +48,7 @@ struct ChatView: View {
     /// An "Edit" tap while the composer holds a draft waits for the person's yes.
     @State var pendingEdit: PendingMessageEdit?
     @State var editingMessageId: String?
+    @ObservedObject var returnedDrafts = ReturnedDrafts.shared
     @StateObject var fullText = FullMessageTextStore()
     @EnvironmentObject var speech: CompanionSpeech
     @StateObject var talk = TalkModeController()
@@ -216,6 +217,7 @@ struct ChatView: View {
                 await api.fetchTurnSteps(sessionId: sessionId, turnId: turnId)
             }
         }
+        .onChange(of: waitingReturns, initial: true) { takeReturnedDrafts() }
         .onChange(of: isGenerating) { _, generating in
             if !generating { refreshComposerPlaceholder() }
         }

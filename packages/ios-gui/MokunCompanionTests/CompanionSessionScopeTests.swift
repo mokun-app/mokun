@@ -82,6 +82,34 @@ final class CompanionSessionScopeTests: XCTestCase {
         XCTAssertFalse(CompanionAPI.isSessionNotOpenReply(Data("not json".utf8), status: 500))
     }
 
+    // MARK: - Replies
+
+    func testARefusalAnswersNothing() {
+        let asleep = Data(#"{"error":"runtime_not_running","projectId":"p1"}"#.utf8)
+        XCTAssertNil(CompanionAPI.listedSessions(fromReply: asleep, status: 503))
+        XCTAssertNil(CompanionAPI.answer(CompanionState.self, from: asleep, status: 503))
+
+        let failed = Data(#"{"id":"r","error":{"code":500,"message":"boom"}}"#.utf8)
+        XCTAssertNil(CompanionAPI.listedSessions(fromReply: failed, status: 500))
+        XCTAssertNil(CompanionAPI.answer(CompanionState.self, from: failed, status: 200))
+    }
+
+    func testAReplyWithoutAListIsNotAnEmptyList() {
+        XCTAssertNil(CompanionAPI.listedSessions(fromReply: Data(#"{"id":"r"}"#.utf8), status: 200))
+        XCTAssertEqual(
+            CompanionAPI.listedSessions(fromReply: Data(#"{"id":"r","result":{"sessions":[]}}"#.utf8), status: 200)?.count, 0)
+    }
+
+    func testAListReplyNamesItsChats() throws {
+        let body = #"""
+        {"id":"r","result":{"sessions":[
+          {"id":"s1","title":"Garden plan","messageCount":2,"updatedAt":1700000000000}
+        ]}}
+        """#
+        let listed = try XCTUnwrap(CompanionAPI.listedSessions(fromReply: Data(body.utf8), status: 200))
+        XCTAssertEqual(listed.map(\.id), ["s1"])
+    }
+
     // MARK: - sessionActivity
 
     private let activityJSON = #"""

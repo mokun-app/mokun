@@ -86,7 +86,7 @@ enum AttachResult: Equatable {
         if httpStatus == 413 {
             return .rejected(code: "too_large", reason: String(localized: "That file is too large to send from the phone."))
         }
-        guard let data else {
+        guard let data, !CompanionAPI.isNotTaken(data, status: httpStatus) else {
             return .rejected(code: nil, reason: String(localized: "Could not reach the \(HostKind.current.name) to upload the attachment."))
         }
         struct Payload: Decodable {
@@ -99,6 +99,9 @@ enum AttachResult: Equatable {
             let error: String?
         }
         guard let envelope = try? JSONDecoder().decode(ActionResponse<Payload>.self, from: data) else {
+            if CompanionAPI.carriesError(data) {
+                return .rejected(code: nil, reason: String(localized: "The \(HostKind.current.name) rejected the attachment."))
+            }
             return .rejected(code: nil, reason: String(localized: "The \(HostKind.current.name) sent an unreadable reply to the upload."))
         }
         if let error = envelope.error {
@@ -125,8 +128,8 @@ enum SendResult: Equatable {
     case sent
     case rejected(code: String?, reason: String, missing: [String])
 
-    static func decode(from data: Data?) -> SendResult {
-        guard let data else {
+    static func decode(from data: Data?, status: Int? = nil) -> SendResult {
+        guard let data, !CompanionAPI.isNotTaken(data, status: status) else {
             return .rejected(code: unreachableCode, reason: String(localized: "Could not reach the \(HostKind.current.name) — message not sent."), missing: [])
         }
         struct Payload: Decodable {
@@ -136,6 +139,9 @@ enum SendResult: Equatable {
             let missing: [String]?
         }
         guard let envelope = try? JSONDecoder().decode(ActionResponse<Payload>.self, from: data) else {
+            if CompanionAPI.carriesError(data) {
+                return .rejected(code: nil, reason: String(localized: "The \(HostKind.current.name) rejected the message."), missing: [])
+            }
             return .rejected(code: nil, reason: String(localized: "The \(HostKind.current.name) sent an unreadable reply."), missing: [])
         }
         if let error = envelope.error {

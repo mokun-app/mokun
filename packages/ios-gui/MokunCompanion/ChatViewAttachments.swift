@@ -293,12 +293,15 @@ extension ChatView {
         Task {
             let result: SendResult
             if let editId {
-                result = await api.editUserMessage(messageId: editId, text: text, attachmentIds: ids)
+                result = await api.editUserMessage(
+                    messageId: editId, text: text, attachmentIds: ids, sessionId: session.id)
             } else {
-                result = await api.sendMessage(text, attachmentIds: ids, chatMcpServers: servers, clientMessageId: clientId)
+                result = await api.sendMessage(
+                    text, attachmentIds: ids, chatMcpServers: servers, clientMessageId: clientId, sessionId: session.id)
             }
             if result.isUnreachable, ids.isEmpty, editId == nil,
                Outbox.shared.enqueue(text: text, sessionId: session.id, surface: api.surface, id: clientId) {
+                api.retryOutboxWhileConnected()
                 return
             }
             restoreDraftIfRejected(result, draft: typed, attachments: attachments, editId: editId)
@@ -322,14 +325,12 @@ extension ChatView {
     ) {
         guard case .rejected(_, let reason, let missing) = result else { return }
         Haptics.warning()
-        composerText = ComposerTextMerge.restored(rejected: draft, current: composerText)
-        if editingMessageId == nil { editingMessageId = editId }
+        returnedDrafts.put(ReturnedDraft(text: draft, notice: reason, editId: editId), for: session.id)
         let missingIds = Set(missing)
         let kept = attachments.filter { !missingIds.contains($0.id) }
         let addedSince = api.composerAttachments[session.id] ?? []
         let keptIds = Set(kept.map(\.id))
         api.setComposerAttachments(kept + addedSince.filter { !keptIds.contains($0.id) }, for: session.id)
-        composerNotice = reason
     }
 
     // MARK: - Chips + notice

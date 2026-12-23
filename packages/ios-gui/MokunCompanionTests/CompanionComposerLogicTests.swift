@@ -104,4 +104,24 @@ final class CompanionComposerLogicTests: XCTestCase {
         XCTAssertFalse(UserInputOutcome.didNotGoThrough(before: before, after: try ask("q1", step: 1)))
         XCTAssertFalse(UserInputOutcome.didNotGoThrough(before: before, after: nil))
     }
+
+    @MainActor
+    func testAReturnedDraftWaitsForItsChatAndIsTakenOnce() {
+        let drafts = ReturnedDrafts()
+        drafts.put(ReturnedDraft(text: "first", notice: "busy"), for: "s1")
+        drafts.put(ReturnedDraft(text: "second", notice: "still busy"), for: "s1")
+        XCTAssertNil(drafts.take("s2"))
+        let taken = drafts.take("s1")
+        XCTAssertEqual(taken?.text, "first\nsecond")
+        XCTAssertEqual(taken?.notice, "still busy")
+        XCTAssertNil(drafts.take("s1"))
+    }
+
+    func testReturnedFilesKeepTheirUploadOnlyForTheChatThatTookIt() {
+        var file = DraftAttachment(filename: "plan.txt", data: Data("x".utf8))
+        file.uploadedId = "up-1"
+        let returned = ReturnedDraft(text: "see file", notice: "no", files: [file], uploadedChatId: "chat-1")
+        XCTAssertEqual(returned.files(for: "chat-1").map(\.uploadedId), ["up-1"])
+        XCTAssertEqual(returned.files(for: nil).map(\.uploadedId), [nil])
+    }
 }

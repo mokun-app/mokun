@@ -85,6 +85,32 @@ final class CompanionOutboxTests: XCTestCase {
         XCTAssertEqual(outbox.items(inSession: "s1").map(\.id), ["2"])
     }
 
+    func testARefusedMessageHoldsOnlyItsOwnChat() async throws {
+        let scope = try OfflineTestScope()
+        defer { scope.end() }
+        let outbox = Outbox()
+        outbox.activate(host: scope.host)
+        outbox.enqueue(text: "to a chat that is gone", sessionId: "gone", surface: .chat, id: "1")
+        outbox.enqueue(text: "behind it", sessionId: "gone", surface: .chat, id: "2")
+        outbox.enqueue(text: "another chat", sessionId: "s2", surface: .chat, id: "3")
+        var tried: [String] = []
+        await outbox.flush(surface: .chat) { item in
+            tried.append(item.id)
+            return item.sessionId == "gone" ? .rejected(code: nil, reason: "not open", missing: []) : .sent
+        }
+        XCTAssertEqual(tried, ["1", "3"])
+        XCTAssertEqual(outbox.queue.items.map(\.id), ["1", "2"])
+        XCTAssertFalse(outbox.hasSendable(surface: .chat), "nothing to retry until the refused one is removed")
+        outbox.cancel(id: "1")
+        XCTAssertTrue(outbox.hasSendable(surface: .chat))
+    }
+
+    func testSendableSkipsARefusedMessageAndWhatWaitsBehindIt() {
+        let pending = [item("1", "a"), item("2", "b", session: "s2"), item("3", "c"), item("4", "d", session: "s2")]
+        XCTAssertEqual(OutboxQueue.sendable(pending, refused: ["1"]).map(\.id), ["2", "4"])
+        XCTAssertEqual(OutboxQueue.sendable(pending, refused: ["3"]).map(\.id), ["1", "2", "4"])
+    }
+
     func testUnreachableIsTheOnlyResultThatMayWait() {
         XCTAssertTrue(SendResult.decode(from: nil).isUnreachable)
         XCTAssertFalse(SendResult.sent.isUnreachable)

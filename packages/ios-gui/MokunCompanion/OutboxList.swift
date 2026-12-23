@@ -5,6 +5,8 @@ import SwiftUI
 struct OutboxList: View {
     @ObservedObject var outbox: Outbox
     let sessionId: String
+    /// Called after a message left the queue through Edit or Cancel.
+    let onRemove: () -> Void
     let onEdit: (String) -> Void
 
     var body: some View {
@@ -38,11 +40,13 @@ struct OutboxList: View {
                 Haptics.tap()
                 onEdit(item.text)
                 outbox.cancel(id: item.id)
+                onRemove()
             }
             .hitTarget()
             Button("Cancel") {
                 Haptics.tap()
                 outbox.cancel(id: item.id)
+                onRemove()
             }
             .hitTarget()
         }

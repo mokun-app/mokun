@@ -42,6 +42,15 @@ struct OutboxQueue: Codable, Equatable {
     func pending(surface: String) -> [OutboxItem] { items.filter { $0.surface == surface } }
 
     static func surfaceKey(_ surface: RuntimeSurface) -> String { surface.codeProjectId ?? "chat" }
+
+    /// `pending` without every refused message and what waits behind it in the same chat.
+    static func sendable(_ pending: [OutboxItem], refused: Set<String>) -> [OutboxItem] {
+        var held: Set<String> = []
+        return pending.filter { item in
+            if refused.contains(item.id) { held.insert(item.sessionId) }
+            return !held.contains(item.sessionId)
+        }
+    }
 }
 
 /// The outbox the app shows and flushes; persisted per Mac so a queued message survives a relaunch.
@@ -97,21 +106,36 @@ final class Outbox: ObservableObject {
     /// Why the Mac refused a waiting message, by item id; the row says so until it is edited or cancelled.
     @Published private(set) var refusals: [String: String] = [:]
 
-    /// Sends this surface's waiting messages in order. It stops at the first one the Mac cannot take
-    /// (unreachable: stays queued; refused: stays queued with its reason), so order is never broken.
+    /// Whether this surface holds a message that could go out now, not one behind a refused message of its chat.
+    func hasSendable(surface: RuntimeSurface) -> Bool {
+        !OutboxQueue.sendable(
+            queue.pending(surface: OutboxQueue.surfaceKey(surface)), refused: Set(refusals.keys)).isEmpty
+    }
+
+    /// Sends this surface's waiting messages, each chat's in order. A message the Mac refuses stays queued
+    /// with its reason and holds back only its own chat; the other chats' messages still go out. When the
+    /// Mac cannot be reached, everything waits.
     func flush(surface: RuntimeSurface, send: (OutboxItem) async -> SendResult) async {
         let key = OutboxQueue.surfaceKey(surface)
-        guard flushing.insert(key).inserted else { return }
-        defer { flushing.remove(key) }
-        while let next = queue.pending(surface: key).first {
+        let host = loadedHost
+        let run = "\(host?.uuidString ?? "")|\(key)"
+        guard flushing.insert(run).inserted else { return }
+        defer { flushing.remove(run) }
+        var held: Set<String> = []
+        while let next = queue.pending(surface: key).first(where: { !held.contains($0.sessionId) }) {
             let result = await send(next)
-            if case .sent = result {
+            // Another Mac's queue was loaded while this message was under way.
+            guard loadedHost == host else { return }
+            switch result {
+            case .sent:
+                refusals[next.id] = nil
                 queue.cancel(id: next.id)
                 persist()
-                continue
+            case .rejected(_, let reason, _):
+                if result.isUnreachable { return }
+                refusals[next.id] = reason
+                held.insert(next.sessionId)
             }
-            if !result.isUnreachable, case .rejected(_, let reason, _) = result { refusals[next.id] = reason }
-            return
         }
     }
 
