@@ -28,7 +28,7 @@ use crate::process::ProcessGuard;
 use crate::ready_line::{
     start_wait, ReadyLineBuffer, ReadyLineError, RuntimeStartupPayload, StartWait,
 };
-use crate::runtime_stderr::RecentStderr;
+use crate::runtime_stderr::{drain_lossy_lines, RecentStderr};
 
 /// Grace period between `SIGTERM`/job terminate and forced `SIGKILL`.
 pub const STOP_GRACE: Duration = Duration::from_millis(400);
@@ -550,15 +550,13 @@ pub async fn read_ready_line(
 /// Keep draining stdout after readiness so the child never blocks on a full
 /// pipe. The CLI contract sends diagnostics to stderr, so these lines are
 /// rare; they are surfaced with a prefix and never treated as state.
-fn drain_stdout(mut lines: Lines<BufReader<ChildStdout>>) {
-    tokio::spawn(async move {
-        while let Ok(Some(line)) = lines.next_line().await {
-            if !line.trim().is_empty() {
-                eprintln!("[runtime] {line}");
-                crate::runtime_log::runtime_line(&line);
-            }
+fn drain_stdout(lines: Lines<BufReader<ChildStdout>>) {
+    tokio::spawn(drain_lossy_lines(lines.into_inner(), |line| {
+        if !line.trim().is_empty() {
+            eprintln!("[runtime] {line}");
+            crate::runtime_log::runtime_line(line);
         }
-    });
+    }));
 }
 
 struct StderrDrain {
@@ -571,14 +569,14 @@ fn drain_stderr(stderr: ChildStderr) -> StderrDrain {
     let (closed_tx, closed) = oneshot::channel();
     let sink = Arc::clone(&recent);
     tokio::spawn(async move {
-        let mut lines = BufReader::new(stderr).lines();
-        while let Ok(Some(line)) = lines.next_line().await {
+        drain_lossy_lines(BufReader::new(stderr), |line| {
             eprintln!("[runtime] {line}");
-            crate::runtime_log::runtime_line(&line);
+            crate::runtime_log::runtime_line(line);
             if let Ok(mut recent) = sink.lock() {
-                recent.push(&line);
+                recent.push(line);
             }
-        }
+        })
+        .await;
         let _ = closed_tx.send(());
     });
     StderrDrain { recent, closed }

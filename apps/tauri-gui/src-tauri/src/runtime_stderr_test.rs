@@ -45,3 +45,19 @@ fn cuts_a_runaway_line_on_a_character_boundary() {
     assert!(text.len() <= RECENT_STDERR_MAX_BYTES);
     assert!(text.chars().all(|c| c == 'ä'));
 }
+
+#[tokio::test]
+async fn a_byte_that_is_not_utf8_does_not_end_the_drain() {
+    let pipe: &[u8] = b"first\r\nZugriff \xfc verweigert\nafter\nno newline";
+    let mut lines = Vec::new();
+    drain_lossy_lines(pipe, |line| lines.push(line.to_owned())).await;
+    assert_eq!(
+        lines,
+        [
+            "first",
+            "Zugriff \u{fffd} verweigert",
+            "after",
+            "no newline"
+        ]
+    );
+}
