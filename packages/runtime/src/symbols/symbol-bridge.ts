@@ -1,9 +1,9 @@
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Node, QueryMatch } from "web-tree-sitter";
 import { formatLineForModel } from "../tools/line-hashing.js";
 import { AnchorStateManager } from "../tools/anchor-state-manager.js";
 import { extractSymbolRange } from "../tools/file-skeleton.js";
+import { readDecodedText } from "../tools/workspace-write/text-file-codec.js";
 import { loadRequiredLanguageParsers, type LanguageParserMap } from "./language-parser.js";
 import { parseFileDefinitions } from "./parse-file.js";
 import type { SymbolRange } from "./types.js";
@@ -155,7 +155,8 @@ export async function getSymbolRange(
   const languageParsers = await loadParsersOrNone(absolutePath);
   const ext = path.extname(absolutePath).toLowerCase().slice(1);
   const { parser, query } = languageParsers[ext] || {};
-  const fileContent = await readFile(absolutePath, "utf8");
+  // The returned offsets index the text the editor splices.
+  const fileContent = await readDecodedText(absolutePath);
 
   if (parser && query) {
     const tree = parser.parse(fileContent);
@@ -231,7 +232,7 @@ export async function getSymbolBlock(
 ): Promise<string | null> {
   const range = await getSymbolRange(absolutePath, symbol, type);
   if (!range) return null;
-  const fileContent = await readFile(absolutePath, "utf8");
+  const fileContent = await readDecodedText(absolutePath);
   return fileContent.slice(range.startIndex, range.endIndex);
 }
 
@@ -243,7 +244,7 @@ export async function getFileSkeletonAst(
   const definitions = await parseFileDefinitions(absolutePath, languageParsers);
   if (!definitions) return null;
 
-  const fileContent = await readFile(absolutePath, "utf8");
+  const fileContent = await readDecodedText(absolutePath);
   const lines = fileContent.split("\n");
   const anchors = AnchorStateManager.reconcile(absolutePath, lines, options?.sessionId);
   const revealAnchors = options?.includeAnchors === true;

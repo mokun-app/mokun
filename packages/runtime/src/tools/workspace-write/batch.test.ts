@@ -15,10 +15,10 @@ describe("commitPreparedTransaction", () => {
 
     await expect(
       commitPreparedTransaction([
-        { absPath: first, content: "after\n", original: "before\n" },
+        { absPath: first, content: Buffer.from("after\n"), original: Buffer.from("before\n") },
         {
           absPath: blockedTarget,
-          content: "new\n",
+          content: Buffer.from("new\n"),
           original: null
         }
       ])

@@ -422,6 +422,51 @@ function workspaceJoinReads(source: string): string[] {
   return found;
 }
 
+/** Modules that read a user's file in order to write it back, or to address lines for an editor. */
+const FILE_EDITORS = [
+  "symbols/block-range.ts",
+  "symbols/symbol-bridge.ts",
+  "symbols/symbol-edit.ts",
+  "tools/anchored-edit.ts",
+  "tools/workspace-write.ts",
+  "tools/workspace-write/patch.ts",
+  "tools/workspace-write/replace-across-files.ts",
+  "tools/workspace-write/transform-file.ts"
+];
+
+/** Calls to a `readFile*` function that name UTF-8 as the encoding. */
+function fixedUtf8Reads(source: string): number {
+  const tree = ts.createSourceFile("m.ts", source, ts.ScriptTarget.Latest, true);
+  let found = 0;
+  const namesUtf8 = (node: ts.Node): boolean =>
+    (ts.isStringLiteralLike(node) && /^utf-?8$/i.test(node.text)) ||
+    (ts.isObjectLiteralExpression(node) &&
+      node.properties.some((p) => ts.isPropertyAssignment(p) && namesUtf8(p.initializer)));
+  const visit = (node: ts.Node): void => {
+    if (ts.isCallExpression(node)) {
+      const callee = node.expression;
+      const name = ts.isPropertyAccessExpression(callee)
+        ? callee.name.text
+        : ts.isIdentifier(callee)
+          ? callee.text
+          : "";
+      if (name.startsWith("readFile") && node.arguments.some(namesUtf8)) found += 1;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(tree);
+  return found;
+}
+
+describe("editor reads", () => {
+  it("go through the text codec, never a fixed UTF-8 read", () => {
+    const offenders = FILE_EDITORS.filter(
+      (rel) => fixedUtf8Reads(readFileSync(path.join(SRC, rel), "utf8")) > 0
+    );
+    expect(offenders).toEqual([]);
+  });
+});
+
 describe("repo context map reads", () => {
   it("a file read in the map modules goes through readPlainWorkspaceFile", () => {
     const dir = path.join(SRC, "agent/repo-context-map");

@@ -61,11 +61,11 @@ export function planReplaceBatch(
 
 export interface PreparedFileCommit {
   absPath: string;
-  content: string | null;
-  original: string | null;
+  content: Buffer | null;
+  original: Buffer | null;
 }
 
-async function restorePreparedFile(absPath: string, content: string | null): Promise<void> {
+async function restorePreparedFile(absPath: string, content: Buffer | null): Promise<void> {
   if (content === null) {
     await rm(absPath, { force: true });
     return;

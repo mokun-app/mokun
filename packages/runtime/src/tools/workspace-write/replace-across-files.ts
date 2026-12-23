@@ -8,6 +8,7 @@ import type { OfferedTools } from "../../agent/tool-diagnostic-envelope.js";
 import { buildReplaceDiagnosticError } from "./replace-diagnostic-error.js";
 import { cascadeReplace } from "./replacers.js";
 import { assertJsonAppendAllowed, assessWriteStructure } from "./structural-validation.js";
+import { encodeEditable, readTextFile } from "./text-file-codec.js";
 import { prepareWriteContent, storedDiffersField } from "./write-content.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
@@ -51,6 +52,9 @@ interface PreparedFile {
   absPath: string;
   oldContent: string;
   newContent: string;
+  /** The file's bytes before the edit and the bytes the edit writes. */
+  oldBytes: Buffer;
+  newBytes: Buffer;
   strategies: string[];
   edits: FileEdit[];
   structure: { warning?: string; issues: string[] };
@@ -66,7 +70,8 @@ async function prepareFile(
   const absPath = host.resolvePath(batch.relativePath);
   await ensureEditable(host.tracker, absPath, batch.relativePath);
 
-  const oldContent = await readFileAsync(absPath, "utf8");
+  const file = await readTextFile(absPath);
+  const oldContent = file.text;
   let content = oldContent;
   const strategies: string[] = [];
 
@@ -111,6 +116,8 @@ async function prepareFile(
     absPath,
     oldContent,
     newContent: preparedWrite.content,
+    oldBytes: file.bytes,
+    newBytes: encodeEditable(preparedWrite.content, file.codec),
     strategies,
     edits: batch.edits,
     structure,
@@ -132,13 +139,13 @@ async function commitPrepared(
       .filter((item) => item.newContent !== item.oldContent)
       .map((item) => ({
         absPath: item.absPath,
-        content: item.newContent,
-        original: item.oldContent
+        content: item.newBytes,
+        original: item.oldBytes
       }))
   );
 
   for (const item of prepared) {
-    await recordWritten(tracker, item.absPath, item.newContent);
+    await recordWritten(tracker, item.absPath);
     const stats = countLineChanges(item.oldContent, item.newContent);
     const unchanged = item.oldContent === item.newContent;
     editsRequested += item.edits.length;
@@ -180,11 +187,11 @@ function mergeBatchesByFile(
 /** The lock is held and the bytes must still be the ones the edits were computed against. */
 async function assertUnchangedSincePrepare(prepared: PreparedFile[]): Promise<void> {
   for (const item of prepared) {
-    const current = await readFileAsync(item.absPath, "utf8").catch((error: unknown) => {
+    const current = await readFileAsync(item.absPath).catch((error: unknown) => {
       noteSuppressedError("replace-across-files.assertUnchangedSincePrepare", error, "probe");
       return null;
     });
-    if (current !== item.oldContent) {
+    if (!current?.equals(item.oldBytes)) {
       throw new Error(
         `workspace_replace conflict before commit: ${item.relativePath} changed while the edits were prepared. Re-read the file and retry.`
       );

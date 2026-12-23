@@ -9,8 +9,8 @@
  * model should never be asked.
  */
 
-import { readFile } from "node:fs/promises";
 import type { Node } from "web-tree-sitter";
+import { readDecodedText } from "../tools/workspace-write/text-file-codec.js";
 import { loadRequiredLanguageParsers } from "./language-parser.js";
 
 export interface BlockRange {
@@ -68,7 +68,7 @@ export async function resolveBlockRange(
   const parser = languageParsers[ext]?.parser;
   if (!parser) return null;
 
-  const content = await readFile(absolutePath, "utf8");
+  const content = await readDecodedText(absolutePath);
   const tree = parser.parse(content);
   try {
     if (!tree?.rootNode) return null;

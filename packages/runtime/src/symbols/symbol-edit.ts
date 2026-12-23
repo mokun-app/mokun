@@ -1,9 +1,10 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { getIndexedSymbols, reindexSymbolFile } from "./symbol-index.js";
 import { describeFoundSymbols, getSymbolRange } from "./symbol-bridge.js";
 import type { SymbolLocation, SymbolReplacement } from "./types.js";
 import { FileLock } from "../tools/workspace-write/guards.js";
+import { encodeEditable, readTextFile } from "../tools/workspace-write/text-file-codec.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 
 export interface SymbolEditResult {
@@ -71,12 +72,13 @@ export async function commitFileRewrites(
       await FileLock.acquire(plan.absPath);
       locked.push(plan.absPath);
     }
-    const staged: Array<{ plan: FileRewritePlan; before: string; after: string }> = [];
+    const staged: Array<{ plan: FileRewritePlan; before: Buffer; after: Buffer }> = [];
     try {
       for (const plan of plans) {
-        const before = await readFile(plan.absPath, "utf8");
-        const after = plan.rewrite(before);
-        if (after !== before) staged.push({ plan, before, after });
+        const file = await readTextFile(plan.absPath);
+        const after = plan.rewrite(file.text);
+        if (after === file.text) continue;
+        staged.push({ plan, before: file.bytes, after: encodeEditable(after, file.codec) });
       }
     } catch (err) {
       return failAll(plans, unknownErrorMessage(err, "read failed"));
@@ -89,14 +91,14 @@ export async function commitFileRewrites(
     const written: typeof staged = [];
     try {
       for (const entry of staged) {
-        await writeFile(entry.plan.absPath, entry.after, "utf8");
+        await writeFile(entry.plan.absPath, entry.after);
         written.push(entry);
       }
     } catch (err) {
       const rollbackFailures: string[] = [];
       for (const entry of written.reverse()) {
         try {
-          await writeFile(entry.plan.absPath, entry.before, "utf8");
+          await writeFile(entry.plan.absPath, entry.before);
         } catch {
           rollbackFailures.push(entry.plan.relPath);
         }
@@ -204,7 +206,7 @@ export async function applySymbolReplacements(
     let snapshot: string;
     const ranges: PlannedReplacement[] = [];
     try {
-      snapshot = await readFile(absPath, "utf8");
+      snapshot = (await readTextFile(absPath)).text;
       for (const r of batch) {
         const range = await getSymbolRange(absPath, r.symbol, r.type);
         if (!range) {

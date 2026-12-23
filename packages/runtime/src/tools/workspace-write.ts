@@ -1,4 +1,4 @@
-import { readFile as readFileAsync, appendFile as appendFileAsync, mkdir } from "node:fs/promises";
+import { appendFile as appendFileAsync, mkdir } from "node:fs/promises";
 import * as path from "node:path";
 import { cascadeReplace, describeEditedRegion } from "./workspace-write/replacers.js";
 import { planReplaceBatch } from "./workspace-write/batch.js";
@@ -29,8 +29,14 @@ import {
   type EditFileResult,
   type WriteFileResult
 } from "./workspace-write/write-results.js";
-import { noteSuppressedError } from "../utils/unknown-error.js";
 import { writeFileAtomicAsync } from "../utils/atomic-write.js";
+import {
+  encodeAppendTail,
+  encodeEditable,
+  readDecodedText,
+  readTextFile,
+  readTextFileIfPresent
+} from "./workspace-write/text-file-codec.js";
 
 export { ReadStateTracker, validateSandbox };
 export {
@@ -155,7 +161,7 @@ export class WorkspaceWriteTools {
       await assertTargetIsWritableFile(absPath, relativePath);
       let existing: string | undefined;
       try {
-        existing = await readFileAsync(absPath, "utf8");
+        existing = await readDecodedText(absPath);
       } catch {
         existing = undefined;
       }
@@ -196,7 +202,8 @@ export class WorkspaceWriteTools {
 
     await FileLock.acquire(absPath);
     try {
-      const oldContent = await readFileAsync(absPath, "utf8");
+      const file = await readTextFile(absPath);
+      const oldContent = file.text;
       const result = cascadeReplace(oldContent, oldText, newText, undefined, {
         replaceAll: options?.replaceAll === true
       });
@@ -230,10 +237,11 @@ export class WorkspaceWriteTools {
         prepared.content,
         "replace"
       );
-      await writeFileAtomicAsync(absPath, prepared.content, { followSymlinks: true });
+      const bytes = encodeEditable(prepared.content, file.codec);
+      await writeFileAtomicAsync(absPath, bytes, { followSymlinks: true });
 
       // Update tracker so chained edits don't require an extra read.
-      await recordWritten(this.tracker, absPath, prepared.content);
+      await recordWritten(this.tracker, absPath);
 
       const stats = countLineChanges(oldContent, prepared.content);
 
@@ -274,7 +282,8 @@ export class WorkspaceWriteTools {
 
     await FileLock.acquire(absPath);
     try {
-      const oldContent = await readFileAsync(absPath, "utf8");
+      const file = await readTextFile(absPath);
+      const oldContent = file.text;
       const plan = planReplaceBatch(oldContent, edits);
       if (!plan.ok) {
         const kind = plan.failure.kind === "ambiguous" ? "ambiguous_match" : "match_miss";
@@ -311,9 +320,10 @@ export class WorkspaceWriteTools {
         };
       }
       const structure = await assessWriteStructure(relativePath, oldContent, content, "replace");
-      await writeFileAtomicAsync(absPath, content, { followSymlinks: true });
+      const bytes = encodeEditable(content, file.codec);
+      await writeFileAtomicAsync(absPath, bytes, { followSymlinks: true });
 
-      await recordWritten(this.tracker, absPath, content);
+      await recordWritten(this.tracker, absPath);
 
       const stats = countLineChanges(oldContent, content);
       const editedRegion = plan.tolerant ? describeEditedRegion(oldContent, content) : null;
@@ -368,13 +378,9 @@ export class WorkspaceWriteTools {
     try {
       await assertTargetIsWritableFile(absPath, relativePath);
 
-      let existing = "";
-      try {
-        existing = await readFileAsync(absPath, "utf8");
-      } catch (error) {
-        // appendFile creates the file if absent.
-        noteSuppressedError("workspace-write.append", error, "probe");
-      }
+      // appendFile creates the file if absent.
+      const current = await readTextFileIfPresent(absPath);
+      const existing = current?.text ?? "";
 
       const normalizedExisting = normalizeForDuplicateDetection(existing);
       const normalizedAppend = normalizeForDuplicateDetection(content);
@@ -401,15 +407,16 @@ export class WorkspaceWriteTools {
         rawAppend: content
       });
 
+      const tail = encodeAppendTail(contentToAppend, current?.codec);
       const parent = path.dirname(absPath);
       await mkdir(parent, { recursive: true });
-      await appendFileAsync(absPath, contentToAppend, "utf8");
+      await appendFileAsync(absPath, tail);
       await recordWritten(this.tracker, absPath);
 
       return {
         success: true,
         path: path.relative(this.workspaceRoot, absPath),
-        bytes: Buffer.byteLength(contentToAppend, "utf8"),
+        bytes: tail.length,
         ...(needsBoundaryNewline ? { boundary_newline_inserted: true } : {}),
         ...(structure.warning ? { warning: structure.warning } : {}),
         ...(structure.issues.length > 0 ? { structure_issues: structure.issues } : {})

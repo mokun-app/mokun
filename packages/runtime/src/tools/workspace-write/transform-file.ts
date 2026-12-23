@@ -8,10 +8,12 @@
  * tool's `TOOL_EFFECTS` row) — this primitive never writes outside that path.
  */
 
-import { readFile, stat } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 
 import { writeFileAtomicAsync } from "../../utils/atomic-write.js";
+import { recordWritten } from "./edit-preflight.js";
 import { FileLock, validateSandbox, type ReadStateTracker } from "./guards.js";
+import { decodeTextFile, encodeTextFile } from "./text-file-codec.js";
 
 export interface TransformFileInput<T> {
   workspaceRoot: string;
@@ -50,9 +52,9 @@ export async function transformWorkspaceFile<T>(
   }
   await FileLock.acquire(absPath);
   try {
-    let before: string;
+    let bytes: Buffer;
     try {
-      before = await readFile(absPath, "utf8");
+      bytes = await readFile(absPath);
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
       return {
@@ -60,14 +62,17 @@ export async function transformWorkspaceFile<T>(
         error: code === "ENOENT" ? `File "${relativePath}" does not exist.` : String(error)
       };
     }
+    const decoded = decodeTextFile(bytes);
+    if (!decoded.ok) return { ok: false, error: decoded.error };
+    const before = decoded.text;
     const next = input.transform(before);
     if ("error" in next) return { ok: false, error: next.error };
-    if (next.content !== before)
-      await writeFileAtomicAsync(absPath, next.content, { followSymlinks: true });
-    if (tracker) {
-      const stats = await stat(absPath);
-      tracker.record(absPath, stats.mtimeMs, next.content);
+    if (next.content !== before) {
+      const encoded = encodeTextFile(next.content, decoded.codec);
+      if (!encoded.ok) return { ok: false, error: encoded.error };
+      await writeFileAtomicAsync(absPath, encoded.bytes, { followSymlinks: true });
     }
+    await recordWritten(tracker, absPath);
     return { ok: true, absPath, before, after: next.content, value: next.value };
   } finally {
     FileLock.release(absPath);

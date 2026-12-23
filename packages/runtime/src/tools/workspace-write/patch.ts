@@ -1,6 +1,8 @@
 import { readFile, stat } from "node:fs/promises";
 
 import { commitPreparedTransaction } from "./batch.js";
+import { recordWritten } from "./edit-preflight.js";
+import { decodeEditable, encodeEditable } from "./text-file-codec.js";
 import { FileLock, type ReadStateTracker, validateSandbox } from "./guards.js";
 import { canonicalizeFsPath } from "./path-identity.js";
 import { buildReplaceDiagnosticError } from "./replace-diagnostic-error.js";
@@ -336,19 +338,22 @@ function resolvePatchPaths(
   return absByLogical;
 }
 
+const sameBytes = (a: Buffer | null, b: Buffer | null): boolean =>
+  a === null || b === null ? a === b : a.equals(b);
+
 /** The current bytes of every named file (null when absent). */
 async function readPatchOriginals(
   parsed: ParsedPatch,
   absByLogical: Map<string, string>,
   options: ApplyWorkspacePatchOptions,
   mapPath: (value: string) => string
-): Promise<Map<string, string | null>> {
+): Promise<Map<string, Buffer | null>> {
   const deletedPaths = new Set(
     parsed.operations
       .filter((operation) => operation.kind === "delete")
       .map((op) => mapPath(op.path))
   );
-  const originals = new Map<string, string | null>();
+  const originals = new Map<string, Buffer | null>();
   for (const [logicalPath, absPath] of absByLogical) {
     // Hunks match the file's current bytes; only a delete acts on content it never compared.
     if (deletedPaths.has(logicalPath) && options.tracker?.isExternallyModified(absPath)) {
@@ -356,19 +361,38 @@ async function readPatchOriginals(
         `Safety Guard: File "${logicalPath}" was modified outside the agent. Call workspace_read before deleting.`
       );
     }
-    originals.set(logicalPath, (await exists(absPath)) ? await readFile(absPath, "utf8") : null);
+    originals.set(logicalPath, (await exists(absPath)) ? await readFile(absPath) : null);
   }
   return originals;
+}
+
+/** The file's bytes after its hunks, in the encoding it already has. */
+function applyHunks(
+  source: string,
+  before: Buffer,
+  hunks: PatchHunk[],
+  offered: OfferedTools
+): Buffer {
+  // A pure move carries the bytes over untouched, whatever they hold.
+  if (hunks.length === 0) return before;
+  const file = decodeEditable(before);
+  let content = file.text;
+  for (const [hunkIndex, hunk] of hunks.entries()) {
+    const result = cascadeReplace(content, hunk.oldText, hunk.newText);
+    if (!result.ok) throw hunkFailure(source, hunkIndex, hunk, result, offered);
+    content = result.content;
+  }
+  return encodeEditable(content, file.codec);
 }
 
 /** Apply every operation in memory: the file contents the transaction would leave (null = deleted). */
 async function planPatchContents(
   parsed: ParsedPatch,
-  originals: Map<string, string | null>,
+  originals: Map<string, Buffer | null>,
   absByLogical: Map<string, string>,
   options: ApplyWorkspacePatchOptions,
   mapPath: (value: string) => string
-): Promise<Map<string, string | null>> {
+): Promise<Map<string, Buffer | null>> {
   const desired = new Map(originals);
   for (const operation of parsed.operations) {
     const source = mapPath(operation.path);
@@ -380,7 +404,7 @@ async function planPatchContents(
           expected: `\`*** Update File: ${source}\` with @@ hunks to change it`
         });
       }
-      desired.set(source, operation.content);
+      desired.set(source, Buffer.from(operation.content, "utf8"));
       continue;
     }
     if (before === null) {
@@ -395,14 +419,7 @@ async function planPatchContents(
       desired.set(source, null);
       continue;
     }
-    let content = before;
-    for (const [hunkIndex, hunk] of operation.hunks.entries()) {
-      const result = cascadeReplace(content, hunk.oldText, hunk.newText);
-      if (!result.ok) {
-        throw hunkFailure(source, hunkIndex, hunk, result, options.offered);
-      }
-      content = result.content;
-    }
+    const content = applyHunks(source, before, operation.hunks, options.offered);
     if (operation.moveTo) {
       const destination = mapPath(operation.moveTo);
       if ((desired.get(destination) ?? null) !== null) {
@@ -432,14 +449,14 @@ export async function applyWorkspacePatch(
   const desired = await planPatchContents(parsed, originals, absByLogical, options, mapPath);
 
   const changed = [...desired.keys()].filter((logicalPath) => {
-    return desired.get(logicalPath) !== originals.get(logicalPath);
+    return !sameBytes(desired.get(logicalPath) ?? null, originals.get(logicalPath) ?? null);
   });
   const lockPaths = changed.map((logicalPath) => absByLogical.get(logicalPath)!);
   return FileLock.withLocks(lockPaths, async () => {
     for (const logicalPath of changed) {
       const absPath = absByLogical.get(logicalPath)!;
-      const current = (await exists(absPath)) ? await readFile(absPath, "utf8") : null;
-      if (current !== originals.get(logicalPath)) {
+      const current = (await exists(absPath)) ? await readFile(absPath) : null;
+      if (!sameBytes(current, originals.get(logicalPath) ?? null)) {
         throw patchError("conflict before commit: the file changed while the patch was prepared", {
           path: logicalPath,
           expected: "re-read the file, then send the patch again"
@@ -458,9 +475,9 @@ export async function applyWorkspacePatch(
     if (options.tracker) {
       for (const logicalPath of changed) {
         const absPath = absByLogical.get(logicalPath)!;
-        const next = desired.get(logicalPath) ?? null;
-        if (next === null) options.tracker.clearExternalModification(absPath);
-        else options.tracker.record(absPath, (await stat(absPath)).mtimeMs, next);
+        if ((desired.get(logicalPath) ?? null) === null) {
+          options.tracker.clearExternalModification(absPath);
+        } else await recordWritten(options.tracker, absPath);
       }
     }
     return { success: true as const, mode: "patch" as const, writtenPaths: changed };
