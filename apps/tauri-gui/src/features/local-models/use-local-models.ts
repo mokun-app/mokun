@@ -8,7 +8,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type {
   LocalDownloadRow,
   LocalEngineStatus,
-  LocalLibraryView
+  LocalLibraryView,
+  LocalModelChoices
 } from "@mokun/runtime/ipc/browser";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
 import {
@@ -56,6 +57,14 @@ export interface LocalModels {
   chooseFolder: () => void;
   useOwnFolder: () => void;
   setUseOtherApps: (on: boolean) => void;
+  /** Saves these choices for a model; `fetch` is the version they are for when it is not here yet. */
+  customize: (
+    id: string,
+    choices: LocalModelChoices,
+    fetch: { repo: string; version: string } | null
+  ) => Promise<boolean>;
+  chooseEngineFile: () => void;
+  useOwnEngine: () => void;
 }
 
 const NO_DOWNLOADS: LocalDownloadRow[] = [];
@@ -140,6 +149,14 @@ export function useLocalModels(input: LocalModelsInput): LocalModels {
       input.onSettingsChanged();
       await load();
     });
+  const pick = (
+    ask: () => Promise<string | null>,
+    choice: (path: string) => LocalEngineChoices
+  ): void =>
+    void ask().then(
+      (path) => (path ? change(choice(path)) : undefined),
+      (cause: unknown) => setError(unknownErrorMessage(cause))
+    );
 
   return {
     actions,
@@ -171,11 +188,16 @@ export function useLocalModels(input: LocalModelsInput): LocalModels {
         await chooseLocalModel(input.ports, id);
         input.onSettingsChanged();
       }),
-    chooseFolder: () =>
-      void actions.pickFolder().then(
-        (folder) => (folder ? change({ modelsDir: folder }) : undefined),
-        (cause: unknown) => setError(unknownErrorMessage(cause))
-      ),
+    customize: (id, choices, fetch) =>
+      act(id, async () => {
+        await actions.customize(id, choices);
+        if (fetch) await actions.download(fetch.repo, fetch.version);
+        input.onSettingsChanged();
+        await load();
+      }),
+    chooseFolder: () => pick(actions.pickFolder, (modelsDir) => ({ modelsDir })),
+    chooseEngineFile: () => pick(actions.pickEngineFile, (engineFile) => ({ engineFile })),
+    useOwnEngine: () => void change({ engineFile: undefined }),
     useOwnFolder: () => void change({ modelsDir: undefined }),
     setUseOtherApps: (on) => void change({ useOtherAppsModels: on })
   };

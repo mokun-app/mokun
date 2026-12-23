@@ -9,7 +9,7 @@ import {
   type LocalModelActions,
   type LocalModelsRefusalCode
 } from "../features/local-models/local-model-actions.js";
-import { pickDirectory } from "../infrastructure/tauri/desktop-bridge.js";
+import { pickDirectory, pickFile } from "../infrastructure/tauri/desktop-bridge.js";
 import { uiText } from "../i18n/ui-text.js";
 
 const DOWNLOAD_METHODS = {
@@ -23,13 +23,14 @@ type Answer<M extends keyof IpcLocalModelMethods> = Extract<
   { success: true }
 >;
 
-const REFUSALS: ReadonlySet<string> = new Set<LocalModelsRefusalCode>([
-  "not-found",
-  "gated",
-  "busy",
-  "unreachable",
-  "unavailable"
-]);
+const REFUSALS = {
+  "not-found": true,
+  gated: true,
+  busy: true,
+  unreachable: true,
+  unavailable: true,
+  refused: true
+} as const satisfies Record<LocalModelsRefusalCode, true>;
 
 export function localModelActionsFor(chatStore: RuntimePort): LocalModelActions {
   const call = async <M extends keyof IpcLocalModelMethods>(
@@ -41,7 +42,7 @@ export function localModelActionsFor(chatStore: RuntimePort): LocalModelActions 
     const { result } = outcome;
     if (isRecord(result) && result.success === true) return result as Answer<M>;
     const code = isRecord(result) ? result.code : undefined;
-    if (typeof code === "string" && REFUSALS.has(code)) {
+    if (typeof code === "string" && code in REFUSALS) {
       throw new LocalModelsRefusal(code as LocalModelsRefusalCode);
     }
     throw new Error(uiText("app.errors.noResponse"));
@@ -56,6 +57,22 @@ export function localModelActionsFor(chatStore: RuntimePort): LocalModelActions 
     changeDownload: async (step, id) => void (await call(DOWNLOAD_METHODS[step], { id })),
     remove: async (id) => void (await call("removeLocalModel", { id })),
     unload: async () => void (await call("unloadLocalModel", undefined)),
+    setup: async (id, choices, downloadBytes) =>
+      (
+        await call("getLocalModelSetup", {
+          id,
+          ...(choices ? { choices } : {}),
+          ...(downloadBytes === undefined ? {} : { downloadBytes })
+        })
+      ).setup,
+    customize: async (id, choices) => void (await call("customizeLocalModel", { id, choices })),
+    pickEngineFile: async () => {
+      const picked = await pickFile({
+        title: uiText("localModels.engineFile.pick"),
+        purpose: "engineFile"
+      });
+      return picked?.displayPath ?? null;
+    },
     pickFolder: async () => {
       const picked = await pickDirectory({
         title: uiText("localModels.page.pickFolder"),

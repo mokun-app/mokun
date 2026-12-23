@@ -246,8 +246,10 @@ describe("Mokun's own engine among the providers", () => {
 
   it("deletes only its own files, after asking", async () => {
     await openEngine();
-    expect(screen.queryByRole("button", { name: /More.*Osprey/ })).toBeNull();
-    fireEvent.click(await screen.findByRole("button", { name: /Heron 30B/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /More.*Osprey/ }));
+    expect(await screen.findByText("Customize…")).toBeTruthy();
+    expect(screen.queryByText("Delete…")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /More.*Heron/ }));
     fireEvent.click(await screen.findByText("Delete…"));
     expect(models.remove).not.toHaveBeenCalled();
     fireEvent.click(await screen.findByRole("button", { name: "Delete" }));

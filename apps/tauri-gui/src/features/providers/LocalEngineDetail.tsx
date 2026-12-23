@@ -22,6 +22,7 @@ import { FindModelsDialog } from "../local-models/FindModelsDialog.js";
 import {
   LOCAL_ENGINE_NAME,
   LOCAL_ENGINE_PROVIDER,
+  isCustomized,
   usesOtherAppsModels
 } from "../local-models/local-model-actions.js";
 import { engineStateLine } from "../local-models/local-model-offer.js";
@@ -35,9 +36,11 @@ import {
 import { LocalDownloadControls } from "../local-models/LocalDownloadControls.js";
 import { LocalModelOfferCard } from "../local-models/LocalModelOfferCard.js";
 import { DownloadProgress, FitLabel, StateDot } from "../local-models/LocalModelParts.js";
+import { LocalModelSetupPage } from "../local-models/LocalModelSetupPage.js";
 import type { LocalModels } from "../local-models/use-local-models.js";
 import { SettingsToggleRow } from "../settings/settings-controls.js";
 import { InUseOffPopover } from "./InUseOffPopover.js";
+import { LocalEngineExpertSettings } from "./LocalEngineExpertSettings.js";
 import { ProviderTitle } from "./ProviderDetailHeader.js";
 import type { EnabledModel, SettingsRecord } from "./provider-settings-model.js";
 import { turnOffPlan } from "./provider-switch-plan.js";
@@ -115,8 +118,13 @@ function DownloadRow({
 function ModelRow({
   model,
   onDelete,
+  onCustomize,
   ...props
-}: LocalEngineDetailProps & { model: LocalModelRow; onDelete: () => void }): JSX.Element {
+}: LocalEngineDetailProps & {
+  model: LocalModelRow;
+  onDelete: () => void;
+  onCustomize: () => void;
+}): JSX.Element {
   const { mode, live } = props;
   const [asking, setAsking] = useState(false);
   const anchor = useRef<HTMLSpanElement>(null);
@@ -148,27 +156,36 @@ function ModelRow({
         />
       </span>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <SettingsRow mode={mode} title={model.name} detail={modelFacts(model)}>
+        <SettingsRow
+          mode={mode}
+          title={model.name}
+          detail={modelFacts(model, isCustomized(props.settings, model.id))}
+        >
           {model.fit === "tooLarge" ? <FitLabel mode={mode} fit="tooLarge" /> : null}
           {inChat ? (
             <span style={{ ...sizeStyle("caption", "semibold"), color: paletteFor(mode).accent }}>
               {uiText("providers.row.inChat")}
             </span>
           ) : null}
-          {model.source === "own" ? (
-            <PopupMenuButton
-              mode={mode}
-              variant="plain"
-              align="end"
-              ariaLabel={uiText("localModels.page.moreFor", { model: model.name })}
-              value={null}
-              options={[
-                { value: "delete", label: uiText("localModels.page.delete"), glyph: "trash" }
-              ]}
-              onSelect={onDelete}
-              trigger={<PhosphorGlyph id="dots-three" size={iconSizes.toolbar} />}
-            />
-          ) : null}
+          <PopupMenuButton
+            mode={mode}
+            variant="plain"
+            align="end"
+            ariaLabel={uiText("localModels.page.moreFor", { model: model.name })}
+            value={null}
+            options={[
+              {
+                value: "customize",
+                label: uiText("localModels.customize.open"),
+                glyph: "sliders-horizontal"
+              },
+              ...(model.source === "own"
+                ? [{ value: "delete", label: uiText("localModels.page.delete"), glyph: "trash" }]
+                : [])
+            ]}
+            onSelect={(action) => (action === "delete" ? onDelete() : onCustomize())}
+            trigger={<PhosphorGlyph id="dots-three" size={iconSizes.toolbar} />}
+          />
         </SettingsRow>
       </div>
       {asking && plan.kind === "switch" ? (
@@ -187,7 +204,9 @@ function ModelRow({
   );
 }
 
-function ModelsSection(props: LocalEngineDetailProps & { onFind: () => void }): JSX.Element {
+function ModelsSection(
+  props: LocalEngineDetailProps & { onFind: () => void; onCustomize: (id: string) => void }
+): JSX.Element {
   const { mode, local } = props;
   const confirm = useConfirmAlert(mode);
   const models = local.library?.models ?? [];
@@ -228,7 +247,13 @@ function ModelsSection(props: LocalEngineDetailProps & { onFind: () => void }): 
             ))
           : null}
         {models.map((model) => (
-          <ModelRow key={model.id} {...props} model={model} onDelete={() => askDelete(model)} />
+          <ModelRow
+            key={model.id}
+            {...props}
+            model={model}
+            onDelete={() => askDelete(model)}
+            onCustomize={() => props.onCustomize(model.id)}
+          />
         ))}
         {models.length === 0 ? (
           <SettingsRow mode={mode} title={uiText("localModels.find.search")}>
@@ -292,7 +317,19 @@ function FolderSection({
 export function LocalEngineDetail(props: LocalEngineDetailProps): JSX.Element {
   const { mode, local, live } = props;
   const [finds, setFinds] = useState(false);
+  const [customizing, setCustomizing] = useState<string | null>(null);
   const { library } = local;
+  if (customizing) {
+    return (
+      <LocalModelSetupPage
+        key={customizing}
+        mode={mode}
+        local={local}
+        id={customizing}
+        onShow={setCustomizing}
+      />
+    );
+  }
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28, paddingTop: 8 }}>
       <header style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -315,8 +352,9 @@ export function LocalEngineDetail(props: LocalEngineDetailProps): JSX.Element {
       ) : null}
       {library ? (
         <>
-          <ModelsSection {...props} onFind={() => setFinds(true)} />
+          <ModelsSection {...props} onFind={() => setFinds(true)} onCustomize={setCustomizing} />
           <FolderSection mode={mode} local={local} settings={props.settings} />
+          <LocalEngineExpertSettings mode={mode} local={local} />
         </>
       ) : local.loading ? (
         <Spinner size="small" gap={10} label={uiText("localModels.offer.readingModels")} />

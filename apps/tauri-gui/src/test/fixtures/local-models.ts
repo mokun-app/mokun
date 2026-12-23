@@ -4,7 +4,9 @@ import type {
   LocalDownloadRow,
   LocalEngineStatus,
   LocalLibraryView,
+  LocalModelChoices,
   LocalModelRow,
+  LocalModelSetup,
   LocalRepositoryView,
   LocalSearchRow,
   LocalSuggestionRow
@@ -165,3 +167,36 @@ export const repository: LocalRepositoryView = {
     version("F16", 16, 61, { fit: "tooLarge" })
   ]
 };
+
+/** What the choices come to, worked out roughly like the runtime does. */
+export function setupOf(choices: LocalModelChoices = {}, downloadBytes?: number): LocalModelSetup {
+  const contextTokens = choices.contextTokens ?? 131_072;
+  const loaded = choices.tableOnDisk === false;
+  const scale = (downloadBytes ?? ownModel.sizeBytes) / ownModel.sizeBytes;
+  const perToken = (choices.cacheBits === 8 ? 5_100 / 2 : 5_100) / 131_072;
+  const refused = /--port\b/.exec(choices.startOptions ?? "")?.[0];
+  return {
+    id: ownModel.id,
+    name: ownModel.name,
+    repo: suggestion.repo,
+    version: suggestion.version,
+    source: "own",
+    choices,
+    contextTokens,
+    shortestTokens: 32_768,
+    trainedTokens: 262_144,
+    automatic: { contextTokens: 131_072, idleMinutes: 30, tableOnDisk: true },
+    need: {
+      fit: "fits",
+      budgetMiB: emptyLibrary.computer.budgetMiB,
+      modelMiB: 24_600 * scale,
+      tableMiB: loaded ? 20_900 : 0,
+      conversationMiB: contextTokens * perToken,
+      longestTokens: 262_144
+    },
+    wordTable: { sizeMiB: 20_900, onDisk: !loaded },
+    layers: 48,
+    images: true,
+    ...(refused ? { refusedOption: refused } : {})
+  };
+}

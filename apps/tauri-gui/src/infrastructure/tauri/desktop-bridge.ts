@@ -153,6 +153,7 @@ export interface FilePickerOptions {
     | "workingFolder"
     | "chatFolder"
     | "modelsFolder"
+    | "engineFile"
     | "designSystem"
     | "designSource";
 }

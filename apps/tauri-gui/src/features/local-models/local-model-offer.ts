@@ -15,6 +15,7 @@ import { uiText } from "../../i18n/ui-text.js";
 import {
   BYTES_PER_MIB,
   diskSize,
+  memoryOf,
   memoryShare,
   memorySize,
   pagesOf,
@@ -180,5 +181,5 @@ export function engineStateLine(
 
 export const takesText = (suggestion: LocalSuggestionRow, library: LocalLibraryView): string =>
   uiText("localModels.text.takes", {
-    share: memoryShare(suggestion.memory, library.computer.totalMiB)
+    share: memoryShare(memoryOf(suggestion.memory), library.computer.totalMiB)
   });

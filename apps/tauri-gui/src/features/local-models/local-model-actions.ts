@@ -3,6 +3,8 @@
 import type {
   LocalLibraryErrorCode,
   LocalLibraryView,
+  LocalModelChoices,
+  LocalModelSetup,
   LocalRepositoryView,
   LocalSearchRow
 } from "@mokun/runtime/ipc/browser";
@@ -28,8 +30,17 @@ export interface LocalModelActions {
   changeDownload: (step: DownloadStep, id: string) => Promise<void>;
   remove: (id: string) => Promise<void>;
   unload: () => Promise<void>;
+  /** What a model comes to with these choices, or the saved ones; with `downloadBytes`, as another version of that size. */
+  setup: (
+    id: string,
+    choices?: LocalModelChoices,
+    downloadBytes?: number
+  ) => Promise<LocalModelSetup>;
+  customize: (id: string, choices: LocalModelChoices) => Promise<void>;
   /** The native folder dialog; null when it was closed. */
   pickFolder: () => Promise<string | null>;
+  /** The same for a `llama-server` of the user's own. */
+  pickEngineFile: () => Promise<string | null>;
 }
 
 export type LocalModelsRefusalCode = LocalLibraryErrorCode | "unavailable";
@@ -62,11 +73,19 @@ export class LocalModelsRefusal extends Error {
 /** What the user chose for the engine (`AppSettings.localEngine`), as far as this client writes it. */
 export interface LocalEngineChoices {
   modelsDir?: string | undefined;
+  /** A `llama-server` of the user's own instead of the bundled one. */
+  engineFile?: string | undefined;
   useOtherAppsModels?: boolean;
 }
 
 export function usesOtherAppsModels(settings: SettingsRecord | null): boolean {
   return asRecord(settings?.localEngine)?.useOtherAppsModels === true;
+}
+
+/** Something about this model is not automatic. */
+export function isCustomized(settings: SettingsRecord | null, id: string): boolean {
+  const models = asRecord(asRecord(settings?.localEngine)?.models);
+  return Object.keys(asRecord(models?.[id]) ?? {}).length > 0;
 }
 
 export type LocalModelPorts = Pick<

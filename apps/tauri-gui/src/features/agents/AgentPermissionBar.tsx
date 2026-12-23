@@ -8,7 +8,8 @@ import type { JSX } from "react";
 import type { GrantDiffCounts } from "../../domain/agent-grant-diff.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { Button } from "../../ui/primitives/Button.js";
-import { elevation, paletteFor, radii, type ThemeMode, sizeStyle } from "../../ui/theme/tokens.js";
+import { ChangeBar } from "../../ui/primitives/ChangeBar.js";
+import type { ThemeMode } from "../../ui/theme/tokens.js";
 
 const KINDS = ["added", "removed", "changed"] as const;
 
@@ -33,30 +34,11 @@ export function UnsavedBar({
 }): JSX.Element | null {
   const parts = dirtyParts(counts);
   if (parts === null) return null;
-  const palette = paletteFor(mode);
   return (
-    <div
-      role="status"
-      style={{
-        position: "sticky",
-        bottom: 16,
-        display: "flex",
-        alignItems: "center",
-        gap: 12,
-        padding: "8px 8px 8px 16px",
-        borderRadius: radii.card,
-        background: palette.chromeRaised,
-        boxShadow: `${elevation("float")}, inset 0 0 0 1px ${palette.borderSoft}`,
-        ...sizeStyle("bodySmall"),
-        color: palette.ink
-      }}
-    >
-      <span style={{ flex: 1, minWidth: 0 }}>
-        {uiText("agents.permissions.dirty.line", { parts })}
-      </span>
+    <ChangeBar mode={mode} text={uiText("agents.permissions.dirty.line", { parts })}>
       <Button mode={mode} size="compact" variant="secondary" disabled={disabled} onClick={onRevert}>
         {uiText("agents.permissions.revert")}
       </Button>
-    </div>
+    </ChangeBar>
   );
 }

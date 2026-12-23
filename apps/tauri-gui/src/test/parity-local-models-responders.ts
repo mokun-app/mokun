@@ -5,7 +5,11 @@
  * a few seconds.
  */
 
-import type { LocalEngineStatus, LocalLibraryView } from "@mokun/runtime/ipc/browser";
+import type {
+  LocalEngineStatus,
+  LocalLibraryView,
+  LocalModelChoices
+} from "@mokun/runtime/ipc/browser";
 import type { ConnectedProviderRow } from "../domain/connected-providers.js";
 import { usesOtherAppsModels } from "../features/local-models/local-model-actions.js";
 import { isRecord } from "../domain/is-record.js";
@@ -17,7 +21,8 @@ import {
   ownModel,
   repository,
   runningDownload,
-  searchRows
+  searchRows,
+  setupOf
 } from "./fixtures/local-models.js";
 
 /** @provenance design */
@@ -145,6 +150,21 @@ export function registerLocalModelResponders(
   });
   transport.respondOk("removeLocalModel", (query) => {
     library = { ...library, models: library.models.filter((row) => row.id !== idOf(query)) };
+    return { success: true };
+  });
+  const customized = new Map<string, LocalModelChoices>();
+  transport.respondOk("getLocalModelSetup", (query) => {
+    const { choices, downloadBytes } = query as {
+      choices?: LocalModelChoices;
+      downloadBytes?: number;
+    };
+    return {
+      success: true,
+      setup: setupOf(choices ?? customized.get(idOf(query)), downloadBytes)
+    };
+  });
+  transport.respondOk("customizeLocalModel", (query) => {
+    customized.set(idOf(query), (query as { choices: LocalModelChoices }).choices);
     return { success: true };
   });
   transport.respondOk("unloadLocalModel", () => {

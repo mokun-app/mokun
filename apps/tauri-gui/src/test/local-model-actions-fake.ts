@@ -2,7 +2,7 @@
 
 import { vi } from "vitest";
 import type { LocalModelActions } from "../features/local-models/local-model-actions.js";
-import { emptyLibrary, repository, searchRows } from "./fixtures/local-models.js";
+import { emptyLibrary, repository, searchRows, setupOf } from "./fixtures/local-models.js";
 
 export function fakeLocalModelActions(patch: Partial<LocalModelActions> = {}): LocalModelActions {
   return {
@@ -14,7 +14,10 @@ export function fakeLocalModelActions(patch: Partial<LocalModelActions> = {}): L
     changeDownload: vi.fn(async () => undefined),
     remove: vi.fn(async () => undefined),
     unload: vi.fn(async () => undefined),
+    setup: vi.fn(async (_id, choices, downloadBytes) => setupOf(choices, downloadBytes)),
+    customize: vi.fn(async () => undefined),
     pickFolder: vi.fn(async () => null),
+    pickEngineFile: vi.fn(async () => null),
     ...patch
   };
 }

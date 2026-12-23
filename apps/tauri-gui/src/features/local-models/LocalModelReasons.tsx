@@ -6,7 +6,7 @@ import { uiText } from "../../i18n/ui-text.js";
 import { POPOVER_METRICS, PopoverPanel } from "../../ui/primitives/Popover.js";
 import { paletteFor, roleStyle, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
 import { memoryReason, suggestionReasons } from "./local-model-offer.js";
-import { memoryShare } from "./local-model-text.js";
+import { memoryOf, memoryShare } from "./local-model-text.js";
 import { MemoryBar } from "./LocalModelParts.js";
 
 /** @provenance design */
@@ -55,7 +55,7 @@ export function LocalModelReasons({
                 {uiText("localModels.memory")}
               </span>
               <span style={{ color: palette.inkMuted }}>
-                {memoryShare(suggestion.memory, library.computer.totalMiB)}
+                {memoryShare(memoryOf(suggestion.memory), library.computer.totalMiB)}
               </span>
             </span>
             <MemoryBar

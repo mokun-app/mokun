@@ -1,8 +1,15 @@
 /** The small shared pieces of the local-model views: fit, progress, memory. */
 
 import type { JSX } from "react";
-import type { LocalDownloadRow, LocalMemoryUse, LocalModelFit } from "@mokun/runtime/ipc/browser";
-import { paletteFor, radii, sizeStyle, withAlpha, type ThemeMode } from "../../ui/theme/tokens.js";
+import type { LocalDownloadRow, LocalModelFit } from "@mokun/runtime/ipc/browser";
+import {
+  opacity,
+  paletteFor,
+  radii,
+  sizeStyle,
+  withAlpha,
+  type ThemeMode
+} from "../../ui/theme/tokens.js";
 import { failureText, fitText, progressText } from "./local-model-text.js";
 
 const FIT_TONE = { fits: "success", tight: "warning", tooLarge: "danger" } as const;
@@ -91,24 +98,49 @@ export function DownloadProgress({
   );
 }
 
+export interface MemoryParts {
+  modelMiB: number;
+  conversationMiB: number;
+  /** A word table that is kept in memory. */
+  loadedTableMiB?: number;
+}
+
+export function memoryColors(mode: ThemeMode, tooMuch: boolean) {
+  const palette = paletteFor(mode);
+  return {
+    model: palette.inkMuted,
+    table: withAlpha(palette.inkMuted, opacity.faint),
+    conversation: tooMuch ? palette.danger : palette.accentFill
+  };
+}
+
 /** The computer's memory with the model's and the conversation's part of it; the words stand beside it. */
 export function MemoryBar({
   mode,
   memory,
-  totalMiB
+  totalMiB,
+  budgetMiB
 }: {
   mode: ThemeMode;
-  memory: LocalMemoryUse;
+  memory: MemoryParts;
   totalMiB: number;
+  /** Where the part of the memory ends that a model may take. */
+  budgetMiB?: number;
 }): JSX.Element {
   const palette = paletteFor(mode);
+  const { modelMiB, conversationMiB, loadedTableMiB = 0 } = memory;
+  const used = modelMiB + loadedTableMiB + conversationMiB;
+  const colors = memoryColors(mode, budgetMiB !== undefined && used > budgetMiB);
+  // More than there is still fills the bar in proportion.
+  const percent = (mib: number): string => `${(mib / Math.max(totalMiB, used)) * 100}%`;
   const part = (mib: number, background: string): JSX.Element => (
-    <div style={{ width: `${Math.min(100, (mib / totalMiB) * 100)}%`, background }} />
+    <div style={{ width: percent(mib), background }} />
   );
   return (
     <div
       aria-hidden="true"
       style={{
+        position: "relative",
         display: "flex",
         gap: 1,
         height: 10,
@@ -118,8 +150,20 @@ export function MemoryBar({
         boxShadow: `inset 0 0 0 1px ${withAlpha(palette.borderSoft, 0.6)}`
       }}
     >
-      {part(memory.modelMiB, palette.inkMuted)}
-      {part(memory.conversationMiB, palette.accentFill)}
+      {part(modelMiB, colors.model)}
+      {loadedTableMiB > 0 ? part(loadedTableMiB, colors.table) : null}
+      {part(conversationMiB, colors.conversation)}
+      {budgetMiB === undefined ? null : (
+        <div
+          style={{
+            position: "absolute",
+            insetBlock: 0,
+            insetInlineStart: percent(budgetMiB),
+            width: 2,
+            background: palette.ink
+          }}
+        />
+      )}
     </div>
   );
 }

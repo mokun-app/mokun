@@ -5,10 +5,11 @@
  * currency/token honesty reuses `domain/usage-honesty.ts`.
  */
 
+import { Disclosure } from "../../ui/primitives/Disclosure.js";
 import { EmptyState } from "../../ui/primitives/EmptyState.js";
 import type { JSX, ReactNode } from "react";
 import { SettingsPaneCard } from "../../ui/primitives/SettingsPaneCard.js";
-import { paletteFor, type ThemeMode, sizeStyle } from "../../ui/theme/tokens.js";
+import { type ThemeMode } from "../../ui/theme/tokens.js";
 import { tokenPair, usageCostDisplay } from "../../domain/usage-honesty.js";
 import { SettingsCaption, SettingsCounterRow } from "./settings-controls.js";
 import { uiText } from "../../i18n/ui-text.js";
@@ -172,17 +173,9 @@ export function DevelopersDisclosure({
   mode: ThemeMode;
   children: ReactNode;
 }): JSX.Element {
-  const palette = paletteFor(mode);
   return (
-    <details>
-      <summary
-        style={{ cursor: "default", ...sizeStyle("body", "semibold"), color: palette.inkSecondary }}
-      >
-        {uiText("settings.diagnostics.forDevelopers")}
-      </summary>
-      <div style={{ display: "flex", flexDirection: "column", gap: 32, paddingTop: 16 }}>
-        {children}
-      </div>
-    </details>
+    <Disclosure mode={mode} title={uiText("settings.diagnostics.forDevelopers")}>
+      {children}
+    </Disclosure>
   );
 }

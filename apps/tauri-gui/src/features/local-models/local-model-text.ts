@@ -47,9 +47,9 @@ export const memoryOf = (memory: LocalMemoryUse): number =>
   memory.modelMiB + memory.conversationMiB;
 
 /** "38 GB of 64 GB" */
-export function memoryShare(memory: LocalMemoryUse, totalMiB: number): string {
+export function memoryShare(usedMiB: number, totalMiB: number): string {
   return uiText("localModels.text.share", {
-    used: memorySize(memoryOf(memory)),
+    used: memorySize(usedMiB),
     total: memorySize(totalMiB)
   });
 }
@@ -192,13 +192,14 @@ export function whereFoundText(apps: readonly OtherApp[]): string {
     : noSecondCopyText(apps);
 }
 
-/** "Q6 · 52 GB · 131k context · LM Studio" */
-export function modelFacts(model: LocalModelRow): string {
+/** "Q6 · 52 GB · 131k context · LM Studio · Customized" */
+export function modelFacts(model: LocalModelRow, customized = false): string {
   return [
     model.bits === undefined ? model.quant : stepOf(model.bits),
     diskSize(model.sizeBytes),
     contextText(model.contextTokens),
-    sourceName(model.source)
+    sourceName(model.source),
+    customized ? uiText("localModels.customize.done") : null
   ]
     .filter(Boolean)
     .join(" · ");

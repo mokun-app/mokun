@@ -272,6 +272,8 @@ pub enum GrantPurpose {
     ChatFolder,
     /// Settings › Providers › Mokun: where downloaded models go, a plain setting like `ChatFolder`.
     ModelsFolder,
+    /// Settings › Providers › Mokun: the user's own `llama-server`, a plain setting like `ModelsFolder`.
+    EngineFile,
 }
 
 #[derive(Debug)]
@@ -1304,7 +1306,10 @@ async fn show_file_picker(
             // immediately and so a grant-consume failure can fall back to IPC.
             if matches!(
                 purpose,
-                GrantPurpose::WorkingFolder | GrantPurpose::ChatFolder | GrantPurpose::ModelsFolder
+                GrantPurpose::WorkingFolder
+                    | GrantPurpose::ChatFolder
+                    | GrantPurpose::ModelsFolder
+                    | GrantPurpose::EngineFile
             ) {
                 Some(path.to_string_lossy().into_owned())
             } else {
