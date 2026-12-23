@@ -48,9 +48,6 @@
   "packages/swift-gui/Mokun/Views/MCPServerRow.swift": {
     "opacity": 1
   },
-  "packages/swift-gui/Mokun/Views/MemoryView.swift": {
-    "opacity": 1
-  },
   "packages/swift-gui/Mokun/Views/Settings/PersonalizationPreview.swift": {
     "radius": 2
   },

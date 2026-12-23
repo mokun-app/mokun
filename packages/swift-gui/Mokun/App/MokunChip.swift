@@ -14,6 +14,8 @@ struct MokunChip<Content: View>: View {
     var size: MokunChipSize = .regular
     var systemImage: String? = nil
     var isSelected = false
+    /// The pointer is over a chip that acts on a click: its rim firms up.
+    var isHovered = false
     /// Adds a trailing × button; nil leaves the chip without one.
     var onRemove: (() -> Void)? = nil
     var removeLabel: LocalizedStringKey = "Remove"
@@ -67,6 +69,41 @@ struct MokunChip<Content: View>: View {
 
     private var stroke: Color {
         if let color { return color.opacity(MokunOpacity.faint) }
-        return isSelected ? MokunTheme.border : MokunTheme.borderSoft
+        return isSelected || isHovered ? MokunTheme.border : MokunTheme.borderSoft
+    }
+}
+
+/// A chip that narrows a list to one kind: a glyph, the kind's name and its count. Single select; the selected
+/// chip carries a ✕, and pressing it or the chip again shows everything. Tauri twin `FilterChip`.
+struct MokunFilterChip<Glyph: View>: View {
+    let title: String
+    let count: Int
+    let isSelected: Bool
+    /// What the ✕ does, in words.
+    let clearLabel: LocalizedStringKey
+    /// Selects this kind, or `false` to show everything again.
+    let onSelect: (Bool) -> Void
+    @ViewBuilder let glyph: () -> Glyph
+
+    @State private var isHovered = false
+
+    var body: some View {
+        Button { onSelect(!isSelected) } label: {
+            MokunChip(
+                isSelected: isSelected,
+                isHovered: isHovered,
+                onRemove: isSelected ? { onSelect(false) } : nil,
+                removeLabel: clearLabel
+            ) {
+                HStack(spacing: MokunChipSpec.gap) {
+                    glyph().accessibilityHidden(true)
+                    Text(verbatim: "\(title) \(count.formatted())")
+                        .lineLimit(1)
+                }
+            }
+        }
+        .buttonStyle(.mokunFocusablePlain)
+        .onHover { isHovered = $0 }
+        .animation(MokunMotion.quick, value: isHovered)
     }
 }

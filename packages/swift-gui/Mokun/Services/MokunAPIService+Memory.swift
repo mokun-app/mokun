@@ -12,6 +12,16 @@ extension MokunAPIService {
         let createdAt: TimeInterval
         let lastValidatedAt: TimeInterval
         let tags: [String]
+        /// The runtime found the text repeats something Mokun read (a web page, a document), not something it was told.
+        var fromOutsideContent: Bool? = nil
+    }
+
+    /// One read of the memory list: what is searched for and how many rows it may return.
+    struct MemoryListQuery: Hashable, Sendable {
+        /// Rows the first read returns and "Show more" adds; Tauri reads the same page. @provenance contract
+        static let pageSize = 200
+        var search = ""
+        var limit = pageSize
     }
 
     struct MemoryObservability: Codable {
@@ -33,10 +43,9 @@ extension MokunAPIService {
 
     /// The memory calls name their project by root (`workspaceRoot`); without one the runtime answers for the
     /// focused chat's project.
-    func listMemories(workspaceRoot: String? = nil, search: String? = nil) async throws -> [MemoryRecord] {
-        var params: [String: Any] = [:]
-        if let s = search, !s.isEmpty { params["search"] = s }
-        params["maxResults"] = 200
+    func listMemories(workspaceRoot: String? = nil, query: MemoryListQuery = MemoryListQuery()) async throws -> [MemoryRecord] {
+        var params: [String: Any] = ["maxResults": query.limit]
+        if !query.search.isEmpty { params["search"] = query.search }
         guard let raw = try await performActionRaw(method: "listMemories", params: Self.params(params, projectRoot: workspaceRoot)) as? [String: Any],
               let memoriesRaw = raw["memories"] as? [[String: Any]] else { return [] }
         // Per-record decode, not all-or-nothing: one malformed row used to

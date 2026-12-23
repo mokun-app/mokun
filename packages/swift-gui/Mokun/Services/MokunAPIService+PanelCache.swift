@@ -140,7 +140,7 @@ private struct SkillsFlightKey: Hashable {
 
 private struct MemoriesFlightKey: Hashable {
     let root: String?
-    let search: String
+    let query: MokunAPIService.MemoryListQuery
 }
 
 /// Stale-while-revalidate caches for side panels (Settings, Providers, MCP,
@@ -179,7 +179,7 @@ extension MokunAPIService {
         cachedMemories = nil
         cachedMemoryStats = nil
         cachedMemoryWorkspaceRoot = nil
-        cachedMemorySearch = ""
+        cachedMemoryQuery = MemoryListQuery()
         settingsFlight.reset()
         mcpFlight.reset()
         skillsFlight.reset()
@@ -444,48 +444,44 @@ extension MokunAPIService {
         cachedMemories = nil
         cachedMemoryStats = nil
         cachedMemoryWorkspaceRoot = nil
-        cachedMemorySearch = ""
+        cachedMemoryQuery = MemoryListQuery()
     }
 
     @MainActor
-    func memoriesCacheIsFresh(workspaceRoot: String?, search: String) -> Bool {
+    func memoriesCacheIsFresh(workspaceRoot: String?, query: MemoryListQuery) -> Bool {
         guard cachedMemories != nil else { return false }
-        return cachedMemoryWorkspaceRoot == workspaceRoot && cachedMemorySearch == search
+        return cachedMemoryWorkspaceRoot == workspaceRoot && cachedMemoryQuery == query
     }
 
     func loadMemoriesCached(
         workspaceRoot: String?,
-        search: String = "",
+        query: MemoryListQuery = MemoryListQuery(),
         force: Bool = false
     ) async throws -> (records: [MemoryRecord], stats: MemoryStats?) {
         if !force,
-           await MainActor.run(body: { memoriesCacheIsFresh(workspaceRoot: workspaceRoot, search: search) }),
+           await MainActor.run(body: { memoriesCacheIsFresh(workspaceRoot: workspaceRoot, query: query) }),
            let cached = await MainActor.run(body: { cachedMemories }) {
             let stats = await MainActor.run(body: { cachedMemoryStats })
             return (cached, stats)
         }
-        return try await refreshMemoriesCache(workspaceRoot: workspaceRoot, search: search)
+        return try await refreshMemoriesCache(workspaceRoot: workspaceRoot, query: query)
     }
 
     @discardableResult
     func refreshMemoriesCache(
         workspaceRoot: String? = nil,
-        search: String = ""
+        query: MemoryListQuery = MemoryListQuery()
     ) async throws -> (records: [MemoryRecord], stats: MemoryStats?) {
         let root = workspaceRoot
-        let query = search
-        return try await memoriesFlight.run(key: MemoriesFlightKey(root: root, search: query), {
-            let records = try await self.listMemories(
-                workspaceRoot: root,
-                search: query.isEmpty ? nil : query
-            )
+        return try await memoriesFlight.run(key: MemoriesFlightKey(root: root, query: query), {
+            let records = try await self.listMemories(workspaceRoot: root, query: query)
             let stats = try? await self.getMemoryStats(workspaceRoot: root)
             return (records, stats)
         }, commit: { result in
             self.cachedMemories = result.records
             self.cachedMemoryStats = result.stats
             self.cachedMemoryWorkspaceRoot = root
-            self.cachedMemorySearch = query
+            self.cachedMemoryQuery = query
         })
     }
 }

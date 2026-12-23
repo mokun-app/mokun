@@ -325,7 +325,7 @@ final class MokunAPIService {
     var cachedMemories: [MemoryRecord]?
     var cachedMemoryStats: MemoryStats?
     var cachedMemoryWorkspaceRoot: String?
-    var cachedMemorySearch: String = ""
+    var cachedMemoryQuery = MemoryListQuery()
     let settingsFlight = SingleFlightCache<SettingsSnapshot>()
     let mcpFlight = SingleFlightCache<[McpServerInfo]>()
     let skillsFlight = SingleFlightCache<[SkillState]>()

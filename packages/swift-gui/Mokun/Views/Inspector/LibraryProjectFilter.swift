@@ -15,29 +15,20 @@ struct LibraryProjectFilter: View {
     }
 
     private func chipView(_ chip: LibraryCatalog.ProjectFileCount) -> some View {
-        let isSelected = store.projectFilter == chip.id
-        return Button { store.projectFilter = isSelected ? nil : chip.id } label: { label(chip, isSelected: isSelected) }
-            .buttonStyle(.plain)
-    }
-
-    private func label(_ chip: LibraryCatalog.ProjectFileCount, isSelected: Bool) -> some View {
         let project = chatProjects.project(with: chip.id)
-        return MokunChip(
-            isSelected: isSelected,
-            onRemove: isSelected ? { store.projectFilter = nil } : nil,
-            removeLabel: "Show all projects"
+        return MokunFilterChip(
+            title: chip.name,
+            count: chip.count,
+            isSelected: store.projectFilter == chip.id,
+            clearLabel: "Show all projects",
+            onSelect: { store.projectFilter = $0 ? chip.id : nil }
         ) {
-            HStack(spacing: 6) {
-                ProjectIconBadge(
-                    iconId: project.flatMap(PhosphorIcons.displayId(for:)),
-                    colorId: project?.color,
-                    size: MokunIconSize.toolbar,
-                    glyphSize: MokunIconSize.toolbar * 0.66
-                )
-                .accessibilityHidden(true)
-                Text(verbatim: "\(chip.name) \(chip.count.formatted())")
-                    .lineLimit(1)
-            }
+            ProjectIconBadge(
+                iconId: project.flatMap(PhosphorIcons.displayId(for:)),
+                colorId: project?.color,
+                size: MokunIconSize.toolbar,
+                glyphSize: MokunIconSize.toolbar * 0.66
+            )
         }
     }
 }

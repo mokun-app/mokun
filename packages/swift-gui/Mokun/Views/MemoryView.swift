@@ -18,15 +18,14 @@ struct MemoryView: View {
     @State private var deleteCandidate: MokunAPIService.MemoryRecord? = nil
     @State private var showClearConfirm = false
     @State private var showInfo = false
+    @State private var openIds: Set<String> = []
+    @State private var isStacked = false
 
     /// The general Mokun Chat space has memory only after its opt-in (the switch above this view).
     private var memoryDisabled: Bool { vm.memoryDisabled(apiService: apiService) }
 
-    /// Category → count, derived from stats (falls back to what's loaded).
     var body: some View {
         VStack(spacing: 0) {
-            panelHeader
-
             if memoryDisabled {
                 MokunEmptyState(
                     title: "Memory is off in general chats",
@@ -35,11 +34,14 @@ struct MemoryView: View {
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if apiService.isConnected {
-                VStack(spacing: 0) {
-                    overviewStrip
-                    searchBar
-                    listArea
+                VStack(alignment: .leading, spacing: 12) {
+                    toolbar
+                    if !vm.categoryCounts.isEmpty { categoryFilter }
                 }
+                .padding(.horizontal, ShellModalMetrics.contentInset)
+                .padding(.top, 8)
+                .padding(.bottom, 4)
+                listArea
             } else {
                 MokunEmptyState(
                     title: "No memory data",
@@ -97,155 +99,69 @@ struct MemoryView: View {
         }
     }
 
-    // MARK: - Header
+    // MARK: - Toolbar
 
-    private var panelHeader: some View {
-        MokunPaneHeader(inset: .page) {
-            if memoryDisabled {
-                Text("Off in general chats")
-            }
-        } actions: {
-            if !memoryDisabled {
-                infoButton
-                MokunToolbarButton(systemImage: "plus", help: "Add memory") {
-                    isAdding = true
+    /// Search, the one frequent action, and what memory is with the rare actions on the whole list.
+    private var toolbar: some View {
+        HStack(spacing: 8) {
+            SettingsSearchField(prompt: String(localized: "Search memories…"), text: $vm.searchText)
+                .onChange(of: vm.searchText) { _, _ in
+                    vm.handleSearchTextChange(apiService: apiService, appState: appState)
                 }
-                MokunToolbarButton(systemImage: "square.and.arrow.up", help: "Export memories as Markdown") {
-                    vm.exportMarkdown(apiService: apiService, appState: appState)
-                }
-                .disabled(vm.isLoading || vm.totalCount == 0)
-                MokunToolbarButton(systemImage: "arrow.clockwise", help: "Refresh memories") {
-                    vm.loadMemories(apiService: apiService, appState: appState, force: true)
-                }
-                .disabled(vm.isLoading)
-
-                MokunToolbarButton(systemImage: "trash", help: "Clear all memories for this project") {
-                    showClearConfirm = true
-                }
-                .disabled(vm.isLoading || vm.totalCount == 0)
+            HStack(spacing: 2) {
+                MokunToolbarButton(systemImage: "plus", help: "Add memory") { isAdding = true }
+                MokunToolbarButton(systemImage: "info.circle", help: "How memory works", isActive: showInfo) { showInfo.toggle() }
+                    .popover(isPresented: $showInfo, arrowEdge: .bottom) { infoPopover }
             }
         }
     }
 
-    private var infoButton: some View {
-        MokunToolbarButton(systemImage: "info.circle", help: "How memory works", isActive: showInfo) {
-            showInfo.toggle()
-        }
-        .popover(isPresented: $showInfo, arrowEdge: .bottom) { infoPopover }
-    }
-
+    /// Each action closes the popover first: the save panel and the alert it opens stand alone.
     private var infoPopover: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("How memory works")
-                .font(MokunType.chrome(MokunType.sectionTitle, weight: .semibold))
-                .foregroundStyle(MokunTheme.ink)
-            Text("The agent saves facts, decisions, and conventions as it works. Before each message, the most relevant memories are retrieved (keyword + on-device semantic search) and added to the prompt — you don't manage context manually.")
-                .font(MokunType.chrome(MokunType.body))
-                .foregroundStyle(MokunTheme.inkSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Text("Summary cards (e.g. “convention-summary”) are automatic compactions — Mokun merges related memories periodically to keep retrieval sharp.")
-                .font(MokunType.chrome(MokunType.body))
-                .foregroundStyle(MokunTheme.inkSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+        MemoryInfoPopover(
+            observability: vm.stats?.observability,
+            isLoading: vm.isLoading,
+            isEmpty: vm.totalCount == 0,
+            onExport: {
+                showInfo = false
+                vm.exportMarkdown(apiService: apiService, appState: appState)
+            },
+            onRefresh: {
+                showInfo = false
+                vm.loadMemories(apiService: apiService, appState: appState, force: true)
+            },
+            onClear: {
+                showInfo = false
+                showClearConfirm = true
+            }
+        )
+    }
 
-            if let obs = vm.stats?.observability {
-                MokunDivider()
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Maintenance (this session)")
-                        .font(MokunType.chrome(MokunType.bodySmall, weight: .semibold))
-                        .foregroundStyle(MokunTheme.inkMuted)
-                    obsRow(String(localized: "Retrieved", comment: "Memory maintenance counter"), obs.retrievals)
-                    obsRow(String(localized: "Written", comment: "Memory maintenance counter"), obs.writes)
-                    obsRow(String(localized: "Merged (compaction)", comment: "Memory maintenance counter"), obs.compactedMerges)
-                    obsRow(String(localized: "Superseded", comment: "Memory maintenance counter"), obs.superseded)
+    // MARK: - Category filter
+
+    private var categoryFilter: some View {
+        FlowLayout(spacing: 6) {
+            ForEach(vm.categoryCounts, id: \.key) { entry in
+                MokunFilterChip(
+                    title: memoryCategoryPluralLabel(entry.key),
+                    count: entry.count,
+                    isSelected: vm.selectedCategory == entry.key,
+                    clearLabel: "Show all memories",
+                    onSelect: { vm.selectCategory($0 ? entry.key : nil, apiService: apiService, appState: appState) }
+                ) {
+                    MemoryCategoryGlyph(category: entry.key, pointSize: MokunIconSize.inline)
                 }
             }
         }
-        .padding(16)
-        .frame(width: 320)
-    }
-
-    private func obsRow(_ label: String, _ value: Int) -> some View {
-        HStack {
-            Text(label)
-                .font(MokunType.chrome(MokunType.body))
-                .foregroundStyle(MokunTheme.inkSecondary)
-            Spacer()
-            Text("\(value)")
-                .font(MokunType.mono(MokunType.bodySmall))
-                .foregroundStyle(MokunTheme.ink)
-        }
-    }
-
-    // MARK: - Overview / category filters
-
-    private var overviewStrip: some View {
-        MokunHorizontalStrip {
-            HStack(spacing: 6) {
-                filterChip(label: String(localized: "All", comment: "Filter: all memory categories"), count: vm.totalCount, isSelected: vm.selectedCategory == nil, color: MokunTheme.accent) {
-                    vm.selectedCategory = nil
-                }
-                ForEach(vm.categoryCounts, id: \.key) { entry in
-                    filterChip(
-                        label: memoryCategoryLabel(entry.key),
-                        count: entry.count,
-                        isSelected: vm.selectedCategory == entry.key,
-                        color: categoryColor(entry.key)
-                    ) {
-                        vm.selectedCategory = (vm.selectedCategory == entry.key) ? nil : entry.key
-                    }
-                }
-            }
-            .padding(.horizontal, ShellModalMetrics.contentInset)
-            .padding(.top, 12)
-            .padding(.bottom, 8)
-        }
-    }
-
-    private func filterChip(label: String, count: Int, isSelected: Bool, color: Color, action: @escaping () -> Void) -> some View {
-        let shape = RoundedRectangle(cornerRadius: MokunRadius.row, style: .continuous)
-        return Button(action: action) {
-            HStack(spacing: 6) {
-                Circle().fill(color).frame(width: 6, height: 6)
-                Text(label)
-                    .font(MokunType.chrome(MokunType.body, weight: .medium))
-                Text("\(count)")
-                    .font(MokunType.mono(MokunType.caption))
-                    .foregroundStyle(MokunTheme.inkMuted)
-            }
-            .foregroundStyle(isSelected ? MokunTheme.ink : MokunTheme.inkSecondary)
-            .padding(.horizontal, 10)
-            .frame(height: 32)
-            .background(
-                shape
-                    .fill(isSelected ? MokunTheme.panelBackground : MokunTheme.panelMuted.opacity(MokunOpacity.faint))
-                    .overlay(shape.stroke(isSelected ? color.opacity(MokunOpacity.dimmed) : MokunTheme.borderSoft.opacity(0.65), lineWidth: 1))
-                    .shadow(color: isSelected ? MokunTheme.shadowInk.opacity(MokunOpacity.hoverFill) : .clear, radius: 2, y: 1)
-            )
-            .contentShape(shape)
-        }
-        .buttonStyle(.mokunFocusablePlain)
-        .animation(MokunMotion.standard, value: isSelected)
-        .accessibilityLabel("\(label), \(count)")
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    // MARK: - Search bar
-
-    private var searchBar: some View {
-        SettingsSearchField(prompt: String(localized: "Search memories…"), text: $vm.searchText)
-            .onChange(of: vm.searchText) { _, _ in
-                vm.handleSearchTextChange(apiService: apiService, appState: appState)
-            }
-            .padding(.horizontal, ShellModalMetrics.contentInset)
-            .padding(.bottom, 4)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Filter by category")
     }
 
     // MARK: - List
 
     @ViewBuilder
     private var listArea: some View {
-        if vm.isLoading && vm.memories.isEmpty {
+        if vm.visibleMemories.isEmpty && (vm.isLoading || vm.isLoadingMore) {
             MokunListSkeleton(rows: 8, rowHeight: 56)
                 .padding(.horizontal, ShellModalMetrics.contentInset)
                 .padding(.top, 12)
@@ -261,21 +177,136 @@ struct MemoryView: View {
             .padding(.top, 28)
         } else {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 8) {
-                    ForEach(vm.visibleMemories) { memoryRow($0) }
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(vm.sections) { sectionView($0) }
+                    if vm.hasMore { moreRow }
                 }
                 .padding(.horizontal, ShellModalMetrics.contentInset)
-                .padding(.vertical, 12)
+                .padding(.top, 12)
+                .padding(.bottom, 24)
             }
+            .onGeometryChange(for: Bool.self) { $0.size.width < MemoryListMetrics.stackedBelow } action: { isStacked = $0 }
         }
+    }
+
+    @ViewBuilder
+    private func sectionView(_ section: MemorySection) -> some View {
+        let first = section.memories.first?.id
+        let last = section.memories.last?.id
+        if let bucket = section.bucket {
+            SettingsSectionHeader(title: bucket.title)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, section.id == vm.sections.first?.id ? 0 : MemoryListMetrics.sectionSpacing)
+                .padding(.bottom, 8)
+        }
+        ForEach(section.memories) { memory in
+            memoryRow(memory).settingsCardSlice(isFirst: memory.id == first, isLast: memory.id == last)
+        }
+    }
+
+    private var moreRow: some View {
+        HStack(spacing: 8) {
+            Button("Show more") { vm.showMore(apiService: apiService, appState: appState) }
+                .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
+                .disabled(vm.isLoadingMore)
+            if vm.isLoadingMore { MokunSpinner() }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, MemoryListMetrics.sectionSpacing)
     }
 
     private func memoryRow(_ memory: MokunAPIService.MemoryRecord) -> some View {
         MemoryRowView(
             memory: memory,
+            isOpen: openIds.contains(memory.id),
+            isStacked: isStacked,
             isDeleting: vm.deletingId == memory.id,
+            onToggle: {
+                withAnimation(MokunMotion.standard) {
+                    if openIds.remove(memory.id) == nil { openIds.insert(memory.id) }
+                }
+            },
             onEdit: { editing = memory },
             onDelete: { deleteCandidate = memory }
         )
+    }
+}
+
+enum MemoryListMetrics {
+    /// Air between two date groups. @provenance design
+    static let sectionSpacing: CGFloat = 24
+    /// Title column: one leading edge for every row's text. @provenance design
+    static let titleWidth: CGFloat = 176
+    /// Below this list width the title stands over its text. @provenance design
+    static let stackedBelow: CGFloat = 560
+    /// Lines of text a closed row shows. @provenance design
+    static let closedLines = 2
+}
+
+/// What memory is, its maintenance counters, and the rare actions on the whole list.
+struct MemoryInfoPopover: View {
+    let observability: MokunAPIService.MemoryObservability?
+    let isLoading: Bool
+    let isEmpty: Bool
+    let onExport: () -> Void
+    let onRefresh: () -> Void
+    let onClear: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("How memory works")
+                .font(MokunType.chrome(MokunType.sectionTitle, weight: .semibold))
+                .foregroundStyle(MokunTheme.ink)
+            Text("The agent saves facts, decisions, and conventions as it works. Before each message, the most relevant memories are retrieved (keyword + on-device semantic search) and added to the prompt — you don't manage context manually.")
+                .font(MokunType.chrome(MokunType.body))
+                .foregroundStyle(MokunTheme.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("Summary cards (e.g. “convention-summary”) are automatic compactions — Mokun merges related memories periodically to keep retrieval sharp.")
+                .font(MokunType.chrome(MokunType.body))
+                .foregroundStyle(MokunTheme.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if let obs = observability {
+                MokunDivider()
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Maintenance (this session)")
+                        .font(MokunType.chrome(MokunType.bodySmall, weight: .semibold))
+                        .foregroundStyle(MokunTheme.inkMuted)
+                    obsRow(String(localized: "Retrieved", comment: "Memory maintenance counter"), obs.retrievals)
+                    obsRow(String(localized: "Written", comment: "Memory maintenance counter"), obs.writes)
+                    obsRow(String(localized: "Merged (compaction)", comment: "Memory maintenance counter"), obs.compactedMerges)
+                    obsRow(String(localized: "Superseded", comment: "Memory maintenance counter"), obs.superseded)
+                }
+            }
+            MokunDivider()
+            listActions
+        }
+        .padding(16)
+        .frame(width: 320)
+    }
+
+    private var listActions: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            MokunToolbarLabelButton(title: "Export as Markdown…", systemImage: "square.and.arrow.up", action: onExport)
+                .disabled(isLoading || isEmpty)
+            MokunToolbarLabelButton(title: "Refresh", systemImage: "arrow.clockwise", action: onRefresh)
+                .disabled(isLoading)
+            MokunToolbarLabelButton(title: "Clear all…", systemImage: "trash", action: onClear)
+                .disabled(isLoading || isEmpty)
+        }
+        // The buttons' own padding: their icons stand on the text's edge.
+        .padding(.leading, -MokunButtonSpec.Toolbar.labelledPaddingX)
+    }
+
+    private func obsRow(_ label: String, _ value: Int) -> some View {
+        HStack {
+            Text(label)
+                .font(MokunType.chrome(MokunType.body))
+                .foregroundStyle(MokunTheme.inkSecondary)
+            Spacer()
+            Text("\(value)")
+                .font(MokunType.mono(MokunType.bodySmall))
+                .foregroundStyle(MokunTheme.ink)
+        }
     }
 }

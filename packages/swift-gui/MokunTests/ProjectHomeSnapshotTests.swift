@@ -210,26 +210,73 @@ final class ProjectHomeSnapshotTests: XCTestCase {
                 KnowledgeIndexView(viewModel: model, embedded: true)
             }
             .padding(32)
-            .frame(width: 720, height: 760, alignment: .topLeading)
-            .background(MokunTheme.windowBackground)
             .toggleStyle(.mokunRow)
+            try await writeView(page, size: CGSize(width: 720, height: 760), scheme: scheme, to: dir, name: "home-index-status")
+        }
+    }
+
+    private func writeView(_ view: some View, size: CGSize, scheme: ColorScheme, to dir: URL, name: String) async throws {
+        let page = view
+            .frame(width: size.width, height: size.height, alignment: .topLeading)
+            .background(MokunTheme.windowBackground)
             .environment(MokunAPIService.shared)
             .environment(MokunAppState())
             .environment(\.colorScheme, scheme)
-            let host = NSHostingView(rootView: AnyView(page))
-            host.appearance = NSAppearance(named: scheme == .dark ? .darkAqua : .aqua)
-            host.frame = NSRect(x: 0, y: 0, width: 720, height: 760)
-            let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
-            window.appearance = host.appearance
-            window.contentView = host
-            try await Task.sleep(for: .milliseconds(600))
-            host.layoutSubtreeIfNeeded()
-            host.display()
-            let rep = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-            host.cacheDisplay(in: host.bounds, to: rep)
-            let png = try XCTUnwrap(rep.representation(using: .png, properties: [:]))
-            try png.write(to: dir.appendingPathComponent("home-index-status-\(scheme == .dark ? "dark" : "light").png"))
-            window.orderOut(nil)
+        let host = NSHostingView(rootView: AnyView(page))
+        host.appearance = NSAppearance(named: scheme == .dark ? .darkAqua : .aqua)
+        host.frame = NSRect(origin: .zero, size: size)
+        let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.appearance = host.appearance
+        window.contentView = host
+        try await Task.sleep(for: .milliseconds(600))
+        host.layoutSubtreeIfNeeded()
+        host.display()
+        let rep = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: rep)
+        let png = try XCTUnwrap(rep.representation(using: .png, properties: [:]))
+        try png.write(to: dir.appendingPathComponent("\(name)-\(scheme == .dark ? "dark" : "light").png"))
+        window.orderOut(nil)
+    }
+
+    /// Memory rows closed, opened and opened with the outside mark, in two columns and stacked.
+    func testRenderMemoryRows() async throws {
+        let dir = try outputDirectory()
+        let text = "The raised beds get compost in March and again after the first harvest. "
+        let record = { (id: String, category: String, topic: String, confidence: Double, outside: Bool) in
+            MokunAPIService.MemoryRecord(
+                id: id, workspaceHash: "w", category: category, topic: topic, content: String(repeating: text, count: 4),
+                confidence: confidence, source: "chat", createdAt: Date().addingTimeInterval(-8 * 3600).timeIntervalSince1970 * 1000,
+                lastValidatedAt: 0, tags: ["garden", "compost"], fromOutsideContent: outside
+            )
+        }
+        let rows = [
+            record("closed", "decision", "Compost twice a year", 0.95, false),
+            record("open", "project-structure", "Where the bed plans are kept", 0.7, false),
+            record("outside", "fact", "When to compost", 0.95, true)
+        ]
+        for (name, width) in [("wide", CGFloat(820)), ("narrow", 420)] {
+            for scheme in [ColorScheme.light, .dark] {
+                let card = VStack(spacing: 0) {
+                    ForEach(rows) { row in
+                        MemoryRowView(
+                            memory: row, isOpen: row.id != "closed", isStacked: name == "narrow", isDeleting: false,
+                            onToggle: {}, onEdit: {}, onDelete: {}
+                        )
+                        .settingsCardSlice(isFirst: row.id == rows.first?.id, isLast: row.id == rows.last?.id)
+                    }
+                }
+                try await writeView(card.padding(32), size: CGSize(width: width, height: 620), scheme: scheme, to: dir, name: "memory-rows-\(name)")
+            }
+        }
+    }
+
+    func testRenderMemoryInfoPopover() async throws {
+        let dir = try outputDirectory()
+        for scheme in [ColorScheme.light, .dark] {
+            let popover = MemoryInfoPopover(
+                observability: nil, isLoading: false, isEmpty: false, onExport: {}, onRefresh: {}, onClear: {}
+            )
+            try await writeView(popover, size: CGSize(width: 320, height: 380), scheme: scheme, to: dir, name: "memory-info")
         }
     }
 
@@ -249,11 +296,15 @@ final class ProjectHomeSnapshotTests: XCTestCase {
             "Metric units", "Short sentences", "Raised beds only", "Allotment is 8 by 12 m", "Last frost mid May",
             "Clay soil below 30 cm", "Latin name in brackets", "No peat compost", "Water butt holds 200 l"
         ]
+        // Two today, one yesterday, two within the week, the rest older.
+        let agesInDays = [0, 0, 1, 3, 5, 20, 30, 40, 60]
         let records = zip(categories, topics).enumerated().map { index, pair in
             MokunAPIService.MemoryRecord(
                 id: "m\(index)", workspaceHash: "w", category: pair.0, topic: pair.1,
                 content: "Invented note \(index + 1) for this render, long enough to wrap onto a second line in the list.",
-                confidence: 0.9, source: "chat", createdAt: 0, lastValidatedAt: 0, tags: []
+                confidence: index == 4 ? 0.7 : 0.9, source: "chat",
+                createdAt: Date().addingTimeInterval(Double(-agesInDays[index] * 86_400 - index)).timeIntervalSince1970 * 1000,
+                lastValidatedAt: 0, tags: index == 6 ? ["compacted"] : []
             )
         }
         api.cachedMemories = records
@@ -261,7 +312,7 @@ final class ProjectHomeSnapshotTests: XCTestCase {
             total: records.count, byCategory: Dictionary(grouping: records, by: \.category).mapValues(\.count), observability: nil
         )
         api.cachedMemoryWorkspaceRoot = root
-        api.cachedMemorySearch = ""
+        api.cachedMemoryQuery = MokunAPIService.MemoryListQuery()
         let servers = ["browser", "calendar", "files", "notes", "weather", "tasks", "mail"].enumerated().map { index, name in
             var server = McpServerInfo(
                 name: name, transport: "stdio", enabled: index % 3 != 0, command: "npx", args: [name], url: nil,

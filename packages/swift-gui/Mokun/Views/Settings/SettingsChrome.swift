@@ -187,6 +187,50 @@ private struct SettingsCardBlocks: View {
     }
 }
 
+/// One row's share of a `SettingsCard`, for a list too long to build whole: the rows sit in a lazy stack without
+/// spacing and each draws the piece of the card behind it.
+private struct SettingsCardSlice: ViewModifier {
+    let isFirst: Bool
+    let isLast: Bool
+
+    /// The card reaches this far past an inner edge, so its corners and rim end fall outside the slice; outside
+    /// the card it is the room the shadow gets.
+    private static let overhang = MokunRadius.card * 2
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, SettingsMetrics.rowInset)
+            .padding(.vertical, SettingsMetrics.rowVerticalInset)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background { card }
+            .overlay(alignment: .top) {
+                if !isFirst { settingsDivider().padding(.leading, SettingsMetrics.rowInset) }
+            }
+    }
+
+    private var card: some View {
+        let shape = RoundedRectangle(cornerRadius: MokunRadius.card, style: .continuous)
+        return shape.fill(MokunTheme.panelBackground)
+            .overlay(shape.stroke(MokunTheme.borderSoft.opacity(MokunOpacity.nearSolid), lineWidth: 1))
+            .mokunElevation(.raised)
+            .padding(.top, isFirst ? 0 : -Self.overhang)
+            .padding(.bottom, isLast ? 0 : -Self.overhang)
+            .mask {
+                Rectangle()
+                    .padding(.horizontal, -Self.overhang)
+                    .padding(.top, isFirst ? -Self.overhang : 0)
+                    .padding(.bottom, isLast ? -Self.overhang : 0)
+            }
+    }
+}
+
+extension View {
+    /// Draws this row as part of one settings card shared with its neighbours in a lazy stack.
+    func settingsCardSlice(isFirst: Bool, isLast: Bool) -> some View {
+        modifier(SettingsCardSlice(isFirst: isFirst, isLast: isLast))
+    }
+}
+
 /// One settings section: a sentence-case header (and optional one-line
 /// subtitle) above a `SettingsCard`. The pane's lead section — its title is
 /// the pane title — skips the header; the pane header already says it. A
