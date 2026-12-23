@@ -64,10 +64,14 @@ export interface RewindResult {
   label: string;
   restored: string[];
   deleted: string[];
+  /** Paths not restored: a failure with its reason, or a bare path a newer change of the user's holds. */
   errors: string[];
   /** The run also ran shell commands whose file changes were not undone. */
   shellRan: boolean;
-  /** Some restorable entries failed; the run was KEPT with just those entries. */
+  /**
+   * Some restorable entries failed: the run is kept with them and a rewind
+   * stops here. Held entries are kept too, without this flag.
+   */
   incomplete?: boolean;
 }
 

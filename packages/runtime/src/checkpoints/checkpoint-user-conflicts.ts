@@ -8,7 +8,7 @@
 
 import path from "node:path";
 
-import type { CheckpointFileEntry } from "./checkpoint-entry.js";
+import { lstatOrNull, type CheckpointFileEntry } from "./checkpoint-entry.js";
 import { fingerprintMatches, sha256 } from "./checkpoint-fingerprint.js";
 import type { CheckpointPathSpace } from "./checkpoint-paths.js";
 import { fingerprintPostWrite } from "./checkpoint-record.js";
@@ -90,7 +90,10 @@ export function supersededEntries(
   if (!manifest.user) return [];
   return manifest.files.filter((entry) => {
     if (!entry.postWrite) return false;
+    // Where a move landed: renaming back loses no later edit, so it only has to be there.
+    const moveTarget = entry.group !== undefined && !entry.existed;
     try {
+      if (moveTarget) return lstatOrNull(space.toAbs(entry.relPath)) === null;
       return !fingerprintMatches(entry.postWrite, space.toAbs(entry.relPath));
     } catch (error) {
       noteSuppressedError("checkpoint-user-conflicts.superseded", error, "probe");

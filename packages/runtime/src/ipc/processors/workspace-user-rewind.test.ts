@@ -126,6 +126,76 @@ describe("rewinding an agent run after the user worked on", () => {
   });
 });
 
+describe("a file the user changed after the agent", () => {
+  it.each([
+    { name: "rewrote", file: "shared.txt", before: "original" },
+    { name: "created", file: "scaffold.txt", before: null }
+  ])("is reported and stays restorable when the agent $name it", async ({ file, before }) => {
+    const run = manager.beginRun("agent");
+    agentWrite("agent.txt", "by agent");
+    agentWrite(file, "agent text");
+    await save(file, "agent text, typo fixed");
+
+    const [result] = manager.rewindTo(run);
+
+    expect(read(file)).toBe("agent text, typo fixed");
+    expect(result).toMatchObject({ restored: [], deleted: ["agent.txt"], errors: [file] });
+    expect(result!.incomplete).toBeUndefined();
+    expect(manager.listRunFiles(run).map((row) => row.relPath)).toEqual([file]);
+
+    expect(manager.revertFile(run, file)).toMatchObject({ paths: [file] });
+    expect(existsSync(at(file)) ? read(file) : null).toBe(before);
+  });
+
+  it("is restored by a later rewind once the user's change is undone", async () => {
+    const run = manager.beginRun("agent");
+    agentWrite("shared.txt", "agent text");
+    await save("shared.txt", "agent text, typo fixed");
+    const [mine] = manager.listRuns();
+    manager.rewindTo(run);
+
+    manager.revertFile(mine!.runId, "shared.txt");
+    manager.rewindTo(run);
+
+    expect(read("shared.txt")).toBe("original");
+    expect(manager.listRuns()).toEqual([]);
+  });
+
+  it("does not stop the rewind before the target, and is reported once", async () => {
+    const first = manager.beginRun("first");
+    agentWrite("shared.txt", "one");
+    agentWrite("agent.txt", "one");
+    manager.beginRun("second");
+    agentWrite("shared.txt", "two");
+    await save("shared.txt", "mine");
+
+    const results = manager.rewindTo(first);
+
+    expect(results.map((entry) => entry.errors)).toEqual([["shared.txt"], []]);
+    expect(existsSync(at("agent.txt"))).toBe(false);
+    expect(read("shared.txt")).toBe("mine");
+  });
+
+  it("does not report a file the user deleted that the agent had created", async () => {
+    const run = manager.beginRun("agent");
+    agentWrite("scaffold.txt", "by agent");
+    await explorer("delete", "scaffold.txt");
+
+    expect(manager.rewindTo(run)[0]!.errors).toEqual([]);
+  });
+
+  it("does not join a later agent write to the kept run", async () => {
+    const run = manager.beginRun("agent");
+    agentWrite("shared.txt", "agent text");
+    await save("shared.txt", "mine");
+    manager.rewindTo(run);
+
+    agentWrite("later.txt", "background work");
+
+    expect(manager.listRunFiles(run).map((row) => row.relPath)).toEqual(["shared.txt"]);
+  });
+});
+
 describe("a whiteboard the user saved", () => {
   it("is not taken back with the agent's run", async () => {
     const run = manager.beginRun("agent");
@@ -162,6 +232,25 @@ describe("the user's own undo", () => {
     const created = await explorer("createFile", "notes.md", { content: "draft" });
     expect(manager.revertFile(created.runId!, "notes.md")).toMatchObject({ outcome: "deleted" });
     expect(existsSync(at("notes.md"))).toBe(false);
+  });
+
+  it("takes back a folder rename after a later edit inside", async () => {
+    await explorer("createFolder", "drafts");
+    await save("drafts/idea.md", "first");
+    const renamed = await explorer("rename", "drafts", { newPath: "notes" });
+    await save("notes/idea.md", "second");
+
+    expect(manager.revertFile(renamed.runId!, "notes")).not.toHaveProperty("error");
+    expect(read("drafts/idea.md")).toBe("second");
+    expect(existsSync(at("notes"))).toBe(false);
+  });
+
+  it("refuses to take back a rename once the old name is taken again", async () => {
+    const renamed = await explorer("rename", "old.txt", { newPath: "new.txt" });
+    await save("old.txt", "a fresh file");
+
+    expect(manager.revertFile(renamed.runId!, "new.txt")).toHaveProperty("error");
+    expect(read("old.txt")).toBe("a fresh file");
   });
 
   it("refuses to remove a new folder that has been filled since", async () => {
