@@ -13,10 +13,14 @@
  * The engine ends when it was idle for the launch's `idleMs`, and with this
  * process, which ends a grace period after its last runtime left.
  *
+ * It starts the program a runtime names, so it hears only those that prove they
+ * can read the engine's key. A sandboxed command can reach the socket, not the key.
+ *
  * Started by `engine-client.ts` as
  * `node engine-host.js <address> <engine home> <grace ms>`.
  */
 
+import { randomBytes, timingSafeEqual } from "node:crypto";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -68,6 +72,8 @@ interface LoadedEngine {
 }
 
 class EngineHost {
+  /** Every open connection; `clients` are those that proved themselves. */
+  private readonly sockets = new Set<net.Socket>();
   private readonly clients = new Set<net.Socket>();
   private readonly waiting: Lease[] = [];
   private loaded: LoadedEngine | null = null;
@@ -96,22 +102,41 @@ class EngineHost {
   }
 
   private accept(socket: net.Socket): void {
-    if (this.graceTimer) clearTimeout(this.graceTimer);
-    this.clients.add(socket);
+    this.sockets.add(socket);
+    const nonce = randomBytes(32).toString("hex");
     socket.on(
       "data",
       hostMessageReader(
-        (message) => this.receive(socket, message as unknown as EngineRequest),
+        (message) => {
+          const request = message as unknown as EngineRequest;
+          if (this.clients.has(socket)) this.receive(socket, request);
+          else if (request.type === "hello" && this.isProof(request.proof, nonce)) {
+            this.welcome(socket);
+          } else socket.destroy();
+        },
         (line) => this.log(`unreadable message dropped (${line.length} chars)`)
       )
     );
     socket.resume();
     socket.on("error", (error) => noteSuppressedError("engine-host.socket", error, "best-effort"));
     socket.on("close", () => {
-      this.clients.delete(socket);
+      this.sockets.delete(socket);
+      if (!this.clients.delete(socket)) return;
       this.drop((lease) => lease.socket === socket);
       if (this.clients.size === 0) this.armGrace();
     });
+    this.reply(socket, { type: "challenge", nonce });
+  }
+
+  private isProof(proof: unknown, nonce: string): boolean {
+    const expected = Buffer.from(this.options.home.proof(nonce));
+    const given = Buffer.from(String(proof));
+    return given.length === expected.length && timingSafeEqual(given, expected);
+  }
+
+  private welcome(socket: net.Socket): void {
+    if (this.graceTimer) clearTimeout(this.graceTimer);
+    this.clients.add(socket);
     this.reply(socket, { type: "state", state: this.state });
   }
 
@@ -309,7 +334,7 @@ class EngineHost {
       this.loaded?.process.stop(),
       this.downloads?.close()
     ]);
-    for (const socket of this.clients) socket.destroy();
+    for (const socket of this.sockets) socket.destroy();
     await new Promise<void>((resolve) => this.server.close(() => resolve()));
     this.log("stopped");
     this.resolveClosed();

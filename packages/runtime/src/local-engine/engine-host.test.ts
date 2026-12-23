@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { resolveSandboxSecretDenyPaths } from "../tools/shell-sandbox/sandbox-deny-paths.js";
 import { isPidRunning } from "../utils/process-identity.js";
-import { connectHost } from "../platform/shared-host.js";
+import { connectHost, encodeHostMessage, sharedHostDir } from "../platform/shared-host.js";
 import { EngineClient } from "./engine-client.js";
 import { EngineHome } from "./engine-home.js";
 import { startEngineHost, type RunningEngineHost } from "./engine-host.js";
@@ -238,6 +238,36 @@ describe("engine host", () => {
     expect(isPidRunning(pid)).toBe(false);
   });
 
+  it("ends although a connection never proved itself", async () => {
+    const where = world();
+    const running = await host(where, 20);
+    await connectHost(where.address.address);
+    await running.closed;
+  });
+
+  it("starts nothing for a connection that cannot read the key", async () => {
+    const where = world();
+    await host(where);
+    const launch = where.launch("quill-4b");
+    const answers = async (say: (socket: net.Socket) => void) => {
+      const socket = (await connectHost(where.address.address))!;
+      const heard: string[] = [];
+      socket.on("data", (chunk) => heard.push(chunk.toString()));
+      say(socket);
+      await new Promise((resolve) => socket.once("close", resolve));
+      return heard.join("");
+    };
+    const acquire = encodeHostMessage({ type: "acquire", id: 1, launch });
+    const hello = encodeHostMessage({ type: "hello", proof: "0".repeat(64) });
+    for (const message of [acquire, hello + acquire]) {
+      const heard = await answers((socket) => socket.write(message));
+      expect(heard).toContain("challenge");
+      expect(heard).not.toContain("state");
+    }
+    expect(where.home.recordedProcess()).toBeUndefined();
+    await expect(client(where).acquire(launch)).resolves.toBeDefined();
+  });
+
   it("leaves a process alone that only took over a recorded pid", async () => {
     const where = world();
     where.home.recordProcess({ pid: process.pid, startTime: "Mon Jan  1 00:00:00 2001" });
@@ -287,6 +317,10 @@ describe("EngineHome", () => {
     const denied = resolveSandboxSecretDenyPaths().directories;
     const key = new EngineHome().keyFile;
     expect(denied.some((dir) => key.startsWith(dir + path.sep))).toBe(true);
+  });
+
+  it.skipIf(process.platform === "win32")("listens where no sandboxed command can write", () => {
+    expect(resolveSandboxSecretDenyPaths().directories).toContain(sharedHostDir());
   });
 
   it("names one address before anything runs and keeps it", async () => {

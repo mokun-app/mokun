@@ -10,6 +10,7 @@ import {
   getSecretBlobDir
 } from "@mokun/core";
 
+import { sharedHostDir } from "../../platform/shared-host.js";
 import { credentialStorePaths } from "./credential-stores.js";
 import { canonicalizeSandboxPath } from "./sandbox-canonical-path.js";
 
@@ -205,6 +206,8 @@ export function resolveSandboxSecretDenyPaths(
     directories: [
       getRuntimeRunDir(homeDir),
       getSecretBlobDir(configDir),
+      // A command that could put its own socket there would be taken for the engine's host.
+      ...[sharedHostDir({ platform }) ?? []].flat(),
       ...credentials.directories
     ].flatMap(spellingsOf),
     files: [getCompanionTokenPath(configDir), ...credentials.files].flatMap(spellingsOf)

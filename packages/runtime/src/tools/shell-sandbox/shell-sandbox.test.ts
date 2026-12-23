@@ -1112,6 +1112,8 @@ describe("IPC secret deny (bwrap)", () => {
   it("skips masks for secrets that do not exist (bwrap cannot create mount points)", async () => {
     const home = canonicalizeSandboxPath(makeTempDirSync("mokun-empty-"));
     vi.spyOn(os, "homedir").mockReturnValue(home);
+    // The directory of the shared hosts exists where Mokun runs.
+    vi.stubEnv("TMPDIR", home);
     try {
       await buildWithFakeBwrap(home, (argv) => {
         // Only the private /tmp and the host's /run are masked, no secret path.
@@ -1124,6 +1126,7 @@ describe("IPC secret deny (bwrap)", () => {
         expect(argv).not.toContain("/dev/null");
       });
     } finally {
+      vi.unstubAllEnvs();
       vi.restoreAllMocks();
       fs.rmSync(home, { recursive: true, force: true });
     }

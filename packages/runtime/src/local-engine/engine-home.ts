@@ -5,7 +5,7 @@
  * first request.
  */
 
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import path from "node:path";
@@ -108,6 +108,11 @@ export class EngineHome {
     const key = randomBytes(32).toString("hex");
     this.write(this.keyFile, `${key}\n`);
     return key;
+  }
+
+  /** Shows that its maker can read the key, without telling it: what starts programs asks for one. */
+  proof(nonce: string): string {
+    return createHmac("sha256", this.apiKey()).update(nonce).digest("hex");
   }
 
   recordProcess(record: EngineProcessRecord): void {

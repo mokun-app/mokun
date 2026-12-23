@@ -31,7 +31,7 @@ const HOST_ENTRY = new URL("./engine-host.js", import.meta.url);
 
 /** Part of the address: runtimes and a host that speak differently never meet.
  * @provenance contract */
-const PROTOCOL_VERSION = 1;
+const PROTOCOL_VERSION = 2;
 /** Bridges an app restart without loading the model again.
  * @provenance design */
 const HOST_GRACE_MS = 15_000;
@@ -211,22 +211,37 @@ export class EngineClient {
 
   private async connected(): Promise<net.Socket> {
     this.socket ??= this.connect().then((socket) => {
-      if (socket) this.listen(socket);
-      else this.socket = null;
-      return socket;
+      if (socket) return this.introduced(socket);
+      this.socket = null;
+      return null;
     });
     const socket = await this.socket;
     if (!socket) throw new Error("The local engine's host process did not start");
     return socket;
   }
 
-  private listen(socket: net.Socket): void {
+  /** The connection once the host's challenge was answered; null when it ended before. */
+  private introduced(socket: net.Socket): Promise<net.Socket | null> {
+    return new Promise((resolve) => {
+      socket.once("close", () => resolve(null));
+      this.listen(socket, (nonce) => {
+        this.send(socket, { type: "hello", proof: this.home.proof(nonce) });
+        resolve(socket);
+      });
+    });
+  }
+
+  private listen(socket: net.Socket, onChallenge: (nonce: string) => void): void {
     // Only a request that waits for its model keeps the runtime from exiting.
     socket.unref();
     socket.on(
       "data",
       hostMessageReader(
-        (message) => this.receive(socket, message as unknown as EngineReply),
+        (message) => {
+          const reply = message as unknown as EngineReply;
+          if (reply.type === "challenge") onChallenge(reply.nonce);
+          else this.receive(socket, reply);
+        },
         (line) => console.error(`[engine] unreadable host reply (${line.length} chars)`)
       )
     );
@@ -245,7 +260,7 @@ export class EngineClient {
     });
   }
 
-  private receive(socket: net.Socket, message: EngineReply): void {
+  private receive(socket: net.Socket, message: Exclude<EngineReply, { type: "challenge" }>): void {
     if (message.type === "state") return this.setState(message.state);
     if (message.type === "downloads") return this.setDownloads(message.downloads);
     const waiting = this.pending.get(message.id);

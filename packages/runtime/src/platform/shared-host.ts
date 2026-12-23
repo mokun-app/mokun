@@ -36,6 +36,18 @@ export interface SharedHostAddress {
   dir?: string;
 }
 
+/** The directory this user's hosts listen in; none on Windows, where pipes have no folder. */
+export function sharedHostDir(
+  input: Pick<SharedHostAddressInput, "platform" | "env" | "tempRoot" | "uid"> = {}
+): string | undefined {
+  const platform = input.platform ?? process.platform;
+  if (platform === "win32") return undefined;
+  const env = input.env ?? process.env;
+  const uid = input.uid ?? (typeof process.getuid === "function" ? process.getuid() : 0);
+  const base = (platform === "linux" && env.XDG_RUNTIME_DIR) || (input.tempRoot ?? os.tmpdir());
+  return path.join(base, `mokun-models-${uid}`);
+}
+
 export interface SharedHostAddressInput {
   kind: SharedHostKind;
   /** What makes two runtimes share one host: the same user, and for a build-bound host the same build. */
@@ -54,14 +66,10 @@ export interface SharedHostAddressInput {
  * host, and the path stays far below the ~104-byte socket limit.
  */
 export function sharedHostAddress(input: SharedHostAddressInput): SharedHostAddress {
-  const platform = input.platform ?? process.platform;
-  const env = input.env ?? process.env;
   const hash = createHash("sha256").update(input.identity.join("\0")).digest("hex").slice(0, 16);
   const name = `mokun-${input.kind}-${hash}`;
-  if (platform === "win32") return { address: `\\\\.\\pipe\\${name}` };
-  const uid = input.uid ?? (typeof process.getuid === "function" ? process.getuid() : 0);
-  const base = (platform === "linux" && env.XDG_RUNTIME_DIR) || (input.tempRoot ?? os.tmpdir());
-  const dir = path.join(base, `mokun-models-${uid}`);
+  const dir = sharedHostDir(input);
+  if (!dir) return { address: `\\\\.\\pipe\\${name}` };
   return { address: path.join(dir, `${name}.sock`), dir };
 }
 

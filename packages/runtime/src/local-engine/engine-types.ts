@@ -42,6 +42,8 @@ export interface EngineState {
 }
 
 export type EngineRequest =
+  /** The first message: answers the host's challenge with `EngineHome.proof`. */
+  | { type: "hello"; proof: string }
   | { type: "acquire"; id: number; launch: EngineLaunch }
   /** Ends a lease, or a wait for one. */
   | { type: "release"; id: number }
@@ -55,6 +57,8 @@ export type EngineRequest =
   | { type: "cancel-download"; id: string };
 
 export type EngineReply =
+  /** The first message; the host hears nothing else before it was answered. */
+  | { type: "challenge"; nonce: string }
   | { type: "ready"; id: number; baseUrl: string; contextTokens?: number }
   | { type: "failed"; id: number; failure: EngineFailure }
   | { type: "state"; state: EngineState }
