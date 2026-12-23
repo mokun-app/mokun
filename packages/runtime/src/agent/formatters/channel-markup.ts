@@ -1,4 +1,4 @@
-import { maskQuotedMarkup } from "../dialect/quoted-markup.js";
+import { maskQuotedMarkup, readMasked } from "../dialect/quoted-markup.js";
 
 export interface ChannelMarkupParts {
   visibleContent: string;
@@ -33,7 +33,7 @@ export function stripChannelMarkupTokens(text: string): string {
 
 export function splitChannelMarkupContent(content: string): ChannelMarkupParts | undefined {
   const quoted = maskQuotedMarkup(content);
-  const parts = splitMaskedChannels(quoted.text);
+  const parts = readMasked(() => splitMaskedChannels(quoted.text));
   return (
     parts && {
       ...parts,

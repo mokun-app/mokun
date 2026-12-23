@@ -39,8 +39,6 @@ const CHANNEL_TOKEN_RE = /<\|channel\|?>|<channel\|>/i;
 interface Span {
   start: number;
   end: number;
-  /** A fence whose body is calls and nothing else. */
-  callsOnly?: boolean;
 }
 
 function lineEnd(text: string, from: number): number {
@@ -121,9 +119,9 @@ function codeSpanAt(text: string, at: number, run: string): Span | "action" | un
   const openerEnd = lineEnd(text, at);
   const fence = opensLine ? parseFence(text.slice(at, openerEnd)) : undefined;
   if (fence) {
-    const callsOnly = holdsOnlyCalls(text, openerEnd + 1, fence);
-    if (callsOnly && text.search(/\S/) >= lineStart) return "action";
-    return { start: lineStart, end: fenceEnd(text, openerEnd, fence), callsOnly };
+    const wholeMessage = text.search(/\S/) >= lineStart;
+    if (wholeMessage && holdsOnlyCalls(text, openerEnd + 1, fence)) return "action";
+    return { start: lineStart, end: fenceEnd(text, openerEnd, fence) };
   }
   if (run[0] !== "`") return undefined;
   const end = inlineEnd(text, at, run);
@@ -175,34 +173,44 @@ function restoreCall(call: ProviderToolCall): ProviderToolCall {
   return { ...call, function: { name: restore(name), arguments: restore(serialized) } };
 }
 
-/** A mask of an already masked text: the outer mask restores, this one must not. */
+/** A mask taken inside a masked pass: the outer mask restores, this one must not. */
 const UNCHANGED = {
   restore: (derived: string) => derived,
   restoreCall: (call: ProviderToolCall) => call
 };
 
+/** Set while a synchronous pass reads masked text. */
+let readingMasked = false;
+
 export function maskQuotedMarkup(text: string): QuotedMask {
-  if (text.search(HIDDEN_CHAR_RE) !== -1) return { text, ...UNCHANGED };
-  const spans = text.includes("`") || text.includes("~~~") ? quotedSpans(text) : [];
+  if (readingMasked) return { text, ...UNCHANGED };
+  // The mask's own characters mean nothing in model text and must not arrive with it.
+  const source = text.replace(HIDDEN_CHAR_RE, "\uFFFD");
+  const spans = source.includes("`") || source.includes("~~~") ? quotedSpans(source) : [];
   let masked = "";
   let cursor = 0;
   for (const span of spans) {
-    const quoted = text.slice(span.start, span.end);
+    const quoted = source.slice(span.start, span.end);
     masked +=
-      text.slice(cursor, span.start) + quoted.replace(MARKUP_CHAR_RE, (char) => HIDDEN[char]!);
+      source.slice(cursor, span.start) + quoted.replace(MARKUP_CHAR_RE, (char) => HIDDEN[char]!);
     cursor = span.end;
   }
-  return { text: masked + text.slice(cursor), restore, restoreCall };
+  return { text: masked + source.slice(cursor), restore, restoreCall };
+}
+
+/** Runs `pass` over masked text: a mask it takes itself leaves that text alone. */
+export function readMasked<T>(pass: () => T): T {
+  const outer = readingMasked;
+  readingMasked = true;
+  try {
+    return pass();
+  } finally {
+    readingMasked = outer;
+  }
 }
 
 /** `transform` applied to what `text` says outside quoted code. */
 export function outsideQuotes(text: string, transform: (own: string) => string): string {
   const quoted = maskQuotedMarkup(text);
-  return quoted.restore(transform(quoted.text));
-}
-
-/** Whether the last block of `text` is a quoted fence that holds only calls. */
-export function endsInFencedCall(text: string): boolean {
-  const last = quotedSpans(text).at(-1);
-  return last?.callsOnly === true && text.trimEnd().length <= last.end;
+  return quoted.restore(readMasked(() => transform(quoted.text)));
 }

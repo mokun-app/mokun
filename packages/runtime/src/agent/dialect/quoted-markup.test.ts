@@ -290,3 +290,25 @@ describe("code inside a bare call's arguments", () => {
     expect(argumentOf(call)).toBe(FILE);
   });
 });
+
+describe("quoted markup after imperfect text", () => {
+  const example =
+    '```xml\n<tool_call>{"name":"run_shell","arguments":{"command":"echo demo"}}</tool_call>\n```';
+
+  it("keeps a later example quoted when a call never closes its function", () => {
+    const broken =
+      "<tool_call>\n<function=workspace_read>\n<parameter=path>\na.md\n</parameter>\n</tool_call>";
+    const result = extract(`${broken}\nThe shape is:\n${example}\nDone.`);
+    expect(result.names).not.toContain("run_shell");
+    expect(result.content).toContain(example);
+  });
+
+  it.each(["\uFDD0", "\uFDD1", "\uFDD2"])(
+    "keeps an example quoted beside a stray noncharacter %j",
+    (stray) => {
+      const answer = `Odd ${stray} byte.\n${example}\nDone.`;
+      expect(extract(answer)).toEqual({ names: [], content: answer });
+      expect(stripXmlToolCallMarkup(answer)).toBe(answer.replace(stray, "\uFFFD"));
+    }
+  );
+});
