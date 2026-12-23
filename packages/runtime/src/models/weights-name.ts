@@ -15,7 +15,9 @@ const PACKAGING =
 
 /** `org/repo` of a Hub id or of a file path below one; undefined for a bare name. */
 export function hubRepoOf(id: string): string | undefined {
-  const [owner, repo, ...rest] = id.trim().split("/");
+  const [owner, named, ...rest] = id.trim().split("/");
+  // A version behind the repo (`org/repo:Q4_K_M`) names a file of it.
+  const repo = named?.split(":")[0];
   if (!owner || !repo || /^[.~]|:$/.test(owner)) return undefined;
   if (rest.length > 0 && !/\.gguf$/i.test(id)) return undefined;
   return `${owner}/${repo}`;
