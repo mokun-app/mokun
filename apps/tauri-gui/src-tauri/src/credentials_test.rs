@@ -169,3 +169,24 @@ fn without_consent_values_stay_in_memory_and_nothing_is_written() {
         let _ = std::fs::remove_dir_all(dir);
     }
 }
+
+#[test]
+fn overlapping_writes_to_the_sealed_file_keep_every_value() {
+    if std::env::var("MOKUN_SECRET_STORE").is_ok() {
+        return;
+    }
+    let (dir, seal) = consented_seal(Some(true));
+    let store = CredentialStore::with_os_store(Box::new(LockedStore)).with_local_seal(seal);
+    let keys: Vec<String> = (0..16).map(|index| format!("key-{index}")).collect();
+    std::thread::scope(|scope| {
+        for key in &keys {
+            scope.spawn(|| store.set(key, "sk-synthetic").expect("set"));
+        }
+    });
+    let fresh = CredentialStore::with_os_store(Box::new(LockedStore))
+        .with_local_seal(crate::credentials_local::LocalSeal::new(dir.clone()));
+    for key in &keys {
+        assert!(fresh.contains(key), "{key}");
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}

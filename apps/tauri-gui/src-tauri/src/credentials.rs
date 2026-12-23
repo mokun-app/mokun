@@ -75,6 +75,9 @@ pub struct CredentialStore {
     local: Option<LocalSeal>,
     /// Memory-only backend, plus values saved while the OS store was unavailable.
     memory: Mutex<HashMap<String, String>>,
+    /// Held over a whole `set` or `clear`: the sealed fallback is read, changed and
+    /// rewritten as one file.
+    writing: Mutex<()>,
 }
 
 impl Default for CredentialStore {
@@ -108,6 +111,7 @@ impl CredentialStore {
             os: None,
             local: None,
             memory: Mutex::new(HashMap::new()),
+            writing: Mutex::new(()),
         }
     }
 
@@ -116,6 +120,7 @@ impl CredentialStore {
             os: Some(os),
             local: None,
             memory: Mutex::new(HashMap::new()),
+            writing: Mutex::new(()),
         }
     }
 
@@ -139,6 +144,12 @@ impl CredentialStore {
 
     fn memory(&self) -> std::sync::MutexGuard<'_, HashMap<String, String>> {
         self.memory.lock().expect("credential memory lock")
+    }
+
+    fn writing(&self) -> std::sync::MutexGuard<'_, ()> {
+        self.writing
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     /// Whether values survive process restart: the OS store answers a probe
@@ -189,6 +200,7 @@ impl CredentialStore {
     }
 
     pub fn set(&self, key: &str, value: &str) -> Result<(), CredentialError> {
+        let _writing = self.writing();
         let Some(os) = &self.os else {
             self.memory().insert(key.to_owned(), value.to_owned());
             return Ok(());
@@ -211,6 +223,7 @@ impl CredentialStore {
 
     /// Remove a credential. Clearing an absent key succeeds (idempotent).
     pub fn clear(&self, key: &str) -> Result<(), CredentialError> {
+        let _writing = self.writing();
         let held_in_memory = self.memory().remove(key).is_some();
         let Some(os) = &self.os else {
             return Ok(());
