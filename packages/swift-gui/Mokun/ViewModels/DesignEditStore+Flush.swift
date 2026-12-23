@@ -15,9 +15,10 @@ extension DesignEditStore {
     /// Every store, so the app can reach the ones that owe the page a write when it quits.
     static let live = NSHashTable<DesignEditStore>.weakObjects()
 
-    /// Some store still owes the page a write.
+    /// Some store (edit drafts or speaker notes) still owes the page a write.
     static var anyPending: Bool {
         live.allObjects.contains { $0.hasChanges || $0.pendingWrites > 0 }
+            || DeckNotesStore.live.allObjects.contains { $0.owesWrite }
     }
 
     /// Writes what every store owes; returns when it is written or `deadline` has passed, whichever is first.
@@ -25,6 +26,7 @@ extension DesignEditStore {
         let (finished, signal) = AsyncStream<Void>.makeStream()
         Task { @MainActor in
             for store in live.allObjects { await store.flush() }
+            for store in DeckNotesStore.live.allObjects { await store.flushAndWait() }
             signal.yield()
         }
         let timeout = Task {

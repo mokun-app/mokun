@@ -98,10 +98,29 @@ final class DeckNotesStore {
     @ObservationIgnored private var lastSent: (anchor: Anchor, text: String)?
     @ObservationIgnored private var written: (page: DesignActionTarget, stamp: Double)?
     @ObservationIgnored private var queue: [Job] = []
-    @ObservationIgnored private var isDraining = false
+    /// The writes under way; nil when the writer is idle.
+    @ObservationIgnored private var drainTask: Task<Void, Never>?
     /// A `stale` answer waits for the slides to be read again, then the draft is written once more.
     @ObservationIgnored private var retryArmed = false
     @ObservationIgnored private var settle: Task<Void, Never>?
+
+    /// Every store, so a quitting app can reach the notes not yet written (`DesignEditStore.flushAll`).
+    static let live = NSHashTable<DeckNotesStore>.weakObjects()
+
+    init() {
+        Self.live.add(self)
+    }
+
+    /// The draft differs from the file, or a write is still under way.
+    var owesWrite: Bool {
+        drainTask != nil || (anchor != nil && DeckNotesText.differs(draft, from: saved))
+    }
+
+    /// Writes what was typed and waits until the writer is idle.
+    func flushAndWait() async {
+        flush()
+        await drainTask?.value
+    }
 
     /// The slide the pane is on, while it stays on `page` (the deck is loading again, so the preview
     /// does not know its slide yet).
@@ -168,9 +187,8 @@ final class DeckNotesStore {
             ? DeckNotesText.baseline(captured: seenWriteTime(), written: seen)
             : (seen ?? seenWriteTime())
         queue.append(Job(anchor: anchor, text: text, seen: seenNow, isRetry: retry))
-        guard !isDraining else { return }
-        isDraining = true
-        Task { [weak self] in await self?.drain() }
+        guard drainTask == nil else { return }
+        drainTask = Task { [weak self] in await self?.drain() }
     }
 
     func clearError() {
@@ -196,7 +214,7 @@ final class DeckNotesStore {
         while !queue.isEmpty {
             await write(queue.removeFirst())
         }
-        isDraining = false
+        drainTask = nil
     }
 
     private func write(_ job: Job) async {

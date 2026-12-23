@@ -56,6 +56,19 @@ final class DeckNotesTests: XCTestCase {
         XCTAssertEqual(client.calls.first?.ref, "artifacts/deck.html")
     }
 
+    func testQuittingWritesNotesStillWaitingToSettle() async {
+        let client = NotesClientFake()
+        let store = makeStore(client)
+        store.follow(subject(notes: "old"))
+        store.edit("typed just before quitting")
+
+        XCTAssertTrue(DesignEditStore.anyPending, "the quit has to wait for these notes")
+        await DesignEditStore.flushAll()
+
+        XCTAssertEqual(client.calls.map(\.notes), ["typed just before quitting"])
+        XCTAssertFalse(store.owesWrite)
+    }
+
     func testNothingIsWrittenForAnUnchangedDraft() async throws {
         let client = NotesClientFake()
         let store = makeStore(client)
