@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { JSX } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { lazyPane } from "./lazy-pane.js";
+import { lazyPane, ViewErrorBoundary } from "./lazy-pane.js";
 
 function Pane({ label }: { mode: "light" | "dark"; label: string }) {
   return <p>{label}</p>;
@@ -33,5 +34,26 @@ describe("lazyPane", () => {
     expect(await screen.findByText("ready")).toBeTruthy();
     expect(load).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
+describe("ViewErrorBoundary", () => {
+  it("shows the alert instead of an empty window and mounts afresh on Retry", () => {
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    let broken = true;
+    const App = (): JSX.Element => {
+      if (broken) throw new Error("render broke");
+      return <p>the app</p>;
+    };
+    render(
+      <ViewErrorBoundary mode="light">
+        <App />
+      </ViewErrorBoundary>
+    );
+    expect(screen.getByRole("alert")).toBeDefined();
+    broken = false;
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(screen.getByText("the app")).toBeDefined();
+    quiet.mockRestore();
   });
 });

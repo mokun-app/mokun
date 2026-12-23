@@ -7,6 +7,8 @@ import { activeUiLocale } from "./i18n/ui-text.js";
 import { onboardingModeFor } from "./application/onboarding-store.js";
 import { getLaunchFlags } from "./infrastructure/tauri/desktop-bridge.js";
 import { guardPageDefaults } from "./features/shell/page-defaults.js";
+import { ViewErrorBoundary } from "./ui/primitives/lazy-pane.js";
+import { prefersDarkNow } from "./application/app-shell-store.js";
 import "./ui/theme/globals.css";
 import "./ui/theme/light.css";
 import "./ui/theme/dark.css";
@@ -43,7 +45,9 @@ if (params.has("parity")) {
     const onboardingMode = onboardingModeFor(window.location.search, flags.onboarding);
     createRoot(rootEl).render(
       <React.StrictMode>
-        <AppRoot transport={transport} onboardingMode={onboardingMode} />
+        <ViewErrorBoundary mode={prefersDarkNow() ? "dark" : "light"}>
+          <AppRoot transport={transport} onboardingMode={onboardingMode} />
+        </ViewErrorBoundary>
       </React.StrictMode>
     );
   });

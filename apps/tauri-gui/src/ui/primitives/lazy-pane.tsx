@@ -2,7 +2,9 @@
  * Code-split panes. `lazyPane` wraps a dynamic import in Suspense and an error
  * boundary: a rejected import (offline chunk, stale deploy) shows an alert
  * state with Retry instead of unmounting the app, and Retry re-runs a fresh
- * `import()` because `React.lazy` caches its rejection.
+ * `import()` because `React.lazy` caches its rejection. `ViewErrorBoundary` is
+ * the same alert around the whole app, so a render error never leaves an empty
+ * window; Retry mounts its children afresh.
  */
 
 import type { JSX, ReactNode } from "react";
@@ -50,6 +52,21 @@ class PaneErrorBoundary extends Component<BoundaryProps, { failed: boolean }> {
       />
     );
   }
+}
+
+export function ViewErrorBoundary({
+  mode,
+  children
+}: {
+  mode: ThemeMode;
+  children: ReactNode;
+}): JSX.Element {
+  const [attempt, setAttempt] = useState(0);
+  return (
+    <PaneErrorBoundary key={attempt} mode={mode} onRetry={() => setAttempt((n) => n + 1)}>
+      {children}
+    </PaneErrorBoundary>
+  );
 }
 
 export function lazyPane<P extends { mode: ThemeMode }>(
