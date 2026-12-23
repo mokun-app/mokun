@@ -116,22 +116,31 @@ enum OnboardingSummary {
     static func rows(
         settings: AppSettings?,
         providerName: String?,
+        modelName: String? = nil,
+        arrivingModel: String? = nil,
         connectorTitles: [String],
         disabledTools: [String],
         values: PersonalizationValues,
         imported: ImportOutcome? = nil
     ) -> [OnboardingSummaryRow] {
         [
-            modelRow(settings: settings, providerName: providerName),
+            modelRow(settings: settings, providerName: providerName, modelName: modelName, arrivingModel: arrivingModel),
             broughtRow(imported),
             appsRow(titles: connectorTitles, disabled: disabledTools),
             youRow(values)
         ]
     }
 
-    private static func modelRow(settings: AppSettings?, providerName: String?) -> OnboardingSummaryRow {
+    private static func modelRow(settings: AppSettings?, providerName: String?, modelName: String?, arrivingModel: String?) -> OnboardingSummaryRow {
         let title = String(localized: "Model", comment: "Onboarding summary row")
         guard let settings, settings.hasSelectedProvider else {
+            if let arrivingModel {
+                return OnboardingSummaryRow(
+                    step: .model, title: title,
+                    value: String(localized: "\(arrivingModel) · still downloading", comment: "Onboarding summary: a local model is on its way"),
+                    isConfigured: true
+                )
+            }
             return OnboardingSummaryRow(
                 step: .model, title: title,
                 value: String(localized: "No model yet — add one to start", comment: "Onboarding summary: no model is configured"),
@@ -139,7 +148,7 @@ enum OnboardingSummary {
             )
         }
         let provider = providerName ?? settings.liveProviderId
-        let value = settings.defaultModel.isEmpty ? provider : "\(provider) · \(settings.defaultModel)"
+        let value = settings.defaultModel.isEmpty ? provider : "\(provider) · \(modelName ?? settings.defaultModel)"
         return OnboardingSummaryRow(step: .model, title: title, value: value, isConfigured: true)
     }
 

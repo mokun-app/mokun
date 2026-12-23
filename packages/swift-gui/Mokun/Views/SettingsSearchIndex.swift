@@ -62,6 +62,8 @@ enum SettingsSearchIndex {
         .init(id: "providers.keys", category: .providers, title: String(localized: "API keys"), subtitle: String(localized: "Provider credentials")),
         .init(id: "providers.default", category: .providers, title: String(localized: "Default model"), subtitle: String(localized: "Used by every chat")),
         .init(id: "providers.custom", category: .providers, title: String(localized: "Custom endpoint"), subtitle: String(localized: "OpenAI-compatible server")),
+        .init(id: "providers.localModels", category: .providers, title: String(localized: "Find models"), subtitle: String(localized: "Search Hugging Face, runs on this Mac")),
+        .init(id: "providers.localModelsFolder", category: .providers, title: String(localized: "Where models are kept"), subtitle: String(localized: "Folder for downloaded models")),
 
         // Memory & search
         .init(id: "memory.chats", category: .memory, title: String(localized: "Use memory in general chats"), subtitle: nil),

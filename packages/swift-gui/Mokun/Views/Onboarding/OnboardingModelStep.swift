@@ -1,5 +1,6 @@
 // Views/Onboarding/OnboardingModelStep.swift
-// Step 2: who does the thinking. The server found on this Mac leads as a hero card; below, the other
+// Step 2: who does the thinking. A server found on this Mac leads as a hero card, else the model Mokun suggests
+// for its own engine; below, the other
 // servers beside the cloud providers — two of them, or the whole catalog scrolling inside the content
 // area. Keys and models go through the Providers view model, the same one Settings uses.
 
@@ -21,13 +22,16 @@ struct OnboardingModelStep: View {
             OnboardingRuntimeNotice(link: model.link, retry: retry)
             ScrollView(.vertical, showsIndicators: showsAllProviders) {
                 VStack(alignment: .leading, spacing: OnboardingMetrics.blockGap) {
-                    if let hero = OnboardingFeatured.hero(model.localServers.servers) {
+                    if let hero {
                         OnboardingLocalHero(model: model, server: hero)
+                    } else {
+                        LocalModelOfferView(local: model.localModels, providers: model.providers, place: .onboarding)
                     }
                     HStack(alignment: .top, spacing: 16) {
-                        OnboardingLocalColumn(model: model, heroId: OnboardingFeatured.hero(model.localServers.servers)?.id)
+                        if cloudLeads { cloudColumn.frame(maxWidth: .infinity) }
+                        OnboardingLocalColumn(model: model, heroId: hero?.id, ownEngineRow: hero == nil ? nil : offer, hasCardAbove: hero != nil || offer != nil)
                             .frame(maxWidth: .infinity)
-                        cloudColumn.frame(maxWidth: .infinity)
+                        if !cloudLeads { cloudColumn.frame(maxWidth: .infinity) }
                     }
                     allProvidersLink
                 }
@@ -45,6 +49,21 @@ struct OnboardingModelStep: View {
             await model.localServers.watch(apiService: apiService)
         }
     }
+
+    // MARK: - On this Mac
+
+    private var offer: LocalModelOffer? { model.localModels.offer(apiService) }
+
+    /// The running server that leads; Mokun's own engine takes its place once it was chosen or has a model.
+    private var hero: DiscoveredLocalServer? {
+        switch offer {
+        case .downloading, .installed(_, isInUse: true): return nil
+        default: return model.prefersOwnEngine ? nil : OnboardingFeatured.hero(model.localServers.servers)
+        }
+    }
+
+    /// No good model runs here: the cloud comes first.
+    private var cloudLeads: Bool { hero == nil && offer == LocalModelOffer.none }
 
     // MARK: - Cloud
 

@@ -83,13 +83,15 @@ struct ProviderSourceGroup: Equatable {
 }
 
 enum ProviderSourceRows {
-    /// The runtime's rows in its order, then the providers just added here that it does not list yet.
+    /// The runtime's rows in its order, then the providers just added here that it does not list yet. Mokun's own
+    /// engine is always there (`hasOwnEngine`): it needs no setup, only a model.
     static func rows(
         connected: [ConnectedProviderRow],
         pending: [String],
         settings: AppSettings?,
         catalog: [ProviderInfo],
-        status: [ProviderCatalogStatusRow]
+        status: [ProviderCatalogStatusRow],
+        hasOwnEngine: Bool = false
     ) -> [ProviderSourceRow] {
         let statusById = Dictionary(status.map { ($0.provider, $0) }, uniquingKeysWith: { first, _ in first })
         var rows = connected.map { row in
@@ -109,7 +111,18 @@ enum ProviderSourceRows {
                 isLive: false, catalog: statusById[id], selfHosted: kind == .local
             ))
         }
+        let own = LocalEngineChoices.providerId
+        if hasOwnEngine, !rows.contains(where: { $0.id == own }) {
+            rows.insert(ProviderSourceRow(
+                id: own, name: LocalEngineChoices.displayName, kind: .local, modelCount: 0, credential: .notRequired, isLive: false, catalog: nil, selfHosted: true
+            ), at: 0)
+        }
         return rows
+    }
+
+    /// Whether a model can answer or a provider waits for its setup; Mokun's own engine without a model is neither.
+    static func hasProvider(_ rows: [ProviderSourceRow]) -> Bool {
+        rows.contains { $0.id != LocalEngineChoices.providerId || $0.modelCount > 0 }
     }
 
     /// The source list's groups in display order: self-hosted first, then cloud; an empty group is left out and

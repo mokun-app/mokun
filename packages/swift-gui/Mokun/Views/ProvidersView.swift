@@ -8,6 +8,7 @@ struct ProvidersView: View {
     @Environment(MokunAPIService.self) private var apiService
     @Environment(MokunAppState.self) private var appState
     @State private var vm = ProvidersViewModel()
+    @State private var localModels = LocalModelsViewModel()
     @State private var showsAdd = false
     @State private var removeTarget: ProviderDef?
     @State private var narrowShowsDetail = false
@@ -26,7 +27,8 @@ struct ProvidersView: View {
             pending: vm.pendingProviderIds,
             settings: vm.settings,
             catalog: apiService.cachedProviderCatalog,
-            status: state?.providerCatalogStatus ?? []
+            status: state?.providerCatalogStatus ?? [],
+            hasOwnEngine: state?.localEngine != nil
         )
     }
 
@@ -60,8 +62,8 @@ struct ProvidersView: View {
         Group {
             if vm.settings == nil || apiService.chromeState?.connectedProviders == nil {
                 unavailable
-            } else if rows.isEmpty {
-                ProvidersEmptyState(vm: vm, catalog: apiService.cachedProviderCatalog) { showsAdd = true }
+            } else if !ProviderSourceRows.hasProvider(rows) {
+                ProvidersEmptyState(vm: vm, local: localModels, catalog: apiService.cachedProviderCatalog) { showsAdd = true }
             } else {
                 GeometryReader { geometry in
                     layout(rows: rows, narrow: geometry.size.width < Self.narrowWidth)
@@ -85,7 +87,11 @@ struct ProvidersView: View {
         }
         .onChange(of: appState.providersTarget, initial: true) { _, _ in applyTarget() }
         .onChange(of: vm.settings == nil) { _, _ in applyTarget() }
-        .onDisappear { vm.cancelPendingWork() }
+        .followsLocalModels(localModels, providers: vm)
+        .onDisappear {
+            vm.cancelPendingWork()
+            localModels.cancelPendingWork()
+        }
         .mokunSheet(isPresented: $showsAdd) {
             AddProviderSheet(
                 vm: vm, catalog: apiService.cachedProviderCatalog, connectedIds: Set(rows.map(\.id)),
@@ -158,7 +164,8 @@ struct ProvidersView: View {
                 if narrow { narrowShowsDetail = true }
                 detailFocusTick += 1
             },
-            onRemove: { removeTarget = definition($0) },
+            // Mokun's own engine stays; its models go one by one.
+            onRemove: { id in if id != LocalEngineChoices.providerId { removeTarget = definition(id) } },
             isFocused: $listFocused,
             fixedWidth: narrow ? nil : ProviderListMetrics.width
         )
@@ -176,6 +183,8 @@ struct ProvidersView: View {
                     liveModel: vm.settings.map { ($0.liveProviderId, $0.defaultModel) },
                     onOpenProvider: { select(.provider($0), narrow: narrow) }
                 )
+            case .provider(LocalEngineChoices.providerId):
+                LocalEngineDetailView(vm: vm, local: localModels, isLive: vm.liveProviderId == LocalEngineChoices.providerId)
             case .provider(let id):
                 let def = definition(id)
                 ProviderDetailView(

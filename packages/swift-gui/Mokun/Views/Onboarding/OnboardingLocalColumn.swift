@@ -93,6 +93,10 @@ struct OnboardingLocalColumn: View {
     let model: OnboardingViewModel
     /// The server the hero card shows; the column lists the others.
     let heroId: String?
+    /// What Mokun's own engine has to offer while a server leads.
+    var ownEngineRow: LocalModelOffer?
+    /// A card above the columns already shows something on this Mac.
+    let hasCardAbove: Bool
 
     @Environment(MokunAPIService.self) private var apiService
 
@@ -102,14 +106,43 @@ struct OnboardingLocalColumn: View {
         OnboardingFeatured.local(local.servers).filter { $0.id != heroId }
     }
 
+    /// Not while LM Studio itself serves the same models.
+    private var otherApps: [LocalLibrary.OtherApp]? {
+        let isServed = local.servers.contains { server in
+            guard server.builtInProviderId == "lmstudio", case .running = LocalServerRowState(server) else { return false }
+            return true
+        }
+        return model.localModels.library?.otherApps.filter { !(isServed && $0.source == .lmstudio) }
+    }
+
+    private func ownEngineDetail(_ offer: LocalModelOffer) -> String? {
+        switch offer {
+        case .looking, .unreachable, .none, .downloading: nil
+        case .suggested: String(localized: "No other app needed", comment: "Onboarding: Mokun runs models itself")
+        case .installed(let model, _): model.name
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(heroId == nil ? String(localized: "On this Mac") : String(localized: "Also on this Mac"))
+            Text(hasCardAbove ? String(localized: "Also on this Mac") : String(localized: "On this Mac"))
                 .font(MokunType.chrome(MokunType.caption, weight: .semibold))
                 .foregroundStyle(MokunTheme.inkSecondary)
             VStack(spacing: 0) {
                 if !local.hasResult {
                     lookingRow
+                    MokunDivider().padding(.horizontal, 16)
+                }
+                if let ownEngineRow, let detail = ownEngineDetail(ownEngineRow) {
+                    OnboardingColumnRow(title: LocalEngineChoices.displayName, detail: detail) {
+                        ProviderIconView(icon: ProviderIcon.resolve(providerId: LocalEngineChoices.providerId), size: MokunIconSize.prominent, isActive: true)
+                    } trailing: {
+                        OnboardingRowButton(title: String(localized: "Set up…")) { model.prefersOwnEngine = true }
+                    }
+                    MokunDivider().padding(.horizontal, 16)
+                }
+                if let apps = otherApps, !apps.isEmpty {
+                    OnboardingOtherAppsRow(local: model.localModels, providers: model.providers, apps: apps)
                     MokunDivider().padding(.horizontal, 16)
                 }
                 ForEach(rows) { server in
@@ -228,26 +261,15 @@ struct OnboardingLocalColumn: View {
     // MARK: - Any OpenAI-compatible server
 
     private var customServerRow: some View {
-        HStack(spacing: 12) {
-            OnboardingLogoTile {
-                MokunSymbolImage(name: "plus", pointSize: MokunIconSize.toolbar, weight: .medium)
-                    .foregroundStyle(MokunTheme.inkSecondary)
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text("OpenAI-compatible server")
-                    .font(MokunType.chrome(MokunType.sectionTitle, weight: .semibold))
-                    .foregroundStyle(MokunTheme.ink)
-                    .lineLimit(1)
-                Text("Local, on your network or hosted")
-                    .font(MokunType.chrome(MokunType.bodySmall))
-                    .foregroundStyle(MokunTheme.inkMuted)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 8)
+        OnboardingColumnRow(
+            title: String(localized: "OpenAI-compatible server"),
+            detail: String(localized: "Local, on your network or hosted")
+        ) {
+            MokunSymbolImage(name: "plus", pointSize: MokunIconSize.toolbar, weight: .medium)
+                .foregroundStyle(MokunTheme.inkSecondary)
+        } trailing: {
             OnboardingRowButton(title: String(localized: "Add")) { model.keyRequest = .customServer }
                 .disabled(model.link != .ready)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
     }
 }

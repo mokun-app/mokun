@@ -12,7 +12,7 @@ struct OnboardingReadyStep: View {
     @Environment(ChatProjectStore.self) private var chatProjects
     @Environment(RecentProjectsStore.self) private var recentProjects
 
-    private var hasModel: Bool { apiService.cachedSettings?.hasSelectedProvider == true }
+    private var hasModel: Bool { model.progress(apiService: apiService).hasModel }
 
     /// The closing screen is one centred column, narrower than the working steps.
     static let columnWidth: CGFloat = 640

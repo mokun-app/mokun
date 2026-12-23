@@ -27,6 +27,9 @@ final class OnboardingViewModel {
 
     let providers = ProvidersViewModel()
     let localServers = OnboardingLocalServersModel()
+    let localModels = LocalModelsViewModel()
+    /// "Set up…" on Mokun's row: its own engine leads although a server is running.
+    var prefersOwnEngine = false
     let connectors = MCPViewModel()
     let activeTools = ActiveToolsSettingsModel()
     /// The "bring what other assistants know" step; the Settings sheet runs the same model.
@@ -152,7 +155,7 @@ final class OnboardingViewModel {
 
     func progress(apiService: MokunAPIService) -> OnboardingProgress {
         OnboardingProgress(
-            hasModel: apiService.cachedSettings?.hasSelectedProvider == true,
+            hasModel: apiService.cachedSettings?.hasSelectedProvider == true || arrivingModel(apiService) != nil,
             imported: imported != nil,
             connectedAnApp: !connectedTitles.isEmpty,
             changedLargeTools: toolSwitches != loadedToolSwitches,
@@ -171,6 +174,11 @@ final class OnboardingViewModel {
         connectors.remoteConnectors.filter(connectors.isConnectorInstalled).map(\.title) + connectors.customServerNames
     }
 
+    /// A local model on its way: chats start with it as soon as it is here.
+    func arrivingModel(_ apiService: MokunAPIService) -> String? {
+        apiService.chromeState?.localEngine?.downloads.first { $0.phase != .failed }?.name
+    }
+
     // MARK: - Summary
 
     func summary(apiService: MokunAPIService) -> [OnboardingSummaryRow] {
@@ -181,6 +189,11 @@ final class OnboardingViewModel {
         return OnboardingSummary.rows(
             settings: settings,
             providerName: providerName,
+            modelName: settings.flatMap { settings in
+                apiService.chromeState?.modelChoices?
+                    .first { $0.provider == settings.liveProviderId && $0.model == settings.defaultModel }?.displayName
+            },
+            arrivingModel: arrivingModel(apiService),
             connectorTitles: connectedTitles,
             disabledTools: offLargeTools,
             values: personalization,

@@ -106,6 +106,25 @@ struct LocalEngineStatus: Codable, Hashable {
     let suggestions: LocalSuggestions?
 }
 
+/// `AppSettings.localEngine`: what the user chose for Mokun's own engine; everything absent is automatic.
+struct LocalEngineChoices: Codable, Hashable {
+    struct Model: Codable, Hashable {
+        var contextTokens: Int?
+    }
+
+    /// The engine's id among the providers.
+    static let providerId = "mokun"
+    /// Its name there: the app's own.
+    static let displayName = "Mokun"
+
+    /// Folder new models go to; Mokun's own when absent.
+    var modelsDir: String?
+    /// Also offer the models other apps on this Mac already downloaded.
+    var useOtherAppsModels: Bool?
+    /// Per model id.
+    var models: [String: Model]?
+}
+
 /// Where a model's files come from.
 enum LocalModelSource: String, LenientWireWord {
     case own, lmstudio, huggingface
@@ -117,6 +136,7 @@ struct LocalModel: Codable, Hashable, Identifiable {
     let id: String
     let name: String
     let quant: String?
+    let bits: Double?
     let sizeBytes: Double
     let images: Bool
     let source: LocalModelSource
@@ -173,6 +193,8 @@ struct LocalModelVersion: Codable, Hashable, Identifiable {
     let version: String
     let quant: String?
     let bits: Double?
+    /// One of the few that differ noticeably; the others are finer steps between them.
+    let main: Bool
     let downloadBytes: Double
     let installed: Bool
     /// nil until measured.

@@ -56,6 +56,12 @@
     { "id": "backup.replace", "label": "Replace local data from a backup", "confirm": true },
     { "id": "message.restore", "label": "Restore a checkpoint", "confirm": true },
     { "id": "provider.remove", "label": "Remove a provider and its models", "confirm": true },
+    {
+      "id": "localModel.delete",
+      "label": "Delete the files of a local model or of its unfinished download",
+      "confirm": true,
+      "clients": ["mac"]
+    },
     { "id": "officePack.remove", "label": "Remove the Office rendering pack", "confirm": false },
     {
       "id": "recents.remove",

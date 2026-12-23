@@ -629,6 +629,36 @@ final class OnboardingSnapshotTests: XCTestCase {
         }
     }
 
+    /// The model step with Mokun's own engine: its suggestion, beside a running server, on its way, and on a small Mac.
+    func testRenderMokunsOwnEngine() async throws {
+        let dir = try outputDirectory()
+        let api = MokunAPIService.shared
+        let (savedSettings, savedCatalog, savedState) = (api.cachedSettings, api.cachedProviderCatalog, api.currentState)
+        defer { (api.cachedSettings, api.cachedProviderCatalog, api.currentState) = (savedSettings, savedCatalog, savedState) }
+        let apps = #"[{"source":"lmstudio","models":4}]"#
+        let ready = LocalModelFixtures.ready
+        let loading = LocalModelFixtures.download(extra: #","secondsLeft":1130"#)
+        let cases: [(name: String, step: OnboardingStep, server: Bool, status: LocalEngineStatus, library: LocalLibrary)] = [
+            ("suggested", .model, false, try LocalModelFixtures.status(suggestions: ready), try LocalModelFixtures.library(otherApps: apps)),
+            ("beside-server", .model, true, try LocalModelFixtures.status(suggestions: ready), try LocalModelFixtures.library(otherApps: apps)),
+            ("downloading", .model, false, try LocalModelFixtures.status(downloads: [loading]), try LocalModelFixtures.library()),
+            ("small-mac", .model, false, try LocalModelFixtures.status(suggestions: #"{"phase":"ready"}"#), try LocalModelFixtures.library(totalMiB: 8_192)),
+            ("ready", .ready, false, try LocalModelFixtures.status(downloads: [loading]), try LocalModelFixtures.library())
+        ]
+        for item in cases {
+            let model = try await seededModel(item.step, configured: false)
+            if !item.server { model.localServers.apply(try LocalModelFixtures.decode(#"{"servers":[]}"#)) }
+            var state = try PreviewFixtures.decodeAgentState()
+            state.localEngine = item.status
+            api.currentState = state
+            let fake = LocalModelsFake()
+            fake.library = item.library
+            model.localModels.load(fake)
+            await model.localModels.waitUntilIdle()
+            try await render("onboarding-engine-\(item.name)", to: dir, size: OnboardingWindowSpec.size) { OnboardingView(previewModel: model) }
+        }
+    }
+
     func testRenderTheSettingsImportSheet() async throws {
         let dir = try outputDirectory()
         try await render("import-sheet-chooser", to: dir, size: CGSize(width: 860, height: 680)) {

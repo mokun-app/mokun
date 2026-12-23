@@ -51,6 +51,9 @@ enum ProviderStatusText {
         case .ok, .notRequired: break
         }
         if isOffline(row) { return ProviderStatusLine(text: String(localized: "Offline", comment: "Provider model catalog status"), tone: .danger) }
+        if row.modelCount == 0, row.id == LocalEngineChoices.providerId {
+            return ProviderStatusLine(text: String(localized: "No models", comment: "Providers list: Mokun's own engine without a model"), tone: .neutral)
+        }
         if row.modelCount == 0 { return ProviderStatusLine(text: String(localized: "Choose models"), tone: .accent) }
         return nil
     }

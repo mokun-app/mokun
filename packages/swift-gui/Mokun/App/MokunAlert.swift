@@ -45,6 +45,7 @@ enum MokunDestructiveAction: String, CaseIterable, Sendable {
     case backupReplace = "backup.replace"
     case messageRestore = "message.restore"
     case providerRemove = "provider.remove"
+    case localModelDelete = "localModel.delete"
 }
 
 extension View {

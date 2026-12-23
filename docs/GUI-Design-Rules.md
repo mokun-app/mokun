@@ -156,6 +156,8 @@ canvas, settings) supports the conversation.
 - **C2** An action keeps its name through the flow: "Undo" → "Undone".
 - **C3** Name what people control. Never show raw tool ids (`shell_task`), JSON or
   engine names. Use `formatToolLabel` / `StoreMessage.presentation`.
+  One exception: Mokun's own engine names what it is built on, "powered by llama.cpp",
+  once in the header of its page or card. Never in the composer or a model's name.
 - **C4** Blocked is not an error. A harness soft-stop ("Stopped before
   finishing") uses neutral ink. Red is for failures (`MokunTheme.danger`,
   `statusColors`).

@@ -3301,6 +3301,41 @@
         }
       }
     },
+    "%@ · still downloading" : {
+      "comment" : "Onboarding summary: a local model is on its way",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · wird noch heruntergeladen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · aún se está descargando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · téléchargement en cours"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · ダウンロード中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 仍在下载"
+          }
+        }
+      }
+    },
     "%@ (%lld)" : {
       "comment" : "Permission rules section: decision, rule count",
       "localizations" : {
@@ -3783,6 +3818,76 @@
         }
       }
     },
+    "%@ could not start." : {
+      "comment" : "A local model failed to load",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ konnte nicht starten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo iniciar %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de démarrer %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ を起動できませんでした。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 无法启动。"
+          }
+        }
+      }
+    },
+    "%@ download" : {
+      "comment" : "Local model: size of the download, e.g. 52 GB download",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Download"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descarga de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ à télécharger"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロード %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载 %@"
+          }
+        }
+      }
+    },
     "%@ failed." : {
       "localizations" : {
         "de" : {
@@ -3949,6 +4054,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 有未保存的修改。重新加载会用磁盘上的文件替换这些修改。"
+          }
+        }
+      }
+    },
+    "%@ in the chat menu" : {
+      "comment" : "Switch of a local model",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ im Chat-Menü"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ en el menú del chat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ dans le menu du chat"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャットメニューの %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聊天菜单中的 %@"
           }
         }
       }
@@ -4306,6 +4446,7 @@
       }
     },
     "%@ of %@" : {
+      "comment" : "Download progress, e.g. 12 GB of 52 GB\nMemory used of memory there is, e.g. 38 GB of 64 GB",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5034,6 +5175,41 @@
         }
       }
     },
+    "%@, no second copy" : {
+      "comment" : "Models of other apps are used where they are; the argument reads 4 models",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, keine zweite Kopie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, sin una segunda copia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, sans deuxième copie"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、複製なし"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，不会多存一份"
+          }
+        }
+      }
+    },
     "%@, paused, needs key" : {
       "localizations" : {
         "de" : {
@@ -5575,6 +5751,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@。%2$@"
+          }
+        }
+      }
+    },
+    "%@. %@ of it is a word table that is read from the SSD when needed, so it takes no memory." : {
+      "comment" : "Why this model: both arguments are sizes, e.g. 52 GB",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@. %2$@ of it is a word table that is read from the SSD when needed, so it takes no memory."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. Davon sind %2$@ eine Worttabelle, die bei Bedarf von der SSD gelesen wird und daher keinen Arbeitsspeicher belegt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. De ellos, %2$@ son una tabla de palabras que se lee del SSD cuando hace falta, así que no ocupa memoria."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, dont %2$@ pour une table de mots lue sur le SSD au besoin : elle n’occupe donc pas de mémoire."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@。うち %2$@ は単語テーブルで、必要なときに SSD から読み込むため RAM を使いません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@。其中 %2$@ 是词表，需要时才从 SSD 读取，因此不占用内存。"
           }
         }
       }
@@ -16777,6 +16994,41 @@
         }
       }
     },
+    "A little more exact" : {
+      "comment" : "What a model version is good for",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas genauer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un poco más exacto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un peu plus précis"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "少し精度が高い"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍微精确一些"
+          }
+        }
+      }
+    },
     "A loose design" : {
       "localizations" : {
         "de" : {
@@ -17818,6 +18070,7 @@
       }
     },
     "about %lld h left" : {
+      "comment" : "Download: remaining time in hours",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17852,6 +18105,7 @@
       }
     },
     "about %lld min left" : {
+      "comment" : "Download: remaining time in minutes",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17915,6 +18169,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "大约还剩 %lld 秒"
+          }
+        }
+      }
+    },
+    "About %lld words a second" : {
+      "comment" : "Why this model: how fast it writes",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwa %lld Wörter pro Sekunde"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unas %lld palabras por segundo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ %lld mots par seconde"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 秒に約 %lld 語"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每秒约 %lld 个词"
           }
         }
       }
@@ -20667,6 +20956,119 @@
         }
       }
     },
+    "Ahead of the other open models that run well here, compared in %lld public tests" : {
+      "comment" : "Why this model: how strong it is",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ahead of the other open models that run well here, compared in %lld public test"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ahead of the other open models that run well here, compared in %lld public tests"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vor den anderen offenen Modellen, die hier gut laufen, verglichen in %lld öffentlichen Test"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vor den anderen offenen Modellen, die hier gut laufen, verglichen in %lld öffentlichen Tests"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Por delante de los demás modelos abiertos que funcionan bien aquí, comparado en %lld prueba pública"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Por delante de los demás modelos abiertos que funcionan bien aquí, comparado en %lld pruebas públicas"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Por delante de los demás modelos abiertos que funcionan bien aquí, comparado en %lld pruebas públicas"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Devant les autres modèles ouverts qui fonctionnent bien ici, comparé dans %lld test public"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Devant les autres modèles ouverts qui fonctionnent bien ici, comparé dans %lld de tests publics"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Devant les autres modèles ouverts qui fonctionnent bien ici, comparé dans %lld tests publics"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 件の公開テストで比較し、ここで快適に動くほかのオープンモデルを上回っています"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "在 %lld 项公开测试中，领先于其他能在这里流畅运行的开放模型"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Align left" : {
       "localizations" : {
         "de" : {
@@ -20936,6 +21338,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部 %lld 个使用 API 密钥的提供商…"
+          }
+        }
+      }
+    },
+    "All %lld versions" : {
+      "comment" : "Expands the list of a model's versions; the argument is their number",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle %lld Versionen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las %lld versiones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les %lld versions"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 件のバージョンをすべて表示"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部 %lld 个版本"
           }
         }
       }
@@ -22407,6 +22844,7 @@
       }
     },
     "Already here" : {
+      "comment" : "Button of a model version that is on this computer",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -22640,6 +23078,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "同时在资料库中保存为文件"
+          }
+        }
+      }
+    },
+    "Also use %@'s models" : {
+      "comment" : "Switch; the argument is an app's name, e.g. LM Studio",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch Modelle von %@ verwenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar también los modelos de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser aussi les modèles de %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ のモデルも使用"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同时使用 %@ 的模型"
+          }
+        }
+      }
+    },
+    "Also use models from other apps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch Modelle anderer Apps verwenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar también los modelos de otras apps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser aussi les modèles d’autres apps"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかのアプリのモデルも使用"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同时使用其他应用的模型"
           }
         }
       }
@@ -27961,7 +28468,7 @@
       "shouldTranslate" : false
     },
     "Balanced" : {
-      "comment" : "Answer length",
+      "comment" : "Answer length\nQuality of a model version, 5 bits per weight",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -33524,6 +34031,40 @@
         }
       }
     },
+    "Choose a drive…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laufwerk wählen…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir un disco…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un disque…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ディスクを選択…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择磁盘…"
+          }
+        }
+      }
+    },
     "Choose a file from the tree to view its contents." : {
       "localizations" : {
         "de" : {
@@ -35853,6 +36394,41 @@
         }
       }
     },
+    "Close to original" : {
+      "comment" : "Quality of a model version, 6 bits per weight",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nah am Original"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cercana al original"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proche de l’original"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元のモデルに近い"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接近原版"
+          }
+        }
+      }
+    },
     "Close to the right" : {
       "localizations" : {
         "de" : {
@@ -37525,6 +38101,41 @@
         }
       }
     },
+    "Mokun models" : {
+      "comment" : "Folder of the models Mokun downloaded",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelle von Mokun"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos de Mokun"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèles de Mokun"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun のモデル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun 的模型"
+          }
+        }
+      }
+    },
     "Mokun needs a model to answer. Add one now, or open Mokun and add it later." : {
       "localizations" : {
         "de" : {
@@ -38201,6 +38812,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mokun 的默认位置。聊天始终会被保存。"
+          }
+        }
+      }
+    },
+    "Mokun's own engine is not part of this build." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokuns eigene Engine ist in dieser Version nicht enthalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El motor propio de Mokun no está incluido en esta versión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le moteur de Mokun n’est pas inclus dans cette version."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このビルドには Mokun 独自のエンジンが含まれていません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本不包含 Mokun 自带的引擎。"
           }
         }
       }
@@ -39435,6 +40080,7 @@
       }
     },
     "Compact" : {
+      "comment" : "Quality of a model version, 4 bits per weight",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -41682,6 +42328,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "对话大纲"
+          }
+        }
+      }
+    },
+    "Conversations can get about %lld pages long." : {
+      "comment" : "Model that fits only with a short conversation; the argument is a number of pages",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Chat kann hier etwa %lld Seiten lang werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un chat puede llegar a unas %lld páginas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un chat peut atteindre environ %lld pages."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 つのチャットは約 %lld ページまでです。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一次聊天最多约 %lld 页。"
           }
         }
       }
@@ -54925,6 +55606,110 @@
         }
       }
     },
+    "Download anyway" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trotzdem herunterladen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargar de todos modos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Télécharger quand même"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "それでもダウンロード"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍要下载"
+          }
+        }
+      }
+    },
+    "Download stopped" : {
+      "comment" : "Download state",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download angehalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descarga detenida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement interrompu"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロードが停止しました"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载已停止"
+          }
+        }
+      }
+    },
+    "Downloading" : {
+      "comment" : "Download state",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird heruntergeladen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロード中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下载"
+          }
+        }
+      }
+    },
     "Downloading…" : {
       "localizations" : {
         "de" : {
@@ -55471,6 +56256,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "先搭起全局框架…"
+          }
+        }
+      }
+    },
+    "Drive %@, %@ free" : {
+      "comment" : "Where models are kept: name of a drive, free space",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Drive %1$@, %2$@ free"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laufwerk %1$@, %2$@ frei"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disco %1$@, %2$@ libres"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disque %1$@, %2$@ libres"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ディスク %1$@、空き %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "磁盘 %1$@，可用 %2$@"
           }
         }
       }
@@ -62572,6 +63398,74 @@
         }
       }
     },
+    "Find models" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelle finden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar modelos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouver des modèles"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルを探す"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查找模型"
+          }
+        }
+      }
+    },
+    "Find models…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelle finden…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar modelos…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouver des modèles…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルを探す…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查找模型…"
+          }
+        }
+      }
+    },
     "Find the sharp edges in this project." : {
       "localizations" : {
         "de" : {
@@ -63430,6 +64324,75 @@
         }
       }
     },
+    "Fits this Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passt auf diesen Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apto para este Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adapté à ce Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この Mac 向き"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适合这台 Mac"
+          }
+        }
+      }
+    },
+    "Fits well" : {
+      "comment" : "Whether a model fits this computer's memory",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passt gut"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cabe bien"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convient bien"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "余裕あり"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "很合适"
+          }
+        }
+      }
+    },
     "Fix" : {
       "comment" : "Starter prompt tile on an empty chat",
       "localizations" : {
@@ -64049,6 +65012,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "文件夹（ZIP）"
+          }
+        }
+      }
+    },
+    "Folder for downloaded models" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner für heruntergeladene Modelle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carpeta de los modelos descargados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dossier des modèles téléchargés"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロードしたモデルのフォルダ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已下载模型的文件夹"
           }
         }
       }
@@ -65039,6 +66036,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "释放空间。在你继续之前，索引将保持暂停。"
+          }
+        }
+      }
+    },
+    "Frees %@. You can download it again any time." : {
+      "comment" : "Deleting a local model; the argument is a size",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gibt %@ frei. Du kannst es jederzeit wieder herunterladen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libera %@. Puedes volver a descargarlo cuando quieras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libère %@. Vous pouvez le télécharger à nouveau à tout moment."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ が空きます。いつでも再度ダウンロードできます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可释放 %@。你可以随时重新下载。"
+          }
+        }
+      }
+    },
+    "Frees the memory. The model loads again with your next message." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gibt den Arbeitsspeicher frei. Mit deiner nächsten Nachricht wird das Modell wieder geladen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libera la memoria. El modelo se vuelve a cargar con tu próximo mensaje."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libère la mémoire. Le modèle se recharge avec votre prochain message."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RAM を解放します。次のメッセージでモデルが再び読み込まれます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "释放内存。发送下一条消息时会重新加载模型。"
           }
         }
       }
@@ -66842,6 +67908,40 @@
         }
       }
     },
+    "Go ahead with the setup. Your first chat can start as soon as the model is here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mach ruhig mit der Einrichtung weiter. Dein erster Chat kann starten, sobald das Modell da ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue con la configuración. Tu primer chat puede empezar en cuanto llegue el modelo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poursuivez la configuration. Votre premier chat pourra commencer dès que le modèle sera là."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのまま設定を続けてください。モデルのダウンロードが終わると、最初のチャットを始められます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请继续完成设置。模型下载好后，就能开始第一个聊天。"
+          }
+        }
+      }
+    },
     "Go to chat" : {
       "localizations" : {
         "de" : {
@@ -67256,6 +68356,41 @@
         }
       }
     },
+    "Good for everyday use" : {
+      "comment" : "What a model version is good for",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gut für den Alltag"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buena para el día a día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bien pour un usage quotidien"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "普段使いに十分"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适合日常使用"
+          }
+        }
+      }
+    },
     "Good morning, %@." : {
       "comment" : "Start page greeting with the user's name",
       "localizations" : {
@@ -67358,6 +68493,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "好消息：晚饭已经有了，只是你还不知道。"
+          }
+        }
+      }
+    },
+    "Good picks for this Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gute Modelle für diesen Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buenas opciones para este Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bons choix pour ce Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この Mac におすすめ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适合这台 Mac 的模型"
           }
         }
       }
@@ -67883,6 +69052,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "标识名"
+          }
+        }
+      }
+    },
+    "Hard to tell from the original" : {
+      "comment" : "What a model version is good for",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaum vom Original zu unterscheiden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casi igual que el original"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Difficile à distinguer de l’original"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元のモデルとほぼ区別できない"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与原版几乎没有差别"
           }
         }
       }
@@ -69859,6 +71063,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "https://github.com/owner/repo/tree/main/plugins/name"
+          }
+        }
+      }
+    },
+    "Hugging Face cannot be reached." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hugging Face ist nicht erreichbar."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede acceder a Hugging Face."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hugging Face est injoignable."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hugging Face に接続できません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接 Hugging Face。"
+          }
+        }
+      }
+    },
+    "Hugging Face is busy. Try again in a few minutes." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hugging Face ist gerade überlastet. Versuche es in ein paar Minuten noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hugging Face está saturado. Inténtalo de nuevo en unos minutos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hugging Face est surchargé. Réessayez dans quelques minutes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hugging Face が混み合っています。数分後にもう一度お試しください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hugging Face 正忙。请几分钟后再试。"
           }
         }
       }
@@ -75702,6 +76974,41 @@
         }
       }
     },
+    "It has %@ of memory. Models that can work with your files and tools need more than that; smaller ones answer simple questions." : {
+      "comment" : "Shown where no good local model fits; the argument is the computer's memory, e.g. 8 GB",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er hat %@ Arbeitsspeicher. Modelle, die mit deinen Dateien und Tools umgehen können, brauchen mehr; kleinere beantworten einfache Fragen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiene %@ de memoria. Los modelos que trabajan con tus archivos y herramientas necesitan más; los pequeños responden preguntas sencillas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il dispose de %@ de mémoire. Les modèles capables d’utiliser vos fichiers et outils en demandent davantage ; les plus petits répondent à des questions simples."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RAM は %@ です。ファイルやツールを扱えるモデルにはそれ以上が必要です。小さいモデルは簡単な質問に答えられます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它有 %@ 内存。能处理文件和工具的模型需要更多内存；较小的模型可以回答简单问题。"
+          }
+        }
+      }
+    },
     "It is a tool of a connected app; Mokun cannot tell what it changes." : {
       "localizations" : {
         "de" : {
@@ -76326,6 +77633,40 @@
         }
       }
     },
+    "Its maker asks for your agreement on Hugging Face first. Mokun cannot download such models." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Hersteller verlangt zuerst deine Zustimmung auf Hugging Face. Solche Modelle kann Mokun nicht herunterladen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su creador pide primero que aceptes sus condiciones en Hugging Face. Mokun no puede descargar estos modelos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son créateur demande d’abord votre accord sur Hugging Face. Mokun ne peut pas télécharger ces modèles."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提供元が Hugging Face での事前の同意を求めています。このようなモデルは Mokun ではダウンロードできません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发布者要求先在 Hugging Face 上同意其条款。Mokun 无法下载这类模型。"
+          }
+        }
+      }
+    },
     "Its pages, chats and comments are removed. This cannot be undone." : {
       "localizations" : {
         "de" : {
@@ -76597,6 +77938,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "继续编辑"
+          }
+        }
+      }
+    },
+    "Keep it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conserver"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "続ける"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留"
           }
         }
       }
@@ -78954,6 +80329,41 @@
         }
       }
     },
+    "Leaves %@ free." : {
+      "comment" : "Free space after the download",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danach sind noch %@ frei."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedarán %@ libres."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il restera %@ libres."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロード後の空きは %@ です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载后剩余 %@。"
+          }
+        }
+      }
+    },
     "Length" : {
       "localizations" : {
         "de" : {
@@ -80960,6 +82370,82 @@
         }
       }
     },
+    "Loaded" : {
+      "comment" : "A local model is in memory",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geladen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込み済み"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已加载"
+          }
+        }
+      }
+    },
+    "Loaded · using %@ of %@ memory" : {
+      "comment" : "A local model is in memory; both arguments are sizes",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Loaded · using %1$@ of %2$@ memory"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geladen · belegt %1$@ von %2$@ Arbeitsspeicher"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargado · usa %1$@ de %2$@ de memoria"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargé · utilise %1$@ sur %2$@ de mémoire"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込み済み · RAM %2$@ のうち %1$@ を使用"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已加载 · 占用 %2$@ 内存中的 %1$@"
+          }
+        }
+      }
+    },
     "Loading" : {
       "localizations" : {
         "de" : {
@@ -81029,6 +82515,7 @@
       }
     },
     "Loading %@…" : {
+      "comment" : "A local model is being loaded into memory",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -81504,6 +82991,40 @@
         }
       }
     },
+    "Loading the model…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modell wird geladen…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando el modelo…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargement du modèle…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルを読み込み中…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在加载模型…"
+          }
+        }
+      }
+    },
     "Loading the page" : {
       "localizations" : {
         "de" : {
@@ -81880,6 +83401,47 @@
         }
       }
     },
+    "localModel.memory" : {
+      "comment" : "The computer's memory (RAM), heading over what a model takes of it",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Memory"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitsspeicher"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memoria"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mémoire"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RAM"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内存"
+          }
+        }
+      }
+    },
     "locked out" : {
       "comment" : "Companion audit: too many failed attempts",
       "localizations" : {
@@ -82251,6 +83813,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在查找模型服务器…"
+          }
+        }
+      }
+    },
+    "Looking for the model that suits this Mac…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das passende Modell für diesen Mac wird gesucht…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando el modelo adecuado para este Mac…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche du modèle adapté à ce Mac…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この Mac に合うモデルを探しています…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在查找适合这台 Mac 的模型…"
           }
         }
       }
@@ -85032,6 +86628,41 @@
         }
       }
     },
+    "Model card" : {
+      "comment" : "Link to a model's page on Hugging Face",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modellseite"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ficha del modelo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiche du modèle"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルカード"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型页面"
+          }
+        }
+      }
+    },
     "Model limits" : {
       "localizations" : {
         "de" : {
@@ -85236,6 +86867,74 @@
         }
       }
     },
+    "Models come from there. Check your internet connection." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von dort kommen die Modelle. Prüfe deine Internetverbindung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De ahí vienen los modelos. Comprueba tu conexión a internet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les modèles viennent de là. Vérifiez votre connexion internet."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルはここから入手します。インターネット接続を確認してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型来自那里。请检查网络连接。"
+          }
+        }
+      }
+    },
+    "Models that can work with your files and tools need more memory; smaller ones answer simple questions." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelle, die mit deinen Dateien und Tools umgehen können, brauchen mehr Arbeitsspeicher; kleinere beantworten einfache Fragen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los modelos que trabajan con tus archivos y herramientas necesitan más memoria; los pequeños responden preguntas sencillas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les modèles capables d’utiliser vos fichiers et outils demandent plus de mémoire ; les plus petits répondent à des questions simples."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルやツールを扱えるモデルには、より多くの RAM が必要です。小さいモデルは簡単な質問に答えられます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "能处理文件和工具的模型需要更多内存；较小的模型可以回答简单问题。"
+          }
+        }
+      }
+    },
     "Models to use" : {
       "localizations" : {
         "de" : {
@@ -85300,6 +86999,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "名称中含有“Contributor”的模型会被提供商用于训练：请勿用它们处理私有代码。免费模型（“-free”）仅能在 OpenCode 内使用，在此处会以 403 报错。"
+          }
+        }
+      }
+    },
+    "Models you already have" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelle, die du schon hast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos que ya tienes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèles que vous avez déjà"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すでにあるモデル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已有的模型"
           }
         }
       }
@@ -85721,6 +87454,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不同的元素比这里列出的更多。"
+          }
+        }
+      }
+    },
+    "More for %@" : {
+      "comment" : "Menu of a local model",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr zu %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más opciones de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus d’options pour %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ のその他の操作"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的更多操作"
           }
         }
       }
@@ -86860,6 +88628,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "需要 %@"
+          }
+        }
+      }
+    },
+    "Needs %@ of memory. This Mac can give a model %@." : {
+      "comment" : "Model too large; both arguments are sizes",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Needs %1$@ of memory. This Mac can give a model %2$@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braucht %1$@ Arbeitsspeicher. Dieser Mac kann einem Modell %2$@ geben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesita %1$@ de memoria. Este Mac puede dar %2$@ a un modelo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande %1$@ de mémoire. Ce Mac peut en accorder %2$@ à un modèle."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RAM が %1$@ 必要です。この Mac でモデルに使えるのは %2$@ です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要 %1$@ 内存。这台 Mac 最多可为模型提供 %2$@。"
+          }
+        }
+      }
+    },
+    "Needs %@. %@." : {
+      "comment" : "Not enough space: size of the download, then e.g. On this Mac, 21 GB free",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Needs %1$@. %2$@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braucht %1$@. %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesita %1$@. %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande %1$@. %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 必要です。%2$@。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要 %1$@。%2$@。"
           }
         }
       }
@@ -88430,6 +90280,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新建无痕聊天"
+          }
+        }
+      }
+    },
+    "New models go to this folder. Models that are here already stay where they are." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Modelle kommen in diesen Ordner. Bereits vorhandene Modelle bleiben, wo sie sind."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los modelos nuevos irán a esta carpeta. Los que ya tienes se quedan donde están."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les nouveaux modèles iront dans ce dossier. Ceux que vous avez déjà restent où ils sont."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいモデルはこのフォルダに保存されます。すでにあるモデルは今の場所に残ります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新模型会存放到此文件夹。已有的模型保留在原位置。"
           }
         }
       }
@@ -91098,6 +92982,75 @@
         }
       }
     },
+    "No models" : {
+      "comment" : "Providers list: Mokun's own engine without a model",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Modelle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin modelos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun modèle"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルなし"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无模型"
+          }
+        }
+      }
+    },
+    "No models found" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Modelle gefunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontraron modelos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun modèle trouvé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルが見つかりません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到模型"
+          }
+        }
+      }
+    },
     "No models in the catalog yet. Check models in Providers to show them here." : {
       "localizations" : {
         "de" : {
@@ -91366,6 +93319,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有未解决的评论"
+          }
+        }
+      }
+    },
+    "No other app needed" : {
+      "comment" : "Onboarding: Mokun runs models itself",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine andere App nötig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin necesidad de otra app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune autre app nécessaire"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかのアプリは不要"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无需其他应用"
           }
         }
       }
@@ -94145,6 +96133,40 @@
         }
       }
     },
+    "Nothing here fits this Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts davon passt auf diesen Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada de esto cabe en este Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien ici ne convient à ce Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この Mac に合うものがありません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有适合这台 Mac 的模型"
+          }
+        }
+      }
+    },
     "Nothing here yet" : {
       "localizations" : {
         "de" : {
@@ -94721,6 +96743,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不会有任何更改。"
+          }
+        }
+      }
+    },
+    "Noticeably less exact" : {
+      "comment" : "What a model version is good for",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merklich ungenauer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notablemente menos exacto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettement moins précis"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "精度が目に見えて下がる"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "精度明显降低"
           }
         }
       }
@@ -95411,6 +97468,41 @@
         }
       }
     },
+    "On disk" : {
+      "comment" : "Why this model: heading",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem Laufwerk"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En disco"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur le disque"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ディスク上"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "磁盘占用"
+          }
+        }
+      }
+    },
     "On the template's blank layout, no matching layout declared: %@" : {
       "localizations" : {
         "de" : {
@@ -95475,6 +97567,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在此 Mac 上"
+          }
+        }
+      }
+    },
+    "On this Mac, %@ free" : {
+      "comment" : "Where models are kept; the argument is the free space",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Mac, %@ frei"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este Mac, %@ libres"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur ce Mac, %@ libres"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この Mac、空き %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac，可用 %@"
+          }
+        }
+      }
+    },
+    "On this Mac, the cloud is the better start" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Mac ist die Cloud der bessere Einstieg"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este Mac, es mejor empezar con la nube"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur ce Mac, mieux vaut commencer par le cloud"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この Mac ではクラウドから始めるのがおすすめです"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这台 Mac 上，先用云端更合适"
           }
         }
       }
@@ -98966,6 +101127,41 @@
         }
       }
     },
+    "Original-like" : {
+      "comment" : "Quality of a model version, 8 bits per weight and more",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie das Original"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como el original"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comme l’original"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元のモデル同等"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与原版相当"
+          }
+        }
+      }
+    },
     "Other" : {
       "localizations" : {
         "de" : {
@@ -99404,6 +101600,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "软件包在安装时可能运行自己的代码。开启后，安装会使用 --ignore-scripts，避免意外运行任何代码。"
+          }
+        }
+      }
+    },
+    "Packed by %@" : {
+      "comment" : "Model on Hugging Face: who made the downloadable files",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gepackt von %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empaquetado por %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparé par %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ が作成"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由 %@ 打包"
           }
         }
       }
@@ -100829,6 +103060,7 @@
       }
     },
     "Paused" : {
+      "comment" : "Download state",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -105580,6 +107812,41 @@
         }
       }
     },
+    "Quality" : {
+      "comment" : "How exact a model version is",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualität"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calidad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualité"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "品質"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "质量"
+          }
+        }
+      }
+    },
     "Question" : {
       "localizations" : {
         "de" : {
@@ -107326,6 +109593,40 @@
         }
       }
     },
+    "Reading the models…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelle werden gelesen…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo los modelos…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture des modèles…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルを読み取り中…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在读取模型…"
+          }
+        }
+      }
+    },
     "Reading the page's colors and sizes" : {
       "localizations" : {
         "de" : {
@@ -107390,6 +109691,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在读取 PowerPoint 模板…"
+          }
+        }
+      }
+    },
+    "Reading the versions…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versionen werden gelesen…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo las versiones…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture des versions…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョンを読み取り中…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在读取版本…"
           }
         }
       }
@@ -107560,6 +109895,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "就绪"
+          }
+        }
+      }
+    },
+    "Ready on this Mac" : {
+      "comment" : "Local model: downloaded and usable",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereit auf diesem Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo en este Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prêt sur ce Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この Mac で使用可能"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在这台 Mac 上就绪"
           }
         }
       }
@@ -108243,6 +110613,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "充电、反思，或者放飞自我写代码。你来决定。"
+          }
+        }
+      }
+    },
+    "Recommended for this Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empfohlen für diesen Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recomendado para este Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommandé pour ce Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この Mac におすすめ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推荐用于这台 Mac"
+          }
+        }
+      }
+    },
+    "Recommended model" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empfohlenes Modell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelo recomendado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèle recommandé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "おすすめのモデル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推荐模型"
           }
         }
       }
@@ -115110,6 +117548,40 @@
         }
       }
     },
+    "Runs on this Mac · powered by llama.cpp" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft auf diesem Mac · mit llama.cpp"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona en este Mac · con llama.cpp"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’exécute sur ce Mac · avec llama.cpp"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この Mac で動作 · llama.cpp を使用"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这台 Mac 上运行 · 基于 llama.cpp"
+          }
+        }
+      }
+    },
     "Runs that wait for you or fail always notify." : {
       "localizations" : {
         "de" : {
@@ -118606,6 +121078,108 @@
         }
       }
     },
+    "Search Hugging Face" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hugging Face durchsuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar en Hugging Face"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher sur Hugging Face"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hugging Face を検索"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索 Hugging Face"
+          }
+        }
+      }
+    },
+    "Search Hugging Face or paste a link" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hugging Face durchsuchen oder Link einsetzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca en Hugging Face o pega un enlace"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher sur Hugging Face ou coller un lien"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hugging Face を検索、またはリンクをペースト"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索 Hugging Face 或粘贴链接"
+          }
+        }
+      }
+    },
+    "Search Hugging Face, runs on this Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hugging Face durchsuchen, läuft auf diesem Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar en Hugging Face, funciona en este Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher sur Hugging Face, s’exécute sur ce Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hugging Face を検索、この Mac で動作"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索 Hugging Face，在这台 Mac 上运行"
+          }
+        }
+      }
+    },
     "Search is unavailable" : {
       "comment" : "Search palette error title",
       "localizations" : {
@@ -120662,6 +123236,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "配置你的设计系统"
+          }
+        }
+      }
+    },
+    "Set up…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einrichten…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置…"
           }
         }
       }
@@ -123644,6 +126252,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在运行日志中显示"
+          }
+        }
+      }
+    },
+    "Show in the chat menu" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Chat-Menü zeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar en el menú del chat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher dans le menu du chat"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャットメニューに表示"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在聊天菜单中显示"
           }
         }
       }
@@ -127089,6 +129731,40 @@
         }
       }
     },
+    "Small models…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kleine Modelle…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos pequeños…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petits modèles…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小さいモデル…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小型模型…"
+          }
+        }
+      }
+    },
     "Small native tables, cards, metrics and timelines" : {
       "localizations" : {
         "de" : {
@@ -127153,6 +129829,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "减小"
+          }
+        }
+      }
+    },
+    "Smaller download" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kleinerer Download"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descarga más pequeña"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement plus léger"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小さいダウンロード"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更小的下载"
           }
         }
       }
@@ -128051,6 +130761,7 @@
       }
     },
     "Speed" : {
+      "comment" : "Why this model: heading",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -130184,6 +132895,40 @@
         }
       }
     },
+    "Stop and delete" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anhalten und löschen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener y eliminar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter et supprimer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止して削除"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止并删除"
+          }
+        }
+      }
+    },
     "Stop dictation" : {
       "localizations" : {
         "de" : {
@@ -130418,6 +133163,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "停止选择"
+          }
+        }
+      }
+    },
+    "Stop the download" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download abbrechen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener la descarga"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter le téléchargement"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロードを停止"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止下载"
+          }
+        }
+      }
+    },
+    "Stop the download?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download abbrechen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Detener la descarga?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter le téléchargement ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロードを停止しますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要停止下载吗？"
           }
         }
       }
@@ -130829,6 +133642,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在将回答流式写入实时区域…"
+          }
+        }
+      }
+    },
+    "Strength" : {
+      "comment" : "Why this model: heading",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stärke"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capacidad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performances"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "性能"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "能力"
           }
         }
       }
@@ -133099,6 +135947,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在面板中执行各步骤——你的点击和输入会被录制——然后停止录制以保存。"
+          }
+        }
+      }
+    },
+    "Takes %@ memory" : {
+      "comment" : "Local model; the argument reads 38 GB of 64 GB",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belegt %@ Arbeitsspeicher"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocupa %@ de memoria"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Occupe %@ de mémoire"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RAM %@ を使用"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "占用 %@ 内存"
           }
         }
       }
@@ -135784,6 +138667,74 @@
         }
       }
     },
+    "The best fit for this Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das beste Modell für diesen Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El más adecuado para este Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le plus adapté à ce Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この Mac に最適"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最适合这台 Mac"
+          }
+        }
+      }
+    },
+    "The best of the smaller ones" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das beste unter den kleineren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El mejor de los pequeños"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le meilleur des plus petits"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小さいモデルの中で最良"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "较小模型中的最佳选择"
+          }
+        }
+      }
+    },
     "The board could not be opened." : {
       "localizations" : {
         "de" : {
@@ -137606,6 +140557,74 @@
         }
       }
     },
+    "The drive for models is not connected." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Laufwerk für die Modelle ist nicht verbunden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El disco de los modelos no está conectado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le disque des modèles n’est pas connecté."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデル用のディスクが接続されていません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存放模型的磁盘未连接。"
+          }
+        }
+      }
+    },
+    "The drive is full." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Laufwerk ist voll."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El disco está lleno."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le disque est plein."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ディスクに空きがありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "磁盘已满。"
+          }
+        }
+      }
+    },
     "The dry run did not finish." : {
       "localizations" : {
         "de" : {
@@ -137944,6 +140963,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "文件在你打开后被更改了，可能来自另一个窗口或手动修改。重新加载可采用文件内容，仍然保存则会用此表单替换文件。"
+          }
+        }
+      }
+    },
+    "The files arrived damaged. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Dateien sind beschädigt angekommen. Versuche es noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los archivos llegaron dañados. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les fichiers reçus sont endommagés. Réessayez."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルが破損しています。もう一度お試しください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载的文件已损坏。请重试。"
           }
         }
       }
@@ -138902,6 +141955,40 @@
         }
       }
     },
+    "The model could not start." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell konnte nicht starten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo iniciar el modelo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de démarrer le modèle."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルを起動できませんでした。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型无法启动。"
+          }
+        }
+      }
+    },
     "The model new designs start with. You can switch it in the chat any time." : {
       "localizations" : {
         "de" : {
@@ -138932,6 +142019,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新设计默认使用的模型。你可以随时在聊天中切换。"
+          }
+        }
+      }
+    },
+    "The model takes %@, a conversation of up to %lld pages %@. The rest stays free." : {
+      "comment" : "Why this model: size, number of pages, size",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The model takes %1$@, a conversation of up to %2$lld pages %3$@. The rest stays free."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell belegt %1$@, ein Chat von bis zu %2$lld Seiten %3$@. Der Rest bleibt frei."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo ocupa %1$@ y un chat de hasta %2$lld páginas, %3$@. El resto queda libre."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle occupe %1$@, un chat de %2$lld pages au plus %3$@. Le reste demeure libre."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルが %1$@、最大 %2$lld ページのチャットが %3$@ を使います。残りは空いたままです。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型占用 %1$@，最多 %2$lld 页的聊天占用 %3$@。其余保持空闲。"
           }
         }
       }
@@ -139002,6 +142130,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "月亮也为你的投入点赞。"
+          }
+        }
+      }
+    },
+    "The most exact" : {
+      "comment" : "What a model version is good for",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am genauesten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La más exacta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La plus précise"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最も精度が高い"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最精确"
           }
         }
       }
@@ -145044,6 +148207,40 @@
         }
       }
     },
+    "This takes about half a minute." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das dauert etwa eine halbe Minute."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarda alrededor de medio minuto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela prend environ une demi-minute."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 秒ほどかかります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大约需要半分钟。"
+          }
+        }
+      }
+    },
     "This time has passed. Choose a later one." : {
       "localizations" : {
         "de" : {
@@ -145142,6 +148339,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此触发条件无效。"
+          }
+        }
+      }
+    },
+    "This version is no longer on Hugging Face." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Version gibt es auf Hugging Face nicht mehr."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión ya no está en Hugging Face."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette version n’est plus sur Hugging Face."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このバージョンは Hugging Face にもうありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hugging Face 上已没有此版本。"
           }
         }
       }
@@ -145483,6 +148714,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "简短思考"
+          }
+        }
+      }
+    },
+    "Tight" : {
+      "comment" : "Whether a model fits this computer's memory: shorter conversations only",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knapp"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Justo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juste"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ぎりぎり"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "勉强"
           }
         }
       }
@@ -146063,6 +149329,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "语气"
+          }
+        }
+      }
+    },
+    "Too large" : {
+      "comment" : "Whether a model fits this computer's memory",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu groß"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiado grande"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop volumineux"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大きすぎる"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "太大"
           }
         }
       }
@@ -148012,6 +151313,110 @@
         }
       }
     },
+    "Understands images" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versteht Bilder"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entiende imágenes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprend les images"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を理解"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "能理解图片"
+          }
+        }
+      }
+    },
+    "Understands text" : {
+      "comment" : "Local model: what it can read",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versteht Text"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entiende texto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprend le texte"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テキストを理解"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "能理解文字"
+          }
+        }
+      }
+    },
+    "Understands text and images" : {
+      "comment" : "Local model: what it can read",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versteht Text und Bilder"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entiende texto e imágenes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprend le texte et les images"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テキストと画像を理解"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "能理解文字和图片"
+          }
+        }
+      }
+    },
     "Understood" : {
       "localizations" : {
         "de" : {
@@ -148484,6 +151889,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未知传输方式"
+          }
+        }
+      }
+    },
+    "Unload" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entladen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargar de la memoria"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Décharger"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RAM から解放"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卸载"
           }
         }
       }
@@ -149656,6 +153095,40 @@
         }
       }
     },
+    "Use Mokun's own folder again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wieder Mokuns eigenen Ordner verwenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a usar la carpeta de Mokun"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenir au dossier de Mokun"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun のフォルダに戻す"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复使用 Mokun 的文件夹"
+          }
+        }
+      }
+    },
     "Use project system" : {
       "localizations" : {
         "de" : {
@@ -150442,6 +153915,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "垂直间距"
+          }
+        }
+      }
+    },
+    "Very compact" : {
+      "comment" : "Quality of a model version, below 4 bits per weight",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sehr kompakt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muy compacta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Très compacte"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非常にコンパクト"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非常紧凑"
           }
         }
       }
@@ -153213,6 +156721,40 @@
         }
       }
     },
+    "Where models are kept" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ablageort der Modelle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dónde se guardan los modelos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où sont conservés les modèles"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルの保存場所"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型存放位置"
+          }
+        }
+      }
+    },
     "Where skills come from" : {
       "localizations" : {
         "de" : {
@@ -153585,6 +157127,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mokun 为什么需要它"
+          }
+        }
+      }
+    },
+    "Why this one?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum dieses?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué este?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi celui-ci ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選ばれた理由"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为什么选它？"
           }
         }
       }
@@ -159886,6 +163462,40 @@
         }
       }
     },
+    "Mokun runs it on this Mac · powered by llama.cpp" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun führt es auf diesem Mac aus · mit llama.cpp"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun lo ejecuta en este Mac · con llama.cpp"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun l’exécute sur ce Mac · avec llama.cpp"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun がこの Mac で実行 · llama.cpp を使用"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由 Mokun 在这台 Mac 上运行 · 基于 llama.cpp"
+          }
+        }
+      }
+    },
     "Imported from %@ · read-only" : {
       "localizations" : {
         "de" : {
@@ -160063,6 +163673,47 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld in %@'s folder, no second copy" : {
+      "comment" : "Models of another app: their number, the app's name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld in %2$@'s folder, no second copy"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld im Ordner von %2$@, keine zweite Kopie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld en la carpeta de %2$@, sin una segunda copia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld dans le dossier de %2$@, sans deuxième copie"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ のフォルダに %1$lld 件、複製なし"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ 的文件夹中有 %1$lld 个，不会多存一份"
           }
         }
       }
@@ -160392,6 +164043,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 的导出没有说明聊天属于哪个项目，因此聊天会导入到项目之外。"
+          }
+        }
+      }
+    },
+    "The %@ of %@ that have arrived are deleted." : {
+      "comment" : "Stopping a model download: size, then the model's name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The %1$@ of %2$@ that have arrived are deleted."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die bereits heruntergeladenen %1$@ von %2$@ werden gelöscht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se eliminarán los %1$@ de %2$@ ya descargados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les %1$@ de %2$@ déjà téléchargés seront supprimés."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロード済みの %1$@（%2$@）は削除されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已下载的 %1$@（%2$@）会被删除。"
           }
         }
       }
@@ -160836,6 +164528,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "还剩 %@"
+          }
+        }
+      }
+    },
+    "%@ more space is needed on the drive." : {
+      "comment" : "Download failed; the argument is a size, e.g. 12 GB",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem Laufwerk fehlen noch %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faltan %@ de espacio en el disco."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il manque %@ sur le disque."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ディスクの空きがあと %@ 必要です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "磁盘还需要 %@ 空间。"
           }
         }
       }

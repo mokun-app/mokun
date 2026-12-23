@@ -702,6 +702,8 @@
 		ONBD00134 /* OnboardingYouStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00133 /* OnboardingYouStep.swift */; };
 		ONBD00136 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00135 /* OnboardingView.swift */; };
 		ONBD00138 /* OnboardingWelcomeStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00137 /* OnboardingWelcomeStep.swift */; };
+		LMODTSTA0001 /* LocalModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMODTSTF0001 /* LocalModelsTests.swift */; };
+		LMODSNPA0001 /* LocalModelsSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMODSNPF0001 /* LocalModelsSnapshotTests.swift */; };
 		ONBD00140 /* OnboardingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00139 /* OnboardingTests.swift */; };
 		ONEPAGEBODY01 /* WhiteboardCanvasBody.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONEPAGEBODY02 /* WhiteboardCanvasBody.swift */; };
 		OPSWSVC0001 /* Services/MokunAPIService+OptimisticSwitch.swift in Sources */ = {isa = PBXBuildFile; fileRef = OPSWSVC0011 /* Services/MokunAPIService+OptimisticSwitch.swift */; };
@@ -884,6 +886,18 @@
 		SPLSTPROV001 /* Models/MokunModels+Providers.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLSTPROV002 /* Models/MokunModels+Providers.swift */; };
 		PRVR535CE3CE /* Models/ProvidersTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = PRVR068571D7 /* Models/ProvidersTarget.swift */; };
 		PRVRA6B1691E /* Models/ConnectedProviders.swift in Sources */ = {isa = PBXBuildFile; fileRef = PRVRF813BA80 /* Models/ConnectedProviders.swift */; };
+		LMODSRVA0001 /* Services/MokunAPIService+LocalModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMODSRVF0001 /* Services/MokunAPIService+LocalModels.swift */; };
+		LMODTXTA0001 /* LocalModelText.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMODTXTF0001 /* LocalModelText.swift */; };
+		LMODOFRA0001 /* LocalModelOffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMODOFRF0001 /* LocalModelOffer.swift */; };
+		LMODLVMA0001 /* LocalModelsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMODLVMF0001 /* LocalModelsViewModel.swift */; };
+		LMODFVMA0001 /* FindModelsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMODFVMF0001 /* FindModelsViewModel.swift */; };
+		LMODCRDA0001 /* LocalModels/LocalModelOfferCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMODCRDF0001 /* LocalModels/LocalModelOfferCard.swift */; };
+		LMODRSNA0001 /* LocalModels/LocalModelReasons.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMODRSNF0001 /* LocalModels/LocalModelReasons.swift */; };
+		LMODSHTA0001 /* LocalModels/FindModelsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMODSHTF0001 /* LocalModels/FindModelsSheet.swift */; };
+		LMODDTLA0001 /* LocalModels/FindModelsDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMODDTLF0001 /* LocalModels/FindModelsDetail.swift */; };
+		LMODHSTA0001 /* LocalModels/LocalModelsHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMODHSTF0001 /* LocalModels/LocalModelsHost.swift */; };
+		LMODPRVA0001 /* Providers/LocalEngineDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMODPRVF0001 /* Providers/LocalEngineDetailView.swift */; };
+		LMODOARA0001 /* OnboardingOtherAppsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMODOARF0001 /* OnboardingOtherAppsRow.swift */; };
 		LENGA0000001 /* Models/LocalEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = LENGF0000001 /* Models/LocalEngine.swift */; };
 		SPLSTSESS001 /* Models/MokunModels+SessionSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLSTSESS002 /* Models/MokunModels+SessionSummary.swift */; };
 		854497BA8C2C74006FF67332 /* Models/MokunModels+SessionMove.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18C35BD8534495281EFA1DBB /* Models/MokunModels+SessionMove.swift */; };
@@ -1897,6 +1911,8 @@
 		ONBD00133 /* OnboardingYouStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingYouStep.swift; sourceTree = "<group>"; };
 		ONBD00135 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		ONBD00137 /* OnboardingWelcomeStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingWelcomeStep.swift; sourceTree = "<group>"; };
+		LMODTSTF0001 /* LocalModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalModelsTests.swift; sourceTree = "<group>"; };
+		LMODSNPF0001 /* LocalModelsSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalModelsSnapshotTests.swift; sourceTree = "<group>"; };
 		ONBD00139 /* OnboardingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingTests.swift; sourceTree = "<group>"; };
 		ONEPAGEBODY02 /* WhiteboardCanvasBody.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhiteboardCanvasBody.swift; sourceTree = "<group>"; };
 		OPSWSVC0011 /* Services/MokunAPIService+OptimisticSwitch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+OptimisticSwitch.swift"; sourceTree = "<group>"; };
@@ -2084,6 +2100,18 @@
 		SPLSTPROV002 /* Models/MokunModels+Providers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+Providers.swift"; sourceTree = "<group>"; };
 		PRVR068571D7 /* Models/ProvidersTarget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/ProvidersTarget.swift; sourceTree = "<group>"; };
 		PRVRF813BA80 /* Models/ConnectedProviders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/ConnectedProviders.swift; sourceTree = "<group>"; };
+		LMODSRVF0001 /* Services/MokunAPIService+LocalModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+LocalModels.swift"; sourceTree = "<group>"; };
+		LMODTXTF0001 /* LocalModelText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalModelText.swift; sourceTree = "<group>"; };
+		LMODOFRF0001 /* LocalModelOffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalModelOffer.swift; sourceTree = "<group>"; };
+		LMODLVMF0001 /* LocalModelsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalModelsViewModel.swift; sourceTree = "<group>"; };
+		LMODFVMF0001 /* FindModelsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindModelsViewModel.swift; sourceTree = "<group>"; };
+		LMODCRDF0001 /* LocalModels/LocalModelOfferCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalModels/LocalModelOfferCard.swift; sourceTree = "<group>"; };
+		LMODRSNF0001 /* LocalModels/LocalModelReasons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalModels/LocalModelReasons.swift; sourceTree = "<group>"; };
+		LMODSHTF0001 /* LocalModels/FindModelsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalModels/FindModelsSheet.swift; sourceTree = "<group>"; };
+		LMODDTLF0001 /* LocalModels/FindModelsDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalModels/FindModelsDetail.swift; sourceTree = "<group>"; };
+		LMODHSTF0001 /* LocalModels/LocalModelsHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalModels/LocalModelsHost.swift; sourceTree = "<group>"; };
+		LMODPRVF0001 /* Providers/LocalEngineDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Providers/LocalEngineDetailView.swift; sourceTree = "<group>"; };
+		LMODOARF0001 /* OnboardingOtherAppsRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingOtherAppsRow.swift; sourceTree = "<group>"; };
 		LENGF0000001 /* Models/LocalEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/LocalEngine.swift; sourceTree = "<group>"; };
 		SPLSTSESS002 /* Models/MokunModels+SessionSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+SessionSummary.swift"; sourceTree = "<group>"; };
 		18C35BD8534495281EFA1DBB /* Models/MokunModels+SessionMove.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+SessionMove.swift"; sourceTree = "<group>"; };
@@ -2593,6 +2621,7 @@
 				APIMEMORY0011 /* Services/MokunAPIService+Memory.swift */,
 				APISESSION011 /* Services/MokunAPIService+Sessions.swift */,
 				APISETTING011 /* Services/MokunAPIService+Settings.swift */,
+				LMODSRVF0001 /* Services/MokunAPIService+LocalModels.swift */,
 				MCPBNDAPI02 /* Services/MokunAPIService+McpBundle.swift */,
 				PRVR0FF44BDC /* Services/MokunAPIService+Providers.swift */,
 				CGPTSERVC02 /* Services/MokunAPIService+ChatgptPlan.swift */,
@@ -2783,6 +2812,12 @@
 				KNOWIDX002 /* KnowledgeIndexView.swift */,
 				PROV000000002 /* ProvidersView.swift */,
 				PRVRD7C0C21E /* Providers/ProviderStatusText.swift */,
+				LMODPRVF0001 /* Providers/LocalEngineDetailView.swift */,
+				LMODHSTF0001 /* LocalModels/LocalModelsHost.swift */,
+				LMODDTLF0001 /* LocalModels/FindModelsDetail.swift */,
+				LMODSHTF0001 /* LocalModels/FindModelsSheet.swift */,
+				LMODRSNF0001 /* LocalModels/LocalModelReasons.swift */,
+				LMODCRDF0001 /* LocalModels/LocalModelOfferCard.swift */,
 				PRVR33F40963 /* Providers/ProviderSourceList.swift */,
 				PRVR10B6B578 /* Providers/ProviderRemoveCopy.swift */,
 				PRVR16F73998 /* Providers/ProviderModelsSection.swift */,
@@ -3207,6 +3242,7 @@
 			isa = PBXGroup;
 			children = (
 				ONBD00119 /* OnboardingChrome.swift */,
+				LMODOARF0001 /* OnboardingOtherAppsRow.swift */,
 				ONBDWIN01 /* OnboardingWindow.swift */,
 				ONBD00121 /* OnboardingConnectStep.swift */,
 				ONBDTOOL01 /* OnboardingPaper.swift */,
@@ -3286,6 +3322,8 @@
 				MOKUNMT01 /* MokunMotionPatternTests.swift */,
 				A9A5AACBC33E5291991C6B8F /* ChatListFoldTests.swift */,
 				7D0F9601D0820FC298C32EE2 /* ProjectWorkingFolderTests.swift */,
+				LMODTSTF0001 /* LocalModelsTests.swift */,
+				LMODSNPF0001 /* LocalModelsSnapshotTests.swift */,
 				ONBD00139 /* OnboardingTests.swift */,
 				W3M0018 /* DesignDraftPreviewTests.swift */,
 				RFL18F07 /* DesignRefineLoopTests.swift */,
@@ -3551,6 +3589,10 @@
 			isa = PBXGroup;
 			children = (
 				213FAA1B14687F47E290B876 /* SettingsViewModel+Bindings.swift */,
+				LMODFVMF0001 /* FindModelsViewModel.swift */,
+				LMODLVMF0001 /* LocalModelsViewModel.swift */,
+				LMODOFRF0001 /* LocalModelOffer.swift */,
+				LMODTXTF0001 /* LocalModelText.swift */,
 				419372970D7CCA386BAC6EA2 /* ProjectHomeChatList.swift */,
 				D9D950ADD49AC629FD9FCB5C /* ProjectHomeGlance.swift */,
 				DCD02C00CABEB13439124A57 /* ProjectHomeNavigation.swift */,
@@ -4138,6 +4180,18 @@
 				SPLSTPROV001 /* Models/MokunModels+Providers.swift in Sources */,
 				PRVR535CE3CE /* Models/ProvidersTarget.swift in Sources */,
 				PRVRA6B1691E /* Models/ConnectedProviders.swift in Sources */,
+				LMODSRVA0001 /* Services/MokunAPIService+LocalModels.swift in Sources */,
+				LMODTXTA0001 /* LocalModelText.swift in Sources */,
+				LMODOFRA0001 /* LocalModelOffer.swift in Sources */,
+				LMODLVMA0001 /* LocalModelsViewModel.swift in Sources */,
+				LMODFVMA0001 /* FindModelsViewModel.swift in Sources */,
+				LMODCRDA0001 /* LocalModels/LocalModelOfferCard.swift in Sources */,
+				LMODRSNA0001 /* LocalModels/LocalModelReasons.swift in Sources */,
+				LMODSHTA0001 /* LocalModels/FindModelsSheet.swift in Sources */,
+				LMODDTLA0001 /* LocalModels/FindModelsDetail.swift in Sources */,
+				LMODHSTA0001 /* LocalModels/LocalModelsHost.swift in Sources */,
+				LMODPRVA0001 /* Providers/LocalEngineDetailView.swift in Sources */,
+				LMODOARA0001 /* OnboardingOtherAppsRow.swift in Sources */,
 				LENGA0000001 /* Models/LocalEngine.swift in Sources */,
 				CGPTMODEL01 /* Models/MokunModels+ChatgptPlan.swift in Sources */,
 				DFLD0001 /* Models/DesignFolder.swift in Sources */,
@@ -4796,6 +4850,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				LMODTSTA0001 /* LocalModelsTests.swift in Sources */,
+				LMODSNPA0001 /* LocalModelsSnapshotTests.swift in Sources */,
 				ONBD00140 /* OnboardingTests.swift in Sources */,
 				DSGNTAB71 /* DesignTabTests.swift in Sources */,
 				DSGNIMP04A /* DesignImportTests.swift in Sources */,

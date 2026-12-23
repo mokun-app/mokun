@@ -1,0 +1,121 @@
+// ViewModels/LocalModelsViewModel.swift
+// The installed local models and the actions on them, shared by the onboarding and Settings › Providers.
+// Engine, downloads and suggestions come with the state (`AgentState.localEngine`).
+
+import Foundation
+import Observation
+
+@MainActor
+@Observable
+final class LocalModelsViewModel {
+    private(set) var library: LocalLibrary?
+    private(set) var isLoading = false
+    /// Why the last action did not work.
+    var errorMessage: String?
+    var prefersSmaller = false
+    /// The model or repository an action is running for.
+    private(set) var busyId: String?
+    /// A download that left the list; the library read after it says what became of it.
+    private(set) var arriving: LocalDownload?
+
+    @ObservationIgnored private var followed: [LocalDownload] = []
+    @ObservationIgnored private let loadSlot = LatestTaskSlot()
+
+    /// The models are on this Mac and in the runtime's list, the suggestion is on its way.
+    func prepare(_ api: any LocalModelsServing) {
+        load(api)
+        Task { try? await api.suggestLocalModel() }
+    }
+
+    func load(_ api: any LocalModelsServing) {
+        isLoading = true
+        loadSlot.start({ [weak self] isCurrent in
+            let answer = try? await api.localLibrary()
+            guard let self, isCurrent() else { return }
+            if let answer { library = answer }
+            arriving = nil
+        }, finally: { [weak self] in self?.isLoading = false })
+    }
+
+    func waitUntilIdle() async { await loadSlot.waitUntilIdle() }
+
+    func cancelPendingWork() {
+        loadSlot.cancel()
+        isLoading = false
+    }
+
+    /// Reads the library again when a download has left the list.
+    func follow(_ downloads: [LocalDownload], _ api: any LocalModelsServing) {
+        let left = followed.first { old in !downloads.contains { $0.id == old.id } }
+        followed = downloads
+        guard let left else { return }
+        arriving = left
+        load(api)
+    }
+
+    // MARK: - Actions
+
+    @discardableResult
+    func download(repo: String, version: String, _ api: any LocalModelsServing) async -> Bool {
+        await act(on: repo) { try await api.downloadLocalModel(repo: repo, version: version) }
+    }
+
+    func pauseOrResume(_ download: LocalDownload, _ api: any LocalModelsServing) async {
+        let stands = download.phase == .paused || download.phase == .failed
+        await act(on: download.id) { try await api.actOnLocalModel(stands ? .resume : .pause, id: download.id) }
+    }
+
+    func cancel(_ download: LocalDownload, _ api: any LocalModelsServing) async {
+        await act(on: download.id) { try await api.actOnLocalModel(.cancel, id: download.id) }
+    }
+
+    func remove(_ model: LocalModel, _ api: any LocalModelsServing) async {
+        await act(on: model.id) { try await api.actOnLocalModel(.remove, id: model.id) }
+        load(api)
+    }
+
+    func unload(_ api: any LocalModelsServing) async {
+        await act(on: "") { try await api.unloadLocalModel() }
+    }
+
+    @discardableResult
+    private func act(on id: String, _ work: () async throws -> Void) async -> Bool {
+        busyId = id
+        errorMessage = nil
+        defer { busyId = nil }
+        do {
+            try await work()
+            return true
+        } catch {
+            errorMessage = LocalModelText.refusal(error)
+            return false
+        }
+    }
+}
+
+extension ProvidersViewModel {
+    /// Where new models go; nil is Mokun's own folder.
+    func setLocalModelsFolder(_ url: URL?, apiService: MokunAPIService) async {
+        await changeLocalEngine(apiService) { $0.modelsDir = url?.path }
+    }
+
+    func setUsesOtherAppsModels(_ on: Bool, apiService: MokunAPIService) async {
+        await changeLocalEngine(apiService) { $0.useOtherAppsModels = on }
+    }
+
+    private func changeLocalEngine(_ apiService: MokunAPIService, _ change: (inout LocalEngineChoices) -> Void) async {
+        guard settings != nil else { return }
+        var choices = settings?.localEngine ?? LocalEngineChoices()
+        change(&choices)
+        settings?.localEngine = choices
+        saveSettings(apiService: apiService)
+        await saves.waitUntilIdle()
+    }
+
+    /// Makes an installed local model the one chats run on; the other local models in the chat menu stay there.
+    func useLocalModel(_ id: String, apiService: MokunAPIService) async {
+        selectProvider(LocalEngineChoices.providerId)
+        let others = settings?.shownEnabledModels.filter { $0.provider == LocalEngineChoices.providerId && $0.model != id } ?? []
+        _ = await commitModelSelection([id] + others.map(\.model), makeLive: true, apiService: apiService)
+    }
+}

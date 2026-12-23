@@ -100,6 +100,7 @@ struct AppSettings: Codable {
     var lmStudioBaseUrl: String
     var customProviders: [CustomProviderSlot]
     var enabledModels: [EnabledProviderModel]
+    var localEngine: LocalEngineChoices? = nil
 
     // ── Personalization (absent on a runtime that predates the fields) ────
     var answerLength: String? = nil
@@ -133,7 +134,7 @@ struct AppSettings: Codable {
         case geminiApiKey, deepSeekApiKey, mistralApiKey, xAiApiKey
         case groqApiKey, togetherApiKey, fireworksApiKey
         case ollamaBaseUrl, lmStudioBaseUrl
-        case customProviders, enabledModels
+        case customProviders, enabledModels, localEngine
         case answerLength, answerTone, answerStructure, answerEmoji, answerLanguage, preferredName, aboutUser, responseInstructions
         case allowedCommands, shellAutoApprove, shellOsSandboxMode, shellSandboxFullNetwork, shellSandboxLocalServers, shellSandboxDockerAccess, shellSandboxFilesystem, modelReliabilityTierOverride
     }
@@ -190,6 +191,7 @@ struct AppSettings: Codable {
         chatEnabledTools    = c.decodeLossy(String.self, forKey: .chatEnabledTools)
         projectKnowledgeEnabled = (try? c.decode(Bool.self, forKey: .projectKnowledgeEnabled)) ?? true
         projectRerankerEnabled = (try? c.decode(Bool.self, forKey: .projectRerankerEnabled)) ?? false
+        localEngine         = try? c.decodeIfPresent(LocalEngineChoices.self, forKey: .localEngine)
         npmIgnoreScripts    = (try? c.decode(Bool.self,     forKey: .npmIgnoreScripts)) ?? false
         provider            = (try? c.decode(String.self,   forKey: .provider)) ?? ""
         anthropicApiKey     = (try? c.decode(String.self,   forKey: .anthropicApiKey)) ?? ""

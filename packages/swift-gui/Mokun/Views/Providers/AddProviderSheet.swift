@@ -37,8 +37,11 @@ struct AddProviderSheet: View {
 /// No provider is set up: the pane is the setup itself.
 struct ProvidersEmptyState: View {
     let vm: ProvidersViewModel
+    let local: LocalModelsViewModel
     let catalog: [ProviderInfo]
     let onMore: () -> Void
+
+    @Environment(MokunAPIService.self) private var apiService
 
     var body: some View {
         ScrollView {
@@ -47,6 +50,10 @@ struct ProvidersEmptyState: View {
                     Text("Connect a model to start").mokunText(.heading).foregroundStyle(MokunTheme.ink).accessibilityAddTraits(.isHeader)
                     Text("One running on this Mac, a plan you already pay for, or an API key. You can add more later.")
                         .font(MokunType.chrome(MokunType.body)).foregroundStyle(MokunTheme.inkSecondary)
+                }
+                LocalModelOfferView(local: local, providers: vm, place: .onboarding)
+                if let apps = local.library?.otherApps, !apps.isEmpty {
+                    OnboardingOtherAppsRow(local: local, providers: vm, apps: apps).onboardingPanel()
                 }
                 AddProviderCatalog(vm: vm, catalog: catalog, connectedIds: [], query: "", keyLimit: 4, onMore: onMore, onDone: {})
                 Label("API keys are stored in your Keychain.", systemImage: "lock")
@@ -58,5 +65,6 @@ struct ProvidersEmptyState: View {
             .padding(.top, 8)
             .padding(.bottom, 40)
         }
+        .task { local.prepare(apiService) }
     }
 }

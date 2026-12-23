@@ -48,6 +48,11 @@ struct OnboardingView: View {
         .animation(MokunMotion.standard, value: model.keyRequest?.id)
         .background(OnboardingWindowLock())
         .task { await connect() }
+        // Finding a model for this Mac takes half a minute: it starts while the welcome is on screen.
+        .onChange(of: model.link, initial: true) { _, link in
+            if link == .ready { model.localModels.prepare(apiService) }
+        }
+        .followsLocalModels(model.localModels, providers: model.providers)
         .onChange(of: model.step) { _, step in
             if step == .ready { OnboardingPresentation.markCompleted() }
         }

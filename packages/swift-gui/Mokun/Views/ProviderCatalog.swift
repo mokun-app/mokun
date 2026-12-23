@@ -17,6 +17,7 @@ enum ProviderIcon {
     /// The brand mark `provider-<id>` when the asset catalog has one; whether
     /// it is a colour mark is the imageset's own rendering intent.
     static func resolve(providerId: String) -> ProviderIcon {
+        if providerId == LocalEngineChoices.providerId { return .asset("mokun-logo", color: true) }
         let name = "provider-\(providerId)"
         guard !providerId.hasPrefix("custom"), let image = NSImage(named: name) else {
             return .system(MokunSymbol.tools)
