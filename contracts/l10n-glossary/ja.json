@@ -310,6 +310,16 @@
       "id": "model-terms",
       "en": "terms for bundled models",
       "use": "同梱モデルの利用条件"
+    },
+    {
+      "id": "word-table",
+      "en": "word table",
+      "use": "単語テーブル"
+    },
+    {
+      "id": "unload-model",
+      "en": "unload (a local model from memory)",
+      "use": "RAM から解放"
     }
   ],
   "checks": [
@@ -402,9 +412,19 @@
     },
     {
       "id": "tauri-apple-edit-menu",
-      "pattern": "^(カット|ペースト|すべてを選択)$|ウインドウをしまう",
+      "pattern": "^(カット|すべてを選択)$|ペースト|ウインドウをしまう",
       "surfaces": ["tauri"],
       "fix": "Windows/Linux: 切り取り / 貼り付け / すべて選択 / 最小化"
+    },
+    {
+      "id": "ram-memory-term",
+      "pattern": "空きメモリ",
+      "fix": "空き RAM (メモリ is Mokun's Memory feature)"
+    },
+    {
+      "id": "temperature-calque",
+      "pattern": "^温度$",
+      "fix": "Temperature (avoid 温度 alone, which reads like hardware temperature)"
     },
     {
       "id": "cjk-latin-space",

@@ -988,7 +988,7 @@ export const nav: SectionCatalogs<typeof en> = {
       rowLabel: "{{action}} のショートカット",
       remapUnavailable: "デスクトップアプリではまだショートカットを変更できません",
       reserved:
-        "システムの編集ショートカット（カット、コピー、ペースト、取り消す）は予約されているため変更できません。",
+        "システムの編集ショートカット（切り取り、コピー、貼り付け、元に戻す）は予約されているため変更できません。",
       actions: {
         settings: "設定",
         newChat: "新規チャット",

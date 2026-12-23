@@ -1534,7 +1534,7 @@ export const app: SectionCatalogs<typeof en> = {
       officePack: {
         cost: "Download {{download}} · braucht etwa {{disk}} Speicherplatz",
         unsupported:
-          "Für {{device}} gibt es keinen Download. Installiere LibreOffice selbst, zum Beispiel aus den Paketquellen deines Systems, und öffne die Einstellungen erneut.",
+          "Auf {{device}} gibt es keinen Download. Installiere LibreOffice selbst, zum Beispiel aus den Paketquellen deines Systems, und öffne die Einstellungen erneut.",
         system: "Nutzt das auf {{device}} installierte LibreOffice.",
         downloading: "Wird heruntergeladen… {{percent}} % von {{total}}",
         installed: "Installiert (LibreOffice {{version}}).",

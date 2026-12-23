@@ -326,6 +326,16 @@
       "id": "model-terms",
       "en": "terms for bundled models",
       "use": "conditions des modèles fournis"
+    },
+    {
+      "id": "word-table",
+      "en": "word table",
+      "use": "table de mots"
+    },
+    {
+      "id": "unload-model",
+      "en": "unload (a local model from memory)",
+      "use": "Décharger"
     }
   ],
   "checks": [

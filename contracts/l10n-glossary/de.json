@@ -335,6 +335,16 @@
       "id": "model-terms",
       "en": "terms for bundled models",
       "use": "Bedingungen für mitgelieferte Modelle"
+    },
+    {
+      "id": "word-table",
+      "en": "word table",
+      "use": "Worttabelle"
+    },
+    {
+      "id": "unload-model",
+      "en": "unload (a local model from memory)",
+      "use": "Entladen"
     }
   ],
   "checks": [
@@ -405,8 +415,8 @@
     },
     {
       "id": "short-imperative",
-      "pattern": "(^|[.:!?]\\s+)(Wähl|Beschreib|Füg|Erzähl|Erklär|Merk|Schreib|Zieh|Frag|Zeig|Sag|Hol|Versuch) ",
-      "fix": "full imperative: Wähle, Beschreibe, Füge, Frage, Zeige, Sage, Hole, Versuche …"
+      "pattern": "(^|[.:!?]\\s+)(Wähl|Beschreib|Füg|Erzähl|Erklär|Merk|Schreib|Zieh|Frag|Zeig|Sag|Hol|Versuch|Prüf|Such|Stell|Schau) ",
+      "fix": "full imperative: Wähle, Beschreibe, Füge, Frage, Zeige, Sage, Hole, Versuche, Prüfe, Suche, Stelle, Schaue …"
     },
     {
       "id": "tokens-plural",
@@ -416,9 +426,16 @@
     },
     {
       "id": "tauri-apple-edit-menu",
-      "pattern": "^(Widerrufen|Einsetzen)$",
+      "pattern": "^Widerrufen$|\\b[Ee]insetzen\\b",
       "surfaces": ["tauri"],
-      "fix": "Windows/Linux: Rückgängig / Einfügen"
+      "fix": "Windows/Linux: Rückgängig / Einfügen (einfügen)"
+    },
+    {
+      "id": "tauri-device-case",
+      "pattern": "\\b(für|gegen|durch|ohne) \\{\\{device\\}\\}",
+      "flags": "i",
+      "surfaces": ["tauri"],
+      "fix": "{{device}} is dative (diesem PC / diesem Computer / diesem Mac); rephrase with a dative preposition such as „auf {{device}}“"
     },
     {
       "id": "android-apple-terms",

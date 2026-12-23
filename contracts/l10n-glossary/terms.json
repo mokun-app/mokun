@@ -275,6 +275,16 @@
       "id": "model-terms",
       "en": "terms for bundled models",
       "definition": "The use restrictions of the speech models that ship with the app, accepted once before read-aloud or talk mode."
+    },
+    {
+      "id": "word-table",
+      "en": "word table",
+      "definition": "Plain-language name for a local model's large N-gram lookup table that can be read from the SSD instead of RAM."
+    },
+    {
+      "id": "unload-model",
+      "en": "unload (a local model from memory)",
+      "definition": "Free the memory held by a loaded local model without deleting its files on disk. Must never read like download or uninstall."
     }
   ],
   "neverInUi": [

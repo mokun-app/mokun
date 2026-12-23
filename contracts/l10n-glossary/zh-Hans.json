@@ -311,6 +311,17 @@
       "id": "model-terms",
       "en": "terms for bundled models",
       "use": "随附模型条款"
+    },
+    {
+      "id": "word-table",
+      "en": "word table",
+      "use": "词表"
+    },
+    {
+      "id": "unload-model",
+      "en": "unload (a local model from memory)",
+      "use": "从内存卸载",
+      "notes": "Never bare «卸载» for unloading a model from RAM — that reads as uninstall/delete."
     }
   ],
   "checks": [
