@@ -1,4 +1,5 @@
 import { replaceLiteral } from "../../utils/literal-string.js";
+import { detectLineEnding, withLineEnding } from "./text-file-codec.js";
 import {
   stripEditChromeDetailed,
   stripPairedEditChrome,
@@ -91,7 +92,12 @@ export interface ReplaceOptions {
 export interface Replacer {
   name: ReplaceStrategy;
   /** Return new content, or null if this strategy cannot apply. */
-  replace(content: string, oldText: string, newText: string): string | null;
+  replace(
+    content: string,
+    oldText: string,
+    newText: string,
+    options?: ReplaceOptions
+  ): string | null;
 }
 
 /** Match lines listed in an ambiguous-needle diagnosis before eliding the rest. */
@@ -139,19 +145,50 @@ export class SimpleReplacer implements Replacer {
   }
 }
 
-/** Strategy 2: Normalize CRLF ↔ LF before matching; rewrite with file's EOL. */
+/** `text` with every line break spelled LF. */
+function toLf(text: string): string {
+  return text.replace(/\r\n?/g, "\n");
+}
+
+/** Maps ascending offsets in `toLf(content)` back onto `content`. */
+function originalOffsets(content: string): (lfOffset: number) => number {
+  // Where each CRLF's surviving `\n` sits in the LF text.
+  const dropped = [...content.matchAll(/\r\n/g)].map((match, index) => match.index - index);
+  let passed = 0;
+  return (lfOffset) => {
+    while (passed < dropped.length && dropped[passed]! < lfOffset) passed++;
+    return lfOffset + passed;
+  };
+}
+
+/**
+ * Strategy 2: Match with CRLF ↔ LF normalized on both sides. Only the matched
+ * spans change; their replacement takes the file's dominant line ending.
+ */
 export class EolReplacer implements Replacer {
   name: ReplaceStrategy = "eol";
-  replace(content: string, oldText: string, newText: string): string | null {
-    const fileHasCrlf = content.includes("\r\n");
-    const norm = (s: string) => s.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-    const normContent = norm(content);
-    const normOld = norm(oldText);
-    const normNew = norm(newText);
-    if (!normContent.includes(normOld)) return null;
-    const replaced = replaceLiteral(normContent, normOld, normNew);
-    if (fileHasCrlf) return replaced.replace(/\n/g, "\r\n");
-    return replaced;
+  replace(
+    content: string,
+    oldText: string,
+    newText: string,
+    options: ReplaceOptions = {}
+  ): string | null {
+    const lfContent = toLf(content);
+    const lfOld = toLf(oldText);
+    const count = countOccurrences(lfContent, lfOld);
+    if (count === 0 || (count > 1 && !options.replaceAll)) return null;
+
+    const replacement = withLineEnding(toLf(newText), detectLineEnding(content));
+    const toOriginal = originalOffsets(content);
+    let out = "";
+    let kept = 0;
+    for (let at = lfContent.indexOf(lfOld); at >= 0; at = lfContent.indexOf(lfOld, at)) {
+      const start = toOriginal(at);
+      at += lfOld.length;
+      out += content.slice(kept, start) + replacement;
+      kept = toOriginal(at);
+    }
+    return out + content.slice(kept);
   }
 }
 
@@ -324,20 +361,26 @@ export class UniqueFragmentReplacer implements Replacer {
     const n = countOccurrences(content, needle);
     if (n !== 1) return null;
 
-    // Preserve the edit intent: trim the same edges from newText that we
-    // trimmed from oldText so mid-line replacements stay mid-line.
-    const lead = oldText.length - oldText.trimStart().length;
-    const trail = oldText.length - oldText.trimEnd().length;
-    let replacement = newText;
-    if (lead > 0 || trail > 0) {
-      const start = Math.min(lead, newText.length);
-      const end = Math.max(start, newText.length - trail);
-      replacement = newText.slice(start, end);
-    } else {
-      replacement = newText.trim();
-    }
-    return replaceLiteral(content, needle, replacement);
+    return replaceLiteral(content, needle, trimSharedEdges(oldText, newText));
   }
+}
+
+/**
+ * `newText` without the edge whitespace it repeats from `oldText`, so a
+ * mid-line replacement stays mid-line. Nothing else is ever cut.
+ */
+function trimSharedEdges(oldText: string, newText: string): string {
+  const lead = oldText.slice(0, oldText.length - oldText.trimStart().length);
+  const trail = oldText.slice(oldText.trimEnd().length);
+  let start = 0;
+  while (start < lead.length && newText[start] === lead[start]) start++;
+  let end = newText.length;
+  let cut = 0;
+  while (cut < trail.length && end > start && newText[end - 1] === trail[trail.length - 1 - cut]) {
+    end--;
+    cut++;
+  }
+  return newText.slice(start, end);
 }
 
 /**
@@ -447,12 +490,16 @@ function cascadeReplaceVerbatim(
 ): ReplaceAttempt {
   const replaceAll = options.replaceAll === true;
   const exactCount = countOccurrences(content, normalizedOld);
+  // A span that differs only in how its lines break is a match like any other.
+  const lfContent = toLf(content);
+  const lfOld = toLf(normalizedOld);
+  const count = Math.max(exactCount, countOccurrences(lfContent, lfOld));
 
-  if (exactCount > 1 && !replaceAll) {
-    return ambiguousNeedleFailure(content, normalizedOld, exactCount);
+  if (count > 1 && !replaceAll) {
+    return ambiguousNeedleFailure(lfContent, lfOld, count);
   }
 
-  if (exactCount >= 1) {
+  if (exactCount >= 1 && exactCount === count) {
     const next = applyExact(content, normalizedOld, normalizedNew, replaceAll);
     if (next !== null) {
       return {
@@ -466,13 +513,13 @@ function cascadeReplaceVerbatim(
 
   for (const replacer of replacers) {
     if (replacer.name === "simple") continue;
-    const result = replacer.replace(content, normalizedOld, normalizedNew);
+    const result = replacer.replace(content, normalizedOld, normalizedNew, { replaceAll });
     if (result !== null) {
       return {
         ok: true,
         content: result,
         strategy: replacer.name,
-        occurrences: 1
+        occurrences: replacer.name === "eol" ? count : 1
       };
     }
   }

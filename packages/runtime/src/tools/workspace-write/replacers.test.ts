@@ -441,3 +441,57 @@ describe("punctuation fold", () => {
     expect(new PunctuationFoldReplacer().replace("plain text", "plain", "flat")).toBeNull();
   });
 });
+
+describe("multi-line needle against a CRLF file", () => {
+  const twice = "x = 1\r\ny\r\nb\r\nx = 1\r\ny\r\n";
+
+  it("is ambiguous when it matches twice", () => {
+    const result = cascadeReplace(twice, "x = 1\ny", "x = 2\ny");
+    expect(result).toMatchObject({ ok: false, kind: "ambiguous", occurrences: 2 });
+  });
+
+  it("changes every match with replaceAll", () => {
+    const result = cascadeReplace(twice, "x = 1\ny", "x = 2\ny", undefined, {
+      replaceAll: true
+    });
+    expect(result).toMatchObject({
+      ok: true,
+      occurrences: 2,
+      content: "x = 2\r\ny\r\nb\r\nx = 2\r\ny\r\n"
+    });
+  });
+
+  it("leaves line endings outside the match as they were", () => {
+    const result = cascadeReplace("a\nx = 1\r\ny\r\nb\r\n", "x = 1\ny", "x = 2\ny");
+    expect(result).toMatchObject({ ok: true, content: "a\nx = 2\r\ny\r\nb\r\n" });
+  });
+});
+
+describe("unique-fragment edges", () => {
+  it("keeps the leading characters of a new_string without the old indent", () => {
+    const result = cascadeReplace(
+      "const total = computeTotal(items);\n",
+      "    computeTotal(items)",
+      "computeSum(items)"
+    );
+    expect(result).toMatchObject({ ok: true, content: "const total = computeSum(items);\n" });
+  });
+
+  it("keeps the trailing characters of a new_string without the old newline", () => {
+    const result = cascadeReplace(
+      ".a{color: #fff; margin: 10}\n",
+      "color: #fff; margin: 10\n",
+      "color: #000; margin: 10"
+    );
+    expect(result).toMatchObject({ ok: true, content: ".a{color: #000; margin: 10}\n" });
+  });
+
+  it("trims a shorter indent of new_string only as far as it is whitespace", () => {
+    const result = cascadeReplace(
+      "const total = computeTotal(items);\n",
+      "    computeTotal(items)",
+      "  computeSum(items)"
+    );
+    expect(result).toMatchObject({ ok: true, content: "const total = computeSum(items);\n" });
+  });
+});
