@@ -5,6 +5,8 @@
   "requiredOptions": [
     "--alias",
     "--api-key-file",
+    "--cache-type-k",
+    "--cache-type-v",
     "--cors-origins",
     "--ctx-size",
     "--fit-ctx",
@@ -13,6 +15,7 @@
     "--lazy-mode",
     "--mmproj",
     "--model",
+    "--n-gpu-layers",
     "--no-ui",
     "--offline",
     "--parallel",

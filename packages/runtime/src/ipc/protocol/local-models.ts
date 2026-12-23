@@ -1,6 +1,8 @@
+import type { LocalModelChoices } from "../../local-engine/local-engine-settings.js";
 import type {
   LocalLibraryErrorCode,
   LocalLibraryView,
+  LocalModelSetup,
   LocalRepositoryView,
   LocalSearchRow
 } from "../../local-engine/local-library-types.js";
@@ -44,6 +46,16 @@ export interface IpcLocalModelMethods {
   cancelLocalDownload: { params: { id: string }; result: { success: true } | LocalModelsRefused };
   /** Deletes a model from Mokun's own folder. */
   removeLocalModel: { params: { id: string }; result: { success: true } | LocalModelsRefused };
+  /** What a model comes to with `choices`, or with the saved ones; nothing is saved. */
+  getLocalModelSetup: {
+    params: { id: string; choices?: LocalModelChoices };
+    result: { success: true; setup: LocalModelSetup } | LocalModelsRefused;
+  };
+  /** Saves the whole set of choices for a model, on this computer or still to come; `{}` makes it automatic. */
+  customizeLocalModel: {
+    params: { id: string; choices: LocalModelChoices };
+    result: { success: true } | LocalModelsRefused;
+  };
   /** Frees the memory as soon as no answer is being written. */
   unloadLocalModel: { params: undefined; result: { success: true } | LocalModelsRefused };
 }

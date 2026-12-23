@@ -53,6 +53,7 @@ class FakeClient {
 let dir: string;
 let client: FakeClient;
 const offer = vi.fn(async (_id: string) => undefined);
+const choose = vi.fn(async (_id: string, _choices: object) => undefined);
 const withdraw = vi.fn(async (_id: string) => undefined);
 const onChange = vi.fn();
 const LINE: MemoryLine = {
@@ -95,6 +96,7 @@ function library(over: Partial<LocalLibraryDeps> = {}): LocalLibrary {
     settings: () => ({ modelsDir: dir }),
     offer,
     withdraw,
+    choose,
     onChange,
     engine,
     machine: memory as never,
@@ -135,6 +137,49 @@ describe("LocalLibrary", () => {
     const gone = path.join(dir, "gone");
     const { folder } = await library({ settings: () => ({ modelsDir: gone }) }).view();
     expect(folder).toMatchObject({ path: gone, connected: false, freeBytes: 0 });
+  });
+
+  it("works out a model with choices without saving them", async () => {
+    await put("Finch-4B-Q4_K_M.gguf");
+    await put("mmproj-F16.gguf");
+    const setup = await library().setup(Q4, { contextTokens: 32_768, idleMinutes: 0 });
+    expect(setup).toMatchObject({
+      choices: { contextTokens: 32_768, idleMinutes: 0 },
+      contextTokens: 32_768,
+      trainedTokens: 131_072,
+      automatic: { contextTokens: 131_072, idleMinutes: 30, tableOnDisk: false },
+      images: true,
+      need: { fit: "fits", budgetMiB: 12_000, longestTokens: 131_072 }
+    });
+    expect(setup.wordTable).toBeUndefined();
+    expect(choose).not.toHaveBeenCalled();
+  });
+
+  it("starts customizing from what is saved, and knows only installed models", async () => {
+    await put("Finch-4B-Q4_K_M.gguf");
+    const models = { [Q4]: { contextTokens: 16_384 } };
+    const saved = library({ settings: () => ({ modelsDir: dir, models }) });
+    expect((await saved.setup(Q4)).choices).toEqual({ contextTokens: 16_384 });
+    expect((await saved.setup(Q4, {})).contextTokens).toBe(131_072);
+    await expect(saved.setup(`${REPO}:Q8_0`)).rejects.toMatchObject({ code: "not-found" });
+  });
+
+  it("saves choices, but no start option that is not allowed", async () => {
+    await library().customize(Q4, { cacheBits: 8, startOptions: "--threads 8" });
+    expect(choose).toHaveBeenCalledWith(Q4, { cacheBits: 8, startOptions: "--threads 8" });
+    await expect(library().customize(Q4, { startOptions: "--tools all" })).rejects.toMatchObject({
+      code: "refused"
+    });
+    expect(choose).toHaveBeenCalledTimes(1);
+  });
+
+  it("says whether the user's own engine is there", async () => {
+    const engineFile = path.join(dir, "llama-server");
+    const own = library({ settings: () => ({ modelsDir: dir, engineFile }) });
+    expect((await own.view()).engine).toEqual({ path: engineFile, found: false });
+    await writeFile(engineFile, "");
+    expect((await own.view()).engine).toEqual({ path: engineFile, found: true });
+    expect((await library().view()).engine).toBeUndefined();
   });
 
   it("downloads a version with the file that lets it see, that one first", async () => {

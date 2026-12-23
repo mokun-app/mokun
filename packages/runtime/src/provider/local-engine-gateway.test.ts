@@ -107,6 +107,23 @@ describe("LocalEngineGateway", () => {
     expect((await fetchContextWindow(BASE, ID, {}))?.contextTokens).toBe(32_768);
   });
 
+  it("runs and describes the model the way the user set it up", async () => {
+    const settings = {
+      engineFile: "/own/llama-server",
+      models: { [ID]: { temperature: 0.3, images: false, idleMinutes: 5, cacheBits: 8 as const } }
+    };
+    const stream = vi.fn(words);
+    const gateway = new LocalEngineGateway(engine(), settings, () => inner(stream));
+    for await (const _chunk of gateway.streamChatCompletion({ ...REQUEST, temperature: 1 }));
+    const [launch] = acquire.mock.calls[0]!;
+    expect(launch).toMatchObject({ command: "/own/llama-server", idleMs: 300_000 });
+    expect(launch.args).not.toContain("--mmproj");
+    expect(launch.args.join(" ")).toContain("--cache-type-k q8_0");
+    expect((stream.mock.calls as unknown[][])[0]![0]).toMatchObject({ temperature: 0.3 });
+    await fetchContextWindow(BASE, ID, {});
+    expect(getServingModelDescriptor(BASE, ID)?.capabilities.vision.value).toBe(false);
+  });
+
   it("asks at the address the engine got", async () => {
     const elsewhere = "http://127.0.0.1:23999/v1";
     acquire.mockResolvedValue({ baseUrl: elsewhere, release });
@@ -115,6 +132,34 @@ describe("LocalEngineGateway", () => {
     for await (const _chunk of gateway.streamChatCompletion(REQUEST));
     expect(gatewayAt).toHaveBeenLastCalledWith(elsewhere);
     expect(gateway.getEndpointUrl()).toBe(elsewhere);
+  });
+
+  it("points at the user's own start options when the engine just ends", async () => {
+    const failure = { code: "unknown", detail: "failed to create MTP context" } as const;
+    acquire.mockRejectedValue(new EngineFailureError(failure, ID));
+    const settings = { models: { [ID]: { startOptions: "--spec-type draft-mtp" } } };
+    const failureWith = async (chosen: object | undefined) => {
+      const gateway = new LocalEngineGateway(engine(), chosen, () => inner());
+      return gateway.createChatCompletion(REQUEST).catch((reason: unknown) => reason);
+    };
+    expect(formatProviderError(await failureWith(settings))).toContain("expert settings");
+    expect(formatProviderError(await failureWith(undefined))).toContain("did not start");
+  });
+
+  it("does not start what can never fit into this computer", async () => {
+    const settings = { models: { [ID]: { contextTokens: 65_536 } } };
+    line.mockResolvedValue({
+      shortTokens: 16_384,
+      short: { modelMiB: 4_000, contextMiB: 5_000, computeMiB: 0 },
+      longTokens: 65_536,
+      long: { modelMiB: 4_000, contextMiB: 20_000, computeMiB: 0 },
+      tableMiB: 0,
+      readMiB: 4_000
+    });
+    const gateway = new LocalEngineGateway(engine(), settings, () => inner());
+    const error = await gateway.createChatCompletion(REQUEST).catch((reason: unknown) => reason);
+    expect(formatProviderError(error)).toContain("shorter conversation");
+    expect(acquire).not.toHaveBeenCalled();
   });
 
   it("says what is wrong when the model's file is gone", async () => {

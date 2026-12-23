@@ -109,6 +109,8 @@ export const STATUS_PROSE_ZH_HANS: StatusProseTable = {
   "error.detail.local_model_unsupported": "Mokun 自带的引擎暂时无法运行此类模型。请选择其他模型。",
   "error.detail.local_model_damaged": "模型文件已损坏。请删除该模型并重新下载。",
   "error.detail.local_model_missing": "模型文件已不在原处。请连接文件所在的磁盘，或重新下载。",
+  "error.detail.local_model_refused_options":
+    "引擎无法以该模型的当前设置启动。请重置该模型的专家设置，或改回 Mokun 自带的引擎，然后再继续。",
   "error.detail.local_model_not_started": "引擎未能启动。继续即可重试。",
   "error.detail.unreachable_local":
     "{host} 上无服务监听，本地模型服务器尚未启动。请先启动服务后再继续。",

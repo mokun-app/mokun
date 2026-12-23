@@ -67,6 +67,13 @@ describe("planMemory", () => {
     expect(plan).toMatchObject({ contextTokens: MIN_CONTEXT_TOKENS, fits: false });
   });
 
+  it("tells the longest conversation that fits, whatever was chosen", () => {
+    const plan = planMemory(LINE, { budgetMiB: 20_000, trainedTokens, chosenTokens: 16_384 });
+    expect(plan.contextTokens).toBe(16_384);
+    expect(totalOf(needAt(LINE, plan.longestTokens))).toBeLessThanOrEqual(20_000);
+    expect(plan.longestTokens).toBeGreaterThan(AUTOMATIC_CONTEXT_TOKENS);
+  });
+
   it("follows the user past the budget, not past what the model was trained for", () => {
     const options = { budgetMiB: 7_000, trainedTokens, chosenTokens: 400_000 };
     expect(planMemory(LINE, options)).toMatchObject({ contextTokens: 262_144, fits: false });

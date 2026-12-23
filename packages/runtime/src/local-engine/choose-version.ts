@@ -95,6 +95,7 @@ export function lineOfSibling(line: MemoryLine, measured: number, size: number):
     short: scaled(line.short),
     long: scaled(line.long),
     tableMiB: Math.round(line.tableMiB * share),
+    ...(line.loadedTableMiB ? { loadedTableMiB: Math.round(line.loadedTableMiB * share) } : {}),
     readMiB: Math.max(1, Math.round(line.readMiB * share))
   };
 }

@@ -2,6 +2,7 @@
 
 import { HubError } from "../../local-engine/hub-library.js";
 import type { LocalLibrary } from "../../local-engine/local-library.js";
+import { RefusedStartOption } from "../../local-engine/start-options.js";
 import type { IpcActionProcessor } from "../action-router.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { IPC_LOCAL_MODEL_METHODS, type IpcActionResult, type IpcMethod } from "../protocol.js";
@@ -49,6 +50,14 @@ const HANDLERS: Handlers = {
     await library.remove(id);
     return DONE;
   },
+  getLocalModelSetup: async (library, { id, choices }) => ({
+    success: true,
+    setup: await library.setup(id, choices ?? undefined)
+  }),
+  customizeLocalModel: async (library, { id, choices }) => {
+    await library.customize(id, choices);
+    return DONE;
+  },
   unloadLocalModel: async (library) => {
     await library.unload();
     return DONE;
@@ -74,7 +83,8 @@ export async function handleLocalModelAction(
   try {
     return { handled: true, result: await handle(deps.localLibrary, params) };
   } catch (error) {
-    if (error instanceof HubError) return refused(error.code);
+    if (error instanceof HubError || error instanceof RefusedStartOption)
+      return refused(error.code);
     throw error;
   }
 }

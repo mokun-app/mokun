@@ -24,11 +24,17 @@ import { goodPicks } from "./good-picks.js";
 import { hubRepository, searchHub, HubError } from "./hub-library.js";
 import { measureHubVersion } from "./hub-measure.js";
 import { localEngine, type LocalEngine } from "./local-engine.js";
-import type { LocalEngineSettings } from "./local-engine-settings.js";
+import {
+  readModelChoices,
+  modelChoices,
+  type LocalEngineSettings,
+  type LocalModelChoices
+} from "./local-engine-settings.js";
 import type {
   LocalEngineStatus,
   LocalLibraryView,
   LocalModelRow,
+  LocalModelSetup,
   LocalRepositoryView,
   LocalSearchRow,
   LocalVersionRow
@@ -46,6 +52,8 @@ import { AUTOMATIC_CONTEXT_TOKENS, totalOf } from "./memory-plan.js";
 import { otherAppsRoots, ownModelsDir } from "./model-roots.js";
 import { installedModels, type InstalledModel } from "./model-store.js";
 import { modelTitle } from "./model-title.js";
+import { engineFileOf, modelSetup } from "./model-setup.js";
+import { readStartOptions, RefusedStartOption } from "./start-options.js";
 import { removeModel } from "./remove-model.js";
 
 /** Models measured side by side; each starts two short programs.
@@ -58,6 +66,8 @@ export interface LocalLibraryDeps {
   offer: (modelId: string) => Promise<void>;
   /** Takes a deleted one out of it. */
   withdraw: (modelId: string) => Promise<void>;
+  /** Keeps what the user chose for a model; nothing chosen makes it automatic again. */
+  choose: (modelId: string, choices: LocalModelChoices) => Promise<void>;
   onChange: () => void;
   engine?: LocalEngine;
   machine?: () => Promise<MachineMemory>;
@@ -162,6 +172,7 @@ export class LocalLibrary {
     ]);
     if (available) await this.watch();
     const rows = await inLanes(models, (model) => this.modelRow(model, settings));
+    const engine = engineFileOf(settings);
     const own = rows.filter(({ source }) => source === "own");
     return {
       available,
@@ -171,9 +182,31 @@ export class LocalLibrary {
         budgetMiB: machine.budgetMiB
       },
       folder: { ...folder, usedBytes: own.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0) },
+      ...(engine ? { engine } : {}),
       otherApps: others.filter(({ models: count }) => count > 0),
       models: rows
     };
+  }
+
+  /** What a model comes to with these choices, or with the saved ones. */
+  async setup(id: string, choices?: unknown): Promise<LocalModelSetup> {
+    const settings = this.deps.settings();
+    const [model, { budgetMiB }] = await Promise.all([
+      this.engine.model(id, settings),
+      this.machine()
+    ]);
+    if (!model) throw new HubError("not-found", "The model is not on this computer");
+    const tried = choices === undefined ? modelChoices(settings, id) : readModelChoices(choices);
+    return modelSetup(this.engine, model, tried, budgetMiB);
+  }
+
+  /** Saves the choices; the engine takes them when the model is next asked something. */
+  async customize(id: string, choices: unknown): Promise<void> {
+    const chosen = readModelChoices(choices);
+    const { refused } = readStartOptions(chosen.startOptions);
+    if (refused) throw new RefusedStartOption(refused);
+    await this.deps.choose(id, chosen);
+    this.changed();
   }
 
   /** What the hub has for these words; without words, the strongest models that fit. */
@@ -316,7 +349,7 @@ export class LocalLibrary {
     try {
       const model = await this.engine.model(modelId, settings);
       if (!model || this.engine.client.state().model !== modelId) return;
-      this.usedMiB = totalOf((await this.engine.plan(model, settings)).need) || undefined;
+      this.usedMiB = totalOf((await this.engine.opening(model, settings)).plan.need) || undefined;
       this.changed();
     } catch (error) {
       noteSuppressedError("local-library.use", error, "best-effort");
@@ -327,7 +360,7 @@ export class LocalLibrary {
     model: InstalledModel,
     settings: LocalEngineSettings | undefined
   ): Promise<LocalModelRow> {
-    const { plan, tableMiB } = await this.engine.planWithTable(model, settings);
+    const { plan, line, trainedTokens } = await this.engine.opening(model, settings);
     return {
       id: model.id,
       name: modelTitle(model.repo),
@@ -336,9 +369,9 @@ export class LocalLibrary {
       sizeBytes: model.version.size + (model.projector?.size ?? 0),
       images: model.projector !== undefined,
       source: model.root,
-      fit: fitOf(plan, model.header.contextTokens ?? AUTOMATIC_CONTEXT_TOKENS),
+      fit: fitOf(plan, trainedTokens),
       contextTokens: plan.contextTokens,
-      memory: memoryOf(plan.need, tableMiB)
+      memory: memoryOf(plan.need, line?.tableMiB ?? 0)
     };
   }
 

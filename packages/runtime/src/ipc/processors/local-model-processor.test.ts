@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { HubError } from "../../local-engine/hub-library.js";
 import type { LocalLibrary } from "../../local-engine/local-library.js";
+import { RefusedStartOption } from "../../local-engine/start-options.js";
 import { handleLocalModelAction } from "./local-model-processor.js";
 
 const depsWith = (library: Partial<LocalLibrary>) => ({
@@ -26,6 +27,14 @@ describe("handleLocalModelAction", () => {
       await handleLocalModelAction(depsWith({ download }), "downloadLocalModel", params)
     ).toEqual({ handled: true, result: { success: true, id: "acme/Finch-4B-GGUF:Q8_0" } });
     expect(download).toHaveBeenCalledWith("acme/Finch-4B-GGUF", "Q8_0");
+  });
+
+  it("tells which start option stands in the way of saving", async () => {
+    const customize = vi.fn(() => Promise.reject(new RefusedStartOption("--tools")));
+    const params = { id: "acme/Finch-4B-GGUF:Q8_0", choices: { startOptions: "--tools all" } };
+    expect(
+      await handleLocalModelAction(depsWith({ customize }), "customizeLocalModel", params)
+    ).toEqual({ handled: true, result: { success: false, code: "refused" } });
   });
 
   it("answers with the hub's reason and passes other errors on", async () => {

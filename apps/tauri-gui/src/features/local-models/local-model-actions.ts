@@ -46,6 +46,8 @@ function refusalText(code: LocalModelsRefusalCode): string {
       return uiText("localModels.failure.unreachable");
     case "unavailable":
       return uiText("localModels.failure.unavailable");
+    case "refused":
+      return uiText("localModels.failure.refused");
   }
 }
 

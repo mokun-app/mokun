@@ -28,7 +28,7 @@ export const memoryOf = (need: MemoryNeed, tableMiB: number): LocalMemoryUse => 
 
 export function fitOf(plan: MemoryPlan, trainedTokens: number): LocalModelFit {
   if (!plan.fits) return "tooLarge";
-  return plan.contextTokens < Math.min(trainedTokens, AUTOMATIC_CONTEXT_TOKENS) ? "tight" : "fits";
+  return plan.longestTokens < Math.min(trainedTokens, AUTOMATIC_CONTEXT_TOKENS) ? "tight" : "fits";
 }
 
 export const packerOf = (repo: string) => repo.slice(0, repo.indexOf("/"));

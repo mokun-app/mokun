@@ -55,6 +55,12 @@ export function machineMemoryOf(devices: EngineDevice[], totalBytes: number): Ma
   };
 }
 
+/** All the memory there is, the graphics cards' own included; Apple's chips share the computer's. */
+export const allMemoryMiB = ({ devices, totalMiB }: MachineMemory): number =>
+  devices
+    .filter(({ id }) => !id.startsWith("MTL"))
+    .reduce((sum, device) => sum + device.totalMiB, totalMiB);
+
 let machine: Promise<MachineMemory> | undefined;
 
 /** Asked once per process: hardware does not change under a running one. */
@@ -84,7 +90,7 @@ export function memoryLineOf(
   /** Tells a replaced file from the one measured. */
   stamp: string
 ): Promise<MemoryLine | null> {
-  const key = `${model.files[0]}\0${stamp}`;
+  const key = [model.files[0], stamp, model.tableOnDisk, ...(model.args ?? [])].join("\0");
   const known = lines.get(key);
   if (known) return known;
   const measured = measureMemoryLine(model).then((line) => {
@@ -101,6 +107,10 @@ export interface MeasuredFiles {
   trainedTokens: number;
   /** Part of a mixture's experts that write one token. */
   expertShare?: number | undefined;
+  /** Whether its table is read from the disk; the engine decides by size when absent. */
+  tableOnDisk?: boolean | undefined;
+  /** Start options that change the need. */
+  args?: readonly string[];
 }
 
 /** Asks the engine's estimator at two lengths. It counts a table it will read from the disk; that is taken off. */
@@ -111,7 +121,9 @@ export async function measureMemoryLine(model: MeasuredFiles): Promise<MemoryLin
   const longTokens = Math.min(model.trainedTokens, AUTOMATIC_CONTEXT_TOKENS);
   const shortTokens = Math.min(MIN_CONTEXT_TOKENS, Math.floor(longTokens / 2));
   const needAt = async (tokens: number) =>
-    parseMemoryNeed(await run(program, ["-m", first, "-c", String(tokens), "-fitp", "on"]));
+    parseMemoryNeed(
+      await run(program, ["-m", first, "-c", String(tokens), "-fitp", "on", ...(model.args ?? [])])
+    );
   try {
     const [short, long, weights] = await Promise.all([
       needAt(shortTokens),
@@ -122,16 +134,24 @@ export async function measureMemoryLine(model: MeasuredFiles): Promise<MemoryLin
     const sum = (of: keyof GgufWeights) =>
       weights.reduce((total, part) => total + (part?.[of] ?? 0), 0);
     const table = sum("tableBytes");
-    const tableMiB = table > DISK_TABLE_BYTES ? Math.round(table / MIB) : 0;
+    const onDisk = table > 0 && (model.tableOnDisk ?? table > DISK_TABLE_BYTES);
+    const loadedTableMiB = onDisk ? 0 : Math.round(table / MIB);
+    const tableMiB = onDisk ? Math.round(table / MIB) : 0;
     const resting = sum("expertBytes") * (1 - (model.expertShare ?? 1));
-    const inMemory = (need: MemoryNeed) => ({ ...need, modelMiB: need.modelMiB - tableMiB });
+    // Layers kept off the graphics chip are read straight from the file, which the estimator does not count.
+    const allMiB = Math.round(sum("allBytes") / MIB);
+    const inMemory = (need: MemoryNeed) => ({
+      ...need,
+      modelMiB: Math.max(need.modelMiB, allMiB) - tableMiB
+    });
     return {
       shortTokens,
       short: inMemory(short),
       longTokens,
       long: inMemory(long),
       tableMiB,
-      readMiB: Math.max(1, short.modelMiB - tableMiB - Math.round(resting / MIB))
+      ...(loadedTableMiB > 0 ? { loadedTableMiB } : {}),
+      readMiB: Math.max(1, Math.max(short.modelMiB, allMiB) - Math.round((table + resting) / MIB))
     };
   } catch (error) {
     noteSuppressedError("memory-measure.line", error, "best-effort");

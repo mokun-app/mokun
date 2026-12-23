@@ -134,6 +134,7 @@ const HUB_REPO = /^https:\/\/huggingface\.co\/([^/\s]+\/[^/\s]+)$/;
 
 /** What the weights in one file are used for. */
 export interface GgufWeights {
+  allBytes: number;
   /** In experts, of which each token asks a few. */
   expertBytes: number;
   /** In a table the engine looks up row by row and reads from the disk when it is large. */
@@ -159,7 +160,11 @@ const TABLE_TENSOR = /^per_layer_token_embd\b/;
 /** Tensors lie one behind the other, so each ends where the next one or the file does. */
 function weightsFrom({ tensors, length }: GgufScan, fileSize: number): GgufWeights {
   const ordered = [...tensors].sort((a, b) => a.offset - b.offset);
-  const weights: GgufWeights = { expertBytes: 0, tableBytes: 0 };
+  const weights: GgufWeights = {
+    allBytes: Math.max(0, fileSize - length),
+    expertBytes: 0,
+    tableBytes: 0
+  };
   for (const [index, { name, offset }] of ordered.entries()) {
     const end = ordered[index + 1]?.offset ?? fileSize - length;
     const size = Math.max(0, end - offset);

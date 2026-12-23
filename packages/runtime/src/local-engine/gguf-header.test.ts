@@ -48,7 +48,11 @@ describe("GGUF header", () => {
       }
     );
     writeFileSync(file, Buffer.concat([start, Buffer.alloc(3_000)]));
-    expect(await readGgufWeights(file)).toEqual({ expertBytes: 800, tableBytes: 2_100 });
+    expect(await readGgufWeights(file)).toEqual({
+      allBytes: 3_000,
+      expertBytes: 800,
+      tableBytes: 2_100
+    });
   });
 
   it("knows how many of a mixture's experts write a token", () => {

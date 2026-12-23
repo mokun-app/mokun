@@ -45,6 +45,8 @@ export interface LlamaCppModel {
   /** The context window to open. Without a ceiling the server takes the model's whole training window. */
   contextTokens: number;
   idleMs: number;
+  /** What the user chose, as options (`start-options.ts`). */
+  options: readonly string[];
 }
 
 /** The start of `model` with `command`; the same input always gives the same key. */
@@ -61,8 +63,6 @@ export function llamaCppLaunch(command: string, model: LlamaCppModel): EngineLau
     String(Math.min(MIN_CONTEXT_TOKENS, model.contextTokens)),
     "--parallel",
     "1",
-    "--lazy-mode",
-    "auto",
     "--jinja",
     "--cors-origins",
     "localhost",
@@ -71,7 +71,8 @@ export function llamaCppLaunch(command: string, model: LlamaCppModel): EngineLau
     // The host ends an idle engine; should the host itself be gone, the engine still lets go of the model.
     ...(model.idleMs > 0
       ? ["--sleep-idle-seconds", String(Math.max(1, Math.ceil(model.idleMs / 1000)))]
-      : [])
+      : []),
+    ...model.options
   ];
   const key = createHash("sha256")
     .update([command, ...args].join("\0"))
@@ -85,6 +86,7 @@ const FAILURE_LINES: ReadonlyArray<readonly [EngineFailureCode, RegExp]> = [
   ["out-of-memory", /failed to allocate|unable to allocate|out of memory|OutOfDeviceMemory/i],
   ["unsupported-model", /unknown model architecture/],
   ["missing-file", /failed to open GGUF file/],
+  ["refused-options", /^error: invalid argument|^error while handling argument/m],
   [
     "damaged-file",
     /not within the file bounds|invalid magic characters|failed to read key-value pairs/
@@ -95,6 +97,6 @@ const FAILURE_LINES: ReadonlyArray<readonly [EngineFailureCode, RegExp]> = [
 export function readLlamaCppFailure(tail: string): EngineFailure {
   const code = FAILURE_LINES.find(([, pattern]) => pattern.test(tail))?.[0] ?? "unknown";
   const lines = tail.split("\n").filter((line) => line.trim().length > 0);
-  const errors = lines.filter((line) => /^[\d.]+ E /.test(line));
+  const errors = lines.filter((line) => /^([\d.]+ E |error)/.test(line));
   return { code, detail: (errors.length > 0 ? errors : lines).join("\n") };
 }

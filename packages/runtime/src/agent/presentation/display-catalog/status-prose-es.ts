@@ -140,6 +140,8 @@ export const STATUS_PROSE_ES: StatusProseTable = {
     "El archivo del modelo está dañado. Elimina el modelo y descárgalo de nuevo.",
   "error.detail.local_model_missing":
     "El archivo del modelo ya no está. Conecta la unidad en la que se encuentra o descárgalo de nuevo.",
+  "error.detail.local_model_refused_options":
+    "El motor no pudo iniciarse con los ajustes de este modelo. Restablece sus ajustes avanzados o vuelve al motor incluido en Mokun y continúa.",
   "error.detail.local_model_not_started":
     "El motor no se inició. Continúa para volver a intentarlo.",
   "error.detail.unreachable_local":

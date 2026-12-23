@@ -8,23 +8,31 @@ import path from "node:path";
 import { EngineClient, type EngineLease } from "./engine-client.js";
 import { EngineFailureError } from "./engine-types.js";
 import { llamaCppLaunch, llamaCppProgram } from "./llama-cpp.js";
-import type { LocalEngineSettings } from "./local-engine-settings.js";
-import { machineMemory, memoryLineOf, type MachineMemory } from "./memory-measure.js";
+import {
+  modelChoices,
+  type LocalEngineSettings,
+  type LocalModelChoices
+} from "./local-engine-settings.js";
+import { allMemoryMiB, machineMemory, memoryLineOf, type MachineMemory } from "./memory-measure.js";
 import {
   AUTOMATIC_CONTEXT_TOKENS,
   MIN_CONTEXT_TOKENS,
   planMemory,
+  totalOf,
   type MemoryLine,
   type MemoryPlan
 } from "./memory-plan.js";
 import { repoOfModelId } from "./gguf-files.js";
 import { modelRoots } from "./model-roots.js";
 import { installedModels, type InstalledModel } from "./model-store.js";
+import { engineArgs, estimatorArgs } from "./start-options.js";
 import { SuggestionDesk } from "./suggestion-desk.js";
 
 /** An unused model leaves the memory after this long; the next question loads it again.
  * @provenance design */
-const IDLE_MS = 30 * 60_000;
+export const AUTOMATIC_IDLE_MINUTES = 30;
+/** @provenance derived */
+const MS_PER_MINUTE = 60_000;
 /** @provenance derived */
 const BYTES_PER_MIB = 1024 * 1024;
 
@@ -36,14 +44,33 @@ export interface LocalEngineDeps {
     onlyRepo?: string
   ) => Promise<InstalledModel[]>;
   memory?: () => Promise<MachineMemory>;
-  line?: (model: InstalledModel) => Promise<MemoryLine | null>;
+  line?: (model: InstalledModel, choices: LocalModelChoices) => Promise<MemoryLine | null>;
+}
+
+/** How a model would be opened with certain choices. */
+export interface ModelOpening {
+  plan: MemoryPlan;
+  trainedTokens: number;
+  /** Absent when the engine cannot tell what the model needs. */
+  line?: MemoryLine;
+  /** Memory for the part that sees images; the plan's needs leave it out. */
+  eyesMiB: number;
 }
 
 /** Without an estimate: the shortest useful length, so the model opens at all; the engine shrinks on its own. */
 function unmeasuredPlan(trainedTokens: number, chosenTokens: number | undefined): MemoryPlan {
   const contextTokens = Math.min(chosenTokens ?? MIN_CONTEXT_TOKENS, trainedTokens);
-  return { contextTokens, need: { modelMiB: 0, contextMiB: 0, computeMiB: 0 }, fits: true };
+  return {
+    contextTokens,
+    longestTokens: contextTokens,
+    need: { modelMiB: 0, contextMiB: 0, computeMiB: 0 },
+    fits: true
+  };
 }
+
+/** The file that lets the model see images, unless the user left it out. */
+export const projectorFor = (model: InstalledModel, choices: LocalModelChoices) =>
+  choices.images === false ? undefined : model.projector;
 
 export class LocalEngine {
   readonly client: EngineClient;
@@ -63,12 +90,14 @@ export class LocalEngine {
       memory: deps.memory ?? machineMemory,
       line:
         deps.line ??
-        ((model) =>
+        ((model, choices) =>
           memoryLineOf(
             {
               files: model.version.files.map((file) => path.join(model.dir, file.path)),
-              trainedTokens: trainedTokensOf(model),
-              expertShare: model.header.expertShare
+              trainedTokens: model.header.contextTokens ?? AUTOMATIC_CONTEXT_TOKENS,
+              expertShare: model.header.expertShare,
+              tableOnDisk: choices.tableOnDisk,
+              args: estimatorArgs(choices)
             },
             String(model.version.size)
           ))
@@ -104,30 +133,24 @@ export class LocalEngine {
   }
 
   /** How the model is opened on this computer. */
-  async plan(
-    model: InstalledModel,
-    settings: LocalEngineSettings | undefined
-  ): Promise<MemoryPlan> {
-    return (await this.planWithTable(model, settings)).plan;
+  opening(model: InstalledModel, settings: LocalEngineSettings | undefined): Promise<ModelOpening> {
+    return this.openingWith(model, modelChoices(settings, model.id));
   }
 
-  /** The plan, and the size of a table that stays on the disk. */
-  async planWithTable(
-    model: InstalledModel,
-    settings: LocalEngineSettings | undefined
-  ): Promise<{ plan: MemoryPlan; tableMiB: number }> {
-    const trainedTokens = trainedTokensOf(model);
-    const chosenTokens = settings?.models?.[model.id]?.contextTokens;
-    const line = await this.deps.line(model);
-    if (!line) return { plan: unmeasuredPlan(trainedTokens, chosenTokens), tableMiB: 0 };
+  /** The same with these choices instead of the saved ones. */
+  async openingWith(model: InstalledModel, choices: LocalModelChoices): Promise<ModelOpening> {
+    const trainedTokens = model.header.contextTokens ?? AUTOMATIC_CONTEXT_TOKENS;
+    const { contextTokens: chosenTokens } = choices;
+    const eyesMiB = Math.ceil((projectorFor(model, choices)?.size ?? 0) / BYTES_PER_MIB);
+    const line = await this.deps.line(model, choices);
+    if (!line) return { plan: unmeasuredPlan(trainedTokens, chosenTokens), trainedTokens, eyesMiB };
     const { budgetMiB } = await this.deps.memory();
-    const eyesMiB = Math.ceil((model.projector?.size ?? 0) / BYTES_PER_MIB);
     const plan = planMemory(line, {
       budgetMiB: budgetMiB - eyesMiB,
       trainedTokens,
       chosenTokens
     });
-    return { plan, tableMiB: line.tableMiB };
+    return { plan, trainedTokens, line, eyesMiB };
   }
 
   /** The conversation length the model has: the planned one, or what the engine really opened for it. */
@@ -135,7 +158,7 @@ export class LocalEngine {
     model: InstalledModel,
     settings: LocalEngineSettings | undefined
   ): Promise<number> {
-    const { contextTokens } = await this.plan(model, settings);
+    const { contextTokens } = (await this.opening(model, settings)).plan;
     return this.opened.get(openedKey(model.id, contextTokens)) ?? contextTokens;
   }
 
@@ -145,19 +168,32 @@ export class LocalEngine {
     settings: LocalEngineSettings | undefined,
     signal?: AbortSignal
   ): Promise<EngineLease> {
-    const program = this.deps.program();
+    const program = settings?.engineFile?.trim() || this.deps.program();
     if (!program) throw new EngineFailureError({ code: "engine-missing", detail: "" }, modelId);
     const model = await this.model(modelId, settings);
     if (!model) throw new EngineFailureError({ code: "missing-file", detail: "" }, modelId);
-    const { contextTokens } = await this.plan(model, settings);
+    const choices = modelChoices(settings, model.id);
+    const { plan, eyesMiB } = await this.openingWith(model, choices);
+    const { contextTokens } = plan;
+    const needMiB = totalOf(plan.need) + eyesMiB;
+    // The engine would fill all memory and the disk behind it before it gave up.
+    if (needMiB > allMemoryMiB(await this.deps.memory())) {
+      const detail = `The model needs ${needMiB} MiB`;
+      throw new EngineFailureError({ code: "out-of-memory", detail }, modelId);
+    }
+    const projector = projectorFor(model, choices);
     const launch = llamaCppLaunch(program, {
       id: model.id,
       file: model.file,
-      ...(model.projector ? { projectorFile: model.projector.file } : {}),
+      ...(projector ? { projectorFile: projector.file } : {}),
       contextTokens,
-      idleMs: IDLE_MS
+      idleMs: (choices.idleMinutes ?? AUTOMATIC_IDLE_MINUTES) * MS_PER_MINUTE,
+      options: engineArgs(choices)
     });
-    const lease = await this.client.acquire(launch, signal);
+    const lease = await this.client.acquire(launch, signal).catch((error: unknown) => {
+      const ownStart = choices.startOptions || settings?.engineFile;
+      throw ownStart ? blamingOptions(error, modelId) : error;
+    });
     if (lease.contextTokens) {
       this.opened.set(openedKey(modelId, contextTokens), lease.contextTokens);
     }
@@ -165,11 +201,15 @@ export class LocalEngine {
   }
 }
 
-const openedKey = (modelId: string, plannedTokens: number) => `${modelId}\0${plannedTokens}`;
-
-function trainedTokensOf(model: InstalledModel): number {
-  return model.header.contextTokens ?? AUTOMATIC_CONTEXT_TOKENS;
+/** An unexplained end of an engine the user set up differently: that is the first thing to look at. */
+function blamingOptions(error: unknown, modelId: string): unknown {
+  if (!(error instanceof EngineFailureError)) return error;
+  const { code, detail } = error.failure;
+  const unexplained = code === "unknown" || code === "engine-missing";
+  return unexplained ? new EngineFailureError({ code: "refused-options", detail }, modelId) : error;
 }
+
+const openedKey = (modelId: string, plannedTokens: number) => `${modelId}\0${plannedTokens}`;
 
 let shared: LocalEngine | undefined;
 

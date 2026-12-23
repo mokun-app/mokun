@@ -140,6 +140,8 @@ export const STATUS_PROSE_FR: StatusProseTable = {
     "Le fichier du modèle est endommagé. Supprimez le modèle et téléchargez-le à nouveau.",
   "error.detail.local_model_missing":
     "Le fichier du modèle n’est plus là. Connectez le disque où il se trouve ou téléchargez-le à nouveau.",
+  "error.detail.local_model_refused_options":
+    "Le moteur n’a pas pu démarrer avec les réglages de ce modèle. Réinitialisez ses réglages experts ou revenez au moteur fourni avec Mokun, puis continuez.",
   "error.detail.local_model_not_started": "Le moteur n’a pas démarré. Continuez pour réessayer.",
   "error.detail.unreachable_local":
     "Aucun service n’écoute sur {host}\u00a0: le serveur de modèles local n’est pas démarré. Lancez-le, puis continuez.",

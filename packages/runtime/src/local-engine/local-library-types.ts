@@ -2,6 +2,7 @@
 
 import type { DownloadFailureCode } from "./download-file.js";
 import type { EngineFailureCode, EnginePhase } from "./engine-types.js";
+import type { LocalModelChoices } from "./local-engine-settings.js";
 import type { DownloadPhase } from "./model-downloads.js";
 import type { ModelRootKind } from "./model-roots.js";
 
@@ -104,9 +105,57 @@ export interface LocalLibraryView {
     freeBytes: number;
     usedBytes: number;
   };
+  /** The user's own engine; absent while the bundled one is used. */
+  engine?: LocalEngineFile;
   /** Models other apps have on this computer, listed or not. */
   otherApps: { source: ModelRootKind; models: number }[];
   models: LocalModelRow[];
+}
+
+/** A `llama-server` of the user's own. */
+export interface LocalEngineFile {
+  path: string;
+  /** False when nothing is there any more. */
+  found: boolean;
+}
+
+/** A model being customized: what the choices come to here. */
+export interface LocalModelSetup {
+  id: string;
+  name: string;
+  repo: string;
+  version: string;
+  source: ModelRootKind;
+  /** The choices this answer is about; what is absent is automatic. */
+  choices: LocalModelChoices;
+  contextTokens: number;
+  shortestTokens: number;
+  /** The longest conversation the model was trained for. */
+  trainedTokens: number;
+  /** What Mokun takes where nothing is chosen, the other choices given. */
+  automatic: { contextTokens: number; idleMinutes: number; tableOnDisk: boolean };
+  /** Absent when the engine cannot tell. */
+  need?: {
+    fit: LocalModelFit;
+    /** What a model may take here. */
+    budgetMiB: number;
+    /** The weights, and the part that sees images. */
+    modelMiB: number;
+    /** The word table where it is kept in memory. */
+    tableMiB: number;
+    /** The conversation and the space to work on it. */
+    conversationMiB: number;
+    /** The longest conversation that fits; 0 when none does. */
+    longestTokens: number;
+  };
+  /** Only for a model that has one. */
+  wordTable?: { sizeMiB: number; onDisk: boolean };
+  /** The most that can go on the graphics chip. */
+  layers?: number;
+  /** Whether it comes with a part that sees images. */
+  images: boolean;
+  /** The first of the typed start options that is not allowed. */
+  refusedOption?: string;
 }
 
 /** One repository in the results of a search. */
@@ -150,4 +199,5 @@ export interface LocalRepositoryView {
   versions: LocalVersionRow[];
 }
 
-export type LocalLibraryErrorCode = "not-found" | "gated" | "busy" | "unreachable";
+/** `refused`: a start option that is not allowed. */
+export type LocalLibraryErrorCode = "not-found" | "gated" | "busy" | "unreachable" | "refused";

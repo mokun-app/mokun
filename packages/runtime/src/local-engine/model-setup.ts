@@ -1,0 +1,69 @@
+/** What a client shows while a user customizes a model: the choices, and what they come to on this computer. */
+
+import { existsSync } from "node:fs";
+
+import type { LocalEngine } from "./local-engine.js";
+import { AUTOMATIC_IDLE_MINUTES } from "./local-engine.js";
+import type { LocalEngineSettings, LocalModelChoices } from "./local-engine-settings.js";
+import { fitOf } from "./local-library-rows.js";
+import type { LocalEngineFile, LocalModelSetup } from "./local-library-types.js";
+import { MIN_CONTEXT_TOKENS } from "./memory-plan.js";
+import type { InstalledModel } from "./model-store.js";
+import { modelTitle } from "./model-title.js";
+import { readStartOptions } from "./start-options.js";
+
+export async function modelSetup(
+  engine: LocalEngine,
+  model: InstalledModel,
+  choices: LocalModelChoices,
+  budgetMiB: number
+): Promise<LocalModelSetup> {
+  const { contextTokens: _length, ...others } = choices;
+  const [opening, sameLength, untouched] = await Promise.all([
+    engine.openingWith(model, choices),
+    engine.openingWith(model, others),
+    engine.openingWith(model, {})
+  ]);
+  const { plan, trainedTokens, line, eyesMiB } = opening;
+  const tableMiB = line ? line.tableMiB + (line.loadedTableMiB ?? 0) : 0;
+  const { layers } = model.header;
+  const { refused } = readStartOptions(choices.startOptions);
+  return {
+    id: model.id,
+    name: modelTitle(model.repo),
+    repo: model.repo,
+    version: model.version.label,
+    source: model.root,
+    choices,
+    contextTokens: plan.contextTokens,
+    shortestTokens: Math.min(MIN_CONTEXT_TOKENS, trainedTokens),
+    trainedTokens,
+    automatic: {
+      contextTokens: sameLength.plan.contextTokens,
+      idleMinutes: AUTOMATIC_IDLE_MINUTES,
+      tableOnDisk: (untouched.line?.tableMiB ?? 0) > 0
+    },
+    ...(line
+      ? {
+          need: {
+            fit: fitOf(plan, trainedTokens),
+            budgetMiB,
+            modelMiB: plan.need.modelMiB - (line.loadedTableMiB ?? 0) + eyesMiB,
+            tableMiB: line.loadedTableMiB ?? 0,
+            conversationMiB: plan.need.contextMiB + plan.need.computeMiB,
+            longestTokens: plan.longestTokens
+          }
+        }
+      : {}),
+    ...(tableMiB > 0 ? { wordTable: { sizeMiB: tableMiB, onDisk: line!.tableMiB > 0 } } : {}),
+    ...(layers ? { layers } : {}),
+    images: model.projector !== undefined,
+    ...(refused ? { refusedOption: refused } : {})
+  };
+}
+
+/** The user's own engine, if one is chosen. */
+export function engineFileOf(settings: LocalEngineSettings | undefined): LocalEngineFile | null {
+  const file = settings?.engineFile?.trim();
+  return file ? { path: file, found: existsSync(file) } : null;
+}

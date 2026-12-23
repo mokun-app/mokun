@@ -30,12 +30,16 @@ export interface MemoryLine {
   long: MemoryNeed;
   /** Read from the disk row by row instead of being kept in memory; no part of the needs above. */
   tableMiB: number;
+  /** The same table where it is kept in memory; the needs above count it. */
+  loadedTableMiB?: number;
   /** Weights read to write one token: all but a mixture's resting experts. */
   readMiB: number;
 }
 
 export interface MemoryPlan {
   contextTokens: number;
+  /** The longest conversation within the budget; 0 when none is. */
+  longestTokens: number;
   need: MemoryNeed;
   /** Whether it stays within the budget. */
   fits: boolean;
@@ -96,12 +100,10 @@ export function planMemory(
   options: { budgetMiB: number; trainedTokens: number; chosenTokens?: number | undefined }
 ): MemoryPlan {
   const { budgetMiB, trainedTokens, chosenTokens } = options;
-  const automatic = () => {
-    const ceiling = Math.min(trainedTokens, AUTOMATIC_CONTEXT_TOKENS);
-    const floor = Math.min(trainedTokens, MIN_CONTEXT_TOKENS);
-    return Math.max(floor, longestContext(line, budgetMiB, ceiling));
-  };
-  const contextTokens = chosenTokens ? Math.min(chosenTokens, trainedTokens) : automatic();
+  const longestTokens = longestContext(line, budgetMiB, trainedTokens);
+  const floor = Math.min(trainedTokens, MIN_CONTEXT_TOKENS);
+  const automaticTokens = Math.max(floor, Math.min(longestTokens, AUTOMATIC_CONTEXT_TOKENS));
+  const contextTokens = chosenTokens ? Math.min(chosenTokens, trainedTokens) : automaticTokens;
   const need = needAt(line, contextTokens);
-  return { contextTokens, need, fits: totalOf(need) <= budgetMiB };
+  return { contextTokens, longestTokens, need, fits: totalOf(need) <= budgetMiB };
 }

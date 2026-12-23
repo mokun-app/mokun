@@ -3,6 +3,7 @@
 // joins the chat menu, a deleted one leaves it.
 import {
   LocalLibrary,
+  withModelChoices,
   withOfferedModel,
   withoutOfferedModel,
   type AppSettings
@@ -26,6 +27,11 @@ export function localLibraryFor(
     settings: () => ctx.settings.localEngine,
     offer: (modelId) => change((settings) => withOfferedModel(settings, modelId)),
     withdraw: (modelId) => change((settings) => withoutOfferedModel(settings, modelId)),
+    choose: (modelId, choices) =>
+      change((settings) => ({
+        ...settings,
+        localEngine: withModelChoices(settings.localEngine, modelId, choices)
+      })),
     onChange: () => ctx.ipcServer?.broadcastState()
   });
   return ctx.localLibrary;

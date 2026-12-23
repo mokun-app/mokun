@@ -29,9 +29,10 @@ import type { StreamingTelemetryCallbacks } from "./openai-provider-types.js";
 import type { InstalledModel } from "../local-engine/model-store.js";
 import {
   LOCAL_ENGINE_PROVIDER_ID,
+  modelChoices,
   type LocalEngineSettings
 } from "../local-engine/local-engine-settings.js";
-import type { LocalEngine } from "../local-engine/local-engine.js";
+import { projectorFor, type LocalEngine } from "../local-engine/local-engine.js";
 import { modelTitle } from "../local-engine/model-title.js";
 
 export class LocalEngineGateway implements ProviderGateway {
@@ -82,14 +83,21 @@ export class LocalEngineGateway implements ProviderGateway {
     this.record(model, await this.engine.contextTokens(model, this.settings));
   }
 
+  /** The request with the temperature the user chose for the model. */
+  private asChosen(request: ChatCompletionRequest): ChatCompletionRequest {
+    const { temperature } = modelChoices(this.settings, request.model);
+    return temperature === undefined ? request : { ...request, temperature };
+  }
+
   /** Records what the engine will say about the model once it runs it. */
   private record(model: InstalledModel, contextTokens?: number): void {
     const { chatTemplate } = model.header;
+    const choices = modelChoices(this.settings, model.id);
     const descriptor = parseLlamaCppServingProps(
       {
         model_alias: model.id,
         model_path: model.file,
-        modalities: { vision: model.projector !== undefined },
+        modalities: { vision: projectorFor(model, choices) !== undefined },
         ...(contextTokens ? { n_ctx: contextTokens } : {}),
         ...(chatTemplate ? { chat_template: chatTemplate } : {})
       },
@@ -114,7 +122,7 @@ export class LocalEngineGateway implements ProviderGateway {
   ): Promise<ChatCompletionResponse> {
     const lease = await this.engine.borrow(request.model, this.settings, abortSignal);
     try {
-      return await this.at(lease.baseUrl).createChatCompletion(request, abortSignal);
+      return await this.at(lease.baseUrl).createChatCompletion(this.asChosen(request), abortSignal);
     } finally {
       lease.release();
     }
@@ -127,7 +135,11 @@ export class LocalEngineGateway implements ProviderGateway {
   ): AsyncGenerator<ChatCompletionChunk> {
     const lease = await this.engine.borrow(request.model, this.settings, abortSignal);
     try {
-      yield* this.at(lease.baseUrl).streamChatCompletion(request, telemetry, abortSignal);
+      yield* this.at(lease.baseUrl).streamChatCompletion(
+        this.asChosen(request),
+        telemetry,
+        abortSignal
+      );
     } finally {
       lease.release();
     }

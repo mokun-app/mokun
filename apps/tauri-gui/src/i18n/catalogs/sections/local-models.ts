@@ -68,7 +68,8 @@ const en = {
     gone: "This version is no longer on Hugging Face.",
     unreachable: "Hugging Face cannot be reached.",
     busy: "Hugging Face is busy. Try again in a few minutes.",
-    unavailable: "Mokun's own engine is not part of this build."
+    unavailable: "Mokun's own engine is not part of this build.",
+    refused: "One of the extra start options is not allowed."
   },
   offer: {
     looking: "Looking for the model that suits {{device}}…",
@@ -231,7 +232,8 @@ export const localModels: SectionCatalogs<typeof en> = {
       gone: "Diese Version gibt es auf Hugging Face nicht mehr.",
       unreachable: "Hugging Face ist nicht erreichbar.",
       busy: "Hugging Face ist gerade überlastet. Versuche es in ein paar Minuten noch einmal.",
-      unavailable: "Mokuns eigene Engine ist in dieser Version nicht enthalten."
+      unavailable: "Mokuns eigene Engine ist in dieser Version nicht enthalten.",
+      refused: "Eine der zusätzlichen Startoptionen ist nicht erlaubt."
     },
     offer: {
       looking: "Das passende Modell zu {{device}} wird gesucht…",
@@ -395,7 +397,8 @@ export const localModels: SectionCatalogs<typeof en> = {
       gone: "Esta versión ya no está en Hugging Face.",
       unreachable: "No se puede acceder a Hugging Face.",
       busy: "Hugging Face está saturado. Inténtalo de nuevo en unos minutos.",
-      unavailable: "El motor propio de Mokun no está incluido en esta versión."
+      unavailable: "El motor propio de Mokun no está incluido en esta versión.",
+      refused: "Una de las opciones de inicio adicionales no está permitida."
     },
     offer: {
       looking: "Buscando el modelo adecuado para {{device}}…",
@@ -558,7 +561,8 @@ export const localModels: SectionCatalogs<typeof en> = {
       gone: "Cette version n’est plus sur Hugging Face.",
       unreachable: "Hugging Face est injoignable.",
       busy: "Hugging Face est surchargé. Réessayez dans quelques minutes.",
-      unavailable: "Le moteur de Mokun n’est pas inclus dans cette version."
+      unavailable: "Le moteur de Mokun n’est pas inclus dans cette version.",
+      refused: "L’une des options de démarrage supplémentaires n’est pas autorisée."
     },
     offer: {
       looking: "Recherche du modèle adapté à {{device}}…",
@@ -723,7 +727,8 @@ export const localModels: SectionCatalogs<typeof en> = {
       gone: "このバージョンは Hugging Face にもうありません。",
       unreachable: "Hugging Face に接続できません。",
       busy: "Hugging Face が混み合っています。数分後にもう一度お試しください。",
-      unavailable: "このビルドには Mokun 独自のエンジンが含まれていません。"
+      unavailable: "このビルドには Mokun 独自のエンジンが含まれていません。",
+      refused: "追加の起動オプションに、使えないものがあります。"
     },
     offer: {
       looking: "{{device}}に合うモデルを探しています…",
@@ -882,7 +887,8 @@ export const localModels: SectionCatalogs<typeof en> = {
       gone: "Hugging Face 上已没有此版本。",
       unreachable: "无法连接 Hugging Face。",
       busy: "Hugging Face 正忙。请几分钟后再试。",
-      unavailable: "此版本不包含 Mokun 自带的引擎。"
+      unavailable: "此版本不包含 Mokun 自带的引擎。",
+      refused: "其中一个附加启动选项不允许使用。"
     },
     offer: {
       looking: "正在查找适合{{device}}的模型…",

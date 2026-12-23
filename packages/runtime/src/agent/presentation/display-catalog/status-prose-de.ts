@@ -142,6 +142,8 @@ export const STATUS_PROSE_DE: StatusProseTable = {
     "Die Datei des Modells ist beschädigt. Lösche das Modell und lade es erneut herunter.",
   "error.detail.local_model_missing":
     "Die Datei des Modells ist nicht mehr da. Schließe das Laufwerk an, auf dem sie liegt, oder lade das Modell erneut herunter.",
+  "error.detail.local_model_refused_options":
+    "Mit den Einstellungen für dieses Modell konnte die Engine nicht starten. Setze die Experteneinstellungen des Modells zurück oder wechsle wieder zur mitgelieferten Engine und fahre dann fort.",
   "error.detail.local_model_not_started":
     "Die Engine ist nicht gestartet. Fahre fort, um es erneut zu versuchen.",
   "error.detail.unreachable_local":

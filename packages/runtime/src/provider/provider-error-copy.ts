@@ -108,6 +108,7 @@ const LOCAL_MODEL_FAILURE_DETAIL = {
   "damaged-file": "error.detail.local_model_damaged",
   "missing-file": "error.detail.local_model_missing",
   "engine-missing": "error.detail.local_model_not_started",
+  "refused-options": "error.detail.local_model_refused_options",
   stopped: "error.detail.local_model_not_started",
   unknown: "error.detail.local_model_not_started"
 } as const satisfies Record<EngineFailureCode, StepProseKey>;

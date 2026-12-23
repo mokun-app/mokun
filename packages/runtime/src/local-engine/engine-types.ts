@@ -23,6 +23,8 @@ export type EngineFailureCode =
   | "damaged-file"
   | "missing-file"
   | "engine-missing"
+  /** The engine does not know a start option, or not that value. */
+  | "refused-options"
   | "stopped"
   | "unknown";
 

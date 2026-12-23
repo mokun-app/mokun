@@ -7,6 +7,7 @@
  */
 
 export type * from "../local-engine/local-library-types.js";
+export type { LocalModelChoices } from "../local-engine/local-engine-settings.js";
 export type { IpcLocalModelMethods } from "./protocol/local-models.js";
 
 export interface IpcRequest {

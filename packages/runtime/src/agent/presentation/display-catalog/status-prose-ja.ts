@@ -135,6 +135,8 @@ export const STATUS_PROSE_JA: StatusProseTable = {
     "モデルのファイルが破損しています。モデルを削除して、もう一度ダウンロードしてください。",
   "error.detail.local_model_missing":
     "モデルのファイルが見つかりません。保存先のドライブを接続するか、もう一度ダウンロードしてください。",
+  "error.detail.local_model_refused_options":
+    "このモデルの設定ではエンジンを起動できませんでした。モデルの詳細設定をリセットするか、Mokun に付属のエンジンに戻してから続けてください。",
   "error.detail.local_model_not_started":
     "エンジンが起動しませんでした。続けると、もう一度試します。",
   "error.detail.unreachable_local":

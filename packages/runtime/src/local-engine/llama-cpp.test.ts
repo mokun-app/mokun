@@ -3,9 +3,16 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
+import { engineArgs } from "./start-options.js";
 import { llamaCppLaunch, llamaCppProgram, readLlamaCppFailure } from "./llama-cpp.js";
 
-const MODEL = { id: "quill-4b", file: "/models/quill.gguf", contextTokens: 32_768, idleMs: 90_500 };
+const MODEL = {
+  id: "quill-4b",
+  file: "/models/quill.gguf",
+  contextTokens: 32_768,
+  idleMs: 90_500,
+  options: engineArgs({})
+};
 
 describe("llamaCppLaunch", () => {
   it("bounds the context and closes everything Mokun does not use", () => {
@@ -21,6 +28,7 @@ describe("llamaCppLaunch", () => {
     const key = (change: object) => llamaCppLaunch("/engine/s", { ...MODEL, ...change }).key;
     expect(key({})).toBe(key({}));
     expect(key({ contextTokens: 65_536 })).not.toBe(key({}));
+    expect(key({ options: engineArgs({ cacheBits: 8 }) })).not.toBe(key({}));
     expect(key({ projectorFile: "/models/eyes.gguf" })).not.toBe(key({}));
   });
 
@@ -28,7 +36,9 @@ describe("llamaCppLaunch", () => {
     const pin = JSON.parse(
       readFileSync(new URL("../../../../scripts/llama-cpp-pin.json", import.meta.url), "utf8")
     ) as { requiredOptions: string[] };
-    const { args } = llamaCppLaunch("/engine/s", { ...MODEL, projectorFile: "/models/eyes.gguf" });
+    const options = engineArgs({ tableOnDisk: false, gpuLayers: 4, cacheBits: 8 });
+    const model = { ...MODEL, projectorFile: "/models/eyes.gguf", options };
+    const { args } = llamaCppLaunch("/engine/s", model);
     const used = [
       ...args.filter((arg) => arg.startsWith("--")),
       "--host",
@@ -71,6 +81,8 @@ describe("readLlamaCppFailure", () => {
       "missing-file",
       "0.00.0 E gguf_init_from_file: failed to open GGUF file 'quill.gguf' (No such file or directory)"
     ],
+    ["refused-options", "error: invalid argument: --lazy-mode"],
+    ["refused-options", 'error while handling argument "--threads": stoi: no conversion'],
     ["unknown", "0.00.0 E srv  server_run_i: exiting due to model loading error"]
   ])("reads %s from the engine's own line", (code, line) => {
     const tail = `0.00.0 I srv  load_model: loading\n${line}\n`;

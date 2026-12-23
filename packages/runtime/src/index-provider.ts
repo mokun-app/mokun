@@ -1,4 +1,5 @@
 export { LocalLibrary, type LocalLibraryDeps } from "./local-engine/local-library.js";
+export { withModelChoices } from "./local-engine/local-engine-settings.js";
 export { withOfferedModel, withoutOfferedModel } from "./local-engine/offered-models.js";
 export { UnselectedProviderGateway } from "./provider/unselected-provider-gateway.js";
 export {

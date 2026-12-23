@@ -137,6 +137,8 @@ export const STATUS_PROSE_EN = {
     "The model’s file is damaged. Delete the model and download it again.",
   "error.detail.local_model_missing":
     "The model’s file is no longer there. Connect the drive it is on, or download it again.",
+  "error.detail.local_model_refused_options":
+    "The engine could not start the way it is set up for this model. Reset the model’s expert settings or go back to the engine that comes with Mokun, then continue.",
   "error.detail.local_model_not_started": "The engine did not start. Continue to try again.",
   "error.detail.unreachable_local":
     "Nothing is listening at {host}, so the local model server is not running. Start it, then continue.",

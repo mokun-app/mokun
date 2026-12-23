@@ -373,5 +373,7 @@ export const IPC_LOCAL_MODEL_METHODS = new Set<IpcMethod>([
   "pauseLocalDownload",
   "cancelLocalDownload",
   "removeLocalModel",
+  "getLocalModelSetup",
+  "customizeLocalModel",
   "unloadLocalModel"
 ]);
