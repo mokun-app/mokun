@@ -98,12 +98,15 @@ final class SettingsViewModel {
 
     /// An edit is waiting in the save debounce (or its flush).
     private(set) var hasPendingSave = false
+    /// The write under way, until the runtime answers: its edit is not in `latestSaved` yet.
+    @ObservationIgnored private var writing: (revision: Int, projectRoot: String?)?
 
     /// The snapshot the next edit applies to: our own copy while an edit of
     /// ours is unsaved, otherwise the newest settings any editor saved — so a
     /// stale copy never writes back fields another pane changed meanwhile.
-    func editableSettings(latestSaved: AppSettings?) -> AppSettings? {
+    func editableSettings(latestSaved: AppSettings?, projectRoot: String? = nil) -> AppSettings? {
         if hasPendingSave { return settings }
+        if let writing, writing.projectRoot == projectRoot { return settings }
         return latestSaved ?? settings
     }
 
@@ -119,6 +122,7 @@ final class SettingsViewModel {
         advancedMutations.cancelAll()
         backupMutations.cancelAll()
         hasPendingSave = false
+        writing = nil
         isSaving = false
         languageServersLoading = false
         languageServerInstalling = nil
@@ -261,8 +265,12 @@ final class SettingsViewModel {
     ) async {
         guard revision == saveRevision else { return }
         hasPendingSave = false
+        writing = (revision, projectRoot)
         isSaving = true
-        defer { isSaving = false }
+        defer {
+            isSaving = false
+            if writing?.revision == revision { writing = nil }
+        }
         do {
             _ = try await apiService.updateSettings(settings, replaceAllowedCommands: false, workspaceRoot: projectRoot)
             guard revision == saveRevision else { return }

@@ -321,6 +321,25 @@ final class SettingsViewModelTests: XCTestCase {
         XCTAssertEqual(api.updatedRoots, ["/projects/alpha"])
     }
 
+    func testAnEditDuringAWriteBuildsOnThatWrite() async throws {
+        let api = StubSettingsAPI()
+        api.writeTime = .milliseconds(300)
+        let viewModel = SettingsViewModel()
+        viewModel.settings = try settings(model: "first-edit")
+        let stale = try settings(model: "before-the-edit")
+
+        viewModel.scheduleSave(apiService: api, delayMilliseconds: 0)
+        await settle()
+
+        XCTAssertEqual(api.updatedModels, ["first-edit"], "the write is under way")
+        XCTAssertEqual(viewModel.editableSettings(latestSaved: stale)?.defaultModel, "first-edit")
+        XCTAssertEqual(
+            viewModel.editableSettings(latestSaved: stale, projectRoot: "/projects/beta")?.defaultModel,
+            "before-the-edit", "another project's pane reads its own settings"
+        )
+        viewModel.cancelPendingWork()
+    }
+
     func testProjectParamsAddTheRootOnlyForAProject() {
         XCTAssertEqual(MokunAPIService.params(["id": "a"], projectRoot: "/p")["workspaceRoot"] as? String, "/p")
         XCTAssertEqual(MokunAPIService.params(["id": "a"], projectRoot: "/p")["id"] as? String, "a")
@@ -350,6 +369,8 @@ private final class StubSettingsAPI: SettingsAPI {
     var projectScopeRoot: String?
     var served: [String: AppSettings] = [:]
     var duringRefresh: (() -> Void)?
+    /// How long a write takes to be answered.
+    var writeTime: Duration = .zero
     private(set) var refreshedRoots: [String?] = []
     private(set) var loadedRoots: [String?] = []
     private(set) var updatedRoots: [String?] = []
@@ -372,6 +393,7 @@ private final class StubSettingsAPI: SettingsAPI {
     func updateSettings(_ settings: AppSettings, replaceAllowedCommands: Bool, workspaceRoot: String?) async throws -> Bool {
         updatedRoots.append(workspaceRoot)
         updatedModels.append(settings.defaultModel)
+        try await Task.sleep(for: writeTime)
         return true
     }
 }

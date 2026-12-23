@@ -14,7 +14,10 @@ extension SettingsViewModel {
 
     /// Several fields as one edit (one save, one rebase).
     func edit(apiService: MokunAPIService, _ mutate: (inout AppSettings) -> Void) {
-        guard var current = editableSettings(latestSaved: apiService.cachedSettings(forProjectRoot: apiService.projectScopeRoot)) else { return }
+        let root = apiService.projectScopeRoot
+        guard var current = editableSettings(
+            latestSaved: apiService.cachedSettings(forProjectRoot: root), projectRoot: root
+        ) else { return }
         mutate(&current)
         settings = current
         save(apiService: apiService)
