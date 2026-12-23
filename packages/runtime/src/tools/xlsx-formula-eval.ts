@@ -58,6 +58,13 @@ function tokenize(src: string): Token[] | null {
   return tokens;
 }
 
+/** Excel's ROUND: halves move away from zero, judged on the 15 digits Excel keeps. */
+function roundHalfAway(value: number, digits: number): number {
+  const factor = 10 ** Math.trunc(digits);
+  const scaled = Number((Math.abs(value) * factor).toPrecision(15));
+  return (Math.sign(value) * Math.round(scaled)) / factor;
+}
+
 class Parser {
   private pos = 0;
   constructor(
@@ -102,12 +109,16 @@ class Parser {
     return left;
   }
 
+  /** Left to right like Excel (`2^3^2` is 64); a sign binds tighter (`-2^2` is 4). */
   private power(): number | undefined {
-    const base = this.unary();
-    if (!this.isOp("^")) return base;
-    this.pos++;
-    const exp = this.power();
-    return base === undefined || exp === undefined ? undefined : base ** exp;
+    let left = this.unary();
+    while (this.isOp("^")) {
+      this.pos++;
+      const right = this.unary();
+      if (left === undefined || right === undefined) return undefined;
+      left = left ** right;
+    }
+    return left;
   }
 
   private unary(): number | undefined {
@@ -176,8 +187,7 @@ class Parser {
         return args.length === 1 && args[0]!.length === 1 ? Math.abs(args[0]![0]!) : undefined;
       case "ROUND": {
         if (args.length !== 2 || args[0]!.length !== 1 || args[1]!.length !== 1) return undefined;
-        const factor = 10 ** args[1]![0]!;
-        return Math.round(args[0]![0]! * factor) / factor;
+        return roundHalfAway(args[0]![0]!, args[1]![0]!);
       }
       default:
         return undefined;

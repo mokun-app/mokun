@@ -1,15 +1,18 @@
 /**
  * Cached formula results after an edit. A workbook stores each formula's last
- * result, and every reader that does not calculate shows it as current. After a
- * cell or structure change all of them are stale: the workbook is flagged to
- * recalculate on open, the stored results are dropped, and only what the simple
- * evaluator can compute from the sheet as it is now is written back. A cell
- * without a result is read as uncalculated, never as an old number.
+ * result, and every reader that does not calculate shows it as current. The
+ * results that depend on an edited cell — directly, through other formulas,
+ * across sheets or through defined names — are stale: they are dropped, the
+ * workbook is flagged to recalculate on open, and only what the simple
+ * evaluator can compute is written back. A cell without a result is read as
+ * uncalculated, never as an old number. Every other stored result stays.
  */
 
-import { columnIndex, columnLetters } from "../document/ref.js";
+import { columnLetters } from "../document/ref.js";
 import { evaluateSimpleFormula } from "../xlsx-formula-eval.js";
 import { unescapeXml, type OoxmlPackage } from "./ooxml-package.js";
+import { formulaInputs, type CellRect, type FormulaScope } from "./xlsx-formula-refs.js";
+import { referenceBounds, translateFormula } from "./xlsx-formula-shift.js";
 
 const WORKBOOK = "xl/workbook.xml";
 const CELL_RE = /<c\b[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g;
@@ -22,19 +25,29 @@ const AFTER_CALC_PR =
  */
 const MAX_CELL_READS = 5_000_000;
 
-/** A number, or `null` for a cell whose value is not known here. A blank or text cell has no entry. */
-type Values = Map<string, number | null>;
-
-interface PendingFormula {
-  ref: string;
-  text: string;
+/** What an edit touched: cells written one by one, and rectangles whose content moved or appeared. */
+export interface WorkbookChange {
+  cells?: ReadonlyArray<{ sheet: string; ref: string }>;
+  regions?: readonly CellRect[];
 }
 
-interface SheetFormulas {
+interface Formula {
+  sheet: string;
+  ref: string;
+  /** The cells its results fill: its own, or an array formula's whole range. */
+  output: CellRect;
+  /** Own formula text, a shared follower's translated; absent for array and table formulas. */
+  text?: string;
+  /** Null when the references cannot be told. */
+  inputs: CellRect[] | null;
+  stale: boolean;
+}
+
+interface Sheet {
+  name: string;
   part: string;
   xml: string;
-  values: Values;
-  pending: PendingFormula[];
+  formulas: Formula[];
 }
 
 /** Ask Excel to recalculate everything when it opens the file. */
@@ -50,45 +63,167 @@ export function markRecalc(pkg: OoxmlPackage): void {
   );
 }
 
-/** Cells filled by a multi-cell array formula: their stored values are results too. */
-function arraySpills(xml: string): Set<string> {
-  const cells = new Set<string>();
-  for (const m of xml.matchAll(/<f\b[^>]*\bt="array"[^>]*>/g)) {
-    const range = /\bref="([A-Z]+)(\d+):([A-Z]+)(\d+)"/.exec(m[0]);
-    if (!range) continue;
-    const [, c1, r1, c2, r2] = range;
-    for (let row = Number(r1); row <= Number(r2); row++)
-      for (let col = columnIndex(c1!); col <= columnIndex(c2!); col++)
-        cells.add(`${columnLetters(col)}${row}`);
-  }
-  return cells;
-}
+/** Stale or edited cells, per sheet and column as sorted row numbers. */
+class StaleCells {
+  private readonly columns = new Map<string, Map<number, number[]>>();
 
-function withoutResult(cell: string): string {
-  return cell.replace(/<v\s*\/>|<v>[\s\S]*?<\/v>/, "").replace(/\s+t="(?:str|b|e|n)"/, "");
-}
+  constructor(private readonly regions: readonly CellRect[]) {}
 
-/** Drop every stored result of one sheet and collect what can be computed again. */
-function readSheet(part: string, sheetXml: string): SheetFormulas {
-  const spills = arraySpills(sheetXml);
-  const values: Values = new Map();
-  const pending: PendingFormula[] = [];
-  const xml = sheetXml.replace(CELL_RE, (cell) => {
-    const ref = /^<c\b[^>]*?\br="([A-Z]+\d+)"/.exec(cell)?.[1] ?? "";
-    const formula = /<f\b([^>]*?)(?:\/>|>([\s\S]*?)<\/f>)/.exec(cell);
-    if (formula || spills.has(ref)) {
-      values.set(ref, null);
-      if (ref && formula?.[2] && !/\bt="array"/.test(formula[1]!))
-        pending.push({ ref, text: unescapeXml(formula[2]) });
-      return withoutResult(cell);
+  add(rect: CellRect): void {
+    const sheet = this.columns.get(rect.sheet) ?? new Map<number, number[]>();
+    this.columns.set(rect.sheet, sheet);
+    for (let col = rect.c1; col <= rect.c2; col++) {
+      const rows = sheet.get(col) ?? [];
+      sheet.set(col, rows);
+      for (let row = rect.r1; row <= rect.r2; row++) rows.splice(lowerBound(rows, row), 0, row);
     }
+  }
+
+  hits(rect: CellRect): boolean {
+    const moved = this.regions.some(
+      (r) =>
+        r.sheet === rect.sheet &&
+        r.r1 <= rect.r2 &&
+        rect.r1 <= r.r2 &&
+        r.c1 <= rect.c2 &&
+        rect.c1 <= r.c2
+    );
+    if (moved) return true;
+    for (const [col, rows] of this.columns.get(rect.sheet) ?? []) {
+      if (col < rect.c1 || col > rect.c2) continue;
+      const row = rows[lowerBound(rows, rect.r1)];
+      if (row !== undefined && row <= rect.r2) return true;
+    }
+    return false;
+  }
+}
+
+function lowerBound(rows: readonly number[], row: number): number {
+  let lo = 0;
+  let hi = rows.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (rows[mid]! < row) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+function attribute(tag: string, name: string): string | undefined {
+  return new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
+}
+
+function cellRef(cell: string): string {
+  return /^<c\b[^>]*?\br="([A-Z]+\d+)"/.exec(cell)?.[1] ?? "";
+}
+
+function formulaTag(cell: string): { tag: string; body: string } | null {
+  const m = /<f\b([^>]*?)(?:\/>|>([\s\S]*?)<\/f>)/.exec(cell);
+  return m ? { tag: m[1]!, body: unescapeXml(m[2] ?? "") } : null;
+}
+
+/** The formulas of one sheet, each with what it reads. */
+function readFormulas(name: string, xml: string, scope: FormulaScope): Formula[] {
+  const sheet = name.toLowerCase();
+  const shared = new Map<string, { text: string; row: number; col: number }>();
+  const formulas: Formula[] = [];
+  for (const [cell] of xml.matchAll(CELL_RE)) {
+    const found = formulaTag(cell);
+    const ref = cellRef(cell);
+    const at = found && referenceBounds(ref);
+    if (!found || !at) continue;
+    const type = attribute(found.tag, "t");
+    const si = attribute(found.tag, "si");
+    let text: string | undefined = found.body || undefined;
+    if (type === "shared" && si !== undefined) {
+      if (text) shared.set(si, { text, row: at.r1, col: at.c1 });
+      const master = shared.get(si);
+      if (!text && master)
+        text = translateFormula(master.text, at.r1 - master.row, at.c1 - master.col);
+    }
+    const range = type === "array" ? referenceBounds(attribute(found.tag, "ref") ?? "") : null;
+    const single = type !== "array" && type !== "dataTable";
+    const inputs = text && type !== "dataTable" ? formulaInputs(text, name, scope) : null;
+    const output = { sheet, ...(range ?? at) };
+    formulas.push({
+      sheet,
+      ref,
+      output,
+      ...(single && text ? { text } : {}),
+      inputs,
+      stale: false
+    });
+  }
+  return formulas;
+}
+
+/** Mark every formula that was written, reads an edited cell or a stale result, or cannot tell. */
+function markStale(formulas: readonly Formula[], change: WorkbookChange): void {
+  const stale = new StaleCells(change.regions?.map(lowerCased) ?? []);
+  const written = new Set<string>();
+  for (const { sheet, ref } of change.cells ?? []) {
+    const bounds = referenceBounds(ref);
+    if (!bounds) continue;
+    stale.add({ sheet: sheet.toLowerCase(), ...bounds });
+    written.add(`${sheet.toLowerCase()}!${ref}`);
+  }
+  const mark = (formula: Formula): void => {
+    formula.stale = true;
+    stale.add(formula.output);
+  };
+  for (const formula of formulas)
+    if (!formula.inputs || written.has(`${formula.sheet}!${formula.ref}`)) mark(formula);
+  // Alternate the direction, so chains that run upwards settle as fast as those that run down.
+  const order = [...formulas];
+  for (let found = true; found; order.reverse()) {
+    found = false;
+    for (const formula of order) {
+      if (formula.stale || !formula.inputs!.some((rect) => stale.hits(rect))) continue;
+      mark(formula);
+      found = true;
+    }
+  }
+}
+
+function lowerCased(rect: CellRect): CellRect {
+  return { ...rect, sheet: rect.sheet.toLowerCase() };
+}
+
+/** Remove the stored results of stale formulas, the spilled cells of array formulas included. */
+function withoutStaleResults(xml: string, formulas: readonly Formula[]): string {
+  const stale = formulas.filter((formula) => formula.stale);
+  const cells = new Set(stale.map((formula) => formula.ref));
+  for (const { output } of stale) {
+    if (output.r1 === output.r2 && output.c1 === output.c2) continue;
+    for (let row = output.r1; row <= output.r2; row++)
+      for (let col = output.c1; col <= output.c2; col++) cells.add(`${columnLetters(col)}${row}`);
+  }
+  return xml.replace(CELL_RE, (cell) =>
+    cells.has(cellRef(cell))
+      ? cell.replace(/<v\s*\/>|<v>[\s\S]*?<\/v>/, "").replace(/\s+t="(?:str|b|e|n)"/, "")
+      : cell
+  );
+}
+
+/** A number, or `null` for a cell whose value is not known here. A blank or text cell has no entry. */
+type Values = Map<string, number | null>;
+
+function sheetValues(sheet: Sheet): Values {
+  const values: Values = new Map();
+  for (const [cell] of sheet.xml.matchAll(CELL_RE)) {
     const type = /^<c\b[^>]*?\bt="([^"]+)"/.exec(cell)?.[1] ?? "n";
     const stored = /<v>([^<]*)<\/v>/.exec(cell)?.[1];
-    if (type === "e") values.set(ref, null);
-    else if (type === "n" && stored) values.set(ref, Number(stored));
-    return cell;
-  });
-  return { part, xml, values, pending };
+    if (type === "e" || (!stored && /<f\b/.test(cell))) values.set(cellRef(cell), null);
+    else if (type === "n" && stored) values.set(cellRef(cell), Number(stored));
+  }
+  // A spilled cell of a stale array formula has lost its value without carrying a formula.
+  for (const { stale, output } of sheet.formulas) {
+    if (!stale) continue;
+    for (let row = output.r1; row <= output.r2; row++)
+      for (let col = output.c1; col <= output.c2; col++)
+        values.set(`${columnLetters(col)}${row}`, null);
+  }
+  return values;
 }
 
 /** One formula against the sheet's current values; undefined when any input is unknown. */
@@ -103,19 +238,22 @@ function evaluate(text: string, values: Values, budget: { reads: number }): numb
   return unknown ? undefined : result;
 }
 
-/** Compute in passes, so a formula that reads a later one gets its turn. */
-function recalculate(sheet: SheetFormulas, budget: { reads: number }): Map<string, number> {
+/** Compute the stale formulas in passes, so one that reads a later one gets its turn. */
+function recalculate(sheet: Sheet, budget: { reads: number }): Map<string, number> {
   const results = new Map<string, number>();
-  let pending = sheet.pending;
+  let pending = sheet.formulas.filter((formula) => formula.stale && formula.text);
+  if (!pending.length) return results;
+  const values = sheetValues(sheet);
   let progressed = true;
   while (progressed && pending.length && budget.reads > 0) {
-    const open: PendingFormula[] = [];
+    const open: Formula[] = [];
     for (const formula of pending) {
-      const result = evaluate(formula.text, sheet.values, budget);
+      // Past the budget the rest stays uncached: a long range is read to its end before it reports.
+      const result = budget.reads > 0 ? evaluate(formula.text!, values, budget) : undefined;
       if (result === undefined) open.push(formula);
       else {
         results.set(formula.ref, result);
-        sheet.values.set(formula.ref, result);
+        values.set(formula.ref, result);
       }
     }
     progressed = open.length < pending.length;
@@ -128,29 +266,65 @@ function withResults(xml: string, results: Map<string, number>): string {
   return xml.replace(CELL_RE, (cell) => {
     const ref = /^<c\b[^>]*?\br="([A-Z]+\d+)"/.exec(cell)?.[1];
     const result = ref === undefined ? undefined : results.get(ref);
-    return result === undefined ? cell : cell.replace(/<\/f>/, `</f><v>${result}</v>`);
+    // A shared follower's `<f/>` is self-closing.
+    return result === undefined
+      ? cell
+      : cell.replace(/<f\b[^>]*\/>|<\/f>/, (end) => `${end}<v>${result}</v>`);
   });
 }
 
+/** Defined names of the workbook; a sheet-local one wins over the global one. */
+function definedNames(
+  workbook: string,
+  sheets: ReadonlyArray<{ name: string }>
+): FormulaScope["definedName"] {
+  const names = new Map<string, string>();
+  for (const [, tag, body] of workbook.matchAll(
+    /<definedName\b([^>]*)>([\s\S]*?)<\/definedName>/g
+  )) {
+    const local = attribute(tag!, "localSheetId");
+    const sheet = local === undefined ? "" : sheets[Number(local)]?.name.toLowerCase();
+    names.set(`${sheet}!${attribute(tag!, "name")?.toLowerCase()}`, unescapeXml(body!));
+  }
+  return (name, sheet) =>
+    names.get(`${sheet.toLowerCase()}!${name.toLowerCase()}`) ??
+    names.get(`!${name.toLowerCase()}`);
+}
+
 /**
- * Bring every stored formula result in line with the edited workbook. Returns
- * the computed results per sheet part; a workbook without formulas is left as it is.
+ * Bring the stored formula results in line with an edit. Returns the computed
+ * results per sheet part.
  */
 export function refreshFormulaResults(
   pkg: OoxmlPackage,
-  sheetParts: readonly string[]
+  sheets: ReadonlyArray<{ name: string; part: string }>,
+  change: WorkbookChange
 ): Map<string, Map<string, number>> {
+  const scope: FormulaScope = {
+    sheets: new Set(sheets.map((sheet) => sheet.name.toLowerCase())),
+    definedName: definedNames(pkg.text(WORKBOOK) ?? "", sheets)
+  };
+  const read: Sheet[] = sheets.flatMap(({ name, part }) => {
+    const xml = pkg.text(part);
+    return xml && /<f\b/.test(xml)
+      ? [{ name, part, xml, formulas: readFormulas(name, xml, scope) }]
+      : [];
+  });
+  markStale(
+    read.flatMap((sheet) => sheet.formulas),
+    change
+  );
   const computed = new Map<string, Map<string, number>>();
   const budget = { reads: MAX_CELL_READS };
-  for (const part of sheetParts) {
-    const original = pkg.text(part);
-    if (!original || !/<f\b/.test(original)) continue;
+  for (const sheet of read) {
+    if (!sheet.formulas.some((formula) => formula.stale)) continue;
     markRecalc(pkg);
-    const sheet = readSheet(part, original);
+    const original = sheet.xml;
+    sheet.xml = withoutStaleResults(original, sheet.formulas);
     const results = recalculate(sheet, budget);
     const next = withResults(sheet.xml, results);
-    if (next !== original) pkg.setText(part, next);
-    computed.set(part, results);
+    if (next !== original) pkg.setText(sheet.part, next);
+    computed.set(sheet.part, results);
   }
   return computed;
 }

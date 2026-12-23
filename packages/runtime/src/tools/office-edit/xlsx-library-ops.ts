@@ -13,6 +13,7 @@ import { columnIndex } from "../document/ref.js";
 import { formulaTextCells } from "../office-table-normalize.js";
 import { OoxmlPackage } from "./ooxml-package.js";
 import type { OpOutcome } from "./docx-ops.js";
+import { MAX_COLUMN, MAX_ROW } from "./xlsx-formula-shift.js";
 import { spliceWithReferences } from "./xlsx-structure-shift.js";
 
 type ExcelJSModule = typeof import("@excel.js/exceljs");
@@ -51,6 +52,23 @@ export const XLSX_LIBRARY_OPS = new Set([
   "copy_style",
   "number_format"
 ]);
+
+/** Where a structural op changes what a reference reads, on the sheet as the op finds it. */
+export function changedRegion(
+  workbook: Workbook,
+  op: XlsxLibraryOp
+): { sheet: Worksheet; r1: number; r2: number; c1: number; c2: number } | null {
+  if (op.op === "rename_sheet" || op.op === "copy_style" || op.op === "number_format") return null;
+  const sheet = sheetOf(workbook, op.op === "add_sheet" ? op.name.slice(0, 31) : op.sheet);
+  if (typeof sheet === "string") return null;
+  const all = { sheet, r1: 1, r2: MAX_ROW, c1: 1, c2: MAX_COLUMN };
+  if (op.op === "add_sheet") return all;
+  // A range that lost cells to a delete may now end one row or column before it.
+  const from = (at: number) => (op.op.startsWith("delete") ? Math.max(1, at - 1) : at);
+  return op.op === "insert_rows" || op.op === "delete_rows"
+    ? { ...all, r1: from(op.at) }
+    : { ...all, c1: from(colNumber(op.at)) };
+}
 
 /**
  * Parts the library rebuilds or omits without losing anything the user made.

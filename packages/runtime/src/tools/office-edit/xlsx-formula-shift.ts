@@ -11,7 +11,16 @@
  */
 
 import { columnIndex, columnLetters } from "../document/ref.js";
-import { MAX_COLUMN } from "./xlsx-ops.js";
+/**
+ * Rows in an Excel worksheet.
+ * @provenance external
+ */
+export const MAX_ROW = 1_048_576;
+/**
+ * Columns in an Excel worksheet.
+ * @provenance external
+ */
+export const MAX_COLUMN = 16_384;
 
 /** One structural edit: `count` rows or columns inserted at, or deleted from, 1-based `at`. */
 export interface StructuralShift {
@@ -139,15 +148,24 @@ export function hasUnshiftedReference(formula: string): boolean {
   return /(?:^|[^\w.'])[\w.]+:[\w.]+!|'[^']*:[^']*'!|\[\d+\]/.test(formula);
 }
 
+/** One reference found in formula text. */
+export interface ReferenceToken {
+  /** The reference without its sheet qualifier: `A1`, `$B$2:C9`, `A:C`, `3:5`. */
+  ref: string;
+  /** The qualifying sheet, or undefined for a reference to the formula's own sheet. */
+  sheet: string | undefined;
+  /** `Jan:Dez!B2` reaches over several sheets; an edit on one of them does not move it. */
+  spanning: boolean;
+}
+
 /**
- * Rewrites the references of `formula` (written on sheet `host`, or on none
- * when it belongs to a defined name) that point into sheet `edited`.
+ * The one scanner over the references of formula text: `rewrite` returns each
+ * reference's new text, or null for `#REF!`. String literals, bracketed
+ * references and names are copied as they are.
  */
-export function shiftFormula(
+export function mapReferences(
   formula: string,
-  host: string | undefined,
-  edited: string,
-  shift: StructuralShift
+  rewrite: (token: ReferenceToken) => string | null
 ): string {
   let out = "";
   let i = 0;
@@ -186,13 +204,61 @@ export function shiftFormula(
       }
       continue;
     }
-    // `Jan:Dez!B2` spans sheets; an edit on one of them does not move it.
-    const target =
-      qualifier && prev === ":" ? undefined : qualifier ? sheetOfQualifier(qualifier) : host;
-    const moved =
-      target !== undefined && sameSheet(target, edited) ? shiftReference(ref, shift) : ref;
+    const moved = rewrite({
+      ref,
+      sheet: qualifier ? sheetOfQualifier(qualifier) : undefined,
+      spanning: qualifier !== null && prev === ":"
+    });
     out += moved === null ? `${qualifier ?? ""}#REF!` : `${qualifier ?? ""}${moved}`;
     i = refStart + ref.length;
   }
   return out;
+}
+
+/**
+ * Rewrites the references of `formula` (written on sheet `host`, or on none
+ * when it belongs to a defined name) that point into sheet `edited`.
+ */
+export function shiftFormula(
+  formula: string,
+  host: string | undefined,
+  edited: string,
+  shift: StructuralShift
+): string {
+  return mapReferences(formula, ({ ref, sheet, spanning }) => {
+    const target = spanning ? undefined : (sheet ?? host);
+    return target !== undefined && sameSheet(target, edited) ? shiftReference(ref, shift) : ref;
+  });
+}
+
+/** A shared formula as it reads `rows` down and `cols` right of the cell that spells it out. */
+export function translateFormula(formula: string, rows: number, cols: number): string {
+  return mapReferences(formula, ({ ref }) => {
+    const points = ref.split(":").map(endpointOf);
+    if (points.some((point) => point === null)) return ref;
+    const moved = (points as Endpoint[]).map((point, i) => {
+      const row = point.row === null || point.rowAbs ? point.row : point.row + rows;
+      const col = point.col === null || point.colAbs ? point.col : point.col + cols;
+      if ((row !== null && (row < 1 || row > MAX_ROW)) || (col !== null && col < 1)) return null;
+      return endpointText({ ...point, row, col }, ref.split(":")[i]!);
+    });
+    return moved.includes(null) ? null : moved.join(":");
+  });
+}
+
+/** 1-based, inclusive cell rectangle of a reference; null when it names no cells. */
+export function referenceBounds(
+  ref: string
+): { r1: number; c1: number; r2: number; c2: number } | null {
+  const [first, second = first] = ref.split(":").map(endpointOf);
+  if (!first || !second) return null;
+  const rows = [first.row ?? 1, second.row ?? MAX_ROW];
+  const cols = [first.col ?? 1, second.col ?? MAX_COLUMN];
+  if (Math.max(...cols) > MAX_COLUMN) return null;
+  return {
+    r1: Math.min(...rows),
+    r2: Math.max(...rows),
+    c1: Math.min(...cols),
+    c2: Math.max(...cols)
+  };
 }

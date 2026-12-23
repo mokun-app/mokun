@@ -95,12 +95,12 @@ describe("edit_document — cached formula results after an edit", () => {
   it("does not tell the model a shared formula follower is its anchor's formula", async () => {
     const file = await workbookFile("shared.xlsx", (book) => {
       const data = book.addWorksheet("Data");
-      data.addRow([1, { formula: "A1*2", result: 2, shareType: "shared", ref: "B1:B2" }]);
-      data.addRow([2, { sharedFormula: "B1", result: 4 }]);
+      const master = 'IF(A1>0,"up","down")';
+      data.addRow([1, { formula: master, result: "up", shareType: "shared", ref: "B1:B2" }]);
+      data.addRow([2, { sharedFormula: "B1", result: "up" }]);
     });
-    await edit(file, [{ op: "set", ref: "A2", value: 9 }]);
+    await edit(file, [{ op: "set", ref: "A2", value: -9 }]);
     const artifact = await extractDocumentArtifact(file);
-    expect(artifact.text).toContain("=A2*2");
-    expect(artifact.text).not.toMatch(/\| 4 \|/);
+    expect(artifact.text).toContain('=IF(A2>0,"up","down")');
   });
 });

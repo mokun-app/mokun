@@ -59,13 +59,14 @@ import { OoxmlPackage } from "./ooxml-package.js";
 import type { PdfEngine } from "./pdf-ops.js";
 import {
   applyXlsxLibraryOp,
+  changedRegion,
   editedCopyPath,
   loadWorkbook,
   xlsxRoundTripRisks,
   XLSX_LIBRARY_OPS,
   type XlsxLibraryOp
 } from "./xlsx-library-ops.js";
-import { refreshFormulaResults } from "./xlsx-formula-cache.js";
+import { markRecalc, refreshFormulaResults } from "./xlsx-formula-cache.js";
 import { xlsxSheets } from "./xlsx-ops.js";
 
 export type { EditableKind, EditDocumentFailure, EditDocumentOutcome };
@@ -112,6 +113,8 @@ interface EditSession {
   outputAbs: string;
   /** The file as opened, for the round-trip preflight. */
   original: Buffer;
+  /** What the preflight found, computed at the first structural write. */
+  risks?: string[];
   notes: string[];
 }
 
@@ -225,29 +228,32 @@ async function flushLibraryPlans(session: EditSession, run: OpRun): Promise<void
   }
   const workbook = await loadWorkbook(session.pkg.toBuffer());
   let applied = 0;
+  const regions: NonNullable<ReturnType<typeof changedRegion>>[] = [];
   for (const item of plans) {
+    const region = changedRegion(workbook, item.op);
     const outcome = applyXlsxLibraryOp(workbook, item.op);
     if (outcome.ok) {
       run.changes.push(outcome.summary);
       run.formulaText.push(...(outcome.formulaText ?? []));
       applied += 1;
+      // A new sheet exists only once its op has run.
+      const changed = region ?? (item.op.op === "add_sheet" && changedRegion(workbook, item.op));
+      if (changed) regions.push(changed);
     } else run.failed.push({ index: item.index, op: item.name, reason: outcome.reason });
   }
   // ExcelJS bytes only for a workbook it actually changed: a no-op round trip would drop charts and styles.
   if (applied === 0) return;
-  // Moved cells leave stored results stale; the library also drops an earlier recalculation flag.
-  const stale =
-    plans.some((item) => !COORDINATE_SAFE_LIBRARY_OPS.has(item.op.op)) ||
-    /fullCalcOnLoad="1"/.test(session.pkg.text("xl/workbook.xml") ?? "");
+  const flagged = /fullCalcOnLoad="1"/.test(session.pkg.text("xl/workbook.xml") ?? "");
   session.pkg = OoxmlPackage.openBytes(new Uint8Array(await workbook.xlsx.writeBuffer()));
   session.libraryWrote = true;
-  if (stale)
-    refreshFormulaResults(
-      session.pkg,
-      xlsxSheets(session.pkg).map((sheet) => sheet.part)
-    );
+  // The library drops an earlier recalculation flag.
+  if (flagged) markRecalc(session.pkg);
+  if (plans.some((item) => !COORDINATE_SAFE_LIBRARY_OPS.has(item.op.op)))
+    refreshFormulaResults(session.pkg, xlsxSheets(session.pkg), {
+      regions: regions.map(({ sheet, ...bounds }) => ({ ...bounds, sheet: sheet.name }))
+    });
   if (session.outputAbs !== session.abs) return;
-  const risks = await xlsxRoundTripRisks(session.original);
+  const risks = (session.risks ??= await xlsxRoundTripRisks(session.original));
   if (!risks.length) return;
   session.outputAbs = editedCopyPath(session.abs, existsSync);
   session.notes.push(

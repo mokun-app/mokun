@@ -17,21 +17,11 @@ import { formulaReferencesCell } from "../xlsx-formula-eval.js";
 import { escapeXml, unescapeXml, type OoxmlPackage } from "./ooxml-package.js";
 import type { OpOutcome } from "./docx-ops.js";
 import { refreshFormulaResults } from "./xlsx-formula-cache.js";
+import { MAX_COLUMN, MAX_ROW } from "./xlsx-formula-shift.js";
 
 const WORKBOOK = "xl/workbook.xml";
 const CALC_CHAIN = "xl/calcChain.xml";
 const ROW_RE = /<row\b[^>]*?(?:\/>|>[\s\S]*?<\/row>)/g;
-/**
- * Rows in an Excel worksheet.
- * @provenance external
- */
-const MAX_ROW = 1_048_576;
-/**
- * Columns in an Excel worksheet.
- * @provenance external
- */
-export const MAX_COLUMN = 16_384;
-
 export type XlsxCellInput = string | number | boolean | null;
 
 export interface SheetRef {
@@ -394,19 +384,13 @@ export function xlsxSetCells(
   }
   pkg.setText(sheet.part, rows.toString());
   if (formulaCleared) dropCalcChain(pkg);
-  const results = refreshFormulas(pkg).get(sheet.part);
+  const cells = changed.map(({ ref }) => ({ sheet: sheet.name, ref }));
+  const results = refreshFormulaResults(pkg, xlsxSheets(pkg), { cells }).get(sheet.part);
   const lines = changed.map(({ ref, line, formula }) => {
     const result = formula === undefined ? undefined : results?.get(ref);
     return result === undefined ? line : `${line} (= ${result})`;
   });
   return { ok: true, summary: lines.join("; "), formulaText };
-}
-
-function refreshFormulas(pkg: OoxmlPackage): Map<string, Map<string, number>> {
-  return refreshFormulaResults(
-    pkg,
-    xlsxSheets(pkg).map((sheet) => sheet.part)
-  );
 }
 
 /**
@@ -479,7 +463,8 @@ export function xlsxAppendRows(
     }
   );
   pkg.setText(sheet.part, next);
-  refreshFormulas(pkg);
+  const appended = { sheet: sheet.name, r1: last + 1, r2: endRow, c1: 1, c2: width };
+  refreshFormulaResults(pkg, xlsxSheets(pkg), { regions: [appended] });
   return {
     ok: true,
     summary: `${sheet.name}: appended ${rows.length} row(s) at rows ${last + 1}–${endRow}`,
