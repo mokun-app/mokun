@@ -133,18 +133,20 @@ export function AllowedCommandsSettings({
   const mutate = async (
     operation: (prefixes: string[]) => Promise<{ success: boolean; reason?: string }>,
     prefixes: string[]
-  ): Promise<void> => {
+  ): Promise<boolean> => {
     setBusy(true);
     setError(null);
     try {
       const result = await operation(prefixes);
       if (!result.success) {
         setError(result.reason ?? uiText("settings.allowedCommands.updateFailed"));
-        return;
+        return false;
       }
       setCommands(await load());
+      return true;
     } catch (err) {
       setError(unknownErrorMessage(err));
+      return false;
     } finally {
       setBusy(false);
     }
@@ -153,8 +155,8 @@ export function AllowedCommandsSettings({
   const add = async (): Promise<void> => {
     const prefixes = parsePrefixes(draft);
     if (prefixes.length === 0) return;
-    await mutate(actions.add, prefixes);
-    setDraft("");
+    // What was not added stays in the field to be fixed or retried.
+    if (await mutate(actions.add, prefixes)) setDraft("");
   };
 
   return (

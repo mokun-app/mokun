@@ -36,6 +36,7 @@ describe("AllowedCommandsSettings", () => {
     fireEvent.change(screen.getByLabelText("Add allowed command"), { target: { value: "rm" } });
     fireEvent.click(screen.getByText("Add"));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("blocked"));
+    expect((screen.getByLabelText("Add allowed command") as HTMLInputElement).value).toBe("rm");
   });
 
   it("keeps a long command on one truncated line with the full text as tooltip", async () => {
