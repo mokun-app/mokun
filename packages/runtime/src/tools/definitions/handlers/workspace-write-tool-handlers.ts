@@ -80,34 +80,55 @@ function attachPathRedirect(
   return redirect ? { ...result, path_redirected: redirect } : result;
 }
 
+type ReplaceEdit = { path?: string; oldText: string; newText: string; replaceAll?: boolean };
+
+/** An entry naming no text on either side is a forced-open slot, not an edit. */
+function isStubEntry(entry: unknown): boolean {
+  if (entry === null || entry === undefined) return true;
+  if (typeof entry !== "object") return entry === "";
+  const { old_string: oldText, new_string: newText } = entry as Record<string, unknown>;
+  return !oldText && !newText;
+}
+
 /**
  * Normalize `workspace_replace.edits`. Accepts an array, a JSON-stringified
- * array, or a single edit object (models omit the wrapping `[]`). Entries
- * missing either side are dropped rather than silently applied as an empty
- * replacement. Key aliases go through the shared edit-arg plane.
+ * array, or a single edit object (models omit the wrapping `[]`). An entry that
+ * names text but no usable pair is listed in `invalid`, never dropped: the
+ * batch is one transaction. Key aliases go through the shared edit-arg plane.
  */
-function parseReplaceEdits(
-  value: unknown
-): Array<{ path?: string; oldText: string; newText: string; replaceAll?: boolean }> {
+function parseReplaceEdits(value: unknown): { edits: ReplaceEdit[]; invalid: number[] } {
   let entries = coerceJsonArray(value);
   if (entries.length === 0 && value && typeof value === "object" && !Array.isArray(value)) {
     entries = [value];
   }
-  return entries.flatMap((entry) => {
-    if (!entry || typeof entry !== "object") return [];
-    const row = entry as Record<string, unknown>;
+  const edits: ReplaceEdit[] = [];
+  const invalid: number[] = [];
+  entries.forEach((entry, index) => {
+    const row = (entry && typeof entry === "object" ? entry : {}) as Record<string, unknown>;
     const pair = replacePairOf(row);
-    if (!pair) return [];
+    if (!pair) {
+      if (!isStubEntry(entry)) invalid.push(index);
+      return;
+    }
     const replaceAll =
       row.replace_all === true || row.replaceAll === true || row.replace_all === "true";
     const editPath = typeof row.path === "string" && row.path.trim() ? row.path.trim() : undefined;
-    return [
-      {
-        ...pair,
-        ...(editPath ? { path: editPath } : {}),
-        ...(replaceAll ? { replaceAll: true } : {})
-      }
-    ];
+    edits.push({
+      ...pair,
+      ...(editPath ? { path: editPath } : {}),
+      ...(replaceAll ? { replaceAll: true } : {})
+    });
+  });
+  return { edits, invalid };
+}
+
+/** Refuse a batch holding an entry that cannot be applied. */
+function unusableEntriesError(invalid: number[], applicable: number): string {
+  return JSON.stringify({
+    success: false,
+    error: `${invalid.map((index) => `edits[${index}]`).join(", ")} lacks a non-empty old_string with a new_string, so nothing was written. Fix or remove it and send the whole call again.`,
+    edits_requested: applicable + invalid.length,
+    edits_applied: 0
   });
 }
 
@@ -252,7 +273,7 @@ async function replaceInFiles(
   const rawPath = typeof args.path === "string" ? args.path.trim() : "";
   const classicKeys = [
     ...(rawPath ? ["path"] : []),
-    ...(parseReplaceEdits(args.edits).length > 0 ? ["edits"] : []),
+    ...(parseReplaceEdits(args.edits).edits.length > 0 ? ["edits"] : []),
     ...(replacePairOf(args) !== undefined ? ["old_string", "new_string"] : []),
     ...(args.replace_all === true ? ["replace_all"] : [])
   ];
@@ -268,7 +289,7 @@ async function replaceInFiles(
     });
   }
   if (patch) return applyPatchCall(patch, deps, writeTools);
-  const batch = parseReplaceEdits(args.edits);
+  const { edits: batch, invalid } = parseReplaceEdits(args.edits);
   if (replaceEditsArgIsMalformed(args.edits, batch.length) && !replacePairOf(args)) {
     return JSON.stringify({
       success: false,
@@ -279,6 +300,7 @@ async function replaceInFiles(
     });
   }
   if (batch.length > 0) {
+    if (invalid.length > 0) return unusableEntriesError(invalid, batch.length);
     const grouped = groupReplaceEditsByPath(rawPath, batch);
     if (!grouped.ok) {
       return JSON.stringify({

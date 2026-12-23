@@ -765,3 +765,41 @@ describe("workspace_replace conflicting shapes", () => {
     }
   );
 });
+
+describe("workspace_replace with an unreadable entry among good ones", () => {
+  it("writes nothing and names the entry", async () => {
+    const root = await workspaceWith("const a = 1;\nconst b = 2;\n");
+
+    const raw = await handleWorkspaceWriteTool(
+      "workspace_replace",
+      {
+        path: "app.ts",
+        edits: [
+          { old_string: "const a = 1;", new_string: "const a = 10;" },
+          { old_string: "", new_string: "const c = 3;" }
+        ]
+      },
+      { workspaceRoot: root }
+    );
+
+    const out = JSON.parse(raw!);
+    expect(out).toMatchObject({ success: false, edits_requested: 2, edits_applied: 0 });
+    expect(out.error).toContain("edits[1]");
+    expect(await readFile(path.join(root, "app.ts"), "utf8")).toBe("const a = 1;\nconst b = 2;\n");
+  });
+
+  it("ignores an empty placeholder entry", async () => {
+    const root = await workspaceWith("const a = 1;\n");
+
+    const raw = await handleWorkspaceWriteTool(
+      "workspace_replace",
+      {
+        path: "app.ts",
+        edits: [{ old_string: "const a = 1;", new_string: "const a = 10;" }, {}]
+      },
+      { workspaceRoot: root }
+    );
+
+    expect(JSON.parse(raw!)).toMatchObject({ success: true, edits_applied: 1 });
+  });
+});
