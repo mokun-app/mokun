@@ -6,7 +6,18 @@
  * over a database a peer has open corrupts it.
  */
 import { randomUUID } from "node:crypto";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
+import {
+  chmodSync,
+  closeSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readSync,
+  renameSync,
+  rmSync,
+  statSync
+} from "node:fs";
 import path from "node:path";
 import { DatabaseSync, backup, type SQLInputValue, type StatementSync } from "node:sqlite";
 import { fsyncDirSync } from "./atomic-write.js";
@@ -27,6 +38,27 @@ export function rowsOf<Row>(statement: StatementSync, ...params: SQLInputValue[]
 
 /** How long a SQLite writer waits for another connection's transaction. */
 export const SQLITE_BUSY_TIMEOUT_MS = 5000;
+
+/** The first bytes of every SQLite 3 database. @provenance external */
+const SQLITE_HEADER = Buffer.from("SQLite format 3\u0000", "latin1");
+
+/** Whether the file at `file` is a SQLite database, by its header; false when it cannot be read. */
+export function isSqliteFile(file: string): boolean {
+  let fd: number | undefined;
+  try {
+    if (!statSync(file).isFile()) return false;
+    fd = openSync(file, "r");
+    const header = Buffer.alloc(SQLITE_HEADER.length);
+    return (
+      readSync(fd, header, 0, header.length, 0) === header.length && header.equals(SQLITE_HEADER)
+    );
+  } catch (error) {
+    noteSuppressedError("sqlite-file.isSqliteFile", error, "probe");
+    return false;
+  } finally {
+    if (fd !== undefined) closeSync(fd);
+  }
+}
 
 /** A consistent single-file snapshot of the open database `db` (`VACUUM INTO`). */
 export function snapshotInto(db: DatabaseSync, destFile: string): void {

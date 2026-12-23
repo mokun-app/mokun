@@ -27,7 +27,8 @@ import path from "node:path";
 import { isPathInside } from "@mokun/core";
 
 import { snapshotSessionDb } from "../agent/session-db-transfer.js";
-import { snapshotSqliteFile } from "../utils/sqlite-file.js";
+import { isSqliteFile, snapshotSqliteFile } from "../utils/sqlite-file.js";
+import { databaseOfSidecar, stageDatabase } from "./backup-databases.js";
 import {
   assertUsablePassword,
   decryptBackupFile,
@@ -138,17 +139,36 @@ async function stageExportTree(
     const relativePosix = path.relative(configDir, abs).split(path.sep).join("/");
     if (shouldSkipBackupExport(relativePosix, options)) continue;
     if (!isPathInside(configDir, abs)) continue;
+    const database = databaseOfSidecar(abs);
+    if (database !== null && isSqliteFile(database)) continue;
     const dest = path.join(stagingDir, ...relativePosix.split("/"));
     await mkdir(path.dirname(dest), { recursive: true });
-    if (relativePosix.endsWith(".json") || relativePosix.endsWith(".jsonl")) {
-      const text = await readFile(abs, "utf8");
-      await writeFile(dest, redactBackupFileText(relativePosix, text, level), "utf8");
-    } else {
-      await copyFile(abs, dest);
+    try {
+      await stageExportFile(abs, dest, relativePosix, level);
+      fileCount += 1;
+    } catch (error) {
+      // The app keeps running: temp files and journals come and go under the export.
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      noteSuppressedError("mokun-backup.stageExportTree.vanished", error, "best-effort");
     }
-    fileCount += 1;
   }
   return fileCount;
+}
+
+async function stageExportFile(
+  source: string,
+  dest: string,
+  relativePosix: string,
+  level: BackupRedaction
+): Promise<void> {
+  if (relativePosix.endsWith(".json") || relativePosix.endsWith(".jsonl")) {
+    const text = await readFile(source, "utf8");
+    await writeFile(dest, redactBackupFileText(relativePosix, text, level), "utf8");
+  } else if (isSqliteFile(source)) {
+    await stageDatabase(source, dest);
+  } else {
+    await copyFile(source, dest);
+  }
 }
 
 async function checksumsOf(stagingDir: string): Promise<Record<string, BackupFileEntry>> {

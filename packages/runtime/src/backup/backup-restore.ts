@@ -31,7 +31,8 @@ import {
   storedSessionIdsIn
 } from "../agent/session-db-transfer.js";
 import { MemoryStore } from "../memory/memory-store.js";
-import { replaceSqliteContents, snapshotSqliteFile } from "../utils/sqlite-file.js";
+import { mergeMemoryDatabase } from "../memory/memory-store-merge.js";
+import { isSqliteFile, replaceSqliteContents, snapshotSqliteFile } from "../utils/sqlite-file.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
 import {
@@ -41,6 +42,7 @@ import {
   isConsentConfigPath,
   isDecisionRecordPath,
   isDerivedSessionPageIndexPath,
+  isKnowledgeIndexPath,
   isMemoryDbAsideFile,
   isMemoryDbFile,
   isSecretBackupPath,
@@ -48,6 +50,8 @@ import {
   isUnsafeZipEntry,
   type MokunBackupManifest
 } from "./backup-include.js";
+import { SQLITE_SIDECAR_SUFFIXES, foldStagedSidecars } from "./backup-databases.js";
+import { PROJECT_INDEX_BACKUP_PATH, mergeProjectIndex } from "./backup-project-index.js";
 import {
   PROJECT_STATE_DIR,
   isDirectory,
@@ -72,7 +76,7 @@ export interface RestoreOutcome {
   projectStateFiles: number;
   /** Project folders named by the archive that this machine did not know; their workplans stay out. */
   skippedProjectRoots: string[];
-  /** What happened to the archive's memory database; merge never overwrites a local one. */
+  /** What happened to the archive's memory database; merge only adds what the local one lacks. */
   memoryDb: "restored" | "kept-local" | "not-in-archive";
   /** Consent-relevant configuration (servers, permission rules, allowlists) the archive wrote. */
   restoredConsentConfig: string[];
@@ -88,8 +92,11 @@ export class RestoreInterrupted extends Error {}
 
 interface RestoreJournal {
   state: "applying" | "done";
-  /** `undo` names the moved-away original under `files/`; null when there was none. */
-  files: Array<{ dest: string; undo: string | null }>;
+  /**
+   * `undo` names the original kept under `files/`; null when there was none.
+   * A `database` original is a snapshot, put back through SQLite's locking.
+   */
+  files: Array<{ dest: string; undo: string | null; database?: boolean }>;
   sessionsSnapshot: boolean;
   sessionsTouched: boolean;
   memory: { existed: boolean; aside: string | null } | null;
@@ -143,7 +150,13 @@ export function journalFromJson(raw: unknown): RestoreJournal | null {
     state: raw.state === "done" ? "done" : "applying",
     files: raw.files.flatMap((entry: unknown) =>
       isRecord(entry) && typeof entry.dest === "string"
-        ? [{ dest: entry.dest, undo: typeof entry.undo === "string" ? entry.undo : null }]
+        ? [
+            {
+              dest: entry.dest,
+              undo: typeof entry.undo === "string" ? entry.undo : null,
+              ...(entry.database === true ? { database: true } : {})
+            }
+          ]
         : []
     ),
     sessionsSnapshot: raw.sessionsSnapshot === true,
@@ -174,6 +187,10 @@ async function rollbackFromJournal(configDir: string, journal: RestoreJournal): 
     const kept = path.join(undoDir, "files", entry.undo);
     // A missing copy means the original never left its place.
     if (!(await exists(kept))) continue;
+    if (entry.database) {
+      await replaceSqliteContents(kept, entry.dest);
+      continue;
+    }
     await rm(entry.dest, { recursive: true, force: true });
     await moveFile(kept, entry.dest);
   }
@@ -227,6 +244,7 @@ function isNeverRestoredPath(relativePosix: string): boolean {
     isSessionDbFile(relativePosix) ||
     isMemoryDbFile(relativePosix) ||
     isMemoryDbAsideFile(relativePosix) ||
+    isKnowledgeIndexPath(relativePosix) ||
     isUnsafeZipEntry(relativePosix)
   );
 }
@@ -288,16 +306,46 @@ class Applier {
     }
     await mkdir(path.dirname(dest), { recursive: true });
     await assertInside(base, dest, relativePosix);
+    const staged = path.join(this.stageDir, ...relativePosix.split("/"));
+    if (isSqliteFile(staged)) {
+      if (isSqliteFile(dest) && (await this.replaceDatabase(staged, dest))) {
+        await this.onStep?.(`file:${relativePosix}`);
+        return;
+      }
+      // A journal left beside the destination would be replayed into the new file.
+      for (const suffix of SQLITE_SIDECAR_SUFFIXES) await this.setAside(`${dest}${suffix}`);
+    }
     const had = await exists(dest);
     const undo = had ? String(this.journal.files.length) : null;
     this.journal.files.push({ dest, undo });
     await this.save(`journal:${relativePosix}`);
     if (undo !== null) await moveFile(dest, path.join(this.undoDir, "files", undo));
-    await moveFile(path.join(this.stageDir, ...relativePosix.split("/")), dest);
+    await moveFile(staged, dest);
     await this.onStep?.(`file:${relativePosix}`);
   }
 
-  /** Move a folder of the data folder to the undo folder (a replace restore's old content). */
+  /**
+   * Swap a live database's contents, which peers holding it open see as a
+   * commit; false when the local one is too broken to snapshot for the undo.
+   */
+  private async replaceDatabase(staged: string, dest: string): Promise<boolean> {
+    const undo = String(this.journal.files.length);
+    const kept = path.join(this.undoDir, "files", undo);
+    try {
+      snapshotSqliteFile(dest, `${kept}.partial`);
+    } catch (error) {
+      noteSuppressedError("backup-restore.replaceDatabase", error, "best-effort");
+      await rm(`${kept}.partial`, { force: true });
+      return false;
+    }
+    await rename(`${kept}.partial`, kept);
+    this.journal.files.push({ dest, undo, database: true });
+    await this.save("journal:database");
+    await replaceSqliteContents(staged, dest);
+    return true;
+  }
+
+  /** Move a file or folder of the data folder to the undo folder (a replace restore's old content). */
   async setAside(dest: string): Promise<void> {
     if (!(await exists(dest))) return;
     const undo = String(this.journal.files.length);
@@ -308,13 +356,15 @@ class Applier {
   }
 }
 
-/** The memory database: merge keeps a local one; replace keeps the old one aside, newest only. */
+/**
+ * The memory database: merge adds what the local one lacks, replace swaps the
+ * contents. Either keeps the old database aside, newest only.
+ */
 async function restoreMemoryDb(applier: Applier): Promise<"restored" | "kept-local"> {
   const { configDir, mode, journal } = applier;
   const dest = path.join(configDir, MEMORY_DB_BACKUP_PATH);
   const snapshot = path.join(applier.stageDir, MEMORY_DB_BACKUP_PATH);
   const hasLocal = await exists(dest);
-  if (hasLocal && mode === "merge") return "kept-local";
   // The staged snapshot is ours alone: bring it to the current schema first,
   // because the swap lands under stores that already run on `dest`.
   new MemoryStore({ dbPath: snapshot }).close();
@@ -322,14 +372,40 @@ async function restoreMemoryDb(applier: Applier): Promise<"restored" | "kept-loc
   journal.memory = { existed: hasLocal, aside };
   await applier.save("journal:memory");
   if (aside) snapshotSqliteFile(dest, path.join(configDir, aside));
-  await replaceSqliteContents(snapshot, dest);
+  let outcome: "restored" | "kept-local" = "restored";
+  if (hasLocal && mode === "merge") {
+    if (!mergeMemoryDatabase(dest, snapshot)) outcome = "kept-local";
+  } else {
+    await replaceSqliteContents(snapshot, dest);
+  }
   if (aside) {
     for (const name of await readdir(configDir)) {
       if (name !== aside && isMemoryDbAsideFile(name)) await rm(path.join(configDir, name));
     }
   }
   await applier.onStep?.("memory");
-  return "restored";
+  return outcome;
+}
+
+/** Merge only: the archive's projects join a local index. Replace places the file like any other. */
+async function mergeStagedProjectIndex(
+  applier: Applier,
+  archived: string[]
+): Promise<{ merged: boolean; grants: boolean }> {
+  const unchanged = { merged: false, grants: false };
+  const dest = path.join(applier.configDir, ...PROJECT_INDEX_BACKUP_PATH.split("/"));
+  if (applier.mode !== "merge" || !archived.includes(PROJECT_INDEX_BACKUP_PATH)) return unchanged;
+  if (!(await exists(dest))) return unchanged;
+  const staged = path.join(applier.stageDir, ...PROJECT_INDEX_BACKUP_PATH.split("/"));
+  const merge = mergeProjectIndex(
+    await readFile(dest, "utf8"),
+    await readFile(staged, "utf8"),
+    applier.configDir
+  );
+  if (!merge) return unchanged;
+  await writeFile(staged, merge.text, "utf8");
+  await applier.place(PROJECT_INDEX_BACKUP_PATH, dest, applier.configDir);
+  return { merged: true, grants: merge.grants };
 }
 
 async function restoreSessions(
@@ -491,7 +567,7 @@ export interface ApplyRestoreInput {
 export async function applyRestore(input: ApplyRestoreInput): Promise<RestoreOutcome> {
   const { configDir, stageDir, mode } = input;
   const applier = new Applier(configDir, stageDir, mode, input.onStep);
-  const archived = await listStaged(stageDir);
+  const archived = await foldStagedSidecars(stageDir, configDir, await listStaged(stageDir));
   await rm(applier.undoDir, { recursive: true, force: true });
   await mkdir(path.join(applier.undoDir, "files"), { recursive: true });
   await applier.save("start");
@@ -510,13 +586,18 @@ export async function applyRestore(input: ApplyRestoreInput): Promise<RestoreOut
     let memoryDb: RestoreOutcome["memoryDb"] = "not-in-archive";
     if (archived.includes(MEMORY_DB_BACKUP_PATH)) memoryDb = await restoreMemoryDb(applier);
     const knownRoots = knownWorkspaceRoots(sessionsDir);
+    const index = await mergeStagedProjectIndex(applier, archived);
     const sessions = await restoreSessions(applier, archived, localIds);
     const projectState = await restoreProjectState(applier, archived, input.manifest, knownRoots);
     applier.journal.state = "done";
     await applier.save("done");
     return {
       ...sessions,
-      copiedFiles: sessions.copiedFiles + (memoryDb === "restored" ? 1 : 0),
+      copiedFiles: sessions.copiedFiles + (memoryDb === "restored" ? 1 : 0) + Number(index.merged),
+      restoredConsentConfig: [
+        ...sessions.restoredConsentConfig,
+        ...(index.grants ? [PROJECT_INDEX_BACKUP_PATH] : [])
+      ],
       projectStateFiles: projectState.written,
       skippedProjectRoots: projectState.skippedRoots,
       memoryDb,

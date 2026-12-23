@@ -167,6 +167,11 @@ export function isMemoryDbAsideFile(relativePosix: string): boolean {
   return MEMORY_DB_ASIDE.test(toPosixRelative(relativePosix));
 }
 
+/** A workspace's knowledge index and its copies: derived from the sources, rebuilt on demand. */
+export function isKnowledgeIndexPath(relativePosix: string): boolean {
+  return path.posix.basename(toPosixRelative(relativePosix)).startsWith("project-knowledge.db");
+}
+
 /** Bulky trees skipped on export unless the user opts in. */
 export function isBulkyBackupPath(
   relativePosix: string,
@@ -193,6 +198,7 @@ export function shouldSkipBackupExport(
   // transcript bodies; restore rebuilds them from the authoritative file.
   if (isDerivedSessionPageIndexPath(posix)) return true;
   if (isSessionDbFile(posix) || isMemoryDbFile(posix) || isMemoryDbAsideFile(posix)) return true;
+  if (isKnowledgeIndexPath(posix)) return true;
   return isBulkyBackupPath(relativePosix, options);
 }
 

@@ -108,18 +108,18 @@ describe("memory database in a backup", () => {
     expect(topics(live)).toEqual(["from-backup"]);
   });
 
-  it("merge keeps a local database and creates a missing one, and says which", async () => {
+  it("merge adds to a local database and creates a missing one", async () => {
     const zip = await backupWithMemories(["from-backup"]);
     const withLocal = await makeTempDir("mokun-memory-dst-");
     const local = openStore(withLocal);
     remember(local, "local-only");
-    const kept = await importMokunBackup({
+    const merged = await importMokunBackup({
       configDir: withLocal,
       archivePath: zip,
       mode: "merge"
     });
-    expect(kept.memoryDb).toBe("kept-local");
-    expect(topics(local)).toEqual(["local-only"]);
+    expect(merged.memoryDb).toBe("restored");
+    expect(topics(local)).toEqual(["from-backup", "local-only"]);
 
     const empty = await makeTempDir("mokun-memory-dst-");
     const created = await importMokunBackup({ configDir: empty, archivePath: zip, mode: "merge" });
