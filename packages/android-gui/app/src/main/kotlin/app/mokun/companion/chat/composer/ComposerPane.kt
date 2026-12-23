@@ -74,7 +74,7 @@ internal fun rememberComposerModel(chat: ChatHandle): ComposerModel {
             override fun <T : ViewModel> create(modelClass: Class<T>): T = ComposerViewModel(link, deps) as T
         }
     }
-    val model = viewModel<ComposerViewModel>(key = "composer-${link.hostId}-${link.chatKey}", factory = factory).model
+    val model = viewModel<ComposerViewModel>(key = "composer-${link.hostId}-${chat.outboxSurface}-${link.chatKey}", factory = factory).model
     // The model outlives a change of the draft's choices; the key stays, so the text does too.
     SideEffect { model.retarget(link) }
     return model

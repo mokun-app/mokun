@@ -39,7 +39,7 @@ fun BrowserPage(chat: ChatHandle, target: BrowserTarget, onBack: () -> Unit, mod
         is ChatTarget.Chat -> shown.session.id
         is ChatTarget.Draft -> shown.id
     }
-    val model = viewModel<BrowserViewModel>(key = "browser/$sessionId") {
+    val model = viewModel<BrowserViewModel>(key = "browser/${chat.outboxSurface}/$sessionId") {
         BrowserViewModel(
             sessionId,
             HttpFrameSource(connection.pinnedHttp.api) { connection.currentBaseUrl },

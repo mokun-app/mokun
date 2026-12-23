@@ -49,7 +49,14 @@ sealed interface ChatTarget {
 /** The target as one string for `SavedStateHandle`, so the screen survives the process being killed. */
 object ChatTargetCodec {
     fun encode(target: ChatTarget): String = when (target) {
-        is ChatTarget.Chat -> JsonObject(mapOf("chat" to JsonPrimitive(target.session.id), "kind" to (target.session.kind?.let(::JsonPrimitive) ?: JsonNull)))
+        is ChatTarget.Chat -> JsonObject(
+            mapOf(
+                "chat" to JsonPrimitive(target.session.id),
+                "kind" to (target.session.kind?.let(::JsonPrimitive) ?: JsonNull),
+                "projectId" to (target.session.projectId?.let(::JsonPrimitive) ?: JsonNull),
+                "projectName" to (target.session.projectName?.let(::JsonPrimitive) ?: JsonNull),
+            ),
+        )
         is ChatTarget.Draft -> JsonObject(
             mapOf(
                 "draft" to JsonPrimitive(target.id),
@@ -63,7 +70,7 @@ object ChatTargetCodec {
     /** The target of [text]; a chat is resolved to its row by [resolve], which may know only the id. */
     fun decode(text: String?, resolve: (String) -> SessionSummary): ChatTarget? {
         val obj = text?.let { runCatching { Json.parseToJsonElement(it) as? JsonObject }.getOrNull() } ?: return null
-        (obj["chat"] as? JsonPrimitive)?.contentOrNull?.let { return ChatTarget.Chat(resolve(it)) }
+        (obj["chat"] as? JsonPrimitive)?.contentOrNull?.let { return ChatTarget.Chat(recalled(resolve(it), obj)) }
         val id = (obj["draft"] as? JsonPrimitive)?.contentOrNull ?: return null
         fun named(key: String) = (obj[key] as? JsonObject)?.let { entry ->
             val entryId = (entry["id"] as? JsonPrimitive)?.contentOrNull ?: return@let null
@@ -76,6 +83,16 @@ object ChatTargetCodec {
             code = named("code")?.let { CodeRepo(it.first, it.second) },
         )
     }
+}
+
+/** [row] with what was saved of it filled in: before the list is read, it says which runtime the chat is on. */
+private fun recalled(row: SessionSummary, saved: JsonObject): SessionSummary {
+    fun text(key: String) = (saved[key] as? JsonPrimitive)?.contentOrNull
+    return row.copy(
+        kind = row.kind ?: text("kind"),
+        projectId = row.projectId ?: text("projectId"),
+        projectName = row.projectName ?: text("projectName"),
+    )
 }
 
 /** Rules about moving between targets. */

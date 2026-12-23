@@ -43,10 +43,12 @@ import app.mokun.design.tokens.TypeSize
 @Composable
 fun ChatInfoSheet(chat: ChatHandle, shell: ShellActions, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val model = viewModel<ChatInfoViewModel>(key = "info/${chat.hostHandle.host.id}/${chat.target.viewId}") {
+    // Keyed by what the sheet describes: a draft moved to another project is another subject under one viewId.
+    val subject = subjectOf(chat.target)
+    val model = viewModel<ChatInfoViewModel>(key = "info/${chat.hostHandle.host.id}/$subject") {
         val connection = chat.connection
         ChatInfoViewModel(
-            subjectOf(chat.target),
+            subject,
             connection.store.state,
             FilesSource.over(connection),
             HostConnectors(HostLine.over(connection.actions), ComposerEnabled(context, chat.hostHandle.host.id)),

@@ -77,9 +77,18 @@ class ShellViewModel(
         viewModelScope.launch {
             chats.sessions.runningFold(chats.sessions.value to chats.sessions.value) { (_, old), new -> old to new }.collect { (old, new) ->
                 val open = (_target.value as? ChatTarget.Chat)?.session ?: return@collect
-                if (ChatShellPolicy.chatLeftList(open.id, old, new)) show(ChatTarget.Draft())
+                if (ChatShellPolicy.chatLeftList(open.id, old, new)) return@collect show(ChatTarget.Draft())
+                // A chat opened before the list was read (a restore, a notification) takes its row once it is there.
+                if (old.none { it.id == open.id }) new.firstOrNull { it.id == open.id }?.let(::fill)
             }
         }
+    }
+
+    /** The same chat, told more about; unlike [show] a question the person has not answered stays. */
+    private fun fill(row: SessionSummary) {
+        val next = ChatTarget.Chat(row)
+        _target.value = next
+        saved[TARGET] = ChatTargetCodec.encode(next)
     }
 
     private fun summaryOf(id: String): SessionSummary = chats.sessions.value.firstOrNull { it.id == id } ?: SessionSummary(id = id)

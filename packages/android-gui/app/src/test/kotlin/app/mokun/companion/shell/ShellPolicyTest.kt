@@ -25,6 +25,13 @@ class ShellPolicyTest {
     }
 
     @Test
+    fun `a restored code chat knows its repo before the list is read`() {
+        val open = ChatTarget.Chat(SessionSummary(id = "c9", kind = SessionSummary.CODE_KIND, projectId = "repo-1", projectName = "Garden"))
+        val restored = ChatTargetCodec.decode(ChatTargetCodec.encode(open)) { SessionSummary(id = it) } as ChatTarget.Chat
+        assertEquals(CodeRepo("repo-1", "Garden"), restored.repo)
+    }
+
+    @Test
     fun `the open chat falling out of the list sends the screen back to a new draft`() {
         assertTrue(ChatShellPolicy.chatLeftList("a", listOf(chat("a")), emptyList()))
         assertTrue(ChatShellPolicy.chatLeftList("a", listOf(chat("a")), listOf(chat("a", archived = true))))

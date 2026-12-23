@@ -44,7 +44,7 @@ private fun rememberAsksModel(chat: ChatHandle): AsksModel {
             override fun <T : ViewModel> create(modelClass: Class<T>): T = AsksViewModel(link) as T
         }
     }
-    return viewModel<AsksViewModel>(key = "asks-${link.hostId}-${link.chatKey}", factory = factory).model
+    return viewModel<AsksViewModel>(key = "asks-${link.hostId}-${chat.outboxSurface}-${link.chatKey}", factory = factory).model
 }
 
 /**
