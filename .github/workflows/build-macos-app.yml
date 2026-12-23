@@ -50,7 +50,7 @@ jobs:
         run: npm ci
 
       - name: Bundle runtime into the app resources
-        run: ./scripts/bundle-runtime.sh --skip-install
+        run: ./scripts/bundle-runtime.sh --skip-install ${{ inputs.release && '--release' || '' }}
 
       # Version from the root package.json (scripts/release/version.mjs),
       # build number from scripts/release/build-number.mjs.

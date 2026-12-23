@@ -6,16 +6,28 @@
 # Usage:
 #   ./scripts/bundle-runtime.sh
 #   ./scripts/bundle-runtime.sh --skip-install   # skip npm ci (faster, assumes deps exist)
+#   ./scripts/bundle-runtime.sh --release        # a missing bundled part fails the run
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$ROOT/packages/swift-gui/Mokun/Resources/runtime"
 SKIP_INSTALL=false
+RELEASE=false
+# Handed to the stagers that are lenient without it.
+STRICT_FLAG=""
 
 for arg in "$@"; do
-  [[ "$arg" == "--skip-install" ]] && SKIP_INSTALL=true
+  case "$arg" in
+    --skip-install) SKIP_INSTALL=true ;;
+    --release)
+      RELEASE=true
+      STRICT_FLAG="--strict"
+      ;;
+  esac
 done
+
+source "$ROOT/scripts/lib/bundle-part.sh"
 
 echo "▸ Mokun runtime bundler"
 echo "  Root:  $ROOT"
@@ -116,9 +128,9 @@ node "$ROOT/scripts/prune-dist-tests.mjs" "$DEST/core-dist"
 # One owner for every product that ships the runtime (the Tauri sidecar calls
 # the same module): pinned repo/revision/dtype, exactly the pinned file set,
 # hard fail on a digest mismatch. A failed download keeps the runtime's
-# first-run-download fallback here (release sidecars stage with --strict).
+# first-run-download fallback in a local build and fails a release.
 echo "▸ Bundling on-device models (EmbeddingGemma 2, Qwen3 reranker, PP-OCRv5)..."
-node "$ROOT/scripts/stage-model-assets.mjs" "$DEST" || {
+node "$ROOT/scripts/stage-model-assets.mjs" "$DEST" ${STRICT_FLAG:+"$STRICT_FLAG"} || {
   echo "  ✗ Model staging failed — refusing to ship an unverified model."
   exit 1
 }
@@ -126,9 +138,9 @@ node "$ROOT/scripts/stage-model-assets.mjs" "$DEST" || {
 # ── 6c. Bundle the Design tab's content pack ─────────────────────────────────
 # Authored skills + curated upstream templates/design systems, pinned in
 # scripts/design-pack-pin.json (same module as the Tauri sidecar). A digest
-# mismatch fails; a failed download ships the app without the pack.
+# mismatch fails; a failed download fails a release, a local build goes without.
 echo "▸ Bundling the design pack..."
-node "$ROOT/scripts/stage-design-pack.mjs" "$DEST" || {
+node "$ROOT/scripts/stage-design-pack.mjs" "$DEST" ${STRICT_FLAG:+"$STRICT_FLAG"} || {
   echo "  ✗ Design pack staging failed — refusing to ship unverified content."
   exit 1
 }
@@ -243,7 +255,7 @@ SAVED_MB=$(( (BEFORE_BYTES - AFTER_BYTES) / 1024 ))
 echo "  Pruned ~${SAVED_MB} MB of non-arm64 native binaries."
 # Sanity: keep the one platform we actually run
 if [[ ! -d "$DEST/node_modules/onnxruntime-node/bin/napi-v6/darwin/arm64" ]]; then
-  echo "  ⚠ onnxruntime-node darwin/arm64 missing after prune — local embeddings will fail."
+  missing_part "onnxruntime-node darwin/arm64 missing after prune — local embeddings will fail."
 fi
 # sherpa-onnx-node (speech) loads its per-platform optional package; the
 # pruneForeignNativeBinaries call above kept sherpa-onnx-darwin-arm64 only.
@@ -278,15 +290,15 @@ if [[ -d "$PW_PKG" && -f "$PW_PKG/cli.js" ]]; then
     PLAYWRIGHT_BROWSERS_PATH="$PW_BROWSERS" \
       "$NODE_BIN" "$PW_PKG/cli.js" install chromium \
       && echo "  Playwright Chromium installed." \
-      || echo "  ⚠ playwright install failed — runtime will auto-install on first browser verify."
+      || missing_part "playwright install failed — runtime will auto-install on first browser verify."
   else
     PLAYWRIGHT_BROWSERS_PATH="$PW_BROWSERS" \
       node "$PW_PKG/cli.js" install chromium \
       && echo "  Playwright Chromium installed (host node)." \
-      || echo "  ⚠ playwright install failed — runtime will auto-install on first browser verify."
+      || missing_part "playwright install failed — runtime will auto-install on first browser verify."
   fi
 else
-  echo "  ⚠ playwright package not staged — browser verify will soft-skip until available."
+  missing_part "playwright package not staged — browser verify will soft-skip until available."
 fi
 
 # ── 8. Write wikipedia-mcp wrapper script ───────────────────────────────────
@@ -347,8 +359,9 @@ fi
 
 # ── 10a. whisper.cpp (portable transcription tier: whisper-cli + pinned model) ─
 echo "▸ Staging whisper.cpp..."
-node "$ROOT/scripts/stage-whisper.mjs" --tools "$RESOURCES_DIR/tools/bin" --runtime "$DEST" || \
-  echo "  ⚠ whisper.cpp not staged — transcription uses the platform helper only."
+node "$ROOT/scripts/stage-whisper.mjs" --tools "$RESOURCES_DIR/tools/bin" --runtime "$DEST" \
+  ${STRICT_FLAG:+"$STRICT_FLAG"} || \
+  missing_part "whisper.cpp not staged — transcription uses the platform helper only."
 
 # ── 10a''. llama.cpp (the engine for local chat models) ───────────────────────
 echo "▸ Staging llama.cpp..."
@@ -378,18 +391,25 @@ rm -f "$RESOURCES_DIR/tools/bin/donsetch" "$RESOURCES_DIR/tools/bin/donsetch-LIC
 # in scripts/python-runtime-pin.json / python-packages-pin.json.
 echo "▸ Bundling python analysis runtime..."
 node "$ROOT/scripts/stage-python-runtime.mjs" --dest "$(dirname "$DEST")/python" || {
-  echo "  ⚠ Python runtime bundling failed — run_analysis falls back to JavaScript worker."
+  missing_part "Python runtime bundling failed — run_analysis falls back to JavaScript worker."
 }
 
 # ── 11. Bundle offline markdown preview assets (Mermaid + KaTeX) ─────────────
 echo "▸ Bundling web preview assets..."
 if [[ -x "$ROOT/scripts/bundle-web-preview-assets.sh" ]]; then
   "$ROOT/scripts/bundle-web-preview-assets.sh" || {
-    echo "  ⚠ Web preview asset bundling failed — Mermaid/math previews need npm."
+    missing_part "Web preview asset bundling failed — Mermaid/math previews need npm."
   }
 else
-  echo "  ⚠ bundle-web-preview-assets.sh not found — skipping."
+  missing_part "bundle-web-preview-assets.sh not found — skipping."
 fi
+# The asset script exits 0 when npm fails, so look for what it should have left.
+WEB_PREVIEW="$RESOURCES_DIR/web-preview"
+require_part_files "Web preview assets" \
+  "$WEB_PREVIEW/mermaid/mermaid.min.js" \
+  "$WEB_PREVIEW/katex/katex.min.js" \
+  "$WEB_PREVIEW/katex/katex.min.css" \
+  "$WEB_PREVIEW/katex/contrib/auto-render.min.js"
 
 # ── 12. Write entry-point manifest — the seal, so it comes last ──────────────
 # Step 3 removed the old one: a run that dies anywhere above leaves a runtime
