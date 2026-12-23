@@ -60,7 +60,7 @@ Mokun estimates prompt sizes with gpt-tokenizer (o200k), but local tokenizers di
 
 ## Sampling
 
-Mokun sends sampling parameters only for model families with a curated table taken from the vendor's model card (`models/sampling-policy.ts`; today gpt-oss, Gemma 4, Devstral, Magistral and Qwen3-family rows). The table picks a row per turn kind — thinking vs non-thinking, precise (tool loops, edits) vs general, plus a documented anti-repetition row for the turn retried after a repetition cut. `top_k` / `min_p` are stripped for remote providers. Families without a table send nothing, leaving your serving stack (LM Studio, llama.cpp) in control.
+Mokun sends sampling parameters only for model families with a curated table taken from the vendor's model card (`models/sampling-policy.ts`; today gpt-oss, Gemma 4, Devstral, Magistral, Qwen3-family and Qwen4 rows). The table picks a row per turn kind — thinking vs non-thinking, precise (tool loops, edits) vs general, plus a documented anti-repetition row for the turn retried after a repetition cut. `top_k` / `min_p` are stripped for remote providers. Families without a table send nothing, leaving your serving stack (LM Studio, llama.cpp) in control.
 
 ---
 
@@ -99,7 +99,7 @@ The typewriter reveal (`BufferedStreamingPresenter.swift`) is engineered for con
 
 ## Recommended local setup
 
-1. **Chat model** in LM Studio (or `llama-server`) — Qwen3.6, Gemma 4 and other catalog families have curated profiles; unknown names get a conservative fallback until discovery identifies them.
+1. **Chat model** in LM Studio (or `llama-server`) — Qwen4, Qwen3.6, Gemma 4 and other catalog families have curated profiles; unknown names get a conservative fallback until discovery identifies them.
 2. **One slot**: serve with `--parallel 1` so consecutive turns hit the same KV cache; add `--no-mmap` when the model file sits on a network or external volume.
 3. **Embedding model**: built in. Mokun bundles EmbeddingGemma 2 in a worker thread for semantic memory/knowledge — cold until first use, optional app-wide switch (Search by meaning, Settings → Advanced).
 4. Watch for the **KV cache reuse** advisory — reuse should stay high within a session; a warning indicates prefix churn or slot splitting.

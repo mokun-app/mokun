@@ -45,6 +45,14 @@ const CONVENTIONAL_OFF = { enable_thinking: false, thinking: false };
 
 const ROWS: ConformanceRow[] = [
   {
+    family: "qwen4",
+    ids: ["Qwen/Qwen4-35B-A3B", "unsloth/Qwen4-35B-A3B-GGUF", "qwen4-35b-a3b-abliterated"],
+    thinkingOff: CONVENTIONAL_OFF,
+    leakedCall:
+      "<tool_call>\n<function=read_file>\n<parameter=path>\nsrc/a.ts\n</parameter>\n</function>\n</tool_call>",
+    expectedCall: READ
+  },
+  {
     family: "qwen36",
     ids: ["Qwen3.8-27B", "unsloth/Qwen3.6-35B-A3B-abliterated-GGUF", "qwen3.5-122b-a10b"],
     thinkingOff: CONVENTIONAL_OFF,

@@ -211,6 +211,7 @@ function staticFamilyVariants(modelId: string, provider?: string): ThinkingVaria
   // Families whose template has an on/off thinking switch, for an endpoint
   // that shows neither declared levels nor its template.
   if (
+    family === "qwen4" ||
     family === "qwen36" ||
     family === "qwen3" ||
     family === "nemotron" ||

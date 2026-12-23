@@ -59,8 +59,9 @@ export function preferredDialect(modelId: string, templateDialect?: Dialect): Di
     case "ling":
     case "hy":
       return "glm";
-    // `<tool_call><function=…><parameter=…>` — Qwen3.5/3.6 and the
+    // `<tool_call><function=…><parameter=…>` — Qwen3.5/3.6, Qwen4 and the
     // Qwen3-Coder XML trainees.
+    case "qwen4":
     case "qwen36":
     case "nemotron":
     case "mimo":

@@ -1,11 +1,27 @@
 import type { ModelRuntimeProfile } from "./model-runtime-profile.js";
-import { QWEN3_SAMPLING } from "./sampling-policy.js";
+import { QWEN3_SAMPLING, QWEN4_SAMPLING } from "./sampling-policy.js";
 
 type DefaultProfile = Omit<ModelRuntimeProfile, "idPattern" | "label">;
 
-/** Catalog rows: Qwen 3 / 3.6 / 3.8 rows (data, in match order). */
+/** Catalog rows: Qwen 3 / 3.6 / 3.8 / 4 rows (data, in match order). */
 export function qwenProfiles(DEFAULT_PROFILE: DefaultProfile): ModelRuntimeProfile[] {
   return [
+    {
+      // Qwen4-35B-A3B: hybrid thinking + vision, 1M ctx. Its template renders
+      // system rows anywhere in the conversation, so late controls stay in place.
+      ...DEFAULT_PROFILE,
+      idPattern: /qwen4[-_/ ]*35b/i,
+      label: "Qwen4-35B-A3B",
+      maxContextTokens: 1_048_576,
+      toolLoopMaxTokens: 65_536,
+      finalMaxTokens: 32_768,
+      supportsVision: true,
+      reasoningMode: "thinking",
+      disableReasoningRequestMode: "omit",
+      preferStructuredToolCalls: true,
+      preferredEditFormat: "hashline",
+      sampling: QWEN4_SAMPLING
+    },
     {
       // Qwen3.8-27B: hybrid thinking + vision, 256K–1M ctx.
       // Chat template raises "System message must be at the beginning." for any

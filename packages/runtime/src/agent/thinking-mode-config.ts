@@ -197,7 +197,7 @@ export function thinkingContextMessages(
   if (hasGradedThinkingDepth(modelId, provider, discovered)) return [];
   const id = chatThinkingMode.toLowerCase();
   const asked = requested.toLowerCase();
-  // `/think` and `/no_think` are Qwen's soft switches; any other model reads them as stray text.
+  // `/think` and `/no_think` are Qwen3's soft switches; any other model, Qwen4 included, reads them as stray text.
   const family = detectOpenModelFamily(modelId);
   const softSwitch = family === "qwen36" || family === "qwen3";
   if (id === "fast" || id === "off" || id === "none") {

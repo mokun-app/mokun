@@ -39,6 +39,16 @@ describe("no-think-anchor (R1)", () => {
     ).toBe(false);
   });
 
+  it("leaves Qwen4 to its own template, which closes the thinking block itself", () => {
+    expect(
+      shouldUseNoThinkAnchor({
+        modelId: "Qwen4-35B-A3B",
+        enableThinking: false,
+        structuredToolMode: false
+      })
+    ).toBe(false);
+  });
+
   it("anchors after user or tool messages only", () => {
     expect(needsNoThinkAnchorAfter({ role: "user", content: "hi" })).toBe(true);
     expect(needsNoThinkAnchorAfter({ role: "tool", content: "out", tool_call_id: "1" })).toBe(true);

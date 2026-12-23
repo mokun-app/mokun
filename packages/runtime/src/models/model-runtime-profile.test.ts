@@ -344,6 +344,19 @@ describe("resolveModelRuntimeProfile — small-model adaptations", () => {
     );
   });
 
+  it("knows Qwen4-35B-A3B by its served names (1M context, vision, late system rows)", () => {
+    for (const id of ["Qwen/Qwen4-35B-A3B", "Qwen4-35B-A3B-UD-Q4_K_M.gguf", "qwen4-35b"]) {
+      expect(resolveModelRuntimeProfile(id), id).toMatchObject({
+        label: "Qwen4-35B-A3B",
+        maxContextTokens: 1_048_576,
+        supportsVision: true,
+        reasoningMode: "thinking",
+        systemPlacement: "leading_or_interleaved",
+        normalization: "aggressive"
+      });
+    }
+  });
+
   it("keeps GLM-5.3 on the GLM-5 catalog row (1M context, thinking)", () => {
     expect(resolveModelRuntimeProfile("glm-5.3").label).toBe("GLM-5/4.7");
     expect(resolveModelRuntimeProfile("glm-5.3").maxContextTokens).toBe(1_048_576);

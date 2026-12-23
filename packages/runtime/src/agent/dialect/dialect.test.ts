@@ -68,6 +68,7 @@ describe("preferredDialect", () => {
   it("maps model families onto the syntax they were trained on", () => {
     expect(preferredDialect("qwen3.6-30b-a3b")).toBe("qwen_xml");
     expect(preferredDialect("local/Qwen3.6-35B-A3B-Q8_0")).toBe("qwen_xml");
+    expect(preferredDialect("unsloth/Qwen4-35B-A3B-GGUF")).toBe("qwen_xml");
     expect(preferredDialect("Qwen3-32B")).toBe("hermes");
     expect(preferredDialect("devstral-2-small")).toBe("hermes");
     expect(preferredDialect("local/Inkling-2-Mini-Unbound-Q4_K_M")).toBe("hermes");

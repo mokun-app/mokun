@@ -129,6 +129,17 @@ export const QWEN3_SAMPLING: ModelSamplingTable = {
 };
 
 /**
+ * Qwen4-35B-A3B (Qwen card): one thinking row and one non-thinking row, no
+ * precision split. Against endless repetition the card raises presence_penalty
+ * (0–2); 1.5 is the value of its own non-thinking row.
+ */
+export const QWEN4_SAMPLING: ModelSamplingTable = {
+  thinking: { temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0 },
+  nonThinking: { temperature: 0.7, top_p: 0.8, top_k: 20, min_p: 0, presence_penalty: 1.5 },
+  repetitionRecovery: { temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0, presence_penalty: 1.5 }
+};
+
+/**
  * DeepSeek-R1 (+ distillates): card recommends temperature 0.5–0.7 (0.6),
  * benchmarks use top_p 0.95. Single config — no invented precision split.
  */

@@ -6,6 +6,7 @@ import {
   KIMI_K3_SAMPLING,
   MAGISTRAL_SAMPLING,
   QWEN3_SAMPLING,
+  QWEN4_SAMPLING,
   resolveSamplingParams
 } from "./sampling-policy.js";
 import { resolveModelRuntimeProfile } from "./model-runtime-profile.js";
@@ -105,6 +106,14 @@ describe("model profile sampling tables", () => {
     expect(resolveModelRuntimeProfile("Qwen/Qwen3.8-27B").sampling).toBe(QWEN3_SAMPLING);
     expect(resolveModelRuntimeProfile("Qwen/Qwen3.8-2.4T-A95B").sampling).toBe(QWEN3_SAMPLING);
     expect(resolveModelRuntimeProfile("unsloth/Qwen3.8-27B-GGUF").sampling).toBe(QWEN3_SAMPLING);
+  });
+
+  it("Qwen4 keeps the card's thinking row on tool turns", () => {
+    const table = resolveModelRuntimeProfile("unsloth/Qwen4-35B-A3B-GGUF").sampling;
+    expect(table).toBe(QWEN4_SAMPLING);
+    expect(
+      resolveSamplingParams({ table, thinkingEnabled: true, turnKind: "precise" })?.temperature
+    ).toBe(1.0);
   });
 
   it("unknown models ship no sampling table (serving stack stays in control)", () => {

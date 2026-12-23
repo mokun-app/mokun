@@ -4,6 +4,7 @@ import { routedAuthor, unwrapRoutedModelId } from "./model-identity.js";
 import { templateKwargsForRequest } from "./template-reasoning-probe.js";
 
 export type OpenModelFamily =
+  | "qwen4"
   | "qwen36"
   | "qwen3"
   | "gpt-oss"
@@ -32,6 +33,7 @@ export type OpenModelFamily =
  * on Llama) is tested before its base.
  */
 const FAMILY_PATTERNS: ReadonlyArray<readonly [OpenModelFamily, RegExp]> = [
+  ["qwen4", /qwen4/],
   ["qwen36", /qwen3\.?[568]/],
   ["qwen3", /qwen3/],
   ["gpt-oss", /gpt[-_/ ]*oss/],
@@ -180,8 +182,9 @@ function thinkingTemplateKwargs(
  * empty thinking block as a trailing assistant message. The model continues the
  * assistant turn *after* the closed block, so it skips reasoning entirely and
  * writes the answer directly. Returns the prefill message, or undefined when the
- * model/family needs no workaround (thinking enabled, or a non-Qwen family that
- * honors the kwarg).
+ * model/family needs no workaround (thinking enabled, or a family that honors
+ * the kwarg). Qwen4 is one of those: its template closes the block itself, so a
+ * prefilled one would follow it as a second, untrained block.
  */
 /** Closed empty thinking block for Qwen3 / Qwen3.6 no-think tool turns (KV-stable). */
 export const QWEN_NO_THINK_ANCHOR_CONTENT = "<think>\n\n</think>\n\n";
