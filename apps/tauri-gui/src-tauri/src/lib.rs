@@ -50,7 +50,6 @@ mod mcp_bundle;
 mod model_folders;
 pub mod media_permission;
 pub mod media_stream;
-mod open_policy;
 mod open_source_licenses;
 pub mod pdf_export;
 mod phone_keep;
@@ -135,8 +134,6 @@ mod media_permission_test;
 mod media_stream_test;
 #[cfg(test)]
 mod model_folders_test;
-#[cfg(test)]
-mod open_policy_test;
 #[cfg(test)]
 mod open_source_licenses_test;
 #[cfg(test)]
@@ -1447,7 +1444,6 @@ fn reveal_workspace(
 /// workspace, a working folder the user picked this session) or a folder the
 /// live runtime's document index keeps searchable, asked natively
 /// (`indexed_roots`), or the command fails closed (`resolve_managed_path`).
-/// A type that is not safe to open is revealed instead (`open_policy`).
 #[tauri::command]
 async fn open_managed_path(
     app: AppHandle,
@@ -1459,7 +1455,7 @@ async fn open_managed_path(
     // The checked canonical path goes to the opener, minus the Windows
     // `\\?\` verbatim prefix that Explorer's `/select` mishandles.
     let target = recent_workspaces::opener_path(&resolved);
-    if reveal.unwrap_or(false) || !open_policy::opens_with_system(&target) {
+    if reveal.unwrap_or(false) {
         app.opener()
             .reveal_item_in_dir(&target)
             .map_err(|error| error.to_string())
