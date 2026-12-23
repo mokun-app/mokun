@@ -58,6 +58,7 @@ export function applyEditsToContent(content: string, edits: LspTextEdit[]): stri
 async function applyLspTextEdits(
   workspaceRoot: string,
   edits: LspTextEdit[],
+  answeredTexts: ReadonlyMap<string, string>,
   validatePath: (relPath: string) => string,
   hooks: SymbolEditHooks
 ): Promise<FileRewriteOutcome> {
@@ -83,7 +84,14 @@ async function applyLspTextEdits(
       return {
         relPath,
         absPath,
-        rewrite: (before: string) => applyEditsToContent(before, fileEdits),
+        rewrite: (before: string) => {
+          if (before !== answeredTexts.get(absPath)) {
+            throw new Error(
+              `${relPath} changed since the language server read it, so the rename positions no longer fit. Nothing was changed; run the rename again.`
+            );
+          }
+          return applyEditsToContent(before, fileEdits);
+        },
         successMessage: `LSP rename applied ${fileEdits.length} edit(s) in ${relPath}.`
       };
     }),
@@ -151,7 +159,13 @@ export async function applySymbolRenameWithLsp(
       );
     }
 
-    const outcome = await applyLspTextEdits(workspaceRoot, scopedEdits, validatePath, hooks);
+    const outcome = await applyLspTextEdits(
+      workspaceRoot,
+      scopedEdits,
+      renamed.answeredTexts,
+      validatePath,
+      hooks
+    );
     // A failed apply (clean or not) is reported as is: the name-based rename
     // would rewrite the same identifiers the server's binding analysis left out.
     if (!outcome.ok) return { results: outcome.results, occurrenceCount: 0, method: "lsp" };

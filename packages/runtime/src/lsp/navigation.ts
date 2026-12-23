@@ -12,7 +12,6 @@
  * wrong one.
  */
 
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { splitQualifiedSymbol } from "../symbols/symbol-index.js";
@@ -23,6 +22,7 @@ import type { LspLocation } from "./types.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { escapeRegExp } from "../utils/literal-string.js";
 import { truncate } from "../utils/text-utils.js";
+import { readDecodedText } from "../tools/workspace-write/text-file-codec.js";
 
 /**
  * Backoff for a server that is still loading the project.
@@ -226,7 +226,7 @@ async function seedAtLine(args: {
   const absPath = path.resolve(args.workspaceRoot, args.relPath);
   let content: string;
   try {
-    content = await readFile(absPath, "utf8");
+    content = await readDecodedText(absPath);
   } catch (error) {
     noteSuppressedError("navigation.seedAtLine.read", error, "probe");
     return "file_not_found";

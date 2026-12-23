@@ -18,7 +18,13 @@ vi.mock("./symbol-seed.js", () => ({
       rename: vi.fn(async () =>
         seedMock.refusal !== null
           ? { status: "refused" as const, message: seedMock.refusal }
-          : { status: "edits" as const, edits: seedMock.edits }
+          : {
+              status: "edits" as const,
+              edits: seedMock.edits,
+              answeredTexts: new Map(
+                seedMock.edits.map((edit) => [edit.filePath, readFileSync(edit.filePath, "utf8")])
+              )
+            }
       )
     },
     absPath: path.join(workspaceRoot, "a.ts"),

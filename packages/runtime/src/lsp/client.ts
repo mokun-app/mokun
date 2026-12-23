@@ -1,10 +1,10 @@
 import path from "node:path";
-import { pathToFileURL, fileURLToPath } from "node:url";
 
-import { sourceLanguageForExtension } from "../symbols/source-languages.js";
 import { serverReadOnlyPaths } from "./server-paths.js";
 import { JsonRpcStdioTransport, LSP_REQUEST_PRIOR_MS } from "./jsonrpc-stdio.js";
+import { readDecodedText } from "../tools/workspace-write/text-file-codec.js";
 import { DiagnosticsLedger } from "./diagnostics-ledger.js";
+import { SyncedDocuments, toFileUri, fromFileUri, type DocumentSync } from "./synced-documents.js";
 import type {
   DetectedServer,
   Diagnostic,
@@ -23,12 +23,8 @@ import { IDLE_GRACE_START_MULTIPLE, IdleReaper, type IdleTimers } from "./idle-r
  */
 const START_RETRY_COOLDOWN_MS = 15_000;
 
-/**
- * Documents kept synced on the server (and their text held here) at once; the
- * least recently synced one is closed when another arrives.
- * @provenance cap
- */
-export const MAX_SYNCED_DOCUMENTS = 64;
+export { MAX_SYNCED_DOCUMENTS, languageIdForExtension } from "./synced-documents.js";
+export type { DocumentSync } from "./synced-documents.js";
 
 /** Server→client requests whose honest answer is "nothing to report". */
 const ACKNOWLEDGED_SERVER_REQUESTS = [
@@ -55,20 +51,6 @@ function configurationSection(
     current = (current as Record<string, unknown>)[key];
   }
   return current ?? null;
-}
-
-function toFileUri(absPath: string): string {
-  return pathToFileURL(absPath).href;
-}
-
-function fromFileUri(uri: string): string {
-  if (uri.startsWith("file://")) return fileURLToPath(uri);
-  return uri;
-}
-
-/** The LSP `languageId` for a file extension; tsserver derives JSX parsing from it. */
-export function languageIdForExtension(ext: string): string {
-  return sourceLanguageForExtension(ext)?.languageId ?? (ext.slice(1) || "plaintext");
 }
 
 function mapSeverity(value: number | undefined): DiagnosticSeverity {
@@ -214,11 +196,30 @@ export function workspaceEditToRenameResult(result: unknown): LspRenameResult {
   };
 }
 
-export interface DocumentSync {
-  uri: string;
-  version: number;
-  /** False when the server already had exactly this text (nothing was sent). */
-  changed: boolean;
+/** A rename answer with, per edited file (resolved path), the text its positions refer to. */
+export type AnsweredRename =
+  | Extract<LspRenameResult, { status: "refused" }>
+  | { status: "edits"; edits: LspTextEdit[]; answeredTexts: ReadonlyMap<string, string> };
+
+/**
+ * A file the server never held is one it read from disk itself; what it read is
+ * taken to be the file's text as the answer arrives.
+ */
+async function withAnsweredTexts(
+  result: LspRenameResult,
+  heldTexts: Map<string, string>
+): Promise<AnsweredRename> {
+  if (result.status === "refused") return result;
+  for (const filePath of new Set(result.edits.map((edit) => path.resolve(edit.filePath)))) {
+    if (heldTexts.has(filePath)) continue;
+    try {
+      heldTexts.set(filePath, await readDecodedText(filePath));
+    } catch (error) {
+      // Without a text the file cannot pass the check before writing.
+      noteSuppressedError("client.withAnsweredTexts", error, "probe");
+    }
+  }
+  return { ...result, answeredTexts: heldTexts };
 }
 
 export class LspClient {
@@ -227,10 +228,10 @@ export class LspClient {
   private initialized = false;
   private connecting: Promise<void> | null = null;
   private retryAfter = 0;
-  private openVersions = new Map<string, number>();
-  private syncedTexts = new Map<string, string>();
-  /** Ledger sequence at the latest sync of each document. */
-  private syncSeq = new Map<string, number>();
+  private readonly documents = new SyncedDocuments(
+    (method, params) => this.transport.notify(method, params),
+    () => this.ledger.currentSeq()
+  );
   /** Work-done progress tokens the server has begun and not ended (project loading, indexing). */
   private readonly workDone = new Set<string>();
   /** Set once navigation answers proved stable; a new progress `begin` or a restart clears it. */
@@ -385,18 +386,10 @@ export class LspClient {
     this.initialized = false;
     this.workDone.clear();
     this.settled = false;
-    this.openVersions.clear();
-    this.syncedTexts.clear();
-    this.syncSeq.clear();
+    this.documents.reset();
   }
 
-  /**
-   * Bring the server's copy of `absPath` to `text`: `didOpen` the first time,
-   * `didChange` (full text) when it changed, then `didSave` — servers such as
-   * rust-analyzer only run their compile check on save. Re-sending `didOpen`
-   * for an open document is ignored by servers, which would freeze every
-   * later diagnostic, hover and reference answer at the first text they saw.
-   */
+  /** Bring the server's copy of `absPath` to `text` (see `SyncedDocuments.sync`). */
   async openDocument(
     absPath: string,
     text: string,
@@ -404,52 +397,18 @@ export class LspClient {
   ): Promise<DocumentSync> {
     return this.idle.track(async () => {
       await this.connect(timeoutMs);
-      const uri = toFileUri(absPath);
-      const previous = this.syncedTexts.get(uri);
-      if (previous !== undefined && previous === text) {
-        this.syncedTexts.delete(uri);
-        this.syncedTexts.set(uri, previous);
-        return { uri, version: this.openVersions.get(uri) ?? 1, changed: false };
-      }
-      const version = (this.openVersions.get(uri) ?? 0) + 1;
-      this.openVersions.set(uri, version);
-      // Re-inserted so the map order is least → most recently synced.
-      this.syncedTexts.delete(uri);
-      this.syncedTexts.set(uri, text);
-      this.syncSeq.set(uri, this.ledger.currentSeq());
-      if (previous === undefined) {
-        this.transport.notify("textDocument/didOpen", {
-          textDocument: {
-            uri,
-            languageId: languageIdForExtension(path.extname(absPath).toLowerCase()),
-            version,
-            text
-          }
-        });
-      } else {
-        this.transport.notify("textDocument/didChange", {
-          textDocument: { uri, version },
-          contentChanges: [{ text }]
-        });
-      }
-      this.transport.notify("textDocument/didSave", { textDocument: { uri } });
-      this.closeLeastRecentDocuments(uri);
-      return { uri, version, changed: true };
+      return this.documents.sync(absPath, text);
     });
   }
 
   /**
-   * Closes documents beyond the bound. Their version counter stays so a later
-   * `didOpen` of the same file still carries a higher version than the server saw.
+   * Every request whose answer carries positions starts here: the server
+   * answers for open documents from its own copy, which other writers of the
+   * file (shell, editor, git) never update.
    */
-  private closeLeastRecentDocuments(keepUri: string): void {
-    for (const uri of this.syncedTexts.keys()) {
-      if (this.syncedTexts.size <= MAX_SYNCED_DOCUMENTS) return;
-      if (uri === keepUri) continue;
-      this.transport.notify("textDocument/didClose", { textDocument: { uri } });
-      this.syncedTexts.delete(uri);
-      this.syncSeq.delete(uri);
-    }
+  private async connectWithCurrentDocuments(timeoutMs: number): Promise<void> {
+    await this.connect(timeoutMs);
+    await this.documents.refreshFromDisk();
   }
 
   /**
@@ -466,7 +425,7 @@ export class LspClient {
     return this.idle.track(async () => {
       try {
         const sync = await this.openDocument(absPath, text, timeoutMs);
-        const since = this.syncSeq.get(sync.uri) ?? 0;
+        const since = this.documents.seqOf(sync.uri);
         const normalizedUri = fromFileUri(sync.uri);
         const isFresh = () => this.ledger.hasPublishSince(normalizedUri, since, sync.version);
         if (!isFresh()) {
@@ -489,7 +448,8 @@ export class LspClient {
             this.ledger.onWaiter(normalizedUri, onPublish);
           });
         }
-        return isFresh()
+        // Another call may have moved the document on while this one waited.
+        return isFresh() && this.documents.holds(sync.uri, text)
           ? { diagnostics: this.ledger.getForUri(normalizedUri), fresh: true }
           : { diagnostics: [], fresh: false };
       } catch {
@@ -506,7 +466,7 @@ export class LspClient {
   ): Promise<LspLocation[]> {
     return this.idle.track(async () => {
       try {
-        await this.connect(timeoutMs);
+        await this.connectWithCurrentDocuments(timeoutMs);
         const result = await this.transport.request(
           "textDocument/definition",
           {
@@ -531,7 +491,7 @@ export class LspClient {
   ): Promise<LspLocation[]> {
     return this.idle.track(async () => {
       try {
-        await this.connect(timeoutMs);
+        await this.connectWithCurrentDocuments(timeoutMs);
         const result = await this.transport.request(
           "textDocument/references",
           {
@@ -558,7 +518,7 @@ export class LspClient {
   ): Promise<string> {
     return this.idle.track(async () => {
       try {
-        await this.connect(timeoutMs);
+        await this.connectWithCurrentDocuments(timeoutMs);
         const result = (await this.transport.request(
           "textDocument/hover",
           {
@@ -581,11 +541,14 @@ export class LspClient {
     column: number,
     newName: string,
     timeoutMs = LSP_REQUEST_PRIOR_MS
-  ): Promise<LspRenameResult> {
+  ): Promise<AnsweredRename> {
     return this.idle.track(async () => {
       let result: unknown;
+      let heldTexts: Map<string, string>;
       try {
-        await this.connect(timeoutMs);
+        await this.connectWithCurrentDocuments(timeoutMs);
+        // Taken as the request goes out: a later sync does not change this answer.
+        heldTexts = this.documents.snapshot();
         result = await this.transport.request(
           "textDocument/rename",
           {
@@ -602,7 +565,7 @@ export class LspClient {
           message: `The language server did not rename this symbol: ${unknownErrorMessage(error)}`
         };
       }
-      return workspaceEditToRenameResult(result);
+      return withAnsweredTexts(workspaceEditToRenameResult(result), heldTexts);
     });
   }
 

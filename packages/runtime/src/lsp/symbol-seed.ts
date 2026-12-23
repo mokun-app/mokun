@@ -12,7 +12,6 @@
  * for documents they were never sent.
  */
 
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { getIndexedSymbolsWhenScanned } from "../symbols/symbol-index.js";
@@ -20,6 +19,7 @@ import type { SymbolLocation } from "../symbols/types.js";
 import type { LspClient } from "./client.js";
 import { getLspClientForFile } from "./server-session.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
+import { readDecodedText } from "../tools/workspace-write/text-file-codec.js";
 
 /**
  * Occurrences scanned when a preferred file narrows the seed. The index is
@@ -86,7 +86,7 @@ export async function resolveLspSymbolSeed(args: {
   const absPath = path.resolve(workspaceRoot, relPath);
   let content: string;
   try {
-    content = await readFile(absPath, "utf8");
+    content = await readDecodedText(absPath);
   } catch (error) {
     // The index entry outlived the file: the symbol is no longer there.
     noteSuppressedError("symbol-seed.resolveLspSymbolSeed.read", error, "probe");
