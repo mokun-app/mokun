@@ -14,9 +14,9 @@ describe("gateVisionModel", () => {
 
   it("blocks text-only model", () => {
     const registry = new CapabilityRegistry();
-    registry.loadFromModels([{ id: "qwen3.5-35b-a3b" }]);
+    registry.loadFromModels([{ id: "qwen3-coder-30b-a3b-instruct" }]);
 
-    const result = gateVisionModel("qwen3.5-35b-a3b", registry);
+    const result = gateVisionModel("qwen3-coder-30b-a3b-instruct", registry);
     expect(result.allowed).toBe(false);
   });
 
