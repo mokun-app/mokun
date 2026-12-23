@@ -67,6 +67,38 @@ function previewLine(session: SessionSummary): string | undefined {
   return line === "" ? undefined : line;
 }
 
+/**
+ * The rename field in place of a row. It starts from the title of the moment it opens, and only a
+ * changed text renames: leaving it untouched must not put back a title that has since moved on.
+ */
+function RenameChatField(props: {
+  mode: ThemeMode;
+  title: string;
+  onRename: (title: string) => void;
+  onCancel: () => void;
+}): JSX.Element {
+  const [opened] = useState(props.title);
+  const [draft, setDraft] = useState(props.title);
+  const commit = (): void => (draft === opened ? props.onCancel() : props.onRename(draft));
+  return (
+    <div style={{ padding: "4px 12px" }}>
+      <TextField
+        mode={props.mode}
+        fluid
+        autoFocus
+        aria-label={uiText("nav.sessionList.rename")}
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") commit();
+          if (event.key === "Escape") props.onCancel();
+        }}
+      />
+    </div>
+  );
+}
+
 /** A long branch name ends in an ellipsis. @provenance design */
 const BRANCH_TEXT: CSSProperties = {
   maxWidth: 160,
@@ -89,7 +121,6 @@ export function ProjectChatRow(props: {
 }): JSX.Element {
   const { mode, session } = props;
   const palette = paletteFor(mode);
-  const [draft, setDraft] = useState(session.title ?? "");
   const [engaged, setEngaged] = useState(false);
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>): void => {
     if (event.key !== "ContextMenu" && !(event.key === "F10" && event.shiftKey)) return;
@@ -99,21 +130,12 @@ export function ProjectChatRow(props: {
   };
   if (props.renaming) {
     return (
-      <div style={{ padding: "4px 12px" }}>
-        <TextField
-          mode={mode}
-          fluid
-          autoFocus
-          aria-label={uiText("nav.sessionList.rename")}
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onBlur={() => props.onRename(session.id, draft)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") props.onRename(session.id, draft);
-            if (event.key === "Escape") props.onCancelRename();
-          }}
-        />
-      </div>
+      <RenameChatField
+        mode={mode}
+        title={session.title ?? ""}
+        onRename={(title) => props.onRename(session.id, title)}
+        onCancel={props.onCancelRename}
+      />
     );
   }
   const quiet = { ...sizeStyle("caption"), color: palette.inkMuted, whiteSpace: "nowrap" } as const;
