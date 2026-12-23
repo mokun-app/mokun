@@ -26,6 +26,7 @@ pub const RENDERER_PATH_KEYS: &[(&str, &[&str])] = &[
     ("attachChatProjectDocument", &["path"]),
     ("attachChatProjectReadOnlyPath", &["path"]),
     ("setChatProjectWorkingFolder", &["path"]),
+    ("useLocalModelFolder", &["path"]),
     ("addChatProjectLibraryFile", &["path"]),
     ("getFolderIndexPlan", &["path"]),
     ("attachDesignFolderReadOnlyPath", &["path"]),

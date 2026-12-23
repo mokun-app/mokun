@@ -99,6 +99,8 @@ struct LocalEngineStatus: Codable, Hashable {
     let phase: Phase
     /// The model the phase is about.
     let model: String?
+    /// Why the last start failed, where the reason is known.
+    let failureText: String?
     /// Memory the loaded model takes.
     let usedMiB: Double?
     let downloads: [LocalDownload]
@@ -113,8 +115,10 @@ struct LocalEngineChoices: Codable, Hashable {
     /// Its name there: the app's own.
     static let displayName = "Mokun"
 
-    /// Folder new models go to; Mokun's own when absent.
+    /// Folder new models go to; the standard one when absent.
     var modelsDir: String?
+    /// Every folder the user added.
+    var moreModelDirs: [String]?
     /// Also offer the models other apps on this Mac already downloaded.
     var useOtherAppsModels: Bool?
     /// A `llama-server` of the user's own instead of the bundled one.
@@ -193,7 +197,8 @@ struct LocalModelSetup: Codable, Hashable {
 
 /// Where a model's files come from.
 enum LocalModelSource: String, LenientWireWord {
-    case own, lmstudio, huggingface
+    /// `folder`: one the user added.
+    case own, folder, lmstudio, huggingface
     static let fallback = LocalModelSource.own
 }
 
@@ -209,6 +214,14 @@ struct LocalModel: Codable, Hashable, Identifiable {
     let fit: LocalModelFit
     let contextTokens: Int
     let memory: LocalMemoryUse
+
+    /// `owner/repo`; a file that was put into a folder by hand goes by its own name.
+    var isFromRepository: Bool { id.contains("/") }
+}
+
+/// What Mokun does with a folder: puts new models there, only looks there, or neither.
+enum LocalModelFolderUse: String {
+    case downloads, search, none
 }
 
 struct LocalLibrary: Codable, Hashable {
@@ -219,13 +232,18 @@ struct LocalLibrary: Codable, Hashable {
         let budgetMiB: Double
     }
 
-    struct Folder: Codable, Hashable {
+    struct Folder: Codable, Hashable, Identifiable {
         let path: String
-        let chosen: Bool
+        /// Mokun's own, which is always there.
+        let standard: Bool
+        /// New models go here.
+        let downloads: Bool
         /// False while its drive is not connected.
         let connected: Bool
         let freeBytes: Double
-        let usedBytes: Double
+        let models: Int
+
+        var id: String { path }
     }
 
     struct OtherApp: Codable, Hashable {
@@ -242,11 +260,15 @@ struct LocalLibrary: Codable, Hashable {
     let computer: Computer
     /// The user's own engine; nil while the bundled one is used.
     let engine: EngineFile?
-    let folder: Folder
+    /// Where Mokun looks for models, the standard folder first.
+    let folders: [Folder]
     let otherApps: [OtherApp]
     let models: [LocalModel]
     /// nil when there is none, or the user put it away.
     let faster: FasterEngineHint?
+
+    /// Where new models go.
+    var folder: Folder? { folders.first(where: \.downloads) }
 }
 
 /// Engines of other makers that are quicker with some of the installed models.
@@ -307,6 +329,8 @@ struct LocalRepository: Codable, Hashable {
 /// Why a local-model call was refused.
 enum LocalModelsRefusal: String, LenientWireWord, Error {
     case notFound = "not-found"
+    case tooWide = "too-wide"
+    case inUse = "in-use"
     case gated, busy, unreachable, unavailable, refused
     static let fallback = LocalModelsRefusal.unreachable
 }

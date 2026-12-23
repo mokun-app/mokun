@@ -22,8 +22,10 @@ export interface LocalModelChoices {
 }
 
 export interface LocalEngineSettings {
-  /** Folder new models go to; Mokun's own when absent. */
+  /** Folder new models go to; the standard one when absent. */
   modelsDir?: string;
+  /** Every folder the user added; Mokun looks for models in all of them. */
+  moreModelDirs?: string[];
   /** Also offer the models other apps on this computer already downloaded. */
   useOtherAppsModels?: boolean;
   /** A `llama-server` of the user's own instead of the bundled one. */
@@ -77,4 +79,32 @@ export function withModelChoices(
   const { [modelId]: _former, ...others } = settings?.models ?? {};
   const models = Object.keys(choices).length > 0 ? { ...others, [modelId]: choices } : others;
   return { ...settings, models };
+}
+
+/** What Mokun does with a folder: puts new models there, only looks there, or neither. */
+export type ModelFolderUse = "downloads" | "search" | "none";
+
+/** The settings with another use for a folder. The folder new models went to before stays in the list. */
+export function withModelFolder(
+  settings: LocalEngineSettings | undefined,
+  dir: string,
+  use: ModelFolderUse,
+  standardDir: string
+): LocalEngineSettings {
+  const { modelsDir, moreModelDirs = [], ...others } = settings ?? {};
+  const known = [
+    ...moreModelDirs,
+    ...(modelsDir ? [modelsDir] : []),
+    ...(use === "none" ? [] : [dir])
+  ];
+  const more = [...new Set(known)].filter(
+    (known) => known !== standardDir && (use !== "none" || known !== dir)
+  );
+  const target = use === "downloads" ? dir : modelsDir;
+  const chosen = target && target !== standardDir && (use !== "none" || target !== dir);
+  return {
+    ...others,
+    ...(chosen ? { modelsDir: target } : {}),
+    ...(more.length > 0 ? { moreModelDirs: more } : {})
+  };
 }

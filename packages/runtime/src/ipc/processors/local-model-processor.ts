@@ -1,7 +1,9 @@
 /** Mokun's own engine over IPC: checks the call and hands it to the library (`local-engine/local-library.ts`). */
 
+import { ModelInUseError } from "../../local-engine/engine-client.js";
 import { HubError } from "../../local-engine/hub-library.js";
 import type { LocalLibrary } from "../../local-engine/local-library.js";
+import { FolderTooWide } from "../../local-engine/model-folders.js";
 import { RefusedStartOption } from "../../local-engine/start-options.js";
 import type { IpcActionProcessor } from "../action-router.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
@@ -58,6 +60,10 @@ const HANDLERS: Handlers = {
     await library.customize(id, choices);
     return DONE;
   },
+  useLocalModelFolder: async (library, { path, use }) => {
+    await library.useFolder(path, use);
+    return DONE;
+  },
   unloadLocalModel: async (library) => {
     await library.unload();
     return DONE;
@@ -83,8 +89,14 @@ export async function handleLocalModelAction(
   try {
     return { handled: true, result: await handle(deps.localLibrary, params) };
   } catch (error) {
-    if (error instanceof HubError || error instanceof RefusedStartOption)
+    if (
+      error instanceof HubError ||
+      error instanceof RefusedStartOption ||
+      error instanceof FolderTooWide ||
+      error instanceof ModelInUseError
+    ) {
       return refused(error.code);
+    }
     throw error;
   }
 }

@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
-  emptyLibrary,
   otherAppsModel,
   ownModel,
-  runningDownload
+  runningDownload,
+  standardFolder
 } from "../../test/fixtures/local-models.js";
 import {
   diskSize,
   driveOf,
   failureText,
+  folderFacts,
+  folderName,
   licenseText,
   memorySize,
   modelFacts,
@@ -92,8 +94,16 @@ describe("local model texts", () => {
   });
 
   it("names the drive, and says when it is not connected", () => {
-    const folder = { ...emptyLibrary.folder, chosen: true, path: "D:\\models" };
+    const folder = { ...standardFolder, standard: false, path: "D:\\models" };
     expect(plain(placeText(folder))).toBe("Drive D:, 210 GB free");
     expect(placeText({ ...folder, connected: false })).toMatch(/not connected$/);
+  });
+
+  it("calls an added folder by its name and counts what is in it", () => {
+    const added = { ...standardFolder, standard: false, path: "/mnt/data/gguf/", models: 4 };
+    expect(folderName(added)).toBe("gguf");
+    expect(folderName({ ...added, path: "D:\\models" })).toBe("models");
+    expect(folderName(standardFolder)).toBe("Mokun models");
+    expect(plain(folderFacts(added))).toBe("Drive data, 210 GB free · 4 models");
   });
 });

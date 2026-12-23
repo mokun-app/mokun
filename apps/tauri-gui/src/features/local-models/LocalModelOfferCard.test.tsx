@@ -7,6 +7,7 @@ import {
   engineOff,
   ownModel,
   runningDownload,
+  standardFolder,
   suggestion
 } from "../../test/fixtures/local-models.js";
 import { fakeLocalModelActions } from "../../test/local-model-actions-fake.js";
@@ -63,19 +64,23 @@ describe("LocalModelOfferCard", () => {
   it("asks for a drive where the suggestion does not fit, and keeps the other choices", async () => {
     const library: LocalLibraryView = {
       ...emptyLibrary,
-      folder: { ...emptyLibrary.folder, freeBytes: 1_000_000_000 }
+      folders: [{ ...standardFolder, freeBytes: 1_000_000_000 }]
     };
     const actions = fakeLocalModelActions({
       library: async () => library,
-      pickFolder: async () => "/mnt/data/models"
+      pickFolder: async () => "grant-1"
     });
     render(<Card status={engineOff} actions={actions} />);
     fireEvent.click(await screen.findByRole("button", { name: /Choose.*drive/i }));
-    await waitFor(() =>
-      expect(save).toHaveBeenCalledWith({
-        localEngine: { useOtherAppsModels: true, modelsDir: "/mnt/data/models" }
-      })
-    );
+    await waitFor(() => expect(actions.takeFolder).toHaveBeenCalledWith("grant-1", "downloads"));
+  });
+
+  it("names the folder before the download, and lets the user take another one", async () => {
+    const actions = fakeLocalModelActions({ pickFolder: async () => "grant-1" });
+    render(<Card status={engineOff} actions={actions} />);
+    expect(await screen.findByText(/210 GB free/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Change…" }));
+    await waitFor(() => expect(actions.takeFolder).toHaveBeenCalledWith("grant-1", "downloads"));
   });
 
   it("goes from the download to the finished model without the suggestion between", async () => {

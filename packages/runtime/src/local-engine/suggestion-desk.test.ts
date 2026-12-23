@@ -30,7 +30,7 @@ function complete(desk: SuggestionDesk): Promise<SuggestionState> {
     desk.onChange((state) => {
       if (state.phase === "failed" || (state.phase === "ready" && state.complete)) resolve(state);
     });
-    desk.current();
+    desk.look();
   });
 }
 
@@ -40,8 +40,8 @@ describe("SuggestionDesk", () => {
     const desk = open();
     const seen: SuggestionState[] = [];
     desk.onChange((state) => seen.push(state));
-    expect(desk.current()).toEqual({ phase: "looking" });
-    desk.current();
+    desk.look();
+    expect(desk.known()).toEqual({ phase: "looking" });
     await complete(desk);
     expect(seen).toEqual([
       { phase: "ready", complete: false, best: BEST },
@@ -70,12 +70,14 @@ describe("SuggestionDesk", () => {
     expect(smaller).not.toHaveBeenCalled();
   });
 
-  it("tries again after a failure", async () => {
+  it("tries again after a failure, but only when asked to look", async () => {
     const { best, open } = world();
     best.mockRejectedValueOnce(new Error("offline"));
     const desk = open();
     expect(await complete(desk)).toEqual({ phase: "failed" });
-    await vi.waitFor(() => expect(desk.current()).toEqual({ phase: "looking" }));
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(desk.known()).toEqual({ phase: "failed" });
+    expect(best).toHaveBeenCalledTimes(1);
     expect(await complete(desk)).toMatchObject({ phase: "ready", best: BEST });
   });
 

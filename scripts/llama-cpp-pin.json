@@ -5,6 +5,7 @@
   "requiredOptions": [
     "--alias",
     "--api-key-file",
+    "--cache-ram",
     "--cache-type-k",
     "--cache-type-v",
     "--cors-origins",

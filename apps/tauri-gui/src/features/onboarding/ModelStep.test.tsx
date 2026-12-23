@@ -145,10 +145,11 @@ describe("ModelStep with Mokun's own engine", () => {
   it("offers another app's models only while that app does not serve them itself", async () => {
     const { unmount } = render(<Step deps={depsWith([lmstudio])} status={engineOff} />);
     await screen.findByRole("button", { name: "Set up…" });
-    expect(screen.queryByText("Models you already have")).toBeNull();
+    expect(screen.queryByText(/in LM Studio's folder/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Add folder…" })).toBeTruthy();
     unmount();
     render(<Step deps={depsWith([ollama])} status={engineOff} />);
-    expect(await screen.findByText("Models you already have")).toBeTruthy();
+    expect(await screen.findByText(/in LM Studio's folder/)).toBeTruthy();
   });
 
   it("hands the used model on with its name", async () => {

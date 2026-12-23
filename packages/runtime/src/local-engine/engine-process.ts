@@ -9,20 +9,19 @@ import { existsSync } from "node:fs";
 
 import { hostSpawnCwd } from "../platform/host-spawn-cwd.js";
 import { signalProcessGroup } from "../platform/process-group.js";
-import { childSafeEnv } from "../platform/user-tool-env.js";
 import { isPidRunning, readPidStartTime } from "../utils/process-identity.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { asRecord } from "../utils/unknown-record.js";
 import type { EngineHome } from "./engine-home.js";
 import type { EngineFailure, EngineLaunch } from "./engine-types.js";
-import { readLlamaCppFailure } from "./llama-cpp.js";
+import { readLlamaCppFailure, engineEnv } from "./llama-cpp.js";
 
 /** Pause between two looks at whether a loading engine answers.
  * @provenance design */
 const HEALTH_POLL_MS = 100;
 /** An engine asked to stop may still write its prompt cache; past this it is killed.
  * @provenance cap */
-const STOP_GRACE_MS = 10_000;
+export const STOP_GRACE_MS = 10_000;
 /** The engine's last output, kept to explain a failure.
  * @provenance cap */
 const LOG_TAIL_CHARS = 8_000;
@@ -120,7 +119,7 @@ export class EngineProcess {
         detached: process.platform !== "win32",
         stdio: ["ignore", "pipe", "pipe"],
         windowsHide: true,
-        env: childSafeEnv(process.env)
+        env: engineEnv(process.env)
       }
     );
     const running = new EngineProcess(child, launch, home.baseUrl(), home, log);
@@ -159,7 +158,8 @@ export class EngineProcess {
   async stop(): Promise<void> {
     const { pid } = this.child;
     if (this.gone || !pid) return;
-    signalProcessGroup(pid, "SIGTERM");
+    // Windows can only force a program without a window to end; the engine has nothing to save.
+    signalProcessGroup(pid, process.platform === "win32" ? "SIGKILL" : "SIGTERM");
     const kill = setTimeout(() => signalProcessGroup(pid, "SIGKILL"), STOP_GRACE_MS);
     await this.exited;
     clearTimeout(kill);

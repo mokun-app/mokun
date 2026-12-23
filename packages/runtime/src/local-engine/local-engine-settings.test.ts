@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { modelChoices, readModelChoices, withModelChoices } from "./local-engine-settings.js";
+import {
+  modelChoices,
+  readModelChoices,
+  withModelChoices,
+  withModelFolder
+} from "./local-engine-settings.js";
 
 const ID = "acme/Finch-4B-GGUF:Q4_K_M";
 
@@ -43,5 +48,39 @@ describe("withModelChoices", () => {
     });
     expect(modelChoices(after, ID)).toEqual({ cacheBits: 8 });
     expect(withModelChoices(after, ID, {})).toEqual(before);
+  });
+});
+
+describe("withModelFolder", () => {
+  const STANDARD = "/home/alice/.mokun/local-models";
+  const use = (...[settings, dir, as]: [object, string, "downloads" | "search" | "none"]) =>
+    withModelFolder(settings, dir, as, STANDARD);
+
+  it("adds folders without moving the place for new models", () => {
+    const one = use({ useOtherAppsModels: true }, "/a", "search");
+    expect(one).toEqual({ useOtherAppsModels: true, moreModelDirs: ["/a"] });
+    expect(use(one, "/b", "search").moreModelDirs).toEqual(["/a", "/b"]);
+    expect(use(one, "/a", "search")).toEqual(one);
+    expect(use(one, STANDARD, "search")).toEqual(one);
+  });
+
+  it("keeps the former place for new models in the list", () => {
+    const first = use({}, "/a", "downloads");
+    expect(first).toEqual({ modelsDir: "/a", moreModelDirs: ["/a"] });
+    expect(use(first, "/b", "downloads")).toEqual({
+      modelsDir: "/b",
+      moreModelDirs: ["/a", "/b"]
+    });
+    expect(use(first, STANDARD, "downloads")).toEqual({ moreModelDirs: ["/a"] });
+    expect(use({ modelsDir: "/old" }, "/b", "search")).toEqual({
+      modelsDir: "/old",
+      moreModelDirs: ["/old", "/b"]
+    });
+  });
+
+  it("goes back to the standard folder when the place for new models leaves the list", () => {
+    expect(use({ modelsDir: "/a", moreModelDirs: ["/a", "/b"] }, "/a", "none")).toEqual({
+      moreModelDirs: ["/b"]
+    });
   });
 });

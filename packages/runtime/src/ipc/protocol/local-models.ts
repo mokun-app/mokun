@@ -1,4 +1,7 @@
-import type { LocalModelChoices } from "../../local-engine/local-engine-settings.js";
+import type {
+  LocalModelChoices,
+  ModelFolderUse
+} from "../../local-engine/local-engine-settings.js";
 import type {
   LocalLibraryErrorCode,
   LocalLibraryView,
@@ -58,6 +61,11 @@ export interface IpcLocalModelMethods {
   /** Saves the whole set of choices for a model, on this computer or still to come; `{}` makes it automatic. */
   customizeLocalModel: {
     params: { id: string; choices: LocalModelChoices };
+    result: { success: true } | LocalModelsRefused;
+  };
+  /** Adds a folder of the user's to those Mokun looks in, makes one the place for new models, or takes it out. No file moves. */
+  useLocalModelFolder: {
+    params: { path: string; use: ModelFolderUse };
     result: { success: true } | LocalModelsRefused;
   };
   /** Frees the memory as soon as no answer is being written. */

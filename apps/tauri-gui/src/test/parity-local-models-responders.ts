@@ -23,7 +23,8 @@ import {
   repository,
   runningDownload,
   searchRows,
-  setupOf
+  setupOf,
+  standardFolder
 } from "./fixtures/local-models.js";
 
 /** @provenance design */
@@ -43,6 +44,14 @@ export interface LocalModelsSnapshot {
   localEngine: LocalEngineStatus;
   connectedProviders?: ConnectedProviderRow[];
 }
+
+const addedFolder = {
+  ...standardFolder,
+  path: "/mnt/archive/gguf",
+  standard: false,
+  downloads: false,
+  models: 4
+};
 
 /** Settings a save changes, so the pane shows what it wrote. */
 function keepSettings(
@@ -88,7 +97,13 @@ export function registerLocalModelResponders(
       ? { ...engineOff, phase: "ready", model: ownModel.id, usedMiB: 29_700 }
       : engineOff;
   let library: LocalLibraryView =
-    mode === "installed" ? { ...emptyLibrary, models: [ownModel] } : emptyLibrary;
+    mode === "installed"
+      ? {
+          ...emptyLibrary,
+          folders: [{ ...standardFolder, models: 1 }, addedFolder],
+          models: [ownModel]
+        }
+      : emptyLibrary;
   const settings = mode ? keepSettings(transport, firstSettings(mode)) : () => ({});
   let timer: ReturnType<typeof setInterval> | undefined;
   const show = (next: LocalEngineStatus): void => {

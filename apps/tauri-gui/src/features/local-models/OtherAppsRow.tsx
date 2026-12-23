@@ -1,6 +1,7 @@
 /**
- * Models another app on this computer already downloaded. Mokun's own engine
- * runs them from where they are, without a second copy.
+ * Models that are on this computer already, in another app's folder or one the
+ * user names. Mokun's own engine runs them from where they are, without a
+ * second copy.
  */
 
 import { useRef, useState, type JSX } from "react";
@@ -8,16 +9,30 @@ import type { LocalLibraryView, LocalModelRow } from "@mokun/runtime/ipc/browser
 import { uiText } from "../../i18n/ui-text.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { Button } from "../../ui/primitives/Button.js";
+import { Divider } from "../../ui/primitives/Divider.js";
 import { POPOVER_METRICS, PopoverPanel } from "../../ui/primitives/Popover.js";
 import { Spinner } from "../../ui/primitives/Spinner.js";
 import { iconSizes, paletteFor, radii, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
 import { OnboardingRow, StatusChip } from "../onboarding/OnboardingRow.js";
-import { modelFacts, whereFoundText } from "./local-model-text.js";
+import { SettingsAccentLink } from "../settings/settings-controls.js";
+import { modelFacts, noSecondCopyText, whereFoundText } from "./local-model-text.js";
 import { FitLabel } from "./LocalModelParts.js";
 import type { LocalModels } from "./use-local-models.js";
 
 /** @provenance design */
 const LIST = { width: 380, maxHeight: 280 } as const;
+
+/** What the row says: the model in use, what was found, or what to do. */
+function rowDetail(
+  apps: LocalLibraryView["otherApps"],
+  found: readonly LocalModelRow[],
+  used: LocalModelRow | undefined
+): string {
+  if (used) return used.name;
+  const added = found.filter((model) => model.source === "folder").length;
+  if (added > 0) return noSecondCopyText(apps, added);
+  return apps.length > 0 ? whereFoundText(apps) : uiText("localModels.folders.nameIt");
+}
 
 function FoundModel({
   mode,
@@ -79,12 +94,18 @@ export function OtherAppsRow({
   const used = found.find((model) => model.id === inUse);
   const reading = local.loading || local.busyId !== null;
   const title = uiText("localModels.offer.alreadyHave");
+  // Nothing to choose from yet: the row asks for a folder.
+  const isEmpty = apps.length === 0 && !local.library?.folders.some((folder) => !folder.standard);
+  const addFolder = async (): Promise<void> => {
+    setChoosing(false);
+    if (await local.chooseFolder("search")) setChoosing(true);
+  };
   return (
     <OnboardingRow
       mode={mode}
       leading={<PhosphorGlyph id="hard-drives" size={iconSizes.toolbar} />}
       title={title}
-      detail={used?.name ?? whereFoundText(apps)}
+      detail={rowDetail(apps, found, used)}
       trailing={
         <>
           {used ? <StatusChip mode={mode} label={uiText("onboarding.model.inUse")} /> : null}
@@ -92,13 +113,14 @@ export function OtherAppsRow({
             <Button
               mode={mode}
               size="compact"
-              aria-expanded={choosing}
+              aria-expanded={isEmpty ? undefined : choosing}
               onClick={() => {
+                if (isEmpty) return void addFolder();
                 setChoosing((open) => !open);
-                if (!sharesFolder) local.setUseOtherApps(true);
+                if (!sharesFolder && apps.length > 0) local.setUseOtherApps(true);
               }}
             >
-              {uiText("localModels.offer.choose")}
+              {uiText(isEmpty ? "localModels.folders.add" : "localModels.offer.choose")}
             </Button>
             {choosing ? (
               <PopoverPanel
@@ -140,6 +162,14 @@ export function OtherAppsRow({
                       }}
                     />
                   ))}
+                </div>
+                <Divider mode={mode} style={{ margin: "6px 0" }} />
+                <div style={{ padding: "4px 10px" }}>
+                  <SettingsAccentLink
+                    mode={mode}
+                    label={uiText("localModels.folders.add")}
+                    onClick={() => void addFolder()}
+                  />
                 </div>
               </PopoverPanel>
             ) : null}

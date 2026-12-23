@@ -16556,6 +16556,40 @@
         }
       }
     },
+    "A chat is using this model right now. Try again when it has finished." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Chat verwendet dieses Modell gerade. Versuche es noch einmal, wenn er fertig ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un chat está usando este modelo. Inténtalo de nuevo cuando termine."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une discussion utilise ce modèle en ce moment. Réessayez quand elle aura terminé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在、チャットがこのモデルを使用しています。終わってからもう一度お試しください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有聊天正在使用此模型。请等它完成后再试。"
+          }
+        }
+      }
+    },
     "A Claude-style .skill or .zip package, a skill folder, or a single SKILL.md file." : {
       "localizations" : {
         "de" : {
@@ -20035,6 +20069,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加文件…"
+          }
+        }
+      }
+    },
+    "Add folder…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner hinzufügen…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir carpeta…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un dossier…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダを追加…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加文件夹…"
           }
         }
       }
@@ -37471,6 +37539,40 @@
         }
       }
     },
+    "Mokun also finds models you put there" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun findet auch, was du selbst hineinlegst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun también encuentra los modelos que pongas ahí"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun trouve aussi les modèles que vous y placez"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分で置いたモデルも Mokun が見つけます"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你自己放入的模型 Mokun 也能找到"
+          }
+        }
+      }
+    },
     "Mokun also picks up skills from .mokun/skills and .claude/skills in the project, and from ~/.claude/skills, ~/.cursor/skills, ~/.agents and ~/.config/mokun/skills." : {
       "localizations" : {
         "de" : {
@@ -38593,6 +38695,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mokun 版式"
+          }
+        }
+      }
+    },
+    "Mokun lists the models in this folder. The files stay where they are." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun zeigt die Modelle aus diesem Ordner an. Die Dateien bleiben, wo sie sind."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun muestra los modelos de esta carpeta. Los archivos se quedan donde están."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun affiche les modèles de ce dossier. Les fichiers restent où ils sont."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun はこのフォルダのモデルを表示します。ファイルは今の場所に残ります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun 会列出此文件夹中的模型。文件保留在原位置。"
           }
         }
       }
@@ -66812,6 +66948,41 @@
         }
       }
     },
+    "Frees %@. You put this file here yourself, so Mokun cannot bring it back." : {
+      "comment" : "Deleting a local model file the user copied into the folder; the argument is a size",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gibt %@ frei. Du hast diese Datei selbst hierher gelegt, Mokun kann sie nicht zurückholen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libera %@. Este archivo lo añadiste tú, así que Mokun no puede recuperarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libère %@. Vous avez placé ce fichier ici vous-même : Mokun ne peut pas le récupérer."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ が空きます。ご自身で置いたファイルのため、Mokun では元に戻せません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可释放 %@。此文件是你自己放入的，Mokun 无法恢复。"
+          }
+        }
+      }
+    },
     "Frees the memory. The model loads again with your next message." : {
       "localizations" : {
         "de" : {
@@ -87538,6 +87709,75 @@
         }
       }
     },
+    "Model folder" : {
+      "comment" : "Where a model that is downloaded will be kept",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modellordner"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carpeta de modelos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dossier des modèles"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルのフォルダ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型文件夹"
+          }
+        }
+      }
+    },
+    "Model folders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modellordner"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carpetas de modelos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dossiers de modèles"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルのフォルダ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型文件夹"
+          }
+        }
+      }
+    },
     "Model limits" : {
       "localizations" : {
         "de" : {
@@ -87883,7 +88123,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modelle, die du schon hast"
+            "value" : "Vorhandene Modelle"
           }
         },
         "es" : {
@@ -87895,7 +88135,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modèles que vous avez déjà"
+            "value" : "Modèles déjà présents"
           }
         },
         "ja" : {
@@ -89298,6 +89538,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "名称（可选）"
+          }
+        }
+      }
+    },
+    "Name the folder they are in" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sage Mokun, wo sie liegen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indica dónde están"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indiquez leur dossier"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルが入っているフォルダを指定"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指定模型所在的文件夹"
           }
         }
       }
@@ -91230,6 +91504,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新建无痕聊天"
+          }
+        }
+      }
+    },
+    "New models go here" : {
+      "comment" : "Mark on the folder downloads go to",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Modelle kommen hierher"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los modelos nuevos van aquí"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les nouveaux modèles vont ici"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいモデルの保存先"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新模型存放于此"
           }
         }
       }
@@ -108557,6 +108866,40 @@
         }
       }
     },
+    "Put a model file (GGUF) into one of these folders and it appears under Models." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leg eine Modelldatei (GGUF) in einen dieser Ordner und sie erscheint unter Modelle."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pon un archivo de modelo (GGUF) en una de estas carpetas y aparecerá en Modelos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placez un fichier de modèle (GGUF) dans l’un de ces dossiers et il apparaît sous Modèles."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これらのフォルダのいずれかにモデルファイル（GGUF）を置くと、「モデル」に表示されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将模型文件（GGUF）放入其中一个文件夹，它就会显示在“模型”下。"
+          }
+        }
+      }
+    },
     "Put it into the file as it is" : {
       "localizations" : {
         "de" : {
@@ -108587,6 +108930,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "原样写入文件"
+          }
+        }
+      }
+    },
+    "Put new models here" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Modelle hier ablegen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar aquí los modelos nuevos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre les nouveaux modèles ici"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいモデルをここに保存"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将新模型存放到这里"
           }
         }
       }
@@ -147847,6 +148224,40 @@
         }
       }
     },
+    "This folder holds all your files. Choose the one with the models." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Ordner liegen alle deine Dateien. Wähle den mit den Modellen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta carpeta contiene todos tus archivos. Elige la de los modelos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce dossier contient tous vos fichiers. Choisissez celui des modèles."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このフォルダにはすべてのファイルが入っています。モデルのフォルダを選んでください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件夹包含你的所有文件。请选择存放模型的文件夹。"
+          }
+        }
+      }
+    },
     "This folder is empty" : {
       "localizations" : {
         "de" : {
@@ -154284,40 +154695,6 @@
         }
       }
     },
-    "Use Mokun's own folder again" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wieder Mokuns eigenen Ordner verwenden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Volver a usar la carpeta de Mokun"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revenir au dossier de Mokun"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun のフォルダに戻す"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "恢复使用 Mokun 的文件夹"
-          }
-        }
-      }
-    },
     "Use project system" : {
       "localizations" : {
         "de" : {
@@ -157940,40 +158317,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "可读取或写入的位置"
-          }
-        }
-      }
-    },
-    "Where models are kept" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ablageort der Modelle"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dónde se guardan los modelos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Où sont conservés les modèles"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "モデルの保存場所"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模型存放位置"
           }
         }
       }

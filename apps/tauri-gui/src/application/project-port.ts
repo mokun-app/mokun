@@ -44,7 +44,7 @@ export const PROJECT_ADDRESSED_METHODS: ReadonlySet<string> = new Set([
 ]);
 
 /** What the action adapters of a pane use of the store. */
-export type RuntimePort = Pick<ChatStore, "executeRaw" | "execute" | "command">;
+export type RuntimePort = Pick<ChatStore, "executeRaw" | "execute" | "command" | "getSnapshot">;
 
 /**
  * The methods whose runtime handler takes `scope: "global" | "project"` (`IpcSwitchScope`): the skill,
@@ -94,6 +94,7 @@ export function projectScopedPort(
   const scoped = (method: string, params: unknown): unknown =>
     scope ? withScope(method, params, scope) : params;
   return {
+    getSnapshot: () => store.getSnapshot(),
     executeRaw: (method, params, options) =>
       store.executeRaw(method, scoped(method, params), named(method, options)),
     execute: (method, params, options) =>

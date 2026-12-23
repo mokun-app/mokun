@@ -10,7 +10,8 @@ import path from "node:path";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { localModelId, readGgufRepository, type GgufFile, type GgufVersion } from "./gguf-files.js";
 import { readGgufHeader, type GgufHeader } from "./gguf-header.js";
-import { repoFolders, type ModelRoot, type ModelRootKind, type RepoFolder } from "./model-roots.js";
+import { repoFolders, type RepoFolder } from "./model-layout.js";
+import type { ModelRoot } from "./model-roots.js";
 
 export interface InstalledModel {
   /** `owner/repo:version`, the id chats use. */
@@ -19,7 +20,7 @@ export interface InstalledModel {
   version: GgufVersion;
   /** Folder of the repository; the version's paths are relative to it. */
   dir: string;
-  root: ModelRootKind;
+  root: ModelRoot;
   /** The file the engine opens. */
   file: string;
   /** The file that lets the model see images. */
@@ -44,15 +45,28 @@ function headerOf(file: string, size: number, mtimeMs: number): Promise<GgufHead
   return header;
 }
 
-async function ggufFilesIn(dir: string): Promise<GgufFile[]> {
-  let names: string[];
+/** Folders below a repository's own that are looked into; publishers use one, for a version.
+ * @provenance design */
+const FILE_DEPTH = 2;
+
+async function namesBelow(dir: string, depth = FILE_DEPTH): Promise<string[]> {
   try {
-    names = await readdir(dir, { recursive: true });
+    const entries = await readdir(dir, { withFileTypes: true });
+    const names = entries.map(async (entry) => {
+      if (!entry.isDirectory()) return [entry.name];
+      if (depth === 0) return [];
+      const below = await namesBelow(path.join(dir, entry.name), depth - 1);
+      return below.map((name) => path.join(entry.name, name));
+    });
+    return (await Promise.all(names)).flat();
   } catch (error) {
     noteSuppressedError("model-store.files", error, "probe");
     return [];
   }
-  const files = names
+}
+
+async function ggufFilesIn({ dir, files: known }: RepoFolder): Promise<GgufFile[]> {
+  const files = (known ?? (await namesBelow(dir)))
     .filter((name) => name.toLowerCase().endsWith(".gguf"))
     .map(async (name): Promise<GgufFile[]> => {
       try {
@@ -67,8 +81,9 @@ async function ggufFilesIn(dir: string): Promise<GgufFile[]> {
   return (await Promise.all(files)).flat();
 }
 
-async function modelsIn(root: ModelRoot, { repo, dir }: RepoFolder): Promise<InstalledModel[]> {
-  const { versions, projectors } = readGgufRepository(repo, await ggufFilesIn(dir));
+async function modelsIn(root: ModelRoot, folder: RepoFolder): Promise<InstalledModel[]> {
+  const { repo, dir } = folder;
+  const { versions, projectors } = readGgufRepository(repo, await ggufFilesIn(folder));
   const [projector] = projectors;
   const models = versions.map(async (version): Promise<InstalledModel[]> => {
     const file = path.join(dir, version.files[0]!.path);
@@ -82,7 +97,7 @@ async function modelsIn(root: ModelRoot, { repo, dir }: RepoFolder): Promise<Ins
         repo,
         version,
         dir,
-        root: root.kind,
+        root,
         file,
         ...(projector ? { projector: { ...projector, file: path.join(dir, projector.path) } } : {}),
         header
@@ -92,16 +107,22 @@ async function modelsIn(root: ModelRoot, { repo, dir }: RepoFolder): Promise<Ins
   return (await Promise.all(models)).flat();
 }
 
-/** Every model the roots hold, or those of one repository; of the same model in two roots the first counts. */
+/** Every model the roots hold, or those of one repository; of the same model or file in two roots the first counts. */
 export async function installedModels(
   roots: readonly ModelRoot[],
   onlyRepo?: string
 ): Promise<InstalledModel[]> {
   const byId = new Map<string, InstalledModel>();
+  const files = new Set<string>();
   for (const root of roots) {
-    const repos = (await repoFolders(root)).filter(({ repo }) => !onlyRepo || repo === onlyRepo);
+    const repos = await repoFolders(root, onlyRepo);
     const found = (await Promise.all(repos.map((repo) => modelsIn(root, repo)))).flat();
-    for (const model of found) if (!byId.has(model.id)) byId.set(model.id, model);
+    for (const model of found) {
+      // One added folder may lie within another.
+      if (byId.has(model.id) || files.has(model.file)) continue;
+      byId.set(model.id, model);
+      files.add(model.file);
+    }
   }
   return [...byId.values()].sort((a, b) => a.id.localeCompare(b.id));
 }

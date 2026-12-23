@@ -53,6 +53,12 @@ struct LocalModelOfferCard: View {
                     .padding(.horizontal, 20)
                     .padding(.bottom, 12)
             }
+            if let folder = targetFolder {
+                MokunDivider().padding(.horizontal, 20)
+                folderLine(folder)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
+            }
             if note != nil || suggestion != nil {
                 MokunDivider().padding(.horizontal, 20)
                 footer
@@ -185,6 +191,32 @@ struct LocalModelOfferCard: View {
             } else {
                 Button("Use") { onUse(model) }.buttonStyle(MokunPrimaryButtonStyle(size: .large))
             }
+        }
+    }
+
+    // MARK: - Folder
+
+    /// Where the download will go, to be settled before it starts. Settings lists the folders below the card,
+    /// and a drive without enough space is named above.
+    private var targetFolder: LocalLibrary.Folder? {
+        place == .onboarding && suggestion != nil && !lacksSpace ? local.library?.folder : nil
+    }
+
+    private func folderLine(_ folder: LocalLibrary.Folder) -> some View {
+        HStack(spacing: 8) {
+            MokunSymbolImage(name: "folder", pointSize: MokunIconSize.toolbar, weight: .medium)
+                .foregroundStyle(MokunTheme.inkSecondary)
+                .accessibilityHidden(true)
+            Text("Model folder", comment: "Where a model that is downloaded will be kept")
+                .font(MokunType.chrome(MokunType.bodySmall, weight: .semibold))
+                .foregroundStyle(MokunTheme.ink)
+            Text(verbatim: "\(LocalModelText.place(folder)) · \(String(localized: "Mokun also finds models you put there"))")
+                .font(MokunType.chrome(MokunType.bodySmall))
+                .foregroundStyle(MokunTheme.inkSecondary)
+                .lineLimit(1)
+                .help(folder.path)
+            Spacer(minLength: 8)
+            link(String(localized: "Change…"), action: onChooseFolder)
         }
     }
 

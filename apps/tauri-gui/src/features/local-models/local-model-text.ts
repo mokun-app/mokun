@@ -14,7 +14,7 @@ import type {
 import { activeUiLocale, uiText } from "../../i18n/ui-text.js";
 
 type OtherApp = LocalLibraryView["otherApps"][number];
-type Folder = LocalLibraryView["folder"];
+type Folder = LocalLibraryView["folders"][number];
 
 /** @provenance external */
 export const BYTES_PER_MIB = 1_048_576;
@@ -155,6 +155,7 @@ export function failureText(download: LocalDownloadRow): string {
 export function sourceName(source: LocalModelRow["source"]): string | null {
   switch (source) {
     case "own":
+    case "folder":
       return null;
     case "lmstudio":
       return "LM Studio";
@@ -177,8 +178,9 @@ export function alsoUseText(apps: readonly OtherApp[]): string {
     : uiText("localModels.text.alsoUseMany");
 }
 
-export function noSecondCopyText(apps: readonly OtherApp[]): string {
-  const count = apps.reduce((sum, app) => sum + app.models, 0);
+/** `more`: models from folders the user added. */
+export function noSecondCopyText(apps: readonly OtherApp[], more = 0): string {
+  const count = apps.reduce((sum, app) => sum + app.models, more);
   return uiText("localModels.text.noSecondCopy", {
     models: uiText("providers.badge.models", { count })
   });
@@ -217,13 +219,28 @@ export function driveOf(path: string): string | null {
   return mounted ? (mounted[1] ?? mounted[2] ?? mounted[3] ?? null) : null;
 }
 
-/** "On this computer, 212 GB free"; a chosen folder on another drive goes by the drive's name. */
+/** "On this computer, 212 GB free"; an added folder on another drive goes by the drive's name. */
 export function placeText(folder: Folder): string {
   // Texts put the place before a full stop of their own.
   if (!folder.connected) return uiText("localModels.failure.folder").replace(/[.。]$/, "");
   const size = diskSize(folder.freeBytes);
-  const drive = folder.chosen ? driveOf(folder.path) : null;
+  const drive = folder.standard ? null : driveOf(folder.path);
   return drive
     ? uiText("localModels.text.onDrive", { drive, size })
     : uiText("localModels.text.onThisComputer", { size });
 }
+
+export function folderName(folder: Folder): string {
+  if (folder.standard) return uiText("localModels.page.folder");
+  return folder.path.split(/[\\/]/).filter(Boolean).at(-1) ?? folder.path;
+}
+
+/** "On this computer, 212 GB free · 4 models" */
+export function folderFacts(folder: Folder): string {
+  if (!folder.connected || folder.models === 0) return placeText(folder);
+  return `${placeText(folder)} · ${uiText("providers.badge.models", { count: folder.models })}`;
+}
+
+/** Where new models go. */
+export const targetFolder = (library: LocalLibraryView): Folder =>
+  library.folders.find((folder) => folder.downloads) ?? library.folders[0]!;

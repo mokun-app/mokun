@@ -101,7 +101,7 @@ export const SETTINGS_SEARCH_ROWS: readonly SettingsSearchHit[] = [
   row(
     "providers.localModelsFolder",
     "providers",
-    uiText("localModels.page.where"),
+    uiText("localModels.folders.title"),
     uiText("localModels.searchRow.folder")
   ),
   {

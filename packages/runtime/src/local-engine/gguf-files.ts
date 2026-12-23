@@ -130,6 +130,33 @@ function byProjectorQuality(a: GgufFile, b: GgufFile): number {
   return distance(a) - distance(b) || a.path.localeCompare(b.path);
 }
 
+/** Whether a folder is named after a version (`UD-Q4_K_XL`) and not after a model. */
+export const isVersionName = (name: string): boolean => QUANT.test(name);
+
+export interface LooseName {
+  file: string;
+  /** Empty when the file is named after its kind alone (`mmproj-F16.gguf`). */
+  name: string;
+  /** It lets a model see images. */
+  projector: boolean;
+}
+
+/** The model a file belongs to, by its own name alone; undefined for helpers. */
+export function looseModelName(file: string): LooseName | undefined {
+  const role = roleOf(file);
+  // An id is cut at its first colon.
+  if (role === "draft" || role === "piece" || file.includes(":")) return undefined;
+  const bare = stemOf(file).replace(PART, "").replace(QUANT, "");
+  const projector = role === "projector";
+  const name = projector
+    ? bare
+        .split(/[-_]/)
+        .filter((part) => part.toLowerCase() !== PROJECTOR_NAME)
+        .join("-")
+    : bare;
+  return { file, name, projector };
+}
+
 export function readGgufRepository(repo: string, files: readonly GgufFile[]): GgufRepository {
   const gguf = files.filter((file) => /\.gguf$/i.test(file.path));
   const having = (role: Role) => gguf.filter((file) => roleOf(file.path) === role);

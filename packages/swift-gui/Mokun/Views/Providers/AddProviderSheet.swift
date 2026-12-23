@@ -52,7 +52,7 @@ struct ProvidersEmptyState: View {
                         .font(MokunType.chrome(MokunType.body)).foregroundStyle(MokunTheme.inkSecondary)
                 }
                 LocalModelOfferView(local: local, providers: vm, place: .onboarding)
-                if let apps = local.library?.otherApps, !apps.isEmpty {
+                if let apps = local.library?.otherApps {
                     OnboardingOtherAppsRow(local: local, providers: vm, apps: apps).onboardingPanel()
                 }
                 AddProviderCatalog(vm: vm, catalog: catalog, connectedIds: [], query: "", keyLimit: 4, onMore: onMore, onDone: {})

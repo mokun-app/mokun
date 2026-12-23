@@ -135,6 +135,8 @@ enum LocalModelText {
         case .busy: return String(localized: "Hugging Face is busy. Try again in a few minutes.")
         case .unreachable: return String(localized: "Hugging Face cannot be reached.")
         case .unavailable: return String(localized: "Mokun's own engine is not part of this build.")
+        case .inUse: return String(localized: "A chat is using this model right now. Try again when it has finished.")
+        case .tooWide: return String(localized: "This folder holds all your files. Choose the one with the models.")
         case .refused: return String(localized: "One of the extra start options is not allowed.")
         }
     }
@@ -153,8 +155,9 @@ enum LocalModelText {
         return String(localized: "Also use \(source)'s models", comment: "Switch; the argument is an app's name, e.g. LM Studio")
     }
 
-    static func noSecondCopy(_ apps: [LocalLibrary.OtherApp]) -> String {
-        let count = apps.reduce(0) { $0 + $1.models }
+    static func noSecondCopy(_ apps: [LocalLibrary.OtherApp]) -> String { noSecondCopy(apps.reduce(0) { $0 + $1.models }) }
+
+    static func noSecondCopy(_ count: Int) -> String {
         return String(localized: "\(ProviderStatusText.modelCount(count)), no second copy", comment: "Models of other apps are used where they are; the argument reads 4 models")
     }
 
@@ -174,13 +177,25 @@ enum LocalModelText {
     /// The app that downloaded a model; nil for Mokun itself.
     static func source(_ source: LocalModelSource) -> String? {
         switch source {
-        case .own: nil
+        case .own, .folder: nil
         case .lmstudio: "LM Studio"
         case .huggingface: "Hugging Face"
         }
     }
 
     // MARK: - Folder
+
+    static func name(_ folder: LocalLibrary.Folder) -> String {
+        folder.standard
+            ? String(localized: "Mokun models", comment: "Folder of the models Mokun downloaded")
+            : URL(fileURLWithPath: folder.path).lastPathComponent
+    }
+
+    /// "On this Mac, 212 GB free · 4 models"
+    static func facts(_ folder: LocalLibrary.Folder) -> String {
+        guard folder.connected, folder.models > 0 else { return place(folder) }
+        return "\(place(folder)) · \(ProviderStatusText.modelCount(folder.models))"
+    }
 
     /// "On this Mac, 212 GB free"; a folder on another drive goes by the drive's name.
     static func place(_ folder: LocalLibrary.Folder) -> String {

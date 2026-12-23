@@ -32,6 +32,7 @@ import {
   permissionCardPhrases,
   renderPermissionCard
 } from "../agent/presentation/permission-card.js";
+import { knownFailurePhrase } from "../local-engine/engine-failure-text.js";
 import { localizeDesignPackResult } from "../design/design-output-type-copy.js";
 import type { StateSnapshot } from "./state-broadcaster.js";
 import { CATALOG_RESULT_METHODS, localizeCatalogResult } from "./localized-catalog-result.js";
@@ -158,6 +159,22 @@ function localizedUserInput(
   }));
 }
 
+type WireLocalEngine = NonNullable<StateSnapshot["localEngine"]>;
+const localEngineCache = new Map<DisplayLocale, WeakMap<WireLocalEngine, WireLocalEngine>>();
+
+function localizedLocalEngine(
+  wire: StateSnapshot["localEngine"],
+  locale: DisplayLocale
+): StateSnapshot["localEngine"] {
+  const { failureText } = wire ?? {};
+  if (!wire || !failureText) return wire;
+  const reason = knownFailurePhrase(wire.failure);
+  return localizedOnce(localEngineCache, locale, wire, () => ({
+    ...wire,
+    failureText: localizedScalar(failureText, reason, locale) ?? failureText
+  }));
+}
+
 export function localizeStateSnapshot(
   snapshot: StateSnapshot,
   locale: string,
@@ -193,6 +210,7 @@ export function localizeStateSnapshot(
       phrases.pendingUserInput,
       locale
     ),
+    localEngine: localizedLocalEngine(snapshot.localEngine, locale),
     messages: localizeWireMessages(snapshot.messages, locale, localizers),
     liveTurnPresentation: localizeLiveTurn(snapshot.liveTurnPresentation, locale, localizers)
   };

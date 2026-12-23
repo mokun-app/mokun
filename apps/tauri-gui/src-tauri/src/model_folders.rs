@@ -1,0 +1,108 @@
+//! The folders Mokun looks for local models in, changed and shown natively.
+//!
+//! Threat class `files`: a new folder comes only from a one-shot
+//! `ModelsFolder` picker grant. A folder the renderer names has to be one the
+//! runtime already lists (`getLocalLibrary`, asked here), and showing it opens
+//! that folder itself in the file manager, never something inside it.
+
+use std::path::{Path, PathBuf};
+
+use tauri::{AppHandle, State};
+use tauri_plugin_opener::OpenerExt;
+
+use crate::runtime_connection::{IpcRequest, IpcResponse};
+use crate::{consume_grant, AppState, GrantPurpose};
+
+/// The listed folder the renderer named, spelled as the runtime spells it.
+pub fn listed_folder(answer: &serde_json::Value, named: &str) -> Option<PathBuf> {
+    answer
+        .pointer("/library/folders")?
+        .as_array()?
+        .iter()
+        .filter_map(|folder| folder.get("path")?.as_str())
+        .find(|path| *path == named && Path::new(path).is_absolute())
+        .map(PathBuf::from)
+}
+
+async fn ask(
+    state: &AppState,
+    connection_id: &str,
+    method: &str,
+    params: Option<serde_json::Value>,
+) -> Result<IpcResponse, String> {
+    let request = IpcRequest {
+        id: format!("tauri-models-{}", uuid::Uuid::new_v4()),
+        method: method.to_owned(),
+        session_id: None,
+        params,
+    };
+    state
+        .connections
+        .execute(connection_id, request)
+        .await
+        .map_err(|error| error.to_string())
+}
+
+async fn require_listed(
+    state: &AppState,
+    connection_id: &str,
+    named: &str,
+) -> Result<PathBuf, String> {
+    ask(state, connection_id, "getLocalLibrary", None)
+        .await?
+        .result
+        .as_ref()
+        .and_then(|answer| listed_folder(answer, named))
+        .ok_or_else(|| "not one of the model folders".to_owned())
+}
+
+async fn use_folder(
+    state: &AppState,
+    connection_id: &str,
+    folder: &Path,
+    usage: &str,
+) -> Result<IpcResponse, String> {
+    let params = serde_json::json!({ "path": folder.to_string_lossy(), "use": usage });
+    ask(state, connection_id, "useLocalModelFolder", Some(params)).await
+}
+
+/// Adds the folder the user just picked, or makes it the place for new models.
+#[tauri::command]
+pub async fn use_model_folder_from_grant(
+    state: State<'_, AppState>,
+    connection_id: String,
+    grant_id: String,
+    usage: String,
+) -> Result<IpcResponse, String> {
+    let folder = consume_grant(&state, &grant_id, GrantPurpose::ModelsFolder, true)?;
+    use_folder(&state, &connection_id, &folder, &usage).await
+}
+
+/// Changes what a listed folder is for, or takes it out of the list.
+#[tauri::command]
+pub async fn use_listed_model_folder(
+    state: State<'_, AppState>,
+    connection_id: String,
+    path: String,
+    usage: String,
+) -> Result<IpcResponse, String> {
+    let folder = require_listed(&state, &connection_id, &path).await?;
+    use_folder(&state, &connection_id, &folder, &usage).await
+}
+
+/// Shows a listed folder in the file manager.
+#[tauri::command]
+pub async fn open_model_folder(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    connection_id: String,
+    path: String,
+) -> Result<(), String> {
+    let folder = require_listed(&state, &connection_id, &path).await?;
+    if !folder.is_dir() {
+        return Err("the folder is not there".to_owned());
+    }
+    app.opener()
+        .open_path(folder.to_string_lossy(), None::<&str>)
+        .map_err(|error| error.to_string())
+}

@@ -3,7 +3,7 @@
 import type { LocalLibraryView } from "@mokun/runtime/ipc/browser";
 import { uiText } from "../../i18n/ui-text.js";
 import { lacksSpace, takesText, type LocalModelOffer } from "./local-model-offer.js";
-import { diskSize, memorySize, placeText, readsText } from "./local-model-text.js";
+import { diskSize, memorySize, placeText, readsText, targetFolder } from "./local-model-text.js";
 
 /** The onboarding shows the card with Mokun's cup; the settings page has the cup in its header. */
 export type OfferPlace = "onboarding" | "settings";
@@ -73,7 +73,10 @@ export function offerLine(
     case "suggested": {
       const size = diskSize(offer.suggestion.downloadBytes);
       return library && lacksSpace(offer.suggestion, library)
-        ? line(uiText("localModels.needsSpace", { size, place: placeText(library.folder) }), true)
+        ? line(
+            uiText("localModels.needsSpace", { size, place: placeText(targetFolder(library)) }),
+            true
+          )
         : line(
             `${readsText(offer.suggestion.images)} · ${uiText("localModels.text.download", { size })}`
           );

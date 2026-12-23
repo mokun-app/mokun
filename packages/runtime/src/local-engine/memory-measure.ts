@@ -4,10 +4,9 @@ import { execFile } from "node:child_process";
 import os from "node:os";
 import { promisify } from "node:util";
 
-import { childSafeEnv } from "../platform/user-tool-env.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { readGgufWeights, type GgufWeights } from "./gguf-header.js";
-import { llamaCppProgram } from "./llama-cpp.js";
+import { engineEnv, llamaCppProgram } from "./llama-cpp.js";
 import {
   AUTOMATIC_CONTEXT_TOKENS,
   MIN_CONTEXT_TOKENS,
@@ -38,7 +37,7 @@ export interface MachineMemory {
 
 async function run(program: string, args: string[]): Promise<string> {
   const { stdout } = await execFileAsync(program, args, {
-    env: childSafeEnv(process.env),
+    env: engineEnv(process.env),
     timeout: MEASURE_TIMEOUT_MS,
     windowsHide: true
   });
@@ -60,6 +59,20 @@ export const allMemoryMiB = ({ devices, totalMiB }: MachineMemory): number =>
   devices
     .filter(({ id }) => !id.startsWith("MTL"))
     .reduce((sum, device) => sum + device.totalMiB, totalMiB);
+
+/** The engine's own limit.
+ * @provenance external */
+const MOST_CACHE_MIB = 8_192;
+
+/** What is left for the beginnings of other chats beside a model; they are kept in plain memory. */
+export function cacheRoomMiB(memory: MachineMemory, needMiB: number): number {
+  const { devices, budgetMiB, totalMiB } = memory;
+  const hasOwnMemory = devices.some(({ id }) => !id.startsWith("MTL"));
+  const room = hasOwnMemory
+    ? totalMiB * (1 - SYSTEM_SHARE) - Math.max(0, needMiB - budgetMiB)
+    : budgetMiB - needMiB;
+  return Math.round(Math.min(MOST_CACHE_MIB, Math.max(0, room)));
+}
 
 let machine: Promise<MachineMemory> | undefined;
 

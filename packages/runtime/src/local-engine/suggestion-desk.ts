@@ -73,13 +73,17 @@ export class SuggestionDesk {
     return this.deps.machine();
   }
 
-  /** What is known now; looks for a suggestion when there is none or it is old. */
-  current(): SuggestionState {
+  /** What is known now. The status asks with every step of a download, so asking starts nothing. */
+  known(): SuggestionState {
+    return this.state ?? { phase: "looking" };
+  }
+
+  /** Looks for a suggestion when there is none, it is old, or the last look failed. */
+  look(): void {
     if (!this.looking && (!this.state || this.deps.now() > this.keptUntil)) {
-      this.looking = this.look()
+      this.looking = this.find()
         .catch((error: unknown) => {
           noteSuppressedError("suggestion-desk.look", error, "best-effort");
-          // Asked again, it tries again.
           this.keptUntil = 0;
           this.set({ phase: "failed" });
         })
@@ -88,7 +92,6 @@ export class SuggestionDesk {
         });
       if (this.state?.phase !== "ready") this.state = { phase: "looking" };
     }
-    return this.state ?? { phase: "looking" };
   }
 
   onChange(listener: (state: SuggestionState) => void): () => void {
@@ -101,7 +104,7 @@ export class SuggestionDesk {
     for (const listener of this.listeners) listener(state);
   }
 
-  private async look(): Promise<void> {
+  private async find(): Promise<void> {
     const machine = await this.deps.machine();
     const kept = await this.read(machine);
     if (kept) return this.set({ phase: "ready", complete: true, ...kept });

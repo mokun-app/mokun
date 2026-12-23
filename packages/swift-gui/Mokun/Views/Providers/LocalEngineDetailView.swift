@@ -38,7 +38,7 @@ struct LocalEngineDetailView: View {
                 } else {
                     modelsSection
                     if let hint = local.library?.faster { FasterEngineNotice(hint: hint, vm: vm, local: local) }
-                    LocalModelsFolderSection(vm: vm, local: local)
+                    LocalModelFoldersSection(vm: vm, local: local)
                     LocalEngineExpertSettings(vm: vm, local: local)
                 }
             }
@@ -89,6 +89,12 @@ struct LocalEngineDetailView: View {
                             .help("Frees the memory. The model loads again with your next message.")
                     }
                 }
+                if let reason = line.reason {
+                    Text(reason)
+                        .font(MokunType.chrome(MokunType.bodySmall))
+                        .foregroundStyle(MokunTheme.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
     }
@@ -126,6 +132,7 @@ struct LocalEngineDetailView: View {
 /// The engine's state in words; nothing while no model is loaded.
 struct LocalEngineStateLine: Equatable {
     let text: String
+    var reason: String?
     var isWorking = false
     var failed = false
 
@@ -134,12 +141,14 @@ struct LocalEngineStateLine: Equatable {
         let name = library?.models.first { $0.id == status.model }?.name
         switch status.phase {
         case .off, .stopping: return nil
-        case .waiting, .loading:
+        case .waiting:
+            return LocalEngineStateLine(text: String(localized: "Waiting for another chat to finish…"), isWorking: true)
+        case .loading:
             let text = name.map { String(localized: "Loading \($0)…", comment: "A local model is being loaded into memory") } ?? String(localized: "Loading the model…")
             return LocalEngineStateLine(text: text, isWorking: true)
         case .failed:
             let text = name.map { String(localized: "\($0) could not start.", comment: "A local model failed to load") } ?? String(localized: "The model could not start.")
-            return LocalEngineStateLine(text: text, failed: true)
+            return LocalEngineStateLine(text: text, reason: status.failureText, failed: true)
         case .ready:
             guard let used = status.usedMiB, let total = library?.computer.totalMiB else {
                 return LocalEngineStateLine(text: String(localized: "Loaded", comment: "A local model is in memory"))
@@ -250,7 +259,11 @@ private struct LocalModelSettingsRow: View {
             Button("Delete", role: .destructive) { delete() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Frees \(LocalModelText.disk(model.sizeBytes)). You can download it again any time.", comment: "Deleting a local model; the argument is a size")
+            if model.isFromRepository {
+                Text("Frees \(LocalModelText.disk(model.sizeBytes)). You can download it again any time.", comment: "Deleting a local model; the argument is a size")
+            } else {
+                Text("Frees \(LocalModelText.disk(model.sizeBytes)). You put this file here yourself, so Mokun cannot bring it back.", comment: "Deleting a local model file the user copied into the folder; the argument is a size")
+            }
         }
     }
 
@@ -283,47 +296,6 @@ private struct LocalModelSettingsRow: View {
                 await vm.turnOffLiveModel(provider: LocalEngineChoices.providerId, model: model.id, switchingTo: pick, apiService: apiService)
             }
             await local.remove(model, apiService)
-        }
-    }
-}
-
-// MARK: - Folder
-
-private struct LocalModelsFolderSection: View {
-    let vm: ProvidersViewModel
-    let local: LocalModelsViewModel
-
-    @Environment(MokunAPIService.self) private var apiService
-
-    var body: some View {
-        if let library = local.library {
-            settingsSection(String(localized: "Where models are kept")) {
-                SettingsRow(title: String(localized: "Mokun models", comment: "Folder of the models Mokun downloaded"), detail: LocalModelText.place(library.folder)) {
-                    HStack(spacing: 8) {
-                        if library.folder.chosen {
-                            MokunToolbarButton(systemImage: "arrow.uturn.backward", help: "Use Mokun's own folder again") {
-                                LocalModelsFolder.set(nil, local: local, providers: vm, apiService: apiService)
-                            }
-                        }
-                        Button("Change…") { LocalModelsFolder.choose(local: local, providers: vm, apiService: apiService) }
-                            .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
-                    }
-                }
-                if !library.otherApps.isEmpty {
-                    SettingsToggleRow(
-                        title: LocalModelText.alsoUse(library.otherApps),
-                        detail: LocalModelText.noSecondCopy(library.otherApps),
-                        isOn: Binding(get: { vm.settings?.localEngine?.useOtherAppsModels == true }, set: useOtherApps)
-                    )
-                }
-            }
-        }
-    }
-
-    private func useOtherApps(_ on: Bool) {
-        Task {
-            await vm.setUsesOtherAppsModels(on, apiService: apiService)
-            local.load(apiService)
         }
     }
 }

@@ -1,4 +1,4 @@
-/** With no provider set up: the model Mokun suggests, and the ones other apps already downloaded. */
+/** With no provider set up: the model Mokun suggests, and the ones that are here already. */
 
 import type { JSX } from "react";
 import type { ThemeMode } from "../../ui/theme/tokens.js";
@@ -25,7 +25,7 @@ export function LocalEngineSetup({
   return (
     <>
       <LocalModelOfferCard mode={mode} local={local} place="onboarding" onUse={use} />
-      {apps.length > 0 ? (
+      {local.library ? (
         <OnboardingList mode={mode}>
           <OtherAppsRow
             mode={mode}

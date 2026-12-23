@@ -10,6 +10,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { childSafeEnv } from "../platform/user-tool-env.js";
 import type { EngineFailure, EngineFailureCode, EngineLaunch } from "./engine-types.js";
 import { MIN_CONTEXT_TOKENS } from "./memory-plan.js";
 
@@ -36,6 +37,13 @@ export function llamaCppProgram(
   return found.find((candidate) => existsSync(candidate)) ?? null;
 }
 
+/** llama.cpp takes any start option from the environment too; only those Mokun passes count. */
+export function engineEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  return Object.fromEntries(
+    Object.entries(childSafeEnv(env)).filter(([name]) => !/^LLAMA_/i.test(name))
+  );
+}
+
 export interface LlamaCppModel {
   /** The id chats name it by. */
   id: string;
@@ -45,6 +53,8 @@ export interface LlamaCppModel {
   /** The context window to open. Without a ceiling the server takes the model's whole training window. */
   contextTokens: number;
   idleMs: number;
+  /** Memory for the beginnings of other chats, so going back to one is quick. */
+  cacheMiB: number;
   /** What the user chose, as options (`start-options.ts`). */
   options: readonly string[];
 }
@@ -67,6 +77,8 @@ export function llamaCppLaunch(command: string, model: LlamaCppModel): EngineLau
     "--cors-origins",
     "localhost",
     "--no-ui",
+    "--cache-ram",
+    String(model.cacheMiB),
     "--offline",
     // The host ends an idle engine; should the host itself be gone, the engine still lets go of the model.
     ...(model.idleMs > 0

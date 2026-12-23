@@ -5,7 +5,7 @@
  * the folder is on a drive that moved.
  */
 
-import { copyFile, link, mkdir, rm, statfs } from "node:fs/promises";
+import { copyFile, link, mkdir, readdir, rm, statfs } from "node:fs/promises";
 import path from "node:path";
 
 import { readVersionedStoreOutcomeSync, writeVersionedStoreSync } from "../utils/storage-kit.js";
@@ -20,8 +20,9 @@ import {
   type DownloadFailureCode,
   type DownloadOptions
 } from "./download-file.js";
-import type { GgufFile } from "./gguf-files.js";
+import { readGgufRepository, type GgufFile } from "./gguf-files.js";
 import { hubFileUrl, isHubRepo } from "./hub-library.js";
+import { removeEmpty } from "./remove-model.js";
 
 /** @provenance contract */
 const SCHEMA_VERSION = 1;
@@ -136,6 +137,18 @@ async function freeBytes(dir: string): Promise<number> {
   return bavail * bsize;
 }
 
+async function filesBelow(folder: string): Promise<string[]> {
+  try {
+    const entries = await readdir(folder, { recursive: true, withFileTypes: true });
+    return entries
+      .filter((entry) => entry.isFile())
+      .map((entry) => path.resolve(entry.parentPath, entry.name));
+  } catch (error) {
+    noteSuppressedError("model-downloads.list", error, "probe");
+    return [];
+  }
+}
+
 const notesFileOf = (dir: string) => path.join(dir, ".mokun.json");
 
 function readNotes(dir: string): FolderNotes {
@@ -199,10 +212,26 @@ export class ModelDownloads {
     entry.stop?.abort();
     this.changed();
     if (entry.stop) await this.running;
-    const folder = path.join(this.dir, entry.download.repo);
-    for (const file of entry.download.files) {
-      const target = inside(folder, file.path);
-      if (target) await rm(`${target}${PART_SUFFIX}`, { force: true });
+    await this.removeArrived(entry.download);
+  }
+
+  /** What another version of the repository needs too, such as its image part, stays. */
+  private async removeArrived({ repo, files }: ModelDownload): Promise<void> {
+    const folder = path.join(this.dir, repo);
+    const targets = files.flatMap((file) => inside(folder, file.path) ?? []);
+    const weights = new Set(
+      readGgufRepository(repo, files).versions.flatMap((version) =>
+        version.files.map((file) => inside(folder, file.path))
+      )
+    );
+    const mine = new Set(targets.flatMap((target) => [target, `${target}${PART_SUFFIX}`]));
+    const isShared =
+      (await filesBelow(folder)).some((file) => !mine.has(file)) ||
+      [...this.entries.values()].some(({ download }) => download.repo === repo);
+    for (const target of targets) {
+      await rm(`${target}${PART_SUFFIX}`, { force: true });
+      if (!isShared || weights.has(target)) await rm(target, { force: true });
+      await removeEmpty(path.dirname(target), path.resolve(this.dir));
     }
   }
 

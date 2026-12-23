@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { HubError } from "../../local-engine/hub-library.js";
 import type { LocalLibrary } from "../../local-engine/local-library.js";
+import { FolderTooWide } from "../../local-engine/model-folders.js";
 import { RefusedStartOption } from "../../local-engine/start-options.js";
 import { handleLocalModelAction } from "./local-model-processor.js";
 
@@ -35,6 +36,14 @@ describe("handleLocalModelAction", () => {
     expect(
       await handleLocalModelAction(depsWith({ customize }), "customizeLocalModel", params)
     ).toEqual({ handled: true, result: { success: false, code: "refused" } });
+  });
+
+  it("refuses a folder that holds everything", async () => {
+    const useFolder = vi.fn(() => Promise.reject(new FolderTooWide("home")));
+    const params = { path: "/home/alice", use: "search" };
+    expect(
+      await handleLocalModelAction(depsWith({ useFolder }), "useLocalModelFolder", params)
+    ).toEqual({ handled: true, result: { success: false, code: "too-wide" } });
   });
 
   it("answers with the hub's reason and passes other errors on", async () => {

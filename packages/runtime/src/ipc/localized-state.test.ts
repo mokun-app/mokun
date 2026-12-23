@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { WireLocalizers } from "../agent/presentation/localize-wire.js";
 import { renderBasePhrase } from "../agent/presentation/display-catalog/render-phrase.js";
+import { knownFailurePhrase } from "../local-engine/engine-failure-text.js";
 import { modelNotFoundNoticePhrase } from "../provider/provider-errors.js";
 import { localizeActionResult, localizeStateSnapshot } from "./localized-state.js";
 import type { StateSnapshot } from "./state-broadcaster.js";
@@ -45,6 +46,20 @@ describe("localized state", () => {
     // The patch differ compares messages by reference: same source, same localized object.
     expect(second.messages[0]).toBe(first.messages[0]);
     expect(message.title).toBe("Reading a.ts");
+  });
+
+  it("says in the client's language why a local model did not start", () => {
+    const localEngine = {
+      phase: "failed",
+      downloads: [],
+      failure: "damaged-file",
+      failureText: renderBasePhrase(knownFailurePhrase("damaged-file")!)
+    };
+    const shared = { ...snapshot([]), localEngine } as unknown as StateSnapshot;
+    const first = localizeStateSnapshot(shared, "de", GERMAN).localEngine;
+    expect(first?.failureText).toContain("beschädigt");
+    expect(localizeStateSnapshot(shared, "de", GERMAN).localEngine).toBe(first);
+    expect(knownFailurePhrase("unknown")).toBeUndefined();
   });
 
   it("localizes the messages of the listed action results only", () => {

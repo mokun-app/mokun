@@ -518,6 +518,10 @@ Rust asks its live runtime connections itself (`getProjectKnowledgeStatus` →
 `sources` and the failed files of `other`, `indexed_roots.rs`); the renderer
 neither supplies the list nor picks the connection.
 
+A folder with local models reaches the runtime only through `use_model_folder_from_grant` (picked) or
+`use_listed_model_folder` (one the runtime already lists in `getLocalLibrary`); `open_model_folder` shows a
+listed folder itself, never something inside it.
+
 ## 8. Preview contract
 
 Artifact content is untrusted.

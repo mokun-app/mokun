@@ -6,7 +6,8 @@ import type {
   LocalModelChoices,
   LocalModelSetup,
   LocalRepositoryView,
-  LocalSearchRow
+  LocalSearchRow,
+  ModelFolderUse
 } from "@mokun/runtime/ipc/browser";
 import { uiText } from "../../i18n/ui-text.js";
 import { withCheckedModels, type ProviderSetupPorts } from "../providers/provider-key-setup.js";
@@ -37,8 +38,14 @@ export interface LocalModelActions {
     downloadBytes?: number
   ) => Promise<LocalModelSetup>;
   customize: (id: string, choices: LocalModelChoices) => Promise<void>;
-  /** The native folder dialog; null when it was closed. */
-  pickFolder: () => Promise<string | null>;
+  /** The native folder dialog: a one-time grant for the folder, or null when it was closed. */
+  pickFolder: (use: "downloads" | "search") => Promise<string | null>;
+  /** Adds the granted folder to the list, or makes it the place for new models. */
+  takeFolder: (grantId: string, use: "downloads" | "search") => Promise<void>;
+  /** Makes a listed folder the place for new models, or takes it out of the list; no file moves. */
+  useFolder: (path: string, use: ModelFolderUse) => Promise<void>;
+  /** Shows a models folder in the file manager. */
+  openFolder: (path: string) => Promise<void>;
   /** The same for a `llama-server` of the user's own. */
   pickEngineFile: () => Promise<string | null>;
   /** Opens a page in the browser. */
@@ -59,6 +66,10 @@ function refusalText(code: LocalModelsRefusalCode): string {
       return uiText("localModels.failure.unreachable");
     case "unavailable":
       return uiText("localModels.failure.unavailable");
+    case "in-use":
+      return uiText("localModels.failure.inUse");
+    case "too-wide":
+      return uiText("localModels.failure.tooWide");
     case "refused":
       return uiText("localModels.failure.refused");
   }
@@ -74,7 +85,6 @@ export class LocalModelsRefusal extends Error {
 
 /** What the user chose for the engine (`AppSettings.localEngine`), as far as this client writes it. */
 export interface LocalEngineChoices {
-  modelsDir?: string | undefined;
   /** A `llama-server` of the user's own instead of the bundled one. */
   engineFile?: string | undefined;
   useOtherAppsModels?: boolean;

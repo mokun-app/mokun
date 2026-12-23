@@ -18,6 +18,7 @@ import {
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { DownloadState, ModelDownload } from "./model-downloads.js";
 import { EngineHome } from "./engine-home.js";
+import { STOP_GRACE_MS } from "./engine-process.js";
 import {
   EngineFailureError,
   type EngineLaunch,
@@ -53,6 +54,20 @@ export interface EngineClientOptions {
   /** Test seams: the address and how the host there is reached. */
   address?: SharedHostAddress;
   connect?: () => Promise<net.Socket | null>;
+}
+
+/** Longer than the engine gets to end by itself.
+ * @provenance derived */
+const UNLOAD_WAIT_MS = STOP_GRACE_MS + 5_000;
+
+/** A chat keeps the model busy, so its files cannot go. */
+export class ModelInUseError extends Error {
+  readonly code = "in-use";
+
+  constructor(model: string) {
+    super(`${model} is in use`);
+    this.name = "ModelInUseError";
+  }
 }
 
 export class EngineClient {
@@ -125,6 +140,26 @@ export class EngineClient {
   async unload(): Promise<void> {
     const socket = await this.socket;
     if (socket) this.send(socket, { type: "unload" });
+  }
+
+  /** Unloads `model` and waits until its files are no longer in use; fails while a chat keeps it busy. */
+  async unloaded(model: string, waitMs = UNLOAD_WAIT_MS): Promise<void> {
+    // While one model waits for another, the state names the one that waits.
+    const isGone = ({ phase, model: named }: EngineState) =>
+      phase === "off" || phase === "failed" || (phase !== "waiting" && named !== model);
+    if (isGone(this.current)) return;
+    await this.unload();
+    await new Promise<void>((resolve, reject) => {
+      const settle = (done: () => void) => {
+        clearTimeout(timer);
+        stopListening();
+        done();
+      };
+      const stopListening = this.onState((state) => {
+        if (isGone(state)) settle(resolve);
+      });
+      const timer = setTimeout(() => settle(() => reject(new ModelInUseError(model))), waitMs);
+    });
   }
 
   /** Asks what is being downloaded into the folder; the answer and every change reach `onDownloads`. */

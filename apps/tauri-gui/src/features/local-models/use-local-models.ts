@@ -9,7 +9,8 @@ import type {
   LocalDownloadRow,
   LocalEngineStatus,
   LocalLibraryView,
-  LocalModelChoices
+  LocalModelChoices,
+  ModelFolderUse
 } from "@mokun/runtime/ipc/browser";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
 import {
@@ -53,9 +54,11 @@ export interface LocalModels {
   remove: (id: string) => void;
   unload: () => void;
   use: (id: string) => Promise<boolean>;
-  /** Asks for the folder new models go to. */
-  chooseFolder: () => void;
-  useOwnFolder: () => void;
+  /** Asks for the folder new models go to, or for one more to look in; answers whether one was taken. */
+  chooseFolder: (use: "downloads" | "search") => Promise<boolean>;
+  useFolder: (path: string, use: ModelFolderUse) => Promise<boolean>;
+  /** Shows it in the file manager. */
+  openFolder: (path: string) => void;
   setUseOtherApps: (on: boolean) => void;
   /** Saves these choices for a model; `fetch` is the version they are for when it is not here yet. */
   customize: (
@@ -131,6 +134,13 @@ export function useLocalModels(input: LocalModelsInput): LocalModels {
   useEffect(() => {
     if (ready) prepare();
   }, [ready, prepare]);
+  // Files may have been put into a folder while the user was in another app.
+  useEffect(() => {
+    if (!ready) return;
+    const lookAgain = (): void => void load();
+    window.addEventListener("focus", lookAgain);
+    return () => window.removeEventListener("focus", lookAgain);
+  }, [ready, load]);
 
   const act = async (id: string, work: () => Promise<void>): Promise<boolean> => {
     setBusyId(id);
@@ -154,12 +164,21 @@ export function useLocalModels(input: LocalModelsInput): LocalModels {
   const change = (choices: LocalEngineChoices): Promise<boolean> => changeFrom(() => choices);
   const pick = (
     ask: () => Promise<string | null>,
-    choice: (path: string) => LocalEngineChoices
-  ): void =>
-    void ask().then(
-      (path) => (path ? change(choice(path)) : undefined),
-      (cause: unknown) => setError(unknownErrorMessage(cause))
+    take: (picked: string) => Promise<boolean>
+  ): Promise<boolean> =>
+    ask().then(
+      (picked) => (picked ? take(picked) : false),
+      (cause: unknown) => {
+        setError(unknownErrorMessage(cause));
+        return false;
+      }
     );
+  const changeFolders = (id: string, work: () => Promise<void>): Promise<boolean> =>
+    act(id, async () => {
+      await work();
+      input.onSettingsChanged();
+      await load();
+    });
 
   return {
     actions,
@@ -200,10 +219,16 @@ export function useLocalModels(input: LocalModelsInput): LocalModels {
       }),
     hideEngines: (ids) =>
       void changeFrom(({ hiddenEngines = [] }) => ({ hiddenEngines: [...hiddenEngines, ...ids] })),
-    chooseFolder: () => pick(actions.pickFolder, (modelsDir) => ({ modelsDir })),
-    chooseEngineFile: () => pick(actions.pickEngineFile, (engineFile) => ({ engineFile })),
+    chooseFolder: (use) =>
+      pick(
+        () => actions.pickFolder(use),
+        (grantId) => changeFolders(ENGINE, () => actions.takeFolder(grantId, use))
+      ),
+    useFolder: (path, use) => changeFolders(path, () => actions.useFolder(path, use)),
+    openFolder: (path) => void act(path, () => actions.openFolder(path)),
+    chooseEngineFile: () =>
+      void pick(actions.pickEngineFile, (engineFile) => change({ engineFile })),
     useOwnEngine: () => void change({ engineFile: undefined }),
-    useOwnFolder: () => void change({ modelsDir: undefined }),
     setUseOtherApps: (on) => void change({ useOtherAppsModels: on })
   };
 }

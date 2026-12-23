@@ -34,7 +34,7 @@ export async function modelSetup(
     name: modelTitle(model.repo),
     repo: model.repo,
     version: model.version.label,
-    source: model.root,
+    source: model.root.kind,
     choices,
     contextTokens: plan.contextTokens,
     shortestTokens: Math.min(MIN_CONTEXT_TOKENS, trainedTokens),

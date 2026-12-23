@@ -1,41 +1,27 @@
 /**
- * Folders that hold downloaded models: Mokun's own, and those of other apps
- * on this computer, which are read and never changed.
+ * Folders that hold downloaded models: Mokun's own, those the user added, and
+ * those of other apps on this computer. Only its own does Mokun ever change.
  */
 
-import { existsSync, readFileSync } from "node:fs";
-import { readdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { asNonEmptyString, asRecord } from "../utils/unknown-record.js";
 import type { LocalEngineSettings } from "./local-engine-settings.js";
+import { readText } from "./model-layout.js";
 
-export type ModelRootKind = "own" | "lmstudio" | "huggingface";
+/** `folder`: one the user added. */
+export type ModelRootKind = "own" | "folder" | "lmstudio" | "huggingface";
 
 export interface ModelRoot {
   kind: ModelRootKind;
   dir: string;
 }
 
-/** A repository's folder below a root. */
-export interface RepoFolder {
-  repo: string;
-  dir: string;
-}
-
 export function ownModelsDir(settings: LocalEngineSettings = {}, home = os.homedir()): string {
   return settings.modelsDir?.trim() || path.join(home, ".mokun", "local-models");
-}
-
-function readText(file: string): string | undefined {
-  try {
-    return existsSync(file) ? readFileSync(file, "utf8").trim() : undefined;
-  } catch (error) {
-    noteSuppressedError("model-roots.read", error, "probe");
-    return undefined;
-  }
 }
 
 function lmStudioModelsDir(home: string): string {
@@ -68,64 +54,15 @@ export function otherAppsRoots(
 }
 
 /**
- * Mokun's own folders first: a model that is in both counts as Mokun's. What
- * is in the standard folder stays usable after another one was chosen.
+ * Mokun's own folders first: a model that is in several counts as Mokun's.
+ * The standard folder is always among them.
  */
 export function modelRoots(settings: LocalEngineSettings = {}, home = os.homedir()): ModelRoot[] {
   const own = new Set([ownModelsDir(settings, home), ownModelsDir({}, home)]);
+  const added = (settings.moreModelDirs ?? []).filter((dir) => !own.has(dir));
   return [
     ...[...own].map((dir): ModelRoot => ({ kind: "own", dir })),
+    ...added.map((dir): ModelRoot => ({ kind: "folder", dir })),
     ...(settings.useOtherAppsModels ? otherAppsRoots(home) : [])
   ];
-}
-
-/** Entries of a folder; none when it is not there (a drive that is not connected). */
-async function foldersIn(dir: string): Promise<string[]> {
-  try {
-    const entries = await readdir(dir, { withFileTypes: true });
-    return entries
-      .filter(
-        (entry) => !entry.name.startsWith(".") && (entry.isDirectory() || entry.isSymbolicLink())
-      )
-      .map((entry) => entry.name);
-  } catch (error) {
-    noteSuppressedError("model-roots.folders", error, "probe");
-    return [];
-  }
-}
-
-const HUB_CACHE_FOLDER = /^models--([^-].*?)--(.+)$/;
-
-/** Hugging Face's cache: `models--owner--repo/snapshots/<commit>/…`, the commit named by `refs/main`. */
-async function hubCacheRepos(dir: string): Promise<RepoFolder[]> {
-  const names = await foldersIn(dir);
-  const found = await Promise.all(
-    names.map(async (name): Promise<RepoFolder[]> => {
-      const match = HUB_CACHE_FOLDER.exec(name);
-      if (!match) return [];
-      const commit =
-        readText(path.join(dir, name, "refs", "main")) ||
-        (await foldersIn(path.join(dir, name, "snapshots"))).at(-1);
-      if (!commit) return [];
-      return [
-        { repo: `${match[1]!}/${match[2]!}`, dir: path.join(dir, name, "snapshots", commit) }
-      ];
-    })
-  );
-  return found.flat();
-}
-
-/** The repositories below a root, laid out as `<owner>/<repo>` (Mokun, LM Studio) or as Hugging Face's cache. */
-export async function repoFolders(root: ModelRoot): Promise<RepoFolder[]> {
-  if (root.kind === "huggingface") return hubCacheRepos(root.dir);
-  const owners = await foldersIn(root.dir);
-  const repos = await Promise.all(
-    owners.map(async (owner) =>
-      (await foldersIn(path.join(root.dir, owner))).map((repo) => ({
-        repo: `${owner}/${repo}`,
-        dir: path.join(root.dir, owner, repo)
-      }))
-    )
-  );
-  return repos.flat();
 }

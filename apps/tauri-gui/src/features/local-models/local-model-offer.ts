@@ -21,6 +21,7 @@ import {
   pagesOf,
   qualityText,
   stepOf,
+  targetFolder,
   wordsPerSecond
 } from "./local-model-text.js";
 
@@ -71,7 +72,7 @@ export function lacksSpace(
   suggestion: LocalSuggestionRow,
   library: LocalLibraryView | null
 ): boolean {
-  return library !== null && library.folder.freeBytes < suggestion.downloadBytes;
+  return library !== null && targetFolder(library).freeBytes < suggestion.downloadBytes;
 }
 
 /** Nothing arrives by itself any more. */
@@ -136,6 +137,8 @@ export function memoryReason(suggestion: LocalSuggestionRow): string {
 
 export interface EngineStateLine {
   text: string;
+  /** Why it failed, where that is known. */
+  reason?: string;
   tone: "working" | "failed" | "ready";
 }
 
@@ -151,6 +154,7 @@ export function engineStateLine(
     case "stopping":
       return null;
     case "waiting":
+      return { text: uiText("app.domain.generation.status.waitingForModel"), tone: "working" };
     case "loading":
       return {
         text: model
@@ -163,6 +167,7 @@ export function engineStateLine(
         text: model
           ? uiText("localModels.page.failed", { model })
           : uiText("localModels.page.failedAny"),
+        ...(status.failureText ? { reason: status.failureText } : {}),
         tone: "failed"
       };
     case "ready":

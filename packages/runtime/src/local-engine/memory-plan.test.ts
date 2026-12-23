@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { cacheRoomMiB, machineMemoryOf } from "./memory-measure.js";
 import {
   AUTOMATIC_CONTEXT_TOKENS,
   MIN_CONTEXT_TOKENS,
@@ -82,5 +83,28 @@ describe("planMemory", () => {
   it("never opens more than a small model was trained for", () => {
     const plan = planMemory(LINE, { budgetMiB: 20_000, trainedTokens: 8_192 });
     expect(plan.contextTokens).toBe(8_192);
+  });
+});
+
+describe("cacheRoomMiB", () => {
+  const GIB = 1024 ** 3;
+  const device = (id: string, totalMiB: number) => ({
+    id,
+    name: "Example GPU",
+    totalMiB,
+    freeMiB: totalMiB
+  });
+
+  it("gives other chats what the model leaves, up to the engine's own limit", () => {
+    const shared = machineMemoryOf([device("MTL0", 48_000)], 64 * GIB);
+    expect(cacheRoomMiB(shared, 20_000)).toBe(8_192);
+    expect(cacheRoomMiB(shared, 45_000)).toBe(3_000);
+    expect(cacheRoomMiB(shared, 50_000)).toBe(0);
+  });
+
+  it("looks at the plain memory beside a graphics card", () => {
+    const card = machineMemoryOf([device("Vulkan0", 16_000)], 16 * GIB);
+    expect(cacheRoomMiB(card, 16_000)).toBe(8_192);
+    expect(cacheRoomMiB(card, 26_000)).toBe(16_384 * 0.75 - 10_000);
   });
 });

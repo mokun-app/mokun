@@ -20,7 +20,7 @@ const MODEL: InstalledModel = {
   repo: "acme/Finch-4B-GGUF",
   version: { label: "Q4_K_M", files: [{ path: "Finch-4B-Q4_K_M.gguf", size: 10 }], size: 10 },
   dir: "/models/acme/Finch-4B-GGUF",
-  root: "own",
+  root: { kind: "own", dir: "/models" },
   file: "/models/acme/Finch-4B-GGUF/Finch-4B-Q4_K_M.gguf",
   projector: {
     path: "mmproj-F16.gguf",

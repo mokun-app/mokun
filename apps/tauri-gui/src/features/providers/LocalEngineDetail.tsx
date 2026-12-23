@@ -15,33 +15,25 @@ import { PopupMenuButton } from "../../ui/primitives/PopupMenuButton.js";
 import { SettingsPaneCard, SettingsRow } from "../../ui/primitives/SettingsPaneCard.js";
 import { Spinner } from "../../ui/primitives/Spinner.js";
 import { Switch } from "../../ui/primitives/Switch.js";
-import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { iconSizes, paletteFor, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
 import { FindModelsDialog } from "../local-models/FindModelsDialog.js";
 import {
   LOCAL_ENGINE_NAME,
   LOCAL_ENGINE_PROVIDER,
-  isCustomized,
-  usesOtherAppsModels
+  isCustomized
 } from "../local-models/local-model-actions.js";
 import { engineStateLine } from "../local-models/local-model-offer.js";
-import {
-  alsoUseText,
-  diskSize,
-  modelFacts,
-  noSecondCopyText,
-  placeText
-} from "../local-models/local-model-text.js";
+import { diskSize, modelFacts } from "../local-models/local-model-text.js";
 import { LocalDownloadControls } from "../local-models/LocalDownloadControls.js";
 import { LocalModelOfferCard } from "../local-models/LocalModelOfferCard.js";
 import { DownloadProgress, FitLabel, StateDot } from "../local-models/LocalModelParts.js";
 import { LocalModelSetupPage } from "../local-models/LocalModelSetupPage.js";
 import type { LocalModels } from "../local-models/use-local-models.js";
-import { SettingsToggleRow } from "../settings/settings-controls.js";
 import { FasterEngineNotice } from "./FasterEngineNotice.js";
 import { InUseOffPopover } from "./InUseOffPopover.js";
 import { LocalEngineExpertSettings } from "./LocalEngineExpertSettings.js";
+import { LocalModelFolders } from "./LocalModelFolders.js";
 import { ProviderTitle } from "./ProviderDetailHeader.js";
 import type { EnabledModel, SettingsRecord } from "./provider-settings-model.js";
 import { turnOffPlan } from "./provider-switch-plan.js";
@@ -78,6 +70,13 @@ function EngineState({ mode, local }: { mode: ThemeMode; local: LocalModels }): 
         }}
       >
         {line.text}
+        {line.reason ? (
+          <span
+            style={{ display: "block", ...sizeStyle("bodySmall"), color: palette.inkSecondary }}
+          >
+            {line.reason}
+          </span>
+        ) : null}
       </span>
       {line.tone === "ready" ? (
         <Button
@@ -221,7 +220,13 @@ function ModelsSection(
     confirm.ask({
       actionId: "localModel.delete",
       title: uiText("localModels.page.deleteTitle", { model: model.name }),
-      message: uiText("localModels.page.deleteMessage", { size: diskSize(model.sizeBytes) }),
+      // `owner/repo` came from Hugging Face; a file put here by hand goes by its own name.
+      message: uiText(
+        model.id.includes("/")
+          ? "localModels.page.deleteMessage"
+          : "localModels.page.deleteOwnFileMessage",
+        { size: diskSize(model.sizeBytes) }
+      ),
       confirmLabel: uiText("localModels.page.deleteConfirm"),
       onConfirm: () => local.remove(model.id)
     });
@@ -272,49 +277,6 @@ function ModelsSection(
   );
 }
 
-function FolderSection({
-  mode,
-  local,
-  settings
-}: Pick<LocalEngineDetailProps, "mode" | "local" | "settings">): JSX.Element | null {
-  const { library } = local;
-  if (!library) return null;
-  const busy = local.busyId !== null;
-  return (
-    <SettingsPaneCard mode={mode} title={uiText("localModels.page.where")}>
-      <SettingsRow
-        mode={mode}
-        title={uiText("localModels.page.folder")}
-        detail={placeText(library.folder)}
-        help={library.folder.path}
-      >
-        {library.folder.chosen ? (
-          <ToolbarButton
-            mode={mode}
-            label={uiText("localModels.page.ownFolder")}
-            glyph="arrow-u-up-left"
-            disabled={busy}
-            onClick={local.useOwnFolder}
-          />
-        ) : null}
-        <Button mode={mode} size="compact" disabled={busy} onClick={local.chooseFolder}>
-          {uiText("localModels.page.change")}
-        </Button>
-      </SettingsRow>
-      {library.otherApps.length > 0 ? (
-        <SettingsToggleRow
-          mode={mode}
-          label={alsoUseText(library.otherApps)}
-          detail={noSecondCopyText(library.otherApps)}
-          checked={usesOtherAppsModels(settings)}
-          disabled={busy}
-          onChange={local.setUseOtherApps}
-        />
-      ) : null}
-    </SettingsPaneCard>
-  );
-}
-
 export function LocalEngineDetail(props: LocalEngineDetailProps): JSX.Element {
   const { mode, local, live } = props;
   const [finds, setFinds] = useState(false);
@@ -355,7 +317,7 @@ export function LocalEngineDetail(props: LocalEngineDetailProps): JSX.Element {
         <>
           <ModelsSection {...props} onFind={() => setFinds(true)} onCustomize={setCustomizing} />
           <FasterEngineNotice mode={mode} local={local} />
-          <FolderSection mode={mode} local={local} settings={props.settings} />
+          <LocalModelFolders mode={mode} local={local} settings={props.settings} />
           <LocalEngineExpertSettings mode={mode} local={local} />
         </>
       ) : local.loading ? (

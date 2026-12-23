@@ -67,7 +67,7 @@ export function ownEngineRows({
         }
       />
     ) : null,
-    apps.length > 0 ? (
+    local.library ? (
       <OtherAppsRow
         key="apps"
         mode={mode}

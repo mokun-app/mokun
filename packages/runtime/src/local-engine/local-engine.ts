@@ -14,7 +14,13 @@ import {
   type LocalEngineSettings,
   type LocalModelChoices
 } from "./local-engine-settings.js";
-import { allMemoryMiB, machineMemory, memoryLineOf, type MachineMemory } from "./memory-measure.js";
+import {
+  allMemoryMiB,
+  cacheRoomMiB,
+  machineMemory,
+  memoryLineOf,
+  type MachineMemory
+} from "./memory-measure.js";
 import {
   AUTOMATIC_CONTEXT_TOKENS,
   MIN_CONTEXT_TOKENS,
@@ -187,7 +193,8 @@ export class LocalEngine {
     const { contextTokens } = plan;
     const needMiB = totalOf(plan.need) + eyesMiB;
     // The engine would fill all memory and the disk behind it before it gave up.
-    if (needMiB > allMemoryMiB(await this.deps.memory())) {
+    const memory = await this.deps.memory();
+    if (needMiB > allMemoryMiB(memory)) {
       const detail = `The model needs ${needMiB} MiB`;
       throw new EngineFailureError({ code: "out-of-memory", detail }, modelId);
     }
@@ -198,6 +205,7 @@ export class LocalEngine {
       ...(projector ? { projectorFile: projector.file } : {}),
       contextTokens,
       idleMs: (choices.idleMinutes ?? AUTOMATIC_IDLE_MINUTES) * MS_PER_MINUTE,
+      cacheMiB: cacheRoomMiB(memory, needMiB),
       options: engineArgs(choices)
     });
     const lease = await this.client.acquire(launch, signal).catch((error: unknown) => {

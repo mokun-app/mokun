@@ -16,6 +16,7 @@ protocol LocalModelsServing: AnyObject {
     func unloadLocalModel() async throws
     func localModelSetup(_ id: String, choices: LocalModelChoices?, downloadBytes: Double?) async throws -> LocalModelSetup
     func customizeLocalModel(_ id: String, choices: LocalModelChoices) async throws
+    func useLocalModelFolder(_ path: String, as use: LocalModelFolderUse) async throws
 }
 
 /// The calls that name one model or download.
@@ -67,6 +68,10 @@ extension MokunAPIService: LocalModelsServing {
 
     func customizeLocalModel(_ id: String, choices: LocalModelChoices) async throws {
         try await localModels("customizeLocalModel", ["id": id, "choices": wire(choices)])
+    }
+
+    func useLocalModelFolder(_ path: String, as use: LocalModelFolderUse) async throws {
+        try await localModels("useLocalModelFolder", ["path": path, "use": use.rawValue])
     }
 
     private func wire(_ choices: LocalModelChoices) throws -> Any {

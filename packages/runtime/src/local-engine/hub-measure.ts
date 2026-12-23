@@ -4,8 +4,10 @@
  * into an empty file of the real size and measured like a downloaded one.
  */
 
+import { execFile } from "node:child_process";
 import { open, rm } from "node:fs/promises";
 import path from "node:path";
+import { promisify } from "node:util";
 
 import { makeHostStagingDir } from "../platform/host-staging.js";
 import {
@@ -15,6 +17,7 @@ import {
   type GgufGlance,
   type GgufHeader
 } from "./gguf-header.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { GgufFile, GgufVersion } from "./gguf-files.js";
 import { HubError, hubErrorOf, hubFileUrl, type HubFetch } from "./hub-library.js";
 import { measureMemoryLine } from "./memory-measure.js";
@@ -96,11 +99,21 @@ async function fetchHeader(url: string, options: HubMeasureOptions): Promise<Buf
   return typeof end === "number" ? bytes.subarray(0, end) : null;
 }
 
+/** NTFS would set the whole size aside otherwise. */
+async function markSparse(target: string): Promise<void> {
+  try {
+    await promisify(execFile)("fsutil", ["sparse", "setflag", target], { windowsHide: true });
+  } catch (error) {
+    noteSuppressedError("hub-measure.sparse", error, "best-effort");
+  }
+}
+
 /** An empty file of the size, with the start written: it takes no more room than the start. */
 async function writeStart(target: string, start: Buffer, size: number): Promise<void> {
   const handle = await open(target, "wx");
   try {
     await handle.write(start, 0, start.length, 0);
+    if (process.platform === "win32") await markSparse(target);
     await handle.truncate(size);
   } finally {
     await handle.close();
@@ -131,7 +144,7 @@ async function measureOnce(
   options: HubMeasureOptions
 ): Promise<MeasuredVersion | null> {
   const dir = await makeHostStagingDir("measure-");
-  const place = (file: GgufFile) => path.join(dir, path.posix.basename(file.path));
+  const place = (file: GgufFile) => path.join(dir, path.win32.basename(file.path));
   try {
     const starts = await Promise.all(
       version.files.map((file) => fetchHeader(hubFileUrl(repo, commit, file.path), options))

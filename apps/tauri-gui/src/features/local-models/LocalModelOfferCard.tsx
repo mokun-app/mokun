@@ -7,6 +7,7 @@
 import { useRef, useState, type JSX } from "react";
 import type { LocalSuggestionRow } from "@mokun/runtime/ipc/browser";
 import { uiText } from "../../i18n/ui-text.js";
+import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { ProviderIcon } from "../../ui/icons/ProviderIcon.js";
 import { Button } from "../../ui/primitives/Button.js";
 import { Divider } from "../../ui/primitives/Divider.js";
@@ -14,6 +15,7 @@ import { InlineError } from "../../ui/primitives/InlineError.js";
 import { Spinner } from "../../ui/primitives/Spinner.js";
 import {
   elevation,
+  iconSizes,
   paletteFor,
   radii,
   sizeStyle,
@@ -27,6 +29,7 @@ import { FindModelsDialog } from "./FindModelsDialog.js";
 import { LOCAL_ENGINE_PROVIDER } from "./local-model-actions.js";
 import { lacksSpace, type LocalModelOffer } from "./local-model-offer.js";
 import { LocalDownloadControls } from "./LocalDownloadControls.js";
+import { placeText, targetFolder } from "./local-model-text.js";
 import { DownloadProgress, StateDot } from "./LocalModelParts.js";
 import { LocalModelReasons } from "./LocalModelReasons.js";
 import {
@@ -98,7 +101,12 @@ function OfferAction({
     case "suggested": {
       const { suggestion } = offer;
       return lacksSpace(suggestion, local.library) ? (
-        <Button mode={mode} variant="primary" size="large" onClick={local.chooseFolder}>
+        <Button
+          mode={mode}
+          variant="primary"
+          size="large"
+          onClick={() => void local.chooseFolder("downloads")}
+        >
           {uiText("localModels.offer.chooseDrive")}
         </Button>
       ) : (
@@ -130,6 +138,41 @@ function OfferAction({
         </Button>
       );
   }
+}
+
+/** Where the download will go, to be settled before it starts. */
+function FolderLine({ mode, local }: { mode: ThemeMode; local: LocalModels }): JSX.Element | null {
+  const palette = paletteFor(mode);
+  if (!local.library) return null;
+  const folder = targetFolder(local.library);
+  return (
+    <>
+      <Divider mode={mode} strength="section" style={{ margin: "0 24px" }} />
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          padding: "10px 24px",
+          ...sizeStyle("bodySmall"),
+          color: palette.inkSecondary
+        }}
+      >
+        <PhosphorGlyph id="folder" size={iconSizes.toolbar} />
+        <span style={{ ...sizeStyle("bodySmall", "semibold"), color: palette.ink }}>
+          {uiText("localModels.folders.one")}
+        </span>
+        <span title={folder.path} style={{ flex: 1, minWidth: 0 }}>
+          {`${placeText(folder)} · ${uiText("localModels.folders.findsYours")}`}
+        </span>
+        <SettingsAccentLink
+          mode={mode}
+          label={uiText("localModels.page.change")}
+          onClick={() => void local.chooseFolder("downloads")}
+        />
+      </div>
+    </>
+  );
 }
 
 /** "Why this one?" and the ways to another model. */
@@ -249,6 +292,9 @@ export function LocalModelOfferCard({
   const note = offerNote(offer, place, local.library);
   const suggestion = offer.kind === "suggested" ? offer.suggestion : null;
   const find = (): void => setFinds(true);
+  // Settings lists the folders below the card, and a drive without enough space is named above.
+  const asksWhere =
+    place === "onboarding" && suggestion !== null && !lacksSpace(suggestion, local.library);
   return (
     <section
       aria-label={offerTitle(offer)}
@@ -272,6 +318,7 @@ export function LocalModelOfferCard({
           </InlineError>
         </div>
       ) : null}
+      {asksWhere ? <FolderLine mode={mode} local={local} /> : null}
       {note || suggestion ? (
         <>
           <Divider mode={mode} strength="section" style={{ margin: "0 24px" }} />

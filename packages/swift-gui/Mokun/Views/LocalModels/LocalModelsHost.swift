@@ -19,7 +19,7 @@ struct LocalModelOfferView: View {
                 offer: offer, local: local, place: place,
                 onUse: { model in Task { await providers.useLocalModel(model.id, apiService: apiService) } },
                 onFindModels: { findsModels = true },
-                onChooseFolder: { LocalModelsFolder.choose(local: local, providers: providers, apiService: apiService) }
+                onChooseFolder: { LocalModelsFolder.choose(for: .downloads, local: local, providers: providers, apiService: apiService) }
             )
             .mokunSheet(isPresented: $findsModels) { FindModelsSheet(local: local) { findsModels = false } }
         }
@@ -40,21 +40,36 @@ extension LocalModelsViewModel {
 }
 
 enum LocalModelsFolder {
-    /// Asks for the folder new models go to.
+    /// Asks for a folder and says what will happen with it.
     @MainActor
-    static func choose(local: LocalModelsViewModel, providers: ProvidersViewModel, apiService: MokunAPIService) {
-        guard let url = MokunFolderPicker.choose(
-            message: String(localized: "New models go to this folder. Models that are here already stay where they are."),
-            canCreateDirectories: true
-        ) else { return }
-        set(url, local: local, providers: providers, apiService: apiService)
+    static func choose(
+        for use: LocalModelFolderUse,
+        local: LocalModelsViewModel,
+        providers: ProvidersViewModel,
+        apiService: MokunAPIService,
+        then done: @escaping @MainActor () -> Void = {}
+    ) {
+        let message = use == .downloads
+            ? String(localized: "New models go to this folder. Models that are here already stay where they are.")
+            : String(localized: "Mokun lists the models in this folder. The files stay where they are.")
+        guard let url = MokunFolderPicker.choose(message: message, canCreateDirectories: use == .downloads) else { return }
+        set(url.path, as: use, local: local, providers: providers, apiService: apiService, then: done)
     }
 
     @MainActor
-    static func set(_ url: URL?, local: LocalModelsViewModel, providers: ProvidersViewModel, apiService: MokunAPIService) {
+    static func set(
+        _ path: String,
+        as use: LocalModelFolderUse,
+        local: LocalModelsViewModel,
+        providers: ProvidersViewModel,
+        apiService: MokunAPIService,
+        then done: @escaping @MainActor () -> Void = {}
+    ) {
         Task {
-            await providers.setLocalModelsFolder(url, apiService: apiService)
-            local.load(apiService)
+            await local.useFolder(path, as: use, apiService)
+            // The runtime saved the folder itself; the settings on screen follow, so a later save keeps it.
+            providers.loadSettings(apiService: apiService)
+            if local.errorMessage == nil { done() }
         }
     }
 }
@@ -70,6 +85,7 @@ private struct LocalModelsFollower: ViewModifier {
             .onChange(of: apiService.chromeState?.localEngine?.downloads ?? [], initial: true) { _, downloads in
                 local.follow(downloads, apiService)
             }
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in local.lookAgain(apiService) }
             // The runtime puts an arrived model into the chat menu itself; the settings on screen follow.
             .onChange(of: apiService.chromeState?.connectedProviders) { _, _ in providers.loadSettings(apiService: apiService) }
     }

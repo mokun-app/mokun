@@ -45,6 +45,7 @@ pub mod key_seed;
 mod launch_flags;
 pub mod mcp_app_view;
 mod mcp_bundle;
+mod model_folders;
 pub mod media_permission;
 pub mod media_stream;
 mod open_source_licenses;
@@ -127,6 +128,8 @@ mod mcp_app_view_test;
 mod media_permission_test;
 #[cfg(test)]
 mod media_stream_test;
+#[cfg(test)]
+mod model_folders_test;
 #[cfg(test)]
 mod open_source_licenses_test;
 #[cfg(test)]
@@ -270,9 +273,10 @@ pub enum GrantPurpose {
     /// Settings › chat folder: only the display path is used (the folder is a plain
     /// setting the runtime reads), so nothing consumes this grant.
     ChatFolder,
-    /// Settings › Providers › Mokun: where downloaded models go, a plain setting like `ChatFolder`.
+    /// Settings › Providers › Mokun: a folder with local models, consumed by
+    /// `model_folders::use_model_folder_from_grant`.
     ModelsFolder,
-    /// Settings › Providers › Mokun: the user's own `llama-server`, a plain setting like `ModelsFolder`.
+    /// Settings › Providers › Mokun: the user's own `llama-server`, a plain setting like `ChatFolder`.
     EngineFile,
 }
 
@@ -1308,7 +1312,6 @@ async fn show_file_picker(
                 purpose,
                 GrantPurpose::WorkingFolder
                     | GrantPurpose::ChatFolder
-                    | GrantPurpose::ModelsFolder
                     | GrantPurpose::EngineFile
             ) {
                 Some(path.to_string_lossy().into_owned())
@@ -2173,6 +2176,9 @@ pub fn run() {
             design_handoff::prepare_design_handoff_into_workspace,
             design_sources::link_design_repository,
             set_working_folder_from_grant,
+            model_folders::use_model_folder_from_grant,
+            model_folders::use_listed_model_folder,
+            model_folders::open_model_folder,
             chat_attachments::show_chat_attachment_picker,
             chat_attachments::attach_chat_file_from_grant,
             chat_attachments::attach_brief_file_from_grant,

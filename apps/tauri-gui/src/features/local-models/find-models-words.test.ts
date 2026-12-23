@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { emptyLibrary, repository, searchRows } from "../../test/fixtures/local-models.js";
+import {
+  emptyLibrary,
+  repository,
+  searchRows,
+  standardFolder
+} from "../../test/fixtures/local-models.js";
 import { repositoryFacts, versionAction, versionName, versionNote } from "./find-models-words.js";
 
 const version = (name: string) => repository.versions.find((row) => row.version === name)!;
@@ -29,8 +34,8 @@ describe("find-models-words", () => {
   });
 
   it("does not start what the drive has no room for, what is here, or what is on its way", () => {
-    const folder = { ...emptyLibrary.folder, freeBytes: 1_000_000_000 };
-    const full = versionAction(version("Q6_K"), { ...emptyLibrary, folder }, false);
+    const folders = [{ ...standardFolder, freeBytes: 1_000_000_000 }];
+    const full = versionAction(version("Q6_K"), { ...emptyLibrary, folders }, false);
     expect(full.enabled).toBe(false);
     expect(full.hint).toMatch(/25.GB/);
     expect(

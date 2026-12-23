@@ -5,8 +5,9 @@ import {
   otherAppsModel,
   ownModel,
   runningDownload,
-  suggestion,
-  smallerSuggestion
+  smallerSuggestion,
+  standardFolder,
+  suggestion
 } from "../../test/fixtures/local-models.js";
 import {
   engineStateLine,
@@ -91,8 +92,8 @@ describe("the reasons for a suggestion", () => {
   });
 
   it("sees a drive that is too full", () => {
-    const folder = { ...emptyLibrary.folder, freeBytes: suggestion.downloadBytes - 1 };
-    expect(lacksSpace(suggestion, { ...emptyLibrary, folder })).toBe(true);
+    const folders = [{ ...standardFolder, freeBytes: suggestion.downloadBytes - 1 }];
+    expect(lacksSpace(suggestion, { ...emptyLibrary, folders })).toBe(true);
     expect(lacksSpace(suggestion, emptyLibrary)).toBe(false);
     expect(lacksSpace(suggestion, null)).toBe(false);
   });
@@ -104,6 +105,21 @@ describe("engineStateLine", () => {
   it("is silent while nothing is loaded", () => {
     expect(engineStateLine(engineOff, library)).toBeNull();
     expect(engineStateLine(null, library)).toBeNull();
+  });
+
+  it("says why a model did not start, and that another chat comes first", () => {
+    const failed = {
+      ...engineOff,
+      phase: "failed",
+      model: ownModel.id,
+      failureText: "The file is damaged."
+    } as const;
+    expect(engineStateLine(failed, library)).toMatchObject({
+      tone: "failed",
+      reason: "The file is damaged."
+    });
+    const waiting = { ...engineOff, phase: "waiting", model: ownModel.id } as const;
+    expect(engineStateLine(waiting, library)?.text).toContain("another chat");
   });
 
   it("names the model it loads and the memory a loaded one takes", () => {

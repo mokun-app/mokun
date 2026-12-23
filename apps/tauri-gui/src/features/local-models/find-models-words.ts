@@ -17,7 +17,8 @@ import {
   placeText,
   qualityNote,
   qualityText,
-  stepOf
+  stepOf,
+  targetFolder
 } from "./local-model-text.js";
 
 /** "Packed by unsloth · 262k context · Apache 2.0" */
@@ -58,7 +59,8 @@ export interface VersionAction {
 
 function hintFor(version: LocalVersionRow, library: LocalLibraryView | null): string | null {
   if (!library || version.installed) return null;
-  const { folder, computer } = library;
+  const { computer } = library;
+  const folder = targetFolder(library);
   if (version.downloadBytes > folder.freeBytes) {
     return uiText("localModels.needsSpace", {
       size: diskSize(version.downloadBytes),
@@ -90,7 +92,8 @@ export function versionAction(
     : downloading
       ? uiText("localModels.download.running")
       : uiText(warns ? "localModels.download.startAnyway" : "localModels.download.start");
-  const fitsDrive = !library || !version || version.downloadBytes <= library.folder.freeBytes;
+  const fitsDrive =
+    !library || !version || version.downloadBytes <= targetFolder(library).freeBytes;
   return {
     label,
     hint: version ? hintFor(version, library) : null,

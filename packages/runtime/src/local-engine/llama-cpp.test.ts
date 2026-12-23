@@ -4,22 +4,30 @@ import { describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { engineArgs } from "./start-options.js";
-import { llamaCppLaunch, llamaCppProgram, readLlamaCppFailure } from "./llama-cpp.js";
+import { engineEnv, llamaCppLaunch, llamaCppProgram, readLlamaCppFailure } from "./llama-cpp.js";
 
 const MODEL = {
   id: "quill-4b",
   file: "/models/quill.gguf",
   contextTokens: 32_768,
   idleMs: 90_500,
+  cacheMiB: 4_096,
   options: engineArgs({})
 };
+
+describe("engineEnv", () => {
+  it("keeps start options out that did not come from Mokun", () => {
+    const env = { PATH: "/bin", LLAMA_ARG_TOOLS: "all", LLAMA_API_KEY: "x" };
+    expect(engineEnv(env)).toEqual({ PATH: "/bin" });
+  });
+});
 
 describe("llamaCppLaunch", () => {
   it("bounds the context and closes everything Mokun does not use", () => {
     const { args } = llamaCppLaunch("/engine/llama-server", MODEL);
     const line = args.join(" ");
     expect(line).toContain("--ctx-size 32768 --fit-ctx 16384");
-    expect(line).toContain("--no-ui --offline");
+    expect(line).toContain("--no-ui --cache-ram 4096 --offline");
     expect(line).toContain("--sleep-idle-seconds 91");
     expect(line).not.toContain("--mmproj");
   });

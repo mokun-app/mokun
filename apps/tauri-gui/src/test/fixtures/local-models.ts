@@ -81,16 +81,19 @@ export const runningDownload: LocalDownloadRow = {
   secondsLeft: 340
 };
 
+export const standardFolder: LocalLibraryView["folders"][number] = {
+  path: "/home/dev/models",
+  standard: true,
+  downloads: true,
+  connected: true,
+  freeBytes: 210 * GB,
+  models: 0
+};
+
 export const emptyLibrary: LocalLibraryView = {
   available: true,
   computer: { name: "Example GPU", totalMiB: 65_536, budgetMiB: 49_152 },
-  folder: {
-    path: "/home/dev/models",
-    chosen: false,
-    connected: true,
-    freeBytes: 210 * GB,
-    usedBytes: 0
-  },
+  folders: [standardFolder],
   otherApps: [{ source: "lmstudio", models: 1 }],
   models: []
 };

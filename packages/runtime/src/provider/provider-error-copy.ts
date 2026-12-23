@@ -11,7 +11,8 @@ import {
 } from "../agent/presentation/display-catalog/render-phrase.js";
 import type { StepProseKey } from "../agent/presentation/display-catalog/step-prose-en.js";
 import type { DisplayPhrase } from "../agent/presentation/types.js";
-import { EngineFailureError, type EngineFailureCode } from "../local-engine/engine-types.js";
+import { engineFailurePhrase } from "../local-engine/engine-failure-text.js";
+import { EngineFailureError } from "../local-engine/engine-types.js";
 import { endsSentence } from "../utils/text-segmentation.js";
 import { truncateWithin } from "../utils/text-utils.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
@@ -101,18 +102,6 @@ export function asUserSentence(text: string | undefined, fallback: string): stri
   return truncateWithin(withStop, 180);
 }
 
-/** Why Mokun's own engine could not open the model, as the user can act on it. */
-const LOCAL_MODEL_FAILURE_DETAIL = {
-  "out-of-memory": "error.detail.local_model_out_of_memory",
-  "unsupported-model": "error.detail.local_model_unsupported",
-  "damaged-file": "error.detail.local_model_damaged",
-  "missing-file": "error.detail.local_model_missing",
-  "engine-missing": "error.detail.local_model_not_started",
-  "refused-options": "error.detail.local_model_refused_options",
-  stopped: "error.detail.local_model_not_started",
-  unknown: "error.detail.local_model_not_started"
-} as const satisfies Record<EngineFailureCode, StepProseKey>;
-
 /** Errors whose class alone names the failure — no message matching. */
 export function classifiedErrorCopy(error: unknown): NormalizedProviderError | undefined {
   const chatgpt = chatgptFailureCopy(error);
@@ -131,7 +120,7 @@ export function classifiedErrorCopy(error: unknown): NormalizedProviderError | u
     return errorCopy(
       "local_model_failed",
       "error.title.local_model_failed",
-      phrase(LOCAL_MODEL_FAILURE_DETAIL[error.failure.code]),
+      engineFailurePhrase(error.failure.code),
       error.failure.detail || error.message
     );
   }

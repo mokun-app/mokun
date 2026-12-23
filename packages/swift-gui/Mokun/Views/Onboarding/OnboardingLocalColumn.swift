@@ -141,7 +141,7 @@ struct OnboardingLocalColumn: View {
                     }
                     MokunDivider().padding(.horizontal, 16)
                 }
-                if let apps = otherApps, !apps.isEmpty {
+                if let apps = otherApps {
                     OnboardingOtherAppsRow(local: model.localModels, providers: model.providers, apps: apps)
                     MokunDivider().padding(.horizontal, 16)
                 }

@@ -44,6 +44,11 @@ final class LocalModelsViewModel {
         isLoading = false
     }
 
+    /// Reads the folders again: files may have been put there while the user was in another app.
+    func lookAgain(_ api: any LocalModelsServing) {
+        if library != nil { load(api) }
+    }
+
     /// Reads the library again when a download has left the list.
     func follow(_ downloads: [LocalDownload], _ api: any LocalModelsServing) {
         let left = followed.first { old in !downloads.contains { $0.id == old.id } }
@@ -74,6 +79,12 @@ final class LocalModelsViewModel {
         load(api)
     }
 
+    /// Adds a folder, makes it the place for new models, or takes it out of the list. The files stay where they are.
+    func useFolder(_ path: String, as use: LocalModelFolderUse, _ api: any LocalModelsServing) async {
+        await act(on: path) { try await api.useLocalModelFolder(path, as: use) }
+        load(api)
+    }
+
     func unload(_ api: any LocalModelsServing) async {
         await act(on: "") { try await api.unloadLocalModel() }
     }
@@ -94,11 +105,6 @@ final class LocalModelsViewModel {
 }
 
 extension ProvidersViewModel {
-    /// Where new models go; nil is Mokun's own folder.
-    func setLocalModelsFolder(_ url: URL?, apiService: MokunAPIService) async {
-        await changeLocalEngine(apiService) { $0.modelsDir = url?.path }
-    }
-
     func setUsesOtherAppsModels(_ on: Bool, apiService: MokunAPIService) async {
         await changeLocalEngine(apiService) { $0.useOtherAppsModels = on }
     }

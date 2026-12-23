@@ -68,6 +68,8 @@ const en = {
     gone: "This version is no longer on Hugging Face.",
     unreachable: "Hugging Face cannot be reached.",
     busy: "Hugging Face is busy. Try again in a few minutes.",
+    inUse: "A chat is using this model right now. Try again when it has finished.",
+    tooWide: "This folder holds all your files. Choose the one with the models.",
     unavailable: "Mokun's own engine is not part of this build.",
     refused: "One of the extra start options is not allowed."
   },
@@ -151,11 +153,24 @@ const en = {
     deleteTitle: "Delete {{model}}?",
     deleteConfirm: "Delete",
     deleteMessage: "Frees {{size}}. You can download it again any time.",
-    where: "Where models are kept",
+    deleteOwnFileMessage:
+      "Frees {{size}}. You put this file here yourself, so Mokun cannot bring it back.",
     folder: "Mokun models",
-    change: "Change…",
-    ownFolder: "Use Mokun's own folder again",
-    pickFolder: "New models go to this folder. Models that are here already stay where they are."
+    change: "Change…"
+  },
+  folders: {
+    title: "Model folders",
+    one: "Model folder",
+    add: "Add folder…",
+    target: "New models go here",
+    makeTarget: "Put new models here",
+    open: "Open folder",
+    remove: "Remove from list",
+    hint: "Put a model file (GGUF) into one of these folders and it appears under Models.",
+    nameIt: "Name the folder they are in",
+    findsYours: "Mokun also finds models you put there",
+    pickSource: "Mokun lists the models in this folder. The files stay where they are.",
+    pickTarget: "New models go to this folder. Models that are here already stay where they are."
   },
   searchRow: {
     find: "Search Hugging Face, runs on {{device}}",
@@ -285,6 +300,9 @@ export const localModels: SectionCatalogs<typeof en> = {
       gone: "Diese Version gibt es auf Hugging Face nicht mehr.",
       unreachable: "Hugging Face ist nicht erreichbar.",
       busy: "Hugging Face ist gerade überlastet. Versuche es in ein paar Minuten noch einmal.",
+      inUse:
+        "Ein Chat verwendet dieses Modell gerade. Versuche es noch einmal, wenn er fertig ist.",
+      tooWide: "In diesem Ordner liegen alle deine Dateien. Wähle den mit den Modellen.",
       unavailable: "Mokuns eigene Engine ist in dieser Version nicht enthalten.",
       refused: "Eine der zusätzlichen Startoptionen ist nicht erlaubt."
     },
@@ -309,7 +327,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       why: "Warum dieses?",
       setUp: "Einrichten…",
       noOtherApp: "Keine andere App nötig",
-      alreadyHave: "Modelle, die du schon hast",
+      alreadyHave: "Vorhandene Modelle",
       choose: "Auswählen…",
       stillDownloading: "{{model}} · wird noch heruntergeladen",
       readingModels: "Modelle werden gelesen…"
@@ -371,11 +389,24 @@ export const localModels: SectionCatalogs<typeof en> = {
       deleteTitle: "{{model}} löschen?",
       deleteConfirm: "Löschen",
       deleteMessage: "Gibt {{size}} frei. Du kannst es jederzeit wieder herunterladen.",
-      where: "Ablageort der Modelle",
+      deleteOwnFileMessage:
+        "Gibt {{size}} frei. Du hast diese Datei selbst hierher gelegt, Mokun kann sie nicht zurückholen.",
       folder: "Modelle von Mokun",
-      change: "Wechseln…",
-      ownFolder: "Wieder Mokuns eigenen Ordner verwenden",
-      pickFolder:
+      change: "Wechseln…"
+    },
+    folders: {
+      title: "Modellordner",
+      one: "Modellordner",
+      add: "Ordner hinzufügen…",
+      target: "Neue Modelle kommen hierher",
+      makeTarget: "Neue Modelle hier ablegen",
+      open: "Ordner öffnen",
+      remove: "Aus der Liste entfernen",
+      hint: "Leg eine Modelldatei (GGUF) in einen dieser Ordner und sie erscheint unter Modelle.",
+      nameIt: "Sage Mokun, wo sie liegen",
+      findsYours: "Mokun findet auch, was du selbst hineinlegst",
+      pickSource: "Mokun zeigt die Modelle aus diesem Ordner an. Die Dateien bleiben, wo sie sind.",
+      pickTarget:
         "Neue Modelle kommen in diesen Ordner. Bereits vorhandene Modelle bleiben, wo sie sind."
     },
     searchRow: {
@@ -503,6 +534,8 @@ export const localModels: SectionCatalogs<typeof en> = {
       gone: "Esta versión ya no está en Hugging Face.",
       unreachable: "No se puede acceder a Hugging Face.",
       busy: "Hugging Face está saturado. Inténtalo de nuevo en unos minutos.",
+      inUse: "Un chat está usando este modelo. Inténtalo de nuevo cuando termine.",
+      tooWide: "Esta carpeta contiene todos tus archivos. Elige la de los modelos.",
       unavailable: "El motor propio de Mokun no está incluido en esta versión.",
       refused: "Una de las opciones de inicio adicionales no está permitida."
     },
@@ -589,11 +622,24 @@ export const localModels: SectionCatalogs<typeof en> = {
       deleteTitle: "¿Eliminar {{model}}?",
       deleteConfirm: "Eliminar",
       deleteMessage: "Libera {{size}}. Puedes volver a descargarlo cuando quieras.",
-      where: "Dónde se guardan los modelos",
+      deleteOwnFileMessage:
+        "Libera {{size}}. Este archivo lo añadiste tú, así que Mokun no puede recuperarlo.",
       folder: "Modelos de Mokun",
-      change: "Cambiar…",
-      ownFolder: "Volver a usar la carpeta de Mokun",
-      pickFolder: "Los modelos nuevos irán a esta carpeta. Los que ya tienes se quedan donde están."
+      change: "Cambiar…"
+    },
+    folders: {
+      title: "Carpetas de modelos",
+      one: "Carpeta de modelos",
+      add: "Añadir carpeta…",
+      target: "Los modelos nuevos van aquí",
+      makeTarget: "Guardar aquí los modelos nuevos",
+      open: "Abrir carpeta",
+      remove: "Quitar de la lista",
+      hint: "Pon un archivo de modelo (GGUF) en una de estas carpetas y aparecerá en Modelos.",
+      nameIt: "Indica dónde están",
+      findsYours: "Mokun también encuentra los modelos que pongas ahí",
+      pickSource: "Mokun muestra los modelos de esta carpeta. Los archivos se quedan donde están.",
+      pickTarget: "Los modelos nuevos irán a esta carpeta. Los que ya tienes se quedan donde están."
     },
     searchRow: {
       find: "Buscar en Hugging Face, funciona en {{device}}",
@@ -720,6 +766,8 @@ export const localModels: SectionCatalogs<typeof en> = {
       gone: "Cette version n’est plus sur Hugging Face.",
       unreachable: "Hugging Face est injoignable.",
       busy: "Hugging Face est surchargé. Réessayez dans quelques minutes.",
+      inUse: "Une discussion utilise ce modèle en ce moment. Réessayez quand elle aura terminé.",
+      tooWide: "Ce dossier contient tous vos fichiers. Choisissez celui des modèles.",
       unavailable: "Le moteur de Mokun n’est pas inclus dans cette version.",
       refused: "L’une des options de démarrage supplémentaires n’est pas autorisée."
     },
@@ -744,7 +792,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       why: "Pourquoi celui-ci ?",
       setUp: "Configurer…",
       noOtherApp: "Aucune autre app nécessaire",
-      alreadyHave: "Modèles que vous avez déjà",
+      alreadyHave: "Modèles déjà présents",
       choose: "Choisir…",
       stillDownloading: "{{model}} · téléchargement en cours",
       readingModels: "Lecture des modèles…"
@@ -807,11 +855,24 @@ export const localModels: SectionCatalogs<typeof en> = {
       deleteTitle: "Supprimer {{model}} ?",
       deleteConfirm: "Supprimer",
       deleteMessage: "Libère {{size}}. Vous pouvez le télécharger à nouveau à tout moment.",
-      where: "Où sont conservés les modèles",
+      deleteOwnFileMessage:
+        "Libère {{size}}. Vous avez placé ce fichier ici vous-même : Mokun ne peut pas le récupérer.",
       folder: "Modèles de Mokun",
-      change: "Changer…",
-      ownFolder: "Revenir au dossier de Mokun",
-      pickFolder:
+      change: "Changer…"
+    },
+    folders: {
+      title: "Dossiers de modèles",
+      one: "Dossier des modèles",
+      add: "Ajouter un dossier…",
+      target: "Les nouveaux modèles vont ici",
+      makeTarget: "Mettre les nouveaux modèles ici",
+      open: "Ouvrir le dossier",
+      remove: "Retirer de la liste",
+      hint: "Placez un fichier de modèle (GGUF) dans l’un de ces dossiers et il apparaît sous Modèles.",
+      nameIt: "Indiquez leur dossier",
+      findsYours: "Mokun trouve aussi les modèles que vous y placez",
+      pickSource: "Mokun affiche les modèles de ce dossier. Les fichiers restent où ils sont.",
+      pickTarget:
         "Les nouveaux modèles iront dans ce dossier. Ceux que vous avez déjà restent où ils sont."
     },
     searchRow: {
@@ -939,6 +1000,8 @@ export const localModels: SectionCatalogs<typeof en> = {
       gone: "このバージョンは Hugging Face にもうありません。",
       unreachable: "Hugging Face に接続できません。",
       busy: "Hugging Face が混み合っています。数分後にもう一度お試しください。",
+      inUse: "現在、チャットがこのモデルを使用しています。終わってからもう一度お試しください。",
+      tooWide: "このフォルダにはすべてのファイルが入っています。モデルのフォルダを選んでください。",
       unavailable: "このビルドには Mokun 独自のエンジンが含まれていません。",
       refused: "追加の起動オプションに使えないものがあります。"
     },
@@ -1022,11 +1085,24 @@ export const localModels: SectionCatalogs<typeof en> = {
       deleteTitle: "{{model}} を削除しますか？",
       deleteConfirm: "削除",
       deleteMessage: "{{size}} が空きます。いつでも再度ダウンロードできます。",
-      where: "モデルの保存場所",
+      deleteOwnFileMessage:
+        "{{size}} が空きます。ご自身で置いたファイルのため、Mokun では元に戻せません。",
       folder: "Mokun のモデル",
-      change: "変更…",
-      ownFolder: "Mokun のフォルダに戻す",
-      pickFolder: "新しいモデルはこのフォルダに保存されます。すでにあるモデルは今の場所に残ります。"
+      change: "変更…"
+    },
+    folders: {
+      title: "モデルのフォルダ",
+      one: "モデルのフォルダ",
+      add: "フォルダを追加…",
+      target: "新しいモデルの保存先",
+      makeTarget: "新しいモデルをここに保存",
+      open: "フォルダを開く",
+      remove: "リストから削除",
+      hint: "これらのフォルダのいずれかにモデルファイル（GGUF）を置くと、「モデル」に表示されます。",
+      nameIt: "モデルが入っているフォルダを指定",
+      findsYours: "自分で置いたモデルも Mokun が見つけます",
+      pickSource: "Mokun はこのフォルダのモデルを表示します。ファイルは今の場所に残ります。",
+      pickTarget: "新しいモデルはこのフォルダに保存されます。すでにあるモデルは今の場所に残ります。"
     },
     searchRow: {
       find: "Hugging Face を検索、{{device}}で動作",
@@ -1152,6 +1228,8 @@ export const localModels: SectionCatalogs<typeof en> = {
       gone: "Hugging Face 上已没有此版本。",
       unreachable: "无法连接 Hugging Face。",
       busy: "Hugging Face 正忙。请几分钟后再试。",
+      inUse: "有聊天正在使用此模型。请等它完成后再试。",
+      tooWide: "此文件夹包含你的所有文件。请选择存放模型的文件夹。",
       unavailable: "此版本不包含 Mokun 自带的引擎。",
       refused: "有一个额外启动选项不允许使用。"
     },
@@ -1229,11 +1307,23 @@ export const localModels: SectionCatalogs<typeof en> = {
       deleteTitle: "删除 {{model}}？",
       deleteConfirm: "删除",
       deleteMessage: "可释放 {{size}}。你可以随时重新下载。",
-      where: "模型存放位置",
+      deleteOwnFileMessage: "可释放 {{size}}。此文件是你自己放入的，Mokun 无法恢复。",
       folder: "Mokun 的模型",
-      change: "更改…",
-      ownFolder: "恢复使用 Mokun 的文件夹",
-      pickFolder: "新模型会存放到此文件夹。已有的模型保留在原位置。"
+      change: "更改…"
+    },
+    folders: {
+      title: "模型文件夹",
+      one: "模型文件夹",
+      add: "添加文件夹…",
+      target: "新模型存放于此",
+      makeTarget: "将新模型存放到这里",
+      open: "打开文件夹",
+      remove: "从列表中移除",
+      hint: "将模型文件（GGUF）放入其中一个文件夹，它就会显示在“模型”下。",
+      nameIt: "指定模型所在的文件夹",
+      findsYours: "你自己放入的模型 Mokun 也能找到",
+      pickSource: "Mokun 会列出此文件夹中的模型。文件保留在原位置。",
+      pickTarget: "新模型会存放到此文件夹。已有的模型保留在原位置。"
     },
     searchRow: {
       find: "搜索 Hugging Face，在{{device}}上运行",

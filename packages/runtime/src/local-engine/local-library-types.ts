@@ -20,7 +20,7 @@ export interface LocalMemoryUse {
 
 /** A model on this computer. */
 export interface LocalModelRow {
-  /** The id chats use: `owner/repo:version`. */
+  /** The id chats use: `owner/repo:version`, without an owner for a file that lies loose in a folder. */
   id: string;
   name: string;
   quant?: string;
@@ -80,6 +80,8 @@ export interface LocalEngineStatus {
   /** Memory the loaded model takes. */
   usedMiB?: number;
   failure?: EngineFailureCode;
+  /** The reason for the user, where one is known; localized for each client. */
+  failureText?: string;
   downloads: LocalDownloadRow[];
   /** Absent until a client asked for one. */
   suggestions?: LocalSuggestions;
@@ -112,15 +114,8 @@ export interface LocalLibraryView {
     /** What a model may take of it. */
     budgetMiB: number;
   };
-  folder: {
-    path: string;
-    /** The user chose it. */
-    chosen: boolean;
-    /** False when its drive is not connected. */
-    connected: boolean;
-    freeBytes: number;
-    usedBytes: number;
-  };
+  /** Where Mokun looks for models: the standard folder first; new models go to the one with `downloads`. */
+  folders: LocalModelFolder[];
   /** The user's own engine; absent while the bundled one is used. */
   engine?: LocalEngineFile;
   /** Models other apps have on this computer, listed or not. */
@@ -128,6 +123,18 @@ export interface LocalLibraryView {
   models: LocalModelRow[];
   /** Absent when there is none, or the user put it away. */
   faster?: FasterEngineHint;
+}
+
+export interface LocalModelFolder {
+  path: string;
+  /** Mokun's own, which is always there. */
+  standard: boolean;
+  /** New models go here. */
+  downloads: boolean;
+  /** False when its drive is not connected. */
+  connected: boolean;
+  freeBytes: number;
+  models: number;
 }
 
 /** A `llama-server` of the user's own. */
@@ -217,5 +224,6 @@ export interface LocalRepositoryView {
   versions: LocalVersionRow[];
 }
 
-/** `refused`: a start option that is not allowed. */
-export type LocalLibraryErrorCode = "not-found" | "gated" | "busy" | "unreachable" | "refused";
+/** `refused`: a start option that is not allowed; `too-wide`: a folder that holds everything of the user. */
+export type LocalLibraryErrorCode =
+  "not-found" | "gated" | "busy" | "unreachable" | "refused" | "too-wide" | "in-use";

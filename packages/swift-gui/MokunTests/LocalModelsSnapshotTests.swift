@@ -73,7 +73,7 @@ final class LocalModelsSnapshotTests: XCTestCase {
         for (name, status, library) in cases {
             let model = try await local(status, library)
             for place in [LocalModelOfferCard.Place.onboarding, .settings] {
-                try await render("offer-\(name)-\(place)", size: CGSize(width: place == .onboarding ? 760 : 560, height: 200)) {
+                try await render("offer-\(name)-\(place)", size: CGSize(width: place == .onboarding ? 760 : 560, height: place == .onboarding ? 250 : 200)) {
                     LocalModelOfferView(local: model, providers: ProvidersViewModel(), place: place).padding(20)
                 }
             }
@@ -133,15 +133,19 @@ final class LocalModelsSnapshotTests: XCTestCase {
     }
 
     func testProviderPage() async throws {
-        let size = CGSize(width: 600, height: 760)
+        let size = CGSize(width: 600, height: 960)
         let apps = #"[{"source":"lmstudio","models":4}]"#
         let models = [
             Fixtures.model("acme/Heron:Q6_K", name: "Heron 35B"),
             Fixtures.model("acme/Wren:Q4_K", name: "Wren 9B", bits: 4, bytes: 6_200_000_000),
             Fixtures.model("other/Whale:Q8_K", name: "Whale 120B", source: "lmstudio", fit: "tooLarge", bits: 8, bytes: 118_000_000_000)
         ]
+        let folders = [
+            Fixtures.folder(downloads: false, models: 2), Fixtures.folder("/Volumes/Archive/Models", standard: false, freeBytes: 1_400_000_000_000, models: 11),
+            Fixtures.folder("/Volumes/Travel/gguf", standard: false, downloads: false, connected: false)
+        ]
         let status = try Fixtures.status(phase: "ready", downloads: [Fixtures.download(extra: #","secondsLeft":1130"#)], extra: #","model":"acme/Heron:Q6_K","usedMiB":38912"#)
-        let full = try await local(status, try Fixtures.library(models: models, otherApps: apps, path: "/Volumes/Archive/Models", chosen: true, faster: Fixtures.faster))
+        let full = try await local(status, try Fixtures.library(models: models, otherApps: apps, folders: folders, faster: Fixtures.faster))
         try await render("provider-models", size: size) { LocalEngineDetailView(vm: ProvidersViewModel(), local: full, isLive: true) }
         let empty = try await local(try Fixtures.status(suggestions: Fixtures.ready), try Fixtures.library(otherApps: apps))
         try await render("provider-empty", size: size) { LocalEngineDetailView(vm: ProvidersViewModel(), local: empty, isLive: false) }

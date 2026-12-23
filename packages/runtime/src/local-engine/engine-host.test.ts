@@ -175,6 +175,21 @@ describe("engine host", () => {
     expect(isPidRunning(pid)).toBe(false);
   });
 
+  it("tells when a model's files are free, and that a chat still needs them", async () => {
+    const where = world();
+    await host(where);
+    const one = client(where);
+    await one.unloaded("quill-4b");
+    const lease = await one.acquire(where.launch("quill-4b"));
+    const pid = enginePid(where)!;
+    await expect(one.unloaded("quill-4b", 50)).rejects.toMatchObject({ code: "in-use" });
+    expect(isPidRunning(pid)).toBe(true);
+    const free = one.unloaded("quill-4b");
+    lease.release();
+    await free;
+    expect(isPidRunning(pid)).toBe(false);
+  });
+
   it("ends the engine with the last runtime, even one that vanished", async () => {
     const where = world();
     const running = await host(where, 20);

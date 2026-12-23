@@ -14,6 +14,11 @@ import {
   pickDirectory,
   pickFile
 } from "../infrastructure/tauri/desktop-bridge.js";
+import {
+  openModelFolder,
+  useListedModelFolder,
+  useModelFolderFromGrant
+} from "../infrastructure/tauri/model-folder-bridge.js";
 import { uiText } from "../i18n/ui-text.js";
 
 const DOWNLOAD_METHODS = {
@@ -33,23 +38,34 @@ const REFUSALS = {
   busy: true,
   unreachable: true,
   unavailable: true,
-  refused: true
+  refused: true,
+  "too-wide": true,
+  "in-use": true
 } as const satisfies Record<LocalModelsRefusalCode, true>;
 
+/** What the runtime answered, or its refusal as an error the page can word. */
+function accepted(result: unknown): Record<string, unknown> {
+  if (isRecord(result) && result.success === true) return result;
+  const code = isRecord(result) ? result.code : undefined;
+  if (typeof code === "string" && code in REFUSALS) {
+    throw new LocalModelsRefusal(code as LocalModelsRefusalCode);
+  }
+  throw new Error(uiText("app.errors.noResponse"));
+}
+
 export function localModelActionsFor(chatStore: RuntimePort): LocalModelActions {
+  const connection = (): string => {
+    const { connectionId } = chatStore.getSnapshot().stream;
+    if (!connectionId) throw new Error(uiText("app.errors.notConnectedRuntime"));
+    return connectionId;
+  };
   const call = async <M extends keyof IpcLocalModelMethods>(
     method: M,
     params: IpcLocalModelMethods[M]["params"]
   ): Promise<Answer<M>> => {
     const outcome = await chatStore.executeRaw(method, params);
     if (outcome.kind !== "ok") throw new Error(outcome.message);
-    const { result } = outcome;
-    if (isRecord(result) && result.success === true) return result as Answer<M>;
-    const code = isRecord(result) ? result.code : undefined;
-    if (typeof code === "string" && code in REFUSALS) {
-      throw new LocalModelsRefusal(code as LocalModelsRefusalCode);
-    }
-    throw new Error(uiText("app.errors.noResponse"));
+    return accepted(outcome.result) as Answer<M>;
   };
   return {
     library: async () => (await call("getLocalLibrary", undefined)).library,
@@ -78,12 +94,19 @@ export function localModelActionsFor(chatStore: RuntimePort): LocalModelActions 
       });
       return picked?.displayPath ?? null;
     },
-    pickFolder: async () => {
+    takeFolder: async (grantId, use) =>
+      void accepted(await useModelFolderFromGrant(connection(), grantId, use)),
+    useFolder: async (path, use) =>
+      void accepted(await useListedModelFolder(connection(), path, use)),
+    openFolder: async (path) => openModelFolder(connection(), path),
+    pickFolder: async (use) => {
       const picked = await pickDirectory({
-        title: uiText("localModels.page.pickFolder"),
+        title: uiText(
+          use === "downloads" ? "localModels.folders.pickTarget" : "localModels.folders.pickSource"
+        ),
         purpose: "modelsFolder"
       });
-      return picked?.displayPath ?? null;
+      return picked?.grantId ?? null;
     }
   };
 }

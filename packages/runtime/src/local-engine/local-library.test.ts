@@ -1,11 +1,13 @@
 import { existsSync } from "node:fs";
 import { mkdir, stat, writeFile } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 
 import { makeTempDir } from "@mokun/core/test-support";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { EngineClient } from "./engine-client.js";
+import { ModelInUseError } from "./engine-client.js";
 import type { EngineState } from "./engine-types.js";
 import { ggufBytes } from "./gguf-test-support.js";
 import { LocalEngine } from "./local-engine.js";
@@ -25,6 +27,7 @@ class FakeClient {
   list: DownloadState[] = [];
   started: ModelDownload[] = [];
   readonly unload = vi.fn(async () => undefined);
+  readonly unloaded = vi.fn(async (_model: string) => undefined);
   readonly watchDownloads = vi.fn(async () => undefined);
   private tellState: (state: EngineState) => void = () => undefined;
   private tellDownloads: (downloads: DownloadState[]) => void = () => undefined;
@@ -53,7 +56,7 @@ class FakeClient {
 let dir: string;
 let client: FakeClient;
 const offer = vi.fn(async (_id: string) => undefined);
-const choose = vi.fn(async (_id: string, _choices: object) => undefined);
+const save = vi.fn<LocalLibraryDeps["save"]>(async () => undefined);
 const withdraw = vi.fn(async (_id: string) => undefined);
 const onChange = vi.fn();
 const LINE: MemoryLine = {
@@ -96,7 +99,7 @@ function library(over: Partial<LocalLibraryDeps> = {}): LocalLibrary {
     settings: () => ({ modelsDir: dir }),
     offer,
     withdraw,
-    choose,
+    save,
     onChange,
     engine,
     machine: memory as never,
@@ -141,17 +144,30 @@ describe("LocalLibrary", () => {
     expect(view).toMatchObject({
       available: true,
       computer: { totalMiB: 16_384, budgetMiB: 12_000 },
-      folder: { path: dir, chosen: true, connected: true },
+      folders: [
+        { standard: true, downloads: false, models: 0 },
+        { path: dir, standard: false, downloads: true, connected: true, models: 1 }
+      ],
       models: [{ id: Q4, quant: "Q4_K_M", images: true, source: "own" }]
     });
-    expect(view.folder.freeBytes).toBeGreaterThan(0);
+    expect(view.folders[1]!.freeBytes).toBeGreaterThan(0);
     expect(view.models[0]!.memory.modelMiB).toBeGreaterThan(0);
   });
 
   it("says so when the chosen folder's drive is not connected", async () => {
     const gone = path.join(dir, "gone");
-    const { folder } = await library({ settings: () => ({ modelsDir: gone }) }).view();
-    expect(folder).toMatchObject({ path: gone, connected: false, freeBytes: 0 });
+    const { folders } = await library({ settings: () => ({ modelsDir: gone }) }).view();
+    expect(folders[1]).toMatchObject({ path: gone, connected: false, freeBytes: 0 });
+  });
+
+  it("takes a folder of the user's, but not one with everything in it", async () => {
+    await library().useFolder(`${dir}/`, "search");
+    expect(save.mock.calls[0]![0](undefined)).toEqual({ moreModelDirs: [dir] });
+    await expect(library().useFolder(os.homedir(), "search")).rejects.toMatchObject({
+      code: "too-wide"
+    });
+    await expect(library().useFolder("models", "downloads")).rejects.toThrow("whole path");
+    expect(save).toHaveBeenCalledTimes(1);
   });
 
   it("works out a model with choices without saving them", async () => {
@@ -167,7 +183,7 @@ describe("LocalLibrary", () => {
       need: { fit: "fits", budgetMiB: 12_000, longestTokens: 131_072 }
     });
     expect(setup.wordTable).toBeUndefined();
-    expect(choose).not.toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
   });
 
   it("works out another version of the model from its size", async () => {
@@ -190,11 +206,14 @@ describe("LocalLibrary", () => {
 
   it("saves choices, but no start option that is not allowed", async () => {
     await library().customize(Q4, { cacheBits: 8, startOptions: "--threads 8" });
-    expect(choose).toHaveBeenCalledWith(Q4, { cacheBits: 8, startOptions: "--threads 8" });
+    expect(save.mock.calls[0]![0]({ modelsDir: dir })).toEqual({
+      modelsDir: dir,
+      models: { [Q4]: { cacheBits: 8, startOptions: "--threads 8" } }
+    });
     await expect(library().customize(Q4, { startOptions: "--tools all" })).rejects.toMatchObject({
       code: "refused"
     });
-    expect(choose).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledTimes(1);
   });
 
   it("says whether the user's own engine is there", async () => {
@@ -251,6 +270,8 @@ describe("LocalLibrary", () => {
     await vi.waitFor(() => expect(shown.status()!.usedMiB).toBeGreaterThan(0));
     expect(shown.status()).toMatchObject({ phase: "ready", model: Q4 });
     expect(shown.status()).toBe(shown.status());
+    client.setState({ phase: "failed", model: Q4, failure: { code: "damaged-file", detail: "" } });
+    expect(shown.status()!.failureText).toContain("damaged");
   });
 
   it("deletes a model but keeps the side file another version needs", async () => {
@@ -258,6 +279,9 @@ describe("LocalLibrary", () => {
     const q8 = await put("Finch-4B-Q8_0.gguf");
     const eyes = await put("mmproj-F16.gguf");
     const shown = library();
+    client.unloaded.mockRejectedValueOnce(new ModelInUseError(Q4));
+    await expect(shown.remove(Q4)).rejects.toMatchObject({ code: "in-use" });
+    expect(existsSync(q4)).toBe(true);
     await shown.remove(Q4);
     expect([q4, q8, eyes].map((entry) => existsSync(entry))).toEqual([false, true, true]);
     expect(withdraw).toHaveBeenCalledWith(Q4);

@@ -6,7 +6,10 @@
 
 import os from "node:os";
 
+import { renderStepPhrase } from "../agent/presentation/display-catalog/step-phrases.js";
+import { BASE_DISPLAY_LOCALE } from "../agent/presentation/display-locale.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
+import { knownFailurePhrase } from "./engine-failure-text.js";
 import {
   chooseVersion,
   judge,
@@ -25,8 +28,10 @@ import { localEngine, type LocalEngine } from "./local-engine.js";
 import {
   readModelChoices,
   modelChoices,
+  withModelChoices,
+  withModelFolder,
   type LocalEngineSettings,
-  type LocalModelChoices
+  type ModelFolderUse
 } from "./local-engine-settings.js";
 import type {
   LocalEngineStatus,
@@ -49,7 +54,7 @@ import { machineMemory, type MachineMemory } from "./memory-measure.js";
 import { AUTOMATIC_CONTEXT_TOKENS, totalOf } from "./memory-plan.js";
 import { otherAppsRoots, ownModelsDir } from "./model-roots.js";
 import { installedModels, type InstalledModel } from "./model-store.js";
-import { modelsFolder } from "./models-folder.js";
+import { checkedFolder, modelFolders } from "./model-folders.js";
 import { modelTitle } from "./model-title.js";
 import { engineFileOf, modelSetup } from "./model-setup.js";
 import { readStartOptions, RefusedStartOption } from "./start-options.js";
@@ -65,8 +70,8 @@ export interface LocalLibraryDeps {
   offer: (modelId: string) => Promise<void>;
   /** Takes a deleted one out of it. */
   withdraw: (modelId: string) => Promise<void>;
-  /** Keeps what the user chose for a model; nothing chosen makes it automatic again. */
-  choose: (modelId: string, choices: LocalModelChoices) => Promise<void>;
+  /** Saves what the user chose for the engine. */
+  save: (next: (settings: LocalEngineSettings | undefined) => LocalEngineSettings) => Promise<void>;
   onChange: () => void;
   engine?: LocalEngine;
   machine?: () => Promise<MachineMemory>;
@@ -137,14 +142,17 @@ export class LocalLibrary {
 
   private readStatus(): LocalEngineStatus {
     const { phase, model, failure } = this.engine.client.state();
+    const reason = knownFailurePhrase(failure?.code);
+    const failureText = reason && renderStepPhrase(BASE_DISPLAY_LOCALE, reason);
     return {
       phase,
       ...(model ? { model } : {}),
       ...(this.usedMiB ? { usedMiB: this.usedMiB } : {}),
       ...(failure ? { failure: failure.code } : {}),
+      ...(failureText ? { failureText } : {}),
       downloads: this.engine.client.downloads().map(downloadRow),
       ...(this.suggestionsAsked
-        ? { suggestions: suggestionRows(this.engine.suggestions.current()) }
+        ? { suggestions: suggestionRows(this.engine.suggestions.known()) }
         : {})
     };
   }
@@ -153,14 +161,14 @@ export class LocalLibrary {
   suggest(): void {
     if (!this.engine.available()) return;
     this.suggestionsAsked = true;
-    this.engine.suggestions.current();
+    this.engine.suggestions.look();
     this.changed();
   }
 
   async view(): Promise<LocalLibraryView> {
     const settings = this.deps.settings();
     const available = this.engine.available();
-    const [machine, models, others, folder] = await Promise.all([
+    const [machine, models, others] = await Promise.all([
       this.machine(),
       this.engine.models(settings),
       Promise.all(
@@ -168,8 +176,7 @@ export class LocalLibrary {
           source: root.kind,
           models: (await installedModels([root])).length
         }))
-      ),
-      modelsFolder(settings)
+      )
     ]);
     const surroundings = await (this.deps.surroundings ?? thisMachine)(machine.devices);
     if (available) await this.watch();
@@ -180,7 +187,6 @@ export class LocalLibrary {
       models.map(({ repo, header }) => ({ name: modelTitle(repo), header })),
       settings?.hiddenEngines
     );
-    const own = rows.filter(({ source }) => source === "own");
     return {
       available,
       computer: {
@@ -188,7 +194,7 @@ export class LocalLibrary {
         totalMiB: machine.totalMiB,
         budgetMiB: machine.budgetMiB
       },
-      folder: { ...folder, usedBytes: own.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0) },
+      folders: await modelFolders(settings, models),
       ...(engine ? { engine } : {}),
       otherApps: others.filter(({ models: count }) => count > 0),
       models: rows,
@@ -213,8 +219,13 @@ export class LocalLibrary {
     const chosen = readModelChoices(choices);
     const { refused } = readStartOptions(chosen.startOptions);
     if (refused) throw new RefusedStartOption(refused);
-    await this.deps.choose(id, chosen);
+    await this.deps.save((settings) => withModelChoices(settings, id, chosen));
     this.changed();
+  }
+
+  async useFolder(dir: string, use: ModelFolderUse): Promise<void> {
+    const folder = use === "none" ? dir : checkedFolder(dir);
+    await this.deps.save((settings) => withModelFolder(settings, folder, use, ownModelsDir({})));
   }
 
   /** What the hub has for these words; without words, the strongest models that fit. */
@@ -321,7 +332,7 @@ export class LocalLibrary {
     const versions = await this.engine.installed(settings, repoOfModelId(id));
     const model = versions.find((candidate) => candidate.id === id);
     if (!model) return;
-    if (this.engine.client.state().model === id) await this.engine.client.unload();
+    await this.engine.client.unloaded(id);
     const siblings = versions.filter((other) => other !== model && other.dir === model.dir);
     await removeModel(model, siblings);
     await this.deps.withdraw(id);
@@ -376,7 +387,7 @@ export class LocalLibrary {
       ...(model.version.bits ? { bits: model.version.bits } : {}),
       sizeBytes: model.version.size + (model.projector?.size ?? 0),
       images: model.projector !== undefined,
-      source: model.root,
+      source: model.root.kind,
       fit: fitOf(plan, trainedTokens),
       contextTokens: plan.contextTokens,
       memory: memoryOf(plan.need, line?.tableMiB ?? 0)

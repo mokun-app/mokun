@@ -173,6 +173,34 @@ describe("ModelDownloads", () => {
     expect(downloads(server).states()).toEqual([]);
   });
 
+  it("deletes the files that were whole already, and keeps what another version needs", async () => {
+    const parts = ["a-Q8_0-00001-of-00002.gguf", "a-Q8_0-00002-of-00002.gguf"];
+    const whole = ["mmproj-F16.gguf", parts[0]!];
+    const cancelled = async () => {
+      const server = hub({ [whole[0]!]: TABLE, [parts[0]!]: WEIGHTS });
+      const queue = downloads(server);
+      queue.start(
+        download("Q8_0", [
+          fileOf(whole[0]!, TABLE),
+          fileOf(parts[0]!, WEIGHTS),
+          fileOf(parts[1]!, Buffer.from(WEIGHTS).reverse())
+        ])
+      );
+      await phase("failed");
+      expect((await stat(at(parts[0]!))).size).toBe(WEIGHTS.length);
+      await queue.cancel(`${REPO}:Q8_0`);
+    };
+    await cancelled();
+    await expect(stat(path.join(dir, REPO))).rejects.toThrow();
+
+    await mkdir(path.join(dir, REPO), { recursive: true });
+    await writeFile(at("a-Q4_0.gguf"), WEIGHTS);
+    await cancelled();
+    await expect(stat(at(parts[0]!))).rejects.toThrow();
+    expect((await stat(at(whole[0]!))).size).toBe(TABLE.length);
+    expect((await stat(at("a-Q4_0.gguf"))).size).toBe(WEIGHTS.length);
+  });
+
   it("gives up with a reason when the hub stays silent or has no such file", async () => {
     const queue = downloads({ fetch: () => Promise.reject(new TypeError("offline")) });
     queue.start(download("Q4", [fileOf("a.gguf", WEIGHTS)]));

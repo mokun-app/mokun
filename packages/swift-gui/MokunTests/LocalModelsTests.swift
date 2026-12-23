@@ -36,10 +36,14 @@ enum LocalModelFixtures {
         """
     }
 
-    static func library(models: [String] = [], freeBytes: Int = 212_000_000_000, totalMiB: Int = 65_536, otherApps: String = "[]", path: String = "/Users/alice/.mokun/local-models", chosen: Bool = false, faster: String? = nil) throws -> LocalLibrary {
+    static func folder(_ path: String = "/Users/alice/.mokun/local-models", standard: Bool = true, downloads: Bool = true, freeBytes: Int = 212_000_000_000, models: Int = 0, connected: Bool = true) -> String {
+        #"{"path":"\#(path)","standard":\#(standard),"downloads":\#(downloads),"connected":\#(connected),"freeBytes":\#(freeBytes),"models":\#(models)}"#
+    }
+
+    static func library(models: [String] = [], freeBytes: Int = 212_000_000_000, totalMiB: Int = 65_536, otherApps: String = "[]", folders: [String]? = nil, faster: String? = nil) throws -> LocalLibrary {
         try decode("""
         {"available":true,"computer":{"name":"Example Chip","totalMiB":\(totalMiB),"budgetMiB":53000},
-         "folder":{"path":"\(path)","chosen":\(chosen),"connected":true,"freeBytes":\(freeBytes),"usedBytes":0},
+         "folders":[\((folders ?? [folder(freeBytes: freeBytes)]).joined(separator: ","))],
          "otherApps":\(otherApps),"models":[\(models.joined(separator: ","))]\(faster.map { #","faster":\#($0)"# } ?? "")}
         """)
     }
@@ -118,6 +122,7 @@ final class LocalModelsFake: LocalModelsServing {
         try called("customize \(id)")
         customized = choices
     }
+    func useLocalModelFolder(_ path: String, as use: LocalModelFolderUse) async throws { try called("folder \(path) \(use.rawValue)") }
 }
 
 @MainActor
@@ -234,6 +239,43 @@ final class LocalModelsTests: XCTestCase {
         XCTAssertEqual(api.calls.map { $0.prefix { $0 != " " } }, ["pauseLocalDownload", "resumeLocalDownload", "resumeLocalDownload"])
     }
 
+    // MARK: - Folders
+
+    func testNewModelsGoToTheMarkedFolder() throws {
+        let library = try Fixtures.library(folders: [
+            Fixtures.folder(downloads: false), Fixtures.folder("/Volumes/Archive/gguf", standard: false, freeBytes: 21_000_000_000, models: 4)
+        ])
+        let target = try XCTUnwrap(library.folder)
+        XCTAssertEqual(LocalModelText.name(target), "gguf")
+        XCTAssertTrue(LocalModelText.facts(target).contains("4"))
+        XCTAssertTrue(LocalModelOffer.lacksSpace(try Fixtures.decode(Fixtures.best), in: library))
+    }
+
+    func testAChangedFolderIsReadAtOnceAndARefusedOneSaysWhy() async throws {
+        let api = LocalModelsFake()
+        api.library = try Fixtures.library()
+        let model = LocalModelsViewModel()
+        await model.useFolder("/Volumes/Archive/gguf", as: .search, api)
+        await model.waitUntilIdle()
+        XCTAssertEqual(api.calls, ["folder /Volumes/Archive/gguf search", "library"])
+        api.refusal = .tooWide
+        await model.useFolder("/", as: .search, api)
+        XCTAssertEqual(model.errorMessage, LocalModelText.refusal(LocalModelsRefusal.tooWide))
+    }
+
+    func testComingBackToTheAppLooksAgainOnlyWhereModelsAreShown() async throws {
+        let api = LocalModelsFake()
+        api.library = try Fixtures.library()
+        let model = LocalModelsViewModel()
+        model.lookAgain(api)
+        XCTAssertEqual(api.calls, [])
+        model.load(api)
+        await model.waitUntilIdle()
+        model.lookAgain(api)
+        await model.waitUntilIdle()
+        XCTAssertEqual(api.calls, ["library", "library"])
+    }
+
     // MARK: - Find models
 
     private func search(_ api: LocalModelsFake) async -> FindModelsViewModel {
@@ -307,6 +349,8 @@ final class LocalModelsTests: XCTestCase {
         let loading = LocalEngineStateLine.make(try Fixtures.status(phase: "loading", extra: #","model":"acme/Heron:Q6_K""#), library: library)
         XCTAssertEqual(loading?.isWorking, true)
         XCTAssertEqual(loading?.text.contains("Heron 35B"), true)
+        let failed = LocalEngineStateLine.make(try Fixtures.status(phase: "failed", extra: #","model":"acme/Heron:Q6_K","failure":"damaged-file","failureText":"The file is damaged.""#), library: library)
+        XCTAssertEqual(failed?.reason, "The file is damaged.")
         let loaded = LocalEngineStateLine.make(try Fixtures.status(phase: "ready", extra: #","model":"acme/Heron:Q6_K","usedMiB":38912"#), library: library)
         XCTAssertEqual(loaded?.text.contains("38"), true)
     }
