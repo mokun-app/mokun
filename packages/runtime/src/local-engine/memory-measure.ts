@@ -14,6 +14,7 @@ import {
   parseDevices,
   parseMemoryNeed,
   type EngineDevice,
+  type MemoryBudget,
   type MemoryLine,
   type MemoryNeed
 } from "./memory-plan.js";
@@ -29,10 +30,8 @@ const MIB = 1024 * 1024;
  * @provenance design */
 const SYSTEM_SHARE = 0.25;
 
-export interface MachineMemory {
+export interface MachineMemory extends MemoryBudget {
   devices: EngineDevice[];
-  /** What a model may take: the graphics memory, or plain memory less the system's part. */
-  budgetMiB: number;
   totalMiB: number;
 }
 
@@ -57,13 +56,19 @@ export async function programRuns(program: string): Promise<boolean> {
   }
 }
 
+/** Whether a graphics card has memory of its own; Apple's chips share the computer's. */
+const hasOwnMemory = (devices: readonly EngineDevice[]): boolean =>
+  devices.some(({ id }) => !id.startsWith("MTL"));
+
 export function machineMemoryOf(devices: EngineDevice[], totalBytes: number): MachineMemory {
   const totalMiB = Math.round(totalBytes / MIB);
   const graphics = devices.reduce((sum, device) => sum + device.totalMiB, 0);
+  const plain = Math.round(totalMiB * (1 - SYSTEM_SHARE));
   return {
     devices,
     totalMiB,
-    budgetMiB: graphics > 0 ? graphics : Math.round(totalMiB * (1 - SYSTEM_SHARE))
+    budgetMiB: graphics > 0 ? graphics : plain,
+    ...(hasOwnMemory(devices) ? { expertRoomMiB: plain } : {})
   };
 }
 
@@ -80,19 +85,13 @@ export const allMemoryMiB = ({ devices, totalMiB }: MachineMemory): number =>
  * @provenance external */
 const MOST_CACHE_MIB = 8_192;
 
-/** Whether a graphics card has memory of its own; Apple's chips share the computer's. */
-const hasOwnMemory = ({ devices }: MachineMemory): boolean =>
-  devices.some(({ id }) => !id.startsWith("MTL"));
-
 /** The part of a model's need that falls on plain memory: what a graphics card cannot take. */
 export const plainNeedMiB = (memory: MachineMemory, needMiB: number): number =>
-  hasOwnMemory(memory) ? Math.max(0, needMiB - memory.budgetMiB) : needMiB;
+  memory.expertRoomMiB === undefined ? needMiB : Math.max(0, needMiB - memory.budgetMiB);
 
 /** What is left for the beginnings of other chats beside a model; they are kept in plain memory. */
 export function cacheRoomMiB(memory: MachineMemory, needMiB: number): number {
-  const { budgetMiB, totalMiB } = memory;
-  const share = hasOwnMemory(memory) ? totalMiB * (1 - SYSTEM_SHARE) : budgetMiB;
-  const room = share - plainNeedMiB(memory, needMiB);
+  const room = (memory.expertRoomMiB ?? memory.budgetMiB) - plainNeedMiB(memory, needMiB);
   return Math.round(Math.min(MOST_CACHE_MIB, Math.max(0, room)));
 }
 
@@ -185,7 +184,8 @@ export async function measureMemoryLine(model: MeasuredFiles): Promise<MemoryLin
     const onDisk = table > 0 && (model.tableOnDisk ?? table > DISK_TABLE_BYTES);
     const loadedTableMiB = onDisk ? 0 : Math.round(table / MIB);
     const tableMiB = onDisk ? Math.round(table / MIB) : 0;
-    const resting = sum("expertBytes") * (1 - (model.expertShare ?? 1));
+    const experts = sum("expertBytes");
+    const active = experts * (model.expertShare ?? 1);
     // Layers kept off the graphics chip are read straight from the file, which the estimator does not count.
     const allMiB = Math.round(sum("allBytes") / MIB);
     const inMemory = (need: MemoryNeed) => ({
@@ -199,7 +199,13 @@ export async function measureMemoryLine(model: MeasuredFiles): Promise<MemoryLin
       long: inMemory(long),
       tableMiB,
       ...(loadedTableMiB > 0 ? { loadedTableMiB } : {}),
-      readMiB: Math.max(1, Math.max(short.modelMiB, allMiB) - Math.round((table + resting) / MIB))
+      readMiB: Math.max(
+        1,
+        Math.max(short.modelMiB, allMiB) - Math.round((table + experts - active) / MIB)
+      ),
+      ...(experts > 0
+        ? { experts: { allMiB: Math.round(experts / MIB), readMiB: Math.round(active / MIB) } }
+        : {})
     };
   } catch (error) {
     noteSuppressedError("memory-measure.line", error, "best-effort");

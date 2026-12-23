@@ -34,6 +34,20 @@ export interface MemoryLine {
   loadedTableMiB?: number;
   /** Weights read to write one token: all but a mixture's resting experts. */
   readMiB: number;
+  /** A mixture's experts: they may lie in plain memory beside a graphics card. */
+  experts?: {
+    allMiB: number;
+    /** The part that writes one token. */
+    readMiB: number;
+  };
+}
+
+/** The memory a model may take. */
+export interface MemoryBudget {
+  /** The graphics memory, or plain memory less the system's part. */
+  budgetMiB: number;
+  /** Plain memory for a mixture's experts; only where a graphics card has memory of its own. */
+  expertRoomMiB?: number | undefined;
 }
 
 export interface MemoryPlan {
@@ -43,6 +57,8 @@ export interface MemoryPlan {
   need: MemoryNeed;
   /** Whether it stays within the budget. */
   fits: boolean;
+  /** What this model may take here, its experts' room in plain memory included. */
+  budgetMiB: number;
 }
 
 /**
@@ -94,16 +110,23 @@ export function longestContext(line: MemoryLine, budgetMiB: number, ceiling: num
   return steps * CONTEXT_STEP;
 }
 
+/** What `line`'s model may take: as much more than the graphics memory as experts can move out of it. */
+export const budgetFor = (
+  { experts }: MemoryLine,
+  { budgetMiB, expertRoomMiB = 0 }: MemoryBudget
+): number => budgetMiB + Math.min(expertRoomMiB, experts?.allMiB ?? 0);
+
 /** The length to open: the user's own, else as long as fits up to the automatic one. */
 export function planMemory(
   line: MemoryLine,
-  options: { budgetMiB: number; trainedTokens: number; chosenTokens?: number | undefined }
+  options: MemoryBudget & { trainedTokens: number; chosenTokens?: number | undefined }
 ): MemoryPlan {
-  const { budgetMiB, trainedTokens, chosenTokens } = options;
+  const { trainedTokens, chosenTokens } = options;
+  const budgetMiB = budgetFor(line, options);
   const longestTokens = longestContext(line, budgetMiB, trainedTokens);
   const floor = Math.min(trainedTokens, MIN_CONTEXT_TOKENS);
   const automaticTokens = Math.max(floor, Math.min(longestTokens, AUTOMATIC_CONTEXT_TOKENS));
   const contextTokens = chosenTokens ? Math.min(chosenTokens, trainedTokens) : automaticTokens;
   const need = needAt(line, contextTokens);
-  return { contextTokens, longestTokens, need, fits: totalOf(need) <= budgetMiB };
+  return { contextTokens, longestTokens, need, fits: totalOf(need) <= budgetMiB, budgetMiB };
 }

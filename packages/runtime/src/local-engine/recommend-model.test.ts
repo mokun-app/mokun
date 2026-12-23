@@ -68,7 +68,8 @@ function advisor(birds: Bird[]) {
         longTokens: 131_072,
         long: need(8),
         tableMiB: 0,
-        readMiB: modelMiB * read
+        readMiB: modelMiB * read,
+        ...(read < 1 ? { experts: { allMiB: modelMiB * 0.9, readMiB: modelMiB * read } } : {})
       };
       measured.push(`${repo}:${version.label}`);
       const header = { architecture: "quill", baseModels: [], contextTokens: 262_144 };
@@ -112,6 +113,23 @@ describe("the suggested model", () => {
     ]);
     expect(picked(await advice.best(LAPTOP))).toBe("acme/Heron-GGUF:Q4_K_M");
     expect(await advice.best({ budgetMiB: 6 * 1024, memorySpeed: 60 * GIB })).toBeUndefined();
+  });
+
+  it("puts a mixture's experts beside a graphics card, and nothing else", async () => {
+    const pc: Machine = {
+      budgetMiB: 16 * 1024,
+      expertRoomMiB: 48 * 1024,
+      memorySpeed: 60 * GIB
+    };
+    const { advice } = advisor([
+      { name: "Heron", versions: { Q4_K_M: 22 } },
+      { name: "Finch", versions: { Q4_K_M: 22 }, read: 0.1 },
+      ...["Wren", "Robin"].map((name) => ({ name, versions: { Q4_K_M: 5 } }))
+    ]);
+    const best = await advice.best(pc);
+    expect(picked(best)).toBe("acme/Finch-GGUF:Q4_K_M");
+    expect(best!.plan.budgetMiB).toBeGreaterThan(pc.budgetMiB);
+    expect(best!.tokensPerSecond).toBeUndefined();
   });
 
   it("comes with a smaller download from another model", async () => {

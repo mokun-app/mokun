@@ -7,18 +7,22 @@ import type { HubModel } from "./hub-library.js";
 import { makerOf, nameOf, onlyPacks, ownerOf } from "./hub-names.js";
 import { leastMemoryMiB } from "./local-library-rows.js";
 import type { LocalPacking, LocalSearchRow } from "./local-library-types.js";
+import type { MemoryBudget } from "./memory-plan.js";
 import { modelTitle } from "./model-title.js";
 
 /** The most used ones; behind them come copies hardly anybody takes.
  * @provenance design */
 const PACKINGS = 6;
 
-/** Judged by the number of weights alone. Up to half of them may be a table on the disk. */
-function fitOfWeights(weights: number, budgetMiB: number): LocalSearchRow["fit"] {
+/** Judged by the number of weights alone. Up to half of them may be a table on the disk, most a mixture's experts. */
+function fitOfWeights(
+  weights: number,
+  { budgetMiB, expertRoomMiB = 0 }: MemoryBudget
+): LocalSearchRow["fit"] {
   const leastMiB = leastMemoryMiB(weights);
   if (!leastMiB) return undefined;
   if (leastMiB <= budgetMiB) return "fits";
-  return leastMiB / 2 > budgetMiB ? "tooLarge" : undefined;
+  return leastMiB / 2 > budgetMiB + expertRoomMiB ? "tooLarge" : undefined;
 }
 
 const packing = ({ repo, downloads, likes, gated, updatedAt }: HubModel): LocalPacking => ({
@@ -44,13 +48,13 @@ function listedFacts(repo: string) {
   };
 }
 
-function searchRow(packed: readonly HubModel[], budgetMiB: number): LocalSearchRow {
+function searchRow(packed: readonly HubModel[], budget: MemoryBudget): LocalSearchRow {
   const model = packed[0]!;
   const listed = listedFacts(model.repo);
   // The template inside the file decides what works here; the list speaks where the hub did not read it.
   const abilities = model.chatTemplate ? templateAbilities(model.chatTemplate) : undefined;
   const parameters = model.weights ?? listed?.parameters;
-  const fit = fitOfWeights(parameters ?? 0, budgetMiB);
+  const fit = fitOfWeights(parameters ?? 0, budget);
   const contextTokens = model.contextTokens ?? listed?.contextTokens;
   const releasedAt = listed?.releasedAt ?? model.createdAt;
   return {
@@ -74,7 +78,7 @@ function searchRow(packed: readonly HubModel[], budgetMiB: number): LocalSearchR
 /** `first`: the repository asked for by name leads its row, however often others are used. */
 export function searchRows(
   models: readonly HubModel[],
-  budgetMiB: number,
+  budget: MemoryBudget,
   first?: string
 ): LocalSearchRow[] {
   const rows = new Map<string, HubModel[]>();
@@ -90,5 +94,5 @@ export function searchRows(
     else row.push(model);
     rows.set(key, row);
   }
-  return [...rows.values()].map((packed) => searchRow(packed, budgetMiB));
+  return [...rows.values()].map((packed) => searchRow(packed, budget));
 }

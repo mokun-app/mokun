@@ -57,9 +57,10 @@ export function suitableModels(models: readonly RatedModel[], machine: Machine):
 }
 
 /** Whether weights of that size could fit: up to half of them may be a table that stays on the disk. */
-const mayFit = (bytes: number, machine: Machine) => fits(bytes / 2, machine);
+const mayFit = (bytes: number, machine: Machine) => fits(bytes / 2, machine, true);
 
-const fits = (bytes: number, { budgetMiB }: Machine) => bytes <= budgetMiB * BYTES_PER_MIB;
+const fits = (bytes: number, { budgetMiB, expertRoomMiB = 0 }: Machine, mixture: boolean) =>
+  bytes <= (budgetMiB + (mixture ? expertRoomMiB : 0)) * BYTES_PER_MIB;
 
 /** The better half: a weak model fails at tools, and then the cloud is the honest advice. */
 function goodEnough(models: readonly RatedModel[]): RatedModel[] {
@@ -167,8 +168,11 @@ export class ModelAdvisor {
       const smallest = packed.versions.at(-1);
       if (!smallest || !mayFit(smallest.size, machine)) return undefined;
       const glance = await this.deps.glance(repo, commit, smallest, options);
-      if (!glance || (!glance.table && !fits(smallest.size, machine))) return undefined;
-      packed.hopeful = glance.mixture || glance.table || quickEnough(smallest.size, machine);
+      if (!glance || (!glance.table && !fits(smallest.size, machine, glance.mixture)))
+        return undefined;
+      const onCard = machine.expertRoomMiB !== undefined;
+      packed.hopeful =
+        glance.mixture || glance.table || onCard || quickEnough(smallest.size, machine);
       return packed;
     } catch (error) {
       signal?.throwIfAborted();

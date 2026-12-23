@@ -1,7 +1,14 @@
 /** Which version of a model suits this computer: as close to the original as memory and speed allow. */
 
 import type { GgufVersion } from "./gguf-files.js";
-import { planMemory, type MemoryLine, type MemoryNeed, type MemoryPlan } from "./memory-plan.js";
+import {
+  planMemory,
+  totalOf,
+  type MemoryBudget,
+  type MemoryLine,
+  type MemoryNeed,
+  type MemoryPlan
+} from "./memory-plan.js";
 
 /** Below this many bits per weight a model loses its way with tools.
  * @provenance prior */
@@ -18,9 +25,8 @@ const QUICK_TOKENS_PER_SECOND = 20;
 /** @provenance derived */
 const BYTES_PER_MIB = 1024 * 1024;
 
-export interface Machine {
-  budgetMiB: number;
-  /** Bytes per second; undefined where memory is no limit to speed. */
+export interface Machine extends MemoryBudget {
+  /** Bytes per second the computer's own memory is read with; undefined when it could not be measured. */
   memorySpeed?: number | undefined;
 }
 
@@ -63,7 +69,19 @@ export function mainVersions(
   return new Set(byStep.size > 0 ? byStep.values() : versions);
 }
 
-/** Whether tokens come fast when each reads that many bytes. */
+/**
+ * What is read from the computer's own memory for one token: everything where
+ * a model lies there, else the part of its experts a graphics card has no
+ * room for. The card's memory is many times faster and no limit.
+ */
+function plainReadMiB(line: MemoryLine, needMiB: number, machine: Machine): number {
+  if (machine.expertRoomMiB === undefined) return line.readMiB;
+  const { allMiB, readMiB } = line.experts ?? { allMiB: 0, readMiB: 0 };
+  const moved = Math.min(allMiB, Math.max(0, needMiB - machine.budgetMiB));
+  return moved > 0 ? (moved / allMiB) * readMiB : 0;
+}
+
+/** Whether tokens come fast when each reads that many bytes of the computer's own memory. */
 export function quickEnough(readBytes: number, { memorySpeed }: Machine): boolean {
   return !memorySpeed || memorySpeed / readBytes >= QUICK_TOKENS_PER_SECOND;
 }
@@ -76,13 +94,17 @@ export function judge(
   const projectorMiB = Math.ceil((options.projectorBytes ?? 0) / BYTES_PER_MIB);
   const plan = planMemory(line, {
     budgetMiB: machine.budgetMiB - projectorMiB,
+    expertRoomMiB: machine.expertRoomMiB,
     trainedTokens: options.trainedTokens
   });
-  const readBytes = line.readMiB * BYTES_PER_MIB;
+  const needMiB = totalOf(plan.need) + projectorMiB;
+  const readBytes = plainReadMiB(line, needMiB, machine) * BYTES_PER_MIB;
+  // Beside a card this is only part of the time a token takes, so no number is given.
+  const speed = machine.expertRoomMiB === undefined ? machine.memorySpeed : undefined;
   return {
     plan,
     quick: quickEnough(readBytes, machine),
-    ...(machine.memorySpeed ? { tokensPerSecond: machine.memorySpeed / readBytes } : {})
+    ...(speed ? { tokensPerSecond: speed / readBytes } : {})
   };
 }
 
@@ -96,7 +118,15 @@ export function lineOfSibling(line: MemoryLine, measured: number, size: number):
     long: scaled(line.long),
     tableMiB: Math.round(line.tableMiB * share),
     ...(line.loadedTableMiB ? { loadedTableMiB: Math.round(line.loadedTableMiB * share) } : {}),
-    readMiB: Math.max(1, Math.round(line.readMiB * share))
+    readMiB: Math.max(1, Math.round(line.readMiB * share)),
+    ...(line.experts
+      ? {
+          experts: {
+            allMiB: Math.round(line.experts.allMiB * share),
+            readMiB: Math.round(line.experts.readMiB * share)
+          }
+        }
+      : {})
   };
 }
 

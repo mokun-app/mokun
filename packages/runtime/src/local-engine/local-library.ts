@@ -199,13 +199,10 @@ export class LocalLibrary {
   /** What a model comes to with these choices, or with the saved ones; `downloadBytes`: as another version of that size. */
   async setup(id: string, choices?: unknown, downloadBytes?: number): Promise<LocalModelSetup> {
     const settings = this.deps.settings();
-    const [model, { budgetMiB }] = await Promise.all([
-      this.engine.model(id, settings),
-      this.machine()
-    ]);
+    const model = await this.engine.model(id, settings);
     if (!model) throw new HubError("not-found", "The model is not on this computer");
     const tried = choices === undefined ? modelChoices(settings, id) : readModelChoices(choices);
-    return modelSetup(this.engine, model, tried, budgetMiB, downloadBytes);
+    return modelSetup(this.engine, model, tried, downloadBytes);
   }
 
   /** Saves the choices; the engine takes them when the model is next asked something. */
@@ -224,12 +221,12 @@ export class LocalLibrary {
 
   /** What the hub has for these words; without words, the strongest models that fit. */
   async search(words: string, signal?: AbortSignal): Promise<LocalSearchRow[]> {
-    const { budgetMiB } = await this.machine();
+    const machine = await this.machine();
     const options = signal ? { signal } : {};
     const found = words.trim()
       ? await this.hub.search(words, options)
-      : await this.hub.picks({ budgetMiB }, options);
-    return searchRows(found, budgetMiB, parseHubReference(words)?.repo);
+      : await this.hub.picks(machine, options);
+    return searchRows(found, machine, parseHubReference(words)?.repo);
   }
 
   /** Names and logos of the makers the rows speak of. */

@@ -17,7 +17,6 @@ export async function modelSetup(
   engine: LocalEngine,
   model: InstalledModel,
   choices: LocalModelChoices,
-  budgetMiB: number,
   downloadBytes?: number
 ): Promise<LocalModelSetup> {
   const { contextTokens: _length, ...others } = choices;
@@ -51,7 +50,7 @@ export async function modelSetup(
       ? {
           need: {
             fit: fitOf(plan, trainedTokens),
-            budgetMiB,
+            budgetMiB: plan.budgetMiB + eyesMiB,
             modelMiB: plan.need.modelMiB - (line.loadedTableMiB ?? 0) + eyesMiB,
             tableMiB: line.loadedTableMiB ?? 0,
             conversationMiB: plan.need.contextMiB + plan.need.computeMiB,

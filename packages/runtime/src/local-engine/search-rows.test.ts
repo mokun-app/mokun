@@ -21,7 +21,7 @@ describe("searchRows", () => {
         model("acme/Finch-4B-wild-GGUF"),
         model("birds/finch-4b-gguf", { gated: true })
       ],
-      12_000
+      { budgetMiB: 12_000 }
     );
     expect(rows.map(({ repo, maker }) => [repo, maker])).toEqual([
       ["acme/Finch-4B-GGUF", "finch-ai"],
@@ -42,14 +42,16 @@ describe("searchRows", () => {
 
   it("leads with the repository that was asked for", () => {
     const models = [model("acme/Finch-4B-GGUF"), model("birds/Finch-4B-GGUF")];
-    expect(searchRows(models, 12_000, "birds/finch-4b-gguf")[0]!.repo).toBe("birds/Finch-4B-GGUF");
+    expect(searchRows(models, { budgetMiB: 12_000 }, "birds/finch-4b-gguf")[0]!.repo).toBe(
+      "birds/Finch-4B-GGUF"
+    );
   });
 
   it("knows a listed model by its name where a packing names no base", () => {
     const repos = ["acme/Qwen3.6-35B-A3B-GGUF", "birds/qwen3.6-35b-a3b-gguf"];
     const rows = searchRows(
       repos.map((repo) => model(repo, { baseModel: repo })),
-      48_000
+      { budgetMiB: 48_000 }
     );
     expect(rows.map(({ packings }) => packings.map(({ packer }) => packer))).toEqual([
       ["acme", "birds"]
@@ -68,7 +70,7 @@ describe("searchRows", () => {
           createdAt: "2026-10-01T00:00:00.000Z"
         })
       ],
-      12_000
+      { budgetMiB: 12_000 }
     );
     expect(row).toMatchObject({
       tools: true,
@@ -84,7 +86,7 @@ describe("searchRows", () => {
     const qwen = { baseModel: "Qwen/Qwen3.6-35B-A3B" };
     const [plain, altered] = searchRows(
       [model("acme/Qwen3.6-35B-A3B-GGUF", qwen), model("acme/Qwen3.6-35B-A3B-wild-GGUF", qwen)],
-      48_000
+      { budgetMiB: 48_000 }
     );
     expect(plain).toMatchObject({ maker: "Qwen", tools: true, thinking: true });
     expect(plain!.parameters).toBeGreaterThan(30e9);
@@ -93,12 +95,20 @@ describe("searchRows", () => {
 
   it("judges by the number of weights and stays silent where that leaves it open", () => {
     const fit = (weights?: number) =>
-      searchRows([model("acme/Finch-4B-GGUF", weights ? { weights } : {})], 10_000)[0]!.fit;
+      searchRows([model("acme/Finch-4B-GGUF", weights ? { weights } : {})], {
+        budgetMiB: 10_000
+      })[0]!.fit;
     expect([fit(4e9), fit(30e9), fit(400e9), fit()]).toEqual([
       "fits",
       undefined,
       "tooLarge",
       undefined
     ]);
+  });
+
+  it("leaves it open where a mixture could use the memory beside a graphics card", () => {
+    const rows = [model("acme/Finch-4B-GGUF", { weights: 100e9 })];
+    expect(searchRows(rows, { budgetMiB: 16_000 })[0]!.fit).toBe("tooLarge");
+    expect(searchRows(rows, { budgetMiB: 16_000, expertRoomMiB: 48_000 })[0]!.fit).toBeUndefined();
   });
 });

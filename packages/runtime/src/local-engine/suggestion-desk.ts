@@ -15,7 +15,7 @@ import { noteSuppressedError } from "../utils/unknown-error.js";
 import { asRecord } from "../utils/unknown-record.js";
 import type { Machine } from "./choose-version.js";
 import { machineMemory } from "./memory-measure.js";
-import { modelMemorySpeed } from "./memory-speed.js";
+import { memorySpeed } from "./memory-speed.js";
 import { ModelAdvisor, type ModelSuggestion } from "./recommend-model.js";
 
 export interface Suggestions {
@@ -46,8 +46,8 @@ export interface SuggestionDeskDeps {
 }
 
 async function thisMachine(): Promise<Machine> {
-  const memory = await machineMemory();
-  return { budgetMiB: memory.budgetMiB, memorySpeed: await modelMemorySpeed(memory) };
+  const { budgetMiB, expertRoomMiB } = await machineMemory();
+  return { budgetMiB, expertRoomMiB, memorySpeed: await memorySpeed() };
 }
 
 export class SuggestionDesk {

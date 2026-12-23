@@ -7,7 +7,6 @@
 import os from "node:os";
 import { Worker } from "node:worker_threads";
 
-import type { MachineMemory } from "./memory-measure.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 /** Larger than the caches of a processor, small enough for one buffer pair per core.
@@ -59,16 +58,8 @@ export async function measureMemorySpeed(): Promise<number> {
 
 let measured: Promise<number | undefined> | undefined;
 
-/**
- * The speed that counts for a model on this computer. Undefined where a
- * graphics card brings its own memory: that is many times faster than the
- * computer's, and no driver states by how much.
- */
-export function modelMemorySpeed(
-  { devices }: MachineMemory,
-  platform = process.platform
-): Promise<number | undefined> {
-  if (devices.length > 0 && platform !== "darwin") return Promise.resolve(undefined);
+/** The speed of the computer's own memory, measured once; a graphics card's is not stated by any driver. */
+export function memorySpeed(): Promise<number | undefined> {
   measured ??= measureMemorySpeed().catch((error: unknown) => {
     noteSuppressedError("memory-speed.measure", error, "best-effort");
     return undefined;

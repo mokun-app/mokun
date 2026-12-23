@@ -75,7 +75,8 @@ function unmeasuredPlan(trainedTokens: number, chosenTokens: number | undefined)
     contextTokens,
     longestTokens: contextTokens,
     need: { modelMiB: 0, contextMiB: 0, computeMiB: 0 },
-    fits: true
+    fits: true,
+    budgetMiB: 0
   };
 }
 
@@ -172,9 +173,10 @@ export class LocalEngine {
     const otherSize = downloadBytes && downloadBytes - (model.projector?.size ?? 0);
     const line = own && otherSize ? lineOfSibling(own, model.version.size, otherSize) : own;
     if (!line) return { plan: unmeasuredPlan(trainedTokens, chosenTokens), trainedTokens, eyesMiB };
-    const { budgetMiB } = await this.deps.memory();
+    const { budgetMiB, expertRoomMiB } = await this.deps.memory();
     const plan = planMemory(line, {
       budgetMiB: budgetMiB - eyesMiB,
+      expertRoomMiB,
       trainedTokens,
       chosenTokens
     });
