@@ -1,5 +1,6 @@
 package app.mokun.client
 
+import app.mokun.client.api.ActionReply
 import app.mokun.client.connection.CompanionConnection
 import app.mokun.client.connection.ConnectionConfig
 import app.mokun.client.connection.ConnectionState
@@ -68,6 +69,23 @@ class ConnectionTest {
             assertEquals(listOf("/health"), gateway.requests.map { it.url.encodedPath }.take(1))
             assertEquals(FakeGateway.DEFAULT_TOKEN, gateway.sockets.size.let { gateway.requests.last { r -> r.headers["Upgrade"] != null }.headers["X-Mokun-Token"] })
             connection.stop()
+        } }
+    }
+
+    @Test
+    fun `a stopped connection connects again when started, until it is closed`() {
+        FakeGateway().start().use { gateway -> Scope().use { scope ->
+            val connection = open(gateway, scope)
+            blocking {
+                connection.start()
+                connection.reach { it is ConnectionState.Connected }
+                connection.stop()
+                assertEquals(ConnectionState.Idle, connection.state.value)
+                connection.start()
+                assertEquals(ConnectionState.Connected, connection.reach { it is ConnectionState.Connected })
+                assertTrue(connection.actions.call("switchSession", sessionId = null) is ActionReply.Answered)
+            }
+            connection.close()
         } }
     }
 

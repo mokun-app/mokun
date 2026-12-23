@@ -150,7 +150,10 @@ public class CompanionConnection(
         }
     }
 
-    /** Leaves the computer: no more tries, the held state is cleared so no chat shows under another name. */
+    /**
+     * Leaves the computer: no more tries, the held state is cleared so no chat shows under another name.
+     * [start] connects again.
+     */
     public fun stop() {
         job?.cancel()
         job = null
@@ -158,6 +161,11 @@ public class CompanionConnection(
         socket = null
         _state.value = ConnectionState.Idle
         store.clear()
+    }
+
+    /** The end of this connection: [stop], and its HTTP clients are shut down for good. */
+    public fun close() {
+        stop()
         http.close()
     }
 

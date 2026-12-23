@@ -118,9 +118,9 @@ class HostSession(
     /** Ends every connection of this computer; asking again does nothing. */
     fun close() {
         if (!closed.compareAndSet(false, true)) return
-        codeSurfaces.values.forEach { it.stop() }
+        codeSurfaces.values.forEach { it.close() }
         codeSurfaces.clear()
-        connection.stop()
+        connection.close()
         scope.cancel()
     }
 
