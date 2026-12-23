@@ -411,6 +411,12 @@ export const DEFAULT_PERSONALIZATION: PersonalizationSettings = {
  */
 export const DEFAULT_AGENT_MAX_TURNS = 2000;
 
+/**
+ * The `providerApiKey` of settings nobody typed a key into: local servers that
+ * want any bearer get it, but it is not a key the user holds.
+ */
+export const PLACEHOLDER_PROVIDER_API_KEY = "lm-studio";
+
 export const defaultSettings: AppSettings = {
   themeId: "system",
   maxContextTokens: DEFAULT_MAX_CONTEXT_TOKENS,
@@ -418,7 +424,7 @@ export const defaultSettings: AppSettings = {
   autoRefreshModels: true,
   showTokenCounts: true,
   providerUrl: process.env.MOKUN_BASE_URL ?? "",
-  providerApiKey: process.env.MOKUN_API_KEY ?? "lm-studio",
+  providerApiKey: process.env.MOKUN_API_KEY ?? PLACEHOLDER_PROVIDER_API_KEY,
   provider: "",
   requestTimeoutMs: DEFAULT_REQUEST_TIMEOUT_MS,
   maxRetries: 2,

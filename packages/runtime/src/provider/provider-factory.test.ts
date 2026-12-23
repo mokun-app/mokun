@@ -7,6 +7,9 @@ import {
   providerApiKeyOf
 } from "./provider-factory.js";
 import { PROVIDER_REGISTRY } from "./provider-types.js";
+import { ProviderNotSelectedError } from "./unselected-provider-gateway.js";
+import { PLACEHOLDER_PROVIDER_API_KEY } from "../agent/theme-settings.js";
+import { providerCredential } from "../models/connected-providers.js";
 import { AnthropicGateway } from "./anthropic-gateway.js";
 import { GeminiGateway } from "./gemini-gateway.js";
 import { OpenAICompatibleGateway } from "./openai-compatible-gateway.js";
@@ -198,11 +201,13 @@ describe("custom servers", () => {
     expect(gatewayOf(twoServers(), "custom:blank").getEndpointUrl()).toBe("");
   });
 
-  it("gives a slot that no longer exists neither address nor key", () => {
+  it("tells a chat on a removed server to choose a provider", async () => {
     const gateway = gatewayOf(twoServers(), "custom:gone");
 
     expect(gateway.getEndpointUrl()).toBe("");
-    expect(gateway.getProbeHeaders()).not.toHaveProperty("authorization");
+    await expect(
+      gateway.createChatCompletion({ model: "test-model", messages: [] })
+    ).rejects.toBeInstanceOf(ProviderNotSelectedError);
   });
 
   it("completes an empty first slot from the single-server fields and names its key", () => {
@@ -218,23 +223,62 @@ describe("custom servers", () => {
     expect(providerApiKeyOf(single, "custom")).toBe("sk-test-global");
   });
 
+  const keylessFirst = (partial: Partial<AppSettings> = {}) =>
+    settings({
+      provider: "custom",
+      customProviders: [{ id: "default", name: "First", baseUrl: "http://first.example.test/v1" }],
+      ...partial
+    });
+  const credentialAfterRejection = (value: AppSettings) =>
+    providerCredential("custom", {
+      keyOf: (provider) => providerApiKeyOf(value, provider),
+      rejected: () => true,
+      plan: () => "unknown",
+      keysPending: false
+    });
+  const sendsApiKey = (value: AppSettings) =>
+    (createGateway(value) as unknown as { sendsApiKey(): boolean }).sendsApiKey();
+
+  it("sends the built-in placeholder without counting it as the server's key", () => {
+    const value = keylessFirst();
+
+    expect(gatewayOf(value, "custom").getProbeHeaders()).toHaveProperty(
+      "authorization",
+      `Bearer ${PLACEHOLDER_PROVIDER_API_KEY}`
+    );
+    expect(sendsApiKey(value)).toBe(false);
+    expect(credentialAfterRejection(value)).toBe("notRequired");
+  });
+
+  it("marks a first server's own key as rejected", () => {
+    const value = keylessFirst({ customProviderApiKey: "sk-test-first" });
+
+    expect(sendsApiKey(value)).toBe(true);
+    expect(credentialAfterRejection(value)).toBe("rejected");
+  });
+
   const providers = [
     ...Object.entries(PROVIDER_REGISTRY)
       // Signed-in and own-engine providers hold no settings key.
       .filter(([, meta]) => !meta.signIn && !meta.ownEngine)
       .map(([id]) => id),
     "custom:second",
-    "custom:blank",
-    "custom:gone"
+    "custom:blank"
   ];
 
   it.each(providers)("gives %s no key that providerApiKeyOf does not name", (provider) => {
-    const value = twoServers({ azureEndpoint: "https://my-res.openai.azure.com" });
-    const gateway = createGateway({ ...value, provider }) as unknown as {
-      config: { apiKey: string };
-    };
+    const azureEndpoint = "https://my-res.openai.azure.com";
+    for (const value of [twoServers({ azureEndpoint }), keylessFirst({ azureEndpoint })]) {
+      // A custom id without a slot gets a gateway that holds no config at all.
+      const gateway = createGateway({ ...value, provider }) as unknown as {
+        config?: { apiKey: string };
+      };
+      const sent = gateway.config?.apiKey ?? "";
 
-    expect(gateway.config.apiKey).toBe(providerApiKeyOf(value, provider));
+      expect(sent === PLACEHOLDER_PROVIDER_API_KEY ? "" : sent).toBe(
+        providerApiKeyOf(value, provider)
+      );
+    }
   });
 });
 

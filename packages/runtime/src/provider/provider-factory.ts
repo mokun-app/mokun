@@ -35,6 +35,7 @@ import {
 import { UnselectedProviderGateway } from "./unselected-provider-gateway.js";
 import { defaultProviderId, hasSelectedProvider } from "../models/role-provider-policy.js";
 import type { AppSettings } from "../agent/theme.js";
+import { PLACEHOLDER_PROVIDER_API_KEY } from "../agent/theme-settings.js";
 import {
   customProviderWireId,
   isCustomProviderId,
@@ -253,6 +254,10 @@ function customEndpoint(settings: AppSettings, provider: string): ProviderEndpoi
 export function createGateway(settings: AppSettings): ProviderGateway {
   if (!hasSelectedProvider(settings)) return new UnselectedProviderGateway();
   const provider = defaultProviderId(settings);
+  // A removed server leaves nothing to contact: the same "choose a provider" answer.
+  if (resolveProviderKind(provider) === "custom" && !resolveCustomSlot(settings, provider)) {
+    return new UnselectedProviderGateway();
+  }
   return reportingAuthRejections(
     buildGateway(settings),
     provider,
@@ -315,9 +320,13 @@ function buildGateway(settings: AppSettings): ProviderGateway {
  * The key the settings hold for any provider, empty when none: the lookup
  * behind a provider's credential state. A custom slot answers with its own key
  * (the legacy card with its mirror fields), never with another provider's.
+ * The built-in placeholder that card sends without a key of its own is none.
  */
 export function providerApiKeyOf(settings: AppSettings, provider: string): string {
-  if (isCustomProviderId(provider)) return customEndpoint(settings, provider).apiKey.trim();
+  if (isCustomProviderId(provider)) {
+    const key = customEndpoint(settings, provider).apiKey.trim();
+    return key === PLACEHOLDER_PROVIDER_API_KEY ? "" : key;
+  }
   if (!Object.prototype.hasOwnProperty.call(PROVIDER_REGISTRY, provider)) return "";
   return settingsEndpoint(settings, provider as ProviderType).apiKey.trim();
 }
