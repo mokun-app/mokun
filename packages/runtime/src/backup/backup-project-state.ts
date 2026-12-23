@@ -17,6 +17,7 @@ import { noteSuppressedError } from "../utils/unknown-error.js";
 
 import {
   redactBackupFileText,
+  redactBackupJsonValue,
   type BackupProjectEntry,
   type BackupRedaction
 } from "./backup-include.js";
@@ -32,6 +33,20 @@ export function isProjectStatePath(relativePosix: string): boolean {
 
 export const projectIdFor = projectStateId;
 
+/** The list's preview line repeats answer text; a database from before the column has none. */
+function redactPreviews(db: DatabaseSync): void {
+  const columns = db.prepare("PRAGMA table_info(sessions)").all() as Array<{ name: string }>;
+  if (!columns.some((column) => column.name === "preview")) return;
+  const rows = db
+    .prepare("SELECT id, preview FROM sessions WHERE preview IS NOT NULL")
+    .all() as Array<{ id: string; preview: string }>;
+  const update = db.prepare("UPDATE sessions SET preview = ? WHERE id = ?");
+  for (const row of rows) {
+    const next = redactBackupJsonValue(row.preview) as string;
+    if (next !== row.preview) update.run(next, row.id);
+  }
+}
+
 /**
  * Rewrite the staged session snapshot in place: API key fields never stay in
  * a session record, and at the `secrets` level every message and record also
@@ -40,6 +55,8 @@ export const projectIdFor = projectStateId;
 export function prepareSessionSnapshot(file: string, level: BackupRedaction): string[] {
   const db = new DatabaseSync(file);
   try {
+    // What a redaction replaces must not stay behind in the file's free pages.
+    db.exec("PRAGMA secure_delete = ON");
     db.exec("BEGIN IMMEDIATE");
     const records = db.prepare("SELECT id, record_json FROM sessions").all() as Array<{
       id: string;
@@ -65,6 +82,7 @@ export function prepareSessionSnapshot(file: string, level: BackupRedaction): st
         const next = redactBackupFileText("row.jsonl", row.message_json, level);
         if (next !== row.message_json) setMessage.run(next, row.session_id, row.seq);
       }
+      redactPreviews(db);
     }
     const roots = db
       .prepare("SELECT DISTINCT workspace_root FROM sessions WHERE workspace_root IS NOT NULL")
