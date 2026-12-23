@@ -1,0 +1,111 @@
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+
+import {
+  decodePDFRawStream,
+  PDFDocument,
+  PDFName,
+  PDFRawStream,
+  PDFString,
+  StandardFonts
+} from "@cantoo/pdf-lib";
+import sharp from "sharp";
+import { describe, expect, it, vi } from "vitest";
+
+import { makeTempDir } from "@mokun/core/test-support";
+import { pdfLibEdit } from "./pdf-lib-engine.js";
+
+vi.mock("../document/platform-services.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../document/platform-services.js")>()),
+  rasterizePdfPages: async (_file: string, pages: number[], options: { outDir: string }) => {
+    const rendered = [];
+    for (const page of pages) {
+      const target = path.join(options.outDir, `page-${page}.png`);
+      await sharp({ create: { width: 200, height: 200, channels: 3, background: "#ffffff" } })
+        .png()
+        .toFile(target);
+      rendered.push({ page, path: target });
+    }
+    return { pages: rendered, engine: "test", sized: true };
+  }
+}));
+
+const PAGE_TEXT = "ZEBRAQUARTZ";
+const FIELD_TEXT = "MARMOTOPAL";
+
+/** Two pages; page 2 holds the text and a filled form field, page 1 links to page 2. */
+async function twoPagePdf(dir: string): Promise<string> {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const first = doc.addPage();
+  first.drawText("public page", { x: 50, y: 500, font });
+  const second = doc.addPage();
+  second.drawText(PAGE_TEXT, { x: 50, y: 500, font });
+  const field = doc.getForm().createTextField("note");
+  field.setText(FIELD_TEXT);
+  field.addToPage(second, { x: 50, y: 300, width: 200, height: 30, font });
+  const link = doc.context.obj({
+    Type: "Annot",
+    Subtype: "Link",
+    Rect: [50, 400, 200, 420],
+    Dest: [second.ref, "Fit"]
+  });
+  first.node.set(PDFName.of("Annots"), doc.context.obj([doc.context.register(link)]));
+  const file = path.join(dir, "in.pdf");
+  await writeFile(file, await doc.save());
+  return file;
+}
+
+/** Whether `word` occurs in any object of the file, reachable or not, streams decompressed. */
+async function fileContains(file: string, word: string): Promise<boolean> {
+  const doc = await PDFDocument.load(await readFile(file), { updateMetadata: false });
+  const hex = Buffer.from(word, "latin1").toString("hex").toUpperCase();
+  const utf16 = Buffer.from(word, "utf16le").swap16().toString("hex").toUpperCase();
+  return doc.context.enumerateIndirectObjects().some(([, object]) => {
+    const text =
+      object instanceof PDFRawStream
+        ? Buffer.from(decodePDFRawStream(object).decode()).toString("latin1")
+        : object instanceof PDFString
+          ? object.asString()
+          : object.toString();
+    return [word, hex, utf16].some((needle) => text.includes(needle));
+  });
+}
+
+describe("pdf-lib engine: removed content leaves the file", () => {
+  for (const [label, ops] of [
+    ["delete_pages", [{ op: "delete_pages", pages: "2" }]],
+    ["redact", [{ op: "redact", pages: "2" }]],
+    [
+      "reorder then delete_pages",
+      [
+        { op: "reorder", order: [2, 1] },
+        { op: "delete_pages", pages: "1" }
+      ]
+    ]
+  ] as const) {
+    it(`${label} keeps neither the page text nor its field value`, async () => {
+      const dir = await makeTempDir("mokun-pdf-removal-");
+      const file = await twoPagePdf(dir);
+      expect(await fileContains(file, PAGE_TEXT)).toBe(true);
+      const out = path.join(dir, "out.pdf");
+      const result = await pdfLibEdit(file, out, ops);
+      expect(result.failed).toEqual([]);
+      expect(await fileContains(out, PAGE_TEXT)).toBe(false);
+      expect(await fileContains(out, FIELD_TEXT)).toBe(false);
+      const saved = await PDFDocument.load(await readFile(out));
+      expect(saved.getForm().getFields()).toHaveLength(0);
+    }, 60_000);
+  }
+
+  it("reorder keeps the form field and the text of every page", async () => {
+    const dir = await makeTempDir("mokun-pdf-reorder-");
+    const file = await twoPagePdf(dir);
+    const out = path.join(dir, "out.pdf");
+    await pdfLibEdit(file, out, [{ op: "reorder", order: [2, 1] }]);
+    expect(await fileContains(out, PAGE_TEXT)).toBe(true);
+    const saved = await PDFDocument.load(await readFile(out));
+    expect(saved.getForm().getTextField("note").getText()).toBe(FIELD_TEXT);
+    expect(saved.getPage(0).node.Annots()?.size()).toBe(1);
+  }, 60_000);
+});

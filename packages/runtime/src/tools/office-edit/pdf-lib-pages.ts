@@ -4,6 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { pageNumbers, type Raw, type PdfOpRun } from "./pdf-lib-common.js";
+import { removePages } from "./pdf-lib-remove.js";
 
 /** Append the pages of other PDFs. */
 export async function opMerge({ lib, doc, op, fail, changes }: PdfOpRun): Promise<void> {
@@ -30,32 +31,51 @@ export async function opMerge({ lib, doc, op, fail, changes }: PdfOpRun): Promis
 }
 
 /** Remove pages, never all of them. */
-export function opDeletePages({ doc, op, count, fail, changes }: PdfOpRun): void {
+export function opDeletePages({ lib, doc, op, count, fail, changes }: PdfOpRun): void {
   const pages = [...new Set(pageNumbers(op.pages, count))];
   if (!pages.length || pages.length >= count) {
     fail(pages.length ? "cannot delete every page" : "no valid pages given");
     return;
   }
-  for (const p of pages.sort((x, y) => y - x)) doc.removePage(p - 1);
+  removePages(
+    lib,
+    doc,
+    pages.map((p) => p - 1)
+  );
   changes.push(`deleted page(s) ${pages.sort((x, y) => x - y).join(", ")}`);
   return;
 }
 
-/** Rebuild the page order from a full permutation. */
-export async function opReorder({ doc, op, count, fail, changes }: PdfOpRun): Promise<void> {
+/**
+ * Rebuild the page order from a full permutation. The page objects move, never
+ * copies of them, so links and form fields stay on their pages.
+ */
+export function opReorder({ lib, doc, op, count, fail, changes }: PdfOpRun): void {
   const order = pageNumbers(op.order, count);
   if (order.length !== count || new Set(order).size !== count) {
     fail(`order must list every page 1…${count} exactly once`);
     return;
   }
-  const copies = await doc.copyPages(
-    doc,
-    order.map((p) => p - 1)
-  );
-  for (let i = count - 1; i >= 0; i--) doc.removePage(i);
-  copies.forEach((page) => doc.addPage(page));
+  const pages = doc.getPages();
+  for (const { node } of pages) {
+    // Attributes inherited from the page tree would be lost under a new parent.
+    for (const name of lib.PDFPageLeaf.InheritableEntries) {
+      const key = lib.PDFName.of(name);
+      const value = node.getInheritableAttribute(key);
+      if (!node.get(key) && value) node.set(key, value);
+    }
+  }
+  // One page moves at a time: the page tree cannot be emptied and refilled.
+  order.forEach((p, to) => {
+    const page = pages[p - 1]!;
+    const from = doc.getPages().findIndex((current) => current.ref === page.ref);
+    if (from === to) return;
+    doc.removePage(from);
+    // `removePage` also deletes the page object, which this one keeps.
+    doc.context.assign(page.ref, page.node);
+    doc.insertPage(to, page);
+  });
   changes.push(`pages reordered: ${order.join(",")}`);
-  return;
 }
 
 /** Rotate pages by a multiple of 90 degrees. */

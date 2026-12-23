@@ -26,6 +26,7 @@ import {
 } from "./pdf-lib-common.js";
 import { opFillForm, opSetMetadata } from "./pdf-lib-form.js";
 import { opDeletePages, opExtract, opMerge, opReorder, opRotate } from "./pdf-lib-pages.js";
+import { dropUnreachableObjects, removePages } from "./pdf-lib-remove.js";
 import { burnRedactionBoxes, type PdfBox } from "./pdf-redact-burn.js";
 import { opSign, opStampPageNumbers, opWatermark } from "./pdf-lib-stamp.js";
 
@@ -104,7 +105,11 @@ function regionBoxes(doc: PdfDoc, op: Raw): Map<number, PdfBox[]> {
 }
 
 /** Replace the pages holding matches (`find`), whole pages or one area with burned image pages. */
-async function redactPages(doc: PdfDoc, op: Raw): Promise<{ change: string } | { reason: string }> {
+async function redactPages(
+  lib: PdfLib,
+  doc: PdfDoc,
+  op: Raw
+): Promise<{ change: string } | { reason: string }> {
   const find = typeof op.find === "string" ? op.find : "";
   const current = await doc.save();
   let boxes: Map<number, PdfBox[]>;
@@ -158,7 +163,7 @@ async function redactPages(doc: PdfDoc, op: Raw): Promise<{ change: string } | {
       const png = await doc.embedPng(bytes);
       const replacement = doc.insertPage(page - 1, [width, height]);
       replacement.drawImage(png, { x: 0, y: 0, width, height });
-      doc.removePage(page);
+      removePages(lib, doc, [page]);
     }
   } finally {
     await rm(scratch, { recursive: true, force: true });
@@ -213,7 +218,10 @@ export async function pdfLibEdit(
     if (changes.length > before && name !== "extract_pages" && name !== "split")
       sourceChanged = true;
   }
-  if (sourceChanged) await writeFileAtomicAsync(out, await doc.save());
+  if (sourceChanged) {
+    await dropUnreachableObjects(lib, doc);
+    await writeFileAtomicAsync(out, await doc.save());
+  }
   return { pages: doc.getPageCount(), changes, failed, outputs, written: sourceChanged };
 }
 
@@ -254,7 +262,7 @@ async function applyOp(run: PdfOpRun, decrypted: boolean): Promise<void> {
       changes.push("flattened: form fields are now part of the page content");
       return;
     case "redact": {
-      const outcome = await redactPages(run.doc, run.op);
+      const outcome = await redactPages(run.lib, run.doc, run.op);
       if ("reason" in outcome) fail(outcome.reason);
       else changes.push(outcome.change);
       return;
