@@ -21,7 +21,8 @@
     "--offline",
     "--parallel",
     "--port",
-    "--sleep-idle-seconds"
+    "--sleep-idle-seconds",
+    "--spec-type"
   ],
   "tag": "b13656",
   "publishedAt": "2026-12-23T12:29:34Z",

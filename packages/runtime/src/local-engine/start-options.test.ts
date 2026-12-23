@@ -50,8 +50,8 @@ describe("readStartOptions", () => {
 });
 
 describe("engineArgs", () => {
-  it("leaves everything to the engine without choices", () => {
-    expect(engineArgs({})).toEqual(["--lazy-mode", "auto"]);
+  it("guesses from the conversation without choices, and leaves the rest to the engine", () => {
+    expect(engineArgs({})).toEqual(["--lazy-mode", "auto", "--spec-type", "ngram-mod"]);
     expect(estimatorArgs({})).toEqual([]);
   });
 
@@ -63,7 +63,7 @@ describe("engineArgs", () => {
       startOptions: "--threads 4 -ctk q4_0"
     } as const;
     expect(engineArgs(choices).join(" ")).toBe(
-      "--lazy-mode off --n-gpu-layers 0 --cache-type-k q8_0 --cache-type-v q8_0 --threads 4 -ctk q4_0"
+      "--lazy-mode off --spec-type ngram-mod --n-gpu-layers 0 --cache-type-k q8_0 --cache-type-v q8_0 --threads 4 -ctk q4_0"
     );
     expect(estimatorArgs(choices).join(" ")).toBe(
       "--n-gpu-layers 0 --cache-type-k q8_0 --cache-type-v q8_0 -ctk q4_0"
@@ -71,9 +71,15 @@ describe("engineArgs", () => {
   });
 
   it("starts without typed options when one of them is not allowed", () => {
-    expect(engineArgs({ startOptions: "--threads 4 --tools all" })).toEqual([
+    expect(engineArgs({ startOptions: "--threads 4 --tools all" })).toEqual(engineArgs({}));
+  });
+
+  it("lets a typed way of guessing take the place of its own", () => {
+    expect(engineArgs({ startOptions: "--spec-type none" })).toEqual([
       "--lazy-mode",
-      "auto"
+      "auto",
+      "--spec-type",
+      "none"
     ]);
   });
 });

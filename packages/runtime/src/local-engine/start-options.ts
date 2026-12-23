@@ -108,14 +108,24 @@ function chosenArgs({ gpuLayers, cacheBits }: LocalModelChoices): string[] {
   ];
 }
 
+/**
+ * Text that stands in the conversation already is guessed ahead from there and only checked, without a second
+ * model. Changing a file writes 1.5 to 4 times as fast, new text at the same speed (measured on an M4 Pro with a
+ * 4B model and a 35B mixture, short prompts and 6,000 tokens). A type given later adds to it, `none` too, so a
+ * typed one takes its place.
+ */
+const GUESS_FROM_CONVERSATION = ["--spec-type", "ngram-mod"];
+
 /** What the engine is started with besides the model and its length. */
 export function engineArgs(choices: LocalModelChoices): string[] {
   const table = choices.tableOnDisk;
+  const typed = readStartOptions(choices.startOptions).args;
   return [
     "--lazy-mode",
     table === undefined ? "auto" : table ? "on" : "off",
+    ...(typed.includes("--spec-type") ? [] : GUESS_FROM_CONVERSATION),
     ...chosenArgs(choices),
-    ...readStartOptions(choices.startOptions).args
+    ...typed
   ];
 }
 
