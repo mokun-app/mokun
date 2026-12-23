@@ -106,11 +106,24 @@ export function runToolWithOptionalAbort(
   signal: AbortSignal | undefined,
   run: () => Promise<string>
 ): Promise<string> {
+  return settleUnlessAborted(signal, run, () => CANCELLED_TOOL_RESULT);
+}
+
+/**
+ * The same leave-on-abort wait for any await of a run that takes no signal of
+ * its own (a user hook, a headless crawl): a stopped run must not stay active
+ * until that work ends.
+ */
+export function settleUnlessAborted<T>(
+  signal: AbortSignal | undefined,
+  run: () => Promise<T>,
+  whenAborted: () => T
+): Promise<T> {
   if (!signal) return run();
-  if (signal.aborted) return Promise.resolve(CANCELLED_TOOL_RESULT);
-  return new Promise<string>((resolve, reject) => {
+  if (signal.aborted) return Promise.resolve(whenAborted());
+  return new Promise<T>((resolve, reject) => {
     const onAbort = (): void => {
-      resolve(CANCELLED_TOOL_RESULT);
+      resolve(whenAborted());
     };
     signal.addEventListener("abort", onAbort, { once: true });
     run().then(

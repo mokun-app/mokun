@@ -11,7 +11,7 @@ import {
   runCrawl4AiDeepCollect,
   type WebCollectRecord
 } from "../../tools/definitions/handlers/web-tool-handlers.js";
-import { executeToolCalls } from "./tool-executor.js";
+import { executeToolCalls, settleUnlessAborted } from "./tool-executor.js";
 import type { ToolRequestSnapshot } from "./tool-snapshot.js";
 import {
   coerceDynamicBrowserRecords,
@@ -195,6 +195,8 @@ export interface DynamicBrowserCollectionOptions {
   eventEmitter: AgentEventEmitter;
   /** The files the collect call resolved on the write plane; without them nothing is written. */
   targets: CollectTargets | undefined;
+  /** The run's stop: no further navigation, no wait for the engine, no files. */
+  abortSignal?: AbortSignal;
 }
 
 /** Records one dynamic engine extracted, with how it got them. */
@@ -275,7 +277,9 @@ async function collectViaBrowserTools(
         });
       }
     },
-    activeToolSnapshot
+    activeToolSnapshot,
+    "off",
+    options.abortSignal
   );
 
   const evaluateOutput = dynamicResults.at(-1)?.content ?? "";
@@ -365,8 +369,8 @@ function buildEnhancedSummary(
 export async function runDynamicBrowserCollection(
   options: DynamicBrowserCollectionOptions
 ): Promise<string | null> {
-  const { webCollectResult, registry, targets } = options;
-  if (!targets) return null;
+  const { webCollectResult, registry, targets, abortSignal } = options;
+  if (!targets || abortSignal?.aborted) return null;
 
   const summary = parseJsonObjectFromToolText(webCollectResult) as WebCollectSummary | null;
   if (!summary?.success || summary.dynamic_browser_recommended !== true) return null;
@@ -384,10 +388,15 @@ export async function runDynamicBrowserCollection(
   if (navigate && evaluate) {
     collected = await collectViaBrowserTools(options, url, maxItems, navigate, evaluate);
   } else {
-    collected = await collectViaCrawl4Ai(url, maxItems);
-    if (!collected) return crawlUnavailableResult(summary);
+    collected = await settleUnlessAborted(
+      abortSignal,
+      () => collectViaCrawl4Ai(url, maxItems),
+      () => null
+    );
+    if (!collected && !abortSignal?.aborted) return crawlUnavailableResult(summary);
   }
 
+  if (!collected || abortSignal?.aborted) return null;
   if (collected.records.length === 0) return noRecordsResult(summary, collected);
 
   const normalizedRecords = applySchemaMetricAliases(

@@ -55,3 +55,27 @@ describe("Stop hook gate", () => {
     expect(runStopHook).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("Stop hook still running when the user stops", () => {
+  it("ends the run without waiting for the hook", async () => {
+    const { host, tctx } = fixture(false);
+    const stop = new AbortController();
+    Object.assign(tctx, { abortSignal: stop.signal });
+    Object.assign(host, {
+      runStopHook: () => {
+        setImmediate(() => stop.abort());
+        return new Promise<never>(() => undefined);
+      }
+    });
+
+    const outcome = await runStopHookGate({
+      host,
+      tctx,
+      discardCurrentAssistantTurn: vi.fn(),
+      assistantText: "done"
+    });
+
+    expect(outcome?.kind).toBe("complete");
+    expect(tctx.loopCtx.output.completedNormally).toBe(false);
+  });
+});

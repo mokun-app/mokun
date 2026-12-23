@@ -189,7 +189,8 @@ async function followUpDynamicCollection(
   host: Pick<RecordToolResultsHost, "eventEmitter" | "id" | "middlewares" | "registry"> &
     ToolSurfaceStateHost<"activeToolSnapshot">,
   regularCalls: readonly ProviderToolCall[],
-  resultsInput: readonly RawExecutedToolResultRow[]
+  resultsInput: readonly RawExecutedToolResultRow[],
+  abortSignal: AbortSignal
 ): Promise<RawExecutedToolResultRow[]> {
   return Promise.all(
     resultsInput.map(async (result) => {
@@ -206,7 +207,8 @@ async function followUpDynamicCollection(
           middlewares: host.middlewares,
           activeToolSnapshot: host.toolSurface.activeToolSnapshot,
           eventEmitter: host.eventEmitter,
-          targets: result.collectTargets
+          targets: result.collectTargets,
+          abortSignal
         });
         return dynamicContent
           ? { ...result, content: dynamicContent, modelContent: dynamicContent }
@@ -380,7 +382,12 @@ export async function recordToolResults(
 ): Promise<RecordToolResultsResult> {
   const { loopCtx, contextBudget } = tctx;
 
-  const rawResults = await followUpDynamicCollection(host, regularCalls, resultsInput);
+  const rawResults = await followUpDynamicCollection(
+    host,
+    regularCalls,
+    resultsInput,
+    tctx.abortSignal
+  );
   const results = applySteerNotesToResults(
     annotateResultProvenance(host, regularCalls, rawResults),
     guardSteerNotes

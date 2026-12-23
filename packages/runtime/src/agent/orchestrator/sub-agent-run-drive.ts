@@ -21,6 +21,7 @@ import {
 } from "../sub-agent/sub-agent-worktree.js";
 import { appendParentMessage, type SubAgentSession } from "../sub-agent/sub-agent-executor.js";
 import type { SubAgentRunResult } from "../sub-agent/types.js";
+import { settleUnlessAborted } from "./tool-executor.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 
 /** SubagentStop hooks may send a run back to work this many times. */
@@ -60,25 +61,34 @@ async function driveInPlace(drive: SubAgentRunDrive): Promise<SubAgentRunOutcome
   const written = new Set<string>();
   const again = () => runAsSubAgentWorker(drive.worker, drive.run);
   let result = await again();
-  while (session.inbox.length > 0 && !abortSignal.aborted) {
-    for (const path of result.filesWritten) written.add(path);
-    for (const message of session.inbox.splice(0)) appendParentMessage(session, message);
-    result = await again();
-  }
+  const answerInbox = async (): Promise<void> => {
+    while (session.inbox.length > 0 && !abortSignal.aborted) {
+      for (const path of result.filesWritten) written.add(path);
+      for (const message of session.inbox.splice(0)) appendParentMessage(session, message);
+      result = await again();
+    }
+  };
+  await answerInbox();
   // SubagentStop (Claude semantics): a blocking hook hands its reason back to
   // the sub-agent, which keeps working — bounded per run.
   for (let round = 0; hookRunner && !abortSignal.aborted; round++) {
-    const stop = await hookRunner.run("SubagentStop", {
-      cwd: drive.workspaceRoot,
-      session_id: drive.sessionKey,
-      agent_id: session.state.id,
-      agent_type: session.state.type,
-      stop_hook_active: round > 0,
-      last_assistant_message: result.finalMessage.slice(
-        0,
-        latinEquivalentCutIndex(result.finalMessage, 8_000)
-      )
-    });
+    const stop = await settleUnlessAborted(
+      abortSignal,
+      () =>
+        hookRunner.run("SubagentStop", {
+          cwd: drive.workspaceRoot,
+          session_id: drive.sessionKey,
+          agent_id: session.state.id,
+          agent_type: session.state.type,
+          stop_hook_active: round > 0,
+          last_assistant_message: result.finalMessage.slice(
+            0,
+            latinEquivalentCutIndex(result.finalMessage, 8_000)
+          )
+        }),
+      () => undefined
+    );
+    if (!stop) break;
     const notRun = formatHooksNotRun(stop.notRun);
     const hookNotes = [
       notRun,
@@ -87,7 +97,12 @@ async function driveInPlace(drive: SubAgentRunDrive): Promise<SubAgentRunOutcome
       .filter(Boolean)
       .join("\n\n");
     if (hookNotes) result = { ...result, finalMessage: `${result.finalMessage}\n\n${hookNotes}` };
-    if (!stop.blocked || round >= SUBAGENT_STOP_HOOK_RETRY_LIMIT) break;
+    if (!stop.blocked || round >= SUBAGENT_STOP_HOOK_RETRY_LIMIT) {
+      // A message may have arrived while the hook ran.
+      if (session.inbox.length === 0) break;
+      await answerInbox();
+      continue;
+    }
     for (const path of result.filesWritten) written.add(path);
     appendParentMessage(
       session,
@@ -155,7 +170,12 @@ export async function driveSubAgentRun(drive: SubAgentRunDrive): Promise<SubAgen
     setSessionCwd(drive.session, parentCwd);
   }
   const merge = await settleWorktree(worktree, drive.worktreeMerge);
-  const note = formatSubAgentMerge(merge);
+  // The merge takes a while too, and a finished run cannot go back into its worktree.
+  const unread =
+    drive.session.inbox.length > 0 && !drive.abortSignal.aborted
+      ? "A message sent while this run was merging is not answered in this report; it is delivered when the agent is resumed."
+      : "";
+  const note = [formatSubAgentMerge(merge), unread].filter(Boolean).join("\n\n");
   return {
     result: {
       ...outcome.result,

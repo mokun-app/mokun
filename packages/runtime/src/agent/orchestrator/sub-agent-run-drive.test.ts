@@ -95,3 +95,85 @@ describe("driveSubAgentRun SubagentStop hook", () => {
     expect(outcome.result.finalMessage).toContain(notRun);
   });
 });
+
+describe("driveSubAgentRun messages that arrive late", () => {
+  const sessionIn = (root: string, type: string, inbox: string[]): SubAgentSession =>
+    ({
+      state: { id: "agent-79", name: "Glyph", type, goal: "g", status: "running" },
+      config: { cwd: root },
+      messages: [],
+      inbox
+    }) as unknown as SubAgentSession;
+  const report = (finalMessage: string): SubAgentRunResult => ({
+    output: finalMessage,
+    finalMessage,
+    completedNaturally: true,
+    filesWritten: []
+  });
+  const base = (root: string, session: SubAgentSession) => ({
+    session,
+    worker: { id: "agent-79", name: "Glyph" },
+    abortSignal: new AbortController().signal,
+    workspaceRoot: root,
+    sessionKey: "chat-1"
+  });
+
+  it("reads a message queued while the stop hook ran", async () => {
+    const root = repo();
+    const session = sessionIn(root, "explore", []);
+    let runs = 0;
+
+    const outcome = await driveSubAgentRun({
+      ...base(root, session),
+      run: async () => report(`answer ${++runs}`),
+      hookRunner: {
+        run: async () => {
+          if (runs === 1) session.inbox.push("also check the footer");
+          return { blocked: false, notRun: [] };
+        }
+      },
+      worktreeMerge: undefined
+    });
+
+    expect(session.inbox).toEqual([]);
+    expect(outcome.result.finalMessage).toBe("answer 2");
+  });
+
+  it("says so when a message arrived during the worktree merge", async () => {
+    const root = repo();
+    const session = sessionIn(root, "general", []);
+
+    const outcome = await driveSubAgentRun({
+      ...base(root, session),
+      run: async () => {
+        writeFileSync(path.join(session.config.cwd!, "made.txt"), "by the agent\n");
+        return report("done");
+      },
+      hookRunner: undefined,
+      worktreeMerge: { recordBeforeWrite: () => session.inbox.push("one more thing") }
+    });
+
+    expect(outcome.result.finalMessage).toContain("not answered in this report");
+    expect(session.inbox).toEqual(["one more thing"]);
+  });
+
+  it("stops waiting for the stop hook when the run is cancelled", async () => {
+    const root = repo();
+    const stop = new AbortController();
+
+    const outcome = await driveSubAgentRun({
+      ...base(root, sessionIn(root, "explore", [])),
+      abortSignal: stop.signal,
+      run: async () => report("done"),
+      hookRunner: {
+        run: () => {
+          setImmediate(() => stop.abort());
+          return new Promise<never>(() => undefined);
+        }
+      },
+      worktreeMerge: undefined
+    });
+
+    expect(outcome.result.finalMessage).toBe("done");
+  });
+});

@@ -14,6 +14,7 @@ import { HARNESS_STOP_PROJECT_HOOK } from "../../harness-stop.js";
 import { RECOVERY_EVIDENCE_SCOPE } from "../recovery-evidence-scope.js";
 import { buildVerificationBlockedRecoveryMode } from "../recovery-mode.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
+import { settleUnlessAborted } from "../tool-executor.js";
 import { completeAbortedTurn } from "./abort-summary.js";
 import { retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
 import { verificationOptOut } from "./completion-verification.js";
@@ -58,11 +59,18 @@ export async function runStopHookGate(options: {
   if (!host.runStopHook) return null;
   let verdict: StopHookVerdict;
   try {
-    verdict = await host.runStopHook(assistantText);
+    const runHook = host.runStopHook;
+    verdict = await settleUnlessAborted(
+      tctx.abortSignal,
+      () => runHook(assistantText),
+      () => ({ blocked: false })
+    );
   } catch (error) {
     console.warn("[stop-hook] hook failed to run; accepting completion:", error);
     return null;
   }
+  // Stopped while the hook ran: its verdict belongs to nobody.
+  if (tctx.abortSignal.aborted) return completeAbortedTurn(host, tctx, assistantText);
   if (!verdict.blocked) return null;
 
   const reason =
