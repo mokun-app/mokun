@@ -172,4 +172,28 @@ describe("speech host", () => {
       reason: "recognition_unavailable"
     });
   });
+
+  it("ends the talk session when its stream is cancelled", () => {
+    const host = createSpeechHost({ synthesizer });
+    const store = new AgentStore({ sessionId: "chat-1" });
+    const session = host.startTalk(
+      {
+        sessionId: "chat-1",
+        store,
+        synthesizer,
+        streams: host.streams,
+        submit: async () => ({ success: true }),
+        cancelRun: () => {},
+        cutHistory: () => {},
+        persist: () => {},
+        settings: () => ({})
+      },
+      { locale: "en", output: "text" }
+    );
+
+    host.streams.get(session.streamId)?.cancel("client_disconnected");
+
+    expect(host.talk("chat-1")).toBeUndefined();
+    expect(store.getState().talk).toBeNull();
+  });
 });

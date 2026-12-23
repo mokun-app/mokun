@@ -131,6 +131,14 @@ export function createSpeechHost(options: SpeechHostOptions = {}): SpeechHost {
       for (const engine of SPEECH_ENGINE_IDS) void synthesizer.prewarm(engine);
       const session = createTalkSession(ports, startOptions);
       talks.set(ports.sessionId, { session });
+      // A cancelled stream (client gone, never attached, too far behind) ends its session.
+      streams.get(session.streamId)?.signal.addEventListener(
+        "abort",
+        () => {
+          if (talks.get(ports.sessionId)?.session === session) stopTalk(ports.sessionId);
+        },
+        { once: true }
+      );
       return session;
     },
     stopTalk,
