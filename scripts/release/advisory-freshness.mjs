@@ -46,14 +46,21 @@ const BLOCKING_SEVERITIES = new Set(["high", "critical"]);
 /**
  * High / critical advisories of an npm audit v2 report the baseline does not
  * accept: an entry accepts its package, and a package flagged only through
- * accepted packages (`via` names) follows them.
+ * accepted packages (`via` names) follows them. Throws when npm answered
+ * without a report: with the registry down it prints an error object, which
+ * must not read as "no advisories".
  *
  * @param {any} auditJson npm audit v2 report
  * @param {Record<string, string>} baselinePackages
  * @returns {string[]}
  */
 export function unacceptedAdvisories(auditJson, baselinePackages) {
-  const vulnerabilities = auditJson?.vulnerabilities ?? {};
+  const vulnerabilities = auditJson?.vulnerabilities;
+  if (!vulnerabilities || typeof vulnerabilities !== "object") {
+    throw new Error(
+      `npm audit returned no report: ${auditJson?.message ?? auditJson?.error?.summary ?? "unknown answer"}`
+    );
+  }
   /** @type {string[]} */
   const lines = [];
   for (const [name, vulnerability] of Object.entries(vulnerabilities)) {

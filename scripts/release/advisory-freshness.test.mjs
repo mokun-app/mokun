@@ -96,4 +96,14 @@ describe("unacceptedAdvisories", () => {
       "mail-parser: critical (Header injection)"
     ]);
   });
+
+  it("refuses the error npm prints when the registry does not answer", () => {
+    const outage = {
+      message: "request to https://registry.example.test/bulk failed",
+      error: { summary: "", detail: "" }
+    };
+    expect(() => unacceptedAdvisories(outage, {})).toThrow(/no report: request to https/);
+    expect(() => unacceptedAdvisories({}, {})).toThrow(/no report/);
+    expect(unacceptedAdvisories({ vulnerabilities: {} }, {})).toEqual([]);
+  });
 });
