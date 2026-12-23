@@ -277,3 +277,24 @@ describe("retention keeps an active skill's body", () => {
     expect(history.getHistory().some((m) => String(m.content).includes("skill body"))).toBe(false);
   });
 });
+
+describe("restore after two shrinks", () => {
+  it("keeps what was appended between them", () => {
+    const { history } = makeHistory();
+    history.setHistory([
+      { role: "user", content: "summarize the recipe box" },
+      { role: "assistant", content: "r".repeat(9_000) }
+    ]);
+
+    history.shrinkMessagesForProviderPayload(6_000);
+    history.addMessage({ role: "user", content: "also list the desserts" });
+    history.shrinkMessagesForProviderPayload(2_000);
+    history.restoreShrunkPayloadHistory();
+
+    expect(history.getHistory().map((message) => message.content)).toEqual([
+      "summarize the recipe box",
+      "r".repeat(9_000),
+      "also list the desserts"
+    ]);
+  });
+});

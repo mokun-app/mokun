@@ -50,9 +50,14 @@ export interface PayloadShrinkMutableState {
 }
 
 export function beginPayloadShrinkBackup(state: PayloadShrinkMutableState): void {
-  if (!state.payloadShrinkBackup) {
+  const backup = state.payloadShrinkBackup;
+  if (!backup) {
     state.payloadShrinkBackup = { original: [...state.messages], postShrink: new Set() };
+    return;
   }
+  // The next shrink replaces `postShrink`: what was appended since the last one
+  // joins the originals first, or a restore would not know it was new.
+  backup.original.push(...state.messages.filter((message) => !backup.postShrink.has(message)));
 }
 
 export function replaceMessagesPreservingCalibration(
