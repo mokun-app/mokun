@@ -146,3 +146,36 @@ describe("workspace_replace patch transaction", () => {
     ]);
   });
 });
+
+describe("workspace_replace patch write checks", () => {
+  it("reports a JSON file the hunks break, as a plain replace does", async () => {
+    const root = await rootWith({ "data.json": '{\n  "a": 1,\n  "b": 2\n}\n' });
+    const patch = [
+      "*** Begin Patch",
+      "*** Update File: data.json",
+      "@@",
+      '-  "b": 2',
+      '+  "b": [2',
+      "*** End Patch"
+    ].join("\n");
+
+    const result = await applyWorkspacePatch(patch, { workspaceRoot: root });
+
+    expect(result.warning ?? result.stored_differs?.join()).toMatch(/data\.json/);
+  });
+
+  it("ends an added file with a newline", async () => {
+    const root = await rootWith({});
+    const patch = [
+      "*** Begin Patch",
+      "*** Add File: note.txt",
+      "+first",
+      "+second",
+      "*** End Patch"
+    ].join("\n");
+
+    await applyWorkspacePatch(patch, { workspaceRoot: root });
+
+    await expect(readFile(path.join(root, "note.txt"), "utf8")).resolves.toBe("first\nsecond\n");
+  });
+});

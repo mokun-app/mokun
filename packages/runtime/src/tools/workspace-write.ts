@@ -2,7 +2,7 @@ import { appendFile as appendFileAsync, mkdir } from "node:fs/promises";
 import * as path from "node:path";
 import { cascadeReplace, describeEditedRegion } from "./workspace-write/replacers.js";
 import { planReplaceBatch } from "./workspace-write/batch.js";
-import { applyWorkspacePatch } from "./workspace-write/patch.js";
+import { applyWorkspacePatch, type AppliedWorkspacePatch } from "./workspace-write/patch.js";
 import { ReadStateTracker, FileLock, validateSandbox } from "./workspace-write/guards.js";
 import { countLineChanges } from "./workspace-write/diff-preview.js";
 import { ensureEditable, recordWritten } from "./workspace-write/edit-preflight.js";
@@ -76,7 +76,7 @@ export class WorkspaceWriteTools {
     patch: string,
     mapPath?: (patchPath: string) => string,
     offered?: OfferedTools
-  ): Promise<{ success: true; mode: "patch"; writtenPaths: string[] }> {
+  ): Promise<AppliedWorkspacePatch> {
     return applyWorkspacePatch(patch, {
       workspaceRoot: this.workspaceRoot,
       extraRoots: this.extraRoots,

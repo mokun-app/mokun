@@ -2,7 +2,9 @@ import { readFile, stat } from "node:fs/promises";
 
 import { commitPreparedTransaction } from "./batch.js";
 import { recordWritten } from "./edit-preflight.js";
+import { assessWriteStructure } from "./structural-validation.js";
 import { decodeEditable, encodeEditable } from "./text-file-codec.js";
+import { prepareWriteContent, storedDiffersField } from "./write-content.js";
 import { FileLock, type ReadStateTracker, validateSandbox } from "./guards.js";
 import { canonicalizeFsPath } from "./path-identity.js";
 import { buildReplaceDiagnosticError } from "./replace-diagnostic-error.js";
@@ -366,13 +368,42 @@ async function readPatchOriginals(
   return originals;
 }
 
+/** What the write checks found, over every file of one patch. */
+interface PatchWriteNotes {
+  warnings: string[];
+  issues: string[];
+  storedDiffers: string[];
+}
+
+/** The same preflight a create or replace runs on the text it is about to store. */
+async function checkedText(
+  target: string,
+  content: string,
+  before: string | undefined,
+  notes: PatchWriteNotes
+): Promise<string> {
+  const prepared = prepareWriteContent(target, content, before);
+  const structure = await assessWriteStructure(
+    target,
+    before,
+    prepared.content,
+    before === undefined ? "create" : "replace"
+  );
+  if (structure.warning) notes.warnings.push(structure.warning);
+  notes.issues.push(...structure.issues.map((issue) => `${target}: ${issue}`));
+  notes.storedDiffers.push(...prepared.storedDiffers.map((note) => `${target}: ${note}`));
+  return prepared.content;
+}
+
 /** The file's bytes after its hunks, in the encoding it already has. */
-function applyHunks(
+async function applyHunks(
   source: string,
+  target: string,
   before: Buffer,
   hunks: PatchHunk[],
-  offered: OfferedTools
-): Buffer {
+  offered: OfferedTools,
+  notes: PatchWriteNotes
+): Promise<Buffer> {
   // A pure move carries the bytes over untouched, whatever they hold.
   if (hunks.length === 0) return before;
   const file = decodeEditable(before);
@@ -382,7 +413,7 @@ function applyHunks(
     if (!result.ok) throw hunkFailure(source, hunkIndex, hunk, result, offered);
     content = result.content;
   }
-  return encodeEditable(content, file.codec);
+  return encodeEditable(await checkedText(target, content, file.text, notes), file.codec);
 }
 
 /** Apply every operation in memory: the file contents the transaction would leave (null = deleted). */
@@ -391,7 +422,8 @@ async function planPatchContents(
   originals: Map<string, Buffer | null>,
   absByLogical: Map<string, string>,
   options: ApplyWorkspacePatchOptions,
-  mapPath: (value: string) => string
+  mapPath: (value: string) => string,
+  notes: PatchWriteNotes
 ): Promise<Map<string, Buffer | null>> {
   const desired = new Map(originals);
   for (const operation of parsed.operations) {
@@ -404,7 +436,10 @@ async function planPatchContents(
           expected: `\`*** Update File: ${source}\` with @@ hunks to change it`
         });
       }
-      desired.set(source, Buffer.from(operation.content, "utf8"));
+      const lines = operation.content;
+      const ended = lines === "" || lines.endsWith("\n") ? lines : `${lines}\n`;
+      const text = await checkedText(source, ended, undefined, notes);
+      desired.set(source, Buffer.from(text, "utf8"));
       continue;
     }
     if (before === null) {
@@ -419,7 +454,14 @@ async function planPatchContents(
       desired.set(source, null);
       continue;
     }
-    const content = applyHunks(source, before, operation.hunks, options.offered);
+    const content = await applyHunks(
+      source,
+      operation.moveTo ? mapPath(operation.moveTo) : source,
+      before,
+      operation.hunks,
+      options.offered,
+      notes
+    );
     if (operation.moveTo) {
       const destination = mapPath(operation.moveTo);
       if ((desired.get(destination) ?? null) !== null) {
@@ -437,16 +479,26 @@ async function planPatchContents(
   return desired;
 }
 
+export interface AppliedWorkspacePatch {
+  success: true;
+  mode: "patch";
+  writtenPaths: string[];
+  warning?: string;
+  structure_issues?: string[];
+  stored_differs?: string[];
+}
+
 /** Validate the whole transaction, then commit it with rollback on commit failure. */
 export async function applyWorkspacePatch(
   raw: string,
   options: ApplyWorkspacePatchOptions
-): Promise<{ success: true; mode: "patch"; writtenPaths: string[] }> {
+): Promise<AppliedWorkspacePatch> {
   const parsed = parseWorkspacePatch(raw);
   const mapPath = options.mapPath ?? ((value: string) => value);
   const absByLogical = resolvePatchPaths(parsed, options, mapPath);
   const originals = await readPatchOriginals(parsed, absByLogical, options, mapPath);
-  const desired = await planPatchContents(parsed, originals, absByLogical, options, mapPath);
+  const notes: PatchWriteNotes = { warnings: [], issues: [], storedDiffers: [] };
+  const desired = await planPatchContents(parsed, originals, absByLogical, options, mapPath, notes);
 
   const changed = [...desired.keys()].filter((logicalPath) => {
     return !sameBytes(desired.get(logicalPath) ?? null, originals.get(logicalPath) ?? null);
@@ -480,6 +532,13 @@ export async function applyWorkspacePatch(
         } else await recordWritten(options.tracker, absPath);
       }
     }
-    return { success: true as const, mode: "patch" as const, writtenPaths: changed };
+    return {
+      success: true as const,
+      mode: "patch" as const,
+      writtenPaths: changed,
+      ...(notes.warnings.length > 0 ? { warning: notes.warnings.join(" ") } : {}),
+      ...(notes.issues.length > 0 ? { structure_issues: notes.issues } : {}),
+      ...storedDiffersField(notes.storedDiffers)
+    };
   });
 }
