@@ -40,6 +40,13 @@ describe("lockfile per-mode tracking", () => {
     expect(readdirSync(runDir).sort()).toEqual(["abc123-chat.json", "abc123-code.json"]);
   });
 
+  it("keeps a lease another process wrote over this one's", () => {
+    writeLockfile("abc123", 4101, "code");
+    writeRawLockfile("abc123-code.json", DEAD_PID);
+    deleteLockfile("abc123", "code");
+    expect(readdirSync(runDir)).toEqual(["abc123-code.json"]);
+  });
+
   it("deletes only the matching mode's lockfile", () => {
     writeLockfile("abc123", 4101, "code");
     writeLockfile("abc123", 4102, "chat");

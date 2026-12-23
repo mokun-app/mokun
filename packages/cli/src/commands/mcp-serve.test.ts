@@ -46,6 +46,8 @@ describe("runtime discovery for `mokun mcp` (the lease is the discovery file)", 
     expect(listLiveRuntimeLeases()).toEqual([
       { port: 4567, token: "tok", mode: "chat", workspaceHash: "ws1" }
     ]);
+    // Only the runtime that owns the lease drops it.
+    writeFileSync(file, JSON.stringify(lease));
     deleteLockfile("ws1", "chat");
     expect(listLiveRuntimeLeases()).toEqual([]);
   });

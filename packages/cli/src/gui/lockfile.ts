@@ -1,5 +1,13 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, realpathSync, renameSync, unlinkSync, writeFileSync, chmodSync } from "node:fs";
+import {
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  unlinkSync,
+  writeFileSync,
+  chmodSync
+} from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -201,9 +209,23 @@ export function writeLeaseFile(target: string, data: LockfileData): void {
   chmodSync(target, 0o600);
 }
 
+/** The process a lease file names; undefined when it cannot be read. */
+function readLeasePid(target: string): number | undefined {
+  try {
+    const { pid } = JSON.parse(readFileSync(target, "utf8")) as { pid?: unknown };
+    return typeof pid === "number" ? pid : undefined;
+  } catch (error) {
+    noteSuppressedError("lockfile.readLeasePid", error, "probe");
+    return undefined;
+  }
+}
+
+/** Drops this process's lease; one a newer runtime of the same workspace wrote stays. */
 export function deleteLockfile(workspaceHash: string, mode?: string): void {
   try {
-    unlinkSync(path.join(getRunDir(), lockfileName(workspaceHash, mode)));
+    const target = path.join(getRunDir(), lockfileName(workspaceHash, mode));
+    const owner = readLeasePid(target);
+    if (owner === undefined || owner === process.pid) unlinkSync(target);
   } catch (error) {
     noteSuppressedError("lockfile.deleteLockfile", error);
   }
