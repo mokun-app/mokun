@@ -56,14 +56,14 @@ function manifestPath(projectRoot: string): string {
   return path.join(path.resolve(projectRoot), CHAT_PROJECT_MANIFEST);
 }
 
+/** The manifest; empty when there is none, null when there is one that cannot be read. */
 function readManifest(projectRoot: string): Record<string, unknown> | null {
   try {
     const parsed: unknown = JSON.parse(fs.readFileSync(manifestPath(projectRoot), "utf8"));
     return isRecord(parsed) ? parsed : null;
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-      noteSuppressedError("project-documents.read", error, "probe");
-    }
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return {};
+    noteSuppressedError("project-documents.read", error, "probe");
     return null;
   }
 }
@@ -75,7 +75,9 @@ export function readProjectDocuments(projectRoot: string): Array<Record<string, 
 }
 
 function writeProjectDocuments(projectRoot: string, documents: readonly unknown[]): void {
-  const manifest = readManifest(projectRoot) ?? {};
+  const manifest = readManifest(projectRoot);
+  // Writing over it would drop the project's id and settings.
+  if (!manifest) throw new Error("the project record cannot be read");
   writeFileAtomic(manifestPath(projectRoot), JSON.stringify({ ...manifest, documents }, null, 2));
 }
 
@@ -124,6 +126,9 @@ export function setFileInContext(
   inContext: boolean,
   displayName?: string
 ): SetInContextResult {
+  if (!readManifest(projectRoot)) {
+    return { success: false, error: "the project record cannot be read" };
+  }
   const documents = readProjectDocuments(projectRoot);
   const present = documents.some((row) => row.ref === ref);
   if (!inContext) {

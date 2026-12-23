@@ -30,6 +30,22 @@ function project(documents: unknown[] = []) {
 }
 
 describe("marking a project file In context", () => {
+  it.each(['{ "id": "p1", "name": "P"', '["not a record"]'])(
+    "leaves a manifest it cannot read as it is: %s",
+    (content) => {
+      const p = project();
+      write(path.join(p.library, "plan", "plan.md"), "# plan");
+      const manifest = path.join(p.root, ".mokun-chat-project.json");
+      write(manifest, content);
+
+      expect(setFileInContext(p.root, "library/plan/plan.md", true)).toEqual({
+        success: false,
+        error: "the project record cannot be read"
+      });
+      expect(fs.readFileSync(manifest, "utf8")).toBe(content);
+    }
+  );
+
   it("marks and unmarks a library file without copying or deleting it, idempotently", () => {
     const p = project();
     write(path.join(p.library, "plan", "plan.md"), "# plan");
