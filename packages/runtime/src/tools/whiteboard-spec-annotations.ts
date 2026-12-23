@@ -58,7 +58,6 @@ export function normalizeComments(value: unknown): WhiteboardComment[] {
   const out: WhiteboardComment[] = [];
   const seen = new Set<string>();
   for (const entry of value) {
-    if (out.length >= WHITEBOARD_LIMITS.comments) break;
     if (!isRecord(entry)) continue;
     const id = coerceId(entry.id, "cm");
     if (seen.has(id)) continue;

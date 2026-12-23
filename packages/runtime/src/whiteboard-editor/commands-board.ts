@@ -4,7 +4,6 @@
  * commands-connectors.ts.
  */
 
-import { WhiteboardEditSession } from "../tools/whiteboard-edit.js";
 import { elementBoardRect } from "../tools/whiteboard-geometry.js";
 import { findOwnedElement } from "../tools/whiteboard-owners.js";
 import { contentText } from "../tools/whiteboard-shorthand.js";
@@ -20,7 +19,7 @@ import type {
   WhiteboardSpec
 } from "../tools/whiteboard-spec-types.js";
 import { truncate, truncateWithin } from "../utils/text-utils.js";
-import { finalize, locate } from "./commands.js";
+import { editorSession, finalize, locate } from "./commands.js";
 import { uid } from "./dom.js";
 import { unionRect } from "./hit-test.js";
 
@@ -171,7 +170,7 @@ export function frameAround(
   input: WhiteboardSpec,
   ids: string[]
 ): { spec: WhiteboardSpec; id: string | undefined } {
-  const session = new WhiteboardEditSession(input);
+  const session = editorSession(input);
   const items = ids.flatMap((id) => {
     const found = findOwnedElement(session.spec, id);
     return found ? [found] : [];

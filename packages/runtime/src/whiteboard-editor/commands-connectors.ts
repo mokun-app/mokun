@@ -11,7 +11,6 @@ import {
   connectorLayout,
   type ConnectorSide
 } from "../tools/whiteboard-connector-route.js";
-import { WhiteboardEditSession } from "../tools/whiteboard-edit.js";
 import { elementBoardRect, type Rect } from "../tools/whiteboard-geometry.js";
 import { ownedElements } from "../tools/whiteboard-owners.js";
 import type {
@@ -20,7 +19,7 @@ import type {
   WhiteboardPoint,
   WhiteboardSpec
 } from "../tools/whiteboard-spec-types.js";
-import { duplicateItems, finalize, locate, ownerAt } from "./commands.js";
+import { duplicateItems, editorSession, finalize, locate, ownerAt } from "./commands.js";
 import { uid } from "./dom.js";
 
 /** A connector end: an element/frame id, or a free point on the board. */
@@ -319,7 +318,7 @@ function addConnectedCopy(
   rect: Rect,
   ends: ConnectorEnds = {}
 ): { spec: WhiteboardSpec; id: string | undefined; connectorId: string | undefined } {
-  const session = new WhiteboardEditSession(input);
+  const session = editorSession(input);
   const owner = ownerAt(session.spec, { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 });
   const id = uid("el");
   const element = session.addElement(
@@ -439,7 +438,7 @@ export function insertShapeOnConnector(
   if (!connector || !layout) return { spec: input, id: undefined };
   const middle = connectorLabelPoint(layout, 0.5);
   const size = { width: 160, height: 90 };
-  const session = new WhiteboardEditSession(input);
+  const session = editorSession(input);
   const owner = ownerAt(session.spec, middle);
   const shapeId = uid("el");
   session.addElement(owner, {

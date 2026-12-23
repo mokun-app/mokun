@@ -107,8 +107,12 @@ export class WhiteboardEditSession {
   /** Element ids this edit added or matched by content — never matched by content again. */
   private readonly touched = new Set<string>();
 
-  constructor(base: WhiteboardSpec) {
+  private readonly budgeted: boolean;
+
+  /** `budgeted: false` for the user's own edits: the add budgets bound the model, not a person drawing. */
+  constructor(base: WhiteboardSpec, options: { budgeted?: boolean } = {}) {
     this.spec = structuredClone(base);
+    this.budgeted = options.budgeted !== false;
   }
 
   result(): WhiteboardEditResult {
@@ -129,7 +133,7 @@ export class WhiteboardEditSession {
   }
 
   addFrame(value: Raw): WhiteboardFrame | undefined {
-    if (this.spec.frames.length >= WHITEBOARD_LIMITS.frames) {
+    if (this.budgeted && this.spec.frames.length >= WHITEBOARD_LIMITS.frames) {
       this.errors.push(
         `frame "${asScalarString(value.name ?? value.id)}": board already has ${WHITEBOARD_LIMITS.frames} frames`
       );
@@ -372,7 +376,7 @@ export class WhiteboardEditSession {
     const board = isBoardOwner(frame);
     const cap = board ? WHITEBOARD_LIMITS.freeElements : WHITEBOARD_LIMITS.elementsPerFrame;
     const where = board ? "the board" : `frame "${frameName(frame)}"`;
-    if (frame.elements.length >= cap) {
+    if (this.budgeted && frame.elements.length >= cap) {
       this.errors.push(`${where}: already has ${cap} elements`);
       return undefined;
     }
@@ -462,7 +466,7 @@ export class WhiteboardEditSession {
     const cap = isBoardOwner(target)
       ? WHITEBOARD_LIMITS.freeElements
       : WHITEBOARD_LIMITS.elementsPerFrame;
-    if (target.elements.length >= cap) {
+    if (this.budgeted && target.elements.length >= cap) {
       this.errors.push(
         `${isBoardOwner(target) ? "the board" : `frame "${frameName(target)}"`}: already has ${cap} elements`
       );

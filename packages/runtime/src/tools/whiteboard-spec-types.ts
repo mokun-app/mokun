@@ -276,6 +276,11 @@ export interface WhiteboardSpec {
   reactions?: Record<string, Record<string, number>>;
 }
 
+/**
+ * `frames`, `elementsPerFrame`, `freeElements` and `connectors` are budgets on
+ * what one edit may ADD (refused with an error the model reads). A board that
+ * is read or saved is never cut to them: the user's strokes and pastes count too.
+ */
 export const WHITEBOARD_LIMITS = {
   frames: 40,
   elementsPerFrame: 200,
@@ -285,8 +290,9 @@ export const WHITEBOARD_LIMITS = {
   notesChars: 4_000,
   fontSizeMin: 8,
   fontSizeMax: 200,
-  coordinateMin: -2000,
-  coordinateMax: 12_000,
+  // The board has no edge; these only keep geometry finite, far past anywhere a camera is panned to.
+  coordinateMin: -1_000_000,
+  coordinateMax: 1_000_000,
   defaultFrameWidth: 720,
   defaultFrameHeight: 400,
   defaultTextWidth: 240,
@@ -304,7 +310,6 @@ export const WHITEBOARD_LIMITS = {
   pageRefChars: 400,
   anchorChars: 200,
   pageTitleChars: 120,
-  comments: 200,
   commentChars: 2_000,
   /** ~2.2 MB of base64 per picture; the editor downscales before placing. */
   imageSrcChars: 3_000_000

@@ -115,7 +115,7 @@ describe("normalizeWhiteboardSpec", () => {
     expect(spec.frames).toEqual([]);
   });
 
-  it("clamps coordinates, fontSize, text length, and caps frame/element counts", () => {
+  it("clamps coordinates, fontSize and text length, and never cuts a board's frames", () => {
     const frames = Array.from({ length: WHITEBOARD_LIMITS.frames + 2 }, (_, index) => ({
       id: `f${index}`,
       elements: []
@@ -127,7 +127,7 @@ describe("normalizeWhiteboardSpec", () => {
           elements: [
             {
               kind: "text",
-              box: { x: -9000, y: 0, width: 100, height: 40 },
+              box: { x: -9e9, y: 0, width: 100, height: 40 },
               content: "x".repeat(20_000),
               fontSize: 999,
               color: "#101010"
@@ -137,11 +137,11 @@ describe("normalizeWhiteboardSpec", () => {
         ...frames
       ]
     });
-    expect(spec.frames).toHaveLength(WHITEBOARD_LIMITS.frames);
-    expect(dropped.some((entry) => entry.includes("frame cap"))).toBe(true);
+    expect(spec.frames).toHaveLength(WHITEBOARD_LIMITS.frames + 3);
+    expect(dropped).toEqual([]);
     const element = spec.frames[0]!.elements[0]!;
     if (element.kind !== "text") throw new Error("expected text");
-    expect(element.box.x).toBe(-2000);
+    expect(element.box.x).toBe(WHITEBOARD_LIMITS.coordinateMin);
     expect(element.fontSize).toBe(200);
     expect(
       typeof element.content === "string" ? element.content.length : element.content.text.length
@@ -578,14 +578,20 @@ describe("connectors on board create", () => {
     expect(rejected.join(" ")).toContain("Nowhere");
   });
 
-  it("reports connectors over the cap", () => {
+  it("reads every connector and comment of a saved board", () => {
     const connectors = Array.from({ length: WHITEBOARD_LIMITS.connectors + 1 }, (_, index) => ({
       fromPoint: { x: index, y: 0 },
       toPoint: { x: index, y: 9 }
     }));
-    const { spec, rejected } = normalizeWhiteboardSpec({ connectors });
-    expect(spec.connectors).toHaveLength(WHITEBOARD_LIMITS.connectors);
-    expect(rejected.join(" ")).toContain(String(WHITEBOARD_LIMITS.connectors));
+    const comments = Array.from({ length: 201 }, (_, index) => ({
+      id: `m${index}`,
+      anchor: { x: 1, y: 1 },
+      text: "a remark"
+    }));
+    const { spec, rejected } = normalizeWhiteboardSpec({ connectors, comments });
+    expect(spec.connectors).toHaveLength(WHITEBOARD_LIMITS.connectors + 1);
+    expect(spec.comments).toHaveLength(201);
+    expect(rejected).toEqual([]);
   });
 });
 

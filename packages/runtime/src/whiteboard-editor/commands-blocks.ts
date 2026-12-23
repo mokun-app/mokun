@@ -6,7 +6,6 @@
  * relation to keep in sync. Pure `spec → spec`, re-normalized.
  */
 
-import { WhiteboardEditSession } from "../tools/whiteboard-edit.js";
 import { elementBoardRect, type Rect } from "../tools/whiteboard-geometry.js";
 import { findOwnedElement, type ElementOwner } from "../tools/whiteboard-owners.js";
 import {
@@ -30,7 +29,7 @@ import type {
   WhiteboardElement,
   WhiteboardSpec
 } from "../tools/whiteboard-spec-types.js";
-import { finalize, ownerAt } from "./commands.js";
+import { editorSession, finalize, ownerAt } from "./commands.js";
 import { uid } from "./dom.js";
 import type { Point } from "./hit-test.js";
 
@@ -232,7 +231,7 @@ export function addMindRoot(
   input: WhiteboardSpec,
   at: Point
 ): { spec: WhiteboardSpec; id: string } {
-  const session = new WhiteboardEditSession(input);
+  const session = editorSession(input);
   const owner = ownerAt(session.spec, at);
   const id = uid("el");
   session.addElement(owner, mindNode(id, at, 0, "", owner));
@@ -255,7 +254,7 @@ export function addMindChild(
   const found = findOwnedElement(input, parentId);
   if (!found || found.element.kind === "stroke") return { spec: input, id: undefined };
   const parentRect = elementBoardRect(found.owner, found.element);
-  const session = new WhiteboardEditSession(input);
+  const session = editorSession(input);
   if (found.element.kind === "shape" && !found.element.mind) {
     const own = session.findElement(parentId);
     const element = own?.owner.elements[own.index];

@@ -118,12 +118,6 @@ export function normalizeConnectors(
   const seenIds = new Set<string>();
   for (const [index, entry] of value.entries()) {
     if (!isRecord(entry)) continue;
-    if (out.length >= WHITEBOARD_LIMITS.connectors) {
-      rejected.push(
-        `connector ${index + 1}: over the ${WHITEBOARD_LIMITS.connectors}-connector cap`
-      );
-      continue;
-    }
     const from = resolve(refId(entry.from));
     const to = resolve(refId(entry.to));
     const fromPoint = from

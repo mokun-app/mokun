@@ -6,7 +6,6 @@
  */
 
 import { elementBoardRect } from "../tools/whiteboard-geometry.js";
-import { WhiteboardEditSession } from "../tools/whiteboard-edit.js";
 import type {
   WhiteboardConnector,
   WhiteboardElement,
@@ -15,7 +14,7 @@ import type {
 import { contentText } from "../tools/whiteboard-shorthand.js";
 import { truncate } from "../utils/text-utils.js";
 import type { Actions } from "./actions.js";
-import { finalize, insertItem, locate, ownerAt } from "./commands.js";
+import { editorSession, finalize, insertItem, locate, ownerAt } from "./commands.js";
 import { selectionUnits } from "./commands-arrange.js";
 import { cloneConnectors, connectorsAmong } from "./commands-connectors.js";
 import type { EditorContext } from "./context.js";
@@ -216,7 +215,7 @@ export function pasteClipAt(
     element.kind === "stroke"
       ? { width: 40, height: 40 }
       : { width: element.box.width, height: element.box.height };
-  const session = new WhiteboardEditSession(input);
+  const session = editorSession(input);
   const ids: string[] = [];
   for (const item of items) {
     const board = { x: at.x + item.x - minX, y: at.y + item.y - minY };

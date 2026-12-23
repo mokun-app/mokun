@@ -523,7 +523,8 @@ export class TextEditor {
           next = setConnectorLabel(spec, target.id, value, target.index, target.at);
         break;
       case "cell":
-        next = setCell(spec, target.id, target.row, target.col, value);
+        // Untouched: leave the cell as the board holds it now (it may have been edited meanwhile).
+        if (value !== original) next = setCell(spec, target.id, target.row, target.col, value);
         break;
       case "card":
         if (value !== original) next = patchCard(spec, target.id, { title: value });

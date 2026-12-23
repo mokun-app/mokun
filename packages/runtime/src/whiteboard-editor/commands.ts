@@ -40,6 +40,11 @@ export function finalize(spec: WhiteboardSpec): WhiteboardSpec {
   return normalizeWhiteboardSpec(spec).spec;
 }
 
+/** The edit session of a user's own change: nothing the person adds is refused for a budget. */
+export function editorSession(input: WhiteboardSpec): WhiteboardEditSession {
+  return new WhiteboardEditSession(input, { budgeted: false });
+}
+
 /** Element by id with its owner — a frame, or the board for a free item. */
 export function locate(spec: WhiteboardSpec, id: string): OwnedElement | undefined {
   return findOwnedElement(spec, id);
@@ -201,7 +206,7 @@ export function insertItem(
   input: WhiteboardSpec,
   request: InsertRequest
 ): { spec: WhiteboardSpec; id: string } {
-  const session = new WhiteboardEditSession(input);
+  const session = editorSession(input);
   if (request.kind === "frame") {
     const size = request.size ?? { width: 720, height: 480 };
     const id = uid("frame");
@@ -283,7 +288,7 @@ export function insertStroke(
   width = 3,
   highlight = false
 ): { spec: WhiteboardSpec; id: string } {
-  const session = new WhiteboardEditSession(input);
+  const session = editorSession(input);
   const frame = ownerAt(session.spec, points[0] ?? { x: 0, y: 0 });
   const id = uid("el");
   session.addElement(frame, {
@@ -300,7 +305,7 @@ export function insertStroke(
 // MARK: delete / duplicate / order
 
 export function deleteItems(input: WhiteboardSpec, ids: string[]): WhiteboardSpec {
-  const session = new WhiteboardEditSession(input);
+  const session = editorSession(input);
   for (const id of ids) {
     const frame = session.spec.frames.find((item) => item.id === id);
     const owned = session.findElement(id);

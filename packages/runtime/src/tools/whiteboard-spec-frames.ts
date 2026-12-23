@@ -51,10 +51,6 @@ export function normalizeFrames(
     lastBottom: 40
   };
   for (const [index, frameValue] of rawFrames.entries()) {
-    if (run.frames.length >= WHITEBOARD_LIMITS.frames) {
-      dropped.push(`frame ${index + 1}: over the ${WHITEBOARD_LIMITS.frames}-frame cap`);
-      break;
-    }
     const frame = normalizeFrame(frameValue, index, run, paper, dropped, rejected);
     if (frame) run.frames.push(frame);
   }
@@ -148,12 +144,6 @@ function normalizeFrameElements(
   const elements: WhiteboardElement[] = [];
   const rawElements = Array.isArray(rawFrame.elements) ? rawFrame.elements : [];
   for (const [elementIndex, elementValue] of rawElements.entries()) {
-    if (elements.length >= WHITEBOARD_LIMITS.elementsPerFrame) {
-      dropped.push(
-        `frame "${frameId}" element ${elementIndex + 1}: over the ${WHITEBOARD_LIMITS.elementsPerFrame}-element cap`
-      );
-      break;
-    }
     const reasons: string[] = [];
     const element = normalizeElement(elementValue, elementIndex, reasons, {
       frameWidth,
@@ -208,12 +198,6 @@ export function normalizeFreeElements(
   const freeElements: WhiteboardElement[] = [];
   const rawFree = Array.isArray(value) ? value : [];
   for (const [elementIndex, elementValue] of rawFree.entries()) {
-    if (freeElements.length >= WHITEBOARD_LIMITS.freeElements) {
-      dropped.push(
-        `board element ${elementIndex + 1}: over the ${WHITEBOARD_LIMITS.freeElements}-item cap`
-      );
-      break;
-    }
     const reasons: string[] = [];
     const element = normalizeElement(elementValue, elementIndex, reasons, {
       frameWidth: WHITEBOARD_LIMITS.defaultFrameWidth,
