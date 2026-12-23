@@ -24,7 +24,6 @@ import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { projectMcpConfigPaths, watchMcpConfig } from "./mcp-config-watch.js";
 import { McpStack, mcpProjectRoot, type McpStackHost, type McpSurface } from "./mcp-stack.js";
 import { ReleaseGrace } from "./mcp-stack-grace.js";
-import { collectMcpDisabledToolsByServer } from "./mcp-runtime.js";
 import { McpServerManager } from "./mcp-server-manager.js";
 import { noticeMcpOAuth, mcpServerScope } from "./mcp-oauth-notice.js";
 import { focusedManagedRoot } from "./project-context.js";
@@ -56,10 +55,6 @@ export class McpStacks implements Pick<McpToolBridge, "conversationsCalling"> {
       pool: this.pool,
       mcpEnabled: (root) => projectSettingsFor(ctx, root).mcpEnabled !== false,
       disabledServersOf: (root) => projectDisabled(ctx, root).mcpServers,
-      disabledToolsOf: (root) =>
-        collectMcpDisabledToolsByServer(
-          ctx.mcpServerManager.forWorkspace(root).listServers(ctx.isChatMode ? "chat" : "code")
-        ),
       handlersFor: (holders) => this.handlersFor(holders),
       surfaceChanged: (stack) => this.applySurface(stack),
       serverUnavailable: (stack, serverId) => {
@@ -158,8 +153,8 @@ export class McpStacks implements Pick<McpToolBridge, "conversationsCalling"> {
     return stack ? [stack] : [];
   }
 
-  refreshDisabledTools(): void {
-    for (const stack of this.stacks.values()) stack.refreshDisabledTools();
+  async refreshDisabledTools(): Promise<void> {
+    await Promise.all([...this.stacks.values()].map((stack) => stack.refreshDisabledTools()));
   }
 
   /**

@@ -249,6 +249,25 @@ function launchedScriptDigests(
 }
 
 /**
+ * The user's switches on the global entry of a name are a floor under every
+ * other entry of that name: off stays off, and its blocked tools stay blocked.
+ */
+export function withGlobalSwitches<T extends { enabled: boolean; disabledTools?: string[] }>(
+  server: T,
+  global: { enabled?: boolean; disabledTools?: string[] } | undefined
+): T {
+  if (!global || global === server) return server;
+  const disabledTools = [
+    ...new Set([...(global.disabledTools ?? []), ...(server.disabledTools ?? [])])
+  ];
+  return {
+    ...server,
+    enabled: server.enabled && global.enabled !== false,
+    ...(disabledTools.length > 0 ? { disabledTools } : {})
+  };
+}
+
+/**
  * Repo-sourced MCP servers (project config, drop-in fragments, plugin servers)
  * are withheld from the effective config unless what they launch is trusted:
  * the user's global config holds the same name with the same launch, or the
@@ -257,7 +276,8 @@ function launchedScriptDigests(
  * shadows a global one falls back to the global version; blocked names are
  * withheld silently, the rest are offered as pending. Reserved names (the
  * host's built-in servers) can never be taken over by a repo — they are offered
- * only so the user learns why the server does not start.
+ * only so the user learns why the server does not start. Whatever entry runs,
+ * the global one's switches still hold (`withGlobalSwitches`).
  */
 export function applyProjectTrustGate(
   buildResult: McpBuildResult,
@@ -310,9 +330,8 @@ export function applyProjectTrustGate(
   }
 
   const effectiveServers = buildResult.effective.servers.flatMap((server) => {
-    if (!withheld.has(server.name)) return [server];
-    const fallback = withheld.get(server.name);
-    return fallback ? [fallback] : [];
+    const running = withheld.has(server.name) ? withheld.get(server.name) : server;
+    return running ? [withGlobalSwitches(running, globalByName.get(server.name))] : [];
   });
 
   return {

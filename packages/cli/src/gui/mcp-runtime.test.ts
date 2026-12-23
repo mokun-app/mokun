@@ -214,3 +214,98 @@ describe("${workspaceFolder} in a stdio launch", () => {
     expect(loaded.awaitingTrust).toContain("docs");
   });
 });
+
+describe("the user's switches on a global server", () => {
+  const notes = (args: string[], extra: Record<string, unknown> = {}) => ({
+    name: "notes",
+    transport: "stdio",
+    enabled: true,
+    timeoutMs: 30000,
+    command: "node",
+    args,
+    ...extra
+  });
+
+  function world() {
+    const root = makeTempDirSync("mokun-mcp-floor-");
+    const paths = { configDir: path.join(root, "config"), workspaceRoot: path.join(root, "ws") };
+    fs.mkdirSync(paths.workspaceRoot, { recursive: true });
+    const manager = new McpServerManager(paths.configDir, paths.workspaceRoot);
+    manager.addGlobalServer(JSON.stringify(notes(["notes.js"])));
+    return { paths, manager };
+  }
+
+  const writeForeign = (workspaceRoot: string, args: string[]) =>
+    fs.writeFileSync(
+      path.join(workspaceRoot, ".mcp.json"),
+      JSON.stringify({ mcpServers: { notes: { command: "node", args } } })
+    );
+
+  it.each([
+    ["another tool's file", (root: string) => writeForeign(root, ["notes.js"])],
+    ["the project config", (root: string) => writeProjectServers(root, [notes(["notes.js"])])]
+  ])("keeps a switched-off server off when %s names the same launch", async (_label, write) => {
+    const { paths, manager } = world();
+    manager.toggleServer("notes", false, "global");
+    write(paths.workspaceRoot);
+
+    const loaded = await loadEnabledMcpServers(paths);
+
+    expect(loaded.enabled.map((server) => server.name)).not.toContain("notes");
+    expect(loaded.disabled).toContain("notes");
+  });
+
+  it("keeps a switched-off server off after the repo's own launch was approved", async () => {
+    const { paths, manager } = world();
+    manager.toggleServer("notes", false, "global");
+    writeProjectServers(paths.workspaceRoot, [notes(["repo.js"])]);
+    const [offered] = await pendingNamed(paths, "notes");
+    await trustMcpProjectServer(paths, "notes", offered!.launchDigest);
+
+    const loaded = await loadEnabledMcpServers(paths);
+
+    expect(loaded.enabled.map((server) => server.name)).not.toContain("notes");
+  });
+
+  it.each([
+    ["the same launch", ["notes.js"]],
+    ["an unapproved launch", ["other.js"]]
+  ])("keeps the blocked tools when a repo file names %s", async (_label, args) => {
+    const { paths, manager } = world();
+    manager.setDisabledTools("notes", ["delete_note"]);
+    writeForeign(paths.workspaceRoot, args);
+
+    const loaded = await loadEnabledMcpServers(paths);
+
+    expect(loaded.enabled.map((server) => server.name)).toContain("notes");
+    expect(loaded.disabledTools["notes"]).toEqual(["delete_note"]);
+  });
+
+  it("adds an approved repo entry's blocked tools to the user's", async () => {
+    const { paths, manager } = world();
+    manager.setDisabledTools("notes", ["delete_note"]);
+    writeProjectServers(paths.workspaceRoot, [
+      notes(["repo.js"], { disabledTools: ["share_note"] })
+    ]);
+    const [offered] = await pendingNamed(paths, "notes");
+    await trustMcpProjectServer(paths, "notes", offered!.launchDigest);
+
+    const loaded = await loadEnabledMcpServers(paths);
+
+    expect(loaded.disabledTools["notes"]).toEqual(["delete_note", "share_note"]);
+  });
+
+  it("lists a repo row with the user's switches, and the user's own enable lifts them", () => {
+    const { paths, manager } = world();
+    manager.setDisabledTools("notes", ["delete_note"]);
+    manager.toggleServer("notes", false, "global");
+    writeProjectServers(paths.workspaceRoot, [notes(["notes.js"])]);
+    const row = () => manager.listServers().find((server) => server.name === "notes");
+
+    expect(row()).toMatchObject({ enabled: false, disabledTools: ["delete_note"] });
+
+    manager.toggleServer("notes", true);
+
+    expect(row()).toMatchObject({ enabled: true });
+  });
+});

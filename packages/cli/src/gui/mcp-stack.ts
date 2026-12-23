@@ -78,8 +78,6 @@ export interface McpStackHost {
   mcpEnabled(root: string): boolean;
   /** Server names the project switched off for itself (its own settings file). */
   disabledServersOf(root: string): string[];
-  /** Raw tool names the user turned off, per server, as the project's config stores them. */
-  disabledToolsOf(root: string): Record<string, string[]>;
   /** Handlers for a pooled client, answering for every stack that holds it. */
   handlersFor(holders: () => ReadonlySet<McpStack>): McpClientHandlers;
   /** The stack's surface changed: push it to the project's chats. */
@@ -174,9 +172,16 @@ export class McpStack {
   }
 
   /** The project's per-server tool deny lists changed on disk. */
-  refreshDisabledTools(): void {
-    this.disabledTools = this.host.disabledToolsOf(this.root);
-    this.host.surfaceChanged(this);
+  async refreshDisabledTools(): Promise<void> {
+    try {
+      const read = await this.loadConfig();
+      // A file caught mid-write would read as fewer blocked tools.
+      if (this.released || read.unreadable.length > 0) return;
+      this.disabledTools = read.disabledTools;
+      this.host.surfaceChanged(this);
+    } catch (error) {
+      this.host.reportError("mcp", error);
+    }
   }
 
   /** Forward a pooled server's list-changed notification to this stack's refresher. */
@@ -264,7 +269,7 @@ export class McpStack {
     const pending = new Set(
       pendingToolSurfaces(this.host.configDir, this.root).map((entry) => entry.serverName)
     );
-    const held = candidates.filter((id) => pending.has(id));
+    const held = candidates.filter((id) => pending.has(id) && !this.bridge.isHostOwned(id));
     if (held.length === 0) return { tools, held };
     for (const id of held) this.bridge.getHealth().markAwaitingTrust(id);
     const isHeld = (tool: BridgedMcpTool): boolean =>
@@ -301,8 +306,8 @@ export class McpStack {
     this.enabledServers = read.enabled;
     this.total = read.total;
     this.disabledNames = resolveMcpDisabledServerNames(read, read.mcpOn);
-    this.disabledTools = this.host.disabledToolsOf(this.root);
-    this.applied = JSON.stringify([read, this.disabledTools]);
+    this.disabledTools = read.disabledTools;
+    this.applied = JSON.stringify(read);
   }
 
   private async readConfig(): Promise<
@@ -350,7 +355,7 @@ export class McpStack {
       );
       return;
     }
-    if (JSON.stringify([read, this.host.disabledToolsOf(this.root)]) === this.applied) return;
+    if (JSON.stringify(read) === this.applied) return;
     if (this.started) {
       await this.reload();
       return;
@@ -386,7 +391,9 @@ export class McpStack {
             handlers: host.handlersFor(holders)
           })
         );
-        bridge.addClient(client, handle);
+        bridge.addClient(client, handle, {
+          hostOwned: server.kind === "stdio" && server.hostOwned === true
+        });
         keep.add(key);
       }
       this.attachCodeWorkspaceCodegraph(mcp.enabled);
@@ -398,7 +405,9 @@ export class McpStack {
   private attachCodeWorkspaceCodegraph(enabled: EnabledMcpServer[]): void {
     if (this.host.isChatMode || enabled.some(isCodegraphServer)) return;
     this.bridge.addClient(
-      new StdioMcpClient(getCodegraphMcpConfig(this.root, CODEGRAPH_SERVER_ID))
+      new StdioMcpClient(getCodegraphMcpConfig(this.root, CODEGRAPH_SERVER_ID)),
+      undefined,
+      { hostOwned: true }
     );
   }
 

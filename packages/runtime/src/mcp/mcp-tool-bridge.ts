@@ -77,6 +77,7 @@ export interface BridgedTool {
 export class McpToolBridge {
   private clients = new Map<string, AnyMcpClient>();
   private readonly shared = new Map<string, SharedMcpClientHandle>();
+  private readonly hostOwned = new Set<string>();
   private readonly health: McpServerHealth;
   private onServerUnavailable: ((serverId: string) => void) | null = null;
   /** Open tool calls per server, by conversation (several chats share one MCP stack). */
@@ -130,12 +131,27 @@ export class McpToolBridge {
     this.onServerUnavailable = handler;
   }
 
-  /** `shared`: the client belongs to a pool, which connects and closes it. */
-  addClient(client: AnyMcpClient, shared?: SharedMcpClientHandle): void {
+  /**
+   * `shared`: the client belongs to a pool, which connects and closes it.
+   * `hostOwned`: the server ships with the app, so what it declares is not a
+   * third party's to change and the tool-surface trust does not apply.
+   */
+  addClient(
+    client: AnyMcpClient,
+    shared?: SharedMcpClientHandle,
+    { hostOwned = false }: { hostOwned?: boolean } = {}
+  ): void {
     this.clients.set(client.id, client);
     if (shared) this.shared.set(client.id, shared);
     else this.shared.delete(client.id);
+    if (hostOwned) this.hostOwned.add(client.id);
+    else this.hostOwned.delete(client.id);
     setLiveMcpServerIds(this.clients.keys(), this);
+  }
+
+  /** Whether the tool-surface trust can hold this server's tools back. */
+  isHostOwned(serverId: string): boolean {
+    return this.hostOwned.has(serverId);
   }
 
   private connectClient(
@@ -150,6 +166,7 @@ export class McpToolBridge {
   clearClients(): void {
     this.clients.clear();
     this.shared.clear();
+    this.hostOwned.clear();
     setLiveMcpServerIds([], this);
     this.listedTools.clear();
     this.appResources.clear();
@@ -290,7 +307,8 @@ export class McpToolBridge {
       // byte-stable; the view reaches them through `listedTool`.
       // Tools whose declaration changed since the user relied on the server
       // stay out until they confirm (`mcp-tool-surface-trust.ts`).
-      const withheld = this.toolSurfaceTrust?.check(client.id, tools) ?? new Set<string>();
+      const trust = this.hostOwned.has(client.id) ? null : this.toolSurfaceTrust;
+      const withheld = trust?.check(client.id, tools) ?? new Set<string>();
       for (const tool of tools.filter(
         (listed) => isModelVisibleMcpTool(listed) && !withheld.has(listed.name)
       )) {

@@ -14,6 +14,7 @@ import {
   resolveMcpLaunchCwd,
   sharedMcpSecretVault,
   updateFileAtomic,
+  withGlobalSwitches,
   type McpOAuthConfig,
   type McpSecretVault,
   type McpProbeTarget,
@@ -179,8 +180,11 @@ export class McpServerManager {
       scope === "global"
         ? []
         : this.readProject().servers.map((server) => decorate(server, "project"));
+    const appByName = new Map(global.map((server) => [server.name, server]));
     const byName = new Map<string, McpServerListEntry>();
-    for (const server of [...global, ...foreign, ...project]) byName.set(server.name, server);
+    for (const server of [...global, ...foreign, ...project]) {
+      byName.set(server.name, withGlobalSwitches(server, appByName.get(server.name)));
+    }
     const all = [...byName.values()];
     if (!surface) return all;
     return all.filter(
@@ -318,7 +322,11 @@ export class McpServerManager {
     return { server: result!, scope: requestedScope };
   }
 
-  /** Flip the server's own `enabled` in `scope`'s config; without `scope` the project's entry wins over the app's. */
+  /**
+   * Flip the server's own `enabled` in `scope`'s config; without `scope` the
+   * project's entry wins over the app's. Enabling without a scope flips both:
+   * the app's switch is a floor the project's entry cannot lift.
+   */
   toggleServer(name: string, enabled: boolean, scope?: "global" | "project"): void {
     this.ensureBundledServersSeeded();
     const flip = (cfg: McpConfig): boolean => {
@@ -329,7 +337,11 @@ export class McpServerManager {
     };
     if (scope === "project") this.assertNotReadOnly(name);
     const scopes = scope ? [scope] : (["project", "global"] as const);
-    if (scopes.some((candidate) => this.mutate(candidate, flip))) return;
+    const found =
+      !scope && enabled
+        ? scopes.map((candidate) => this.mutate(candidate, flip)).includes(true)
+        : scopes.some((candidate) => this.mutate(candidate, flip));
+    if (found) return;
     throw new Error(`MCP server not found: ${name}`);
   }
 

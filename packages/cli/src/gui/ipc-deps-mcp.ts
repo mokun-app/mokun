@@ -261,16 +261,16 @@ async function revokeUnreferencedMcpOAuth(
   }
 }
 
-function setMcpDisabledTools(
+async function setMcpDisabledTools(
   ctx: GuiRuntimeContext,
   name: string,
   disabledTools: string[],
   workspaceRoot?: string
-): void {
+): Promise<void> {
   const target = mcpTargetWorkspace(ctx, workspaceRoot);
   ctx.mcpServerManager.forWorkspace(target).setDisabledTools(name, disabledTools);
   // The change may be a global server's: every live project re-reads its lists.
-  ctx.mcpStacks.refreshDisabledTools();
+  await ctx.mcpStacks.refreshDisabledTools();
 }
 
 async function reconnectMcpServer(

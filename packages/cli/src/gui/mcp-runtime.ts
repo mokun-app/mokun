@@ -43,6 +43,8 @@ export type EnabledMcpServer =
       timeoutMs?: number;
       /** Host-declared read-only (a bundled server's `readOnly`). */
       readOnly?: boolean;
+      /** Launched from the app's own binaries, so the tool-surface trust does not apply. */
+      hostOwned?: boolean;
     }
   | {
       kind: "http";
@@ -103,7 +105,8 @@ export async function loadPendingMcpProjectServers(
       const server = result.effective.servers.find(
         (candidate) => candidate.name === entry.serverName
       );
-      if (!server) return [];
+      // A bundled server is never held, so a record parked for one asks nothing.
+      if (!server || isBundledMcpName(server.name)) return [];
       return [
         {
           ...toPendingMcpServerWire({
@@ -167,6 +170,8 @@ export async function loadEnabledMcpServers(
   total: number;
   enabled: EnabledMcpServer[];
   disabled: string[];
+  /** Per server, the raw tool names the user turned off: from the config that decides what starts. */
+  disabledTools: Record<string, string[]>;
   /** Repo servers withheld until the user approves them (`applyProjectTrustGate`). */
   awaitingTrust: string[];
   /** Config files that exist but could not be read (mid-write, invalid JSON): their servers are not in `enabled`. */
@@ -222,7 +227,8 @@ export async function loadEnabledMcpServers(
             // Bundled names always launch the bundled binary, so its declaration holds.
             ...(bundledLaunch && getBundledMcpDefinition(server.name)?.readOnly
               ? { readOnly: true }
-              : {})
+              : {}),
+            ...(bundledLaunch ? { hostOwned: true } : {})
           }
         ];
       }
@@ -246,6 +252,7 @@ export async function loadEnabledMcpServers(
     total: surfaceServers.length,
     enabled,
     disabled: surfaceServers.filter((server) => !server.enabled).map((server) => server.name),
+    disabledTools: collectMcpDisabledToolsByServer(surfaceServers),
     awaitingTrust: (result.pendingServers ?? [])
       .filter((entry) => !entry.reservedName && !entry.replacesGlobal && entry.server.enabled)
       .map((entry) => entry.server.name),

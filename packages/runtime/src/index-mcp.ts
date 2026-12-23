@@ -21,6 +21,7 @@ export {
   workspaceTrustKey,
   summarizeMcpServerCommand,
   toPendingMcpServerWire,
+  withGlobalSwitches,
   type PendingMcpServerWire
 } from "./mcp/project-trust.js";
 export {

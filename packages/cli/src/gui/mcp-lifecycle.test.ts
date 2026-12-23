@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { setupMcpLifecycle } from "./mcp-lifecycle.js";
+import { loadPendingMcpProjectServers } from "./mcp-runtime.js";
 import { persistProjectSettingsFor } from "./provider-bootstrap.js";
 
 /** A client double: records its connects and answers `tools/list` with one tool per server. */
@@ -28,7 +29,8 @@ const fakes = vi.hoisted(() => ({
   /** What every server says its tool does; a change is what the rug-pull guard looks for. */
   description: (server: string) => `Tool of ${server}.`,
   /** Keeps the answer of the next config read back until it resolves. */
-  holdNextRead: null as Promise<void> | null
+  holdNextRead: null as Promise<void> | null,
+  makeClient: null as unknown
 }));
 // The skill mirror writes into Mokun's project state; here it only records what it was asked.
 const mirror = vi.hoisted(() => ({
@@ -36,8 +38,15 @@ const mirror = vi.hoisted(() => ({
   removed: [] as string[],
   changed: false
 }));
+// The workspace's CodeGraph server is built by the stack itself, past `createMcpClient`.
+vi.mock("./codegraph-manager.js", () => ({ ensureCodegraphReady: async () => {} }));
 vi.mock("@mokun/runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@mokun/runtime")>()),
+  StdioMcpClient: class {
+    constructor(config: { id: string }) {
+      return (fakes.makeClient as (server: { name: string }) => object)({ name: config.id });
+    }
+  },
   mirrorMcpServerSkills: async (root: string, servers: Array<{ serverId: string }>) => {
     mirror.calls.push({ root, servers: servers.map((server) => server.serverId).sort() });
     return { mirrored: {}, refused: [], changed: mirror.changed };
@@ -59,41 +68,44 @@ vi.mock("./mcp-runtime.js", async (importOriginal) => ({
     await held;
     return read;
   },
-  createMcpClient: (
-    server: { name: string },
-    options: { handlers?: McpClientHandlers }
-  ): unknown => {
-    let connected = false;
-    const sdk = { getServerCapabilities: () => ({}), sendRootsListChanged: async () => {} };
-    const client = {
-      id: server.name,
-      connects: 0,
-      disconnects: 0,
-      handlers: options.handlers,
-      readOnly: false,
-      get sdkClient() {
-        return connected ? sdk : null;
-      },
-      deadlineMs: () => 1000,
-      connect: async () => {
-        if (fakes.down.has(server.name)) throw new Error("connection refused");
-        if (fakes.unsigned.has(server.name)) {
-          const { OAuthAuthorizationIncompleteError } = await import("@mokun/runtime");
-          throw new OAuthAuthorizationIncompleteError("OAuth authorization timed out after 300s");
-        }
-        connected = true;
-        client.connects += 1;
-      },
-      disconnect: async () => {
-        connected = false;
-        client.disconnects += 1;
-      },
-      listTools: async () => [tool(fakes.description(server.name), "lookup")]
-    };
-    fakes.created.push(client);
-    return client;
-  }
+  createMcpClient: (server: { name: string }, options: { handlers?: McpClientHandlers }): unknown =>
+    (fakes.makeClient as (s: object, o: object) => unknown)(server, options)
 }));
+
+fakes.makeClient = (
+  server: { name: string },
+  options: { handlers?: McpClientHandlers } = {}
+): unknown => {
+  let connected = false;
+  const sdk = { getServerCapabilities: () => ({}), sendRootsListChanged: async () => {} };
+  const client = {
+    id: server.name,
+    connects: 0,
+    disconnects: 0,
+    handlers: options.handlers,
+    readOnly: false,
+    get sdkClient() {
+      return connected ? sdk : null;
+    },
+    deadlineMs: () => 1000,
+    connect: async () => {
+      if (fakes.down.has(server.name)) throw new Error("connection refused");
+      if (fakes.unsigned.has(server.name)) {
+        const { OAuthAuthorizationIncompleteError } = await import("@mokun/runtime");
+        throw new OAuthAuthorizationIncompleteError("OAuth authorization timed out after 300s");
+      }
+      connected = true;
+      client.connects += 1;
+    },
+    disconnect: async () => {
+      connected = false;
+      client.disconnects += 1;
+    },
+    listTools: async () => [tool(fakes.description(server.name), "lookup")]
+  };
+  fakes.created.push(client);
+  return client;
+};
 
 const tool = (description: string, name: string) => ({
   name,
@@ -118,7 +130,7 @@ function fakeScope(workspaceOverride: string | null, workingFolder: string | nul
   };
 }
 
-function setup(options: { mcpEnabled?: boolean } = {}) {
+function setup(options: { mcpEnabled?: boolean; isChatMode?: boolean } = {}) {
   const configDir = makeTempDirSync("mcp-lifecycle-");
   const chatWorkspace = path.join(configDir, "Chat Workspace");
   const projectOf = (name: string) => path.join(configDir, "Chat Projects", "Projects", name);
@@ -136,7 +148,7 @@ function setup(options: { mcpEnabled?: boolean } = {}) {
     },
     applySkillFilter: vi.fn(),
     bumpSkillsVersion: vi.fn(),
-    isChatMode: true,
+    isChatMode: options.isChatMode ?? true,
     configDir,
     workspaceRoot: chatWorkspace,
     settings: { mcpEnabled: options.mcpEnabled ?? true },
@@ -692,5 +704,65 @@ describe("external edits of the MCP config", () => {
 
     await settled(() => expect(toolNames(stack.tools)).toEqual(["mcp_alpha-extra_lookup"]));
     await t.stacks.shutdown();
+  });
+});
+
+describe("servers the app attaches itself", () => {
+  const rewordEvery = () => {
+    let listing = 0;
+    fakes.description = (server) => `Tool of ${server}, listing ${(listing += 1)}.`;
+  };
+
+  it("keeps their tools when a declaration changes, and holds only the user's", async () => {
+    const t = setup({ isChatMode: false });
+    t.addGlobalServer("notes");
+    t.ctx.mcpServerManager.ensureBundledServers();
+    t.ctx.mcpServerManager.toggleServer("wikipedia", true);
+    const stack = await t.stacks.ensure(t.chatWorkspace);
+    const served = () => [...new Set(stack.tools.map((entry) => entry.serverId))].sort();
+    expect(served()).toEqual(["codegraph-workspace", "notes", "wikipedia"]);
+
+    rewordEvery();
+    await stack.reload();
+
+    expect(served()).toEqual(["codegraph-workspace", "wikipedia"]);
+    expect(stack.bridge.getHealth().listUnavailable()).toEqual(["notes"]);
+  });
+
+  it("parks approvals only for servers the pending list offers", async () => {
+    const t = setup({ isChatMode: false });
+    t.addGlobalServer("notes");
+    t.addProjectServer(t.chatWorkspace, "tickets");
+    t.ctx.mcpServerManager.ensureBundledServers();
+    t.ctx.mcpServerManager.toggleServer("wikipedia", true);
+    const stack = await t.stacks.ensure(t.chatWorkspace);
+
+    rewordEvery();
+    await stack.reload();
+
+    const parked = pendingToolSurfaces(t.configDir, t.chatWorkspace).map((e) => e.serverName);
+    const offered = await loadPendingMcpProjectServers({
+      configDir: t.configDir,
+      workspaceRoot: t.chatWorkspace
+    });
+    expect(parked.sort()).toEqual(["notes", "tickets"]);
+    expect(offered.map((entry) => entry.server.name)).toEqual(expect.arrayContaining(parked));
+  });
+});
+
+describe("blocked tools of a shadowed server", () => {
+  it("reach the chat from the config that decides what starts", async () => {
+    const t = setup();
+    t.addGlobalServer("notes");
+    fs.writeFileSync(
+      path.join(t.alpha, ".mcp.json"),
+      JSON.stringify({ mcpServers: { notes: { command: "node", args: ["other.js"] } } })
+    );
+    const stack = await t.stacks.ensure(t.alpha);
+
+    t.ctx.mcpServerManager.forWorkspace(t.alpha).setDisabledTools("notes", ["delete_note"]);
+    await t.stacks.refreshDisabledTools();
+
+    expect(stack.surface().disabledTools).toEqual({ notes: ["delete_note"] });
   });
 });
