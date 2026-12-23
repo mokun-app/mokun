@@ -33,7 +33,8 @@ extension MokunAPIService {
         _ settings: AppSettings,
         replaceAllowedCommands: Bool,
         workspaceRoot: String?,
-        clearOverrides: [SwitchKey]
+        clearOverrides: [SwitchKey],
+        keyOrigin: KeychainService.SettingsOrigin = .userEdit
     ) async throws -> Bool {
         let data = try JSONEncoder().encode(settings)
         guard let dict = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
@@ -47,7 +48,7 @@ extension MokunAPIService {
             // .userEdit: the editor was populated from the Keychain, so a field the
             // user blanked is a deliberate revoke — the only way to remove a key.
             // Stored only once the runtime accepted the change.
-            KeychainService.extractAndStore(from: dict, origin: .userEdit)
+            KeychainService.extractAndStore(from: dict, origin: keyOrigin)
             await MainActor.run { storeSettings(settings, projectRoot: workspaceRoot) }
         }
         return ok
@@ -147,7 +148,11 @@ extension MokunAPIService {
     @discardableResult
     func restoreSettingsToNode() async -> Bool {
         guard let settings = try? await getSettings() else { return false }
-        return (try? await updateSettings(settings)) ?? false
+        // .runtimeSnapshot: nobody edited these. A key field that is empty because the Keychain
+        // could not be read a moment ago must not revoke the stored key.
+        return (try? await updateSettings(
+            settings, replaceAllowedCommands: false, workspaceRoot: nil, clearOverrides: [], keyOrigin: .runtimeSnapshot
+        )) ?? false
     }
 
     func listSkills() async throws -> [SkillState] {
