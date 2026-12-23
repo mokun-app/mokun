@@ -12,7 +12,13 @@ public sealed interface SendResult {
     public data object Sent : SendResult
 
     /** The host said no, or nothing answered ([code] is [UNREACHABLE_CODE] then). */
-    public data class Rejected(val code: String?, val reason: String?, val missing: List<String> = emptyList()) : SendResult
+    public data class Rejected(val code: String?, val reason: String?, val missing: List<String> = emptyList()) : SendResult {
+        /**
+         * The computer did not take the message: nothing answered, or nothing readable. Sending it again under
+         * the same message id is safe, the runtime admits an id once.
+         */
+        public val notTaken: Boolean get() = code == UNREACHABLE_CODE || code == UNREADABLE_CODE
+    }
 
     public companion object {
         public const val UNREACHABLE_CODE: String = "unreachable"
@@ -29,7 +35,16 @@ public sealed interface SendResult {
 
         public const val PIN_CODE: String = "pin_rejected"
 
+        /** Statuses of a gateway or proxy without a runtime to hand the message to: none of them judges it. */
+        private val NOT_REACHED = setOf(
+            ActionReply.HTTP_TOO_MANY,
+            ActionReply.HTTP_BAD_GATEWAY,
+            ActionReply.HTTP_UNAVAILABLE,
+            ActionReply.HTTP_GATEWAY_TIMEOUT,
+        )
+
         private fun answered(reply: ActionReply.Answered): SendResult {
+            if (reply.status in NOT_REACHED) return Rejected(UNREACHABLE_CODE, null)
             val envelope = reply.envelope ?: return Rejected(UNREADABLE_CODE, null)
             if (reply.error != null) return Rejected(null, reply.error?.message)
             if (reply.status != ActionReply.HTTP_OK) return Rejected(null, null)

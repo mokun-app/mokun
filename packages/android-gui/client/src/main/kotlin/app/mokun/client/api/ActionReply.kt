@@ -72,6 +72,8 @@ public sealed interface ActionReply {
         internal const val HTTP_FORBIDDEN = 403
         internal const val HTTP_TOO_MANY = 429
         internal const val HTTP_UNAVAILABLE = 503
+        internal const val HTTP_BAD_GATEWAY = 502
+        internal const val HTTP_GATEWAY_TIMEOUT = 504
         internal val lenient: Json = Json { ignoreUnknownKeys = true; isLenient = true; coerceInputValues = true }
 
         private fun errorOf(element: JsonElement): ActionError? = when (element) {
