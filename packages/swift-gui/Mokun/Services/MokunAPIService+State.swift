@@ -31,10 +31,10 @@ extension MokunAPIService {
             settleOptimisticSwitch()
             stateRevision.adoptFull(rev: rev)
             applySettlingFrame(state)
-        } else {
+        } else if !stateRevision.predates(fullRev: rev) {
+            // Else the socket applied newer patches while this request was in flight.
             stateRevision.adoptFull(rev: rev)
-            currentState = state
-            refreshHistoryIsolationFromCurrentState(force: true)
+            adoptFrame(state)
         }
         // A successful full decode means app and runtime agree again.
         lastStateDecodeError = nil

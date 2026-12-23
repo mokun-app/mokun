@@ -42,6 +42,19 @@ final class StateStreamResyncServiceTests: XCTestCase {
         XCTAssertNil(service.currentState?.streamingText)
     }
 
+    func testASnapshotOlderThanTheAppliedPatchesIsNotPaintedOverThem() {
+        let service = MokunAPIService.shared
+        service.applyFetchedState(state(sessionId: "s1"), resolvingSwitch: false, rev: 10)
+        service.receiveStatePatch(
+            ["generating": true], stamp: StatePatchStamp(rev: 11, baseRev: 10, sessionId: "s1"))
+
+        // The request left before the run started and is answered after its patch.
+        service.applyFetchedState(state(sessionId: "s1"), resolvingSwitch: false, rev: 10)
+
+        XCTAssertEqual(service.currentState?.generating, true)
+        XCTAssertEqual(service.stateRevision.rev, 11)
+    }
+
     private func state(sessionId: String) -> AgentState {
         AgentState(
             messages: [],

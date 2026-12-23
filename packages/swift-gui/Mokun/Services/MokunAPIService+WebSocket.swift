@@ -270,44 +270,48 @@ extension MokunAPIService {
                 self.applySettlingFrame(newState)
                 return
             }
-            let previous = self.currentState
-            if let previous,
-               AgentStateMerge.shouldKeepLocalTranscript(previous: previous, incoming: newState) {
-                // Copy-with: adopt every live field, keep the local transcript.
-                var merged = newState
-                merged.messages = previous.messages
-                merged.transcriptOlderAvailable = AgentStateMerge.transcriptOlderAvailable(
-                    previous: previous,
-                    incoming: newState,
-                    mergedMessageCount: merged.messages.count
-                )
-                self.currentState = merged
-                self.refreshHistoryAfterFullFrame(replacing: previous)
-            } else if let previous, previous.sessionId == newState.sessionId {
-                var merged = newState
-                merged.messages = AgentStateMerge.messagesApplyingFrame(
-                    local: previous.messages,
-                    incoming: newState.messages,
-                    olderAvailable: newState.transcriptOlderAvailable
-                )
-                merged.transcriptOlderAvailable = AgentStateMerge.transcriptOlderAvailable(
-                    previous: previous,
-                    incoming: newState,
-                    mergedMessageCount: merged.messages.count
-                )
-                self.currentState = merged
-                self.refreshHistoryAfterFullFrame(replacing: previous)
-                if !merged.sessionId.isEmpty && !merged.messages.isEmpty {
-                    self.cacheSessionMessages(
-                        sessionId: merged.sessionId, messages: merged.messages)
-                }
-            } else {
-                self.currentState = newState
-                self.refreshHistoryAfterFullFrame(replacing: previous)
-                if !newState.sessionId.isEmpty && !newState.messages.isEmpty {
-                    self.cacheSessionMessages(
-                        sessionId: newState.sessionId, messages: newState.messages)
-                }
+            self.adoptFrame(newState)
+        }
+    }
+
+    /// Take a full frame (socket or HTTP snapshot) as the state, keeping the older pages
+    /// of this chat that lie beyond the frame's window.
+    func adoptFrame(_ newState: AgentState) {
+        let previous = currentState
+        if let previous,
+           AgentStateMerge.shouldKeepLocalTranscript(previous: previous, incoming: newState) {
+            // Copy-with: adopt every live field, keep the local transcript.
+            var merged = newState
+            merged.messages = previous.messages
+            merged.transcriptOlderAvailable = AgentStateMerge.transcriptOlderAvailable(
+                previous: previous,
+                incoming: newState,
+                mergedMessageCount: merged.messages.count
+            )
+            currentState = merged
+            refreshHistoryAfterFullFrame(replacing: previous)
+        } else if let previous, previous.sessionId == newState.sessionId {
+            var merged = newState
+            merged.messages = AgentStateMerge.messagesApplyingFrame(
+                local: previous.messages,
+                incoming: newState.messages,
+                olderAvailable: newState.transcriptOlderAvailable
+            )
+            merged.transcriptOlderAvailable = AgentStateMerge.transcriptOlderAvailable(
+                previous: previous,
+                incoming: newState,
+                mergedMessageCount: merged.messages.count
+            )
+            currentState = merged
+            refreshHistoryAfterFullFrame(replacing: previous)
+            if !merged.sessionId.isEmpty && !merged.messages.isEmpty {
+                cacheSessionMessages(sessionId: merged.sessionId, messages: merged.messages)
+            }
+        } else {
+            currentState = newState
+            refreshHistoryAfterFullFrame(replacing: previous)
+            if !newState.sessionId.isEmpty && !newState.messages.isEmpty {
+                cacheSessionMessages(sessionId: newState.sessionId, messages: newState.messages)
             }
         }
     }
