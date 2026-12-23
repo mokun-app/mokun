@@ -52,7 +52,7 @@ function nextCallId(): string {
 }
 
 function runScanner(scanner: InbandScanner, source: string): InbandExtraction {
-  const { text, restore } = maskQuotedMarkup(source);
+  const { text, restore, restoreCall } = maskQuotedMarkup(source);
   const calls: ProviderToolCall[] = [];
   const malformed: MalformedInbandCall[] = [];
   const textParts: string[] = [];
@@ -69,22 +69,33 @@ function runScanner(scanner: InbandScanner, source: string): InbandExtraction {
     const start = found === -1 ? offset : found;
     offset = start + event.raw.length;
     if (event.type === "malformedCall") {
+      const { defect } = event;
       malformed.push({
-        ...(event.name ? { name: event.name } : {}),
+        ...(event.name ? { name: restore(event.name) } : {}),
         ...(event.rawArguments !== undefined ? { rawArguments: restore(event.rawArguments) } : {}),
         unterminated: event.unterminated,
         raw: restore(event.raw),
-        ...(event.defect ? { defect: event.defect } : {})
+        ...(defect
+          ? {
+              defect: {
+                ...defect,
+                parameter: restore(defect.parameter),
+                ...(defect.raw !== undefined ? { raw: restore(defect.raw) } : {})
+              }
+            }
+          : {})
       });
       continue;
     }
     const id = nextCallId();
     if (event.normalizations) recordInbandCallNotes(id, event.normalizations);
-    calls.push({
-      id,
-      type: "function",
-      function: { name: event.name, arguments: JSON.stringify(event.arguments) }
-    });
+    calls.push(
+      restoreCall({
+        id,
+        type: "function",
+        function: { name: event.name, arguments: JSON.stringify(event.arguments) }
+      })
+    );
   }
   return { calls, malformed, cleaned: restore(textParts.join("").trim()) };
 }

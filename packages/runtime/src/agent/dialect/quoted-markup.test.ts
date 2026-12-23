@@ -148,6 +148,80 @@ function argumentOf(content: string, dialect?: Dialect): unknown {
   return (JSON.parse(calls[0]!.function.arguments) as { content?: unknown }).content;
 }
 
+const FENCED = "# Title\n\n```sh\nnpm i `pkg`\n```\nend";
+const UNCOVERED = (body: string): Array<[string, string]> => {
+  const json = JSON.stringify({ name: "workspace_create", arguments: { content: body } });
+  const param = `<parameter=content>\n${body}\n</parameter>`;
+  const attr = `<parameter name="content">${body}</parameter>`;
+  return [
+    ["prose before parameter", `<function=workspace_create>\nok\n${param}\n</function>`],
+    [
+      "backticked prose before parameter",
+      `<function=workspace_create>\n\`ok\`\n${param}\n</function>`
+    ],
+    [
+      "prose before the element",
+      `<tool_call>\nwrite it\n<function=workspace_create>\n${param}\n</function>\n</tool_call>`
+    ],
+    ["prose inside invoke", `<invoke name="workspace_create">\nwriting\n${attr}</invoke>`],
+    ["backticked prose inside invoke", `<invoke name="workspace_create">\n\`a\`\n${attr}</invoke>`],
+    ["extra invoke attribute", `<invoke name="workspace_create" id="1">\n${attr}</invoke>`],
+    ["prose before the JSON", `<tool_call>\nwrite\n${json}\n</tool_call>`],
+    ["backticked prose before the JSON", `<tool_call>\n\`w\`\n${json}\n</tool_call>`],
+    [
+      "prose before action",
+      `[tools]\nI will\naction: workspace_create\naction_input: ${JSON.stringify({ content: body })}\n[/tools]`
+    ]
+  ];
+};
+const HIDDEN = /[\uE000\uE001\uFDD0-\uFDD2]/;
+
+describe("values a call takes from code", () => {
+  const cases = UNCOVERED(FENCED);
+
+  it.each(cases)("are byte-identical with %s", (_shape, call) => {
+    expect(argumentOf(call)).toBe(FENCED);
+  });
+
+  it.each(cases)("leave no mask character behind with %s", (_shape, call) => {
+    const acc = new StreamAccumulator();
+    acc.inbandTools = [TOOL];
+    acc.content = call;
+    const calls = acc.extractXmlToolCalls();
+    const all = [...calls, ...acc.extractReactTextToolCalls(), ...acc.toolCalls];
+    expect(JSON.stringify([all, acc.content, [...acc.bookedMalformed]])).not.toMatch(HIDDEN);
+  });
+
+  it.each(Object.keys(DIALECTS) as Dialect[])(
+    "are restored by the %s dialect scanner",
+    (dialect) => {
+      for (const [, call] of UNCOVERED(FENCED)) {
+        const acc = new StreamAccumulator();
+        acc.inbandTools = [TOOL];
+        acc.content = call;
+        const calls = acc.extractInbandToolCalls(dialect);
+        expect(JSON.stringify([calls, acc.content, [...acc.bookedMalformed]])).not.toMatch(HIDDEN);
+      }
+    }
+  );
+
+  it("are restored from reasoning", () => {
+    const acc = new StreamAccumulator();
+    const call = UNCOVERED(FENCED).at(-1)![1];
+    acc.append({ choices: [{ index: 0, delta: { reasoning_content: call } }] });
+    const [first] = acc.extractReactTextToolCalls();
+    expect(JSON.parse(first!.function.arguments)).toEqual({ content: FENCED });
+  });
+
+  it.each(["see </tool_call> here\n```sh\nls\n```\n```\nopen"])(
+    "survive a wrapper closer inside the value",
+    (body) => {
+      const call = `<tool_call>\n<function=workspace_create>\n<parameter=content>\n${body}\n</parameter>\n</function>\n</tool_call>`;
+      expect(argumentOf(call)).toBe(body);
+    }
+  );
+});
+
 describe("code inside a bare call's arguments", () => {
   it.each(Object.keys(DIALECTS) as Dialect[])("stays intact in the %s dialect", (dialect) => {
     const call = getDialectDefinition(dialect).renderToolCall(

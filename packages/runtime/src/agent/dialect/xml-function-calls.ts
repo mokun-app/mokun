@@ -55,11 +55,13 @@ export function extractXmlFunctionCalls(
     if (mode === "orphan" && !/<parameter=/i.test(body)) continue;
     const args = normalizeXmlParameterRecord(parseXmlParameterBody(body));
     if (mode === "orphan" && Object.keys(args).length === 0) continue;
-    calls.push({
-      id: `call_xml_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
-      type: "function",
-      function: { name, arguments: JSON.stringify(args) }
-    });
+    calls.push(
+      quoted.restoreCall({
+        id: `call_xml_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
+        type: "function",
+        function: { name, arguments: JSON.stringify(args) }
+      })
+    );
     cleaned = cleaned.replace(match[0], "").trim();
   }
   return { calls, cleaned: quoted.restore(cleaned) };

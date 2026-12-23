@@ -154,6 +154,20 @@ describe("final-turn gate pipeline", () => {
     expect(text).not.toMatch(/XML|registered tool mechanism/);
   });
 
+  it("xml-remnant asks again for a call left in a fence after prose", () => {
+    const call = '<tool_call>{"name":"workspace_read","arguments":{"path":"a.ts"}}</tool_call>';
+    const fence = `\`\`\`xml\n${call}\n\`\`\``;
+    const fired = runPipeline(input({ trimmed: `I will read the file.\n${fence}` }));
+    expect(fired?.gateId).toBe("xml-remnant");
+    for (const answer of [
+      `The format is:\n${fence}\nNothing runs.`,
+      'The config is:\n```toml\n[tools]\nnode = "22"\n```',
+      "Use it like this:\n```ts\nconst a: Array<Function> = [];\n```"
+    ]) {
+      expect(runPipeline(input({ trimmed: answer }))?.gateId).not.toBe("xml-remnant");
+    }
+  });
+
   it("xml-remnant ignores tool-call markup quoted in fenced or inline code (both regimes)", () => {
     const documented = [
       "The parser now accepts Qwen-style calls. Example input:",

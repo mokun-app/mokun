@@ -18,7 +18,7 @@ import type { CallBlock } from "../dialect/dialect-types.js";
 const REACT_BLOCK_RE = /\[tools\]\s*([\s\S]*?)\s*\[\/tools\]/gi;
 const REACT_OPEN_RE = /\[tools\]/i;
 export const REACT_CALL_BLOCK: CallBlock = {
-  open: "\\[tools\\](?=\\s*(?:---|action\\s*:))",
+  open: "\\[tools\\](?=[^`~]*?(?:---|action\\s*:))",
   close: "\\[/tools\\]"
 };
 

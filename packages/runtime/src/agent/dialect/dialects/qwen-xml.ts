@@ -218,9 +218,10 @@ export const qwenXmlDialect: DialectDefinition = {
     closers: ["</parameter>", "</function>", CLOSE],
     openers: [/<tool_call>/, /<function=[^>\s]+\s*>/, /<parameter=[^>\n]+?\s*>/],
     blocks: [
-      { open: `${OPEN}(?=\\s*<function=)`, close: CLOSE },
+      // A value that mentions `</tool_call>` does not end the block.
+      { open: `${OPEN}(?=[^\`~]*?<function=)`, close: `</function>\\s*${CLOSE}` },
       // Also read without the wrapper (`xml-function-calls.ts`).
-      { open: "<function=[^>\\n]+>(?=\\s*<)", close: "</function>" }
+      { open: "<function=[^>\\n]+>(?=[^`~]*?<parameter[=\\s])", close: "</function>" }
     ]
   },
   syntaxPrompt: SYNTAX_PROMPT,

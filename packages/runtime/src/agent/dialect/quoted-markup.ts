@@ -2,7 +2,11 @@
  * The one reader of "this span of model text is quoted": fenced code and inline
  * code. Markup inside such a span is an example the model is showing, so every
  * pass that parses, detects or strips tool-call or channel markup runs on the
- * masked text and restores the spans byte for byte.
+ * masked text and restores every string it takes from it.
+ *
+ * The mask swaps only the characters that can open markup, one for one. Quotes,
+ * braces, backslashes and line breaks stay, so a call whose arguments were taken
+ * for a quotation still parses to the same values once restored.
  *
  * Call blocks written outside code are opaque: a fence or backtick inside a
  * call's arguments quotes nothing. Their extents come from the owners of each
@@ -12,6 +16,7 @@
  * turn's action, wrapped by the model, and is read as the calls.
  */
 
+import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { closesFence, parseFence, type FenceLine } from "../../utils/markdown-plain-text.js";
 import { REACT_CALL_BLOCK } from "../formatters/react-text-tool-markup.js";
 import { allCallBlocks } from "./dialect-registry.js";
@@ -34,6 +39,8 @@ const CHANNEL_TOKEN_RE = /<\|channel\|?>|<channel\|>/i;
 interface Span {
   start: number;
   end: number;
+  /** A fence whose body is calls and nothing else. */
+  callsOnly?: boolean;
 }
 
 function lineEnd(text: string, from: number): number {
@@ -114,9 +121,9 @@ function codeSpanAt(text: string, at: number, run: string): Span | "action" | un
   const openerEnd = lineEnd(text, at);
   const fence = opensLine ? parseFence(text.slice(at, openerEnd)) : undefined;
   if (fence) {
-    const wholeMessage = text.search(/\S/) >= lineStart;
-    if (wholeMessage && holdsOnlyCalls(text, openerEnd + 1, fence)) return "action";
-    return { start: lineStart, end: fenceEnd(text, openerEnd, fence) };
+    const callsOnly = holdsOnlyCalls(text, openerEnd + 1, fence);
+    if (callsOnly && text.search(/\S/) >= lineStart) return "action";
+    return { start: lineStart, end: fenceEnd(text, openerEnd, fence), callsOnly };
   }
   if (run[0] !== "`") return undefined;
   const end = inlineEnd(text, at, run);
@@ -144,37 +151,58 @@ function quotedSpans(text: string): Span[] {
   return spans;
 }
 
-const PLACEHOLDER_RE = /\uE000(\d+)\uE001/g;
-let placeholders = 0;
+/** Noncharacters stand in for the characters every markup marker starts with. */
+const HIDDEN: Readonly<Record<string, string>> = { "<": "\uFDD0", "[": "\uFDD1", "｜": "\uFDD2" };
+const SHOWN: Readonly<Record<string, string>> = { "\uFDD0": "<", "\uFDD1": "[", "\uFDD2": "｜" };
+const MARKUP_CHAR_RE = /<|\[(?=\/?tools\]|TOOL_CALLS\])|｜(?=DSML)/g;
+const HIDDEN_CHAR_RE = /[\uFDD0-\uFDD2]/g;
 
 export interface QuotedMask {
-  /** The text with each quoted span replaced by a placeholder no markup pattern matches. */
+  /** The text with no markup marker left inside its quoted spans. */
   text: string;
-  /** Puts the spans back into any text derived from the masked one. */
+  /** Puts the hidden characters back into any string derived from the masked text. */
   restore(derived: string): string;
+  /** `restore` for the name and the serialized arguments, at any depth, of a call. */
+  restoreCall(call: ProviderToolCall): ProviderToolCall;
 }
 
+function restore(derived: string): string {
+  return derived.replace(HIDDEN_CHAR_RE, (hidden) => SHOWN[hidden]!);
+}
+
+function restoreCall(call: ProviderToolCall): ProviderToolCall {
+  const { name, arguments: serialized } = call.function;
+  return { ...call, function: { name: restore(name), arguments: restore(serialized) } };
+}
+
+/** A mask of an already masked text: the outer mask restores, this one must not. */
+const UNCHANGED = {
+  restore: (derived: string) => derived,
+  restoreCall: (call: ProviderToolCall) => call
+};
+
 export function maskQuotedMarkup(text: string): QuotedMask {
+  if (text.search(HIDDEN_CHAR_RE) !== -1) return { text, ...UNCHANGED };
   const spans = text.includes("`") || text.includes("~~~") ? quotedSpans(text) : [];
-  if (spans.length === 0) return { text, restore: (derived) => derived };
-  const originals = new Map<string, string>();
   let masked = "";
   let cursor = 0;
   for (const span of spans) {
-    const id = String((placeholders += 1));
-    originals.set(id, text.slice(span.start, span.end));
-    masked += `${text.slice(cursor, span.start)}\uE000${id}\uE001`;
+    const quoted = text.slice(span.start, span.end);
+    masked +=
+      text.slice(cursor, span.start) + quoted.replace(MARKUP_CHAR_RE, (char) => HIDDEN[char]!);
     cursor = span.end;
   }
-  return {
-    text: masked + text.slice(cursor),
-    restore: (derived) =>
-      derived.replace(PLACEHOLDER_RE, (found, id: string) => originals.get(id) ?? found)
-  };
+  return { text: masked + text.slice(cursor), restore, restoreCall };
 }
 
 /** `transform` applied to what `text` says outside quoted code. */
 export function outsideQuotes(text: string, transform: (own: string) => string): string {
   const quoted = maskQuotedMarkup(text);
   return quoted.restore(transform(quoted.text));
+}
+
+/** Whether the last block of `text` is a quoted fence that holds only calls. */
+export function endsInFencedCall(text: string): boolean {
+  const last = quotedSpans(text).at(-1);
+  return last?.callsOnly === true && text.trimEnd().length <= last.end;
 }

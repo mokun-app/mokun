@@ -481,15 +481,14 @@ export class StreamAccumulator {
       this.content = quoted.restore(cleaned);
     }
     if (calls.length === 0 && this.reasoningContent) {
-      const fromReasoning = extractReactTextToolCallsFromText(
-        maskQuotedMarkup(this.reasoningContent).text
-      );
+      const reasoning = maskQuotedMarkup(this.reasoningContent);
+      const fromReasoning = extractReactTextToolCallsFromText(reasoning.text);
       if (fromReasoning.calls.length > 0) {
         this.replaceReasoning("");
-        return fromReasoning.calls;
+        return fromReasoning.calls.map(reasoning.restoreCall);
       }
     }
-    return calls;
+    return calls.map(quoted.restoreCall);
   }
 
   /**

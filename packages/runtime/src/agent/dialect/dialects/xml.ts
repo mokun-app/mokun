@@ -134,9 +134,12 @@ export const xmlDialect: DialectDefinition = {
       /<parameter\s+name\s*=\s*["'][^"'\n]+["']\s*>/
     ],
     blocks: [
-      { open: "<invoke\\s+name\\s*=\\s*[\"'][^\"'\\n]+[\"']\\s*>(?=\\s*<)", close: CLOSE },
+      {
+        open: "<invoke\\s+name\\s*=\\s*[\"'][^\"'\\n]+[\"'][^>\\n]*>(?=[^`~]*?<(?:parameter\\b|/invoke>))",
+        close: CLOSE
+      },
       // Templates that wrap the element in the Hermes tag.
-      { open: "<tool_call>(?=\\s*<invoke\\b)", close: "</tool_call>" }
+      { open: "<tool_call>(?=[^`~]*?<invoke\\b)", close: "</tool_call>" }
     ]
   },
   syntaxPrompt: SYNTAX_PROMPT,

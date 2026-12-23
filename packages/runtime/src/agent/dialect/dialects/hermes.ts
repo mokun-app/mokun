@@ -125,7 +125,7 @@ export const hermesDialect: DialectDefinition = {
     openers: [/<tool_call>/],
     blocks: [
       // The parser also accepts the JSON body inside a fence.
-      { open: `${OPEN}(?=\\s*(?:\`{3}[\\w-]*\\s*)?\\{)`, close: CLOSE },
+      { open: `${OPEN}(?=[^\`~{]*(?:\`{3}[\\w-]*\\s*)?\\{\\s*")`, close: CLOSE },
       // The alias some local templates emit for the same payload.
       { open: "<functioncall>(?=\\s*\\{)", close: "</functioncall>" }
     ]

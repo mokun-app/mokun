@@ -13,6 +13,7 @@ import { latinEquivalentLength } from "../../utils/text-segmentation.js";
 import { stripQuotedText } from "../assistant-self-intent.js";
 import { isSubstantialAssistantAnswer } from "./empty-turn-policy.js";
 import { hasForeignToolCallMarkup } from "../dialect/foreign-markup.js";
+import { endsInFencedCall } from "../dialect/quoted-markup.js";
 import type { SubmitWebIntent } from "../task-harness-types.js";
 import type { DeliverableFamily } from "../task-harness-deliverable-view.js";
 import type { PreferredEditFormat } from "../edit-guidance.js";
@@ -27,10 +28,13 @@ import { classifyChatTurnUserIntent, type ChatTurnUserIntent } from "./answer-co
  * quoted strings and inline code are stripped first (assistant-self-intent
  * plane): a code-mode answer that documents a `<tool_call>` sample is an
  * answer, not a malformed call — discarding it lost the deliverable.
+ *
+ * One quoted shape counts: a fence of nothing but calls as the last block. It
+ * did not run, and the turn ends waiting for its result.
  */
 export function hasAssistantXmlToolCallRemnant(text: string): boolean {
   const own = stripQuotedText(text).replace(/`[^`\n]*`/g, " ");
-  return hasForeignToolCallMarkup(own);
+  return hasForeignToolCallMarkup(own) || endsInFencedCall(text);
 }
 
 export interface FinalTurnGateInput {
