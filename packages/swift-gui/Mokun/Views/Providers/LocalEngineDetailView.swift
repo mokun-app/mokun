@@ -11,12 +11,22 @@ struct LocalEngineDetailView: View {
 
     @Environment(MokunAPIService.self) private var apiService
     @State private var findsModels = false
+    /// The model whose settings are open.
+    @State private var customizing: String?
 
     private var status: LocalEngineStatus? { apiService.chromeState?.localEngine }
     private var models: [LocalModel] { local.library?.models ?? [] }
     private var downloads: [LocalDownload] { status?.downloads ?? [] }
 
     var body: some View {
+        if let customizing {
+            LocalModelSetupPage(id: customizing, vm: vm, local: local) { self.customizing = $0 }.id(customizing)
+        } else {
+            overview
+        }
+    }
+
+    private var overview: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: SettingsMetrics.sectionSpacing) {
                 header
@@ -28,6 +38,7 @@ struct LocalEngineDetailView: View {
                 } else {
                     modelsSection
                     LocalModelsFolderSection(vm: vm, local: local)
+                    LocalEngineExpertSettings(vm: vm, local: local)
                 }
             }
             .frame(maxWidth: SettingsMetrics.pageMaxWidth, alignment: .leading)
@@ -91,7 +102,7 @@ struct LocalEngineDetailView: View {
             if !models.isEmpty {
                 ForEach(downloads) { LocalDownloadRow(download: $0, local: local) }
             }
-            ForEach(models) { LocalModelSettingsRow(model: $0, vm: vm, local: local) }
+            ForEach(models) { model in LocalModelSettingsRow(model: model, vm: vm, local: local) { customizing = model.id } }
             if models.isEmpty {
                 SettingsRow(title: String(localized: "Search Hugging Face")) { findButton }
             }
@@ -166,6 +177,7 @@ private struct LocalModelSettingsRow: View {
     let model: LocalModel
     let vm: ProvidersViewModel
     let local: LocalModelsViewModel
+    let onCustomize: () -> Void
 
     @Environment(MokunAPIService.self) private var apiService
     @State private var turnOffAsk: ProviderTurnOffAsk?
@@ -184,18 +196,19 @@ private struct LocalModelSettingsRow: View {
                 .popover(item: $turnOffAsk, arrowEdge: .bottom) { ask in
                     ProviderTurnOffPopover(ask: ask, onKeep: { turnOffAsk = nil }, onConfirm: { confirmTurnOff(ask) })
                 }
-            SettingsRowText(title: model.name, detail: LocalModelText.facts(model))
+            SettingsRowText(title: model.name, detail: LocalModelText.facts(model, isCustomized: vm.settings?.localEngine?.models?[model.id]?.isAutomatic == false))
             Spacer(minLength: 8)
             if model.fit == .tooLarge { LocalModelFitLabel(fit: .tooLarge) }
             if vm.isLiveModel(model.id) {
                 Text("In chat").font(MokunType.chrome(MokunType.caption, weight: .semibold)).foregroundStyle(MokunTheme.accent)
             }
-            if model.source == .own {
-                MokunToolbarMenu(help: "More") {
+            MokunToolbarMenu(help: "More") {
+                Button(action: onCustomize) { Label("Customize…", systemImage: "slider.horizontal.3") }
+                if model.source == .own {
                     Button(role: .destructive) { asksToDelete = true } label: { Label("Delete…", systemImage: "trash") }
                 }
-                .accessibilityLabel(Text("More for \(model.name)", comment: "Menu of a local model"))
             }
+            .accessibilityLabel(Text("More for \(model.name)", comment: "Menu of a local model"))
         }
         .frame(minHeight: MokunControlSize.row)
         .accessibilityElement(children: .contain)

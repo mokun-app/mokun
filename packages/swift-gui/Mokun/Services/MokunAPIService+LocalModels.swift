@@ -14,6 +14,8 @@ protocol LocalModelsServing: AnyObject {
     func downloadLocalModel(repo: String, version: String) async throws
     func actOnLocalModel(_ action: LocalModelAction, id: String) async throws
     func unloadLocalModel() async throws
+    func localModelSetup(_ id: String, choices: LocalModelChoices?, downloadBytes: Double?) async throws -> LocalModelSetup
+    func customizeLocalModel(_ id: String, choices: LocalModelChoices) async throws
 }
 
 /// The calls that name one model or download.
@@ -54,6 +56,21 @@ extension MokunAPIService: LocalModelsServing {
 
     func unloadLocalModel() async throws {
         try await localModels("unloadLocalModel")
+    }
+
+    func localModelSetup(_ id: String, choices: LocalModelChoices?, downloadBytes: Double?) async throws -> LocalModelSetup {
+        var params: [String: Any] = ["id": id]
+        if let choices { params["choices"] = try wire(choices) }
+        if let downloadBytes { params["downloadBytes"] = downloadBytes }
+        return try await localModels("getLocalModelSetup", params, answer: "setup")
+    }
+
+    func customizeLocalModel(_ id: String, choices: LocalModelChoices) async throws {
+        try await localModels("customizeLocalModel", ["id": id, "choices": wire(choices)])
+    }
+
+    private func wire(_ choices: LocalModelChoices) throws -> Any {
+        try JSONSerialization.jsonObject(with: JSONEncoder().encode(choices))
     }
 
     @discardableResult

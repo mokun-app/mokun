@@ -103,6 +103,19 @@ extension ProvidersViewModel {
         await changeLocalEngine(apiService) { $0.useOtherAppsModels = on }
     }
 
+    /// The program that runs local models; nil is the one Mokun brings along.
+    func setLocalEngineFile(_ url: URL?, apiService: MokunAPIService) async {
+        await changeLocalEngine(apiService) { $0.engineFile = url?.path }
+    }
+
+    /// The runtime saved these choices itself; the settings on screen follow, so a later save keeps them.
+    func noteCustomized(_ id: String, _ choices: LocalModelChoices) {
+        var engine = settings?.localEngine ?? LocalEngineChoices()
+        engine.models = (engine.models ?? [:]).merging([id: choices]) { $1 }
+        if choices.isAutomatic { engine.models?[id] = nil }
+        settings?.localEngine = engine
+    }
+
     private func changeLocalEngine(_ apiService: MokunAPIService, _ change: (inout LocalEngineChoices) -> Void) async {
         guard settings != nil else { return }
         var choices = settings?.localEngine ?? LocalEngineChoices()

@@ -109,6 +109,29 @@ final class LocalModelsSnapshotTests: XCTestCase {
         try await render("find-too-large", size: FindModelsSheet.size) { FindModelsSheet(local: model, model: find) {} }
     }
 
+    func testCustomize() async throws {
+        let local = try await local(try Fixtures.status(), try Fixtures.library())
+        let versions = [("Q4_K_M", 4, 30, "fits"), ("Q6_K", 6, 45, "fits"), ("Q8_0", 8, 54, "tight")]
+            .map { Fixtures.version($0.0, bits: $0.1, bytes: $0.2 * 1_000_000_000, fit: $0.3) }
+        let cases: [(String, LocalModelSetup, LocalModelChoices?, Bool)] = [
+            ("automatic", try Fixtures.setup(), nil, false),
+            ("too-much", try Fixtures.setup(conversationMiB: 14_336, tableMiB: 20_900), LocalModelChoices(contextTokens: 262_144, tableOnDisk: false), false),
+            ("expert", try Fixtures.setup(refused: "--port"), LocalModelChoices(startOptions: "--port 9000"), true)
+        ]
+        for (name, setup, choices, showsExpert) in cases {
+            let fake = LocalModelsFake()
+            fake.setup = setup
+            fake.measured = try Fixtures.repository("acme/Heron", versions: versions)
+            let model = LocalModelSetupViewModel(id: setup.id)
+            model.open(fake)
+            await model.waitUntilIdle()
+            if let choices { model.choices = choices }
+            try await render("customize-\(name)", size: CGSize(width: 600, height: showsExpert ? 980 : 640)) {
+                LocalModelSetupPage(id: setup.id, vm: ProvidersViewModel(), local: local, model: model, showsExpert: showsExpert) { _ in }
+            }
+        }
+    }
+
     func testProviderPage() async throws {
         let size = CGSize(width: 600, height: 640)
         let apps = #"[{"source":"lmstudio","models":4}]"#

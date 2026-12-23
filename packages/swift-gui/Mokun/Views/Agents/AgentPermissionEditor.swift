@@ -88,27 +88,14 @@ struct AgentGrantChangeBar: View {
     var body: some View {
         let diff = model.grantDiff
         if !diff.isEmpty {
-            HStack(spacing: 12) {
-                Text(text(diff))
-                    .font(MokunType.chrome(MokunType.bodySmall, weight: .medium))
-                    .foregroundStyle(MokunTheme.ink)
-                Spacer(minLength: 8)
+            MokunChangeBar(text: text(diff)) {
                 Button("Revert") { model.revertGrants() }
                     .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(
-                RoundedRectangle(cornerRadius: MokunRadius.card, style: .continuous)
-                    .fill(MokunTheme.panelBackground)
-                    .overlay(RoundedRectangle(cornerRadius: MokunRadius.card, style: .continuous).stroke(MokunTheme.borderSoft, lineWidth: 1))
-                    .mokunElevation(.float)
-            )
             .padding(.horizontal, 28)
             .padding(.bottom, 16)
             .frame(maxWidth: 1100)
             .frame(maxWidth: .infinity)
-            .accessibilityElement(children: .contain)
         }
     }
 

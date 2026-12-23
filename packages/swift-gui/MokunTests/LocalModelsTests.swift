@@ -55,6 +55,16 @@ enum LocalModelFixtures {
         return #"{"version":"\#(label)","quant":"\#(label)","bits":\#(bits),"main":\#(main),"downloadBytes":\#(bytes),"installed":false\#(measured)}"#
     }
 
+    static func setup(choices: String = "{}", conversationMiB: Int = 7_168, tableMiB: Int = 0, refused: String? = nil) throws -> LocalModelSetup {
+        try decode("""
+        {"id":"acme/Heron:Q6_K","name":"Heron 35B","repo":"acme/Heron","version":"Q6_K","source":"own","choices":\(choices),
+         "contextTokens":131072,"shortestTokens":32768,"trainedTokens":262144,
+         "automatic":{"contextTokens":131072,"idleMinutes":30,"tableOnDisk":true},
+         "need":{"fit":"fits","budgetMiB":53000,"modelMiB":31744,"tableMiB":\(tableMiB),"conversationMiB":\(conversationMiB),"longestTokens":262144},
+         "wordTable":{"sizeMiB":20900,"onDisk":\(tableMiB == 0)},"layers":48,"images":true\(refused.map { #","refusedOption":"\#($0)""# } ?? "")}
+        """)
+    }
+
     static func repository(_ repo: String, versions: [String], recommended: String? = nil, gated: Bool = false) throws -> LocalRepository {
         try decode("""
         {"repo":"\(repo)","name":"Heron 35B","packer":"acme","gated":\(gated),"images":true,"trainedTokens":262144,
@@ -70,6 +80,8 @@ final class LocalModelsFake: LocalModelsServing {
     var quick: LocalRepository?
     var measured: LocalRepository?
     var refusal: LocalModelsRefusal?
+    var setup: LocalModelSetup?
+    private(set) var customized: LocalModelChoices?
     private(set) var calls: [String] = []
 
     private func called(_ name: String) throws {
@@ -95,6 +107,15 @@ final class LocalModelsFake: LocalModelsServing {
     func downloadLocalModel(repo: String, version: String) async throws { try called("download \(repo):\(version)") }
     func actOnLocalModel(_ action: LocalModelAction, id: String) async throws { try called("\(action.rawValue) \(id)") }
     func unloadLocalModel() async throws { try called("unload") }
+    func localModelSetup(_ id: String, choices: LocalModelChoices?, downloadBytes: Double?) async throws -> LocalModelSetup {
+        try called("setup \(id)\(downloadBytes.map { " \(Int($0))" } ?? "")")
+        guard let setup else { throw LocalModelsRefusal.notFound }
+        return setup
+    }
+    func customizeLocalModel(_ id: String, choices: LocalModelChoices) async throws {
+        try called("customize \(id)")
+        customized = choices
+    }
 }
 
 @MainActor

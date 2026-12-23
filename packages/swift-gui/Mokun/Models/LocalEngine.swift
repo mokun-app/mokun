@@ -108,10 +108,6 @@ struct LocalEngineStatus: Codable, Hashable {
 
 /// `AppSettings.localEngine`: what the user chose for Mokun's own engine; everything absent is automatic.
 struct LocalEngineChoices: Codable, Hashable {
-    struct Model: Codable, Hashable {
-        var contextTokens: Int?
-    }
-
     /// The engine's id among the providers.
     static let providerId = "mokun"
     /// Its name there: the app's own.
@@ -121,8 +117,76 @@ struct LocalEngineChoices: Codable, Hashable {
     var modelsDir: String?
     /// Also offer the models other apps on this Mac already downloaded.
     var useOtherAppsModels: Bool?
+    /// A `llama-server` of the user's own instead of the bundled one.
+    var engineFile: String?
     /// Per model id.
-    var models: [String: Model]?
+    var models: [String: LocalModelChoices]?
+}
+
+/// What the user chose for one model; what is absent is automatic.
+struct LocalModelChoices: Codable, Hashable {
+    /// Conversation length.
+    var contextTokens: Int?
+    /// The word table is read from the disk instead of being kept in memory.
+    var tableOnDisk: Bool?
+    /// Unused this long, the model leaves the memory; 0 = it stays.
+    var idleMinutes: Double?
+    var temperature: Double?
+    /// Layers on the graphics chip.
+    var gpuLayers: Int?
+    /// Bits per number of the conversation's memory, 8 or 16.
+    var cacheBits: Int?
+    /// False leaves out the part that sees images.
+    var images: Bool?
+    var startOptions: String?
+
+    var isAutomatic: Bool { self == LocalModelChoices() }
+}
+
+/// A model being customized: what the choices come to on this Mac.
+struct LocalModelSetup: Codable, Hashable {
+    struct Automatic: Codable, Hashable {
+        let contextTokens: Int
+        let idleMinutes: Double
+        let tableOnDisk: Bool
+    }
+
+    struct Need: Codable, Hashable {
+        let fit: LocalModelFit
+        /// What a model may take here.
+        let budgetMiB: Double
+        let modelMiB: Double
+        /// The word table where it is kept in memory.
+        let tableMiB: Double
+        let conversationMiB: Double
+
+        var totalMiB: Double { modelMiB + tableMiB + conversationMiB }
+        /// More than a model may take here.
+        var overMiB: Double { max(0, totalMiB - budgetMiB) }
+    }
+
+    struct WordTable: Codable, Hashable {
+        let sizeMiB: Double
+        let onDisk: Bool
+    }
+
+    let id: String
+    let name: String
+    let repo: String
+    let version: String
+    /// The choices this answer is about.
+    let choices: LocalModelChoices
+    let contextTokens: Int
+    let shortestTokens: Int
+    let trainedTokens: Int
+    let automatic: Automatic
+    /// nil when the engine cannot tell.
+    let need: Need?
+    let wordTable: WordTable?
+    let layers: Int?
+    let images: Bool
+    /// The first typed start option that is not allowed.
+    let refusedOption: String?
 }
 
 /// Where a model's files come from.
@@ -167,8 +231,15 @@ struct LocalLibrary: Codable, Hashable {
         let models: Int
     }
 
+    struct EngineFile: Codable, Hashable {
+        let path: String
+        let found: Bool
+    }
+
     let available: Bool
     let computer: Computer
+    /// The user's own engine; nil while the bundled one is used.
+    let engine: EngineFile?
     let folder: Folder
     let otherApps: [OtherApp]
     let models: [LocalModel]
@@ -219,6 +290,6 @@ struct LocalRepository: Codable, Hashable {
 /// Why a local-model call was refused.
 enum LocalModelsRefusal: String, LenientWireWord, Error {
     case notFound = "not-found"
-    case gated, busy, unreachable, unavailable
+    case gated, busy, unreachable, unavailable, refused
     static let fallback = LocalModelsRefusal.unreachable
 }

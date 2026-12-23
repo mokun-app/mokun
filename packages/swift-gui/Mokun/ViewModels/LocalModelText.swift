@@ -135,6 +135,7 @@ enum LocalModelText {
         case .busy: return String(localized: "Hugging Face is busy. Try again in a few minutes.")
         case .unreachable: return String(localized: "Hugging Face cannot be reached.")
         case .unavailable: return String(localized: "Mokun's own engine is not part of this build.")
+        case .refused: return String(localized: "One of the extra start options is not allowed.")
         }
     }
 
@@ -163,9 +164,10 @@ enum LocalModelText {
         return String(localized: "\(app.models) in \(source)'s folder, no second copy", comment: "Models of another app: their number, the app's name")
     }
 
-    /// "Q6 · 52 GB · 131k context · LM Studio"
-    static func facts(_ model: LocalModel) -> String {
-        [step(bits: model.bits) ?? model.quant, disk(model.sizeBytes), context(model.contextTokens), source(model.source)]
+    /// "Q6 · 52 GB · 131k context · LM Studio · Customized"
+    static func facts(_ model: LocalModel, isCustomized: Bool = false) -> String {
+        let customized = isCustomized ? String(localized: "Customized", comment: "Local model: the user changed its automatic settings") : nil
+        return [step(bits: model.bits) ?? model.quant, disk(model.sizeBytes), context(model.contextTokens), source(model.source), customized]
             .compactMap { $0 }.joined(separator: " · ")
     }
 
