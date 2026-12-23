@@ -208,6 +208,10 @@
           auf Ihrem Rechner auch selbst. Tragen Sie die Adresse eines entfernten Rechners ein, gehen
           die Daten dorthin.
         </p>
+        <p>
+          Der Anbieter „Mokun“ führt ein Modell auf Ihrem Rechner aus, mit dem Programm llama.cpp,
+          das der App beiliegt. Ihre Nachrichten und Dateien verlassen den Rechner dafür nicht.
+        </p>
 
         <h3>4.2 Modellkataloge</h3>
         <p>
@@ -216,6 +220,14 @@
           <code>models.dev</code> (bei Cloud-Anbietern) und fragt bei einem unbekannten Modellnamen
           die <code>huggingface.co</code>-Schnittstelle nach dem Namen. Dabei erfahren die Betreiber
           Ihre IP-Adresse und im zweiten Fall den Modellnamen, nicht den Inhalt Ihrer Chats.
+        </p>
+        <p>
+          Für Modelle, die auf Ihrem Rechner laufen, fragt Mokun <code>huggingface.co</code>, wenn
+          es bei der Einrichtung ein Modell vorschlägt, wenn Sie die Modellsuche öffnen und um Namen
+          und Logo der Hersteller angezeigter Modelle zu laden. Hugging Face erfährt Ihre
+          IP-Adresse, was Sie in diese Suche eingeben und nach welchen Modellen gefragt wird.
+          Speichergröße und Grafikchip Ihres Rechners werden auf Ihrem Rechner verglichen und nicht
+          übermittelt.
         </p>
 
         <h3>4.3 Websuche und Webseiten</h3>
@@ -260,6 +272,11 @@
 
         <h3>4.7 Downloads von Komponenten</h3>
         <ul>
+          <li>
+            Modelle, die auf Ihrem Rechner laufen: nur wenn Sie den Download starten, von
+            <code>huggingface.co</code> und den Servern, auf die es verweist, geprüft gegen die dort
+            veröffentlichte Prüfsumme.
+          </li>
           <li>
             Office-Paket (LibreOffice) für die Darstellung und Umwandlung von Office-Dateien: nur
             wenn Sie zustimmen, nachdem die App die Größe gezeigt hat, von

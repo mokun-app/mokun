@@ -325,10 +325,11 @@ Supply-chain guardrails: see [Verification Harness](Verification-Harness.md#supp
 
 ## Providers
 
-Settings → **Providers**. Mokun supports 27 provider types:
+Settings → **Providers**. Mokun supports 28 provider types:
 
 | Provider             | Type  | Notes                                                                                                                      |
 | -------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------- |
+| Mokun                | Local | Runs models itself with the bundled llama.cpp, no other app needed. See [Local models](#local-models)                      |
 | LM Studio            | Local | OpenAI-compatible at `localhost:1234`; what `mokun exec` uses without a setting. In the app you pick the provider yourself |
 | Ollama               | Local | `localhost:11434` by default                                                                                               |
 | llama.cpp            | Local | `llama-server`; `127.0.0.1:8080/v1` unless you set an address. A running one is also found on `:9931`, its current default |
@@ -368,6 +369,20 @@ Eden AI through OpenCode Go are catalog providers (ChatGPT signs in instead of t
 **OpenRouter.** "Provider order" pins the upstream hosts (`anthropic, google-vertex`): requests go only to them, in that order, without fallback. Mokun sends a per-chat `session_id` so turns stay on the host with the warm cache, and Claude models get Anthropic prompt caching (`cache_control`) and OpenRouter's `reasoning` object for thinking (the chat's thinking level as `effort`, `none` where Claude can turn thinking off, else the lowest effort). Other hosts get the per-chat cache key where they route on one: OpenAI and Azure `prompt_cache_key` (OpenAI with 24 h retention), Mistral and Together `prompt_cache_key`, xAI `x-grok-conv-id`, Fireworks `x-session-affinity`.
 
 The main model is chosen only in the composer model picker. It also reads attached images, writes memories, and the document reranker is the bundled Qwen3-Reranker. Sub-agents run on the chat's model.
+
+### Local models
+
+Settings → Providers → **Mokun**. Mokun downloads models from Hugging Face and runs them on this computer, powered by llama.cpp.
+
+- **Start.** Mokun suggests a model that suits the computer; the welcome steps offer the same one. **Why this one?** shows its strength in public tests, its speed, and the space it takes on the drive and in memory.
+- **Find models** searches Hugging Face, or takes a pasted link. **Fits …** hides what needs more memory than this computer can give. Pick a version to see its size and how long a conversation can get; a version that is too large can still be downloaded.
+- **The list** shows every model with a switch for the composer's model menu. The menu of a model holds **Customize…**, **Show in Finder** and **Delete…**.
+- **Use.** Pick the model in the composer. It loads with your first message and leaves the memory after 30 minutes without use, or at once with **Unload**. One model is loaded at a time.
+- **Folders and engine.** New models go to the standard folder `~/.mokun/local-models` or to one you choose, also on another drive. Add as many folders as you like: a GGUF file you put there appears under Models. The models of LM Studio and the Hugging Face tools can be listed too; their files stay where they are. Under **Engine** you can choose another `llama-server` program.
+- **Customize…** sets the conversation length with the memory it takes, and under **Expert settings** the rest. **Back to automatic** undoes all of it.
+- **It does not start?** The page says why in plain words; **Show log** has the engine's own last lines.
+
+A model whose maker asks for your agreement on Hugging Face is marked with a lock and cannot be downloaded yet.
 
 ---
 

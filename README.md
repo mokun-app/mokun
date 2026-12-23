@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>An open-source AI agent for local models.</strong><br />
-  Chat, code and design on your own computer, with your files, Office documents, a browser and memory. Runs on the model in LM Studio, Ollama, llama.cpp, vLLM or MLX, or on any frontier model: Claude, GPT, Gemini and more, from almost any provider.
+  Chat, code and design on your own computer, with your files, Office documents, a browser and memory. Runs a model itself, or works with the one in LM Studio, Ollama, llama.cpp, vLLM or MLX, or with any frontier model: Claude, GPT, Gemini and more, from almost any provider.
 </p>
 
 <p align="center">
@@ -37,7 +37,7 @@
 
 Mokun is a free, open-source AI agent that runs on your own computer. Hand it a job the way you would ask a colleague — sort a receipts folder, compare three quotes, fix a bug, make ten slides — and you get a file you can use, not a chat to copy from. A Node runtime does the work; a native macOS app, a Windows / Linux app or the command line is the way in. A [Chrome extension](https://chromewebstore.google.com/detail/mokun/khnpkbmlkeehkgmfbpclkmdommbjkpnn) lets it work in your own browser tabs, and an iPhone app is on its way to the App Store.
 
-It gets real work out of a model on your own machine — LM Studio, Ollama, llama.cpp, vLLM, Splash, oMLX or any other OpenAI-compatible server — and works just as well with Anthropic, OpenAI, Gemini, a ChatGPT plan or 20-odd other providers. No account, no analytics.
+It gets real work out of a model on your own machine — run by Mokun itself, or by LM Studio, Ollama, llama.cpp, vLLM, Splash, oMLX or any other OpenAI-compatible server — and works just as well with Anthropic, OpenAI, Gemini, a ChatGPT plan or 20-odd other providers. No account, no analytics.
 
 ## What it does
 
@@ -90,12 +90,13 @@ Big jobs split into helpers that run side by side — each with a coffee name an
 
 A model on your own machine is free, private and works offline. Mokun is made to get real work out of it:
 
+- **It runs models itself.** No other app needed: Mokun suggests a model that suits your computer, downloads it from Hugging Face and runs it with the bundled llama.cpp. You see the memory it takes before you download, and your own model folders work too.
 - **It finds your local server.** LM Studio, Ollama, llama.cpp, vLLM, Splash, Basalt, NInfer, Jan, KoboldCpp, text-generation-webui and GPT4All are picked up on their own; context window and capabilities are read from the live server.
 - **It doesn't make the model read twice.** The start of every request stays byte-for-byte the same and history is append-only, so the server reuses its KV cache instead of re-reading the whole conversation each turn.
 - **It knows what it is talking to.** Grammar, scaffolding and how closely it steers adapt to the live model and server — the same loop serves a 3B-active MoE and a frontier model.
 - **Its own small models come with it.** Search over your documents, OCR, dictation and read-aloud run on small models bundled with the app.
 
-And with any other model: sign in with your **ChatGPT plan** (no API key), use a key for any of 27 provider types — LM Studio, Ollama, llama.cpp, Anthropic, OpenAI, Azure OpenAI, Google Gemini, OpenRouter, DeepSeek, Mistral, xAI, Groq, Together, Fireworks, Cerebras, SambaNova, DeepInfra, Novita, Nebius, Moonshot, Z.AI, Alibaba Model Studio, MiniMax, Eden AI, OpenCode Go — or point it at any OpenAI-compatible endpoint. Switch the model per chat; several chats run in parallel and switching never cancels a run.
+And with any other model: sign in with your **ChatGPT plan** (no API key), use a key for any of 28 provider types — Mokun's own engine, LM Studio, Ollama, llama.cpp, Anthropic, OpenAI, Azure OpenAI, Google Gemini, OpenRouter, DeepSeek, Mistral, xAI, Groq, Together, Fireworks, Cerebras, SambaNova, DeepInfra, Novita, Nebius, Moonshot, Z.AI, Alibaba Model Studio, MiniMax, Eden AI, OpenCode Go — or point it at any OpenAI-compatible endpoint. Switch the model per chat; several chats run in parallel and switching never cancels a run.
 
 Details: [Local-LLM optimizations](docs/Local-LLM-Optimizations.md) · [Model identity and capabilities](docs/Model-Identity-Capability-Plane.md) · [Agent loop](docs/Agent-Loop.md) · [Verification harness](docs/Verification-Harness.md)
 

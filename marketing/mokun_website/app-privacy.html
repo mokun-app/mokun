@@ -201,6 +201,10 @@
           running local servers on your computer by itself. If you enter the address of a remote
           machine, the data goes there.
         </p>
+        <p>
+          The provider “Mokun” runs a model on your computer with the llama.cpp program that comes
+          with the app. Your messages and files do not leave the computer for that.
+        </p>
 
         <h3>4.2 Model catalogs</h3>
         <p>
@@ -208,6 +212,13 @@
           <code>models.dev</code> (for cloud providers) and, for a model name it does not know, asks
           the <code>huggingface.co</code> interface for that name. The operators see your IP address
           and, in the second case, the model name, not the content of your chats.
+        </p>
+        <p>
+          For models that run on your computer, Mokun asks <code>huggingface.co</code> when it
+          suggests a model during setup, when you open the search for models, and for the name and
+          logo of the makers of the models you see. Hugging Face sees your IP address, what you type
+          into that search and which models are asked for. Memory size and graphics chip of your
+          computer are compared on your computer and not transmitted.
         </p>
 
         <h3>4.3 Web search and web pages</h3>
@@ -251,6 +262,11 @@
 
         <h3>4.7 Component downloads</h3>
         <ul>
+          <li>
+            Models that run on your computer: only when you start the download, from
+            <code>huggingface.co</code> and the servers it refers to, checked against the checksum
+            published there.
+          </li>
           <li>
             Office pack (LibreOffice), to display and convert Office files: only if you agree after
             the app has shown its size, from <code>download.documentfoundation.org</code>, checked

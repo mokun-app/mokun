@@ -54,7 +54,7 @@ A project's own settings are on the Settings tab of its home page, not in this l
 - `topics/guide-sessions.md` — Sessions
 - `topics/guide-code-agent.md` — Code agent
 - `topics/guide-settings-and-projects.md` — Settings and projects (Settings (all projects); Skills, Connectors and Memory; Project panes (this project); Shell approvals; On-device models; Backup)
-- `topics/guide-providers.md` — Providers
+- `topics/guide-providers.md` — Providers (Local models)
 - `topics/guide-mcp.md` — MCP
 - `topics/guide-memory.md` — Memory
 - `topics/guide-skills.md` — Skills
@@ -88,6 +88,7 @@ A project's own settings are on the Settings tab of its home page, not in this l
 - `topics/features-macos-app-ui.md` — macOS app UI
 - `topics/features-mcp.md` — MCP
 - `topics/features-headless-benchmark.md` — Headless / benchmark
+- `topics/features-local-models-mokun-s-own-engine.md` — Local models (Mokun's own engine)
 - `topics/features-settings-reference-high-signal.md` — Settings reference (high-signal)
 
 <!-- /generated -->

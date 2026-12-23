@@ -357,7 +357,7 @@ See [Guardrails](Guardrails.md#checkpoints--restore).
 | **Permission prompt**    | Inline Allow once / Always allow / Deny; shell-safety warnings; no auto-timeout                                                                                                                                                                                                                                                                  |
 | **User input dialog**    | When agent calls `request_user_input`                                                                                                                                                                                                                                                                                                            |
 | **Companion app**        | iPhone client for a Mac running Mokun: QR pairing with its own token. The companion server binds `127.0.0.1` unless `MOKUN_COMPANION_BIND` is set — see [Companion app setup](ios-companion-setup.md)                                                                                                                                            |
-| **Providers panel**      | 27 provider types incl. LM Studio, Ollama, Azure OpenAI, a ChatGPT plan sign-in and custom endpoints                                                                                                                                                                                                                                             |
+| **Providers panel**      | 28 provider types incl. Mokun's own engine, LM Studio, Ollama, Azure OpenAI, a ChatGPT plan sign-in and custom endpoints                                                                                                                                                                                                                         |
 
 ---
 
@@ -378,6 +378,24 @@ mokun agent run morning-briefing --text "focus on invoices"
 `mokun exec` boots the same runtime as the app and exits `0` / `1` / `2` (completed / blocked or cancelled / failed). `mokun agent run <name>` and `mokun agent list` start or list the agents of the **running app** through its authenticated IPC (exit `0` ok, `1` failed, `2` usage, `3` no running app); the run keeps your normal approvals and is marked as started from outside.
 
 `mokun mcp` serves Mokun to other agents (Claude Code, Cursor, Codex) as an MCP server on stdio: list / read chats, send to a chat in the running app without moving its window, one-shot headless runs, memory search — [Mokun-MCP-Server.md](Mokun-MCP-Server.md).
+
+---
+
+## Local models (Mokun's own engine)
+
+The provider **Mokun** runs GGUF models on this computer with the bundled llama.cpp (Metal on the Mac, Vulkan on Windows and Linux). Nothing else has to be installed. How to use it: [GUI Guide](GUI-Guide.md#local-models).
+
+| Feature                | Notes                                                                                                                                                                                                                                                      |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Suggested model**    | Computed, not a fixed list: public test results, the memory this computer can give a model and its reading speed decide which model and which version is offered, with the reasons one click away                                                          |
+| **Find models**        | Search Hugging Face or paste a link; every version with its size, the memory it takes and how long a conversation can get. Too large is a warning, not a lock                                                                                              |
+| **Downloads**          | Continue after an interruption, are checked against the published SHA-256 and run on without the window. Models whose maker asks for an agreement first cannot be downloaded yet                                                                           |
+| **Folders**            | A standard folder, any number of your own, and on request the models LM Studio and the Hugging Face tools already downloaded. A GGUF file put into one of them appears by itself                                                                           |
+| **Memory**             | Measured by the engine's own estimator for each file. The conversation length is set to what fits, up to 131,072 tokens                                                                                                                                    |
+| **Word tables on SSD** | The large lookup table some models carry is read from the drive row by row, so it takes no memory                                                                                                                                                          |
+| **Loading**            | With the first message; one model at a time, shared by all windows and the iPhone app. After 30 minutes without use it leaves the memory                                                                                                                   |
+| **Customize**          | Per model: conversation length, word table, unload time, temperature, layers on the graphics chip, 8-bit conversation memory, images, further start options from an allowlist. Everything can be put back to automatic; another `llama-server` can be used |
+| **Faster engines**     | Where Splash, Basalt or NInfer would suit the installed model and the hardware, a dismissible note with a link says so. Mokun then finds their server; it does not install them                                                                            |
 
 ---
 
