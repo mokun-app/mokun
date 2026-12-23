@@ -6,6 +6,7 @@
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { normalizeXmlParameterRecord } from "../../tools/tool-arg-normalize.js";
+import { maskQuotedMarkup } from "./quoted-markup.js";
 
 const WRAPPED_FUNCTION_RE =
   /<tool_call>\s*<function=([^>]+)>([\s\S]*?)<\/function>\s*<\/tool_call>/gi;
@@ -43,8 +44,9 @@ export function extractXmlFunctionCalls(
   mode: "wrapped" | "orphan"
 ): XmlFunctionExtraction {
   const calls: ProviderToolCall[] = [];
-  let cleaned = text;
-  for (const match of text.matchAll(
+  const quoted = maskQuotedMarkup(text);
+  let cleaned = quoted.text;
+  for (const match of quoted.text.matchAll(
     mode === "wrapped" ? WRAPPED_FUNCTION_RE : ORPHAN_FUNCTION_RE
   )) {
     const name = match[1]?.trim() ?? "";
@@ -60,5 +62,5 @@ export function extractXmlFunctionCalls(
     });
     cleaned = cleaned.replace(match[0], "").trim();
   }
-  return { calls, cleaned };
+  return { calls, cleaned: quoted.restore(cleaned) };
 }

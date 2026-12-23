@@ -8,7 +8,7 @@
  */
 
 import { detectOpenModelFamily } from "../../models/open-model-family-policy.js";
-import type { Dialect, DialectDefinition } from "./dialect-types.js";
+import type { CallBlock, Dialect, DialectDefinition } from "./dialect-types.js";
 import { glmDialect } from "./dialects/glm.js";
 import { hermesDialect } from "./dialects/hermes.js";
 import { qwenXmlDialect } from "./dialects/qwen-xml.js";
@@ -93,6 +93,11 @@ export function preferredDialect(modelId: string, templateDialect?: Dialect): Di
 /** Every result-opening token across all dialects — for the fabrication guard. */
 export function allResultOpenTokens(): string[] {
   return Object.values(DEFINITIONS).flatMap((definition) => [...definition.resultOpenTokens]);
+}
+
+/** Every whole-call shape across all dialects. */
+export function allCallBlocks(): CallBlock[] {
+  return Object.values(DEFINITIONS).flatMap((definition) => [...definition.callMarkup.blocks]);
 }
 
 /** Every call delimiter across all dialects — for the airlock's leaked-markup check. */

@@ -21,6 +21,7 @@
 
 import { takeJsonValue } from "../formatters/react-text-tool-markup.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
+import type { CallBlock } from "./dialect-types.js";
 
 type Rewrite = (text: string) => string;
 
@@ -166,16 +167,23 @@ function elementParamsToParameters(body: string): string {
  * One family of leaked tool-call syntax: `signal` finds its markers in text,
  * `rewrite` turns it into the canonical shapes. Parsing, detection and display
  * stripping all read this table, so a markup the parser accepts is also
- * detected and hidden.
+ * detected and hidden. `blocks` are the extents of the family's own calls.
  */
 interface ForeignToolMarkup {
   signal: RegExp;
   rewrite: Rewrite;
+  blocks: readonly CallBlock[];
 }
+
+const DSML_TAG = "[｜|]DSML[｜|]\\s?(?:function_calls|tool_calls|invoke)";
 
 const FOREIGN_TOOL_MARKUP: readonly ForeignToolMarkup[] = [
   // MiniMax M3 namespace token.
-  { signal: /\]<\]minimax\[>\[/, rewrite: (text) => text.replace(/\]<\]minimax\[>\[/g, "") },
+  {
+    signal: /\]<\]minimax\[>\[/,
+    rewrite: (text) => text.replace(/\]<\]minimax\[>\[/g, ""),
+    blocks: []
+  },
   // DeepSeek DSML (V4 `<｜DSML｜…`, V4.1 `<｜DSML｜ …`, ASCII `<|DSML|…`).
   {
     signal: /<\/?[｜|]?DSML|｜DSML｜/,
@@ -183,7 +191,8 @@ const FOREIGN_TOOL_MARKUP: readonly ForeignToolMarkup[] = [
       text
         .replace(/<(\/?)[｜|]DSML[｜|]\s?/g, "<$1")
         .replace(/(<parameter\s+name="[^"]*")\s+string="(?:true|false)"/g, "$1")
-        .replace(/<\/?(?:tool_)?calls>/g, "")
+        .replace(/<\/?(?:tool_)?calls>/g, ""),
+    blocks: [{ open: `<${DSML_TAG}`, close: `</${DSML_TAG}>` }]
   },
   // Kimi K3 XTML.
   {
@@ -194,7 +203,10 @@ const FOREIGN_TOOL_MARKUP: readonly ForeignToolMarkup[] = [
         .replace(/<\|open\|>argument\s+key="([^"]+)"[^<]*<\|sep\|>/g, '<parameter name="$1">')
         .replace(/<\|close\|>argument<\|sep\|>/g, "</parameter>")
         .replace(/<\|close\|>call<\|sep\|>/g, "</invoke>")
-        .replace(/<\|(?:open|close)\|>tools<\|sep\|>/g, "")
+        .replace(/<\|(?:open|close)\|>tools<\|sep\|>/g, ""),
+    blocks: [
+      { open: "<\\|open\\|>(?:call|tools)\\b", close: "<\\|close\\|>(?:call|tools)<\\|sep\\|>" }
+    ]
   },
   // `<invoke>` wrappers (DSML, XTML, MiniMax M2/M3), elements as parameters.
   {
@@ -207,7 +219,8 @@ const FOREIGN_TOOL_MARKUP: readonly ForeignToolMarkup[] = [
           /<invoke\s+name="([^"]+)">([\s\S]*?)<\/invoke>/g,
           (_all, name: string, body: string) =>
             `<invoke name="${name}">${elementParamsToParameters(body)}</invoke>`
-        )
+        ),
+    blocks: [{ open: "<minimax:tool_call>", close: "</minimax:tool_call>" }]
   },
   // Kimi K2 sections.
   {
@@ -218,7 +231,13 @@ const FOREIGN_TOOL_MARKUP: readonly ForeignToolMarkup[] = [
           /<\|tool_call_begin\|>\s*(?:functions\.)?([\w.-]+?)(?::\d+)?\s*<\|tool_call_argument_begin\|>([\s\S]*?)<\|tool_call_end\|>/g,
           (_all, name: string, args: string) => hermesCall(name, args)
         )
-        .replace(/<\|tool_calls_section_(?:begin|end)\|>/g, "")
+        .replace(/<\|tool_calls_section_(?:begin|end)\|>/g, ""),
+    blocks: [
+      {
+        open: "<\\|tool_calls?_(?:section_)?begin\\|>",
+        close: "<\\|tool_calls?_(?:section_)?end\\|>"
+      }
+    ]
   },
   // Harmony (gpt-oss): either token order before `<|message|>`. A closing token
   // that is also the stop token never reaches the text, so end of text closes too.
@@ -229,7 +248,10 @@ const FOREIGN_TOOL_MARKUP: readonly ForeignToolMarkup[] = [
       text.replace(
         /(?:<\|start\|>assistant\s*)?(?:<\|channel\|>commentary\s*)?to=functions\.([\w.-]+)\s*(?:<\|channel\|>commentary)?\s*(?:<\|constrain\|>)?\s*(?:json)?\s*<\|message\|>([\s\S]*?)(?:<\|call\|>|$)/g,
         (_all, name: string, args: string) => hermesCall(name, args)
-      )
+      ),
+    blocks: [
+      { open: "to=functions\\.(?=[\\w.-]+[^\\n]{0,64}<\\|message\\|>)", close: "<\\|call\\|>" }
+    ]
   },
   // Gemma 4.
   {
@@ -238,7 +260,8 @@ const FOREIGN_TOOL_MARKUP: readonly ForeignToolMarkup[] = [
       text.replace(
         /<\|tool_call>\s*call:([\w.-]+)\s*(\{[\s\S]*?\})\s*(?:<tool_call\|>|$)/g,
         (_all, name: string, args: string) => hermesCall(name, gemmaArgumentsToJson(args))
-      )
+      ),
+    blocks: [{ open: "<\\|tool_call>", close: "<tool_call\\|>" }]
   },
   // Inkling / Llama 3 python tag: a Hermes payload behind another delimiter.
   {
@@ -252,10 +275,18 @@ const FOREIGN_TOOL_MARKUP: readonly ForeignToolMarkup[] = [
         .replace(
           /<\|python_tag\|>\s*(\{[\s\S]*?\})\s*(?:<\|eom_id\|>|<\|eot_id\|>|$)/g,
           (_all, body: string) => `<tool_call>${body}</tool_call>`
-        )
+        ),
+    blocks: [
+      { open: "<\\|content_invoke_tool_json\\|>", close: "<\\|end_message\\|>" },
+      { open: "<\\|python_tag\\|>", close: "<\\|(?:eom_id|eot_id)\\|>" }
+    ]
   },
   // Mistral: a call is `[TOOL_CALLS]name[ARGS]{…}` or the pre-v11 array.
-  { signal: /\[TOOL_CALLS\]\s*(?:[A-Za-z_][\w.-]*\s*\[ARGS\]|\[|$)/, rewrite: rewriteMistral },
+  {
+    signal: /\[TOOL_CALLS\]\s*(?:[A-Za-z_][\w.-]*\s*\[ARGS\]|\[|$)/,
+    rewrite: rewriteMistral,
+    blocks: [{ open: "\\[TOOL_CALLS\\](?=\\s*(?:[\\w.-]+\\s*\\[ARGS\\]|\\[\\s*\\{))" }]
+  },
   // Hy (`:opensource`) → GLM arg_key/arg_value; a bare `<tool_calls>` wrapper goes too.
   {
     signal: /<\/?(?:tool_calls?|arg_key|arg_value|tool_sep):opensource>|<\/?tool_calls>/,
@@ -263,14 +294,24 @@ const FOREIGN_TOOL_MARKUP: readonly ForeignToolMarkup[] = [
       text
         .replace(/<(\/?)(tool_calls?|arg_key|arg_value):opensource>/g, "<$1$2>")
         .replace(/<tool_sep:opensource>/g, "\n")
-        .replace(/<\/?tool_calls>/g, "")
+        .replace(/<\/?tool_calls>/g, ""),
+    blocks: [
+      { open: "<tool_call:opensource>", close: "</tool_call:opensource>" },
+      { open: "<tool_calls>(?=\\s*<)", close: "</tool_calls>" }
+    ]
   },
   // Seed-OSS → Qwen3-Coder XML.
   {
     signal: /<\/?seed:tool_call>/,
-    rewrite: (text) => text.replace(/<(\/?)seed:tool_call>/g, "<$1tool_call>")
+    rewrite: (text) => text.replace(/<(\/?)seed:tool_call>/g, "<$1tool_call>"),
+    blocks: [{ open: "<seed:tool_call>", close: "</seed:tool_call>" }]
   }
 ];
+
+/** Every foreign family's call shapes, as written before any rewrite. */
+export const FOREIGN_CALL_BLOCKS: readonly CallBlock[] = FOREIGN_TOOL_MARKUP.flatMap(
+  (row) => row.blocks
+);
 
 /** The canonical shapes the parsers read; tags the rewrites above produce. */
 const CANONICAL_TOOL_MARKUP_SIGNAL =

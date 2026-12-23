@@ -90,6 +90,18 @@ export interface InbandScanner {
   flush(): InbandScanEvent[];
 }
 
+/**
+ * The extent of one call block in model text, as regex sources without
+ * capturing groups. The quoted-code reader skips the block, so code inside a
+ * call's arguments is never read as a quotation.
+ */
+export interface CallBlock {
+  /** Opening marker plus the start of a body, so a bare mention of the tag opens nothing. */
+  open: string;
+  /** Absent: the syntax has no closing marker. */
+  close?: string;
+}
+
 export interface DialectDefinition {
   readonly dialect: Dialect;
   /**
@@ -103,7 +115,12 @@ export interface DialectDefinition {
    * `closers` end an element (fixed strings), `openers` start one (tags that may
    * carry a name). The airlock reads them to spot a call that leaked into a value.
    */
-  readonly callMarkup: { readonly closers: readonly string[]; readonly openers: readonly RegExp[] };
+  readonly callMarkup: {
+    readonly closers: readonly string[];
+    readonly openers: readonly RegExp[];
+    /** Every whole-call shape this dialect's parser reads. */
+    readonly blocks: readonly CallBlock[];
+  };
   /** Teaches the call syntax. Rendered once into the system prompt. */
   readonly syntaxPrompt: string;
   createScanner(tools: readonly InbandTool[]): InbandScanner;

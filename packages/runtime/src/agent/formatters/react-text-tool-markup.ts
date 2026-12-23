@@ -13,9 +13,14 @@
  * possible, and always strip leftovers so they never reach the chat UI.
  */
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
+import type { CallBlock } from "../dialect/dialect-types.js";
 
 const REACT_BLOCK_RE = /\[tools\]\s*([\s\S]*?)\s*\[\/tools\]/gi;
 const REACT_OPEN_RE = /\[tools\]/i;
+export const REACT_CALL_BLOCK: CallBlock = {
+  open: "\\[tools\\](?=\\s*(?:---|action\\s*:))",
+  close: "\\[/tools\\]"
+};
 
 export function hasReactTextToolMarkup(text: string): boolean {
   return REACT_OPEN_RE.test(text) || /\[\/tools\]/i.test(text);

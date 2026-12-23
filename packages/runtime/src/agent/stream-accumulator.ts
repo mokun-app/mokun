@@ -13,6 +13,7 @@ import type {
 import { extractReasoningText } from "../provider/reasoning-channel.js";
 import { serverRunawayReason } from "../provider/server-runaway-stop.js";
 import { normalizeForeignToolMarkup } from "./dialect/foreign-markup.js";
+import { maskQuotedMarkup, outsideQuotes } from "./dialect/quoted-markup.js";
 import { extractXmlFunctionCalls } from "./dialect/xml-function-calls.js";
 import {
   mergeContinuations,
@@ -426,7 +427,7 @@ export class StreamAccumulator {
   extractXmlToolCalls(): ProviderToolCall[] {
     // Leaked native syntax of any family (DSML, Kimi, Harmony, Gemma 4,
     // Mistral, MiniMax, Hy, Seed-OSS, …) becomes a canonical shape first.
-    const source = normalizeForeignToolMarkup(this.content);
+    const source = outsideQuotes(this.content, normalizeForeignToolMarkup);
     const wrapped = extractXmlFunctionCalls(source, "wrapped");
     const extracted = [...wrapped.calls];
     let cleaned = wrapped.cleaned;
@@ -447,7 +448,7 @@ export class StreamAccumulator {
     if (extracted.length > 0) this.content = orphan.cleaned.trim();
 
     // Qwen3.5/3.6 also put calls inside thinking blocks.
-    const reasoningContent = normalizeForeignToolMarkup(this.reasoningContent);
+    const reasoningContent = outsideQuotes(this.reasoningContent, normalizeForeignToolMarkup);
     if (reasoningContent && extracted.length === 0) {
       const leakedInReasoning = extractLeakedInbandCalls(reasoningContent, this.inbandTools);
       if (leakedInReasoning.calls.length > 0) {
@@ -459,7 +460,7 @@ export class StreamAccumulator {
         return this.admitMalformedInbandCalls(leakedInReasoning.malformed);
       }
       const inReasoning = extractXmlFunctionCalls(reasoningContent, "orphan");
-      if (/<function=|<tool_call>|<functioncall>/i.test(reasoningContent)) {
+      if (inReasoning.calls.length > 0) {
         extracted.push(...inReasoning.calls);
         this.replaceReasoning("");
       }
@@ -474,12 +475,15 @@ export class StreamAccumulator {
    * Strips matched blocks from `content` in-place (same contract as XML recovery).
    */
   extractReactTextToolCalls(): ProviderToolCall[] {
-    const { calls, cleaned } = extractReactTextToolCallsFromText(this.content);
+    const quoted = maskQuotedMarkup(this.content);
+    const { calls, cleaned } = extractReactTextToolCallsFromText(quoted.text);
     if (calls.length > 0) {
-      this.content = cleaned;
+      this.content = quoted.restore(cleaned);
     }
     if (calls.length === 0 && this.reasoningContent) {
-      const fromReasoning = extractReactTextToolCallsFromText(this.reasoningContent);
+      const fromReasoning = extractReactTextToolCallsFromText(
+        maskQuotedMarkup(this.reasoningContent).text
+      );
       if (fromReasoning.calls.length > 0) {
         this.replaceReasoning("");
         return fromReasoning.calls;

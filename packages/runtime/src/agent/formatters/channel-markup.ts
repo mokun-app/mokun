@@ -1,3 +1,5 @@
+import { maskQuotedMarkup } from "../dialect/quoted-markup.js";
+
 export interface ChannelMarkupParts {
   visibleContent: string;
   reasoningContent: string;
@@ -14,18 +16,34 @@ function normalizeChannelMarkup(text: string): string {
   return text.replace(/<channel\|>/gi, "<channel>final\n");
 }
 
+/** Removes channel and message tokens outside quoted code. */
 export function stripChannelMarkupTokens(text: string): string {
-  return normalizeChannelMarkup(text)
-    .replace(
-      /<\|?channel\|?>\s*(?:(?:thought|analysis|commentary|final)\b)?\s*(?:<\|?message\|?>)?/gi,
-      ""
-    )
-    .replace(/<\/channel>/gi, "")
-    .replace(/<\/?message>|<\|(?:message|end)\|>/gi, "")
-    .trim();
+  const quoted = maskQuotedMarkup(text);
+  return quoted.restore(
+    normalizeChannelMarkup(quoted.text)
+      .replace(
+        /<\|?channel\|?>\s*(?:(?:thought|analysis|commentary|final)\b)?\s*(?:<\|?message\|?>)?/gi,
+        ""
+      )
+      .replace(/<\/channel>/gi, "")
+      .replace(/<\/?message>|<\|(?:message|end)\|>/gi, "")
+      .trim()
+  );
 }
 
 export function splitChannelMarkupContent(content: string): ChannelMarkupParts | undefined {
+  const quoted = maskQuotedMarkup(content);
+  const parts = splitMaskedChannels(quoted.text);
+  return (
+    parts && {
+      ...parts,
+      visibleContent: quoted.restore(parts.visibleContent),
+      reasoningContent: quoted.restore(parts.reasoningContent)
+    }
+  );
+}
+
+function splitMaskedChannels(content: string): ChannelMarkupParts | undefined {
   const normalizedContent = normalizeChannelMarkup(content);
   const markers = [...normalizedContent.matchAll(CHANNEL_MARKER_RE)];
   if (markers.length === 0) return undefined;

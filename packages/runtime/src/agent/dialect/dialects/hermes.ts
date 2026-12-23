@@ -120,7 +120,16 @@ export const HERMES_BLOCK_SPEC = {
 export const hermesDialect: DialectDefinition = {
   dialect: "hermes",
   resultOpenTokens: [RESULT_OPEN],
-  callMarkup: { closers: [CLOSE], openers: [/<tool_call>/] },
+  callMarkup: {
+    closers: [CLOSE],
+    openers: [/<tool_call>/],
+    blocks: [
+      // The parser also accepts the JSON body inside a fence.
+      { open: `${OPEN}(?=\\s*(?:\`{3}[\\w-]*\\s*)?\\{)`, close: CLOSE },
+      // The alias some local templates emit for the same payload.
+      { open: "<functioncall>(?=\\s*\\{)", close: "</functioncall>" }
+    ]
+  },
   syntaxPrompt: SYNTAX_PROMPT,
   createScanner(_tools: readonly InbandTool[]) {
     return createBlockScanner([HERMES_BLOCK_SPEC]);

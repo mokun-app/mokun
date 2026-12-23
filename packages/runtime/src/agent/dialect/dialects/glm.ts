@@ -120,7 +120,8 @@ export const glmDialect: DialectDefinition = {
   resultOpenTokens: [RESULT_OPEN],
   callMarkup: {
     closers: ["</arg_key>", "</arg_value>", CLOSE],
-    openers: [/<tool_call>/, /<arg_key>/, /<arg_value>/]
+    openers: [/<tool_call>/, /<arg_key>/, /<arg_value>/],
+    blocks: [{ open: `${OPEN}(?=\\s*[\\w.-]+\\s*<arg_key>)`, close: CLOSE }]
   },
   syntaxPrompt: SYNTAX_PROMPT,
   createScanner(tools: readonly InbandTool[]) {

@@ -196,13 +196,13 @@ function headingToPlain(line: string, speakable: boolean): string | undefined {
   return (speakable ? "" : mark[1]) + inlineToPlain(title, speakable);
 }
 
-interface FenceLine {
+export interface FenceLine {
   mark: string;
   length: number;
   info: string;
 }
 
-function parseFence(line: string): FenceLine | undefined {
+export function parseFence(line: string): FenceLine | undefined {
   const match = FENCE_RE.exec(line);
   const run = match?.[1];
   if (match === null || run === undefined) return undefined;
@@ -213,7 +213,7 @@ function parseFence(line: string): FenceLine | undefined {
 }
 
 /** Whether `line` closes `fence` (same mark, at least as long, no info string). */
-function closesFence(line: string, fence: FenceLine): boolean {
+export function closesFence(line: string, fence: FenceLine): boolean {
   const closing = parseFence(line);
   return (
     closing !== undefined &&

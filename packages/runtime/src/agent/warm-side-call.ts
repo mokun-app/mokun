@@ -36,6 +36,7 @@
  */
 
 import { hasForeignToolCallMarkup } from "./dialect/foreign-markup.js";
+import { maskQuotedMarkup } from "./dialect/quoted-markup.js";
 import type {
   ChatCompletionChunk,
   ProviderMessage,
@@ -268,7 +269,7 @@ export async function readSideCallReply(
  * can see this — it is a property of the mechanism, not of one caller.
  */
 export function looksLikeInBandToolCall(text: string): boolean {
-  return hasForeignToolCallMarkup(text);
+  return hasForeignToolCallMarkup(maskQuotedMarkup(text).text);
 }
 
 /** Why a warm-only side call produced no answer. */

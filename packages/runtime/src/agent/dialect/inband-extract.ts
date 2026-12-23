@@ -25,6 +25,7 @@ import {
 import { parseXmlBlock, salvageXmlBlock } from "./dialects/xml.js";
 import type { InbandDefect, InbandScanner } from "./dialect-types.js";
 import { recordInbandCallNotes } from "./inband-call-notes.js";
+import { maskQuotedMarkup } from "./quoted-markup.js";
 
 /** A call block the model wrote that did not parse (see `malformedCall`). */
 export interface MalformedInbandCall {
@@ -43,16 +44,6 @@ export interface InbandExtraction {
   cleaned: string;
 }
 
-/**
- * True when `offset` sits inside a fenced code block or right after an inline
- * backtick: a quoted example of the syntax is prose, not an attempted call.
- */
-function isQuotedAt(text: string, offset: number): boolean {
-  const before = text.slice(0, offset);
-  if ((before.match(/```/g)?.length ?? 0) % 2 === 1) return true;
-  return before.endsWith("`");
-}
-
 let counter = 0;
 
 function nextCallId(): string {
@@ -60,7 +51,8 @@ function nextCallId(): string {
   return `call_inband_${Date.now().toString(36)}_${counter.toString(36)}`;
 }
 
-function runScanner(scanner: InbandScanner, text: string): InbandExtraction {
+function runScanner(scanner: InbandScanner, source: string): InbandExtraction {
+  const { text, restore } = maskQuotedMarkup(source);
   const calls: ProviderToolCall[] = [];
   const malformed: MalformedInbandCall[] = [];
   const textParts: string[] = [];
@@ -77,15 +69,11 @@ function runScanner(scanner: InbandScanner, text: string): InbandExtraction {
     const start = found === -1 ? offset : found;
     offset = start + event.raw.length;
     if (event.type === "malformedCall") {
-      if (isQuotedAt(text, start)) {
-        textParts.push(event.raw);
-        continue;
-      }
       malformed.push({
         ...(event.name ? { name: event.name } : {}),
-        ...(event.rawArguments !== undefined ? { rawArguments: event.rawArguments } : {}),
+        ...(event.rawArguments !== undefined ? { rawArguments: restore(event.rawArguments) } : {}),
         unterminated: event.unterminated,
-        raw: event.raw,
+        raw: restore(event.raw),
         ...(event.defect ? { defect: event.defect } : {})
       });
       continue;
@@ -98,7 +86,7 @@ function runScanner(scanner: InbandScanner, text: string): InbandExtraction {
       function: { name: event.name, arguments: JSON.stringify(event.arguments) }
     });
   }
-  return { calls, malformed, cleaned: textParts.join("").trim() };
+  return { calls, malformed, cleaned: restore(textParts.join("").trim()) };
 }
 
 /** Parse `text` with one dialect's scanner. */

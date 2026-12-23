@@ -1,0 +1,180 @@
+/**
+ * The one reader of "this span of model text is quoted": fenced code and inline
+ * code. Markup inside such a span is an example the model is showing, so every
+ * pass that parses, detects or strips tool-call or channel markup runs on the
+ * masked text and restores the spans byte for byte.
+ *
+ * Call blocks written outside code are opaque: a fence or backtick inside a
+ * call's arguments quotes nothing. Their extents come from the owners of each
+ * syntax: the dialect definitions, the foreign-family table and the ReAct reader.
+ *
+ * One exception: a fence that is the whole message and holds only calls is the
+ * turn's action, wrapped by the model, and is read as the calls.
+ */
+
+import { closesFence, parseFence, type FenceLine } from "../../utils/markdown-plain-text.js";
+import { REACT_CALL_BLOCK } from "../formatters/react-text-tool-markup.js";
+import { allCallBlocks } from "./dialect-registry.js";
+import type { CallBlock } from "./dialect-types.js";
+import { FOREIGN_CALL_BLOCKS } from "./foreign-markup.js";
+
+const CALL_BLOCKS: readonly CallBlock[] = [
+  ...allCallBlocks(),
+  ...FOREIGN_CALL_BLOCKS,
+  REACT_CALL_BLOCK
+];
+
+/** A code run (group 1) or the opener of call block `n` (group `n + 2`). */
+const NEXT_MARK = `(\`+|~{3,})|${CALL_BLOCKS.map((block) => `(${block.open})`).join("|")}`;
+/** What may precede a fence on its line: indentation, quote marks, a list marker. */
+const FENCE_PREFIX_RE = /^[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?$/;
+/** Channel control tokens end an unclosed fence: the channel after it is not code. */
+const CHANNEL_TOKEN_RE = /<\|channel\|?>|<channel\|>/i;
+
+interface Span {
+  start: number;
+  end: number;
+}
+
+function lineEnd(text: string, from: number): number {
+  const newline = text.indexOf("\n", from);
+  return newline === -1 ? text.length : newline;
+}
+
+/** The line at `start` with indentation and quote marks removed. */
+function bareLine(text: string, start: number): string {
+  return text.slice(start, lineEnd(text, start)).replace(/^[ \t>]*/, "");
+}
+
+function fenceEnd(text: string, openerEnd: number, fence: FenceLine): number {
+  for (let at = openerEnd + 1; at < text.length; at = lineEnd(text, at) + 1) {
+    const line = bareLine(text, at);
+    if (closesFence(line, fence)) return lineEnd(text, at);
+    const token = CHANNEL_TOKEN_RE.exec(line);
+    if (token) return text.indexOf(token[0], at);
+  }
+  return text.length;
+}
+
+/** The end of the closing marker of `block` at or after `from`, -1 when there is none. */
+function blockEnd(text: string, block: CallBlock, from: number): number {
+  if (!block.close) return -1;
+  const close = new RegExp(block.close, "gi");
+  close.lastIndex = from;
+  return close.exec(text) ? close.lastIndex : -1;
+}
+
+/** Whether the fence body starting at `from` is calls and nothing else to the end of the text. */
+function holdsOnlyCalls(text: string, from: number, fence: FenceLine): boolean {
+  const opener = new RegExp(CALL_BLOCKS.map((block) => `(${block.open})`).join("|"), "iy");
+  const closer = new RegExp(CALL_BLOCKS.flatMap((block) => block.close ?? []).join("|"), "iy");
+  const space = /\s*/y;
+  let at = from;
+  let calls = 0;
+  for (;;) {
+    space.lastIndex = at;
+    space.exec(text);
+    at = space.lastIndex;
+    opener.lastIndex = at;
+    const open = opener.exec(text);
+    if (open) {
+      const block = CALL_BLOCKS[open.slice(1).findIndex((group) => group !== undefined)]!;
+      const end = blockEnd(text, block, opener.lastIndex);
+      // A call still being written: nothing has closed the fence yet.
+      if (end === -1) return fenceEnd(text, at, fence) === text.length;
+      at = end;
+      calls += 1;
+      continue;
+    }
+    closer.lastIndex = at;
+    if (!closer.exec(text)) break;
+    at = closer.lastIndex;
+  }
+  const rest = text.slice(at).trim();
+  return calls > 0 && (rest === "" || closesFence(rest, fence));
+}
+
+/** The end of the inline code span opened by the backtick run at `at`, on the same line. */
+function inlineEnd(text: string, at: number, run: string): number {
+  const end = lineEnd(text, at);
+  const runs = /`+/g;
+  runs.lastIndex = at + run.length;
+  for (let next = runs.exec(text); next && next.index < end; next = runs.exec(text)) {
+    if (next[0].length === run.length) return runs.lastIndex;
+  }
+  // Unpaired, but right before a marker: the span is still being written.
+  const after = text[at + run.length];
+  return after === "<" || after === "[" ? at + run.length + 1 : -1;
+}
+
+/** The code span a run of backticks or tildes opens; `"action"` for a fenced turn action. */
+function codeSpanAt(text: string, at: number, run: string): Span | "action" | undefined {
+  const lineStart = text.lastIndexOf("\n", at - 1) + 1;
+  const opensLine = run.length >= 3 && FENCE_PREFIX_RE.test(text.slice(lineStart, at));
+  const openerEnd = lineEnd(text, at);
+  const fence = opensLine ? parseFence(text.slice(at, openerEnd)) : undefined;
+  if (fence) {
+    const wholeMessage = text.search(/\S/) >= lineStart;
+    if (wholeMessage && holdsOnlyCalls(text, openerEnd + 1, fence)) return "action";
+    return { start: lineStart, end: fenceEnd(text, openerEnd, fence) };
+  }
+  if (run[0] !== "`") return undefined;
+  const end = inlineEnd(text, at, run);
+  return end === -1 ? undefined : { start: at, end };
+}
+
+function quotedSpans(text: string): Span[] {
+  const spans: Span[] = [];
+  const marks = new RegExp(NEXT_MARK, "gi");
+  for (let mark = marks.exec(text); mark; mark = marks.exec(text)) {
+    const run = mark[1];
+    if (run === undefined) {
+      const block = CALL_BLOCKS[mark.slice(2).findIndex((group) => group !== undefined)]!;
+      const end = blockEnd(text, block, marks.lastIndex);
+      if (end === -1) break;
+      marks.lastIndex = end;
+      continue;
+    }
+    const span = codeSpanAt(text, mark.index, run);
+    if (span === "action") break;
+    if (!span) continue;
+    spans.push(span);
+    marks.lastIndex = span.end;
+  }
+  return spans;
+}
+
+const PLACEHOLDER_RE = /\uE000(\d+)\uE001/g;
+let placeholders = 0;
+
+export interface QuotedMask {
+  /** The text with each quoted span replaced by a placeholder no markup pattern matches. */
+  text: string;
+  /** Puts the spans back into any text derived from the masked one. */
+  restore(derived: string): string;
+}
+
+export function maskQuotedMarkup(text: string): QuotedMask {
+  const spans = text.includes("`") || text.includes("~~~") ? quotedSpans(text) : [];
+  if (spans.length === 0) return { text, restore: (derived) => derived };
+  const originals = new Map<string, string>();
+  let masked = "";
+  let cursor = 0;
+  for (const span of spans) {
+    const id = String((placeholders += 1));
+    originals.set(id, text.slice(span.start, span.end));
+    masked += `${text.slice(cursor, span.start)}\uE000${id}\uE001`;
+    cursor = span.end;
+  }
+  return {
+    text: masked + text.slice(cursor),
+    restore: (derived) =>
+      derived.replace(PLACEHOLDER_RE, (found, id: string) => originals.get(id) ?? found)
+  };
+}
+
+/** `transform` applied to what `text` says outside quoted code. */
+export function outsideQuotes(text: string, transform: (own: string) => string): string {
+  const quoted = maskQuotedMarkup(text);
+  return quoted.restore(transform(quoted.text));
+}
