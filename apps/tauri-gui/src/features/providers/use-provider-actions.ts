@@ -21,6 +21,7 @@ import {
   type ProviderSetupPorts
 } from "./provider-key-setup.js";
 import type { LocalServer } from "./local-servers.js";
+import { changeSettingsRecord } from "../settings/save-settings-patch.js";
 import { appendCustomSlot, newSlotId } from "./provider-settings-model.js";
 import type { ProviderModelsState } from "./use-provider-models.js";
 import type { ProviderPaneData } from "./use-provider-pane-data.js";
@@ -182,8 +183,7 @@ export function useProviderCommands(input: {
     },
     addCustom: async () => {
       const id = newSlotId();
-      const record = (await settingsActions.load()) ?? {};
-      await settingsActions.save(appendCustomSlot(record, id));
+      await changeSettingsRecord(settingsActions, (record) => appendCustomSlot(record, id));
       onChanged();
       data.addPending(`custom:${id}`);
       await data.reload();

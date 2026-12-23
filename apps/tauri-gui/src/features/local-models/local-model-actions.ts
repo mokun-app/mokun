@@ -12,6 +12,7 @@ import type {
 } from "@mokun/runtime/ipc/browser";
 import { uiText } from "../../i18n/ui-text.js";
 import { withCheckedModels, type ProviderSetupPorts } from "../providers/provider-key-setup.js";
+import { changeSettingsRecord } from "../settings/save-settings-patch.js";
 import { asRecord } from "../../domain/is-record.js";
 import type { SettingsRecord } from "../providers/provider-settings-model.js";
 
@@ -119,20 +120,18 @@ export async function changeLocalEngine(
   ports: LocalModelPorts,
   change: (saved: LocalEngineChoices) => LocalEngineChoices
 ): Promise<void> {
-  const record = await ports.settings.load();
-  // Without the stored record a save would write a nearly empty one over it.
-  if (!record) throw new Error(uiText("app.errors.noResponse"));
-  const saved: LocalEngineChoices = asRecord(record.localEngine) ?? {};
-  await ports.settings.save({ ...record, localEngine: { ...saved, ...change(saved) } });
+  await changeSettingsRecord(ports.settings, (record) => {
+    const saved: LocalEngineChoices = asRecord(record.localEngine) ?? {};
+    return { ...record, localEngine: { ...saved, ...change(saved) } };
+  });
   await ports.syncToRuntime();
 }
 
 /** Puts a model that is on this computer into the chat menu and makes it the one chats run on. */
 export async function chooseLocalModel(ports: LocalModelPorts, id: string): Promise<void> {
-  const record = await ports.settings.load();
-  if (!record) throw new Error(uiText("app.errors.noResponse"));
-  const next = withCheckedModels(record, LOCAL_ENGINE_PROVIDER, [id], new Set([id]));
-  await ports.settings.save(next);
+  await changeSettingsRecord(ports.settings, (record) =>
+    withCheckedModels(record, LOCAL_ENGINE_PROVIDER, [id], new Set([id]))
+  );
   await ports.syncToRuntime();
   if (!(await ports.chooseModel(id, LOCAL_ENGINE_PROVIDER))) {
     throw new Error(uiText("onboarding.model.useFailed"));

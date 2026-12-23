@@ -1,12 +1,13 @@
 /**
  * The edits the Providers pane saves into the settings record as they are
  * made: a field that passes its check, a model switch, a model's limits, a
- * model's name, the local reliability tier. Each one lands in the record
- * optimistically and goes back when the save fails.
+ * model's name, the local reliability tier. Each one shows at once, is applied
+ * to the stored record and goes back when the save fails.
  */
 
 import { useState } from "react";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
+import { changeSettingsRecord } from "../settings/save-settings-patch.js";
 import type { ProviderSettingsActions } from "./provider-actions.js";
 import type { ProviderEntry } from "./provider-catalog.js";
 import { fieldProblem, fieldProblemText } from "./provider-field-validation.js";
@@ -52,22 +53,20 @@ export function useProviderSettingsEdits(input: {
   const [problems, setProblems] = useState<Record<string, string>>({});
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  const persist = (next: SettingsRecord): void => {
+  const persist = (change: (record: SettingsRecord) => SettingsRecord): void => {
     const previous = latestSettings();
-    setSettings(next);
+    if (!previous) return;
+    setSettings(change(previous));
     setSaveError(null);
-    void settingsActions
-      .save(next)
+    void changeSettingsRecord(settingsActions, change)
       .then(() => onChanged())
       .catch((error: unknown) => {
         setSettings(previous);
         setSaveError(unknownErrorMessage(error));
       });
   };
-  const checked = (): EnabledModel[] => enabledModelsFrom(latestSettings());
-  const withChecked = (list: EnabledModel[]): void => {
-    persist({ ...(latestSettings() ?? {}), enabledModels: list });
-  };
+  const changeChecked = (change: (list: EnabledModel[]) => EnabledModel[]): void =>
+    persist((record) => ({ ...record, enabledModels: change(enabledModelsFrom(record)) }));
   const problemKey = (providerId: string, key: string): string => `${providerId}\u0000${key}`;
 
   return {
@@ -77,7 +76,6 @@ export function useProviderSettingsEdits(input: {
         ? slotDisplayName(settings, entry.id, entry.name)
         : readSettingString(settings, key),
     commitField: (entry, key, value) => {
-      const record = latestSettings();
       const problem = fieldProblem(key, value);
       setProblems((current) => {
         const next = { ...current };
@@ -85,27 +83,35 @@ export function useProviderSettingsEdits(input: {
         else delete next[problemKey(entry.id, key)];
         return next;
       });
-      if (problem || !record) return;
-      const { next } = applyProviderDrafts(
-        record,
-        entry.id,
-        (name) => (name === key ? { ...EMPTY_FIELD, dirty: true, draft: value } : EMPTY_FIELD),
-        entry
+      if (problem) return;
+      persist(
+        (record) =>
+          applyProviderDrafts(
+            record,
+            entry.id,
+            (name) => (name === key ? { ...EMPTY_FIELD, dirty: true, draft: value } : EMPTY_FIELD),
+            entry
+          ).next
       );
-      persist(next);
     },
-    toggleModel: (providerId, model) =>
-      withChecked(toggleEnabledModel(checked(), providerId, model)),
+    toggleModel: (providerId, model) => {
+      const isOn = (list: EnabledModel[]): boolean =>
+        list.some((entry) => entry.provider === providerId && entry.model === model);
+      // What the switch showed decides: a model another window switched meanwhile is not flipped back.
+      const wasOn = isOn(enabledModelsFrom(latestSettings()));
+      changeChecked((list) =>
+        isOn(list) === wasOn ? toggleEnabledModel(list, providerId, model) : list
+      );
+    },
     setOverrides: (providerId, model, overrides) =>
-      withChecked(setModelOverrides(checked(), providerId, model, overrides)),
+      changeChecked((list) => setModelOverrides(list, providerId, model, overrides)),
     renameModel: (providerId, model, label) =>
-      withChecked(renameEnabledModel(checked(), providerId, model, label)),
+      changeChecked((list) => renameEnabledModel(list, providerId, model, label)),
     removeModel: (providerId, model) =>
-      withChecked(removeEnabledModel(checked(), providerId, model)),
+      changeChecked((list) => removeEnabledModel(list, providerId, model)),
     setReliabilityTier: (value) => {
-      const record = latestSettings();
-      if (!record || !(RELIABILITY_TIERS as readonly string[]).includes(value)) return;
-      persist({ ...record, modelReliabilityTierOverride: value });
+      if (!(RELIABILITY_TIERS as readonly string[]).includes(value)) return;
+      persist((record) => ({ ...record, modelReliabilityTierOverride: value }));
     },
     saveError,
     clearSaveError: () => setSaveError(null)

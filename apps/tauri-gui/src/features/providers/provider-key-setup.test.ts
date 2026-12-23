@@ -2,8 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import type { LocalServer } from "./local-servers.js";
 import {
   adoptLocalServer,
+  connectLocalServer,
   enableCheckedModels,
   fetchProviderModels,
+  registerProvider,
   removeServerSlot,
   saveServerSlot,
   storeProviderKey,
@@ -66,6 +68,38 @@ describe("storeProviderKey", () => {
     await expect(
       storeProviderKey(ports({ credentials: null }), { id: "openai", defaultBaseUrl: "" }, "k")
     ).rejects.toThrow();
+  });
+});
+
+describe("without the stored settings", () => {
+  const slot = { id: "s1", name: "Finch", baseUrl: "http://127.0.0.1:9/v1" };
+  const server = {
+    kind: "lmstudio",
+    label: "LM Studio",
+    baseUrl: "http://127.0.0.1:1234/v1",
+    models: ["m1"]
+  } as unknown as LocalServer;
+  const entry = { id: "openai", keyedCredentials: true, defaultBaseUrl: "" };
+  it.each<[string, (p: ProviderSetupPorts) => Promise<unknown>]>([
+    ["a key", (p) => storeProviderKey(p, entry, "k")],
+    ["a provider", (p) => registerProvider(p, entry)],
+    ["models", (p) => enableCheckedModels(p, "openai", ["m1"], new Set(["m1"]), "m1")],
+    ["a server slot", (p) => saveServerSlot(p, slot)],
+    ["a removal", (p) => removeServerSlot(p, "custom:s1", true)],
+    ["a found server", (p) => connectLocalServer(p, server, false)]
+  ])("saves nothing for %s and says so", async (_what, step) => {
+    const save = vi.fn(async () => {});
+    const clear = vi.fn(async () => {});
+    const set = vi.fn(async () => {});
+    const p = ports({
+      settings: { load: async () => null, save },
+      credentials: { status: async () => [], set, clear }
+    });
+    await expect(step(p)).rejects.toThrow(/settings record/);
+    expect(save).not.toHaveBeenCalled();
+    expect(set).not.toHaveBeenCalled();
+    expect(clear).not.toHaveBeenCalled();
+    expect(p.chooseModel).not.toHaveBeenCalled();
   });
 });
 

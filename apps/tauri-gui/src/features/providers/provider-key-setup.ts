@@ -27,6 +27,7 @@ import {
   type ProviderTestResult,
   type SettingsRecord
 } from "./provider-settings-model.js";
+import { changeSettingsRecord } from "../settings/save-settings-patch.js";
 import { uiText } from "../../i18n/ui-text.js";
 
 export interface ProviderSetupPorts {
@@ -60,9 +61,10 @@ export async function storeProviderKey(
 ): Promise<void> {
   const field = secretFieldForProvider(entry.id);
   if (!field || !ports.credentials) throw new Error(uiText("providers.view.testFailed"));
-  const record = (await ports.settings.load()) ?? {};
-  const { next } = applyProviderDrafts(record, entry.id, () => EMPTY_FIELD, entry);
-  await ports.settings.save(next);
+  await changeSettingsRecord(
+    ports.settings,
+    (record) => applyProviderDrafts(record, entry.id, () => EMPTY_FIELD, entry).next
+  );
   await ports.credentials.set(field, key.trim());
   await ports.syncToRuntime();
 }
@@ -104,16 +106,16 @@ export async function enableCheckedModels(
   checked: ReadonlySet<string>,
   activate: string | null
 ): Promise<void> {
-  const record = (await ports.settings.load()) ?? {};
-  await ports.settings.save(withCheckedModels(record, providerId, fetched, checked));
+  await changeSettingsRecord(ports.settings, (record) =>
+    withCheckedModels(record, providerId, fetched, checked)
+  );
   await ports.syncToRuntime();
   if (activate) await ports.chooseModel(activate, providerId);
 }
 
 /** Saves an OpenAI-compatible server as a `customProviders[]` slot; returns its provider id. */
 export async function saveServerSlot(ports: ProviderSetupPorts, slot: ServerSlot): Promise<string> {
-  const record = (await ports.settings.load()) ?? {};
-  await ports.settings.save(withServerSlot(record, slot));
+  await changeSettingsRecord(ports.settings, (record) => withServerSlot(record, slot));
   await ports.syncToRuntime();
   return `custom:${slot.id}`;
 }
@@ -124,11 +126,22 @@ export async function removeServerSlot(
   providerId: string,
   clearKey: boolean
 ): Promise<void> {
-  const record = (await ports.settings.load()) ?? {};
-  await ports.settings.save(withoutCustomSlot(record, providerId));
+  await changeSettingsRecord(ports.settings, (record) => withoutCustomSlot(record, providerId));
   const field = secretFieldForProvider(providerId);
   if (clearKey && field && ports.credentials) await ports.credentials.clear(field);
   await ports.syncToRuntime();
+}
+
+/** Points the provider that matches a found server at it (`planLocalServerUse`); returns its id. */
+async function pointAtServer(ports: ProviderSetupPorts, server: LocalServer): Promise<string> {
+  const slotId = newSlotId();
+  let providerId = "";
+  await changeSettingsRecord(ports.settings, (record) => {
+    const plan = planLocalServerUse(server, record, slotId);
+    providerId = plan.providerId;
+    return plan.record;
+  });
+  return providerId;
 }
 
 /**
@@ -142,11 +155,9 @@ export async function adoptLocalServer(
 ): Promise<{ providerId: string; model: string } | null> {
   const model = server.models[0];
   if (!model) return null;
-  const record = (await ports.settings.load()) ?? {};
-  const plan = planLocalServerUse(server, record, newSlotId());
-  if (plan.record !== record) await ports.settings.save(plan.record);
-  await enableCheckedModels(ports, plan.providerId, [model], new Set([model]), model);
-  return { providerId: plan.providerId, model };
+  const providerId = await pointAtServer(ports, server);
+  await enableCheckedModels(ports, providerId, [model], new Set([model]), model);
+  return { providerId, model };
 }
 
 /**
@@ -158,9 +169,10 @@ export async function registerProvider(
   entry: Pick<ProviderEntry, "id" | "keyedCredentials" | "defaultBaseUrl"> &
     Partial<Pick<ProviderEntry, "isLocal">>
 ): Promise<void> {
-  const record = (await ports.settings.load()) ?? {};
-  const { next } = applyProviderDrafts(record, entry.id, () => EMPTY_FIELD, entry);
-  await ports.settings.save(next);
+  await changeSettingsRecord(
+    ports.settings,
+    (record) => applyProviderDrafts(record, entry.id, () => EMPTY_FIELD, entry).next
+  );
   await ports.syncToRuntime();
 }
 
@@ -175,9 +187,7 @@ export async function connectLocalServer(
   makeLive: boolean
 ): Promise<string | null> {
   if (makeLive) return (await adoptLocalServer(ports, server))?.providerId ?? null;
-  const record = (await ports.settings.load()) ?? {};
-  const plan = planLocalServerUse(server, record, newSlotId());
-  if (plan.record !== record) await ports.settings.save(plan.record);
+  const providerId = await pointAtServer(ports, server);
   await ports.syncToRuntime();
-  return plan.providerId;
+  return providerId;
 }
