@@ -4,7 +4,7 @@ import { chmodSync, mkdirSync, readFileSync, statSync, writeFileSync } from "nod
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
 import { buildMinimalPdf } from "./fixtures/minimal-pdf.js";
@@ -20,6 +20,7 @@ import { findLibreOffice, renderOfficeToPdf } from "./office-render.js";
 
 const previous = process.env.MOKUN_OFFICE_PACK_DIR;
 afterEach(() => {
+  vi.unstubAllGlobals();
   if (previous === undefined) delete process.env.MOKUN_OFFICE_PACK_DIR;
   else process.env.MOKUN_OFFICE_PACK_DIR = previous;
 });
@@ -37,6 +38,23 @@ describe("Office rendering pack", () => {
     expect(officePackTarget("darwin", "x64")).toBeNull();
     expect(officePackTarget("linux", "x64")).toBe("linux-x64");
   });
+
+  it.skipIf(!officePackTarget())(
+    "reports a failed write of the download instead of hanging on it",
+    async () => {
+      process.env.MOKUN_OFFICE_PACK_DIR = await makeTempDir("mokun-office-pack-write-");
+      vi.stubGlobal("fetch", async () => new Response(new Uint8Array(1024 * 1024)));
+      // A URL without a file name makes the download target a directory, so the write fails.
+      const artifact = {
+        url: "https://example.com/",
+        sha256: "0".repeat(64),
+        bytes: 1024 * 1024,
+        kind: "dmg" as const
+      };
+      await expect(installOfficePack({ artifact })).rejects.toThrow(/EISDIR/);
+    },
+    20_000
+  );
 
   it.skipIf(process.platform !== "darwin" || process.arch !== "arm64")(
     "installs from a disk image after checking the digest, is found by the render chain, and removes cleanly",

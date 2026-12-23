@@ -17,6 +17,9 @@ import { createHash } from "node:crypto";
 import { createWriteStream, existsSync, readdirSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { Readable, Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import { promisify } from "node:util";
 
 import { mokunConfigDir } from "./config-dir.js";
@@ -156,22 +159,20 @@ async function download(
   }
   const response = await fetch(url);
   if (!response.ok || !response.body) throw new Error(`download failed: HTTP ${response.status}`);
-  const out = createWriteStream(target);
   let received = 0;
-  const reader = (response.body as ReadableStream<Uint8Array>).getReader();
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      hash.update(value);
-      received += value.length;
-      if (!out.write(value))
-        await new Promise<void>((resolve) => out.once("drain", () => resolve()));
+  const measure = new Transform({
+    transform(chunk: Buffer, _encoding, done) {
+      hash.update(chunk);
+      received += chunk.length;
       onProgress?.(received);
+      done(null, chunk);
     }
-  } finally {
-    await new Promise<void>((resolve) => out.end(resolve));
-  }
+  });
+  await pipeline(
+    Readable.fromWeb(response.body as WebReadableStream<Uint8Array>),
+    measure,
+    createWriteStream(target)
+  );
   return hash.digest("hex");
 }
 
