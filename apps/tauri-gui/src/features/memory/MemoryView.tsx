@@ -21,6 +21,7 @@ import { InlineError } from "../../ui/primitives/InlineError.js";
 import { SettingsCard, SettingsSectionHeader } from "../../ui/primitives/SettingsPaneCard.js";
 import { useConfirmAlert, type ConfirmRequest } from "../../ui/primitives/AlertDialog.js";
 import { useElementWidth } from "../../ui/primitives/use-element-width.js";
+import { unknownErrorMessage } from "../../domain/unknown-error.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { EditForm, MemoryRow } from "./MemoryViewRows.js";
 import { MemoryHeader } from "./MemoryHeader.js";
@@ -115,7 +116,8 @@ function useMemoryWrites(actions: MemoryActions, list: MemoryList) {
       setDeletingId(id);
       void actions
         .remove(id)
-        .then((ok) => ok && list.reload())
+        .catch(() => false)
+        .then((ok) => (ok ? list.reload() : list.setError(uiText("app.errors.remove"))))
         .finally(() => setDeletingId(null));
     },
     exportMarkdown: (): void => {
@@ -124,7 +126,11 @@ function useMemoryWrites(actions: MemoryActions, list: MemoryList) {
         .catch(() => false)
         .then((ok) => list.setError(ok ? null : uiText("memory.header.exportFailed")));
     },
-    clearAll: (): void => void actions.clearAll().then(list.reload)
+    clearAll: (): void => {
+      void actions.clearAll().then(list.reload, (cause: unknown) => {
+        list.setError(unknownErrorMessage(cause, uiText("app.errors.clear")));
+      });
+    }
   };
 }
 

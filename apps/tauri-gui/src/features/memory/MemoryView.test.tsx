@@ -228,6 +228,27 @@ describe("MemoryView", () => {
     await waitFor(() => expect(api.calls).toContain("clear"));
   });
 
+  it("says so when a delete or clearing everything fails", async () => {
+    await settled(
+      actions({
+        remove: async () => false,
+        clearAll: async () => {
+          throw new Error("store is locked");
+        }
+      })
+    );
+    fireEvent.click(screen.getByLabelText("Delete memory Deploy"));
+    fireEvent.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete" })
+    );
+    expect(await screen.findByText("Remove failed")).toBeDefined();
+    pick("Clear all…");
+    fireEvent.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: "Clear all" })
+    );
+    expect(await screen.findByText("store is locked")).toBeDefined();
+  });
+
   it("validates entries defensively", () => {
     expect(
       readMemoryEntry({ id: "x", topic: "t", content: "c", tags: ["a", 1], confidence: "high" })
