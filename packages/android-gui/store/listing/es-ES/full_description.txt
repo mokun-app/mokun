@@ -1,0 +1,26 @@
+Mokun es un agente de IA de código abierto que funciona en tu propio equipo: hecho para modelos locales en LM Studio, Ollama o llama.cpp, y también para Claude, GPT o Gemini. Esta es su app complementaria para Android: se conecta con Mokun en tu Mac, tu PC con Windows o tu equipo con Linux para que sigas trabajando desde el sofá, la cocina o la habitación de al lado.
+
+Esta app necesita Mokun en un equipo. No es un chatbot por sí sola: tu equipo hace el trabajo, y el teléfono muestra tus chats, envía tus mensajes y presenta las respuestas a medida que llegan.
+
+QUÉ PUEDES HACER
+• Continuar cualquier chat de tu equipo o empezar uno nuevo desde el teléfono.
+• Seguir una tarea de programación: los pasos, los archivos que cambió y las comprobaciones que hizo.
+• Responder a las preguntas del agente y permitir o rechazar sus acciones cuando lo pida.
+• Salir de la app mientras trabaja: una notificación te avisa cuando la respuesta está lista o Mokun te necesita.
+• Dictar o hablar con Mokun en voz alta.
+• Compartir texto, enlaces, fotos y archivos de otras apps directamente en un chat.
+• Abrir lo que Mokun creó (documentos, páginas, presentaciones, hojas de cálculo) y compartirlo.
+• Ver cómo trabaja el agente en el navegador de tu equipo.
+• Escribir aunque tu equipo no esté disponible. El mensaje se envía en cuanto vuelve.
+• En una tableta, tus chats aparecen junto al que tienes abierto.
+
+PRIVADA DESDE EL DISEÑO
+La app se conecta solo con los equipos que vinculas, mediante una conexión cifrada y fijada a cada uno. No hay cuentas, ni anuncios, ni analítica, ni rastreo, ni un servidor de Mokun de por medio. Tu voz se reconoce en el teléfono. Si una respuesta es dañina, puedes denunciarla; la denuncia solo se envía cuando tocas Enviar.
+
+QUÉ NECESITAS
+• Mokun en un Mac con chip de Apple y macOS 26, un PC con Windows 10 u 11 o un PC con Linux (gratis en mokun.app).
+• Un modelo: uno local en LM Studio, Ollama o llama.cpp, o una clave de un proveedor en la nube.
+• El teléfono y el equipo en la misma red, en casa o mediante tu propia VPN.
+• Vincular una sola vez: Mokun muestra un código QR en tu equipo y la app lo escanea.
+
+Mokun es gratis y de código abierto, con licencia Apache 2.0.

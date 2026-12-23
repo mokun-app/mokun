@@ -1,0 +1,1 @@
+The first version of Mokun Companion for Android: your chats and projects from the computer, approvals and questions, dictation and talk mode, sharing into a chat, and notifications when an answer is ready.

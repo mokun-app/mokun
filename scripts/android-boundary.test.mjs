@@ -234,3 +234,28 @@ describe("android app shell contract", () => {
     expect(props).toMatch(/^distributionSha256Sum=[0-9a-f]{64}$/m);
   });
 });
+
+describe("google play listing", () => {
+  const LISTING = path.join(ANDROID, "store/listing");
+  const LIMITS = {
+    "title.txt": 30,
+    "short_description.txt": 80,
+    "full_description.txt": 4000,
+    "release_notes.txt": 500
+  };
+
+  it("has every text in every language of the app, within Play's limits", () => {
+    const languages = readdirSync(LISTING);
+    const locales = JSON.parse(
+      readFileSync(path.join(REPO_ROOT, "contracts/ui-locale.json"), "utf8")
+    );
+    expect(languages).toHaveLength(locales.locales.length);
+    for (const language of languages) {
+      for (const [file, limit] of Object.entries(LIMITS)) {
+        const text = readFileSync(path.join(LISTING, language, file), "utf8").trim();
+        expect(text.length, `${language}/${file}`).toBeGreaterThan(0);
+        expect(text.length, `${language}/${file}`).toBeLessThanOrEqual(limit);
+      }
+    }
+  });
+});

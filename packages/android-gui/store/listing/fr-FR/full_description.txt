@@ -1,0 +1,26 @@
+Mokun est un agent IA open source qui fonctionne sur votre propre ordinateur : conçu pour les modèles locaux dans LM Studio, Ollama ou llama.cpp, et tout aussi à l’aise avec Claude, GPT ou Gemini. Cette app est son app compagnon pour Android : elle se connecte à Mokun sur votre Mac, votre PC Windows ou votre ordinateur Linux, pour continuer à travailler depuis le canapé, la cuisine ou la pièce d’à côté.
+
+Cette app a besoin de Mokun sur un ordinateur. Ce n’est pas un chatbot autonome : votre ordinateur fait le travail, et le téléphone affiche vos chats, envoie vos messages et montre les réponses au fil de l’eau.
+
+CE QUE VOUS POUVEZ FAIRE
+• Reprendre n’importe quel chat de votre ordinateur, ou en commencer un depuis le téléphone.
+• Suivre une tâche de programmation : les étapes, les fichiers modifiés et les vérifications effectuées.
+• Répondre aux questions de l’agent, et autoriser ou refuser ses actions quand il le demande.
+• Quitter l’app pendant qu’il travaille : une notification vous prévient quand la réponse est prête ou que Mokun a besoin de vous.
+• Dicter, ou parler à Mokun à voix haute.
+• Partager du texte, des liens, des photos et des fichiers d’autres apps directement dans un chat.
+• Ouvrir ce que Mokun a créé (documents, pages, présentations, feuilles de calcul) et le partager.
+• Regarder l’agent travailler dans le navigateur de votre ordinateur.
+• Écrire même quand l’ordinateur est injoignable. Le message part dès son retour.
+• Sur une tablette, vos chats s’affichent à côté de celui qui est ouvert.
+
+PRIVÉE PAR CONCEPTION
+L’app se connecte uniquement aux ordinateurs que vous associez, par une connexion chiffrée et liée à chacun d’eux. Aucun compte, aucune publicité, aucune mesure d’audience, aucun suivi, et aucun serveur Mokun entre les deux. Votre voix est reconnue sur le téléphone. Si une réponse est nuisible, vous pouvez la signaler ; le signalement ne part que lorsque vous touchez Envoyer.
+
+CE QU’IL VOUS FAUT
+• Mokun sur un Mac avec puce Apple et macOS 26, un PC sous Windows 10 ou 11, ou un PC sous Linux (gratuit sur mokun.app).
+• Un modèle : un modèle local dans LM Studio, Ollama ou llama.cpp, ou une clé d’API d’un fournisseur cloud.
+• Le téléphone et l’ordinateur sur le même réseau, chez vous ou via votre propre VPN.
+• Une seule association : Mokun affiche un code QR sur votre ordinateur, l’app le scanne.
+
+Mokun est gratuit et open source, sous licence Apache 2.0.

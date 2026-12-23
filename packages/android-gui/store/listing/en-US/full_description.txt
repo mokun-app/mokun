@@ -1,0 +1,26 @@
+Mokun is an open-source AI agent that runs on your own computer, built for local models in LM Studio, Ollama or llama.cpp and just as happy with Claude, GPT or Gemini. This app is its companion for Android: it connects to Mokun on your Mac, Windows or Linux computer, so you can keep working with it from the sofa, the kitchen or the next room.
+
+This app needs Mokun on a computer. It is not a chatbot of its own: your computer does the work, and the phone shows your chats, sends your messages and streams the answers as they come in.
+
+WHAT YOU CAN DO
+• Continue any chat from your computer, or start a new one from the phone.
+• Follow a coding job: the steps, the files it changed and the checks it ran.
+• Answer the agent's questions, and allow or deny its actions when it asks.
+• Leave the app while it works: a notification tells you when the answer is ready or Mokun needs you.
+• Dictate, or talk with Mokun out loud.
+• Share text, links, photos and files from other apps straight into a chat.
+• Open what Mokun made (documents, pages, slides, spreadsheets) and share it on.
+• Watch the agent work in the browser on your computer.
+• Write while your computer is out of reach. The message goes out once it is back.
+• On a tablet, your chats sit next to the open one.
+
+PRIVATE BY DESIGN
+The app connects only to the computers you pair, over an encrypted connection pinned to each of them. There are no accounts, no ads, no analytics and no tracking, and no Mokun server in between. Your voice is recognized on the phone. If an answer is harmful, you can report it; the report is sent only when you press Send.
+
+WHAT YOU NEED
+• Mokun on a Mac with Apple silicon and macOS 26, a Windows 10 or 11 PC, or a Linux PC (free, from mokun.app).
+• A model: a local one in LM Studio, Ollama or llama.cpp, or a key for a cloud provider.
+• Phone and computer in the same network, at home or through your own VPN.
+• Pair once: Mokun on your computer shows a QR code, the app scans it.
+
+Mokun is free and open source under the Apache 2.0 license.

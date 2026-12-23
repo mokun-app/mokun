@@ -1,0 +1,26 @@
+Mokun ist ein quelloffener KI-Agent, der auf deinem eigenen Computer läuft: gebaut für lokale Modelle in LM Studio, Ollama oder llama.cpp, und genauso gut mit Claude, GPT oder Gemini. Diese App ist die Begleit-App für Android. Sie verbindet sich mit Mokun auf deinem Mac, Windows- oder Linux-Computer, damit du vom Sofa, aus der Küche oder vom Nebenzimmer aus weiterarbeiten kannst.
+
+Diese App braucht Mokun auf einem Computer. Sie ist kein eigener Chatbot: Dein Computer erledigt die Arbeit, das Handy zeigt deine Chats, schickt deine Nachrichten und lässt die Antworten live mitlaufen.
+
+DAS KANNST DU DAMIT TUN
+• Jeden Chat vom Computer weiterführen oder am Handy einen neuen beginnen.
+• Einen Programmierauftrag verfolgen: die Schritte, die geänderten Dateien und die Prüfungen.
+• Rückfragen des Agenten beantworten und Aktionen erlauben oder ablehnen, wenn er fragt.
+• Die App verlassen, während er arbeitet: Eine Mitteilung sagt dir, wenn die Antwort fertig ist oder Mokun dich braucht.
+• Diktieren oder laut mit Mokun sprechen.
+• Text, Links, Fotos und Dateien aus anderen Apps direkt in einen Chat teilen.
+• Öffnen, was Mokun erstellt hat (Dokumente, Seiten, Folien, Tabellen), und es weitergeben.
+• Dem Agenten im Browser auf deinem Computer bei der Arbeit zusehen.
+• Schreiben, auch wenn der Computer gerade nicht erreichbar ist. Die Nachricht geht raus, sobald er wieder da ist.
+• Auf dem Tablet stehen deine Chats neben dem geöffneten.
+
+PRIVAT VON ANFANG AN
+Die App verbindet sich nur mit den Computern, die du koppelst, über eine verschlüsselte und fest an sie gebundene Verbindung. Es gibt keine Konten, keine Werbung, keine Analyse, kein Tracking und keinen Mokun-Server dazwischen. Deine Stimme wird auf dem Handy erkannt. Ist eine Antwort schädlich, kannst du sie melden; die Meldung geht erst raus, wenn du auf Senden tippst.
+
+DAS BRAUCHST DU
+• Mokun auf einem Mac mit Apple-Chip und macOS 26, einem PC mit Windows 10 oder 11 oder einem Linux-PC (kostenlos auf mokun.app).
+• Ein Modell: ein lokales in LM Studio, Ollama oder llama.cpp oder einen Schlüssel für einen Cloud-Anbieter.
+• Handy und Computer im selben Netz, zu Hause oder über dein eigenes VPN.
+• Einmal koppeln: Mokun am Computer zeigt einen QR-Code, die App scannt ihn.
+
+Mokun ist kostenlos und quelloffen unter der Apache-2.0-Lizenz.
