@@ -152,7 +152,7 @@ function quotedSpans(text: string): Span[] {
 /** Noncharacters stand in for the characters every markup marker starts with. */
 const HIDDEN: Readonly<Record<string, string>> = { "<": "\uFDD0", "[": "\uFDD1", "｜": "\uFDD2" };
 const SHOWN: Readonly<Record<string, string>> = { "\uFDD0": "<", "\uFDD1": "[", "\uFDD2": "｜" };
-const MARKUP_CHAR_RE = /<|\[(?=\/?tools\]|TOOL_CALLS\])|｜(?=DSML)/g;
+const MARKUP_CHAR_RE = /<|\[(?=\/?tools\]|TOOL_CALLS\]|\/?THINK\])|｜(?=DSML)/g;
 const HIDDEN_CHAR_RE = /[\uFDD0-\uFDD2]/g;
 
 export interface QuotedMask {

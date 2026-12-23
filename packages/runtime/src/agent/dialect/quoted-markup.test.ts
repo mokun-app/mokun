@@ -4,6 +4,8 @@ import { stripXmlToolCallMarkup } from "../formatters/xml-tool-markup.js";
 import { StreamAccumulator } from "../stream-accumulator.js";
 import { getDialectDefinition } from "./dialect-registry.js";
 import type { Dialect } from "./dialect-types.js";
+import { normalizeForeignThinkingMarkup } from "./foreign-markup.js";
+import { outsideQuotes } from "./quoted-markup.js";
 
 const FORMS = [
   {
@@ -119,6 +121,13 @@ describe("quoted markup", () => {
     "While streaming: the `<invoke"
   ])("survives the display pass byte for byte: %s", (answer) => {
     expect(stripXmlToolCallMarkup(answer)).toBe(answer);
+  });
+
+  it.each([
+    "Mistral marks reasoning with `[THINK]` and `[/THINK]`.",
+    "Delimiters:\n```\n<seed:think>\nplan\n</seed:think>\n[THINK]plan[/THINK]\n```\nDone."
+  ])("keeps quoted thinking delimiters as written: %s", (answer) => {
+    expect(outsideQuotes(answer, normalizeForeignThinkingMarkup)).toBe(answer);
   });
 
   it("lets a channel marker end a fence left open in the thought channel", () => {
