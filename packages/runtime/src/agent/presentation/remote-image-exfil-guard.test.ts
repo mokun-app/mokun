@@ -50,6 +50,38 @@ describe("neutralizeRemoteMarkdownImages", () => {
     expect(neutralizeRemoteMarkdownImages(text)).toBe(text);
   });
 
+  const REMOTE = "![x](https://e.example/p.png)";
+
+  it.each([
+    ["between escaped backticks", `\\\`${REMOTE}\\\``],
+    ["after a line that only starts like a fence", `\`\`\` a \`\`\` b\n${REMOTE}`],
+    ["after a closed tilde fence with a longer closer", `~~~\ncode\n~~~~\n${REMOTE}`],
+    ["after a fence a list item leaves open", `1. Run:\n\n   \`\`\`\n${REMOTE}`],
+    ["after an indented closer of a list-item fence", `- \`\`\`\n  a\n  \`\`\`\n${REMOTE}`],
+    ["after a fence with CRLF line ends", `\`\`\`\r\na\r\n\`\`\`\r\n${REMOTE}`],
+    ["behind a backtick run paired with an earlier line", `a \` b\nc \` ${REMOTE} \``],
+    ["between backtick runs of different length", `\`\` ${REMOTE} \``],
+    ["with code in its alt text", "![`x`](https://e.example/p.png)"]
+  ])("rewrites an image %s", (_where, text) => {
+    expect(neutralizeRemoteMarkdownImages(text)).not.toContain("![");
+  });
+
+  it.each([
+    ["an indented fence", `  \`\`\`md\n  ${REMOTE}\n  \`\`\``],
+    ["a fence whose closer is longer", `~~~\n${REMOTE}\n~~~~`],
+    ["a fence still open", `\`\`\`\na\n\`\`\`js\n${REMOTE}\n`],
+    ["a double-backtick span holding a backtick", `\`\` \` ${REMOTE} \`\``]
+  ])("leaves an image in %s", (_where, text) => {
+    expect(neutralizeRemoteMarkdownImages(text)).toBe(text);
+  });
+
+  it("stays linear on floods of backtick runs and fences", () => {
+    for (const flood of ["`a` ".repeat(50_000), "`".repeat(100_000), "```\n".repeat(25_000)]) {
+      const text = `${flood}![`;
+      expect(neutralizeRemoteMarkdownImages(text)).toBe(text);
+    }
+  });
+
   it("runs inside the user-visible sanitizer used by every client", () => {
     expect(sanitizeUserVisibleAssistantText("![p](https://e.example/?d=secret)")).not.toContain(
       "![p]"

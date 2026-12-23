@@ -18,6 +18,7 @@
  * Code fences and inline code are left untouched.
  */
 
+import { closesFence, parseFence, type FenceLine } from "../../utils/markdown-plain-text.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 /**
@@ -264,19 +265,101 @@ function neutralizeSegment(segment: string, remoteLabels: ReadonlySet<string>): 
   );
 }
 
-/** Split markdown into alternating prose / code spans so code is never rewritten. */
-function splitOutsideCode(text: string): Array<{ code: boolean; value: string }> {
-  const parts: Array<{ code: boolean; value: string }> = [];
-  const codeRe = /(^|\n)(```|~~~)[^\n]*\n[\s\S]*?(?:\n\2[^\n]*(?=\n|$)|$)|`[^`\n]+`/g;
-  let last = 0;
-  for (const match of text.matchAll(codeRe)) {
-    const start = match.index ?? 0;
-    if (start > last) parts.push({ code: false, value: text.slice(last, start) });
-    parts.push({ code: true, value: match[0] });
-    last = start + match[0].length;
+interface Span {
+  start: number;
+  end: number;
+}
+
+/**
+ * The code spans of one line. A span ends at the next backtick run of its
+ * opener's length. `unpaired` holds the run lengths earlier lines of the
+ * paragraph left open: a run that may close one of those opens nothing.
+ */
+function inlineCodeSpans(line: string, offset: number, unpaired: Set<number>): Span[] {
+  const runs = [...line.matchAll(/`+/g)];
+  const byLength = new Map<number, number[]>();
+  runs.forEach((run, i) => {
+    const same = byLength.get(run[0].length);
+    if (same) same.push(i);
+    else byLength.set(run[0].length, [i]);
+  });
+  const passed = new Map<number, number>();
+  const spans: Span[] = [];
+  let backslashes = 0;
+  for (let i = 0; i < runs.length; i++) {
+    const { 0: run, index } = runs[i]!;
+    if (unpaired.delete(run.length)) continue;
+    backslashes = 0;
+    while (line[index - backslashes - 1] === "\\") backslashes++;
+    const escaped = backslashes % 2;
+    const length = run.length - escaped;
+    if (length === 0) continue;
+    const candidates = byLength.get(length) ?? [];
+    let next = passed.get(length) ?? 0;
+    while (next < candidates.length && candidates[next]! <= i) next++;
+    passed.set(length, next);
+    const closer = candidates[next];
+    if (closer === undefined) {
+      unpaired.add(length);
+      continue;
+    }
+    spans.push({ start: offset + index + escaped, end: offset + runs[closer]!.index + length });
+    i = closer;
   }
-  if (last < text.length) parts.push({ code: false, value: text.slice(last) });
-  return parts;
+  return spans;
+}
+
+/**
+ * The spans of `text` that every Markdown renderer shows as code. Where that is
+ * in doubt the text counts as prose, so an image there is still rewritten; this
+ * is stricter than the dialect plane's reading of quoted markup.
+ */
+function codeSpans(text: string): Span[] {
+  const spans: Span[] = [];
+  const unpaired = new Set<number>();
+  let fence: { line: FenceLine; start: number; indent: number } | undefined;
+  let at = 0;
+  for (const raw of text.split("\n")) {
+    const start = at;
+    at += raw.length + 1;
+    const line = raw.endsWith("\r") ? raw.slice(0, -1) : raw;
+    const indent = /^ */.exec(line)![0].length;
+    if (fence) {
+      if (closesFence(line, fence.line)) {
+        spans.push({ start: fence.start, end: start + raw.length });
+        fence = undefined;
+      } else if (line.trim() !== "" && indent < fence.indent) {
+        // The fence may belong to a list item that this line leaves: which
+        // later run opens or closes code is no longer certain.
+        return [...spans, { start: fence.start, end: start }];
+      }
+      continue;
+    }
+    const opener = parseFence(line);
+    if (opener) fence = { line: opener, start, indent };
+    if (opener || line.trim() === "") unpaired.clear();
+    else spans.push(...inlineCodeSpans(line, start, unpaired));
+  }
+  if (fence) spans.push({ start: fence.start, end: text.length });
+  return spans;
+}
+
+/** What an image or its destination is built from, and the stand-ins used inside code. */
+const CODE_MARKS = "[]()<>";
+const STAND_INS = "\uFDD8\uFDD9\uFDDA\uFDDB\uFDDC\uFDDD";
+const STAND_IN_RE = /[\uFDD8-\uFDDD]/g;
+
+/** `text` with no image syntax left inside its code, one character for one. */
+function hideCode(text: string): string {
+  let out = "";
+  let cursor = 0;
+  for (const { start, end } of codeSpans(text)) {
+    const code = text.slice(start, end);
+    out += text.slice(cursor, start);
+    out += code.replace(/[[\]()<>]/g, (mark) => STAND_INS[CODE_MARKS.indexOf(mark)]!);
+    cursor = end;
+  }
+  return out + text.slice(cursor);
 }
 
 export function neutralizeRemoteMarkdownImages(text: string): string {
@@ -285,7 +368,10 @@ export function neutralizeRemoteMarkdownImages(text: string): string {
   for (const match of text.matchAll(REFERENCE_DEFINITION_RE)) {
     if (isRemoteDestination(match[2] ?? "")) remoteReferences.add(normalizeLabel(match[1] ?? ""));
   }
-  return splitOutsideCode(text)
-    .map((part) => (part.code ? part.value : neutralizeSegment(part.value, remoteReferences)))
-    .join("");
+  // Code is hidden, not cut out: an image may carry code in its alt text.
+  const hidden = hideCode(text.replace(STAND_IN_RE, "\uFFFD"));
+  return neutralizeSegment(hidden, remoteReferences).replace(
+    STAND_IN_RE,
+    (standIn) => CODE_MARKS[STAND_INS.indexOf(standIn)]!
+  );
 }
