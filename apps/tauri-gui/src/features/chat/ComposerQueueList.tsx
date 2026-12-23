@@ -388,57 +388,43 @@ export function ComposerQueueDock({
   return (
     <div data-composer-queue="">
       <div style={{ display: "flex", flexDirection: "column", gap: 2, padding: "4px 12px" }}>
-        {queue.length === 1 ? (
-          <ol aria-label={uiText("chat.queue.list")} style={{ margin: 0, padding: 0 }}>
-            <QueueRow
-              mode={mode}
-              item={first}
-              actions={actions}
-              labelled
-              arriving={arrived.has(first.id ?? "legacy-0")}
-            />
+        {/* One list element whatever the count, so a row keeps its open edit as others leave. */}
+        {queue.length > 1 ? (
+          <DockHeader
+            mode={mode}
+            glyph="clock"
+            title={uiText("chat.queue.headerCount", { n: queue.length })}
+            meta={expanded ? uiText("composer.queueHint") : nextText}
+            trailing={
+              <ToolbarButton
+                mode={mode}
+                label={uiText(expanded ? "composer.hideQueue" : "composer.showQueue")}
+                glyph={expanded ? "caret-up" : "caret-down"}
+                size={QUEUE_METRICS.header}
+                glyphSize={iconSizes.control}
+                aria-expanded={expanded}
+                onClick={() => setExpanded((open) => !open)}
+              />
+            }
+          />
+        ) : null}
+        {queue.length === 1 || expanded ? (
+          <ol
+            aria-label={uiText("chat.queue.list")}
+            style={{ margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 2 }}
+          >
+            {queue.map((item, index) => (
+              <QueueRow
+                key={item.id ?? `legacy-${index}`}
+                mode={mode}
+                item={item}
+                actions={actions}
+                labelled={queue.length === 1}
+                arriving={arrived.has(item.id ?? `legacy-${index}`)}
+              />
+            ))}
           </ol>
-        ) : (
-          <>
-            <DockHeader
-              mode={mode}
-              glyph="clock"
-              title={
-                queue.length === 1
-                  ? uiText("chat.queue.header")
-                  : uiText("chat.queue.headerCount", { n: queue.length })
-              }
-              meta={expanded ? uiText("composer.queueHint") : nextText}
-              trailing={
-                <ToolbarButton
-                  mode={mode}
-                  label={uiText(expanded ? "composer.hideQueue" : "composer.showQueue")}
-                  glyph={expanded ? "caret-up" : "caret-down"}
-                  size={QUEUE_METRICS.header}
-                  glyphSize={iconSizes.control}
-                  aria-expanded={expanded}
-                  onClick={() => setExpanded((open) => !open)}
-                />
-              }
-            />
-            {expanded ? (
-              <ol
-                aria-label={uiText("chat.queue.list")}
-                style={{ margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 2 }}
-              >
-                {queue.map((item, index) => (
-                  <QueueRow
-                    key={item.id ?? `legacy-${index}`}
-                    mode={mode}
-                    item={item}
-                    actions={actions}
-                    arriving={arrived.has(item.id ?? `legacy-${index}`)}
-                  />
-                ))}
-              </ol>
-            ) : null}
-          </>
-        )}
+        ) : null}
       </div>
       <Divider mode={mode} />
     </div>

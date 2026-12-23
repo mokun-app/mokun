@@ -1,7 +1,7 @@
 /**
  * Editing a sent user message happens in the composer (Swift `mokunBeginEditUserMessage`): Edit
  * fills the field with the whole text and shows an "Editing message" chip, Esc or the chip
- * cancels, and the next send resubmits from that message instead of sending a new one. A refused
+ * cancels (the composer brings the earlier draft back), and the next send resubmits from that message instead of sending a new one. A refused
  * edit keeps the draft and says why, like any refused send.
  */
 
@@ -40,10 +40,7 @@ export function useMessageEdit(input: {
     },
     [fill]
   );
-  const cancel = useCallback((): void => {
-    setMessageId(null);
-    fill("");
-  }, [fill]);
+  const cancel = useCallback((): void => setMessageId(null), []);
 
   const wrapActions = useMemo(
     () => (actions ? { ...actions, onBeginEdit: begin } : undefined),

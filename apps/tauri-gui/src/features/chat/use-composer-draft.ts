@@ -9,6 +9,11 @@
 import type { KeyboardEvent, RefObject } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  composerDraftOf,
+  dropSentDraft,
+  keepComposerDraft
+} from "../../application/composer-drafts.js";
+import {
   composerSendOptions,
   filterComposerCommands,
   insertCommand,
@@ -113,42 +118,34 @@ function useSlashPalette(
 }
 
 /**
- * The text to show after the focused chat changed from `previous` to `next`,
- * and the drafts to keep. A chat that first gets its id (none → id) keeps the
- * text typed before it had one; a chat with a stored draft restores it.
+ * The draft belongs to its chat (`composer-drafts`): it is swapped with the
+ * focused chat, and editing a sent message borrows the field, so the draft
+ * from before returns when the edit ends. A chat that first gets its id keeps
+ * the text typed before it had one.
  */
-export function switchDraft(
-  drafts: ReadonlyMap<string, string>,
-  previous: string | null,
-  next: string | null,
-  current: string
-): { text: string; drafts: Map<string, string> } {
-  const kept = new Map(drafts);
-  if (previous === next) return { text: current, drafts: kept };
-  if (previous !== null) {
-    if (current === "") kept.delete(previous);
-    else kept.set(previous, current);
-  } else if (next !== null && !kept.has(next)) {
-    return { text: current, drafts: kept };
-  }
-  return { text: next === null ? "" : (kept.get(next) ?? ""), drafts: kept };
-}
-
-/** Swaps the draft when the focused chat changes. */
 function useSessionDrafts(
   sessionId: string | null,
+  editingId: string | null,
   draft: string,
   setDraft: (text: string) => void
 ): void {
-  const drafts = useRef<ReadonlyMap<string, string>>(new Map());
   const previous = useRef(sessionId);
+  const wasEditing = useRef(false);
   useEffect(() => {
-    if (previous.current === sessionId) return;
-    const switched = switchDraft(drafts.current, previous.current, sessionId, draft);
+    const from = previous.current;
     previous.current = sessionId;
-    drafts.current = switched.drafts;
-    setDraft(switched.text);
-  }, [sessionId]);
+    if (from !== sessionId && (from !== null || composerDraftOf(sessionId) !== "")) {
+      wasEditing.current = false;
+      setDraft(composerDraftOf(sessionId));
+    } else if (editingId !== null) {
+      wasEditing.current = true;
+    } else if (wasEditing.current) {
+      wasEditing.current = false;
+      setDraft(composerDraftOf(sessionId));
+    } else {
+      keepComposerDraft(sessionId, draft);
+    }
+  }, [sessionId, editingId, draft]);
 }
 
 /** The single-flight send: a failure keeps the draft and reports the reason. */
@@ -170,10 +167,13 @@ function useDraftSend(input: ComposerDraftInput, draft: string, clear: (sent: st
     }
     setSending(true);
     setError(null);
+    const session = input.sessionId;
     try {
       const result = await dispatchDraft(input.onSend, draft, input.commands, input.mcpServers);
-      if (result.ok) clear(draft);
-      else if (result.remedy && input.onRemedy) input.onRemedy(result.remedy);
+      if (result.ok) {
+        dropSentDraft(session, draft);
+        clear(draft);
+      } else if (result.remedy && input.onRemedy) input.onRemedy(result.remedy);
       else setError(result.reason ?? uiText("chat.composer.sendFailed"));
     } catch {
       setError(uiText("chat.composer.sendFailed"));
@@ -192,7 +192,7 @@ function useDraftSend(input: ComposerDraftInput, draft: string, clear: (sent: st
 
 export function useComposerDraft(input: ComposerDraftInput) {
   const { surface, commands, agents, inputRef } = input;
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState(() => composerDraftOf(input.sessionId));
   const [placeholder, setPlaceholder] = useState(() =>
     pickWhimsicalPlaceholder(surface, input.submitTopic)
   );
@@ -208,11 +208,10 @@ export function useComposerDraft(input: ComposerDraftInput) {
     setPlaceholder(pickWhimsicalPlaceholder(surface, input.submitTopic));
   }, [surface, input.submitTopic]);
 
-  // Before the seed effect: a seed landing with a chat change wins over the swap.
-  useSessionDrafts(input.sessionId, draft, setDraft);
-
   const seed = input.seedDraft;
   const editingId = input.editing?.messageId ?? null;
+  // Before the seed effect: a seed landing with a chat change wins over the swap.
+  useSessionDrafts(input.sessionId, editingId, draft, setDraft);
   useEffect(() => {
     if (!seed || seed.nonce === 0) return;
     setDraft(seed.text);

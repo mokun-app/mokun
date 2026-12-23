@@ -261,6 +261,20 @@ describe("Composer", () => {
     );
   });
 
+  it("keeps an open queue edit when the entry before it leaves", () => {
+    const view = (queue: ComposerQueueItemView[]) => (
+      <Composer {...props({ generating: true, queue, queueActions: queueActions() })} />
+    );
+    const { rerender } = render(view([queued("q1", "first"), queued("q2", "second")]));
+    showQueue();
+    fireEvent.click(screen.getAllByLabelText("Edit queued follow-up")[1]!);
+    const input = () =>
+      screen.getByRole("textbox", { name: "Queued follow-up text" }) as HTMLInputElement;
+    fireEvent.change(input(), { target: { value: "half revised" } });
+    rerender(view([queued("q2", "second")]));
+    expect(input().value).toBe("half revised");
+  });
+
   it("shows the folder from the chip, changes it from its menu and clears it", async () => {
     const onClearWorkingFolder = vi.fn(async () => true);
     const onPickWorkingFolder = vi.fn(async () => true);
@@ -492,17 +506,73 @@ describe("Composer", () => {
       <Composer {...props({ sessionId, ...(seedDraft ? { seedDraft } : {}) })} />
     );
     const field = () => screen.getByLabelText("Message") as HTMLTextAreaElement;
-    const { rerender } = render(view("a"));
-    fireEvent.change(field(), { target: { value: "draft of a" } });
-    rerender(view("b"));
-    fireEvent.change(field(), { target: { value: "draft of b" } });
-    rerender(view("a"));
+    const { rerender } = render(view("c"));
+    fireEvent.change(field(), { target: { value: "draft of c" } });
+    rerender(view("d"));
+    fireEvent.change(field(), { target: { value: "draft of d" } });
+    rerender(view("c"));
     rerender(view(null));
     expect(field().value).toBe("");
-    rerender(view("b"));
-    expect(field().value).toBe("draft of b");
-    rerender(view("a", { text: "seeded", nonce: 1 }));
+    rerender(view("d"));
+    expect(field().value).toBe("draft of d");
+    rerender(view("c", { text: "seeded", nonce: 1 }));
     expect(field().value).toBe("seeded");
+  });
+
+  it("brings every chat's draft back after the composer was unmounted", () => {
+    const field = () => screen.getByLabelText("Message") as HTMLTextAreaElement;
+    const first = render(<Composer {...props({ sessionId: "kept-1" })} />);
+    fireEvent.change(field(), { target: { value: "half a thought" } });
+    first.rerender(<Composer {...props({ sessionId: "kept-2" })} />);
+    fireEvent.change(field(), { target: { value: "another one" } });
+    first.unmount();
+    const again = render(<Composer {...props({ sessionId: "kept-2" })} />);
+    expect(field().value).toBe("another one");
+    again.rerender(<Composer {...props({ sessionId: "kept-1" })} />);
+    expect(field().value).toBe("half a thought");
+  });
+
+  it("does not bring a sent text back when the composer left while sending", async () => {
+    let finish!: () => void;
+    const onSend = () =>
+      new Promise<{ ok: true; queued: boolean }>((resolve) => {
+        finish = () => resolve({ ok: true, queued: false });
+      });
+    const field = () => screen.getByLabelText("Message") as HTMLTextAreaElement;
+    const first = render(<Composer {...props({ sessionId: "sent-1", onSend })} />);
+    fireEvent.change(field(), { target: { value: "send me" } });
+    fireEvent.keyDown(field(), { key: "Enter" });
+    first.unmount();
+    finish();
+    await Promise.resolve();
+    await Promise.resolve();
+    render(<Composer {...props({ sessionId: "sent-1" })} />);
+    expect(field().value).toBe("");
+  });
+
+  it("returns the earlier draft when an edit ends, and never files the edited text as one", () => {
+    const seeds = [null, { text: "Old question", nonce: 1 }, { text: "Old question", nonce: 2 }];
+    const view = (sessionId: string, editing: boolean, nonce: number) => (
+      <Composer
+        {...props({
+          sessionId,
+          seedDraft: seeds[nonce] ?? null,
+          editing: editing ? { messageId: "u2", onCancel: () => {} } : null
+        })}
+      />
+    );
+    const field = () => screen.getByLabelText("Message") as HTMLTextAreaElement;
+    const { rerender } = render(view("edit-1", false, 0));
+    fireEvent.change(field(), { target: { value: "unsent" } });
+    rerender(view("edit-1", true, 1));
+    expect(field().value).toBe("Old question");
+    rerender(view("edit-1", false, 1));
+    expect(field().value).toBe("unsent");
+    rerender(view("edit-1", true, 2));
+    rerender(view("edit-2", false, 2));
+    expect(field().value).toBe("");
+    rerender(view("edit-1", false, 2));
+    expect(field().value).toBe("unsent");
   });
 
   it("shows the editing chip with the message text, cancels on Esc, and sends from there", async () => {

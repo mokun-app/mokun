@@ -53,7 +53,7 @@ describe("useMessageEdit", () => {
     expect(hook.result.current.editing?.messageId).toBe("u2");
   });
 
-  it("cancels back to an empty draft, and sends normally outside an edit", async () => {
+  it("cancels without touching the field, and sends normally outside an edit", async () => {
     const { hook, seeds, onSend } = setup();
     await act(async () => {
       await hook.result.current.wrapSend(onSend)("plain");
@@ -62,7 +62,7 @@ describe("useMessageEdit", () => {
     act(() => hook.result.current.actions!.onBeginEdit!("u2", "x"));
     act(() => hook.result.current.editing!.onCancel());
     expect(hook.result.current.editing).toBeNull();
-    expect(seeds.at(-1)?.text).toBe("");
+    expect(seeds.map((seed) => seed?.text)).toEqual(["x"]);
   });
 
   it("refuses to start an edit while a run is generating", () => {
