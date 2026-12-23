@@ -41,7 +41,7 @@ function fileOf(name: string, read: () => string): ImportFile {
   };
 }
 
-/** The text files of one picked path, and how many were too large to read. */
+/** The text files of one picked path, and how many were left unread (too large, or past the cap). */
 interface SourceFiles {
   files: ImportFile[];
   unreadable: number;
@@ -54,20 +54,20 @@ function readZip(source: string): SourceFiles {
     files: readable
       .slice(0, MAX_FILES_PER_SOURCE)
       .map((entry) => fileOf(entry.name, () => entry.read().toString("utf8"))),
-    unreadable: texts.length - readable.length
+    unreadable: texts.length - Math.min(readable.length, MAX_FILES_PER_SOURCE)
   };
 }
 
 function readFolder(root: string, relative: string, depth: number, out: SourceFiles): void {
   const dir = path.join(root, relative);
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (out.files.length >= MAX_FILES_PER_SOURCE) return;
     const rel = relative ? `${relative}/${entry.name}` : entry.name;
     if (entry.isDirectory()) {
       if (depth < MAX_FOLDER_DEPTH) readFolder(root, rel, depth + 1, out);
     } else if (entry.isFile() && isTextName(entry.name)) {
       const full = path.join(root, rel);
-      if (fs.statSync(full).size > MAX_FILE_BYTES) out.unreadable++;
+      const atCap = out.files.length >= MAX_FILES_PER_SOURCE;
+      if (atCap || fs.statSync(full).size > MAX_FILE_BYTES) out.unreadable++;
       else out.files.push(fileOf(rel, () => fs.readFileSync(full, "utf8")));
     }
   }
