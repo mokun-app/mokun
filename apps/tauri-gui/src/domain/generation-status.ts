@@ -5,6 +5,7 @@
  * (Swift's line omits "Composing reply…" and tok/s).
  */
 
+import type { GenerationPhase } from "@mokun/runtime/ipc/browser";
 import type { SubmitTopic } from "./submit-topic.js";
 import { uiText } from "../i18n/ui-text.js";
 import { failureNoticePresentation, type FailureNotice } from "./failure-notice.js";
@@ -159,7 +160,7 @@ export type GenerationStatusKind =
 
 export function resolveGenerationStatus(input: {
   generating: boolean;
-  generationPhase?: string | null;
+  generationPhase?: GenerationPhase | null;
   generationNotice?: string | null;
   generationFailureKind?: string | null;
   promptProgress?: number | null;
@@ -186,15 +187,15 @@ export function resolveGenerationStatus(input: {
   if (phase === "idle" || (!input.generating && phase !== "compacting")) {
     if (!input.generating) return { kind: "hidden" };
   }
-  if (phase === "awaitingPermission") return { kind: "awaitingPermission" };
-  if (phase === "awaitingInput") return { kind: "awaitingInput" };
+  if (phase === "awaiting_permission") return { kind: "awaitingPermission" };
+  if (phase === "awaiting_input") return { kind: "awaitingInput" };
   if (phase === "compacting") return { kind: "compacting" };
 
   const progress = input.promptProgress;
   if (typeof progress === "number" && progress >= 0 && progress < 1) {
     return { kind: "prefill", percent: Math.min(99, Math.floor(progress * 100)) };
   }
-  if (phase === "waitingProvider") return { kind: "waitingProvider" };
+  if (phase === "waiting_provider") return { kind: "waitingProvider" };
 
   // The live rail header names the running call and the thought; idle and active-tool lines stay out.
   if (input.railLine) return { kind: "hidden" };

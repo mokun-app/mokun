@@ -7,6 +7,7 @@
 import type { ApprovalMode } from "../permissions/approval-mode.js";
 import type { SubmitUntrustedInput } from "./provenance/untrusted-content-ledger.js";
 import type { ChatThinkingMode } from "./theme.js";
+import type { GenerationPhase } from "./generation-phase.js";
 import type { TodoItem } from "./todo.js";
 import type { CompactionCheckpoint } from "./compaction-checkpoint-types.js";
 import type { HarnessStopCode } from "./harness-stop.js";
@@ -376,15 +377,7 @@ export interface PendingUserInputResolution {
   answers: PendingUserInputStepAnswer[];
 }
 
-export type GenerationPhase =
-  | "idle"
-  | "working"
-  | "compacting"
-  | "waiting_provider"
-  | "awaiting_permission"
-  | "awaiting_input"
-  | "failed"
-  | "stopped";
+export type { GenerationPhase };
 
 /**
  * How a chat's last run ended (the turn state machine's terminal phase as the

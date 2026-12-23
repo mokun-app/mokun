@@ -6,6 +6,7 @@
 
 import type { JSX } from "react";
 import { memo, useEffect, useState } from "react";
+import type { GenerationPhase } from "@mokun/runtime/ipc/browser";
 import type { PatchableScalarKey } from "../../application/chat-stream-reducer.js";
 import {
   GENERATION_IDLE_PHRASE_CYCLE_MS,
@@ -57,7 +58,7 @@ function GenerationTelemetryBarView({
   const { chatFontSize } = useChatAppearancePrefs();
   const status = resolveGenerationStatus({
     generating,
-    generationPhase: readString(scalars.generationPhase),
+    generationPhase: readString(scalars.generationPhase) as GenerationPhase | null,
     generationNotice: readString(scalars.generationNotice),
     generationFailureKind: readString(scalars.generationFailureKind),
     promptProgress: readNumber(scalars.promptProgress),

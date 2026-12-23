@@ -1,5 +1,6 @@
 import type { ApprovalMode } from "../permissions/approval-mode.js";
 import type { ComposerQueueState, AgentState } from "../agent/agent-store-types.js";
+import type { GenerationPhase } from "../agent/generation-phase.js";
 import type { SubmitTopic } from "../agent/presentation/submit-topic.js";
 import type { TalkState } from "../speech/talk/talk-types.js";
 import type { DesignSystemImportProgress } from "../design/design-system-import-progress.js";
@@ -80,7 +81,7 @@ export interface StateSnapshot extends CatalogSnapshotFields {
   mcpConnected: number;
   mcpTotal: number;
   generating: boolean;
-  generationPhase: string;
+  generationPhase: GenerationPhase;
   generationNotice: string | undefined;
   /**
    * Class of the failure behind a `failed` phase (`provider-errors.ts`); absent otherwise. Clients

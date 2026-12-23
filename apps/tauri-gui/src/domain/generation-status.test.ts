@@ -75,7 +75,7 @@ describe("generation-status with a live rail header", () => {
   });
 
   it("keeps provider wait, compaction and prefill beside the header", () => {
-    expect(resolveGenerationStatus({ ...base, generationPhase: "waitingProvider" }).kind).toBe(
+    expect(resolveGenerationStatus({ ...base, generationPhase: "waiting_provider" }).kind).toBe(
       "waitingProvider"
     );
     expect(resolveGenerationStatus({ ...base, generationPhase: "compacting" }).kind).toBe(
@@ -85,10 +85,10 @@ describe("generation-status with a live rail header", () => {
   });
 
   it("keeps what a person must act on", () => {
-    expect(resolveGenerationStatus({ ...base, generationPhase: "awaitingPermission" }).kind).toBe(
+    expect(resolveGenerationStatus({ ...base, generationPhase: "awaiting_permission" }).kind).toBe(
       "awaitingPermission"
     );
-    expect(resolveGenerationStatus({ ...base, generationPhase: "awaitingInput" }).kind).toBe(
+    expect(resolveGenerationStatus({ ...base, generationPhase: "awaiting_input" }).kind).toBe(
       "awaitingInput"
     );
   });
