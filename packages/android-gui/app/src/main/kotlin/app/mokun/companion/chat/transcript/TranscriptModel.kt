@@ -45,6 +45,12 @@ internal class TranscriptModel(
 ) {
     private val copy = MutableStateFlow<CompanionState?>(null)
 
+    /**
+     * The last state the computer sent of this chat. The stream follows the computer's focus, which another
+     * phone can move away; what was on screen stays, as settled text since it is no longer updated.
+     */
+    private var last: CompanionState? = null
+
     val ui: StateFlow<TranscriptUiState> = combine(store.state, copy, ::rowsOf)
         .stateIn(scope, SharingStarted.Eagerly, rowsOf(store.current(), null))
 
@@ -52,8 +58,20 @@ internal class TranscriptModel(
         if (chatId != null && store.sessionId != chatId) scope.launch { copy.value = kept(chatId) }
     }
 
-    private fun rowsOf(state: CompanionState, copy: CompanionState?): TranscriptUiState =
-        TranscriptBuilder.build(listOfNotNull(state, copy).firstOrNull { chatId != null && it.sessionId == chatId } ?: CompanionState())
+    private fun rowsOf(state: CompanionState, copy: CompanionState?): TranscriptUiState {
+        if (chatId == null) return TranscriptBuilder.build(CompanionState())
+        val live = state.takeIf { it.sessionId == chatId }
+        val shown = live?.also { last = it } ?: last?.settled() ?: copy?.takeIf { it.sessionId == chatId }
+        return TranscriptBuilder.build(shown ?: CompanionState())
+    }
+
+    private fun CompanionState.settled(): CompanionState = this.copy(
+        generating = false,
+        liveTurnPresentation = null,
+        generationPhase = null,
+        generationNotice = null,
+        canResumeGeneration = false,
+    )
 
     private val full = MutableStateFlow<Map<String, FullText>>(emptyMap())
     val fullTexts: StateFlow<Map<String, FullText>> = full.asStateFlow()
