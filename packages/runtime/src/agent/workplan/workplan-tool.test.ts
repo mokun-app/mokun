@@ -489,3 +489,23 @@ it("preserves a future inner workplan schema through reads and direct saves", as
     await rm(workspace, { recursive: true, force: true });
   }
 });
+
+it("keeps both updates when two callers change one workplan at once", async () => {
+  const scope = scopeOf(await makeTempDir("mokun-workplan-parallel-"));
+  await handleWorkplanToolCall("workplan", scope, {
+    action: "plan",
+    steps: [
+      { id: "a", title: "Draft the outline" },
+      { id: "b", title: "Check the figures" }
+    ]
+  });
+
+  await Promise.all(
+    ["a", "b"].map((step_id) =>
+      handleWorkplanToolCall("workplan", scope, { action: "complete_step", step_id })
+    )
+  );
+
+  const epoch = activeWorkplanEpoch((await loadWorkplan(scope))!)!;
+  expect(epoch.steps.map((step) => step.status)).toEqual(["done", "done"]);
+});

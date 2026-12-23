@@ -20,10 +20,12 @@ import {
   loadWorkplan,
   loadWorkplanOutcome,
   saveWorkplan,
-  upsertWorkplanEpoch
+  upsertWorkplanEpoch,
+  workplanPath
 } from "./store.js";
 import { formatWorkplanPrompt } from "./render.js";
 import type { Workplan, WorkplanEpoch, WorkplanScope, WorkplanStep } from "./types.js";
+import { runSerialized } from "../../utils/keyed-serial.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 
 /**
@@ -106,6 +108,15 @@ export async function handleWorkplanToolCall(
   args: WorkplanToolArgs
 ): Promise<string | null> {
   if (name !== WORKPLAN_TOOL_NAME) return null;
+  return serializedOnPlan(scope, () => applyWorkplanAction(scope, args));
+}
+
+/** Load-change-save of one plan file, one caller at a time (parallel agents share it). */
+function serializedOnPlan<T>(scope: WorkplanScope, task: () => Promise<T>): Promise<T> {
+  return runSerialized(`workplan:${workplanPath(scope)}`, task);
+}
+
+async function applyWorkplanAction(scope: WorkplanScope, args: WorkplanToolArgs): Promise<string> {
   const action = workplanAction(args);
 
   const loaded = await loadWorkplanForMutation(scope);
@@ -478,11 +489,12 @@ export async function updateActiveEpochSliceState(
   scope: WorkplanScope,
   state: SlicePlanState
 ): Promise<WorkplanEpoch> {
-  const workplan = (await loadWorkplan(scope)) ?? emptyWorkplan();
-  const base = ensureActiveEpoch(workplan);
-  const epoch = epochWithSliceState(base, state);
-  await saveWorkplan(scope, upsertWorkplanEpoch(workplan, epoch));
-  return epoch;
+  return serializedOnPlan(scope, async () => {
+    const workplan = (await loadWorkplan(scope)) ?? emptyWorkplan();
+    const epoch = epochWithSliceState(ensureActiveEpoch(workplan), state);
+    await saveWorkplan(scope, upsertWorkplanEpoch(workplan, epoch));
+    return epoch;
+  });
 }
 
 /**
