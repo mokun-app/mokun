@@ -376,9 +376,17 @@ pub async fn app_update_check(app: AppHandle) -> UpdateReport {
     app.state::<AppUpdater>().report()
 }
 
-/// Quits and lets the install's setup program start the new version.
+/// Restarts into the staged version, after the unsaved-edits question when one is due.
 #[tauri::command]
 pub fn app_update_restart(app: AppHandle) -> Result<(), String> {
+    if crate::tray::ask_before_restart(&app) {
+        return Ok(());
+    }
+    relaunch(&app)
+}
+
+/// Quits and lets the install's setup program start the new version.
+pub(crate) fn relaunch(app: &AppHandle) -> Result<(), String> {
     let root = install_layout::install_root().ok_or("not an installed copy of Mokun")?;
     std::process::Command::new(root.setup_exe())
         .arg("--relaunch-after")

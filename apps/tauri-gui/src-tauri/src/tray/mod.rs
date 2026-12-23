@@ -26,6 +26,7 @@ mod linux_tray;
 mod menu;
 mod payload;
 pub mod policy;
+mod restart;
 #[cfg(not(target_os = "linux"))]
 mod windows_theme;
 
@@ -53,6 +54,7 @@ use self::policy::{
 use self::menu::{OPEN_ID, QUIT_ID};
 
 pub use self::autostart::BACKGROUND_ARG;
+pub use self::restart::ask_before_restart;
 
 #[cfg(not(target_os = "linux"))]
 const TRAY_ID: &str = "mokun-tray";
@@ -95,6 +97,8 @@ struct Inner {
     /// Requests that put the unsaved-edits question since it was last answered or the webview
     /// reported afresh.
     unsaved_unanswered: u8,
+    /// The standing unsaved-edits question is for "Restart to update".
+    restart_asked: bool,
 }
 
 /// Payload of [`UNSAVED_QUIT_EVENT`].
@@ -119,6 +123,7 @@ impl Inner {
     /// Counts a request that puts the question; the payload goes out with the event.
     fn note_unsaved_asked(&mut self) -> UnsavedAsk {
         self.unsaved_unanswered = self.unsaved_unanswered.saturating_add(1);
+        self.restart_asked = false;
         UnsavedAsk {
             agents_stop: self.agents_stop(),
         }
@@ -149,6 +154,7 @@ impl Default for TrayState {
                 quit_asked: false,
                 unsaved: false,
                 unsaved_unanswered: 0,
+                restart_asked: false,
             }),
             #[cfg(target_os = "linux")]
             bus: Mutex::new(None),
@@ -355,6 +361,7 @@ fn request_quit(app: &AppHandle) {
             .map_or((false, false), |p| (p.keep_alive, p.paused));
         let window = app.get_webview_window(MAIN_WINDOW).is_some();
         let gate = inner.unsaved_gate(window);
+        inner.restart_asked = false;
         let step = policy::quit_step(keep_alive, paused, gate, window, inner.quit_asked);
         let mut ask = None;
         match step {
@@ -624,10 +631,16 @@ pub async fn tray_status(app: AppHandle) -> TrayStatus {
     status_of(&app)
 }
 
-/// The person confirmed the quit the webview asked about.
+/// The person confirmed the quit the webview asked about, or the restart to update that put
+/// the same question.
 #[tauri::command]
 pub async fn tray_quit(app: AppHandle) {
-    app.exit(0);
+    let restart = std::mem::take(&mut locked(&app.state::<TrayState>().inner).restart_asked);
+    if !restart {
+        app.exit(0);
+    } else if let Err(error) = crate::app_update::relaunch(&app) {
+        crate::runtime_log::sidecar_event(&format!("restart to update failed: {error}"));
+    }
 }
 
 /// The person kept Mokun running: the next Quit asks again.
@@ -636,6 +649,7 @@ pub async fn tray_quit_cancel(app: AppHandle) {
     let state = app.state::<TrayState>();
     let mut inner = locked(&state.inner);
     inner.quit_asked = false;
+    inner.restart_asked = false;
     inner.unsaved_unanswered = 0;
 }
 
