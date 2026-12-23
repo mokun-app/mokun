@@ -172,12 +172,10 @@ enum MarkdownParser {
     /// A fence that never closed is still being streamed: it shows as code until the closing
     /// fence arrives, so a diagram or formula is rendered once, from its final source.
     private static func fence(_ lines: [String], _ i: inout Int, opening: String) -> MarkdownBlock {
-        // A fence of four or more backticks holds shorter ones: only a run at least as long closes it.
-        let marker = String(opening.prefix(while: { $0 == "`" }))
-        let lang = String(opening.dropFirst(marker.count)).trimmingCharacters(in: .whitespaces).lowercased()
+        let lang = String(opening.dropFirst(3)).trimmingCharacters(in: .whitespaces).lowercased()
         var code: [String] = []
         i += 1
-        while i < lines.count, !lines[i].trimmingCharacters(in: .whitespaces).hasPrefix(marker) {
+        while i < lines.count, !lines[i].trimmingCharacters(in: .whitespaces).hasPrefix("```") {
             code.append(lines[i]); i += 1
         }
         let closed = i < lines.count

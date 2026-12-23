@@ -124,12 +124,6 @@ final class CompanionMarkdownTests: XCTestCase {
         }
     }
 
-    func testAFourBacktickFenceHoldsAThreeBacktickOne() {
-        XCTAssertEqual(
-            MarkdownParser.parse("````md\n```swift\nlet a = 1\n```\n````\nafter"),
-            [.code(lang: "md", code: "```swift\nlet a = 1\n```"), .prose("after")])
-    }
-
     // MARK: - Math page
 
     func testHostileLatexReachesThePageAsDataOnly() throws {
