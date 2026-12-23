@@ -74,3 +74,38 @@ describe("submit model profile", () => {
     expect(submitModelProfile(cache, "other-model")).toBe(other);
   });
 });
+
+describe("run that fails mid-answer", () => {
+  it("keeps the streamed part on the client before it ends the turn", async () => {
+    const failing = {
+      async *streamChatCompletion() {
+        yield {
+          choices: [{ index: 0, delta: { content: "The first half of" }, finish_reason: null }]
+        };
+        throw new Error("model crashed");
+      }
+    };
+    const orchestrator = new AgentOrchestrator({
+      workspaceRoot: WORKSPACE_ROOT,
+      finalQaGateMode: "off",
+      gateway: failing as unknown as ProviderGateway,
+      systemPrompt: "system",
+      tools: [],
+      responseMode: "chat",
+      maxTurns: 2,
+      modelForRole: async (role) => ({ role, modelId: "test", source: "default" as const })
+    });
+    const events: AnyAgentEvent[] = [];
+    orchestrator.on((event) => events.push(event));
+
+    await expect(orchestrator.execute("tell me", undefined, "main")).rejects.toThrow(
+      "model crashed"
+    );
+
+    const kinds = events.map((event) => event.type);
+    const discard = events.find((event) => event.type === "turn_discarded");
+    expect(discard).toBeDefined();
+    expect(discard).not.toHaveProperty("reason");
+    expect(kinds.indexOf("turn_discarded")).toBeLessThan(kinds.indexOf("turn_ended"));
+  });
+});

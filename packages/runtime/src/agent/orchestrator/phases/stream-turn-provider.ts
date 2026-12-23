@@ -254,13 +254,20 @@ export async function streamProviderTurn(
     }
     tctx.providerPayloadRejectionRetries = 0;
   } catch (error) {
-    return recoverFromProviderError(
-      host,
-      tctx,
-      error,
-      serving.identity,
-      providerTraceFacts(tctx, serving, providerStartedAt)
-    );
+    try {
+      return await recoverFromProviderError(
+        host,
+        tctx,
+        error,
+        serving.identity,
+        providerTraceFacts(tctx, serving, providerStartedAt)
+      );
+    } catch (failure) {
+      // The run ends here: what the user already watched stream stays on screen.
+      // No reason and no code, so the discard adds no notice beside the error.
+      host.discardVisibleAssistantTurn();
+      throw failure;
+    }
   }
 
   return null;
