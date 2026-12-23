@@ -6,9 +6,11 @@
  * snapshot is the offline / first-start fallback, so a hosted model without a
  * reachable catalog is still planned for its real context window instead of
  * the 65 536 default. Only the providers Mokun offers are kept, and only the
- * fields the catalog parser reads (≈240 KB instead of ≈5 MB).
+ * fields the catalog parser reads. `models` is the list of the models
+ * themselves (`models/models-dev-model-list.ts`), for weights the user serves.
  *
- * CLI: node scripts/update-models-dev-snapshot.mjs [--source <api.json path or URL>]
+ * CLI: node scripts/update-models-dev-snapshot.mjs
+ *        [--source <api.json path or URL>] [--models-source <models.json path or URL>]
  */
 
 import { readFile, writeFile } from "node:fs/promises";
@@ -73,9 +75,11 @@ async function loadSource(source) {
   return JSON.parse(await readFile(source, "utf8"));
 }
 
-function trimModel(row) {
+const LIST_FIELDS = [...MODEL_FIELDS.filter((field) => field !== "id"), "weights"];
+
+function trimModel(row, fields = MODEL_FIELDS) {
   const out = {};
-  for (const field of MODEL_FIELDS) if (row[field] !== undefined) out[field] = row[field];
+  for (const field of fields) if (row[field] !== undefined) out[field] = row[field];
   if (out.cost && typeof out.cost === "object") {
     out.cost = Object.fromEntries(
       COST_FIELDS.filter((key) => out.cost[key] !== undefined).map((key) => [key, out.cost[key]])
@@ -84,9 +88,15 @@ function trimModel(row) {
   return out;
 }
 
-const sourceIndex = process.argv.indexOf("--source");
-const source = sourceIndex > 0 ? process.argv[sourceIndex + 1] : "https://models.dev/api.json";
-const catalog = await loadSource(source);
+function sourceArg(flag, fallback) {
+  const index = process.argv.indexOf(flag);
+  return index > 0 ? process.argv[index + 1] : fallback;
+}
+
+const [catalog, list] = await Promise.all([
+  loadSource(sourceArg("--source", "https://models.dev/api.json")),
+  loadSource(sourceArg("--models-source", "https://models.dev/models.json"))
+]);
 const providers = {};
 for (const key of PROVIDER_KEYS) {
   const provider = catalog[key];
@@ -97,13 +107,20 @@ for (const key of PROVIDER_KEYS) {
   }
   providers[key] = { id: provider.id ?? key, models };
 }
+const models = Object.fromEntries(
+  Object.keys(list)
+    .sort()
+    .map((key) => [key, trimModel(list[key], LIST_FIELDS)])
+);
+if (Object.keys(models).length === 0) throw new Error("models.dev lists no models");
 const snapshot = {
   source: "https://models.dev/api.json",
   generatedAt: new Date().toISOString(),
-  providers
+  providers,
+  models
 };
 await writeFile(OUT, `${JSON.stringify(snapshot)}\n`);
 const count = Object.values(providers).reduce((sum, p) => sum + Object.keys(p.models).length, 0);
 console.log(
-  `models.dev snapshot: ${PROVIDER_KEYS.length} providers, ${count} models → ${path.relative(ROOT, OUT)}`
+  `models.dev snapshot: ${PROVIDER_KEYS.length} providers, ${count} models, ${Object.keys(models).length} listed → ${path.relative(ROOT, OUT)}`
 );

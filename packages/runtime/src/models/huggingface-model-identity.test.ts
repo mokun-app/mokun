@@ -25,6 +25,28 @@ describe("Hugging Face model identity", () => {
     });
   });
 
+  it("reads the window of a repo from its config.json and what it was made from", async () => {
+    const answers: Record<string, unknown> = {
+      "https://huggingface.co/api/models/lab/Sample-9B": {
+        id: "lab/Sample-9B",
+        pipeline_tag: "image-text-to-text",
+        tags: ["base_model:lab/Sample-9B-Base", "base_model:finetune:lab/Sample-9B-Base", "en"]
+      },
+      "https://huggingface.co/lab/Sample-9B/resolve/main/config.json": {
+        text_config: { max_position_embeddings: 131_072 }
+      }
+    };
+    const fetchImpl = (async (url: string) =>
+      new Response(JSON.stringify(answers[url]))) as unknown as typeof fetch;
+    // A file below the repo names the same weights.
+    expect(await primeHuggingFaceModel("lab/Sample-9B/Sample-9B-Q8_0.gguf", fetchImpl)).toEqual({
+      id: "lab/Sample-9B",
+      contextTokens: 131_072,
+      baseModels: ["lab/Sample-9B-Base"],
+      vision: true
+    });
+  });
+
   it("accepts a search row only when one repo name matches the query", () => {
     expect(
       parseHuggingFaceSearchPayload("Qwen3.6-35B-A3B", [

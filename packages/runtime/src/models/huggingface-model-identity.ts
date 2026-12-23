@@ -8,15 +8,27 @@
  * the real context window.
  */
 
+import { noteSuppressedError } from "../utils/unknown-error.js";
+import { asRecord } from "../utils/unknown-record.js";
+import { hubRepoOf, weightsNameOf } from "./weights-name.js";
+
 export interface HuggingFaceModelCard {
   id: string;
   contextTokens?: number;
   modelType?: string;
+  /** Repos these weights were quantized, tuned or merged from. */
+  baseModels?: string[];
+  /** The Hub task takes images. */
+  vision?: boolean;
 }
 
 const cache = new Map<string, HuggingFaceModelCard | null>();
 
 const HF_API = "https://huggingface.co/api/models";
+/** Hub tasks (`pipeline_tag`) whose models read images beside text. */
+const IMAGE_INPUT_TASKS: ReadonlySet<string> = new Set(["image-text-to-text", "any-to-any"]);
+/** `base_model:org/name` or `base_model:quantized:org/name` in a repo's tags. */
+const BASE_MODEL_TAG = /^base_model:(?:[a-z_]+:)?([^:/]+\/[^:/]+)$/;
 const LOOKUP_TIMEOUT_MS = 4_000;
 
 export function resetHuggingFaceModelCache(): void {
@@ -33,17 +45,29 @@ export function parseHuggingFaceModelPayload(body: unknown): HuggingFaceModelCar
     id?: unknown;
     modelId?: unknown;
     pipeline_tag?: unknown;
+    tags?: unknown;
+    gguf?: { context_length?: unknown };
     config?: { model_type?: unknown; max_position_embeddings?: unknown };
   };
   const id = typeof record.id === "string" ? record.id.trim() : "";
   if (!id) return undefined;
   const modelType =
     typeof record.config?.model_type === "string" ? record.config.model_type.trim() : undefined;
-  const contextTokens = positiveContext(record.config?.max_position_embeddings);
+  const contextTokens =
+    positiveContext(record.config?.max_position_embeddings) ??
+    positiveContext(record.gguf?.context_length);
+  const tags = Array.isArray(record.tags) ? record.tags : [];
+  const baseModels = tags.flatMap((tag) => {
+    const repo = typeof tag === "string" ? BASE_MODEL_TAG.exec(tag)?.[1] : undefined;
+    return repo ? [repo] : [];
+  });
+  const task = typeof record.pipeline_tag === "string" ? record.pipeline_tag : undefined;
   return {
     id,
     ...(modelType ? { modelType } : {}),
-    ...(contextTokens !== undefined ? { contextTokens } : {})
+    ...(contextTokens !== undefined ? { contextTokens } : {}),
+    ...(baseModels.length > 0 ? { baseModels: [...new Set(baseModels)] } : {}),
+    ...(task ? { vision: IMAGE_INPUT_TASKS.has(task) } : {})
   };
 }
 
@@ -83,11 +107,13 @@ export async function primeHuggingFaceModel(
   const timer = setTimeout(() => controller.abort(), LOOKUP_TIMEOUT_MS);
   timer.unref?.();
   try {
-    const card = key.includes("/")
-      ? await fetchCard(fetchImpl, `${HF_API}/${encodeRepo(key)}`, controller.signal)
-      : await fetchSearch(fetchImpl, key, controller.signal);
-    cache.set(key, card ?? null);
-    return card;
+    const repo = hubRepoOf(key);
+    const card = repo
+      ? await fetchCard(fetchImpl, `${HF_API}/${encodeRepo(repo)}`, controller.signal)
+      : await fetchSearch(fetchImpl, weightsNameOf(key), controller.signal);
+    const described = card && (await withConfiguredContext(fetchImpl, card, controller.signal));
+    cache.set(key, described ?? null);
+    return described;
   } catch {
     cache.set(key, null);
     return undefined;
@@ -111,6 +137,28 @@ async function fetchCard(
   const response = await fetchImpl(url, { signal, headers: { accept: "application/json" } });
   if (!response.ok) return undefined;
   return parseHuggingFaceModelPayload(await response.json());
+}
+
+/** The Hub record omits the window of an unquantized repo; its `config.json` has it. */
+async function withConfiguredContext(
+  fetchImpl: typeof fetch,
+  card: HuggingFaceModelCard,
+  signal: AbortSignal
+): Promise<HuggingFaceModelCard> {
+  if (card.contextTokens !== undefined) return card;
+  const url = `https://huggingface.co/${encodeRepo(card.id)}/resolve/main/config.json`;
+  try {
+    const response = await fetchImpl(url, { signal, headers: { accept: "application/json" } });
+    if (!response.ok) return card;
+    const config = asRecord(await response.json());
+    const contextTokens =
+      positiveContext(config?.max_position_embeddings) ??
+      positiveContext(asRecord(config?.text_config)?.max_position_embeddings);
+    return contextTokens === undefined ? card : { ...card, contextTokens };
+  } catch (error) {
+    noteSuppressedError("huggingface-model-identity.config", error, "probe");
+    return card;
+  }
 }
 
 async function fetchSearch(

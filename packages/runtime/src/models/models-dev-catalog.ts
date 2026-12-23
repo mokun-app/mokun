@@ -59,6 +59,8 @@ export interface ModelsDevCatalogOptions {
   ttlMs?: number;
   timeoutMs?: number;
   now?: () => number;
+  /** Turns another models.dev file into the provider map this parser reads. */
+  adaptBody?: (body: unknown) => unknown;
 }
 
 const DEFAULT_URL = "https://models.dev/api.json";
@@ -218,7 +220,7 @@ function normalize(candidate: Candidate, models: Row | undefined): ModelsDevMode
   const output = stringArray(modalities?.output);
   if (input) normalizedModalities.input = input;
   if (output) normalizedModalities.output = output;
-  if (input?.some((modality) => modality.toLowerCase() === "image")) capabilities.vision = true;
+  if (input) capabilities.vision = input.some((modality) => modality.toLowerCase() === "image");
   const limits: ModelsDevLimits = {};
   for (const key of ["context", "input", "output"] as const) {
     const value = positiveNumber(limit?.[key]);
@@ -320,7 +322,8 @@ export function modelsDevNeedsPriming(
 async function fetchCatalog(
   url: string,
   fetchImpl: (input: string, init?: RequestInit) => Promise<Response>,
-  timeoutMs: number
+  timeoutMs: number,
+  adaptBody: (body: unknown) => unknown = (body) => body
 ): Promise<unknown> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -331,7 +334,7 @@ async function fetchCatalog(
       headers: { accept: "application/json" }
     });
     if (!response.ok) return undefined;
-    const body: unknown = await response.json();
+    const body = adaptBody(await response.json());
     const root = asRecord(body);
     return root && providerCandidates(providerTable(root)).length > 0 ? body : undefined;
   } catch (error) {
@@ -394,7 +397,8 @@ async function lookupCatalog(
   const request = fetchCatalog(
     url,
     options.fetchImpl ?? fetch,
-    Math.max(100, options.timeoutMs ?? DEFAULT_TIMEOUT_MS)
+    Math.max(100, options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
+    options.adaptBody
   );
   entry.inflight = request;
   const body = await request;
@@ -445,6 +449,18 @@ export function modelsDevProviderKey(providerId: string): string {
   return MODELS_DEV_PROVIDER_KEYS[providerId] ?? providerId;
 }
 
+/** Keep a record found outside the provider catalog for a served id until the catalog TTL. */
+export function rememberModelsDevModel(
+  servedId: string,
+  providerId: string | undefined,
+  model: ModelsDevModel
+): void {
+  resolvedModelCache.set(resolvedKey(servedId, providerId), {
+    model,
+    retryAt: Date.now() + DEFAULT_TTL_MS
+  });
+}
+
 /**
  * Prime a provider-qualified id first, then accept an unqualified id only when
  * the catalog says it is unique. Both queries share the same downloaded body.
@@ -459,13 +475,26 @@ export async function primeModelsDevModel(
   options: ModelsDevCatalogOptions = {},
   endpointUrl?: string
 ): Promise<ModelsDevModel | undefined> {
-  const id = modelId.trim();
+  const provider = providerId?.trim();
+  const catalogProvider = provider ? modelsDevProviderKey(provider) : undefined;
+  const names = [modelId.trim(), ...modelIdentityTargets(modelId, endpointUrl)];
+  return primeModelsDevRecord(modelId, provider, names, options, catalogProvider);
+}
+
+/** Keeps the record of the first name the catalog knows under the served id. */
+export async function primeModelsDevRecord(
+  servedId: string,
+  providerId: string | undefined,
+  names: readonly string[],
+  options: ModelsDevCatalogOptions,
+  catalogProvider?: string
+): Promise<ModelsDevModel | undefined> {
+  const id = servedId.trim();
   const provider = providerId?.trim();
   if (!id) return undefined;
-  const catalogProvider = provider ? modelsDevProviderKey(provider) : undefined;
   let lookup: CatalogLookup = { settled: false, retryAt: 0 };
-  for (const candidate of [id, ...modelIdentityTargets(id, endpointUrl)]) {
-    lookup = await lookupModelsDevId(candidate, catalogProvider, options);
+  for (const name of names) {
+    lookup = await lookupModelsDevId(name, catalogProvider, options);
     if (lookup.model) break;
   }
   const now = options.now ?? Date.now;

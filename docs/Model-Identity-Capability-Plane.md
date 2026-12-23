@@ -49,8 +49,10 @@ For each field, the narrowest trustworthy source wins:
 1. Explicit request/provider configuration.
 2. Exact live provider metadata for the current endpoint and model.
 3. Learned capability probes scoped to the same serving identity.
-4. Cached models.dev metadata for an exact, unambiguous provider/model id.
-5. Static family catalog and conservative defaults.
+4. Cached models.dev metadata: the provider's entry for a hosted model, the
+   model's own record for weights on the user's server.
+5. The Hugging Face card, for a name neither a family row nor models.dev knows.
+6. Static family catalog and conservative defaults.
 
 Live served context is kept separate from a model architecture's theoretical
 maximum. A sole loaded LM Studio instance may provide a safe context ceiling,
@@ -71,8 +73,16 @@ capability hints for an unrelated requested alias.
   concurrent request de-duplication, and a failure cooldown. It never overrides
   exact live serving facts. For a hosted endpoint it is consulted even when a
   static family row knows the id (`resolvePrimedServingProfile`): the
-  provider's window beats the family's architecture maximum. Self-hosted
-  endpoints keep the row and report their window themselves.
+  provider's window beats the family's architecture maximum.
+- Weights on the user's own server are looked up in models.dev's list of the
+  models themselves (`models-dev-model-list.ts`), where a name is unique.
+  `weights-name.ts` strips the packaging from a served name (container, shard,
+  quantization). The bundled copy answers first; the live list is fetched whole,
+  so no model name leaves the machine. A fine-tune is described by the model
+  its Hub card says it was made from, else by the longest listed name it starts
+  with.
+- Hugging Face is asked only about a name neither a family row nor the list
+  knows: window (`config.json`, GGUF header), image input and base models.
 
 Raw local paths and chat templates are not retained. Mokun stores only a path
 basename display hint and SHA-256 fingerprints needed for cache invalidation.

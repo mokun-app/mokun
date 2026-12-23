@@ -391,9 +391,9 @@ export function resolveModelRuntimeProfile(
     recommendedMaxPromptTokens: recommendedPromptTokensForWindow(maxContextTokens),
     toolLoopMaxTokens: 65_536,
     finalMaxTokens: 32_768,
-    // Unknown is not evidence. Live serving metadata, models.dev, an explicit
-    // ref, or a named catalog row may opt vision in before image bytes are sent.
-    supportsVision: false,
+    // Unknown is not evidence. The Hub task, live serving metadata, models.dev, an
+    // explicit ref, or a named catalog row may opt vision in before image bytes are sent.
+    supportsVision: hubCard?.vision ?? false,
     // Small models: whole-file edits; MoE with small active params: hashline.
     forcedToolMode: isSmallModel,
     preferredEditFormat: isSmallModel

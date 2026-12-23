@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { resetHuggingFaceModelCache } from "./huggingface-model-identity.js";
 import { resolveServingModelRuntimeProfile } from "./model-runtime-profile.js";
 import { resetModelsDevCatalogCache } from "./models-dev-catalog.js";
 import { resolvePrimedServingProfile } from "./serving-profile-priming.js";
@@ -19,10 +20,31 @@ function stubCatalog() {
   return fetchMock;
 }
 
+const modelList = {
+  "zhipuai/glm-4.7": { id: "zhipuai/glm-4.7", limit: { context: 202_752 } },
+  "lab/sample-9b": {
+    id: "lab/sample-9b",
+    modalities: { input: ["text", "image"] },
+    limit: { context: 300_000 },
+    weights: [{ url: "https://huggingface.co/lab/Sample-9B" }]
+  }
+};
+
+function stubList(hubCard?: object) {
+  const fetchMock = vi.fn(async (url: string) => {
+    if (url.startsWith("https://models.dev/")) return new Response(JSON.stringify(modelList));
+    const isCard = hubCard && url.startsWith("https://huggingface.co/api/");
+    return isCard ? new Response(JSON.stringify(hubCard)) : new Response("", { status: 404 });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   resetModelsDevCatalogCache();
+  resetHuggingFaceModelCache();
 });
 
 describe("resolvePrimedServingProfile", () => {
@@ -43,13 +65,27 @@ describe("resolvePrimedServingProfile", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps a known family row on a self-hosted server without any lookup", async () => {
-    const fetchMock = stubCatalog();
-    const identity = { provider: "zai", endpointUrl: LOOPBACK };
-    const row = resolveServingModelRuntimeProfile("glm-4.7", identity);
-    const profile = await resolvePrimedServingProfile("glm-4.7", identity);
-    expect(profile.maxContextTokens).toBe(row.maxContextTokens);
-    expect(fetchMock).not.toHaveBeenCalled();
+  it("describes weights on the user's own server by the model's record, not its family row", async () => {
+    const fetchMock = stubList();
+    const identity = { provider: "llamacpp", endpointUrl: LOOPBACK };
+    const row = resolveServingModelRuntimeProfile("glm-4.7-Q4_K_M.gguf", identity);
+    expect(row.maxContextTokens).not.toBe(202_752);
+
+    const profile = await resolvePrimedServingProfile("glm-4.7-Q4_K_M.gguf", identity);
+    expect(profile.label).toBe(row.label);
+    expect(profile.maxContextTokens).toBe(202_752);
+    // The list is fetched whole; no request names the user's model.
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(["https://models.dev/models.json"]);
+  });
+
+  it("describes an unlisted fine-tune by the model the Hub says it was made from", async () => {
+    stubList({ id: "acme/Tuned-9B-GGUF", tags: ["base_model:quantized:lab/Sample-9B"] });
+    const profile = await resolvePrimedServingProfile("acme/Tuned-9B-GGUF", {
+      provider: "llamacpp",
+      endpointUrl: LOOPBACK
+    });
+    expect(profile.maxContextTokens).toBe(300_000);
+    expect(profile.supportsVision).toBe(true);
   });
 
   it("primes again once the catalog's retry cooldown passed after an outage", async () => {
