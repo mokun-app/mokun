@@ -46,9 +46,13 @@ export interface IpcLocalModelMethods {
   cancelLocalDownload: { params: { id: string }; result: { success: true } | LocalModelsRefused };
   /** Deletes a model from Mokun's own folder. */
   removeLocalModel: { params: { id: string }; result: { success: true } | LocalModelsRefused };
-  /** What a model comes to with `choices`, or with the saved ones; nothing is saved. */
+  /**
+   * What a model on this computer comes to with `choices`, or with the saved
+   * ones; nothing is saved. With `downloadBytes` of another version from the
+   * same repository, what that one would come to.
+   */
   getLocalModelSetup: {
-    params: { id: string; choices?: LocalModelChoices };
+    params: { id: string; choices?: LocalModelChoices; downloadBytes?: number };
     result: { success: true; setup: LocalModelSetup } | LocalModelsRefused;
   };
   /** Saves the whole set of choices for a model, on this computer or still to come; `{}` makes it automatic. */

@@ -16,12 +16,13 @@ export async function modelSetup(
   engine: LocalEngine,
   model: InstalledModel,
   choices: LocalModelChoices,
-  budgetMiB: number
+  budgetMiB: number,
+  downloadBytes?: number
 ): Promise<LocalModelSetup> {
   const { contextTokens: _length, ...others } = choices;
   const [opening, sameLength, untouched] = await Promise.all([
-    engine.openingWith(model, choices),
-    engine.openingWith(model, others),
+    engine.openingWith(model, choices, downloadBytes),
+    engine.openingWith(model, others, downloadBytes),
     engine.openingWith(model, {})
   ]);
   const { plan, trainedTokens, line, eyesMiB } = opening;

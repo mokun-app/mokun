@@ -11,7 +11,7 @@ export const LOCAL_MODEL_PARAM_SHAPES: ParamShapes<IpcLocalModelMethods> = {
   pauseLocalDownload: { id: "string" },
   cancelLocalDownload: { id: "string" },
   removeLocalModel: { id: "string" },
-  getLocalModelSetup: { id: "string", "choices?": "object" },
+  getLocalModelSetup: { id: "string", "choices?": "object", "downloadBytes?": "number" },
   customizeLocalModel: { id: "string", choices: "object" },
   unloadLocalModel: null
 };

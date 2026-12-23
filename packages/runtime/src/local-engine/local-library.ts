@@ -188,8 +188,8 @@ export class LocalLibrary {
     };
   }
 
-  /** What a model comes to with these choices, or with the saved ones. */
-  async setup(id: string, choices?: unknown): Promise<LocalModelSetup> {
+  /** What a model comes to with these choices, or with the saved ones; `downloadBytes`: as another version of that size. */
+  async setup(id: string, choices?: unknown, downloadBytes?: number): Promise<LocalModelSetup> {
     const settings = this.deps.settings();
     const [model, { budgetMiB }] = await Promise.all([
       this.engine.model(id, settings),
@@ -197,7 +197,7 @@ export class LocalLibrary {
     ]);
     if (!model) throw new HubError("not-found", "The model is not on this computer");
     const tried = choices === undefined ? modelChoices(settings, id) : readModelChoices(choices);
-    return modelSetup(this.engine, model, tried, budgetMiB);
+    return modelSetup(this.engine, model, tried, budgetMiB, downloadBytes);
   }
 
   /** Saves the choices; the engine takes them when the model is next asked something. */

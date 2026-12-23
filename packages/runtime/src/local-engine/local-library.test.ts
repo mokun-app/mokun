@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { makeTempDir } from "@mokun/core/test-support";
@@ -153,6 +153,15 @@ describe("LocalLibrary", () => {
     });
     expect(setup.wordTable).toBeUndefined();
     expect(choose).not.toHaveBeenCalled();
+  });
+
+  it("works out another version of the model from its size", async () => {
+    await put("Finch-4B-Q4_K_M.gguf");
+    const { size } = await stat(path.join(dir, REPO, "Finch-4B-Q4_K_M.gguf"));
+    const own = await library().setup(Q4, {});
+    const twice = await library().setup(Q4, {}, 2 * size);
+    expect(twice.need!.modelMiB).toBe(2 * own.need!.modelMiB);
+    expect(twice.need!.conversationMiB).toBe(own.need!.conversationMiB);
   });
 
   it("starts customizing from what is saved, and knows only installed models", async () => {

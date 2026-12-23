@@ -50,9 +50,9 @@ const HANDLERS: Handlers = {
     await library.remove(id);
     return DONE;
   },
-  getLocalModelSetup: async (library, { id, choices }) => ({
+  getLocalModelSetup: async (library, { id, choices, downloadBytes }) => ({
     success: true,
-    setup: await library.setup(id, choices ?? undefined)
+    setup: await library.setup(id, choices ?? undefined, downloadBytes ?? undefined)
   }),
   customizeLocalModel: async (library, { id, choices }) => {
     await library.customize(id, choices);

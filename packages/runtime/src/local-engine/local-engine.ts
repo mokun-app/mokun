@@ -5,6 +5,7 @@
 
 import path from "node:path";
 
+import { lineOfSibling } from "./choose-version.js";
 import { EngineClient, type EngineLease } from "./engine-client.js";
 import { EngineFailureError } from "./engine-types.js";
 import { llamaCppLaunch, llamaCppProgram } from "./llama-cpp.js";
@@ -137,12 +138,21 @@ export class LocalEngine {
     return this.openingWith(model, modelChoices(settings, model.id));
   }
 
-  /** The same with these choices instead of the saved ones. */
-  async openingWith(model: InstalledModel, choices: LocalModelChoices): Promise<ModelOpening> {
+  /**
+   * The same with these choices instead of the saved ones; with `downloadBytes`
+   * for another version of the model, of which only the size is known.
+   */
+  async openingWith(
+    model: InstalledModel,
+    choices: LocalModelChoices,
+    downloadBytes?: number
+  ): Promise<ModelOpening> {
     const trainedTokens = model.header.contextTokens ?? AUTOMATIC_CONTEXT_TOKENS;
     const { contextTokens: chosenTokens } = choices;
     const eyesMiB = Math.ceil((projectorFor(model, choices)?.size ?? 0) / BYTES_PER_MIB);
-    const line = await this.deps.line(model, choices);
+    const own = await this.deps.line(model, choices);
+    const otherSize = downloadBytes && downloadBytes - (model.projector?.size ?? 0);
+    const line = own && otherSize ? lineOfSibling(own, model.version.size, otherSize) : own;
     if (!line) return { plan: unmeasuredPlan(trainedTokens, chosenTokens), trainedTokens, eyesMiB };
     const { budgetMiB } = await this.deps.memory();
     const plan = planMemory(line, {
