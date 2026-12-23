@@ -13,7 +13,7 @@ object HostMethods {
         "listSessions", "createSession", "searchEverything", "switchSession", "renameSession", "deleteSession",
         "setSessionArchived", "setSessionPinned", "deleteProject", "createChatProject", "updateChatProject",
         "getChatProject", "markChatProjectViewed", "listProjects", "listCodeProjects", "wakeCodeProject",
-        "peekSession", "loadSession", "fetchTurnDetails", "fetchMessageDetails", "fetchOlderMessages",
+        "revokeOwnDevice", "peekSession", "loadSession", "fetchTurnDetails", "fetchMessageDetails", "fetchOlderMessages",
         "exportSession", "sendMessage", "clearComposerQueue", "updateComposerQueue", "steerComposerQueue",
         "setApprovalMode", "resolvePlanApproval", "rewindTo", "revertCheckpointFile", "regenerateResponse",
         "editUserMessage", "refreshWorkspaceSummary", "cancel", "resume", "clearMessages", "resolvePermission",
@@ -30,7 +30,7 @@ object HostMethods {
 
     /** What a code runtime's listener drops from the chat surface: chat-project records, agents, designs and the gateway's own methods. */
     private val codeOmitted: Set<String> = setOf(
-        "listCodeProjects", "wakeCodeProject", "listProjectArtifacts", "listChatArtifactPreviews",
+        "listCodeProjects", "wakeCodeProject", "revokeOwnDevice", "listProjectArtifacts", "listChatArtifactPreviews",
         "getDesignPageThumbnail", "listArtifactComments", "updateArtifactComments", "sendArtifactComments",
         "deleteProject", "createChatProject", "updateChatProject", "getChatProject", "markChatProjectViewed",
         "listProjects", "listAgents", "listAgentInbox", "getAgentsStatus", "runAgent", "setAgentPaused",

@@ -218,6 +218,14 @@ describe("android app shell contract", () => {
     expect(hits).toEqual([]);
   });
 
+  it("verifies aapt2 on the Linux runner as well as on a Mac", () => {
+    const list = readFileSync(path.join(ANDROID, "gradle/verification-metadata.xml"), "utf8");
+    const systems = [...list.matchAll(/<artifact name="aapt2-[\d.-]+-(\w+)\.jar">/g)].map(
+      (m) => m[1]
+    );
+    expect(systems.sort()).toEqual(["linux", "osx"]);
+  });
+
   it("pins the Gradle distribution by checksum", () => {
     const props = readFileSync(
       path.join(ANDROID, "gradle/wrapper/gradle-wrapper.properties"),
