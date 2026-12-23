@@ -175,3 +175,18 @@ describe("parseExtraction", () => {
     expect(parseExtraction('[{"topic":"no content field"}]')).toEqual([]);
   });
 });
+
+describe("length caps on extracted memories", () => {
+  // A surrogate pair straddling each cap.
+  const topic = `${"a".repeat(99)}\u{1F331}`;
+  const content = `${"b".repeat(499)}\u{1F331}`;
+
+  it("never cuts a character in half, in either reply format", () => {
+    const lines = parseExtraction(`fact | ${topic} | ${content} | 3`);
+    const json = parseExtraction(JSON.stringify([{ topic, content, category: "fact" }]));
+    for (const [item] of [lines, json]) {
+      expect(item!.topic).toBe("a".repeat(99));
+      expect(item!.content).toBe("b".repeat(499));
+    }
+  });
+});

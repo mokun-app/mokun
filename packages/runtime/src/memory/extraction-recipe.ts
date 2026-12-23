@@ -22,6 +22,7 @@
  * nothing at all.
  */
 
+import { graphemeCutIndex } from "../utils/text-segmentation.js";
 import { asScalarString } from "../utils/unknown-record.js";
 import type { MemoryCategory } from "./types.js";
 
@@ -31,6 +32,13 @@ export interface RecipeLineItem {
   content: string;
   importance?: number;
 }
+
+/** @provenance cap */
+const MAX_TOPIC_CHARS = 100;
+/** @provenance cap */
+const MAX_CONTENT_CHARS = 500;
+
+const capped = (text: string, max: number): string => text.slice(0, graphemeCutIndex(text, max));
 
 /** The word that means "nothing qualified" — never an empty JSON literal. */
 export const NO_MEMORIES_TOKEN = "NONE";
@@ -88,8 +96,8 @@ export function parseExtractionLines(raw: string, limit: number): RecipeLineItem
     if (!topic || !content) continue;
     const item: RecipeLineItem = {
       category: (category || "fact").toLowerCase(),
-      topic: topic.slice(0, 100),
-      content: content.slice(0, 500)
+      topic: capped(topic, MAX_TOPIC_CHARS),
+      content: capped(content, MAX_CONTENT_CHARS)
     };
     const parsedImportance = importance ? VALID_IMPORTANCE(importance) : undefined;
     if (parsedImportance !== undefined) item.importance = parsedImportance;
@@ -160,8 +168,8 @@ export function parseExtraction(raw: string): ExtractedMemoryItem[] {
       const category = asScalarString(item.category).toLowerCase();
       const result: ExtractedMemoryItem = {
         category: VALID_CATEGORIES.has(category) ? category : "fact",
-        topic: item.topic.slice(0, 100),
-        content: item.content.slice(0, 500)
+        topic: capped(item.topic, MAX_TOPIC_CHARS),
+        content: capped(item.content, MAX_CONTENT_CHARS)
       };
       if (typeof item.importance === "number" && Number.isFinite(item.importance)) {
         result.importance = item.importance;
