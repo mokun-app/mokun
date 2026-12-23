@@ -90,14 +90,25 @@ export function supersededEntries(
   if (!manifest.user) return [];
   return manifest.files.filter((entry) => {
     if (!entry.postWrite) return false;
-    // Where a move landed: renaming back loses no later edit, so it only has to be there.
-    const moveTarget = entry.group !== undefined && !entry.existed;
     try {
-      if (moveTarget) return lstatOrNull(space.toAbs(entry.relPath)) === null;
       return !fingerprintMatches(entry.postWrite, space.toAbs(entry.relPath));
     } catch (error) {
       noteSuppressedError("checkpoint-user-conflicts.superseded", error, "probe");
       return false;
     }
+  });
+}
+
+/**
+ * The superseded entries that stop the user's own undo. Where a move landed is
+ * none of them while something is still there: renaming back loses no later edit.
+ */
+export function undoBlockingEntries(
+  manifest: CheckpointManifest,
+  space: RestoreSpace
+): CheckpointFileEntry[] {
+  return supersededEntries(manifest, space).filter((entry) => {
+    const moveTarget = entry.group !== undefined && !entry.existed;
+    return !moveTarget || lstatOrNull(space.toAbs(entry.relPath)) === null;
   });
 }

@@ -93,6 +93,30 @@ describe("rewinding an agent run after the user worked on", () => {
     expect(read("renamed.txt")).toBe("agent version");
   });
 
+  it.each([
+    { name: "file", from: "shared.txt", to: "renamed.txt", edited: "renamed.txt" },
+    { name: "folder", from: "docs", to: "notes", edited: "notes/idea.md" }
+  ])(
+    "reverts what the agent wrote under the new name of a renamed $name",
+    async ({ from, to, edited }) => {
+      if (from === "docs") {
+        await explorer("createFolder", "docs");
+        await save("docs/idea.md", "original");
+      }
+      const run = manager.beginRun("agent");
+      generating = true;
+      await explorer("rename", from, { newPath: to });
+      agentWrite(edited, "agent version");
+      generating = false;
+
+      const [result] = manager.rewindTo(run);
+
+      expect(result!.errors).toEqual([]);
+      expect(read(edited)).toBe("original");
+      expect(existsSync(at(from))).toBe(false);
+    }
+  );
+
   it("keeps what the user saved while the agent was running", async () => {
     const run = manager.beginRun("long task");
     agentWrite("agent.txt", "by agent");
@@ -139,7 +163,11 @@ describe("a file the user changed after the agent", () => {
     const [result] = manager.rewindTo(run);
 
     expect(read(file)).toBe("agent text, typo fixed");
-    expect(result).toMatchObject({ restored: [], deleted: ["agent.txt"], errors: [file] });
+    expect(result).toMatchObject({
+      restored: [],
+      deleted: ["agent.txt"],
+      errors: [`${file} (kept your newer change)`]
+    });
     expect(result!.incomplete).toBeUndefined();
     expect(manager.listRunFiles(run).map((row) => row.relPath)).toEqual([file]);
 
@@ -171,7 +199,10 @@ describe("a file the user changed after the agent", () => {
 
     const results = manager.rewindTo(first);
 
-    expect(results.map((entry) => entry.errors)).toEqual([["shared.txt"], []]);
+    expect(results.map((entry) => entry.errors)).toEqual([
+      ["shared.txt (kept your newer change)"],
+      []
+    ]);
     expect(existsSync(at("agent.txt"))).toBe(false);
     expect(read("shared.txt")).toBe("mine");
   });

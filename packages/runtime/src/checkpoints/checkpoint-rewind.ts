@@ -7,7 +7,12 @@
 import { isEntryRestorable, lstatOrNull, type CheckpointFileEntry } from "./checkpoint-entry.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { runAuthor } from "./checkpoint-file-history.js";
-import { heldEntries, supersededEntries, userHeldKeys } from "./checkpoint-user-conflicts.js";
+import {
+  heldEntries,
+  supersededEntries,
+  undoBlockingEntries,
+  userHeldKeys
+} from "./checkpoint-user-conflicts.js";
 import {
   resolveSubjectClosure,
   restoreEntriesInOrder,
@@ -61,7 +66,7 @@ function restoreRunManifest(
     deleted: reported.filter((e) => outcomes.get(e) === "deleted").map((e) => e.relPath),
     errors: [
       ...failures.map(({ entry, message }) => `${entry.relPath} (${message})`),
-      ...new Set(keptForUser)
+      ...new Set(keptForUser.map((relPath) => `${relPath} (kept your newer change)`))
     ],
     shellRan: manifest.shellRan === true,
     ...(failed.length > 0 ? { incomplete: true } : {})
@@ -143,7 +148,7 @@ function selectFileUndo(
     space.keyOf(entryPath)
   );
   if (selected.length === 0) return { error: `${relPath} was not changed by this run` };
-  const replaced = supersededEntries(manifest, space).find((entry) => selected.includes(entry));
+  const replaced = undoBlockingEntries(manifest, space).find((entry) => selected.includes(entry));
   if (replaced) {
     return {
       error: `${replaced.relPath} was changed after this change — undoing it would discard the newer version`
