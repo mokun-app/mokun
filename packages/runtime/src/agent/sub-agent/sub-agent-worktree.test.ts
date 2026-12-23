@@ -255,6 +255,56 @@ describe("sub-agent worktree", () => {
     await removeSubAgentWorktree(wt);
   });
 
+  it("merges an edit under core.autocrlf and still sees a parent edit", async () => {
+    const root = repo();
+    execFileSync("git", ["config", "core.autocrlf", "true"], { cwd: root });
+    writeFileSync(path.join(root, "a.txt"), "one\r\ntwo\r\n");
+    writeFileSync(path.join(root, "b.txt"), "b\r\n");
+    execFileSync("git", ["commit", "-q", "-a", "-m", "crlf"], { cwd: root });
+    const wt = await worktreeOf(root);
+    writeFileSync(path.join(wt.root, "a.txt"), "one\r\nTWO\r\n");
+    writeFileSync(path.join(wt.root, "b.txt"), "agent b\r\n");
+    writeFileSync(path.join(root, "b.txt"), "parent b\r\n");
+
+    const merge = await mergeSubAgentWorktree(wt, {});
+
+    expect(merge.applied).toEqual(["a.txt"]);
+    expect(read(root, "a.txt")).toBe("one\r\nTWO\r\n");
+    expect(merge.conflicts.map((c) => [c.path, c.reason])).toEqual([["b.txt", "parent-changed"]]);
+    expect(read(root, "b.txt")).toBe("parent b\r\n");
+    await removeSubAgentWorktree(wt);
+  });
+
+  it("leaves behind the caches of the agent's own run without keeping the worktree", async () => {
+    const root = repo();
+    writeFileSync(path.join(root, "parent.local"), "parent run\n");
+    const wt = await worktreeOf(root);
+    // A compiled cache records where it was built; a tagged folder declares itself a cache.
+    writeFileSync(path.join(wt.root, "parent.local"), `built from ${wt.root}/a.txt\n`);
+    writeFileSync(path.join(wt.root, "new.local"), `built from ${wt.root}/b.txt\n`);
+    mkdirSync(path.join(wt.root, "build", "v"), { recursive: true });
+    writeFileSync(
+      path.join(wt.root, "build", "CACHEDIR.TAG"),
+      "Signature: 8a477f597d28d172789f06886806bc55\n"
+    );
+    writeFileSync(path.join(wt.root, "build", "v", "last"), "{}\n");
+
+    const merge = await mergeSubAgentWorktree(wt, {});
+
+    expect(merge.conflicts).toEqual([]);
+    expect(merge.applied).toEqual([]);
+    expect(merge.skipped.map((entry) => [entry.path, entry.reason]).sort()).toEqual([
+      ["build/CACHEDIR.TAG", "ignored-run-cache"],
+      ["build/v/last", "ignored-run-cache"],
+      ["new.local", "ignored-run-cache"],
+      ["parent.local", "ignored-run-cache"]
+    ]);
+    expect(read(root, "parent.local")).toBe("parent run\n");
+    expect(existsSync(path.join(root, "new.local"))).toBe(false);
+    expect(formatSubAgentMerge(merge)).toContain("new.local (git-ignored cache of its own run)");
+    await removeSubAgentWorktree(wt);
+  });
+
   it("reports bulk ignored output instead of merging it", async () => {
     const root = repo();
     const wt = await worktreeOf(root);

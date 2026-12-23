@@ -12,7 +12,8 @@
  * conflict: it is not written, and the report names it with the path of the
  * sub-agent's version inside the kept worktree. The merge runs on the host,
  * outside the sandbox, so it never follows a link (`sub-agent-worktree-entries.ts`);
- * git-ignored files the sub-agent made are merged or reported, never dropped.
+ * git-ignored files the sub-agent made are merged or reported; only a cache of
+ * its own run is left behind.
  *
  * Not a git repository, or a dirty tree too large to mirror: the sub-agent
  * shares the parent's workspace as before, and its report says so.
@@ -36,6 +37,7 @@ import {
   readEntry,
   sameEntry,
   writeEntry,
+  type EntryRoots,
   type WorktreeEntry
 } from "./sub-agent-worktree-entries.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
@@ -101,10 +103,10 @@ export interface SubAgentMergeResult {
     detail?: string;
   }>;
   /** Regenerable git-ignored output not merged (build folders, caches). */
-  skipped: Array<{ path: string; reason: "ignored-bulk"; files: number }>;
+  skipped: Array<{ path: string; reason: "ignored-bulk" | "ignored-run-cache"; files: number }>;
 }
 
-async function git(cwd: string, args: string[], input?: string): Promise<string> {
+async function git(cwd: string, args: string[], input?: string | Buffer): Promise<string> {
   // The verb is a literal of this file, never user text (`-c key=value` pairs precede it).
   const verb = args.find((arg, i) => arg !== "-c" && args[i - 1] !== "-c");
   const run = startLearnedDeadline(gitDeadline(`subagent-${verb}`, 60_000));
@@ -243,6 +245,52 @@ async function baseEntry(worktree: SubAgentWorktree, relative: string): Promise<
   return mode === "120000"
     ? { kind: "link", target: data.toString("utf8") }
     : { kind: "file", data, mode: mode === "100755" ? 0o755 : 0o644 };
+}
+
+/**
+ * Whether the parent's entry is still what the base commit holds. The blob has
+ * the object form of a file and the workspace its working form (line endings,
+ * clean filters), so differing bytes are hashed the way git would store them.
+ */
+async function parentIsAtBase(
+  worktree: SubAgentWorktree,
+  relative: string,
+  parentNow: WorktreeEntry
+): Promise<boolean> {
+  const base = await baseEntry(worktree, relative);
+  if (sameEntry(base, parentNow)) return true;
+  if (base?.kind !== "file" || parentNow?.kind !== "file") return false;
+  const stored = await git(worktree.root, ["rev-parse", `${worktree.baseCommit}:${relative}`]);
+  const hashed = await git(
+    worktree.repoRoot,
+    ["hash-object", `--path=${relative}`, "--stdin"],
+    parentNow.data
+  );
+  return hashed.trim() === stored.trim();
+}
+
+/** How a folder declares that everything in it can be rebuilt (bford.info/cachedir). */
+const CACHE_TAG_SIGNATURE = "Signature: 8a477f597d28d172789f06886806bc55";
+
+/**
+ * Whether an ignored file is a cache of a run inside the worktree: it names the
+ * worktree (compiled output and tool caches record where they were built, and
+ * that place goes away), or a folder above it carries a cache tag.
+ */
+async function isOwnRunCache(
+  worktree: SubAgentWorktree,
+  mine: EntryRoots,
+  relative: string,
+  data: Buffer
+): Promise<boolean> {
+  if (data.includes(path.basename(worktree.root))) return true;
+  for (let dir = path.dirname(relative); dir !== "."; dir = path.dirname(dir)) {
+    const tag = await readEntry(mine, path.join(dir, "CACHEDIR.TAG"));
+    if (tag?.kind === "file" && tag.data.toString("utf8").startsWith(CACHE_TAG_SIGNATURE)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function nulList(output: string): string[] {
@@ -392,11 +440,15 @@ export async function mergeSubAgentWorktree(
     if (ignored) {
       // Unknown parent state at spawn: an existing different copy is never overwritten.
       if (sameEntry(ours, parentNow)) return;
+      if (ours?.kind === "file" && (await isOwnRunCache(worktree, mine, relative, ours.data))) {
+        result.skipped.push({ path: relative, reason: "ignored-run-cache", files: 1 });
+        return;
+      }
       if (parentNow !== null) {
         conflict(relative, "ignored-exists");
         return;
       }
-    } else if (!sameEntry(await baseEntry(worktree, relative), parentNow)) {
+    } else if (!(await parentIsAtBase(worktree, relative, parentNow))) {
       conflict(relative, "parent-changed");
       return;
     }
@@ -509,8 +561,10 @@ export function formatSubAgentMerge(result: SubAgentMergeResult): string {
     );
   }
   if ((result.skipped ?? []).length > 0) {
-    const lines = result.skipped.map(
-      (entry) => `- ${entry.path} (${entry.files} git-ignored files, e.g. build output)`
+    const lines = result.skipped.map((entry) =>
+      entry.reason === "ignored-run-cache"
+        ? `- ${entry.path} (git-ignored cache of its own run)`
+        : `- ${entry.path} (${entry.files} git-ignored files, e.g. build output)`
     );
     sections.push(
       "[worktree merge] Not merged — regenerate in your workspace if you need them:\n" +
