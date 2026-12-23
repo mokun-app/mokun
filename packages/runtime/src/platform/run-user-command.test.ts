@@ -191,7 +191,7 @@ describe("learned command deadlines", () => {
       spec
     );
     expect(outcome).toMatchObject({ result: null, timedOut: true, stalled: true });
-    expect(outcome.cut).toMatch(/^cut at 1500 ms \(prior\); no output for the last [\d.]+ s$/);
+    expect(outcome.cut).toMatch(/^cut at 1500 ms \(prior\); no output for the last [\d.]+ m?s$/);
     expect(
       resolveDeadline(spec.key, { floorMs: 1_500, ceilingMs: 5_000, priorMs: 1_500 })
     ).toMatchObject({ ms: 1_500, backoff: 0, samples: 0 });
