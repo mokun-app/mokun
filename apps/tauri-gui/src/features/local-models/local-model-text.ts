@@ -115,7 +115,7 @@ export function licenseText(tag: string | undefined): string | null {
 export function timeLeftText(seconds: number): string {
   const minutes = Math.max(1, Math.ceil(seconds / 60));
   return minutes < 90
-    ? uiText("localModels.download.minutesLeft", { minutes })
+    ? uiText("localModels.download.minutesLeft", { count: minutes })
     : uiText("localModels.download.hoursLeft", { hours: Math.round(minutes / 60) });
 }
 

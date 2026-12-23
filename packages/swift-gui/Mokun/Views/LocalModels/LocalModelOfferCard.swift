@@ -292,7 +292,7 @@ struct LocalDownloadControls: View {
             Button("Stop and delete", role: .destructive) { Task { await local.cancel(download, apiService) } }
             Button("Keep it", role: .cancel) {}
         } message: {
-            Text("The \(LocalModelText.disk(download.bytes)) of \(download.name) that have arrived are deleted.", comment: "Stopping a model download: size, then the model's name")
+            Text("The \(LocalModelText.disk(download.bytes)) of \(download.name) already downloaded will be deleted.", comment: "Stopping a model download: size, then the model's name")
         }
     }
 }

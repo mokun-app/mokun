@@ -128,17 +128,16 @@ export const STATUS_PROSE_JA: StatusProseTable = {
   "error.detail.unreachable":
     "Mokun は選択したプロバイダに接続できませんでした。インターネット接続、またはローカルサーバが起動しているかを確認してください。",
   "error.detail.local_model_out_of_memory":
-    "このコンピュータの空きメモリでは足りません。会話の長さを短くするか、より小さいバージョンのモデルを選ぶか、ほかのアプリを終了してから続けてください。",
+    "このコンピュータの空き RAM が足りません。会話の長さを短くするか、より小さいバージョンのモデルを選ぶか、ほかのアプリを終了してから続けてください。",
   "error.detail.local_model_unsupported":
-    "Mokun に付属のエンジンは、この種類のモデルにまだ対応していません。別のモデルを選んでください。",
+    "Mokun 同梱のエンジンは、この種類のモデルにまだ対応していません。別のモデルを選んでください。",
   "error.detail.local_model_damaged":
     "モデルのファイルが破損しています。モデルを削除して、もう一度ダウンロードしてください。",
   "error.detail.local_model_missing":
-    "モデルのファイルが見つかりません。保存先のドライブを接続するか、もう一度ダウンロードしてください。",
+    "モデルのファイルが見つかりません。保存先のディスクを接続するか、もう一度ダウンロードしてください。",
   "error.detail.local_model_refused_options":
-    "このモデルの設定ではエンジンを起動できませんでした。モデルの詳細設定をリセットするか、Mokun に付属のエンジンに戻してから続けてください。",
-  "error.detail.local_model_not_started":
-    "エンジンが起動しませんでした。続けると、もう一度試します。",
+    "このモデルの設定ではエンジンを起動できませんでした。モデルの「上級者向け設定」をリセットするか、Mokun 同梱のエンジンに戻してから続けてください。",
+  "error.detail.local_model_not_started": "エンジンが起動しませんでした。続けると再試行します。",
   "error.detail.unreachable_local":
     "{host} で応答がありません。ローカルのモデルサーバが起動していないようです。サーバを起動してから続けてください。",
   "error.detail.unreachable_host":

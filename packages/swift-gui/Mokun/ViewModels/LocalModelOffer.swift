@@ -86,10 +86,10 @@ struct LocalModelReason: Identifiable, Equatable {
         )
     }
 
-    /// "The model takes 31 GB, a conversation of up to 200 pages 7 GB. The rest stays free."
+    /// "The model takes 31 GB, and a conversation of up to 200 pages takes 7 GB. The rest stays free."
     static func memory(_ memory: LocalMemoryUse, contextTokens: Int) -> String {
         String(
-            localized: "The model takes \(LocalModelText.memory(memory.modelMiB)), a conversation of up to \(LocalModelText.pages(tokens: contextTokens)) pages \(LocalModelText.memory(memory.conversationMiB)). The rest stays free.",
+            localized: "The model takes \(LocalModelText.memory(memory.modelMiB)), and a conversation of up to \(LocalModelText.pages(tokens: contextTokens)) pages takes \(LocalModelText.memory(memory.conversationMiB)). The rest stays free.",
             comment: "Why this model: size, number of pages, size"
         )
     }

@@ -249,6 +249,9 @@ final class LocalModelsTests: XCTestCase {
         XCTAssertEqual(LocalModelText.name(target), "gguf")
         XCTAssertTrue(LocalModelText.facts(target).contains("4"))
         XCTAssertTrue(LocalModelOffer.lacksSpace(try Fixtures.decode(Fixtures.best), in: library))
+        let disconnected: LocalLibrary.Folder = try Fixtures.decode(Fixtures.folder("/Volumes/Archive/gguf", standard: false, connected: false))
+        XCTAssertFalse(LocalModelText.place(disconnected).hasSuffix("."))
+        XCTAssertEqual([4.0, 5.5].compactMap { LocalModelText.quality(bits: $0) }, ["Compact", "Balanced"])
     }
 
     func testAChangedFolderIsReadAtOnceAndARefusedOneSaysWhy() async throws {

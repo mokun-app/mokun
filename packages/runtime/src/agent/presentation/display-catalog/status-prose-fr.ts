@@ -133,15 +133,15 @@ export const STATUS_PROSE_FR: StatusProseTable = {
   "error.detail.unreachable":
     "Mokun n’a pas pu joindre le fournisseur sélectionné. Vérifiez votre connexion Internet ou assurez-vous que votre serveur local est démarré.",
   "error.detail.local_model_out_of_memory":
-    "Il demande plus de mémoire que cet ordinateur n’en a de libre. Choisissez une conversation plus courte ou une version plus petite du modèle, ou fermez d’autres applications, puis continuez.",
+    "Il demande plus de mémoire que cet ordinateur n’en a de libre. Choisissez une conversation plus courte, une version plus petite du modèle ou fermez d’autres applications, puis continuez.",
   "error.detail.local_model_unsupported":
     "Le moteur fourni avec Mokun ne peut pas encore exécuter ce type de modèle. Choisissez un autre modèle.",
   "error.detail.local_model_damaged":
     "Le fichier du modèle est endommagé. Supprimez le modèle et téléchargez-le à nouveau.",
   "error.detail.local_model_missing":
-    "Le fichier du modèle n’est plus là. Connectez le disque où il se trouve ou téléchargez-le à nouveau.",
+    "Le fichier du modèle est introuvable. Connectez le disque sur lequel il se trouve ou téléchargez-le à nouveau.",
   "error.detail.local_model_refused_options":
-    "Le moteur n’a pas pu démarrer avec les réglages de ce modèle. Réinitialisez ses réglages experts ou revenez au moteur fourni avec Mokun, puis continuez.",
+    "Le moteur n’a pas pu démarrer avec les réglages de ce modèle. Réinitialisez ses réglages pour experts ou revenez au moteur fourni avec Mokun, puis continuez.",
   "error.detail.local_model_not_started": "Le moteur n’a pas démarré. Continuez pour réessayer.",
   "error.detail.unreachable_local":
     "Aucun service n’écoute sur {host}\u00a0: le serveur de modèles local n’est pas démarré. Lancez-le, puis continuez.",

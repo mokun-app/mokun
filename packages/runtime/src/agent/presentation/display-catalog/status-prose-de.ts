@@ -19,7 +19,7 @@ export const STATUS_PROSE_DE: StatusProseTable = {
   "error.title.model_unloaded": "Modell nicht geladen",
   "error.title.context_window_too_small": "Kontext des Modells zu klein",
   "error.title.deployment_not_found": "Azure-Deployment nicht gefunden",
-  "error.title.local_model_failed": "Das Modell konnte nicht starten",
+  "error.title.local_model_failed": "Das Modell konnte nicht gestartet werden",
   "error.title.model_not_found": "Modell nicht verfügbar",
   "error.title.chatgpt_signin": "ChatGPT-Anmeldung nötig",
   "error.title.chatgpt_usage_limit": "ChatGPT-Nutzungslimit erreicht",
@@ -135,17 +135,17 @@ export const STATUS_PROSE_DE: StatusProseTable = {
   "error.detail.unreachable":
     "Mokun konnte den gewählten Anbieter nicht erreichen. Prüfe deine Internetverbindung oder ob dein lokaler Server läuft.",
   "error.detail.local_model_out_of_memory":
-    "Es braucht mehr Speicher, als auf diesem Computer frei ist. Wähle eine kürzere Gesprächslänge oder eine kleinere Version des Modells oder schließe andere Programme und fahre dann fort.",
+    "Es braucht mehr Arbeitsspeicher, als auf diesem Computer frei ist. Wähle eine kürzere Gesprächslänge, eine kleinere Version des Modells oder schließe andere Apps und fahre dann fort.",
   "error.detail.local_model_unsupported":
     "Die mitgelieferte Engine von Mokun kann diese Art von Modell noch nicht ausführen. Wähle ein anderes Modell.",
   "error.detail.local_model_damaged":
     "Die Datei des Modells ist beschädigt. Lösche das Modell und lade es erneut herunter.",
   "error.detail.local_model_missing":
-    "Die Datei des Modells ist nicht mehr da. Schließe das Laufwerk an, auf dem sie liegt, oder lade das Modell erneut herunter.",
+    "Die Datei des Modells ist nicht mehr vorhanden. Schließe das Laufwerk an, auf dem sie liegt, oder lade das Modell erneut herunter.",
   "error.detail.local_model_refused_options":
-    "Mit den Einstellungen für dieses Modell konnte die Engine nicht starten. Setze die Experteneinstellungen des Modells zurück oder wechsle wieder zur mitgelieferten Engine und fahre dann fort.",
+    "Mit den Einstellungen für dieses Modell konnte die Engine nicht gestartet werden. Setze die Experteneinstellungen des Modells zurück oder wechsle wieder zur mitgelieferten Engine und fahre dann fort.",
   "error.detail.local_model_not_started":
-    "Die Engine ist nicht gestartet. Fahre fort, um es erneut zu versuchen.",
+    "Die Engine konnte nicht gestartet werden. Fahre fort, um es erneut zu versuchen.",
   "error.detail.unreachable_local":
     "Unter {host} antwortet kein Dienst – der lokale Modellserver läuft nicht. Starte ihn und fahre dann fort.",
   "error.detail.unreachable_host":

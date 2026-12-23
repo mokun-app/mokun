@@ -59,6 +59,9 @@ describe("local model texts", () => {
 
   it("gives the time left only while the download runs", () => {
     expect(plain(progressText(runningDownload))).toBe("9.8 GB of 25 GB · about 6 min left");
+    expect(plain(progressText({ ...runningDownload, secondsLeft: 30 }))).toBe(
+      "9.8 GB of 25 GB · about 1 min left"
+    );
     expect(plain(progressText({ ...runningDownload, phase: "paused" }))).toBe("9.8 GB of 25 GB");
   });
 

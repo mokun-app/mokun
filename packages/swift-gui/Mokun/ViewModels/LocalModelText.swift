@@ -61,8 +61,8 @@ enum LocalModelText {
         guard let bits else { return nil }
         switch bits {
         case ..<4: return String(localized: "Very compact", comment: "Quality of a model version, below 4 bits per weight")
-        case ..<5: return String(localized: "Compact", comment: "Quality of a model version, 4 bits per weight")
-        case ..<6: return String(localized: "Balanced", comment: "Quality of a model version, 5 bits per weight")
+        case ..<5: return String(localized: "localModel.quality.compact", defaultValue: "Compact", comment: "Quality of a model version, 4 bits per weight")
+        case ..<6: return String(localized: "localModel.quality.balanced", defaultValue: "Balanced", comment: "Quality of a model version, 5 bits per weight")
         case ..<8: return String(localized: "Close to original", comment: "Quality of a model version, 6 bits per weight")
         default: return String(localized: "Original-like", comment: "Quality of a model version, 8 bits per weight and more")
         }
@@ -199,7 +199,9 @@ enum LocalModelText {
 
     /// "On this Mac, 212 GB free"; a folder on another drive goes by the drive's name.
     static func place(_ folder: LocalLibrary.Folder) -> String {
-        guard folder.connected else { return String(localized: "The drive for models is not connected.") }
+        guard folder.connected else {
+            return String(localized: "The drive for models is not connected.").trimmingCharacters(in: CharacterSet(charactersIn: ".。"))
+        }
         let free = disk(folder.freeBytes)
         let parts = URL(fileURLWithPath: folder.path).pathComponents
         if parts.count > 2, parts[1] == "Volumes" {

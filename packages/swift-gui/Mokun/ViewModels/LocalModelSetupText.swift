@@ -109,10 +109,10 @@ struct LocalModelSetupVerdict: Equatable {
             )
         }
         guard let version else {
-            return LocalModelSetupVerdict(text: String(localized: "Counts from your next message."), action: MokunAction.designApplyEdit.text())
+            return LocalModelSetupVerdict(text: String(localized: "Applies from your next message."), action: MokunAction.designApplyEdit.text())
         }
         return LocalModelSetupVerdict(
-            text: String(localized: "Downloads \(LocalModelText.disk(version.downloadBytes)). Then you find it in the chat menu.", comment: "Another version of a model; the argument is a size"),
+            text: String(localized: "Downloads \(LocalModelText.disk(version.downloadBytes)). Then it appears in the chat menu.", comment: "Another version of a model; the argument is a size"),
             action: String(localized: "Download")
         )
     }

@@ -51,12 +51,13 @@ const en = {
     pause: "Pause",
     resume: "Resume",
     stop: "Stop the download",
-    minutesLeft: "about {{minutes}} min left",
+    minutesLeft_one: "about {{count}} min left",
+    minutesLeft_other: "about {{count}} min left",
     hoursLeft: "about {{hours}} h left",
     keep: "Keep it",
     stopTitle: "Stop the download?",
     stopConfirm: "Stop and delete",
-    stopMessage: "The {{size}} of {{model}} that have arrived are deleted."
+    stopMessage: "The {{size}} of {{model}} already downloaded will be deleted."
   },
   failure: {
     diskFull: "The drive is full.",
@@ -112,7 +113,7 @@ const en = {
     table:
       "{{size}}. {{table}} of it is a word table that is read from the SSD when needed, so it takes no memory.",
     memory:
-      "The model takes {{model}}, a conversation of up to {{pages}} pages {{conversation}}. The rest stays free."
+      "The model takes {{model}}, and a conversation of up to {{pages}} pages takes {{conversation}}. The rest stays free."
   },
   find: {
     close: "Close",
@@ -210,8 +211,8 @@ const en = {
     refusedOption: "{{option}} cannot be used here.",
     applyAnyway: "Apply anyway",
     discard: "Discard",
-    nextMessage: "Counts from your next message.",
-    fetches: "Downloads {{size}}. Then you find it in the chat menu.",
+    nextMessage: "Applies from your next message.",
+    fetches: "Downloads {{size}}. Then it appears in the chat menu.",
     doubt: "More than {{device}} can hold. Loading may fail."
   },
   faster: {
@@ -241,7 +242,7 @@ export const localModels: SectionCatalogs<typeof en> = {
     use: "Verwenden",
     findModels: "Modelle finden",
     findModelsMore: "Modelle finden…",
-    recommendedHere: "Passt am besten zu {{device}}",
+    recommendedHere: "Empfehlung auf {{device}}",
     needsSpace: "Braucht {{size}}. {{place}}.",
     tryAgain: "Erneut versuchen",
     text: {
@@ -283,11 +284,12 @@ export const localModels: SectionCatalogs<typeof en> = {
       pause: "Pausieren",
       resume: "Fortsetzen",
       stop: "Download abbrechen",
-      minutesLeft: "noch etwa {{minutes}} Min.",
+      minutesLeft_one: "noch etwa {{count}} Min.",
+      minutesLeft_other: "noch etwa {{count}} Min.",
       hoursLeft: "noch etwa {{hours}} Std.",
       keep: "Behalten",
       stopTitle: "Download abbrechen?",
-      stopConfirm: "Anhalten und löschen",
+      stopConfirm: "Abbrechen und löschen",
       stopMessage: "Die bereits heruntergeladenen {{size}} von {{model}} werden gelöscht."
     },
     failure: {
@@ -307,7 +309,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       refused: "Eine der zusätzlichen Startoptionen ist nicht erlaubt."
     },
     offer: {
-      looking: "Das passende Modell zu {{device}} wird gesucht…",
+      looking: "Suche ein passendes Modell, das auf {{device}} läuft…",
       lookingDetail: "Das dauert etwa eine halbe Minute.",
       unreachableDetail: "Von dort kommen die Modelle. Prüfe deine Internetverbindung.",
       none: "Auf {{device}} ist die Cloud der bessere Einstieg",
@@ -321,7 +323,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       smallModels: "Kleine Modelle…",
       chooseDrive: "Laufwerk wählen…",
       goAhead:
-        "Mach ruhig mit der Einrichtung weiter. Dein erster Chat kann starten, sobald das Modell da ist.",
+        "Mache einfach mit der Einrichtung weiter. Dein erster Chat kann starten, sobald das Modell heruntergeladen ist.",
       runsHere: "Mokun führt es auf {{device}} aus · mit llama.cpp",
       allModels: "Alle Modelle",
       why: "Warum dieses?",
@@ -330,59 +332,59 @@ export const localModels: SectionCatalogs<typeof en> = {
       alreadyHave: "Vorhandene Modelle",
       choose: "Auswählen…",
       stillDownloading: "{{model}} · wird noch heruntergeladen",
-      readingModels: "Modelle werden gelesen…"
+      readingModels: "Modelle werden eingelesen…"
     },
     why: {
-      title: "Das passt am besten zu {{device}}",
+      title: "Die beste Wahl auf {{device}}",
       titleSmaller: "Das beste unter den kleineren",
       strength: "Stärke",
       tests_one:
-        "Vor den anderen offenen Modellen, die hier gut laufen, verglichen in {{count}} öffentlichen Test",
+        "Liegt in {{count}} öffentlichem Test vor den anderen offenen Modellen, die hier gut laufen",
       tests_other:
-        "Vor den anderen offenen Modellen, die hier gut laufen, verglichen in {{count}} öffentlichen Tests",
+        "Liegt in {{count}} öffentlichen Tests vor den anderen offenen Modellen, die hier gut laufen",
       speed: "Geschwindigkeit",
       words: "Etwa {{words}} Wörter pro Sekunde",
       onDisk: "Auf dem Laufwerk",
       table:
         "{{size}}. Davon sind {{table}} eine Worttabelle, die bei Bedarf von der SSD gelesen wird und daher keinen Arbeitsspeicher belegt.",
       memory:
-        "Das Modell belegt {{model}}, ein Chat von bis zu {{pages}} Seiten {{conversation}}. Der Rest bleibt frei."
+        "Das Modell belegt {{model}}, ein Chat mit bis zu {{pages}} Seiten weitere {{conversation}}. Der Rest bleibt frei."
     },
     find: {
       close: "Schließen",
       search: "Hugging Face durchsuchen",
-      placeholder: "Hugging Face durchsuchen oder Link einsetzen",
-      fitsHere: "Passt zu {{device}}",
+      placeholder: "Hugging Face durchsuchen oder Link einfügen",
+      fitsHere: "Läuft auf {{device}}",
       all: "Alle",
       results: "Ergebnisse",
-      goodPicks: "Passt gut zu {{device}}",
+      goodPicks: "Gute Wahl auf {{device}}",
       nothing: "Keine Modelle gefunden",
-      nothingFits: "Nichts davon passt zu {{device}}",
+      nothingFits: "Keines davon läuft auf {{device}}",
       showAll: "Alles anzeigen",
       images: "Versteht Bilder",
       card: "Modellseite",
-      packedBy: "Gepackt von {{name}}",
-      reading: "Versionen werden gelesen…",
+      packedBy: "Bereitgestellt von {{name}}",
+      reading: "Versionen werden abgerufen…",
       size: "Größe",
       allVersions: "Alle {{number}} Versionen",
-      here: "Schon vorhanden",
+      here: "Bereits vorhanden",
       tooLarge:
-        "Braucht {{needed}} Arbeitsspeicher. Dieser Computer kann einem Modell {{budget}} geben.",
+        "Braucht {{needed}} Arbeitsspeicher. Auf diesem Computer stehen einem Modell bis zu {{budget}} zur Verfügung.",
       pages: "Ein Chat kann hier etwa {{pages}} Seiten lang werden.",
       leaves: "Danach sind noch {{size}} frei."
     },
     page: {
       loading: "{{model}} wird geladen…",
       loadingAny: "Modell wird geladen…",
-      failed: "{{model}} konnte nicht starten.",
-      failedAny: "Das Modell konnte nicht starten.",
+      failed: "{{model}} konnte nicht gestartet werden.",
+      failedAny: "Das Modell konnte nicht gestartet werden.",
       loaded: "Geladen",
       loadedMemory: "Geladen · belegt {{used}} von {{total}} Arbeitsspeicher",
       unload: "Entladen",
       unloadHelp:
         "Gibt den Arbeitsspeicher frei. Mit deiner nächsten Nachricht wird das Modell wieder geladen.",
       noModels: "Keine Modelle",
-      showInMenu: "Im Chat-Menü zeigen",
+      showInMenu: "Im Chat-Menü anzeigen",
       inMenu: "{{model}} im Chat-Menü",
       moreFor: "Mehr zu {{model}}",
       delete: "Löschen…",
@@ -390,8 +392,8 @@ export const localModels: SectionCatalogs<typeof en> = {
       deleteConfirm: "Löschen",
       deleteMessage: "Gibt {{size}} frei. Du kannst es jederzeit wieder herunterladen.",
       deleteOwnFileMessage:
-        "Gibt {{size}} frei. Du hast diese Datei selbst hierher gelegt, Mokun kann sie nicht zurückholen.",
-      folder: "Modelle von Mokun",
+        "Gibt {{size}} frei. Du hast diese Datei selbst abgelegt – Mokun kann sie nicht wiederherstellen.",
+      folder: "Mokun-Modelle",
       change: "Wechseln…"
     },
     folders: {
@@ -402,9 +404,9 @@ export const localModels: SectionCatalogs<typeof en> = {
       makeTarget: "Neue Modelle hier ablegen",
       open: "Ordner öffnen",
       remove: "Aus der Liste entfernen",
-      hint: "Leg eine Modelldatei (GGUF) in einen dieser Ordner und sie erscheint unter Modelle.",
-      nameIt: "Sage Mokun, wo sie liegen",
-      findsYours: "Mokun findet auch, was du selbst hineinlegst",
+      hint: "Lege eine Modelldatei (GGUF) in einen dieser Ordner, dann erscheint sie unter „Modelle“.",
+      nameIt: "Ordner angeben, in dem sie liegen",
+      findsYours: "Mokun findet auch Modelle, die du selbst hineinlegst",
       pickSource: "Mokun zeigt die Modelle aus diesem Ordner an. Die Dateien bleiben, wo sie sind.",
       pickTarget:
         "Neue Modelle kommen in diesen Ordner. Bereits vorhandene Modelle bleiben, wo sie sind."
@@ -424,10 +426,10 @@ export const localModels: SectionCatalogs<typeof en> = {
       conversation: "Gespräch",
       systemKeeps: "Das System behält {{size}}",
       length: "Gesprächslänge",
-      reset: "Zurück zu automatisch",
+      reset: "Auf Automatisch zurücksetzen",
       lengthValue: "Etwa {{pages}} Seiten, {{tokens}} Token",
       shortest: "Kurz, {{tokens}}",
-      longest: "Am längsten, {{tokens}}",
+      longest: "Maximal, {{tokens}}",
       here: "{{size}}, auf {{device}}",
       tableOnDisk: "Worttabelle von der SSD lesen",
       tableOnDiskDetail: "Spart {{size}} Arbeitsspeicher. Die Antworten bleiben gleich.",
@@ -439,7 +441,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       automatic: "Automatisch",
       temperature: "Temperatur",
       layers: "Schichten auf dem Grafikchip",
-      cache: "Gesprächsspeicher",
+      cache: "Gesprächs-Cache",
       cacheDetail: "Mit 8 Bit halb so viel Arbeitsspeicher, etwas ungenauer",
       bits: "{{bits}} Bit",
       images: "Bilder verstehen",
@@ -448,20 +450,21 @@ export const localModels: SectionCatalogs<typeof en> = {
       applyAnyway: "Trotzdem anwenden",
       discard: "Verwerfen",
       nextMessage: "Gilt ab deiner nächsten Nachricht.",
-      fetches: "Lädt {{size}} herunter. Danach findest du es im Chat-Menü.",
-      doubt: "Mehr, als auf {{device}} Platz hat. Das Laden kann fehlschlagen."
+      fetches: "Lädt {{size}} herunter. Danach erscheint es im Chat-Menü.",
+      doubt:
+        "Übersteigt den verfügbaren Arbeitsspeicher auf {{device}}. Das Laden kann fehlschlagen."
     },
     faster: {
       title: "Eine schnellere Engine für deine Grafikkarte",
       detail:
-        "Für Karten wie {{card}} gemacht und oft schneller. Sie kann weniger Modelle und braucht eigene Modelldateien. Sobald sie läuft, erscheint sie unter Anbieter.",
+        "Speziell für Karten wie {{card}} entwickelt und oft schneller. Sie unterstützt weniger Modelle und benötigt eigene Modelldateien. Sobald sie läuft, erscheint sie unter „Anbieter“.",
       about: "Info zu {{engine}}",
       notNow: "Nicht jetzt"
     },
     engineFile: {
       title: "Engine",
-      bundled: "Die mitgelieferte von Mokun",
-      gone: "{{path}} ist nicht mehr da.",
+      bundled: "Mitgelieferte Engine von Mokun",
+      gone: "{{path}} wurde nicht gefunden.",
       choose: "Datei auswählen…",
       reset: "Wieder Mokuns eigene Engine verwenden",
       pick: "Wähle ein llama-server-Programm. Mokun startet es für jedes lokale Modell."
@@ -493,14 +496,14 @@ export const localModels: SectionCatalogs<typeof en> = {
     },
     qualityLevel: {
       veryCompact: "Muy compacta",
-      compact: "Compacto",
+      compact: "Compacta",
       balanced: "Equilibrada",
       close: "Cercana al original",
       original: "Como el original",
-      veryCompactNote: "Notablemente menos exacto",
+      veryCompactNote: "Notablemente menos exacta",
       compactNote: "Buena para el día a día",
-      balancedNote: "Un poco más exacto",
-      closeNote: "Casi igual que el original",
+      balancedNote: "Un poco más exacta",
+      closeNote: "Casi indistinguible del original",
       originalNote: "La más exacta"
     },
     fit: {
@@ -517,7 +520,9 @@ export const localModels: SectionCatalogs<typeof en> = {
       pause: "Pausar",
       resume: "Reanudar",
       stop: "Detener la descarga",
-      minutesLeft: "quedan unos {{minutes}} min",
+      minutesLeft_one: "queda cerca de {{count}} min",
+      minutesLeft_many: "quedan unos {{count}} min",
+      minutesLeft_other: "quedan unos {{count}} min",
       hoursLeft: "quedan unas {{hours}} h",
       keep: "Conservar",
       stopTitle: "¿Detener la descarga?",
@@ -528,7 +533,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       diskFull: "El disco está lleno.",
       diskFullBy: "Faltan {{size}} de espacio en el disco.",
       folder: "El disco de los modelos no está conectado.",
-      damaged: "Los archivos llegaron dañados. Inténtalo de nuevo.",
+      damaged: "Los archivos se descargaron dañados. Inténtalo de nuevo.",
       gated:
         "Su creador pide primero que aceptes sus condiciones en Hugging Face. Mokun no puede descargar estos modelos.",
       gone: "Esta versión ya no está en Hugging Face.",
@@ -542,7 +547,7 @@ export const localModels: SectionCatalogs<typeof en> = {
     offer: {
       looking: "Buscando el modelo adecuado para {{device}}…",
       lookingDetail: "Tarda alrededor de medio minuto.",
-      unreachableDetail: "De ahí vienen los modelos. Comprueba tu conexión a internet.",
+      unreachableDetail: "Los modelos se descargan desde allí. Comprueba tu conexión a internet.",
       none: "En {{device}}, es mejor empezar con la nube",
       noneDetail:
         "Los modelos que trabajan con tus archivos y herramientas necesitan más memoria; los pequeños responden preguntas sencillas.",
@@ -554,7 +559,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       smallModels: "Modelos pequeños…",
       chooseDrive: "Elegir un disco…",
       goAhead:
-        "Sigue con la configuración. Tu primer chat puede empezar en cuanto llegue el modelo.",
+        "Sigue con la configuración. Tu primer chat puede empezar en cuanto termine la descarga.",
       runsHere: "Mokun lo ejecuta en {{device}} · con llama.cpp",
       allModels: "Todos los modelos",
       why: "¿Por qué este?",
@@ -600,8 +605,8 @@ export const localModels: SectionCatalogs<typeof en> = {
       reading: "Leyendo las versiones…",
       size: "Tamaño",
       allVersions: "Las {{number}} versiones",
-      here: "Ya existe",
-      tooLarge: "Necesita {{needed}} de memoria. Este equipo puede dar {{budget}} a un modelo.",
+      here: "Ya descargado",
+      tooLarge: "Necesita {{needed}} de memoria. Este equipo puede dedicar {{budget}} a un modelo.",
       pages: "Un chat puede llegar a unas {{pages}} páginas.",
       leaves: "Quedarán {{size}} libres."
     },
@@ -612,7 +617,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       failedAny: "No se pudo iniciar el modelo.",
       loaded: "Cargado",
       loadedMemory: "Cargado · usa {{used}} de {{total}} de memoria",
-      unload: "Descargar de la memoria",
+      unload: "Quitar de la memoria",
       unloadHelp: "Libera la memoria. El modelo se vuelve a cargar con tu próximo mensaje.",
       noModels: "Sin modelos",
       showInMenu: "Mostrar en el menú del chat",
@@ -635,7 +640,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       makeTarget: "Guardar aquí los modelos nuevos",
       open: "Abrir carpeta",
       remove: "Quitar de la lista",
-      hint: "Pon un archivo de modelo (GGUF) en una de estas carpetas y aparecerá en Modelos.",
+      hint: "Coloca un archivo de modelo (GGUF) en una de estas carpetas y aparecerá en «Modelos».",
       nameIt: "Indica dónde están",
       findsYours: "Mokun también encuentra los modelos que pongas ahí",
       pickSource: "Mokun muestra los modelos de esta carpeta. Los archivos se quedan donde están.",
@@ -650,11 +655,11 @@ export const localModels: SectionCatalogs<typeof en> = {
       done: "Personalizado",
       back: "Volver a todos los modelos",
       expert: "Ajustes para expertos",
-      tooMuch: "Necesita {{needed}}, sobran {{over}}",
+      tooMuch: "Necesita {{needed}}, {{over}} de más",
       model: "Modelo",
       table: "Tabla de palabras",
       conversation: "Conversación",
-      systemKeeps: "El sistema conserva {{size}}",
+      systemKeeps: "El sistema reserva {{size}}",
       length: "Longitud de la conversación",
       reset: "Volver a automático",
       lengthValue: "Unas {{pages}} páginas, {{tokens}} tokens",
@@ -686,14 +691,14 @@ export const localModels: SectionCatalogs<typeof en> = {
     faster: {
       title: "Un motor más rápido para tu tarjeta gráfica",
       detail:
-        "Hecho para tarjetas como {{card}} y a menudo más rápido. Admite menos modelos y necesita sus propios archivos de modelo. Cuando esté en marcha, aparecerá en Proveedores.",
+        "Diseñado para tarjetas como {{card}} y a menudo más rápido. Admite menos modelos y necesita sus propios archivos. Cuando esté en ejecución, aparecerá en «Proveedores».",
       about: "Acerca de {{engine}}",
       notNow: "Ahora no"
     },
     engineFile: {
       title: "Motor",
-      bundled: "El que viene con Mokun",
-      gone: "{{path}} ya no está ahí.",
+      bundled: "El incluido en Mokun",
+      gone: "No se encuentra {{path}}.",
       choose: "Elegir archivo…",
       reset: "Volver a usar el motor propio de Mokun",
       pick: "Elige un programa llama-server. Mokun lo inicia para cada modelo local."
@@ -725,13 +730,13 @@ export const localModels: SectionCatalogs<typeof en> = {
     },
     qualityLevel: {
       veryCompact: "Très compacte",
-      compact: "Compact",
+      compact: "Compacte",
       balanced: "Équilibrée",
       close: "Proche de l’original",
       original: "Comme l’original",
-      veryCompactNote: "Nettement moins précis",
-      compactNote: "Bien pour un usage quotidien",
-      balancedNote: "Un peu plus précis",
+      veryCompactNote: "Nettement moins précise",
+      compactNote: "Adaptée à un usage quotidien",
+      balancedNote: "Un peu plus précise",
       closeNote: "Difficile à distinguer de l’original",
       originalNote: "La plus précise"
     },
@@ -743,13 +748,15 @@ export const localModels: SectionCatalogs<typeof en> = {
     download: {
       start: "Télécharger",
       startAnyway: "Télécharger quand même",
-      running: "Téléchargement",
+      running: "Téléchargement en cours",
       paused: "En pause",
       stopped: "Téléchargement interrompu",
       pause: "Suspendre",
       resume: "Reprendre",
       stop: "Arrêter le téléchargement",
-      minutesLeft: "environ {{minutes}} min restantes",
+      minutesLeft_one: "environ {{count}} min restante",
+      minutesLeft_many: "environ {{count}} min restantes",
+      minutesLeft_other: "environ {{count}} min restantes",
       hoursLeft: "environ {{hours}} h restantes",
       keep: "Conserver",
       stopTitle: "Arrêter le téléchargement ?",
@@ -766,7 +773,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       gone: "Cette version n’est plus sur Hugging Face.",
       unreachable: "Hugging Face est injoignable.",
       busy: "Hugging Face est surchargé. Réessayez dans quelques minutes.",
-      inUse: "Une discussion utilise ce modèle en ce moment. Réessayez quand elle aura terminé.",
+      inUse: "Un chat utilise ce modèle en ce moment. Réessayez dès qu’il aura terminé.",
       tooWide: "Ce dossier contient tous vos fichiers. Choisissez celui des modèles.",
       unavailable: "Le moteur de Mokun n’est pas inclus dans cette version.",
       refused: "L’une des options de démarrage supplémentaires n’est pas autorisée."
@@ -774,7 +781,7 @@ export const localModels: SectionCatalogs<typeof en> = {
     offer: {
       looking: "Recherche du modèle adapté à {{device}}…",
       lookingDetail: "Cela prend environ une demi-minute.",
-      unreachableDetail: "Les modèles viennent de là. Vérifiez votre connexion internet.",
+      unreachableDetail: "Les modèles y sont hébergés. Vérifiez votre connexion Internet.",
       none: "Sur {{device}}, mieux vaut commencer par le cloud",
       noneDetail:
         "Les modèles capables d’utiliser vos fichiers et outils demandent plus de mémoire ; les plus petits répondent à des questions simples.",
@@ -786,7 +793,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       smallModels: "Petits modèles…",
       chooseDrive: "Choisir un disque…",
       goAhead:
-        "Poursuivez la configuration. Votre premier chat pourra commencer dès que le modèle sera là.",
+        "Poursuivez la configuration. Votre premier chat pourra commencer dès que le modèle sera téléchargé.",
       runsHere: "Mokun l’exécute sur {{device}} · avec llama.cpp",
       allModels: "Tous les modèles",
       why: "Pourquoi celui-ci ?",
@@ -813,7 +820,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       table:
         "{{size}}, dont {{table}} pour une table de mots lue sur le SSD au besoin : elle n’occupe donc pas de mémoire.",
       memory:
-        "Le modèle occupe {{model}}, un chat de {{pages}} pages au plus {{conversation}}. Le reste demeure libre."
+        "Le modèle occupe {{model}} et un chat jusqu’à {{pages}} pages prend {{conversation}}. Le reste est disponible."
     },
     find: {
       close: "Fermer",
@@ -824,7 +831,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       results: "Résultats",
       goodPicks: "Bons choix pour {{device}}",
       nothing: "Aucun modèle trouvé",
-      nothingFits: "Rien ici ne convient à {{device}}",
+      nothingFits: "Aucun modèle ici ne convient à {{device}}",
       showAll: "Tout afficher",
       images: "Comprend les images",
       card: "Fiche du modèle",
@@ -832,9 +839,9 @@ export const localModels: SectionCatalogs<typeof en> = {
       reading: "Lecture des versions…",
       size: "Taille",
       allVersions: "Les {{number}} versions",
-      here: "Déjà présent",
+      here: "Déjà téléchargé",
       tooLarge:
-        "Demande {{needed}} de mémoire. Cet ordinateur peut en accorder {{budget}} à un modèle.",
+        "Demande {{needed}} de mémoire. Cet ordinateur peut allouer {{budget}} à un modèle.",
       pages: "Un chat peut atteindre environ {{pages}} pages.",
       leaves: "Il restera {{size}} libres."
     },
@@ -856,7 +863,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       deleteConfirm: "Supprimer",
       deleteMessage: "Libère {{size}}. Vous pouvez le télécharger à nouveau à tout moment.",
       deleteOwnFileMessage:
-        "Libère {{size}}. Vous avez placé ce fichier ici vous-même : Mokun ne peut pas le récupérer.",
+        "Libère {{size}}. Vous avez placé ce fichier ici vous-même : Mokun ne peut pas le récupérer.",
       folder: "Modèles de Mokun",
       change: "Changer…"
     },
@@ -865,10 +872,10 @@ export const localModels: SectionCatalogs<typeof en> = {
       one: "Dossier des modèles",
       add: "Ajouter un dossier…",
       target: "Les nouveaux modèles vont ici",
-      makeTarget: "Mettre les nouveaux modèles ici",
+      makeTarget: "Enregistrer les nouveaux modèles ici",
       open: "Ouvrir le dossier",
       remove: "Retirer de la liste",
-      hint: "Placez un fichier de modèle (GGUF) dans l’un de ces dossiers et il apparaît sous Modèles.",
+      hint: "Placez un fichier de modèle (GGUF) dans l’un de ces dossiers et il apparaîtra dans « Modèles ».",
       nameIt: "Indiquez leur dossier",
       findsYours: "Mokun trouve aussi les modèles que vous y placez",
       pickSource: "Mokun affiche les modèles de ce dossier. Les fichiers restent où ils sont.",
@@ -888,9 +895,9 @@ export const localModels: SectionCatalogs<typeof en> = {
       model: "Modèle",
       table: "Table de mots",
       conversation: "Conversation",
-      systemKeeps: "Le système garde {{size}}",
+      systemKeeps: "Le système réserve {{size}}",
       length: "Longueur de la conversation",
-      reset: "Revenir à l’automatique",
+      reset: "Rétablir en automatique",
       lengthValue: "Environ {{pages}} pages, {{tokens}} tokens",
       shortest: "Courte, {{tokens}}",
       longest: "Maximale, {{tokens}}",
@@ -900,34 +907,34 @@ export const localModels: SectionCatalogs<typeof en> = {
       idle: "Libérer la mémoire",
       idleDetail: "Quand Mokun n’a pas utilisé le modèle depuis un moment",
       never: "Jamais",
-      afterMinutes: "Après {{minutes}} min",
-      afterHours: "Après {{hours}} h",
+      afterMinutes: "Après {{minutes}} min",
+      afterHours: "Après {{hours}} h",
       automatic: "Automatique",
       temperature: "Température",
       layers: "Couches sur la puce graphique",
       cache: "Cache de la conversation",
-      cacheDetail: "À 8 bits, moitié moins de mémoire, un peu moins précis",
+      cacheDetail: "En 8 bits, deux fois moins de mémoire, un peu moins précis",
       bits: "{{bits}} bits",
       images: "Comprendre les images",
       startOptions: "Options de démarrage supplémentaires",
-      refusedOption: "{{option}} n’est pas utilisable ici.",
+      refusedOption: "L’option {{option}} n’est pas autorisée ici.",
       applyAnyway: "Appliquer quand même",
       discard: "Abandonner",
       nextMessage: "S’applique dès votre prochain message.",
-      fetches: "Télécharge {{size}}. Vous le trouverez ensuite dans le menu du chat.",
-      doubt: "Plus que {{device}} ne peut contenir. Le chargement peut échouer."
+      fetches: "Télécharge {{size}}. Il apparaîtra ensuite dans le menu du chat.",
+      doubt: "Dépasse la capacité de {{device}}. Le chargement risque d’échouer."
     },
     faster: {
       title: "Un moteur plus rapide pour votre carte graphique",
       detail:
-        "Conçu pour les cartes comme {{card}} et souvent plus rapide. Il prend en charge moins de modèles et a besoin de ses propres fichiers. Une fois lancé, il apparaît dans Fournisseurs.",
+        "Conçu pour les cartes comme {{card}} et souvent plus rapide. Il prend en charge moins de modèles et nécessite ses propres fichiers. Une fois lancé, il apparaît dans « Fournisseurs ».",
       about: "À propos de {{engine}}",
       notNow: "Plus tard"
     },
     engineFile: {
       title: "Moteur",
-      bundled: "Celui fourni avec Mokun",
-      gone: "{{path}} n’est plus là.",
+      bundled: "Moteur fourni avec Mokun",
+      gone: "{{path}} est introuvable.",
       choose: "Choisir un fichier…",
       reset: "Utiliser à nouveau le moteur de Mokun",
       pick: "Choisissez un programme llama-server. Mokun le lance pour chaque modèle local."
@@ -954,8 +961,8 @@ export const localModels: SectionCatalogs<typeof en> = {
       onDrive: "ディスク {{drive}}、空き {{size}}",
       alsoUseOne: "{{app}} のモデルも使用",
       alsoUseMany: "ほかのアプリのモデルも使用",
-      noSecondCopy: "{{models}}、複製なし",
-      whereFound: "{{app}} のフォルダに {{number}} 件、複製なし"
+      noSecondCopy: "{{models}}、コピー不要",
+      whereFound: "{{app}} のフォルダに {{number}} 件、コピー不要"
     },
     qualityLevel: {
       veryCompact: "非常にコンパクト",
@@ -983,9 +990,9 @@ export const localModels: SectionCatalogs<typeof en> = {
       pause: "一時停止",
       resume: "再開",
       stop: "ダウンロードを停止",
-      minutesLeft: "残り約 {{minutes}} 分",
+      minutesLeft_other: "残り約 {{count}} 分",
       hoursLeft: "残り約 {{hours}} 時間",
-      keep: "続ける",
+      keep: "そのままにする",
       stopTitle: "ダウンロードを停止しますか？",
       stopConfirm: "停止して削除",
       stopMessage: "ダウンロード済みの {{size}}（{{model}}）は削除されます。"
@@ -1002,19 +1009,20 @@ export const localModels: SectionCatalogs<typeof en> = {
       busy: "Hugging Face が混み合っています。数分後にもう一度お試しください。",
       inUse: "現在、チャットがこのモデルを使用しています。終わってからもう一度お試しください。",
       tooWide: "このフォルダにはすべてのファイルが入っています。モデルのフォルダを選んでください。",
-      unavailable: "このビルドには Mokun 独自のエンジンが含まれていません。",
+      unavailable: "このビルドには Mokun 同梱のエンジンが含まれていません。",
       refused: "追加の起動オプションに使えないものがあります。"
     },
     offer: {
       looking: "{{device}}に合うモデルを探しています…",
       lookingDetail: "30 秒ほどかかります。",
-      unreachableDetail: "モデルはここから入手します。インターネット接続を確認してください。",
+      unreachableDetail:
+        "モデルは Hugging Face から取得します。インターネット接続を確認してください。",
       none: "{{device}}ではクラウドから始めるのがおすすめです",
       noneDetail:
         "ファイルやツールを扱えるモデルには、より多くの RAM が必要です。小さいモデルは簡単な質問に答えられます。",
       noneDetailMemory:
         "RAM は {{size}} です。ファイルやツールを扱えるモデルにはそれ以上が必要です。小さいモデルは簡単な質問に答えられます。",
-      smaller: "小さいダウンロード",
+      smaller: "容量の小さいモデル",
       recommended: "おすすめのモデル",
       ready: "{{device}}で使用可能",
       smallModels: "小さいモデル…",
@@ -1033,22 +1041,22 @@ export const localModels: SectionCatalogs<typeof en> = {
     },
     why: {
       title: "{{device}}に最適",
-      titleSmaller: "小さいモデルの中で最良",
+      titleSmaller: "軽量モデルの中で最適",
       strength: "性能",
       tests_other:
-        "{{count}} 件の公開テストで比較し、ここで快適に動くほかのオープンモデルを上回っています",
+        "{{count}} 件の公開テストで比較し、快適に動作するほかのオープンモデルを上回っています",
       speed: "速度",
       words: "1 秒に約 {{words}} 語",
       onDisk: "ディスク上",
       table:
         "{{size}}。うち {{table}} は単語テーブルで、必要なときに SSD から読み込むため RAM を使いません。",
       memory:
-        "モデルが {{model}}、最大 {{pages}} ページのチャットが {{conversation}} を使います。残りは空いたままです。"
+        "モデルが {{model}}、最大 {{pages}} ページのチャットが {{conversation}} を使います。残りは空きとして残ります。"
     },
     find: {
       close: "閉じる",
       search: "Hugging Face を検索",
-      placeholder: "Hugging Face を検索、またはリンクをペースト",
+      placeholder: "Hugging Face を検索、またはリンクを貼り付け",
       fitsHere: "{{device}}向き",
       all: "すべて",
       results: "結果",
@@ -1058,11 +1066,11 @@ export const localModels: SectionCatalogs<typeof en> = {
       showAll: "すべて表示",
       images: "画像を理解",
       card: "モデルカード",
-      packedBy: "{{name}} が作成",
+      packedBy: "{{name}} がパッケージ化",
       reading: "バージョンを読み取り中…",
       size: "サイズ",
       allVersions: "{{number}} 件のバージョンをすべて表示",
-      here: "すでにあります",
+      here: "ダウンロード済み",
       tooLarge:
         "RAM が {{needed}} 必要です。このコンピュータでモデルに使えるのは {{budget}} です。",
       pages: "1 つのチャットは約 {{pages}} ページまでです。",
@@ -1097,7 +1105,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       target: "新しいモデルの保存先",
       makeTarget: "新しいモデルをここに保存",
       open: "フォルダを開く",
-      remove: "リストから削除",
+      remove: "リストから外す",
       hint: "これらのフォルダのいずれかにモデルファイル（GGUF）を置くと、「モデル」に表示されます。",
       nameIt: "モデルが入っているフォルダを指定",
       findsYours: "自分で置いたモデルも Mokun が見つけます",
@@ -1112,7 +1120,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       open: "カスタマイズ…",
       done: "カスタマイズ済み",
       back: "すべてのモデルに戻る",
-      expert: "エキスパート設定",
+      expert: "上級者向け設定",
       tooMuch: "{{needed}} 必要、{{over}} 超過",
       model: "モデル",
       table: "単語テーブル",
@@ -1121,9 +1129,9 @@ export const localModels: SectionCatalogs<typeof en> = {
       length: "会話の長さ",
       reset: "自動に戻す",
       lengthValue: "約 {{pages}} ページ、{{tokens}} トークン",
-      shortest: "短い、{{tokens}}",
+      shortest: "最短、{{tokens}}",
       longest: "最長、{{tokens}}",
-      here: "{{size}}、{{device}}にあります",
+      here: "{{size}}、{{device}}にダウンロード済み",
       tableOnDisk: "単語テーブルを SSD から読み込む",
       tableOnDiskDetail: "RAM を {{size}} 節約します。回答は変わりません。",
       idle: "RAM を解放",
@@ -1132,8 +1140,8 @@ export const localModels: SectionCatalogs<typeof en> = {
       afterMinutes: "{{minutes}} 分後",
       afterHours: "{{hours}} 時間後",
       automatic: "自動",
-      temperature: "温度",
-      layers: "グラフィックチップで処理する層",
+      temperature: "Temperature",
+      layers: "GPU で処理するレイヤー",
       cache: "会話のキャッシュ",
       cacheDetail: "8 ビットでは RAM が半分になり、精度は少し下がります",
       bits: "{{bits}} ビット",
@@ -1147,18 +1155,18 @@ export const localModels: SectionCatalogs<typeof en> = {
       doubt: "{{device}}の容量を超えています。読み込みに失敗することがあります。"
     },
     faster: {
-      title: "このグラフィックカード向けのより高速なエンジン",
+      title: "お使いのグラフィックカード向けの高速なエンジン",
       detail:
-        "{{card}} のようなカード向けに作られ、多くの場合より高速です。使えるモデルは少なく、専用のモデルファイルが必要です。起動するとプロバイダに表示されます。",
+        "{{card}} などのグラフィックカード向けに設計されており、多くの場合より高速です。対応モデルは少なく、専用のモデルファイルが必要です。起動すると「プロバイダ」に表示されます。",
       about: "{{engine}} について",
       notNow: "後で"
     },
     engineFile: {
       title: "エンジン",
-      bundled: "Mokun に付属のもの",
+      bundled: "Mokun 同梱のエンジン",
       gone: "{{path}} が見つかりません。",
       choose: "ファイルを選択…",
-      reset: "Mokun 独自のエンジンに戻す",
+      reset: "Mokun 同梱のエンジンに戻す",
       pick: "llama-server プログラムを選択してください。Mokun はすべてのローカルモデルでこれを起動します。"
     }
   },
@@ -1212,12 +1220,12 @@ export const localModels: SectionCatalogs<typeof en> = {
       pause: "暂停",
       resume: "继续",
       stop: "停止下载",
-      minutesLeft: "大约还剩 {{minutes}} 分钟",
+      minutesLeft_other: "大约还剩 {{count}} 分钟",
       hoursLeft: "大约还剩 {{hours}} 小时",
       keep: "保留",
       stopTitle: "要停止下载吗？",
       stopConfirm: "停止并删除",
-      stopMessage: "已下载的 {{size}}（{{model}}）会被删除。"
+      stopMessage: "停止后会删除已下载的 {{size}}（{{model}}）。"
     },
     failure: {
       diskFull: "磁盘已满。",
@@ -1231,17 +1239,17 @@ export const localModels: SectionCatalogs<typeof en> = {
       inUse: "有聊天正在使用此模型。请等它完成后再试。",
       tooWide: "此文件夹包含你的所有文件。请选择存放模型的文件夹。",
       unavailable: "此版本不包含 Mokun 自带的引擎。",
-      refused: "有一个额外启动选项不允许使用。"
+      refused: "包含不允许使用的启动选项。"
     },
     offer: {
       looking: "正在查找适合{{device}}的模型…",
       lookingDetail: "大约需要半分钟。",
-      unreachableDetail: "模型来自那里。请检查网络连接。",
+      unreachableDetail: "模型需要从 Hugging Face 获取。请检查网络连接。",
       none: "在{{device}}上，先用云端更合适",
       noneDetail: "能处理文件和工具的模型需要更多内存；较小的模型可以回答简单问题。",
       noneDetailMemory:
-        "它有 {{size}} 内存。能处理文件和工具的模型需要更多内存；较小的模型可以回答简单问题。",
-      smaller: "更小的下载",
+        "当前内存为 {{size}}。能处理文件和工具的模型需要更多内存；较小的模型可以回答简单问题。",
+      smaller: "更小体积",
       recommended: "推荐模型",
       ready: "已在{{device}}上就绪",
       smallModels: "小型模型…",
@@ -1261,12 +1269,12 @@ export const localModels: SectionCatalogs<typeof en> = {
       title: "最适合{{device}}",
       titleSmaller: "较小模型中的最佳选择",
       strength: "能力",
-      tests_other: "在 {{count}} 项公开测试中，领先于其他能在这里流畅运行的开放模型",
+      tests_other: "在 {{count}} 项公开测试中，领先于其他能在此设备上流畅运行的开放模型",
       speed: "速度",
       words: "每秒约 {{words}} 个词",
       onDisk: "磁盘占用",
       table: "{{size}}。其中 {{table}} 是词表，需要时才从 SSD 读取，因此不占用内存。",
-      memory: "模型占用 {{model}}，最多 {{pages}} 页的聊天占用 {{conversation}}。其余保持空闲。"
+      memory: "模型占用 {{model}}，最多 {{pages}} 页的聊天占用 {{conversation}}。其余保持可用。"
     },
     find: {
       close: "关闭",
@@ -1285,7 +1293,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       reading: "正在读取版本…",
       size: "大小",
       allVersions: "全部 {{number}} 个版本",
-      here: "已存在",
+      here: "已下载",
       tooLarge: "需要 {{needed}} 内存。这台电脑最多可为模型提供 {{budget}}。",
       pages: "一次聊天最多约 {{pages}} 页。",
       leaves: "下载后剩余 {{size}}。"
@@ -1296,8 +1304,8 @@ export const localModels: SectionCatalogs<typeof en> = {
       failed: "{{model}} 无法启动。",
       failedAny: "模型无法启动。",
       loaded: "已加载",
-      loadedMemory: "已加载 · 占用 {{total}} 内存中的 {{used}}",
-      unload: "卸载",
+      loadedMemory: "已加载 · 内存占用 {{used}} / {{total}}",
+      unload: "从内存卸载",
       unloadHelp: "释放内存。发送下一条消息时会重新加载模型。",
       noModels: "无模型",
       showInMenu: "在聊天菜单中显示",
@@ -1344,7 +1352,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       lengthValue: "约 {{pages}} 页，{{tokens}} token",
       shortest: "短，{{tokens}}",
       longest: "最长，{{tokens}}",
-      here: "{{size}}，已在{{device}}上",
+      here: "{{size}}，已下载到{{device}}",
       tableOnDisk: "从 SSD 读取词表",
       tableOnDiskDetail: "节省 {{size}} 内存，回答不变。",
       idle: "释放内存",
@@ -1354,9 +1362,9 @@ export const localModels: SectionCatalogs<typeof en> = {
       afterHours: "{{hours}} 小时后",
       automatic: "自动",
       temperature: "温度",
-      layers: "在图形芯片上运行的层",
+      layers: "GPU 运行层数",
       cache: "对话缓存",
-      cacheDetail: "8 位时内存减半，精确度略低",
+      cacheDetail: "8 位时内存减半，精度略低",
       bits: "{{bits}} 位",
       images: "理解图片",
       startOptions: "额外启动选项",
@@ -1368,9 +1376,9 @@ export const localModels: SectionCatalogs<typeof en> = {
       doubt: "超出{{device}}的容量，加载可能失败。"
     },
     faster: {
-      title: "更适合你显卡的更快引擎",
+      title: "适合你显卡的更快引擎",
       detail:
-        "专为 {{card}} 这类显卡打造，通常更快。它支持的模型较少，并且需要专用的模型文件。运行后会显示在提供商中。",
+        "专为 {{card}} 这类显卡打造，通常更快。它支持的模型较少，并且需要专用的模型文件。运行后会显示在“提供商”中。",
       about: "关于 {{engine}}",
       notNow: "以后再说"
     },
@@ -1379,7 +1387,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       bundled: "Mokun 自带的引擎",
       gone: "{{path}} 已不存在。",
       choose: "选择文件…",
-      reset: "重新使用 Mokun 自带的引擎",
+      reset: "恢复使用 Mokun 自带的引擎",
       pick: "选择一个 llama-server 程序。Mokun 会用它运行每个本地模型。"
     }
   }

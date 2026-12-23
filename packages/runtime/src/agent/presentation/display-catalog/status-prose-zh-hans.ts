@@ -105,12 +105,12 @@ export const STATUS_PROSE_ZH_HANS: StatusProseTable = {
     "Mokun 尚未从钥匙串获取到提供商密钥。请允许 Mokun 访问钥匙串后再重新发送。",
   "error.detail.unreachable": "Mokun 无法连接所选提供商。请检查网络连接，或确认本地服务已启动。",
   "error.detail.local_model_out_of_memory":
-    "它需要的内存超过了这台电脑的可用内存。请缩短对话长度、选择更小的模型版本，或关闭其他应用后再继续。",
+    "所需内存超过了这台电脑的可用内存。请缩短对话长度、选择更小的模型版本，或关闭其他应用后再继续。",
   "error.detail.local_model_unsupported": "Mokun 自带的引擎暂时无法运行此类模型。请选择其他模型。",
   "error.detail.local_model_damaged": "模型文件已损坏。请删除该模型并重新下载。",
-  "error.detail.local_model_missing": "模型文件已不在原处。请连接文件所在的磁盘，或重新下载。",
+  "error.detail.local_model_missing": "未找到模型文件。请连接文件所在的磁盘，或重新下载。",
   "error.detail.local_model_refused_options":
-    "引擎无法以该模型的当前设置启动。请重置该模型的专家设置，或改回 Mokun 自带的引擎，然后再继续。",
+    "引擎无法以该模型的当前设置启动。请重置该模型的“专家设置”，或改回 Mokun 自带的引擎，然后再继续。",
   "error.detail.local_model_not_started": "引擎未能启动。继续即可重试。",
   "error.detail.unreachable_local":
     "{host} 上无服务监听，本地模型服务器尚未启动。请先启动服务后再继续。",

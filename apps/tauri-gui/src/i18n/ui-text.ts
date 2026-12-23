@@ -47,7 +47,39 @@ export const activeUiLocale: UiCatalogLocale =
       ? resolveUiLocale([previewLocale], UI_CATALOG_LOCALES)
       : resolveUiLocale(launchLanguages(launchUiLanguageChoice, preferredLanguages()));
 
+const CJK_LETTER = /[\u3041-\u3096\u30a1-\u30fa\u30fc\u4e00-\u9fff]/;
+
+/**
+ * In Japanese and Chinese, `{{device}}` ends in Latin on Windows/Mac ("この PC",
+ * "这台 Mac") and in CJK on Linux ("このコンピュータ", "这台电脑"). Insert the
+ * half-width CJK–Latin space when the interpolated device ends in Latin before
+ * kana/kanji, so templates need not branch by OS.
+ */
+export function spaceCjkDeviceBoundary(text: string, device: string): string {
+  if (!device || !/[A-Za-z0-9]$/.test(device)) return text;
+  let out = "";
+  let from = 0;
+  for (;;) {
+    const at = text.indexOf(device, from);
+    if (at < 0) return out + text.slice(from);
+    const end = at + device.length;
+    const next = text[end];
+    out += text.slice(from, end);
+    if (next && CJK_LETTER.test(next)) out += " ";
+    from = end;
+  }
+}
+
 const instance = i18next.createInstance();
+instance.use({
+  type: "postProcessor",
+  name: "cjkDeviceSpace",
+  process(value: string) {
+    if (activeUiLocale !== "ja" && activeUiLocale !== "zh-Hans") return value;
+    const device = instance.options.interpolation?.defaultVariables?.device;
+    return typeof device === "string" ? spaceCjkDeviceBoundary(value, device) : value;
+  }
+});
 void instance.init({
   lng: activeUiLocale,
   // Completeness is pinned by test; a slip still shows English, never a key.
@@ -56,6 +88,7 @@ void instance.init({
     Object.entries(UI_CATALOGS).map(([locale, catalog]) => [locale, { translation: catalog }])
   ),
   initAsync: false,
+  postProcess: ["cjkDeviceSpace"],
   // React escapes text itself; catalogs never carry markup.
   // `{{device}}` falls back to the current platform's "this PC / this Mac /
   // this computer" (`setUiDevice`), so a string needs no caller to pass it.
