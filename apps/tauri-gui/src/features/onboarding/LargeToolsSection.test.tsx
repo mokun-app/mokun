@@ -115,4 +115,30 @@ describe("LargeToolsSection", () => {
       "true"
     );
   });
+
+  it("writes over the record as it is now, and offers no switch when it cannot be read", async () => {
+    let stored: Record<string, unknown> = { themeId: "system" };
+    const save = vi.fn(async () => undefined);
+    const deps = {
+      loadToolCatalog: async () => catalog,
+      settings: { load: async () => stored, save }
+    } as unknown as OnboardingDeps;
+    render(<Harness deps={deps} />);
+    const toggle = await screen.findByRole("switch", { name: "PowerPoint" });
+    stored = { themeId: "system", defaultModel: "picked-meanwhile" };
+    fireEvent.click(toggle);
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({ defaultModel: "picked-meanwhile" })
+    );
+    cleanup();
+
+    const unread = {
+      loadToolCatalog: async () => catalog,
+      settings: { load: async () => null, save }
+    } as unknown as OnboardingDeps;
+    render(<Harness deps={unread} />);
+    expect(await screen.findByText(uiText("settings.generic.noRecord"))).toBeTruthy();
+    expect(screen.queryByRole("switch", { name: "PowerPoint" })).toBeNull();
+  });
 });

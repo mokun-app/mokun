@@ -18,6 +18,7 @@ import {
   type ActiveToolGroupView,
   type ActiveToolView
 } from "../../domain/active-tools.js";
+import { saveSettingsPatch } from "./save-settings-patch.js";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
@@ -51,7 +52,12 @@ export function ActiveToolsSettings({
     void Promise.all([loadCatalog(), load()])
       .then(([catalog, loaded]) => {
         if (cancelled) return;
-        setSettings(loaded ?? {});
+        // Without the stored record a switch has nothing to save over.
+        if (!loaded) {
+          setFailure(uiText("settings.generic.noRecord"));
+          return;
+        }
+        setSettings(loaded);
         if ("groups" in catalog) setGroups(catalog.groups);
         else setFailure(catalog.error);
       })
@@ -68,15 +74,18 @@ export function ActiveToolsSettings({
     (tool: ActiveToolView, on: boolean): void => {
       if (!settings) return;
       const previous = settings;
-      const next = withToolSwitches(settings, switchingTool(tool, on, readToolSwitches(settings)));
+      const changed = switchingTool(tool, on, readToolSwitches(settings));
+      const next = withToolSwitches(settings, changed);
       setSettings(next);
       setSaveError(null);
-      void save(next).catch((err: unknown) => {
-        setSettings(previous);
-        setSaveError(unknownErrorMessage(err));
-      });
+      void saveSettingsPatch({ load, save }, withToolSwitches({}, changed)).catch(
+        (err: unknown) => {
+          setSettings(previous);
+          setSaveError(unknownErrorMessage(err));
+        }
+      );
     },
-    [settings, save]
+    [settings, load, save]
   );
 
   if (groups && settings) {

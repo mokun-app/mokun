@@ -92,4 +92,23 @@ describe("ActiveToolsSettings", () => {
     );
     expect(await screen.findByText("runtime offline")).toBeDefined();
   });
+
+  it("offers no switch when the settings cannot be read", async () => {
+    const save = vi.fn();
+    render(
+      <ActiveToolsSettings
+        mode="light"
+        actions={{
+          loadCatalog: vi.fn().mockResolvedValue({ groups: GROUPS }),
+          load: vi.fn().mockResolvedValue(null),
+          save
+        }}
+      />
+    );
+    expect(
+      await screen.findByText("The runtime did not return the settings record.")
+    ).toBeDefined();
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(save).not.toHaveBeenCalled();
+  });
 });

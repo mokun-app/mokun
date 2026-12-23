@@ -190,3 +190,36 @@ describe("useSettingsExtrasCommands permission rules", () => {
     ).rejects.toThrow(/Not a valid permission rule/);
   });
 });
+
+describe("useSettingsExtrasCommands settings import", () => {
+  const current = { provider: "openrouter", defaultModel: "m1", themeId: "light" };
+
+  function importing(read: unknown) {
+    const command = vi.fn(async (method: string) =>
+      method === "getSettings" ? read : { kind: "done", result: { success: true } }
+    );
+    const { result } = renderHook(() =>
+      useSettingsExtrasCommands({ command } as unknown as ChatStore)
+    );
+    return { command, importSettings: result.current.importSettings };
+  }
+
+  it("lays the file's keys over the current settings", async () => {
+    const { command, importSettings } = importing({ kind: "done", result: current });
+    await importSettings({ themeId: "dark" });
+    expect(command).toHaveBeenLastCalledWith("updateSettings", {
+      settings: { ...current, themeId: "dark" },
+      replaceAllowedCommands: true
+    });
+  });
+
+  it("saves nothing when the current settings cannot be read", async () => {
+    const { command, importSettings } = importing({
+      kind: "refused",
+      reason: "not connected",
+      unknown: true
+    });
+    await expect(importSettings({ themeId: "dark" })).rejects.toThrow("not connected");
+    expect(command).toHaveBeenCalledTimes(1);
+  });
+});

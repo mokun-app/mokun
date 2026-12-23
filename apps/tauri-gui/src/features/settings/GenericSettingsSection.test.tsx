@@ -54,6 +54,24 @@ describe("GenericSettingsSection", () => {
     );
   });
 
+  it("does not write back its own copy of keys another pane changed meanwhile", async () => {
+    let stored: Record<string, unknown> = { designEverywhere: false, toonOutput: "off" };
+    const save = vi.fn(async (next: Record<string, unknown>) => {
+      stored = next;
+    });
+    const actions = { load: async () => stored, save };
+    render(
+      <>
+        <GenericSettingsSection mode="light" category={chats} actions={actions} />
+        <GenericSettingsSection mode="light" category={advanced} actions={actions} />
+      </>
+    );
+    fireEvent.click(await screen.findByRole("switch", { name: "Design quality in every chat" }));
+    fireEvent.click(await screen.findByRole("radio", { name: "On" }));
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+    expect(stored).toEqual({ designEverywhere: true, toonOutput: "on" });
+  });
+
   it("steps a stepper within its range", async () => {
     const save = vi.fn().mockResolvedValue(undefined);
     render(

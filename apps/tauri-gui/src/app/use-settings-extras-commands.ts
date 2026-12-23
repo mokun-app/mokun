@@ -115,8 +115,14 @@ async function importAllowedSettings(
   chatStore: ChatStore,
   settings: Record<string, unknown>
 ): Promise<void> {
+  // `updateSettings` takes the whole settings object: the file's keys go over the current ones.
+  const current = requireDone(await chatStore.command("getSettings", undefined));
+  if (!isRecord(current)) throw new Error(uiText("settings.settingsFile.unavailable"));
   requireDone(
-    await chatStore.command("updateSettings", { settings, replaceAllowedCommands: true })
+    await chatStore.command("updateSettings", {
+      settings: { ...current, ...settings },
+      replaceAllowedCommands: true
+    })
   );
 }
 

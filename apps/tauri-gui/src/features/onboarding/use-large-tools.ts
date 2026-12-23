@@ -2,8 +2,8 @@
  * The large tools of the connect step: the runtime's onboarding tool choices
  * and the tool switches (`chatDisabledTools`, `chatEnabledTools`) from the settings,
  * loaded once the runtime answers.
- * A switch saves at once (read-modify-write on the record loaded here) and is
- * undone when the save fails. The summary reads how many are off even when
+ * A switch saves at once (read-modify-write on a fresh record, so what another
+ * step saved meanwhile stays) and is undone when the save fails. The summary reads how many are off even when
  * the connect step is skipped.
  */
 
@@ -17,6 +17,7 @@ import {
   type ToolSwitches
 } from "../../domain/active-tools.js";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
+import { uiText } from "../../i18n/ui-text.js";
 import type { OnboardingDeps } from "./onboarding-deps.js";
 
 export interface LargeTools {
@@ -39,7 +40,7 @@ export function useLargeTools(deps: OnboardingDeps, runtimeReady: boolean): Larg
   const [failure, setFailure] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [changed, setChanged] = useState(false);
-  const record = useRef<Record<string, unknown>>({});
+  const writes = useRef<Promise<void>>(Promise.resolve());
   const { loadToolCatalog, settings } = deps;
 
   useEffect(() => {
@@ -48,8 +49,12 @@ export function useLargeTools(deps: OnboardingDeps, runtimeReady: boolean): Larg
     void Promise.all([loadToolCatalog(), settings.load()])
       .then(([catalog, loaded]) => {
         if (cancelled) return;
-        record.current = loaded ?? {};
-        setSwitches(readToolSwitches(record.current));
+        // Without the stored switches, a flip would save lists that drop them.
+        if (!loaded) {
+          setFailure(uiText("settings.generic.noRecord"));
+          return;
+        }
+        setSwitches(readToolSwitches(loaded));
         if ("groups" in catalog) {
           setGroups(catalog.onboarding);
           setFailure(null);
@@ -66,15 +71,19 @@ export function useLargeTools(deps: OnboardingDeps, runtimeReady: boolean): Larg
   const switchGroup = useCallback(
     (group: ActiveToolGroupView, on: boolean): void => {
       const previous = switches;
-      const next = switchingGroup(group, on, previous);
-      record.current = withToolSwitches(record.current, next);
-      setSwitches(next);
+      setSwitches(switchingGroup(group, on, previous));
       setChanged(true);
       setSaveError(null);
-      void settings.save(record.current).catch((err: unknown) => {
-        record.current = withToolSwitches(record.current, previous);
-        setSwitches(previous);
-        setSaveError(unknownErrorMessage(err));
+      writes.current = writes.current.then(async () => {
+        try {
+          const current = await settings.load();
+          if (!current) throw new Error(uiText("settings.generic.noRecord"));
+          const next = switchingGroup(group, on, readToolSwitches(current));
+          await settings.save(withToolSwitches(current, next));
+        } catch (err: unknown) {
+          setSwitches(previous);
+          setSaveError(unknownErrorMessage(err));
+        }
       });
     },
     [switches, settings]

@@ -21,6 +21,7 @@ import {
   type StreamRevealMode,
   type ToolDensity
 } from "../chat/chat-appearance-prefs.js";
+import { saveSettingsPatch } from "./save-settings-patch.js";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
@@ -101,7 +102,6 @@ export function AppearanceSettings({
     ...DEFAULT_VALUES,
     ...localPrefValues()
   }));
-  const [settings, setSettings] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const load = settingsActions?.load;
 
@@ -111,7 +111,6 @@ export function AppearanceSettings({
     void load()
       .then((loaded) => {
         if (cancelled || !loaded) return;
-        setSettings(loaded);
         hydrateChatAppearancePrefs(loaded);
         setValues((current) => ({ ...current, ...loadedValues(loaded), ...localPrefValues() }));
       })
@@ -125,10 +124,8 @@ export function AppearanceSettings({
 
   const commit = (patch: Record<string, unknown>): void => {
     if (!settingsActions?.save) return;
-    const next = { ...(settings ?? {}), ...patch };
-    setSettings(next);
     setError(null);
-    void settingsActions.save(next).catch((reason: unknown) => {
+    void saveSettingsPatch(settingsActions, patch).catch((reason: unknown) => {
       setError(unknownErrorMessage(reason));
     });
   };

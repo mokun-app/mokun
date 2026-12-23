@@ -268,5 +268,9 @@ export function useIpcActions(chatStore: RuntimePort): UtilityActions {
     [chatStore]
   );
 
-  return { memoryActions, skillsActions, providersActions, mcpActions };
+  // One object per store: views key effects and memos on it, and the app re-renders per frame.
+  return useMemo(
+    () => ({ memoryActions, skillsActions, providersActions, mcpActions }),
+    [memoryActions, skillsActions, providersActions, mcpActions]
+  );
 }

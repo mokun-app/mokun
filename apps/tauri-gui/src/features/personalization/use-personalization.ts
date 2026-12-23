@@ -90,7 +90,9 @@ export function usePersonalization(actions: PersonalizationActions): Personaliza
     queue.current = queue.current.then(async () => {
       try {
         const { load, save } = actionsRef.current;
-        const record = (await load()) ?? {};
+        const record = await load();
+        // `save` takes the whole record: without one, saving would drop every other setting.
+        if (!record) throw new Error(uiText("personalization.saveFailed"));
         await save(applyPersonalization(record, patch));
         if (mounted.current) setError(null);
       } catch (err) {

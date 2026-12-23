@@ -1,8 +1,8 @@
 /**
  * Schema-driven settings pane: loads the full settings record once, renders
  * the pane's sections (schema sections, bare groups and caller-owned slots)
- * with the shared Swift row vocabulary, and saves each change through
- * `updateSettings` (optimistic with rollback on failure; text fields debounce
+ * with the shared Swift row vocabulary, and saves each changed key through
+ * `saveSettingsPatch` (optimistic with rollback on failure; text fields debounce
  * like Swift's 180 ms `scheduleSave`). One component for every scalar pane in
  * the app and project pages — extend `settings-schema.ts`, not this file.
  * Slots may be render functions: they get the same record and `update`, so a
@@ -12,7 +12,8 @@
  * Reference: `Settings/SettingsView+*.swift`.
  */
 
-import { Fragment, useEffect, useState, type JSX, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type JSX, type ReactNode } from "react";
+import { saveSettingsPatch } from "./save-settings-patch.js";
 import { useDebouncedSave } from "./use-debounced-save.js";
 import { SettingsCard, SettingsPaneCard } from "../../ui/primitives/SettingsPaneCard.js";
 import { ChoiceGroup } from "../../ui/primitives/ChoiceGroup.js";
@@ -144,9 +145,14 @@ export function GenericSettingsSection({
     };
   }, [load]);
 
-  const persist = async (next: Record<string, unknown>, previous: Record<string, unknown>) => {
+  /** Keys changed and not sent yet: a debounced edit travels with the next save. */
+  const unsaved = useRef<Record<string, unknown>>({});
+
+  const persist = async (previous: Record<string, unknown>) => {
+    const patch = unsaved.current;
+    unsaved.current = {};
     try {
-      await actions.save(next);
+      await saveSettingsPatch(actions, patch);
     } catch (err) {
       setSettings(previous);
       setError(unknownErrorMessage(err));
@@ -154,25 +160,27 @@ export function GenericSettingsSection({
   };
 
   const commit = (
-    next: Record<string, unknown>,
+    patch: Record<string, unknown>,
     previous: Record<string, unknown>,
     debounce: boolean
   ): void => {
-    setSettings(next);
+    setSettings({ ...previous, ...patch });
+    unsaved.current = { ...unsaved.current, ...patch };
     setError(null);
     textSave.cancel();
-    if (debounce) textSave.schedule(() => void persist(next, previous));
-    else void persist(next, previous);
+    if (debounce) textSave.schedule(() => void persist(previous));
+    else void persist(previous);
   };
 
   const change = (field: SettingsField, value: unknown): void => {
     if (!settings) return;
-    commit(applySettingsField(settings, field, value), settings, field.control.kind === "text");
+    const next = applySettingsField(settings, field, value);
+    commit({ [field.key]: next[field.key] }, settings, field.control.kind === "text");
   };
 
   const update: SettingsRecordContext["update"] = (patch, options) => {
     if (!settings) return;
-    commit({ ...settings, ...patch }, settings, options?.debounce === true);
+    commit(patch, settings, options?.debounce === true);
   };
 
   const commitSecret = async (field: SettingsField): Promise<void> => {
