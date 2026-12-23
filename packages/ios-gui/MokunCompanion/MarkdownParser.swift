@@ -49,7 +49,9 @@ final class MarkdownParseMemo {
         let nextLines = next.components(separatedBy: "\n")
         // A grown tail can change kind and join the block before it (a paragraph "2" becoming item 2 of
         // the list above), so the re-parse starts one block earlier than the last.
-        let kept = max(0, parsed.blocks.count - 2)
+        var kept = max(0, parsed.blocks.count - 2)
+        // The text and images of one paragraph start on one line and are only re-parsed together.
+        while kept > 0, parsed.startLines[kept - 1] == parsed.startLines[kept] { kept -= 1 }
         if !normalized.isEmpty, next.hasPrefix(normalized), parsed.startLines.indices.contains(kept),
            parsed.startLines[kept] < nextLines.count {
             let resume = parsed.startLines[kept]
@@ -170,10 +172,12 @@ enum MarkdownParser {
     /// A fence that never closed is still being streamed: it shows as code until the closing
     /// fence arrives, so a diagram or formula is rendered once, from its final source.
     private static func fence(_ lines: [String], _ i: inout Int, opening: String) -> MarkdownBlock {
-        let lang = String(opening.dropFirst(3)).trimmingCharacters(in: .whitespaces).lowercased()
+        // A fence of four or more backticks holds shorter ones: only a run at least as long closes it.
+        let marker = String(opening.prefix(while: { $0 == "`" }))
+        let lang = String(opening.dropFirst(marker.count)).trimmingCharacters(in: .whitespaces).lowercased()
         var code: [String] = []
         i += 1
-        while i < lines.count, !lines[i].trimmingCharacters(in: .whitespaces).hasPrefix("```") {
+        while i < lines.count, !lines[i].trimmingCharacters(in: .whitespaces).hasPrefix(marker) {
             code.append(lines[i]); i += 1
         }
         let closed = i < lines.count

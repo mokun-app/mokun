@@ -110,6 +110,26 @@ final class CompanionMarkdownTests: XCTestCase {
         }
     }
 
+    func testStreamingAParagraphWithImagesNeverRepeatsItsText() {
+        let texts = [
+            "Here is the chart ![c](https://example.com/c.png) as requested and it shows growth.",
+            "- one\n\n![a](https://example.com/a.png) ![b](https://example.com/b.png) both\nand more\n\nDone.",
+        ]
+        for text in texts {
+            let memo = MarkdownParseMemo()
+            for end in text.indices {
+                let prefix = String(text[...end])
+                XCTAssertEqual(memo.blocks(for: prefix), MarkdownParser.parse(prefix), "prefix of \(prefix.count) characters")
+            }
+        }
+    }
+
+    func testAFourBacktickFenceHoldsAThreeBacktickOne() {
+        XCTAssertEqual(
+            MarkdownParser.parse("````md\n```swift\nlet a = 1\n```\n````\nafter"),
+            [.code(lang: "md", code: "```swift\nlet a = 1\n```"), .prose("after")])
+    }
+
     // MARK: - Math page
 
     func testHostileLatexReachesThePageAsDataOnly() throws {
