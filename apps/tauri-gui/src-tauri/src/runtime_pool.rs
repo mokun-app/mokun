@@ -102,7 +102,7 @@ pub struct WorkspaceRuntimeState {
     /// The workspace the runtime serves (its display path).
     pub workspace: String,
     /// A parked runtime: opening the workspace attaches at once. False: a background runtime
-    /// kept for the workspace's agents, which a switch does not reuse.
+    /// kept for the workspace's agents, which a switch takes over.
     pub pooled: bool,
     /// A chat is mid-run; also true when the runtime did not answer (it may still be working).
     pub busy: bool,

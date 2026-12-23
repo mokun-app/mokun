@@ -28,6 +28,7 @@ pub mod companion;
 mod companion_admin;
 mod companion_answer;
 mod companion_wake;
+mod crash_log;
 pub mod credentials;
 pub mod credentials_local;
 pub mod deep_link;
@@ -41,6 +42,7 @@ mod import_assistants;
 mod indexed_roots;
 mod install_layout;
 pub mod keep_alive;
+mod keep_alive_handover;
 pub mod key_seed;
 mod launch_flags;
 pub mod mcp_app_view;
@@ -48,6 +50,7 @@ mod mcp_bundle;
 mod model_folders;
 pub mod media_permission;
 pub mod media_stream;
+mod open_policy;
 mod open_source_licenses;
 pub mod pdf_export;
 mod phone_keep;
@@ -117,6 +120,8 @@ mod indexed_roots_test;
 #[cfg(test)]
 mod install_layout_test;
 #[cfg(test)]
+mod keep_alive_handover_test;
+#[cfg(test)]
 mod keep_alive_test;
 #[cfg(test)]
 mod key_seed_test;
@@ -130,6 +135,8 @@ mod media_permission_test;
 mod media_stream_test;
 #[cfg(test)]
 mod model_folders_test;
+#[cfg(test)]
+mod open_policy_test;
 #[cfg(test)]
 mod open_source_licenses_test;
 #[cfg(test)]
@@ -410,13 +417,10 @@ async fn ensure_runtime(
     surface_mode: &str,
     force_restart: bool,
 ) -> Result<(u16, String, String), String> {
-    let _chat_claim = if surface_mode == "chat" {
-        // Before the runtime lock (the keep-alive sync takes its own lock first): the foreground
-        // chat runtime takes over the space a background one was serving.
-        Some(keep_alive::release_chat_space(app).await)
-    } else {
-        None
-    };
+    // Before the runtime lock (the keep-alive sync takes its own lock first): the foreground
+    // runtime takes over the one a background start or keep-alive had for this target.
+    let (_claim, mut background) =
+        keep_alive::claim_foreground(app, workspace_root, surface_mode).await;
     let mut guard = state.runtime.lock().await;
     let reuse = guard
         .as_ref()
@@ -431,6 +435,9 @@ async fn ensure_runtime(
         });
     if !force_restart {
         if let Some((port, token, build_hash)) = reuse {
+            if let Some(mut twin) = background {
+                twin.stop().await;
+            }
             return Ok((port, token, build_hash));
         }
     }
@@ -457,9 +464,14 @@ async fn ensure_runtime(
             .await
             .take(workspace_root, surface_mode)
             .await
+            .or_else(|| background.take())
     } else {
         None
     };
+    // Not taken over (a forced restart replaces it): no second runtime for the workspace.
+    if let Some(mut unused) = background {
+        unused.stop().await;
+    }
     let started = match parked {
         Some(process) => Ok(OwnedRuntime {
             process,
@@ -1435,6 +1447,7 @@ fn reveal_workspace(
 /// workspace, a working folder the user picked this session) or a folder the
 /// live runtime's document index keeps searchable, asked natively
 /// (`indexed_roots`), or the command fails closed (`resolve_managed_path`).
+/// A type that is not safe to open is revealed instead (`open_policy`).
 #[tauri::command]
 async fn open_managed_path(
     app: AppHandle,
@@ -1446,7 +1459,7 @@ async fn open_managed_path(
     // The checked canonical path goes to the opener, minus the Windows
     // `\\?\` verbatim prefix that Explorer's `/select` mishandles.
     let target = recent_workspaces::opener_path(&resolved);
-    if reveal.unwrap_or(false) {
+    if reveal.unwrap_or(false) || !open_policy::opens_with_system(&target) {
         app.opener()
             .reveal_item_in_dir(&target)
             .map_err(|error| error.to_string())
@@ -2000,20 +2013,27 @@ async fn credential_status(
     .await
 }
 
+/// Off the main thread: a locked keyring answers only after the person unlocks it.
 #[tauri::command]
-fn set_credential(state: State<'_, AppState>, key: String, value: String) -> Result<(), String> {
-    state
-        .credentials
-        .set(&key, &value)
-        .map_err(|error| error.to_string())
+async fn set_credential(app: AppHandle, key: String, value: String) -> Result<(), String> {
+    run_blocking(app, move |state| {
+        state
+            .credentials
+            .set(&key, &value)
+            .map_err(|error| error.to_string())
+    })
+    .await
 }
 
 #[tauri::command]
-fn clear_credential(state: State<'_, AppState>, key: String) -> Result<(), String> {
-    state
-        .credentials
-        .clear(&key)
-        .map_err(|error| error.to_string())
+async fn clear_credential(app: AppHandle, key: String) -> Result<(), String> {
+    run_blocking(app, move |state| {
+        state
+            .credentials
+            .clear(&key)
+            .map_err(|error| error.to_string())
+    })
+    .await
 }
 
 /// WebKitGTK's accelerated rendering paths need a working EGL/GL driver. On

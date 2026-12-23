@@ -9,7 +9,6 @@
 //! renderer when a kept runtime is due again.
 
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
@@ -17,6 +16,8 @@ use tauri::{AppHandle, Emitter, Manager, State};
 use tokio::sync::Mutex;
 
 use crate::companion::CompanionManager;
+pub use crate::crash_log::{CrashLog, Restart, MAX_CRASHES, STABLE_AFTER};
+use crate::keep_alive_handover::{ForegroundClaims, Starting};
 use crate::sidecar::RuntimeProcess;
 use crate::{recent_workspaces, AppState};
 
@@ -30,103 +31,6 @@ pub const KEEP_ALIVE_RESYNC_EVENT: &str = "keep-alive-resync";
 /// How often the watcher looks at the kept runtimes.
 /// @provenance design A crashed runtime is noticed within seconds; the probe is a `try_wait`.
 const WATCH_INTERVAL: Duration = Duration::from_secs(5);
-
-/// A background runtime that lived shorter than this when it exited counts as a crash;
-/// one that lived longer was healthy and starts the count over.
-/// @provenance design A runtime that survives a minute got past its start-up faults.
-pub const STABLE_AFTER: Duration = Duration::from_secs(60);
-/// First wait before a crashed runtime is started again; doubles per further crash.
-/// @provenance design Long enough for a transient fault (port, disk) to clear.
-const BACKOFF_BASE: Duration = Duration::from_secs(5);
-/// Longest wait between restarts.
-/// @provenance design Keeps a flapping runtime from being retried more than every few minutes.
-const BACKOFF_MAX: Duration = Duration::from_secs(300);
-/// Crashes in a row after which the shell stops trying for that workspace.
-/// @provenance design Four tries cover a transient fault; more is a loop.
-pub const MAX_CRASHES: u32 = 4;
-
-#[derive(Debug, Clone, Copy)]
-struct Crash {
-    count: u32,
-    retry_at: Instant,
-}
-
-/// What to do about a workspace whose background runtime crashed before.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Restart {
-    Now,
-    /// Backing off: ask again later.
-    Wait,
-    /// Too many crashes in a row: leave it down and say so.
-    GiveUp,
-}
-
-/// Consecutive crashes per workspace, with the backoff between restarts.
-#[derive(Default)]
-pub struct CrashLog {
-    entries: HashMap<String, Crash>,
-}
-
-impl CrashLog {
-    fn note(&mut self, id: &str, now: Instant, reset: bool) {
-        let count = if reset {
-            1
-        } else {
-            self.entries.get(id).map_or(0, |crash| crash.count) + 1
-        };
-        let wait = BACKOFF_BASE
-            .saturating_mul(2u32.saturating_pow(count.saturating_sub(1)))
-            .min(BACKOFF_MAX);
-        self.entries.insert(
-            id.to_owned(),
-            Crash {
-                count,
-                retry_at: now + wait,
-            },
-        );
-    }
-
-    /// The runtime exited on its own after `lived`.
-    pub fn note_exit(&mut self, id: &str, lived: Duration, now: Instant) {
-        self.note(id, now, lived >= STABLE_AFTER);
-    }
-
-    /// The runtime could not be started at all.
-    pub fn note_start_failure(&mut self, id: &str, now: Instant) {
-        self.note(id, now, false);
-    }
-
-    pub fn verdict(&self, id: &str, now: Instant) -> Restart {
-        match self.entries.get(id) {
-            None => Restart::Now,
-            Some(crash) if crash.count >= MAX_CRASHES => Restart::GiveUp,
-            Some(crash) if now < crash.retry_at => Restart::Wait,
-            Some(_) => Restart::Now,
-        }
-    }
-
-    /// A workspace nobody wants kept any more starts over if it is wanted again.
-    pub fn forget_unwanted(&mut self, wanted: &[String]) {
-        self.entries.retain(|id, _| wanted.contains(id));
-    }
-
-    /// A workspace that crashed before and whose backoff is over: due to be started again.
-    pub fn restart_due(&self, id: &str, now: Instant) -> bool {
-        match self.entries.get(id) {
-            Some(crash) => crash.count < MAX_CRASHES && now >= crash.retry_at,
-            None => false,
-        }
-    }
-
-    /// Wanted workspaces the shell has given up on.
-    pub fn given_up(&self, wanted: &[String]) -> Vec<String> {
-        wanted
-            .iter()
-            .filter(|id| matches!(self.entries.get(*id), Some(c) if c.count >= MAX_CRASHES))
-            .cloned()
-            .collect()
-    }
-}
 
 struct Background {
     process: RuntimeProcess,
@@ -148,9 +52,23 @@ struct Inner {
     recent_ids: Vec<String>,
     renderer_chat: bool,
     phone_code: crate::phone_keep::PhoneKept,
+    /// The background start under way, if any.
+    starting: Option<Starting>,
 }
 
 impl Inner {
+    /// The live background runtime that serves this foreground target, taken out of the set.
+    fn take(&mut self, path: &str, surface: &str) -> Option<RuntimeProcess> {
+        let key = self.running.iter_mut().find_map(|(key, background)| {
+            (covered_by_foreground(Some((path, surface)), background.surface, &background.path)
+                && background.process.try_exit_code().is_none())
+            .then(|| key.clone())
+        })?;
+        self.running
+            .remove(&key)
+            .map(|background| background.process)
+    }
+
     /// A wanted runtime exited on its own, or one that crashed earlier is due to start again.
     fn resync_due(&mut self, now: Instant) -> bool {
         if self.phone_code.expire(now) {
@@ -170,23 +88,27 @@ impl Inner {
 
 #[derive(Default)]
 pub struct KeepAliveRuntimes {
-    /// One lock for the whole sync: calls run one after the other, in arrival order, so the last
+    /// Held over a whole sync: syncs run one after the other, in arrival order, so the last
     /// one asked for is the state that stays.
+    syncing: Mutex<()>,
+    /// Held briefly, never across a runtime start.
     inner: Mutex<Inner>,
-    /// Foreground chat runtimes being started: until each is installed, the chat space counts as
-    /// covered, so a sync in that window does not start a background twin.
-    chat_foreground_pending: AtomicUsize,
+    claims: ForegroundClaims,
 }
 
-/// Held while a foreground chat runtime is being started; see [`release_chat_space`].
-pub struct ChatForegroundClaim(AppHandle);
+/// Held while a foreground runtime is being started or attached; see [`claim_foreground`].
+pub struct ForegroundClaim {
+    app: AppHandle,
+    path: String,
+    surface: String,
+}
 
-impl Drop for ChatForegroundClaim {
+impl Drop for ForegroundClaim {
     fn drop(&mut self) {
-        self.0
+        self.app
             .state::<KeepAliveRuntimes>()
-            .chat_foreground_pending
-            .fetch_sub(1, Ordering::SeqCst);
+            .claims
+            .remove(&self.path, &self.surface);
     }
 }
 
@@ -211,17 +133,9 @@ pub fn same_path(first: &str, second: &str) -> bool {
     normal(first) == normal(second)
 }
 
-/// Whether the foreground runtime (or a chat runtime about to be it) already serves `target`.
+/// Whether the foreground runtime (path, surface) already serves `target`.
 /// One chat runtime serves every chat project: any foreground chat covers the space.
-pub fn covered_by_foreground(
-    foreground: Option<(&str, &str)>,
-    chat_pending: bool,
-    surface: &str,
-    path: &str,
-) -> bool {
-    if chat_pending && surface == "chat" {
-        return true;
-    }
+pub fn covered_by_foreground(foreground: Option<(&str, &str)>, surface: &str, path: &str) -> bool {
     foreground.is_some_and(|(foreground_path, foreground_surface)| {
         foreground_surface == surface && (surface == "chat" || same_path(foreground_path, path))
     })
@@ -244,6 +158,8 @@ impl KeepAliveRuntimes {
     }
 
     pub async fn stop_all(&self) {
+        // Behind a sync under way, so what it starts is stopped too.
+        let _syncing = self.syncing.lock().await;
         let mut inner = self.inner.lock().await;
         inner.wanted.clear();
         for (_, mut background) in inner.running.drain() {
@@ -328,13 +244,16 @@ async fn resolve(
 }
 
 /// Stops the runtimes that are no longer told to run, and the ones that exited (a crash is noted).
-async fn drop_stale(inner: &mut Inner, keep: &[String], now: Instant) {
+/// A live one the foreground has claimed is left for it to take over.
+async fn drop_stale(inner: &mut Inner, claims: &ForegroundClaims, keep: &[String], now: Instant) {
     let drop_ids: Vec<String> = inner
         .running
         .iter_mut()
         .filter_map(|(id, background)| {
             let exited = background.process.try_exit_code().is_some();
-            (!keep.contains(id) || exited).then(|| id.clone())
+            let unwanted =
+                !keep.contains(id) && !claims.covers(&background.path, background.surface);
+            (unwanted || exited).then(|| id.clone())
         })
         .collect();
     for id in drop_ids {
@@ -351,21 +270,34 @@ async fn drop_stale(inner: &mut Inner, keep: &[String], now: Instant) {
     }
 }
 
-/// Stops the background chat-space runtime, if any: the foreground chat runtime takes the
-/// workspace over (two runtimes on one workspace would both fire its agents).
+/// Claims `path` on `surface` for the foreground and hands over the background runtime that
+/// serves it, if one is up or starting: it keeps running, mid-run or not, as the one in front.
 ///
-/// The claim is taken before the lock and held until the foreground runtime is installed.
-pub async fn release_chat_space(app: &AppHandle) -> ChatForegroundClaim {
+/// The claim is taken before any lock and held until the foreground runtime is installed.
+pub async fn claim_foreground(
+    app: &AppHandle,
+    path: &str,
+    surface: &str,
+) -> (ForegroundClaim, Option<RuntimeProcess>) {
     let runtimes = app.state::<KeepAliveRuntimes>();
-    runtimes
-        .chat_foreground_pending
-        .fetch_add(1, Ordering::SeqCst);
-    let claim = ChatForegroundClaim(app.clone());
-    let mut inner = runtimes.inner.lock().await;
-    if let Some(mut background) = inner.running.remove(CHAT_SPACE_KEY) {
-        background.process.stop().await;
+    runtimes.claims.add(path, surface);
+    let claim = ForegroundClaim {
+        app: app.clone(),
+        path: path.to_owned(),
+        surface: surface.to_owned(),
+    };
+    let starting = runtimes
+        .inner
+        .lock()
+        .await
+        .starting
+        .as_ref()
+        .and_then(|starting| starting.awaited_by(path, surface));
+    if let Some(installed) = starting {
+        let _installed = installed.lock().await;
     }
-    claim
+    let taken = runtimes.inner.lock().await.take(path, surface);
+    (claim, taken)
 }
 
 /// Looks at the kept runtimes until nothing is wanted; the renderer re-syncs on the event.
@@ -373,6 +305,10 @@ async fn watch(app: AppHandle) {
     loop {
         tokio::time::sleep(WATCH_INTERVAL).await;
         let runtimes = app.state::<KeepAliveRuntimes>();
+        // A sync under way is about to change what is running.
+        if runtimes.syncing.try_lock().is_err() {
+            continue;
+        }
         let mut inner = runtimes.inner.lock().await;
         if inner.wanted.is_empty() {
             inner.watching = false;
@@ -393,13 +329,13 @@ pub async fn set_keep_alive_workspaces(
     recent_ids: Vec<String>,
     chat: Option<bool>,
 ) -> Result<KeepAliveOutcome, String> {
-    // Everything below runs under the lock, the foreground runtime included: read earlier, a
-    // switch made while a previous call was still starting runtimes would be missed and the same
-    // workspace would run twice.
-    let mut inner = runtimes.inner.lock().await;
-    inner.recent_ids = recent_ids;
-    inner.renderer_chat = chat.unwrap_or(false);
-    sync_locked(&app, &mut inner).await
+    let _syncing = runtimes.syncing.lock().await;
+    {
+        let mut inner = runtimes.inner.lock().await;
+        inner.recent_ids = recent_ids;
+        inner.renderer_chat = chat.unwrap_or(false);
+    }
+    sync_pass(&app).await
 }
 
 /// A paired phone asked for a runtime (`chat`, or the code runtime of `workspace`): start it
@@ -407,12 +343,13 @@ pub async fn set_keep_alive_workspaces(
 /// companion (`wants_chat_space`); a code runtime joins the kept set.
 pub async fn wake_for_phone(app: &AppHandle, mode: &str, workspace: &str) {
     let runtimes = app.state::<KeepAliveRuntimes>();
-    let mut inner = runtimes.inner.lock().await;
+    let _syncing = runtimes.syncing.lock().await;
     if mode == "code" {
         let slots = crate::runtime_pool::capacity(crate::runtime_pool::physical_memory(), &[]);
+        let mut inner = runtimes.inner.lock().await;
         inner.phone_code.wake(workspace, Instant::now(), slots);
     }
-    if let Err(error) = sync_locked(app, &mut inner).await {
+    if let Err(error) = sync_pass(app).await {
         eprintln!("[keep-alive] phone wake failed: {error}");
     }
 }
@@ -420,84 +357,115 @@ pub async fn wake_for_phone(app: &AppHandle, mode: &str, workspace: &str) {
 /// The companion was switched off: the phone's runtimes go now, not at the renderer's next sync.
 pub async fn companion_stopped(app: &AppHandle) {
     let runtimes = app.state::<KeepAliveRuntimes>();
-    let mut inner = runtimes.inner.lock().await;
-    inner.phone_code.clear();
-    if let Err(error) = sync_locked(app, &mut inner).await {
+    let _syncing = runtimes.syncing.lock().await;
+    runtimes.inner.lock().await.phone_code.clear();
+    if let Err(error) = sync_pass(app).await {
         eprintln!("[keep-alive] sync after the companion stopped failed: {error}");
     }
 }
 
-/// One sync pass over `inner`'s last request plus what the companion adds.
-async fn sync_locked(app: &AppHandle, inner: &mut Inner) -> Result<KeepAliveOutcome, String> {
-    let runtimes = app.state::<KeepAliveRuntimes>();
+/// Whether the foreground runtime (in front or on its way) or a parked one serves `target`:
+/// those run the workspace's agents themselves.
+async fn served_elsewhere(app: &AppHandle, target: &Target) -> bool {
+    if app
+        .state::<KeepAliveRuntimes>()
+        .claims
+        .covers(&target.path, target.surface)
+    {
+        return true;
+    }
     let state = app.state::<AppState>();
-    let companion_active = app.state::<CompanionManager>().is_active();
-    let chat = wants_chat_space(inner.renderer_chat, companion_active);
-    let resolved = resolve(
-        app,
-        inner.recent_ids.clone(),
-        inner.phone_code.paths(),
-        chat,
-    )
-    .await?;
-    let chat_pending = runtimes.chat_foreground_pending.load(Ordering::SeqCst) > 0;
     let foreground = state
         .runtime
         .lock()
         .await
         .as_ref()
         .map(|owned| (owned.workspace.clone(), owned.surface.clone()));
+    let foreground = foreground
+        .as_ref()
+        .map(|(path, surface)| (path.as_str(), surface.as_str()));
+    if covered_by_foreground(foreground, target.surface, &target.path) {
+        return true;
+    }
     let pool = state.pool.lock().await;
-    // The foreground runtime and the parked runtimes (code, and the chat one for the chat space)
-    // serve their own agents.
-    let targets: Vec<Target> = resolved
-        .into_iter()
-        .filter(|target| !pool.contains(&target.path, target.surface))
-        .filter(|target| {
-            !covered_by_foreground(
-                foreground
-                    .as_ref()
-                    .map(|(path, surface)| (path.as_str(), surface.as_str())),
-                chat_pending,
-                target.surface,
-                &target.path,
-            )
-        })
-        .collect();
-    drop(pool);
-    let keys: Vec<String> = targets.iter().map(|target| target.key.clone()).collect();
-    let now = Instant::now();
-    drop_stale(inner, &keys, now).await;
-    inner.crashes.forget_unwanted(&keys);
-    for target in &targets {
+    pool.contains(&target.path, target.surface)
+}
+
+/// Starts one wanted runtime unless something serves it already. `inner` is free while it boots;
+/// a foreground start of the same workspace waits for it and takes it over.
+async fn start_wanted(app: &AppHandle, target: &Target, now: Instant) {
+    let runtimes = app.state::<KeepAliveRuntimes>();
+    let installed = {
+        let mut inner = runtimes.inner.lock().await;
         if inner.running.contains_key(&target.key)
             || inner.crashes.verdict(&target.key, now) != Restart::Now
+            || served_elsewhere(app, target).await
         {
-            continue;
+            return;
         }
-        match crate::spawn_owned_runtime(app, &target.path, target.surface).await {
-            Ok(owned) => {
-                inner.running.insert(
-                    target.key.clone(),
-                    Background {
-                        process: owned.process,
-                        started: Instant::now(),
-                        path: target.path.clone(),
-                        surface: target.surface,
-                    },
-                );
-            }
-            Err(error) => {
-                eprintln!(
-                    "[keep-alive] cannot start the runtime for {}: {error}",
-                    target.path
-                );
-                inner
-                    .crashes
-                    .note_start_failure(&target.key, Instant::now());
-            }
+        let (starting, installed) = Starting::begin(&target.path, target.surface);
+        inner.starting = Some(starting);
+        installed
+    };
+    let started = crate::spawn_owned_runtime(app, &target.path, target.surface).await;
+    let mut inner = runtimes.inner.lock().await;
+    inner.starting = None;
+    match started {
+        Ok(owned) => {
+            inner.running.insert(
+                target.key.clone(),
+                Background {
+                    process: owned.process,
+                    started: Instant::now(),
+                    path: target.path.clone(),
+                    surface: target.surface,
+                },
+            );
+        }
+        Err(error) => {
+            eprintln!(
+                "[keep-alive] cannot start the runtime for {}: {error}",
+                target.path
+            );
+            inner
+                .crashes
+                .note_start_failure(&target.key, Instant::now());
         }
     }
+    drop(inner);
+    drop(installed);
+}
+
+/// One sync pass over the last request plus what the companion adds. The caller holds `syncing`.
+async fn sync_pass(app: &AppHandle) -> Result<KeepAliveOutcome, String> {
+    let runtimes = app.state::<KeepAliveRuntimes>();
+    let companion_active = app.state::<CompanionManager>().is_active();
+    let (renderer_chat, recent_ids, phone_paths) = {
+        let inner = runtimes.inner.lock().await;
+        (
+            inner.renderer_chat,
+            inner.recent_ids.clone(),
+            inner.phone_code.paths(),
+        )
+    };
+    let chat = wants_chat_space(renderer_chat, companion_active);
+    let resolved = resolve(app, recent_ids, phone_paths, chat).await?;
+    let now = Instant::now();
+    let mut targets = Vec::new();
+    let mut inner = runtimes.inner.lock().await;
+    for target in resolved {
+        if !served_elsewhere(app, &target).await {
+            targets.push(target);
+        }
+    }
+    let keys: Vec<String> = targets.iter().map(|target| target.key.clone()).collect();
+    drop_stale(&mut inner, &runtimes.claims, &keys, now).await;
+    inner.crashes.forget_unwanted(&keys);
+    drop(inner);
+    for target in &targets {
+        start_wanted(app, target, now).await;
+    }
+    let mut inner = runtimes.inner.lock().await;
     inner.wanted = keys.clone();
     if !inner.wanted.is_empty() && !inner.watching {
         inner.watching = true;

@@ -107,22 +107,13 @@ fn a_runtime_the_shell_gave_up_on_is_never_due() {
 }
 
 #[test]
-fn a_chat_runtime_being_started_covers_the_chat_space() {
-    // Nothing is in front yet, but a foreground chat is starting: no background twin.
-    assert!(covered_by_foreground(None, true, "chat", "/data/chat"));
-    assert!(!covered_by_foreground(None, false, "chat", "/data/chat"));
-    // A pending chat start says nothing about code projects.
-    assert!(!covered_by_foreground(None, true, "code", "/work/a"));
-}
-
-#[test]
 fn the_foreground_runtime_covers_its_own_surface() {
     let code = Some(("/work/a", "code"));
-    assert!(covered_by_foreground(code, false, "code", "/work/a"));
-    assert!(!covered_by_foreground(code, false, "code", "/work/b"));
-    assert!(!covered_by_foreground(code, false, "chat", "/data/chat"));
+    assert!(covered_by_foreground(code, "code", "/work/a"));
+    assert!(!covered_by_foreground(code, "code", "/work/b"));
+    assert!(!covered_by_foreground(code, "chat", "/data/chat"));
     let chat = Some(("/other", "chat"));
-    assert!(covered_by_foreground(chat, false, "chat", "/data/chat"));
+    assert!(covered_by_foreground(chat, "chat", "/data/chat"));
 }
 
 #[test]
@@ -142,7 +133,7 @@ fn windows_paths_compare_by_folder_not_by_spelling() {
     assert!(same_path("/work/app/", "/work/app"));
     assert!(same_path("/", "/"));
     let code = Some(("C:\\Work\\A", "code"));
-    assert!(covered_by_foreground(code, false, "code", "c:/work/a"));
+    assert!(covered_by_foreground(code, "code", "c:/work/a"));
 }
 
 #[test]
