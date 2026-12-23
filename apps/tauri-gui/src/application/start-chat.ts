@@ -4,7 +4,8 @@
  * `StartRequest` and applied to the new chat in one order: create and focus
  * the chat, set the model and thinking pick (the runtime applies those to the
  * focused chat, so they cannot be set earlier), upload the staged files into
- * it, send the first message with their ids.
+ * it, send the first message with their ids. A step that fails ends the start,
+ * and the model pick and the message name the new chat, not the focused one.
  */
 
 import type { ComposerCommandView } from "../domain/composer-commands.js";
@@ -38,14 +39,17 @@ export interface StartRequest {
 }
 
 export interface StartChatPort {
-  createSession: () => Promise<void>;
-  selectModel: (model: string, provider?: string) => Promise<void>;
+  /** Resolves to the new chat's id; rejects when no chat was created. */
+  createSession: () => Promise<string>;
+  /** Rejects when the runtime did not take the model. */
+  selectModel: (model: string, provider: string | undefined, sessionId: string) => Promise<void>;
   setThinkingMode: (mode: string) => Promise<void>;
   /** Uploads into the focused chat; the reason it failed, null when all are admitted. */
   attachStaged: (items: readonly StagedAttachment[]) => Promise<string | null>;
   send: (
     text: string,
-    options?: StartSendOptions
+    options: StartSendOptions | undefined,
+    sessionId: string
   ) => Promise<{ ok: boolean; reason?: string | undefined }>;
   /** Keeps staged uploads alive across the focus switch the new chat causes. */
   hold: <T>(run: () => Promise<T>) => Promise<T>;
@@ -54,15 +58,15 @@ export interface StartChatPort {
 /** Rejects with the reason when the chat could not be started as asked. */
 export function runStart(port: StartChatPort, request: StartRequest): Promise<void> {
   return port.hold(async () => {
-    await port.createSession();
+    const sessionId = await port.createSession();
     const { choice } = request;
-    if (choice?.model) await port.selectModel(choice.model.id, choice.model.provider);
+    if (choice?.model) await port.selectModel(choice.model.id, choice.model.provider, sessionId);
     if (choice?.thinking) await port.setThinkingMode(choice.thinking);
     if (request.staged.length > 0) {
       const failure = await port.attachStaged(request.staged);
       if (failure) throw new Error(failure);
     }
-    const sent = await port.send(request.text, request.options);
+    const sent = await port.send(request.text, request.options, sessionId);
     if (!sent.ok) throw new Error(sent.reason ?? uiText("app.domain.chat.sendRejected"));
   });
 }

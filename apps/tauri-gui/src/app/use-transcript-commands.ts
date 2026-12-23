@@ -82,6 +82,27 @@ function sendExtras(options: SendOptions | undefined): SendOptions {
   return extras;
 }
 
+/** The composer's send: its admitted attachments ride along, to `sessionId` or the focused chat. */
+async function sendWithAttachments(
+  chatStore: ChatStore,
+  { prepareSend, settleSend }: AttachmentSendPort,
+  text: string,
+  options: SendOptions | undefined,
+  sessionId: string | undefined
+): Promise<ComposerSendResult> {
+  // Never send past an in-flight upload: it would be silently dropped.
+  const prepared = await prepareSend();
+  if (!prepared.ok) return { ok: false, queued: false, reason: prepared.reason };
+  const ids = prepared.ids;
+  const result = await chatStore.sendMessage(text, {
+    ...sendExtras(options),
+    ...(ids.length > 0 ? { attachments: ids } : {}),
+    ...(sessionId ? { sessionId } : {})
+  });
+  settleSend(ids, result);
+  return result;
+}
+
 export function useTranscriptCommands(
   chatStore: ChatStore,
   view: ShellChatView,
@@ -94,18 +115,8 @@ export function useTranscriptCommands(
   );
 
   const sendMessage = useCallback(
-    async (text: string, options?: SendOptions): Promise<ComposerSendResult> => {
-      // Never send past an in-flight upload: it would be silently dropped.
-      const prepared = await prepareSend();
-      if (!prepared.ok) return { ok: false, queued: false, reason: prepared.reason };
-      const ids = prepared.ids;
-      const result = await chatStore.sendMessage(text, {
-        ...sendExtras(options),
-        ...(ids.length > 0 ? { attachments: ids } : {})
-      });
-      settleSend(ids, result);
-      return result;
-    },
+    (text: string, options?: SendOptions, sessionId?: string) =>
+      sendWithAttachments(chatStore, { prepareSend, settleSend }, text, options, sessionId),
     [chatStore, prepareSend, settleSend]
   );
 

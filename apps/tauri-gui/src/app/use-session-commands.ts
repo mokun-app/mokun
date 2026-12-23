@@ -40,7 +40,7 @@ export function useSessionCommands(chatStore: ChatStore, view: ShellChatView, ch
     [chatStore, refreshSessions]
   );
 
-  const { createSession, createWorktreeSession } = useSessionCreation(
+  const { createSession, createStartSession, createWorktreeSession } = useSessionCreation(
     chatStore,
     setSessions,
     refreshSessions,
@@ -134,6 +134,7 @@ export function useSessionCommands(chatStore: ChatStore, view: ShellChatView, ch
     refreshSessions,
     selectSession,
     createSession,
+    createStartSession,
     createWorktreeSession,
     renameSession,
     deleteSession,

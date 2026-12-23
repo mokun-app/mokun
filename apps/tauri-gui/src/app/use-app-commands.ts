@@ -76,6 +76,8 @@ export interface AppCommands extends SettingsExtrasCommands {
    * never saved — it gets no sidebar row, and leaving it deletes it.
    */
   createSession: (options?: { incognito?: boolean; chatProjectId?: string }) => Promise<void>;
+  /** The chat a start screen's message goes into: its id, or a rejection with the reason. */
+  createStartSession: (options?: { chatProjectId?: string }) => Promise<string>;
   /** Moves a chat to another chat project; the runtime decides and the outcome words a refusal. */
   moveSession: (
     sessionId: string,
@@ -165,7 +167,8 @@ export interface AppCommands extends SettingsExtrasCommands {
   exportSession: (
     format: ExportFormat
   ) => Promise<{ ok: boolean; filename?: string; error?: string }>;
-  selectModel: (model: string, provider?: string) => Promise<void>;
+  /** Resolves to why the runtime did not take the model, null when it did. */
+  selectModel: (model: string, provider?: string) => Promise<string | null>;
   /** Resolves to the refusal reason, null when the runtime took it. */
   regenerateResponse: (userMessageId: string, assistantMessageId: string) => Promise<string | null>;
   editUserMessage: (messageId: string, text: string) => Promise<string | null>;
@@ -269,8 +272,11 @@ export function useAppCommands(
   const startChat = (request: StartRequest, target?: { chatProjectId?: string }): Promise<void> =>
     runStart(
       {
-        createSession: () => sessionCommands.createSession(target),
-        selectModel: modelSettings.selectModel,
+        createSession: () => sessionCommands.createStartSession(target),
+        selectModel: async (model, provider, sessionId) => {
+          const reason = await modelSettings.selectModel(model, provider, sessionId);
+          if (reason !== null) throw new Error(reason);
+        },
         setThinkingMode: modelSettings.setThinkingMode,
         attachStaged,
         send: transcriptCommands.sendMessage,

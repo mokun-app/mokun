@@ -79,7 +79,7 @@ export function useModelSettingsCommands(
   );
 
   const selectModel = useCallback(
-    async (model: string, provider?: string): Promise<void> => {
+    async (model: string, provider?: string, sessionId?: string): Promise<string | null> => {
       setSettings((prev) => modelSubmitStarted(prev, model));
       let selectedProvider = provider;
       if (!selectedProvider) {
@@ -90,10 +90,11 @@ export function useModelSettingsCommands(
         }
       }
       if (selectedProvider) setActiveProvider(selectedProvider);
-      const outcome = await chatStore.executeRaw("setModel", {
-        model,
-        ...(selectedProvider ? { provider: selectedProvider } : {})
-      });
+      const outcome = await chatStore.executeRaw(
+        "setModel",
+        { model, ...(selectedProvider ? { provider: selectedProvider } : {}) },
+        sessionId ? { sessionId } : undefined
+      );
       const result = outcome.kind === "ok" ? outcome.result : null;
       if (!isRecord(result) || result.success !== true) {
         const reason =
@@ -103,7 +104,9 @@ export function useModelSettingsCommands(
               ? result.reason
               : uiText("app.errors.modelChange");
         setSettings((prev) => modelSubmitFailed(prev, reason));
+        return reason;
       }
+      return null;
     },
     [chatStore]
   );

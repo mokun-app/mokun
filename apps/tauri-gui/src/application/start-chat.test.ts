@@ -11,7 +11,7 @@ function port(over: Partial<StartChatPort> = {}): StartChatPort & { calls: strin
     };
   return {
     calls,
-    createSession: note("create", undefined),
+    createSession: note("create", "new-chat"),
     selectModel: note("model", undefined),
     setThinkingMode: note("thinking", undefined),
     attachStaged: note("attach", null),
@@ -36,6 +36,30 @@ describe("runStart", () => {
     const p = port();
     await runStart(p, { text: "hi", staged: [] });
     expect(p.calls).toEqual(["create", "send"]);
+  });
+
+  it("names the new chat for the model pick and the message", async () => {
+    const selectModel = vi.fn(async () => {});
+    const send = vi.fn(async () => ({ ok: true }));
+    const p = port({ selectModel, send });
+    await runStart(p, { text: "hi", choice: { model: { id: "m" } }, staged: [] });
+    expect(selectModel).toHaveBeenCalledWith("m", undefined, "new-chat");
+    expect(send).toHaveBeenCalledWith("hi", undefined, "new-chat");
+  });
+
+  it("sends nothing when no chat was created or the model was refused", async () => {
+    const send = vi.fn(async () => ({ ok: true }));
+    const refused = async (): Promise<never> => {
+      throw new Error("refused");
+    };
+    const request = { text: "hi", choice: { model: { id: "m" } }, staged: [] };
+    await expect(runStart(port({ createSession: refused, send }), request)).rejects.toThrow(
+      "refused"
+    );
+    await expect(runStart(port({ selectModel: refused, send }), request)).rejects.toThrow(
+      "refused"
+    );
+    expect(send).not.toHaveBeenCalled();
   });
 
   it("rejects with the upload failure and sends nothing", async () => {

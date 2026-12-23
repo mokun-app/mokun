@@ -19,6 +19,7 @@ import {
 import type { StartRequest } from "../application/start-chat.js";
 import { isRecord } from "../domain/is-record.js";
 import { showToast } from "../application/toast-store.js";
+import { unknownErrorMessage } from "../domain/unknown-error.js";
 import { isSamePath, workspacePathKey } from "../domain/workspace-path.js";
 import type { ProjectHomeTab } from "../application/project-home.js";
 import { useStableActions } from "../features/chat/stable-actions.js";
@@ -229,8 +230,11 @@ function useCodeTreeRouting(
     if (then.kind === "home") return;
     input.chatDestination?.leave();
     if (then.kind === "focus") void commands.selectSession(then.sessionId);
-    else if (then.kind === "start") void commands.startChat(then.request);
-    else void commands.createSession();
+    else if (then.kind === "start") {
+      void commands
+        .startChat(then.request)
+        .catch((error: unknown) => showToast(unknownErrorMessage(error), { isError: true }));
+    } else void commands.createSession();
   }, [pending, ready, connectionId, commands, input]);
 
   const isActive = (root: string): boolean =>
