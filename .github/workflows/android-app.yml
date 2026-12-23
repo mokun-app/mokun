@@ -58,6 +58,10 @@ jobs:
       - name: Install root dependencies
         run: npm ci --ignore-scripts
 
+      # Vitest's setup file imports @mokun/core/test-support, which resolves to the built package.
+      - name: Build the test support package
+        run: npm run build --workspace packages/core
+
       - name: Generator and boundary checks
         run: npx vitest run scripts/palette-generate.test.mjs scripts/motion-generate.test.mjs scripts/android-glyphs-generate.test.mjs scripts/android-icon-vector.test.mjs scripts/android-boundary.test.mjs
 
