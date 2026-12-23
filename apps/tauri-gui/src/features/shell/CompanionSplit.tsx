@@ -20,6 +20,7 @@ import {
   type ShellCompanionLayout
 } from "../../application/derived/shell-layout.js";
 import { ResizeHandle } from "./ResizeHandle.js";
+import { PromptSurface } from "../interactions/inline-prompt-chrome.js";
 import { COMPANION_WIDTH_VAR, RESIZE_SCOPE_ATTRIBUTE, pxValue } from "./column-vars.js";
 import type { ColumnResize } from "./MainShell.js";
 
@@ -76,7 +77,7 @@ export function CompanionSplit({
           ...chatStyle
         }}
       >
-        {chat}
+        <PromptSurface hidden={!none && !companion.showsChat}>{chat}</PromptSurface>
       </div>
       <div
         aria-hidden={none || !companion.showsCompanion ? true : undefined}

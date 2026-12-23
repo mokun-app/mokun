@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { PermissionInlineBar } from "./PermissionInlineBar.js";
-import { PERMISSION_ARM_DELAY_MS } from "./inline-prompt-chrome.js";
+import { PERMISSION_ARM_DELAY_MS, PromptSurface } from "./inline-prompt-chrome.js";
 import { UserInputInlineBar } from "./UserInputInlineBar.js";
 import { alwaysOption, pendingPermissionFixture } from "../../test/fixtures/permission-view.js";
 
@@ -170,6 +170,32 @@ describe("PermissionInlineBar", () => {
     expect(onAllow).toHaveBeenCalledTimes(1);
     expect(onAllowAlways).toHaveBeenCalledTimes(1);
     expect(onDeny).toHaveBeenCalledTimes(1);
+  });
+
+  it("answers no key while its surface is off screen, under any outer surface", () => {
+    const time = clock();
+    const answers = { onAllow: vi.fn(), onAllowAlways: vi.fn(), onDeny: vi.fn() };
+    const view = (hidden: boolean) => (
+      <PromptSurface hidden={hidden}>
+        <PromptSurface hidden={false}>
+          <PermissionInlineBar
+            mode="light"
+            prompt={rememberable}
+            busy={false}
+            error={null}
+            {...answers}
+          />
+        </PromptSurface>
+      </PromptSurface>
+    );
+    const { rerender } = render(view(true));
+    time.advance(PERMISSION_ARM_DELAY_MS + 1);
+    for (const name of ["Enter", "a", "Escape"]) key(name);
+    for (const answer of Object.values(answers)) expect(answer).not.toHaveBeenCalled();
+    rerender(view(false));
+    time.advance(PERMISSION_ARM_DELAY_MS + 1);
+    key("Escape");
+    expect(answers.onDeny).toHaveBeenCalledOnce();
   });
 
   it("never approves from a text field, a focused button, or behind a modal", () => {

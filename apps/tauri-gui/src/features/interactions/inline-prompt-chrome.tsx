@@ -8,7 +8,7 @@
  */
 
 import type { CSSProperties, JSX, ReactNode } from "react";
-import { useEffect, useRef } from "react";
+import { createContext, useContext, useEffect, useRef } from "react";
 import { IconTile } from "../../ui/primitives/ToolbarButton.js";
 import {
   paletteFor,
@@ -139,6 +139,28 @@ function isActivatable(target: EventTarget | null): boolean {
   );
 }
 
+const PromptSurfaceContext = createContext(true);
+
+/**
+ * Wraps a subtree that stays mounted while it is not on screen (the chat under
+ * a page or beside an exclusive companion): prompts inside take no shortcuts
+ * then, so no key answers a question nobody can see.
+ */
+export function PromptSurface({
+  hidden,
+  children
+}: {
+  hidden: boolean;
+  children: ReactNode;
+}): JSX.Element {
+  const outer = useContext(PromptSurfaceContext);
+  return (
+    <PromptSurfaceContext.Provider value={outer && !hidden}>
+      {children}
+    </PromptSurfaceContext.Provider>
+  );
+}
+
 /** Open transient surfaces whose own Escape / Enter must win. */
 const TRANSIENT_SURFACES = '[aria-modal="true"], [role="menu"], [role="listbox"]';
 
@@ -147,15 +169,16 @@ const TRANSIENT_SURFACES = '[aria-modal="true"], [role="menu"], [role="listbox"]
  * listener sits on `window`, so any document-level handler that consumed
  * the key (`preventDefault`) wins. They never fire while the user types in
  * a field (Enter there sends the draft, never approves), while a modal,
- * menu or list popup is open, or on Enter while a button holds focus (that
- * button's own activation wins).
+ * menu or list popup is open, on Enter while a button holds focus (that
+ * button's own activation wins), or while its `PromptSurface` is hidden.
  */
 export function usePromptShortcuts(enabled: boolean, shortcuts: PromptShortcuts): void {
   const latest = useRef(shortcuts);
   latest.current = shortcuts;
   const armKey = shortcuts.armKey;
+  const onScreen = useContext(PromptSurfaceContext);
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !onScreen) return;
     const shownAt = performance.now();
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.defaultPrevented || event.isComposing || event.repeat) return;
@@ -175,5 +198,5 @@ export function usePromptShortcuts(enabled: boolean, shortcuts: PromptShortcuts)
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [enabled, armKey]);
+  }, [enabled, onScreen, armKey]);
 }

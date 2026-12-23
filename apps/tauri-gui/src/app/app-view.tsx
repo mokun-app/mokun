@@ -11,6 +11,7 @@ import { settingsProjectName } from "../application/settings-destination.js";
 import { AgentLinkDialog } from "../features/agents/AgentLinkDialog.js";
 import { CompanionSplit } from "../features/shell/CompanionSplit.js";
 import { BACK_CARD_PADDING, MainShell, shellCardStyle } from "../features/shell/MainShell.js";
+import { PromptSurface } from "../features/interactions/inline-prompt-chrome.js";
 import { ProviderWarningProvider } from "../features/chat/provider-warning.js";
 import { openProviderPane } from "../features/providers/provider-pane-intent.js";
 import {
@@ -112,59 +113,61 @@ function chatColumnNode(
               style={{ display: page ? "none" : "contents" }}
               aria-hidden={page ? true : undefined}
             >
-              {designSurface.chatColumn(
-                chatPaneNode({
-                  emptyState: designSurface.emptyState,
-                  leaveIncognito:
-                    shell.surface === "chat" && !shell.designTab
-                      ? () => commands.createSession()
-                      : undefined,
-                  composerModeSlot: designSurface.composerModeSlot,
-                  composerSuggestions: designSurface.composerSuggestions,
-                  ...designSurface.composerSeed,
-                  theme: shell.theme,
-                  surface: shell.surface,
-                  openingProject:
-                    shell.surface === "code" && !shell.designTab && workspaceName
-                      ? workspaceName
-                      : undefined,
-                  chatStore,
-                  commands,
-                  composerCommands: surfaces.composerCommands,
-                  composerState: workbench.composerState,
-                  capabilities,
-                  actions: surfaces.ipcActions,
-                  inspectorCommands,
-                  workspaceFiles: workbench.workspaceFiles,
-                  openFileLink: workbench.openFileLink,
-                  previewLoader: model.previewLoader,
-                  browser: { port: ui.browserPort, reveal: ui.revealBrowser },
-                  openCanvas: workbench.openCanvasArtifact,
-                  revealLabel: capabilities.revealInFileManagerLabel,
-                  openInDesign: designSurface.openInDesign,
-                  folderTranscription: workbench.folderTranscription,
-                  confirmFolderIndex: model.folderIndexConfirm.confirm,
-                  interaction: workbench.interaction,
-                  bottomTerminalOpen: ui.bottomTerminalOpen,
-                  closeBottomTerminal: () => ui.setBottomTerminalOpen(false),
-                  openChatProject: designSurface.openChatProject,
-                  openAgentEditor: destinations.commands.openAgentEditor,
-                  openProjectHome: destinations.commands.openProjectHome,
-                  presentSettings: dialogs.presentSettings,
-                  presentCustomize: dialogs.presentCustomize,
-                  subAgentInspector: {
-                    shown: shellLayout.layout.showsRightInspector,
-                    open: (agentId) => {
-                      inspectorCommands.openSubAgent(agentId);
+              <PromptSurface hidden={Boolean(page)}>
+                {designSurface.chatColumn(
+                  chatPaneNode({
+                    emptyState: designSurface.emptyState,
+                    leaveIncognito:
+                      shell.surface === "chat" && !shell.designTab
+                        ? () => commands.createSession()
+                        : undefined,
+                    composerModeSlot: designSurface.composerModeSlot,
+                    composerSuggestions: designSurface.composerSuggestions,
+                    ...designSurface.composerSeed,
+                    theme: shell.theme,
+                    surface: shell.surface,
+                    openingProject:
+                      shell.surface === "code" && !shell.designTab && workspaceName
+                        ? workspaceName
+                        : undefined,
+                    chatStore,
+                    commands,
+                    composerCommands: surfaces.composerCommands,
+                    composerState: workbench.composerState,
+                    capabilities,
+                    actions: surfaces.ipcActions,
+                    inspectorCommands,
+                    workspaceFiles: workbench.workspaceFiles,
+                    openFileLink: workbench.openFileLink,
+                    previewLoader: model.previewLoader,
+                    browser: { port: ui.browserPort, reveal: ui.revealBrowser },
+                    openCanvas: workbench.openCanvasArtifact,
+                    revealLabel: capabilities.revealInFileManagerLabel,
+                    openInDesign: designSurface.openInDesign,
+                    folderTranscription: workbench.folderTranscription,
+                    confirmFolderIndex: model.folderIndexConfirm.confirm,
+                    interaction: workbench.interaction,
+                    bottomTerminalOpen: ui.bottomTerminalOpen,
+                    closeBottomTerminal: () => ui.setBottomTerminalOpen(false),
+                    openChatProject: designSurface.openChatProject,
+                    openAgentEditor: destinations.commands.openAgentEditor,
+                    openProjectHome: destinations.commands.openProjectHome,
+                    presentSettings: dialogs.presentSettings,
+                    presentCustomize: dialogs.presentCustomize,
+                    subAgentInspector: {
+                      shown: shellLayout.layout.showsRightInspector,
+                      open: (agentId) => {
+                        inspectorCommands.openSubAgent(agentId);
+                        shellLayout.panels.revealInspector();
+                      }
+                    },
+                    showWorkingFolder: () => {
+                      inspectorCommands.selectPanel("folder");
                       shellLayout.panels.revealInspector();
                     }
-                  },
-                  showWorkingFolder: () => {
-                    inspectorCommands.selectPanel("folder");
-                    shellLayout.panels.revealInspector();
-                  }
-                })
-              )}
+                  })
+                )}
+              </PromptSurface>
             </div>
           </>
         )}
