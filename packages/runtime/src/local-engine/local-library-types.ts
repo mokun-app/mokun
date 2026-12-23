@@ -85,6 +85,22 @@ export interface LocalEngineStatus {
   suggestions?: LocalSuggestions;
 }
 
+/** An engine of another maker that is quicker with some models. */
+export interface FasterEngine {
+  id: string;
+  name: string;
+  url: string;
+}
+
+/** Engines worth a look on this computer, and why. */
+export interface FasterEngineHint {
+  engines: FasterEngine[];
+  /** The graphics card they are made for, where that is the reason. */
+  card?: string;
+  /** Names of the installed models they run from the same file, where that is the reason. */
+  models?: string[];
+}
+
 /** What the Mokun entry of the Providers page shows. */
 export interface LocalLibraryView {
   /** Whether this build carries the engine. */
@@ -110,6 +126,8 @@ export interface LocalLibraryView {
   /** Models other apps have on this computer, listed or not. */
   otherApps: { source: ModelRootKind; models: number }[];
   models: LocalModelRow[];
+  /** Absent when there is none, or the user put it away. */
+  faster?: FasterEngineHint;
 }
 
 /** A `llama-server` of the user's own. */

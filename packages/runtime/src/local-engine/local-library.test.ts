@@ -100,6 +100,7 @@ function library(over: Partial<LocalLibraryDeps> = {}): LocalLibrary {
     onChange,
     engine,
     machine: memory as never,
+    surroundings: async (devices) => ({ platform: "linux", arch: "x64", devices }),
     hub: {
       search: vi.fn(async () => []),
       picks: vi.fn(async () => []),
@@ -119,6 +120,20 @@ beforeEach(async () => {
 });
 
 describe("LocalLibrary", () => {
+  it("names a quicker engine until the user puts it away", async () => {
+    const nvidia = { name: "NVIDIA GeForce RTX 3080", computeCapability: 8.6 };
+    const surroundings: LocalLibraryDeps["surroundings"] = async (devices) => ({
+      platform: "linux",
+      arch: "x64",
+      devices,
+      nvidia
+    });
+    const shown = await library({ surroundings }).view();
+    expect(shown.faster).toMatchObject({ card: nvidia.name, engines: [{ id: "ninfer" }] });
+    const settings = () => ({ modelsDir: dir, hiddenEngines: ["ninfer"] });
+    expect((await library({ surroundings, settings }).view()).faster).toBeUndefined();
+  });
+
   it("lists the installed models with what they need here", async () => {
     await put("Finch-4B-Q4_K_M.gguf");
     await put("mmproj-F16.gguf");

@@ -28,6 +28,8 @@ export interface LocalEngineSettings {
   useOtherAppsModels?: boolean;
   /** A `llama-server` of the user's own instead of the bundled one. */
   engineFile?: string;
+  /** Faster engines the user does not want to hear about again (`faster-engines.ts`). */
+  hiddenEngines?: string[];
   /** Per model id. */
   models?: Record<string, LocalModelChoices>;
 }

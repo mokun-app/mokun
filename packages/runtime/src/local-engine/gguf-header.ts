@@ -18,6 +18,10 @@ export interface GgufHeader {
   contextTokens?: number;
   /** Transformer layers: the most that can go on the graphics chip. */
   layers?: number;
+  /** Those of the layers that only guess ahead; a conversion may leave them out. */
+  guessLayers?: number;
+  /** Numbers per token between the layers. */
+  width?: number;
   chatTemplate?: string;
   /** Part of a mixture's experts that write one token. */
   expertShare?: number;
@@ -189,6 +193,8 @@ function headerFrom({ values }: GgufScan): GgufHeader | null {
   const name = text("general.name");
   const contextTokens = count("context_length");
   const layers = count("block_count");
+  const guessLayers = count("nextn_predict_layers");
+  const width = count("embedding_length");
   const chatTemplate = text("tokenizer.chat_template");
   const experts = count("expert_count");
   const asked = count("expert_used_count");
@@ -203,6 +209,8 @@ function headerFrom({ values }: GgufScan): GgufHeader | null {
     ...(name ? { name } : {}),
     ...(contextTokens ? { contextTokens } : {}),
     ...(layers ? { layers } : {}),
+    ...(guessLayers ? { guessLayers } : {}),
+    ...(width ? { width } : {}),
     ...(chatTemplate ? { chatTemplate } : {}),
     ...(experts && asked ? { expertShare: Math.min(1, asked / experts) } : {}),
     baseModels

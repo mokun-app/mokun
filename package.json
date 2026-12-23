@@ -85,6 +85,7 @@
     "icons:sub-agents": "node scripts/sync-sub-agent-icons.mjs",
     "bundle:update-deps": "node scripts/update-bundle-deps.mjs",
     "models-dev:snapshot": "node scripts/update-models-dev-snapshot.mjs",
+    "splash-models:update": "node scripts/update-splash-models.mjs",
     "release:swift:ci": "bash scripts/release/swift-ci.sh",
     "release:readiness:artifact": "npm run release:quality:artifact && node scripts/release/write-beta-readiness-artifact.mjs",
     "release:prepare": "npm run check && npm run lint:type-aware:ratchet && npm run deps:open-range:ratchet && npm run test:coverage:ratchet && npm run build && npm run release:manifest && npm run release:signing:check && npm run release:bundle:freshness && npm run release:quality:artifact"

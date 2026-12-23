@@ -4,10 +4,7 @@
  * runtime; engine and downloads behind it are shared by all of them.
  */
 
-import { existsSync } from "node:fs";
-import { statfs } from "node:fs/promises";
 import os from "node:os";
-import path from "node:path";
 
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import {
@@ -18,6 +15,7 @@ import {
   sensibleVersions,
   type Judgement
 } from "./choose-version.js";
+import { fasterEngineHint, thisMachine } from "./faster-engines.js";
 import { hasDownloads, type DownloadState } from "./model-downloads.js";
 import { localModelId, readGgufRepository, repoOfModelId, type GgufVersion } from "./gguf-files.js";
 import { goodPicks } from "./good-picks.js";
@@ -51,6 +49,7 @@ import { machineMemory, type MachineMemory } from "./memory-measure.js";
 import { AUTOMATIC_CONTEXT_TOKENS, totalOf } from "./memory-plan.js";
 import { otherAppsRoots, ownModelsDir } from "./model-roots.js";
 import { installedModels, type InstalledModel } from "./model-store.js";
+import { modelsFolder } from "./models-folder.js";
 import { modelTitle } from "./model-title.js";
 import { engineFileOf, modelSetup } from "./model-setup.js";
 import { readStartOptions, RefusedStartOption } from "./start-options.js";
@@ -71,6 +70,8 @@ export interface LocalLibraryDeps {
   onChange: () => void;
   engine?: LocalEngine;
   machine?: () => Promise<MachineMemory>;
+  /** Test seam: the computer that decides which other engines run here. */
+  surroundings?: typeof thisMachine;
   hub?: {
     search: typeof searchHub;
     picks: typeof goodPicks;
@@ -168,11 +169,17 @@ export class LocalLibrary {
           models: (await installedModels([root])).length
         }))
       ),
-      this.folder(settings)
+      modelsFolder(settings)
     ]);
+    const surroundings = await (this.deps.surroundings ?? thisMachine)(machine.devices);
     if (available) await this.watch();
     const rows = await inLanes(models, (model) => this.modelRow(model, settings));
     const engine = engineFileOf(settings);
+    const faster = fasterEngineHint(
+      surroundings,
+      models.map(({ repo, header }) => ({ name: modelTitle(repo), header })),
+      settings?.hiddenEngines
+    );
     const own = rows.filter(({ source }) => source === "own");
     return {
       available,
@@ -184,7 +191,8 @@ export class LocalLibrary {
       folder: { ...folder, usedBytes: own.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0) },
       ...(engine ? { engine } : {}),
       otherApps: others.filter(({ models: count }) => count > 0),
-      models: rows
+      models: rows,
+      ...(available && faster ? { faster } : {})
     };
   }
 
@@ -373,25 +381,5 @@ export class LocalLibrary {
       contextTokens: plan.contextTokens,
       memory: memoryOf(plan.need, line?.tableMiB ?? 0)
     };
-  }
-
-  private async folder(
-    settings: LocalEngineSettings | undefined
-  ): Promise<Omit<LocalLibraryView["folder"], "usedBytes">> {
-    const dir = ownModelsDir(settings);
-    const chosen = Boolean(settings?.modelsDir?.trim());
-    const connected = !chosen || existsSync(dir);
-    let existing = path.resolve(dir);
-    while (!existsSync(existing) && path.dirname(existing) !== existing) {
-      existing = path.dirname(existing);
-    }
-    let freeBytes = 0;
-    try {
-      const { bavail, bsize } = await statfs(existing);
-      freeBytes = connected ? bavail * bsize : 0;
-    } catch (error) {
-      noteSuppressedError("local-library.folder", error, "best-effort");
-    }
-    return { path: dir, chosen, connected, freeBytes };
   }
 }
