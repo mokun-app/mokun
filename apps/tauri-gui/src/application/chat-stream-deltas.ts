@@ -158,6 +158,28 @@ export function applyWireMessagesDelta(
   return next;
 }
 
+/**
+ * The transcript after a full frame of the chat already shown (Swift
+ * `AgentStateMerge.messagesApplyingFrame`). The frame carries only the newest
+ * window and is authoritative from its first row on; older local rows (loaded
+ * pages, accumulated deltas) stay when they reach into that window. A frame
+ * without rows keeps them while it says older ones exist.
+ */
+export function applyWireFrameMessages(
+  local: WireMessage[],
+  incoming: WireMessage[],
+  olderAvailable: boolean
+): WireMessage[] {
+  const first = incoming[0];
+  if (!first) return olderAvailable ? local : incoming;
+  const windowStart = incoming.reduce((min, row) => Math.min(min, row.order), first.order);
+  const incomingIds = new Set(incoming.map((row) => row.id));
+  const reaches = local.some((row) => row.order >= windowStart || incomingIds.has(row.id));
+  if (!reaches) return incoming;
+  const older = local.filter((row) => row.order < windowStart && !incomingIds.has(row.id));
+  return older.length > 0 ? [...older, ...incoming] : incoming;
+}
+
 /** Mirrors runtime `applyLiveTurnDelta`: a new `turnId` starts from an empty base. */
 export function applyWireLiveTurnDelta(
   current: WireLiveTurn | null,

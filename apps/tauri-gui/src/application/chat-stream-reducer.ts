@@ -49,6 +49,7 @@ import {
   type ToolDiagnosticsView
 } from "../domain/composer-tool-surface.js";
 import {
+  applyWireFrameMessages,
   applyWireLiveTurnDelta,
   applyWireMessagesDelta,
   hasWireId,
@@ -176,6 +177,8 @@ function patchScalars(current: Scalars, patch: Record<string, unknown>): Scalars
 export interface ChatStreamState {
   connectionId: string | null;
   runtimeInstanceId: string | null;
+  /** The chat `messages` belong to, from the latest full snapshot. */
+  sessionId: string | null;
   lastDeliveryIndex: number;
   messages: WireMessage[];
   liveTurn: WireLiveTurn | null;
@@ -221,6 +224,7 @@ export interface ChatStreamState {
 export const INITIAL_CHAT_STREAM_STATE: ChatStreamState = {
   connectionId: null,
   runtimeInstanceId: null,
+  sessionId: null,
   lastDeliveryIndex: -1,
   messages: [],
   liveTurn: null,
@@ -280,6 +284,7 @@ interface SnapshotRead {
   workingFolder: string | null;
   memoryEnabled: boolean;
   runtimeInstanceId: string;
+  sessionId: string | null;
 }
 
 function readRevision(value: unknown): number | null {
@@ -329,7 +334,8 @@ function readSnapshot(data: unknown): SnapshotRead | null {
     toolDiagnostics: readToolDiagnostics(data.toolDiagnostics),
     workingFolder: typeof data.workingFolder === "string" ? data.workingFolder : null,
     memoryEnabled: data.memoryEnabled !== false,
-    runtimeInstanceId: data.runtimeInstanceId
+    runtimeInstanceId: data.runtimeInstanceId,
+    sessionId: typeof data.sessionId === "string" && data.sessionId ? data.sessionId : null
   };
 }
 
@@ -373,12 +379,26 @@ function invalidate(state: ChatStreamState, index: number, reason: string): Chat
   };
 }
 
-function applySnapshot(event: RuntimeStreamEvent, snapshot: SnapshotRead): ChatStreamState {
+/** A full frame replaces the whole state, except transcript rows older than its window. */
+function applySnapshot(
+  state: ChatStreamState,
+  event: RuntimeStreamEvent,
+  snapshot: SnapshotRead
+): ChatStreamState {
+  const sameChat = snapshot.sessionId !== null && snapshot.sessionId === state.sessionId;
+  const olderAvailable = snapshot.transcriptOlderAvailable ?? false;
+  const messages = sameChat
+    ? applyWireFrameMessages(state.messages, snapshot.messages, olderAvailable)
+    : snapshot.messages;
+  // Older pages already loaded to the start stay loaded; the window's flag would re-arm them.
+  const exhausted =
+    sameChat && !state.transcriptOlderAvailable && messages.length > snapshot.messages.length;
   return {
     connectionId: event.connectionId,
     runtimeInstanceId: snapshot.runtimeInstanceId,
+    sessionId: snapshot.sessionId,
     lastDeliveryIndex: event.deliveryIndex,
-    messages: snapshot.messages,
+    messages,
     liveTurn: snapshot.liveTurn,
     streamingText: snapshot.streamingText,
     streamingReasoning: snapshot.streamingReasoning,
@@ -393,7 +413,7 @@ function applySnapshot(event: RuntimeStreamEvent, snapshot: SnapshotRead): ChatS
     localEngine: snapshot.localEngine,
     unavailableModels: snapshot.unavailableModels,
     modelChoices: snapshot.modelChoices,
-    transcriptOlderAvailable: snapshot.transcriptOlderAvailable ?? false,
+    transcriptOlderAvailable: olderAvailable && !exhausted,
     sessionChatMcpServers: snapshot.sessionChatMcpServers,
     toolDiagnostics: snapshot.toolDiagnostics,
     workingFolder: snapshot.workingFolder,
@@ -439,7 +459,7 @@ export function applyStreamEvent(
     if (snapshot === null) {
       return invalidate(state, state.lastDeliveryIndex, "malformed-snapshot");
     }
-    return applySnapshot(event, snapshot);
+    return applySnapshot(state, event, snapshot);
   }
 
   // Stale duplicates (retried bridge delivery) apply at most once.
@@ -462,7 +482,7 @@ export function applyStreamEvent(
     if (snapshot === null) {
       return invalidate(state, event.deliveryIndex, "malformed-snapshot");
     }
-    return applySnapshot(event, snapshot);
+    return applySnapshot(state, event, snapshot);
   }
 
   // While invalidated, ignore everything until a fresh snapshot arrives.
@@ -472,7 +492,7 @@ export function applyStreamEvent(
     if (snapshot === null) {
       return invalidate(state, event.deliveryIndex, "malformed-snapshot");
     }
-    return applySnapshot(event, snapshot);
+    return applySnapshot(state, event, snapshot);
   }
 
   // Index gap: a frame was lost between bridge and reducer. Never apply later
@@ -487,7 +507,7 @@ export function applyStreamEvent(
       if (snapshot === null) {
         return invalidate(state, event.deliveryIndex, "malformed-snapshot");
       }
-      return applySnapshot(event, snapshot);
+      return applySnapshot(state, event, snapshot);
     }
     case "statePatch": {
       if (!isRecord(event.data)) {

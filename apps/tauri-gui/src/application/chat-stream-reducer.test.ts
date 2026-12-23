@@ -593,3 +593,33 @@ describe("applyStreamEvent", () => {
     expect(recovered.messages.map((m) => m.id)).toEqual(["r1"]);
   });
 });
+
+describe("full frames of the chat already shown", () => {
+  const rows = (from: number, to: number) =>
+    Array.from({ length: to - from + 1 }, (_, index) => msg(`m${from + index}`, from + index));
+  const frame = (index: number, sessionId: string, messages: WireMessage[], older: boolean) =>
+    evt(index, "state", snapshot({ sessionId, messages, transcriptOlderAvailable: older }));
+  const loaded = (): ChatStreamState => {
+    const state = applyStreamEvent(INITIAL_CHAT_STREAM_STATE, frame(0, "a", rows(5, 8), true));
+    return { ...state, messages: rows(1, 8), transcriptOlderAvailable: false };
+  };
+
+  it("keeps the older rows the frame's window leaves out", () => {
+    const next = applyStreamEvent(loaded(), frame(1, "a", rows(6, 9), true));
+    expect(next.messages.map((m) => m.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(next.transcriptOlderAvailable).toBe(false);
+  });
+
+  it("does not bring back rows deleted inside the window", () => {
+    const next = applyStreamEvent(loaded(), frame(1, "a", rows(5, 6), true));
+    expect(next.messages.map((m) => m.order)).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+
+  it("drops rows that no longer reach the window, and another chat's rows", () => {
+    const gap = applyStreamEvent(loaded(), frame(1, "a", rows(20, 22), true));
+    expect(gap.messages.map((m) => m.order)).toEqual([20, 21, 22]);
+    expect(gap.transcriptOlderAvailable).toBe(true);
+    const other = applyStreamEvent(loaded(), frame(1, "b", rows(6, 7), false));
+    expect(other.messages.map((m) => m.order)).toEqual([6, 7]);
+  });
+});
