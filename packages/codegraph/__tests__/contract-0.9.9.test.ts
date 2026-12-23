@@ -2,7 +2,8 @@
  * What Mokun depends on stays what CodeGraph 0.9.9 delivered: the MCP tool list and input
  * schemas, the codegraph_explore answers on a fixture repo, and the SQLite columns the
  * runtime's repo-context map reads. `fixtures/contract-0.9.9.json` was recorded from the
- * released 0.9.9 package on `fixtures/contract-repo`.
+ * released 0.9.9 package on `fixtures/contract-repo`; a deliberate departure is stated here
+ * in the test, the recording stays as it was.
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { spawn, spawnSync } from 'child_process';
@@ -14,6 +15,14 @@ import * as path from 'path';
 const BIN = path.resolve(__dirname, '../dist/bin/codegraph.js');
 const FIXTURES = path.resolve(__dirname, 'fixtures');
 const golden = JSON.parse(fs.readFileSync(path.join(FIXTURES, 'contract-0.9.9.json'), 'utf8'));
+
+// 0.9.9 ends the explore description with the project's call budget and file count. A host
+// pins the declared text, so it is left out here and everything else must match exactly.
+const PER_PROJECT_SENTENCE = ' Budget: make at most 1 calls for this project (4 files indexed).';
+const declaredTools = golden.tools.map((tool: { description: string }) => ({
+  ...tool,
+  description: tool.description.replace(PER_PROJECT_SENTENCE, ''),
+}));
 
 let root: string;
 let session: Awaited<ReturnType<typeof startSession>>;
@@ -72,7 +81,7 @@ afterAll(() => {
 describe('MCP contract', () => {
   it('lists the same tools with the same input schemas', async () => {
     const listed = await session.rpc('tools/list', {});
-    expect(listed.result.tools).toEqual(golden.tools);
+    expect(listed.result.tools).toEqual(declaredTools);
   });
 
   it('keeps the server name and instructions size', () => {

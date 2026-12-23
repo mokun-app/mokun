@@ -557,8 +557,8 @@ export const tools: ToolDefinition[] = [
 /**
  * Allowlist-filtered tool definitions WITHOUT an engine — the static surface the
  * proxy answers `tools/list` with before any project is open. Mirrors
- * `ToolHandler.getTools()` in the no-CodeGraph case (the dynamic per-repo budget
- * note in a description only adds once `cg` is loaded; the schemas are static).
+ * `ToolHandler.getTools()` in the no-CodeGraph case (the definitions are static;
+ * a loaded project only narrows the list on a small repo).
  */
 export function getStaticTools(): ToolDefinition[] {
   const raw = process.env.CODEGRAPH_MCP_TOOLS;
@@ -652,10 +652,11 @@ export class ToolHandler {
   }
 
   /**
-   * Get tool definitions with dynamic descriptions based on project size.
-   * The codegraph_explore tool description includes a budget recommendation
-   * scaled to the number of indexed files. Honors the CODEGRAPH_MCP_TOOLS
-   * allowlist so a trimmed surface is reflected in ListTools.
+   * Get the tool definitions for ListTools. A declaration never carries the
+   * project's file count or call budget: hosts pin a hash of it, so text that
+   * moves with the index asks the user again on every added file. The explore
+   * result prints both. Honors the CODEGRAPH_MCP_TOOLS allowlist so a trimmed
+   * surface is reflected in ListTools.
    */
   getTools(): ToolDefinition[] {
     const allow = this.toolAllowlist();
@@ -666,7 +667,6 @@ export class ToolHandler {
 
     try {
       const stats = this.cg.getStats();
-      const budget = getExploreBudget(stats.fileCount);
 
       // Tiny-repo tool gating: on projects under TINY_REPO_FILE_THRESHOLD
       // files, only expose the 5 core tools (search, context, node,
@@ -700,15 +700,7 @@ export class ToolHandler {
         visible = visible.filter(t => TINY_REPO_CORE_TOOLS.has(t.name));
       }
 
-      return visible.map(tool => {
-        if (tool.name === 'codegraph_explore') {
-          return {
-            ...tool,
-            description: `${tool.description} Budget: make at most ${budget} calls for this project (${stats.fileCount.toLocaleString()} files indexed).`,
-          };
-        }
-        return tool;
-      });
+      return visible;
     } catch {
       return visible;
     }
