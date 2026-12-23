@@ -76,5 +76,6 @@ export const MUSIC = {
     from: 5.95,
     key: [2, "minor"]
   },
-  train: { title: "Aces High", file: "aces-high", bpm: 102, from: 68.247, key: [9, "minor"] }
+  train: { title: "Aces High", file: "aces-high", bpm: 102, from: 68.247, key: [9, "minor"] },
+  security: { title: "Long Stroll", file: "long-stroll", bpm: 98, from: 135.338, key: [9, "minor"] }
 };

@@ -28,7 +28,7 @@ for (const id of wanted.length > 0 ? wanted : ORDER) {
 }
 
 // What a channel page on a phone makes of them: small, and cut to 4:5 in the lower row.
-const sheet = await browser.newPage({ viewport: { width: 2510, height: 620 } });
+const sheet = await browser.newPage({ viewport: { width: 2690, height: 620 } });
 const row = (h) =>
   `<div style="display:flex;gap:10px;margin:10px">${ORDER.map((id) => `<img src="data:image/png;base64,${readFileSync(file(id)).toString("base64")}" style="width:168px;height:${h}px;object-fit:cover;border-radius:10px">`).join("")}</div>`;
 await sheet.setContent(`<body style="margin:0;background:#fff">${row(299)}${row(210)}`);

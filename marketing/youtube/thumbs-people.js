@@ -1,5 +1,7 @@
-// The thumbnails that show Mokun around people: on the phone, on a trip, on a train.
+// The thumbnails that show Mokun around people: on the phone, on a trip, on a train, and
+// between a stranger's small print and your passwords.
 import { C, ground, put } from "./kit/kit.js";
+import { bill, lens, stamp } from "./kit/guard.js";
 import { answer, cat, handset, said, step } from "./kit/phone.js";
 import { trainWindow } from "./kit/train-window.js";
 import { FACTS, folder, grandma, note } from "./shorts/memory.js";
@@ -53,5 +55,13 @@ export const PEOPLE = {
       `${tick(90)}12 tests pass`
     );
     mokun(880, 1625, 4, { print: C.apricot, steam: 0 });
+  },
+  security() {
+    ground(stage, "ink");
+    title(["Hidden orders", "*for your AI.*"], 152, true);
+    put(bill(stage, 800, C.apricot), { x: 90, y: 780, r: -3 });
+    put(lens(stage, 268, C.apricot), { x: 610, y: 1180 });
+    put(stamp(stage, "BLOCKED", 600, 108), { x: 400, y: 1520, r: -7 });
+    mokun(890, 1625, 3.7, { print: C.apricot, steam: 0, heart: 0 });
   }
 };

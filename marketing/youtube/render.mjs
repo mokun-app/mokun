@@ -32,7 +32,8 @@ const COVER = {
   code: 2,
   phone: 2.6,
   memory: 2,
-  train: 2
+  train: 2,
+  security: 2
 };
 const SAFE = { left: 48, top: 288, right: 888, bottom: 1248 };
 
