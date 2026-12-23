@@ -10,6 +10,8 @@ final class HostStore: ObservableObject {
 
     private let defaultsKey = "companionHosts"
     private let selectedKey = "companionSelectedHost"
+    /// Told the Mac being removed and its token, while the phone still holds it.
+    var signOut: (CompanionHost, String) -> Void = { HostSignOut.send(to: $0, token: $1) }
 
     /// The Mac the tabs show: the chosen one, else the only one saved. nil sends the app to the Mac list.
     var selectedHost: CompanionHost? {
@@ -70,6 +72,7 @@ final class HostStore: ObservableObject {
     }
 
     func remove(_ host: CompanionHost) {
+        signOut(host, token(for: host))
         hosts.removeAll { $0.id == host.id }
         if selectedHostId == host.id {
             selectedHostId = nil

@@ -13,6 +13,11 @@ struct CompanionRootView: View {
                 NavigationStack { HostListView() }
             }
         }
+        // The Mac on screen was removed: its socket and token go with it. Moving to another Mac is
+        // `ensureConnected`'s job.
+        .onChange(of: hostStore.selectedHost?.id) { _, id in
+            if id == nil { api.disconnect() }
+        }
         .sheet(item: $api.pendingPairing) { pending in
             AddHostView(link: pending.link)
         }

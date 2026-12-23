@@ -22,6 +22,43 @@ final class CompanionCacheAndHostStoreTests: XCTestCase {
         XCTAssertFalse(ChatCache.loadMessages(for: "chat-b").isEmpty)
     }
 
+    @MainActor
+    func testRemovingAMacSignsThisPhoneOutWithItsToken() throws {
+        let scope = try OfflineTestScope()
+        defer { scope.end() }
+        let store = HostStore()
+        var signedOut: [String] = []
+        store.signOut = { host, token in signedOut.append("\(host.name)|\(token)") }
+        XCTAssertTrue(store.add(
+            name: "Workshop", baseURL: "https://workshop.example.test:8790", fingerprint: "ab", token: "test-token"))
+        let host = try XCTUnwrap(store.selectedHost)
+        store.remove(host)
+        XCTAssertEqual(signedOut, ["Workshop|test-token"])
+    }
+
+    func testTheSignOutRequestNamesOnlyTheTokensOwnDevice() throws {
+        let request = try XCTUnwrap(HostSignOut.request(origin: "https://workshop.example.test:8790", token: "test-token"))
+        XCTAssertEqual(request.url?.absoluteString, "https://workshop.example.test:8790/api/action")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Mokun-Token"), "test-token")
+        let body = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: try XCTUnwrap(request.httpBody)) as? [String: Any])
+        XCTAssertEqual(body["method"] as? String, "revokeOwnDevice")
+        XCTAssertEqual((body["params"] as? [String: Any])?.count, 0)
+    }
+
+    @MainActor
+    func testDisconnectingForgetsWhatBelongedToThatMac() {
+        let api = CompanionAPI()
+        api.sessions = [SessionSummary.agentRun(id: "s1", title: "Garden plan")]
+        api.lastSyncedAt = Date()
+        let epoch = api.hostEpoch
+        api.disconnect()
+        XCTAssertTrue(api.sessions.isEmpty)
+        XCTAssertNil(api.lastSyncedAt)
+        XCTAssertNil(api.baseURL)
+        XCTAssertEqual(api.hostEpoch, epoch + 1, "a reply still under way is for a Mac that was left")
+    }
+
     func testOneUnreadableHostDoesNotDropTheList() throws {
         let good = CompanionHost(name: "Studio", baseURL: "https://studio.example.test:8790", fingerprint: "ab")
         let goodJSON = String(decoding: try JSONEncoder().encode(good), as: UTF8.self)
