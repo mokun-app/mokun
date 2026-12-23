@@ -34,6 +34,16 @@ const WORD = /\d+(?:\.\d*)?(?:E[+-]?\d+)?|([\p{L}_\\][\p{L}\p{N}_.\\?]*)(\s*\()?
 /** Stands in for a reference already read. */
 const READ = "\u0001";
 
+/** A relative reference in a defined name moves with the cell that uses the name. */
+function isAbsolute(formula: string): boolean {
+  let absolute = true;
+  mapReferences(formula, ({ ref }) => {
+    absolute &&= ref.split(":").every((end) => /^(?:\$[A-Z]+)?(?:\$\d+)?$/i.test(end));
+    return ref;
+  });
+  return absolute;
+}
+
 /** Widen every rectangle to the largest height and width among them. */
 function stretched(rects: CellRect[]): CellRect[] {
   const height = Math.max(0, ...rects.map((r) => r.r2 - r.r1));
@@ -73,7 +83,10 @@ export function formulaInputs(
     }
     if (upper === "TRUE" || upper === "FALSE") continue;
     const target = seen.has(upper) ? undefined : scope.definedName(word, host);
-    const named = target && formulaInputs(target, host, scope, new Set([...seen, upper]));
+    const named =
+      target && isAbsolute(target)
+        ? formulaInputs(target, host, scope, new Set([...seen, upper]))
+        : null;
     if (!named) return null;
     rects.push(...named);
   }
