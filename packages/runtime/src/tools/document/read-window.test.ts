@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { DocumentArtifact, DocumentUnit } from "./types.js";
 import { readDocumentWindow } from "./read-window.js";
+import { parseDocumentRef, type RefAnchor } from "./ref.js";
 import { runWithToolContextBudget } from "../tool-call-context.js";
 
 function unit(index: number, text: string): DocumentUnit {
@@ -51,6 +52,53 @@ describe("readDocumentWindow budget", () => {
     expect(shown.length).toBeGreaterThan(0);
     expect(shown.split(family).join("")).toBe("");
     expect(shown.length / family.length).toBeLessThanOrEqual(20);
+  });
+});
+
+/** Read by following every continuation ref until a window has none. */
+function followChain(doc: DocumentArtifact, maxChars: number): string {
+  let anchor: RefAnchor | null = null;
+  let seen = "";
+  for (let reads = 0; reads < 30; reads++) {
+    const text = readDocumentWindow(doc, { file: "memo.docx", anchor, maxChars });
+    seen += text;
+    const next = /\[more: workspace_read \{"ref":"([^"]+)"\}\]/.exec(text)?.[1];
+    if (!next) return seen;
+    anchor = parseDocumentRef(next).anchor;
+  }
+  return seen;
+}
+
+describe("readDocumentWindow continuation chain", () => {
+  const marks = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf"];
+
+  it("reaches every page of a long document", () => {
+    const pages = marks.map((mark, i): DocumentUnit => {
+      return { kind: "page", index: i + 1, ref: `p=${i + 1}`, text: `${mark} ${"x".repeat(90)}` };
+    });
+    const seen = followChain(artifact(pages), 260);
+    for (const mark of marks) expect(seen).toContain(mark);
+  });
+
+  it("goes on from one sheet to the next", () => {
+    const sheets = marks.slice(0, 3).map((mark, i): DocumentUnit => {
+      const name = `Blatt${i + 1}`;
+      const rows = [1, 2, 3].map((row) => ({
+        row,
+        ref: `${name}!A${row}`,
+        cells: [`${mark}-${row} ${"y".repeat(60)}`]
+      }));
+      return {
+        kind: "sheet",
+        index: i + 1,
+        title: name,
+        ref: `${name}!A1:A3`,
+        text: rows.map((r) => r.cells[0]).join("\n"),
+        tables: [{ index: i + 1, sheet: name, range: "A1:A3", columns: ["A"], rows }]
+      };
+    });
+    const seen = followChain(artifact(sheets), 200);
+    for (const mark of marks.slice(0, 3)) expect(seen).toContain(`${mark}-3`);
   });
 });
 

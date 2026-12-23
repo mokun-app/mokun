@@ -132,6 +132,55 @@ function readSheetWindow(
   return window;
 }
 
+/**
+ * The ref that goes on with `rest`, the selected units a window did not show.
+ * A run of numbered units is named as one range, so each read fills its window
+ * and announces what is left of the run.
+ */
+function restRef(artifact: DocumentArtifact, rest: DocumentUnit[]): string | undefined {
+  const kind = numberedUnitKind(artifact);
+  const end = rest.findIndex((unit) => unit.kind !== kind);
+  const run = end < 0 ? rest : rest.slice(0, end);
+  if (run.length > 1) {
+    const from = run[0]!.index;
+    const to = run[run.length - 1]!.index;
+    const named = artifact.units.filter((u) => u.kind === kind && u.index >= from && u.index <= to);
+    if (named.length === run.length) return formatRefAnchor({ kind: "page", from, to });
+  }
+  return rest[0]?.ref;
+}
+
+/**
+ * Where the document goes on after `last` when no range reaches there: the next
+ * sheet, or a unit of another kind.
+ */
+function followingRef(artifact: DocumentArtifact, last: DocumentUnit): string | undefined {
+  const following = artifact.units
+    .slice(artifact.units.indexOf(last) + 1)
+    .find((unit) => unit.kind !== "sheet" || unit.tables?.length);
+  if (!following || (following.kind === last.kind && following.kind !== "sheet")) return undefined;
+  return following.ref;
+}
+
+/** A range read that reached the end of its sheet goes on with what follows the sheet. */
+function sheetRangeWindow(
+  artifact: DocumentArtifact,
+  request: DocumentWindowRequest,
+  anchor: Extract<RefAnchor, { kind: "range" }>
+): DocumentWindow {
+  const window = readSheetWindow(artifact, request, anchor);
+  if (window.next) return window;
+  const unit = artifact.units.find(
+    (u) =>
+      u.kind === "sheet" && u.tables?.length && (!anchor.sheet || sheetNameMatches(u, anchor.sheet))
+  );
+  const lastRow = unit?.tables?.[0]?.rows.at(-1)?.row;
+  const bounds = parseRangeBounds(anchor.range);
+  if (!unit || !bounds || (lastRow !== undefined && bounds.lastRow < lastRow)) return window;
+  const ref = followingRef(artifact, unit);
+  return ref ? { ...window, next: `${request.file}#${ref}` } : window;
+}
+
 function unitsWindow(
   artifact: DocumentArtifact,
   request: DocumentWindowRequest,
@@ -141,13 +190,13 @@ function unitsWindow(
   const maxChars = request.maxChars ?? scaleToolBudget(DOCUMENT_WINDOW_CHARS);
   const parts: string[] = [];
   let used = 0;
-  let next: DocumentUnit | undefined;
+  let rest: DocumentUnit[] = [];
   for (let i = 0; i < units.length; i++) {
     const unit = units[i]!;
     const block = formatDocumentUnit(unit);
     const cost = latinEquivalentLength(block);
     if (used > 0 && used + cost > maxChars) {
-      next = unit;
+      rest = units.slice(i);
       break;
     }
     if (cost > maxChars && unit.kind === "sheet" && unit.tables?.[0]) {
@@ -176,9 +225,15 @@ function unitsWindow(
     parts.push(block);
     used += cost;
   }
+  const last = units[units.length - 1];
+  const ref = rest.length
+    ? restRef(artifact, rest)
+    : request.anchor && last
+      ? followingRef(artifact, last)
+      : undefined;
   return {
     text: [header(artifact, request.file, what), ...parts].join("\n\n"),
-    ...(next?.ref ? { next: `${request.file}#${next.ref}` } : {})
+    ...(ref ? { next: `${request.file}#${ref}` } : {})
   };
 }
 
@@ -265,7 +320,7 @@ export function readDocumentWindow(
   if (anchor) {
     switch (anchor.kind) {
       case "range":
-        return continuation(readSheetWindow(artifact, request, anchor));
+        return continuation(sheetRangeWindow(artifact, request, anchor));
       case "page":
       case "slide":
       case "section": {
