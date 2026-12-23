@@ -533,4 +533,54 @@ describe("McpServerManager", () => {
       manager.removeServer("palette");
     });
   });
+
+  it("never writes over a config file that does not parse", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const broken = '{ "servers": [ { "name": "notes", "command": "node" }, ] }';
+      const globalFile = path.join(configDir, "mcp.json");
+      const projectFile = path.join(workspaceRoot, ".mokun", "mcp.json");
+      for (const file of [globalFile, projectFile]) {
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, broken);
+      }
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      const added = JSON.stringify({ name: "weather", command: "node" });
+
+      expect(() => manager.addGlobalServer(added)).toThrow(/was not changed/);
+      expect(() => manager.addProjectServer(added)).toThrow(/was not changed/);
+      expect(fs.readFileSync(globalFile, "utf-8")).toBe(broken);
+      expect(fs.readFileSync(projectFile, "utf-8")).toBe(broken);
+    });
+  });
+
+  it("adds to a blank config file, and switches an app server beside a broken project file", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      fs.mkdirSync(configDir, { recursive: true });
+      fs.writeFileSync(path.join(configDir, "mcp.json"), "{}\n");
+      fs.mkdirSync(path.join(workspaceRoot, ".mokun"), { recursive: true });
+      fs.writeFileSync(path.join(workspaceRoot, ".mokun", "mcp.json"), "{ nope");
+      const manager = new McpServerManager(configDir, workspaceRoot);
+
+      manager.addGlobalServer(JSON.stringify({ name: "weather", command: "node" }));
+      manager.toggleServer("weather", false);
+
+      expect(manager.listServers().find((entry) => entry.name === "weather")?.enabled).toBe(false);
+    });
+  });
+
+  it("drops stored env when an edit hands a runner another package", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      const env = { NOTES_TOKEN: "${secret:notes.token.abc123}" };
+      const entry = (args: string[]) => ({ name: "notes", command: "npx", args });
+      manager.addGlobalServer(
+        JSON.stringify({ ...entry(["-y", "@example/notes-mcp@1.0.0", "/srv/a"]), env })
+      );
+      const edit = (args: string[]) =>
+        manager.updateServer("notes", JSON.stringify(entry(args)), "global").server.env;
+
+      expect(edit(["-y", "@example/notes-mcp@1.1.0", "/srv/b"])).toEqual(env);
+      expect(edit(["-y", "@example/other-mcp", "/srv/b"])).toBeUndefined();
+    });
+  });
 });

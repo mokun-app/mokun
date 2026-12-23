@@ -94,14 +94,26 @@ function editedServerObject(serverJson: string): Record<string, unknown> | undef
 }
 
 /**
+ * The first argument that is not an option, without a version pin: the package
+ * or script a runner (`npx`, `uvx`, `node`) is told to run.
+ */
+function ranProgram(args: readonly string[]): string | undefined {
+  const word = args.find((arg) => !arg.startsWith("-"));
+  const pin = word ? word.search(/(?<=.)(?:@[^/\\]*$|==)/) : -1;
+  return pin > 0 ? word?.slice(0, pin) : word;
+}
+
+/**
  * Stored secrets (headers, env, OAuth) belong to the address or program they
  * were written for: an edit that points at another one starts without them.
+ * An edit that leaves `args` out keeps the stored ones.
  */
 function pointsElsewhere(updated: McpServerConfigLocal, existing: McpServerConfigLocal): boolean {
   return (
     updated.transport !== existing.transport ||
     updated.url !== existing.url ||
-    updated.command !== existing.command
+    updated.command !== existing.command ||
+    (updated.args !== undefined && ranProgram(updated.args) !== ranProgram(existing.args ?? []))
   );
 }
 
@@ -430,8 +442,9 @@ export class McpServerManager {
    * by hand — bundled servers are not removable from the product surface.
    */
   private ensureBundledServersSeeded(): void {
-    // A file that exists but does not parse is someone's edit in progress: seeding would overwrite it.
-    if (isUnreadableMcpConfigFile(path.join(this.configDir, "mcp.json"))) return;
+    // A file that exists but does not parse is someone's edit in progress: seeding leaves it alone.
+    const file = this.configPath("global");
+    if (fs.existsSync(file) && !readStoredMcpConfig(fs.readFileSync(file, "utf-8"))) return;
     const removed = this.readBundledRemoved();
     this.mutate("global", (cfg) => {
       let seeded = false;
@@ -517,16 +530,24 @@ export class McpServerManager {
    * global file, and none may write back an older copy over another's change.
    * `change` edits the config in place (a change that throws writes nothing)
    * and may answer `false` for "nothing to do"; the file is written only when
-   * its content changed. Returns what `change` answered.
+   * its content changed. A file that does not parse reads as empty and is never
+   * written over. Returns what `change` answered.
    */
   private mutate(scope: "global" | "project", change: (cfg: McpConfig) => boolean | void): boolean {
     let outcome: boolean | undefined;
+    const configPath = this.configPath(scope);
     updateFileAtomic(
-      this.configPath(scope),
+      configPath,
       (current) => {
-        const cfg = parseMcpConfigText(current);
+        const stored = readStoredMcpConfig(current);
+        const cfg = stored ?? emptyMcpConfig();
         outcome = change(cfg) !== false;
         if (!outcome) return undefined;
+        if (!stored) {
+          throw new Error(
+            `${configPath} cannot be read as an MCP config, so it was not changed. Fix or remove the file, then try again.`
+          );
+        }
         const next = JSON.stringify(cfg, null, 2);
         return current === undefined && cfg.servers.length === 0 ? undefined : next;
       },
@@ -573,33 +594,27 @@ function keepStoredClientSecret(
   return { ...next, clientSecret: stored.clientSecret };
 }
 
+const emptyMcpConfig = (): McpConfig => ({ schemaVersion: "1.0.0", servers: [] });
+
 /**
  * A stored `mcp.json`, read through the runtime's one normalizer: a
  * hand-written `mcpServers` file lists like a Mokun one (and is rewritten in
- * Mokun's shape on the next edit). Unreadable or unknown → empty.
+ * Mokun's shape on the next edit). No file, a blank one and `{}` are empty;
+ * undefined = it holds something this cannot read.
  */
-function isUnreadableMcpConfigFile(configPath: string): boolean {
-  if (!fs.existsSync(configPath)) return false;
+function readStoredMcpConfig(text: string | undefined): McpConfig | undefined {
+  if (text === undefined || text.trim() === "") return emptyMcpConfig();
   try {
-    return readMcpConfigDocument(JSON.parse(fs.readFileSync(configPath, "utf-8"))) === undefined;
+    const parsed: unknown = JSON.parse(text);
+    if (isRecord(parsed) && Object.keys(parsed).length === 0) return emptyMcpConfig();
+    return readMcpConfigDocument(parsed);
   } catch (error) {
-    noteSuppressedError("mcp-server-manager.isUnreadableMcpConfigFile", error, "probe");
-    return true;
-  }
-}
-
-function parseMcpConfigText(text: string | undefined): McpConfig {
-  const empty: McpConfig = { schemaVersion: "1.0.0", servers: [] };
-  if (text === undefined) return empty;
-  try {
-    return (readMcpConfigDocument(JSON.parse(text)) as McpConfig | undefined) ?? empty;
-  } catch (error) {
-    noteSuppressedError("mcp-server-manager.parseMcpConfigText", error, "probe");
-    return empty;
+    noteSuppressedError("mcp-server-manager.readStoredMcpConfig", error, "probe");
+    return undefined;
   }
 }
 
 function readMcpConfigFile(configPath: string): McpConfig {
-  if (!fs.existsSync(configPath)) return parseMcpConfigText(undefined);
-  return parseMcpConfigText(fs.readFileSync(configPath, "utf-8"));
+  const text = fs.existsSync(configPath) ? fs.readFileSync(configPath, "utf-8") : undefined;
+  return readStoredMcpConfig(text) ?? emptyMcpConfig();
 }
