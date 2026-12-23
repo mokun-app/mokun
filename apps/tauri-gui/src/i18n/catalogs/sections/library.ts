@@ -29,6 +29,7 @@ const en = {
   filterAllTypes: "All types",
   kindGroup: "Filter files",
   projectGroup: "Filter by project",
+  showAllProjects: "Show all projects",
   kindChip: {
     kept: "In project",
     inContext: "In context",
@@ -134,6 +135,7 @@ export const library: SectionCatalogs<typeof en> = {
     filterAllTypes: "Alle Typen",
     kindGroup: "Dateien filtern",
     projectGroup: "Nach Projekt filtern",
+    showAllProjects: "Alle Projekte zeigen",
     kindChip: {
       kept: "Im Projekt",
       inContext: "Im Kontext",
@@ -239,6 +241,7 @@ export const library: SectionCatalogs<typeof en> = {
     filterAllTypes: "Todos los tipos",
     kindGroup: "Filtrar archivos",
     projectGroup: "Filtrar por proyecto",
+    showAllProjects: "Mostrar todos los proyectos",
     kindChip: {
       kept: "En el proyecto",
       inContext: "En el contexto",
@@ -347,6 +350,7 @@ export const library: SectionCatalogs<typeof en> = {
     filterAllTypes: "Tous les types",
     kindGroup: "Filtrer les fichiers",
     projectGroup: "Filtrer par projet",
+    showAllProjects: "Afficher tous les projets",
     kindChip: {
       kept: "Dans le projet",
       inContext: "Dans le contexte",
@@ -453,6 +457,7 @@ export const library: SectionCatalogs<typeof en> = {
     filterAllTypes: "所有类型",
     kindGroup: "筛选文件",
     projectGroup: "按项目筛选",
+    showAllProjects: "显示所有项目",
     kindChip: {
       kept: "在项目中",
       inContext: "在上下文中",
@@ -551,6 +556,7 @@ export const library: SectionCatalogs<typeof en> = {
     filterAllTypes: "すべての種類",
     kindGroup: "ファイルを絞り込む",
     projectGroup: "プロジェクトで絞り込む",
+    showAllProjects: "すべてのプロジェクトを表示",
     kindChip: {
       kept: "プロジェクト内",
       inContext: "コンテキスト内",

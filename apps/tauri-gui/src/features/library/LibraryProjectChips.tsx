@@ -5,10 +5,9 @@
  */
 
 import type { JSX } from "react";
-import { formatLocale } from "../../domain/ui-locale.js";
 import { SHARED_CHAT_ICON_ID } from "../../domain/project-appearance.js";
 import { uiText } from "../../i18n/ui-text.js";
-import { Chip } from "../../ui/primitives/Chip.js";
+import { FilterChip } from "../../ui/primitives/FilterChip.js";
 import { tileSizes, type ThemeMode } from "../../ui/theme/tokens.js";
 import { ProjectBadge } from "../projects/ProjectBadge.js";
 import type { LibraryProjectChip, LibraryProjectFilter } from "./library-projects.js";
@@ -30,24 +29,24 @@ export function LibraryProjectChips(props: {
     >
       {chips.map((chip) => {
         const look = filter.appearance.get(chip.id);
-        const selected = chip.id === filter.selected;
         return (
-          <Chip
+          <FilterChip
             key={chip.id}
             mode={mode}
-            radio
-            size="compact"
-            selected={selected}
-            onClick={() => filter.onSelect(selected ? null : chip.id)}
-          >
-            <ProjectBadge
-              mode={mode}
-              iconId={props.sharedProjectIds?.has(chip.id) ? SHARED_CHAT_ICON_ID : look?.icon}
-              colorId={look?.color}
-              size={tileSizes.xs}
-            />
-            {`${chip.name} ${chip.count.toLocaleString(formatLocale)}`}
-          </Chip>
+            glyph={
+              <ProjectBadge
+                mode={mode}
+                iconId={props.sharedProjectIds?.has(chip.id) ? SHARED_CHAT_ICON_ID : look?.icon}
+                colorId={look?.color}
+                size={tileSizes.xs}
+              />
+            }
+            title={chip.name}
+            count={chip.count}
+            selected={chip.id === filter.selected}
+            clearLabel={uiText("library.showAllProjects")}
+            onSelect={(on) => filter.onSelect(on ? chip.id : null)}
+          />
         );
       })}
     </div>

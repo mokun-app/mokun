@@ -1080,7 +1080,7 @@ describe("design-token hygiene", () => {
     const BASELINE = new Set(
       `chat/ChatTimeline chat/Citations chat/ComposerDock chat/ComposerDockNotices
         chat/FollowUpChips design/DesignChoiceChip
-        mcp/McpServerRows memory/MemoryFilterBar memory/MemoryViewRows 
+        mcp/McpServerRows
         shell/InstructionChip shell/ShellModal shell/SurfaceModeSwitcher
         skills/SkillDetailView skills/SkillsView
         welcome/WelcomeRecentSpaceRow welcome/WelcomeSpaceCard`

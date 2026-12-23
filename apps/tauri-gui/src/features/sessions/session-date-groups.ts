@@ -23,38 +23,52 @@ function startOfDay(now: Date, daysBack: number): number {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysBack).getTime();
 }
 
-export function groupSessionsByDate(
-  sessions: readonly SessionSummary[],
-  now: Date
-): SessionDateGroup[] {
+/** What the split reads of an item: when it happened (ms), and whether it stands above the dates. */
+export interface DatedItem {
+  at: number;
+  pinned?: boolean;
+}
+
+/** Non-empty date groups of any list, in display order; each keeps the order of `items`. */
+export function groupByDate<T>(
+  items: readonly T[],
+  now: Date,
+  read: (item: T) => DatedItem
+): Array<{ id: SessionDateGroupId; items: T[] }> {
   const today = startOfDay(now, 0);
   const yesterday = startOfDay(now, 1);
   const weekAgo = startOfDay(now, 7);
-  const buckets: Record<SessionDateGroupId, SessionSummary[]> = {
+  const buckets: Record<SessionDateGroupId, T[]> = {
     pinned: [],
     today: [],
     yesterday: [],
     previous7: [],
     older: []
   };
-  for (const session of sessions) {
-    const at = session.updatedAt;
-    const id: SessionDateGroupId =
-      session.pinnedAt !== undefined
-        ? "pinned"
-        : !(at > 0)
-          ? "older"
-          : at >= today
-            ? "today"
-            : at >= yesterday
-              ? "yesterday"
-              : at >= weekAgo
-                ? "previous7"
-                : "older";
-    buckets[id].push(session);
+  for (const item of items) {
+    const { at, pinned } = read(item);
+    const id: SessionDateGroupId = pinned
+      ? "pinned"
+      : !(at > 0)
+        ? "older"
+        : at >= today
+          ? "today"
+          : at >= yesterday
+            ? "yesterday"
+            : at >= weekAgo
+              ? "previous7"
+              : "older";
+    buckets[id].push(item);
   }
-  return ORDER.filter((id) => buckets[id].length > 0).map((id) => ({
-    id,
-    sessions: buckets[id]
-  }));
+  return ORDER.filter((id) => buckets[id].length > 0).map((id) => ({ id, items: buckets[id] }));
+}
+
+export function groupSessionsByDate(
+  sessions: readonly SessionSummary[],
+  now: Date
+): SessionDateGroup[] {
+  return groupByDate(sessions, now, (session) => ({
+    at: session.updatedAt,
+    pinned: session.pinnedAt !== undefined
+  })).map(({ id, items }) => ({ id, sessions: items }));
 }

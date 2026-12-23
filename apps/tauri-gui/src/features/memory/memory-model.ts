@@ -1,13 +1,15 @@
 /**
  * Memory domain model behind `MemoryView` (Swift `MemoryView.swift` /
- * `MemoryViewRows.swift` helpers): the wire record reader, category colors,
- * the stats-driven category counts and the compact relative date. Pure — no
- * React.
+ * `MemoryViewRows.swift` helpers): the wire record reader, category colors and
+ * glyphs, the filter chips' counts, the date sections and what a row says about
+ * its record. Pure — no React.
  */
 
+import { knowledgeRelativeTime } from "../../domain/knowledge-index-presentation.js";
 import { projectColorHex } from "../../domain/project-appearance.js";
 import { paletteFor, type ThemeMode } from "../../ui/theme/tokens.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { groupByDate, type SessionDateGroupId } from "../sessions/session-date-groups.js";
 
 export interface MemoryEntry {
   id: string;
@@ -17,6 +19,8 @@ export interface MemoryEntry {
   confidence?: number;
   category?: string;
   createdAt?: number;
+  /** The text repeats something Mokun read (a web page, a document), not something it was told. */
+  fromOutsideContent?: boolean;
 }
 
 /** Session maintenance counters from runtime `getMemoryStats.observability`. */
@@ -57,8 +61,13 @@ export interface MemoryDraft {
 }
 
 export interface MemoryActions {
-  list: (search: string) => Promise<{
+  /** At most `limit` rows (one page without it): newest first, or a search's best matches first. */
+  list: (
+    search: string,
+    limit?: number
+  ) => Promise<{
     memories: MemoryEntry[];
+    /** What the store holds for the project, not how many rows came back. */
     total: number;
     /** Store-wide per-category counts (`getMemoryStats`); null when the runtime sent none. */
     byCategory?: Record<string, number> | null;
@@ -78,6 +87,9 @@ export interface MemoryActions {
 
 export const MEMORY_SEARCH_DEBOUNCE_MS = 300;
 
+/** Rows the first read returns and "Show more" adds, as on the Mac. @provenance contract */
+export const MEMORY_PAGE_SIZE = 200;
+
 export function readMemoryEntry(value: unknown): MemoryEntry | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const record = value as Record<string, unknown>;
@@ -91,7 +103,8 @@ export function readMemoryEntry(value: unknown): MemoryEntry | null {
       : [],
     ...(typeof record.confidence === "number" ? { confidence: record.confidence } : {}),
     ...(typeof record.category === "string" ? { category: record.category } : {}),
-    ...(typeof record.createdAt === "number" ? { createdAt: record.createdAt } : {})
+    ...(typeof record.createdAt === "number" ? { createdAt: record.createdAt } : {}),
+    ...(record.fromOutsideContent === true ? { fromOutsideContent: true } : {})
   };
 }
 
@@ -114,19 +127,20 @@ export function memoryCategoryColor(category: string, mode: ThemeMode = "light")
   return paletteId ? projectColorHex(paletteId, mode) : paletteFor(mode).inkMuted;
 }
 
-/**
- * Runtime `countByCategory` set (`memory-store.ts`) — the categories Swift's
- * filter strip shows from stats even at zero. Other categories appear only
- * when loaded records carry them.
- */
-const STATS_CATEGORIES = [
-  "project-structure",
-  "decision",
-  "convention",
-  "fact",
-  "context",
-  "preference"
-];
+const CATEGORY_GLYPHS: Record<string, string> = {
+  decision: "check-circle",
+  convention: "list-bullets",
+  "project-structure": "folder",
+  fact: "bookmark-simple",
+  context: "calendar",
+  mistake: "warning",
+  preference: "heart"
+};
+
+/** Phosphor id of a category's mark on its filter chip and rows (Swift `MemoryCategoryGlyph`). */
+export function memoryCategoryGlyph(category: string): string {
+  return CATEGORY_GLYPHS[category] ?? "tag";
+}
 
 /** Runtime `getMemoryStats.byCategory`: the store's counts, not just the loaded rows. */
 export function readMemoryByCategory(value: unknown): Record<string, number> | null {
@@ -138,35 +152,91 @@ export function readMemoryByCategory(value: unknown): Record<string, number> | n
   return Object.keys(counts).length > 0 ? counts : null;
 }
 
-/** Swift `categoryCounts`: the store's `byCategory` when known, else the loaded rows; count desc, then key asc. */
+/**
+ * The categories that hold memories, in the fixed order of `MEMORY_CATEGORIES` (unknown ids last), so a
+ * chip keeps its place when a count changes. The selected one stays at zero: its chip can be undone.
+ */
 export function memoryCategoryCounts(
-  entries: MemoryEntry[],
-  byCategory: Record<string, number> | null = null
+  entries: readonly MemoryEntry[],
+  byCategory: Record<string, number> | null = null,
+  selected: string | null = null
 ): Array<readonly [string, number]> {
-  const counts = new Map<string, number>(STATS_CATEGORIES.map((category) => [category, 0]));
-  if (byCategory) {
-    for (const [category, count] of Object.entries(byCategory)) counts.set(category, count);
-  } else {
-    for (const entry of entries) {
-      if (entry.category) counts.set(entry.category, (counts.get(entry.category) ?? 0) + 1);
+  const counts = new Map<string, number>(byCategory ? Object.entries(byCategory) : []);
+  if (!byCategory) {
+    for (const { category } of entries) {
+      if (category) counts.set(category, (counts.get(category) ?? 0) + 1);
     }
   }
-  return [...counts.entries()].sort((a, b) =>
-    a[1] === b[1] ? (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0) : b[1] - a[1]
+  if (selected && !counts.has(selected)) counts.set(selected, 0);
+  const rank = (category: string): number => {
+    const index = (MEMORY_CATEGORIES as readonly string[]).indexOf(category);
+    return index < 0 ? MEMORY_CATEGORIES.length : index;
+  };
+  return [...counts.entries()]
+    .filter(([category, count]) => count > 0 || category === selected)
+    .sort(([a], [b]) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0));
+}
+
+/** Whether a read left rows out: it filled its limit and the store holds more than that. */
+export function memoryRowsLeftOut(rows: number, limit: number, stored: number): boolean {
+  return rows >= limit && limit < stored;
+}
+
+/** One card of the list (Swift `MemorySection`); `group` null holds a search's matches. */
+export interface MemorySection {
+  group: SessionDateGroupId | null;
+  entries: MemoryEntry[];
+}
+
+/** Date groups, or one undated section for a search: it ranks, and dates would tear its order apart. */
+export function memorySections(
+  entries: readonly MemoryEntry[],
+  ranked: boolean,
+  now: Date = new Date()
+): MemorySection[] {
+  if (entries.length === 0) return [];
+  if (ranked) return [{ group: null, entries: [...entries] }];
+  return groupByDate(entries, now, (entry) => ({ at: entry.createdAt ?? 0 })).map(
+    ({ id, items }) => ({ group: id, entries: items })
   );
 }
 
-/** `relativeDate` in `MemoryRowView`. */
-export function memoryRelativeDate(
-  ms: number | undefined,
-  now: number = Date.now()
-): string | null {
-  if (typeof ms !== "number" || !Number.isFinite(ms) || ms <= 0) return null;
-  const diff = Math.max(0, now - (ms > 1_000_000_000_000 ? ms : ms * 1000)) / 1000;
-  if (diff < 60) return uiText("memory.relative.now");
-  if (diff < 3600) return uiText("memory.relative.minutes", { value: Math.floor(diff / 60) });
-  if (diff < 86_400) return uiText("memory.relative.hours", { value: Math.floor(diff / 3600) });
-  return uiText("memory.relative.days", { value: Math.floor(diff / 86_400) });
+type Confidence = "high" | "medium" | "low";
+
+const CONFIDENCE_KEYS = {
+  high: "memory.row.confidenceHigh",
+  medium: "memory.row.confidenceMedium",
+  low: "memory.row.confidenceLow"
+} as const;
+
+function confidenceOf(value: number): Confidence {
+  return value >= 0.9 ? "high" : value >= 0.6 ? "medium" : "low";
+}
+
+/** A memory Mokun merged from several others. */
+export function isMemorySummary(entry: MemoryEntry): boolean {
+  return entry.topic.endsWith("-summary") || entry.tags.includes("compacted");
+}
+
+/** The line under a closed row's title: only what sets this memory apart, null for an ordinary one. */
+export function memoryRowNote(entry: MemoryEntry): string | null {
+  if (isMemorySummary(entry)) return uiText("memory.row.summary");
+  if (entry.confidence === undefined) return null;
+  const level = confidenceOf(entry.confidence);
+  return level === "high" ? null : uiText(CONFIDENCE_KEYS[level]);
+}
+
+/** The opened row's facts: age, confidence, tags. */
+export function memoryRowMeta(entry: MemoryEntry, now: number = Date.now()): string {
+  return [
+    entry.createdAt
+      ? uiText("memory.row.saved", { when: knowledgeRelativeTime(entry.createdAt, now) })
+      : "",
+    entry.confidence === undefined ? "" : uiText(CONFIDENCE_KEYS[confidenceOf(entry.confidence)]),
+    entry.tags.map((tag) => `#${tag}`).join(" ")
+  ]
+    .filter((part) => part.length > 0)
+    .join(" · ");
 }
 
 /** Catalog labels of the runtime's known categories. */
@@ -188,4 +258,18 @@ export function categoryLabel(category: string): string {
   const key = CATEGORY_LABEL_KEYS[category as keyof typeof CATEGORY_LABEL_KEYS];
   if (key) return uiText(key);
   return category.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+const CATEGORY_PLURAL_KEYS = {
+  decision: "memory.categories.decision",
+  convention: "memory.categories.convention",
+  fact: "memory.categories.fact",
+  preference: "memory.categories.preference",
+  mistake: "memory.categories.mistake"
+} as const;
+
+/** What a filter chip calls a category: it names many memories, a row's category names one. */
+export function categoryPluralLabel(category: string): string {
+  const key = CATEGORY_PLURAL_KEYS[category as keyof typeof CATEGORY_PLURAL_KEYS];
+  return key ? uiText(key) : categoryLabel(category);
 }

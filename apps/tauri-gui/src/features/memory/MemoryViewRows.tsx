@@ -1,39 +1,42 @@
 /**
- * Memory rows (Swift `MemoryViewRows.swift`): inline edit form and the card
- * row (category pill, topic + content + #tags, confidence + relative date,
- * hover-revealed edit/delete). Extracted from `MemoryView` along the same
- * domain split Swift uses.
+ * Memory rows (Swift `MemoryViewRows.swift`): the inline edit form and the row
+ * that opens in place. Extracted from `MemoryView` along the same domain split
+ * Swift uses.
  */
 
+import type { CSSProperties, JSX } from "react";
+import { useState } from "react";
+import { uiText } from "../../i18n/ui-text.js";
+import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
+import { Button } from "../../ui/primitives/Button.js";
+import { PopupMenuButton } from "../../ui/primitives/PopupMenuButton.js";
 import { Spinner } from "../../ui/primitives/Spinner.js";
 import { TextArea, TextField } from "../../ui/primitives/TextField.js";
-import type { JSX } from "react";
-import { useState } from "react";
+import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
 import {
-  paletteFor,
-  radii,
-  withAlpha,
-  type ThemeMode,
-  lineHeights,
+  controlSizes,
   iconSizes,
-  roleStyle,
-  sizeStyle,
-  inkStyle
+  inkStyle,
+  paletteFor,
+  type ThemeMode
 } from "../../ui/theme/tokens.js";
-import { Button } from "../../ui/primitives/Button.js";
-import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
-import { uiText } from "../../i18n/ui-text.js";
-import { PopupMenuButton } from "../../ui/primitives/PopupMenuButton.js";
+import { tierStyle } from "../../ui/theme/hierarchy.js";
 import {
   MEMORY_CATEGORIES,
   categoryLabel,
+  isMemorySummary,
   memoryCategoryColor,
-  memoryRelativeDate,
+  memoryCategoryGlyph,
+  memoryRowMeta,
+  memoryRowNote,
   type MemoryDraft,
   type MemoryEntry
 } from "./memory-model.js";
 
-export { categoryLabel };
+/** Title column: one leading edge for every row's text (Swift `MemoryListMetrics`). @provenance design */
+const TITLE_WIDTH = 176;
+/** Lines of text a closed row shows. @provenance design */
+const CLOSED_LINES = 2;
 
 /** The memory form: the fields of `entry` while editing one, an empty form with a category while adding. */
 export function EditForm({
@@ -134,152 +137,216 @@ export function EditForm({
   );
 }
 
-export function MemoryRow({
+export interface MemoryRowProps {
+  mode: ThemeMode;
+  entry: MemoryEntry;
+  open: boolean;
+  /** The list is too narrow for two columns: the title stands over the text. */
+  stacked: boolean;
+  isDeleting: boolean;
+  onToggle: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}
+
+/** A click that ends a text selection copies, it does not close the row. */
+function selectsText(): boolean {
+  return (window.getSelection()?.toString().length ?? 0) > 0;
+}
+
+/**
+ * One memory of a `SettingsCard` (Swift `MemoryRowView`): its category's glyph, the title column and the text
+ * column. A click opens the row in place: the whole text, then where the memory comes from. The title is the
+ * button for the keyboard; the text stays selectable.
+ */
+export function MemoryRow(props: MemoryRowProps): JSX.Element {
+  const { mode, entry, open, stacked, onToggle } = props;
+  const category = entry.category ?? "";
+  return (
+    <div
+      role="listitem"
+      className="cx-hover-row"
+      onClick={() => {
+        if (!selectsText()) onToggle();
+      }}
+      style={{ display: "flex", alignItems: "flex-start", gap: 8, minWidth: 0 }}
+    >
+      <span
+        {...(category
+          ? { role: "img", "aria-label": categoryLabel(category), title: categoryLabel(category) }
+          : { "aria-hidden": true })}
+        style={{
+          display: "inline-flex",
+          justifyContent: "center",
+          width: iconSizes.large,
+          marginTop: 1,
+          flexShrink: 0,
+          color: memoryCategoryColor(category, mode)
+        }}
+      >
+        <PhosphorGlyph id={memoryCategoryGlyph(category)} size={iconSizes.toolbar} />
+      </span>
+      <div
+        style={{
+          flex: 1,
+          minWidth: 0,
+          display: "flex",
+          flexDirection: stacked ? "column" : "row",
+          gap: stacked ? 4 : 16
+        }}
+      >
+        <RowTitle mode={mode} entry={entry} open={open} stacked={stacked} onToggle={onToggle} />
+        <RowText mode={mode} entry={entry} open={open} />
+      </div>
+      <RowActions {...props} />
+    </div>
+  );
+}
+
+function clamp(open: boolean): CSSProperties {
+  return open
+    ? {}
+    : {
+        display: "-webkit-box",
+        WebkitLineClamp: CLOSED_LINES,
+        WebkitBoxOrient: "vertical",
+        overflow: "hidden"
+      };
+}
+
+function RowTitle({
   mode,
   entry,
+  open,
+  stacked,
+  onToggle
+}: Pick<MemoryRowProps, "mode" | "entry" | "open" | "stacked" | "onToggle">): JSX.Element {
+  const summary = isMemorySummary(entry);
+  // The opened row says the confidence in full below its text.
+  const note = open && !summary ? null : memoryRowNote(entry);
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 2,
+        minWidth: 0,
+        ...(stacked ? {} : { width: TITLE_WIDTH, flexShrink: 0 })
+      }}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={(event) => {
+          event.stopPropagation();
+          onToggle();
+        }}
+        style={{
+          ...inkStyle(paletteFor(mode).ink, "body", "medium"),
+          textAlign: "start",
+          overflowWrap: "anywhere",
+          ...clamp(open)
+        }}
+      >
+        {entry.topic || uiText("memory.row.untitled")}
+      </button>
+      {note ? (
+        <span
+          {...(summary ? { title: uiText("memory.row.summaryHelp") } : {})}
+          style={tierStyle(mode, "detail")}
+        >
+          {note}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+function RowText({
+  mode,
+  entry,
+  open
+}: Pick<MemoryRowProps, "mode" | "entry" | "open">): JSX.Element {
+  return (
+    <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 8 }}>
+      <div
+        data-selectable=""
+        style={{
+          ...inkStyle(paletteFor(mode).inkSecondary, "body"),
+          whiteSpace: open ? "pre-wrap" : "normal",
+          overflowWrap: "anywhere",
+          ...clamp(open)
+        }}
+      >
+        {entry.content}
+      </div>
+      {open ? (
+        <div
+          style={{ ...tierStyle(mode, "detail"), display: "flex", flexDirection: "column", gap: 4 }}
+        >
+          <span>{memoryRowMeta(entry)}</span>
+          {entry.fromOutsideContent ? (
+            <span
+              title={uiText("memory.row.outsideHelp")}
+              style={{ display: "inline-flex", alignItems: "center", gap: 4, alignSelf: "start" }}
+            >
+              <span aria-hidden="true" style={{ display: "inline-flex" }}>
+                <PhosphorGlyph id="globe" size={iconSizes.caption} />
+              </span>
+              {uiText("memory.row.outside")}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Edit and delete in reserved room, so the text keeps its lines when they appear. */
+function RowActions({
+  mode,
+  entry,
+  open,
   isDeleting,
   onEdit,
   onDelete
-}: {
-  mode: ThemeMode;
-  entry: MemoryEntry;
-  isDeleting: boolean;
-  onEdit: () => void;
-  onDelete: () => void;
-}): JSX.Element {
-  const palette = paletteFor(mode);
-  const category = entry.category ?? "";
-  const color = category ? memoryCategoryColor(category, mode) : palette.inkMuted;
-  const confidenceLabel =
-    typeof entry.confidence === "number"
-      ? entry.confidence >= 0.9
-        ? uiText("memory.row.confidenceHigh")
-        : entry.confidence >= 0.6
-          ? uiText("memory.row.confidenceMedium")
-          : uiText("memory.row.confidenceLow")
-      : null;
-  const relative = memoryRelativeDate(entry.createdAt);
+}: MemoryRowProps): JSX.Element {
+  const name = entry.topic || uiText("memory.row.untitled");
   return (
-    <li
-      className="cx-hover-row"
+    <div
+      className="cx-row-actions"
+      data-forced={open || isDeleting}
+      onClick={(event) => event.stopPropagation()}
       style={{
         display: "flex",
-        alignItems: "flex-start",
-        gap: 10,
-        /* Swift 10 pt inset + half-outside stroke. */
-        padding: "10px 14px 10px",
-        borderRadius: radii.control,
-        background: palette.panelBackground,
-        border: `1px solid ${withAlpha(palette.borderSoft, 0.6)}`,
-        listStyle: "none"
+        justifyContent: "flex-end",
+        gap: 2,
+        width: controlSizes.miniIcon * 2 + 2,
+        flexShrink: 0
       }}
     >
-      {category ? (
-        <span
-          style={{
-            flexShrink: 0,
-            minWidth: 70,
-            textAlign: "center",
-            ...sizeStyle("bodySmall", "semibold"),
-            lineHeight: lineHeights.badge,
-            color,
-            padding: "4px 8px",
-            borderRadius: radii.pill,
-            background: withAlpha(color, 0.12),
-            marginTop: 2
-          }}
-        >
-          {categoryLabel(category)}
-        </span>
-      ) : null}
-      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
-          <span
-            style={{
-              ...roleStyle("sectionTitle"),
-              color: palette.ink,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap"
-            }}
-          >
-            {entry.topic || uiText("memory.row.untitled")}
-          </span>
-          <span style={{ flex: 1 }} />
-          {confidenceLabel ? (
-            <span style={{ ...sizeStyle("bodySmall"), color: palette.inkMuted, flexShrink: 0 }}>
-              {confidenceLabel}
-            </span>
-          ) : null}
-          {relative ? (
-            <span style={{ ...sizeStyle("bodySmall"), color: palette.inkMuted, flexShrink: 0 }}>
-              {relative}
-            </span>
-          ) : null}
-        </div>
-        <div
-          data-selectable=""
-          style={{
-            ...roleStyle("body", "inherit"),
-            color: palette.inkSecondary,
-            display: "-webkit-box",
-            WebkitLineClamp: 3,
-            WebkitBoxOrient: "vertical",
-            overflow: "hidden",
-            whiteSpace: "pre-wrap",
-            overflowWrap: "anywhere"
-          }}
-        >
-          {entry.content}
-        </div>
-        {entry.tags.length > 0 ? (
-          <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-            {entry.tags.slice(0, 4).map((tag) => (
-              <span
-                key={tag}
-                style={{ ...roleStyle("bodySmall", "inherit"), color: palette.inkMuted }}
-              >
-                #{tag}
-              </span>
-            ))}
-          </div>
-        ) : null}
-      </div>
-      <div
-        className="cx-row-actions-dim"
-        style={{
-          display: "flex",
-          gap: 8,
-          marginTop: 2,
-          flexShrink: 0,
-          opacity: isDeleting ? 1 : undefined
-        }}
-      >
-        {isDeleting ? (
-          <Spinner size="mini" label={uiText("memory.row.deleting")} tone="inherit" />
-        ) : (
-          <>
-            <button
-              type="button"
-              aria-label={uiText("memory.row.edit", { name: entry.topic || entry.id })}
-              title={uiText("memory.row.editTitle")}
-              onClick={onEdit}
-              style={{ color: palette.inkSecondary, flexShrink: 0 }}
-            >
-              <PhosphorGlyph id="pencil" size={iconSizes.inline} />
-            </button>
-            <button
-              type="button"
-              aria-label={uiText("memory.row.delete", { name: entry.topic || entry.id })}
-              title={uiText("memory.row.deleteTitle")}
-              onClick={onDelete}
-              style={{ color: withAlpha(palette.danger, 0.7), flexShrink: 0 }}
-            >
-              <PhosphorGlyph id="trash" size={iconSizes.inline} />
-            </button>
-          </>
-        )}
-      </div>
-    </li>
+      {isDeleting ? (
+        <Spinner size="mini" label={uiText("memory.row.deleting")} tone="inherit" />
+      ) : (
+        <>
+          <ToolbarButton
+            mode={mode}
+            size={controlSizes.miniIcon}
+            label={uiText("memory.row.edit", { name })}
+            title={uiText("memory.row.editTitle")}
+            glyph="pencil"
+            onClick={onEdit}
+          />
+          <ToolbarButton
+            mode={mode}
+            size={controlSizes.miniIcon}
+            label={uiText("memory.row.delete", { name })}
+            title={uiText("memory.row.deleteTitle")}
+            glyph="trash"
+            onClick={onDelete}
+          />
+        </>
+      )}
+    </div>
   );
 }

@@ -6,53 +6,90 @@ import {
 } from "./fixtures/composer-commands.js";
 import type { ParityScripted } from "./parity-session-responders.js";
 
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+
+/** Invented memories of a demo project: every date group, category and row note at least once. */
 function parityMemories() {
-  return {
-    memories: [
-      {
-        id: "m1",
-        topic: "Photon Forge Metal-App",
-        content:
-          "Es wurde eine native macOS-Metal-App unter PhotonForge mit SwiftUI, MTKView, Renderer.swift und RayTracing.metal angelegt; das Xcode-Projekt ist öffnbar und listet Target und Scheme, aber der Build scheitert derzeit an der fehlenden Metal Toolchain in der Umgebung.",
-        tags: ["auto", "episode"],
-        confidence: 0.72,
-        category: "context",
-        createdAt: Date.now() - 12 * 86_400_000
-      },
-      {
-        id: "m2",
-        topic: "Native Metal Raytracing-App",
-        content:
-          "Am 2026-08-29 wurde für das Raytracing-Projekt entschieden, eine native macOS-App mit Metal statt einer reinen Website oder WebGPU-Demo zu bauen. Eine eigenständige WebGPU-Raytracing-Demo in index.html wurde erstellt und Syntax- sowie Initialisierungsfehler wurden behoben, aber die Browser-Testumgebung stellte keinen WebGPU-Adapter bereit; als nächster technischer Ausbauschritt bleibt daher eine native Metal-Anwendung für Apples Hardware-Raytracing, die performant auf einem Apple M4 Pro mit 64 GB Unified Memory läuft.",
-        tags: ["consolidated"],
-        confidence: 0.7,
-        category: "decision",
-        createdAt: Date.now() - 12 * 86_400_000
-      },
-      {
-        id: "m3",
-        topic: "Nicht bei Fehlern stoppen",
-        content:
-          "The user explicitly corrected the assistant to continue working and fix errors immediately instead of stopping after discovering them.",
-        tags: ["auto"],
-        confidence: 0.68,
-        category: "fact",
-        createdAt: Date.now() - 12 * 86_400_000
-      },
-      {
-        /* Swift 12-memory: fourth record (2 context / 1 decision / 1 fact). */
-        id: "m4",
-        topic: "Photon Forge Raytracer",
-        content:
-          "Für das Projekt raytracing wurde eine eigenständige, responsive Canvas-Raytracing-Demo namens Photon Forge mit mehreren animierten Objekten, Szenen- und Qualitäts-Presets sowie M4-Pro-Performance-HUD erstellt und in index.html umgesetzt; Plan.MD dokumentiert den MVP-Status und nächste Ausbaustufen.",
-        tags: ["auto", "episode"],
-        confidence: 0.7,
-        category: "context",
-        createdAt: Date.now() - 12 * 86_400_000
-      }
-    ],
-    total: 4
-  };
+  const now = Date.now();
+  const memory = (id: string, category: string, topic: string, content: string, age: number) => ({
+    id,
+    category,
+    topic,
+    content,
+    tags: [] as string[],
+    confidence: 0.95,
+    createdAt: now - age
+  });
+  const memories = [
+    {
+      ...memory(
+        "m1",
+        "fact",
+        "Metal threadgroup limits",
+        "Apple's feature table lists 32 KB of threadgroup memory for the M4 family. The denoiser keeps its tile buffer below that, so a tile of 32 by 32 pixels with four float channels still fits next to the sample counters and the variance estimate.",
+        2 * HOUR
+      ),
+      tags: ["metal", "denoiser"],
+      fromOutsideContent: true
+    },
+    memory(
+      "m2",
+      "preference",
+      "Fix errors without stopping",
+      "Keep working when a build fails: fix the error first, then report what was wrong.",
+      3 * HOUR
+    ),
+    {
+      ...memory(
+        "m3",
+        "decision",
+        "Native app instead of WebGPU",
+        "The ray tracer becomes a native macOS app with Metal. The WebGPU demo stays in the repository as a reference, but gets no new features.",
+        DAY + 2 * HOUR
+      ),
+      tags: ["architecture"]
+    },
+    {
+      ...memory(
+        "m4",
+        "context",
+        "Release planned for spring",
+        "The first public build is planned for spring; the scene editor is not part of it.",
+        4 * DAY
+      ),
+      confidence: 0.7
+    },
+    {
+      ...memory(
+        "m5",
+        "project-structure",
+        "project-structure-summary",
+        "Renderer.swift owns the frame loop, RayTracing.metal the kernels, and Scenes/ holds one file per demo scene.",
+        12 * DAY
+      ),
+      confidence: 0.7,
+      tags: ["compacted"]
+    },
+    memory(
+      "m6",
+      "convention",
+      "Shader names",
+      "Kernels start with rt_, helper functions carry no prefix.",
+      13 * DAY
+    ),
+    {
+      ...memory(
+        "m7",
+        "mistake",
+        "Metal toolchain missing",
+        "The build fails without the Metal toolchain; install it once with xcodebuild.",
+        20 * DAY
+      ),
+      confidence: 0.5
+    }
+  ];
+  return { memories, total: memories.length };
 }
 
 export function registerMemoryResponders(scripted: ParityScripted): void {

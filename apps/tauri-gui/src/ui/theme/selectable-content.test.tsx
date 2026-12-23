@@ -73,7 +73,10 @@ describe("copyable text sits in a selectable region", () => {
             createdAt: 0,
             tags: []
           }}
+          open={false}
+          stacked={false}
           isDeleting={false}
+          onToggle={() => undefined}
           onEdit={() => undefined}
           onDelete={() => undefined}
         />

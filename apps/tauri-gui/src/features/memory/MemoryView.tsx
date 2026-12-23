@@ -1,38 +1,47 @@
 /**
- * Memory management — layout replica of `MemoryView.swift` + `MemoryViewRows.swift`,
- * hosted inside the shell modal (which owns the title): record-count line
- * (refresh + clear actions), category
- * filter chips with per-category colors, a flat search bar, and card rows
- * (category pill, topic + content + #tags, confidence + relative date,
- * hover-revealed edit/delete). Debounced search (300ms), inline edit,
- * delete and clear-all ask first in a modal alert.
- * Header, filter chrome and rows live in `MemoryHeader`, `MemoryFilterBar`
- * and `MemoryViewRows`; pure helpers in `memory-model.ts`.
+ * Memory management — layout replica of `MemoryView.swift` + `MemoryViewRows.swift`: the toolbar (search,
+ * add, menu), one filter chip per category, and the memories in one card per date group. A search shows its
+ * matches in one card in the runtime's order. Edit and add happen inline; delete and clear-all ask first in
+ * a modal alert. Reads and paging live in `use-memory-list`, toolbar, chips and rows in `MemoryHeader`,
+ * `MemoryFilterBar` and `MemoryViewRows`, pure helpers in `memory-model.ts`.
  */
 
 import type { JSX } from "react";
-import { useEffect, useState } from "react";
-import { paletteFor, withAlpha, type ThemeMode, radii } from "../../ui/theme/tokens.js";
+import { useState } from "react";
+import {
+  paletteFor,
+  headerMetrics,
+  withAlpha,
+  type ThemeMode,
+  radii
+} from "../../ui/theme/tokens.js";
+import { Button } from "../../ui/primitives/Button.js";
 import { EmptyState } from "../../ui/primitives/EmptyState.js";
+import { InlineError } from "../../ui/primitives/InlineError.js";
+import { SettingsCard, SettingsSectionHeader } from "../../ui/primitives/SettingsPaneCard.js";
 import { useConfirmAlert, type ConfirmRequest } from "../../ui/primitives/AlertDialog.js";
+import { useElementWidth } from "../../ui/primitives/use-element-width.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { EditForm, MemoryRow } from "./MemoryViewRows.js";
 import { MemoryHeader } from "./MemoryHeader.js";
 import { MemoryFilterBar } from "./MemoryFilterBar.js";
+import { useMemoryList, type MemoryList } from "./use-memory-list.js";
 import {
-  MEMORY_SEARCH_DEBOUNCE_MS,
   memoryCategoryCounts,
+  memorySections,
   type MemoryActions,
   type MemoryDraft,
   type MemoryEntry
 } from "./memory-model.js";
-import { InlineError } from "../../ui/primitives/InlineError.js";
+
+/** Below this list width a row's title stands over its text (Swift `MemoryListMetrics`). @provenance design */
+const STACKED_BELOW = 560;
+const PAGE_INSET = headerMetrics.pageInset;
 
 export {
   MEMORY_SEARCH_DEBOUNCE_MS,
   memoryCategoryColor,
   memoryCategoryCounts,
-  memoryRelativeDate,
   readMemoryByCategory,
   readMemoryEntry,
   type MemoryActions,
@@ -48,10 +57,6 @@ export interface MemoryViewProps {
    */
   memoryEnabled?: boolean;
 }
-
-type LoadedMemories = Awaited<ReturnType<MemoryActions["list"]>>;
-
-const NOTHING_LOADED: LoadedMemories = { memories: [], total: 0 };
 
 function deleteRequest(entry: MemoryEntry, onConfirm: () => void): ConfirmRequest {
   return {
@@ -75,267 +80,250 @@ function clearAllRequest(onConfirm: () => void): ConfirmRequest {
   };
 }
 
-/** The list for the search box, re-read a moment after typing stops; nothing while memory is off. */
-function useDebouncedMemories(
-  actions: MemoryActions,
-  query: string,
-  memoryDisabled: boolean,
-  set: {
-    setLoaded: (loaded: LoadedMemories) => void;
-    setLoading: (loading: boolean) => void;
-    setError: (error: string | null) => void;
-  }
-): void {
-  const { setLoaded, setLoading, setError } = set;
-  useEffect(() => {
-    if (memoryDisabled) {
-      setLoaded(NOTHING_LOADED);
-      setLoading(false);
-      setError(null);
-      return;
-    }
-    let cancelled = false;
-    setLoading(true);
-    const timer = setTimeout(() => {
-      void actions
-        .list(query)
-        .then((result) => {
-          if (cancelled) return;
-          setLoaded(result);
-          setError(null);
-        })
-        .catch(() => {
-          if (!cancelled) setError(uiText("memory.view.loadFailed"));
-        })
-        .finally(() => {
-          if (!cancelled) setLoading(false);
-        });
-    }, MEMORY_SEARCH_DEBOUNCE_MS);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [actions, query, memoryDisabled, setLoaded, setLoading, setError]);
-}
-
-export function MemoryView({ mode, actions, memoryEnabled = true }: MemoryViewProps): JSX.Element {
-  const [query, setQuery] = useState("");
-  const [loaded, setLoaded] = useState<LoadedMemories>(NOTHING_LOADED);
-  const { memories: entries, total, byCategory } = loaded;
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+/** The memory writes of the view: each one re-reads the list, a failed one says so. */
+function useMemoryWrites(actions: MemoryActions, list: MemoryList) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  return {
+    editingId,
+    setEditingId,
+    adding,
+    setAdding,
+    deletingId,
+    add: (fields: MemoryDraft): void => {
+      void actions
+        .add(fields)
+        .catch(() => false)
+        .then((ok) => {
+          if (!ok) return list.setError(uiText("memory.row.saveFailed"));
+          setAdding(false);
+          list.reload();
+        });
+    },
+    save: (entry: MemoryEntry, fields: MemoryDraft): void => {
+      void actions
+        .save(entry.id, fields)
+        .catch(() => false)
+        .then((ok) => {
+          if (!ok) return list.setError(uiText("memory.row.saveFailed"));
+          setEditingId(null);
+          list.reload();
+        });
+    },
+    remove: (id: string): void => {
+      setDeletingId(id);
+      void actions
+        .remove(id)
+        .then((ok) => ok && list.reload())
+        .finally(() => setDeletingId(null));
+    },
+    exportMarkdown: (): void => {
+      void actions
+        .exportMarkdown()
+        .catch(() => false)
+        .then((ok) => list.setError(ok ? null : uiText("memory.header.exportFailed")));
+    },
+    clearAll: (): void => void actions.clearAll().then(list.reload)
+  };
+}
+
+export function MemoryView({ mode, actions, memoryEnabled = true }: MemoryViewProps): JSX.Element {
+  const list = useMemoryList(actions, !memoryEnabled);
+  const writes = useMemoryWrites(actions, list);
   const confirm = useConfirmAlert(mode);
-  const memoryDisabled = memoryEnabled === false;
-  const removeEntry = (id: string): void => {
-    setDeletingId(id);
-    void actions
-      .remove(id)
-      .then((ok) => ok && reload(query))
-      .finally(() => setDeletingId(null));
-  };
-
-  useDebouncedMemories(actions, query, memoryDisabled, { setLoaded, setLoading, setError });
-
-  const reload = (search: string): void => {
-    setLoading(true);
-    actions
-      .list(search)
-      .then((result) => {
-        setLoaded(result);
-        setError(null);
-      })
-      .catch(() => setError(uiText("memory.view.loadFailed")))
-      .finally(() => setLoading(false));
-  };
-
-  const visible = selectedCategory
-    ? entries.filter((entry) => entry.category === selectedCategory)
-    : entries;
-
-  const categoryCounts = memoryCategoryCounts(entries, byCategory);
-
+  const { memories, byCategory, total } = list.loaded;
+  if (!memoryEnabled) {
+    return (
+      <EmptyState
+        mode={mode}
+        glyph="brain"
+        title={uiText("memory.view.offTitle")}
+        text={uiText("memory.view.offText")}
+      />
+    );
+  }
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: 0, height: "100%" }}>
-      <MemoryHeader
-        mode={mode}
-        memoryDisabled={memoryDisabled}
-        total={total}
-        loading={loading}
-        loadStats={actions.stats}
-        onAdd={() => setAdding(true)}
-        onExport={() => {
-          void actions
-            .exportMarkdown()
-            .catch(() => false)
-            .then((ok) => setError(ok ? null : uiText("memory.header.exportFailed")));
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 12,
+          padding: `8px ${PAGE_INSET}px 4px`,
+          flexShrink: 0
         }}
-        onRefresh={() => reload(query)}
-        onClear={() =>
-          confirm.ask(clearAllRequest(() => void actions.clearAll().then(() => reload(query))))
-        }
-      />
-
-      {memoryDisabled ? (
-        <EmptyState
+      >
+        <MemoryHeader
           mode={mode}
-          glyph="brain"
-          title={uiText("memory.view.offTitle")}
-          text={uiText("memory.view.offText")}
+          query={list.query}
+          onQueryChange={list.setQuery}
+          empty={total === 0}
+          loading={list.loading}
+          loadStats={actions.stats}
+          onAdd={() => writes.setAdding(true)}
+          onExport={writes.exportMarkdown}
+          onRefresh={list.reload}
+          onClear={() => confirm.ask(clearAllRequest(writes.clearAll))}
         />
-      ) : (
-        <>
-          <MemoryFilterBar
-            mode={mode}
-            total={total}
-            categoryCounts={categoryCounts}
-            selectedCategory={selectedCategory}
-            onSelectCategory={setSelectedCategory}
-            query={query}
-            onQueryChange={setQuery}
-          />
+        <MemoryFilterBar
+          mode={mode}
+          counts={memoryCategoryCounts(memories, byCategory, list.category)}
+          selected={list.category}
+          onSelect={list.selectCategory}
+        />
+      </div>
 
-          {error ? (
-            <InlineError mode={mode} size="body" margin="8px 32px">
-              {error}
-            </InlineError>
-          ) : null}
+      {list.error ? (
+        <InlineError mode={mode} size="body" margin={`8px ${PAGE_INSET}px`}>
+          {list.error}
+        </InlineError>
+      ) : null}
 
-          {adding ? (
-            <div style={{ padding: "0 16px" }}>
-              <EditForm
-                mode={mode}
-                onCancel={() => setAdding(false)}
-                onSave={(fields) => {
-                  void actions
-                    .add(fields)
-                    .catch(() => false)
-                    .then((ok) => {
-                      if (!ok) return setError(uiText("memory.row.saveFailed"));
-                      setAdding(false);
-                      reload(query);
-                    });
-                }}
-              />
-            </div>
-          ) : null}
+      {writes.adding ? (
+        <div style={{ padding: `12px ${PAGE_INSET}px 0`, flexShrink: 0 }}>
+          <SettingsCard mode={mode}>
+            <EditForm mode={mode} onCancel={() => writes.setAdding(false)} onSave={writes.add} />
+          </SettingsCard>
+        </div>
+      ) : null}
 
-          <MemoryListArea
-            mode={mode}
-            entries={entries}
-            visible={visible}
-            loading={loading}
-            hideEmpty={adding}
-            filtered={Boolean(query || selectedCategory)}
-            editingId={editingId}
-            deletingId={deletingId}
-            onEdit={setEditingId}
-            onSave={(entry, fields) => {
-              void actions.save(entry.id, fields).then((ok) => {
-                if (ok) {
-                  setEditingId(null);
-                  reload(query);
-                }
-              });
-            }}
-            onDelete={(entry) => confirm.ask(deleteRequest(entry, () => removeEntry(entry.id)))}
-          />
-        </>
-      )}
+      <MemoryListArea
+        mode={mode}
+        list={list}
+        writes={writes}
+        onDelete={(entry) => confirm.ask(deleteRequest(entry, () => writes.remove(entry.id)))}
+      />
       {confirm.element}
     </div>
   );
 }
 
-/** The list (Swift `listArea`): skeleton while the first page loads, the empty state, or the rows. */
-function MemoryListArea({
-  mode,
-  entries,
-  visible,
-  loading,
-  hideEmpty,
-  filtered,
-  editingId,
-  deletingId,
-  onEdit,
-  onSave,
-  onDelete
-}: {
+interface MemoryListAreaProps {
   mode: ThemeMode;
-  entries: readonly MemoryEntry[];
-  visible: readonly MemoryEntry[];
-  loading: boolean;
-  /** The add form stands where the empty state would. */
-  hideEmpty: boolean;
-  filtered: boolean;
-  editingId: string | null;
-  deletingId: string | null;
-  onEdit: (id: string | null) => void;
-  onSave: (entry: MemoryEntry, fields: MemoryDraft) => void;
+  list: MemoryList;
+  writes: ReturnType<typeof useMemoryWrites>;
   onDelete: (entry: MemoryEntry) => void;
-}): JSX.Element | null {
-  const palette = paletteFor(mode);
-  if (loading && entries.length === 0) {
-    return (
-      <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "12px 16px" }}>
-        {[0, 1, 2, 3].map((row) => (
-          <div
-            key={row}
-            aria-hidden="true"
-            className="cx-skeleton cx-fade-in"
-            style={{
-              height: 56,
-              borderRadius: radii.control,
-              background: withAlpha(palette.panelMuted, 0.6)
-            }}
-          />
-        ))}
-      </div>
-    );
-  }
+}
+
+/** The list (Swift `listArea`): a skeleton while nothing is there yet, the empty state, or the sections. */
+function MemoryListArea({ mode, list, writes, onDelete }: MemoryListAreaProps): JSX.Element | null {
+  const { memories, search } = list.loaded;
+  const visible = list.category
+    ? memories.filter((entry) => entry.category === list.category)
+    : memories;
   if (visible.length === 0) {
-    return hideEmpty ? null : <MemoryEmpty mode={mode} filtered={filtered} />;
+    if (list.loading) return <MemorySkeleton mode={mode} />;
+    // The add form stands where the empty state would.
+    if (writes.adding) return null;
+    return <MemoryEmpty mode={mode} filtered={Boolean(list.query || list.category)} />;
   }
   return (
-    <ul
-      aria-label={uiText("memory.view.listLabel")}
+    <MemorySections
+      mode={mode}
+      list={list}
+      writes={writes}
+      onDelete={onDelete}
+      sections={memorySections(visible, search.length > 0)}
+    />
+  );
+}
+
+function MemorySections({
+  mode,
+  list,
+  writes,
+  onDelete,
+  sections
+}: MemoryListAreaProps & { sections: ReturnType<typeof memorySections> }): JSX.Element {
+  const [openIds, setOpenIds] = useState<ReadonlySet<string>>(new Set());
+  const [ref, width] = useElementWidth<HTMLDivElement>();
+  const toggle = (id: string): void =>
+    setOpenIds((ids) => {
+      const next = new Set(ids);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  const row = (entry: MemoryEntry): JSX.Element =>
+    writes.editingId === entry.id ? (
+      <EditForm
+        key={entry.id}
+        mode={mode}
+        entry={entry}
+        onCancel={() => writes.setEditingId(null)}
+        onSave={(fields) => writes.save(entry, fields)}
+      />
+    ) : (
+      <MemoryRow
+        key={entry.id}
+        mode={mode}
+        entry={entry}
+        open={openIds.has(entry.id)}
+        stacked={width !== null && width < STACKED_BELOW}
+        isDeleting={writes.deletingId === entry.id}
+        onToggle={() => toggle(entry.id)}
+        onEdit={() => writes.setEditingId(entry.id)}
+        onDelete={() => onDelete(entry)}
+      />
+    );
+  return (
+    <div
+      ref={ref}
       style={{
-        listStyle: "none",
-        margin: 0,
-        padding: "12px 16px",
-        overflowY: "auto",
         flex: 1,
         minHeight: 0,
+        overflowY: "auto",
         display: "flex",
         flexDirection: "column",
-        gap: 8
+        gap: 24,
+        padding: `12px ${PAGE_INSET}px 24px`
       }}
     >
-      {visible.map((entry) =>
-        editingId === entry.id ? (
-          <li key={entry.id} style={{ listStyle: "none" }}>
-            <EditForm
-              mode={mode}
-              entry={entry}
-              onCancel={() => onEdit(null)}
-              onSave={(fields) => onSave(entry, fields)}
-            />
-          </li>
-        ) : (
-          <MemoryRow
-            key={entry.id}
-            mode={mode}
-            entry={entry}
-            isDeleting={deletingId === entry.id}
-            onEdit={() => onEdit(entry.id)}
-            onDelete={() => onDelete(entry)}
-          />
-        )
-      )}
-    </ul>
+      {sections.map(({ group, entries }) => (
+        <section
+          key={group ?? "matches"}
+          style={{ display: "flex", flexDirection: "column", gap: 8, flexShrink: 0 }}
+        >
+          {group ? (
+            <SettingsSectionHeader mode={mode} title={uiText(`sessions.group.${group}`)} />
+          ) : null}
+          <div
+            role="list"
+            aria-label={group ? uiText(`sessions.group.${group}`) : uiText("memory.view.listLabel")}
+          >
+            <SettingsCard mode={mode}>{entries.map(row)}</SettingsCard>
+          </div>
+        </section>
+      ))}
+      {list.hasMore ? (
+        <div style={{ display: "flex", justifyContent: "center", flexShrink: 0 }}>
+          <Button mode={mode} variant="secondary" disabled={list.loading} onClick={list.showMore}>
+            {uiText("memory.view.showMore")}
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function MemorySkeleton({ mode }: { mode: ThemeMode }): JSX.Element {
+  return (
+    <div
+      style={{ display: "flex", flexDirection: "column", gap: 8, padding: `12px ${PAGE_INSET}px` }}
+    >
+      {[0, 1, 2, 3].map((row) => (
+        <div
+          key={row}
+          aria-hidden="true"
+          className="cx-skeleton cx-fade-in"
+          style={{
+            height: 56,
+            borderRadius: radii.control,
+            background: withAlpha(paletteFor(mode).panelMuted, 0.6)
+          }}
+        />
+      ))}
+    </div>
   );
 }
 

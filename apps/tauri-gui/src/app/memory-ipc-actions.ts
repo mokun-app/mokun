@@ -3,7 +3,11 @@
 import type { RuntimePort } from "../application/project-port.js";
 import { isRecord } from "../domain/is-record.js";
 import { readMemoryEntry, type MemoryActions } from "../features/memory/MemoryView.js";
-import { readMemoryByCategory, readMemoryObservability } from "../features/memory/memory-model.js";
+import {
+  MEMORY_PAGE_SIZE,
+  readMemoryByCategory,
+  readMemoryObservability
+} from "../features/memory/memory-model.js";
 import { outcomeFailureMessage } from "../application/command-outcome.js";
 import { uiText } from "../i18n/ui-text.js";
 import { saveTextFile } from "../infrastructure/export/download-file.js";
@@ -16,9 +20,6 @@ async function deleteMemory(chatStore: RuntimePort, id: string): Promise<boolean
   return outcome.kind === "ok" && (!isRecord(outcome.result) || outcome.result.success !== false);
 }
 
-/** Rows one list call loads, as on the Mac. @provenance contract */
-const MEMORY_LIST_LIMIT = 200;
-
 /** The memory plane's session counters (`getMemoryStats`), or null when the runtime has none. */
 async function readMemoryStats(chatStore: RuntimePort) {
   const outcome = await chatStore.executeRaw("getMemoryStats", {});
@@ -27,29 +28,34 @@ async function readMemoryStats(chatStore: RuntimePort) {
     : null;
 }
 
-/** The store-wide per-category counts (`getMemoryStats.byCategory`), or null without them. */
-async function readStoreCategories(chatStore: RuntimePort): Promise<Record<string, number> | null> {
+/** What the store holds for the project: all memories and per category (`getMemoryStats`). */
+interface StoreCounts {
+  total: number | null;
+  byCategory: Record<string, number> | null;
+}
+
+async function readStoreCounts(chatStore: RuntimePort): Promise<StoreCounts> {
   const stats = await chatStore.executeRaw("getMemoryStats", {});
-  return stats.kind === "ok" && isRecord(stats.result)
-    ? readMemoryByCategory(stats.result.byCategory)
-    : null;
+  if (stats.kind !== "ok" || !isRecord(stats.result)) return { total: null, byCategory: null };
+  return {
+    total: typeof stats.result.total === "number" ? stats.result.total : null,
+    byCategory: readMemoryByCategory(stats.result.byCategory)
+  };
 }
 
 export function memoryActionsFor(chatStore: RuntimePort): MemoryActions {
   // The counts do not depend on the search text: an unfiltered list (mount, refresh, reload after a
   // change) fetches them, a search keystroke reuses them until a save, delete or clear drops them.
-  let categories: Record<string, number> | null | undefined;
+  let counts: StoreCounts | undefined;
   return {
-    list: async (search: string) => {
-      const needsStats = search.length === 0 || categories === undefined;
+    list: async (search: string, limit: number = MEMORY_PAGE_SIZE) => {
+      const needsStats = search.length === 0 || counts === undefined;
       const [outcome, fresh] = await Promise.all([
         chatStore.executeRaw(
           "listMemories",
-          search.length > 0
-            ? { search, maxResults: MEMORY_LIST_LIMIT }
-            : { maxResults: MEMORY_LIST_LIMIT }
+          search.length > 0 ? { search, maxResults: limit } : { maxResults: limit }
         ),
-        needsStats ? readStoreCategories(chatStore) : Promise.resolve(undefined)
+        needsStats ? readStoreCounts(chatStore) : Promise.resolve(undefined)
       ]);
       if (
         outcome.kind !== "ok" ||
@@ -61,28 +67,30 @@ export function memoryActionsFor(chatStore: RuntimePort): MemoryActions {
       const memories = outcome.result.memories
         .map((entry) => readMemoryEntry(entry))
         .filter((entry) => entry !== null);
-      const total =
-        typeof outcome.result.total === "number" ? outcome.result.total : memories.length;
-      if (fresh !== undefined) categories = fresh;
-      const byCategory = categories ?? null;
-      return { memories, total, byCategory };
+      if (fresh !== undefined) counts = fresh;
+      return {
+        memories,
+        // `listMemories.total` counts the rows it returned, which the limit cuts short.
+        total: counts?.total ?? memories.length,
+        byCategory: counts?.byCategory ?? null
+      };
     },
     save: async (id: string, fields: { topic: string; content: string; tags: string[] }) => {
       const outcome = await chatStore.executeRaw("updateMemory", { id, ...fields });
-      categories = undefined;
+      counts = undefined;
       return (
         outcome.kind === "ok" && (!isRecord(outcome.result) || outcome.result.success !== false)
       );
     },
     add: async (fields) => {
       const outcome = await chatStore.executeRaw("createMemory", { ...fields });
-      categories = undefined;
+      counts = undefined;
       return (
         outcome.kind === "ok" && (!isRecord(outcome.result) || outcome.result.success !== false)
       );
     },
     remove: async (id: string) => {
-      categories = undefined;
+      counts = undefined;
       return deleteMemory(chatStore, id);
     },
     exportMarkdown: async () => {
@@ -105,7 +113,7 @@ export function memoryActionsFor(chatStore: RuntimePort): MemoryActions {
     stats: () => readMemoryStats(chatStore),
     clearAll: async () => {
       const outcome = await chatStore.executeRaw("clearMemories", {});
-      categories = undefined;
+      counts = undefined;
       if (outcome.kind !== "ok") throw new Error(outcome.message);
       if (isRecord(outcome.result) && outcome.result.success === false) {
         throw new Error(

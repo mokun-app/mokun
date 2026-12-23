@@ -1,33 +1,30 @@
 /**
- * Memory panel header — Swift `panelHeader`: the "off" line
- * (the count is the All chip's; the title sits in the shell modal header) and (projects only) the "How memory
- * works" popover, add, export, refresh and the clear-all action (it asks first), followed by a
- * hairline.
+ * The memory view's toolbar (Swift `toolbar`): the search field, "Add memory" and the info button. Its
+ * popover says how memory works and holds the rare actions on the whole list: export, refresh, clear all
+ * (which asks first).
  */
 
-import type { JSX } from "react";
-import { useEffect, useState } from "react";
-import {
-  fontStacks,
-  paletteFor,
-  withAlpha,
-  type ThemeMode,
-  radii,
-  layers,
-  iconSizes,
-  sizeStyle
-} from "../../ui/theme/tokens.js";
+import type { JSX, RefObject } from "react";
+import { useEffect, useRef, useState } from "react";
+import { fontStacks, paletteFor, type ThemeMode, sizeStyle } from "../../ui/theme/tokens.js";
 import { SectionTitle } from "../../ui/primitives/SectionTitle.js";
-import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { Divider } from "../../ui/primitives/Divider.js";
-import { PaneHeader } from "../../ui/primitives/PaneHeader.js";
+import { PopoverPanel } from "../../ui/primitives/Popover.js";
+import { SearchField } from "../../ui/primitives/TextField.js";
+import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
+import { buttonSpec } from "../../ui/theme/button-spec.js";
 import { uiText } from "../../i18n/ui-text.js";
 import type { MemoryObservability } from "./memory-model.js";
 
+/** Width of the "How memory works" popover, as on the Mac. @provenance design */
+const INFO_WIDTH = 320;
+
 export interface MemoryHeaderProps {
   mode: ThemeMode;
-  memoryDisabled: boolean;
-  total: number;
+  query: string;
+  onQueryChange: (query: string) => void;
+  /** Nothing to export or clear. */
+  empty: boolean;
   loading: boolean;
   /** Session maintenance counters (runtime `getMemoryStats`); read when the popover opens. */
   loadStats?: (() => Promise<MemoryObservability | null>) | undefined;
@@ -37,136 +34,120 @@ export interface MemoryHeaderProps {
   onClear: () => void;
 }
 
-export function MemoryHeader({
-  mode,
-  memoryDisabled,
-  total,
-  loading,
-  loadStats,
-  onAdd,
-  onExport,
-  onRefresh,
-  onClear
-}: MemoryHeaderProps): JSX.Element {
-  const palette = paletteFor(mode);
+export function MemoryHeader(props: MemoryHeaderProps): JSX.Element {
+  const { mode } = props;
   const [infoOpen, setInfoOpen] = useState(false);
-  const stats = useMemoryStats(infoOpen, loadStats);
+  const infoRef = useRef<HTMLDivElement>(null);
   return (
-    <PaneHeader
-      mode={mode}
-      inset="page"
-      actions={
-        !memoryDisabled ? (
-          <>
-            <span style={{ position: "relative", flexShrink: 0 }}>
-              <button
-                type="button"
-                aria-label={uiText("memory.header.howItWorks")}
-                aria-expanded={infoOpen}
-                title={uiText("memory.header.howItWorks")}
-                onClick={() => setInfoOpen((open) => !open)}
-                style={{ color: palette.inkSecondary }}
-              >
-                <PhosphorGlyph id="info" size={iconSizes.control} />
-              </button>
-              {infoOpen ? (
-                <div
-                  role="dialog"
-                  aria-label={uiText("memory.header.howItWorks")}
-                  className="cx-pop-in"
-                  style={{
-                    position: "absolute",
-                    top: "100%",
-                    insetInlineEnd: 0,
-                    marginTop: 8,
-                    width: 320,
-                    padding: 14,
-                    borderRadius: radii.panel,
-                    background: palette.panelBackground,
-                    border: `1px solid ${withAlpha(palette.borderSoft, 0.9)}`,
-                    boxShadow: `0 14px 40px ${withAlpha(palette.shadowInk, 0.18)}`,
-                    zIndex: layers.sticky,
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 10
-                  }}
-                >
-                  <span style={{ ...sizeStyle("sectionTitle", "semibold"), color: palette.ink }}>
-                    {uiText("memory.header.howItWorks")}
-                  </span>
-                  <span
-                    style={{ ...sizeStyle("body"), color: palette.inkSecondary, lineHeight: 1.45 }}
-                  >
-                    {uiText("memory.header.infoRetrieval")}
-                  </span>
-                  <span
-                    style={{ ...sizeStyle("body"), color: palette.inkSecondary, lineHeight: 1.45 }}
-                  >
-                    {uiText("memory.header.infoSummaries")}
-                  </span>
-                  {stats ? <MaintenanceCounters mode={mode} stats={stats} /> : null}
-                </div>
-              ) : null}
-            </span>
-            <button
-              type="button"
-              aria-label={uiText("memory.header.add")}
-              title={uiText("memory.header.add")}
-              onClick={onAdd}
-              style={{ color: palette.inkSecondary, flexShrink: 0 }}
-            >
-              <PhosphorGlyph id="plus" size={iconSizes.control} />
-            </button>
-            <button
-              type="button"
-              aria-label={uiText("memory.header.exportMarkdown")}
-              title={uiText("memory.header.exportMarkdown")}
-              disabled={loading || total === 0}
-              onClick={onExport}
-              style={{ color: palette.inkSecondary, flexShrink: 0 }}
-            >
-              <PhosphorGlyph id="upload-simple" size={iconSizes.control} />
-            </button>
-            <button
-              type="button"
-              aria-label={uiText("memory.header.refresh")}
-              title={uiText("memory.header.refresh")}
-              disabled={loading}
-              onClick={onRefresh}
-              style={{ color: palette.inkSecondary, flexShrink: 0 }}
-            >
-              <PhosphorGlyph id="arrow-clockwise" size={iconSizes.control} />
-            </button>
-            <button
-              type="button"
-              aria-label={uiText("memory.header.clearAll")}
-              title={uiText("memory.header.clearAllTitle")}
-              disabled={loading || total === 0}
-              onClick={onClear}
-              style={{
-                color: withAlpha(palette.danger, 0.8),
-                flexShrink: 0
-              }}
-            >
-              <PhosphorGlyph id="trash" size={iconSizes.control} />
-            </button>
-          </>
-        ) : null
-      }
-    >
-      {memoryDisabled ? uiText("memory.header.offInChat") : null}
-    </PaneHeader>
+    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+      <SearchField
+        mode={mode}
+        size="large"
+        fluid
+        aria-label={uiText("memory.filter.search")}
+        value={props.query}
+        placeholder={uiText("memory.filter.searchPlaceholder")}
+        onChange={(event) => props.onQueryChange(event.target.value)}
+        onClear={() => props.onQueryChange("")}
+        clearLabel={uiText("memory.filter.clearSearch")}
+      />
+      <div ref={infoRef} style={{ position: "relative", display: "flex", gap: 2, flexShrink: 0 }}>
+        <ToolbarButton
+          mode={mode}
+          label={uiText("memory.header.add")}
+          glyph="plus"
+          onClick={props.onAdd}
+        />
+        <ToolbarButton
+          mode={mode}
+          label={uiText("memory.header.howItWorks")}
+          glyph="info"
+          aria-haspopup="dialog"
+          aria-expanded={infoOpen}
+          onClick={() => setInfoOpen(!infoOpen)}
+        />
+        {infoOpen ? (
+          <MemoryInfoPopover {...props} anchorRef={infoRef} onClose={() => setInfoOpen(false)} />
+        ) : null}
+      </div>
+    </div>
   );
 }
 
-/** The session's maintenance counters, read when the info popover opens. */
-function useMemoryStats(
-  open: boolean,
-  loadStats: (() => Promise<MemoryObservability | null>) | undefined
-): MemoryObservability | null {
+/** What memory is, its counters, and the rare actions on the whole list. */
+function MemoryInfoPopover(
+  props: MemoryHeaderProps & { anchorRef: RefObject<HTMLElement | null>; onClose: () => void }
+): JSX.Element {
+  const { mode, onClose } = props;
+  const stats = useMemoryStats(props.loadStats);
+  const text = { ...sizeStyle("body"), color: paletteFor(mode).inkSecondary };
+  return (
+    <PopoverPanel
+      mode={mode}
+      label={uiText("memory.header.howItWorks")}
+      width={INFO_WIDTH}
+      onClose={onClose}
+      anchorRef={props.anchorRef}
+      style={{
+        top: "100%",
+        insetInlineEnd: 0,
+        marginTop: 8,
+        display: "flex",
+        flexDirection: "column",
+        gap: 10
+      }}
+    >
+      <SectionTitle mode={mode} as="span">
+        {uiText("memory.header.howItWorks")}
+      </SectionTitle>
+      <span style={text}>{uiText("memory.header.infoRetrieval")}</span>
+      <span style={text}>{uiText("memory.header.infoSummaries")}</span>
+      {stats ? <MaintenanceCounters mode={mode} stats={stats} /> : null}
+      <Divider mode={mode} />
+      <ListActions {...props} />
+    </PopoverPanel>
+  );
+}
+
+/** Each closes the popover first: the save and clear dialogs stand alone. */
+function ListActions(props: MemoryHeaderProps & { onClose: () => void }): JSX.Element {
+  const nothing = props.loading || props.empty;
+  const action = (label: string, glyph: string, disabled: boolean, run: () => void) => (
+    <ToolbarButton
+      mode={props.mode}
+      label={label}
+      text={label}
+      glyph={glyph}
+      disabled={disabled}
+      onClick={() => {
+        props.onClose();
+        run();
+      }}
+    />
+  );
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "flex-start",
+        gap: 2,
+        // The buttons' own padding: their icons stand on the text's edge.
+        marginInlineStart: -buttonSpec.toolbar.labelledPaddingX
+      }}
+    >
+      {action(uiText("memory.header.exportMarkdown"), "upload-simple", nothing, props.onExport)}
+      {action(uiText("memory.header.refresh"), "arrow-clockwise", props.loading, props.onRefresh)}
+      {action(uiText("memory.header.clearAll"), "trash", nothing, props.onClear)}
+    </div>
+  );
+}
+
+/** The session's maintenance counters, read when the popover opens. */
+function useMemoryStats(loadStats: MemoryHeaderProps["loadStats"]): MemoryObservability | null {
   const [stats, setStats] = useState<MemoryObservability | null>(null);
   useEffect(() => {
-    if (!open || !loadStats) return;
+    if (!loadStats) return;
     let cancelled = false;
     void loadStats()
       .then((next) => {
@@ -178,7 +159,7 @@ function useMemoryStats(
     return () => {
       cancelled = true;
     };
-  }, [open, loadStats]);
+  }, [loadStats]);
   return stats;
 }
 

@@ -10,14 +10,14 @@ const en = {
     mistake: "Mistake",
     preference: "Preference"
   },
-  relative: {
-    now: "now",
-    minutes: "{{value}}m",
-    hours: "{{value}}h",
-    days: "{{value}}d"
+  categories: {
+    decision: "Decisions",
+    convention: "Conventions",
+    fact: "Facts",
+    preference: "Preferences",
+    mistake: "Mistakes"
   },
   header: {
-    offInChat: "Off in general chats",
     howItWorks: "How memory works",
     infoRetrieval:
       "The agent saves facts, decisions, and conventions as it works. Before each message, the most relevant memories are retrieved (keyword + on-device semantic search) and added to the prompt — you don’t manage context manually.",
@@ -29,18 +29,18 @@ const en = {
     merged: "Merged (compaction)",
     superseded: "Superseded",
     add: "Add memory",
-    exportMarkdown: "Export memories as Markdown",
+    exportMarkdown: "Export as Markdown…",
     exportFailed: "Could not export memories",
-    refresh: "Refresh memories",
-    clearAll: "Clear all memories",
-    clearAllTitle: "Clear all memories for this project",
+    refresh: "Refresh",
+    clearAll: "Clear all…",
     clearConfirmTitle: "Clear all memories?",
     clearConfirmMessage:
       "This removes every stored record for this project. The agent will start fresh.",
     clearConfirmButton: "Clear all"
   },
   filter: {
-    all: "All",
+    categories: "Filter by category",
+    showAll: "Show all memories",
     search: "Search memories",
     searchPlaceholder: "Search memories…",
     clearSearch: "Clear search"
@@ -54,7 +54,8 @@ const en = {
     empty: "No memories yet",
     emptyHint:
       'The agent stores facts, decisions, and conventions here as it works. Ask it to "remember this" to get started.',
-    listLabel: "Memories"
+    listLabel: "Memories",
+    showMore: "Show more"
   },
   row: {
     category: "Category",
@@ -69,9 +70,14 @@ const en = {
     tagsPlaceholder: "e.g. auth, frontend",
     cancel: "Cancel",
     save: "Save",
-    confidenceHigh: "High",
-    confidenceMedium: "Med",
-    confidenceLow: "Low",
+    confidenceHigh: "High confidence",
+    confidenceMedium: "Medium confidence",
+    confidenceLow: "Low confidence",
+    summary: "Automatic summary",
+    summaryHelp: "Auto-generated summary of merged memories",
+    saved: "Saved {{when}}",
+    outside: "From an outside source",
+    outsideHelp: "The text comes from something Mokun read, such as a web page, not from you.",
     untitled: "Untitled memory",
     deleting: "Deleting",
     edit: "Edit memory {{name}}",
@@ -96,14 +102,14 @@ export const memory: SectionCatalogs<typeof en> = {
       mistake: "Fehler",
       preference: "Vorliebe"
     },
-    relative: {
-      now: "gerade eben",
-      minutes: "{{value}} Min.",
-      hours: "{{value}} Std.",
-      days: "{{value}} T."
+    categories: {
+      decision: "Entscheidungen",
+      convention: "Konventionen",
+      fact: "Fakten",
+      preference: "Vorlieben",
+      mistake: "Fehler"
     },
     header: {
-      offInChat: "In allgemeinen Chats aus",
       howItWorks: "So funktionieren Erinnerungen",
       infoRetrieval:
         "Der Agent speichert beim Arbeiten Fakten, Entscheidungen und Konventionen. Vor jeder Nachricht werden die passendsten Erinnerungen abgerufen (Stichwort- und semantische Suche auf dem Gerät) und dem Prompt hinzugefügt – du musst den Kontext nicht selbst verwalten.",
@@ -115,18 +121,18 @@ export const memory: SectionCatalogs<typeof en> = {
       merged: "Zusammengeführt (Verdichtung)",
       superseded: "Ersetzt",
       add: "Erinnerung hinzufügen",
-      exportMarkdown: "Erinnerungen als Markdown exportieren",
+      exportMarkdown: "Als Markdown exportieren…",
       exportFailed: "Erinnerungen konnten nicht exportiert werden",
-      refresh: "Erinnerungen aktualisieren",
-      clearAll: "Alle Erinnerungen löschen",
-      clearAllTitle: "Alle Erinnerungen dieses Projekts löschen",
+      refresh: "Aktualisieren",
+      clearAll: "Alle löschen…",
       clearConfirmTitle: "Alle Erinnerungen löschen?",
       clearConfirmMessage:
         "Dadurch werden alle gespeicherten Einträge dieses Projekts entfernt. Der Agent beginnt neu.",
       clearConfirmButton: "Alle löschen"
     },
     filter: {
-      all: "Alle",
+      categories: "Nach Kategorie filtern",
+      showAll: "Alle Erinnerungen anzeigen",
       search: "Erinnerungen durchsuchen",
       searchPlaceholder: "Erinnerungen durchsuchen…",
       clearSearch: "Suche löschen"
@@ -140,7 +146,8 @@ export const memory: SectionCatalogs<typeof en> = {
       empty: "Noch keine Erinnerungen",
       emptyHint:
         "Der Agent legt hier beim Arbeiten Fakten, Entscheidungen und Konventionen ab. Sage ihm „Merke dir das“, um loszulegen.",
-      listLabel: "Erinnerungen"
+      listLabel: "Erinnerungen",
+      showMore: "Mehr anzeigen"
     },
     row: {
       category: "Kategorie",
@@ -155,9 +162,15 @@ export const memory: SectionCatalogs<typeof en> = {
       tagsPlaceholder: "z. B. auth, frontend",
       cancel: "Abbrechen",
       save: "Speichern",
-      confidenceHigh: "Hoch",
-      confidenceMedium: "Mittel",
-      confidenceLow: "Niedrig",
+      confidenceHigh: "Hohe Verlässlichkeit",
+      confidenceMedium: "Mittlere Verlässlichkeit",
+      confidenceLow: "Geringe Verlässlichkeit",
+      summary: "Automatische Zusammenfassung",
+      summaryHelp: "Automatisch erstellte Zusammenfassung zusammengeführter Erinnerungen",
+      saved: "Gespeichert {{when}}",
+      outside: "Aus externer Quelle",
+      outsideHelp:
+        "Der Text stammt aus etwas, das Mokun gelesen hat, etwa einer Webseite, nicht von dir.",
       untitled: "Unbenannte Erinnerung",
       deleting: "Wird gelöscht",
       edit: "Erinnerung {{name}} bearbeiten",
@@ -179,14 +192,14 @@ export const memory: SectionCatalogs<typeof en> = {
       mistake: "Error",
       preference: "Preferencia"
     },
-    relative: {
-      now: "ahora",
-      minutes: "{{value}} min",
-      hours: "{{value}} h",
-      days: "{{value}} d"
+    categories: {
+      decision: "Decisiones",
+      convention: "Convenciones",
+      fact: "Hechos",
+      preference: "Preferencias",
+      mistake: "Errores"
     },
     header: {
-      offInChat: "Desactivada en los chats generales",
       howItWorks: "Cómo funciona la memoria",
       infoRetrieval:
         "El agente guarda hechos, decisiones y convenciones mientras trabaja. Antes de cada mensaje se recuperan los recuerdos más relevantes (búsqueda por palabras clave y semántica en este equipo) y se añaden al prompt: no tienes que gestionar el contexto a mano.",
@@ -198,18 +211,18 @@ export const memory: SectionCatalogs<typeof en> = {
       merged: "Combinados (compactación)",
       superseded: "Reemplazados",
       add: "Añadir recuerdo",
-      exportMarkdown: "Exportar recuerdos como Markdown",
+      exportMarkdown: "Exportar como Markdown…",
       exportFailed: "No se pudieron exportar los recuerdos",
-      refresh: "Actualizar recuerdos",
-      clearAll: "Borrar todos los recuerdos",
-      clearAllTitle: "Borrar todos los recuerdos de este proyecto",
+      refresh: "Actualizar",
+      clearAll: "Borrar todo…",
       clearConfirmTitle: "¿Borrar todos los recuerdos?",
       clearConfirmMessage:
         "Esto elimina todos los registros guardados de este proyecto. El agente empezará de cero.",
       clearConfirmButton: "Borrar todo"
     },
     filter: {
-      all: "Todos",
+      categories: "Filtrar por categoría",
+      showAll: "Mostrar todos los recuerdos",
       search: "Buscar recuerdos",
       searchPlaceholder: "Buscar recuerdos…",
       clearSearch: "Borrar búsqueda"
@@ -223,7 +236,8 @@ export const memory: SectionCatalogs<typeof en> = {
       empty: "Aún no hay recuerdos",
       emptyHint:
         "El agente guarda aquí hechos, decisiones y convenciones mientras trabaja. Pídele «recuerda esto» para empezar.",
-      listLabel: "Recuerdos"
+      listLabel: "Recuerdos",
+      showMore: "Mostrar más"
     },
     row: {
       category: "Categoría",
@@ -238,9 +252,14 @@ export const memory: SectionCatalogs<typeof en> = {
       tagsPlaceholder: "p. ej., auth, frontend",
       cancel: "Cancelar",
       save: "Guardar",
-      confidenceHigh: "Alta",
-      confidenceMedium: "Media",
-      confidenceLow: "Baja",
+      confidenceHigh: "Confianza alta",
+      confidenceMedium: "Confianza media",
+      confidenceLow: "Confianza baja",
+      summary: "Resumen automático",
+      summaryHelp: "Resumen generado automáticamente de los recuerdos combinados",
+      saved: "Guardado {{when}}",
+      outside: "De una fuente externa",
+      outsideHelp: "El texto procede de algo que Mokun leyó, como una página web, no de ti.",
       untitled: "Recuerdo sin título",
       deleting: "Eliminando",
       edit: "Editar recuerdo {{name}}",
@@ -262,14 +281,14 @@ export const memory: SectionCatalogs<typeof en> = {
       mistake: "Erreur",
       preference: "Préférence"
     },
-    relative: {
-      now: "maintenant",
-      minutes: "{{value}} min",
-      hours: "{{value}} h",
-      days: "{{value}} j"
+    categories: {
+      decision: "Décisions",
+      convention: "Conventions",
+      fact: "Faits",
+      preference: "Préférences",
+      mistake: "Erreurs"
     },
     header: {
-      offInChat: "Désactivée dans les chats généraux",
       howItWorks: "Fonctionnement de la mémoire",
       infoRetrieval:
         "L’agent enregistre des faits, des décisions et des conventions au fil du travail. Avant chaque message, les souvenirs les plus pertinents sont récupérés (recherche par mots-clés et recherche sémantique sur l’appareil) et ajoutés au prompt : vous n’avez pas à gérer le contexte vous-même.",
@@ -281,18 +300,18 @@ export const memory: SectionCatalogs<typeof en> = {
       merged: "Fusionnés (compaction)",
       superseded: "Remplacés",
       add: "Ajouter un souvenir",
-      exportMarkdown: "Exporter les souvenirs en Markdown",
+      exportMarkdown: "Exporter en Markdown…",
       exportFailed: "Impossible d’exporter les souvenirs",
-      refresh: "Actualiser les souvenirs",
-      clearAll: "Effacer tous les souvenirs",
-      clearAllTitle: "Effacer tous les souvenirs de ce projet",
+      refresh: "Actualiser",
+      clearAll: "Tout effacer…",
       clearConfirmTitle: "Effacer tous les souvenirs ?",
       clearConfirmMessage:
         "Cela supprime tous les enregistrements de ce projet. L’agent repartira de zéro.",
       clearConfirmButton: "Tout effacer"
     },
     filter: {
-      all: "Tous",
+      categories: "Filtrer par catégorie",
+      showAll: "Afficher tous les souvenirs",
       search: "Rechercher dans les souvenirs",
       searchPlaceholder: "Rechercher dans les souvenirs…",
       clearSearch: "Effacer la recherche"
@@ -306,7 +325,8 @@ export const memory: SectionCatalogs<typeof en> = {
       empty: "Aucun souvenir pour l’instant",
       emptyHint:
         "L’agent stocke ici des faits, des décisions et des conventions pendant qu’il travaille. Demandez-lui de «\u202fretenir ceci\u202f» pour commencer.",
-      listLabel: "Souvenirs"
+      listLabel: "Souvenirs",
+      showMore: "Afficher plus"
     },
     row: {
       category: "Catégorie",
@@ -321,9 +341,15 @@ export const memory: SectionCatalogs<typeof en> = {
       tagsPlaceholder: "p. ex. auth, frontend",
       cancel: "Annuler",
       save: "Enregistrer",
-      confidenceHigh: "Élevée",
-      confidenceMedium: "Moyenne",
-      confidenceLow: "Faible",
+      confidenceHigh: "Confiance élevée",
+      confidenceMedium: "Confiance moyenne",
+      confidenceLow: "Confiance faible",
+      summary: "Résumé automatique",
+      summaryHelp: "Résumé généré automatiquement des souvenirs fusionnés",
+      saved: "Enregistré {{when}}",
+      outside: "D’une source externe",
+      outsideHelp:
+        "Le texte provient de quelque chose que Mokun a lu, par exemple une page web, et non de vous.",
       untitled: "Souvenir sans titre",
       deleting: "Suppression",
       edit: "Modifier le souvenir {{name}}",
@@ -345,14 +371,14 @@ export const memory: SectionCatalogs<typeof en> = {
       mistake: "错误",
       preference: "偏好"
     },
-    relative: {
-      now: "刚刚",
-      minutes: "{{value}} 分钟",
-      hours: "{{value}} 小时",
-      days: "{{value}} 天"
+    categories: {
+      decision: "决策",
+      convention: "约定",
+      fact: "事实",
+      preference: "偏好",
+      mistake: "错误"
     },
     header: {
-      offInChat: "在通用聊天中已关闭",
       howItWorks: "记忆的工作原理",
       infoRetrieval:
         "智能体会在工作中保存事实、决策和约定。每条消息发送前，系统会检索最相关的记忆（关键词 + 设备端语义搜索）并加入提示词——你无需手动管理上下文。",
@@ -364,17 +390,17 @@ export const memory: SectionCatalogs<typeof en> = {
       merged: "已合并（压缩）",
       superseded: "已被取代",
       add: "添加记忆",
-      exportMarkdown: "将记忆导出为 Markdown",
+      exportMarkdown: "导出为 Markdown…",
       exportFailed: "无法导出记忆",
-      refresh: "刷新记忆",
-      clearAll: "清除所有记忆",
-      clearAllTitle: "清除此项目的所有记忆",
+      refresh: "刷新",
+      clearAll: "全部清除…",
       clearConfirmTitle: "清除所有记忆？",
       clearConfirmMessage: "这会移除此项目的所有已存储记录，智能体将从头开始。",
       clearConfirmButton: "全部清除"
     },
     filter: {
-      all: "全部",
+      categories: "按类别筛选",
+      showAll: "显示所有记忆",
       search: "搜索记忆",
       searchPlaceholder: "搜索记忆…",
       clearSearch: "清除搜索"
@@ -387,7 +413,8 @@ export const memory: SectionCatalogs<typeof en> = {
       noResults: "无结果",
       empty: "暂无记忆",
       emptyHint: "智能体会在工作时把事实、决策和约定存放在这里。对它说“记住这个”即可开始。",
-      listLabel: "记忆"
+      listLabel: "记忆",
+      showMore: "显示更多"
     },
     row: {
       category: "类别",
@@ -402,9 +429,14 @@ export const memory: SectionCatalogs<typeof en> = {
       tagsPlaceholder: "例如 auth, frontend",
       cancel: "取消",
       save: "保存",
-      confidenceHigh: "高",
-      confidenceMedium: "中",
-      confidenceLow: "低",
+      confidenceHigh: "可信度高",
+      confidenceMedium: "可信度中等",
+      confidenceLow: "可信度低",
+      summary: "自动摘要",
+      summaryHelp: "自动生成的合并记忆摘要",
+      saved: "{{when}}保存",
+      outside: "来自外部来源",
+      outsideHelp: "这段文字来自 Mokun 读取的内容（例如网页），不是你写的。",
       untitled: "未命名记忆",
       deleting: "正在删除",
       edit: "编辑记忆 {{name}}",
@@ -426,14 +458,14 @@ export const memory: SectionCatalogs<typeof en> = {
       mistake: "ミス",
       preference: "好み"
     },
-    relative: {
-      now: "たった今",
-      minutes: "{{value}} 分",
-      hours: "{{value}} 時間",
-      days: "{{value}} 日"
+    categories: {
+      decision: "決定事項",
+      convention: "規約",
+      fact: "事実",
+      preference: "好み",
+      mistake: "ミス"
     },
     header: {
-      offInChat: "一般チャットではオフ",
       howItWorks: "メモリのしくみ",
       infoRetrieval:
         "エージェントは作業中に事実、決定事項、規約を保存します。各メッセージの前に、関連性の高いメモリが取得され（キーワード検索＋デバイス上のセマンティック検索）、プロンプトに追加されます。コンテキストを手動で管理する必要はありません。",
@@ -445,18 +477,18 @@ export const memory: SectionCatalogs<typeof en> = {
       merged: "統合（圧縮）",
       superseded: "置き換え済み",
       add: "メモリを追加",
-      exportMarkdown: "メモリを Markdown として書き出す",
+      exportMarkdown: "Markdown として書き出す…",
       exportFailed: "メモリを書き出せませんでした",
-      refresh: "メモリを更新",
-      clearAll: "すべてのメモリを消去",
-      clearAllTitle: "このプロジェクトのメモリをすべて消去",
+      refresh: "更新",
+      clearAll: "すべて消去…",
       clearConfirmTitle: "すべてのメモリを消去しますか？",
       clearConfirmMessage:
         "このプロジェクトに保存されているレコードをすべて削除します。エージェントは最初からやり直します。",
       clearConfirmButton: "すべて消去"
     },
     filter: {
-      all: "すべて",
+      categories: "カテゴリで絞り込む",
+      showAll: "すべてのメモリを表示",
       search: "メモリを検索",
       searchPlaceholder: "メモリを検索…",
       clearSearch: "検索をクリア"
@@ -470,7 +502,8 @@ export const memory: SectionCatalogs<typeof en> = {
       empty: "メモリはまだありません",
       emptyHint:
         "エージェントは作業中に事実、決定事項、規約をここに保存します。「これを覚えて」と頼んで始めましょう。",
-      listLabel: "メモリ"
+      listLabel: "メモリ",
+      showMore: "さらに表示"
     },
     row: {
       category: "カテゴリ",
@@ -485,9 +518,15 @@ export const memory: SectionCatalogs<typeof en> = {
       tagsPlaceholder: "例：auth, frontend",
       cancel: "キャンセル",
       save: "保存",
-      confidenceHigh: "高",
-      confidenceMedium: "中",
-      confidenceLow: "低",
+      confidenceHigh: "信頼度：高",
+      confidenceMedium: "信頼度：中",
+      confidenceLow: "信頼度：低",
+      summary: "自動サマリー",
+      summaryHelp: "統合されたメモリの自動生成サマリー",
+      saved: "保存：{{when}}",
+      outside: "外部ソースから取得",
+      outsideHelp:
+        "このテキストは、Web ページなど Mokun が読み取った内容から取得したものです。自分で入力したものではありません。",
       untitled: "無題のメモリ",
       deleting: "削除中",
       edit: "メモリ「{{name}}」を編集",

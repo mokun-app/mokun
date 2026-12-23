@@ -10,6 +10,7 @@ import {
   readMemoryEntry,
   type MemoryActions
 } from "./MemoryView.js";
+import { memoryRowNote, memoryRowsLeftOut } from "./memory-model.js";
 
 const entries = [
   {
@@ -59,6 +60,19 @@ function actions(overrides: Partial<MemoryActions> = {}): MemoryActions & { call
   };
 }
 
+function openInfo(): void {
+  fireEvent.click(screen.getByRole("button", { name: "How memory works" }));
+}
+
+/** Opens the info popover and runs one of its actions, which closes it. */
+function pick(name: string): void {
+  openInfo();
+  fireEvent.click(screen.getByRole("button", { name }));
+  expect(screen.queryByRole("dialog", { name: "How memory works" })).toBeNull();
+}
+
+const DAY = 86_400_000;
+
 async function settled(actions: MemoryActions): Promise<void> {
   render(<MemoryView mode="light" actions={actions} />);
   // Data arrives after the search debounce; wait for the first row.
@@ -101,14 +115,14 @@ describe("MemoryView", () => {
   it("exports the memories as Markdown", async () => {
     const api = actions();
     await settled(api);
-    fireEvent.click(screen.getByRole("button", { name: "Export memories as Markdown" }));
+    pick("Export as Markdown…");
     await waitFor(() => expect(api.calls).toContain("export"));
     expect(screen.queryByText("Could not export memories")).toBeNull();
   });
 
   it("reports a failed export", async () => {
     await settled(actions({ exportMarkdown: async () => false }));
-    fireEvent.click(screen.getByRole("button", { name: "Export memories as Markdown" }));
+    pick("Export as Markdown…");
     expect(await screen.findByText("Could not export memories")).toBeTruthy();
   });
 
@@ -137,9 +151,9 @@ describe("MemoryView", () => {
       />
     );
     await screen.findByText("Auth");
-    const chips = screen.getAllByRole("button", { pressed: false }).map((b) => b.textContent);
-    expect(chips.some((text) => text?.includes("300"))).toBe(true);
-    expect(chips.some((text) => text?.includes("40"))).toBe(true);
+    expect(screen.getAllByRole("radio")).toHaveLength(2);
+    expect(screen.getByRole("radio", { name: "Facts 300" })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "Decisions 40" })).toBeTruthy();
   });
 
   it("reloads when the workspace key changes", async () => {
@@ -158,7 +172,7 @@ describe("MemoryView", () => {
       superseded: 1
     }));
     await settled(actions({ stats }));
-    fireEvent.click(screen.getByRole("button", { name: "How memory works" }));
+    openInfo();
     expect(await screen.findByText("Maintenance (this session)")).toBeTruthy();
     for (const label of ["Retrieved", "Written", "Merged (compaction)", "Superseded"]) {
       expect(screen.getByText(label)).toBeTruthy();
@@ -177,7 +191,6 @@ describe("MemoryView", () => {
       });
       expect(api.calls).toEqual(["list:"]);
       expect(screen.getByText("Auth")).toBeDefined();
-      expect(screen.getByText("#auth")).toBeDefined();
       fireEvent.change(screen.getByLabelText("Search memories"), { target: { value: "dep" } });
       fireEvent.change(screen.getByLabelText("Search memories"), { target: { value: "depl" } });
       await act(async () => {
@@ -208,7 +221,7 @@ describe("MemoryView", () => {
   it("clears all memories on confirm and reports emptiness", async () => {
     const api = actions();
     await settled(api);
-    fireEvent.click(screen.getByLabelText("Clear all memories"));
+    pick("Clear all…");
     fireEvent.click(
       within(screen.getByRole("alertdialog")).getByRole("button", { name: "Clear all" })
     );
@@ -231,10 +244,9 @@ describe("MemoryView", () => {
   it("says memory is off in general chats and loads once the opt-in turns it on", async () => {
     const api = actions();
     const { rerender } = render(<MemoryView mode="light" actions={api} memoryEnabled={false} />);
-    expect(screen.getByText("Off in general chats")).toBeDefined();
     expect(screen.getByText("Memory is off in general chats")).toBeDefined();
     expect(screen.getByText(/Turn on Use memory in general chats above/)).toBeDefined();
-    expect(screen.queryByLabelText("Refresh memories")).toBeNull();
+    expect(screen.queryByRole("button", { name: "How memory works" })).toBeNull();
     expect(api.calls).toEqual([]);
 
     rerender(<MemoryView mode="light" actions={api} memoryEnabled />);
@@ -246,37 +258,157 @@ describe("MemoryView", () => {
   it("opens the How memory works info popover", async () => {
     const api = actions();
     await settled(api);
-    fireEvent.click(screen.getByLabelText("How memory works"));
-    expect(screen.getByRole("dialog", { name: "How memory works" })).toBeDefined();
+    openInfo();
+    expect(await screen.findByRole("dialog", { name: "How memory works" })).toBeDefined();
+  });
+
+  it("puts the memories under date headings and drops them for a search", async () => {
+    const dated = [
+      { ...entries[0]!, createdAt: Date.now() },
+      { ...entries[1]!, createdAt: Date.now() - 40 * DAY }
+    ];
+    await settled(actions({ list: async () => ({ memories: dated, total: 2 }) }));
+    expect(screen.getAllByRole("heading").map((heading) => heading.textContent)).toEqual([
+      "Today",
+      "Older"
+    ]);
+
+    fireEvent.change(screen.getByLabelText("Search memories"), { target: { value: "auth" } });
+    await waitFor(() => expect(screen.queryAllByRole("heading")).toEqual([]));
+    expect(screen.getByRole("list", { name: "Memories" })).toBeTruthy();
+  });
+
+  it("opens a row in place with its age, confidence, tags and outside mark", async () => {
+    const outside = {
+      ...entries[0]!,
+      createdAt: Date.now() - 3 * 3_600_000,
+      fromOutsideContent: true
+    };
+    await settled(actions({ list: async () => ({ memories: [outside, entries[1]!], total: 2 }) }));
+    const title = screen.getByRole("button", { name: "Auth" });
+    expect(title.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByText("From an outside source")).toBeNull();
+
+    fireEvent.click(title);
+    expect(title.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText("Saved 3h ago · High confidence · #auth #backend")).toBeTruthy();
+    expect(screen.getByText("From an outside source")).toBeTruthy();
+
+    // The text is part of the row's click target.
+    fireEvent.click(screen.getByText("Auth lives in src/auth.ts"));
+    expect(title.getAttribute("aria-expanded")).toBe("false");
+    // A memory Mokun was told carries no mark.
+    fireEvent.click(screen.getByRole("button", { name: "Deploy" }));
+    expect(screen.queryByText("From an outside source")).toBeNull();
+  });
+
+  describe("beyond the first page", () => {
+    /** 450 invented memories, every third a decision; the store answers at most `limit` rows. */
+    function bigStore() {
+      const all = Array.from({ length: 450 }, (_, index) => ({
+        id: `n${index}`,
+        topic: `Note ${index}`,
+        content: "Invented.",
+        tags: [],
+        category: index % 3 === 0 ? "decision" : "fact"
+      }));
+      const list = vi.fn(async (_search: string, limit = 200) => ({
+        memories: all.slice(0, limit),
+        total: all.length,
+        byCategory: { decision: 150, fact: 300 }
+      }));
+      render(<MemoryView mode="light" actions={actions({ list })} />);
+      return list;
+    }
+
+    it("adds a page per click and stops at the store's total", async () => {
+      const list = bigStore();
+      await screen.findByText("Note 199");
+      expect(screen.queryByText("Note 200")).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Show more" }));
+      await screen.findByText("Note 399");
+      fireEvent.click(await screen.findByRole("button", { name: "Show more" }));
+      await screen.findByText("Note 449");
+      expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
+      expect(list.mock.calls.map(([, limit]) => limit)).toEqual([200, 400, 600]);
+    });
+
+    it("reads the rest when a category would be cut short, and clears on a second click", async () => {
+      const list = bigStore();
+      await screen.findByText("Note 199");
+      fireEvent.click(screen.getByRole("radio", { name: "Decisions 150" }));
+      await screen.findByText("Note 447");
+      expect(screen.getAllByRole("listitem")).toHaveLength(150);
+      expect(list).toHaveBeenLastCalledWith("", 450);
+
+      fireEvent.click(screen.getByRole("radio", { name: "Decisions 150" }));
+      expect(screen.getAllByRole("listitem")).toHaveLength(450);
+    });
   });
 });
 
-describe("memory category strip (Swift categoryCounts)", () => {
-  it("prefers the store counts over the loaded rows", () => {
-    const counts = memoryCategoryCounts(
-      [{ id: "a", topic: "", content: "", tags: [], category: "fact" }],
-      { fact: 12, decision: 30 }
-    );
-    expect(counts[0]).toEqual(["decision", 30]);
-    expect(counts[1]).toEqual(["fact", 12]);
+describe("memory category chips (Swift categoryCounts)", () => {
+  const entry = (id: string, category: string) => ({
+    id,
+    topic: "",
+    content: "",
+    tags: [],
+    category
   });
 
-  it("lists the runtime stats set, count desc then key, with system colors", () => {
-    const counts = memoryCategoryCounts([
-      { id: "a", topic: "", content: "", tags: [], category: "context" },
-      { id: "b", topic: "", content: "", tags: [], category: "context" },
-      { id: "c", topic: "", content: "", tags: [], category: "fact" },
-      { id: "d", topic: "", content: "", tags: [], category: "decision" }
+  it("prefers the store counts over the loaded rows and skips empty categories", () => {
+    expect(
+      memoryCategoryCounts([entry("a", "fact")], { decision: 30, fact: 12, context: 0 })
+    ).toEqual([
+      ["fact", 12],
+      ["decision", 30]
     ]);
-    expect(counts.map(([key]) => key)).toEqual([
-      "context",
-      "decision",
-      "fact",
-      "convention",
-      "preference",
-      "project-structure"
-    ]);
+  });
+
+  it("keeps a fixed order whatever the counts, unknown categories last", () => {
+    const rows = [
+      entry("a", "style"),
+      entry("b", "context"),
+      entry("c", "context"),
+      entry("d", "fact")
+    ];
+    expect(memoryCategoryCounts(rows).map(([key]) => key)).toEqual(["fact", "context", "style"]);
     expect(memoryCategoryColor("context")).toBe(projectColorHex("teal", "light"));
     expect(memoryCategoryColor("project-structure", "dark")).toBe(darkPalette.accent);
+  });
+
+  it("keeps the selected category at zero, so its chip can be undone", () => {
+    expect(memoryCategoryCounts([], { fact: 1, decision: 0 }, "decision")).toEqual([
+      ["fact", 1],
+      ["decision", 0]
+    ]);
+  });
+});
+
+describe("what a row says about its memory", () => {
+  const base = { id: "a", topic: "Frost dates", content: "Mid May", tags: [] as string[] };
+
+  it("notes only what sets it apart", () => {
+    expect(memoryRowNote({ ...base, confidence: 0.95 })).toBeNull();
+    expect(memoryRowNote(base)).toBeNull();
+    expect(memoryRowNote({ ...base, confidence: 0.7 })).toBe("Medium confidence");
+    expect(memoryRowNote({ ...base, confidence: 0.2 })).toBe("Low confidence");
+    expect(memoryRowNote({ ...base, topic: "fact-summary", confidence: 0.2 })).toBe(
+      "Automatic summary"
+    );
+    expect(memoryRowNote({ ...base, tags: ["compacted"] })).toBe("Automatic summary");
+  });
+
+  it("reads the outside mark only when the runtime sets it", () => {
+    expect(readMemoryEntry({ ...base, fromOutsideContent: true })?.fromOutsideContent).toBe(true);
+    expect(readMemoryEntry({ ...base, fromOutsideContent: "yes" })).not.toHaveProperty(
+      "fromOutsideContent"
+    );
+  });
+
+  it("calls a read complete unless it filled its limit below the store's total", () => {
+    expect(memoryRowsLeftOut(200, 200, 201)).toBe(true);
+    expect(memoryRowsLeftOut(200, 200, 200)).toBe(false);
+    expect(memoryRowsLeftOut(3, 200, 900)).toBe(false);
   });
 });
