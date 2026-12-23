@@ -13,6 +13,7 @@ import { handleRunGoalTool } from "./run-goal-tool-handlers.js";
 import {
   buildWorkspaceGrants,
   primaryWriteGrantPath,
+  resolveGrantedReadRoots,
   resolveReadOnlySandboxRoots,
   resolveWorkspaceGrants
 } from "./sandbox-roots.js";
@@ -117,17 +118,18 @@ export async function dispatchWorkspaceReadTools(
   deps: BuiltinToolExecutorDeps,
   scope: BuiltinCallScope
 ): Promise<string | null> {
-  const { workspaceRoot, grants, workingFolder, writeContext } = scope;
+  const { workspaceRoot, grants, workingFolder, deliverableScope, writeContext } = scope;
   const { sessionId, projectKnowledgeIndex } = deps;
   const readableSkills = (deps.getReadableSkillPaths ?? deps.getActiveSkillPaths)?.() ?? [];
   const readResult = await handleWorkspaceReadTool(name, args, {
     workspaceRoot,
     // Readable skill packages are read-only grants of the workspace read tools only;
     // other consumers of the call scope (knowledge sources, writers) never see them.
-    readOnlyRoots: resolveReadOnlySandboxRoots({
-      grants: [...grants, ...buildWorkspaceGrants({ skillRoots: skillGrantRoots(readableSkills) })]
-    }),
+    // The symbol writers behind this handler filter the list to its write grants.
+    grants: [...grants, ...buildWorkspaceGrants({ skillRoots: skillGrantRoots(readableSkills) })],
+    readOnlyRoots: resolveGrantedReadRoots(grants, readableSkills),
     workingFolder,
+    deliverableScope,
     readableSkillPaths: readableSkills,
     ...(deps.preferredEditFormat ? { preferredEditFormat: deps.preferredEditFormat } : {}),
     ...toolImageDeps(deps, sessionId),

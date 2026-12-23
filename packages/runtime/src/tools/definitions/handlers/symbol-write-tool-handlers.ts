@@ -20,7 +20,7 @@ import { validateWriteTarget } from "../../workspace-write/guards.js";
 import { resolveWriteTarget } from "../write-target.js";
 import type { ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
 import { notifyWorkspaceAgentEdit } from "../workspace-tools.js";
-import { resolveWriteSandboxRoots } from "./sandbox-roots.js";
+import { resolveWriteSandboxRoots, type WorkspaceGrant } from "./sandbox-roots.js";
 import { asStringArray, coerceJsonArray, pickStringArg } from "./tool-arg-utils.js";
 
 export interface SymbolWriteToolDeps {
@@ -29,6 +29,8 @@ export interface SymbolWriteToolDeps {
   sessionId?: string;
   readOnlyRoots?: string[];
   workingFolder?: string | null;
+  /** Canonical grant list (wins over the legacy folder pair) — includes the project library. */
+  grants?: readonly WorkspaceGrant[];
   /** Chat deliverable scope — part of the shared physical target resolution. */
   deliverableScope?: ChatDeliverableScope | null;
   /** Executor write-plane hook: checkpoint one file before it is edited; throws to refuse. */
@@ -104,6 +106,7 @@ export async function handleSymbolWriteTool(
     const targetContext = {
       workspaceRoot,
       workingFolder: deps.workingFolder ?? null,
+      ...(deps.grants ? { grants: deps.grants } : {}),
       deliverableScope: deps.deliverableScope ?? null
     };
     const coerced = coerceSymbolReplacements(args);

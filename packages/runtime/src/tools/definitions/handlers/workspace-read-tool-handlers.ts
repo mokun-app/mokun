@@ -2,6 +2,8 @@ import { resolveWorkspaceReadSeek } from "../../workspace-read-seek-policy.js";
 import { asStringArray, coerceOptionalBoolean, pickStringArg } from "./tool-arg-utils.js";
 import type { SkillPathLookup } from "../../../skills/skill-path-resolve.js";
 import type { ImageAttachment } from "../../../image/types.js";
+import type { ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
+import type { WorkspaceGrant } from "./sandbox-roots.js";
 import { resolveDocumentReadTarget } from "./workspace-document-read.js";
 import { resolveIncludeAnchors } from "../../../agent/edit-guidance.js";
 import { handleSymbolWriteTool } from "./symbol-write-tool-handlers.js";
@@ -50,6 +52,10 @@ export interface WorkspaceReadToolDeps {
   readOnlyRoots?: string[];
   /** Session working folder — extra readable sandbox root (chat Cowork). */
   workingFolder?: string | null;
+  /** Canonical grant list (wins over the legacy folder pair) — includes the project library. */
+  grants?: readonly WorkspaceGrant[];
+  /** Chat deliverable scope — the symbol writers resolve their target with it. */
+  deliverableScope?: ChatDeliverableScope | null;
   sessionId?: string;
   attachImageFromPath?: (sessionId: string, sourcePath: string) => Promise<ImageAttachment>;
   /** The live turn takes no image input: an image read says so instead of attaching. */
