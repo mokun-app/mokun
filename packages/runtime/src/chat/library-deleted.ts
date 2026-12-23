@@ -73,7 +73,7 @@ export function deletedEntryFiles(projectRoot: string, id: string): string | nul
 function parseRecord(id: string, raw: unknown): DeletedFileRecord | null {
   if (!isRecord(raw) || raw.id !== id) return null;
   const { ref, name, deletedAt } = raw;
-  if (typeof ref !== "string" || !/^library\/[^/]+$/.test(ref) || ref.includes("..")) return null;
+  if (typeof ref !== "string" || !/^library\/(?!\.{1,2}$)[^/]+$/.test(ref)) return null;
   if (typeof name !== "string" || typeof deletedAt !== "string") return null;
   const keptMoves = Array.isArray(raw.keptMoves)
     ? raw.keptMoves.flatMap((row) => {
@@ -128,8 +128,24 @@ function storedIds(projectRoot: string): string[] {
 }
 
 /**
- * Drop what is past the retention, and what has no files or record left (a
- * rewind moved the entry back, an interrupted delete). Returns the records kept.
+ * Whether files without a readable record may still be recovered: the folder's
+ * last change (the move into it) lies within the retention.
+ */
+function holdsRecentFiles(projectRoot: string, id: string, now: number): boolean {
+  const root = deletedEntryRoot(projectRoot, id);
+  if (!root || !fs.existsSync(path.join(root, ENTRY_DIR))) return false;
+  try {
+    return now - fs.statSync(root).mtimeMs <= DELETED_RETENTION_MS;
+  } catch (error) {
+    noteSuppressedError("library-deleted.age", error, "probe");
+    return true;
+  }
+}
+
+/**
+ * Drop what is past the retention, and what has no files left (a rewind moved
+ * the entry back, an interrupted delete). An unreadable record never costs
+ * files before the retention is over. Returns the records kept.
  */
 function sweep(projectRoot: string, now: number): DeletedFileRecord[] {
   const kept: DeletedFileRecord[] = [];
@@ -140,6 +156,7 @@ function sweep(projectRoot: string, now: number): DeletedFileRecord[] {
       kept.push(record);
       continue;
     }
+    if (!record && holdsRecentFiles(projectRoot, id, now)) continue;
     try {
       purgeDeletedFile(projectRoot, id);
     } catch (error) {
