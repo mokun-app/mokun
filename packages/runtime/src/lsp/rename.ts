@@ -6,11 +6,15 @@ import {
   type SymbolEditHooks,
   type SymbolEditResult
 } from "../symbols/symbol-edit.js";
+import { refreshSymbolIndex } from "../symbols/symbol-index.js";
 import { LSP_REQUEST_PRIOR_MS } from "./jsonrpc-stdio.js";
 import { detectLineEnding, withLineEnding } from "../tools/workspace-write/text-file-codec.js";
 import { resolveLspSymbolSeed } from "./symbol-seed.js";
 import type { LspTextEdit } from "./types.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
+
+/** @provenance cap */
+const LISTED_OUTSIDE_FILES = 20;
 
 function groupEditsByFile(edits: LspTextEdit[]): Map<string, LspTextEdit[]> {
   const grouped = new Map<string, LspTextEdit[]>();
@@ -112,6 +116,27 @@ function refusedRename(
 }
 
 /**
+ * A rename is applied whole or not at all, so an edit outside the given paths
+ * refuses it: dropping that edit would leave the project half-renamed.
+ */
+function outsideScopeMessage(
+  workspaceRoot: string,
+  edits: readonly LspTextEdit[],
+  scopes: readonly string[]
+): string | null {
+  const outside = [...groupEditsByFile([...edits]).keys()].filter(
+    (abs) => !scopes.some((scope) => abs === scope || abs.startsWith(scope + path.sep))
+  );
+  if (outside.length === 0) return null;
+  const listed = outside
+    .slice(0, LISTED_OUTSIDE_FILES)
+    .map((abs) => path.relative(workspaceRoot, abs))
+    .join(", ");
+  const rest = outside.length - LISTED_OUTSIDE_FILES;
+  return `The rename also changes ${outside.length} file(s) outside the given paths: ${listed}${rest > 0 ? `, and ${rest} more` : ""}. Nothing was changed; add them to paths and run the rename again.`;
+}
+
+/**
  * `null` only when no language server (or no symbol to seed one from) exists,
  * the one case where the tree-sitter rename may take over.
  */
@@ -126,7 +151,9 @@ export async function applySymbolRenameWithLsp(
 ): Promise<{ results: SymbolEditResult[]; occurrenceCount: number; method: "lsp" } | null> {
   let seededFrom: string | null = null;
   try {
-    for (const scope of scopePaths) validatePath(scope);
+    const scopes = scopePaths.map((scope) => path.resolve(workspaceRoot, validatePath(scope)));
+    // The seed below, and the name-based rename after a `null`, both read the index.
+    await refreshSymbolIndex(workspaceRoot, scopes);
 
     const seed = await resolveLspSymbolSeed({
       workspaceRoot,
@@ -145,23 +172,12 @@ export async function applySymbolRenameWithLsp(
     );
     if (renamed.status === "refused") return refusedRename(seed.relPath, renamed.message);
 
-    const scopedAbsPaths = new Set(
-      scopePaths.map((scope) => path.resolve(workspaceRoot, validatePath(scope)))
-    );
-    const scopedEdits = renamed.edits.filter((edit) => {
-      const abs = path.resolve(edit.filePath);
-      return [...scopedAbsPaths].some((scope) => abs === scope || abs.startsWith(scope + path.sep));
-    });
-    if (scopedEdits.length === 0) {
-      return refusedRename(
-        seed.relPath,
-        "The language server's rename only touches files outside the given paths. Nothing was changed."
-      );
-    }
+    const outside = outsideScopeMessage(workspaceRoot, renamed.edits, scopes);
+    if (outside) return refusedRename(seed.relPath, outside);
 
     const outcome = await applyLspTextEdits(
       workspaceRoot,
-      scopedEdits,
+      renamed.edits,
       renamed.answeredTexts,
       validatePath,
       hooks
@@ -169,7 +185,7 @@ export async function applySymbolRenameWithLsp(
     // A failed apply (clean or not) is reported as is: the name-based rename
     // would rewrite the same identifiers the server's binding analysis left out.
     if (!outcome.ok) return { results: outcome.results, occurrenceCount: 0, method: "lsp" };
-    return { results: outcome.results, occurrenceCount: scopedEdits.length, method: "lsp" };
+    return { results: outcome.results, occurrenceCount: renamed.edits.length, method: "lsp" };
   } catch (error) {
     noteSuppressedError("rename.applySymbolRenameWithLsp", error, "best-effort");
     // Once a server owns the symbol, an error is its answer, not "no server".

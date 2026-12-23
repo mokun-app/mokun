@@ -130,6 +130,22 @@ class SymbolIndexStore {
     await this.scan;
   }
 
+  /**
+   * Re-reads the files under `scopes` that changed, appeared or vanished since
+   * they were indexed: an editor, git or the shell writes without telling the
+   * index.
+   */
+  async refresh(scopes: readonly string[]): Promise<void> {
+    if (!this.starting) return;
+    await this.starting;
+    await this.scan;
+    const roots = scopes.map((scope) => path.resolve(this.projectRoot, scope));
+    await this.scanWorkspace((relPath) => {
+      const absolute = path.join(this.projectRoot, relPath);
+      return roots.some((root) => absolute === root || absolute.startsWith(root + path.sep));
+    });
+  }
+
   private indexPath(): string {
     return path.join(projectStatePath(this.projectRoot, INDEX_DIR), INDEX_FILE);
   }
@@ -279,7 +295,7 @@ class SymbolIndexStore {
     }
   }
 
-  private async scanWorkspace(): Promise<void> {
+  private async scanWorkspace(inScope: (relPath: string) => boolean = () => true): Promise<void> {
     const before = this.changes;
     // A file changed since the scan began is newer in the index than what the scan knows of it.
     const changedMeanwhile = (relPath: string): boolean =>
@@ -289,7 +305,10 @@ class SymbolIndexStore {
       limit: MAX_INDEXED_FILES,
       filePattern: /./,
       ignoredDirs: EXCLUDED_DIRS_AT_ANY_DEPTH,
-      accept: (rel) => this.shouldIndexFile(rel.split("/").join(path.sep))
+      accept: (rel) => {
+        const relPath = rel.split("/").join(path.sep);
+        return inScope(relPath) && this.shouldIndexFile(relPath);
+      }
     });
     let languageParsers: LanguageParserMap = {};
     let changed = false;
@@ -330,7 +349,7 @@ class SymbolIndexStore {
 
     // Entries of files the scan no longer sees (ignored, vendored, deleted) leave the index.
     for (const relPath of [...this.files.keys()]) {
-      if (present.has(relPath) || changedMeanwhile(relPath)) continue;
+      if (!inScope(relPath) || present.has(relPath) || changedMeanwhile(relPath)) continue;
       if (this.deleteEntry(relPath)) changed = true;
     }
 
@@ -508,6 +527,14 @@ export async function getIndexedSymbolsWhenScanned(
   if (hits.length > 0 || !store.isWarming()) return hits;
   await store.whenScanned();
   return store.getSymbols(name, type, limit);
+}
+
+/** Bring the index of the files under `scopes` up to what is on disk. */
+export async function refreshSymbolIndex(
+  projectRoot: string,
+  scopes: readonly string[]
+): Promise<void> {
+  await getSymbolIndexStore(projectRoot).refresh(scopes);
 }
 
 export async function reindexSymbolFile(projectRoot: string, absolutePath: string): Promise<void> {

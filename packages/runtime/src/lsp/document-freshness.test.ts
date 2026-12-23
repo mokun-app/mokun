@@ -19,6 +19,8 @@ const fake = vi.hoisted(() => ({
   documents: new Map<string, string>(),
   log: [] as string[],
   workspaceFiles: [] as string[],
+  /** What the server still believes a never-opened file holds. */
+  cached: new Map<string, string>(),
   whileAnswering: null as null | (() => void)
 }));
 
@@ -51,7 +53,10 @@ vi.mock("./jsonrpc-stdio.js", () => ({
       ]);
       const changes: Record<string, unknown[]> = {};
       for (const uri of uris) {
-        const text = fake.documents.get(uri) ?? readFileSync(fileURLToPath(uri), "utf8");
+        const text =
+          fake.documents.get(uri) ??
+          fake.cached.get(uri) ??
+          readFileSync(fileURLToPath(uri), "utf8");
         changes[uri] = text.split("\n").flatMap((line, row) =>
           [...line.matchAll(/oldName/g)].map((match) => ({
             range: {
@@ -93,6 +98,7 @@ beforeEach(() => {
   fake.documents.clear();
   fake.log.length = 0;
   fake.workspaceFiles.length = 0;
+  fake.cached.clear();
   fake.whileAnswering = null;
 });
 
@@ -141,6 +147,19 @@ describe("documents the server holds follow the disk", () => {
     expect(await readFile(other, "utf8")).toBe(VERSION_B.replaceAll("oldName", "bar"));
   });
 
+  it("sends a file the server cached before using its positions", async () => {
+    const { root } = await workspace();
+    const other = path.join(root, "other.ts");
+    await writeFile(other, VERSION_B, "utf8");
+    fake.workspaceFiles.push(other);
+    fake.cached.set(pathToFileURL(other).href, VERSION_A);
+
+    const result = await applySymbolRenameWithLsp(root, "oldName", "bar", ["."], (rel) => rel);
+
+    expect(result?.results.filter((entry) => !entry.success)).toEqual([]);
+    expect(await readFile(other, "utf8")).toBe(VERSION_B.replaceAll("oldName", "bar"));
+  });
+
   it("renames files with a byte-order mark or a legacy encoding and keeps both", async () => {
     const { root, file, client } = await workspace();
     const bom = Buffer.from([0xef, 0xbb, 0xbf]);
@@ -164,7 +183,7 @@ describe("documents the server holds follow the disk", () => {
     const renamed = Buffer.from(legacy.replace("oldName", "bar"), "latin1");
     expect(await readFile(held)).toEqual(renamed);
     expect(await readFile(unopened)).toEqual(renamed);
-    expect([...fake.documents.values()].sort()).toEqual([legacy, VERSION_A].sort());
+    expect([...fake.documents.values()].sort()).toEqual([legacy, legacy, VERSION_A].sort());
   });
 
   it.each(["getDefinition", "getReferences", "getHover"] as const)(

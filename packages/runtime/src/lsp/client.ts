@@ -4,7 +4,13 @@ import { serverReadOnlyPaths } from "./server-paths.js";
 import { JsonRpcStdioTransport, LSP_REQUEST_PRIOR_MS } from "./jsonrpc-stdio.js";
 import { readDecodedText } from "../tools/workspace-write/text-file-codec.js";
 import { DiagnosticsLedger } from "./diagnostics-ledger.js";
-import { SyncedDocuments, toFileUri, fromFileUri, type DocumentSync } from "./synced-documents.js";
+import {
+  MAX_SYNCED_DOCUMENTS,
+  SyncedDocuments,
+  toFileUri,
+  fromFileUri,
+  type DocumentSync
+} from "./synced-documents.js";
 import type {
   DetectedServer,
   Diagnostic,
@@ -544,20 +550,24 @@ export class LspClient {
   ): Promise<AnsweredRename> {
     return this.idle.track(async () => {
       let result: unknown;
-      let heldTexts: Map<string, string>;
+      let heldTexts = new Map<string, string>();
       try {
         await this.connectWithCurrentDocuments(timeoutMs);
-        // Taken as the request goes out: a later sync does not change this answer.
-        heldTexts = this.documents.snapshot();
-        result = await this.transport.request(
-          "textDocument/rename",
-          {
-            textDocument: { uri: toFileUri(absPath) },
-            position: { line: line - 1, character: column - 1 },
-            newName
-          },
-          timeoutMs
-        );
+        const ask = (): Promise<unknown> => {
+          // Taken as the request goes out: a later sync does not change this answer.
+          heldTexts = this.documents.snapshot();
+          return this.transport.request(
+            "textDocument/rename",
+            {
+              textDocument: { uri: toFileUri(absPath) },
+              position: { line: line - 1, character: column - 1 },
+              newName
+            },
+            timeoutMs
+          );
+        };
+        result = await ask();
+        if (await this.openEditedDocuments(result)) result = await ask();
       } catch (error) {
         noteSuppressedError("client.rename", error, "probe");
         return {
@@ -567,6 +577,30 @@ export class LspClient {
       }
       return withAnsweredTexts(workspaceEditToRenameResult(result), heldTexts);
     });
+  }
+
+  /**
+   * A server may answer for a file it was never sent from its own, older read
+   * of it. Sending those files and asking again makes the positions fit what is
+   * on disk. False when there is nothing to send, or too much to hold open.
+   */
+  private async openEditedDocuments(answer: unknown): Promise<boolean> {
+    const parsed = workspaceEditToRenameResult(answer);
+    if (parsed.status === "refused") return false;
+    const held = this.documents.snapshot();
+    const unheld = [...new Set(parsed.edits.map((edit) => path.resolve(edit.filePath)))].filter(
+      (filePath) => !held.has(filePath)
+    );
+    if (unheld.length === 0 || unheld.length > MAX_SYNCED_DOCUMENTS) return false;
+    for (const filePath of unheld) {
+      try {
+        this.documents.sync(filePath, await readDecodedText(filePath));
+      } catch (error) {
+        // The write check refuses a file whose text cannot be read.
+        noteSuppressedError("client.openEditedDocuments", error, "probe");
+      }
+    }
+    return true;
   }
 
   async shutdown(): Promise<void> {

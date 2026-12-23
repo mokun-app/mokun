@@ -126,3 +126,19 @@ describe("applySymbolRenameWithLsp — server refusal", () => {
     expect(readFileSync(path.join(root, "a.ts"), "utf8")).toBe("export const oldName = 1;\n");
   });
 });
+
+describe("applySymbolRenameWithLsp — edits outside the given paths", () => {
+  it("renames nothing and names the files the paths leave out", async () => {
+    const root = setup();
+    const result = await applySymbolRenameWithLsp(
+      root,
+      "oldName",
+      "newName",
+      ["a.ts"],
+      (rel) => rel
+    );
+    expect(result?.results[0]).toMatchObject({ success: false });
+    expect(result?.results[0]?.message).toContain("b.ts");
+    expect(readFileSync(path.join(root, "a.ts"), "utf8")).toBe("export const oldName = 1;\n");
+  });
+});
