@@ -97,7 +97,7 @@ internal class SendFlow(
     }
 
     /** A chat an earlier try made with other choices than [draft] is not this draft's chat, nor are the uploads into it. */
-    fun dropChatMadeFor(draft: DraftSpec) {
+    private fun dropChatMadeFor(draft: DraftSpec) {
         if (state.createdFor == null || state.createdFor == draft) return
         state.createdFor = null
         state.createdSessionId.value = null

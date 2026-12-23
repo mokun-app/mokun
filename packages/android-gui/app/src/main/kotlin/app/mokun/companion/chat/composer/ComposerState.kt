@@ -65,5 +65,12 @@ internal class ComposerState {
 
     fun addChips(more: List<AttachmentChip>) = chips.update { it + more }
 
-    fun record(): DraftRecord = DraftRecord(textFlow.value, createdSessionId.value, chips.value, files.value)
+    /**
+     * What is saved of the composer under [draft]'s choices. A chat made with other choices is left out, with
+     * the uploads into it: after a restart it would pass for this draft's chat.
+     */
+    fun record(draft: DraftSpec?): DraftRecord {
+        if (createdFor == null || createdFor == draft) return DraftRecord(textFlow.value, createdSessionId.value, chips.value, files.value)
+        return DraftRecord(textFlow.value, null, chips.value, files.value.map { it.copy(uploadedId = null) })
+    }
 }

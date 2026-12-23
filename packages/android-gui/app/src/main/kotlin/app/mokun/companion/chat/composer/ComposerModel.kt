@@ -89,7 +89,6 @@ internal class ComposerModel(
      */
     fun retarget(next: ChatLink) {
         if (!link.retarget(next)) return
-        if (!state.sending.value) link.draft?.let(send::dropChatMadeFor)
         loadServers()
         saveFromUi()
     }
@@ -276,7 +275,7 @@ internal class ComposerModel(
     suspend fun save() {
         restored.first { it }
         // Incognito keeps nothing, so what was saved before it was turned on goes too.
-        val record = if (link.incognito(link.state.value)) DraftRecord() else state.record()
+        val record = if (link.incognito(link.state.value)) DraftRecord() else state.record(link.draft)
         deps.drafts.save(link.hostId, link.chatKey, record)
     }
 

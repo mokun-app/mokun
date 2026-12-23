@@ -4,6 +4,7 @@ import app.mokun.testing.GatewayReply
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.buildJsonObject
@@ -108,6 +109,29 @@ class ComposerDraftTest {
             eventually("sent") { rig.gateway.actionsNamed("sendMessage").size == 3 }
             assertEquals(2, rig.gateway.actionsNamed("createSession").size)
             assertEquals("made-2", rig.gateway.actionsNamed("sendMessage").last().sessionId)
+        }
+    }
+
+    @Test
+    fun `switching a choice off and on again keeps the chat an earlier try made`() = blocking {
+        ChatRig(sessionId = null, draft = DraftSpec()).use { rig ->
+            rig.scriptChats()
+            var sends = 0
+            rig.gateway.onAction("sendMessage") { if (++sends <= 2) GatewayReply.Truncated() else GatewayReply.Ok(buildJsonObject { put("success", true) }) }
+            val model = rig.composer()
+            model.state.setText("again")
+            model.submit()
+            eventually("text restored") { model.state.text() == "again" && !model.state.sending.value }
+            model.retarget(rig.draftWith(DraftSpec(project = ProjectRef("p-garden", "Garden"))))
+            model.save()
+            assertNull(rig.drafts.load(rig.link.hostId, rig.link.chatKey).createdSessionId)
+            model.retarget(rig.draftWith(DraftSpec()))
+            model.save()
+            assertEquals("made-1", rig.drafts.load(rig.link.hostId, rig.link.chatKey).createdSessionId)
+            model.submit()
+            eventually("sent") { rig.gateway.actionsNamed("sendMessage").size == 3 }
+            assertEquals(1, rig.gateway.actionsNamed("createSession").size)
+            assertEquals("made-1", rig.gateway.actionsNamed("sendMessage").last().sessionId)
         }
     }
 
