@@ -33,6 +33,8 @@ export interface MokunRunTaskInput {
   workspace: string;
   permissionMode: MokunMcpPermissionMode;
   timeoutMs: number;
+  /** Aborted when the calling agent cancels the request or goes away. */
+  signal?: AbortSignal;
 }
 
 export interface MokunRunTaskResult {

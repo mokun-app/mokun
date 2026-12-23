@@ -46,7 +46,8 @@ function permissionModeArg(args: Record<string, unknown>): MokunMcpPermissionMod
 export async function callMokunMcpTool(
   backend: MokunMcpBackend,
   name: MokunMcpToolName,
-  rawArgs: unknown
+  rawArgs: unknown,
+  signal?: AbortSignal
 ): Promise<unknown> {
   const args = readArgs(rawArgs);
   switch (name) {
@@ -82,7 +83,8 @@ export async function callMokunMcpTool(
         prompt: requiredStringArg(args, "prompt"),
         workspace: requiredStringArg(args, "workspace"),
         permissionMode: permissionModeArg(args),
-        timeoutMs: intArg(args, "timeoutSeconds", { min: 10, max: 3600, fallback: 600 }) * 1000
+        timeoutMs: intArg(args, "timeoutSeconds", { min: 10, max: 3600, fallback: 600 }) * 1000,
+        ...(signal ? { signal } : {})
       });
     case "mokun_search_memory": {
       const workspace = stringArg(args, "workspace");
@@ -98,13 +100,14 @@ export async function callMokunMcpTool(
 async function toolResult(
   backend: MokunMcpBackend,
   name: string,
-  args: unknown
+  args: unknown,
+  signal: AbortSignal
 ): Promise<ToolResult> {
   if (!TOOL_NAMES.has(name)) {
     return { content: [{ type: "text", text: `Unknown tool: ${name}` }], isError: true };
   }
   try {
-    const result = await callMokunMcpTool(backend, name as MokunMcpToolName, args);
+    const result = await callMokunMcpTool(backend, name as MokunMcpToolName, args, signal);
     return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
   } catch (error) {
     const prefix = error instanceof MokunMcpArgumentError ? "Invalid arguments: " : "";
@@ -137,8 +140,8 @@ export function createMokunMcpServer(backend: MokunMcpBackend, version = "1.0.0"
       }))
     })
   );
-  mcp.server.setRequestHandler("tools/call", async (request) =>
-    toolResult(backend, request.params.name, request.params.arguments)
+  mcp.server.setRequestHandler("tools/call", async (request, ctx) =>
+    toolResult(backend, request.params.name, request.params.arguments, ctx.mcpReq.signal)
   );
   return mcp;
 }

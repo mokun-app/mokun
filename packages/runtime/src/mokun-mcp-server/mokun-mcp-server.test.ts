@@ -2,7 +2,7 @@ import { PassThrough } from "node:stream";
 
 import { Client, type Transport } from "@modelcontextprotocol/client";
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { SessionData, SessionMeta } from "../agent/session-store.js";
 import type { SessionActivity } from "../agent/session-activity.js";
@@ -316,5 +316,59 @@ describe("mokun mcp — stdio round trip", () => {
       arguments: { sessionId: "nope" }
     });
     expect(textOf(unknown)).toContain("No Mokun chat with id nope");
+  });
+});
+
+describe("mokun mcp — what leaves the app", () => {
+  it("neither lists nor reads the running incognito chat", async () => {
+    const fetchImpl = async (): Promise<Response> =>
+      Response.json({
+        sessionId: "private-1",
+        incognito: true,
+        workspaceRoot: "/chat-space",
+        sessionActivity: {
+          "private-1": {
+            status: "running",
+            generating: true,
+            phase: "working",
+            pendingPermission: false,
+            pendingUserInput: false
+          }
+        }
+      });
+    const server = backend({
+      discoverRuntimes: async () => [{ port: 1, token: TOKEN, mode: "chat" }],
+      fetchImpl
+    });
+
+    const listed = await server.listChats({ limit: 10 });
+    expect(listed.chats.map((chat) => chat.id)).toEqual(["saved-1"]);
+    await expect(
+      server.readChat({ sessionId: "private-1", lastTurns: 5, maxChars: 2000 })
+    ).rejects.toThrow(/No Mokun chat/);
+  });
+
+  it("aborts the run when the caller cancels its request", async () => {
+    let seen: AbortSignal | undefined;
+    const client = await connect(
+      backend({
+        runTask: (input) =>
+          new Promise((resolve) => {
+            seen = input.signal;
+            input.signal?.addEventListener("abort", () =>
+              resolve({ outcome: "failed", exitCode: null, result: "", timedOut: false })
+            );
+          })
+      })
+    );
+    const cancel = new AbortController();
+    const call = client.callTool(
+      { name: "mokun_run_task", arguments: { prompt: "tidy up", workspace: process.cwd() } },
+      { signal: cancel.signal }
+    );
+    call.catch(() => {});
+    await vi.waitFor(() => expect(seen).toBeDefined());
+    cancel.abort();
+    await vi.waitFor(() => expect(seen?.aborted).toBe(true));
   });
 });

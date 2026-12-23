@@ -73,15 +73,21 @@ export class LiveRuntimeClient {
     return body.result as T;
   }
 
-  /** The runtime's focused chat, workspace and every live chat's status. */
+  /**
+   * The runtime's focused chat, workspace and every live chat's status. An
+   * incognito chat is left out: nothing of it goes to another program.
+   */
   async state(): Promise<LiveRuntimeStateView> {
     const response = await this.request("/api/state", { method: "GET" });
     if (!response.ok) throw new Error(`Mokun state: HTTP ${response.status}`);
     const body: unknown = await response.json();
     const state = isRecord(body) ? body : {};
-    const activity = isRecord(state.sessionActivity) ? state.sessionActivity : {};
+    const activity = isRecord(state.sessionActivity) ? { ...state.sessionActivity } : {};
+    const focused = typeof state.sessionId === "string" ? state.sessionId : null;
+    const incognito = state.incognito === true;
+    if (incognito && focused) delete activity[focused];
     return {
-      focusedSessionId: typeof state.sessionId === "string" ? state.sessionId : null,
+      focusedSessionId: incognito ? null : focused,
       workspaceRoot: typeof state.workspaceRoot === "string" ? state.workspaceRoot : null,
       sessionActivity: activity as Record<string, SessionActivity>
     };
