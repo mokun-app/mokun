@@ -171,4 +171,17 @@ final class CompanionStatePatchTests: XCTestCase {
         XCTAssertEqual(full.rev, 11)
         XCTAssertNil(full.baseRev)
     }
+
+    func testAStepValueFromANewerMacKeepsTheFrame() throws {
+        let json = #"""
+        {"sessionId":"s1","liveTurnPresentation":{"turnId":"t1","startedAt":1,"steps":[
+          {"id":"a","kind":"review","phase":"paused","title":"Look","summary":"","icon":"telescope"}
+        ]}}
+        """#
+        let state = try JSONDecoder().decode(CompanionState.self, from: Data(json.utf8))
+        let step = try XCTUnwrap(state.liveTurnPresentation?.steps.first)
+        XCTAssertEqual(step.kind, .tool)
+        XCTAssertEqual(step.phase, .completed)
+        XCTAssertEqual(step.icon, .tool)
+    }
 }

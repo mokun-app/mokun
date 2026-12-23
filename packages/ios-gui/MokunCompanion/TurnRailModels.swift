@@ -5,16 +5,32 @@ import MokunGUIKit
 // (`liveTurnPresentation` for the in-flight turn, `message.turnPresentation` for
 // finished turns). Mirrors packages/swift-gui …/TurnPresentation.swift.
 
-enum PresentationPhase: String, Codable {
+/// A wire enum a newer Mac may extend: a value this build does not know reads as `unknown`, so it
+/// costs that row's styling and never the frame that carries it.
+protocol LenientWireEnum: RawRepresentable, Codable where RawValue == String {
+    static var unknown: Self { get }
+}
+
+extension LenientWireEnum {
+    init(from decoder: any Decoder) throws {
+        self = Self(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? Self.unknown
+    }
+}
+
+enum PresentationPhase: String, LenientWireEnum {
     case pending, running, completed, failed, cancelled
+    /// A settled row: no spinner that nothing would ever stop.
+    static var unknown: PresentationPhase { .completed }
 }
 
-enum PresentationKind: String, Codable {
+enum PresentationKind: String, LenientWireEnum {
     case thinking, tool, answer
+    static var unknown: PresentationKind { .tool }
 }
 
-enum PresentationIcon: String, Codable {
+enum PresentationIcon: String, LenientWireEnum {
     case read, write, terminal, web, search, git, document, browser, memory, mcp, image, tool
+    static var unknown: PresentationIcon { .tool }
 }
 
 struct MessagePresentation: Codable, Hashable {
