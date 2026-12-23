@@ -86,7 +86,10 @@ function useSearch(search: LocalModelActions["search"], query: string) {
         const models = await search(words);
         if (!cancelled) setAnswer({ words, models });
       } catch (cause) {
-        if (!cancelled) setError(unknownErrorMessage(cause));
+        if (cancelled) return;
+        // Those of the words before would pass for the answer to these.
+        setAnswer({ words, models: [] });
+        setError(unknownErrorMessage(cause));
       } finally {
         if (!cancelled) setSearching(false);
       }

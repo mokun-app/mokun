@@ -72,6 +72,18 @@ function useKeyPresence(
   return [present, (field, value) => setPresent((prev) => ({ ...prev, [field]: value }))];
 }
 
+/** One attempt per provider: what went wrong with one is not said about the next one selected. */
+interface Attempt {
+  busy: boolean;
+  error: string | null;
+}
+
+function useAttempts(selectedId: string | null): [Attempt, (id: string, next: Attempt) => void] {
+  const [attempts, setAttempts] = useState<Record<string, Attempt>>({});
+  const shown = (selectedId && attempts[selectedId]) || { busy: false, error: null };
+  return [shown, (id, next) => setAttempts((prev) => ({ ...prev, [id]: next }))];
+}
+
 export function useProviderCommands(input: {
   actions: ProviderActions;
   settingsActions: ProviderSettingsActions;
@@ -84,10 +96,8 @@ export function useProviderCommands(input: {
 }): ProviderCommands {
   const { actions, settingsActions, credentialBridge, data, models, announcer, onChanged } = input;
   const [present, setPresent] = useKeyPresence(credentialBridge, input.selectedId);
-  const [keyBusy, setKeyBusy] = useState(false);
-  const [keyError, setKeyError] = useState<string | null>(null);
-  const [checking, setChecking] = useState(false);
-  const [checkError, setCheckError] = useState<string | null>(null);
+  const [keyAttempt, setKeyAttempt] = useAttempts(input.selectedId);
+  const [checkAttempt, setCheckAttempt] = useAttempts(input.selectedId);
 
   const ports = useMemo<ProviderSetupPorts>(
     () => ({
@@ -102,12 +112,12 @@ export function useProviderCommands(input: {
 
   return {
     keySaved: (providerId) => present[secretFieldForProvider(providerId) ?? ""] === true,
-    keyBusy,
-    keyError,
+    keyBusy: keyAttempt.busy,
+    keyError: keyAttempt.error,
     saveKey: (entry, key) => {
-      setKeyBusy(true);
-      setKeyError(null);
+      setKeyAttempt(entry.id, { busy: true, error: null });
       void (async () => {
+        let failure: string | null = null;
         try {
           await storeProviderKey(ports, entry, key);
           const field = secretFieldForProvider(entry.id);
@@ -122,7 +132,7 @@ export function useProviderCommands(input: {
               })
             );
           } else {
-            setKeyError(result.error ?? uiText("providers.view.testFailed"));
+            failure = result.error ?? uiText("providers.view.testFailed");
             announcer.announce(
               uiText("providerPane.announce.keyRejected", { name: entry.name }),
               true
@@ -130,23 +140,21 @@ export function useProviderCommands(input: {
           }
           await data.reload();
         } catch (error) {
-          setKeyError(unknownErrorMessage(error));
-          announcer.announce(unknownErrorMessage(error), true);
-        } finally {
-          setKeyBusy(false);
+          failure = unknownErrorMessage(error);
+          announcer.announce(failure, true);
         }
+        setKeyAttempt(entry.id, { busy: false, error: failure });
       })();
     },
-    checking,
-    checkError,
+    checking: checkAttempt.busy,
+    checkError: checkAttempt.error,
     check: (entry) => {
-      setChecking(true);
-      setCheckError(null);
+      setCheckAttempt(entry.id, { busy: true, error: null });
       void actions
         .getModels(entry.id)
         .then((result) => {
           if (result.models.length > 0) models.adopt(entry.id, result.models);
-          setCheckError(result.error ?? null);
+          setCheckAttempt(entry.id, { busy: false, error: result.error ?? null });
           if (result.error) announcer.announce(`${entry.name}: ${result.error}`, true);
           else
             announcer.announce(
@@ -156,8 +164,9 @@ export function useProviderCommands(input: {
               })
             );
         })
-        .catch((error: unknown) => setCheckError(unknownErrorMessage(error)))
-        .finally(() => setChecking(false));
+        .catch((error: unknown) =>
+          setCheckAttempt(entry.id, { busy: false, error: unknownErrorMessage(error) })
+        );
     },
     register: async (entry) => {
       // A plan signs in on its own page; only a provider with a key (or an address) is saved first.

@@ -45,6 +45,10 @@ export interface LocalModels {
   offer: LocalModelOffer | null;
   /** Why the last action did not work. */
   error: string | null;
+  /** What that action was for: a model, a repository, a folder. */
+  errorId: string | null;
+  /** Why the models could not be read. */
+  loadError: string | null;
   /** The model or repository an action is running for. */
   busyId: string | null;
   prefersSmaller: boolean;
@@ -84,6 +88,7 @@ const ENGINE = "";
 interface LibraryState {
   library: LocalLibraryView | null;
   loading: boolean;
+  loadError: string | null;
   arriving: LocalDownloadRow | null;
   load: () => Promise<void>;
 }
@@ -92,6 +97,7 @@ interface LibraryState {
 function useLibrary(actions: LocalModelActions, downloads: readonly LocalDownloadRow[]) {
   const [library, setLibrary] = useState<LocalLibraryView | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [arriving, setArriving] = useState<LocalDownloadRow | null>(null);
   const round = useRef(0);
   const followed = useRef(downloads);
@@ -100,9 +106,14 @@ function useLibrary(actions: LocalModelActions, downloads: readonly LocalDownloa
     round.current += 1;
     const mine = round.current;
     setLoading(true);
-    const answer = await actions.library().catch(() => null);
+    let failure: string | null = null;
+    const answer = await actions.library().catch((cause: unknown) => {
+      failure = unknownErrorMessage(cause);
+      return null;
+    });
     if (mine !== round.current) return;
     if (answer) setLibrary(answer);
+    setLoadError(failure);
     setArriving(null);
     setLoading(false);
   }, [actions]);
@@ -116,17 +127,17 @@ function useLibrary(actions: LocalModelActions, downloads: readonly LocalDownloa
     void load();
   }, [downloads, load]);
 
-  return { library, loading, arriving, load } satisfies LibraryState;
+  return { library, loading, loadError, arriving, load } satisfies LibraryState;
 }
 
 export function useLocalModels(input: LocalModelsInput): LocalModels {
   const { status, actions, active } = input;
-  const { library, loading, arriving, load } = useLibrary(
+  const { library, loading, loadError, arriving, load } = useLibrary(
     actions,
     status?.downloads ?? NO_DOWNLOADS
   );
   const makers = useModelMakers(actions.makers);
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{ id: string; text: string } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [prefersSmaller, setPrefersSmaller] = useState(false);
 
@@ -150,12 +161,12 @@ export function useLocalModels(input: LocalModelsInput): LocalModels {
 
   const act = async (id: string, work: () => Promise<void>): Promise<boolean> => {
     setBusyId(id);
-    setError(null);
+    setFailure(null);
     try {
       await work();
       return true;
     } catch (cause) {
-      setError(unknownErrorMessage(cause));
+      setFailure({ id, text: unknownErrorMessage(cause) });
       return false;
     } finally {
       setBusyId(null);
@@ -175,7 +186,7 @@ export function useLocalModels(input: LocalModelsInput): LocalModels {
     ask().then(
       (picked) => (picked ? take(picked) : false),
       (cause: unknown) => {
-        setError(unknownErrorMessage(cause));
+        setFailure({ id: ENGINE, text: unknownErrorMessage(cause) });
         return false;
       }
     );
@@ -193,7 +204,9 @@ export function useLocalModels(input: LocalModelsInput): LocalModels {
     library,
     loading,
     offer: localModelOffer({ status, library, arriving, inUse: input.inUse, prefersSmaller }),
-    error,
+    error: failure?.text ?? null,
+    errorId: failure?.id ?? null,
+    loadError,
     busyId,
     prefersSmaller,
     setPrefersSmaller,

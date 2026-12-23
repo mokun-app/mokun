@@ -72,6 +72,41 @@ describe("LocalEngineDetail", () => {
     expect(await screen.findByText(/Chats switch to Finch 1 from Example Cloud\./)).toBeTruthy();
   });
 
+  it("lists the other downloads while the offer shows the first", async () => {
+    const row = { bytes: 1, totalBytes: 9, phase: "waiting" as const, maker: "wren-labs" };
+    const downloads = [
+      { ...row, id: "acme/Finch-9B-GGUF:Q4_0", name: "Finch 9B" },
+      { ...row, id: "acme/Wren-4B-GGUF:Q8_0", name: "Wren 4B" }
+    ];
+    open({ downloads }, { models: [] });
+    expect(await screen.findByText("Wren 4B")).toBeTruthy();
+    expect(screen.queryByText("No models yet")).toBeNull();
+  });
+
+  it("says why the models cannot be read, and asks again", async () => {
+    const actions = fakeLocalModelActions();
+    vi.mocked(actions.library).mockRejectedValueOnce(new Error("The runtime is busy."));
+    render(
+      <WithLocalModels actions={actions} status={engineOff}>
+        {(local) => (
+          <LocalEngineDetail
+            mode="light"
+            local={local}
+            settings={null}
+            checked={[]}
+            choices={[]}
+            live={{ provider: "", model: "" }}
+            onToggle={vi.fn()}
+          />
+        )}
+      </WithLocalModels>
+    );
+    expect(await screen.findByText("The runtime is busy.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("Models")).toBeTruthy();
+    expect(screen.queryByText("The runtime is busy.")).toBeNull();
+  });
+
   it("points at a model's file", async () => {
     const actions = open();
     fireEvent.click(await screen.findByRole("button", { name: "More for Wren 4B" }));

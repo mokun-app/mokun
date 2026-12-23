@@ -43,6 +43,8 @@ function ModelsSection(
   const { mode, local } = props;
   const confirm = useConfirmAlert(mode);
   const models = local.library?.models ?? [];
+  // Without a model the offer above already shows the first download.
+  const downloads = (local.status?.downloads ?? []).slice(models.length > 0 ? 0 : 1);
   const askDelete = (model: LocalModelRow): void => {
     const leaving = { provider: LOCAL_ENGINE_PROVIDER, model: model.id };
     const plan = turnOffPlan(leaving, props.live, props.choices);
@@ -72,17 +74,14 @@ function ModelsSection(
           </Button>
         }
       >
-        {/* Without a model the offer above already shows the download. */}
-        {models.length > 0
-          ? local.status?.downloads.map((download) => (
-              <LocalDownloadSettingsRow
-                key={download.id}
-                mode={mode}
-                local={local}
-                download={download}
-              />
-            ))
-          : null}
+        {downloads.map((download) => (
+          <LocalDownloadSettingsRow
+            key={download.id}
+            mode={mode}
+            local={local}
+            download={download}
+          />
+        ))}
         {models.map((model) => (
           <LocalModelSettingsRow
             key={model.id}
@@ -92,7 +91,7 @@ function ModelsSection(
             onCustomize={() => props.onCustomize(model.id)}
           />
         ))}
-        {models.length === 0 ? (
+        {models.length === 0 && downloads.length === 0 ? (
           <SettingsNote mode={mode}>{uiText("localModels.page.noModelsYet")}</SettingsNote>
         ) : null}
         {local.error ? (
@@ -213,6 +212,15 @@ export function LocalEngineDetail(props: LocalModelSettingsRowProps): JSX.Elemen
         </>
       ) : local.loading ? (
         <Spinner size="small" gap={10} label={uiText("localModels.offer.readingModels")} />
+      ) : local.loadError ? (
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "start", gap: 10 }}>
+          <InlineError mode={mode} size="body">
+            {local.loadError}
+          </InlineError>
+          <Button mode={mode} size="compact" onClick={local.prepare}>
+            {uiText("localModels.tryAgain")}
+          </Button>
+        </div>
       ) : null}
       {finds ? (
         <FindModelsDialog mode={mode} local={local} onClose={() => setFinds(false)} />

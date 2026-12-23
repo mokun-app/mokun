@@ -139,6 +139,7 @@ permissions = [
   "allow-use-model-folder-from-grant",
   "allow-use-listed-model-folder",
   "allow-open-model-folder",
+  "allow-show-model-file",
   "allow-show-chat-attachment-picker",
   "allow-attach-chat-file-from-grant",
   "allow-attach-brief-file-from-grant",

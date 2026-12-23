@@ -62,6 +62,7 @@ fn main() {
             "use_model_folder_from_grant",
             "use_listed_model_folder",
             "open_model_folder",
+            "show_model_file",
             "show_chat_attachment_picker",
             "attach_chat_file_from_grant",
             "attach_brief_file_from_grant",

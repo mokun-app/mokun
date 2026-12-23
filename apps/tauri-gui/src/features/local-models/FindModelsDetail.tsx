@@ -249,7 +249,7 @@ export function FindModelsDetail({
         <div
           style={{ flex: 1, minWidth: 0, ...sizeStyle("bodySmall"), color: palette.inkSecondary }}
         >
-          {local.error ? (
+          {local.error && local.errorId === find.repo ? (
             <InlineError mode={mode} size="body">
               {local.error}
             </InlineError>
