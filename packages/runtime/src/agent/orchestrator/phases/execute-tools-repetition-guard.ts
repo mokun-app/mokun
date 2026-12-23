@@ -112,7 +112,19 @@ async function recoverIdenticalCallLoop(
     host.maxLoopRecoveries
   );
   host.submitCounters.noteLoopRecovery(loopRecovery.attempt);
+  const rejectBatch = () =>
+    recordGuardRejectionInHistory(
+      host,
+      toolCalls,
+      renderHarnessAnswer({
+        status: "not_run",
+        code: "repeated_call_rejected",
+        fields: { count: rep.count },
+        body: "This exact call with these exact arguments was rejected. Change approach."
+      })
+    );
   if (!loopRecovery.allowed) {
+    rejectBatch();
     return stopWithAnswer(
       host,
       tctx,
@@ -144,16 +156,7 @@ async function recoverIdenticalCallLoop(
     toolCalls.map(toolCallSignature)
   );
   setStructuredRunControl(host, "recovery-mode", { kind: "recovery-mode", mode }, { ttlTurns: 3 });
-  recordGuardRejectionInHistory(
-    host,
-    toolCalls,
-    renderHarnessAnswer({
-      status: "not_run",
-      code: "repeated_call_rejected",
-      fields: { count: rep.count },
-      body: "This exact call with these exact arguments was rejected. Change approach."
-    })
-  );
+  rejectBatch();
   host.loopGuard.reset();
   return retryAfterRecovery(loopRecovery);
 }

@@ -197,3 +197,27 @@ describe("identical-call abort", () => {
     expect(history.at(-1)?.content).toContain("code=repeated_call_rejected");
   });
 });
+
+describe("identical call past the recovery budget", () => {
+  it("answers every call of the batch before the run stops", async () => {
+    const { host, history, emitted, loopGuard } = makeHost();
+    const toolCalls = [call("workspace_read", { path: "notes.md" })];
+    vi.spyOn(loopGuard, "checkRepetition").mockReturnValue({
+      shouldAbort: true,
+      shouldWarn: false,
+      count: 4
+    } as ReturnType<LoopGuard["checkRepetition"]>);
+    Object.assign(host, {
+      maxLoopRecoveries: 0,
+      submitCounters: { noteLoopRecovery: () => {}, loopRecoveryCount: 0 },
+      transitionTurn: () => {},
+      turnState: { current: "executing", isTerminal: () => false },
+      emitTurnEndedToClient: () => {}
+    });
+
+    await checkToolCallRepetitionGuard(host, tctx(), toolCalls);
+
+    expect(history[0]).toMatchObject({ role: "tool", tool_call_id: toolCalls[0]!.id });
+    expect(emitted.some((event) => event.type === "tool_result")).toBe(true);
+  });
+});
