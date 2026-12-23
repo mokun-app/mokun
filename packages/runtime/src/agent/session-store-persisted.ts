@@ -84,7 +84,8 @@ export function buildPersistedSession(args: {
     ...(existing?.title ? { existingTitle: existing.title } : {}),
     messages: state.messages
   });
-  const todos = state.todos ?? existing?.todos ?? [];
+  // An empty list is saved too: without the field, a restore rebuilds from history.
+  const todos = state.todos ?? existing?.todos;
   const activeTodoObligationEpochId =
     state.activeTodoObligationEpochId !== undefined
       ? state.activeTodoObligationEpochId
@@ -121,7 +122,7 @@ export function buildPersistedSession(args: {
     updatedAt: activity ? Date.now() : (args.existingUpdatedAt ?? Date.now()),
     settings: redactSettingsForPersistence(settings),
     messages,
-    ...(todos.length > 0 ? { todos } : {}),
+    ...(todos ? { todos } : {}),
     ...(activeTodoObligationEpochId ? { activeTodoObligationEpochId } : {}),
     ...(contextEpoch ? { contextEpoch } : {}),
     ...(optional.workingFolder

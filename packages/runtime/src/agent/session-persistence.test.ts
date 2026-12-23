@@ -18,6 +18,8 @@ import {
 } from "./theme.js";
 import { makeTempDir } from "@mokun/core/test-support";
 import { ensureSessionDb } from "./session-db.js";
+import { restoreTodosFromSession } from "./session-restore.js";
+import { buildPersistedSession } from "./session-store-persisted.js";
 
 const previousHome = process.env.HOME;
 
@@ -864,5 +866,35 @@ describe("session persistence", () => {
       "/tmp/project"
     );
     expect(loadSession("old-chat")?.updatedAt).toBe(20_000);
+  });
+});
+
+describe("saved todo list", () => {
+  it("stays empty when the session was saved with an empty list", () => {
+    const writeTodos = {
+      id: "todo-1",
+      type: "function" as const,
+      function: {
+        name: "update_todo_list",
+        arguments: JSON.stringify({ todos: [{ content: "Water the plants", status: "pending" }] })
+      }
+    };
+    const data = buildPersistedSession({
+      id: "forked-chat",
+      state: { messages: [], todos: [] },
+      settings: defaultSettings,
+      workspaceRoot: undefined,
+      existing: null,
+      storedUserCount: 0,
+      messages: [],
+      existingUpdatedAt: undefined,
+      activity: false
+    });
+
+    const restored = restoreTodosFromSession(data, [
+      { id: "m1", order: 0, role: "assistant", text: "", createdAt: 1, toolCalls: [writeTodos] }
+    ]);
+
+    expect(restored).toEqual([]);
   });
 });
