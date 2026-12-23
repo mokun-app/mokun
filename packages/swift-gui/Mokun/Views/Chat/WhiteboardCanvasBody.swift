@@ -35,6 +35,8 @@ struct WhiteboardCanvasBody: View {
     @State private var pageKey: String?
     /// Page refreshes the board asked for itself (failed load, "reload me").
     @State private var localReloadToken = 0
+    /// The page's `confirm` / `alert`, waiting for the user.
+    @State private var dialog: DesignPreviewDialog?
 
     /// Which page to render: session + board + every reload request. Keys the
     /// one structured load task, so a superseded load is cancelled and dropped.
@@ -57,7 +59,9 @@ struct WhiteboardCanvasBody: View {
     var body: some View {
         ZStack {
             MokunTheme.panelMuted
-            if let page {
+            // A page of the previous board leaves before it can be handed this board's host: what it
+            // still saves on the way out belongs to its own file.
+            if let page, pageKey == Self.boardKey(sessionId: sessionId, path: artifact.path) {
                 WhiteboardHostView(
                     bridge: WhiteboardPreviewBridge(
                         html: page,
@@ -67,7 +71,11 @@ struct WhiteboardCanvasBody: View {
                         pagesToken: pages?.pagesToken ?? 0,
                         focusToken: pages?.focusToken ?? 0,
                         handleRequest: handle,
-                        requestFreshPage: { localReloadToken &+= 1 }
+                        requestFreshPage: { localReloadToken &+= 1 },
+                        presentDialog: { next in
+                            dialog?.dismiss()
+                            dialog = next
+                        }
                     ),
                     onLoadError: { loadError = $0 }
                 )
@@ -85,6 +93,12 @@ struct WhiteboardCanvasBody: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .pageDialog(dialog) {
+            let closing = dialog
+            dialog = nil
+            // After the button's own answer; Esc counts as Cancel.
+            Task { @MainActor in closing?.dismiss() }
+        }
         .onChange(of: pages?.boardToken) { _, _ in notifyToken += 1 }
         .task(id: pageRequest) {
             let request = pageRequest
@@ -96,8 +110,10 @@ struct WhiteboardCanvasBody: View {
         }
     }
 
+    static func boardKey(sessionId: String?, path: String) -> String { "\(sessionId ?? "")|\(path)" }
+
     private func loadPage(_ request: PageRequest) async {
-        let key = "\(request.sessionId ?? "")|\(request.path)"
+        let key = Self.boardKey(sessionId: request.sessionId, path: request.path)
         if pageKey != key {
             // Never keep showing (and saving into) the previous board.
             page = nil

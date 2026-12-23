@@ -75,6 +75,10 @@ enum WhiteboardHostPolicy {
 
     static let notifyScript = "window.mokunWhiteboardHostNotify && mokunWhiteboardHostNotify()"
 
+    /// Run before the board goes away: commits an open text field and saves what the autosave still
+    /// holds. An async function body, so it resolves once the save is done.
+    static let flushScript = "await window.mokunWhiteboardHostFlush?.()"
+
     /// The design pages the board shows were written: the editor fetches their pictures again.
     /// The editor takes the keyboard back when the page that covered the board has gone.
     static let focusScript = "window.mokunWhiteboardHostFocus && mokunWhiteboardHostFocus()"

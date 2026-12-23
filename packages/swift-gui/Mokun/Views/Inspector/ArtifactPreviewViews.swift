@@ -428,7 +428,10 @@ struct WhiteboardHostView: NSViewRepresentable {
     }
 
     static func dismantleNSView(_ webView: WhiteboardWebView, coordinator: Coordinator) {
-        webView.configuration.userContentController.removeScriptMessageHandler(forName: whiteboardHostChannel)
+        // The web view and its message handler stay until the page has handed over what it holds.
+        webView.callAsyncJavaScript(WhiteboardHostPolicy.flushScript, in: nil, in: .page) { _ in
+            webView.configuration.userContentController.removeScriptMessageHandler(forName: whiteboardHostChannel)
+        }
     }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
@@ -475,6 +478,29 @@ struct WhiteboardHostView: NSViewRepresentable {
             windowFeatures: WKWindowFeatures
         ) -> WKWebView? {
             ArtifactNavigationRouting.newWindow(for: navigationAction)
+        }
+
+        /// "Import board…" is a file input.
+        func webView(
+            _ webView: WKWebView,
+            runOpenPanelWith parameters: WKOpenPanelParameters,
+            initiatedByFrame frame: WKFrameInfo,
+            completionHandler: @escaping @MainActor @Sendable ([URL]?) -> Void
+        ) {
+            WebFilePanel.open(parameters, message: webView.title ?? "", for: webView, completion: completionHandler)
+        }
+
+        /// The editor asks before an import replaces the board.
+        func webView(
+            _ webView: WKWebView,
+            runJavaScriptConfirmPanelWithMessage message: String,
+            initiatedByFrame frame: WKFrameInfo,
+            completionHandler: @escaping @MainActor @Sendable (Bool) -> Void
+        ) {
+            guard let present = bridge.presentDialog else { return completionHandler(false) }
+            present(DesignPreviewDialog(kind: .confirm, message: message, pageTitle: webView.title ?? "") { accepted, _ in
+                completionHandler(accepted)
+            })
         }
 
         func userContentController(
@@ -531,6 +557,8 @@ struct WhiteboardPreviewBridge {
     var handleRequest: (WhiteboardHostRequest, @escaping ([String: Any]) -> Void) -> Void
     /// Reload / crash: fetch a freshly rendered editor page.
     var requestFreshPage: () -> Void
+    /// Shows the page's `confirm`; without a presenter it answers no.
+    var presentDialog: ((DesignPreviewDialog) -> Void)? = nil
 
     /// Mokun's accent as `#rrggbb` for the editor chrome.
     @MainActor

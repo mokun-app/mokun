@@ -255,13 +255,18 @@ extension View {
     /// applies it (the pane, the Canvas and inspector page views, Present):
     /// the page's script waits on the host, and only a presenter answers it.
     func designPreviewDialogs(_ host: DesignPreviewHost) -> some View {
+        pageDialog(host.dialog) { host.closeDialog() }
+    }
+
+    /// One web page dialog with the shared alert card; `close` runs when the card goes away.
+    func pageDialog(_ shown: DesignPreviewDialog?, close: @escaping @MainActor () -> Void) -> some View {
         mokunAlert(
             "The page says",
             isPresented: Binding(
-                get: { host.dialog != nil },
-                set: { if !$0 { host.closeDialog() } }
+                get: { shown != nil },
+                set: { if !$0 { close() } }
             ),
-            presenting: host.dialog
+            presenting: shown
         ) { dialog in
             DesignPreviewDialogActions(dialog: dialog)
         } message: { dialog in

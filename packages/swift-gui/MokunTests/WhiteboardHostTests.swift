@@ -82,6 +82,17 @@ final class WhiteboardHostTests: XCTestCase {
         XCTAssertNotNil(WhiteboardHostPolicy.replyScript(id: "r2", result: reply), "the reply travels as JSON")
     }
 
+    func testTheFlushScriptCallsTheEditorsHookOnlyWhenItIsThere() throws {
+        let context = try XCTUnwrap(JSContext())
+        context.evaluateScript("var window = this; var calls = 0;")
+        let run = "(async function () { \(WhiteboardHostPolicy.flushScript) })()"
+        context.evaluateScript(run)
+        XCTAssertNil(context.exception, "an editor without the hook ignores it")
+        context.evaluateScript("window.mokunWhiteboardHostFlush = async function () { calls += 1; };")
+        context.evaluateScript(run)
+        XCTAssertEqual(context.evaluateScript("calls")?.toInt32(), 1)
+    }
+
     func testThePagesChangedScriptCallsTheEditorsHookOnlyWhenItIsThere() throws {
         let context = try XCTUnwrap(JSContext())
         context.evaluateScript("var window = this; var calls = 0;")

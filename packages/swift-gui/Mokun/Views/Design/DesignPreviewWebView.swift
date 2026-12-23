@@ -253,20 +253,9 @@ struct DesignPreviewWebView: NSViewRepresentable {
             initiatedByFrame frame: WKFrameInfo,
             completionHandler: @escaping @MainActor @Sendable ([URL]?) -> Void
         ) {
-            let panel = NSOpenPanel()
-            panel.canChooseFiles = true
-            panel.canChooseDirectories = parameters.allowsDirectories
-            panel.allowsMultipleSelection = parameters.allowsMultipleSelection
-            panel.message = pageTitle(webView)
-            openPanel = panel
-            let finish: @MainActor (NSApplication.ModalResponse) -> Void = { [weak self] response in
+            openPanel = WebFilePanel.open(parameters, message: pageTitle(webView), for: webView) { [weak self] urls in
                 self?.openPanel = nil
-                completionHandler(response == .OK ? panel.urls : nil)
-            }
-            if let window = webView.window {
-                panel.beginSheetModal(for: window) { response in MainActor.assumeIsolated { finish(response) } }
-            } else {
-                panel.begin { response in MainActor.assumeIsolated { finish(response) } }
+                completionHandler(urls)
             }
         }
 
@@ -382,6 +371,34 @@ enum DesignPreviewAgentWorld {
 
     static func remove(from controller: WKUserContentController) {
         controller.removeScriptMessageHandler(forName: designPreviewAgentChannel, contentWorld: world)
+    }
+}
+
+/// A web page's file input: the open panel, as a sheet on the web view's window. WebKit shows none
+/// of its own, so every page with a file input needs this from its UI delegate.
+@MainActor
+enum WebFilePanel {
+    @discardableResult
+    static func open(
+        _ parameters: WKOpenPanelParameters,
+        message: String,
+        for webView: WKWebView,
+        completion: @escaping @MainActor @Sendable ([URL]?) -> Void
+    ) -> NSOpenPanel {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = parameters.allowsDirectories
+        panel.allowsMultipleSelection = parameters.allowsMultipleSelection
+        panel.message = message
+        let finish: @MainActor (NSApplication.ModalResponse) -> Void = { response in
+            completion(response == .OK ? panel.urls : nil)
+        }
+        if let window = webView.window {
+            panel.beginSheetModal(for: window) { response in MainActor.assumeIsolated { finish(response) } }
+        } else {
+            panel.begin { response in MainActor.assumeIsolated { finish(response) } }
+        }
+        return panel
     }
 }
 
