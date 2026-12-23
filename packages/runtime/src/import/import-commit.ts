@@ -21,7 +21,7 @@ import type {
   ProfileProposal,
   StyleProposal
 } from "./import-bundle.js";
-import { putImportBatch, type ImportBatchRecord } from "./import-ledger.js";
+import { projectFileDigests, putImportBatch, type ImportBatchRecord } from "./import-ledger.js";
 import {
   resolveMemoryTarget,
   sharedChatRoot,
@@ -30,7 +30,11 @@ import {
   type MemoryTarget
 } from "./import-memory-write.js";
 import { sharedImportSession, type ImportSession } from "./import-preview.js";
-import { createImportedProject, type ProjectDeps } from "./import-project-write.js";
+import {
+  createImportedProject,
+  type CreatedProject,
+  type ProjectDeps
+} from "./import-project-write.js";
 import { cleanImportText } from "./import-text.js";
 
 export type ChatChoice = "sidebar" | "searchable" | "none";
@@ -138,6 +142,15 @@ function stagingRoot(configDir: string): string {
   return path.join(configDir, "imports", "staging");
 }
 
+/** A project as the ledger keeps it, with the files it starts with. */
+function ledgerProject(made: CreatedProject): ImportBatchRecord["projects"][number] {
+  return {
+    id: made.id,
+    root: made.workspaceRoot,
+    files: projectFileDigests(made.workspaceRoot)
+  };
+}
+
 function createProjects(
   phase: Phase
 ): Map<string, { root: string; conversations: ImportedConversation[] }> {
@@ -145,7 +158,7 @@ function createProjects(
   const created = new Map<string, { root: string; conversations: ImportedConversation[] }>();
   for (const project of bundle.projects.filter((p) => request.projectIds.includes(p.id))) {
     const made = createImportedProject(deps, project, stagingRoot(phase.configDir));
-    record.projects.push({ id: made.id, root: made.workspaceRoot });
+    record.projects.push(ledgerProject(made));
     created.set(project.id, { root: made.workspaceRoot, conversations: project.conversations });
     counts.projects++;
     counts.files += made.filesAttached;
@@ -157,7 +170,7 @@ function createProjects(
       { name: APP_NAMES[bundle.app], files: [] },
       stagingRoot(phase.configDir)
     );
-    record.projects.push({ id: made.id, root: made.workspaceRoot });
+    record.projects.push(ledgerProject(made));
     created.set("", { root: made.workspaceRoot, conversations: bundle.conversations });
     putImportBatch(phase.configDir, record);
   }

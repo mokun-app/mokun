@@ -1,11 +1,23 @@
 /**
  * Undoing a batch removes exactly what the ledger says it created: memories
  * (hard-deleted, so no tombstone stays), chats, then projects through the
- * existing delete paths. Items already gone count as removed.
+ * existing delete paths. A project that has since gained a chat, a memory or a
+ * file of the user's stays, without the imported items. Items already gone
+ * count as removed; what could not be removed stays in the ledger.
  */
+import fs from "node:fs";
+
+import { listSessions } from "../agent/session-store.js";
 import type { IpcServerDeps } from "../ipc/ipc-server-deps.js";
-import { noteSuppressedError } from "../utils/unknown-error.js";
-import { readImportLedger, removeImportBatch } from "./import-ledger.js";
+import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
+import { asRecord } from "../utils/unknown-record.js";
+import {
+  projectHasOtherFiles,
+  putImportBatch,
+  readImportLedger,
+  removeImportBatch,
+  type ImportBatchRecord
+} from "./import-ledger.js";
 import { resolveMemoryTarget, type MemoryDeps } from "./import-memory-write.js";
 import { sharedImportSession, type ImportSession } from "./import-preview.js";
 
@@ -16,6 +28,96 @@ export interface UndoResult {
   success: boolean;
   removed: { memories: number; chats: number; projects: number };
   error?: string;
+}
+
+interface UndoRun {
+  deps: UndoDeps;
+  batch: ImportBatchRecord;
+  removed: UndoResult["removed"];
+  /** What is still to be undone. */
+  left: Pick<ImportBatchRecord, "memories" | "sessionIds" | "projects">;
+  error?: string;
+}
+
+function removeMemories(run: UndoRun): void {
+  for (const memory of run.batch.memories) {
+    const service =
+      resolveMemoryTarget(run.deps, memory.root)?.service ?? run.deps.memoryService ?? undefined;
+    if (!service) run.left.memories.push(memory);
+    else if (service.hardDelete(memory.id)) run.removed.memories++;
+  }
+}
+
+async function removeChats(run: UndoRun): Promise<void> {
+  const stored = new Set(listSessions().map((chat) => chat.id));
+  for (const id of run.batch.sessionIds) {
+    if (!stored.has(id)) {
+      run.removed.chats++;
+      continue;
+    }
+    try {
+      const result = await run.deps.deleteSession?.(id);
+      if (result?.ok) {
+        run.removed.chats++;
+        continue;
+      }
+      if (result?.error) run.error ??= result.error.message;
+    } catch (error) {
+      noteSuppressedError("import-undo.deleteSession", error, "best-effort");
+      run.error ??= unknownErrorMessage(error);
+    }
+    run.left.sessionIds.push(id);
+  }
+}
+
+/** Whether the project holds a chat, memory or file that the batch did not bring in. */
+function holdsOtherContent(run: UndoRun, project: ImportBatchRecord["projects"][number]): boolean {
+  const imported = new Set(run.batch.sessionIds);
+  if (listSessions(project.root).some((chat) => !imported.has(chat.id))) return true;
+  const target = resolveMemoryTarget(run.deps, project.root);
+  const ownMemories = new Set(run.batch.memories.map((memory) => memory.id));
+  const found = target?.service.list({
+    workspaceHash: target.workspaceHash,
+    minConfidence: 0,
+    maxResults: ownMemories.size + 1
+  }).results;
+  if (found?.some((memory) => !ownMemories.has(memory.id))) return true;
+  return projectHasOtherFiles(project, imported);
+}
+
+/** An empty list is also what an unreadable index reads as, so then the folder must be gone too. */
+function projectIsGone(deps: UndoDeps, project: ImportBatchRecord["projects"][number]): boolean {
+  const records = deps.listChatProjectRecords?.();
+  if (!records || records.some((record) => asRecord(record)?.id === project.id)) return false;
+  return records.length > 0 || !fs.existsSync(project.root);
+}
+
+/** Deleting a project takes its chats and memories along, so none of the batch's may be left in it. */
+function hasLeftovers(run: UndoRun, root: string): boolean {
+  if (run.left.memories.some((memory) => memory.root === root)) return true;
+  const left = new Set(run.left.sessionIds);
+  return left.size > 0 && listSessions(root).some((chat) => left.has(chat.id));
+}
+
+async function removeProjects(run: UndoRun): Promise<void> {
+  for (const project of run.batch.projects) {
+    if (projectIsGone(run.deps, project)) {
+      run.removed.projects++;
+      continue;
+    }
+    try {
+      if (holdsOtherContent(run, project)) continue;
+      if (!hasLeftovers(run, project.root) && run.deps.deleteProject) {
+        await run.deps.deleteProject({ workspaceRoot: project.root, projectId: project.id });
+        run.removed.projects++;
+        continue;
+      }
+    } catch (error) {
+      noteSuppressedError("import-undo.deleteProject", error, "best-effort");
+      run.error ??= unknownErrorMessage(error);
+    }
+    run.left.projects.push(project);
+  }
 }
 
 export async function undoImport(
@@ -33,22 +135,15 @@ export async function undoImport(
   const batch =
     readImportLedger(deps.configDir).find((entry) => entry.batchId === batchId) ?? record;
 
-  for (const { id, root } of batch.memories) {
-    const service = resolveMemoryTarget(deps, root)?.service ?? deps.memoryService;
-    if (service?.hardDelete(id)) removed.memories++;
+  const left: UndoRun["left"] = { memories: [], sessionIds: [], projects: [] };
+  const run: UndoRun = { deps, batch, removed, left };
+  removeMemories(run);
+  await removeChats(run);
+  await removeProjects(run);
+  if (left.memories.length + left.sessionIds.length + left.projects.length === 0) {
+    removeImportBatch(deps.configDir, batchId);
+    return { success: true, removed };
   }
-  for (const id of batch.sessionIds) {
-    const result = await deps.deleteSession?.(id);
-    if (result?.ok) removed.chats++;
-  }
-  for (const project of batch.projects) {
-    try {
-      await deps.deleteProject?.({ workspaceRoot: project.root, projectId: project.id });
-      removed.projects++;
-    } catch (error) {
-      noteSuppressedError("import-undo.deleteProject", error, "best-effort");
-    }
-  }
-  removeImportBatch(deps.configDir, batchId);
-  return { success: true, removed };
+  putImportBatch(deps.configDir, { ...batch, ...left });
+  return { success: false, removed, ...(run.error ? { error: run.error } : {}) };
 }

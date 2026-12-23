@@ -12,6 +12,7 @@ import {
   saveSession
 } from "../agent/theme.js";
 import type { AppSettings } from "../agent/theme-settings.js";
+import { deleteChatProjectData } from "../chat/project-deletion.js";
 import type { EmbeddingProvider } from "../embeddings/embedding-provider.js";
 import { MemoryService } from "../memory/memory-service.js";
 import type { ImportBundle } from "./import-bundle.js";
@@ -51,7 +52,9 @@ interface World {
 }
 
 function makeWorld(): World {
-  const configDir = makeTempDirSync("mokun-import-config-");
+  const configDir = fs.realpathSync(makeTempDirSync("mokun-import-config-"));
+  const projectsDir = path.join(configDir, "Chat Projects", "Projects");
+  fs.mkdirSync(projectsDir, { recursive: true });
   const service = new MemoryService({
     dbPath: path.join(configDir, "memory.db"),
     embeddingProvider: new DistinctEmbeddings()
@@ -67,7 +70,10 @@ function makeWorld(): World {
     configDir,
     memoryService: service,
     workspaceHash: "focused",
-    listChatProjectRecords: () => [{ id: "default-chat", rootPath: SHARED_ROOT }],
+    listChatProjectRecords: () => [
+      { id: "default-chat", rootPath: SHARED_ROOT },
+      ...world.projects.map(({ id, root }) => ({ id, rootPath: root }))
+    ],
     projectMemoryFor: (root) => ({
       workspaceHash: `hash:${root}`,
       memoryService:
@@ -79,7 +85,9 @@ function makeWorld(): World {
     },
     createChatProject: ({ name }) => {
       const id = `${name.toLowerCase().replace(/\W+/g, "-")}-${world.projects.length}`;
-      const root = `/mokun/projects/${id}`;
+      const root = path.join(projectsDir, id);
+      fs.mkdirSync(root);
+      fs.writeFileSync(path.join(root, ".mokun-chat-project.json"), JSON.stringify({ id, name }));
       world.projects.push({ id, root });
       return { id, name, workspaceRoot: root };
     },
@@ -94,6 +102,9 @@ function makeWorld(): World {
         ...(filename ? { filename } : {}),
         text: fs.readFileSync(file, "utf8")
       });
+      const root = world.projects.find((p) => p.id === id)!.root;
+      fs.mkdirSync(path.join(root, "library"), { recursive: true });
+      fs.copyFileSync(file, path.join(root, "library", filename ?? "file.txt"));
       return { success: true };
     }
   };
@@ -321,5 +332,189 @@ describe("commitImport and undoImport", () => {
     const learned = world.service.getById(ledger.memories[0]!.id);
     expect(learned?.tags).toContain(`import:${result.batchId}`);
     expect(learned?.source).toBe("agent-observation");
+  });
+});
+
+/** An imported project with one chat and a second project holding the loose chat. */
+async function importGarden() {
+  const world = makeWorld();
+  const session = new ImportSession();
+  const { previewId } = session.put(bundle());
+  const { batchId } = await commitImport(
+    world.deps,
+    {
+      previewId,
+      memories: [{ id: "m2", text: "Beds are four" }],
+      projectIds: ["p1"],
+      chats: "sidebar"
+    },
+    session
+  );
+  const deleteProject = async ({
+    workspaceRoot,
+    projectId
+  }: {
+    workspaceRoot: string;
+    projectId?: string;
+  }) => {
+    const index = path.join(world.configDir, "Chat Projects", "index.json");
+    const entries = [{ id: "default-chat", rootPath: SHARED_ROOT }].concat(
+      world.projects.map(({ id, root }) => ({ id, rootPath: root }))
+    );
+    fs.writeFileSync(index, JSON.stringify({ projects: entries }));
+    const result = await deleteChatProjectData({
+      configDir: world.configDir,
+      workspaceRoot,
+      ...(projectId ? { projectId } : {}),
+      workspaceHash: `hash:${workspaceRoot}`,
+      memoryService: world.service
+    });
+    world.projects = world.projects.filter((project) => project.root !== workspaceRoot);
+    return result;
+  };
+  const undoDeps = {
+    ...world.deps,
+    deleteSession: (id: string) => deleteSession(id),
+    deleteProject
+  };
+  const garden = world.projects[0]!;
+  return { world, session, batchId, garden, undoDeps };
+}
+
+describe("undoImport with a project the user has worked in", () => {
+  beforeEach(() => {
+    process.env.HOME = makeTempDirSync("mokun-import-home-");
+  });
+  afterEach(() => {
+    if (previousHome === undefined) delete process.env.HOME;
+    else process.env.HOME = previousHome;
+  });
+
+  const inProject = (world: World, root: string) =>
+    world.service
+      .list({ workspaceHash: `hash:${root}`, minConfidence: 0 })
+      .results.map((memory) => memory.content);
+
+  it("keeps the project with the user's chat and memory and removes only the imports", async () => {
+    const { world, session, batchId, garden, undoDeps } = await importGarden();
+    saveSession(
+      "own-chat",
+      { messages: [{ role: "user", text: "Which soil for leeks?", createdAt: Date.now() }] },
+      world.settings,
+      garden.root
+    );
+    await world.service.createWithSemanticDedup({
+      workspaceHash: `hash:${garden.root}`,
+      sessionId: "own-chat",
+      category: "fact",
+      topic: "soil",
+      content: "Leeks sit in the north bed",
+      source: "user"
+    });
+
+    const undone = await undoImport(undoDeps, batchId, session);
+
+    expect(undone).toEqual({ success: true, removed: { memories: 1, chats: 2, projects: 1 } });
+    expect(listSessions().map((meta) => meta.id)).toEqual(["own-chat"]);
+    expect(inProject(world, garden.root)).toEqual(["Leeks sit in the north bed"]);
+    expect(fs.existsSync(garden.root)).toBe(true);
+    expect(world.projects.map((project) => project.id)).toEqual([garden.id]);
+    expect(readImportLedger(world.configDir)).toEqual([]);
+  });
+
+  it("keeps a project the user added a file to", async () => {
+    const { session, batchId, garden, undoDeps } = await importGarden();
+    const own = path.join(garden.root, "library", "plan", "plan.md");
+    fs.mkdirSync(path.dirname(own), { recursive: true });
+    fs.writeFileSync(own, "Sow in April.");
+
+    const undone = await undoImport(undoDeps, batchId, session);
+
+    expect(undone).toEqual({ success: true, removed: { memories: 1, chats: 2, projects: 1 } });
+    expect(fs.readFileSync(own, "utf8")).toBe("Sow in April.");
+  });
+
+  it("keeps the ledger entry when a project cannot be deleted, so undo can be repeated", async () => {
+    const { world, session, batchId, undoDeps } = await importGarden();
+    const busy = {
+      ...undoDeps,
+      deleteProject: async () => {
+        throw new Error("Stop the active turn before deleting its project");
+      }
+    };
+
+    const refused = await undoImport(busy, batchId, session);
+
+    expect(refused).toEqual({
+      success: false,
+      removed: { memories: 1, chats: 2, projects: 0 },
+      error: "Stop the active turn before deleting its project"
+    });
+    expect(readImportLedger(world.configDir)[0]).toMatchObject({
+      batchId,
+      memories: [],
+      sessionIds: [],
+      projects: [{}, {}]
+    });
+
+    const retried = await undoImport(undoDeps, batchId, session);
+
+    expect(retried).toEqual({ success: true, removed: { memories: 0, chats: 0, projects: 2 } });
+    expect(readImportLedger(world.configDir)).toEqual([]);
+  });
+});
+
+describe("undoImport after the user already deleted what was imported", () => {
+  beforeEach(() => {
+    process.env.HOME = makeTempDirSync("mokun-import-home-");
+  });
+  afterEach(() => {
+    if (previousHome === undefined) delete process.env.HOME;
+    else process.env.HOME = previousHome;
+  });
+
+  it("counts a chat deleted by hand as undone", async () => {
+    const { world, session, batchId, undoDeps } = await importGarden();
+    const [first] = readImportLedger(world.configDir)[0]!.sessionIds;
+    await deleteSession(first!);
+    const strict = {
+      ...undoDeps,
+      deleteSession: (id: string) => {
+        if (!listSessions().some((chat) => chat.id === id)) throw new Error("Unknown chat");
+        return deleteSession(id);
+      }
+    };
+
+    const undone = await undoImport(strict, batchId, session);
+
+    expect(undone).toEqual({ success: true, removed: { memories: 1, chats: 2, projects: 2 } });
+    expect(readImportLedger(world.configDir)).toEqual([]);
+  });
+
+  it("counts the only imported project deleted by hand as undone", async () => {
+    const world = makeWorld();
+    const session = new ImportSession();
+    const { previewId } = session.put(bundle());
+    const { batchId } = await commitImport(
+      world.deps,
+      { previewId, memories: [], projectIds: ["p1"], chats: "none" },
+      session
+    );
+    fs.rmSync(world.projects[0]!.root, { recursive: true });
+
+    const undone = await undoImport(
+      {
+        ...world.deps,
+        listChatProjectRecords: () => [],
+        deleteProject: async () => {
+          throw new Error("Project identity does not match the deletion request");
+        }
+      },
+      batchId,
+      session
+    );
+
+    expect(undone).toEqual({ success: true, removed: { memories: 0, chats: 0, projects: 1 } });
+    expect(readImportLedger(world.configDir)).toEqual([]);
   });
 });
