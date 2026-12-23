@@ -19,6 +19,8 @@ export interface GgufHeader {
   /** Transformer layers: the most that can go on the graphics chip. */
   layers?: number;
   chatTemplate?: string;
+  /** Part of a mixture's experts that write one token. */
+  expertShare?: number;
   /** Hugging Face repositories these weights were made from. */
   baseModels: string[];
 }
@@ -79,6 +81,15 @@ class Reader {
     return Number(value);
   }
 
+  /** A place in the file; those go beyond any header. */
+  offset(): number {
+    return Number(this.bytes.readBigUInt64LE(this.take(8)));
+  }
+
+  position(): number {
+    return this.at;
+  }
+
   text(): string {
     const length = this.length();
     const start = this.take(length);
@@ -121,7 +132,44 @@ class Reader {
 
 const HUB_REPO = /^https:\/\/huggingface\.co\/([^/\s]+\/[^/\s]+)$/;
 
-function headerFrom(values: ReadonlyMap<string, string | number>): GgufHeader | null {
+/** What the weights in one file are used for. */
+export interface GgufWeights {
+  /** In experts, of which each token asks a few. */
+  expertBytes: number;
+  /** In a table the engine looks up row by row and reads from the disk when it is large. */
+  tableBytes: number;
+}
+
+interface GgufTensor {
+  name: string;
+  offset: number;
+}
+
+interface GgufScan {
+  values: Map<string, string | number>;
+  tensors: GgufTensor[];
+  /** Bytes the header takes. */
+  length: number;
+}
+
+/** Tensor names of the format: `blk.3.ffn_up_exps.weight` and `per_layer_token_embd.weight`. */
+const EXPERT_TENSOR = /_exps\b/;
+const TABLE_TENSOR = /^per_layer_token_embd\b/;
+
+/** Tensors lie one behind the other, so each ends where the next one or the file does. */
+function weightsFrom({ tensors, length }: GgufScan, fileSize: number): GgufWeights {
+  const ordered = [...tensors].sort((a, b) => a.offset - b.offset);
+  const weights: GgufWeights = { expertBytes: 0, tableBytes: 0 };
+  for (const [index, { name, offset }] of ordered.entries()) {
+    const end = ordered[index + 1]?.offset ?? fileSize - length;
+    const size = Math.max(0, end - offset);
+    if (EXPERT_TENSOR.test(name)) weights.expertBytes += size;
+    if (TABLE_TENSOR.test(name)) weights.tableBytes += size;
+  }
+  return weights;
+}
+
+function headerFrom({ values }: GgufScan): GgufHeader | null {
   const text = (key: string) => {
     const value = values.get(key);
     return typeof value === "string" && value ? value : undefined;
@@ -137,6 +185,8 @@ function headerFrom(values: ReadonlyMap<string, string | number>): GgufHeader | 
   const contextTokens = count("context_length");
   const layers = count("block_count");
   const chatTemplate = text("tokenizer.chat_template");
+  const experts = count("expert_count");
+  const asked = count("expert_used_count");
   const baseModels = [...values].flatMap(([key, value]) => {
     if (!/^general\.base_model\.\d+\.repo_url$/.test(key)) return [];
     const repo = HUB_REPO.exec(String(value))?.[1];
@@ -149,26 +199,56 @@ function headerFrom(values: ReadonlyMap<string, string | number>): GgufHeader | 
     ...(contextTokens ? { contextTokens } : {}),
     ...(layers ? { layers } : {}),
     ...(chatTemplate ? { chatTemplate } : {}),
+    ...(experts && asked ? { expertShare: Math.min(1, asked / experts) } : {}),
     baseModels
   };
 }
 
-/** The header in `bytes`; `short` when it goes on past them. */
-export function parseGgufHeader(bytes: Buffer): GgufHeader | null | "short" {
+/** What the first bytes tell, before the vocabulary that makes a header long. */
+export interface GgufGlance {
+  /** Of its experts only some write each token. */
+  mixture: boolean;
+  /** Part of the file is a table that may stay on the disk. */
+  table: boolean;
+}
+
+/** Reads as far as `bytes` go; null when they are not the start of a model. */
+export function glanceAtGguf(bytes: Buffer): GgufGlance | null {
+  const values = new Map<string, string | number>();
+  const found = scan(bytes, values);
+  const header = found === null ? null : headerFrom({ values, tensors: [], length: 0 });
+  if (!header) return null;
+  const table = values.has(`${header.architecture}.embedding_length_per_layer_input`);
+  return { mixture: (header.expertShare ?? 1) < 1, table };
+}
+
+function readTensor(reader: Reader): GgufTensor {
+  const name = reader.text();
+  reader.skip(8 * reader.u32()); // its dimensions
+  reader.u32(); // its number format
+  return { name, offset: reader.offset() };
+}
+
+/** `values` fills as far as the bytes go. */
+function scan(
+  bytes: Buffer,
+  values = new Map<string, string | number>()
+): GgufScan | null | "short" {
   const reader = new Reader(bytes);
   try {
     if (reader.u32() !== 0x46554747) return null;
     const version = reader.u32();
     if (version < 2 || version > 3) return null;
-    reader.length(); // tensors
+    const tensorCount = reader.length();
     const entries = reader.length();
-    const values = new Map<string, string | number>();
     for (let i = 0; i < entries; i += 1) {
       const key = reader.text();
       const value = reader.value(reader.u32());
       if (value !== undefined) values.set(key, value);
     }
-    return headerFrom(values);
+    const tensors: GgufTensor[] = [];
+    for (let i = 0; i < tensorCount; i += 1) tensors.push(readTensor(reader));
+    return { values, tensors, length: reader.position() };
   } catch (error) {
     if (error instanceof ShortHeader) return "short";
     noteSuppressedError("gguf-header.parse", error, "probe");
@@ -176,8 +256,22 @@ export function parseGgufHeader(bytes: Buffer): GgufHeader | null | "short" {
   }
 }
 
-/** Reads the header of a file, no more of it than needed. */
-export async function readGgufHeader(file: string): Promise<GgufHeader | null> {
+/** The header in `bytes`; `short` when it goes on past them. */
+export function parseGgufHeader(bytes: Buffer): GgufHeader | null | "short" {
+  const found = scan(bytes);
+  return found === null || found === "short" ? found : headerFrom(found);
+}
+
+/** How long the header is; the later parts of a split model have one that names no model. */
+export function ggufHeaderLength(bytes: Buffer): number | null | "short" {
+  const found = scan(bytes);
+  return found === null || found === "short" ? found : found.length;
+}
+
+async function readStart<T>(
+  file: string,
+  read: (bytes: Buffer, fileSize: number) => T | "short"
+): Promise<T | null> {
   const handle = await open(file, "r");
   try {
     const { size } = await handle.stat();
@@ -185,11 +279,24 @@ export async function readGgufHeader(file: string): Promise<GgufHeader | null> {
       const length = Math.min(want, size, MAX_HEADER_BYTES);
       const bytes = Buffer.alloc(length);
       const { bytesRead } = await handle.read(bytes, 0, length, 0);
-      const header = parseGgufHeader(bytes.subarray(0, bytesRead));
-      if (header !== "short") return header;
+      const found = read(bytes.subarray(0, bytesRead), size);
+      if (found !== "short") return found;
       if (length < want || bytesRead < length) return null;
     }
   } finally {
     await handle.close();
   }
+}
+
+/** Reads the header of a file, no more of it than needed. */
+export function readGgufHeader(file: string): Promise<GgufHeader | null> {
+  return readStart(file, parseGgufHeader);
+}
+
+/** Reads what the weights of a file are used for; it need not be the part that names the model. */
+export function readGgufWeights(file: string): Promise<GgufWeights | null> {
+  return readStart(file, (bytes, fileSize) => {
+    const found = scan(bytes);
+    return found === null || found === "short" ? found : weightsFrom(found, fileSize);
+  });
 }

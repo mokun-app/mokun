@@ -28,6 +28,10 @@ export interface MemoryLine {
   short: MemoryNeed;
   longTokens: number;
   long: MemoryNeed;
+  /** Read from the disk row by row instead of being kept in memory; no part of the needs above. */
+  tableMiB: number;
+  /** Weights read to write one token: all but a mixture's resting experts. */
+  readMiB: number;
 }
 
 export interface MemoryPlan {

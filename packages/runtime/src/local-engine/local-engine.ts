@@ -3,6 +3,8 @@
  * would be opened on this computer, and borrowing one for a request.
  */
 
+import path from "node:path";
+
 import { EngineClient, type EngineLease } from "./engine-client.js";
 import { EngineFailureError } from "./engine-types.js";
 import { llamaCppLaunch, llamaCppProgram } from "./llama-cpp.js";
@@ -18,6 +20,7 @@ import {
 import { repoOfModelId } from "./gguf-files.js";
 import { modelRoots } from "./model-roots.js";
 import { installedModels, type InstalledModel } from "./model-store.js";
+import { SuggestionDesk } from "./suggestion-desk.js";
 
 /** An unused model leaves the memory after this long; the next question loads it again.
  * @provenance design */
@@ -44,6 +47,8 @@ function unmeasuredPlan(trainedTokens: number, chosenTokens: number | undefined)
 
 export class LocalEngine {
   readonly client: EngineClient;
+  /** Which model Mokun suggests here. */
+  readonly suggestions = new SuggestionDesk();
   /** What the engine opened per model and planned length. */
   private readonly opened = new Map<string, number>();
   private readonly deps: Required<Omit<LocalEngineDeps, "client">>;
@@ -58,7 +63,14 @@ export class LocalEngine {
       line:
         deps.line ??
         ((model) =>
-          memoryLineOf(model.file, trainedTokensOf(model), String(model.version.files[0]!.size)))
+          memoryLineOf(
+            {
+              files: model.version.files.map((file) => path.join(model.dir, file.path)),
+              trainedTokens: trainedTokensOf(model),
+              expertShare: model.header.expertShare
+            },
+            String(model.version.size)
+          ))
     };
   }
 

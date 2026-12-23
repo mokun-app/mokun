@@ -15,7 +15,9 @@ const LINE: MemoryLine = {
   shortTokens: 16_384,
   short: { modelMiB: 4_000, contextMiB: 700, computeMiB: 300 },
   longTokens: 131_072,
-  long: { modelMiB: 4_000, contextMiB: 5_600, computeMiB: 400 }
+  long: { modelMiB: 4_000, contextMiB: 5_600, computeMiB: 400 },
+  tableMiB: 0,
+  readMiB: 4_000
 };
 
 describe("what the engine's programs print", () => {

@@ -2,7 +2,8 @@
  * What is known about a model by its name: window, output, images, tools,
  * thinking, sampling. The one source is models.dev's list of the models
  * themselves (one record per model, with a link to its weights), joined with
- * the sampling each maker publishes in `generation_config.json`. Nothing here
+ * the sampling each maker publishes in `generation_config.json` and the size of
+ * the weights. Nothing here
  * is written by hand: `npm run models-dev:snapshot` builds the bundled copy,
  * and a running Mokun refreshes the list whole, so no model name leaves the
  * machine.
@@ -29,6 +30,8 @@ export interface ListedModel {
 
 interface ModelIndex {
   source: unknown;
+  /** As listed, with what the bundled copy joined in. */
+  rows: Map<string, Record<string, unknown>>;
   /** By weights name and by Hub repo, lower case. */
   byName: Map<string, ModelsDevModel>;
   /** By each leading part of a name (`nameParts`), the models that start with it. */
@@ -46,17 +49,19 @@ function nameParts(name: string): string[] {
   return name.toLowerCase().match(/\d+(?:\.\d+)*|\p{L}+/gu) ?? [];
 }
 
-function hubReposOf(row: Record<string, unknown>): string[] {
+/** Hugging Face repositories a listed model's weights are in. */
+export function hubReposOf(row: Record<string, unknown>): string[] {
   const weights = Array.isArray(row.weights) ? row.weights : [];
   return weights.flatMap((entry) => {
     const repo = HUB_URL.exec(asNonEmptyString(asRecord(entry)?.url) ?? "")?.[1];
-    return repo ? [repo.toLowerCase()] : [];
+    return repo ? [repo] : [];
   });
 }
 
 function buildIndex(source: unknown, bundled: Record<string, unknown> | undefined): ModelIndex {
   const index: ModelIndex = {
     source,
+    rows: new Map(),
     byName: new Map(),
     byPrefix: new Map(),
     byParts: new Map(),
@@ -66,11 +71,16 @@ function buildIndex(source: unknown, bundled: Record<string, unknown> | undefine
   for (const [key, value] of Object.entries(asRecord(source) ?? {})) {
     const row = asRecord(value);
     if (!row) continue;
-    // The live list has no sampling; the bundled copy joined it in.
-    const sampling = row.sampling ?? asRecord(bundled?.[key])?.sampling;
+    // The live list has neither; the bundled copy joined them in.
+    const joined = asRecord(bundled?.[key]);
+    const sampling = row.sampling ?? joined?.sampling;
+    const parameters = row.parameters ?? joined?.parameters;
+    index.rows.set(key, { ...row, parameters });
     const model = modelsDevRecord(key, { ...row, sampling });
     addName(index, baseName(key), model);
-    linked.push(...hubReposOf(row).map((repo): [string, ModelsDevModel] => [repo, model]));
+    linked.push(
+      ...hubReposOf(row).map((repo): [string, ModelsDevModel] => [repo.toLowerCase(), model])
+    );
   }
   // A download carries the repo's name, which need not be the listed one. A
   // model's own name goes first: hosted variants link the weights they run.
@@ -169,6 +179,11 @@ function findRelatives(index: ModelIndex, id: string): ModelsDevModel | undefine
     return index.byParts.get(prefix) ?? shared(prefix, models);
   }
   return undefined;
+}
+
+/** The list's own records, by key. */
+export function listedRows(): ReadonlyMap<string, Record<string, unknown>> {
+  return currentIndex().rows;
 }
 
 /** What is known about a model called by any of `ids`, strongest name first. */

@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 
 import { childSafeEnv } from "../platform/user-tool-env.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
+import { readGgufWeights, type GgufWeights } from "./gguf-header.js";
 import { llamaCppProgram } from "./llama-cpp.js";
 import {
   AUTOMATIC_CONTEXT_TOKENS,
@@ -13,7 +14,8 @@ import {
   parseDevices,
   parseMemoryNeed,
   type EngineDevice,
-  type MemoryLine
+  type MemoryLine,
+  type MemoryNeed
 } from "./memory-plan.js";
 
 const execFileAsync = promisify(execFile);
@@ -70,36 +72,69 @@ export function machineMemory(): Promise<MachineMemory> {
   return machine;
 }
 
+/** The engine reads a table from the disk when it is larger than this (`--lazy-mode auto`).
+ * @provenance external */
+const DISK_TABLE_BYTES = 4 * 1024 * MIB;
+
 const lines = new Map<string, Promise<MemoryLine | null>>();
 
-/** What the model needs, read from its header; null when the engine cannot tell. */
+/** What an installed model needs, asked once per file; null when the engine cannot tell. */
 export function memoryLineOf(
-  file: string,
-  trainedTokens: number,
+  model: MeasuredFiles,
   /** Tells a replaced file from the one measured. */
   stamp: string
 ): Promise<MemoryLine | null> {
-  const key = `${file}\0${stamp}`;
+  const key = `${model.files[0]}\0${stamp}`;
   const known = lines.get(key);
   if (known) return known;
-  const measured = measure(file, trainedTokens).catch((error: unknown) => {
-    noteSuppressedError("memory-measure.line", error, "best-effort");
-    lines.delete(key);
-    return null;
+  const measured = measureMemoryLine(model).then((line) => {
+    if (!line) lines.delete(key);
+    return line;
   });
   lines.set(key, measured);
   return measured;
 }
 
-async function measure(file: string, trainedTokens: number): Promise<MemoryLine | null> {
+export interface MeasuredFiles {
+  /** All parts, the first one first. */
+  files: readonly string[];
+  trainedTokens: number;
+  /** Part of a mixture's experts that write one token. */
+  expertShare?: number | undefined;
+}
+
+/** Asks the engine's estimator at two lengths. It counts a table it will read from the disk; that is taken off. */
+export async function measureMemoryLine(model: MeasuredFiles): Promise<MemoryLine | null> {
   const program = llamaCppProgram("llama-fit-params");
-  if (!program) return null;
-  const longTokens = Math.min(trainedTokens, AUTOMATIC_CONTEXT_TOKENS);
+  const [first] = model.files;
+  if (!program || !first) return null;
+  const longTokens = Math.min(model.trainedTokens, AUTOMATIC_CONTEXT_TOKENS);
   const shortTokens = Math.min(MIN_CONTEXT_TOKENS, Math.floor(longTokens / 2));
-  const [short, long] = await Promise.all(
-    [shortTokens, longTokens].map(async (tokens) =>
-      parseMemoryNeed(await run(program, ["-m", file, "-c", String(tokens), "-fitp", "on"]))
-    )
-  );
-  return short && long ? { shortTokens, short, longTokens, long } : null;
+  const needAt = async (tokens: number) =>
+    parseMemoryNeed(await run(program, ["-m", first, "-c", String(tokens), "-fitp", "on"]));
+  try {
+    const [short, long, weights] = await Promise.all([
+      needAt(shortTokens),
+      needAt(longTokens),
+      Promise.all(model.files.map(readGgufWeights))
+    ]);
+    if (!short || !long) return null;
+    const sum = (of: keyof GgufWeights) =>
+      weights.reduce((total, part) => total + (part?.[of] ?? 0), 0);
+    const table = sum("tableBytes");
+    const tableMiB = table > DISK_TABLE_BYTES ? Math.round(table / MIB) : 0;
+    const resting = sum("expertBytes") * (1 - (model.expertShare ?? 1));
+    const inMemory = (need: MemoryNeed) => ({ ...need, modelMiB: need.modelMiB - tableMiB });
+    return {
+      shortTokens,
+      short: inMemory(short),
+      longTokens,
+      long: inMemory(long),
+      tableMiB,
+      readMiB: Math.max(1, short.modelMiB - tableMiB - Math.round(resting / MIB))
+    };
+  } catch (error) {
+    noteSuppressedError("memory-measure.line", error, "best-effort");
+    return null;
+  }
 }

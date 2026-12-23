@@ -128,6 +128,13 @@ export async function searchHub(
   const text = parseHubReference(words)?.repo ?? words.trim();
   if (text) query.set("search", text);
   query.set("sort", text ? "downloads" : "trendingScore");
+  return listModels(query, options);
+}
+
+async function listModels(
+  query: URLSearchParams,
+  options: { fetch?: HubFetch; signal?: AbortSignal }
+): Promise<HubModel[]> {
   for (const field of [
     "baseModels",
     "downloads",
@@ -142,6 +149,30 @@ export async function searchHub(
   const url = `${HUB}/api/models?${query.toString()}`;
   const body: unknown = await (await ask(options.fetch ?? fetch, url, options.signal)).json();
   return Array.isArray(body) ? body.flatMap(hubModel) : [];
+}
+
+const nameParts = (name: string) => name.toLowerCase().split(/[-_.]/);
+
+/**
+ * The most used repository that holds this very model as GGUF files. Hugging
+ * Face also lists altered models as versions of the original; those say so in
+ * their name, so only a name that adds nothing to the original's counts.
+ */
+export async function ggufRepositoryOf(
+  baseModel: string,
+  options: { fetch?: HubFetch; signal?: AbortSignal } = {}
+): Promise<HubModel | undefined> {
+  const [owner = "", name = ""] = baseModel.split("/");
+  const plain = [nameParts(name), [...nameParts(owner), ...nameParts(name)]].map((parts) =>
+    parts.join("-")
+  );
+  const query = new URLSearchParams({ sort: "downloads", limit: String(RESULTS) });
+  query.set("filter", `gguf,base_model:quantized:${baseModel}`);
+  const models = await listModels(query, options);
+  return models.find((model) => {
+    const parts = nameParts(model.repo.slice(model.repo.indexOf("/") + 1));
+    return !model.gated && plain.includes(parts.filter((part) => part !== "gguf").join("-"));
+  });
 }
 
 /** `{type, path, size, lfs: {oid}}`: large files carry their SHA-256. */

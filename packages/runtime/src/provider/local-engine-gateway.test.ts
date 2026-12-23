@@ -60,7 +60,9 @@ beforeEach(() => {
     shortTokens: 16_384,
     short: { modelMiB: 4_000, contextMiB: 1_000, computeMiB: 0 },
     longTokens: 65_536,
-    long: { modelMiB: 4_000, contextMiB: 4_000, computeMiB: 0 }
+    long: { modelMiB: 4_000, contextMiB: 4_000, computeMiB: 0 },
+    tableMiB: 0,
+    readMiB: 4_000
   });
 });
 

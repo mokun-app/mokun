@@ -75,16 +75,25 @@ async function loadSource(source) {
   return JSON.parse(await readFile(source, "utf8"));
 }
 
-const LIST_FIELDS = [...MODEL_FIELDS.filter((field) => field !== "id"), "weights"];
+const LIST_FIELDS = [
+  ...MODEL_FIELDS.filter((field) => field !== "id"),
+  "weights",
+  "open_weights",
+  "benchmarks"
+];
+/** Of a test result: who ran it and when is on models.dev. */
+const BENCHMARK_FIELDS = ["name", "version", "score"];
+
+const pick = (row, fields) =>
+  Object.fromEntries(fields.filter((key) => row[key] !== undefined).map((key) => [key, row[key]]));
 
 function trimModel(row, fields = MODEL_FIELDS) {
   const out = {};
   for (const field of fields) if (row[field] !== undefined) out[field] = row[field];
   if (out.cost && typeof out.cost === "object") {
-    out.cost = Object.fromEntries(
-      COST_FIELDS.filter((key) => out.cost[key] !== undefined).map((key) => [key, out.cost[key]])
-    );
+    out.cost = pick(out.cost, COST_FIELDS);
   }
+  if (out.benchmarks) out.benchmarks = out.benchmarks.map((row) => pick(row, BENCHMARK_FIELDS));
   return out;
 }
 
@@ -110,12 +119,23 @@ async function publishedSampling(repo) {
   return Object.fromEntries(fields.map((field) => [field, config[field]]));
 }
 
-async function joinPublishedSampling(models) {
+/** Number of weights, as the Hub counts them in the maker's files. */
+async function publishedParameters(repo) {
+  const response = await fetch(`https://huggingface.co/api/models/${repo}?expand[]=safetensors`);
+  if ([401, 403, 404].includes(response.status)) return undefined;
+  if (!response.ok) throw new Error(`${repo}: Hugging Face answered ${response.status}`);
+  const total = (await response.json()).safetensors?.total;
+  return typeof total === "number" && total > 0 ? total : undefined;
+}
+
+async function joinPublishedFacts(models) {
   const queue = Object.values(models).filter(hubRepo);
   const lane = async () => {
     for (let row = queue.pop(); row; row = queue.pop()) {
       const sampling = await publishedSampling(hubRepo(row));
       if (sampling) row.sampling = sampling;
+      const parameters = row.benchmarks ? await publishedParameters(hubRepo(row)) : undefined;
+      if (parameters) row.parameters = parameters;
     }
   };
   await Promise.all(Array.from({ length: HUB_LANES }, lane));
@@ -145,7 +165,7 @@ const models = Object.fromEntries(
     .sort()
     .map((key) => [key, trimModel(list[key], LIST_FIELDS)])
 );
-await joinPublishedSampling(models);
+await joinPublishedFacts(models);
 if (Object.keys(models).length === 0) throw new Error("models.dev lists no models");
 const snapshot = {
   source: "https://models.dev/api.json",

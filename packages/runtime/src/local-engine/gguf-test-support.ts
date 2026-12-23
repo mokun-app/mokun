@@ -20,14 +20,25 @@ function encoded(value: Value): Buffer {
   return Buffer.concat([u32(9), u32(8), u64(value.length), ...value.map(text)]);
 }
 
-/** The bytes of a GGUF file with these metadata and no tensors. */
-export function ggufBytes(metadata: Record<string, Value>): Buffer {
+/** The bytes of a GGUF header with these metadata and tensors (name and place). */
+export function ggufBytes(
+  metadata: Record<string, Value>,
+  tensors: Record<string, number> = {}
+): Buffer {
   const entries = Object.entries(metadata);
   return Buffer.concat([
     Buffer.from("GGUF"),
     u32(3),
-    u64(0),
+    u64(Object.keys(tensors).length),
     u64(entries.length),
-    ...entries.flatMap(([key, value]) => [text(key), encoded(value)])
+    ...entries.flatMap(([key, value]) => [text(key), encoded(value)]),
+    ...Object.entries(tensors).flatMap(([name, offset]) => [
+      text(name),
+      u32(2),
+      u64(64),
+      u64(32),
+      u32(0),
+      u64(offset)
+    ])
   ]);
 }
