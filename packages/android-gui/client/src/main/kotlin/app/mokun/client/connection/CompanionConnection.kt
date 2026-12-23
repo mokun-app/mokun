@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.selects.select
@@ -114,6 +115,7 @@ public class CompanionConnection(
 
     private var learnedAlternates: List<String>? = null
     private var job: Job? = null
+    private var revival: Job? = null
     private var socket: StateSocket? = null
 
     private val http = PinnedHttp(host.fingerprint.orEmpty(), { token }, config.headers, config.http)
@@ -155,6 +157,8 @@ public class CompanionConnection(
      * [start] connects again.
      */
     public fun stop() {
+        revival?.cancel()
+        revival = null
         job?.cancel()
         job = null
         socket?.close()
@@ -195,7 +199,8 @@ public class CompanionConnection(
 
     /** Re-reads `/api/state` and takes it unless the socket delivered a newer baseline meanwhile. */
     public suspend fun refreshState(): Unit = withContext(Dispatchers.Default) {
-        routes.state()?.let { store.adoptSnapshot(it.state, it.rev) }
+        val asked = store.epoch
+        routes.state()?.let { store.adoptSnapshot(it.state, it.rev, asked) }
     }
 
     private fun nudge() {
@@ -207,6 +212,16 @@ public class CompanionConnection(
         job = null
         socket?.close()
         _state.value = ConnectionState.Stopped(reason)
+        if (reason == StopReason.LocalNetworkDenied) revival = scope.launch { startOnceAllowed() }
+    }
+
+    /**
+     * The permission is granted in the system's settings, outside the app: coming back is the only sign of
+     * it. The signal also reports a front that already stands, so the permission decides, not the signal.
+     */
+    private suspend fun startOnceAllowed() {
+        config.signals.foreground.first { config.localNetwork.status() != LocalNetworkStatus.Denied }
+        start()
     }
 
     private sealed interface Attempt {
