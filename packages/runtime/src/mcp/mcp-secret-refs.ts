@@ -155,6 +155,13 @@ export function mcpSecretRefIds(server: McpSecretBearing): string[] {
   return [...ids];
 }
 
+/** The references a value holds, as tokens without any default: what a start would fill in. */
+export function mcpPlaceholderTokens(text: string): string[] {
+  return [...text.matchAll(PLACEHOLDER)].map((match) =>
+    match[1] ? mcpSecretToken(match[1]) : `\${env:${match[2]}}`
+  );
+}
+
 /** Cheap gate: a server without a placeholder never touches the vault. */
 export function hasMcpPlaceholders(server: McpSecretBearing): boolean {
   return fields(server).some(

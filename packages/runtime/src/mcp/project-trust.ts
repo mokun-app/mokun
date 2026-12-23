@@ -12,6 +12,7 @@ import {
 import { normalizeMcpOAuthConfig, type NormalizedMcpServer } from "./mcp-config-normalize.js";
 import { expandMcpLaunchPath, resolveMcpLaunchCwd } from "./launch-path.js";
 import { compareMcpSourcePrecedence } from "./merger.js";
+import { mcpPlaceholderTokens } from "./mcp-secret-refs.js";
 import type {
   McpBuildResult,
   McpServerConfig,
@@ -135,7 +136,8 @@ export function trustProjectMcpServer(
 /**
  * One line for the trust prompt. Env and header values can be credentials, so
  * the line names only their keys — enough to see that a server sets, say,
- * `NODE_OPTIONS` without carrying the value.
+ * `NODE_OPTIONS` without carrying the value — and the `${…}` references a value
+ * holds: approving sends what those name to this server.
  */
 export function summarizeMcpServerCommand(server: McpServerConfig): string {
   const target =
@@ -143,7 +145,12 @@ export function summarizeMcpServerCommand(server: McpServerConfig): string {
       ? [server.command, ...(server.args ?? [])].filter(Boolean).join(" ") || "(no command)"
       : (server.url ?? `${server.transport} server`);
   const keys = (label: string, record: Record<string, string> | undefined): string[] => {
-    const names = Object.keys(record ?? {}).sort();
+    const names = Object.keys(record ?? {})
+      .sort()
+      .map((name) => {
+        const referenced = mcpPlaceholderTokens(record?.[name] ?? "");
+        return referenced.length > 0 ? `${name} (${referenced.join(", ")})` : name;
+      });
     return names.length > 0 ? [`${label}: ${names.join(", ")}`] : [];
   };
   return [target, ...keys("env", server.env), ...keys("headers", server.headers)].join(" · ");
