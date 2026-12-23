@@ -83,6 +83,8 @@ export interface LocalEngineStatus {
   model?: string;
   /** Memory the loaded model takes. */
   usedMiB?: number;
+  /** With `loading`: more to say than that it loads; localized for each client. */
+  loadingText?: string;
   failure?: EngineFailureCode;
   /** The reason for the user, where one is known; localized for each client. */
   failureText?: string;

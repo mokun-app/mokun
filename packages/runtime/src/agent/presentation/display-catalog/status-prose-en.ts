@@ -162,6 +162,8 @@ export const STATUS_PROSE_EN = {
   "progress.checking_project_runs": "Checking that the project runs",
   "progress.checking_script_integration": "Checking script integration",
   "progress.starting_browser": "Starting browser",
+  "progress.loading_model_little_memory":
+    "Loading the model. This is slow because little memory is free; closing other apps helps.",
   "progress.loading_page": "Loading {page}",
   "progress.running_checks_on": (a) =>
     `Running ${a.count} check${a.count === 1 ? "" : "s"} on ${a.page}`,

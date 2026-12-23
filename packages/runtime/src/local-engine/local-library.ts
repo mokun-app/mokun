@@ -9,9 +9,10 @@ import os from "node:os";
 import { renderStepPhrase } from "../agent/presentation/display-catalog/step-phrases.js";
 import { BASE_DISPLAY_LOCALE } from "../agent/presentation/display-locale.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { knownFailurePhrase } from "./engine-failure-text.js";
+import { LITTLE_MEMORY_PHRASE, knownFailurePhrase } from "./engine-failure-text.js";
 import { fasterEngineHint, thisMachine } from "./faster-engines.js";
-import { hasDownloads, type DownloadState } from "./model-downloads.js";
+import { hasDownloads } from "./download-notes.js";
+import type { DownloadState } from "./model-downloads.js";
 import { localModelId, readGgufRepository, repoOfModelId } from "./gguf-files.js";
 import { goodPicks } from "./good-picks.js";
 import { hubRepository, parseHubReference, searchHub, HubError } from "./hub-library.js";
@@ -130,13 +131,15 @@ export class LocalLibrary {
   }
 
   private readStatus(): LocalEngineStatus {
-    const { phase, model, failure } = this.engine.client.state();
+    const { phase, model, failure, littleMemory } = this.engine.client.state();
     const reason = knownFailurePhrase(failure?.code);
+    const loadingText = littleMemory && renderStepPhrase(BASE_DISPLAY_LOCALE, LITTLE_MEMORY_PHRASE);
     const failureText = reason && renderStepPhrase(BASE_DISPLAY_LOCALE, reason);
     return {
       phase,
       ...(model ? { model } : {}),
       ...(this.usedMiB ? { usedMiB: this.usedMiB } : {}),
+      ...(loadingText ? { loadingText } : {}),
       ...(failure ? { failure: failure.code } : {}),
       ...(failureText ? { failureText } : {}),
       downloads: this.engine.client.downloads().map(downloadRow),
@@ -168,7 +171,7 @@ export class LocalLibrary {
       )
     ]);
     const surroundings = await (this.deps.surroundings ?? thisMachine)(machine.devices);
-    if (available) await this.watch();
+    if (available) await this.followDownloads();
     const rows = await inLanes(models, (model) => this.modelRow(model, settings));
     const engine = engineFileOf(settings);
     const faster = fasterEngineHint(
@@ -300,8 +303,8 @@ export class LocalLibrary {
     this.changed();
   }
 
-  /** Follows the downloads of the folder in use; what was left unfinished shows up as paused. */
-  private async watch(): Promise<void> {
+  /** Follows the downloads of the folder in use, so what was left unfinished goes on. */
+  async followDownloads(): Promise<void> {
     const dir = ownModelsDir(this.deps.settings());
     if (this.watchedDir === dir && this.engine.client.isConnected()) return;
     // An engine host is started only when there is something to follow.

@@ -390,6 +390,8 @@ final class LocalModelsTests: XCTestCase {
         let library = try Fixtures.library()
         XCTAssertNil(LocalEngineStateLine.make(try Fixtures.status(), library: library))
         XCTAssertEqual(LocalEngineStateLine.make(try Fixtures.status(phase: "loading"), library: library)?.isWorking, true)
+        let slow = LocalEngineStateLine.make(try Fixtures.status(phase: "loading", extra: #","loadingText":"Little memory is free.""#), library: library)
+        XCTAssertEqual(slow, LocalEngineStateLine(text: "Little memory is free.", isWorking: true))
         let failed = LocalEngineStateLine.make(try Fixtures.status(phase: "failed", extra: #","failure":"damaged-file","failureText":"The file is damaged.""#), library: library)
         XCTAssertEqual(failed, LocalEngineStateLine(text: "The file is damaged.", failed: true))
         let loaded = LocalEngineStateLine.make(try Fixtures.status(phase: "ready", extra: #","usedMiB":38912"#), library: library)

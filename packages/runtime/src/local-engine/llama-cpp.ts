@@ -53,13 +53,14 @@ export interface LlamaCppModel {
   /** The context window to open. Without a ceiling the server takes the model's whole training window. */
   contextTokens: number;
   idleMs: number;
+  needMiB?: number;
   /** Memory for the beginnings of other chats, so going back to one is quick. */
   cacheMiB: number;
   /** What the user chose, as options (`start-options.ts`). */
   options: readonly string[];
 }
 
-/** The start of `model` with `command`; the same input always gives the same key. */
+/** The start of `model` with `command`; the same input gives the same key, whatever the idle time. */
 export function llamaCppLaunch(command: string, model: LlamaCppModel): EngineLaunch {
   const args = [
     "--model",
@@ -80,17 +81,25 @@ export function llamaCppLaunch(command: string, model: LlamaCppModel): EngineLau
     "--cache-ram",
     String(model.cacheMiB),
     "--offline",
-    // The host ends an idle engine; should the host itself be gone, the engine still lets go of the model.
-    ...(model.idleMs > 0
-      ? ["--sleep-idle-seconds", String(Math.max(1, Math.ceil(model.idleMs / 1000)))]
-      : []),
     ...model.options
   ];
+  // The host ends an idle engine; should the host itself be gone, the engine still lets go of the model.
+  const sleep =
+    model.idleMs > 0
+      ? ["--sleep-idle-seconds", String(Math.max(1, Math.ceil(model.idleMs / 1000)))]
+      : [];
   const key = createHash("sha256")
     .update([command, ...args].join("\0"))
     .digest("hex")
     .slice(0, 16);
-  return { key, model: model.id, command, args, idleMs: model.idleMs };
+  return {
+    key,
+    model: model.id,
+    command,
+    args: [...args, ...sleep],
+    idleMs: model.idleMs,
+    ...(model.needMiB ? { needMiB: model.needMiB } : {})
+  };
 }
 
 /** The engine's own log lines, most telling first. */

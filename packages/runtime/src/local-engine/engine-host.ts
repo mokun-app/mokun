@@ -10,7 +10,7 @@
  * steps, and nobody waits longer than the reload would have cost. With no turn
  * open anywhere there is nothing to wait for.
  *
- * The engine ends when it was idle for the launch's `idleMs`, and with this
+ * The engine ends when it was idle for the `idleMs` last asked for, and with this
  * process, which ends a grace period after its last runtime left.
  *
  * It starts the program a runtime names, so it hears only those that prove they
@@ -34,8 +34,9 @@ import {
 } from "../platform/shared-host.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { EngineHome } from "./engine-home.js";
+import { availableMiB } from "./memory-measure.js";
 import { ModelDownloads } from "./model-downloads.js";
-import { EngineProcess, endLeftoverEngine } from "./engine-process.js";
+import { EngineProcess, endLeftoverEngine, idleTime } from "./engine-process.js";
 import type {
   EngineFailure,
   EngineLaunch,
@@ -48,6 +49,8 @@ export interface EngineHostOptions extends SharedHostAddress {
   home: EngineHome;
   /** The host exits this long after its last client disconnected. */
   graceMs: number;
+  /** Test seam: the memory other programs leave. */
+  availableMiB?: () => number;
   log?: (line: string) => void;
 }
 
@@ -67,6 +70,7 @@ interface LoadedEngine {
   process: EngineProcess;
   leases: Set<Lease>;
   idleSince: number;
+  idleMs: number;
   /** How long this load took: what throwing it out would cost. */
   loadMs: number;
 }
@@ -220,6 +224,7 @@ class EngineHost {
       if (lease.launch.key !== loaded.process.launch.key) continue;
       this.waiting.splice(this.waiting.indexOf(lease), 1);
       loaded.leases.add(lease);
+      loaded.idleMs = idleTime(lease.launch.idleMs, loaded.process.launch.idleMs);
       const { baseUrl, contextTokens } = loaded.process;
       this.reply(lease.socket, {
         type: "ready",
@@ -237,7 +242,7 @@ class EngineHost {
   private waitBeforeEnd(loaded: LoadedEngine, next: Lease | undefined): number | null {
     const idleFor = Date.now() - loaded.idleSince;
     if (!next) {
-      const { idleMs } = loaded.process.launch;
+      const { idleMs } = loaded;
       return idleMs > 0 ? idleMs - idleFor : null;
     }
     const others = countOpenEndpointSubmits(loaded.process.baseUrl) - this.waiting.length;
@@ -257,7 +262,13 @@ class EngineHost {
   }
 
   private async load(launch: EngineLaunch): Promise<void> {
-    this.setState({ phase: "loading", model: launch.model });
+    // Asked here, where the model loaded before has already left.
+    const littleMemory = (launch.needMiB ?? 0) > (this.options.availableMiB ?? availableMiB)();
+    this.setState({
+      phase: "loading",
+      model: launch.model,
+      ...(littleMemory ? { littleMemory } : {})
+    });
     const startedAt = Date.now();
     const process = await EngineProcess.start(launch, this.options.home, (line) =>
       this.options.log?.(line)
@@ -271,7 +282,13 @@ class EngineHost {
       return;
     }
     const now = Date.now();
-    this.loaded = { process, leases: new Set(), idleSince: now, loadMs: now - startedAt };
+    this.loaded = {
+      process,
+      leases: new Set(),
+      idleSince: now,
+      idleMs: launch.idleMs,
+      loadMs: now - startedAt
+    };
     this.log(`${launch.model} loaded in ${now - startedAt} ms`);
     void process.exited.then(() => this.engineGone(process));
   }

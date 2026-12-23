@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cacheRoomMiB, machineMemoryOf } from "./memory-measure.js";
+import { cacheRoomMiB, machineMemoryOf, plainNeedMiB } from "./memory-measure.js";
 import {
   AUTOMATIC_CONTEXT_TOKENS,
   MIN_CONTEXT_TOKENS,
@@ -83,6 +83,18 @@ describe("planMemory", () => {
   it("never opens more than a small model was trained for", () => {
     const plan = planMemory(LINE, { budgetMiB: 20_000, trainedTokens: 8_192 });
     expect(plan.contextTokens).toBe(8_192);
+  });
+});
+
+describe("plainNeedMiB", () => {
+  it("counts all of a model on shared memory, else what the card cannot take", () => {
+    const gib = 1024 ** 3;
+    const card = { name: "Card", totalMiB: 16_000, freeMiB: 16_000 };
+    const shared = machineMemoryOf([{ ...card, id: "MTL0" }], 24 * gib);
+    const own = machineMemoryOf([{ ...card, id: "Vulkan0" }], 24 * gib);
+    expect(plainNeedMiB(shared, 12_000)).toBe(12_000);
+    expect(plainNeedMiB(own, 12_000)).toBe(0);
+    expect(plainNeedMiB(own, 20_000)).toBe(4_000);
   });
 });
 

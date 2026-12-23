@@ -10,7 +10,7 @@ import { connectHost, encodeHostMessage, sharedHostDir } from "../platform/share
 import { EngineClient } from "./engine-client.js";
 import { EngineHome } from "./engine-home.js";
 import { startEngineHost, type RunningEngineHost } from "./engine-host.js";
-import { EngineProcess, endLeftoverEngine } from "./engine-process.js";
+import { EngineProcess, endLeftoverEngine, idleTime } from "./engine-process.js";
 import type { EngineLaunch, EngineState } from "./engine-types.js";
 
 /**
@@ -39,7 +39,10 @@ interface World {
   dir: string;
   address: { address: string; dir: string };
   home: EngineHome;
-  launch(model: string, extra?: { args?: string[]; idleMs?: number }): EngineLaunch;
+  launch(
+    model: string,
+    extra?: { args?: string[]; idleMs?: number; needMiB?: number }
+  ): EngineLaunch;
 }
 
 function world(): World {
@@ -50,12 +53,13 @@ function world(): World {
     dir,
     address: { address: path.join(dir, "e.sock"), dir },
     home: new EngineHome(path.join(dir, "home")),
-    launch: (model, { args = [], idleMs = 0 } = {}) => ({
+    launch: (model, { args = [], idleMs = 0, needMiB = 0 } = {}) => ({
       key: model,
       model,
       command: process.execPath,
       args: [script, ...args],
-      idleMs
+      idleMs,
+      needMiB
     })
   };
 }
@@ -69,8 +73,17 @@ afterEach(async () => {
   await Promise.all(processes.splice(0).map((process) => process.stop()));
 });
 
-async function host(where: World, graceMs = 60_000): Promise<RunningEngineHost> {
-  const running = await startEngineHost({ ...where.address, home: where.home, graceMs });
+async function host(
+  where: World,
+  graceMs = 60_000,
+  availableMiB = () => 8_000
+): Promise<RunningEngineHost> {
+  const running = await startEngineHost({
+    ...where.address,
+    home: where.home,
+    graceMs,
+    availableMiB
+  });
   if (!running) throw new Error("another host already listens");
   hosts.push(running);
   return running;
@@ -159,6 +172,42 @@ describe("engine host", () => {
     lease.release();
     await phase(one, "off");
     expect(isPidRunning(pid)).toBe(false);
+  });
+
+  it("takes another idle time without loading the model again", async () => {
+    const where = world();
+    await host(where);
+    const one = client(where);
+    (await one.acquire(where.launch("quill-4b"))).release();
+    const pid = enginePid(where)!;
+    const lease = await one.acquire(where.launch("quill-4b", { idleMs: 50 }));
+    expect(enginePid(where)).toBe(pid);
+    lease.release();
+    await phase(one, "off");
+    expect(isPidRunning(pid)).toBe(false);
+  });
+
+  it("never stays longer than the engine itself, whose clock was set when it started", () => {
+    expect([idleTime(50, 100), idleTime(200, 100), idleTime(0, 100)]).toEqual([50, 100, 100]);
+    expect([idleTime(50, 0), idleTime(0, 0)]).toEqual([50, 0]);
+  });
+
+  it("says when other programs leave too little memory, after the last model has left", async () => {
+    const where = world();
+    const one = client(where);
+    let left = 8_000;
+    await host(where, 60_000, () => (enginePid(where) ? 0 : left));
+    const loading: EngineState[] = [];
+    one.onState((state) => state.phase === "loading" && loading.push(state));
+    (await one.acquire(where.launch("quill-4b", { needMiB: 6_000 }))).release();
+    (await one.acquire(where.launch("wren-4b", { needMiB: 6_000 }))).release();
+    left = 5_000;
+    await one.acquire(where.launch("heron-9b", { needMiB: 6_000 }));
+    expect(loading).toEqual([
+      { phase: "loading", model: "quill-4b" },
+      { phase: "loading", model: "wren-4b" },
+      { phase: "loading", model: "heron-9b", littleMemory: true }
+    ]);
   });
 
   it("unloads on request, but never under a running one", async () => {
@@ -277,6 +326,37 @@ describe("engine host", () => {
 });
 
 describe("engine client", () => {
+  it("starts another host when the one that ran the engine was killed", async () => {
+    const where = world();
+    const orphan = await EngineProcess.start(where.launch("quill-4b"), where.home, () => undefined);
+    processes.push(orphan);
+    expect(await orphan.loaded()).toBeNull();
+    // The first connection ends as a killed host's would: the engine and its record stay.
+    let killed: net.Socket | undefined;
+    const dying = net.createServer((socket) => {
+      killed = socket;
+      socket.write(encodeHostMessage({ type: "challenge", nonce: "n" }));
+    });
+    const address = path.join(where.dir, "d.sock");
+    await new Promise<void>((resolve) => dying.listen(address, resolve));
+    let connections = 0;
+    const one = new EngineClient({
+      home: where.home,
+      connect: async () => {
+        connections += 1;
+        if (connections === 1) return connectHost(address);
+        await host(where);
+        return connectHost(where.address.address);
+      }
+    });
+    clients.push(one);
+    await one.watchDownloads(where.dir);
+    killed!.destroy();
+    dying.close();
+    await orphan.exited;
+    expect(connections).toBe(2);
+  });
+
   it("keeps its process alive only while a request waits for a model", async () => {
     const where = world();
     await host(where);

@@ -134,6 +134,8 @@ export const STATUS_PROSE_ZH_HANS: StatusProseTable = {
   "progress.checking_project_runs": "正在验证项目能否正常运行",
   "progress.checking_script_integration": "正在检查脚本集成",
   "progress.starting_browser": "正在启动浏览器",
+  "progress.loading_model_little_memory":
+    "正在加载模型。可用内存较少，因此较慢；关闭其他 App 可加快速度。",
   "progress.loading_page": "正在加载 {page}",
   "progress.running_checks_on": (a) => `正在 ${a.page} 上运行 ${a.count} 项检查`,
   "progress.taking_screenshot": "正在截图",

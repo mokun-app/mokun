@@ -35,6 +35,7 @@ describe("llamaCppLaunch", () => {
   it("needs a restart exactly when something about the start differs", () => {
     const key = (change: object) => llamaCppLaunch("/engine/s", { ...MODEL, ...change }).key;
     expect(key({})).toBe(key({}));
+    expect(key({ idleMs: 0, needMiB: 9_000 })).toBe(key({}));
     expect(key({ contextTokens: 65_536 })).not.toBe(key({}));
     expect(key({ options: engineArgs({ cacheBits: 8 }) })).not.toBe(key({}));
     expect(key({ projectorFile: "/models/eyes.gguf" })).not.toBe(key({}));

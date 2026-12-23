@@ -32,7 +32,7 @@ import {
   permissionCardPhrases,
   renderPermissionCard
 } from "../agent/presentation/permission-card.js";
-import { knownFailurePhrase } from "../local-engine/engine-failure-text.js";
+import { LITTLE_MEMORY_PHRASE, knownFailurePhrase } from "../local-engine/engine-failure-text.js";
 import { localizeDesignPackResult } from "../design/design-output-type-copy.js";
 import type { StateSnapshot } from "./state-broadcaster.js";
 import { CATALOG_RESULT_METHODS, localizeCatalogResult } from "./localized-catalog-result.js";
@@ -166,12 +166,16 @@ function localizedLocalEngine(
   wire: StateSnapshot["localEngine"],
   locale: DisplayLocale
 ): StateSnapshot["localEngine"] {
-  const { failureText } = wire ?? {};
-  if (!wire || !failureText) return wire;
-  const reason = knownFailurePhrase(wire.failure);
+  const { failureText, loadingText } = wire ?? {};
+  if (!wire || !(failureText || loadingText)) return wire;
+  const said = (key: "failureText" | "loadingText", phrase: DisplayPhrase | undefined) => {
+    const text = wire[key];
+    return text ? { [key]: localizedScalar(text, phrase, locale) ?? text } : {};
+  };
   return localizedOnce(localEngineCache, locale, wire, () => ({
     ...wire,
-    failureText: localizedScalar(failureText, reason, locale) ?? failureText
+    ...said("failureText", knownFailurePhrase(wire.failure)),
+    ...said("loadingText", LITTLE_MEMORY_PHRASE)
   }));
 }
 

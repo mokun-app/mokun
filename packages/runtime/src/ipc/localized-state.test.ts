@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { WireLocalizers } from "../agent/presentation/localize-wire.js";
 import { renderBasePhrase } from "../agent/presentation/display-catalog/render-phrase.js";
-import { knownFailurePhrase } from "../local-engine/engine-failure-text.js";
+import { LITTLE_MEMORY_PHRASE, knownFailurePhrase } from "../local-engine/engine-failure-text.js";
 import { modelNotFoundNoticePhrase } from "../provider/provider-errors.js";
 import { localizeActionResult, localizeStateSnapshot } from "./localized-state.js";
 import type { StateSnapshot } from "./state-broadcaster.js";
@@ -60,6 +60,15 @@ describe("localized state", () => {
     expect(first?.failureText).toContain("beschädigt");
     expect(localizeStateSnapshot(shared, "de", GERMAN).localEngine).toBe(first);
     expect(knownFailurePhrase("unknown")).toBeUndefined();
+  });
+
+  it("says in the client's language why a local model loads slowly", () => {
+    const loadingText = renderBasePhrase(LITTLE_MEMORY_PHRASE);
+    const localEngine = { phase: "loading", downloads: [], loadingText };
+    const shared = { ...snapshot([]), localEngine } as unknown as StateSnapshot;
+    const shown = localizeStateSnapshot(shared, "de", GERMAN).localEngine;
+    expect(shown?.loadingText).toContain("wenig Arbeitsspeicher");
+    expect(shown).not.toHaveProperty("failureText");
   });
 
   it("localizes the messages of the listed action results only", () => {

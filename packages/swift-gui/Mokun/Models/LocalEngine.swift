@@ -101,6 +101,8 @@ struct LocalEngineStatus: Codable, Hashable {
     let phase: Phase
     /// The model the phase is about.
     let model: String?
+    /// While it loads: what there is to say beyond that.
+    let loadingText: String?
     /// Why the last start failed, where the reason is known.
     let failureText: String?
     /// Memory the loaded model takes.

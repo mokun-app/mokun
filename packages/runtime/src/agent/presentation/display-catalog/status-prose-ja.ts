@@ -160,6 +160,8 @@ export const STATUS_PROSE_JA: StatusProseTable = {
   "progress.checking_project_runs": "プロジェクトの動作を確認中",
   "progress.checking_script_integration": "スクリプトの統合を確認中",
   "progress.starting_browser": "ブラウザを起動中",
+  "progress.loading_model_little_memory":
+    "モデルを読み込み中です。空き RAM が少ないため時間がかかっています。ほかのアプリを閉じると速くなります。",
   "progress.loading_page": "{page} を読み込み中",
   "progress.running_checks_on": (a) => `${a.page} で ${a.count} 件のチェックを実行中`,
   "progress.taking_screenshot": "スクリーンショットを撮影中",

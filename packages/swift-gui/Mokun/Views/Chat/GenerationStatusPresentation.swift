@@ -391,8 +391,8 @@ enum ChatGenerationStatusKind: Equatable {
     case hidden
     case prefill(percent: Int, fraction: Double)
     case waitingProvider
-    /// Mokun's own engine reads the chat's model into memory.
-    case loadingModel
+    /// Mokun's own engine reads the chat's model into memory; `text` is what it says about a load that takes long.
+    case loadingModel(text: String? = nil)
     /// Another chat still uses the model that is loaded.
     case waitingForModel
     case awaitingPermission
@@ -412,7 +412,7 @@ extension ChatGenerationStatusKind {
     var modelWaitText: String? {
         switch self {
         case .waitingProvider: String(localized: "Waiting for provider…")
-        case .loadingModel: String(localized: "Loading the model…")
+        case .loadingModel(let text): text ?? String(localized: "Loading the model…")
         case .waitingForModel: String(localized: "Waiting for another chat to finish…")
         default: nil
         }
@@ -479,7 +479,7 @@ func resolveChatGenerationStatus(
     case .awaitingInput:
         return .awaitingInput
     case .loadingModel:
-        return .loadingModel
+        return .loadingModel(text: state.localEngine?.loadingText)
     case .waitingForModel:
         return .waitingForModel
     case .working, .waitingProvider, .compacting:

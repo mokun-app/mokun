@@ -1,16 +1,13 @@
 /**
  * The downloads of Mokun's model folder. One model at a time; the others wait
- * in the order they were asked for. What is unfinished is noted in the folder
- * itself, so it can be continued after a restart, and on another computer when
- * the folder is on a drive that moved.
+ * in the order they were asked for. What is unfinished goes on by itself the
+ * next time (`download-notes.ts`), except what the user paused.
  */
 
 import { copyFile, link, mkdir, readdir, rm, statfs } from "node:fs/promises";
 import path from "node:path";
 
-import { readVersionedStoreOutcomeSync, writeVersionedStoreSync } from "../utils/storage-kit.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { asRecord } from "../utils/unknown-record.js";
 import {
   diskFailure,
   downloadFile,
@@ -20,12 +17,11 @@ import {
   type DownloadFailureCode,
   type DownloadOptions
 } from "./download-file.js";
+import { readNotes, writeNotes, type FolderNotes, type ModelDownload } from "./download-notes.js";
 import { readGgufRepository, type GgufFile } from "./gguf-files.js";
 import { hubFileUrl, isHubRepo } from "./hub-library.js";
 import { removeEmpty } from "./remove-model.js";
 
-/** @provenance contract */
-const SCHEMA_VERSION = 1;
 /** Left free on the drive, so the system and the engine's cache keep room.
  * @provenance design */
 const RESERVE_BYTES = 2 * 1024 ** 3;
@@ -38,15 +34,6 @@ const PACE_MS = 20_000;
 /** Before that it would be a guess.
  * @provenance design */
 const LEAST_PACE_MS = 3_000;
-
-export interface ModelDownload {
-  /** The model's id once it is here. */
-  id: string;
-  repo: string;
-  commit: string;
-  /** Side files first: the model shows up when its last file has arrived. */
-  files: GgufFile[];
-}
 
 export type DownloadPhase = "waiting" | "running" | "paused" | "failed";
 
@@ -87,36 +74,6 @@ interface Entry {
   pace?: PacePoint[];
 }
 
-interface FolderNotes {
-  downloads: ModelDownload[];
-  /** Hash of each file fetched, by its path in the folder: the same file is not fetched twice. */
-  hashes: Record<string, string>;
-}
-
-function isModelDownload(value: unknown): value is ModelDownload {
-  const { id, repo, commit, files } = asRecord(value) ?? {};
-  return (
-    [id, repo, commit].every((text) => typeof text === "string") &&
-    Array.isArray(files) &&
-    files.every((entry) => {
-      const file = asRecord(entry);
-      return typeof file?.path === "string" && typeof file.size === "number";
-    })
-  );
-}
-
-/** The folder may be on a drive that was elsewhere: its notes are checked like any outside data. */
-const isFolderNotes = (value: unknown): value is FolderNotes => {
-  const notes = asRecord(value);
-  const hashes = asRecord(notes?.hashes);
-  return (
-    Array.isArray(notes?.downloads) &&
-    notes.downloads.every(isModelDownload) &&
-    hashes !== undefined &&
-    Object.values(hashes).every((hash) => typeof hash === "string")
-  );
-};
-
 export interface ModelDownloadsOptions extends Pick<
   DownloadOptions,
   "fetch" | "retryMs" | "stallMs"
@@ -149,19 +106,6 @@ async function filesBelow(folder: string): Promise<string[]> {
   }
 }
 
-const notesFileOf = (dir: string) => path.join(dir, ".mokun.json");
-
-function readNotes(dir: string): FolderNotes {
-  const outcome = readVersionedStoreOutcomeSync<FolderNotes>(notesFileOf(dir), {
-    schemaVersion: SCHEMA_VERSION,
-    validate: isFolderNotes
-  });
-  return outcome.state === "ok" ? outcome.data : { downloads: [], hashes: {} };
-}
-
-/** Whether the folder has downloads that run or can be continued. */
-export const hasDownloads = (dir: string): boolean => readNotes(dir).downloads.length > 0;
-
 export class ModelDownloads {
   private readonly entries = new Map<string, Entry>();
   private notes: FolderNotes;
@@ -174,7 +118,11 @@ export class ModelDownloads {
     private readonly options: ModelDownloadsOptions = {}
   ) {
     this.notes = readNotes(dir);
-    for (const download of this.notes.downloads) this.add(download, "paused");
+    const { downloads, paused = [] } = this.notes;
+    for (const download of downloads) {
+      this.add(download, paused.includes(download.id) ? "paused" : "waiting");
+    }
+    this.next();
   }
 
   states(): DownloadState[] {
@@ -202,6 +150,7 @@ export class ModelDownloads {
     if (!entry || entry.state.phase === "failed") return;
     this.set(entry, { phase: "paused" });
     entry.stop?.abort();
+    this.changed();
   }
 
   /** Ends a download and deletes what arrived of it. */
@@ -257,19 +206,11 @@ export class ModelDownloads {
   }
 
   private changed(): void {
-    this.notes.downloads = [...this.entries.values()].map(({ download }) => download);
-    this.write();
+    const entries = [...this.entries.values()];
+    this.notes.downloads = entries.map(({ download }) => download);
+    this.notes.paused = entries.flatMap(({ state }) => (state.phase === "paused" ? state.id : []));
+    writeNotes(this.dir, this.notes);
     this.onChange(this.states());
-  }
-
-  private write(): void {
-    try {
-      writeVersionedStoreSync(notesFileOf(this.dir), SCHEMA_VERSION, this.notes, {
-        validate: isFolderNotes
-      });
-    } catch (error) {
-      noteSuppressedError("model-downloads.notes", error, "best-effort");
-    }
   }
 
   private next(): void {
@@ -326,7 +267,7 @@ export class ModelDownloads {
         await downloadFile({ ...file, url, target }, { ...this.options, signal, onProgress });
       }
       if (file.sha256) this.notes.hashes[this.noteOf(target)] = file.sha256;
-      this.write();
+      writeNotes(this.dir, this.notes);
       before += file.size;
       this.progress(entry, before);
     }

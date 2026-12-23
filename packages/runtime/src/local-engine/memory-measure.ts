@@ -54,6 +54,9 @@ export function machineMemoryOf(devices: EngineDevice[], totalBytes: number): Ma
   };
 }
 
+/** Plain memory programs can still get: what is free, and what the system only keeps in case it is read again. */
+export const availableMiB = (): number => process.availableMemory() / MIB;
+
 /** All the memory there is, the graphics cards' own included; Apple's chips share the computer's. */
 export const allMemoryMiB = ({ devices, totalMiB }: MachineMemory): number =>
   devices
@@ -64,13 +67,19 @@ export const allMemoryMiB = ({ devices, totalMiB }: MachineMemory): number =>
  * @provenance external */
 const MOST_CACHE_MIB = 8_192;
 
+/** Whether a graphics card has memory of its own; Apple's chips share the computer's. */
+const hasOwnMemory = ({ devices }: MachineMemory): boolean =>
+  devices.some(({ id }) => !id.startsWith("MTL"));
+
+/** The part of a model's need that falls on plain memory: what a graphics card cannot take. */
+export const plainNeedMiB = (memory: MachineMemory, needMiB: number): number =>
+  hasOwnMemory(memory) ? Math.max(0, needMiB - memory.budgetMiB) : needMiB;
+
 /** What is left for the beginnings of other chats beside a model; they are kept in plain memory. */
 export function cacheRoomMiB(memory: MachineMemory, needMiB: number): number {
-  const { devices, budgetMiB, totalMiB } = memory;
-  const hasOwnMemory = devices.some(({ id }) => !id.startsWith("MTL"));
-  const room = hasOwnMemory
-    ? totalMiB * (1 - SYSTEM_SHARE) - Math.max(0, needMiB - budgetMiB)
-    : budgetMiB - needMiB;
+  const { budgetMiB, totalMiB } = memory;
+  const share = hasOwnMemory(memory) ? totalMiB * (1 - SYSTEM_SHARE) : budgetMiB;
+  const room = share - plainNeedMiB(memory, needMiB);
   return Math.round(Math.min(MOST_CACHE_MIB, Math.max(0, room)));
 }
 

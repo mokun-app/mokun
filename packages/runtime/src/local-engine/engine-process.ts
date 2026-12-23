@@ -65,6 +65,10 @@ async function untilGone(pid: number, deadlineMs: number): Promise<boolean> {
   return true;
 }
 
+/** An engine falls asleep by its own clock, set when it started: a longer time counts from the next start. */
+export const idleTime = (asked: number, ofEngine: number): number =>
+  asked === 0 || ofEngine === 0 ? asked || ofEngine : Math.min(asked, ofEngine);
+
 export class EngineProcess {
   /** Resolves once the process is gone, whoever ended it. */
   readonly exited: Promise<void>;

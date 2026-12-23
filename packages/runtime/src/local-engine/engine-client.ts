@@ -2,7 +2,8 @@
  * A runtime's end of the engine host (`engine-host.ts`): borrows a model for
  * one request, starts the host when none runs, and hears what the engine does.
  * The connection is also what keeps the engine alive: when the last runtime is
- * gone, however it ended, the host stops the engine.
+ * gone, however it ended, the host stops the engine. A host that was killed
+ * leaves the engine running: the next one ends it, so it is started at once.
  */
 
 import type net from "node:net";
@@ -16,7 +17,8 @@ import {
   type SharedHostAddress
 } from "../platform/shared-host.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import type { DownloadState, ModelDownload } from "./model-downloads.js";
+import type { ModelDownload } from "./download-notes.js";
+import type { DownloadState } from "./model-downloads.js";
 import { EngineHome } from "./engine-home.js";
 import { STOP_GRACE_MS } from "./engine-process.js";
 import {
@@ -77,6 +79,7 @@ export class EngineClient {
   private readonly pending = new Map<number, PendingLease>();
   private readonly listeners = new Set<(state: EngineState) => void>();
   private nextId = 1;
+  private closed = false;
   private current: EngineState = { phase: "off" };
   private currentDownloads: DownloadState[] = [];
   private readonly downloadListeners = new Set<(downloads: readonly DownloadState[]) => void>();
@@ -205,6 +208,7 @@ export class EngineClient {
 
   /** Ends this runtime's connection; the engine stops when it was the last. */
   async close(): Promise<void> {
+    this.closed = true;
     const socket = await this.socket;
     socket?.destroy();
   }
@@ -257,7 +261,16 @@ export class EngineClient {
       }
       this.setState({ phase: "off" });
       this.setDownloads([]);
+      if (!this.closed && this.home.recordedProcess()) void this.replaceHost();
     });
+  }
+
+  private async replaceHost(): Promise<void> {
+    try {
+      await this.connected();
+    } catch (error) {
+      noteSuppressedError("engine-client.replace-host", error, "best-effort");
+    }
   }
 
   private receive(socket: net.Socket, message: Exclude<EngineReply, { type: "challenge" }>): void {

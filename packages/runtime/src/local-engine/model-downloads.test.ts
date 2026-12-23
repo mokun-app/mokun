@@ -5,12 +5,12 @@ import path from "node:path";
 import { makeTempDir } from "@mokun/core/test-support";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { ModelDownload } from "./download-notes.js";
 import type { GgufFile } from "./gguf-files.js";
 import {
   ModelDownloads,
   remainingSeconds,
   type DownloadState,
-  type ModelDownload,
   type ModelDownloadsOptions
 } from "./model-downloads.js";
 
@@ -110,7 +110,7 @@ describe("ModelDownloads", () => {
     expect(await readFile(at("a.gguf"))).toEqual(WEIGHTS);
   });
 
-  it("continues after a restart, from what is on the drive", async () => {
+  it("goes on by itself after a restart, from what is on the drive", async () => {
     const server = hub({ "a.gguf": WEIGHTS });
     server.cutAfter = 19_200;
     server.hold = new Promise(() => undefined);
@@ -120,9 +120,7 @@ describe("ModelDownloads", () => {
     await first.close();
 
     server.hold = undefined;
-    const second = downloads(server);
-    expect(second.states()).toMatchObject([{ id: `${REPO}:Q4`, phase: "paused" }]);
-    second.start(download("Q4", []));
+    downloads(server);
     await finished();
     expect(server.ranges.at(-1)).toBe("bytes=19200-");
     expect(await readFile(at("a.gguf"))).toEqual(WEIGHTS);
@@ -171,6 +169,25 @@ describe("ModelDownloads", () => {
     expect(states).toEqual([]);
     await expect(stat(at("a.gguf.part"))).rejects.toThrow();
     expect(downloads(server).states()).toEqual([]);
+  });
+
+  it("leaves what the user paused alone after a restart", async () => {
+    const server = hub({ "a.gguf": WEIGHTS });
+    server.hold = new Promise(() => undefined);
+    const first = downloads(server);
+    first.start(download("Q4", [fileOf("a.gguf", WEIGHTS)]));
+    await phase("running");
+    first.pause(`${REPO}:Q4`);
+    await first.close();
+    const asked = server.ranges.length;
+
+    server.hold = undefined;
+    const second = downloads(server);
+    expect(second.states()).toMatchObject([{ id: `${REPO}:Q4`, phase: "paused" }]);
+    expect(server.ranges).toHaveLength(asked);
+    second.resume(`${REPO}:Q4`);
+    await finished();
+    expect(await readFile(at("a.gguf"))).toEqual(WEIGHTS);
   });
 
   it("deletes the files that were whole already, and keeps what another version needs", async () => {

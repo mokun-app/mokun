@@ -39,6 +39,12 @@ describe("GenerationTelemetryBar", () => {
     expect(screen.getByText("Waiting for provider…")).toBeDefined();
     waiting("loading_model");
     expect(screen.getByText("Loading the model…")).toBeDefined();
+    const loadingText = "Loading the model. This is slow.";
+    const scalars = { generationPhase: "loading_model" };
+    render(
+      <GenerationTelemetryBar mode="light" generating scalars={scalars} loadingText={loadingText} />
+    );
+    expect(screen.getByText(loadingText)).toBeDefined();
     waiting("waiting_for_model");
     expect(screen.getByText("Waiting for another chat to finish…")).toBeDefined();
   });

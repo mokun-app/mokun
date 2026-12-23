@@ -669,7 +669,7 @@ final class ChatMessageGroupingTests: XCTestCase {
 
     func testARunThatWaitsForTheLocalModelSaysSo() {
         for (phase, expected) in [
-            ("loading_model", ChatGenerationStatusKind.loadingModel), ("waiting_for_model", .waitingForModel)
+            ("loading_model", ChatGenerationStatusKind.loadingModel()), ("waiting_for_model", .waitingForModel)
         ] {
             let state = agentState(
                 generationPhase: phase, generationNotice: nil, generationFailureKind: nil, canResumeGeneration: nil
@@ -1045,7 +1045,7 @@ final class ChatMessageGroupingTests: XCTestCase {
             XCTAssertNil(resolveTurnChromeLiveStatus(isLive: true, steps: [done], fallback: fallback))
         }
         // What no header says stays, with or without a step.
-        for fallback in [ChatGenerationStatusKind.compacting, .waitingProvider, .loadingModel, .waitingForModel] {
+        for fallback in [ChatGenerationStatusKind.compacting, .waitingProvider, .loadingModel(), .waitingForModel] {
             XCTAssertEqual(resolveTurnChromeLiveStatus(isLive: true, steps: [done], fallback: fallback), fallback)
         }
 

@@ -40,6 +40,8 @@ export interface GenerationTelemetryBarProps {
   mode: ThemeMode;
   generating: boolean;
   scalars: Partial<Record<PatchableScalarKey, unknown>>;
+  /** `LocalEngineStatus.loadingText`. */
+  loadingText?: string | undefined;
   streamingText?: string | null;
   surface?: GenerationSurface;
   /** The live rail ends in a group whose header says what happens now. */
@@ -50,6 +52,7 @@ function GenerationTelemetryBarView({
   mode,
   generating,
   scalars,
+  loadingText,
   streamingText = null,
   surface = "code",
   railLine = false
@@ -61,6 +64,7 @@ function GenerationTelemetryBarView({
     generationPhase: readString(scalars.generationPhase) as ShownGenerationPhase | null,
     generationNotice: readString(scalars.generationNotice),
     generationFailureKind: readString(scalars.generationFailureKind),
+    loadingText,
     promptProgress: readNumber(scalars.promptProgress),
     activeTool: readString(scalars.activeTool),
     streamingText,

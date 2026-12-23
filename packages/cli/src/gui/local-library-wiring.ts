@@ -3,6 +3,7 @@
 // joins the chat menu, a deleted one leaves it.
 import {
   LocalLibrary,
+  noteSuppressedError,
   withOfferedModel,
   withoutOfferedModel,
   type AppSettings
@@ -22,7 +23,8 @@ export function localLibraryFor(
       updater.syncInMemorySettingsFromGlobalProvider();
       return updater.applySettingsUpdate(next(ctx.settings));
     });
-  ctx.localLibrary ??= new LocalLibrary({
+  if (ctx.localLibrary) return ctx.localLibrary;
+  const library = new LocalLibrary({
     settings: () => ctx.settings.localEngine,
     offer: (modelId) => change((settings) => withOfferedModel(settings, modelId)),
     withdraw: (modelId) => change((settings) => withoutOfferedModel(settings, modelId)),
@@ -30,5 +32,11 @@ export function localLibraryFor(
       change((settings) => ({ ...settings, localEngine: next(settings.localEngine) })),
     onChange: () => ctx.ipcServer?.broadcastState()
   });
-  return ctx.localLibrary;
+  ctx.localLibrary = library;
+  void library
+    .followDownloads()
+    .catch((error: unknown) =>
+      noteSuppressedError("local-library.follow-downloads", error, "best-effort")
+    );
+  return library;
 }

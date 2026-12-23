@@ -169,6 +169,8 @@ export const STATUS_PROSE_DE: StatusProseTable = {
   "progress.checking_project_runs": "Prüfe, ob das Projekt läuft",
   "progress.checking_script_integration": "Prüfe Skript-Einbindung",
   "progress.starting_browser": "Starte Browser",
+  "progress.loading_model_little_memory":
+    "Das Modell wird geladen. Es dauert länger, weil wenig Arbeitsspeicher frei ist. Schließe andere Apps, damit es schneller geht.",
   "progress.loading_page": "Lade {page}",
   "progress.running_checks_on": (a) =>
     `Führe ${a.count} ${a.count === 1 ? "Prüfung" : "Prüfungen"} auf ${a.page} aus`,

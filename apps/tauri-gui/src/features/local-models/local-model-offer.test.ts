@@ -125,6 +125,8 @@ describe("engineStateLine", () => {
   it("tells that it loads and the memory a loaded one takes", () => {
     const loading = { ...engineOff, phase: "loading", model: ownModel.id } as const;
     expect(engineStateLine(loading, library)).toMatchObject({ tone: "working" });
+    const loadingText = "Little memory is free.";
+    expect(engineStateLine({ ...loading, loadingText }, library)?.text).toBe(loadingText);
     expect(engineStateLine({ ...engineOff, phase: "ready", usedMiB: 29_700 }, library)?.text).toBe(
       "Loaded · 29\u00A0GB of 64\u00A0GB memory"
     );

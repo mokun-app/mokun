@@ -19,6 +19,7 @@ import {
   cacheRoomMiB,
   machineMemory,
   memoryLineOf,
+  plainNeedMiB,
   type MachineMemory
 } from "./memory-measure.js";
 import {
@@ -205,6 +206,7 @@ export class LocalEngine {
       ...(projector ? { projectorFile: projector.file } : {}),
       contextTokens,
       idleMs: (choices.idleMinutes ?? AUTOMATIC_IDLE_MINUTES) * MS_PER_MINUTE,
+      needMiB: plainNeedMiB(memory, needMiB),
       cacheMiB: cacheRoomMiB(memory, needMiB),
       options: engineArgs(choices)
     });

@@ -1,4 +1,4 @@
-/** Why Mokun's own engine could not open a model, as the user can act on it. */
+/** Why Mokun's own engine could not open a model, or takes long to, as the user can act on it. */
 
 import { phrase } from "../agent/presentation/display-catalog/render-phrase.js";
 import type { StepProseKey } from "../agent/presentation/display-catalog/step-prose-en.js";
@@ -25,3 +25,5 @@ export const knownFailurePhrase = (
   code: EngineFailureCode | undefined
 ): DisplayPhrase | undefined =>
   code && DETAIL[code] !== NOT_STARTED ? engineFailurePhrase(code) : undefined;
+
+export const LITTLE_MEMORY_PHRASE: DisplayPhrase = phrase("progress.loading_model_little_memory");

@@ -153,7 +153,7 @@ export function engineStateLine(
     case "waiting":
       return { text: uiText("app.domain.generation.status.waitingForModel"), tone: "working" };
     case "loading":
-      return { text: uiText("localModels.page.loading"), tone: "working" };
+      return { text: status.loadingText ?? uiText("localModels.page.loading"), tone: "working" };
     case "failed":
       return { text: status.failureText ?? uiText("localModels.page.failed"), tone: "failed" };
     case "ready":

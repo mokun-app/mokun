@@ -1,6 +1,7 @@
 /** What a runtime and the engine host tell each other (`engine-host.ts`, `engine-client.ts`). */
 
-import type { DownloadState, ModelDownload } from "./model-downloads.js";
+import type { ModelDownload } from "./download-notes.js";
+import type { DownloadState } from "./model-downloads.js";
 
 /** One way to run one model: the same `key` never needs a restart, another one does. */
 export interface EngineLaunch {
@@ -10,8 +11,10 @@ export interface EngineLaunch {
   command: string;
   /** Without address and key: those are the host's. */
   args: readonly string[];
-  /** Unused this long, the engine stops and its memory is free; 0 = stays loaded. */
+  /** Unused this long, the engine stops and its memory is free; 0 = stays loaded. No part of `key`. */
   idleMs: number;
+  /** Plain memory the model takes, where it is known. */
+  needMiB?: number;
 }
 
 /** `waiting`: another chat still uses the loaded model. */
@@ -39,6 +42,8 @@ export interface EngineState {
   /** The model the phase is about; none while off. */
   model?: string;
   failure?: EngineFailure;
+  /** With `loading`: other programs leave less memory than the model needs, so the system makes room first. */
+  littleMemory?: boolean;
 }
 
 export type EngineRequest =

@@ -152,7 +152,7 @@ export type GenerationStatusKind =
   | { kind: "activeTool"; label: string }
   | { kind: "compacting" }
   | { kind: "waitingProvider" }
-  | { kind: "loadingModel" }
+  | { kind: "loadingModel"; text?: string }
   | { kind: "waitingForModel" }
   | { kind: "prefill"; percent: number }
   | { kind: "awaitingPermission" }
@@ -165,6 +165,8 @@ export function resolveGenerationStatus(input: {
   generationPhase?: ShownGenerationPhase | null;
   generationNotice?: string | null;
   generationFailureKind?: string | null;
+  /** What the engine says about a load that takes long; the usual words without it. */
+  loadingText?: string | null | undefined;
   promptProgress?: number | null;
   activeTool?: string | null;
   streamingText?: string | null;
@@ -192,7 +194,9 @@ export function resolveGenerationStatus(input: {
   if (phase === "awaiting_permission") return { kind: "awaitingPermission" };
   if (phase === "awaiting_input") return { kind: "awaitingInput" };
   if (phase === "compacting") return { kind: "compacting" };
-  if (phase === "loading_model") return { kind: "loadingModel" };
+  if (phase === "loading_model") {
+    return { kind: "loadingModel", ...(input.loadingText ? { text: input.loadingText } : {}) };
+  }
   if (phase === "waiting_for_model") return { kind: "waitingForModel" };
 
   const progress = input.promptProgress;
@@ -244,7 +248,7 @@ export function generationStatusLabel(
     case "waitingProvider":
       return uiText("app.domain.generation.status.waitingProvider");
     case "loadingModel":
-      return uiText("app.domain.generation.status.loadingModel");
+      return status.text ?? uiText("app.domain.generation.status.loadingModel");
     case "waitingForModel":
       return uiText("app.domain.generation.status.waitingForModel");
     case "prefill":

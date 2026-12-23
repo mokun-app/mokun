@@ -15,7 +15,7 @@ struct LocalEngineStateLine: Equatable {
         switch status.phase {
         case .off, .stopping: return nil
         case .waiting: return LocalEngineStateLine(text: String(localized: "Waiting for another chat to finish…"), isWorking: true)
-        case .loading: return LocalEngineStateLine(text: String(localized: "Loading the model…"), isWorking: true)
+        case .loading: return LocalEngineStateLine(text: status.loadingText ?? String(localized: "Loading the model…"), isWorking: true)
         case .failed:
             return LocalEngineStateLine(text: status.failureText ?? String(localized: "The model could not start."), failed: true)
         case .ready:

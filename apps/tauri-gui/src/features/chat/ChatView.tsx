@@ -393,6 +393,7 @@ export function ChatView({
         mode={mode}
         generating={generating}
         scalars={view.stream.scalars}
+        loadingText={view.stream.localEngine?.loadingText}
         streamingText={view.stream.streamingText}
         surface={surface ?? "code"}
         railLine={liveRail.hasHeader}

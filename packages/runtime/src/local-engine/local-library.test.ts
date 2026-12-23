@@ -14,7 +14,8 @@ import { LocalEngine } from "./local-engine.js";
 import { LocalLibrary, type LocalLibraryDeps } from "./local-library.js";
 import type { MemoryLine } from "./memory-plan.js";
 import { installedModels } from "./model-store.js";
-import type { DownloadState, ModelDownload } from "./model-downloads.js";
+import type { ModelDownload } from "./download-notes.js";
+import type { DownloadState } from "./model-downloads.js";
 
 const REPO = "acme/Finch-4B-GGUF";
 const Q4 = `${REPO}:Q4_K_M`;
@@ -273,6 +274,10 @@ describe("LocalLibrary", () => {
     expect(shown.status()).toBe(shown.status());
     client.setState({ phase: "failed", model: Q4, failure: { code: "damaged-file", detail: "" } });
     expect(shown.status()!.failureText).toContain("damaged");
+    client.setState({ phase: "loading", model: Q4 });
+    expect(shown.status()).not.toHaveProperty("loadingText");
+    client.setState({ phase: "loading", model: Q4, littleMemory: true });
+    expect(shown.status()!.loadingText).toContain("little memory");
   });
 
   it("deletes a model but keeps the side file another version needs", async () => {
