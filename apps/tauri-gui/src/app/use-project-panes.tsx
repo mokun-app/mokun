@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ChatStore } from "../application/chat-store.js";
-import { requireDone } from "../application/command-outcome.js";
+import { commandOutcomeOf, requireDone } from "../application/command-outcome.js";
 import { appScopedPort, projectScopedPort, type RuntimePort } from "../application/project-port.js";
 import { isRecord } from "../domain/is-record.js";
 import { readKnowledgeIndexStatus } from "../domain/knowledge-index-presentation.js";
@@ -146,9 +146,13 @@ export function usePortPanes(
   );
   const clearOverride = useCallback(
     async (pane: keyof typeof OVERRIDE_KEYS) => {
+      // `updateSettings` takes the whole settings object, so the current one goes with the override.
+      const settings = requireDone(
+        commandOutcomeOf(await port.executeRaw("getSettings", undefined))
+      );
       requireDone(
         await port.command("updateSettings", {
-          settings: {},
+          settings,
           clearOverrides: [...OVERRIDE_KEYS[pane]]
         })
       );

@@ -154,6 +154,8 @@ export interface IpcSettingsMethods {
    * `scope: "global"` saves for the app whatever `workspaceRoot` says.
    * `clearOverrides` (switch names, with `workspaceRoot`) then drops those
    * overrides: the project follows the app again.
+   * `settings` is the whole settings object, also beside `clearOverrides`: a
+   * key it lacks is removed, and one without `provider` is refused.
    */
   updateSettings: {
     params: {

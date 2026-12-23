@@ -183,11 +183,23 @@ function keepRouteOwnedSettings(
   }
 }
 
+/**
+ * A write carries the whole settings object: a key it lacks is removed, so
+ * merging cannot stand in for the caller. A patch or an empty object lacks
+ * `provider`, which every whole object has (empty until one is chosen).
+ */
+function assertWholeSettings(next: AppSettings | undefined): void {
+  if (typeof next?.provider !== "string") {
+    throw new Error("updateSettings takes the whole settings object, not a part of it");
+  }
+}
+
 export function createSettingsUpdater(ctx: GuiRuntimeContext): SettingsUpdater {
   const applySettingsUpdate = async (
     nextSettings: AppSettings,
     options: { replaceAllowedCommands?: boolean } = {}
   ): Promise<void> => {
+    assertWholeSettings(nextSettings);
     // The chat the pick was made in: focus may move while the awaits below run.
     const store = ctx.store;
     const previous = ctx.settings;
