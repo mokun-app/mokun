@@ -69,7 +69,9 @@ export async function compactBeforeSend(
       rewrote = true;
     }
   }
-  if (await input.roomLeft(rewrote)) return { attempted, rewrote };
+  // A stopped bridge reports "not compacted"; that is no reason to cut.
+  const stopped = () => input.bridgeTurn.abortSignal?.aborted === true;
+  if (stopped() || (await input.roomLeft(rewrote)) || stopped()) return { attempted, rewrote };
   const cut = host.recordRecovery(
     {
       kind: "compaction",
