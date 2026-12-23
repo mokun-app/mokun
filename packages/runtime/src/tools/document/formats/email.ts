@@ -50,6 +50,8 @@ export interface ParsedMail {
   subject: string;
   text: string;
   attachments: MailAttachment[];
+  /** Attachments the message has beyond the ones listed here. */
+  unlistedAttachments?: number;
 }
 
 const INVISIBLE_ELEMENTS = ["script", "style", "head"].map(
@@ -107,7 +109,8 @@ function toParsedMail(email: Email): ParsedMail {
           : `attachment.${a.mimeType.split("/")[1] || "bin"}`),
       contentType: a.mimeType,
       bytes: Buffer.from(a.content as ArrayBuffer)
-    }))
+    })),
+    unlistedAttachments: Math.max(0, email.attachments.length - MAX_ATTACHMENTS_PER_MESSAGE)
   };
 }
 
@@ -313,7 +316,8 @@ export async function parseMsg(
     date: data.messageDeliveryTime ?? data.clientSubmitTime ?? data.creationTime ?? "",
     subject: data.subject ?? "",
     text: (data.body ?? "").trim() || htmlToText(html),
-    attachments
+    attachments,
+    unlistedAttachments: (data.attachments?.length ?? 0) - attachments.length
   };
 }
 
@@ -342,6 +346,42 @@ async function attachmentText(
   }
 }
 
+/** The unit of one message; only its first `readable` attachments get a ref. */
+function messageUnit(mail: ParsedMail, msg: number, index: number, readable: number): DocumentUnit {
+  const header = [
+    mail.subject ? `Subject: ${mail.subject}` : "",
+    mail.from ? `From: ${mail.from}` : "",
+    mail.to ? `To: ${mail.to}` : "",
+    mail.cc ? `Cc: ${mail.cc}` : "",
+    mail.date ? `Date: ${mail.date}` : ""
+  ].filter(Boolean);
+  const listing = mail.attachments.map((a, i) => {
+    const facts = `${a.filename} (${a.contentType || "unknown type"}, ${formatBytes(a.bytes.length)})`;
+    const address =
+      i < readable
+        ? `ref msg=${msg}&att=${i + 1}`
+        : `not read: only the first ${MAX_ATTACHMENTS_READ} attachments of a file are read`;
+    return `[attachment ${i + 1}: ${facts} — ${address}]`;
+  });
+  if (mail.unlistedAttachments) {
+    listing.push(
+      `[${mail.unlistedAttachments} more attachment(s) of this message are not listed or read]`
+    );
+  }
+  return {
+    kind: "section",
+    index,
+    title: mail.subject || `Message ${msg}`,
+    ref: `msg=${msg}`,
+    text: [
+      ...header,
+      "",
+      mail.text || "(no text body)",
+      ...(listing.length ? ["", ...listing] : [])
+    ].join("\n")
+  };
+}
+
 /** Units for a mail file: one per message, one per attachment. */
 export async function readEmailUnits(
   filePath: string,
@@ -356,32 +396,13 @@ export async function readEmailUnits(
   const units: DocumentUnit[] = [];
   let attachmentsRead = 0;
   let index = 0;
+  let unread = 0;
   for (const [m, message] of messages.entries()) {
     const mail = ext === "msg" ? await parseMsg(message) : await parseMail(message);
     const msg = m + 1;
-    const header = [
-      mail.subject ? `Subject: ${mail.subject}` : "",
-      mail.from ? `From: ${mail.from}` : "",
-      mail.to ? `To: ${mail.to}` : "",
-      mail.cc ? `Cc: ${mail.cc}` : "",
-      mail.date ? `Date: ${mail.date}` : ""
-    ].filter(Boolean);
-    const listing = mail.attachments.map(
-      (a, i) =>
-        `[attachment ${i + 1}: ${a.filename} (${a.contentType || "unknown type"}, ${formatBytes(a.bytes.length)}) — ref msg=${msg}&att=${i + 1}]`
-    );
-    units.push({
-      kind: "section",
-      index: ++index,
-      title: mail.subject || `Message ${msg}`,
-      ref: `msg=${msg}`,
-      text: [
-        ...header,
-        "",
-        mail.text || "(no text body)",
-        ...(listing.length ? ["", ...listing] : [])
-      ].join("\n")
-    });
+    const readable = MAX_ATTACHMENTS_READ - attachmentsRead;
+    units.push(messageUnit(mail, msg, ++index, readable));
+    unread += (mail.unlistedAttachments ?? 0) + Math.max(0, mail.attachments.length - readable);
     for (const [a, attachment] of mail.attachments.entries()) {
       if (attachmentsRead >= MAX_ATTACHMENTS_READ) break;
       attachmentsRead += 1;
@@ -396,15 +417,20 @@ export async function readEmailUnits(
       });
     }
   }
+  const notes: string[] = [];
   if (truncated) {
     const size = (await stat(filePath)).size;
-    return {
-      units,
-      limitation: {
-        code: "mailbox_truncated",
-        message: `Only the first ${MAX_MBOX_MESSAGES} messages of this mailbox (${formatBytes(size)}) were read.`
-      }
-    };
+    notes.push(
+      `Only the first ${MAX_MBOX_MESSAGES} messages of this mailbox (${formatBytes(size)}) were read.`
+    );
   }
-  return { units };
+  if (unread) notes.push(`${unread} attachment(s) were not read.`);
+  if (!notes.length) return { units };
+  return {
+    units,
+    limitation: {
+      code: truncated ? "mailbox_truncated" : "attachments_capped",
+      message: notes.join(" ")
+    }
+  };
 }

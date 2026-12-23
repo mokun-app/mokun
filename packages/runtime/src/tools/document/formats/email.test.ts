@@ -8,7 +8,7 @@ import { generateCoworkCorpus, type CoworkCorpus } from "../fixtures/cowork-corp
 import { extractDocumentArtifact } from "../extract-artifact.js";
 import { parseRefAnchor } from "../ref.js";
 import { readDocumentWindow } from "../read-window.js";
-import { htmlToText, parseMail, splitMbox } from "./email.js";
+import { htmlToText, parseMail, readEmailUnits, splitMbox } from "./email.js";
 
 let corpus: CoworkCorpus;
 let dir: string;
@@ -160,6 +160,34 @@ describe("MIME parsing", () => {
     const parsed = await Promise.all(messages.map((m) => parseMail(m)));
     expect(parsed.map((m) => m.subject)).toEqual(["A", "B"]);
     expect(parsed[0]!.text).toContain("From here");
+  });
+});
+
+describe("attachment caps", () => {
+  const withAttachments = (count: number) => {
+    let mail =
+      "Subject: many\r\nContent-Type: multipart/mixed; boundary=m\r\n\r\n--m\r\nContent-Type: text/plain\r\n\r\nthe body\r\n";
+    for (let i = 0; i < count; i++)
+      mail += `--m\r\nContent-Type: text/plain; name=f${i}.txt\r\nContent-Disposition: attachment; filename=f${i}.txt\r\n\r\ndata ${i}\r\n`;
+    return `${mail}--m--\r\n`;
+  };
+  const stub = async () => ({ ok: true, text: "read" });
+
+  it("says how many attachments of a message and of a file were left out", async () => {
+    const file = path.join(dir, "crowded.mbox");
+    const message = `From a@example.com Mon Jan  1 00:00:00 2026\r\n${withAttachments(23)}`;
+    await writeFile(file, message.repeat(4));
+    const { units, limitation } = await readEmailUnits(file, stub);
+    const messages = units.filter((u) => /^msg=\d+$/.test(u.ref ?? ""));
+    expect(messages[0]!.text).toContain("3 more attachment(s)");
+    // 60 attachments are read across the file: the fourth message gets none.
+    expect(messages[3]!.text).toContain("not read: only the first 60");
+    expect(messages[3]!.text).not.toContain("ref msg=4&att=1");
+    expect(units.filter((u) => u.ref?.includes("&att="))).toHaveLength(60);
+    expect(limitation).toEqual({
+      code: "attachments_capped",
+      message: "32 attachment(s) were not read."
+    });
   });
 });
 
