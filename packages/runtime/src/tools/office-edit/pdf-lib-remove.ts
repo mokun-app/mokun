@@ -6,8 +6,10 @@
  * bookmark to a removed page) then points at nothing, which readers treat as null.
  */
 
-import type { PDFDict, PDFObject, PDFRef } from "@cantoo/pdf-lib";
+import type { PDFDict, PDFName, PDFObject, PDFRef } from "@cantoo/pdf-lib";
 
+import { escapeRegExp } from "../../utils/literal-string.js";
+import { decodeXmlEntities } from "../document/xml-lite.js";
 import type { PdfDoc, PdfLib } from "./pdf-lib-common.js";
 
 /** Structure-tree entries that repeat what a page says. */
@@ -27,6 +29,87 @@ export function removePages(lib: PdfLib, doc: PdfDoc, indices: readonly number[]
   }
   pruneFormFields(lib, doc);
   stripStructureText(lib, doc, removed);
+}
+
+/**
+ * A new document with the pages at the 0-based `indices`, in that order. Copying
+ * follows links and form fields, so the other pages are removed from a copy of
+ * the source first: a kept page that names one must not carry it along.
+ */
+export async function copyKeptPages(
+  lib: PdfLib,
+  doc: PdfDoc,
+  indices: readonly number[]
+): Promise<PdfDoc> {
+  const source = await lib.PDFDocument.load(await doc.save(), { updateMetadata: false });
+  const kept = [...new Set(indices)].sort((a, b) => a - b);
+  const dropped = source.getPageIndices().filter((index) => !kept.includes(index));
+  removePages(lib, source, dropped);
+  const out = await lib.PDFDocument.create();
+  const positions = indices.map((index) => kept.indexOf(index));
+  for (const page of await out.copyPages(source, positions)) out.addPage(page);
+  await dropUnreachableObjects(lib, out);
+  return out;
+}
+
+/** The text of a string entry of `dict` with every occurrence of `find` cut out; false without one. */
+function scrubString(lib: PdfLib, dict: PDFDict, key: PDFName, find: RegExp): boolean {
+  const value = dict.lookup(key);
+  if (!(value instanceof lib.PDFString || value instanceof lib.PDFHexString)) return false;
+  const text = value.decodeText();
+  const next = text.replace(find, "");
+  if (next === text) return false;
+  dict.set(key, lib.PDFHexString.fromText(next));
+  return true;
+}
+
+function scrubOutlineTitles(lib: PdfLib, doc: PdfDoc, find: RegExp): boolean {
+  const outlines = doc.catalog.lookup(lib.PDFName.of("Outlines"));
+  if (!(outlines instanceof lib.PDFDict)) return false;
+  const pending: Array<PDFObject | undefined> = [outlines.lookup(lib.PDFName.of("First"))];
+  const seen = new Set<PDFObject>();
+  let found = false;
+  while (pending.length) {
+    const item = pending.pop();
+    if (!(item instanceof lib.PDFDict) || seen.has(item)) continue;
+    seen.add(item);
+    if (scrubString(lib, item, lib.PDFName.of("Title"), find)) found = true;
+    pending.push(item.lookup(lib.PDFName.of("First")), item.lookup(lib.PDFName.of("Next")));
+  }
+  return found;
+}
+
+/** Info entries are rewritten; an XMP stream that repeats the text is dropped whole. */
+function scrubMetadata(lib: PdfLib, doc: PdfDoc, find: RegExp): boolean {
+  let found = false;
+  const info = doc.context.lookup(doc.context.trailerInfo.Info);
+  if (info instanceof lib.PDFDict) {
+    for (const key of info.keys()) if (scrubString(lib, info, key, find)) found = true;
+  }
+  const key = lib.PDFName.of("Metadata");
+  const xmp = doc.catalog.lookup(key);
+  if (xmp instanceof lib.PDFRawStream) {
+    const text = decodeXmlEntities(
+      Buffer.from(lib.decodePDFRawStream(xmp).decode()).toString("utf8")
+    );
+    if (text.search(find) >= 0) {
+      doc.catalog.delete(key);
+      found = true;
+    }
+  }
+  return found;
+}
+
+/**
+ * Cut `find` (any case) out of what names a document beside its pages. Returns
+ * the places that held it.
+ */
+export function scrubDocumentText(lib: PdfLib, doc: PdfDoc, find: string): string[] {
+  const pattern = new RegExp(escapeRegExp(find), "gi");
+  return [
+    ...(scrubOutlineTitles(lib, doc, pattern) ? ["bookmark titles"] : []),
+    ...(scrubMetadata(lib, doc, pattern) ? ["document metadata"] : [])
+  ];
 }
 
 /** Drop form fields whose widgets are gone, so their values go with them. */

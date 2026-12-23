@@ -26,7 +26,7 @@ import {
 } from "./pdf-lib-common.js";
 import { opFillForm, opSetMetadata } from "./pdf-lib-form.js";
 import { opDeletePages, opExtract, opMerge, opReorder, opRotate } from "./pdf-lib-pages.js";
-import { dropUnreachableObjects, removePages } from "./pdf-lib-remove.js";
+import { dropUnreachableObjects, removePages, scrubDocumentText } from "./pdf-lib-remove.js";
 import { burnRedactionBoxes, type PdfBox } from "./pdf-redact-burn.js";
 import { opSign, opStampPageNumbers, opWatermark } from "./pdf-lib-stamp.js";
 
@@ -115,10 +115,16 @@ async function redactPages(
   let boxes: Map<number, PdfBox[]>;
   if (find) {
     boxes = await matchBoxes(current, find);
-    if (!boxes.size)
-      return {
-        reason: `"${find}" was not found in the text layer (scanned pages cannot be matched by text)`
-      };
+    if (!boxes.size) {
+      const places = scrubDocumentText(lib, doc, find);
+      return places.length
+        ? {
+            change: `removed "${find}" from ${places.join(" and ")}; it is not in the text layer of any page (scanned pages cannot be matched by text)`
+          }
+        : {
+            reason: `"${find}" was not found in the text layer (scanned pages cannot be matched by text)`
+          };
+    }
   } else {
     // Region redaction: whole pages, or one area in top-left fractions — for scans without a text layer.
     boxes = regionBoxes(doc, op);
@@ -170,9 +176,11 @@ async function redactPages(
   }
   const total = [...boxes.values()].reduce((n, list) => n + list.length, 0);
   const pages = [...boxes.keys()].join(", ");
+  const places = find ? scrubDocumentText(lib, doc, find) : [];
+  const also = places.length ? `; also removed from ${places.join(" and ")}` : "";
   return {
     change: find
-      ? `redacted ${total} match(es) of "${find}" on page(s) ${pages} — those pages are now images (their text is gone, not hidden)`
+      ? `redacted ${total} match(es) of "${find}" on page(s) ${pages} — those pages are now images (their text is gone, not hidden)${also}`
       : `redacted ${op.area ? "an area" : "whole page(s)"} on page(s) ${pages} — those pages are now images (their content is gone, not hidden)`
   };
 }

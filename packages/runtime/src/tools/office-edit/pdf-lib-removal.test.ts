@@ -110,6 +110,55 @@ describe("pdf-lib engine: removed content leaves the file", () => {
   }, 60_000);
 });
 
+describe("pdf-lib engine: extracted pages", () => {
+  it("leave behind a page that a kept page only links to", async () => {
+    const dir = await makeTempDir("mokun-pdf-extract-");
+    const file = await twoPagePdf(dir);
+    const part = path.join(dir, "part.pdf");
+    const result = await pdfLibEdit(file, path.join(dir, "unused.pdf"), [
+      { op: "extract_pages", pages: "1", out: part }
+    ]);
+    expect(result.failed).toEqual([]);
+    expect(await fileContains(part, "public page")).toBe(true);
+    expect(await fileContains(part, PAGE_TEXT)).toBe(false);
+    expect(await fileContains(part, FIELD_TEXT)).toBe(false);
+  }, 60_000);
+});
+
+describe("pdf-lib engine: redact outside the pages", () => {
+  it("cuts the text out of bookmark titles and metadata", async () => {
+    const dir = await makeTempDir("mokun-pdf-outline-");
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    doc.addPage().drawText("Offer for QUIMBY", { x: 50, y: 500, font });
+    doc.setTitle("Quimby offer");
+    const outlines = doc.context.nextRef();
+    const item = doc.context.register(
+      doc.context.obj({ Title: PDFString.of("Chapter quimby"), Parent: outlines })
+    );
+    doc.context.assign(
+      outlines,
+      doc.context.obj({ Type: "Outlines", First: item, Last: item, Count: 1 })
+    );
+    doc.catalog.set(PDFName.of("Outlines"), outlines);
+    const xmp = doc.context.stream("<x:xmpmeta><dc:title>Quimby offer</dc:title></x:xmpmeta>");
+    doc.catalog.set(PDFName.of("Metadata"), doc.context.register(xmp));
+    const file = path.join(dir, "in.pdf");
+    await writeFile(file, await doc.save());
+
+    const out = path.join(dir, "out.pdf");
+    const result = await pdfLibEdit(file, out, [{ op: "redact", find: "Quimby" }]);
+
+    expect(result.changes[0]).toContain("bookmark titles and document metadata");
+    const saved = await PDFDocument.load(await readFile(out), { updateMetadata: false });
+    expect(saved.getTitle()).toBe(" offer");
+    expect(saved.catalog.get(PDFName.of("Metadata"))).toBeUndefined();
+    for (const word of ["Quimby", "quimby", "QUIMBY"]) {
+      expect(await fileContains(out, word)).toBe(false);
+    }
+  }, 60_000);
+});
+
 /** A one-page PDF whose Resources dictionary has a stray token, so the parser keeps it as bytes. */
 function pdfWithRawResources(): Buffer {
   const content = "BT /F1 12 Tf 20 100 Td (Hallo) Tj ET";
