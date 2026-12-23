@@ -68,7 +68,7 @@ internal fun rememberComposerModel(chat: ChatHandle): ComposerModel {
         val stores = ComposerStores.of(context)
         val keeping = chat.hostHandle.keeping
         val outbox = keeping?.outbox?.composerFor(chat.outboxSurface) ?: ComposerOutbox.None
-        val deps = ComposerDeps(stores.drafts, stores.files, stores.settings, AndroidImageCodec, outbox, onSent = { asker?.onFirstUsefulMoment(keeping?.computerLevel) })
+        val deps = ComposerDeps(stores.drafts, stores.files, stores.settings, AndroidImageCodec, outbox, onSent = { asker?.onFirstUsefulMoment(keeping?.computerLevel) }, unsaved = stores.unsaved)
         object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T = ComposerViewModel(link, deps) as T

@@ -72,12 +72,13 @@ internal class ComposerStores private constructor(context: Context) {
     }
 
     val drafts: DraftStore = DataStoreDrafts(store)
+    val unsaved: DraftStore = MemoryDraftStore()
     val files: DraftFiles = DirectoryDraftFiles(File(context.filesDir, "composer-drafts"))
     val settings: ComposerSettings = StoredComposerSettings(store)
 
     /** A computer was removed: the drafts typed for it leave the phone, their files included. */
     suspend fun purge(hostId: String) {
-        drafts.purge(hostId).forEach { files.delete(it) }
+        (drafts.purge(hostId) + unsaved.purge(hostId)).forEach { files.delete(it) }
     }
 
     companion object {

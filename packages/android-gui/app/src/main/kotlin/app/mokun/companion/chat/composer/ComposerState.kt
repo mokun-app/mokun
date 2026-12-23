@@ -3,6 +3,7 @@ package app.mokun.companion.chat.composer
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import app.mokun.client.wire.ApprovalMode
+import app.mokun.kit.merge.ComposerTextMerge
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -34,6 +35,9 @@ internal class ComposerState {
 
     /** A draft's first send is under way (it creates the chat, uploads and sends). */
     val sending = MutableStateFlow(false)
+
+    /** The send that left the field and has not been answered; saved with the draft until it is. */
+    val unsent = MutableStateFlow<SendPlan?>(null)
 
     /** The chat a draft's first send created. */
     val createdSessionId = MutableStateFlow<String?>(null)
@@ -67,10 +71,14 @@ internal class ComposerState {
 
     /**
      * What is saved of the composer under [draft]'s choices. A chat made with other choices is left out, with
-     * the uploads into it: after a restart it would pass for this draft's chat.
+     * the uploads into it: after a restart it would pass for this draft's chat. A send still [unsent] is part
+     * of it, so what was taken out of the field is there again if the composer ends before the answer.
      */
     fun record(draft: DraftSpec?): DraftRecord {
-        if (createdFor == null || createdFor == draft) return DraftRecord(textFlow.value, createdSessionId.value, chips.value, files.value)
-        return DraftRecord(textFlow.value, null, chips.value, files.value.map { it.copy(uploadedId = null) })
+        val pending = unsent.value
+        val text = pending?.let { ComposerTextMerge.restored(it.typed, textFlow.value) } ?: textFlow.value
+        val held = (pending?.chips.orEmpty() + chips.value).distinctBy { it.id }
+        if (createdFor == null || createdFor == draft) return DraftRecord(text, createdSessionId.value, held, files.value)
+        return DraftRecord(text, null, held, files.value.map { it.copy(uploadedId = null) })
     }
 }

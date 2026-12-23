@@ -1,6 +1,8 @@
 package app.mokun.companion.shell
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -14,9 +16,12 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import app.mokun.client.connection.ConnectionState
 import app.mokun.companion.chat.asks.AsksPane
 import app.mokun.companion.chat.composer.ComposerPane
@@ -26,6 +31,7 @@ import app.mokun.companion.seam.ChatHandle
 import app.mokun.companion.seam.ShellActions
 import app.mokun.design.theme.MokunTheme
 import app.mokun.design.tokens.Space
+import kotlinx.coroutines.launch
 
 /**
  * The chat card: the transcript with the greeting of an empty draft, the pending asks and the
@@ -44,7 +50,9 @@ fun ChatCardBody(
         // A message the computer would not take while another chat was open there may go now.
         if (chat.connection.state.value == ConnectionState.Connected) chat.hostHandle.keeping?.flush(chat.outboxSurface, chat.connection.actions)
     }
-    Box(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))) {
+    val scope = rememberCoroutineScope()
+    val touched = Modifier.onTouch(chat.connection) { scope.launch { chat.connection.refocus() } }
+    Box(modifier.fillMaxSize().then(touched).windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).fillMaxSize()) {
                 TranscriptPane(chat, shell)
@@ -57,6 +65,14 @@ fun ChatCardBody(
             AsksPane(chat, shell)
             ComposerPane(chat, shell)
         }
+    }
+}
+
+/** Reports the start of every gesture on this content and leaves the gesture to whatever it lands on. */
+private fun Modifier.onTouch(key: Any, report: () -> Unit): Modifier = pointerInput(key) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        report()
     }
 }
 

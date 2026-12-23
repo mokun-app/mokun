@@ -224,6 +224,26 @@ class OutboxStoreTest {
     }
 
     @Test
+    fun `after its session ended the composer seam keeps nothing`() {
+        val store = store()
+        val seam = store.composerFor(OutboxQueue.CHAT)
+        scope.cancel()
+        assertFalse(seam.enqueue("late", "chat-1", "id-late"))
+        assertTrue(store.queue.value.items.isEmpty())
+    }
+
+    @Test
+    fun `a gateway without a runtime leaves the message waiting, unmarked`() = blocking {
+        val store = store()
+        store.enqueue("one", "chat-1", OutboxQueue.CHAT, "id-1")
+        up = true
+        gateway.onAction("sendMessage") { GatewayReply.Raw(503, """{"error":"runtime_not_running"}""") }
+        assertEquals(0, store.flushOver(OutboxQueue.CHAT, actions))
+        assertEquals(1, store.queue.value.items.size)
+        assertTrue(store.refusals.value.isEmpty())
+    }
+
+    @Test
     fun `a message pulled back to edit is gone from the queue and from the disk`() = blocking {
         val store = store().also { it.load() }
         store.enqueue("draft me", "chat-1", OutboxQueue.CHAT, "id-1")

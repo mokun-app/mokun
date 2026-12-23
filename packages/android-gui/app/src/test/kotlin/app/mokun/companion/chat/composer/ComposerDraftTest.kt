@@ -1,6 +1,10 @@
 package app.mokun.companion.chat.composer
 
 import app.mokun.testing.GatewayReply
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -135,6 +139,42 @@ class ComposerDraftTest {
         }
     }
 
+    /** Long enough that the session ends first. */
+    private val HANG_MS = 3_000L
+
+    /** Sends from a composer whose session ends while the answer is still out. */
+    private suspend fun ChatRig.sendAndEndSession(text: String) {
+        gateway.onAction("sendMessage") { GatewayReply.Hang(HANG_MS) }
+        val ending = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val model = ComposerModel(ending, link, deps())
+        model.state.setText(text)
+        model.submit()
+        eventually("the send is under way") { gateway.actionsNamed("sendMessage").isNotEmpty() }
+        model.save()
+        ending.cancel()
+    }
+
+    @Test
+    fun `a message whose send was cut off is in the composer again`() = blocking {
+        ChatRig().use { rig ->
+            rig.sendAndEndSession("do not lose me")
+            assertEquals("do not lose me", rig.drafts.load(rig.link.hostId, rig.link.chatKey).text)
+            val back = rig.composer()
+            eventually("restored") { back.state.text() == "do not lose me" }
+        }
+    }
+
+    @Test
+    fun `an incognito message whose send was cut off comes back from memory and never reaches the disk`() = blocking {
+        ChatRig(sessionId = null, draft = DraftSpec(incognito = true)).use { rig ->
+            rig.scriptChats()
+            rig.sendAndEndSession("between us")
+            assertTrue(rig.drafts.keys.isEmpty())
+            val back = rig.composer()
+            eventually("restored") { back.state.text() == "between us" }
+        }
+    }
+
     @Test
     fun `a sent message leaves no draft behind`() = blocking {
         ChatRig().use { rig ->
@@ -145,7 +185,7 @@ class ComposerDraftTest {
             model.save()
             assertFalse(rig.drafts.keys.isEmpty())
             model.submit()
-            eventually("sent") { rig.gateway.actionsNamed("sendMessage").isNotEmpty() }
+            eventually("answered") { rig.gateway.actionsNamed("sendMessage").isNotEmpty() && model.state.unsent.value == null }
             model.save()
             assertTrue(rig.drafts.keys.isEmpty())
         }

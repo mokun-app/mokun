@@ -30,13 +30,15 @@ internal class ComposerDeps(
     /** A message was sent from here; the first one is the moment to ask for notifications. */
     val onSent: () -> Unit = {},
     val newId: () -> String = { UUID.randomUUID().toString() },
+    /** Where an incognito composer is kept instead of [drafts]: in memory, for as long as the process. */
+    val unsaved: DraftStore = MemoryDraftStore(),
     val now: () -> Long = System::currentTimeMillis,
 )
 
 /**
  * The composer of one chat or draft. It owns the field, what is attached and the queue's actions; the screen
  * reads [ui] and [plus] and calls the functions, and computes nothing. The text and the chips are saved per
- * chat (an incognito chat never saves) and come back after the process was killed.
+ * chat and come back after the process was killed; an incognito chat's stay in memory only.
  */
 @OptIn(FlowPreview::class)
 internal class ComposerModel(
@@ -135,6 +137,7 @@ internal class ComposerModel(
     /** Send, or the edit of a message when one is open. */
     fun submit() {
         val plan = send.begin() ?: return
+        saveFromUi()
         running = scope.launch { if (plan.draft) send.deliverDraft(plan) else send.deliver(plan) }
     }
 
@@ -252,7 +255,8 @@ internal class ComposerModel(
     }
 
     private suspend fun restore() {
-        val record = deps.drafts.load(link.hostId, link.chatKey)
+        val inMemory = deps.unsaved.load(link.hostId, link.chatKey)
+        val record = if (inMemory.isEmpty) deps.drafts.load(link.hostId, link.chatKey) else inMemory
         if (state.text().isEmpty() && record.text.isNotEmpty()) state.setText(record.text)
         if (state.chips.value.isEmpty()) state.chips.value = record.chips
         if (state.files.value.isEmpty()) state.files.value = record.files
@@ -262,7 +266,8 @@ internal class ComposerModel(
     }
 
     private suspend fun persist() {
-        combine(restored, state.textFlow, state.chips, state.files, state.createdSessionId) { ok, _, _, _, _ -> ok }
+        val content = combine(restored, state.textFlow, state.chips, state.files, state.createdSessionId) { ok, _, _, _, _ -> ok }
+        combine(content, state.unsent) { ok, _ -> ok }
             .debounce(SAVE_DELAY_MS)
             .collect { ok -> if (ok) save() }
     }
@@ -274,9 +279,11 @@ internal class ComposerModel(
     /** Saves now; called when the screen stops, so the last keystroke is never lost to the delay; waits for the saved text to be back first. */
     suspend fun save() {
         restored.first { it }
-        // Incognito keeps nothing, so what was saved before it was turned on goes too.
-        val record = if (link.incognito(link.state.value)) DraftRecord() else state.record(link.draft)
-        deps.drafts.save(link.hostId, link.chatKey, record)
+        // Incognito never reaches the disk, so what was saved before it was turned on goes too.
+        val incognito = link.incognito(link.state.value)
+        val record = state.record(link.draft)
+        deps.drafts.save(link.hostId, link.chatKey, if (incognito) DraftRecord() else record)
+        deps.unsaved.save(link.hostId, link.chatKey, if (incognito) record else DraftRecord())
     }
 
     companion object {

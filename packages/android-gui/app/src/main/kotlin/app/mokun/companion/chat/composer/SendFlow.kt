@@ -59,6 +59,7 @@ internal class SendFlow(
         haptics.tryEmit(Haptic.Send)
         val editId = state.editing.value
         val plan = SendPlan(text, state.text(), chips, editId, idFor(text, chips, editId), draft = false)
+        state.unsent.value = plan
         state.setText("")
         state.post(null)
         state.editing.value = null
@@ -73,9 +74,15 @@ internal class SendFlow(
         when (result) {
             SendResult.Sent -> {
                 lost = null
+                state.unsent.value = null
                 onSent()
+                link.focus()
             }
-            is SendResult.Rejected -> rejected(plan, result, sessionId)
+            is SendResult.Rejected -> {
+                rejected(plan, result, sessionId)
+                // Only an answered send lets go: a cancelled one stays with the saved draft.
+                state.unsent.value = null
+            }
         }
     }
 
@@ -136,10 +143,11 @@ internal class SendFlow(
             when (val result = link.calls.send(sessionId, plan.text, ids, servers(), plan.clientId)) {
                 is SendResult.Rejected -> {
                     attachments.forgetUploads(result.missing)
-                    if (result.code == SendResult.UNREACHABLE_CODE) lost = plan.text to plan.clientId
+                    if (result.notTaken) lost = plan.text to plan.clientId
                     restoreDraft(plan, noticeOf(result))
                 }
                 SendResult.Sent -> {
+                    state.unsent.value = null
                     finishDraft(sessionId, draft)
                     onSent()
                 }
@@ -160,6 +168,7 @@ internal class SendFlow(
         haptics.tryEmit(Haptic.Send)
         val plan = SendPlan(text, state.text(), emptyList(), null, idFor(text, emptyList(), null), draft = true)
         state.sending.value = true
+        state.unsent.value = plan
         state.setText("")
         state.post(null)
         return plan
@@ -184,8 +193,7 @@ internal class SendFlow(
     }
 
     private fun rejected(plan: SendPlan, result: SendResult.Rejected, sessionId: String) {
-        val unreachable = result.code == SendResult.UNREACHABLE_CODE
-        if (unreachable && plan.chips.isEmpty() && plan.editId == null) {
+        if (result.notTaken && plan.chips.isEmpty() && plan.editId == null) {
             if (outbox.enqueue(plan.text, sessionId, plan.clientId)) return
             lost = plan.text to plan.clientId
         }
@@ -202,6 +210,7 @@ internal class SendFlow(
     private fun restoreDraft(plan: SendPlan, notice: ComposerNotice) {
         haptics.tryEmit(Haptic.Warning)
         state.setText(ComposerTextMerge.restored(plan.typed, state.text()))
+        state.unsent.value = null
         state.post(notice)
     }
 

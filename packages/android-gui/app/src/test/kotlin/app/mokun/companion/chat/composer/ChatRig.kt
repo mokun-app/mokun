@@ -51,11 +51,12 @@ internal class ChatRig(sessionId: String? = "chat-1", draft: DraftSpec? = null, 
     )
     val link = ChatLink.fixed(actions, state, connection, sessionId, draft, chatKey)
     val drafts = MemoryDraftStore()
+    val unsaved = MemoryDraftStore()
     val files = MemoryDraftFiles()
     val settings = MemoryComposerSettings()
 
     fun deps(outbox: ComposerOutbox = ComposerOutbox.None, codec: ImageCodec = FakeCodec()) =
-        ComposerDeps(drafts, files, settings, codec, outbox, newId = ids::next, now = { NOW })
+        ComposerDeps(drafts, files, settings, codec, outbox, newId = ids::next, unsaved = unsaved, now = { NOW })
 
     val ids = Ids()
 

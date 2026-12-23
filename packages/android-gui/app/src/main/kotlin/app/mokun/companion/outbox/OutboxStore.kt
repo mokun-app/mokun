@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -103,6 +104,8 @@ class OutboxStore(
 
     /** The composer's seam for one runtime surface ([OutboxQueue.CHAT], or a code project's id). */
     internal fun composerFor(surface: String): ComposerOutbox = ComposerOutbox { text, sessionId, id ->
+        // A store whose session ended writes nothing any more: the composer has to keep the text.
+        if (!scope.isActive) return@ComposerOutbox false
         when (enqueue(text, sessionId, surface, id)) {
             Enqueued.Added, Enqueued.AlreadyWaiting -> true
             Enqueued.Full, Enqueued.Blank -> false
