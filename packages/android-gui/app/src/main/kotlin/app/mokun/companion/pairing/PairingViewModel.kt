@@ -56,6 +56,8 @@ class PairingViewModel(
     private val initialLink: String? = null,
     /** Told which opened link has done its work, so it is not taken for a new request later. */
     private val onLinkUsed: (String) -> Unit = {},
+    /** Told which computer was just saved, so a session built from its old entry ends. */
+    private val onPaired: (hostId: String) -> Unit = {},
 ) : ViewModel() {
     private val _step = MutableStateFlow<PairingStep>(PairingStep.Entry)
     val step: StateFlow<PairingStep> = _step.asStateFlow()
@@ -110,6 +112,13 @@ class PairingViewModel(
         _step.value = PairingStep.Entry
     }
 
+    /** A finished pairing leaves nothing behind for the next time the flow opens. */
+    fun reset() {
+        payload = null
+        _form.value = PairingForm()
+        _step.value = PairingStep.Entry
+    }
+
     private fun redeem(link: PairingPayload) {
         _step.value = PairingStep.Working
         viewModelScope.launch {
@@ -125,6 +134,7 @@ class PairingViewModel(
         val outcome = store.add(chosenName, got.origin, got.fingerprint, got.token, alternateUrls = got.alternateUrls, replacing = replacing)
         if (outcome !is AddOutcome.Saved) return PairingStep.KeystoreRefused
         initialLink?.let(onLinkUsed)
+        onPaired(outcome.host.id)
         return PairingStep.Done
     }
 

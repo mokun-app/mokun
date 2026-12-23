@@ -77,7 +77,8 @@ fun HostListScreen(vm: HostListViewModel, onAdd: () -> Unit, onPairAgain: (Saved
     val rows by vm.rows.collectAsState()
     val graph = LocalAppGraph.current
     val selected = rows?.firstOrNull { it.selected }?.host
-    val session by produceState<HostSession?>(null, selected?.id) { value = selected?.let { graph.sessionFor(it) } }
+    val renewed by graph.renewals.collectAsState()
+    val session by produceState<HostSession?>(null, selected?.id, renewed) { value = selected?.let { graph.sessionFor(it) } }
     val state by remember(session) { session?.connection?.state ?: MutableStateFlow(ConnectionState.Idle) }.collectAsState()
     HostListContent(
         rows.orEmpty(), state.link(), onAdd, onPairAgain, onSelected, vm,

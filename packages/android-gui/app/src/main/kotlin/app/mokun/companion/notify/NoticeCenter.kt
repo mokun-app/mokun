@@ -10,7 +10,6 @@ import app.mokun.kit.notify.Snapshot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
-import kotlinx.serialization.json.JsonObject
 import kotlinx.coroutines.launch
 
 /** What the center asks of the app around it. */
@@ -45,11 +44,11 @@ class NoticeCenter(
     private var recordLoaded = false
 
     /**
-     * Starts watching [raw], the held state of one connection. An empty state (nothing delivered yet, or a
+     * Starts watching [states], the state of one connection. An empty state (nothing delivered yet, or a
      * computer just left) is no news: it would read as every running chat having ended.
      */
-    fun watch(raw: Flow<JsonObject>): Job = scope.launch {
-        raw.collect { held -> if (held.isNotEmpty()) observe(CompanionState.of(held)) }
+    fun watch(states: Flow<CompanionState>): Job = scope.launch {
+        states.collect { if (it != CompanionState()) observe(it) }
     }
 
     /** The connection dropped: the next frame is compared with what was running when it dropped. */

@@ -185,6 +185,21 @@ class PairingViewModelTest {
     }
 
     @Test
+    fun `a saved pairing names its computer, and the flow opens empty the next time`() = runBlocking {
+        FakeGateway().start().use { gateway ->
+            val first = assertIs<AddOutcome.Saved>(store.add("Studio Mac", "https://10.0.0.2:8790", "ab".repeat(32), DeviceToken("old")))
+            val paired = ArrayList<String>()
+            val vm = PairingViewModel(client, store, noPermissionNeeded, "Pixel test", first.host.id, initialLink = link(gateway), onPaired = { paired += it })
+            vm.confirm("Mac")
+            assertEquals(PairingStep.Done, vm.settle())
+            assertEquals(listOf(first.host.id), paired)
+            vm.reset()
+            assertEquals(PairingStep.Entry, vm.step.value)
+            assertEquals(PairingForm(), vm.form.value)
+        }
+    }
+
+    @Test
     fun `a used link is reported once, and back keeps what was typed`() = runBlocking {
         FakeGateway().start().use { gateway ->
             val used = ArrayList<String>()

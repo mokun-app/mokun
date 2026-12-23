@@ -119,8 +119,10 @@ private fun ReadyEntry(ui: HomeUi.Ready, nav: AppNavigator, env: AppEnv, context
     val stopped = state as? ConnectionState.Stopped
     val shows = HomeShellPolicy.showsShell(hasConnected.value, state == ConnectionState.Connected, stopped != null, holdsKept = synced != null)
     if (shows || stopped == null) {
-        ArrivalsFromOutside(ui, nav, env)
-        ShellScreen(ui.handle, ui.all, env.bound(context))
+        SessionScope(ui.handle.life) {
+            ArrivalsFromOutside(ui, nav, env)
+            ShellScreen(ui.handle, ui.all, env.bound(context))
+        }
     } else {
         StoppedScreen(ConnectionBanner.Stopped(stopped.reason, synced), { stopAction(it, ui.handle.host, nav, context, ui.handle) })
     }
@@ -176,7 +178,7 @@ private fun AddComputerEntry(dest: Dest.AddComputer, nav: AppNavigator) {
     val graph = LocalAppGraph.current
     val context = LocalContext.current
     val vm: PairingViewModel = viewModel(key = "pair-${dest.link}-${dest.replacing}", factory = viewModelFactory {
-        initializer { PairingViewModel(graph.pairing, graph.hostStore, graph.permission, android.os.Build.MODEL, dest.replacing, initialLink = dest.link, onLinkUsed = UsedPairingLink(context)::mark) }
+        initializer { PairingViewModel(graph.pairing, graph.hostStore, graph.permission, android.os.Build.MODEL, dest.replacing, initialLink = dest.link, onLinkUsed = UsedPairingLink(context)::mark, onPaired = graph::renew) }
     })
     PairingScreen(vm, scanFirst = dest.scan, onClose = { nav.pop() }, onDone = { nav.popToHome() })
 }
@@ -184,6 +186,11 @@ private fun AddComputerEntry(dest: Dest.AddComputer, nav: AppNavigator) {
 @Composable
 private fun PageEntry(page: ShellPage, ui: HomeUi, nav: AppNavigator, env: AppEnv) {
     val handle = (ui as? HomeUi.Ready)?.handle ?: return
+    SessionScope(handle.life) { PageOf(page, handle, nav, env) }
+}
+
+@Composable
+private fun PageOf(page: ShellPage, handle: HostHandle, nav: AppNavigator, env: AppEnv) {
     val back = { nav.pop(); Unit }
     val shell: ShellActions = env.actionsFor(handle, rememberShellViewModel(handle), LocalContext.current)
     if (page == ShellPage.Settings) return SettingsScreen(handle, shell, back)

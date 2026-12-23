@@ -23,6 +23,8 @@ import app.mokun.companion.offline.OfflinePrefetcher
 import app.mokun.companion.offline.TranscriptRecorder
 import app.mokun.companion.outbox.OutboxStore
 import app.mokun.companion.outbox.flushOver
+import app.mokun.companion.outbox.retryOver
+import app.mokun.kit.outbox.OutboxQueue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -63,6 +65,7 @@ class HostKeeping(
     val lastSyncedAt: StateFlow<Long?> = synced.asStateFlow()
     private val memory = NotifyMemory(copies.filesOf(hostId), copies.io)
     private val network = NetworkConditions(context)
+    private var runs: RunServiceController? = null
 
     fun start(connection: CompanionConnection, chats: ChatListRepository) {
         scope.launch { outbox.load() }
@@ -72,8 +75,14 @@ class HostKeeping(
         }
         scope.launch { visible.collect { if (!it) synced.value?.let { at -> copy.markSynced(at) } } }
         record(connection)
+        deliverWaiting(connection, OutboxQueue.CHAT)
         announce(connection, chats)
         holdRuns(connection, chats)
+    }
+
+    /** The session ends: nothing of it stays announced as running. */
+    fun close() {
+        runs?.close()
     }
 
     /** Keeps the chats [connection] streams readable on the phone; a code surface has its own. */
@@ -81,6 +90,11 @@ class HostKeeping(
         val recorder = TranscriptRecorder(copy, scope)
         recorder.watch(connection.store.raw)
         scope.launch { visible.collect { if (!it) recorder.flush() } }
+    }
+
+    /** Messages that got no answer while [connection] stayed up are tried again. */
+    fun deliverWaiting(connection: CompanionConnection, surface: String) {
+        scope.launch { outbox.retryOver(surface, connection) }
     }
 
     /** The messages that waited, once their surface is up. */
@@ -105,7 +119,7 @@ class HostKeeping(
             inbox = { StateSnapshots.inboxOf(connection.actions.result("listAgentInbox", INBOX)) },
         )
         val center = NoticeCenter(SystemNoticeSink(context) { hostId }, memory, facts, scope)
-        center.watch(connection.store.raw)
+        center.watch(connection.store.state)
         scope.launch { connection.state.collect { if (it != ConnectionState.Connected) center.connectionLost() } }
     }
 
@@ -118,7 +132,9 @@ class HostKeeping(
             clearEndedBySystem = RunServiceBridge::clearEndedBySystem,
         )
         val controller = RunServiceController(SystemRunNotifier(context) { hostId }, facts, scope)
-        controller.watch(connection.store.raw)
+        runs = controller
+        controller.watch(connection.store.state)
+        controller.watchLink(connection.state)
         scope.launch { visible.collect { controller.appVisibilityChanged() } }
     }
 

@@ -8,6 +8,7 @@ import app.mokun.companion.share.ShareStorage
 import app.mokun.companion.offline.OfflineCopies
 import app.mokun.companion.notify.StoredNotifyPreferences
 import app.mokun.companion.notify.NotifyHub
+import app.mokun.companion.chat.composer.ComposerStores
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import android.app.Application
@@ -70,6 +71,14 @@ class AppGraph(
         HostSession(host, token, { after -> configFor(host, after) }, scope, keeping).also { it.open() }
     }
 
+    /** Counts the sessions ended by [renew]. */
+    val renewals: StateFlow<Int> get() = sessions.renewals
+
+    /** A computer was paired again: the session built with its old token and pin ends, and is opened anew. */
+    fun renew(hostId: String) {
+        sessions.renew(hostId)
+    }
+
     /** Ends the connections of one computer; what the phone kept of it stays. */
     fun release(hostId: String) {
         sessions.release(hostId)
@@ -78,7 +87,10 @@ class AppGraph(
     /** A computer was removed: its connections end and everything kept of it on the phone goes. */
     fun forget(hostId: String) {
         release(hostId)
-        scope.launch { copies.purge(hostId) }
+        scope.launch {
+            copies.purge(hostId)
+            ComposerStores.of(application).purge(hostId)
+        }
     }
 
     /**

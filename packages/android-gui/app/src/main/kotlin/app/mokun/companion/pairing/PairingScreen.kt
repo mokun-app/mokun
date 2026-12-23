@@ -72,7 +72,11 @@ fun PairingScreen(vm: PairingViewModel, scanFirst: Boolean, onClose: () -> Unit,
     val context = LocalContext.current
     val defaultName = remember { HostNames.defaultName(context, HostKind.Mac) }
     var scanning by rememberSaveable { mutableStateOf(scanFirst && form.link.isEmpty()) }
-    LaunchedEffect(step) { if (step == PairingStep.Done) onDone() }
+    LaunchedEffect(step) {
+        if (step != PairingStep.Done) return@LaunchedEffect
+        onDone()
+        vm.reset()
+    }
     BackHandler(step != PairingStep.Entry || scanning) { if (step != PairingStep.Entry) vm.back() else scanning = false }
     PageFrame(
         stringResource(R.string.hosts_add), onClose, modifier, leave = stringResource(R.string.action_cancel),

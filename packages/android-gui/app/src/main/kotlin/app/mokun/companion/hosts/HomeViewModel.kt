@@ -5,12 +5,12 @@ import androidx.lifecycle.viewModelScope
 import app.mokun.client.store.SavedHost
 import app.mokun.companion.graph.AppGraph
 import app.mokun.companion.seam.HostHandle
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -28,6 +28,15 @@ sealed interface HomeUi {
     data class Ready(val handle: HostHandle, val all: List<SavedHost>) : HomeUi
 }
 
+/**
+ * The computer whose session is to be shown, beside the count of renewed sessions: it comes again when the
+ * selection or its saved entry changes, and when its session was renewed although the entry reads the same.
+ */
+internal fun selectedToOpen(hosts: Flow<List<SavedHost>>, selectedId: Flow<String?>, renewals: Flow<Int>): Flow<Pair<SavedHost?, Int>> =
+    combine(hosts, selectedId, renewals) { all, id, renewed ->
+        (all.firstOrNull { it.id == id } ?: all.firstOrNull())?.takeUnless(SavedHost::needsPairing) to renewed
+    }.distinctUntilChanged()
+
 /** Picks the selected computer and opens its session; every other part of the app reads [ui]. */
 class HomeViewModel(private val graph: AppGraph) : ViewModel() {
     private val opened = MutableStateFlow<Pair<String, HostHandle?>?>(null)
@@ -44,16 +53,14 @@ class HomeViewModel(private val graph: AppGraph) : ViewModel() {
 
     init {
         viewModelScope.launch {
-            combine(graph.hostStore.hosts, graph.hostStore.selectedId) { hosts, id -> hosts.firstOrNull { it.id == id } ?: hosts.firstOrNull() }
-                .map { it?.takeUnless(SavedHost::needsPairing) }
-                .distinctUntilChanged()
-                .collect { host -> opened.value = host?.let { it.id to open(it) } }
+            selectedToOpen(graph.hostStore.hosts, graph.hostStore.selectedId, graph.renewals)
+                .collect { (host, _) -> opened.value = host?.let { it.id to open(it) } }
         }
     }
 
     private suspend fun open(host: SavedHost): HostHandle? {
         val session = graph.sessionFor(host) ?: return null
-        return HostHandle(host, session.connection, session.chats, session::codeSurface, session.keeping)
+        return HostHandle(host, session.connection, session.chats, session::codeSurface, session.keeping, session.life)
     }
 
     fun select(host: SavedHost) {

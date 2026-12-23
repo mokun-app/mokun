@@ -1,6 +1,10 @@
 package app.mokun.companion.graph
 
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -12,6 +16,10 @@ import kotlinx.coroutines.sync.withLock
 internal class HostSessions<S : Any>(private val end: (S) -> Unit) {
     private val open = ConcurrentHashMap<String, S>()
     private val making = Mutex()
+    private val renewed = MutableStateFlow(0)
+
+    /** Counts the sessions ended by [renew]; whoever shows one opens it again. */
+    val renewals: StateFlow<Int> = renewed.asStateFlow()
 
     fun has(id: String): Boolean = open.containsKey(id)
 
@@ -20,6 +28,11 @@ internal class HostSessions<S : Any>(private val end: (S) -> Unit) {
         open[id]?.let { return it }
         for (other in open.keys.filter { it != id }) release(other)
         make()?.also { open[id] = it }
+    }
+
+    /** Ends the session of [id] because what it was built from changed (a new token, a new pin). */
+    fun renew(id: String) {
+        if (release(id)) renewed.update { it + 1 }
     }
 
     /** Ends the session of [id]; false when it had none. */

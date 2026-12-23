@@ -14,6 +14,7 @@ import app.mokun.companion.chats.KeptCopy
 import app.mokun.kit.outbox.OutboxQueue
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -44,6 +45,9 @@ class HostSession(
     private val codeSurfaces = HashMap<String, CompanionConnection>()
     private val closed = AtomicBoolean(false)
 
+    /** Ends with [close]. */
+    val life = SessionLife()
+
     private val passes = MutableStateFlow(0)
     private val connectPassRunning = AtomicBoolean(false)
 
@@ -68,7 +72,7 @@ class HostSession(
     }
 
     val connection: CompanionConnection = CompanionConnection(
-        host = host, token = token, scope = scope, store = StateStore(scope), config = makeConfig(afterConnect),
+        host = host, token = token, scope = scope, store = StateStore(scope, decodeOn = Dispatchers.Default), config = makeConfig(afterConnect),
     )
 
     val chats: ChatListRepository = ChatListRepository(HostCaller.over(connection.actions), keeping?.copy ?: KeptCopy.None)
@@ -84,9 +88,12 @@ class HostSession(
     /** The connection of a repo's code runtime, made once and kept until [close]; it settles on the chat surface's origin. */
     fun codeSurface(projectId: String): CompanionConnection = codeSurfaces.getOrPut(projectId) {
         CompanionConnection(
-            host = host, token = token, scope = scope, store = StateStore(scope), config = makeConfig(codeAfterConnect(projectId)),
+            host = host, token = token, scope = scope, store = StateStore(scope, decodeOn = Dispatchers.Default), config = makeConfig(codeAfterConnect(projectId)),
             surface = RuntimeSurface.Code(projectId), preferredOrigin = connection.settledOrigin,
-        ).also { keeping?.record(it) }
+        ).also {
+            keeping?.record(it)
+            keeping?.deliverWaiting(it, projectId)
+        }
     }
 
     /** A code surface has no list of its own to read; its waiting messages go out once it is up. */
@@ -118,6 +125,8 @@ class HostSession(
     /** Ends every connection of this computer; asking again does nothing. */
     fun close() {
         if (!closed.compareAndSet(false, true)) return
+        life.end()
+        keeping?.close()
         codeSurfaces.values.forEach { it.close() }
         codeSurfaces.clear()
         connection.close()

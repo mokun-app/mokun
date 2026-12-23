@@ -53,6 +53,16 @@ class HostSessionsTest {
     }
 
     @Test
+    fun `renewing ends the held session and counts it, and counts nothing when none was held`() = runBlocking {
+        val old = sessions.on("a") { Fake("a") }!!
+        sessions.renew("a")
+        assertEquals(1, old.closed)
+        assertEquals(1, sessions.renewals.value)
+        sessions.renew("a")
+        assertEquals(1, sessions.renewals.value)
+    }
+
+    @Test
     fun `a session that could not be made is not kept and the others stay ended`() = runBlocking {
         assertNull(sessions.on("a") { null })
         assertFalse(sessions.has("a"))
@@ -67,7 +77,9 @@ class HostSessionsTest {
             HostSession(TestHosts.saved, null, { after -> ConnectionConfig(lanes = assets.lanes, appProtocolVersion = assets.protocolVersion, after = after) }, scope)
         }!!
         val surface = session.codeSurface("repo")
+        assertFalse(session.life.ended)
         assertTrue(real.release("h1"))
+        assertTrue(session.life.ended)
         assertFalse(real.release("h1"))
         session.close()
 

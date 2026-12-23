@@ -1,12 +1,17 @@
 package app.mokun.companion.notify
 
+import app.mokun.client.connection.ConnectionState
+import app.mokun.client.connection.StopReason
 import app.mokun.client.wire.CompanionState
 import app.mokun.client.wire.Wire
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 
@@ -96,6 +101,39 @@ class RunServiceControllerTest {
         assertEquals(1, notifier.last?.progress?.done)
         assertEquals(2, notifier.last?.progress?.total)
         assertEquals("Title a", notifier.last?.title)
+    }
+
+    @Test
+    fun `a stopped connection ends the notice, a short drop does not, and it returns with the computer`() = runTest {
+        val notifier = FakeRunNotifier()
+        val controller = rig(Env(), notifier)
+        val link = MutableStateFlow<ConnectionState>(ConnectionState.Connected)
+        val watching = controller.watchLink(link)
+        controller.observe(state(listOf("a")))
+        link.value = ConnectionState.Connecting(1)
+        advanceTimeBy(60_000)
+        runCurrent()
+        assertEquals(listOf("start"), notifier.calls.filter { it != "update" })
+        advanceTimeBy(10 * 60_000)
+        runCurrent()
+        assertEquals("stop", notifier.calls.last())
+        link.value = ConnectionState.Connected
+        runCurrent()
+        assertEquals("start", notifier.calls.last())
+        link.value = ConnectionState.Stopped(StopReason.TokenRevoked)
+        runCurrent()
+        assertEquals("stop", notifier.calls.last())
+        watching.cancel()
+    }
+
+    @Test
+    fun `the end of the session ends the notice for good`() = runTest {
+        val notifier = FakeRunNotifier()
+        val controller = rig(Env(), notifier)
+        controller.observe(state(listOf("a")))
+        controller.close()
+        controller.observe(state(listOf("a")))
+        assertEquals(listOf("start", "stop"), notifier.calls)
     }
 
     @Test

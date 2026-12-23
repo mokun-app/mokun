@@ -7,6 +7,7 @@ import app.mokun.client.wire.SessionSummary
 import app.mokun.companion.browser.BrowserTarget
 import app.mokun.companion.chats.ChatListRepository
 import app.mokun.companion.graph.HostKeeping
+import app.mokun.companion.graph.SessionLife
 import app.mokun.companion.navigation.ShellPage
 import app.mokun.companion.shell.ChatTarget
 import app.mokun.companion.shell.CodeRepo
@@ -23,6 +24,8 @@ class HostHandle(
     val codeSurface: (projectId: String) -> CompanionConnection,
     /** What the phone keeps of this computer; null where nothing is kept (tests, previews). */
     val keeping: HostKeeping? = null,
+    /** Ends with the session these parts belong to. */
+    val life: SessionLife = SessionLife(),
 )
 
 /** One chat or draft on the main screen: the computer plus the target. A code target reads on [surface]. */
