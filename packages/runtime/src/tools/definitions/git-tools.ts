@@ -166,10 +166,11 @@ async function changedCredentialFiles(
 export async function gitDiff(workspaceRoot: string, args: Record<string, unknown>) {
   try {
     const fileArg = typeof args.file === "string" && args.file ? ["--", args.file] : [];
-    const mode = args.staged === true ? ["diff", "--cached"] : ["diff"];
+    // `--no-relative`: the listed names are repository-root paths whatever the user's config says.
+    const mode = ["diff", "--no-relative", ...(args.staged === true ? ["--cached"] : [])];
     const omitted = await changedCredentialFiles(workspaceRoot, mode, fileArg);
-    const scope = fileArg.length > 0 ? fileArg : omitted.length > 0 ? ["--", "."] : [];
-    const pathspec = [...scope, ...omitted.map((name) => `:(exclude,literal)${name}`)];
+    const scope = fileArg.length > 0 ? fileArg : omitted.length > 0 ? ["--", ":(top)"] : [];
+    const pathspec = [...scope, ...omitted.map((name) => `:(top,exclude,literal)${name}`)];
     const { stdout } = await execGitTool("git", [...mode, "-U3", ...pathspec], {
       cwd: workspaceRoot,
       maxBuffer: 2 * 1024 * 1024

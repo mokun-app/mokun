@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -265,5 +265,29 @@ describe("git commit identity", () => {
     expect(out.success).toBe(false);
     expect(out.error).toContain("authorName and authorEmail");
     expect(out.error).not.toContain("Please tell me who you are");
+  });
+});
+
+describe("git diff from a folder inside the repository", () => {
+  it("leaves out changed credential files above and inside the folder", async () => {
+    const { root, git } = repoWithFiles();
+    const sub = path.join(root, "app");
+    mkdirSync(sub);
+    writeFileSync(path.join(sub, ".env"), "TOKEN=old-value\n");
+    writeFileSync(path.join(sub, "main.txt"), "one\n");
+    writeFileSync(path.join(root, ".env"), "ROOT_TOKEN=old-value\n");
+    git("add", "-f", ".");
+    git("commit", "-q", "-m", "second");
+    writeFileSync(path.join(sub, ".env"), "TOKEN=fresh-placeholder\n");
+    writeFileSync(path.join(root, ".env"), "ROOT_TOKEN=fresh-placeholder\n");
+    writeFileSync(path.join(sub, "main.txt"), "two\n");
+    writeFileSync(path.join(root, "a.txt"), "changed\n");
+
+    const out = JSON.parse(await gitDiff(sub, {}));
+
+    expect(out.diff).not.toContain("fresh-placeholder");
+    expect(out.diff).toContain("+two");
+    expect(out.diff).toContain("+changed");
+    expect(out.omittedCredentialFiles.sort()).toEqual([".env", "app/.env"]);
   });
 });
