@@ -33403,11 +33403,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/hono@4.13.18",
+      "bom-ref": "pkg:npm/hono@4.13.28",
       "name": "hono",
-      "version": "4.13.18",
+      "version": "4.13.28",
       "scope": "required",
-      "purl": "pkg:npm/hono@4.13.18",
+      "purl": "pkg:npm/hono@4.13.28",
       "licenses": [
         {
           "license": {
