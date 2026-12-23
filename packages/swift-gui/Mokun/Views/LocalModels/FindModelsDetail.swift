@@ -121,10 +121,11 @@ struct FindModelsDetail: View {
         let folder = local.library?.folder
         let lacksSpace = version.map { $0.downloadBytes > (folder?.freeBytes ?? .infinity) } ?? false
         let isLoading = apiService.chromeState?.localEngine?.downloads.contains { $0.id == "\(model.repo ?? ""):\(version?.version ?? "")" } ?? false
+        let refusal = local.errorId == model.repo ? local.errorMessage : nil
         return HStack(spacing: 12) {
-            Text(local.errorMessage ?? hint(version, folder: folder, lacksSpace: lacksSpace) ?? "")
+            Text(refusal ?? hint(version, folder: folder, lacksSpace: lacksSpace) ?? "")
                 .font(MokunType.chrome(MokunType.bodySmall))
-                .foregroundStyle(local.errorMessage == nil ? MokunTheme.inkSecondary : MokunTheme.danger)
+                .foregroundStyle(refusal == nil ? MokunTheme.inkSecondary : MokunTheme.danger)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             let label = ImportBusyLabel(title: title(version, isLoading: isLoading), isBusy: local.busyId == model.repo)

@@ -28,8 +28,24 @@ enum ProviderFieldValidation {
     }
 }
 
+/// The field being typed in, with what to do to take its text.
+@MainActor
+final class ProviderOpenField {
+    private var take: (() -> Void)?
+
+    func note(_ take: @escaping () -> Void) { self.take = take }
+    func close() { take = nil }
+
+    func commit() {
+        let open = take
+        take = nil
+        open?()
+    }
+}
+
 extension ProvidersViewModel {
     func showAllModels() {
+        openField.commit()
         showsAllModels = true
     }
 

@@ -48,6 +48,16 @@ final class ProvidersViewModelTests: XCTestCase {
         XCTAssertEqual(settings.customProviders.map(\.id), ["studio"])
     }
 
+    func testWhatIsTypedIsTakenOnceBeforeAnotherProviderIsSelected() {
+        let viewModel = ProvidersViewModel()
+        viewModel.selectProvider("finch")
+        var taken: [String] = []
+        viewModel.openField.note { taken.append(viewModel.editingProviderId) }
+        viewModel.selectProvider("wren")
+        viewModel.selectProvider("finch")
+        XCTAssertEqual(taken, ["finch"])
+    }
+
     func testRemovingAProviderForgetsOnlyItsOwnKeys() {
         let stored = [
             "anthropicApiKey": "ant-1",

@@ -33,6 +33,8 @@ final class ProvidersViewModel {
 
     @ObservationIgnored private let loadSlot = LatestTaskSlot()
     @ObservationIgnored let saves = SerialTaskQueue()
+    /// A click on a button leaves the keyboard in the field: what is typed there is taken before the button acts.
+    @ObservationIgnored let openField = ProviderOpenField()
     @ObservationIgnored private let testSlot = LatestTaskSlot()
     @ObservationIgnored private let modelsSlot = LatestTaskSlot()
 
@@ -117,6 +119,7 @@ final class ProvidersViewModel {
     }
 
     func selectProvider(_ id: String) {
+        openField.commit()
         editingProviderId = id
         showsAllModels = false
         fieldErrors = [:]
@@ -203,6 +206,7 @@ final class ProvidersViewModel {
     }
 
     func testConnection(apiService: MokunAPIService) {
+        openField.commit()
         let provider = editingProviderId
         isTesting = true
         testResult = nil
@@ -217,10 +221,8 @@ final class ProvidersViewModel {
         apiService: MokunAPIService,
         isCurrent: @MainActor () -> Bool
     ) async {
-        if let snapshot = settings {
-            pendingSaves += 1
-            await performSaveSettings(snapshot, apiService: apiService)
-        }
+        saveSettings(apiService: apiService)
+        await saves.waitUntilIdle()
         guard isCurrent() else { return }
         do {
             let result = try await apiService.testConnection(provider: provider)

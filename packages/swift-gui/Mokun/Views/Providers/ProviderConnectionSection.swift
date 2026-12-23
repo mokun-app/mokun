@@ -38,20 +38,25 @@ struct ProviderConnectionSection: View {
             ProviderTextRow(
                 label: String(localized: "Name"), placeholder: String(localized: "Custom", comment: "Placeholder name of a custom provider"),
                 isMono: false, stored: vm.editingSlotName(), error: vm.fieldErrors["name"], takesDetailFocus: true
-            ) { vm.commitCustomField(.name, value: $0, apiService: apiService) }
+            ) { commitCustom(.name, $0) }
         }
         ProviderTextRow(
             label: String(localized: "Base URL"), placeholder: "https://your-endpoint/v1", stored: vm.bindingBaseUrl(),
             error: vm.fieldErrors["baseUrl"], takesDetailFocus: def.id == "custom"
-        ) { vm.commitCustomField(.baseUrl, value: $0, apiService: apiService) }
+        ) { commitCustom(.baseUrl, $0) }
         ProviderKeyRow(
             label: String(localized: "API key (optional)"), isStored: !vm.bindingApiKey().isEmpty, credential: credential,
             error: vm.fieldErrors["apiKey"]
         ) { commitKey(.apiKey, $0) }
     }
 
+    /// The fields belong to whichever endpoint is edited; one that loses the keyboard late is not the next one's.
+    private func commitCustom(_ field: ProvidersViewModel.CustomField, _ value: String) {
+        if vm.editingProviderId == def.id { vm.commitCustomField(field, value: value, apiService: apiService) }
+    }
+
     private func commitKey(_ field: ProvidersViewModel.CustomField, _ value: String) -> Bool {
-        vm.commitCustomField(field, value: value, apiService: apiService)
+        commitCustom(field, value)
         return vm.fieldErrors[field.rawValue] == nil
     }
 

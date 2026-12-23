@@ -173,7 +173,8 @@ struct ProvidersView: View {
 
     @ViewBuilder
     private func detail(_ selected: ProviderSelection, rows: [ProviderSourceRow], narrow: Bool) -> some View {
-        Group {
+        VStack(spacing: 0) {
+            if let message = failure(selected, rows: rows) { failureNotice(message) }
             switch selected {
             case .allModels:
                 AllModelsDetailView(
@@ -195,8 +196,28 @@ struct ProvidersView: View {
         }
         .environment(\.providersNarrow, narrow)
         .environment(\.providerDetailFocusTick, detailFocusTick)
+        .environment(\.providerOpenField, vm.openField)
         .onExitCommand { listFocused = true }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    // MARK: - Failures
+
+    /// Why the last change or check did not work, unless the provider's own page says it already.
+    private func failure(_ selected: ProviderSelection, rows: [ProviderSourceRow]) -> String? {
+        guard case .provider(let id) = selected, let row = rows.first(where: { $0.id == id }) else { return vm.errorMessage }
+        let isSaid = vm.testResult?.success == false && (row.credential == .rejected || row.catalog?.state == .unreachable)
+        return isSaid ? nil : vm.errorMessage
+    }
+
+    private func failureNotice(_ message: String) -> some View {
+        MokunNoticeCard(tone: .danger) {
+            MokunNoticeText(message)
+        } trailing: {
+            MokunToolbarButton(systemImage: "xmark", help: "Dismiss") { vm.errorMessage = nil }
+        }
+        .padding(.horizontal, ShellModalMetrics.contentInset)
+        .padding(.vertical, 8)
     }
 
     // MARK: - Actions

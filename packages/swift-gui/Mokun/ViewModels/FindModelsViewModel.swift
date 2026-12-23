@@ -60,6 +60,9 @@ final class FindModelsViewModel {
                 if !shown.contains(where: { $0.repo == self.selectedRepo }) { select(shown.first?.repo, api) }
             } catch {
                 guard let self, isCurrent() else { return }
+                // Those of the words before would pass for the answer to these.
+                results = []
+                select(nil, api)
                 searchError = LocalModelText.refusal(error)
             }
         }, finally: { [weak self] in self?.isSearching = false })

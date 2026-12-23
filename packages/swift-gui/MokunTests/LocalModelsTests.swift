@@ -238,6 +238,21 @@ final class LocalModelsTests: XCTestCase {
         XCTAssertNotNil(model.library)
     }
 
+    func testModelsThatCannotBeReadSayWhyUntilTheyCan() async throws {
+        let api = LocalModelsFake()
+        api.refusal = .busy
+        let model = LocalModelsViewModel()
+        model.load(api)
+        await model.waitUntilIdle()
+        XCTAssertEqual(model.loadError, LocalModelText.refusal(LocalModelsRefusal.busy))
+        api.refusal = nil
+        api.library = try Fixtures.library()
+        model.load(api)
+        await model.waitUntilIdle()
+        XCTAssertNil(model.loadError)
+        XCTAssertNotNil(model.library)
+    }
+
     func testARefusedDownloadSaysWhy() async {
         let api = LocalModelsFake()
         api.refusal = .gated
@@ -321,6 +336,24 @@ final class LocalModelsTests: XCTestCase {
         XCTAssertEqual(model.shownVersions.map(\.version), ["Q4_K_M", "Q6_K"])
         model.showsAllVersions = true
         XCTAssertEqual(model.shownVersions.count, 3)
+    }
+
+    func testAFailedSearchDoesNotKeepTheResultsOfTheWordsBefore() async throws {
+        let api = LocalModelsFake()
+        api.results = [try Fixtures.result("acme/Heron-GGUF", name: "Heron 35B", fit: "fits")]
+        api.quick = try Fixtures.repository("acme/Heron-GGUF", versions: [Fixtures.version("Q6_K", bits: 6, bytes: 1_000)])
+        api.measured = api.quick
+        let model = FindModelsViewModel()
+        model.search(api)
+        await model.waitUntilIdle()
+        XCTAssertEqual(model.shown.count, 1)
+        api.refusal = .unreachable
+        model.query = "wren"
+        model.search(api)
+        await model.waitUntilIdle()
+        XCTAssertTrue(model.results.isEmpty)
+        XCTAssertNil(model.selectedRepo)
+        XCTAssertEqual(model.searchError, LocalModelText.refusal(LocalModelsRefusal.unreachable))
     }
 
     func testAChosenVersionStaysWhenTheMeasurementArrives() async throws {

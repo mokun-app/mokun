@@ -13,6 +13,10 @@ final class LocalModelsViewModel {
     private(set) var isLoading = false
     /// Why the last action did not work.
     var errorMessage: String?
+    /// What that action was for: a model, a repository, a folder.
+    private(set) var errorId: String?
+    /// Why the models could not be read.
+    private(set) var loadError: String?
     var prefersSmaller = false
     /// The model or repository an action is running for.
     private(set) var busyId: String?
@@ -31,9 +35,12 @@ final class LocalModelsViewModel {
     func load(_ api: any LocalModelsServing) {
         isLoading = true
         loadSlot.start({ [weak self] isCurrent in
-            let answer = try? await api.localLibrary()
+            var failure: String?
+            var answer: LocalLibrary?
+            do { answer = try await api.localLibrary() } catch { failure = LocalModelText.refusal(error) }
             guard let self, isCurrent() else { return }
             if let answer { library = answer }
+            loadError = failure
             arriving = nil
         }, finally: { [weak self] in self?.isLoading = false })
     }
@@ -47,7 +54,7 @@ final class LocalModelsViewModel {
 
     /// Reads the folders again: files may have been put there while the user was in another app.
     func lookAgain(_ api: any LocalModelsServing) {
-        if library != nil { load(api) }
+        if library != nil || loadError != nil { load(api) }
     }
 
     /// Reads the library again when a download has left the list.
@@ -100,6 +107,7 @@ final class LocalModelsViewModel {
             return true
         } catch {
             errorMessage = LocalModelText.refusal(error)
+            errorId = id
             return false
         }
     }

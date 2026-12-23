@@ -12,6 +12,10 @@ private struct ProviderDetailFocusKey: EnvironmentKey {
     static let defaultValue = 0
 }
 
+private struct ProviderOpenFieldKey: EnvironmentKey {
+    static let defaultValue: ProviderOpenField? = nil
+}
+
 extension EnvironmentValues {
     /// The pane is too narrow for a label column: labels sit above their fields.
     var providersNarrow: Bool {
@@ -23,6 +27,11 @@ extension EnvironmentValues {
     var providerDetailFocusTick: Int {
         get { self[ProviderDetailFocusKey.self] }
         set { self[ProviderDetailFocusKey.self] = newValue }
+    }
+
+    var providerOpenField: ProviderOpenField? {
+        get { self[ProviderOpenFieldKey.self] }
+        set { self[ProviderOpenFieldKey.self] = newValue }
     }
 }
 
@@ -81,19 +90,26 @@ struct ProviderTextRow: View {
     @State private var draft = ""
     @FocusState private var focused: Bool
     @Environment(\.providerDetailFocusTick) private var focusTick
+    @Environment(\.providerOpenField) private var openField
 
     var body: some View {
         ProviderFormRow(label: label, note: note, error: error) {
             TextField(placeholder, text: $draft)
                 .mokunTextFieldChrome(monospaced: isMono)
                 .focused($focused)
-                .onSubmit { onCommit(draft) }
+                .onSubmit(commit)
                 .accessibilityLabel(label)
         }
         .onAppear { draft = stored }
         .onChange(of: stored) { _, value in if !focused { draft = value } }
-        .onChange(of: focused) { _, isFocused in if !isFocused { onCommit(draft) } }
+        .onChange(of: draft) { _, text in if focused { openField?.note { onCommit(text) } } }
+        .onChange(of: focused) { _, isFocused in if !isFocused { commit() } }
         .onChange(of: focusTick) { _, _ in if takesDetailFocus { focused = true } }
+    }
+
+    private func commit() {
+        openField?.close()
+        onCommit(draft)
     }
 }
 
@@ -114,6 +130,7 @@ struct ProviderKeyRow: View {
     @State private var isReplacing = false
     @FocusState private var focused: Bool
     @Environment(\.providerDetailFocusTick) private var focusTick
+    @Environment(\.providerOpenField) private var openField
 
     private var showsField: Bool { !isStored || isReplacing }
 
@@ -145,6 +162,7 @@ struct ProviderKeyRow: View {
                 .fixedSize()
             }
         }
+        .onChange(of: draft) { _, text in if focused, !text.isEmpty { openField?.note { take(text) } } }
         .onChange(of: focused) { _, isFocused in if !isFocused { commit() } }
     }
 
@@ -168,12 +186,19 @@ struct ProviderKeyRow: View {
     }
 
     private func commit() {
-        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
-        if onCommit(text) { draft = "" }
+        openField?.close()
+        take(draft)
+    }
+
+    private func take(_ typed: String) {
+        let text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, onCommit(text) else { return }
+        draft = ""
+        isReplacing = false
     }
 
     private func cancel() {
+        openField?.close()
         draft = ""
         isReplacing = false
     }

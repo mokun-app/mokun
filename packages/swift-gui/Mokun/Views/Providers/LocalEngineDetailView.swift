@@ -51,6 +51,11 @@ struct LocalEngineDetailView: View {
                     SettingsCard { LocalEngineFoldersRow(library: library) { page = .folders } }
                 } else if local.isLoading {
                     MokunSettingsSkeleton()
+                } else if let message = local.loadError {
+                    VStack(alignment: .leading, spacing: 10) {
+                        MokunNoticeCard(tone: .danger) { MokunNoticeText(message) }
+                        Button("Try again") { local.prepare(apiService) }.buttonStyle(MokunSecondaryButtonStyle(size: .compact))
+                    }
                 }
             }
             .frame(maxWidth: SettingsMetrics.pageMaxWidth, alignment: .leading)
@@ -94,10 +99,9 @@ struct LocalEngineDetailView: View {
 
     private var modelsSection: some View {
         SettingsPaneCard(title: String(localized: "Models")) {
-            // Without a model the offer above already shows the download.
-            if !models.isEmpty {
-                ForEach(downloads) { LocalDownloadRow(download: $0, local: local) }
-            }
+            // Without a model the offer above already shows the first download.
+            let listed = Array(downloads.dropFirst(models.isEmpty ? 1 : 0))
+            ForEach(listed) { LocalDownloadRow(download: $0, local: local) }
             ForEach(models) { model in
                 LocalModelSettingsRow(
                     model: model,
@@ -105,7 +109,7 @@ struct LocalEngineDetailView: View {
                     vm: vm, local: local
                 ) { page = .setup(model.id) }
             }
-            if models.isEmpty {
+            if models.isEmpty, listed.isEmpty {
                 Text("No models yet")
                     .font(MokunType.chrome(MokunType.body))
                     .foregroundStyle(MokunTheme.inkMuted)

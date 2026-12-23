@@ -40,6 +40,10 @@ struct AddProviderCatalog: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
+            // The sheet lies over the pane, which says its own failures.
+            if let message = servers.errorMessage ?? (keyLimit == nil ? nil : vm.errorMessage) {
+                MokunNoticeCard(tone: .danger) { MokunNoticeText(message) }
+            }
             if !foundServers.isEmpty { section(String(localized: "Found on this Mac")) { foundRows } }
             if !plans.isEmpty { section(String(localized: "Sign in with a plan")) { planRows } }
             if matches(String(localized: "Custom endpoint")) { section(String(localized: "Any OpenAI-compatible server")) { customRow } }
