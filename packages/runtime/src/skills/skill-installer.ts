@@ -9,14 +9,17 @@
 import {
   cpSync,
   existsSync,
+  lstatSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
+  readlinkSync,
   realpathSync,
   renameSync,
   rmSync,
   statSync
 } from "node:fs";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import path from "node:path";
 import { parseFrontmatter } from "./frontmatter-parser.js";
 import { deriveSkillIdentity, normalizeSkillIdSegment } from "./skill-identity.js";
@@ -198,11 +201,48 @@ function findIdCollisions(
   return out;
 }
 
+/** Folder in a skill root that keeps what an install replaced; no walk reads it as skills. */
+const REPLACED_DIR = `${INSTALL_STAGING_PREFIX}replaced`;
+
+function treeDigest(root: string): string {
+  const hash = createHash("sha256");
+  for (const rel of readdirSync(root, { recursive: true, encoding: "utf-8" }).sort()) {
+    const full = path.join(root, rel);
+    const stat = lstatSync(full);
+    hash.update(`${rel}\0`);
+    if (stat.isFile()) hash.update(readFileSync(full));
+    else if (stat.isSymbolicLink()) hash.update(readlinkSync(full));
+  }
+  return hash.digest("hex");
+}
+
+/** Whether the replaced folder holds anything the new one does not; unreadable counts as yes. */
+function differs(previous: string, installed: string): boolean {
+  try {
+    return treeDigest(previous) !== treeDigest(installed);
+  } catch (error) {
+    noteSuppressedError("skill-installer.differs", error, "probe");
+    return true;
+  }
+}
+
+/**
+ * A skill folder of the same name may be the user's own work, so an install
+ * never deletes one that differs: it moves it aside.
+ */
+function keepReplaced(previous: string, installPath: string, stamp: string): void {
+  const dir = path.join(path.dirname(installPath), REPLACED_DIR);
+  const kept = path.join(dir, `${path.basename(installPath)}-${stamp}`);
+  mkdirSync(dir, { recursive: true });
+  renameSync(previous, kept);
+  console.warn(`[skills] ${installPath} was replaced; the earlier folder is kept at ${kept}`);
+}
+
 /**
  * Put `skillRoot` at `installPath` without a moment in which neither the old
  * nor the new copy exists: copy beside the target, swap by rename, and put the
  * old copy back if the swap fails. A failed copy leaves the installed skill
- * as it was.
+ * as it was. The old copy is kept (`keepReplaced`) unless the new one equals it.
  */
 function replaceInstalledSkill(skillRoot: string, installPath: string): void {
   const stamp = randomBytes(4).toString("hex");
@@ -220,9 +260,10 @@ function replaceInstalledSkill(skillRoot: string, installPath: string): void {
       if (hadPrevious) renameSync(previous, installPath);
       throw error;
     }
+    if (hadPrevious && differs(previous, installPath)) keepReplaced(previous, installPath, stamp);
+    rmSync(previous, { recursive: true, force: true });
   } finally {
     rmSync(staged, { recursive: true, force: true });
-    rmSync(previous, { recursive: true, force: true });
   }
 }
 

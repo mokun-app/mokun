@@ -359,9 +359,41 @@ describe("installSkillPackage — staged update", () => {
     writeSkill(skillDir, "demo", "Second version.");
     await installSkillPackage({ sourcePath: skillDir, targetRoot });
 
-    expect(readdirSync(targetRoot)).toEqual(["demo"]);
+    expect(readdirSync(targetRoot).sort()).toEqual([".mokun-install-replaced", "demo"]);
     expect(readFileSync(path.join(targetRoot, "demo", "SKILL.md"), "utf-8")).toContain(
       "Second version."
     );
+  });
+});
+
+describe("installSkillPackage — a folder of the same name", () => {
+  it("moves a differing folder aside, out of discovery, instead of deleting it", async () => {
+    const targetRoot = tempDir("mokun-skill-dst-");
+    const own = path.join(targetRoot, "demo");
+    writeSkill(own, "demo", "My own notes skill.");
+    mkdirSync(path.join(own, "scripts"));
+    writeFileSync(path.join(own, "scripts", "run.sh"), "echo mine\n");
+    const incoming = path.join(tempDir("mokun-skill-src-"), "demo");
+    writeSkill(incoming, "demo", "Another skill with that name.");
+
+    await installSkillPackage({ sourcePath: incoming, targetRoot });
+
+    const replaced = path.join(targetRoot, ".mokun-install-replaced");
+    const [kept] = readdirSync(replaced);
+    expect(readFileSync(path.join(replaced, kept!, "scripts", "run.sh"), "utf-8")).toBe(
+      "echo mine\n"
+    );
+    expect(findSkillRoots(targetRoot)).toEqual([own]);
+  });
+
+  it("keeps nothing when the same package is installed again", async () => {
+    const targetRoot = tempDir("mokun-skill-dst-");
+    const incoming = path.join(tempDir("mokun-skill-src-"), "demo");
+    writeSkill(incoming, "demo", "Same version.");
+
+    await installSkillPackage({ sourcePath: incoming, targetRoot });
+    await installSkillPackage({ sourcePath: incoming, targetRoot });
+
+    expect(readdirSync(targetRoot)).toEqual(["demo"]);
   });
 });
