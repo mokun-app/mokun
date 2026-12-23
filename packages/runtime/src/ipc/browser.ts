@@ -6,6 +6,8 @@
  * and the IPC server.
  */
 
+export type * from "../local-engine/local-library-types.js";
+
 export interface IpcRequest {
   id: string;
   method: string;

@@ -1,0 +1,150 @@
+/** What the clients are told about Mokun's own engine and its models (`local-library.ts`). */
+
+import type { DownloadFailureCode } from "./download-file.js";
+import type { EngineFailureCode, EnginePhase } from "./engine-types.js";
+import type { DownloadPhase } from "./model-downloads.js";
+import type { ModelRootKind } from "./model-roots.js";
+
+/** `tight`: it runs, but the conversation has to stay shorter than usual. */
+export type LocalModelFit = "fits" | "tight" | "tooLarge";
+
+/** Memory a model takes here, in MiB. */
+export interface LocalMemoryUse {
+  modelMiB: number;
+  /** The conversation and the space to work on it. */
+  conversationMiB: number;
+  /** A word table that is read from the disk and takes no memory. */
+  tableMiB: number;
+}
+
+/** A model on this computer. */
+export interface LocalModelRow {
+  /** The id chats use: `owner/repo:version`. */
+  id: string;
+  name: string;
+  quant?: string;
+  sizeBytes: number;
+  images: boolean;
+  source: ModelRootKind;
+  fit: LocalModelFit;
+  contextTokens: number;
+  memory: LocalMemoryUse;
+}
+
+export interface LocalDownloadRow {
+  id: string;
+  name: string;
+  quant?: string;
+  phase: DownloadPhase;
+  bytes: number;
+  totalBytes: number;
+  /** While it runs, once its speed is known. */
+  secondsLeft?: number;
+  failure?: DownloadFailureCode;
+  /** With `disk-full`: what is missing on the drive. */
+  missingBytes?: number;
+}
+
+/** A model Mokun suggests, with the facts behind the suggestion. */
+export interface LocalSuggestionRow {
+  id: string;
+  repo: string;
+  version: string;
+  name: string;
+  quant?: string;
+  bits?: number;
+  downloadBytes: number;
+  images: boolean;
+  license?: string;
+  contextTokens: number;
+  memory: LocalMemoryUse;
+  /** About how fast it writes; absent where only a run could tell. */
+  tokensPerSecond?: number;
+  /** Public tests its strength is judged by. */
+  tests: number;
+}
+
+export type LocalSuggestions =
+  | { phase: "looking" }
+  /** Without `best`, no good model fits this computer. `complete`: the smaller one was looked for too. */
+  | { phase: "ready"; complete: boolean; best?: LocalSuggestionRow; smaller?: LocalSuggestionRow }
+  | { phase: "failed" };
+
+/** The part that changes by itself; it travels with the state (`AgentState.localEngine`). */
+export interface LocalEngineStatus {
+  phase: EnginePhase;
+  /** The model the phase is about. */
+  model?: string;
+  /** Memory the loaded model takes. */
+  usedMiB?: number;
+  failure?: EngineFailureCode;
+  downloads: LocalDownloadRow[];
+  /** Absent until a client asked for one. */
+  suggestions?: LocalSuggestions;
+}
+
+/** What the Mokun entry of the Providers page shows. */
+export interface LocalLibraryView {
+  /** Whether this build carries the engine. */
+  available: boolean;
+  computer: {
+    /** The graphics chip, or the processor where there is none. */
+    name: string;
+    totalMiB: number;
+    /** What a model may take of it. */
+    budgetMiB: number;
+  };
+  folder: {
+    path: string;
+    /** The user chose it. */
+    chosen: boolean;
+    /** False when its drive is not connected. */
+    connected: boolean;
+    freeBytes: number;
+    usedBytes: number;
+  };
+  /** Models other apps have on this computer, listed or not. */
+  otherApps: { source: ModelRootKind; models: number }[];
+  models: LocalModelRow[];
+}
+
+/** One repository in the results of a search. */
+export interface LocalSearchRow {
+  repo: string;
+  name: string;
+  /** Who packed the files. */
+  packer: string;
+  downloads: number;
+  images: boolean;
+  gated: boolean;
+  license?: string;
+  /** Judged by the number of weights alone; absent when that leaves it open. */
+  fit?: "fits" | "tooLarge";
+}
+
+export interface LocalVersionRow {
+  version: string;
+  quant?: string;
+  bits?: number;
+  downloadBytes: number;
+  installed: boolean;
+  /** Absent until measured. */
+  fit?: LocalModelFit;
+  memory?: LocalMemoryUse;
+  contextTokens?: number;
+}
+
+export interface LocalRepositoryView {
+  repo: string;
+  name: string;
+  packer: string;
+  gated: boolean;
+  images: boolean;
+  /** The longest conversation it was trained for. */
+  trainedTokens?: number;
+  /** The version Mokun would take here; absent when none fits or nothing was measured. */
+  recommended?: string;
+  versions: LocalVersionRow[];
+}
+
+export type LocalLibraryErrorCode = "not-found" | "gated" | "busy" | "unreachable";

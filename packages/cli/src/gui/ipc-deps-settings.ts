@@ -21,6 +21,7 @@ import { setupShareIpcDeps } from "./setup-share-wiring.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { clearSwitchOverrides } from "./app-switches.js";
 import { connectedProvidersFor } from "./connected-providers-wiring.js";
+import { localLibraryFor } from "./local-library-wiring.js";
 import {
   projectSettingsFor,
   projectSettingsRoot,
@@ -118,6 +119,7 @@ export function settingsIpcDeps(
   | "editPermissionRule"
   | "setupShare"
   | "claudePlugins"
+  | "localLibrary"
 > {
   let settingsUpdateQueue: Promise<void> = Promise.resolve();
   const enqueueUpdate = async (apply: () => Promise<void>): Promise<void> => {
@@ -129,6 +131,7 @@ export function settingsIpcDeps(
     await run;
   };
   return {
+    localLibrary: localLibraryFor(ctx, settingsUpdater, enqueueUpdate),
     getSettings: (options) => {
       settingsUpdater.syncInMemorySettingsFromGlobalProvider();
       const root =

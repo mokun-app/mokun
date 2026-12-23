@@ -107,12 +107,28 @@ async function writeStart(target: string, start: Buffer, size: number): Promise<
   }
 }
 
-/** Header and need of a version; null when the engine cannot run it. */
+const measured = new Map<string, MeasuredVersion | null>();
+
+/** Header and need of a version, fetched once; null when the engine cannot run it. */
 export async function measureHubVersion(
   repo: string,
   commit: string,
   version: GgufVersion,
   options: HubMeasureOptions = {}
+): Promise<MeasuredVersion | null> {
+  const key = `${repo}@${commit}:${version.label}`;
+  const known = measured.get(key);
+  if (known !== undefined) return known;
+  const answer = await measureOnce(repo, commit, version, options);
+  measured.set(key, answer);
+  return answer;
+}
+
+async function measureOnce(
+  repo: string,
+  commit: string,
+  version: GgufVersion,
+  options: HubMeasureOptions
 ): Promise<MeasuredVersion | null> {
   const dir = await makeHostStagingDir("measure-");
   const place = (file: GgufFile) => path.join(dir, path.posix.basename(file.path));

@@ -189,6 +189,24 @@ final class AgentStatePatchContractTests: XCTestCase {
         XCTAssertTrue(cleared.attachments.isEmpty)
     }
 
+    func testLocalEngineAppliesFromAPatchAndClearsOnNull() throws {
+        let status: [String: Any] = [
+            "phase": "ready", "model": "acme/Finch-4B-GGUF:Q4_K_M", "usedMiB": 5_120,
+            "downloads": [[
+                "id": "acme/Finch-9B-GGUF:Q6_K", "name": "Finch 9B", "quant": "Q6_K", "phase": "failed",
+                "bytes": 25, "totalBytes": 100, "failure": "disk-full", "missingBytes": 75
+            ]],
+            "suggestions": ["phase": "a phase of a newer runtime"]
+        ]
+        let patched = AgentStatePatchPlane.apply(["localEngine": status], to: Self.baseState())
+        let engine = try XCTUnwrap(patched.localEngine)
+        XCTAssertEqual(engine.phase, .ready)
+        XCTAssertEqual(engine.downloads.first?.failure, .diskFull)
+        XCTAssertEqual(engine.downloads.first?.fraction, 0.25)
+        XCTAssertEqual(engine.suggestions?.phase, .looking)
+        XCTAssertNil(AgentStatePatchPlane.apply(["localEngine": NSNull()], to: patched).localEngine)
+    }
+
     func testStreamingReasoningAppendConcatenates() {
         var state = Self.baseState()
         state.streamingReasoning = "think"

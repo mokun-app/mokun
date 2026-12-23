@@ -52,6 +52,7 @@ export class LocalEngine {
   /** What the engine opened per model and planned length. */
   private readonly opened = new Map<string, number>();
   private readonly deps: Required<Omit<LocalEngineDeps, "client">>;
+  private present: boolean | undefined;
 
   constructor(deps: LocalEngineDeps = {}) {
     this.client = deps.client ?? new EngineClient();
@@ -80,11 +81,17 @@ export class LocalEngine {
 
   /** Whether this build carries an engine. */
   available(): boolean {
-    return this.deps.program() !== null;
+    this.present ??= this.deps.program() !== null;
+    return this.present;
   }
 
   async models(settings: LocalEngineSettings | undefined): Promise<InstalledModel[]> {
     return this.available() ? this.deps.models(settings) : [];
+  }
+
+  /** The installed versions of one repository. */
+  installed(settings: LocalEngineSettings | undefined, repo: string): Promise<InstalledModel[]> {
+    return this.deps.models(settings, repo);
   }
 
   /** The model of that id; undefined when its file is not there (deleted, or its drive not connected). */
@@ -92,7 +99,7 @@ export class LocalEngine {
     modelId: string,
     settings: LocalEngineSettings | undefined
   ): Promise<InstalledModel | undefined> {
-    const models = await this.deps.models(settings, repoOfModelId(modelId));
+    const models = await this.installed(settings, repoOfModelId(modelId));
     return models.find(({ id }) => id === modelId);
   }
 
@@ -101,17 +108,26 @@ export class LocalEngine {
     model: InstalledModel,
     settings: LocalEngineSettings | undefined
   ): Promise<MemoryPlan> {
+    return (await this.planWithTable(model, settings)).plan;
+  }
+
+  /** The plan, and the size of a table that stays on the disk. */
+  async planWithTable(
+    model: InstalledModel,
+    settings: LocalEngineSettings | undefined
+  ): Promise<{ plan: MemoryPlan; tableMiB: number }> {
     const trainedTokens = trainedTokensOf(model);
     const chosenTokens = settings?.models?.[model.id]?.contextTokens;
     const line = await this.deps.line(model);
-    if (!line) return unmeasuredPlan(trainedTokens, chosenTokens);
+    if (!line) return { plan: unmeasuredPlan(trainedTokens, chosenTokens), tableMiB: 0 };
     const { budgetMiB } = await this.deps.memory();
     const eyesMiB = Math.ceil((model.projector?.size ?? 0) / BYTES_PER_MIB);
-    return planMemory(line, {
+    const plan = planMemory(line, {
       budgetMiB: budgetMiB - eyesMiB,
       trainedTokens,
       chosenTokens
     });
+    return { plan, tableMiB: line.tableMiB };
   }
 
   /** The conversation length the model has: the planned one, or what the engine really opened for it. */

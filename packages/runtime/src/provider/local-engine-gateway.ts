@@ -24,10 +24,11 @@ import type {
 } from "./provider-types.js";
 import type { StreamingTelemetryCallbacks } from "./openai-provider-types.js";
 import type { InstalledModel } from "../local-engine/model-store.js";
-import type { LocalEngineSettings } from "../local-engine/local-engine-settings.js";
+import {
+  LOCAL_ENGINE_PROVIDER_ID,
+  type LocalEngineSettings
+} from "../local-engine/local-engine-settings.js";
 import type { LocalEngine } from "../local-engine/local-engine.js";
-
-export const LOCAL_ENGINE_PROVIDER_ID = "mokun";
 
 export class LocalEngineGateway implements ProviderGateway {
   private inner: OpenAICompatibleGateway;

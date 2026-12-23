@@ -1,5 +1,7 @@
 /** What a runtime and the engine host tell each other (`engine-host.ts`, `engine-client.ts`). */
 
+import type { DownloadState, ModelDownload } from "./model-downloads.js";
+
 /** One way to run one model: the same `key` never needs a restart, another one does. */
 export interface EngineLaunch {
   key: string;
@@ -13,8 +15,6 @@ export interface EngineLaunch {
 }
 
 /** `waiting`: another chat still uses the loaded model. */
-import type { DownloadState, ModelDownload } from "./model-downloads.js";
-
 export type EnginePhase = "off" | "waiting" | "loading" | "ready" | "stopping" | "failed";
 
 export type EngineFailureCode =
@@ -48,6 +48,7 @@ export type EngineRequest =
   /** Tell what is being downloaded into this folder, from now on. */
   | { type: "downloads"; dir: string }
   | { type: "download"; dir: string; download: ModelDownload }
+  | { type: "resume-download"; id: string }
   | { type: "pause-download"; id: string }
   | { type: "cancel-download"; id: string };
 

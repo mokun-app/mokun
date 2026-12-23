@@ -17,6 +17,10 @@ const ANSWER_TIMEOUT_MS = 20_000;
  * @provenance cap */
 const MAX_TREE_PAGES = 10;
 
+/** A smaller count is that of a side file.
+ * @provenance design */
+const LEAST_WEIGHTS = 100e6;
+
 export type HubFetch = (url: string, init?: RequestInit) => Promise<Response>;
 
 /** A repository as a search shows it. */
@@ -31,6 +35,8 @@ export interface HubModel {
   images: boolean;
   license?: string;
   updatedAt?: string;
+  /** Number of weights the hub counted; some repositories have a side file counted instead. */
+  weights?: number;
 }
 
 export interface HubRepository {
@@ -105,6 +111,7 @@ function hubModel(entry: unknown): HubModel[] {
   const license = tags.find((tag) => tag.startsWith("license:"))?.slice("license:".length);
   const task = asNonEmptyString(record.pipeline_tag);
   const updatedAt = asNonEmptyString(record.lastModified);
+  const weights = asRecord(record.gguf)?.total;
   return [
     {
       repo,
@@ -114,7 +121,8 @@ function hubModel(entry: unknown): HubModel[] {
       gated: record.gated !== false && record.gated !== undefined,
       images: task === "image-text-to-text" || task === "any-to-any",
       ...(license ? { license } : {}),
-      ...(updatedAt ? { updatedAt } : {})
+      ...(updatedAt ? { updatedAt } : {}),
+      ...(typeof weights === "number" && weights >= LEAST_WEIGHTS ? { weights } : {})
     }
   ];
 }
@@ -139,6 +147,7 @@ async function listModels(
     "baseModels",
     "downloads",
     "gated",
+    "gguf",
     "lastModified",
     "likes",
     "pipeline_tag",

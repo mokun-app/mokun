@@ -92,6 +92,8 @@ struct AgentState: Codable, Sendable {
     var providerCatalogStatus: [ProviderCatalogStatusRow] = []
     /// The providers set up, in the order they were added; nil on older runtimes (the Providers pane derives the rows).
     var connectedProviders: [ConnectedProviderRow]? = nil
+    /// Mokun's own engine; nil in a build without one.
+    var localEngine: LocalEngineStatus? = nil
     /// Checked models a live provider listing proves gone; empty on older runtimes. Full snapshots only.
     var unavailableModels: [UnavailableModelRef] = []
     /// The runtime's own chat-picker list (checked models, provider label included); nil on older runtimes. Full snapshots only.
@@ -160,6 +162,7 @@ struct AgentState: Codable, Sendable {
         case designSystemImportProgress
         case providerCatalogStatus
         case connectedProviders
+        case localEngine
         case unavailableModels
         case modelChoices
         case sessionActivity
@@ -367,6 +370,7 @@ struct AgentState: Codable, Sendable {
         designSystemImportProgress = try? c.decodeIfPresent(DesignImportProgress.self, forKey: .designSystemImportProgress)
         providerCatalogStatus = (try? c.decodeIfPresent([ProviderCatalogStatusRow].self, forKey: .providerCatalogStatus)) ?? []
         connectedProviders = (try? c.decodeIfPresent([ConnectedProviderRow].self, forKey: .connectedProviders)) ?? nil
+        localEngine = (try? c.decodeIfPresent(LocalEngineStatus.self, forKey: .localEngine)) ?? nil
         unavailableModels = (try? c.decodeIfPresent([UnavailableModelRef].self, forKey: .unavailableModels)) ?? []
         modelChoices = (try? c.decodeIfPresent([WireModelChoice].self, forKey: .modelChoices)) ?? nil
         sessionActivity = (try? c.decodeIfPresent([String: SessionActivity].self, forKey: .sessionActivity)) ?? [:]

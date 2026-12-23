@@ -60,6 +60,7 @@ export type LightweightStatePatch = Partial<
     | "agentsStatus"
     | "providerCatalogStatus"
     | "connectedProviders"
+    | "localEngine"
     | "mcpConnected"
     | "mcpTotal"
     | "activeTodoObligationEpochId"
@@ -160,6 +161,7 @@ const LIVE_PATCHABLE_SNAPSHOT_KEYS = [
   // reference while its value is unchanged (`snapshotIdentity`, or a primitive).
   "providerCatalogStatus",
   "connectedProviders",
+  "localEngine",
   "mcpConnected",
   "mcpTotal",
   "activeTodoObligationEpochId",

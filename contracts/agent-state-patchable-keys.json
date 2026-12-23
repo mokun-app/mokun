@@ -47,6 +47,7 @@
     "agentsStatus",
     "providerCatalogStatus",
     "connectedProviders",
+    "localEngine",
     "mcpConnected",
     "mcpTotal",
     "activeTodoObligationEpochId",

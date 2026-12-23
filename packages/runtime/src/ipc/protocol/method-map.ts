@@ -12,6 +12,7 @@ import type { IpcDeletedFileMethods } from "./deleted-files.js";
 import type { IpcAgentMethods } from "./agents.js";
 import type { IpcSpeechMethods } from "./speech.js";
 import type { IpcImportMethods } from "./import.js";
+import type { IpcLocalModelMethods } from "./local-models.js";
 
 export interface IpcMethodMap
   extends
@@ -28,7 +29,8 @@ export interface IpcMethodMap
     IpcDeletedFileMethods,
     IpcAgentMethods,
     IpcSpeechMethods,
-    IpcImportMethods {}
+    IpcImportMethods,
+    IpcLocalModelMethods {}
 
 export type IpcMethod = keyof IpcMethodMap;
 

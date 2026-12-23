@@ -49,6 +49,13 @@ const LANES = 4;
 /** @provenance derived */
 const BYTES_PER_MIB = 1024 * 1024;
 
+/** Rated models good enough to suggest whose weights could fit here, strongest first. */
+export function suitableModels(models: readonly RatedModel[], machine: Machine): RatedModel[] {
+  return goodEnough(models).filter(({ parameters = 0 }) =>
+    mayFit((parameters * LEAST_BITS) / 8, machine)
+  );
+}
+
 /** Whether weights of that size could fit: up to half of them may be a table that stays on the disk. */
 const mayFit = (bytes: number, machine: Machine) => fits(bytes / 2, machine);
 
@@ -110,9 +117,7 @@ export class ModelAdvisor {
     mostBytes: number,
     signal: AbortSignal | undefined
   ): Promise<ModelSuggestion | undefined> {
-    const candidates = goodEnough(this.deps.rated()).filter(({ parameters = 0 }) =>
-      mayFit((parameters * LEAST_BITS) / 8, machine)
-    );
+    const candidates = suitableModels(this.deps.rated(), machine);
     const slow: PackedModel[] = [];
     let measured = 0;
     for (let at = 0; at < candidates.length && measured < MAX_MEASURED; at += LANES) {

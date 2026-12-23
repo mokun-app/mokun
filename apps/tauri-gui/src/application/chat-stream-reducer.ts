@@ -36,6 +36,7 @@ import {
   readConnectedProviders,
   type ConnectedProviderRow
 } from "../domain/connected-providers.js";
+import { readLocalEngine, type LocalEngineStatus } from "../domain/local-engine.js";
 import {
   readModelChoices,
   readUnavailableModels,
@@ -198,6 +199,8 @@ export interface ChatStreamState {
   providerCatalogStatus: ProviderCatalogStatusRow[];
   /** The providers that are set up, in the order added; null on older runtimes. Snapshot and patch field. */
   connectedProviders: ConnectedProviderRow[] | null;
+  /** Mokun's own engine with its downloads; null without one. Snapshot and patch field. */
+  localEngine: LocalEngineStatus | null;
   /** Checked models a live listing proves gone (pickers hide them) — full-snapshot field, never patched. */
   unavailableModels: UnavailableModelRef[];
   /** The runtime's own chat-picker list (provider labels included); null on older runtimes. */
@@ -231,6 +234,7 @@ export const INITIAL_CHAT_STREAM_STATE: ChatStreamState = {
   providerHealth: null,
   providerCatalogStatus: [],
   connectedProviders: null,
+  localEngine: null,
   unavailableModels: [],
   modelChoices: null,
   transcriptOlderAvailable: false,
@@ -265,6 +269,7 @@ interface SnapshotRead {
   providerHealth: string | null;
   providerCatalogStatus: ProviderCatalogStatusRow[];
   connectedProviders: ConnectedProviderRow[] | null;
+  localEngine: LocalEngineStatus | null;
   unavailableModels: UnavailableModelRef[];
   modelChoices: ModelChoiceRef[] | null;
   transcriptOlderAvailable: boolean | null;
@@ -316,6 +321,7 @@ function readSnapshot(data: unknown): SnapshotRead | null {
     providerHealth: typeof data.providerHealth === "string" ? data.providerHealth : null,
     providerCatalogStatus: readProviderCatalogStatus(data.providerCatalogStatus),
     connectedProviders: readConnectedProviders(data.connectedProviders),
+    localEngine: readLocalEngine(data.localEngine),
     unavailableModels: readUnavailableModels(data.unavailableModels),
     modelChoices: readModelChoices(data.modelChoices),
     transcriptOlderAvailable: typeof older === "boolean" ? older : null,
@@ -384,6 +390,7 @@ function applySnapshot(event: RuntimeStreamEvent, snapshot: SnapshotRead): ChatS
     providerHealth: snapshot.providerHealth,
     providerCatalogStatus: snapshot.providerCatalogStatus,
     connectedProviders: snapshot.connectedProviders,
+    localEngine: snapshot.localEngine,
     unavailableModels: snapshot.unavailableModels,
     modelChoices: snapshot.modelChoices,
     transcriptOlderAvailable: snapshot.transcriptOlderAvailable ?? false,
@@ -405,7 +412,7 @@ function applySnapshot(event: RuntimeStreamEvent, snapshot: SnapshotRead): ChatS
 function patchedProviders(
   state: ChatStreamState,
   patch: Record<string, unknown>
-): Pick<ChatStreamState, "providerCatalogStatus" | "connectedProviders"> {
+): Pick<ChatStreamState, "providerCatalogStatus" | "connectedProviders" | "localEngine"> {
   return {
     providerCatalogStatus:
       patch.providerCatalogStatus === undefined
@@ -414,7 +421,9 @@ function patchedProviders(
     connectedProviders:
       patch.connectedProviders === undefined
         ? state.connectedProviders
-        : readConnectedProviders(patch.connectedProviders)
+        : readConnectedProviders(patch.connectedProviders),
+    localEngine:
+      patch.localEngine === undefined ? state.localEngine : readLocalEngine(patch.localEngine)
   };
 }
 
@@ -496,7 +505,6 @@ export function applyStreamEvent(
           : typeof patch.workspaceSummary === "string"
             ? patch.workspaceSummary
             : "";
-      const { providerCatalogStatus, connectedProviders } = patchedProviders(state, patch);
       const toolDiagnostics =
         patch.toolDiagnostics === undefined
           ? state.toolDiagnostics
@@ -547,8 +555,7 @@ export function applyStreamEvent(
         scalars,
         todos,
         workspaceSummary,
-        providerCatalogStatus,
-        connectedProviders,
+        ...patchedProviders(state, patch),
         toolDiagnostics,
         transcriptOlderAvailable,
         workspaceFilesRevision

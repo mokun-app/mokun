@@ -136,6 +136,10 @@ export class EngineClient {
     this.send(await this.connected(), { type: "download", dir, download });
   }
 
+  async resumeDownload(id: string): Promise<void> {
+    this.send(await this.connected(), { type: "resume-download", id });
+  }
+
   async pauseDownload(id: string): Promise<void> {
     this.send(await this.connected(), { type: "pause-download", id });
   }
@@ -143,6 +147,11 @@ export class EngineClient {
   /** Ends it and deletes what arrived. */
   async cancelDownload(id: string): Promise<void> {
     this.send(await this.connected(), { type: "cancel-download", id });
+  }
+
+  /** Whether a host is there to report anything. */
+  isConnected(): boolean {
+    return this.socket !== null;
   }
 
   downloads(): readonly DownloadState[] {
@@ -197,6 +206,7 @@ export class EngineClient {
         waiting.reject(new EngineFailureError(failure, waiting.launch.model));
       }
       this.setState({ phase: "off" });
+      this.setDownloads([]);
     });
   }
 

@@ -130,6 +130,8 @@ class EngineHost {
       this.reply(socket, { type: "downloads", downloads });
     } else if (message.type === "download") {
       this.downloadsOf(message.dir).start(message.download);
+    } else if (message.type === "resume-download") {
+      this.downloads?.resume(message.id);
     } else if (message.type === "pause-download") {
       this.downloads?.pause(message.id);
     } else if (message.type === "cancel-download") {

@@ -1,0 +1,202 @@
+// Models/LocalEngine.swift
+// Mokun's own engine and its models as the runtime reports them: the `localEngine` state field
+// and the answers of the local-model calls (`local-engine/local-library-types.ts`).
+
+import Foundation
+
+/// Decodes a word this build does not know as `fallback` instead of dropping the whole answer.
+protocol LenientWireWord: RawRepresentable, Codable where RawValue == String {
+    static var fallback: Self { get }
+}
+
+extension LenientWireWord {
+    init(from decoder: Decoder) throws {
+        self = Self(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .fallback
+    }
+}
+
+/// `tight`: it runs, but the conversation has to stay shorter than usual.
+enum LocalModelFit: String, LenientWireWord {
+    case fits, tight, tooLarge
+    static let fallback = LocalModelFit.fits
+}
+
+/// Memory a model takes on this computer, in MiB. A word table is read from the disk and takes none.
+struct LocalMemoryUse: Codable, Hashable {
+    let modelMiB: Double
+    let conversationMiB: Double
+    let tableMiB: Double
+}
+
+struct LocalDownload: Codable, Hashable, Identifiable {
+    enum Phase: String, LenientWireWord {
+        case waiting, running, paused, failed
+        static let fallback = Phase.waiting
+    }
+
+    enum Failure: String, LenientWireWord {
+        case diskFull = "disk-full"
+        case folderUnavailable = "folder-unavailable"
+        case damaged, gated, gone, unreachable
+        static let fallback = Failure.unreachable
+    }
+
+    let id: String
+    let name: String
+    let quant: String?
+    let phase: Phase
+    let bytes: Double
+    let totalBytes: Double
+    /// While it runs, once its speed is known.
+    let secondsLeft: Double?
+    let failure: Failure?
+    /// With `diskFull`: what is missing on the drive.
+    let missingBytes: Double?
+
+    var fraction: Double { totalBytes > 0 ? min(1, bytes / totalBytes) : 0 }
+}
+
+/// A model Mokun suggests, with the facts behind the suggestion.
+struct LocalSuggestion: Codable, Hashable, Identifiable {
+    let id: String
+    let repo: String
+    let version: String
+    let name: String
+    let quant: String?
+    let bits: Double?
+    let downloadBytes: Double
+    let images: Bool
+    let license: String?
+    let contextTokens: Int
+    let memory: LocalMemoryUse
+    /// About how fast it writes; nil where only a run could tell.
+    let tokensPerSecond: Double?
+    /// Public tests its strength is judged by.
+    let tests: Int
+}
+
+struct LocalSuggestions: Codable, Hashable {
+    enum Phase: String, LenientWireWord {
+        case looking, ready, failed
+        static let fallback = Phase.looking
+    }
+
+    let phase: Phase
+    /// The smaller one was looked for too.
+    let complete: Bool?
+    /// Ready without one: no good model fits this computer.
+    let best: LocalSuggestion?
+    let smaller: LocalSuggestion?
+}
+
+/// The part that changes by itself (`AgentState.localEngine`).
+struct LocalEngineStatus: Codable, Hashable {
+    enum Phase: String, LenientWireWord {
+        case off, waiting, loading, ready, stopping, failed
+        static let fallback = Phase.off
+    }
+
+    let phase: Phase
+    /// The model the phase is about.
+    let model: String?
+    /// Memory the loaded model takes.
+    let usedMiB: Double?
+    let downloads: [LocalDownload]
+    /// nil until somebody asked for one.
+    let suggestions: LocalSuggestions?
+}
+
+/// Where a model's files come from.
+enum LocalModelSource: String, LenientWireWord {
+    case own, lmstudio, huggingface
+    static let fallback = LocalModelSource.own
+}
+
+struct LocalModel: Codable, Hashable, Identifiable {
+    /// The id chats use.
+    let id: String
+    let name: String
+    let quant: String?
+    let sizeBytes: Double
+    let images: Bool
+    let source: LocalModelSource
+    let fit: LocalModelFit
+    let contextTokens: Int
+    let memory: LocalMemoryUse
+}
+
+struct LocalLibrary: Codable, Hashable {
+    struct Computer: Codable, Hashable {
+        let name: String
+        let totalMiB: Double
+        /// What a model may take of it.
+        let budgetMiB: Double
+    }
+
+    struct Folder: Codable, Hashable {
+        let path: String
+        let chosen: Bool
+        /// False while its drive is not connected.
+        let connected: Bool
+        let freeBytes: Double
+        let usedBytes: Double
+    }
+
+    struct OtherApp: Codable, Hashable {
+        let source: LocalModelSource
+        let models: Int
+    }
+
+    let available: Bool
+    let computer: Computer
+    let folder: Folder
+    let otherApps: [OtherApp]
+    let models: [LocalModel]
+}
+
+/// One repository in the results of a search.
+struct LocalSearchResult: Codable, Hashable, Identifiable {
+    let repo: String
+    let name: String
+    let packer: String
+    let downloads: Double
+    let images: Bool
+    let gated: Bool
+    let license: String?
+    /// nil when the number of weights leaves it open.
+    let fit: LocalModelFit?
+
+    var id: String { repo }
+}
+
+struct LocalModelVersion: Codable, Hashable, Identifiable {
+    let version: String
+    let quant: String?
+    let bits: Double?
+    let downloadBytes: Double
+    let installed: Bool
+    /// nil until measured.
+    let fit: LocalModelFit?
+    let memory: LocalMemoryUse?
+    let contextTokens: Int?
+
+    var id: String { version }
+}
+
+struct LocalRepository: Codable, Hashable {
+    let repo: String
+    let name: String
+    let packer: String
+    let gated: Bool
+    let images: Bool
+    let trainedTokens: Int?
+    let recommended: String?
+    let versions: [LocalModelVersion]
+}
+
+/// Why a local-model call was refused.
+enum LocalModelsRefusal: String, LenientWireWord, Error {
+    case notFound = "not-found"
+    case gated, busy, unreachable, unavailable
+    static let fallback = LocalModelsRefusal.unreachable
+}

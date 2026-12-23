@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GgufFile } from "./gguf-files.js";
 import {
   ModelDownloads,
+  remainingSeconds,
   type DownloadState,
   type ModelDownload,
   type ModelDownloadsOptions
@@ -192,5 +193,15 @@ describe("ModelDownloads", () => {
 
     await writeFile(path.join(dir, ".mokun.json"), '{"schemaVersion":1,"data":{"downloads":[7]}}');
     expect(downloads(hub({})).states()).toEqual([]);
+  });
+});
+
+describe("remainingSeconds", () => {
+  it("tells the time at the current speed, and nothing before it is known", () => {
+    expect(remainingSeconds([], 1_000)).toBeUndefined();
+    const start = { at: 0, bytes: 0 };
+    expect(remainingSeconds([start, { at: 1_000, bytes: 100 }], 1_000)).toBeUndefined();
+    expect(remainingSeconds([start, { at: 4_000, bytes: 200 }], 1_000)).toBe(16);
+    expect(remainingSeconds([start, { at: 9_000, bytes: 0 }], 1_000)).toBeUndefined();
   });
 });

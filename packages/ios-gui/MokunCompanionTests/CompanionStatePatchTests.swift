@@ -151,6 +151,8 @@ final class CompanionStatePatchTests: XCTestCase {
             "providerCatalogStatus", "mcpConnected", "mcpTotal",
             // Feeds the provider settings on the computer; the phone's model picker names them from `modelChoices`.
             "connectedProviders",
+            // Models are managed on the computer they run on.
+            "localEngine",
             "activeTodoObligationEpochId", "workspaceSummary"
         ]
         let missing = Set(contract.keys).subtracting(CompanionState.decodedWireKeys)

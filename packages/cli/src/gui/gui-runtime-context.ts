@@ -20,6 +20,7 @@ import type {
   AgentStore,
   AppSettings,
   AttachmentRegistry,
+  LocalLibrary,
   SpeechHost,
   CheckpointManager,
   CodeRepairSession,
@@ -183,6 +184,8 @@ export interface GuiRuntimeContext {
   attachments: AttachmentRegistry;
   /** Read-aloud streams and the talk sessions of the live conversations (`@mokun/runtime` speech plane). */
   speech?: SpeechHost;
+  /** Mokun's own engine and its models, one for every listener of this runtime. */
+  localLibrary?: LocalLibrary;
 
   toonDelimiterChar: () => string;
 

@@ -158,6 +158,7 @@ enum AgentStatePatchPlane {
             if value is NSNull { state.connectedProviders = nil; return }
             if let decoded: [ConnectedProviderRow] = decode(value) { state.connectedProviders = decoded }
         },
+        "localEngine": Applier { state, value in assignDecodable(&state.localEngine, value) },
         "mcpConnected": Applier { state, value in assign(&state.mcpConnected, value) },
         "mcpTotal": Applier { state, value in assign(&state.mcpTotal, value) },
         "activeTodoObligationEpochId": Applier { state, value in

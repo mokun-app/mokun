@@ -8,6 +8,8 @@ import { createHash, type Hash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { mkdir, open, rename, rm, stat, type FileHandle } from "node:fs/promises";
 import path from "node:path";
+import { Readable } from "node:stream";
+import type { ReadableStream as WebReadableStream } from "node:stream/web";
 
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import type { HubFetch } from "./hub-library.js";
@@ -170,7 +172,8 @@ async function fetchInto(part: Part, file: FileDownload, options: DownloadOption
     }
     // A server that ignores the range sends the file from its start.
     if (part.bytes > 0 && response.status !== 206) await part.startOver();
-    for await (const chunk of response.body as AsyncIterable<Uint8Array>) {
+    const body = Readable.fromWeb(response.body as WebReadableStream<Uint8Array>);
+    for await (const chunk of body as AsyncIterable<Uint8Array>) {
       clearTimeout(watchdog);
       if (part.bytes + chunk.byteLength > file.size) {
         await part.startOver();

@@ -361,3 +361,17 @@ export const IPC_IMPORT_METHODS = new Set<IpcMethod>([
   "undoImport",
   "getImportStatus"
 ]);
+
+/** Mokun's own engine and its models (`processors/local-model-processor.ts`). */
+export const IPC_LOCAL_MODEL_METHODS = new Set<IpcMethod>([
+  "getLocalLibrary",
+  "suggestLocalModel",
+  "searchLocalModels",
+  "getLocalModelVersions",
+  "downloadLocalModel",
+  "resumeLocalDownload",
+  "pauseLocalDownload",
+  "cancelLocalDownload",
+  "removeLocalModel",
+  "unloadLocalModel"
+]);

@@ -1024,6 +1024,7 @@ function createSnapshot(overrides: Partial<StateSnapshot>): StateSnapshot {
     skillsVersion: 1,
     availableModels: ["model-a"],
     providerCatalogStatus: [],
+    localEngine: null,
     connectedProviders: [],
     unavailableModels: [],
     modelChoices: [],

@@ -65,7 +65,7 @@ export function judge(
   };
 }
 
-/** What another version of the measured model needs: its weights grow with the file, the conversation stays. */
+/** What another version of the measured model needs: weights and table grow with the file, the conversation stays. */
 export function lineOfSibling(line: MemoryLine, measured: number, size: number): MemoryLine {
   const share = size / measured;
   const scaled = (need: MemoryNeed) => ({ ...need, modelMiB: Math.round(need.modelMiB * share) });
@@ -73,6 +73,7 @@ export function lineOfSibling(line: MemoryLine, measured: number, size: number):
     ...line,
     short: scaled(line.short),
     long: scaled(line.long),
+    tableMiB: Math.round(line.tableMiB * share),
     readMiB: Math.max(1, Math.round(line.readMiB * share))
   };
 }

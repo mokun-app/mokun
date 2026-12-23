@@ -38,6 +38,7 @@ import { handleInteractionAction } from "./processors/interaction-processor.js";
 import { handleLspAction } from "./processors/lsp-processor.js";
 import { handleMcpAction } from "./processors/mcp-processor.js";
 import { handleMemoryAction } from "./processors/memory-processor.js";
+import { localModelProcessor } from "./processors/local-model-processor.js";
 import { handleProviderAction } from "./processors/provider-processor.js";
 import { handleSessionAction } from "./processors/session-processor.js";
 import { handleDesignProjectAction } from "./processors/design-project-processor.js";
@@ -267,6 +268,7 @@ export function createIpcActionProcessors(context: IpcActionRouterContext): IpcA
       name: "provider",
       handle: (method, params) => handleProviderAction({ deps: context.deps }, method, params)
     },
+    localModelProcessor(context),
     {
       name: "backup",
       handle: (method, params) => handleBackupAction({ deps: context.deps }, method, params)

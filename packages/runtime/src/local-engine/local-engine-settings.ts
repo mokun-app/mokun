@@ -13,3 +13,6 @@ export interface LocalEngineSettings {
   /** Per model id. */
   models?: Record<string, LocalModelChoices>;
 }
+
+/** The wire id of Mokun's own engine among the providers. */
+export const LOCAL_ENGINE_PROVIDER_ID = "mokun";

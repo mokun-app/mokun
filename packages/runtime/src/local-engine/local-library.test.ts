@@ -1,0 +1,189 @@
+import { existsSync } from "node:fs";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+
+import { makeTempDir } from "@mokun/core/test-support";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { EngineClient } from "./engine-client.js";
+import type { EngineState } from "./engine-types.js";
+import { ggufBytes } from "./gguf-test-support.js";
+import { LocalEngine } from "./local-engine.js";
+import { LocalLibrary, type LocalLibraryDeps } from "./local-library.js";
+import type { MemoryLine } from "./memory-plan.js";
+import type { DownloadState, ModelDownload } from "./model-downloads.js";
+
+const REPO = "acme/Finch-4B-GGUF";
+const Q4 = `${REPO}:Q4_K_M`;
+const GB = 1024 ** 3;
+const HEADER = { "general.architecture": "llama", "llama.context_length": 131_072 };
+
+/** An engine host that does what it is told and says so. */
+class FakeClient {
+  current: EngineState = { phase: "off" };
+  list: DownloadState[] = [];
+  started: ModelDownload[] = [];
+  readonly unload = vi.fn(async () => undefined);
+  readonly watchDownloads = vi.fn(async () => undefined);
+  private tellState: (state: EngineState) => void = () => undefined;
+  private tellDownloads: (downloads: DownloadState[]) => void = () => undefined;
+  state = () => this.current;
+  downloads = () => this.list;
+  isConnected = () => false;
+  onState(listener: (state: EngineState) => void) {
+    this.tellState = listener;
+  }
+  onDownloads(listener: (downloads: DownloadState[]) => void) {
+    this.tellDownloads = listener;
+  }
+  async startDownload(_dir: string, download: ModelDownload) {
+    this.started.push(download);
+  }
+  setState(state: EngineState) {
+    this.current = state;
+    this.tellState(state);
+  }
+  setDownloads(downloads: DownloadState[]) {
+    this.list = downloads;
+    this.tellDownloads(downloads);
+  }
+}
+
+let dir: string;
+let client: FakeClient;
+const offer = vi.fn(async (_id: string) => undefined);
+const withdraw = vi.fn(async (_id: string) => undefined);
+const onChange = vi.fn();
+const LINE: MemoryLine = {
+  shortTokens: 4_096,
+  short: { modelMiB: 3_000, contextMiB: 100, computeMiB: 200 },
+  longTokens: 131_072,
+  long: { modelMiB: 3_000, contextMiB: 3_200, computeMiB: 200 },
+  tableMiB: 0,
+  readMiB: 3_000
+};
+
+const put = async (file: string, bytes: Uint8Array | string = ggufBytes(HEADER)) => {
+  const full = path.join(dir, REPO, file);
+  await mkdir(path.dirname(full), { recursive: true });
+  await writeFile(full, bytes);
+  return full;
+};
+
+const file = (name: string, size: number) => ({ path: name, size, sha256: "ab".repeat(32) });
+const repository = vi.fn(async () => ({
+  commit: "c0ffee",
+  gated: false,
+  files: [
+    file("Finch-4B-Q4_K_M.gguf", 3 * GB),
+    file("Finch-4B-Q8_0.gguf", 6 * GB),
+    file("mmproj-F16.gguf", GB)
+  ]
+}));
+
+function library(over: Partial<LocalLibraryDeps> = {}): LocalLibrary {
+  const memory = async () => ({ totalMiB: 16_384, budgetMiB: 12_000, devices: [] });
+  const engine = new LocalEngine({
+    client: client as unknown as EngineClient,
+    program: () => "/engine/llama-server",
+    memory: memory as never,
+    line: async () => LINE
+  });
+  return new LocalLibrary({
+    settings: () => ({ modelsDir: dir }),
+    offer,
+    withdraw,
+    onChange,
+    engine,
+    machine: memory as never,
+    hub: {
+      search: vi.fn(async () => []),
+      picks: vi.fn(async () => []),
+      repository: repository as never,
+      measure: vi.fn(async () => null)
+    },
+    ...over
+  });
+}
+
+const running = (id: string): DownloadState => ({ id, phase: "running", bytes: 1, totalBytes: 9 });
+
+beforeEach(async () => {
+  dir = await makeTempDir("local-library-");
+  client = new FakeClient();
+  vi.clearAllMocks();
+});
+
+describe("LocalLibrary", () => {
+  it("lists the installed models with what they need here", async () => {
+    await put("Finch-4B-Q4_K_M.gguf");
+    await put("mmproj-F16.gguf");
+    const view = await library().view();
+    expect(view).toMatchObject({
+      available: true,
+      computer: { totalMiB: 16_384, budgetMiB: 12_000 },
+      folder: { path: dir, chosen: true, connected: true },
+      models: [{ id: Q4, quant: "Q4_K_M", images: true, source: "own" }]
+    });
+    expect(view.folder.freeBytes).toBeGreaterThan(0);
+    expect(view.models[0]!.memory.modelMiB).toBeGreaterThan(0);
+  });
+
+  it("says so when the chosen folder's drive is not connected", async () => {
+    const gone = path.join(dir, "gone");
+    const { folder } = await library({ settings: () => ({ modelsDir: gone }) }).view();
+    expect(folder).toMatchObject({ path: gone, connected: false, freeBytes: 0 });
+  });
+
+  it("downloads a version with the file that lets it see, that one first", async () => {
+    expect(await library().download(REPO, "Q8_0")).toBe(`${REPO}:Q8_0`);
+    expect(client.started).toMatchObject([{ id: `${REPO}:Q8_0`, repo: REPO, commit: "c0ffee" }]);
+    expect(client.started[0]!.files.map((entry) => entry.path)).toEqual([
+      "mmproj-F16.gguf",
+      "Finch-4B-Q8_0.gguf"
+    ]);
+  });
+
+  it("refuses versions the repository does not have and gated repositories", async () => {
+    await expect(library().download(REPO, "Q2_K")).rejects.toMatchObject({ code: "not-found" });
+    repository.mockResolvedValueOnce({ commit: "c0ffee", gated: true, files: [] });
+    await expect(library().download(REPO, "Q8_0")).rejects.toMatchObject({ code: "gated" });
+    expect(client.started).toEqual([]);
+  });
+
+  it("offers a model that arrived, not one whose download was cancelled", async () => {
+    library();
+    const cancelled = `${REPO}:Q8_0`;
+    client.setDownloads([running(Q4), running(cancelled)]);
+    client.setDownloads([running(Q4)]);
+    await put("Finch-4B-Q4_K_M.gguf");
+    client.setDownloads([]);
+    await vi.waitFor(() => expect(offer).toHaveBeenCalled());
+    expect(offer.mock.calls).toEqual([[Q4]]);
+  });
+
+  it("tells about downloads, the loaded model and its memory", async () => {
+    await put("Finch-4B-Q4_K_M.gguf");
+    const shown = library();
+    expect(shown.status()).toEqual({ phase: "off", downloads: [] });
+    client.setDownloads([running(`${REPO}:Q8_0`)]);
+    expect(shown.status()!.downloads).toMatchObject([{ quant: "Q8_0", phase: "running" }]);
+    client.setState({ phase: "ready", model: Q4 });
+    await vi.waitFor(() => expect(shown.status()!.usedMiB).toBeGreaterThan(0));
+    expect(shown.status()).toMatchObject({ phase: "ready", model: Q4 });
+    expect(shown.status()).toBe(shown.status());
+  });
+
+  it("deletes a model but keeps the side file another version needs", async () => {
+    const q4 = await put("Finch-4B-Q4_K_M.gguf");
+    const q8 = await put("Finch-4B-Q8_0.gguf");
+    const eyes = await put("mmproj-F16.gguf");
+    const shown = library();
+    await shown.remove(Q4);
+    expect([q4, q8, eyes].map((entry) => existsSync(entry))).toEqual([false, true, true]);
+    expect(withdraw).toHaveBeenCalledWith(Q4);
+    await shown.remove(`${REPO}:Q8_0`);
+    expect(existsSync(path.join(dir, "acme"))).toBe(false);
+    expect(existsSync(dir)).toBe(true);
+  });
+});

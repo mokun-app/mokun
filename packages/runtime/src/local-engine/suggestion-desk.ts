@@ -68,6 +68,11 @@ export class SuggestionDesk {
     };
   }
 
+  /** What this computer gives a model. */
+  machine(): Promise<Machine> {
+    return this.deps.machine();
+  }
+
   /** What is known now; looks for a suggestion when there is none or it is old. */
   current(): SuggestionState {
     if (!this.looking && (!this.state || this.deps.now() > this.keptUntil)) {

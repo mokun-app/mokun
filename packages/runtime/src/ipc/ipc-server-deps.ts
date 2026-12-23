@@ -1,3 +1,4 @@
+import type { LocalLibrary } from "../local-engine/local-library.js";
 import type { SpeechHost } from "../speech/speech-host.js";
 import type { AgentsHost } from "./protocol/agents.js";
 import type { ChatgptPlanSession } from "../provider/chatgpt-plan/chatgpt-plan-session.js";
@@ -60,6 +61,8 @@ export interface IpcServerDeps
     IpcExtensionDeps {
   /** Read-aloud streams and the conversations' talk sessions (`speech/speech-host.ts`). */
   speech?: SpeechHost;
+  /** Mokun's own engine and its models. */
+  localLibrary?: LocalLibrary;
   docsyncController: DocSyncController;
   selectionStore: ModelSelectionStore;
   gateway: ProviderGateway | OpenAICompatibleGateway;

@@ -337,6 +337,7 @@ describe("applyStreamEvent", () => {
         }
       ],
       connectedProviders: [],
+      localEngine: { phase: "off", downloads: [] },
       toolDiagnostics: { mcpConnectedServerNames: ["notes"] }
     };
     const scalars = new Set<string>(PATCHABLE_SCALAR_KEYS);

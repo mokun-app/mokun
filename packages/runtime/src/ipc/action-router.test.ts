@@ -106,6 +106,7 @@ describe("IPC action router", () => {
       "memory",
       "settings",
       "provider",
+      "local-model",
       "backup",
       "lsp",
       "workspaceInspector",

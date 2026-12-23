@@ -30,7 +30,13 @@ const SCHEMA_VERSION = 1;
 const RESERVE_BYTES = 2 * 1024 ** 3;
 /** Progress is told this often.
  * @provenance design */
-const TELL_MS = 250;
+const TELL_MS = 500;
+/** The remaining time is told from the speed over this long, so one stall does not make it jump.
+ * @provenance design */
+const PACE_MS = 20_000;
+/** Before that it would be a guess.
+ * @provenance design */
+const LEAST_PACE_MS = 3_000;
 
 export interface ModelDownload {
   /** The model's id once it is here. */
@@ -48,15 +54,36 @@ export interface DownloadState {
   phase: DownloadPhase;
   bytes: number;
   totalBytes: number;
+  /** While it runs, once its speed is known. */
+  secondsLeft?: number;
   failure?: DownloadFailureCode;
   /** With `disk-full`: what is missing on the drive. */
   missingBytes?: number;
+}
+
+interface PacePoint {
+  at: number;
+  bytes: number;
+}
+
+/** Seconds until all has arrived at the speed of the given points; undefined while they say too little. */
+export function remainingSeconds(
+  pace: readonly PacePoint[],
+  totalBytes: number
+): number | undefined {
+  const [first, last] = [pace[0], pace.at(-1)];
+  if (!first || !last || last.at - first.at < LEAST_PACE_MS) return undefined;
+  const arrived = last.bytes - first.bytes;
+  if (arrived <= 0) return undefined;
+  return Math.round(((totalBytes - last.bytes) * (last.at - first.at)) / arrived / 1000);
 }
 
 interface Entry {
   download: ModelDownload;
   state: DownloadState;
   stop?: AbortController;
+  /** When how much had arrived, over the last `PACE_MS`. */
+  pace?: PacePoint[];
 }
 
 interface FolderNotes {
@@ -109,6 +136,19 @@ async function freeBytes(dir: string): Promise<number> {
   return bavail * bsize;
 }
 
+const notesFileOf = (dir: string) => path.join(dir, ".mokun.json");
+
+function readNotes(dir: string): FolderNotes {
+  const outcome = readVersionedStoreOutcomeSync<FolderNotes>(notesFileOf(dir), {
+    schemaVersion: SCHEMA_VERSION,
+    validate: isFolderNotes
+  });
+  return outcome.state === "ok" ? outcome.data : { downloads: [], hashes: {} };
+}
+
+/** Whether the folder has downloads that run or can be continued. */
+export const hasDownloads = (dir: string): boolean => readNotes(dir).downloads.length > 0;
+
 export class ModelDownloads {
   private readonly entries = new Map<string, Entry>();
   private notes: FolderNotes;
@@ -120,16 +160,8 @@ export class ModelDownloads {
     private readonly onChange: (states: DownloadState[]) => void,
     private readonly options: ModelDownloadsOptions = {}
   ) {
-    const outcome = readVersionedStoreOutcomeSync<FolderNotes>(this.notesFile, {
-      schemaVersion: SCHEMA_VERSION,
-      validate: isFolderNotes
-    });
-    this.notes = outcome.state === "ok" ? outcome.data : { downloads: [], hashes: {} };
+    this.notes = readNotes(dir);
     for (const download of this.notes.downloads) this.add(download, "paused");
-  }
-
-  private get notesFile(): string {
-    return path.join(this.dir, ".mokun.json");
   }
 
   states(): DownloadState[] {
@@ -144,6 +176,12 @@ export class ModelDownloads {
     this.add(known?.download ?? download, "waiting", known?.state.bytes);
     this.changed();
     this.next();
+  }
+
+  /** Continues one that was paused or failed. */
+  resume(id: string): void {
+    const known = this.entries.get(id);
+    if (known) this.start(known.download);
   }
 
   pause(id: string): void {
@@ -184,7 +222,8 @@ export class ModelDownloads {
   }
 
   private set(entry: Entry, change: Partial<DownloadState>): void {
-    entry.state = { ...entry.state, ...change };
+    const { secondsLeft: _past, ...state } = entry.state;
+    entry.state = { ...state, ...change };
     this.onChange(this.states());
   }
 
@@ -196,7 +235,7 @@ export class ModelDownloads {
 
   private write(): void {
     try {
-      writeVersionedStoreSync(this.notesFile, SCHEMA_VERSION, this.notes, {
+      writeVersionedStoreSync(notesFileOf(this.dir), SCHEMA_VERSION, this.notes, {
         validate: isFolderNotes
       });
     } catch (error) {
@@ -217,6 +256,7 @@ export class ModelDownloads {
   private async run(entry: Entry): Promise<void> {
     const stop = new AbortController();
     entry.stop = stop;
+    entry.pace = [];
     this.set(entry, { phase: "running" });
     try {
       await this.fetchAll(entry, stop.signal);
@@ -272,6 +312,11 @@ export class ModelDownloads {
     const now = Date.now();
     if (now - this.lastTold < TELL_MS && bytes < entry.state.totalBytes) return;
     this.lastTold = now;
+    entry.pace = [...(entry.pace ?? []), { at: now, bytes }].filter(
+      ({ at }) => now - at <= PACE_MS
+    );
+    const secondsLeft = remainingSeconds(entry.pace, entry.state.totalBytes);
+    if (secondsLeft !== undefined) entry.state = { ...entry.state, secondsLeft };
     this.onChange(this.states());
   }
 
