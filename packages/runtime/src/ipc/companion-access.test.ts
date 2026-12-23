@@ -287,6 +287,12 @@ describe("IpcServer behind the companion door", () => {
     return { access, server, port, events };
   }
 
+  /** TLS options that accept this server's own certificate; it names no host to check. */
+  const trustOnly = (access: CompanionAccess) => ({
+    ca: access.tls.cert,
+    checkServerIdentity: () => undefined
+  });
+
   /** What the phone does: trust exactly the pinned certificate, nothing else. */
   function call(
     port: number,
@@ -371,7 +377,7 @@ describe("IpcServer behind the companion door", () => {
     const device = await pair(port, access);
     const closed = new Promise<number>((resolve) => {
       const ws = new WebSocket(`wss://127.0.0.1:${port}/`, {
-        rejectUnauthorized: false,
+        ...trustOnly(access),
         headers: { "X-Mokun-Token": device.token }
       });
       ws.on("open", () => {
@@ -542,7 +548,7 @@ describe("IpcServer behind the companion door", () => {
 
     const closed = new Promise<number>((resolve) => {
       const ws = new WebSocket(`wss://127.0.0.1:${port}/`, {
-        rejectUnauthorized: false,
+        ...trustOnly(access),
         headers: { "X-Mokun-Token": mine.token }
       });
       ws.on("open", () => void act(mine.token, { id: other.deviceId, deviceId: other.deviceId }));

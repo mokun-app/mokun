@@ -144,7 +144,7 @@ export default {
     const code = headline(stage, ["Code from", "*your phone.*"], { size: 138, y: 290 });
     const phone = handset(stage, C.ink);
     place(phone.view);
-    const bubble = said(phone.view, ASK.replace("\n", "<br>"));
+    const bubble = said(phone.view, ASK.replaceAll("\n", "<br>"));
     const steps = STEPS.map(([text], i) =>
       el(
         phone.view,
@@ -248,7 +248,7 @@ export default {
     const passing = trainWindow(later, { x: 40, y: 1080, w: 1000, h: 600 });
     const back = handset(stage, C.ink);
     place(back.view);
-    said(back.view, ASK.replace("\n", "<br>"));
+    said(back.view, ASK.replaceAll("\n", "<br>"));
     const done = answer(
       back.view,
       276,

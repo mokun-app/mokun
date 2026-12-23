@@ -90,7 +90,7 @@ export default {
     const askIt = headline(stage, ["Ask from", "*your phone.*"], lines);
     const asksFirst = headline(stage, ["It asks", "*first.*"], lines);
     const phone = handset(stage, C.apricot);
-    const bubble = said(phone.view, ASK.replace("\n", "<br>"));
+    const bubble = said(phone.view, ASK.replaceAll("\n", "<br>"));
     const looking = step(
       phone.view,
       `<b style="color:${C.apricot}">●</b>`,
@@ -180,7 +180,7 @@ export default {
     const g3 = ground(stage, "paper");
     const never = headline(stage, ["The cat never", "*noticed.*"], lines);
     const back = handset(stage, C.apricot);
-    said(back.view, ASK.replace("\n", "<br>"));
+    said(back.view, ASK.replaceAll("\n", "<br>"));
     step(back.view, "✓", "Worked 48s");
     const done = answer(
       back.view,

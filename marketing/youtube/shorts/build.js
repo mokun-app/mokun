@@ -129,7 +129,7 @@ export default {
           color: [C.apricot, C.cream, C.coral][i % 3],
           whiteSpace: "nowrap"
         },
-        RAIN[i % RAIN.length].replace("<", "&lt;")
+        RAIN[i % RAIN.length].replaceAll("<", "&lt;")
       );
       return { node, x: 20 + rnd() * 940, y: rnd(), turn: (rnd() - 0.5) * 50 };
     });
