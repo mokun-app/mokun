@@ -67,10 +67,16 @@ export function otherAppsRoots(
   return roots.filter((root) => existsSync(root.dir));
 }
 
-/** Mokun's own folder first: a model that is in both counts as Mokun's. */
+/**
+ * Mokun's own folders first: a model that is in both counts as Mokun's. What
+ * is in the standard folder stays usable after another one was chosen.
+ */
 export function modelRoots(settings: LocalEngineSettings = {}, home = os.homedir()): ModelRoot[] {
-  const own: ModelRoot = { kind: "own", dir: ownModelsDir(settings, home) };
-  return [own, ...(settings.useOtherAppsModels ? otherAppsRoots(home) : [])];
+  const own = new Set([ownModelsDir(settings, home), ownModelsDir({}, home)]);
+  return [
+    ...[...own].map((dir): ModelRoot => ({ kind: "own", dir })),
+    ...(settings.useOtherAppsModels ? otherAppsRoots(home) : [])
+  ];
 }
 
 /** Entries of a folder; none when it is not there (a drive that is not connected). */

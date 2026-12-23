@@ -11,6 +11,7 @@ import { ggufBytes } from "./gguf-test-support.js";
 import { LocalEngine } from "./local-engine.js";
 import { LocalLibrary, type LocalLibraryDeps } from "./local-library.js";
 import type { MemoryLine } from "./memory-plan.js";
+import { installedModels } from "./model-store.js";
 import type { DownloadState, ModelDownload } from "./model-downloads.js";
 
 const REPO = "acme/Finch-4B-GGUF";
@@ -87,6 +88,7 @@ function library(over: Partial<LocalLibraryDeps> = {}): LocalLibrary {
     client: client as unknown as EngineClient,
     program: () => "/engine/llama-server",
     memory: memory as never,
+    models: (_settings, repo) => installedModels([{ kind: "own", dir }], repo),
     line: async () => LINE
   });
   return new LocalLibrary({
@@ -141,6 +143,14 @@ describe("LocalLibrary", () => {
     expect(client.started[0]!.files.map((entry) => entry.path)).toEqual([
       "mmproj-F16.gguf",
       "Finch-4B-Q8_0.gguf"
+    ]);
+  });
+
+  it("marks the versions that differ noticeably", async () => {
+    const { versions } = await library().repository(REPO, { measure: false });
+    expect(versions.map(({ version, main }) => [version, main])).toEqual([
+      ["Q4_K_M", true],
+      ["Q8_0", true]
     ]);
   });
 

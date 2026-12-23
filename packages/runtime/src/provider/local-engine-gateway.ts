@@ -5,7 +5,10 @@
  */
 
 import { probeTemplateReasoning } from "../models/template-reasoning-probe.js";
-import { parseLlamaCppServingProps } from "../models/serving-model-discovery.js";
+import {
+  parseLlamaCppServingProps,
+  type ServingEvidence
+} from "../models/serving-model-discovery.js";
 import {
   describeEndpointModelsBy,
   getServingModelDescriptor,
@@ -29,6 +32,7 @@ import {
   type LocalEngineSettings
 } from "../local-engine/local-engine-settings.js";
 import type { LocalEngine } from "../local-engine/local-engine.js";
+import { modelTitle } from "../local-engine/model-title.js";
 
 export class LocalEngineGateway implements ProviderGateway {
   private inner: OpenAICompatibleGateway;
@@ -91,7 +95,15 @@ export class LocalEngineGateway implements ProviderGateway {
       },
       model.id
     );
-    if (descriptor) recordServingModelDescriptor(this.innerUrl, descriptor);
+    if (descriptor) {
+      const displayName: ServingEvidence<string> = {
+        status: "reported",
+        source: descriptor.source,
+        confidence: "high",
+        value: modelTitle(model.repo)
+      };
+      recordServingModelDescriptor(this.innerUrl, { ...descriptor, displayName });
+    }
     const reasoning = chatTemplate ? probeTemplateReasoning(chatTemplate, {}) : undefined;
     if (reasoning) recordServedReasoningCapability(this.innerUrl, model.id, reasoning);
   }

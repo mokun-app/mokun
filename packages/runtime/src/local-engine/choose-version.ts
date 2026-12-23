@@ -42,6 +42,27 @@ export function sensibleVersions(versions: readonly GgufVersion[]): GgufVersion[
     .sort((a, b) => b.size - a.size);
 }
 
+/** Steps of exactness a person can tell apart, in bits per weight.
+ * @provenance design */
+const MAIN_BITS: ReadonlySet<number> = new Set([4, 5, 6, 8]);
+
+/** One version per step: the preferred one on its own step, else the largest; all when none is on a step. */
+export function mainVersions(
+  versions: readonly GgufVersion[],
+  preferred?: GgufVersion
+): Set<GgufVersion> {
+  const byStep = new Map<number, GgufVersion>();
+  for (const version of versions) {
+    if (!version.bits || !MAIN_BITS.has(version.bits)) continue;
+    const kept = byStep.get(version.bits);
+    if (kept && kept === preferred) continue;
+    if (!kept || version === preferred || version.size > kept.size) {
+      byStep.set(version.bits, version);
+    }
+  }
+  return new Set(byStep.size > 0 ? byStep.values() : versions);
+}
+
 /** Whether tokens come fast when each reads that many bytes. */
 export function quickEnough(readBytes: number, { memorySpeed }: Machine): boolean {
   return !memorySpeed || memorySpeed / readBytes >= QUICK_TOKENS_PER_SECOND;

@@ -14,6 +14,7 @@ import {
   chooseVersion,
   judge,
   lineOfSibling,
+  mainVersions,
   sensibleVersions,
   type Judgement
 } from "./choose-version.js";
@@ -204,9 +205,15 @@ export class LocalLibrary {
       version: version.label,
       ...(version.quant ? { quant: version.quant } : {}),
       ...(version.bits ? { bits: version.bits } : {}),
+      main: false,
       downloadBytes: version.size + projectorBytes,
       installed: installed.some(({ id }) => id === localModelId(repo, version.label))
     }));
+    const markMain = (preferred?: GgufVersion) => {
+      const main = mainVersions(versions, preferred);
+      for (const [index, version] of versions.entries()) rows[index]!.main = main.has(version);
+    };
+    markMain();
     const view: LocalRepositoryView = {
       repo,
       name: modelTitle(repo),
@@ -229,8 +236,9 @@ export class LocalLibrary {
         contextTokens: judgement.plan.contextTokens
       } satisfies Partial<LocalVersionRow>);
     }
-    const choice = chooseVersion(versions, (version) => judged.get(version)!);
-    return { ...view, trainedTokens, ...(choice ? { recommended: choice.version.label } : {}) };
+    const choice = chooseVersion(versions, (version) => judged.get(version)!)?.version;
+    markMain(choice);
+    return { ...view, trainedTokens, ...(choice ? { recommended: choice.label } : {}) };
   }
 
   /** Fetches a version with what belongs to it. The files are looked up here, never taken from a client. */
@@ -273,8 +281,8 @@ export class LocalLibrary {
     const model = versions.find((candidate) => candidate.id === id);
     if (!model) return;
     if (this.engine.client.state().model === id) await this.engine.client.unload();
-    const siblings = versions.filter((other) => other !== model && other.root === model.root);
-    await removeModel(model, siblings, path.resolve(ownModelsDir(settings)));
+    const siblings = versions.filter((other) => other !== model && other.dir === model.dir);
+    await removeModel(model, siblings);
     await this.deps.withdraw(id);
     this.changed();
   }
@@ -324,6 +332,7 @@ export class LocalLibrary {
       id: model.id,
       name: modelTitle(model.repo),
       ...(model.version.quant ? { quant: model.version.quant } : {}),
+      ...(model.version.bits ? { bits: model.version.bits } : {}),
       sizeBytes: model.version.size + (model.projector?.size ?? 0),
       images: model.projector !== undefined,
       source: model.root,

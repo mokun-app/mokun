@@ -5,7 +5,7 @@ import { makeTempDir } from "@mokun/core/test-support";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { ggufBytes } from "./gguf-test-support.js";
-import { modelRoots, otherAppsRoots, type ModelRoot } from "./model-roots.js";
+import { modelRoots, ownModelsDir, otherAppsRoots, type ModelRoot } from "./model-roots.js";
 import { installedModels } from "./model-store.js";
 
 const MODEL = ggufBytes({
@@ -93,7 +93,14 @@ describe("model folders", () => {
 
   it("uses only Mokun's own folder unless the user says otherwise", async () => {
     await mkdir(path.join(home, ".lmstudio", "models"), { recursive: true });
-    expect(modelRoots({ modelsDir: "/chosen" }, home)).toEqual([{ kind: "own", dir: "/chosen" }]);
+    expect(modelRoots({}, home)).toEqual([{ kind: "own", dir: ownModelsDir({}, home) }]);
     expect(modelRoots({ useOtherAppsModels: true }, home)).toHaveLength(2);
+  });
+
+  it("still lists what is in the standard folder after another one was chosen", () => {
+    expect(modelRoots({ modelsDir: "/chosen" }, home)).toEqual([
+      { kind: "own", dir: "/chosen" },
+      { kind: "own", dir: ownModelsDir({}, home) }
+    ]);
   });
 });

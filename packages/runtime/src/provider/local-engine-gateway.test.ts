@@ -70,7 +70,9 @@ describe("LocalEngineGateway", () => {
   it("lists what is installed without starting or measuring anything", async () => {
     const gateway = new LocalEngineGateway(engine(), undefined, () => inner());
     expect(await gateway.listModels()).toEqual([{ id: ID, ownedBy: "mokun" }]);
-    expect(getServingModelDescriptor(BASE, ID)?.capabilities.vision.value).toBe(true);
+    const descriptor = getServingModelDescriptor(BASE, ID);
+    expect(descriptor?.capabilities.vision.value).toBe(true);
+    expect(descriptor?.displayName.value).toBe("Finch 4B");
     expect(acquire).not.toHaveBeenCalled();
     expect(line).not.toHaveBeenCalled();
   });

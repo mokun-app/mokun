@@ -23,6 +23,7 @@ export interface LocalModelRow {
   id: string;
   name: string;
   quant?: string;
+  bits?: number;
   sizeBytes: number;
   images: boolean;
   source: ModelRootKind;
@@ -126,6 +127,8 @@ export interface LocalVersionRow {
   version: string;
   quant?: string;
   bits?: number;
+  /** One of the few that differ noticeably; the others are finer steps between them. */
+  main: boolean;
   downloadBytes: number;
   installed: boolean;
   /** Absent until measured. */
