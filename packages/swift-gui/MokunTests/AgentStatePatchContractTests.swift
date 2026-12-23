@@ -193,7 +193,8 @@ final class AgentStatePatchContractTests: XCTestCase {
         let status: [String: Any] = [
             "phase": "ready", "model": "acme/Finch-4B-GGUF:Q4_K_M", "usedMiB": 5_120,
             "downloads": [[
-                "id": "acme/Finch-9B-GGUF:Q6_K", "name": "Finch 9B", "quant": "Q6_K", "phase": "failed",
+                "id": "acme/Finch-9B-GGUF:Q6_K", "name": "Finch 9B", "maker": "acme", "quant": "Q6_K",
+                "phase": "failed",
                 "bytes": 25, "totalBytes": 100, "failure": "disk-full", "missingBytes": 75
             ]],
             "suggestions": ["phase": "a phase of a newer runtime"]
