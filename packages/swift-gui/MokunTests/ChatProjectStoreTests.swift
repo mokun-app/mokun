@@ -618,4 +618,14 @@ final class ChatRuntimePoolTests: XCTestCase {
         manager.noteServedChatProject(URL(fileURLWithPath: "/tmp/elsewhere"))
         XCTAssertNil(manager.currentWorkspace, "nothing to retarget without a pooled chat runtime")
     }
+
+    func testGoingBackWhileASwitchIsUnderWaySwitchesBack() {
+        let first = URL(fileURLWithPath: "/tmp/project-a", isDirectory: true)
+        let second = URL(fileURLWithPath: "/tmp/project-b", isDirectory: true)
+        // The client still shows the first project, the runtime was already asked for the second.
+        XCTAssertTrue(ModeSwitchCoordinator.needsChatSwitch(to: first, serving: true, requested: second))
+        XCTAssertFalse(ModeSwitchCoordinator.needsChatSwitch(to: first, serving: true, requested: nil))
+        XCTAssertFalse(ModeSwitchCoordinator.needsChatSwitch(to: first, serving: true, requested: first))
+        XCTAssertTrue(ModeSwitchCoordinator.needsChatSwitch(to: second, serving: false, requested: second))
+    }
 }

@@ -5,6 +5,16 @@ enum ModeSwitchCoordinator {
     /// Latest-wins token of the chat project switch: an `openChatProject` reply
     /// that finds a newer switch under way must not apply its result.
     @MainActor private static var chatSwitchToken = 0
+    /// The project of the `openChatProject` still under way. The runtime moves its focus there before
+    /// the client hears of it, so `currentWorkspace` alone does not say what it serves.
+    @MainActor private static var requestedChatProject: URL?
+
+    /// Whether showing `url` still takes a switch: nothing serves it, or another project was asked for since.
+    nonisolated static func needsChatSwitch(to url: URL, serving: Bool, requested: URL?) -> Bool {
+        guard serving else { return true }
+        guard let requested else { return false }
+        return !RuntimeManager.sameFolder(requested, url)
+    }
 
     /// `codeWorkspace`: the code folder to open (the Design tab's "Continue in
     /// Code" target) instead of the last one; a code runtime already serving it stays.
@@ -368,13 +378,17 @@ enum ModeSwitchCoordinator {
         chatSwitchToken += 1
         let token = chatSwitchToken
 
-        guard !runtimeManager.isServingOrAttaching(url) else {
+        guard needsChatSwitch(
+            to: url, serving: runtimeManager.isServingOrAttaching(url), requested: requestedChatProject
+        ) else {
             onComplete?()
             return
         }
+        requestedChatProject = nil
 
         let project = chatProjects.projects.first { RuntimeManager.sameFolder($0.rootURL, url) }
         if runtimeManager.servesChatProjects, let project, let api = chatProjects.runtimeAPI {
+            requestedChatProject = url
             Task {
                 do {
                     let sessionId = try await api.openChatProject(
@@ -382,10 +396,12 @@ enum ModeSwitchCoordinator {
                         sessionId: nil
                     )
                     guard token == chatSwitchToken else { onComplete?(); return }
+                    requestedChatProject = nil
                     runtimeManager.noteServedChatProject(url)
                     appState.selectedSessionId = sessionId
                 } catch {
                     guard token == chatSwitchToken else { onComplete?(); return }
+                    requestedChatProject = nil
                     NSLog("[ModeSwitch] openChatProject failed, relaunching: %@", String(describing: error))
                     if stopCurrentRuntime { runtimeManager.stopForModeSwitch() }
                     await runtimeManager.launch(workspace: url, mode: .chat)
