@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   configuredModelEndpointUrls,
   createGateway,
-  getProviderConnectionInfo
+  getProviderConnectionInfo,
+  providerApiKeyOf
 } from "./provider-factory.js";
+import { PROVIDER_REGISTRY } from "./provider-types.js";
 import { AnthropicGateway } from "./anthropic-gateway.js";
 import { GeminiGateway } from "./gemini-gateway.js";
 import { OpenAICompatibleGateway } from "./openai-compatible-gateway.js";
@@ -160,6 +162,79 @@ describe("createGateway global provider key", () => {
     );
 
     expect((gateway as any).config.apiKey).toBe("");
+  });
+});
+
+describe("custom servers", () => {
+  const twoServers = (partial: Partial<AppSettings> = {}) =>
+    settings({
+      customProviderBaseUrl: "http://first.example.test/v1",
+      customProviderApiKey: "sk-test-first",
+      providerApiKey: "sk-test-global",
+      customProviders: [
+        {
+          id: "default",
+          name: "First",
+          baseUrl: "http://first.example.test/v1",
+          apiKey: "sk-test-first"
+        },
+        { id: "second", name: "Second", baseUrl: "http://second.example.test/v1" },
+        { id: "blank", name: "Blank", baseUrl: "", apiKey: "sk-test-blank" }
+      ],
+      ...partial
+    });
+  const gatewayOf = (value: AppSettings, provider: string) =>
+    createGateway({ ...value, provider }) as OpenAICompatibleGateway;
+
+  it("sends a second server without a key no key at all", () => {
+    const gateway = gatewayOf(twoServers(), "custom:second");
+
+    expect(gateway.getEndpointUrl()).toBe("http://second.example.test/v1");
+    expect(gateway.getProbeHeaders()).not.toHaveProperty("authorization");
+    expect(providerApiKeyOf(twoServers(), "custom:second")).toBe("");
+  });
+
+  it("never sends a server's own key to the first server's address", () => {
+    expect(gatewayOf(twoServers(), "custom:blank").getEndpointUrl()).toBe("");
+  });
+
+  it("gives a slot that no longer exists neither address nor key", () => {
+    const gateway = gatewayOf(twoServers(), "custom:gone");
+
+    expect(gateway.getEndpointUrl()).toBe("");
+    expect(gateway.getProbeHeaders()).not.toHaveProperty("authorization");
+  });
+
+  it("completes an empty first slot from the single-server fields and names its key", () => {
+    const single = settings({
+      providerUrl: "http://first.example.test/v1",
+      providerApiKey: "sk-test-global",
+      customProviders: [{ id: "default", name: "Custom", baseUrl: "" }]
+    });
+    const gateway = gatewayOf(single, "custom");
+
+    expect(gateway.getEndpointUrl()).toBe("http://first.example.test/v1");
+    expect(gateway.getProbeHeaders()).toHaveProperty("authorization", "Bearer sk-test-global");
+    expect(providerApiKeyOf(single, "custom")).toBe("sk-test-global");
+  });
+
+  const providers = [
+    ...Object.entries(PROVIDER_REGISTRY)
+      // Signed-in and own-engine providers hold no settings key.
+      .filter(([, meta]) => !meta.signIn && !meta.ownEngine)
+      .map(([id]) => id),
+    "custom:second",
+    "custom:blank",
+    "custom:gone"
+  ];
+
+  it.each(providers)("gives %s no key that providerApiKeyOf does not name", (provider) => {
+    const value = twoServers({ azureEndpoint: "https://my-res.openai.azure.com" });
+    const gateway = createGateway({ ...value, provider }) as unknown as {
+      config: { apiKey: string };
+    };
+
+    expect(gateway.config.apiKey).toBe(providerApiKeyOf(value, provider));
   });
 });
 

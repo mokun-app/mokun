@@ -38,6 +38,7 @@ import type { AppSettings } from "../agent/theme.js";
 import {
   customProviderWireId,
   isCustomProviderId,
+  LEGACY_CUSTOM_SLOT_ID,
   listCustomProviderSlots,
   resolveCustomSlot
 } from "../utils/global-provider-settings.js";
@@ -220,14 +221,26 @@ function settingsEndpoint(settings: AppSettings, provider: ProviderType): Provid
         apiKey: keyedApiKey(settings, provider)
       };
     case "custom":
-    default: {
-      const slot = resolveCustomSlot(settings, settings.provider ?? "custom");
-      return {
-        baseUrl: slot?.baseUrl || settings.customProviderBaseUrl || settings.providerUrl || "",
-        apiKey: slot?.apiKey || settings.customProviderApiKey || settings.providerApiKey || ""
-      };
-    }
+    default:
+      return customEndpoint(settings, settings.provider ?? "custom");
   }
+}
+
+/**
+ * A custom server's own address and key. Only the `default` slot is completed
+ * from the single-server settings fields: they describe that one server, so on
+ * any other slot they would send its key to a stranger.
+ */
+function customEndpoint(settings: AppSettings, provider: string): ProviderEndpoint {
+  const slot = resolveCustomSlot(settings, provider);
+  if (!slot) return { baseUrl: "", apiKey: "" };
+  if (slot.id !== LEGACY_CUSTOM_SLOT_ID) {
+    return { baseUrl: slot.baseUrl, apiKey: slot.apiKey ?? "" };
+  }
+  return {
+    baseUrl: slot.baseUrl || settings.customProviderBaseUrl || settings.providerUrl || "",
+    apiKey: slot.apiKey || settings.customProviderApiKey || settings.providerApiKey || ""
+  };
 }
 
 /**
@@ -304,7 +317,7 @@ function buildGateway(settings: AppSettings): ProviderGateway {
  * (the legacy card with its mirror fields), never with another provider's.
  */
 export function providerApiKeyOf(settings: AppSettings, provider: string): string {
-  if (isCustomProviderId(provider)) return resolveCustomSlot(settings, provider)?.apiKey ?? "";
+  if (isCustomProviderId(provider)) return customEndpoint(settings, provider).apiKey.trim();
   if (!Object.prototype.hasOwnProperty.call(PROVIDER_REGISTRY, provider)) return "";
   return settingsEndpoint(settings, provider as ProviderType).apiKey.trim();
 }
