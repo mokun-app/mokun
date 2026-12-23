@@ -27,7 +27,11 @@ export class RunSlots {
         signal.addEventListener("abort", wake, { once: true });
       });
     }
-    if (signal.aborted) return false;
+    if (signal.aborted) {
+      // Cancelled after `release` woke this run: the free slot goes to the next one.
+      if (this.active < limit) this.waiters.shift()?.();
+      return false;
+    }
     this.active += 1;
     return true;
   }
