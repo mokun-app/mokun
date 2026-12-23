@@ -77,6 +77,12 @@ struct ChatShellView: View {
             shell.sheet = nil
             go(.draft(DraftChat()))
         }
+        // Staying in the incognito chat, by Cancel or by dismissing the question, refuses what was shared.
+        .onChange(of: shell.pendingLeave) { old, new in
+            guard ChatShellPolicy.declinedLeaving(pending: old, new: new, current: shell.target) else { return }
+            api.pendingShare?.discard()
+            api.pendingShare = nil
+        }
         .onChange(of: api.sessions) { old, new in
             if case .chat(let open) = shell.target, ChatShellPolicy.chatLeftList(id: open.id, old: old, new: new) {
                 shell.show(.draft(DraftChat()))

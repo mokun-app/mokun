@@ -14,4 +14,9 @@ struct PendingShare: Equatable {
     }
 
     var files: [URL] { batchFolder.map { SharedFileHandover.files(in: $0) } ?? [] }
+
+    /// Removes the batch's files without attaching them.
+    func discard() {
+        if let batchFolder { try? FileManager.default.removeItem(at: batchFolder) }
+    }
 }

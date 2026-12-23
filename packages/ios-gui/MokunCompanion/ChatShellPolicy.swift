@@ -171,6 +171,12 @@ enum ChatShellPolicy {
         return now.isArchived
     }
 
+    /// The question about leaving closed and the screen is not where it asked to go: the person stayed.
+    static func declinedLeaving(pending: ChatTarget?, new: ChatTarget?, current: ChatTarget) -> Bool {
+        guard let pending, new == nil else { return false }
+        return current != pending
+    }
+
     /// Switching away from an incognito chat deletes it, so it asks first; staying on it asks nothing.
     static func asksBeforeLeaving(current: ChatTarget, next: ChatTarget, currentIsIncognito: Bool) -> Bool {
         currentIsIncognito && current != next

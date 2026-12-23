@@ -99,6 +99,26 @@ final class CompanionChatShellTests: XCTestCase {
         XCTAssertFalse(ChatShellPolicy.asksBeforeLeaving(current: chat, next: chat, currentIsIncognito: true))
     }
 
+    func testStayingIsToldApartFromLeaving() throws {
+        let chat = ChatTarget.chat(try XCTUnwrap(rows(#"[{"id":"a"}]"#).first))
+        let next = ChatTarget.draft(DraftChat())
+        XCTAssertTrue(ChatShellPolicy.declinedLeaving(pending: next, new: nil, current: chat))
+        XCTAssertFalse(ChatShellPolicy.declinedLeaving(pending: next, new: nil, current: next))
+        XCTAssertFalse(ChatShellPolicy.declinedLeaving(pending: nil, new: next, current: chat))
+    }
+
+    func testDiscardingAShareRemovesItsBatchFolder() throws {
+        let inbox = FileManager.default.temporaryDirectory.appendingPathComponent("share-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: inbox) }
+        var share = PendingShare(text: "see attached", inbox: nil)
+        let batch = inbox.appendingPathComponent("batch")
+        try FileManager.default.createDirectory(at: batch, withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: batch.appendingPathComponent("note.txt"))
+        share.batchFolder = batch
+        share.discard()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: batch.path))
+    }
+
     // MARK: - Drawer gestures
 
     func testTheDrawerCoversMostOfTheScreen() {
