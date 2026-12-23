@@ -218,12 +218,14 @@ export function isMemorySummary(entry: MemoryEntry): boolean {
   return entry.topic.endsWith("-summary") || entry.tags.includes("compacted");
 }
 
-/** The line under a closed row's title: only what sets this memory apart, null for an ordinary one. */
+/**
+ * The line under a closed row's title: only what sets this memory apart, null for an ordinary one. What
+ * Mokun picks up by itself is saved at medium confidence, so that level is ordinary too.
+ */
 export function memoryRowNote(entry: MemoryEntry): string | null {
   if (isMemorySummary(entry)) return uiText("memory.row.summary");
-  if (entry.confidence === undefined) return null;
-  const level = confidenceOf(entry.confidence);
-  return level === "high" ? null : uiText(CONFIDENCE_KEYS[level]);
+  if (entry.confidence === undefined || confidenceOf(entry.confidence) !== "low") return null;
+  return uiText(CONFIDENCE_KEYS.low);
 }
 
 /** The opened row's facts: age, confidence, tags. */

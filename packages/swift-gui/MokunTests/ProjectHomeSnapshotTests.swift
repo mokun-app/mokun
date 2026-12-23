@@ -302,7 +302,7 @@ final class ProjectHomeSnapshotTests: XCTestCase {
             MokunAPIService.MemoryRecord(
                 id: "m\(index)", workspaceHash: "w", category: pair.0, topic: pair.1,
                 content: "Invented note \(index + 1) for this render, long enough to wrap onto a second line in the list.",
-                confidence: index == 4 ? 0.7 : 0.9, source: "chat",
+                confidence: index == 4 ? 0.4 : 0.7, source: "chat",
                 createdAt: Date().addingTimeInterval(Double(-agesInDays[index] * 86_400 - index)).timeIntervalSince1970 * 1000,
                 lastValidatedAt: 0, tags: index == 6 ? ["compacted"] : []
             )

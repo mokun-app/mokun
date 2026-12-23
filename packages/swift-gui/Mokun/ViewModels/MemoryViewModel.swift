@@ -35,6 +35,10 @@ final class MemoryViewModel {
 
     static let searchDebounceMilliseconds: UInt64 = 300
 
+    /// Changes when the shown rows answer another question, not when more of them load. `sections` is
+    /// rebuilt with `loadedQuery`, so a view that reads both follows it.
+    var listIdentity: [String] { [loadedQuery.search, selectedCategory ?? ""] }
+
     func cancelPendingWork() {
         searchDebounce.cancel()
         loadSlot.cancel()

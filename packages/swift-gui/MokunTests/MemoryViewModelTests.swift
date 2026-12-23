@@ -50,9 +50,11 @@ final class MemoryViewModelTests: XCTestCase {
         let viewModel = MemoryViewModel()
         viewModel.memories = [record("1"), record("2"), record("3", category: "decision")]
         XCTAssertEqual(viewModel.visibleMemories.count, 3)
+        let unfiltered = viewModel.listIdentity
         viewModel.selectCategory("decision", apiService: .shared, appState: MokunAppState())
         XCTAssertEqual(viewModel.visibleMemories.map(\.id), ["3"])
         XCTAssertEqual(viewModel.sections.flatMap(\.memories).map(\.id), ["3"])
+        XCTAssertNotEqual(viewModel.listIdentity, unfiltered, "a narrowed list starts at its top")
     }
 
     func testCategoryChipsKeepAFixedOrderAndSkipEmptyCategories() {
@@ -99,7 +101,7 @@ final class MemoryViewModelTests: XCTestCase {
 
     func testARowNotesOnlyWhatSetsItApart() {
         XCTAssertNil(MemoryRowText.note(record("1", confidence: 0.95)))
-        XCTAssertEqual(MemoryRowText.note(record("2", confidence: 0.7)), MemoryRowText.label(.medium))
+        XCTAssertNil(MemoryRowText.note(record("2", confidence: 0.7)))
         XCTAssertEqual(MemoryRowText.note(record("3", confidence: 0.2)), MemoryRowText.label(.low))
         XCTAssertTrue(MemoryRowText.isSummary(record("4", topic: "convention-summary")))
         XCTAssertTrue(MemoryRowText.isSummary(record("5", tags: ["compacted"])))

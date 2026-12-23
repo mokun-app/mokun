@@ -185,6 +185,8 @@ struct MemoryView: View {
                 .padding(.top, 12)
                 .padding(.bottom, 24)
             }
+            // Another search or category is another list: it starts at its top.
+            .id(vm.listIdentity)
             .onGeometryChange(for: Bool.self) { $0.size.width < MemoryListMetrics.stackedBelow } action: { isStacked = $0 }
         }
     }

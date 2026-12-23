@@ -302,6 +302,21 @@ describe("MemoryView", () => {
     expect(screen.queryByText("From an outside source")).toBeNull();
   });
 
+  it("starts a narrowed list at its top", async () => {
+    const memories = entries.map((entry) => ({ ...entry, category: "fact" }));
+    const list = async () => ({ memories, total: memories.length });
+    await settled(actions({ list }));
+    const scroller = (): HTMLElement =>
+      screen.getAllByRole("list")[0]!.closest("section")!.parentElement!;
+    scroller().scrollTop = 120;
+    fireEvent.click(screen.getAllByRole("radio")[0]!);
+    expect(scroller().scrollTop).toBe(0);
+
+    scroller().scrollTop = 120;
+    fireEvent.change(screen.getByLabelText("Search memories"), { target: { value: "auth" } });
+    await waitFor(() => expect(scroller().scrollTop).toBe(0));
+  });
+
   describe("beyond the first page", () => {
     /** 450 invented memories, every third a decision; the store answers at most `limit` rows. */
     function bigStore() {
@@ -391,7 +406,7 @@ describe("what a row says about its memory", () => {
   it("notes only what sets it apart", () => {
     expect(memoryRowNote({ ...base, confidence: 0.95 })).toBeNull();
     expect(memoryRowNote(base)).toBeNull();
-    expect(memoryRowNote({ ...base, confidence: 0.7 })).toBe("Medium confidence");
+    expect(memoryRowNote({ ...base, confidence: 0.7 })).toBeNull();
     expect(memoryRowNote({ ...base, confidence: 0.2 })).toBe("Low confidence");
     expect(memoryRowNote({ ...base, topic: "fact-summary", confidence: 0.2 })).toBe(
       "Automatic summary"

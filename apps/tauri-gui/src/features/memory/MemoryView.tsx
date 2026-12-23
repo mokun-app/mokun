@@ -7,7 +7,7 @@
  */
 
 import type { JSX } from "react";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import {
   paletteFor,
   headerMetrics,
@@ -238,6 +238,10 @@ function MemorySections({
 }: MemoryListAreaProps & { sections: ReturnType<typeof memorySections> }): JSX.Element {
   const [openIds, setOpenIds] = useState<ReadonlySet<string>>(new Set());
   const [ref, width] = useElementWidth<HTMLDivElement>();
+  // Another search or category is another list: it starts at its top.
+  useLayoutEffect(() => {
+    if (ref.current) ref.current.scrollTop = 0;
+  }, [ref, list.loaded.search, list.category]);
   const toggle = (id: string): void =>
     setOpenIds((ids) => {
       const next = new Set(ids);

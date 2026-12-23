@@ -103,10 +103,10 @@ enum MemoryRowText {
     }
 
     /// The line under a closed row's title: only what sets this memory apart, nil for an ordinary one.
+    /// What Mokun picks up by itself is saved at medium confidence, so that level is ordinary too.
     static func note(_ memory: MokunAPIService.MemoryRecord) -> String? {
         if isSummary(memory) { return String(localized: "Automatic summary", comment: "Memory row: merged by Mokun") }
-        let level = confidence(memory.confidence)
-        return level == .high ? nil : label(level)
+        return confidence(memory.confidence) == .low ? label(.low) : nil
     }
 
     /// The opened row's facts: age, confidence, tags.
