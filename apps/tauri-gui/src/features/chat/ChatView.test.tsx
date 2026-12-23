@@ -73,6 +73,27 @@ function view(overrides: Partial<ChatStoreView> = {}): ChatStoreView {
 const row = { id: "u1", order: 1, createdAt: 0, role: "user", text: "Hello" };
 
 describe("ChatView", () => {
+  it("does not carry one chat's scroll position into the next", () => {
+    const chat = (sessionId: string) => (
+      <ChatView
+        mode="light"
+        view={view({
+          focusedSessionId: sessionId,
+          stream: { ...INITIAL_CHAT_STREAM_STATE, messages: [row] }
+        })}
+        {...commands}
+      />
+    );
+    const { rerender } = render(chat("s1"));
+    const transcript = screen.getByLabelText("Transcript");
+    Object.defineProperty(transcript, "scrollHeight", { value: 2000, configurable: true });
+    Object.defineProperty(transcript, "clientHeight", { value: 400, configurable: true });
+    fireEvent.scroll(transcript);
+    expect(screen.getByText("Jump to latest")).toBeDefined();
+    rerender(chat("s2"));
+    expect(screen.queryByText("Jump to latest")).toBeNull();
+  });
+
   it("shows the welcome state when there is nothing to render", () => {
     render(<ChatView mode="light" view={view()} {...commands} />);
     expect(screen.getByRole("button", { name: "Fix a bug" })).toBeDefined();

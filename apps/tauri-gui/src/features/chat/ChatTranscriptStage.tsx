@@ -75,6 +75,8 @@ export function ChatTranscriptStage({
           <McpAppHostContext.Provider value={actions?.mcpApp ?? null}>
             <FileLinkOpenerContext.Provider value={actions?.openFileLink ?? null}>
               <ChatTimeline
+                // Scroll position, pinning and a pending outline jump belong to one chat.
+                key={view.focusedSessionId ?? ""}
                 mode={mode}
                 messages={view.stream.messages}
                 liveTurn={view.stream.liveTurn}
