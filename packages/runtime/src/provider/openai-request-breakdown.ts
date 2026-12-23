@@ -79,6 +79,7 @@ export function buildComponentBreakdown(
   const extensionKeys = [
     "stream_options",
     "cache_prompt",
+    "return_progress",
     "chat_template_kwargs",
     "thinking_budget",
     "enable_thinking",

@@ -289,7 +289,7 @@ export interface ChatCompletionChunk {
 
 /** Streaming telemetry events emitted during LLM streaming. */
 export interface StreamingTelemetry {
-  /** Prompt processing progress (0.0–1.0), as LM Studio streams it. */
+  /** Prompt processing progress (0.0–1.0), as LM Studio and llama.cpp stream it. */
   promptProgress?: number;
   /** Tokens generated in this chunk (from usage field). */
   completionTokens?: number;

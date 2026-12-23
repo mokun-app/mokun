@@ -32,6 +32,7 @@ const OPENAI_CHAT_FIELDS = [
   "stream",
   "stream_options",
   "cache_prompt",
+  "return_progress",
   "chat_template_kwargs",
   "thinking_budget",
   "enable_thinking",

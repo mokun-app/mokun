@@ -73,6 +73,7 @@ export type ProviderPayload = Omit<
   stream?: boolean;
   stream_options?: { include_usage: boolean };
   cache_prompt?: boolean;
+  return_progress?: boolean;
   chat_template_kwargs?: Record<string, unknown>;
   thinking_budget?: number;
   /** Dashscope / Aliyun-family Qwen routes — aggregators only when the model is Qwen. */
@@ -304,6 +305,8 @@ export function buildProviderPayload(
     ...(sentReasoningEffort ? { reasoning_effort: sentReasoningEffort } : {}),
     // Prompt caching is a llama.cpp / LM Studio extension.
     ...(isLoopback ? { cache_prompt: true } : {}),
+    // llama.cpp says how far it has read a long prompt.
+    ...(isLoopback && stream ? { return_progress: true } : {}),
     ...providerExtensions
   };
   for (const field of target.omitFields ?? []) delete result[field as keyof ProviderPayload];

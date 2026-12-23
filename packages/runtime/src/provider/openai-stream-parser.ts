@@ -173,6 +173,26 @@ function parseLmStudioTelemetry(
   return false;
 }
 
+/** Reading that takes less is over before a reader would see its progress.
+ * @provenance design */
+const SHORT_READING_MS = 1_000;
+
+/** How far llama.cpp has read the part of the prompt it did not know yet; its chunk carries nothing else. */
+function parseLlamaCppProgress(
+  eventData: Record<string, unknown>,
+  telemetry: StreamingTelemetryCallbacks | undefined
+): boolean {
+  const progress = asRecord(eventData.prompt_progress);
+  if (!progress) return false;
+  const { total, cache, processed, time_ms: elapsed } = progress;
+  if (typeof total !== "number" || typeof processed !== "number") return true;
+  const known = typeof cache === "number" ? cache : 0;
+  if (typeof elapsed === "number" && elapsed >= SHORT_READING_MS && total > known) {
+    telemetry?.onPromptProgress?.(Math.min(1, Math.max(0, (processed - known) / (total - known))));
+  }
+  return true;
+}
+
 /** The telemetry pass of one event: Responses events, prompt progress; true when the event was one. */
 function parseTelemetryEvent(
   eventType: string,
@@ -191,7 +211,10 @@ function parseTelemetryEvent(
     parseResponsesEvent(responsesType, eventData, state, telemetry, chunks);
     return true;
   }
-  return parseLmStudioTelemetry(eventType, eventData, telemetry);
+  return (
+    parseLlamaCppProgress(eventData, telemetry) ||
+    parseLmStudioTelemetry(eventType, eventData, telemetry)
+  );
 }
 
 /** The standard-chunk pass of one event: usage, first token and live token counts around the chunk. */
