@@ -51,6 +51,11 @@ const MAX_DOCUMENT_FILES = 400; // @provenance cap
 const DEFAULT_TIME_BUDGET_MS = 8_000;
 const HIT_TEXT_CHARS = 220;
 /**
+ * Unreadable documents named in the notice; the rest are counted.
+ * @provenance design
+ */
+const UNREADABLE_NAMED = 5;
+/**
  * One regex run over one document's text; a backtracking pattern is cut here.
  * @provenance cap
  */
@@ -226,7 +231,7 @@ const LISTING_TTL_MS = 3_000;
  * @provenance cap
  */
 const MAX_CACHED_LISTINGS = 16;
-const listingCache = new Map<string, { at: number; files: string[] }>();
+const listingCache = new Map<string, { at: number; listing: DocumentListing }>();
 let listingGeneration = 0;
 
 /** Forget cached document listings — call after anything that may add or remove files. */
@@ -244,35 +249,59 @@ function listingCacheKey(root: string, options: DocumentSearchOptions): string {
   ]);
 }
 
+interface DocumentListing {
+  files: string[];
+  /** Documents found, `files` being the first `MAX_DOCUMENT_FILES` of them by path. */
+  total: number;
+  /** Why the walk stopped early; `total` is then a lower bound. */
+  incomplete?: string;
+}
+
 /** Documents under `root` (a directory or one file), ignore profile applied. */
-async function listDocumentFiles(root: string, options: DocumentSearchOptions): Promise<string[]> {
+async function listDocumentFiles(
+  root: string,
+  options: DocumentSearchOptions
+): Promise<DocumentListing> {
   if (SEARCHABLE_DOCUMENT_EXTENSIONS.includes(path.extname(root).slice(1).toLowerCase()))
-    return [root];
+    return { files: [root], total: 1 };
   const key = listingCacheKey(root, options);
   const cached = listingCache.get(key);
-  if (cached && Date.now() - cached.at < LISTING_TTL_MS) return cached.files;
+  if (cached && Date.now() - cached.at < LISTING_TTL_MS) return cached.listing;
   const generation = listingGeneration;
-  const files = await walkDocumentFiles(root, options);
-  // A failed walk (null) is not remembered; neither is one a write overtook.
-  if (files === null) return [];
-  if (generation === listingGeneration) {
+  const listing = await walkDocumentFiles(root, options);
+  // A walk that stopped early is not remembered; neither is one a write overtook.
+  if (!listing.incomplete && generation === listingGeneration) {
     if (listingCache.size >= MAX_CACHED_LISTINGS) listingCache.clear();
-    listingCache.set(key, { at: Date.now(), files });
+    listingCache.set(key, { at: Date.now(), listing });
   }
-  return files;
+  return listing;
+}
+
+/** The listed documents in path order, so a capped search reads the same ones each time. */
+function toListing(root: string, stdout: string, incomplete?: string): DocumentListing {
+  const all = stdout
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .sort();
+  return {
+    files: all.slice(0, MAX_DOCUMENT_FILES).map((rel) => path.join(root, rel)),
+    total: all.length,
+    ...(incomplete ? { incomplete } : {})
+  };
 }
 
 async function walkDocumentFiles(
   root: string,
   options: DocumentSearchOptions
-): Promise<string[] | null> {
+): Promise<DocumentListing> {
   // A plain file (a search scoped to `src/app.ts`) holds no documents to list;
   // spawning rg with it as cwd fails ENOTDIR.
   const isDirectory = await stat(root).then(
     (info) => info.isDirectory(),
     () => false
   );
-  if (!isDirectory) return [];
+  if (!isDirectory) return { files: [], total: 0 };
   // --iglob: `SCAN.PDF` and `Report.DOCX` are documents like their lowercase twins.
   const args = ["--files", "--color", "never", "--iglob", SEARCHABLE_DOCUMENT_GLOB];
   for (const pattern of rgIgnorePatterns(options.ignoreProfile)) args.push("-g", `!${pattern}`);
@@ -288,20 +317,38 @@ async function walkDocumentFiles(
       env: toolExecEnv()
     });
     run.settle("ok");
-    return stdout
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .slice(0, MAX_DOCUMENT_FILES)
-      .map((rel) => path.join(root, rel));
+    return toListing(root, stdout);
   } catch (error) {
     settleExecFailure(run, error);
-    const err = error as { code?: number | string };
+    const err = error as { code?: number | string; stdout?: string };
     // rg exit 1 = no document found: a real, cacheable answer.
-    if (err.code === 1) return [];
+    if (err.code === 1) return { files: [], total: 0 };
     console.warn(`[workspace_search] document listing failed: ${unknownErrorMessage(error)}`);
-    return null;
+    // Whole lines of what was listed before the cut.
+    const partial = err.stdout ?? "";
+    return toListing(
+      root,
+      partial.slice(0, partial.lastIndexOf("\n") + 1),
+      "listing the documents stopped early"
+    );
   }
+}
+
+/** What of the documents under the root this search never looked into. */
+function coverageNotes(listing: DocumentListing, unreadable: readonly string[]): string[] {
+  const notes: string[] = [];
+  if (listing.total > listing.files.length) {
+    notes.push(
+      `only the first ${listing.files.length} of ${listing.total} documents were searched — narrow the path for the rest`
+    );
+  }
+  if (listing.incomplete) notes.push(`document search incomplete: ${listing.incomplete}`);
+  if (unreadable.length > 0) {
+    const named = unreadable.slice(0, UNREADABLE_NAMED).join(", ");
+    const more = unreadable.length > UNREADABLE_NAMED ? ", …" : "";
+    notes.push(`${unreadable.length} document(s) could not be read: ${named}${more}`);
+  }
+  return notes;
 }
 
 export async function searchDocuments(
@@ -319,14 +366,15 @@ export async function searchDocuments(
       notice: `document content not searched: the pattern is not valid regular-expression syntax for documents (${matches.error}) — simplify it or search without regex`
     };
   }
-  const files = await listDocumentFiles(root, options);
+  const listing = await listDocumentFiles(root, options);
+  const unreadable: string[] = [];
   const deadline = Date.now() + DEFAULT_TIME_BUDGET_MS;
   const hits: string[] = [];
   const sources: DocumentSearchResult["sources"] = [];
   let searched = 0;
   let skipped = 0;
   let notice: string | undefined;
-  for (const file of files) {
+  for (const file of listing.files) {
     if (hits.length >= options.maxMatches) break;
     // A fully indexed (OCR'd) artifact wins; otherwise text layers within the time budget.
     let artifact = await peekDocumentArtifact(file).catch((error: unknown) => {
@@ -345,7 +393,10 @@ export async function searchDocuments(
         }
       );
     }
-    if (!artifact || artifact.extractionOutcome === "unavailable") continue;
+    if (!artifact || artifact.extractionOutcome === "unavailable") {
+      unreadable.push(options.displayPath(file));
+      continue;
+    }
     const display = options.displayPath(file);
     const remaining = options.maxMatches - hits.length;
     const run = () => searchArtifact(artifact, display, matches, remaining);
@@ -364,13 +415,14 @@ export async function searchDocuments(
       sources.push({ absPath: file, anchor: ref, text: rest.join("  ") });
     }
   }
+  const notes = [...(notice ? [notice] : []), ...coverageNotes(listing, unreadable)];
   return {
     hits,
     sources,
     searched,
     skipped,
     capped: hits.length >= options.maxMatches,
-    ...(notice ? { notice } : {})
+    ...(notes.length > 0 ? { notice: notes.join("; ") } : {})
   };
 }
 

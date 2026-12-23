@@ -99,4 +99,23 @@ describe("workspace_search document lane", () => {
     invalidateDocumentFileListings();
     expect((await run()).searched).toBe(2);
   });
+
+  it("says which documents a capped or unreadable search never looked into", async () => {
+    const root = await makeTempDir("mokun-doc-search-cap-");
+    for (let i = 0; i < 402; i++) {
+      await writeFile(
+        path.join(root, `notiz-${String(i).padStart(3, "0")}.eml`),
+        `Subject: Notiz ${i}\nFrom: a@example.com\n\nTermin steht.\n`
+      );
+    }
+    await writeFile(path.join(root, "kaputt.docx"), "not a zip archive");
+    const result = await searchDocuments(root, {
+      query: "Zinnober",
+      maxMatches: 5,
+      displayPath: (abs) => path.relative(root, abs)
+    });
+    expect(result.notice).toContain("only the first 400 of 403 documents");
+    expect(result.notice).toContain("could not be read: kaputt.docx");
+    expect(formatDocumentSearchSection(result)).toContain("403 documents");
+  });
 });

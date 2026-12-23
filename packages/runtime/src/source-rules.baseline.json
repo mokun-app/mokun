@@ -33,7 +33,6 @@
     "packages/runtime/src/tools/html-to-markdown.ts": 1,
     "packages/runtime/src/tools/run-analysis-delimited.ts": 1,
     "packages/runtime/src/tools/whiteboard-spec-elements.ts": 2,
-    "packages/runtime/src/tools/workspace-document-search.ts": 1,
     "packages/runtime/src/tools/workspace-write/replacers.ts": 1
   },
   "testEnvironmentBranches": {},
