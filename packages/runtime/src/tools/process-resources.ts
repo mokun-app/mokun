@@ -1,6 +1,6 @@
 /**
  * Process-wide resource pools the runtime keeps outside any session scope:
- * background shell tasks, the workspace change feeds, the file-context watchers,
+ * background shell tasks, running user-project commands (tests, builds), the workspace change feeds, the file-context watchers,
  * the language servers, the analysis kernels still exiting, the symbol index writes still waiting out their debounce,
  * the warm Chromium sessions of browser verify / render export, and the
  * learned-deadline latency model (pending samples are written on exit).
@@ -15,6 +15,7 @@
  * throws: each failure is logged with its pool name and the rest still run.
  */
 
+import { killLiveUserCommands } from "../platform/run-user-command.js";
 import { sharedLatencyModel } from "../utils/learned-deadline.js";
 import { shutdownAllLsp } from "../lsp/server-session.js";
 import { flushSymbolIndexes } from "../symbols/symbol-index.js";
@@ -57,6 +58,7 @@ interface ProcessResourcePool {
 
 const POOLS: readonly ProcessResourcePool[] = [
   { name: "shell tasks", dispose: () => killAllShellTasks() },
+  { name: "user-project commands", dispose: () => killLiveUserCommands() },
   { name: "workspace change feeds", dispose: () => stopAllWorkspaceChangeFeeds() },
   { name: "file-context watchers", dispose: () => stopAllFileContextWatchers() },
   { name: "language servers", dispose: () => shutdownAllLsp() },

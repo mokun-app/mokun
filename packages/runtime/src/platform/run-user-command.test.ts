@@ -5,12 +5,14 @@ import { existsSync, writeFileSync } from "node:fs";
 
 import {
   describeUnavailable,
+  killLiveUserCommands,
   runContainedExecFile,
   runUserCommand,
   runUserCommandDetailed,
   runWithUserCommandAbort
 } from "./run-user-command.js";
 import { buildUserToolEnv } from "./user-tool-env.js";
+import { runWithToolCallSignal } from "../tools/tool-call-context.js";
 import { opClass, recordDuration, resolveDeadline } from "../utils/learned-deadline.js";
 import { isLaunchdBaselinePath } from "./login-shell-env.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
@@ -114,6 +116,58 @@ describe("runUserCommand", () => {
     expect(Date.now() - started).toBeLessThan(1_500);
     await new Promise((resolve) => setTimeout(resolve, 2_000));
     expect(existsSync(marker)).toBe(false);
+  });
+
+  it("stops with the tool call that started it when no scope is open", async () => {
+    const dir = makeTempDirSync("mokun-cmd-toolstop-");
+    const controller = new AbortController();
+    const started = Date.now();
+    const pending = runWithToolCallSignal(controller.signal, () =>
+      runUserCommand("/bin/sh", ["-c", "sleep 5 & wait"], dir, 30_000)
+    );
+    setTimeout(() => controller.abort(), 200);
+    await expect(pending).resolves.toBeNull();
+    expect(Date.now() - started).toBeLessThan(2_000);
+  });
+
+  it("kills the commands still running when the host disposes its resources", async () => {
+    const dir = makeTempDirSync("mokun-cmd-dispose-");
+    const marker = path.join(dir, "survived");
+    const pending = runUserCommand(
+      "/bin/sh",
+      ["-c", `(sleep 1 && touch '${marker}') & wait`],
+      dir,
+      30_000
+    );
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    killLiveUserCommands();
+    await pending;
+    await new Promise((resolve) => setTimeout(resolve, 1_300));
+    expect(existsSync(marker)).toBe(false);
+  });
+
+  it("settles a finished command whose child process keeps the pipe open", async () => {
+    const dir = makeTempDirSync("mokun-cmd-heldpipe-");
+    const outcome = await runUserCommandDetailed(
+      "/bin/sh",
+      ["-c", "echo passed; sleep 20 &"],
+      dir,
+      15_000
+    );
+    expect(outcome.timedOut).toBe(false);
+    expect(outcome.result).toMatchObject({ code: 0, stdout: "passed\n" });
+  });
+
+  it("keeps the end of a very long output, not all of it", async () => {
+    const dir = makeTempDirSync("mokun-cmd-chatty-");
+    const result = await runUserCommand(
+      "/bin/sh",
+      ["-c", "head -c 20000000 /dev/zero | tr '\\000' a; echo; echo verdict"],
+      dir,
+      30_000
+    );
+    expect(result?.stdout.length).toBeLessThanOrEqual(8 * 1024 * 1024);
+    expect(result?.stdout.endsWith("a\nverdict\n")).toBe(true);
   });
 
   it("does not start a command in an already-cancelled scope", async () => {
