@@ -1,0 +1,181 @@
+/**
+ * One running engine: started in a process group of its own, watched until it
+ * answers, stopped with everything it started. The record it leaves in the
+ * engine's folder lets the next host end it when this one was killed.
+ */
+
+import { spawn, type ChildProcess } from "node:child_process";
+import { existsSync } from "node:fs";
+
+import { hostSpawnCwd } from "../platform/host-spawn-cwd.js";
+import { signalProcessGroup } from "../platform/process-group.js";
+import { childSafeEnv } from "../platform/user-tool-env.js";
+import { isPidRunning, readPidStartTime } from "../utils/process-identity.js";
+import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
+import type { EngineHome } from "./engine-home.js";
+import type { EngineFailure, EngineLaunch } from "./engine-types.js";
+import { readLlamaCppFailure } from "./llama-cpp.js";
+
+/** Pause between two looks at whether a loading engine answers.
+ * @provenance design */
+const HEALTH_POLL_MS = 100;
+/** An engine asked to stop may still write its prompt cache; past this it is killed.
+ * @provenance cap */
+const STOP_GRACE_MS = 10_000;
+/** The engine's last output, kept to explain a failure.
+ * @provenance cap */
+const LOG_TAIL_CHARS = 8_000;
+
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+async function answers(url: string, key?: string): Promise<number | null> {
+  try {
+    const response = await fetch(url, {
+      ...(key ? { headers: { authorization: `Bearer ${key}` } } : {}),
+      signal: AbortSignal.timeout(STOP_GRACE_MS)
+    });
+    await response.body?.cancel();
+    return response.status;
+  } catch (error) {
+    noteSuppressedError("engine-process.answers", error, "probe");
+    return null;
+  }
+}
+
+async function untilGone(pid: number, deadlineMs: number): Promise<boolean> {
+  const deadline = Date.now() + deadlineMs;
+  while (isPidRunning(pid)) {
+    if (Date.now() >= deadline) return false;
+    await pause(HEALTH_POLL_MS);
+  }
+  return true;
+}
+
+export class EngineProcess {
+  /** Resolves once the process is gone, whoever ended it. */
+  readonly exited: Promise<void>;
+  private tail = "";
+  private gone = false;
+  private spawnError: Error | undefined;
+
+  private constructor(
+    private readonly child: ChildProcess,
+    readonly launch: EngineLaunch,
+    readonly baseUrl: string,
+    private readonly home: EngineHome,
+    log: (line: string) => void
+  ) {
+    const collect = (chunk: string) => {
+      this.tail = `${this.tail}${chunk}`.slice(-LOG_TAIL_CHARS);
+      log(chunk.trimEnd());
+    };
+    child.stdout?.setEncoding("utf8").on("data", collect);
+    child.stderr?.setEncoding("utf8").on("data", collect);
+    this.exited = new Promise((resolve) => {
+      const done = () => {
+        this.gone = true;
+        this.home.forgetProcess();
+        resolve();
+      };
+      child.once("close", done);
+      child.once("error", (error) => {
+        this.spawnError = error;
+        done();
+      });
+    });
+  }
+
+  static async start(
+    launch: EngineLaunch,
+    home: EngineHome,
+    log: (line: string) => void
+  ): Promise<EngineProcess> {
+    const port = await home.claimPort();
+    home.apiKey();
+    const child = spawn(
+      launch.command,
+      [...launch.args, "--host", "127.0.0.1", "--port", String(port)].concat(
+        "--api-key-file",
+        home.keyFile
+      ),
+      {
+        cwd: hostSpawnCwd(),
+        detached: process.platform !== "win32",
+        stdio: ["ignore", "pipe", "pipe"],
+        windowsHide: true,
+        env: childSafeEnv(process.env)
+      }
+    );
+    const running = new EngineProcess(child, launch, home.baseUrl(), home, log);
+    if (child.pid) {
+      const startTime = readPidStartTime(child.pid);
+      home.recordProcess({ pid: child.pid, ...(startTime ? { startTime } : {}) });
+    }
+    return running;
+  }
+
+  /** Waits until the model is loaded; the failure when the engine ended instead. */
+  async loaded(): Promise<EngineFailure | null> {
+    const health = new URL("/health", this.baseUrl).href;
+    while (!this.gone) {
+      if ((await answers(health)) === 200) return null;
+      await Promise.race([pause(HEALTH_POLL_MS), this.exited]);
+    }
+    return this.failure();
+  }
+
+  /** Why it ended, read from its last lines. */
+  failure(): EngineFailure {
+    if (this.spawnError) {
+      const missing = !existsSync(this.launch.command);
+      return {
+        code: missing ? "engine-missing" : "unknown",
+        detail: unknownErrorMessage(this.spawnError)
+      };
+    }
+    return readLlamaCppFailure(this.tail);
+  }
+
+  async stop(): Promise<void> {
+    const { pid } = this.child;
+    if (this.gone || !pid) return;
+    signalProcessGroup(pid, "SIGTERM");
+    const kill = setTimeout(() => signalProcessGroup(pid, "SIGKILL"), STOP_GRACE_MS);
+    await this.exited;
+    clearTimeout(kill);
+  }
+}
+
+/**
+ * Whether the recorded process is still the engine: the same start time, or —
+ * where none can be read — a server on our port that takes our key and turns
+ * away a request without it.
+ */
+async function isOurEngine(home: EngineHome): Promise<boolean> {
+  const record = home.recordedProcess();
+  if (!record || !isPidRunning(record.pid)) return false;
+  if (record.startTime) return readPidStartTime(record.pid) === record.startTime;
+  const models = `${home.baseUrl()}/models`;
+  return (await answers(models)) === 401 && (await answers(models, home.apiKey())) === 200;
+}
+
+/** Ends an engine whose host was killed, so its memory is free and its port is ours again. */
+export async function endLeftoverEngine(home: EngineHome): Promise<boolean> {
+  const record = home.recordedProcess();
+  const ours = await isOurEngine(home);
+  if (record && ours) {
+    signalProcessGroup(record.pid, "SIGTERM");
+    if (!(await untilGone(record.pid, STOP_GRACE_MS))) {
+      signalProcessGroup(record.pid, "SIGKILL");
+      if (!(await untilGone(record.pid, STOP_GRACE_MS))) {
+        noteSuppressedError(
+          "engine-process.leftover",
+          new Error(`process ${record.pid} does not end`),
+          "best-effort"
+        );
+      }
+    }
+  }
+  home.forgetProcess();
+  return ours;
+}

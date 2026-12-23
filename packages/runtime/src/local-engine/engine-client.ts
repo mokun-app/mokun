@@ -1,0 +1,194 @@
+/**
+ * A runtime's end of the engine host (`engine-host.ts`): borrows a model for
+ * one request, starts the host when none runs, and hears what the engine does.
+ * The connection is also what keeps the engine alive: when the last runtime is
+ * gone, however it ended, the host stops the engine.
+ */
+
+import type net from "node:net";
+import { fileURLToPath } from "node:url";
+
+import {
+  connectOrStartHost,
+  encodeHostMessage,
+  hostMessageReader,
+  sharedHostAddress,
+  type SharedHostAddress
+} from "../platform/shared-host.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
+import { EngineHome } from "./engine-home.js";
+import {
+  EngineFailureError,
+  type EngineLaunch,
+  type EngineReply,
+  type EngineRequest,
+  type EngineState
+} from "./engine-types.js";
+
+const HOST_ENTRY = new URL("./engine-host.js", import.meta.url);
+
+/** Part of the address: runtimes and a host that speak differently never meet.
+ * @provenance contract */
+const PROTOCOL_VERSION = 1;
+/** Bridges an app restart without loading the model again.
+ * @provenance design */
+const HOST_GRACE_MS = 15_000;
+
+export interface EngineLease {
+  baseUrl: string;
+  release(): void;
+}
+
+interface PendingLease {
+  launch: EngineLaunch;
+  resolve: (lease: EngineLease) => void;
+  reject: (error: Error) => void;
+}
+
+export interface EngineClientOptions {
+  home?: EngineHome;
+  /** Test seams: the address and how the host there is reached. */
+  address?: SharedHostAddress;
+  connect?: () => Promise<net.Socket | null>;
+}
+
+export class EngineClient {
+  readonly home: EngineHome;
+  private readonly connect: () => Promise<net.Socket | null>;
+  private socket: Promise<net.Socket | null> | null = null;
+  private readonly pending = new Map<number, PendingLease>();
+  private readonly listeners = new Set<(state: EngineState) => void>();
+  private nextId = 1;
+  private current: EngineState = { phase: "off" };
+
+  constructor(options: EngineClientOptions = {}) {
+    this.home = options.home ?? new EngineHome();
+    const { address } =
+      options.address ??
+      sharedHostAddress({
+        kind: "engine",
+        identity: [this.home.dir, String(PROTOCOL_VERSION)]
+      });
+    this.connect =
+      options.connect ??
+      (() =>
+        connectOrStartHost(address, {
+          entry: fileURLToPath(HOST_ENTRY),
+          args: [address, this.home.dir, String(HOST_GRACE_MS)],
+          logName: "engine-host.log"
+        }));
+  }
+
+  state(): EngineState {
+    return this.current;
+  }
+
+  /** Called with every change of the engine's state. Returns unsubscribe. */
+  onState(listener: (state: EngineState) => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  /** Waits until the model is loaded and ours to use; give it back with `release`. */
+  async acquire(launch: EngineLaunch, signal?: AbortSignal): Promise<EngineLease> {
+    signal?.throwIfAborted();
+    const socket = await this.connected();
+    signal?.throwIfAborted();
+    const id = this.nextId++;
+    const lease = new Promise<EngineLease>((resolve, reject) => {
+      this.pending.set(id, { launch, resolve, reject });
+    });
+    socket.ref();
+    const cancel = () => {
+      const waiting = this.pending.get(id);
+      if (!waiting) return;
+      this.pending.delete(id);
+      this.send(socket, { type: "release", id });
+      waiting.reject(signal!.reason as Error);
+    };
+    signal?.addEventListener("abort", cancel, { once: true });
+    this.send(socket, { type: "acquire", id, launch });
+    try {
+      return await lease;
+    } finally {
+      signal?.removeEventListener("abort", cancel);
+      if (this.pending.size === 0) socket.unref();
+    }
+  }
+
+  /** Frees the engine's memory once no request runs. Does not start a host for it. */
+  async unload(): Promise<void> {
+    const socket = await this.socket;
+    if (socket) this.send(socket, { type: "unload" });
+  }
+
+  /** Ends this runtime's connection; the engine stops when it was the last. */
+  async close(): Promise<void> {
+    const socket = await this.socket;
+    socket?.destroy();
+  }
+
+  private async connected(): Promise<net.Socket> {
+    this.socket ??= this.connect().then((socket) => {
+      if (socket) this.listen(socket);
+      else this.socket = null;
+      return socket;
+    });
+    const socket = await this.socket;
+    if (!socket) throw new Error("The local engine's host process did not start");
+    return socket;
+  }
+
+  private listen(socket: net.Socket): void {
+    // Only a request that waits for its model keeps the runtime from exiting.
+    socket.unref();
+    socket.on(
+      "data",
+      hostMessageReader(
+        (message) => this.receive(socket, message as unknown as EngineReply),
+        (line) => console.error(`[engine] unreadable host reply (${line.length} chars)`)
+      )
+    );
+    socket.on("error", (error) =>
+      noteSuppressedError("engine-client.socket", error, "best-effort")
+    );
+    socket.on("close", () => {
+      this.socket = null;
+      for (const [id, waiting] of this.pending) {
+        this.pending.delete(id);
+        const failure = { code: "stopped", detail: "the engine host ended" } as const;
+        waiting.reject(new EngineFailureError(failure, waiting.launch.model));
+      }
+      this.setState({ phase: "off" });
+    });
+  }
+
+  private receive(socket: net.Socket, message: EngineReply): void {
+    if (message.type === "state") return this.setState(message.state);
+    const waiting = this.pending.get(message.id);
+    if (!waiting) return;
+    this.pending.delete(message.id);
+    if (message.type === "failed") {
+      waiting.reject(new EngineFailureError(message.failure, waiting.launch.model));
+      return;
+    }
+    let released = false;
+    waiting.resolve({
+      baseUrl: message.baseUrl,
+      release: () => {
+        if (released) return;
+        released = true;
+        this.send(socket, { type: "release", id: message.id });
+      }
+    });
+  }
+
+  private send(socket: net.Socket, message: EngineRequest): void {
+    if (!socket.destroyed) socket.write(encodeHostMessage(message));
+  }
+
+  private setState(state: EngineState): void {
+    this.current = state;
+    for (const listener of this.listeners) listener(state);
+  }
+}

@@ -1,0 +1,103 @@
+/**
+ * llama.cpp as Mokun's own engine: where its programs are, how a model is
+ * started, and what its last words mean. Pinned and staged by
+ * `scripts/stage-llama-cpp.mjs`; a new start option also goes into
+ * `requiredOptions` of `scripts/llama-cpp-pin.json`.
+ */
+
+import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import type { EngineFailure, EngineFailureCode, EngineLaunch } from "./engine-types.js";
+
+export type LlamaCppProgram = "llama-server" | "llama-fit-params";
+
+/** Least context the engine may shrink to when memory is short: below it a chat with tools has no room.
+ * @provenance design */
+const MIN_CONTEXT_TOKENS = 16_384;
+
+function candidateDirs(env: NodeJS.ProcessEnv): string[] {
+  const resources = env.MOKUN_RESOURCES?.trim();
+  const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
+  return [
+    ...(resources ? [path.join(resources, "llama-cpp")] : []),
+    path.join(repo, "packages/swift-gui/Mokun/Resources/llama-cpp"),
+    path.join(repo, "apps/tauri-gui/src-tauri/resources/llama-cpp")
+  ];
+}
+
+/** The bundled program, or null when this build carries none. */
+export function llamaCppProgram(
+  program: LlamaCppProgram,
+  env: NodeJS.ProcessEnv = process.env,
+  platform: NodeJS.Platform = process.platform
+): string | null {
+  const file = platform === "win32" ? `${program}.exe` : program;
+  const found = candidateDirs(env).map((dir) => path.join(dir, file));
+  return found.find((candidate) => existsSync(candidate)) ?? null;
+}
+
+export interface LlamaCppModel {
+  /** The id chats name it by. */
+  id: string;
+  file: string;
+  /** Lets the model see images. */
+  projectorFile?: string;
+  /** The context window to open. Without a ceiling the server takes the model's whole training window. */
+  contextTokens: number;
+  idleMs: number;
+}
+
+/** The start of `model` with `command`; the same input always gives the same key. */
+export function llamaCppLaunch(command: string, model: LlamaCppModel): EngineLaunch {
+  const args = [
+    "--model",
+    model.file,
+    ...(model.projectorFile ? ["--mmproj", model.projectorFile] : []),
+    "--alias",
+    model.id,
+    "--ctx-size",
+    String(model.contextTokens),
+    "--fit-ctx",
+    String(Math.min(MIN_CONTEXT_TOKENS, model.contextTokens)),
+    "--parallel",
+    "1",
+    "--lazy-mode",
+    "auto",
+    "--jinja",
+    "--cors-origins",
+    "localhost",
+    "--no-ui",
+    "--offline",
+    // The host ends an idle engine; should the host itself be gone, the engine still lets go of the model.
+    ...(model.idleMs > 0
+      ? ["--sleep-idle-seconds", String(Math.max(1, Math.ceil(model.idleMs / 1000)))]
+      : [])
+  ];
+  const key = createHash("sha256")
+    .update([command, ...args].join("\0"))
+    .digest("hex")
+    .slice(0, 16);
+  return { key, model: model.id, command, args, idleMs: model.idleMs };
+}
+
+/** The engine's own log lines, most telling first. */
+const FAILURE_LINES: ReadonlyArray<readonly [EngineFailureCode, RegExp]> = [
+  ["out-of-memory", /failed to allocate|unable to allocate|out of memory|OutOfDeviceMemory/i],
+  ["unsupported-model", /unknown model architecture/],
+  ["missing-file", /failed to open GGUF file/],
+  [
+    "damaged-file",
+    /not within the file bounds|invalid magic characters|failed to read key-value pairs/
+  ]
+];
+
+/** What the last output of a server that ended says; lines it marks as errors carry the detail. */
+export function readLlamaCppFailure(tail: string): EngineFailure {
+  const code = FAILURE_LINES.find(([, pattern]) => pattern.test(tail))?.[0] ?? "unknown";
+  const lines = tail.split("\n").filter((line) => line.trim().length > 0);
+  const errors = lines.filter((line) => /^[\d.]+ E /.test(line));
+  return { code, detail: (errors.length > 0 ? errors : lines).join("\n") };
+}

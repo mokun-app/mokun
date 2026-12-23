@@ -5,13 +5,13 @@ import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
+import {
+  encodeHostMessage,
+  hostMessageReader,
+  sharedHostAddress
+} from "../platform/shared-host.js";
 import { startModelHost, type RunningModelHost } from "./model-host.js";
 import { connectModelHost, modelHostAddressFor } from "./model-host-connection.js";
-import {
-  encodeModelHostMessage,
-  modelHostAddress,
-  modelHostMessageReader
-} from "./model-host-wire.js";
 import type { RpcWorker } from "./worker-rpc-client.js";
 
 /**
@@ -68,7 +68,7 @@ async function client(where: { address: string }) {
   const waiters: Array<() => void> = [];
   socket.on(
     "data",
-    modelHostMessageReader(
+    hostMessageReader(
       (message) => {
         replies.push(message);
         waiters.splice(0).forEach((wake) => wake());
@@ -76,7 +76,7 @@ async function client(where: { address: string }) {
       () => undefined
     )
   );
-  const send = (message: Record<string, unknown>) => socket.write(encodeModelHostMessage(message));
+  const send = (message: Record<string, unknown>) => socket.write(encodeHostMessage(message));
   const until = async (count: number) => {
     while (replies.length < count) await new Promise<void>((wake) => waiters.push(wake));
     return replies;
@@ -177,23 +177,23 @@ describe("startModelHost", () => {
   });
 });
 
-describe("modelHostAddress", () => {
+describe("sharedHostAddress", () => {
   it("is a per-user socket on Unix and a pipe on Windows, different per identity", () => {
-    const mac = modelHostAddress({
+    const mac = sharedHostAddress({
       kind: "embeddings",
       identity: ["a"],
       platform: "darwin",
       tempRoot: "/t",
       uid: 501
     });
-    const other = modelHostAddress({
+    const other = sharedHostAddress({
       kind: "embeddings",
       identity: ["b"],
       platform: "darwin",
       tempRoot: "/t",
       uid: 501
     });
-    const win = modelHostAddress({ kind: "reranker", identity: ["a"], platform: "win32" });
+    const win = sharedHostAddress({ kind: "reranker", identity: ["a"], platform: "win32" });
     expect(mac.dir).toBe("/t/mokun-models-501");
     expect(mac.address.startsWith("/t/mokun-models-501/mokun-embeddings-")).toBe(true);
     expect(other.address).not.toBe(mac.address);
@@ -201,7 +201,7 @@ describe("modelHostAddress", () => {
   });
 
   it("prefers XDG_RUNTIME_DIR on Linux", () => {
-    const linux = modelHostAddress({
+    const linux = sharedHostAddress({
       kind: "embeddings",
       identity: ["a"],
       platform: "linux",

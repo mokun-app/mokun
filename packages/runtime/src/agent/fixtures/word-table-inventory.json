@@ -326,6 +326,11 @@
       "kind": "harness-vocabulary",
       "note": "legacy Mokun placeholders"
     },
+    "local-engine/llama-cpp.ts": {
+      "count": 1,
+      "kind": "tool-output",
+      "note": "llama-server's own error lines → failure code; an unknown line stays 'unknown'"
+    },
     "tools/project-verify-result.ts": {
       "count": 1,
       "kind": "code-or-enum",

@@ -1,0 +1,316 @@
+/**
+ * The one process that runs Mokun's chat engine for every runtime of this user.
+ * A chat model takes most of a machine's memory, so there is one engine with
+ * one model: runtimes ask for a model before each request (`acquire`) and give
+ * it back after (`release`); two projects that ask for the same one share it.
+ *
+ * A request for another model waits while the loaded one works, and then until
+ * it was idle for as long as loading it again takes. An agent's next step comes
+ * within that time, so two chats never throw each other's model out between
+ * steps, and nobody waits longer than the reload would have cost. With no turn
+ * open anywhere there is nothing to wait for.
+ *
+ * The engine ends when it was idle for the launch's `idleMs`, and with this
+ * process, which ends a grace period after its last runtime left.
+ *
+ * Started by `engine-client.ts` as
+ * `node engine-host.js <address> <engine home> <grace ms>`.
+ */
+
+import net from "node:net";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { countOpenEndpointSubmits } from "../agent/kv-slot-endpoint-presence.js";
+import {
+  encodeHostMessage,
+  hostMessageReader,
+  listenAsOnlyHost,
+  type SharedHostAddress
+} from "../platform/shared-host.js";
+import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
+import { EngineHome } from "./engine-home.js";
+import { EngineProcess, endLeftoverEngine } from "./engine-process.js";
+import type {
+  EngineFailure,
+  EngineLaunch,
+  EngineReply,
+  EngineRequest,
+  EngineState
+} from "./engine-types.js";
+
+export interface EngineHostOptions extends SharedHostAddress {
+  home: EngineHome;
+  /** The host exits this long after its last client disconnected. */
+  graceMs: number;
+  log?: (line: string) => void;
+}
+
+export interface RunningEngineHost {
+  /** Resolves once the host and its engine stopped. */
+  closed: Promise<void>;
+  close(): Promise<void>;
+}
+
+interface Lease {
+  socket: net.Socket;
+  id: number;
+  launch: EngineLaunch;
+}
+
+interface LoadedEngine {
+  process: EngineProcess;
+  leases: Set<Lease>;
+  idleSince: number;
+  /** How long this load took: what throwing it out would cost. */
+  loadMs: number;
+}
+
+class EngineHost {
+  private readonly clients = new Set<net.Socket>();
+  private readonly waiting: Lease[] = [];
+  private loaded: LoadedEngine | null = null;
+  private state: EngineState = { phase: "off" };
+  /** Starting or stopping: whoever waits is looked at when it is over. */
+  private changing = false;
+  private unloadAsked = false;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private graceTimer: ReturnType<typeof setTimeout> | null = null;
+  private stopped = false;
+  private starting: EngineProcess | null = null;
+  private resolveClosed!: () => void;
+  readonly closed = new Promise<void>((resolve) => (this.resolveClosed = resolve));
+
+  constructor(
+    private readonly server: net.Server,
+    private readonly options: EngineHostOptions
+  ) {
+    server.on("connection", (socket) => this.accept(socket));
+    this.armGrace();
+  }
+
+  private log(line: string): void {
+    this.options.log?.(`[engine-host] ${line}`);
+  }
+
+  private accept(socket: net.Socket): void {
+    if (this.graceTimer) clearTimeout(this.graceTimer);
+    this.clients.add(socket);
+    socket.on(
+      "data",
+      hostMessageReader(
+        (message) => this.receive(socket, message as unknown as EngineRequest),
+        (line) => this.log(`unreadable message dropped (${line.length} chars)`)
+      )
+    );
+    socket.resume();
+    socket.on("error", (error) => noteSuppressedError("engine-host.socket", error, "best-effort"));
+    socket.on("close", () => {
+      this.clients.delete(socket);
+      this.drop((lease) => lease.socket === socket);
+      if (this.clients.size === 0) this.armGrace();
+    });
+    this.reply(socket, { type: "state", state: this.state });
+  }
+
+  private receive(socket: net.Socket, message: EngineRequest): void {
+    if (message.type === "acquire") {
+      this.unloadAsked = false;
+      this.waiting.push({ socket, id: message.id, launch: message.launch });
+      this.advance();
+    } else if (message.type === "release") {
+      this.drop((lease) => lease.socket === socket && lease.id === message.id);
+    } else if (message.type === "unload") {
+      this.unloadAsked = true;
+      this.advance();
+    }
+  }
+
+  /** Ends the matching leases and waits. */
+  private drop(matches: (lease: Lease) => boolean): void {
+    for (const lease of this.waiting.filter(matches)) {
+      this.waiting.splice(this.waiting.indexOf(lease), 1);
+    }
+    if (this.loaded) {
+      for (const lease of [...this.loaded.leases].filter(matches)) {
+        this.loaded.leases.delete(lease);
+        this.loaded.idleSince = Date.now();
+      }
+    }
+    this.advance();
+  }
+
+  /** The one place that decides what happens next. */
+  private advance(): void {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    if (this.changing || this.stopped) return;
+    const loaded = this.loaded;
+    if (loaded) this.grantWaiting(loaded);
+    const next = this.waiting[0];
+    if (!loaded) {
+      if (next) void this.change(() => this.load(next.launch));
+      return;
+    }
+    if (loaded.leases.size > 0) {
+      if (next) this.setState({ phase: "waiting", model: next.launch.model });
+      return;
+    }
+    const wait = this.unloadAsked ? 0 : this.waitBeforeEnd(loaded, next);
+    if (wait === null) return;
+    if (wait <= 0) {
+      void this.change(() => this.unload(loaded));
+      return;
+    }
+    if (next) this.setState({ phase: "waiting", model: next.launch.model });
+    this.timer = setTimeout(() => this.advance(), wait);
+  }
+
+  private grantWaiting(loaded: LoadedEngine): void {
+    for (const lease of [...this.waiting]) {
+      if (lease.launch.key !== loaded.process.launch.key) continue;
+      this.waiting.splice(this.waiting.indexOf(lease), 1);
+      loaded.leases.add(lease);
+      this.reply(lease.socket, { type: "ready", id: lease.id, baseUrl: loaded.process.baseUrl });
+    }
+    if (this.waiting.length === 0) {
+      this.setState({ phase: "ready", model: loaded.process.launch.model });
+    }
+  }
+
+  /** How long an idle engine still stays; null = until something happens. */
+  private waitBeforeEnd(loaded: LoadedEngine, next: Lease | undefined): number | null {
+    const idleFor = Date.now() - loaded.idleSince;
+    if (!next) {
+      const { idleMs } = loaded.process.launch;
+      return idleMs > 0 ? idleMs - idleFor : null;
+    }
+    const others = countOpenEndpointSubmits(loaded.process.baseUrl) - this.waiting.length;
+    return others > 0 ? loaded.loadMs - idleFor : 0;
+  }
+
+  private async change(step: () => Promise<void>): Promise<void> {
+    this.changing = true;
+    try {
+      await step();
+    } catch (error) {
+      this.failWaiting({ code: "unknown", detail: unknownErrorMessage(error) });
+    } finally {
+      this.changing = false;
+    }
+    this.advance();
+  }
+
+  private async load(launch: EngineLaunch): Promise<void> {
+    this.setState({ phase: "loading", model: launch.model });
+    const startedAt = Date.now();
+    const process = await EngineProcess.start(launch, this.options.home, (line) =>
+      this.options.log?.(line)
+    );
+    this.starting = process;
+    const failure = await process.loaded();
+    this.starting = null;
+    if (failure) {
+      this.log(`${launch.model} did not start: ${failure.code}`);
+      this.failWaiting(this.stopped ? { ...failure, code: "stopped" } : failure, launch.key);
+      return;
+    }
+    const now = Date.now();
+    this.loaded = { process, leases: new Set(), idleSince: now, loadMs: now - startedAt };
+    this.log(`${launch.model} loaded in ${now - startedAt} ms`);
+    void process.exited.then(() => this.engineGone(process));
+  }
+
+  private async unload(loaded: LoadedEngine): Promise<void> {
+    this.unloadAsked = false;
+    this.setState({ phase: "stopping", model: loaded.process.launch.model });
+    this.loaded = null;
+    await loaded.process.stop();
+    this.setState({ phase: "off" });
+  }
+
+  /** The engine ended by itself; its running requests fail on their own connections. */
+  private engineGone(process: EngineProcess): void {
+    if (this.stopped || this.loaded?.process !== process) return;
+    this.loaded = null;
+    const failure = process.failure();
+    this.log(`${process.launch.model} ended unexpectedly: ${failure.code}`);
+    this.setState({ phase: "failed", model: process.launch.model, failure });
+    this.advance();
+  }
+
+  /** Answers everyone who waits for `key` (or everyone) with the failure. */
+  private failWaiting(failure: EngineFailure, key?: string): void {
+    const failed = this.waiting.filter((lease) => key === undefined || lease.launch.key === key);
+    for (const lease of failed) {
+      this.waiting.splice(this.waiting.indexOf(lease), 1);
+      this.reply(lease.socket, { type: "failed", id: lease.id, failure });
+    }
+    const model = failed[0]?.launch.model;
+    this.setState({ phase: "failed", ...(model ? { model } : {}), failure });
+  }
+
+  private setState(state: EngineState): void {
+    if (JSON.stringify(state) === JSON.stringify(this.state)) return;
+    this.state = state;
+    for (const socket of this.clients) this.reply(socket, { type: "state", state });
+  }
+
+  private reply(socket: net.Socket, message: EngineReply): void {
+    if (!socket.destroyed) socket.write(encodeHostMessage(message));
+  }
+
+  private armGrace(): void {
+    if (this.graceTimer) clearTimeout(this.graceTimer);
+    this.graceTimer = setTimeout(() => void this.close(), this.options.graceMs);
+  }
+
+  async close(): Promise<void> {
+    if (this.stopped) return this.closed;
+    this.stopped = true;
+    if (this.graceTimer) clearTimeout(this.graceTimer);
+    if (this.timer) clearTimeout(this.timer);
+    await Promise.all([this.starting?.stop(), this.loaded?.process.stop()]);
+    for (const socket of this.clients) socket.destroy();
+    await new Promise<void>((resolve) => this.server.close(() => resolve()));
+    this.log("stopped");
+    this.resolveClosed();
+  }
+}
+
+/** Serves until the grace after the last client ran out; null when another host already does. */
+export async function startEngineHost(
+  options: EngineHostOptions
+): Promise<RunningEngineHost | null> {
+  const server = net.createServer({ pauseOnConnect: true });
+  const early: net.Socket[] = [];
+  const hold = (socket: net.Socket) => early.push(socket);
+  server.on("connection", hold);
+  if (!(await listenAsOnlyHost(server, options))) return null;
+  // Only the one host may look for a leftover engine: a second one would end the first one's.
+  if (await endLeftoverEngine(options.home)) options.log?.("[engine-host] ended a leftover engine");
+  server.off("connection", hold);
+  const host = new EngineHost(server, options);
+  for (const socket of early) server.emit("connection", socket);
+  return { closed: host.closed, close: () => host.close() };
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const [address, home, grace] = process.argv.slice(2);
+  const log = (line: string) => process.stderr.write(`${new Date().toISOString()} ${line}\n`);
+  const host = await startEngineHost({
+    address: address!,
+    ...(process.platform === "win32" ? {} : { dir: path.dirname(address!) }),
+    home: new EngineHome(home),
+    graceMs: Number(grace),
+    log
+  }).catch((error: unknown) => {
+    log(`[engine-host] could not listen: ${unknownErrorMessage(error)}`);
+    return null;
+  });
+  for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"] as const) {
+    process.once(signal, () => void host?.close());
+  }
+  await host?.closed;
+  process.exit(0);
+}

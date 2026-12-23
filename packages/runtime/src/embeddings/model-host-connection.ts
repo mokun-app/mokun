@@ -10,41 +10,27 @@
  * for the other runtimes and exits after its last client left.
  */
 
-import { spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
-import { existsSync, mkdirSync, openSync, statSync } from "node:fs";
-import net from "node:net";
+import { existsSync, statSync } from "node:fs";
+import type net from "node:net";
 import os from "node:os";
-import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Worker } from "node:worker_threads";
 
-import { hostSpawnCwd } from "../platform/host-spawn-cwd.js";
-import { childSafeEnv } from "../platform/user-tool-env.js";
-import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import {
-  encodeModelHostMessage,
-  modelHostAddress,
-  modelHostMessageReader,
-  type ModelHostKind
-} from "./model-host-wire.js";
+  connectOrStartHost,
+  encodeHostMessage,
+  hostMessageReader,
+  sharedHostAddress,
+  type SharedHostAddress
+} from "../platform/shared-host.js";
+import { unknownErrorMessage } from "../utils/unknown-error.js";
 import { workerEntryExists, type RpcWorker } from "./worker-rpc-client.js";
 
 const HOST_ENTRY = new URL("./model-host.js", import.meta.url);
 
-/**
- * How long a client waits for a host it started to listen. A host is a plain
- * Node start plus one bundle (well under a second); past this the host is
- * broken and the thread takes over.
- * @provenance cap
- */
-const HOST_LISTEN_DEADLINE_MS = 10_000;
-/** Pause between connect attempts while a just-started host comes up.
- * @provenance design */
-const CONNECT_RETRY_MS = 100;
-
 export interface ModelHostConnectionOptions {
-  kind: ModelHostKind;
+  kind: "embeddings" | "reranker";
   /** The model worker entry the host (or the fallback thread) runs. */
   workerUrl: URL;
   /** How long the host outlives its last client. */
@@ -68,7 +54,7 @@ class ModelHostWorker extends EventEmitter implements RpcWorker {
 
   constructor(
     private readonly options: ModelHostConnectionOptions,
-    private readonly address: { address: string; dir?: string },
+    private readonly address: SharedHostAddress,
     private readonly hostPath: string
   ) {
     super();
@@ -78,7 +64,7 @@ class ModelHostWorker extends EventEmitter implements RpcWorker {
   postMessage(value: unknown): void {
     const link = this.link;
     if (link.kind === "pending") link.queue.push(value);
-    else if (link.kind === "socket") link.socket.write(encodeModelHostMessage(value));
+    else if (link.kind === "socket") link.socket.write(encodeHostMessage(value));
     else if (link.kind === "thread") link.thread.postMessage(value);
     else throw new Error(`${this.options.kind} model connection is closed`);
   }
@@ -99,15 +85,23 @@ class ModelHostWorker extends EventEmitter implements RpcWorker {
   }
 
   private async connect(): Promise<void> {
-    let socket = await this.tryConnect();
-    if (!socket) {
-      this.startHost();
-      const deadline = Date.now() + (this.options.listenDeadlineMs ?? HOST_LISTEN_DEADLINE_MS);
-      while (!socket && Date.now() < deadline && this.link.kind === "pending") {
-        await new Promise((resolve) => setTimeout(resolve, CONNECT_RETRY_MS));
-        socket = await this.tryConnect();
+    const socket = await connectOrStartHost(
+      this.address.address,
+      {
+        entry: this.hostPath,
+        args: [
+          this.address.address,
+          fileURLToPath(this.options.workerUrl),
+          String(this.options.graceMs),
+          String(this.options.replyTimeoutMs)
+        ],
+        logName: `model-host-${this.options.kind}.log`
+      },
+      {
+        listenDeadlineMs: this.options.listenDeadlineMs,
+        stillWanted: () => this.link.kind === "pending"
       }
-    }
+    );
     if (this.link.kind !== "pending") {
       socket?.destroy();
       return;
@@ -116,56 +110,12 @@ class ModelHostWorker extends EventEmitter implements RpcWorker {
     else this.useThread(this.link.queue);
   }
 
-  private tryConnect(): Promise<net.Socket | null> {
-    return new Promise((resolve) => {
-      const socket = net.connect(this.address.address);
-      socket.once("connect", () => {
-        socket.removeAllListeners("error");
-        resolve(socket);
-      });
-      socket.once("error", () => resolve(null));
-    });
-  }
-
-  private startHost(): void {
-    try {
-      const logDir = process.env.MOKUN_LOG_DIR;
-      let stderr: number | "ignore" = "ignore";
-      if (logDir) {
-        mkdirSync(logDir, { recursive: true });
-        stderr = openSync(path.join(logDir, `model-host-${this.options.kind}.log`), "a");
-      }
-      const child = spawn(
-        process.execPath,
-        [
-          this.hostPath,
-          this.address.address,
-          fileURLToPath(this.options.workerUrl),
-          String(this.options.graceMs),
-          String(this.options.replyTimeoutMs)
-        ],
-        {
-          cwd: hostSpawnCwd(),
-          detached: true,
-          stdio: ["ignore", "ignore", stderr],
-          windowsHide: true,
-          // The runtime's own variables locate the bundle and the models; the login shell is not needed.
-          env: childSafeEnv(process.env)
-        }
-      );
-      child.on("error", (error) => noteSuppressedError("model-host.spawn", error, "best-effort"));
-      child.unref();
-    } catch (error) {
-      noteSuppressedError("model-host.spawn", error, "best-effort");
-    }
-  }
-
   private useSocket(socket: net.Socket, queue: unknown[]): void {
     this.link = { kind: "socket", socket };
     if (this.unrefed) socket.unref();
     socket.on(
       "data",
-      modelHostMessageReader(
+      hostMessageReader(
         (message) => this.emit("message", message),
         (line) =>
           console.error(`[${this.options.kind}] unreadable host reply (${line.length} chars)`)
@@ -176,7 +126,7 @@ class ModelHostWorker extends EventEmitter implements RpcWorker {
       if (this.link.kind === "socket" && this.link.socket === socket) this.link = { kind: "gone" };
       this.emit("exit", 0);
     });
-    for (const message of queue) socket.write(encodeModelHostMessage(message));
+    for (const message of queue) socket.write(encodeHostMessage(message));
   }
 
   private useThread(queue: unknown[]): void {
@@ -203,14 +153,14 @@ class ModelHostWorker extends EventEmitter implements RpcWorker {
 /** The address the host for `options` listens at (this install, model worker and user). */
 export function modelHostAddressFor(
   options: Pick<ModelHostConnectionOptions, "kind" | "workerUrl" | "hostUrl">
-): { address: string; dir?: string } {
+): SharedHostAddress {
   const hostPath = fileURLToPath(options.hostUrl ?? HOST_ENTRY);
   const workerPath = fileURLToPath(options.workerUrl);
   // The entries' write times: an updated install never joins the host of the build before it.
   const built = [hostPath, workerPath].map((file) =>
     existsSync(file) ? String(statSync(file).mtimeMs) : "missing"
   );
-  return modelHostAddress({
+  return sharedHostAddress({
     kind: options.kind,
     identity: [hostPath, workerPath, ...built, process.execPath, os.homedir()]
   });

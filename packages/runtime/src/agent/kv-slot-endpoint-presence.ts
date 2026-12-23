@@ -19,6 +19,7 @@ import path from "node:path";
 import { getRuntimeRunDir } from "@mokun/core";
 
 import { isSelfHostedProviderUrl, providerServerRoot } from "../provider/provider-url-utils.js";
+import { isPidRunning } from "../utils/process-identity.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 let presenceRoot: string | null = null;
@@ -41,16 +42,6 @@ function markerName(sessionId: string): string {
 function pidOf(marker: string): number | null {
   const pid = Number(marker.slice(0, marker.indexOf("-")));
   return Number.isInteger(pid) && pid > 0 ? pid : null;
-}
-
-function processAlive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    // EPERM: the process exists under another user.
-    return (error as NodeJS.ErrnoException).code === "EPERM";
-  }
 }
 
 function installExitHook(): void {
@@ -93,25 +84,35 @@ export function closeEndpointSubmit(baseUrl: string, sessionId: string): void {
   }
 }
 
-/** Another Mokun process has an open submit on `baseUrl`; stale markers are removed. */
-export function endpointBusyInOtherProcess(baseUrl: string): boolean {
-  if (!tracksEndpointPresence(baseUrl)) return false;
+/** The live processes behind the open submits on `baseUrl`, one entry per submit; stale markers are removed. */
+function openSubmitPids(baseUrl: string): number[] {
+  if (!tracksEndpointPresence(baseUrl)) return [];
   const dir = endpointDir(baseUrl);
   let markers: string[];
   try {
     markers = readdirSync(dir);
   } catch (error) {
     noteSuppressedError("kv-slot-endpoint-presence.read", error, "probe");
-    return false;
+    return [];
   }
-  let busy = false;
+  const open: number[] = [];
   for (const marker of markers) {
     const pid = pidOf(marker);
-    if (pid === null || pid === process.pid) continue;
-    if (processAlive(pid)) busy = true;
+    if (pid === null) continue;
+    if (isPidRunning(pid)) open.push(pid);
     else rmSync(path.join(dir, marker), { force: true });
   }
-  return busy;
+  return open;
+}
+
+/** Another Mokun process has an open submit on `baseUrl`. */
+export function endpointBusyInOtherProcess(baseUrl: string): boolean {
+  return openSubmitPids(baseUrl).some((pid) => pid !== process.pid);
+}
+
+/** Open submits on `baseUrl` in every Mokun process of this user. */
+export function countOpenEndpointSubmits(baseUrl: string): number {
+  return openSubmitPids(baseUrl).length;
 }
 
 /** Test hook: markers under `dir` instead of `~/.mokun/run`; `null` restores the default. */

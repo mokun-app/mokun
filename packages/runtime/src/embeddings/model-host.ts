@@ -3,7 +3,7 @@
  * `embedding-worker.js` or `reranker-worker.js`) for every runtime of this user
  * and install, so N open projects hold the model once instead of N times.
  *
- * Runtimes connect over a local socket (`model-host-wire.ts`) and speak the
+ * Runtimes connect over a local socket (`platform/shared-host.ts`) and speak the
  * worker's own messages. The host renumbers each request, queues it on the
  * interactive or bulk lane (`EmbedLaneScheduler`: an interactive embed overtakes
  * an indexing backlog from another project at every batch), and answers on the
@@ -16,21 +16,21 @@
  * `node model-host.js <address> <worker entry path> <grace ms> <reply timeout ms>`.
  */
 
-import { existsSync, mkdirSync, unlinkSync } from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
 
+import {
+  encodeHostMessage,
+  hostMessageReader,
+  listenAsOnlyHost,
+  type SharedHostAddress
+} from "../platform/shared-host.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { EmbedLaneScheduler, type EmbedLane } from "./embed-lane-scheduler.js";
-import { encodeModelHostMessage, modelHostMessageReader } from "./model-host-wire.js";
 
-export interface ModelHostOptions {
-  /** Socket path or Windows pipe name. */
-  address: string;
-  /** Directory the socket lives in, created private to this user. */
-  dir?: string;
+export interface ModelHostOptions extends SharedHostAddress {
   /** The model worker every client shares. */
   workerEntry: URL;
   /** The host exits this long after its last client disconnected. */
@@ -86,7 +86,7 @@ class ModelHost {
   private accept(socket: net.Socket): void {
     this.clearGrace();
     this.clients.add(socket);
-    const read = modelHostMessageReader(
+    const read = hostMessageReader(
       (message) => this.receive(socket, message),
       (line) => this.log(`unreadable message dropped (${line.length} chars)`)
     );
@@ -173,7 +173,7 @@ class ModelHost {
 
   private reply(socket: net.Socket, message: unknown): void {
     if (socket.destroyed) return;
-    socket.write(encodeModelHostMessage(message));
+    socket.write(encodeHostMessage(message));
   }
 
   private armGrace(): void {
@@ -200,44 +200,14 @@ class ModelHost {
   }
 }
 
-/** A socket file whose host died stays behind; only a live host answers a connect. */
-function liveHostAt(address: string): Promise<boolean> {
-  return new Promise((resolve) => {
-    const probe = net.connect(address);
-    probe.once("connect", () => {
-      probe.destroy();
-      resolve(true);
-    });
-    probe.once("error", () => resolve(false));
-  });
-}
-
-function listen(server: net.Server, address: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(address, () => {
-      server.off("error", reject);
-      resolve();
-    });
-  });
-}
-
 /**
  * Listens at `address` and serves until the grace after the last client ran
  * out. Null when another live host already listens there (two runtimes raced
  * to start one).
  */
 export async function startModelHost(options: ModelHostOptions): Promise<RunningModelHost | null> {
-  if (options.dir) mkdirSync(options.dir, { recursive: true, mode: 0o700 });
   const server = net.createServer();
-  try {
-    await listen(server, options.address);
-  } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code;
-    if (code !== "EADDRINUSE" || (await liveHostAt(options.address))) return null;
-    if (existsSync(options.address)) unlinkSync(options.address);
-    await listen(server, options.address);
-  }
+  if (!(await listenAsOnlyHost(server, options))) return null;
   const host = new ModelHost(server, options);
   options.log?.(`[model-host] serving ${options.address}`);
   return { closed: host.closed, close: () => host.close() };

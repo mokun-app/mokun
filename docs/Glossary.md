@@ -193,6 +193,12 @@ Three words come up in every entry:
 - **Meaning:** state that is set once and stays until a defined release, so the loop does not repeat a one-time decision: a learned provider omission, the in-band tool dialect, an exploration voice that speaks once per streak. Scope is either one submit or the whole session.
 - **Owners:** `agent/orchestrator/reset-submit-scoped-state.ts` (submit-scoped reset), `provider/wire-support-evidence.ts` (learned omissions), `agent/orchestrator/phases/loop-guard-budgets.ts`.
 
+## Local engine
+
+- **Meaning:** the chat engine Mokun brings along and runs itself (today llama.cpp), as opposed to a local server the user installed (LM Studio, Ollama, a llama-server of their own). One engine per user with one loaded model; a runtime borrows the model for each request with a _lease_ and gives it back. The user-facing name of its provider is "Mokun".
+- **Owners:** `local-engine/engine-host.ts` (who gets the model, swap, end), `local-engine/engine-client.ts` (leases), `local-engine/llama-cpp.ts` (start options).
+- **Not to be confused with:** the shared model host (`embeddings/model-host.ts`), which runs the small embedding and reranking models; the browser tools' `engine` option, which picks a browser.
+
 ## Nested call
 
 - **Meaning:** a tool call a running tool makes on its own behalf — today each `mcp.call` of a `run_mcp_script` program. It runs through the batch's middleware chain (permission plane, PreToolUse hooks, plan mode, dry run) as a one-call batch of its own under its real tool name (`mcp_<server>_<tool>`), and its result is noted on the provenance ledger, so a later call that reuses it is judged like one the model wrote after reading it. Outside a loop there is no chain to judge it, and the outer tool answers `unavailable`.

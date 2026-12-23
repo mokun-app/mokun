@@ -1,0 +1,280 @@
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import net from "node:net";
+import path from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { makeTempDirSync } from "@mokun/core/test-support";
+import { resolveSandboxSecretDenyPaths } from "../tools/shell-sandbox/sandbox-deny-paths.js";
+import { isPidRunning } from "../utils/process-identity.js";
+import { connectHost } from "../platform/shared-host.js";
+import { EngineClient } from "./engine-client.js";
+import { EngineHome } from "./engine-home.js";
+import { startEngineHost, type RunningEngineHost } from "./engine-host.js";
+import { EngineProcess, endLeftoverEngine } from "./engine-process.js";
+import type { EngineLaunch, EngineState } from "./engine-types.js";
+
+/**
+ * A stand-in engine with the server's contract: `/health` answers 200 once
+ * loaded, everything else wants the key. `--say <line>` prints a line and ends.
+ */
+const FAKE_ENGINE = `
+import http from "node:http";
+import { readFileSync } from "node:fs";
+const args = process.argv.slice(2);
+const value = (name) => args[args.indexOf(name) + 1];
+if (args.includes("--say")) {
+  console.error(value("--say"));
+  process.exit(1);
+}
+const key = readFileSync(value("--api-key-file"), "utf8").trim();
+http.createServer((request, response) => {
+  const open = request.url === "/health" || request.headers.authorization === "Bearer " + key;
+  if (request.url === "/crash") process.exit(3);
+  response.writeHead(open ? 200 : 401).end();
+}).listen(Number(value("--port")), value("--host"));
+`;
+
+interface World {
+  dir: string;
+  address: { address: string; dir: string };
+  home: EngineHome;
+  launch(model: string, extra?: { args?: string[]; idleMs?: number }): EngineLaunch;
+}
+
+function world(): World {
+  const dir = makeTempDirSync("mokun-eh-");
+  const script = path.join(dir, "engine.mjs");
+  writeFileSync(script, FAKE_ENGINE);
+  return {
+    dir,
+    address: { address: path.join(dir, "e.sock"), dir },
+    home: new EngineHome(path.join(dir, "home")),
+    launch: (model, { args = [], idleMs = 0 } = {}) => ({
+      key: model,
+      model,
+      command: process.execPath,
+      args: [script, ...args],
+      idleMs
+    })
+  };
+}
+
+const hosts: RunningEngineHost[] = [];
+const clients: EngineClient[] = [];
+const processes: EngineProcess[] = [];
+afterEach(async () => {
+  await Promise.all(clients.splice(0).map((client) => client.close()));
+  await Promise.all(hosts.splice(0).map((host) => host.close()));
+  await Promise.all(processes.splice(0).map((process) => process.stop()));
+});
+
+async function host(where: World, graceMs = 60_000): Promise<RunningEngineHost> {
+  const running = await startEngineHost({ ...where.address, home: where.home, graceMs });
+  if (!running) throw new Error("another host already listens");
+  hosts.push(running);
+  return running;
+}
+
+function client(where: World): EngineClient {
+  const made = new EngineClient({
+    home: where.home,
+    address: where.address,
+    connect: () => connectHost(where.address.address)
+  });
+  clients.push(made);
+  return made;
+}
+
+function phase(of: EngineClient, wanted: EngineState["phase"]): Promise<EngineState> {
+  if (of.state().phase === wanted) return Promise.resolve(of.state());
+  return new Promise((resolve) => {
+    const stop = of.onState((state) => {
+      if (state.phase !== wanted) return;
+      stop();
+      resolve(state);
+    });
+  });
+}
+
+const enginePid = (where: World) => where.home.recordedProcess()?.pid;
+
+describe("engine host", () => {
+  it("lets two runtimes share one loaded model", async () => {
+    const where = world();
+    await host(where);
+    const [first, second] = await Promise.all([
+      client(where).acquire(where.launch("quill-4b")),
+      client(where).acquire(where.launch("quill-4b"))
+    ]);
+    expect(first.baseUrl).toBe(second.baseUrl);
+    expect(first.baseUrl).toBe(where.home.baseUrl());
+    const open = await fetch(`${first.baseUrl}/models`);
+    const keyed = await fetch(`${first.baseUrl}/models`, {
+      headers: { authorization: `Bearer ${where.home.apiKey()}` }
+    });
+    expect([open.status, keyed.status]).toEqual([401, 200]);
+  });
+
+  it("swaps the model only after the running request gave it back", async () => {
+    const where = world();
+    await host(where);
+    const [one, two] = [client(where), client(where)];
+    const running = await one.acquire(where.launch("quill-4b"));
+    const firstPid = enginePid(where)!;
+    let swapped = false;
+    const wanted = two.acquire(where.launch("heron-9b")).then((lease) => {
+      swapped = true;
+      return lease;
+    });
+    expect(await phase(two, "waiting")).toEqual({ phase: "waiting", model: "heron-9b" });
+    expect(isPidRunning(firstPid)).toBe(true);
+    expect(swapped).toBe(false);
+    running.release();
+    await wanted;
+    expect(isPidRunning(firstPid)).toBe(false);
+    expect(two.state()).toEqual({ phase: "ready", model: "heron-9b" });
+  });
+
+  it("gives a waiting request up when its chat is stopped", async () => {
+    const where = world();
+    await host(where);
+    const [one, two] = [client(where), client(where)];
+    await one.acquire(where.launch("quill-4b"));
+    const stop = new AbortController();
+    const wanted = two.acquire(where.launch("heron-9b"), stop.signal);
+    await phase(two, "waiting");
+    stop.abort(new Error("stopped by the user"));
+    await expect(wanted).rejects.toThrow("stopped by the user");
+    expect(await phase(two, "ready")).toEqual({ phase: "ready", model: "quill-4b" });
+  });
+
+  it("frees the memory when the model was idle long enough", async () => {
+    const where = world();
+    await host(where);
+    const one = client(where);
+    const lease = await one.acquire(where.launch("quill-4b", { idleMs: 50 }));
+    const pid = enginePid(where)!;
+    lease.release();
+    await phase(one, "off");
+    expect(isPidRunning(pid)).toBe(false);
+  });
+
+  it("unloads on request, but never under a running one", async () => {
+    const where = world();
+    await host(where);
+    const one = client(where);
+    const lease = await one.acquire(where.launch("quill-4b"));
+    const pid = enginePid(where)!;
+    await one.unload();
+    await fetch(`${lease.baseUrl}/models`);
+    expect(isPidRunning(pid)).toBe(true);
+    lease.release();
+    await phase(one, "off");
+    expect(isPidRunning(pid)).toBe(false);
+  });
+
+  it("ends the engine with the last runtime, even one that vanished", async () => {
+    const where = world();
+    const running = await host(where, 20);
+    const one = client(where);
+    await one.acquire(where.launch("quill-4b"));
+    const pid = enginePid(where)!;
+    await one.close();
+    await running.closed;
+    expect(isPidRunning(pid)).toBe(false);
+    expect(where.home.recordedProcess()).toBeUndefined();
+  });
+
+  it("explains a model that does not start and serves the next one", async () => {
+    const where = world();
+    await host(where);
+    const one = client(where);
+    const line = "0.01.2 E llama_model_load: unknown model architecture: 'heron'";
+    await expect(
+      one.acquire(where.launch("heron-9b", { args: ["--say", line] }))
+    ).rejects.toMatchObject({ failure: { code: "unsupported-model", detail: line } });
+    expect(one.state()).toMatchObject({ phase: "failed", model: "heron-9b" });
+    await expect(one.acquire(where.launch("quill-4b"))).resolves.toBeDefined();
+  });
+
+  it("loads again after the engine crashed", async () => {
+    const where = world();
+    await host(where);
+    const one = client(where);
+    const lease = await one.acquire(where.launch("quill-4b"));
+    const pid = enginePid(where);
+    await fetch(new URL("/crash", lease.baseUrl)).catch(() => undefined);
+    await phase(one, "failed");
+    await one.acquire(where.launch("quill-4b"));
+    expect(enginePid(where)).not.toBe(pid);
+  });
+
+  it("ends the engine a killed host left behind before it starts its own", async () => {
+    const where = world();
+    const orphan = await EngineProcess.start(where.launch("quill-4b"), where.home, () => undefined);
+    processes.push(orphan);
+    expect(await orphan.loaded()).toBeNull();
+    const pid = enginePid(where)!;
+    // A killed host never saw its engine end, so the record is still there.
+    await host(where);
+    await orphan.exited;
+    expect(isPidRunning(pid)).toBe(false);
+  });
+
+  it("leaves a process alone that only took over a recorded pid", async () => {
+    const where = world();
+    where.home.recordProcess({ pid: process.pid, startTime: "Mon Jan  1 00:00:00 2001" });
+    expect(await endLeftoverEngine(where.home)).toBe(false);
+    expect(where.home.recordedProcess()).toBeUndefined();
+  });
+});
+
+describe("engine client", () => {
+  it("keeps its process alive only while a request waits for a model", async () => {
+    const where = world();
+    await host(where);
+    const socket = (await connectHost(where.address.address))!;
+    const holds: string[] = [];
+    vi.spyOn(socket, "ref").mockImplementation(() => (holds.push("ref"), socket));
+    vi.spyOn(socket, "unref").mockImplementation(() => (holds.push("unref"), socket));
+    const one = new EngineClient({ home: where.home, connect: () => Promise.resolve(socket) });
+    clients.push(one);
+    await one.acquire(where.launch("quill-4b"));
+    expect(holds).toEqual(["unref", "ref", "unref"]);
+  });
+});
+
+describe("EngineHome", () => {
+  it("lies where no sandboxed command can read the key", () => {
+    const denied = resolveSandboxSecretDenyPaths().directories;
+    const key = new EngineHome().keyFile;
+    expect(denied.some((dir) => key.startsWith(dir + path.sep))).toBe(true);
+  });
+
+  it("names one address before anything runs and keeps it", async () => {
+    const { home } = world();
+    const before = home.baseUrl();
+    await home.claimPort();
+    expect(new EngineHome(home.dir).baseUrl()).toBe(before);
+  });
+
+  it("moves on when another program holds the port, and remembers that", async () => {
+    const { home } = world();
+    const other = net.createServer();
+    await new Promise<void>((resolve) => other.listen(home.port(), "127.0.0.1", resolve));
+    const taken = home.port();
+    const port = await home.claimPort();
+    other.close();
+    expect(port).not.toBe(taken);
+    expect(new EngineHome(home.dir).port()).toBe(port);
+  });
+
+  it.skipIf(process.platform === "win32")("keeps the key readable for this user only", () => {
+    const { home } = world();
+    const key = home.apiKey();
+    expect(home.apiKey()).toBe(key);
+    expect(existsSync(home.keyFile)).toBe(true);
+    expect(readFileSync(home.keyFile, "utf8").trim()).toBe(key);
+    expect(statSync(home.keyFile).mode & 0o777).toBe(0o600);
+  });
+});
