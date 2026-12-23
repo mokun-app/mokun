@@ -6,6 +6,7 @@
 
 import { asNonEmptyString, asRecord, isRecord } from "../utils/unknown-record.js";
 import type { GgufFile } from "./gguf-files.js";
+import { onlyPacks } from "./hub-names.js";
 
 const HUB = "https://huggingface.co";
 /** @provenance design */
@@ -34,9 +35,14 @@ export interface HubModel {
   gated: boolean;
   images: boolean;
   license?: string;
+  createdAt?: string;
   updatedAt?: string;
   /** Number of weights the hub counted; some repositories have a side file counted instead. */
   weights?: number;
+  /** What the hub read from one of the files. */
+  architecture?: string;
+  contextTokens?: number;
+  chatTemplate?: string;
 }
 
 export interface HubRepository {
@@ -110,8 +116,13 @@ function hubModel(entry: unknown): HubModel[] {
   const base = Array.isArray(bases) ? asNonEmptyString(asRecord(bases[0])?.id) : undefined;
   const license = tags.find((tag) => tag.startsWith("license:"))?.slice("license:".length);
   const task = asNonEmptyString(record.pipeline_tag);
+  const createdAt = asNonEmptyString(record.createdAt);
   const updatedAt = asNonEmptyString(record.lastModified);
-  const weights = asRecord(record.gguf)?.total;
+  const gguf = asRecord(record.gguf);
+  const weights = gguf?.total;
+  const contextTokens = gguf?.context_length;
+  const architecture = asNonEmptyString(gguf?.architecture);
+  const chatTemplate = asNonEmptyString(gguf?.chat_template);
   return [
     {
       repo,
@@ -121,8 +132,12 @@ function hubModel(entry: unknown): HubModel[] {
       gated: record.gated !== false && record.gated !== undefined,
       images: task === "image-text-to-text" || task === "any-to-any",
       ...(license ? { license } : {}),
+      ...(createdAt ? { createdAt } : {}),
       ...(updatedAt ? { updatedAt } : {}),
-      ...(typeof weights === "number" && weights >= LEAST_WEIGHTS ? { weights } : {})
+      ...(typeof weights === "number" && weights >= LEAST_WEIGHTS ? { weights } : {}),
+      ...(architecture ? { architecture } : {}),
+      ...(typeof contextTokens === "number" && contextTokens > 0 ? { contextTokens } : {}),
+      ...(chatTemplate ? { chatTemplate } : {})
     }
   ];
 }
@@ -145,6 +160,7 @@ async function listModels(
 ): Promise<HubModel[]> {
   for (const field of [
     "baseModels",
+    "createdAt",
     "downloads",
     "gated",
     "gguf",
@@ -160,28 +176,21 @@ async function listModels(
   return Array.isArray(body) ? body.flatMap(hubModel) : [];
 }
 
-const nameParts = (name: string) => name.toLowerCase().split(/[-_.]/);
-
-/**
- * The most used repository that holds this very model as GGUF files. Hugging
- * Face also lists altered models as versions of the original; those say so in
- * their name, so only a name that adds nothing to the original's counts.
- */
-export async function ggufRepositoryOf(
+/** The open repositories that hold this very model as GGUF files, most used first. */
+export async function ggufRepositoriesOf(
   baseModel: string,
   options: { fetch?: HubFetch; signal?: AbortSignal } = {}
-): Promise<HubModel | undefined> {
-  const [owner = "", name = ""] = baseModel.split("/");
-  const plain = [nameParts(name), [...nameParts(owner), ...nameParts(name)]].map((parts) =>
-    parts.join("-")
-  );
+): Promise<HubModel[]> {
   const query = new URLSearchParams({ sort: "downloads", limit: String(RESULTS) });
   query.set("filter", `gguf,base_model:quantized:${baseModel}`);
   const models = await listModels(query, options);
-  return models.find((model) => {
-    const parts = nameParts(model.repo.slice(model.repo.indexOf("/") + 1));
-    return !model.gated && plain.includes(parts.filter((part) => part !== "gguf").join("-"));
-  });
+  return models.filter(({ repo, gated }) => !gated && onlyPacks(repo, baseModel));
+}
+
+export async function ggufRepositoryOf(
+  ...asked: Parameters<typeof ggufRepositoriesOf>
+): Promise<HubModel | undefined> {
+  return (await ggufRepositoriesOf(...asked))[0];
 }
 
 /** `{type, path, size, lfs: {oid}}`: large files carry their SHA-256. */

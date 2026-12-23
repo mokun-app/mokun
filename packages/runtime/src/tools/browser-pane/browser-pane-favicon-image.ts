@@ -71,8 +71,8 @@ export function sniffFavicon(bytes: Uint8Array): FaviconKind | null {
 }
 
 /** The data URL of a raster favicon; null when it is no accepted raster or exceeds the cap. */
-export function faviconDataUrl(bytes: Uint8Array): string | null {
-  if (bytes.length === 0 || bytes.length > FAVICON_MAX_BYTES) return null;
+export function faviconDataUrl(bytes: Uint8Array, maxBytes = FAVICON_MAX_BYTES): string | null {
+  if (bytes.length === 0 || bytes.length > maxBytes) return null;
   const sniffed = sniffFavicon(bytes);
   if (sniffed?.kind !== "raster") return null;
   return `data:${sniffed.mime};base64,${Buffer.from(bytes).toString("base64")}`;

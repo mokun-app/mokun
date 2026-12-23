@@ -52,6 +52,19 @@ final class LocalModelsSnapshotTests: XCTestCase {
         return model
     }
 
+    /// An invented mark, as the runtime sends it.
+    private static let logo: String = {
+        let image = NSImage(size: NSSize(width: 200, height: 200), flipped: false) { rect in
+            NSColor.systemTeal.setFill()
+            rect.fill()
+            NSColor.white.setFill()
+            NSBezierPath(ovalIn: rect.insetBy(dx: 50, dy: 50)).fill()
+            return true
+        }
+        let png = image.tiffRepresentation.flatMap(NSBitmapImageRep.init(data:))?.representation(using: .png, properties: [:]) ?? Data()
+        return "data:image/png;base64,\(png.base64EncodedString())"
+    }()
+
     override func tearDown() async throws {
         MokunAPIService.shared.currentState = nil
         MokunAPIService.shared.cachedSettings = nil
@@ -92,8 +105,9 @@ final class LocalModelsSnapshotTests: XCTestCase {
         let model = try await local(try Fixtures.status(), try Fixtures.library())
         let fake = LocalModelsFake()
         fake.results = [
-            try Fixtures.result("acme/Heron", name: "Heron 35B", fit: "fits", images: true), try Fixtures.result("acme/Wren", name: "Wren 9B", fit: "fits"),
-            try Fixtures.result("acme/Plover", name: "Plover 24B Instruct", fit: "tight"), try Fixtures.result("acme/Whale", name: "Whale 400B", fit: "tooLarge")
+            try Fixtures.result("acme/Heron", name: "Heron 35B", fit: "fits", images: true, packers: ["acme", "birds"], about: "Open mixture-of-experts model that reads text and images, made for coding agents and long documents."),
+            try Fixtures.result("acme/Wren", name: "Wren 9B", fit: "fits", about: "Small model for everyday chat"),
+            try Fixtures.result("acme/Plover", name: "Plover 24B Instruct", fit: "fits", gated: true), try Fixtures.result("acme/Whale", name: "Whale 400B", fit: "tooLarge")
         ]
         let versions = [("Q4_K_M", 4, 30, true, "fits"), ("Q5_K_S", 5, 36, false, "fits"), ("Q5_K_M", 5, 38, true, "fits"), ("Q6_K", 6, 45, true, "fits"), ("Q8_0", 8, 61, true, "tooLarge")]
             .map { Fixtures.version($0.0, bits: $0.1, bytes: $0.2 * 1_000_000_000, main: $0.3, fit: $0.4) }
@@ -103,10 +117,17 @@ final class LocalModelsSnapshotTests: XCTestCase {
         find.onlyFitting = false
         find.search(fake)
         await find.waitUntilIdle()
+        fake.makers = [HubMaker(id: "heron-labs", name: "Heron Labs", logo: Self.logo)]
+        await model.makers.learn(["heron-labs"], fake)
         try await render("find", size: FindModelsSheet.size) { FindModelsSheet(local: model, model: find) {} }
         find.showsAllVersions = true
         find.choose("Q8_0")
         try await render("find-too-large", size: FindModelsSheet.size) { FindModelsSheet(local: model, model: find) {} }
+        fake.results = [try Fixtures.result("acme/Whale", name: "Whale 400B", fit: "tooLarge")]
+        find.search(fake)
+        await find.waitUntilIdle()
+        find.show(onlyFitting: true, fake)
+        try await render("find-nothing", size: FindModelsSheet.size) { FindModelsSheet(local: model, model: find) {} }
     }
 
     func testCustomize() async throws {
@@ -146,8 +167,9 @@ final class LocalModelsSnapshotTests: XCTestCase {
         ]
         let status = try Fixtures.status(phase: "ready", downloads: [Fixtures.download(extra: #","secondsLeft":1130"#)], extra: #","model":"acme/Heron:Q6_K","usedMiB":38912"#)
         let full = try await local(status, try Fixtures.library(models: models, otherApps: apps, folders: folders, faster: Fixtures.faster))
-        try await render("provider-models", size: size) { LocalEngineDetailView(vm: ProvidersViewModel(), local: full, isLive: true) }
+        try await render("provider-models", size: size) { LocalEngineDetailView(vm: ProvidersViewModel(), local: full) }
+        try await render("provider-folders", size: size) { LocalEngineDetailView(vm: ProvidersViewModel(), local: full, page: .folders) }
         let empty = try await local(try Fixtures.status(suggestions: Fixtures.ready), try Fixtures.library(otherApps: apps))
-        try await render("provider-empty", size: size) { LocalEngineDetailView(vm: ProvidersViewModel(), local: empty, isLive: false) }
+        try await render("provider-empty", size: size) { LocalEngineDetailView(vm: ProvidersViewModel(), local: empty) }
     }
 }

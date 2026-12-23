@@ -30,6 +30,19 @@ describe("handleLocalModelAction", () => {
     expect(download).toHaveBeenCalledWith("acme/Finch-4B-GGUF", "Q8_0");
   });
 
+  it("asks about makers by name only", async () => {
+    const makers = vi.fn(async () => [{ id: "finch-ai", name: "Finch AI" }]);
+    expect(
+      await handleLocalModelAction(depsWith({ makers }), "getModelMakers", {
+        ids: ["finch-ai", 7, null]
+      })
+    ).toEqual({
+      handled: true,
+      result: { success: true, makers: [{ id: "finch-ai", name: "Finch AI" }] }
+    });
+    expect(makers).toHaveBeenCalledWith(["finch-ai"]);
+  });
+
   it("tells which start option stands in the way of saving", async () => {
     const customize = vi.fn(() => Promise.reject(new RefusedStartOption("--tools")));
     const params = { id: "acme/Finch-4B-GGUF:Q8_0", choices: { startOptions: "--tools all" } };

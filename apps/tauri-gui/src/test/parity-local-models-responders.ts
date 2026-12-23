@@ -18,6 +18,7 @@ import {
   emptyLibrary,
   engineOff,
   fasterEngines,
+  makers,
   otherAppsModel,
   ownModel,
   repository,
@@ -120,7 +121,10 @@ export function registerLocalModelResponders(
         return show({ ...status, downloads: [{ ...row, phase: "running", bytes }] });
       }
       clearInterval(timer);
-      library = { ...library, models: [{ ...ownModel, id, name: row.name }, ...library.models] };
+      library = {
+        ...library,
+        models: [{ ...ownModel, id, name: row.name, maker: row.maker }, ...library.models]
+      };
       show({ ...status, downloads: [] });
     }, DOWNLOAD.everyMs);
   };
@@ -143,18 +147,32 @@ export function registerLocalModelResponders(
     const models = searchRows.filter((row) => row.name.toLowerCase().includes(words.toLowerCase()));
     return { success: true, models };
   });
+  transport.respondOk("getModelMakers", (query) => ({
+    success: true,
+    makers: makers.filter(
+      ({ id }) => isRecord(query) && Array.isArray(query.ids) && query.ids.includes(id)
+    )
+  }));
+  const found = (repo: unknown) => {
+    const row = searchRows.find(({ packings }) => packings.some((item) => item.repo === repo));
+    return { row, packing: row?.packings.find((item) => item.repo === repo) };
+  };
   transport.respondOk("getLocalModelVersions", (query) => {
-    const row = searchRows.find((item) => isRecord(query) && item.repo === query.repo);
+    const { row, packing } = found(isRecord(query) ? query.repo : undefined);
+    const { gated = false, ...source } = packing ?? {};
     return {
       success: true,
-      repository: { ...repository, repo: row?.repo, name: row?.name, packer: row?.packer }
+      repository: { ...repository, ...source, name: row?.name, gated }
     };
   });
   transport.respondOk("downloadLocalModel", (query) => {
     const { repo, version } = query as { repo: string; version: string };
-    const name = searchRows.find((row) => row.repo === repo)?.name ?? repo;
+    const { name = repo, maker = "" } = found(repo).row ?? {};
     const id = `${repo}:${version}`;
-    show({ ...status, downloads: [{ ...runningDownload, id, name, quant: version, bytes: 0 }] });
+    show({
+      ...status,
+      downloads: [{ ...runningDownload, id, name, maker, quant: version, bytes: 0 }]
+    });
     run(id);
     return { success: true, id };
   });

@@ -367,6 +367,7 @@ export const IPC_LOCAL_MODEL_METHODS = new Set<IpcMethod>([
   "getLocalLibrary",
   "suggestLocalModel",
   "searchLocalModels",
+  "getModelMakers",
   "getLocalModelVersions",
   "downloadLocalModel",
   "resumeLocalDownload",

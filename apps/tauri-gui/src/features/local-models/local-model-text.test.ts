@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  emptyLibrary,
   otherAppsModel,
   ownModel,
   runningDownload,
@@ -19,6 +20,7 @@ import {
   progressText,
   qualityText,
   whereFoundText,
+  whereKeptText,
   wordsPerSecond
 } from "./local-model-text.js";
 
@@ -108,5 +110,18 @@ describe("local model texts", () => {
     expect(folderName({ ...added, path: "D:\\models" })).toBe("models");
     expect(folderName(standardFolder)).toBe("Mokun models");
     expect(plain(folderFacts(added))).toBe("Drive data, 210 GB free · 4 models");
+  });
+
+  it("says where new models go, after what is wrong", () => {
+    const away = { ...standardFolder, path: "/mnt/old", standard: false, downloads: false };
+    const folders = [standardFolder, { ...away, connected: false }];
+    expect(plain(whereKeptText({ ...emptyLibrary, folders }))).toMatch(
+      /^New models go to Mokun models · .*210 GB free · 1 drive missing$/
+    );
+    expect(whereKeptText(emptyLibrary)).not.toContain("missing");
+    const engine = { path: "/opt/llama-server", found: false };
+    expect(whereKeptText({ ...emptyLibrary, engine })).toBe(
+      "/opt/llama-server is not there anymore."
+    );
   });
 });

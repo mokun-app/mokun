@@ -2179,6 +2179,7 @@ pub fn run() {
             model_folders::use_model_folder_from_grant,
             model_folders::use_listed_model_folder,
             model_folders::open_model_folder,
+            model_folders::show_model_file,
             chat_attachments::show_chat_attachment_picker,
             chat_attachments::attach_chat_file_from_grant,
             chat_attachments::attach_brief_file_from_grant,

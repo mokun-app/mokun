@@ -77,6 +77,7 @@ const put = async (file: string, bytes: Uint8Array | string = ggufBytes(HEADER))
 
 const file = (name: string, size: number) => ({ path: name, size, sha256: "ab".repeat(32) });
 const repository = vi.fn(async () => ({
+  repo: REPO,
   commit: "c0ffee",
   gated: false,
   files: [
@@ -244,7 +245,7 @@ describe("LocalLibrary", () => {
 
   it("refuses versions the repository does not have and gated repositories", async () => {
     await expect(library().download(REPO, "Q2_K")).rejects.toMatchObject({ code: "not-found" });
-    repository.mockResolvedValueOnce({ commit: "c0ffee", gated: true, files: [] });
+    repository.mockResolvedValueOnce({ repo: REPO, commit: "c0ffee", gated: true, files: [] });
     await expect(library().download(REPO, "Q8_0")).rejects.toMatchObject({ code: "gated" });
     expect(client.started).toEqual([]);
   });

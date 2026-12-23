@@ -23,6 +23,9 @@ export interface LocalModelRow {
   /** The id chats use: `owner/repo:version`, without an owner for a file that lies loose in a folder. */
   id: string;
   name: string;
+  /** Account of the maker on the hub (`HubMaker`); empty where nothing names one. */
+  maker: string;
+  file: string;
   quant?: string;
   bits?: number;
   sizeBytes: number;
@@ -36,6 +39,7 @@ export interface LocalModelRow {
 export interface LocalDownloadRow {
   id: string;
   name: string;
+  maker: string;
   quant?: string;
   phase: DownloadPhase;
   bytes: number;
@@ -183,18 +187,41 @@ export interface LocalModelSetup {
   refusedOption?: string;
 }
 
-/** One repository in the results of a search. */
+/** One model in the results of a search. */
 export interface LocalSearchRow {
+  /** Where its files are taken from unless another packing is chosen. */
   repo: string;
   name: string;
-  /** Who packed the files. */
-  packer: string;
-  downloads: number;
+  /** Account of the maker on the hub (`HubMaker`). */
+  maker: string;
+  /** One sentence, in English; absent where nobody wrote a reliable one. */
+  description?: string;
   images: boolean;
-  gated: boolean;
+  tools: boolean;
+  thinking: boolean;
+  /** Day the model came out, or its files were put up. */
+  releasedAt?: string;
+  parameters?: number;
+  architecture?: string;
+  /** The longest conversation it was trained for. */
+  contextTokens?: number;
   license?: string;
   /** Judged by the number of weights alone; absent when that leaves it open. */
   fit?: "fits" | "tooLarge";
+  /** Everyone who packed it, that of `repo` first. */
+  packings: LocalPacking[];
+}
+
+/** A repository that holds a model's files. */
+export interface LocalPacking {
+  repo: string;
+  packer: string;
+  /** In the last month. */
+  downloads: number;
+  likes: number;
+  /** The maker wants to be asked first, on the website. */
+  gated: boolean;
+  updatedAt?: string;
 }
 
 export interface LocalVersionRow {

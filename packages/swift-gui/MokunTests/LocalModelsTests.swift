@@ -18,7 +18,7 @@ enum LocalModelFixtures {
 
     static func download(_ phase: String = "running", extra: String = "") -> String {
         """
-        {"id":"acme/Heron-35B-A3B-GGUF:UD-Q6_K_XL","name":"Heron 35B","quant":"Q6_K","phase":"\(phase)",
+        {"id":"acme/Heron-35B-A3B-GGUF:UD-Q6_K_XL","name":"Heron 35B","maker":"heron-labs","quant":"Q6_K","phase":"\(phase)",
          "bytes":12000000000,"totalBytes":52000000000\(extra)}
         """
     }
@@ -31,7 +31,7 @@ enum LocalModelFixtures {
 
     static func model(_ id: String, name: String, source: String = "own", fit: String = "fits", bits: Int = 6, bytes: Int = 52_000_000_000) -> String {
         """
-        {"id":"\(id)","name":"\(name)","quant":"Q\(bits)_K","bits":\(bits),"sizeBytes":\(bytes),"images":true,"source":"\(source)","fit":"\(fit)",
+        {"id":"\(id)","name":"\(name)","maker":"\(name.split(separator: " ")[0].lowercased())-labs","file":"/Users/alice/.mokun/local-models/model.gguf","quant":"Q\(bits)_K","bits":\(bits),"sizeBytes":\(bytes),"images":true,"source":"\(source)","fit":"\(fit)",
          "contextTokens":131072,"memory":{"modelMiB":31744,"conversationMiB":7168,"tableMiB":0}}
         """
     }
@@ -50,9 +50,16 @@ enum LocalModelFixtures {
 
     static let faster = #"{"engines":[{"id":"splash","name":"Splash","url":"https://example.com/splash"}],"models":["Heron 35B","Wren 9B"]}"#
 
-    static func result(_ repo: String, name: String, fit: String?, images: Bool = false, gated: Bool = false) throws -> LocalSearchResult {
-        try decode("""
-        {"repo":"\(repo)","name":"\(name)","packer":"acme","downloads":1200,"images":\(images),"gated":\(gated),"license":"apache-2.0"\(fit.map { #","fit":"\#($0)""# } ?? "")}
+    static func result(_ repo: String, name: String, fit: String?, images: Bool = false, gated: Bool = false, packers: [String] = ["acme"], about: String? = nil) throws -> LocalSearchResult {
+        let packings = packers.enumerated().map { index, packer in
+            """
+            {"repo":"\(index == 0 ? repo : "\(packer)/\(name)")","packer":"\(packer)","downloads":\(412_000 / (index + 1)),"likes":1240,"gated":\(gated),"updatedAt":"2026-11-02T08:00:00.000Z"}
+            """
+        }
+        return try decode("""
+        {"repo":"\(repo)","name":"\(name)","maker":"\(name.split(separator: " ")[0].lowercased())-labs","images":\(images),"tools":true,"thinking":\(images),
+         "releasedAt":"2026-08","parameters":35000000000,"architecture":"heronmoe","contextTokens":262144,"license":"apache-2.0",
+         "packings":[\(packings.joined(separator: ","))]\(about.map { #","description":"\#($0)""# } ?? "")\(fit.map { #","fit":"\#($0)""# } ?? "")}
         """)
     }
 
@@ -83,6 +90,7 @@ enum LocalModelFixtures {
 final class LocalModelsFake: LocalModelsServing {
     var library: LocalLibrary?
     var results: [LocalSearchResult] = []
+    var makers: [HubMaker] = []
     var quick: LocalRepository?
     var measured: LocalRepository?
     var refusal: LocalModelsRefusal?
@@ -104,6 +112,10 @@ final class LocalModelsFake: LocalModelsServing {
     func searchLocalModels(_ words: String) async throws -> [LocalSearchResult] {
         try called("search \(words)")
         return results
+    }
+    func modelMakers(_ ids: [String]) async throws -> [HubMaker] {
+        try called("makers \(ids.joined(separator: " "))")
+        return makers.filter { ids.contains($0.id) }
     }
     func localModelVersions(repo: String, measure: Bool) async throws -> LocalRepository {
         try called(measure ? "measure \(repo)" : "versions \(repo)")
@@ -334,6 +346,34 @@ final class LocalModelsTests: XCTestCase {
         XCTAssertFalse(model.isMeasuring)
     }
 
+    func testTheFilesOfAnotherPackerAreTakenWhenChosen() async throws {
+        let api = try api()
+        api.results = [try Fixtures.result("acme/Heron", name: "Heron 35B", fit: "fits", packers: ["acme", "birds"])]
+        let model = await search(api)
+        model.take(from: "birds/Heron 35B", api)
+        await model.waitUntilIdle()
+        XCTAssertEqual(model.packing?.packer, "birds")
+        XCTAssertEqual(model.selected?.repo, "acme/Heron")
+        XCTAssertEqual(api.calls.last, "measure birds/Heron 35B")
+    }
+
+    func testMakersAreAskedForOnceAndAgainOnlyWhenTheyDidNotAnswer() async {
+        let api = LocalModelsFake()
+        api.makers = [HubMaker(id: "heron-labs", name: "Heron Labs", logo: nil)]
+        let makers = ModelMakers()
+        await makers.learn(["heron-labs", "wren-labs", "", "heron-labs"], api)
+        await makers.learn(["heron-labs", "wren-labs"], api)
+        XCTAssertEqual(api.calls, ["makers heron-labs wren-labs", "makers wren-labs"])
+        XCTAssertEqual([makers.name("heron-labs"), makers.name("wren-labs")], ["Heron Labs", "wren-labs"])
+    }
+
+    func testDaysAreReadInEveryFormTheyComeIn() {
+        XCTAssertEqual(LocalModelText.day("2026-11"), LocalModelText.day("2026-11-01T08:00:00.000Z"))
+        XCTAssertNotNil(LocalModelText.day("2026-11-02"))
+        XCTAssertNil(LocalModelText.day("soon"))
+        XCTAssertNil(LocalModelText.day(nil))
+    }
+
     // MARK: - Providers
 
     func testMokunsOwnEngineIsAlwaysListedAndCountsOnlyWithAModel() {
@@ -346,15 +386,21 @@ final class LocalModelsTests: XCTestCase {
         XCTAssertTrue(ProviderSourceRows.hasProvider(withModel))
     }
 
-    func testTheEngineLineNamesTheModelAndItsMemory() throws {
-        let library = try Fixtures.library(models: [Fixtures.model("acme/Heron:Q6_K", name: "Heron 35B")])
+    func testTheEngineLineSaysWhyAStartFailedAndWhatIsUsed() throws {
+        let library = try Fixtures.library()
         XCTAssertNil(LocalEngineStateLine.make(try Fixtures.status(), library: library))
-        let loading = LocalEngineStateLine.make(try Fixtures.status(phase: "loading", extra: #","model":"acme/Heron:Q6_K""#), library: library)
-        XCTAssertEqual(loading?.isWorking, true)
-        XCTAssertEqual(loading?.text.contains("Heron 35B"), true)
-        let failed = LocalEngineStateLine.make(try Fixtures.status(phase: "failed", extra: #","model":"acme/Heron:Q6_K","failure":"damaged-file","failureText":"The file is damaged.""#), library: library)
-        XCTAssertEqual(failed?.reason, "The file is damaged.")
-        let loaded = LocalEngineStateLine.make(try Fixtures.status(phase: "ready", extra: #","model":"acme/Heron:Q6_K","usedMiB":38912"#), library: library)
+        XCTAssertEqual(LocalEngineStateLine.make(try Fixtures.status(phase: "loading"), library: library)?.isWorking, true)
+        let failed = LocalEngineStateLine.make(try Fixtures.status(phase: "failed", extra: #","failure":"damaged-file","failureText":"The file is damaged.""#), library: library)
+        XCTAssertEqual(failed, LocalEngineStateLine(text: "The file is damaged.", failed: true))
+        let loaded = LocalEngineStateLine.make(try Fixtures.status(phase: "ready", extra: #","usedMiB":38912"#), library: library)
         XCTAssertEqual(loaded?.text.contains("38"), true)
+    }
+
+    func testTheWayToTheFoldersNamesWhatIsWrongFirst() throws {
+        let folders = [Fixtures.folder(), Fixtures.folder("/Volumes/Travel/gguf", standard: false, downloads: false, connected: false)]
+        let words = LocalModelText.whereKept(try Fixtures.library(folders: folders))
+        XCTAssertTrue(words.contains("212"))
+        XCTAssertTrue(words.contains("1 drive"))
+        XCTAssertFalse(LocalModelText.whereKept(try Fixtures.library()).contains("drive"))
     }
 }

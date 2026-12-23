@@ -30,3 +30,8 @@ export const useListedModelFolder = (
 export async function openModelFolder(connectionId: string, path: string): Promise<void> {
   await invoke("open_model_folder", { connectionId, path });
 }
+
+/** Shows the file of a listed model in the file manager; it is never opened. */
+export async function showModelFile(connectionId: string, file: string): Promise<void> {
+  await invoke("show_model_file", { connectionId, file });
+}

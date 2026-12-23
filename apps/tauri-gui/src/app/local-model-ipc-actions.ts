@@ -16,6 +16,7 @@ import {
 } from "../infrastructure/tauri/desktop-bridge.js";
 import {
   openModelFolder,
+  showModelFile,
   useListedModelFolder,
   useModelFolderFromGrant
 } from "../infrastructure/tauri/model-folder-bridge.js";
@@ -71,6 +72,7 @@ export function localModelActionsFor(chatStore: RuntimePort): LocalModelActions 
     library: async () => (await call("getLocalLibrary", undefined)).library,
     suggest: async () => void (await call("suggestLocalModel", undefined)),
     search: async (words) => (await call("searchLocalModels", { words })).models,
+    makers: async (ids) => (await call("getModelMakers", { ids })).makers,
     versions: async (repo, measure) =>
       (await call("getLocalModelVersions", { repo, measure })).repository,
     download: async (repo, version) => void (await call("downloadLocalModel", { repo, version })),
@@ -99,6 +101,7 @@ export function localModelActionsFor(chatStore: RuntimePort): LocalModelActions 
     useFolder: async (path, use) =>
       void accepted(await useListedModelFolder(connection(), path, use)),
     openFolder: async (path) => openModelFolder(connection(), path),
+    showFile: async (file) => showModelFile(connection(), file),
     pickFolder: async (use) => {
       const picked = await pickDirectory({
         title: uiText(

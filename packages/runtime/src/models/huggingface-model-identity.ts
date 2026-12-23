@@ -11,7 +11,7 @@
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { asRecord } from "../utils/unknown-record.js";
 import { publishedSampling, type SamplingParams } from "./sampling-policy.js";
-import { storeHubCard, storedHubCard } from "./huggingface-model-store.js";
+import { hubCards } from "./huggingface-model-store.js";
 import { hubRepoOf, weightsNameOf } from "./weights-name.js";
 
 export interface HuggingFaceModelCard {
@@ -41,7 +41,7 @@ export function resetHuggingFaceModelCache(): void {
 
 export function cachedHuggingFaceModel(modelId: string): HuggingFaceModelCard | null | undefined {
   const key = modelId.trim();
-  return cache.get(key) ?? storedHubCard(key)?.card ?? cache.get(key);
+  return cache.get(key) ?? hubCards.get(key)?.value ?? cache.get(key);
 }
 
 export function parseHuggingFaceModelPayload(body: unknown): HuggingFaceModelCard | undefined {
@@ -110,10 +110,10 @@ export async function primeHuggingFaceModel(
   if (!key || key.length > 240) return undefined;
   const cached = cache.get(key);
   if (cached !== undefined) return cached ?? undefined;
-  const stored = storedHubCard(key);
+  const stored = hubCards.get(key);
   if (stored?.fresh) {
-    cache.set(key, stored.card);
-    return stored.card;
+    cache.set(key, stored.value);
+    return stored.value;
   }
 
   const controller = new AbortController();
@@ -125,13 +125,13 @@ export async function primeHuggingFaceModel(
       ? await fetchCard(fetchImpl, `${HF_API}/${encodeRepo(repo)}`, controller.signal)
       : await fetchSearch(fetchImpl, weightsNameOf(key), controller.signal);
     const described = card && (await withRepoFiles(fetchImpl, card, controller.signal));
-    if (described) await storeHubCard(key, described);
-    cache.set(key, described ?? stored?.card ?? null);
-    return described ?? stored?.card;
+    if (described) await hubCards.put(key, described);
+    cache.set(key, described ?? stored?.value ?? null);
+    return described ?? stored?.value;
   } catch (error) {
     noteSuppressedError("huggingface-model-identity.primeHuggingFaceModel", error, "probe");
-    cache.set(key, stored?.card ?? null);
-    return stored?.card;
+    cache.set(key, stored?.value ?? null);
+    return stored?.value;
   } finally {
     clearTimeout(timer);
   }

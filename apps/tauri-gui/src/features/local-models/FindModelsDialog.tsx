@@ -5,111 +5,63 @@
  */
 
 import type { JSX } from "react";
-import type { LocalSearchRow } from "@mokun/runtime/ipc/browser";
 import { uiText } from "../../i18n/ui-text.js";
-import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { Button } from "../../ui/primitives/Button.js";
 import { ModalDivider, ModalSurface } from "../../ui/primitives/Dialog.js";
-import { InlineError } from "../../ui/primitives/InlineError.js";
+import { EmptyState } from "../../ui/primitives/EmptyState.js";
 import { SegmentedControl } from "../../ui/primitives/SegmentedControl.js";
 import { Spinner } from "../../ui/primitives/Spinner.js";
 import { SearchField } from "../../ui/primitives/TextField.js";
 import { tierStyle } from "../../ui/theme/hierarchy.js";
-import {
-  iconSizes,
-  paletteFor,
-  radii,
-  roleStyle,
-  sizeStyle,
-  type ThemeMode
-} from "../../ui/theme/tokens.js";
+import { paletteFor, roleStyle, type ThemeMode } from "../../ui/theme/tokens.js";
 import { FindModelsDetail } from "./FindModelsDetail.js";
-import { FitLabel } from "./LocalModelParts.js";
+import { FindModelsRow } from "./FindModelsRow.js";
 import { useFindModels, type FindModels } from "./use-find-models.js";
 import type { LocalModels } from "./use-local-models.js";
+import { useMakersOf, type ModelMakers } from "./use-model-makers.js";
 
 /** @provenance design */
-const SIZE = { width: 940, height: 640, list: 332 } as const;
+const SIZE = { width: 940, height: 640, list: 360 } as const;
 
-function ResultRow({
+/** In place of both sides: nothing was found, nothing fits, or the hub did not answer. */
+function Nothing({ mode, find }: { mode: ThemeMode; find: FindModels }): JSX.Element {
+  const button = (label: string, onClick: () => void): JSX.Element => (
+    <Button mode={mode} size="compact" onClick={onClick}>
+      {label}
+    </Button>
+  );
+  if (find.searchError) {
+    return (
+      <EmptyState
+        mode={mode}
+        role="alert"
+        glyph="warning"
+        title={find.searchError}
+        action={button(uiText("localModels.tryAgain"), find.searchAgain)}
+      />
+    );
+  }
+  return (
+    <EmptyState
+      mode={mode}
+      glyph="magnifying-glass"
+      title={uiText(find.hasResults ? "localModels.find.nothingFits" : "localModels.find.nothing")}
+      {...(find.hasResults
+        ? { action: button(uiText("localModels.find.showAll"), () => find.setOnlyFitting(false)) }
+        : { text: uiText("localModels.find.nothingHint") })}
+    />
+  );
+}
+
+function ResultList({
   mode,
-  result,
-  selected,
-  onSelect
+  find,
+  makers
 }: {
   mode: ThemeMode;
-  result: LocalSearchRow;
-  selected: boolean;
-  onSelect: () => void;
+  find: FindModels;
+  makers: ModelMakers;
 }): JSX.Element {
-  const palette = paletteFor(mode);
-  const oneLine = { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } as const;
-  return (
-    <li>
-      <button
-        type="button"
-        aria-current={selected || undefined}
-        className={selected ? undefined : "cx-hover-row"}
-        onClick={onSelect}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 10,
-          width: "100%",
-          padding: "8px 12px",
-          borderRadius: radii.row,
-          textAlign: "start",
-          ...(selected ? { background: palette.rowSelectedFill } : {})
-        }}
-      >
-        <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
-          <span style={{ ...sizeStyle("body", "semibold"), color: palette.ink, ...oneLine }}>
-            {result.name}
-          </span>
-          <span style={{ ...sizeStyle("caption"), color: palette.inkMuted, ...oneLine }}>
-            {result.packer}
-          </span>
-        </span>
-        {result.images ? (
-          <span
-            role="img"
-            aria-label={uiText("localModels.find.images")}
-            title={uiText("localModels.find.images")}
-            style={{ display: "inline-flex", color: palette.inkMuted }}
-          >
-            <PhosphorGlyph id="eye" size={iconSizes.control} />
-          </span>
-        ) : null}
-        {result.fit === "tooLarge" ? <FitLabel mode={mode} fit="tooLarge" /> : null}
-      </button>
-    </li>
-  );
-}
-
-function NothingFound({ mode, find }: { mode: ThemeMode; find: FindModels }): JSX.Element {
-  return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: 10,
-        padding: "24px 12px",
-        ...sizeStyle("body", "semibold"),
-        color: paletteFor(mode).ink
-      }}
-    >
-      {uiText(find.hasResults ? "localModels.find.nothingFits" : "localModels.find.nothing")}
-      {find.hasResults ? (
-        <Button mode={mode} size="compact" onClick={() => find.setOnlyFitting(false)}>
-          {uiText("localModels.find.showAll")}
-        </Button>
-      ) : null}
-    </div>
-  );
-}
-
-function ResultList({ mode, find }: { mode: ThemeMode; find: FindModels }): JSX.Element {
   const heading = uiText(find.isAnswer ? "localModels.find.results" : "localModels.find.goodPicks");
   return (
     <nav
@@ -134,19 +86,22 @@ function ResultList({ mode, find }: { mode: ThemeMode; find: FindModels }): JSX.
         <h3 style={{ margin: 0, ...tierStyle(mode, "group") }}>{heading}</h3>
         {find.searching ? <Spinner /> : null}
       </div>
-      {find.searchError ? (
-        <InlineError mode={mode} size="body" margin="0 12px">
-          {find.searchError}
-        </InlineError>
-      ) : find.shown.length === 0 && !find.searching ? (
-        <NothingFound mode={mode} find={find} />
-      ) : null}
-      <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 2 }}>
+      <ul
+        style={{
+          listStyle: "none",
+          margin: 0,
+          padding: 0,
+          display: "grid",
+          gridTemplateColumns: "minmax(0, 1fr)",
+          gap: 2
+        }}
+      >
         {find.shown.map((result) => (
-          <ResultRow
+          <FindModelsRow
             key={result.repo}
             mode={mode}
             result={result}
+            makers={makers}
             selected={result.repo === find.selected?.repo}
             onSelect={() => find.select(result.repo)}
           />
@@ -167,6 +122,7 @@ export function FindModelsDialog({
 }): JSX.Element {
   const palette = paletteFor(mode);
   const find = useFindModels(local.actions);
+  useMakersOf(local.makers, find.shown);
   const title = uiText("localModels.findModels");
   return (
     <ModalSurface
@@ -224,8 +180,14 @@ export function FindModelsDialog({
       </header>
       <ModalDivider mode={mode} />
       <div style={{ flex: 1, minHeight: 0, display: "flex" }}>
-        <ResultList mode={mode} find={find} />
-        <FindModelsDetail mode={mode} find={find} local={local} onStarted={onClose} />
+        {find.shown.length === 0 && !find.searching ? (
+          <Nothing mode={mode} find={find} />
+        ) : (
+          <>
+            <ResultList mode={mode} find={find} makers={local.makers} />
+            <FindModelsDetail mode={mode} find={find} local={local} onStarted={onClose} />
+          </>
+        )}
       </div>
     </ModalSurface>
   );

@@ -1,221 +1,47 @@
 /**
- * Settings › Providers › Mokun: the engine Mokun brings along. Its models and
- * their downloads, what the loaded one takes of the memory, and where the
- * files are kept.
+ * Settings › Providers › Mokun: the models on this computer and their
+ * downloads. Where the files are kept and which engine runs them is a page of
+ * its own behind the last row.
  */
 
-import { useRef, useState, type JSX } from "react";
-import type { LocalDownloadRow, LocalModelRow } from "@mokun/runtime/ipc/browser";
-import type { ModelChoiceRef } from "../../domain/unavailable-models.js";
+import { useState, type JSX } from "react";
+import type { LocalLibraryView, LocalModelRow } from "@mokun/runtime/ipc/browser";
 import { uiText } from "../../i18n/ui-text.js";
+import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { useConfirmAlert } from "../../ui/primitives/AlertDialog.js";
 import { Button } from "../../ui/primitives/Button.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
-import { PopupMenuButton } from "../../ui/primitives/PopupMenuButton.js";
-import { SettingsPaneCard, SettingsRow } from "../../ui/primitives/SettingsPaneCard.js";
-import { Spinner } from "../../ui/primitives/Spinner.js";
-import { Switch } from "../../ui/primitives/Switch.js";
-import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
-import { iconSizes, paletteFor, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
-import { FindModelsDialog } from "../local-models/FindModelsDialog.js";
 import {
-  LOCAL_ENGINE_NAME,
-  LOCAL_ENGINE_PROVIDER,
-  isCustomized
-} from "../local-models/local-model-actions.js";
+  SettingsCard,
+  SettingsPaneCard,
+  SettingsRow
+} from "../../ui/primitives/SettingsPaneCard.js";
+import { Spinner } from "../../ui/primitives/Spinner.js";
+import { iconSizes, paletteFor, type ThemeMode } from "../../ui/theme/tokens.js";
+import { FindModelsDialog } from "../local-models/FindModelsDialog.js";
+import { LOCAL_ENGINE_NAME, LOCAL_ENGINE_PROVIDER } from "../local-models/local-model-actions.js";
 import { engineStateLine } from "../local-models/local-model-offer.js";
-import { diskSize, modelFacts } from "../local-models/local-model-text.js";
-import { LocalDownloadControls } from "../local-models/LocalDownloadControls.js";
+import { diskSize, whereKeptText } from "../local-models/local-model-text.js";
 import { LocalModelOfferCard } from "../local-models/LocalModelOfferCard.js";
-import { DownloadProgress, FitLabel, StateDot } from "../local-models/LocalModelParts.js";
 import { LocalModelSetupPage } from "../local-models/LocalModelSetupPage.js";
-import type { LocalModels } from "../local-models/use-local-models.js";
+import { useMakersOf } from "../local-models/use-model-makers.js";
+import { SettingsNote } from "../settings/settings-controls.js";
 import { FasterEngineNotice } from "./FasterEngineNotice.js";
-import { InUseOffPopover } from "./InUseOffPopover.js";
-import { LocalEngineExpertSettings } from "./LocalEngineExpertSettings.js";
-import { LocalModelFolders } from "./LocalModelFolders.js";
+import { LocalEngineFoldersPage } from "./LocalEngineFoldersPage.js";
+import {
+  EngineState,
+  LocalDownloadSettingsRow,
+  LocalModelSettingsRow,
+  type LocalModelSettingsRowProps
+} from "./LocalModelSettingsRow.js";
 import { ProviderTitle } from "./ProviderDetailHeader.js";
-import type { EnabledModel, SettingsRecord } from "./provider-settings-model.js";
-import { turnOffPlan } from "./provider-switch-plan.js";
-
-export interface LocalEngineDetailProps {
-  mode: ThemeMode;
-  local: LocalModels;
-  settings: SettingsRecord | null;
-  checked: ReadonlyArray<EnabledModel>;
-  choices: ReadonlyArray<ModelChoiceRef>;
-  live: { provider: string; model: string | null };
-  onToggle: (model: string) => void;
-}
-
-/** What the engine does right now; nothing while no model is loaded. */
-function EngineState({ mode, local }: { mode: ThemeMode; local: LocalModels }): JSX.Element | null {
-  const palette = paletteFor(mode);
-  const line = engineStateLine(local.status, local.library);
-  if (!line) return null;
-  const failed = line.tone === "failed";
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-      {line.tone === "working" ? (
-        <Spinner />
-      ) : (
-        <StateDot mode={mode} tone={failed ? "danger" : "success"} />
-      )}
-      <span
-        role="status"
-        style={{
-          flex: 1,
-          ...sizeStyle("body", "medium"),
-          color: failed ? palette.danger : palette.inkSecondary
-        }}
-      >
-        {line.text}
-        {line.reason ? (
-          <span
-            style={{ display: "block", ...sizeStyle("bodySmall"), color: palette.inkSecondary }}
-          >
-            {line.reason}
-          </span>
-        ) : null}
-      </span>
-      {line.tone === "ready" ? (
-        <Button
-          mode={mode}
-          size="compact"
-          title={uiText("localModels.page.unloadHelp")}
-          disabled={local.busyId !== null}
-          onClick={local.unload}
-        >
-          {uiText("localModels.page.unload")}
-        </Button>
-      ) : null}
-    </div>
-  );
-}
-
-function DownloadRow({
-  mode,
-  local,
-  download
-}: {
-  mode: ThemeMode;
-  local: LocalModels;
-  download: LocalDownloadRow;
-}): JSX.Element {
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ ...sizeStyle("body", "medium"), color: paletteFor(mode).ink }}>
-          {download.name}
-        </span>
-        <DownloadProgress mode={mode} download={download} />
-      </div>
-      <LocalDownloadControls mode={mode} download={download} local={local} />
-    </div>
-  );
-}
-
-function ModelRow({
-  model,
-  onDelete,
-  onCustomize,
-  ...props
-}: LocalEngineDetailProps & {
-  model: LocalModelRow;
-  onDelete: () => void;
-  onCustomize: () => void;
-}): JSX.Element {
-  const { mode, live } = props;
-  const [asking, setAsking] = useState(false);
-  const anchor = useRef<HTMLSpanElement>(null);
-  const on = props.checked.some(
-    (entry) => entry.provider === LOCAL_ENGINE_PROVIDER && entry.model === model.id
-  );
-  const plan = turnOffPlan(
-    { provider: LOCAL_ENGINE_PROVIDER, model: model.id },
-    live,
-    props.choices
-  );
-  const inChat = live.provider === LOCAL_ENGINE_PROVIDER && live.model === model.id;
-  return (
-    <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 12 }}>
-      <span
-        ref={anchor}
-        style={{ display: "inline-flex" }}
-        title={uiText("localModels.page.showInMenu")}
-      >
-        <Switch
-          mode={mode}
-          size="small"
-          checked={on}
-          disabled={on && plan.kind === "only"}
-          label={uiText("localModels.page.inMenu", { model: model.name })}
-          onToggle={() =>
-            on && plan.kind === "switch" ? setAsking(true) : props.onToggle(model.id)
-          }
-        />
-      </span>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <SettingsRow
-          mode={mode}
-          title={model.name}
-          detail={modelFacts(model, isCustomized(props.settings, model.id))}
-        >
-          {model.fit === "tooLarge" ? <FitLabel mode={mode} fit="tooLarge" /> : null}
-          {inChat ? (
-            <span style={{ ...sizeStyle("caption", "semibold"), color: paletteFor(mode).accent }}>
-              {uiText("providers.row.inChat")}
-            </span>
-          ) : null}
-          <PopupMenuButton
-            mode={mode}
-            variant="plain"
-            align="end"
-            ariaLabel={uiText("localModels.page.moreFor", { model: model.name })}
-            value={null}
-            options={[
-              {
-                value: "customize",
-                label: uiText("localModels.customize.open"),
-                glyph: "sliders-horizontal"
-              },
-              ...(model.source === "own"
-                ? [{ value: "delete", label: uiText("localModels.page.delete"), glyph: "trash" }]
-                : [])
-            ]}
-            onSelect={(action) => (action === "delete" ? onDelete() : onCustomize())}
-            trigger={<PhosphorGlyph id="dots-three" size={iconSizes.toolbar} />}
-          />
-        </SettingsRow>
-      </div>
-      {asking && plan.kind === "switch" ? (
-        <InUseOffPopover
-          mode={mode}
-          successor={plan.successor}
-          anchorRef={anchor}
-          onKeep={() => setAsking(false)}
-          onTurnOff={() => {
-            setAsking(false);
-            props.onToggle(model.id);
-          }}
-        />
-      ) : null}
-    </div>
-  );
-}
 
 function ModelsSection(
-  props: LocalEngineDetailProps & { onFind: () => void; onCustomize: (id: string) => void }
+  props: LocalModelSettingsRowProps & { onFind: () => void; onCustomize: (id: string) => void }
 ): JSX.Element {
   const { mode, local } = props;
   const confirm = useConfirmAlert(mode);
   const models = local.library?.models ?? [];
-  const used = models.reduce((sum, model) => sum + model.sizeBytes, 0);
-  const find = (
-    <Button mode={mode} size="compact" onClick={props.onFind}>
-      {uiText("localModels.findModelsMore")}
-    </Button>
-  );
   const askDelete = (model: LocalModelRow): void =>
     confirm.ask({
       actionId: "localModel.delete",
@@ -236,24 +62,24 @@ function ModelsSection(
         mode={mode}
         title={uiText("localModels.models")}
         accessory={
-          models.length > 0 ? (
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 12 }}>
-              <span style={{ ...sizeStyle("caption"), color: paletteFor(mode).inkMuted }}>
-                {diskSize(used)}
-              </span>
-              {find}
-            </span>
-          ) : undefined
+          <Button mode={mode} size="compact" onClick={props.onFind}>
+            {uiText("localModels.findModelsMore")}
+          </Button>
         }
       >
         {/* Without a model the offer above already shows the download. */}
         {models.length > 0
           ? local.status?.downloads.map((download) => (
-              <DownloadRow key={download.id} mode={mode} local={local} download={download} />
+              <LocalDownloadSettingsRow
+                key={download.id}
+                mode={mode}
+                local={local}
+                download={download}
+              />
             ))
           : null}
         {models.map((model) => (
-          <ModelRow
+          <LocalModelSettingsRow
             key={model.id}
             {...props}
             model={model}
@@ -262,11 +88,9 @@ function ModelsSection(
           />
         ))}
         {models.length === 0 ? (
-          <SettingsRow mode={mode} title={uiText("localModels.find.search")}>
-            {find}
-          </SettingsRow>
+          <SettingsNote mode={mode}>{uiText("localModels.page.noModelsYet")}</SettingsNote>
         ) : null}
-        {local.error && models.length > 0 ? (
+        {local.error ? (
           <InlineError mode={mode} size="body">
             {local.error}
           </InlineError>
@@ -277,22 +101,84 @@ function ModelsSection(
   );
 }
 
-export function LocalEngineDetail(props: LocalEngineDetailProps): JSX.Element {
-  const { mode, local, live } = props;
+/** The way to the folders and the engine, with what is worth knowing without opening it. */
+function FoldersRow({
+  mode,
+  library,
+  onOpen
+}: {
+  mode: ThemeMode;
+  library: LocalLibraryView;
+  onOpen: () => void;
+}): JSX.Element {
+  const palette = paletteFor(mode);
+  return (
+    <SettingsCard mode={mode}>
+      <button
+        type="button"
+        onClick={onOpen}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+          width: "100%",
+          textAlign: "start"
+        }}
+      >
+        <span style={{ display: "inline-flex", color: palette.inkSecondary }}>
+          <PhosphorGlyph id="folder" size={iconSizes.control} />
+        </span>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <SettingsRow
+            mode={mode}
+            title={uiText("localModels.folders.pageTitle")}
+            detail={whereKeptText(library)}
+          />
+        </span>
+        <span style={{ display: "inline-flex", color: palette.inkMuted }}>
+          <PhosphorGlyph id="caret-right" size={iconSizes.caption} />
+        </span>
+      </button>
+    </SettingsCard>
+  );
+}
+
+/** What stands in place of the list. */
+type Page = { kind: "setup"; id: string } | { kind: "folders" };
+
+export function LocalEngineDetail(props: LocalModelSettingsRowProps): JSX.Element {
+  const { mode, local } = props;
   const [finds, setFinds] = useState(false);
-  const [customizing, setCustomizing] = useState<string | null>(null);
-  const { library } = local;
-  if (customizing) {
+  const [page, setPage] = useState<Page | null>(null);
+  const { library, status } = local;
+  const models = library?.models ?? [];
+  useMakersOf(local.makers, [...models, ...(status?.downloads ?? [])]);
+  const showSetup = (id: string | null): void => setPage(id ? { kind: "setup", id } : null);
+  if (page?.kind === "setup") {
     return (
       <LocalModelSetupPage
-        key={customizing}
+        key={page.id}
         mode={mode}
         local={local}
-        id={customizing}
-        onShow={setCustomizing}
+        id={page.id}
+        onShow={showSetup}
       />
     );
   }
+  if (page && library) {
+    return (
+      <LocalEngineFoldersPage
+        mode={mode}
+        local={local}
+        settings={props.settings}
+        onBack={() => setPage(null)}
+      />
+    );
+  }
+  // The state stands on the model's row; one whose files are gone has none.
+  const stray = models.some(({ id }) => id === status?.model)
+    ? null
+    : engineStateLine(status, library);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28, paddingTop: 8 }}>
       <header style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -301,11 +187,11 @@ export function LocalEngineDetail(props: LocalEngineDetailProps): JSX.Element {
           providerId={LOCAL_ENGINE_PROVIDER}
           name={LOCAL_ENGINE_NAME}
           description={uiText("localModels.poweredBy")}
-          serves={live.provider === LOCAL_ENGINE_PROVIDER}
+          serves={false}
         />
-        <EngineState mode={mode} local={local} />
+        {stray ? <EngineState mode={mode} local={local} line={stray} /> : null}
       </header>
-      {library && library.models.length === 0 ? (
+      {library && models.length === 0 ? (
         <LocalModelOfferCard
           mode={mode}
           local={local}
@@ -315,10 +201,11 @@ export function LocalEngineDetail(props: LocalEngineDetailProps): JSX.Element {
       ) : null}
       {library ? (
         <>
-          <ModelsSection {...props} onFind={() => setFinds(true)} onCustomize={setCustomizing} />
-          <FasterEngineNotice mode={mode} local={local} />
-          <LocalModelFolders mode={mode} local={local} settings={props.settings} />
-          <LocalEngineExpertSettings mode={mode} local={local} />
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <ModelsSection {...props} onFind={() => setFinds(true)} onCustomize={showSetup} />
+            <FasterEngineNotice mode={mode} local={local} />
+          </div>
+          <FoldersRow mode={mode} library={library} onOpen={() => setPage({ kind: "folders" })} />
         </>
       ) : local.loading ? (
         <Spinner size="small" gap={10} label={uiText("localModels.offer.readingModels")} />

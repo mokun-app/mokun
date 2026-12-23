@@ -2,7 +2,7 @@
 
 import { ratedOpenModels } from "../models/model-ratings.js";
 import type { Machine } from "./choose-version.js";
-import { ggufRepositoryOf, type HubModel } from "./hub-library.js";
+import { ggufRepositoriesOf, type HubModel } from "./hub-library.js";
 import { leastMemoryMiB } from "./local-library-rows.js";
 import { suitableModels } from "./recommend-model.js";
 
@@ -11,7 +11,7 @@ const PICKS = 12;
 
 let known: { budgetMiB: number; models: HubModel[] } | undefined;
 
-/** The strongest models by public tests that fit, each in its most used repository. */
+/** The strongest models by public tests that fit, each in the repositories that hold it. */
 export async function goodPicks(
   machine: Machine,
   options: { signal?: AbortSignal } = {}
@@ -22,9 +22,12 @@ export async function goodPicks(
     ({ parameters }) => parameters && leastMemoryMiB(parameters) <= machine.budgetMiB
   );
   const found = await Promise.all(
-    rated.slice(0, PICKS).map(({ repo }) => ggufRepositoryOf(repo, options))
+    rated.slice(0, PICKS).map(({ repo }) => ggufRepositoriesOf(repo, options))
   );
-  const models = found.filter((model) => model !== undefined);
+  // A model packed under another name than the list's is still the same one.
+  const models = found.flatMap((packed, index) =>
+    packed.map((model) => ({ ...model, baseModel: rated[index]!.repo }))
+  );
   known = { budgetMiB: machine.budgetMiB, models };
   return models;
 }

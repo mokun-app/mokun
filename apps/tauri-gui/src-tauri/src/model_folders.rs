@@ -3,7 +3,8 @@
 //! Threat class `files`: a new folder comes only from a one-shot
 //! `ModelsFolder` picker grant. A folder the renderer names has to be one the
 //! runtime already lists (`getLocalLibrary`, asked here), and showing it opens
-//! that folder itself in the file manager, never something inside it.
+//! that folder itself in the file manager. The file of a listed model is only
+//! pointed at there, never opened.
 
 use std::path::{Path, PathBuf};
 
@@ -13,13 +14,24 @@ use tauri_plugin_opener::OpenerExt;
 use crate::runtime_connection::{IpcRequest, IpcResponse};
 use crate::{consume_grant, AppState, GrantPurpose};
 
-/// The listed folder the renderer named, spelled as the runtime spells it.
-pub fn listed_folder(answer: &serde_json::Value, named: &str) -> Option<PathBuf> {
+/// What the renderer may name: a folder of the list, or the file of a model in it.
+#[derive(Clone, Copy)]
+pub enum Listed {
+    Folder,
+    ModelFile,
+}
+
+/// The listed path the renderer named, spelled as the runtime spells it.
+pub fn listed_path(answer: &serde_json::Value, kind: Listed, named: &str) -> Option<PathBuf> {
+    let (rows, key) = match kind {
+        Listed::Folder => ("/library/folders", "path"),
+        Listed::ModelFile => ("/library/models", "file"),
+    };
     answer
-        .pointer("/library/folders")?
+        .pointer(rows)?
         .as_array()?
         .iter()
-        .filter_map(|folder| folder.get("path")?.as_str())
+        .filter_map(|row| row.get(key)?.as_str())
         .find(|path| *path == named && Path::new(path).is_absolute())
         .map(PathBuf::from)
 }
@@ -46,14 +58,15 @@ async fn ask(
 async fn require_listed(
     state: &AppState,
     connection_id: &str,
+    kind: Listed,
     named: &str,
 ) -> Result<PathBuf, String> {
     ask(state, connection_id, "getLocalLibrary", None)
         .await?
         .result
         .as_ref()
-        .and_then(|answer| listed_folder(answer, named))
-        .ok_or_else(|| "not one of the model folders".to_owned())
+        .and_then(|answer| listed_path(answer, kind, named))
+        .ok_or_else(|| "not one of the local models or their folders".to_owned())
 }
 
 async fn use_folder(
@@ -86,7 +99,7 @@ pub async fn use_listed_model_folder(
     path: String,
     usage: String,
 ) -> Result<IpcResponse, String> {
-    let folder = require_listed(&state, &connection_id, &path).await?;
+    let folder = require_listed(&state, &connection_id, Listed::Folder, &path).await?;
     use_folder(&state, &connection_id, &folder, &usage).await
 }
 
@@ -98,11 +111,25 @@ pub async fn open_model_folder(
     connection_id: String,
     path: String,
 ) -> Result<(), String> {
-    let folder = require_listed(&state, &connection_id, &path).await?;
+    let folder = require_listed(&state, &connection_id, Listed::Folder, &path).await?;
     if !folder.is_dir() {
         return Err("the folder is not there".to_owned());
     }
     app.opener()
         .open_path(folder.to_string_lossy(), None::<&str>)
+        .map_err(|error| error.to_string())
+}
+
+/// Shows the file of a listed model in the file manager.
+#[tauri::command]
+pub async fn show_model_file(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    connection_id: String,
+    file: String,
+) -> Result<(), String> {
+    let file = require_listed(&state, &connection_id, Listed::ModelFile, &file).await?;
+    app.opener()
+        .reveal_item_in_dir(file)
         .map_err(|error| error.to_string())
 }

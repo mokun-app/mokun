@@ -210,11 +210,13 @@ export function displayAddress(url: string): string {
   return `${parsed.host}${path}${parsed.search}`;
 }
 
-/** "2 minutes ago" for the time a server started, in the UI's formatting language. */
+/** "2 minutes ago", "4 months ago" for a time that has passed, in the UI's formatting language. */
 export function sinceText(at: number, now: number): string {
   const seconds = Math.round((at - now) / 1000);
   const format = new Intl.RelativeTimeFormat(formatLocale, { numeric: "auto" });
   const steps: Array<[Intl.RelativeTimeFormatUnit, number]> = [
+    ["year", 31_557_600],
+    ["month", 2_629_800],
     ["day", 86_400],
     ["hour", 3_600],
     ["minute", 60]

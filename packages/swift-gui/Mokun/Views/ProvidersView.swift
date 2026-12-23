@@ -184,7 +184,7 @@ struct ProvidersView: View {
                     onOpenProvider: { select(.provider($0), narrow: narrow) }
                 )
             case .provider(LocalEngineChoices.providerId):
-                LocalEngineDetailView(vm: vm, local: localModels, isLive: vm.liveProviderId == LocalEngineChoices.providerId)
+                LocalEngineDetailView(vm: vm, local: localModels)
             case .provider(let id):
                 let def = definition(id)
                 ProviderDetailView(

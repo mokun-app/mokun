@@ -2,6 +2,7 @@ import type {
   LocalModelChoices,
   ModelFolderUse
 } from "../../local-engine/local-engine-settings.js";
+import type { HubMaker } from "../../local-engine/hub-makers.js";
 import type {
   LocalLibraryErrorCode,
   LocalLibraryView,
@@ -29,6 +30,11 @@ export interface IpcLocalModelMethods {
   searchLocalModels: {
     params: { words: string };
     result: { success: true; models: LocalSearchRow[] } | LocalModelsRefused;
+  };
+  /** Names and logos for the `maker` of the rows; an account that does not answer is left out. */
+  getModelMakers: {
+    params: { ids: string[] };
+    result: { success: true; makers: HubMaker[] } | LocalModelsRefused;
   };
   /** A repository's versions; with `measure`, what each needs here (takes seconds the first time). */
   getLocalModelVersions: {

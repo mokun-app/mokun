@@ -12,7 +12,7 @@ struct FindModelsSheet: View {
     @Environment(MokunAPIService.self) private var apiService
 
     static let size = CGSize(width: 940, height: 640)
-    private static let listWidth: CGFloat = 332
+    private static let listWidth: CGFloat = 360
     /// Long enough not to ask for every letter.
     private static let typingPause: Duration = .milliseconds(400)
 
@@ -20,11 +20,15 @@ struct FindModelsSheet: View {
         VStack(spacing: 0) {
             header
             MokunDivider()
-            HStack(spacing: 0) {
-                list.frame(width: Self.listWidth)
-                Rectangle().fill(MokunTheme.borderSoft).frame(width: 1).accessibilityHidden(true)
-                FindModelsDetail(model: model, local: local, onDownload: download)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if model.shown.isEmpty, !model.isSearching {
+                nothing.frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                HStack(spacing: 0) {
+                    list.frame(width: Self.listWidth)
+                    Rectangle().fill(MokunTheme.borderSoft).frame(width: 1).accessibilityHidden(true)
+                    FindModelsDetail(model: model, local: local, onDownload: download)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
             }
         }
         .frame(width: Self.size.width, height: Self.size.height)
@@ -39,6 +43,7 @@ struct FindModelsSheet: View {
             model.search(apiService)
         }
         .task { if local.library == nil { local.load(apiService) } }
+        .task(id: model.results.map(\.maker)) { await local.makers.learn(model.results.map(\.maker), apiService) }
         .onDisappear { model.cancelPendingWork() }
     }
 
@@ -90,15 +95,11 @@ struct FindModelsSheet: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                if let error = model.searchError {
-                    Text(error)
-                        .font(MokunType.chrome(MokunType.bodySmall))
-                        .foregroundStyle(MokunTheme.danger)
-                        .padding(.horizontal, 12)
-                } else if model.shown.isEmpty, !model.isSearching {
-                    nothing
+                ForEach(model.shown) { result in
+                    FindModelsRow(result: result, makers: local.makers, isSelected: result.repo == model.selectedRepo) {
+                        model.select(result.repo, apiService)
+                    }
                 }
-                ForEach(model.shown) { row($0) }
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 10)
@@ -106,52 +107,26 @@ struct FindModelsSheet: View {
     }
 
     private var nothing: some View {
-        VStack(spacing: 10) {
-            Text(model.results.isEmpty ? String(localized: "No models found") : String(localized: "Nothing here fits this Mac"))
-                .font(MokunType.chrome(MokunType.body, weight: .semibold))
-                .foregroundStyle(MokunTheme.ink)
-            if !model.results.isEmpty {
+        VStack(spacing: 8) {
+            MokunSymbolImage(name: model.searchError == nil ? "magnifyingglass" : "exclamationmark.triangle", pointSize: MokunIconSize.display, weight: .regular)
+                .foregroundStyle(MokunTheme.inkMuted)
+                .accessibilityHidden(true)
+            Text(nothingTitle).font(MokunType.chrome(MokunType.body, weight: .semibold)).foregroundStyle(MokunTheme.ink)
+            if model.searchError != nil {
+                Button("Try again") { model.search(apiService) }.buttonStyle(MokunSecondaryButtonStyle(size: .compact))
+            } else if model.results.isEmpty {
+                Text("Try a shorter name, or paste a Hugging Face link.")
+                    .font(MokunType.chrome(MokunType.bodySmall))
+                    .foregroundStyle(MokunTheme.inkSecondary)
+            } else {
                 Button("Show all") { model.show(onlyFitting: false, apiService) }.buttonStyle(MokunSecondaryButtonStyle(size: .compact))
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 24)
     }
 
-    private func row(_ result: LocalSearchResult) -> some View {
-        let isSelected = result.repo == model.selectedRepo
-        return Button { model.select(result.repo, apiService) } label: {
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(result.name)
-                        .font(MokunType.chrome(MokunType.body, weight: .semibold))
-                        .foregroundStyle(MokunTheme.ink)
-                        .lineLimit(1)
-                    Text(result.packer)
-                        .font(MokunType.chrome(MokunType.caption))
-                        .foregroundStyle(MokunTheme.inkMuted)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: 4)
-                if result.images {
-                    MokunSymbolImage(name: "eye", pointSize: MokunIconSize.caption, weight: .medium)
-                        .foregroundStyle(MokunTheme.inkMuted)
-                        .help("Understands images")
-                        .accessibilityLabel(Text("Understands images"))
-                }
-                if result.fit == .tooLarge { LocalModelFitLabel(fit: .tooLarge) }
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity)
-            .background(
-                RoundedRectangle(cornerRadius: MokunRadius.row, style: .continuous)
-                    .fill(isSelected ? MokunTheme.sidebarSelectedFill : .clear)
-            )
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.mokunFocusablePlain(cornerRadius: MokunRadius.row))
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    private var nothingTitle: String {
+        if let error = model.searchError { return error }
+        return model.results.isEmpty ? String(localized: "No models found") : String(localized: "Nothing here fits this Mac")
     }
 }
 

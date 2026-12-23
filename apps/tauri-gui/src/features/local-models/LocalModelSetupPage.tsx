@@ -3,24 +3,17 @@
 import type { CSSProperties, JSX } from "react";
 import type { LocalModelSetup } from "@mokun/runtime/ipc/browser";
 import { uiText } from "../../i18n/ui-text.js";
-import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { Button } from "../../ui/primitives/Button.js";
 import { ChangeBar } from "../../ui/primitives/ChangeBar.js";
 import { Disclosure } from "../../ui/primitives/Disclosure.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
 import { Spinner } from "../../ui/primitives/Spinner.js";
-import {
-  iconSizes,
-  paletteFor,
-  roleStyle,
-  sizeStyle,
-  type ThemeMode
-} from "../../ui/theme/tokens.js";
-import { LOCAL_ENGINE_NAME } from "./local-model-actions.js";
+import { paletteFor, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
 import { neededText, overMiB, setupVerdict } from "./local-model-setup-text.js";
 import { memorySize } from "./local-model-text.js";
 import { MemoryBar, memoryColors } from "./LocalModelParts.js";
 import { LocalModelExpertChoices, LocalModelSetupChoices } from "./LocalModelSetupChoices.js";
+import { LocalPageHeader } from "./LocalPageHeader.js";
 import type { LocalModels } from "./use-local-models.js";
 import { useLocalModelSetup, type LocalModelSetupState } from "./use-local-model-setup.js";
 
@@ -162,22 +155,7 @@ export function LocalModelSetupPage({
   };
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28, paddingTop: 8 }}>
-      <header style={{ display: "flex", flexDirection: "column", alignItems: "start", gap: 12 }}>
-        <Button
-          mode={mode}
-          size="compact"
-          title={uiText("localModels.customize.back")}
-          onClick={() => onShow(null)}
-        >
-          <PhosphorGlyph id="caret-left" size={iconSizes.caption} />
-          {LOCAL_ENGINE_NAME}
-        </Button>
-        {setup ? (
-          <h2 style={{ margin: 0, ...roleStyle("heading"), color: paletteFor(mode).ink }}>
-            {setup.name}
-          </h2>
-        ) : null}
-      </header>
+      <LocalPageHeader mode={mode} title={setup?.name ?? null} onBack={() => onShow(null)} />
       {setup ? (
         <>
           {setup.need && computer ? (

@@ -10,6 +10,7 @@ protocol LocalModelsServing: AnyObject {
     func localLibrary() async throws -> LocalLibrary
     func suggestLocalModel() async throws
     func searchLocalModels(_ words: String) async throws -> [LocalSearchResult]
+    func modelMakers(_ ids: [String]) async throws -> [HubMaker]
     func localModelVersions(repo: String, measure: Bool) async throws -> LocalRepository
     func downloadLocalModel(repo: String, version: String) async throws
     func actOnLocalModel(_ action: LocalModelAction, id: String) async throws
@@ -41,6 +42,10 @@ extension MokunAPIService: LocalModelsServing {
 
     func searchLocalModels(_ words: String) async throws -> [LocalSearchResult] {
         try await localModels("searchLocalModels", ["words": words], answer: "models")
+    }
+
+    func modelMakers(_ ids: [String]) async throws -> [HubMaker] {
+        try await localModels("getModelMakers", ["ids": ids], answer: "makers")
     }
 
     func localModelVersions(repo: String, measure: Bool) async throws -> LocalRepository {

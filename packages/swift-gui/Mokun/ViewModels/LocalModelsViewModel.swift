@@ -9,6 +9,7 @@ import Observation
 @Observable
 final class LocalModelsViewModel {
     private(set) var library: LocalLibrary?
+    let makers = ModelMakers()
     private(set) var isLoading = false
     /// Why the last action did not work.
     var errorMessage: String?

@@ -5,6 +5,7 @@ export const LOCAL_MODEL_PARAM_SHAPES: ParamShapes<IpcLocalModelMethods> = {
   getLocalLibrary: null,
   suggestLocalModel: null,
   searchLocalModels: { words: "string" },
+  getModelMakers: { ids: "array" },
   getLocalModelVersions: { repo: "string", "measure?": "boolean" },
   downloadLocalModel: { repo: "string", version: "string" },
   resumeLocalDownload: { id: "string" },

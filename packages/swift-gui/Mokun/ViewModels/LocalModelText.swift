@@ -95,6 +95,52 @@ enum LocalModelText {
         return words.prefix(1).uppercased() + words.dropFirst()
     }
 
+    // MARK: - Search results
+
+    struct Fact: Equatable {
+        let name: String
+        let value: String
+    }
+
+    /// "412K"
+    static func count(_ number: Double) -> String { ComposerContextPopover.compactNumber(Int(number)) }
+
+    static func downloads(_ number: Double) -> String {
+        String(localized: "\(count(number)) downloads last month", comment: "Model on Hugging Face; the argument is a number such as 412K")
+    }
+
+    /// "Google · 4 months ago"
+    @MainActor
+    static func origin(_ result: LocalSearchResult, makers: ModelMakers) -> String {
+        [result.maker.isEmpty ? nil : makers.name(result.maker), day(result.releasedAt).map(ago)].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    static func usage(_ packing: LocalModelPacking) -> String {
+        [
+            downloads(packing.downloads),
+            packing.likes > 0 ? String(localized: "\(count(packing.likes)) likes", comment: "Model on Hugging Face; the argument is a number such as 1.2K") : nil,
+            day(packing.updatedAt).map { String(localized: "Updated \(ago($0))", comment: "Model on Hugging Face; the argument reads 6 days ago") }
+        ].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    static func facts(_ result: LocalSearchResult) -> [Fact] {
+        [
+            result.parameters.map { Fact(name: String(localized: "Parameters", comment: "Size of a model: its number of weights"), value: count($0)) },
+            result.architecture.map { Fact(name: String(localized: "Architecture", comment: "How a model is built, e.g. qwen3moe"), value: $0) },
+            result.contextTokens.map { Fact(name: String(localized: "Context"), value: count(Double($0))) },
+            license(result.license).map { Fact(name: String(localized: "License", comment: "Under which terms a model may be used"), value: $0) }
+        ].compactMap { $0 }
+    }
+
+    private static func ago(_ date: Date) -> String { date.formatted(.relative(presentation: .named)) }
+
+    /// `2026-11-02T08:00:00.000Z`, `2026-11-02` or `2026-11`.
+    static func day(_ text: String?) -> Date? {
+        guard let text else { return nil }
+        let day = text.count == 7 ? "\(text)-01" : String(text.prefix(10))
+        return try? Date(day, strategy: .iso8601.year().month().day())
+    }
+
     // MARK: - Downloads
 
     static func progress(_ download: LocalDownload) -> String {
@@ -208,5 +254,19 @@ enum LocalModelText {
             return String(localized: "Drive \(parts[2]), \(free) free", comment: "Where models are kept: name of a drive, free space")
         }
         return String(localized: "On this Mac, \(free) free", comment: "Where models are kept; the argument is the free space")
+    }
+
+    /// "New models go to Archive · Drive Travel, 1.4 TB free"; what stops the models comes first.
+    static func whereKept(_ library: LocalLibrary) -> String {
+        if let engine = library.engine, !engine.found { return missing(engine) }
+        guard let folder = library.folder else { return "" }
+        let target = String(localized: "New models go to \(name(folder))", comment: "The argument is the name of a folder")
+        let gone = library.folders.filter { !$0.connected && !$0.downloads }.count
+        let missing = gone > 0 ? String(localized: "\(gone) drives missing", comment: "Folders whose drive is not connected") : nil
+        return [target, place(folder), missing].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    static func missing(_ engine: LocalLibrary.EngineFile) -> String {
+        String(localized: "\(engine.path) is not there anymore.", comment: "The argument is the path of a file")
     }
 }

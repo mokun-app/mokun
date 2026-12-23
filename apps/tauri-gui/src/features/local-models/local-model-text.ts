@@ -230,9 +230,13 @@ export function placeText(folder: Folder): string {
     : uiText("localModels.text.onThisComputer", { size });
 }
 
+/** The last part of a path of either kind. */
+export const fileName = (path: string): string =>
+  path.split(/[\\/]/).filter(Boolean).at(-1) ?? path;
+
 export function folderName(folder: Folder): string {
   if (folder.standard) return uiText("localModels.page.folder");
-  return folder.path.split(/[\\/]/).filter(Boolean).at(-1) ?? folder.path;
+  return fileName(folder.path);
 }
 
 /** "On this computer, 212 GB free · 4 models" */
@@ -244,3 +248,20 @@ export function folderFacts(folder: Folder): string {
 /** Where new models go. */
 export const targetFolder = (library: LocalLibraryView): Folder =>
   library.folders.find((folder) => folder.downloads) ?? library.folders[0]!;
+
+export const engineGoneText = (path: string): string =>
+  uiText("localModels.engineFile.gone", { path });
+
+/** "New models go to Archive · Drive Travel, 1.4 TB free"; what stops the models comes first. */
+export function whereKeptText(library: LocalLibraryView): string {
+  if (library.engine && !library.engine.found) return engineGoneText(library.engine.path);
+  const folder = targetFolder(library);
+  const gone = library.folders.filter((row) => !row.connected && !row.downloads).length;
+  return [
+    uiText("localModels.folders.goTo", { folder: folderName(folder) }),
+    placeText(folder),
+    gone > 0 ? uiText("localModels.folders.missing", { count: gone }) : null
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}

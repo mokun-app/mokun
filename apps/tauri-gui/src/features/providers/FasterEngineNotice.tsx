@@ -2,10 +2,11 @@
 
 import type { JSX } from "react";
 import { uiText } from "../../i18n/ui-text.js";
-import { Button } from "../../ui/primitives/Button.js";
-import type { ThemeMode } from "../../ui/theme/tokens.js";
-import { NoticeCard } from "../interactions/NoticeCard.js";
+import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
+import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
+import { iconSizes, paletteFor, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
 import type { LocalModels } from "../local-models/use-local-models.js";
+import { SettingsAccentLink } from "../settings/settings-controls.js";
 
 export function FasterEngineNotice({
   mode,
@@ -16,31 +17,44 @@ export function FasterEngineNotice({
 }): JSX.Element | null {
   const hint = local.library?.faster;
   if (!hint?.card) return null;
+  const palette = paletteFor(mode);
   return (
-    <NoticeCard
-      mode={mode}
-      tone="info"
+    <div
       role="status"
-      glyph="lightning"
-      margin="0"
-      title={uiText("localModels.faster.title")}
-      dismissLabel={uiText("localModels.faster.notNow")}
-      onDismiss={() => local.hideEngines(hint.engines.map(({ id }) => id))}
+      style={{
+        display: "flex",
+        alignItems: "flex-start",
+        gap: 8,
+        paddingInlineStart: 4,
+        ...sizeStyle("bodySmall"),
+        color: palette.inkSecondary
+      }}
     >
-      {uiText("localModels.faster.detail", { card: hint.card })}
-      {/* Below the text: beside it, two buttons leave a narrow window no room to read. */}
-      <span style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "8px 0 4px" }}>
-        {hint.engines.map(({ id, name, url }) => (
-          <Button
-            key={id}
-            mode={mode}
-            size="compact"
-            onClick={() => void local.actions.openPage(url)}
-          >
-            {uiText("localModels.faster.about", { engine: name })}
-          </Button>
-        ))}
+      <span
+        aria-hidden="true"
+        style={{ display: "inline-flex", paddingTop: 2, color: palette.inkMuted }}
+      >
+        <PhosphorGlyph id="lightning" size={iconSizes.inline} />
       </span>
-    </NoticeCard>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        {uiText("localModels.faster.detail", { card: hint.card })}
+        <span style={{ display: "flex", flexWrap: "wrap", columnGap: 16 }}>
+          {hint.engines.map(({ id, name, url }) => (
+            <SettingsAccentLink
+              key={id}
+              mode={mode}
+              label={uiText("localModels.faster.about", { engine: name })}
+              onClick={() => void local.actions.openPage(url)}
+            />
+          ))}
+        </span>
+      </div>
+      <ToolbarButton
+        mode={mode}
+        label={uiText("localModels.faster.notNow")}
+        glyph="x"
+        onClick={() => local.hideEngines(hint.engines.map(({ id }) => id))}
+      />
+    </div>
   );
 }

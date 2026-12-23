@@ -18,7 +18,9 @@ final class FindModelsViewModel {
     private(set) var isSearching = false
     private(set) var searchError: String?
 
+    /// The selected row; its files may come from another repository, `repo`.
     private(set) var selectedRepo: String?
+    private(set) var repo: String?
     private(set) var repository: LocalRepository?
     private(set) var isMeasuring = false
     private(set) var versionsError: String?
@@ -41,6 +43,7 @@ final class FindModelsViewModel {
 
     var version: LocalModelVersion? { repository?.versions.first { $0.version == selectedVersion } }
     var selected: LocalSearchResult? { results.first { $0.repo == selectedRepo } }
+    var packing: LocalModelPacking? { selected?.packings.first { $0.repo == repo } }
 
     // MARK: - Search
 
@@ -69,9 +72,19 @@ final class FindModelsViewModel {
 
     // MARK: - Versions
 
-    func select(_ repo: String?, _ api: any LocalModelsServing) {
-        guard repo != selectedRepo || versionsError != nil else { return }
-        selectedRepo = repo
+    func select(_ row: String?, _ api: any LocalModelsServing) {
+        guard row != selectedRepo || versionsError != nil else { return }
+        selectedRepo = row
+        open(row, api)
+    }
+
+    /// Takes the selected model's files from another repository.
+    func take(from repo: String, _ api: any LocalModelsServing) {
+        if repo != self.repo { open(repo, api) }
+    }
+
+    private func open(_ repo: String?, _ api: any LocalModelsServing) {
+        self.repo = repo
         repository = nil
         versionsError = nil
         showsAllVersions = false

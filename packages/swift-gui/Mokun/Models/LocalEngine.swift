@@ -43,6 +43,8 @@ struct LocalDownload: Codable, Hashable, Identifiable {
 
     let id: String
     let name: String
+    /// Account of the maker on Hugging Face (`HubMaker`).
+    let maker: String
     let quant: String?
     let phase: Phase
     let bytes: Double
@@ -206,6 +208,9 @@ struct LocalModel: Codable, Hashable, Identifiable {
     /// The id chats use.
     let id: String
     let name: String
+    /// Account of the maker on Hugging Face (`HubMaker`); empty where nothing names one.
+    let maker: String
+    let file: String
     let quant: String?
     let bits: Double?
     let sizeBytes: Double
@@ -284,19 +289,51 @@ struct FasterEngineHint: Codable, Hashable {
     let models: [String]?
 }
 
-/// One repository in the results of a search.
+/// One model in the results of a search.
 struct LocalSearchResult: Codable, Hashable, Identifiable {
+    /// Where its files are taken from unless another packing is chosen.
     let repo: String
     let name: String
-    let packer: String
-    let downloads: Double
+    /// Account of the maker on Hugging Face (`HubMaker`).
+    let maker: String
+    /// One sentence, in English.
+    let description: String?
     let images: Bool
-    let gated: Bool
+    let tools: Bool
+    let thinking: Bool
+    /// Day the model came out, or its files were put up.
+    let releasedAt: String?
+    let parameters: Double?
+    let architecture: String?
+    let contextTokens: Int?
     let license: String?
     /// nil when the number of weights leaves it open.
     let fit: LocalModelFit?
+    /// Everyone who packed it, that of `repo` first.
+    let packings: [LocalModelPacking]
 
     var id: String { repo }
+}
+
+/// A repository that holds a model's files.
+struct LocalModelPacking: Codable, Hashable, Identifiable {
+    let repo: String
+    let packer: String
+    /// In the last month.
+    let downloads: Double
+    let likes: Double
+    let gated: Bool
+    let updatedAt: String?
+
+    var id: String { repo }
+}
+
+/// The proper name and the logo of an account on Hugging Face.
+struct HubMaker: Codable, Hashable, Identifiable {
+    let id: String
+    let name: String
+    /// A small picture as a `data:` URL.
+    let logo: String?
 }
 
 struct LocalModelVersion: Codable, Hashable, Identifiable {

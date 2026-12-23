@@ -6,6 +6,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type {
+  LocalPacking,
   LocalRepositoryView,
   LocalSearchRow,
   LocalVersionRow
@@ -42,6 +43,7 @@ export interface FindModels {
   setOnlyFitting: (only: boolean) => void;
   searching: boolean;
   searchError: string | null;
+  searchAgain: () => void;
   /** The results belong to words, not to an empty field. */
   isAnswer: boolean;
   /** Something was found, maybe nothing that fits. */
@@ -49,6 +51,10 @@ export interface FindModels {
   shown: LocalSearchRow[];
   selected: LocalSearchRow | null;
   select: (repo: string) => void;
+  /** Where the selected model's files come from; the row names its most used one. */
+  repo: string | null;
+  packing: LocalPacking | null;
+  takeFrom: (repo: string) => void;
   repository: LocalRepositoryView | null;
   measuring: boolean;
   versionsError: string | null;
@@ -67,6 +73,7 @@ function useSearch(search: LocalModelActions["search"], query: string) {
   });
   const [searching, setSearching] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
   const typed = useRef(false);
 
   useEffect(() => {
@@ -89,9 +96,15 @@ function useSearch(search: LocalModelActions["search"], query: string) {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [query, search]);
+  }, [query, search, round]);
 
-  return { answer, searching, error, onType: () => (typed.current = true) };
+  return {
+    answer,
+    searching,
+    error,
+    again: () => setRound((count) => count + 1),
+    onType: () => (typed.current = true)
+  };
 }
 
 /** The version the button acts on: the user's, else the recommended one, else the smallest that was measured. */
@@ -146,12 +159,17 @@ export function useFindModels(actions: Pick<LocalModelActions, "search" | "versi
   const [query, setQuery] = useState("");
   const [onlyFitting, setOnlyFitting] = useState(true);
   const [picked, setPicked] = useState<string | null>(null);
+  const [source, setSource] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const { answer, searching, error, onType } = useSearch(actions.search, query);
+  const { answer, searching, error, again, onType } = useSearch(actions.search, query);
 
   const shown = onlyFitting ? answer.models.filter((row) => row.fit !== "tooLarge") : answer.models;
   const selected = shown.find((row) => row.repo === picked) ?? shown[0] ?? null;
-  const { state, setState } = useVersions(actions.versions, selected?.repo ?? null, attempt);
+  // A source of the model selected before is none of this one's.
+  const packing =
+    selected?.packings.find(({ repo }) => repo === source) ?? selected?.packings[0] ?? null;
+  const repo = packing?.repo ?? selected?.repo ?? null;
+  const { state, setState } = useVersions(actions.versions, repo, attempt);
   const version = selectedVersion(state);
   const all = bySize(state.repository?.versions ?? []);
 
@@ -165,12 +183,16 @@ export function useFindModels(actions: Pick<LocalModelActions, "search" | "versi
     setOnlyFitting,
     searching,
     searchError: error,
+    searchAgain: again,
     isAnswer: answer.words !== "",
     hasResults: answer.models.length > 0,
     shown,
     selected,
-    select: (repo) => {
-      setPicked(repo);
+    repo,
+    packing,
+    takeFrom: setSource,
+    select: (row) => {
+      setPicked(row);
       // The same row again after an error asks once more.
       if (state.error) setAttempt((count) => count + 1);
     },

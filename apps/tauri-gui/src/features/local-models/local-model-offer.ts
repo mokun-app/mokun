@@ -137,17 +137,14 @@ export function memoryReason(suggestion: LocalSuggestionRow): string {
 
 export interface EngineStateLine {
   text: string;
-  /** Why it failed, where that is known. */
-  reason?: string;
   tone: "working" | "failed" | "ready";
 }
 
-/** Null while no model is loaded. */
+/** What the engine is doing with a model; null while none is loaded. */
 export function engineStateLine(
   status: LocalEngineStatus | null,
   library: LocalLibraryView | null
 ): EngineStateLine | null {
-  const model = library?.models.find((candidate) => candidate.id === status?.model)?.name;
   switch (status?.phase) {
     case undefined:
     case "off":
@@ -156,20 +153,9 @@ export function engineStateLine(
     case "waiting":
       return { text: uiText("app.domain.generation.status.waitingForModel"), tone: "working" };
     case "loading":
-      return {
-        text: model
-          ? uiText("localModels.page.loading", { model })
-          : uiText("localModels.page.loadingAny"),
-        tone: "working"
-      };
+      return { text: uiText("localModels.page.loading"), tone: "working" };
     case "failed":
-      return {
-        text: model
-          ? uiText("localModels.page.failed", { model })
-          : uiText("localModels.page.failedAny"),
-        ...(status.failureText ? { reason: status.failureText } : {}),
-        tone: "failed"
-      };
+      return { text: status.failureText ?? uiText("localModels.page.failed"), tone: "failed" };
     case "ready":
       return {
         text:

@@ -1,235 +1,193 @@
-/** The right side of "Find models": the selected repository, its versions and the one button. */
+/** The right side of "Find models": the selected model with its maker and facts, its versions and the one button. */
 
-import { useId, type CSSProperties, type JSX, type ReactNode } from "react";
-import type { LocalSearchRow, LocalVersionRow } from "@mokun/runtime/ipc/browser";
+import type { JSX } from "react";
+import type { LocalSearchRow } from "@mokun/runtime/ipc/browser";
 import { uiText } from "../../i18n/ui-text.js";
 import { openExternalUrl } from "../../infrastructure/tauri/desktop-bridge.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { Button } from "../../ui/primitives/Button.js";
+import { Chip } from "../../ui/primitives/Chip.js";
 import { ModalDivider } from "../../ui/primitives/Dialog.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
-import { Spinner } from "../../ui/primitives/Spinner.js";
+import { PopupMenuButton } from "../../ui/primitives/PopupMenuButton.js";
 import {
   iconSizes,
   paletteFor,
-  radii,
   roleStyle,
   sizeStyle,
-  withAlpha,
+  tileSizes,
   type ThemeMode
 } from "../../ui/theme/tokens.js";
 import { SettingsAccentLink } from "../settings/settings-controls.js";
-import { repositoryFacts, versionAction, versionName, versionNote } from "./find-models-words.js";
-import { diskSize, memoryOf, memorySize } from "./local-model-text.js";
-import { FitLabel } from "./LocalModelParts.js";
+import { FindModelsVersions } from "./FindModelsVersions.js";
+import {
+  abilitiesOf,
+  downloadsText,
+  factsOf,
+  usageText,
+  versionAction
+} from "./find-models-words.js";
+import { ModelMakerLogo } from "./ModelMakerLogo.js";
 import type { FindModels } from "./use-find-models.js";
 import type { LocalModels } from "./use-local-models.js";
+import { makerName, type ModelMakers } from "./use-model-makers.js";
 
-/** The columns the heading and the rows of the version table share. @provenance design */
-const COLUMNS: CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "16px minmax(0, 1fr) 64px 100px 96px",
-  alignItems: "center",
-  columnGap: 12,
-  padding: "0 14px"
-};
-
-function RepositoryHead({
+/** Who made it, and who packed the files where that is somebody else or there is a choice. */
+function Origin({
   mode,
   result,
-  find
+  find,
+  makers
 }: {
   mode: ThemeMode;
   result: LocalSearchRow;
   find: FindModels;
+  makers: ModelMakers;
 }): JSX.Element {
-  const palette = paletteFor(mode);
+  const { packing } = find;
+  const choice = result.packings.length > 1;
+  const packedBy = packing ? uiText("localModels.find.packedBy", { name: packing.packer }) : "";
   return (
-    <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
-      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+    <span
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        columnGap: 4,
+        ...sizeStyle("bodySmall"),
+        color: paletteFor(mode).inkSecondary
+      }}
+    >
+      {result.maker ? makerName(makers, result.maker) : null}
+      {packing && (choice || packing.packer !== result.maker) ? (
+        <>
+          {result.maker ? <span aria-hidden="true">·</span> : null}
+          {choice ? (
+            <PopupMenuButton
+              mode={mode}
+              variant="plain"
+              ariaLabel={packedBy}
+              value={packing.repo}
+              options={result.packings.map(({ repo, packer, downloads }) => ({
+                value: repo,
+                label: packer,
+                description: downloadsText(downloads)
+              }))}
+              onSelect={find.takeFrom}
+              trigger={
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                  {packedBy}
+                  <PhosphorGlyph id="caret-down" size={iconSizes.chevron} />
+                </span>
+              }
+            />
+          ) : (
+            packedBy
+          )}
+        </>
+      ) : null}
+    </span>
+  );
+}
+
+function Head({
+  mode,
+  result,
+  find,
+  makers
+}: {
+  mode: ThemeMode;
+  result: LocalSearchRow;
+  find: FindModels;
+  makers: ModelMakers;
+}): JSX.Element {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+      <ModelMakerLogo
+        mode={mode}
+        maker={result.maker}
+        model={result.name}
+        makers={makers}
+        size={tileSizes.xl}
+      />
+      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
         <h3
           style={{
             margin: 0,
             ...roleStyle("panelTitle"),
-            color: palette.ink,
+            color: paletteFor(mode).ink,
             overflowWrap: "anywhere"
           }}
         >
           {result.name}
         </h3>
-        <span style={{ ...sizeStyle("bodySmall"), color: palette.inkSecondary }}>
-          {repositoryFacts(result, find.repository)}
-        </span>
+        <Origin mode={mode} result={result} find={find} makers={makers} />
       </div>
       <SettingsAccentLink
         mode={mode}
         label={uiText("localModels.find.card")}
         glyph="arrow-square-out"
         onClick={() =>
-          void openExternalUrl(`https://huggingface.co/${result.repo}`).catch(() => undefined)
+          void openExternalUrl(`https://huggingface.co/${find.repo}`).catch(() => undefined)
         }
       />
     </div>
   );
 }
 
-function VersionRow({
-  mode,
-  version,
-  group,
-  selected,
-  recommended,
-  fullName,
-  onChoose
-}: {
-  mode: ThemeMode;
-  version: LocalVersionRow;
-  group: string;
-  selected: boolean;
-  recommended: boolean;
-  fullName: boolean;
-  onChoose: () => void;
-}): JSX.Element {
+/** The description, what the model can do, and its facts side by side, each under its name. */
+function About({ mode, result }: { mode: ThemeMode; result: LocalSearchRow }): JSX.Element {
   const palette = paletteFor(mode);
-  const note = versionNote(version, recommended);
-  const highlight = recommended && !version.installed;
+  const abilities = abilitiesOf(result);
+  const facts = factsOf(result);
+  const line = `1px solid ${palette.borderSoft}`;
   return (
-    <label
-      style={{
-        ...COLUMNS,
-        minHeight: 52,
-        ...sizeStyle("bodySmall"),
-        fontVariantNumeric: "tabular-nums",
-        color: palette.ink,
-        background: selected ? withAlpha(palette.accentFill, 0.14) : undefined
-      }}
-    >
-      <input
-        type="radio"
-        name={group}
-        checked={selected}
-        onChange={onChoose}
-        style={{ width: 16, height: 16, margin: 0, accentColor: palette.accentFill }}
-      />
-      <span style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 1 }}>
-        <span style={{ ...sizeStyle("bodySmall", "semibold"), overflowWrap: "anywhere" }}>
-          {versionName(version, fullName)}
-        </span>
-        {note ? (
-          <span
-            style={{
-              ...sizeStyle("caption"),
-              color: highlight ? palette.accent : palette.inkMuted
-            }}
-          >
-            {note}
-          </span>
-        ) : null}
-      </span>
-      <span>{diskSize(version.downloadBytes)}</span>
-      <span>{version.memory ? memorySize(memoryOf(version.memory)) : "–"}</span>
-      <span>{version.fit ? <FitLabel mode={mode} fit={version.fit} /> : null}</span>
-    </label>
-  );
-}
-
-function VersionTable({ mode, find }: { mode: ThemeMode; find: FindModels }): JSX.Element {
-  const palette = paletteFor(mode);
-  const group = useId();
-  const total = find.repository?.versions.length ?? 0;
-  const line = `1px solid ${withAlpha(palette.borderSoft, 0.9)}`;
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      <div
-        aria-hidden="true"
-        style={{ ...COLUMNS, minHeight: 16, ...sizeStyle("caption"), color: palette.inkMuted }}
-      >
-        <span />
-        <span>{uiText("localModels.quality")}</span>
-        <span>{uiText("localModels.find.size")}</span>
-        <span>{uiText("localModels.memory")}</span>
-        <span>{find.measuring ? <Spinner /> : null}</span>
-      </div>
-      <div
-        role="radiogroup"
-        aria-label={uiText("localModels.quality")}
-        aria-busy={find.measuring}
-        style={{
-          borderRadius: radii.card,
-          border: line,
-          background: palette.panelBackground,
-          overflow: "hidden"
-        }}
-      >
-        {find.versions.map((version, index) => (
-          <div key={version.version} style={index > 0 ? { borderTop: line } : undefined}>
-            <VersionRow
-              mode={mode}
-              version={version}
-              group={group}
-              selected={version.version === find.version?.version}
-              recommended={version.version === find.repository?.recommended}
-              fullName={find.showsAll}
-              onChoose={() => find.chooseVersion(version.version)}
-            />
-          </div>
-        ))}
-      </div>
-      {find.showsAll || total > find.versions.length ? (
-        <SettingsAccentLink
-          mode={mode}
-          label={
-            find.showsAll
-              ? uiText("onboarding.model.showFewer")
-              : uiText("localModels.find.allVersions", { number: total })
-          }
-          onClick={() => find.setShowsAll(!find.showsAll)}
-        />
+    <>
+      {result.description ? (
+        <p style={{ margin: 0, ...sizeStyle("body"), color: palette.inkSecondary }}>
+          {result.description}
+        </p>
       ) : null}
-    </div>
+      {abilities.length > 0 ? (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+          {abilities.map(({ id, glyph, title }) => (
+            <Chip key={id} mode={mode} glyph={glyph}>
+              {title}
+            </Chip>
+          ))}
+        </div>
+      ) : null}
+      {facts.length > 0 ? (
+        <dl style={{ display: "flex", margin: 0, padding: "6px 0", borderBlock: line }}>
+          {facts.map(({ name, value }, index) => (
+            <div
+              key={name}
+              style={{
+                flex: 1,
+                minWidth: 0,
+                ...(index > 0 ? { borderInlineStart: line, paddingInlineStart: 12 } : {})
+              }}
+            >
+              <dt style={{ ...sizeStyle("caption"), color: palette.inkMuted }}>{name}</dt>
+              <dd
+                title={value}
+                style={{
+                  margin: 0,
+                  ...sizeStyle("bodySmall", "semibold"),
+                  color: palette.ink,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap"
+                }}
+              >
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+    </>
   );
-}
-
-function Versions({ mode, find }: { mode: ThemeMode; find: FindModels }): JSX.Element {
-  const palette = paletteFor(mode);
-  const line = (children: ReactNode): JSX.Element => (
-    <div
-      role="status"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 10,
-        ...sizeStyle("bodySmall"),
-        color: palette.inkSecondary
-      }}
-    >
-      {children}
-    </div>
-  );
-  if (find.versionsError) {
-    return (
-      <InlineError mode={mode} size="body">
-        {find.versionsError}
-      </InlineError>
-    );
-  }
-  if (!find.repository) {
-    return line(
-      <>
-        <Spinner />
-        {uiText("localModels.find.reading")}
-      </>
-    );
-  }
-  if (find.repository.gated) {
-    return line(
-      <>
-        <PhosphorGlyph id="lock" size={iconSizes.control} />
-        {uiText("localModels.failure.gated")}
-      </>
-    );
-  }
-  return <VersionTable mode={mode} find={find} />;
 }
 
 export function FindModelsDetail({
@@ -248,10 +206,10 @@ export function FindModelsDetail({
   const { selected: result, version } = find;
   if (!result) return <div style={{ flex: 1 }} />;
   const downloading =
-    local.status?.downloads.some((row) => row.id === `${result.repo}:${version?.version}`) ?? false;
+    local.status?.downloads.some((row) => row.id === `${find.repo}:${version?.version}`) ?? false;
   const action = versionAction(version, local.library, downloading);
   const start = async (): Promise<void> => {
-    if (version && (await local.download(result.repo, version.version))) onStarted();
+    if (version && find.repo && (await local.download(find.repo, version.version))) onStarted();
   };
   return (
     <section
@@ -269,8 +227,14 @@ export function FindModelsDetail({
           padding: "20px 24px"
         }}
       >
-        <RepositoryHead mode={mode} result={result} find={find} />
-        <Versions mode={mode} find={find} />
+        <Head mode={mode} result={result} find={find} makers={local.makers} />
+        <About mode={mode} result={result} />
+        <FindModelsVersions mode={mode} find={find} />
+        {find.packing ? (
+          <span style={{ ...sizeStyle("caption"), color: palette.inkMuted }}>
+            {usageText(find.packing, Date.now())}
+          </span>
+        ) : null}
       </div>
       <ModalDivider mode={mode} />
       <footer

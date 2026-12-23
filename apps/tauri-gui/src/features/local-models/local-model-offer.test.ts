@@ -114,20 +114,19 @@ describe("engineStateLine", () => {
       model: ownModel.id,
       failureText: "The file is damaged."
     } as const;
-    expect(engineStateLine(failed, library)).toMatchObject({
+    expect(engineStateLine(failed, library)).toEqual({
       tone: "failed",
-      reason: "The file is damaged."
+      text: "The file is damaged."
     });
     const waiting = { ...engineOff, phase: "waiting", model: ownModel.id } as const;
     expect(engineStateLine(waiting, library)?.text).toContain("another chat");
   });
 
-  it("names the model it loads and the memory a loaded one takes", () => {
+  it("tells that it loads and the memory a loaded one takes", () => {
     const loading = { ...engineOff, phase: "loading", model: ownModel.id } as const;
     expect(engineStateLine(loading, library)).toMatchObject({ tone: "working" });
-    expect(engineStateLine(loading, library)?.text).toContain("Heron 30B");
     expect(engineStateLine({ ...engineOff, phase: "ready", usedMiB: 29_700 }, library)?.text).toBe(
-      "Loaded · using 29\u00A0GB of 64\u00A0GB memory"
+      "Loaded · 29\u00A0GB of 64\u00A0GB memory"
     );
   });
 });

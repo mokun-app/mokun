@@ -1,6 +1,7 @@
 /** The calls behind Mokun's own models (`IpcLocalModelMethods`); the app builds them in `local-model-ipc-actions.ts`. */
 
 import type {
+  HubMaker,
   LocalLibraryErrorCode,
   LocalLibraryView,
   LocalModelChoices,
@@ -26,6 +27,8 @@ export interface LocalModelActions {
   suggest: () => Promise<void>;
   /** Empty words: good picks for this computer. */
   search: (words: string) => Promise<LocalSearchRow[]>;
+  /** Names and logos of accounts on Hugging Face; those that did not answer are left out. */
+  makers: (ids: string[]) => Promise<HubMaker[]>;
   versions: (repo: string, measure: boolean) => Promise<LocalRepositoryView>;
   download: (repo: string, version: string) => Promise<void>;
   changeDownload: (step: DownloadStep, id: string) => Promise<void>;
@@ -46,6 +49,8 @@ export interface LocalModelActions {
   useFolder: (path: string, use: ModelFolderUse) => Promise<void>;
   /** Shows a models folder in the file manager. */
   openFolder: (path: string) => Promise<void>;
+  /** Shows a model's file in the file manager. */
+  showFile: (file: string) => Promise<void>;
   /** The same for a `llama-server` of the user's own. */
   pickEngineFile: () => Promise<string | null>;
   /** Opens a page in the browser. */

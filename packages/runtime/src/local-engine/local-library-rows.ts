@@ -3,12 +3,11 @@
 import { LEAST_BITS } from "./choose-version.js";
 import type { DownloadState } from "./model-downloads.js";
 import { localModelId, readGgufRepository, repoOfModelId } from "./gguf-files.js";
-import type { HubModel } from "./hub-library.js";
+import { makerOf } from "./hub-names.js";
 import type {
   LocalDownloadRow,
   LocalMemoryUse,
   LocalModelFit,
-  LocalSearchRow,
   LocalSuggestionRow,
   LocalSuggestions
 } from "./local-library-types.js";
@@ -31,13 +30,17 @@ export function fitOf(plan: MemoryPlan, trainedTokens: number): LocalModelFit {
   return plan.longestTokens < Math.min(trainedTokens, AUTOMATIC_CONTEXT_TOKENS) ? "tight" : "fits";
 }
 
-export const packerOf = (repo: string) => repo.slice(0, repo.indexOf("/"));
-
 export function downloadRow(state: DownloadState): LocalDownloadRow {
-  const version = state.id.slice(repoOfModelId(state.id).length + 1);
+  const repo = repoOfModelId(state.id);
+  const version = state.id.slice(repo.length + 1);
   const { versions } = readGgufRepository("", [{ path: `${version}.gguf`, size: 0 }]);
   const quant = versions[0]?.quant;
-  return { ...state, name: modelTitle(repoOfModelId(state.id)), ...(quant ? { quant } : {}) };
+  return {
+    ...state,
+    name: modelTitle(repo),
+    maker: makerOf(repo, []),
+    ...(quant ? { quant } : {})
+  };
 }
 
 function suggestionRow(suggestion: ModelSuggestion): LocalSuggestionRow {
@@ -73,25 +76,3 @@ export function suggestionRows(state: SuggestionState): LocalSuggestions {
 /** What a model of that many weights takes at least when it still works well. */
 export const leastMemoryMiB = (weights: number): number =>
   (weights * LEAST_BITS) / 8 / BYTES_PER_MIB;
-
-/** Up to half of the weights may be a table on the disk. */
-export function searchRow(model: HubModel, budgetMiB: number): LocalSearchRow {
-  const leastMiB = leastMemoryMiB(model.weights ?? 0);
-  const fit = !leastMiB
-    ? undefined
-    : leastMiB <= budgetMiB
-      ? "fits"
-      : leastMiB / 2 > budgetMiB
-        ? "tooLarge"
-        : undefined;
-  return {
-    repo: model.repo,
-    name: modelTitle(model.repo),
-    packer: packerOf(model.repo),
-    downloads: model.downloads,
-    images: model.images,
-    gated: model.gated,
-    ...(model.license ? { license: model.license } : {}),
-    ...(fit ? { fit } : {})
-  };
-}

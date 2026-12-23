@@ -10,6 +10,7 @@ import type {
   LocalEngineStatus,
   LocalLibraryView,
   LocalModelChoices,
+  LocalModelRow,
   ModelFolderUse
 } from "@mokun/runtime/ipc/browser";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
@@ -21,6 +22,7 @@ import {
   type LocalModelPorts
 } from "./local-model-actions.js";
 import { downloadStands, localModelOffer, type LocalModelOffer } from "./local-model-offer.js";
+import { useModelMakers, type ModelMakers } from "./use-model-makers.js";
 
 export interface LocalModelsInput {
   status: LocalEngineStatus | null;
@@ -35,6 +37,7 @@ export interface LocalModelsInput {
 }
 
 export interface LocalModels {
+  makers: ModelMakers;
   actions: LocalModelActions;
   status: LocalEngineStatus | null;
   library: LocalLibraryView | null;
@@ -59,6 +62,8 @@ export interface LocalModels {
   useFolder: (path: string, use: ModelFolderUse) => Promise<boolean>;
   /** Shows it in the file manager. */
   openFolder: (path: string) => void;
+  /** Shows a model's file in the file manager. */
+  showFile: (model: LocalModelRow) => void;
   setUseOtherApps: (on: boolean) => void;
   /** Saves these choices for a model; `fetch` is the version they are for when it is not here yet. */
   customize: (
@@ -120,6 +125,7 @@ export function useLocalModels(input: LocalModelsInput): LocalModels {
     actions,
     status?.downloads ?? NO_DOWNLOADS
   );
+  const makers = useModelMakers(actions.makers);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [prefersSmaller, setPrefersSmaller] = useState(false);
@@ -181,6 +187,7 @@ export function useLocalModels(input: LocalModelsInput): LocalModels {
     });
 
   return {
+    makers,
     actions,
     status,
     library,
@@ -226,6 +233,7 @@ export function useLocalModels(input: LocalModelsInput): LocalModels {
       ),
     useFolder: (path, use) => changeFolders(path, () => actions.useFolder(path, use)),
     openFolder: (path) => void act(path, () => actions.openFolder(path)),
+    showFile: ({ id, file }) => void act(id, () => actions.showFile(file)),
     chooseEngineFile: () =>
       void pick(actions.pickEngineFile, (engineFile) => change({ engineFile })),
     useOwnEngine: () => void change({ engineFile: undefined }),

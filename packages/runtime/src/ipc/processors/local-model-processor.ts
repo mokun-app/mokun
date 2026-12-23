@@ -28,6 +28,10 @@ const HANDLERS: Handlers = {
     success: true,
     models: await library.search(words)
   }),
+  getModelMakers: async (library, { ids }) => ({
+    success: true,
+    makers: await library.makers(ids.filter((id) => typeof id === "string"))
+  }),
   getLocalModelVersions: async (library, { repo, measure = false }) => ({
     success: true,
     repository: await library.repository(repo, { measure })

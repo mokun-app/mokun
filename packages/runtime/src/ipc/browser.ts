@@ -8,6 +8,7 @@
 
 export type { ShownGenerationPhase } from "../agent/generation-phase.js";
 export type * from "../local-engine/local-library-types.js";
+export type { HubMaker } from "../local-engine/hub-makers.js";
 export type { LocalModelChoices, ModelFolderUse } from "../local-engine/local-engine-settings.js";
 export type { IpcLocalModelMethods } from "./protocol/local-models.js";
 

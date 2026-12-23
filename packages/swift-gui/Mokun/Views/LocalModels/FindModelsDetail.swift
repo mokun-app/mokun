@@ -1,5 +1,5 @@
 // Views/LocalModels/FindModelsDetail.swift
-// The right side of "Find models": the selected repository, its versions and the one button.
+// The right side of "Find models": the selected model with its maker and facts, its versions and the one button.
 
 import SwiftUI
 
@@ -16,13 +16,15 @@ struct FindModelsDetail: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         header(result)
-                        versions
+                        about(result)
+                        FindModelsVersions(model: model)
+                        usage
                     }
                     .padding(.horizontal, 24)
                     .padding(.vertical, 20)
                 }
                 MokunDivider(strength: .section)
-                footer(result)
+                footer
             }
         } else {
             Color.clear
@@ -32,16 +34,14 @@ struct FindModelsDetail: View {
     // MARK: - Header
 
     private func header(_ result: LocalSearchResult) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
+        HStack(alignment: .top, spacing: 12) {
+            ModelMakerLogo(maker: result.maker, model: result.name, makers: local.makers, size: 44)
+            VStack(alignment: .leading, spacing: 2) {
                 Text(result.name).mokunText(.panelTitle).foregroundStyle(MokunTheme.ink).accessibilityAddTraits(.isHeader)
-                Text(facts(result))
-                    .font(MokunType.chrome(MokunType.bodySmall))
-                    .foregroundStyle(MokunTheme.inkSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                origin(result)
             }
             Spacer(minLength: 8)
-            if let url = URL(string: "https://huggingface.co/\(result.repo)") {
+            if let repo = model.repo, let url = URL(string: "https://huggingface.co/\(repo)") {
                 Link(destination: url) {
                     HStack(spacing: 4) {
                         Text("Model card", comment: "Link to a model's page on Hugging Face")
@@ -51,100 +51,84 @@ struct FindModelsDetail: View {
                     .foregroundStyle(MokunTheme.accent)
                     .fixedSize()
                 }
+                .padding(.top, 6)
             }
         }
     }
 
-    private func facts(_ result: LocalSearchResult) -> String {
-        [
-            String(localized: "Packed by \(result.packer)", comment: "Model on Hugging Face: who made the downloadable files"),
-            model.repository?.trainedTokens.map(LocalModelText.context),
-            LocalModelText.license(result.license)
-        ].compactMap { $0 }.joined(separator: " · ")
-    }
-
-    // MARK: - Versions
-
-    @ViewBuilder private var versions: some View {
-        if let error = model.versionsError {
-            Text(error).font(MokunType.chrome(MokunType.body)).foregroundStyle(MokunTheme.danger)
-        } else if let repository = model.repository {
-            if repository.gated {
-                MokunNoticeCard(tone: .info, systemImage: "lock") { MokunNoticeText(LocalModelText.gated) }
-            } else {
-                VStack(alignment: .leading, spacing: 8) {
-                    FindModelsVersionColumns {
-                        Color.clear.frame(height: 0)
-                    } quality: {
-                        Text("Quality", comment: "How exact a model version is")
-                    } download: {
-                        Text("Size")
-                    } memory: {
-                        Text(LocalModelText.memoryHeading)
-                    } fit: {
-                        if model.isMeasuring { MokunSpinner() } else { Color.clear.frame(height: 0) }
+    /// Who made it, and who packed the files where that is somebody else or there is a choice.
+    private func origin(_ result: LocalSearchResult) -> some View {
+        HStack(spacing: 4) {
+            if !result.maker.isEmpty { Text(verbatim: local.makers.name(result.maker)) }
+            if let packing = model.packing, result.packings.count > 1 || packing.packer != result.maker {
+                if !result.maker.isEmpty { Text(verbatim: "·") }
+                let label = Text("Packed by \(packing.packer)", comment: "Model on Hugging Face: who made the downloadable files")
+                if result.packings.count > 1 {
+                    MokunMenuButton { packings(result) } label: {
+                        HStack(spacing: 4) {
+                            label
+                            MokunSymbolImage(name: "chevron.down", pointSize: MokunIconSize.tiny, weight: .semibold)
+                        }
                     }
-                    .font(MokunType.chrome(MokunType.caption))
-                    .foregroundStyle(MokunTheme.inkMuted)
-                    .padding(.horizontal, 14)
-                    versionList(repository)
-                    if repository.versions.count > model.shownVersions.count || model.showsAllVersions {
-                        allLink(repository)
-                    }
+                } else {
+                    label
                 }
             }
-        } else {
-            HStack(spacing: 10) {
-                MokunSpinner()
-                Text("Reading the versions…").font(MokunType.chrome(MokunType.bodySmall)).foregroundStyle(MokunTheme.inkMuted)
+        }
+        .font(MokunType.chrome(MokunType.bodySmall))
+        .foregroundStyle(MokunTheme.inkSecondary)
+        .lineLimit(1)
+    }
+
+    private func packings(_ result: LocalSearchResult) -> some View {
+        ForEach(result.packings) { packing in
+            Toggle(isOn: Binding(get: { packing.repo == model.repo }, set: { _ in model.take(from: packing.repo, apiService) })) {
+                Text(verbatim: "\(packing.packer) · \(LocalModelText.downloads(packing.downloads))")
             }
         }
     }
 
-    private func versionList(_ repository: LocalRepository) -> some View {
-        let rows = model.shownVersions
-        return VStack(spacing: 0) {
-            ForEach(Array(rows.enumerated()), id: \.element.id) { index, version in
-                if index > 0 { MokunDivider() }
-                FindModelsVersionRow(
-                    version: version,
-                    isSelected: version.version == model.selectedVersion,
-                    isRecommended: version.version == repository.recommended,
-                    showsFullName: model.showsAllVersions
-                ) { model.choose(version.version) }
+    @ViewBuilder private func about(_ result: LocalSearchResult) -> some View {
+        if let description = result.description {
+            Text(description)
+                .font(MokunType.chrome(MokunType.body))
+                .foregroundStyle(MokunTheme.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        let abilities = LocalModelAbility.of(result)
+        if !abilities.isEmpty {
+            HStack(spacing: 6) {
+                ForEach(abilities) { ability in
+                    MokunChip(systemImage: ability.symbol) { Text(ability.title) }
+                }
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: MokunRadius.card, style: .continuous))
-        .onboardingPanel()
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("Quality", comment: "How exact a model version is"))
+        FindModelsFacts(facts: LocalModelText.facts(result))
     }
 
-    private func allLink(_ repository: LocalRepository) -> some View {
-        Button(model.showsAllVersions
-            ? String(localized: "Show fewer")
-            : String(localized: "All \(repository.versions.count) versions", comment: "Expands the list of a model's versions; the argument is their number")
-        ) { model.showsAllVersions.toggle() }
-            .buttonStyle(.mokunFocusablePlain(cornerRadius: MokunRadius.segment))
-            .font(MokunType.chrome(MokunType.bodySmall, weight: .semibold))
-            .foregroundStyle(MokunTheme.accent)
+    @ViewBuilder private var usage: some View {
+        if let packing = model.packing {
+            Text(LocalModelText.usage(packing))
+                .font(MokunType.chrome(MokunType.caption))
+                .foregroundStyle(MokunTheme.inkMuted)
+        }
     }
 
     // MARK: - Footer
 
-    private func footer(_ result: LocalSearchResult) -> some View {
+    private var footer: some View {
         let version = model.version
         let folder = local.library?.folder
         let lacksSpace = version.map { $0.downloadBytes > (folder?.freeBytes ?? .infinity) } ?? false
-        let isLoading = apiService.chromeState?.localEngine?.downloads.contains { $0.id == "\(result.repo):\(version?.version ?? "")" } ?? false
+        let isLoading = apiService.chromeState?.localEngine?.downloads.contains { $0.id == "\(model.repo ?? ""):\(version?.version ?? "")" } ?? false
         return HStack(spacing: 12) {
             Text(local.errorMessage ?? hint(version, folder: folder, lacksSpace: lacksSpace) ?? "")
                 .font(MokunType.chrome(MokunType.bodySmall))
                 .foregroundStyle(local.errorMessage == nil ? MokunTheme.inkSecondary : MokunTheme.danger)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            let label = ImportBusyLabel(title: title(version, isLoading: isLoading), isBusy: local.busyId == result.repo)
-            let action = { if let version { onDownload(result.repo, version.version) } }
+            let label = ImportBusyLabel(title: title(version, isLoading: isLoading), isBusy: local.busyId == model.repo)
+            let action = { if let repo = model.repo, let version { onDownload(repo, version.version) } }
             Group {
                 if version?.fit == .tooLarge {
                     Button(action: action) { label }.buttonStyle(MokunSecondaryButtonStyle(size: .large))
@@ -194,74 +178,31 @@ struct FindModelsDetail: View {
     }
 }
 
-/// The columns the heading and the rows of the version table share.
-struct FindModelsVersionColumns<Mark: View, Quality: View, Download: View, Memory: View, Fit: View>: View {
-    @ViewBuilder let mark: () -> Mark
-    @ViewBuilder let quality: () -> Quality
-    @ViewBuilder let download: () -> Download
-    @ViewBuilder let memory: () -> Memory
-    @ViewBuilder let fit: () -> Fit
+/// Facts side by side, each under its name.
+private struct FindModelsFacts: View {
+    let facts: [LocalModelText.Fact]
 
     var body: some View {
-        HStack(spacing: 10) {
-            mark().frame(width: 22, alignment: .leading)
-            quality().frame(maxWidth: .infinity, alignment: .leading)
-            download().frame(width: 64, alignment: .leading)
-            memory().frame(width: 96, alignment: .leading)
-            fit().frame(width: 96, alignment: .leading)
-        }
-    }
-}
-
-struct FindModelsVersionRow: View {
-    let version: LocalModelVersion
-    let isSelected: Bool
-    let isRecommended: Bool
-    let showsFullName: Bool
-    let onChoose: () -> Void
-
-    var body: some View {
-        Button(action: onChoose) {
-            FindModelsVersionColumns {
-                Circle()
-                    .strokeBorder(isSelected ? MokunTheme.accentFill : MokunTheme.inkMuted, lineWidth: isSelected ? 5 : 1.5)
-                    .frame(width: 16, height: 16)
-            } quality: {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(name).font(MokunType.chrome(MokunType.bodySmall, weight: .semibold)).foregroundStyle(MokunTheme.ink).lineLimit(1)
-                    if let note {
-                        Text(note)
-                            .font(MokunType.chrome(MokunType.caption))
-                            .foregroundStyle(isRecommended ? MokunTheme.accent : MokunTheme.inkMuted)
-                            .lineLimit(1)
+        if !facts.isEmpty {
+            VStack(spacing: 0) {
+                MokunDivider()
+                HStack(spacing: 0) {
+                    ForEach(Array(facts.enumerated()), id: \.element.name) { index, fact in
+                        if index > 0 { Rectangle().fill(MokunTheme.borderSoft).frame(width: 1).accessibilityHidden(true) }
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(fact.name).font(MokunType.chrome(MokunType.caption)).foregroundStyle(MokunTheme.inkMuted)
+                            Text(fact.value).font(MokunType.chrome(MokunType.bodySmall, weight: .semibold)).foregroundStyle(MokunTheme.ink)
+                        }
+                        .lineLimit(1)
+                        .padding(.leading, index > 0 ? 12 : 0)
+                        .padding(.vertical, 6)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityElement(children: .combine)
                     }
                 }
-            } download: {
-                Text(LocalModelText.disk(version.downloadBytes))
-            } memory: {
-                Text(version.memory.map { LocalModelText.memory($0.modelMiB + $0.conversationMiB) } ?? "–")
-            } fit: {
-                if let fit = version.fit { LocalModelFitLabel(fit: fit) }
+                .fixedSize(horizontal: false, vertical: true)
+                MokunDivider()
             }
-            .font(MokunType.chrome(MokunType.bodySmall))
-            .monospacedDigit()
-            .foregroundStyle(MokunTheme.ink)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background(isSelected ? MokunTheme.accentFill.opacity(MokunOpacity.tint) : .clear)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    private var name: String {
-        guard let quality = LocalModelText.quality(bits: version.bits), let step = LocalModelText.step(bits: version.bits) else { return version.version }
-        return "\(quality), \(showsFullName ? version.quant ?? step : step)"
-    }
-
-    private var note: String? {
-        if version.installed { return String(localized: "Already here", comment: "Button of a model version that is on this computer") }
-        return isRecommended ? String(localized: "Recommended for this Mac") : LocalModelText.qualityNote(bits: version.bits)
     }
 }

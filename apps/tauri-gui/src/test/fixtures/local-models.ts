@@ -2,12 +2,14 @@
 
 import type {
   FasterEngineHint,
+  HubMaker,
   LocalDownloadRow,
   LocalEngineStatus,
   LocalLibraryView,
   LocalModelChoices,
   LocalModelRow,
   LocalModelSetup,
+  LocalPacking,
   LocalRepositoryView,
   LocalSearchRow,
   LocalSuggestionRow
@@ -47,6 +49,8 @@ export const smallerSuggestion: LocalSuggestionRow = {
 export const ownModel: LocalModelRow = {
   id: suggestion.id,
   name: suggestion.name,
+  maker: "heron-labs",
+  file: "/home/dev/models/acme/Heron-30B-GGUF/Heron-30B-Q6_K.gguf",
   quant: "Q6_K",
   bits: 6,
   sizeBytes: suggestion.downloadBytes,
@@ -61,6 +65,8 @@ export const otherAppsModel: LocalModelRow = {
   ...ownModel,
   id: "bolt/Osprey-90B-GGUF:Q4_K_M",
   name: "Osprey 90B",
+  maker: "osprey-labs",
+  file: "/home/dev/.lmstudio/models/bolt/Osprey-90B-GGUF/Osprey-90B-Q4_K_M.gguf",
   quant: "Q4_K_M",
   bits: 4,
   sizeBytes: 54.2 * GB,
@@ -74,6 +80,7 @@ export const otherAppsModel: LocalModelRow = {
 export const runningDownload: LocalDownloadRow = {
   id: suggestion.id,
   name: suggestion.name,
+  maker: "heron-labs",
   quant: "Q6_K",
   phase: "running",
   bytes: 9.8 * GB,
@@ -104,36 +111,86 @@ export const engineOff: LocalEngineStatus = {
   suggestions: { phase: "ready", complete: true, best: suggestion, smaller: smallerSuggestion }
 };
 
+const packing = (
+  repo: string,
+  downloads: number,
+  patch: Partial<LocalPacking> = {}
+): LocalPacking => ({
+  repo,
+  packer: repo.slice(0, repo.indexOf("/")),
+  downloads,
+  likes: Math.round(downloads / 200),
+  gated: false,
+  updatedAt: "2026-11-02T08:00:00.000Z",
+  ...patch
+});
+
 export const searchRows: LocalSearchRow[] = [
   {
     repo: suggestion.repo,
     name: suggestion.name,
-    packer: "acme",
-    downloads: 240_000,
+    maker: "heron-labs",
+    description:
+      "Open mixture-of-experts model that reads text and images, made for coding agents and long documents.",
     images: true,
-    gated: false,
+    tools: true,
+    thinking: true,
+    releasedAt: "2026-08",
+    parameters: 30_000_000_000,
+    architecture: "heronmoe",
+    contextTokens: 262_144,
     license: "apache-2.0",
-    fit: "fits"
+    fit: "fits",
+    packings: [packing(suggestion.repo, 240_000), packing("birds/Heron-30B-GGUF", 61_000)]
   },
   {
     repo: smallerSuggestion.repo,
     name: smallerSuggestion.name,
-    packer: "acme",
-    downloads: 98_000,
+    maker: "wren-labs",
+    description: "Small model for everyday chat",
     images: false,
-    gated: false,
+    tools: true,
+    thinking: false,
+    releasedAt: "2026-05-11",
+    parameters: 4_000_000_000,
+    architecture: "wren",
+    contextTokens: 131_072,
     license: "mit",
-    fit: "fits"
+    fit: "fits",
+    packings: [packing(smallerSuggestion.repo, 98_000)]
+  },
+  {
+    repo: "plover/Plover-24B-GGUF",
+    name: "Plover 24B",
+    maker: "plover",
+    images: false,
+    tools: true,
+    thinking: false,
+    fit: "fits",
+    packings: [packing("plover/Plover-24B-GGUF", 31_000, { gated: true, likes: 0 })]
   },
   {
     repo: "bolt/Osprey-400B-GGUF",
     name: "Osprey 400B",
-    packer: "bolt",
-    downloads: 12_000,
+    maker: "osprey-labs",
     images: false,
-    gated: false,
-    fit: "tooLarge"
+    tools: false,
+    thinking: false,
+    fit: "tooLarge",
+    packings: [packing("bolt/Osprey-400B-GGUF", 12_000)]
   }
+];
+
+const mark = (color: string): string =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="${color}"/><circle cx="20" cy="20" r="9" fill="white"/></svg>`
+  )}`;
+
+/** One of the makers has no logo. */
+export const makers: HubMaker[] = [
+  { id: "heron-labs", name: "Heron Labs", logo: mark("teal") },
+  { id: "wren-labs", name: "Wren Labs", logo: mark("indigo") },
+  { id: "osprey-labs", name: "Osprey Labs" }
 ];
 
 const version = (

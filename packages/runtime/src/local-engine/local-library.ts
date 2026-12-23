@@ -10,20 +10,14 @@ import { renderStepPhrase } from "../agent/presentation/display-catalog/step-phr
 import { BASE_DISPLAY_LOCALE } from "../agent/presentation/display-locale.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { knownFailurePhrase } from "./engine-failure-text.js";
-import {
-  chooseVersion,
-  judge,
-  lineOfSibling,
-  mainVersions,
-  sensibleVersions,
-  type Judgement
-} from "./choose-version.js";
 import { fasterEngineHint, thisMachine } from "./faster-engines.js";
 import { hasDownloads, type DownloadState } from "./model-downloads.js";
-import { localModelId, readGgufRepository, repoOfModelId, type GgufVersion } from "./gguf-files.js";
+import { localModelId, readGgufRepository, repoOfModelId } from "./gguf-files.js";
 import { goodPicks } from "./good-picks.js";
-import { hubRepository, searchHub, HubError } from "./hub-library.js";
+import { hubRepository, parseHubReference, searchHub, HubError } from "./hub-library.js";
+import { hubMakers, type HubMaker } from "./hub-makers.js";
 import { measureHubVersion } from "./hub-measure.js";
+import { makerOf } from "./hub-names.js";
 import { localEngine, type LocalEngine } from "./local-engine.js";
 import {
   readModelChoices,
@@ -39,19 +33,12 @@ import type {
   LocalModelRow,
   LocalModelSetup,
   LocalRepositoryView,
-  LocalSearchRow,
-  LocalVersionRow
+  LocalSearchRow
 } from "./local-library-types.js";
-import {
-  downloadRow,
-  fitOf,
-  memoryOf,
-  packerOf,
-  searchRow,
-  suggestionRows
-} from "./local-library-rows.js";
+import { downloadRow, fitOf, memoryOf, suggestionRows } from "./local-library-rows.js";
 import { machineMemory, type MachineMemory } from "./memory-measure.js";
-import { AUTOMATIC_CONTEXT_TOKENS, totalOf } from "./memory-plan.js";
+import { measuredView, repositoryView, sampleOf } from "./local-repository.js";
+import { totalOf } from "./memory-plan.js";
 import { otherAppsRoots, ownModelsDir } from "./model-roots.js";
 import { installedModels, type InstalledModel } from "./model-store.js";
 import { checkedFolder, modelFolders } from "./model-folders.js";
@@ -59,6 +46,7 @@ import { modelTitle } from "./model-title.js";
 import { engineFileOf, modelSetup } from "./model-setup.js";
 import { readStartOptions, RefusedStartOption } from "./start-options.js";
 import { removeModel } from "./remove-model.js";
+import { searchRows } from "./search-rows.js";
 
 /** Models measured side by side; each starts two short programs.
  * @provenance design */
@@ -82,6 +70,7 @@ export interface LocalLibraryDeps {
     picks: typeof goodPicks;
     repository: typeof hubRepository;
     measure: typeof measureHubVersion;
+    makers?: typeof hubMakers;
   };
 }
 
@@ -235,7 +224,12 @@ export class LocalLibrary {
     const found = words.trim()
       ? await this.hub.search(words, options)
       : await this.hub.picks({ budgetMiB }, options);
-    return found.map((model) => searchRow(model, budgetMiB));
+    return searchRows(found, budgetMiB, parseHubReference(words)?.repo);
+  }
+
+  /** Names and logos of the makers the rows speak of. */
+  makers(ids: readonly string[]): Promise<HubMaker[]> {
+    return (this.hub.makers ?? hubMakers)(ids);
   }
 
   /** The versions in a repository; `measure` adds what each would need here, which takes seconds. */
@@ -244,53 +238,20 @@ export class LocalLibrary {
     options: { measure: boolean; signal?: AbortSignal }
   ): Promise<LocalRepositoryView> {
     const signal = options.signal ? { signal: options.signal } : {};
-    const { commit, gated, files } = await this.hub.repository(repo, signal);
-    const { versions, projectors } = readGgufRepository(repo, files);
+    const repository = await this.hub.repository(repo, signal);
+    const packed = readGgufRepository(repo, repository.files);
     const installed = await this.engine.installed(this.deps.settings(), repo);
-    const projectorBytes = projectors[0]?.size ?? 0;
-    const sample = sensibleVersions(versions)[0] ?? versions[0];
-    const measured =
-      options.measure && !gated && sample
-        ? await this.hub.measure(repo, commit, sample, signal)
-        : null;
-    const rows = versions.map((version): LocalVersionRow => ({
-      version: version.label,
-      ...(version.quant ? { quant: version.quant } : {}),
-      ...(version.bits ? { bits: version.bits } : {}),
-      main: false,
-      downloadBytes: version.size + projectorBytes,
-      installed: installed.some(({ id }) => id === localModelId(repo, version.label))
-    }));
-    const markMain = (preferred?: GgufVersion) => {
-      const main = mainVersions(versions, preferred);
-      for (const [index, version] of versions.entries()) rows[index]!.main = main.has(version);
-    };
-    markMain();
-    const view: LocalRepositoryView = {
-      repo,
-      name: modelTitle(repo),
-      packer: packerOf(repo),
-      gated,
-      images: projectors.length > 0,
-      versions: rows
-    };
-    if (!measured || !sample) return view;
-    const trainedTokens = measured.header.contextTokens ?? AUTOMATIC_CONTEXT_TOKENS;
+    const view = repositoryView({
+      repository,
+      packed,
+      installed: new Set(installed.map(({ id }) => id))
+    });
+    const sample = sampleOf(packed.versions);
+    if (!options.measure || repository.gated || !sample) return view;
+    const measured = await this.hub.measure(repo, repository.commit, sample, signal);
+    if (!measured) return view;
     const machine = await this.engine.suggestions.machine();
-    const judged = new Map<GgufVersion, Judgement>();
-    for (const [index, version] of versions.entries()) {
-      const line = lineOfSibling(measured.line, sample.size, version.size);
-      const judgement = judge(line, machine, { trainedTokens, projectorBytes });
-      judged.set(version, judgement);
-      Object.assign(rows[index]!, {
-        fit: fitOf(judgement.plan, trainedTokens),
-        memory: memoryOf(judgement.plan.need, line.tableMiB),
-        contextTokens: judgement.plan.contextTokens
-      } satisfies Partial<LocalVersionRow>);
-    }
-    const choice = chooseVersion(versions, (version) => judged.get(version)!)?.version;
-    markMain(choice);
-    return { ...view, trainedTokens, ...(choice ? { recommended: choice.label } : {}) };
+    return measuredView(view, packed, { sample, measured, machine });
   }
 
   /** Fetches a version with what belongs to it. The files are looked up here, never taken from a client. */
@@ -383,6 +344,8 @@ export class LocalLibrary {
     return {
       id: model.id,
       name: modelTitle(model.repo),
+      maker: makerOf(model.repo, model.header.baseModels),
+      file: model.file,
       ...(model.version.quant ? { quant: model.version.quant } : {}),
       ...(model.version.bits ? { bits: model.version.bits } : {}),
       sizeBytes: model.version.size + (model.projector?.size ?? 0),

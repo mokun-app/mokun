@@ -2,13 +2,14 @@
 
 import type {
   LocalLibraryView,
-  LocalRepositoryView,
+  LocalPacking,
   LocalSearchRow,
   LocalVersionRow
 } from "@mokun/runtime/ipc/browser";
+import { sinceText } from "../../domain/browser-launchpad.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { compactNumber } from "../chat/ComposerContextPopover.js";
 import {
-  contextText,
   diskSize,
   licenseText,
   memoryOf,
@@ -20,19 +21,65 @@ import {
   stepOf,
   targetFolder
 } from "./local-model-text.js";
+import { makerName, type ModelMakers } from "./use-model-makers.js";
 
-/** "Packed by unsloth · 262k context · Apache 2.0" */
-export function repositoryFacts(
-  result: LocalSearchRow,
-  repository: LocalRepositoryView | null
-): string {
-  return [
-    uiText("localModels.find.packedBy", { name: result.packer }),
-    repository?.trainedTokens === undefined ? null : contextText(repository.trainedTokens),
-    licenseText(result.license)
-  ]
-    .filter(Boolean)
-    .join(" · ");
+export interface Ability {
+  id: "images" | "tools" | "thinking";
+  glyph: string;
+  title: string;
+}
+
+/** What a model can do beyond writing text. */
+export function abilitiesOf(result: LocalSearchRow): Ability[] {
+  const all: Ability[] = [
+    { id: "images", glyph: "eye", title: uiText("localModels.ability.images") },
+    { id: "tools", glyph: "wrench", title: uiText("localModels.ability.tools") },
+    { id: "thinking", glyph: "lightbulb", title: uiText("localModels.ability.thinking") }
+  ];
+  return all.filter(({ id }) => result[id]);
+}
+
+/** Takes a full ISO time, a day alone, or a month alone. */
+function agoText(day: string | undefined, now: number): string | null {
+  const at = Date.parse(day ?? "");
+  return Number.isNaN(at) ? null : sinceText(at, now);
+}
+
+const joined = (parts: ReadonlyArray<string | null>): string => parts.filter(Boolean).join(" · ");
+
+/** "Google · 4 months ago" */
+export const originText = (result: LocalSearchRow, makers: ModelMakers, now: number): string =>
+  joined([result.maker ? makerName(makers, result.maker) : null, agoText(result.releasedAt, now)]);
+
+export const downloadsText = (downloads: number): string =>
+  uiText("localModels.find.downloads", { number: compactNumber(downloads) });
+
+/** "412K downloads last month · 1.2K likes · Updated 6 days ago" */
+export function usageText(packing: LocalPacking, now: number): string {
+  const updated = agoText(packing.updatedAt, now);
+  return joined([
+    downloadsText(packing.downloads),
+    packing.likes > 0
+      ? uiText("localModels.find.likes", { number: compactNumber(packing.likes) })
+      : null,
+    updated ? uiText("localModels.find.updated", { when: updated }) : null
+  ]);
+}
+
+export function factsOf(result: LocalSearchRow): { name: string; value: string }[] {
+  const facts: [string, string | null | undefined][] = [
+    [
+      uiText("localModels.fact.parameters"),
+      result.parameters === undefined ? null : compactNumber(result.parameters)
+    ],
+    [uiText("localModels.fact.architecture"), result.architecture],
+    [
+      uiText("localModels.fact.context"),
+      result.contextTokens === undefined ? null : compactNumber(result.contextTokens)
+    ],
+    [uiText("localModels.fact.license"), licenseText(result.license)]
+  ];
+  return facts.flatMap(([name, value]) => (value ? [{ name, value }] : []));
 }
 
 /** "Balanced, Q5"; the whole version name in the full list. */
