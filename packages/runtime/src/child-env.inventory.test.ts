@@ -57,7 +57,6 @@ const ENV_OMITTED_CEILING: Record<string, number> = {
   "packages/runtime/src/tools/document/office-pack.ts": 6,
   "packages/runtime/src/tools/shell-sandbox/os-sandbox-readiness.ts": 1,
   "packages/runtime/src/tools/shell-sandbox/process-tree-memory.ts": 1,
-  "packages/runtime/src/tools/definitions/handlers/web-donsetch-install.ts": 1,
   "packages/runtime/src/tools/document/fixtures/cowork-formats.ts": 3,
   "packages/cli/src/gui/codegraph-launch.ts": 1,
   "packages/cli/src/gui/process-liveness.ts": 1

@@ -7,17 +7,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
 import {
+  prunePinnedInstalls,
+  systemTarCommand,
+  type InstallFetch
+} from "../../../platform/pinned-archive-install.js";
+import {
   type DonsetchInstallDeps,
   type DonsetchPin,
   donsetchBinaryName,
   ensureDonsetchInstalled,
   installDonsetch,
   installedDonsetchBinary,
-  pruneDonsetchTools,
+  donsetchToolsDir,
   readDonsetchPin,
-  resetDonsetchInstallState,
-  systemTarCommand,
-  type DonsetchFetch
+  resetDonsetchInstallState
 } from "./web-donsetch-install.js";
 
 const TARGET = "darwin-arm64";
@@ -70,7 +73,7 @@ async function pinFile(dir: string, pin: DonsetchPin, targets = [TARGET]): Promi
 }
 
 /** A fresh Response per call: bodies are single-use. */
-function serve(bytes: Buffer, urls: string[] = []): DonsetchFetch {
+function serve(bytes: Buffer, urls: string[] = []): InstallFetch {
   return async (input) => {
     urls.push(String(input));
     return new Response(new Uint8Array(bytes), {
@@ -88,7 +91,7 @@ let clock: number;
 const runs = async (): Promise<undefined> => undefined;
 
 function deps(
-  fetchImpl: DonsetchFetch,
+  fetchImpl: InstallFetch,
   target = TARGET,
   probe: DonsetchInstallDeps["probe"] = runs
 ): DonsetchInstallDeps {
@@ -132,7 +135,7 @@ describe("installDonsetch", () => {
   });
 
   it("leaves nothing behind when the download is interrupted", async () => {
-    const interrupted: DonsetchFetch = async () => {
+    const interrupted: InstallFetch = async () => {
       let sent = false;
       const body = new ReadableStream<Uint8Array>({
         pull(controller) {
@@ -150,7 +153,7 @@ describe("installDonsetch", () => {
   });
 
   it("treats a short body under a declared length as an interrupted, retryable download", async () => {
-    const short: DonsetchFetch = async () =>
+    const short: InstallFetch = async () =>
       new Response(new Uint8Array(TARBALL.subarray(0, 10)), {
         headers: { "content-length": String(TARBALL.length) }
       });
@@ -230,12 +233,12 @@ describe("a release that does not start here", () => {
       installDonsetch(pinFor("v1.0.0"), deps(serve(TARBALL), TARGET, crashes))
     ).rejects.toThrow(/does not run/);
     await installDonsetch(pinFor("v2.0.0"), deps(serve(TARBALL)));
-    await pruneDonsetchTools("v2.0.0", env);
+    await prunePinnedInstalls(donsetchToolsDir(env), "v2.0.0");
     expect(toolsEntries()).toEqual(["v2.0.0"]);
   });
 });
 
-describe("pruneDonsetchTools", () => {
+describe("prunePinnedInstalls", () => {
   it("removes older pinned versions and abandoned temp folders, keeps the current tag", async () => {
     await installDonsetch(pinFor("v1.0.0"), deps(serve(TARBALL)));
     const tools = path.join(root, "tools");
@@ -244,7 +247,7 @@ describe("pruneDonsetchTools", () => {
     await mkdir(path.join(tools, ".staging-2-bbbb"));
     const old = new Date(Date.now() - 3 * 24 * 60 * 60_000);
     utimesSync(path.join(tools, ".staging-1-aaaa"), old, old);
-    await pruneDonsetchTools("v1.0.0", env);
+    await prunePinnedInstalls(donsetchToolsDir(env), "v1.0.0");
     expect(toolsEntries()).toEqual([".staging-2-bbbb", "v1.0.0"]);
   });
 
@@ -285,7 +288,7 @@ describe("ensureDonsetchInstalled", () => {
   it("falls back quietly while offline and retries only after the backoff", async () => {
     const pinned = await withPin();
     let calls = 0;
-    const offline: DonsetchFetch = async () => {
+    const offline: InstallFetch = async () => {
       calls += 1;
       throw new TypeError("fetch failed");
     };
@@ -311,7 +314,7 @@ describe("ensureDonsetchInstalled", () => {
   it("stays on the fallback for good after a deleted release or a wrong hash", async () => {
     const pinned = await withPin();
     let calls = 0;
-    const gone: DonsetchFetch = async () => {
+    const gone: InstallFetch = async () => {
       calls += 1;
       return new Response("Not Found", { status: 404 });
     };
@@ -331,7 +334,7 @@ describe("ensureDonsetchInstalled", () => {
 
   it("does nothing on a platform the pin does not list, with one log line", async () => {
     const pinned = await withPin([TARGET]);
-    const never: DonsetchFetch = async () => {
+    const never: InstallFetch = async () => {
       throw new Error("must not fetch");
     };
     for (let i = 0; i < 3; i += 1) {
