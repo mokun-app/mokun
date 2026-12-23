@@ -36,7 +36,15 @@ struct OfflineStore: Sendable {
         try? FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        // The creation date keeps when the content came from the Mac; reading moves only the modification date.
+        try? FileManager.default.setAttributes([.creationDate: Date()], ofItemAtPath: url.path)
         evict()
+    }
+
+    /// When the file's content was written, however often it was read since.
+    func writtenAt(_ path: String) -> Date? {
+        let url = root.appendingPathComponent(path)
+        return (try? FileManager.default.attributesOfItem(atPath: url.path))?[.creationDate] as? Date
     }
 
     /// The file's bytes; reading counts as use, so a chat the person keeps opening outlives older ones.

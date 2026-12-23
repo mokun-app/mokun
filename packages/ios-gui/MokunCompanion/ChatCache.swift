@@ -188,11 +188,10 @@ enum ChatCache {
         store()?.exists(Paths.transcript(sessionId)) == true
     }
 
-    /// Modification time of the cached transcript: how fresh the phone's copy is.
+    /// When the cached transcript was written: how fresh the phone's copy is. Reading it offline does not
+    /// make it newer.
     static func transcriptAge(for sessionId: String) -> Date? {
-        guard let store = store() else { return nil }
-        let url = store.root.appendingPathComponent(Paths.transcript(sessionId))
-        return (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+        store()?.writtenAt(Paths.transcript(sessionId))
     }
 
     // MARK: Activity sheet data

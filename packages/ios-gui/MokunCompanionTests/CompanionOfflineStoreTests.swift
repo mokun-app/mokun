@@ -85,6 +85,22 @@ final class CompanionOfflineStoreTests: XCTestCase {
         XCTAssertFalse(store.exists("b.json"))
     }
 
+    func testReadingDoesNotMakeAFileNewer() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("store-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = OfflineStore(root: root)
+        store.prepare()
+        store.write(Data(count: 10), to: "a.json")
+        let written = Date(timeIntervalSince1970: 1_000_000)
+        try FileManager.default.setAttributes(
+            [.creationDate: written, .modificationDate: written],
+            ofItemAtPath: root.appendingPathComponent("a.json").path)
+        _ = store.read("a.json")
+        XCTAssertEqual(store.writtenAt("a.json"), written)
+        store.write(Data(count: 10), to: "a.json")
+        XCTAssertGreaterThan(try XCTUnwrap(store.writtenAt("a.json")), written)
+    }
+
     func testTheFolderIsExcludedFromBackup() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("store-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
