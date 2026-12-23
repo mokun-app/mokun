@@ -249,20 +249,22 @@ function launchedScriptDigests(
 }
 
 /**
- * The user's switches on the global entry of a name are a floor under every
- * other entry of that name: off stays off, and its blocked tools stay blocked.
+ * The user's switches on a global server are a floor under every other entry
+ * that launches that same server: off stays off, blocked tools stay blocked. An
+ * entry of the name with another launch is its own server with its own switches.
  */
-export function withGlobalSwitches<T extends { enabled: boolean; disabledTools?: string[] }>(
+export function withGlobalSwitches<T extends NormalizedMcpServer>(
   server: T,
-  global: { enabled?: boolean; disabledTools?: string[] } | undefined
+  global: NormalizedMcpServer | undefined
 ): T {
   if (!global || global === server) return server;
+  if (mcpServerLaunchDigest(global) !== mcpServerLaunchDigest(server)) return server;
   const disabledTools = [
     ...new Set([...(global.disabledTools ?? []), ...(server.disabledTools ?? [])])
   ];
   return {
     ...server,
-    enabled: server.enabled && global.enabled !== false,
+    enabled: server.enabled && global.enabled,
     ...(disabledTools.length > 0 ? { disabledTools } : {})
   };
 }
@@ -276,8 +278,8 @@ export function withGlobalSwitches<T extends { enabled: boolean; disabledTools?:
  * shadows a global one falls back to the global version; blocked names are
  * withheld silently, the rest are offered as pending. Reserved names (the
  * host's built-in servers) can never be taken over by a repo — they are offered
- * only so the user learns why the server does not start. Whatever entry runs,
- * the global one's switches still hold (`withGlobalSwitches`).
+ * only so the user learns why the server does not start. A repo entry that
+ * needed no approval runs under the global one's switches (`withGlobalSwitches`).
  */
 export function applyProjectTrustGate(
   buildResult: McpBuildResult,

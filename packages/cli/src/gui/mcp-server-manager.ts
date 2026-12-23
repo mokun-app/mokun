@@ -164,13 +164,18 @@ export class McpServerManager {
       };
     };
 
-    const global = this.readGlobal().servers.map((server) => decorate(server, "global"));
+    const appServers = this.readGlobal().servers;
+    const appByName = new Map(appServers.map((server) => [server.name, server]));
+    // Compared as stored: a row loses its client secret, which is part of the launch.
+    const underAppSwitches = (server: McpServerConfigLocal): McpServerConfigLocal =>
+      withGlobalSwitches(server, appByName.get(server.name));
+    const global = appServers.map((server) => decorate(server, "global"));
     const foreign =
       scope === "global"
         ? []
         : readForeignMcpConfigs(this.projectRoot()).flatMap((file) =>
             file.servers.map((server): McpServerListEntry => ({
-              ...withoutClientSecret(server),
+              ...withoutClientSecret(underAppSwitches(server)),
               scope: "project",
               readOnly: true,
               sourcePath: file.relPath
@@ -179,12 +184,9 @@ export class McpServerManager {
     const project =
       scope === "global"
         ? []
-        : this.readProject().servers.map((server) => decorate(server, "project"));
-    const appByName = new Map(global.map((server) => [server.name, server]));
+        : this.readProject().servers.map((server) => decorate(underAppSwitches(server), "project"));
     const byName = new Map<string, McpServerListEntry>();
-    for (const server of [...global, ...foreign, ...project]) {
-      byName.set(server.name, withGlobalSwitches(server, appByName.get(server.name)));
-    }
+    for (const server of [...global, ...foreign, ...project]) byName.set(server.name, server);
     const all = [...byName.values()];
     if (!surface) return all;
     return all.filter(
@@ -322,11 +324,7 @@ export class McpServerManager {
     return { server: result!, scope: requestedScope };
   }
 
-  /**
-   * Flip the server's own `enabled` in `scope`'s config; without `scope` the
-   * project's entry wins over the app's. Enabling without a scope flips both:
-   * the app's switch is a floor the project's entry cannot lift.
-   */
+  /** Flip the server's own `enabled` in `scope`'s config; without `scope` the project's entry wins over the app's. */
   toggleServer(name: string, enabled: boolean, scope?: "global" | "project"): void {
     this.ensureBundledServersSeeded();
     const flip = (cfg: McpConfig): boolean => {
@@ -337,11 +335,7 @@ export class McpServerManager {
     };
     if (scope === "project") this.assertNotReadOnly(name);
     const scopes = scope ? [scope] : (["project", "global"] as const);
-    const found =
-      !scope && enabled
-        ? scopes.map((candidate) => this.mutate(candidate, flip)).includes(true)
-        : scopes.some((candidate) => this.mutate(candidate, flip));
-    if (found) return;
+    if (scopes.some((candidate) => this.mutate(candidate, flip))) return;
     throw new Error(`MCP server not found: ${name}`);
   }
 
