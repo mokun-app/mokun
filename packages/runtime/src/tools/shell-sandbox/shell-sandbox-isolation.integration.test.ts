@@ -99,6 +99,33 @@ describe.skipIf(!onMac)("foreign process environment (macOS)", () => {
   }, 30_000);
 });
 
+describe.skipIf(!onMac)("folders of the project consent files (macOS)", () => {
+  it("cannot be made as a link, while folders and other links still work", async () => {
+    const project = makeTempDirSync("mokun-consent-folder-");
+    const result = await runSandboxed(
+      [
+        `mkdir drafts && echo '{}' > drafts/settings.local.json`,
+        `ln -s drafts .claude || echo refused-claude`,
+        `ln -s drafts .mokun || echo refused-mokun`,
+        `ln -s drafts .later && { mv .later .claude || echo refused-move; }`,
+        `mkdir .claude && echo '{}' > .claude/settings.json && echo made-folder`,
+        `mkdir pkg && ln -s ../drafts pkg/.claude && echo made-other-link`
+      ].join("; "),
+      project
+    );
+    for (const line of [
+      "refused-claude",
+      "refused-mokun",
+      "refused-move",
+      "made-folder",
+      "made-other-link"
+    ]) {
+      expect(result.stdout, result.stderr).toContain(line);
+    }
+    expect(existsSync(path.join(project, ".claude", "settings.local.json"))).toBe(false);
+  }, 30_000);
+});
+
 describe.skipIf(!onMac)("Mokun config dir reads and a home-folder workspace (macOS)", () => {
   function seedHome() {
     const home = makeTempDirSync("mokun-isolation-home-");

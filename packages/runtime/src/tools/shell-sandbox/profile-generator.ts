@@ -217,13 +217,23 @@ function buildCheckpointStoreRules(workspaceRoot: string): string[] {
   ];
 }
 
-/** Project consent files are denied even before they exist; an existing parent cannot be unlinked. */
+/**
+ * Project consent files are denied even before they exist. Their parent folders
+ * can be made as folders only (a link would take the writes to a path no rule
+ * names), and an existing one cannot be unlinked. A missing one can still be
+ * made by renaming a filled folder into place; no rule tells that from `mkdir`,
+ * so the loaders' trust checks judge what such a folder holds.
+ */
 function buildProjectConsentRules(workspaceRoot: string): string[] {
   const { dirs, files, parents } = projectConsentPaths(workspaceRoot);
   return [
     ...dirs.map((dir) => `(deny file-write* (subpath ${escapeSeatbeltPath(dir)}))`),
     ...files.map((file) => `(deny file-write* (literal ${escapeSeatbeltPath(file)}))`),
     ...files.map((file) => `(deny file-write-unlink (literal ${escapeSeatbeltPath(file)}))`),
+    ...parents.map(
+      (parent) =>
+        `(deny file-write-create (require-all (literal ${escapeSeatbeltPath(parent)}) (require-not (vnode-type DIRECTORY))))`
+    ),
     ...parents
       .filter((parent) => existsSync(parent))
       .map((parent) => `(deny file-write-unlink (literal ${escapeSeatbeltPath(parent)}))`)

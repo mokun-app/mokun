@@ -176,9 +176,12 @@ export function buildFullNetworkRules(): string[] {
  * does not exist. The directories are the shell's own `TMPDIR`
  * (`sandboxSocketDirFor`) and the writable project tree, where a project's
  * own servers put their sockets (a test suite's `tests/tmp/<server>/socket`);
- * never the shared temp roots: a subpath over `/private/tmp` or
- * `/private/var/folders` would also reach the user's tmux, Postgres, podman
- * and editor sockets. Gated with the local-server rules.
+ * never the shared temp roots, so the user's tmux, Postgres, podman and editor
+ * sockets there refuse a connect at their own paths. That is all the rule
+ * stops: it judges where a socket is when the command connects. The temp roots
+ * are writable, so a command that moves such a socket, or a folder holding it,
+ * into one of these directories can connect to it. Gated with the local-server
+ * rules.
  */
 export function buildUnixSocketRules(socketDirs: readonly string[]): string[] {
   return socketDirs.flatMap((dir) => {
