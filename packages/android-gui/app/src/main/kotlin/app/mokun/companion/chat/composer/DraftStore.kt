@@ -88,6 +88,9 @@ internal interface DraftStore {
 
     /** An empty record removes the entry. */
     suspend fun save(hostId: String, chatKey: String, record: DraftRecord)
+
+    /** Removes every entry of [hostId] and returns the files they held. */
+    suspend fun purge(hostId: String): List<StoredFile>
 }
 
 /** The bytes of a draft's files, kept beside the record so a restart does not lose them. */
@@ -107,6 +110,9 @@ internal class MemoryDraftStore : DraftStore {
     override suspend fun save(hostId: String, chatKey: String, record: DraftRecord) {
         if (record.isEmpty) saved.remove("$hostId/$chatKey") else saved["$hostId/$chatKey"] = record
     }
+
+    override suspend fun purge(hostId: String): List<StoredFile> =
+        saved.keys.filter { it.startsWith("$hostId/") }.flatMap { saved.remove(it)?.files.orEmpty() }
 
     val keys: Set<String> get() = saved.keys
 }
@@ -133,6 +139,19 @@ internal class DataStoreDrafts(private val store: DataStore<Preferences>) : Draf
 
     override suspend fun save(hostId: String, chatKey: String, record: DraftRecord) {
         store.edit { prefs -> if (record.isEmpty) prefs.remove(key(hostId, chatKey)) else prefs[key(hostId, chatKey)] = record.encode() }
+    }
+
+    override suspend fun purge(hostId: String): List<StoredFile> {
+        val prefix = key(hostId, "").name
+        val held = ArrayList<StoredFile>()
+        store.edit { prefs ->
+            held.clear()
+            for (key in prefs.asMap().keys.filter { it.name.startsWith(prefix) }) {
+                held += DraftRecord.decode(prefs[stringPreferencesKey(key.name)]).files
+                prefs.remove(key)
+            }
+        }
+        return held
     }
 
     private fun key(hostId: String, chatKey: String) = stringPreferencesKey("draft:$hostId:$chatKey")

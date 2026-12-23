@@ -75,6 +75,11 @@ internal class ComposerStores private constructor(context: Context) {
     val files: DraftFiles = DirectoryDraftFiles(File(context.filesDir, "composer-drafts"))
     val settings: ComposerSettings = StoredComposerSettings(store)
 
+    /** A computer was removed: the drafts typed for it leave the phone, their files included. */
+    suspend fun purge(hostId: String) {
+        drafts.purge(hostId).forEach { files.delete(it) }
+    }
+
     companion object {
         @Volatile private var shared: ComposerStores? = null
 
