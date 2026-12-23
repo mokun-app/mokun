@@ -225,7 +225,7 @@ function usePaletteRows(input: RowsInput): PaletteRow[] {
 }
 
 /** Choosing an automation, a setting or "Ask Mokun" (the client's own groups). */
-function chooseOwnRow(row: PaletteRow, current: SearchPaletteInput): void {
+export function chooseOwnRow(row: PaletteRow, current: SearchPaletteInput): void {
   if (row.group === "automations") {
     // A page of the Chat and the Code tab; only the Design tab switches.
     if (current.shell.surface !== "code") current.toChatTab();
@@ -235,7 +235,7 @@ function chooseOwnRow(row: PaletteRow, current: SearchPaletteInput): void {
   } else if (row.group === "ask") {
     current.destinations.leave();
     void current.commands
-      .startChat({ text: row.query, staged: [] })
+      .startChat({ text: row.query, staged: [], returnToDraft: true })
       .catch((error: unknown) => showToast(unknownErrorMessage(error), { isError: true }));
   }
 }

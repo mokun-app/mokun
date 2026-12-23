@@ -232,7 +232,7 @@ function useCodeTreeRouting(
     if (then.kind === "focus") void commands.selectSession(then.sessionId);
     else if (then.kind === "start") {
       void commands
-        .startChat(then.request)
+        .startChat({ ...then.request, returnToDraft: true })
         .catch((error: unknown) => showToast(unknownErrorMessage(error), { isError: true }));
     } else void commands.createSession();
   }, [pending, ready, connectionId, commands, input]);

@@ -16,6 +16,7 @@ function port(over: Partial<StartChatPort> = {}): StartChatPort & { calls: strin
     setThinkingMode: note("thinking", undefined),
     attachStaged: note("attach", null),
     send: note("send", { ok: true }),
+    returnText: () => void calls.push("return"),
     hold: (run) => run(),
     ...over
   };
@@ -60,6 +61,43 @@ describe("runStart", () => {
       "refused"
     );
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it("hands text and files to the new chat when a start nobody can retry is refused", async () => {
+    const returnText = vi.fn();
+    const attachStaged = vi.fn(async () => null);
+    const send = vi.fn(async () => ({ ok: true }));
+    const selectModel = async (): Promise<never> => {
+      throw new Error("refused");
+    };
+    const staged = [{ id: "1", label: "a.txt", file: new File(["a"], "a.txt") }];
+    const request = { text: "hi", choice: { model: { id: "m" } }, staged };
+    const p = port({ selectModel, returnText, attachStaged, send });
+    await expect(runStart(p, { ...request, returnToDraft: true })).rejects.toThrow("refused");
+    expect(returnText).toHaveBeenCalledWith("new-chat", "hi");
+    expect(attachStaged).toHaveBeenCalledWith(staged);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("uploads once when the send itself is refused, and names no chat when none was made", async () => {
+    const returnText = vi.fn();
+    const attachStaged = vi.fn(async () => null);
+    const staged = [{ id: "1", label: "a", file: new File([], "a") }];
+    const request = { text: "hi", staged, returnToDraft: true };
+    const unsent = port({ returnText, attachStaged, send: async () => ({ ok: false }) });
+    await expect(runStart(unsent, request)).rejects.toThrow();
+    expect(attachStaged).toHaveBeenCalledOnce();
+    const createSession = async (): Promise<never> => {
+      throw new Error("no chat");
+    };
+    await expect(runStart(port({ createSession, returnText }), request)).rejects.toThrow("no chat");
+    expect(returnText).toHaveBeenLastCalledWith(null, "hi");
+  });
+
+  it("leaves the text with a start screen that is still open", async () => {
+    const p = port({ send: async () => ({ ok: false }) });
+    await expect(runStart(p, { text: "hi", staged: [] })).rejects.toThrow();
+    expect(p.calls).not.toContain("return");
   });
 
   it("rejects with the upload failure and sends nothing", async () => {

@@ -75,7 +75,7 @@ export async function deliverCodeStartMessage(target: CodeStartDelivery): Promis
   const message = takeCodeStartMessage(target.workspaceLeaseId);
   if (!message) return;
   try {
-    await target.start(message.request);
+    await target.start({ ...message.request, returnToDraft: true });
   } catch (cause) {
     target.report(unknownErrorMessage(cause, uiText("app.domain.chat.sendRejected")));
   }

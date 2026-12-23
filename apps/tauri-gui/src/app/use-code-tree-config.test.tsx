@@ -46,7 +46,7 @@ function setup() {
     onOpenRecent
   } as unknown as ShellNodesInput;
   const hook = renderHook(() => useCodeTreeConfig(input, true, { onCreateSession: vi.fn() }));
-  return { hook, chatDestination, onOpenRecent };
+  return { hook, chatDestination, onOpenRecent, input };
 }
 
 const folder = (name: string) => ({ root: `/work/${name}`, name, recentId: `r-${name}` });
@@ -84,5 +84,20 @@ describe("a code folder's row opens its home", () => {
     const { hook, chatDestination } = setup();
     act(() => hook.result.current.config?.onOpenSettings?.("/work/gamma"));
     expect(chatDestination.openCodeHome).toHaveBeenCalledWith("/work/gamma", { tab: "settings" });
+  });
+
+  it("marks a start that waits for its folder, since the home it came from is gone", async () => {
+    const { hook, input } = setup();
+    vi.mocked(input.commands.startChat).mockResolvedValue();
+    const request = { text: "fix the build", staged: [] };
+    await act(async () => {
+      await hook.result.current.home.onStartChat(folder("gamma"), request);
+    });
+    expect(input.commands.startChat).not.toHaveBeenCalled();
+    Object.assign(input.view.stream, { connectionId: "c2" });
+    hook.rerender();
+    await waitFor(() =>
+      expect(input.commands.startChat).toHaveBeenCalledWith({ ...request, returnToDraft: true })
+    );
   });
 });

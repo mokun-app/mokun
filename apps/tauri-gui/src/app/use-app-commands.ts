@@ -14,6 +14,7 @@ import type { ChatStore, ShellChatView } from "../application/chat-store.js";
 import type { MokunSurfaceMode } from "@mokun/runtime/ipc/browser";
 import type { AppShellState } from "../application/app-shell-store.js";
 import { deliverCodeStartMessage } from "../application/code-start.js";
+import { handBackDraft } from "../application/composer-drafts.js";
 import { runStart, type StartRequest } from "../application/start-chat.js";
 import { chatProjectToServe } from "../application/design-shell.js";
 import type { ChatProjectSummary, SessionStoreState } from "../application/session-store.js";
@@ -280,7 +281,9 @@ export function useAppCommands(
         setThinkingMode: modelSettings.setThinkingMode,
         attachStaged,
         send: transcriptCommands.sendMessage,
-        hold: holdAcrossSwitch
+        hold: holdAcrossSwitch,
+        returnText: (sessionId, text) =>
+          handBackDraft(sessionId ?? chatStore.getSnapshot().focusedSessionId, text)
       },
       request
     );

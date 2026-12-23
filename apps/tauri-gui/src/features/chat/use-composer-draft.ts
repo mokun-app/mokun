@@ -11,7 +11,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   composerDraftOf,
   dropSentDraft,
-  keepComposerDraft
+  keepComposerDraft,
+  onDraftHandedBack
 } from "../../application/composer-drafts.js";
 import {
   composerSendOptions,
@@ -131,6 +132,14 @@ function useSessionDrafts(
 ): void {
   const previous = useRef(sessionId);
   const wasEditing = useRef(false);
+  // While a sent message is edited the field is borrowed: the text waits in the store.
+  useEffect(
+    () =>
+      onDraftHandedBack((handedTo, text) => {
+        if (handedTo === previous.current && !wasEditing.current) setDraft(text);
+      }),
+    [setDraft]
+  );
   useEffect(() => {
     const from = previous.current;
     previous.current = sessionId;

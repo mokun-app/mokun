@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { currentToast, dismissToast } from "../../application/toast-store.js";
+import { handBackDraft } from "../../application/composer-drafts.js";
 import { Composer, type ComposerProps } from "./Composer.js";
 import type {
   ComposerQueueActions,
@@ -548,6 +549,18 @@ describe("Composer", () => {
     await Promise.resolve();
     render(<Composer {...props({ sessionId: "sent-1" })} />);
     expect(field().value).toBe("");
+  });
+
+  it("shows a text handed back to its chat, after whatever was typed meanwhile", () => {
+    const field = () => screen.getByLabelText("Message") as HTMLTextAreaElement;
+    render(<Composer {...props({ sessionId: "back-1" })} />);
+    act(() => handBackDraft("another", "not this one"));
+    expect(field().value).toBe("");
+    act(() => handBackDraft("back-1", "fix the build"));
+    expect(field().value).toBe("fix the build");
+    fireEvent.change(field(), { target: { value: "newer" } });
+    act(() => handBackDraft("back-1", "fix the build"));
+    expect(field().value).toBe("newer\nfix the build");
   });
 
   it("returns the earlier draft when an edit ends, and never files the edited text as one", () => {

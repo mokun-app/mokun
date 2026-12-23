@@ -6,6 +6,8 @@
  * focused chat, so they cannot be set earlier), upload the staged files into
  * it, send the first message with their ids. A step that fails ends the start,
  * and the model pick and the message name the new chat, not the focused one.
+ * When no screen keeps what was typed, a failed start hands it to the composer:
+ * the text as the chat's draft, the files as its pending attachments.
  */
 
 import type { ComposerCommandView } from "../domain/composer-commands.js";
@@ -36,6 +38,8 @@ export interface StartRequest {
   options?: StartSendOptions | undefined;
   choice?: StartChoice | undefined;
   staged: StagedAttachment[];
+  /** The screen it was typed on is gone, so a failure has to hand it back. */
+  returnToDraft?: boolean;
 }
 
 export interface StartChatPort {
@@ -51,6 +55,8 @@ export interface StartChatPort {
     options: StartSendOptions | undefined,
     sessionId: string
   ) => Promise<{ ok: boolean; reason?: string | undefined }>;
+  /** Puts an unsent text into that chat's composer; null when no chat was created. */
+  returnText: (sessionId: string | null, text: string) => void;
   /** Keeps staged uploads alive across the focus switch the new chat causes. */
   hold: <T>(run: () => Promise<T>) => Promise<T>;
 }
@@ -58,15 +64,29 @@ export interface StartChatPort {
 /** Rejects with the reason when the chat could not be started as asked. */
 export function runStart(port: StartChatPort, request: StartRequest): Promise<void> {
   return port.hold(async () => {
-    const sessionId = await port.createSession();
-    const { choice } = request;
-    if (choice?.model) await port.selectModel(choice.model.id, choice.model.provider, sessionId);
-    if (choice?.thinking) await port.setThinkingMode(choice.thinking);
-    if (request.staged.length > 0) {
-      const failure = await port.attachStaged(request.staged);
-      if (failure) throw new Error(failure);
+    let sessionId: string | null = null;
+    let uploaded = false;
+    try {
+      sessionId = await port.createSession();
+      const { choice } = request;
+      if (choice?.model) await port.selectModel(choice.model.id, choice.model.provider, sessionId);
+      if (choice?.thinking) await port.setThinkingMode(choice.thinking);
+      if (request.staged.length > 0) {
+        uploaded = true;
+        const failure = await port.attachStaged(request.staged);
+        if (failure) throw new Error(failure);
+      }
+      const sent = await port.send(request.text, request.options, sessionId);
+      if (!sent.ok) throw new Error(sent.reason ?? uiText("app.domain.chat.sendRejected"));
+    } catch (cause) {
+      if (request.returnToDraft) {
+        port.returnText(sessionId, request.text);
+        // The reason the start failed stays the one reported.
+        if (!uploaded && request.staged.length > 0) {
+          await Promise.allSettled([port.attachStaged(request.staged)]);
+        }
+      }
+      throw cause;
     }
-    const sent = await port.send(request.text, request.options, sessionId);
-    if (!sent.ok) throw new Error(sent.reason ?? uiText("app.domain.chat.sendRejected"));
   });
 }

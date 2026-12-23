@@ -66,7 +66,8 @@ describe("the first message waiting for its folder", () => {
     holdCodeStartMessage({ recentId: "r1", request });
     const port = target();
     await deliverCodeStartMessage(port);
-    expect(port.start).toHaveBeenCalledWith(request);
+    // The screen it was typed on is gone by now.
+    expect(port.start).toHaveBeenCalledWith({ ...request, returnToDraft: true });
     await deliverCodeStartMessage(target());
     expect(takeCodeStartMessage("r1")).toBeNull();
   });
