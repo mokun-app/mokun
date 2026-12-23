@@ -19,15 +19,29 @@ import {
 } from "./workspace-user-write.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { FileLock } from "./workspace-write/guards.js";
+import type { UserChangeRecorder } from "../checkpoints/checkpoint-user-runs.js";
+
+/** A recorder that only notes when a path was snapshotted. */
+function recorderOf(onRecord: (filePath: string) => void): UserChangeRecorder {
+  const captured = { status: "captured" as const, path: "" };
+  return {
+    record: (filePath) => {
+      onRecord(filePath);
+      return captured;
+    },
+    remove: () => ({ coverage: captured, performed: false }),
+    move: () => ({ coverage: captured, performed: false }),
+    settle: () => undefined,
+    runId: () => undefined
+  };
+}
 
 describe("writeWorkspaceFileForUser", () => {
   let root: string;
   let recorded: string[];
-  const checkpointManager = {
-    recordBeforeWrite(filePath: string) {
-      recorded.push(filePath);
-    }
-  };
+  const userChange = recorderOf((filePath) => {
+    recorded.push(path.relative(root, filePath));
+  });
 
   beforeEach(() => {
     root = makeTempDirSync("mokun-user-write-");
@@ -50,7 +64,7 @@ describe("writeWorkspaceFileForUser", () => {
       relativePath: "src/app.ts",
       content: "derived from the old text\n",
       expectedContent: read,
-      checkpointManager
+      userChange
     });
 
     expect(result).toMatchObject({ success: false, conflict: true });
@@ -62,7 +76,7 @@ describe("writeWorkspaceFileForUser", () => {
       relativePath: "src/app.ts",
       content: "next\n",
       expectedContent: "written by the agent meanwhile\n",
-      checkpointManager
+      userChange
     });
     expect(same.success).toBe(true);
   });
@@ -72,7 +86,7 @@ describe("writeWorkspaceFileForUser", () => {
       workspaceRoot: root,
       relativePath: "src/app.ts",
       content: "edited by the user\n",
-      checkpointManager
+      userChange
     });
 
     expect(result.success).toBe(true);
@@ -83,17 +97,15 @@ describe("writeWorkspaceFileForUser", () => {
 
   it("records the checkpoint BEFORE the content changes", async () => {
     // The snapshot is worthless if it is taken after the write — capture what the
-    // file looked like at the moment recordBeforeWrite ran.
+    // file looked like at the moment the snapshot was taken.
     let contentAtSnapshot: string | null = null;
     await writeWorkspaceFileForUser({
       workspaceRoot: root,
       relativePath: "src/app.ts",
       content: "new\n",
-      checkpointManager: {
-        recordBeforeWrite() {
-          contentAtSnapshot = readFileSync(path.join(root, "src", "app.ts"), "utf8");
-        }
-      }
+      userChange: recorderOf(() => {
+        contentAtSnapshot = readFileSync(path.join(root, "src", "app.ts"), "utf8");
+      })
     });
     expect(contentAtSnapshot).toBe("original\n");
   });
@@ -103,7 +115,7 @@ describe("writeWorkspaceFileForUser", () => {
       workspaceRoot: root,
       relativePath: "deep/nested/new.txt",
       content: "hi\n",
-      checkpointManager
+      userChange
     });
     expect(result.success).toBe(true);
     expect(readFileSync(path.join(root, "deep", "nested", "new.txt"), "utf8")).toBe("hi\n");
@@ -115,7 +127,7 @@ describe("writeWorkspaceFileForUser", () => {
       workspaceRoot: root,
       relativePath: "../escaped.txt",
       content: "nope",
-      checkpointManager
+      userChange
     });
 
     expect(result.success).toBe(false);
@@ -129,7 +141,7 @@ describe("writeWorkspaceFileForUser", () => {
       workspaceRoot: root,
       relativePath: "/etc/hosts",
       content: "nope",
-      checkpointManager
+      userChange
     });
     expect(result.success).toBe(false);
     expect(recorded).toEqual([]);
@@ -147,7 +159,7 @@ describe("writeWorkspaceFileForUser", () => {
       relativePath: "src/app.ts",
       content: "mine\n",
       expectedModifiedAtMs: staleBaseline,
-      checkpointManager
+      userChange
     });
 
     expect(result.success).toBe(false);
@@ -168,7 +180,7 @@ describe("writeWorkspaceFileForUser", () => {
       content: "mine\n",
       expectedModifiedAtMs: staleBaseline,
       force: true,
-      checkpointManager
+      userChange
     });
 
     expect(result.success).toBe(true);
@@ -183,7 +195,7 @@ describe("writeWorkspaceFileForUser", () => {
       relativePath: "src/app.ts",
       content: "second edit\n",
       expectedModifiedAtMs: statSync(target).mtimeMs,
-      checkpointManager
+      userChange
     });
     expect(result.success).toBe(true);
     expect(readFileSync(target, "utf8")).toBe("second edit\n");
@@ -204,7 +216,7 @@ describe("writeWorkspaceFileForUser", () => {
       workspaceRoot: root,
       relativePath: ".gitignore",
       content: "node_modules/\n",
-      checkpointManager
+      userChange
     });
     expect(result.success).toBe(true);
     const content = readFileSync(path.join(root, ".gitignore"), "utf8");
@@ -215,11 +227,9 @@ describe("writeWorkspaceFileForUser", () => {
 describe("writeWorkspaceFileForUser atomic commit", () => {
   let root: string;
   let recorded: string[];
-  const checkpointManager = {
-    recordBeforeWrite(filePath: string) {
-      recorded.push(filePath);
-    }
-  };
+  const userChange = recorderOf((filePath) => {
+    recorded.push(path.relative(root, filePath));
+  });
 
   beforeEach(() => {
     root = makeTempDirSync("mokun-user-write-atomic-");
@@ -239,7 +249,7 @@ describe("writeWorkspaceFileForUser atomic commit", () => {
       workspaceRoot: root,
       relativePath: "run.sh",
       content: "#!/bin/sh\necho edited\n",
-      checkpointManager
+      userChange
     });
 
     expect(result.success).toBe(true);
@@ -255,7 +265,7 @@ describe("writeWorkspaceFileForUser atomic commit", () => {
       workspaceRoot: root,
       relativePath: "link.txt",
       content: "edited\n",
-      checkpointManager
+      userChange
     });
 
     expect(result.success).toBe(true);
@@ -270,7 +280,7 @@ describe("writeWorkspaceFileForUser atomic commit", () => {
       workspaceRoot: root,
       relativePath: ".mokun/checkpoints/run-1/manifest.json",
       content: "{}",
-      checkpointManager
+      userChange
     });
 
     expect(result.success).toBe(false);
@@ -286,7 +296,7 @@ describe("writeWorkspaceFileForUser atomic commit", () => {
       workspaceRoot: root,
       relativePath: "src/../src//app.ts",
       content: "x\n",
-      checkpointManager
+      userChange
     });
 
     expect(recorded).toEqual(["src/app.ts"]);
@@ -301,7 +311,7 @@ describe("writeWorkspaceFileForUser atomic commit", () => {
       workspaceRoot: root,
       relativePath: "app.ts",
       content: "edited\n",
-      checkpointManager
+      userChange
     }).finally(() => {
       settled = true;
     });
@@ -326,7 +336,7 @@ describe("applyWorkspaceFileOperationForUser protected subjects", () => {
       workspaceRoot: root,
       op: "delete",
       relativePath: "alias/config",
-      checkpointManager: { recordBeforeWrite: () => undefined }
+      userChange: recorderOf(() => undefined)
     });
     expect(viaAlias.success).toBe(false);
     expect(viaAlias.error).toMatch(/protected/);
@@ -335,7 +345,7 @@ describe("applyWorkspaceFileOperationForUser protected subjects", () => {
       workspaceRoot: root,
       op: "delete",
       relativePath: ".git/config",
-      checkpointManager: { recordBeforeWrite: () => undefined }
+      userChange: recorderOf(() => undefined)
     });
     expect(literal.success).toBe(false);
   });

@@ -22,6 +22,7 @@ function depsFor(workingFolder: string | null): IpcServerDeps {
     workspaceRoot: workspace,
     getWorkingFolder: () => workingFolder,
     checkpointManager: manager,
+    store: { getState: () => ({ generating: false }) },
     notifyWorkspaceFilesChanged: (paths: string[]) => notified.push(paths)
   } as unknown as IpcServerDeps;
 }

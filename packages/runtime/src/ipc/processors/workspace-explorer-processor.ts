@@ -4,9 +4,9 @@ import { applyWorkspaceFileOperationForUser } from "../../tools/workspace-user-w
 import type { WorkspaceFileOperationKind } from "../../tools/workspace-user-write.js";
 import {
   explorerChangedPaths,
-  explorerCheckpointSink,
   explorerRevision,
   explorerUndoPath,
+  explorerUserChange,
   resolveExplorerRoot
 } from "../explorer-root.js";
 import { resolveFileInRoots } from "../document-preview.js";
@@ -109,14 +109,14 @@ export async function handleWorkspaceExplorerAction(
       };
       if (!op || !filePath?.trim()) return fail("op and path are required");
       if (!target.writable) return fail("The working folder is read-only.");
-      const checkpointManager = explorerCheckpointSink(deps, target);
+      const userChange = explorerUserChange(deps, target);
       const result = await applyWorkspaceFileOperationForUser({
         workspaceRoot: target.root,
         op,
         relativePath: filePath,
         ...(typeof newPath === "string" ? { newRelativePath: newPath } : {}),
         ...(typeof content === "string" ? { content } : {}),
-        ...(checkpointManager ? { checkpointManager } : {})
+        ...(userChange ? { userChange } : {})
       });
       if (!result.success) return { handled: true, result };
       // Settle explorers now instead of after the watcher's write delay.

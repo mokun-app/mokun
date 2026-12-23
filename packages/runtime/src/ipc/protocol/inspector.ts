@@ -331,9 +331,9 @@ export interface IpcInspectorMethods {
    * Write a workspace file on the user's behalf (built-in editor "Save").
    *
    * Goes through the runtime rather than straight from Swift so a manual edit
-   * enters the same plane as a tool write: sandbox validation and
-   * `checkpointManager.recordBeforeWrite`, which is what makes it undoable via
-   * /rewind. `expectedModifiedAtMs` is the editor's load-time baseline — the
+   * is sandbox-checked and recorded as the user's own change
+   * (`checkpointManager.userChange`): undoable, and left alone by a rewind of
+   * the agent's runs. `expectedModifiedAtMs` is the editor's load-time baseline — the
    * runtime refuses the write when the file changed since then (unless `force`).
    */
   writeWorkspaceFile: {

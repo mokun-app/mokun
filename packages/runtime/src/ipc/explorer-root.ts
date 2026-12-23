@@ -13,10 +13,7 @@ import {
   workingFolderGrant,
   type WorkspaceGrant
 } from "../tools/definitions/handlers/sandbox-roots.js";
-import {
-  checkpointSinkForRoot,
-  type UserFileOperationCheckpointSink
-} from "../tools/workspace-user-write.js";
+import type { UserChangeRecorder } from "../checkpoints/checkpoint-user-runs.js";
 import { workspaceChangeFeed } from "../tools/workspace-change-feed.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
 
@@ -61,17 +58,21 @@ export function explorerRevision(deps: IpcServerDeps, target: ExplorerRoot): num
 }
 
 /**
- * Where a file operation records its undo points. The working folder is an
- * extra write root of the conversation's checkpoint manager, so its subjects
- * enter as absolute paths under that root.
+ * The user change a file operation records its undo point in. The working
+ * folder is an extra write root of the conversation's checkpoint manager.
  */
-export function explorerCheckpointSink(
-  deps: Pick<IpcServerDeps, "checkpointManager">,
+export function explorerUserChange(
+  deps: Pick<IpcServerDeps, "checkpointManager" | "store">,
   target: ExplorerRoot
-): UserFileOperationCheckpointSink | undefined {
-  const manager = deps.checkpointManager;
-  if (!manager) return undefined;
-  return target.kind === "working-folder" ? checkpointSinkForRoot(manager, target.root) : manager;
+): UserChangeRecorder | undefined {
+  return deps.checkpointManager?.userChange(
+    {
+      label: "Change in the explorer",
+      change: "edit",
+      duringRun: deps.store.getState().generating
+    },
+    target.kind === "working-folder" ? { writeRoots: [target.root] } : {}
+  );
 }
 
 /** Absolute paths for the explorers' change feed, plus the undo spelling of the result. */

@@ -55,6 +55,8 @@ export interface CheckpointRunInfo {
   startedAt: number;
   sessionId?: string;
   fileCount: number;
+  /** The user's own change, not the agent's. */
+  user?: true;
 }
 
 export interface RewindResult {

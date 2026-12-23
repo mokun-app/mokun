@@ -319,7 +319,12 @@ describe("editDesignPage", () => {
     const recorded: string[] = [];
     const { value } = deps(root);
     Object.assign(value, {
-      checkpointManager: { recordBeforeWrite: (file: string) => recorded.push(file) },
+      checkpointManager: {
+        userChange: () => ({
+          record: (file: string) => void recorded.push(file),
+          settle: () => {}
+        })
+      },
       notifyWorkspaceFilesChanged: vi.fn()
     });
     const edit = { kind: "style", selector: "h1", props: { color: "#112233" } };

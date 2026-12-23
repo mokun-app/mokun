@@ -14,12 +14,10 @@ describe("applyWorkspaceFileOperationForUser", () => {
   let root: string;
   let checkpoints: CheckpointManager;
 
-  const run = (
-    options: Omit<WorkspaceFileOperationOptions, "workspaceRoot" | "checkpointManager">
-  ) =>
+  const run = (options: Omit<WorkspaceFileOperationOptions, "workspaceRoot" | "userChange">) =>
     applyWorkspaceFileOperationForUser({
       workspaceRoot: root,
-      checkpointManager: checkpoints,
+      userChange: checkpoints.userChange({ label: "explorer", duringRun: false }),
       ...options
     });
 

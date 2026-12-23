@@ -171,7 +171,17 @@ export async function writeWorkspaceFileAction(
     ...(typeof expectedModifiedAtMs === "number" ? { expectedModifiedAtMs } : {}),
     ...(typeof expectedContent === "string" ? { expectedContent } : {}),
     ...(force === true ? { force: true } : {}),
-    ...(deps.checkpointManager ? { checkpointManager: deps.checkpointManager } : {})
+    ...(deps.checkpointManager
+      ? {
+          userChange: deps.checkpointManager.userChange({
+            label: "Save in the editor",
+            change: "edit",
+            // Saves between two runs share one, so they take one retention slot.
+            coalesceKey: "editor",
+            duringRun: deps.store.getState().generating
+          })
+        }
+      : {})
   });
 }
 

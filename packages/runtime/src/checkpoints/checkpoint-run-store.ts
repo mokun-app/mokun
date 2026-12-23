@@ -145,7 +145,8 @@ export class CheckpointRunStore {
           label: manifest.label,
           startedAt: manifest.startedAt,
           ...(manifest.sessionId ? { sessionId: manifest.sessionId } : {}),
-          fileCount: manifest.files.length
+          fileCount: manifest.files.length,
+          ...(manifest.user ? { user: true as const } : {})
         });
       }
     }
@@ -153,8 +154,10 @@ export class CheckpointRunStore {
   }
 
   /**
-   * Keep each conversation's newest `maxRunsPerSession` runs (unstamped legacy
-   * runs count as one shared conversation), and at most `maxRunsTotal` overall
+   * Keep each conversation's newest `maxRunsPerSession` runs, the agent's and
+   * the user's own counted apart so saves and file operations never push out
+   * the agent's checkpoints (unstamped legacy runs count as one shared
+   * conversation), and at most `maxRunsTotal` overall
    * so many parallel chats cannot grow the store without bound. The overall
    * cap spares `protectedRunIds` and runs changed within {@link RUN_PRUNE_GRACE_MS}
    * (they may be another conversation's active run). Run dirs holding no
@@ -169,7 +172,7 @@ export class CheckpointRunStore {
     const keptPerSession = new Map<string, number>();
     let keptTotal = 0;
     for (const run of this.list()) {
-      const key = run.sessionId ?? "";
+      const key = `${run.sessionId ?? ""}:${run.user ? "user" : "agent"}`;
       const kept = keptPerSession.get(key) ?? 0;
       const inUse =
         protectedRunIds.has(run.runId) || this.idleMs(run.runId, now) < RUN_PRUNE_GRACE_MS;

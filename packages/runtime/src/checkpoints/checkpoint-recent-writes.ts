@@ -13,7 +13,10 @@ const RECENT_RUNS = 2;
 export function recentCheckpointWrites(
   manager: Pick<CheckpointManager, "listRuns" | "listRunFiles">
 ): { files: string[]; since: number } | null {
-  const runs = manager.listRuns().slice(0, RECENT_RUNS);
+  const runs = manager
+    .listRuns()
+    .filter((run) => !run.user)
+    .slice(0, RECENT_RUNS);
   const files = [
     ...new Set(runs.flatMap((run) => manager.listRunFiles(run.runId).map((row) => row.relPath)))
   ];

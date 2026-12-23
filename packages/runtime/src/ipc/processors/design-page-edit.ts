@@ -147,7 +147,7 @@ export async function writeDesignPage(
   derivedFrom?: string
 ): Promise<Awaited<ReturnType<typeof writeWorkspaceFileForUser>>> {
   const target = writeTarget(page, sessionId);
-  return writeUnder(deps, target, page.abs, content, change, derivedFrom);
+  return writeUnder(deps, target, content, change, derivedFrom);
 }
 
 /**
@@ -165,14 +165,12 @@ export async function writeDesignPageSibling(
 ): Promise<Awaited<ReturnType<typeof writeWorkspaceFileForUser>>> {
   const target = writeTarget(page, sessionId);
   const relativePath = path.posix.join(path.posix.dirname(target.relativePath), sibling);
-  const abs = path.join(path.dirname(page.abs), ...sibling.split("/"));
-  return writeUnder(deps, { ...target, relativePath }, abs, bytes, change);
+  return writeUnder(deps, { ...target, relativePath }, bytes, change);
 }
 
 async function writeUnder(
   deps: IpcServerDeps,
   target: ReturnType<typeof writeTarget>,
-  abs: string,
   content: string | Uint8Array,
   change: UserChange,
   derivedFrom?: string
@@ -186,20 +184,14 @@ async function writeUnder(
     ...(derivedFrom !== undefined ? { expectedContent: derivedFrom } : {}),
     ...(manager
       ? {
-          checkpointManager: {
-            recordBeforeWrite: () => {
-              if (!manager.recordUserWrite) return void manager.recordBeforeWrite(abs);
-              manager.recordUserWrite(
-                abs,
-                {
-                  ...change,
-                  ...(typeof content === "string" ? { writes: content } : {}),
-                  duringRun: deps.store.getState().generating
-                },
-                outsideSession ? { writeRoots: [workspaceRoot] } : {}
-              );
-            }
-          }
+          userChange: manager.userChange(
+            {
+              ...change,
+              ...(typeof content === "string" ? { writes: content } : {}),
+              duringRun: deps.store.getState().generating
+            },
+            outsideSession ? { writeRoots: [workspaceRoot] } : {}
+          )
         }
       : {})
   });

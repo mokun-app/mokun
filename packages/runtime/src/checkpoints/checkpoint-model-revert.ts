@@ -14,7 +14,8 @@ import path from "node:path";
 import { isEntryRestorable, lstatOrNull, type CheckpointFileEntry } from "./checkpoint-entry.js";
 import { FingerprintCache, fingerprintMatches } from "./checkpoint-fingerprint.js";
 import type { CheckpointPathSpace } from "./checkpoint-paths.js";
-import type { RevertTransactionResult } from "./checkpoint-types.js";
+import type { CheckpointRunStore } from "./checkpoint-run-store.js";
+import type { CheckpointManifest, RevertTransactionResult } from "./checkpoint-types.js";
 import {
   resolveSubjectClosure,
   restoreEntriesInOrder,
@@ -155,6 +156,75 @@ export function commitModelRevert(input: {
     deleted: selected.filter((e) => outcomes.get(e) === "deleted").map((e) => e.relPath),
     consumed: planned
   };
+}
+
+/**
+ * Reverts one submit may spend.
+ * @provenance design
+ */
+const MAX_MODEL_REVERTS_PER_RUN = 2;
+
+export interface ModelRevertRequest {
+  runId?: string;
+  paths?: string[];
+  lastTransaction?: boolean;
+  cause: string;
+}
+
+/** What the manager lends a revert of its active run. */
+export interface ActiveRunRevert {
+  current: CheckpointManifest | null;
+  /** Reverts already spent, by run id. */
+  attempts: Map<string, number>;
+  store: CheckpointRunStore;
+  paths: CheckpointPathSpace;
+  restoreSpace(manifest: CheckpointManifest): RestoreSpace;
+  lastTransactionPaths: readonly string[];
+  lastWriteRelPath: string | undefined;
+}
+
+export function revertActiveRun(
+  host: ActiveRunRevert,
+  input: ModelRevertRequest
+): RevertTransactionResult {
+  const current = host.current;
+  const requestedRunId = input.runId ?? current?.runId ?? "";
+  const priorAttempts = host.attempts.get(requestedRunId) ?? 0;
+  const remainingBefore = Math.max(0, MAX_MODEL_REVERTS_PER_RUN - priorAttempts);
+  const base = {
+    runId: requestedRunId,
+    cause: input.cause,
+    attemptsRemaining: Math.max(0, remainingBefore - 1)
+  };
+  const fail = (error: string, conflicts: string[] = []): RevertTransactionResult =>
+    revertFailure({ ...base, remainingFiles: current?.files.length ?? 0 }, error, conflicts);
+  if (!current || !requestedRunId || requestedRunId !== current.runId) {
+    return fail("Only the active submit checkpoint can be reverted.");
+  }
+  if (remainingBefore <= 0) return fail("Revert budget exhausted for this submit.");
+  host.attempts.set(requestedRunId, priorAttempts + 1);
+
+  const resolved = resolveRevertSubjects({
+    files: current.files,
+    roots: current.roots ?? [],
+    request: input,
+    lastTransactionPaths: host.lastTransactionPaths,
+    lastWriteRelPath: host.lastWriteRelPath,
+    paths: host.paths
+  });
+  if ("error" in resolved) return fail(resolved.error);
+  const { subjects, preConflicts } = resolved;
+  const space = host.restoreSpace(current);
+  const outcome = commitModelRevert({ files: current.files, subjects, preConflicts, space });
+  if (!outcome.ok) return fail(outcome.error, outcome.conflicts);
+
+  current.files = current.files.filter((entry) => !outcome.consumed.has(entry));
+  host.store.removeSnapshots(current.runId, [...outcome.consumed]);
+  // Keep the active submit manifest even when empty. A later write in this
+  // same submit must reuse its finite revert budget instead of auto-opening a
+  // fresh "untracked" run with a new budget.
+  host.store.write(current);
+  return revertSuccess({ ...base, remainingFiles: current.files.length }, outcome);
 }
 
 /**

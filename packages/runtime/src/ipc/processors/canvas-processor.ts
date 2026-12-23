@@ -41,6 +41,49 @@ export function safeExportName(name: unknown): string | null {
   return base;
 }
 
+/** Where a board is saved: the root its subjects are named from, and the board in both spellings. */
+interface BoardTarget {
+  saveRoot: string;
+  abs: string;
+  rel: string;
+}
+
+/**
+ * The editor's save, recorded as a change of the user's own. The editor holds
+ * the WHOLE document (its deletions are intentional), so it replaces the saved
+ * spec — but only the revision it started from. A board changed meanwhile
+ * (checked inside the one save site, atomically with the write) throws a
+ * revision conflict carrying the current spec; the editor merges and saves again.
+ */
+async function saveBoardForUser(
+  deps: IpcServerDeps,
+  { saveRoot, abs, rel }: BoardTarget,
+  args: Record<string, unknown>
+): Promise<IpcActionResult> {
+  const current = await loadWhiteboardSpec(abs);
+  const baseRevision =
+    typeof args.baseRevision === "string" && args.baseRevision ? args.baseRevision : undefined;
+  const change = deps.checkpointManager?.userChange(
+    {
+      label: "Edit the whiteboard",
+      change: "edit",
+      coalesceKey: `whiteboard:${abs}`,
+      duringRun: deps.store.getState().generating
+    },
+    { writeRoots: [saveRoot] }
+  );
+  const { saved, spec, revision } = await saveWhiteboardContent(saveRoot, abs, rel, args.spec, {
+    mode: current ? "updated" : "created",
+    // The save names its subjects from `saveRoot`, not the manager's root.
+    checkpointManager: change
+      ? { recordBeforeWrite: (subject) => void change.record(path.resolve(saveRoot, subject)) }
+      : undefined,
+    baseRevision
+  });
+  change?.settle();
+  return { handled: true, result: { success: saved.success, path: saved.path, spec, revision } };
+}
+
 /**
  * Whiteboard IPC — the host side of the one editor core every client runs:
  * load (with revision), the Mac editor page, revision-checked save through the
@@ -112,31 +155,7 @@ export async function handleCanvasAction(
 
     case "saveWhiteboard": {
       try {
-        const current = await loadWhiteboardSpec(abs);
-        // The editor holds the WHOLE document (its deletions are intentional),
-        // so it replaces the saved spec — but only the revision it started
-        // from. A board changed meanwhile (checked inside the one save site,
-        // atomically with the write) comes back as a conflict with the
-        // current spec; the editor merges and saves again.
-        const baseRevision =
-          typeof args.baseRevision === "string" && args.baseRevision
-            ? args.baseRevision
-            : undefined;
-        const { saved, spec, revision } = await saveWhiteboardContent(
-          saveRoot,
-          abs,
-          rel,
-          args.spec,
-          {
-            mode: current ? "updated" : "created",
-            checkpointManager: deps.checkpointManager ?? undefined,
-            baseRevision
-          }
-        );
-        return {
-          handled: true,
-          result: { success: saved.success, path: saved.path, spec, revision }
-        };
+        return await saveBoardForUser(deps, { saveRoot, abs, rel }, args);
       } catch (error) {
         if (error instanceof WhiteboardRevisionConflict) {
           const { spec, revision } = error.current;

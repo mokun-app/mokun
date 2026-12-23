@@ -1,12 +1,12 @@
 /**
  * The write path for edits the USER makes in the built-in editor.
  *
- * Class of concern: a file write that skips the checkpoint plane is invisible to
- * `/rewind` — and worse, a later rewind silently overwrites it, because the
- * restore has no snapshot of the user's version. A client calling
- * `String.write(toFile:)` directly is exactly that hole. Manual edits
- * enter through the same choke point as tool writes: sandbox check first,
- * `recordBeforeWrite` second, write third.
+ * Class of concern: a file write that skips the checkpoint plane cannot be
+ * undone, and a later rewind cannot know the user's version is newer. A client
+ * calling `String.write(toFile:)` directly is exactly that hole. Manual edits
+ * go sandbox check first, user-change record second (`checkpoint-user-runs.ts`,
+ * never the agent's run), write third, then the record is settled with what
+ * landed.
  *
  * Deliberately NOT a tool: the model must not be able to invoke it. It is the
  * GUI's write, gated on the user pressing Save.
@@ -29,6 +29,7 @@ import {
 } from "./workspace-write/path-identity.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
 import { trimTrailing } from "../utils/char-trim.js";
+import type { UserChangeRecorder } from "../checkpoints/checkpoint-user-runs.js";
 
 export interface WorkspaceUserWriteOptions {
   workspaceRoot: string;
@@ -49,7 +50,7 @@ export interface WorkspaceUserWriteOptions {
   expectedContent?: string;
   /** The user answered "overwrite anyway" to the conflict prompt. */
   force?: boolean;
-  checkpointManager?: { recordBeforeWrite(filePath: string): void };
+  userChange?: UserChangeRecorder;
 }
 
 export interface WorkspaceUserWriteResult {
@@ -90,7 +91,8 @@ export async function writeWorkspaceFileForUser(
     };
   }
 
-  if (!options.checkpointManager) {
+  const change = options.userChange;
+  if (!change) {
     return { success: false, error: "checkpoint manager is required for user writes" };
   }
 
@@ -102,14 +104,13 @@ export async function writeWorkspaceFileForUser(
 
     // Snapshot BEFORE touching the file, so /rewind can restore the pre-edit
     // version. Order matters: a snapshot taken after the write is worthless.
-    options.checkpointManager.recordBeforeWrite(
-      path.relative(root, absPath).split(path.sep).join("/")
-    );
+    change.record(absPath);
 
     try {
       await writeFileAtomicAsync(absPath, content, {
         followSymlinks: true
       });
+      change.settle();
       return { success: true, modifiedAtMs: statSync(absPath).mtimeMs };
     } catch (error) {
       return { success: false, error: unknownErrorMessage(error) };
@@ -169,66 +170,6 @@ export const WORKSPACE_FILE_OPERATION_KINDS: readonly WorkspaceFileOperationKind
   "delete"
 ];
 
-/** The checkpoint surface explorer operations need (the real CheckpointManager). */
-export interface UserFileOperationCheckpointSink {
-  recordBeforeWrite(filePath: string): unknown;
-  removeSubject?(filePath: string): {
-    coverage: { status: string; reason?: string };
-    performed: boolean;
-  };
-  moveSubject?(
-    from: string,
-    to: string
-  ): { coverage: { status: string; reason?: string }; performed: boolean };
-  currentRunId?(): string | undefined;
-}
-
-/** The sink an extra write root needs from the real manager: calls accept `writeRoots`. */
-export interface RootedCheckpointManager {
-  recordBeforeWrite(filePath: string, options?: RootedCheckpointOptions): unknown;
-  removeSubject?: (
-    filePath: string,
-    options?: RootedCheckpointOptions
-  ) => { coverage: { status: string; reason?: string }; performed: boolean };
-  moveSubject?: (
-    from: string,
-    to: string,
-    options?: RootedCheckpointOptions
-  ) => { coverage: { status: string; reason?: string }; performed: boolean };
-  currentRunId?: () => string | undefined;
-}
-
-interface RootedCheckpointOptions {
-  writeRoots?: readonly string[];
-}
-
-/**
- * A sink for operations rooted at `root`, a write root OUTSIDE the manager's
- * own workspace (the chat working folder): the operation's root-relative
- * subjects enter the checkpoint plane as absolute paths under that root.
- */
-export function checkpointSinkForRoot(
-  manager: RootedCheckpointManager,
-  root: string
-): UserFileOperationCheckpointSink {
-  const options: RootedCheckpointOptions = { writeRoots: [root] };
-  const abs = (rel: string) => path.join(root, rel);
-  const { removeSubject, moveSubject, currentRunId } = manager;
-  return {
-    recordBeforeWrite: (rel) => manager.recordBeforeWrite(abs(rel), options),
-    ...(removeSubject
-      ? { removeSubject: (rel: string) => removeSubject.call(manager, abs(rel), options) }
-      : {}),
-    ...(moveSubject
-      ? {
-          moveSubject: (from: string, to: string) =>
-            moveSubject.call(manager, abs(from), abs(to), options)
-        }
-      : {}),
-    ...(currentRunId ? { currentRunId: () => currentRunId.call(manager) } : {})
-  };
-}
-
 export interface WorkspaceFileOperationOptions {
   workspaceRoot: string;
   op: WorkspaceFileOperationKind;
@@ -238,7 +179,7 @@ export interface WorkspaceFileOperationOptions {
   newRelativePath?: string;
   /** Initial content for createFile. */
   content?: string;
-  checkpointManager?: UserFileOperationCheckpointSink;
+  userChange?: UserChangeRecorder;
 }
 
 export interface WorkspaceFileOperationResult {
@@ -332,13 +273,15 @@ export async function applyWorkspaceFileOperationForUser(
   options: WorkspaceFileOperationOptions
 ): Promise<WorkspaceFileOperationResult> {
   const root = path.resolve(options.workspaceRoot);
-  const sink = options.checkpointManager;
-  if (!sink)
+  const change = options.userChange;
+  if (!change)
     return { success: false, error: "checkpoint manager is required for user file operations" };
   const subject = resolveSubject(root, options.relativePath, "path");
   if ("error" in subject) return { success: false, error: subject.error };
+  const at = (rel: string) => path.join(root, rel);
   const done = (resultPath: string): WorkspaceFileOperationResult => {
-    const runId = sink.currentRunId?.();
+    change.settle();
+    const runId = change.runId();
     return { success: true, path: resultPath, ...(runId ? { runId } : {}) };
   };
 
@@ -348,7 +291,7 @@ export async function applyWorkspaceFileOperationForUser(
       case "createFolder": {
         if (pathExists(subject.abs))
           return { success: false, error: `Already exists: ${subject.rel}` };
-        sink.recordBeforeWrite(subject.rel);
+        change.record(at(subject.rel));
         if (options.op === "createFolder") {
           await mkdir(subject.abs, { recursive: true });
         } else {
@@ -369,15 +312,10 @@ export async function applyWorkspaceFileOperationForUser(
         if (pathExists(target.abs) && !sameExistingFile(subject.abs, target.abs)) {
           return { success: false, error: `Already exists: ${target.rel}` };
         }
-        if (sink.moveSubject) {
-          const { coverage, performed } = sink.moveSubject(subject.rel, target.rel);
-          const refusal = refusedByCoverage(coverage, target.rel);
-          if (refusal) return { success: false, error: refusal };
-          if (performed) return done(target.rel);
-        } else {
-          sink.recordBeforeWrite(subject.rel);
-          sink.recordBeforeWrite(target.rel);
-        }
+        const { coverage, performed } = change.move(at(subject.rel), at(target.rel));
+        const refusal = refusedByCoverage(coverage, target.rel);
+        if (refusal) return { success: false, error: refusal };
+        if (performed) return done(target.rel);
         await mkdir(path.dirname(target.abs), { recursive: true });
         await rename(subject.abs, target.abs);
         return done(target.rel);
@@ -392,21 +330,17 @@ export async function applyWorkspaceFileOperationForUser(
         if ("error" in target) return { success: false, error: target.error };
         if (pathExists(target.abs))
           return { success: false, error: `Already exists: ${target.rel}` };
-        sink.recordBeforeWrite(target.rel);
+        change.record(at(target.rel));
         await cp(subject.abs, target.abs, { recursive: true, errorOnExist: true, force: false });
         return done(target.rel);
       }
 
       case "delete": {
         if (!pathExists(subject.abs)) return { success: false, error: `Not found: ${subject.rel}` };
-        if (sink.removeSubject) {
-          const { coverage, performed } = sink.removeSubject(subject.rel);
-          const refusal = refusedByCoverage(coverage, subject.rel);
-          if (refusal) return { success: false, error: refusal };
-          if (performed) return done(subject.rel);
-        } else {
-          sink.recordBeforeWrite(subject.rel);
-        }
+        const { coverage, performed } = change.remove(at(subject.rel));
+        const refusal = refusedByCoverage(coverage, subject.rel);
+        if (refusal) return { success: false, error: refusal };
+        if (performed) return done(subject.rel);
         await rm(subject.abs, { recursive: true, force: true });
         return done(subject.rel);
       }

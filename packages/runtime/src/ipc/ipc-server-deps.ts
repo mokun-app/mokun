@@ -94,21 +94,23 @@ export interface IpcServerDeps
     }>;
     listRuns(): Array<{ runId: string; label: string; startedAt: number; fileCount: number }>;
     /**
-     * Snapshot a file before it is written, so `/rewind` can restore it. Used by
-     * the editor-save path (`writeWorkspaceFile`) — a manual edit must be as
-     * undoable as a tool write.
+     * A change of the user's own (editor save, explorer operation, Design tab
+     * edit): recorded in a run that is never the agent's (`checkpoint-user-runs.ts`).
      */
-    recordBeforeWrite(filePath: string, options?: RecordBeforeWriteOptions): void;
-    /** Relocating delete for explorer operations (see CheckpointManager.removeSubject). */
+    userChange(
+      intent: import("../checkpoints/checkpoint-types.js").UserWriteIntent,
+      options?: { writeRoots?: readonly string[] }
+    ): import("../checkpoints/checkpoint-user-runs.js").UserChangeRecorder;
+    /** Relocating delete of a chat file (see CheckpointManager.removeSubject). */
     removeSubject?(filePath: string, options?: RecordBeforeWriteOptions): CheckpointedMutation;
-    /** Recorded move for explorer rename/move (see CheckpointManager.moveSubject). */
+    /** Recorded move of a chat file (see CheckpointManager.moveSubject). */
     moveSubject?(
       from: string,
       to: string,
       options?: RecordBeforeWriteOptions
     ): CheckpointedMutation;
     listRunFiles?(runId: string): Array<{ relPath: string; existed: boolean; restorable: boolean }>;
-    /** Run that holds the latest entry — the explorer's Undo target. */
+    /** The run writes are recorded into right now. */
     currentRunId?(): string | undefined;
     /** The file before this conversation's newest run that changed it — Canvas "Changes". */
     previousVersion?(filePath: string): {
@@ -132,12 +134,6 @@ export interface IpcServerDeps
     fileHistory?(filePath: string): import("../checkpoints/checkpoint-file-history.js").FileHistory;
     /** Open a run of its own (a user change in the Design tab while the chat is idle). */
     beginRun?(label: string): string;
-    /** Snapshot a file before a user's own change, in a run that is never the agent's (`checkpoint-user-runs.ts`). */
-    recordUserWrite?(
-      filePath: string,
-      intent: import("../checkpoints/checkpoint-types.js").UserWriteIntent,
-      options?: { writeRoots?: readonly string[] }
-    ): { status: string; reason?: string };
     /** Per-file undo for the Files Changed review — leaves the transcript alone. */
     revertFile(
       runId: string,

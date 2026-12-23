@@ -28,12 +28,7 @@ import {
 import { FirstWriteAnnouncer } from "./checkpoint-first-write.js";
 import { readFileHistory } from "./checkpoint-file-history.js";
 import { materializePreImages, type MaterializeResult } from "./checkpoint-materialize.js";
-import {
-  commitModelRevert,
-  resolveRevertSubjects,
-  revertFailure,
-  revertSuccess
-} from "./checkpoint-model-revert.js";
+import { revertActiveRun, type ModelRevertRequest } from "./checkpoint-model-revert.js";
 import { CheckpointPathSpace } from "./checkpoint-paths.js";
 import {
   readFileVersions,
@@ -49,10 +44,16 @@ import {
   type TrackedPath
 } from "./checkpoint-relocate.js";
 import { type RestoreSpace } from "./checkpoint-restore.js";
-import { restoreRunManifest, undoRunFile } from "./checkpoint-rewind.js";
+import { rewindRun, rewindRunsTo, undoRunFile, type RewindHost } from "./checkpoint-rewind.js";
 import { CheckpointRunStore, checkpointStoreOf, runHasContent } from "./checkpoint-run-store.js";
-import { stampUserWrite, supersededEntries } from "./checkpoint-user-conflicts.js";
-import { UserRunBook, type UserRunHost } from "./checkpoint-user-runs.js";
+import { stampUserState, stampUserWrite, supersededEntries } from "./checkpoint-user-conflicts.js";
+import {
+  UserRunBook,
+  userChangeRecorder,
+  type UserChangeHost,
+  type UserChangeRecorder,
+  type UserRunHost
+} from "./checkpoint-user-runs.js";
 import { recordShellObservedChanges } from "./checkpoint-shell-record.js";
 import { ToolWriteLedger } from "./tool-write-ledger.js";
 import type {
@@ -81,7 +82,6 @@ export type {
 } from "./checkpoint-types.js";
 
 const MAX_RUNS = 20;
-const MAX_MODEL_REVERTS_PER_RUN = 2;
 
 export class CheckpointManager {
   // Re-bound only by `retarget` — the instance itself is a stable handle.
@@ -189,8 +189,8 @@ export class CheckpointManager {
 
   private ensureRun(): CheckpointManifest {
     // Writes can happen outside an explicit submit (e.g. resumed runs) —
-    // auto-open a run so they are still undoable.
-    if (!this.current) this.beginRun("(untracked run)");
+    // auto-open a run so they are still undoable, never in a run of the user's.
+    if (!this.current || this.current.user) this.beginRun("(untracked run)");
     return this.current!;
   }
 
@@ -198,16 +198,24 @@ export class CheckpointManager {
     return this.store.runDir(manifest.runId);
   }
 
-  /** Hooks the relocation strategy needs (see checkpoint-relocate.ts). */
-  private relocationHost(): RelocationHost {
+  /** Hooks the relocation strategy needs (see checkpoint-relocate.ts); `into` is a user change's run. */
+  private relocationHost(into?: CheckpointManifest): RelocationHost {
     return {
       runDir: (manifest) => this.runDir(manifest),
       uniqueName: (entryPath) => this.store.uniqueName(entryPath),
       push: (manifest, entry, extraRoot, callId) => this.push(manifest, entry, extraRoot, callId),
-      flush: () => this.flush(),
+      flush: () => (into ? this.persist(into) : this.flush()),
       restoreSpace: (manifest) => this.restoreSpace(manifest),
-      recordCopy: (filePath, options) => this.recordBeforeWrite(filePath, options)
+      recordCopy: (filePath, options) =>
+        into
+          ? this.snapshot(filePath, options, () => into)
+          : this.recordBeforeWrite(filePath, options)
     };
+  }
+
+  private persist(manifest: CheckpointManifest): void {
+    if (manifest === this.current) this.flush();
+    else this.store.write(manifest);
   }
 
   /** Locate a path and return the coverage verdict when it is not tracked. */
@@ -253,23 +261,35 @@ export class CheckpointManager {
     return this.firstWrite.listen(listener);
   }
 
-  /** Snapshot a file before the USER changes it; the run it joins is chosen by `checkpoint-user-runs.ts`. */
+  /** A change of the USER's own; the run it joins is chosen by `checkpoint-user-runs.ts`. */
+  userChange(intent: UserWriteIntent, options: RecordBeforeWriteOptions = {}): UserChangeRecorder {
+    return userChangeRecorder(this.userChangeHost(), intent, options);
+  }
+
+  /** Snapshot a file before the user changes it. */
   recordUserWrite(
     filePath: string,
     intent: UserWriteIntent,
     options: RecordBeforeWriteOptions = {}
   ): CheckpointCoverage {
-    const runs: CheckpointManifest[] = [];
-    const coverage = this.snapshot(filePath, options, () => {
-      const run = this.userRuns.select(intent, this.userRunHost());
-      runs.push(run);
-      return run;
-    });
-    if (runs[0] && intent.writes !== undefined) {
-      stampUserWrite(runs[0], filePath, intent.writes, this.paths);
-      this.store.write(runs[0]);
-    }
-    return coverage;
+    return this.userChange(intent, options).record(filePath);
+  }
+
+  private userChangeHost(): UserChangeHost {
+    return {
+      selectRun: (intent) => this.userRuns.select(intent, this.userRunHost()),
+      record: (filePath, options, runFor) => this.snapshot(filePath, options, runFor),
+      remove: (filePath, options, runFor) => this.removeInto(filePath, options, runFor, true),
+      move: (from, to, options, runFor) => this.moveInto(from, to, options, runFor, true),
+      stampText: (run, filePath, text) => {
+        stampUserWrite(run, filePath, text, this.paths);
+        this.persist(run);
+      },
+      stampDisk: (run, filePaths) => {
+        stampUserState(run, filePaths, this.paths, this.restoreSpace(run));
+        if (runHasContent(run)) this.persist(run);
+      }
+    };
   }
 
   private userRunHost(): UserRunHost {
@@ -324,19 +344,29 @@ export class CheckpointManager {
    * original (`performed: false`). Untracked subjects are left to the caller.
    */
   removeSubject(filePath: string, options: RecordBeforeWriteOptions = {}): CheckpointedMutation {
+    return this.removeInto(filePath, options, () => this.ensureRun(), false);
+  }
+
+  private removeInto(
+    filePath: string,
+    options: RecordBeforeWriteOptions,
+    runFor: () => CheckpointManifest,
+    byUser: boolean
+  ): CheckpointedMutation {
     const tracked = this.track(filePath, options.writeRoots);
     if ("coverage" in tracked) return { coverage: tracked.coverage, performed: false };
     const { located } = tracked;
     const stat = lstatOrNull(located.abs);
     if (!stat) return { coverage: { status: "captured", path: filePath }, performed: false };
-    const manifest = this.ensureRun();
-    this.lastWriteRelPath = located.entryPath;
-    if (relocateToTrash(this.relocationHost(), manifest, located, options.callId)) {
+    const manifest = runFor();
+    if (manifest === this.current) this.lastWriteRelPath = located.entryPath;
+    const host = this.relocationHost(byUser ? manifest : undefined);
+    if (relocateToTrash(host, manifest, located, options.callId)) {
       this.toolWrites.note(located.abs);
       return { coverage: { status: "captured", path: filePath }, performed: true };
     }
     return {
-      coverage: this.recordBeforeWrite(filePath, { ...options, requireRestorable: true }),
+      coverage: host.recordCopy(filePath, { ...options, requireRestorable: true }),
       performed: false
     };
   }
@@ -350,20 +380,31 @@ export class CheckpointManager {
     to: string,
     options: RecordBeforeWriteOptions = {}
   ): CheckpointedMutation {
+    return this.moveInto(from, to, options, () => this.ensureRun(), false);
+  }
+
+  private moveInto(
+    from: string,
+    to: string,
+    options: RecordBeforeWriteOptions,
+    runFor: () => CheckpointManifest,
+    byUser: boolean
+  ): CheckpointedMutation {
     const source = this.track(from, options.writeRoots);
     if ("coverage" in source) return { coverage: source.coverage, performed: false };
     const target = this.track(to, options.writeRoots);
     if ("coverage" in target) return { coverage: target.coverage, performed: false };
+    const manifest = runFor();
     const result = moveWithCheckpoint(
-      this.relocationHost(),
-      this.ensureRun(),
+      this.relocationHost(byUser ? manifest : undefined),
+      manifest,
       source.located,
       target.located,
       to,
       options
     );
     if (result.performed) {
-      this.lastWriteRelPath = target.located.entryPath;
+      if (manifest === this.current) this.lastWriteRelPath = target.located.entryPath;
       this.toolWrites.note(source.located.abs);
       this.toolWrites.note(target.located.abs);
     }
@@ -425,55 +466,20 @@ export class CheckpointManager {
    * Model-facing, current-submit-only revert. Validation is complete before any
    * mutation; fingerprints ensure user/external edits are never overwritten.
    */
-  revertCurrentTransaction(input: {
-    runId?: string;
-    paths?: string[];
-    lastTransaction?: boolean;
-    cause: string;
-  }): RevertTransactionResult {
+  revertCurrentTransaction(input: ModelRevertRequest): RevertTransactionResult {
     this.flush();
-    const current = this.current;
-    const requestedRunId = input.runId ?? current?.runId ?? "";
-    const priorAttempts = this.modelRevertAttempts.get(requestedRunId) ?? 0;
-    const remainingBefore = Math.max(0, MAX_MODEL_REVERTS_PER_RUN - priorAttempts);
-    const base = {
-      runId: requestedRunId,
-      cause: input.cause,
-      attemptsRemaining: Math.max(0, remainingBefore - 1)
-    };
-    const fail = (error: string, conflicts: string[] = []): RevertTransactionResult =>
-      revertFailure({ ...base, remainingFiles: current?.files.length ?? 0 }, error, conflicts);
-    if (!current || !requestedRunId || requestedRunId !== current.runId) {
-      return fail("Only the active submit checkpoint can be reverted.");
-    }
-    if (remainingBefore <= 0) return fail("Revert budget exhausted for this submit.");
-    this.modelRevertAttempts.set(requestedRunId, priorAttempts + 1);
-
-    const resolved = resolveRevertSubjects({
-      files: current.files,
-      roots: current.roots ?? [],
-      request: input,
-      lastTransactionPaths: this.lastWriteTransactionPaths,
-      lastWriteRelPath: this.lastWriteRelPath,
-      paths: this.paths
-    });
-    if ("error" in resolved) return fail(resolved.error);
-    const { subjects, preConflicts } = resolved;
-    const outcome = commitModelRevert({
-      files: current.files,
-      subjects,
-      preConflicts,
-      space: this.restoreSpace(current)
-    });
-    if (!outcome.ok) return fail(outcome.error, outcome.conflicts);
-
-    current.files = current.files.filter((entry) => !outcome.consumed.has(entry));
-    this.store.removeSnapshots(current.runId, [...outcome.consumed]);
-    // Keep the active submit manifest even when empty. A later write in this
-    // same submit must reuse its finite revert budget instead of auto-opening a
-    // fresh "untracked" run with a new budget.
-    this.store.write(current);
-    return revertSuccess({ ...base, remainingFiles: current.files.length }, outcome);
+    return revertActiveRun(
+      {
+        current: this.current,
+        attempts: this.modelRevertAttempts,
+        store: this.store,
+        paths: this.paths,
+        restoreSpace: (manifest) => this.restoreSpace(manifest),
+        lastTransactionPaths: this.lastWriteTransactionPaths,
+        lastWriteRelPath: this.lastWriteRelPath
+      },
+      input
+    );
   }
 
   /**
@@ -535,45 +541,24 @@ export class CheckpointManager {
     const last = this.listRuns()[0];
     if (!last) return null;
     const manifest = this.store.read(last.runId);
-    if (!manifest) return null;
-
-    const { result, retained } = restoreRunManifest(this.restoreSpace(manifest), manifest);
-    if (retained.length > 0) {
-      const keep = new Set(retained);
-      const kept = { ...manifest, files: manifest.files.filter((e) => keep.has(e)) };
-      this.store.write(kept);
-      result.incomplete = true;
-      if (this.current?.runId === manifest.runId) this.current = kept;
-      return result;
-    }
-    this.store.remove(manifest.runId);
-    if (this.current?.runId === manifest.runId) this.current = null;
-    return result;
+    return manifest ? rewindRun(this.rewindHost(), manifest) : null;
   }
 
-  /**
-   * Roo-style per-message restore: unwind ALL runs from the newest down to
-   * (and including) the given run. Run ids encode their start timestamp, so
-   * runs newer than the target are unwound even when the target itself wrote
-   * no files. Stops at a run that could not be fully restored.
-   */
+  /** Per-message restore: the agent's runs down to the given one (`rewindRunsTo`). */
   rewindTo(runId: string): RewindResult[] {
-    const targetTs = Number(runId.split("-")[1] ?? Number.NaN);
-    const results: RewindResult[] = [];
+    this.flush();
+    return rewindRunsTo(this.rewindHost(), runId);
+  }
 
-    for (;;) {
-      const newest = this.listRuns()[0];
-      if (!newest) break;
-      const isAtOrAfterTarget =
-        newest.runId === runId || (Number.isFinite(targetTs) && newest.startedAt >= targetTs);
-      if (!isAtOrAfterTarget) break;
-
-      const result = this.rewindLast();
-      if (!result) break;
-      results.push(result);
-      if (result.runId === runId || result.incomplete) break;
-    }
-    return results;
+  private rewindHost(): RewindHost {
+    return {
+      store: this.store,
+      listRuns: () => this.listRuns(),
+      restoreSpace: (manifest) => this.restoreSpace(manifest),
+      rewritten: (runId, manifest) => {
+        if (this.current?.runId === runId) this.current = manifest;
+      }
+    };
   }
 
   /**
