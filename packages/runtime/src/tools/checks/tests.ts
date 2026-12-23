@@ -4,6 +4,7 @@
 
 import {
   COMMAND_NOT_FOUND_EXIT,
+  collectedNoTests,
   resolveAffectedTestCommand,
   resolveProjectTestCommand,
   testRunDeadline,
@@ -57,6 +58,17 @@ export async function runProjectTests(
         skipped: true,
         skipReason: `${resolved.label}: the test command is not installed`,
         unavailable: true,
+        output: "",
+        durationMs: 0
+      };
+    }
+    if (collectedNoTests(resolved.label, result.code)) {
+      return {
+        check: "test",
+        success: true,
+        skipped: true,
+        skipReason: `${resolved.label}: no tests collected`,
+        notApplicable: true,
         output: "",
         durationMs: 0
       };

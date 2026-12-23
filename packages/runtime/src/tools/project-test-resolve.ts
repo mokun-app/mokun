@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { access, constants } from "node:fs/promises";
 import path from "node:path";
 import { buildUserToolEnv, findUserTool } from "../platform/user-tool-env.js";
@@ -71,8 +71,36 @@ async function resolvePytestBinary(workspaceRoot: string): Promise<string | null
   const venvPytest = venvExecutable(venvRoot, "pytest");
   if (await isExecutable(venvPytest)) return venvPytest;
   const venvPython = venvExecutable(venvRoot, "python");
-  if (await isExecutable(venvPython)) return venvPython;
+  if (await isExecutable(venvPython)) return venvCanImportPytest(venvRoot) ? venvPython : null;
   return binaryOnPath("pytest");
+}
+
+/**
+ * Whether a virtualenv without a `pytest` script can still run `-m pytest`:
+ * the package sits in its site-packages, or it shares the system's.
+ */
+function venvCanImportPytest(venvRoot: string): boolean {
+  const lib = path.join(venvRoot, "lib");
+  const libs = existsSync(lib) ? readdirSync(lib).map((name) => path.join(lib, name)) : [];
+  // Windows keeps them in `Lib/site-packages`, without a version folder.
+  if ([lib, ...libs].some((dir) => existsSync(path.join(dir, "site-packages", "pytest"))))
+    return true;
+  const config = path.join(venvRoot, "pyvenv.cfg");
+  return (
+    existsSync(config) &&
+    /^include-system-site-packages\s*=\s*true\s*$/im.test(readFileSync(config, "utf8"))
+  );
+}
+
+/**
+ * Exit status pytest documents for a run that collected no test.
+ * @provenance external
+ */
+const PYTEST_NO_TESTS_EXIT = 5;
+
+/** A pytest run (label resolved here) that found nothing to run: no verdict on the code. */
+export function collectedNoTests(label: string, code: number): boolean {
+  return code === PYTEST_NO_TESTS_EXIT && /(?:^|-)pytest(?:-|$)/.test(label);
 }
 
 /** A resolved pytest binary that is the interpreter itself (run as `-m pytest`). */

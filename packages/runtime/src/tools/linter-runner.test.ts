@@ -367,11 +367,67 @@ describe("the package audit", () => {
       { name: "rechnung", type: "module", dependencies: { dayjs: "^1.11.23" } },
       true
     );
-    runUserCommand.mockResolvedValue({ code: 0, stdout: "{}", stderr: "" });
+    runUserCommand.mockResolvedValue({ code: 0, stdout: auditReport(0), stderr: "" });
     const result = await runPackageAudit(root);
     expect(result).toMatchObject({ check: "audit", success: true });
     expect(result.skipped).toBeUndefined();
     expect(runUserCommand).toHaveBeenCalled();
+  });
+
+  const manifest = { name: "rechnung", dependencies: { dayjs: "^1.11.23" } };
+  const auditReport = (high: number): string =>
+    JSON.stringify({ metadata: { vulnerabilities: { high, critical: 0 } } });
+
+  it("does not count a run without a report as a pass or a finding", async () => {
+    const root = await packageWith(manifest, true);
+    runUserCommand.mockResolvedValue({
+      code: 1,
+      stdout: JSON.stringify({ error: { code: "ENOLOCK", summary: "needs a lockfile" } }),
+      stderr: ""
+    });
+    const result = await runPackageAudit(root);
+    expect(result).toMatchObject({ success: true, skipped: true, unavailable: true });
+    expect(result.skipReason).toContain("ENOLOCK");
+  });
+
+  it("fails on high advisories the report counts", async () => {
+    const root = await packageWith(manifest, true);
+    runUserCommand.mockResolvedValue({ code: 1, stdout: auditReport(2), stderr: "" });
+    expect(await runPackageAudit(root)).toMatchObject({ success: false });
+  });
+
+  async function yarnProject(version: string, code: number, stdout: string): Promise<string> {
+    const root = await packageWith(manifest, true);
+    await writeFile(path.join(root, "yarn.lock"), "", "utf8");
+    runUserCommand.mockImplementation(async (_command: string, args: string[]) =>
+      args[0] === "--version"
+        ? { code: 0, stdout: `${version}\n`, stderr: "" }
+        : { code, stdout, stderr: "" }
+    );
+    return root;
+  }
+
+  it("reads Yarn 1's summary, not its severity bit mask", async () => {
+    const summary = JSON.stringify({
+      type: "auditSummary",
+      data: { vulnerabilities: { low: 3, high: 0, critical: 0 } }
+    });
+    const result = await runPackageAudit(await yarnProject("1.22.22", 2, summary));
+    expect(result).toMatchObject({ success: true });
+    expect(result.skipped).toBeUndefined();
+    expect(runUserCommand.mock.calls.at(-1)?.[1]).toEqual(["audit", "--level", "high", "--json"]);
+  });
+
+  it("asks later Yarn through `yarn npm audit`", async () => {
+    const advisory = JSON.stringify({ value: "leftpad", children: { Severity: "critical" } });
+    const result = await runPackageAudit(await yarnProject("4.5.0", 1, advisory));
+    expect(result).toMatchObject({ success: false });
+    expect(runUserCommand.mock.calls.at(-1)?.[1]?.slice(0, 2)).toEqual(["npm", "audit"]);
+  });
+
+  it("leaves a later Yarn run that could not reach the registry unchecked", async () => {
+    const root = await yarnProject("4.5.0", 1, "");
+    expect(await runPackageAudit(root)).toMatchObject({ skipped: true, unavailable: true });
   });
 
   it("marks a package without dependencies as having nothing to audit", async () => {
@@ -468,6 +524,23 @@ describe("tests scoped to the files a caller named", () => {
     const result = await runProjectTests(await pytestProject());
     expect(lastRunArgs()).not.toContain("tests/test_calc.py");
     expect(result.output).toBe("all");
+  });
+
+  it("counts a pytest run that collected nothing as no tests, not a failure", async () => {
+    runUserCommand.mockResolvedValue({ code: 5, stdout: "no tests ran", stderr: "" });
+    const result = await runProjectTests(await pytestProject());
+    expect(result).toMatchObject({ success: true, skipped: true, notApplicable: true });
+  });
+
+  it("does not run pytest through a virtualenv that lacks it", async () => {
+    const root = await makeTempDir("mokun-lint-nopytest-");
+    const bin = path.join(root, ".venv", "bin");
+    await mkdir(bin, { recursive: true });
+    await writeFile(path.join(bin, "python"), "#!/bin/sh\n", { mode: 0o755 });
+    await writeFile(path.join(root, "pyproject.toml"), "[project]\n", "utf8");
+    const result = await runProjectTests(root);
+    expect(result).toMatchObject({ success: true, skipped: true });
+    expect(runUserCommand).not.toHaveBeenCalled();
   });
 
   it("does not narrow tests by lint paths that were not requested", async () => {
