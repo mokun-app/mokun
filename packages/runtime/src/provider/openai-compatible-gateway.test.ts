@@ -551,6 +551,42 @@ describe("OpenAICompatibleGateway", () => {
     expect(b).toBe("ok");
   });
 
+  it("streams a turn with tools from Mokun's own engine", async () => {
+    const streamed: unknown[] = [];
+    server = createServer((req, res) => {
+      let raw = "";
+      req.on("data", (chunk) => (raw += chunk));
+      req.on("end", () => {
+        streamed.push((JSON.parse(raw) as { stream?: boolean }).stream);
+        res.writeHead(200, { "content-type": "text/event-stream" });
+        for (const content of ["Looking", " it up"]) {
+          res.write(`data: ${JSON.stringify({ choices: [{ index: 0, delta: { content } }] })}\n\n`);
+        }
+        res.end(
+          `data: ${JSON.stringify({ choices: [{ index: 0, delta: {}, finish_reason: "stop" }] })}\n\ndata: [DONE]\n\n`
+        );
+      });
+    });
+    const port = await listen(server);
+    const gateway = new OpenAICompatibleGateway({
+      baseUrl: `http://127.0.0.1:${port}/v1`,
+      apiKey: "test",
+      provider: "mokun",
+      requestTimeoutMs: 5_000
+    });
+    const pieces: string[] = [];
+    for await (const chunk of gateway.streamChatCompletion({
+      model: "acme/Finch-4B-GGUF:Q4_K_M",
+      messages: [{ role: "user", content: "hi" }],
+      tools: [{ type: "function", function: { name: "lookup", parameters: { type: "object" } } }]
+    })) {
+      const content = chunk.choices[0]?.delta?.content;
+      if (content) pieces.push(content);
+    }
+    expect(streamed).toEqual([true]);
+    expect(pieces).toEqual(["Looking", " it up"]);
+  });
+
   it("sends Ollama no runner options: its /v1 endpoint ignores them, so the body stays byte-stable", async () => {
     const bodies: Array<Record<string, unknown>> = [];
     server = createServer((req, res) => {

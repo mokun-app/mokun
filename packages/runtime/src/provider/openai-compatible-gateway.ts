@@ -4,6 +4,7 @@ import {
   observeServedModel,
   recordObservedServedModel
 } from "../models/serving-model-registry.js";
+import { LOCAL_ENGINE_PROVIDER_ID } from "../local-engine/local-engine-settings.js";
 import { isLoopbackProviderUrl } from "./provider-url-utils.js";
 import {
   applyGatewayConfigPatch,
@@ -266,8 +267,10 @@ export class OpenAICompatibleGateway {
       const useLmStudioStreamingToolEvents =
         (getServingModelDescriptor(this.config.baseUrl, request.model)?.source ??
           this.config.provider) === "lmstudio";
+      // Mokun's own engine streams calls whole; streaming shows the text and lets a reader cut a runaway reply.
       const useNonStreamingTools =
         profile.nonStreamingTools &&
+        this.config.provider !== LOCAL_ENGINE_PROVIDER_ID &&
         isLoopbackProviderUrl(this.config.baseUrl) &&
         !useLmStudioStreamingToolEvents;
       if (useNonStreamingTools) {
