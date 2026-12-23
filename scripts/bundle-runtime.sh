@@ -175,7 +175,7 @@ BUNDLE_LOCK="$ROOT/scripts/bundle-package-lock.json"
 if [[ -f "$BUNDLE_LOCK" ]]; then
   # npm ci accepts a lock that predates a new runtime dependency and installs
   # without it — fail before the install, not at pin verification after it.
-  if ! node "$ROOT/scripts/release/check-bundle-freshness.mjs" --skip-audit --skip-node-freshness; then
+  if ! node "$ROOT/scripts/release/check-bundle-freshness.mjs" --skip-audit --skip-release-freshness; then
     echo "  ✗ scripts/bundle-package-lock.json does not match the manifests."
     echo "    Fix: npm run bundle:update-deps -- --lock-only   (then commit the lock + pin)"
     rm -rf "$STAGE"
@@ -349,6 +349,13 @@ fi
 echo "▸ Staging whisper.cpp..."
 node "$ROOT/scripts/stage-whisper.mjs" --tools "$RESOURCES_DIR/tools/bin" --runtime "$DEST" || \
   echo "  ⚠ whisper.cpp not staged — transcription uses the platform helper only."
+
+# ── 10a''. llama.cpp (the engine for local chat models) ───────────────────────
+echo "▸ Staging llama.cpp..."
+node "$ROOT/scripts/stage-llama-cpp.mjs" --dest "$RESOURCES_DIR/llama-cpp" --strict || {
+  echo "  ✗ llama.cpp staging failed (digest mismatch, download error or a server that does not start)."
+  exit 1
+}
 
 # ── 10a'. Speech models (Supertonic 3, Kokoro zh, Silero VAD → runtime/models/speech) ─
 # No platform fallback exists for speech output, so a failed staging fails the bundle.

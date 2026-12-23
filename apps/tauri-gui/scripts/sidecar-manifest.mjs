@@ -25,6 +25,8 @@ export const SIDECAR_RESOURCE_DIRS = Object.freeze({
   runtime: "runtime",
   python: "python",
   ffmpeg: "ffmpeg",
+  // The engine for local chat models.
+  llamaCpp: "llama-cpp",
   // whisper-cli in tools/bin (`getBundledToolsRoot` in the runtime).
   tools: "tools",
   // Playwright Chromium in its registry layout (`ensure-browsers.ts`).
@@ -55,7 +57,8 @@ export function buildSidecarManifest({
   release = false,
   ffmpeg = null,
   whisper = null,
-  chromium = null
+  chromium = null,
+  llamaCpp = null
 }) {
   return {
     schemaVersion: SIDECAR_SCHEMA_VERSION,
@@ -73,7 +76,9 @@ export function buildSidecarManifest({
     // { path, sha256, version, model: { path, sha256 } } when staged (paths as for ffmpeg).
     whisper,
     // { revision, browserVersion, executables: { chromium, chromium-headless-shell: { path, sha256 } } }.
-    chromium
+    chromium,
+    // { path, sha256, tag } when staged (paths as for ffmpeg).
+    llamaCpp
   };
 }
 
@@ -173,6 +178,7 @@ export function verifySidecarManifest(manifest, expectations = {}) {
       `release for ${String(manifest.target)} staged no Chromium (design exports, browser pane)`
     );
   }
+  problems.push(...llamaCppProblems(manifest));
   if (
     expectations.protocolVersion !== undefined &&
     manifest.protocolVersion !== expectations.protocolVersion
@@ -192,6 +198,19 @@ export function verifySidecarManifest(manifest, expectations = {}) {
   return problems;
 }
 
+/** Every release ships the engine: a client offers local models on all platforms. */
+function llamaCppProblems(manifest) {
+  const engine = manifest.llamaCpp;
+  if (engine === undefined || engine === null) {
+    return manifest.release === true
+      ? [`release for ${String(manifest.target)} staged no llama.cpp (local models)`]
+      : [];
+  }
+  const complete =
+    typeof engine.path === "string" && isSha256(engine.sha256) && typeof engine.tag === "string";
+  return complete ? [] : ["llamaCpp must record { path, sha256, tag }"];
+}
+
 function isSha256(value) {
   return /^[0-9a-f]{64}$/.test(String(value));
 }
@@ -201,6 +220,13 @@ export function recordedSidecarFiles(manifest) {
   const files = [];
   if (manifest?.ffmpeg?.path) {
     files.push({ label: "ffmpeg", path: manifest.ffmpeg.path, sha256: manifest.ffmpeg.sha256 });
+  }
+  if (manifest?.llamaCpp?.path) {
+    files.push({
+      label: "llama-server",
+      path: manifest.llamaCpp.path,
+      sha256: manifest.llamaCpp.sha256
+    });
   }
   if (manifest?.whisper?.path) {
     files.push({

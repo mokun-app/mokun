@@ -62,6 +62,7 @@
     "app-help:generate": "node scripts/app-help/generate-app-help.mjs",
     "design-pack:update-pin": "node scripts/update-design-pack-pin.mjs",
     "ffmpeg:update-pin": "node scripts/update-ffmpeg-pin.mjs",
+    "llama-cpp:update-pin": "node scripts/update-llama-cpp-pin.mjs",
     "lsp:update-pins": "node scripts/update-lsp-pins.mjs",
     "design-pack:stage": "node scripts/stage-design-pack.mjs",
     "test": "vitest run",

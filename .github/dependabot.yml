@@ -11,6 +11,8 @@
 #   merge, or the Security Audit bundle gate reports a stale staging lock.
 # - scripts/bundle-dep-pin.json (Node archive + sha256) and .nvmrc move only
 #   through `node scripts/update-node-pin.mjs`; Dependabot does not read them.
+# - scripts/llama-cpp-pin.json moves through `npm run llama-cpp:update-pin`, once
+#   per monthly round; the Security Audit turns red when that is missed.
 # - Minor and patch updates form one PR per ecosystem; majors are one PR each.
 # - Monthly is one fixed date for ordinary updates. Security updates do not wait for
 #   it, and the Security Audit workflow checks every night.

@@ -19,6 +19,7 @@ on:
       - "apps/tauri-gui/src-tauri/Cargo.toml"
       - "apps/tauri-gui/src-tauri/Cargo.lock"
       - "scripts/bundle-*.json"
+      - "scripts/llama-cpp-pin.json"
       - "scripts/release/check-bundle-freshness.mjs"
       - "scripts/release/advisory-freshness.mjs"
       - ".github/workflows/security-audit.yml"
@@ -32,6 +33,7 @@ on:
       - "apps/tauri-gui/src-tauri/Cargo.toml"
       - "apps/tauri-gui/src-tauri/Cargo.lock"
       - "scripts/bundle-*.json"
+      - "scripts/llama-cpp-pin.json"
       - "scripts/release/check-bundle-freshness.mjs"
       - "scripts/release/advisory-freshness.mjs"
       - ".github/workflows/security-audit.yml"
@@ -58,8 +60,11 @@ jobs:
           node-version-file: .nvmrc
 
       # Audits the shipped tree (scripts/bundle-package-lock.json), fails on
-      # stale accepted advisories and on missed Node security releases.
+      # stale accepted advisories, on missed Node security releases and on a
+      # llama.cpp engine that misses a security fix or the monthly update.
       - name: Bundle freshness gate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/release/check-bundle-freshness.mjs
 
   npm-production:

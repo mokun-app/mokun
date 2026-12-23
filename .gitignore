@@ -113,6 +113,7 @@ packages/swift-gui/Mokun/Resources/runtime/
 packages/swift-gui/Mokun/Resources/cli-dist/
 packages/swift-gui/Mokun/Resources/runtime-dist/
 packages/swift-gui/Mokun/Resources/tools/
+packages/swift-gui/Mokun/Resources/llama-cpp/
 packages/swift-gui/Mokun/Resources/web-preview/
 packages/ios-gui/MokunCompanion/WebAssets/
 

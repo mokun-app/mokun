@@ -261,6 +261,22 @@ function readTextFiles(specs) {
   return texts;
 }
 
+/**
+ * The licence texts an asset declares; `{file#path}` in a spec is a value of a
+ * pin. A declared text that is not there stops the run, because the list would
+ * otherwise lose it without a word.
+ */
+function declaredTexts(asset) {
+  return asset.textFiles.flatMap((declared) => {
+    const spec = declared.replace(/\{([^}]+)\}/g, (_, value) => String(pinValue(value)));
+    const texts = readTextFiles([spec]);
+    if (texts.length === 0) {
+      throw new Error(`third-party-assets: ${asset.name} declares ${spec}, which is not there`);
+    }
+    return texts;
+  });
+}
+
 function assetComponents(assets) {
   return assets.components.map((asset) => {
     const brew = asset.brew ? brewDir(asset.brew) : undefined;
@@ -280,7 +296,7 @@ function assetComponents(assets) {
       pin: asset.pin,
       note: asset.note,
       textShips: asset.textShips,
-      texts: readTextFiles(asset.textFiles)
+      texts: declaredTexts(asset)
     };
   });
 }

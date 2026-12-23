@@ -78,8 +78,8 @@ export function staleTagHint(pin) {
   );
 }
 
-/** Pull one archive member into `outDir` (keeps its relative path); returns its path. */
-export function extractMember(archive, member, outDir) {
+/** Unpack `members` of an archive (all of it when none are named) into `outDir`. */
+export function extractArchive(archive, outDir, members = []) {
   mkdirSync(outDir, { recursive: true });
   if (archive.endsWith(".zip") && process.platform === "linux") {
     // GNU tar cannot read zip; bsdtar (libarchive) or unzip can.
@@ -95,19 +95,24 @@ export function extractMember(archive, member, outDir) {
         // not installed — try the next one
       }
     }
-    if (!tool) throw new Error("staging a Windows ffmpeg on Linux needs bsdtar or unzip");
+    if (!tool) throw new Error("staging a Windows archive on Linux needs bsdtar or unzip");
     execFileSync(
       tool,
       tool === "unzip"
-        ? ["-q", "-o", archive, member, "-d", outDir]
-        : ["-xf", archive, "-C", outDir, member],
+        ? ["-q", "-o", archive, ...members, "-d", outDir]
+        : ["-xf", archive, "-C", outDir, ...members],
       { stdio: "inherit" }
     );
-  } else {
-    // bsdtar (macOS, Windows System32) reads .zip and both tarballs; GNU tar the tarballs.
-    const flags = archive.endsWith(".zip") ? "-xf" : archive.endsWith(".tar.gz") ? "-xzf" : "-xJf";
-    execFileSync(tarExecutable(), [flags, archive, "-C", outDir, member], { stdio: "inherit" });
+    return;
   }
+  // bsdtar (macOS, Windows System32) reads .zip and both tarballs; GNU tar the tarballs.
+  const flags = archive.endsWith(".zip") ? "-xf" : archive.endsWith(".tar.gz") ? "-xzf" : "-xJf";
+  execFileSync(tarExecutable(), [flags, archive, "-C", outDir, ...members], { stdio: "inherit" });
+}
+
+/** Pull one archive member into `outDir` (keeps its relative path); returns its path. */
+export function extractMember(archive, member, outDir) {
+  extractArchive(archive, outDir, [member]);
   const extracted = path.join(outDir, member);
   if (!existsSync(extracted)) throw new Error(`${member} is not in ${path.basename(archive)}`);
   return extracted;

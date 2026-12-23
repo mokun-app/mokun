@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   missedNodeSecurityReleases,
   staleBaselineEntries,
+  staleEnginePin,
   unacceptedAdvisories
 } from "./advisory-freshness.mjs";
 
@@ -105,5 +106,39 @@ describe("unacceptedAdvisories", () => {
     expect(() => unacceptedAdvisories(outage, {})).toThrow(/no report: request to https/);
     expect(() => unacceptedAdvisories({}, {})).toThrow(/no report/);
     expect(unacceptedAdvisories({ vulnerabilities: {} }, {})).toEqual([]);
+  });
+});
+
+describe("staleEnginePin", () => {
+  const pin = { tag: "b200", publishedAt: "2030-03-10T00:00:00Z" };
+  const soon = Date.parse("2030-03-20T00:00:00Z");
+  const advisory = (published_at, patched_versions) => ({
+    ghsa_id: "GHSA-test",
+    summary: "Overflow in the model reader",
+    published_at,
+    vulnerabilities: [{ patched_versions }]
+  });
+
+  it("passes a recent build that has every fix", () => {
+    const fixed = [
+      advisory("2030-03-15T00:00:00Z", ">= b199"),
+      advisory("2030-01-01T00:00:00Z", "")
+    ];
+    expect(staleEnginePin(pin, fixed, soon)).toEqual([]);
+  });
+
+  it("names a fix that came in a later build", () => {
+    expect(staleEnginePin(pin, [advisory("2030-03-01T00:00:00Z", "b201")], soon)).toEqual([
+      "misses the fix for GHSA-test (Overflow in the model reader)"
+    ]);
+  });
+
+  it("flags a newer advisory that names no fixed build", () => {
+    expect(staleEnginePin(pin, [advisory("2030-03-12T00:00:00Z", null)], soon)).toHaveLength(1);
+  });
+
+  it("asks for the monthly update", () => {
+    const later = Date.parse("2030-04-20T00:00:00Z");
+    expect(staleEnginePin(pin, [], later)).toEqual(["is 41 days old"]);
   });
 });

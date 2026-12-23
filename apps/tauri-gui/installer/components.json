@@ -21,6 +21,7 @@
     { "id": "models", "prefixes": ["runtime/models"] },
     { "id": "python", "prefixes": ["python"] },
     { "id": "ffmpeg", "prefixes": ["ffmpeg"] },
+    { "id": "llama-cpp", "prefixes": ["llama-cpp"] },
     { "id": "tools", "prefixes": ["tools"] },
     { "id": "chromium", "prefixes": ["ms-playwright"] }
   ]

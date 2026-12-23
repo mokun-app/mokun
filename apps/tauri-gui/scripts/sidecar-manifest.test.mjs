@@ -99,6 +99,8 @@ const whisper = {
   model: { path: "runtime/models/whisper/ggml-base-q5_1.bin", sha256: "c".repeat(64) }
 };
 
+const llamaCpp = { path: "llama-cpp/llama-server", sha256: "f".repeat(64), tag: "b13656" };
+
 describe("bundled ffmpeg in the manifest", () => {
   const ffmpeg = {
     path: "ffmpeg/ffmpeg",
@@ -119,7 +121,7 @@ describe("bundled ffmpeg in the manifest", () => {
     expect(missing({ ...linux, release: false })).toBe(false);
     expect(
       verifySidecarManifest(
-        buildSidecarManifest({ ...linux, release: true, ffmpeg, whisper, chromium })
+        buildSidecarManifest({ ...linux, release: true, ffmpeg, whisper, chromium, llamaCpp })
       )
     ).toEqual([]);
   });
@@ -204,6 +206,23 @@ describe("bundled Chromium in the manifest", () => {
   });
 });
 
+describe("bundled llama.cpp in the manifest", () => {
+  const problems = (input) =>
+    verifySidecarManifest(buildSidecarManifest({ ...base, chromium, ...input }));
+
+  it("requires the engine in every release and nowhere else", () => {
+    expect(problems({ release: true })).toEqual([expect.stringContaining("staged no llama.cpp")]);
+    expect(problems({ release: true, llamaCpp })).toEqual([]);
+    expect(problems({ release: false })).toEqual([]);
+  });
+
+  it("rejects an incomplete record", () => {
+    expect(problems({ llamaCpp: { ...llamaCpp, sha256: "short" } })).toEqual([
+      "llamaCpp must record { path, sha256, tag }"
+    ]);
+  });
+});
+
 describe("recordedSidecarFileProblems", () => {
   const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
@@ -212,6 +231,7 @@ describe("recordedSidecarFileProblems", () => {
     const files = {
       "ffmpeg/ffmpeg": "ffmpeg-bytes",
       "tools/bin/whisper-cli": "whisper-bytes",
+      [llamaCpp.path]: "engine-bytes",
       "runtime/models/whisper/ggml-base-q5_1.bin": "model-bytes",
       [chromium.executables.chromium.path]: "chrome-bytes",
       [chromium.executables["chromium-headless-shell"].path]: "shell-bytes"
@@ -231,6 +251,7 @@ describe("recordedSidecarFileProblems", () => {
         version: "v1.9.4",
         model: { path: "runtime/models/whisper/ggml-base-q5_1.bin", sha256: sha("model-bytes") }
       },
+      llamaCpp: { ...llamaCpp, sha256: sha("engine-bytes") },
       chromium: {
         ...chromium,
         executables: {

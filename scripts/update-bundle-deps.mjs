@@ -228,7 +228,7 @@ function main() {
     run("node", [
       "scripts/release/check-bundle-freshness.mjs",
       "--skip-audit",
-      "--skip-node-freshness"
+      "--skip-release-freshness"
     ]);
     console.log(`wrote ${BUNDLE_PATHS.bundleLock} + ${BUNDLE_PATHS.pin} — commit both.`);
     return;

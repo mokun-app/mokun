@@ -6,6 +6,7 @@
       "resources/runtime": "runtime",
       "resources/python": "python",
       "resources/ffmpeg": "ffmpeg",
+      "resources/llama-cpp": "llama-cpp",
       "resources/tools": "tools",
       "resources/ms-playwright": "ms-playwright",
       "icons/tray/hicolor": "tray-icons/hicolor"
@@ -19,11 +20,13 @@
     ],
     "linux": {
       "deb": {
-        "depends": ["bubblewrap", "libsecret-tools"],
+        "depends": ["bubblewrap", "libsecret-tools", "libgomp1", "libssl3 | libssl3t64"],
         "recommends": [
           "gstreamer1.0-plugins-base",
           "gstreamer1.0-plugins-good",
-          "gstreamer1.0-pipewire"
+          "gstreamer1.0-pipewire",
+          "libvulkan1",
+          "mesa-vulkan-drivers"
         ],
         "compression": {
           "type": "zstd",
@@ -31,8 +34,19 @@
         }
       },
       "rpm": {
-        "depends": ["bubblewrap", "/usr/bin/secret-tool"],
-        "recommends": ["gstreamer1-plugins-base", "gstreamer1-plugins-good", "pipewire-gstreamer"],
+        "depends": [
+          "bubblewrap",
+          "/usr/bin/secret-tool",
+          "libgomp.so.1()(64bit)",
+          "libssl.so.3()(64bit)"
+        ],
+        "recommends": [
+          "gstreamer1-plugins-base",
+          "gstreamer1-plugins-good",
+          "pipewire-gstreamer",
+          "libvulkan.so.1()(64bit)",
+          "mesa-vulkan-drivers"
+        ],
         "compression": {
           "type": "zstd",
           "level": 12

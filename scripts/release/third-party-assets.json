@@ -39,6 +39,27 @@
       "textFiles": []
     },
     {
+      "name": "llama.cpp (llama-server, llama-fit-params)",
+      "versionFrom": "llama-cpp-pin.json#tag",
+      "pin": "llama-cpp-pin.json",
+      "license": "MIT",
+      "type": "application",
+      "ships": ["mac", "tauri"],
+      "source": "https://github.com/ggml-org/llama.cpp",
+      "textFiles": ["res:llama-cpp/LICENSE"],
+      "note": "Unmodified release build, run as a separate process. LICENSE and NOTICE.txt are staged beside it (scripts/stage-llama-cpp.mjs); the Windows build also carries LLVM's OpenMP runtime (Apache-2.0 WITH LLVM-exception, LICENSE-LLVM-OpenMP)."
+    },
+    {
+      "name": "Microsoft Visual C++ runtime (msvcp140, vcruntime140)",
+      "version": "from the build host's Visual Studio",
+      "license": "LicenseRef-Microsoft-Visual-Studio-Distributable-Code",
+      "type": "library",
+      "ships": ["tauri"],
+      "source": "https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files",
+      "textFiles": [],
+      "note": "Windows only: the unmodified redistributable libraries, placed beside each binary that imports them (scripts/stage-vc-runtime.mjs)."
+    },
+    {
       "name": "Node.js",
       "versionFrom": "bundle-dep-pin.json#node.version",
       "pin": "bundle-dep-pin.json",
@@ -79,7 +100,7 @@
       "ships": ["mac", "tauri"],
       "source": "https://www.chromium.org",
       "textFiles": [
-        "res:ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/LICENSE.headless_shell"
+        "res:ms-playwright/chromium_headless_shell-{chromium-pin.json#revision}/chrome-headless-shell-mac-arm64/LICENSE.headless_shell"
       ],
       "note": "Chromium embeds many third-party components under their own licences (Chrome's own credits page lists them); that list is not reproduced here."
     },

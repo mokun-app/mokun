@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Release gate: bundle dependency freshness, pin drift, tier completeness, CVE audit.
+ * Release gate: bundle dependency freshness, pin drift, tier completeness, CVE
+ * audit, and the age and security fixes of the bundled Node and llama.cpp.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
@@ -22,9 +23,11 @@ import {
 } from "../lib/bundle-dep-registry.mjs";
 import {
   fetchNodeReleases,
+  fetchSecurityAdvisories,
   missedNodeSecurityReleases,
   npmLatestIsAffected,
-  staleBaselineEntries
+  staleBaselineEntries,
+  staleEnginePin
 } from "./advisory-freshness.mjs";
 
 const root = repoRoot(import.meta.url);
@@ -33,7 +36,7 @@ function parseArgs(argv) {
   const options = {
     auditFixture: null,
     skipAudit: false,
-    skipNodeFreshness: false
+    skipReleaseFreshness: false
   };
   for (let i = 2; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -41,8 +44,8 @@ function parseArgs(argv) {
       options.auditFixture = argv[++i] ?? null;
     } else if (arg === "--skip-audit") {
       options.skipAudit = true;
-    } else if (arg === "--skip-node-freshness") {
-      options.skipNodeFreshness = true;
+    } else if (arg === "--skip-release-freshness") {
+      options.skipReleaseFreshness = true;
     }
   }
   return options;
@@ -279,6 +282,19 @@ function checkNodeFreshness(pin) {
   return advisories;
 }
 
+/** @returns {Promise<string[]>} */
+async function checkEngineFreshness() {
+  const pin = readJson(root, "scripts/llama-cpp-pin.json");
+  try {
+    return staleEnginePin(pin, await fetchSecurityAdvisories(pin.repo), Date.now()).map(
+      (reason) =>
+        `bundled llama.cpp ${pin.tag} ${reason} — run: npm run llama-cpp:update-pin (a fix from the last days needs its tag: -- <tag>)`
+    );
+  } catch (err) {
+    return [`llama.cpp check failed: ${err instanceof Error ? err.message : String(err)}`];
+  }
+}
+
 async function main() {
   const options = parseArgs(process.argv);
   /** @type {string[]} */
@@ -314,7 +330,7 @@ async function main() {
   if (pin) {
     const stagingVersions = readStagingVersions(root);
     errors.push(...comparePinDrift(pin, stagingVersions));
-    if (!options.skipNodeFreshness) {
+    if (!options.skipReleaseFreshness) {
       warnings.push(...checkNodeFreshness(pin));
       try {
         const missed = missedNodeSecurityReleases(pin.node.version, await fetchNodeReleases());
@@ -330,6 +346,8 @@ async function main() {
       }
     }
   }
+
+  if (!options.skipReleaseFreshness) errors.push(...(await checkEngineFreshness()));
 
   if (!options.skipAudit) {
     const runtimePkg = readJson(root, BUNDLE_PATHS.runtimePkg);

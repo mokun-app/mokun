@@ -26,7 +26,10 @@
  * AVFoundation) and whisper.cpp for transcription (`scripts/stage-whisper.mjs`
  * → `tools/bin/whisper-cli` + `runtime/models/whisper/`). Every target gets the
  * pinned Playwright Chromium (`scripts/stage-chromium.mjs` → `ms-playwright/`)
- * so exports and the browser pane work offline from the first launch. Release staging is
+ * so exports and the browser pane work offline from the first launch, and the pinned
+ * llama.cpp engine for local models (`scripts/stage-llama-cpp.mjs` → `llama-cpp/`).
+ * On Windows every binary that needs it gets the C++ runtime beside it
+ * (`scripts/stage-vc-runtime.mjs`). Release staging is
  * strict: a missing or unverified asset fails. Every staged folder is one of
  * `SIDECAR_RESOURCE_DIRS`, mapped by `src-tauri/tauri.release.conf.json`.
  */
@@ -54,9 +57,11 @@ import { recordStartupFiles } from "../../../scripts/record-startup-files.mjs";
 import { stageDesignPack } from "../../../scripts/stage-design-pack.mjs";
 import { stageChromium } from "../../../scripts/stage-chromium.mjs";
 import { stageFfmpeg } from "../../../scripts/stage-ffmpeg.mjs";
+import { stageAndCheckLlamaCpp } from "../../../scripts/stage-llama-cpp.mjs";
 import { stageModelAssets } from "../../../scripts/stage-model-assets.mjs";
 import { stageNode } from "../../../scripts/stage-node.mjs";
 import { stagePythonRuntime } from "../../../scripts/stage-python-runtime.mjs";
+import { findVcRedist, stageVcRuntime } from "../../../scripts/stage-vc-runtime.mjs";
 import { stageWhisper } from "../../../scripts/stage-whisper.mjs";
 import { stageSearchTools } from "../../../scripts/stage-search-tools.mjs";
 import { stageSpeechModels } from "../../../scripts/stage-speech-models.mjs";
@@ -68,6 +73,7 @@ const RESOURCES_DIR = path.join(APP_DIR, "src-tauri", "resources");
 const STAGE_DIR = path.join(RESOURCES_DIR, SIDECAR_RESOURCE_DIRS.runtime);
 const PYTHON_DIR = path.join(RESOURCES_DIR, SIDECAR_RESOURCE_DIRS.python);
 const FFMPEG_DIR = path.join(RESOURCES_DIR, SIDECAR_RESOURCE_DIRS.ffmpeg);
+const LLAMA_CPP_DIR = path.join(RESOURCES_DIR, SIDECAR_RESOURCE_DIRS.llamaCpp);
 const TOOLS_BIN_DIR = path.join(RESOURCES_DIR, SIDECAR_RESOURCE_DIRS.tools, "bin");
 const BROWSERS_DIR = path.join(RESOURCES_DIR, SIDECAR_RESOURCE_DIRS.msPlaywright);
 
@@ -155,6 +161,7 @@ function resourcePath(file) {
 let ffmpeg = null;
 let whisper = null;
 let chromium = null;
+let llamaCpp = null;
 if (stageAssets) {
   try {
     stageModelAssets({ root: REPO_ROOT, runtimeDest: STAGE_DIR, strict: release });
@@ -192,6 +199,15 @@ if (stageAssets) {
         tag: staged.tag
       };
     }
+    const engine = await stageAndCheckLlamaCpp({
+      root: REPO_ROOT,
+      dest: LLAMA_CPP_DIR,
+      target,
+      strict: release
+    });
+    if (engine.staged) {
+      llamaCpp = { path: resourcePath(engine.binary), sha256: engine.sha256, tag: engine.tag };
+    }
     const browsers = await stageChromium({
       root: REPO_ROOT,
       dest: BROWSERS_DIR,
@@ -221,6 +237,21 @@ if (stageAssets) {
     fail(error instanceof Error ? error.message : String(error));
   }
 }
+if (target.endsWith("-pc-windows-msvc") && install) {
+  const { copied, missing } = stageVcRuntime({
+    // CPython brings its own copy beside python.exe and loads extensions with it.
+    folders: Object.values(SIDECAR_RESOURCE_DIRS)
+      .filter((name) => name !== SIDECAR_RESOURCE_DIRS.python)
+      .map((name) => path.join(RESOURCES_DIR, name)),
+    redist: findVcRedist()
+  });
+  console.error(`[sidecar] C++ runtime: ${copied.length} libraries placed`);
+  if (missing.length > 0) {
+    const message = `C++ runtime not found in Visual Studio: ${missing.join("; ")}`;
+    if (release) fail(message);
+    console.error(`[sidecar] WARNING: ${message}`);
+  }
+}
 const manifest = buildSidecarManifest({
   appVersion: appPkg.version,
   backendPackageVersion: runtimePkg.version,
@@ -232,7 +263,8 @@ const manifest = buildSidecarManifest({
   release,
   ffmpeg,
   whisper,
-  chromium
+  chromium,
+  llamaCpp
 });
 
 const problems = verifySidecarManifest(manifest, { protocolVersion: 1, target });

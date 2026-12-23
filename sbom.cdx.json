@@ -450,6 +450,48 @@
       ]
     },
     {
+      "type": "application",
+      "bom-ref": "mokun:asset/llama.cpp (llama-server, llama-fit-params)@b13656",
+      "name": "llama.cpp (llama-server, llama-fit-params)",
+      "version": "b13656",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/ggml-org/llama.cpp"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "asset"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "mac,tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        },
+        {
+          "name": "mokun:pin",
+          "value": "llama-cpp-pin.json"
+        },
+        {
+          "name": "mokun:note",
+          "value": "Unmodified release build, run as a separate process. LICENSE and NOTICE.txt are staged beside it (scripts/stage-llama-cpp.mjs); the Windows build also carries LLVM's OpenMP runtime (Apache-2.0 WITH LLVM-exception, LICENSE-LLVM-OpenMP)."
+        }
+      ]
+    },
+    {
       "type": "library",
       "bom-ref": "mokun:asset/Mermaid (mermaid.min.js, with its bundled dependencies)@12.2.0",
       "name": "Mermaid (mermaid.min.js, with its bundled dependencies)",
@@ -484,6 +526,44 @@
         {
           "name": "mokun:note",
           "value": "The minified file embeds its own npm dependencies (d3, dagre, cytoscape, ...); they are covered by the Tauri client's npm list of the same packages, not separately for the Mac file."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "mokun:asset/Microsoft Visual C++ runtime (msvcp140, vcruntime140)@from the build host's Visual Studio",
+      "name": "Microsoft Visual C++ runtime (msvcp140, vcruntime140)",
+      "version": "from the build host's Visual Studio",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "LicenseRef-Microsoft-Visual-Studio-Distributable-Code"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "asset"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "missing"
+        },
+        {
+          "name": "mokun:note",
+          "value": "Windows only: the unmodified redistributable libraries, placed beside each binary that imports them (scripts/stage-vc-runtime.mjs)."
         }
       ]
     },
@@ -21817,7 +21897,7 @@
         },
         {
           "name": "mokun:license-text",
-          "value": "missing"
+          "value": "included"
         }
       ]
     },
@@ -21846,7 +21926,7 @@
         },
         {
           "name": "mokun:license-text",
-          "value": "missing"
+          "value": "included"
         }
       ]
     },
@@ -21875,7 +21955,7 @@
         },
         {
           "name": "mokun:license-text",
-          "value": "missing"
+          "value": "included"
         }
       ]
     },
@@ -21904,7 +21984,7 @@
         },
         {
           "name": "mokun:license-text",
-          "value": "missing"
+          "value": "included"
         }
       ]
     },

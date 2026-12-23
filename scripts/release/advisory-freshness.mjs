@@ -1,8 +1,8 @@
 /**
  * Checks that keep the bundle's accepted-advisory baseline and bundled Node
  * honest over time: an accepted advisory stays accepted only while upstream
- * has no fix, and the pinned Node must carry every security release of its
- * major line.
+ * has no fix, the pinned Node must carry every security release of its major
+ * line, and the pinned llama.cpp engine every published security fix.
  */
 import { execFileSync } from "node:child_process";
 
@@ -121,5 +121,50 @@ export function missedNodeSecurityReleases(pinnedVersion, releases) {
 export async function fetchNodeReleases() {
   const response = await fetch("https://nodejs.org/dist/index.json");
   if (!response.ok) throw new Error(`nodejs.org release index: HTTP ${response.status}`);
+  return response.json();
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** The monthly dependency round plus its cooldown (`.github/dependabot.yml`). */
+const ENGINE_PIN_MAX_AGE_DAYS = 35;
+
+/**
+ * Why the pinned llama.cpp build must move: a security fix in a later build,
+ * an advisory newer than the build that names no fixed build (its text is
+ * free-form), or simply its age — upstream has no stable line to wait for.
+ *
+ * @param {{ tag: string, publishedAt: string }} pin scripts/llama-cpp-pin.json
+ * @param {{ ghsa_id: string, summary: string, published_at: string,
+ *   vulnerabilities?: { patched_versions?: string | null }[] }[]} advisories
+ * @param {number} now
+ * @returns {string[]}
+ */
+export function staleEnginePin(pin, advisories, now) {
+  const pinnedBuild = Number(pin.tag.slice(1));
+  const pinnedAt = Date.parse(pin.publishedAt);
+  const reasons = [];
+  for (const advisory of advisories) {
+    const fixedBuilds = (advisory.vulnerabilities ?? []).flatMap((entry) =>
+      [...(entry.patched_versions ?? "").matchAll(/\bb(\d+)\b/g)].map((match) => Number(match[1]))
+    );
+    const missesFix =
+      fixedBuilds.length > 0
+        ? Math.max(...fixedBuilds) > pinnedBuild
+        : Date.parse(advisory.published_at) > pinnedAt;
+    if (missesFix) reasons.push(`misses the fix for ${advisory.ghsa_id} (${advisory.summary})`);
+  }
+  const age = Math.floor((now - pinnedAt) / DAY_MS);
+  if (age > ENGINE_PIN_MAX_AGE_DAYS) reasons.push(`is ${age} days old`);
+  return reasons;
+}
+
+/** @param {string} repo `owner/name` */
+export async function fetchSecurityAdvisories(repo) {
+  const token = process.env.GITHUB_TOKEN;
+  const response = await fetch(
+    `https://api.github.com/repos/${repo}/security-advisories?state=published&per_page=100`,
+    { headers: token ? { authorization: `Bearer ${token}` } : {} }
+  );
+  if (!response.ok) throw new Error(`${repo} security advisories: HTTP ${response.status}`);
   return response.json();
 }
