@@ -11,6 +11,9 @@ import app.mokun.kit.outbox.OutboxQueue
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -107,25 +110,28 @@ class OutboxStore(
     }
 
     /**
-     * Sends [surface]'s waiting messages in order. It stops at the first one the computer cannot take
-     * (unreachable: it stays; refused: it stays with its reason), so the order is never broken. Two triggers
-     * at once (the socket up, the app in front) never send twice. Returns how many went.
+     * Sends [surface]'s waiting messages, each chat's in order. One the computer refuses is set aside: it stays
+     * with its reason, its chat's later messages wait behind it, and the other chats go on. One that gets no
+     * answer ends the pass, since no other would get through either. Two triggers at once (the socket up, the
+     * app in front) never send twice. Returns how many went.
      */
     suspend fun flush(surface: String, sender: OutboxSender): Int {
         val mutex = synchronized(lock) { flushing.getOrPut(surface) { Mutex() } }
         if (!mutex.tryLock()) return 0
         try {
             var sent = 0
+            val held = HashSet<String>()
             while (true) {
-                val next = _queue.value.pending(surface).firstOrNull() ?: return sent
+                val next = _queue.value.pending(surface).firstOrNull { it.sessionId !in held } ?: return sent
                 when (val result = sender.send(next)) {
                     SendResult.Sent -> {
                         withdraw(next.id)
                         sent++
                     }
                     is SendResult.Rejected -> {
-                        if (result.isRefusal()) _refusals.value += next.id to Refusal(result.reason, result.code)
-                        return sent
+                        if (!result.isRefusal()) return sent
+                        _refusals.value += next.id to Refusal(result.reason, result.code)
+                        held += next.sessionId
                     }
                 }
             }
@@ -133,6 +139,32 @@ class OutboxStore(
             mutex.unlock()
         }
     }
+
+    /**
+     * Flushes [surface] again, after a growing pause, for as long as [connected] holds and a message could go:
+     * a send that got no answer over a standing connection has no reconnect coming to take it along.
+     */
+    suspend fun sendWhileConnected(
+        surface: String,
+        connected: Flow<Boolean>,
+        sender: OutboxSender,
+        firstPauseMs: Long = FIRST_RETRY_MS,
+        lastPauseMs: Long = LAST_RETRY_MS,
+    ) {
+        combine(connected, _queue, _refusals) { up, queue, refused -> up && queue.pending(surface).couldGo(refused) }
+            .distinctUntilChanged()
+            .collectLatest { waiting ->
+                var pause = firstPauseMs
+                while (waiting) {
+                    delay(pause)
+                    flush(surface, sender)
+                    pause = minOf(pause * 2, lastPauseMs)
+                }
+            }
+    }
+
+    /** A chat whose oldest message was refused sends nothing until that one is edited or withdrawn. */
+    private fun List<OutboxItem>.couldGo(refused: Map<String, Refusal>): Boolean = distinctBy { it.sessionId }.any { it.id !in refused }
 
     /** Waits until every change so far is on disk. */
     suspend fun settle() {
@@ -149,6 +181,14 @@ class OutboxStore(
                 files.write(OfflinePaths.OUTBOX, text.toByteArray())
             }
         }
+    }
+
+    private companion object {
+        /** A computer that was busy for a moment has mostly caught up by then. @provenance design */
+        const val FIRST_RETRY_MS = 5_000L
+
+        /** A message still waiting is tried about once a minute. @provenance design */
+        const val LAST_RETRY_MS = 60_000L
     }
 
     /** The computer said no, rather than not answering; an unreadable or pin-refused answer may still be a send that arrived. */

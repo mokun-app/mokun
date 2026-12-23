@@ -1,6 +1,7 @@
 package app.mokun.companion.outbox
 
 import app.mokun.client.api.CompanionActions
+import app.mokun.client.api.SendResult
 import app.mokun.client.net.ClientHeaders
 import app.mokun.client.net.DeviceToken
 import app.mokun.client.net.PinnedHttp
@@ -26,6 +27,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonPrimitive
@@ -132,6 +136,56 @@ class OutboxStoreTest {
         gateway.onAction("sendMessage") { GatewayReply.Ok(buildJsonObject { put("success", true) }) }
         assertEquals(2, store.flushOver(OutboxQueue.CHAT, actions))
         assertEquals("m2 shorter", (sent().last { (it.params["clientMessageId"] as JsonPrimitive).content == "id-2" }.params["text"] as JsonPrimitive).content)
+    }
+
+    @Test
+    fun `a refused message holds only its own chat, and the other chats' messages go`() = blocking {
+        val store = store()
+        store.enqueue("gone", "chat-deleted", OutboxQueue.CHAT, "id-1")
+        store.enqueue("behind it", "chat-deleted", OutboxQueue.CHAT, "id-2")
+        store.enqueue("elsewhere", "chat-2", OutboxQueue.CHAT, "id-3")
+        up = true
+        gateway.onAction("sendMessage") { call ->
+            if (call.sessionId == "chat-deleted") GatewayReply.Error(404, message = "No such chat")
+            else GatewayReply.Ok(buildJsonObject { put("success", true) })
+        }
+        assertEquals(1, store.flushOver(OutboxQueue.CHAT, actions))
+        assertEquals(listOf("id-1", "id-2"), store.queue.value.items.map { it.id })
+        assertEquals("No such chat", store.refusals.value["id-1"]?.reason)
+        assertEquals(listOf("id-1", "id-3"), sent().map { (it.params["clientMessageId"] as JsonPrimitive).content })
+    }
+
+    @Test
+    fun `a message that got no answer is tried again while the connection stands`() = blocking {
+        val store = store()
+        val tried = java.util.concurrent.atomic.AtomicInteger()
+        val sender = OutboxSender {
+            if (tried.incrementAndGet() < 3) SendResult.Rejected(SendResult.UNREACHABLE_CODE, null) else SendResult.Sent
+        }
+        val connected = MutableStateFlow(false)
+        val retrying = launch { store.sendWhileConnected(OutboxQueue.CHAT, connected, sender, firstPauseMs = 5, lastPauseMs = 20) }
+        store.enqueue("one", "chat-1", OutboxQueue.CHAT, "id-1")
+        delay(100)
+        assertEquals(0, tried.get())
+        connected.value = true
+        while (store.queue.value.items.isNotEmpty()) delay(5)
+        assertEquals(3, tried.get())
+        retrying.cancel()
+    }
+
+    @Test
+    fun `a refused message is not sent over and over`() = blocking {
+        val store = store()
+        val tried = java.util.concurrent.atomic.AtomicInteger()
+        val sender = OutboxSender {
+            tried.incrementAndGet()
+            SendResult.Rejected(null, "Context is full")
+        }
+        store.enqueue("one", "chat-1", OutboxQueue.CHAT, "id-1")
+        val retrying = launch { store.sendWhileConnected(OutboxQueue.CHAT, MutableStateFlow(true), sender, firstPauseMs = 5, lastPauseMs = 20) }
+        delay(200)
+        assertEquals(1, tried.get())
+        retrying.cancel()
     }
 
     @Test
