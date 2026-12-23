@@ -35,8 +35,12 @@ private final class FakeShell: InspectorShellTaskRunning {
     private var writeGates: [CheckedContinuation<Void, Never>] = []
     var resizes: [(String, Int, Int)] = []
     var kills: [String] = []
+    /// The runtime a new shell is pinned to; nil: this fake itself.
+    var currentRuntime: FakeShell?
 
     struct Unavailable: Error {}
+
+    func pinnedToCurrentRuntime() -> InspectorShellTaskRunning { currentRuntime ?? self }
 
     func startInspectorShellTask(cols: Int, rows: Int) async throws -> InspectorShellTaskStart {
         starts.append((cols, rows))
@@ -325,20 +329,47 @@ final class TerminalSessionTests: XCTestCase {
         XCTAssertGreaterThan(IpcActionLane.terminalConfiguration().timeoutIntervalForRequest, waitSeconds)
     }
 
-    func testAShellOfAnotherRuntimeIsNeitherReadNorKilledThere() async {
-        let shell = FakeShell()
+    func testAShellStaysWithItsRuntimeWhenTheClientMovesOn() async {
+        let client = FakeShell()
+        let first = FakeShell()
+        let second = FakeShell()
+        second.startResult = InspectorShellTaskStart(success: true, taskId: "t2", error: nil)
+        client.currentRuntime = first
         var runtime = "http://127.0.0.1:1111"
-        let session = TerminalSession(shell: shell, runtimeIdentity: { runtime })
+        let session = TerminalSession(shell: client, runtimeIdentity: { runtime })
+        first.reads = [FakeShell.running("one\r\n")]
         let screen = FakeScreen()
         session.attach(screen: screen)
         session.configure(workspaceRoot: "/tmp/project-a")
-        await waitUntil { shell.readOffsets.count == 1 }
 
+        client.currentRuntime = second
         runtime = "http://127.0.0.1:2222"
-        session.restart()
-        await waitUntil { shell.starts.count == 2 }
+        await waitUntil { first.readOffsets.count == 2 }
+        XCTAssertEqual(session.phase, .running, "its runtime is still there")
+        XCTAssertTrue(second.readOffsets.isEmpty)
 
-        XCTAssertTrue(shell.kills.isEmpty, "the new runtime does not know the old task")
+        session.restart()
+        await waitUntil { first.kills == ["t1"] && second.starts.count == 1 }
+
+        XCTAssertTrue(second.kills.isEmpty, "the new runtime does not know the old task")
+        session.stop()
+        await waitUntil { second.kills == ["t2"] }
+    }
+
+    func testTheShellLaneKeepsTheAddressItWasPinnedTo() throws {
+        let api = MokunAPIService.shared
+        let previous = (api.baseURL, api.authToken)
+        defer { (api.baseURL, api.authToken) = previous }
+        api.baseURL = "http://127.0.0.1:1111"
+        api.authToken = "test-token-a"
+
+        let lane = try XCTUnwrap(api.pinnedToCurrentRuntime() as? PinnedShellRuntime)
+        api.baseURL = "http://127.0.0.1:2222"
+        api.authToken = "test-token-b"
+
+        let request = try XCTUnwrap(lane.request("killInspectorShellTask", params: ["taskId": "t1"]))
+        XCTAssertEqual(request.url?.absoluteString, "http://127.0.0.1:1111/api/action")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Mokun-Token"), "test-token-a")
     }
 
     func testASessionThatIsDroppedIsReleased() async {

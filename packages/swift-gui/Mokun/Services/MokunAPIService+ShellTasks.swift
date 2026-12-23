@@ -40,6 +40,64 @@ protocol InspectorShellTaskRunning: AnyObject {
     func killInspectorShellTask(_ taskId: String) async throws -> Bool
     func resizeInspectorShellTask(_ taskId: String, cols: Int, rows: Int) async throws -> Bool
     func listInspectorShellTasks() async throws -> [InspectorShellTaskItem]
+    /// The same lane held to the runtime it reaches now: a shell lives on the runtime that started it,
+    /// wherever the app's client points later.
+    func pinnedToCurrentRuntime() -> InspectorShellTaskRunning
+}
+
+extension InspectorShellTaskRunning {
+    func pinnedToCurrentRuntime() -> InspectorShellTaskRunning { self }
+}
+
+/// A shell lane that reaches the runtime through `/api/action`; the calls themselves are written once.
+@MainActor
+protocol InspectorShellActionSending: InspectorShellTaskRunning {
+    /// The `result` of one action; an IPC error throws.
+    func shellAction(_ method: String, params: [String: Any]) async throws -> Any?
+}
+
+/// One runtime's shell lane, by the address it had when the shell started.
+@MainActor
+final class PinnedShellRuntime: InspectorShellActionSending {
+    let port: Int
+    private let token: String
+    private let session: URLSession
+
+    init(port: Int, token: String, session: URLSession) {
+        self.port = port
+        self.token = token
+        self.session = session
+    }
+
+    func request(_ method: String, params: [String: Any]) -> URLRequest? {
+        AgentStatusProbe.request(
+            port: port, token: token, method: method, params: params, sessionId: nil,
+            timeout: IpcActionLane.terminalConfiguration().timeoutIntervalForRequest
+        )
+    }
+
+    func shellAction(_ method: String, params: [String: Any]) async throws -> Any? {
+        guard let request = request(method, params: params) else { throw APIError.invalidURL }
+        let (data, response) = try await session.data(for: request)
+        if let http = response as? HTTPURLResponse,
+           let failure = APIError.fromHTTP(status: http.statusCode, body: data) {
+            throw failure
+        }
+        let decoded = try JSONDecoder().decode(IpcResponse.self, from: data)
+        if let error = decoded.error { throw APIError.serverError(error.message) }
+        return decoded.result?.value
+    }
+}
+
+extension MokunAPIService: InspectorShellActionSending {
+    func shellAction(_ method: String, params: [String: Any]) async throws -> Any? {
+        try await performActionRaw(method: method, params: params)
+    }
+
+    func pinnedToCurrentRuntime() -> InspectorShellTaskRunning {
+        guard let port = URL(string: baseURL)?.port else { return self }
+        return PinnedShellRuntime(port: port, token: authToken, session: terminalSession)
+    }
 }
 
 /// One background shell task the workspace manager still holds (running +
@@ -74,10 +132,10 @@ struct InspectorShellTaskItem: Equatable, Identifiable, Sendable {
     }
 }
 
-extension MokunAPIService: InspectorShellTaskRunning {
+extension InspectorShellActionSending {
     func startInspectorShellTask(cols: Int, rows: Int) async throws -> InspectorShellTaskStart {
-        guard let result = try await performActionRaw(
-            method: "startInspectorShellTask",
+        guard let result = try await shellAction(
+            "startInspectorShellTask",
             params: ["cols": cols, "rows": rows]
         ) as? [String: Any] else {
             throw APIError.decodingError
@@ -90,8 +148,8 @@ extension MokunAPIService: InspectorShellTaskRunning {
     }
 
     func readInspectorShellTask(_ taskId: String, offset: Int, waitMs: Int) async throws -> InspectorShellTaskRead {
-        guard let result = try await performActionRaw(
-            method: "readInspectorShellTask",
+        guard let result = try await shellAction(
+            "readInspectorShellTask",
             params: ["taskId": taskId, "offset": offset, "waitMs": waitMs]
         ) as? [String: Any] else {
             throw APIError.decodingError
@@ -108,26 +166,26 @@ extension MokunAPIService: InspectorShellTaskRunning {
     }
 
     func writeInspectorShellTask(_ taskId: String, input: String) async throws -> Bool {
-        try await performActionResult(
-            method: "writeInspectorShellTask",
-            params: ["taskId": taskId, "input": input]
-        )
+        try await shellResult("writeInspectorShellTask", params: ["taskId": taskId, "input": input])
     }
 
     func resizeInspectorShellTask(_ taskId: String, cols: Int, rows: Int) async throws -> Bool {
-        try await performActionResult(
-            method: "resizeInspectorShellTask",
-            params: ["taskId": taskId, "cols": cols, "rows": rows]
-        )
+        try await shellResult("resizeInspectorShellTask", params: ["taskId": taskId, "cols": cols, "rows": rows])
     }
 
     func killInspectorShellTask(_ taskId: String) async throws -> Bool {
-        try await performActionResult(method: "killInspectorShellTask", params: ["taskId": taskId])
+        try await shellResult("killInspectorShellTask", params: ["taskId": taskId])
+    }
+
+    /// The `success` of an action; a malformed answer is not a success.
+    private func shellResult(_ method: String, params: [String: Any]) async throws -> Bool {
+        let result = try await shellAction(method, params: params) as? [String: Any]
+        return result?["success"] as? Bool ?? false
     }
 
     func listInspectorShellTasks() async throws -> [InspectorShellTaskItem] {
-        guard let result = try await performActionRaw(
-            method: "listInspectorShellTasks",
+        guard let result = try await shellAction(
+            "listInspectorShellTasks",
             params: [:]
         ) as? [String: Any] else {
             throw APIError.decodingError

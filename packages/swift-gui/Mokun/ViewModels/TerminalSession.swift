@@ -67,6 +67,8 @@ final class TerminalSession {
     /// Names the runtime the shell client talks to now; a shell belongs to the one it started on.
     private let runtimeIdentity: () -> String
     private var shellRuntime: String?
+    /// The lane held to the runtime of the current shell: every call for that shell goes there.
+    private var lane: InspectorShellTaskRunning?
 
     /// Resolved inside the initializer, not as a default argument: a default is
     /// evaluated in a nonisolated context, so `.shared` (main-actor isolated)
@@ -79,9 +81,8 @@ final class TerminalSession {
     /// A dropped tab ends its shell; the read loop holds no strong reference, so nothing keeps the session alive.
     isolated deinit {
         readTask?.cancel()
-        guard let taskId = activeTaskId, shellRuntime == runtimeIdentity() else { return }
-        let shell = shell
-        Task { _ = try? await shell.killInspectorShellTask(taskId) }
+        guard let taskId = activeTaskId, let lane else { return }
+        Task { _ = try? await lane.killInspectorShellTask(taskId) }
     }
 
     func attach(screen: TerminalScreen) {
@@ -124,20 +125,25 @@ final class TerminalSession {
         let mine = generation
         phase = .starting
         let size = pendingSize ?? screen?.size ?? (Self.columns, Self.rows)
-        Task { await begin(generation: mine, size: size) }
+        // Pinned here, not after the answer: the app may point elsewhere by then.
+        let lane = shell.pinnedToCurrentRuntime()
+        let runtime = runtimeIdentity()
+        Task { await begin(generation: mine, size: size, lane: lane, runtime: runtime) }
     }
 
-    private func begin(generation mine: Int, size: (cols: Int, rows: Int)) async {
+    private func begin(
+        generation mine: Int, size: (cols: Int, rows: Int), lane: InspectorShellTaskRunning, runtime: String
+    ) async {
         let started: InspectorShellTaskStart
         do {
-            started = try await shell.startInspectorShellTask(cols: size.cols, rows: size.rows)
+            started = try await lane.startInspectorShellTask(cols: size.cols, rows: size.rows)
         } catch {
             if mine == generation { finish(note: String(localized: "could not start the shell: \(error.localizedDescription)")) }
             return
         }
         guard mine == generation else {
             // Closed or replaced before the shell existed — don't leave it running.
-            if let orphan = started.taskId { _ = try? await shell.killInspectorShellTask(orphan) }
+            if let orphan = started.taskId { _ = try? await lane.killInspectorShellTask(orphan) }
             return
         }
         guard started.success, let taskId = started.taskId else {
@@ -145,21 +151,22 @@ final class TerminalSession {
             return
         }
         activeTaskId = taskId
-        shellRuntime = runtimeIdentity()
+        self.lane = lane
+        shellRuntime = runtime
         readOffset = 0
         phase = .running
         // The screen may have been laid out while the shell was starting.
         if let latest = pendingSize, latest != size {
-            Task { _ = try? await shell.resizeInspectorShellTask(taskId, cols: latest.cols, rows: latest.rows) }
+            Task { _ = try? await lane.resizeInspectorShellTask(taskId, cols: latest.cols, rows: latest.rows) }
         }
         flushInput()
-        readTask = Task { [weak self, shell] in
+        readTask = Task { [weak self, lane] in
             // The long poll awaits without `self`, so a closed tab is released instead of kept by its own loop.
             var failures = 0
             while !Task.isCancelled {
                 guard let offset = self?.offsetToRead(generation: mine) else { return }
                 do {
-                    let read = try await shell.readInspectorShellTask(taskId, offset: offset, waitMs: Self.readWaitMs)
+                    let read = try await lane.readInspectorShellTask(taskId, offset: offset, waitMs: Self.readWaitMs)
                     guard let self, self.isCurrent(mine) else { return }
                     failures = 0
                     if self.apply(read) { return }
@@ -167,7 +174,7 @@ final class TerminalSession {
                     guard let self, self.isCurrent(mine) else { return }
                     failures += 1
                     if failures >= Self.maxReadFailures {
-                        self.finish(note: String(localized: "lost the connection to the shell"))
+                        self.finish(note: self.lostNote())
                         return
                     }
                     try? await Task.sleep(for: .milliseconds(500 * failures))
@@ -178,15 +185,16 @@ final class TerminalSession {
 
     private func isCurrent(_ mine: Int) -> Bool { mine == generation }
 
-    /// Where the next read starts; nil when this loop is stale, or the shell lives on a runtime that has gone
-    /// (the new runtime knows no such task: the tab says so instead of reporting a lost connection).
+    /// Where the next read starts; nil when this loop is stale.
     private func offsetToRead(generation mine: Int) -> Int? {
-        guard isCurrent(mine) else { return nil }
-        guard shellRuntime == runtimeIdentity() else {
-            finish(note: String(localized: "the project changed; this shell belonged to the previous one"))
-            return nil
-        }
-        return readOffset
+        isCurrent(mine) ? readOffset : nil
+    }
+
+    /// Why the shell's runtime stopped answering: a runtime the app has left was most likely put away.
+    private func lostNote() -> String {
+        shellRuntime == runtimeIdentity()
+            ? String(localized: "lost the connection to the shell")
+            : String(localized: "the project changed; this shell belonged to the previous one")
     }
 
     /// Folds one read into the screen; true when the shell has ended.
@@ -232,11 +240,9 @@ final class TerminalSession {
         readTask?.cancel()
         readTask = nil
         inputBuffer = ""
-        guard let taskId = activeTaskId else { return }
+        guard let taskId = activeTaskId, let lane else { return }
         activeTaskId = nil
-        // Another runtime does not know this task; killing there would hit the wrong shell.
-        guard shellRuntime == runtimeIdentity() else { return }
-        Task { _ = try? await shell.killInspectorShellTask(taskId) }
+        Task { _ = try? await lane.killInspectorShellTask(taskId) }
     }
 
     // MARK: - Input
@@ -250,14 +256,14 @@ final class TerminalSession {
     }
 
     private func flushInput() {
-        guard !isWriting, let taskId = activeTaskId, !inputBuffer.isEmpty else { return }
+        guard !isWriting, let taskId = activeTaskId, let lane, !inputBuffer.isEmpty else { return }
         isWriting = true
         let mine = generation
         Task { [weak self] in
             while let self, mine == self.generation, !self.inputBuffer.isEmpty {
                 let chunk = self.inputBuffer
                 self.inputBuffer = ""
-                let ok = (try? await self.shell.writeInspectorShellTask(taskId, input: chunk)) ?? false
+                let ok = (try? await lane.writeInspectorShellTask(taskId, input: chunk)) ?? false
                 if !ok { break }
             }
             self?.isWriting = false
@@ -266,7 +272,7 @@ final class TerminalSession {
 
     private func screenResized(cols: Int, rows: Int) {
         pendingSize = (cols, rows)
-        guard let taskId = activeTaskId else { return }
-        Task { _ = try? await shell.resizeInspectorShellTask(taskId, cols: cols, rows: rows) }
+        guard let taskId = activeTaskId, let lane else { return }
+        Task { _ = try? await lane.resizeInspectorShellTask(taskId, cols: cols, rows: rows) }
     }
 }
