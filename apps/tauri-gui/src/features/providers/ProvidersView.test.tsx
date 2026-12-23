@@ -5,6 +5,13 @@ import { afterEach } from "vitest";
 import { ProvidersView } from "./ProvidersView.js";
 import type { ProviderActions, ProviderSettingsActions } from "./provider-actions.js";
 import type { ConnectedProviderRow } from "../../domain/connected-providers.js";
+import {
+  emptyLibrary,
+  engineOff,
+  otherAppsModel,
+  ownModel
+} from "../../test/fixtures/local-models.js";
+import { fakeLocalModelActions } from "../../test/local-model-actions-fake.js";
 
 afterEach(cleanup);
 
@@ -53,6 +60,7 @@ function actions(patch: Partial<ProviderActions> = {}): ProviderActions {
     getModels: async () => ({ models: ["qwen", "gemma"] }),
     discoverLocalServers: async () => [],
     removeProvider: async () => ({ switchedTo: null }),
+    localModels: fakeLocalModelActions(),
     ...patch
   };
 }
@@ -204,5 +212,58 @@ describe("ProvidersView", () => {
     render(view({ connectedProviders: [] }));
     expect(await screen.findByText("Connect a model to start")).toBeTruthy();
     expect(screen.queryByRole("listbox")).toBeNull();
+  });
+});
+
+describe("Mokun's own engine among the providers", () => {
+  const models = fakeLocalModelActions({
+    library: async () => ({ ...emptyLibrary, models: [ownModel, otherAppsModel] })
+  });
+
+  async function openEngine(props: Partial<Parameters<typeof ProvidersView>[0]> = {}) {
+    render(view({ localEngine: engineOff, actions: actions({ localModels: models }), ...props }));
+    fireEvent.click(await screen.findByRole("option", { name: /^Mokun/ }));
+  }
+
+  it("leads the list before its first model, and says so without a warning", async () => {
+    render(view({ localEngine: engineOff }));
+    const list = await screen.findByRole("listbox", { name: "Providers" });
+    const names = within(list)
+      .getAllByRole("option")
+      .map((option) => option.getAttribute("aria-label"));
+    expect(names[1]).toBe("Mokun, No models");
+  });
+
+  it("puts a model into the chat menu with its switch", async () => {
+    const save = vi.fn(async (_next: Record<string, unknown>) => undefined);
+    await openEngine({ settingsActions: settings(save) });
+    fireEvent.click(await screen.findByRole("switch", { name: /Heron 30B/ }));
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    expect(save.mock.calls[0]?.[0].enabledModels).toContainEqual(
+      expect.objectContaining({ provider: "mokun", model: ownModel.id })
+    );
+  });
+
+  it("deletes only its own files, after asking", async () => {
+    await openEngine();
+    expect(screen.queryByRole("button", { name: /More.*Osprey/ })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: /Heron 30B/ }));
+    fireEvent.click(await screen.findByText("Delete…"));
+    expect(models.remove).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+    expect(models.remove).toHaveBeenCalledWith(ownModel.id);
+  });
+
+  it("offers a model to download where nothing is set up", async () => {
+    render(view({ localEngine: engineOff, connectedProviders: [] }));
+    expect(await screen.findByRole("region", { name: "Heron 30B" })).toBeTruthy();
+    expect(screen.getByText("Models you already have")).toBeTruthy();
+    expect(screen.queryByRole("listbox", { name: "Providers" })).toBeNull();
+  });
+
+  it("does not exist in a build without the engine", async () => {
+    render(view());
+    await screen.findByRole("listbox", { name: "Providers" });
+    expect(screen.queryByRole("option", { name: /^Mokun/ })).toBeNull();
   });
 });

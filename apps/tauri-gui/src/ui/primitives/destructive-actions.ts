@@ -31,6 +31,7 @@ export const CONFIRMED_ACTION_IDS = [
   "backup.replace",
   "message.restore",
   "provider.remove",
+  "localModel.delete",
   "import.undo"
 ] as const;
 

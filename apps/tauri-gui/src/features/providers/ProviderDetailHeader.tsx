@@ -33,6 +33,55 @@ export interface ProviderDetailHeaderProps {
   onRemove: (() => void) | undefined;
 }
 
+/** Mark, name and one-line description, with "Serves this chat" while chats run on the provider. */
+export function ProviderTitle({
+  mode,
+  providerId,
+  name,
+  description,
+  serves
+}: Pick<
+  ProviderDetailHeaderProps,
+  "mode" | "providerId" | "name" | "description" | "serves"
+>): JSX.Element {
+  const palette = paletteFor(mode);
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+      <span
+        aria-hidden="true"
+        style={{
+          width: 44,
+          height: 44,
+          flexShrink: 0,
+          borderRadius: radii.card,
+          background: palette.panelMuted,
+          color: palette.ink,
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center"
+        }}
+      >
+        <ProviderIcon
+          id={providerId}
+          size={iconSizes.large}
+          isActive
+          accent={palette.ink}
+          muted={palette.inkMuted}
+        />
+      </span>
+      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
+        <h2 style={{ ...roleStyle("sectionTitle"), color: palette.ink, margin: 0 }}>{name}</h2>
+        <span style={{ ...tierStyle(mode, "detail") }}>{description}</span>
+      </div>
+      {serves ? (
+        <Chip mode={mode} size="compact" tone="accent">
+          {uiText("providerPane.header.serves")}
+        </Chip>
+      ) : null}
+    </div>
+  );
+}
+
 export function ProviderDetailHeader({
   mode,
   providerId,
@@ -55,39 +104,13 @@ export function ProviderDetailHeader({
           : palette.inkSecondary;
   return (
     <header style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <span
-          aria-hidden="true"
-          style={{
-            width: 44,
-            height: 44,
-            flexShrink: 0,
-            borderRadius: radii.card,
-            background: palette.panelMuted,
-            color: palette.ink,
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center"
-          }}
-        >
-          <ProviderIcon
-            id={providerId}
-            size={iconSizes.large}
-            isActive
-            accent={palette.ink}
-            muted={palette.inkMuted}
-          />
-        </span>
-        <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
-          <h2 style={{ ...roleStyle("sectionTitle"), color: palette.ink, margin: 0 }}>{name}</h2>
-          <span style={{ ...tierStyle(mode, "detail") }}>{description}</span>
-        </div>
-        {serves ? (
-          <Chip mode={mode} size="compact" tone="accent">
-            {uiText("providerPane.header.serves")}
-          </Chip>
-        ) : null}
-      </div>
+      <ProviderTitle
+        mode={mode}
+        providerId={providerId}
+        name={name}
+        description={description}
+        serves={serves}
+      />
       <div
         style={{
           display: "flex",

@@ -10,10 +10,13 @@ import { Icon } from "./Icon.js";
 
 interface ProviderVisual {
   color: boolean;
+  /** The mark's file where it is not in `provider-icons`. */
+  src?: string;
 }
 
 /** Which provider ids have a monochrome vs full-color brand mark. */
 const PROVIDER_VISUALS: Record<string, ProviderVisual> = {
+  mokun: { color: true, src: "/mokun-logo.png" },
   lmstudio: { color: false },
   openwebui: { color: false },
   librechat: { color: false },
@@ -72,7 +75,7 @@ export function ProviderIcon({
       </span>
     );
   }
-  const src = `/provider-icons/${id}.svg`;
+  const src = visual.src ?? `/provider-icons/${id}.svg`;
   if (visual.color) {
     return (
       <img

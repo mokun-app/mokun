@@ -165,6 +165,8 @@ export interface ConfirmRequest {
   title: string;
   message?: string | undefined;
   confirmLabel: string;
+  /** Instead of "Cancel" where that could be read as the action itself. */
+  keepLabel?: string;
   onConfirm: () => void;
 }
 
@@ -188,7 +190,11 @@ export function useConfirmAlert(mode: ThemeMode): {
         message={request.message}
         onDismiss={close}
         actions={[
-          { label: uiText("chat.common.cancel"), role: "cancel", onSelect: close },
+          {
+            label: request.keepLabel ?? uiText("chat.common.cancel"),
+            role: "cancel",
+            onSelect: close
+          },
           destructiveAction(request.actionId, request.confirmLabel, () => {
             close();
             request.onConfirm();

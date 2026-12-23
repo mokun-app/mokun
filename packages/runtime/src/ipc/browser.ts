@@ -7,6 +7,7 @@
  */
 
 export type * from "../local-engine/local-library-types.js";
+export type { IpcLocalModelMethods } from "./protocol/local-models.js";
 
 export interface IpcRequest {
   id: string;

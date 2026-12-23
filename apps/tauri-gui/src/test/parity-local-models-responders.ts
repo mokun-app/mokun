@@ -1,0 +1,156 @@
+/**
+ * Mokun's own engine in the parity boot. `localModels=installed` starts with
+ * chats on a model of its own, `localModels=first` with no provider at all,
+ * `localModels=off` is a build without the engine. A download runs through in
+ * a few seconds.
+ */
+
+import type { LocalEngineStatus, LocalLibraryView } from "@mokun/runtime/ipc/browser";
+import type { ConnectedProviderRow } from "../domain/connected-providers.js";
+import { usesOtherAppsModels } from "../features/local-models/local-model-actions.js";
+import { isRecord } from "../domain/is-record.js";
+import type { FakeTransport } from "./fake-runtime.js";
+import {
+  emptyLibrary,
+  engineOff,
+  otherAppsModel,
+  ownModel,
+  repository,
+  runningDownload,
+  searchRows
+} from "./fixtures/local-models.js";
+
+/** @provenance design */
+const DOWNLOAD = { steps: 12, everyMs: 500 } as const;
+
+const MOKUN: ConnectedProviderRow = {
+  provider: "mokun",
+  label: "Mokun",
+  kind: "local",
+  enabledModelCount: 1,
+  credential: "notRequired",
+  isLive: true,
+  selfHosted: true
+};
+
+export interface LocalModelsSnapshot {
+  localEngine: LocalEngineStatus;
+  connectedProviders?: ConnectedProviderRow[];
+}
+
+/** Settings a save changes, so the pane shows what it wrote. */
+function keepSettings(
+  transport: FakeTransport,
+  first: Record<string, unknown>
+): () => Record<string, unknown> {
+  let settings = first;
+  transport.respondOk("getSettings", () => structuredClone(settings));
+  transport.respondOk("updateSettings", (next) => {
+    if (isRecord(next)) settings = { ...settings, ...next };
+    return { success: true };
+  });
+  return () => settings;
+}
+
+function firstSettings(mode: string | null): Record<string, unknown> {
+  if (mode !== "installed") return {};
+  return {
+    provider: MOKUN.provider,
+    defaultModel: ownModel.id,
+    enabledModels: [{ provider: MOKUN.provider, model: ownModel.id }],
+    localEngine: { useOtherAppsModels: true }
+  };
+}
+
+function idOf(params: unknown): string {
+  return isRecord(params) && typeof params.id === "string" ? params.id : "";
+}
+
+export function registerLocalModelResponders(
+  transport: FakeTransport,
+  params: URLSearchParams
+): LocalModelsSnapshot | null {
+  const mode = params.get("localModels");
+  if (mode === "off") return null;
+  let status: LocalEngineStatus =
+    mode === "installed"
+      ? { ...engineOff, phase: "ready", model: ownModel.id, usedMiB: 29_700 }
+      : engineOff;
+  let library: LocalLibraryView =
+    mode === "installed" ? { ...emptyLibrary, models: [ownModel] } : emptyLibrary;
+  const settings = mode ? keepSettings(transport, firstSettings(mode)) : () => ({});
+  let timer: ReturnType<typeof setInterval> | undefined;
+  const show = (next: LocalEngineStatus): void => {
+    status = next;
+    transport.emit("statePatch", { localEngine: status });
+  };
+  const run = (id: string): void => {
+    clearInterval(timer);
+    timer = setInterval(() => {
+      const row = status.downloads.find((download) => download.id === id);
+      if (!row) return clearInterval(timer);
+      const bytes = row.bytes + row.totalBytes / DOWNLOAD.steps;
+      if (bytes < row.totalBytes) {
+        return show({ ...status, downloads: [{ ...row, phase: "running", bytes }] });
+      }
+      clearInterval(timer);
+      library = { ...library, models: [{ ...ownModel, id, name: row.name }, ...library.models] };
+      show({ ...status, downloads: [] });
+    }, DOWNLOAD.everyMs);
+  };
+
+  transport.respondOk("getLocalLibrary", () => {
+    const shared = usesOtherAppsModels(settings());
+    const { models } = library;
+    return {
+      success: true,
+      library: { ...library, models: shared ? [...models, otherAppsModel] : models }
+    };
+  });
+  transport.respondOk("suggestLocalModel", () => ({ success: true }));
+  transport.respondOk("searchLocalModels", (query) => {
+    const words = isRecord(query) && typeof query.words === "string" ? query.words : "";
+    const models = searchRows.filter((row) => row.name.toLowerCase().includes(words.toLowerCase()));
+    return { success: true, models };
+  });
+  transport.respondOk("getLocalModelVersions", (query) => {
+    const row = searchRows.find((item) => isRecord(query) && item.repo === query.repo);
+    return {
+      success: true,
+      repository: { ...repository, repo: row?.repo, name: row?.name, packer: row?.packer }
+    };
+  });
+  transport.respondOk("downloadLocalModel", (query) => {
+    const { repo, version } = query as { repo: string; version: string };
+    const name = searchRows.find((row) => row.repo === repo)?.name ?? repo;
+    const id = `${repo}:${version}`;
+    show({ ...status, downloads: [{ ...runningDownload, id, name, quant: version, bytes: 0 }] });
+    run(id);
+    return { success: true, id };
+  });
+  transport.respondOk("pauseLocalDownload", () => {
+    clearInterval(timer);
+    const downloads = status.downloads.map((row) => ({ ...row, phase: "paused" as const }));
+    show({ ...status, downloads });
+    return { success: true };
+  });
+  transport.respondOk("resumeLocalDownload", (query) => {
+    run(idOf(query));
+    return { success: true };
+  });
+  transport.respondOk("cancelLocalDownload", () => {
+    clearInterval(timer);
+    show({ ...status, downloads: [] });
+    return { success: true };
+  });
+  transport.respondOk("removeLocalModel", (query) => {
+    library = { ...library, models: library.models.filter((row) => row.id !== idOf(query)) };
+    return { success: true };
+  });
+  transport.respondOk("unloadLocalModel", () => {
+    show({ phase: "off", downloads: status.downloads });
+    return { success: true };
+  });
+  const connectedProviders = mode === "installed" ? [MOKUN] : mode === "first" ? [] : undefined;
+  return { localEngine: status, ...(connectedProviders ? { connectedProviders } : {}) };
+}

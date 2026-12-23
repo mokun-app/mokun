@@ -47,6 +47,16 @@ describe("ReadyStep without a model", () => {
     expect(screen.getByText(uiText("onboarding.ready.title"))).toBeTruthy();
   });
 
+  it("shows a local model under its own name, not its id", () => {
+    const model = {
+      provider: "mokun",
+      model: "acme/Heron-30B-GGUF:Q6_K",
+      providerName: "Mokun",
+      modelName: "Heron 30B"
+    };
+    expect(summaryRows({ ...EMPTY_SUMMARY, model }, value)[0]?.text).toBe("Mokun · Heron 30B");
+  });
+
   it("names the provider before the model, without the model's folders", () => {
     const rows = summaryRows(
       {

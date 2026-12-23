@@ -31,6 +31,11 @@ describe("onboarding steps", () => {
 describe("stepSatisfied", () => {
   const empty = readPersonalization(null);
 
+  it("moves on while a local model is still downloading", () => {
+    const summary = { ...EMPTY_SUMMARY, arrivingModel: "Heron 30B" };
+    expect(stepSatisfied("model", summary, empty)).toBe(true);
+  });
+
   it("is unsatisfied until something is chosen on each step", () => {
     for (const step of ["model", "bring", "connect", "you"] as const) {
       expect(stepSatisfied(step, EMPTY_SUMMARY, empty)).toBe(false);

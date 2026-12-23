@@ -110,12 +110,7 @@ export const SNAPSHOT_KEY_OWNERS: Readonly<Record<string, KeyOwner>> = {
   backgroundTasks: notShown("companion-only; the Mac polls its own task list"),
   providerCatalogStatus: stream("providerCatalogStatus"),
   connectedProviders: stream("connectedProviders"),
-  localEngine: {
-    kind: "notShown",
-    reason: "the Mac shows Mokun's own engine under Providers and in onboarding",
-    gap: true,
-    storedIn: "localEngine"
-  },
+  localEngine: stream("localEngine"),
   unavailableModels: stream("unavailableModels"),
   modelChoices: stream("modelChoices")
 };

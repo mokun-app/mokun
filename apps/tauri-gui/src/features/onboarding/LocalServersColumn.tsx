@@ -6,7 +6,7 @@
  */
 
 import { Spinner } from "../../ui/primitives/Spinner.js";
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { ProviderIcon, hasProviderIcon } from "../../ui/icons/ProviderIcon.js";
 import { Button } from "../../ui/primitives/Button.js";
@@ -123,7 +123,8 @@ export function LocalServersColumn({
   servers,
   providers,
   deps,
-  onAddServer
+  onAddServer,
+  leading
 }: {
   mode: ThemeMode;
   local: LocalServers;
@@ -132,9 +133,12 @@ export function LocalServersColumn({
   providers: OnboardingProviders;
   deps: OnboardingDeps;
   onAddServer: () => void;
+  /** Rows above the servers: what Mokun's own engine offers. */
+  leading: ReactNode;
 }): JSX.Element {
   return (
     <OnboardingList mode={mode} label={uiText("onboarding.model.local")}>
+      {leading}
       {local.servers === null ? (
         <OnboardingRow
           mode={mode}

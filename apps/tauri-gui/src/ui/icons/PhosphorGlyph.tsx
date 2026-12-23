@@ -62,6 +62,7 @@ const UI_GLYPHS: Readonly<Record<string, number>> = {
   stack: 0xe466,
   info: 0xe2ce,
   lock: 0xe2fa,
+  eye: 0xe220,
   "lock-open": 0xe306,
   "push-pin": 0xe3e2,
   "plus-circle": 0xe3d6,

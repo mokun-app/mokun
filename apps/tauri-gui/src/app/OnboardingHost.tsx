@@ -7,7 +7,7 @@
  */
 
 import type { JSX, ReactNode } from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ChatStore } from "../application/chat-store.js";
 import { requireDone } from "../application/command-outcome.js";
 import { isRecord } from "../domain/is-record.js";
@@ -137,6 +137,10 @@ function OnboardingBody({
   const actions = useIpcActions(chatStore);
   const [link, setLink] = useState<OnboardingLink>(owned ? "connecting" : "ready");
   const [attempt, setAttempt] = useState(0);
+  const { stream } = useSyncExternalStore(
+    (onChange) => chatStore.subscribe(onChange),
+    () => chatStore.getSnapshot()
+  );
 
   // The first start after an install can take most of a minute while the OS scans the fresh
   // files: the window shows its steps at once and the runtime-bound ones wait on `link`.
@@ -192,6 +196,8 @@ function OnboardingBody({
       mode={mode}
       deps={deps}
       link={link}
+      localEngine={stream.localEngine}
+      connectedProviders={stream.connectedProviders}
       onRetry={() => setAttempt((count) => count + 1)}
       onFinish={onFinish}
     />

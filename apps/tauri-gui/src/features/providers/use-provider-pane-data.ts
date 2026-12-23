@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ConnectedProviderRow } from "../../domain/connected-providers.js";
 import type { ProviderActions, ProviderSettingsActions } from "./provider-actions.js";
 import type { ProviderEntry } from "./provider-catalog.js";
-import { withPendingProviders } from "./provider-pane-rows.js";
+import { withLocalEngine, withPendingProviders } from "./provider-pane-rows.js";
 import type { SettingsRecord } from "./provider-settings-model.js";
 
 export interface ProviderPaneData {
@@ -29,7 +29,8 @@ export interface ProviderPaneData {
 export function useProviderPaneData(
   actions: ProviderActions,
   settingsActions: ProviderSettingsActions,
-  connected: ReadonlyArray<ConnectedProviderRow> | null | undefined
+  connected: ReadonlyArray<ConnectedProviderRow> | null | undefined,
+  hasLocalEngine: boolean
 ): ProviderPaneData {
   const [providers, setProviders] = useState<ProviderEntry[]>([]);
   const [settings, setSettingsState] = useState<SettingsRecord | null>(null);
@@ -70,8 +71,12 @@ export function useProviderPaneData(
   }, [connected]);
 
   const rows = useMemo(
-    () => withPendingProviders(connected ?? [], pending, providers, settings),
-    [connected, providers, settings, pending]
+    () =>
+      withLocalEngine(
+        withPendingProviders(connected ?? [], pending, providers, settings),
+        hasLocalEngine
+      ),
+    [connected, providers, settings, pending, hasLocalEngine]
   );
 
   return {

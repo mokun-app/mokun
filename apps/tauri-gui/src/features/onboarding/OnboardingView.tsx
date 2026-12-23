@@ -26,12 +26,16 @@ import {
   stepAfter,
   stepBefore,
   stepSatisfied,
+  type ChosenModel,
   type OnboardingExit,
   type OnboardingStep,
   type OnboardingSummary
 } from "./onboarding-steps.js";
 import { ReadyStep } from "./ReadyStep.js";
+import type { ConnectedProviderRow } from "../../domain/connected-providers.js";
+import type { LocalEngineStatus } from "../../domain/local-engine.js";
 import { useLargeTools } from "./use-large-tools.js";
+import { useOnboardingEngine } from "./use-onboarding-engine.js";
 import { WelcomeStep } from "./WelcomeStep.js";
 import { YouStep } from "./YouStep.js";
 
@@ -45,6 +49,10 @@ export interface OnboardingViewProps {
   /** Whether the runtime answers yet; the steps that talk to it wait on it. */
   link?: OnboardingLink;
   onRetry?: () => void;
+  /** Runtime `localEngine`; null without Mokun's own engine. */
+  localEngine?: LocalEngineStatus | null;
+  /** Runtime `connectedProviders`: a change means the settings moved. */
+  connectedProviders?: ReadonlyArray<ConnectedProviderRow> | null;
 }
 
 /** The picks the summary reads back; the rest of it is derived. */
@@ -77,7 +85,9 @@ export function OnboardingView({
   initialStep = "welcome",
   initialPicks = EMPTY_SUMMARY,
   link = "ready",
-  onRetry = () => undefined
+  onRetry = () => undefined,
+  localEngine = null,
+  connectedProviders = null
 }: OnboardingViewProps): JSX.Element {
   const palette = paletteFor(mode);
   const platform = useUiPlatform();
@@ -86,18 +96,25 @@ export function OnboardingView({
   const [picks, setPicks] = useState<OnboardingPicks>(initialPicks);
   const personalization = usePersonalization(deps.settings);
   const tools = useLargeTools(deps, link === "ready");
+  const engine = useOnboardingEngine(deps, localEngine, connectedProviders, link === "ready");
+  const { arrivingModel, chosen: localModel, refresh: refreshEngine } = engine;
   const summary = useMemo<OnboardingSummary>(
-    () => ({ ...picks, largeToolsOff: tools.off, toolsChanged: tools.changed }),
-    [picks, tools.off, tools.changed]
+    () => ({
+      ...picks,
+      model: picks.model ?? localModel,
+      arrivingModel,
+      largeToolsOff: tools.off,
+      toolsChanged: tools.changed
+    }),
+    [picks, localModel, arrivingModel, tools.off, tools.changed]
   );
 
   const onModelChosen = useCallback(
-    (provider: string, model: string, providerName?: string) =>
-      setPicks((current) => ({
-        ...current,
-        model: { provider, model, ...(providerName ? { providerName } : {}) }
-      })),
-    []
+    (model: ChosenModel) => {
+      setPicks((current) => ({ ...current, model }));
+      refreshEngine();
+    },
+    [refreshEngine]
   );
   const onConnected = useCallback(
     (connectors: string[]) => setPicks((current) => ({ ...current, connectors })),
@@ -148,7 +165,7 @@ export function OnboardingView({
       case "welcome":
         return <WelcomeStep mode={mode} onStart={next} onSkip={() => setStep("ready")} />;
       case "model":
-        return <ModelStep mode={mode} deps={deps} onChosen={onModelChosen} />;
+        return <ModelStep mode={mode} deps={deps} engine={engine} onChosen={onModelChosen} />;
       case "bring":
         return <BringStep mode={mode} deps={deps} chosenModel={summary.model} onKept={onBrought} />;
       case "connect":

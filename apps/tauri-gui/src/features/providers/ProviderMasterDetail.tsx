@@ -20,6 +20,9 @@ import {
 } from "../../ui/theme/tokens.js";
 import { SHELL_MODAL_METRICS } from "../../application/derived/shell-modal-metrics.js";
 import { AllModelsDetail } from "./AllModelsDetail.js";
+import { LOCAL_ENGINE_PROVIDER } from "../local-models/local-model-actions.js";
+import type { LocalModels } from "../local-models/use-local-models.js";
+import { LocalEngineDetail } from "./LocalEngineDetail.js";
 import { ProviderDetail } from "./ProviderDetail.js";
 import { ProviderList } from "./ProviderList.js";
 import type { ProviderActions } from "./provider-actions.js";
@@ -48,6 +51,7 @@ export interface MasterDetailProps {
   commands: ProviderCommands;
   model: ProviderPaneModel;
   controller: ProviderPaneController;
+  local: LocalModels;
   detailRef: RefObject<HTMLDivElement | null>;
   searchRef: RefObject<HTMLInputElement | null>;
   onAdd: () => void;
@@ -72,6 +76,19 @@ function PaneDetail(props: MasterDetailProps): JSX.Element | null {
         onRename={edits.renameModel}
         onRemove={edits.removeModel}
         onOpenProvider={(providerId) => pick.select({ kind: "provider", providerId })}
+      />
+    );
+  }
+  if (pick.selection.providerId === LOCAL_ENGINE_PROVIDER) {
+    return (
+      <LocalEngineDetail
+        mode={mode}
+        local={props.local}
+        settings={data.settings}
+        checked={model.checked}
+        choices={model.choices}
+        live={model.live}
+        onToggle={(id) => edits.toggleModel(LOCAL_ENGINE_PROVIDER, id)}
       />
     );
   }
@@ -149,6 +166,7 @@ export function ProviderMasterDetail(props: MasterDetailProps): JSX.Element {
             onAdd={props.onAdd}
             onRemove={(providerId) => {
               const target = data.providers.find((candidate) => candidate.id === providerId);
+              if (providerId === LOCAL_ENGINE_PROVIDER) return;
               if (target && commands.canRemove) controller.askRemove(target);
             }}
             focusRequest={pick.focusList}

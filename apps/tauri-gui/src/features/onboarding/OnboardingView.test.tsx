@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { engineOff, runningDownload } from "../../test/fixtures/local-models.js";
+import { fakeLocalModelActions } from "../../test/local-model-actions-fake.js";
 import { OnboardingView } from "./OnboardingView.js";
 import type { OnboardingDeps } from "./onboarding-deps.js";
 
 afterEach(cleanup);
 
 const deps = {
+  providers: { localModels: fakeLocalModelActions() },
   settings: { load: async () => ({}), save: async () => undefined },
   loadToolCatalog: async () => ({ groups: [], onboarding: [] })
 } as unknown as OnboardingDeps;
@@ -89,6 +92,7 @@ describe("OnboardingView bring step", () => {
       forget: vi.fn()
     };
     const bringDeps = {
+      providers: { localModels: fakeLocalModelActions() },
       settings: { load, save: async () => undefined },
       import: importDeps,
       openUrl: vi.fn(),
@@ -149,5 +153,21 @@ describe("OnboardingView chrome", () => {
     expect(screen.getByRole("heading", { name: "Almost ready" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     expect(screen.getByRole("heading", { name: "Make Mokun yours" })).toBeTruthy();
+  });
+});
+
+describe("OnboardingView while a local model downloads", () => {
+  it("names it in the summary until it is here", () => {
+    render(
+      <OnboardingView
+        mode="light"
+        deps={deps}
+        initialStep="ready"
+        link="ready"
+        localEngine={{ ...engineOff, downloads: [runningDownload] }}
+        onFinish={vi.fn()}
+      />
+    );
+    expect(screen.getByText("Heron 30B · still downloading")).toBeTruthy();
   });
 });

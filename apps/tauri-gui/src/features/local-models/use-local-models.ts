@@ -1,0 +1,182 @@
+/**
+ * The local models of one screen and the actions on them, shared by the
+ * onboarding and Settings › Providers. Engine, downloads and suggestions come
+ * with the runtime's state; the library is read when something changed.
+ */
+
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type {
+  LocalDownloadRow,
+  LocalEngineStatus,
+  LocalLibraryView
+} from "@mokun/runtime/ipc/browser";
+import { unknownErrorMessage } from "../../domain/unknown-error.js";
+import {
+  changeLocalEngine,
+  chooseLocalModel,
+  type LocalEngineChoices,
+  type LocalModelActions,
+  type LocalModelPorts
+} from "./local-model-actions.js";
+import { downloadStands, localModelOffer, type LocalModelOffer } from "./local-model-offer.js";
+
+export interface LocalModelsInput {
+  status: LocalEngineStatus | null;
+  actions: LocalModelActions;
+  ports: LocalModelPorts;
+  /** The local model chats run on. */
+  inUse: string | null;
+  /** The screen that needs the models is up and the runtime answers. */
+  active: boolean;
+  /** Reads the settings on screen again. */
+  onSettingsChanged: () => void;
+}
+
+export interface LocalModels {
+  actions: LocalModelActions;
+  status: LocalEngineStatus | null;
+  library: LocalLibraryView | null;
+  loading: boolean;
+  offer: LocalModelOffer | null;
+  /** Why the last action did not work. */
+  error: string | null;
+  /** The model or repository an action is running for. */
+  busyId: string | null;
+  prefersSmaller: boolean;
+  setPrefersSmaller: (smaller: boolean) => void;
+  /** Reads the library and asks for a suggestion. */
+  prepare: () => void;
+  download: (repo: string, version: string) => Promise<boolean>;
+  pauseOrResume: (download: LocalDownloadRow) => void;
+  cancel: (download: LocalDownloadRow) => void;
+  remove: (id: string) => void;
+  unload: () => void;
+  use: (id: string) => Promise<boolean>;
+  /** Asks for the folder new models go to. */
+  chooseFolder: () => void;
+  useOwnFolder: () => void;
+  setUseOtherApps: (on: boolean) => void;
+}
+
+const NO_DOWNLOADS: LocalDownloadRow[] = [];
+/** The id of actions that belong to the engine, not to one model. */
+const ENGINE = "";
+
+interface LibraryState {
+  library: LocalLibraryView | null;
+  loading: boolean;
+  arriving: LocalDownloadRow | null;
+  load: () => Promise<void>;
+}
+
+/** The library, read again when a download has left the list. */
+function useLibrary(actions: LocalModelActions, downloads: readonly LocalDownloadRow[]) {
+  const [library, setLibrary] = useState<LocalLibraryView | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [arriving, setArriving] = useState<LocalDownloadRow | null>(null);
+  const round = useRef(0);
+  const followed = useRef(downloads);
+
+  const load = useCallback(async (): Promise<void> => {
+    round.current += 1;
+    const mine = round.current;
+    setLoading(true);
+    const answer = await actions.library().catch(() => null);
+    if (mine !== round.current) return;
+    if (answer) setLibrary(answer);
+    setArriving(null);
+    setLoading(false);
+  }, [actions]);
+
+  // Before the paint: the card goes from the download to the model without the suggestion between.
+  useLayoutEffect(() => {
+    const left = followed.current.find((old) => !downloads.some((row) => row.id === old.id));
+    followed.current = downloads;
+    if (!left) return;
+    setArriving(left);
+    void load();
+  }, [downloads, load]);
+
+  return { library, loading, arriving, load } satisfies LibraryState;
+}
+
+export function useLocalModels(input: LocalModelsInput): LocalModels {
+  const { status, actions, active } = input;
+  const { library, loading, arriving, load } = useLibrary(
+    actions,
+    status?.downloads ?? NO_DOWNLOADS
+  );
+  const [error, setError] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [prefersSmaller, setPrefersSmaller] = useState(false);
+
+  const prepare = useCallback(() => {
+    void load();
+    // The answer arrives with the state, as `failed` when the hub cannot be reached.
+    void actions.suggest().catch(() => undefined);
+  }, [actions, load]);
+
+  const ready = active && status !== null;
+  useEffect(() => {
+    if (ready) prepare();
+  }, [ready, prepare]);
+
+  const act = async (id: string, work: () => Promise<void>): Promise<boolean> => {
+    setBusyId(id);
+    setError(null);
+    try {
+      await work();
+      return true;
+    } catch (cause) {
+      setError(unknownErrorMessage(cause));
+      return false;
+    } finally {
+      setBusyId(null);
+    }
+  };
+  const change = (change: LocalEngineChoices): Promise<boolean> =>
+    act(ENGINE, async () => {
+      await changeLocalEngine(input.ports, change);
+      input.onSettingsChanged();
+      await load();
+    });
+
+  return {
+    actions,
+    status,
+    library,
+    loading,
+    offer: localModelOffer({ status, library, arriving, inUse: input.inUse, prefersSmaller }),
+    error,
+    busyId,
+    prefersSmaller,
+    setPrefersSmaller,
+    prepare,
+    download: (repo, version) => act(repo, () => actions.download(repo, version)),
+    pauseOrResume: (download) =>
+      void act(download.id, () =>
+        actions.changeDownload(downloadStands(download) ? "resume" : "pause", download.id)
+      ),
+    cancel: (download) =>
+      void act(download.id, () => actions.changeDownload("cancel", download.id)),
+    remove: (id) =>
+      void act(id, async () => {
+        await actions.remove(id);
+        input.onSettingsChanged();
+        await load();
+      }),
+    unload: () => void act(ENGINE, actions.unload),
+    use: (id) =>
+      act(id, async () => {
+        await chooseLocalModel(input.ports, id);
+        input.onSettingsChanged();
+      }),
+    chooseFolder: () =>
+      void actions.pickFolder().then(
+        (folder) => (folder ? change({ modelsDir: folder }) : undefined),
+        (cause: unknown) => setError(unknownErrorMessage(cause))
+      ),
+    useOwnFolder: () => void change({ modelsDir: undefined }),
+    setUseOtherApps: (on) => void change({ useOtherAppsModels: on })
+  };
+}

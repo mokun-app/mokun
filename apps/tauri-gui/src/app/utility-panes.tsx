@@ -11,6 +11,7 @@ import type { AppCommands } from "./use-app-commands.js";
 import type { UtilityActions } from "./use-ipc-actions.js";
 import type { PendingMcpQueue } from "./use-pending-mcp.js";
 import type { CredentialBridge } from "../infrastructure/tauri/credential-bridge.js";
+import type { LocalEngineStatus } from "../domain/local-engine.js";
 import type { ConnectedProviderRow } from "../domain/connected-providers.js";
 import type { DesktopPlatform } from "../domain/capabilities.js";
 import type { ProviderCatalogStatusRow } from "../domain/provider-catalog-status.js";
@@ -38,6 +39,8 @@ export interface UtilityPanesInput {
   /** Runtime `connectedProviders` / `modelChoices`; null on an older runtime. */
   connectedProviders: ReadonlyArray<ConnectedProviderRow> | null;
   modelChoices: ReadonlyArray<ModelChoiceRef> | null;
+  /** Runtime `localEngine`; null without the engine. */
+  localEngine: LocalEngineStatus | null;
   platform: DesktopPlatform;
   mcpQueue: PendingMcpQueue;
   /** Chat surface and the open project is the shared Mokun Chat space. */
@@ -69,6 +72,7 @@ export function providersPaneNode(input: UtilityPanesInput): ReactNode {
         platform={input.platform}
         connectedProviders={input.connectedProviders}
         modelChoices={input.modelChoices}
+        localEngine={input.localEngine}
         onChanged={() => void syncSettingsToRuntime()}
       />
     </>

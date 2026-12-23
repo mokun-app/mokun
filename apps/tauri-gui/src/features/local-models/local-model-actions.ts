@@ -1,0 +1,100 @@
+/** The calls behind Mokun's own models (`IpcLocalModelMethods`); the app builds them in `local-model-ipc-actions.ts`. */
+
+import type {
+  LocalLibraryErrorCode,
+  LocalLibraryView,
+  LocalRepositoryView,
+  LocalSearchRow
+} from "@mokun/runtime/ipc/browser";
+import { uiText } from "../../i18n/ui-text.js";
+import { withCheckedModels, type ProviderSetupPorts } from "../providers/provider-key-setup.js";
+import { asRecord } from "../../domain/is-record.js";
+import type { SettingsRecord } from "../providers/provider-settings-model.js";
+
+/** The wire id of Mokun's own engine among the providers. */
+export const LOCAL_ENGINE_PROVIDER = "mokun";
+export const LOCAL_ENGINE_NAME = "Mokun";
+
+export type DownloadStep = "resume" | "pause" | "cancel";
+
+export interface LocalModelActions {
+  library: () => Promise<LocalLibraryView>;
+  /** Starts looking for a suggestion; it arrives with the state. */
+  suggest: () => Promise<void>;
+  /** Empty words: good picks for this computer. */
+  search: (words: string) => Promise<LocalSearchRow[]>;
+  versions: (repo: string, measure: boolean) => Promise<LocalRepositoryView>;
+  download: (repo: string, version: string) => Promise<void>;
+  changeDownload: (step: DownloadStep, id: string) => Promise<void>;
+  remove: (id: string) => Promise<void>;
+  unload: () => Promise<void>;
+  /** The native folder dialog; null when it was closed. */
+  pickFolder: () => Promise<string | null>;
+}
+
+export type LocalModelsRefusalCode = LocalLibraryErrorCode | "unavailable";
+
+function refusalText(code: LocalModelsRefusalCode): string {
+  switch (code) {
+    case "not-found":
+      return uiText("localModels.failure.gone");
+    case "gated":
+      return uiText("localModels.failure.gated");
+    case "busy":
+      return uiText("localModels.failure.busy");
+    case "unreachable":
+      return uiText("localModels.failure.unreachable");
+    case "unavailable":
+      return uiText("localModels.failure.unavailable");
+  }
+}
+
+/** The runtime said no; the message is the one to show. */
+export class LocalModelsRefusal extends Error {
+  constructor(readonly code: LocalModelsRefusalCode) {
+    super(refusalText(code));
+    this.name = "LocalModelsRefusal";
+  }
+}
+
+/** What the user chose for the engine (`AppSettings.localEngine`), as far as this client writes it. */
+export interface LocalEngineChoices {
+  modelsDir?: string | undefined;
+  useOtherAppsModels?: boolean;
+}
+
+export function usesOtherAppsModels(settings: SettingsRecord | null): boolean {
+  return asRecord(settings?.localEngine)?.useOtherAppsModels === true;
+}
+
+export type LocalModelPorts = Pick<
+  ProviderSetupPorts,
+  "settings" | "syncToRuntime" | "chooseModel"
+>;
+
+/** Changes the named choices; the others in the record stay as they are. */
+export async function changeLocalEngine(
+  ports: LocalModelPorts,
+  change: LocalEngineChoices
+): Promise<void> {
+  const record = await ports.settings.load();
+  // Without the stored record a save would write a nearly empty one over it.
+  if (!record) throw new Error(uiText("app.errors.noResponse"));
+  await ports.settings.save({
+    ...record,
+    localEngine: { ...asRecord(record.localEngine), ...change }
+  });
+  await ports.syncToRuntime();
+}
+
+/** Puts a model that is on this computer into the chat menu and makes it the one chats run on. */
+export async function chooseLocalModel(ports: LocalModelPorts, id: string): Promise<void> {
+  const record = await ports.settings.load();
+  if (!record) throw new Error(uiText("app.errors.noResponse"));
+  const next = withCheckedModels(record, LOCAL_ENGINE_PROVIDER, [id], new Set([id]));
+  await ports.settings.save(next);
+  await ports.syncToRuntime();
+  if (!(await ports.chooseModel(id, LOCAL_ENGINE_PROVIDER))) {
+    throw new Error(uiText("onboarding.model.useFailed"));
+  }
+}

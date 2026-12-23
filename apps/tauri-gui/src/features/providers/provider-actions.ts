@@ -4,6 +4,7 @@
  * choose the live model, the ChatGPT plan sign-in).
  */
 
+import type { LocalModelActions } from "../local-models/local-model-actions.js";
 import type { ChatgptPlanActions } from "./chatgpt-plan.js";
 import type { LocalServer } from "./local-servers.js";
 import { readProviderEntry, type ProviderEntry } from "./provider-catalog.js";
@@ -30,6 +31,8 @@ export interface ProviderActions {
   /** Asks the runtime to re-list catalogs when a view opens; it decides which and how often. */
   revalidateCatalogs?: () => void;
   chatgptPlan?: ChatgptPlanActions;
+  /** The models of Mokun's own engine. */
+  localModels: LocalModelActions;
   /** Removes the provider's checked models, custom slot and place in the list (the key is the client's to delete). */
   removeProvider?: (provider: string) => Promise<RemoveProviderResult>;
   /** Makes `model` of `provider` the one chats run on. */

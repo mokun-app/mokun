@@ -13,6 +13,7 @@ import {
 } from "../features/providers/provider-actions.js";
 import { outcomeFailureMessage } from "../application/command-outcome.js";
 import { uiText } from "../i18n/ui-text.js";
+import { localModelActionsFor } from "./local-model-ipc-actions.js";
 import { chatgptPlanActionsFor } from "./chatgpt-plan-ipc-actions.js";
 
 function readSwitchedTo(value: unknown): { provider: string; model: string } | null {
@@ -81,6 +82,7 @@ export function providerActionsFor(chatStore: RuntimePort): ProviderActions {
       return readLocalServers(outcome.result);
     },
     chatgptPlan: chatgptPlanActionsFor(chatStore),
+    localModels: localModelActionsFor(chatStore),
     removeProvider: async (provider) => {
       const outcome = await chatStore.executeRaw("removeProvider", { provider });
       if (outcome.kind !== "ok" || !isRecord(outcome.result) || outcome.result.ok !== true) {

@@ -1,0 +1,20 @@
+/** Scripted local model calls for view tests; every one can be watched. */
+
+import { vi } from "vitest";
+import type { LocalModelActions } from "../features/local-models/local-model-actions.js";
+import { emptyLibrary, repository, searchRows } from "./fixtures/local-models.js";
+
+export function fakeLocalModelActions(patch: Partial<LocalModelActions> = {}): LocalModelActions {
+  return {
+    library: vi.fn(async () => emptyLibrary),
+    suggest: vi.fn(async () => undefined),
+    search: vi.fn(async () => searchRows),
+    versions: vi.fn(async () => repository),
+    download: vi.fn(async () => undefined),
+    changeDownload: vi.fn(async () => undefined),
+    remove: vi.fn(async () => undefined),
+    unload: vi.fn(async () => undefined),
+    pickFolder: vi.fn(async () => null),
+    ...patch
+  };
+}

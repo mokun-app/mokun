@@ -22,6 +22,7 @@ import { mcpBundle } from "./sections/mcp-bundle.js";
 import { nav } from "./sections/nav.js";
 import { providers } from "./sections/providers.js";
 import { providerPane } from "./sections/provider-pane.js";
+import { localModels } from "./sections/local-models.js";
 import { memory } from "./sections/memory.js";
 import { projects } from "./sections/projects.js";
 import { shell } from "./sections/shell.js";
@@ -75,6 +76,7 @@ const SECTIONS = {
   nav,
   providers,
   providerPane,
+  localModels,
   memory,
   projects,
   shell,

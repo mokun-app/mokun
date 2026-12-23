@@ -18,10 +18,20 @@ export function stepBefore(step: OnboardingStep): OnboardingStep {
   return ONBOARDING_STEPS[Math.max(stepNumber(step) - 2, 0)] ?? "welcome";
 }
 
+export interface ChosenModel {
+  provider: string;
+  model: string;
+  /** The catalog's display name, when the catalog knows the provider. */
+  providerName?: string;
+  /** The model's own name, where its id is not one to show. */
+  modelName?: string;
+}
+
 /** What the summary and the next steps know of the earlier picks. */
 export interface OnboardingSummary {
-  /** `providerName` is the catalog's display name, when the catalog knows the provider. */
-  model: { provider: string; model: string; providerName?: string } | null;
+  model: ChosenModel | null;
+  /** The name of a local model that is still downloading; chats can start on it once it is here. */
+  arrivingModel: string | null;
   connectors: string[];
   /** How many of the large tools the connect step offers are switched off. */
   largeToolsOff: number;
@@ -33,6 +43,7 @@ export interface OnboardingSummary {
 
 export const EMPTY_SUMMARY: OnboardingSummary = {
   model: null,
+  arrivingModel: null,
   connectors: [],
   largeToolsOff: 0,
   toolsChanged: false,
@@ -47,7 +58,7 @@ export function stepSatisfied(
 ): boolean {
   switch (step) {
     case "model":
-      return summary.model !== null;
+      return summary.model !== null || summary.arrivingModel !== null;
     case "bring":
       return summary.brought !== null;
     case "connect":

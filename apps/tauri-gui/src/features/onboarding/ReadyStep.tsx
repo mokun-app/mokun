@@ -59,15 +59,24 @@ function youText(value: Personalization): string {
   return parts.length > 0 ? parts.join(" · ") : uiText("onboarding.ready.default");
 }
 
+function modelText({ model, arrivingModel }: OnboardingSummary): string {
+  if (model) {
+    return [model.providerName, model.modelName ?? modelLabel(model.model)]
+      .filter(Boolean)
+      .join(" · ");
+  }
+  return arrivingModel
+    ? uiText("localModels.offer.stillDownloading", { model: arrivingModel })
+    : uiText("onboarding.ready.modelNone");
+}
+
 export function summaryRows(summary: OnboardingSummary, value: Personalization): SummaryRow[] {
   return [
     {
       step: "model",
       label: uiText("onboarding.ready.model"),
-      text: summary.model
-        ? [summary.model.providerName, modelLabel(summary.model.model)].filter(Boolean).join(" · ")
-        : uiText("onboarding.ready.modelNone"),
-      done: summary.model !== null
+      text: modelText(summary),
+      done: summary.model !== null || summary.arrivingModel !== null
     },
     {
       step: "bring",

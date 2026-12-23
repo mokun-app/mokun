@@ -152,6 +152,7 @@ export interface FilePickerOptions {
     | "projectReadOnlyPath"
     | "workingFolder"
     | "chatFolder"
+    | "modelsFolder"
     | "designSystem"
     | "designSource";
 }

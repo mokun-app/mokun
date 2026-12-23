@@ -4,7 +4,7 @@
  * endpoint and a few API-key providers, with a way to all of them.
  */
 
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 import { tierStyle } from "../../ui/theme/hierarchy.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import {
@@ -27,6 +27,8 @@ export interface ProviderEmptyStateProps extends SetupHandlers {
   plan: SetupSectionsProps["plan"];
   storeName: string;
   onShowAll: () => void;
+  /** What Mokun's own engine offers, above everything that needs an account or another app. */
+  localEngine: ReactNode;
 }
 
 export function ProviderEmptyState({
@@ -36,6 +38,7 @@ export function ProviderEmptyState({
   plan,
   storeName,
   onShowAll,
+  localEngine,
   ...handlers
 }: ProviderEmptyStateProps): JSX.Element {
   const palette = paletteFor(mode);
@@ -48,6 +51,7 @@ export function ProviderEmptyState({
         </h2>
         <span style={tierStyle(mode, "detail")}>{uiText("providerPane.empty.subtitle")}</span>
       </header>
+      {localEngine}
       <ProviderSetupSections
         mode={mode}
         servers={local.servers}

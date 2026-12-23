@@ -29,6 +29,10 @@ import {
 import { registerSessionResponders, type ParityScripted } from "./parity-session-responders.js";
 import { registerSiteResponders } from "./parity-site-responders.js";
 import { siteLang, siteScene, siteSnapshot } from "./fixtures/site-showcase.js";
+import {
+  type LocalModelsSnapshot,
+  registerLocalModelResponders
+} from "./parity-local-models-responders.js";
 import { registerSettingsResponders } from "./parity-settings-responders.js";
 import { typeScale } from "../ui/theme/tokens.js";
 import "../ui/theme/globals.css";
@@ -50,7 +54,8 @@ function registerParityResponders(scripted: ParityScripted, params: URLSearchPar
 function emitSnapshotOnConnect(
   transport: TransportAdapter,
   fakeTransport: FakeTransport | null,
-  params: URLSearchParams
+  params: URLSearchParams,
+  localModels: LocalModelsSnapshot | null
 ): void {
   const originalConnect = transport.connect.bind(transport);
   transport.connect = async (root, surface, onEvent, onLoss) => {
@@ -72,6 +77,7 @@ function emitSnapshotOnConnect(
                     : populatedSessionSnapshot("s-populated");
         fakeTransport.emit("state", {
           ...fixture,
+          ...localModels,
           ...(params.has("incognito") ? { incognito: true } : {}),
           workspaceRoot: root
         } as unknown);
@@ -179,7 +185,8 @@ export function bootParitySession(rootEl: HTMLElement): void {
 
   if ("respondOk" in transport)
     registerParityResponders(transport as unknown as ParityScripted, params);
-  emitSnapshotOnConnect(transport, fakeTransport, params);
+  const localModels = fakeTransport ? registerLocalModelResponders(fakeTransport, params) : null;
+  emitSnapshotOnConnect(transport, fakeTransport, params, localModels);
   applyCapturePreferences(params);
   const welcome = params.has("welcome");
   const { welcomeRecentSpaces, welcomeProjects } = welcomeFixtures(params, welcome);

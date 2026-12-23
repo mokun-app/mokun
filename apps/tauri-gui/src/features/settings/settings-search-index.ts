@@ -92,6 +92,18 @@ export const SETTINGS_SEARCH_ROWS: readonly SettingsSearchHit[] = [
     uiText("settings.searchRows.providers.custom.title"),
     uiText("settings.searchRows.providers.custom.subtitle")
   ),
+  row(
+    "providers.localModels",
+    "providers",
+    uiText("localModels.findModels"),
+    uiText("localModels.searchRow.find")
+  ),
+  row(
+    "providers.localModelsFolder",
+    "providers",
+    uiText("localModels.page.where"),
+    uiText("localModels.searchRow.folder")
+  ),
   {
     ...row(
       "providers.limits",

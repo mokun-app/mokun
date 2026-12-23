@@ -10,6 +10,7 @@ import type { useConfirmAlert } from "../../ui/primitives/AlertDialog.js";
 import type { Announcer } from "./Announcer.js";
 import type { SetupHandlers } from "./AddProviderSheet.js";
 import type { ProviderEntry } from "./provider-catalog.js";
+import { nothingSetUp } from "./provider-pane-rows.js";
 import { removeMessageParts, removePlan } from "./provider-switch-plan.js";
 import type { ProviderCommands } from "./use-provider-actions.js";
 import type { ProviderPaneModel } from "./use-provider-pane-model.js";
@@ -54,7 +55,7 @@ export function useProviderPaneController(input: {
     setup: {
       onConnectServer: (server) =>
         void commands
-          .connectServer(server, data.rows.length === 0)
+          .connectServer(server, nothingSetUp(data.rows))
           .then((id) => (id ? added(id) : undefined))
           .catch(failed),
       onPickPlan: register,

@@ -11,6 +11,7 @@ import type { LocalServer } from "../providers/local-servers.js";
 import { adoptLocalServer } from "../providers/provider-key-setup.js";
 import { liveProviderIdFrom } from "../providers/provider-settings-model.js";
 import type { OnboardingDeps } from "./onboarding-deps.js";
+import type { ChosenModel } from "./onboarding-steps.js";
 
 /** The ChatGPT plan sign-in, then OpenRouter; the rest sit behind "Show all providers". */
 export const FEATURED_PROVIDER_IDS = ["chatgpt", "openrouter"] as const;
@@ -38,7 +39,7 @@ export interface OnboardingProviders {
 
 export function useOnboardingProviders(
   deps: OnboardingDeps,
-  onChosen: (provider: string, model: string, providerName?: string) => void
+  onChosen: (model: ChosenModel) => void
 ): OnboardingProviders {
   const [entries, setEntries] = useState<ProviderEntry[]>([]);
   const [settings, setSettings] = useState<Record<string, unknown> | null>(null);
@@ -106,8 +107,10 @@ export function useOnboardingProviders(
   }, [deps.providers.chatgptPlan, revision]);
 
   const choose = useCallback(
-    (provider: string, model: string) =>
-      onChosen(provider, model, entries.find((entry) => entry.id === provider)?.name),
+    (provider: string, model: string) => {
+      const providerName = entries.find((entry) => entry.id === provider)?.name;
+      onChosen({ provider, model, ...(providerName ? { providerName } : {}) });
+    },
     [entries, onChosen]
   );
 

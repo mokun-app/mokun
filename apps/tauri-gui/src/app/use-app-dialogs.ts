@@ -71,12 +71,13 @@ export interface AppDialogsInput {
 
 /** What the Providers pane reads from the runtime's snapshot. */
 function providerPaneFacts(
-  stream: Pick<ChatStreamState, "connectedProviders" | "modelChoices">,
+  stream: Pick<ChatStreamState, "connectedProviders" | "modelChoices" | "localEngine">,
   platform: DesktopPlatform
-): Pick<UtilityPanesInput, "connectedProviders" | "modelChoices" | "platform"> {
+): Pick<UtilityPanesInput, "connectedProviders" | "modelChoices" | "localEngine" | "platform"> {
   return {
     connectedProviders: stream.connectedProviders,
     modelChoices: stream.modelChoices,
+    localEngine: stream.localEngine,
     platform
   };
 }

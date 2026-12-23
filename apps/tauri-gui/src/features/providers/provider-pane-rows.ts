@@ -11,6 +11,7 @@ import type {
 import type { ProviderCatalogStatusRow } from "../../domain/provider-catalog-status.js";
 import type { DesktopPlatform } from "../../domain/capabilities.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { LOCAL_ENGINE_NAME, LOCAL_ENGINE_PROVIDER } from "../local-models/local-model-actions.js";
 import { slotDisplayName } from "./provider-settings-model.js";
 import type { SettingsRecord } from "./provider-settings-model.js";
 import type { ProviderEntry } from "./provider-catalog.js";
@@ -65,6 +66,30 @@ export function withPendingProviders(
   return [...rows, ...added];
 }
 
+/** Mokun's own engine leads the list wherever this build has it, also before its first model. */
+export function withLocalEngine(
+  rows: ReadonlyArray<ConnectedProviderRow>,
+  present: boolean
+): ConnectedProviderRow[] {
+  if (!present) return [...rows];
+  const listed = rows.find((row) => row.provider === LOCAL_ENGINE_PROVIDER);
+  const engine: ConnectedProviderRow = listed ?? {
+    provider: LOCAL_ENGINE_PROVIDER,
+    label: LOCAL_ENGINE_NAME,
+    kind: "local",
+    enabledModelCount: 0,
+    credential: "notRequired",
+    isLive: false,
+    selfHosted: true
+  };
+  return [engine, ...rows.filter((row) => row !== listed)];
+}
+
+/** Nothing chats could run on: no provider, or only the engine without a model. */
+export function nothingSetUp(rows: ReadonlyArray<ConnectedProviderRow>): boolean {
+  return rows.every((row) => row.provider === LOCAL_ENGINE_PROVIDER && row.enabledModelCount === 0);
+}
+
 /** What the list row says in place of the model count; `offline` also dims the row. */
 export interface ProviderListStatus {
   line: ProviderLine | null;
@@ -104,6 +129,10 @@ export function providerListStatus(
     return { ...problem("providerPane.line.offline", "danger"), offline: true };
   }
   if (row.enabledModelCount === 0) {
+    if (row.provider === LOCAL_ENGINE_PROVIDER) {
+      const text = uiText("localModels.page.noModels");
+      return { line: { text, tone: "normal", dot: false }, offline: false };
+    }
     return {
       line: { text: uiText("providerPane.line.chooseModels"), tone: "accent", dot: false },
       offline: false

@@ -7,7 +7,7 @@
  * on a narrow pane the two columns become two levels.
  */
 
-import type { JSX } from "react";
+import type { JSX, KeyboardEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ConnectedProviderRow } from "../../domain/connected-providers.js";
 import type { ProviderCatalogStatusRow } from "../../domain/provider-catalog-status.js";
@@ -17,6 +17,8 @@ import type { CredentialBridge } from "../../infrastructure/tauri/credential-bri
 import { useConfirmAlert } from "../../ui/primitives/AlertDialog.js";
 import { useElementWidth } from "../../ui/primitives/use-element-width.js";
 import type { ThemeMode } from "../../ui/theme/tokens.js";
+import { LOCAL_ENGINE_PROVIDER } from "../local-models/local-model-actions.js";
+import type { LocalEngineStatus } from "../../domain/local-engine.js";
 import { AddProviderSheet } from "./AddProviderSheet.js";
 import { useAnnouncer } from "./Announcer.js";
 import { ProviderEmptyState } from "./ProviderEmptyState.js";
@@ -24,11 +26,13 @@ import { ProviderMasterDetail } from "./ProviderMasterDetail.js";
 import { ProviderOffline } from "./ProviderOffline.js";
 import { ProviderPaneSkeleton } from "./ProviderPaneSkeleton.js";
 import type { ProviderActions, ProviderSettingsActions } from "./provider-actions.js";
-import { splitSetupProviders } from "./provider-pane-rows.js";
+import { LocalEngineSetup } from "./LocalEngineSetup.js";
+import { nothingSetUp, splitSetupProviders } from "./provider-pane-rows.js";
+import { useLocalEnginePane } from "./use-local-engine-pane.js";
 import { useProviderCommands } from "./use-provider-actions.js";
 import { useProviderModels } from "./use-provider-models.js";
 import { useProviderPaneController } from "./use-provider-pane-controller.js";
-import { useProviderPaneData } from "./use-provider-pane-data.js";
+import { useProviderPaneData, type ProviderPaneData } from "./use-provider-pane-data.js";
 import { useProviderPaneModel } from "./use-provider-pane-model.js";
 import { useProviderSelection } from "./use-provider-selection.js";
 import { useProviderSettingsEdits } from "./use-provider-settings-edits.js";
@@ -56,14 +60,33 @@ export interface ProvidersViewProps {
   connectedProviders?: ReadonlyArray<ConnectedProviderRow> | null | undefined;
   /** Runtime `modelChoices`: context windows and paused models. */
   modelChoices?: ReadonlyArray<ModelChoiceRef> | null | undefined;
+  /** Runtime `localEngine`; absent = a build without Mokun's own engine. */
+  localEngine?: LocalEngineStatus | null | undefined;
   /** Push the now-injected secrets to the runtime (native injects them). */
   onChanged: () => void;
+}
+
+const isFindKey = (event: KeyboardEvent): boolean =>
+  (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "f";
+
+/** While the runtime is away the pane asks again by itself. */
+function useReconnect(data: ProviderPaneData): void {
+  useEffect(() => {
+    if (!data.failed) return;
+    const timer = setInterval(() => void data.reload(), RECONNECT_MS);
+    return () => clearInterval(timer);
+  }, [data.failed, data.reload]);
 }
 
 export function ProvidersView(props: ProvidersViewProps): JSX.Element {
   const { mode, actions, settingsActions, credentialBridge, onChanged } = props;
   const catalogStatus = props.catalogStatus ?? [];
-  const data = useProviderPaneData(actions, settingsActions, props.connectedProviders);
+  const data = useProviderPaneData(
+    actions,
+    settingsActions,
+    props.connectedProviders,
+    Boolean(props.localEngine)
+  );
   const announcer = useAnnouncer();
   const confirm = useConfirmAlert(mode);
   const [frameRef, width] = useElementWidth<HTMLDivElement>();
@@ -72,11 +95,10 @@ export function ProvidersView(props: ProvidersViewProps): JSX.Element {
   const searchRef = useRef<HTMLInputElement>(null);
   const openSheet = useCallback(() => setSheetOpen(true), []);
   const pick = useProviderSelection(data.rows, !data.loading, openSheet);
-  const { selection } = pick;
+  const selectedId = pick.selection.kind === "provider" ? pick.selection.providerId : null;
+  const showsEngine = selectedId === LOCAL_ENGINE_PROVIDER;
   const entry =
-    selection.kind === "provider"
-      ? (data.providers.find((candidate) => candidate.id === selection.providerId) ?? null)
-      : null;
+    (!showsEngine && data.providers.find((candidate) => candidate.id === selectedId)) || null;
   const models = useProviderModels(actions, entry);
   const edits = useProviderSettingsEdits({
     settings: data.settings,
@@ -112,30 +134,45 @@ export function ProvidersView(props: ProvidersViewProps): JSX.Element {
     closeSheet: () => setSheetOpen(false)
   });
 
-  // While the engine is away the pane asks again by itself.
-  useEffect(() => {
-    if (!data.failed) return;
-    const timer = setInterval(() => void data.reload(), RECONNECT_MS);
-    return () => clearInterval(timer);
-  }, [data.failed, data.reload]);
+  const needsSetup = nothingSetUp(data.rows);
+  const local = useLocalEnginePane({
+    status: props.localEngine ?? null,
+    actions,
+    settingsActions,
+    onChanged,
+    data,
+    model,
+    shown: needsSetup || showsEngine
+  });
 
-  const { keyProviders, plan } = splitSetupProviders(data.providers);
+  useReconnect(data);
+
+  const setup = {
+    mode,
+    discover: actions.discoverLocalServers,
+    ...splitSetupProviders(data.providers),
+    ...controller.setup
+  };
   let body: JSX.Element;
   if (data.loading) {
     body = <ProviderPaneSkeleton mode={mode} />;
   } else if (data.failed && data.providers.length === 0) {
     body = <ProviderOffline mode={mode} onRetry={() => void data.reload()} />;
-  } else if (data.rows.length === 0) {
+  } else if (needsSetup) {
     body = (
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "4px 32px 28px" }}>
         <ProviderEmptyState
-          mode={mode}
-          discover={actions.discoverLocalServers}
-          keyProviders={keyProviders}
-          plan={plan}
+          {...setup}
           storeName={model.storeName}
           onShowAll={openSheet}
-          {...controller.setup}
+          localEngine={
+            <LocalEngineSetup
+              mode={mode}
+              local={local}
+              settings={data.settings}
+              live={model.live}
+            />
+          }
         />
       </div>
     );
@@ -157,6 +194,7 @@ export function ProvidersView(props: ProvidersViewProps): JSX.Element {
         commands={commands}
         model={model}
         controller={controller}
+        local={local}
         detailRef={detailRef}
         searchRef={searchRef}
         onAdd={openSheet}
@@ -168,14 +206,9 @@ export function ProvidersView(props: ProvidersViewProps): JSX.Element {
     <div
       ref={frameRef}
       onKeyDown={(event) => {
-        if (
-          (event.metaKey || event.ctrlKey) &&
-          event.key.toLowerCase() === "f" &&
-          searchRef.current
-        ) {
-          event.preventDefault();
-          searchRef.current.focus();
-        }
+        if (!isFindKey(event) || !searchRef.current) return;
+        event.preventDefault();
+        searchRef.current.focus();
       }}
       style={{ display: "flex", flexDirection: "column", minHeight: 0, height: "100%" }}
     >
@@ -184,13 +217,9 @@ export function ProvidersView(props: ProvidersViewProps): JSX.Element {
       {confirm.element}
       {sheetOpen ? (
         <AddProviderSheet
-          mode={mode}
-          discover={actions.discoverLocalServers}
+          {...setup}
           connected={new Set(data.rows.map((candidate) => candidate.provider))}
-          keyProviders={keyProviders}
-          plan={plan}
           onClose={() => setSheetOpen(false)}
-          {...controller.setup}
         />
       ) : null}
     </div>

@@ -270,6 +270,8 @@ pub enum GrantPurpose {
     /// Settings › chat folder: only the display path is used (the folder is a plain
     /// setting the runtime reads), so nothing consumes this grant.
     ChatFolder,
+    /// Settings › Providers › Mokun: where downloaded models go, a plain setting like `ChatFolder`.
+    ModelsFolder,
 }
 
 #[derive(Debug)]
@@ -1302,7 +1304,7 @@ async fn show_file_picker(
             // immediately and so a grant-consume failure can fall back to IPC.
             if matches!(
                 purpose,
-                GrantPurpose::WorkingFolder | GrantPurpose::ChatFolder
+                GrantPurpose::WorkingFolder | GrantPurpose::ChatFolder | GrantPurpose::ModelsFolder
             ) {
                 Some(path.to_string_lossy().into_owned())
             } else {
