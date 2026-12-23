@@ -1,9 +1,9 @@
 /**
  * Structural workbook ops through ExcelJS: insert/delete rows and columns, add/rename sheets, copy styles,
  * number formats. A library round-trip cannot keep every part, so a preflight
- * inventories what ExcelJS would drop (charts, pivots, pictures, VBA,
- * external links, data validation, tables). If any is present, the result is
- * written beside the original as `<name> (edited).xlsx` — never a silent loss.
+ * round-trips the untouched file and compares what comes out. If anything would
+ * be lost or rewritten, the result is written beside the original as
+ * `<name> (edited).xlsx` — never a silent loss.
  */
 
 import path from "node:path";
@@ -11,7 +11,7 @@ import path from "node:path";
 import { isRecord } from "../../utils/unknown-record.js";
 import { columnIndex } from "../document/ref.js";
 import { formulaTextCells } from "../office-table-normalize.js";
-import type { OoxmlPackage } from "./ooxml-package.js";
+import { OoxmlPackage } from "./ooxml-package.js";
 import type { OpOutcome } from "./docx-ops.js";
 import { spliceWithReferences } from "./xlsx-structure-shift.js";
 
@@ -52,26 +52,85 @@ export const XLSX_LIBRARY_OPS = new Set([
   "number_format"
 ]);
 
-/** What a library round-trip would not preserve. */
-export function xlsxRoundTripRisks(pkg: OoxmlPackage): string[] {
+/**
+ * Parts the library rebuilds or omits without losing anything the user made.
+ * Printer settings are the driver's state; the page setup is in the sheet.
+ */
+const REBUILT_PARTS =
+  /(?:\/|\.rels|\[Content_Types\]\.xml|xl\/calcChain\.xml|xl\/sharedStrings\.xml|docProps\/thumbnail\.\w+|xl\/printerSettings\/[^/]+\.bin)$/;
+
+/** Parts of a package by content type: the library renumbers part names, so names alone do not compare. */
+function partsByType(pkg: OoxmlPackage): Map<string, string[]> {
+  const types = pkg.text("[Content_Types].xml") ?? "";
+  const declared = new Map<string, string>(
+    [...types.matchAll(/<(?:Default|Override)\b[^>]*>/g)].flatMap((m) => {
+      const key = /\b(?:Extension|PartName)="([^"]*)"/.exec(m[0])?.[1];
+      const type = /\bContentType="([^"]*)"/.exec(m[0])?.[1];
+      return key && type ? [[key.toLowerCase(), type] as const] : [];
+    })
+  );
+  const byType = new Map<string, string[]>();
+  for (const name of pkg.names()) {
+    if (REBUILT_PARTS.test(name)) continue;
+    if (name === "docProps/custom.xml" && !/<property\b/.test(pkg.text(name) ?? "")) continue;
+    const lower = name.toLowerCase();
+    const extension = lower.slice(lower.lastIndexOf(".") + 1);
+    const type = declared.get(`/${lower}`) ?? declared.get(extension) ?? extension;
+    byType.set(type, [...(byType.get(type) ?? []), name]);
+  }
+  return byType;
+}
+
+/** How a lost part is named to the model: its folder, or its file name at the top of `xl/`. */
+function partLabel(name: string): string {
+  const segments = name.split("/");
+  if (segments[0] === "customXml") return "customXml";
+  const folder = segments.at(-2);
+  if (folder && folder !== "xl" && folder !== "docProps") return folder;
+  return segments.at(-1)!.replace(/\d*\.\w+$/, "");
+}
+
+/** `extLst` entries of all sheets, counted by their URI. */
+function sheetExtensions(pkg: OoxmlPackage): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const name of pkg.names()) {
+    if (!/^xl\/(?:worksheets|chartsheets)\/[^/]+\.xml$/.test(name)) continue;
+    for (const m of (pkg.text(name) ?? "").matchAll(/<(?:\w+:)?ext\b[^>]*\buri="([^"]*)"/g))
+      counts.set(m[1]!, (counts.get(m[1]!) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/** Parts the library keeps but rewrites, or whose ranges a splice does not follow. */
+function rewrittenContent(pkg: OoxmlPackage): string[] {
   const names = pkg.names();
-  const risks: string[] = [];
-  if (names.some((n) => n.startsWith("xl/charts/"))) risks.push("charts");
-  if (names.some((n) => n.startsWith("xl/pivotTables/") || n.startsWith("xl/pivotCache/")))
-    risks.push("pivot tables");
-  if (names.some((n) => n.startsWith("xl/media/") || n.startsWith("xl/drawings/")))
-    risks.push("pictures/drawings");
-  if (names.includes("xl/vbaProject.bin")) risks.push("macros (VBA)");
-  if (names.some((n) => n.startsWith("xl/externalLinks/"))) risks.push("external links");
-  if (names.some((n) => n.startsWith("xl/tables/"))) risks.push("Excel tables");
+  const found: string[] = [];
+  if (names.some((n) => /^xl\/(?:media\/|drawings\/drawing[^/]*\.xml$)/.test(n)))
+    found.push("pictures/drawings");
+  if (names.some((n) => n.startsWith("xl/tables/"))) found.push("Excel tables");
   if (
     names.some(
       (n) =>
         /^xl\/worksheets\/sheet\d+\.xml$/.test(n) && /<dataValidations\b/.test(pkg.text(n) ?? "")
     )
   )
-    risks.push("data validation");
-  return risks;
+    found.push("data validation");
+  return found;
+}
+
+/** What a library round-trip of this workbook would not preserve. */
+export async function xlsxRoundTripRisks(original: Buffer): Promise<string[]> {
+  const before = OoxmlPackage.openBytes(new Uint8Array(original));
+  const workbook = await loadWorkbook(original);
+  const after = OoxmlPackage.openBytes(new Uint8Array(await workbook.xlsx.writeBuffer()));
+  const kept = partsByType(after);
+  const lost = [...partsByType(before)].flatMap(([type, names]) =>
+    names.length > (kept.get(type)?.length ?? 0) ? names.map(partLabel) : []
+  );
+  const extensions = sheetExtensions(after);
+  if ([...sheetExtensions(before)].some(([uri, count]) => count > (extensions.get(uri) ?? 0)))
+    lost.push("sheet extensions (extLst)");
+  return [...new Set([...lost, ...rewrittenContent(before)])];
 }
 
 /** `<dir>/<stem> (edited).<ext>` — never overwrites an existing file. */

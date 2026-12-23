@@ -65,6 +65,8 @@ import {
   XLSX_LIBRARY_OPS,
   type XlsxLibraryOp
 } from "./xlsx-library-ops.js";
+import { refreshFormulaResults } from "./xlsx-formula-cache.js";
+import { xlsxSheets } from "./xlsx-ops.js";
 
 export type { EditableKind, EditDocumentFailure, EditDocumentOutcome };
 
@@ -108,8 +110,8 @@ interface EditSession {
   /** ExcelJS wrote bytes the package has not seen as edits. */
   libraryWrote: boolean;
   outputAbs: string;
-  /** Round-trip risks of the file as opened, before any write. */
-  risks: string[];
+  /** The file as opened, for the round-trip preflight. */
+  original: Buffer;
   notes: string[];
 }
 
@@ -233,14 +235,24 @@ async function flushLibraryPlans(session: EditSession, run: OpRun): Promise<void
   }
   // ExcelJS bytes only for a workbook it actually changed: a no-op round trip would drop charts and styles.
   if (applied === 0) return;
+  // Moved cells leave stored results stale; the library also drops an earlier recalculation flag.
+  const stale =
+    plans.some((item) => !COORDINATE_SAFE_LIBRARY_OPS.has(item.op.op)) ||
+    /fullCalcOnLoad="1"/.test(session.pkg.text("xl/workbook.xml") ?? "");
   session.pkg = OoxmlPackage.openBytes(new Uint8Array(await workbook.xlsx.writeBuffer()));
   session.libraryWrote = true;
-  if (session.risks.length && session.outputAbs === session.abs) {
-    session.outputAbs = editedCopyPath(session.abs, existsSync);
-    session.notes.push(
-      `The workbook contains ${session.risks.join(", ")}, which a structural edit cannot keep — the original is unchanged and the result was written to ${path.basename(session.outputAbs)}.`
+  if (stale)
+    refreshFormulaResults(
+      session.pkg,
+      xlsxSheets(session.pkg).map((sheet) => sheet.part)
     );
-  }
+  if (session.outputAbs !== session.abs) return;
+  const risks = await xlsxRoundTripRisks(session.original);
+  if (!risks.length) return;
+  session.outputAbs = editedCopyPath(session.abs, existsSync);
+  session.notes.push(
+    `The workbook contains ${risks.join(", ")}, which a structural edit cannot keep — the original is unchanged and the result was written to ${path.basename(session.outputAbs)}.`
+  );
 }
 
 interface EditDocumentOptions {
@@ -304,7 +316,7 @@ async function editDocumentLocked(
     pkg,
     libraryWrote: false,
     outputAbs: abs,
-    risks: kind === "xlsx" ? xlsxRoundTripRisks(pkg) : [],
+    original,
     notes: []
   };
   for (const [at, rawOp] of ops.entries())

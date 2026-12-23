@@ -118,10 +118,19 @@ interface WorksheetLike {
           isMerged?: boolean;
           master?: { address: string };
           address: string;
+          formula?: string;
         };
       }
     | undefined;
   getColumn(index: number): { hidden?: boolean };
+}
+
+/** A shared-formula follower names its anchor cell; read it with the formula it stands for. */
+function ownFormulaValue(cell: { value: unknown; formula?: string }): unknown {
+  const value = cell.value;
+  if (!value || typeof value !== "object" || !("sharedFormula" in value) || !cell.formula)
+    return value;
+  return { formula: cell.formula, result: (value as { result?: unknown }).result };
 }
 
 /** Read one worksheet into an addressed sheet unit (or null when it is empty). */
@@ -150,7 +159,7 @@ function readWorksheet(
       const mergedChild = cell.isMerged && cell.master && cell.master.address !== cell.address;
       const reading = mergedChild
         ? { display: "", raw: null }
-        : readCellValue(cell.value, cell.numFmt);
+        : readCellValue(ownFormulaValue(cell), cell.numFmt);
       if ("uncalculated" in reading && reading.uncalculated) uncalculated += 1;
       cells.push(reading.display);
       raw.push(reading.raw);

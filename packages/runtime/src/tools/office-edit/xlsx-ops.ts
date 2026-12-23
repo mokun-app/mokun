@@ -3,8 +3,8 @@
  * surgical SpreadsheetML edits for cell values, formulas and appended rows.
  * Charts, pivots, tables, data validation, VBA and styles stay byte-identical;
  * strings are written inline (`inlineStr`) so the shared-string table is never
- * rewritten; formulas get a cached result when simple (`xlsx-formula-eval`) and
- * the workbook is flagged to recalculate on open.
+ * rewritten; stored formula results are refreshed after every change
+ * (`xlsx-formula-cache`).
  */
 
 import { columnIndex, columnLetters } from "../document/ref.js";
@@ -13,9 +13,10 @@ import {
   looksLikeFormulaText,
   type FormulaTextCell
 } from "../office-table-normalize.js";
-import { evaluateSimpleFormula, formulaReferencesCell } from "../xlsx-formula-eval.js";
+import { formulaReferencesCell } from "../xlsx-formula-eval.js";
 import { escapeXml, unescapeXml, type OoxmlPackage } from "./ooxml-package.js";
 import type { OpOutcome } from "./docx-ops.js";
+import { refreshFormulaResults } from "./xlsx-formula-cache.js";
 
 const WORKBOOK = "xl/workbook.xml";
 const CALC_CHAIN = "xl/calcChain.xml";
@@ -137,30 +138,17 @@ function numericLookup(
 function cellXml(
   ref: string,
   style: string,
-  input: { value?: XlsxCellInput; formula?: string },
-  cached?: number
+  input: { value?: XlsxCellInput; formula?: string }
 ): string {
   const s = style ? ` s="${style}"` : "";
   if (input.formula !== undefined) {
-    return `<c r="${ref}"${s}><f>${escapeXml(input.formula.replace(/^=/, ""))}</f>${cached !== undefined ? `<v>${cached}</v>` : ""}</c>`;
+    return `<c r="${ref}"${s}><f>${escapeXml(input.formula.replace(/^=/, ""))}</f></c>`;
   }
   const value = input.value ?? null;
   if (value === null || value === "") return `<c r="${ref}"${s}/>`;
   if (typeof value === "number") return `<c r="${ref}"${s}><v>${value}</v></c>`;
   if (typeof value === "boolean") return `<c r="${ref}"${s} t="b"><v>${value ? 1 : 0}</v></c>`;
   return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${escapeXml(value)}</t></is></c>`;
-}
-
-function markRecalc(pkg: OoxmlPackage): void {
-  const workbook = pkg.text(WORKBOOK);
-  if (!workbook || /fullCalcOnLoad="1"/.test(workbook)) return;
-  const next = /<calcPr\b/.test(workbook)
-    ? workbook.replace(/<calcPr\b/, '<calcPr fullCalcOnLoad="1"')
-    : workbook.replace("</workbook>", '<calcPr fullCalcOnLoad="1"/></workbook>');
-  pkg.setText(
-    WORKBOOK,
-    next.replace(/(<calcPr fullCalcOnLoad="1")([^>]*?)\sfullCalcOnLoad="[^"]*"/, "$1$2")
-  );
 }
 
 /** Put `cell` into one row's XML keeping column order. */
@@ -361,9 +349,8 @@ export function xlsxSetCells(
   if (!sheetXml) return { ok: false, reason: `sheet part ${sheet.part} missing` };
   const rows = new SheetRows(sheetXml);
   const strings = sharedStrings(pkg);
-  const lines: string[] = [];
+  const changed: Array<{ ref: string; line: string; formula?: string }> = [];
   const formulaText: FormulaTextCell[] = [];
-  let formulas = 0;
   let formulaCleared = false;
   for (const edit of edits) {
     const m = /^\$?([A-Z]{1,3})\$?(\d{1,7})$/i.exec(edit.ref.trim());
@@ -386,31 +373,40 @@ export function xlsxSetCells(
     const refused = refusedCellEdit(edit, { sheet: sheet.name, ref, row, col, rows });
     if (refused) return { ok: false, reason: refused };
     if (existing && edit.formula === undefined && /<f\b/.test(existing.xml)) formulaCleared = true;
-    const cached =
-      edit.formula !== undefined
-        ? evaluateSimpleFormula(
-            edit.formula,
-            numericLookup((n) => rows.rowXml(n))
-          )
-        : undefined;
-    if (edit.formula !== undefined) formulas += 1;
-    else if (typeof edit.value === "string" && looksLikeFormulaText(edit.value))
+    if (
+      edit.formula === undefined &&
+      typeof edit.value === "string" &&
+      looksLikeFormulaText(edit.value)
+    )
       formulaText.push({ ref: `${sheet.name}!${ref}`, text: edit.value });
-    rows.upsert(row, col, cellXml(ref, style, edit, cached));
+    rows.upsert(row, col, cellXml(ref, style, edit));
     const label =
       col > 1 && rowXml ? cellDisplay(findCell(rowXml, `A${row}`)?.xml ?? null, strings) : "";
     const after =
       edit.formula !== undefined
-        ? `=${edit.formula.replace(/^=/, "")}${cached !== undefined ? ` (= ${cached})` : ""}`
+        ? `=${edit.formula.replace(/^=/, "")}`
         : JSON.stringify(edit.value ?? null);
-    lines.push(
-      `${sheet.name}!${ref}${label ? ` (${label})` : ""}: ${before ? JSON.stringify(before) : "empty"} → ${after}`
-    );
+    changed.push({
+      ref,
+      ...(edit.formula !== undefined ? { formula: edit.formula } : {}),
+      line: `${sheet.name}!${ref}${label ? ` (${label})` : ""}: ${before ? JSON.stringify(before) : "empty"} → ${after}`
+    });
   }
   pkg.setText(sheet.part, rows.toString());
-  if (formulas) markRecalc(pkg);
   if (formulaCleared) dropCalcChain(pkg);
+  const results = refreshFormulas(pkg).get(sheet.part);
+  const lines = changed.map(({ ref, line, formula }) => {
+    const result = formula === undefined ? undefined : results?.get(ref);
+    return result === undefined ? line : `${line} (= ${result})`;
+  });
   return { ok: true, summary: lines.join("; "), formulaText };
+}
+
+function refreshFormulas(pkg: OoxmlPackage): Map<string, Map<string, number>> {
+  return refreshFormulaResults(
+    pkg,
+    xlsxSheets(pkg).map((sheet) => sheet.part)
+  );
 }
 
 /**
@@ -483,6 +479,7 @@ export function xlsxAppendRows(
     }
   );
   pkg.setText(sheet.part, next);
+  refreshFormulas(pkg);
   return {
     ok: true,
     summary: `${sheet.name}: appended ${rows.length} row(s) at rows ${last + 1}–${endRow}`,
