@@ -331,7 +331,7 @@ Settings → **Providers**. Mokun supports 27 provider types:
 | -------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------- |
 | LM Studio            | Local | OpenAI-compatible at `localhost:1234`; what `mokun exec` uses without a setting. In the app you pick the provider yourself |
 | Ollama               | Local | `localhost:11434` by default                                                                                               |
-| llama.cpp            | Local | `llama-server`, OpenAI-compatible at `127.0.0.1:8080/v1`                                                                   |
+| llama.cpp            | Local | `llama-server`; `127.0.0.1:8080/v1` unless you set an address. A running one is also found on `:9931`, its current default |
 | OpenAI               | Cloud | API key required                                                                                                           |
 | Azure OpenAI         | Cloud | Endpoint + API key + deployment names                                                                                      |
 | Anthropic            | Cloud | API key + optional base URL override                                                                                       |

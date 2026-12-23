@@ -9,10 +9,11 @@
  * catalog provider holds an API key is probed with it (llama-server `--api-key`,
  * LM Studio auth): the key goes to that loopback URL only.
  *
- * Several servers default to the same port (llama.cpp, llamafile, MLX-LM and
- * LocalAI all use :8080). A URL is probed once and named from what the server
- * itself says (`owned_by` in its listing, llama.cpp's native `/props`); a
- * shared port without such evidence is a generic "Local server (:port)".
+ * A port is a default, not an identity: servers share them (vLLM and Splash
+ * :8000; llama.cpp, Basalt, NInfer and LocalAI :8080) and users move them. A
+ * URL is probed once and named from what the server itself says, on whichever
+ * port (`owned_by` in its listing, else llama.cpp's native `/props`); a shared
+ * port without such evidence is a generic "Local server (:port)".
  */
 
 import { opClass } from "../utils/learned-deadline.js";
@@ -24,6 +25,7 @@ import {
   customProviderWireId,
   listCustomProviderSlots
 } from "../utils/global-provider-settings.js";
+import { KNOWN_LOCAL_SERVERS, type KnownLocalServer } from "./known-local-servers.js";
 import { getProviderConnectionInfo } from "./provider-factory.js";
 import { isLoopbackProviderUrl, providerServerRoot } from "./provider-url-utils.js";
 import { trimTrailing } from "../utils/char-trim.js";
@@ -43,65 +45,6 @@ export interface LocalServerInfo {
   /** The runtime provider that already points at this URL (`lmstudio`, `ollama`, `llamacpp`, `custom:<id>`). */
   configuredProviderId?: string;
 }
-
-/** Fixed-port servers are named by their port; a shared port needs `evidence`. */
-export interface KnownLocalServer {
-  kind: string;
-  name: string;
-  baseUrl: string;
-  always?: true;
-  identify: "port" | "evidence";
-  /** `owned_by` values (lower case) the server's own listing carries. */
-  ownedBy?: readonly string[];
-  /** The server answers llama.cpp's native `/props`. */
-  props?: true;
-  /** Catalog provider that serves this URL: its configured address and key are what the row probes. */
-  provider?: { id: string };
-}
-
-/**
- * Default endpoints are each server's documented port. llamafile, MLX-LM and
- * LocalAI also default to :8080 but answer nothing that tells them from
- * llama-server, so they surface as the generic row of that port.
- */
-export const KNOWN_LOCAL_SERVERS: readonly KnownLocalServer[] = [
-  {
-    kind: "lmstudio",
-    name: "LM Studio",
-    baseUrl: "http://localhost:1234/v1",
-    always: true,
-    identify: "port",
-    provider: { id: "lmstudio" }
-  },
-  {
-    kind: "ollama",
-    name: "Ollama",
-    baseUrl: "http://localhost:11434/v1",
-    always: true,
-    identify: "port",
-    provider: { id: "ollama" }
-  },
-  { kind: "splash", name: "Splash", baseUrl: "http://127.0.0.1:1235/v1", identify: "port" },
-  {
-    kind: "llamacpp",
-    name: "llama.cpp",
-    baseUrl: "http://127.0.0.1:8080/v1",
-    identify: "evidence",
-    ownedBy: ["llamacpp"],
-    props: true,
-    provider: { id: "llamacpp" }
-  },
-  { kind: "vllm", name: "vLLM", baseUrl: "http://127.0.0.1:8000/v1", identify: "port" },
-  { kind: "jan", name: "Jan", baseUrl: "http://127.0.0.1:1337/v1", identify: "port" },
-  { kind: "koboldcpp", name: "KoboldCpp", baseUrl: "http://127.0.0.1:5001/v1", identify: "port" },
-  {
-    kind: "text-generation-webui",
-    name: "text-generation-webui",
-    baseUrl: "http://127.0.0.1:5000/v1",
-    identify: "port"
-  },
-  { kind: "gpt4all", name: "GPT4All", baseUrl: "http://127.0.0.1:4891/v1", identify: "port" }
-];
 
 /**
  * Prior and floor of the learned `probe:local-server` deadline: one listing call to a loopback port.
@@ -171,6 +114,16 @@ function resolveServer(
     return { entry, baseUrl: entry.baseUrl, providerPointsHere: false, apiKey: "" };
   }
   return { entry, baseUrl: configured, providerPointsHere: true, apiKey };
+}
+
+/** Default addresses beside the one the provider points at; no key goes there. */
+function furtherAddresses(entry: KnownLocalServer): ResolvedServer[] {
+  return (entry.alsoAt ?? []).map((baseUrl) => ({
+    entry,
+    baseUrl,
+    providerPointsHere: false,
+    apiKey: ""
+  }));
 }
 
 async function getJson(fetchImpl: FetchFn, url: string, apiKey: string): Promise<unknown> {
@@ -302,21 +255,24 @@ async function ownedByOtherKind(
   return server;
 }
 
+/**
+ * The known server behind a listing. A name the server gives itself decides,
+ * also against the servers expected at this address and against `/props`,
+ * which engines other than llama.cpp serve too.
+ */
 async function identify(
+  table: readonly KnownLocalServer[],
   candidates: readonly KnownLocalServer[],
   listing: Listing,
   baseUrl: string,
   fetchImpl: FetchFn,
   apiKey: string
 ): Promise<KnownLocalServer | undefined> {
-  const byOwner = candidates.find((candidate) =>
-    candidate.ownedBy?.some((owner) => listing.ownedBy.has(owner))
-  );
+  const byOwner = table.find((known) => known.ownedBy?.some((owner) => listing.ownedBy.has(owner)));
   if (byOwner) return byOwner;
-  for (const candidate of candidates) {
-    if (candidate.props && (await answersLlamaCppProps(fetchImpl, baseUrl, apiKey)))
-      return candidate;
-  }
+  const byProps =
+    listing.ownedBy.size === 0 ? candidates.find((candidate) => candidate.props) : undefined;
+  if (byProps && (await answersLlamaCppProps(fetchImpl, baseUrl, apiKey))) return byProps;
   const byPort = candidates.filter((candidate) => candidate.identify === "port");
   return byPort.length === 1 ? byPort[0] : undefined;
 }
@@ -349,14 +305,13 @@ export async function discoverLocalServers(
 ): Promise<LocalServerInfo[]> {
   const fetchImpl = options.fetchImpl ?? globalThis.fetch;
   const { settings } = options;
+  const table = options.table ?? KNOWN_LOCAL_SERVERS;
   const resolved = await Promise.all(
-    (options.table ?? KNOWN_LOCAL_SERVERS).map((entry) =>
-      ownedByOtherKind(resolveServer(entry, settings), fetchImpl)
-    )
+    table.map((entry) => ownedByOtherKind(resolveServer(entry, settings), fetchImpl))
   );
 
   const groups = new Map<string, ResolvedServer[]>();
-  for (const server of resolved) {
+  for (const server of [...resolved, ...table.flatMap(furtherAddresses)]) {
     const key = urlKey(server.baseUrl);
     groups.set(key, [...(groups.get(key) ?? []), server]);
   }
@@ -391,15 +346,16 @@ export async function discoverLocalServers(
       }
       if (listing.status === "not-running") return [];
       const entry = await identify(
+        table,
         members.map((member) => member.entry),
         listing,
         baseUrl,
         fetchImpl,
         apiKey
       );
-      const providerPointsHere = members.find(
-        (member) => member.entry === entry
-      )?.providerPointsHere;
+      const providerPointsHere = members.some(
+        (member) => member.entry === entry && member.providerPointsHere
+      );
       const providerId = providerPointsHere ? entry?.provider?.id : custom;
       return [
         {

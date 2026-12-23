@@ -90,7 +90,7 @@ Big jobs split into helpers that run side by side — each with a coffee name an
 
 A model on your own machine is free, private and works offline. Mokun is made to get real work out of it:
 
-- **It finds your local server.** LM Studio, Ollama, llama.cpp, vLLM, Splash, Jan, KoboldCpp, text-generation-webui and GPT4All are picked up on their own; context window and capabilities are read from the live server.
+- **It finds your local server.** LM Studio, Ollama, llama.cpp, vLLM, Splash, Basalt, NInfer, Jan, KoboldCpp, text-generation-webui and GPT4All are picked up on their own; context window and capabilities are read from the live server.
 - **It doesn't make the model read twice.** The start of every request stays byte-for-byte the same and history is append-only, so the server reuses its KV cache instead of re-reading the whole conversation each turn.
 - **It knows what it is talking to.** Grammar, scaffolding and how closely it steers adapt to the live model and server — the same loop serves a 3B-active MoE and a frontier model.
 - **Its own small models come with it.** Search over your documents, OCR, dictation and read-aloud run on small models bundled with the app.

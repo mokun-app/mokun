@@ -2,11 +2,8 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  KNOWN_LOCAL_SERVERS,
-  discoverLocalServers,
-  type KnownLocalServer
-} from "./local-server-discovery.js";
+import { KNOWN_LOCAL_SERVERS, type KnownLocalServer } from "./known-local-servers.js";
+import { discoverLocalServers } from "./local-server-discovery.js";
 import { PROVIDER_REGISTRY } from "./provider-types.js";
 
 type Handler = (url: string) => { status?: number; body: unknown } | undefined;
@@ -362,6 +359,82 @@ describe("discoverLocalServers", () => {
     });
   });
 
+  describe("a server that names itself", () => {
+    /** The shipped table answered by one synthetic server at `at`; every other address refuses. */
+    async function discoverShipped(
+      at: string,
+      owner: string | undefined,
+      options: { props?: boolean; settings?: object } = {}
+    ) {
+      const fetchImpl = vi.fn(async (url: string) => {
+        if (url === `${at}/v1/models`) {
+          return Response.json({ data: [{ id: "m", ...(owner ? { owned_by: owner } : {}) }] });
+        }
+        if (options.props && url === `${at}/props`) {
+          return Response.json({ default_generation_settings: { n_ctx: 4096 } });
+        }
+        throw new TypeError("fetch failed");
+      });
+      const rows = await discoverLocalServers({
+        fetchImpl: fetchImpl as unknown as typeof fetch,
+        ...(options.settings ? { settings: options.settings as never } : {})
+      });
+      return rows.filter((row) => !row.always);
+    }
+
+    it.each([
+      ["splash", "http://127.0.0.1:8000", "Splash"],
+      ["splash", "http://127.0.0.1:1235", "Splash"],
+      ["vllm", "http://127.0.0.1:8000", "vLLM"],
+      ["llamacpp", "http://127.0.0.1:9931", "llama.cpp"],
+      ["llamacpp", "http://127.0.0.1:8080", "llama.cpp"],
+      ["llamacpp", "http://127.0.0.1:5000", "llama.cpp"]
+    ])("is found as %s at %s", async (owner, at, name) => {
+      const rows = await discoverShipped(at, owner);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ kind: owner, name, baseUrl: `${at}/v1`, models: ["m"] });
+    });
+
+    it.each([
+      ["basalt", "Basalt"],
+      ["ninfer", "NInfer"],
+      ["someone", "Local server (:8080)"]
+    ])("%s is not taken for llama.cpp although it answers /props", async (owner, name) => {
+      const rows = await discoverShipped("http://127.0.0.1:8080", owner, { props: true });
+      expect(rows.map((row) => row.name)).toEqual([name]);
+    });
+
+    it("leaves a nameless server on a port vLLM and Splash share generic", async () => {
+      const rows = await discoverShipped("http://127.0.0.1:8000", undefined);
+      expect(rows.map((row) => row.name)).toEqual(["Local server (:8000)"]);
+    });
+
+    it("maps llama.cpp's current port to its provider only once the provider points there", async () => {
+      const at = "http://127.0.0.1:9931";
+      const [found] = await discoverShipped(at, "llamacpp", { settings: {} });
+      expect(found).not.toHaveProperty("configuredProviderId");
+      const [saved] = await discoverShipped(at, "llamacpp", {
+        settings: { providerBaseUrls: { llamacpp: `${at}/v1` } }
+      });
+      expect(saved?.configuredProviderId).toBe("llamacpp");
+    });
+
+    it("sends the provider's key to its own address, not to the other default", async () => {
+      const seen = new Map<string, string | undefined>();
+      const fetchImpl = vi.fn(async (url: string, init?: RequestInit) => {
+        seen.set(url, new Headers(init?.headers).get("authorization") ?? undefined);
+        throw new TypeError("fetch failed");
+      });
+      await discoverLocalServers({
+        fetchImpl: fetchImpl as unknown as typeof fetch,
+        settings: { providerApiKeys: { llamacpp: "llama-key-synthetic" } } as never
+      });
+      expect(seen.get("http://127.0.0.1:8080/v1/models")).toBe("Bearer llama-key-synthetic");
+      expect(seen.has("http://127.0.0.1:9931/v1/models")).toBe(true);
+      expect(seen.get("http://127.0.0.1:9931/v1/models")).toBeUndefined();
+    });
+  });
+
   describe("configuredProviderId", () => {
     it("maps a found server to the custom provider already pointing at its URL", async () => {
       const url = await listen(listing([{ id: "m" }]));
@@ -400,8 +473,11 @@ describe("KNOWN_LOCAL_SERVERS", () => {
   });
 
   it("targets only loopback addresses and one entry per kind", () => {
-    for (const entry of KNOWN_LOCAL_SERVERS) {
-      expect(new URL(entry.baseUrl).hostname).toMatch(/^(127\.0\.0\.1|localhost)$/);
+    for (const url of KNOWN_LOCAL_SERVERS.flatMap((entry) => [
+      entry.baseUrl,
+      ...(entry.alsoAt ?? [])
+    ])) {
+      expect(new URL(url).hostname).toMatch(/^(127\.0\.0\.1|localhost)$/);
     }
     const kinds = KNOWN_LOCAL_SERVERS.map((entry) => entry.kind);
     expect(new Set(kinds).size).toBe(kinds.length);
