@@ -78,30 +78,33 @@ async function setChatThinkingMode(
   }
   // A pick answers for this chat even when it equals the app setting, so
   // the level an agent run gave the chat goes either way.
-  deps.store.setState((prev) => withSessionThinkingState(prev, undefined));
-  const currentSettings = deps.getSettings?.();
-  if (currentSettings && deps.updateSettings) {
-    const state = deps.store.getState();
-    // The pick is also remembered for the model it was made on, so switching
-    // back to that model brings it back.
-    const model = {
-      modelId: state.activeModel,
-      provider: state.activeProvider || currentSettings.provider
-    };
-    await deps.updateSettings({
-      ...currentSettings,
-      chatThinkingMode: trimmed,
-      ...(model.modelId
-        ? {
-            chatThinkingModeByModel: rememberThinkingModeForModel(
-              currentSettings.chatThinkingModeByModel,
-              model,
-              trimmed
-            )
-          }
-        : {})
-    });
-  }
+  const chat = deps.store;
+  chat.setState((prev) => withSessionThinkingState(prev, undefined));
+  const state = chat.getState();
+  await deps.changeSettings?.(
+    (current) => {
+      // The pick is also remembered for the model it was made on, so switching
+      // back to that model brings it back.
+      const model = {
+        modelId: state.activeModel,
+        provider: state.activeProvider || current.provider
+      };
+      return {
+        ...current,
+        chatThinkingMode: trimmed,
+        ...(model.modelId
+          ? {
+              chatThinkingModeByModel: rememberThinkingModeForModel(
+                current.chatThinkingModeByModel,
+                model,
+                trimmed
+              )
+            }
+          : {})
+      };
+    },
+    { chatStore: chat }
+  );
   return { success: true };
 }
 
@@ -109,24 +112,25 @@ async function setModelAction(deps: IpcServerDeps, params: unknown) {
   const { model, provider } = params as { model: string; provider?: string };
   const nextModel = String(model ?? "").trim();
   const nextProvider = typeof provider === "string" ? provider.trim() : "";
-  const currentSettings = deps.getSettings?.();
-  // The pick belongs to the focused chat. A bare model id (no provider)
-  // comes from the default provider's catalog, so it runs there. The app
-  // default below only seeds new chats.
-  const pickProvider = nextProvider || currentSettings?.provider?.trim() || "";
+  // The pick belongs to the chat this call names; focus may move while it is written. A bare
+  // model id (no provider) comes from the default provider's catalog, so it runs there. The
+  // app default below only seeds new chats.
+  const chat = deps.store;
+  const pickProvider = nextProvider || deps.getSettings?.()?.provider?.trim() || "";
   await deps.selectionStore.setDefaultModel(nextModel);
-  deps.store.setState((prev) => ({
+  chat.setState((prev) => ({
     ...prev,
     activeModel: nextModel,
     activeProvider: pickProvider || prev.activeProvider
   }));
-  if (currentSettings && deps.updateSettings) {
-    await deps.updateSettings({
-      ...currentSettings,
+  await deps.changeSettings?.(
+    (current) => ({
+      ...current,
       defaultModel: nextModel,
       ...(nextProvider ? { provider: nextProvider } : {})
-    });
-  }
+    }),
+    { chatStore: chat }
+  );
   return { success: true };
 }
 

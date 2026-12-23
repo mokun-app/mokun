@@ -27,7 +27,7 @@ import {
   projectSettingsRoot,
   switchOverrideRoot
 } from "./provider-bootstrap.js";
-import type { SettingsUpdater } from "./settings-apply.js";
+import { enqueueSettingsWrite, type SettingsUpdater } from "./settings-apply.js";
 
 type SettingsCallOptions = Parameters<NonNullable<IpcServerDeps["updateSettings"]>>[1];
 
@@ -102,6 +102,7 @@ export function settingsIpcDeps(
   IpcServerDeps,
   | "getSettings"
   | "updateSettings"
+  | "changeSettings"
   | "resetSettings"
   | "removeProvider"
   | "gatewayForProvider"
@@ -121,17 +122,11 @@ export function settingsIpcDeps(
   | "claudePlugins"
   | "localLibrary"
 > {
-  let settingsUpdateQueue: Promise<void> = Promise.resolve();
-  const enqueueUpdate = async (apply: () => Promise<void>): Promise<void> => {
-    const run = settingsUpdateQueue.then(apply, apply);
-    settingsUpdateQueue = run.then(
-      () => undefined,
-      () => undefined
-    );
-    await run;
-  };
+  const enqueueUpdate = (apply: () => Promise<void>): Promise<void> =>
+    enqueueSettingsWrite(ctx, apply);
   return {
-    localLibrary: localLibraryFor(ctx, settingsUpdater, enqueueUpdate),
+    localLibrary: localLibraryFor(ctx, settingsUpdater),
+    changeSettings: (change, options) => settingsUpdater.changeSettings(change, options),
     getSettings: (options) => {
       settingsUpdater.syncInMemorySettingsFromGlobalProvider();
       const root =

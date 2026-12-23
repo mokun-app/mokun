@@ -228,6 +228,14 @@ export interface IpcServerDeps
   attachments?: AttachmentPort;
   getSettings?: (options?: { workspaceRoot?: string; scope?: IpcSwitchScope }) => AppSettings;
   updateSettings?: (settings: AppSettings, options?: UpdateSettingsOptions) => Promise<void> | void;
+  /**
+   * How a route that moves a few keys writes: `change` derives the app settings from what they are
+   * once every earlier write is done. `chatStore` is the chat a model or thinking pick answers for.
+   */
+  changeSettings?: (
+    change: (current: AppSettings) => AppSettings,
+    options?: { replaceAllowedCommands?: boolean; chatStore?: IpcServerDeps["store"] }
+  ) => Promise<void>;
   /** Drop a provider and everything checked under it; reports the live pick it moved, if any. */
   removeProvider?: (
     provider: string

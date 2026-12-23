@@ -9,6 +9,7 @@ import {
 } from "./action-router.js";
 import type { IpcActionResult } from "./protocol.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
+import type { AppSettings } from "../agent/theme.js";
 
 describe("IPC action router", () => {
   it("routes a backup request while retaining companion authorization", async () => {
@@ -320,11 +321,13 @@ describe("settings over the companion tier", () => {
   };
 
   function routerFor(tier: "local" | "companion") {
-    const updateSettings = vi.fn(async () => {});
+    const updateSettings = vi.fn(async (_next: AppSettings) => {});
     const setDefaultModel = vi.fn(async () => {});
     const deps = {
       getSettings: () => ({ ...settings }),
       updateSettings,
+      changeSettings: async (change: (current: AppSettings) => AppSettings) =>
+        updateSettings(change({ ...settings } as unknown as AppSettings)),
       selectionStore: { setDefaultModel },
       store: new AgentStore()
     } as unknown as IpcServerDeps;

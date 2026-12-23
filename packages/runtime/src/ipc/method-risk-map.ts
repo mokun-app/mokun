@@ -252,6 +252,7 @@ export const IPC_HTTP_ROUTE_TIER_DECISIONS: Readonly<Record<string, string>> = {
     "microphone upload of a client without on-device recognition: local clients only, a phone recognizes on-device",
   "/api/speech/dictate":
     "one recorded utterance to text for a client without on-device recognition: local clients only, a phone recognizes on-device",
+  "/api/diagnostics/export": "refused: the support bundle is for this Mac's clients only",
   "/api/browser-pane/frame":
     "the pane's page view; what it may open is bounded by browserPaneNavigate (web pages only)"
 };

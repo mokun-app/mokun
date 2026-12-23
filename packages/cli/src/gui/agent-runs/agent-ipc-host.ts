@@ -405,10 +405,10 @@ export function createAgentsHost(ctx: GuiRuntimeContext): AgentsHost {
     },
     setAgentsPaused: async ({ paused }) => {
       // `applyAgentsPauseChange` runs inside the settings update.
-      await createSettingsUpdater(ctx).applySettingsUpdate({
-        ...ctx.settings,
+      await createSettingsUpdater(ctx).changeSettings((current) => ({
+        ...current,
         agentsPaused: paused
-      });
+      }));
       return { success: true, paused: ctx.settings.agentsPaused === true };
     },
     getChatAgentSeed: ({ sessionId }) => {

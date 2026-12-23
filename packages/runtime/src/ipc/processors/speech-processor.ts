@@ -82,11 +82,8 @@ async function acceptTerms(deps: IpcServerDeps, params: unknown): Promise<IpcAct
   if (version !== SPEECH_TERMS_VERSION) {
     return refused("version_mismatch", `the current terms are version ${SPEECH_TERMS_VERSION}`);
   }
-  if (!deps.updateSettings) return refused("unavailable", "settings are not available");
-  await deps.updateSettings(
-    { ...(globalSettings(deps) as AppSettings), speechTermsAcceptedVersion: version },
-    { scope: "global" }
-  );
+  if (!deps.changeSettings) return refused("unavailable", "settings are not available");
+  await deps.changeSettings((current) => ({ ...current, speechTermsAcceptedVersion: version }));
   return { handled: true, result: { success: true, version } };
 }
 
@@ -94,30 +91,26 @@ async function acceptTerms(deps: IpcServerDeps, params: unknown): Promise<IpcAct
 const SPEECH_SPEED_RANGE = { min: 0.5, max: 2 } as const;
 
 /**
- * Voice and pace only: the stored settings are read and written back whole, so no other key moves.
+ * Voice and pace only: changed on the stored settings, so no other key moves.
  * `voiceId: null` resets to the engine default, stored as `""` so the reset survives the
  * whole-settings merge (an absent key is kept there); absent keeps the stored voice.
  */
 async function setPreferences(deps: IpcServerDeps, params: unknown): Promise<IpcActionResult> {
   const { voiceId, speed } = params as { voiceId?: string | null; speed: number };
   if (!Number.isFinite(speed)) return refused("invalid", "speed must be a number");
-  if (!deps.updateSettings) return refused("unavailable", "settings are not available");
+  if (!deps.changeSettings) return refused("unavailable", "settings are not available");
   const clamped = Math.min(SPEECH_SPEED_RANGE.max, Math.max(SPEECH_SPEED_RANGE.min, speed));
-  const current = globalSettings(deps) as AppSettings;
   const voice =
     voiceId === null
       ? ""
       : typeof voiceId === "string" && voiceId.trim() !== ""
         ? voiceId
         : undefined;
-  await deps.updateSettings(
-    {
-      ...current,
-      ...(voice !== undefined ? { speechVoiceId: voice } : {}),
-      speechSpeed: clamped
-    },
-    { scope: "global" }
-  );
+  await deps.changeSettings((current) => ({
+    ...current,
+    ...(voice !== undefined ? { speechVoiceId: voice } : {}),
+    speechSpeed: clamped
+  }));
   return { handled: true, result: { success: true } };
 }
 

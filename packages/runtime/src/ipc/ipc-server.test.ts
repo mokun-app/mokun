@@ -231,7 +231,7 @@ describe("IpcServer", () => {
       ...defaultSettings,
       allowedCommands: ["git"]
     };
-    const updateSettings = vi.fn(async (next: AppSettings) => {
+    const updateSettings = vi.fn(async (next: AppSettings, _options?: unknown) => {
       settings = next;
     });
     const server = new IpcServer({
@@ -247,7 +247,10 @@ describe("IpcServer", () => {
       getAvailableModels: () => [],
       getWorkspaceSummary: () => "",
       getSettings: () => settings,
-      updateSettings
+      changeSettings: async (
+        change: (current: AppSettings) => AppSettings,
+        options?: { replaceAllowedCommands?: boolean }
+      ) => updateSettings(change(settings), options)
     } as any);
 
     const result = await (server as any).actionRouter.execute("addAllowedCommands", {
@@ -255,11 +258,6 @@ describe("IpcServer", () => {
     });
 
     expect(result).toEqual({ success: true });
-    expect(updateSettings).toHaveBeenCalledWith(
-      expect.objectContaining({
-        allowedCommands: ["git", "npm", "npx"]
-      })
-    );
     expect(settings.allowedCommands).toEqual(["git", "npm", "npx"]);
   });
 
@@ -309,7 +307,10 @@ describe("IpcServer", () => {
       getAvailableModels: () => [],
       getWorkspaceSummary: () => "",
       getSettings: () => settings,
-      updateSettings
+      changeSettings: async (
+        change: (current: AppSettings) => AppSettings,
+        options?: { replaceAllowedCommands?: boolean }
+      ) => updateSettings(change(settings), options)
     } as any);
 
     const result = await (server as any).actionRouter.execute("removeAllowedCommands", {
@@ -949,6 +950,22 @@ describe("IpcServer companion networking/auth", () => {
       expect(listing.status).toBe(404);
     } finally {
       server.stop();
+    }
+  });
+
+  it("refuses the diagnostics export on the listener the phone proxy forwards to", async () => {
+    // A throwaway home, so a bundle would never hold this machine's own logs.
+    vi.stubEnv("HOME", makeTempDirSync("mokun-diag-tier-home-"));
+    const server = makeServer({ authToken: "diag-secret", clientAuthTier: "companion" });
+    const port = await server.start();
+    try {
+      const response = await fetch(`http://127.0.0.1:${port}/api/diagnostics/export`, {
+        headers: { "X-Mokun-Token": "diag-secret" }
+      });
+      expect(response.status).toBe(403);
+    } finally {
+      server.stop();
+      vi.unstubAllEnvs();
     }
   });
 

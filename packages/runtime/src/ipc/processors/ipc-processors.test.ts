@@ -7,6 +7,7 @@ import { handleInteractionAction } from "./interaction-processor.js";
 import { handleMcpAction } from "./mcp-processor.js";
 import { handleMemoryAction } from "./memory-processor.js";
 import { defaultSettings } from "../../agent/theme.js";
+import type { AppSettings } from "../../agent/theme.js";
 import { handleProviderAction } from "./provider-processor.js";
 import { handleSettingsAction } from "./settings-processor.js";
 import { handleWorkspaceInspectorAction } from "./workspace-inspector-processor.js";
@@ -1031,16 +1032,19 @@ describe("IPC processors", () => {
     });
   });
 
+  const stored: AppSettings = { ...defaultSettings, provider: "lmstudio", defaultModel: "old" };
+
   it("setModel stores provider and model together", async () => {
     const setDefaultModel = vi.fn(async () => undefined);
-    const updateSettings = vi.fn(async () => undefined);
+    const updateSettings = vi.fn(async (_next: AppSettings) => undefined);
     const result = await handleSettingsAction(
       {
         deps: {
           selectionStore: { setDefaultModel },
           store: { setState: vi.fn() },
           getSettings: () => ({ ...defaultSettings, provider: "lmstudio", defaultModel: "old" }),
-          updateSettings
+          changeSettings: async (change: (current: AppSettings) => AppSettings) =>
+            updateSettings(change(stored))
         } as any,
         broadcastState: vi.fn()
       },
@@ -1061,7 +1065,7 @@ describe("IPC processors", () => {
       selectionStore: { setDefaultModel: vi.fn(async () => undefined) },
       store,
       getSettings: () => ({ ...defaultSettings, provider: "lmstudio", defaultModel: "old" }),
-      updateSettings: vi.fn(async () => undefined)
+      changeSettings: vi.fn(async () => undefined)
     } as any;
     await handleSettingsAction({ deps, broadcastState: vi.fn() }, "setModel", {
       model: "claude",
@@ -1075,14 +1079,15 @@ describe("IPC processors", () => {
   });
 
   it("setModel without provider leaves the live provider unchanged", async () => {
-    const updateSettings = vi.fn(async () => undefined);
+    const updateSettings = vi.fn(async (_next: AppSettings) => undefined);
     await handleSettingsAction(
       {
         deps: {
           selectionStore: { setDefaultModel: vi.fn(async () => undefined) },
           store: { setState: vi.fn() },
           getSettings: () => ({ ...defaultSettings, provider: "lmstudio", defaultModel: "old" }),
-          updateSettings
+          changeSettings: async (change: (current: AppSettings) => AppSettings) =>
+            updateSettings(change(stored))
         } as any,
         broadcastState: vi.fn()
       },

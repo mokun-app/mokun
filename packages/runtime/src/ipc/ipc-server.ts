@@ -328,6 +328,9 @@ export class IpcServer {
   ): Promise<void> {
     const pathname = url.pathname;
     const query = firstQueryValues(url);
+    // What a route gives a caller: a paired phone is a companion on any listener, and every
+    // caller is one on the loopback listener the phone proxy forwards to.
+    const tier = identity.kind === "device" ? "companion" : this.clientAuthTier;
     if (this.companionAccess) {
       const handled = await handleCompanionAdminRoute(this.companionAccess, {
         req,
@@ -372,27 +375,16 @@ export class IpcServer {
       this.handleGetModels(res);
     } else if (pathname.startsWith("/api/artifacts/") && req.method === "GET") {
       if (query.export !== undefined)
-        return serveArtifactExport(
-          artifactDepsFor(this.deps, this.clientAuthTier),
-          pathname,
-          query,
-          res
-        );
+        return serveArtifactExport(artifactDepsFor(this.deps, tier), pathname, query, res);
       if (isSoundtrackPath(pathname)) {
         return serveArtifactSoundtrack(
-          artifactDepsFor(this.deps, this.clientAuthTier),
+          artifactDepsFor(this.deps, tier),
           pathname,
           req.headers.range,
           res
         );
       }
-      handleGetArtifact(
-        this.deps,
-        artifactDepsFor(this.deps, this.clientAuthTier),
-        pathname,
-        query,
-        res
-      );
+      handleGetArtifact(this.deps, artifactDepsFor(this.deps, tier), pathname, query, res);
     } else if (pathname === "/api/speech/models" && req.method === "GET") {
       return serveSpeechModelManifest(speechModelCatalog(), res);
     } else if (pathname.startsWith("/api/speech/models/") && req.method === "GET") {
@@ -400,14 +392,12 @@ export class IpcServer {
     } else if (pathname.startsWith("/api/speech/stream/") && req.method === "GET") {
       serveSpeechStream(this.deps.speech, pathname, res);
     } else if (pathname === "/api/speech/dictate" && req.method === "POST") {
-      const tier = identity.kind === "device" ? "companion" : this.clientAuthTier;
       const settings = this.deps.getSettings?.({ scope: "global" }) ?? {};
       return receiveDictation(this.deps.speech, tier, speechTermsAccepted(settings), req, res);
     } else if (pathname.startsWith("/api/speech/talk/") && req.method === "POST") {
-      const tier = identity.kind === "device" ? "companion" : this.clientAuthTier;
       return receiveTalkAudio(this.deps.speech, tier, req, res, pathname);
     } else if (pathname === DIAGNOSTICS_EXPORT_PATH && req.method === "GET") {
-      return serveDiagnosticsExport(this.deps, identity.kind === "device", res);
+      return serveDiagnosticsExport(this.deps, tier === "companion", res);
     } else if (pathname === BROWSER_PANE_FRAME_PATH && req.method === "GET") {
       return serveBrowserPaneFrame(this.deps, query, res);
     } else {

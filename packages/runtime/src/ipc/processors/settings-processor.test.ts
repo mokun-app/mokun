@@ -7,16 +7,24 @@ import { handleSettingsAction } from "./settings-processor.js";
 import type { ChatToolSettingsCatalog } from "../../tools/chat-tool-settings-catalog.js";
 import { hostKeyHandoff } from "../../provider/host-key-handoff.js";
 
+/** `changeSettings` as the host serves it: the change applied to what `getSettings` holds. */
+function changingThrough(deps: IpcServerDeps): IpcServerDeps {
+  return {
+    ...deps,
+    changeSettings: async (change) => void (await deps.updateSettings!(change(deps.getSettings!())))
+  };
+}
+
 describe("setChatThinkingMode", () => {
   it("drops the chat's own level even when the pick equals the app setting", async () => {
     const store = new AgentStore({ sessionId: "s" });
     store.setState((prev) => withSessionThinkingState(prev, "high"));
     const updateSettings = vi.fn(async () => {});
-    const deps = {
+    const deps = changingThrough({
       store,
       getSettings: () => ({ chatThinkingMode: "off" }) as AppSettings,
       updateSettings
-    } as unknown as IpcServerDeps;
+    } as unknown as IpcServerDeps);
 
     const broadcastState = vi.fn();
     const outcome = await handleSettingsAction({ deps, broadcastState }, "setChatThinkingMode", {
@@ -33,13 +41,13 @@ describe("setChatThinkingMode", () => {
   it("ships a frame after the pick, since a chat without its own level moves no store", async () => {
     const store = new AgentStore({ sessionId: "s" });
     const order: string[] = [];
-    const deps = {
+    const deps = changingThrough({
       store,
       getSettings: () => ({ chatThinkingMode: "auto" }) as AppSettings,
       updateSettings: vi.fn(async () => {
         order.push("save");
       })
-    } as unknown as IpcServerDeps;
+    } as unknown as IpcServerDeps);
     const broadcastState = vi.fn(() => order.push("broadcast"));
 
     await handleSettingsAction({ deps, broadcastState }, "setChatThinkingMode", { mode: "high" });
@@ -56,7 +64,7 @@ describe("setChatThinkingMode", () => {
       activeProvider: "custom:lan"
     }));
     const updateSettings = vi.fn(async () => {});
-    const deps = {
+    const deps = changingThrough({
       store,
       getSettings: () =>
         ({
@@ -64,7 +72,7 @@ describe("setChatThinkingMode", () => {
           chatThinkingModeByModel: { "opencodego|deepseek-flash": "low" }
         }) as unknown as AppSettings,
       updateSettings
-    } as unknown as IpcServerDeps;
+    } as unknown as IpcServerDeps);
 
     await handleSettingsAction({ deps, broadcastState: vi.fn() }, "setChatThinkingMode", {
       mode: "off"
@@ -80,14 +88,36 @@ describe("setChatThinkingMode", () => {
   });
 });
 
+describe("setModel", () => {
+  it("keeps a setting saved while the pick was still being applied", async () => {
+    let stored = { provider: "lmstudio", maxTurns: 3 } as AppSettings;
+    const deps = changingThrough({
+      store: new AgentStore({ sessionId: "s" }),
+      selectionStore: {
+        setDefaultModel: async () => {
+          stored = { ...stored, maxTurns: 9 };
+        }
+      },
+      getSettings: () => stored,
+      updateSettings: async (next: AppSettings) => {
+        stored = next;
+      }
+    } as unknown as IpcServerDeps);
+
+    await handleSettingsAction({ deps, broadcastState: vi.fn() }, "setModel", { model: "qwen" });
+
+    expect(stored).toMatchObject({ maxTurns: 9, defaultModel: "qwen" });
+  });
+});
+
 describe("provider key hand-over", () => {
   it("is released by a whole-settings write, never by a narrower setting route", async () => {
     const received = vi.spyOn(hostKeyHandoff, "received");
-    const deps = {
+    const deps = changingThrough({
       store: new AgentStore({ sessionId: "s" }),
       getSettings: () => ({ chatThinkingMode: "auto" }) as AppSettings,
       updateSettings: vi.fn(async () => {})
-    } as unknown as IpcServerDeps;
+    } as unknown as IpcServerDeps);
     const context = { deps, broadcastState: vi.fn() };
 
     await handleSettingsAction(context, "setChatThinkingMode", { mode: "high" });

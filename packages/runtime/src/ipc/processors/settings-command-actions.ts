@@ -1,3 +1,4 @@
+import type { AppSettings } from "../../agent/theme.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 
 type ActionResult = { success: boolean; reason?: string };
@@ -10,23 +11,27 @@ function cleanPrefixes(prefixes: string[] | undefined): string[] {
   );
 }
 
+const UNAVAILABLE: ActionResult = { success: false, reason: "settings update unavailable" };
+
+/** `current` with every prefix on its allow list; the same object when all already are. */
+function withAllowedCommands(current: AppSettings, prefixes: string[]): AppSettings {
+  const merged = [...(current.allowedCommands ?? [])];
+  for (const prefix of prefixes) {
+    if (!merged.includes(prefix)) merged.push(prefix);
+  }
+  return merged.length === (current.allowedCommands ?? []).length
+    ? current
+    : { ...current, allowedCommands: merged };
+}
+
 export async function addAllowedCommand(
   deps: IpcServerDeps,
   params: unknown
 ): Promise<ActionResult> {
   const { prefix } = params as { prefix: string };
   if (!prefix?.trim()) return { success: false, reason: "empty prefix" };
-  const currentSettings = deps.getSettings?.();
-  if (!currentSettings || !deps.updateSettings) {
-    return { success: false, reason: "settings update unavailable" };
-  }
-  const existing = currentSettings.allowedCommands ?? [];
-  if (!existing.includes(prefix.trim())) {
-    await deps.updateSettings({
-      ...currentSettings,
-      allowedCommands: [...existing, prefix.trim()]
-    });
-  }
+  if (!deps.changeSettings) return UNAVAILABLE;
+  await deps.changeSettings((current) => withAllowedCommands(current, [prefix.trim()]));
   return { success: true };
 }
 
@@ -36,15 +41,8 @@ export async function addAllowedCommands(
 ): Promise<ActionResult> {
   const cleaned = cleanPrefixes((params as { prefixes?: string[] }).prefixes);
   if (cleaned.length === 0) return { success: false, reason: "empty prefixes" };
-  const currentSettings = deps.getSettings?.();
-  if (!currentSettings || !deps.updateSettings) {
-    return { success: false, reason: "settings update unavailable" };
-  }
-  const merged = [...(currentSettings.allowedCommands ?? [])];
-  for (const prefix of cleaned) {
-    if (!merged.includes(prefix)) merged.push(prefix);
-  }
-  await deps.updateSettings({ ...currentSettings, allowedCommands: merged });
+  if (!deps.changeSettings) return UNAVAILABLE;
+  await deps.changeSettings((current) => withAllowedCommands(current, cleaned));
   return { success: true };
 }
 
@@ -61,16 +59,13 @@ export async function removeAllowedCommands(
 ): Promise<ActionResult> {
   const cleaned = cleanPrefixes((params as { prefixes?: string[] }).prefixes);
   if (cleaned.length === 0) return { success: false, reason: "empty prefixes" };
-  const currentSettings = deps.getSettings?.();
-  if (!currentSettings || !deps.updateSettings) {
-    return { success: false, reason: "settings update unavailable" };
-  }
+  if (!deps.changeSettings) return UNAVAILABLE;
   const toRemove = new Set(cleaned);
-  const nextAllowed = (currentSettings.allowedCommands ?? []).filter(
-    (prefix) => !toRemove.has(prefix)
-  );
-  await deps.updateSettings(
-    { ...currentSettings, allowedCommands: nextAllowed },
+  await deps.changeSettings(
+    (current) => ({
+      ...current,
+      allowedCommands: (current.allowedCommands ?? []).filter((prefix) => !toRemove.has(prefix))
+    }),
     { replaceAllowedCommands: true }
   );
   return { success: true };

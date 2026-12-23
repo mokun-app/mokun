@@ -12,17 +12,10 @@ import {
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import type { SettingsUpdater } from "./settings-apply.js";
 
-/** The runtime's one library; `enqueue` runs a settings write after those already asked for. */
-export function localLibraryFor(
-  ctx: GuiRuntimeContext,
-  updater: SettingsUpdater,
-  enqueue: (apply: () => Promise<void>) => Promise<void>
-): LocalLibrary {
+/** The runtime's one library. */
+export function localLibraryFor(ctx: GuiRuntimeContext, updater: SettingsUpdater): LocalLibrary {
   const change = (next: (settings: AppSettings) => AppSettings): Promise<void> =>
-    enqueue(() => {
-      updater.syncInMemorySettingsFromGlobalProvider();
-      return updater.applySettingsUpdate(next(ctx.settings));
-    });
+    updater.changeSettings(next);
   if (ctx.localLibrary) return ctx.localLibrary;
   const library = new LocalLibrary({
     settings: () => ctx.settings.localEngine,

@@ -50,8 +50,8 @@ function rig(settings: Partial<AppSettings> = {}) {
       cutAssistantTextInHistory: vi.fn()
     },
     getSettings: () => stored,
-    updateSettings: vi.fn(async (next: AppSettings) => {
-      stored = next;
+    changeSettings: vi.fn(async (change: (current: AppSettings) => AppSettings) => {
+      stored = change(stored as AppSettings);
     }),
     persistSession: vi.fn(),
     speech: createSpeechHost({ synthesizer })

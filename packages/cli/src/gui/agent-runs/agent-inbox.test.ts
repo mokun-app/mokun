@@ -22,10 +22,10 @@ vi.mock("../ipc-session-deps.js", () => ({ openBackgroundSession: vi.fn() }));
 vi.mock("../session-persist.js", () => ({ saveSessionScope: vi.fn() }));
 
 const updater = vi.hoisted(() => ({
-  apply: vi.fn(async (_next: Record<string, unknown>) => {})
+  change: vi.fn(async (_change: (current: object) => object) => {})
 }));
 vi.mock("../settings-apply.js", () => ({
-  createSettingsUpdater: () => ({ applySettingsUpdate: updater.apply })
+  createSettingsUpdater: () => ({ changeSettings: updater.change })
 }));
 
 const DAILY: AgentTrigger[] = [{ kind: "schedule", every: "day", at: "08:00" }];
@@ -198,14 +198,14 @@ describe("agent pause", () => {
   it("sends the global pause through the settings update", async () => {
     const h = await harness();
     const host = createAgentsHost(h.ctx);
-    updater.apply.mockImplementationOnce(async (next) => {
-      h.ctx.settings = next as never;
+    updater.change.mockImplementationOnce(async (change) => {
+      h.ctx.settings = change(h.ctx.settings) as never;
     });
     await expect(host.setAgentsPaused({ paused: true })).resolves.toEqual({
       success: true,
       paused: true
     });
-    expect(updater.apply).toHaveBeenCalledWith(expect.objectContaining({ agentsPaused: true }));
+    expect(h.ctx.settings.agentsPaused).toBe(true);
   });
 
   it("moves the schedule cursors to now on resume, so missed slots are not replayed", async () => {

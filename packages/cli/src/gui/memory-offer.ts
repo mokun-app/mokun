@@ -46,11 +46,11 @@ async function putOffer(ctx: GuiRuntimeContext, park: ParkQuestion): Promise<Mem
   const choice = memoryOfferChoice(await park(memoryOfferRequest()));
   // A dismissed or dropped question is no answer: the offer is not spent, only held back for this process.
   if (choice === null) return "declined";
-  await createSettingsUpdater(ctx).applySettingsUpdate({
-    ...ctx.settings,
+  await createSettingsUpdater(ctx).changeSettings((current) => ({
+    ...current,
     chatSpaceMemoryOffered: true,
     ...(choice === "on" ? { chatSpaceMemoryEnabled: true } : {})
-  });
+  }));
   // The IPC `updateSettings` route broadcasts state after its write; so does this one.
   ctx.ipcServer?.broadcastState();
   return choice === "on" ? "enabled" : "declined";

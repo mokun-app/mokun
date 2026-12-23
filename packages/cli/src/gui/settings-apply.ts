@@ -43,10 +43,41 @@ import {
 import { withProviderListInvariants } from "./provider-list-invariants.js";
 import { refreshContextWindowMeter } from "./wire-agent-controller-serving.js";
 
+interface ApplyOptions {
+  replaceAllowedCommands?: boolean;
+  /** The chat a model or thinking pick in this write was made in; absent is the focused one. */
+  chatStore?: GuiRuntimeContext["store"];
+}
+
+/** One write queue per runtime, keyed by what every view of its context shares. */
+const settingsQueues = new WeakMap<object, Promise<void>>();
+
+/** Runs a settings write after those already asked for, whichever client or route asked. */
+export function enqueueSettingsWrite(
+  ctx: GuiRuntimeContext,
+  apply: () => Promise<void>
+): Promise<void> {
+  const key: object = ctx.sessionHost ?? ctx;
+  const run = (settingsQueues.get(key) ?? Promise.resolve()).then(apply);
+  settingsQueues.set(
+    key,
+    run.then(
+      () => undefined,
+      () => undefined
+    )
+  );
+  return run;
+}
+
 export interface SettingsUpdater {
-  applySettingsUpdate: (
-    nextSettings: AppSettings,
-    options?: { replaceAllowedCommands?: boolean }
+  applySettingsUpdate: (nextSettings: AppSettings, options?: ApplyOptions) => Promise<void>;
+  /**
+   * A write of a few keys: `change` derives the whole object from the settings as they are once
+   * every write asked for earlier is done, so it cannot bring back an older value of another key.
+   */
+  changeSettings: (
+    change: (current: AppSettings) => AppSettings,
+    options?: ApplyOptions
   ) => Promise<void>;
   /** Pull latest app-wide provider selection into this process (warm runtime pool). */
   syncInMemorySettingsFromGlobalProvider: () => void;
@@ -157,12 +188,18 @@ function syncInMemorySettingsFromGlobalProvider(ctx: GuiRuntimeContext): void {
 }
 
 /**
- * Keys a narrower route moves (memory links, `setAgentsPaused`,
+ * Keys the runtime or a narrower route moves (the last chat, the memory offer,
+ * write review, a project's off-lists, memory links, `setAgentsPaused`,
  * `setChatThinkingMode`, the speech routes): a client that does not model one
  * must not erase it with a whole-settings save; an explicit value (an empty
  * list) changes it.
  */
 const ROUTE_OWNED_SETTING_KEYS = [
+  "activeSessionId",
+  "chatSpaceMemoryOffered",
+  "writeReviewMode",
+  "projectDisabledMcpServers",
+  "projectDisabledSkills",
   "memoryLinks",
   "agentsPaused",
   "chatThinkingModeByModel",
@@ -197,11 +234,11 @@ function assertWholeSettings(next: AppSettings | undefined): void {
 export function createSettingsUpdater(ctx: GuiRuntimeContext): SettingsUpdater {
   const applySettingsUpdate = async (
     nextSettings: AppSettings,
-    options: { replaceAllowedCommands?: boolean } = {}
+    options: ApplyOptions = {}
   ): Promise<void> => {
     assertWholeSettings(nextSettings);
     // The chat the pick was made in: focus may move while the awaits below run.
-    const store = ctx.store;
+    const store = options.chatStore ?? ctx.store;
     const previous = ctx.settings;
     const previousDefaultModel = ctx.settings.defaultModel;
     const merged: AppSettings = {
@@ -301,8 +338,15 @@ export function createSettingsUpdater(ctx: GuiRuntimeContext): SettingsUpdater {
     options
   ) => saveProjectScopedUpdate(ctx, applySettingsUpdate, root, nextSettings, options);
 
+  const changeSettings: SettingsUpdater["changeSettings"] = (change, options) =>
+    enqueueSettingsWrite(ctx, () => {
+      syncInMemorySettingsFromGlobalProvider(ctx);
+      return applySettingsUpdate(change(ctx.settings), options);
+    });
+
   return {
     applySettingsUpdate,
+    changeSettings,
     syncInMemorySettingsFromGlobalProvider: () => syncInMemorySettingsFromGlobalProvider(ctx),
     applyProjectSettingsUpdate
   };

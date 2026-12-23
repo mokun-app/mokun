@@ -4,6 +4,7 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { BROWSER_PANE_FRAME_PATH } from "./browser-pane-frame-route.js";
+import { DIAGNOSTICS_EXPORT_PATH } from "./diagnostics-route.js";
 import {
   IPC_COMPANION_METHODS,
   IPC_HTTP_ROUTE_TIER_DECISIONS,
@@ -615,12 +616,17 @@ function servedRoutes(): string[] {
     true
   );
   const routes = new Set<string>();
+  const constants: Readonly<Record<string, string>> = {
+    BROWSER_PANE_FRAME_PATH,
+    DIAGNOSTICS_EXPORT_PATH
+  };
   const literalOf = (node: ts.Node): string | undefined => {
     if (ts.isStringLiteralLike(node)) return node.text;
-    if (ts.isIdentifier(node) && node.text === "BROWSER_PANE_FRAME_PATH") {
-      return BROWSER_PANE_FRAME_PATH;
-    }
-    return undefined;
+    if (!ts.isIdentifier(node)) return undefined;
+    // A path constant missing here would hide its route from the list.
+    const path = constants[node.text];
+    if (path === undefined) throw new Error(`unknown route constant ${node.text}`);
+    return path;
   };
   const isPathname = (node: ts.Node): boolean => ts.isIdentifier(node) && node.text === "pathname";
   const visit = (node: ts.Node): void => {

@@ -22,8 +22,8 @@ vi.mock("./agent-runs/agent-run-hub.js", () => ({
 }));
 vi.mock("./settings-apply.js", () => ({
   createSettingsUpdater: (ctx: GuiRuntimeContext) => ({
-    applySettingsUpdate: async (next: AppSettings) => {
-      ctx.settings = next;
+    changeSettings: async (change: (current: AppSettings) => AppSettings) => {
+      ctx.settings = change(ctx.settings);
     }
   })
 }));
