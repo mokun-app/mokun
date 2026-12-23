@@ -30,7 +30,8 @@ const key = readFileSync(value("--api-key-file"), "utf8").trim();
 http.createServer((request, response) => {
   const open = request.url === "/health" || request.headers.authorization === "Bearer " + key;
   if (request.url === "/crash") process.exit(3);
-  response.writeHead(open ? 200 : 401).end();
+  response.writeHead(open ? 200 : 401);
+  response.end(JSON.stringify({ default_generation_settings: { n_ctx: 4096 } }));
 }).listen(Number(value("--port")), value("--host"));
 `;
 
@@ -108,6 +109,7 @@ describe("engine host", () => {
     ]);
     expect(first.baseUrl).toBe(second.baseUrl);
     expect(first.baseUrl).toBe(where.home.baseUrl());
+    expect(first.contextTokens).toBe(4096);
     const open = await fetch(`${first.baseUrl}/models`);
     const keyed = await fetch(`${first.baseUrl}/models`, {
       headers: { authorization: `Bearer ${where.home.apiKey()}` }

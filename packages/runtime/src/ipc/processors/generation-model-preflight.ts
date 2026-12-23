@@ -10,7 +10,7 @@
 
 import { defaultProviderId } from "../../models/role-provider-policy.js";
 import { checkModelAvailability, providerDisplayName } from "../../models/model-availability.js";
-import type { ProviderFailureKind } from "../../provider/provider-errors.js";
+import type { ProviderFailureKind } from "../../provider/provider-error-copy.js";
 import {
   PROVIDER_FAILURE_REMEDY,
   type ProviderFailureRemedy

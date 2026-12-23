@@ -32,6 +32,7 @@ import {
   resolveOpenAiChatWireKind
 } from "../models/model-identity.js";
 import { isModelNotFoundError } from "./provider-errors.js";
+import { isLocalProvider } from "./provider-types.js";
 import {
   isDeepSeekEndpoint,
   isGeminiEndpoint,
@@ -90,10 +91,7 @@ const NATIVE_NON_OPENAI_RESPONSES_PROVIDERS = new Set([
   "deepseek",
   "groq",
   "mistral",
-  "xai",
-  "lmstudio",
-  "ollama",
-  "llamacpp"
+  "xai"
 ]);
 
 /** Databricks Foundation Model APIs — pay-per-token OpenAI passthrough. */
@@ -122,7 +120,11 @@ export function hostSupportsOpenAiResponses(args: {
   baseUrl?: string;
 }): boolean {
   const provider = args.provider?.trim().toLowerCase();
-  if (provider && NATIVE_NON_OPENAI_RESPONSES_PROVIDERS.has(provider)) return false;
+  if (
+    provider &&
+    (NATIVE_NON_OPENAI_RESPONSES_PROVIDERS.has(provider) || isLocalProvider(provider))
+  )
+    return false;
   const url = args.baseUrl ?? "";
   if (!url) return true;
   return ![

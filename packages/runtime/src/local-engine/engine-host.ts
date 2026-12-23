@@ -171,7 +171,13 @@ class EngineHost {
       if (lease.launch.key !== loaded.process.launch.key) continue;
       this.waiting.splice(this.waiting.indexOf(lease), 1);
       loaded.leases.add(lease);
-      this.reply(lease.socket, { type: "ready", id: lease.id, baseUrl: loaded.process.baseUrl });
+      const { baseUrl, contextTokens } = loaded.process;
+      this.reply(lease.socket, {
+        type: "ready",
+        id: lease.id,
+        baseUrl,
+        ...(contextTokens ? { contextTokens } : {})
+      });
     }
     if (this.waiting.length === 0) {
       this.setState({ phase: "ready", model: loaded.process.launch.model });

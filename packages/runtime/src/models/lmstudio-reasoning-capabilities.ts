@@ -22,7 +22,11 @@ import { providerServerRoot } from "../provider/provider-url-utils.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { resolveEndpointDialect } from "../provider/request-context-identity.js";
 import type { ModelListingSource } from "./model-listing-facts.js";
-import { recordServedReasoningCapability } from "./serving-model-registry.js";
+import {
+  describedByGateway,
+  recordServedReasoningCapability,
+  servedReasoningCapability
+} from "./serving-model-registry.js";
 import { servesAsLocalStack } from "./context-window-discovery.js";
 import {
   createProbe,
@@ -233,6 +237,10 @@ export async function fetchReasoningCapabilities(
     modelId?: string;
   }
 ): Promise<Map<string, ReasoningCapability>> {
+  if (await describedByGateway(baseUrl, options?.modelId)) {
+    const known = options?.modelId && servedReasoningCapability(baseUrl, options.modelId);
+    return new Map(known ? [[options.modelId!, known]] : []);
+  }
   const discovered = await discoverReasoningCapabilities(baseUrl, options);
   // What the picker offers from this answer, the wire may send.
   for (const [modelId, capability] of discovered) {

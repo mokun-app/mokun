@@ -12,6 +12,7 @@ import { signalProcessGroup } from "../platform/process-group.js";
 import { childSafeEnv } from "../platform/user-tool-env.js";
 import { isPidRunning, readPidStartTime } from "../utils/process-identity.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
+import { asRecord } from "../utils/unknown-record.js";
 import type { EngineHome } from "./engine-home.js";
 import type { EngineFailure, EngineLaunch } from "./engine-types.js";
 import { readLlamaCppFailure } from "./llama-cpp.js";
@@ -42,6 +43,20 @@ async function answers(url: string, key?: string): Promise<number | null> {
   }
 }
 
+async function openedContext(baseUrl: string, key: string): Promise<number | undefined> {
+  try {
+    const response = await fetch(new URL("/props", baseUrl), {
+      headers: { authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(STOP_GRACE_MS)
+    });
+    const settings = asRecord(asRecord(await response.json())?.default_generation_settings);
+    return typeof settings?.n_ctx === "number" ? settings.n_ctx : undefined;
+  } catch (error) {
+    noteSuppressedError("engine-process.context", error, "probe");
+    return undefined;
+  }
+}
+
 async function untilGone(pid: number, deadlineMs: number): Promise<boolean> {
   const deadline = Date.now() + deadlineMs;
   while (isPidRunning(pid)) {
@@ -54,6 +69,8 @@ async function untilGone(pid: number, deadlineMs: number): Promise<boolean> {
 export class EngineProcess {
   /** Resolves once the process is gone, whoever ended it. */
   readonly exited: Promise<void>;
+  /** The conversation length it opened, once loaded: it takes less than asked for when memory is short. */
+  contextTokens: number | undefined;
   private tail = "";
   private gone = false;
   private spawnError: Error | undefined;
@@ -118,7 +135,10 @@ export class EngineProcess {
   async loaded(): Promise<EngineFailure | null> {
     const health = new URL("/health", this.baseUrl).href;
     while (!this.gone) {
-      if ((await answers(health)) === 200) return null;
+      if ((await answers(health)) === 200) {
+        this.contextTokens = await openedContext(this.baseUrl, this.home.apiKey());
+        return null;
+      }
       await Promise.race([pause(HEALTH_POLL_MS), this.exited]);
     }
     return this.failure();

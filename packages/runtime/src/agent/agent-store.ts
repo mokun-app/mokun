@@ -33,7 +33,7 @@ import {
 import { beginSessionState, maxMessageOrder } from "./agent-store-session-reducers.js";
 import { applyCompactionChange, type CompactionChange } from "./agent-store-compaction-reducers.js";
 import type { MainModelPick } from "../models/role-provider-policy.js";
-import type { ProviderFailureKind } from "../provider/provider-errors.js";
+import type { ProviderFailureKind } from "../provider/provider-error-copy.js";
 import {
   applyAssistantMessageState,
   applySystemMessageState,

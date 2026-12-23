@@ -12,7 +12,7 @@ import type { CompactionCheckpoint } from "./compaction-checkpoint-types.js";
 import type { HarnessStopCode } from "./harness-stop.js";
 import type { DisplayPhrase, UserInputStepPhrases } from "./presentation/types.js";
 import type { MessageActionKind } from "./presentation/message-actions.js";
-import type { ProviderFailureKind } from "../provider/provider-errors.js";
+import type { ProviderFailureKind } from "../provider/provider-error-copy.js";
 import type { ContextWindowSource } from "../models/context-window-resolve.js";
 import type { ToolOutcomePresentation } from "./airlock/types.js";
 import type {

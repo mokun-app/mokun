@@ -117,7 +117,7 @@ const KEYED_NOTICES: Partial<Record<ProviderType, ProviderNoticeKind>> = {
 
 /** The form layout of one registry row; empty for sign-in and custom rows. */
 export function providerFieldLayout(meta: ProviderMeta): ProviderFieldLayout {
-  if (meta.signIn) return { fields: [] };
+  if (meta.signIn || meta.ownEngine) return { fields: [] };
   if (meta.keyedCredentials) {
     const notice = KEYED_NOTICES[meta.id];
     // A local server's address is its main setting and its key is optional.

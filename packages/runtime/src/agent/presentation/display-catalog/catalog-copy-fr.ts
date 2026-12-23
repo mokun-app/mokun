@@ -2,6 +2,7 @@ import type { CatalogCopy } from "./catalog-copy-types.js";
 
 export const CATALOG_COPY_FR: CatalogCopy = {
   providers: {
+    mokun: "S’exécute sur cet ordinateur · avec llama.cpp",
     lmstudio: "Exécutez des modèles en local avec LM Studio",
     ollama: "Exécutez des modèles en local avec Ollama",
     llamacpp: "Exécutez des modèles en local avec llama-server",

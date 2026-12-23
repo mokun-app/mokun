@@ -1,0 +1,103 @@
+/**
+ * How much of a conversation fits beside a model. The engine's own estimator
+ * states what a model needs at a given length; the memory a conversation takes
+ * grows in a straight line, so two answers give every other one.
+ */
+
+export interface EngineDevice {
+  /** The engine's name for it (`MTL0`, `Vulkan1`, `CUDA0`). */
+  id: string;
+  name: string;
+  /** What the system lets programs use of it. */
+  totalMiB: number;
+  freeMiB: number;
+}
+
+export interface MemoryNeed {
+  /** The weights. */
+  modelMiB: number;
+  /** The conversation. */
+  contextMiB: number;
+  /** Working space. */
+  computeMiB: number;
+}
+
+/** What a model needs at two conversation lengths. */
+export interface MemoryLine {
+  shortTokens: number;
+  short: MemoryNeed;
+  longTokens: number;
+  long: MemoryNeed;
+}
+
+export interface MemoryPlan {
+  contextTokens: number;
+  need: MemoryNeed;
+  /** Whether it stays within the budget. */
+  fits: boolean;
+}
+
+/**
+ * Conversation length Mokun opens by itself. Its memory is taken when the model
+ * loads, used or not, and a longer one is a choice the user can make.
+ * @provenance design
+ */
+export const AUTOMATIC_CONTEXT_TOKENS = 131_072;
+/** Below this a chat with tools has no room to work.
+ * @provenance design */
+export const MIN_CONTEXT_TOKENS = 16_384;
+/** Lengths are offered in steps of this.
+ * @provenance design */
+const CONTEXT_STEP = 4_096;
+
+/** `  MTL0: Apple M4 Pro (53084 MiB, 53083 MiB free)` of `--list-devices`; a device without memory is none. */
+export function parseDevices(output: string): EngineDevice[] {
+  const lines = output.matchAll(/^\s+(\S+): (.+) \((\d+) MiB, (\d+) MiB free\)\s*$/gm);
+  return [...lines].flatMap(([, id, name, total, free]) =>
+    Number(total) > 0
+      ? [{ id: id!, name: name!, totalMiB: Number(total), freeMiB: Number(free) }]
+      : []
+  );
+}
+
+/** `MTL0 4167 4716 405` per device of `llama-fit-params -fitp on`: model, context, compute in MiB, summed. */
+export function parseMemoryNeed(output: string): MemoryNeed | null {
+  const rows = [...output.matchAll(/^\S+ (\d+) (\d+) (\d+)\s*$/gm)];
+  if (rows.length === 0) return null;
+  const sum = (column: number) => rows.reduce((total, row) => total + Number(row[column]), 0);
+  return { modelMiB: sum(1), contextMiB: sum(2), computeMiB: sum(3) };
+}
+
+export const totalOf = (need: MemoryNeed) => need.modelMiB + need.contextMiB + need.computeMiB;
+
+export function needAt(line: MemoryLine, tokens: number): MemoryNeed {
+  const share = (tokens - line.shortTokens) / (line.longTokens - line.shortTokens || 1);
+  const at = (key: keyof MemoryNeed) =>
+    Math.max(0, Math.round(line.short[key] + (line.long[key] - line.short[key]) * share));
+  return { modelMiB: at("modelMiB"), contextMiB: at("contextMiB"), computeMiB: at("computeMiB") };
+}
+
+/** The longest conversation within the budget, in whole steps; 0 when not even the shortest fits. */
+export function longestContext(line: MemoryLine, budgetMiB: number, ceiling: number): number {
+  const fits = (tokens: number) => totalOf(needAt(line, tokens)) <= budgetMiB;
+  if (fits(ceiling)) return ceiling;
+  let steps = Math.floor(ceiling / CONTEXT_STEP);
+  while (steps > 0 && !fits(steps * CONTEXT_STEP)) steps -= 1;
+  return steps * CONTEXT_STEP;
+}
+
+/** The length to open: the user's own, else as long as fits up to the automatic one. */
+export function planMemory(
+  line: MemoryLine,
+  options: { budgetMiB: number; trainedTokens: number; chosenTokens?: number | undefined }
+): MemoryPlan {
+  const { budgetMiB, trainedTokens, chosenTokens } = options;
+  const automatic = () => {
+    const ceiling = Math.min(trainedTokens, AUTOMATIC_CONTEXT_TOKENS);
+    const floor = Math.min(trainedTokens, MIN_CONTEXT_TOKENS);
+    return Math.max(floor, longestContext(line, budgetMiB, ceiling));
+  };
+  const contextTokens = chosenTokens ? Math.min(chosenTokens, trainedTokens) : automatic();
+  const need = needAt(line, contextTokens);
+  return { contextTokens, need, fits: totalOf(need) <= budgetMiB };
+}

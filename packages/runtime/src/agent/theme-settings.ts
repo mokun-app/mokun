@@ -1,4 +1,5 @@
 import { DEFAULT_REQUEST_TIMEOUT_MS } from "@mokun/core";
+import type { LocalEngineSettings } from "../local-engine/local-engine-settings.js";
 import { DEFAULT_MAX_CONTEXT_TOKENS } from "../models/context-window-discovery.js";
 
 export type CavemanLevel = "off" | "lite" | "full" | "ultra";
@@ -253,6 +254,8 @@ export interface AppSettings {
 
   // ── Project knowledge retrieval ───────────────────────────────────────────
   // ── Multi-provider support ────────────────────────────────────────────────
+  /** Mokun's own engine: where its models are and what the user changed about them. */
+  localEngine?: LocalEngineSettings;
   /** Provider id the user chose; empty = not chosen yet (nothing is contacted). */
   provider?: string;
   /** Anthropic API key (for provider=anthropic). */

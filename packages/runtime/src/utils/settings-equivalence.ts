@@ -61,7 +61,7 @@ export function providerConnectionChanged(a: AppSettings, b: AppSettings): boole
   if (JSON.stringify(a.customProviders ?? []) !== JSON.stringify(b.customProviders ?? [])) {
     return true;
   }
-  for (const map of ["providerApiKeys", "providerBaseUrls"] as const) {
+  for (const map of ["providerApiKeys", "providerBaseUrls", "localEngine"] as const) {
     if (JSON.stringify(a[map] ?? {}) !== JSON.stringify(b[map] ?? {})) return true;
   }
   return false;

@@ -13,6 +13,7 @@ import type {
 } from "./openai-compatible-gateway.js";
 
 export type ProviderType =
+  | "mokun"
   | "lmstudio"
   | "ollama"
   | "llamacpp"
@@ -84,6 +85,8 @@ export interface ProviderMeta {
    * card instead of key and URL fields.
    */
   signIn?: "chatgpt-plan";
+  /** Mokun runs the server itself (`local-engine/`): it has no address or key a user could enter. */
+  ownEngine?: true;
 }
 
 /** A registry provider that runs on the user's own machine or network (LM Studio, Ollama, llama.cpp). */
@@ -104,11 +107,21 @@ export function isKeyedCredentialProvider(id: string): boolean {
   return (
     Object.prototype.hasOwnProperty.call(PROVIDER_REGISTRY, id) &&
     (PROVIDER_REGISTRY[id as ProviderType].keyedCredentials === true ||
-      PROVIDER_REGISTRY[id as ProviderType].isLocal)
+      (PROVIDER_REGISTRY[id as ProviderType].isLocal &&
+        !PROVIDER_REGISTRY[id as ProviderType].ownEngine))
   );
 }
 
 export const PROVIDER_REGISTRY: Record<ProviderType, ProviderMeta> = {
+  mokun: {
+    id: "mokun",
+    name: "Mokun",
+    description: "Runs on this computer · powered by llama.cpp",
+    isLocal: true,
+    requiresApiKey: false,
+    defaultBaseUrl: "",
+    ownEngine: true
+  },
   lmstudio: {
     id: "lmstudio",
     name: "LM Studio",

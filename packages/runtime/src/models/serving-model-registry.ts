@@ -72,6 +72,29 @@ export function servingDeclaresReasoningEffort(
   );
 }
 
+/**
+ * Endpoints whose gateway knows every model itself, loaded or not
+ * (`provider/local-engine-gateway.ts`), and records what it knows on demand. The
+ * server there answers for the one model it has loaded, whatever name it is
+ * asked about, so it is not probed.
+ */
+const describers = new Map<string, (modelId: string) => Promise<void>>();
+
+export function describeEndpointModelsBy(
+  endpointUrl: string,
+  describe: (modelId: string) => Promise<void>
+): void {
+  describers.set(resolveEndpointDialect(endpointUrl), describe);
+}
+
+/** Has the endpoint's gateway record the model; false where the server itself is to be asked. */
+export async function describedByGateway(endpointUrl: string, modelId?: string): Promise<boolean> {
+  const describe = describers.get(resolveEndpointDialect(endpointUrl));
+  if (!describe) return false;
+  if (modelId) await describe(modelId);
+  return true;
+}
+
 /** Test/process reset; endpoint changes need no reset because keys are scoped. */
 export function resetServingModelDescriptors(): void {
   descriptors.clear();

@@ -24,6 +24,7 @@ export const STATUS_PROSE_EN = {
   "error.title.model_unloaded": "Model unloaded",
   "error.title.context_window_too_small": "Model context too small",
   "error.title.deployment_not_found": "Azure deployment not found",
+  "error.title.local_model_failed": "The model could not start",
   "error.title.model_not_found": "Model not available",
   "error.title.chatgpt_signin": "ChatGPT sign-in needed",
   "error.title.chatgpt_usage_limit": "ChatGPT usage limit reached",
@@ -128,6 +129,15 @@ export const STATUS_PROSE_EN = {
     "Mokun has not received the provider keys from the Keychain yet. Allow Mokun to use the Keychain, then send again.",
   "error.detail.unreachable":
     "Mokun could not reach the selected provider. Check your internet connection, or that your local server is running.",
+  "error.detail.local_model_out_of_memory":
+    "It needs more memory than this computer has free. Choose a shorter conversation length or a smaller version of the model, or close other apps, then continue.",
+  "error.detail.local_model_unsupported":
+    "The engine that comes with Mokun cannot run this kind of model yet. Pick another model.",
+  "error.detail.local_model_damaged":
+    "The model’s file is damaged. Delete the model and download it again.",
+  "error.detail.local_model_missing":
+    "The model’s file is no longer there. Connect the drive it is on, or download it again.",
+  "error.detail.local_model_not_started": "The engine did not start. Continue to try again.",
   "error.detail.unreachable_local":
     "Nothing is listening at {host}, so the local model server is not running. Start it, then continue.",
   "error.detail.unreachable_host":

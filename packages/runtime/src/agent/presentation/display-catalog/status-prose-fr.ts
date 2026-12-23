@@ -19,6 +19,7 @@ export const STATUS_PROSE_FR: StatusProseTable = {
   "error.title.model_unloaded": "Modèle déchargé",
   "error.title.context_window_too_small": "Contexte du modèle trop petit",
   "error.title.deployment_not_found": "Déploiement Azure introuvable",
+  "error.title.local_model_failed": "Le modèle n’a pas pu démarrer",
   "error.title.model_not_found": "Modèle indisponible",
   "error.title.chatgpt_signin": "Connexion à ChatGPT requise",
   "error.title.chatgpt_usage_limit": "Limite d’utilisation de ChatGPT atteinte",
@@ -131,6 +132,15 @@ export const STATUS_PROSE_FR: StatusProseTable = {
     "Mokun n’a pas encore reçu les clés du fournisseur depuis le trousseau. Autorisez Mokun à accéder au trousseau, puis renvoyez votre message.",
   "error.detail.unreachable":
     "Mokun n’a pas pu joindre le fournisseur sélectionné. Vérifiez votre connexion Internet ou assurez-vous que votre serveur local est démarré.",
+  "error.detail.local_model_out_of_memory":
+    "Il demande plus de mémoire que cet ordinateur n’en a de libre. Choisissez une conversation plus courte ou une version plus petite du modèle, ou fermez d’autres applications, puis continuez.",
+  "error.detail.local_model_unsupported":
+    "Le moteur fourni avec Mokun ne peut pas encore exécuter ce type de modèle. Choisissez un autre modèle.",
+  "error.detail.local_model_damaged":
+    "Le fichier du modèle est endommagé. Supprimez le modèle et téléchargez-le à nouveau.",
+  "error.detail.local_model_missing":
+    "Le fichier du modèle n’est plus là. Connectez le disque où il se trouve ou téléchargez-le à nouveau.",
+  "error.detail.local_model_not_started": "Le moteur n’a pas démarré. Continuez pour réessayer.",
   "error.detail.unreachable_local":
     "Aucun service n’écoute sur {host}\u00a0: le serveur de modèles local n’est pas démarré. Lancez-le, puis continuez.",
   "error.detail.unreachable_host":

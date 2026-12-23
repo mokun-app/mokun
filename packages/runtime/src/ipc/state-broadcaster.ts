@@ -10,7 +10,7 @@ import type { resolveChatThinkingCapabilities } from "../models/chat-thinking-ca
 import type { CatalogSnapshotFields } from "./catalog-snapshot-fields.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
 import type { ContextUsageLevel } from "../agent/context-budget-advisor.js";
-import type { ProviderFailureKind } from "../provider/provider-errors.js";
+import type { ProviderFailureKind } from "../provider/provider-error-copy.js";
 import { fitStateFrameToSocketBudget } from "./transcript-viewport.js";
 import type { SessionActivity } from "../agent/session-activity.js";
 import { broadcastFallbackPlane } from "./broadcast-fallback-plane.js";

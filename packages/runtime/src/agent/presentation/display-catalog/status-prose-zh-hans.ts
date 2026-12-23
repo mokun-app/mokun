@@ -19,6 +19,7 @@ export const STATUS_PROSE_ZH_HANS: StatusProseTable = {
   "error.title.model_unloaded": "模型未加载",
   "error.title.context_window_too_small": "模型上下文过小",
   "error.title.deployment_not_found": "未找到 Azure 部署",
+  "error.title.local_model_failed": "模型无法启动",
   "error.title.model_not_found": "模型不可用",
   "error.title.chatgpt_signin": "需要登录 ChatGPT",
   "error.title.chatgpt_usage_limit": "已达到 ChatGPT 使用上限",
@@ -103,6 +104,12 @@ export const STATUS_PROSE_ZH_HANS: StatusProseTable = {
   "error.detail.provider_keys_pending":
     "Mokun 尚未从钥匙串获取到提供商密钥。请允许 Mokun 访问钥匙串后再重新发送。",
   "error.detail.unreachable": "Mokun 无法连接所选提供商。请检查网络连接，或确认本地服务已启动。",
+  "error.detail.local_model_out_of_memory":
+    "它需要的内存超过了这台电脑的可用内存。请缩短对话长度、选择更小的模型版本，或关闭其他应用后再继续。",
+  "error.detail.local_model_unsupported": "Mokun 自带的引擎暂时无法运行此类模型。请选择其他模型。",
+  "error.detail.local_model_damaged": "模型文件已损坏。请删除该模型并重新下载。",
+  "error.detail.local_model_missing": "模型文件已不在原处。请连接文件所在的磁盘，或重新下载。",
+  "error.detail.local_model_not_started": "引擎未能启动。继续即可重试。",
   "error.detail.unreachable_local":
     "{host} 上无服务监听，本地模型服务器尚未启动。请先启动服务后再继续。",
   "error.detail.unreachable_host":

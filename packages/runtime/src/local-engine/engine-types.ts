@@ -45,7 +45,7 @@ export type EngineRequest =
   | { type: "unload" };
 
 export type EngineReply =
-  | { type: "ready"; id: number; baseUrl: string }
+  | { type: "ready"; id: number; baseUrl: string; contextTokens?: number }
   | { type: "failed"; id: number; failure: EngineFailure }
   | { type: "state"; state: EngineState };
 

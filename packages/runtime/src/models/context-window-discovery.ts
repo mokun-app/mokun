@@ -50,6 +50,7 @@ import {
   type ServingModelDescriptor
 } from "./serving-model-discovery.js";
 import {
+  describedByGateway,
   getServingModelDescriptor,
   recordServingModelDescriptor
 } from "./serving-model-registry.js";
@@ -240,6 +241,9 @@ export async function fetchContextWindow(
 ): Promise<DiscoveredContextWindow | undefined> {
   const fetchImpl = resolveFetch(options?.fetchImpl);
   if (!fetchImpl || !baseUrl || !modelId) return undefined;
+  if (await describedByGateway(baseUrl, modelId)) {
+    return descriptorContext(getServingModelDescriptor(baseUrl, modelId), "llama-cpp-props");
+  }
   const probe = createProbe(fetchImpl, {
     ...(options?.timeoutMs !== undefined ? { timeoutMs: options.timeoutMs } : {}),
     ...(options?.headers ? { headers: options.headers } : {})

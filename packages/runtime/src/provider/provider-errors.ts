@@ -7,101 +7,39 @@
  * in the human sentence (HTTP 400, inappropriate content, history truncated).
  */
 
-import { endsSentence } from "../utils/text-segmentation.js";
 import { isAzureDeploymentNotFound } from "./azure-openai-config.js";
-import {
-  chatgptFailureCopy,
-  isChatgptUsageLimitError
-} from "./chatgpt-plan/chatgpt-plan-errors.js";
-import { ProviderNotSelectedError } from "./unselected-provider-gateway.js";
+import { isChatgptUsageLimitError } from "./chatgpt-plan/chatgpt-plan-errors.js";
 import { authFailureDetail } from "./host-key-handoff.js";
 import {
   CircuitOpenError,
-  ContextWindowTooSmallError,
   isRefusedByLocalServer,
   ProviderNetworkError,
   type ProviderNetworkKind,
   ProviderRequestLayoutError,
-  ProviderStreamError,
-  RequestPreparationError
+  ProviderStreamError
 } from "./openai-error-mapping.js";
 import {
   phrase,
   renderBasePhrase,
   textPhrase
 } from "../agent/presentation/display-catalog/render-phrase.js";
-import {
-  STEP_PROSE_EN,
-  type StepProseKey
-} from "../agent/presentation/display-catalog/step-prose-en.js";
+import { STEP_PROSE_EN } from "../agent/presentation/display-catalog/step-prose-en.js";
 import type { DisplayPhrase } from "../agent/presentation/types.js";
-import { unknownErrorMessage } from "../utils/unknown-error.js";
+import {
+  asUserSentence,
+  classifiedErrorCopy,
+  errorCopy,
+  errorMessage,
+  userSentencePhrase,
+  type NormalizedProviderError,
+  type ProviderFailureKind
+} from "./provider-error-copy.js";
 import {
   extractProviderErrorFields,
   looksLikeJsonBlob,
   type ProviderErrorFields
 } from "./provider-error-fields.js";
-import { truncate, truncateWithin } from "../utils/text-utils.js";
-
-export type ProviderFailureKind =
-  | "model_unloaded"
-  | "model_not_found"
-  | "deployment_not_found"
-  | "provider_unreachable"
-  | "provider_unselected"
-  | "stream_stalled"
-  | "provider_crashed"
-  | "malformed_sse"
-  | "model_output_rejected"
-  | "client_cancelled"
-  | "provider_rejected"
-  | "quota_exhausted"
-  | "rate_limited"
-  | "timeout"
-  | "auth_missing"
-  | "circuit_open"
-  | "invalid_layout"
-  | "request_preparation"
-  | "context_window_too_small"
-  | "unknown";
-
-export interface NormalizedProviderError {
-  kind: ProviderFailureKind;
-  title: string;
-  detail: string;
-  /** Display-catalog phrases behind `title` / `detail` (provider text inside them is data). */
-  titlePhrase: DisplayPhrase;
-  detailPhrase: DisplayPhrase;
-  technicalDetail?: string;
-}
-
-/** A normalized error whose title and detail render from the display catalog. */
-function errorCopy(
-  kind: ProviderFailureKind,
-  titleKey: StepProseKey,
-  detailPhrase: DisplayPhrase,
-  technicalDetail?: string
-): NormalizedProviderError {
-  const titlePhrase = phrase(titleKey);
-  return {
-    kind,
-    title: renderBasePhrase(titlePhrase),
-    detail: renderBasePhrase(detailPhrase),
-    titlePhrase,
-    detailPhrase,
-    ...(technicalDetail !== undefined ? { technicalDetail } : {})
-  };
-}
-
-/** Provider text as a sentence, or the catalog fallback when it has none. */
-function userSentencePhrase(text: string | undefined, fallback: StepProseKey): DisplayPhrase {
-  const sentence = asUserSentence(text, "");
-  return sentence ? textPhrase(sentence) : phrase(fallback);
-}
-
-function errorMessage(error: unknown): string {
-  return unknownErrorMessage(error, "");
-}
+import { truncate } from "../utils/text-utils.js";
 
 function inferHttpStatus(
   error: unknown,
@@ -285,18 +223,6 @@ export function isModelOutputRejection(error: unknown): boolean {
   return isModelOutputRejectionCode(fields.code) || isModelOutputRejectionCode(fields.type);
 }
 
-/** Provider text that is safe to show — never a JSON blob. */
-function asUserSentence(text: string | undefined, fallback: string): string {
-  const cleaned = (text ?? "")
-    .replace(/\[ERROR\]:\s*/gi, "")
-    .replace(/^[A-Za-z][A-Za-z0-9]+Failed:\s*/, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (!cleaned || looksLikeJsonBlob(cleaned)) return fallback;
-  const withStop = endsSentence(cleaned) ? cleaned : `${cleaned}.`;
-  return truncateWithin(withStop, 180);
-}
-
 function humanizeHttpRejection(
   status: number | undefined,
   message: string,
@@ -359,59 +285,6 @@ export function providerUnselectedNoticePhrase(): DisplayPhrase {
     title: phrase("error.title.provider_unselected"),
     detail: phrase("error.detail.provider_unselected")
   });
-}
-
-/** Errors whose class alone names the failure — no message matching. */
-function classifiedErrorCopy(error: unknown): NormalizedProviderError | undefined {
-  const chatgpt = chatgptFailureCopy(error);
-  if (chatgpt) {
-    return errorCopy(chatgpt.kind, chatgpt.title, phrase(chatgpt.detail), errorMessage(error));
-  }
-  if (error instanceof ProviderNotSelectedError) {
-    return errorCopy(
-      "provider_unselected",
-      "error.title.provider_unselected",
-      phrase("error.detail.provider_unselected"),
-      error.message
-    );
-  }
-  if (error instanceof CircuitOpenError) {
-    return errorCopy(
-      "circuit_open",
-      "error.title.circuit_open",
-      phrase("error.detail.circuit_open")
-    );
-  }
-  if (error instanceof ContextWindowTooSmallError) {
-    return errorCopy(
-      "context_window_too_small",
-      "error.title.context_window_too_small",
-      phrase("error.detail.context_window_too_small", {
-        window: error.windowTokens,
-        needed: error.neededTokens
-      }),
-      error.message
-    );
-  }
-  if (error instanceof RequestPreparationError) {
-    return errorCopy(
-      "request_preparation",
-      "error.title.request_preparation",
-      phrase("error.detail.request_preparation", {
-        reason: userSentencePhrase(error.message, "error.detail.no_detail")
-      }),
-      error.message
-    );
-  }
-  if (error instanceof ProviderRequestLayoutError) {
-    return errorCopy(
-      "invalid_layout",
-      "error.title.invalid_layout",
-      phrase("error.detail.invalid_layout"),
-      error.message
-    );
-  }
-  return undefined;
 }
 
 /** What the message-matching steps read about one error. */

@@ -27,7 +27,7 @@ import {
   type ServingCapabilityIdentity
 } from "./request-context-identity.js";
 import { isLocalServingProviderUrl } from "./provider-url-utils.js";
-import { isKeyedCredentialProvider } from "./provider-types.js";
+import { isKeyedCredentialProvider, isLocalProvider } from "./provider-types.js";
 import { isOpenWeightFamilyCertified } from "../models/open-model-family-policy.js";
 import { readVersionedStoreOutcomeSync, writeVersionedStoreSync } from "../utils/storage-kit.js";
 import { isRecord } from "../utils/unknown-record.js";
@@ -196,17 +196,7 @@ export interface ProviderSupport {
 
 /** Wire families with golden round-trip tests (provider-continuation, anthropic-content-wire, responses, 422). */
 const CERTIFIED_PROVIDERS = new Set(["anthropic", "openai", "gemini", "openrouter", "deepseek"]);
-const DOCUMENTED_PROVIDERS = new Set([
-  "azure",
-  "mistral",
-  "xai",
-  "groq",
-  "together",
-  "fireworks",
-  "lmstudio",
-  "ollama",
-  "llamacpp"
-]);
+const DOCUMENTED_PROVIDERS = new Set(["azure", "mistral", "xai", "groq", "together", "fireworks"]);
 
 export function resolveProviderSupport(args: {
   provider?: string | undefined;
@@ -237,7 +227,11 @@ export function resolveProviderSupport(args: {
     return { level: "certified", reasons: ["open-weight family pinned by the conformance matrix"] };
   }
   // Catalog providers are documented rows (`ProviderMeta.keyedCredentials`).
-  if (DOCUMENTED_PROVIDERS.has(provider) || isKeyedCredentialProvider(provider)) {
+  if (
+    DOCUMENTED_PROVIDERS.has(provider) ||
+    isKeyedCredentialProvider(provider) ||
+    isLocalProvider(provider)
+  ) {
     return { level: "documented", reasons: ["known provider wire row"] };
   }
   return { level: "unknown", reasons: [] };

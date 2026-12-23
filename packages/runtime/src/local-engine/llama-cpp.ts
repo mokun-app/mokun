@@ -11,12 +11,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import type { EngineFailure, EngineFailureCode, EngineLaunch } from "./engine-types.js";
+import { MIN_CONTEXT_TOKENS } from "./memory-plan.js";
 
 export type LlamaCppProgram = "llama-server" | "llama-fit-params";
-
-/** Least context the engine may shrink to when memory is short: below it a chat with tools has no room.
- * @provenance design */
-const MIN_CONTEXT_TOKENS = 16_384;
 
 function candidateDirs(env: NodeJS.ProcessEnv): string[] {
   const resources = env.MOKUN_RESOURCES?.trim();

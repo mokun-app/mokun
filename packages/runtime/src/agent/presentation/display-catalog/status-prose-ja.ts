@@ -19,6 +19,7 @@ export const STATUS_PROSE_JA: StatusProseTable = {
   "error.title.model_unloaded": "モデルがアンロードされています",
   "error.title.context_window_too_small": "モデルのコンテキストが小さすぎます",
   "error.title.deployment_not_found": "Azure のデプロイが見つかりません",
+  "error.title.local_model_failed": "モデルを起動できませんでした",
   "error.title.model_not_found": "モデルを利用できません",
   "error.title.chatgpt_signin": "ChatGPT へのサインインが必要です",
   "error.title.chatgpt_usage_limit": "ChatGPT の利用上限に達しました",
@@ -126,6 +127,16 @@ export const STATUS_PROSE_JA: StatusProseTable = {
     "キーチェーンからプロバイダの API キーをまだ取得できていません。Mokun によるキーチェーンへのアクセスを許可してから、もう一度送信してください。",
   "error.detail.unreachable":
     "Mokun は選択したプロバイダに接続できませんでした。インターネット接続、またはローカルサーバが起動しているかを確認してください。",
+  "error.detail.local_model_out_of_memory":
+    "このコンピュータの空きメモリでは足りません。会話の長さを短くするか、より小さいバージョンのモデルを選ぶか、ほかのアプリを終了してから続けてください。",
+  "error.detail.local_model_unsupported":
+    "Mokun に付属のエンジンは、この種類のモデルにまだ対応していません。別のモデルを選んでください。",
+  "error.detail.local_model_damaged":
+    "モデルのファイルが破損しています。モデルを削除して、もう一度ダウンロードしてください。",
+  "error.detail.local_model_missing":
+    "モデルのファイルが見つかりません。保存先のドライブを接続するか、もう一度ダウンロードしてください。",
+  "error.detail.local_model_not_started":
+    "エンジンが起動しませんでした。続けると、もう一度試します。",
   "error.detail.unreachable_local":
     "{host} で応答がありません。ローカルのモデルサーバが起動していないようです。サーバを起動してから続けてください。",
   "error.detail.unreachable_host":

@@ -1,5 +1,5 @@
 import type { DisplayPhrase } from "../agent/presentation/types.js";
-import type { ProviderFailureKind } from "./provider-errors.js";
+import type { ProviderFailureKind } from "./provider-error-copy.js";
 
 /**
  * The one action a client offers beside "Continue" for a failure kind: where
@@ -17,6 +17,7 @@ export const PROVIDER_FAILURE_REMEDY = {
   deployment_not_found: "open_providers",
   model_not_found: "pick_model",
   model_unloaded: "pick_model",
+  local_model_failed: "open_providers",
   context_window_too_small: "pick_model",
   provider_unreachable: null,
   stream_stalled: null,

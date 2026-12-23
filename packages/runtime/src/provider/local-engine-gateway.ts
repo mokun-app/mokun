@@ -1,0 +1,149 @@
+/**
+ * The provider "Mokun": models on this computer, run by the engine Mokun
+ * brings along. Its list is what the folders hold, loaded or not, and each
+ * request borrows its model from the engine host before it goes out.
+ */
+
+import { probeTemplateReasoning } from "../models/template-reasoning-probe.js";
+import { parseLlamaCppServingProps } from "../models/serving-model-discovery.js";
+import {
+  describeEndpointModelsBy,
+  getServingModelDescriptor,
+  recordServedReasoningCapability,
+  recordServingModelDescriptor
+} from "../models/serving-model-registry.js";
+import type { OpenAICompatibleGateway } from "./openai-compatible-gateway.js";
+import type {
+  ChatCompletionChunk,
+  ChatCompletionRequest,
+  ChatCompletionResponse,
+  KnownModelCatalog,
+  ProviderConfig,
+  ProviderGateway,
+  ProviderModel
+} from "./provider-types.js";
+import type { StreamingTelemetryCallbacks } from "./openai-provider-types.js";
+import type { InstalledModel } from "../local-engine/model-store.js";
+import type { LocalEngineSettings } from "../local-engine/local-engine-settings.js";
+import type { LocalEngine } from "../local-engine/local-engine.js";
+
+export const LOCAL_ENGINE_PROVIDER_ID = "mokun";
+
+export class LocalEngineGateway implements ProviderGateway {
+  private inner: OpenAICompatibleGateway;
+  private innerUrl: string;
+  private listed: KnownModelCatalog | undefined;
+
+  constructor(
+    private readonly engine: LocalEngine,
+    private readonly settings: LocalEngineSettings | undefined,
+    private readonly gatewayAt: (baseUrl: string) => OpenAICompatibleGateway
+  ) {
+    this.innerUrl = engine.baseUrl();
+    this.inner = this.gatewayFor(this.innerUrl);
+  }
+
+  private gatewayFor(baseUrl: string): OpenAICompatibleGateway {
+    describeEndpointModelsBy(baseUrl, (modelId) => this.describe(modelId));
+    return this.gatewayAt(baseUrl);
+  }
+
+  /** The gateway of the address the engine really has: another program may have taken its port. */
+  private at(baseUrl: string): OpenAICompatibleGateway {
+    if (baseUrl !== this.innerUrl) {
+      this.innerUrl = baseUrl;
+      this.inner = this.gatewayFor(baseUrl);
+    }
+    return this.inner;
+  }
+
+  async listModels(): Promise<ProviderModel[]> {
+    const models = await this.engine.models(this.settings);
+    for (const model of models) {
+      // What a model can do is in its file; how long a conversation it holds is worked out when asked.
+      if (!getServingModelDescriptor(this.innerUrl, model.id)) this.record(model);
+    }
+    this.listed = { ids: models.map(({ id }) => id), fetchedAt: Date.now() };
+    return models.map(({ id }) => ({ id, ownedBy: LOCAL_ENGINE_PROVIDER_ID }));
+  }
+
+  knownModelCatalog(): KnownModelCatalog | undefined {
+    return this.listed;
+  }
+
+  private async describe(modelId: string): Promise<void> {
+    const model = await this.engine.model(modelId, this.settings);
+    if (!model) return;
+    this.record(model, await this.engine.contextTokens(model, this.settings));
+  }
+
+  /** Records what the engine will say about the model once it runs it. */
+  private record(model: InstalledModel, contextTokens?: number): void {
+    const { chatTemplate } = model.header;
+    const descriptor = parseLlamaCppServingProps(
+      {
+        model_alias: model.id,
+        model_path: model.file,
+        modalities: { vision: model.projector !== undefined },
+        ...(contextTokens ? { n_ctx: contextTokens } : {}),
+        ...(chatTemplate ? { chat_template: chatTemplate } : {})
+      },
+      model.id
+    );
+    if (descriptor) recordServingModelDescriptor(this.innerUrl, descriptor);
+    const reasoning = chatTemplate ? probeTemplateReasoning(chatTemplate, {}) : undefined;
+    if (reasoning) recordServedReasoningCapability(this.innerUrl, model.id, reasoning);
+  }
+
+  async createChatCompletion(
+    request: ChatCompletionRequest,
+    abortSignal?: AbortSignal
+  ): Promise<ChatCompletionResponse> {
+    const lease = await this.engine.borrow(request.model, this.settings, abortSignal);
+    try {
+      return await this.at(lease.baseUrl).createChatCompletion(request, abortSignal);
+    } finally {
+      lease.release();
+    }
+  }
+
+  async *streamChatCompletion(
+    request: ChatCompletionRequest,
+    telemetry?: StreamingTelemetryCallbacks,
+    abortSignal?: AbortSignal
+  ): AsyncGenerator<ChatCompletionChunk> {
+    const lease = await this.engine.borrow(request.model, this.settings, abortSignal);
+    try {
+      yield* this.at(lease.baseUrl).streamChatCompletion(request, telemetry, abortSignal);
+    } finally {
+      lease.release();
+    }
+  }
+
+  /** The models are files: they are there whether or not an engine runs. */
+  ping(): Promise<boolean> {
+    return Promise.resolve(this.engine.available());
+  }
+
+  updateConfig(
+    patch: Partial<Pick<ProviderConfig, "requestTimeoutMs" | "maxRetries" | "streamIdleTimeoutMs">>
+  ): void {
+    this.inner.updateConfig(patch);
+  }
+
+  getEndpointUrl(): string {
+    return this.innerUrl;
+  }
+
+  getProviderIdentity(): string {
+    return LOCAL_ENGINE_PROVIDER_ID;
+  }
+
+  sendsApiKey(): boolean {
+    return false;
+  }
+
+  getProbeHeaders(): Record<string, string> {
+    return this.inner.getProbeHeaders();
+  }
+}

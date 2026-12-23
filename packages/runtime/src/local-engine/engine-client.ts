@@ -36,6 +36,8 @@ const HOST_GRACE_MS = 15_000;
 
 export interface EngineLease {
   baseUrl: string;
+  /** The conversation length the engine opened, when it says so. */
+  contextTokens?: number;
   release(): void;
 }
 
@@ -175,6 +177,7 @@ export class EngineClient {
     let released = false;
     waiting.resolve({
       baseUrl: message.baseUrl,
+      ...(message.contextTokens ? { contextTokens: message.contextTokens } : {}),
       release: () => {
         if (released) return;
         released = true;

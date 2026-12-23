@@ -9,6 +9,8 @@ import {
   type OpenAICompatibleProviderConfig
 } from "./openai-compatible-gateway.js";
 import { DEFAULT_REQUEST_TIMEOUT_MS } from "@mokun/core";
+import { LocalEngineGateway } from "./local-engine-gateway.js";
+import { localEngine } from "../local-engine/local-engine.js";
 import { AnthropicGateway } from "./anthropic-gateway.js";
 import { ChatgptPlanGateway } from "./chatgpt-plan/chatgpt-plan-gateway.js";
 import { chatgptPlanSession } from "./chatgpt-plan/chatgpt-plan-registry.js";
@@ -166,11 +168,18 @@ function providerEndpoint(settings: AppSettings, provider: ProviderType): Provid
   return { baseUrl: normalizeProviderBaseUrl(baseUrl, provider), apiKey };
 }
 
+/** The host's address and key, never a setting. */
+function ownEngineEndpoint(): ProviderEndpoint {
+  const { home } = localEngine().client;
+  return { baseUrl: home.baseUrl(), apiKey: home.apiKey() };
+}
+
 function settingsEndpoint(settings: AppSettings, provider: ProviderType): ProviderEndpoint {
   const meta = PROVIDER_REGISTRY[provider] ?? PROVIDER_REGISTRY.custom;
   if (meta.keyedCredentials) return keyedProviderConnection(settings, provider);
   // Signed-in providers keep their tokens in the runtime, never in a settings key.
   if (meta.signIn) return { baseUrl: meta.defaultBaseUrl, apiKey: "" };
+  if (meta.ownEngine) return ownEngineEndpoint();
   switch (provider) {
     case "anthropic":
       return {
@@ -248,6 +257,13 @@ function buildGateway(settings: AppSettings): ProviderGateway {
   }
 
   switch (provider) {
+    case "mokun":
+      return new LocalEngineGateway(
+        localEngine(),
+        settings.localEngine,
+        (url) => new OpenAICompatibleGateway(openAiConfig(url, apiKey, settings, provider))
+      );
+
     case "anthropic":
       return new AnthropicGateway(nativeHostedConfig(baseUrl, apiKey, settings));
 

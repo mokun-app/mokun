@@ -1,5 +1,5 @@
 import type { AgentState } from "./agent-store.js";
-import type { ProviderFailureKind } from "../provider/provider-errors.js";
+import type { ProviderFailureKind } from "../provider/provider-error-copy.js";
 import { phrase, renderBasePhrase } from "./presentation/display-catalog/render-phrase.js";
 import type { StatusProseKey } from "./presentation/display-catalog/status-prose-en.js";
 import type { DisplayPhrase } from "./presentation/types.js";
@@ -38,6 +38,8 @@ function normalizedNotice(notice: string | undefined): string {
  */
 const RESUME_VERDICT_BY_KIND: Record<ProviderFailureKind, StatusProseKey | null | "notice"> = {
   model_unloaded: "resume.load_model",
+  // The user frees memory, connects the drive or changes the model's setup, and continues.
+  local_model_failed: null,
   model_not_found: "resume.pick_model",
   provider_unselected: "resume.pick_provider",
   deployment_not_found: "resume.fix_azure",
