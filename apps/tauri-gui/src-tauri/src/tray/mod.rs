@@ -634,13 +634,15 @@ pub async fn tray_status(app: AppHandle) -> TrayStatus {
 /// The person confirmed the quit the webview asked about, or the restart to update that put
 /// the same question.
 #[tauri::command]
-pub async fn tray_quit(app: AppHandle) {
+pub async fn tray_quit(app: AppHandle) -> Result<(), String> {
     let restart = std::mem::take(&mut locked(&app.state::<TrayState>().inner).restart_asked);
     if !restart {
         app.exit(0);
-    } else if let Err(error) = crate::app_update::relaunch(&app) {
-        crate::runtime_log::sidecar_event(&format!("restart to update failed: {error}"));
+        return Ok(());
     }
+    crate::app_update::relaunch(&app).inspect_err(|error| {
+        crate::runtime_log::sidecar_event(&format!("restart to update failed: {error}"));
+    })
 }
 
 /// The person kept Mokun running: the next Quit asks again.
