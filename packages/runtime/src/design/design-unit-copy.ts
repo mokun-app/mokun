@@ -6,6 +6,7 @@ import {
   lstatSync,
   mkdirSync,
   openSync,
+  readFileSync,
   readSync,
   readdirSync,
   readlinkSync,
@@ -24,6 +25,7 @@ import {
   type LineageTarget
 } from "../chat/artifact-lineage.js";
 import { looseArtifactFiles } from "../tools/artifact-loose-files.js";
+import { writeFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { snapshotBasePages, writeBasePage } from "./design-unit-base.js";
 import { trimLeading, trimTrailing } from "../utils/char-trim.js";
@@ -32,8 +34,8 @@ import { trimLeading, trimTrailing } from "../utils/char-trim.js";
  * Copying one artifact unit (`artifacts/<folder>`, or a page that sits
  * directly in `artifacts/`) out of a chat session folder: the one place that
  * knows a loose page travels with the local files it references, that comment
- * pins travel with their page while thumbnails and the rest of `.mokun/` stay
- * with the chat, and that every copy gets its lineage record
+ * pins travel with their page and a whiteboard with its board spec while
+ * thumbnails and the rest of `.mokun/` stay with the chat, and that every copy gets its lineage record
  * (`chat/artifact-lineage.ts`) with the source's version at copy time.
  */
 
@@ -193,6 +195,33 @@ function carryUnitComments(sessionRoot: string, unit: string, destDir: string): 
 }
 
 /**
+ * A page that is a whiteboard stays one in the copy: its board spec and the
+ * manifest that names it travel along. The version history stays with the source.
+ */
+function carryUnitBoards(sessionRoot: string, unit: string, destDir: string): void {
+  for (const file of unitFiles(sessionRoot, unit)) {
+    if (!HTML_PAGE.test(file.rel)) continue;
+    const name = path.basename(file.abs);
+    const meta = path.join(path.dirname(file.abs), ".mokun");
+    const spec = path.join(meta, "specs", `${name}.whiteboard.json`);
+    const manifest = path.join(meta, `${name}.artifact.json`);
+    if (!existsSync(spec) || !existsSync(manifest)) continue;
+    const toMeta = path.join(destDir, path.dirname(file.rel), ".mokun");
+    mkdirSync(path.join(toMeta, "specs"), { recursive: true });
+    cpSync(spec, path.join(toMeta, "specs", `${name}.whiteboard.json`));
+    try {
+      const record = JSON.parse(readFileSync(manifest, "utf8")) as Record<string, unknown>;
+      writeFileAtomic(
+        path.join(toMeta, `${name}.artifact.json`),
+        `${JSON.stringify({ ...record, versions: [] }, null, 2)}\n`
+      );
+    } catch (error) {
+      noteSuppressedError("design-unit-copy.carry-board", error, "best-effort");
+    }
+  }
+}
+
+/**
  * Copy `unit` (a ref under `sessionRoot`) into `destDir`. A folder is copied
  * as it is (without `.mokun/`); a loose page lands in `destDir` with its
  * referenced files at the paths it references them by. With `lineage` the copy
@@ -206,6 +235,7 @@ export function copyArtifactUnit(
   lineage?: UnitLineageInput
 ): void {
   copyUnitFiles(sessionRoot, unit, destDir);
+  carryUnitBoards(sessionRoot, unit, destDir);
   if (!lineage) return;
   writeUnitLineage(sessionRoot, unit, destDir, lineage);
   if (lineage.target.kind !== "code") carryUnitComments(sessionRoot, unit, destDir);

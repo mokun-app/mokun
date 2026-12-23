@@ -5,6 +5,10 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { readArtifactComments, updateArtifactComments } from "../chat/artifact-comments.js";
 import { readLineage } from "../chat/artifact-lineage.js";
+import {
+  loadWhiteboardSpec,
+  saveWhiteboardContent
+} from "../tools/definitions/handlers/artifact-save.js";
 import { copyArtifactUnit, unitVersion } from "./design-unit-copy.js";
 
 function write(file: string, text: string): void {
@@ -33,6 +37,30 @@ const lineage = {
   source: { kind: "chat" as const, projectId: "chat-1", sessionId: "sess-a", ref: "artifacts/x" },
   target: { kind: "design" as const, projectId: "design-1", ref: "artifacts/x" }
 };
+
+describe("copyArtifactUnit whiteboards", () => {
+  it.each([
+    ["a folder unit", "artifacts/flow", "flow.html"],
+    ["a loose page", "artifacts/flow.html", ""]
+  ])("keeps the board of %s editable", async (_label, unit, page) => {
+    const root = makeTempDirSync("unit-copy-board-");
+    const rel = page ? `${unit}/${page}` : unit;
+    mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+    await saveWhiteboardContent(
+      root,
+      path.join(root, rel),
+      rel,
+      { title: "Flow", elements: [{ id: "a", kind: "sticky", content: "note" }] },
+      { mode: "created" }
+    );
+    const dest = path.join(makeTempDirSync("unit-copy-board-dest-"), "flow");
+
+    copyArtifactUnit(root, unit, dest);
+
+    const loaded = await loadWhiteboardSpec(path.join(dest, "flow.html"));
+    expect(loaded?.spec.elements?.map((element) => element.id)).toEqual(["a"]);
+  });
+});
 
 describe("copyArtifactUnit lineage", () => {
   it("records source, target and the source's version beside the copy", () => {
