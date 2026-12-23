@@ -330,6 +330,40 @@ describe("RuntimeClient", () => {
     }
   });
 
+  it("reconnects after a loss even when an earlier backoff was cancelled", async () => {
+    vi.useFakeTimers();
+    try {
+      let connects = 0;
+      let loss!: (loss: RuntimeTransportLoss) => void;
+      const transport: TransportAdapter = {
+        initialSnapshotBarrier: true,
+        connect: async (_root, _surface, onEvent, onLoss) => {
+          connects += 1;
+          loss = onLoss ?? (() => {});
+          onEvent(snapshotEvent(`conn-${connects}`));
+          return makeInfo(`conn-${connects}`);
+        },
+        execute: async (_connectionId, request) => ({
+          ok: true,
+          body: { id: request.id, result: null }
+        }),
+        disconnect: async () => {}
+      };
+      const client = new RuntimeClient(transport);
+      await client.connect("/tmp/ws", "code", () => {});
+      loss({ connectionId: "conn-1", reason: "socket-closed" });
+      await client.disconnect();
+      await client.connect("/tmp/other", "chat", () => {});
+      loss({ connectionId: "conn-2", reason: "socket-closed" });
+      expect(client.connectionStatus().state).toBe("reconnecting");
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(connects).toBe(3);
+      expect(client.connectionStatus().state).toBe("ready");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("rejects parallel connect attempts (single-flight)", async () => {
     let release!: () => void;
     const gate = new Promise<void>((resolve) => {

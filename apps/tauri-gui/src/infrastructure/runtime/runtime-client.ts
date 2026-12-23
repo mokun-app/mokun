@@ -138,6 +138,8 @@ export class RuntimeClient {
   private activeAttempt: ConnectionAttempt | null = null;
   private reconnectTask: Promise<void> | null = null;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Ends the pending backoff wait, so a cancelled reconnect settles and frees `reconnectTask`. */
+  private endBackoff: (() => void) | null = null;
   private explicitStop = false;
   private readonly listeners = new Set<(status: ConnectionStatus) => void>();
 
@@ -465,6 +467,7 @@ export class RuntimeClient {
     for (let attemptNumber = 0; attemptNumber < MAX_RECONNECT_ATTEMPTS; attemptNumber += 1) {
       const delay = Math.min(RECONNECT_MAX_DELAY_MS, RECONNECT_BASE_DELAY_MS * 2 ** attemptNumber);
       await new Promise<void>((resolve) => {
+        this.endBackoff = resolve;
         this.reconnectTimer = setTimeout(() => {
           this.reconnectTimer = null;
           resolve();
@@ -516,6 +519,8 @@ export class RuntimeClient {
   private clearReconnectTimer(): void {
     if (this.reconnectTimer !== null) clearTimeout(this.reconnectTimer);
     this.reconnectTimer = null;
+    this.endBackoff?.();
+    this.endBackoff = null;
   }
 
   private transition(event: ConnectionStoreEvent): void {
