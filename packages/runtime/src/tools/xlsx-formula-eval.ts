@@ -2,15 +2,22 @@
  * Cached results for simple spreadsheet formulas. ExcelJS writes formulas without a value; Excel recalculates on
  * open, but previews, other readers and Mokun's own extractor then show
  * `=SUM(B2:B13)` instead of the number. The writer asks this evaluator for a
- * result: arithmetic, same-sheet cell refs and ranges, SUM / AVERAGE / MIN /
- * MAX / COUNT / ROUND / ABS. Anything else returns undefined — the cell stays
- * uncached (and Office QA reports it); a guess is never written.
+ * result: arithmetic, same-sheet cell refs, ranges and defined names, SUM /
+ * AVERAGE / MIN / MAX / COUNT / ROUND / ABS. Anything else, and every Excel
+ * error value, returns undefined — the cell stays uncached (and Office QA
+ * reports it); a guess is never written.
  */
 
 import { columnIndex } from "./document/ref.js";
 
-/** Numeric value of a cell address in the sheet being written (1-based row/col). */
-export type CellLookup = (row: number, col: number) => number | undefined;
+/**
+ * A cell of the sheet being written (1-based row/col): its number, `null` when
+ * it is blank, undefined when it holds no known number.
+ */
+export type CellLookup = (row: number, col: number) => number | null | undefined;
+
+/** What a defined name stands for on that sheet, as formula text. */
+export type NameLookup = (name: string) => string | undefined;
 
 type Token =
   | { t: "num"; v: number }
@@ -18,9 +25,13 @@ type Token =
   | { t: "op"; v: string }
   | { t: "fn"; v: string };
 
-const CELL = /^\$?([A-Z]{1,3})\$?(\d{1,7})/i;
+const CELL = /^\$?([A-Z]{1,3})\$?(\d{1,7})(?![\p{L}\p{N}_.])/iu;
+const NAME = /^[\p{L}_\\][\p{L}\p{N}_.]*/u;
+/** A name is computed when it holds a number or an absolute reference; a relative one moves with its reader. */
+const NAMED_VALUE =
+  /^(?:\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\$[A-Z]{1,3}\$\d{1,7}(?::\$[A-Z]{1,3}\$\d{1,7})?)$/i;
 
-function tokenize(src: string): Token[] | null {
+function tokenize(src: string, names?: NameLookup): Token[] | null {
   const tokens: Token[] = [];
   let i = 0;
   while (i < src.length) {
@@ -53,9 +64,33 @@ function tokenize(src: string): Token[] | null {
       i++;
       continue;
     }
-    return null; // sheet refs (!), names, strings, comparisons — not supported
+    const name = NAME.exec(rest);
+    const value = name && names?.(name[0])?.trim();
+    const named = value && NAMED_VALUE.test(value) ? tokenize(value) : null;
+    if (named) {
+      tokens.push(...named);
+      i += name![0].length;
+      continue;
+    }
+    return null; // sheet refs (!), strings, comparisons — not supported
   }
   return tokens;
+}
+
+/** A result Excel would show as an error (#DIV/0!, #NUM!) is no result. */
+function finite(value: number): number | undefined {
+  return Number.isFinite(value) ? value : undefined;
+}
+
+/**
+ * Where a sum is zero in Excel: the terms cancel to the last of the 15 digits it keeps.
+ * @provenance external Excel's floating-point compensation
+ */
+const CANCELLATION = 1e-15;
+
+function add(left: number, right: number): number {
+  const sum = left + right;
+  return Math.abs(sum) < Math.max(Math.abs(left), Math.abs(right)) * CANCELLATION ? 0 : sum;
 }
 
 /** Excel's ROUND: halves move away from zero, judged on the 15 digits Excel keeps. */
@@ -92,7 +127,7 @@ class Parser {
       const op = (this.tokens[this.pos++] as { v: string }).v;
       const right = this.term();
       if (left === undefined || right === undefined) return undefined;
-      left = op === "+" ? left + right : left - right;
+      left = finite(add(left, op === "+" ? right : -right));
     }
     return left;
   }
@@ -104,7 +139,7 @@ class Parser {
       const right = this.power();
       if (left === undefined || right === undefined) return undefined;
       if (op === "/" && right === 0) return undefined; // #DIV/0! stays uncached
-      left = op === "*" ? left * right : left / right;
+      left = finite(op === "*" ? left * right : left / right);
     }
     return left;
   }
@@ -116,7 +151,7 @@ class Parser {
       this.pos++;
       const right = this.unary();
       if (left === undefined || right === undefined) return undefined;
-      left = left ** right;
+      left = left === 0 && right === 0 ? undefined : finite(left ** right);
     }
     return left;
   }
@@ -134,8 +169,11 @@ class Parser {
     return this.primary();
   }
 
-  /** Values of one argument: a range expands, anything else is one value. */
-  private argValues(): number[] | undefined {
+  /**
+   * Values of one argument: a range expands, anything else is one value. Where
+   * the function reads lists, a bare reference to a blank cell is left out.
+   */
+  private argValues(lists: boolean): number[] | undefined {
     const tok = this.peek();
     const next = this.tokens[this.pos + 1];
     if (tok?.t === "ref" && next?.t === "op" && next.v === ":") {
@@ -146,10 +184,15 @@ class Parser {
       for (let r = Math.min(tok.row, end.row); r <= Math.max(tok.row, end.row); r++) {
         for (let c = Math.min(tok.col, end.col); c <= Math.max(tok.col, end.col); c++) {
           const v = this.lookup(r, c);
-          if (v !== undefined) values.push(v); // empty / text cells are skipped, like Excel
+          if (typeof v === "number") values.push(v); // blank / text cells are skipped, like Excel
         }
       }
       return values;
+    }
+    const bare = next?.t === "op" && (next.v === "," || next.v === ")");
+    if (lists && tok?.t === "ref" && bare && this.lookup(tok.row, tok.col) === null) {
+      this.pos++;
+      return [];
     }
     const v = this.expr();
     return v === undefined ? undefined : [v];
@@ -159,7 +202,7 @@ class Parser {
     const args: number[][] = [];
     if (!this.isOp(")")) {
       for (;;) {
-        const values = this.argValues();
+        const values = this.argValues(name !== "ABS" && name !== "ROUND");
         if (values === undefined) return undefined;
         args.push(values);
         if (this.isOp(",")) {
@@ -174,9 +217,9 @@ class Parser {
     const flat = args.flat();
     switch (name) {
       case "SUM":
-        return flat.reduce((a, b) => a + b, 0);
+        return flat.reduce(add, 0);
       case "AVERAGE":
-        return flat.length ? flat.reduce((a, b) => a + b, 0) / flat.length : undefined;
+        return flat.length ? flat.reduce(add, 0) / flat.length : undefined;
       case "MIN":
         return flat.length ? Math.min(...flat) : 0;
       case "MAX":
@@ -198,7 +241,10 @@ class Parser {
     const tok = this.tokens[this.pos++];
     if (!tok) return undefined;
     if (tok.t === "num") return tok.v;
-    if (tok.t === "ref") return this.lookup(tok.row, tok.col);
+    if (tok.t === "ref") {
+      const value = this.lookup(tok.row, tok.col);
+      return value === null ? 0 : value;
+    }
     if (tok.t === "fn") {
       if (!this.isOp("(")) return undefined;
       this.pos++;
@@ -215,13 +261,16 @@ class Parser {
 }
 
 /** Result of `formula` (without `=`), or undefined when it is not simple enough to compute. */
-export function evaluateSimpleFormula(formula: string, lookup: CellLookup): number | undefined {
-  const tokens = tokenize(formula.replace(/^=/, "").trim());
+export function evaluateSimpleFormula(
+  formula: string,
+  lookup: CellLookup,
+  names?: NameLookup
+): number | undefined {
+  const tokens = tokenize(formula.replace(/^=/, "").trim(), names);
   if (!tokens || tokens.length === 0) return undefined;
   const value = new Parser(tokens, lookup).parse();
-  return value !== undefined && Number.isFinite(value)
-    ? Math.round(value * 1e10) / 1e10
-    : undefined;
+  // Excel keeps 15 significant digits.
+  return value !== undefined && Number.isFinite(value) ? Number(value.toPrecision(15)) : undefined;
 }
 
 /** A cell or range reference in formula text, with an optional sheet prefix; not a function name (`LOG10(`). */

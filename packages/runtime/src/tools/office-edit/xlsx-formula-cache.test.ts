@@ -51,6 +51,25 @@ async function recalculatesOnOpen(file: string): Promise<boolean> {
   return strFromU8(parts["xl/workbook.xml"]!).includes('fullCalcOnLoad="1"');
 }
 
+describe("edit_document — recalculated results", () => {
+  it("reads blank cells as 0 and follows defined names", async () => {
+    const file = await workbookFile("names.xlsx", (book) => {
+      const data = book.addWorksheet("Data");
+      data.addRow(["net", 10]);
+      data.addRow(["gross", { formula: "B1*(1+Rate)", result: 12 }]);
+      data.addRow(["all", { formula: "SUM(Amounts)", result: 10 }]);
+      data.addRow(["empty", { formula: "B1+D9", result: 10 }]);
+      data.getCell("E1").value = 0.2;
+      book.definedNames.add("Data!$E$1", "Rate");
+      book.definedNames.add("Data!$B$1:$B$1", "Amounts");
+    });
+    await edit(file, [{ op: "set", ref: "Data!B1", value: 100 }]);
+    expect(await cached(file, 1, "B2")).toBe("120");
+    expect(await cached(file, 1, "B3")).toBe("100");
+    expect(await cached(file, 1, "B4")).toBe("100");
+  });
+});
+
 describe("edit_document — cached formula results after an edit", () => {
   it("never keeps the old result of a formula after a value changes", async () => {
     const file = await workbookFile("set.xlsx", totals);

@@ -9,7 +9,7 @@
  */
 
 import { columnLetters } from "../document/ref.js";
-import { evaluateSimpleFormula } from "../xlsx-formula-eval.js";
+import { evaluateSimpleFormula, type NameLookup } from "../xlsx-formula-eval.js";
 import { unescapeXml, type OoxmlPackage } from "./ooxml-package.js";
 import { formulaInputs, type CellRect, type FormulaScope } from "./xlsx-formula-refs.js";
 import { referenceBounds, translateFormula } from "./xlsx-formula-shift.js";
@@ -205,8 +205,11 @@ function withoutStaleResults(xml: string, formulas: readonly Formula[]): string 
   );
 }
 
-/** A number, or `null` for a cell whose value is not known here. A blank or text cell has no entry. */
-type Values = Map<string, number | null>;
+/**
+ * A number, `null` for a cell whose value is not known here, undefined for a
+ * cell that holds no number. A blank cell has no entry.
+ */
+type Values = Map<string, number | null | undefined>;
 
 function sheetValues(sheet: Sheet): Values {
   const values: Values = new Map();
@@ -215,6 +218,7 @@ function sheetValues(sheet: Sheet): Values {
     const stored = /<v>([^<]*)<\/v>/.exec(cell)?.[1];
     if (type === "e" || (!stored && /<f\b/.test(cell))) values.set(cellRef(cell), null);
     else if (type === "n" && stored) values.set(cellRef(cell), Number(stored));
+    else if (type !== "n") values.set(cellRef(cell), undefined);
   }
   // A spilled cell of a stale array formula has lost its value without carrying a formula.
   for (const { stale, output } of sheet.formulas) {
@@ -227,19 +231,44 @@ function sheetValues(sheet: Sheet): Values {
 }
 
 /** One formula against the sheet's current values; undefined when any input is unknown. */
-function evaluate(text: string, values: Values, budget: { reads: number }): number | undefined {
+function evaluate(
+  text: string,
+  values: Values,
+  budget: { reads: number },
+  names: NameLookup
+): number | undefined {
   let unknown = false;
-  const result = evaluateSimpleFormula(text, (row, col) => {
-    budget.reads -= 1;
-    const value = values.get(`${columnLetters(col)}${row}`);
-    if (value === null || budget.reads < 0) unknown = true;
-    return value ?? undefined;
-  });
+  const result = evaluateSimpleFormula(
+    text,
+    (row, col) => {
+      budget.reads -= 1;
+      const ref = `${columnLetters(col)}${row}`;
+      const value = values.get(ref);
+      if (value === null || budget.reads < 0) unknown = true;
+      return values.has(ref) ? (value ?? undefined) : null;
+    },
+    names
+  );
   return unknown ? undefined : result;
 }
 
+/** A defined name as the evaluator reads it on `sheet`; one that points elsewhere has no value here. */
+function namesOn(sheet: string, scope: FormulaScope): NameLookup {
+  return (name) => {
+    const body = scope.definedName(name, sheet);
+    const qualified = body && /^(?:'((?:[^']|'')+)'|([^'!]+))!(.*)$/.exec(body);
+    if (!qualified) return body;
+    const target = qualified[1]?.replace(/''/g, "'") ?? qualified[2]!;
+    return target.toLowerCase() === sheet.toLowerCase() ? qualified[3] : undefined;
+  };
+}
+
 /** Compute the stale formulas in passes, so one that reads a later one gets its turn. */
-function recalculate(sheet: Sheet, budget: { reads: number }): Map<string, number> {
+function recalculate(
+  sheet: Sheet,
+  budget: { reads: number },
+  names: NameLookup
+): Map<string, number> {
   const results = new Map<string, number>();
   let pending = sheet.formulas.filter((formula) => formula.stale && formula.text);
   if (!pending.length) return results;
@@ -249,7 +278,7 @@ function recalculate(sheet: Sheet, budget: { reads: number }): Map<string, numbe
     const open: Formula[] = [];
     for (const formula of pending) {
       // Past the budget the rest stays uncached: a long range is read to its end before it reports.
-      const result = budget.reads > 0 ? evaluate(formula.text!, values, budget) : undefined;
+      const result = budget.reads > 0 ? evaluate(formula.text!, values, budget, names) : undefined;
       if (result === undefined) open.push(formula);
       else {
         results.set(formula.ref, result);
@@ -321,7 +350,7 @@ export function refreshFormulaResults(
     markRecalc(pkg);
     const original = sheet.xml;
     sheet.xml = withoutStaleResults(original, sheet.formulas);
-    const results = recalculate(sheet, budget);
+    const results = recalculate(sheet, budget, namesOn(sheet.name, scope));
     const next = withResults(sheet.xml, results);
     if (next !== original) pkg.setText(sheet.part, next);
     computed.set(sheet.part, results);

@@ -82,9 +82,9 @@ describe("edit_document — only results that depend on the edit are refreshed",
     expect(await stored(file)).toEqual({
       ...before,
       "Data!B3": "50", // shared follower
-      "Data!C3": undefined, // reads the blank Z99, which the evaluator cannot compute
+      "Data!C3": "5", // the blank Z99 reads as 0
       "Data!D2": "100", // transitive through B3
-      "Data!D3": undefined, // through the defined name, which the evaluator does not resolve
+      "Data!D3": "11", // through the defined name
       "Data!D4": undefined,
       "Sum!A1": undefined, // cross-sheet range
       "Sum!A2": undefined // transitive across sheets

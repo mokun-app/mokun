@@ -26,3 +26,41 @@ describe("evaluateSimpleFormula — Excel's documented results", () => {
     expect(evaluateSimpleFormula(formula, lookup)).toBe(expected);
   });
 });
+
+describe("evaluateSimpleFormula — blank cells, errors, precision and names", () => {
+  // A1 = 4, A2 = text, everything else blank.
+  const cells = (row: number, col: number): number | null | undefined =>
+    col === 1 && row === 1 ? 4 : col === 1 && row === 2 ? undefined : null;
+  const names = (name: string): string | undefined =>
+    ({ Rate: "0.25", Values: "$A$1:$A$3", First: "$A$1", Moving: "A1", Sum: "SUM(A1)" })[name];
+
+  it.each([
+    // A blank cell reads as 0, and is left out of a function's list.
+    ["B7", 0],
+    ["A1+B7", 4],
+    ["COUNT(B7)", 0],
+    ["MIN(B7,5)", 5],
+    ["ROUND(B7,2)", 0],
+    // 15 significant digits, not 10 decimals.
+    ["1/8000000000000", 1.25e-13],
+    ["0.1+0.2-0.3", 0],
+    ["Rate*A1", 1],
+    ["SUM(Values)+First", 8]
+  ])("%s = %d", (formula, expected) => {
+    expect(evaluateSimpleFormula(formula, cells, names)).toBe(expected);
+  });
+
+  it.each([
+    "MIN(0^-1,5)",
+    "MAX(1/0,5)",
+    "0^0",
+    "A2+1",
+    "B1/B2",
+    "AVERAGE(B7)",
+    "Moving*2",
+    "Sum*2",
+    "Unknown+1"
+  ])("%s has no result", (formula) => {
+    expect(evaluateSimpleFormula(formula, cells, names)).toBeUndefined();
+  });
+});
