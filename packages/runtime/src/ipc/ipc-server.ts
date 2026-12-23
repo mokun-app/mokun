@@ -361,7 +361,11 @@ export class IpcServer {
     } else if (pathname === "/api/state" && req.method === "GET") {
       this.handleGetState(req, res);
     } else if (pathname === "/api/activity" && req.method === "GET") {
-      answerJson(res, 200, { busy: anySessionBusy(liveSessionActivity(this.deps)) });
+      const downloads = this.deps.localLibrary?.status()?.downloads ?? [];
+      answerJson(res, 200, {
+        busy: anySessionBusy(liveSessionActivity(this.deps)),
+        downloading: downloads.some(({ phase }) => phase === "running")
+      });
     } else if (pathname === "/api/action" && req.method === "POST") {
       return this.handleAction(req, res, identity);
     } else if (pathname === "/api/models" && req.method === "GET") {

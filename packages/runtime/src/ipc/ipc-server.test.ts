@@ -686,8 +686,10 @@ describe("IpcServer companion networking/auth", () => {
     authToken?: string;
     bindHost?: string;
     clientAuthTier?: "local" | "companion";
+    localLibrary?: { status: () => unknown };
   }) {
     const deps = {
+      ...(options?.localLibrary ? { localLibrary: options.localLibrary } : {}),
       store: {
         // An accepted WS connection snapshots the whole state, which resolves
         // the model profile — an empty `{}` state throws there.
@@ -767,14 +769,20 @@ describe("IpcServer companion networking/auth", () => {
     }
   });
 
-  it("answers /api/activity with one boolean, and demands the token", async () => {
-    const server = makeServer({ authToken: "activity-secret" });
+  it("answers /api/activity with what runs, and demands the token", async () => {
+    const row = { id: "acme/Finch-9B-GGUF:Q4_0", name: "Finch 9B", bytes: 1, totalBytes: 9 };
+    const server = makeServer({
+      authToken: "activity-secret",
+      localLibrary: {
+        status: () => ({ phase: "off", downloads: [{ ...row, phase: "running" }] })
+      }
+    });
     const port = await server.start();
     try {
       const url = `http://127.0.0.1:${port}/api/activity`;
       expect((await fetch(url)).status).not.toBe(200);
       const res = await fetch(url, { headers: { "X-Mokun-Token": "activity-secret" } });
-      expect(await res.json()).toEqual({ busy: false });
+      expect(await res.json()).toEqual({ busy: false, downloading: true });
     } finally {
       server.stop();
     }

@@ -1,6 +1,6 @@
 // Mokun/TurnPowerGuard.swift
-// Keeps the Mac out of idle system sleep while any runtime has a turn running, so a turn the phone started
-// is not stalled by the Mac falling asleep. The display may still sleep; a closed lid sleeps regardless.
+// Keeps the Mac out of idle system sleep while any runtime has a turn or a model download running, so neither
+// a turn the phone started nor hours of downloading stall when the Mac falls asleep. The display may still sleep; a closed lid sleeps regardless.
 
 import Foundation
 import IOKit.pwr_mgt
@@ -20,7 +20,7 @@ struct TurnPowerState: Equatable {
     private(set) var holding = false
     private var lastBusy: Date?
 
-    /// `busy`: some runtime has a chat generating or parked on an ask. Returns the change to make, if any.
+    /// `busy`: some runtime has a chat generating or parked on an ask, or downloads a model. Returns the change to make, if any.
     mutating func observe(busy: Bool, now: Date) -> TurnPowerAction? {
         if busy {
             lastBusy = now
@@ -89,7 +89,7 @@ final class TurnPowerMonitor {
 
     var isHolding: Bool { state.holding }
 
-    /// `isBusy` answers whether any runtime has a turn running right now.
+    /// `isBusy` answers whether any runtime has something running right now.
     func start(isBusy: @escaping @MainActor () async -> Bool) {
         guard task == nil else { return }
         task = Task { [weak self] in

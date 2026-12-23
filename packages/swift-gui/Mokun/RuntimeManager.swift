@@ -396,7 +396,7 @@ final class RuntimeManager {
         keptWorkspaceKeys.remove(key)
     }
 
-    /// Starts the sleep guard: every live pooled runtime is asked whether a turn runs; a dead one counts as idle.
+    /// Starts the sleep guard: every live pooled runtime is asked whether a turn or a model download runs; a dead one counts as idle.
     func startTurnPower() {
         turnPower.start { [weak self] in
             guard let self else { return false }
@@ -404,7 +404,7 @@ final class RuntimeManager {
             return await withTaskGroup(of: Bool.self) { group in
                 for endpoint in endpoints {
                     group.addTask {
-                        await RuntimeBusyProbe.fetch(port: endpoint.port, token: endpoint.token) == true
+                        await RuntimeBusyProbe.needsAwake(port: endpoint.port, token: endpoint.token)
                     }
                 }
                 for await busy in group where busy { return true }

@@ -18,6 +18,14 @@ final class TurnPowerGuardTests: XCTestCase {
         XCTAssertNil(state.observe(busy: true, now: t0.addingTimeInterval(5)))
     }
 
+    func testARunOrADownloadKeepsTheMacAwake() {
+        let needs = { (json: String) in RuntimeBusyProbe.needsAwake(activityJSON: Data(json.utf8)) }
+        XCTAssertTrue(needs(#"{"busy":true,"downloading":false}"#))
+        XCTAssertTrue(needs(#"{"busy":false,"downloading":true}"#))
+        XCTAssertFalse(needs(#"{"busy":false,"downloading":false}"#))
+        XCTAssertFalse(needs("{}"))
+    }
+
     func testIdleNeverAcquires() {
         var state = TurnPowerState()
         XCTAssertNil(state.observe(busy: false, now: t0))

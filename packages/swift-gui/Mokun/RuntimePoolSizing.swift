@@ -103,12 +103,23 @@ enum RuntimeBusyProbe {
         await get("api/state", port: port, token: token)
     }
 
-    /// The light read (`GET /api/activity`, one boolean): no snapshot is built, so it is cheap enough to poll.
+    /// The light read (`GET /api/activity`): no snapshot is built, so it is cheap enough to poll.
     static func fetch(port: Int, token: String) async -> Bool? {
-        guard let data = await get("api/activity", port: port, token: token),
-              let body = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-        else { return nil }
-        return body["busy"] as? Bool
+        await get("api/activity", port: port, token: token).flatMap { flag("busy", activityJSON: $0) }
+    }
+
+    /// Whether the Mac should not fall asleep: a run, or a model that is being downloaded.
+    static func needsAwake(port: Int, token: String) async -> Bool {
+        guard let data = await get("api/activity", port: port, token: token) else { return false }
+        return needsAwake(activityJSON: data)
+    }
+
+    static func needsAwake(activityJSON data: Data) -> Bool {
+        flag("busy", activityJSON: data) == true || flag("downloading", activityJSON: data) == true
+    }
+
+    private static func flag(_ name: String, activityJSON data: Data) -> Bool? {
+        (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?[name] as? Bool
     }
 
     private static func get(_ path: String, port: Int, token: String) async -> Data? {
