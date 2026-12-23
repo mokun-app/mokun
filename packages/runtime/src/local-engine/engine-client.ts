@@ -10,6 +10,7 @@ import type net from "node:net";
 import { fileURLToPath } from "node:url";
 
 import {
+  connectHost,
   connectOrStartHost,
   encodeHostMessage,
   hostMessageReader,
@@ -75,6 +76,8 @@ export class ModelInUseError extends Error {
 export class EngineClient {
   readonly home: EngineHome;
   private readonly connect: () => Promise<net.Socket | null>;
+  /** Reaches a host that runs already. */
+  private readonly find: () => Promise<net.Socket | null>;
   private socket: Promise<net.Socket | null> | null = null;
   private readonly pending = new Map<number, PendingLease>();
   private readonly listeners = new Set<(state: EngineState) => void>();
@@ -92,6 +95,7 @@ export class EngineClient {
         kind: "engine",
         identity: [this.home.dir, String(PROTOCOL_VERSION)]
       });
+    this.find = options.connect ?? (() => connectHost(address));
     this.connect =
       options.connect ??
       (() =>
@@ -139,14 +143,21 @@ export class EngineClient {
     }
   }
 
+  /** Joins the host another runtime started, if one runs: only it knows what is loaded. */
+  async join(): Promise<net.Socket | null> {
+    this.socket ??= this.open(this.find);
+    return this.socket;
+  }
+
   /** Frees the engine's memory once no request runs. Does not start a host for it. */
   async unload(): Promise<void> {
-    const socket = await this.socket;
+    const socket = await this.join();
     if (socket) this.send(socket, { type: "unload" });
   }
 
   /** Unloads `model` and waits until its files are no longer in use; fails while a chat keeps it busy. */
   async unloaded(model: string, waitMs = UNLOAD_WAIT_MS): Promise<void> {
+    await this.join();
     // While one model waits for another, the state names the one that waits.
     const isGone = ({ phase, model: named }: EngineState) =>
       phase === "off" || phase === "failed" || (phase !== "waiting" && named !== model);
@@ -214,24 +225,30 @@ export class EngineClient {
   }
 
   private async connected(): Promise<net.Socket> {
-    this.socket ??= this.connect().then((socket) => {
-      if (socket) return this.introduced(socket);
-      this.socket = null;
-      return null;
-    });
-    const socket = await this.socket;
+    // A look for a running host may still be on its way and find none.
+    const socket = (await this.socket) ?? (await (this.socket ??= this.open(this.connect)));
     if (!socket) throw new Error("The local engine's host process did not start");
     return socket;
   }
 
-  /** The connection once the host's challenge was answered; null when it ended before. */
+  private async open(reach: () => Promise<net.Socket | null>): Promise<net.Socket | null> {
+    const socket = await reach();
+    const host = socket && (await this.introduced(socket));
+    if (!host) this.socket = null;
+    return host;
+  }
+
+  /** The connection once the host said what it is doing; null when it ended before. */
   private introduced(socket: net.Socket): Promise<net.Socket | null> {
     return new Promise((resolve) => {
       socket.once("close", () => resolve(null));
-      this.listen(socket, (nonce) => {
-        this.send(socket, { type: "hello", proof: this.home.proof(nonce) });
+      const stopListening = this.onState(() => {
+        stopListening();
         resolve(socket);
       });
+      this.listen(socket, (nonce) =>
+        this.send(socket, { type: "hello", proof: this.home.proof(nonce) })
+      );
     });
   }
 

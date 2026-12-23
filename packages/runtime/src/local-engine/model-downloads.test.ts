@@ -218,6 +218,37 @@ describe("ModelDownloads", () => {
     expect((await stat(at("a-Q4_0.gguf"))).size).toBe(WEIGHTS.length);
   });
 
+  it("leaves the shared file alone that another download is writing", async () => {
+    const server = hub({ "mmproj.gguf": TABLE, "a.gguf": WEIGHTS });
+    server.cutAfter = 6_000;
+    let goOn = () => undefined as void;
+    server.hold = new Promise((resolve) => (goOn = resolve));
+    const queue = downloads(server);
+    const eyes = fileOf("mmproj.gguf", TABLE);
+    queue.start(download("Q4", [eyes, fileOf("a.gguf", WEIGHTS)]));
+    queue.start(download("Q8", [eyes, fileOf("b.gguf", WEIGHTS)]));
+    await vi.waitFor(async () => expect((await stat(at("mmproj.gguf.part"))).size).toBe(6_000));
+    await queue.cancel(`${REPO}:Q8`);
+    expect((await stat(at("mmproj.gguf.part"))).size).toBe(6_000);
+    server.hold = undefined;
+    goOn();
+    await finished();
+    expect(await readFile(at("mmproj.gguf"))).toEqual(TABLE);
+  });
+
+  it("fetches a file anew when the one there only has its size", async () => {
+    await mkdir(path.join(dir, REPO), { recursive: true });
+    await writeFile(at("mmproj.gguf"), Buffer.from(TABLE).reverse());
+    await writeFile(at("a.gguf"), WEIGHTS);
+    const server = hub({ "mmproj.gguf": TABLE, "a.gguf": WEIGHTS });
+    downloads(server).start(
+      download("Q4", [fileOf("mmproj.gguf", TABLE), fileOf("a.gguf", WEIGHTS)])
+    );
+    await finished();
+    expect(await readFile(at("mmproj.gguf"))).toEqual(TABLE);
+    expect(server.ranges).toHaveLength(1);
+  });
+
   it("gives up with a reason when the hub stays silent or has no such file", async () => {
     const queue = downloads({ fetch: () => Promise.reject(new TypeError("offline")) });
     queue.start(download("Q4", [fileOf("a.gguf", WEIGHTS)]));
@@ -237,6 +268,14 @@ describe("ModelDownloads", () => {
     await expect(stat(path.resolve(at("../../../escaped.gguf")))).rejects.toThrow();
 
     await writeFile(path.join(dir, ".mokun.json"), '{"schemaVersion":1,"data":{"downloads":[7]}}');
+    expect(downloads(hub({})).states()).toEqual([]);
+
+    const outside = { ...download("Q4", [fileOf("a.gguf", WEIGHTS)]), repo: "../.." };
+    const notes = { downloads: [outside], paused: [outside.id], hashes: {} };
+    await writeFile(
+      path.join(dir, ".mokun.json"),
+      JSON.stringify({ schemaVersion: 1, data: notes })
+    );
     expect(downloads(hub({})).states()).toEqual([]);
   });
 });

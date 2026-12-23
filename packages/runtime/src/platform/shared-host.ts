@@ -15,6 +15,7 @@ import path from "node:path";
 
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { hostSpawnCwd } from "./host-spawn-cwd.js";
+import { isOwnFolder } from "./own-folder.js";
 import { childSafeEnv } from "./user-tool-env.js";
 
 export type SharedHostKind = "embeddings" | "reranker" | "engine";
@@ -106,6 +107,10 @@ export function hostMessageReader(
 
 /** A socket file whose host died stays behind; only a live host answers a connect. */
 export function connectHost(address: string): Promise<net.Socket | null> {
+  // Under a temp folder all users share, another one could listen where ours should.
+  if (process.platform !== "win32" && !isOwnFolder(path.dirname(address))) {
+    return Promise.resolve(null);
+  }
   return new Promise((resolve) => {
     const socket = net.connect(address);
     socket.once("connect", () => {
@@ -135,7 +140,10 @@ export async function listenAsOnlyHost(
   server: net.Server,
   { address, dir }: SharedHostAddress
 ): Promise<boolean> {
-  if (dir) mkdirSync(dir, { recursive: true, mode: 0o700 });
+  if (dir) {
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+    if (!isOwnFolder(dir)) throw new Error("The folder shared hosts listen in is not ours");
+  }
   try {
     await listen(server, address);
     return true;

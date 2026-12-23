@@ -13,7 +13,7 @@ import { LITTLE_MEMORY_PHRASE, knownFailurePhrase } from "./engine-failure-text.
 import { fasterEngineHint, thisMachine } from "./faster-engines.js";
 import { hasDownloads } from "./download-notes.js";
 import type { DownloadState } from "./model-downloads.js";
-import { localModelId, readGgufRepository, repoOfModelId } from "./gguf-files.js";
+import { localModelId, readGgufRepository } from "./gguf-files.js";
 import { goodPicks } from "./good-picks.js";
 import { hubRepository, parseHubReference, searchHub, HubError } from "./hub-library.js";
 import { hubMakers, type HubMaker } from "./hub-makers.js";
@@ -40,7 +40,7 @@ import { downloadRow, fitOf, memoryOf, suggestionRows } from "./local-library-ro
 import { machineMemory, type MachineMemory } from "./memory-measure.js";
 import { measuredView, repositoryView, sampleOf } from "./local-repository.js";
 import { totalOf } from "./memory-plan.js";
-import { otherAppsRoots, ownModelsDir } from "./model-roots.js";
+import { modelRoots, otherAppsRoots, ownModelsDir } from "./model-roots.js";
 import { installedModels, type InstalledModel } from "./model-store.js";
 import { checkedFolder, modelFolders } from "./model-folders.js";
 import { modelTitle } from "./model-title.js";
@@ -95,7 +95,7 @@ export class LocalLibrary {
   private current: LocalEngineStatus | undefined;
   private usedMiB: number | undefined;
   private suggestionsAsked = false;
-  private watchedDir: string | undefined;
+  private watched = "";
 
   constructor(private readonly deps: LocalLibraryDeps) {
     this.engine = deps.engine ?? localEngine();
@@ -161,6 +161,7 @@ export class LocalLibrary {
   async view(): Promise<LocalLibraryView> {
     const settings = this.deps.settings();
     const available = this.engine.available();
+    if (available) await this.engine.client.join();
     const [machine, models, others] = await Promise.all([
       this.machine(),
       this.engine.models(settings),
@@ -294,12 +295,14 @@ export class LocalLibrary {
   /** Deletes an installed model of Mokun's own folder and takes it out of the chat menu. */
   async remove(id: string): Promise<void> {
     const settings = this.deps.settings();
-    const versions = await this.engine.installed(settings, repoOfModelId(id));
-    const model = versions.find((candidate) => candidate.id === id);
+    const models = await this.engine.models(settings);
+    const model = models.find((candidate) => candidate.id === id);
     if (!model) return;
     await this.engine.client.unloaded(id);
-    const siblings = versions.filter((other) => other !== model && other.dir === model.dir);
-    await removeModel(model, siblings);
+    await removeModel(
+      model,
+      models.filter((other) => other !== model)
+    );
     await this.deps.withdraw(id);
     this.changed();
   }
@@ -316,14 +319,16 @@ export class LocalLibrary {
     return this.engine.client.state().failure?.detail ?? "";
   }
 
-  /** Follows the downloads of the folder in use. */
+  /** Follows the downloads of the folder in use and what is unfinished in those used before. */
   private async followDownloads(): Promise<void> {
-    const dir = ownModelsDir(this.deps.settings());
-    if (this.watchedDir === dir && this.engine.client.isConnected()) return;
     // An engine host is started only when there is something to follow.
-    if (!hasDownloads(dir)) return;
-    this.watchedDir = dir;
-    await this.engine.client.watchDownloads(dir);
+    const dirs = modelRoots(this.deps.settings())
+      .filter(({ kind, dir }) => (kind === "own" || kind === "folder") && hasDownloads(dir))
+      .map(({ dir }) => dir);
+    const watched = dirs.join("\0");
+    if (this.watched === watched && this.engine.client.isConnected()) return;
+    this.watched = watched;
+    for (const dir of dirs) await this.engine.client.watchDownloads(dir);
   }
 
   /** What left the list and is installed now has arrived; what was cancelled is not there. */

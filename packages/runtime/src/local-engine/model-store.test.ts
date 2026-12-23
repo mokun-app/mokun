@@ -124,6 +124,29 @@ describe("a folder of the user's", () => {
     expect(await installedModels([added()], "acme/Wren-2B-GGUF")).toHaveLength(1);
   });
 
+  it("tells a repository named like a version from a folder per version", async () => {
+    await put("box/acme/Finch-4B-F16/Finch-4B-F16.gguf");
+    await put("box/acme/Wren-2B-GGUF/Wren-2B-Q4_K_M.gguf");
+    await put("box/Lark-1B/Lark-1B-Q4_K_M/Lark-1B-Q4_K_M.gguf");
+    await put("box/Heron-90B/Q8_0/weights-Q8_0.gguf");
+    const ids = await idsIn(added());
+    expect(ids).toContain("acme/Wren-2B-GGUF:Q4_K_M");
+    expect(ids.some((id) => id.startsWith("acme/Finch-4B-F16"))).toBe(true);
+    expect(ids).toContain("Lark-1B:Q4_K_M");
+    expect(ids.some((id) => id.startsWith("Heron-90B:"))).toBe(true);
+  });
+
+  it("keeps the side file two loose models share until the last one goes", async () => {
+    await put("models/Finch-4B-Q4_K_M.gguf");
+    await put("models/Finch-4B-it-Q4_K_M.gguf");
+    const eyes = await put("models/Finch-4B-mmproj-F16.gguf");
+    const [one, two] = await installedModels([own()]);
+    await removeModel(one!, [two!]);
+    expect(existsSync(eyes)).toBe(true);
+    await removeModel(two!, []);
+    expect(existsSync(eyes)).toBe(false);
+  });
+
   it("may be a copy of Hugging Face's cache", async () => {
     await put("box/models--acme--Finch-4B-GGUF/snapshots/c1/Finch-4B-Q4_K_M.gguf");
     expect(await idsIn(added())).toEqual(["acme/Finch-4B-GGUF:Q4_K_M"]);

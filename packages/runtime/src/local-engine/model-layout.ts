@@ -10,7 +10,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { isVersionName, looseModelName, type LooseName } from "./gguf-files.js";
+import { isVersionFolder, looseModelName, type LooseName } from "./gguf-files.js";
 import type { ModelRoot } from "./model-roots.js";
 
 /** Where the files of a repository are. */
@@ -109,7 +109,10 @@ async function reposBelow(root: ModelRoot, owner: string): Promise<RepoFolder[]>
   const repos = folders.map((repo) => ({ repo: `${owner}/${repo}`, dir: path.join(dir, repo) }));
   if (root.kind === "lmstudio") return repos;
   // Large models come with a folder per version.
-  if (folders.some(isVersionName)) return [{ repo: owner, dir }];
+  const inside = await Promise.all(folders.map((name) => listing(path.join(dir, name))));
+  if (folders.some((name, at) => isVersionFolder(owner, name, inside[at]!.models))) {
+    return [{ repo: owner, dir }];
+  }
   return [...looseRepos(dir, models), ...repos];
 }
 

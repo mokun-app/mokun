@@ -29,7 +29,8 @@ class FakeClient {
   started: ModelDownload[] = [];
   readonly unload = vi.fn(async () => undefined);
   readonly unloaded = vi.fn(async (_model: string) => undefined);
-  readonly watchDownloads = vi.fn(async () => undefined);
+  readonly watchDownloads = vi.fn(async (_dir: string) => undefined);
+  readonly join = vi.fn(async () => null);
   private tellState: (state: EngineState) => void = () => undefined;
   private tellDownloads: (downloads: DownloadState[]) => void = () => undefined;
   state = () => this.current;

@@ -4,6 +4,7 @@
  * next time (`download-notes.ts`), except what the user paused.
  */
 
+import { createHash } from "node:crypto";
 import { copyFile, link, mkdir, readdir, rm, statfs } from "node:fs/promises";
 import path from "node:path";
 
@@ -12,6 +13,7 @@ import {
   diskFailure,
   downloadFile,
   DownloadError,
+  hashInto,
   PART_SUFFIX,
   sizeOf,
   type DownloadFailureCode,
@@ -125,6 +127,10 @@ export class ModelDownloads {
     this.next();
   }
 
+  has(id: string): boolean {
+    return this.entries.has(id);
+  }
+
   states(): DownloadState[] {
     return [...this.entries.values()].map(({ state }) => state);
   }
@@ -164,6 +170,13 @@ export class ModelDownloads {
     await this.removeArrived(entry.download);
   }
 
+  /** Whether a download in the list writes this file, or will. */
+  private isWanted(target: string): boolean {
+    return [...this.entries.values()].some(({ download: { repo, files } }) =>
+      files.some((file) => inside(path.join(this.dir, repo), file.path) === target)
+    );
+  }
+
   /** What another version of the repository needs too, such as its image part, stays. */
   private async removeArrived({ repo, files }: ModelDownload): Promise<void> {
     const folder = path.join(this.dir, repo);
@@ -174,10 +187,9 @@ export class ModelDownloads {
       )
     );
     const mine = new Set(targets.flatMap((target) => [target, `${target}${PART_SUFFIX}`]));
-    const isShared =
-      (await filesBelow(folder)).some((file) => !mine.has(file)) ||
-      [...this.entries.values()].some(({ download }) => download.repo === repo);
+    const isShared = (await filesBelow(folder)).some((file) => !mine.has(file));
     for (const target of targets) {
+      if (this.isWanted(target)) continue;
       await rm(`${target}${PART_SUFFIX}`, { force: true });
       if (!isShared || weights.has(target)) await rm(target, { force: true });
       await removeEmpty(path.dirname(target), path.resolve(this.dir));
@@ -254,13 +266,15 @@ export class ModelDownloads {
 
   private async fetchAll(entry: Entry, signal: AbortSignal): Promise<void> {
     const { download } = entry;
-    const present = await Promise.all(download.files.map((file) => this.present(download, file)));
+    const present: number[] = [];
+    for (const file of download.files) present.push(await this.present(download, file, signal));
     await this.checkSpace(entry, present);
     let before = 0;
     for (const file of download.files) {
       signal.throwIfAborted();
       const target = this.target(download, file);
-      const complete = (await sizeOf(target)) === file.size || (await this.reuse(file, target));
+      const complete =
+        (await this.isWhole(file, target, signal)) || (await this.reuse(file, target));
       if (!complete) {
         const url = hubFileUrl(download.repo, download.commit, file.path);
         const onProgress = (bytes: number) => this.progress(entry, before + bytes);
@@ -291,10 +305,27 @@ export class ModelDownloads {
   }
 
   /** Bytes of the file this folder already has, here or under another name. */
-  private async present(download: ModelDownload, file: GgufFile): Promise<number> {
+  private async present(
+    download: ModelDownload,
+    file: GgufFile,
+    signal: AbortSignal
+  ): Promise<number> {
     const target = this.target(download, file);
-    if ((await sizeOf(target)) === file.size || (await this.sameFile(file))) return file.size;
+    if ((await this.isWhole(file, target, signal)) || (await this.sameFile(file))) return file.size;
     return (await sizeOf(`${target}${PART_SUFFIX}`)) ?? 0;
+  }
+
+  /** Whether the announced file lies there. One of the same size nobody has checked yet is read once. */
+  private async isWhole(file: GgufFile, target: string, signal: AbortSignal): Promise<boolean> {
+    if ((await sizeOf(target)) !== file.size) return false;
+    if (!file.sha256) return true;
+    const note = this.noteOf(target);
+    if (!this.notes.hashes[note]) {
+      const hash = createHash("sha256");
+      await hashInto(hash, target, signal);
+      this.notes.hashes[note] = hash.digest("hex");
+    }
+    return this.notes.hashes[note] === file.sha256;
   }
 
   private async sameFile(file: GgufFile): Promise<string | undefined> {

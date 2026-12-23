@@ -130,8 +130,17 @@ function byProjectorQuality(a: GgufFile, b: GgufFile): number {
   return distance(a) - distance(b) || a.path.localeCompare(b.path);
 }
 
-/** Whether a folder is named after a version (`UD-Q4_K_XL`) and not after a model. */
-export const isVersionName = (name: string): boolean => QUANT.test(name);
+/**
+ * Whether a folder holds one version of the model its parent folder is named
+ * after (`Finch-90B/UD-Q4_K_XL`), and not a repository whose name ends like one
+ * (`acme/Finch-4B-F16`): its files say which of the two names is the model's.
+ */
+export function isVersionFolder(parent: string, name: string, files: readonly string[]): boolean {
+  if (!QUANT.test(name)) return false;
+  const model = plain(name.replace(QUANT, ""));
+  const isNamedAfter = (text: string) => files.some((file) => plain(file).startsWith(text));
+  return !model || isNamedAfter(plain(parent)) || !isNamedAfter(model);
+}
 
 export interface LooseName {
   file: string;

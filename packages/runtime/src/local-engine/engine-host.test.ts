@@ -22,12 +22,14 @@ import http from "node:http";
 import { readFileSync } from "node:fs";
 const args = process.argv.slice(2);
 const value = (name) => args[args.indexOf(name) + 1];
+if (args.includes("--hang")) setInterval(() => undefined, 1_000);
 if (args.includes("--say")) {
   console.error(value("--say"));
   process.exit(1);
 }
 const key = readFileSync(value("--api-key-file"), "utf8").trim();
 http.createServer((request, response) => {
+  if (args.includes("--hang")) return;
   const open = request.url === "/health" || request.headers.authorization === "Bearer " + key;
   if (request.url === "/crash") process.exit(3);
   response.writeHead(open ? 200 : 401);
@@ -224,6 +226,37 @@ describe("engine host", () => {
     expect(isPidRunning(pid)).toBe(false);
   });
 
+  it("stops a load nobody waits for once it is in the way", async () => {
+    const where = world();
+    await host(where);
+    const one = client(where);
+    const stop = new AbortController();
+    const stuck = one.acquire(where.launch("quill-4b", { args: ["--hang"] }), stop.signal);
+    await phase(one, "loading");
+    await vi.waitFor(() => expect(enginePid(where)).toBeDefined());
+    const pid = enginePid(where)!;
+    stop.abort(new Error("stopped by the user"));
+    await expect(stuck).rejects.toThrow("stopped by the user");
+    expect(isPidRunning(pid)).toBe(true);
+    await one.acquire(where.launch("heron-9b"));
+    expect(isPidRunning(pid)).toBe(false);
+    expect(one.state()).toEqual({ phase: "ready", model: "heron-9b" });
+  });
+
+  it("tells a runtime that never asked for a model what another one loaded", async () => {
+    const where = world();
+    const nobody = client(where);
+    expect(await nobody.join()).toBeNull();
+    await host(where);
+    const lease = await client(where).acquire(where.launch("quill-4b"));
+    const other = client(where);
+    await expect(other.unloaded("quill-4b", 50)).rejects.toMatchObject({ code: "in-use" });
+    expect(other.state()).toEqual({ phase: "ready", model: "quill-4b" });
+    lease.release();
+    await other.unloaded("quill-4b");
+    await expect(nobody.acquire(where.launch("quill-4b"))).resolves.toBeDefined();
+  });
+
   it("tells when a model's files are free, and that a chat still needs them", async () => {
     const where = world();
     await host(where);
@@ -336,6 +369,9 @@ describe("engine client", () => {
     const dying = net.createServer((socket) => {
       killed = socket;
       socket.write(encodeHostMessage({ type: "challenge", nonce: "n" }));
+      socket.once("data", () =>
+        socket.write(encodeHostMessage({ type: "state", state: { phase: "off" } }))
+      );
     });
     const address = path.join(where.dir, "d.sock");
     await new Promise<void>((resolve) => dying.listen(address, resolve));
@@ -387,6 +423,13 @@ describe("downloads", () => {
         expect(each.downloads()).toMatchObject([{ id, phase: "failed", failure: "gone" }])
       );
     }
+    const others = path.join(where.dir, "other-models");
+    const second = { id: "acme/Wren-2B-GGUF:Q8_0", repo: "acme/Wren-2B-GGUF", commit: "c", files };
+    await one.startDownload(others, second);
+    await vi.waitFor(() =>
+      expect(two.downloads().map((state) => state.id)).toEqual([id, second.id])
+    );
+    await two.cancelDownload(second.id);
     await two.cancelDownload(id);
     await vi.waitFor(() => expect(one.downloads()).toEqual([]));
   });

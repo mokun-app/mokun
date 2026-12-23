@@ -19,15 +19,16 @@ export async function removeEmpty(dir: string, root: string): Promise<void> {
   }
 }
 
-/** `siblings`: the other installed versions of the same repository, which share its side files. */
+/** `others`: what else is installed; a side file one of them uses stays. */
 export async function removeModel(
   model: InstalledModel,
-  siblings: readonly InstalledModel[]
+  others: readonly InstalledModel[]
 ): Promise<void> {
   if (model.root.kind !== "own")
     throw new Error("Only models in Mokun's own folder can be removed");
   const files = model.version.files.map((file) => path.join(model.dir, file.path));
-  if (model.projector && siblings.length === 0) files.push(model.projector.file);
+  const eyes = model.projector?.file;
+  if (eyes && !others.some(({ projector }) => projector?.file === eyes)) files.push(eyes);
   await Promise.all(files.map((file) => rm(file, { force: true })));
   const folders = new Set(files.map((file) => path.dirname(file)));
   for (const dir of folders) await removeEmpty(dir, path.normalize(model.root.dir));

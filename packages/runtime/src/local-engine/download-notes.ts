@@ -10,6 +10,7 @@ import { readVersionedStoreOutcomeSync, writeVersionedStoreSync } from "../utils
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { asRecord } from "../utils/unknown-record.js";
 import type { GgufFile } from "./gguf-files.js";
+import { isHubRepo } from "./hub-library.js";
 
 /** @provenance contract */
 const SCHEMA_VERSION = 1;
@@ -34,7 +35,10 @@ export interface FolderNotes {
 function isModelDownload(value: unknown): value is ModelDownload {
   const { id, repo, commit, files } = asRecord(value) ?? {};
   return (
-    [id, repo, commit].every((text) => typeof text === "string") &&
+    typeof id === "string" &&
+    typeof repo === "string" &&
+    isHubRepo(repo) &&
+    typeof commit === "string" &&
     Array.isArray(files) &&
     files.every((entry) => {
       const file = asRecord(entry);

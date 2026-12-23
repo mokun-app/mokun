@@ -2,10 +2,11 @@
 
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
-import { lstatSync, mkdirSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+import { isOwnFolder } from "../../platform/own-folder.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { canonicalizeSandboxPath } from "./sandbox-canonical-path.js";
 
@@ -87,10 +88,7 @@ export function ensureSandboxSocketDir(workspaceRoot: string, tmpDir?: string): 
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
     }
-    const stat = lstatSync(dir);
-    const uid = process.getuid?.();
-    if (!stat.isDirectory() || (uid !== undefined && stat.uid !== uid)) return null;
-    return dir;
+    return isOwnFolder(dir) ? dir : null;
   } catch (error) {
     noteSuppressedError("cache-paths.ensureSandboxSocketDir", error, "best-effort");
     return null;

@@ -35,7 +35,7 @@ import {
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { EngineHome } from "./engine-home.js";
 import { availableMiB } from "./memory-measure.js";
-import { ModelDownloads } from "./model-downloads.js";
+import { ModelDownloads, type DownloadState } from "./model-downloads.js";
 import { EngineProcess, endLeftoverEngine, idleTime } from "./engine-process.js";
 import type {
   EngineFailure,
@@ -89,7 +89,10 @@ class EngineHost {
   private graceTimer: ReturnType<typeof setTimeout> | null = null;
   private stopped = false;
   private starting: EngineProcess | null = null;
-  private downloads: ModelDownloads | null = null;
+  /** One that was stopped while it loaded, because nobody waited for it any more. */
+  private abandoned: EngineProcess | null = null;
+  /** By folder: a change of folder does not end what goes to the one before. */
+  private readonly downloads = new Map<string, ModelDownloads>();
   private resolveClosed!: () => void;
   readonly closed = new Promise<void>((resolve) => (this.resolveClosed = resolve));
 
@@ -155,28 +158,41 @@ class EngineHost {
       this.unloadAsked = true;
       this.advance();
     } else if (message.type === "downloads") {
-      const downloads = this.downloadsOf(message.dir).states();
-      this.reply(socket, { type: "downloads", downloads });
+      this.downloadsOf(message.dir);
+      this.reply(socket, { type: "downloads", downloads: this.allDownloads() });
     } else if (message.type === "download") {
-      this.downloadsOf(message.dir).start(message.download);
+      const { dir, download } = message;
+      (this.holderOf(download.id) ?? this.downloadsOf(dir)).start(download);
     } else if (message.type === "resume-download") {
-      this.downloads?.resume(message.id);
+      this.holderOf(message.id)?.resume(message.id);
     } else if (message.type === "pause-download") {
-      this.downloads?.pause(message.id);
+      this.holderOf(message.id)?.pause(message.id);
     } else if (message.type === "cancel-download") {
-      void this.downloads?.cancel(message.id);
+      this.holderOf(message.id)
+        ?.cancel(message.id)
+        .catch((error: unknown) => {
+          noteSuppressedError("engine-host.cancel-download", error, "best-effort");
+        });
     }
   }
 
-  /** The downloads of the model folder in use; those of a folder no longer used stop and can be continued there. */
   private downloadsOf(dir: string): ModelDownloads {
-    if (this.downloads?.dir !== dir) {
-      void this.downloads?.close();
-      this.downloads = new ModelDownloads(dir, (downloads) =>
-        this.tell({ type: "downloads", downloads })
+    let downloads = this.downloads.get(dir);
+    if (!downloads) {
+      downloads = new ModelDownloads(dir, () =>
+        this.tell({ type: "downloads", downloads: this.allDownloads() })
       );
+      this.downloads.set(dir, downloads);
     }
-    return this.downloads;
+    return downloads;
+  }
+
+  private holderOf(id: string): ModelDownloads | undefined {
+    return [...this.downloads.values()].find((downloads) => downloads.has(id));
+  }
+
+  private allDownloads(): DownloadState[] {
+    return [...this.downloads.values()].flatMap((downloads) => downloads.states());
   }
 
   /** Ends the matching leases and waits. */
@@ -197,6 +213,7 @@ class EngineHost {
   private advance(): void {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
+    this.giveUpLoading();
     if (this.changing || this.stopped) return;
     const loaded = this.loaded;
     if (loaded) this.grantWaiting(loaded);
@@ -217,6 +234,16 @@ class EngineHost {
     }
     if (next) this.setState({ phase: "waiting", model: next.launch.model });
     this.timer = setTimeout(() => this.advance(), wait);
+  }
+
+  /** A load nobody waits for goes on, in case they ask again, until it is in the way. */
+  private giveUpLoading(): void {
+    const { starting } = this;
+    if (!starting || starting === this.abandoned) return;
+    if (this.waiting.some(({ launch }) => launch.key === starting.launch.key)) return;
+    if (!this.unloadAsked && this.waiting.length === 0) return;
+    this.abandoned = starting;
+    void starting.stop();
   }
 
   private grantWaiting(loaded: LoadedEngine): void {
@@ -274,8 +301,14 @@ class EngineHost {
       this.options.log?.(line)
     );
     this.starting = process;
+    this.giveUpLoading();
     const failure = await process.loaded();
     this.starting = null;
+    if (failure && this.abandoned === process) {
+      this.unloadAsked = false;
+      this.setState({ phase: "off" });
+      return;
+    }
     if (failure) {
       this.log(`${launch.model} did not start: ${failure.code}`);
       this.failWaiting(this.stopped ? { ...failure, code: "stopped" } : failure, launch.key);
@@ -349,7 +382,7 @@ class EngineHost {
     await Promise.all([
       this.starting?.stop(),
       this.loaded?.process.stop(),
-      this.downloads?.close()
+      ...[...this.downloads.values()].map((downloads) => downloads.close())
     ]);
     for (const socket of this.sockets) socket.destroy();
     await new Promise<void>((resolve) => this.server.close(() => resolve()));
