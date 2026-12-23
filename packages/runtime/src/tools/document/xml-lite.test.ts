@@ -10,6 +10,13 @@ describe("escapeXml", () => {
   });
 });
 
+describe("escapeXml forbidden code points", () => {
+  it("drops what XML 1.0 cannot carry and keeps tabs, newlines and surrogate pairs", () => {
+    const text = "a\u0008b\u000Cc\u000Bd\u0000e\uFFFFf\uD800g\t\n\r\u{1F600}";
+    expect(escapeXml(text)).toBe("abcdefg\t\n\r\u{1F600}");
+  });
+});
+
 describe("slideListEntries", () => {
   const wrap = (list: string, extra = ""): string =>
     `<p:presentation xmlns:p="p" xmlns:r="r"><p:sldIdLst>${list}</p:sldIdLst>${extra}</p:presentation>`;
