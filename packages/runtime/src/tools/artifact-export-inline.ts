@@ -76,6 +76,22 @@ const STYLE_BLOCK = /(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi;
 const STYLE_ATTRIBUTE = /(<[a-z][^>]*?\sstyle\s*=\s*)(["'])([\s\S]*?)\2/gi;
 
 /**
+ * A classic `defer` or `async` script: the browser ignores both on an inline
+ * body, so it has to keep a `src` to run when the page expects it to. A module
+ * is deferred either way.
+ */
+function runsAfterParsing(attrs: string): boolean {
+  const names = attrs
+    .replace(/=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/g, "")
+    .toLowerCase()
+    .split(/\s+/);
+  return (
+    (names.includes("defer") || names.includes("async")) &&
+    !/\btype\s*=\s*["']?module\b/i.test(attrs)
+  );
+}
+
+/**
  * One self-contained page: local stylesheets become `<style>`, local scripts
  * inline `<script>`, local images (`src`, `srcset`, `poster`, SVG `<image>`)
  * and the `url()`s of `<style>` blocks and `style` attributes (masks,
@@ -99,7 +115,12 @@ export function inlineHtmlAssets(html: string, baseDir: string): string {
     const script = read(src);
     if (!script) return tag;
     const attrs = `${before} ${after}`.replace(/\s+/g, " ").trim();
-    return `<script${attrs ? ` ${attrs}` : ""}>${script.text.replace(/<\/script/gi, "<\\/script")}</script>`;
+    const open = `<script${attrs ? ` ${attrs}` : ""}`;
+    if (runsAfterParsing(attrs)) {
+      const data = Buffer.from(script.text, "utf8").toString("base64");
+      return `${open} src="data:text/javascript;charset=utf-8;base64,${data}"></script>`;
+    }
+    return `${open}>${script.text.replace(/<\/script/gi, "<\\/script")}</script>`;
   });
   out = out.replace(MEDIA_TAG, (tag) =>
     tag

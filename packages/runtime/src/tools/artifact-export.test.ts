@@ -12,7 +12,7 @@ import {
   exportHtmlArtifact,
   isDeckStagePage
 } from "./artifact-export.js";
-import { inlineHtmlAssets } from "./artifact-export-inline.js";
+import { inlineHtmlAssets, MAX_EXPORT_SOURCE_BYTES } from "./artifact-export-inline.js";
 import { disposeAllWarmBrowsers } from "./browser-verify/warm-session.js";
 
 function chromiumAvailable(): boolean {
@@ -120,6 +120,26 @@ describe("exportHtmlArtifact", () => {
       "deck/img/dot.png",
       "deck/style.css"
     ]);
+  });
+
+  it("packs a file too large to embed into the ZIP as well", async () => {
+    const { folder, page } = artifactFolder();
+    writeFileSync(path.join(folder, "clip.bin"), Buffer.alloc(MAX_EXPORT_SOURCE_BYTES + 1));
+    const zip = await exportHtmlArtifact(page, "zip", folder);
+    if (!zip.ok) throw new Error(zip.message);
+    expect(unzipSync(zip.body)["deck/clip.bin"]).toHaveLength(MAX_EXPORT_SOURCE_BYTES + 1);
+  });
+
+  it("keeps a deferred script running after the page is parsed", () => {
+    const { folder } = artifactFolder();
+    const html = inlineHtmlAssets(
+      '<head><script defer src="app.js"></script></head><body></body>',
+      folder
+    );
+    const source = readFileSync(path.join(folder, "app.js")).toString("base64");
+    expect(html).toContain(
+      `<script defer src="data:text/javascript;charset=utf-8;base64,${source}"></script>`
+    );
   });
 
   it("refuses non-HTML files and missing pages", async () => {

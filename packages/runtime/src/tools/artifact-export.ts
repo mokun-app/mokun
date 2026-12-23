@@ -171,15 +171,34 @@ const EXPORT_MIME: Record<ArtifactExportFormat, string> = {
   ...VIDEO_MIME
 };
 
-/** Files of the page's artifact folder for a ZIP (dot entries skipped), keyed by archive path. */
-function folderEntries(folder: string, prefix: string): Record<string, Uint8Array> {
+/**
+ * Largest folder one ZIP is built from (it is packed in memory).
+ * @provenance cap
+ */
+const MAX_ZIP_SOURCE_BYTES = 512 * 1024 * 1024;
+
+/**
+ * Files of the page's artifact folder for a ZIP (dot entries skipped), keyed by
+ * archive path; null when they do not fit, so an archive never lacks a file
+ * without saying so.
+ */
+function folderEntries(
+  folder: string,
+  prefix: string,
+  budget: { bytes: number } = { bytes: MAX_ZIP_SOURCE_BYTES }
+): Record<string, Uint8Array> | null {
   const out: Record<string, Uint8Array> = {};
   for (const entry of readdirSync(folder, { withFileTypes: true })) {
     if (entry.name.startsWith(".")) continue;
     const abs = path.join(folder, entry.name);
     const name = `${prefix}/${entry.name}`;
-    if (entry.isDirectory()) Object.assign(out, folderEntries(abs, name));
-    else if (entry.isFile() && statSync(abs).size <= MAX_EXPORT_SOURCE_BYTES) {
+    if (entry.isDirectory()) {
+      const inner = folderEntries(abs, name, budget);
+      if (!inner) return null;
+      Object.assign(out, inner);
+    } else if (entry.isFile()) {
+      budget.bytes -= statSync(abs).size;
+      if (budget.bytes < 0) return null;
       out[name] = readFileSync(abs);
     }
   }
@@ -261,8 +280,10 @@ export async function exportHtmlArtifact(
     case "html":
       return done(Buffer.from(inlineHtmlAssets(html, baseDir), "utf8"), "html");
     case "zip": {
-      const unit = path.basename(unitDir);
-      return done(zipSync(folderEntries(unitDir, unit), { level: 6 }), "zip");
+      const entries = folderEntries(unitDir, path.basename(unitDir));
+      return entries
+        ? done(zipSync(entries, { level: 6 }), "zip")
+        : { ok: false, status: 413, message: "Page too large to export" };
     }
     case "pdf": {
       const pdf = await renderArtifactPdf(html, { baseDir });
