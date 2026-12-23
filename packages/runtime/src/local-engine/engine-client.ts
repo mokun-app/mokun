@@ -16,6 +16,7 @@ import {
   type SharedHostAddress
 } from "../platform/shared-host.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
+import type { DownloadState, ModelDownload } from "./model-downloads.js";
 import { EngineHome } from "./engine-home.js";
 import {
   EngineFailureError,
@@ -62,6 +63,8 @@ export class EngineClient {
   private readonly listeners = new Set<(state: EngineState) => void>();
   private nextId = 1;
   private current: EngineState = { phase: "off" };
+  private currentDownloads: DownloadState[] = [];
+  private readonly downloadListeners = new Set<(downloads: readonly DownloadState[]) => void>();
 
   constructor(options: EngineClientOptions = {}) {
     this.home = options.home ?? new EngineHome();
@@ -124,6 +127,38 @@ export class EngineClient {
     if (socket) this.send(socket, { type: "unload" });
   }
 
+  /** Asks what is being downloaded into the folder; the answer and every change reach `onDownloads`. */
+  async watchDownloads(dir: string): Promise<void> {
+    this.send(await this.connected(), { type: "downloads", dir });
+  }
+
+  async startDownload(dir: string, download: ModelDownload): Promise<void> {
+    this.send(await this.connected(), { type: "download", dir, download });
+  }
+
+  async pauseDownload(id: string): Promise<void> {
+    this.send(await this.connected(), { type: "pause-download", id });
+  }
+
+  /** Ends it and deletes what arrived. */
+  async cancelDownload(id: string): Promise<void> {
+    this.send(await this.connected(), { type: "cancel-download", id });
+  }
+
+  downloads(): readonly DownloadState[] {
+    return this.currentDownloads;
+  }
+
+  onDownloads(listener: (downloads: readonly DownloadState[]) => void): () => void {
+    this.downloadListeners.add(listener);
+    return () => this.downloadListeners.delete(listener);
+  }
+
+  private setDownloads(downloads: DownloadState[]): void {
+    this.currentDownloads = downloads;
+    for (const listener of this.downloadListeners) listener(downloads);
+  }
+
   /** Ends this runtime's connection; the engine stops when it was the last. */
   async close(): Promise<void> {
     const socket = await this.socket;
@@ -167,6 +202,7 @@ export class EngineClient {
 
   private receive(socket: net.Socket, message: EngineReply): void {
     if (message.type === "state") return this.setState(message.state);
+    if (message.type === "downloads") return this.setDownloads(message.downloads);
     const waiting = this.pending.get(message.id);
     if (!waiting) return;
     this.pending.delete(message.id);

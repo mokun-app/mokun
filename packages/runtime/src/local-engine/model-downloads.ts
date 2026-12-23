@@ -1,0 +1,325 @@
+/**
+ * The downloads of Mokun's model folder. One model at a time; the others wait
+ * in the order they were asked for. What is unfinished is noted in the folder
+ * itself, so it can be continued after a restart, and on another computer when
+ * the folder is on a drive that moved.
+ */
+
+import { copyFile, link, mkdir, rm, statfs } from "node:fs/promises";
+import path from "node:path";
+
+import { readVersionedStoreOutcomeSync, writeVersionedStoreSync } from "../utils/storage-kit.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
+import { asRecord } from "../utils/unknown-record.js";
+import {
+  diskFailure,
+  downloadFile,
+  DownloadError,
+  PART_SUFFIX,
+  sizeOf,
+  type DownloadFailureCode,
+  type DownloadOptions
+} from "./download-file.js";
+import type { GgufFile } from "./gguf-files.js";
+import { hubFileUrl, isHubRepo } from "./hub-library.js";
+
+/** @provenance contract */
+const SCHEMA_VERSION = 1;
+/** Left free on the drive, so the system and the engine's cache keep room.
+ * @provenance design */
+const RESERVE_BYTES = 2 * 1024 ** 3;
+/** Progress is told this often.
+ * @provenance design */
+const TELL_MS = 250;
+
+export interface ModelDownload {
+  /** The model's id once it is here. */
+  id: string;
+  repo: string;
+  commit: string;
+  /** Side files first: the model shows up when its last file has arrived. */
+  files: GgufFile[];
+}
+
+export type DownloadPhase = "waiting" | "running" | "paused" | "failed";
+
+export interface DownloadState {
+  id: string;
+  phase: DownloadPhase;
+  bytes: number;
+  totalBytes: number;
+  failure?: DownloadFailureCode;
+  /** With `disk-full`: what is missing on the drive. */
+  missingBytes?: number;
+}
+
+interface Entry {
+  download: ModelDownload;
+  state: DownloadState;
+  stop?: AbortController;
+}
+
+interface FolderNotes {
+  downloads: ModelDownload[];
+  /** Hash of each file fetched, by its path in the folder: the same file is not fetched twice. */
+  hashes: Record<string, string>;
+}
+
+function isModelDownload(value: unknown): value is ModelDownload {
+  const { id, repo, commit, files } = asRecord(value) ?? {};
+  return (
+    [id, repo, commit].every((text) => typeof text === "string") &&
+    Array.isArray(files) &&
+    files.every((entry) => {
+      const file = asRecord(entry);
+      return typeof file?.path === "string" && typeof file.size === "number";
+    })
+  );
+}
+
+/** The folder may be on a drive that was elsewhere: its notes are checked like any outside data. */
+const isFolderNotes = (value: unknown): value is FolderNotes => {
+  const notes = asRecord(value);
+  const hashes = asRecord(notes?.hashes);
+  return (
+    Array.isArray(notes?.downloads) &&
+    notes.downloads.every(isModelDownload) &&
+    hashes !== undefined &&
+    Object.values(hashes).every((hash) => typeof hash === "string")
+  );
+};
+
+export interface ModelDownloadsOptions extends Pick<
+  DownloadOptions,
+  "fetch" | "retryMs" | "stallMs"
+> {
+  /** Test seam: a drive of any size. */
+  freeBytes?: (dir: string) => Promise<number>;
+}
+
+/** The path below `folder`; undefined when it would lead out of it. */
+function inside(folder: string, relative: string): string | undefined {
+  const base = path.resolve(folder);
+  const target = path.resolve(base, relative);
+  return target.startsWith(`${base}${path.sep}`) ? target : undefined;
+}
+
+async function freeBytes(dir: string): Promise<number> {
+  const { bavail, bsize } = await statfs(dir);
+  return bavail * bsize;
+}
+
+export class ModelDownloads {
+  private readonly entries = new Map<string, Entry>();
+  private notes: FolderNotes;
+  private running: Promise<void> | null = null;
+  private lastTold = 0;
+
+  constructor(
+    readonly dir: string,
+    private readonly onChange: (states: DownloadState[]) => void,
+    private readonly options: ModelDownloadsOptions = {}
+  ) {
+    const outcome = readVersionedStoreOutcomeSync<FolderNotes>(this.notesFile, {
+      schemaVersion: SCHEMA_VERSION,
+      validate: isFolderNotes
+    });
+    this.notes = outcome.state === "ok" ? outcome.data : { downloads: [], hashes: {} };
+    for (const download of this.notes.downloads) this.add(download, "paused");
+  }
+
+  private get notesFile(): string {
+    return path.join(this.dir, ".mokun.json");
+  }
+
+  states(): DownloadState[] {
+    return [...this.entries.values()].map(({ state }) => state);
+  }
+
+  /** Starts a download, or continues one that was paused or failed. */
+  start(download: ModelDownload): void {
+    const known = this.entries.get(download.id);
+    if (known?.state.phase === "running" || known?.state.phase === "waiting") return;
+    // What was begun is finished as it was begun, even if the repository changed since.
+    this.add(known?.download ?? download, "waiting", known?.state.bytes);
+    this.changed();
+    this.next();
+  }
+
+  pause(id: string): void {
+    const entry = this.entries.get(id);
+    if (!entry || entry.state.phase === "failed") return;
+    this.set(entry, { phase: "paused" });
+    entry.stop?.abort();
+  }
+
+  /** Ends a download and deletes what arrived of it. */
+  async cancel(id: string): Promise<void> {
+    const entry = this.entries.get(id);
+    if (!entry) return;
+    this.entries.delete(id);
+    entry.stop?.abort();
+    this.changed();
+    if (entry.stop) await this.running;
+    const folder = path.join(this.dir, entry.download.repo);
+    for (const file of entry.download.files) {
+      const target = inside(folder, file.path);
+      if (target) await rm(`${target}${PART_SUFFIX}`, { force: true });
+    }
+  }
+
+  /** Stops what runs; it can be continued later. */
+  async close(): Promise<void> {
+    for (const { stop } of this.entries.values()) stop?.abort();
+    this.entries.clear();
+    await this.running;
+  }
+
+  private add(download: ModelDownload, phase: DownloadPhase, bytes = 0): void {
+    const totalBytes = download.files.reduce((sum, file) => sum + file.size, 0);
+    this.entries.set(download.id, {
+      download,
+      state: { id: download.id, phase, bytes, totalBytes }
+    });
+  }
+
+  private set(entry: Entry, change: Partial<DownloadState>): void {
+    entry.state = { ...entry.state, ...change };
+    this.onChange(this.states());
+  }
+
+  private changed(): void {
+    this.notes.downloads = [...this.entries.values()].map(({ download }) => download);
+    this.write();
+    this.onChange(this.states());
+  }
+
+  private write(): void {
+    try {
+      writeVersionedStoreSync(this.notesFile, SCHEMA_VERSION, this.notes, {
+        validate: isFolderNotes
+      });
+    } catch (error) {
+      noteSuppressedError("model-downloads.notes", error, "best-effort");
+    }
+  }
+
+  private next(): void {
+    if (this.running) return;
+    const entry = [...this.entries.values()].find(({ state }) => state.phase === "waiting");
+    if (!entry) return;
+    this.running = this.run(entry).finally(() => {
+      this.running = null;
+      this.next();
+    });
+  }
+
+  private async run(entry: Entry): Promise<void> {
+    const stop = new AbortController();
+    entry.stop = stop;
+    this.set(entry, { phase: "running" });
+    try {
+      await this.fetchAll(entry, stop.signal);
+      if (this.entries.get(entry.download.id) !== entry) return;
+      this.entries.delete(entry.download.id);
+      this.changed();
+    } catch (error) {
+      if (stop.signal.aborted) return;
+      noteSuppressedError("model-downloads.run", error, "best-effort");
+      const failure = error instanceof DownloadError ? error.code : "unreachable";
+      this.set(entry, { phase: "failed", failure });
+    } finally {
+      delete entry.stop;
+    }
+  }
+
+  /** Where a file belongs. The hub names it, so it is held to its repository's folder. */
+  private target(download: ModelDownload, file: GgufFile): string {
+    const target = inside(path.join(this.dir, download.repo), file.path);
+    if (!isHubRepo(download.repo) || !target) {
+      throw new DownloadError("gone", "The repository names a file outside its folder");
+    }
+    return target;
+  }
+
+  private async fetchAll(entry: Entry, signal: AbortSignal): Promise<void> {
+    const { download } = entry;
+    const present = await Promise.all(download.files.map((file) => this.present(download, file)));
+    await this.checkSpace(entry, present);
+    let before = 0;
+    for (const file of download.files) {
+      signal.throwIfAborted();
+      const target = this.target(download, file);
+      const complete = (await sizeOf(target)) === file.size || (await this.reuse(file, target));
+      if (!complete) {
+        const url = hubFileUrl(download.repo, download.commit, file.path);
+        const onProgress = (bytes: number) => this.progress(entry, before + bytes);
+        await downloadFile({ ...file, url, target }, { ...this.options, signal, onProgress });
+      }
+      if (file.sha256) this.notes.hashes[this.noteOf(target)] = file.sha256;
+      this.write();
+      before += file.size;
+      this.progress(entry, before);
+    }
+  }
+
+  private noteOf(target: string): string {
+    return path.relative(this.dir, target).split(path.sep).join("/");
+  }
+
+  private progress(entry: Entry, bytes: number): void {
+    entry.state = { ...entry.state, bytes };
+    const now = Date.now();
+    if (now - this.lastTold < TELL_MS && bytes < entry.state.totalBytes) return;
+    this.lastTold = now;
+    this.onChange(this.states());
+  }
+
+  /** Bytes of the file this folder already has, here or under another name. */
+  private async present(download: ModelDownload, file: GgufFile): Promise<number> {
+    const target = this.target(download, file);
+    if ((await sizeOf(target)) === file.size || (await this.sameFile(file))) return file.size;
+    return (await sizeOf(`${target}${PART_SUFFIX}`)) ?? 0;
+  }
+
+  private async sameFile(file: GgufFile): Promise<string | undefined> {
+    for (const [note, sha256] of Object.entries(this.notes.hashes)) {
+      if (!file.sha256 || sha256 !== file.sha256) continue;
+      const known = inside(this.dir, note);
+      if (known && (await sizeOf(known)) === file.size) return known;
+    }
+    return undefined;
+  }
+
+  /** Versions of a model often share a file: it gets a second name instead of a second download. */
+  private async reuse(file: GgufFile, target: string): Promise<boolean> {
+    const known = await this.sameFile(file);
+    if (!known) return false;
+    try {
+      await mkdir(path.dirname(target), { recursive: true });
+      await rm(target, { force: true });
+      // Drives formatted for Windows and Mac alike (exFAT) know no second names.
+      await link(known, target).catch((error: unknown) => {
+        noteSuppressedError("model-downloads.link", error, "probe");
+        return copyFile(known, target);
+      });
+      return true;
+    } catch (error) {
+      throw diskFailure(error) ?? error;
+    }
+  }
+
+  private async checkSpace(entry: Entry, present: readonly number[]): Promise<void> {
+    const { totalBytes } = entry.state;
+    const missing = totalBytes - present.reduce((sum, bytes) => sum + bytes, 0);
+    try {
+      await mkdir(this.dir, { recursive: true });
+      const free = await (this.options.freeBytes ?? freeBytes)(this.dir);
+      if (missing + RESERVE_BYTES <= free) return;
+      entry.state = { ...entry.state, missingBytes: missing + RESERVE_BYTES - free };
+    } catch (error) {
+      throw diskFailure(error) ?? error;
+    }
+    throw new DownloadError("disk-full", "The drive has too little space");
+  }
+}

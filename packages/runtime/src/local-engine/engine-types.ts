@@ -13,6 +13,8 @@ export interface EngineLaunch {
 }
 
 /** `waiting`: another chat still uses the loaded model. */
+import type { DownloadState, ModelDownload } from "./model-downloads.js";
+
 export type EnginePhase = "off" | "waiting" | "loading" | "ready" | "stopping" | "failed";
 
 export type EngineFailureCode =
@@ -42,12 +44,18 @@ export type EngineRequest =
   /** Ends a lease, or a wait for one. */
   | { type: "release"; id: number }
   /** Free the memory as soon as no request runs. */
-  | { type: "unload" };
+  | { type: "unload" }
+  /** Tell what is being downloaded into this folder, from now on. */
+  | { type: "downloads"; dir: string }
+  | { type: "download"; dir: string; download: ModelDownload }
+  | { type: "pause-download"; id: string }
+  | { type: "cancel-download"; id: string };
 
 export type EngineReply =
   | { type: "ready"; id: number; baseUrl: string; contextTokens?: number }
   | { type: "failed"; id: number; failure: EngineFailure }
-  | { type: "state"; state: EngineState };
+  | { type: "state"; state: EngineState }
+  | { type: "downloads"; downloads: DownloadState[] };
 
 export class EngineFailureError extends Error {
   constructor(

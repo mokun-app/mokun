@@ -246,6 +246,27 @@ describe("engine client", () => {
   });
 });
 
+describe("downloads", () => {
+  it("are one queue that every runtime sees", async () => {
+    const where = world();
+    await host(where);
+    const [one, two] = [client(where), client(where)];
+    const models = path.join(where.dir, "models");
+    await two.watchDownloads(models);
+    // Refused before any request goes out: the file would lie outside its folder.
+    const files = [{ path: "../../../outside.gguf", size: 1 }];
+    const id = "acme/Finch-4B-GGUF:Q4_K_M";
+    await one.startDownload(models, { id, repo: "acme/Finch-4B-GGUF", commit: "c0ffee", files });
+    for (const each of [one, two]) {
+      await vi.waitFor(() =>
+        expect(each.downloads()).toMatchObject([{ id, phase: "failed", failure: "gone" }])
+      );
+    }
+    await two.cancelDownload(id);
+    await vi.waitFor(() => expect(one.downloads()).toEqual([]));
+  });
+});
+
 describe("EngineHome", () => {
   it("lies where no sandboxed command can read the key", () => {
     const denied = resolveSandboxSecretDenyPaths().directories;

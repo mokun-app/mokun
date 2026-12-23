@@ -30,6 +30,7 @@ import {
 } from "../platform/shared-host.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { EngineHome } from "./engine-home.js";
+import { ModelDownloads } from "./model-downloads.js";
 import { EngineProcess, endLeftoverEngine } from "./engine-process.js";
 import type {
   EngineFailure,
@@ -78,6 +79,7 @@ class EngineHost {
   private graceTimer: ReturnType<typeof setTimeout> | null = null;
   private stopped = false;
   private starting: EngineProcess | null = null;
+  private downloads: ModelDownloads | null = null;
   private resolveClosed!: () => void;
   readonly closed = new Promise<void>((resolve) => (this.resolveClosed = resolve));
 
@@ -123,7 +125,27 @@ class EngineHost {
     } else if (message.type === "unload") {
       this.unloadAsked = true;
       this.advance();
+    } else if (message.type === "downloads") {
+      const downloads = this.downloadsOf(message.dir).states();
+      this.reply(socket, { type: "downloads", downloads });
+    } else if (message.type === "download") {
+      this.downloadsOf(message.dir).start(message.download);
+    } else if (message.type === "pause-download") {
+      this.downloads?.pause(message.id);
+    } else if (message.type === "cancel-download") {
+      void this.downloads?.cancel(message.id);
     }
+  }
+
+  /** The downloads of the model folder in use; those of a folder no longer used stop and can be continued there. */
+  private downloadsOf(dir: string): ModelDownloads {
+    if (this.downloads?.dir !== dir) {
+      void this.downloads?.close();
+      this.downloads = new ModelDownloads(dir, (downloads) =>
+        this.tell({ type: "downloads", downloads })
+      );
+    }
+    return this.downloads;
   }
 
   /** Ends the matching leases and waits. */
@@ -259,7 +281,11 @@ class EngineHost {
   private setState(state: EngineState): void {
     if (JSON.stringify(state) === JSON.stringify(this.state)) return;
     this.state = state;
-    for (const socket of this.clients) this.reply(socket, { type: "state", state });
+    this.tell({ type: "state", state });
+  }
+
+  private tell(message: EngineReply): void {
+    for (const socket of this.clients) this.reply(socket, message);
   }
 
   private reply(socket: net.Socket, message: EngineReply): void {
@@ -276,7 +302,11 @@ class EngineHost {
     this.stopped = true;
     if (this.graceTimer) clearTimeout(this.graceTimer);
     if (this.timer) clearTimeout(this.timer);
-    await Promise.all([this.starting?.stop(), this.loaded?.process.stop()]);
+    await Promise.all([
+      this.starting?.stop(),
+      this.loaded?.process.stop(),
+      this.downloads?.close()
+    ]);
     for (const socket of this.clients) socket.destroy();
     await new Promise<void>((resolve) => this.server.close(() => resolve()));
     this.log("stopped");
