@@ -172,17 +172,35 @@ function colNumber(at: number | string): number {
   return typeof at === "number" ? at : columnIndex(String(at).toUpperCase());
 }
 
-function cellsOf(range: string): Array<{ row: number; col: number }> {
+/**
+ * Cells one style op may touch: each one is materialized in the sheet, so a
+ * whole-sheet range would exhaust memory.
+ * @provenance cap
+ */
+const MAX_STYLED_CELLS = 20_000;
+
+/** The first cells of a range, row by row, and how many cells the whole range has. */
+function cellsOf(range: string): { cells: Array<{ row: number; col: number }>; total: number } {
   const m = /^([A-Z]{1,3})(\d+)(?::([A-Z]{1,3})(\d+))?$/i.exec(range.trim());
-  if (!m) return [];
+  if (!m) return { cells: [], total: 0 };
   const c1 = columnIndex(m[1]!.toUpperCase());
   const r1 = Number(m[2]);
   const c2 = m[3] ? columnIndex(m[3].toUpperCase()) : c1;
   const r2 = m[4] ? Number(m[4]) : r1;
-  const out: Array<{ row: number; col: number }> = [];
-  for (let r = Math.min(r1, r2); r <= Math.max(r1, r2); r++)
-    for (let c = Math.min(c1, c2); c <= Math.max(c1, c2); c++) out.push({ row: r, col: c });
-  return out.slice(0, 20_000);
+  const total = (Math.abs(r2 - r1) + 1) * (Math.abs(c2 - c1) + 1);
+  const cells: Array<{ row: number; col: number }> = [];
+  for (let r = Math.min(r1, r2); r <= Math.max(r1, r2) && cells.length < MAX_STYLED_CELLS; r++)
+    for (let c = Math.min(c1, c2); c <= Math.max(c1, c2) && cells.length < MAX_STYLED_CELLS; c++)
+      cells.push({ row: r, col: c });
+  return { cells, total };
+}
+
+/** Says which part of a range a capped op left untouched. */
+function cappedNote({ cells, total }: ReturnType<typeof cellsOf>): string {
+  const last = cells.at(-1);
+  return last && total > cells.length
+    ? ` — INCOMPLETE: only the first ${cells.length} of ${total} cells (row by row, up to row ${last.row}); send the rest as further ranges`
+    : "";
 }
 
 /** A cell's style as a detached copy, or null for a cell that has none. */
@@ -304,24 +322,27 @@ export function applyXlsxLibraryOp(workbook: Workbook, op: XlsxLibraryOp): OpOut
       };
     }
     case "copy_style": {
-      const source = cellsOf(op.from)[0];
+      const source = cellsOf(op.from).cells[0];
       const targets = cellsOf(op.to);
-      if (!source || !targets.length)
+      if (!source || !targets.total)
         return { ok: false, reason: "copy_style needs from (a cell) and to (a cell or range)" };
       const style = ws.getCell(source.row, source.col).style;
-      for (const t of targets)
+      for (const t of targets.cells)
         ws.getCell(t.row, t.col).style = JSON.parse(JSON.stringify(style)) as typeof style;
       return {
         ok: true,
-        summary: `${ws.name}: style of ${op.from} copied to ${op.to} (${targets.length} cell(s))`
+        summary: `${ws.name}: style of ${op.from} copied to ${op.to} (${targets.cells.length} cell(s))${cappedNote(targets)}`
       };
     }
     case "number_format": {
       const targets = cellsOf(op.range);
-      if (!targets.length)
+      if (!targets.total)
         return { ok: false, reason: `"${op.range}" is not a cell range like C2:C20` };
-      for (const t of targets) ws.getCell(t.row, t.col).numFmt = op.numFmt;
-      return { ok: true, summary: `${ws.name}: number format ${op.numFmt} on ${op.range}` };
+      for (const t of targets.cells) ws.getCell(t.row, t.col).numFmt = op.numFmt;
+      return {
+        ok: true,
+        summary: `${ws.name}: number format ${op.numFmt} on ${op.range}${cappedNote(targets)}`
+      };
     }
   }
 }

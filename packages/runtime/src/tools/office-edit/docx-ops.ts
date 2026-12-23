@@ -276,10 +276,14 @@ export function docxInsertTableAfter(
   if (!xml) return { ok: false, reason: "word/document.xml missing" };
   if (op.columns.length === 0) return { ok: false, reason: "insert_table_after needs columns" };
   let done = false;
-  const next = xml.replace(/<w:p\b[^>]*>[\s\S]*?<\/w:p>/g, (paragraph) => {
+  const next = xml.replace(/<w:p\b[^>]*>[\s\S]*?<\/w:p>/g, (paragraph, at: number) => {
     if (done || !paragraphTexts(paragraph, "w").join("").includes(op.after)) return paragraph;
     done = true;
-    return paragraph + tableXml(op.columns, op.rows);
+    // A table cell must end with a paragraph, also through a content control that closes it.
+    const endsCell = /^\s*(?:<\/w:sdtContent>\s*<\/w:sdt>\s*)*<\/w:tc>/.test(
+      xml.slice(at + paragraph.length)
+    );
+    return paragraph + tableXml(op.columns, op.rows) + (endsCell ? "<w:p/>" : "");
   });
   if (!done)
     return {

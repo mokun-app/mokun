@@ -14,6 +14,8 @@ import { detectTextLanguage } from "../../agent/chat-language-quality.js";
 import { pptxSlideTitle } from "../document/formats/pptx.js";
 import { parseXml, slideListEntries } from "../document/xml-lite.js";
 import { findSlideIdTag } from "./pptx-slide-list.js";
+import { resolvePartPath } from "../document/zip-read.js";
+import { rels, targetOf } from "./pptx-package-graph.js";
 
 const PRESENTATION = "ppt/presentation.xml";
 const SLIDE_CT = "application/vnd.openxmlformats-officedocument.presentationml.slide+xml";
@@ -34,19 +36,13 @@ interface SlideRef {
 /** Slides in deck order (presentation.xml sldIdLst → relationships). */
 export function pptxSlides(pkg: OoxmlPackage): SlideRef[] {
   const presentation = pkg.text(PRESENTATION) ?? "";
-  const rels = pkg.text(pkg.relsPath(PRESENTATION)) ?? "";
   const targets = new Map(
-    [...rels.matchAll(/<Relationship\b[^>]*Id="([^"]+)"[^>]*Target="([^"]+)"/g)].map((m) => [
-      m[1]!,
-      m[2]!
-    ])
+    rels(pkg, PRESENTATION).map((rel) => [rel.id, targetOf(PRESENTATION, rel)])
   );
   const byOrder = slideListEntries(parseXml(presentation)).map((entry) => entry.rId);
   return byOrder.flatMap((rId, i) => {
-    const target = targets.get(rId);
-    return target
-      ? [{ number: i + 1, rId, part: `ppt/${target.replace(/^\.?\//, "").replace(/^\.\.\//, "")}` }]
-      : [];
+    const part = targets.get(rId);
+    return part ? [{ number: i + 1, rId, part }] : [];
   });
 }
 
@@ -244,7 +240,7 @@ export function pptxSetNotes(pkg: OoxmlPackage, op: { slide: number; text: strin
       ok: false,
       reason: `slide ${op.slide} has no notes page yet (add notes in PowerPoint once, or recreate the deck with notes)`
     };
-  const notesPart = `ppt/${notesRel.target.replace(/^\.\.\//, "")}`;
+  const notesPart = resolvePartPath(slide.part, notesRel.target);
   const xml = pkg.text(notesPart);
   if (!xml) return { ok: false, reason: "notes part missing" };
   let done = false;
@@ -382,7 +378,7 @@ export function pptxDeleteSlides(pkg: OoxmlPackage, op: { slides: number[] }): O
     );
     const notes = relTargets(pkg, slide.part).find((r) => r.type.endsWith("/notesSlide"));
     if (notes) {
-      const notesPart = `ppt/${notes.target.replace(/^\.\.\//, "")}`;
+      const notesPart = resolvePartPath(slide.part, notes.target);
       pkg.remove(notesPart);
       pkg.remove(pkg.relsPath(notesPart));
       removeOverride(pkg, notesPart);
