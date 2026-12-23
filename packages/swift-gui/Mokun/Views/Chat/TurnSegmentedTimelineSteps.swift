@@ -35,8 +35,6 @@ struct TurnLiveStatusBare: View {
             return label
         case .compacting:
             return String(localized: "Compacting context…")
-        case .waitingProvider:
-            return String(localized: "Waiting for provider…")
         case .awaitingPermission:
             return String(localized: "Waiting for your approval…")
         case .awaitingInput:
@@ -44,7 +42,7 @@ struct TurnLiveStatusBare: View {
         case .whimsicalIdle, .composing:
             return generationIdlePhrase(at: Date(), mode: mode, submitTopic: submitTopic)
         default:
-            return String(localized: "Working…")
+            return status.modelWaitText ?? String(localized: "Working…")
         }
     }
 

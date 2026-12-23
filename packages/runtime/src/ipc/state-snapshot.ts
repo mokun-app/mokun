@@ -110,7 +110,7 @@ export function createStateSnapshot(deps: IpcServerDeps, wire: SnapshotWireCache
     mcpConnected: state.mcpConnected,
     mcpTotal: state.mcpTotal,
     generating: state.generating,
-    ...generationOutcomeScalars(state),
+    ...generationOutcomeScalars(state, deps.localLibrary?.status()),
     companionMood: resolveCompanionMood(state),
     composerQueue: wire.untrusted.composerQueue.project(
       state.composerQueue ?? EMPTY_COMPOSER_QUEUE

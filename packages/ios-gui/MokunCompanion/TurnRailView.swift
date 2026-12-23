@@ -148,6 +148,8 @@ struct TurnLiveStatusBare: View {
         switch status {
         case .compacting: return String(localized: "Compacting context…")
         case .waitingProvider: return String(localized: "Waiting for provider…")
+        case .loadingModel: return String(localized: "Loading the model…")
+        case .waitingForModel: return String(localized: "Waiting for another chat to finish…")
         case .awaitingPermission: return String(localized: "Waiting for your approval…")
         case .awaitingInput: return String(localized: "Waiting for your input…")
         case .whimsicalIdle, .composing: return String(localized: "Working")

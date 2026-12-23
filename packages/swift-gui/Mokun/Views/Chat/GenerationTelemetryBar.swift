@@ -67,7 +67,7 @@ struct ChatGenerationStatusLine: View {
                         .foregroundStyle(MokunTheme.inkSecondary)
                     Spacer(minLength: 0)
                 }
-            case .waitingProvider:
+            case .waitingProvider, .loadingModel, .waitingForModel:
                 HStack(alignment: .center, spacing: TurnActivityMetrics.iconTextGap) {
                     TurnActivityEllipsis(size: TurnActivityMetrics.iconSize)
                         .frame(
@@ -75,7 +75,7 @@ struct ChatGenerationStatusLine: View {
                             height: TurnActivityMetrics.rowMinHeight,
                             alignment: .center
                         )
-                    Text("Waiting for provider…")
+                    Text(status.modelWaitText ?? "")
                         .font(MokunType.chatUi(fontSize))
                         .foregroundStyle(MokunTheme.inkMuted)
                     Spacer(minLength: 0)

@@ -8,3 +8,6 @@ export type GenerationPhase =
   | "awaiting_input"
   | "failed"
   | "stopped";
+
+/** What a client shows: also that Mokun's own engine is not ready for the chat's model yet. */
+export type ShownGenerationPhase = GenerationPhase | "loading_model" | "waiting_for_model";

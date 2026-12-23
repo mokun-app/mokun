@@ -363,6 +363,8 @@ const en = {
       status: {
         compacting: "Compacting context…",
         waitingProvider: "Waiting for provider…",
+        loadingModel: "Loading the model…",
+        waitingForModel: "Waiting for another chat to finish…",
         prefill: "Prefill {{percent}}%",
         awaitingPermission: "Waiting for your approval…",
         awaitingInput: "Waiting for your input…",
@@ -1202,6 +1204,8 @@ export const app: SectionCatalogs<typeof en> = {
         status: {
           compacting: "Kontext wird komprimiert…",
           waitingProvider: "Wartet auf Anbieter…",
+          loadingModel: "Modell wird geladen…",
+          waitingForModel: "Wartet, bis ein anderer Chat fertig ist…",
           prefill: "Prefill {{percent}} %",
           awaitingPermission: "Wartet auf deine Freigabe…",
           awaitingInput: "Wartet auf deine Eingabe…",
@@ -2050,6 +2054,8 @@ export const app: SectionCatalogs<typeof en> = {
         status: {
           compacting: "Compactando el contexto…",
           waitingProvider: "Esperando al proveedor…",
+          loadingModel: "Cargando el modelo…",
+          waitingForModel: "Esperando a que termine otro chat…",
           prefill: "Prefill {{percent}} %",
           awaitingPermission: "Esperando tu aprobación…",
           awaitingInput: "Esperando tu respuesta…",
@@ -2919,6 +2925,8 @@ export const app: SectionCatalogs<typeof en> = {
         status: {
           compacting: "Compactage du contexte…",
           waitingProvider: "En attente du fournisseur…",
+          loadingModel: "Chargement du modèle…",
+          waitingForModel: "En attente de la fin d’un autre chat…",
           prefill: "Prefill {{percent}} %",
           awaitingPermission: "En attente de votre approbation…",
           awaitingInput: "En attente de votre réponse…",
@@ -3753,6 +3761,8 @@ export const app: SectionCatalogs<typeof en> = {
         status: {
           compacting: "正在压缩上下文…",
           waitingProvider: "正在等待提供商…",
+          loadingModel: "正在加载模型…",
+          waitingForModel: "正在等待另一个聊天完成…",
           prefill: "预填充 {{percent}}%",
           awaitingPermission: "正在等待你的批准…",
           awaitingInput: "正在等待你的输入…",
@@ -4557,6 +4567,8 @@ export const app: SectionCatalogs<typeof en> = {
         status: {
           compacting: "コンテキストを圧縮中…",
           waitingProvider: "プロバイダを待っています…",
+          loadingModel: "モデルを読み込み中…",
+          waitingForModel: "別のチャットの完了を待っています…",
           prefill: "プリフィル {{percent}}%",
           awaitingPermission: "承認を待っています…",
           awaitingInput: "入力を待っています…",

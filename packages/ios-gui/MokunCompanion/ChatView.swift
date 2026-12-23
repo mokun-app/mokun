@@ -288,6 +288,8 @@ struct ChatView: View {
         case "awaiting_permission": return .awaitingPermission
         case "awaiting_input": return .awaitingInput
         case "compacting": return .compacting
+        case "loading_model": return .loadingModel
+        case "waiting_for_model": return .waitingForModel
         default:
             return (live.streamingText ?? "").isEmpty
                 ? .whimsicalIdle

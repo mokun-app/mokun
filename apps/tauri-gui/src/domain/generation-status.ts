@@ -5,7 +5,7 @@
  * (Swift's line omits "Composing reply…" and tok/s).
  */
 
-import type { GenerationPhase } from "@mokun/runtime/ipc/browser";
+import type { ShownGenerationPhase } from "@mokun/runtime/ipc/browser";
 import type { SubmitTopic } from "./submit-topic.js";
 import { uiText } from "../i18n/ui-text.js";
 import { failureNoticePresentation, type FailureNotice } from "./failure-notice.js";
@@ -152,6 +152,8 @@ export type GenerationStatusKind =
   | { kind: "activeTool"; label: string }
   | { kind: "compacting" }
   | { kind: "waitingProvider" }
+  | { kind: "loadingModel" }
+  | { kind: "waitingForModel" }
   | { kind: "prefill"; percent: number }
   | { kind: "awaitingPermission" }
   | { kind: "awaitingInput" }
@@ -160,7 +162,7 @@ export type GenerationStatusKind =
 
 export function resolveGenerationStatus(input: {
   generating: boolean;
-  generationPhase?: GenerationPhase | null;
+  generationPhase?: ShownGenerationPhase | null;
   generationNotice?: string | null;
   generationFailureKind?: string | null;
   promptProgress?: number | null;
@@ -190,6 +192,8 @@ export function resolveGenerationStatus(input: {
   if (phase === "awaiting_permission") return { kind: "awaitingPermission" };
   if (phase === "awaiting_input") return { kind: "awaitingInput" };
   if (phase === "compacting") return { kind: "compacting" };
+  if (phase === "loading_model") return { kind: "loadingModel" };
+  if (phase === "waiting_for_model") return { kind: "waitingForModel" };
 
   const progress = input.promptProgress;
   if (typeof progress === "number" && progress >= 0 && progress < 1) {
@@ -239,6 +243,10 @@ export function generationStatusLabel(
       return uiText("app.domain.generation.status.compacting");
     case "waitingProvider":
       return uiText("app.domain.generation.status.waitingProvider");
+    case "loadingModel":
+      return uiText("app.domain.generation.status.loadingModel");
+    case "waitingForModel":
+      return uiText("app.domain.generation.status.waitingForModel");
     case "prefill":
       return uiText("app.domain.generation.status.prefill", { percent: status.percent });
     case "awaitingPermission":

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { GenerationPhase } from "@mokun/runtime/ipc/browser";
+import type { ShownGenerationPhase } from "@mokun/runtime/ipc/browser";
 import { GenerationTelemetryBar } from "./GenerationTelemetryBar.js";
 
 describe("GenerationTelemetryBar", () => {
@@ -31,12 +31,16 @@ describe("GenerationTelemetryBar", () => {
   });
 
   it("says what a run waits for, in the runtime's own words for it", () => {
-    const waiting = (generationPhase: GenerationPhase) =>
+    const waiting = (generationPhase: ShownGenerationPhase) =>
       render(<GenerationTelemetryBar mode="light" generating scalars={{ generationPhase }} />);
     waiting("awaiting_permission");
     expect(screen.getByText("Waiting for your approval…")).toBeDefined();
     waiting("waiting_provider");
     expect(screen.getByText("Waiting for provider…")).toBeDefined();
+    waiting("loading_model");
+    expect(screen.getByText("Loading the model…")).toBeDefined();
+    waiting("waiting_for_model");
+    expect(screen.getByText("Waiting for another chat to finish…")).toBeDefined();
   });
 
   it("hides when answer tokens are already streaming", () => {

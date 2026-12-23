@@ -374,6 +374,8 @@ struct ActivityShimmeringText: View {
 enum ChatGenerationStatusKind: Equatable {
     case compacting
     case waitingProvider
+    case loadingModel
+    case waitingForModel
     case awaitingPermission
     case awaitingInput
     case whimsicalIdle

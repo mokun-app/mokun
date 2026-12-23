@@ -379,6 +379,8 @@ enum GenerationPhaseKind: String {
     case working
     case compacting
     case waitingProvider = "waiting_provider"
+    case loadingModel = "loading_model"
+    case waitingForModel = "waiting_for_model"
     case awaitingPermission = "awaiting_permission"
     case awaitingInput = "awaiting_input"
     case failed
@@ -389,6 +391,10 @@ enum ChatGenerationStatusKind: Equatable {
     case hidden
     case prefill(percent: Int, fraction: Double)
     case waitingProvider
+    /// Mokun's own engine reads the chat's model into memory.
+    case loadingModel
+    /// Another chat still uses the model that is loaded.
+    case waitingForModel
     case awaitingPermission
     case awaitingInput
     case whimsicalIdle
@@ -399,6 +405,18 @@ enum ChatGenerationStatusKind: Equatable {
     /// `errorKind` is the runtime `generationFailureKind`; the message is display text in the UI language.
     case failed(message: String?, errorKind: String? = nil)
     case stopped(message: String?)
+}
+
+extension ChatGenerationStatusKind {
+    /// What the run waits for before the model answers; `nil` when it does not.
+    var modelWaitText: String? {
+        switch self {
+        case .waitingProvider: String(localized: "Waiting for provider…")
+        case .loadingModel: String(localized: "Loading the model…")
+        case .waitingForModel: String(localized: "Waiting for another chat to finish…")
+        default: nil
+        }
+    }
 }
 
 func effectiveGenerationPhase(for state: AgentState) -> GenerationPhaseKind {
@@ -460,6 +478,10 @@ func resolveChatGenerationStatus(
         return .awaitingPermission
     case .awaitingInput:
         return .awaitingInput
+    case .loadingModel:
+        return .loadingModel
+    case .waitingForModel:
+        return .waitingForModel
     case .working, .waitingProvider, .compacting:
         break
     }
@@ -505,7 +527,8 @@ func liveWorkActivityPulseStatus(for state: AgentState, mode: MokunSurfaceMode) 
         promptProgress: state.promptProgress
     )
     switch status {
-    case .whimsicalIdle, .activeTool, .compacting, .waitingProvider, .awaitingPermission, .awaitingInput:
+    case .whimsicalIdle, .activeTool, .compacting, .waitingProvider, .loadingModel, .waitingForModel,
+         .awaitingPermission, .awaitingInput:
         return status
     default:
         return nil

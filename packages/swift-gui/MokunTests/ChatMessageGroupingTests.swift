@@ -667,6 +667,22 @@ final class ChatMessageGroupingTests: XCTestCase {
         )
     }
 
+    func testARunThatWaitsForTheLocalModelSaysSo() {
+        for (phase, expected) in [
+            ("loading_model", ChatGenerationStatusKind.loadingModel), ("waiting_for_model", .waitingForModel)
+        ] {
+            let state = agentState(
+                generationPhase: phase, generationNotice: nil, generationFailureKind: nil, canResumeGeneration: nil
+            )
+            let status = resolveChatGenerationStatus(
+                state: state, mode: .chat, streamingText: nil, streamingReasoning: nil,
+                activeTool: nil, promptProgress: nil
+            )
+            XCTAssertEqual(status, expected)
+            XCTAssertNotNil(status.modelWaitText)
+        }
+    }
+
     func testKindlessNoticeKeepsLegacyTextClassification() {
         let legacy = message(id: "l1", order: 1, role: .system, text: "Error: Rate limited: Wait a moment, then continue.")
         XCTAssertEqual(systemMessageKind(for: legacy), .error)
@@ -1029,7 +1045,7 @@ final class ChatMessageGroupingTests: XCTestCase {
             XCTAssertNil(resolveTurnChromeLiveStatus(isLive: true, steps: [done], fallback: fallback))
         }
         // What no header says stays, with or without a step.
-        for fallback in [ChatGenerationStatusKind.compacting, .waitingProvider] {
+        for fallback in [ChatGenerationStatusKind.compacting, .waitingProvider, .loadingModel, .waitingForModel] {
             XCTAssertEqual(resolveTurnChromeLiveStatus(isLive: true, steps: [done], fallback: fallback), fallback)
         }
 

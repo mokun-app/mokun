@@ -6,7 +6,7 @@
  * and the IPC server.
  */
 
-export type { GenerationPhase } from "../agent/generation-phase.js";
+export type { ShownGenerationPhase } from "../agent/generation-phase.js";
 export type * from "../local-engine/local-library-types.js";
 export type { LocalModelChoices } from "../local-engine/local-engine-settings.js";
 export type { IpcLocalModelMethods } from "./protocol/local-models.js";
