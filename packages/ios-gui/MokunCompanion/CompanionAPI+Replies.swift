@@ -15,12 +15,10 @@ extension CompanionAPI {
         (try? JSONDecoder().decode(ReplyErrorProbe.self, from: data))?.failed == true
     }
 
-    /// Whether the gateway could not hand the request to a runtime (asleep, restarting): it answers
-    /// 502 / 503 with `{"error": "<code>"}`. The request can wait and go later.
-    nonisolated static func isNotTaken(_ data: Data, status: Int?) -> Bool {
-        guard status == 502 || status == 503 else { return false }
-        struct Refusal: Decodable { let error: String }
-        return (try? JSONDecoder().decode(Refusal.self, from: data)) != nil
+    /// Whether the status says the request was not taken: no runtime behind the gateway (502, 503, 504)
+    /// or too many attempts (429). The request can wait and go later.
+    nonisolated static func isNotTaken(status: Int?) -> Bool {
+        status.map { [429, 502, 503, 504].contains($0) } ?? false
     }
 
     /// The chats a `listSessions` reply names; nil when it names no list, which is not an empty one.

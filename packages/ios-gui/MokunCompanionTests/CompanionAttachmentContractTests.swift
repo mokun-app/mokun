@@ -135,7 +135,22 @@ final class CompanionAttachmentContractTests: XCTestCase {
         XCTAssertNil(code)
         XCTAssertFalse(SendResult.decode(from: data(#"{"error":"Not found"}"#), status: 404).isUnreachable)
         XCTAssertFalse(
-            SendResult.decode(from: data(#"{"id":"r","error":{"code":503,"message":"busy"}}"#), status: 503).isUnreachable)
+            SendResult.decode(from: data(#"{"id":"r","error":{"code":500,"message":"boom"}}"#), status: 500).isUnreachable)
+    }
+
+    func testAReplyThatDoesNotSayTheMessageWasTakenOrRefusedLeavesItWaiting() {
+        for status in [429, 502, 503, 504] {
+            XCTAssertTrue(SendResult.decode(from: data(#"{"error":"later"}"#), status: status).isUnreachable, "\(status)")
+        }
+        XCTAssertTrue(SendResult.decode(from: data("<html>sign in</html>"), status: 200).isUnreachable)
+    }
+
+    func testOnlyPlainTextForTheSameComputerIsQueued() {
+        let gone = SendResult.decode(from: nil)
+        XCTAssertTrue(gone.queues(attachmentIds: [], editId: nil, leftHost: false))
+        XCTAssertFalse(gone.queues(attachmentIds: [], editId: nil, leftHost: true))
+        XCTAssertFalse(gone.queues(attachmentIds: ["a"], editId: nil, leftHost: false))
+        XCTAssertFalse(gone.queues(attachmentIds: [], editId: "m1", leftHost: false))
     }
 
     // MARK: - transcript

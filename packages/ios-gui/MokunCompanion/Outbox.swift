@@ -157,7 +157,13 @@ extension ChatCache {
 extension SendResult {
     static let unreachableCode = "unreachable"
 
-    /// The Mac never answered: nothing was admitted, so the text can wait and go later.
+    /// Whether this send's text may wait in the outbox: plain text the Mac did not take, written for the
+    /// computer this client still talks to. The outbox of another computer has no chat to show it in.
+    func queues(attachmentIds: [String], editId: String?, leftHost: Bool) -> Bool {
+        isUnreachable && attachmentIds.isEmpty && editId == nil && !leftHost
+    }
+
+    /// Nothing says the Mac took the message, so it can wait and go later under the same id.
     var isUnreachable: Bool {
         if case .rejected(let code, _, _) = self { return code == Self.unreachableCode }
         return false

@@ -606,7 +606,8 @@ final class CompanionAPI: ObservableObject {
     /// `clientMessageId` names this send: the runtime admits it once, so a
     /// send that got no answer (it may have arrived) is retried once with the
     /// same id — never a second message. The caller names the chat: both
-    /// attempts go there, whichever chat is on screen by then.
+    /// attempts go there, whichever chat is on screen by then. No retry once
+    /// this client has left the computer the first attempt went to.
     func sendMessage(
         _ text: String, attachmentIds: [String] = [], chatMcpServers: [String] = [],
         clientMessageId: String = UUID().uuidString, sessionId: String
@@ -616,8 +617,11 @@ final class CompanionAPI: ObservableObject {
             text: text, attachmentIds: attachmentIds, chatMcpServers: chatMcpServers,
             clientMessageId: clientMessageId
         )
+        let epoch = hostEpoch
         var reply = await rawAction("sendMessage", params: params, sessionId: sessionId)
-        if reply == nil { reply = await rawAction("sendMessage", params: params, sessionId: sessionId) }
+        if reply == nil, epoch == hostEpoch {
+            reply = await rawAction("sendMessage", params: params, sessionId: sessionId)
+        }
         return SendResult.decode(from: reply?.data, status: reply?.status)
     }
 

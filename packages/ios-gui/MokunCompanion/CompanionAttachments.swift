@@ -86,7 +86,7 @@ enum AttachResult: Equatable {
         if httpStatus == 413 {
             return .rejected(code: "too_large", reason: String(localized: "That file is too large to send from the phone."))
         }
-        guard let data, !CompanionAPI.isNotTaken(data, status: httpStatus) else {
+        guard let data, !CompanionAPI.isNotTaken(status: httpStatus) else {
             return .rejected(code: nil, reason: String(localized: "Could not reach the \(HostKind.current.name) to upload the attachment."))
         }
         struct Payload: Decodable {
@@ -129,7 +129,7 @@ enum SendResult: Equatable {
     case rejected(code: String?, reason: String, missing: [String])
 
     static func decode(from data: Data?, status: Int? = nil) -> SendResult {
-        guard let data, !CompanionAPI.isNotTaken(data, status: status) else {
+        guard let data, !CompanionAPI.isNotTaken(status: status) else {
             return .rejected(code: unreachableCode, reason: String(localized: "Could not reach the \(HostKind.current.name) — message not sent."), missing: [])
         }
         struct Payload: Decodable {
@@ -142,7 +142,8 @@ enum SendResult: Equatable {
             if CompanionAPI.carriesError(data) {
                 return .rejected(code: nil, reason: String(localized: "The \(HostKind.current.name) rejected the message."), missing: [])
             }
-            return .rejected(code: nil, reason: String(localized: "The \(HostKind.current.name) sent an unreadable reply."), missing: [])
+            // Whether it arrived is unknown: it goes again under the same client message id.
+            return .rejected(code: unreachableCode, reason: String(localized: "The \(HostKind.current.name) sent an unreadable reply."), missing: [])
         }
         if let error = envelope.error {
             return .rejected(code: nil, reason: error.message ?? String(localized: "The \(HostKind.current.name) rejected the message."), missing: [])

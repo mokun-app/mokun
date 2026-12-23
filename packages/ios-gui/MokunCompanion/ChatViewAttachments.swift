@@ -290,6 +290,7 @@ extension ChatView {
         api.setComposerAttachments([], for: session.id)
         let ids = attachments.map(\.id)
         let servers = enabledMcpServers
+        let epoch = api.hostEpoch
         Task {
             let result: SendResult
             if let editId {
@@ -299,12 +300,14 @@ extension ChatView {
                 result = await api.sendMessage(
                     text, attachmentIds: ids, chatMcpServers: servers, clientMessageId: clientId, sessionId: session.id)
             }
-            if result.isUnreachable, ids.isEmpty, editId == nil,
+            let leftHost = api.hostEpoch != epoch
+            if result.queues(attachmentIds: ids, editId: editId, leftHost: leftHost),
                Outbox.shared.enqueue(text: text, sessionId: session.id, surface: api.surface, id: clientId) {
                 api.retryOutboxWhileConnected()
                 return
             }
-            restoreDraftIfRejected(result, draft: typed, attachments: attachments, editId: editId)
+            // Attachment ids belong to the computer that took them.
+            restoreDraftIfRejected(result, draft: typed, attachments: leftHost ? [] : attachments, editId: editId)
         }
     }
 
