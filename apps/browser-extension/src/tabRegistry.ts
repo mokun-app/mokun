@@ -82,6 +82,9 @@ export class TabRegistry {
     session: ClientSession,
     options: { announce: boolean } = { announce: true }
   ): void {
+    // A connection can drop while its tabs are still being picked. Its tabs are
+    // released when it drops, so a later claim would never be given back.
+    if (session.closed) throw new UserError("requestClosed", "Client connection closed");
     const tabId = tab.id!;
     const owner = this.ownerOf(tabId);
     if (owner === session) return;

@@ -30,7 +30,7 @@ function setup() {
     await broker.request(CONNECT_TAB, RELAY_URL);
     await broker.connect(CONNECT_TAB, { clientName: "Mokun", background: false, ...options }, {});
   };
-  return { ...chromeStub, broker, sent: fake.sent, connect };
+  return { ...chromeStub, broker, registry, channel: fake.channel, sent: fake.sent, connect };
 }
 
 afterEach(() => {
@@ -125,6 +125,30 @@ describe("ConnectionBroker pairing", () => {
     await world.connect({});
     expect(world.broker.status()).toEqual([{ id: 1, clientName: "Mokun", tabIds: [CONNECT_TAB] }]);
     world.broker.disconnect(1);
+    expect(world.broker.status()).toEqual([]);
+  });
+
+  it("leaves the tabs free when the connection drops while they are being picked", async () => {
+    world.addTab(3);
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    const get = world.stub.tabs.get.getMockImplementation()!;
+    world.stub.tabs.get.mockImplementationOnce(async (id: number) => {
+      await held;
+      return await get(id);
+    });
+    await world.broker.request(CONNECT_TAB, RELAY_URL);
+    const connecting = world.broker.connect(
+      CONNECT_TAB,
+      { clientName: "Mokun", background: false },
+      { tabIds: [3] }
+    );
+    await vi.waitFor(() => expect(world.stub.tabs.get).toHaveBeenCalledWith(3));
+    world.channel.close("relay gone");
+    release();
+
+    await expect(connecting).rejects.toMatchObject({ key: "requestClosed" });
+    expect(world.registry.isFree(3)).toBe(true);
     expect(world.broker.status()).toEqual([]);
   });
 });

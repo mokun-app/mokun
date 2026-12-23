@@ -42,6 +42,10 @@ export class ClientSession {
     this._channel.close(reason);
   }
 
+  get closed(): boolean {
+    return this._channel.closed;
+  }
+
   // The runtime keeps this token and passes it on its next connect, so the connect page does not ask again.
   paired(token: string): void {
     this._channel.sendEvent("mokun.paired", { token });
