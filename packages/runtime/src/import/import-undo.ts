@@ -12,6 +12,7 @@ import type { IpcServerDeps } from "../ipc/ipc-server-deps.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { asRecord } from "../utils/unknown-record.js";
 import {
+  boundProjectWrites,
   projectHasOtherFiles,
   putImportBatch,
   readImportLedger,
@@ -132,8 +133,9 @@ export async function undoImport(
   session.learning.cancel(batchId);
   await session.learning.settled();
   // A pass that wrote a memory while stopping has put it in the ledger by now.
-  const batch =
+  const latest =
     readImportLedger(deps.configDir).find((entry) => entry.batchId === batchId) ?? record;
+  const batch = { ...latest, projects: boundProjectWrites(latest.projects) };
 
   const left: UndoRun["left"] = { memories: [], sessionIds: [], projects: [] };
   const run: UndoRun = { deps, batch, removed, left };

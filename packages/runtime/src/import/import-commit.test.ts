@@ -17,7 +17,7 @@ import type { EmbeddingProvider } from "../embeddings/embedding-provider.js";
 import { MemoryService } from "../memory/memory-service.js";
 import type { ImportBundle } from "./import-bundle.js";
 import { commitImport, type CommitDeps } from "./import-commit.js";
-import { readImportLedger } from "./import-ledger.js";
+import { putImportBatch, readImportLedger } from "./import-ledger.js";
 import { ImportSession } from "./import-preview.js";
 import { undoImport } from "./import-undo.js";
 
@@ -87,7 +87,8 @@ function makeWorld(): World {
       const id = `${name.toLowerCase().replace(/\W+/g, "-")}-${world.projects.length}`;
       const root = path.join(projectsDir, id);
       fs.mkdirSync(root);
-      fs.writeFileSync(path.join(root, ".mokun-chat-project.json"), JSON.stringify({ id, name }));
+      const manifest = { id, name, createdAt: Date.now() / 1000 };
+      fs.writeFileSync(path.join(root, ".mokun-chat-project.json"), JSON.stringify(manifest));
       world.projects.push({ id, root });
       return { id, name, workspaceRoot: root };
     },
@@ -516,5 +517,47 @@ describe("undoImport after the user already deleted what was imported", () => {
 
     expect(undone).toEqual({ success: true, removed: { memories: 0, chats: 0, projects: 1 } });
     expect(readImportLedger(world.configDir)).toEqual([]);
+  });
+});
+
+describe("undoImport of a batch whose ledger has no file digests", () => {
+  beforeEach(() => {
+    process.env.HOME = makeTempDirSync("mokun-import-home-");
+  });
+  afterEach(() => {
+    if (previousHome === undefined) delete process.env.HOME;
+    else process.env.HOME = previousHome;
+  });
+
+  async function importWithoutDigests() {
+    const imported = await importGarden();
+    const [record] = readImportLedger(imported.world.configDir);
+    putImportBatch(imported.world.configDir, {
+      ...record!,
+      projects: record!.projects.map(({ id, root }) => ({ id, root }))
+    });
+    return imported;
+  }
+
+  it("removes a project that holds only what the import wrote", async () => {
+    const { world, session, batchId, undoDeps } = await importWithoutDigests();
+
+    const undone = await undoImport(undoDeps, batchId, session);
+
+    expect(undone).toEqual({ success: true, removed: { memories: 1, chats: 2, projects: 2 } });
+    expect(world.projects).toEqual([]);
+  });
+
+  it("keeps a project with a file changed afterwards, even one with an old date", async () => {
+    const { session, batchId, garden, undoDeps } = await importWithoutDigests();
+    const file = path.join(garden.root, "library", "beds.md");
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    fs.appendFileSync(file, " Bed two holds leeks.");
+    fs.utimesSync(file, new Date(2020, 0, 1), new Date(2020, 0, 1));
+
+    const undone = await undoImport(undoDeps, batchId, session);
+
+    expect(undone).toEqual({ success: true, removed: { memories: 1, chats: 2, projects: 1 } });
+    expect(fs.existsSync(file)).toBe(true);
   });
 });

@@ -21,9 +21,17 @@ export interface ImportBatchRecord {
   createdAt: string;
   /** Memories created, with the project folder whose memory holds each (`root`: the Mokun Chat space). */
   memories: Array<{ id: string; root: string }>;
-  /** `files`: a digest per file the project held once created (`projectFileDigests`). */
-  projects: Array<{ id: string; root: string; files?: Record<string, string> }>;
+  projects: ImportedProjectRecord[];
   sessionIds: string[];
+}
+
+export interface ImportedProjectRecord {
+  id: string;
+  root: string;
+  /** A digest per file the project held once created (`projectFileDigests`). */
+  files?: Record<string, string>;
+  /** Without `files`: the time (ms) by which the import had written this project (`boundProjectWrites`). */
+  writtenBy?: number;
 }
 
 interface LedgerFile {
@@ -80,6 +88,11 @@ function fileDigest(file: string, isManifest: boolean): string | undefined {
   }
 }
 
+/** `walkFiles` skip for the folders of the chats in `chatIds`. */
+function isChatFolderOf(chatIds: ReadonlySet<string>): (ref: string) => boolean {
+  return (ref) => ref.startsWith(`/${CHATS_DIR}/`) && chatIds.has(ref.split("/")[2] ?? "");
+}
+
 /** A digest per file of a project (manifest included), leaving out the folders of `chatIds`. */
 export function projectFileDigests(
   root: string,
@@ -91,26 +104,67 @@ export function projectFileDigests(
   };
   const manifest = path.join(root, CHAT_PROJECT_MANIFEST);
   if (fs.existsSync(manifest)) add(manifest, CHAT_PROJECT_MANIFEST);
-  walkFiles(
-    root,
-    "",
-    (file, ref) => add(file, ref.slice(1)),
-    (ref) => ref.startsWith(`/${CHATS_DIR}/`) && chatIds.has(ref.split("/")[2] ?? "")
-  );
+  walkFiles(root, "", (file, ref) => add(file, ref.slice(1)), isChatFolderOf(chatIds));
   return digests;
 }
 
+/** A manifest time (seconds) in ms; undefined when the manifest or the field is missing. */
+function manifestTime(root: string, field: "createdAt" | "updatedAt"): number | undefined {
+  try {
+    const raw = fs.readFileSync(path.join(root, CHAT_PROJECT_MANIFEST), "utf8");
+    const seconds = asRecord(JSON.parse(raw))?.[field];
+    return typeof seconds === "number" ? Math.floor(seconds * 1000) : undefined;
+  } catch (error) {
+    noteSuppressedError("import-ledger.manifestTime", error, "probe");
+    return undefined;
+  }
+}
+
 /**
- * Whether a project holds a file that is new or changed since it was created.
- * Without recorded digests every file but the manifest counts as one.
+ * For projects without digests: a commit creates a batch's projects one after
+ * the other, so each was fully written when a later one of the batch was
+ * created. The last one has no such bound. Read before any project is deleted.
  */
+export function boundProjectWrites(
+  projects: readonly ImportedProjectRecord[]
+): ImportedProjectRecord[] {
+  return projects.map((project, index) => {
+    if (project.files || project.writtenBy !== undefined) return project;
+    for (const later of projects.slice(index + 1)) {
+      const writtenBy = manifestTime(later.root, "createdAt");
+      if (writtenBy !== undefined) return { ...project, writtenBy };
+    }
+    return project;
+  });
+}
+
+/**
+ * The change time, not the modification time: copying or moving a file into the
+ * project keeps its old modification time.
+ */
+function changedSince(project: ImportedProjectRecord, chatIds: ReadonlySet<string>): boolean {
+  const { root, writtenBy } = project;
+  let changed = writtenBy !== undefined && (manifestTime(root, "updatedAt") ?? 0) > writtenBy;
+  walkFiles(
+    root,
+    "",
+    (_file, _ref, stat) => {
+      changed ||= writtenBy === undefined || Math.floor(stat.ctimeMs) > writtenBy;
+    },
+    isChatFolderOf(chatIds)
+  );
+  return changed;
+}
+
+/** Whether a project holds a file that is new or changed since the import. */
 export function projectHasOtherFiles(
-  project: ImportBatchRecord["projects"][number],
+  project: ImportedProjectRecord,
   chatIds: ReadonlySet<string>
 ): boolean {
   const { files } = project;
-  return Object.entries(projectFileDigests(project.root, chatIds)).some(([ref, digest]) =>
-    files ? !digest || files[ref] !== digest : ref !== CHAT_PROJECT_MANIFEST
+  if (!files) return changedSince(project, chatIds);
+  return Object.entries(projectFileDigests(project.root, chatIds)).some(
+    ([ref, digest]) => !digest || files[ref] !== digest
   );
 }
 
