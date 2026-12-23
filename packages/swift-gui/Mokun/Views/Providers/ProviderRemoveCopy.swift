@@ -10,15 +10,15 @@ enum ProviderRemoveCopy {
                 ? String(localized: "Its connection settings are deleted and its \(modelCount) models leave the chat menu.")
                 : String(localized: "Its connection settings are deleted.")
         ]
-        if servesChats {
-            if let successor {
-                let target = successor.providerLabel.map { String(localized: "\(successor.name) from \($0)") } ?? successor.name
-                parts.append(String(localized: "Chats switch to \(target)."))
-            } else {
-                parts.append(String(localized: "Chats stay without a model until you pick another."))
-            }
-        }
+        if servesChats { parts.append(whereChatsGo(successor)) }
         parts.append(String(localized: "This cannot be undone."))
         return parts.joined(separator: " ")
+    }
+
+    /// For a dialog that takes the model of the chats away.
+    static func whereChatsGo(_ successor: ModelSuccessor.Pick?) -> String {
+        guard let successor else { return String(localized: "Chats stay without a model until you pick another.") }
+        let target = successor.providerLabel.map { String(localized: "\(successor.name) from \($0)") } ?? successor.name
+        return String(localized: "Chats switch to \(target).")
     }
 }

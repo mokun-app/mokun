@@ -86,7 +86,7 @@ struct LocalEngineDetailView: View {
                 }
             }
             // The state stands on the model's row; one whose files are gone has none.
-            if let status, !models.contains(where: { $0.id == status.model }), let line = LocalEngineStateLine.make(status, library: local.library) {
+            if let status, local.library != nil || !local.isLoading, !models.contains(where: { $0.id == status.model }), let line = LocalEngineStateLine.make(status, library: local.library) {
                 LocalEngineStateText(line: line)
             }
         }

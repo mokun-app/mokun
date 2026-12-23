@@ -35,6 +35,7 @@ import {
   type LocalModelSettingsRowProps
 } from "./LocalModelSettingsRow.js";
 import { ProviderTitle } from "./ProviderDetailHeader.js";
+import { switchText, turnOffPlan } from "./provider-switch-plan.js";
 
 function ModelsSection(
   props: LocalModelSettingsRowProps & { onFind: () => void; onCustomize: (id: string) => void }
@@ -42,20 +43,24 @@ function ModelsSection(
   const { mode, local } = props;
   const confirm = useConfirmAlert(mode);
   const models = local.library?.models ?? [];
-  const askDelete = (model: LocalModelRow): void =>
+  const askDelete = (model: LocalModelRow): void => {
+    const leaving = { provider: LOCAL_ENGINE_PROVIDER, model: model.id };
+    const plan = turnOffPlan(leaving, props.live, props.choices);
+    // `owner/repo` came from Hugging Face; a file put here by hand goes by its own name.
+    const frees = uiText(
+      model.id.includes("/")
+        ? "localModels.page.deleteMessage"
+        : "localModels.page.deleteOwnFileMessage",
+      { size: diskSize(model.sizeBytes) }
+    );
     confirm.ask({
       actionId: "localModel.delete",
       title: uiText("localModels.page.deleteTitle", { model: model.name }),
-      // `owner/repo` came from Hugging Face; a file put here by hand goes by its own name.
-      message: uiText(
-        model.id.includes("/")
-          ? "localModels.page.deleteMessage"
-          : "localModels.page.deleteOwnFileMessage",
-        { size: diskSize(model.sizeBytes) }
-      ),
+      message: plan.kind === "switch" ? `${frees} ${switchText(plan.successor)}` : frees,
       confirmLabel: uiText("localModels.page.deleteConfirm"),
       onConfirm: () => local.remove(model.id)
     });
+  };
   return (
     <>
       <SettingsPaneCard

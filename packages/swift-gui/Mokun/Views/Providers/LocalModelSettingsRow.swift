@@ -185,12 +185,16 @@ struct LocalModelSettingsRow: View {
             Button("Delete", role: .destructive) { delete() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            if model.isFromRepository {
-                Text("Frees \(LocalModelText.disk(model.sizeBytes)). You can download it again any time.", comment: "Deleting a local model; the argument is a size")
-            } else {
-                Text("Frees \(LocalModelText.disk(model.sizeBytes)). You put this file here yourself, so Mokun cannot bring it back.", comment: "Deleting a local model file the user copied into the folder; the argument is a size")
-            }
+            Text(verbatim: deleteMessage)
         }
+    }
+
+    private var deleteMessage: String {
+        let size = LocalModelText.disk(model.sizeBytes)
+        let frees = model.isFromRepository
+            ? String(localized: "Frees \(size). You can download it again any time.", comment: "Deleting a local model; the argument is a size")
+            : String(localized: "Frees \(size). You put this file here yourself, so Mokun cannot bring it back.", comment: "Deleting a local model file the user copied into the folder; the argument is a size")
+        return vm.isLiveModel(model.id) ? "\(frees) \(ProviderRemoveCopy.whereChatsGo(successor))" : frees
     }
 
     // MARK: - Actions

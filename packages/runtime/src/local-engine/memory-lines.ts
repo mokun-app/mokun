@@ -71,7 +71,8 @@ export class MemoryLines {
 
   async put(key: string, line: MemoryLine): Promise<void> {
     const { [key]: _old, ...others } = this.known();
-    this.lines = Object.fromEntries([...Object.entries(others), [key, line]].slice(-MAX_LINES));
+    const entries: Array<[string, MemoryLine]> = [...Object.entries(others), [key, line]];
+    this.lines = Object.fromEntries(entries.slice(-MAX_LINES));
     try {
       await writeVersionedStore(this.file, SCHEMA_VERSION, this.lines, { validate: isLines });
     } catch (error) {

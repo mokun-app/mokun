@@ -93,20 +93,17 @@ export function removePlan(
   };
 }
 
+/** Where chats continue, for a dialog that takes their model away. */
+export const switchText = ({ name, providerLabel }: SuccessorModel): string =>
+  uiText("providerPane.remove.switch", { model: name, provider: providerLabel });
+
 /** The lines of the remove dialog: what goes, where chats continue, that it cannot be undone. */
 export function removeMessageParts(plan: RemovePlan): string[] {
   return [
     plan.modelCount > 0
       ? uiText("providerPane.remove.models", { count: plan.modelCount })
       : uiText("providerPane.remove.settingsOnly"),
-    ...(plan.successor
-      ? [
-          uiText("providerPane.remove.switch", {
-            model: plan.successor.name,
-            provider: plan.successor.providerLabel
-          })
-        ]
-      : []),
+    ...(plan.successor ? [switchText(plan.successor)] : []),
     uiText("providerPane.remove.irreversible")
   ];
 }

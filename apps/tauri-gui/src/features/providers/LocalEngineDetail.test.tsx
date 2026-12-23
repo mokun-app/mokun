@@ -22,7 +22,15 @@ function open(status: Partial<LocalEngineStatus> = {}, patch: Partial<LocalLibra
           local={local}
           settings={null}
           checked={[]}
-          choices={[]}
+          choices={[
+            { provider: "mokun", providerLabel: "Mokun", model: ownModel.id },
+            {
+              provider: "example",
+              providerLabel: "Example Cloud",
+              model: "finch-1",
+              displayName: "Finch 1"
+            }
+          ]}
           live={{ provider: "mokun", model: ownModel.id }}
           onToggle={vi.fn()}
         />
@@ -55,6 +63,13 @@ describe("LocalEngineDetail", () => {
     expect((await screen.findByLabelText("Engine log")).textContent).toBe(log);
     fireEvent.click(screen.getByRole("button", { name: "Hide log" }));
     expect(screen.queryByLabelText("Engine log")).toBeNull();
+  });
+
+  it("says before deleting the model in use where chats go", async () => {
+    open();
+    fireEvent.click(await screen.findByRole("button", { name: `More for ${ownModel.name}` }));
+    fireEvent.click(await screen.findByText("Delete…"));
+    expect(await screen.findByText(/Chats switch to Finch 1 from Example Cloud\./)).toBeTruthy();
   });
 
   it("points at a model's file", async () => {
