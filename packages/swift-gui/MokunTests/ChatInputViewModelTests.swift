@@ -134,6 +134,107 @@ final class ChatInputViewModelTests: XCTestCase {
 }
 
 @MainActor
+final class ComposerDraftStateTests: XCTestCase {
+    private func file(_ label: String) -> PendingAttachment {
+        var file = PendingAttachment(sourcePath: "/tmp/\(label)", thumbnail: nil, label: label, kind: .document)
+        file.ipcId = "id-\(label)"
+        return file
+    }
+
+    private func state(on chat: String, text: String) -> ComposerDraftState {
+        let state = ComposerDraftState()
+        _ = state.show(chat)
+        state.model.inputText = text
+        return state
+    }
+
+    /// The state outlives the composer view, so a chat left while another bar showed is restored on return.
+    func testEveryChatKeepsItsDraftAndFiles() {
+        let state = state(on: "a", text: "draft of a")
+        state.pendingAttachments = [file("plan.pdf")]
+        _ = state.show("imported")
+        _ = state.show("b")
+        XCTAssertEqual(state.model.inputText, "")
+        XCTAssertTrue(state.pendingAttachments.isEmpty)
+        _ = state.show("a")
+        XCTAssertEqual(state.model.inputText, "draft of a")
+        XCTAssertEqual(state.pendingAttachments.map(\.label), ["plan.pdf"])
+        XCTAssertNil(state.show("a"), "the chat already held changes nothing")
+    }
+
+    func testAnEditBorrowsTheFieldAndGivesTheDraftBack() {
+        let state = state(on: "a", text: "half typed")
+        state.beginEdit("m1", text: "sent earlier")
+        XCTAssertEqual(state.model.inputText, "sent earlier")
+        state.endEdit()
+        XCTAssertEqual(state.model.inputText, "half typed")
+
+        state.beginEdit("m1", text: "sent earlier")
+        _ = state.show("b")
+        _ = state.show("a")
+        XCTAssertNil(state.editingMessageId)
+        XCTAssertEqual(state.model.inputText, "half typed", "the edit text never becomes a new message")
+    }
+
+    func testAFailedSendReturnsToItsOwnChat() {
+        let state = state(on: "a", text: "")
+        _ = state.show("b")
+        state.model.inputText = "draft of b"
+        state.giveBack(to: "a", text: "not sent", attachments: [file("plan.pdf")], editingMessageId: nil, error: "refused")
+        XCTAssertEqual(state.model.inputText, "draft of b")
+        XCTAssertTrue(state.pendingAttachments.isEmpty)
+        XCTAssertNil(state.model.attachError)
+        _ = state.show("a")
+        XCTAssertEqual(state.model.inputText, "not sent")
+        XCTAssertEqual(state.pendingAttachments.map(\.label), ["plan.pdf"])
+        XCTAssertEqual(state.model.attachError, "refused")
+    }
+
+    func testAFailedEditReturnsAsAnEdit() {
+        let state = state(on: "a", text: "")
+        _ = state.show("b")
+        state.giveBack(to: "a", text: "changed wording", attachments: [], editingMessageId: "m1", error: nil)
+        XCTAssertNil(state.editingMessageId)
+        _ = state.show("a")
+        XCTAssertEqual(state.editingMessageId, "m1")
+        XCTAssertEqual(state.model.inputText, "changed wording")
+    }
+
+    func testAPlainSendFailingDuringAnEditJoinsTheWaitingDraft() {
+        let state = state(on: "a", text: "")
+        state.beginEdit("m1", text: "sent earlier")
+        state.giveBack(to: "a", text: "not sent", attachments: [], editingMessageId: nil, error: nil)
+        XCTAssertEqual(state.model.inputText, "sent earlier")
+        state.endEdit()
+        XCTAssertEqual(state.model.inputText, "not sent")
+    }
+
+    func testDictationStaysWithTheChatItStartedIn() {
+        let state = state(on: "a", text: "Note:")
+        let dictation = state.beginDictation()
+        state.showDictation("buy")
+        XCTAssertEqual(state.model.inputText, "Note: buy")
+        _ = state.show("b")
+        state.model.inputText = "draft of b"
+        XCTAssertTrue(state.dictatesElsewhere)
+        state.showDictation("buy oat")
+        state.finishDictation("buy oat milk", of: dictation)
+        XCTAssertEqual(state.model.inputText, "draft of b")
+        _ = state.show("a")
+        XCTAssertEqual(state.model.inputText, "Note: buy oat milk")
+    }
+
+    func testAnotherComposersDictationIsNotWritten() {
+        let chat = state(on: "a", text: "draft of a")
+        _ = chat.beginDictation()
+        let startPage = ComposerDraftState()
+        _ = startPage.beginDictation()
+        chat.showDictation("for the start page")
+        XCTAssertEqual(chat.model.inputText, "draft of a")
+    }
+}
+
+@MainActor
 final class ChatTextEditorSizingTests: XCTestCase {
     func testResolvedHeightUsesPreferredMinimumForEmptyOrInvalidContent() {
         XCTAssertEqual(AutoSizingScrollView.resolvedHeight(contentHeight: 0), 56)

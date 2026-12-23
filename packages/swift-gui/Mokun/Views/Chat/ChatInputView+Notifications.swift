@@ -34,8 +34,8 @@ extension ChatInputView {
             surface: appState.surfaceMode, codeRuntimeFolder: codeRuntimeFolder
         ) else { return }
         // A draft already in this composer stays; the prompt follows it.
+        composer.endEdit()
         viewModel.inputText = DesignCodePrefill.merged(text, into: viewModel.inputText)
-        if viewModel.inputText == text { editingMessageId = nil }
     }
 
     /// A starter prompt chosen in onboarding becomes this composer's draft once
@@ -43,8 +43,8 @@ extension ChatInputView {
     func adoptOnboardingPrefill() {
         guard let text = appState.pendingComposerPrefill, !text.isEmpty else { return }
         appState.pendingComposerPrefill = nil
+        composer.endEdit()
         viewModel.inputText = text
-        editingMessageId = nil
         NotificationCenter.default.post(name: .mokunFocusChatComposer, object: nil)
     }
 
@@ -70,9 +70,9 @@ extension ChatInputView {
             let separator = viewModel.inputText.hasSuffix(" ") || viewModel.inputText.hasSuffix("\n") ? "" : " "
             viewModel.inputText += separator + text
         } else {
+            composer.endEdit()
             viewModel.inputText = text
         }
-        editingMessageId = nil
         appState.dismissModal()
     }
 
@@ -83,8 +83,7 @@ extension ChatInputView {
             appState.showToast(String(localized: "Stop generation before editing a message"), isError: true)
             return
         }
-        editingMessageId = messageId
-        viewModel.inputText = text
+        composer.beginEdit(messageId, text: text)
         appState.dismissModal()
     }
 }

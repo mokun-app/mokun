@@ -169,7 +169,12 @@ extension ChatInputView {
         }
     }
 
-    /// Puts a failed send back into the composer ahead of anything typed since. Expired ids
+    /// A send's error belongs to the chat it was sent from.
+    func showSendError(_ message: String, sessionId: String?) {
+        composer.giveBack(to: sessionId, text: "", attachments: [], editingMessageId: nil, error: message)
+    }
+
+    /// Puts a failed send back into its chat's composer, ahead of anything typed since. Expired ids
     /// (`attachment_missing`) are not restored — the user re-attaches them.
     func restoreFailedSend(
         text: String,
@@ -180,17 +185,14 @@ extension ChatInputView {
         missingIds: [String] = [],
         message: String?
     ) {
-        let restored = ChatInputDraftBuilder.restoredComposer(
-            savedText: text,
-            currentText: viewModel.inputText,
-            savedAttachments: ChatInputDraftBuilder.restorableAttachments(attachments, missingIds: missingIds),
-            currentAttachments: pendingAttachments
+        composer.giveBack(
+            to: sessionId,
+            text: text,
+            attachments: ChatInputDraftBuilder.restorableAttachments(attachments, missingIds: missingIds),
+            editingMessageId: editingId,
+            error: message
         )
-        viewModel.inputText = restored.text
-        pendingAttachments = restored.attachments
-        editingMessageId = editingMessageId ?? editingId
         rollbackOptimisticRow(to: savedState, sessionId: sessionId)
-        viewModel.attachError = message
     }
 
     /// Takes the optimistic user row back — only while the chat the send

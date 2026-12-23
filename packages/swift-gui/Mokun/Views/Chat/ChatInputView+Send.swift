@@ -6,13 +6,6 @@ import SwiftUI
 extension ChatInputView {
     // MARK: - Send
 
-    func inputTextWithDictationTranscript(_ transcript: String) -> String {
-        let final = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
-        let base = dictationBaseText ?? viewModel.inputText
-        guard !final.isEmpty else { return base }
-        return base.isEmpty ? final : base + (base.hasSuffix(" ") ? "" : " ") + final
-    }
-
     func stopGeneration() {
         isStoppingLocally = true
         Task {
@@ -59,12 +52,9 @@ extension ChatInputView {
                     chatRuntime: { background?.agentActions() }
                 )
             } catch {
-                let restored = ChatInputDraftBuilder.restoredComposer(
-                    savedText: saved, currentText: viewModel.inputText,
-                    savedAttachments: savedAttachments, currentAttachments: pendingAttachments
+                composer.giveBack(
+                    to: sessionId, text: saved, attachments: savedAttachments, editingMessageId: nil, error: nil
                 )
-                viewModel.inputText = restored.text
-                pendingAttachments = restored.attachments
                 appState.showToast(String(localized: "Could not start @\(call.name) — \(error.localizedDescription)"), isError: true)
             }
         }
@@ -78,9 +68,15 @@ extension ChatInputView {
         guard !isAdmittingReference, let designStore else { return }
         isAdmittingReference = true
         viewModel.attachError = nil
+        let sessionId = apiService.displayedSessionId
         Task {
             let outcome = await designStore.select.admitChatReference(page: reference.page, sessionId: reference.sessionId)
             isAdmittingReference = false
+            // Another chat has the field by now: its draft is not the message this element was for.
+            guard apiService.displayedSessionId == sessionId else {
+                if case .attached(let attachment) = outcome { _ = try? await apiService.detach(id: attachment.id) }
+                return
+            }
             switch outcome {
             case .attached(let attachment):
                 appendReference(attachment)
@@ -143,11 +139,11 @@ extension ChatInputView {
 
         if !isDirect {
             withAnimation(MokunMotion.send) {
-                viewModel.inputText = ""
+                // Sending an edit gives the field back to the draft it was borrowed from.
+                if editingId != nil { composer.endEdit() } else { viewModel.inputText = "" }
                 dismissAutocomplete()
                 dismissCommandPalette()
                 pendingAttachments = []
-                editingMessageId = nil
             }
         }
         viewModel.attachError = nil
@@ -183,10 +179,15 @@ extension ChatInputView {
                 if !result.success, let remedy = result.remedy {
                     // No model or provider: the draft stays and the place that fixes it opens, no error.
                     await MainActor.run {
-                        restoreFailedSend(
-                            text: savedText, attachments: savedAttachments, editingId: keptEditingId,
-                            savedState: savedState, sessionId: sessionId, message: nil
-                        )
+                        // A follow-up chip never took the draft, so there is none to put back.
+                        if isDirect {
+                            rollbackOptimisticRow(to: savedState, sessionId: sessionId)
+                        } else {
+                            restoreFailedSend(
+                                text: savedText, attachments: savedAttachments, editingId: keptEditingId,
+                                savedState: savedState, sessionId: sessionId, message: nil
+                            )
+                        }
                         remedy.perform(in: appState)
                     }
                 } else if !result.success {
@@ -195,7 +196,7 @@ extension ChatInputView {
                     await MainActor.run {
                         let message = result.reason ?? String(localized: "Send failed")
                         if isDirect {
-                            viewModel.attachError = message
+                            showSendError(message, sessionId: sessionId)
                             rollbackOptimisticRow(to: savedState, sessionId: sessionId)
                         } else {
                             restoreFailedSend(
@@ -210,12 +211,12 @@ extension ChatInputView {
                     if ChatSendFailure.classify(error) == .outcomeUnknown {
                         // The runtime may have admitted the message: keep the optimistic row and the cleared composer
                         // instead of offering a second send of the same text; the next state push settles it.
-                        viewModel.attachError = String(localized: "No answer from the runtime. The message may still arrive; check the chat before sending it again.")
+                        showSendError(String(localized: "No answer from the runtime. The message may still arrive; check the chat before sending it again."), sessionId: sessionId)
                         return
                     }
                     let message = String(localized: "Failed to send — \(error.localizedDescription)")
                     if isDirect {
-                        viewModel.attachError = message
+                        showSendError(message, sessionId: sessionId)
                         rollbackOptimisticRow(to: savedState, sessionId: sessionId)
                     } else {
                         restoreFailedSend(

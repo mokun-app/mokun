@@ -31,6 +31,8 @@ struct ChatView: View {
 
     @State var terminalTabStore = TerminalTabStore()
     @State var composerCommands = ComposerCommandRelay()
+    /// Held here, not in the composer: the bars that replace it must not cost a draft.
+    @State var composerDraft = ComposerDraftState()
     /// The spoken conversation of the displayed chat; the composer's Speak button starts it.
     @State var talk = TalkModeController()
     @State var voice = VoiceService.shared
@@ -451,7 +453,7 @@ struct ChatView: View {
                     ImportedChatBar(session: imported)
                 } else {
                     ComposerGitStrip()
-                    ChatInputView()
+                    ChatInputView(composer: composerDraft)
                         .environment(\.composerWindowHeight, availableHeight)
                         .environment(\.composerRoomSpace, EmptyStageSpace.name)
                         .fixedSize(horizontal: false, vertical: true)

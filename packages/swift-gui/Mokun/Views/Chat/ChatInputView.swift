@@ -21,7 +21,8 @@ struct ChatInputView: View {
     @State var voice = VoiceService.shared
     /// Talk mode of the chat this composer belongs to; absent on a start page.
     @Environment(TalkModeController.self) var talk: TalkModeController?
-    @State var viewModel = ChatInputViewModel()
+    /// Text, files and edit state; the chat column hands in the one that outlasts this view.
+    @State var composer: ComposerDraftState
     @State var queueModel = ComposerQueueViewModel()
     @State var approvalModel = ApprovalModeViewModel()
     /// Asks before a picked working folder joins the document index.
@@ -30,9 +31,7 @@ struct ChatInputView: View {
     @AppStorage(MokunDefaultsKey.showTokenCounts) var showTokenCounts: Bool = MokunDefaultsKey.Default.showTokenCounts
 
     @State var showingFilePicker = false
-    @State var pendingAttachments: [PendingAttachment] = []
     @State var composerPlaceholder: String = ""
-    @State var dictationBaseText: String?
     /// The Design tab's picked element is being admitted for the message that is about to go.
     @State var isAdmittingReference = false
 
@@ -41,7 +40,6 @@ struct ChatInputView: View {
     @State var isStoppingLocally = false
     /// The finished plan the user sent a message past; the dock hides it while the todos still match.
     @State var dismissedPlan: String?
-    @State var editingMessageId: String? = nil
     @State var permissionQueue = SerialTaskQueue()
     /// Pin / skill saves run in tap order; a refresh from the runtime never overlaps a newer one.
     @State var composerSaveQueue = SerialTaskQueue()
@@ -61,6 +59,17 @@ struct ChatInputView: View {
     @Environment(\.composerCommands) var composerCommands
     /// Set on a start page: the composer then belongs to no chat yet (`ChatInputView+Start.swift`).
     @Environment(\.composerStart) var composerStart
+
+    init(composer: ComposerDraftState? = nil) {
+        _composer = State(initialValue: composer ?? ComposerDraftState())
+    }
+
+    var viewModel: ChatInputViewModel { composer.model }
+    var pendingAttachments: [PendingAttachment] {
+        get { composer.pendingAttachments }
+        nonmutating set { composer.pendingAttachments = newValue }
+    }
+    var editingMessageId: String? { composer.editingMessageId }
 
     var isGenerating: Bool {
         if composerStart != nil { return false }
@@ -241,9 +250,10 @@ struct ChatInputView: View {
 
     var composerField: some View {
         let max = ComposerLayoutBudget.fieldMaxHeight(windowHeight: windowHeight, expanded: fieldExpanded)
+        @Bindable var model = composer.model
         return ZStack(alignment: .topTrailing) {
             ChatTextEditor(
-                text: $viewModel.inputText,
+                text: $model.inputText,
                 onSend: sendMessage,
                 onAutocompleteEvent: handleAutocompleteEvent,
                 isAutocompleteActive: viewModel.showAutocomplete,
@@ -255,7 +265,7 @@ struct ChatInputView: View {
                 workingFolder: apiService.scope?.workingFolder,
                 maxHeight: max,
                 minHeight: fieldExpanded ? max : ComposerLayoutBudget.fieldMinHeight,
-                onEscape: editingMessageId == nil ? nil : { editingMessageId = nil },
+                onEscape: editingMessageId == nil ? nil : { composer.endEdit() },
                 onFocusChange: { fieldFocused = $0 },
                 onContentHeightChange: { fieldContentHeight = $0 }
             )
@@ -317,7 +327,7 @@ struct ChatInputView: View {
             command: activeComposerCommand,
             onRemoveCommand: removeActiveComposerCommand,
             editingMessageId: editingMessageId,
-            onCancelEdit: { editingMessageId = nil }
+            onCancelEdit: { composer.endEdit() }
         )
     }
 
@@ -386,13 +396,21 @@ struct ChatInputView: View {
     }
 
     func toggleDictation() {
-        if !voice.isRecording {
-            dictationBaseText = viewModel.inputText
-        }
+        let draft = composer
+        let started = voice.isRecording ? nil : draft.beginDictation()
         voice.toggleDictation { transcript in
-            viewModel.inputText = inputTextWithDictationTranscript(transcript)
-            dictationBaseText = nil
+            if let started { draft.finishDictation(transcript, of: started) }
         }
+    }
+
+    /// Brings the field to the chat on screen; a start page's composer belongs to none.
+    func showDisplayedChat() {
+        guard composerStart == nil else { return }
+        let previous = composer.sessionId
+        guard let dropped = composer.show(apiService.displayedSessionId) else { return }
+        detachRegisteredAttachments(dropped)
+        viewModel.adoptComposerMcpPins(from: previous, to: composer.sessionId)
+        if voice.isRecording, composer.dictatesElsewhere { voice.stopDictation() }
     }
 
     func applyChatInputStateObservers<V: View>(_ view: V) -> some View {
@@ -408,6 +426,10 @@ struct ChatInputView: View {
     func applyChatInputSessionObservers<V: View>(_ view: V) -> some View {
         view
             .onAppear { registerComposerCommands(); handleComposerAppear() }
+            // A dictation never runs on without the field it writes into.
+            .onDisappear {
+                if voice.isRecording, ComposerDraftState.dictationOwner === composer { voice.stopDictation() }
+            }
             // Settings / Providers may have changed the catalog or thinking mode.
             .onChange(of: appState.presentedModal) { _, modal in
                 if modal == nil { loadThinkingMode() }
@@ -438,14 +460,11 @@ struct ChatInputView: View {
             }
             .onChange(of: voice.partialTranscript) { _, transcript in
                 guard voice.isRecording else { return }
-                viewModel.inputText = inputTextWithDictationTranscript(transcript)
+                composer.showDictation(transcript)
             }
+            // The microphone can start after its chat was left.
             .onChange(of: voice.isRecording) { _, recording in
-                if !recording {
-                    dictationBaseText = nil
-                } else if dictationBaseText == nil {
-                    dictationBaseText = viewModel.inputText
-                }
+                if recording, composer.dictatesElsewhere { voice.stopDictation() }
             }
     }
 
@@ -472,15 +491,9 @@ struct ChatInputView: View {
             // while this one keeps running) resets it.
             // Composer MCP pins are session-scoped — first live sessionId is
             // the same chat getting an identity, not a reset.
-            .onChange(of: apiService.displayedSessionId) { oldId, newId in
-                let switched = viewModel.switchAttachments(pendingAttachments, from: oldId, to: newId)
-                detachRegisteredAttachments(switched.dropped)
-                pendingAttachments = switched.shown
-                viewModel.attachError = nil
-                editingMessageId = nil
+            .onChange(of: apiService.displayedSessionId) { _, _ in
+                showDisplayedChat()
                 isStoppingLocally = false
-                viewModel.switchDraft(from: oldId, to: newId)
-                viewModel.adoptComposerMcpPins(from: oldId, to: newId)
                 applySessionPinsFromRuntime()
                 refreshComposerPlaceholder()
                 refreshComposerCommands()
@@ -499,6 +512,7 @@ struct ChatInputView: View {
     }
 
     func handleComposerAppear() {
+        showDisplayedChat()
         viewModel.applySurfaceMode(appState.surfaceMode)
         adoptComposerReferences()
         adoptCodeHandoff()
