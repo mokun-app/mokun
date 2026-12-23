@@ -1,5 +1,6 @@
 package app.mokun.companion.chat.composer
 
+import app.mokun.testing.GatewayReply
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -49,6 +50,64 @@ class ComposerDraftTest {
             model.save()
             delay(700)
             assertTrue(rig.drafts.keys.isEmpty())
+        }
+    }
+
+    /** The same draft seen again after its choices changed. */
+    private fun ChatRig.draftWith(spec: DraftSpec) = ChatLink.fixed(actions, state, connection, null, spec, link.chatKey)
+
+    private fun ChatRig.scriptChats() {
+        var made = 0
+        gateway.onAction("createSession") { GatewayReply.Ok(buildJsonObject { put("sessionId", "made-${++made}") }) }
+    }
+
+    @Test
+    fun `turning incognito on keeps the text, forgets the saved copy and creates an incognito chat`() = blocking {
+        ChatRig(sessionId = null, draft = DraftSpec()).use { rig ->
+            rig.scriptChats()
+            rig.gateway.onAction("sendMessage") { GatewayReply.Ok(buildJsonObject { put("success", true) }) }
+            val model = rig.composer()
+            model.state.setText("between us")
+            model.save()
+            assertFalse(rig.drafts.keys.isEmpty())
+            model.retarget(rig.draftWith(DraftSpec(incognito = true)))
+            eventually("the saved copy is gone") { rig.drafts.keys.isEmpty() }
+            assertEquals("between us", model.state.text())
+            model.submit()
+            eventually("sent") { rig.gateway.actionsNamed("sendMessage").isNotEmpty() }
+            assertEquals("true", rig.gateway.actionsNamed("createSession").single().params["incognito"].toString())
+        }
+    }
+
+    @Test
+    fun `a project picked on the draft is where its chat is created`() = blocking {
+        ChatRig(sessionId = null, draft = DraftSpec()).use { rig ->
+            rig.scriptChats()
+            rig.gateway.onAction("sendMessage") { GatewayReply.Ok(buildJsonObject { put("success", true) }) }
+            val model = rig.composer()
+            model.retarget(rig.draftWith(DraftSpec(project = ProjectRef("p-garden", "Garden"))))
+            model.state.setText("plan the beds")
+            model.submit()
+            eventually("sent") { rig.gateway.actionsNamed("sendMessage").isNotEmpty() }
+            assertEquals("\"p-garden\"", rig.gateway.actionsNamed("createSession").single().params["chatProjectId"].toString())
+        }
+    }
+
+    @Test
+    fun `a chat made by a failed send is not reused once the choices changed`() = blocking {
+        ChatRig(sessionId = null, draft = DraftSpec()).use { rig ->
+            rig.scriptChats()
+            var sends = 0
+            rig.gateway.onAction("sendMessage") { if (++sends <= 2) GatewayReply.Truncated() else GatewayReply.Ok(buildJsonObject { put("success", true) }) }
+            val model = rig.composer()
+            model.state.setText("again")
+            model.submit()
+            eventually("text restored") { model.state.text() == "again" && !model.state.sending.value }
+            model.retarget(rig.draftWith(DraftSpec(incognito = true)))
+            model.submit()
+            eventually("sent") { rig.gateway.actionsNamed("sendMessage").size == 3 }
+            assertEquals(2, rig.gateway.actionsNamed("createSession").size)
+            assertEquals("made-2", rig.gateway.actionsNamed("sendMessage").last().sessionId)
         }
     }
 

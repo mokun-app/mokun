@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -73,7 +74,10 @@ internal fun rememberComposerModel(chat: ChatHandle): ComposerModel {
             override fun <T : ViewModel> create(modelClass: Class<T>): T = ComposerViewModel(link, deps) as T
         }
     }
-    return viewModel<ComposerViewModel>(key = "composer-${link.hostId}-${link.chatKey}", factory = factory).model
+    val model = viewModel<ComposerViewModel>(key = "composer-${link.hostId}-${link.chatKey}", factory = factory).model
+    // The model outlives a change of the draft's choices; the key stays, so the text does too.
+    SideEffect { model.retarget(link) }
+    return model
 }
 
 /** For the transcript: open a message for editing, or put text into the field. */

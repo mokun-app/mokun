@@ -34,10 +34,10 @@ internal class ChatLink(
     val hostId: String,
     /** The chat's id on the computer; null on a draft whose first send has not created it yet. */
     val sessionId: String?,
-    val draft: DraftSpec?,
-    val projectId: String,
-    val projectName: String?,
-    val workspaceRoot: String?,
+    draft: DraftSpec?,
+    projectId: String,
+    projectName: String?,
+    workspaceRoot: String?,
     val isCode: Boolean,
     val actions: CompanionActions,
     val state: StateFlow<CompanionState>,
@@ -48,9 +48,29 @@ internal class ChatLink(
     /** Reads the computer's state anew and gives it back: what an answer changed, without waiting for the stream. */
     val refresh: suspend () -> CompanionState = { state.value },
 ) {
+    /** A draft's choices (incognito, project) change while it stays on screen; [retarget] takes them over. */
+    var draft: DraftSpec? = draft
+        private set
+    var projectId: String = projectId
+        private set
+    var projectName: String? = projectName
+        private set
+    var workspaceRoot: String? = workspaceRoot
+        private set
+
     val isConnected: Boolean get() = connection.value is ConnectionState.Connected
 
     val calls: HostCalls = HostCalls(actions)
+
+    /** Takes the choices of [next], a later look at the same draft; false when nothing changed or this is no draft. */
+    fun retarget(next: ChatLink): Boolean {
+        if (draft == null || next.draft == null || next.draft == draft) return false
+        draft = next.draft
+        projectId = next.projectId
+        projectName = next.projectName
+        workspaceRoot = next.workspaceRoot
+        return true
+    }
 
     /** The runtime's run state while it belongs to this chat: it follows whichever chat the computer has open. */
     fun runState(state: CompanionState): CompanionState? = state.takeIf { sessionId != null && it.sessionId == sessionId }

@@ -45,7 +45,8 @@ private const val HEADER_SOLID = 0.72f
 internal fun ChatColumn(state: ShellState, showsMenuButton: Boolean) {
     val target by state.vm.target.collectAsState()
     val pending by state.vm.pendingLeave.collectAsState()
-    val chat = remember(target.viewId, state.host) { ChatHandle(state.host, target) }
+    // A draft's choices change under one viewId, so its handle follows the whole target.
+    val chat = remember((target as? ChatTarget.Draft) ?: target.viewId, state.host) { ChatHandle(state.host, target) }
     val dialogs = remember { ChatDialogState() }
     state.shell.showRename = { dialogs.rename = true }
     state.shell.showInfoRequest = { dialogs.info = true }

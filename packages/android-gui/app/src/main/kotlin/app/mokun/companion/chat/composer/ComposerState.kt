@@ -38,6 +38,9 @@ internal class ComposerState {
     /** The chat a draft's first send created. */
     val createdSessionId = MutableStateFlow<String?>(null)
 
+    /** The draft choices [createdSessionId] was made with. */
+    var createdFor: DraftSpec? = null
+
     /** The model and the approval mode picked for a draft; its first send sets them on the chat it creates. */
     val draftModel = MutableStateFlow<ModelRow?>(null)
     val draftMode = MutableStateFlow<ApprovalMode?>(null)

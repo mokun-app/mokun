@@ -88,10 +88,20 @@ internal class SendFlow(
 
     /** The draft's chat on the computer, with what was picked for it; one made by an earlier try is used again. */
     private suspend fun makeChat(draft: DraftSpec): MadeChat {
+        dropChatMadeFor(draft)
         val sessionId = state.createdSessionId.value ?: link.calls.createSession(draft) ?: return MadeChat.Refused(ComposerNotice.DraftNotCreated)
         state.createdSessionId.value = sessionId
+        state.createdFor = draft
         link.display(sessionId)
         return applyDraftChoices(sessionId)?.let(MadeChat::Refused) ?: MadeChat.Ready(sessionId)
+    }
+
+    /** A chat an earlier try made with other choices than [draft] is not this draft's chat, nor are the uploads into it. */
+    fun dropChatMadeFor(draft: DraftSpec) {
+        if (state.createdFor == null || state.createdFor == draft) return
+        state.createdFor = null
+        state.createdSessionId.value = null
+        attachments.forgetUploads(state.files.value.mapNotNull { it.uploadedId })
     }
 
     /** Makes the draft's chat before any message, for talk mode; null (with a notice) when that did not work. */
