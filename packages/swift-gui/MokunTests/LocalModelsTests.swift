@@ -36,13 +36,15 @@ enum LocalModelFixtures {
         """
     }
 
-    static func library(models: [String] = [], freeBytes: Int = 212_000_000_000, totalMiB: Int = 65_536, otherApps: String = "[]", path: String = "/Users/alice/.mokun/local-models", chosen: Bool = false) throws -> LocalLibrary {
+    static func library(models: [String] = [], freeBytes: Int = 212_000_000_000, totalMiB: Int = 65_536, otherApps: String = "[]", path: String = "/Users/alice/.mokun/local-models", chosen: Bool = false, faster: String? = nil) throws -> LocalLibrary {
         try decode("""
         {"available":true,"computer":{"name":"Example Chip","totalMiB":\(totalMiB),"budgetMiB":53000},
          "folder":{"path":"\(path)","chosen":\(chosen),"connected":true,"freeBytes":\(freeBytes),"usedBytes":0},
-         "otherApps":\(otherApps),"models":[\(models.joined(separator: ","))]}
+         "otherApps":\(otherApps),"models":[\(models.joined(separator: ","))]\(faster.map { #","faster":\#($0)"# } ?? "")}
         """)
     }
+
+    static let faster = #"{"engines":[{"id":"splash","name":"Splash","url":"https://example.com/splash"}],"models":["Heron 35B","Wren 9B"]}"#
 
     static func result(_ repo: String, name: String, fit: String?, images: Bool = false, gated: Bool = false) throws -> LocalSearchResult {
         try decode("""

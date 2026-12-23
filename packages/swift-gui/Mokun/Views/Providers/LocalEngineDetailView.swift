@@ -37,6 +37,7 @@ struct LocalEngineDetailView: View {
                     if local.isLoading { MokunSettingsSkeleton() }
                 } else {
                     modelsSection
+                    if let hint = local.library?.faster { FasterEngineNotice(hint: hint, vm: vm, local: local) }
                     LocalModelsFolderSection(vm: vm, local: local)
                     LocalEngineExpertSettings(vm: vm, local: local)
                 }
@@ -147,6 +148,39 @@ struct LocalEngineStateLine: Equatable {
                 localized: "Loaded · using \(LocalModelText.memory(used)) of \(LocalModelText.memory(total)) memory",
                 comment: "A local model is in memory; both arguments are sizes"
             ))
+        }
+    }
+}
+
+// MARK: - Faster engine
+
+/// Another maker's engine that is quicker with models that are already here.
+private struct FasterEngineNotice: View {
+    let hint: FasterEngineHint
+    let vm: ProvidersViewModel
+    let local: LocalModelsViewModel
+
+    @Environment(MokunAPIService.self) private var apiService
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        if let engine = hint.engines.first, let models = hint.models {
+            MokunNoticeCard(tone: .info, title: String(localized: "A faster engine for some of your models"), systemImage: "bolt.fill") {
+                MokunNoticeText(String(
+                    localized: "\(engine.name) often answers faster with \(models.formatted(.list(type: .and))). It is an app of its own. Once it runs, it shows up under Providers.",
+                    comment: "The first argument is the name of an app, the second one or more names of models"
+                ))
+            } trailing: {
+                Button("About \(engine.name)") { openURL(engine.url) }.buttonStyle(MokunSecondaryButtonStyle(size: .compact))
+                MokunToolbarButton(systemImage: "xmark", help: "Not now") { hide() }
+            }
+        }
+    }
+
+    private func hide() {
+        Task {
+            await vm.hideFasterEngines(hint, apiService: apiService)
+            local.load(apiService)
         }
     }
 }

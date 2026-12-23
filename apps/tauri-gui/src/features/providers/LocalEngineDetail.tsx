@@ -39,6 +39,7 @@ import { DownloadProgress, FitLabel, StateDot } from "../local-models/LocalModel
 import { LocalModelSetupPage } from "../local-models/LocalModelSetupPage.js";
 import type { LocalModels } from "../local-models/use-local-models.js";
 import { SettingsToggleRow } from "../settings/settings-controls.js";
+import { FasterEngineNotice } from "./FasterEngineNotice.js";
 import { InUseOffPopover } from "./InUseOffPopover.js";
 import { LocalEngineExpertSettings } from "./LocalEngineExpertSettings.js";
 import { ProviderTitle } from "./ProviderDetailHeader.js";
@@ -353,6 +354,7 @@ export function LocalEngineDetail(props: LocalEngineDetailProps): JSX.Element {
       {library ? (
         <>
           <ModelsSection {...props} onFind={() => setFinds(true)} onCustomize={setCustomizing} />
+          <FasterEngineNotice mode={mode} local={local} />
           <FolderSection mode={mode} local={local} settings={props.settings} />
           <LocalEngineExpertSettings mode={mode} local={local} />
         </>

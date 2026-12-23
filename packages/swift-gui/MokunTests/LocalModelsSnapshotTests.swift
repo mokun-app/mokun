@@ -133,7 +133,7 @@ final class LocalModelsSnapshotTests: XCTestCase {
     }
 
     func testProviderPage() async throws {
-        let size = CGSize(width: 600, height: 640)
+        let size = CGSize(width: 600, height: 760)
         let apps = #"[{"source":"lmstudio","models":4}]"#
         let models = [
             Fixtures.model("acme/Heron:Q6_K", name: "Heron 35B"),
@@ -141,7 +141,7 @@ final class LocalModelsSnapshotTests: XCTestCase {
             Fixtures.model("other/Whale:Q8_K", name: "Whale 120B", source: "lmstudio", fit: "tooLarge", bits: 8, bytes: 118_000_000_000)
         ]
         let status = try Fixtures.status(phase: "ready", downloads: [Fixtures.download(extra: #","secondsLeft":1130"#)], extra: #","model":"acme/Heron:Q6_K","usedMiB":38912"#)
-        let full = try await local(status, try Fixtures.library(models: models, otherApps: apps, path: "/Volumes/Archive/Models", chosen: true))
+        let full = try await local(status, try Fixtures.library(models: models, otherApps: apps, path: "/Volumes/Archive/Models", chosen: true, faster: Fixtures.faster))
         try await render("provider-models", size: size) { LocalEngineDetailView(vm: ProvidersViewModel(), local: full, isLive: true) }
         let empty = try await local(try Fixtures.status(suggestions: Fixtures.ready), try Fixtures.library(otherApps: apps))
         try await render("provider-empty", size: size) { LocalEngineDetailView(vm: ProvidersViewModel(), local: empty, isLive: false) }

@@ -63,6 +63,8 @@ export interface LocalModels {
     choices: LocalModelChoices,
     fetch: { repo: string; version: string } | null
   ) => Promise<boolean>;
+  /** Takes these engines out of the hint for good. */
+  hideEngines: (ids: readonly string[]) => void;
   chooseEngineFile: () => void;
   useOwnEngine: () => void;
 }
@@ -143,12 +145,13 @@ export function useLocalModels(input: LocalModelsInput): LocalModels {
       setBusyId(null);
     }
   };
-  const change = (change: LocalEngineChoices): Promise<boolean> =>
+  const changeFrom = (next: (saved: LocalEngineChoices) => LocalEngineChoices): Promise<boolean> =>
     act(ENGINE, async () => {
-      await changeLocalEngine(input.ports, change);
+      await changeLocalEngine(input.ports, next);
       input.onSettingsChanged();
       await load();
     });
+  const change = (choices: LocalEngineChoices): Promise<boolean> => changeFrom(() => choices);
   const pick = (
     ask: () => Promise<string | null>,
     choice: (path: string) => LocalEngineChoices
@@ -195,6 +198,8 @@ export function useLocalModels(input: LocalModelsInput): LocalModels {
         input.onSettingsChanged();
         await load();
       }),
+    hideEngines: (ids) =>
+      void changeFrom(({ hiddenEngines = [] }) => ({ hiddenEngines: [...hiddenEngines, ...ids] })),
     chooseFolder: () => pick(actions.pickFolder, (modelsDir) => ({ modelsDir })),
     chooseEngineFile: () => pick(actions.pickEngineFile, (engineFile) => ({ engineFile })),
     useOwnEngine: () => void change({ engineFile: undefined }),

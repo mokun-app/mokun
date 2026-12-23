@@ -41,6 +41,8 @@ export interface LocalModelActions {
   pickFolder: () => Promise<string | null>;
   /** The same for a `llama-server` of the user's own. */
   pickEngineFile: () => Promise<string | null>;
+  /** Opens a page in the browser. */
+  openPage: (url: string) => Promise<void>;
 }
 
 export type LocalModelsRefusalCode = LocalLibraryErrorCode | "unavailable";
@@ -76,6 +78,8 @@ export interface LocalEngineChoices {
   /** A `llama-server` of the user's own instead of the bundled one. */
   engineFile?: string | undefined;
   useOtherAppsModels?: boolean;
+  /** Faster engines the user does not want to hear about again. */
+  hiddenEngines?: string[];
 }
 
 export function usesOtherAppsModels(settings: SettingsRecord | null): boolean {
@@ -93,18 +97,16 @@ export type LocalModelPorts = Pick<
   "settings" | "syncToRuntime" | "chooseModel"
 >;
 
-/** Changes the named choices; the others in the record stay as they are. */
+/** Changes the named choices, given the saved ones; the others in the record stay as they are. */
 export async function changeLocalEngine(
   ports: LocalModelPorts,
-  change: LocalEngineChoices
+  change: (saved: LocalEngineChoices) => LocalEngineChoices
 ): Promise<void> {
   const record = await ports.settings.load();
   // Without the stored record a save would write a nearly empty one over it.
   if (!record) throw new Error(uiText("app.errors.noResponse"));
-  await ports.settings.save({
-    ...record,
-    localEngine: { ...asRecord(record.localEngine), ...change }
-  });
+  const saved: LocalEngineChoices = asRecord(record.localEngine) ?? {};
+  await ports.settings.save({ ...record, localEngine: { ...saved, ...change(saved) } });
   await ports.syncToRuntime();
 }
 

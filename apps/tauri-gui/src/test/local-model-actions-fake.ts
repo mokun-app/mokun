@@ -18,6 +18,7 @@ export function fakeLocalModelActions(patch: Partial<LocalModelActions> = {}): L
     customize: vi.fn(async () => undefined),
     pickFolder: vi.fn(async () => null),
     pickEngineFile: vi.fn(async () => null),
+    openPage: vi.fn(async () => undefined),
     ...patch
   };
 }

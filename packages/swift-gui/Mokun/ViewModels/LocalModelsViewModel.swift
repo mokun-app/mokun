@@ -108,6 +108,11 @@ extension ProvidersViewModel {
         await changeLocalEngine(apiService) { $0.engineFile = url?.path }
     }
 
+    /// Takes these engines out of the hint for good.
+    func hideFasterEngines(_ hint: FasterEngineHint, apiService: MokunAPIService) async {
+        await changeLocalEngine(apiService) { $0.hiddenEngines = ($0.hiddenEngines ?? []) + hint.engines.map(\.id) }
+    }
+
     /// The runtime saved these choices itself; the settings on screen follow, so a later save keeps them.
     func noteCustomized(_ id: String, _ choices: LocalModelChoices) {
         var engine = settings?.localEngine ?? LocalEngineChoices()

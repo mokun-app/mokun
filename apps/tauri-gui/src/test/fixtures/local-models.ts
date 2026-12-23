@@ -1,6 +1,7 @@
 /** Invented local models: one library, the suggestion for it and what a search finds. */
 
 import type {
+  FasterEngineHint,
   LocalDownloadRow,
   LocalEngineStatus,
   LocalLibraryView,
@@ -200,3 +201,12 @@ export function setupOf(choices: LocalModelChoices = {}, downloadBytes?: number)
     ...(refused ? { refusedOption: refused } : {})
   };
 }
+
+/** What a computer with a new NVIDIA card is told. */
+export const fasterEngines: FasterEngineHint = {
+  card: "NVIDIA GeForce RTX 5080",
+  engines: [
+    { id: "basalt", name: "Basalt", url: "https://example.com/basalt" },
+    { id: "ninfer", name: "NInfer", url: "https://example.com/ninfer" }
+  ]
+};

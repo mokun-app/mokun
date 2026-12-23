@@ -4704,6 +4704,47 @@
         }
       }
     },
+    "%@ often answers faster with %@. It is an app of its own. Once it runs, it shows up under Providers." : {
+      "comment" : "The first argument is the name of an app, the second one or more names of models",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ often answers faster with %2$@. It is an app of its own. Once it runs, it shows up under Providers."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ antwortet mit %2$@ oft schneller. Es ist eine eigene App. Sobald sie läuft, erscheint sie unter Anbieter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ suele responder más rápido con %2$@. Es una app independiente. Cuando esté en marcha, aparecerá en Proveedores."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ répond souvent plus vite avec %2$@. C’est une app à part. Une fois lancée, elle apparaît dans Fournisseurs."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ では %1$@ のほうが速く応答することがよくあります。独立したアプリです。起動するとプロバイダに表示されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 %2$@ 时，%1$@ 通常响应更快。它是一个独立的 App。运行后会显示在提供商中。"
+          }
+        }
+      }
+    },
     "%@ output" : {
       "comment" : "Model limit: max output tokens",
       "localizations" : {
@@ -16783,6 +16824,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "基于来源或你自己的内容生成的精心设计的报告页面"
+          }
+        }
+      }
+    },
+    "A faster engine for some of your models" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine schnellere Engine für einige deiner Modelle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un motor más rápido para algunos de tus modelos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un moteur plus rapide pour certains de vos modèles"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一部のモデル向けのより高速なエンジン"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适合你部分模型的更快引擎"
           }
         }
       }

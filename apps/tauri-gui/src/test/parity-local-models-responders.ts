@@ -17,6 +17,7 @@ import type { FakeTransport } from "./fake-runtime.js";
 import {
   emptyLibrary,
   engineOff,
+  fasterEngines,
   otherAppsModel,
   ownModel,
   repository,
@@ -51,7 +52,7 @@ function keepSettings(
   let settings = first;
   transport.respondOk("getSettings", () => structuredClone(settings));
   transport.respondOk("updateSettings", (next) => {
-    if (isRecord(next)) settings = { ...settings, ...next };
+    if (isRecord(next) && isRecord(next.settings)) settings = { ...settings, ...next.settings };
     return { success: true };
   });
   return () => settings;
@@ -65,6 +66,11 @@ function firstSettings(mode: string | null): Record<string, unknown> {
     enabledModels: [{ provider: MOKUN.provider, model: ownModel.id }],
     localEngine: { useOtherAppsModels: true }
   };
+}
+
+function isPutAway(settings: Record<string, unknown>): boolean {
+  const { localEngine } = settings;
+  return isRecord(localEngine) && Array.isArray(localEngine.hiddenEngines);
 }
 
 function idOf(params: unknown): string {
@@ -109,7 +115,11 @@ export function registerLocalModelResponders(
     const { models } = library;
     return {
       success: true,
-      library: { ...library, models: shared ? [...models, otherAppsModel] : models }
+      library: {
+        ...library,
+        models: shared ? [...models, otherAppsModel] : models,
+        ...(isPutAway(settings()) ? {} : { faster: fasterEngines })
+      }
     };
   });
   transport.respondOk("suggestLocalModel", () => ({ success: true }));

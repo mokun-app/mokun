@@ -9,7 +9,11 @@ import {
   type LocalModelActions,
   type LocalModelsRefusalCode
 } from "../features/local-models/local-model-actions.js";
-import { pickDirectory, pickFile } from "../infrastructure/tauri/desktop-bridge.js";
+import {
+  openExternalUrl,
+  pickDirectory,
+  pickFile
+} from "../infrastructure/tauri/desktop-bridge.js";
 import { uiText } from "../i18n/ui-text.js";
 
 const DOWNLOAD_METHODS = {
@@ -66,6 +70,7 @@ export function localModelActionsFor(chatStore: RuntimePort): LocalModelActions 
         })
       ).setup,
     customize: async (id, choices) => void (await call("customizeLocalModel", { id, choices })),
+    openPage: openExternalUrl,
     pickEngineFile: async () => {
       const picked = await pickFile({
         title: uiText("localModels.engineFile.pick"),

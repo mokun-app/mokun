@@ -199,6 +199,13 @@ const en = {
     fetches: "Downloads {{size}}. Then you find it in the chat menu.",
     doubt: "More than {{device}} can hold. Loading may fail."
   },
+  faster: {
+    title: "A faster engine for your graphics card",
+    detail:
+      "Made for cards like the {{card}} and often faster. It runs fewer models and needs its own model files. Once it runs, it shows up under Providers.",
+    about: "About {{engine}}",
+    notNow: "Not now"
+  },
   engineFile: {
     title: "Engine",
     bundled: "The one that comes with Mokun",
@@ -413,6 +420,13 @@ export const localModels: SectionCatalogs<typeof en> = {
       fetches: "Lädt {{size}} herunter. Danach findest du es im Chat-Menü.",
       doubt: "Mehr, als auf {{device}} Platz hat. Das Laden kann fehlschlagen."
     },
+    faster: {
+      title: "Eine schnellere Engine für deine Grafikkarte",
+      detail:
+        "Für Karten wie {{card}} gemacht und oft schneller. Sie kann weniger Modelle und braucht eigene Modelldateien. Sobald sie läuft, erscheint sie unter Anbieter.",
+      about: "Info zu {{engine}}",
+      notNow: "Nicht jetzt"
+    },
     engineFile: {
       title: "Engine",
       bundled: "Die mitgelieferte von Mokun",
@@ -622,6 +636,13 @@ export const localModels: SectionCatalogs<typeof en> = {
       nextMessage: "Se aplica a partir de tu próximo mensaje.",
       fetches: "Descarga {{size}}. Después lo encontrarás en el menú del chat.",
       doubt: "Más de lo que cabe en {{device}}. La carga puede fallar."
+    },
+    faster: {
+      title: "Un motor más rápido para tu tarjeta gráfica",
+      detail:
+        "Hecho para tarjetas como {{card}} y a menudo más rápido. Admite menos modelos y necesita sus propios archivos de modelo. Cuando esté en marcha, aparecerá en Proveedores.",
+      about: "Acerca de {{engine}}",
+      notNow: "Ahora no"
     },
     engineFile: {
       title: "Motor",
@@ -835,6 +856,13 @@ export const localModels: SectionCatalogs<typeof en> = {
       fetches: "Télécharge {{size}}. Vous le trouverez ensuite dans le menu du chat.",
       doubt: "Plus que {{device}} ne peut contenir. Le chargement peut échouer."
     },
+    faster: {
+      title: "Un moteur plus rapide pour votre carte graphique",
+      detail:
+        "Conçu pour les cartes comme {{card}} et souvent plus rapide. Il prend en charge moins de modèles et a besoin de ses propres fichiers. Une fois lancé, il apparaît dans Fournisseurs.",
+      about: "À propos de {{engine}}",
+      notNow: "Plus tard"
+    },
     engineFile: {
       title: "Moteur",
       bundled: "Celui fourni avec Mokun",
@@ -1042,6 +1070,13 @@ export const localModels: SectionCatalogs<typeof en> = {
       fetches: "{{size}} をダウンロードします。完了後はチャットメニューに表示されます。",
       doubt: "{{device}}の容量を超えています。読み込みに失敗することがあります。"
     },
+    faster: {
+      title: "このグラフィックカード向けのより高速なエンジン",
+      detail:
+        "{{card}} のようなカード向けに作られ、多くの場合より高速です。使えるモデルは少なく、専用のモデルファイルが必要です。起動するとプロバイダに表示されます。",
+      about: "{{engine}} について",
+      notNow: "後で"
+    },
     engineFile: {
       title: "エンジン",
       bundled: "Mokun に付属のもの",
@@ -1241,6 +1276,13 @@ export const localModels: SectionCatalogs<typeof en> = {
       nextMessage: "从下一条消息起生效。",
       fetches: "将下载 {{size}}。完成后可在聊天菜单中找到。",
       doubt: "超出{{device}}的容量，加载可能失败。"
+    },
+    faster: {
+      title: "更适合你显卡的更快引擎",
+      detail:
+        "专为 {{card}} 这类显卡打造，通常更快。它支持的模型较少，并且需要专用的模型文件。运行后会显示在提供商中。",
+      about: "关于 {{engine}}",
+      notNow: "以后再说"
     },
     engineFile: {
       title: "引擎",

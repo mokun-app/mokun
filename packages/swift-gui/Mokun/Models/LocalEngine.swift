@@ -119,6 +119,8 @@ struct LocalEngineChoices: Codable, Hashable {
     var useOtherAppsModels: Bool?
     /// A `llama-server` of the user's own instead of the bundled one.
     var engineFile: String?
+    /// Faster engines the user does not want to hear about again.
+    var hiddenEngines: [String]?
     /// Per model id.
     var models: [String: LocalModelChoices]?
 }
@@ -243,6 +245,21 @@ struct LocalLibrary: Codable, Hashable {
     let folder: Folder
     let otherApps: [OtherApp]
     let models: [LocalModel]
+    /// nil when there is none, or the user put it away.
+    let faster: FasterEngineHint?
+}
+
+/// Engines of other makers that are quicker with some of the installed models.
+struct FasterEngineHint: Codable, Hashable {
+    struct Engine: Codable, Hashable, Identifiable {
+        let id: String
+        let name: String
+        let url: URL
+    }
+
+    let engines: [Engine]
+    /// Names of the installed models they run from the same file.
+    let models: [String]?
 }
 
 /// One repository in the results of a search.
