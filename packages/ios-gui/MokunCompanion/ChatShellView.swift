@@ -72,8 +72,10 @@ struct ChatShellView: View {
             if id != nil { shell.sheet = nil }
         }
         .onChange(of: api.pendingShare) { _, share in
-            // Shared content arrives in a fresh draft.
-            if share != nil { shell.show(.draft(DraftChat())) }
+            // Shared content arrives in a fresh draft; an incognito chat still asks before it is left.
+            guard share != nil else { return }
+            shell.sheet = nil
+            go(.draft(DraftChat()))
         }
         .onChange(of: api.sessions) { old, new in
             if case .chat(let open) = shell.target, ChatShellPolicy.chatLeftList(id: open.id, old: old, new: new) {
