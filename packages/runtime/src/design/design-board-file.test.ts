@@ -1,11 +1,11 @@
-import { mkdirSync, utimesSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { listChatFiles } from "../chat/chat-files.js";
+import { listChatFiles, resolveChatFileAcrossRoots } from "../chat/chat-files.js";
 import { listProjectArtifactPreviews } from "../chat/chat-artifact-previews.js";
 import { chatSessionRoot } from "../chat/chat-session-layout.js";
 import type { IpcServerDeps } from "../ipc/ipc-server-deps.js";
@@ -205,5 +205,40 @@ describe("getDesignBoard", () => {
     const deps = { resolveChatProjectRoots: () => [] } as unknown as IpcServerDeps;
     const answer = await handleChatFilesAction({ deps }, "getDesignBoard", { sessionId: SESSION });
     expect(resultOf(answer)).toMatchObject({ success: false });
+  });
+});
+
+describe("an unreadable board", () => {
+  it("is read back from the page itself, never replaced by a fresh layout", async () => {
+    const root = makeTempDirSync("mokun-design-board-");
+    writePage(root, "artifacts/landing/a.html", "A");
+    const first = await openBoard(root);
+    const arranged = structuredClone(first.spec) as Board["spec"];
+    arranged.elements!.push({
+      id: "mine",
+      kind: "sticky",
+      box: { x: 900, y: 900, width: 200, height: 200 },
+      content: "keep me",
+      color: "#fef3bd",
+      fontSize: 16
+    });
+    await handleCanvasAction(canvas(root), "saveWhiteboard", {
+      sessionId: SESSION,
+      path: first.path,
+      spec: arranged,
+      baseRevision: first.revision
+    });
+    const file = resolveChatFileAcrossRoots([root], SESSION, DESIGN_BOARD_REF).abs;
+    const sidecar = path.join(path.dirname(file), ".mokun", "specs", "board.html.whiteboard.json");
+    writeFileSync(sidecar, "{ not json");
+
+    const reopened = await openBoard(root);
+    expect(reopened.created).toBe(false);
+    expect(reopened.spec.elements!.map((element) => element.id)).toContain("mine");
+
+    writeFileSync(sidecar, "{ not json");
+    writeFileSync(file, "<html>cut off");
+    await expect(openBoard(root)).rejects.toThrow("left untouched");
+    expect(readFileSync(file, "utf8")).toBe("<html>cut off");
   });
 });

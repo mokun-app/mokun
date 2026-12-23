@@ -14,6 +14,8 @@
  * second format in the whiteboard spec.
  */
 
+import { readFile } from "node:fs/promises";
+
 import type { ArtifactPreviewUnit } from "../chat/chat-artifact-previews.js";
 import { chatFileToolPath, resolveChatFileAcrossRoots } from "../chat/chat-files.js";
 import { chatSessionRoot } from "../chat/chat-session-layout.js";
@@ -24,6 +26,7 @@ import {
   setArtifactBoardHidden,
   WhiteboardRevisionConflict
 } from "../tools/definitions/handlers/artifact-save.js";
+import { readWhiteboardDocument } from "../tools/whiteboard-document.js";
 import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
 import { emptyDesignBoard, reconcileDesignBoard } from "./design-board.js";
 import { readDesignFlows } from "./design-board-links.js";
@@ -92,6 +95,24 @@ export async function showHiddenDesignPages(
   return shown;
 }
 
+/**
+ * The board inside the HTML when its spec file cannot be read, or null when
+ * there is no board file at all. A file that is there and holds no readable
+ * board is an error: laying out a fresh board would overwrite it.
+ */
+async function recoverBoard(abs: string): Promise<WhiteboardSpec | null> {
+  let html: string;
+  try {
+    html = await readFile(abs, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
+  const embedded = readWhiteboardDocument(html);
+  if (!embedded) throw new Error("The design board file could not be read; it was left untouched.");
+  return embedded.spec;
+}
+
 /** A save that lost a race with another writer is redone on what that writer saved. */
 const SAVE_ATTEMPTS = 2;
 
@@ -111,18 +132,20 @@ export async function openDesignBoard(input: {
   const flows = await readDesignFlows(input.units);
   for (let attempt = 1; ; attempt += 1) {
     const loaded = await loadWhiteboardSpec(file.abs);
+    const recovered = loaded ? null : await recoverBoard(file.abs);
     const hidden = hiddenBoardPages(input.units);
     const result = reconcileDesignBoard(
-      loaded?.spec ?? emptyDesignBoard(input.title),
+      loaded?.spec ?? recovered ?? emptyDesignBoard(input.title),
       input.units,
       hidden,
       flows
     );
+    const existed = Boolean(loaded ?? recovered);
     const opened = {
       hidden: [...hidden],
       path: DESIGN_BOARD_REF,
       absolutePath: file.abs,
-      created: !loaded,
+      created: !existed,
       added: result.added,
       missing: result.missing,
       omitted: result.omitted
@@ -132,7 +155,7 @@ export async function openDesignBoard(input: {
     }
     try {
       const saved = await saveWhiteboardContent(saveRoot, file.abs, rel, result.spec, {
-        mode: loaded ? "updated" : "created",
+        mode: existed ? "updated" : "created",
         title: input.title,
         baseRevision: loaded?.revision ?? null
       });
