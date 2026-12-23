@@ -25,7 +25,11 @@ import {
 } from "./permission-batch-ask.js";
 import { withholdDeniedListing } from "./permission-result-filter.js";
 import { hopRefusal } from "../permissions/redirect-admission.js";
-import { runWithHopAdmission, type HopAdmission } from "../tools/tool-call-context.js";
+import {
+  runWithHopAdmission,
+  toolCallAborted,
+  type HopAdmission
+} from "../tools/tool-call-context.js";
 import {
   approvedPrivateNavigationHostsOf,
   withPrivateNavigationApproval
@@ -119,7 +123,7 @@ function runPastThePlane(
 
 export function createPermissionMiddleware(
   engine: PermissionPolicyEngine,
-  controller: PermissionController,
+  host: PermissionController,
   toolRiskMap: Record<string, RiskTier> = {},
   onDecision?: (event: {
     toolCall: ProviderToolCall;
@@ -179,6 +183,7 @@ export function createPermissionMiddleware(
   sharedSessionGrants?: SessionShellGrants
 ): ToolMiddleware {
   const sessionGrants = sharedSessionGrants ?? createSessionShellGrants();
+  const controller = unlessStopped(host);
   const deps: AssessmentDeps = {
     engine,
     toolRiskMap,
@@ -259,10 +264,24 @@ function admittedRunner(
   next: ToolRunner
 ): ToolRunner {
   const admitHop = redirectAdmission(engine, toolCall, risk, workspaceRoot, evaluation);
-  return (call) =>
-    runWithHopAdmission(admitHop, async () =>
+  return (call) => {
+    // The stop may have fallen while the call was judged or its question was open.
+    if (toolCallAborted()) return Promise.resolve(formatPermissionRejection("cancelled"));
+    return runWithHopAdmission(admitHop, async () =>
       withholdDeniedListing(engine, toolCall, workspaceRoot, await next(call))
     );
+  };
+}
+
+/** A stopped call parks no question: the stop has already drained the ones that were open. */
+function unlessStopped(controller: PermissionController): PermissionController {
+  return {
+    ...(controller.parksBatches ? { parksBatches: true as const } : {}),
+    ask: (...question) =>
+      toolCallAborted()
+        ? Promise.resolve({ allowed: false as const, code: "cancelled" as const })
+        : controller.ask(...question)
+  };
 }
 
 /**
