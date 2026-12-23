@@ -16,7 +16,7 @@ import {
   withConfiguredRoots,
   type McpClientHandlers
 } from "./mcp-capabilities.js";
-import { callMcpTool, callMcpToolResult } from "./mcp-client-call.js";
+import { callMcpTool, callMcpToolResult, McpDialGate } from "./mcp-client-call.js";
 import { requestOptions } from "./mcp-client-request.js";
 import { launchNamedFolders } from "./launch-path.js";
 import { resolveStdioMcpChildSpawn } from "./mcp-child-env.js";
@@ -85,6 +85,7 @@ export interface McpServerConfig {
 export class StdioMcpClient {
   private client: Client | null = null;
   private transport: StdioClientTransport | null = null;
+  private readonly dialGate = new McpDialGate();
 
   constructor(readonly config: McpServerConfig) {}
 
@@ -101,19 +102,19 @@ export class StdioMcpClient {
   }
 
   /**
-   * Connect to the MCP server. A failed connect leaves the client closed
-   * (`sdkClient` null), so the next connect dials again.
+   * Connect to the MCP server; concurrent callers share one attempt. A failed
+   * connect leaves the client closed (`sdkClient` null), so the next connect
+   * dials again.
    */
-  async connect(signal?: AbortSignal): Promise<void> {
-    try {
-      await this.dial(signal);
-    } catch (error) {
-      await this.disconnect();
-      throw error;
-    }
+  connect(signal?: AbortSignal): Promise<void> {
+    if (this.sdkClient) return Promise.resolve();
+    return this.dialGate.run(
+      (assertWanted) => this.dial(assertWanted, signal),
+      () => this.close()
+    );
   }
 
-  private async dial(signal?: AbortSignal): Promise<void> {
+  private async dial(assertWanted: () => void, signal?: AbortSignal): Promise<void> {
     if (!this.config.command.trim()) {
       throw new Error(`MCP client ${this.config.id} spawn plan missing executable`);
     }
@@ -137,6 +138,7 @@ export class StdioMcpClient {
     });
     const eraKey = stdioEraKey(spawn);
     const prior = stdioEraPrior(eraKey);
+    assertWanted();
     try {
       // `prior` decides the era: legacy runs `initialize` without a sibling
       // probe process, modern adopts the remembered discover result.
@@ -147,7 +149,9 @@ export class StdioMcpClient {
       if (prior.kind === "modern") forgetStdioEra(eraKey);
       if (prior.kind !== "legacy" || !refusesLegacyHandshake(error)) throw error;
       // A 2026-only server: probe with server/discover on a fresh process.
-      await this.disconnect();
+      assertWanted();
+      await this.close();
+      assertWanted();
       await this.open(spawn, { mode: "auto" }, (client, transport, ms) =>
         client.connect(transport, requestOptions(ms, signal))
       );
@@ -194,8 +198,8 @@ export class StdioMcpClient {
    * Get the list of tools provided by this server.
    */
   async listTools(signal?: AbortSignal): Promise<Tool[]> {
-    if (!this.client) throw new Error(`MCP client ${this.config.id} not connected`);
-    const client = this.client;
+    const client = this.sdkClient;
+    if (!client) throw new Error(`MCP client ${this.config.id} not connected`);
     const result = await this.withDeadline("list", (ms) =>
       client.request({ method: "tools/list" }, requestOptions(ms, signal))
     );
@@ -227,16 +231,20 @@ export class StdioMcpClient {
   }
 
   async disconnect(): Promise<void> {
+    this.dialGate.retire();
+    await this.close();
+  }
+
+  private async close(): Promise<void> {
+    const transport = this.transport;
+    // Detached first: whoever looks while the close runs sees a closed client.
+    this.transport = null;
+    this.client = null;
     try {
-      if (this.transport) {
-        await this.transport.close();
-      }
+      await transport?.close();
     } catch (error) {
       // Ignore errors during disconnect — the process may already be dead.
       noteSuppressedError("mcp-client.disconnect#2", error, "probe");
-    } finally {
-      this.transport = null;
-      this.client = null;
     }
   }
 
@@ -250,7 +258,7 @@ export class StdioMcpClient {
 
   /** The underlying SDK client, once connected (for resource/prompt reads). */
   get sdkClient(): Client | null {
-    return this.client;
+    return this.dialGate.dialing ? null : this.client;
   }
 
   /** Whether it declared the roots capability (`buildClientCapabilities`): only then may it be told roots changed. */
@@ -263,7 +271,8 @@ export class StdioMcpClient {
     run: (sdk: Client, signal: AbortSignal | undefined) => Promise<T>,
     signal?: AbortSignal
   ): Promise<T> {
-    if (!this.client) throw new Error(`MCP client ${this.config.id} not connected`);
-    return run(this.client, signal);
+    const client = this.sdkClient;
+    if (!client) throw new Error(`MCP client ${this.config.id} not connected`);
+    return run(client, signal);
   }
 }

@@ -13,7 +13,7 @@ import {
   resolveMcpVersionNegotiation,
   type McpClientHandlers
 } from "./mcp-capabilities.js";
-import { callMcpTool, callMcpToolResult } from "./mcp-client-call.js";
+import { callMcpTool, callMcpToolResult, McpDialGate } from "./mcp-client-call.js";
 import { requestOptions } from "./mcp-client-request.js";
 import { mcpOuterDeadlineMs, withMcpDeadline, type McpOperation } from "./mcp-deadline.js";
 import type { McpCallOptions } from "./mcp-transport-failure.js";
@@ -108,6 +108,7 @@ export class HttpMcpClient {
   private client: Client | null = null;
   private transport: StreamableHTTPClientTransport | null = null;
   private oauth: MokunOAuthProvider | null = null;
+  private readonly dialGate = new McpDialGate();
   /** The one interactive authorization in flight; concurrent 401s join it. */
   private authorization: Promise<void> | null = null;
   /** Set only for the duration of a user action; every other start fails with `OAuthSignInRequiredError` instead of opening a browser. */
@@ -188,17 +189,19 @@ export class HttpMcpClient {
     });
   }
 
-  /** A failed connect leaves the client closed (`sdkClient` null), so the next connect dials again. */
-  async connect(signal?: AbortSignal): Promise<void> {
-    try {
-      await this.dial(signal);
-    } catch (error) {
-      await this.disconnect();
-      throw error;
-    }
+  /**
+   * Concurrent callers share one attempt. A failed connect leaves the client
+   * closed (`sdkClient` null), so the next connect dials again.
+   */
+  connect(signal?: AbortSignal): Promise<void> {
+    if (this.sdkClient) return Promise.resolve();
+    return this.dialGate.run(
+      (assertWanted) => this.dial(assertWanted, signal),
+      () => this.close()
+    );
   }
 
-  private async dial(signal?: AbortSignal): Promise<void> {
+  private async dial(assertWanted: () => void, signal?: AbortSignal): Promise<void> {
     const expanded = await expandMcpLaunchSecrets(
       {
         name: this.config.id,
@@ -223,6 +226,7 @@ export class HttpMcpClient {
         () => this.signInPermitted
       );
     }
+    assertWanted();
     this.open();
 
     this.inFlight += 1;
@@ -237,6 +241,7 @@ export class HttpMcpClient {
       await this.transport?.close().catch((error: unknown) => {
         noteSuppressedError("mcp-client.connect", error, "best-effort");
       });
+      assertWanted();
       this.open();
       await this.withDeadline("connect", (ms) =>
         this.client!.connect(this.transport!, requestOptions(ms, retrySignal(signal)))
@@ -256,7 +261,7 @@ export class HttpMcpClient {
     run: (sdk: Client, signal: AbortSignal | undefined) => Promise<T>,
     signal?: AbortSignal
   ): Promise<T> {
-    const sdk = this.client;
+    const sdk = this.sdkClient;
     if (!sdk) throw new Error(`MCP client ${this.config.id} not connected`);
     this.inFlight += 1;
     try {
@@ -307,7 +312,7 @@ export class HttpMcpClient {
 
   /** The underlying SDK client, once connected (for resource/prompt reads). */
   get sdkClient(): Client | null {
-    return this.client;
+    return this.dialGate.dialing ? null : this.client;
   }
 
   /** Whether it declared the roots capability (`buildClientCapabilities`): only then may it be told roots changed. */
@@ -348,16 +353,21 @@ export class HttpMcpClient {
   }
 
   async disconnect(): Promise<void> {
+    this.dialGate.retire();
+    await this.close();
+  }
+
+  private async close(): Promise<void> {
+    const transport = this.transport;
+    // Detached first: whoever looks while the close runs sees a closed client.
+    this.transport = null;
+    this.client = null;
     try {
-      if (this.transport) {
-        await this.transport.close();
-      }
+      await transport?.close();
     } catch (error) {
       // Ignore errors during disconnect — the server may already be unavailable.
       noteSuppressedError("mcp-client.disconnect#1", error, "probe");
     } finally {
-      this.transport = null;
-      this.client = null;
       if (!this.authorization) this.oauth?.closeCallbackServer();
     }
   }

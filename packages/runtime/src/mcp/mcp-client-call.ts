@@ -20,6 +20,51 @@ export interface McpCallHost {
   disconnect(): Promise<void>;
 }
 
+/**
+ * One dial at a time for one client: a second dial beside a running one would
+ * overwrite its transport and leave that server process without an owner.
+ * A disconnect retires the dial under way.
+ */
+export class McpDialGate {
+  private attempt: Promise<void> | null = null;
+  private round = 0;
+
+  /** True until the dial under way has finished its handshake or failed. */
+  get dialing(): boolean {
+    return this.attempt !== null;
+  }
+
+  /**
+   * Join the dial under way, else start one. `dial` calls `assertWanted` before
+   * it starts anything; `abandon` closes what a failed dial left open.
+   */
+  run(
+    dial: (assertWanted: () => void) => Promise<void>,
+    abandon: () => Promise<void>
+  ): Promise<void> {
+    if (this.attempt) return this.attempt;
+    const round = this.round;
+    const assertWanted = (): void => {
+      if (round !== this.round) throw new Error("MCP connect abandoned by a disconnect");
+    };
+    const attempt: Promise<void> = dial(assertWanted)
+      .catch(async (error: unknown) => {
+        if (round === this.round) await abandon();
+        throw error;
+      })
+      .finally(() => {
+        if (this.attempt === attempt) this.attempt = null;
+      });
+    this.attempt = attempt;
+    return attempt;
+  }
+
+  retire(): void {
+    this.round += 1;
+    this.attempt = null;
+  }
+}
+
 /** The raw `CallToolResult` — MCP Apps preserve it for the tool's view. A lost connection is reopened and the call replayed only when that is safe. */
 export async function callMcpToolResult(
   host: McpCallHost,
@@ -28,7 +73,8 @@ export async function callMcpToolResult(
   signal?: AbortSignal,
   options: McpCallOptions = {}
 ): Promise<unknown> {
-  if (!host.sdkClient) throw new Error(`MCP client ${host.id} not connected`);
+  const used = host.sdkClient;
+  if (!used) throw new Error(`MCP client ${host.id} not connected`);
   const { id, timeoutMs } = host.config;
   const progress = captureToolProgress();
   const call = (sdk: Client, requestSignal: AbortSignal | undefined) =>
@@ -46,7 +92,8 @@ export async function callMcpToolResult(
       { serverId: id, toolName: name, replaySafe: options.replaySafe === true },
       error,
       async () => {
-        await host.disconnect();
+        // Another failed call may have replaced the connection already.
+        if (host.sdkClient === used) await host.disconnect();
         await host.connect(signal);
       },
       () => host.withAuthorization(call, signal)
