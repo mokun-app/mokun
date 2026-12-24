@@ -6,7 +6,7 @@ import os from "node:os";
 
 import { credentialStoreStandInEnv } from "./credential-stores.js";
 import { ensureSandboxSocketDir } from "./cache-paths.js";
-import { buildBwrapArgv, isBwrapAvailable } from "./linux-bwrap.js";
+import { buildBwrapArgv, isBwrapAvailable, resolveBwrapExecutable } from "./linux-bwrap.js";
 import { planLinuxRegistryAccess, resolveLinuxRegistryBridge } from "./linux-registry-bridge.js";
 import {
   LINUX_BWRAP_INSTALL_HINT,
@@ -15,7 +15,12 @@ import {
 } from "./os-sandbox-readiness.js";
 import { registryProxySocketPath } from "./registry-proxy.js";
 import { linuxBwrapMeasuredBroken } from "./sandbox-platform.js";
-import { linuxHeldSocketPaths, socketMasksAccepted } from "./socket-protection.js";
+import {
+  linuxHeldSocketPaths,
+  provenSocketMasks,
+  proveSocketMasks,
+  untriedSocketMasks
+} from "./socket-protection.js";
 import {
   assertProjectConsentUntouched,
   containmentOf,
@@ -51,10 +56,15 @@ function planBwrapSpawn(
     ...(socketDir ? { unixSocketDir: socketDir } : {})
   };
   const held = linuxHeldSocketPaths(scoped);
-  let { argv } = buildBwrapArgv({ ...scoped, pinnedSocketPaths: held }, registry.innerArgv);
-  if (held.length > 0 && !socketMasksAccepted(argv)) {
-    ({ argv } = buildBwrapArgv(scoped, registry.innerArgv));
-  }
+  // This plan is sync: it covers what preparation proved, and has the rest
+  // tried for the next command.
+  const untried = untriedSocketMasks(held);
+  const bwrap = resolveBwrapExecutable();
+  if (bwrap && untried.length > 0) void proveSocketMasks(bwrap, untried);
+  const { argv } = buildBwrapArgv(
+    { ...scoped, pinnedSocketPaths: provenSocketMasks(held) },
+    registry.innerArgv
+  );
   return {
     argv,
     env: {
@@ -67,6 +77,15 @@ function planBwrapSpawn(
     containment: containmentOf("bwrap", profileInput),
     ...(registry.networkNote ? { networkNote: registry.networkNote } : {})
   };
+}
+
+/** Try the socket covers the next spawn will want, off the event loop. */
+export async function prepareLinuxSocketMasks(
+  profileInput: ShellSandboxProfileInput
+): Promise<void> {
+  const bwrap = resolveBwrapExecutable();
+  if (!bwrap || linuxBwrapMeasuredBroken()) return;
+  await proveSocketMasks(bwrap, linuxHeldSocketPaths(profileInput));
 }
 
 /** The bwrap plan, or the reason to run unsandboxed; `require` without a working bwrap throws. */

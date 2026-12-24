@@ -11,7 +11,9 @@ import {
   buildSocketMaskArgs,
   linuxHeldSocketPaths,
   parseProcNetUnix,
-  socketMasksAccepted
+  provenSocketMasks,
+  proveSocketMasks,
+  untriedSocketMasks
 } from "./socket-protection.js";
 
 const listingOf = (...paths: string[]) =>
@@ -84,13 +86,42 @@ describe.skipIf(process.platform === "win32")("socket masks under bubblewrap", (
     expect(buildSocketMaskArgs(held, mounts, 1)).toHaveLength(3);
   });
 
-  it("tries a set of masks once and remembers the answer", () => {
-    const argv = [...mounts, "--ro-bind", "/dev/null", "/var/tmp/s", "--", "/bin/sh", "-c", "x"];
-    const run = vi.fn((_probe: readonly string[]) => false);
-    expect(socketMasksAccepted(argv, run)).toBe(false);
-    expect(socketMasksAccepted(argv, run)).toBe(false);
-    expect(run).toHaveBeenCalledTimes(1);
+  const coveredBy = (probe: readonly string[]) =>
+    probe.filter((_, i) => probe[i - 1] === "/dev/null");
+
+  it("uses a cover only once tried, and tries each new path once", async () => {
+    const run = vi.fn(async (_probe: readonly string[]) => true as boolean | undefined);
+    const [a, b] = ["/var/tmp/once/a", "/var/tmp/once/b"];
+    expect(provenSocketMasks([a])).toEqual([]);
+    await proveSocketMasks("bwrap", [a], run);
+    await Promise.all([
+      proveSocketMasks("bwrap", [a, b], run),
+      proveSocketMasks("bwrap", [b, a], run)
+    ]);
+    expect(run.mock.calls.map(([probe]) => coveredBy(probe))).toEqual([[a], [b]]);
     expect(run.mock.calls[0]![0].slice(-4)).toEqual(["--", "/bin/sh", "-c", ":"]);
+    expect(provenSocketMasks([a, b])).toEqual([a, b]);
+    expect(untriedSocketMasks([a, "/var/tmp/once/c"])).toEqual(["/var/tmp/once/c"]);
+  });
+
+  it("leaves out only the refused path of a refused set", async () => {
+    const [good, bad] = ["/var/tmp/set/good", "/var/tmp/set/bad"];
+    const run = vi.fn(async (probe: readonly string[]) => !coveredBy(probe).includes(bad));
+    await proveSocketMasks("bwrap", [good, bad], run);
+    await proveSocketMasks("bwrap", [good, bad], run);
+    expect(provenSocketMasks([good, bad])).toEqual([good]);
+    expect(run).toHaveBeenCalledTimes(3);
+  });
+
+  it("asks again after a try that did not finish or threw", async () => {
+    const socket = "/var/tmp/late/s";
+    await proveSocketMasks("bwrap", [socket], async () => undefined);
+    await proveSocketMasks("bwrap", [socket], async () => {
+      throw new Error("spawn failed");
+    });
+    expect(untriedSocketMasks([socket])).toEqual([socket]);
+    await proveSocketMasks("bwrap", [socket], async () => true);
+    expect(provenSocketMasks([socket])).toEqual([socket]);
   });
 
   it("runs without masks when the listing cannot be read", () => {

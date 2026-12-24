@@ -23,7 +23,7 @@ import {
   type OsSpawnPlan,
   type ResolveShellSpawnPlanInput
 } from "./spawn-plan-common.js";
-import { resolveLinuxSpawnPlan } from "./spawn-plan-bwrap.js";
+import { prepareLinuxSocketMasks, resolveLinuxSpawnPlan } from "./spawn-plan-bwrap.js";
 import { resolveSeatbeltSpawnPlan } from "./spawn-plan-seatbelt.js";
 import { resolveWindowsSpawnPlan } from "./spawn-plan-windows.js";
 import { WINDOWS_REGISTRY_PROXY_PORTS } from "./windows-sandbox.js";
@@ -83,7 +83,12 @@ export function prepareShellSandboxForWorkspace(
     const cached = getCachedOsSandboxReadiness();
     return options.recheck || !cached ? refreshOsSandboxReadiness() : Promise.resolve(cached);
   }
-  return prepareOsShellSandbox(sandboxProfileInput(config, workspaceRoot), options);
+  const profileInput = sandboxProfileInput(config, workspaceRoot);
+  const prepared = prepareOsShellSandbox(profileInput, options);
+  if (!isLinux()) return prepared;
+  return Promise.all([prepared, prepareLinuxSocketMasks(profileInput)]).then(
+    ([readiness]) => readiness
+  );
 }
 
 function resolveInnerArgv(input: ResolveShellSpawnPlanInput, wrappedCommand: string): string[] {

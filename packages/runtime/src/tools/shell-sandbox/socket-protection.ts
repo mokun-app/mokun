@@ -14,7 +14,7 @@
  * A socket bound after the command starts, or bound again by its owner, is not.
  */
 
-import { spawnSync } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
 import { lstatSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -151,6 +151,8 @@ export function buildSocketPinRules(paths: readonly string[] = []): string[] {
 const MASKED_SOCKETS = 256;
 // @provenance cap
 const MASK_PROBE_TIMEOUT_MS = 5_000;
+// @provenance cap
+const MASK_VERDICTS = 4_096;
 /** The daemon a multi-user Nix install builds through; a build in the shell needs it. */
 const NIX_DAEMON_SOCKETS = "/nix/var/nix/daemon-socket";
 
@@ -224,36 +226,74 @@ export function buildSocketMaskArgs(
     .flatMap((socket) => ["--ro-bind", "/dev/null", socket]);
 }
 
-function runsUnderBwrap(argv: readonly string[]): boolean {
-  const result = spawnSync(argv[0]!, argv.slice(1), {
-    encoding: "utf8",
-    env: {},
-    timeout: MASK_PROBE_TIMEOUT_MS
+/** Whether bubblewrap set the mounts up; `undefined` when the try itself did not finish. */
+export type MaskProbe = (argv: readonly string[]) => Promise<boolean | undefined>;
+
+function probeUnderBwrap(argv: readonly string[]): Promise<boolean | undefined> {
+  return new Promise((resolve) => {
+    const options = { env: {}, timeout: MASK_PROBE_TIMEOUT_MS };
+    execFile(argv[0]!, argv.slice(1), options, (error, _stdout, stderr) => {
+      if (!error) return resolve(true);
+      noteSuppressedError(
+        "socket-protection.probeUnderBwrap",
+        new Error(String(stderr).trim() || error.message),
+        "best-effort"
+      );
+      resolve(typeof error.code === "number" ? false : undefined);
+    });
   });
-  if (result.status === 0) return true;
-  noteSuppressedError(
-    "socket-protection.socketMasksAccepted",
-    result.error ?? new Error(result.stderr.trim() || `bwrap exited with ${result.status}`),
-    "best-effort"
-  );
-  return false;
 }
 
-const probedMasks = new Map<string, boolean>();
+/** Per socket path: whether bubblewrap can cover it. */
+const maskVerdicts = new Map<string, boolean>();
+let proving: Promise<void> = Promise.resolve();
+
+async function proveNow(bwrap: string, held: readonly string[], run: MaskProbe): Promise<void> {
+  if (maskVerdicts.size > MASK_VERDICTS) maskVerdicts.clear();
+  const fresh = held.filter((socket) => !maskVerdicts.has(socket));
+  if (fresh.length === 0) return;
+  const tried = (sockets: readonly string[]) =>
+    run([
+      bwrap,
+      ...["--ro-bind", "/", "/", "--dev", "/dev"],
+      ...sockets.flatMap((socket) => ["--ro-bind", "/dev/null", socket]),
+      ...["--", "/bin/sh", "-c", ":"]
+    ]);
+  if ((await tried(fresh)) === true) {
+    for (const socket of fresh) maskVerdicts.set(socket, true);
+    return;
+  }
+  // One refused mount fails the whole set, so each is asked for on its own.
+  for (const socket of fresh) {
+    const verdict = await tried([socket]);
+    if (verdict !== undefined) maskVerdicts.set(socket, verdict);
+  }
+}
 
 /**
- * Whether bubblewrap can set up the mounts of `argv`: one mount it refuses
- * fails every command, so a set of masks is tried once before it is used.
+ * Try the covers not tried before, off the event loop: a mount bubblewrap
+ * refuses fails every command, so none is used untried. Calls run one after
+ * the other, so a path is asked for once.
  */
-export function socketMasksAccepted(
-  argv: readonly string[],
-  run: (probe: readonly string[]) => boolean = runsUnderBwrap
-): boolean {
-  const masks = argv.filter((_, i) => argv[i - 1] === "/dev/null" && argv[i - 2] === "--ro-bind");
-  const key = masks.join("\0");
-  const known = probedMasks.get(key);
-  if (known !== undefined) return known;
-  const accepted = run([...argv.slice(0, argv.indexOf("--")), "--", "/bin/sh", "-c", ":"]);
-  probedMasks.set(key, accepted);
-  return accepted;
+export function proveSocketMasks(
+  bwrap: string,
+  held: readonly string[],
+  run: MaskProbe = probeUnderBwrap
+): Promise<void> {
+  proving = proving
+    .then(() => proveNow(bwrap, held, run))
+    .catch((error: unknown) => {
+      noteSuppressedError("socket-protection.proveSocketMasks", error, "best-effort");
+    });
+  return proving;
+}
+
+/** The held sockets whose cover is known to work. */
+export function provenSocketMasks(held: readonly string[]): string[] {
+  return held.filter((socket) => maskVerdicts.get(socket) === true);
+}
+
+/** The held sockets nothing is known about yet. */
+export function untriedSocketMasks(held: readonly string[]): string[] {
+  return held.filter((socket) => !maskVerdicts.has(socket));
 }
