@@ -26,6 +26,8 @@ private struct CodeSurfaceBody: View {
     @Environment(\.scenePhase) private var scenePhase
     /// The chat whose transcript was last asked of the computer for a phone that held no copy.
     @State private var fetchedCopy: String?
+    /// What is typed in the chat on screen: the mark coming or going builds another chat view.
+    @State private var typed = HeldComposerText()
 
     var body: some View {
         Group {
@@ -39,6 +41,7 @@ private struct CodeSurfaceBody: View {
                 state
             }
         }
+        .environment(\.heldComposerText, typed)
         // Keyed by repo and chat availability: moving to another repo's chat keeps this view, and a folder
         // that comes back must still connect.
         .task(id: ConnectKey(
@@ -51,9 +54,25 @@ private struct CodeSurfaceBody: View {
             connection.suspend()
             if parent.status == .connected { await fetchCopy(of: chat.id) }
         }
+        // Nothing announces a drive that was mounted again: the list is read while the chat waits for it.
+        .task(id: RecheckKey(chatId: unavailableChat?.id, inFront: scenePhase == .active)) {
+            guard unavailableChat != nil, scenePhase == .active else { return }
+            var attempt = 0
+            while !Task.isCancelled {
+                attempt += 1
+                try? await Task.sleep(for: .seconds(UnavailableFolderRecheck.delay(attempt: attempt)))
+                guard !Task.isCancelled else { return }
+                parent.recheckUnavailableChats()
+            }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await connection.reconnectIfNeeded() } }
         }
+    }
+
+    private struct RecheckKey: Equatable {
+        let chatId: String?
+        let inFront: Bool
     }
 
     private struct ConnectKey: Equatable {
@@ -150,6 +169,58 @@ private struct CodeSurfaceBody: View {
         .navigationBarTitleDisplayMode(.inline)
         .companionBackground()
     }
+}
+
+/// The composer's text of one code chat, kept by the host while its chat view is built anew. One entry:
+/// another chat's view drops it, so nothing carries from chat to chat.
+@MainActor
+final class HeldComposerText {
+    private var held: (sessionId: String, text: String)?
+
+    func hold(_ text: String, for sessionId: String) { held = (sessionId, text) }
+
+    /// What a new view of `sessionId` starts with.
+    func restore(for sessionId: String) -> String {
+        if let held, held.sessionId == sessionId { return held.text }
+        held = nil
+        return ""
+    }
+}
+
+private struct HeldComposerTextKey: EnvironmentKey {
+    static let defaultValue: HeldComposerText? = nil
+}
+
+extension EnvironmentValues {
+    /// Set by the code chat host; nil for every other chat.
+    var heldComposerText: HeldComposerText? {
+        get { self[HeldComposerTextKey.self] }
+        set { self[HeldComposerTextKey.self] = newValue }
+    }
+}
+
+/// Starts a composer with the text held for its chat and keeps the holder current. Does nothing without one.
+struct KeepsTypedText: ViewModifier {
+    @Binding var text: String
+    let sessionId: String
+    @Environment(\.heldComposerText) private var holder
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                if let held = holder?.restore(for: sessionId), text.isEmpty { text = held }
+            }
+            .onChange(of: text) { _, typed in holder?.hold(typed, for: sessionId) }
+    }
+}
+
+/// When the chat list is read again while a chat in it is marked unavailable and on screen.
+enum UnavailableFolderRecheck {
+    /// The pause before read number `attempt` (from 1): doubling from five seconds up to a minute.
+    /// @provenance design
+    static let pauses: [TimeInterval] = [5, 10, 20, 40, 60]
+
+    static func delay(attempt: Int) -> TimeInterval { pauses[min(max(attempt, 1), pauses.count) - 1] }
 }
 
 /// Why a code chat is not on screen yet: starting, turned off on the computer, or could not start.

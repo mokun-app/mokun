@@ -265,15 +265,24 @@ extension ChatView {
 
     // MARK: - Send
 
+    /// Why attachments and edits cannot go now.
+    static func needsSendNotice(folderUnavailable: Bool, host: String) -> String {
+        folderUnavailable
+            ? SessionSummary.folderUnavailableText(host: host)
+            : String(localized: "Attachments and edits need a connection to your \(host).")
+    }
+
     func submitComposer() {
         let text = composerText.trimmingCharacters(in: .whitespacesAndNewlines)
         let attachments = ownAttachments
         guard !text.isEmpty || !attachments.isEmpty, !isUploadingAttachment, !sendingDraft else { return }
         if let draft { return submitDraft(draft, text: text) }
-        if api.status != .connected {
+        // A chat whose folder is not there never sends directly, whatever its connection still says.
+        if chatFolderUnavailable || api.status != .connected {
             guard attachments.isEmpty, editingMessageId == nil else {
                 Haptics.warning()
-                composerNotice = String(localized: "Attachments and edits need a connection to your \(HostKind.current.name).")
+                composerNotice = Self.needsSendNotice(
+                    folderUnavailable: chatFolderUnavailable, host: HostKind.current.name)
                 return
             }
             return queueOffline(text)

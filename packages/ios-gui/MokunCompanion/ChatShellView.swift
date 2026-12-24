@@ -1,6 +1,21 @@
 import SwiftUI
 import UIKit
 
+/// Reads the list again when the app returns or another chat opens while a chat is marked unavailable.
+private struct UnavailableChatRecheck: ViewModifier {
+    let target: ChatTarget
+    @EnvironmentObject private var api: CompanionAPI
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { api.recheckUnavailableChats() }
+            }
+            .onChange(of: target.viewId) { _, _ in api.recheckUnavailableChats() }
+    }
+}
+
 /// The connected app: one chat on screen and the drawer beside it, like the ChatGPT and Claude apps.
 /// Chats, projects, search, Automations, Archive and Settings all live in the drawer.
 struct ChatShellView: View {
@@ -54,8 +69,11 @@ struct ChatShellView: View {
         .environmentObject(codeStore)
         .task { await codeCatalog.refresh(using: api) }
         .onChange(of: shell.drawerOpen) { _, open in
-            if open { Task { await codeCatalog.refresh(using: api) } }
+            guard open else { return }
+            api.recheckUnavailableChats()
+            Task { await codeCatalog.refresh(using: api) }
         }
+        .modifier(UnavailableChatRecheck(target: shell.target))
         .onDisappear { codeStore.closeAll() }
         .sheet(item: $shell.sheet) { sheetContent($0) }
         .confirmationDialog("Leave incognito?", isPresented: leaving, titleVisibility: .visible) {

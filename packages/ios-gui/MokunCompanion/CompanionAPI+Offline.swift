@@ -138,6 +138,13 @@ extension CompanionAPI {
         Outbox.shared.follow(returned: returned, dropped: dropped)
     }
 
+    /// A drive mounted again is announced by nothing: while any listed chat is marked unavailable, the
+    /// moments a person looks (the drawer, the app's return, another chat) read the list again.
+    func recheckUnavailableChats() {
+        guard status == .connected, sessions.contains(where: \.isUnavailable) else { return }
+        refreshSessionsBesideSocket()
+    }
+
     func flushOutbox() async {
         await Outbox.shared.flush(surface: surface) { [weak self] item in
             guard let self else { return .rejected(code: SendResult.unreachableCode, reason: "", missing: []) }

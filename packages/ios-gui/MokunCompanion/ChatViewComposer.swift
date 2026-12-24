@@ -15,7 +15,9 @@ extension ChatView {
                     .padding(.horizontal, CompanionSpace.s12)
                     .padding(.top, CompanionSpace.s8)
             }
-            if chatFolderUnavailable {
+            // Said once: the notice of a refused attachment says the same.
+            if chatFolderUnavailable,
+               composerNotice != SessionSummary.folderUnavailableText(host: HostKind.current.name) {
                 Text(SessionSummary.folderUnavailableText(host: HostKind.current.name))
                     .companionFont(CompanionTheme.chrome(CompanionType.caption))
                     .foregroundStyle(CompanionTheme.inkMuted)
@@ -38,6 +40,7 @@ extension ChatView {
                 composerText = composerText.isEmpty ? text : composerText + "\n" + text
             }
             composer
+                .modifier(KeepsTypedText(text: $composerText, sessionId: session.id))
         }
     }
 
