@@ -37,6 +37,7 @@ import {
   git,
   isHarnessPath,
   isTaggedCache,
+  mirrorMokunContent,
   unmergedInAbandonedWorktree,
   type ChangedEntries
 } from "./sub-agent-worktree-changes.js";
@@ -182,10 +183,15 @@ async function populateWorktree(
     if (lstatSync(source).isSymbolicLink()) symlinkSync(readlinkSync(source), target);
     else await copyFile(source, target);
   }
+  const mokun = await mirrorMokunContent(repoRoot, root);
   linkDependencyDirs(repoRoot, root);
   await git(root, ["checkout", "-q", "-b", branch]);
   created.branch = true;
   await git(root, ["add", "-A"]);
+  // Git ignores most of `.mokun/`: in the base, a change there merges like any other.
+  if (mokun.length > 0) {
+    await git(root, ["update-index", "--add", "-z", "--stdin"], `${mokun.join("\0")}\0`);
+  }
   await git(root, [
     ...GIT_IDENTITY,
     "commit",

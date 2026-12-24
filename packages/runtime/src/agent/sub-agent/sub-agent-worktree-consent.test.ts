@@ -1,5 +1,13 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  symlinkSync,
+  truncateSync,
+  writeFileSync
+} from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -111,12 +119,71 @@ describe("sub-agent worktree merge and consent files", () => {
     put(root, ".mokun/research/notes.md", "parent notes\n");
     const wt = await worktreeOf(root);
     put(wt.root, ".mokun/research/notes.md", "agent notes\n");
+    put(root, ".mokun/research/notes.md", "parent notes, later\n");
 
     const merge = await mergeSubAgentWorktree(wt, {});
 
-    expect(read(root, ".mokun/research/notes.md")).toBe("parent notes\n");
+    expect(read(root, ".mokun/research/notes.md")).toBe("parent notes, later\n");
     expect(merge.conflicts.map((c) => [c.path, c.reason])).toEqual([
-      [".mokun/research/notes.md", "ignored-exists"]
+      [".mokun/research/notes.md", "parent-changed"]
+    ]);
+    await removeSubAgentWorktree(wt);
+  });
+
+  it.each([
+    ["excluded from git", true],
+    ["visible to git", false]
+  ])("shows the sub-agent the .mokun content it may change (%s)", async (_label, excluded) => {
+    const root = repo(excluded);
+    const content = [
+      ".mokun/AGENTS.md",
+      ".mokun/research/kiln.md",
+      ".mokun/research/glaze.md",
+      ".mokun/workflows/order.json"
+    ];
+    for (const file of content) put(root, file, "parent line\n");
+    put(root, ".mokun/permissions.json", "{}\n");
+    put(root, ".mokun/tmp/scratch.txt", "x\n");
+    symlinkSync(
+      path.join(root, ".mokun/permissions.json"),
+      path.join(root, ".mokun/research/l.md")
+    );
+
+    const wt = await worktreeOf(root);
+    for (const file of content) expect(read(wt.root, file)).toBe("parent line\n");
+    for (const hidden of ["permissions.json", "tmp/scratch.txt", "research/l.md"]) {
+      expect(existsSync(path.join(wt.root, ".mokun", hidden))).toBe(false);
+    }
+    expect(lstatSync(path.join(wt.root, ".mokun/research/kiln.md")).nlink).toBe(1);
+    put(wt.root, ".mokun/research/kiln.md", "parent line\nagent line\n");
+    put(wt.root, ".mokun/workflows/order.json", "agent line\n");
+
+    const merge = await mergeSubAgentWorktree(wt, {});
+
+    expect(merge.conflicts).toEqual([]);
+    expect(merge.applied.sort()).toEqual([
+      ".mokun/research/kiln.md",
+      ".mokun/workflows/order.json"
+    ]);
+    expect(read(root, ".mokun/research/kiln.md")).toBe("parent line\nagent line\n");
+    await removeSubAgentWorktree(wt);
+  });
+
+  it("leaves a file over the size bound out, and never overwrites it", async () => {
+    const root = repo(true);
+    put(root, ".mokun/downloads/big.bin", "");
+    truncateSync(path.join(root, ".mokun/downloads/big.bin"), 65 * 1024 * 1024);
+    put(root, ".mokun/research/small.md", "small\n");
+
+    const wt = await worktreeOf(root);
+    expect(existsSync(path.join(wt.root, ".mokun/downloads/big.bin"))).toBe(false);
+    expect(read(wt.root, ".mokun/research/small.md")).toBe("small\n");
+    put(wt.root, ".mokun/downloads/big.bin", "agent\n");
+
+    const merge = await mergeSubAgentWorktree(wt, {});
+
+    expect(merge.conflicts.map((c) => [c.path, c.reason])).toEqual([
+      [".mokun/downloads/big.bin", "ignored-exists"]
     ]);
     await removeSubAgentWorktree(wt);
   });

@@ -4,7 +4,7 @@
  * worktrees of runs that never reached one.
  */
 
-import { readdirSync } from "node:fs";
+import { lstatSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 import { gitDeadline, settleExecFailure } from "../../platform/learned-exec.js";
@@ -18,9 +18,10 @@ import {
   readEntry,
   sameEntry,
   unmergedInFolder,
+  writeEntry,
   type EntryRoots
 } from "./sub-agent-worktree-entries.js";
-import { worktreeEntryScopes } from "./sub-agent-worktree-scope.js";
+import { MOKUN_CONTENT_ENTRIES, worktreeEntryScopes } from "./sub-agent-worktree-scope.js";
 
 /** The subject of the commit that holds the parent's state at spawn. */
 export const BASE_COMMIT_SUBJECT = "mokun: sub-agent base";
@@ -30,6 +31,16 @@ export const BASE_COMMIT_SUBJECT = "mokun: sub-agent base";
  * @provenance cap
  */
 const MAX_MERGED_IGNORED_FILES = 200;
+/**
+ * `.mokun/` content files copied into a worktree, at most.
+ * @provenance cap
+ */
+const MAX_MIRRORED_MOKUN_FILES = 2_000;
+/**
+ * Bytes of `.mokun/` content copied into a worktree, at most.
+ * @provenance cap
+ */
+const MAX_MIRRORED_MOKUN_BYTES = 64 * 1024 * 1024;
 
 export async function git(cwd: string, args: string[], input?: string | Buffer): Promise<string> {
   // The verb is a literal of this file, never user text (`-c key=value` pairs precede it).
@@ -201,6 +212,48 @@ export async function collectChangedEntries(worktree: {
     bulk,
     consent
   };
+}
+
+/**
+ * Copy the parent's `.mokun/` content that git does not carry into a new
+ * worktree, so the sub-agent sees what it may change, and return the paths for
+ * the base commit. Plain files only (no link is followed or made), never a
+ * consent file. A file past the bounds is left out: the sub-agent does not see
+ * it, and a file it writes under that name is kept as a conflict.
+ */
+export async function mirrorMokunContent(repoRoot: string, root: string): Promise<string[]> {
+  const listed = await git(repoRoot, [
+    "ls-files",
+    "--others",
+    "-z",
+    "--",
+    ...MOKUN_CONTENT_ENTRIES.map((entry) => `.mokun/${entry}`)
+  ]);
+  const scopeOf = worktreeEntryScopes(repoRoot);
+  const parent = entryRoots(repoRoot);
+  const mine = entryRoots(root);
+  const mirrored: string[] = [];
+  let bytes = MAX_MIRRORED_MOKUN_BYTES;
+  let left = 0;
+  for (const relative of nulList(listed)) {
+    if (relative.endsWith("/") || scopeOf(relative) !== "ordinary") continue;
+    try {
+      const size = lstatSync(path.join(repoRoot, relative)).size;
+      if (mirrored.length >= MAX_MIRRORED_MOKUN_FILES || size > bytes) {
+        left += 1;
+        continue;
+      }
+      const entry = await readEntry(parent, relative);
+      if (entry?.kind !== "file") continue;
+      await writeEntry(mine, relative, entry);
+      mirrored.push(relative);
+      bytes -= size;
+    } catch (error) {
+      noteSuppressedError("sub-agent-worktree-changes.mirror", error, "best-effort");
+    }
+  }
+  if (left > 0) console.info(`[sub-agent] ${left} .mokun files past the copy bounds were left out`);
+  return mirrored;
 }
 
 /** One entry of an abandoned worktree the parent does not hold; `detail` when it says more. */

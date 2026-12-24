@@ -19,8 +19,12 @@ import { consentBearingTarget } from "../policy/path-boundary-policy.js";
 /** Mokun's own connector config, which the project consent entries do not name. */
 const MOKUN_CONNECTOR_ENTRIES: ReadonlySet<string> = new Set(["mcp.json", "mcp.d"]);
 
-/** Entries of `.mokun/` that hold what the user keeps. */
-const MOKUN_CONTENT_ENTRIES: ReadonlySet<string> = new Set([
+/**
+ * Entries of `.mokun/` that hold what the user keeps: copied into a worktree at
+ * spawn and merged back.
+ */
+export const MOKUN_CONTENT_ENTRIES: readonly string[] = [
+  "AGENTS.md",
   "commands",
   "conventions.md",
   "downloads",
@@ -31,8 +35,12 @@ const MOKUN_CONTENT_ENTRIES: ReadonlySet<string> = new Set([
   "skills-chat",
   "skills-code",
   "specs",
-  "web-collections"
-]);
+  "web-collections",
+  "workflows"
+];
+const CONTENT_NAMES: ReadonlySet<string> = new Set(
+  MOKUN_CONTENT_ENTRIES.map((entry) => entry.toLowerCase())
+);
 
 export type WorktreeEntryScope = "consent" | "state" | "ordinary";
 
@@ -46,6 +54,6 @@ export function worktreeEntryScopes(repoRoot: string): (relative: string) => Wor
       consentBearingTarget(relative, repoRoot, hookScripts) !== undefined ||
       projectConsentFileReason(path.join(repoRoot, relative), [repoRoot]) !== null;
     if (consent) return "consent";
-    return head === ".mokun" && !MOKUN_CONTENT_ENTRIES.has(entry) ? "state" : "ordinary";
+    return head === ".mokun" && !CONTENT_NAMES.has(entry) ? "state" : "ordinary";
   };
 }
