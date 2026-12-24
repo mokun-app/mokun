@@ -377,9 +377,9 @@ final class WorkspaceEditorStoreTests: XCTestCase {
         try "x".write(to: projectA.appendingPathComponent(".DS_Store"), atomically: true, encoding: .utf8)
         try "KEY=1".write(to: projectA.appendingPathComponent(".env"), atomically: true, encoding: .utf8)
 
-        let names = WorkspaceFileTreeBuilder
-            .listImmediateChildren(workspaceRoot: projectA.path, relativePath: "")
-            .map(\.name)
+        let names = try XCTUnwrap(
+            WorkspaceFileTreeBuilder.listImmediateChildren(workspaceRoot: projectA.path, relativePath: "")
+        ).map(\.name)
         XCTAssertFalse(names.contains(".git"))
         XCTAssertFalse(names.contains(".DS_Store"))
         XCTAssertTrue(names.contains(".env"), "dotfiles stay visible — only git internals and Finder litter hide")

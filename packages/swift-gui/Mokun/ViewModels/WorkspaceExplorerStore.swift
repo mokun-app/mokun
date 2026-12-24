@@ -149,7 +149,7 @@ final class WorkspaceExplorerStore {
         }
     }
 
-    /// Listings of the directories that still exist; missing ones are absent.
+    /// Listings of the directories that still exist; missing ones are absent, and so is a root that cannot be read.
     nonisolated private static func list(root: String, directories: [String]) -> [String: [WorkspaceFileNode]] {
         var result: [String: [WorkspaceFileNode]] = [:]
         for dir in directories {
@@ -161,7 +161,7 @@ final class WorkspaceExplorerStore {
             guard FileManager.default.fileExists(atPath: abs, isDirectory: &isDir), isDir.boolValue else {
                 continue
             }
-            result[dir] = WorkspaceFileTreeBuilder.listImmediateChildren(workspaceRoot: root, relativePath: dir)
+            result[dir] = WorkspaceFileTreeBuilder.listImmediateChildren(workspaceRoot: root, relativePath: dir) ?? (dir.isEmpty ? nil : [])
         }
         return result
     }

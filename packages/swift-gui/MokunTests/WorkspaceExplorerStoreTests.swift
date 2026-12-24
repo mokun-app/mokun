@@ -108,6 +108,17 @@ final class WorkspaceExplorerStoreTests: XCTestCase {
         XCTAssertEqual(store.rows.map(\.id), ["src", "src/agent", "src/app.ts", "README.md"])
     }
 
+    func testARootMacOSKeepsClosedIsReportedInsteadOfShownEmpty() async throws {
+        let closed = root.appendingPathComponent("closed", isDirectory: true)
+        try FileManager.default.createDirectory(at: closed, withIntermediateDirectories: true)
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: closed.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: closed.path) }
+        let closedStore = WorkspaceExplorerStore()
+        closedStore.setWorkspace(closed.path)
+        await waitUntil { closedStore.rootMissing }
+        XCTAssertTrue(closedStore.rootMissing)
+    }
+
     func testExpansionSurvivesAReopenOfTheWorkspace() async {
         let (store, _, _) = makeStore()
         await waitUntil { !store.rows.isEmpty }

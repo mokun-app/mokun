@@ -24,26 +24,15 @@ struct WorkspaceFileNode: Identifiable, Hashable {
 }
 
 enum WorkspaceFileTreeBuilder {
-    static func listImmediateChildren(workspaceRoot: String, relativePath: String) -> [WorkspaceFileNode] {
-        guard let absPath = absolutePath(
-            workspaceRoot: workspaceRoot,
-            relativePath: relativePath
-        ) else { return [] }
-        var isDir: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: absPath, isDirectory: &isDir), isDir.boolValue else {
-            return []
-        }
-
-        let entries: [URL]
-        do {
-            entries = try FileManager.default.contentsOfDirectory(
-                at: URL(fileURLWithPath: absPath, isDirectory: true),
-                includingPropertiesForKeys: [.isDirectoryKey, .isHiddenKey],
-                options: []
-            )
-        } catch {
-            return []
-        }
+    /// Nil when the folder cannot be read (missing, or macOS keeps the app out); an empty folder is `[]`.
+    static func listImmediateChildren(workspaceRoot: String, relativePath: String) -> [WorkspaceFileNode]? {
+        guard let absPath = absolutePath(workspaceRoot: workspaceRoot, relativePath: relativePath),
+              let entries = try? FileManager.default.contentsOfDirectory(
+                  at: URL(fileURLWithPath: absPath, isDirectory: true),
+                  includingPropertiesForKeys: [.isDirectoryKey, .isHiddenKey],
+                  options: []
+              )
+        else { return nil }
 
         return entries
             .filter { !hiddenEntryNames.contains($0.lastPathComponent) }
@@ -80,7 +69,7 @@ enum WorkspaceFileTreeBuilder {
             name: url.lastPathComponent,
             relativePath: "",
             isDirectory: true,
-            children: children
+            children: children ?? []
         )
     }
 
