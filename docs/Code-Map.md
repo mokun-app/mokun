@@ -120,14 +120,14 @@ When in doubt: **extract, test, export, delegate** — keep orchestration thin a
 
 A folder imports folders of its own layer or of a lower one, never a higher one. The list is `RUNTIME_LAYERS` in `scripts/release/runtime-layering.mjs`; `npm run lint:layering` prints the imports that still point upward, and the ratchet in `package-boundary.inventory.test.ts` keeps that list from growing.
 
-| Layer                | Folders                                                                                                                                                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 Foundation         | `types`, `utils`, `platform`, `contracts`                                                                                                                                                               |
-| 2 Models and access  | `provider`, `models`, `local-engine`, `embeddings`, `image`, `permissions`, `retrieval`, `settings`                                                                                                     |
-| 3 Domain services    | `mcp`, `lsp`, `symbols`, `scip`, `checkpoints`, `memory`, `project-knowledge`, `project-state`, `navigation`, `hooks`, `skills`, `attachments`, `speech`, `docsync`, `replay`, `diagnostics`, `support` |
-| 4 Tools and surfaces | `tools`, `chat`, `design`, `app-help`, `whiteboard`, `whiteboard-editor`                                                                                                                                |
-| 5 Agent              | `agent`, `design-preview-agent`, `import`, `backup`                                                                                                                                                     |
-| 6 Transport          | `ipc`, `mokun-mcp-server`, `e2e`                                                                                                                                                                        |
-| 7 Entry              | the files directly in `src/` (`index*.ts` and the other entry files)                                                                                                                                    |
+| Layer                | Folders                                                                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1 Foundation         | `types`, `utils`, `platform`, `contracts`                                                                                                                          |
+| 2 Models and access  | `provider`, `models`, `local-engine`, `embeddings`, `image`, `retrieval`, `settings`                                                                               |
+| 3 Domain services    | `symbols`, `scip`, `memory`, `project-state`, `navigation`, `hooks`, `speech`, `docsync`, `diagnostics`, `support`                                                 |
+| 4 Tools and surfaces | `tools`, `permissions`, `skills`, `mcp`, `lsp`, `checkpoints`, `attachments`, `project-knowledge`, `chat`, `design`, `app-help`, `whiteboard`, `whiteboard-editor` |
+| 5 Agent              | `agent`, `replay`, `design-preview-agent`, `import`, `backup`                                                                                                      |
+| 6 Transport          | `ipc`, `mokun-mcp-server`, `e2e`                                                                                                                                   |
+| 7 Entry              | the files directly in `src/` (`index*.ts` and the other entry files)                                                                                               |
 
 A new folder gets a layer in the same change. When a lower layer needs something from a higher one, the shared piece moves down to a layer both may use, or the caller passes the value in.

@@ -28,44 +28,42 @@ export const RUNTIME_LAYERS = [
   { name: "foundation", folders: ["types", "utils", "platform", "contracts"] },
   {
     name: "models and access",
-    folders: [
-      "provider",
-      "models",
-      "local-engine",
-      "embeddings",
-      "image",
-      "permissions",
-      "retrieval",
-      "settings"
-    ]
+    folders: ["provider", "models", "local-engine", "embeddings", "image", "retrieval", "settings"]
   },
   {
     name: "domain services",
     folders: [
-      "mcp",
-      "lsp",
       "symbols",
       "scip",
-      "checkpoints",
       "memory",
-      "project-knowledge",
       "project-state",
       "navigation",
       "hooks",
-      "skills",
-      "attachments",
       "speech",
       "docsync",
-      "replay",
       "diagnostics",
       "support"
     ]
   },
   {
     name: "tools and surfaces",
-    folders: ["tools", "chat", "design", "app-help", "whiteboard", "whiteboard-editor"]
+    folders: [
+      "tools",
+      "permissions",
+      "skills",
+      "mcp",
+      "lsp",
+      "checkpoints",
+      "attachments",
+      "project-knowledge",
+      "chat",
+      "design",
+      "app-help",
+      "whiteboard",
+      "whiteboard-editor"
+    ]
   },
-  { name: "agent", folders: ["agent", "design-preview-agent", "import", "backup"] },
+  { name: "agent", folders: ["agent", "replay", "design-preview-agent", "import", "backup"] },
   { name: "transport", folders: ["ipc", "mokun-mcp-server", "e2e"] },
   { name: "entry", folders: [ENTRY_FOLDER] }
 ];
