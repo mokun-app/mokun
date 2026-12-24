@@ -117,7 +117,12 @@ const en = {
     messageWindows:
       "These files have edits that are not saved: {{names}}. Exiting throws them away.",
     messageNoNamesWindows: "These files have edits that are not saved. Exiting throws them away.",
-    quitWindows: "Exit without saving"
+    quitWindows: "Exit without saving",
+    restartTitle: "Restart with unsaved changes?",
+    restartMessage:
+      "Mokun restarts to install the update. These files have edits that are not saved: {{names}}. Restarting throws them away.",
+    restartMessageNoNames:
+      "Mokun restarts to install the update. There are edits that are not saved. Restarting throws them away."
   },
   quickOpen: {
     title: "Go to file",
@@ -256,7 +261,12 @@ export const editor: SectionCatalogs<typeof en> = {
         "Diese Dateien haben nicht gespeicherte Änderungen: {{names}}. Beim Beenden gehen sie verloren.",
       messageNoNamesWindows:
         "Es gibt nicht gespeicherte Änderungen. Beim Beenden gehen sie verloren.",
-      quitWindows: "Ohne Sichern beenden"
+      quitWindows: "Ohne Sichern beenden",
+      restartTitle: "Mit nicht gespeicherten Änderungen neu starten?",
+      restartMessage:
+        "Mokun startet neu, um das Update zu installieren. Diese Dateien haben nicht gespeicherte Änderungen: {{names}}. Beim Neustart gehen sie verloren.",
+      restartMessageNoNames:
+        "Mokun startet neu, um das Update zu installieren. Es gibt nicht gespeicherte Änderungen. Beim Neustart gehen sie verloren."
     },
     quickOpen: {
       title: "Gehe zu Datei",
@@ -391,7 +401,12 @@ export const editor: SectionCatalogs<typeof en> = {
       titleWindows: "¿Salir con cambios sin guardar?",
       messageWindows: "Estos archivos tienen cambios sin guardar: {{names}}. Al salir se perderán.",
       messageNoNamesWindows: "Hay cambios sin guardar. Al salir se perderán.",
-      quitWindows: "Salir sin guardar"
+      quitWindows: "Salir sin guardar",
+      restartTitle: "¿Reiniciar con cambios sin guardar?",
+      restartMessage:
+        "Mokun se reinicia para instalar la actualización. Estos archivos tienen cambios sin guardar: {{names}}. Al reiniciar se perderán.",
+      restartMessageNoNames:
+        "Mokun se reinicia para instalar la actualización. Hay cambios sin guardar. Al reiniciar se perderán."
     },
     quickOpen: {
       title: "Ir al archivo",
@@ -530,7 +545,12 @@ export const editor: SectionCatalogs<typeof en> = {
       messageWindows:
         "Ces fichiers contiennent des modifications non enregistrées : {{names}}. Quitter les supprime.",
       messageNoNamesWindows: "Des modifications ne sont pas enregistrées. Quitter les supprime.",
-      quitWindows: "Quitter sans enregistrer"
+      quitWindows: "Quitter sans enregistrer",
+      restartTitle: "Redémarrer avec des modifications non enregistrées ?",
+      restartMessage:
+        "Mokun redémarre pour installer la mise à jour. Ces fichiers contiennent des modifications non enregistrées : {{names}}. Redémarrer les supprime.",
+      restartMessageNoNames:
+        "Mokun redémarre pour installer la mise à jour. Des modifications ne sont pas enregistrées. Redémarrer les supprime."
     },
     quickOpen: {
       title: "Aller au fichier",
@@ -654,7 +674,11 @@ export const editor: SectionCatalogs<typeof en> = {
       titleWindows: "要在有未保存的更改时退出吗？",
       messageWindows: "以下文件有未保存的编辑：{{names}}。退出将丢弃这些编辑。",
       messageNoNamesWindows: "有未保存的编辑。退出将丢弃这些编辑。",
-      quitWindows: "不保存并退出"
+      quitWindows: "不保存并退出",
+      restartTitle: "有未保存的编辑，仍要重新启动吗？",
+      restartMessage:
+        "Mokun 将重新启动以安装更新。以下文件有未保存的编辑：{{names}}。重新启动将丢弃这些编辑。",
+      restartMessageNoNames: "Mokun 将重新启动以安装更新。有未保存的编辑。重新启动将丢弃这些编辑。"
     },
     quickOpen: {
       title: "转到文件",
@@ -783,7 +807,12 @@ export const editor: SectionCatalogs<typeof en> = {
       titleWindows: "未保存の変更があるまま終了しますか？",
       messageWindows: "次のファイルに未保存の編集があります：{{names}}。終了すると破棄されます。",
       messageNoNamesWindows: "未保存の編集があります。終了すると破棄されます。",
-      quitWindows: "保存せずに終了"
+      quitWindows: "保存せずに終了",
+      restartTitle: "未保存の編集がありますが再起動しますか？",
+      restartMessage:
+        "アップデートをインストールするために Mokun を再起動します。次のファイルに未保存の編集があります：{{names}}。再起動すると破棄されます。",
+      restartMessageNoNames:
+        "アップデートをインストールするために Mokun を再起動します。未保存の編集があります。再起動すると破棄されます。"
     },
     quickOpen: {
       title: "ファイルに移動",

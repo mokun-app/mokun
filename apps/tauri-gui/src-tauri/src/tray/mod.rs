@@ -107,6 +107,8 @@ struct Inner {
 struct UnsavedAsk {
     /// Quitting also stops scheduled agents: the dialog says so too.
     agents_stop: bool,
+    /// The question is for "Restart to update": the app comes back.
+    restart: bool,
 }
 
 impl Inner {
@@ -126,6 +128,7 @@ impl Inner {
         self.restart_asked = false;
         UnsavedAsk {
             agents_stop: self.agents_stop(),
+            restart: false,
         }
     }
 }

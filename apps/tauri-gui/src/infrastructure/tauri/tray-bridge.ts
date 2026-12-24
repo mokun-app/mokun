@@ -74,10 +74,18 @@ export function createTrayBridge(): TrayBridge {
  * buffer is dirty; while it is, the shell asks before leaving (`tray-unsaved-quit-request`), and
  * the answer is `tray_quit` or `tray_quit_cancel`.
  */
+export interface UnsavedAsk {
+  agentsStop: boolean;
+  restart: boolean;
+}
+
 export interface UnsavedBridge {
   setUnsaved(unsaved: boolean): Promise<void>;
-  /** `agentsStop`: quitting also ends scheduled agents, which the question then names too. */
-  onQuitRequest(handler: (ask: { agentsStop: boolean }) => void): Promise<() => void>;
+  /**
+   * `agentsStop`: quitting also ends scheduled agents, which the question then names too.
+   * `restart`: the question is for "Restart to update".
+   */
+  onQuitRequest(handler: (ask: UnsavedAsk) => void): Promise<() => void>;
   quit(): Promise<void>;
   cancelQuit(): Promise<void>;
 }
@@ -88,8 +96,11 @@ export function createUnsavedBridge(): UnsavedBridge {
       await invoke<unknown>("tray_set_unsaved", { unsaved });
     },
     onQuitRequest: (handler) =>
-      listen<{ agentsStop?: boolean } | null>("tray-unsaved-quit-request", (event) =>
-        handler({ agentsStop: event.payload?.agentsStop === true })
+      listen<Partial<UnsavedAsk> | null>("tray-unsaved-quit-request", (event) =>
+        handler({
+          agentsStop: event.payload?.agentsStop === true,
+          restart: event.payload?.restart === true
+        })
       ),
     quit: async () => {
       await invoke<unknown>("tray_quit");

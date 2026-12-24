@@ -120,17 +120,40 @@ describe("UnsavedQuitDialog", () => {
   function bridge() {
     let ask: () => void = () => undefined;
     let agentsStop = false;
+    let restart = false;
     const b: UnsavedBridge = {
       setUnsaved: vi.fn(async () => undefined),
       onQuitRequest: async (handler) => {
-        ask = () => handler({ agentsStop });
+        ask = () => handler({ agentsStop, restart });
         return () => undefined;
       },
       quit: vi.fn(async () => undefined),
       cancelQuit: vi.fn(async () => undefined)
     };
-    return { b, ask: () => ask(), agentsAlsoStop: () => (agentsStop = true) };
+    return {
+      b,
+      ask: () => ask(),
+      agentsAlsoStop: () => (agentsStop = true),
+      forRestart: () => (restart = true)
+    };
   }
+
+  it("asks about a restart for the update in its own words", async () => {
+    const registry = createLeaveGuardRegistry();
+    registry.guard.register(() => true, {
+      scope: "workspace-editor",
+      unsavedNames: () => ["a.ts"]
+    });
+    const { b, ask, forRestart } = bridge();
+    render(<UnsavedQuitDialog mode="light" bridge={b} unsaved={unsavedOf(registry)} />);
+    forRestart();
+    await waitFor(() => expect(b.setUnsaved).toHaveBeenCalled());
+    act(() => ask());
+    await waitFor(() => expect(screen.getByText("Restart with unsaved changes?")).toBeDefined());
+    expect(screen.getByText(/restarts to install the update.*a\.ts/)).toBeDefined();
+    act(() => screen.getByRole("button", { name: "Restart" }).click());
+    expect(b.quit).toHaveBeenCalledOnce();
+  });
 
   it("tells the shell what is unsaved and asks, listing the files, when a quit comes in", async () => {
     const registry = createLeaveGuardRegistry();

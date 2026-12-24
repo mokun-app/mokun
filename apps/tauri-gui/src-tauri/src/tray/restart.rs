@@ -18,6 +18,7 @@ pub fn ask_before_restart(app: &AppHandle) -> bool {
         }
         let mut ask = inner.note_unsaved_asked();
         ask.agents_stop = false;
+        ask.restart = true;
         inner.restart_asked = true;
         ask
     };
