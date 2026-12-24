@@ -123,6 +123,10 @@ final class CompanionUnlistedChatTests: XCTestCase {
         XCTAssertEqual(outbox.items(inSession: "s1").map(\.isHeld), [true])
         XCTAssertFalse(outbox.hasSendable(surface: .chat))
         XCTAssertEqual(ChatCache.loadOutbox().items.map(\.isHeld), [true], "held over a relaunch")
+        let held = try XCTUnwrap(outbox.items(inSession: "s1").first)
+        XCTAssertEqual(
+            OutboxList.status(of: held, refusal: nil, host: "Mac"),
+            String(localized: "Not sent yet. Send it when you are ready."))
 
         outbox.enqueue(text: "typed since", sessionId: "s1", surface: .chat, id: "c2")
         var sent: [String] = []

@@ -28,7 +28,7 @@ struct OutboxList: View {
     static func status(of item: OutboxItem, refusal: String?, host: String) -> String {
         if item.isStranded { return String(localized: "Its chat is no longer available on your \(host).") }
         if let refusal { return refusal }
-        if item.isHeld { return String(localized: "The \(host) rejected the message.") }
+        if item.isHeld { return String(localized: "Not sent yet. Send it when you are ready.") }
         return String(localized: "Waiting for your \(host)")
     }
 
@@ -75,7 +75,7 @@ struct OutboxList: View {
     @ViewBuilder
     private func waitingButtons(_ item: OutboxItem) -> some View {
         if item.isHeld {
-            Button("Try again") {
+            Button("Send") {
                 Haptics.tap()
                 outbox.release(id: item.id)
                 onQueueChange()
