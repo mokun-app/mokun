@@ -10,11 +10,15 @@ import { OPEN_WORK_STALLED_LIMIT } from "../../qa-gate.js";
 import { listOpenTodos } from "../../todo-completion-gate.js";
 import { isVerifyKind } from "../../todo.js";
 import { classifyStructuralPlanOpenWork } from "../../plan-completion.js";
+import { hasFreshUnrunTestsOnly } from "../../evidence/verification-evidence.js";
+import { canAdvanceSlice, getActiveSlice } from "../../slice-orchestrator.js";
+import { unverifiedSteps } from "../../workplan/tool.js";
 import {
   decideOpenWorkYield,
   type OpenWorkYieldDecision,
   formatOpenWorkAcceptedNote,
-  fingerprintOpenWork
+  fingerprintOpenWork,
+  unverifiedOpenWorkItem
 } from "../../done-arbitration.js";
 import { buildOpenWorkRecoveryMode } from "../recovery-mode.js";
 import { setStructuredRunControl } from "../run-controls.js";
@@ -50,6 +54,38 @@ type OpenWorkItem = {
   missingChecks?: string[];
 };
 
+/**
+ * Slices left behind while their tests could not run: named as unverified in
+ * the delivered note, never a reason for another turn. `settledLast`: the last
+ * slice is one of them and the tree is still the one that run saw, so it is not
+ * also unfinished work.
+ */
+export async function unverifiedSliceWork(
+  workspaceRoot: string,
+  loopCtx: TurnContext["loopCtx"],
+  changedFiles: string[]
+): Promise<{ items: OpenWorkItem[]; settledLast: boolean }> {
+  const state = loopCtx.plan.slicePlanState;
+  if (!state) return { items: [], settledLast: false };
+  const steps = await unverifiedSteps(loopCtx.workplanScope);
+  const active = getActiveSlice(state);
+  const settledLast =
+    !canAdvanceSlice(state) &&
+    steps.some((step) => step.id === active?.id) &&
+    (await hasFreshUnrunTestsOnly({
+      ledger: loopCtx.evidenceLedger,
+      workspaceRoot,
+      checkId: "workspace_verify_project",
+      subjects: changedFiles
+    }));
+  return {
+    items: steps.map((step) =>
+      unverifiedOpenWorkItem("workspace_verify_project", `Slice: ${step.title}`)
+    ),
+    settledLast
+  };
+}
+
 async function collectStructuralOpenWork(
   host: Pick<
     OrchestratorHost,
@@ -59,6 +95,7 @@ async function collectStructuralOpenWork(
   evidenceMayArrive: boolean
 ): Promise<{
   items: OpenWorkItem[];
+  unverified: OpenWorkItem[];
   reconciliationAvailable: boolean;
   evidencePending: boolean;
 }> {
@@ -73,6 +110,7 @@ async function collectStructuralOpenWork(
   let planItems: Awaited<ReturnType<typeof classifyStructuralPlanOpenWork>>["openWork"] = [];
   let planReconciliationAvailable = false;
   let evidencePending = false;
+  let unverified: OpenWorkItem[] = [];
   if (loopCtx.evidenceLedger && loopCtx.plan.slicePlanState) {
     const classification = await classifyStructuralPlanOpenWork({
       workspaceRoot: host.workspaceRoot,
@@ -83,7 +121,9 @@ async function collectStructuralOpenWork(
       evidenceMayArrive,
       ...(loopCtx.requirementStore ? { requirementStore: loopCtx.requirementStore } : {})
     });
-    planItems = classification.openWork;
+    const marked = await unverifiedSliceWork(host.workspaceRoot, loopCtx, changedFiles);
+    unverified = marked.items;
+    planItems = marked.settledLast ? [] : classification.openWork;
     planReconciliationAvailable = classification.reconciliationAvailable;
     evidencePending = classification.evidencePending === true;
   }
@@ -105,6 +145,7 @@ async function collectStructuralOpenWork(
   }
   return {
     items: merged,
+    unverified,
     reconciliationAvailable:
       planReconciliationAvailable &&
       todos.length === 0 &&
@@ -149,12 +190,19 @@ export async function runStructuralYieldGate(
   host.transitionTurn("verifying", "qa_gate");
   const structuralOpenWork = await collectStructuralOpenWork(host, loopCtx, evidenceMayArrive);
   const openWork = structuralOpenWork.items;
-  if (openWork.length === 0) return yieldPassed(undefined, structuralOpenWork.evidencePending);
+  const { unverified, evidencePending } = structuralOpenWork;
+  // With nothing left to do, the unverified slices are only reported: once, and
+  // after the final tier where that may still add to them.
+  const listed = [...openWork, ...unverified];
+  if (listed.length === 0 || (openWork.length === 0 && evidencePending)) {
+    return yieldPassed(undefined, evidencePending);
+  }
   // The user already got this exact residual list with an earlier answer and
   // wrote again: a multi-request job (checkpoints, a soak) answers each request
   // while its plan stays open. Repeating the reminder and the list on every
   // request adds a model call and nothing the user does not know.
-  if (host.history.hasSystemNotice(formatOpenWorkAcceptedNote(openWork))) return yieldPassed();
+  if (host.history.hasSystemNotice(formatOpenWorkAcceptedNote(listed))) return yieldPassed();
+  if (openWork.length === 0) return acceptOpenWork(options, listed, "accept_budget_spent");
   const openContents = openWork.map((todo) => todo.content);
   const actClass = loopCtx.taskHarness.actClass;
   const openWorkRecovery = host.recordOutcomeAwareQaNudge({
@@ -169,7 +217,7 @@ export async function runStructuralYieldGate(
     mode: loopCtx.activeRecoveryMode,
     recoveryAllowed: openWorkRecovery.allowed
   });
-  if (yieldDecision !== "retry_turn") return acceptOpenWork(options, openWork, yieldDecision);
+  if (yieldDecision !== "retry_turn") return acceptOpenWork(options, listed, yieldDecision);
   return deferForOpenWork(options, structuralOpenWork, openWorkRecovery);
 }
 

@@ -33,6 +33,8 @@ export interface WorkplanStep {
   requiredHarnessChecks?: HarnessCheckName[];
   /** Absorbed from ImplementationPlanStep. */
   status?: "pending" | "active" | "done" | "cancelled";
+  /** The slice was left behind while the project's tests could not run: not verified. */
+  unverified?: true;
 }
 
 export interface WorkplanEpoch {

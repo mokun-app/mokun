@@ -30,7 +30,7 @@ import type { TurnContext, TurnOutcome } from "./types.js";
 import { retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
 import { completeAbortedTurn } from "./abort-summary.js";
 import { verificationOptOut } from "./completion-verification.js";
-import { acceptOpenWork } from "./finalize-turn-open-work.js";
+import { acceptOpenWork, unverifiedSliceWork } from "./finalize-turn-open-work.js";
 import type { CompletionGateOptions } from "./finalize-turn-qa-gate.js";
 
 type EvidenceTier = Awaited<ReturnType<TurnContext["loopCtx"]["resolveDoneGateEvidenceTier"]>>;
@@ -157,7 +157,7 @@ async function runFinalAutoVerify(
       // Lifecycle-recorded retirement (withRunControls owns the delete).
       retireRecoveryRunControl(host, "auto-verify");
     } else {
-      return retryOrStopOnFailedFinalVerify(options, autoReport, blockingFailures);
+      return retryOrStopOnFailedFinalVerify(options, scope, autoReport, blockingFailures);
     }
   }
   return null;
@@ -195,18 +195,19 @@ async function advanceSliceFromFinalReport(
  * fact the model can repair, and the harness already holds the list: the answer
  * is delivered at once with the unverified parts listed.
  */
-function retryOrStopOnFailedFinalVerify(
+async function retryOrStopOnFailedFinalVerify(
   options: CompletionGateOptions,
+  scope: FinalTierScope,
   autoReport: HarnessAutoVerifyReport,
   blockingFailures: HarnessAutoVerifyReport["results"]
-): TurnOutcome | null {
+): Promise<TurnOutcome | null> {
   const { host, tctx } = options;
   const { loopCtx } = tctx;
   const control = buildStructuredVerificationControl({
     report: autoReport,
     summary: "Final auto-verification found remaining failures."
   });
-  if (control.notChecked) return acceptUncheckedVerification(options, blockingFailures);
+  if (control.notChecked) return acceptUncheckedVerification(options, scope, blockingFailures);
   const modelFacing = renderVerificationEnablementControl(
     control,
     loopCtx.taskHarness.servingClass
@@ -239,18 +240,23 @@ function retryOrStopOnFailedFinalVerify(
 }
 
 /** Delivers the answer with the parts that did not run listed beside the open work. */
-function acceptUncheckedVerification(
+async function acceptUncheckedVerification(
   options: CompletionGateOptions,
+  scope: FinalTierScope,
   blockingFailures: HarnessAutoVerifyReport["results"]
-): TurnOutcome | null {
+): Promise<TurnOutcome | null> {
   const { host, tctx } = options;
   const { loopCtx } = tctx;
   const unverified = blockingFailures.flatMap((result) =>
     (result.notChecked ?? []).map((part) => unverifiedOpenWorkItem(part.check, part.reason))
   );
   const earlier = decodeOpenWorkNote(loopCtx.steering.openWorkAcceptedNote)?.items ?? [];
+  // The gate before this tier may not have named the slices left unverified.
+  const slices = (await unverifiedSliceWork(host.workspaceRoot, loopCtx, scope.changedFiles)).items;
+  const named = new Set(earlier.map((item) => item.content));
+  const items = [...earlier, ...slices.filter((item) => !named.has(item.content)), ...unverified];
   retireRecoveryRunControl(host, "auto-verify");
-  const accepted = acceptOpenWork(options, [...earlier, ...unverified], "accept_budget_spent");
+  const accepted = acceptOpenWork(options, items, "accept_budget_spent");
   // Held: the note rides on the delivery once final verification settles.
   return accepted.kind === "yield_passed" ? null : accepted;
 }

@@ -342,6 +342,15 @@ describe("a Python project whose tests cannot run", () => {
     });
     expect(result).toMatchObject({ success: false, partial: true });
     expect(result.summary).toContain("no test ran");
+    expect(result).toMatchObject({ unrun_tests_only: true });
+  });
+
+  it("does not call the tests the only gap when something else failed", async () => {
+    const result = await verify({
+      ".venv/bin/python": "#!/bin/sh\nexit 1\n",
+      "tests/test_summe.py": "def test_summe():\n    assert True\n"
+    });
+    expect(result).not.toHaveProperty("unrun_tests_only");
   });
 
   it("has no tests to miss when there is only a config", async () => {

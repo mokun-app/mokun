@@ -112,12 +112,14 @@ export function outcomeFromVerificationResult(raw: string): {
   outcome: EvidenceOutcome;
   summary: string;
   preexisting?: true;
+  unrunTestsOnly?: true;
 } {
   try {
     const parsed = JSON.parse(raw) as {
       success?: boolean;
       partial?: boolean;
       preexisting?: boolean;
+      unrun_tests_only?: boolean;
       summary?: unknown;
     };
     const summary = typeof parsed.summary === "string" ? parsed.summary : "Verification completed.";
@@ -143,7 +145,8 @@ export function outcomeFromVerificationResult(raw: string): {
         summary,
         ...(parsed.success === true && parsed.preexisting === true
           ? { preexisting: true as const }
-          : {})
+          : {}),
+        ...(parsed.unrun_tests_only === true ? { unrunTestsOnly: true as const } : {})
       };
     }
     return { outcome: "fail", summary };
@@ -198,6 +201,7 @@ export async function recordVerificationEvidence(options: {
         outcome: parsed.outcome,
         summary: parsed.summary,
         ...(parsed.preexisting ? { preexisting: true as const } : {}),
+        ...(parsed.unrunTestsOnly ? { unrunTestsOnly: true as const } : {}),
         identity: {
           subjectHashes: Object.fromEntries(subject.map((file) => [file, changedHashes[file]!])),
           checkArgsHash: hashEvidenceValue(spec.args),
@@ -300,6 +304,27 @@ function hasFreshPassWithHashes(
       epoch: options.epoch ?? VERIFICATION_EPOCH
     }
   });
+}
+
+/**
+ * Whether the newest run of the check over these files, as they are now, came
+ * out partial for no other reason than tests that cannot run here.
+ */
+export async function hasFreshUnrunTestsOnly(options: FreshVerificationOptions): Promise<boolean> {
+  const subject = [...new Set(options.subjects)].sort();
+  const hashes = await hashEvidenceSubjects(options.workspaceRoot, subject);
+  const epoch = options.epoch ?? VERIFICATION_EPOCH;
+  const latest = options.ledger
+    .all()
+    .filter(
+      (record) =>
+        record.checkId === options.checkId &&
+        record.identity.epoch === epoch &&
+        subject.every((file) => record.subject.includes(file)) &&
+        hashesMatchForSubjects(record.identity.subjectHashes, hashes, subject)
+    )
+    .at(-1);
+  return latest?.unrunTestsOnly === true;
 }
 
 /** Pass or infrastructure skip — both remove the check from the subtractive planner. */

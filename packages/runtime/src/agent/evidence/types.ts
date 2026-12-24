@@ -49,6 +49,11 @@ export interface EvidenceRecord {
    * (`recordCountsAsPass`) while the ledger never claims a pass.
    */
   preexisting?: true;
+  /**
+   * Partial for one reason: the project's tests could not run here. Never a
+   * pass; a workplan slice may advance on it, marked unverified.
+   */
+  unrunTestsOnly?: true;
   /** Runner-owned test identifiers, kept structured for cross-run regression comparison. */
   failingTests?: string[];
   artifacts?: string[];

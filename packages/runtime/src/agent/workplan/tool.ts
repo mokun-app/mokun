@@ -487,14 +487,38 @@ function parseStepsArg(args: WorkplanToolArgs, existing: readonly WorkplanStep[]
  */
 export async function updateActiveEpochSliceState(
   scope: WorkplanScope,
-  state: SlicePlanState
+  state: SlicePlanState,
+  /** Step id → whether it now carries the unverified mark; other steps keep theirs. */
+  unverified: ReadonlyMap<string, boolean> = new Map()
 ): Promise<WorkplanEpoch> {
   return serializedOnPlan(scope, async () => {
     const workplan = (await loadWorkplan(scope)) ?? emptyWorkplan();
-    const epoch = epochWithSliceState(ensureActiveEpoch(workplan), state);
+    const epoch = markUnverified(
+      epochWithSliceState(ensureActiveEpoch(workplan), state),
+      unverified
+    );
     await saveWorkplan(scope, upsertWorkplanEpoch(workplan, epoch));
     return epoch;
   });
+}
+
+function markUnverified(epoch: WorkplanEpoch, marks: ReadonlyMap<string, boolean>): WorkplanEpoch {
+  const steps = epoch.steps.map((step) => {
+    const mark = marks.get(step.id);
+    if (mark === undefined) return step;
+    const next = { ...step };
+    if (mark) next.unverified = true;
+    else delete next.unverified;
+    return next;
+  });
+  return { ...epoch, steps };
+}
+
+/** The steps of the active plan that were left behind unverified. */
+export async function unverifiedSteps(scope: WorkplanScope): Promise<WorkplanStep[]> {
+  const workplan = await loadWorkplan(scope);
+  const epoch = workplan ? activeWorkplanEpoch(workplan) : null;
+  return epoch?.steps.filter((step) => step.unverified) ?? [];
 }
 
 /**

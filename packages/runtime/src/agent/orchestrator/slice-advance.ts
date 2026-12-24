@@ -1,18 +1,25 @@
 import type { EvidenceLedger } from "../evidence/evidence-ledger.js";
 import type { RequirementStore } from "../evidence/requirement-store.js";
+import {
+  hasFreshUnrunTestsOnly,
+  outcomeFromVerificationResult
+} from "../evidence/verification-evidence.js";
 import { evaluatePlanCompletion, planCompleteAdvisory } from "../plan-completion.js";
 import {
   evaluateSliceAcceptanceFromEvidence,
-  sliceAcceptanceAdvisory
+  sliceAcceptanceAdvisory,
+  type SliceAcceptanceResult
 } from "../slice-acceptance.js";
 import {
   advanceSlice,
   canAdvanceSlice,
   getActiveSlice,
-  type SlicePlanState
+  type SlicePlanState,
+  type WorkSlice
 } from "../slice-orchestrator.js";
 import { formatWorkplanPrompt } from "../workplan/render.js";
-import { updateActiveEpochSliceState } from "../workplan/tool.js";
+import { workSliceFromStep } from "../workplan/slice-view.js";
+import { unverifiedSteps, updateActiveEpochSliceState } from "../workplan/tool.js";
 import type { WorkplanScope } from "../workplan/types.js";
 import { classifyToolResultOutcome } from "../tool-result-outcome.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
@@ -58,13 +65,21 @@ export async function tryAdvanceSliceFromAutoVerify(options: {
     /** Infrastructure soft-skip carries `success: true` — skip is not pass. */
     skipped?: boolean | undefined;
     summary?: string | undefined;
+    notChecked?: readonly unknown[] | undefined;
   }>;
   registryToolNames?: string[];
 }): Promise<SliceAdvanceResult> {
-  const trigger = options.results.find(
+  const passed = options.results.find(
     (result) =>
       result.success && result.skipped !== true && isSliceEvidenceTriggerTool(result.check)
   );
+  // A verdict with parts not checked may still be "only the tests could not
+  // run"; the evidence ledger says which.
+  const trigger =
+    passed ??
+    options.results.find(
+      (result) => result.check === "workspace_verify_project" && result.notChecked?.length
+    );
   if (!trigger) {
     return { advanced: false, nextState: options.slicePlanState };
   }
@@ -76,7 +91,7 @@ export async function tryAdvanceSliceFromAutoVerify(options: {
     changedFiles: options.changedFiles,
     triggerToolName: trigger.check,
     triggerContent: JSON.stringify({
-      success: true,
+      ...(passed ? { success: true } : { partial: true, unrun_tests_only: true }),
       ...(trigger.summary ? { summary: trigger.summary } : {})
     }),
     ...(options.requirements ? { requirements: options.requirements } : {}),
@@ -84,7 +99,119 @@ export async function tryAdvanceSliceFromAutoVerify(options: {
   });
 }
 
+/** A verify result that is partial only because the tests cannot run here. */
+export function reportsUnrunTestsOnly(content: string): boolean {
+  return outcomeFromVerificationResult(content).unrunTestsOnly === true;
+}
+
+interface SliceEvidenceOptions {
+  ledger: EvidenceLedger;
+  workspaceRoot: string;
+  changedFiles: string[];
+}
+
+/** Every open check is the project verify, and it is open only for tests that cannot run. */
+async function acceptsUnverified(
+  options: SliceEvidenceOptions,
+  acceptance: SliceAcceptanceResult
+): Promise<boolean> {
+  return (
+    acceptance.missing.every((check) => check === "workspace_verify_project") &&
+    (await hasFreshUnrunTestsOnly({
+      ledger: options.ledger,
+      workspaceRoot: options.workspaceRoot,
+      checkId: "workspace_verify_project",
+      subjects: options.changedFiles
+    }))
+  );
+}
+
+/** A later real pass takes the unverified mark off the slices it covers. */
+async function clearVerifiedMarks(
+  options: SliceEvidenceOptions & {
+    slicePlanState: SlicePlanState;
+    workplanScope: WorkplanScope;
+    registryToolNames?: string[];
+  }
+): Promise<void> {
+  const verified = new Map<string, boolean>();
+  for (const step of await unverifiedSteps(options.workplanScope)) {
+    const acceptance = await evaluateSliceAcceptanceFromEvidence({
+      slice: workSliceFromStep(step),
+      ledger: options.ledger,
+      workspaceRoot: options.workspaceRoot,
+      changedFiles: options.changedFiles,
+      ...(options.registryToolNames ? { registryToolNames: options.registryToolNames } : {})
+    });
+    if (acceptance.satisfied) verified.set(step.id, false);
+  }
+  if (verified.size > 0) {
+    await updateActiveEpochSliceState(options.workplanScope, options.slicePlanState, verified);
+  }
+}
+
+/**
+ * The last slice has nothing to advance to: it is marked where it stands when
+ * only unrun tests keep it open, else the plan may be complete.
+ */
+async function settleLastSlice(
+  options: SliceEvidenceOptions & {
+    slicePlanState: SlicePlanState;
+    workplanScope: WorkplanScope;
+    requirements?: RequirementStore;
+    registryToolNames?: string[];
+  }
+): Promise<SliceAdvanceResult> {
+  const { slicePlanState } = options;
+  const unmoved = { advanced: false, nextState: slicePlanState };
+  const slice = getActiveSlice(slicePlanState);
+  if (slice) {
+    const acceptance = await evaluateSliceAcceptanceFromEvidence({
+      slice,
+      ledger: options.ledger,
+      workspaceRoot: options.workspaceRoot,
+      changedFiles: options.changedFiles,
+      ...(options.registryToolNames ? { registryToolNames: options.registryToolNames } : {})
+    });
+    if (!acceptance.satisfied && (await acceptsUnverified(options, acceptance))) {
+      await updateActiveEpochSliceState(
+        options.workplanScope,
+        slicePlanState,
+        new Map([[slice.id, true]])
+      );
+      return { ...unmoved, control: unverifiedSliceControl(slice) };
+    }
+  }
+  const completion = await evaluatePlanCompletion({
+    workspaceRoot: options.workspaceRoot,
+    changedFiles: options.changedFiles,
+    evidenceLedger: options.ledger,
+    slicePlanState,
+    ...(options.requirements ? { requirementStore: options.requirements } : {}),
+    ...(options.registryToolNames ? { registryToolNames: options.registryToolNames } : {})
+  });
+  return completion.complete
+    ? { ...unmoved, control: { key: "plan-complete", state: planCompleteAdvisory(completion) } }
+    : unmoved;
+}
+
+/** The structured steer that says a slice was left unverified. */
+function unverifiedSliceControl(slice: WorkSlice): SliceControl {
+  return {
+    key: "slice-unverified",
+    state: {
+      kind: "advisory",
+      family: "verification_follow_up",
+      summary: `Slice "${slice.title}" is not verified: the project's tests cannot run here.`,
+      requiredNextAction:
+        "carry on with the plan; wherever you report this slice, say it is not verified",
+      forbiddenPatterns: ["reporting tests of this slice as passed"]
+    }
+  };
+}
+
 function parseToolSucceeded(toolName: string, content: string): boolean {
+  if (toolName === "workspace_verify_project" && reportsUnrunTestsOnly(content)) return true;
   const outcome = classifyToolResultOutcome(content);
   if (outcome.status === "blocked" || outcome.status === "failure") return false;
 
@@ -140,24 +267,9 @@ export async function tryAdvanceSliceFromEvidence(options: {
     return { advanced: false, nextState: slicePlanState };
   }
 
-  if (!canAdvanceSlice(slicePlanState)) {
-    const completion = await evaluatePlanCompletion({
-      workspaceRoot: options.workspaceRoot,
-      changedFiles: options.changedFiles,
-      evidenceLedger: options.ledger,
-      slicePlanState,
-      ...(options.requirements ? { requirementStore: options.requirements } : {}),
-      ...(options.registryToolNames ? { registryToolNames: options.registryToolNames } : {})
-    });
-    if (completion.complete) {
-      return {
-        advanced: false,
-        nextState: slicePlanState,
-        control: { key: "plan-complete", state: planCompleteAdvisory(completion) }
-      };
-    }
-    return { advanced: false, nextState: slicePlanState };
-  }
+  await clearVerifiedMarks(options);
+
+  if (!canAdvanceSlice(slicePlanState)) return settleLastSlice(options);
 
   const activeSlice = getActiveSlice(slicePlanState);
   if (!activeSlice) {
@@ -173,7 +285,8 @@ export async function tryAdvanceSliceFromEvidence(options: {
     ...(options.registryToolNames ? { registryToolNames: options.registryToolNames } : {})
   });
 
-  if (!acceptance.satisfied) {
+  const unverified = !acceptance.satisfied && (await acceptsUnverified(options, acceptance));
+  if (!acceptance.satisfied && !unverified) {
     // Only surface the blocker when verify_project claimed success but evidence is incomplete.
     if (triggerToolName === "workspace_verify_project") {
       return {
@@ -190,7 +303,11 @@ export async function tryAdvanceSliceFromEvidence(options: {
 
   const nextState = advanceSlice(slicePlanState);
   const nextSlice = getActiveSlice(nextState);
-  const epoch = await updateActiveEpochSliceState(options.workplanScope, nextState);
+  const epoch = await updateActiveEpochSliceState(
+    options.workplanScope,
+    nextState,
+    new Map([[activeSlice.id, unverified]])
+  );
 
   const nudge = nextSlice
     ? "\n\nEvidence advanced the slice — continue only if this slice still needs work. " +
@@ -200,6 +317,11 @@ export async function tryAdvanceSliceFromEvidence(options: {
   return {
     advanced: true,
     nextState,
-    systemMessage: `${formatWorkplanPrompt(epoch)}\n\nPrevious slice verified. Continue with the active slice only.${nudge}`
+    systemMessage: `${formatWorkplanPrompt(epoch)}\n\n${
+      unverified
+        ? "Previous slice advanced unverified: its tests cannot run here."
+        : "Previous slice verified."
+    } Continue with the active slice only.${nudge}`,
+    ...(unverified ? { control: unverifiedSliceControl(activeSlice) } : {})
   };
 }

@@ -33,6 +33,7 @@ export function stepFromWorkSlice(slice: WorkSlice, prior?: WorkplanStep): Workp
     requirements: requirementsForSlice(slice, prior),
     ...(prior?.notes?.length ? { notes: prior.notes } : {}),
     ...(prior?.status ? { status: prior.status } : {}),
+    ...(prior?.unverified ? { unverified: prior.unverified } : {}),
     allowedPatterns: [...slice.allowedPatterns],
     acceptanceChecks: [...slice.acceptanceChecks],
     ...(slice.requiredHarnessChecks

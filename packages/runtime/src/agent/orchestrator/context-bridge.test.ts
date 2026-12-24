@@ -237,6 +237,16 @@ describe("context-bridge goal anchors (KV-cache audit 1-10)", () => {
     expect(seed.blocked).toEqual([]);
   });
 
+  it("says a finished step is not verified when its tests could not run", () => {
+    const seed = extractStructuredBridgeSeed([], {
+      workplanSteps: [
+        { id: "a", title: "Import", status: "done", unverified: true },
+        { id: "b", title: "Export", status: "done" }
+      ]
+    });
+    expect(seed.done).toEqual(["`a` Import (not verified)", "`b` Export"]);
+  });
+
   it("buckets a non-English plan by typed status", () => {
     const seed = extractStructuredBridgeSeed([], {
       workplanSteps: [

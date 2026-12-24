@@ -333,7 +333,8 @@ function absorbWorkplanSteps(
   steps: readonly WorkplanStepProgress[]
 ): void {
   for (const step of steps) {
-    const line = truncate(`\`${step.id}\` ${step.title}`.replace(/\s+/g, " "), 160, "");
+    const mark = step.unverified ? " (not verified)" : "";
+    const line = `${truncate(`\`${step.id}\` ${step.title}`.replace(/\s+/g, " "), 160, "")}${mark}`;
     if (step.status === "done") arrays.done.push(line);
     else if (step.status === "active") arrays.inProgress.push(line);
     else if (step.status === "pending") arrays.nextSteps.push(line);

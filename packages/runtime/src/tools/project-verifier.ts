@@ -176,6 +176,22 @@ function isPartialVerdict(facts: PartialVerdictFacts): boolean {
   );
 }
 
+/**
+ * Partial only because the tests cannot run here: without the test check the
+ * verdict would be a pass, and nothing else was stopped before it could judge.
+ * A test run cut by its deadline could have run, so it is not this case.
+ */
+function unrunTestsAreTheOnlyGap(facts: PartialVerdictFacts): boolean {
+  if (!facts.checks.some(isTestNotRun) || facts.skipped.some((check) => check.cut)) return false;
+  const others = (checks: readonly ProjectVerifyCheck[]): ProjectVerifyCheck[] =>
+    checks.filter((check) => !isTestNotRun(check));
+  return !isPartialVerdict({
+    ...facts,
+    checks: others(facts.checks),
+    skipped: others(facts.skipped)
+  });
+}
+
 export async function workspaceProjectVerify(options: ProjectVerifyOptions): Promise<string> {
   const {
     workspaceRoot,
@@ -262,6 +278,19 @@ export async function workspaceProjectVerify(options: ProjectVerifyOptions): Pro
     scaffoldPackageOnly
   });
   const success = failures.length === 0 && !partial;
+  const onlyTestsUnrun =
+    partial &&
+    factFailures.length === 0 &&
+    !attribution.unavailable &&
+    unrunTestsAreTheOnlyGap({
+      workspaceRoot: options.workspaceRoot,
+      checks,
+      executed,
+      skipped,
+      failureCount: failures.length,
+      vanillaStatic,
+      scaffoldPackageOnly
+    });
   const summary =
     composeVerifySummary({ failures, partial, executed, skipped }) +
     describePreexisting(attribution) +
@@ -271,6 +300,7 @@ export async function workspaceProjectVerify(options: ProjectVerifyOptions): Pro
   return JSON.stringify({
     success,
     partial,
+    ...(onlyTestsUnrun ? { unrun_tests_only: true } : {}),
     ...(selectedChecks.length > 0 ? { requested_checks: selectedChecks } : {}),
     summary,
     check_count: executed.length,

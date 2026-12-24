@@ -8,6 +8,8 @@ export interface WorkplanStepProgress {
   id: string;
   title: string;
   status: ProjectedStepStatus | undefined;
+  /** Left behind while the project's tests could not run. */
+  unverified?: true;
 }
 
 const SLICE_MARKERS: Record<ProjectedStepStatus, string> = {
@@ -20,6 +22,10 @@ const SLICE_MARKERS: Record<ProjectedStepStatus, string> = {
 function sliceStatus(index: number, activeIndex: number): ProjectedStepStatus {
   if (index === activeIndex) return "active";
   return index < activeIndex ? "done" : "pending";
+}
+
+function isUnverified(epoch: WorkplanEpoch, stepId: string): boolean {
+  return epoch.steps.some((step) => step.id === stepId && step.unverified === true);
 }
 
 function planSteps(epoch: WorkplanEpoch) {
@@ -44,7 +50,8 @@ export function workplanStepProgress(
   const slices = (sliceState?.slices ?? []).map((slice, i) => ({
     id: slice.id,
     title: slice.title,
-    status: sliceStatus(i, sliceState!.activeIndex)
+    status: sliceStatus(i, sliceState!.activeIndex),
+    ...(isUnverified(epoch, slice.id) ? { unverified: true as const } : {})
   }));
   const steps = planSteps(epoch).map((step) => ({
     id: step.id,
@@ -75,7 +82,8 @@ export function formatWorkplanPrompt(
     for (let i = 0; i < sliceState.slices.length; i++) {
       const slice = sliceState.slices[i]!;
       const marker = SLICE_MARKERS[sliceStatus(i, sliceState.activeIndex)];
-      lines.push(`${i + 1}. **${slice.title}** \`id=${slice.id}\` (${marker})`);
+      const unverified = isUnverified(epoch, slice.id) ? ", not verified" : "";
+      lines.push(`${i + 1}. **${slice.title}** \`id=${slice.id}\` (${marker}${unverified})`);
       if (slice.allowedPatterns[0] !== "*") {
         lines.push(`   Allowed paths: ${slice.allowedPatterns.join(", ")}`);
       } else {

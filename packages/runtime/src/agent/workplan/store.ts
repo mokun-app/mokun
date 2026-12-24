@@ -94,6 +94,7 @@ function isWorkplanStep(value: unknown): boolean {
   ) {
     return false;
   }
+  if (value.unverified !== undefined && value.unverified !== true) return false;
   return value.status === undefined || (isString(value.status) && STEP_STATUSES.has(value.status));
 }
 
