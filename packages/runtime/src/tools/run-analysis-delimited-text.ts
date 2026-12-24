@@ -86,24 +86,75 @@ const LATIN_SINGLE_BYTE = new Set([
   "windows-1254"
 ]);
 
+const MULTI_BYTE = new Set(["big5", "euc-jp", "euc-kr", "gb18030", "shift_jis"]);
+
+/** Bytes windows-1252 leaves undefined: a file holding one is no Western text. */
+const UNDEFINED_IN_WINDOWS_1252 = new Set([0x81, 0x8d, 0x8f, 0x90, 0x9d]);
+
+/**
+ * East Asian prose and lists put characters side by side or end them on a high
+ * byte; an accented Western letter read as a lead byte swallows the ASCII
+ * letter after it and stands alone. Share of characters that show the former,
+ * on invented samples: 1.0 for Big5, Shift_JIS, GBK, EUC-KR and EUC-JP
+ * sentences and lists; 0 – 0.46 for German text that decodes as Big5 or
+ * GB18030 (0.46 only for compounds chaining ü, ß and ö).
+ * @provenance measured
+ */
+const MIN_CARRIED_SHARE = 2 / 3;
+
+/** Bytes of the character starting at `at`, in a sequence the decoder accepts. */
+function characterLength(buf: Buffer, at: number, label: string): number {
+  const lead = buf[at]!;
+  if (lead < 0x80) return 1;
+  // Half-width katakana is one byte.
+  if (label === "shift_jis" && lead >= 0xa1 && lead <= 0xdf) return 1;
+  if (label === "euc-jp" && lead === 0x8f) return 3;
+  const second = buf[at + 1] ?? 0;
+  return label === "gb18030" && second >= 0x30 && second <= 0x39 ? 4 : 2;
+}
+
+/** Whether the bytes carry a multi-byte reading, not just permit it. */
+function carriesMultiByte(buf: Buffer, label: string): boolean {
+  let characters = 0;
+  let carried = 0;
+  let neighbour = false;
+  for (let at = 0; at < buf.length;) {
+    const length = characterLength(buf, at, label);
+    const wide = buf[at]! >= 0x80;
+    if (wide) {
+      characters++;
+      const highTail = length > 1 && buf[at + length - 1]! >= 0x80;
+      if (highTail || neighbour || (buf[at + length] ?? 0) >= 0x80) carried++;
+    }
+    neighbour = wide;
+    at += length;
+  }
+  return carried >= characters * MIN_CARRIED_SHARE;
+}
+
 /**
  * Non-UTF-8 bytes in any script: Japanese Excel saves CSV as Shift_JIS,
  * Chinese as GB18030 / Big5, Korean as EUC-KR, Russian as windows-1251 —
  * all of which become mojibake when read as
  * windows-1252. A candidate is used only if it decodes the whole file
- * without an invalid sequence.
+ * without an invalid sequence, and a multi-byte one over a possible
+ * windows-1252 reading only if the bytes carry it.
  */
 function decodeLegacyBytes(buf: Buffer): { text: string; encoding: string } {
-  for (const match of chardet().analyse(buf.subarray(0, DETECT_SAMPLE_BYTES))) {
+  const sample = buf.subarray(0, DETECT_SAMPLE_BYTES);
+  for (const match of chardet().analyse(sample)) {
     if (match.confidence <= 0) break;
     const label = match.name.toLowerCase();
     if (LATIN_SINGLE_BYTE.has(label)) break;
     if (label === "utf-8" || label === "ascii") continue;
     try {
-      return {
-        text: new TextDecoder(label as DecoderLabel, { fatal: true }).decode(buf),
-        encoding: label
-      };
+      const text = new TextDecoder(label as DecoderLabel, { fatal: true }).decode(buf);
+      const western =
+        MULTI_BYTE.has(label) &&
+        !carriesMultiByte(sample, label) &&
+        !sample.some((byte) => UNDEFINED_IN_WINDOWS_1252.has(byte));
+      if (western) break;
+      return { text, encoding: label };
     } catch (error) {
       noteSuppressedError("run-analysis-delimited-text.decodeLegacyBytes", error, "probe");
     }

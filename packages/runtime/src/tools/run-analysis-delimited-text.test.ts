@@ -65,6 +65,59 @@ describe("decodeDelimitedBytes — legacy charsets in any script", () => {
   }
 });
 
+describe("decodeDelimitedBytes — a multi-byte guess needs the bytes to carry it", () => {
+  const latin1 = (text: string) => Buffer.from(text, "latin1");
+
+  it.each([
+    ["one umlaut in a long ASCII text", `${"x".repeat(5000)}f\u00fcr${"y".repeat(5000)}`],
+    [
+      "umlauts inside words",
+      "M\u00fcller f\u00e4hrt \u00fcber K\u00f6ln nach Z\u00fcrich und gr\u00fc\u00dft J\u00f6rg.\n"
+    ],
+    [
+      "umlauts beside sharp s",
+      "Stra\u00dfenbahn\u00fcberf\u00fchrung, Fu\u00dfg\u00e4nger\u00fcbergang, Gr\u00f6\u00dfenma\u00dfst\u00e4be\n"
+    ]
+  ])("reads %s as windows-1252", (_name, text) => {
+    expect(decodeDelimitedBytes(latin1(text))).toEqual({ text, encoding: "windows-1252" });
+  });
+
+  it("leaves bytes that are valid UTF-8 alone", () => {
+    const bytes = latin1("CAF\u00c9\u00a0NOIR\n");
+    expect(decodeDelimitedBytes(bytes)).toEqual({
+      text: bytes.toString("utf8"),
+      encoding: "utf-8"
+    });
+  });
+
+  it.each([
+    [
+      "big5",
+      "a4b5a4d1a4d1aef0abdca66ea141a7daadcca440b05fa568a4bdb6e9b4b2a842a1430ab9cfaed1c05daabab773aed1a477b867bee3b27aa7b9b2a6a1430a",
+      "今天天氣很好"
+    ],
+    [
+      "shift_jis",
+      "8365835883672c8366815b835e2c835483938376838b0a838a839383532c836f836983692c8381838d83930a",
+      "テスト,データ"
+    ],
+    [
+      "gb18030",
+      "bdf1ccecccecc6f8badcbac3a3acced2c3c7d2bbc6f0c8a5b9abd4b0c9a2b2bda1a30acdbccae9b9ddb5c4d0c2cae9d2d1beadd5fbc0edcdeab1cfa1a30a",
+      "今天天气很好"
+    ],
+    [
+      "euc-kr",
+      "bfc0b4c3c0ba20b3afbebeb0a120bec6c1d620c1c1bec6bcad20b0f8bff8c0bb20bbeac3a5c7dfbdc0b4cfb4d92e0ab5b5bcadb0fcbfa1bcad20c3a5c0bb20baf4b7c8bdc0b4cfb4d92e0a",
+      "오늘은 날씨가"
+    ]
+  ])("still reads %s prose and lists", (encoding, hex, expected) => {
+    const decoded = decodeDelimitedBytes(Buffer.from(hex, "hex"));
+    expect(decoded.encoding).toBe(encoding);
+    expect(decoded.text).toContain(expected);
+  });
+});
+
 describe("takeExcelSepDirective", () => {
   it("honors SEP=; and drops the control line", () => {
     const { text, forcedDelimiter } = takeExcelSepDirective("SEP=;\na;b\n1;2\n");

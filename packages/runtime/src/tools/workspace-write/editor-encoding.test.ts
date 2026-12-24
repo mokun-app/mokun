@@ -230,8 +230,19 @@ describe("a whole-file rewrite and the file's encoding", () => {
     expect(result.stored_differs).toBeUndefined();
   });
 
-  it("writes UTF-8, never a guessed charset, when a lone umlaut reads as another script", async () => {
+  it("keeps windows-1252 for a long ASCII file with a lone umlaut", async () => {
     const before = Buffer.from(`${"x".repeat(5000)}f\u00fcr${"y".repeat(5000)}`, "latin1");
+    const ws = await workspace({ "a.txt": before });
+    await ws.tools.replace("a.txt", "f\u00fcr", "f\u00fcrs");
+    await ws.tools.create("a.txt", REWRITE);
+    expect(await ws.bytes("a.txt")).toEqual(Buffer.from(REWRITE, "latin1"));
+  });
+
+  it("writes UTF-8 over an encoding it cannot write back and says so", async () => {
+    const before = Buffer.from(
+      "a4b5a4d1a4d1aef0abdca66ea141a7daadcca440b05fa568a4bdb6e9b4b2a842a1430a",
+      "hex"
+    );
     const ws = await workspace({ "a.txt": before });
     const result = await ws.tools.create("a.txt", REWRITE);
     expect(await ws.bytes("a.txt")).toEqual(Buffer.from(REWRITE, "utf8"));
