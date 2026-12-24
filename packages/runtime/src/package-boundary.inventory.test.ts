@@ -2,8 +2,9 @@
  * Phase 2 — executable package-boundary inventory.
  * Pins runtime barrel imports, CLI deep imports, core isolation, Tauri web
  * bundle isolation from the Node runtime barrel, package-level
- * dependency direction (no circular package deps) and module import cycles
- * inside runtime.
+ * dependency direction (no circular package deps), module import cycles
+ * inside runtime, the import direction between runtime folders and mocked
+ * module paths that name no module.
  */
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -11,6 +12,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
+import { danglingMockPaths } from "../../../scripts/release/move-check.mjs";
+import {
+  LAYERING_BASELINE_PATH,
+  measureLayering
+} from "../../../scripts/release/runtime-layering.mjs";
 import { importSpecifiers, parseSource } from "../../../scripts/release/source-ast.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -37,6 +43,28 @@ function specifiersOf(abs: string, valueOnly = false): string[] {
 /** Value import of the Node barrel (or a deep runtime path) into the web bundle. */
 function isTauriRuntimeValueImport(specifier: string): boolean {
   return specifier === "@mokun/runtime" || DEEP_RUNTIME_SRC.test(specifier);
+}
+
+/**
+ * Imports that point from a lower runtime layer into a higher one, as
+ * `<from> -> <to>` in `src`-relative paths: `value` loads the target, `type`
+ * only names its types. The layers are `RUNTIME_LAYERS` in
+ * `scripts/release/runtime-layering.mjs`. A new row may not appear, and a row
+ * whose import is gone is stale: `npm run lint:layering:baseline` rewrites the
+ * file after a fix.
+ */
+const LAYERING_BASELINE: { value: string[]; type: string[] } = JSON.parse(
+  readFileSync(LAYERING_BASELINE_PATH, "utf8")
+);
+
+function walkTests(dir: string, out: string[] = []): string[] {
+  for (const name of readdirSync(dir)) {
+    if (name === "node_modules" || name === "dist") continue;
+    const abs = path.join(dir, name);
+    if (statSync(abs).isDirectory()) walkTests(abs, out);
+    else if (/\.test\.tsx?$/.test(name)) out.push(abs);
+  }
+  return out;
 }
 
 function walkSource(dir: string, out: string[] = [], extensions = /\.(ts|mjs|js)$/): string[] {
@@ -207,6 +235,54 @@ describe("package boundary inventory (Phase 2)", () => {
       cycle.map((abs) => path.relative(RUNTIME_SRC, abs).split(path.sep).join("/"))
     );
     expect(cycles).toEqual([]);
+  });
+
+  describe("runtime layers", () => {
+    const measured = measureLayering();
+
+    it("gives every runtime folder a layer", () => {
+      expect(
+        measured.unlayered,
+        "Add the folder to RUNTIME_LAYERS in scripts/release/runtime-layering.mjs."
+      ).toEqual([]);
+    });
+
+    it("adds no import from a lower layer into a higher one", () => {
+      const added = (["value", "type"] as const).flatMap((kind) => {
+        const known = new Set(LAYERING_BASELINE[kind]);
+        return measured[kind].filter((edge) => !known.has(edge)).map((edge) => `${kind}: ${edge}`);
+      });
+      expect(
+        added,
+        "A lower layer may not import a higher one. Move the shared piece down to the layer both sides may use, or pass the value in; do not add a baseline row."
+      ).toEqual([]);
+    });
+
+    it("drops layering baseline rows whose import is gone", () => {
+      const stale = (["value", "type"] as const).flatMap((kind) => {
+        const present = new Set(measured[kind]);
+        return LAYERING_BASELINE[kind]
+          .filter((edge) => !present.has(edge))
+          .map((edge) => `${kind}: ${edge}`);
+      });
+      expect(
+        stale,
+        "Delete these rows from layering.baseline.json (or run `npm run lint:layering:baseline`) so the class only shrinks."
+      ).toEqual([]);
+    });
+  });
+
+  it("mocks only modules that exist", () => {
+    // A mocked path that names no file mocks nothing and reports nothing, so
+    // the test keeps passing against the real module after a file moved.
+    const dangling = [RUNTIME_SRC, CORE_SRC, CLI_SRC, TAURI_SRC].flatMap((root) =>
+      walkTests(root).flatMap((abs) =>
+        danglingMockPaths(abs).map(
+          ({ specifier, line }) => `${path.relative(REPO_ROOT, abs)}:${line} ${specifier}`
+        )
+      )
+    );
+    expect(dangling).toEqual([]);
   });
 
   it("pins the Tauri web bundle away from runtime value imports", () => {
