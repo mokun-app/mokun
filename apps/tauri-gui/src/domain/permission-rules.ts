@@ -45,6 +45,8 @@ export interface PermissionRuleView {
   raw: string;
   decision: PermissionRuleDecision;
   source: PermissionRuleSource;
+  /** A deny / ask rule gone from the project's file that stays in force until removed here. */
+  kept?: true;
 }
 
 /** A layer the user edits from Settings (runtime `EDITABLE_PERMISSION_LAYERS`). */
@@ -106,7 +108,12 @@ export function readPermissionRules(value: unknown): PermissionRulesView {
     const source = readSource(entry.source);
     const decision = PERMISSION_RULE_DECISIONS.find((known) => known === entry.decision);
     if (typeof entry.raw !== "string" || entry.raw.length === 0 || !source || !decision) continue;
-    rules.push({ raw: entry.raw, decision, source });
+    rules.push({
+      raw: entry.raw,
+      decision,
+      source,
+      ...(entry.kept === true ? { kept: true as const } : {})
+    });
   }
   const defaultMode = APPROVAL_MODES.find((mode) => mode === value.defaultMode);
   return {
@@ -152,12 +159,15 @@ export function permissionRuleDecisionLabel(decision: PermissionRuleDecision): s
   }
 }
 
-/** The rule lives in a layer the user edits here; every other row is read-only. */
-export function isPermissionRuleEditable(
+/**
+ * The rule can be removed here: it lives in a layer the user edits, or only this computer still
+ * holds it. A rule still in a layer's file that is not edited here is read-only.
+ */
+export function isPermissionRuleRemovable(
   view: PermissionRulesView,
   rule: PermissionRuleView
 ): boolean {
-  return view.editableLayers.some((layer) => layer.source === rule.source);
+  return rule.kept === true || view.editableLayers.some((layer) => layer.source === rule.source);
 }
 
 /** Name of an editable layer in the add-rule picker. */

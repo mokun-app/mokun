@@ -59,6 +59,10 @@ export interface MokunBackupOutcome {
   copiedFiles?: number;
   projectStateFiles?: number;
   skippedProjectRoots?: string[];
+  /** What the archive held that could not be read and was left out. */
+  unreadableChats?: number;
+  unreadableProjects?: number;
+  unreadableWorkplans?: number;
   mode?: string;
   pendingFolderGrants?: RestoredFolderGrant[];
 }
@@ -124,6 +128,15 @@ export async function importMokunBackupFromGrant(
     ...(typeof result.copiedFiles === "number" ? { copiedFiles: result.copiedFiles } : {}),
     ...(typeof result.projectStateFiles === "number"
       ? { projectStateFiles: result.projectStateFiles }
+      : {}),
+    ...(typeof result.unreadableChats === "number"
+      ? { unreadableChats: result.unreadableChats }
+      : {}),
+    ...(typeof result.unreadableProjects === "number"
+      ? { unreadableProjects: result.unreadableProjects }
+      : {}),
+    ...(typeof result.unreadableWorkplans === "number"
+      ? { unreadableWorkplans: result.unreadableWorkplans }
       : {}),
     ...(Array.isArray(result.skippedProjectRoots)
       ? {

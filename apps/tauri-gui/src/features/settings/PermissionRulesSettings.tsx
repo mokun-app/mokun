@@ -4,7 +4,8 @@
  * layer files, the rules by decision with their source, ignored allow rules,
  * the default mode and load errors. Rules of the layers the runtime reports
  * as editable (user file, project-local file) are added and removed here
- * (`addPermissionRule` / `removePermissionRule`); every other row is locked.
+ * (`addPermissionRule` / `removePermissionRule`), and a `kept` rule gone from the
+ * project's file can be removed too; every other row is locked.
  */
 
 import { EmptyState } from "../../ui/primitives/EmptyState.js";
@@ -13,7 +14,7 @@ import { useCallback, useEffect, useState, type JSX } from "react";
 import { approvalModeChrome } from "../../domain/approval-mode.js";
 import {
   PERMISSION_RULE_DECISIONS,
-  isPermissionRuleEditable,
+  isPermissionRuleRemovable,
   permissionRuleDecisionLabel,
   permissionRuleSourceLabel,
   permissionRuleSourceMayGrant,
@@ -97,6 +98,98 @@ const LIST_STYLE = {
   flexDirection: "column"
 } as const;
 
+/** The remove control, or the lock of a rule that stays. */
+function RuleControl({
+  mode,
+  rule,
+  removable,
+  saving,
+  onRemove
+}: {
+  mode: ThemeMode;
+  rule: PermissionRuleView;
+  removable: boolean;
+  saving: boolean;
+  /** Absent → the card is read-only. */
+  onRemove: (() => void) | undefined;
+}): JSX.Element | null {
+  if (!onRemove) return null;
+  if (removable) {
+    return (
+      <ToolbarButton
+        mode={mode}
+        label={uiText("settings.permissions.removeRule", { rule: rule.raw })}
+        glyph="minus-circle"
+        disabled={saving}
+        onClick={onRemove}
+      />
+    );
+  }
+  return (
+    <span
+      aria-label={uiText("settings.permissions.readOnlyRule")}
+      title={uiText("settings.permissions.readOnlyHint")}
+      style={{
+        display: "inline-flex",
+        width: 26,
+        justifyContent: "center",
+        color: paletteFor(mode).inkMuted
+      }}
+    >
+      <PhosphorGlyph id="lock" size={iconSizes.inline} />
+    </span>
+  );
+}
+
+function RuleRow(props: {
+  mode: ThemeMode;
+  rule: PermissionRuleView;
+  removable: boolean;
+  saving: boolean;
+  onRemove: (() => void) | undefined;
+}): JSX.Element {
+  const { mode, rule } = props;
+  const palette = paletteFor(mode);
+  return (
+    <div style={RULE_ROW_STYLE}>
+      <span
+        aria-hidden="true"
+        style={{ display: "inline-flex", color: palette[DECISION_TONE[rule.decision]] }}
+      >
+        <PhosphorGlyph id={DECISION_GLYPH[rule.decision]} size={iconSizes.control} />
+      </span>
+      <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
+        <span title={rule.raw} style={{ ...monoStyle(), color: palette.ink }}>
+          {rule.raw}
+        </span>
+        {rule.kept ? (
+          <span style={{ ...sizeStyle("bodySmall"), color: palette.inkMuted }}>
+            {uiText("settings.permissions.keptRule")}
+          </span>
+        ) : null}
+      </span>
+      <SourceBadge mode={mode} source={rule.source} />
+      <RuleControl {...props} />
+    </div>
+  );
+}
+
+const RULE_ROW_STYLE = {
+  display: "flex",
+  alignItems: "center",
+  gap: 10,
+  padding: "6px 0"
+} as const;
+
+function monoStyle() {
+  return {
+    fontFamily: fontStacks.mono,
+    ...sizeStyle("monoCaption"),
+    overflowWrap: "anywhere",
+    minWidth: 0
+  } as const;
+}
+
 export function PermissionRulesSettings({
   mode,
   actions
@@ -133,35 +226,6 @@ export function PermissionRulesSettings({
     [edit]
   );
 
-  const ruleTrailing = (rule: PermissionRuleView, editable: boolean): JSX.Element | null => {
-    if (!edit) return null;
-    if (editable) {
-      return (
-        <ToolbarButton
-          mode={mode}
-          label={uiText("settings.permissions.removeRule", { rule: rule.raw })}
-          glyph="minus-circle"
-          disabled={saving}
-          onClick={() => void runEdit("remove", rule.source, rule.decision, rule.raw)}
-        />
-      );
-    }
-    return (
-      <span
-        aria-label={uiText("settings.permissions.readOnlyRule")}
-        title={uiText("settings.permissions.readOnlyHint")}
-        style={{
-          display: "inline-flex",
-          width: 26,
-          justifyContent: "center",
-          color: palette.inkMuted
-        }}
-      >
-        <PhosphorGlyph id="lock" size={iconSizes.inline} />
-      </span>
-    );
-  };
-
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -194,13 +258,8 @@ export function PermissionRulesSettings({
     }
   }, [load]);
 
-  const mono = {
-    fontFamily: fontStacks.mono,
-    ...sizeStyle("monoCaption"),
-    overflowWrap: "anywhere",
-    minWidth: 0
-  } as const;
-  const row = { display: "flex", alignItems: "center", gap: 10, padding: "6px 0" } as const;
+  const mono = monoStyle();
+  const row = RULE_ROW_STYLE;
   const ruleCount = view?.rules.length ?? 0;
   const summary =
     view === null
@@ -311,22 +370,17 @@ export function PermissionRulesSettings({
                     {rules.map((rule, index) => (
                       <li key={`${rule.source}|${rule.raw}`}>
                         {index > 0 ? <SettingsDivider mode={mode} /> : null}
-                        <div style={row}>
-                          <span
-                            aria-hidden="true"
-                            style={{
-                              display: "inline-flex",
-                              color: palette[DECISION_TONE[decision]]
-                            }}
-                          >
-                            <PhosphorGlyph id={DECISION_GLYPH[decision]} size={iconSizes.control} />
-                          </span>
-                          <span title={rule.raw} style={{ ...mono, flex: 1, color: palette.ink }}>
-                            {rule.raw}
-                          </span>
-                          <SourceBadge mode={mode} source={rule.source} />
-                          {ruleTrailing(rule, isPermissionRuleEditable(view, rule))}
-                        </div>
+                        <RuleRow
+                          mode={mode}
+                          rule={rule}
+                          removable={isPermissionRuleRemovable(view, rule)}
+                          saving={saving}
+                          onRemove={
+                            edit
+                              ? () => void runEdit("remove", rule.source, rule.decision, rule.raw)
+                              : undefined
+                          }
+                        />
                       </li>
                     ))}
                   </ul>

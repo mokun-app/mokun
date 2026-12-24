@@ -20,6 +20,7 @@ import { backupPasswordRows, useBackupPassword } from "./backup-password.js";
 import { useBackupRunner } from "./use-backup-runner.js";
 import { useConfirmAlert, type ConfirmRequest } from "../../ui/primitives/AlertDialog.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { formatLocale } from "../../domain/ui-locale.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
 import {
   RestoredFolderGrantsSection,
@@ -38,16 +39,43 @@ export interface BackupOutcome {
   projectStateFiles?: number;
   /** Project folders the archive named that this computer did not know; their plans wait. */
   skippedProjectRoots?: string[];
+  /** What the archive held that could not be read and was left out. */
+  unreadableChats?: number;
+  unreadableProjects?: number;
+  unreadableWorkplans?: number;
   /** Folder access a restore left off until the user allows it. */
   pendingFolderGrants?: RestoredFolderGrant[];
 }
 
-/** The import note; a restore that kept plans for unknown folders says they wait. */
+/** One line naming how much of the archive could not be read; null when everything could. */
+function unreadableLine(result: BackupOutcome): string | null {
+  const left = [
+    { count: result.unreadableChats, key: "importAssistants.counts.chats" },
+    { count: result.unreadableProjects, key: "importAssistants.counts.projects" },
+    { count: result.unreadableWorkplans, key: "settings.backup.taskPlans" }
+  ] as const;
+  const parts = left.flatMap(({ count, key }) =>
+    count !== undefined && count > 0 ? [uiText(key, { count })] : []
+  );
+  if (parts.length === 0) return null;
+  const items = new Intl.ListFormat(formatLocale, { type: "conjunction" }).format(parts);
+  return uiText("settings.backup.unreadableLeftOut", { items });
+}
+
+/**
+ * The import note; a restore that kept plans for unknown folders says they wait, and one that
+ * could not read part of the archive says how much.
+ */
 export function importNote(base: string): (result: BackupOutcome) => string {
-  return (result) =>
-    result.skippedProjectRoots !== undefined && result.skippedProjectRoots.length > 0
-      ? `${base}. ${uiText("settings.backup.plansWaiting")}`
-      : base;
+  return (result) => {
+    const waiting =
+      result.skippedProjectRoots !== undefined && result.skippedProjectRoots.length > 0
+        ? `${base}. ${uiText("settings.backup.plansWaiting")}`
+        : base;
+    const unreadable = unreadableLine(result);
+    if (unreadable === null) return waiting;
+    return waiting === base ? `${base}. ${unreadable}` : `${waiting} ${unreadable}`;
+  };
 }
 
 export interface BackupActions {

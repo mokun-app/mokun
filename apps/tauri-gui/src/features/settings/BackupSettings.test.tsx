@@ -126,6 +126,25 @@ describe("BackupSettings", () => {
     );
   });
 
+  it.each([
+    [
+      { unreadableChats: 2, unreadableProjects: 0, unreadableWorkplans: 1 },
+      "Backup imported (merge). Could not be read and left out: 2 chats and 1 task plan."
+    ],
+    [{ unreadableChats: 0, unreadableProjects: 0 }, "Backup imported (merge)"]
+  ])("says what a restore could not read only when something was: %o", async (counts, note) => {
+    const importBackup = vi.fn().mockResolvedValue({ success: true, ...counts });
+    render(
+      <BackupSettings
+        mode="light"
+        device="this PC"
+        actions={{ exportBackup: vi.fn(), importBackup }}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Import \(merge\)/i }));
+    expect(await screen.findByText(note)).toBeTruthy();
+  });
+
   it("names the device, forwards the language server flag and closes the pane with the danger zone", async () => {
     const exportBackup = vi.fn().mockResolvedValue({ success: true });
     const importBackup = vi.fn().mockResolvedValue({ success: true });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   EMPTY_PERMISSION_RULES,
-  isPermissionRuleEditable,
+  isPermissionRuleRemovable,
   permissionRuleDraftBlockedReason,
   permissionRuleSourceLabel,
   permissionRuleSourceMayGrant,
@@ -93,15 +93,32 @@ describe("readPermissionRules", () => {
         { source: "local", path: "/ws/.mokun/permissions.local.json", allowHonored: false }
       ]
     });
-    expect(isPermissionRuleEditable(view, { raw: "Bash", decision: "deny", source: "local" })).toBe(
-      true
-    );
     expect(
-      isPermissionRuleEditable(view, { raw: "Bash", decision: "deny", source: "project" })
+      isPermissionRuleRemovable(view, { raw: "Bash", decision: "deny", source: "local" })
+    ).toBe(true);
+    expect(
+      isPermissionRuleRemovable(view, { raw: "Bash", decision: "deny", source: "project" })
     ).toBe(false);
     expect(permissionRuleDraftBlockedReason(view, "allow", "local")).toMatch(/ignored/);
     expect(permissionRuleDraftBlockedReason(view, "allow", "user")).toBeUndefined();
     expect(permissionRuleDraftBlockedReason(view, "deny", "local")).toBeUndefined();
+  });
+
+  it("lets a rule only this computer still holds be removed, from a layer not edited here", () => {
+    const view = readPermissionRules({
+      rules: [
+        { raw: "Bash(rm *)", decision: "deny", source: "project", kept: true },
+        { raw: "Bash(curl *)", decision: "ask", source: "claude-import", kept: true },
+        { raw: "Write", decision: "deny", source: "project" }
+      ],
+      editableLayers: []
+    });
+    expect(view.rules.map((rule) => rule.kept === true)).toEqual([true, true, false]);
+    expect(view.rules.map((rule) => isPermissionRuleRemovable(view, rule))).toEqual([
+      true,
+      true,
+      false
+    ]);
   });
 
   it("labels sources and marks only user / managed as granting", () => {

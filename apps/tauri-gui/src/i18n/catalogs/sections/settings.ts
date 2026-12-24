@@ -678,6 +678,9 @@ const en = {
     importPasswordWrong: "That password does not open the backup. Check it and import again.",
     plansWaiting:
       "Task plans for project folders that are not on {{device}} yet are kept. They return when you open those folders.",
+    unreadableLeftOut: "Could not be read and left out: {{items}}.",
+    taskPlans_one: "{{count}} task plan",
+    taskPlans_other: "{{count}} task plans",
     replaceDetail:
       "Overwrites matching chats and replaces memories. It is all or nothing: if anything fails, your data stays as it was. Extra local chats are kept.",
     replaceHint:
@@ -924,6 +927,7 @@ const en = {
     removeRule: "Remove rule {{rule}}",
     readOnlyRule: "Read-only rule",
     readOnlyHint: "Read-only — this layer is not edited from Settings",
+    keptRule: "No longer in the project's file, still applies on {{device}}",
     notLoaded: "Not loaded",
     noRules: "No rules",
     ruleCount_one: "{{count}} rule",
@@ -1782,6 +1786,9 @@ export const settings: SectionCatalogs<typeof en> = {
         "Mit diesem Passwort lässt sich das Backup nicht öffnen. Prüfe es und importiere erneut.",
       plansWaiting:
         "Aufgabenpläne für Projektordner, die noch nicht auf {{device}} liegen, bleiben erhalten. Sie kehren zurück, sobald du diese Ordner öffnest.",
+      unreadableLeftOut: "Nicht lesbar und ausgelassen: {{items}}.",
+      taskPlans_one: "{{count}} Aufgabenplan",
+      taskPlans_other: "{{count}} Aufgabenpläne",
       replaceDetail:
         "Überschreibt passende Chats und ersetzt die Erinnerungen. Es wird alles übernommen oder nichts: Schlägt etwas fehl, bleiben deine Daten, wie sie waren. Zusätzliche lokale Chats bleiben erhalten.",
       replaceHint:
@@ -2033,6 +2040,7 @@ export const settings: SectionCatalogs<typeof en> = {
       removeRule: "Regel {{rule}} entfernen",
       readOnlyRule: "Schreibgeschützte Regel",
       readOnlyHint: "Schreibgeschützt – diese Ebene wird nicht in den Einstellungen bearbeitet",
+      keptRule: "Steht nicht mehr in der Datei des Projekts, gilt auf {{device}} weiter",
       notLoaded: "Nicht geladen",
       noRules: "Keine Regeln",
       ruleCount_one: "{{count}} Regel",
@@ -2896,6 +2904,10 @@ export const settings: SectionCatalogs<typeof en> = {
         "Esa contraseña no abre la copia de seguridad. Compruébala y vuelve a importar.",
       plansWaiting:
         "Los planes de tareas de carpetas de proyecto que aún no están en {{device}} se conservan. Vuelven cuando abres esas carpetas.",
+      unreadableLeftOut: "No se pudo leer y se ha omitido: {{items}}.",
+      taskPlans_one: "{{count}} plan de tareas",
+      taskPlans_many: "{{count}} de planes de tareas",
+      taskPlans_other: "{{count}} planes de tareas",
       replaceDetail:
         "Sobrescribe los chats coincidentes y reemplaza los recuerdos. Es todo o nada: si algo falla, tus datos quedan como estaban. Los chats locales adicionales se conservan.",
       replaceHint:
@@ -3149,6 +3161,7 @@ export const settings: SectionCatalogs<typeof en> = {
       removeRule: "Quitar la regla {{rule}}",
       readOnlyRule: "Regla de solo lectura",
       readOnlyHint: "Solo lectura: esta capa no se edita desde Ajustes",
+      keptRule: "Ya no está en el archivo del proyecto, sigue aplicándose en {{device}}",
       notLoaded: "No cargado",
       noRules: "Sin reglas",
       ruleCount_one: "{{count}} regla",
@@ -4019,6 +4032,10 @@ export const settings: SectionCatalogs<typeof en> = {
         "Ce mot de passe n’ouvre pas la sauvegarde. Vérifiez-le, puis importez de nouveau.",
       plansWaiting:
         "Les plans de tâches des dossiers de projet absents de {{device}} sont conservés. Ils reviennent quand vous ouvrez ces dossiers.",
+      unreadableLeftOut: "Illisible et laissé de côté\u00a0: {{items}}.",
+      taskPlans_one: "{{count}} plan de tâches",
+      taskPlans_many: "{{count}} plans de tâches",
+      taskPlans_other: "{{count}} plans de tâches",
       replaceDetail:
         "Écrase les chats correspondants et remplace les souvenirs. Tout est appliqué ou rien : si une étape échoue, vos données restent telles qu’elles étaient. Les autres chats locaux sont conservés.",
       replaceHint:
@@ -4274,6 +4291,7 @@ export const settings: SectionCatalogs<typeof en> = {
       removeRule: "Retirer la règle {{rule}}",
       readOnlyRule: "Règle en lecture seule",
       readOnlyHint: "Lecture seule — cette couche ne se modifie pas depuis les paramètres",
+      keptRule: "N’est plus dans le fichier du projet, s’applique toujours sur {{device}}",
       notLoaded: "Non chargé",
       noRules: "Aucune règle",
       ruleCount_one: "{{count}} règle",
@@ -5116,6 +5134,8 @@ export const settings: SectionCatalogs<typeof en> = {
       importPasswordWrong: "这个密码无法打开备份。请检查后再次导入。",
       plansWaiting:
         "尚未出现在{{device}}上的项目文件夹的任务计划会被保留，打开这些文件夹时会恢复。",
+      unreadableLeftOut: "无法读取并已略过：{{items}}。",
+      taskPlans_other: "{{count}} 个任务计划",
       replaceDetail:
         "覆盖匹配的聊天并替换记忆。要么全部成功，要么什么都不改变：任何一步失败，你的数据都会保持原样。额外的本地聊天会保留。",
       replaceHint: "覆盖匹配的聊天并替换记忆。任何一步失败，都不会有任何改变。",
@@ -5353,6 +5373,7 @@ export const settings: SectionCatalogs<typeof en> = {
       removeRule: "移除规则 {{rule}}",
       readOnlyRule: "只读规则",
       readOnlyHint: "只读——此层级不能在设置中编辑",
+      keptRule: "项目文件中已没有此项，但在{{device}}上仍然生效",
       notLoaded: "未加载",
       noRules: "没有规则",
       ruleCount_other: "{{count}} 条规则",
@@ -6196,6 +6217,8 @@ export const settings: SectionCatalogs<typeof en> = {
         "このパスワードではバックアップを開けません。確認してから、もう一度読み込んでください。",
       plansWaiting:
         "{{device}}にまだないプロジェクトフォルダの作業計画は保管されます。そのフォルダを開くと戻ります。",
+      unreadableLeftOut: "読み取れず除外：{{items}}。",
+      taskPlans_other: "作業計画 {{count}} 件",
       replaceDetail:
         "一致するチャットを上書きし、メモリを置き換えます。すべて反映されるか、何も変わらないかのどちらかです。途中で失敗した場合、データは元のままです。それ以外のローカルチャットは残ります。",
       replaceHint:
@@ -6446,6 +6469,7 @@ export const settings: SectionCatalogs<typeof en> = {
       removeRule: "ルール {{rule}} を削除",
       readOnlyRule: "読み取り専用のルール",
       readOnlyHint: "読み取り専用：このレイヤーは設定から編集できません",
+      keptRule: "プロジェクトのファイルからは削除されましたが、{{device}}では引き続き適用されます",
       notLoaded: "未読み込み",
       noRules: "ルールなし",
       ruleCount_other: "{{count}} 件のルール",

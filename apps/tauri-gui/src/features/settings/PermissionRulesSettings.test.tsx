@@ -158,3 +158,32 @@ describe("PermissionRulesSettings", () => {
     expect((await screen.findByRole("alert")).textContent).toMatch(/Not a valid permission rule/);
   });
 });
+
+describe("a kept permission rule", () => {
+  it("says the file no longer has it and removes it from its layer; a filed row stays locked", async () => {
+    const view: PermissionRulesView = {
+      ...EMPTY_PERMISSION_RULES,
+      rules: [
+        { raw: "Bash(rm *)", decision: "deny", source: "project", kept: true },
+        { raw: "Write", decision: "deny", source: "project" }
+      ]
+    };
+    const edit = vi.fn().mockResolvedValue(EMPTY_PERMISSION_RULES);
+    render(
+      <PermissionRulesSettings
+        mode="light"
+        actions={{ load: vi.fn().mockResolvedValue(view), edit }}
+      />
+    );
+    const rows = within(await screen.findByRole("list", { name: "Deny rules" })).getAllByRole(
+      "listitem"
+    );
+    expect(rows[0]!.textContent).toContain("No longer in the project's file, still applies on");
+    expect(rows[1]!.textContent).not.toContain("No longer in the project's file");
+    expect(within(rows[1]!).queryByRole("button")).toBeNull();
+    fireEvent.click(within(rows[0]!).getByRole("button"));
+    await waitFor(() =>
+      expect(edit).toHaveBeenCalledWith("remove", "project", "deny", "Bash(rm *)")
+    );
+  });
+});
