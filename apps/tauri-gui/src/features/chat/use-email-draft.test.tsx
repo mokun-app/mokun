@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vite
 import type { EmailDraftFields, EmailDraftView } from "../../domain/email-draft.js";
 import {
   EMAIL_DRAFT_SAVE_DELAY_MS,
+  unsavedEmailDrafts,
   useEmailDraftEditor,
   type EmailDraftSaveReply
 } from "./use-email-draft.js";
@@ -93,6 +94,22 @@ describe("useEmailDraftEditor", () => {
     expect(update).toHaveBeenCalledTimes(1);
     await act(() => vi.advanceTimersByTimeAsync(EMAIL_DRAFT_SAVE_DELAY_MS * 2));
     expect(update).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets a quit wait for an edit typed just before it", async () => {
+    const { result, update } = setup();
+    const changed = vi.fn();
+    const off = unsavedEmailDrafts.subscribe(changed);
+    expect(unsavedEmailDrafts.isDirty()).toBe(false);
+    act(() => result.current.setField("subject", "Tide table for March"));
+    expect(unsavedEmailDrafts.isDirty()).toBe(true);
+    await act(async () => {
+      await unsavedEmailDrafts.flush();
+    });
+    expect(update.mock.calls.map((call) => call[1].subject)).toEqual(["Tide table for March"]);
+    expect(unsavedEmailDrafts.isDirty()).toBe(false);
+    expect(changed).toHaveBeenCalledTimes(2);
+    off();
   });
 
   it("flush without edits returns the presentation URL and saves nothing", async () => {

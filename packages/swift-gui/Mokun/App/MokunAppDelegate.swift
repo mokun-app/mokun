@@ -47,10 +47,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
            !AgentQuitConfirmation.askToQuit() {
             reply = .terminateCancel
         }
-        // The quit stands and a design edit still owes its page a write: quit once it is written, or the wait ran out.
-        if reply == .terminateNow, DesignEditStore.anyPending {
+        // The quit stands and an edit still owes its file a write: quit once it is written, or the wait ran out.
+        if reply == .terminateNow, PendingWrites.any {
             Task { @MainActor in
-                await DesignEditStore.flushAll()
+                await PendingWrites.settleAll()
                 sender.reply(toApplicationShouldTerminate: true)
             }
             return .terminateLater

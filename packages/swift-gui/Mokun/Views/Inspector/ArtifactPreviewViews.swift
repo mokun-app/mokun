@@ -401,6 +401,7 @@ struct WhiteboardHostView: NSViewRepresentable {
         configuration.userContentController.add(context.coordinator, name: whiteboardHostChannel)
         let board = WhiteboardWebView(frame: .zero, configuration: configuration)
         context.coordinator.whiteboard.webView = board
+        PendingWrites.register(board)
         board.wantsLayer = true
         board.layer?.backgroundColor = NSColor.clear.cgColor
         board.allowsMagnification = false

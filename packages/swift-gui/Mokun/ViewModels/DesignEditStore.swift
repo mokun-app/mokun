@@ -137,7 +137,7 @@ final class DesignEditStore {
     let images = DesignImageEditor()
 
     init() {
-        Self.live.add(self)
+        PendingWrites.register(self)
         images.edits = self
     }
 

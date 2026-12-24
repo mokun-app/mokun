@@ -117,6 +117,7 @@ struct EmailDraftCard: View {
     }
 
     private func attachSaver() {
+        PendingWrites.register(model)
         model.saver = { [apiService, messageId, sessionId] fields in
             await apiService.updateEmailDraft(messageId: messageId, draft: fields, sessionId: sessionId)
         }

@@ -391,6 +391,7 @@
 		MOKUNCTRL003 /* App/MokunControls+ButtonStyles.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUNCTRL004 /* App/MokunControls+ButtonStyles.swift */; };
 		MOKUNPLIST001 /* App/MokunPanelList.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUNPLIST002 /* App/MokunPanelList.swift */; };
 		MOKUND4A01 /* App/MokunAppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUND4A02 /* App/MokunAppDelegate.swift */; };
+		9E21CC84877F176B93B9B7F9 /* App/PendingWrites.swift in Sources */ = {isa = PBXBuildFile; fileRef = 428ABB31A0D2222E882380B3 /* App/PendingWrites.swift */; };
 		M2A10X /* App/AgentQuitConfirmation.swift in Sources */ = {isa = PBXBuildFile; fileRef = M2A09X /* App/AgentQuitConfirmation.swift */; };
 		MOKUND4A11 /* App/MokunAppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUND4A12 /* App/MokunAppState.swift */; };
 		MOKUND4A21 /* App/MokunShellModal.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUND4A22 /* App/MokunShellModal.swift */; };
@@ -1057,6 +1058,7 @@
 		TESTTURNROW1 /* TurnToolRowPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTTURNROW2 /* TurnToolRowPolicyTests.swift */; };
 		TESTW3DK01 /* MokunDefaultsKeyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTW3DK02 /* MokunDefaultsKeyTests.swift */; };
 		TESTWBHOST1 /* WhiteboardHostTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTWBHOST2 /* WhiteboardHostTests.swift */; };
+		B455B5F3484E4CEEE4A662AD /* PendingWritesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 885B64CDF8AAA97ABD7A80EA /* PendingWritesTests.swift */; };
 		TESTWEBINJ1 /* WebPreviewInjectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTWEBINJ2 /* WebPreviewInjectionTests.swift */; };
 		THINKDUR01 /* TurnThinkingDuration.swift in Sources */ = {isa = PBXBuildFile; fileRef = THINKDUR11 /* TurnThinkingDuration.swift */; };
 		TIMELINE00001 /* ChatTimelineBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = TIMELINE00011 /* ChatTimelineBuilder.swift */; };
@@ -1623,6 +1625,7 @@
 		MOKUNCTRL004 /* App/MokunControls+ButtonStyles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/MokunControls+ButtonStyles.swift"; sourceTree = "<group>"; };
 		MOKUNPLIST002 /* App/MokunPanelList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunPanelList.swift; sourceTree = "<group>"; };
 		MOKUND4A02 /* App/MokunAppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunAppDelegate.swift; sourceTree = "<group>"; };
+		428ABB31A0D2222E882380B3 /* App/PendingWrites.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/PendingWrites.swift; sourceTree = "<group>"; };
 		M2A09X /* App/AgentQuitConfirmation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/AgentQuitConfirmation.swift; sourceTree = "<group>"; };
 		MOKUND4A12 /* App/MokunAppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunAppState.swift; sourceTree = "<group>"; };
 		MOKUND4A22 /* App/MokunShellModal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunShellModal.swift; sourceTree = "<group>"; };
@@ -2289,6 +2292,7 @@
 		TESTTURNROW2 /* TurnToolRowPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnToolRowPolicyTests.swift; sourceTree = "<group>"; };
 		TESTW3DK02 /* MokunDefaultsKeyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MokunDefaultsKeyTests.swift; sourceTree = "<group>"; };
 		TESTWBHOST2 /* WhiteboardHostTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhiteboardHostTests.swift; sourceTree = "<group>"; };
+		885B64CDF8AAA97ABD7A80EA /* PendingWritesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PendingWritesTests.swift; sourceTree = "<group>"; };
 		TESTWEBINJ2 /* WebPreviewInjectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPreviewInjectionTests.swift; sourceTree = "<group>"; };
 		THINKDUR11 /* TurnThinkingDuration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnThinkingDuration.swift; sourceTree = "<group>"; };
 		TIMELINE00011 /* ChatTimelineBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTimelineBuilder.swift; sourceTree = "<group>"; };
@@ -2538,6 +2542,7 @@
 				MOKUND4A22 /* App/MokunShellModal.swift */,
 				MOKUND4A12 /* App/MokunAppState.swift */,
 				MOKUND4A02 /* App/MokunAppDelegate.swift */,
+				428ABB31A0D2222E882380B3 /* App/PendingWrites.swift */,
 				M2A09X /* App/AgentQuitConfirmation.swift */,
 				W2A11YFS0002 /* App/MokunFixedShortcuts.swift */,
 				MOKUNLAYERCANVAS2 /* App/MokunLayerCanvas.swift */,
@@ -3577,6 +3582,7 @@
 				MOKUNSHRTT002 /* MokunShortcutsContractTests.swift */,
 				CMPTOKHL0004 /* ComposerTokenHighlightTests.swift */,
 				TESTWBHOST2 /* WhiteboardHostTests.swift */,
+				885B64CDF8AAA97ABD7A80EA /* PendingWritesTests.swift */,
 				L3CPT0002 /* ClaudePluginsPanelTests.swift */,
 				TESTARTCAT02 /* ArtifactCatalogTests.swift */,
 				FOLDIDXT011 /* FolderIndexPresentationTests.swift */,
@@ -4222,6 +4228,7 @@
 				MOKUND4A21 /* App/MokunShellModal.swift in Sources */,
 				MOKUND4A11 /* App/MokunAppState.swift in Sources */,
 				MOKUND4A01 /* App/MokunAppDelegate.swift in Sources */,
+				9E21CC84877F176B93B9B7F9 /* App/PendingWrites.swift in Sources */,
 				M2A10X /* App/AgentQuitConfirmation.swift in Sources */,
 				W2A11YFS0001 /* App/MokunFixedShortcuts.swift in Sources */,
 				MOKUNLAYERCANVAS1 /* App/MokunLayerCanvas.swift in Sources */,
@@ -5113,6 +5120,7 @@
 				MOKUNSHRTT001 /* MokunShortcutsContractTests.swift in Sources */,
 				CMPTOKHL0003 /* ComposerTokenHighlightTests.swift in Sources */,
 				TESTWBHOST1 /* WhiteboardHostTests.swift in Sources */,
+				B455B5F3484E4CEEE4A662AD /* PendingWritesTests.swift in Sources */,
 				L3CPT0001 /* ClaudePluginsPanelTests.swift in Sources */,
 				TESTARTCAT01 /* ArtifactCatalogTests.swift in Sources */,
 				FOLDIDXT001 /* FolderIndexPresentationTests.swift in Sources */,

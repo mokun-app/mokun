@@ -21,6 +21,7 @@ import {
   type LeaveProbe,
   type LeaveScope
 } from "../application/leave-guard.js";
+import { unsavedEmailDrafts } from "../features/chat/use-email-draft.js";
 import { openBoards } from "../features/chat/whiteboard/open-boards.js";
 
 export interface GuardedShell {
@@ -53,17 +54,13 @@ export function useGuardedShell(
     probe: LeaveProbe;
   } | null>(null);
 
-  // Open whiteboards write what they hold before a quit or window close; no navigation loses them.
+  // Whiteboards and mail drafts write what they hold before a quit or window close; no navigation loses them.
   useEffect(() => {
-    const unregister = registry.guard.register(openBoards.isDirty, {
-      scope: "whiteboard",
-      flush: openBoards.flush
-    });
-    const unsubscribe = openBoards.subscribe(registry.guard.changed);
-    return () => {
-      unsubscribe();
-      unregister();
-    };
+    const leave = [openBoards, unsavedEmailDrafts].flatMap((saves) => [
+      saves.subscribe(registry.guard.changed),
+      registry.guard.register(saves.isDirty, { scope: "autosave", flush: saves.flush })
+    ]);
+    return () => leave.forEach((off) => off());
   }, [registry]);
 
   const setShell = useCallback<Dispatch<SetStateAction<AppShellState>>>(

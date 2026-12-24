@@ -8,35 +8,6 @@
 import Foundation
 
 extension DesignEditStore {
-    /// How long a quitting app waits for the last write: one round trip to the local runtime; a write that
-    /// takes longer is given up rather than blocking the quit.
-    /// @provenance cap
-    static let quitDeadline: Duration = .seconds(3)
-    /// Every store, so the app can reach the ones that owe the page a write when it quits.
-    static let live = NSHashTable<DesignEditStore>.weakObjects()
-
-    /// Some store (edit drafts or speaker notes) still owes the page a write.
-    static var anyPending: Bool {
-        live.allObjects.contains { $0.hasChanges || $0.pendingWrites > 0 }
-            || DeckNotesStore.live.allObjects.contains { $0.owesWrite }
-    }
-
-    /// Writes what every store owes; returns when it is written or `deadline` has passed, whichever is first.
-    static func flushAll(within deadline: Duration = quitDeadline) async {
-        let (finished, signal) = AsyncStream<Void>.makeStream()
-        Task { @MainActor in
-            for store in live.allObjects { await store.flush() }
-            for store in DeckNotesStore.live.allObjects { await store.flushAndWait() }
-            signal.yield()
-        }
-        let timeout = Task {
-            try? await Task.sleep(for: deadline)
-            signal.yield()
-        }
-        for await _ in finished { break }
-        timeout.cancel()
-    }
-
     /// The writes the drafts still owe the page, in order: the element's style, its text, the tokens, the declared controls.
     func pendingChanges() -> [DesignEditRequest] {
         var changes: [DesignEditRequest] = []

@@ -45,8 +45,8 @@ final class DesignEditFlushTests: XCTestCase {
         edits.begin(DesignEditTarget(anchor: anchor(), text: "Hello", style: [:]))
         XCTAssertFalse(edits.hasChanges)
         edits.draftText = "Hi"
-        XCTAssertTrue(DesignEditStore.anyPending, "a draft still owes the page a write")
-        await DesignEditStore.flushAll()
+        XCTAssertTrue(PendingWrites.any, "a draft still owes the page a write")
+        await PendingWrites.settleAll()
         XCTAssertEqual(writes(client), [.text(from: "Hello", to: "Hi", selector: "h1")])
         XCTAssertFalse(edits.hasChanges)
     }

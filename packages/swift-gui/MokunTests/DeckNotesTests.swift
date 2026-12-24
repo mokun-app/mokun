@@ -62,8 +62,8 @@ final class DeckNotesTests: XCTestCase {
         store.follow(subject(notes: "old"))
         store.edit("typed just before quitting")
 
-        XCTAssertTrue(DesignEditStore.anyPending, "the quit has to wait for these notes")
-        await DesignEditStore.flushAll()
+        XCTAssertTrue(PendingWrites.any, "the quit has to wait for these notes")
+        await PendingWrites.settleAll()
 
         XCTAssertEqual(client.calls.map(\.notes), ["typed just before quitting"])
         XCTAssertFalse(store.owesWrite)

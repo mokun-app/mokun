@@ -40,6 +40,27 @@ export type EmailDraftFlush = { ok: true; mailtoUrl: string } | { ok: false; rea
  * @provenance design — long enough to batch a word, short enough to land before a click elsewhere. */
 export const EMAIL_DRAFT_SAVE_DELAY_MS = 600;
 
+/** The drafts with an edit not answered by the runtime yet, each by its save. */
+const unsaved = new Set<() => Promise<unknown>>();
+const listeners = new Set<() => void>();
+
+function noteUnsaved(save: () => Promise<unknown>, pending: boolean): void {
+  if (unsaved.has(save) === pending) return;
+  if (pending) unsaved.add(save);
+  else unsaved.delete(save);
+  for (const listener of [...listeners]) listener();
+}
+
+/** The leave-guard probe over every mail draft: a quit waits for the last edit. */
+export const unsavedEmailDrafts = {
+  isDirty: (): boolean => unsaved.size > 0,
+  flush: (): Promise<unknown> => Promise.all([...unsaved].map((save) => save())),
+  subscribe: (listener: () => void): (() => void) => {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  }
+};
+
 export interface EmailDraftEditor {
   form: EmailDraftForm;
   setField: (field: EmailDraftFormField, value: string) => void;
@@ -110,6 +131,9 @@ export function useEmailDraftEditor(input: EmailDraftEditorInput): EmailDraftEdi
     }
     const task = chainRef.current.then(save);
     chainRef.current = task;
+    void task.then(() => {
+      if (chainRef.current === task && timerRef.current === null) noteUnsaved(flush, false);
+    });
     return task;
   }, [save]);
 
@@ -118,6 +142,7 @@ export function useEmailDraftEditor(input: EmailDraftEditorInput): EmailDraftEdi
       const next = { ...formRef.current, [field]: value };
       formRef.current = next;
       setForm(next);
+      noteUnsaved(flush, true);
       if (timerRef.current !== null) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(() => {
         timerRef.current = null;

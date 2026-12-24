@@ -104,11 +104,9 @@ final class DeckNotesStore {
     @ObservationIgnored private var retryArmed = false
     @ObservationIgnored private var settle: Task<Void, Never>?
 
-    /// Every store, so a quitting app can reach the notes not yet written (`DesignEditStore.flushAll`).
-    static let live = NSHashTable<DeckNotesStore>.weakObjects()
 
     init() {
-        Self.live.add(self)
+        PendingWrites.register(self)
     }
 
     /// The draft differs from the file, or a write is still under way.
