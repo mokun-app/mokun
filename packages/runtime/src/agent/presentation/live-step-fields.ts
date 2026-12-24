@@ -4,7 +4,12 @@ import { filterTodosForActiveEpoch } from "../todo-obligation-scope.js";
 import type { TodoItem } from "../todo.js";
 import { graphemeCutIndex } from "../../utils/text-segmentation.js";
 import { sanitizeTerminalOutput } from "../../utils/text-utils.js";
-import type { DisplayPhrase, StepPhrases, TurnStepSnapshot, TurnStepTodo } from "./types.js";
+import type {
+  DisplayPhrase,
+  StepPhrases,
+  TurnStepSnapshot,
+  TurnStepTodo
+} from "../../contracts/presentation-types.js";
 
 /**
  * One rail line — long enough for a query, short enough for a collapsed row.

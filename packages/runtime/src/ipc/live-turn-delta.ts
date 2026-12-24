@@ -5,7 +5,7 @@
  * re-ship dozens of unchanged steps at ~20 Hz on long rails. Same mechanism as `messagesDelta`: id-stable upserts, full replace only when
  * the turn identity changes or the diff is unsafe.
  */
-import type { LiveTurnPresentation, TurnStepSnapshot } from "../agent/presentation/types.js";
+import type { LiveTurnPresentation, TurnStepSnapshot } from "../contracts/presentation-types.js";
 
 export const MAX_LIVE_TURN_STEP_UPSERTS = 96; // @provenance cap
 

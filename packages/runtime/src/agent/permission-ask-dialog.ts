@@ -22,7 +22,7 @@ import {
   renderBasePhrase,
   textPhrase
 } from "./presentation/display-catalog/render-phrase.js";
-import type { DisplayPhrase, PermissionFieldPhrases } from "./presentation/types.js";
+import type { DisplayPhrase, PermissionFieldPhrases } from "../contracts/presentation-types.js";
 import { mcpArgumentFields } from "./presentation/mcp-argument-fields.js";
 import { fillMcpToolSentences, type ToolSentences } from "./presentation/mcp-tool-sentences.js";
 import { chatProjectInstructionsLength } from "./project-instructions.js";

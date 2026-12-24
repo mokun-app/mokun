@@ -13,7 +13,7 @@ import {
   normalizeEmailDraftFields
 } from "../../agent/presentation/email-draft.js";
 import { resolvePlaceCoordinates } from "../../agent/presentation/place-geocoder.js";
-import type { MessagePresentation } from "../../agent/presentation/types.js";
+import type { MessagePresentation } from "../../contracts/presentation-types.js";
 import { AttachmentAdmissionError } from "../../attachments/attachment-limits.js";
 import {
   formatPickedElementReference,

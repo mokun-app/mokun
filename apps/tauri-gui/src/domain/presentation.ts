@@ -1,7 +1,7 @@
 /**
  * Chat message contract for the timeline.
  *
- * Authority: runtime `agent/presentation/types.ts` (`MessagePresentation`,
+ * Authority: runtime `contracts/presentation-types.ts` (`MessagePresentation`,
  * `TurnStepSnapshot`, `LiveTurnPresentation`, `PresentationIcon`) and
  * `agent/agent-store-types.ts` (`StoreMessage`). The runtime resolves labels
  * and icon IDs once (`formatToolLabel`, `resolveToolPresentationIcon`); this

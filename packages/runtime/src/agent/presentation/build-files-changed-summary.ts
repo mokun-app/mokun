@@ -1,4 +1,8 @@
-import type { FileChangeStat, TurnFilesChangedSummary, TurnStepSnapshot } from "./types.js";
+import type {
+  FileChangeStat,
+  TurnFilesChangedSummary,
+  TurnStepSnapshot
+} from "../../contracts/presentation-types.js";
 
 function isWriteDiffStep(step: TurnStepSnapshot): boolean {
   if (step.kind !== "tool") return false;

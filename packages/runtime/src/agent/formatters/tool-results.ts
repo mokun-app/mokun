@@ -16,7 +16,7 @@ import { parseToolResultEnvelope, summarizeToolResultEnvelope } from "../tool-re
 import { parseJsonLenient } from "../../tools/json-repair.js";
 import { looksLikePolicyBlockContent } from "../tool-result-outcome.js";
 import { renderBasePhrase, textPhrase } from "../presentation/display-catalog/render-phrase.js";
-import type { DisplayPhrase } from "../presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { chromePhrase, failurePhrase } from "./result-phrase.js";
 import {
   parseToolDiagnosticEnvelope,

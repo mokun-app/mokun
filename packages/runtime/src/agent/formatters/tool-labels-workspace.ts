@@ -4,7 +4,7 @@
  */
 
 import { truncate } from "../../utils/text-utils.js";
-import type { DisplayPhrase } from "../presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { phrase } from "../presentation/display-catalog/render-phrase.js";
 import { extractPath, extractQuery, shortPath } from "./tool-label-args.js";
 

@@ -1,4 +1,4 @@
-import type { PresentationIcon } from "../../agent/presentation/types.js";
+import type { PresentationIcon } from "../../contracts/presentation-types.js";
 
 /**
  * A tool's rail icon is declared in the file that defines the tool and never

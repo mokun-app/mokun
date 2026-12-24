@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import type { DisplayPhrase } from "../presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { assessUntrustedFlowAskReason } from "./data-flow-ask.js";
 import { buildToolResultProvenance } from "./tool-result-provenance.js";
 import { UntrustedContentLedger } from "./untrusted-content-ledger.js";

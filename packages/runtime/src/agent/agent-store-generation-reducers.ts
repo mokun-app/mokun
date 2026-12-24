@@ -3,7 +3,7 @@
  * outcome of a run, suspended phases and the compaction activity.
  */
 
-import type { DisplayPhrase } from "./presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import type { ProviderFailureKind } from "../provider/provider-error-copy.js";
 import { settleTodosAtRunEnd } from "./agent-store-reducers.js";
 import type { AgentState, GenerationPhase } from "./agent-store-types.js";

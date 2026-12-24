@@ -20,7 +20,7 @@ import type {
   DisplayPhrase,
   PermissionPromptPhrases,
   UserInputStepPhrases
-} from "../agent/presentation/types.js";
+} from "../contracts/presentation-types.js";
 import {
   WIRE_LOCALIZERS,
   localizeLiveTurn,

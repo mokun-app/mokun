@@ -11,7 +11,7 @@
 
 import type { StepTitleKey } from "./display-catalog/step-titles-en.js";
 import { entry, TOOL_SELECTOR_TITLES, type ToolRailTitle } from "./tool-rail-selector-titles.js";
-import type { DisplayPhrase, PresentationPhase } from "./types.js";
+import type { DisplayPhrase, PresentationPhase } from "../../contracts/presentation-types.js";
 
 /** Static / phase-aware titles for tools without arg-dependent naming. */
 export const TOOL_RAIL_TITLES: Record<string, ToolRailTitle> = {

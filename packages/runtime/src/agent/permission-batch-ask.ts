@@ -25,7 +25,7 @@ import type { PermissionAskPrompt } from "./permission-ask-policy.js";
 import { listedPhrases } from "./permission-ask-subject.js";
 import { renderBasePhrase } from "./presentation/display-catalog/render-phrase.js";
 import type { PermissionResolution } from "./permission-resolution.js";
-import type { DisplayPhrase } from "./presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 
 /** The calls of one assistant message and the answers the group question already gave. */
 export interface ToolBatch {

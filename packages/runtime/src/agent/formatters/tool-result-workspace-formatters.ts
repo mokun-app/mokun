@@ -2,7 +2,7 @@
 
 import { truncate, formatBytes } from "../../utils/text-utils.js";
 import { phrase, textPhrase } from "../presentation/display-catalog/render-phrase.js";
-import type { DisplayPhrase } from "../presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { extractActualReadLineRange } from "../presentation/read-line-range.js";
 import { countSearchMatchLines } from "../presentation/result-evidence.js";
 import { stripHashesFromNumberedRead } from "../../tools/line-hashing.js";

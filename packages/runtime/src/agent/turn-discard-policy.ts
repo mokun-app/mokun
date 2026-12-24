@@ -22,7 +22,7 @@
  * a commit, or for hard stream failures the user already saw streaming.
  */
 
-import type { DisplayPhrase } from "./presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import type { NoticeArgsByKind, TransportRetryDiscard } from "./agent-store-types.js";
 import {
   isSoftContinueDiscardCode,

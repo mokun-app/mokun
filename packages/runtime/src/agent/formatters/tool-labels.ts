@@ -15,7 +15,7 @@ import {
   renderBasePhrase,
   textPhrase
 } from "../presentation/display-catalog/render-phrase.js";
-import type { DisplayPhrase } from "../presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { agentToolLabelPhrase, mcpPartsLabel } from "./tool-labels-agent.js";
 import { artifactToolLabelPhrase } from "./tool-labels-artifact.js";
 import { checksToolLabelPhrase } from "./tool-labels-checks.js";

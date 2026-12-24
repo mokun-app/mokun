@@ -3,7 +3,7 @@
  * family; `undefined` means "not a tool of this family".
  */
 
-import type { DisplayPhrase } from "../presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { phrase } from "../presentation/display-catalog/render-phrase.js";
 
 export function checksToolLabelPhrase(

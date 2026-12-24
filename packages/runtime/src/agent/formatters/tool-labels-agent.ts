@@ -3,7 +3,7 @@
  * family; `undefined` means "not a tool of this family".
  */
 
-import type { DisplayPhrase } from "../presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { phrase, textPhrase } from "../presentation/display-catalog/render-phrase.js";
 import { mcpLabelParts, type McpToolParts } from "../presentation/mcp-result-records.js";
 import { extractPath, extractQuery, stringArg } from "./tool-label-args.js";

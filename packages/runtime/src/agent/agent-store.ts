@@ -8,7 +8,7 @@ import type {
   LiveTurnPresentation,
   MessagePresentation,
   SubAgentRunPresentation
-} from "./presentation/types.js";
+} from "../contracts/presentation-types.js";
 import { createInitialAgentState } from "./agent-store-initial-state.js";
 import {
   setCompactingActivityState,
@@ -96,7 +96,7 @@ import type {
 } from "./agent-store-types.js";
 import type { NoticeArgsByKind, NoticeKind, StoreMessageAudience } from "./agent-store-types.js";
 import { renderNoticeText, splitNoticeArgs } from "./presentation/display-catalog/notices.js";
-import type { DisplayPhrase } from "./presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import type { SubmitTopic } from "./presentation/submit-topic.js";
 import { BASE_DISPLAY_LOCALE } from "../utils/display-locale.js";
 

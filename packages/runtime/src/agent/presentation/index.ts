@@ -11,7 +11,7 @@ export type {
   TurnRunRound,
   TurnStepSnapshot,
   TurnStepTodo
-} from "./types.js";
+} from "../../contracts/presentation-types.js";
 export {
   buildAnswerPresentation,
   buildThinkingPresentation

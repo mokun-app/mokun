@@ -11,7 +11,7 @@ import type {
   StepDetailFact,
   StepDetailList,
   StepDetailRecord
-} from "./types.js";
+} from "../../contracts/presentation-types.js";
 
 function phraseArgs(value: unknown): DisplayPhrase["args"] {
   if (!isRecord(value)) return undefined;

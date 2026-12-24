@@ -20,7 +20,7 @@ import {
   providerUnselectedNoticePhrase
 } from "../../provider/provider-errors.js";
 import { renderBasePhrase } from "../../agent/presentation/display-catalog/render-phrase.js";
-import type { DisplayPhrase } from "../../agent/presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import { failOpenBounds, withLearnedDeadline } from "../../utils/deadline.js";
 import { opClass } from "../../utils/learned-deadline.js";

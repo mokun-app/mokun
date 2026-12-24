@@ -4,7 +4,11 @@
  * `browser-verify/verify-report.ts`).
  */
 
-import type { StepDetail, StepDetailCheck, StepDetailFact } from "../presentation/types.js";
+import type {
+  StepDetail,
+  StepDetailCheck,
+  StepDetailFact
+} from "../../contracts/presentation-types.js";
 import { factsOfRecord, labelledFact } from "./display-detail-facts.js";
 import { outputBlock, withoutOutcomeLead } from "./display-detail-output.js";
 import { isRecord, asScalarString } from "../../utils/unknown-record.js";

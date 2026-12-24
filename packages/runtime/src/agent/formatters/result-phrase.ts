@@ -8,7 +8,7 @@
 import { asScalarString } from "../../utils/unknown-record.js";
 import { joinedPhrase, phrase, textPhrase } from "../presentation/display-catalog/render-phrase.js";
 import type { StepProseKey } from "../presentation/display-catalog/step-prose-en.js";
-import type { DisplayPhrase } from "../presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { formatToolResultChrome, type ToolResultChromeKind } from "../tool-result-outcome.js";
 
 /** The parts joined by a layout phrase (`ask.layout.*`, `result.layout.*`); an empty list is empty text. */

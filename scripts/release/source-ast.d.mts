@@ -6,6 +6,9 @@ export function lineOf(sf: ts.SourceFile, node: ts.Node): number;
 export function importSpecifiers(
   sf: ts.SourceFile
 ): Array<{ specifier: string; typeOnly: boolean; deferred: boolean; line: number }>;
+export function inlineTypeImportSpecifiers(
+  sf: ts.SourceFile
+): Array<{ specifier: string; line: number }>;
 export function propertyAccesses(
   sf: ts.SourceFile,
   objectName: string

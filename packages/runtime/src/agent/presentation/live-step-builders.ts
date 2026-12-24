@@ -4,7 +4,7 @@ import { outlineStamp } from "./conversation-outline.js";
 import { buildToolPresentation } from "./build-tool-presentation.js";
 import { phrasesOf } from "./live-step-fields.js";
 import type { LiveTurnSeedEntry } from "./live-turn-seed.js";
-import type { TurnStepSnapshot } from "./types.js";
+import type { TurnStepSnapshot } from "../../contracts/presentation-types.js";
 
 export function seededToolStep(
   tool: Extract<LiveTurnSeedEntry, { kind: "tool" }>,

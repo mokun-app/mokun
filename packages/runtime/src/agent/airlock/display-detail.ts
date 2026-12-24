@@ -13,7 +13,7 @@
 import { resolveEffectiveArtifactToolName } from "../../tools/artifact-actions.js";
 import { toolDisplayCard } from "../../tools/builtin-tool-display.js";
 import type { ToolDisplayCard } from "../../tools/tool-display-card.js";
-import type { StepDetail } from "../presentation/types.js";
+import type { StepDetail } from "../../contracts/presentation-types.js";
 import { browserDetail, verifyDetail } from "./display-detail-browser.js";
 import { cardDetail } from "./display-detail-card.js";
 import { factsOfRecord } from "./display-detail-facts.js";

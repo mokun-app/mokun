@@ -19,7 +19,7 @@ import {
   parseMcpJson,
   resultRows
 } from "./mcp-result-records.js";
-import type { DisplayPhrase } from "./types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 
 /** Characters of the app names joined into a lookup step's subtitle. @provenance cap */
 const SUBTITLE_MAX_CHARS = 72;

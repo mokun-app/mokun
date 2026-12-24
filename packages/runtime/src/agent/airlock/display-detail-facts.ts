@@ -8,7 +8,7 @@ import { parseJsonLenient } from "../../tools/json-repair.js";
 import { formatBytes, truncate } from "../../utils/text-utils.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import { phrase, renderBasePhrase } from "../presentation/display-catalog/render-phrase.js";
-import type { DisplayPhrase, StepDetailFact } from "../presentation/types.js";
+import type { DisplayPhrase, StepDetailFact } from "../../contracts/presentation-types.js";
 import type {
   DisplayFactFormat,
   DisplayFactSpec,

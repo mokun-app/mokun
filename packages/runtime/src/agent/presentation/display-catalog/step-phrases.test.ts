@@ -10,7 +10,7 @@ import {
   type ToolProgressUpdate
 } from "../../../tools/tool-progress.js";
 import { phrase, type StepPhraseTables } from "./render-phrase.js";
-import type { TurnStepSnapshot } from "../types.js";
+import type { TurnStepSnapshot } from "../../../contracts/presentation-types.js";
 import {
   buildAnswerPresentation,
   buildThinkingPresentation

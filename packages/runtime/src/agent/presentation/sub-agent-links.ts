@@ -5,7 +5,11 @@
  */
 import type { StoreMessage } from "../agent-store-types.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
-import type { MessagePresentation, SubAgentRunPresentation, TurnStepSnapshot } from "./types.js";
+import type {
+  MessagePresentation,
+  SubAgentRunPresentation,
+  TurnStepSnapshot
+} from "../../contracts/presentation-types.js";
 
 const SUB_AGENT_TOOLS = new Set(["spawn_subagent", "subagent_task"]);
 

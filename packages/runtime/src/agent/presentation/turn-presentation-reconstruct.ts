@@ -12,7 +12,7 @@ import { buildToolPresentation } from "./build-tool-presentation.js";
 import { outlineStamp } from "./conversation-outline.js";
 import { coalesceTurnSteps } from "./build-turn-collapse-summary.js";
 import { stepPhrasesOf } from "./live-step-fields.js";
-import type { MessagePresentation, TurnStepSnapshot } from "./types.js";
+import type { MessagePresentation, TurnStepSnapshot } from "../../contracts/presentation-types.js";
 import { truncateWithin } from "../../utils/text-utils.js";
 import { toolClosesTurn } from "../../tools/tool-effects.js";
 

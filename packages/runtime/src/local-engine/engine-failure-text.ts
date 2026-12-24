@@ -2,7 +2,7 @@
 
 import { phrase } from "../agent/presentation/display-catalog/render-phrase.js";
 import type { StepProseKey } from "../agent/presentation/display-catalog/step-prose-en.js";
-import type { DisplayPhrase } from "../agent/presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import type { EngineFailureCode } from "./engine-types.js";
 
 const NOT_STARTED = "error.detail.local_model_not_started";

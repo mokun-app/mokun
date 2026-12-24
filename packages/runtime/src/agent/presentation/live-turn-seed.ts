@@ -1,4 +1,8 @@
-import type { FileChangeStat, StepPhrases, TurnStepSnapshot } from "./types.js";
+import type {
+  FileChangeStat,
+  StepPhrases,
+  TurnStepSnapshot
+} from "../../contracts/presentation-types.js";
 
 /** One transcript item a fresh tracker rebuilds the open user turn from, in transcript order. */
 export type LiveTurnSeedEntry =

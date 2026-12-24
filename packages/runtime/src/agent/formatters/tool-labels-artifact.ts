@@ -5,7 +5,7 @@
 
 import { resolveEffectiveArtifactToolName } from "../../tools/artifact-actions.js";
 import { truncate } from "../../utils/text-utils.js";
-import type { DisplayPhrase } from "../presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { phrase } from "../presentation/display-catalog/render-phrase.js";
 import { displayArtifactPath, extractPath } from "./tool-label-args.js";
 

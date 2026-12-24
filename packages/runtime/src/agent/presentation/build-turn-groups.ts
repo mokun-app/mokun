@@ -16,7 +16,7 @@ import type {
   TurnGroup,
   TurnGroupChip,
   TurnStepSnapshot
-} from "./types.js";
+} from "../../contracts/presentation-types.js";
 
 /**
  * Tool steps a group needs before it folds under a header. Thinking never counts: a thought plus one

@@ -12,7 +12,7 @@ import {
   USER_INPUT_MAX_OPTIONS,
   USER_INPUT_MAX_STEPS
 } from "./user-input-question-policy.js";
-import type { UserInputStepPhrases } from "../agent/presentation/types.js";
+import type { UserInputStepPhrases } from "../contracts/presentation-types.js";
 import { resolveWorkspaceToolPath } from "./workspace-path-resolve.js";
 import { missingTargetError } from "./tool-arg-targets.js";
 import { truncate } from "../utils/text-utils.js";

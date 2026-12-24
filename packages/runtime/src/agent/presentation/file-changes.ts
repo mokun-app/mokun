@@ -6,7 +6,7 @@
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import { countUnifiedDiffStats } from "./diff-stats.js";
-import type { FileChangeStat } from "./types.js";
+import type { FileChangeStat } from "../../contracts/presentation-types.js";
 
 export interface FileDiff {
   path: string;

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { isBootstrapStubFile } from "../../tools/stack-bootstrap/scaffold-fingerprint.js";
-import type { DisplayPhrase } from "../presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type { HarnessMessageChannel } from "../orchestrator/harness-message-channel.js";
 import {
   buildCreateOnExistingRecoveryMode,

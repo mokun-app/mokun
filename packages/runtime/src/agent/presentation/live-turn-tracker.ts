@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { buildThinkingPresentation } from "./build-thinking-presentation.js";
 import { buildToolPresentation } from "./build-tool-presentation.js";
 import { outlineStamp } from "./conversation-outline.js";
-import type { DisplayPhrase } from "./types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type { StepTarget } from "./resolve-step-target.js";
 import { buildFilesChangedSummary, withDiffCounts } from "./build-files-changed-summary.js";
 import { foldBrowserSteps, runningBrowserFacts } from "./browser-step-card.js";
@@ -17,7 +17,7 @@ import type {
   TurnGroup,
   TurnStepSnapshot,
   TurnStepTodo
-} from "./types.js";
+} from "../../contracts/presentation-types.js";
 import type { ToolProgressUpdate } from "../../tools/tool-progress.js";
 import { answerStep, seededToolStep } from "./live-step-builders.js";
 import { ThoughtEpisodes } from "./thought-episodes.js";

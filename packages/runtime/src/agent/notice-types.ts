@@ -3,7 +3,7 @@
  * `agent-store-types.ts`, which re-exports them under their original path.
  */
 import type { HarnessNote, HarnessStopArgs, HarnessStopCode } from "./harness-stop.js";
-import type { DisplayPhrase } from "./presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import type { OpenWorkNote } from "./done-arbitration.js";
 
 /** What could not start, for a `start_failed` notice. */

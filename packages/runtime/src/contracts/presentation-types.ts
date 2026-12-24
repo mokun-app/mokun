@@ -3,7 +3,7 @@
  * Runtime emits these fields once; Swift renders without re-parsing glyph strings.
  */
 
-import type { DisplayLocale } from "../../utils/display-locale.js";
+import type { DisplayLocale } from "../utils/display-locale.js";
 
 export type PresentationPhase = "pending" | "running" | "completed" | "failed" | "cancelled";
 
@@ -228,7 +228,7 @@ export interface MessagePresentation {
    * preserved `CallToolResult` — store-only: the light wire drops it and
    * clients fetch the rendered page with `getMcpAppView`.
    */
-  mcpApp?: McpAppStepBinding & { result?: import("../../mcp/mcp-app-meta.js").McpAppToolResult };
+  mcpApp?: McpAppStepBinding & { result?: import("../mcp/mcp-app-meta.js").McpAppToolResult };
   /**
    * What the expanded tool row shows beyond its title: labelled facts, the
    * verbatim output, the whole failure, pictures (`airlock/display-detail.ts`).
@@ -239,15 +239,15 @@ export interface MessagePresentation {
   /** An outline row (chapter, suggested side task) by the handler the call ran, not its raw name. */
   outline?: true;
   /** `mark_chapter`: clients draw a chapter divider; the outline lists it. */
-  chapter?: import("./conversation-outline.js").ChapterPresentation;
+  chapter?: import("../agent/presentation/conversation-outline.js").ChapterPresentation;
   /** `suggest_side_task`: a chip offering to start the task in a new session. */
-  sideTask?: import("./conversation-outline.js").SideTaskPresentation;
+  sideTask?: import("../agent/presentation/conversation-outline.js").SideTaskPresentation;
   /** `draft_email`: an editable e-mail card with an Open-in-Mail button. */
-  emailDraft?: import("./email-draft.js").EmailDraftPresentation;
+  emailDraft?: import("../agent/presentation/email-draft.js").EmailDraftPresentation;
   /** `suggest_followups`: chips that send their text as the next user message. */
-  followUps?: import("./follow-ups.js").FollowUpsPresentation;
+  followUps?: import("../agent/presentation/follow-ups.js").FollowUpsPresentation;
   /** `show_places`: a map card with a numbered list and Apple / Google Maps buttons. */
-  places?: import("./places.js").PlacesPresentation;
+  places?: import("../agent/presentation/places.js").PlacesPresentation;
 }
 
 /**
@@ -489,7 +489,7 @@ export interface TurnStepSnapshot {
    */
   designDraft?: StepDesignDraft;
   /** A `browser` step: the page it ended on, its picture, and the card its stretch folds into (`browser-step-card.ts`). */
-  browser?: import("./browser-step-card.js").BrowserStepFacts;
+  browser?: import("../agent/presentation/browser-step-card.js").BrowserStepFacts;
 }
 
 /** The live draft a streaming write step publishes; clients reload the draft view when `revision` changes. */

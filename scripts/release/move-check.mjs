@@ -63,6 +63,12 @@ function moduleSpecifierNodes(sf) {
       node.arguments[0].text.startsWith(".")
     ) {
       found.push({ node: node.arguments[0], declaration: undefined });
+    } else if (
+      ts.isImportTypeNode(node) &&
+      ts.isLiteralTypeNode(node.argument) &&
+      ts.isStringLiteralLike(node.argument.literal)
+    ) {
+      found.push({ node: node.argument.literal, declaration: undefined });
     }
   }
   return found;

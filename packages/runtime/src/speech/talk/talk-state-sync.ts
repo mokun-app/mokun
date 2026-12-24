@@ -1,7 +1,7 @@
 /** How a talk session follows its conversation's state: the run's start and end, the answer text, the running step. */
 
 import type { AgentState } from "../../agent/agent-store-types.js";
-import type { PresentationIcon } from "../../agent/presentation/types.js";
+import type { PresentationIcon } from "../../contracts/presentation-types.js";
 import { runningToolStep, type TurnCues } from "./talk-cues.js";
 import type { PendingTurn, TalkRun } from "./talk-run.js";
 import type { FedChunk, SegmentFeed } from "./talk-segment-feed.js";

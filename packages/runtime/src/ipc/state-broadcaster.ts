@@ -32,7 +32,7 @@ import {
   type CompanionPathScope
 } from "./companion-path-scrub.js";
 import { localizeStateSnapshotForTier, snapshotDisplayPhrases } from "./localized-state.js";
-import type { PermissionPresentation } from "../agent/presentation/types.js";
+import type { PermissionPresentation } from "../contracts/presentation-types.js";
 import { createStateSnapshot } from "./state-snapshot.js";
 import {
   diagnoseFullStateFallback,

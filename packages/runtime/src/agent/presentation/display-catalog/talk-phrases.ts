@@ -7,7 +7,7 @@
  */
 
 import { BASE_DISPLAY_LOCALE, type DisplayLocale } from "../../../utils/display-locale.js";
-import type { PresentationIcon } from "../types.js";
+import type { PresentationIcon } from "../../../contracts/presentation-types.js";
 
 export interface TalkPhrases {
   /** One sentence per tool family while its step runs. */

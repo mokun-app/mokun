@@ -23,7 +23,11 @@ import { backfillSubAgentLinks } from "./sub-agent-links.js";
 import { answerSourceList, turnToolCitations } from "../formatters/attachment-citations.js";
 import { deriveStepDetail } from "../airlock/display-detail.js";
 import { deriveStepOutcome } from "../airlock/display-outcome.js";
-import type { LiveTurnPresentation, MessagePresentation, TurnStepSnapshot } from "./types.js";
+import type {
+  LiveTurnPresentation,
+  MessagePresentation,
+  TurnStepSnapshot
+} from "../../contracts/presentation-types.js";
 
 export interface TurnPresentationMigrateResult {
   messages: StoreMessage[];

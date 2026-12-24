@@ -11,7 +11,7 @@ import { asRecord } from "../../utils/unknown-record.js";
 import { UNTITLED_SESSION } from "../session-messages.js";
 import { phrase, textPhrase } from "./display-catalog/render-phrase.js";
 import { oneLine } from "./loose-list.js";
-import type { DisplayPhrase } from "./types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 
 /** Characters of the message shown as the step's subtitle.
  * @provenance cap */

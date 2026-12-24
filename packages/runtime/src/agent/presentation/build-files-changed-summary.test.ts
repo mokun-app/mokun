@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildFilesChangedSummary, withDiffCounts } from "./build-files-changed-summary.js";
-import type { TurnStepSnapshot } from "./types.js";
+import type { TurnStepSnapshot } from "../../contracts/presentation-types.js";
 
 function step(over: Partial<TurnStepSnapshot>): TurnStepSnapshot {
   return {

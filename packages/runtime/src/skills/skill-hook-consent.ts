@@ -48,7 +48,7 @@ import {
   renderBasePhrase,
   textPhrase
 } from "../agent/presentation/display-catalog/render-phrase.js";
-import type { DisplayPhrase } from "../agent/presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import { phrasedQuestion } from "../agent/presentation/user-input-phrases.js";
 import type { NoticeArgsByKind } from "../agent/agent-store-types.js";
 import type { ParkUserInput } from "../mcp/mcp-elicitation.js";

@@ -10,7 +10,7 @@ import { progressHostLabel } from "../../tools/tool-progress.js";
 import { truncate } from "../../utils/text-utils.js";
 import { asRecord } from "../../utils/unknown-record.js";
 import { parseToonTables } from "../formatters/toon-formatters.js";
-import type { StepDetail, StepDetailRecord } from "../presentation/types.js";
+import type { StepDetail, StepDetailRecord } from "../../contracts/presentation-types.js";
 import { detailList, MAX_LIST_RECORDS } from "./display-detail-list.js";
 
 /** One hit's title or URL in the row. @provenance cap */

@@ -35,7 +35,7 @@ import {
 } from "./permission-ask-policy.js";
 import type { PermissionRememberRule } from "./permission-ask-types.js";
 import type { UntrustedFlowCheck } from "./provenance/data-flow-ask.js";
-import type { DisplayPhrase } from "./presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import { renderBasePhrase } from "./presentation/display-catalog/render-phrase.js";
 import { askPhrases, owedAskOf, type OwedAsk } from "./permission-owed-asks.js";
 import { pathPrefixForRemembering } from "./permission-remember-prefix.js";

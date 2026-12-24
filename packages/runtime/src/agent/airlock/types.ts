@@ -76,7 +76,7 @@ export interface AirlockExecutionResult {
   /** Short GUI summary when the tool supplied one (else event-bridge formats). */
   displaySummary?: string;
   /** Catalog phrase behind `displaySummary` (GUI only). */
-  displayPhrase?: import("../presentation/types.js").DisplayPhrase;
+  displayPhrase?: import("../../contracts/presentation-types.js").DisplayPhrase;
   /** Expand-only action lines for presentation — never written to model history. */
   displayActions?: AirlockDisplayActions;
   /** Model-only extras already folded into `modelContent` when present. */
@@ -86,7 +86,7 @@ export interface AirlockExecutionResult {
   /** MCP App view of this result (GUI only, `mcp/mcp-app-meta.ts`). */
   mcpApp?: import("../../mcp/mcp-app-meta.js").McpAppChannel;
   /** Expanded-row body of this result (GUI only, `display-detail.ts`). */
-  detail?: import("../presentation/types.js").StepDetail;
+  detail?: import("../../contracts/presentation-types.js").StepDetail;
   /** Harness-only evidence stripped from model/display content. */
   structuredEvidence?: { failingTests?: string[] };
 }

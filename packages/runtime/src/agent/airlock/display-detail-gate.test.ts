@@ -4,7 +4,7 @@ import { BUILTIN_TOOLS } from "../../tools/agent-tools.js";
 import { toolDisplayCard } from "../../tools/builtin-tool-display.js";
 import { localizeWireMessages } from "../presentation/localize-wire.js";
 import type { StoreMessage } from "../agent-store-types.js";
-import type { StepDetail } from "../presentation/types.js";
+import type { StepDetail } from "../../contracts/presentation-types.js";
 import { deriveStepDetail } from "./display-detail.js";
 import {
   isStructuredText,

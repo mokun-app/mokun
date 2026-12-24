@@ -10,7 +10,7 @@ import {
   textPhrase
 } from "../agent/presentation/display-catalog/render-phrase.js";
 import type { StepProseKey } from "../agent/presentation/display-catalog/step-prose-en.js";
-import type { DisplayPhrase } from "../agent/presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import { engineFailurePhrase } from "../local-engine/engine-failure-text.js";
 import { EngineFailureError } from "../local-engine/engine-types.js";
 import { endsSentence } from "../utils/text-segmentation.js";

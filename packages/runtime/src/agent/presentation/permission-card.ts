@@ -19,7 +19,7 @@ import type {
   PermissionCardPhrases,
   PermissionField,
   PermissionPresentation
-} from "./types.js";
+} from "../../contracts/presentation-types.js";
 
 type PendingAsk = NonNullable<AgentState["pendingPermission"]>;
 

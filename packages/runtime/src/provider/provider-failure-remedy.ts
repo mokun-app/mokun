@@ -1,4 +1,4 @@
-import type { DisplayPhrase } from "../agent/presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import type { ProviderFailureKind } from "./provider-error-copy.js";
 
 /**

@@ -16,7 +16,11 @@ import { isRecord } from "../../utils/unknown-record.js";
 import { browserActionPhrase } from "../formatters/tool-labels-browser.js";
 import { isChromeEngineCall } from "../../tools/browser-pane/browser-pane-permission.js";
 import { phrase, renderBasePhrase, textPhrase } from "./display-catalog/render-phrase.js";
-import type { DisplayPhrase, PresentationPhase, TurnStepSnapshot } from "./types.js";
+import type {
+  DisplayPhrase,
+  PresentationPhase,
+  TurnStepSnapshot
+} from "../../contracts/presentation-types.js";
 
 /** What one finished `browser` call says about the page, kept on its rail step. */
 export interface BrowserStepFacts {

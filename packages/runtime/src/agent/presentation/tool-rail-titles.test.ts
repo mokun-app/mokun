@@ -9,7 +9,7 @@ import {
   isStoppedTitle,
   railOutcome
 } from "./tool-rail-titles.js";
-import type { TurnStepSnapshot } from "./types.js";
+import type { TurnStepSnapshot } from "../../contracts/presentation-types.js";
 
 const titleOf = (toolName: string, args: Record<string, unknown>, phase: "running" | "completed") =>
   buildToolPresentation({ toolName, args, phase }).title;

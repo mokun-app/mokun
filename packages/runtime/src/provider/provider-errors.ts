@@ -24,7 +24,7 @@ import {
   textPhrase
 } from "../agent/presentation/display-catalog/render-phrase.js";
 import { STEP_PROSE_EN } from "../agent/presentation/display-catalog/step-prose-en.js";
-import type { DisplayPhrase } from "../agent/presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import {
   asUserSentence,
   classifiedErrorCopy,

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { UserInputStepPhrases } from "../../../agent/presentation/types.js";
+import type { UserInputStepPhrases } from "../../../contracts/presentation-types.js";
 import {
   normalizeRequestUserInputArgs,
   type NormalizedUserInputFormField,

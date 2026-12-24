@@ -218,7 +218,7 @@ describe("buildToolPresentation", () => {
   it("formats Read with Cursor-style line range while running", () => {
     const presentation = buildToolPresentation({
       toolName: "workspace_read",
-      args: { path: "packages/runtime/src/agent/presentation/types.ts", offset: 1, limit: 79 },
+      args: { path: "src/ledger/types.ts", offset: 1, limit: 79 },
       phase: "running"
     });
     expect(presentation.title).toBe("Read");

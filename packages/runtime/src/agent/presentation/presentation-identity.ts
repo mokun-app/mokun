@@ -4,7 +4,7 @@
  * must be swapped back for the prior object or every flush re-ships it.
  */
 import { isDeepStrictEqual } from "node:util";
-import type { TurnFilesChangedSummary, TurnGroup } from "./types.js";
+import type { TurnFilesChangedSummary, TurnGroup } from "../../contracts/presentation-types.js";
 
 function sameValue(left: unknown, right: unknown): boolean {
   if (left === right) return true;

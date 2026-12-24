@@ -26,7 +26,7 @@
  * receive buffer drops the socket.
  */
 import { splitDiffByFile, type FileDiff } from "../agent/presentation/file-changes.js";
-import type { LiveTurnPresentation, TurnStepSnapshot } from "../agent/presentation/types.js";
+import type { LiveTurnPresentation, TurnStepSnapshot } from "../contracts/presentation-types.js";
 import type { StoreMessage } from "../agent/agent-store-types.js";
 import type { SessionData } from "../agent/theme.js";
 import { truncate, truncateUtf8Bytes } from "../utils/text-utils.js";

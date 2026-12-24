@@ -3,7 +3,7 @@ import {
   reuseFilesChangedSummary,
   shallowEqualPresentationRecord
 } from "./presentation-identity.js";
-import type { TurnFilesChangedSummary } from "./types.js";
+import type { TurnFilesChangedSummary } from "../../contracts/presentation-types.js";
 
 function summary(additions: number): TurnFilesChangedSummary {
   return {

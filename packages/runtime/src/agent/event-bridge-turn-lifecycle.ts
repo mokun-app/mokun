@@ -4,7 +4,7 @@
  * Cursor-style failed-tool-rail preservation on mid-stream retries).
  */
 import { discardReason } from "./orchestrator/chat-draft-presentation.js";
-import type { DisplayPhrase } from "./presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import type { AgentEventBridge } from "./agent-event-bridge.js";
 import { flushPendingStreamingContent } from "./event-bridge-streaming.js";
 import type { TurnDiscardedAgentEvent, TurnEndedAgentEvent } from "./events.js";

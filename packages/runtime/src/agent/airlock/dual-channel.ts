@@ -13,7 +13,7 @@ import { parseMcpAppChannel, type McpAppChannel } from "../../mcp/mcp-app-meta.j
 import { isFaviconDataUrl } from "../../tools/browser-pane/browser-pane-favicon-image.js";
 import { truncateWithin } from "../../utils/text-utils.js";
 import { parseStepDetail, phraseOf } from "../presentation/step-detail.js";
-import type { DisplayPhrase, StepDetail } from "../presentation/types.js";
+import type { DisplayPhrase, StepDetail } from "../../contracts/presentation-types.js";
 
 export interface DualChannelModelAttachment {
   mediaType: string;

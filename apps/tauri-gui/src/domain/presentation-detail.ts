@@ -1,5 +1,5 @@
 /**
- * The expand body of a tool step (runtime `StepDetail`, `agent/presentation/types.ts`):
+ * The expand body of a tool step (runtime `StepDetail`, `contracts/presentation-types.ts`):
  * labelled facts, verbatim output, the whole failure and picture paths, all
  * already in the client's language. Malformed parts are dropped, never fatal.
  */

@@ -37,7 +37,7 @@ import type {
   CapabilityCallAdmission
 } from "./orchestrator/capability-call-admission.js";
 import { phrase, renderBasePhrase } from "./presentation/display-catalog/render-phrase.js";
-import type { DisplayPhrase } from "./presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import { phrasedQuestion } from "./presentation/user-input-phrases.js";
 
 export const MCP_CONNECT_APPROVE_OPTION = {

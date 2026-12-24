@@ -7,7 +7,7 @@ import {
   parseSentSessionMessage,
   parseSessionToolError
 } from "../presentation/session-message-result.js";
-import type { DisplayPhrase } from "../presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { chromePhrase, linesOf } from "./result-phrase.js";
 
 const STATUS_WORDS: Readonly<Record<string, StepProseKey>> = {

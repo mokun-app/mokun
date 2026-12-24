@@ -11,7 +11,7 @@ import {
 } from "./messages-delta.js";
 import { diffLiveTurnPresentation, type LiveTurnDelta } from "./live-turn-delta.js";
 import type { FullStateFallbackDiagnosis } from "./broadcast-fallback-plane.js";
-import type { LiveTurnPresentation } from "../agent/presentation/types.js";
+import type { LiveTurnPresentation } from "../contracts/presentation-types.js";
 import { diffStreamingReasoningWire, diffStreamingTextWire } from "../agent/live-reasoning-rail.js";
 
 export type LightweightStatePatch = Partial<

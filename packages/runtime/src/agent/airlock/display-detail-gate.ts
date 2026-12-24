@@ -16,7 +16,7 @@ import type {
   StepDetail,
   StepDetailList,
   StepDetailOutput
-} from "../presentation/types.js";
+} from "../../contracts/presentation-types.js";
 import { readableFields } from "./display-detail-list.js";
 import { errorLines, outputBlock } from "./display-detail-output.js";
 

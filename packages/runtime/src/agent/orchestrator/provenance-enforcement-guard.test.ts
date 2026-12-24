@@ -4,7 +4,7 @@ import type {
   ProviderMessage,
   ProviderToolCall
 } from "../../provider/openai-compatible-gateway.js";
-import type { DisplayPhrase } from "../presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { HarnessPolicyEngine } from "../policy/policy-engine.js";
 import { assessShellHighRiskAction } from "../provenance/shell-high-risk-action.js";
 import { buildToolResultProvenance } from "../provenance/tool-result-provenance.js";

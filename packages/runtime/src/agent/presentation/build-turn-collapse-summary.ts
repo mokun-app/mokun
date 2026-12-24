@@ -5,7 +5,12 @@ import { phrase, renderBasePhrase, textPhrase } from "./display-catalog/render-p
 import { withoutLiveFields } from "./live-step-fields.js";
 import { isStoppedTitle } from "./tool-rail-titles.js";
 import { thinkingDurationPhrase } from "./thinking-duration.js";
-import type { DisplayPhrase, LiveTurnPresentation, TurnGroup, TurnStepSnapshot } from "./types.js";
+import type {
+  DisplayPhrase,
+  LiveTurnPresentation,
+  TurnGroup,
+  TurnStepSnapshot
+} from "../../contracts/presentation-types.js";
 
 /** Finalize a live turn for persistence — no running phases remain. */
 export function finalizeTurnPresentation(

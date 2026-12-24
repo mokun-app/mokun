@@ -1,5 +1,5 @@
 import { STEP_TITLES_EN } from "./display-catalog/step-titles-en.js";
-import type { MessagePresentation } from "./types.js";
+import type { MessagePresentation } from "../../contracts/presentation-types.js";
 
 export function buildThinkingPresentation(input: {
   reasoningPreview: string;

@@ -6,7 +6,7 @@ import {
   thinkingDurationLabel,
   totalThinkingMs
 } from "./thinking-duration.js";
-import type { TurnStepSnapshot } from "./types.js";
+import type { TurnStepSnapshot } from "../../contracts/presentation-types.js";
 
 function thinking(partial: Partial<TurnStepSnapshot> & { id: string }): TurnStepSnapshot {
   return {

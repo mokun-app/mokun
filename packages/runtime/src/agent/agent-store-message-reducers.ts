@@ -24,7 +24,7 @@ import type {
   LiveTurnPresentation,
   MessagePresentation,
   SubAgentRunPresentation
-} from "./presentation/types.js";
+} from "../contracts/presentation-types.js";
 import { capMessages, resolveGeneratingAfterAssistantCommit } from "./agent-store-reducers.js";
 import { isPresentedToolResultError } from "./tool-result-outcome.js";
 import { truncate } from "../utils/text-utils.js";

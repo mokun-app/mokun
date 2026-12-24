@@ -14,7 +14,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { importSpecifiers, parseSource } from "./source-ast.mjs";
+import { importSpecifiers, inlineTypeImportSpecifiers, parseSource } from "./source-ast.mjs";
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export const RUNTIME_SRC = path.join(REPO_ROOT, "packages/runtime/src");
@@ -109,7 +109,8 @@ function resolveRelative(fromAbs, specifier, known) {
 
 /**
  * Every import between two product files of the runtime, as `src`-relative
- * posix paths. `kind` is `type` for `import type`, else `value` (a deferred
+ * posix paths. `kind` is `type` for `import type` and an inline
+ * `import("./x.js").T`, else `value` (a deferred
  * `import()` loads the target as well).
  */
 export function runtimeImportEdges(srcDir = RUNTIME_SRC) {
@@ -119,9 +120,12 @@ export function runtimeImportEdges(srcDir = RUNTIME_SRC) {
   const edges = [];
   for (const abs of files) {
     const seen = new Set();
-    for (const { specifier, typeOnly } of importSpecifiers(
-      parseSource(readFileSync(abs, "utf8"), abs)
-    )) {
+    const sf = parseSource(readFileSync(abs, "utf8"), abs);
+    const inline = inlineTypeImportSpecifiers(sf).map(({ specifier }) => ({
+      specifier,
+      typeOnly: true
+    }));
+    for (const { specifier, typeOnly } of [...importSpecifiers(sf), ...inline]) {
       if (!specifier.startsWith(".")) continue;
       const target = resolveRelative(abs, specifier, known);
       if (!target || target === abs) continue;

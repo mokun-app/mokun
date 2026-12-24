@@ -11,7 +11,7 @@ import { isSkillIntermediateFile } from "../../skills/skill-output-paths.js";
 import { resolveObservedWritePaths } from "../../tools/tool-effects.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { phrase } from "./display-catalog/render-phrase.js";
-import type { DisplayPhrase } from "./types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { asRecord } from "../../utils/unknown-record.js";
 
 export function extractWrittenFiles(

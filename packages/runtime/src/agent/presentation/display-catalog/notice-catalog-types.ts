@@ -19,7 +19,7 @@ import {
   type ProviderRetryFailure,
   type StartFailedSource
 } from "../../agent-store-types.js";
-import type { DisplayPhrase } from "../types.js";
+import type { DisplayPhrase } from "../../../contracts/presentation-types.js";
 
 /** What a notice renders from: its scalar args and its phrase args. */
 export type NoticeRenderArgs = Readonly<Record<string, string | number | boolean | DisplayPhrase>>;

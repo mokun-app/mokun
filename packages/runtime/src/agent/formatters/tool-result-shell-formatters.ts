@@ -3,7 +3,7 @@
 import { asScalarString } from "../../utils/unknown-record.js";
 import { truncate } from "../../utils/text-utils.js";
 import { phrase, textPhrase } from "../presentation/display-catalog/render-phrase.js";
-import type { DisplayPhrase } from "../presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { resolveEffectiveShellToolName } from "../../tools/shell-task-actions.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 import { cappedPhrase, chromePhrase, failurePhrase, linesOf } from "./result-phrase.js";

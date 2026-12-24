@@ -9,7 +9,7 @@
 import { asScalarString } from "../utils/unknown-record.js";
 import { chromePhrase, failurePhrase } from "./formatters/result-phrase.js";
 import { phrase, textPhrase } from "./presentation/display-catalog/render-phrase.js";
-import type { DisplayPhrase } from "./presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import {
   parseToolResultEnvelope,
   type ToolResultEnvelope,

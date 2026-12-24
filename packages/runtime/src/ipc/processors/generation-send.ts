@@ -9,7 +9,7 @@ import {
   resolveComposerSendDisposition
 } from "../../agent/composer-queue.js";
 import type { ComposerCommandHint } from "../../agent/commands.js";
-import type { DisplayPhrase } from "../../agent/presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { throwIfIpcActionAborted } from "../ipc-action-deadline.js";
 import {

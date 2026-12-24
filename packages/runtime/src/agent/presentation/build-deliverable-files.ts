@@ -1,6 +1,6 @@
 import { isSkillIntermediateFile } from "../../skills/skill-output-paths.js";
 import { observedWrittenFiles } from "./result-evidence.js";
-import type { DeliverableKind, TurnDeliverableFile } from "./types.js";
+import type { DeliverableKind, TurnDeliverableFile } from "../../contracts/presentation-types.js";
 
 const EXTENSIONS_BY_KIND: Readonly<Record<DeliverableKind, string>> = {
   html: "html|htm|xhtml",

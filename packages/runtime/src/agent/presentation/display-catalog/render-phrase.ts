@@ -6,7 +6,7 @@
 
 import { truncate } from "../../../utils/text-utils.js";
 import { isRecord } from "../../../utils/unknown-record.js";
-import type { DisplayPhrase } from "../types.js";
+import type { DisplayPhrase } from "../../../contracts/presentation-types.js";
 import {
   STEP_PROSE_EN,
   STEP_PROSE_REQUIRED_ARGS,

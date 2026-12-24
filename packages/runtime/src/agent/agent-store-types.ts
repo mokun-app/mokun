@@ -11,7 +11,7 @@ import type { GenerationPhase } from "./generation-phase.js";
 import type { TodoItem } from "./todo.js";
 import type { CompactionCheckpoint } from "./compaction-checkpoint-types.js";
 import type { HarnessStopCode } from "./harness-stop.js";
-import type { DisplayPhrase, UserInputStepPhrases } from "./presentation/types.js";
+import type { DisplayPhrase, UserInputStepPhrases } from "../contracts/presentation-types.js";
 import type { MessageActionKind } from "./presentation/message-actions.js";
 import type { ProviderFailureKind } from "../provider/provider-error-copy.js";
 import type { ContextWindowSource } from "../models/context-window-resolve.js";
@@ -20,7 +20,7 @@ import type {
   LiveTurnPresentation,
   MessagePresentation,
   SubAgentRunPresentation
-} from "./presentation/types.js";
+} from "../contracts/presentation-types.js";
 import type { ToolCallRecord, ToolCallTransition } from "./tool-call-record.js";
 import type { HarnessObservabilitySnapshot } from "./harness-observability.js";
 import type { TaskBudgetSnapshot } from "./orchestrator/task-budget.js";
@@ -469,7 +469,7 @@ export interface AgentState {
         toolName: string;
         reason: string;
         /** Runtime-only phrases behind `reason` / `safetyWarning` (never on the wire). */
-        phrases?: import("./presentation/types.js").PermissionPromptPhrases;
+        phrases?: import("../contracts/presentation-types.js").PermissionPromptPhrases;
         command?: string;
         commandSegments?: string[];
         suggestedPrefixes?: string[];

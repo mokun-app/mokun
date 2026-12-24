@@ -5,7 +5,11 @@
  */
 
 import { canonicalTargetPath, displayTargetPath } from "./tool-display-target.js";
-import type { TurnGroupRun, TurnRunRound, TurnStepSnapshot } from "./types.js";
+import type {
+  TurnGroupRun,
+  TurnRunRound,
+  TurnStepSnapshot
+} from "../../contracts/presentation-types.js";
 
 /** A check the model runs on a file it just changed: the verify tools, whatever icon they carry. */
 const VERIFY_TOOL = /^workspace_(verify_project|web_smoke|browser_verify|.+_(check|scan))$/;

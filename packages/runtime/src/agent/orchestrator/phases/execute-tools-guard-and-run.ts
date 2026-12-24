@@ -18,7 +18,7 @@ import type { LoopTurnContext } from "../loop-turn-context.js";
 import type { ModelRuntimeProfile } from "../../../models/model-runtime-profile.js";
 import type { OrchestratorHost, TurnOutcome } from "./types.js";
 import type { RunHandleHost } from "../host-run-state.js";
-import type { DisplayPhrase } from "../../presentation/types.js";
+import type { DisplayPhrase } from "../../../contracts/presentation-types.js";
 import { renderBasePhrase } from "../../presentation/display-catalog/render-phrase.js";
 import { extractUiDiff } from "../../../tools/workspace-write/diff-preview.js";
 import { stampPolicyDecisionHarness } from "../policy-decision-stamp.js";

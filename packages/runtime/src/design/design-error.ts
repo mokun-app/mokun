@@ -9,7 +9,7 @@
 
 import { phrase, renderBasePhrase } from "../agent/presentation/display-catalog/render-phrase.js";
 import type { StepProseKey } from "../agent/presentation/display-catalog/step-prose-en.js";
-import type { DisplayPhrase } from "../agent/presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 
 type DesignErrorKey = Extract<StepProseKey, `design.error.${string}`>;
 

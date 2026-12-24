@@ -15,7 +15,7 @@
  */
 
 import { phrase, renderBasePhrase } from "./display-catalog/render-phrase.js";
-import type { DisplayPhrase, TurnStepSnapshot } from "./types.js";
+import type { DisplayPhrase, TurnStepSnapshot } from "../../contracts/presentation-types.js";
 
 /** Durations below this read as noise — callers suppress the chip entirely. */
 export const MIN_DISPLAYED_THINKING_MS = 500; // @provenance design

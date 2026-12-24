@@ -2,7 +2,7 @@
 
 import type { AgentStore } from "../../agent/agent-store.js";
 import type { StoreMessage } from "../../agent/agent-store-types.js";
-import type { PresentationIcon } from "../../agent/presentation/types.js";
+import type { PresentationIcon } from "../../contracts/presentation-types.js";
 import type { SpeechOutputMode } from "../speech-playback-queue.js";
 import type { SpeechStreamRegistry } from "../speech-stream-registry.js";
 import type { SpeechSynthesizer } from "../speech-types.js";

@@ -17,7 +17,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
 import { renderBasePhrase } from "../agent/presentation/display-catalog/render-phrase.js";
-import type { DisplayPhrase } from "../agent/presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 
 export interface ToolProgressUpdate {

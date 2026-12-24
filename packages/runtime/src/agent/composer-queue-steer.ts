@@ -9,7 +9,7 @@
  * steer stay above the new bubble (`AgentEventBridge.splitLiveTurnBeforeSteer`).
  */
 import type { AgentStore } from "./agent-store.js";
-import type { LiveTurnPresentation } from "./presentation/types.js";
+import type { LiveTurnPresentation } from "../contracts/presentation-types.js";
 import type { SteeredUserInput } from "./orchestrator/types.js";
 import { formatHookList, formatHooksNotRun, type HookRunResult } from "../hooks/project-hooks.js";
 import {

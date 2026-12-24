@@ -26,7 +26,7 @@ import {
   renderBasePhrase,
   textPhrase
 } from "../agent/presentation/display-catalog/render-phrase.js";
-import type { DisplayPhrase } from "../agent/presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 
 export type ServingAdvisoryId =
   | "kv-cache-thrash"

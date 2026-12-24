@@ -5,7 +5,7 @@ import {
   deliverableKindOf,
   openTurnMessages
 } from "./build-deliverable-files.js";
-import type { MessagePresentation } from "./types.js";
+import type { MessagePresentation } from "../../contracts/presentation-types.js";
 import { migrateTurnPresentations } from "./turn-presentation-migrate.js";
 
 function msg(partial: Partial<StoreMessage> & Pick<StoreMessage, "role" | "text">): StoreMessage {

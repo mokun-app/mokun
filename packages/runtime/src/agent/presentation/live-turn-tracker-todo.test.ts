@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { activeStepTodo } from "./live-step-fields.js";
 import { LiveTurnTracker } from "./live-turn-tracker.js";
-import type { TurnStepTodo } from "./types.js";
+import type { TurnStepTodo } from "../../contracts/presentation-types.js";
 
 describe("activeStepTodo", () => {
   it("picks the first item in progress and nothing else", () => {

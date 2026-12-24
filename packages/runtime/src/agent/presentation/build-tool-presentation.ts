@@ -38,7 +38,7 @@ import type {
   PresentationIcon,
   PresentationPhase,
   StepPhrases
-} from "./types.js";
+} from "../../contracts/presentation-types.js";
 
 /** One-line Cursor-style shell preview (`npm test --coverage…`). */
 function compactShellCommand(command: string, max = 88): string {

@@ -2,7 +2,7 @@ import { withSessionOrigin } from "./session-message-origin.js";
 import { noteRestored } from "./session-prepared-messages.js";
 import { subAgentIconKey } from "./sub-agent/name-generator.js";
 import { finishSubAgentRun } from "./presentation/sub-agent-run.js";
-import type { SubAgentRunPresentation } from "./presentation/types.js";
+import type { SubAgentRunPresentation } from "../contracts/presentation-types.js";
 import type { SessionData } from "./theme.js";
 import type { StoreMessage } from "./agent-store.js";
 import type { TodoItem } from "./todo.js";

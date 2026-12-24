@@ -3,7 +3,7 @@
  * through the adapter the structure of the files names.
  */
 import { phrase, renderBasePhrase } from "../agent/presentation/display-catalog/render-phrase.js";
-import type { DisplayPhrase } from "../agent/presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import { readChatgptExport } from "./chatgpt-export.js";
 import { readClaudeExport } from "./claude-export.js";
 import { detectFormat, isDownloadList, type SniffedFile } from "./detect-format.js";

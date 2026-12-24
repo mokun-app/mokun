@@ -229,7 +229,7 @@ export type SubAgentProgress =
       kind: "tool_activity";
       toolCallId: string;
       activity: string;
-      activityPhrase?: import("../presentation/types.js").DisplayPhrase;
+      activityPhrase?: import("../../contracts/presentation-types.js").DisplayPhrase;
     }
   /** One model turn ended: host-reported usage and how the turn ended. */
   | {

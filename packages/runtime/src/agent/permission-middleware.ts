@@ -55,7 +55,7 @@ import {
   type PermissionRememberRule
 } from "./permission-ask-policy.js";
 import type { UntrustedFlowCheck } from "./provenance/data-flow-ask.js";
-import type { DisplayPhrase } from "./presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import { renderBlockedRefusal } from "./steering-render.js";
 
 /**

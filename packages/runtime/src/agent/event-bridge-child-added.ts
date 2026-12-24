@@ -22,7 +22,7 @@ import {
   createSubAgentRun,
   finishSubAgentRun
 } from "./presentation/sub-agent-run.js";
-import type { StepDesignDraft, SubAgentRunPresentation } from "./presentation/types.js";
+import type { StepDesignDraft, SubAgentRunPresentation } from "../contracts/presentation-types.js";
 
 export function handleChildAddedEvent(
   bridge: AgentEventBridge,

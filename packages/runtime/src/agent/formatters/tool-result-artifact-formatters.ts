@@ -3,7 +3,7 @@
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { phrase } from "../presentation/display-catalog/render-phrase.js";
 import type { StepProseKey } from "../presentation/display-catalog/step-prose-en.js";
-import type { DisplayPhrase } from "../presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { chromePhrase, failurePhrase } from "./result-phrase.js";
 
 const ARTIFACT_RESULT_TOOLS: ReadonlySet<string> = new Set([

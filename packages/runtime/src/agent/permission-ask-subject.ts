@@ -22,7 +22,7 @@ import {
   renderBasePhrase,
   textPhrase
 } from "./presentation/display-catalog/render-phrase.js";
-import type { DisplayPhrase } from "./presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 
 /**
  * Paths listed before "and N more". @provenance design: a dialog reads as a

@@ -4,7 +4,7 @@ import type {
   LiveTurnPresentation,
   TurnGroup,
   TurnStepSnapshot
-} from "../agent/presentation/types.js";
+} from "../contracts/presentation-types.js";
 
 function step(id: string, title = id): TurnStepSnapshot {
   return {

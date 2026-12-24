@@ -14,7 +14,7 @@ import {
   renderBasePhrase,
   textPhrase
 } from "../agent/presentation/display-catalog/render-phrase.js";
-import type { DisplayPhrase, UserInputStepPhrases } from "../agent/presentation/types.js";
+import type { DisplayPhrase, UserInputStepPhrases } from "../contracts/presentation-types.js";
 import {
   phrasedQuestion,
   type PhrasedQuestionFields

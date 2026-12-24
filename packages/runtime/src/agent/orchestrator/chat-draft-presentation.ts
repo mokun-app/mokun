@@ -11,7 +11,7 @@ import type { StreamRepetitionCut } from "./stream-handler.js";
 import { truncate, truncateStart } from "../../utils/text-utils.js";
 import { phrase, renderBasePhrase } from "../presentation/display-catalog/render-phrase.js";
 import type { StepProseKey } from "../presentation/display-catalog/step-prose-en.js";
-import type { DisplayPhrase } from "../presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type { SubmitInputHost } from "./host-submit-input-state.js";
 
 /**

@@ -4,7 +4,7 @@ import { browserStepFacts, foldBrowserSteps } from "./browser-step-card.js";
 import { finalizeTurnPresentation } from "./build-turn-collapse-summary.js";
 import { LiveTurnTracker } from "./live-turn-tracker.js";
 import { localizeLiveTurn } from "./localize-wire.js";
-import type { TurnStepSnapshot } from "./types.js";
+import type { TurnStepSnapshot } from "../../contracts/presentation-types.js";
 
 function result(url: string, extra: Record<string, unknown> = {}): string {
   return JSON.stringify({ success: true, action: "x", url, title: "T", ...extra });

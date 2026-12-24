@@ -2,7 +2,7 @@ import type { AgentState } from "./agent-store.js";
 import type { ProviderFailureKind } from "../provider/provider-error-copy.js";
 import { phrase, renderBasePhrase } from "./presentation/display-catalog/render-phrase.js";
 import type { StatusProseKey } from "./presentation/display-catalog/status-prose-en.js";
-import type { DisplayPhrase } from "./presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import {
   looksLikeContentInspectionNotice,
   looksLikeContextOverflowNotice

@@ -19,7 +19,7 @@ import type {
   StepDetailCheck,
   StepDetailFact,
   StepDetailRecord
-} from "../presentation/types.js";
+} from "../../contracts/presentation-types.js";
 import { formatValue, labelledFact } from "./display-detail-facts.js";
 import { detailList, MAX_LIST_RECORDS, MAX_RECORD_FIELDS } from "./display-detail-list.js";
 import { outputBlock, plainTextOutput, withoutOutcomeLead } from "./display-detail-output.js";

@@ -16,7 +16,7 @@ import {
   parseMcpJson,
   resultRows
 } from "../presentation/mcp-result-records.js";
-import type { StepDetailList, StepDetailRecord } from "../presentation/types.js";
+import type { StepDetailList, StepDetailRecord } from "../../contracts/presentation-types.js";
 
 /** Records shown before "N more". @provenance cap */
 export const MAX_LIST_RECORDS = 12;

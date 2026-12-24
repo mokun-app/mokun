@@ -6,7 +6,11 @@
  */
 
 import { renderBasePhrase } from "./display-catalog/render-phrase.js";
-import type { DisplayPhrase, UserInputOptionPhrases, UserInputStepPhrases } from "./types.js";
+import type {
+  DisplayPhrase,
+  UserInputOptionPhrases,
+  UserInputStepPhrases
+} from "../../contracts/presentation-types.js";
 
 /** A catalog phrase, or data (a server's message, a product name) shown as is. */
 export type QuestionText = string | DisplayPhrase;

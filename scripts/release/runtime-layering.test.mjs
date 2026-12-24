@@ -37,24 +37,27 @@ describe("runtime layering", () => {
     expect(folderOf("index.ts")).toBe(ENTRY_FOLDER);
   });
 
-  it("reads value, type-only and deferred imports and skips tests and packages", () => {
+  it("reads value, type-only, inline type and deferred imports and skips tests and packages", () => {
     const dir = writeTree({
       "utils/a.ts": [
         'import { b } from "../tools/b.js";',
         'import type { C } from "../agent/c.js";',
         'import fs from "node:fs";',
-        'export const lazy = () => import("../agent/sub/index.js");'
+        'export const lazy = () => import("../agent/sub/index.js");',
+        'export type E = import("../ipc/e.js").E;'
       ].join("\n"),
       "utils/a.test.ts": 'import { x } from "../ipc/x.js";',
       "tools/b.ts": "export const b = 1;",
       "agent/c.ts": "export type C = number;",
       "agent/sub/index.ts": "export const d = 1;",
-      "ipc/x.ts": "export const x = 1;"
+      "ipc/x.ts": "export const x = 1;",
+      "ipc/e.ts": "export type E = number;"
     });
     expect(runtimeImportEdges(dir).edges).toEqual([
       { from: "utils/a.ts", to: "tools/b.ts", kind: "value" },
       { from: "utils/a.ts", to: "agent/c.ts", kind: "type" },
-      { from: "utils/a.ts", to: "agent/sub/index.ts", kind: "value" }
+      { from: "utils/a.ts", to: "agent/sub/index.ts", kind: "value" },
+      { from: "utils/a.ts", to: "ipc/e.ts", kind: "type" }
     ]);
   });
 

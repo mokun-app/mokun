@@ -1,4 +1,4 @@
-import type { PresentationIcon } from "../agent/presentation/types.js";
+import type { PresentationIcon } from "../contracts/presentation-types.js";
 import { ANALYSIS_TOOLS_ICONS } from "./definitions/analysis-tools.js";
 import { ARTIFACT_CREATE_TOOL_SCHEMAS_ICONS } from "./definitions/artifact-create-tool-schemas.js";
 import { ARTIFACT_FRONTDOOR_TOOL_SCHEMAS_ICONS } from "./definitions/artifact-frontdoor-tool-schemas.js";

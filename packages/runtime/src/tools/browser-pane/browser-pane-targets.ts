@@ -6,7 +6,7 @@
 
 import type { Frame, Locator, Page } from "playwright";
 import { phrase } from "../../agent/presentation/display-catalog/render-phrase.js";
-import type { DisplayPhrase } from "../../agent/presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import { toApprovalLine } from "../tool-call-purpose.js";
 import { paneDeadlineMs } from "./browser-pane-deadline.js";

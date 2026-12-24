@@ -8,7 +8,7 @@
 import type { AgentState } from "../../agent/agent-store-types.js";
 import { talkPhrasesFor } from "../../agent/presentation/display-catalog/talk-phrases.js";
 import { resolveDisplayLocale } from "../../utils/display-locale.js";
-import type { PresentationIcon, TurnStepSnapshot } from "../../agent/presentation/types.js";
+import type { PresentationIcon, TurnStepSnapshot } from "../../contracts/presentation-types.js";
 
 /**
  * How long after an utterance was handed over the voice waits for a first

@@ -5,7 +5,7 @@
  */
 
 import { phrase } from "../presentation/display-catalog/render-phrase.js";
-import type { DisplayPhrase } from "../presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 
 /**
  * Characters of a title or subject an activity line shows.

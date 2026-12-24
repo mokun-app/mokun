@@ -29,6 +29,21 @@ export function lineOf(sf, node) {
   return sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
 }
 
+/** Module paths of inline type imports (`import("./x.js").T`), which load nothing at run time. */
+export function inlineTypeImportSpecifiers(sf) {
+  const found = [];
+  for (const node of allNodes(sf)) {
+    if (
+      ts.isImportTypeNode(node) &&
+      ts.isLiteralTypeNode(node.argument) &&
+      ts.isStringLiteralLike(node.argument.literal)
+    ) {
+      found.push({ specifier: node.argument.literal.text, line: lineOf(sf, node) });
+    }
+  }
+  return found;
+}
+
 /**
  * Module specifiers the file loads: `import`/`export … from`, `import("x")`,
  * `require("x")`, `import x = require("x")`. `typeOnly` is true for

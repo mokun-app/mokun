@@ -28,7 +28,7 @@ import type {
   BrowserPaneTarget
 } from "../../tools/browser-pane/browser-pane-types.js";
 import { toApprovalLine } from "../../tools/tool-call-purpose.js";
-import type { DisplayPhrase } from "../presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import {
   joinedPhrase,
   phrase,

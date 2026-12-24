@@ -6,7 +6,7 @@ import {
   tokenizeSegment
 } from "../../tools/shell-command-segments.js";
 import { shellWords } from "../../tools/shell-words.js";
-import type { DisplayPhrase, PresentationPhase } from "./types.js";
+import type { DisplayPhrase, PresentationPhase } from "../../contracts/presentation-types.js";
 
 /** The command a shell step ran, from its parsed args or the still-streaming args preview. */
 export function resolveShellCommand(

@@ -9,7 +9,7 @@
 import { formatToon } from "./toon-formatters.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { phrase, textPhrase } from "../presentation/display-catalog/render-phrase.js";
-import type { DisplayPhrase } from "../presentation/types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { chromePhrase, failurePhrase } from "./result-phrase.js";
 
 /** Count result rows from CLI adapter array / fanout sections / success envelopes. */

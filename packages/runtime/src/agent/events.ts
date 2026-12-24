@@ -10,7 +10,7 @@ import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js"
 import type { ToolOutcomePresentation } from "./airlock/types.js";
 import type { TurnPhase } from "./orchestrator/turn-state-machine.js";
 import type { TaskBudgetSnapshot } from "./orchestrator/task-budget.js";
-import type { DisplayPhrase } from "./presentation/types.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import type { HarnessStopCode } from "./harness-stop.js";
 import type { HarnessTextBlock, TransportRetryDiscard } from "./agent-store-types.js";
 import type {
@@ -136,17 +136,17 @@ export interface ToolResultAgentEvent extends AgentEvent {
   /** Dual-channel GUI summary — never model history. */
   displaySummary?: string;
   /** Catalog phrase behind `displaySummary`: the wire shows it in the client's language. */
-  displayPhrase?: import("./presentation/types.js").DisplayPhrase;
+  displayPhrase?: import("../contracts/presentation-types.js").DisplayPhrase;
   /** Expand-only action lines for presentation. */
   displayActions?: string[];
   /** Catalog phrases behind lines of `displayActions`: the wire shows them in the client's language. */
-  displayActionPhrases?: import("./presentation/types.js").DisplayPhrase[];
+  displayActionPhrases?: import("../contracts/presentation-types.js").DisplayPhrase[];
   /** Citation sources the tool declared (a local file + unit anchor, a loaded page's icon) — GUI only. */
   sources?: Array<{ url: string; title?: string; snippet?: string; favicon?: string }>;
   /** MCP App view (binding + preserved result) — GUI only, never model history. */
   mcpApp?: import("../mcp/mcp-app-meta.js").McpAppChannel;
   /** Expanded-row body (facts / output / failure / images) — GUI only, never model history. */
-  detail?: import("./presentation/types.js").StepDetail;
+  detail?: import("../contracts/presentation-types.js").StepDetail;
 }
 
 export interface TurnStartedAgentEvent extends AgentEvent {

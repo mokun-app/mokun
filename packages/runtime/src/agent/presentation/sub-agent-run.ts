@@ -15,7 +15,7 @@ import type {
   SubAgentRunPresentation,
   SubAgentRunStatus,
   SubAgentRunStep
-} from "./types.js";
+} from "../../contracts/presentation-types.js";
 
 /** Steps kept per run; older ones only count (`omittedSteps`). */
 export const MAX_SUB_AGENT_RUN_STEPS = 200; // @provenance cap
