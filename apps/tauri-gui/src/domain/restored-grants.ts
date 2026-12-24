@@ -7,7 +7,10 @@ import { isRecord } from "./is-record.js";
 
 export interface RestoredFolderGrant {
   id: string;
-  /** `working-folder` | `read-only` | `memory-link` | `allowed-path`. */
+  /**
+   * `working-folder` | `read-only` | `memory-link` | `allowed-path` | `worktree` | `document` |
+   * `permission-rule` (`path` is then the text of an allow rule, not a folder).
+   */
   kind: string;
   /** `project` | `design-folder` | `chat` | `app`. */
   ownerType: string;
@@ -19,10 +22,18 @@ export interface RestoredFolderGrant {
   access: "read" | "write";
 }
 
+export interface RestoredGrantFailure {
+  id: string;
+  /** The runtime's own English sentence. */
+  error: string;
+  /** `folder_changed` | `path_missing` | `not_allowed` | `owner_gone` | `unavailable` | `failed`. */
+  code?: string;
+}
+
 /** The answer of the list, confirm and drop calls; `failed` only comes with a confirm. */
 export interface RestoredGrantsReply {
   grants: RestoredFolderGrant[];
-  failed: Array<{ id: string; error: string }>;
+  failed: RestoredGrantFailure[];
 }
 
 /** The grants of one project, design folder or chat, or the folders remembered for the whole app. */
@@ -30,6 +41,8 @@ export interface RestoredGrantGroup {
   key: string;
   ownerType: string;
   ownerName?: string;
+  /** The group holds permission rules. */
+  rules?: true;
   grants: RestoredFolderGrant[];
 }
 
@@ -70,7 +83,8 @@ export function readRestoredGrantsReply(value: unknown): RestoredGrantsReply | n
     failed: failed.flatMap((entry) => {
       if (!isRecord(entry)) return [];
       const id = text(entry.id);
-      return id ? [{ id, error: text(entry.error) ?? "" }] : [];
+      const code = text(entry.code);
+      return id ? [{ id, error: text(entry.error) ?? "", ...(code ? { code } : {}) }] : [];
     })
   };
 }
@@ -79,7 +93,9 @@ export function readRestoredGrantsReply(value: unknown): RestoredGrantsReply | n
 export function restoredGrantGroups(grants: readonly RestoredFolderGrant[]): RestoredGrantGroup[] {
   const groups = new Map<string, RestoredGrantGroup>();
   for (const grant of grants) {
-    const key = `${grant.ownerType}/${grant.ownerId}`;
+    // Permission rules are no folders: they stand in their own group.
+    const rules = grant.kind === "permission-rule";
+    const key = `${grant.ownerType}/${grant.ownerId}${rules ? "/rules" : ""}`;
     const group = groups.get(key);
     if (group) group.grants.push(grant);
     else {
@@ -87,6 +103,7 @@ export function restoredGrantGroups(grants: readonly RestoredFolderGrant[]): Res
         key,
         ownerType: grant.ownerType,
         ...(grant.ownerName ? { ownerName: grant.ownerName } : {}),
+        ...(rules ? { rules: true as const } : {}),
         grants: [grant]
       });
     }

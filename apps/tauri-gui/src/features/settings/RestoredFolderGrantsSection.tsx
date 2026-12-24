@@ -9,6 +9,7 @@ import { Fragment, useCallback, useEffect, useState, type JSX } from "react";
 import {
   restoredGrantGroups,
   type RestoredFolderGrant,
+  type RestoredGrantFailure,
   type RestoredGrantGroup,
   type RestoredGrantsReply
 } from "../../domain/restored-grants.js";
@@ -31,7 +32,7 @@ export interface RestoredGrantsPort {
 export interface RestoredGrants {
   grants: RestoredFolderGrant[];
   /** Why an entry could not be allowed, by grant id. */
-  errors: Readonly<Record<string, string>>;
+  errors: Readonly<Record<string, RestoredGrantFailure>>;
   /** A call that did not get through at all. */
   failure: string | null;
   busy: boolean;
@@ -43,7 +44,7 @@ export interface RestoredGrants {
 
 export function useRestoredGrants(port: RestoredGrantsPort | null): RestoredGrants {
   const [grants, setGrants] = useState<RestoredFolderGrant[]>([]);
-  const [errors, setErrors] = useState<Readonly<Record<string, string>>>({});
+  const [errors, setErrors] = useState<Readonly<Record<string, RestoredGrantFailure>>>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const list = port?.list;
@@ -83,7 +84,7 @@ export function useRestoredGrants(port: RestoredGrantsPort | null): RestoredGran
         setErrors((previous) => {
           const next = { ...previous };
           for (const id of ids) delete next[id];
-          for (const entry of reply.failed) next[entry.id] = entry.error;
+          for (const entry of reply.failed) next[entry.id] = entry;
           return next;
         });
         await after(reply);
@@ -122,19 +123,47 @@ function groupHeading(group: RestoredGrantGroup): { title: string; kind: string 
   const kind = ownerKind(group.ownerType);
   if (group.ownerName) return { title: group.ownerName, kind };
   if (group.ownerType === "chat") return { title: uiText("restoredGrants.untitledChat"), kind };
-  return { title: kind ?? uiText("restoredGrants.remembered"), kind: null };
+  const unnamed = group.rules
+    ? uiText("restoredGrants.permissionRules")
+    : uiText("restoredGrants.remembered");
+  return { title: kind ?? unnamed, kind: null };
 }
 
 function folderText(grant: RestoredFolderGrant, homeDir: string): string {
+  if (grant.kind === "permission-rule") return grant.path;
   if (grant.kind === "memory-link" && grant.linkName) return grant.linkName;
   return abbreviateHome(grant.path, homeDir);
 }
 
-function accessText(grant: RestoredFolderGrant): string {
+const KIND_NAMES = {
+  "memory-link": "restoredGrants.memory",
+  worktree: "restoredGrants.worktree",
+  document: "restoredGrants.document"
+} as const;
+
+/** Null for a permission rule: its group names it, and the rule itself says what it allows. */
+function accessText(grant: RestoredFolderGrant): string | null {
+  if (grant.kind === "permission-rule") return null;
   const rights = uiText(
     grant.access === "write" ? "restoredGrants.readWrite" : "restoredGrants.readOnly"
   );
-  return grant.kind === "memory-link" ? `${uiText("restoredGrants.memory")} · ${rights}` : rights;
+  const kind = KIND_NAMES[grant.kind as keyof typeof KIND_NAMES];
+  return kind ? `${uiText(kind)} · ${rights}` : rights;
+}
+
+const FAILURE_TEXT = {
+  folder_changed: "restoredGrants.folderChanged",
+  path_missing: "restoredGrants.pathMissing",
+  not_allowed: "restoredGrants.notAllowed",
+  owner_gone: "restoredGrants.ownerGone",
+  unavailable: "restoredGrants.unavailable",
+  failed: "restoredGrants.failed"
+} as const;
+
+/** What happened and what the user can do; the runtime's text for a code not known here. */
+function failureText(failure: RestoredGrantFailure, device: string): string {
+  const key = FAILURE_TEXT[failure.code as keyof typeof FAILURE_TEXT];
+  return key ? uiText(key, { device }) : failure.error;
 }
 
 export function RestoredFolderGrantsSection({
@@ -201,7 +230,7 @@ export function RestoredFolderGrantsSection({
                 </SettingsRow>
                 {model.errors[grant.id] ? (
                   <InlineError mode={mode} size="body">
-                    {model.errors[grant.id]}
+                    {failureText(model.errors[grant.id]!, device)}
                   </InlineError>
                 ) : null}
               </div>

@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { readRestoredGrants, restoredGrantGroups } from "../../domain/restored-grants.js";
 import { BackupSettings } from "./BackupSettings.js";
 import type { RestoredGrantsPort } from "./RestoredFolderGrantsSection.js";
+import { readRestoredGrantsReply } from "../../domain/restored-grants.js";
 
 const WIRE = [
   {
@@ -130,5 +131,68 @@ describe("folders from the backup", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: /merge/i }));
     await screen.findByRole("region", { name: "Folders from the backup" });
+  });
+
+  it("names the other kinds and leaves a rule as written, in its own group", async () => {
+    const rule = "Edit(//srv/shared/reports/very/long/**)";
+    const other = readRestoredGrants([
+      {
+        id: "w1",
+        kind: "worktree",
+        ownerType: "chat",
+        ownerId: "c2",
+        path: "/srv/trees/a",
+        access: "write"
+      },
+      {
+        id: "d1",
+        kind: "document",
+        ownerType: "project",
+        ownerId: "p2",
+        ownerName: "Ledger",
+        path: "/srv/docs/plan.pdf",
+        access: "read"
+      },
+      {
+        id: "r1",
+        kind: "permission-rule",
+        ownerType: "app",
+        ownerId: "app",
+        path: rule,
+        access: "write"
+      }
+    ]);
+    open(port({ list: vi.fn(async () => ({ grants: other, failed: [] })) }));
+    const view = within(await screen.findByRole("region", { name: "Folders from the backup" }));
+    expect(view.getByText("Worktree · Read & write")).toBeTruthy();
+    expect(view.getByText("Document · Read-only")).toBeTruthy();
+    expect(view.getAllByText("Permission rules")).toHaveLength(1);
+    expect(view.getByText(rule)).toBeTruthy();
+    expect(view.queryByText("Read & write")).toBeNull();
+  });
+
+  it.each([
+    [
+      "path_missing",
+      "Not found on this computer. Connect the drive or put it back, then try again."
+    ],
+    ["owner_gone", "What this belonged to has been deleted. Choose “Don't allow” to remove it."],
+    [
+      "folder_changed",
+      "Another folder has been set here since. Choose this one again if you still want it."
+    ],
+    ["not_allowed", "Mokun cannot give access to this place. Choose another folder."],
+    ["unavailable", "Not possible here. Try again from the Chat tab."],
+    ["failed", "That did not work. Try again."],
+    ["something_new", "runtime sentence"]
+  ])("words a refusal with code %s", async (code, sentence) => {
+    const answer = readRestoredGrantsReply({
+      grants: WIRE,
+      failed: [{ id: "g1", error: "runtime sentence", code }]
+    })!;
+    open(port({ confirm: vi.fn(async () => answer) }));
+    const buttons = await screen.findAllByRole("button", { name: "Allow" });
+    fireEvent.click(buttons[0]!);
+    expect(await screen.findByText(sentence)).toBeTruthy();
   });
 });
