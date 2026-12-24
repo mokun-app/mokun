@@ -12,8 +12,8 @@
  * conflict: it is not written, and the report names it with the path of the
  * sub-agent's version inside the kept worktree. The merge runs on the host,
  * outside the sandbox, so it never follows a link (`sub-agent-worktree-entries.ts`);
- * git-ignored files the sub-agent made are merged or reported; only a cache of
- * its own run is left behind.
+ * git-ignored files the sub-agent made are merged or reported as not applied,
+ * which keeps the worktree; only a folder tagged as a cache is left behind.
  *
  * Not a git repository, or a dirty tree too large to mirror: the sub-agent
  * shares the parent's workspace as before, and its report says so.
@@ -84,6 +84,8 @@ export type SubAgentMergeConflictReason =
   | "parent-changed"
   /** A git-ignored file the parent already has its own version of. */
   | "ignored-exists"
+  /** A git-ignored folder with more files than are merged one by one. */
+  | "ignored-bulk"
   /** No undo snapshot could be taken. */
   | "checkpoint"
   /** A link (or a folder through one) that leaves the workspace — never followed. */
@@ -102,8 +104,8 @@ export interface SubAgentMergeResult {
     reason: SubAgentMergeConflictReason;
     detail?: string;
   }>;
-  /** Regenerable git-ignored output not merged (build folders, caches). */
-  skipped: Array<{ path: string; reason: "ignored-bulk" | "ignored-run-cache"; files: number }>;
+  /** Git-ignored cache folders, tagged as such: not merged, and no reason to keep the worktree. */
+  skipped: Array<{ path: string; reason: "cache-tagged"; files: number }>;
 }
 
 async function git(cwd: string, args: string[], input?: string | Buffer): Promise<string> {
@@ -272,22 +274,17 @@ async function parentIsAtBase(
 /** How a folder declares that everything in it can be rebuilt (bford.info/cachedir). */
 const CACHE_TAG_SIGNATURE = "Signature: 8a477f597d28d172789f06886806bc55";
 
-/**
- * Whether an ignored file is a cache of a run inside the worktree: it names the
- * worktree (compiled output and tool caches record where they were built, and
- * that place goes away), or a folder above it carries a cache tag.
- */
-async function isOwnRunCache(
-  worktree: SubAgentWorktree,
-  mine: EntryRoots,
-  relative: string,
-  data: Buffer
-): Promise<boolean> {
-  if (data.includes(path.basename(worktree.root))) return true;
-  for (let dir = path.dirname(relative); dir !== "."; dir = path.dirname(dir)) {
-    const tag = await readEntry(mine, path.join(dir, "CACHEDIR.TAG"));
-    if (tag?.kind === "file" && tag.data.toString("utf8").startsWith(CACHE_TAG_SIGNATURE)) {
-      return true;
+/** Whether `folder` or one above it, inside the worktree, carries a cache tag. */
+async function isTaggedCache(mine: EntryRoots, folder: string): Promise<boolean> {
+  for (let dir = path.normalize(folder); dir !== "."; dir = path.dirname(dir)) {
+    try {
+      const tag = await readEntry(mine, path.join(dir, "CACHEDIR.TAG"));
+      if (tag?.kind === "file" && tag.data.toString("utf8").startsWith(CACHE_TAG_SIGNATURE)) {
+        return true;
+      }
+    } catch (error) {
+      // A tag that cannot be read declares nothing.
+      noteSuppressedError("sub-agent-worktree.cache-tag", error, "probe");
     }
   }
   return false;
@@ -317,14 +314,15 @@ interface ChangedEntries {
   tracked: string[];
   ignored: string[];
   unreadable: Array<{ path: string; detail: string }>;
-  bulk: SubAgentMergeResult["skipped"];
+  /** Ignored folders too large to merge file by file. */
+  bulk: Array<{ path: string; files: number }>;
 }
 
 /**
  * Everything the sub-agent changed: tracked + untracked (git index vs base),
  * entries git could not index, and git-ignored files (never mirrored from the
  * parent, so any ignored file in the worktree is the sub-agent's). Large
- * ignored folders are regenerable output — counted and reported, not merged.
+ * ignored folders are counted, not listed file by file.
  */
 async function collectChangedEntries(worktree: SubAgentWorktree): Promise<ChangedEntries> {
   let indexError = "";
@@ -358,7 +356,7 @@ async function collectChangedEntries(worktree: SubAgentWorktree): Promise<Change
     ])
   );
   const ignored: string[] = [];
-  const bulk: SubAgentMergeResult["skipped"] = [];
+  const bulk: ChangedEntries["bulk"] = [];
   let budget = MAX_MERGED_IGNORED_FILES;
   for (const entry of ignoredEntries) {
     if (!entry.endsWith("/")) {
@@ -368,7 +366,7 @@ async function collectChangedEntries(worktree: SubAgentWorktree): Promise<Change
     }
     const files = countFiles(path.join(worktree.root, entry), Math.max(budget, 0));
     if (files > budget) {
-      bulk.push({ path: entry, reason: "ignored-bulk", files });
+      bulk.push({ path: entry, files });
       continue;
     }
     budget -= files;
@@ -416,7 +414,7 @@ export async function mergeSubAgentWorktree(
       skipped: []
     };
   }
-  const result: SubAgentMergeResult = { applied: [], conflicts: [], skipped: changed.bulk };
+  const result: SubAgentMergeResult = { applied: [], conflicts: [], skipped: [] };
   const theirs = (relative: string) =>
     path.relative(worktree.repoRoot, path.join(worktree.root, relative));
   const conflict = (relative: string, reason: SubAgentMergeConflictReason, detail?: string) =>
@@ -430,6 +428,12 @@ export async function mergeSubAgentWorktree(
 
   const parent = entryRoots(worktree.repoRoot);
   const mine = entryRoots(worktree.root);
+  const skipCache = (relative: string, files: number) =>
+    result.skipped.push({ path: relative, reason: "cache-tagged", files });
+  for (const folder of changed.bulk) {
+    if (await isTaggedCache(mine, folder.path)) skipCache(folder.path, folder.files);
+    else conflict(folder.path, "ignored-bulk", `${folder.files} files`);
+  }
   const mergeOne = async (relative: string, ignored: boolean): Promise<void> => {
     const ours = await readEntry(mine, relative);
     if (ours?.kind === "link") {
@@ -440,8 +444,8 @@ export async function mergeSubAgentWorktree(
     if (ignored) {
       // Unknown parent state at spawn: an existing different copy is never overwritten.
       if (sameEntry(ours, parentNow)) return;
-      if (ours?.kind === "file" && (await isOwnRunCache(worktree, mine, relative, ours.data))) {
-        result.skipped.push({ path: relative, reason: "ignored-run-cache", files: 1 });
+      if (await isTaggedCache(mine, path.dirname(relative))) {
+        skipCache(relative, 1);
         return;
       }
       if (parentNow !== null) {
@@ -525,6 +529,7 @@ async function sweepOnce(repoRoot: string): Promise<void> {
 const CONFLICT_COPY: Record<SubAgentMergeConflictReason, string> = {
   "parent-changed": "you changed this file while it worked",
   "ignored-exists": "your workspace has its own copy of this git-ignored file",
+  "ignored-bulk": "too many git-ignored files to merge, e.g. build output",
   checkpoint: "no undo snapshot could be taken",
   "unsafe-link": "refused, link not followed",
   unsupported: "not a plain file",
@@ -561,10 +566,8 @@ export function formatSubAgentMerge(result: SubAgentMergeResult): string {
     );
   }
   if ((result.skipped ?? []).length > 0) {
-    const lines = result.skipped.map((entry) =>
-      entry.reason === "ignored-run-cache"
-        ? `- ${entry.path} (git-ignored cache of its own run)`
-        : `- ${entry.path} (${entry.files} git-ignored files, e.g. build output)`
+    const lines = result.skipped.map(
+      (entry) => `- ${entry.path} (git-ignored cache folder, tagged CACHEDIR.TAG)`
     );
     sections.push(
       "[worktree merge] Not merged — regenerate in your workspace if you need them:\n" +

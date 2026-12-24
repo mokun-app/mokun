@@ -275,44 +275,67 @@ describe("sub-agent worktree", () => {
     await removeSubAgentWorktree(wt);
   });
 
-  it("leaves behind the caches of the agent's own run without keeping the worktree", async () => {
+  it("never drops an ignored file because it cites the worktree path", async () => {
     const root = repo();
-    writeFileSync(path.join(root, "parent.local"), "parent run\n");
+    writeFileSync(path.join(root, "parent.local"), "parent notes\n");
     const wt = await worktreeOf(root);
-    // A compiled cache records where it was built; a tagged folder declares itself a cache.
-    writeFileSync(path.join(wt.root, "parent.local"), `built from ${wt.root}/a.txt\n`);
-    writeFileSync(path.join(wt.root, "new.local"), `built from ${wt.root}/b.txt\n`);
-    mkdirSync(path.join(wt.root, "build", "v"), { recursive: true });
-    writeFileSync(
-      path.join(wt.root, "build", "CACHEDIR.TAG"),
-      "Signature: 8a477f597d28d172789f06886806bc55\n"
-    );
-    writeFileSync(path.join(wt.root, "build", "v", "last"), "{}\n");
+    const note = `DATA_DIR=${wt.root}/data\n`;
+    const binary = Buffer.concat([Buffer.from([0, 1, 2]), Buffer.from(wt.root), Buffer.from([0])]);
+    writeFileSync(path.join(wt.root, "made.local"), note);
+    writeFileSync(path.join(wt.root, "blob.local"), binary);
+    writeFileSync(path.join(wt.root, "parent.local"), note);
 
     const merge = await mergeSubAgentWorktree(wt, {});
 
-    expect(merge.conflicts).toEqual([]);
-    expect(merge.applied).toEqual([]);
-    expect(merge.skipped.map((entry) => [entry.path, entry.reason]).sort()).toEqual([
-      ["build/CACHEDIR.TAG", "ignored-run-cache"],
-      ["build/v/last", "ignored-run-cache"],
-      ["new.local", "ignored-run-cache"],
-      ["parent.local", "ignored-run-cache"]
+    expect(read(root, "made.local")).toBe(note);
+    expect(readFileSync(path.join(root, "blob.local")).equals(binary)).toBe(true);
+    expect(read(root, "parent.local")).toBe("parent notes\n");
+    // A conflict is what keeps the worktree, and with it the version left out.
+    expect(merge.conflicts.map((c) => [c.path, c.reason])).toEqual([
+      ["parent.local", "ignored-exists"]
     ]);
-    expect(read(root, "parent.local")).toBe("parent run\n");
-    expect(existsSync(path.join(root, "new.local"))).toBe(false);
-    expect(formatSubAgentMerge(merge)).toContain("new.local (git-ignored cache of its own run)");
+    expect(merge.skipped).toEqual([]);
     await removeSubAgentWorktree(wt);
   });
 
-  it("reports bulk ignored output instead of merging it", async () => {
+  it("leaves behind a folder tagged as a cache, however large", async () => {
+    const root = repo();
+    const wt = await worktreeOf(root);
+    const tag = "Signature: 8a477f597d28d172789f06886806bc55\n";
+    mkdirSync(path.join(wt.root, "build", "v"), { recursive: true });
+    writeFileSync(path.join(wt.root, "build", "CACHEDIR.TAG"), tag);
+    writeFileSync(path.join(wt.root, "build", "v", "last"), "{}\n");
+
+    const small = await mergeSubAgentWorktree(wt, {});
+    for (let i = 0; i < 300; i += 1) writeFileSync(path.join(wt.root, "build", `f${i}.js`), "x");
+    const large = await mergeSubAgentWorktree(wt, {});
+
+    expect([small.conflicts, small.applied, large.conflicts, large.applied]).toEqual([
+      [],
+      [],
+      [],
+      []
+    ]);
+    expect(small.skipped.map((entry) => entry.path).sort()).toEqual([
+      "build/CACHEDIR.TAG",
+      "build/v/last"
+    ]);
+    expect(large.skipped.map((entry) => [entry.path, entry.reason])).toEqual([
+      ["build/", "cache-tagged"]
+    ]);
+    expect(existsSync(path.join(root, "build"))).toBe(false);
+    expect(formatSubAgentMerge(large)).toContain("build/ (git-ignored cache folder");
+    await removeSubAgentWorktree(wt);
+  });
+
+  it("reports bulk ignored output as not applied instead of merging or dropping it", async () => {
     const root = repo();
     const wt = await worktreeOf(root);
     mkdirSync(path.join(wt.root, "build"), { recursive: true });
     for (let i = 0; i < 300; i += 1) writeFileSync(path.join(wt.root, "build", `f${i}.js`), "x");
     const merge = await mergeSubAgentWorktree(wt, {});
     expect(existsSync(path.join(root, "build"))).toBe(false);
-    expect(merge.skipped).toEqual([{ path: "build/", reason: "ignored-bulk", files: 300 }]);
+    expect(merge.conflicts.map((c) => [c.path, c.reason])).toEqual([["build/", "ignored-bulk"]]);
     expect(formatSubAgentMerge(merge)).toContain("build/");
     await removeSubAgentWorktree(wt);
   });
