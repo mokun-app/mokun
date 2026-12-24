@@ -38,7 +38,7 @@ struct MarkdownProseView: View {
                 fontSize: resolvedPointSize,
                 face: font == nil ? bodyFace : .serif
             )
-            .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             InlineMarkdown(
                 text,
@@ -66,16 +66,18 @@ private struct KaTeXProseWebView: View {
     let fontSize: CGFloat
     var face: ProseFace = .serif
 
+    @State private var contentHeight: CGFloat = 0
+
     var body: some View {
-        MarkdownWebView(html: WebPreviewHTML.proseWithMath(
-            text,
-            theme: theme,
-            fontSize: fontSize,
-            face: face
-        ))
-        .frame(minHeight: estimateHeight)
+        MarkdownWebView(
+            html: WebPreviewHTML.proseWithMath(text, theme: theme, fontSize: fontSize, face: face),
+            autoHeight: true,
+            onContentHeight: { contentHeight = $0 }
+        )
+        .frame(height: contentHeight > 0 ? contentHeight : estimateHeight)
     }
 
+    /// Until the page is measured: its source lines, wrapping unknown.
     private var estimateHeight: CGFloat {
         let lines = CGFloat(text.components(separatedBy: "\n").count)
         return Swift.max(24, lines * (fontSize * 1.5) + 8)

@@ -71,8 +71,7 @@ struct MarkdownWebView: NSViewRepresentable {
     let html: String
     /// Opt-in: the hosting frame tracks the rendered document height, clamped
     /// to `[minHeight, maxHeight]`. Page height arrives via the
-    /// `webViewContentHeightChannel` message (injected generic reporter, or a
-    /// page-specific reporter for pages with fixed-height bodies like mermaid).
+    /// `webKitAutoHeightChannel` message of the injected reporter.
     var autoHeight: Bool = false
     var minHeight: CGFloat = 0
     var maxHeight: CGFloat = .greatestFiniteMagnitude
@@ -126,7 +125,6 @@ struct MarkdownWebView: NSViewRepresentable {
         }
         guard context.coordinator.lastHTML != html else { return }
         context.coordinator.lastHTML = html
-        if autoHeight { context.coordinator.resetContentHeight() }
         context.coordinator.load(html: html, in: webView)
     }
 
@@ -164,14 +162,6 @@ struct MarkdownWebView: NSViewRepresentable {
             guard clamped != reportedContentHeight else { return }
             reportedContentHeight = clamped
             onContentHeight?(clamped)
-        }
-
-        /// Called while SwiftUI updates the representable: the state behind
-        /// `onContentHeight` is written on the next turn, never inside the update.
-        @MainActor
-        func resetContentHeight() {
-            reportedContentHeight = 0
-            Task { [weak self] in self?.onContentHeight?(0) }
         }
 
         private var reloadsAfterTermination = 0
@@ -376,7 +366,7 @@ enum WebPreviewHTML {
               <meta name="viewport" content="width=device-width, initial-scale=1">
               <link rel="stylesheet" href="katex/katex.min.css">
               <style>
-                html, body { margin: 0; padding: 0; background: transparent; color: \(theme.textColor); font: \(fontSize)px \(fontStack); }
+                html, body { margin: 0; padding: 0; background: \(theme.pageBackground); color: \(theme.textColor); font: \(fontSize)px \(fontStack); }
                 body { padding: 0; box-sizing: border-box; line-height: 1.45; }
                 a { color: \(theme.accentColor); text-decoration: underline; }
                 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: \(MokunType.proseMatchedMonoSize(Double(fontSize)))px; color: \(theme.accentColor); }

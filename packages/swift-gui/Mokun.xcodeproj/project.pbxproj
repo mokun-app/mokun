@@ -74,6 +74,7 @@
 		A1B2C3D406 /* RuntimeLeaseAndIdentityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D405 /* RuntimeLeaseAndIdentityTests.swift */; };
 		A3CPYB010000 /* CopyFeedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3CPYR010000 /* CopyFeedback.swift */; };
 		A3PRSB010000 /* MarkdownParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3PRSR010000 /* MarkdownParserTests.swift */; };
+		A3MPHB010000 /* MathParagraphTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3MPHR010000 /* MathParagraphTests.swift */; };
 		A3TBLB010000 /* MarkdownTableParsing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3TBLR010000 /* MarkdownTableParsing.swift */; };
 		A7B95DB130A584BA00826AEA /* MokunGUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = GUIKITPR0001 /* MokunGUIKit */; };
 		A7C3E19B5D2F48A60B1C9E03 /* RuntimeLogSink.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C3E19B5D2F48A60B1C9E04 /* RuntimeLogSink.swift */; };
@@ -1303,6 +1304,7 @@
 		A1B2C3D405 /* RuntimeLeaseAndIdentityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeLeaseAndIdentityTests.swift; sourceTree = "<group>"; };
 		A3CPYR010000 /* CopyFeedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopyFeedback.swift; sourceTree = "<group>"; };
 		A3PRSR010000 /* MarkdownParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownParserTests.swift; sourceTree = "<group>"; };
+		A3MPHR010000 /* MathParagraphTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathParagraphTests.swift; sourceTree = "<group>"; };
 		A3TBLR010000 /* MarkdownTableParsing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownTableParsing.swift; sourceTree = "<group>"; };
 		A7C3E19B5D2F48A60B1C9E04 /* RuntimeLogSink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeLogSink.swift; sourceTree = "<group>"; };
 		A8BCPF0001 /* ConcealedPasteboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConcealedPasteboard.swift; sourceTree = "<group>"; };
@@ -3623,6 +3625,7 @@
 				TESTMDREN11 /* MarkdownRendererTests.swift */,
 				TESTMDFLOW11 /* MarkdownFlowTests.swift */,
 				A3PRSR010000 /* MarkdownParserTests.swift */,
+				A3MPHR010000 /* MathParagraphTests.swift */,
 				TESTSHIMMER11 /* MokunShimmerSweepTests.swift */,
 				TESTAPIPATCH2 /* MokunAPIServicePatchTests.swift */,
 				TESTSVCLIVF /* ServicesLivenessTests.swift */,
@@ -5158,6 +5161,7 @@
 				TESTMDREN01 /* MarkdownRendererTests.swift in Sources */,
 				TESTMDFLOW01 /* MarkdownFlowTests.swift in Sources */,
 				A3PRSB010000 /* MarkdownParserTests.swift in Sources */,
+				A3MPHB010000 /* MathParagraphTests.swift in Sources */,
 				TESTSHIMMER01 /* MokunShimmerSweepTests.swift in Sources */,
 				TESTAPIPATCH1 /* MokunAPIServicePatchTests.swift in Sources */,
 				TESTSVCLIVB /* ServicesLivenessTests.swift in Sources */,

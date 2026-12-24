@@ -27,9 +27,9 @@ enum WebViewAutoHeight {
         return min(max(contentHeight, minHeight), maxHeight)
     }
 
-    /// Generic document-height reporter for pages whose `<body>` is
-    /// content-sized (math, HTML previews). Pages with fixed-height bodies
-    /// (mermaid) post their own measurement to the same channel.
+    /// Reports the root element's own height, for pages whose `<body>` is
+    /// content-sized. Not `scrollHeight`: that is never below the view's height,
+    /// so a frame could grow but not shrink.
     @MainActor
     static func installHeightReporting(into configuration: WKWebViewConfiguration) {
         let source = """
@@ -37,17 +37,12 @@ enum WebViewAutoHeight {
           var channel = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers['\(webKitAutoHeightChannel)'];
           if (!channel) return;
           var doc = document.documentElement;
-          var body = document.body;
           var last = -1;
           var report = function () {
-            var height = Math.max(doc ? doc.scrollHeight : 0, body ? body.scrollHeight : 0);
+            var height = Math.ceil(doc.getBoundingClientRect().height);
             if (height > 0 && height !== last) { last = height; channel.postMessage(height); }
           };
-          if (window.ResizeObserver) {
-            var observer = new ResizeObserver(report);
-            if (doc) observer.observe(doc);
-            if (body) observer.observe(body);
-          }
+          new ResizeObserver(report).observe(doc);
           window.addEventListener('load', report);
           report();
         })();
