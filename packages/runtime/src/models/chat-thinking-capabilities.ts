@@ -1,5 +1,5 @@
 import type { ThinkingHelpKey } from "../agent/presentation/display-catalog/thinking-display.js";
-import type { ChatThinkingMode } from "../agent/theme.js";
+import type { ChatThinkingMode } from "../settings/app-settings.js";
 import type { ReasoningCapability } from "./lmstudio-reasoning-capabilities.js";
 import {
   mapLegacyThinkingMode,

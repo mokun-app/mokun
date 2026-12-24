@@ -21,7 +21,7 @@ export interface ContextEpochAmbientInputs {
   /** Chat project `DESIGN.md` (`mokun/design-system` history source); null when none. */
   designSystem?: import("../../design/project-design-system.js").ProjectDesignSystem | null;
   /** Answer style + about-you (`mokun/personalization` baseline source); null/absent = not fed. */
-  personalization?: import("../theme-settings.js").PersonalizationSettings | null;
+  personalization?: import("../../settings/app-settings.js").PersonalizationSettings | null;
   env: ContextEpochEnvInput | null;
   instructions: { version: string; content: string } | null;
   skillCatalog: Array<{ id?: string; name: string; description: string }> | null;

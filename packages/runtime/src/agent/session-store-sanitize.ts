@@ -2,7 +2,7 @@
 
 import { existsSync } from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
-import { redactSessionRecordForPersistence } from "../utils/settings-redaction.js";
+import { redactSessionRecordForPersistence } from "../settings/settings-redaction.js";
 import { findSessionFile, readSessionData, writeSessionData } from "./session-file-io.js";
 import { takePendingSourceSanitize } from "./session-db-import.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

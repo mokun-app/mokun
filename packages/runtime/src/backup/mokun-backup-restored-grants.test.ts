@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
-import { defaultSettings } from "../agent/theme.js";
+import { defaultSettings } from "../settings/app-settings.js";
 import { sessionDbPathFor, openSessionDbFile } from "../agent/session-db.js";
 import {
   confirmRestoredGrants,

@@ -1,6 +1,6 @@
 import { withSessionThinkingState } from "../../agent/agent-store-session-reducers.js";
 import { rememberThinkingModeForModel } from "../../agent/thinking-mode-config.js";
-import type { AppSettings } from "../../agent/theme.js";
+import type { AppSettings } from "../../settings/app-settings.js";
 import {
   officePackRouteStatus,
   removeOfficePackRoute,

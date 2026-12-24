@@ -2,7 +2,7 @@ import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
-import { defaultSettings } from "../agent/theme.js";
+import { defaultSettings } from "./app-settings.js";
 import {
   loadProjectSettings,
   loadStoredProjectScopedSettings,

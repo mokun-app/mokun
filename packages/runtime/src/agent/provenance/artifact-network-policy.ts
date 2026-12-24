@@ -92,7 +92,7 @@ const LOOPBACK_HOSTNAMES = new Set(["localhost", "127.0.0.1", "[::1]"]);
  * A declared origin as a CSP source, or null (paths, credentials, wildcards,
  * other schemes). A public server (the default when its class is unknown) never
  * yields plain http nor a loopback/private/link-local/metadata host, the same
- * rule `mcp-url-guard.ts` applies to a public server's outbound URLs; names are
+ * rule `utils/url-guard.ts` applies to a public server's outbound URLs; names are
  * judged by spelling, not DNS.
  */
 export function normalizeMcpAppCspOrigin(

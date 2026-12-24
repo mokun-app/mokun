@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { AppSettings } from "../agent/theme.js";
+import type { AppSettings } from "../settings/app-settings.js";
 import { withOfferedModel, withoutOfferedModel } from "./offered-models.js";
 
 const FINCH = "acme/Finch-4B-GGUF:Q4_K_M";

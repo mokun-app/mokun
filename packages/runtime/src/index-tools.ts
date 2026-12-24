@@ -296,7 +296,7 @@ export {
   type MainModelPick
 } from "./models/role-provider-policy.js";
 export { RoleGatewayRegistry, forwardingGateway } from "./provider/role-gateway-registry.js";
-export { buildResetSettings } from "./utils/settings-reset.js";
+export { buildResetSettings } from "./settings/settings-reset.js";
 export { formatToolLabel } from "./agent/formatters/tool-labels.js";
 export { formatToolResult } from "./agent/formatters/tool-results.js";
 export {

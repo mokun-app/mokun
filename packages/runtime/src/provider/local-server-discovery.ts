@@ -20,11 +20,11 @@ import { opClass } from "../utils/learned-deadline.js";
 import { failOpenBounds, withLearnedRequest } from "../utils/deadline.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { asRecord, isRecord } from "../utils/unknown-record.js";
-import type { AppSettings } from "../agent/theme.js";
+import type { AppSettings } from "../settings/app-settings.js";
 import {
   customProviderWireId,
   listCustomProviderSlots
-} from "../utils/global-provider-settings.js";
+} from "../settings/global-provider-settings.js";
 import { KNOWN_LOCAL_SERVERS, type KnownLocalServer } from "./known-local-servers.js";
 import { getProviderConnectionInfo } from "./provider-factory.js";
 import { isLoopbackProviderUrl, providerServerRoot } from "./provider-url-utils.js";

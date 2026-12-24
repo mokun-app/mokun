@@ -1,4 +1,4 @@
-import type { AppSettings } from "../../agent/theme.js";
+import type { AppSettings } from "../../settings/app-settings.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 
 type ActionResult = { success: boolean; reason?: string };

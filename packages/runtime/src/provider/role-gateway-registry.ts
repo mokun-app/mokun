@@ -5,7 +5,7 @@
  * built from the same AppSettings credentials.
  */
 
-import type { AppSettings } from "../agent/theme.js";
+import type { AppSettings } from "../settings/app-settings.js";
 import {
   defaultProviderId,
   resolvePickProvider,

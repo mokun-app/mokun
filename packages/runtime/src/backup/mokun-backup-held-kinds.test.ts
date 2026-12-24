@@ -7,7 +7,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 import { openSessionDbFile, sessionDbPathFor } from "../agent/session-db.js";
-import { defaultSettings } from "../agent/theme.js";
+import { defaultSettings } from "../settings/app-settings.js";
 import type { IpcServerDeps } from "../ipc/ipc-server-deps.js";
 import { confirmRestoredGrants } from "../ipc/processors/restored-grant-actions.js";
 import { exportMokunBackup, importMokunBackup } from "./mokun-backup.js";

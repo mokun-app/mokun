@@ -3,7 +3,7 @@ import path from "node:path";
 import { makeTempDir } from "@mokun/core/test-support";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { defaultSettings } from "../agent/theme.js";
+import { defaultSettings } from "./app-settings.js";
 import {
   getGlobalProviderSettingsPath,
   saveGlobalProviderSettings

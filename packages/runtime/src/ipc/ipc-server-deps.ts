@@ -12,7 +12,7 @@ import type { WorkspaceGitInspectorDeps } from "./workspace-git-inspector.js";
 import type { GitStripSnapshot } from "./workspace-git-strip.js";
 import type { BrowserPaneHost } from "../tools/browser-pane/browser-pane-host.js";
 import type { FolderTranscriptionPlan } from "../tools/document/media-transcription.js";
-import type { AppSettings } from "../agent/theme.js";
+import type { AppSettings } from "../settings/app-settings.js";
 import type { DocSyncController } from "../docsync/docsync-controller.js";
 import type { AttachmentPort } from "../attachments/attachment-types.js";
 import type { MemoryContextInjector } from "../memory/memory-context-injector.js";

@@ -34,15 +34,15 @@ import {
 } from "./provider-types.js";
 import { UnselectedProviderGateway } from "./unselected-provider-gateway.js";
 import { defaultProviderId, hasSelectedProvider } from "../models/role-provider-policy.js";
-import type { AppSettings } from "../agent/theme.js";
-import { PLACEHOLDER_PROVIDER_API_KEY } from "../agent/theme-settings.js";
+import type { AppSettings } from "../settings/app-settings.js";
+import { PLACEHOLDER_PROVIDER_API_KEY } from "../settings/app-settings.js";
 import {
   customProviderWireId,
   isCustomProviderId,
   LEGACY_CUSTOM_SLOT_ID,
   listCustomProviderSlots,
   resolveCustomSlot
-} from "../utils/global-provider-settings.js";
+} from "../settings/global-provider-settings.js";
 
 function resolveProviderKind(provider: string): ProviderType {
   const id = provider.trim();

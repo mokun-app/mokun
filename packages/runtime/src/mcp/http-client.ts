@@ -139,7 +139,7 @@ export class HttpMcpClient {
     const url = new URL(this.launch?.url ?? this.config.url);
     const headers = this.launch?.headers ?? this.config.headers ?? {};
     // Every request — MCP, OAuth discovery, registration, token — passes the
-    // URL guard (`mcp-url-guard.ts`); token responses get vendor compat.
+    // URL guard (`utils/url-guard.ts`); token responses get vendor compat.
     const guardedFetch = withTokenResponseCompat(
       createGuardedMcpFetch({
         serverUrl: url,

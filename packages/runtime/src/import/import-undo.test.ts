@@ -5,7 +5,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { deleteSession, listSessions, loadSession, saveSession } from "../agent/theme.js";
-import { defaultSettings } from "../agent/theme-settings.js";
+import { defaultSettings } from "../settings/app-settings.js";
 import type { ImportBundle, ImportedConversation } from "./import-bundle.js";
 import { commitImport } from "./import-commit.js";
 import { putImportBatch, readImportLedger } from "./import-ledger.js";

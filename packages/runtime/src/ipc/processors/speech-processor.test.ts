@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { AgentStore } from "../../agent/agent-store.js";
-import type { AppSettings } from "../../agent/theme.js";
+import type { AppSettings } from "../../settings/app-settings.js";
 import { createSpeechFrameDecoder } from "../../speech/speech-wire.js";
 import { createSpeechHost } from "../../speech/speech-host.js";
 import { SPEECH_TERMS_VERSION } from "../../speech/speech-terms.js";

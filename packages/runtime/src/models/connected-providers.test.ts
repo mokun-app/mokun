@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { defaultSettings, type AppSettings } from "../agent/theme.js";
+import { defaultSettings, type AppSettings } from "../settings/app-settings.js";
 import {
   buildConnectedProviders,
   configuredProviders,

@@ -9,17 +9,17 @@ import {
   GLOBAL_PROVIDER_SETTING_KEYS,
   GLOBAL_SEEDABLE_KEYS,
   GLOBAL_UNSEEDABLE_KEYS
-} from "./utils/global-provider-settings.js";
+} from "./settings/global-provider-settings.js";
 import {
   PROJECT_SAFE_SETTING_KEYS,
   USER_CONSENT_SETTING_KEYS
-} from "./utils/project-setting-keys.js";
-import { PROJECT_SCOPED_SETTING_KEYS } from "./utils/settings-persistence.js";
+} from "./settings/project-setting-keys.js";
+import { PROJECT_SCOPED_SETTING_KEYS } from "./settings/settings-persistence.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 function appSettingsKeys(): string[] {
-  const file = path.join(here, "agent", "theme-settings.ts");
+  const file = path.join(here, "settings", "app-settings.ts");
   const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest);
   const keys: string[] = [];
   source.forEachChild((node) => {

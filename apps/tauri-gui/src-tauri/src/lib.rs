@@ -695,7 +695,7 @@ async fn attach_owned_runtime(
 }
 
 /// Secret settings fields owned by the OS credential store. Mirrors
-/// `API_KEY_FIELDS` in `packages/runtime/src/utils/settings-redaction.ts`;
+/// `API_KEY_FIELDS` in `packages/runtime/src/settings/settings-redaction.ts`;
 /// the runtime never persists these (it redacts them), so the native layer is
 /// the only writer. Follow-up: expose the canonical list through the planned
 /// browser-safe runtime export instead of mirroring.

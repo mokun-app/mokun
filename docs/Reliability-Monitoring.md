@@ -103,7 +103,7 @@ Greenfield detection (`greenfield-task-detection.ts`, read once into `TaskHarnes
 
 ## Caveman mode
 
-Caveman mode forces the model to respond with minimal filler, reducing the chance of rambling into a loop. Configure in Settings → Advanced → **Terse answers**. Owner: `CAVEMAN_RULES` / `getCavemanSystemPrompt` in `packages/runtime/src/agent/theme-settings.ts`, appended last to the stable prefix.
+Caveman mode forces the model to respond with minimal filler, reducing the chance of rambling into a loop. Configure in Settings → Advanced → **Terse answers**. Owner: `CAVEMAN_RULES` / `getCavemanSystemPrompt` in `packages/runtime/src/settings/app-settings.ts`, appended last to the stable prefix.
 
 | Level     | Effect                                                                             |
 | --------- | ---------------------------------------------------------------------------------- |

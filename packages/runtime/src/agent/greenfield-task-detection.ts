@@ -11,7 +11,7 @@ import {
 } from "../tools/workspace-scan-utils.js";
 import { isSelfHostedProviderUrl } from "../provider/provider-url-utils.js";
 import { isLocalProvider } from "../provider/provider-types.js";
-import { isCustomProviderId } from "../utils/global-provider-settings.js";
+import { isCustomProviderId } from "../settings/global-provider-settings.js";
 import type { ModelReliabilityTier } from "../models/model-runtime-profile.js";
 import {
   filterPlannableMapPaths,

@@ -8,8 +8,8 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 
 import { withNormalizedPersonalization } from "../agent/personalization.js";
-import { defaultSettings } from "../agent/theme-settings.js";
-import type { AppSettings } from "../agent/theme-settings.js";
+import { defaultSettings } from "../settings/app-settings.js";
+import type { AppSettings } from "../settings/app-settings.js";
 import type { IpcServerDeps } from "../ipc/ipc-server-deps.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { writeImportedChat } from "./import-chat-write.js";

@@ -12,7 +12,7 @@ import { getGlobalConfigDirFromEnv, isPathInsideOrSame } from "@mokun/core";
 
 import { zipDirectory } from "../backup/mokun-backup.js";
 import { ReplayRedactor } from "../utils/redaction.js";
-import { loadGlobalProviderSettings } from "../utils/global-provider-settings.js";
+import { loadGlobalProviderSettings } from "../settings/global-provider-settings.js";
 import { unknownErrorCode } from "../utils/unknown-error.js";
 import {
   projectSettingsForDiagnostics,

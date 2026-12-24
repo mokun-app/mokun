@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { AgentController } from "../agent-controller.js";
 import { AgentStore } from "../agent-store.js";
-import { DEFAULT_PERSONALIZATION, type PersonalizationSettings } from "../theme-settings.js";
+import {
+  DEFAULT_PERSONALIZATION,
+  type PersonalizationSettings
+} from "../../settings/app-settings.js";
 import type { ChatCompletionChunk } from "../../provider/openai-compatible-gateway.js";
 
 const chunk = (content: string): ChatCompletionChunk => ({

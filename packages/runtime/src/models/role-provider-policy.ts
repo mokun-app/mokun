@@ -6,7 +6,7 @@
  * sessions and stand in for sessions persisted before they carried a pick.
  */
 
-import type { AppSettings } from "../agent/theme.js";
+import type { AppSettings } from "../settings/app-settings.js";
 
 /** The `main` role of one session: the provider + model its composer picked. */
 export interface MainModelPick {

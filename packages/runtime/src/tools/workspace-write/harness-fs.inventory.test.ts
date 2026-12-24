@@ -225,7 +225,7 @@ const REVIEWED_MKDIR = new Map<string, string>([
     "generic helper whose callers validate the path; `.mokun` appears in a comment"
   ],
   [
-    "utils/global-provider-settings.ts",
+    "settings/global-provider-settings.ts",
     "mkdir targets Mokun's own config dir; `.mokun/settings.json` appears in comments"
   ],
   ["utils/image-paste-manager.ts", "remaining mkdir is the OS temp fallback without a workspace"]

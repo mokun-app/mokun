@@ -4,7 +4,7 @@
  * The live-model invariant then picks the successor on the save that follows.
  */
 
-import type { AppSettings } from "../agent/theme.js";
+import type { AppSettings } from "../settings/app-settings.js";
 import { PROVIDER_REGISTRY, type ProviderType } from "../provider/provider-types.js";
 import { providerFieldLayout } from "../provider/provider-credential-fields.js";
 import {
@@ -13,7 +13,7 @@ import {
   enabledModelsForPicker,
   listCustomProviderSlots,
   parseCustomSlotId
-} from "../utils/global-provider-settings.js";
+} from "../settings/global-provider-settings.js";
 import { defaultProviderId } from "./role-provider-policy.js";
 
 const MAP_FIELD = /^map:([A-Za-z]+):(.+)$/;

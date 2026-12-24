@@ -8,12 +8,12 @@ import {
 } from "./provider-factory.js";
 import { PROVIDER_REGISTRY } from "./provider-types.js";
 import { ProviderNotSelectedError } from "./unselected-provider-gateway.js";
-import { PLACEHOLDER_PROVIDER_API_KEY } from "../agent/theme-settings.js";
+import { PLACEHOLDER_PROVIDER_API_KEY } from "../settings/app-settings.js";
 import { providerCredential } from "../models/connected-providers.js";
 import { AnthropicGateway } from "./anthropic-gateway.js";
 import { GeminiGateway } from "./gemini-gateway.js";
 import { OpenAICompatibleGateway } from "./openai-compatible-gateway.js";
-import { defaultSettings, type AppSettings } from "../agent/theme.js";
+import { defaultSettings, type AppSettings } from "../settings/app-settings.js";
 
 function settings(partial: Partial<AppSettings>): AppSettings {
   return { ...defaultSettings, ...partial };

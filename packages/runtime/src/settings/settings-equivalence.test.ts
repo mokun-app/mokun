@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultSettings } from "../agent/theme.js";
+import { defaultSettings } from "./app-settings.js";
 import {
   normalizeSettingsForCompare,
   providerConnectionChanged,

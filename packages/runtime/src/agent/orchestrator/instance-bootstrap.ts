@@ -25,7 +25,7 @@ import { provenanceEmbeddingProvider } from "../provenance/provenance-embedding-
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { resolveToolRiskMapForWriteReview } from "./tool-risk-map.js";
 import { decayDialectLatchAfterCompaction } from "./reset-submit-scoped-state.js";
-import { DEFAULT_AGENT_MAX_TURNS } from "../theme-settings.js";
+import { DEFAULT_AGENT_MAX_TURNS } from "../../settings/app-settings.js";
 import type { AgentOrchestratorConfig } from "./types.js";
 import type { RecoveryEvent } from "./recovery-engine.js";
 import type { StreamAccumulator } from "../stream-accumulator.js";

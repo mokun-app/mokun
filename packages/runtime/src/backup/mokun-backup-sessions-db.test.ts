@@ -10,7 +10,7 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 import { getSessionsDir, listSessions, loadSession, saveSession } from "../agent/session-store.js";
-import { defaultSettings } from "../agent/theme.js";
+import { defaultSettings } from "../settings/app-settings.js";
 import { rewriteAsVersion1 } from "./backup-test-fixtures.js";
 import { exportMokunBackup, importMokunBackup } from "./mokun-backup.js";
 

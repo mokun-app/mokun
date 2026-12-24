@@ -5,7 +5,7 @@
  * envelope names (session-scoped), through that chat's deps.
  */
 
-import type { AppSettings } from "../../agent/theme.js";
+import type { AppSettings } from "../../settings/app-settings.js";
 import { resolveDisplayLocale } from "../../agent/presentation/display-locale.js";
 import {
   SPEECH_TERMS_VERSION,

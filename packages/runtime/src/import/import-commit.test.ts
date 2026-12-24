@@ -11,7 +11,7 @@ import {
   loadSession,
   saveSession
 } from "../agent/theme.js";
-import type { AppSettings } from "../agent/theme-settings.js";
+import type { AppSettings } from "../settings/app-settings.js";
 import { deleteChatProjectData } from "../chat/project-deletion.js";
 import type { EmbeddingProvider } from "../embeddings/embedding-provider.js";
 import { MemoryService } from "../memory/memory-service.js";

@@ -2,14 +2,14 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { createHash } from "node:crypto";
 import { readFileSync, existsSync, realpathSync, statSync } from "node:fs";
-import { defaultSettings, normalizeAppearanceThemeId, type AppSettings } from "../agent/theme.js";
+import { defaultSettings, normalizeAppearanceThemeId, type AppSettings } from "./app-settings.js";
 import {
   readTrustStoreFile,
   workspaceTrustKey,
   writeTrustStoreFile
 } from "../mcp/project-trust.js";
-import { writeFileAtomic } from "./atomic-write.js";
-import { canonicalJson } from "./canonical-json.js";
+import { writeFileAtomic } from "../utils/atomic-write.js";
+import { canonicalJson } from "../utils/canonical-json.js";
 import {
   GLOBAL_PROJECT_DEFAULT_KEYS,
   GLOBAL_PROVIDER_SETTING_KEYS,
@@ -21,7 +21,7 @@ import {
   USER_CONSENT_SETTING_KEYS
 } from "./project-setting-keys.js";
 import { API_KEY_FIELDS, redactSettingsForPersistence } from "./settings-redaction.js";
-import { noteSuppressedError } from "./unknown-error.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
 
 const MOKUN_DIR = ".mokun";
 

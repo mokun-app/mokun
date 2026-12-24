@@ -4,7 +4,7 @@ import {
   type AnswerTone,
   type AppSettings,
   type PersonalizationSettings
-} from "./theme-settings.js";
+} from "../settings/app-settings.js";
 import { graphemeCutIndex } from "../utils/text-segmentation.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { neutralizeControlMarkers } from "./provenance/control-marker-neutralizer.js";

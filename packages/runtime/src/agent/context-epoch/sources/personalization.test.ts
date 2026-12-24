@@ -9,7 +9,10 @@ import {
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import { measurePrefixReuse, type RequestView } from "../../orchestrator/prefix-reuse.js";
 import { normalizePersonalization } from "../../personalization.js";
-import { DEFAULT_PERSONALIZATION, type PersonalizationSettings } from "../../theme-settings.js";
+import {
+  DEFAULT_PERSONALIZATION,
+  type PersonalizationSettings
+} from "../../../settings/app-settings.js";
 import { loadAppSourceValue, renderAppBlock } from "./app.js";
 
 const ENV = { workspaceSummary: "root: /tmp/demo", cwd: "/tmp/demo", surface: "code" as const };

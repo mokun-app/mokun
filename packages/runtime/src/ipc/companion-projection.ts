@@ -1,4 +1,4 @@
-import { redactSettingsForPersistence } from "../utils/settings-redaction.js";
+import { redactSettingsForPersistence } from "../settings/settings-redaction.js";
 import { isRecord, asScalarString } from "../utils/unknown-record.js";
 import { grantKindLabel, toolKindLabel } from "../agent/agent-runs/grant-summary.js";
 import type { IpcClientAuthTier } from "./method-risk-map.js";

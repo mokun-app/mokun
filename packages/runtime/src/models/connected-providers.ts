@@ -6,7 +6,7 @@
  * (`connectedProviders`).
  */
 
-import type { AppSettings } from "../agent/theme.js";
+import type { AppSettings } from "../settings/app-settings.js";
 import {
   PROVIDER_REGISTRY,
   isLocalProvider,
@@ -19,7 +19,7 @@ import {
   listCustomProviderSlots,
   LEGACY_CUSTOM_SLOT_ID,
   resolveCustomSlot
-} from "../utils/global-provider-settings.js";
+} from "../settings/global-provider-settings.js";
 import { isSelfHostedProviderUrl } from "../provider/provider-url-utils.js";
 import { defaultProviderId } from "./role-provider-policy.js";
 

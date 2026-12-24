@@ -19,7 +19,7 @@ import {
   type AppSettings,
   type CustomProviderSlot,
   type EnabledProviderModel
-} from "../agent/theme.js";
+} from "./app-settings.js";
 import { withNormalizedPersonalization } from "../agent/personalization.js";
 import { defaultProviderId } from "../models/role-provider-policy.js";
 import {
@@ -27,9 +27,9 @@ import {
   setDeclaredModelOverrides,
   type DeclaredModelOverride
 } from "../models/model-identity.js";
-import { writeFileAtomic } from "./atomic-write.js";
+import { writeFileAtomic } from "../utils/atomic-write.js";
 import { API_KEY_FIELDS, redactSettingsForPersistence } from "./settings-redaction.js";
-import { noteSuppressedError } from "./unknown-error.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export const LEGACY_CUSTOM_SLOT_ID = "default";
 export const CUSTOM_PROVIDER_PREFIX = "custom:";

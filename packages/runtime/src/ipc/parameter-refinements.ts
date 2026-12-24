@@ -2,7 +2,7 @@ import { AGENT_PARAM_LIMITS } from "./agent-param-limits.js";
 import { IMPORT_PARAM_LIMITS } from "./import-param-limits.js";
 import { MAX_PREVIEW_IMAGES } from "./document-preview.js";
 import { PROVIDER_REGISTRY } from "../provider/provider-types.js";
-import { isCustomProviderId } from "../utils/global-provider-settings.js";
+import { isCustomProviderId } from "../settings/global-provider-settings.js";
 import {
   WORKSPACE_FILE_OPERATION_KINDS,
   type WorkspaceFileOperationKind

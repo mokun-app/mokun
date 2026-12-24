@@ -10,7 +10,7 @@ import {
   saveSession,
   updateSessionRecord
 } from "../agent/session-store.js";
-import type { AppSettings } from "../agent/theme-settings.js";
+import type { AppSettings } from "../settings/app-settings.js";
 import type { ImportApp, ImportedConversation } from "./import-bundle.js";
 
 export interface ChatWrite {

@@ -5,7 +5,7 @@
  * Clients localize `kind` and `notice` themselves; the runtime sends ids, not prose.
  */
 
-import type { AppSettings } from "../agent/theme.js";
+import type { AppSettings } from "../settings/app-settings.js";
 import type { ProviderMeta, ProviderType } from "./provider-types.js";
 
 type SettingsFieldName = keyof AppSettings;

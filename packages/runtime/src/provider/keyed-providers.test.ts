@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { defaultSettings, type AppSettings } from "../agent/theme.js";
-import { mergeGlobalProviderSettings } from "../utils/global-provider-settings.js";
-import { providerConnectionChanged } from "../utils/settings-equivalence.js";
+import { defaultSettings, type AppSettings } from "../settings/app-settings.js";
+import { mergeGlobalProviderSettings } from "../settings/global-provider-settings.js";
+import { providerConnectionChanged } from "../settings/settings-equivalence.js";
 import {
   keyedProviderCredentialKey,
   providerCredentialKey,
   redactSettingsForPersistence
-} from "../utils/settings-redaction.js";
+} from "../settings/settings-redaction.js";
 import { resolveCacheAffinity } from "./host-cache-policy.js";
 import { createGateway, getProviderConnectionInfo } from "./provider-factory.js";
 import { PROVIDER_REGISTRY, isKeyedCredentialProvider } from "./provider-types.js";

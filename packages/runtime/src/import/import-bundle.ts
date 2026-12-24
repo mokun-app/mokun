@@ -5,7 +5,7 @@
  * (`import-session.ts`) and only the selection is committed.
  */
 import type { MemoryCategory } from "../memory/types.js";
-import type { AnswerLength, AnswerTone } from "../agent/theme-settings.js";
+import type { AnswerLength, AnswerTone } from "../settings/app-settings.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export const IMPORT_APPS = [

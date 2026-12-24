@@ -4,7 +4,7 @@
  */
 
 import type { TodoItem } from "./todo.js";
-import type { AppSettings } from "./theme-settings.js";
+import type { AppSettings } from "../settings/app-settings.js";
 import type { PersistedContextEpoch } from "./context-epoch/persist.js";
 import type { WorkspaceGrant } from "../tools/definitions/handlers/sandbox-roots.js";
 import type { SessionFilingFields } from "./session-list-filing.js";

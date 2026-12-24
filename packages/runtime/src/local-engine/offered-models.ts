@@ -1,8 +1,8 @@
 /** Which of Mokun's own models stand in the chat menu. */
 
-import type { AppSettings } from "../agent/theme.js";
+import type { AppSettings } from "../settings/app-settings.js";
 import { hasSelectedProvider } from "../models/role-provider-policy.js";
-import { enabledModelsForPicker } from "../utils/global-provider-settings.js";
+import { enabledModelsForPicker } from "../settings/global-provider-settings.js";
 import { LOCAL_ENGINE_PROVIDER_ID } from "./local-engine-settings.js";
 
 const isModel =

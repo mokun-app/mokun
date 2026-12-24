@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { defaultSettings } from "../agent/theme.js";
+import { defaultSettings } from "../settings/app-settings.js";
 import { createGateway } from "./provider-factory.js";
 
 // The gateways call undici's own fetch, so the seam is the module, not the global.

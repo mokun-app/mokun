@@ -62,7 +62,7 @@ export {
   projectSettingsStamp,
   PROJECT_SCOPED_SETTING_KEYS,
   getProjectSettingsPath
-} from "./utils/settings-persistence.js";
+} from "./settings/settings-persistence.js";
 export {
   GLOBAL_PROVIDER_SETTINGS_FILE,
   GLOBAL_PROVIDER_SETTING_KEYS,
@@ -85,19 +85,19 @@ export {
   declareEnabledModelOverrides,
   enabledModelsForPicker,
   migrateProviderCatalog
-} from "./utils/global-provider-settings.js";
+} from "./settings/global-provider-settings.js";
 export {
   loadGlobalProjectDefaults,
   pickGlobalProjectDefaults,
   resolveGlobalProjectDefaults,
   updateGlobalProjectDefaults,
   type GlobalProjectDefaultKey
-} from "./utils/global-project-defaults.js";
+} from "./settings/global-project-defaults.js";
 export {
   API_KEY_FIELDS,
   redactSessionRecordForPersistence,
   redactSettingsForPersistence
-} from "./utils/settings-redaction.js";
+} from "./settings/settings-redaction.js";
 export {
   readLocalKeySecretConsent,
   writeLocalKeySecretConsent,
@@ -135,7 +135,7 @@ export {
   settingsAreEquivalent,
   providerConnectionChanged,
   normalizeSettingsForCompare
-} from "./utils/settings-equivalence.js";
+} from "./settings/settings-equivalence.js";
 export { updateFileAtomic, writeFileAtomic } from "./utils/atomic-write.js";
 export {
   SQLITE_BUSY_TIMEOUT_MS,

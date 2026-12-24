@@ -5,7 +5,7 @@
  * sits in exactly one layer (`settings-layers.inventory.test.ts`).
  */
 
-import type { AppSettings } from "../agent/theme.js";
+import type { AppSettings } from "./app-settings.js";
 
 /**
  * Lists a project keeps for itself, with no app-wide counterpart: what it

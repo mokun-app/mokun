@@ -9,7 +9,7 @@ import {
 } from "./action-router.js";
 import type { IpcActionResult } from "./protocol.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
-import type { AppSettings } from "../agent/theme.js";
+import type { AppSettings } from "../settings/app-settings.js";
 
 describe("IPC action router", () => {
   it("routes a backup request while retaining companion authorization", async () => {

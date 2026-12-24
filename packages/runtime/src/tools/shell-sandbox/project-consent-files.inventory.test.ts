@@ -14,7 +14,7 @@ import { FOREIGN_MCP_CONFIG_FILES } from "../../mcp/foreign-repo-config.js";
 import { claudeHookImportPaths } from "../../hooks/hook-layers.js";
 import { getProjectHooksPath } from "../../hooks/project-hooks.js";
 import { permissionSettingsFiles } from "../../permissions/permission-settings.js";
-import { getProjectSettingsPath } from "../../utils/settings-persistence.js";
+import { getProjectSettingsPath } from "../../settings/settings-persistence.js";
 import { validateWriteTarget } from "../workspace-write/guards.js";
 import {
   PROJECT_CONSENT_ENTRIES,

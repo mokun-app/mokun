@@ -35,7 +35,8 @@ export const RUNTIME_LAYERS = [
       "embeddings",
       "image",
       "permissions",
-      "retrieval"
+      "retrieval",
+      "settings"
     ]
   },
   {

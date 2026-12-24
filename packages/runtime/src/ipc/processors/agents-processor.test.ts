@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { clearServingSlotsCache } from "../../provider/serving-slots.js";
 
-import { defaultSettings } from "../../agent/theme.js";
+import { defaultSettings } from "../../settings/app-settings.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { AgentsHost } from "../protocol/agents.js";
 import { IPC_AGENT_METHODS, assertIpcMethodParams } from "../protocol.js";

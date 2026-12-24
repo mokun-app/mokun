@@ -8,7 +8,7 @@
  *
  * Nothing is persisted, no client is registered, no browser opens. Every
  * request goes through the same URL guard as a real connection
- * (`mcp-url-guard.ts`), so a probe can never reach what a connect could not.
+ * (`utils/url-guard.ts`), so a probe can never reach what a connect could not.
  * IPC: `probeMcpServer` (`ipc/processors/mcp-processor.ts`).
  */
 

@@ -220,7 +220,7 @@ export function resolveEffectiveReliabilityTier(
 }
 
 /**
- * theme-settings default — local-small. Hosted/capable must not clip restore at this.
+ * app-settings default — local-small. Hosted/capable must not clip restore at this.
  * @provenance design
  */
 export const LOCAL_DEFAULT_MAX_CONTEXT_MESSAGES = 30;

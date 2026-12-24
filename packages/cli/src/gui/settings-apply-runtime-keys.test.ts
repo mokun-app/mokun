@@ -99,7 +99,7 @@ function macSettingKeys(): Set<string> {
 /** Every property of the runtime's `AppSettings` interface. */
 function appSettingKeys(): string[] {
   const file = fileURLToPath(
-    new URL("../../../runtime/src/agent/theme-settings.ts", import.meta.url)
+    new URL("../../../runtime/src/settings/app-settings.ts", import.meta.url)
   );
   const source = ts.createSourceFile(
     file,

@@ -4,8 +4,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { getGlobalConfigDir } from "@mokun/core";
 import { makeTempDir } from "@mokun/core/test-support";
-import { defaultSettings } from "../agent/theme.js";
-import { saveGlobalProviderSettings } from "../utils/global-provider-settings.js";
+import { defaultSettings } from "../settings/app-settings.js";
+import { saveGlobalProviderSettings } from "../settings/global-provider-settings.js";
 import { exportDiagnosticsBundle, resolveDiagnosticsLogDir } from "./diagnostics-export.js";
 
 const now = new Date("2026-10-20T09:00:00.000Z");

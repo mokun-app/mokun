@@ -3,10 +3,10 @@
  * stored one, with the transcript in persisted (redacted) form.
  */
 
-import { redactSettingsForPersistence } from "../utils/settings-redaction.js";
+import { redactSettingsForPersistence } from "../settings/settings-redaction.js";
 import { resolvePersistedSessionTitle } from "./session-title.js";
 import { resolvePersistedWorkspaceAttribution } from "./session-workspace-scope.js";
-import type { AppSettings } from "./theme-settings.js";
+import type { AppSettings } from "../settings/app-settings.js";
 import { isPersistedContextEpoch } from "./context-epoch/persist.js";
 import { normalizeSessionPins } from "./session-pins.js";
 import { makeWorkspaceGrant } from "../tools/definitions/handlers/sandbox-roots.js";

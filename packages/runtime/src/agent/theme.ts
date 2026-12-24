@@ -16,7 +16,7 @@ export {
   defaultSettings,
   CAVEMAN_RULES,
   getCavemanSystemPrompt
-} from "./theme-settings.js";
+} from "../settings/app-settings.js";
 
 export {
   type SessionData,

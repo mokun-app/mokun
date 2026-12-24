@@ -16,7 +16,7 @@ import {
   API_KEY_FIELDS,
   redactSessionRecordForPersistence,
   redactSettingsForPersistence
-} from "../utils/settings-redaction.js";
+} from "../settings/settings-redaction.js";
 import { isRecord } from "../utils/unknown-record.js";
 
 export const BACKUP_MANIFEST_NAME = "mokun-backup.json";

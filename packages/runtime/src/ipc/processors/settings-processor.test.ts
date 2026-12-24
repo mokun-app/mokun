@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { AgentStore } from "../../agent/agent-store.js";
 import { withSessionThinkingState } from "../../agent/agent-store-session-reducers.js";
-import type { AppSettings } from "../../agent/theme.js";
+import type { AppSettings } from "../../settings/app-settings.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { handleSettingsAction } from "./settings-processor.js";
 import type { ChatToolSettingsCatalog } from "../../tools/chat-tool-settings-catalog.js";

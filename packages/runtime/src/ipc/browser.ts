@@ -236,7 +236,7 @@ export {
   customSlotCredentialKey,
   keyedProviderCredentialKey,
   providerCredentialKey
-} from "../utils/settings-redaction.js";
+} from "../settings/settings-redaction.js";
 
 /**
  * Limits the runtime enforces and clients pre-check for UX (refusing early
