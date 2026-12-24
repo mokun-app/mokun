@@ -5,6 +5,10 @@
  */
 
 import { isHostedServing } from "../agent/greenfield-task-detection.js";
+import {
+  LOCAL_ENGINE_PROVIDER_ID,
+  LOCAL_ENGINE_SLOTS
+} from "../local-engine/local-engine-settings.js";
 import { opClass } from "../utils/learned-deadline.js";
 import { failOpenBounds, withLearnedRequest } from "../utils/deadline.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
@@ -111,6 +115,8 @@ export async function resolveModelServingSlots(
   now: number = Date.now()
 ): Promise<ModelServingSlots> {
   const locality = servingLocality(input);
+  // Known before it runs, so a chat's tool descriptions are the same whether or not it does.
+  if (input.provider === LOCAL_ENGINE_PROVIDER_ID) return { locality, slots: LOCAL_ENGINE_SLOTS };
   if (locality !== "local") return { locality, slots: null };
   const key = providerServerRoot(input.baseUrl);
   const known = reported.get(key);

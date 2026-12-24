@@ -39,6 +39,10 @@ export interface LocalEngineSettings {
 /** The wire id of Mokun's own engine among the providers. */
 export const LOCAL_ENGINE_PROVIDER_ID = "mokun";
 
+/** Requests the engine answers at once: a second slot would halve the conversation each one can hold.
+ * @provenance design */
+export const LOCAL_ENGINE_SLOTS = 1;
+
 /** The choices in a record from a settings file or a client; what makes no sense counts as automatic. */
 export function readModelChoices(value: unknown): LocalModelChoices {
   const row = asRecord(value) ?? {};

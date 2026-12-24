@@ -47,6 +47,13 @@ describe("servingLocality", () => {
 });
 
 describe("resolveModelServingSlots", () => {
+  it("knows its own engine's one slot whether or not it runs", async () => {
+    const fetchImpl = props({}, false);
+    const own = { provider: "mokun", baseUrl: "http://127.0.0.1:41999/v1" };
+    expect(await resolveModelServingSlots(own, fetchImpl)).toEqual({ locality: "local", slots: 1 });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
   it("asks a local server's /props for its slots", async () => {
     const fetchImpl = props({ total_slots: 1 });
     const result = await resolveModelServingSlots(
