@@ -627,5 +627,11 @@ final class ChatRuntimePoolTests: XCTestCase {
         XCTAssertFalse(ModeSwitchCoordinator.needsChatSwitch(to: first, serving: true, requested: nil))
         XCTAssertFalse(ModeSwitchCoordinator.needsChatSwitch(to: first, serving: true, requested: first))
         XCTAssertTrue(ModeSwitchCoordinator.needsChatSwitch(to: second, serving: false, requested: second))
+
+        // A, B, A, A: the last click asks again for what is under way and must not supersede it.
+        XCTAssertFalse(ModeSwitchCoordinator.repeatsPendingSwitch(to: first, requested: second, servesChat: true))
+        XCTAssertTrue(ModeSwitchCoordinator.repeatsPendingSwitch(to: first, requested: first, servesChat: true))
+        // Without a chat runtime in front the ask has to start one.
+        XCTAssertFalse(ModeSwitchCoordinator.repeatsPendingSwitch(to: first, requested: first, servesChat: false))
     }
 }

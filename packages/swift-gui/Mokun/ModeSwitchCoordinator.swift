@@ -8,6 +8,14 @@ enum ModeSwitchCoordinator {
     /// The project of the `openChatProject` still under way. The runtime moves its focus there before
     /// the client hears of it, so `currentWorkspace` alone does not say what it serves.
     @MainActor private static var requestedChatProject: URL?
+    /// Completions of repeated asks for `requestedChatProject`; they run once its reply is applied.
+    @MainActor private static var repeatCompletions: [() -> Void] = []
+
+    /// Whether `url` is what the switch under way already asks for. Such an ask leaves that switch
+    /// the newest one, so its reply is still applied.
+    nonisolated static func repeatsPendingSwitch(to url: URL, requested: URL?, servesChat: Bool) -> Bool {
+        servesChat && RuntimeManager.sameFolder(requested, url)
+    }
 
     /// Whether showing `url` still takes a switch: nothing serves it, or another project was asked for since.
     nonisolated static func needsChatSwitch(to url: URL, serving: Bool, requested: URL?) -> Bool {
@@ -375,6 +383,12 @@ enum ModeSwitchCoordinator {
     ) {
         appState.surfaceMode = landing
         appState.dismissModal()
+        if repeatsPendingSwitch(
+            to: url, requested: requestedChatProject, servesChat: runtimeManager.servesChatProjects
+        ) {
+            if let onComplete { repeatCompletions.append(onComplete) }
+            return
+        }
         chatSwitchToken += 1
         let token = chatSwitchToken
 
@@ -385,6 +399,7 @@ enum ModeSwitchCoordinator {
             return
         }
         requestedChatProject = nil
+        repeatCompletions = []
 
         let project = chatProjects.projects.first { RuntimeManager.sameFolder($0.rootURL, url) }
         if runtimeManager.servesChatProjects, let project, let api = chatProjects.runtimeAPI {
@@ -407,6 +422,12 @@ enum ModeSwitchCoordinator {
                     await runtimeManager.launch(workspace: url, mode: .chat)
                 }
                 onComplete?()
+                // A newer switch during the relaunch cleared these; only its own are left.
+                if token == chatSwitchToken {
+                    let repeats = repeatCompletions
+                    repeatCompletions = []
+                    repeats.forEach { $0() }
+                }
             }
             return
         }
