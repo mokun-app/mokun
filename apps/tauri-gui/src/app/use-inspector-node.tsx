@@ -24,7 +24,11 @@ import {
   type BackgroundTasks
 } from "../features/inspector/use-background-tasks.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
-import { hasUnseenArtifacts, type InspectorState } from "../application/inspector-store.js";
+import {
+  gitUnanswered,
+  hasUnseenArtifacts,
+  type InspectorState
+} from "../application/inspector-store.js";
 import {
   enabledInspectorPanels,
   resolveInspectorPanel,
@@ -80,7 +84,7 @@ function changesPanel(
       mode={mode}
       files={inspector.gitFiles}
       error={inspector.gitError}
-      loading={loading}
+      loading={loading || gitUnanswered(inspector)}
       selectedFileId={inspector.selectedGitFileId}
       onSelectFile={actions.selectGitFile}
       onOpenFile={actions.openEditorFile}

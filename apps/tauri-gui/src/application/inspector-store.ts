@@ -198,6 +198,11 @@ function sameGitFields(a: InspectorState, b: InspectorState): boolean {
   );
 }
 
+/** This project's changes are not known yet: neither files nor an error nor "not a repository". */
+export function gitUnanswered(state: InspectorState): boolean {
+  return !state.gitAvailable && state.gitRepo === null && state.gitError === null;
+}
+
 /**
  * Adopt a `loadWorkspaceGitChanges` result. `{unchanged:true}` keeps the
  * state as is (same reference, so subscribers are not notified). Failures

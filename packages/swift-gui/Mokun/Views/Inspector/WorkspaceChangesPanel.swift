@@ -13,7 +13,7 @@ struct WorkspaceChangesPanel: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var isLoading = false
     @State private var files: [DiffFile] = []
-    /// `revision` of `files`, sent back so an unchanged tree skips the patches.
+    /// `revision` of `files`, sent back so an unchanged tree skips the patches; nil until this project answered.
     @State private var revision: String?
     /// The drilled-in file; nil shows the list.
     @State private var selectedFileId: DiffFile.ID?
@@ -40,8 +40,10 @@ struct WorkspaceChangesPanel: View {
             }
         }
         .task(id: workspaceRoot ?? "") {
+            files = []
             selectedFileId = nil
             revision = nil
+            errorMessage = nil
             actionError = nil
             refresh()
         }
@@ -92,11 +94,11 @@ struct WorkspaceChangesPanel: View {
             MokunDivider(strength: .section)
             actionErrorBanner
 
-            if isLoading && files.isEmpty {
+            if let errorMessage {
+                errorState(errorMessage)
+            } else if revision == nil {
                 InspectorLoadingState(text: String(localized: "Checking project changes"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if let errorMessage {
-                errorState(errorMessage)
             } else if files.isEmpty {
                 MokunEmptyState(title: "No local changes", systemImage: "checkmark.seal")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -12,6 +12,7 @@ import {
   gitChangesListed,
   gitChangesParams,
   gitCleared,
+  gitUnanswered,
   gitFileSelected,
   hunkPatchBody,
   panelSelected
@@ -94,6 +95,16 @@ const gitResult = {
 };
 
 describe("gitChangesListed", () => {
+  it("knows a project that has not answered from one without changes", () => {
+    const clean = gitChangesListed(INITIAL_INSPECTOR, { success: true, repo: true, files: [] });
+    expect(gitUnanswered(INITIAL_INSPECTOR)).toBe(true);
+    expect(gitUnanswered(clean)).toBe(false);
+    expect(gitUnanswered(gitCleared(clean))).toBe(true);
+    expect(gitUnanswered(gitChangesListed(INITIAL_INSPECTOR, { success: false }))).toBe(false);
+    const noRepo = { success: true, repo: false, files: [] };
+    expect(gitUnanswered(gitChangesListed(INITIAL_INSPECTOR, noRepo))).toBe(false);
+  });
+
   it("adopts fresh lists and clears errors and stale selection", () => {
     let state = gitChangesListed(INITIAL_INSPECTOR, { success: false, error: "no repo" });
     expect(state.gitError).toBe("no repo");

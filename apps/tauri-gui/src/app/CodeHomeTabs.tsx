@@ -2,7 +2,7 @@
 
 import { useState, type JSX, type ReactNode } from "react";
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
-import { INITIAL_INSPECTOR } from "../application/inspector-store.js";
+import { gitUnanswered, INITIAL_INSPECTOR } from "../application/inspector-store.js";
 import type { ProjectHomeSection, ProjectHomeTab } from "../application/project-home.js";
 import type { SessionSummary } from "../application/session-store.js";
 import { platformCopy, type DesktopPlatform } from "../domain/capabilities.js";
@@ -53,7 +53,7 @@ export function CodeChangesTab(props: {
           files={state.gitFiles}
           error={state.gitError}
           notRepo={state.gitRepo === false}
-          loading={git.gitLoading}
+          loading={git.gitLoading || gitUnanswered(state)}
           selectedFileId={selected}
           onSelectFile={setSelected}
           onOpenFile={props.onOpenFile}
