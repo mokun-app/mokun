@@ -41,6 +41,8 @@ final class TerminalTabStore {
     var tabs: [TerminalTab] = []
     var activeTabId: UUID? = nil
     private var nextIndex = 1
+    /// The panel is on screen, so the active tab is what the user is looking at.
+    @ObservationIgnored var isDrawerShown = false
     @ObservationIgnored private let makeSession: @MainActor () -> TerminalSession
 
     init(makeSession: (@MainActor () -> TerminalSession)? = nil) {
@@ -78,7 +80,11 @@ final class TerminalTabStore {
     func addTab(workspaceRoot: String) {
         let tab = TerminalTab(index: nextIndex, workspaceRoot: workspaceRoot, session: makeSession())
         nextIndex += 1
-        tab.session.onAbandoned = { [weak self, id = tab.id] in self?.closeTab(id) }
+        tab.session.onAbandoned = { [weak self, id = tab.id] in
+            // The tab on screen stays, ended: a drawer must not empty itself under the user's eyes.
+            guard let self, !(self.isDrawerShown && self.activeTabId == id) else { return }
+            self.closeTab(id)
+        }
         tabs.append(tab)
         activeTabId = tab.id
     }
@@ -121,9 +127,11 @@ struct BottomTerminalPanel: View {
         }
         .frame(height: panelHeight)
         .onAppear {
+            store.isDrawerShown = true
             store.show(project: project)
             store.activeTab?.session.focus()
         }
+        .onDisappear { store.isDrawerShown = false }
         .onChange(of: project) { _, next in store.show(project: next) }
         .onChange(of: store.activeTabId) { _, _ in store.activeTab?.session.focus() }
     }

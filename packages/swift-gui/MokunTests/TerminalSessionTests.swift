@@ -438,6 +438,39 @@ final class TerminalSessionTests: XCTestCase {
         XCTAssertEqual(store.tabs.count, 1)
     }
 
+    func testATabOnceTypedIntoNeverVanishesThoughItsNewShellHoldsNothing() async {
+        let shell = FakeShell()
+        shell.reads = [FakeShell.exited("built\r\n", code: 0)]
+        let store = TerminalTabStore(makeSession: { TerminalSession(shell: shell, runtimeIdentity: { "r" }) })
+        store.addTab(workspaceRoot: "/tmp/garden")
+        store.activeTab?.screen.onInput?("make\r")
+        await waitUntil { store.activeTab?.session.hasExited == true }
+
+        shell.reads = [
+            InspectorShellTaskRead(success: true, status: "killed", output: "", exitCode: nil, signal: nil, error: nil)
+        ]
+        store.activeTab?.session.restart()
+        await waitUntil { shell.starts.count == 2 && store.activeTab?.session.hasExited == true }
+        await waitUntil { shell.kills == ["t1"] }
+
+        XCTAssertEqual(store.tabs.count, 1)
+        XCTAssertEqual(store.activeTab?.session.holdsRuntime, false)
+    }
+
+    func testTheTabOnScreenStaysEndedWhenItsRuntimeStopsAnswering() async {
+        let shell = FakeShell()
+        shell.readThrows = true
+        let store = TerminalTabStore(makeSession: { TerminalSession(shell: shell, runtimeIdentity: { "r" }) })
+        store.isDrawerShown = true
+        store.addTab(workspaceRoot: "/tmp/garden")
+        store.addTab(workspaceRoot: "/tmp/bakery")
+        let onScreen = store.activeTabId
+
+        await waitUntil { store.tabs.count == 1 && store.activeTab?.session.hasExited == true }
+
+        XCTAssertEqual(store.tabs.map(\.id), [onScreen])
+    }
+
     func testTabsStayWhenAnotherProjectIsShown() async {
         let shell = FakeShell()
         let store = TerminalTabStore(makeSession: { TerminalSession(shell: shell, runtimeIdentity: { "r" }) })

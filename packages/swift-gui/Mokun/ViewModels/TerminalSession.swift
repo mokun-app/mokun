@@ -41,9 +41,11 @@ final class TerminalSession {
     var isLive: Bool { phase == .starting || phase == .running }
     /// The user has typed into the current shell.
     private(set) var isUsed = false
+    /// The user has typed into some shell of this tab: its screen holds something of theirs.
+    private var wasEverUsed = false
     /// Only a shell the user works in keeps its runtime from being evicted or put to sleep.
     var holdsRuntime: Bool { isLive && isUsed }
-    /// The runtime of a shell nobody typed into went away: nothing of the user's is left in the tab.
+    /// The runtime of a tab nobody ever typed into went away: nothing of the user's is left in it.
     var onAbandoned: (() -> Void)?
     var hasExited: Bool {
         if case .exited = phase { return true }
@@ -252,14 +254,14 @@ final class TerminalSession {
         return true
     }
 
-    /// The shell went with its runtime. A used tab keeps its output and says so; an unused one is given up.
+    /// The shell went with its runtime. A tab that was ever used keeps its output and says so; another is
+    /// given up.
     private func runtimeGone(note: String) {
-        let abandoned = isUsed ? nil : activeTaskId
+        let untouched = isUsed ? nil : activeTaskId
         finish(note: note)
-        guard !isUsed else { return }
-        // A runtime that was only unreachable for a moment must not keep the shell.
-        if let abandoned, let lane { Task { _ = try? await lane.killInspectorShellTask(abandoned) } }
-        onAbandoned?()
+        // A runtime that was only unreachable for a moment must not keep a shell nobody typed into.
+        if let untouched, let lane { Task { _ = try? await lane.killInspectorShellTask(untouched) } }
+        if !wasEverUsed { onAbandoned?() }
     }
 
     private func show(_ text: String) {
@@ -293,7 +295,10 @@ final class TerminalSession {
     // MARK: - Input
 
     private func typed(_ input: String) {
-        if isLive, !isUsed { isUsed = true }
+        if isLive, !isUsed {
+            isUsed = true
+            wasEverUsed = true
+        }
         send(input)
     }
 
