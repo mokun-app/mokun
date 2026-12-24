@@ -59,3 +59,15 @@ describe("readMcpServer stored values", () => {
     expect(editableServerJson(server)).not.toContain("ORCHARD_TOKEN");
   });
 });
+
+describe("a server the app holds off", () => {
+  it.each(["project", "global"])("reads as off in the app (%s row)", (scope) => {
+    const row = readMcpServer({ name: "orchard", enabled: true, scope, offInApp: true })!;
+    expect(mcpProjectState(row)).toMatchObject({ on: false, offInApp: true });
+  });
+
+  it("is not held off without the flag", () => {
+    const row = readMcpServer({ name: "orchard", enabled: true, scope: "project" })!;
+    expect(mcpProjectState(row)).toMatchObject({ on: true, offInApp: false });
+  });
+});

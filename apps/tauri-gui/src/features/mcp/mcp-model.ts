@@ -16,6 +16,8 @@ export interface McpServerEntry {
   name: string;
   transport: string;
   enabled: boolean;
+  /** Held off by the app: the same launch the app switched off (wire `offInApp`). */
+  offInApp?: boolean;
   /** Project scope only: false when this project switched the server off (wire `projectEnabled`). */
   projectEnabled?: boolean;
   scope?: string;
@@ -129,10 +131,12 @@ export interface McpProjectState {
 export function mcpProjectState(server: McpServerEntry): McpProjectState {
   const projectOwned = !server.bundled && server.scope !== undefined && server.scope !== "global";
   const editable = projectOwned && server.readOnly !== true;
-  if (editable) return { on: server.enabled, offInApp: false, projectOwned, editable };
-  const offInApp = !projectOwned && !server.enabled;
+  const offInApp = server.offInApp === true || (!projectOwned && !server.enabled);
+  if (editable) {
+    return { on: server.enabled && !offInApp, offInApp, projectOwned, editable };
+  }
   return {
-    on: server.enabled && server.projectEnabled !== false,
+    on: server.enabled && !offInApp && server.projectEnabled !== false,
     offInApp,
     projectOwned,
     editable
@@ -169,6 +173,7 @@ export function readMcpServer(value: unknown): McpServerEntry | null {
     ...(typeof value.projectEnabled === "boolean" ? { projectEnabled: value.projectEnabled } : {}),
     bundled: value.bundled === true,
     ...(value.readOnly === true ? { readOnly: true } : {}),
+    ...(value.offInApp === true ? { offInApp: true } : {}),
     ...(optionalString(value.sourcePath) ? { sourcePath: value.sourcePath as string } : {}),
     ...(optionalString(value.scope) ? { scope: value.scope as string } : {}),
     ...(typeof value.connected === "boolean" ? { connected: value.connected } : {}),
