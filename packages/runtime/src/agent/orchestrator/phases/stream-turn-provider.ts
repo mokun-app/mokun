@@ -20,6 +20,8 @@ import {
 import { resolveSessionReasoningEffort } from "../../thinking-mode-config.js";
 import { resolveEffectiveVisionSupport } from "../../../models/vision-serving-capability.js";
 import { withEstimatedCost } from "../../../models/usage-cost-estimate.js";
+import { providerFailureRowPhrase } from "../../../provider/provider-errors.js";
+import { renderBasePhrase } from "../../presentation/display-catalog/render-phrase.js";
 import type { ChatCompletionChunk } from "../../../provider/openai-compatible-gateway.js";
 import type { ProviderGateway } from "../../../provider/provider-types.js";
 import type { ServingCapabilityIdentity } from "../../../provider/request-context-identity.js";
@@ -264,8 +266,10 @@ export async function streamProviderTurn(
       );
     } catch (failure) {
       // The run ends here: what the user already watched stream stays on screen.
-      // No reason and no code, so the discard adds no notice beside the error.
-      host.discardVisibleAssistantTurn();
+      // In-flight tool rows say why the provider failed; with no code the
+      // discard adds no notice beside the error.
+      const copy = providerFailureRowPhrase(failure);
+      host.discardVisibleAssistantTurn({ text: renderBasePhrase(copy), copy });
       throw failure;
     }
   }
