@@ -13,6 +13,7 @@ import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
+import { editDocument } from "./edit-document.js";
 import { pdfLibEdit } from "./pdf-lib-engine.js";
 import { xmpVerdict } from "./pdf-xmp.js";
 
@@ -304,14 +305,40 @@ describe("pdf-lib engine: redact and the XMP packet", () => {
     expect(kept).toEqual(packet);
   }, 60_000);
 
-  it("keeps a packet it cannot read and says it was not checked", async () => {
+  it("applies the redaction and notes a packet it cannot read", async () => {
     const garbage = Buffer.from([0xc3, 0x28, 0x00, 0xff, 0x51, 0x3c, 0x80, 0x81]);
     const { result, kept } = await redact(garbage, "Beispiel");
     expect(result.changes[0]).toContain("redacted 1 match");
-    expect(result.failed[0]?.reason).toBe(
-      'the document metadata (XMP) could not be read, so it was not checked for "Beispiel" and was left as it is'
-    );
+    expect(result.failed).toEqual([]);
+    expect(result.notes).toEqual([
+      'Note: the document metadata (XMP) could not be read, so it was not checked for "Beispiel" and was left as it is.'
+    ]);
     expect(kept).toEqual(garbage);
+  }, 60_000);
+
+  it("hands the note to the edit outcome without a failed op", async () => {
+    const dir = await makeTempDir("mokun-pdf-xmp-outcome-");
+    const file = await packetPdf(dir, Buffer.from([0xc3, 0x28, 0x00, 0xff]));
+    const outcome = await editDocument(file, [{ op: "redact", find: "Beispiel" }], {
+      beforeWrite: () => {},
+      pdfEngine: "pdf-lib"
+    });
+    expect(outcome).toMatchObject({
+      failed: [],
+      written: true,
+      note: expect.stringContaining("could not be read")
+    });
+  }, 60_000);
+
+  it("still fails when nothing is found and the packet cannot be read", async () => {
+    const dir = await makeTempDir("mokun-pdf-xmp-missing-");
+    const file = await packetPdf(dir, Buffer.from([0xc3, 0x28, 0x00, 0xff]));
+    const out = path.join(dir, "out.pdf");
+    const result = await pdfLibEdit(file, out, [{ op: "redact", find: "Quimby" }]);
+    expect(result.failed[0]?.reason).toContain("was not found in the text layer");
+    expect(result.changes).toEqual([]);
+    expect(result.notes).toEqual([]);
+    expect(result.written).toBe(false);
   }, 60_000);
 });
 

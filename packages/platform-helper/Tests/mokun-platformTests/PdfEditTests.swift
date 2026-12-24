@@ -80,10 +80,10 @@ private func fileMentions(_ url: URL, _ word: String) throws -> Bool {
   return blobs.contains { blob in needles.contains { blob.range(of: $0) != nil } }
 }
 
-private func edit(_ input: URL, _ ops: [[String: Any]]) throws -> (out: URL, changes: [String], failed: Int) {
+private func edit(_ input: URL, _ ops: [[String: Any]]) throws -> (out: URL, changes: [String], failed: Int, notes: [String]) {
   let out = input.deletingLastPathComponent().appendingPathComponent("out.pdf")
   let result = try pdfEdit(["path": input.path, "out": out.path, "ops": ops])
-  return (out, result["changes"] as? [String] ?? [], (result["failed"] as? [Any])?.count ?? 0)
+  return (out, result["changes"] as? [String] ?? [], (result["failed"] as? [Any])?.count ?? 0, result["notes"] as? [String] ?? [])
 }
 
 @Test func redactCutsTheTextFromPagesBookmarksAndMetadata() throws {
@@ -193,7 +193,7 @@ func xmpValuesAreReadInEveryPermittedEncoding(encoding: String.Encoding) throws 
   #expect(xmpData(name.out).isEmpty)
 }
 
-@Test func redactLeavesAnUnreadablePacketAndSaysSo() throws {
+@Test func redactAppliesAndNotesAnUnreadablePacket() throws {
   let folder = try scratchFolder()
   defer { try? FileManager.default.removeItem(at: folder) }
   let garbage = Data([0xC3, 0x28, 0x00, 0xFF, 0x51, 0x3C, 0x80, 0x81])
@@ -201,9 +201,23 @@ func xmpValuesAreReadInEveryPermittedEncoding(encoding: String.Encoding) throws 
 
   let result = try edit(input, [["op": "redact", "find": "Quimby"]])
 
-  #expect(result.failed == 1)
+  #expect(result.failed == 0)
   #expect(result.changes.first?.hasPrefix("redacted 1 match") == true)
+  #expect(result.notes == ["Note: the document metadata (XMP) could not be read, so it was not checked for \"Quimby\" and was left as it is."])
   #expect(xmpData(result.out) == garbage)
+}
+
+@Test func redactStillFailsWhenNothingIsFoundAndThePacketIsUnreadable() throws {
+  let folder = try scratchFolder()
+  defer { try? FileManager.default.removeItem(at: folder) }
+  let input = try twoPagePdf(in: folder, title: "Annual report", second: "plain page", packet: Data([0xC3, 0x28, 0x00, 0xFF]))
+
+  let result = try edit(input, [["op": "redact", "find": "Quimby"]])
+
+  #expect(result.failed == 1)
+  #expect(result.changes.isEmpty)
+  #expect(result.notes.isEmpty)
+  #expect(!FileManager.default.fileExists(atPath: result.out.path))
 }
 
 @Test(arguments: ["2026", "rdf", "adobe", "meta", "creator"])

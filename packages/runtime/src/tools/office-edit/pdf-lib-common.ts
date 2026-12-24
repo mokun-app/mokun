@@ -18,6 +18,7 @@ export interface PdfOpRun {
   /** Page count before this op. */
   count: number;
   changes: string[];
+  notes: string[];
   outputs: string[];
   fail: (reason: string) => void;
 }

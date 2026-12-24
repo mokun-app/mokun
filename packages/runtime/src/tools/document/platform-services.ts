@@ -81,6 +81,8 @@ export interface PdfEditResult {
   pages: number;
   changes: string[];
   failed: Array<{ index: number; op: string; reason: string }>;
+  /** What an applied op could not do, said for the model. */
+  notes?: string[];
   outputs: string[];
   written: boolean;
 }

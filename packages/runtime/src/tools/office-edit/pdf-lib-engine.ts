@@ -114,7 +114,7 @@ async function redactPages(
   lib: PdfLib,
   doc: PdfDoc,
   op: Raw
-): Promise<{ change?: string; reason?: string }> {
+): Promise<{ change?: string; reason?: string; note?: string }> {
   const find = typeof op.find === "string" ? op.find : "";
   const current = await doc.save();
   let boxes: Map<number, PdfBox[]>;
@@ -190,7 +190,8 @@ async function redactPages(
     change: find
       ? `redacted ${total} match(es) of "${find}" on page(s) ${pages} — those pages are now images (their text is gone, not hidden)${also}`
       : `redacted ${op.area ? "an area" : "whole page(s)"} on page(s) ${pages} — those pages are now images (their content is gone, not hidden)`,
-    ...(unchecked ? { reason: metadataNotChecked(find) } : {})
+    // The pages are redacted, so the op is applied; only the XMP check is missing.
+    ...(unchecked ? { note: `Note: ${metadataNotChecked(find)}.` } : {})
   };
 }
 
@@ -223,6 +224,7 @@ export async function pdfLibEdit(
   }
   const changes: string[] = [];
   const failed: PdfEditResult["failed"] = [];
+  const notes: string[] = [];
   const outputs: string[] = [];
   let sourceChanged = false;
 
@@ -230,7 +232,17 @@ export async function pdfLibEdit(
     const name = asScalarString(op.op);
     const before = changes.length;
     const fail = (reason: string) => failed.push({ index, op: name, reason });
-    const run: PdfOpRun = { lib, doc, op, name, count: doc.getPageCount(), changes, outputs, fail };
+    const run: PdfOpRun = {
+      lib,
+      doc,
+      op,
+      name,
+      count: doc.getPageCount(),
+      changes,
+      notes,
+      outputs,
+      fail
+    };
     await applyOp(run, decrypted);
     if (changes.length > before && name !== "extract_pages" && name !== "split")
       sourceChanged = true;
@@ -239,7 +251,7 @@ export async function pdfLibEdit(
     await dropUnreachableObjects(lib, doc);
     await writeFileAtomicAsync(out, await doc.save());
   }
-  return { pages: doc.getPageCount(), changes, failed, outputs, written: sourceChanged };
+  return { pages: doc.getPageCount(), changes, failed, notes, outputs, written: sourceChanged };
 }
 
 /** Run one op; an unknown op name is a failure, not a throw. */
@@ -282,6 +294,7 @@ async function applyOp(run: PdfOpRun, decrypted: boolean): Promise<void> {
       const outcome = await redactPages(run.lib, run.doc, run.op);
       if (outcome.change) changes.push(outcome.change);
       if (outcome.reason) fail(outcome.reason);
+      if (outcome.note) run.notes.push(outcome.note);
       return;
     }
     default:

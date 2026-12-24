@@ -179,6 +179,8 @@ func pdfEdit(_ request: [String: Any]) throws -> [String: Any] {
   var changes: [String] = []
   var failed: [[String: Any]] = []
   var outputs: [String] = []
+  // What an applied op could not do.
+  var notes: [String] = []
   // Split / extract write new files only; the source is rewritten only when an op changed it.
   var sourceChanged = false
   // PDFKit keeps the original encryption on write — a removed password needs a fresh document.
@@ -382,7 +384,8 @@ func pdfEdit(_ request: [String: Any]) throws -> [String: Any] {
         fail(index, name, unchecked ? "\(reason); \(notChecked)" : reason)
         continue
       }
-      if unchecked { fail(index, name, notChecked) }
+      // The pages are redacted, so the op is applied; only the XMP check is missing.
+      if unchecked { notes.append("Note: \(notChecked).") }
       for (number, rects) in byPage.sorted(by: { $0.key < $1.key }) {
         guard let page = document.page(at: number) else { continue }
         let replacement = try redactedPage(page, rects: rects, dpi: 200)
@@ -412,5 +415,5 @@ func pdfEdit(_ request: [String: Any]) throws -> [String: Any] {
     try removeXmp(mentioning: scrubbedFinds, from: temp)
     _ = try FileManager.default.replaceItemAt(target, withItemAt: temp)
   }
-  return ["pages": document.pageCount, "changes": changes, "failed": failed, "outputs": outputs, "written": sourceChanged]
+  return ["pages": document.pageCount, "changes": changes, "failed": failed, "notes": notes, "outputs": outputs, "written": sourceChanged]
 }

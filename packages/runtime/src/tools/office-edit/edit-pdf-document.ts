@@ -56,6 +56,7 @@ export async function editPdfDocument(
     }
   }
   const notes = [
+    ...(result.notes ?? []),
     ...(result.outputs.length
       ? [`New file(s): ${result.outputs.map((o) => path.basename(o)).join(", ")}.`]
       : []),
