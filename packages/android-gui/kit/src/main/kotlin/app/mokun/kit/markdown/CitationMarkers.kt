@@ -18,13 +18,14 @@ public object CitationMarkers {
      */
     public fun linked(text: String, urls: List<String?>): String {
         if (urls.isEmpty() || !text.contains('[')) return text
-        var inFence = false
+        var open: MarkdownFence? = null
         return text.split("\n").joinToString("\n") { line ->
             val trimmed = line.trimStart(' ')
-            if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) {
-                inFence = !inFence
+            val opening = open
+            if (opening != null) {
+                if (MarkdownFence.of(trimmed)?.closes(opening) == true) open = null
                 line
-            } else if (inFence) {
+            } else if (MarkdownFence.opening(trimmed).also { open = it } != null) {
                 line
             } else {
                 line.split("`").withIndex().joinToString("`") { (index, part) ->

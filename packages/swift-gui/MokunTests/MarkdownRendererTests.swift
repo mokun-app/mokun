@@ -149,6 +149,37 @@ final class MarkdownRendererTests: XCTestCase {
         XCTAssertFalse(blocks.contains { if case .footnotes = $0 { return true } else { return false } })
     }
 
+    /// `fences` of `contracts/markdown-blocks.json`. An unclosed fence stays prose on the Mac.
+    func testEveryFenceCaseOfTheContract() throws {
+        struct Contract: Decodable {
+            struct Case: Decodable {
+                struct Block: Decodable {
+                    let lang: String
+                    let code: String
+                    let closed: Bool
+                }
+                let name: String
+                let input: String
+                let blocks: [Block]
+            }
+            let fences: [Case]
+        }
+        // MokunTests → swift-gui → packages → repo root
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("contracts/markdown-blocks.json")
+        let cases = try JSONDecoder().decode(Contract.self, from: Data(contentsOf: url)).fences
+        XCTAssertFalse(cases.isEmpty)
+        for item in cases {
+            let code = MarkdownText.parseBlocks(item.input).compactMap { block -> [String]? in
+                if case .code(let lang, let code) = block { return [lang, String(code.dropLast())] }
+                return nil
+            }
+            XCTAssertEqual(code, item.blocks.filter(\.closed).map { [$0.lang, $0.code] }, item.name)
+        }
+    }
+
     func testFenceRunFollowsCommonMarkShape() {
         XCTAssertEqual(MarkdownText.fenceRun(in: "```swift")?.length, 3)
         XCTAssertEqual(MarkdownText.fenceRun(in: "   ~~~~")?.marker, "~")

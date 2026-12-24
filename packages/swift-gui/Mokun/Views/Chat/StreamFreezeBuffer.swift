@@ -31,14 +31,14 @@ struct StreamFreezeBuffer {
     private var text = ""
     private var frozenCount = 0
     private var nextSegmentId = 0
-    /// Language of a code fence left open at the frozen boundary (mid-fence split).
-    private var carriedFenceLang: String?
+    /// The code fence left open at the frozen boundary (mid-fence split).
+    private var carriedFence: OpenFence?
     private var revealedNewlineSinceFreeze = false
     private var retainedSegmentCharacters = 0
     private let retainedFrozenCharacters: Int?
 
     /// Open code fences longer than this are split mid-fence into a frozen
-    /// segment (with synthetic ``` close/reopen) so the tail stays small.
+    /// segment (with a synthetic close/reopen of the same run) so the tail stays small.
     static let midFenceSplitChars = 3_000
     /// A top-level list with no blank line between items never reaches a
     /// `\n\n` boundary; past this size it freezes before an item instead.
@@ -59,6 +59,15 @@ struct StreamFreezeBuffer {
     var visibleText: String {
         guard !segments.isEmpty else { return tail }
         return (segments.map(\.text) + (tail.isEmpty ? [] : [tail])).joined(separator: "\n\n")
+    }
+
+    private struct OpenFence {
+        let marker: Character
+        let length: Int
+        let info: String
+
+        var run: String { String(repeating: String(marker), count: length) }
+        var reopening: String { "\(run)\(info)\n" }
     }
 
     mutating func reset() {
@@ -94,7 +103,7 @@ struct StreamFreezeBuffer {
                 segments = []
                 frozenCount = 0
                 nextSegmentId = 0
-                carriedFenceLang = nil
+                carriedFence = nil
                 retainedSegmentCharacters = 0
                 omitsEarlier = false
             }
@@ -140,7 +149,7 @@ struct StreamFreezeBuffer {
     }
 
     private mutating func refreshTail() {
-        var next = carriedFenceLang.map { "```\($0)\n" } ?? ""
+        var next = carriedFence.map(\.reopening) ?? ""
         if frozenCount < revealedCount {
             next += String(chars[frozenCount..<revealedCount])
         }
@@ -155,8 +164,7 @@ struct StreamFreezeBuffer {
         guard revealedNewlineSinceFreeze, frozenCount < revealedCount else { return }
         revealedNewlineSinceFreeze = false
 
-        var inFence = carriedFenceLang != nil
-        var currentLang = carriedFenceLang ?? ""
+        var fence = carriedFence
         var atLineStart = frozenCount == 0 || chars[frozenCount - 1] == "\n"
         var lastSafeBoundary: Int?
         var lastNewline: Int?
@@ -168,29 +176,16 @@ struct StreamFreezeBuffer {
         var index = frozenCount
         while index < revealedCount {
             let char = chars[index]
-            if atLineStart, char == "`", index + 2 < revealedCount,
-               chars[index + 1] == "`", chars[index + 2] == "`" {
-                if inFence {
-                    inFence = false
-                    currentLang = ""
-                } else {
-                    inFence = true
-                    var langEnd = index + 3
-                    var lang = ""
-                    while langEnd < revealedCount, chars[langEnd] != "\n" {
-                        lang.append(chars[langEnd])
-                        langEnd += 1
-                    }
-                    currentLang = lang.trimmingCharacters(in: .whitespaces)
-                }
+            if atLineStart, char == "`" || char == "~" || char == " " {
+                fence = fenceState(afterLineAt: index, open: fence)
             }
             if char == "\n" {
                 lastNewline = index
-                if !inFence, index + 1 < revealedCount, chars[index + 1] == "\n" {
+                if fence == nil, index + 1 < revealedCount, chars[index + 1] == "\n" {
                     lastSafeBoundary = index
                     if retainedFrozenCharacters != nil { safeBoundaries.append(index) }
                 }
-                if !inFence, startsTopLevelListItem(at: index + 1) {
+                if fence == nil, startsTopLevelListItem(at: index + 1) {
                     lastListItemBreak = index
                 }
             }
@@ -200,36 +195,35 @@ struct StreamFreezeBuffer {
 
         if let boundary = lastSafeBoundary {
             skipBeyondRetention(endingAt: boundary, boundaries: safeBoundaries)
-            appendFrozenSegment(endingAt: boundary, syntheticClose: false)
+            appendFrozenSegment(endingAt: boundary)
             // Skip the blank-line run so the next tail starts at content.
             var resume = boundary
             while resume < revealedCount, chars[resume] == "\n" { resume += 1 }
             frozenCount = resume
-            carriedFenceLang = nil
+            carriedFence = nil
             return
         }
 
         // Giant open code fence: split it so the live tail stays small. The
         // synthetic close/reopen keeps both halves valid markdown.
-        if inFence,
+        if let open = fence,
            revealedCount - frozenCount > Self.midFenceSplitChars,
            let newline = lastNewline,
            newline > frozenCount + Self.minFrozenSegmentChars {
-            let lang = currentLang
-            appendFrozenSegment(endingAt: newline, syntheticClose: true)
+            appendFrozenSegment(endingAt: newline, syntheticClose: open)
             frozenCount = newline + 1
-            carriedFenceLang = lang
+            carriedFence = open
             return
         }
 
         // Long tight list: freeze before the last top-level item. Numbered items
         // keep their source numbers, so the split is invisible apart from spacing.
-        if !inFence,
-           carriedFenceLang == nil,
+        if fence == nil,
+           carriedFence == nil,
            revealedCount - frozenCount > Self.longBlockSplitChars,
            let itemBreak = lastListItemBreak,
            itemBreak > frozenCount + Self.minFrozenSegmentChars {
-            appendFrozenSegment(endingAt: itemBreak, syntheticClose: false)
+            appendFrozenSegment(endingAt: itemBreak)
             frozenCount = itemBreak + 1
         }
     }
@@ -242,7 +236,7 @@ struct StreamFreezeBuffer {
         var resume = cut
         while resume < boundary, chars[resume] == "\n" { resume += 1 }
         frozenCount = resume
-        carriedFenceLang = nil
+        carriedFence = nil
         segments.removeAll()
         retainedSegmentCharacters = 0
         omitsEarlier = true
@@ -263,11 +257,28 @@ struct StreamFreezeBuffer {
         return (chars[index] == "." || chars[index] == ")") && chars[index + 1] == " "
     }
 
-    private mutating func appendFrozenSegment(endingAt end: Int, syntheticClose: Bool) {
-        var segmentText = carriedFenceLang.map { "```\($0)\n" } ?? ""
+    /// The open fence after the line starting at `start`, read as `MarkdownText.parseBlocks` reads it.
+    private func fenceState(afterLineAt start: Int, open: OpenFence?) -> OpenFence? {
+        var end = start
+        while end < revealedCount, chars[end] != "\n" { end += 1 }
+        guard let line = MarkdownText.fenceRun(
+            in: String(chars[start..<end]), maxIndent: MarkdownText.fenceIndentLimit
+        ) else { return open }
+        if let open {
+            let closes = line.marker == open.marker && line.length >= open.length && line.isBare
+            return closes ? nil : open
+        }
+        if line.marker == "`", line.info.contains("`") { return nil }
+        return OpenFence(
+            marker: line.marker, length: line.length, info: line.info.trimmingCharacters(in: .whitespaces)
+        )
+    }
+
+    private mutating func appendFrozenSegment(endingAt end: Int, syntheticClose: OpenFence? = nil) {
+        var segmentText = carriedFence.map(\.reopening) ?? ""
         segmentText += String(chars[frozenCount..<end])
-        if syntheticClose {
-            segmentText += "\n```"
+        if let syntheticClose {
+            segmentText += "\n" + syntheticClose.run
         } else {
             // Trim only newlines: stripping leading spaces would break
             // 4-space-indented code blocks at a segment boundary.

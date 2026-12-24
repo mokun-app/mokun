@@ -1,5 +1,5 @@
 {
-  "description": "The block grammar of a chat answer and the rules around it, shared by the iPhone Companion (`MarkdownParser`, `MarkdownProseMedia`, `CitationMarkers`, `MarkdownTableLayout`) and the Android client. `parse`: the text is split into lines after CRLF becomes LF (a lone CR is no line break); every line is trimmed of spaces and tabs for recognition; the first rule that matches decides. In order: a line starting with three backticks opens a fence (language = the rest, trimmed, lowercased) that runs to the next line starting with three backticks (that line may carry more text), and a fence that never closes is code to the end of the text; a closed fence is a `mermaid` block for the language `mermaid`, a `math` block for `math`, `latex` or `tex`, else `code` (lines kept as written, joined by LF). A line starting with `$$` is display math: `$$ x $$` on one line (trimmed), or lines up to the first line ending in `$$` (text before the closing `$$` on that line counts, text after the opening `$$` counts); unclosed it is a `code` block with an empty language holding the opener and its lines. A line of exactly `---`, `***` or `___` is a rule. `#` to `######` followed by a space and more text is a heading (more than six, no space or no text is prose). A line holding a pipe whose next line is a table separator (only dashes, pipes, colons and spaces, with a dash, and a pipe or a leading dash) starts a table: the header cells, then every following line that holds a pipe as a row; cells split on the pipe after one leading and one trailing pipe are dropped, trimmed, ragged rows kept as written. A bullet (`- `, `* `, `+ `) or an ordered marker (digits, then `. ` or `) `) starts a list that takes every following marker line and every following non-empty line indented by at least two columns (a tab is four) that does not start a fence or display math, as a continuation of the last item (joined by LF); depth is the number of open indentation levels, a shallower line pops levels deeper than its own; an ordered item keeps its source number (null for a bullet). A line starting with `>` starts a blockquote of every following `>` line, the marker and one run of spaces removed, joined by LF. A blank line ends prose. Any other line is prose, consecutive ones joined by LF and trimmed at both ends; images are then split out of the prose (see `media`) and each text or image segment is its own block (an empty text segment is dropped). `startLines`: for each block the index of the line it starts at in the normalized text (the images of one paragraph share the paragraph's first line). Blocks are `heading` (level, text), `prose` (text), `list` (items of depth, number, text), `code` (lang, code), `mermaid` (code), `math` (code), `blockquote` (text), `rule`, `table` (headers, rows), `image` (alt, url). `stream`: a view keeps the last parse and, when the text only grew, re-parses from the start line of the block before its last one; for every prefix of a `stream` text (by Unicode code point) the result equals a full parse of that prefix. Streaming all prefixes costs one full parse; the same text again costs none; a text that is not an extension costs one more. `media`: `![alt](src \"title\")` with a source free of whitespace and parentheses (the title in double quotes, optional), also wrapped in a link `[![alt](src)](href)`, is an image segment; the text around stays text, in source order; a text without an image is one text segment. `citations`: a marker `[n]` or `[Sn]` (n from 1 to 99) that is not directly after a word character (Unicode) or an opening bracket and not directly before a `(`, whose source `n` has an address (`urls[n-1]`, null = none), becomes `[n](<url>)`; lines inside a fence that starts with three backticks or three tildes after leading spaces, and the parts of a line between backticks, are left as written. `table`: column widths from the cell text alone. A cell's text is stripped of inline markers (a link keeps its label; the characters `* _ ` [ ] ( )` go; then trimmed) before it is measured or classified; a column is a path column when at least half of its non-empty cells are path-like; a path-like text with a slash needs a letter, no ` / `, and either a root marker (`/`, `~`, `./`, `../`), three segments or two segments ending in a file extension of one to eight ASCII letters or digits; one without a slash has no space, three to 96 characters, a name of ASCII letters, digits, `_` and `-`, then one dot and such an extension. Per column: `perChar` = max(7.2, fontSize*0.54) for a path column, else max(6.8, fontSize*0.48); the width of a text is `measure` (a drawn width, here characters times `measurePerChar`) or characters times `perChar`; headroom is 0 for a path column, else 6 when estimated and 2 when measured; `natural` = the widest cell + cellPadding + headroom clamped to the column kind's range; `minimum` of a path column is its natural width, else min(natural, max(range.lower, min(widest word + cellPadding + headroom, range.upper / 2))). `fitted(container)`: none for a non-positive container or no columns; with usable = container - 2: when the natural total fits, the spare width goes to the prose columns in proportion to their natural width (`resolved`); else when even the minimums do not fit none (the table scrolls sideways), else every column shrinks from natural toward its minimum by the same share of its slack. `needsScroll` = container > 0 and natural total > usable. Widths are compared to 0.001.",
+  "description": "The block grammar of a chat answer and the rules around it, shared by the iPhone Companion (`MarkdownParser`, `MarkdownProseMedia`, `CitationMarkers`, `MarkdownTableLayout`) and the Android client. `parse`: the text is split into lines after CRLF becomes LF (a lone CR is no line break); every line is trimmed of spaces and tabs for recognition; the first rule that matches decides. In order: a line starting with a run of at least three backticks or at least three tildes opens a fence (the info string is the rest; language = the info string, trimmed, lowercased; a backtick run whose info string holds a backtick opens nothing). The fence runs to the next line that is a run of the same character, at least as long as the opening run, with nothing but spaces and tabs after it; every other line, shorter or other fences included, is content. A fence that never closes is code to the end of the text; a closed fence is a `mermaid` block for the language `mermaid`, a `math` block for `math`, `latex` or `tex`, else `code` (lines kept as written, joined by LF). A line starting with `$$` is display math: `$$ x $$` on one line (trimmed), or lines up to the first line ending in `$$` (text before the closing `$$` on that line counts, text after the opening `$$` counts); unclosed it is a `code` block with an empty language holding the opener and its lines. A line of exactly `---`, `***` or `___` is a rule. `#` to `######` followed by a space and more text is a heading (more than six, no space or no text is prose). A line holding a pipe whose next line is a table separator (only dashes, pipes, colons and spaces, with a dash, and a pipe or a leading dash) starts a table: the header cells, then every following line that holds a pipe as a row; cells split on the pipe after one leading and one trailing pipe are dropped, trimmed, ragged rows kept as written. A bullet (`- `, `* `, `+ `) or an ordered marker (digits, then `. ` or `) `) starts a list that takes every following marker line and every following non-empty line indented by at least two columns (a tab is four) that does not start a fence or display math, as a continuation of the last item (joined by LF); depth is the number of open indentation levels, a shallower line pops levels deeper than its own; an ordered item keeps its source number (null for a bullet). A line starting with `>` starts a blockquote of every following `>` line, the marker and one run of spaces removed, joined by LF. A blank line ends prose. Any other line is prose, consecutive ones joined by LF and trimmed at both ends; images are then split out of the prose (see `media`) and each text or image segment is its own block (an empty text segment is dropped). `startLines`: for each block the index of the line it starts at in the normalized text (the images of one paragraph share the paragraph's first line). Blocks are `heading` (level, text), `prose` (text), `list` (items of depth, number, text), `code` (lang, code), `mermaid` (code), `math` (code), `blockquote` (text), `rule`, `table` (headers, rows), `image` (alt, url). `stream`: a view keeps the last parse and, when the text only grew, re-parses from the start line of the block before its last one; for every prefix of a `stream` text (by Unicode code point) the result equals a full parse of that prefix. Streaming all prefixes costs one full parse; the same text again costs none; a text that is not an extension costs one more. `media`: `![alt](src \"title\")` with a source free of whitespace and parentheses (the title in double quotes, optional), also wrapped in a link `[![alt](src)](href)`, is an image segment; the text around stays text, in source order; a text without an image is one text segment. `citations`: a marker `[n]` or `[Sn]` (n from 1 to 99) that is not directly after a word character (Unicode) or an opening bracket and not directly before a `(`, whose source `n` has an address (`urls[n-1]`, null = none), becomes `[n](<url>)`; the lines of a fence (the fence rule of `parse`, the run found after leading spaces), and the parts of a line between backticks, are left as written. `fences`: the code blocks of each text in order, whatever a client calls them: language, content lines joined by LF, and whether the fence closed. A client whose parser removes the opening fence's indentation from content lines, or shows an unclosed fence as something else than a code block, keeps that and still finds the same fence boundaries. `table`: column widths from the cell text alone. A cell's text is stripped of inline markers (a link keeps its label; the characters `* _ ` [ ] ( )` go; then trimmed) before it is measured or classified; a column is a path column when at least half of its non-empty cells are path-like; a path-like text with a slash needs a letter, no ` / `, and either a root marker (`/`, `~`, `./`, `../`), three segments or two segments ending in a file extension of one to eight ASCII letters or digits; one without a slash has no space, three to 96 characters, a name of ASCII letters, digits, `_` and `-`, then one dot and such an extension. Per column: `perChar` = max(7.2, fontSize*0.54) for a path column, else max(6.8, fontSize*0.48); the width of a text is `measure` (a drawn width, here characters times `measurePerChar`) or characters times `perChar`; headroom is 0 for a path column, else 6 when estimated and 2 when measured; `natural` = the widest cell + cellPadding + headroom clamped to the column kind's range; `minimum` of a path column is its natural width, else min(natural, max(range.lower, min(widest word + cellPadding + headroom, range.upper / 2))). `fitted(container)`: none for a non-positive container or no columns; with usable = container - 2: when the natural total fits, the spare width goes to the prose columns in proportion to their natural width (`resolved`); else when even the minimums do not fit none (the table scrolls sideways), else every column shrinks from natural toward its minimum by the same share of its slack. `needsScroll` = container > 0 and natural total > usable. Widths are compared to 0.001.",
   "parse": [
     {
       "name": "an empty text has no blocks",
@@ -657,20 +657,16 @@
       "startLines": [0]
     },
     {
-      "name": "a closing fence may carry text and an inner line starting with backticks closes it",
+      "name": "a fence line with an info string does not close a fence",
       "input": "```js\none\n```two\nthree",
       "blocks": [
         {
-          "code": "one",
+          "code": "one\n```two\nthree",
           "lang": "js",
           "type": "code"
-        },
-        {
-          "text": "three",
-          "type": "prose"
         }
       ],
-      "startLines": [0, 3]
+      "startLines": [0]
     },
     {
       "name": "a fence line keeps its inner indentation and blank lines",
@@ -685,36 +681,71 @@
       "startLines": [0]
     },
     {
-      "name": "the fence closes at the first line starting with three backticks, also an opening-looking one",
+      "name": "a fence closes only at a bare run, not at an opening-looking line",
       "input": "```a\nx\n```b\ny\n```",
       "blocks": [
         {
-          "code": "x",
+          "code": "x\n```b\ny",
           "lang": "a",
           "type": "code"
-        },
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a tilde fence is a fence",
+      "input": "~~~\ncode\n~~~",
+      "blocks": [
         {
-          "text": "y",
-          "type": "prose"
-        },
-        {
-          "code": "",
+          "code": "code",
           "lang": "",
           "type": "code"
         }
       ],
-      "startLines": [0, 3, 4]
+      "startLines": [0]
     },
     {
-      "name": "a tilde fence is not a fence",
-      "input": "~~~\ncode\n~~~",
+      "name": "a longer fence holds a shorter one and the text after it follows",
+      "input": "````md\n```js\nx\n```\n````\nafter",
       "blocks": [
         {
-          "text": "~~~\ncode\n~~~",
+          "code": "```js\nx\n```",
+          "lang": "md",
+          "type": "code"
+        },
+        {
+          "text": "after",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0, 5]
+    },
+    {
+      "name": "a backtick run with a backtick in its info string opens nothing",
+      "input": "``` a`b\ntext",
+      "blocks": [
+        {
+          "text": "``` a`b\ntext",
           "type": "prose"
         }
       ],
       "startLines": [0]
+    },
+    {
+      "name": "a tilde fence under a list item is not a continuation",
+      "input": "- a\n  ~~~\n  code\n  ~~~",
+      "blocks": [
+        {
+          "items": [{ "depth": 0, "number": null, "text": "a" }],
+          "type": "list"
+        },
+        {
+          "code": "  code",
+          "lang": "",
+          "type": "code"
+        }
+      ],
+      "startLines": [0, 1]
     },
     {
       "name": "an indented fence still opens",
@@ -1305,6 +1336,61 @@
       "startLines": [0]
     }
   ],
+  "fences": [
+    {
+      "name": "four backticks hold a three-backtick block",
+      "input": "````md\n```js\nx\n```\n````",
+      "blocks": [{ "lang": "md", "code": "```js\nx\n```", "closed": true }]
+    },
+    {
+      "name": "a tilde fence holds backticks",
+      "input": "~~~md\n```\nx\n```\n~~~",
+      "blocks": [{ "lang": "md", "code": "```\nx\n```", "closed": true }]
+    },
+    {
+      "name": "a shorter tilde run does not close",
+      "input": "~~~~\n~~~\nx\n~~~~",
+      "blocks": [{ "lang": "", "code": "~~~\nx", "closed": true }]
+    },
+    {
+      "name": "a longer closing run closes",
+      "input": "```ts\nx\n`````\nafter",
+      "blocks": [{ "lang": "ts", "code": "x", "closed": true }]
+    },
+    {
+      "name": "a closing line with trailing spaces closes",
+      "input": "```\nx\n```  \nafter",
+      "blocks": [{ "lang": "", "code": "x", "closed": true }]
+    },
+    {
+      "name": "a line with an info string does not close",
+      "input": "```ts\nx\n``` ts\ny\n```",
+      "blocks": [{ "lang": "ts", "code": "x\n``` ts\ny", "closed": true }]
+    },
+    {
+      "name": "a backtick line does not close a tilde fence",
+      "input": "~~~\nx\n```\ny\n~~~",
+      "blocks": [{ "lang": "", "code": "x\n```\ny", "closed": true }]
+    },
+    {
+      "name": "an unclosed fence at the end of a streaming answer",
+      "input": "Before\n\n````md\n```js\nx\n```",
+      "blocks": [{ "lang": "md", "code": "```js\nx\n```", "closed": false }]
+    },
+    {
+      "name": "nested fences inside a list item",
+      "input": "- item\n\n  ````md\n  ```\n  x\n  ```\n  ````\n\nafter",
+      "blocks": [{ "lang": "md", "code": "  ```\n  x\n  ```", "closed": true }]
+    },
+    {
+      "name": "two fences in a row",
+      "input": "```\na\n```\n~~~\nb\n~~~",
+      "blocks": [
+        { "lang": "", "code": "a", "closed": true },
+        { "lang": "", "code": "b", "closed": true }
+      ]
+    }
+  ],
   "stream": {
     "fullParsesAfterAllPrefixes": 1,
     "fullParsesAfterSameText": 1,
@@ -1318,6 +1404,10 @@
       {
         "name": "a list that grows an item and a quote",
         "text": "Steps:\n1. one\n2\n3. three\n\n> quoted\n> more\n\n![chart](c.png)\n\nend"
+      },
+      {
+        "name": "fences inside longer fences",
+        "text": "Intro\n\n````md\n```js\nx\n```\n````\n\n~~~~\n```\n~~~\n~~~~\n\n```a\ny\n``` b\n```\n\n``` c`d\n\nend"
       }
     ]
   },
@@ -1510,6 +1600,18 @@
         "text": "[1]\n```\n[1]\n[3]",
         "urls": ["https://one.example/a", null, "https://three.example/c"],
         "expected": "[1](<https://one.example/a>)\n```\n[1]\n[3]"
+      },
+      {
+        "name": "a longer fence keeps the markers past a shorter one inside it",
+        "text": "````\n```\n[1]\n```\n[1]\n````\n[1]",
+        "urls": ["https://one.example/a", null, "https://three.example/c"],
+        "expected": "````\n```\n[1]\n```\n[1]\n````\n[1](<https://one.example/a>)"
+      },
+      {
+        "name": "backticks inside a tilde fence do not close it",
+        "text": "~~~\n```\n[1]\n~~~\n[1]",
+        "urls": ["https://one.example/a", null, "https://three.example/c"],
+        "expected": "~~~\n```\n[1]\n~~~\n[1](<https://one.example/a>)"
       },
       {
         "name": "zero and three-digit numbers are no markers",

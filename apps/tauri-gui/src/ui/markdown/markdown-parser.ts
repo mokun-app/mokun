@@ -94,6 +94,54 @@ function afterFenceLine(open: OpenFence | null, fence: FenceRun): OpenFence | nu
   return { marker: fence.marker, length: fence.length };
 }
 
+export interface FenceScan {
+  /** Per line: it belongs to a fence (opening line, content or closing line). */
+  fenced: boolean[];
+  /** Index of the first line that closed a fence. */
+  firstClose: number | null;
+  /** The fence still open after the last line. */
+  open: { line: number; info: string } | null;
+}
+
+/**
+ * The fences of `lines` for text passes that run beside the renderer. Any
+ * indentation is taken, so a fence nested in a list item counts.
+ */
+export function scanFences(lines: readonly string[]): FenceScan {
+  const fenced: boolean[] = [];
+  let firstClose: number | null = null;
+  let state: OpenFence | null = null;
+  let open: FenceScan["open"] = null;
+  lines.forEach((line, index) => {
+    const run = fenceRun(line.trimStart().replace(/\r$/, ""));
+    const next: OpenFence | null = run ? afterFenceLine(state, run) : state;
+    fenced.push(state !== null || next !== null);
+    if (state && !next) {
+      firstClose ??= index;
+      open = null;
+    } else if (!state && next) {
+      open = { line: index, info: run?.info ?? "" };
+    }
+    state = next;
+  });
+  return { fenced, firstClose, open };
+}
+
+/** Apply `transform` to each run of lines outside fenced code. */
+export function mapOutsideFences(input: string, transform: (part: string) => string): string {
+  const lines = input.split("\n");
+  const { fenced } = scanFences(lines);
+  const parts: string[] = [];
+  let start = 0;
+  for (let index = 1; index <= lines.length; index += 1) {
+    if (index < lines.length && fenced[index] === fenced[start]) continue;
+    const part = lines.slice(start, index).join("\n");
+    parts.push(fenced[start] ? part : transform(part));
+    start = index;
+  }
+  return parts.join("\n");
+}
+
 function mathFence(tex: string): string[] {
   const longest = Math.max(2, ...[...tex.matchAll(/`+/g)].map((run) => run[0].length));
   const fence = "`".repeat(longest + 1);
@@ -168,25 +216,15 @@ export function extractFootnotes(input: string): { body: string; footnotes: Mark
   if (!input.includes("[^")) return { body: input, footnotes: [] };
   const bodyLines: string[] = [];
   const definitions: Array<{ id: string; text: string }> = [];
-  let openFence: OpenFence | null = null;
-  for (const line of input.split("\n")) {
-    const fence = fenceRun(line);
-    if (fence) {
-      openFence = afterFenceLine(openFence, fence);
-      bodyLines.push(line);
-      continue;
-    }
-    const match =
-      openFence === null && line.startsWith("[^") ? FOOTNOTE_DEFINITION.exec(line) : null;
+  const lines = input.split("\n");
+  const { fenced } = scanFences(lines);
+  lines.forEach((line, index) => {
+    const match = !fenced[index] && line.startsWith("[^") ? FOOTNOTE_DEFINITION.exec(line) : null;
     if (match) definitions.push({ id: match[1] ?? "", text: match[2] ?? "" });
     else bodyLines.push(line);
-  }
+  });
   if (definitions.length === 0) return { body: input, footnotes: [] };
   const footnotes = definitions.map((item, index) => ({ ...item, number: index + 1 }));
-  const body = bodyLines
-    .join("\n")
-    .split("```")
-    .map((part, index) => (index % 2 === 0 ? replaceReferences(part, footnotes) : part))
-    .join("```");
+  const body = mapOutsideFences(bodyLines.join("\n"), (part) => replaceReferences(part, footnotes));
   return { body, footnotes };
 }

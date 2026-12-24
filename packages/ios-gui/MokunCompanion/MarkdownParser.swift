@@ -110,9 +110,9 @@ enum MarkdownParser {
             let line = lines[i]
             let trimmed = line.trimmingCharacters(in: .whitespaces)
 
-            if trimmed.hasPrefix("```") {
+            if let opening = MarkdownFence.opening(trimmed[...]) {
                 flushProse()
-                out.blocks.append(fence(lines, &i, opening: trimmed))
+                out.blocks.append(fence(lines, &i, opening: opening))
                 continue
             }
 
@@ -171,11 +171,12 @@ enum MarkdownParser {
 
     /// A fence that never closed is still being streamed: it shows as code until the closing
     /// fence arrives, so a diagram or formula is rendered once, from its final source.
-    private static func fence(_ lines: [String], _ i: inout Int, opening: String) -> MarkdownBlock {
-        let lang = String(opening.dropFirst(3)).trimmingCharacters(in: .whitespaces).lowercased()
+    private static func fence(_ lines: [String], _ i: inout Int, opening: MarkdownFence) -> MarkdownBlock {
+        let lang = opening.info.trimmingCharacters(in: .whitespaces).lowercased()
         var code: [String] = []
         i += 1
-        while i < lines.count, !lines[i].trimmingCharacters(in: .whitespaces).hasPrefix("```") {
+        while i < lines.count,
+              MarkdownFence(lines[i].trimmingCharacters(in: .whitespaces)[...])?.closes(opening) != true {
             code.append(lines[i]); i += 1
         }
         let closed = i < lines.count
@@ -232,7 +233,7 @@ enum MarkdownParser {
                 if indents.last != width { indents.append(width) }
                 items.append(MarkdownListItem(depth: indents.count - 1, number: marker.number, text: marker.text))
             } else if let last = items.last, !trimmed.isEmpty, indentWidth(raw) >= 2,
-                      !trimmed.hasPrefix("```"), !trimmed.hasPrefix("$$") {
+                      MarkdownFence.opening(trimmed[...]) == nil, !trimmed.hasPrefix("$$") {
                 items[items.count - 1] = MarkdownListItem(depth: last.depth, number: last.number, text: last.text + "\n" + trimmed)
             } else {
                 break

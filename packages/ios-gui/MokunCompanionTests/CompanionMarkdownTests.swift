@@ -62,7 +62,18 @@ final class CompanionMarkdownTests: XCTestCase {
             let otherText: String
             let texts: [StreamText]
         }
+        struct FenceCase: Decodable {
+            struct Block: Decodable {
+                let lang: String
+                let code: String
+                let closed: Bool
+            }
+            let name: String
+            let input: String
+            let blocks: [Block]
+        }
         let parse: [ParseCase]
+        let fences: [FenceCase]
         let stream: Stream
     }
 
@@ -83,6 +94,18 @@ final class CompanionMarkdownTests: XCTestCase {
             XCTAssertEqual(parsed.blocks, item.blocks.compactMap(\.block), item.name)
             XCTAssertEqual(parsed.startLines, item.startLines, item.name)
             XCTAssertEqual(MarkdownParser.parse(item.input), parsed.blocks, item.name)
+        }
+    }
+
+    func testEveryFenceCaseOfTheContract() throws {
+        let cases = try loadContract().fences
+        XCTAssertFalse(cases.isEmpty)
+        for item in cases {
+            let code = MarkdownParser.parse(item.input).compactMap { block -> [String]? in
+                if case .code(let lang, let code) = block { return [lang, code] }
+                return nil
+            }
+            XCTAssertEqual(code, item.blocks.map { [$0.lang, $0.code] }, item.name)
         }
     }
 

@@ -7,12 +7,13 @@
  * nothing. Every form is normalised to `[n](<url>)` links, which the markdown
  * renderer paints as round accent chips.
  *
- * Code spans (split on backticks) are never rewritten.
+ * Fenced blocks and code spans (split on backticks) are never rewritten.
  */
 
 import type { ChatCitation } from "../../domain/presentation.js";
 import type { CitationOpenTarget } from "../../ui/markdown/safe-link-policy.js";
 import { trimEnds } from "../../domain/char-trim.js";
+import { mapOutsideFences, scanFences } from "../../ui/markdown/markdown-parser.js";
 
 /** Chip / row domain label: host without `www.`, or the file name of a local source. */
 export function citationHostLabel(target: CitationOpenTarget): string {
@@ -107,12 +108,14 @@ export function dedupeCitations(citations: ReadonlyArray<ChatCitation>): ChatCit
   return out;
 }
 
-/** Apply `transform` to text outside inline code spans only. */
+/** Apply `transform` to text outside fenced blocks and inline code spans only. */
 function outsideCode(input: string, transform: (part: string) => string): string {
-  return input
-    .split("`")
-    .map((part, index) => (index % 2 === 0 ? transform(part) : part))
-    .join("`");
+  return mapOutsideFences(input, (prose) =>
+    prose
+      .split("`")
+      .map((part, index) => (index % 2 === 0 ? transform(part) : part))
+      .join("`")
+  );
 }
 
 const WORD_CHAR = /[\p{L}\p{N}_]/u;
@@ -252,14 +255,9 @@ function isAnnotatable(trimmed: string): boolean {
 
 function rankedCandidates(lines: string[]): number[] {
   const annotatable: number[] = [];
-  let inFence = false;
+  const { fenced } = scanFences(lines);
   lines.forEach((line, index) => {
-    const trimmed = line.trim();
-    if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) {
-      inFence = !inFence;
-      return;
-    }
-    if (!inFence && isAnnotatable(trimmed)) annotatable.push(index);
+    if (!fenced[index] && isAnnotatable(line.trim())) annotatable.push(index);
   });
   const numbered = annotatable.filter((index) => /^\d+\.\s/.test(lines[index]!.trim()));
   const body = annotatable.filter((index) => !/^\d+\.\s/.test(lines[index]!.trim()));

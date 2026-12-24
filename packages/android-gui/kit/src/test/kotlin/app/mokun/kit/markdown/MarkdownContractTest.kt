@@ -64,6 +64,21 @@ class MarkdownContractTest {
     }
 
     @Test
+    fun everyFenceCaseOfTheTable() {
+        val cases = table.getValue("fences").jsonArray
+        assertTrue(cases.size >= 10)
+        for (case in cases) {
+            val c = case.jsonObject
+            val code = MarkdownParser.parse(c.str("input")).filterIsInstance<MarkdownBlock.Code>()
+                .map { it.lang to it.code }
+            val expected = c.getValue("blocks").jsonArray.map {
+                it.jsonObject.str("lang") to it.jsonObject.str("code")
+            }
+            assertEquals(expected, code, c.str("name"))
+        }
+    }
+
+    @Test
     fun theMemoMatchesAFullParseAtEveryPrefixAndReparsesOnlyTheTail() {
         val stream = table.getValue("stream").jsonObject
         for (item in stream.getValue("texts").jsonArray) {

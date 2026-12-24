@@ -4,6 +4,8 @@
  * until complete, then paces character reveal with a backlog-scaled curve.
  */
 
+import { scanFences } from "../../ui/markdown/markdown-parser.js";
+
 export const SNAP_REVEAL_THRESHOLD = 2_000;
 
 /** @provenance derived - the slowest pace of `smoothRevealStep` (empty backlog) */
@@ -78,15 +80,15 @@ function hideActiveTrailingTable(text: string): string {
   return text.slice(0, range.start).trimEnd();
 }
 
+/** Info strings of the fences that paint only once closed. */
+const DEFERRED_FENCE_INFO = /^\s*(?:mermaid|html|htm)/i;
+
 function activeTrailingDeferredFence(text: string): { start: number; end: number } | null {
-  const re = /```(?:mermaid|html|htm)/gi;
-  let opener: RegExpExecArray | null = null;
-  let match: RegExpExecArray | null;
-  while ((match = re.exec(text)) !== null) opener = match;
-  if (!opener) return null;
-  const after = text.slice(opener.index + opener[0].length);
-  if (after.includes("```")) return null;
-  return { start: opener.index, end: text.length };
+  const lines = text.split("\n");
+  const { open } = scanFences(lines);
+  if (!open || !DEFERRED_FENCE_INFO.test(open.info)) return null;
+  const before = lines.slice(0, open.line).join("\n");
+  return { start: open.line === 0 ? 0 : before.length + 1, end: text.length };
 }
 
 function activeTrailingMathBlock(text: string): { start: number; end: number } | null {
@@ -133,19 +135,13 @@ function matchesAt(chars: string, index: number, literal: string): boolean {
 }
 
 function deferredFenceEnd(chars: string, start: number): number | null {
-  const openers = ["```mermaid", "```html", "```htm"];
-  if (!openers.some((opener) => matchesAt(chars, start, opener))) return null;
-  let index = start;
-  while (index < chars.length && chars[index] !== "\n") index += 1;
-  while (index < chars.length) {
-    if (chars[index] === "\n" && matchesAt(chars, index + 1, "```")) {
-      let end = index + 4;
-      while (end < chars.length && chars[end] !== "\n") end += 1;
-      return end;
-    }
-    index += 1;
-  }
-  return null;
+  if (chars[start] !== "`" && chars[start] !== "~") return null;
+  const lines = chars.slice(start).split("\n");
+  const head = scanFences(lines.slice(0, 1)).open;
+  if (!head || !DEFERRED_FENCE_INFO.test(head.info)) return null;
+  const { firstClose } = scanFences(lines);
+  if (firstClose === null) return null;
+  return start + lines.slice(0, firstClose + 1).join("\n").length;
 }
 
 function mathBlockEnd(chars: string, start: number): number | null {

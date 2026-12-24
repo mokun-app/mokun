@@ -157,6 +157,25 @@ final class StreamFreezeBufferTests: XCTestCase {
         XCTAssertEqual(buffer.chars.count, 5)
     }
 
+    func testAShorterInnerFenceDoesNotEndTheFrozenFence() {
+        var buffer = StreamFreezeBuffer()
+        buffer.retarget("````md\n```\n\nstill code\n")
+        buffer.revealAll()
+        XCTAssertTrue(buffer.segments.isEmpty, "The blank line is inside the four-backtick fence")
+    }
+
+    func testAMidFenceSplitReopensWithTheSameRun() {
+        var buffer = StreamFreezeBuffer()
+        let code = "~~~~md\n" + (1...400).map { "line \($0) inside code" }.joined(separator: "\n")
+        buffer.retarget(code)
+        buffer.revealAll()
+        XCTAssertFalse(buffer.segments.isEmpty)
+        for segment in buffer.segments {
+            XCTAssertTrue(segment.text.hasPrefix("~~~~md\n"))
+            XCTAssertTrue(segment.text.hasSuffix("\n~~~~"))
+        }
+    }
+
     func testCodeFenceIsNotSplitAtAListLikeLine() {
         var buffer = StreamFreezeBuffer()
         let code = "```\n" + (1...400).map { "- line \($0) inside code" }.joined(separator: "\n")

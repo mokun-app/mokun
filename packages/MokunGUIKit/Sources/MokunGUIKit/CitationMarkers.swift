@@ -17,14 +17,17 @@ public enum CitationMarkers {
     /// spans keep their text.
     public static func linked(_ text: String, urls: [String?]) -> String {
         guard regex != nil, !urls.isEmpty, text.contains("[") else { return text }
-        var inFence = false
+        var open: MarkdownFence?
         return text.components(separatedBy: "\n").map { line -> String in
             let trimmed = line.drop { $0 == " " }
-            if trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~") {
-                inFence.toggle()
+            if let opening = open {
+                if MarkdownFence(trimmed)?.closes(opening) == true { open = nil }
                 return line
             }
-            if inFence { return line }
+            if let fence = MarkdownFence.opening(trimmed) {
+                open = fence
+                return line
+            }
             return line.components(separatedBy: "`").enumerated()
                 .map { index, part in index.isMultiple(of: 2) ? linkedProse(part, urls: urls) : part }
                 .joined(separator: "`")

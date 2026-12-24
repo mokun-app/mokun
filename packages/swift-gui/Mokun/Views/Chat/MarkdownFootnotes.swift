@@ -5,6 +5,7 @@
 // command must stay inside the code block the user reads.
 
 import Foundation
+import MokunGUIKit
 
 extension MarkdownText {
     // Compiled once: parse runs per streamed block, and a 100k-char thought used
@@ -66,17 +67,8 @@ extension MarkdownText {
             if indent > maxIndent { return nil }
             index = line.index(after: index)
         }
-        guard index < line.endIndex else { return nil }
-        let marker = line[index]
-        guard marker == "`" || marker == "~" else { return nil }
-        var length = 0
-        while index < line.endIndex, line[index] == marker {
-            length += 1
-            index = line.index(after: index)
-        }
-        guard length >= 3 else { return nil }
-        let info = line[index...]
-        return (marker, length, info, info.allSatisfy(\.isWhitespace))
+        guard let fence = MarkdownFence(line[index...]) else { return nil }
+        return (fence.marker, fence.length, fence.info, fence.isBare)
     }
 
     private nonisolated static func replaceFootnotesOutsideInlineCode(_ segment: String, footnotes: [Footnote]) -> String {

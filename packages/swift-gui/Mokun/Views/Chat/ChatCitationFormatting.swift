@@ -227,15 +227,18 @@ enum ChatCitationFormatter {
 
     private static func annotatableLineIndexes(in lines: [String]) -> [Int] {
         var indexes: [Int] = []
-        var inFence = false
-        for (index, line) in lines.enumerated() {
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            if trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~") {
-                inFence.toggle()
+        var index = 0
+        while index < lines.count {
+            if let open = MarkdownText.fenceRun(in: lines[index], maxIndent: MarkdownText.fenceIndentLimit),
+               !(open.marker == "`" && open.info.contains("`")) {
+                let close = MarkdownText.closingFenceIndex(lines: lines, after: index, open: (open.marker, open.length))
+                index = (close ?? lines.count - 1) + 1
                 continue
             }
-            guard !inFence, isAnnotatableCitationLine(trimmed) else { continue }
-            indexes.append(index)
+            if isAnnotatableCitationLine(lines[index].trimmingCharacters(in: .whitespaces)) {
+                indexes.append(index)
+            }
+            index += 1
         }
         return indexes
     }

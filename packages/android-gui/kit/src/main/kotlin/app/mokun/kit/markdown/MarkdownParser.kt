@@ -34,10 +34,11 @@ public object MarkdownParser {
             try {
                 val line = lines[cursor.i]
                 val trimmed = line.trimInlineSpaces()
+                val opening = MarkdownFence.opening(trimmed)
                 when {
-                    trimmed.startsWith("```") -> {
+                    opening != null -> {
                         flushProse()
-                        blocks.add(fence(lines, cursor, trimmed))
+                        blocks.add(fence(lines, cursor, opening))
                     }
                     trimmed.startsWith("$$") -> {
                         flushProse()
@@ -99,11 +100,13 @@ public object MarkdownParser {
     }
 
     /** A fence that never closed is still being streamed: it shows as code until the closing fence arrives. */
-    private fun fence(lines: List<String>, cursor: Cursor, opening: String): MarkdownBlock {
-        val lang = opening.drop(3).trimInlineSpaces().lowercase()
+    private fun fence(lines: List<String>, cursor: Cursor, opening: MarkdownFence): MarkdownBlock {
+        val lang = opening.info.trimInlineSpaces().lowercase()
         val code = mutableListOf<String>()
         cursor.i++
-        while (cursor.i < lines.size && !lines[cursor.i].trimInlineSpaces().startsWith("```")) {
+        while (cursor.i < lines.size &&
+            MarkdownFence.of(lines[cursor.i].trimInlineSpaces())?.closes(opening) != true
+        ) {
             code.add(lines[cursor.i])
             cursor.i++
         }
@@ -160,7 +163,7 @@ public object MarkdownParser {
                 if (indents.lastOrNull() != width) indents.add(width)
                 items.add(MarkdownListItem(indents.size - 1, marker.first, marker.second))
             } else if (items.isNotEmpty() && trimmed.isNotEmpty() && indentWidth(raw) >= 2 &&
-                !trimmed.startsWith("```") && !trimmed.startsWith("$$")
+                MarkdownFence.opening(trimmed) == null && !trimmed.startsWith("$$")
             ) {
                 val last = items.last()
                 items[items.lastIndex] = last.copy(text = last.text + "\n" + trimmed)
