@@ -6,6 +6,7 @@ import {
   loadSession,
   migrateTurnPresentations,
   saveSession,
+  sessionStoredExists,
   sessionStoredUpdatedAt,
   sessionWorkingFolder,
   timeSessionOp,
@@ -77,14 +78,25 @@ export function hydrateContextEpochFromSession(
   controller.hydrateContextEpoch(session.contextEpoch);
 }
 
-/** Persist one conversation (skipped until it has a user message; never an incognito one). */
-export function saveSessionScope(ctx: GuiRuntimeContext, scope: SessionScope): void {
+/**
+ * Persist one conversation (never an incognito one). Without a user message nothing is saved:
+ * the chat is new, or its record could not be read and must not be written over. `emptied`
+ * says the user took the messages of a stored chat back.
+ */
+export function saveSessionScope(
+  ctx: GuiRuntimeContext,
+  scope: SessionScope,
+  options: { emptied?: boolean } = {}
+): void {
   if (scope.incognito || scope.disposed) return;
   const state = scope.store.getState();
   // Persist as soon as there's a user message — even mid-generation, before
   // the assistant replies — so a chat started on the phone appears in the
   // list and survives going back. Truly empty chats (no user turn) are skipped.
-  if (!state.messages.some((m) => m.role === "user")) return;
+  const saves =
+    state.messages.some((m) => m.role === "user") ||
+    (options.emptied === true && sessionStoredExists(scope.sessionId));
+  if (!saves) return;
   try {
     const worktreeFields = persistPendingWorktreeFields(ctx, scope.sessionId);
     saveSession(

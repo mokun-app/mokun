@@ -108,6 +108,8 @@ export function rewindTo(deps: IpcServerDeps, params: RewindParams): unknown {
   if (keptFiles.length > 0) {
     deps.store.applyNotice("checkpoint_kept", { keptFiles: keptFiles.join("; ") });
   }
+  // The files are restored already; a chat that came back whole would describe changes long undone.
+  if (conversationRewound) deps.persistSession?.();
 
   return {
     success: true,

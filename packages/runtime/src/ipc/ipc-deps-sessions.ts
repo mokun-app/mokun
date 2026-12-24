@@ -103,7 +103,10 @@ export interface IpcSessionDeps {
     path?: string | null;
     error?: string;
   };
-  /** Save the conversation now (an edit that is no new message: a talk-mode barge-in cut). */
+  /**
+   * Save the conversation now, after an edit that is no new message: a talk-mode barge-in
+   * cut, or a restored checkpoint, which may leave a stored chat without messages.
+   */
   persistSession?: () => void;
   /** Session-scoped composer MCP pins — never writes AppSettings. */
   patchSessionPins?: (input: { chatMcpServers?: string[] }) => {

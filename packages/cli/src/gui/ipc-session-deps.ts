@@ -48,7 +48,7 @@ export function sessionScopedIpcDeps(
     getSessionChatPins: () => scope.pins,
     patchSessionPins: (input) => ({ success: true, ...patchLiveSessionPins(ctx, scope, input) }),
     getBrowserPane: () => scope.browserPane,
-    persistSession: () => saveSessionScope(ctx, scope)
+    persistSession: () => saveSessionScope(ctx, scope, { emptied: true })
   };
 }
 

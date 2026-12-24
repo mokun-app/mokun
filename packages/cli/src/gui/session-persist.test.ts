@@ -1,6 +1,7 @@
 import { loadSession, withSessionThinkingState } from "@mokun/runtime";
 import { describe, expect, it, vi } from "vitest";
 
+import { sessionScopedIpcDeps } from "./ipc-session-deps.js";
 import { createSessionHostFixture, GatedGateway } from "./test-support/session-host-fixture.js";
 
 describe("saveSessionScope", () => {
@@ -58,5 +59,29 @@ describe("saveSessionScope", () => {
       todos: []
     });
     expect(reopened.store.getState().chatThinkingMode).toBe("high");
+  });
+
+  it("writes a chat without messages only when the user took them back", () => {
+    const { ctx } = createSessionHostFixture(new GatedGateway(() => ({ content: "ok" })));
+    const { sessionId } = ctx.doCreateSession();
+    const scope = ctx.sessionHost.get(sessionId)!;
+    const row = (role: string) => ({ id: role, role, text: role, createdAt: 1, order: 0 }) as never;
+    const show = (role: string) =>
+      scope.store.setState((prev) => ({ ...prev, messages: [row(role)] }));
+    const stored = () => loadSession(sessionId)?.messages.map((message) => message.role);
+    const { persistSession } = sessionScopedIpcDeps(ctx, scope);
+
+    show("system");
+    persistSession?.();
+    expect(stored()).toBeUndefined();
+
+    show("user");
+    ctx.saveCurrentSession();
+    show("system");
+    ctx.saveCurrentSession();
+    expect(stored()).toEqual(["user"]);
+
+    persistSession?.();
+    expect(stored()).toEqual(["system"]);
   });
 });

@@ -106,6 +106,24 @@ describe("restoring a checkpoint over files something else wrote since", () => {
   });
 });
 
+describe("the conversation of a restored checkpoint", () => {
+  it("is saved as it stands after the restore", () => {
+    const run = manager.beginRun("agent");
+    agentWrite("plan.txt", "by agent");
+    const message = { id: "m1", role: "user", text: "Rewrite the plan", createdAt: 1, order: 0 };
+    deps.store.setState((prev) => ({
+      ...prev,
+      messages: [{ ...message, checkpointRunId: run } as never]
+    }));
+    const saved: string[][] = [];
+    deps.persistSession = () =>
+      saved.push(deps.store.getState().messages.map((message) => message.role));
+
+    expect(rewind(run).success).toBe(true);
+    expect(saved).toEqual([["system"]]);
+  });
+});
+
 describe("restoring a checkpoint without a foreign change", () => {
   it.each<[string, () => void]>([
     ["the agent wrote it twice", () => agentWrite("plan.txt", "by agent again")],
