@@ -159,7 +159,7 @@ struct LocalModelSettingsRow: View {
             }
             Spacer(minLength: 8)
             if model.fit == .tooLarge { LocalModelFitLabel(fit: .tooLarge) }
-            Toggle(isOn: Binding(get: { isOn }, set: toggle)) { Text(verbatim: model.name) }
+            Toggle(isOn: Binding(get: { isOn }, set: { toggle($0) })) { Text(verbatim: model.name) }
                 .labelsHidden()
                 .toggleStyle(.mokunSwitch)
                 .controlSize(.small)

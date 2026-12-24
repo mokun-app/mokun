@@ -22,7 +22,7 @@ struct LocalModelFoldersSection: View {
                     SettingsToggleRow(
                         title: LocalModelText.alsoUse(library.otherApps),
                         detail: LocalModelText.noSecondCopy(library.otherApps),
-                        isOn: Binding(get: { vm.settings?.localEngine?.useOtherAppsModels == true }, set: useOtherApps)
+                        isOn: Binding(get: { vm.settings?.localEngine?.useOtherAppsModels == true }, set: { useOtherApps($0) })
                     )
                 }
                 settingsNote(String(localized: "Put a model file (GGUF) into one of these folders and it appears under Models."))
