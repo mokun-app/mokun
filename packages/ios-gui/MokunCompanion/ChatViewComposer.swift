@@ -17,8 +17,14 @@ extension ChatView {
             }
             OutboxList(
                 outbox: Outbox.shared, sessionId: session.id,
-                // A removed refused message frees the ones behind it.
-                onRemove: { Task { await api.flushOutbox() } }
+                // A removed refused message frees the ones behind it; "Try again" sends now, and like any
+                // other waiting message when that gets no answer.
+                onQueueChange: {
+                    Task {
+                        await api.flushOutbox()
+                        api.retryOutboxWhileConnected()
+                    }
+                }
             ) { text in
                 composerText = composerText.isEmpty ? text : composerText + "\n" + text
             }

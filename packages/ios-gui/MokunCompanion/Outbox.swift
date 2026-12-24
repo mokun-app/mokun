@@ -13,8 +13,11 @@ struct OutboxItem: Codable, Identifiable, Equatable {
     /// Set while its chat is not on the computer's list: it is not sent, only shown until the person
     /// deletes it or the chat is listed again. Optional so a stored queue without it still reads.
     var chatGone: Bool? = nil
+    /// Set when its chat came back: the message was shown as unavailable, so only the person sends it.
+    var held: Bool? = nil
 
     var isStranded: Bool { chatGone == true }
+    var isHeld: Bool { held == true }
 }
 
 /// The ordered queue of waiting messages. Pure value: ordering, cancel and edit are tested without I/O.
@@ -44,18 +47,28 @@ struct OutboxQueue: Codable, Equatable {
     func items(inSession sessionId: String) -> [OutboxItem] { items.filter { $0.sessionId == sessionId } }
 
     /// What one runtime surface has to send, oldest first.
-    func pending(surface: String) -> [OutboxItem] { items.filter { $0.surface == surface && !$0.isStranded } }
+    func pending(surface: String) -> [OutboxItem] {
+        items.filter { $0.surface == surface && !$0.isStranded && !$0.isHeld }
+    }
+
+    /// Lets a held message go out like any other.
+    mutating func release(id: String) {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+        items[index].held = nil
+    }
 
     /// The messages whose chat is gone, oldest first.
     var stranded: [OutboxItem] { items.filter(\.isStranded) }
 
-    /// Marks the messages of the chats `sessionIds` as gone or back; returns whether any changed.
+    /// Marks the messages of the chats `sessionIds` as gone or back (a message that comes back is held);
+    /// returns whether any changed.
     @discardableResult
     mutating func mark(chatGone: Bool, sessions sessionIds: Set<String>) -> Bool {
         var changed = false
         for index in items.indices
         where sessionIds.contains(items[index].sessionId) && items[index].isStranded != chatGone {
             items[index].chatGone = chatGone
+            items[index].held = !chatGone
             changed = true
         }
         return changed
@@ -129,14 +142,19 @@ final class Outbox: ObservableObject {
     /// The messages of every chat that is gone: no chat is left to show them in.
     var stranded: [OutboxItem] { queue.stranded }
 
-    /// What a complete chat list says: a chat it dropped strands its messages, one it names frees them.
-    /// Returns whether a message became sendable again.
-    @discardableResult
-    func follow(listed: Set<String>, dropped: Set<String>) -> Bool {
+    /// What a complete chat list says: a chat it dropped strands its messages, one that returned to it
+    /// gets them back, held.
+    func follow(returned: Set<String>, dropped: Set<String>) {
         let gone = mark(chatGone: true, sessions: dropped)
-        let back = mark(chatGone: false, sessions: listed)
+        let back = mark(chatGone: false, sessions: returned)
         if gone || back { persist() }
-        return back
+    }
+
+    /// The person sends a held message.
+    func release(id: String) {
+        refusals[id] = nil
+        queue.release(id: id)
+        persist()
     }
 
     /// Publishes only a change: a list arrives far more often than a chat leaves it. A stranded message

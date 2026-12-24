@@ -131,12 +131,11 @@ extension CompanionAPI {
     }
 
     /// After a complete list: the stored files of the chats it dropped go, and their waiting messages
-    /// stop waiting until the chat is listed again. A chat the list never held is left alone.
-    func forgetDropped(_ dropped: Set<String>, listed: Set<String>) {
+    /// stop waiting; a chat that `returned` shows its messages again, unsent. A chat the list never held is
+    /// left alone.
+    func forgetDropped(_ dropped: Set<String>, returned: Set<String>) {
         ChatCache.remove(chats: dropped)
-        if Outbox.shared.follow(listed: listed, dropped: dropped), status == .connected {
-            retryOutboxWhileConnected()
-        }
+        Outbox.shared.follow(returned: returned, dropped: dropped)
     }
 
     func flushOutbox() async {

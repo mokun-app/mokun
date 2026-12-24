@@ -109,27 +109,47 @@ final class CompanionUnlistedChatTests: XCTestCase {
         XCTAssertNil(CompanionAPI.listedSessions(fromReply: Data(#"{"result":{"sessions":[{}]}}"#.utf8), status: 200))
     }
 
-    func testAChatThatIsListedAgainMakesItsMessageSendable() async throws {
+    func testAReturningChatsMessageGoesOutOnlyWhenThePersonSendsIt() async throws {
         let scope = try OfflineTestScope()
         defer { scope.end() }
-        let outbox = Outbox()
-        outbox.activate(host: scope.host)
+        let outbox = outbox(scope)
+        defer { outbox.forget(host: scope.host) }
         outbox.enqueue(text: "later", sessionId: "s1", surface: .chat, id: "c1")
-        outbox.follow(listed: [], dropped: ["s1"])
+        let api = CompanionAPI()
+        api.sessions = [row("s1")]
+        api.applyListing([], catalog: nil)
+        api.applyListing([row("s1")], catalog: nil)
+        XCTAssertTrue(outbox.stranded.isEmpty)
+        XCTAssertEqual(outbox.items(inSession: "s1").map(\.isHeld), [true])
+        XCTAssertFalse(outbox.hasSendable(surface: .chat))
+        XCTAssertEqual(ChatCache.loadOutbox().items.map(\.isHeld), [true], "held over a relaunch")
+
+        outbox.enqueue(text: "typed since", sessionId: "s1", surface: .chat, id: "c2")
         var sent: [String] = []
         await outbox.flush(surface: .chat) { item in
             sent.append(item.id)
             return .sent
         }
-        XCTAssertTrue(sent.isEmpty)
+        XCTAssertEqual(sent, ["c2"], "a held message blocks nothing and does not go by itself")
 
-        XCTAssertTrue(outbox.follow(listed: ["s1"], dropped: []))
-        XCTAssertTrue(outbox.stranded.isEmpty)
+        outbox.release(id: "c1")
         await outbox.flush(surface: .chat) { item in
             sent.append(item.id)
             return .sent
         }
-        XCTAssertEqual(sent, ["c1"])
+        XCTAssertEqual(sent, ["c2", "c1"])
+    }
+
+    func testAChatThatIsDroppedAgainStrandsItsHeldMessage() throws {
+        let scope = try OfflineTestScope()
+        defer { scope.end() }
+        let outbox = Outbox()
+        outbox.activate(host: scope.host)
+        outbox.enqueue(text: "later", sessionId: "s1", surface: .chat, id: "c1")
+        outbox.follow(returned: [], dropped: ["s1"])
+        outbox.follow(returned: ["s1"], dropped: [])
+        outbox.follow(returned: [], dropped: ["s1"])
+        XCTAssertEqual(outbox.stranded.map(\.isHeld), [false])
     }
 
     func testAChatThatWasNeverListedKeepsItsMessageWaiting() throws {
@@ -138,7 +158,7 @@ final class CompanionUnlistedChatTests: XCTestCase {
         let outbox = Outbox()
         outbox.activate(host: scope.host)
         outbox.enqueue(text: "for a run", sessionId: "run-1", surface: .chat, id: "c1")
-        outbox.follow(listed: ["s1"], dropped: [])
+        outbox.follow(returned: ["s1"], dropped: [])
         XCTAssertTrue(outbox.stranded.isEmpty)
     }
 
@@ -167,7 +187,7 @@ final class CompanionUnlistedChatTests: XCTestCase {
         let outbox = Outbox()
         outbox.activate(host: scope.host)
         outbox.enqueue(text: "keep these words", sessionId: "s1", surface: .chat, id: "c1")
-        outbox.follow(listed: [], dropped: ["s1"])
+        outbox.follow(returned: [], dropped: ["s1"])
         let pasteboard = UIPasteboard.withUniqueName()
         defer { UIPasteboard.remove(withName: pasteboard.name) }
 

@@ -399,7 +399,9 @@ final class CompanionAPI: ObservableObject {
     /// and what the phone keeps for chats that were in the list before and are not any more.
     func applyListing(_ listed: [SessionSummary], catalog: [ChatProjectEntry]?) {
         let ids = Set(listed.map(\.id))
-        let dropped = Set((sessions + designChats).filter(\.leavesListOnlyWhenGone).map(\.id)).subtracting(ids)
+        let before = sessions + designChats
+        let dropped = Set(before.filter(\.leavesListOnlyWhenGone).map(\.id)).subtracting(ids)
+        let returned = ids.subtracting(before.map(\.id))
         projectCatalog = catalog
         designChats = listed.filter(\.isDesignProject)
         sessions = ChatProjectCatalog.reconcile(listed, catalog: catalog)
@@ -412,7 +414,7 @@ final class CompanionAPI: ObservableObject {
         // The next Mac may be selected before this client has left the old one.
         if lastHost == nil || lastHost?.id == ChatCache.activeHost {
             // Before the new list is stored: the old one is the only record of what was listed.
-            forgetDropped(dropped, listed: ids)
+            forgetDropped(dropped, returned: returned)
             ChatCache.saveSessions(sessions)
         }
         lastSyncedAt = Date()
