@@ -35,6 +35,8 @@ final class TerminalSession {
     private(set) var phase: Phase = .idle
 
     var isStarting: Bool { phase == .starting }
+    /// A shell runs or is about to.
+    var isLive: Bool { phase == .starting || phase == .running }
     var hasExited: Bool {
         if case .exited = phase { return true }
         return false
@@ -48,7 +50,8 @@ final class TerminalSession {
     static let columns = 120
     static let rows = 32
 
-    private var workspaceRoot: String?
+    /// The project folder this tab's shell belongs to.
+    private(set) var workspaceRoot: String?
     private let shell: InspectorShellTaskRunning
     private var screen: TerminalScreen?
     private var activeTaskId: String?
@@ -107,10 +110,17 @@ final class TerminalSession {
         if workspaceRoot?.isEmpty == false { startShell() } else { phase = .idle }
     }
 
-    /// Ends the current shell (if any) and opens a new one in the same screen.
-    func restart() {
+    /// Ends the current shell (if any) and opens a new one in the same screen, on the tab's own runtime.
+    /// When that runtime is gone, the new shell starts in `served`, the project the app serves now.
+    func restart(in served: String? = nil) {
         endShell()
-        if workspaceRoot?.isEmpty == false { startShell() }
+        if lane == nil, let served { workspaceRoot = served }
+        guard workspaceRoot?.isEmpty == false else { return }
+        if let lane, let shellRuntime {
+            startShell(on: (lane, shellRuntime), otherwise: served ?? workspaceRoot)
+        } else {
+            startShell()
+        }
     }
 
     func stop() {
@@ -120,25 +130,36 @@ final class TerminalSession {
 
     // MARK: - Shell lane
 
-    private func startShell() {
+    /// `own` is the runtime the tab already has; if it does not answer, the shell starts on the
+    /// current one and the tab moves to `fallbackRoot`.
+    private func startShell(
+        on own: (lane: InspectorShellTaskRunning, runtime: String)? = nil, otherwise fallbackRoot: String? = nil
+    ) {
         generation += 1
         let mine = generation
         phase = .starting
         let size = pendingSize ?? screen?.size ?? (Self.columns, Self.rows)
         // Pinned here, not after the answer: the app may point elsewhere by then.
-        let lane = shell.pinnedToCurrentRuntime()
-        let runtime = runtimeIdentity()
-        Task { await begin(generation: mine, size: size, lane: lane, runtime: runtime) }
+        let lane = own?.lane ?? shell.pinnedToCurrentRuntime()
+        let runtime = own?.runtime ?? runtimeIdentity()
+        Task { await begin(generation: mine, size: size, lane: lane, runtime: runtime, fallbackRoot: fallbackRoot) }
     }
 
     private func begin(
-        generation mine: Int, size: (cols: Int, rows: Int), lane: InspectorShellTaskRunning, runtime: String
+        generation mine: Int, size: (cols: Int, rows: Int), lane: InspectorShellTaskRunning, runtime: String,
+        fallbackRoot: String?
     ) async {
         let started: InspectorShellTaskStart
         do {
             started = try await lane.startInspectorShellTask(cols: size.cols, rows: size.rows)
         } catch {
-            if mine == generation { finish(note: String(localized: "could not start the shell: \(error.localizedDescription)")) }
+            guard mine == generation else { return }
+            if let fallbackRoot {
+                workspaceRoot = fallbackRoot
+                startShell()
+            } else {
+                finish(note: String(localized: "could not start the shell: \(error.localizedDescription)"))
+            }
             return
         }
         guard mine == generation else {

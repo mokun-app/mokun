@@ -1,7 +1,8 @@
 // Chat/BottomTerminalPanel.swift
 // Sliding terminal drawer at the bottom of ChatView — tabbed, themed, resizable.
-// Each tab is a real terminal (SwiftTerm) on the user's login shell; the tab
-// store lives in ChatView, so closing the drawer leaves the shells running.
+// Each tab is a real terminal (SwiftTerm) on the user's login shell in one
+// project; the tab store lives in MokunAppState, so closing the drawer or
+// switching project or mode leaves the shells running until a tab is closed.
 // ChatView sets it as an inset shell card (`.shellFloatingCard(.inset)`), like
 // the editor card; the header uses the shared toolbar chrome.
 
@@ -12,17 +13,23 @@ import SwiftUI
 @MainActor
 struct TerminalTab: Identifiable {
     let id: UUID
-    var label: String
+    let index: Int
     let session: TerminalSession
     let screen: SwiftTermScreen
 
-    init(index: Int, workspaceRoot: String?) {
+    init(index: Int, workspaceRoot: String, session: TerminalSession) {
         id = UUID()
-        label = "shell \(index)"
-        session = TerminalSession()
+        self.index = index
+        self.session = session
         screen = SwiftTermScreen()
         session.attach(screen: screen)
         session.configure(workspaceRoot: workspaceRoot)
+    }
+
+    /// The project folder's name and the tab's number, which tells two tabs of one folder apart.
+    var label: String {
+        let folder = URL(fileURLWithPath: session.workspaceRoot ?? "").lastPathComponent
+        return "\(folder) \(index)"
     }
 }
 
@@ -34,16 +41,42 @@ final class TerminalTabStore {
     var tabs: [TerminalTab] = []
     var activeTabId: UUID? = nil
     private var nextIndex = 1
+    @ObservationIgnored private let makeSession: @MainActor () -> TerminalSession
+
+    init(makeSession: (@MainActor () -> TerminalSession)? = nil) {
+        self.makeSession = makeSession ?? { TerminalSession() }
+    }
 
     var activeTab: TerminalTab? { tabs.first { $0.id == activeTabId } }
 
-    func ensureTab(workspaceRoot: String?) {
-        guard tabs.isEmpty else { return }
-        addTab(workspaceRoot: workspaceRoot)
+    /// Folders with a tab whose shell has not ended.
+    var liveRoots: Set<String> {
+        Set(tabs.filter { $0.session.isLive }.compactMap { $0.session.workspaceRoot })
     }
 
-    func addTab(workspaceRoot: String?) {
-        let tab = TerminalTab(index: nextIndex, workspaceRoot: workspaceRoot)
+    /// The folder a shell opened now would start in: nil while the runtime, the client's
+    /// connection and the surface do not agree on one code project.
+    static func servedProject(
+        state: RuntimeManager.RuntimeState, mode: MokunSurfaceMode, folder: URL?, runtimePort: Int?, clientURL: String
+    ) -> String? {
+        guard state == .running, mode == .code, let folder, let runtimePort,
+              URL(string: clientURL)?.port == runtimePort
+        else { return nil }
+        return folder.standardizedFileURL.path
+    }
+
+    /// Brings a tab of `project` to the front, opening one when there is none; other projects' tabs stay.
+    func show(project: String?) {
+        guard let project, activeTab?.session.workspaceRoot != project else { return }
+        if let tab = tabs.last(where: { $0.session.workspaceRoot == project }) {
+            activeTabId = tab.id
+        } else {
+            addTab(workspaceRoot: project)
+        }
+    }
+
+    func addTab(workspaceRoot: String) {
+        let tab = TerminalTab(index: nextIndex, workspaceRoot: workspaceRoot, session: makeSession())
         nextIndex += 1
         tabs.append(tab)
         activeTabId = tab.id
@@ -54,12 +87,6 @@ final class TerminalTabStore {
         tabs.removeAll { $0.id == id }
         if activeTabId == id { activeTabId = tabs.last?.id }
     }
-
-    func updateWorkspace(_ root: String?) {
-        for tab in tabs { tab.session.configure(workspaceRoot: root) }
-    }
-
-    func stopAll() { tabs.forEach { $0.session.stop() } }
 }
 
 // MARK: - Bottom Terminal Panel
@@ -67,7 +94,8 @@ final class TerminalTabStore {
 struct BottomTerminalPanel: View {
     @Bindable var store: TerminalTabStore
     @Binding var isVisible: Bool
-    var workspaceRoot: String?
+    /// `TerminalTabStore.servedProject` now.
+    var project: String?
     var maximumHeight: CGFloat = 600
 
     @AppStorage(MokunDefaultsKey.terminalPanelHeight) private var storedHeight: Double = MokunDefaultsKey.Default.terminalPanelHeight
@@ -84,7 +112,7 @@ struct BottomTerminalPanel: View {
             divider
 
             if let tab = store.activeTab {
-                TerminalBodyView(session: tab.session, screen: tab.screen)
+                TerminalBodyView(session: tab.session, screen: tab.screen, project: project)
                     .id(tab.id)
             } else {
                 Spacer()
@@ -92,11 +120,10 @@ struct BottomTerminalPanel: View {
         }
         .frame(height: panelHeight)
         .onAppear {
-            store.ensureTab(workspaceRoot: workspaceRoot)
-            store.updateWorkspace(workspaceRoot)
+            store.show(project: project)
             store.activeTab?.session.focus()
         }
-        .onChange(of: workspaceRoot) { _, root in store.updateWorkspace(root) }
+        .onChange(of: project) { _, next in store.show(project: next) }
         .onChange(of: store.activeTabId) { _, _ in store.activeTab?.session.focus() }
     }
 
@@ -156,8 +183,9 @@ struct BottomTerminalPanel: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             MokunToolbarButton(systemImage: "plus", help: "New terminal tab") {
-                store.addTab(workspaceRoot: workspaceRoot)
+                if let project { store.addTab(workspaceRoot: project) }
             }
+            .disabled(project == nil)
 
             MokunToolbarSeparator()
 
@@ -194,7 +222,10 @@ private struct TabPill: View {
     }
 
     var body: some View {
-        MokunTabPill(title: tab.label, isActive: isActive, monospaced: true, onSelect: onSelect, onClose: onClose) {
+        MokunTabPill(
+            title: tab.label, isActive: isActive, monospaced: true, help: session.workspaceRoot,
+            onSelect: onSelect, onClose: onClose
+        ) {
             if session.isStarting {
                 MokunSpinner(size: .mini, tint: MokunTheme.accent)
             } else {
@@ -214,6 +245,7 @@ private struct TabPill: View {
 private struct TerminalBodyView: View {
     @Bindable var session: TerminalSession
     let screen: SwiftTermScreen
+    let project: String?
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
@@ -224,7 +256,7 @@ private struct TerminalBodyView: View {
                 .accessibilityLabel("Terminal")
 
             if session.hasExited {
-                Button { session.restart() } label: {
+                Button { session.restart(in: project) } label: {
                     Text("New shell")
                 }
                 .buttonStyle(MokunSecondaryButtonStyle())

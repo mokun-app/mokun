@@ -31,7 +31,8 @@ struct CodeWorkspaceActions {
             activeRoot: activeRoot,
             pooledRoots: runtimeManager.pooledCodeRoots,
             activeIsWorking: activeIsWorking,
-            busyRoots: model.busyRoots
+            busyRoots: model.busyRoots,
+            terminalRoots: runtimeManager.terminalRoots()
         )
     }
 

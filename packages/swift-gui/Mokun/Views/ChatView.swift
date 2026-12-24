@@ -29,15 +29,12 @@ struct ChatView: View {
     let bottomPauseThreshold: CGFloat = 24
     let bottomResumeThreshold: CGFloat = ChatRenderState.followTailThreshold
 
-    @State var terminalTabStore = TerminalTabStore()
     @State var composerCommands = ComposerCommandRelay()
     /// Held here, not in the composer: the bars that replace it must not cost a draft.
     @State var composerDraft = ComposerDraftState()
     /// The spoken conversation of the displayed chat; the composer's Speak button starts it.
     @State var talk = TalkModeController()
     @State var voice = VoiceService.shared
-    /// Bumped when the shells ended, so the open panel mounts anew with a fresh tab.
-    @State var terminalGeneration = 0
     @AppStorage(MokunDefaultsKey.bottomTerminalVisible) var isTerminalVisible = MokunDefaultsKey.Default.bottomTerminalVisible
     @Environment(\.shellChatColumnWidth) var shellChatColumnWidth
     /// A design project's chat shows the design context start instead of the empty stage.
@@ -389,11 +386,7 @@ struct ChatView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in talk.stop() }
         .environment(\.chatEscapeClaimed, timeline.findPresented)
-        .onChange(of: runtimeManager.port) { _, _ in endTerminalShells() }
-        .onDisappear {
-            talk.stop()
-            endTerminalShells()
-        }
+        .onDisappear { talk.stop() }
         .onAppear {
             NotificationCenter.default.post(name: .mokunFocusChatComposer, object: nil)
         }
@@ -479,16 +472,21 @@ struct ChatView: View {
                 if isTerminalVisible && appState.surfaceMode.capabilities.showsTerminal {
                     // Back shell card, inset like the editor card beside it.
                     BottomTerminalPanel(
-                        store: terminalTabStore,
+                        store: appState.terminalTabs,
                         isVisible: $isTerminalVisible,
-                        workspaceRoot: apiService.scope?.workspaceRoot,
+                        project: TerminalTabStore.servedProject(
+                            state: runtimeManager.state,
+                            mode: runtimeManager.surfaceMode,
+                            folder: runtimeManager.currentWorkspace,
+                            runtimePort: runtimeManager.port,
+                            clientURL: apiService.baseURL
+                        ),
                         maximumHeight: max(
                             0,
                             MainShellLayout.terminalMaximumHeight(availableHeight: availableHeight)
                                 - terminalCardVerticalInset
                         )
                     )
-                    .id(terminalGeneration)
                     .shellFloatingCard(.inset)
                     .padding(.horizontal, ShellCardMetrics.inset)
                     .padding(.bottom, ShellCardMetrics.inset + ShellCardMetrics.backDepthInset)
@@ -533,17 +531,6 @@ struct ChatView: View {
                 }
                 .animation(MokunMotion.standard, value: timeline.findPresented)
             }
-    }
-
-    /// Each shell is reached through the runtime that started it. When the port
-    /// changes (switch, stop, crash) or the chat leaves the screen, its shells are
-    /// ended and their tabs closed; the panel then opens a fresh tab on whatever
-    /// runtime comes next.
-    func endTerminalShells() {
-        terminalTabStore.stopAll()
-        terminalTabStore.tabs.removeAll()
-        terminalTabStore.activeTabId = nil
-        if runtimeManager.port != nil { terminalGeneration += 1 }
     }
 
     /// Outer inset of the floating terminal card, kept out of its height cap.

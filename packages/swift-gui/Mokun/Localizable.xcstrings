@@ -18451,6 +18451,40 @@
         }
       }
     },
+    "A terminal is still running here. Close its tab to put the project to sleep." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier läuft noch ein Terminal. Schließe seinen Tab, um das Projekt schlafen zu legen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí sigue funcionando un terminal. Cierra su pestaña para poner el proyecto en reposo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un terminal est encore en cours d’exécution ici. Fermez son onglet pour mettre le projet en veille."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここではターミナルがまだ実行中です。タブを閉じるとプロジェクトをスリープできます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此处仍有终端在运行。关闭它的标签页后才能让项目休眠。"
+          }
+        }
+      }
+    },
     "A tool the app does not have was left out: %@" : {
       "localizations" : {
         "de" : {
@@ -165474,37 +165508,248 @@
         }
       }
     },
-    "Mokun removes %@ it brought in. Your own chats stay." : {
+    "Folders from the backup" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ordner aus dem Backup" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Carpetas de la copia de seguridad" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Dossiers de la sauvegarde" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "バックアップのフォルダ" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "备份中的文件夹" } }
+      }
+    },
+    "Off until you allow them on this Mac." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Aus, bis du sie auf diesem Mac erlaubst." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Desactivadas hasta que las permitas en este Mac." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Désactivés jusqu’à ce que vous les autorisiez sur ce Mac." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "この Mac で許可するまでオフです。" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在这台 Mac 上允许之前保持关闭。" } }
+      }
+    },
+    "Don't allow" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Nicht erlauben" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No permitir" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ne pas autoriser" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "許可しない" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "不允许" } }
+      }
+    },
+    "Remembered folders" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Gemerkte Ordner" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Carpetas recordadas" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Dossiers mémorisés" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "覚えたフォルダ" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "记住的文件夹" } }
+      }
+    },
+    "Kept because you continued them: %@" : {
+      "comment" : "After undoing an import; the argument lists chat titles",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Behalten, weil du sie fortgesetzt hast: %@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Se conservan porque los continuaste: %@" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Conservés, car vous les avez poursuivis\u00a0: %@" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "続きを書いたため残したチャット：%@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "因为你继续过而保留：%@" } }
+      }
+    },
+    "These projects stay: %@" : {
+      "comment" : "After undoing an import; the argument lists project names",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Diese Projekte bleiben: %@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Estos proyectos se conservan: %@" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ces projets sont conservés\u00a0: %@" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "残るプロジェクト：%@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "这些项目会保留：%@" } }
+      }
+    },
+    "Kept from sub-agents" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Von Sub-Agents behalten" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Conservado de los subagentes" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Conservé des sous-agents" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "サブエージェントから残ったもの" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "子智能体留下的内容" } }
+      }
+    },
+    "A sub-agent works in its own copy of the project. These copies stay because not everything in them reached your project." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ein Sub-Agent arbeitet in einer eigenen Kopie des Projekts. Diese Kopien bleiben, weil nicht alles daraus in deinem Projekt angekommen ist." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Un subagente trabaja en su propia copia del proyecto. Estas copias se conservan porque no todo su contenido llegó a tu proyecto." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Un sous-agent travaille dans sa propre copie du projet. Ces copies sont conservées, car tout leur contenu n’est pas arrivé dans votre projet." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "サブエージェントはプロジェクトの専用コピーで作業します。これらのコピーは、すべての内容がプロジェクトに反映されなかったため残っています。" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "子智能体在自己的项目副本中工作。这些副本之所以保留，是因为其中并非所有内容都进入了你的项目。" } }
+      }
+    },
+    "At least %@" : {
+      "comment" : "Size of a folder that was too large to measure completely",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Mindestens %@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Al menos %@" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Au moins %@" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ 以上" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "至少 %@" } }
+      }
+    },
+    "Left over from an earlier run" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Von einem früheren Durchlauf übrig" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Quedó de una ejecución anterior" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Reste d’une exécution précédente" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "以前の実行の残り" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "之前某次运行遗留" } }
+      }
+    },
+    "%@ was also changed in your project" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "%@ wurde auch in deinem Projekt geändert" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "%@ también cambió en tu proyecto" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "%@ a aussi été modifié dans votre projet" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ はプロジェクト側でも変更されました" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@ 在你的项目中也有改动" } }
+      }
+    },
+    "Your project has its own version of %@" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Dein Projekt hat eine eigene Version von %@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Tu proyecto tiene su propia versión de %@" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Votre projet a sa propre version de %@" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "プロジェクトには独自の %@ があります" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "你的项目中已有自己的 %@" } }
+      }
+    },
+    "The folder %@ was too large to copy over" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Der Ordner %@ war zu groß zum Übernehmen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "La carpeta %@ era demasiado grande para copiarla" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le dossier %@ était trop volumineux pour être copié" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "フォルダ %@ は大きすぎてコピーできませんでした" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文件夹 %@ 太大，未能复制过去" } }
+      }
+    },
+    "%@ could not be saved for undo, so it was not copied over" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "%@ konnte nicht zum Rückgängigmachen gesichert werden und wurde nicht übernommen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "%@ no se pudo guardar para deshacer, así que no se copió" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "%@ n’a pas pu être enregistré pour annulation et n’a donc pas été copié" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ は取り消し用に保存できなかったため、コピーされませんでした" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@ 无法保存撤销副本，因此未复制过去" } }
+      }
+    },
+    "%@ is a link that leads outside the project" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "%@ ist ein Link, der aus dem Projekt hinausführt" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "%@ es un enlace que apunta fuera del proyecto" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "%@ est un lien qui mène hors du projet" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ はプロジェクトの外を指すリンクです" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@ 是指向项目之外的链接" } }
+      }
+    },
+    "%@ is not a regular file" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "%@ ist keine normale Datei" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "%@ no es un archivo normal" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "%@ n’est pas un fichier ordinaire" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ は通常のファイルではありません" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@ 不是普通文件" } }
+      }
+    },
+    "%@ could not be copied over" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "%@ konnte nicht übernommen werden" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se pudo copiar %@" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Impossible de copier %@" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ をコピーできませんでした" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法复制 %@" } }
+      }
+    },
+    "The copy could not be compared with your project" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Die Kopie konnte nicht mit deinem Projekt verglichen werden" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "La copia no se pudo comparar con tu proyecto" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "La copie n’a pas pu être comparée à votre projet" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "コピーをプロジェクトと比較できませんでした" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法将该副本与你的项目进行比较" } }
+      }
+    },
+    "%@ never reached your project" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "%@ ist nie in deinem Projekt angekommen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "%@ nunca llegó a tu proyecto" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "%@ n’est jamais arrivé dans votre projet" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ はプロジェクトに反映されていません" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@ 从未进入你的项目" } }
+      }
+    },
+    "The sub-agent is still working, so its copy stays." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Der Sub-Agent arbeitet noch, deshalb bleibt seine Kopie." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "El subagente sigue trabajando, así que su copia se conserva." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le sous-agent travaille encore, sa copie est donc conservée." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "サブエージェントがまだ作業中のため、コピーは残ります。" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "子智能体仍在工作，因此保留其副本。" } }
+      }
+    },
+    "Discard this copy?" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Diese Kopie verwerfen?" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "¿Descartar esta copia?" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Abandonner cette copie\u00a0?" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "このコピーを破棄しますか？" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "要放弃这个副本吗？" } }
+      }
+    },
+    "Its folder and the changes in it are deleted. Your project stays as it is." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ihr Ordner und die Änderungen darin werden gelöscht. Dein Projekt bleibt, wie es ist." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Se eliminan su carpeta y los cambios que contiene. Tu proyecto queda como está." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Son dossier et les modifications qu’il contient sont supprimés. Votre projet reste tel quel." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "そのフォルダと中の変更は削除されます。プロジェクトはそのままです。" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "其文件夹及其中的更改将被删除。你的项目保持原样。" } }
+      }
+    },
+    "%lld copies of the project" : {
+      "localizations" : {
+        "en" : { "variations" : { "plural" : { "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld copy of the project" } }, "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld copies of the project" } } } } },
+        "de" : { "variations" : { "plural" : { "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld Kopie des Projekts" } }, "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld Kopien des Projekts" } } } } },
+        "es" : { "variations" : { "plural" : { "many" : { "stringUnit" : { "state" : "translated", "value" : "%lld de copias del proyecto" } }, "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld copia del proyecto" } }, "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld copias del proyecto" } } } } },
+        "fr" : { "variations" : { "plural" : { "many" : { "stringUnit" : { "state" : "translated", "value" : "%lld copies du projet" } }, "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld copie du projet" } }, "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld copies du projet" } } } } },
+        "ja" : { "variations" : { "plural" : { "other" : { "stringUnit" : { "state" : "translated", "value" : "プロジェクトのコピー %lld 件" } } } } },
+        "zh-Hans" : { "variations" : { "plural" : { "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld 个项目副本" } } } } }
+      }
+    },
+    "Mokun removes %@ it brought in. Your own chats and imported chats you have continued stay." : {
       "comment" : "Import undo confirmation; the argument is a list of counts such as 5 memories and 3 projects",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun entfernt die importierten Daten (%@). Deine eigenen Chats bleiben erhalten."
+            "value" : "Mokun entfernt die importierten Daten (%@). Deine eigenen Chats und importierte Chats, die du fortgesetzt hast, bleiben erhalten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun elimina lo que trajo: %@. Tus propios chats se conservan."
+            "value" : "Mokun elimina lo que trajo: %@. Se conservan tus propios chats y los chats importados que hayas continuado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun supprime ce qu’il a repris : %@. Vos propres chats sont conservés."
+            "value" : "Mokun supprime ce qu’il a repris : %@. Vos propres chats et les chats importés que vous avez poursuivis sont conservés."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun は読み込んだ内容（%@）を削除します。自分のチャットはそのまま残ります。"
+            "value" : "Mokun は読み込んだ内容（%@）を削除します。自分のチャットと、続きを書いた読み込みチャットは残ります。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun 会删除它带来的内容：%@。你自己的聊天会保留。"
+            "value" : "Mokun 会删除它带来的内容：%@。你自己的聊天和你继续过的导入聊天会保留。"
           }
         }
       }

@@ -18,7 +18,7 @@ private final class FakeScreen: TerminalScreen {
 }
 
 @MainActor
-private final class FakeShell: InspectorShellTaskRunning {
+final class FakeShell: InspectorShellTaskRunning {
     var startResult = InspectorShellTaskStart(success: true, taskId: "t1", error: nil)
     var startThrows = false
     /// Delays the answer to `startInspectorShellTask` until `releaseStart()`.
@@ -348,12 +348,57 @@ final class TerminalSessionTests: XCTestCase {
         XCTAssertEqual(session.phase, .running, "its runtime is still there")
         XCTAssertTrue(second.readOffsets.isEmpty)
 
-        session.restart()
-        await waitUntil { first.kills == ["t1"] && second.starts.count == 1 }
+        first.startResult = InspectorShellTaskStart(success: true, taskId: "t3", error: nil)
+        session.restart(in: "/tmp/project-b")
+        await waitUntil { first.kills == ["t1"] && first.starts.count == 2 && session.phase == .running }
+        XCTAssertTrue(second.starts.isEmpty, "a new shell of this tab opens on the tab's runtime")
+        XCTAssertEqual(session.workspaceRoot, "/tmp/project-a")
 
+        first.startThrows = true
+        session.restart(in: "/tmp/project-b")
+        await waitUntil { first.kills == ["t1", "t3"] && second.starts.count == 1 && session.phase == .running }
+        XCTAssertEqual(session.workspaceRoot, "/tmp/project-b", "its runtime is gone: the tab moves")
         XCTAssertTrue(second.kills.isEmpty, "the new runtime does not know the old task")
         session.stop()
         await waitUntil { second.kills == ["t2"] }
+    }
+
+    func testTabsStayWhenAnotherProjectIsShown() async {
+        let shell = FakeShell()
+        let store = TerminalTabStore(makeSession: { TerminalSession(shell: shell, runtimeIdentity: { "r" }) })
+
+        store.show(project: "/tmp/garden")
+        await waitUntil { shell.starts.count == 1 }
+        let first = store.activeTabId
+        store.show(project: nil)
+        store.show(project: "/tmp/bakery")
+        await waitUntil { shell.starts.count == 2 }
+
+        XCTAssertEqual(store.tabs.map(\.label), ["garden 1", "bakery 2"])
+        store.show(project: "/tmp/garden")
+        XCTAssertEqual(store.activeTabId, first)
+        XCTAssertEqual(store.tabs.count, 2)
+        XCTAssertTrue(shell.kills.isEmpty)
+
+        for tab in store.tabs { store.closeTab(tab.id) }
+        await waitUntil { shell.kills.count == 2 }
+        XCTAssertTrue(store.tabs.isEmpty)
+    }
+
+    func testAProjectIsServedOnlyWhenRuntimeClientAndSurfaceAgree() {
+        let folder = URL(fileURLWithPath: "/tmp/garden")
+        func served(
+            _ state: RuntimeManager.RuntimeState = .running, _ mode: MokunSurfaceMode = .code,
+            port: Int? = 1111, client: String = "http://127.0.0.1:1111"
+        ) -> String? {
+            TerminalTabStore.servedProject(state: state, mode: mode, folder: folder, runtimePort: port, clientURL: client)
+        }
+
+        XCTAssertEqual(served(), "/tmp/garden")
+        XCTAssertNil(served(.relaunching))
+        XCTAssertNil(served(.running, .chat))
+        XCTAssertNil(served(client: "http://127.0.0.1:2222"), "the client has not moved yet")
+        XCTAssertNil(served(port: nil, client: ""))
     }
 
     func testTheShellLaneKeepsTheAddressItWasPinnedTo() throws {

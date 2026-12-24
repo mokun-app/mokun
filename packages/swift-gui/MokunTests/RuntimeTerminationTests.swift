@@ -287,6 +287,78 @@ final class RuntimePoolSizingTests: XCTestCase {
 }
 
 @MainActor
+final class RuntimePoolTerminalHoldTests: XCTestCase {
+    private let garden = "/tmp/mokun-terminal-hold-garden"
+    private var gardenURL: URL { URL(fileURLWithPath: garden) }
+    private var gardenKey: String { RuntimeManager.poolKey(workspace: gardenURL, mode: .code) }
+
+    /// A manager holding one pooled code runtime (never launched), wired to a tab store as the app wires it.
+    private func pooledManager(_ shell: FakeShell) -> (RuntimeManager, TerminalTabStore) {
+        let store = TerminalTabStore(makeSession: { TerminalSession(shell: shell, runtimeIdentity: { "r" }) })
+        let manager = RuntimeManager()
+        manager.terminalRoots = { store.liveRoots }
+        manager.pool[gardenKey] = RuntimeManager.PooledRuntime(
+            key: gardenKey, workspace: gardenURL, mode: .code, process: Process(), port: 1111, token: "test-token"
+        )
+        return (manager, store)
+    }
+
+    private func victims(_ manager: RuntimeManager) -> [String] {
+        RuntimeManager.evictionVictims(
+            entries: [(gardenKey, .code, Date(timeIntervalSince1970: 0))],
+            activeKey: nil, keeping: 0, mayEvictChat: false, protectedKeys: manager.protectedRuntimeKeys
+        )
+    }
+
+    private func sleepVerdict(_ store: TerminalTabStore) -> CodeSleepVerdict {
+        CodeSleepVerdict.make(
+            root: garden, activeRoot: nil, pooledRoots: [garden], activeIsWorking: false, busyRoots: [],
+            terminalRoots: store.liveRoots
+        )
+    }
+
+    func testALiveTabHoldsItsRuntimeAgainstEvictionAndSleep() async {
+        let shell = FakeShell()
+        let (manager, store) = pooledManager(shell)
+        store.addTab(workspaceRoot: garden)
+        await waitUntil { store.activeTab?.session.phase == .running }
+
+        XCTAssertEqual(victims(manager), [])
+        XCTAssertEqual(sleepVerdict(store), .terminalRunning)
+        XCTAssertNotNil(sleepVerdict(store).disabledReason)
+        manager.sleepRuntime(workspace: gardenURL)
+        XCTAssertNotNil(manager.pool[gardenKey])
+    }
+
+    func testAnEndedTabHoldsNothing() async {
+        let shell = FakeShell()
+        shell.reads = [FakeShell.exited("", code: 0)]
+        let (manager, store) = pooledManager(shell)
+        store.addTab(workspaceRoot: garden)
+        await waitUntil { store.activeTab?.session.hasExited == true }
+
+        XCTAssertEqual(victims(manager), [gardenKey])
+        XCTAssertEqual(sleepVerdict(store), .allowed)
+        manager.sleepRuntime(workspace: gardenURL)
+        XCTAssertNil(manager.pool[gardenKey])
+    }
+
+    func testClosingTheLastTabOfAProjectReleasesItsRuntime() async {
+        let shell = FakeShell()
+        let (manager, store) = pooledManager(shell)
+        store.addTab(workspaceRoot: garden)
+        store.addTab(workspaceRoot: garden)
+        await waitUntil { shell.starts.count == 2 }
+
+        store.closeTab(store.tabs[0].id)
+        XCTAssertEqual(victims(manager), [], "the second tab still runs there")
+        store.closeTab(store.tabs[0].id)
+        XCTAssertEqual(victims(manager), [gardenKey])
+        XCTAssertEqual(sleepVerdict(store), .allowed)
+    }
+}
+
+@MainActor
 final class RuntimeLaunchStateTests: XCTestCase {
     func testLatestNodeVersionComparesNumerically() {
         XCTAssertEqual(

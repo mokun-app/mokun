@@ -67,6 +67,8 @@ final class MokunAppState {
     /// A code chat of a sleeping workspace is open read-only while that workspace's runtime starts; its name.
     var startingWorkspaceName: String?
     var inputText: String = ""
+    /// The terminal drawer's tabs, held here so their shells outlive any view that shows them.
+    @ObservationIgnored let terminalTabs = TerminalTabStore()
     /// First-run onboarding replaces the start screen while true.
     var isOnboardingPresented = OnboardingPresentation.shouldPresentAtLaunch()
     /// A starter prompt for the next composer to appear (onboarding "Try one").

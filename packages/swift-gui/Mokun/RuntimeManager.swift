@@ -129,6 +129,9 @@ final class RuntimeManager {
     /// Pool keys of code runtimes kept up for agents with schedule or folder triggers in
     /// their workspace. The one eviction condition: a kept runtime is never a victim.
     private(set) var keptWorkspaceKeys: Set<String> = []
+    /// Folders of the terminal tabs whose shell has not ended, asked each time: their code runtimes
+    /// are neither evicted nor put to sleep. The app sets it.
+    @ObservationIgnored var terminalRoots: @MainActor () -> Set<String> = { [] }
     /// Pool keys of runtimes a phone woke, each kept until its time is up; every wake
     /// extends it. The phone is using that runtime, so the pool does not evict it for a window.
     private var phoneKeptUntil: [String: Date] = [:]
@@ -308,9 +311,16 @@ final class RuntimeManager {
         _ = await spawnPooled(workspace: workspace, mode: mode, key: key, userInitiated: false)
     }
 
-    /// Runtimes the pool never picks as an eviction victim: kept for agents, or in use by a phone.
-    private var protectedRuntimeKeys: Set<String> {
-        keptWorkspaceKeys.union(phoneKeptUntil.filter { $0.value > Date() }.keys)
+    /// Runtimes the pool never picks as an eviction victim: kept for agents, in use by a phone, or
+    /// running a terminal tab's shell.
+    var protectedRuntimeKeys: Set<String> {
+        keptWorkspaceKeys
+            .union(phoneKeptUntil.filter { $0.value > Date() }.keys)
+            .union(terminalRuntimeKeys)
+    }
+
+    private var terminalRuntimeKeys: Set<String> {
+        Set(terminalRoots().map { Self.poolKey(workspace: URL(fileURLWithPath: $0), mode: .code) })
     }
 
     /// Deduplicated spawn: joins an in-flight spawn for the same key, inserts
@@ -385,10 +395,12 @@ final class RuntimeManager {
         return (pooled.port, pooled.token)
     }
 
-    /// Puts the code runtime of `workspace` to sleep. The open workspace's runtime goes through `stop()`; the
-    /// caller has checked that no chat there is working (`CodeSleepVerdict`).
+    /// Puts the code runtime of `workspace` to sleep, unless a terminal tab's shell runs on it. The open
+    /// workspace's runtime goes through `stop()`; the caller has checked that no chat there is working
+    /// (`CodeSleepVerdict`).
     func sleepRuntime(workspace: URL) {
         let key = Self.poolKey(workspace: workspace, mode: .code)
+        guard !terminalRuntimeKeys.contains(key) else { return }
         if activeKey == key { return stop() }
         guard let pooled = pool[key] else { return }
         kill(pooled)

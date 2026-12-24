@@ -19,33 +19,38 @@ enum CodeChatRoute: Equatable {
     }
 }
 
-/// Whether "Put to sleep" is offered for a workspace; a working chat is never the price of a slot.
+/// Whether "Put to sleep" is offered for a workspace; a working chat or a running terminal is never the price of a slot.
 enum CodeSleepVerdict: Equatable {
     case allowed
     case working
+    case terminalRunning
     case alreadyAsleep
 
     var disabledReason: String? {
         switch self {
         case .allowed: return nil
         case .working: return String(localized: "A chat here is working. Put it to sleep when it is done.")
+        case .terminalRunning:
+            return String(localized: "A terminal is still running here. Close its tab to put the project to sleep.")
         case .alreadyAsleep: return String(localized: "Already asleep")
         }
     }
 
     /// `activeIsWorking` comes from the attached runtime's `sessionActivity`; `busyRoots` from the probe of the
-    /// other pooled runtimes.
+    /// other pooled runtimes; `terminalRoots` from the terminal tabs whose shell has not ended.
     static func make(
         root: String,
         activeRoot: String?,
         pooledRoots: Set<String>,
         activeIsWorking: Bool,
-        busyRoots: Set<String>
+        busyRoots: Set<String>,
+        terminalRoots: Set<String> = []
     ) -> CodeSleepVerdict {
         let root = SessionListCatalog.standardizedRoot(root)
         guard pooledRoots.contains(root) else { return .alreadyAsleep }
         let isActive = root == activeRoot.map(SessionListCatalog.standardizedRoot)
-        return (isActive ? activeIsWorking : busyRoots.contains(root)) ? .working : .allowed
+        if isActive ? activeIsWorking : busyRoots.contains(root) { return .working }
+        return terminalRoots.map(SessionListCatalog.standardizedRoot).contains(root) ? .terminalRunning : .allowed
     }
 }
 
