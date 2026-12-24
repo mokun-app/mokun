@@ -328,6 +328,48 @@ describe("sub-agent worktree", () => {
     await removeSubAgentWorktree(wt);
   });
 
+  const buildOutput = (folder: string) => {
+    mkdirSync(path.join(folder, "build"), { recursive: true });
+    for (let i = 0; i < 300; i += 1) {
+      writeFileSync(path.join(folder, "build", `f${i}.js`), `chunk ${i}\n`);
+    }
+  };
+
+  it("holds nothing to merge in a large ignored folder the parent already has", async () => {
+    const root = repo();
+    buildOutput(root);
+    writeFileSync(path.join(root, "build", "extra.js"), "only the parent\n");
+    const wt = await worktreeOf(root);
+    buildOutput(wt.root);
+
+    const merge = await mergeSubAgentWorktree(wt, {});
+
+    expect(merge).toEqual({ applied: [], conflicts: [], skipped: [] });
+    expect(formatSubAgentMerge(merge)).toBe("");
+    await removeSubAgentWorktree(wt);
+  });
+
+  it("names the file of a large ignored folder that differs from the parent's", async () => {
+    const root = repo();
+    buildOutput(root);
+    const wt = await worktreeOf(root);
+    buildOutput(wt.root);
+    // Same size, other bytes.
+    writeFileSync(path.join(wt.root, "build", "f7.js"), "CHUNK 7\n");
+
+    const merge = await mergeSubAgentWorktree(wt, {});
+
+    expect(merge.conflicts.map((c) => [c.path, c.reason, c.detail])).toEqual([
+      ["build/", "ignored-bulk", "build/f7.js differs from your copy"]
+    ]);
+    expect(read(root, "build/f7.js")).toBe("chunk 7\n");
+    const report = formatSubAgentMerge(merge);
+    expect(report).toContain("worktree is kept");
+    expect(report).toContain("build/f7.js differs");
+    expect(report).not.toContain("merge them yourself");
+    await removeSubAgentWorktree(wt);
+  });
+
   it("reports bulk ignored output as not applied instead of merging or dropping it", async () => {
     const root = repo();
     const wt = await worktreeOf(root);
@@ -336,7 +378,7 @@ describe("sub-agent worktree", () => {
     const merge = await mergeSubAgentWorktree(wt, {});
     expect(existsSync(path.join(root, "build"))).toBe(false);
     expect(merge.conflicts.map((c) => [c.path, c.reason])).toEqual([["build/", "ignored-bulk"]]);
-    expect(formatSubAgentMerge(merge)).toContain("build/");
+    expect(formatSubAgentMerge(merge)).toContain("is not in your workspace");
     await removeSubAgentWorktree(wt);
   });
 

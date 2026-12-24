@@ -31,11 +31,13 @@ import { startLearnedDeadline } from "../../utils/learned-deadline.js";
 import { isGitRepository } from "../session-worktree.js";
 import { isLinkedDependency, linkDependencyDirs } from "./sub-agent-dependency-links.js";
 import {
+  compareBudget,
   entryRoots,
   linkTargetRefusal,
   MergeRefusal,
   readEntry,
   sameEntry,
+  unmergedInFolder,
   writeEntry,
   type EntryRoots,
   type WorktreeEntry
@@ -84,7 +86,7 @@ export type SubAgentMergeConflictReason =
   | "parent-changed"
   /** A git-ignored file the parent already has its own version of. */
   | "ignored-exists"
-  /** A git-ignored folder with more files than are merged one by one. */
+  /** A git-ignored folder, too large to merge file by file, holding what the parent does not. */
   | "ignored-bulk"
   /** No undo snapshot could be taken. */
   | "checkpoint"
@@ -430,9 +432,17 @@ export async function mergeSubAgentWorktree(
   const mine = entryRoots(worktree.root);
   const skipCache = (relative: string, files: number) =>
     result.skipped.push({ path: relative, reason: "cache-tagged", files });
+  const budget = compareBudget();
   for (const folder of changed.bulk) {
-    if (await isTaggedCache(mine, folder.path)) skipCache(folder.path, folder.files);
-    else conflict(folder.path, "ignored-bulk", `${folder.files} files`);
+    try {
+      if (await isTaggedCache(mine, folder.path)) skipCache(folder.path, folder.files);
+      else {
+        const reason = await unmergedInFolder(mine, parent, folder.path, budget);
+        if (reason) conflict(folder.path, "ignored-bulk", reason);
+      }
+    } catch (error) {
+      conflict(folder.path, "error", unknownErrorMessage(error));
+    }
   }
   const mergeOne = async (relative: string, ignored: boolean): Promise<void> => {
     const ours = await readEntry(mine, relative);
@@ -529,7 +539,7 @@ async function sweepOnce(repoRoot: string): Promise<void> {
 const CONFLICT_COPY: Record<SubAgentMergeConflictReason, string> = {
   "parent-changed": "you changed this file while it worked",
   "ignored-exists": "your workspace has its own copy of this git-ignored file",
-  "ignored-bulk": "too many git-ignored files to merge, e.g. build output",
+  "ignored-bulk": "git-ignored folder",
   checkpoint: "no undo snapshot could be taken",
   "unsafe-link": "refused, link not followed",
   unsupported: "not a plain file",
@@ -552,8 +562,10 @@ function capped(lines: string[]): string[] {
 /** Report lines the parent model reads after the merge. */
 export function formatSubAgentMerge(result: SubAgentMergeResult): string {
   const sections: string[] = [];
-  if (result.conflicts.length > 0) {
-    const lines = result.conflicts.map((conflict) => {
+  const folders = result.conflicts.filter((conflict) => conflict.reason === "ignored-bulk");
+  const files = result.conflicts.filter((conflict) => conflict.reason !== "ignored-bulk");
+  if (files.length > 0) {
+    const lines = files.map((conflict) => {
       const why = conflict.detail
         ? `${CONFLICT_COPY[conflict.reason]}: ${conflict.detail}`
         : CONFLICT_COPY[conflict.reason];
@@ -562,6 +574,16 @@ export function formatSubAgentMerge(result: SubAgentMergeResult): string {
     sections.push(
       "[worktree merge] The sub-agent's versions of these files were NOT applied. " +
         "Compare and merge them yourself:\n" +
+        capped(lines).join("\n")
+    );
+  }
+  if (folders.length > 0) {
+    const lines = folders.map(
+      (folder) => `- ${folder.path} (in ${folder.theirs}; ${folder.detail})`
+    );
+    sections.push(
+      "[worktree merge] Git-ignored folders were not merged. The sub-agent's worktree is kept " +
+        "because of them:\n" +
         capped(lines).join("\n")
     );
   }

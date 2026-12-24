@@ -10,12 +10,19 @@
  * `MergeRefusal` the merge reports per entry — never a dereferenced read.
  */
 
-import { constants as fsConstants, lstatSync, realpathSync, type Stats } from "node:fs";
+import {
+  constants as fsConstants,
+  lstatSync,
+  readdirSync,
+  realpathSync,
+  type Stats
+} from "node:fs";
 import { mkdir, open, readlink, symlink, unlink } from "node:fs/promises";
 import path from "node:path";
 import { isPathInsideOrSame } from "@mokun/core";
 
 import { isSandboxSecretPath } from "../../tools/shell-sandbox/cache-paths.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 export type WorktreeEntry =
   { kind: "file"; data: Buffer; mode: number } | { kind: "link"; target: string } | null;
@@ -192,4 +199,78 @@ export async function writeEntry(
   } finally {
     await handle.close();
   }
+}
+
+/**
+ * Files of ignored folders compared with the parent's copy, at most, per merge.
+ * @provenance cap
+ */
+const MAX_COMPARED_FILES = 20_000;
+/**
+ * Bytes of ignored folders compared with the parent's copy, at most, per merge.
+ * @provenance cap
+ */
+const MAX_COMPARED_BYTES = 256 * 1024 * 1024;
+
+/** What one merge may still spend on comparing ignored folders. */
+export interface CompareBudget {
+  files: number;
+  bytes: number;
+}
+
+export function compareBudget(): CompareBudget {
+  return { files: MAX_COMPARED_FILES, bytes: MAX_COMPARED_BYTES };
+}
+
+/** Why one worktree file is not known to be in the parent already, or null when it is. */
+async function unmergedFile(
+  mine: EntryRoots,
+  parent: EntryRoots,
+  relative: string,
+  budget: CompareBudget
+): Promise<string | null> {
+  const uncompared = "too large to compare with your copy";
+  if ((budget.files -= 1) < 0) return uncompared;
+  const own = lstatSync(path.join(mine.root, relative));
+  const other = lstatOrNull(path.join(parent.root, relative));
+  if (!other) return `${relative} is not in your workspace`;
+  const differs = `${relative} differs from your copy`;
+  if (own.isFile()) {
+    if (!other.isFile() || other.size !== own.size) return differs;
+    if ((budget.bytes -= own.size) < 0) return uncompared;
+  }
+  try {
+    const same = sameEntry(await readEntry(mine, relative), await readEntry(parent, relative));
+    return same ? null : differs;
+  } catch (error) {
+    noteSuppressedError("sub-agent-worktree-entries.compare", error, "probe");
+    return `${relative} could not be compared with your copy`;
+  }
+}
+
+/**
+ * The first thing in the worktree's `folder` that would be lost with the
+ * worktree, or null when the parent holds every file of it byte for byte.
+ * Sizes are compared before contents; links are never followed.
+ */
+export async function unmergedInFolder(
+  mine: EntryRoots,
+  parent: EntryRoots,
+  folder: string,
+  budget: CompareBudget
+): Promise<string | null> {
+  const pending = [folder.replace(/\/$/, "")];
+  while (pending.length > 0) {
+    const current = pending.pop()!;
+    for (const entry of readdirSync(path.join(mine.root, current), { withFileTypes: true })) {
+      const relative = `${current}/${entry.name}`;
+      if (entry.isDirectory()) {
+        pending.push(relative);
+        continue;
+      }
+      const reason = await unmergedFile(mine, parent, relative, budget);
+      if (reason) return reason;
+    }
+  }
+  return null;
 }
