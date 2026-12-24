@@ -195,6 +195,7 @@ extension ChatInputView {
                     // restore the draft and show the runtime's own reason.
                     await MainActor.run {
                         let message = result.reason ?? String(localized: "Send failed")
+                        toastIfElsewhere(message, sessionId: sessionId)
                         if isDirect {
                             showSendError(message, sessionId: sessionId)
                             rollbackOptimisticRow(to: savedState, sessionId: sessionId)
@@ -211,10 +212,13 @@ extension ChatInputView {
                     if ChatSendFailure.classify(error) == .outcomeUnknown {
                         // The runtime may have admitted the message: keep the optimistic row and the cleared composer
                         // instead of offering a second send of the same text; the next state push settles it.
-                        showSendError(String(localized: "No answer from the runtime. The message may still arrive; check the chat before sending it again."), sessionId: sessionId)
+                        let message = String(localized: "No answer from the runtime. The message may still arrive; check the chat before sending it again.")
+                        toastIfElsewhere(message, sessionId: sessionId)
+                        showSendError(message, sessionId: sessionId)
                         return
                     }
                     let message = String(localized: "Failed to send — \(error.localizedDescription)")
+                    toastIfElsewhere(message, sessionId: sessionId)
                     if isDirect {
                         showSendError(message, sessionId: sessionId)
                         rollbackOptimisticRow(to: savedState, sessionId: sessionId)
@@ -227,5 +231,11 @@ extension ChatInputView {
                 }
             }
         }
+    }
+
+    /// A failure waits in its own chat's composer; while another chat is shown, a toast says it happened.
+    private func toastIfElsewhere(_ message: String, sessionId: String?) {
+        guard !composer.holds(sessionId) else { return }
+        appState.showToast(message, isError: true)
     }
 }
