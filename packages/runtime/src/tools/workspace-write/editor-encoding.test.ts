@@ -142,12 +142,28 @@ describe("a damaged UTF-8 file is not read as a legacy encoding", () => {
       Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), damaged]),
       offset + 3
     ]
-  ])("refuses every editor and names the first invalid byte, %s", async (_name, bytes, at) => {
+  ])(
+    "refuses a rewrite, naming the first invalid byte and a way out, %s",
+    async (_name, bytes, at) => {
+      const ws = await workspace({ "a.txt": bytes });
+      const named = `byte offset ${at} (line 2)`;
+      await expect(ws.tools.replace("a.txt", "port = 1", "port = \u00fc")).rejects.toThrow(named);
+      await expect(ws.tools.replace("a.txt", "port = 1", "port = 2")).rejects.toThrow(
+        /shell command.*file-creation tool/
+      );
+      expect(await ws.bytes("a.txt")).toEqual(bytes);
+    }
+  );
+
+  it.each([
+    ["without a byte-order mark", damaged],
+    ["behind a byte-order mark", Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), damaged])]
+  ])("appends UTF-8 and leaves the existing bytes as they are, %s", async (_name, bytes) => {
     const ws = await workspace({ "a.txt": bytes });
-    const named = `byte offset ${at} (line 2)`;
-    await expect(ws.tools.replace("a.txt", "port = 1", "port = \u00fc")).rejects.toThrow(named);
-    await expect(ws.tools.append("a.txt", "\u00fc")).rejects.toThrow(named);
-    expect(await ws.bytes("a.txt")).toEqual(bytes);
+    await ws.tools.append("a.txt", "gr\u00fcn\n");
+    expect(await ws.bytes("a.txt")).toEqual(
+      Buffer.concat([bytes, Buffer.from("gr\u00fcn\n", "utf8")])
+    );
   });
 
   it("keeps a windows-1252 file whose letters happen to form one UTF-8 pair", async () => {

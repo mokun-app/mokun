@@ -9,7 +9,7 @@
 
 import { readFile } from "node:fs/promises";
 
-import { decodeDelimitedBytes } from "../run-analysis-delimited-text.js";
+import { decodeDelimitedBytes, stripBom } from "../run-analysis-delimited-text.js";
 
 export type LineEnding = "\n" | "\r\n";
 
@@ -101,18 +101,24 @@ function damagedUtf8Error(bytes: Buffer, offset: number): string {
   return (
     `The file is UTF-8 with an invalid byte (0x${bytes[offset]!.toString(16).padStart(2, "0")}) ` +
     `at byte offset ${offset} (line ${line}), so this editor cannot write it back without damaging it. ` +
-    "Repair that byte first."
+    "Re-encode it with a shell command where one is available, or rewrite the whole file with the " +
+    "file-creation tool if losing that byte is acceptable (a read shows the other non-ASCII " +
+    "characters garbled, so spell them correctly)."
   );
+}
+
+/** {@link damagedUtf8Offset} for bytes decoded as `encoding`. */
+function damagedOffsetIn(bytes: Buffer, encoding: string): number | undefined {
+  if (encoding === "utf-8" || encoding.startsWith("utf-16")) return undefined;
+  return damagedUtf8Offset(bytes, encoding === "utf-8-bom");
 }
 
 export function decodeTextFile(
   bytes: Buffer
 ): { ok: true; text: string; codec: TextFileCodec } | { ok: false; error: string } {
   const decoded = decodeDelimitedBytes(bytes);
-  if (decoded.encoding !== "utf-8" && !decoded.encoding.startsWith("utf-16")) {
-    const offset = damagedUtf8Offset(bytes, decoded.encoding === "utf-8-bom");
-    if (offset !== undefined) return { ok: false, error: damagedUtf8Error(bytes, offset) };
-  }
+  const offset = damagedOffsetIn(bytes, decoded.encoding);
+  if (offset !== undefined) return { ok: false, error: damagedUtf8Error(bytes, offset) };
   const refused = {
     ok: false as const,
     error: `The file is encoded as ${decoded.encoding}, which this editor cannot write back without damaging it. Edit it with a tool that preserves the encoding, or convert it to UTF-8 first.`
@@ -148,10 +154,14 @@ export async function readTextFile(absPath: string): Promise<TextFileSnapshot> {
   return decodeEditable(await readFile(absPath));
 }
 
-/** {@link readTextFile}, or `undefined` when there is no file yet. */
-export async function readTextFileIfPresent(
+/**
+ * The file an append adds to, or `undefined` when there is none yet. An append
+ * rewrites no existing byte, so a damaged UTF-8 file takes one: its text is
+ * then a lossy decode, good for comparison only.
+ */
+export async function readAppendTarget(
   absPath: string
-): Promise<TextFileSnapshot | undefined> {
+): Promise<Pick<TextFileSnapshot, "text" | "codec"> | undefined> {
   let bytes: Buffer;
   try {
     bytes = await readFile(absPath);
@@ -159,7 +169,11 @@ export async function readTextFileIfPresent(
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
     throw error;
   }
-  return decodeEditable(bytes);
+  if (damagedOffsetIn(bytes, decodeDelimitedBytes(bytes).encoding) === undefined) {
+    return decodeEditable(bytes);
+  }
+  const text = stripBom(bytes.toString("utf8"));
+  return { text, codec: { encoding: "utf-8", eol: detectLineEnding(text) } };
 }
 
 /** The bytes to add to the end of a file; a file that does not exist yet starts as UTF-8. */

@@ -35,7 +35,7 @@ import {
   encodeEditable,
   readDecodedText,
   readTextFile,
-  readTextFileIfPresent
+  readAppendTarget
 } from "./workspace-write/text-file-codec.js";
 
 export { ReadStateTracker, validateSandbox };
@@ -379,7 +379,7 @@ export class WorkspaceWriteTools {
       await assertTargetIsWritableFile(absPath, relativePath);
 
       // appendFile creates the file if absent.
-      const current = await readTextFileIfPresent(absPath);
+      const current = await readAppendTarget(absPath);
       const existing = current?.text ?? "";
 
       const normalizedExisting = normalizeForDuplicateDetection(existing);
