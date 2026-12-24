@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { normalizeWhiteboardSpec, WHITEBOARD_LIMITS } from "../tools/whiteboard-spec.js";
 import { mountWhiteboardEditor, type WhiteboardEditorHandle } from "./editor.js";
@@ -12,6 +12,7 @@ afterEach(() => {
   editor?.destroy();
   editor = undefined;
   document.body.replaceChildren();
+  vi.restoreAllMocks();
 });
 
 function mount() {
@@ -81,6 +82,58 @@ describe("field limits in the editor", () => {
 
     expect(key.defaultPrevented).toBe(true);
     expect(counter().textContent).toBe(`${max}/${max}`);
+  });
+
+  // jsdom keeps no selection inside a shadow root, so the engine's answer is stood in for.
+  it.each(["shadow root", "composed ranges"])(
+    "counts the selected words as room in a full field (%s)",
+    (engine) => {
+      const { shadow, press } = mount();
+      press("a", { metaKey: true });
+      press("Enter");
+      const field = shadow.querySelector<HTMLElement>(".wb-editor-field.is-rich")!;
+      const max = WHITEBOARD_LIMITS.textChars;
+      type(field, "n".repeat(max));
+      const range = document.createRange();
+      range.setStart(field.firstChild!, 0);
+      range.setEnd(field.firstChild!, 6);
+      const selection = { rangeCount: 1, getRangeAt: () => range };
+      if (engine === "shadow root") Object.assign(shadow, { getSelection: () => selection });
+      else
+        vi.spyOn(document, "getSelection").mockReturnValue({
+          rangeCount: 0,
+          getComposedRanges: () => [range]
+        } as unknown as Selection);
+
+      expect(fittingText(field, "lights")).toBe("lights");
+      expect(fittingText(field, "harbor lights")).toBe("harbor");
+      const key = new InputEvent("beforeinput", {
+        inputType: "insertText",
+        data: "x",
+        bubbles: true,
+        cancelable: true
+      });
+      field.dispatchEvent(key);
+      expect(key.defaultPrevented).toBe(false);
+    }
+  );
+
+  it("leaves a full field alone when a paste cannot fit at all", () => {
+    const { shadow, press } = mount();
+    press("a", { metaKey: true });
+    press("Enter");
+    const field = shadow.querySelector<HTMLElement>(".wb-editor-field.is-rich")!;
+    type(field, "n".repeat(WHITEBOARD_LIMITS.textChars));
+    const inserted = vi.fn();
+    Object.assign(document, { execCommand: inserted });
+
+    const paste = new Event("paste", { bubbles: true, cancelable: true });
+    Object.assign(paste, { clipboardData: { getData: () => "lights", files: [] } });
+    field.dispatchEvent(paste);
+
+    expect(paste.defaultPrevented).toBe(true);
+    expect(inserted).not.toHaveBeenCalled();
+    Reflect.deleteProperty(document, "execCommand");
   });
 
   it("keeps what of a paste still fits", () => {

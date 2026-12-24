@@ -246,7 +246,9 @@ export class TextEditor {
     field.addEventListener("paste", (event) => {
       event.preventDefault();
       const pasted = event.clipboardData?.getData("text/plain") ?? "";
-      document.execCommand("insertText", false, fittingText(field, pasted));
+      const fits = fittingText(field, pasted);
+      // Inserting nothing would delete what is selected.
+      if (fits) document.execCommand("insertText", false, fits);
     });
     return limitField(field, WHITEBOARD_LIMITS.textChars);
   }

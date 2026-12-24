@@ -6,6 +6,7 @@
  */
 
 import { truncate } from "../utils/text-utils.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
 import { h } from "./dom.js";
 import { htmlToRich } from "./rich-text.js";
 
@@ -27,14 +28,65 @@ function lengthOf(field: HTMLElement): number {
     : htmlToRich(field).text.length;
 }
 
-/** What of `text` still fits a limited rich field, its selection being replaced. */
+// Typed here: the call's shape differs between engines, and not all of them have it.
+type ComposedRanges = (roots: unknown) => StaticRange[];
+
+function composedRangesOf(selection: Selection): ComposedRanges | undefined {
+  const call = (selection as { getComposedRanges?: unknown }).getComposedRanges;
+  return typeof call === "function" ? (call.bind(selection) as ComposedRanges) : undefined;
+}
+
+/** WebKit and Firefox give a range inside a shadow root only to a caller that names the root. */
+function composedRange(
+  ranges: ComposedRanges,
+  root: Node,
+  field: HTMLElement
+): AbstractRange | undefined {
+  // The root is named in an options object, or in older engines as the argument itself.
+  for (const roots of [{ shadowRoots: [root] }, root]) {
+    try {
+      const range = ranges(roots)[0];
+      if (range && field.contains(range.startContainer)) return range;
+    } catch (error) {
+      noteSuppressedError("ui-limits.composedRange", error, "probe");
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The selected range as the field's own tree has it. The document's selection
+ * stops at the shadow host, so it never lies inside an editor field.
+ */
+function rangeAt(field: HTMLElement): AbstractRange | undefined {
+  const root = field.getRootNode() as Node & { getSelection?: () => Selection | null };
+  const own = root === field.ownerDocument ? undefined : root.getSelection?.();
+  const selection = own ?? field.ownerDocument.getSelection();
+  if (!selection) return undefined;
+  const ranges = !own && root instanceof ShadowRoot ? composedRangesOf(selection) : undefined;
+  if (ranges) return composedRange(ranges, root, field);
+  return selection.rangeCount > 0 ? selection.getRangeAt(0) : undefined;
+}
+
+/** Characters of the field an insertion replaces. */
+function selectedLength(field: HTMLElement): number {
+  const range = rangeAt(field);
+  if (!range || !field.contains(range.startContainer) || !field.contains(range.endContainer))
+    return 0;
+  const inside = field.ownerDocument.createRange();
+  inside.setStart(range.startContainer, range.startOffset);
+  inside.setEnd(range.endContainer, range.endOffset);
+  return inside.toString().length;
+}
+
+/**
+ * What of `text` still fits a limited rich field, its selection being replaced.
+ * Empty when nothing does: inserting that would only delete the selection.
+ */
 export function fittingText(field: HTMLElement, text: string): string {
   const max = Number(field.dataset.limit);
   if (!max) return text;
-  const selection = field.ownerDocument.getSelection();
-  const replaced =
-    selection && field.contains(selection.anchorNode) ? selection.toString().length : 0;
-  return truncate(text, Math.max(0, max - lengthOf(field) + replaced), "");
+  return truncate(text, Math.max(0, max - lengthOf(field) + selectedLength(field)), "");
 }
 
 /** Counter for every limited field under `root`. */
@@ -59,7 +111,8 @@ export function watchFieldLimits(root: HTMLElement, signal: AbortSignal): void {
       const { target, inputType } = event;
       if (!(target instanceof HTMLDivElement) || !target.dataset.limit) return;
       if (!inputType.startsWith("insert")) return;
-      const typed = event.data ?? "\n";
+      // A drop carries its words in `dataTransfer`; a line break carries none.
+      const typed = event.data ?? (event.dataTransfer?.getData("text/plain") || "\n");
       if (fittingText(target, typed) === typed) return;
       event.preventDefault();
       show(target);
