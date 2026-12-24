@@ -143,13 +143,7 @@ export function createCompanionProxy(host: CompanionProxyHost): CompanionProxy {
     upstream: target.upstream,
     label: target.mode === "chat" ? "chat" : `code ${target.projectId}`,
     allowed: target.mode === "chat" ? () => true : () => host.allowCodeChats(),
-    screenFrame:
-      target.mode === "chat"
-        ? (frame) => {
-            const screen = screenFor(target);
-            return screen ? screen.cleared(frame) : frame;
-          }
-        : undefined,
+    frameScreen: () => screenFor(target)?.cleared,
     audit: host.audit
   });
 

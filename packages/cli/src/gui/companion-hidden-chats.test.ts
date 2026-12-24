@@ -279,14 +279,52 @@ describe("hiddenChatScreen", () => {
   it.each([
     ["a list row", { id: "code-1", title: "secret" }],
     ["a search hit of a file", { kind: "artifact", id: "/invented/a.md", sessionId: "code-1" }],
-    ["a library entry", { name: "a.md", sourceSessionId: "code-1" }],
-    ["a row under chatId", { chatId: "code-1", title: "secret" }],
-    ["a row under conversationId", { conversationId: "code-1" }],
-    ["a nested session", { session: { id: "code-1" }, title: "secret" }],
-    ["a source object", { source: { kind: "chat", chat: "code-1" }, text: "secret" }],
     ["a bare id", "code-1"]
   ])("drops %s from a list", (_name, entry) => {
     expect(cleared({ result: { rows: [entry, kept] } })).toEqual({ result: { rows: [kept] } });
+  });
+
+  it("keeps a file of an ordinary chat that was copied from a code chat, without the reference", () => {
+    const file = { projectId: "notes", sessionId: "chat-1", area: "session", path: "a.md" };
+    const source = { kind: "chat", sessionId: "code-1", ref: "artifacts/a.md" };
+    const entries = [
+      { ...file, origin: { kind: "chat", sessionId: "code-1" } },
+      { ...file, lineage: { source, upstream: source }, sourceSessionId: "code-1" },
+      {
+        projectId: "notes",
+        area: "library",
+        path: "library/a.md",
+        sessionId: "code-1",
+        sessionTitle: "secret title",
+        origin: { kind: "chat", sessionId: "code-1" }
+      }
+    ];
+    const without = { kind: "chat", ref: "artifacts/a.md" };
+    expect(cleared({ result: { entries } })).toEqual({
+      result: {
+        entries: [
+          file,
+          { ...file, lineage: { source: without, upstream: without } },
+          { projectId: "notes", area: "library", path: "library/a.md" }
+        ]
+      }
+    });
+  });
+
+  it("never takes a row out of a shown chat's transcript, steps or delta", () => {
+    const rows = [
+      { id: "m1", role: "user", text: "hi" },
+      {
+        id: "m2",
+        fromSession: { sessionId: "code-1", title: "secret title", hop: 1 },
+        turnPresentation: { steps: [{ id: "s1", sessionId: "code-1" }] }
+      }
+    ];
+    const kept = [rows[0], { id: "m2", turnPresentation: { steps: [{ id: "s1" }] } }];
+    expect(cleared({ result: { messages: rows } })).toEqual({ result: { messages: kept } });
+    expect(cleared({ data: { messagesDelta: { upsert: rows } } })).toEqual({
+      data: { messagesDelta: { upsert: kept } }
+    });
   });
 
   it("drops the key of a map by chat and a field that names one", () => {

@@ -198,6 +198,24 @@ describe("parseProxyTarget", () => {
   });
 });
 
+describe("the chat runtime's frames with code chats allowed", () => {
+  it("leave exactly as sent, binary ones as binary", async () => {
+    const upstream = await startUpstream();
+    const front = await startFront(upstream.port);
+    const phone = new WebSocket(`ws://127.0.0.1:${front.port}/`);
+    await new Promise((resolve) => phone.once("open", resolve));
+    const received: Array<{ data: Buffer; isBinary: boolean }> = [];
+    phone.on("message", (data, isBinary) => received.push({ data: data as Buffer, isBinary }));
+    const bytes = Buffer.from([0x7b, 0x00, 0xff, 0x7d]);
+    phone.send(bytes);
+    phone.send('{ "spaced" : 1 }');
+    await vi.waitFor(() => expect(received).toHaveLength(2));
+    expect(received[0]).toEqual({ data: bytes, isBinary: true });
+    expect(received[1]).toEqual({ data: Buffer.from('{ "spaced" : 1 }'), isBinary: false });
+    phone.close();
+  });
+});
+
 describe("code proxy over HTTP", () => {
   it("passes a request through under the lease's token and strips the phone's headers", async () => {
     const upstream = await startUpstream();

@@ -39,8 +39,11 @@ export interface ProxyLeg {
   label: string;
   /** Re-read on every frame of an open socket: false closes it. */
   allowed(): boolean;
-  /** Each frame for the phone as it may leave, or null to withhold it; absent: as sent. */
-  screenFrame?: ((frame: string) => string | null) | undefined;
+  /**
+   * Asked per frame for the phone: what rewrites it (null withholds it); none: the frame
+   * leaves as sent.
+   */
+  frameScreen?: (() => ((frame: string) => string | null) | undefined) | undefined;
   audit?: ((event: ProxyAuditEvent) => void) | undefined;
 }
 
@@ -237,11 +240,12 @@ export function bridgeSocket(
       return;
     }
     if (to.readyState !== WebSocket.OPEN) return;
-    if (to !== phone || !leg.screenFrame) {
+    const screen = to === phone ? leg.frameScreen?.() : undefined;
+    if (!screen) {
       to.send(data, { binary: isBinary });
       return;
     }
-    const frame = leg.screenFrame(frameText(data));
+    const frame = screen(frameText(data));
     if (frame !== null) to.send(frame);
   };
   upstream.on("open", () => {
