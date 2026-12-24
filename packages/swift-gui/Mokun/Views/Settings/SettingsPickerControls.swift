@@ -103,7 +103,11 @@ struct SettingsSearchField<Trailing: View>: View {
     let prompt: String
     @Binding var text: String
     var accessibilityLabel: String? = nil
+    /// For a sheet whose first step is the search: typing goes here, not to its Close button.
+    var focusesOnAppear = false
     @ViewBuilder var trailing: () -> Trailing
+
+    @FocusState private var focused: Bool
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: MokunRadius.textField, style: .continuous)
@@ -117,6 +121,7 @@ struct SettingsSearchField<Trailing: View>: View {
                 .foregroundStyle(MokunTheme.ink)
                 .tint(MokunTheme.accent)
                 .accessibilityLabel(accessibilityLabel ?? prompt)
+                .focused($focused)
             if !text.isEmpty {
                 Button {
                     text = ""
@@ -135,12 +140,13 @@ struct SettingsSearchField<Trailing: View>: View {
         .frame(height: SettingsControlMetrics.height)
         .settingsFieldBackground(shape)
         .focusEffectDisabled()
+        .onAppear { if focusesOnAppear { focused = true } }
     }
 }
 
 extension SettingsSearchField where Trailing == EmptyView {
-    init(prompt: String, text: Binding<String>, accessibilityLabel: String? = nil) {
-        self.init(prompt: prompt, text: text, accessibilityLabel: accessibilityLabel) { EmptyView() }
+    init(prompt: String, text: Binding<String>, accessibilityLabel: String? = nil, focusesOnAppear: Bool = false) {
+        self.init(prompt: prompt, text: text, accessibilityLabel: accessibilityLabel, focusesOnAppear: focusesOnAppear) { EmptyView() }
     }
 }
 

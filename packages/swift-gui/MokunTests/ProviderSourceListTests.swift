@@ -47,6 +47,7 @@ final class ProviderSourceListTests: XCTestCase {
         }
         XCTAssertNil(ProviderStatusText.trailing(source(connected("a", count: 6))))
         XCTAssertEqual(ProviderStatusText.trailing(source(connected("a", count: 0))), ProviderStatusLine(text: "Choose models", tone: .accent))
+        XCTAssertNil(ProviderStatusText.trailing(source(connected(LocalEngineChoices.providerId, count: 0))), "the own engine shows its plain count")
         XCTAssertEqual(ProviderStatusText.trailing(source(connected("a", count: 1, credential: .rejected))), ProviderStatusLine(text: "Key rejected", tone: .danger))
         XCTAssertEqual(ProviderStatusText.trailing(source(connected("a", credential: .expired)))?.text, "Sign-in expired")
         XCTAssertEqual(ProviderStatusText.trailing(source(connected("a", credential: .missing)))?.tone, .warning)

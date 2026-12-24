@@ -20,7 +20,7 @@ struct AddProviderSheet: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 16)
-            SettingsSearchField(prompt: String(localized: "Search providers…"), text: $query)
+            SettingsSearchField(prompt: String(localized: "Search providers…"), text: $query, focusesOnAppear: true)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
             ScrollView {

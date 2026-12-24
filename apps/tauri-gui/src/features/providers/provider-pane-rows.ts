@@ -128,11 +128,8 @@ export function providerListStatus(
   if (status?.state === "unreachable") {
     return { ...problem("providerPane.line.offline", "danger"), offline: true };
   }
-  if (row.enabledModelCount === 0) {
-    if (row.provider === LOCAL_ENGINE_PROVIDER) {
-      const text = uiText("localModels.page.noModels");
-      return { line: { text, tone: "normal", dot: false }, offline: false };
-    }
+  // Mokun's own engine is listed before anyone chose it: its plain count, no call to act.
+  if (row.enabledModelCount === 0 && row.provider !== LOCAL_ENGINE_PROVIDER) {
     return {
       line: { text: uiText("providerPane.line.chooseModels"), tone: "accent", dot: false },
       offline: false

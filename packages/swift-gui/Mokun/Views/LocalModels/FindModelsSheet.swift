@@ -64,7 +64,8 @@ struct FindModelsSheet: View {
                 SettingsSearchField(
                     prompt: String(localized: "Search Hugging Face or paste a link"),
                     text: Binding(get: { model.query }, set: { model.query = $0 }),
-                    accessibilityLabel: String(localized: "Search Hugging Face")
+                    accessibilityLabel: String(localized: "Search Hugging Face"),
+                    focusesOnAppear: true
                 )
                 MokunSegmentedControl(
                     segments: [

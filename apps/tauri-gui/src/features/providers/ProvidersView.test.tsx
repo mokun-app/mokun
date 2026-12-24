@@ -225,13 +225,13 @@ describe("Mokun's own engine among the providers", () => {
     fireEvent.click(await screen.findByRole("option", { name: /^Mokun/ }));
   }
 
-  it("leads the list before its first model, and says so without a warning", async () => {
+  it("leads the list before its first model, with a plain count and no call to act", async () => {
     render(view({ localEngine: engineOff }));
     const list = await screen.findByRole("listbox", { name: "Providers" });
     const names = within(list)
       .getAllByRole("option")
       .map((option) => option.getAttribute("aria-label"));
-    expect(names[1]).toBe("Mokun, No models");
+    expect(names[1]).toBe("Mokun, 0 models");
   });
 
   it("puts a model into the chat menu with its switch", async () => {
