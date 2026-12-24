@@ -31,6 +31,42 @@ enum ComposerFontState {
     }
 }
 
+/// A new text for the field as the one range that differs, so that text before it is left in place,
+/// and where the selection (UTF-16, as the text view counts) goes with it.
+struct ComposerTextEdit: Equatable {
+    let range: NSRange
+    let replacement: String
+    let selection: NSRange
+
+    init(from old: String, to new: String, selection: NSRange) {
+        let before = Array(old.utf16)
+        let after = Array(new.utf16)
+        let shorter = min(before.count, after.count)
+        var prefix = 0
+        while prefix < shorter, before[prefix] == after[prefix] { prefix += 1 }
+        // Never between the two halves of a surrogate pair.
+        if prefix > 0, UTF16.isLeadSurrogate(before[prefix - 1]) { prefix -= 1 }
+        var suffix = 0
+        while suffix < shorter - prefix, before[before.count - 1 - suffix] == after[after.count - 1 - suffix] {
+            suffix += 1
+        }
+        if suffix > 0, UTF16.isTrailSurrogate(before[before.count - suffix]) { suffix -= 1 }
+        let replaced = NSRange(location: prefix, length: before.count - suffix - prefix)
+        let inserted = after.count - suffix - prefix
+        range = replaced
+        replacement = String(decoding: after[prefix..<(prefix + inserted)], as: UTF16.self)
+
+        let caretInsertion = selection.length == 0 && replaced.length == 0 && selection.location == replaced.location
+        if NSMaxRange(selection) <= replaced.location && !caretInsertion {
+            self.selection = selection
+        } else if selection.location >= NSMaxRange(replaced) && !caretInsertion {
+            self.selection = NSRange(location: selection.location + inserted - replaced.length, length: selection.length)
+        } else {
+            self.selection = NSRange(location: prefix + inserted, length: 0)
+        }
+    }
+}
+
 // MARK: - ChatTextEditor (NSViewRepresentable)
 
 struct ChatTextEditor: NSViewRepresentable {
@@ -54,6 +90,8 @@ struct ChatTextEditor: NSViewRepresentable {
     var onFocusChange: ((Bool) -> Void)?
     /// Height of the laid-out text, reported after layout (never during a view update).
     var onContentHeightChange: ((CGFloat) -> Void)?
+    /// Whether an input method holds marked text in the field; false once `text` has what was composed.
+    var onComposingChange: ((Bool) -> Void)?
 
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
 
@@ -113,8 +151,8 @@ struct ChatTextEditor: NSViewRepresentable {
             (scroll as? AutoSizingScrollView)?.recalcHeight()
         }
         if tv.string != text {
-            tv.string = text
-            // Setting .string resets typingAttributes and the stored attributes.
+            tv.replaceText(with: text)
+            // Setting the text resets typingAttributes and the stored attributes.
             let editorFont = tv.font ?? requestedFont.nsFont
             tv.textColor = MokunTheme.editorText
             tv.typingAttributes[.foregroundColor] = MokunTheme.editorText
@@ -183,6 +221,26 @@ struct ChatTextEditor: NSViewRepresentable {
             guard let tv = n.object as? NSTextView else { return }
             parent.text = tv.string
             scrollView?.recalcHeight()
+            noteComposing(tv)
+        }
+
+        func textViewDidChangeSelection(_ n: Notification) {
+            guard let tv = n.object as? NSTextView else { return }
+            noteComposing(tv)
+        }
+
+        /// The end of a composition is told a turn later, when the text view has reported its text.
+        private func noteComposing(_ tv: NSTextView) {
+            if tv.hasMarkedText() {
+                parent.onComposingChange?(true)
+                return
+            }
+            DispatchQueue.main.async { [weak self, weak tv] in
+                MainActor.assumeIsolated {
+                    guard let self, let tv else { return }
+                    self.parent.onComposingChange?(tv.hasMarkedText())
+                }
+            }
         }
     }
 }
@@ -263,6 +321,19 @@ class SendableTextView: NSTextView {
     var onFocusChange: ((Bool) -> Void)?
     var workingFolder: String?
     var placeholderString: String = "" { didSet { if oldValue != placeholderString { needsDisplay = true } } }
+
+    /// Changes only what differs, keeping the insertion point where it lies before the change. A field
+    /// with marked text is replaced whole: a range edit would cut into the composition.
+    func replaceText(with new: String) {
+        guard let storage = textStorage, !hasMarkedText() else {
+            string = new
+            return
+        }
+        let edit = ComposerTextEdit(from: string, to: new, selection: selectedRange())
+        breakUndoCoalescing()
+        storage.replaceCharacters(in: edit.range, with: edit.replacement)
+        setSelectedRange(edit.selection)
+    }
 
     /// Tints the `#file` runs (`ComposerTokenHighlight`).
     func applyTokenHighlight() {

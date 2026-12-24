@@ -267,7 +267,8 @@ struct ChatInputView: View {
                 minHeight: fieldExpanded ? max : ComposerLayoutBudget.fieldMinHeight,
                 onEscape: editingMessageId == nil ? nil : { composer.endEdit() },
                 onFocusChange: { fieldFocused = $0 },
-                onContentHeightChange: { fieldContentHeight = $0 }
+                onContentHeightChange: { fieldContentHeight = $0 },
+                onComposingChange: { composer.setComposing($0) }
             )
             .fixedSize(horizontal: false, vertical: true)
 

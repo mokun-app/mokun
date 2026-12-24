@@ -70,8 +70,12 @@ final class ComposerDraftState {
     private struct Unconfirmed {
         let field: String
         let typedBefore: String
-        let attachmentIds: Set<String>
+        /// The message as it was sent, to know it again in the transcript.
+        let sentText: String
+        let sentFiles: [PendingAttachment]
         var noticeDismissed = false
+
+        var attachmentIds: Set<String> { Set(sentFiles.compactMap(\.ipcId)) }
     }
 
     /// The composer whose dictation is running; the others ignore the transcript.
@@ -94,6 +98,10 @@ final class ComposerDraftState {
     /// Only what is said beyond those follows their text.
     @ObservationIgnored private var dictationKept: String?
     @ObservationIgnored private var dictationSkipped = ""
+    /// An input method holds marked text in the field: dictation writes wait until it is done.
+    @ObservationIgnored private var isComposing = false
+    @ObservationIgnored private var waitingPartial: String?
+    @ObservationIgnored private var waitingFinal: (transcript: String, finished: Dictation)?
     @ObservationIgnored private var dictationTurn = 0
     /// Composer views on screen that hold this state.
     @ObservationIgnored private var views = 0
@@ -114,6 +122,8 @@ final class ComposerDraftState {
         let next = ChatInputViewModel.composerSessionKey(chat)
         let previous = sessionId
         guard next != previous else { return nil }
+        // Leaving the chat ends any composition; what waited for it is written first.
+        setComposing(false)
         noteDictationEdit()
         // A chat that first gets its id keeps the field as it is, edit and dictation included.
         if let previous {
@@ -145,7 +155,7 @@ final class ComposerDraftState {
         guard message.mayHaveArrived else { return }
         unconfirmed[sessionId] = Unconfirmed(
             field: model.inputText, typedBefore: typedBefore,
-            attachmentIds: Set(message.attachments.compactMap(\.ipcId))
+            sentText: message.text, sentFiles: message.attachments
         )
     }
 
@@ -170,6 +180,26 @@ final class ComposerDraftState {
     func forgetUnconfirmed() {
         guard let sessionId else { return }
         unconfirmed[sessionId] = nil
+    }
+
+    /// Whether the transcript of the held chat holds the returned message itself: one sent meanwhile from
+    /// elsewhere (the phone, talk mode) says nothing about it.
+    func holdsArrival(in messages: [StoreMessage]) -> Bool {
+        guard let entry = heldUnconfirmed else { return false }
+        return messages.contains { Self.isMessage($0, text: entry.sentText, files: entry.sentFiles) }
+    }
+
+    /// The transcript keeps a message as it was typed, so the text tells; a message of files alone is
+    /// told by its files.
+    static func isMessage(_ message: StoreMessage, text: String, files: [PendingAttachment]) -> Bool {
+        guard message.role == .user, message.audience != .control else { return false }
+        let sent = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard message.text.trimmingCharacters(in: .whitespacesAndNewlines) == sent else { return false }
+        guard sent.isEmpty else { return true }
+        let documents = files.filter { $0.kind == .document }.compactMap(\.ipcId)
+        let images = files.filter { $0.kind == .image }.map(\.displayPath)
+        return Set((message.documentAttachments ?? []).map(\.id)) == Set(documents)
+            && Set(message.attachmentPaths ?? []) == Set(images)
     }
 
     /// The chat shows the message: the returned draft leaves the composer. Its files went with the message,
@@ -239,6 +269,7 @@ final class ComposerDraftState {
 
     func beginDictation() -> Dictation {
         let started = Dictation(chat: sessionId, base: model.inputText)
+        waitingFinal = nil
         endDictation()
         dictation = started
         dictationTurn += 1
@@ -254,6 +285,10 @@ final class ComposerDraftState {
 
     func showDictation(_ transcript: String) {
         guard Self.dictationOwner === self, let dictation, !dictatesElsewhere else { return }
+        if isComposing {
+            waitingPartial = transcript
+            return
+        }
         noteDictationEdit()
         model.inputText = Self.dictationJoined(
             dictationKept ?? dictation.base, Self.unshownWords(of: transcript, after: dictationSkipped)
@@ -271,16 +306,36 @@ final class ComposerDraftState {
         dictationSkipped = dictationHeard
     }
 
-    /// Recording is over, with or without words.
+    /// The field's input method began or finished marking text.
+    func setComposing(_ composing: Bool) {
+        isComposing = composing
+        guard !composing else { return }
+        if let waiting = waitingFinal {
+            waitingFinal = nil
+            finishDictation(waiting.transcript, of: waiting.finished)
+        } else if let partial = waitingPartial {
+            waitingPartial = nil
+            showDictation(partial)
+        }
+    }
+
+    /// Recording is over, with or without words. A final transcript still waiting for the field keeps
+    /// the dictation until it is written.
     func endDictation() {
+        guard waitingFinal == nil else { return }
         dictation = nil
         dictationShown = nil
         dictationHeard = ""
         dictationKept = nil
         dictationSkipped = ""
+        waitingPartial = nil
     }
 
     func finishDictation(_ transcript: String, of finished: Dictation) {
+        if isComposing, holds(finished.chat) {
+            waitingFinal = (transcript, finished)
+            return
+        }
         noteDictationEdit()
         let kept = dictationKept
         let tail = Self.unshownWords(of: transcript, after: dictationSkipped)

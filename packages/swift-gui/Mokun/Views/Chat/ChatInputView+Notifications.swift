@@ -25,13 +25,13 @@ extension ChatInputView {
             }
     }
 
-    /// The chat that got no answer for its first message shows a message of the person's after all.
-    /// The transcript is read only while such a message waits.
+    /// The chat that got no answer for its first message shows that message after all. The transcript is
+    /// read only while such a message waits.
     var unconfirmedMessageArrived: Bool {
         guard composer.awaitsConfirmation, let state = apiService.currentState, state.sessionId == composer.sessionId else {
             return false
         }
-        return state.messages.contains { $0.role == .user && $0.audience != .control }
+        return composer.holdsArrival(in: state.messages)
     }
 
     /// The folder a running code runtime serves (nil while it (re)starts).

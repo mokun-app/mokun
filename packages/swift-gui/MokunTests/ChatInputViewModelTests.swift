@@ -403,6 +403,63 @@ final class ComposerDraftStateTests: XCTestCase {
         XCTAssertTrue(edited.pendingAttachments.isEmpty)
     }
 
+    private func row(_ role: String, _ text: String, documents: [String] = []) throws -> StoreMessage {
+        let files = documents.map { #"{"id":"\#($0)","filename":"notes.pdf"}"# }.joined(separator: ",")
+        let json = #"{"id":"m1","order":1,"role":"\#(role)","text":"\#(text)","createdAt":0,"documentAttachments":[\#(files)]}"#
+        return try JSONDecoder().decode(StoreMessage.self, from: Data(json.utf8))
+    }
+
+    func testOnlyTheReturnedMessageCountsAsItsArrival() throws {
+        let (state, _) = unanswered("summarise this")
+        XCTAssertFalse(state.holdsArrival(in: [try row("user", "a question from the phone")]))
+        XCTAssertFalse(state.holdsArrival(in: [try row("assistant", "summarise this")]))
+        XCTAssertTrue(state.holdsArrival(in: [try row("user", "summarise this")]))
+
+        let (files, _) = unanswered("")
+        XCTAssertFalse(files.holdsArrival(in: [try row("user", "")]))
+        XCTAssertTrue(files.holdsArrival(in: [try row("user", "", documents: ["att-1"])]))
+    }
+
+    func testDictationWaitsWhileAnInputMethodComposes() {
+        let state = state(on: "a", text: "")
+        let dictation = state.beginDictation()
+        state.showDictation("order")
+        state.setComposing(true)
+        state.model.inputText = "order に"
+        state.showDictation("order the tea")
+        XCTAssertEqual(state.model.inputText, "order に", "marked text is not written over")
+        state.model.inputText = "order 日本"
+        state.setComposing(false)
+        XCTAssertEqual(state.model.inputText, "order 日本 the tea")
+
+        state.setComposing(true)
+        state.finishDictation("order the tea today", of: dictation)
+        state.endDictation()
+        XCTAssertEqual(state.model.inputText, "order 日本 the tea")
+        state.setComposing(false)
+        XCTAssertEqual(state.model.inputText, "order 日本 the tea today")
+    }
+
+    func testARangeEditLeavesTheInsertionPointWhereTheTextDidNotChange() {
+        let caret = NSRange(location: 3, length: 0)
+        let tail = ComposerTextEdit(from: "green tea for", to: "green tea for Mira", selection: caret)
+        XCTAssertEqual(tail.range, NSRange(location: 13, length: 0))
+        XCTAssertEqual(tail.replacement, " Mira")
+        XCTAssertEqual(tail.selection, caret)
+
+        let revised = ComposerTextEdit(from: "green tea four", to: "green tea for Mira", selection: caret)
+        XCTAssertEqual(revised.selection, caret)
+
+        let following = ComposerTextEdit(
+            from: "green tea", to: "green tea for", selection: NSRange(location: 9, length: 0)
+        )
+        XCTAssertEqual(following.selection, NSRange(location: 13, length: 0))
+
+        let emoji = ComposerTextEdit(from: "tea \u{1F375}", to: "tea \u{1F376}", selection: caret)
+        XCTAssertEqual(emoji.range, NSRange(location: 4, length: 2))
+        XCTAssertEqual(emoji.replacement, "\u{1F376}")
+    }
+
     func testAStartThatArrivesAfterTheComposerCameBackRuns() async {
         let microphone = Microphone()
         let state = state(on: "a", text: "")
