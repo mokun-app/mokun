@@ -14,7 +14,7 @@
  */
 
 import type { ClipboardEvent, JSX } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useComposerModelRequest } from "./use-composer-model-request.js";
 import { EMPTY_COMPOSER_QUEUE } from "../../application/composer-queue.js";
 import type { AgentView } from "../../domain/agents.js";
@@ -53,6 +53,12 @@ import { useComposerDraft } from "./use-composer-draft.js";
 import { useComposerPickers } from "./use-composer-pickers.js";
 import { useComposerReferenceDrop } from "./use-composer-reference-drop.js";
 import { uiText } from "../../i18n/ui-text.js";
+import {
+  dismissUnconfirmed,
+  subscribeUnconfirmed,
+  unconfirmedDraft,
+  unconfirmedSnapshot
+} from "../../application/composer-drafts.js";
 import "./composer.css";
 
 export type {
@@ -65,6 +71,26 @@ export type {
 const NO_AGENTS: ReadonlyArray<AgentView> = [];
 const NO_SKILLS: readonly string[] = [];
 const NO_TODOS: ReadonlyArray<TodoItemView> = [];
+
+/**
+ * Said while the field holds, unchanged, a returned message the runtime may have already: its
+ * text and files as they came back.
+ */
+function useMayHaveArrived(props: ComposerProps, draft: string): ComposerDockError | null {
+  useSyncExternalStore(subscribeUnconfirmed, unconfirmedSnapshot);
+  const sessionId = props.sessionId ?? null;
+  const entry = unconfirmedDraft(sessionId);
+  if (!entry || entry.dismissed || props.editing || draft !== entry.field) return null;
+  const chips = (props.attachments ?? []).flatMap((chip) => (chip.ipcId ? [chip.ipcId] : []));
+  if (chips.length !== entry.attachmentIds.length) return null;
+  if (!entry.attachmentIds.every((id) => chips.includes(id))) return null;
+  return {
+    id: "arrived",
+    source: { glyph: "question", label: uiText("composer.errorSend") },
+    message: uiText("chat.composer.mayHaveArrived"),
+    onDismiss: () => dismissUnconfirmed(sessionId)
+  };
+}
 
 /** The dock's notice errors: the draft's send failure and the host's outcome note. */
 function useDockErrors(
@@ -287,6 +313,8 @@ export function Composer(props: ComposerProps): JSX.Element {
     inputRef
   );
   const dockErrors = useDockErrors(props, field.error, field.clearError);
+  const arrived = useMayHaveArrived(props, field.draft);
+  if (arrived) dockErrors.push(arrived);
 
   const { stopping, stop } = useStopRequest(generating, onCancel);
   const pickFolder = useSingleFlight(props.onPickWorkingFolder);

@@ -4,9 +4,15 @@
  * message / turn bodies fetched on demand.
  */
 
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useEffect, useSyncExternalStore } from "react";
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
 import type { CommandOutcome } from "../application/command-outcome.js";
+import {
+  confirmArrival,
+  subscribeUnconfirmed,
+  unconfirmedDraft,
+  unconfirmedSnapshot
+} from "../application/composer-drafts.js";
 import { uiText } from "../i18n/ui-text.js";
 import { readComposerCommands, type ComposerCommandView } from "../domain/composer-commands.js";
 import { isRecord } from "../domain/is-record.js";
@@ -103,11 +109,31 @@ async function sendWithAttachments(
   return result;
 }
 
+/**
+ * The chat that got no answer for a message shows one of the user's after all: the returned draft
+ * and its chips leave the composer.
+ */
+function useArrivalCheck(view: ShellChatView, settleSend: AttachmentSendPort["settleSend"]): void {
+  const revision = useSyncExternalStore(subscribeUnconfirmed, unconfirmedSnapshot);
+  const session = view.focusedSessionId;
+  const { messages, sessionId } = view.stream;
+  useEffect(() => {
+    if (session === null || sessionId !== session || !unconfirmedDraft(session)) return;
+    const shown = messages.some(
+      (message) => message.role === "user" && message.audience !== "control"
+    );
+    if (!shown) return;
+    const ids = confirmArrival(session);
+    if (ids.length > 0) settleSend(ids, { ok: true, queued: false });
+  }, [revision, session, sessionId, messages, settleSend]);
+}
+
 export function useTranscriptCommands(
   chatStore: ChatStore,
   view: ShellChatView,
   { prepareSend, settleSend }: AttachmentSendPort
 ) {
+  useArrivalCheck(view, settleSend);
   const sendDirect = useCallback(
     (text: string, options?: SendOptions): Promise<ComposerSendResult> =>
       chatStore.sendMessage(text, sendExtras(options)),

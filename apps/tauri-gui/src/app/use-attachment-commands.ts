@@ -10,7 +10,7 @@ import {
   AttachmentController,
   type NativeAttachmentGrant
 } from "../application/attachment-controller.js";
-import type { AttachmentState } from "../application/attachment-store.js";
+import type { AttachmentDraft, AttachmentState } from "../application/attachment-store.js";
 import type { ChatStore, SendMessageResult } from "../application/chat-store.js";
 import type { StartChatPort } from "../application/start-chat.js";
 import {
@@ -31,6 +31,9 @@ export interface AttachmentCommands {
   settleSend: (ids: readonly string[], result: SendMessageResult) => void;
   /** Uploads files staged on a start screen into the focused chat; why it failed, null when all are admitted. */
   attachStaged: StartChatPort["attachStaged"];
+  uploadedIds: StartChatPort["uploadedIds"];
+  /** Holds a failed start's uploads for its chat until that one is in front. */
+  returnFiles: StartChatPort["returnFiles"];
   /** Runs a chat start without the focus switch it causes clearing the staged uploads. */
   holdAcrossSwitch: StartChatPort["hold"];
 }
@@ -83,6 +86,8 @@ export function useAttachmentCommands(
   // Drafts belong to the session they were made in.
   const sessionRef = useRef(focusedSessionId);
   const handoff = useRef(false);
+  // Uploads of a failed start whose chat was not in front when it failed.
+  const keptForChat = useRef(new Map<string, AttachmentDraft[]>());
   useEffect(() => {
     const previous = sessionRef.current;
     sessionRef.current = focusedSessionId;
@@ -90,6 +95,10 @@ export function useAttachmentCommands(
     if (previous !== null && focusedSessionId !== null && previous !== focusedSessionId) {
       controller.clearAll();
     }
+    if (focusedSessionId === null) return;
+    const kept = keptForChat.current.get(focusedSessionId);
+    keptForChat.current.delete(focusedSessionId);
+    if (kept) controller.restore(kept);
   }, [controller, focusedSessionId]);
 
   const attachmentActions = useMemo<ChatAttachmentActions>(
@@ -167,7 +176,19 @@ export function useAttachmentCommands(
     [controller]
   );
 
+  const uploadedIds = useCallback(() => controller.readyIds(), [controller]);
+  const returnFiles = useCallback<AttachmentCommands["returnFiles"]>(
+    (sessionId, ids) => {
+      if (sessionRef.current === sessionId) return;
+      const taken = controller.take(ids);
+      if (taken.length > 0) keptForChat.current.set(sessionId, taken);
+    },
+    [controller]
+  );
+
   return {
+    uploadedIds,
+    returnFiles,
     attachments,
     attachmentActions,
     prepareSend,

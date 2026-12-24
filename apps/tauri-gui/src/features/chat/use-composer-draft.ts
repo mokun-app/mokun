@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   composerDraftOf,
   dropSentDraft,
+  forgetUnconfirmed,
   keepComposerDraft,
   onDraftHandedBack
 } from "../../application/composer-drafts.js";
@@ -177,6 +178,7 @@ function useDraftSend(input: ComposerDraftInput, draft: string, clear: (sent: st
     setSending(true);
     setError(null);
     const session = input.sessionId;
+    forgetUnconfirmed(session);
     try {
       const result = await dispatchDraft(input.onSend, draft, input.commands, input.mcpServers);
       if (result.ok) {

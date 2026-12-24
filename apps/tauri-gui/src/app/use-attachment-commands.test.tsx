@@ -59,3 +59,18 @@ describe("useAttachmentCommands provisional reference", () => {
     expect(prepared).toEqual({ ok: false, reason: "Gone." });
   });
 });
+
+describe("useAttachmentCommands uploads of a failed start", () => {
+  it("wait for their chat while another one is in front, without being released", () => {
+    const chatStore = { executeRaw: vi.fn() } as unknown as ChatStore;
+    const hook = renderHook(({ session }) => useAttachmentCommands(chatStore, "c1", session), {
+      initialProps: { session: "elsewhere" }
+    });
+    act(() => void hook.result.current.attachmentActions.adoptAdmitted?.(admitted));
+    act(() => hook.result.current.returnFiles("new-chat", ["att-1"]));
+    expect(hook.result.current.attachments.drafts).toEqual([]);
+    hook.rerender({ session: "new-chat" });
+    expect(hook.result.current.uploadedIds()).toEqual(["att-1"]);
+    expect(chatStore.executeRaw).not.toHaveBeenCalled();
+  });
+});

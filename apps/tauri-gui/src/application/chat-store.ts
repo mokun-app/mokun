@@ -109,6 +109,8 @@ export interface SendMessageResult {
   missing?: string[];
   /** Where the refusal is fixed (`provider_unselected`: Providers). */
   remedy?: ProviderRemedy;
+  /** No answer came (timeout, dropped connection): the runtime may hold the message. */
+  unknown?: true;
 }
 
 export class ChatStore {
@@ -332,7 +334,7 @@ export class ChatStore {
     });
     if (outcome.kind === "transportError") {
       this.unknownSends.record(sendSession, clientMessageId, text, this.view.stream.messages);
-      return { ok: false, queued: false, reason: outcome.message };
+      return { ok: false, queued: false, reason: outcome.message, unknown: true };
     }
     this.unknownSends.clear(sendSession);
     if (outcome.kind === "envelopeError") {

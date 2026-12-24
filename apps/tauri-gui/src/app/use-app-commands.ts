@@ -14,7 +14,7 @@ import type { ChatStore, ShellChatView } from "../application/chat-store.js";
 import type { MokunSurfaceMode } from "@mokun/runtime/ipc/browser";
 import type { AppShellState } from "../application/app-shell-store.js";
 import { deliverCodeStartMessage } from "../application/code-start.js";
-import { handBackDraft } from "../application/composer-drafts.js";
+import { handBackDraft, handBackUnconfirmed } from "../application/composer-drafts.js";
 import { runStart, type StartRequest } from "../application/start-chat.js";
 import { chatProjectToServe } from "../application/design-shell.js";
 import type { ChatProjectSummary, SessionStoreState } from "../application/session-store.js";
@@ -228,6 +228,8 @@ export function useAppCommands(
     prepareSend,
     settleSend,
     attachStaged,
+    uploadedIds,
+    returnFiles,
     holdAcrossSwitch
   } = useAttachmentCommands(chatStore, view.stream.connectionId, view.focusedSessionId);
 
@@ -283,7 +285,11 @@ export function useAppCommands(
         send: transcriptCommands.sendMessage,
         hold: holdAcrossSwitch,
         returnText: (sessionId, text) =>
-          handBackDraft(sessionId ?? chatStore.getSnapshot().focusedSessionId, text)
+          handBackDraft(sessionId ?? chatStore.getSnapshot().focusedSessionId, text),
+        returnUnconfirmed: handBackUnconfirmed,
+        uploadedIds,
+        returnFiles,
+        report: (reason) => showToast(reason, { isError: true })
       },
       request
     );

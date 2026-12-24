@@ -152,6 +152,8 @@ const en = {
     attachmentsUploading: "Attachments are still uploading",
     sendFailed: "Send failed",
     draftKept: "{{error}} — your draft was kept.",
+    mayHaveArrived:
+      "This message may already have arrived. Check the chat before sending it again.",
     stopFailed: "The response could not be stopped.",
     thinkingFailed: "The thinking level could not be changed.",
     connecting: "Connecting…",
@@ -750,6 +752,8 @@ export const chat: SectionCatalogs<typeof en> = {
       attachmentsUploading: "Anhänge werden noch hochgeladen",
       sendFailed: "Senden fehlgeschlagen",
       draftKept: "{{error}} – dein Entwurf wurde behalten.",
+      mayHaveArrived:
+        "Diese Nachricht ist vielleicht schon angekommen. Prüfe den Chat, bevor du sie erneut sendest.",
       stopFailed: "Die Antwort konnte nicht gestoppt werden.",
       thinkingFailed: "Die Denktiefe konnte nicht geändert werden.",
       connecting: "Verbindung wird hergestellt…",
@@ -1347,6 +1351,8 @@ export const chat: SectionCatalogs<typeof en> = {
       attachmentsUploading: "Los adjuntos aún se están subiendo",
       sendFailed: "No se pudo enviar",
       draftKept: "{{error}}: se conservó tu borrador.",
+      mayHaveArrived:
+        "Puede que este mensaje ya haya llegado. Revisa el chat antes de volver a enviarlo.",
       stopFailed: "No se pudo detener la respuesta.",
       thinkingFailed: "No se pudo cambiar el nivel de razonamiento.",
       connecting: "Conectando…",
@@ -1957,6 +1963,8 @@ export const chat: SectionCatalogs<typeof en> = {
       attachmentsUploading: "Les pièces jointes sont encore en cours d’envoi",
       sendFailed: "Échec de l’envoi",
       draftKept: "{{error}} — votre brouillon a été conservé.",
+      mayHaveArrived:
+        "Ce message est peut-être déjà arrivé. Vérifiez le chat avant de le renvoyer.",
       stopFailed: "La réponse n’a pas pu être arrêtée.",
       thinkingFailed: "Le niveau de réflexion n’a pas pu être modifié.",
       connecting: "Connexion…",
@@ -2564,6 +2572,7 @@ export const chat: SectionCatalogs<typeof en> = {
       attachmentsUploading: "附件仍在上传",
       sendFailed: "发送失败",
       draftKept: "{{error}}——草稿已保留。",
+      mayHaveArrived: "此消息可能已经送达。重新发送前请先查看聊天。",
       stopFailed: "无法停止回复。",
       thinkingFailed: "无法更改思考级别。",
       connecting: "正在连接…",
@@ -3142,6 +3151,8 @@ export const chat: SectionCatalogs<typeof en> = {
       attachmentsUploading: "添付ファイルをまだアップロード中です",
       sendFailed: "送信に失敗しました",
       draftKept: "{{error}}（下書きは保持されています）",
+      mayHaveArrived:
+        "このメッセージはすでに届いている可能性があります。再送する前にチャットを確認してください。",
       stopFailed: "応答を停止できませんでした。",
       thinkingFailed: "思考レベルを変更できませんでした。",
       connecting: "接続中…",

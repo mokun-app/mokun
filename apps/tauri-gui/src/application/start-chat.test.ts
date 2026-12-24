@@ -17,6 +17,10 @@ function port(over: Partial<StartChatPort> = {}): StartChatPort & { calls: strin
     attachStaged: note("attach", null),
     send: note("send", { ok: true }),
     returnText: () => void calls.push("return"),
+    returnUnconfirmed: () => void calls.push("return-unconfirmed"),
+    uploadedIds: () => [],
+    returnFiles: () => undefined,
+    report: () => void calls.push("report"),
     hold: (run) => run(),
     ...over
   };
@@ -57,14 +61,13 @@ describe("runStart", () => {
     await expect(runStart(port({ createSession: refused, send }), request)).rejects.toThrow(
       "refused"
     );
-    await expect(runStart(port({ selectModel: refused, send }), request)).rejects.toThrow(
-      "refused"
-    );
+    await runStart(port({ selectModel: refused, send }), request);
     expect(send).not.toHaveBeenCalled();
   });
 
-  it("hands text and files to the new chat when a start nobody can retry is refused", async () => {
+  it("hands text and files to the new chat when the model is refused", async () => {
     const returnText = vi.fn();
+    const report = vi.fn();
     const attachStaged = vi.fn(async () => null);
     const send = vi.fn(async () => ({ ok: true }));
     const selectModel = async (): Promise<never> => {
@@ -72,40 +75,75 @@ describe("runStart", () => {
     };
     const staged = [{ id: "1", label: "a.txt", file: new File(["a"], "a.txt") }];
     const request = { text: "hi", choice: { model: { id: "m" } }, staged };
-    const p = port({ selectModel, returnText, attachStaged, send });
-    await expect(runStart(p, { ...request, returnToDraft: true })).rejects.toThrow("refused");
+    await runStart(port({ selectModel, returnText, attachStaged, send, report }), request);
     expect(returnText).toHaveBeenCalledWith("new-chat", "hi");
     expect(attachStaged).toHaveBeenCalledWith(staged);
+    expect(report).toHaveBeenCalledWith("refused");
     expect(send).not.toHaveBeenCalled();
   });
 
-  it("uploads once when the send itself is refused, and names no chat when none was made", async () => {
+  it("returns a refused message to its chat without the note, and says why", async () => {
     const returnText = vi.fn();
+    const returnUnconfirmed = vi.fn();
+    const report = vi.fn();
+    const p = port({
+      returnText,
+      returnUnconfirmed,
+      report,
+      send: async () => ({ ok: false, reason: "No provider" })
+    });
+    await runStart(p, { text: "hi", staged: [] });
+    expect(returnText).toHaveBeenCalledWith("new-chat", "hi");
+    expect(returnUnconfirmed).not.toHaveBeenCalled();
+    expect(report).toHaveBeenCalledWith("No provider");
+  });
+
+  it("returns an unanswered message with the note and its uploads, without a toast", async () => {
+    const returnUnconfirmed = vi.fn();
+    const returnFiles = vi.fn();
     const attachStaged = vi.fn(async () => null);
+    const p = port({
+      attachStaged,
+      returnUnconfirmed,
+      returnFiles,
+      uploadedIds: () => ["att-1"],
+      send: async () => ({ ok: false, unknown: true })
+    });
     const staged = [{ id: "1", label: "a", file: new File([], "a") }];
-    const request = { text: "hi", staged, returnToDraft: true };
-    const unsent = port({ returnText, attachStaged, send: async () => ({ ok: false }) });
-    await expect(runStart(unsent, request)).rejects.toThrow();
+    await runStart(p, { text: "hi", staged });
+    expect(returnUnconfirmed).toHaveBeenCalledWith("new-chat", "hi", ["att-1"]);
+    expect(returnFiles).toHaveBeenCalledWith("new-chat", ["att-1"]);
     expect(attachStaged).toHaveBeenCalledOnce();
+    expect(p.calls).not.toContain("report");
+  });
+
+  it("returns nothing for a message that was taken", async () => {
+    const p = port();
+    await runStart(p, { text: "hi", staged: [], returnToDraft: true });
+    expect(p.calls).toEqual(["create", "send"]);
+  });
+
+  it("rejects when no chat was made: the start screen keeps the text, or the composer gets it", async () => {
+    const returnText = vi.fn();
     const createSession = async (): Promise<never> => {
       throw new Error("no chat");
     };
+    const request = { text: "hi", staged: [] };
     await expect(runStart(port({ createSession, returnText }), request)).rejects.toThrow("no chat");
+    expect(returnText).not.toHaveBeenCalled();
+    await expect(
+      runStart(port({ createSession, returnText }), { ...request, returnToDraft: true })
+    ).rejects.toThrow("no chat");
     expect(returnText).toHaveBeenLastCalledWith(null, "hi");
   });
 
-  it("leaves the text with a start screen that is still open", async () => {
-    const p = port({ send: async () => ({ ok: false }) });
-    await expect(runStart(p, { text: "hi", staged: [] })).rejects.toThrow();
-    expect(p.calls).not.toContain("return");
-  });
-
-  it("rejects with the upload failure and sends nothing", async () => {
+  it("keeps an upload failure in the new chat and sends nothing", async () => {
     const send = vi.fn(async () => ({ ok: true }));
-    const p = port({ attachStaged: async () => "Too large", send });
-    await expect(
-      runStart(p, { text: "hi", staged: [{ id: "1", label: "a", file: new File([], "a") }] })
-    ).rejects.toThrow("Too large");
+    const report = vi.fn();
+    const p = port({ attachStaged: async () => "Too large", send, report });
+    await runStart(p, { text: "hi", staged: [{ id: "1", label: "a", file: new File([], "a") }] });
+    expect(report).toHaveBeenCalledWith("Too large");
+    expect(p.calls).toContain("return");
     expect(send).not.toHaveBeenCalled();
   });
 });

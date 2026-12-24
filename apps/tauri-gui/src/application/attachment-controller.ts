@@ -307,6 +307,22 @@ export class AttachmentController {
     for (const id of cleared.detachIds) this.detach(id);
   }
 
+  /** Takes those admitted drafts out of the composer without releasing them. */
+  take(ids: readonly string[]): AttachmentDraft[] {
+    const wanted = new Set(ids);
+    const taken = this.state.drafts.filter((draft) => draft.ipcId && wanted.has(draft.ipcId));
+    if (taken.length === 0) return taken;
+    const drafts = this.state.drafts.filter((draft) => !taken.includes(draft));
+    this.commit({ ...this.state, drafts });
+    return taken;
+  }
+
+  /** Puts drafts `take` took back into the composer. */
+  restore(drafts: readonly AttachmentDraft[]): void {
+    if (drafts.length === 0) return;
+    this.commit({ ...this.state, drafts: [...this.state.drafts, ...drafts] });
+  }
+
   readyIds(): string[] {
     return readyAttachmentIds(this.state);
   }

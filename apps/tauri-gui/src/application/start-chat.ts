@@ -6,11 +6,14 @@
  * focused chat, so they cannot be set earlier), upload the staged files into
  * it, send the first message with their ids. A step that fails ends the start,
  * and the model pick and the message name the new chat, not the focused one.
- * When no screen keeps what was typed, a failed start hands it to the composer:
- * the text as the chat's draft, the files as its pending attachments.
+ * Once the chat exists, a failure hands the message to its composer: the text as
+ * the chat's draft, the files as its pending attachments, and for a send that got
+ * no answer the note that it may have arrived. Before that, the start screen
+ * keeps it, or the composer in front gets it when no screen does.
  */
 
 import type { ComposerCommandView } from "../domain/composer-commands.js";
+import { unknownErrorMessage } from "../domain/unknown-error.js";
 import { uiText } from "../i18n/ui-text.js";
 import type { NativeAttachmentGrant } from "./attachment-controller.js";
 
@@ -38,7 +41,7 @@ export interface StartRequest {
   options?: StartSendOptions | undefined;
   choice?: StartChoice | undefined;
   staged: StagedAttachment[];
-  /** The screen it was typed on is gone, so a failure has to hand it back. */
+  /** The screen it was typed on is gone, so a failure before the chat exists has to hand it back. */
   returnToDraft?: boolean;
 }
 
@@ -54,39 +57,90 @@ export interface StartChatPort {
     text: string,
     options: StartSendOptions | undefined,
     sessionId: string
-  ) => Promise<{ ok: boolean; reason?: string | undefined }>;
+  ) => Promise<{ ok: boolean; reason?: string | undefined; unknown?: boolean | undefined }>;
   /** Puts an unsent text into that chat's composer; null when no chat was created. */
   returnText: (sessionId: string | null, text: string) => void;
+  /** `returnText` for a send that got no answer. */
+  returnUnconfirmed: (sessionId: string, text: string, attachmentIds: readonly string[]) => void;
+  /** The admitted uploads of the focused composer. */
+  uploadedIds: () => string[];
+  /** Keeps those uploads for that chat when another one is in front by now. */
+  returnFiles: (sessionId: string, attachmentIds: readonly string[]) => void;
+  /** Says why a message that went back to its chat was not sent. */
+  report: (reason: string) => void;
   /** Keeps staged uploads alive across the focus switch the new chat causes. */
   hold: <T>(run: () => Promise<T>) => Promise<T>;
 }
 
-/** Rejects with the reason when the chat could not be started as asked. */
+interface StartProgress {
+  sessionId: string | null;
+  uploaded: boolean;
+  attachmentIds: string[];
+  /** The send got no answer. */
+  unanswered: boolean;
+}
+
+async function deliver(
+  port: StartChatPort,
+  request: StartRequest,
+  progress: StartProgress
+): Promise<void> {
+  const sessionId = await port.createSession();
+  progress.sessionId = sessionId;
+  const { choice } = request;
+  if (choice?.model) await port.selectModel(choice.model.id, choice.model.provider, sessionId);
+  if (choice?.thinking) await port.setThinkingMode(choice.thinking);
+  if (request.staged.length > 0) {
+    progress.uploaded = true;
+    const failure = await port.attachStaged(request.staged);
+    if (failure) throw new Error(failure);
+    progress.attachmentIds = port.uploadedIds();
+  }
+  const sent = await port.send(request.text, request.options, sessionId);
+  if (sent.ok) return;
+  progress.unanswered = sent.unknown === true;
+  throw new Error(sent.reason ?? uiText("app.domain.chat.sendRejected"));
+}
+
+/** The message goes back to the composer of the chat in front or the one just made. */
+async function handBack(
+  port: StartChatPort,
+  request: StartRequest,
+  progress: StartProgress
+): Promise<void> {
+  const { sessionId, attachmentIds } = progress;
+  if (sessionId !== null && progress.unanswered) {
+    port.returnUnconfirmed(sessionId, request.text, attachmentIds);
+  } else port.returnText(sessionId, request.text);
+  if (!progress.uploaded && request.staged.length > 0) {
+    await Promise.allSettled([port.attachStaged(request.staged)]);
+  }
+  if (sessionId !== null) {
+    port.returnFiles(sessionId, progress.uploaded ? attachmentIds : port.uploadedIds());
+  }
+}
+
+/**
+ * Rejects with the reason when no chat was made. A chat that was made holds the message
+ * whatever happens next, so a second send goes to it and never to a second chat.
+ */
 export function runStart(port: StartChatPort, request: StartRequest): Promise<void> {
   return port.hold(async () => {
-    let sessionId: string | null = null;
-    let uploaded = false;
+    const progress: StartProgress = {
+      sessionId: null,
+      uploaded: false,
+      attachmentIds: [],
+      unanswered: false
+    };
     try {
-      sessionId = await port.createSession();
-      const { choice } = request;
-      if (choice?.model) await port.selectModel(choice.model.id, choice.model.provider, sessionId);
-      if (choice?.thinking) await port.setThinkingMode(choice.thinking);
-      if (request.staged.length > 0) {
-        uploaded = true;
-        const failure = await port.attachStaged(request.staged);
-        if (failure) throw new Error(failure);
-      }
-      const sent = await port.send(request.text, request.options, sessionId);
-      if (!sent.ok) throw new Error(sent.reason ?? uiText("app.domain.chat.sendRejected"));
+      await deliver(port, request, progress);
     } catch (cause) {
-      if (request.returnToDraft) {
-        port.returnText(sessionId, request.text);
-        // The reason the start failed stays the one reported.
-        if (!uploaded && request.staged.length > 0) {
-          await Promise.allSettled([port.attachStaged(request.staged)]);
-        }
+      if (progress.sessionId !== null || request.returnToDraft) {
+        await handBack(port, request, progress);
       }
-      throw cause;
+      if (progress.sessionId === null) throw cause;
+      // The composer's own line says it for a send without an answer.
+      if (!progress.unanswered) port.report(unknownErrorMessage(cause));
     }
   });
 }
