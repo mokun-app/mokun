@@ -8,6 +8,7 @@ import { applyWorkplanToolResult, updateActiveEpochSliceState } from "../workpla
 import { formatWorkplanPrompt } from "../workplan/render.js";
 import { projectWorkplanStepStatuses } from "../workplan/progress-projection.js";
 import { evaluatePlanCompletion, planCompleteAdvisory } from "../plan-completion.js";
+import { testDefinitionPending } from "../../tools/project-test-definition.js";
 import { reportsUnrunTestsOnly, tryAdvanceSliceFromEvidence } from "./slice-advance.js";
 import { isToolError } from "./tool-executor.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
@@ -78,6 +79,12 @@ export async function advanceSliceFromToolEvidence(ctx: PostEffectContext): Prom
       // A verdict that is partial only for unrun tests reads as a failure here,
       // yet it is evidence a slice may move on.
       if (!res || (isToolError(res.content) && !reportsUnrunTestsOnly(res.content))) continue;
+      // A verify beside the write in one batch was judged before the write was noted.
+      if (
+        reportsUnrunTestsOnly(res.content) &&
+        testDefinitionPending(loopCtx.evidenceLedger.all(), workspaceRoot)
+      )
+        continue;
       const advance = await tryAdvanceSliceFromEvidence({
         slicePlanState: loopCtx.plan.slicePlanState,
         ledger: loopCtx.evidenceLedger,

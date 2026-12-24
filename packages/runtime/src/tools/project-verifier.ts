@@ -318,7 +318,7 @@ export async function workspaceProjectVerify(options: ProjectVerifyOptions): Pro
     describeNotes(notes) +
     describeCutChecks(skipped) +
     (tests?.definitionPending
-      ? " The test definition was changed in this chat and has not run yet."
+      ? " The test definition was changed earlier in this project and has not run since."
       : "");
 
   return JSON.stringify({

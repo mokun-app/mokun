@@ -35,6 +35,7 @@ import {
   bookObservedToolWrites,
   collectAndAnnounceWrites
 } from "./tool-call-post-effects-writes.js";
+import { noteChangedTestDefinition } from "./tool-call-post-effects-test-definition.js";
 import { applySiblingWriteNote } from "./tool-call-post-effects-sibling-writes.js";
 import { applyRecoveryMoveExit } from "./recovery-mode-exit.js";
 import { applyPostWriteVerification } from "./tool-call-post-effects-write-verify.js";
@@ -100,6 +101,8 @@ export async function applyRegularToolPostEffects(
   // the QA/evidence cluster.
   bookObservedToolWrites(ctx);
   await applyQaEvidenceAndShellEffects(ctx);
+  // Shell writes are booked now too; the slice advance below reads the note.
+  await noteChangedTestDefinition(ctx);
   await applyBrowserVerifyRecoveryEffects(ctx);
   applyBackgroundWaitEscalation(ctx);
   applyShellEditHint(ctx);

@@ -406,12 +406,13 @@ describe("a test run that cannot start", () => {
   });
 
   it("holds a mistyped script over later runs until a test has run", async () => {
+    const before = await workspace({ "package.json": project("node --test") });
     const root = await workspace({ "package.json": project("nod --test") });
-    const first = await verify(root, ["package.json"]);
+    const first = await verify(root, ["package.json"], before);
     const later = await verify(root, []);
     for (const result of [first, later]) {
       expect(result).not.toHaveProperty("unrun_tests_only");
-      expect(result.summary).toContain("has not run yet");
+      expect(result.summary).toContain("has not run since");
     }
 
     // The definition runs once the program exists, then cannot run again.
@@ -420,7 +421,7 @@ describe("a test run that cannot start", () => {
     await writeFile(bin, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
     await writeFile(path.join(root, "package.json"), project("nod --test"), "utf8");
     const ran = await verify(root, []);
-    expect(ran.summary).not.toContain("has not run yet");
+    expect(ran.summary).not.toContain("has not run since");
   });
 
   it("lets a run that only adds a dependency move on", async () => {
@@ -448,7 +449,7 @@ describe("a test run that cannot start", () => {
     });
     const result = await verify(await workspace(files), ["package.json", "t.sh"], before);
     expect(result).not.toHaveProperty("unrun_tests_only");
-    expect(result.summary).toContain("has not run yet");
+    expect(result.summary).toContain("has not run since");
   });
 
   it("keeps a declared dependency that is not installed the project's own problem", async () => {

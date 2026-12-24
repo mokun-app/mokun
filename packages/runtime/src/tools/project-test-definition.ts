@@ -1,18 +1,23 @@
 /**
  * Whether tests that cannot run here are a fact about this machine or about the
- * work. The work's: the chat changed what defines the test run and no test has
- * run that definition since, or the test script's program is a dependency of
- * the project that is not installed. The pending definition is recorded in the
- * workspace evidence ledger, so it holds across runs until a test run happens.
+ * work. The work's: the test definition was changed and no test has run it
+ * since, or the test script's program is a dependency of the project that is
+ * not installed. The pending definition is noted in the workspace evidence
+ * ledger, so like all evidence it is a fact about the project's tree: it holds
+ * for every chat until a test run happens.
  */
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 import { EvidenceLedger, hashEvidenceValue } from "../agent/evidence/evidence-ledger.js";
 import { WorkspaceEvidenceStore } from "../agent/evidence/workspace-evidence-store.js";
-import { INSTRUCTION_BASENAMES, loadProjectCheckCommands } from "../agent/project-instructions.js";
+import {
+  extractAgentsMdCheckCommands,
+  INSTRUCTION_BASENAMES,
+  loadProjectCheckCommands
+} from "../agent/project-instructions.js";
+import type { EvidenceRecord } from "../agent/evidence/types.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { PROJECT_MANIFEST_FILES } from "./project-scope.js";
 import {
   binaryOnPath,
   followScriptHandoff,
@@ -43,25 +48,37 @@ function readSmallFile(file: string): string | null {
   }
 }
 
-function manifestScripts(root: string): Record<string, unknown> {
-  const read = readPackageManifest(root);
-  const scripts = read.status === "ok" ? read.pkg.scripts : undefined;
-  return scripts && typeof scripts === "object" ? scripts : {};
+/** The text of a workspace file, null where there is none. */
+type TextOf = (rel: string) => string | null;
+
+function diskText(root: string): TextOf {
+  return (rel) => readSmallFile(path.join(root, rel));
+}
+
+function manifestScripts(textOf: TextOf): Record<string, unknown> {
+  try {
+    const manifest: unknown = JSON.parse(textOf("package.json") ?? "{}");
+    const scripts = (manifest as { scripts?: unknown } | null)?.scripts;
+    return scripts && typeof scripts === "object" ? (scripts as Record<string, unknown>) : {};
+  } catch (error) {
+    noteSuppressedError("project-test-definition.manifest", error, "probe");
+    return {};
+  }
 }
 
 /** The package's test scripts, hooks included, each followed to the script that does the work. */
-function testScripts(root: string): string[] {
-  const scripts = manifestScripts(root);
+function testScripts(textOf: TextOf): string[] {
+  const scripts = manifestScripts(textOf);
   return ["pretest", "test", "posttest"].map((name) => followScriptHandoff(scripts, name).body);
 }
 
 /** Workspace files the test scripts name. */
-function scriptFiles(root: string, bodies: readonly string[]): string[] {
+function scriptFiles(textOf: TextOf, bodies: readonly string[]): string[] {
   return bodies
     .flatMap((body) => body.split(/\s+/))
     .map((token) => token.replace(/^\.\//, ""))
     .filter((token) => token && !path.isAbsolute(token) && !token.split("/").includes(".."))
-    .filter((token) => existsSync(path.join(root, token)));
+    .filter((token) => textOf(token) !== null);
 }
 
 function pytestSections(text: string): string[] {
@@ -72,51 +89,116 @@ function pytestSections(text: string): string[] {
   });
 }
 
+/** The check commands the project's instructions declare. */
+function declaredChecks(root: string, textOf: TextOf): string[] {
+  for (const name of INSTRUCTION_BASENAMES) {
+    const text = textOf(name);
+    if (text !== null) return extractAgentsMdCheckCommands(text);
+  }
+  return loadProjectCheckCommands(root);
+}
+
 /** Everything of the project that says how its tests run; a new dependency changes none of it. */
-export function testDefinition(root: string): string {
-  const scripts = testScripts(root);
-  const read = (rel: string): string | null => readSmallFile(path.join(root, rel));
+export function testDefinition(root: string, textOf: TextOf = diskText(root)): string {
+  const scripts = testScripts(textOf);
   return JSON.stringify({
     scripts,
-    files: [...scriptFiles(root, scripts), ...TEST_CONFIG_FILES].map((rel) => [rel, read(rel)]),
-    sections: SECTIONED_MANIFESTS.map((rel) => pytestSections(read(rel) ?? "")),
-    declared: loadProjectCheckCommands(root)
+    files: [...scriptFiles(textOf, scripts), ...TEST_CONFIG_FILES].map((rel) => [rel, textOf(rel)]),
+    sections: SECTIONED_MANIFESTS.map((rel) => pytestSections(textOf(rel) ?? "")),
+    declared: declaredChecks(root, textOf)
   });
 }
 
-/** Without a tree to compare with: whether the run wrote any file a definition can live in. */
-function wroteADefiningFile(root: string, written: readonly string[]): boolean {
-  const named = new Set(scriptFiles(root, testScripts(root)));
-  const names = new Set<string>([
-    ...PROJECT_MANIFEST_FILES,
-    ...TEST_CONFIG_FILES,
-    "setup.cfg",
-    ...(loadProjectCheckCommands(root).length > 0 ? INSTRUCTION_BASENAMES : [])
-  ]);
-  return written.some((file) => named.has(file) || names.has(path.basename(file)));
+function latestNote(
+  records: readonly EvidenceRecord[],
+  definition: string
+): EvidenceRecord | undefined {
+  return records
+    .filter((r) => r.checkId === DEFINITION_CHECK_ID && r.identity.checkArgsHash === definition)
+    .at(-1);
 }
 
-async function changedByThisRun(
-  root: string,
-  writtenFiles: readonly string[],
-  baseline: VerifyBaselineRunner | undefined
-): Promise<boolean> {
-  const written = writtenFiles.map((file) =>
-    (path.isAbsolute(file) ? path.relative(root, file) : file).replace(/^\.\//, "")
+/** Whether the definition as it is on disk was changed and no test has run it. */
+export function testDefinitionPending(records: readonly EvidenceRecord[], root: string): boolean {
+  return latestNote(records, hashEvidenceValue(testDefinition(root)))?.outcome === "unknown";
+}
+
+async function storedRecords(store: WorkspaceEvidenceStore): Promise<readonly EvidenceRecord[]> {
+  const ledger = new EvidenceLedger();
+  await store.loadInto(ledger);
+  return ledger.all();
+}
+
+/** Appends the note to `ledger` and saves it; records of one file merge by id. */
+async function saveNote(
+  store: WorkspaceEvidenceStore,
+  ledger: EvidenceLedger,
+  definition: string,
+  outcome: "unknown" | "pass"
+): Promise<void> {
+  const record = ledger.append({
+    checkId: DEFINITION_CHECK_ID,
+    checkVersion: "1",
+    subject: [],
+    outcome,
+    summary: outcome === "pass" ? "Test definition ran." : "Test definition changed, not run yet.",
+    identity: { subjectHashes: {}, checkArgsHash: definition, epoch: DEFINITION_CHECK_ID }
+  });
+  const note = new EvidenceLedger();
+  note.append(record);
+  await store.save(note);
+}
+
+export interface WrittenTestDefinitionFacts {
+  workspaceRoot: string;
+  /** Workspace-relative or absolute paths the run wrote. */
+  writtenFiles: readonly string[];
+  /** A written file before the run: null when it did not exist, undefined when that is not known. */
+  preImage: (rel: string) => string | null | undefined;
+  /** The run's ledger; the note joins it and the workspace store. */
+  ledger: EvidenceLedger;
+}
+
+/**
+ * Notes at write time that the run changed how the tests run, so the note does
+ * not depend on the run verifying. A file that can hold a definition and has no
+ * known earlier text counts as a change.
+ */
+export async function noteWrittenTestDefinition(facts: WrittenTestDefinitionFacts): Promise<void> {
+  const root = facts.workspaceRoot;
+  const written = new Set(
+    facts.writtenFiles.map((file) =>
+      (path.isAbsolute(file) ? path.relative(root, file) : file).replace(/^\.\//, "")
+    )
   );
-  if (written.length === 0) return false;
-  const before = await baseline?.(
-    (tree) => Promise.resolve(testDefinition(tree)),
-    "test-definition"
-  );
-  return before ? before.raw !== testDefinition(root) : wroteADefiningFile(root, written);
+  if (written.size === 0) return;
+  const disk = diskText(root);
+  const defining = new Set<string>([
+    "package.json",
+    ...TEST_CONFIG_FILES,
+    ...SECTIONED_MANIFESTS,
+    ...INSTRUCTION_BASENAMES,
+    ...scriptFiles(disk, testScripts(disk))
+  ]);
+  const candidates = [...written].filter((rel) => defining.has(rel));
+  if (candidates.length === 0) return;
+  const earlier = new Map(candidates.map((rel) => [rel, facts.preImage(rel)]));
+  const before: TextOf = (rel) => (earlier.has(rel) ? (earlier.get(rel) ?? null) : disk(rel));
+  const now = testDefinition(root);
+  const unknown = [...earlier.values()].includes(undefined);
+  if (!unknown && testDefinition(root, before) === now) return;
+  const store = new WorkspaceEvidenceStore(root);
+  const definition = hashEvidenceValue(now);
+  if (latestNote(await storedRecords(store), definition)) return;
+  await saveNote(store, facts.ledger, definition, "unknown");
 }
 
 /** Whether the script's program is one the project declares and has not installed. */
 async function missesADependency(root: string): Promise<boolean> {
   const read = readPackageManifest(root);
   if (read.status !== "ok") return false;
-  const program = simpleScriptProgram(followScriptHandoff(manifestScripts(root), "test").body);
+  const body = followScriptHandoff(manifestScripts(diskText(root)), "test").body;
+  const program = simpleScriptProgram(body);
   const declared = { ...read.pkg.dependencies, ...read.pkg.devDependencies };
   if (!program || !(program in declared)) return false;
   return !(resolveNodeBin(root, program) ?? (await binaryOnPath(program)));
@@ -127,47 +209,42 @@ export interface UnrunTestFacts {
   /** `ran`: the test check executed; `unrun`: it could not. */
   tests: "ran" | "unrun";
   writtenFiles: readonly string[];
+  /** The tree before the run, where one can be rebuilt (writes the note has not seen yet). */
   baseline?: VerifyBaselineRunner | undefined;
 }
 
 export interface UnrunTestVerdict {
-  /** The chat changed the test definition and it has not run yet. */
+  /** The test definition was changed and has not run yet. */
   definitionPending: boolean;
   /** Unrun for a reason of this machine alone. */
   machines: boolean;
 }
 
-/** Judges a test check and keeps the ledger's note of a definition still waiting for its first run. */
+async function changedSinceBaseline(facts: UnrunTestFacts): Promise<boolean> {
+  if (facts.writtenFiles.length === 0) return false;
+  const before = await facts.baseline?.(
+    (tree) => Promise.resolve(testDefinition(tree)),
+    "test-definition"
+  );
+  return (
+    before !== undefined && before !== null && before.raw !== testDefinition(facts.workspaceRoot)
+  );
+}
+
+/** Judges a test check and keeps the note of which definition has run. */
 export async function judgeUnrunTests(facts: UnrunTestFacts): Promise<UnrunTestVerdict> {
   const root = facts.workspaceRoot;
   const store = new WorkspaceEvidenceStore(root);
-  const ledger = new EvidenceLedger();
-  await store.loadInto(ledger);
   const definition = hashEvidenceValue(testDefinition(root));
-  const latest = ledger
-    .all()
-    .filter((r) => r.checkId === DEFINITION_CHECK_ID && r.identity.checkArgsHash === definition)
-    .at(-1);
-  let pending = latest?.outcome === "unknown";
-  const changed =
-    facts.tests === "unrun" &&
-    !pending &&
-    (await changedByThisRun(root, facts.writtenFiles, facts.baseline));
-  if (changed || (pending && facts.tests === "ran")) {
-    const note = new EvidenceLedger();
-    note.append({
-      checkId: DEFINITION_CHECK_ID,
-      checkVersion: "1",
-      subject: [],
-      outcome: changed ? "unknown" : "pass",
-      summary: changed ? "Test definition changed, not run yet." : "Test definition ran.",
-      identity: { subjectHashes: {}, checkArgsHash: definition, epoch: DEFINITION_CHECK_ID }
-    });
-    await store.save(note);
-    pending = changed;
+  const latest = latestNote(await storedRecords(store), definition);
+  if (facts.tests === "ran") {
+    if (latest?.outcome !== "pass") await saveNote(store, new EvidenceLedger(), definition, "pass");
+    return { definitionPending: false, machines: false };
   }
-  return {
-    definitionPending: pending,
-    machines: facts.tests === "unrun" && !pending && !(await missesADependency(root))
-  };
+  let pending = latest?.outcome === "unknown";
+  if (!latest && (await changedSinceBaseline(facts))) {
+    await saveNote(store, new EvidenceLedger(), definition, "unknown");
+    pending = true;
+  }
+  return { definitionPending: pending, machines: !pending && !(await missesADependency(root)) };
 }
