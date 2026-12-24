@@ -1,8 +1,7 @@
 /**
  * A rail group's header line: the disclosure gutter, the activity icon (or plan glyph), the title
- * and the trailing cluster (summed diff, then the time or the running thought's clock). The line
- * ends where the rows' clusters end. ⌥-click, or "Expand all" in the line's context menu, opens
- * the group with everything in it.
+ * and right after it the cluster (summed diff, then the time or the running thought's clock).
+ * ⌥-click, or "Expand all" in the line's context menu, opens the group with everything in it.
  */
 
 import type { CSSProperties, JSX, KeyboardEvent, MouseEvent } from "react";
@@ -166,7 +165,6 @@ export function GroupHeaderButton(props: GroupHeaderProps): JSX.Element {
             {header.clock}
           </span>
         ) : null}
-        <span aria-hidden="true" style={{ flex: 1 }} />
         <span
           data-role="turn-cluster"
           style={{
@@ -187,7 +185,6 @@ export function GroupHeaderButton(props: GroupHeaderProps): JSX.Element {
               data-role="turn-trailing"
               style={{
                 position: "relative",
-                textAlign: "end",
                 whiteSpace: "nowrap",
                 color: palette.railInk
               }}

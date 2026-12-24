@@ -210,7 +210,7 @@ struct TurnCollapsedExploreGroup: View {
                 // What is running names the glyph too; a group of one thought has only the brain.
                 headerGlyph(liveLine != nil || headerSourceSteps.isEmpty ? steps : headerSourceSteps)
             } content: {
-                // One line: the summary truncates; the cluster (diff, trailing text) never wraps.
+                // One line: the summary truncates; the cluster (diff, trailing text) follows it and never wraps.
                 HStack(alignment: .center, spacing: 8) {
                     RailHeaderTitle(
                         line: liveLine == nil && parts.contains(where: \.isFailed)
@@ -222,7 +222,6 @@ struct TurnCollapsedExploreGroup: View {
                             ),
                         fontSize: fontSize
                     )
-                    Spacer(minLength: 0)
                     headerCluster(headerSourceSteps, trailing: trailing, showsDiff: shipped.showsDiff)
                 }
                 .accessibilityHidden(true)
@@ -245,9 +244,9 @@ struct TurnCollapsedExploreGroup: View {
         )
     }
 
-    /// The header's trailing cluster: the summed diff (only while rows hide, else each row says its own),
-    /// then the time chip. The digits grow leftwards, so only a truncated title reflows; the time fades
-    /// in and out in `standard`, its changed digits slide.
+    /// What follows the header's title: the summed diff (only while rows hide, else each row says its own),
+    /// then the time chip. The time ends the line, so its digits move nothing; it fades in and out in
+    /// `standard`, its changed digits slide.
     private func headerCluster(
         _ headerSourceSteps: [TurnStepSnapshot], trailing: String?, showsDiff: Bool
     ) -> some View {

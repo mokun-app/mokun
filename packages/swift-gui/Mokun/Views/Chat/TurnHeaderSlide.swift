@@ -88,6 +88,5 @@ struct RailHeaderTitle: View {
                 ExploreCollapseSummaryText(parts: parts, fontSize: fontSize, style: .title)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
