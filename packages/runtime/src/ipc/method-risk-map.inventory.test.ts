@@ -336,6 +336,7 @@ describe("companion read-back projection", () => {
           transport: "stdio",
           enabled: true,
           scope: "project",
+          offInApp: true,
           command: HOME_PATH,
           args: [HOME_PATH],
           cwd: HOME_PATH,
@@ -347,7 +348,7 @@ describe("companion read-back projection", () => {
         }
       ]
     });
-    expect(serialized(projected)).not.toMatch(/canary/);
+    expect(serialized(projected)).not.toMatch(/canary|offInApp/);
     expect(projected).toMatchObject({
       servers: [{ name: "files", enabled: true, connected: true, tools: [{ name: "read" }] }]
     });

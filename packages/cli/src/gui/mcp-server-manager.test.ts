@@ -590,4 +590,49 @@ describe("McpServerManager", () => {
       expect(deleted).toEqual([]);
     });
   });
+
+  it("marks a project row that launches what the app switched off", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      const notes = { command: "node", args: ["notes.js"] };
+      manager.addGlobalServer(JSON.stringify({ name: "notes", ...notes }));
+      manager.addGlobalServer(JSON.stringify({ name: "files", command: "node" }));
+      manager.addProjectServer(JSON.stringify({ name: "notes", ...notes }));
+      fs.writeFileSync(
+        path.join(workspaceRoot, ".mcp.json"),
+        JSON.stringify({ mcpServers: { files: { command: "node", args: ["other.js"] } } })
+      );
+      const row = (name: string) => manager.listServers().find((entry) => entry.name === name);
+
+      expect(row("notes")?.offInApp).toBeUndefined();
+      manager.toggleServer("notes", false, "global");
+      manager.toggleServer("files", false, "global");
+
+      expect(row("notes")).toMatchObject({ scope: "project", enabled: false, offInApp: true });
+      // Another launch is its own server with its own switch.
+      expect(row("files")?.offInApp).toBeUndefined();
+      manager.toggleServer("notes", true, "project");
+      expect(row("notes")).toMatchObject({ enabled: false, offInApp: true });
+    });
+  });
+
+  it("marks another tool's row the same way", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      const notes = { command: "node", args: ["notes.js"] };
+      manager.addGlobalServer(JSON.stringify({ name: "notes", ...notes }));
+      manager.toggleServer("notes", false, "global");
+      fs.mkdirSync(workspaceRoot, { recursive: true });
+      fs.writeFileSync(
+        path.join(workspaceRoot, ".mcp.json"),
+        JSON.stringify({ mcpServers: { notes } })
+      );
+
+      expect(manager.listServers().find((entry) => entry.name === "notes")).toMatchObject({
+        readOnly: true,
+        enabled: false,
+        offInApp: true
+      });
+    });
+  });
 });

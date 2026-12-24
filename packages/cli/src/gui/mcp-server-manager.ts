@@ -6,6 +6,7 @@ import {
   expandMcpLaunchPath,
   isRecord,
   mcpBundlesRoot,
+  mcpServerLaunchDigest,
   noteSuppressedError,
   parsePastedMcpText,
   readForeignMcpConfigs,
@@ -58,6 +59,8 @@ export type McpServerListEntry = McpServerConfigLocal & {
   surfaces?: BundledMcpSurface[];
   /** False iff the project the list was asked for switched this server off for itself. */
   projectEnabled?: boolean;
+  /** True for a project row that launches what the app's switched-off server launches: no project can turn it on. */
+  offInApp?: boolean;
   /** True for a project server another tool's repo file declares: listed, never edited or removed here. */
   readOnly?: boolean;
   /** Project-relative path of the file behind a `readOnly` row. */
@@ -171,6 +174,12 @@ export class McpServerManager {
     // Compared as stored: a row loses its client secret, which is part of the launch.
     const underAppSwitches = (server: McpServerConfigLocal): McpServerConfigLocal =>
       withGlobalSwitches(server, appByName.get(server.name));
+    const offInApp = (server: McpServerConfigLocal): { offInApp?: true } => {
+      const app = appByName.get(server.name);
+      return app && !app.enabled && mcpServerLaunchDigest(app) === mcpServerLaunchDigest(server)
+        ? { offInApp: true }
+        : {};
+    };
     const global = appServers.map((server) => decorate(server, "global"));
     const foreign =
       scope === "global"
@@ -178,6 +187,7 @@ export class McpServerManager {
         : readForeignMcpConfigs(this.projectRoot()).flatMap((file) =>
             file.servers.map((server): McpServerListEntry => ({
               ...withoutClientSecret(underAppSwitches(server)),
+              ...offInApp(server),
               scope: "project",
               readOnly: true,
               sourcePath: file.relPath
@@ -186,7 +196,10 @@ export class McpServerManager {
     const project =
       scope === "global"
         ? []
-        : this.readProject().servers.map((server) => decorate(underAppSwitches(server), "project"));
+        : this.readProject().servers.map((server) => ({
+            ...decorate(underAppSwitches(server), "project"),
+            ...offInApp(server)
+          }));
     const byName = new Map<string, McpServerListEntry>();
     for (const server of [...global, ...foreign, ...project]) byName.set(server.name, server);
     const all = [...byName.values()];

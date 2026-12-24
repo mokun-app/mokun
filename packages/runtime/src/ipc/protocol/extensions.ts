@@ -65,6 +65,8 @@ export interface IpcExtensionMethods {
   // A project server another tool's repo file declares (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`) carries
   // `readOnly: true` and `sourcePath` (project-relative file): edit and remove are refused, a project switch-off goes
   // into `projectDisabledMcpServers`.
+  // A project row that launches what the app's switched-off server of that name launches carries `offInApp: true`:
+  // it reads `enabled: false`, and switching it on for the project does not start it.
   listMcpServers: {
     params: { workspaceRoot?: string; scope?: IpcSwitchScope } | undefined;
     result: { servers: unknown[]; switches?: IpcSwitchesWire };
