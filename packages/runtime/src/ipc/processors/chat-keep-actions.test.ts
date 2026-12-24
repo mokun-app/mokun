@@ -63,7 +63,7 @@ describe("keep as the chat's checkpoint sees it", () => {
     ).toBe(path.join(s.library, "dash", "dash.html"));
   });
 
-  it("moves the unit back as one unit when the run is rewound", () => {
+  it("stays kept when the agent's run is rewound and comes back by undoing the keep", () => {
     const s = setup();
     const page = path.join(s.session, "artifacts", "dash", "dash.html");
     write(page, "v1");
@@ -73,9 +73,17 @@ describe("keep as the chat's checkpoint sees it", () => {
     keepAction(s.deps, [s.project], "sess-a", "artifacts/dash/dash.html");
     expect(fs.existsSync(path.join(s.library, "dash", "dash.html"))).toBe(true);
 
+    const keep = s.checkpoints.listRuns()[0]!;
+    expect(keep).toMatchObject({ user: true, label: "Save to the project" });
+
     s.checkpoints.rewindTo(runId);
 
-    expect(fs.readFileSync(page, "utf8")).toBe("v1");
+    expect(fs.existsSync(page)).toBe(false);
+    expect(fs.readFileSync(path.join(s.library, "dash", "dash.html"), "utf8")).toBe("v2");
+
+    const undone = s.checkpoints.revertFile(keep.runId, "artifacts/dash");
+    expect("error" in undone ? undone.error : "ok").toBe("ok");
+    expect(fs.readFileSync(page, "utf8")).toBe("v2");
     expect(fs.existsSync(path.join(s.library, "dash"))).toBe(false);
     expect(keptLocation(s.session, "artifacts/dash/dash.html")).toBeNull();
   });
@@ -102,18 +110,35 @@ describe("keep as the chat's checkpoint sees it", () => {
     const s = setup();
     write(path.join(s.session, "artifacts", "dash", "dash.html"), "v1");
     keepAction(s.deps, [s.project], "sess-a", "artifacts/dash/dash.html");
-    const runId = s.checkpoints.currentRunId?.() ?? s.checkpoints.listRuns()[0]?.runId;
 
     removeEntryAction(s.deps, s.project, "sess-a", "library/dash/dash.html");
 
     expect(fs.existsSync(path.join(s.library, "dash"))).toBe(false);
     expect(keptLocation(s.session, "artifacts/dash/dash.html")).toBeNull();
-    expect(runId).toBeTruthy();
     expect(listDeletedFiles(s.project)).toMatchObject([{ ref: "library/dash", keptBy: "sess-a" }]);
-    // Recoverable twice over: the rewind of that run brings the whole entry back (the store keeps no stale row).
-    s.checkpoints.rewindTo(s.checkpoints.listRuns().at(-1)!.runId);
-    expect(fs.existsSync(path.join(s.session, "artifacts", "dash", "dash.html"))).toBe(true);
+    // Recoverable twice over: undoing that change brings the whole entry back (the store keeps no stale row).
+    const removal = s.checkpoints.listRuns()[0]!;
+    expect(removal).toMatchObject({ user: true, label: "Delete from the project library" });
+    s.checkpoints.rewindTo(removal.runId);
+    expect(fs.existsSync(path.join(s.library, "dash", "dash.html"))).toBe(true);
     expect(listDeletedFiles(s.project)).toEqual([]);
+  });
+
+  it("records a keep made while the agent works beside the agent's run", () => {
+    const s = setup(true);
+    write(path.join(s.session, "artifacts", "dash", "dash.html"), "v1");
+    write(path.join(s.session, "artifacts", "note", "note.md"), "n1");
+    const agent = s.checkpoints.beginRun("write a note");
+    s.checkpoints.recordBeforeWrite("artifacts/note/note.md");
+    fs.writeFileSync(path.join(s.session, "artifacts", "note", "note.md"), "n2");
+
+    keepAction(s.deps, [s.project], "sess-a", "artifacts/dash/dash.html");
+    s.checkpoints.rewindTo(agent);
+
+    expect(fs.existsSync(path.join(s.library, "dash", "dash.html"))).toBe(true);
+    expect(fs.readFileSync(path.join(s.session, "artifacts", "note", "note.md"), "utf8")).toBe(
+      "n1"
+    );
   });
 });
 

@@ -1,7 +1,8 @@
 /**
- * `recordBeforeWrite` records into the agent's run. A user's own change goes
- * through `CheckpointManager.userChange` instead, or a rewind of the agent
- * would discard it: only the agent's write planes may call it.
+ * `recordBeforeWrite`, `moveSubject` and `removeSubject` record into the
+ * agent's run. A user's own change goes through `CheckpointManager.userChange`
+ * instead, or a rewind of the agent would discard it: only the agent's write
+ * planes may call them.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -21,13 +22,15 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
+const AGENT_RECORD_CALLS = new Set(["recordBeforeWrite", "moveSubject", "removeSubject"]);
+
 function callsAgentRecord(abs: string): boolean {
   const source = ts.createSourceFile(abs, readFileSync(abs, "utf8"), ts.ScriptTarget.Latest);
   const visit = (node: ts.Node): boolean => {
     if (
       ts.isCallExpression(node) &&
       ts.isPropertyAccessExpression(node.expression) &&
-      node.expression.name.text === "recordBeforeWrite"
+      AGENT_RECORD_CALLS.has(node.expression.name.text)
     ) {
       return true;
     }
