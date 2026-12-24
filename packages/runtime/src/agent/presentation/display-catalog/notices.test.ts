@@ -91,7 +91,7 @@ const SAMPLES: { [K in NoticeKind]: [NoticeArgsByKind[K], string] } = {
       notRestoredFiles: "a.ts: EPERM",
       shellRan: true
     },
-    "⏪ Checkpoint restored — 3 file change(s) undone across 2 run(s), conversation rewound. ⚠️ Not restored: a.ts: EPERM ⚠️ Shell commands also ran in the undone run(s) — file changes they made were NOT undone."
+    "⏪ Checkpoint restored — 3 file changes undone in 2 runs, conversation rewound. ⚠️ Not restored: a.ts: EPERM ⚠️ Shell commands also ran in the undone runs — file changes they made were NOT undone."
   ],
   checkpoint_kept: [
     { keptFiles: "src/notes.txt; todo.md" },
