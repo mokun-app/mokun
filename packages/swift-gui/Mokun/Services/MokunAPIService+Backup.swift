@@ -22,6 +22,10 @@ extension MokunAPIService {
         var skippedDecisions: [String]?
         /// Folder access outside a project that stays off until the user allows it.
         var pendingFolderGrants: [RestoredFolderGrant]?
+        /// What an import could not read and left out.
+        var unreadableChats: Int?
+        var unreadableProjects: Int?
+        var unreadableWorkplans: Int?
         var error: String?
         /// `password_required` / `wrong_password` when the archive needs (another) password.
         var errorCode: String?
@@ -34,9 +38,21 @@ extension MokunAPIService {
                 : nil
         }
 
-        /// What an import changed beyond sessions: configuration that grants access, and decisions that were not carried over.
+        /// One line naming how much could not be read; nil when everything could.
+        var unreadableNotice: String? {
+            var left: [String] = []
+            if let count = unreadableChats, count > 0 { left.append(ImportCountText.chats(count)) }
+            if let count = unreadableProjects, count > 0 { left.append(ImportCountText.projects(count)) }
+            if let count = unreadableWorkplans, count > 0 { left.append(String(localized: "\(count) task plans")) }
+            guard !left.isEmpty else { return nil }
+            return String(localized: "Could not be read and left out: \(left.formatted(.list(type: .and, width: .standard))).")
+        }
+
+        /// What an import left out or changed beyond sessions: unreadable records, configuration that grants access,
+        /// and decisions that were not carried over.
         var importNotice: String? {
             var parts: [String] = []
+            if let unreadable = unreadableNotice { parts.append(unreadable) }
             if let restored = restoredConsentConfig, !restored.isEmpty {
                 parts.append(String(localized: "Restored from the archive: \(restored.joined(separator: ", "))."))
             }

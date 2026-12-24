@@ -56,6 +56,10 @@ final class KeptWorktreesTests: XCTestCase {
             KeptWorktreeWording.line(.init(path: ".", reason: "run-ended-unmerged")),
             String(localized: "The copy could not be compared with your project")
         )
+        XCTAssertEqual(
+            KeptWorktreeWording.line(.init(path: "settings.json", reason: "consent")),
+            String(localized: "Only you can change \("settings.json"), so it was not copied over")
+        )
         let size = ByteCountFormatter.string(fromByteCount: 2_000_000, countStyle: .file)
         XCTAssertEqual(KeptWorktreeWording.size(copy("w", complete: false)), String(localized: "At least \(size)"))
     }

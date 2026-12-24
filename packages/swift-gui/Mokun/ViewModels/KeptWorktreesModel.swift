@@ -67,6 +67,8 @@ enum KeptWorktreeWording {
             return String(localized: "\(path) could not be saved for undo, so it was not copied over")
         case "unsafe-link":
             return String(localized: "\(path) is a link that leads outside the project")
+        case "consent":
+            return String(localized: "Only you can change \(path), so it was not copied over")
         case "unsupported":
             return String(localized: "\(path) is not a regular file")
         case "error":

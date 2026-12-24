@@ -31,6 +31,17 @@ final class ProjectScopeRowsTests: XCTestCase {
         XCTAssertFalse(try server(scope: "project", enabled: false, projectEnabled: nil).projectSwitchOn)
     }
 
+    func testAProjectServerHeldOffByTheAppReadsAsOffThere() throws {
+        let data = try JSONSerialization.data(withJSONObject: [
+            "name": "files", "transport": "stdio", "enabled": false, "scope": "project", "offInApp": true
+        ] as [String: Any])
+        let row = try JSONDecoder().decode(McpServerInfo.self, from: data)
+
+        XCTAssertTrue(row.isOffInApp)
+        XCTAssertFalse(row.projectSwitchOn)
+        XCTAssertEqual(row.origin, .project)
+    }
+
     func testOptimisticSwitchTouchesTheFieldTheRuntimeWillChange() throws {
         let app = try server(scope: "global", enabled: true, projectEnabled: true).settingProjectSwitch(false)
         XCTAssertTrue(app.enabled)

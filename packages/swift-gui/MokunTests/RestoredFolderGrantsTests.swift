@@ -90,6 +90,57 @@ final class RestoredFolderGrantsTests: XCTestCase {
         XCTAssertEqual(reloads, 1)
     }
 
+    func testARefusalIsWordedByItsCodeAndKeepsTheRuntimeTextForAnUnknownOne() throws {
+        let json = """
+        {"grants":[],"failed":[
+          {"id":"g1","error":"runtime text","code":"path_missing"},
+          {"id":"g2","error":"runtime text","code":"folder_changed"},
+          {"id":"g3","error":"runtime text","code":"something_new"},
+          {"id":"g4","error":"runtime text"}]}
+        """
+        let failed = try XCTUnwrap(JSONDecoder().decode(RestoredFolderGrantsReply.self, from: Data(json.utf8)).failed)
+
+        XCTAssertEqual(failed.map(\.message), [
+            String(localized: "Not found on this Mac. Connect the drive or put it back, then try again."),
+            String(localized: "Another folder has been set here since. Choose this one again if you still want it."),
+            "runtime text",
+            "runtime text"
+        ])
+    }
+
+    func testTheOtherKindsAreNamedAndARuleStaysAsWritten() throws {
+        let json = """
+        {"grants":[
+          {"id":"w","kind":"worktree","ownerType":"chat","ownerId":"c1","path":"/Volumes/Archive/tree","access":"write"},
+          {"id":"d","kind":"document","ownerType":"project","ownerId":"p1","path":"/Volumes/Archive/a.pdf","access":"read"},
+          {"id":"a","kind":"allowed-path","ownerType":"app","ownerId":"","path":"/Volumes/Archive/shared","access":"read"},
+          {"id":"r","kind":"permission-rule","ownerType":"app","ownerId":"",
+           "path":"Edit(//Users/demo/notes/**)","access":"write"}]}
+        """
+        let grants = try JSONDecoder().decode(RestoredFolderGrantsReply.self, from: Data(json.utf8)).grants
+
+        XCTAssertEqual(grants[0].accessText, "\(String(localized: "Worktree")) · \(String(localized: "Read & write"))")
+        XCTAssertEqual(grants[1].accessText, "\(String(localized: "Document")) · \(String(localized: "Read-only"))")
+        XCTAssertNil(grants[3].accessText)
+        XCTAssertEqual(grants[3].folderText(home: "/Users/demo"), "Edit(//Users/demo/notes/**)")
+        let groups = RestoredGrantGroup.make(grants)
+        XCTAssertEqual(groups.suffix(2).map(\.title), [String(localized: "Remembered folders"), String(localized: "Permission rules")])
+    }
+
+    func testARestoreSaysWhatItCouldNotReadOnlyWhenSomethingWas() throws {
+        func result(_ counts: String) throws -> MokunAPIService.MokunBackupResult {
+            try JSONDecoder().decode(MokunAPIService.MokunBackupResult.self, from: Data("{\"success\":true\(counts)}".utf8))
+        }
+
+        XCTAssertNil(try result(",\"unreadableChats\":0,\"unreadableProjects\":0,\"unreadableWorkplans\":0").unreadableNotice)
+        let some = try result(",\"unreadableChats\":2,\"unreadableProjects\":0,\"unreadableWorkplans\":3")
+        let line = try XCTUnwrap(some.unreadableNotice)
+        XCTAssertTrue(line.contains(ImportCountText.chats(2)))
+        XCTAssertTrue(line.contains(String(localized: "\(3) task plans")))
+        XCTAssertFalse(line.contains(ImportCountText.projects(0)))
+        XCTAssertEqual(some.importNotice, line)
+    }
+
     func testNothingAllowedReloadsNothing() async throws {
         let port = GrantsPort()
         port.listed = try decoded()

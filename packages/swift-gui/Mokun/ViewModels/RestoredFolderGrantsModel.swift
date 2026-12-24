@@ -44,7 +44,7 @@ final class RestoredFolderGrantsModel {
         guard let reply = await send({ try await port.confirmRestoredFolderGrants(ids: ids) }) else { return }
         let failed = reply.failed ?? []
         for id in ids { errors[id] = nil }
-        for entry in failed { errors[entry.id] = entry.error }
+        for entry in failed { errors[entry.id] = entry.message }
         if ids.count > failed.count { await afterAllow() }
     }
 

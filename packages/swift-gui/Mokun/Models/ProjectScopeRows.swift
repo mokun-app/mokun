@@ -21,15 +21,16 @@ extension McpServerInfo {
     var origin: ProjectRowOrigin { scope == "project" ? .project : .app }
 
     /// Off in the app: a project cannot turn on what the app turned off.
-    var isOffInApp: Bool { origin == .app && !enabled }
+    var isOffInApp: Bool { offInApp == true || (origin == .app && !enabled) }
 
     /// The position of the row's switch in a project: its own flag for a project server, this project's
     /// off-list for an app one.
     var projectSwitchOn: Bool {
+        if isOffInApp { return false }
         if isReadOnly { return enabled && (projectEnabled ?? true) }
         switch origin {
         case .project: return enabled
-        case .app: return !isOffInApp && (projectEnabled ?? true)
+        case .app: return projectEnabled ?? true
         }
     }
 

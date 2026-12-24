@@ -178,6 +178,8 @@ struct McpServerInfo: Codable, Identifiable {
     /// A project server read from another tool's file (`sourcePath`, relative to the project): switchable, not editable.
     var readOnly: Bool? = nil
     var sourcePath: String? = nil
+    /// A project server that launches what a switched-off app server launches: the app's switch holds it off.
+    var offInApp: Bool? = nil
 
     /// Enabled, but the live bridge lists nothing and no sign-in is pending — the one state a reconnect can fix.
     var needsReconnect: Bool { enabled && connected == false && needsSignIn != true }
@@ -202,7 +204,7 @@ struct McpServerInfo: Codable, Identifiable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case name, transport, enabled, command, args, url, env, headers, timeoutMs, scope, bundled, surfaces, tools, disabledTools, connected, startInProject, needsSignIn, signInReason, connectError, projectEnabled, readOnly, sourcePath
+        case name, transport, enabled, command, args, url, env, headers, timeoutMs, scope, bundled, surfaces, tools, disabledTools, connected, startInProject, needsSignIn, signInReason, connectError, projectEnabled, readOnly, sourcePath, offInApp
     }
 
     /// Decode `listMcpServers` through JSONSerialization so nested `tools`

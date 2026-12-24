@@ -149118,6 +149118,40 @@
         }
       }
     },
+    "This message may already have arrived. Check the chat before sending it again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Nachricht ist vielleicht schon angekommen. Prüfe den Chat, bevor du sie erneut sendest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede que este mensaje ya haya llegado. Revisa el chat antes de volver a enviarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce message est peut-être déjà arrivé. Vérifiez le chat avant de le renvoyer."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このメッセージはすでに届いている可能性があります。再送する前にチャットを確認してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此消息可能已经送达。重新发送前请先查看聊天。"
+          }
+        }
+      }
+    },
     "This model may be busy" : {
       "localizations" : {
         "de" : {
@@ -165576,6 +165610,107 @@
             "value" : "要撤销这次导入吗？"
           }
         }
+      }
+    },
+    "Another folder has been set here since. Choose this one again if you still want it." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Hier wurde inzwischen ein anderer Ordner festgelegt. Wähle diesen erneut, wenn du ihn noch brauchst." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aquí se ha elegido otra carpeta desde entonces. Vuelve a elegir esta si aún la quieres." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Un autre dossier a été défini ici entre-temps. Choisissez à nouveau celui-ci si vous le voulez encore." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "その後、ここには別のフォルダが設定されました。このフォルダがまだ必要な場合は、もう一度選んでください。" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此处之后已设置了其他文件夹。如果仍需要这个文件夹，请重新选择。" } }
+      }
+    },
+    "Not found on this Mac. Connect the drive or put it back, then try again." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Auf diesem Mac nicht gefunden. Schließe das Laufwerk an oder lege es zurück und versuche es erneut." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se encuentra en este Mac. Conecta el disco o devuélvelo a su sitio e inténtalo de nuevo." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Introuvable sur ce Mac. Branchez le disque ou remettez l’élément en place, puis réessayez." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "この Mac には見つかりません。ドライブを接続するか元の場所に戻してから、もう一度お試しください。" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在这台 Mac 上找不到。请连接磁盘或将其放回原处，然后重试。" } }
+      }
+    },
+    "Mokun cannot give access to this place. Choose another folder." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Mokun kann auf diesen Ort keinen Zugriff geben. Wähle einen anderen Ordner." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mokun no puede dar acceso a este lugar. Elige otra carpeta." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Mokun ne peut pas donner accès à cet emplacement. Choisissez un autre dossier." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Mokun はこの場所へのアクセスを許可できません。別のフォルダを選んでください。" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Mokun 无法授予对此位置的访问权限。请选择其他文件夹。" } }
+      }
+    },
+    "What this belonged to has been deleted. Choose “Don't allow” to remove it." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Wozu das gehörte, wurde gelöscht. Wähle „Nicht erlauben“, um den Eintrag zu entfernen." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aquello a lo que pertenecía se ha eliminado. Elige «No permitir» para quitarlo." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "L’élément auquel cela appartenait a été supprimé. Choisissez «\u00a0Ne pas autoriser\u00a0» pour le retirer." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "これが属していた項目は削除されています。「許可しない」を選ぶと取り除けます。" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "它所属的项目已被删除。选择“不允许”即可移除。" } }
+      }
+    },
+    "Not possible here. Try again from the Chat tab." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Hier nicht möglich. Versuche es im Chat-Tab erneut." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aquí no es posible. Inténtalo de nuevo desde la pestaña Chat." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Impossible ici. Réessayez depuis l’onglet Chat." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ここではできません。「チャット」タブからもう一度お試しください。" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法在此处操作。请在“聊天”标签页中重试。" } }
+      }
+    },
+    "That did not work. Try again." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Das hat nicht geklappt. Versuche es erneut." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No ha funcionado. Inténtalo de nuevo." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Cela n’a pas fonctionné. Réessayez." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "うまくいきませんでした。もう一度お試しください。" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "操作未成功。请重试。" } }
+      }
+    },
+    "Worktree" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Worktree" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Worktree" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Worktree" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ワークツリー" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "工作树" } }
+      }
+    },
+    "Could not be read and left out: %@." : {
+      "comment" : "After restoring a backup; the argument lists counts such as 2 chats and 1 project",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Nicht lesbar und ausgelassen: %@." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se pudo leer y se ha omitido: %@." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Illisible et laissé de côté\u00a0: %@." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "読み取れず除外：%@。" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法读取并已略过：%@。" } }
+      }
+    },
+    "%lld task plans" : {
+      "localizations" : {
+        "en" : { "variations" : { "plural" : { "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld task plan" } }, "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld task plans" } } } } },
+        "de" : { "variations" : { "plural" : { "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld Aufgabenplan" } }, "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld Aufgabenpläne" } } } } },
+        "es" : { "variations" : { "plural" : { "many" : { "stringUnit" : { "state" : "translated", "value" : "%lld de planes de tareas" } }, "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld plan de tareas" } }, "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld planes de tareas" } } } } },
+        "fr" : { "variations" : { "plural" : { "many" : { "stringUnit" : { "state" : "translated", "value" : "%lld plans de tâches" } }, "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld plan de tâches" } }, "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld plans de tâches" } } } } },
+        "ja" : { "variations" : { "plural" : { "other" : { "stringUnit" : { "state" : "translated", "value" : "作業計画 %lld 件" } } } } },
+        "zh-Hans" : { "variations" : { "plural" : { "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld 个任务计划" } } } } }
+      }
+    },
+    "Only you can change %@, so it was not copied over" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "%@ kannst nur du ändern und wurde deshalb nicht übernommen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Solo tú puedes cambiar %@, así que no se copió" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Vous seul pouvez modifier %@, qui n’a donc pas été copié" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ はご自身でのみ変更できるため、コピーされませんでした" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@ 只能由你修改，因此未复制过去" } }
+      }
+    },
+    "No longer in the project's file, still applies on this Mac" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Steht nicht mehr in der Datei des Projekts, gilt auf diesem Mac weiter" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ya no está en el archivo del proyecto, sigue aplicándose en este Mac" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "N’est plus dans le fichier du projet, s’applique toujours sur ce Mac" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "プロジェクトのファイルからは削除されましたが、この Mac では引き続き適用されます" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "项目文件中已没有此项，但在这台 Mac 上仍然生效" } }
       }
     },
     "Folders from the backup" : {
