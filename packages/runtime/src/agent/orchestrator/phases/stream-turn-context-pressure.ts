@@ -24,7 +24,7 @@ import {
   recordProviderContextLimit
 } from "../prompt-compaction-policy.js";
 import { parseProviderOutputCapTokens, recordProviderOutputCap } from "../provider-output-cap.js";
-import { buildProviderRetryRecoveryMode } from "../recovery-mode.js";
+import { buildProviderRetryRecoveryMode } from "../recovery/recovery-mode.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import { rollbackTurnForRecovery } from "../turn-budget-rollback.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";

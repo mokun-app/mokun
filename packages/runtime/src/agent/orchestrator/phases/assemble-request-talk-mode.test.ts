@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { TALK_MODE_NOTICE } from "../../../speech/talk/talk-mode-notice.js";
 import { refreshTurnRunControls } from "./assemble-request.js";
-import type { LoopTurnContext } from "../loop-turn-context.js";
+import type { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import type { RunControlEntry } from "./types.js";
 
 function host(talk: boolean) {

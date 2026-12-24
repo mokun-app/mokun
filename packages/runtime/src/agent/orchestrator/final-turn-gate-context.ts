@@ -19,7 +19,7 @@ import type { PreferredEditFormat } from "../edit-guidance.js";
 import {
   buildRecoveryModeMessageResolved,
   buildTextOnlyPlanRecoveryMode
-} from "./recovery-mode.js";
+} from "./recovery/recovery-mode.js";
 import { classifyChatTurnUserIntent, type ChatTurnUserIntent } from "./answer-commit-policy.js";
 
 /**
@@ -79,7 +79,7 @@ export interface FinalTurnGateInput {
    * final answer. Deliberate `shell_start` tasks (dev servers) are not listed.
    */
   pendingBackgroundShellTasks?: ReadonlyArray<
-    import("./recovery-mode-background-wait.js").BackgroundTaskRef
+    import("./recovery/recovery-mode-background-wait.js").BackgroundTaskRef
   >;
   /**
    * Local-document evidence of this submit (chat): whether document tools ran

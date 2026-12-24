@@ -115,7 +115,7 @@ export const PROMPT_FAMILY_MARKERS: ReadonlyArray<{
   {
     family: "bridge-side",
     marker: "You are a context bridge agent",
-    sourceFile: "packages/runtime/src/agent/orchestrator/history-compaction-bridge.ts"
+    sourceFile: "packages/runtime/src/agent/orchestrator/history/history-compaction-bridge.ts"
   },
   {
     family: "loop-recovery",

@@ -16,7 +16,7 @@ import {
 import { isBrowserQaToolName } from "../../qa-gate.js";
 import type { SubmitCountersHost } from "../host-submit-counters-state.js";
 import { retryAfterRecovery, stopWithAnswer, type RetryTurn } from "./complete-turn.js";
-import type { RecoveryEvent } from "../recovery-engine.js";
+import type { RecoveryEvent } from "../recovery/recovery-engine.js";
 import { spendWebCollectionSwitch } from "./loop-guard-budgets.js";
 import { HARNESS_STOP_REASONING_CYCLE_EXHAUSTED } from "../../harness-stop.js";
 import { verificationOptOut } from "./completion-verification.js";
@@ -26,7 +26,7 @@ import { setStructuredRunControl, type RunControlHost } from "../run-controls.js
 import {
   buildToolCycleRecoveryMode,
   buildNoMutateToolCycleRecoveryMode
-} from "../recovery-mode.js";
+} from "../recovery/recovery-mode.js";
 import { isNoMutateStuckPattern } from "../loop-recovery.js";
 import { hasControlMomentum } from "../control-arbitration.js";
 

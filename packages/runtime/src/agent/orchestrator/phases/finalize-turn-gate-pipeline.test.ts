@@ -4,8 +4,8 @@ import {
   defaultTaskHarnessContext,
   type TaskHarnessContext
 } from "../../task-harness/task-harness-types.js";
-import { LoopTurnContext } from "../loop-turn-context.js";
-import type { LoopSubmitFacts } from "../loop-turn-submit-facts.js";
+import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
+import type { LoopSubmitFacts } from "../loop-turn/loop-turn-submit-facts.js";
 import { FINAL_TURN_GATES } from "../final-turn-gates.js";
 import { buildTextOnlyGateContext, runFinalTurnGates } from "./finalize-turn-gate-pipeline.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";

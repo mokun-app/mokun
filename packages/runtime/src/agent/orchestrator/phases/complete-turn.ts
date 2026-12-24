@@ -12,11 +12,11 @@
  */
 
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
-import type { RecoveryEvent } from "../recovery-engine.js";
+import type { RecoveryEvent } from "../recovery/recovery-engine.js";
 import { truncate } from "../../../utils/text-utils.js";
 import { isSubstantialAssistantAnswer } from "../empty-turn-policy.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
-import type { RunOutputState } from "../loop-turn-output-state.js";
+import type { RunOutputState } from "../loop-turn/loop-turn-output-state.js";
 import { resolveTurnEnding } from "../turn-ending.js";
 import type { VerificationEvidence } from "./completion-verification.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";

@@ -29,7 +29,7 @@
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import type { RetryTurn } from "./phases/complete-turn.js";
 import { retryCause } from "./phases/complete-turn.js";
-import type { LoopTurnContext } from "./loop-turn-context.js";
+import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import type { VerificationBlockerFingerprint } from "../verification-enablement.js";
 
 export interface TurnBudgetSnapshot {

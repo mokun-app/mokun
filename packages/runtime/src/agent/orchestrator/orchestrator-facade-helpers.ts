@@ -8,13 +8,13 @@ import { killInFlightShellTasksOwnedBy } from "../../tools/definitions/handlers/
 import type { ToolRegistry } from "../tool-registry.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import type { WarmTurnSurface } from "../warm-side-call.js";
-import { renderDerivedContextNotices } from "./history-message-sanitizer.js";
+import { renderDerivedContextNotices } from "./history/history-message-sanitizer.js";
 import type { RunHandleState } from "./host-run-state.js";
 import type { SubmitCounterState } from "./host-submit-counters-state.js";
 import type { ToolSurfaceStateHost } from "./host-tool-surface-state.js";
 import type { TurnPhase } from "./turn-state-machine.js";
 import type { TurnStateMachine } from "./turn-state-machine.js";
-import type { LoopTurnContext } from "./loop-turn-context.js";
+import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import { buildTodoTailReminder } from "./todo-tail-reminder.js";
 import type { AgentOrchestratorConfig } from "./types.js";
 import type { QualitySessionDelta } from "../../tools/workspace/workspace-quality-scan.js";

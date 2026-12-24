@@ -5,7 +5,7 @@ import { EvidenceLedger } from "../evidence/evidence-ledger.js";
 import { recordVerificationEvidence } from "../evidence/verification-evidence.js";
 import { renderBlockedRefusal } from "../steering-render.js";
 import { classifyToolResultOutcome, looksLikePolicyBlockContent } from "../tool-result-outcome.js";
-import type { LoopTurnContext } from "./loop-turn-context.js";
+import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import { buildCachedVerifyRefusal, cachedVerifyPass } from "./verify-repeat-pre-guard.js";
 
 function fakeLoop(): { ctx: LoopTurnContext; write: () => void } {

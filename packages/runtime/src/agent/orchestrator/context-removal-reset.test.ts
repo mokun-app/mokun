@@ -13,9 +13,9 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
-import { HistoryManager, type ContextRemovalEvent } from "./history-manager.js";
-import { LoopTurnContext } from "./loop-turn-context.js";
-import { filterRegularToolCalls, type ToolGuardSink } from "./tool-call-pre-guards.js";
+import { HistoryManager, type ContextRemovalEvent } from "./history/history-manager.js";
+import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
+import { filterRegularToolCalls, type ToolGuardSink } from "./tool-call/tool-call-pre-guards.js";
 import { AgentEventEmitter } from "../events.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 

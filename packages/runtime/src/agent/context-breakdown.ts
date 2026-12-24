@@ -22,7 +22,7 @@ import {
   estimateMessageTokens,
   splitContentForEstimation
 } from "./orchestrator/provider-payload-policy.js";
-import { CONTEXT_BRIDGE_HEADER } from "./orchestrator/history-manager-types.js";
+import { CONTEXT_BRIDGE_HEADER } from "./orchestrator/history/history-manager-types.js";
 import { isControlInjectionWrapped } from "./orchestrator/control-injection.js";
 
 /** Where a harness notice in history came from, when its writer said so. */

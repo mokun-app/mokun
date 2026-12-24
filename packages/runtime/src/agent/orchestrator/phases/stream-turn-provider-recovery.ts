@@ -23,8 +23,11 @@ import {
   recordLearnedVisionServingUnavailable
 } from "../../../models/vision-serving-capability.js";
 import type { StreamTurnOutcome, OrchestratorHost, TurnContext } from "./types.js";
-import { buildProviderRetryRecoveryMode, type RecoveryModeState } from "../recovery-mode.js";
-import type { RecoveryEvent } from "../recovery-engine.js";
+import {
+  buildProviderRetryRecoveryMode,
+  type RecoveryModeState
+} from "../recovery/recovery-mode.js";
+import type { RecoveryEvent } from "../recovery/recovery-engine.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import {
   buildTransportRecoveryPlan,

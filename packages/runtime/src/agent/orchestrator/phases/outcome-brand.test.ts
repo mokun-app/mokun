@@ -158,7 +158,7 @@ it("keeps retries branded and recovery budgets finite", () => {
     }
     if (hasUnboundedRecoveryLimit(sf)) unboundedBudgetOffenders.push(rel);
     oversizedBudgetOffenders.push(...oversizedRecoveryLimitCalls(rel, text));
-    if (callsRecoveryEngineDirectly(sf) && !rel.endsWith("orchestrator/recovery-facade.ts")) {
+    if (callsRecoveryEngineDirectly(sf) && !rel.endsWith("orchestrator/recovery/recovery-facade.ts")) {
       directEngineOffenders.push(rel);
     }
   }
@@ -230,9 +230,9 @@ it("does not throw harness budget stops from phase or post-effect code", () => {
   const orchestratorRoot = path.join(AGENT_ROOT, "orchestrator");
   const files = [
     ...walk(path.join(orchestratorRoot, "phases")),
-    ...readdirSync(orchestratorRoot)
+    ...readdirSync(path.join(orchestratorRoot, "tool-call"))
       .filter((entry) => /^tool-call-post-effects.*\.ts$/.test(entry))
-      .map((entry) => path.join(orchestratorRoot, entry))
+      .map((entry) => path.join(orchestratorRoot, "tool-call", entry))
   ];
   expect(files.some((file) => file.endsWith("tool-call-post-effects-loop-failure.ts"))).toBe(true);
   const offenders: string[] = [];

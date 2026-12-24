@@ -13,22 +13,22 @@
  */
 import { describe, expect, it } from "vitest";
 
-import * as recoveryModes from "./recovery-mode.js";
+import * as recoveryModes from "./recovery/recovery-mode.js";
 import {
   buildDiscoveryCraftRecoveryMode,
   isEffectiveHighRungDiscoveryCall,
   requiresHighRungDiscovery
 } from "./discovery-craft-policy.js";
 import { buildStreamWritePathRecoveryMode } from "./stream-write-path-policy.js";
-import { sanitizeProviderMessageSequence } from "./history-message-sanitizer.js";
+import { sanitizeProviderMessageSequence } from "./history/history-message-sanitizer.js";
 import { isHarnessStopText } from "../harness-stop.js";
 import { formatQaGateFailureStop } from "../qa-gate.js";
-import { LoopTurnContext } from "./loop-turn-context.js";
+import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import type {
   ProviderMessage,
   ProviderToolCall
 } from "../../provider/openai-compatible-gateway.js";
-import type { RecoveryModeState } from "./recovery-mode.js";
+import type { RecoveryModeState } from "./recovery/recovery-mode.js";
 import {
   buildBackgroundWaitRecoveryMode,
   buildExploreRecoveryMode,
@@ -39,11 +39,11 @@ import {
   NEXT_ACTION_IMPERATIVES,
   refusalFromMode,
   renderSteerTraceFromMode
-} from "./recovery-mode.js";
+} from "./recovery/recovery-mode.js";
 import { renderBlockedRefusal } from "../steering-render.js";
 import { applyPolicySteerSuffix } from "./phases/execute-tools-record-results.js";
 import { classifyToolResultOutcome } from "../tool-result-outcome.js";
-import { isCatalogEvidenceScope } from "./recovery-evidence-scope.js";
+import { isCatalogEvidenceScope } from "./recovery/recovery-evidence-scope.js";
 
 const REGISTRY = [
   "search_project_knowledge",

@@ -22,7 +22,7 @@ import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
 import { renderHarnessAnswer } from "../../airlock/outcome-renderer.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import { TRANSPORT_STREAM_RECOVERY_BUDGET_KEY } from "../stream-transport-recovery.js";
-import { buildToolCycleRecoveryMode } from "../recovery-mode.js";
+import { buildToolCycleRecoveryMode } from "../recovery/recovery-mode.js";
 
 /**
  * A tool batch is progress: it refunds the windows of the stream-level

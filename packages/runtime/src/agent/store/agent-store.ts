@@ -1,7 +1,7 @@
 import type { TodoItem } from "../todo.js";
 import type { SubmitUntrustedInput } from "../provenance/untrusted-content-ledger.js";
 import type { ToolCallTransition } from "../tool-call-record.js";
-import type { RecoveryEvent } from "../orchestrator/recovery-engine.js";
+import type { RecoveryEvent } from "../orchestrator/recovery/recovery-engine.js";
 import type { GuardDecision } from "../policy/types.js";
 import type { ToolOutcomePresentation } from "../airlock/types.js";
 import type {

@@ -23,11 +23,11 @@ import { toolCallDeclaredReadOnly } from "../../../tools/tool-effects-read-only.
 import {
   historyExecutedToolSinceLastUser,
   historyHasToolResultSinceLastUser
-} from "../tool-call-parsing.js";
+} from "../tool-call/tool-call-parsing.js";
 import { historyIncludesWebResearchExecution } from "../web-research-policy.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
-import type { RecoveryEvent } from "../recovery-engine.js";
-import type { BackgroundTaskRef } from "../recovery-mode-background-wait.js";
+import type { RecoveryEvent } from "../recovery/recovery-engine.js";
+import type { BackgroundTaskRef } from "../recovery/recovery-mode-background-wait.js";
 import { rollbackAssistantTurnOutput, type FinalizedAnswer } from "./finalize-turn-discard.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 

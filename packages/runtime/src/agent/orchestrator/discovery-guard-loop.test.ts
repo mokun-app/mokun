@@ -1,8 +1,8 @@
 /** Policy-plane reporting of the pre-guard path boundary. */
 import { describe, expect, it, vi } from "vitest";
 
-import { LoopTurnContext } from "./loop-turn-context.js";
-import { filterRegularToolCalls, type ToolGuardSink } from "./tool-call-pre-guards.js";
+import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
+import { filterRegularToolCalls, type ToolGuardSink } from "./tool-call/tool-call-pre-guards.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { HarnessPolicyEngine } from "../policy/policy-engine.js";
 

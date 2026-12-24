@@ -3,9 +3,9 @@
  */
 import { formatMcpCircuitOpenError } from "../../mcp/mcp-result.js";
 import { describe, expect, it, vi } from "vitest";
-import { applyFailureLoopRecovery } from "./tool-call-post-effects-loop-failure.js";
+import { applyFailureLoopRecovery } from "./tool-call/tool-call-post-effects-loop-failure.js";
 import { LoopGuard } from "./loop-guards.js";
-import { LoopTurnContext } from "./loop-turn-context.js";
+import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import { defaultTaskHarnessContext } from "../greenfield-task-detection.js";
 import { prepareToolCallThroughAirlock, refuseThroughAirlock } from "../airlock/tool-airlock.js";
 import {
@@ -14,9 +14,9 @@ import {
   REFUSED_BATCH_BUDGET_KEY,
   REFUSED_BATCH_LIMIT,
   type PostEffectContext
-} from "./tool-call-post-effects-context.js";
+} from "./tool-call/tool-call-post-effects-context.js";
 import type { ToolResultProvenance } from "../provenance/types.js";
-import { RecoveryEngine, type RecoveryCeiling } from "./recovery-engine.js";
+import { RecoveryEngine, type RecoveryCeiling } from "./recovery/recovery-engine.js";
 import { batchMadeWorkspaceProgress } from "./tool-progress-classes.js";
 import { resolveHarnessBudgetLimit } from "../harness-strictness.js";
 import { isHarnessStopText } from "../harness-stop.js";

@@ -15,7 +15,7 @@ import { completeAbortedTurn } from "./abort-summary.js";
 import { runStopHookGate, type StopHookHost } from "./finalize-turn-stop-hook.js";
 import { isSubstantialAssistantAnswer, resolveFinalDeliverText } from "../empty-turn-policy.js";
 import { attachmentEvidenceRecoveryMessage } from "../../attachment-evidence-directive.js";
-import type { RecoveryEvent } from "../recovery-engine.js";
+import type { RecoveryEvent } from "../recovery/recovery-engine.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
 import type { SubmitCountersHost } from "../host-submit-counters-state.js";
 import { applyTaskBudgetObservation } from "./task-budget-observe.js";

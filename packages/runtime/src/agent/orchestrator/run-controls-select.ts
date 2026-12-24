@@ -27,7 +27,7 @@ import {
   runControlBytes,
   MAX_TURNS_ALIVE_UNSERVED
 } from "./run-control-pressure.js";
-import type { RecoveryModeState } from "./recovery-mode.js";
+import type { RecoveryModeState } from "./recovery/recovery-mode.js";
 import { renderRunControlState } from "./run-controls-render.js";
 import type { RunControlHost } from "./run-controls.js";
 

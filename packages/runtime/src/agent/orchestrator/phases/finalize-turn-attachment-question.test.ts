@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { RunNoteLatches } from "../loop-turn-notes.js";
+import { RunNoteLatches } from "../loop-turn/loop-turn-notes.js";
 import { recoverUnreadAttachments } from "./finalize-turn.js";
 
 describe("recoverUnreadAttachments honours a question as a yield", () => {

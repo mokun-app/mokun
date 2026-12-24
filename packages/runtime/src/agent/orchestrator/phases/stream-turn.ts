@@ -21,8 +21,8 @@ import { appendRunOutput } from "./complete-turn.js";
 import { assertReplyRoom, type StreamStopHost } from "./stream-turn-gates-shared.js";
 import { runStreamTurnGates, type StreamTurnGatesHost } from "./stream-turn-gates.js";
 import type { StreamTurnOutcome, OrchestratorHost, TurnContext } from "./types.js";
-import type { LoopTurnContext } from "../loop-turn-context.js";
-import { isTransientRecoveryMode } from "../recovery-mode.js";
+import type { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
+import { isTransientRecoveryMode } from "../recovery/recovery-mode.js";
 import { rewriteInboundTurnToolCalls } from "./stream-turn-inbound-rewrite.js";
 
 export type StreamTurnHost = StreamProviderHost &

@@ -4,7 +4,7 @@ import {
   extractReadSubjectsFromToolCalls,
   observeTurnEfficiency
 } from "./turn-efficiency-advisor.js";
-import { LoopTurnContext } from "./loop-turn-context.js";
+import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 
 const named = (names: readonly string[]) => names.map((name) => ({ name }));
 

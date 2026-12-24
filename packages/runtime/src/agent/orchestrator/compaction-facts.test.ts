@@ -11,14 +11,14 @@ import {
   runPostCompactionStep,
   type PostCompactionLoopState
 } from "./compaction-facts.js";
-import { LoopBootstrapRecord } from "./loop-turn-bootstrap-record.js";
-import { WorkplanRunState } from "./loop-turn-workplan-state.js";
-import { LoopTurnFileLedger, recordLedgerFileWrite } from "./loop-turn-file-ledger.js";
+import { LoopBootstrapRecord } from "./loop-turn/loop-turn-bootstrap-record.js";
+import { WorkplanRunState } from "./loop-turn/loop-turn-workplan-state.js";
+import { LoopTurnFileLedger, recordLedgerFileWrite } from "./loop-turn/loop-turn-file-ledger.js";
 import { EvidenceLedger } from "../evidence/evidence-ledger.js";
 import { saveWorkplan } from "../workplan/store.js";
 import type { WorkplanEpoch } from "../workplan/types.js";
-import { WORKPLAN_LAYER_BLOCK_ID } from "./loop-turn-bootstrap-workplan.js";
-import { REPO_CONTEXT_MAP_CONTROL_KEY } from "./loop-turn-repo-map.js";
+import { WORKPLAN_LAYER_BLOCK_ID } from "./loop-turn/loop-turn-bootstrap-workplan.js";
+import { REPO_CONTEXT_MAP_CONTROL_KEY } from "./loop-turn/loop-turn-repo-map.js";
 import { CODE_LOCALIZATION_BLOCK_ID } from "../code-localization.js";
 
 function epochWith(status: "pending" | "done"): WorkplanEpoch {

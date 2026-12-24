@@ -4,8 +4,8 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { runPostToolBatchHook } from "./tool-call-post-effects-hooks.js";
-import type { PostEffectContext } from "./tool-call-post-effects-context.js";
+import { runPostToolBatchHook } from "./tool-call/tool-call-post-effects-hooks.js";
+import type { PostEffectContext } from "./tool-call/tool-call-post-effects-context.js";
 
 function ctx(hookResult: Record<string, unknown>): PostEffectContext {
   const messages: Array<{ role: string; content: string }> = [];

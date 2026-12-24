@@ -5,7 +5,7 @@
 import { estimatePromptTokens } from "../provider-payload-policy.js";
 import { PROMPT_BUDGET_AGGRESSIVE_KEEP_RECENT_TURNS } from "../prompt-compaction-policy.js";
 import type { ModelRole } from "../../../models/types.js";
-import type { CompactionBridgeTurn } from "../history-manager-types.js";
+import type { CompactionBridgeTurn } from "../history/history-manager-types.js";
 import { hardCutHistory } from "./stream-turn-overflow-compaction.js";
 import type { OrchestratorHost } from "./types.js";
 

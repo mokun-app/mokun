@@ -2,19 +2,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const probes = vi.hoisted(() => ({ order: [] as string[] }));
 
-vi.mock("./tool-call-post-effects-qa-evidence.js", () => ({
+vi.mock("./tool-call/tool-call-post-effects-qa-evidence.js", () => ({
   applyQaEvidenceAndShellEffects: vi.fn(async () => {
     probes.order.push("evidence");
   })
 }));
-vi.mock("./tool-call-post-effects-background-wait.js", () => ({
+vi.mock("./tool-call/tool-call-post-effects-background-wait.js", () => ({
   applyBackgroundWaitEscalation: vi.fn()
 }));
 vi.mock("./turn-budget-rollback.js", () => ({
   didOnlyRefuseAndNeverRun: vi.fn(() => false),
   rollbackDeniedBudgets: vi.fn()
 }));
-vi.mock("./tool-call-post-effects-workplan.js", () => ({
+vi.mock("./tool-call/tool-call-post-effects-workplan.js", () => ({
   advanceSliceFromToolEvidence: vi.fn(async () => {
     probes.order.push("slice");
   }),
@@ -22,18 +22,18 @@ vi.mock("./tool-call-post-effects-workplan.js", () => ({
     probes.order.push("workplan");
   })
 }));
-vi.mock("./tool-call-post-effects-edit-recovery.js", () => ({
+vi.mock("./tool-call/tool-call-post-effects-edit-recovery.js", () => ({
   applyEditFailureTracking: vi.fn(async () => undefined),
   trackWorkspaceReadEffects: vi.fn()
 }));
-vi.mock("./tool-call-post-effects-signals.js", () => ({
+vi.mock("./tool-call/tool-call-post-effects-signals.js", () => ({
   applyBootstrapAndVerifySignals: vi.fn(),
   applyToolchainInstallSignals: vi.fn(async () => undefined)
 }));
-vi.mock("./tool-call-post-effects-browser-verify.js", () => ({
+vi.mock("./tool-call/tool-call-post-effects-browser-verify.js", () => ({
   applyBrowserVerifyRecoveryEffects: vi.fn(async () => undefined)
 }));
-vi.mock("./tool-call-post-effects-writes.js", () => ({
+vi.mock("./tool-call/tool-call-post-effects-writes.js", () => ({
   bookObservedToolWrites: vi.fn(() => {
     probes.order.push("book");
   }),
@@ -50,26 +50,26 @@ vi.mock("./tool-call-post-effects-writes.js", () => ({
     return { successfulWrites: [{ path: "src/app.ts", toolName: "workspace_create" }] };
   })
 }));
-vi.mock("./tool-call-post-effects-write-verify.js", () => ({
+vi.mock("./tool-call/tool-call-post-effects-write-verify.js", () => ({
   applyPostWriteVerification: vi.fn(async (ctx: any) => {
     probes.order.push("verify");
     ctx.loopCtx.verify.recordFinalAutoVerify(true);
   })
 }));
-vi.mock("./tool-call-post-effects-loop-failure.js", () => ({
+vi.mock("./tool-call/tool-call-post-effects-loop-failure.js", () => ({
   applyFailureLoopRecovery: vi.fn(() => "none")
 }));
-vi.mock("./tool-call-post-effects-discovery-craft.js", () => ({
+vi.mock("./tool-call/tool-call-post-effects-discovery-craft.js", () => ({
   applyDiscoveryCraftPostEffects: vi.fn()
 }));
-vi.mock("./tool-call-post-effects-nested-instructions.js", () => ({
+vi.mock("./tool-call/tool-call-post-effects-nested-instructions.js", () => ({
   applyNestedInstructionAdmits: vi.fn()
 }));
 
-import { applyRegularToolPostEffects } from "./tool-call-post-effects.js";
-import { applyPostWriteVerification } from "./tool-call-post-effects-write-verify.js";
-import { collectAndAnnounceWrites } from "./tool-call-post-effects-writes.js";
-import { LoopTurnContext } from "./loop-turn-context.js";
+import { applyRegularToolPostEffects } from "./tool-call/tool-call-post-effects.js";
+import { applyPostWriteVerification } from "./tool-call/tool-call-post-effects-write-verify.js";
+import { collectAndAnnounceWrites } from "./tool-call/tool-call-post-effects-writes.js";
+import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import { defaultTaskHarnessContext } from "../greenfield-task-detection.js";
 
 function options(servingClass: "local_fragile" | "hosted", hookRun: () => Promise<any>) {

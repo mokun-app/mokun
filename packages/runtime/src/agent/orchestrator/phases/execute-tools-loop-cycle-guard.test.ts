@@ -6,7 +6,7 @@ import {
   type ToolCallLoopCycleHost
 } from "./execute-tools-loop-cycle-guard.js";
 import type { TurnContext } from "./types.js";
-import { LoopTurnContext } from "../loop-turn-context.js";
+import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 
 vi.mock("../run-controls.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../run-controls.js")>()),

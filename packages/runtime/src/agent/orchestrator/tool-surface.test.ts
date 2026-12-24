@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { ToolSurfaceState } from "./host-tool-surface-state.js";
-import { LoopTurnContext } from "./loop-turn-context.js";
+import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import type { RunControlEntry } from "./phases/types.js";
 import {
   maybeRefreshToolsForContext,

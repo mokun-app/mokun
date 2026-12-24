@@ -12,7 +12,7 @@ import type { ModelRole } from "../../../models/types.js";
 import type {
   HistoryCompactionOptions,
   HistoryCompactionResult
-} from "../history-manager-types.js";
+} from "../history/history-manager-types.js";
 import {
   PROMPT_BUDGET_AGGRESSIVE_KEEP_RECENT_TURNS,
   resolveOverflowCompactionTargetTokens

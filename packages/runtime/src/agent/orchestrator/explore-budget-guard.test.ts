@@ -1,17 +1,17 @@
 import { renderRunControlState } from "./run-controls-render.js";
 import { describe, expect, it, vi } from "vitest";
-import { LoopTurnContext } from "./loop-turn-context.js";
+import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import { defaultTaskHarnessContext } from "../greenfield-task-detection.js";
-import { filterRegularToolCalls, type ToolGuardSink } from "./tool-call-pre-guards.js";
+import { filterRegularToolCalls, type ToolGuardSink } from "./tool-call/tool-call-pre-guards.js";
 import { exploreBudgetLimit } from "./explore-budget-policy.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { buildVerifyThrashRecoveryMode } from "../behavioral-bug-policy.js";
 import { buildDiscoveryCraftRecoveryMode } from "./discovery-craft-policy.js";
-import { buildExploreRecoveryMode } from "./recovery-mode.js";
+import { buildExploreRecoveryMode } from "./recovery/recovery-mode.js";
 import {
   isPrescribedRecoveryRemedyExploreBatch,
   settleExploreBudgetAfterRefusals
-} from "./tool-call-pre-guards-explore-budget.js";
+} from "./tool-call/tool-call-pre-guards-explore-budget.js";
 
 function readCall(
   id: string,

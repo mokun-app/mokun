@@ -18,8 +18,8 @@ import type { EvidenceRecord } from "../evidence/types.js";
 import type { ContextUpdateSink } from "../context-epoch/controller.js";
 import type { WorkplanStepProgress } from "../workplan/index.js";
 import type { WorkplanScope } from "../workplan/types.js";
-import type { LoopBootstrapRecord } from "./loop-turn-bootstrap-record.js";
-import type { WorkplanRunState } from "./loop-turn-workplan-state.js";
+import type { LoopBootstrapRecord } from "./loop-turn/loop-turn-bootstrap-record.js";
+import type { WorkplanRunState } from "./loop-turn/loop-turn-workplan-state.js";
 import { CODE_LOCALIZATION_BLOCK_ID } from "../code-localization.js";
 import { loadProjectInstructions } from "../project-instructions.js";
 import {
@@ -30,7 +30,7 @@ import {
   renderLiveWorkplan,
   WORKPLAN_LAYER_BLOCK_ID,
   type RenderedWorkplan
-} from "./loop-turn-bootstrap-workplan.js";
+} from "./loop-turn/loop-turn-bootstrap-workplan.js";
 
 export interface CompactionFacts {
   changedFiles: string[];

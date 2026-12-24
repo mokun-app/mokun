@@ -1,6 +1,6 @@
 import { buildStructuredToolModeInstruction } from "../structured-tool-mode.js";
 import { isSubstantialAssistantAnswer } from "../empty-turn-policy.js";
-import { buildRepetitionRetryRecoveryMode } from "../recovery-mode-builders.js";
+import { buildRepetitionRetryRecoveryMode } from "../recovery/recovery-mode-builders.js";
 import { buildStreamWritePathRecoveryMode } from "../stream-write-path-policy.js";
 import { preferredDialect } from "../../dialect/dialect-registry.js";
 import type { Dialect } from "../../dialect/dialect-types.js";
@@ -23,7 +23,7 @@ import { isWriteCompletionCall } from "../write-completion-policy.js";
 import { STREAM_REPETITION_ABSOLUTE_LIMIT } from "../orchestrator-facade-helpers.js";
 import { completeTurn } from "./complete-turn.js";
 import { verificationOptOut } from "./completion-verification.js";
-import type { RecoveryEvent } from "../recovery-engine.js";
+import type { RecoveryEvent } from "../recovery/recovery-engine.js";
 import { discardReason, type TurnDiscardAudit } from "../chat-draft-presentation.js";
 import type { OrchestratorHost, StreamTurnOutcome, TurnContext } from "./types.js";
 import type { DialectHost } from "../host-dialect-state.js";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildArtifactWriteRecoveryMode } from "./artifact-write-recovery.js";
-import { buildRecoveryModeMessageResolved } from "./orchestrator/recovery-mode.js";
+import { buildRecoveryModeMessageResolved } from "./orchestrator/recovery/recovery-mode.js";
 
 const buildArtifactWriteRecoveryMessage = (
   options?: Parameters<typeof buildArtifactWriteRecoveryMode>[0]

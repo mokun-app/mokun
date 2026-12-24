@@ -5,9 +5,9 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { AgentOrchestrator } from "../orchestrator.js";
 import { DialectLatchState } from "../orchestrator/host-dialect-state.js";
-import { LoopTurnContext } from "../orchestrator/loop-turn-context.js";
+import { LoopTurnContext } from "../orchestrator/loop-turn/loop-turn-context.js";
 import { setStructuredRunControl } from "../orchestrator/run-controls.js";
-import { buildWriteRecoveryMode } from "../orchestrator/recovery-mode.js";
+import { buildWriteRecoveryMode } from "../orchestrator/recovery/recovery-mode.js";
 import { settleTodosAtRunEnd } from "../store/agent-store-reducers.js";
 import { isHarnessStopText } from "../harness-stop.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";

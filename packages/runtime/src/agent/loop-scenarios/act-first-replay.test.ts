@@ -11,11 +11,11 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { LoopTurnContext } from "../orchestrator/loop-turn-context.js";
-import { filterRegularToolCalls } from "../orchestrator/tool-call-pre-guards.js";
+import { LoopTurnContext } from "../orchestrator/loop-turn/loop-turn-context.js";
+import { filterRegularToolCalls } from "../orchestrator/tool-call/tool-call-pre-guards.js";
 import { HarnessPolicyEngine } from "../policy/policy-engine.js";
 import { decideOpenWorkYield, shouldAcceptOpenWorkBySteer } from "../done-arbitration.js";
-import { buildOpenWorkRecoveryMode } from "../orchestrator/recovery-mode.js";
+import { buildOpenWorkRecoveryMode } from "../orchestrator/recovery/recovery-mode.js";
 import { getGuardDefinition } from "../policy/guard-registry.js";
 import { resolveEffectiveGuardTier } from "../harness-strictness.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";

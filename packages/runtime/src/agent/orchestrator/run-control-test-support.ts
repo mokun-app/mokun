@@ -4,7 +4,7 @@
  * so a recovery mode only becomes active when its control is registered.
  */
 import { resolveRecoveryRunControl } from "./run-control-recovery.js";
-import type { LoopTurnContext } from "./loop-turn-context.js";
+import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import type { RunControlOptions } from "./run-controls.js";
 import type { RunControlState } from "./phases/types.js";
 

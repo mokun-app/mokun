@@ -19,7 +19,10 @@ import {
   type HostedTransportPolicy
 } from "../../provider/hosted-transport-policy.js";
 export { extractRetryAfterMs } from "../../provider/hosted-transport-policy.js";
-import { buildTransportRetryRecoveryMode, type RecoveryModeState } from "./recovery-mode.js";
+import {
+  buildTransportRetryRecoveryMode,
+  type RecoveryModeState
+} from "./recovery/recovery-mode.js";
 import type { TransportRetryDiscard } from "../store/agent-store-types.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 

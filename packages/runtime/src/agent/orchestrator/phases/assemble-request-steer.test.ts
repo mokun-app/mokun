@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 import { AgentOrchestrator } from "../../orchestrator.js";
 import { ScriptedGateway, type ScriptedTurn } from "../../loop-scenarios/scripted-gateway.js";
-import { LoopTurnContext } from "../loop-turn-context.js";
+import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { UntrustedContentLedger } from "../../provenance/untrusted-content-ledger.js";
 import { renderSessionMessage } from "../../session/session-messages.js";
 import type { SteeredUserInput } from "../types.js";

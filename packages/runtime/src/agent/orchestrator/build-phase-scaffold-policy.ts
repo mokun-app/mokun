@@ -10,9 +10,9 @@
 import { normalizeWorkspaceRelPath } from "../../tools/workspace/workspace-scan-utils.js";
 import { delegatedToolName } from "../../tools/tool-selectors.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { readTargetPaths } from "./tool-call-parsing.js";
+import { readTargetPaths } from "./tool-call/tool-call-parsing.js";
 import { isExploreOnlyCall } from "./explore-budget-policy.js";
-import type { LoopTurnContext } from "./loop-turn-context.js";
+import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import { trimTrailing } from "../../utils/char-trim.js";
 
 const BOOTSTRAP_MARKER_REL = ".mokun/stack-bootstrap.json";

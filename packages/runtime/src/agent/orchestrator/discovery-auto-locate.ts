@@ -18,7 +18,7 @@ import {
   requiresHighRungDiscovery,
   resolveHighRungExitTools
 } from "./discovery-craft-policy.js";
-import type { LoopTurnContext } from "./loop-turn-context.js";
+import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import { isSourceCodePath } from "../../project-knowledge/project-knowledge-helpers.js";
 import { PROJECT_SEARCH_DEADLINE_MS } from "../../project-knowledge/project-knowledge-types.js";
 import { failOpenBounds, withLearnedDeadline } from "../../utils/deadline.js";

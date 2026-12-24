@@ -25,7 +25,7 @@ import type { AnthropicThinkingBody } from "./anthropic-thinking-wire.js";
 import {
   renderStrictLocalMessageSequence,
   sanitizeProviderMessageSequence
-} from "../agent/orchestrator/history-message-sanitizer.js";
+} from "../agent/orchestrator/history/history-message-sanitizer.js";
 import {
   replayableContinuationItems,
   type ContinuationItem,

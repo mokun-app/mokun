@@ -7,7 +7,7 @@
  */
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { buildStreamRetryRecoveryMode, type RecoveryModeState } from "./recovery-mode.js";
+import { buildStreamRetryRecoveryMode, type RecoveryModeState } from "./recovery/recovery-mode.js";
 
 /** Tools the model actually called in the refused output (the streamed call headers). */
 export function calledToolNames(toolCalls: readonly ProviderToolCall[]): string[] {

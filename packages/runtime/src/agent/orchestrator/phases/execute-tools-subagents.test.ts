@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
-import { LoopTurnContext } from "../loop-turn-context.js";
+import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import type { SubAgentSpawnTurnOptions } from "../sub-agent-spawn-turn.js";
 import { runSpawnSubAgentsPhase } from "./execute-tools-subagents.js";
 import { SubmitInputState } from "../host-submit-input-state.js";

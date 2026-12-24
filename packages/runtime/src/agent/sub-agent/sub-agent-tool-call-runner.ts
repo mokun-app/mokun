@@ -47,7 +47,7 @@ import {
   fingerprintAppendContent,
   parseToolContent,
   parseWriteToolPaths
-} from "../orchestrator/tool-call-parsing.js";
+} from "../orchestrator/tool-call/tool-call-parsing.js";
 import { renderBlockedRefusal } from "../steering-render.js";
 import {
   applySubAgentPerCallGuard,

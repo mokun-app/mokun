@@ -9,13 +9,13 @@ import {
   detectPrecisionEditFailure,
   recordPrecisionEditFailure
 } from "./edit-recovery-policy.js";
-import { parseWriteToolPaths } from "./tool-call-parsing.js";
-import type { LoopTurnContext } from "./loop-turn-context.js";
+import { parseWriteToolPaths } from "./tool-call/tool-call-parsing.js";
+import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { formatToolDiagnosticEnvelope } from "../tool-diagnostic-envelope.js";
-import { applyEditFailureTracking } from "./tool-call-post-effects-edit-recovery.js";
-import type { PostEffectContext } from "./tool-call-post-effects-context.js";
-import { buildMatchMissStreakRecoveryMode } from "./recovery-mode.js";
+import { applyEditFailureTracking } from "./tool-call/tool-call-post-effects-edit-recovery.js";
+import type { PostEffectContext } from "./tool-call/tool-call-post-effects-context.js";
+import { buildMatchMissStreakRecoveryMode } from "./recovery/recovery-mode.js";
 
 function fakeLoopCtx(extra: Record<string, unknown> = {}): LoopTurnContext {
   return {

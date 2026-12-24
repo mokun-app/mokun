@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EvidenceLedger } from "../../evidence/evidence-ledger.js";
-import { RunSteeringState } from "../loop-turn-steering-state.js";
-import { RunOutputState } from "../loop-turn-output-state.js";
+import { RunSteeringState } from "../loop-turn/loop-turn-steering-state.js";
+import { RunOutputState } from "../loop-turn/loop-turn-output-state.js";
 import { SubmitInputState } from "../host-submit-input-state.js";
 
 function submitInputOf(traceSubmitId: string): SubmitInputState {

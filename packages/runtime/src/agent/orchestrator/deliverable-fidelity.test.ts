@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { recordDeliverableFidelity } from "./recovery-facade.js";
+import { recordDeliverableFidelity } from "./recovery/recovery-facade.js";
 import type { ToolOutcomePresentation } from "../airlock/types.js";
 
 const partial: ToolOutcomePresentation = {

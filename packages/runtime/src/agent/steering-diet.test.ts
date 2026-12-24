@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { buildExploreRecoveryMode } from "./orchestrator/recovery-mode.js";
+import { buildExploreRecoveryMode } from "./orchestrator/recovery/recovery-mode.js";
 import {
   buildRecoveryModeMessage,
   buildRecoveryModeMessageForServing,
   buildRecoveryModeMessageResolved
-} from "./orchestrator/recovery-mode.js";
+} from "./orchestrator/recovery/recovery-mode.js";
 import { resolveSteeringForServingClass } from "./steering-render.js";
 
 describe("steering diet (WS-I)", () => {

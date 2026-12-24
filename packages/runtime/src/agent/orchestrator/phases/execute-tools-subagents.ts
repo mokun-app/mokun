@@ -12,7 +12,7 @@ import { noteUntrustedProse } from "../../provenance/semantic-provenance.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { isOsShellSandboxClosed } from "../../../tools/shell-sandbox/index.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
-import { resolveRecoveryMoveExit, type ExecutedMove } from "../recovery-mode-exit.js";
+import { resolveRecoveryMoveExit, type ExecutedMove } from "../recovery/recovery-mode-exit.js";
 import { observeSubAgentCost, snapshotTaskBudget } from "../task-budget.js";
 import {
   currentShellTaskOwner,

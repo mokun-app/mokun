@@ -49,7 +49,7 @@ Three words come up in every entry:
 ## Bridge
 
 - **Meaning:** the context bridge: the structured summary (goals, done, decisions, next steps, files, errors, config key names) that replaces old history when a conversation is compacted. Built mostly by deterministic extraction; the model fills narrative gaps.
-- **Owners:** `agent/orchestrator/context-bridge.ts` (seed extraction), `agent/orchestrator/context-bridge-render.ts` (bridge format, fidelity, compaction prompt), `agent/orchestrator/history-compaction.ts`, `agent/orchestrator/compaction-facts.ts`, `agent/orchestrator/prompt-compaction-policy.ts`.
+- **Owners:** `agent/orchestrator/context-bridge.ts` (seed extraction), `agent/orchestrator/context-bridge-render.ts` (bridge format, fidelity, compaction prompt), `agent/orchestrator/history/history-compaction.ts`, `agent/orchestrator/compaction-facts.ts`, `agent/orchestrator/prompt-compaction-policy.ts`.
 - **Not to be confused with:** `AgentEventBridge` (`agent/event-bridge/agent-event-bridge.ts`, turns agent events into store messages for the GUI); `McpToolBridge` (`mcp/mcp-tool-bridge.ts`, exposes MCP server tools as agent tools); `symbols/symbol-bridge.ts` (symbol-level read and edit over tree-sitter).
 - **Stored form:** the [compaction checkpoint](#compaction-checkpoint) — what a cold start needs to rebuild the bridge at the head of the history.
 
@@ -133,7 +133,7 @@ Three words come up in every entry:
 
 - **Meaning:** a span during which something is held stable, then changed once. Three unrelated uses:
   - _Context epoch_: the baseline of ambient facts (environment, date, mode) with notices for later changes (`agent/context-epoch/`).
-  - _Optimization / model-bridge epoch_: the interval between history optimizations or bridge compactions (`HISTORY_OPTIMIZATION_EPOCH_TURNS`, `MODEL_BRIDGE_EPOCH_TURNS` in `agent/orchestrator/history-manager-types.ts`).
+  - _Optimization / model-bridge epoch_: the interval between history optimizations or bridge compactions (`HISTORY_OPTIMIZATION_EPOCH_TURNS`, `MODEL_BRIDGE_EPOCH_TURNS` in `agent/orchestrator/history/history-manager-types.ts`).
   - _Workplan epoch_: one planning generation inside the persisted workplan (`agent/workplan/store.ts`).
 
 ## Eyebrow
@@ -170,7 +170,7 @@ Three words come up in every entry:
 ## Guard
 
 - **Meaning:** a check that runs on a tool call before it executes. Each guard is registered with a tier (`steer`, `recoverable_block`, `await_authorization`, `deny`) and a strictness class; safety guards fail closed, heuristic ones fail open.
-- **Owners:** `agent/policy/guard-registry.ts`, `agent/policy/pre-guard-policy.ts`, `agent/orchestrator/tool-call-pre-guards.ts` (`PRE_GUARD_SEQUENCE`), `agent/harness-strictness.ts`.
+- **Owners:** `agent/policy/guard-registry.ts`, `agent/policy/pre-guard-policy.ts`, `agent/orchestrator/tool-call/tool-call-pre-guards.ts` (`PRE_GUARD_SEQUENCE`), `agent/harness-strictness.ts`.
 - **Not to be confused with:** a [done gate](#done-gate) (checks the answer); a user `PreToolUse` hook (`hooks/project-hooks.ts`), which runs first in the same sequence.
 
 ## Harness
@@ -276,7 +276,7 @@ Three words come up in every entry:
 ## Recovery mode
 
 - **Meaning:** the structured message the harness sends when a run is off track: a `kind` (for example `explore_exhausted`, `write_recovery`, `verification_blocked`), a required next action and evidence. Every retry spends a finite recovery budget.
-- **Owners:** `agent/orchestrator/recovery-mode.ts`, `agent/orchestrator/recovery-mode-builders.ts`, `agent/orchestrator/recovery-facade.ts` (`recordRecovery`, budgets), `agent/harness-strictness-recovery-modes.ts`.
+- **Owners:** `agent/orchestrator/recovery/recovery-mode.ts`, `agent/orchestrator/recovery/recovery-mode-builders.ts`, `agent/orchestrator/recovery/recovery-facade.ts` (`recordRecovery`, budgets), `agent/harness-strictness-recovery-modes.ts`.
 - **Related:** a recovery mode is delivered as a [run control](#run-control); a [guard](#guard) or [done gate](#done-gate) decides whether to arm it.
 
 ## Resting breath
@@ -293,7 +293,7 @@ Three words come up in every entry:
 ## Served prefix
 
 - **Meaning:** the leading part of the request the provider has already received and cached (the KV cache). If the next request keeps those bytes unchanged, the server only processes the new part. Mid-conversation rewrites of served bytes force a full re-read, so history and steering are written append-only.
-- **Owners:** `agent/orchestrator/history-prefix-guard.ts` (pins served history), `agent/orchestrator/prefix-reuse.ts` (measures reuse), `agent/orchestrator/history-aging-policy.ts`, `agent/orchestrator/request-prefix-stability.inventory.test.ts`.
+- **Owners:** `agent/orchestrator/history/history-prefix-guard.ts` (pins served history), `agent/orchestrator/prefix-reuse.ts` (measures reuse), `agent/orchestrator/history/history-aging-policy.ts`, `agent/orchestrator/request-prefix-stability.inventory.test.ts`.
 
 ## Serving class
 

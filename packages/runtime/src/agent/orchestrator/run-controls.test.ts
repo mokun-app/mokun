@@ -15,10 +15,10 @@ import {
   MAX_TURNS_ALIVE_UNSERVED
 } from "./run-control-pressure.js";
 import type { RunControlEntry, RunControlState } from "./phases/types.js";
-import { LoopTurnContext } from "./loop-turn-context.js";
-import type { LoopSubmitFacts } from "./loop-turn-submit-facts.js";
+import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
+import type { LoopSubmitFacts } from "./loop-turn/loop-turn-submit-facts.js";
 import { defaultTaskHarnessContext } from "../task-harness/task-harness-types.js";
-import { tabularReadRedirectResolutionPredicate } from "./tool-call-pre-guards-tabular-read.js";
+import { tabularReadRedirectResolutionPredicate } from "./tool-call/tool-call-pre-guards-tabular-read.js";
 import {
   ATTACHMENT_DERIVED_RESULT_CHECK_ID,
   attachmentAnalysisCheckArgsHash
@@ -30,7 +30,7 @@ import {
   buildStreamRetryRecoveryMode,
   buildVerificationBlockedRecoveryMode,
   buildWriteRecoveryMode
-} from "./recovery-mode.js";
+} from "./recovery/recovery-mode.js";
 import { buildDiscoveryCraftRecoveryMode } from "./discovery-craft-policy.js";
 import { clearHighRungRecoveryEpisode } from "./discovery-auto-locate.js";
 import {

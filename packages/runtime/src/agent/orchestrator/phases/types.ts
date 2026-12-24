@@ -21,25 +21,25 @@ import type { AgentEventEmitter } from "../../events.js";
 import type { StreamAccumulator } from "../../stream-accumulator.js";
 import type { ToolRegistry } from "../../tool-registry.js";
 import type { ToolMiddleware } from "../../tool-middleware.js";
-import type { HistoryManager } from "../history-manager.js";
+import type { HistoryManager } from "../history/history-manager.js";
 import type { StreamHandler } from "../stream-handler.js";
 import type { SubAgentHandler } from "../sub-agent-handler.js";
 import type { SubAgentResultCompactor } from "../sub-agent-results.js";
 import type { LoopGuard } from "../loop-guards.js";
 import type { PromptStabilityMonitor } from "../prompt-stability.js";
-import type { LoopTurnContext } from "../loop-turn-context.js";
+import type { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import type { TurnStateMachine, TurnPhase } from "../turn-state-machine.js";
-import type { RecoveryEngine, RecoveryEvent, RecoveryScope } from "../recovery-engine.js";
+import type { RecoveryEngine, RecoveryEvent, RecoveryScope } from "../recovery/recovery-engine.js";
 import type { HarnessPolicyEngine } from "../../policy/policy-engine.js";
 import type { ToolOutcomePresentation } from "../../airlock/types.js";
 import type { AgentOrchestratorConfig } from "../types.js";
 import type { SamplingParams } from "../../../models/sampling-policy.js";
-import type { RecoveryModeState } from "../recovery-mode.js";
+import type { RecoveryModeState } from "../recovery/recovery-mode.js";
 import type { RunControlOptions } from "../run-controls.js";
 import type { RunGoal } from "../run-goal-policy.js";
 import type { CompletedTurn, RetryTurn } from "./complete-turn.js";
 import type { UntrustedContentLedger } from "../../provenance/untrusted-content-ledger.js";
-import type { ProviderControlBlock } from "../history-message-sanitizer.js";
+import type { ProviderControlBlock } from "../history/history-message-sanitizer.js";
 import type { DialectLatchState } from "../host-dialect-state.js";
 import type { RunHandleState } from "../host-run-state.js";
 import type { ToolSurfaceState } from "../host-tool-surface-state.js";
@@ -60,7 +60,7 @@ export interface ControlResolutionContext {
 }
 
 /** Provider-neutral control stored before an adapter chooses its wire role. */
-export type { ProviderControlBlock } from "../history-message-sanitizer.js";
+export type { ProviderControlBlock } from "../history/history-message-sanitizer.js";
 
 /** One model-facing control served through the active provider renderer. */
 export interface RunControlEntry {
@@ -280,10 +280,13 @@ export interface OrchestratorHost {
   recordRecovery(
     input: Omit<RecoveryEvent, "attempt" | "allowed" | "limit" | "scopeId">,
     limit: number,
-    ceiling?: import("../recovery-engine.js").RecoveryCeiling
+    ceiling?: import("../recovery/recovery-engine.js").RecoveryCeiling
   ): RecoveryEvent;
   /** Read-only attempt count — lets a caller gate WITHOUT burning the budget. */
-  recoveryCount(budgetKey: string, scope: import("../recovery-engine.js").RecoveryScope): number;
+  recoveryCount(
+    budgetKey: string,
+    scope: import("../recovery/recovery-engine.js").RecoveryScope
+  ): number;
   /** The one post-compaction step — call after EVERY structural compaction (summary absent for retention). */
   afterStructuralCompaction(bridgeSummary?: string, rehydrationMaxTokens?: number): Promise<void>;
   resetSubmitRecoveryBudget(budgetKey: string): void;

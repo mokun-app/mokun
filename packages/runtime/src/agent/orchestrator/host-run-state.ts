@@ -1,4 +1,4 @@
-import type { LoopTurnContext } from "./loop-turn-context.js";
+import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 
 /** The handles of the run in flight: its abort slot, its loop context and the run-control sequence and canary. */
 export class RunHandleState {

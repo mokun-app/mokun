@@ -15,7 +15,10 @@ import { isPartialReplaceCommit } from "../../tools/workspace/workspace-write.js
 import { renderWriteLedger } from "../orchestrator/write-ledger-message.js";
 import { isNoopWriteResult } from "../orchestrator/write-churn-policy.js";
 import { isToolError } from "../orchestrator/tool-executor.js";
-import { fingerprintAppendContent, parseToolContent } from "../orchestrator/tool-call-parsing.js";
+import {
+  fingerprintAppendContent,
+  parseToolContent
+} from "../orchestrator/tool-call/tool-call-parsing.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 /**

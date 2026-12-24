@@ -6,7 +6,7 @@ import type {
 import { buildContextBreakdown, scaleContextBreakdown } from "./context-breakdown.js";
 import { buildSystemPrompt } from "./prompts/system-prompts.js";
 import { wrapSkillBody } from "../skills/skill-history.js";
-import { CONTEXT_BRIDGE_HEADER } from "./orchestrator/history-manager-types.js";
+import { CONTEXT_BRIDGE_HEADER } from "./orchestrator/history/history-manager-types.js";
 import { estimatePromptTokens } from "./orchestrator/provider-payload-policy.js";
 import { prepareControlInjection } from "./orchestrator/control-injection.js";
 

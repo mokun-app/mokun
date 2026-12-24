@@ -6,7 +6,7 @@
  * overall phase spine.
  */
 
-import { applyRegularToolPostEffects } from "../tool-call-post-effects.js";
+import { applyRegularToolPostEffects } from "../tool-call/tool-call-post-effects.js";
 import {
   setStructuredRunControl,
   retireRecoveryRunControl,
@@ -18,7 +18,7 @@ import {
   type ApplyRegularToolPostEffectsOptions,
   type PostToolEffectsSink,
   type PostToolTurnAction
-} from "../tool-call-post-effects-context.js";
+} from "../tool-call/tool-call-post-effects-context.js";
 import { batchClosesTurn, batchMadeWorkspaceProgress } from "../tool-progress-classes.js";
 import {
   resolveModelRuntimeProfile,
@@ -28,7 +28,7 @@ import { recordUnrunCalls } from "./execute-tools-subagents.js";
 import type { ModelRole } from "../../../models/types.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
-import type { RecoveryEvent } from "../recovery-engine.js";
+import type { RecoveryEvent } from "../recovery/recovery-engine.js";
 import type { SubmitCountersHost } from "../host-submit-counters-state.js";
 import {
   recordToolResults,

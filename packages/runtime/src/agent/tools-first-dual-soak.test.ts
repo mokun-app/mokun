@@ -10,7 +10,7 @@ import { rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { LoopTurnContext } from "./orchestrator/loop-turn-context.js";
+import { LoopTurnContext } from "./orchestrator/loop-turn/loop-turn-context.js";
 import { prepareControllerTools } from "./prepare-tools.js";
 import { CODE_PLANNING_TOOLS, resolveFullCodeSurfacePins } from "./code-surface-policy.js";
 import { freeCapitalizedNames } from "../tools/missing-imports.js";

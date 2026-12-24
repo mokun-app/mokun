@@ -21,9 +21,12 @@ import {
   resolveCreateOnExistingDisposition
 } from "./orchestrator/create-on-existing-policy.js";
 import { exploreBudgetLimit } from "./orchestrator/explore-budget-policy.js";
-import { LoopTurnContext } from "./orchestrator/loop-turn-context.js";
+import { LoopTurnContext } from "./orchestrator/loop-turn/loop-turn-context.js";
 import { partitionToolSnapshotMisses } from "./orchestrator/offered-surface-fidelity.js";
-import { filterRegularToolCalls, type ToolGuardSink } from "./orchestrator/tool-call-pre-guards.js";
+import {
+  filterRegularToolCalls,
+  type ToolGuardSink
+} from "./orchestrator/tool-call/tool-call-pre-guards.js";
 
 const OFFERED = new Set(BUILTIN_TOOLS.map((tool) => tool.function.name));
 const roots: string[] = [];

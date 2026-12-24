@@ -9,7 +9,7 @@
  * GUI still reported it active.
  */
 
-import { renderSteerTraceFromRemedy } from "../agent/orchestrator/recovery-mode.js";
+import { renderSteerTraceFromRemedy } from "../agent/orchestrator/recovery/recovery-mode.js";
 import { countTokens, truncateToTokenLimit } from "../utils/tokenizer.js";
 import { isCodeMockupSegments } from "../design/code-mockups.js";
 import type { SkillSurfaceMode } from "./skill-surface.js";

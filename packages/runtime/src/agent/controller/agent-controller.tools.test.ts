@@ -338,7 +338,7 @@ describe("AgentController sub-agent card on a one-slot server", () => {
 describe("AgentController chat tool profile", () => {
   it("records a repeated cross-session write conflict as one durable notice", async () => {
     const controller = createController("root: /tmp/mokun-test\nproject: code");
-    const { HistoryManager } = await import("../orchestrator/history-manager.js");
+    const { HistoryManager } = await import("../orchestrator/history/history-manager.js");
     const { AgentEventEmitter } = await import("../events.js");
     const history = new HistoryManager(
       "test",

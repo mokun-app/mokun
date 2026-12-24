@@ -1,11 +1,11 @@
 /** Count/byte pressure for the existing run-control plane. */
 
 import { messageContentText } from "../../provider/openai-provider-types.js";
-import type { LoopTurnContext } from "./loop-turn-context.js";
+import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import type { RunControlEntry } from "./phases/types.js";
 import { compareTailVolatility, isAttachmentContextBlock } from "./tail-volatility.js";
 import { prepareControlInjection } from "./control-injection.js";
-import { renderProviderControlBlock } from "./history-message-sanitizer.js";
+import { renderProviderControlBlock } from "./history/history-message-sanitizer.js";
 import { recordRunControlLifecycle } from "./run-control-lifecycle.js";
 import type { RunControlHost } from "./run-controls.js";
 

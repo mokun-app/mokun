@@ -22,8 +22,8 @@ import { extractDocumentArtifact } from "../../tools/document/extract-artifact.j
 import type { DocumentArtifact } from "../../tools/document/types.js";
 import { isExtractableDocumentPath } from "../../tools/definitions/handlers/workspace-document-read.js";
 import { countTokens, truncateToTokenLimit } from "../../utils/tokenizer.js";
-import { recordRecoveryWithCeiling } from "./recovery-facade.js";
-import type { GuardExecutionState } from "./tool-call-pre-guards-types.js";
+import { recordRecoveryWithCeiling } from "./recovery/recovery-facade.js";
+import type { GuardExecutionState } from "./tool-call/tool-call-pre-guards-types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { PolicyRefusal } from "../steering-render.js";
 

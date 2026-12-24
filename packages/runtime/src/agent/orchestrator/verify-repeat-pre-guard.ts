@@ -8,8 +8,8 @@
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { modelCheckCall, repeatedModelPass } from "../evidence/verification-evidence.js";
-import type { LoopTurnContext } from "./loop-turn-context.js";
-import type { GuardExecutionState } from "./tool-call-pre-guards-types.js";
+import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
+import type { GuardExecutionState } from "./tool-call/tool-call-pre-guards-types.js";
 import type { PolicyRefusal } from "../steering-render.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 

@@ -13,8 +13,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { HarnessPolicyEngine } from "../policy/policy-engine.js";
-import { LoopTurnContext } from "./loop-turn-context.js";
-import { filterRegularToolCalls, type ToolGuardSink } from "./tool-call-pre-guards.js";
+import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
+import { filterRegularToolCalls, type ToolGuardSink } from "./tool-call/tool-call-pre-guards.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 function makeSink(): ToolGuardSink & { toolMessages: string[] } {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { LoopTurnContext } from "../orchestrator/loop-turn-context.js";
+import { LoopTurnContext } from "../orchestrator/loop-turn/loop-turn-context.js";
 import { formatSessionContextTail, resolveSessionContextTail } from "./session-manifest.js";
 import {
   noteSessionFileWrite,

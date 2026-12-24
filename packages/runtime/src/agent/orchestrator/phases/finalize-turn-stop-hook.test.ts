@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { runStopHookGate, whenStopHooksSettled } from "./finalize-turn-stop-hook.js";
-import { LoopTurnContext } from "../loop-turn-context.js";
+import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { SubmitCounterState } from "../host-submit-counters-state.js";
 import { TurnStateMachine } from "../turn-state-machine.js";
 import type { TurnContext } from "./types.js";

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { completeTurn, stopWithAnswer } from "./complete-turn.js";
-import { LoopTurnContext } from "../loop-turn-context.js";
+import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { TurnStateMachine } from "../turn-state-machine.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import { verificationOptOut } from "./completion-verification.js";
@@ -213,7 +213,9 @@ describe("stopWithAnswer and the pending client commit", () => {
 });
 
 describe("branded retries", () => {
-  const recovery = (overrides: Partial<import("../recovery-engine.js").RecoveryEvent> = {}) => ({
+  const recovery = (
+    overrides: Partial<import("../recovery/recovery-engine.js").RecoveryEvent> = {}
+  ) => ({
     kind: "response_repair" as const,
     subject: "test",
     causeCode: "test",

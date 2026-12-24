@@ -138,7 +138,7 @@ describe("LoopTurnContext.bootstrap warm path (WS-J)", () => {
     const root = await makeTempDir("mokun-bootstrap-large-");
     await writeLargeExistingRepo(root, 100, 100);
 
-    const { LoopTurnContext } = await import("./orchestrator/loop-turn-context.js");
+    const { LoopTurnContext } = await import("./orchestrator/loop-turn/loop-turn-context.js");
 
     await LoopTurnContext.bootstrap({
       workspaceRoot: root,

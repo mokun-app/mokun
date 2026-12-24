@@ -18,8 +18,8 @@
  * closes that class of failure instead of special-casing one error string.
  */
 
-import { BRIDGE_APPEND_TURN_OVERHEAD_TOKENS } from "./history-manager-types.js";
-import { findRecentSemanticStart } from "./history-aging-policy.js";
+import { BRIDGE_APPEND_TURN_OVERHEAD_TOKENS } from "./history/history-manager-types.js";
+import { findRecentSemanticStart } from "./history/history-aging-policy.js";
 import { DEFAULT_MAX_CONTEXT_TOKENS } from "../../models/context-window-discovery.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import {

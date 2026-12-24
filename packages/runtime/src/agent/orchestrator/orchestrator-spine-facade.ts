@@ -7,7 +7,7 @@
 import type { RunHandleState } from "./host-run-state.js";
 import type { SubmitCounterState } from "./host-submit-counters-state.js";
 import type { TurnPhase } from "./turn-state-machine.js";
-import type { RecoveryEngine } from "./recovery-engine.js";
+import type { RecoveryEngine } from "./recovery/recovery-engine.js";
 import type { PromptStabilityMonitor } from "./prompt-stability.js";
 import type { SubmitInputState } from "./host-submit-input-state.js";
 import type { TurnStateMachine } from "./turn-state-machine.js";

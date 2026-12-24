@@ -1,4 +1,4 @@
-import type { LoopTurnContext } from "../orchestrator/loop-turn-context.js";
+import type { LoopTurnContext } from "../orchestrator/loop-turn/loop-turn-context.js";
 import { formatOccupancyTailNotice } from "../greenfield-task-detection.js";
 import type { WorkspaceOccupancy } from "../task-harness/task-harness-types.js";
 import { countPendingTodos, type TodoTailHost } from "../orchestrator/todo-tail-reminder.js";

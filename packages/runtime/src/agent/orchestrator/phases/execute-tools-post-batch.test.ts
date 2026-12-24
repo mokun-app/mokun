@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const postEffects = vi.hoisted(() => ({ action: "none" as unknown }));
-vi.mock("../tool-call-post-effects.js", () => ({
+vi.mock("../tool-call/tool-call-post-effects.js", () => ({
   applyRegularToolPostEffects: vi.fn(async () => postEffects.action)
 }));
 
 vi.mock("./abort-summary.js", () => ({ completeAbortedTurn: vi.fn(async () => ({})) }));
 
 import { runPostToolBatchEffects, settleAbortedBatch } from "./execute-tools-post-batch.js";
-import { applyRegularToolPostEffects } from "../tool-call-post-effects.js";
-import { LoopTurnContext } from "../loop-turn-context.js";
+import { applyRegularToolPostEffects } from "../tool-call/tool-call-post-effects.js";
+import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { TurnStateMachine } from "../turn-state-machine.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";

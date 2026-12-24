@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { completeAbortedTurn, completeStoppedStream } from "./abort-summary.js";
 import { SubmitCounterState } from "../host-submit-counters-state.js";
-import { LoopTurnContext } from "../loop-turn-context.js";
+import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { TurnStateMachine } from "../turn-state-machine.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 

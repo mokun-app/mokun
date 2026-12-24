@@ -194,7 +194,7 @@ export interface ReplayRecoveryEventV1 {
   sequence: number;
   recordedAt: string;
   submitId?: string;
-  event: import("../agent/orchestrator/recovery-engine.js").RecoveryEvent;
+  event: import("../agent/orchestrator/recovery/recovery-engine.js").RecoveryEvent;
 }
 
 export interface ReplayRunControlEventV1 {

@@ -8,8 +8,8 @@ import {
   retainedAnchorsOf
 } from "./compaction-checkpoint.js";
 import { AgentEventEmitter } from "./events.js";
-import { HistoryManager } from "./orchestrator/history-manager.js";
-import { isContextBridgeMessage } from "./orchestrator/history-manager-types.js";
+import { HistoryManager } from "./orchestrator/history/history-manager.js";
+import { isContextBridgeMessage } from "./orchestrator/history/history-manager-types.js";
 import { restoreSessionMessages } from "./session/session-restore.js";
 import {
   isModelVisibleStoreMessage,

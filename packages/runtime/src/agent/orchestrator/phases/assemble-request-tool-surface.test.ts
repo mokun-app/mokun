@@ -7,8 +7,8 @@ import {
   assembleRequestToolSurface,
   commitStructuredToolModeCatalog
 } from "./assemble-request-tool-surface.js";
-import { LoopBootstrapRecord } from "../loop-turn-bootstrap-record.js";
-import { RunSteeringState } from "../loop-turn-steering-state.js";
+import { LoopBootstrapRecord } from "../loop-turn/loop-turn-bootstrap-record.js";
+import { RunSteeringState } from "../loop-turn/loop-turn-steering-state.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import { DialectLatchState } from "../host-dialect-state.js";
 import { ToolSurfaceState } from "../host-tool-surface-state.js";

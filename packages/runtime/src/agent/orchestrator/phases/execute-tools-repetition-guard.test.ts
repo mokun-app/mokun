@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { LoopGuard } from "../loop-guards.js";
-import { LoopTurnContext } from "../loop-turn-context.js";
+import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import {
   batchObservesLiveState,
   checkToolCallRepetitionGuard,

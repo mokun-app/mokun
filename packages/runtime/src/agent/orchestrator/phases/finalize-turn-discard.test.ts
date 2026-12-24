@@ -6,7 +6,7 @@ import {
   type DiscardHost
 } from "./finalize-turn-discard.js";
 import type { TurnContext } from "./types.js";
-import { RunOutputState } from "../loop-turn-output-state.js";
+import { RunOutputState } from "../loop-turn/loop-turn-output-state.js";
 
 function makeHost() {
   return {

@@ -91,7 +91,7 @@ Milestones (`AutoVerifyMilestone`): `post_write` | `2` | `5` | `final`. Each che
 
 On failure the agent is told to fix the cited issues — not to re-run checks that already passed.
 
-Implementation: `packages/runtime/src/agent/harness-auto-verify.ts`, `agent/harness-check-plan.ts`, `agent/verification-router.ts`, post-write hook `agent/orchestrator/tool-call-post-effects-write-verify.ts`
+Implementation: `packages/runtime/src/agent/harness-auto-verify.ts`, `agent/harness-check-plan.ts`, `agent/verification-router.ts`, post-write hook `agent/orchestrator/tool-call/tool-call-post-effects-write-verify.ts`
 
 ---
 

@@ -21,7 +21,7 @@ import { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.j
 import { renderSessionMessage } from "../session/session-messages.js";
 import type { SendComposerHost } from "./send-composer-host.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
-import { renderStrictLocalMessageSequence } from "../orchestrator/history-message-sanitizer.js";
+import { renderStrictLocalMessageSequence } from "../orchestrator/history/history-message-sanitizer.js";
 
 /** The full 11k tool result the model actually saw during the run. */
 const FULL_TOOL_OUTPUT = `=== Results for query 1: "Jonas Voll" ===\n${"x".repeat(11_000)}`;

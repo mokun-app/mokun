@@ -19,7 +19,7 @@ import type {
   RecoveryCeiling,
   RecoveryEvent,
   RecoveryScope
-} from "./orchestrator/recovery-engine.js";
+} from "./orchestrator/recovery/recovery-engine.js";
 import type { WarmTurnSurface } from "./warm-side-call.js";
 import type { RunControlEntry } from "./orchestrator/phases/types.js";
 import { AgentOrchestratorState } from "./orchestrator/orchestrator-state.js";
@@ -57,7 +57,7 @@ import {
   resetSubmitRecoveryBudget as resetSubmitRecoveryBudgetImpl,
   recordDeliverableFidelity as recordDeliverableFidelityImpl,
   authorizeRollbackRecovery as authorizeRollbackRecoveryImpl
-} from "./orchestrator/recovery-facade.js";
+} from "./orchestrator/recovery/recovery-facade.js";
 import { resolveEditRecoveryLimits } from "./orchestrator/edit-recovery-policy.js";
 import { runPostCompactionStep } from "./orchestrator/compaction-facts.js";
 import { verifyBaselineRunner } from "./orchestrator/phases/done-check-baseline.js";

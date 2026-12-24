@@ -13,7 +13,7 @@ import {
   shouldBlockSkillPackageWrite,
   type SkillWorkspacePolicy
 } from "../../skills/skill-workspace-policy.js";
-import { parseToolPath } from "./tool-call-parsing.js";
+import { parseToolPath } from "./tool-call/tool-call-parsing.js";
 import type { PolicyRefusal } from "../steering-render.js";
 
 export type SkillScopeGuardId =

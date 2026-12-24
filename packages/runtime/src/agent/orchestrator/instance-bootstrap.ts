@@ -9,12 +9,12 @@ import { randomUUID } from "node:crypto";
 
 import { toRegisteredTool, type RegisteredTool } from "../tool-registry.js";
 import { AgentEventEmitter } from "../events.js";
-import { HistoryManager } from "./history-manager.js";
+import { HistoryManager } from "./history/history-manager.js";
 import { resolveDefaultCompactionThreshold } from "./prompt-compaction-policy.js";
 import type { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
 import { SubAgentHandler } from "./sub-agent-handler.js";
 import { TurnStateMachine } from "./turn-state-machine.js";
-import { RecoveryEngine } from "./recovery-engine.js";
+import { RecoveryEngine } from "./recovery/recovery-engine.js";
 import { HarnessPolicyEngine } from "../policy/policy-engine.js";
 import { createPermissionMiddleware } from "../permission/permission-middleware.js";
 import {
@@ -30,7 +30,7 @@ import { resolveToolRiskMapForWriteReview } from "./tool-risk-map.js";
 import { decayDialectLatchAfterCompaction } from "./reset-submit-scoped-state.js";
 import { DEFAULT_AGENT_MAX_TURNS } from "../../settings/app-settings.js";
 import type { AgentOrchestratorConfig } from "./types.js";
-import type { RecoveryEvent } from "./recovery-engine.js";
+import type { RecoveryEvent } from "./recovery/recovery-engine.js";
 import type { StreamAccumulator } from "../stream-accumulator.js";
 import type { DialectLatchState } from "./host-dialect-state.js";
 import type { RunHandleHost, RunHandleState } from "./host-run-state.js";

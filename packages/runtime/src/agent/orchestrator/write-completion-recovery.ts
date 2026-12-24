@@ -4,8 +4,8 @@
  */
 
 import { pathKindHasSymbols } from "../edit-guidance.js";
-import type { RecoveryModeState } from "./recovery-mode.js";
-import { dynamicEvidenceScope } from "./recovery-evidence-scope.js";
+import type { RecoveryModeState } from "./recovery/recovery-mode.js";
+import { dynamicEvidenceScope } from "./recovery/recovery-evidence-scope.js";
 import { buildArtifactWriteRecoveryMode } from "../artifact-write-recovery.js";
 import type { WriteCompletionStrategy } from "./write-completion-policy.js";
 import { discardReason, type DiscardReason } from "./chat-draft-presentation.js";

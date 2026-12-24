@@ -3,7 +3,7 @@ import { rm } from "node:fs/promises";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { AgentOrchestrator } from "../orchestrator.js";
-import { LoopTurnContext } from "./loop-turn-context.js";
+import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import { recordToolResults } from "./phases/execute-tools-record-results.js";
 import { makeTempDir } from "@mokun/core/test-support";
 

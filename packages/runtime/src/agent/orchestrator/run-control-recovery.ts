@@ -5,7 +5,7 @@
  */
 
 import type { RunControlState } from "./phases/types.js";
-import { isTransientRecoveryMode } from "./recovery-mode.js";
+import { isTransientRecoveryMode } from "./recovery/recovery-mode.js";
 import type { RunControlHost, RunControlOptions } from "./run-controls.js";
 
 /**

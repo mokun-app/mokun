@@ -17,7 +17,7 @@ import type {
 } from "../../provider/openai-compatible-gateway.js";
 import { isWorkAffectingTool } from "../../tools/tool-effects.js";
 import type { ServingClass } from "../task-harness/task-harness-types.js";
-import { buildRecoveryModeMessageForServing } from "../orchestrator/recovery-mode.js";
+import { buildRecoveryModeMessageForServing } from "../orchestrator/recovery/recovery-mode.js";
 import { isWriteCompletionCall } from "../orchestrator/write-completion-policy.js";
 import { buildCutToolCallRecovery } from "../orchestrator/cut-tool-call-recovery.js";
 import { extractWritePathLenient } from "../orchestrator/truncated-write-gate.js";
@@ -33,7 +33,7 @@ import {
   buildFailureRecoveryMode,
   buildStreamRetryRecoveryMode,
   buildTextOnlyPlanRecoveryMode
-} from "../orchestrator/recovery-mode-builders.js";
+} from "../orchestrator/recovery/recovery-mode-builders.js";
 
 type ToolResultMessage = Pick<ProviderMessage, "tool_call_id" | "content">;
 

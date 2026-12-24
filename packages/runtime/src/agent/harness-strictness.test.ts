@@ -16,7 +16,7 @@ import {
   formatGreenfieldBootstrapLayerBlock,
   shouldArmRecoveryMode
 } from "./harness-strictness.js";
-import type { RecoveryModeKind } from "./orchestrator/recovery-mode.js";
+import type { RecoveryModeKind } from "./orchestrator/recovery/recovery-mode.js";
 
 describe("remaining serving-class strictness contracts", () => {
   it("centralizes project-map and sub-agent adaptations", () => {

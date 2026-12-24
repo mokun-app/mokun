@@ -5,7 +5,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import type { ChatCompletionChunk } from "../../../provider/openai-compatible-gateway.js";
 import type { ProviderGateway } from "../../../provider/provider-types.js";
 import { AgentOrchestrator } from "../../orchestrator.js";
-import type { LoopTurnContext } from "../loop-turn-context.js";
+import type { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 
 const WORKSPACE_ROOT = makeTempDirSync("mokun-aborted-batch-");
 afterAll(() => rmSync(WORKSPACE_ROOT, { recursive: true, force: true }));

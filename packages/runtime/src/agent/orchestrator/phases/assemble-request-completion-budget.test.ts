@@ -6,7 +6,7 @@ import type { ProviderMessage } from "../../../provider/openai-compatible-gatewa
 import type { ProviderGateway } from "../../../provider/provider-types.js";
 import { contentChunk, finishChunk, toolCallChunk } from "../../loop-scenarios/scripted-gateway.js";
 import { makeTempDir } from "@mokun/core/test-support";
-import { isContextBridgeMessage } from "../history-manager-types.js";
+import { isContextBridgeMessage } from "../history/history-manager-types.js";
 import { resetTokenEstimateCalibration } from "../../../models/token-calibration.js";
 import { countTokens } from "../../../utils/tokenizer.js";
 

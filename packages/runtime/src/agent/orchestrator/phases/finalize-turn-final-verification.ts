@@ -13,7 +13,7 @@ import {
   type HarnessAutoVerifyReport
 } from "../../harness-auto-verify.js";
 import { tryAdvanceSliceFromAutoVerify } from "../slice-advance.js";
-import { traceAutoVerifyChecks } from "../tool-call-post-effects-write-verify.js";
+import { traceAutoVerifyChecks } from "../tool-call/tool-call-post-effects-write-verify.js";
 import {
   buildOutstandingVerificationPlan,
   sliceRequiresBrowserVerification

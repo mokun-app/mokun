@@ -24,7 +24,7 @@ import {
   type ProviderToolCall,
   type ProviderToolDefinition
 } from "./openai-provider-types.js";
-import { renderStrictLocalMessageSequence } from "../agent/orchestrator/history-message-sanitizer.js";
+import { renderStrictLocalMessageSequence } from "../agent/orchestrator/history/history-message-sanitizer.js";
 import {
   replayableContinuationItems,
   type ContinuationItem,

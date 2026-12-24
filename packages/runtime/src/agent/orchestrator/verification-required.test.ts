@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { requiresFinalVerificationTier } from "./phases/completion-verification.js";
 import { shouldEnforceStructuralYieldGate } from "./phases/finalize-turn-open-work.js";
 import { defaultTaskHarnessContext } from "../task-harness/task-harness-types.js";
-import { LoopTurnContext } from "./loop-turn-context.js";
+import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 
 describe("requiresFinalVerificationTier (H1 / M14)", () => {
   it("is false when finalQaGateMode is off (prompt eval / replay)", () => {

@@ -6,7 +6,7 @@
  * Done may fail, but not unboundedly — same class as verification exhaustion.
  */
 
-import type { RecoveryModeState } from "./orchestrator/recovery-mode.js";
+import type { RecoveryModeState } from "./orchestrator/recovery/recovery-mode.js";
 import {
   fingerprintBlockerTexts,
   type VerificationBlockerFingerprint

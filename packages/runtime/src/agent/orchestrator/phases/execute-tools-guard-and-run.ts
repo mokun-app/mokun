@@ -5,7 +5,7 @@
  * for the overall phase spine.
  */
 
-import { filterRegularToolCalls, type ToolGuardSink } from "../tool-call-pre-guards.js";
+import { filterRegularToolCalls, type ToolGuardSink } from "../tool-call/tool-call-pre-guards.js";
 import { classifyReplayTool } from "../../../replay/tool-mode.js";
 import { hashReplayValue } from "../../../replay/trace-recorder.js";
 import { normalizeToolArgumentsJson } from "../../../tools/tool-arg-normalize.js";
@@ -14,7 +14,7 @@ import type { ToolOutcomePresentation } from "../../airlock/types.js";
 import type { AirlockInputReport } from "../../airlock/types.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import type { ModelRole } from "../../../models/types.js";
-import type { LoopTurnContext } from "../loop-turn-context.js";
+import type { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import type { ModelRuntimeProfile } from "../../../models/model-runtime-profile.js";
 import type { OrchestratorHost, TurnOutcome } from "./types.js";
 import type { RunHandleHost } from "../host-run-state.js";

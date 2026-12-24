@@ -8,7 +8,7 @@
  * web-collection switch budget instead of each owning a boolean latch.
  */
 
-import type { RecoveryEvent } from "../recovery-engine.js";
+import type { RecoveryEvent } from "../recovery/recovery-engine.js";
 import type { OrchestratorHost } from "./types.js";
 
 /** Warn-threshold repeats of one identical call; the abort threshold (`loop_global`) still bounds the class. */

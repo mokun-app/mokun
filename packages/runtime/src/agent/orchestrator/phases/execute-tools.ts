@@ -61,7 +61,7 @@ import { batchCountsAsMomentum } from "../tool-progress-classes.js";
 import {
   REFUSED_BATCH_BUDGET_KEY,
   REFUSED_BATCH_LIMIT
-} from "../tool-call-post-effects-context.js";
+} from "../tool-call/tool-call-post-effects-context.js";
 import { SUB_AGENT_TOOL_NAMES } from "../sub-agent-spawn-turn.js";
 import { outsideContentCheckOf } from "../../provenance/outside-content-check.js";
 import {

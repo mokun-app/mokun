@@ -9,7 +9,7 @@ import type { OrchestratorHost } from "./phases/types.js";
 import type { ToolSurfaceStateHost } from "./host-tool-surface-state.js";
 import { messageContentText } from "../../provider/openai-provider-types.js";
 import { setStructuredRunControl } from "./run-controls.js";
-import type { RecoveryEvent } from "./recovery-engine.js";
+import type { RecoveryEvent } from "./recovery/recovery-engine.js";
 import type { RunControlHost } from "./run-controls.js";
 
 /** Max tool-rerank recoveries per submit — see orchestrator.ts comment. */

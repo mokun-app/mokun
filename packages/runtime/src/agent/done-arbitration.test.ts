@@ -15,7 +15,7 @@ import { formatQaGateFailureStop } from "./qa-gate.js";
 import {
   buildExploreRecoveryMode,
   buildOpenWorkRecoveryMode
-} from "./orchestrator/recovery-mode.js";
+} from "./orchestrator/recovery/recovery-mode.js";
 import { buildVerifyThrashRecoveryMode } from "./behavioral-bug-policy.js";
 
 describe("done-arbitration open-work exhaustion", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { LoopTurnContext } from "../loop-turn-context.js";
+import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { TurnStateMachine } from "../turn-state-machine.js";
 import { commitAnswerAndFinalize, type CommitAnswerHost } from "./finalize-turn.js";
 import type { TurnContext } from "./types.js";

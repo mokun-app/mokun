@@ -7,7 +7,7 @@
  */
 
 import { StreamHandler } from "../stream-handler.js";
-import { LoopTurnContext } from "../loop-turn-context.js";
+import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { resolveLiveProviderContext } from "../../greenfield-task-detection.js";
 import { recordHarnessTurn } from "../../intervention-telemetry.js";
 import { recordTokenEstimateObservation } from "../../../models/token-calibration.js";
@@ -30,8 +30,8 @@ import { completeTurn } from "./complete-turn.js";
 import { resolvePostLoopTraceOutcome, shouldOverrideTraceWithCancel } from "./post-loop-outcome.js";
 import { resolveExecuteReturnAnswer } from "../empty-turn-policy.js";
 import { verificationOptOut } from "./completion-verification.js";
-import { recoveryCount, type RecoveryFacadeHost } from "../recovery-facade.js";
-import { FAILING_BATCHES_ABSOLUTE_KEY } from "../tool-call-post-effects-context.js";
+import { recoveryCount, type RecoveryFacadeHost } from "../recovery/recovery-facade.js";
+import { FAILING_BATCHES_ABSOLUTE_KEY } from "../tool-call/tool-call-post-effects-context.js";
 import { aggregateSubmitTelemetry } from "../../../replay/submit-telemetry.js";
 import { shouldInjectMemoryForQuery } from "../../turn-policy.js";
 import { parseAttachmentEvidenceTargetsFromControls } from "../../attachment-evidence-policy.js";

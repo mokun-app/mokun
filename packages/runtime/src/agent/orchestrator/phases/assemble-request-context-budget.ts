@@ -25,7 +25,7 @@ import {
 import { resolvePreflightPressureTokens } from "../prompt-compaction-policy.js";
 import { buildContextBudgetNudge } from "../../context-budget-advisor.js";
 import type { ModelRole } from "../../../models/types.js";
-import type { CompactionBridgeTurn } from "../history-manager-types.js";
+import type { CompactionBridgeTurn } from "../history/history-manager-types.js";
 import { buildCompactionBridgeTurn } from "../compaction-bridge-turn.js";
 import { resolveSessionReasoningEffort } from "../../thinking-mode-config.js";
 import { resolvePromptBudgetForFixedRequest } from "./assemble-request-window-floor.js";

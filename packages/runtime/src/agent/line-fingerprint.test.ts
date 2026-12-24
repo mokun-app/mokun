@@ -6,7 +6,7 @@ import {
   fingerprintLines,
   lineBaselineOf
 } from "./line-fingerprint.js";
-import { LoopTurnFileLedger } from "./orchestrator/loop-turn-file-ledger.js";
+import { LoopTurnFileLedger } from "./orchestrator/loop-turn/loop-turn-file-ledger.js";
 
 describe("line fingerprint", () => {
   it("counts duplicate lines as a multiset", () => {

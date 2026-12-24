@@ -318,15 +318,16 @@ function assignableClassProperties(source: ts.SourceFile): string[] {
 
 describe("loop turn state ownership", () => {
   const ORCHESTRATOR_DIR = "packages/runtime/src/agent/orchestrator";
+  const LOOP_TURN_DIR = `${ORCHESTRATOR_DIR}/loop-turn`;
 
   it("keeps LoopTurnContext and its state units free of assignable fields", () => {
-    const files = readdirSync(path.join(REPO_ROOT, ORCHESTRATOR_DIR)).filter(
+    const files = readdirSync(path.join(REPO_ROOT, LOOP_TURN_DIR)).filter(
       (name) => /^loop-turn-.*\.ts$/.test(name) && !name.endsWith(".test.ts")
     );
     expect(files).toContain("loop-turn-context.ts");
     const assignable = files.flatMap((name) =>
       assignableClassProperties(
-        sourceOf(readFileSync(path.join(REPO_ROOT, ORCHESTRATOR_DIR, name), "utf8"))
+        sourceOf(readFileSync(path.join(REPO_ROOT, LOOP_TURN_DIR, name), "utf8"))
       ).map((property) => `${name}: ${property}`)
     );
     expect(

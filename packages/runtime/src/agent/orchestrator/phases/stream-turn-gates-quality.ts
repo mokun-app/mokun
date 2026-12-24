@@ -1,7 +1,7 @@
 import { resolveReasoningOnlyRetryLimits } from "../../harness-strictness.js";
 import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";
 import { retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
-import type { RecoveryEvent } from "../recovery-engine.js";
+import type { RecoveryEvent } from "../recovery/recovery-engine.js";
 import { HARNESS_STOP_EMPTY_RESPONSES, HARNESS_STOP_SURFACE_MISS } from "../../harness-stop.js";
 import { isThinkingOnlyTurn, resolveGracefulStopAnswer } from "../empty-turn-policy.js";
 import { isToolInSnapshot } from "../tool-snapshot.js";
@@ -21,7 +21,7 @@ import { handleTruncatedWrites, type TruncatedWritesHost } from "./stream-turn-g
 import {
   isAttachmentDiscoveryToolName,
   tabularReadRedirectResolutionPredicate
-} from "../tool-call-pre-guards-tabular-read.js";
+} from "../tool-call/tool-call-pre-guards-tabular-read.js";
 import { rewriteInboundTurnToolCalls } from "./stream-turn-inbound-rewrite.js";
 import { hasAttachmentAnalysisPass } from "../../attachment-evidence-policy.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";

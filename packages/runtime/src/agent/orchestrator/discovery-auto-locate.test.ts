@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { LoopTurnContext } from "./loop-turn-context.js";
+import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import { buildDiscoveryCraftRecoveryMode } from "./discovery-craft-policy.js";
 import {
   clearHighRungRecoveryEpisode,

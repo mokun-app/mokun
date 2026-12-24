@@ -4,7 +4,7 @@ import type {
   ProviderToolCall
 } from "../../provider/openai-compatible-gateway.js";
 import type { AgentEventEmitter } from "../events.js";
-import type { HistoryManager } from "./history-manager.js";
+import type { HistoryManager } from "./history/history-manager.js";
 import { SubAgentResultCompactor, verifyFilesExist } from "./sub-agent-results.js";
 import type { SubAgentHandler } from "./sub-agent-handler.js";
 import type { SubAgentCallResult } from "./sub-agent-run-report.js";
@@ -13,7 +13,7 @@ import { classifySubAgentResult } from "./sub-agent-partial.js";
 import type { SubAgentParentBrief } from "../sub-agent/types.js";
 import { buildUnavailableParentBrief } from "../sub-agent/sub-agent-per-call-guards.js";
 import { SUB_AGENT_WRITE_OWNER } from "../sub-agent/sub-agent-executor-helpers.js";
-import { recordLedgerFileWrite } from "./loop-turn-file-ledger.js";
+import { recordLedgerFileWrite } from "./loop-turn/loop-turn-file-ledger.js";
 import { isSessionSourced } from "../session/session-messages.js";
 import { messageContentText } from "../../provider/openai-provider-types.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";

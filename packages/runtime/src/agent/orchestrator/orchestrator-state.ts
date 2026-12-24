@@ -22,10 +22,10 @@ import { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.j
 import type { AgentOrchestratorConfig } from "./types.js";
 import { PromptStabilityMonitor } from "./prompt-stability.js";
 import type { TurnStateMachine } from "./turn-state-machine.js";
-import type { RecoveryEngine } from "./recovery-engine.js";
+import type { RecoveryEngine } from "./recovery/recovery-engine.js";
 import type { ControlDelivery } from "./run-control-delivery.js";
 import { LoopGuard } from "./loop-guards.js";
-import type { HistoryManager } from "./history-manager.js";
+import type { HistoryManager } from "./history/history-manager.js";
 import type { SubAgentHandler } from "./sub-agent-handler.js";
 import { SubAgentResultCompactor } from "./sub-agent-results.js";
 import { DialectLatchState } from "./host-dialect-state.js";

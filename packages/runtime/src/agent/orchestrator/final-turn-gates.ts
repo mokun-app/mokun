@@ -27,7 +27,7 @@ import {
   buildRecoveryModeMessageResolved,
   buildTextOnlyPlanRecoveryMode,
   buildPendingBackgroundWorkRecoveryMode
-} from "./recovery-mode.js";
+} from "./recovery/recovery-mode.js";
 import {
   buildFinalTurnGateContext,
   type FinalTurnGateContext,

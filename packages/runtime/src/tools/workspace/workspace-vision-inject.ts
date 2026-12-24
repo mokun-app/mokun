@@ -1,5 +1,5 @@
 import { DEFAULT_IMAGE_BUDGET_POLICY, type ImageAttachment } from "../../image/types.js";
-import type { HistoryManager } from "../../agent/orchestrator/history-manager.js";
+import type { HistoryManager } from "../../agent/orchestrator/history/history-manager.js";
 import { selectImagePayloadCandidates } from "../../image/image-payload-builder.js";
 import { parseToolVisionMarker } from "../tool-result-vision.js";
 

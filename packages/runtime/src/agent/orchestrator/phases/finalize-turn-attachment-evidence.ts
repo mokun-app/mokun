@@ -15,7 +15,7 @@ import {
 import type { AttachmentEvidenceTarget } from "../../attachment-evidence-policy.js";
 import { isTabularAttachmentDocument } from "../../document-attachment-context.js";
 import { messageContentText } from "../../../provider/openai-provider-types.js";
-import type { LoopTurnContext } from "../loop-turn-context.js";
+import type { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import type { OrchestratorHost } from "./types.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
 

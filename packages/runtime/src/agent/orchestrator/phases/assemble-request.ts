@@ -15,7 +15,7 @@ import {
   type ModelRuntimeProfile
 } from "../../../models/model-runtime-profile.js";
 import type { ModelRole } from "../../../models/types.js";
-import { lastUserMessageText } from "../tool-call-parsing.js";
+import { lastUserMessageText } from "../tool-call/tool-call-parsing.js";
 import {
   assembleRequestToolSurface,
   type AssembleToolSurfaceResult
@@ -45,7 +45,7 @@ import {
   recordPrefixStability,
   type TraceHost
 } from "./assemble-request-trace.js";
-import type { LoopTurnContext } from "../loop-turn-context.js";
+import type { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { COMPACTION_SURFACE_PRUNE_REASON } from "../../prepare-tools-shared.js";
 import { maybeApplyHighRungAutoLocate } from "../discovery-auto-locate.js";
 import { resolveSessionContextTail } from "../../session/session-manifest.js";
@@ -55,7 +55,7 @@ import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";
 import { deliverQueuedShellSettleNotices } from "../../../tools/definitions/handlers/shell/shell-task-settle-notify.js";
 import { deliverBackgroundSubAgentReports } from "./execute-tools-subagents.js";
 import { drainSteeredUserInput } from "./assemble-request-steer.js";
-import { renderProviderControlBlock } from "../history-message-sanitizer.js";
+import { renderProviderControlBlock } from "../history/history-message-sanitizer.js";
 
 const MODEL_CACHE_TTL = 5 * 60 * 1000; // 5 minutes @provenance derived
 

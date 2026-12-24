@@ -4,7 +4,7 @@ import type { ProviderControlBlock, RunControlEntry } from "./phases/types.js";
 import type { ControlSignalKind } from "./control-arbitration.js";
 import { resolveControlSignal } from "./control-arbitration.js";
 import { prepareControlInjection } from "./control-injection.js";
-import { renderProviderControlBlock } from "./history-message-sanitizer.js";
+import { renderProviderControlBlock } from "./history/history-message-sanitizer.js";
 import { recordRunControlLifecycle } from "./run-control-lifecycle.js";
 import {
   enforceAutoKeyedRunControlCap,

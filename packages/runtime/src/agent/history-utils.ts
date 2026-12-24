@@ -5,7 +5,7 @@ import { latestCompletedCheckpoint } from "./compaction-checkpoint.js";
 import {
   CONTEXT_BRIDGE_HEADER,
   isContextBridgeMessage
-} from "./orchestrator/history-manager-types.js";
+} from "./orchestrator/history/history-manager-types.js";
 
 /**
  * Keep the first `retainUserTurns` user turns (and everything between them) from

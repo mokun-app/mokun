@@ -22,12 +22,12 @@ import type { ProviderMessage } from "../../provider/openai-compatible-gateway.j
 import { messageContentText } from "../../provider/openai-provider-types.js";
 import type { ControlSignalKind } from "./control-arbitration.js";
 import type { RunControlEntry } from "./phases/types.js";
-import { renderDerivedContextNotices } from "./history-message-sanitizer.js";
+import { renderDerivedContextNotices } from "./history/history-message-sanitizer.js";
 import { countTokensMemo } from "../../utils/tokenizer.js";
 import { recordRunControlLifecycle } from "./run-control-lifecycle.js";
 import { classifyTailBlock, unwrapTailControlBody } from "./tail-volatility.js";
 import type { RunControlHost } from "./run-controls.js";
-import type { RunOutputState } from "./loop-turn-output-state.js";
+import type { RunOutputState } from "./loop-turn/loop-turn-output-state.js";
 import type { SubmitInputHost } from "./host-submit-input-state.js";
 
 /** Turns after which an unchanged commanding control is written again. */

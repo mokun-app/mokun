@@ -11,7 +11,10 @@ import {
   STRUCTURED_TOOL_ENVELOPE_RESPONSE_FORMAT
 } from "../orchestrator/structured-tool-mode.js";
 import { calledToolNames } from "../orchestrator/rejected-output-recovery-mode.js";
-import { collectToolCallIds, ensureUniqueToolCallIds } from "../orchestrator/tool-call-ids.js";
+import {
+  collectToolCallIds,
+  ensureUniqueToolCallIds
+} from "../orchestrator/tool-call/tool-call-ids.js";
 import {
   mergeProviderUsageReports,
   type ProviderUsageReport

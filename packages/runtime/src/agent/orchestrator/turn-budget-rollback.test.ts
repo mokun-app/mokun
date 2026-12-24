@@ -7,7 +7,7 @@ import {
   rollbackDeniedBudgets,
   type RefusalReadableResult
 } from "./turn-budget-rollback.js";
-import { LoopTurnContext } from "./loop-turn-context.js";
+import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 
 const SHELL_SEARCH_REFUSAL =
   "[✗] [BLOCKED: Workspace file search via shell] Use workspace tools for discovery — not `rg` / `grep` / `find`.";

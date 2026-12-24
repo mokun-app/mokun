@@ -8,7 +8,7 @@ import {
 } from "./stream-turn-gates-recovery.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import { StreamAccumulator } from "../../stream-accumulator.js";
-import { LoopTurnContext } from "../loop-turn-context.js";
+import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { SubmitCounterState } from "../host-submit-counters-state.js";
 import { DialectLatchState } from "../host-dialect-state.js";
 import type { Dialect } from "../../dialect/dialect-types.js";

@@ -8,8 +8,8 @@ import { formatWorkplanPrompt, workplanStepProgress } from "../workplan/render.j
 import { activeWorkplanEpoch, loadWorkplan } from "../workplan/store.js";
 import { updateActiveEpochSliceState } from "../workplan/tool.js";
 import { tryAdvanceSliceFromAutoVerify, tryAdvanceSliceFromEvidence } from "./slice-advance.js";
-import { advanceSliceFromToolEvidence } from "./tool-call-post-effects-workplan.js";
-import type { PostEffectContext } from "./tool-call-post-effects-context.js";
+import { advanceSliceFromToolEvidence } from "./tool-call/tool-call-post-effects-workplan.js";
+import type { PostEffectContext } from "./tool-call/tool-call-post-effects-context.js";
 import { makeTempDir } from "@mokun/core/test-support";
 import type { SlicePlanState } from "../slice-orchestrator.js";
 

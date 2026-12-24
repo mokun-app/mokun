@@ -35,7 +35,7 @@ import { provenanceEmbeddingProvider } from "../../provenance/provenance-embeddi
 import type { ToolResultProvenance } from "../../provenance/types.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
 import { isPassingGreenProgressCheck } from "../../evidence/verification-evidence.js";
-import { demandsWorkspaceWrite } from "../recovery-mode.js";
+import { demandsWorkspaceWrite } from "../recovery/recovery-mode.js";
 import { isWebFetchCollectionCall } from "../web-collection-policy.js";
 import { retryAfterRecovery } from "./complete-turn.js";
 import type { RetryTurn } from "./complete-turn.js";

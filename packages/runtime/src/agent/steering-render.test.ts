@@ -14,9 +14,9 @@ import { buildHarnessOwnedPathRefusal } from "./policy/harness-owned-path-messag
 import { buildOutsideWorkspaceRefusal } from "./policy/path-boundary-roots.js";
 import { buildCreateTargetExistsRefusal } from "./orchestrator/create-on-existing-policy.js";
 import { buildTabularReadRefusal } from "./orchestrator/tabular-bulk-read.js";
-import { refusalFromMode, renderSteerNote } from "./orchestrator/recovery-mode.js";
+import { refusalFromMode, renderSteerNote } from "./orchestrator/recovery/recovery-mode.js";
 import { latinEquivalentLength } from "../utils/text-segmentation.js";
-import { buildWriteRecoveryMode } from "./orchestrator/recovery-mode.js";
+import { buildWriteRecoveryMode } from "./orchestrator/recovery/recovery-mode.js";
 
 describe("steering-render", () => {
   it("shortens guidance under minimal steering", () => {

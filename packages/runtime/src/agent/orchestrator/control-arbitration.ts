@@ -27,7 +27,7 @@
  */
 
 import type { RunControlEntry } from "./phases/types.js";
-import type { RunSteeringState } from "./loop-turn-steering-state.js";
+import type { RunSteeringState } from "./loop-turn/loop-turn-steering-state.js";
 import { NOTICE_HEAD_TRAITS } from "./control-notice-heads.js";
 import { isAttachmentContextBlock } from "./tail-volatility.js";
 

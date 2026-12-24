@@ -19,7 +19,7 @@ import { rm } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 
 import { AgentOrchestrator } from "./orchestrator.js";
-import type { ExploreBudgetState } from "./orchestrator/loop-turn-explore-state.js";
+import type { ExploreBudgetState } from "./orchestrator/loop-turn/loop-turn-explore-state.js";
 import type {
   ChatCompletionChunk,
   ProviderToolCall

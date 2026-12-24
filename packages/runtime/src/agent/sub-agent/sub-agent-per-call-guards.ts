@@ -16,7 +16,7 @@ import {
   externalReadPaths
 } from "../policy/path-boundary-policy.js";
 import { parseShellCommandFromToolCall } from "../orchestrator/verification-pre-guards.js";
-import { parseToolPath } from "../orchestrator/tool-call-parsing.js";
+import { parseToolPath } from "../orchestrator/tool-call/tool-call-parsing.js";
 import type { SlicePlanState } from "../slice-orchestrator.js";
 import {
   resolveSkillToolRefusal,

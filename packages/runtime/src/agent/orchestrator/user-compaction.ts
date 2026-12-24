@@ -15,8 +15,11 @@ import {
   buildCompactionBridgeTurn,
   type CompactionBridgeTurnHost
 } from "./compaction-bridge-turn.js";
-import type { HistoryManager } from "./history-manager.js";
-import type { CompactionBridgeTurn, HistoryCompactionResult } from "./history-manager-types.js";
+import type { HistoryManager } from "./history/history-manager.js";
+import type {
+  CompactionBridgeTurn,
+  HistoryCompactionResult
+} from "./history/history-manager-types.js";
 import type { AgentOrchestratorState } from "./orchestrator-state.js";
 import type { RunHandleState } from "./host-run-state.js";
 import type { ToolSurfaceState } from "./host-tool-surface-state.js";

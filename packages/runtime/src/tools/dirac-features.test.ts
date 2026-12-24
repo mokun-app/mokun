@@ -14,7 +14,7 @@ import { ToolRegistry } from "../agent/tool-registry.js";
 import { ReadStateTracker } from "./workspace-write/guards.js";
 import type { ProviderMessage } from "../provider/openai-compatible-gateway.js";
 import { AgentEventEmitter } from "../agent/events.js";
-import { HistoryManager } from "../agent/orchestrator/history-manager.js";
+import { HistoryManager } from "../agent/orchestrator/history/history-manager.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 describe("hash anchors and anchored edits", () => {
