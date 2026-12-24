@@ -6,7 +6,7 @@
 
 import { openInBrowser } from "../../mcp/oauth-provider.js";
 import { sharedSealingStore } from "../../utils/os-secret-store.js";
-import { mokunConfigDir } from "../../tools/document/config-dir.js";
+import { mokunConfigDir } from "../../utils/config-dir.js";
 import {
   ChatgptPlanCredentialStore,
   chatgptPlanCredentialsPath

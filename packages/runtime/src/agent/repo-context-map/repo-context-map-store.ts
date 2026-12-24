@@ -1,9 +1,6 @@
 import path from "node:path";
 import { writeFileAtomicAsync } from "../../utils/atomic-write.js";
-import {
-  openHarnessOwnedDir,
-  readHarnessOwnedText
-} from "../../tools/workspace-write/harness-fs.js";
+import { openHarnessOwnedDir, readHarnessOwnedText } from "../../utils/harness-fs.js";
 import type { RepoContextMapResult } from "./types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { openHarnessOwnedDirSync } from "../tools/workspace-write/harness-fs.js";
+import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 
 /**
  * The base of a three-way take-over: each HTML page of a copied unit as it was

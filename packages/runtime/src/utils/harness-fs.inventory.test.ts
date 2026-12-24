@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
-const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const MIGRATED_DIR_WRITERS = [
   "agent/contracts/store.ts",
@@ -378,7 +378,7 @@ describe("harness-owned directories and workspace file loads", () => {
     const offenders = new Set<string>();
     for (const abs of productFiles(SRC)) {
       const rel = path.relative(SRC, abs).split(path.sep).join("/");
-      if (rel === "tools/workspace-write/harness-fs.ts") continue;
+      if (rel === "utils/harness-fs.ts") continue;
       const source = readFileSync(abs, "utf8");
       if (mentionsHarnessDir(source) && callsMkdir(source)) offenders.add(rel);
     }

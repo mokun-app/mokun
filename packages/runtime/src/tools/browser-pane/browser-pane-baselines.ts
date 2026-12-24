@@ -17,7 +17,7 @@ import { sessionTaskStateDir } from "../../agent/workplan/store.js";
 import { writeFileAtomic } from "../../utils/atomic-write.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { isRecord } from "../../utils/unknown-record.js";
-import { openHarnessOwnedDirSync } from "../workspace-write/harness-fs.js";
+import { openHarnessOwnedDirSync } from "../../utils/harness-fs.js";
 
 export type BaselineDevice = "desktop" | "mobile" | "tablet" | "custom";
 

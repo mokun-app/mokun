@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { mokunConfigDir } from "../tools/document/config-dir.js";
+import { mokunConfigDir } from "../utils/config-dir.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { PROJECT_DESIGN_SYSTEM_DIR, resolveDesignPackDir } from "./design-pack.js";

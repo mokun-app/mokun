@@ -69,7 +69,7 @@ import {
 } from "../agent/workplan/restored-workplans.js";
 import { rootIdentity } from "../project-state/project-state-dir.js";
 import { workplanFileIsReadable } from "../agent/workplan/store.js";
-import { openHarnessOwnedDirSync } from "../tools/workspace-write/harness-fs.js";
+import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 
 export interface RestoreOutcome {
   importedSessions: number;

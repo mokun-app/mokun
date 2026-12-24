@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import os from "node:os";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
-import { openHarnessOwnedDirSync } from "../tools/workspace-write/harness-fs.js";
+import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 
 // ---------------------------------------------------------------------------
 // Types

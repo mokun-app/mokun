@@ -5,10 +5,7 @@
  */
 
 import path from "node:path";
-import {
-  appendHarnessOwnedFileSync,
-  openHarnessOwnedDirSync
-} from "../../tools/workspace-write/harness-fs.js";
+import { appendHarnessOwnedFileSync, openHarnessOwnedDirSync } from "../../utils/harness-fs.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 
 export type StreamRecordingLine =

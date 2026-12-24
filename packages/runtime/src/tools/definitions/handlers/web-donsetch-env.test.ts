@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } 
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { mokunConfigDir } from "../../document/config-dir.js";
+import { mokunConfigDir } from "../../../utils/config-dir.js";
 import { donsetchEnv } from "./web-donsetch.js";
 import {
   alignDonsetchGhostProfileWithPinnedChrome,

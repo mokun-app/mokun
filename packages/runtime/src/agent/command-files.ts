@@ -23,7 +23,7 @@ import {
   HARNESS_FILE_MAX_BYTES,
   readPlainWorkspaceFile,
   warnHarnessRefusal
-} from "../tools/workspace-write/harness-fs.js";
+} from "../utils/harness-fs.js";
 import { parseFrontmatter } from "../skills/frontmatter-parser.js";
 import type { ComposerCommandHint } from "./commands.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";

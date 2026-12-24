@@ -1,9 +1,6 @@
 import path from "node:path";
 import { writeFileAtomicAsync } from "../../utils/atomic-write.js";
-import {
-  openHarnessOwnedDir,
-  readHarnessOwnedText
-} from "../../tools/workspace-write/harness-fs.js";
+import { openHarnessOwnedDir, readHarnessOwnedText } from "../../utils/harness-fs.js";
 import type { WorkspaceOccupancy } from "../task-harness-types.js";
 import {
   CONTRACT_MAP_JSON_REL,

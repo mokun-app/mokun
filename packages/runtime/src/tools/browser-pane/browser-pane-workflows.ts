@@ -18,7 +18,7 @@
 
 import { readdir } from "node:fs/promises";
 import path from "node:path";
-import { openHarnessOwnedDir, readPlainWorkspaceFile } from "../workspace-write/harness-fs.js";
+import { openHarnessOwnedDir, readPlainWorkspaceFile } from "../../utils/harness-fs.js";
 import { writeFileAtomicAsync } from "../../utils/atomic-write.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { isRecord } from "../../utils/unknown-record.js";

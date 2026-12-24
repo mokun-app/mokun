@@ -47,7 +47,7 @@ import {
 import { writeFileAtomicAsync } from "../../../utils/atomic-write.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import { isRecord } from "../../../utils/unknown-record.js";
-import { openHarnessOwnedDir } from "../../workspace-write/harness-fs.js";
+import { openHarnessOwnedDir } from "../../../utils/harness-fs.js";
 
 import { truncate } from "../../../utils/text-utils.js";
 /**

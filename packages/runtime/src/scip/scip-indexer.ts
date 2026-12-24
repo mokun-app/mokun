@@ -15,7 +15,7 @@ import { randomBytes } from "node:crypto";
 import { lstat, readdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
 
-import { openHarnessOwnedDir } from "../tools/workspace-write/harness-fs.js";
+import { openHarnessOwnedDir } from "../utils/harness-fs.js";
 
 import { toolExecEnv } from "../utils/bundled-tools.js";
 import { clearScipIndexCache, SCIP_INDEX_RELATIVE_PATH, scipIndexPath } from "./scip-index.js";

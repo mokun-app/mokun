@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { writeFileAtomic } from "../utils/atomic-write.js";
-import { openHarnessOwnedDirSync } from "../tools/workspace-write/harness-fs.js";
+import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 import { automationOfLibraryRef } from "./agent-run-layout.js";
 import { isRecord } from "../utils/unknown-record.js";
 import type { Lineage } from "./artifact-lineage.js";

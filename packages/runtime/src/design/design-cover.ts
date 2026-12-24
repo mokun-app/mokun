@@ -15,7 +15,7 @@ import {
   type ArtifactPreviewPage
 } from "../chat/chat-artifact-previews.js";
 import { pageReferences } from "../tools/page-references.js";
-import { openHarnessOwnedDirSync } from "../tools/workspace-write/harness-fs.js";
+import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";

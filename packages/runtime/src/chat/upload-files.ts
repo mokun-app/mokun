@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { openHarnessOwnedDirSync } from "../tools/workspace-write/harness-fs.js";
+import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 
 const MAX_UPLOAD_FILENAME_BYTES = 240;
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/g;

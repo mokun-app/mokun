@@ -21,14 +21,14 @@ import type { HarnessCheckName } from "../slice-acceptance.js";
 import { WORKPLAN_REL, type Workplan, type WorkplanEpoch, type WorkplanScope } from "./types.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import { followedRoot } from "../../project-state/project-state-dir.js";
-import { mokunConfigDir } from "../../tools/document/config-dir.js";
+import { mokunConfigDir } from "../../utils/config-dir.js";
 import {
   RESTORED_ROOT_FILE,
   restoredWorkplansDir,
   sweepStaleRestoredWorkplans,
   stagedRootMatches
 } from "./restored-workplans.js";
-import { openHarnessOwnedDirSync } from "../../tools/workspace-write/harness-fs.js";
+import { openHarnessOwnedDirSync } from "../../utils/harness-fs.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 
 /**

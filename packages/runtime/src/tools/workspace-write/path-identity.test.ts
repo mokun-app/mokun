@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { mokunConfigDir } from "../document/config-dir.js";
+import { mokunConfigDir } from "../../utils/config-dir.js";
 import { validateSandbox, validateWriteTarget } from "./guards.js";
 import {
   canonicalizeFsPath,

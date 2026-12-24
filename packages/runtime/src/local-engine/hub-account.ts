@@ -10,7 +10,7 @@
 
 import path from "node:path";
 
-import { mokunConfigDir } from "../tools/document/config-dir.js";
+import { mokunConfigDir } from "../utils/config-dir.js";
 import {
   createPkcePair,
   randomUrlToken,

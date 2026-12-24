@@ -22,7 +22,7 @@ import { pipeline } from "node:stream/promises";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import { promisify } from "node:util";
 
-import { mokunConfigDir } from "./config-dir.js";
+import { mokunConfigDir } from "../../utils/config-dir.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { makeHostStagingDir } from "../../platform/host-staging.js";
 import { execFileLearned } from "../../platform/learned-exec.js";

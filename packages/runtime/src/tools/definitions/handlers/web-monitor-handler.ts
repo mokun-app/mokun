@@ -3,7 +3,7 @@
  * On-demand only — not a background daemon.
  */
 
-import { openValidatedOutputDir } from "../../workspace-write/harness-fs.js";
+import { openValidatedOutputDir } from "../../../utils/harness-fs.js";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";

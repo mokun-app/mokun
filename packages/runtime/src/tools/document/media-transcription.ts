@@ -15,7 +15,7 @@ import { mkdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { findWorkspaceFiles } from "../workspace-scan-utils.js";
-import { mokunConfigDir } from "./config-dir.js";
+import { mokunConfigDir } from "../../utils/config-dir.js";
 import { readMediaDuration } from "./media-duration.js";
 import { getPlatformCapabilities, MEDIA_EXTENSIONS } from "./platform-services.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";

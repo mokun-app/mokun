@@ -16,7 +16,7 @@ import {
 } from "./library-deleted.js";
 import { removeChatLibraryEntry, restoreDeletedLibraryEntry } from "./library-remove.js";
 import { removeChatSessionTrees } from "./project-deletion.js";
-import { mokunConfigDir } from "../tools/document/config-dir.js";
+import { mokunConfigDir } from "../utils/config-dir.js";
 import {
   buildWorkspaceGrants,
   tryResolveGrantedReadPath

@@ -8,7 +8,7 @@
 import { lstatSync, rmSync } from "node:fs";
 import path from "node:path";
 
-import { openHarnessOwnedDirSync } from "../tools/workspace-write/harness-fs.js";
+import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { HARNESS_SCRATCH_PREFIX } from "./policy/path-boundary-policy.js";
 

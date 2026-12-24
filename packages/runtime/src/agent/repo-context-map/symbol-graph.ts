@@ -11,7 +11,7 @@ import type {
 } from "./types.js";
 import { readProjectStateText } from "../../project-state/project-state-dir.js";
 import { admitIndexedRelPath } from "../../tools/workspace-scan-utils.js";
-import { HARNESS_FILE_MAX_BYTES } from "../../tools/workspace-write/harness-fs.js";
+import { HARNESS_FILE_MAX_BYTES } from "../../utils/harness-fs.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 const SYMBOL_INDEX_ENTRY = path.join("symbol-index", "index.json");

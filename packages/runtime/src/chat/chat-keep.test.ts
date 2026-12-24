@@ -16,7 +16,7 @@ import {
   chatSessionRoot
 } from "./chat-session-layout.js";
 import { removeChatSessionTrees } from "./project-deletion.js";
-import { mokunConfigDir } from "../tools/document/config-dir.js";
+import { mokunConfigDir } from "../utils/config-dir.js";
 
 function write(file: string, content = "x"): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });

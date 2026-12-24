@@ -3,7 +3,7 @@ import { copyFile, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { isDesignOutputType, type DesignOutputType } from "../../../design/design-project.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
-import { openHarnessOwnedDir } from "../../workspace-write/harness-fs.js";
+import { openHarnessOwnedDir } from "../../../utils/harness-fs.js";
 import { writeFileAtomicAsync } from "../../../utils/atomic-write.js";
 import { isRecord } from "../../../utils/unknown-record.js";
 import { readWhiteboardDocument } from "../../../whiteboard/whiteboard-document.js";

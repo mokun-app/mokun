@@ -6,7 +6,7 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { mokunConfigDir } from "../document/config-dir.js";
+import { mokunConfigDir } from "../../utils/config-dir.js";
 import {
   commandNamesProjectConsentFiles,
   commandNamesUserAgentDefinitions,

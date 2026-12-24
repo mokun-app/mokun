@@ -1,6 +1,6 @@
 import path from "node:path";
 import { extractFileSkeleton } from "../../tools/file-skeleton.js";
-import { readPlainWorkspaceFile } from "../../tools/workspace-write/harness-fs.js";
+import { readPlainWorkspaceFile } from "../../utils/harness-fs.js";
 import { countTokens } from "../../utils/tokenizer.js";
 import { truncate } from "../../utils/text-utils.js";
 import type { RankedFileEntry, RankedSymbolTag } from "./types.js";

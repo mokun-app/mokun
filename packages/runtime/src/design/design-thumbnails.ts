@@ -5,7 +5,7 @@ import { rasterizeDeckSlides, rasterizeHtml } from "../tools/browser-verify/rend
 import { sha256 } from "./design-content-key.js";
 import { readPageDeckSlideNotes } from "./design-deck-notes.js";
 import { DESIGN_DEVICE_PRESETS, type DesignDevice } from "./design-devices.js";
-import { openHarnessOwnedDirSync } from "../tools/workspace-write/harness-fs.js";
+import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";

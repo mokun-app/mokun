@@ -5,7 +5,7 @@ import { writeFileAtomic } from "../utils/atomic-write.js";
 import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
-import { openHarnessOwnedDirSync } from "../tools/workspace-write/harness-fs.js";
+import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 import { chatProjectLibraryRoot, chatSessionRoot } from "./chat-session-layout.js";
 import { isValidSessionId } from "./session-id.js";
 

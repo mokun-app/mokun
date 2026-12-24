@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { mokunConfigDir } from "../tools/document/config-dir.js";
+import { mokunConfigDir } from "../utils/config-dir.js";
 
 /**
  * Working directory for host-side helper spawns (python, npm, ast-grep) that

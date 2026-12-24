@@ -23,7 +23,7 @@ import {
 import { handleBrowserPaneTool } from "../../tools/definitions/handlers/browser-pane-tool-handlers.js";
 import { summarizeBrowserCookieSource } from "../../tools/browser-pane/cookie-import/browser-cookie-sources.js";
 import { BrowserCookieImportError } from "../../tools/browser-pane/cookie-import/browser-cookie-types.js";
-import { mokunConfigDir } from "../../tools/document/config-dir.js";
+import { mokunConfigDir } from "../../utils/config-dir.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import { gitStripActionRequest, parseGitStripAction } from "../git-strip-actions.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";

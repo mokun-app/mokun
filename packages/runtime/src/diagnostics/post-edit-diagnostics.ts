@@ -26,7 +26,7 @@ import path from "node:path";
 import { hostSpawnCwd } from "../platform/host-spawn-cwd.js";
 import { findServerForExtension } from "../lsp/detect.js";
 import { supplementWithLspDiagnostics } from "../lsp/post-edit.js";
-import { openHarnessOwnedDir } from "../tools/workspace-write/harness-fs.js";
+import { openHarnessOwnedDir } from "../utils/harness-fs.js";
 import { opClass, startLearnedDeadline } from "../utils/learned-deadline.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
 import { diagnosticTempPath } from "./diagnostic-temp-path.js";

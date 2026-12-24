@@ -31,7 +31,7 @@ import {
   readPlainWorkspaceFile,
   warnHarnessRefusal,
   HARNESS_FILE_MAX_BYTES
-} from "../tools/workspace-write/harness-fs.js";
+} from "../utils/harness-fs.js";
 import { resolveEnabledClaudePlugins } from "./claude-plugin-skills.js";
 import { getGlobalSkillDiscoveryDirs, getHomeDir } from "./skill-paths.js";
 import { deriveSkillIdentity } from "./skill-identity.js";

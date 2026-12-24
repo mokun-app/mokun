@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { mokunConfigDir } from "./document/config-dir.js";
+import { mokunConfigDir } from "../utils/config-dir.js";
 import { handleSynthesizeSkill } from "./skill-synthesis.js";
 
 const ARGS = {

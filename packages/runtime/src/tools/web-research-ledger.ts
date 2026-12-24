@@ -8,7 +8,7 @@ import {
   appendHarnessOwnedFile,
   openHarnessOwnedDir,
   readPlainWorkspaceFile
-} from "./workspace-write/harness-fs.js";
+} from "../utils/harness-fs.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { scaleToolBudget } from "./tool-call-context.js";
 import { writeFileAtomicAsync } from "../utils/atomic-write.js";

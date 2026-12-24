@@ -1,6 +1,6 @@
 import path from "node:path";
 import { writeFileAtomicAsync } from "../../utils/atomic-write.js";
-import { openHarnessOwnedDir, readHarnessOwnedText } from "../workspace-write/harness-fs.js";
+import { openHarnessOwnedDir, readHarnessOwnedText } from "../../utils/harness-fs.js";
 import type { StackFamily, StackId } from "./types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 

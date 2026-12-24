@@ -17,7 +17,7 @@ import { configureDocumentArtifactDiskCache } from "../tools/document/artifact-c
 import { resetMediaTranscriptionCache } from "../tools/document/media-transcription.js";
 import { runWithToolCallSignal } from "../tools/tool-call-context.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { mokunConfigDir } from "../tools/document/config-dir.js";
+import { mokunConfigDir } from "../utils/config-dir.js";
 import { openGuardedSqlite } from "../utils/sqlite-file.js";
 import { KnowledgeBudgetMonitor } from "./project-knowledge-budget.js";
 import { searchKnowledgeCandidates, searchKnowledgeFts } from "./project-knowledge-candidates.js";
@@ -63,7 +63,7 @@ import type {
   ProjectKnowledgeSyncOptions
 } from "./project-knowledge-types.js";
 import { KnowledgeVectorCache } from "./project-knowledge-vector-cache.js";
-import { openHarnessOwnedDirSync } from "../tools/workspace-write/harness-fs.js";
+import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 
 /**
  * How long `clear()` waits for the checkpoint worker that was just stopped to let go of the file.

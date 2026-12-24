@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { copyArtifactUnit } from "../design/design-unit-copy.js";
-import { mokunConfigDir } from "../tools/document/config-dir.js";
+import { mokunConfigDir } from "../utils/config-dir.js";
 import { COPIES_INDEX_FILE, loadCopiesIndex, recordCopy } from "./artifact-copies-index.js";
 
 function write(file: string, text: string): void {

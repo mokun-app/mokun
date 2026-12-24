@@ -1,4 +1,4 @@
-import { readHarnessOwnedText } from "../tools/workspace-write/harness-fs.js";
+import { readHarnessOwnedText } from "../utils/harness-fs.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { DocSource } from "./types.js";
 import { isSafeDocSegment } from "./version-utils.js";

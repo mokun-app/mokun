@@ -28,8 +28,8 @@ import {
 import * as fsp from "node:fs/promises";
 import path from "node:path";
 
-import { isCredentialFilePath } from "../../utils/redaction.js";
-import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { isCredentialFilePath } from "./redaction.js";
+import { noteSuppressedError } from "./unknown-error.js";
 
 const segmentsOf = (rel: string): string[] =>
   rel.split(/[\\/]+/).filter((part) => part && part !== ".");

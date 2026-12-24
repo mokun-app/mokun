@@ -16,7 +16,7 @@ import {
   getShellSandboxRuntimeConfig,
   isOsShellSandboxActive
 } from "../tools/shell-sandbox/index.js";
-import { openHarnessOwnedDirSync } from "../tools/workspace-write/harness-fs.js";
+import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 import { venvExecutable } from "../platform/venv-paths.js";
 import { normalizeSessionWorkspaceRoot } from "./session-workspace-scope.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";

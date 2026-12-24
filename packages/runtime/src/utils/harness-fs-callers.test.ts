@@ -3,11 +3,11 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
-import { loadProjectConventionsFile } from "../../agent/project-conventions.js";
-import { copyDesignSystem } from "../../design/design-system-import.js";
+import { loadProjectConventionsFile } from "../agent/project-conventions.js";
+import { copyDesignSystem } from "../design/design-system-import.js";
 import { appendHarnessOwnedFile } from "./harness-fs.js";
-import { loadWorkflow, saveWorkflow } from "../browser-pane/browser-pane-workflows.js";
-import { planScreenshotPaths } from "../browser-verify/verify-screenshots.js";
+import { loadWorkflow, saveWorkflow } from "../tools/browser-pane/browser-pane-workflows.js";
+import { planScreenshotPaths } from "../tools/browser-verify/verify-screenshots.js";
 
 function planted(): { root: string; outside: string } {
   return { root: makeTempDirSync("fs-callers-"), outside: makeTempDirSync("fs-callers-out-") };

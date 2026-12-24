@@ -18,7 +18,7 @@ import type { PlaywrightBlocker } from "@ghostery/adblocker-playwright";
 import type { BrowserContext, Frame, Page, Request, Route } from "playwright";
 import { writeFileAtomicAsync } from "../../utils/atomic-write.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
-import { mokunConfigDir } from "../document/config-dir.js";
+import { mokunConfigDir } from "../../utils/config-dir.js";
 import { downloadFilterLists, downloadPinnedResources } from "./browser-pane-ad-block-lists.js";
 import { isLocalDevUrl } from "./browser-pane-url.js";
 

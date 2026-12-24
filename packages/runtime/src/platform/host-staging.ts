@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync } from "node:fs";
 import { mkdtemp } from "node:fs/promises";
 import path from "node:path";
 
-import { mokunConfigDir } from "../tools/document/config-dir.js";
+import { mokunConfigDir } from "../utils/config-dir.js";
 
 /**
  * Directory root for data the host stages, validates and then applies (import

@@ -1,7 +1,7 @@
 import { chmod, readdir, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { ensureHarnessOwnedExclude } from "../../agent/policy/harness-owned-exclude.js";
-import { openHarnessOwnedDir } from "../workspace-write/harness-fs.js";
+import { openHarnessOwnedDir } from "../../utils/harness-fs.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { writeFileAtomicAsync } from "../../utils/atomic-write.js";
 

@@ -58,7 +58,6 @@ const SESSION_ROOT = [
   "workspace-user-write.ts",
   "workspace-write.ts",
   "workspace-write/batch.ts",
-  "workspace-write/harness-fs.ts",
   "workspace-write/transform-file.ts"
 ];
 

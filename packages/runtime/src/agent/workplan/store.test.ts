@@ -13,7 +13,7 @@ import {
 import { ensureWorkplanForSubmit } from "./migrate.js";
 import { activeWorkplanEpoch, removeSessionTaskState, sessionTaskStateDir } from "./store.js";
 import { makeTempDir } from "@mokun/core/test-support";
-import { mokunConfigDir } from "../../tools/document/config-dir.js";
+import { mokunConfigDir } from "../../utils/config-dir.js";
 import { restoredWorkplansDir, sweepStaleRestoredWorkplans } from "./restored-workplans.js";
 
 /** Single-conversation plan location (the pre-session path). */

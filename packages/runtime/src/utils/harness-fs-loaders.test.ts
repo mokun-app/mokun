@@ -3,18 +3,18 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { loadCommandFiles } from "../../agent/command-files.js";
-import { loadContractMap } from "../../agent/contracts/store.js";
-import { loadProjectMap } from "../../agent/project-map/project-map-store.js";
-import { loadCachedRepoContextMapForBootstrap } from "../../agent/repo-context-map/repo-context-map.js";
-import { loadRepoContextMapArtifact } from "../../agent/repo-context-map/repo-context-map-store.js";
-import { loadUserDocSources } from "../../docsync/source-registry.js";
+import { loadCommandFiles } from "../agent/command-files.js";
+import { loadContractMap } from "../agent/contracts/store.js";
+import { loadProjectMap } from "../agent/project-map/project-map-store.js";
+import { loadCachedRepoContextMapForBootstrap } from "../agent/repo-context-map/repo-context-map.js";
+import { loadRepoContextMapArtifact } from "../agent/repo-context-map/repo-context-map-store.js";
+import { loadUserDocSources } from "../docsync/source-registry.js";
 import {
   clearSkillCache,
   discoverSkillsMetadata,
   resolveSkillContent
-} from "../../skills/lazy-loader.js";
-import { readBootstrapMarker } from "../stack-bootstrap/marker.js";
+} from "../skills/lazy-loader.js";
+import { readBootstrapMarker } from "../tools/stack-bootstrap/marker.js";
 import { readHarnessOwnedText } from "./harness-fs.js";
 
 const SECRET = "AKIA-planted-secret-token";

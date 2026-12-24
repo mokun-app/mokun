@@ -4,7 +4,7 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { writeFileAtomicAsync } from "../../utils/atomic-write.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
-import { openHarnessOwnedDir } from "../workspace-write/harness-fs.js";
+import { openHarnessOwnedDir } from "../../utils/harness-fs.js";
 import { trimEnds } from "../../utils/char-trim.js";
 
 /**

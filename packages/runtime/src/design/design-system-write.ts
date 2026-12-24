@@ -3,7 +3,7 @@ import { existsSync, lstatSync, mkdirSync, renameSync, rmSync, writeFileSync } f
 import path from "node:path";
 
 import { writeFileAtomic } from "../utils/atomic-write.js";
-import { readPlainWorkspaceFile } from "../tools/workspace-write/harness-fs.js";
+import { readPlainWorkspaceFile } from "../utils/harness-fs.js";
 import { withStatusOnRolesInFiles } from "./design-on-roles.js";
 import { withSystemMarkerInFiles } from "./design-system-marker.js";
 import { PROJECT_DESIGN_SYSTEM_DIR, PROJECT_DESIGN_SYSTEM_FILE } from "./design-pack.js";

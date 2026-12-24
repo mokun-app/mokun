@@ -20,7 +20,7 @@ import { CHAT_UPLOADS_DIR } from "../../chat/chat-session-layout.js";
 import { ensureHarnessOwnedExclude } from "../../agent/policy/harness-owned-exclude.js";
 import { truncateUtf8Bytes } from "../../utils/text-utils.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
-import { openHarnessOwnedDir } from "../workspace-write/harness-fs.js";
+import { openHarnessOwnedDir } from "../../utils/harness-fs.js";
 import { MAX_DOWNLOAD_BYTES } from "../definitions/handlers/web-tool-handlers-types.js";
 import { trimTrailing } from "../../utils/char-trim.js";
 

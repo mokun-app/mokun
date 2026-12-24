@@ -2,10 +2,7 @@ import { access } from "node:fs/promises";
 import { constants } from "node:fs";
 import path from "node:path";
 import { writeFileAtomicAsync } from "../../utils/atomic-write.js";
-import {
-  openHarnessOwnedDir,
-  readHarnessOwnedText
-} from "../../tools/workspace-write/harness-fs.js";
+import { openHarnessOwnedDir, readHarnessOwnedText } from "../../utils/harness-fs.js";
 import { sanitizeMapPath, pathLeafLooksLikeFile } from "./map-path-sanitizer.js";
 import { pathExistsAsFile } from "./path-disk-utils.js";
 import { normalizeProjectPath } from "./path-roles.js";

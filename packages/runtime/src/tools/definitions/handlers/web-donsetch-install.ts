@@ -27,7 +27,7 @@ import {
 } from "../../../platform/pinned-archive-install.js";
 import { isRecord } from "../../../utils/unknown-record.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";
-import { mokunConfigDir } from "../../document/config-dir.js";
+import { mokunConfigDir } from "../../../utils/config-dir.js";
 
 /**
  * Largest tarball accepted; the pinned asset is 14 MB, so anything bigger is not it.

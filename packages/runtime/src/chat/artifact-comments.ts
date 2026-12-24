@@ -33,7 +33,7 @@ import { writeFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { validateSandbox } from "../tools/workspace-write/guards.js";
-import { openHarnessOwnedDirSync } from "../tools/workspace-write/harness-fs.js";
+import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 
 export interface DomCommentAnchor extends Partial<SlideRef> {
   /** CSS selector of the picked element (the picker's `selector`). */

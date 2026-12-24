@@ -6,7 +6,7 @@ import { toolResultScale } from "../../tools/tool-call-context.js";
 import { delegatedToolName } from "../../tools/tool-selectors.js";
 import { MAX_LINE_LENGTH } from "../../tools/workspace-read/readers.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { openHarnessOwnedDirSync } from "../../tools/workspace-write/harness-fs.js";
+import { openHarnessOwnedDirSync } from "../../utils/harness-fs.js";
 import { writeFileAtomic } from "../../utils/atomic-write.js";
 
 export const MAIN_TOOL_RESULT_HISTORY_CHAR_LIMIT = 32_000;

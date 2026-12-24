@@ -21,7 +21,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { FOREIGN_MCP_CONFIG_FILES } from "../../mcp/foreign-repo-config.js";
-import { mokunConfigDir } from "../document/config-dir.js";
+import { mokunConfigDir } from "../../utils/config-dir.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { trimTrailing } from "../../utils/char-trim.js";
 

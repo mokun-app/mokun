@@ -60,7 +60,7 @@ import {
   noteSuppressedError,
   unknownErrorMessage
 } from "../utils/unknown-error.js";
-import { openHarnessOwnedDirSync } from "./workspace-write/harness-fs.js";
+import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { logRuntimeEvent } from "../utils/runtime-log.js";
 

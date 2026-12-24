@@ -1,4 +1,4 @@
-import { openValidatedOutputDir } from "../../workspace-write/harness-fs.js";
+import { openValidatedOutputDir } from "../../../utils/harness-fs.js";
 import { validateFetchUrl } from "../../web-search.js";
 import { asStringArray, coerceJsonObject, coerceUrlArray } from "./tool-arg-utils.js";
 import {

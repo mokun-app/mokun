@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
 import { configureDocumentArtifactDiskCache } from "../tools/document/artifact-cache.js";
-import { mokunConfigDir } from "../tools/document/config-dir.js";
+import { mokunConfigDir } from "../utils/config-dir.js";
 import { resetMediaTranscriptionCache } from "../tools/document/media-transcription.js";
 import { currentToolCallSignal } from "../tools/tool-call-context.js";
 import { ProjectKnowledgeIndex } from "./project-knowledge-index.js";

@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { mokunConfigDir } from "./document/config-dir.js";
+import { mokunConfigDir } from "../utils/config-dir.js";
 
 export const CHAT_GENERATED_IMAGES_FOLDER = "generated-images";
 
