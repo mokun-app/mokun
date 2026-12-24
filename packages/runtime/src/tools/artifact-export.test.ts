@@ -142,6 +142,19 @@ describe("exportHtmlArtifact", () => {
     );
   });
 
+  it("embeds the images a deferred script writes, as for a plain one", () => {
+    const { folder } = artifactFolder();
+    writeFileSync(
+      path.join(folder, "show.js"),
+      'document.body.innerHTML = `<img src="img/dot.png">`;'
+    );
+    const html = inlineHtmlAssets('<script defer src="show.js"></script>', folder);
+    const data = /base64,([^"]+)"><\/script>/.exec(html)?.[1] ?? "";
+    expect(Buffer.from(data, "base64").toString("utf8")).toContain(
+      '<img src="data:image/png;base64,'
+    );
+  });
+
   it("refuses non-HTML files and missing pages", async () => {
     const { folder } = artifactFolder();
     expect(await exportHtmlArtifact(path.join(folder, "style.css"), "pdf")).toMatchObject({

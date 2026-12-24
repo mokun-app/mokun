@@ -91,6 +91,32 @@ function runsAfterParsing(attrs: string): boolean {
   );
 }
 
+/** Media tags, `<style>` blocks and `style` attributes of `markup` with their local files embedded. */
+function inlineMarkupAssets(markup: string, root: string): string {
+  let out = markup.replace(MEDIA_TAG, (tag) =>
+    tag
+      .replace(MEDIA_FILE, (match, lead: string, quote: string, ref: string) => {
+        const uri = localDataUri(ref, root, root);
+        return uri ? `${lead}${quote}${uri}${quote}` : match;
+      })
+      .replace(
+        MEDIA_SRCSET,
+        (_match, lead: string, quote: string, srcset: string) =>
+          `${lead}${quote}${inlineSrcset(srcset, root)}${quote}`
+      )
+  );
+  out = out.replace(
+    STYLE_BLOCK,
+    (_match, open: string, css: string, close: string) =>
+      `${open}${inlineCssUrls(css, root, root)}${close}`
+  );
+  return out.replace(
+    STYLE_ATTRIBUTE,
+    (_match, lead: string, quote: string, css: string) =>
+      `${lead}${quote}${inlineCssUrls(css, root, root, true)}${quote}`
+  );
+}
+
 /**
  * One self-contained page: local stylesheets become `<style>`, local scripts
  * inline `<script>`, local images (`src`, `srcset`, `poster`, SVG `<image>`)
@@ -117,31 +143,11 @@ export function inlineHtmlAssets(html: string, baseDir: string): string {
     const attrs = `${before} ${after}`.replace(/\s+/g, " ").trim();
     const open = `<script${attrs ? ` ${attrs}` : ""}`;
     if (runsAfterParsing(attrs)) {
-      const data = Buffer.from(script.text, "utf8").toString("base64");
+      // Encoded text is out of reach of the pass over the page, so it gets that pass first.
+      const data = Buffer.from(inlineMarkupAssets(script.text, root), "utf8").toString("base64");
       return `${open} src="data:text/javascript;charset=utf-8;base64,${data}"></script>`;
     }
     return `${open}>${script.text.replace(/<\/script/gi, "<\\/script")}</script>`;
   });
-  out = out.replace(MEDIA_TAG, (tag) =>
-    tag
-      .replace(MEDIA_FILE, (match, lead: string, quote: string, ref: string) => {
-        const uri = localDataUri(ref, root, root);
-        return uri ? `${lead}${quote}${uri}${quote}` : match;
-      })
-      .replace(
-        MEDIA_SRCSET,
-        (_match, lead: string, quote: string, srcset: string) =>
-          `${lead}${quote}${inlineSrcset(srcset, root)}${quote}`
-      )
-  );
-  out = out.replace(
-    STYLE_BLOCK,
-    (_match, open: string, css: string, close: string) =>
-      `${open}${inlineCssUrls(css, root, root)}${close}`
-  );
-  return out.replace(
-    STYLE_ATTRIBUTE,
-    (_match, lead: string, quote: string, css: string) =>
-      `${lead}${quote}${inlineCssUrls(css, root, root, true)}${quote}`
-  );
+  return inlineMarkupAssets(out, root);
 }
