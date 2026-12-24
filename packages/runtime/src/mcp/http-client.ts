@@ -17,7 +17,7 @@ import { callMcpTool, callMcpToolResult, McpDialGate } from "./mcp-client-call.j
 import { requestOptions } from "./mcp-client-request.js";
 import { mcpOuterDeadlineMs, withMcpDeadline, type McpOperation } from "./mcp-deadline.js";
 import type { McpCallOptions } from "./mcp-transport-failure.js";
-import { createGuardedMcpFetch, type FetchLike, type ResolveHost } from "./mcp-url-guard.js";
+import { createGuardedMcpFetch, type FetchLike, type ResolveHost } from "../utils/url-guard.js";
 import { withTokenResponseCompat } from "./oauth-token-compat.js";
 import { expandMcpLaunchSecrets, type McpSecretLookup } from "./mcp-secret-vault.js";
 import { MokunOAuthProvider, type McpOAuthOptions } from "./oauth-provider.js";

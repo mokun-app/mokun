@@ -466,7 +466,7 @@ export {
   type ReplayCallResult,
   type ReplayReport
 } from "./replay/types.js";
-export { ReplayRedactor } from "./replay/redaction.js";
+export { ReplayRedactor } from "./utils/redaction.js";
 export {
   ReplayTraceRecorder,
   hashReplayValue,

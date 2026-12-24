@@ -2,7 +2,7 @@
  * Credential files inside a project, closed to the OS-sandboxed shell. What a
  * command does cannot be read from its text (`cat .e*`, a script, `npm run`),
  * so the boundary sits below the process: the names come from
- * `replay/redaction.ts` (the one owner of what a credential file is) and each
+ * `utils/redaction.ts` (the one owner of what a credential file is) and each
  * adapter turns them into what it can enforce — a Seatbelt path regex on macOS,
  * a mask of the files present at spawn on Linux and Windows.
  */
@@ -17,7 +17,7 @@ import {
   CREDENTIAL_TEMPLATE_SUFFIXES,
   isCredentialFileName,
   isCredentialTemplateName
-} from "../../replay/redaction.js";
+} from "../../utils/redaction.js";
 import { DEFAULT_SCAN_IGNORED_DIRS } from "../workspace-scan-utils.js";
 import { escapeRegExp } from "../../utils/literal-string.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";

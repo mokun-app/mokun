@@ -16,7 +16,7 @@
 
 import { randomBytes } from "node:crypto";
 
-import { isCredentialEntryName, textHasSecret } from "../replay/redaction.js";
+import { isCredentialEntryName, textHasSecret } from "../utils/redaction.js";
 import { trimEnds } from "../utils/char-trim.js";
 
 export interface McpSecretBearing {

@@ -15,7 +15,7 @@ import {
   WEB_SEARCH_RULE
 } from "../../permissions/permission-rules.js";
 import { mcpNameSegment } from "../../tools/mcp-tool-policy.js";
-import { classifyHostname } from "../../mcp/mcp-url-guard.js";
+import { classifyHostname } from "../../utils/url-guard.js";
 import { isPublicSuffix, isRegistrableHost } from "../../utils/public-suffix.js";
 import { AGENT_GRANT_MAX_CHARS, AGENT_MAX_GRANTS } from "../sub-agent/agent-definition-fields.js";
 import { familyOfTools } from "./grant-summary.js";

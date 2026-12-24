@@ -10,7 +10,7 @@
 
 import { lstat, realpath } from "node:fs/promises";
 import path from "node:path";
-import { isCredentialFilePath } from "../../replay/redaction.js";
+import { isCredentialFilePath } from "../../utils/redaction.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import { isSandboxSecretPath } from "../shell-sandbox/cache-paths.js";
 import type { LocalFileResolver } from "./browser-pane-local-files.js";

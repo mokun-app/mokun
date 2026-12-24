@@ -1,6 +1,6 @@
 /**
  * Secret findings for a setup-bundle export. Detection is the redaction
- * owner's (`replay/redaction.ts`: `findSecretPaths`, `textHasSecret`,
+ * owner's (`utils/redaction.ts`: `findSecretPaths`, `textHasSecret`,
  * `isCredentialEntryName`) plus the shell-write shape check
  * (`looksLikeSecretAssignment`) — no detector of its own.
  *
@@ -16,7 +16,7 @@
 import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { findSecretPaths, isCredentialEntryName, textHasSecret } from "../replay/redaction.js";
+import { findSecretPaths, isCredentialEntryName, textHasSecret } from "../utils/redaction.js";
 import { looksLikeSecretAssignment } from "../tools/shell-safety-policy.js";
 import { hasSecretToken } from "../mcp/mcp-secret-refs.js";
 import { setupItemId, type SetupItemKind, type SetupMcpServer } from "./setup-bundle-format.js";

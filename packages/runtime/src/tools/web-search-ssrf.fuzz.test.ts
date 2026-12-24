@@ -2,7 +2,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { fuzzParams } from "../fuzz-config.js";
-import { addressRangeOf, classifyHostname } from "../mcp/mcp-url-guard.js";
+import { addressRangeOf, classifyHostname } from "../utils/url-guard.js";
 
 import { blockedIpReason, validateFetchUrl } from "./web-search-ssrf.js";
 

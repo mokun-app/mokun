@@ -8,7 +8,7 @@ import {
   type ImageValidationIssue,
   type PreparedMultimodalMessage
 } from "./types.js";
-import { isCredentialFilePath } from "../replay/redaction.js";
+import { isCredentialFilePath } from "../utils/redaction.js";
 import { estimateImageTokens, ImageBudgetManager } from "./image-budget-manager.js";
 
 export async function buildMultimodalPayload(input: {

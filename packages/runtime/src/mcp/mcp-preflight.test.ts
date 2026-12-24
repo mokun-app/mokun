@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { opClass, resolveDeadline } from "../utils/learned-deadline.js";
 import { probeMcpServer, resolveProbeRegistration } from "./mcp-preflight.js";
-import type { FetchLike, ResolveHost } from "./mcp-url-guard.js";
+import type { FetchLike, ResolveHost } from "../utils/url-guard.js";
 
 const MCP_URL = "http://127.0.0.1/mcp";
 const PRM_URL = "http://127.0.0.1/.well-known/oauth-protected-resource/mcp";

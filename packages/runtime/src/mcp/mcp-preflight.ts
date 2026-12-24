@@ -28,7 +28,7 @@ import {
   createGuardedMcpFetch,
   type FetchLike,
   type ResolveHost
-} from "./mcp-url-guard.js";
+} from "../utils/url-guard.js";
 import type { McpOAuthConfig } from "./types.js";
 import { capabilityNames, listProbeTools, type McpProbeTool } from "./mcp-preflight-tools.js";
 import { probeStdioServer } from "./mcp-preflight-stdio.js";

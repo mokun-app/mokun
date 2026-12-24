@@ -1,4 +1,4 @@
-import { classifyResolvedHostname, type ResolveHost } from "../mcp/mcp-url-guard.js";
+import { classifyResolvedHostname, type ResolveHost } from "./url-guard.js";
 
 /**
  * Outbound GET for addresses a user or a remote page chose (a design source's

@@ -12,7 +12,7 @@ import {
   type ExportTurn,
   type SessionExportMessage
 } from "./session-export.js";
-import { redactSessionTranscript } from "../replay/redaction.js";
+import { redactSessionTranscript } from "../utils/redaction.js";
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../utils/text-segmentation.js";
 
 export interface TranscriptTextOptions {

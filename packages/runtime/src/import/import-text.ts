@@ -5,7 +5,7 @@
  */
 import { neutralizeControlMarkers } from "../agent/provenance/control-marker-neutralizer.js";
 import { stripHiddenText } from "../agent/provenance/hidden-text-sanitizer.js";
-import { redactSecretText } from "../replay/redaction.js";
+import { redactSecretText } from "../utils/redaction.js";
 import { asRecord } from "../utils/unknown-record.js";
 
 /** Hidden characters removed and control markers neutralized; line breaks are normalized. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ReplayRedactor } from "../replay/redaction.js";
+import { ReplayRedactor } from "../utils/redaction.js";
 import {
   classifyEndpoint,
   projectLogGroup,

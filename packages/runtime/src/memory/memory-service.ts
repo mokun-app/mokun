@@ -18,7 +18,7 @@ import {
   type StaleMemory,
   type UpdateMemoryInput
 } from "./types.js";
-import { redactSecretText } from "../replay/redaction.js";
+import { redactSecretText } from "../utils/redaction.js";
 import { MemoryStore } from "./memory-store.js";
 import { MemoryQuery, type ContextMemoryResult, type SearchResult } from "./memory-query.js";
 import { MemoryEmbeddingService } from "./memory-embedding-service.js";

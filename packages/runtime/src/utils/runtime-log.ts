@@ -12,7 +12,7 @@
  */
 
 import { StringDecoder } from "node:string_decoder";
-import { redactSecretText } from "../replay/redaction.js";
+import { redactSecretText } from "./redaction.js";
 import { noteSuppressedError } from "./unknown-error.js";
 
 export type RuntimeLogFormat = "text" | "jsonl";

@@ -9,7 +9,7 @@
  * behind it as a last net: secret shapes belong to `ReplayRedactor`, plus
  * credential headers, e-mail addresses and account names in home-folder paths.
  */
-import { ReplayRedactor } from "../replay/redaction.js";
+import { ReplayRedactor } from "../utils/redaction.js";
 import { escapeRegExp } from "../utils/literal-string.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { TimelineGroup } from "./log-timeline.js";

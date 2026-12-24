@@ -12,7 +12,7 @@
  * (`POST` with a `grant_type` form field) are touched.
  */
 
-import type { FetchLike } from "./mcp-url-guard.js";
+import type { FetchLike } from "../utils/url-guard.js";
 import { isRecord } from "../utils/unknown-record.js";
 
 const STANDARD_ERRORS = new Set([

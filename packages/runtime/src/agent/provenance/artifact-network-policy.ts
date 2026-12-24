@@ -13,7 +13,7 @@
  * `contracts/artifact-network-policy.json` (same pattern as the state-patch keys).
  */
 
-import { classifyHostname, type HostClass } from "../../mcp/mcp-url-guard.js";
+import { classifyHostname, type HostClass } from "../../utils/url-guard.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 export const ARTIFACT_LIBRARY_HOSTS: readonly string[] = [

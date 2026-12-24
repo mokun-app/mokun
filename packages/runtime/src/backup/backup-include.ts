@@ -9,7 +9,7 @@ import path from "node:path";
 
 import { COMPANION_TOKEN_FILE, SECRET_BLOB_DIR } from "@mokun/core";
 
-import { ReplayRedactor } from "../replay/redaction.js";
+import { ReplayRedactor } from "../utils/redaction.js";
 import { SECRET_STORE_CONSENT_FILE } from "../utils/secret-store-consent.js";
 import { BROWSER_PANE_COOKIE_DIR } from "../tools/browser-pane/browser-pane-cookie-jar.js";
 import {

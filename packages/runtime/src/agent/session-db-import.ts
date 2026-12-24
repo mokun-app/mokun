@@ -14,7 +14,7 @@ import path from "node:path";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
 import { isValidSessionId } from "../chat/session-id.js";
-import { redactSessionTranscript } from "../replay/redaction.js";
+import { redactSessionTranscript } from "../utils/redaction.js";
 import { redactSessionRecordForPersistence } from "../utils/settings-redaction.js";
 import { migrateTurnPresentations } from "./presentation/turn-presentation-migrate.js";
 import { getSessionsDir, readSessionData, sessionTranscriptCache } from "./session-file-io.js";

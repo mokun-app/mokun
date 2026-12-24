@@ -27,7 +27,7 @@ import {
   type McpCapabilityState
 } from "../tools/mcp-capability-search.js";
 import { resolveMcpCapabilityCall } from "../tools/mcp-capability-call.js";
-import { redactSecretText } from "../replay/redaction.js";
+import { redactSecretText } from "../utils/redaction.js";
 import { parseNormalizedToolArguments } from "../tools/tool-arg-normalize.js";
 import { OBSERVE_ONLY_BUILTIN_TOOLS } from "../tools/tool-effects-read-only.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";

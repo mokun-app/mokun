@@ -18,7 +18,7 @@ import {
   isCredentialFileName,
   isInCredentialDirectory,
   isCredentialTemplateName
-} from "../../replay/redaction.js";
+} from "../../utils/redaction.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { renderBlockedRefusal, type PolicyRefusal } from "../steering-render.js";
 import type { PathBoundaryVerdict } from "./path-boundary-policy.js";

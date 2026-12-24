@@ -9,7 +9,7 @@
  */
 import type { BrowserContext } from "playwright";
 import { BrowserPaneNetworkGuard } from "../browser-pane/browser-pane-network-guard.js";
-import type { ResolveHost } from "../../mcp/mcp-url-guard.js";
+import type { ResolveHost } from "../../utils/url-guard.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { validateBrowserVerifyUrlResolved } from "./url-validation.js";
 

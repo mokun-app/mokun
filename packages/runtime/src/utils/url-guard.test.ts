@@ -10,7 +10,7 @@ import {
   type McpTrust,
   resolveMcpTrust,
   type ResolveHost
-} from "./mcp-url-guard.js";
+} from "./url-guard.js";
 
 const DNS: Record<string, string[]> = {
   "mcp.example.com": ["93.184.216.34"],

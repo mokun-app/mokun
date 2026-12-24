@@ -32,7 +32,7 @@ import {
   type CooperativeSteps
 } from "../utils/cooperative-slice.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
-import { redactSecretText } from "../replay/redaction.js";
+import { redactSecretText } from "../utils/redaction.js";
 import { withTransaction } from "./project-knowledge-storage.js";
 import { takeFileVectors } from "./project-knowledge-vector-carry.js";
 import { rowsOf } from "../utils/sqlite-file.js";

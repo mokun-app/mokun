@@ -6,7 +6,7 @@ import {
   classifyResolvedHostname,
   type HostClass,
   type ResolveHost
-} from "../../mcp/mcp-url-guard.js";
+} from "../../utils/url-guard.js";
 import { blockedIpReason } from "../web-search.js";
 
 const DEFAULT_REFUSED_CLASSES: readonly HostClass[] = ["metadata", "link-local"];

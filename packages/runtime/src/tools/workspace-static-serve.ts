@@ -9,7 +9,7 @@ import {
   normalizeRelPath
 } from "./workspace-scan-utils.js";
 import { resolveWorkspaceToolPath } from "./workspace-path-resolve.js";
-import { isCredentialFilePath, isCredentialTemplateName } from "../replay/redaction.js";
+import { isCredentialFilePath, isCredentialTemplateName } from "../utils/redaction.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { detectWorkspaceManifest } from "./runnable-preflight.js";
 

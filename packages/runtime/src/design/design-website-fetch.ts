@@ -1,4 +1,4 @@
-import type { ResolveHost } from "../mcp/mcp-url-guard.js";
+import type { ResolveHost } from "../utils/url-guard.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import {
   createPublicHttpsAdmission,

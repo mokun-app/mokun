@@ -7,7 +7,7 @@
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
-import { isCredentialFileName, isCredentialTemplateName } from "../../replay/redaction.js";
+import { isCredentialFileName, isCredentialTemplateName } from "../../utils/redaction.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { hostGitSync } from "../host-git.js";
 import { canonicalizeSandboxPath } from "./cache-paths.js";

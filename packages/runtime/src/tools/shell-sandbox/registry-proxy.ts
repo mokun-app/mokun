@@ -22,7 +22,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { PACKAGE_REGISTRY_HOSTS } from "./network-policy.js";
-import { classifyHostname, createDialGuard, type McpTrust } from "../../mcp/mcp-url-guard.js";
+import { classifyHostname, createDialGuard, type McpTrust } from "../../utils/url-guard.js";
 import { opClass, startLearnedDeadline } from "../../utils/learned-deadline.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 

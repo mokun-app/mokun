@@ -10,7 +10,7 @@ vi.mock("node:dns", async (importOriginal) => {
   return { ...original, default: { ...original, lookup }, lookup };
 });
 
-const { createGuardedMcpFetch } = await import("./mcp-url-guard.js");
+const { createGuardedMcpFetch } = await import("./url-guard.js");
 
 describe("default guarded fetch", () => {
   let server: http.Server;

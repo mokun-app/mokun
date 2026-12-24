@@ -11,7 +11,7 @@ import {
   getShellManager,
   type ShellTask
 } from "../definitions/handlers/shell/shell-task-manager.js";
-import { redactSecretText } from "../../replay/redaction.js";
+import { redactSecretText } from "../../utils/redaction.js";
 import { truncate } from "../../utils/text-utils.js";
 import { extractLocalServerOrigins, localOriginKey } from "./browser-pane-dev-origins.js";
 import type { BrowserPaneDevTask } from "./browser-pane-types.js";

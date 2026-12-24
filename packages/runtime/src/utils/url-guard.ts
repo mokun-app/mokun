@@ -28,7 +28,7 @@ import { lookup } from "node:dns/promises";
 import { BlockList, isIP } from "node:net";
 import { Agent } from "undici";
 
-import { noteSuppressedError } from "../utils/unknown-error.js";
+import { noteSuppressedError } from "./unknown-error.js";
 
 export type FetchLike = (url: string | URL, init?: RequestInit) => Promise<Response>;
 

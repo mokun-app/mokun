@@ -25,7 +25,7 @@
  */
 
 import type { APIResponse, BrowserContext, Request, Response, Route } from "playwright";
-import { defaultResolveHost, type ResolveHost } from "../../mcp/mcp-url-guard.js";
+import { defaultResolveHost, type ResolveHost } from "../../utils/url-guard.js";
 import type { BrowserPaneActor } from "./browser-pane-types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { BrowserPaneHttpAuth } from "./browser-pane-http-auth.js";

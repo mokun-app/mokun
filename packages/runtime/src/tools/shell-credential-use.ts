@@ -11,7 +11,7 @@ import {
   CREDENTIAL_DOTENV_NAME,
   CREDENTIAL_FILE_NAMES,
   CREDENTIAL_TEMPLATE_SUFFIXES
-} from "../replay/redaction.js";
+} from "../utils/redaction.js";
 import {
   segmentCommandWord,
   segmentContainsNestedShellExecution
@@ -19,7 +19,7 @@ import {
 import { escapeRegExp } from "../utils/literal-string.js";
 import { hasInlineCodeFlag, shellWords, type ShellWord } from "./shell-words.js";
 
-/** The names `replay/redaction.ts` owns, as a command-text pattern (key extensions have their own pattern in the safety plane). */
+/** The names `utils/redaction.ts` owns, as a command-text pattern (key extensions have their own pattern in the safety plane). */
 const CREDENTIAL_NAME = `(?:${[
   `${escapeRegExp(CREDENTIAL_DOTENV_NAME)}(?:\\.\\w+)?`,
   ...CREDENTIAL_FILE_NAMES.map(escapeRegExp)

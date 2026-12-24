@@ -21,7 +21,7 @@ paths = [
   '''^packages/runtime/src/agent/(session-export|session-transcript-text|session-store-write)\.test\.ts$''',
   '''^packages/runtime/src/project-knowledge/project-knowledge-folder\.test\.ts$''',
   '''^packages/runtime/src/support/(diagnostic-redaction|diagnostics-export)\.test\.ts$''',
-  '''^packages/runtime/src/replay/redaction\.test\.ts$''',
+  '''^packages/runtime/src/utils/redaction\.test\.ts$''',
   '''^packages/runtime/src/backup/setup-bundle\.test\.ts$''',
   '''^packages/runtime/src/mcp/auto-onboarding-service\.test\.ts$''',
   '''^packages/runtime/src/tools/shell-sandbox/shell-sandbox\.integration\.test\.ts$''',

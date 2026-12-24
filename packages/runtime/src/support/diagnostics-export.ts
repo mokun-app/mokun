@@ -11,7 +11,7 @@ import path from "node:path";
 import { getGlobalConfigDirFromEnv, isPathInsideOrSame } from "@mokun/core";
 
 import { zipDirectory } from "../backup/mokun-backup.js";
-import { ReplayRedactor } from "../replay/redaction.js";
+import { ReplayRedactor } from "../utils/redaction.js";
 import { loadGlobalProviderSettings } from "../utils/global-provider-settings.js";
 import { unknownErrorCode } from "../utils/unknown-error.js";
 import {

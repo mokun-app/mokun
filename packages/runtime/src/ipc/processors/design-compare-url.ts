@@ -9,7 +9,7 @@
  * load.
  */
 
-import type { ResolveHost } from "../../mcp/mcp-url-guard.js";
+import type { ResolveHost } from "../../utils/url-guard.js";
 import { validateBrowserVerifyUrlResolved } from "../../tools/browser-verify/url-validation.js";
 
 export type CompareUrlRefusal =

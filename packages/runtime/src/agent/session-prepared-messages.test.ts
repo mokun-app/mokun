@@ -5,8 +5,8 @@ import { makeTempDir } from "@mokun/core/test-support";
 
 const work = vi.hoisted(() => ({ redacted: 0, hashed: 0, storedReads: 0 }));
 
-vi.mock("../replay/redaction.js", async (importOriginal) => {
-  const real = await importOriginal<typeof import("../replay/redaction.js")>();
+vi.mock("../utils/redaction.js", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../utils/redaction.js")>();
   return {
     ...real,
     redactSessionTranscript: <T>(value: T): T => {

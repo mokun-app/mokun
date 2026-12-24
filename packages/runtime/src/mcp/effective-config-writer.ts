@@ -1,7 +1,7 @@
 import { chmod } from "node:fs/promises";
 import path from "node:path";
 
-import { textHasSecret } from "../replay/redaction.js";
+import { textHasSecret } from "../utils/redaction.js";
 import type { EffectiveMcpConfig, McpServerConfig } from "./types.js";
 import { openHarnessOwnedDir } from "../tools/workspace-write/harness-fs.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";

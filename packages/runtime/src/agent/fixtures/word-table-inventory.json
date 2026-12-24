@@ -176,7 +176,7 @@
       "kind": "tool-output",
       "note": "provider field names"
     },
-    "replay/redaction.ts": {
+    "utils/redaction.ts": {
       "count": 1,
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"

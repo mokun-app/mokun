@@ -6,7 +6,7 @@
  * go through `redactSessionTranscript`. Do not mint `export-policy.ts`.
  */
 
-import { redactSessionTranscript } from "../replay/redaction.js";
+import { redactSessionTranscript } from "../utils/redaction.js";
 import { truncate } from "../utils/text-utils.js";
 import { APP_PALETTE } from "../utils/app-palette.generated.js";
 

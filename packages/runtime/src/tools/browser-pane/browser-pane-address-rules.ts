@@ -4,7 +4,7 @@
  * long a DNS verdict lives. Pure of Playwright, so the rules read on their own.
  */
 
-import { classifyHostname, classifyIpAddress } from "../../mcp/mcp-url-guard.js";
+import { classifyHostname, classifyIpAddress } from "../../utils/url-guard.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 /**

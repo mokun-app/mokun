@@ -7,8 +7,8 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 
-import { addressRangeOf, McpUrlGuardError, publicOnlyDispatcher } from "../mcp/mcp-url-guard.js";
-import { isCredentialEntryName } from "../replay/redaction.js";
+import { addressRangeOf, McpUrlGuardError, publicOnlyDispatcher } from "../utils/url-guard.js";
+import { isCredentialEntryName } from "../utils/redaction.js";
 import {
   describeNetworkError,
   noteSuppressedError,
@@ -76,7 +76,7 @@ export function validateFetchUrl(rawUrl: string): { ok: true } | { ok: false; re
  * Why a bare IP address (v4 or v6) must not be fetched, or null when it is
  * fine. Also applied to DNS-resolved addresses in safeFetch to close the
  * "public hostname resolving to a private IP" (DNS rebinding) hole. The ranges
- * belong to `mcp/mcp-url-guard.ts`; what is left here fails closed on text that
+ * belong to `utils/url-guard.ts`; what is left here fails closed on text that
  * looks like an address but is not one `net.isIP` accepts.
  */
 export function blockedIpReason(address: string): string | null {

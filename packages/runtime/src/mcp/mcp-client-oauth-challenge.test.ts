@@ -14,7 +14,7 @@ import { HttpMcpClient } from "./mcp-client.js";
 import { mcpOAuthStoragePath, writeMcpOAuthState } from "./mcp-oauth-store.js";
 import { OAuthAuthorizationIncompleteError } from "./oauth-provider.js";
 import { probeMcpServer } from "./mcp-preflight.js";
-import type { FetchLike, ResolveHost } from "./mcp-url-guard.js";
+import type { FetchLike, ResolveHost } from "../utils/url-guard.js";
 
 const MCP_URL = "http://127.0.0.1/mcp";
 const PRM_URL = "http://127.0.0.1/.well-known/oauth-protected-resource/mcp";

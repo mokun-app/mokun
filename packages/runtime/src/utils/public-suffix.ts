@@ -12,7 +12,7 @@
 
 import { parse } from "tldts";
 
-import { classifyHostname } from "../mcp/mcp-url-guard.js";
+import { classifyHostname } from "./url-guard.js";
 
 function normalized(rawHost: string): string {
   return rawHost.trim().toLowerCase().replace(/\.$/u, "");

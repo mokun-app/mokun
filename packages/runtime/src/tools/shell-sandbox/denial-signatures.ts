@@ -18,7 +18,7 @@
  */
 import { statSync } from "node:fs";
 import path from "node:path";
-import { isCredentialFileName, isCredentialTemplateName } from "../../replay/redaction.js";
+import { isCredentialFileName, isCredentialTemplateName } from "../../utils/redaction.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { grantableCredentialFile } from "./credential-deny.js";
 import { holdsGitRepository } from "./git-protected-paths.js";

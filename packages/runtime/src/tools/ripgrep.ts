@@ -17,7 +17,7 @@ import {
   CREDENTIAL_DOTENV_NAME,
   CREDENTIAL_EXTENSIONS,
   CREDENTIAL_FILE_NAMES
-} from "../replay/redaction.js";
+} from "../utils/redaction.js";
 import { resolveTool, toolExecEnv } from "../utils/bundled-tools.js";
 import {
   describeCut,
@@ -167,7 +167,7 @@ export function rebaseGlobsToScope(
 
 /**
  * Globs of the credential files a directory walk never returns lines of
- * (`replay/redaction.ts` owns the names). A file named as the search scope
+ * (`utils/redaction.ts` owns the names). A file named as the search scope
  * itself is not walked, so a search the user approved for it still works.
  */
 const CREDENTIAL_CONTENT_GLOBS: readonly string[] = [

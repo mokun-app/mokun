@@ -2,7 +2,7 @@ import type { StdioMcpClient } from "./mcp-client.js";
 import { mcpDescriptionPrefix } from "./types.js";
 import type { McpSkillServer } from "./mcp-skill-mirror.js";
 import { connectMcpClient, HttpMcpClient } from "./mcp-client.js";
-import { serverHostClass } from "./mcp-url-guard.js";
+import { serverHostClass } from "../utils/url-guard.js";
 import { formatMcpCircuitOpenError, formatMcpSdkCallResult } from "./mcp-result.js";
 import { isModelVisibleMcpTool, mcpToolUiResourceUri } from "./mcp-app-meta.js";
 import { McpAppResourceCache, type McpAppResource } from "./mcp-app-resource.js";

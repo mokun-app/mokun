@@ -8,7 +8,7 @@ import { EMAIL_EXTENSIONS } from "../tools/document/formats/email.js";
 import { OCR_IMAGE_EXTENSIONS } from "../tools/document/formats/legacy.js";
 import { mediaTranscriptionEnabledFor } from "../tools/document/media-transcription.js";
 import { looksLikeBinaryContent } from "../tools/document/extract-artifact.js";
-import { isCredentialFilePath } from "../replay/redaction.js";
+import { isCredentialFilePath } from "../utils/redaction.js";
 import { SOURCE_TEXT_EXTENSIONS } from "../symbols/source-languages.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 

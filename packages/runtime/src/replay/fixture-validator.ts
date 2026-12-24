@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { textHasSecret } from "./redaction.js";
+import { textHasSecret } from "../utils/redaction.js";
 import {
   INCIDENT_FIXTURE_VERSION,
   type IncidentFixtureV1,

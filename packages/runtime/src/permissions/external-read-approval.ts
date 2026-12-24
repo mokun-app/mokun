@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { realpathSync } from "node:fs";
 
-import { isCredentialFilePath } from "../replay/redaction.js";
+import { isCredentialFilePath } from "../utils/redaction.js";
 import { isSandboxSecretPath } from "../tools/shell-sandbox/cache-paths.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 

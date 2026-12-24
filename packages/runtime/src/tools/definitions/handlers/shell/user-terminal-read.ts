@@ -11,7 +11,7 @@
  */
 
 import { getShellManager, type ShellTask } from "./shell-task-manager.js";
-import { redactSecretText } from "../../../../replay/redaction.js";
+import { redactSecretText } from "../../../../utils/redaction.js";
 import { graphemeCutIndex } from "../../../../utils/text-segmentation.js";
 import { renderTerminal, startsOnFullScreen, type RenderedTerminal } from "./terminal-text.js";
 

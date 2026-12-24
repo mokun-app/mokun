@@ -9,7 +9,7 @@
  * message is never edited in place; the knowledge here is keyed on the object
  * and holds for as long as that stays true.
  */
-import { redactSessionTranscript } from "../replay/redaction.js";
+import { redactSessionTranscript } from "../utils/redaction.js";
 import {
   ACTIVITY_FIELDS,
   activityChanged,
