@@ -75,13 +75,17 @@ describe("chat project index", () => {
     expect(shared?.rootPath).toBe(chatWorkspaceDir(configDir));
     expect(existsSync(chatWorkspaceDir(configDir))).toBe(true);
 
-    // A restored index with a foreign path is corrected.
+    // A restored index with a foreign path or an older name is corrected.
     const index = rawIndex(configDir);
     index.projects[0]!.rootPath = "/Users/someone-else/Chat Workspace";
+    index.projects[0]!.name = "An older name";
     writeFileSync(indexFile(configDir), JSON.stringify(index));
     ensureChatProjectIndex(configDir);
     expect(readChatProjectIndex(configDir).projects).toHaveLength(1);
-    expect(readChatProjectIndex(configDir).projects[0]!.rootPath).toBe(chatWorkspaceDir(configDir));
+    expect(readChatProjectIndex(configDir).projects[0]).toMatchObject({
+      name: "Mokun Chat",
+      rootPath: chatWorkspaceDir(configDir)
+    });
   });
 
   it("preserves the legacy activeProjectId written by older Mac builds", () => {

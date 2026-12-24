@@ -201,11 +201,13 @@ export function projectWorkingFolderPathOf(configDir: string, root: string): str
   return record?.workingFolder?.path ?? null;
 }
 
+const SHARED_CHAT_NAME = "Mokun Chat";
+
 function sharedChatSpaceRecord(configDir: string): ProjectRecord {
   const now = nowSeconds();
   return {
     id: SHARED_CHAT_PROJECT_ID,
-    name: "Mokun Chat",
+    name: SHARED_CHAT_NAME,
     summary: SHARED_CHAT_SUMMARY,
     instructions: null,
     pinned: null,
@@ -217,7 +219,7 @@ function sharedChatSpaceRecord(configDir: string): ProjectRecord {
   };
 }
 
-/** The shared chat space always exists and always points at this install's Chat Workspace. */
+/** The shared chat space always exists, under the app's name, and points at this install's Chat Workspace. */
 export function ensureSharedChatSpace(
   configDir: string,
   index: ChatProjectIndex
@@ -228,12 +230,13 @@ export function ensureSharedChatSpace(
   if (!existing) {
     return { ...index, projects: [...index.projects, sharedChatSpaceRecord(configDir)] };
   }
-  if (existing.rootPath === localRoot) return index;
-  // An index restored from another Mac carries a foreign Chat Workspace path.
+  if (existing.rootPath === localRoot && existing.name === SHARED_CHAT_NAME) return index;
+  // An index restored from another Mac carries a foreign Chat Workspace path; the
+  // name is the app's own and no client renames it.
   return {
     ...index,
     projects: index.projects.map((p) =>
-      p.id === SHARED_CHAT_PROJECT_ID ? { ...p, rootPath: localRoot } : p
+      p.id === SHARED_CHAT_PROJECT_ID ? { ...p, name: SHARED_CHAT_NAME, rootPath: localRoot } : p
     )
   };
 }
