@@ -232,7 +232,8 @@ const en = {
     closed: "Shell closed",
     newShell: "New shell",
     startFailed: "Could not start the shell: {{error}}",
-    readFailed: "Read failed"
+    lostShell: "lost the connection to the shell",
+    projectChanged: "the project changed; this shell belonged to the previous one"
   }
 } as const;
 
@@ -473,7 +474,8 @@ export const inspector: SectionCatalogs<typeof en> = {
       closed: "Shell geschlossen",
       newShell: "Neue Shell",
       startFailed: "Shell konnte nicht gestartet werden: {{error}}",
-      readFailed: "Lesen fehlgeschlagen"
+      lostShell: "Verbindung zur Shell verloren",
+      projectChanged: "das Projekt hat sich geändert; diese Shell gehörte zum vorherigen"
     }
   },
   es: {
@@ -714,7 +716,8 @@ export const inspector: SectionCatalogs<typeof en> = {
       closed: "Shell cerrada",
       newShell: "Nueva shell",
       startFailed: "No se pudo iniciar la shell: {{error}}",
-      readFailed: "No se pudo leer"
+      lostShell: "se perdió la conexión con la shell",
+      projectChanged: "el proyecto cambió; esta shell pertenecía al anterior"
     }
   },
   fr: {
@@ -955,7 +958,8 @@ export const inspector: SectionCatalogs<typeof en> = {
       closed: "Shell fermé",
       newShell: "Nouveau shell",
       startFailed: "Impossible de démarrer le shell : {{error}}",
-      readFailed: "Échec de la lecture"
+      lostShell: "connexion au shell perdue",
+      projectChanged: "le projet a changé\u00a0; ce shell appartenait au précédent"
     }
   },
   "zh-Hans": {
@@ -1186,7 +1190,8 @@ export const inspector: SectionCatalogs<typeof en> = {
       closed: "Shell 已关闭",
       newShell: "新建 Shell",
       startFailed: "无法启动 Shell：{{error}}",
-      readFailed: "读取失败"
+      lostShell: "与 Shell 的连接已断开",
+      projectChanged: "项目已更改；此 shell 属于之前的项目"
     }
   },
   ja: {
@@ -1420,7 +1425,8 @@ export const inspector: SectionCatalogs<typeof en> = {
       closed: "シェルを閉じました",
       newShell: "新しいシェル",
       startFailed: "シェルを開始できませんでした：{{error}}",
-      readFailed: "読み取りに失敗しました"
+      lostShell: "シェルとの接続が失われました",
+      projectChanged: "プロジェクトが変わりました。このシェルは前のプロジェクトのものでした"
     }
   }
 };

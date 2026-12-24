@@ -347,7 +347,7 @@ pub async fn fetch_state(
     response.json::<serde_json::Value>().await.ok()
 }
 
-/// The parked runtimes a terminal shell holds: never let go, however full the pool.
+/// The parked runtimes a typed-into terminal shell holds: never let go, however full the pool.
 fn held_by_terminals(app: &AppHandle, endpoints: &[Endpoint]) -> HashSet<String> {
     let terminals = app.state::<TerminalRuntimes>();
     endpoints
@@ -357,8 +357,8 @@ fn held_by_terminals(app: &AppHandle, endpoints: &[Endpoint]) -> HashSet<String>
         .collect()
 }
 
-/// Lets go of the parked runtimes past the pool's capacity, never one that is mid-run or has a
-/// terminal shell running. Only the would-be victims are asked; a busy one is replaced by the next
+/// Lets go of the parked runtimes past the pool's capacity, never one that is mid-run or that a
+/// terminal holds. Only the would-be victims are asked; a busy one is replaced by the next
 /// idle candidate. The pool lock is held throughout, so a switch never takes a runtime that is
 /// being stopped.
 pub async fn trim(app: AppHandle) {
@@ -441,7 +441,7 @@ pub async fn probe_workspace_runtimes(
 }
 
 /// "Put to sleep": stops the parked runtime of `workspace` unless a chat there is mid-run or a
-/// terminal shell runs (an error says so). False when none was parked.
+/// terminal holds it (an error says so). False when none was parked.
 #[tauri::command]
 pub async fn sleep_workspace_runtime(
     app: AppHandle,

@@ -24,6 +24,9 @@ vi.mock("@xterm/xterm", () => ({
     onData() {
       return { dispose: () => undefined };
     }
+    onKey() {
+      return { dispose: () => undefined };
+    }
     onResize() {
       return { dispose: () => undefined };
     }

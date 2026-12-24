@@ -12,7 +12,13 @@ describe("terminalLane", () => {
     expect(lane.pinned()).toBe(false);
     await lane.start({ cols: 80, rows: 24 });
     expect(lane.pinned()).toBe(true);
-    await lane.write("t1", "ls\r");
+    await lane.write("t1", "ls\r", true);
+    expect(call).toHaveBeenLastCalledWith(
+      { runtime: "handle-1" },
+      "writeInspectorShellTask",
+      { taskId: "t1", input: "ls\r" },
+      true
+    );
     expect(call.mock.calls.map(([target]) => target)).toEqual([
       { workspace: "/work/orchard" },
       { runtime: "handle-1" }

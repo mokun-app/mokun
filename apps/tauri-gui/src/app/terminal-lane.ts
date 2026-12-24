@@ -20,7 +20,9 @@ import {
 export type TerminalCall = (
   target: TerminalTarget,
   method: string,
-  params: object
+  params: object,
+  /** The user has typed into the shell this write is for. */
+  typed?: boolean
 ) => Promise<{ runtime: string; result: unknown }>;
 
 function failure(result: unknown, fallback: string): Error {
@@ -31,8 +33,9 @@ function failure(result: unknown, fallback: string): Error {
 
 export function terminalLane(call: TerminalCall, root: string): TerminalLane {
   let runtime: string | null = null;
-  const send = async (method: string, params: object): Promise<unknown> => {
-    const reply = await call(runtime === null ? { workspace: root } : { runtime }, method, params);
+  const send = async (method: string, params: object, typed?: boolean): Promise<unknown> => {
+    const target = runtime === null ? { workspace: root } : { runtime };
+    const reply = await call(target, method, params, typed);
     return reply.result;
   };
   const api: TerminalTaskApi = {
@@ -62,8 +65,8 @@ export function terminalLane(call: TerminalCall, root: string): TerminalLane {
       };
     },
     // Raw key input: the runtime adds no newline.
-    write: async (taskId, input) => {
-      const result = await send("writeInspectorShellTask", { taskId, input });
+    write: async (taskId, input, typed) => {
+      const result = await send("writeInspectorShellTask", { taskId, input }, typed);
       return isRecord(result) && result.success === true;
     },
     kill: async (taskId) => {

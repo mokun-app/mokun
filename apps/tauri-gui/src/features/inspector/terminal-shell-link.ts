@@ -27,7 +27,10 @@ const MAX_READ_FAILURES = 3;
 const FAILURE_BACKOFF_MS = 500;
 export interface ShellEnd {
   exitCode: number | null;
+  /** The shell could not be started or reached. */
   lost: boolean;
+  /** The shell went with its runtime, not by itself. */
+  gone: boolean;
 }
 
 const noop = (): void => undefined;
@@ -63,14 +66,18 @@ async function runShell(
       failures = 0;
       offset = read.nextOffset ?? offset + read.output.length;
       if (read.output) term.write(read.output);
-      if (read.status !== "running") return { exitCode: read.exitCode, lost: false };
+      // "killed" is the runtime ending the shell (it is shutting down, or the task was stopped
+      // there); a shell that exits by itself reports another status.
+      if (read.status !== "running") {
+        return { exitCode: read.exitCode, lost: false, gone: read.status === "killed" };
+      }
     } catch {
       failures += 1;
-      if (failures >= MAX_READ_FAILURES) return { exitCode: null, lost: true };
+      if (failures >= MAX_READ_FAILURES) return { exitCode: null, lost: true, gone: true };
       await sleep(FAILURE_BACKOFF_MS * failures);
     }
   }
-  return { exitCode: null, lost: false };
+  return { exitCode: null, lost: false, gone: false };
 }
 
 export interface ShellLinkInput {
@@ -79,11 +86,14 @@ export interface ShellLinkInput {
   fit: FitAddon | null;
   /** Read at call time, so a new `taskApi` identity needs no new shell. */
   api: () => TerminalTaskApi;
+  /** Why the shell's runtime stopped answering, said in the terminal. */
+  lostNote: () => string;
   onEnded: (end: ShellEnd) => void;
 }
 
 /** Opens a shell for `term`; the returned function ends it (kills the shell). */
-export function attachShell({ term, host, fit, api, onEnded }: ShellLinkInput): () => void {
+export function attachShell(input: ShellLinkInput): () => void {
+  const { term, host, fit, api, lostNote, onEnded } = input;
   let cancelled = false;
   let taskId: string | null = null;
   let pending = "";
@@ -126,12 +136,9 @@ export function attachShell({ term, host, fit, api, onEnded }: ShellLinkInput): 
   )
     .then((end) => {
       if (cancelled) return;
-      announce(
-        term,
-        end.exitCode === null
-          ? uiText(end.lost ? "inspector.terminal.readFailed" : "inspector.terminal.closed")
-          : uiText("inspector.terminal.exited", { code: end.exitCode })
-      );
+      if (end.lost) announce(term, lostNote());
+      else if (end.exitCode === null) announce(term, uiText("inspector.terminal.closed"));
+      else announce(term, uiText("inspector.terminal.exited", { code: end.exitCode }));
       onEnded(end);
     })
     .catch((error: unknown) => {
@@ -140,7 +147,7 @@ export function attachShell({ term, host, fit, api, onEnded }: ShellLinkInput): 
         term,
         uiText("inspector.terminal.startFailed", { error: unknownErrorMessage(error) })
       );
-      onEnded({ exitCode: null, lost: true });
+      onEnded({ exitCode: null, lost: true, gone: false });
     });
   return () => {
     cancelled = true;

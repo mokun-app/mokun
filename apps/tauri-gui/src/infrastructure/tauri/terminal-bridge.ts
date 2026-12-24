@@ -11,7 +11,8 @@ export type TerminalTarget = { workspace: string } | { runtime: string };
 export async function invokeTerminalAction(
   target: TerminalTarget,
   method: string,
-  params: object
+  params: object,
+  typed?: boolean
 ): Promise<{ runtime: string; result: unknown }> {
-  return invoke("terminal_action", { ...target, method, params });
+  return invoke("terminal_action", { ...target, method, params, ...(typed ? { typed } : {}) });
 }

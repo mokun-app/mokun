@@ -13,6 +13,8 @@ import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";
 import type { DesktopPlatform } from "../../domain/capabilities.js";
+import { isSamePath } from "../../domain/workspace-path.js";
+import { uiText } from "../../i18n/ui-text.js";
 import { fontStacks, type ThemeMode } from "../../ui/theme/tokens.js";
 import { xtermTheme } from "./terminal-theme.js";
 import { attachShell, fitNowIfVisible, type ShellEnd } from "./terminal-shell-link.js";
@@ -41,8 +43,11 @@ export interface TerminalTaskApi {
   }>;
   kill(taskId: string): Promise<void>;
   resize(taskId: string, cols: number, rows: number): Promise<void>;
-  /** Raw key input, no newline added; false when the shell no longer reads. */
-  write(taskId: string, input: string): Promise<boolean>;
+  /**
+   * Raw key input, no newline added; false when the shell no longer reads. `typed`: the user has
+   * typed into this shell, so it holds its runtime.
+   */
+  write(taskId: string, input: string, typed?: boolean): Promise<boolean>;
 }
 
 /** A lane held to the runtime its shell started on; every later call goes there. */
@@ -57,7 +62,11 @@ export type TerminalLaneFactory = (root: string) => TerminalLane;
 export type TerminalShellPhase = "idle" | "starting" | "running" | "ended";
 
 /** Copies the selection (and clears it), or pastes the clipboard as typed input. */
-function runClipboardAction(term: Terminal, action: TerminalClipboardAction): void {
+function runClipboardAction(
+  term: Terminal,
+  action: TerminalClipboardAction,
+  pasting: () => void
+): void {
   if (action === "copy") {
     const text = term.getSelection();
     if (text.length === 0) return;
@@ -65,7 +74,9 @@ function runClipboardAction(term: Terminal, action: TerminalClipboardAction): vo
     return;
   }
   void navigator.clipboard?.readText().then((text) => {
-    if (text.length > 0) term.paste(text);
+    if (text.length === 0) return;
+    pasting();
+    term.paste(text);
   });
 }
 
@@ -85,6 +96,16 @@ export interface TerminalScreenOptions {
   platform: DesktopPlatform;
 }
 
+/** What a tab's shell tells its store, and asks of it. */
+export interface TerminalShellHost {
+  /** The phase, the folder or whether the user typed changed. */
+  changed: (root: string) => void;
+  /** The runtime of a shell nobody typed into went away: nothing of the user's is left. */
+  abandoned: () => void;
+  /** The project the window serves now; null while it serves none. */
+  served: () => string | null;
+}
+
 export class TerminalShell {
   phase: TerminalShellPhase = "idle";
   private lane: TerminalLane;
@@ -93,15 +114,25 @@ export class TerminalShell {
   private fitter: FitAddon | null = null;
   private platform: DesktopPlatform = "linux";
   private unlink: (() => void) | null = null;
+  /** The user has typed or pasted into the current shell. */
+  private used = false;
 
   constructor(
     private root: string,
     private readonly laneFor: TerminalLaneFactory,
-    /** The phase or the folder changed. */
-    private readonly changed: (root: string) => void
+    private readonly owner: TerminalShellHost
   ) {
     this.lane = laneFor(root);
     this.element.style.cssText = "width:100%;height:100%";
+  }
+
+  private get live(): boolean {
+    return this.phase === "starting" || this.phase === "running";
+  }
+
+  /** Only a shell the user works in keeps its runtime from being evicted or put to sleep. */
+  get holdsRuntime(): boolean {
+    return this.live && this.used;
   }
 
   /** Puts the screen into `host`; the first time it opens the terminal and starts the shell. */
@@ -146,16 +177,18 @@ export class TerminalShell {
 
   /**
    * A new shell in the same screen, on the tab's own runtime. When that runtime is gone, it starts
-   * in `served`, the project the window serves now.
+   * in `served`, the project the window serves now; while it serves none, the tab stays ended.
    */
   newShell(served: string | null): void {
-    this.unlink?.();
-    this.unlink = null;
     if (!this.lane.pinned()) {
-      if (served) this.moveTo(served);
+      if (!served) return;
+      this.unlink?.();
+      this.moveTo(served);
       this.link(this.lane);
       return;
     }
+    this.unlink?.();
+    this.unlink = null;
     this.link(this.lane, served);
   }
 
@@ -171,12 +204,27 @@ export class TerminalShell {
   private moveTo(root: string): void {
     this.root = root;
     this.lane = this.laneFor(root);
-    this.changed(this.root);
+    this.owner.changed(this.root);
   }
 
   private setPhase(phase: TerminalShellPhase): void {
     this.phase = phase;
-    this.changed(this.root);
+    this.owner.changed(this.root);
+  }
+
+  private markTyped(): void {
+    if (!this.live || this.used) return;
+    this.used = true;
+    this.owner.changed(this.root);
+  }
+
+  private lostNote(): string {
+    const served = this.owner.served();
+    return uiText(
+      served !== null && isSamePath(served, this.root)
+        ? "inspector.terminal.lostShell"
+        : "inspector.terminal.projectChanged"
+    );
   }
 
   private link(lane: TerminalLane, fallback: string | null = null): void {
@@ -197,7 +245,7 @@ export class TerminalShell {
         }
       },
       read: (taskId, offset, waitMs) => current.read(taskId, offset, waitMs),
-      write: (taskId, input) => current.write(taskId, input),
+      write: (taskId, input) => current.write(taskId, input, this.used),
       resize: (taskId, cols, rows) => current.resize(taskId, cols, rows),
       kill: (taskId) => current.kill(taskId)
     };
@@ -209,19 +257,24 @@ export class TerminalShell {
         return started;
       }
     };
+    this.used = false;
     this.setPhase("starting");
     const unlink = attachShell({
       term,
       host: this.element,
       fit: this.fitter,
       api: () => running,
+      lostNote: () => this.lostNote(),
       onEnded: (end: ShellEnd) => {
-        // A shell lost to its runtime is killed at once: nothing may keep holding it.
-        if (end.lost) {
+        // A shell lost to its runtime is killed at once: a runtime that was only unreachable
+        // for a moment must not keep it.
+        if (end.lost || end.gone) {
           unlink();
           this.unlink = null;
         }
+        const abandoned = end.gone && !this.used;
         this.setPhase("ended");
+        if (abandoned) this.owner.abandoned();
       }
     });
     this.unlink = () => {
@@ -230,7 +283,15 @@ export class TerminalShell {
     };
   }
 
+  /**
+   * Keys and pastes are read where the user makes them: `onData` also carries the terminal's own
+   * answers to the shell (cursor position, device attributes), which nobody typed.
+   */
   private bindInput(term: Terminal): void {
+    term.onKey(() => this.markTyped());
+    for (const event of ["paste", "compositionend", "input"]) {
+      this.element.addEventListener(event, () => this.markTyped(), true);
+    }
     term.attachCustomKeyEventHandler((event) => {
       if (event.type !== "keydown") return true;
       // Not handled by xterm: the app's window shortcut handler toggles the panel.
@@ -238,13 +299,13 @@ export class TerminalShell {
       const action = terminalClipboardKey(event, this.platform, term.hasSelection());
       if (action === null) return true;
       event.preventDefault();
-      runClipboardAction(term, action);
+      runClipboardAction(term, action, () => this.markTyped());
       return false;
     });
     this.element.addEventListener("contextmenu", (event) => {
       if (this.platform !== "windows") return;
       event.preventDefault();
-      runClipboardAction(term, terminalRightClick(term.hasSelection()));
+      runClipboardAction(term, terminalRightClick(term.hasSelection()), () => this.markTyped());
     });
   }
 }

@@ -68,7 +68,7 @@ export interface CodeTreeConfig {
   onReveal: (folder: CodeFolder) => void;
   onCopyPath: (folder: CodeFolder) => void;
   onSleep: (folder: CodeFolder) => void;
-  /** Folders with a running terminal: they are not put to sleep. */
+  /** Folders whose terminal the user works in: they are not put to sleep. */
   terminalRoots?: (() => string[]) | undefined;
   /** Absent for a folder without a recents record (nothing to remove). */
   onRemove: (folder: CodeFolder) => void;

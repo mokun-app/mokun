@@ -184,7 +184,7 @@ export interface CodeHomeSupport {
   onReveal: (folder: CodeFolder) => void;
   onCopyPath: (folder: CodeFolder) => void;
   onSleep: (folder: CodeFolder) => void;
-  /** Folders of the terminal tabs whose shell has not ended. */
+  /** Folders whose runtime a terminal tab holds (`TerminalTabStore.heldRoots`). */
   terminalRoots: () => string[];
   onRemove: (folder: CodeFolder) => void;
   /** A new chat in the folder: its runtime attached or started first. */
@@ -323,7 +323,7 @@ export function useCodeTreeConfig(
     [view.sessionActivity, unseen]
   );
   const terminalTabs = input.inspectorCommands.terminalTabs;
-  const terminalRoots = useCallback(() => terminalTabs?.liveRoots() ?? [], [terminalTabs]);
+  const terminalRoots = useCallback(() => terminalTabs?.heldRoots() ?? [], [terminalTabs]);
   const rowActivity = useMemo(
     () => (enabled ? codeChatActivity(liveActivity, runtimes) : liveActivity),
     [enabled, liveActivity, runtimes]

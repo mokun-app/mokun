@@ -5,11 +5,11 @@
 //! while another project is in front. The webview holds one connection, so the
 //! shell-task methods go through here: to the runtime of a workspace for a new
 //! shell, afterwards to the runtime named by the handle that answer carried.
-//! The same record says which runtimes have a shell that has not ended: the
-//! pool neither evicts those nor puts them to sleep. The webview never sees a
-//! port or token.
+//! The same record says which runtimes have a running shell the user typed
+//! into: the pool neither evicts those nor puts them to sleep. The webview
+//! never sees a port or token.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::sync::Mutex as StdMutex;
 use std::time::Duration;
 
@@ -38,8 +38,8 @@ const ACTION_TIMEOUT: Duration = Duration::from_secs(120);
 struct Held {
     port: u16,
     token: String,
-    /// Shells that have not ended.
-    tasks: HashSet<String>,
+    /// Shells that have not ended; true once the user typed into one.
+    tasks: HashMap<String, bool>,
 }
 
 /// The runtimes terminal tabs started shells on, by the handle the webview holds.
@@ -70,7 +70,7 @@ impl TerminalRuntimes {
             Held {
                 port,
                 token: token.to_owned(),
-                tasks: HashSet::new(),
+                tasks: HashMap::new(),
             },
         );
         handle
@@ -98,7 +98,7 @@ impl TerminalRuntimes {
         match method {
             "startInspectorShellTask" if success => {
                 if let Some(task) = task(result) {
-                    runtime.tasks.insert(task);
+                    runtime.tasks.entry(task).or_insert(false);
                 }
             }
             "readInspectorShellTask"
@@ -117,10 +117,25 @@ impl TerminalRuntimes {
         }
     }
 
-    /// Whether a shell of the runtime at `port` with `token` has not ended.
+    /// The user typed into the shell `params` names.
+    pub fn typed(&self, handle: &str, params: &Value) {
+        let task = params.get("taskId").and_then(Value::as_str);
+        if let Some(typed) = self
+            .lock()
+            .get_mut(handle)
+            .zip(task)
+            .and_then(|(runtime, task)| runtime.tasks.get_mut(task))
+        {
+            *typed = true;
+        }
+    }
+
+    /// Whether the runtime at `port` with `token` has a running shell the user typed into.
     pub fn holds(&self, port: u16, token: &str) -> bool {
         self.lock().values().any(|runtime| {
-            runtime.port == port && runtime.token == token && !runtime.tasks.is_empty()
+            runtime.port == port
+                && runtime.token == token
+                && runtime.tasks.values().any(|typed| *typed)
         })
     }
 }
@@ -187,7 +202,9 @@ pub struct TerminalReply {
 }
 
 /// One shell-task call of a terminal tab: `workspace` for a new shell, `runtime` for its own.
+/// `typed` marks a write to a shell the user has typed into.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub async fn terminal_action(
     state: State<'_, AppState>,
     terminals: State<'_, TerminalRuntimes>,
@@ -195,6 +212,7 @@ pub async fn terminal_action(
     runtime: Option<String>,
     method: String,
     params: Value,
+    typed: Option<bool>,
 ) -> Result<TerminalReply, String> {
     if !TERMINAL_METHODS.contains(&method.as_str()) {
         return Err(format!("{method} is not a terminal method"));
@@ -212,6 +230,10 @@ pub async fn terminal_action(
     let (port, token) = terminals
         .address(&handle)
         .ok_or_else(|| "the runtime of this shell is gone".to_owned())?;
+    // Before the send, so a pool trim in between already sees it.
+    if method == "writeInspectorShellTask" && typed == Some(true) {
+        terminals.typed(&handle, &params);
+    }
     // A closed tab lets go at once, whether or not the runtime still answers.
     if method == "killInspectorShellTask" {
         terminals.track(&handle, &method, &params, &Value::Null);

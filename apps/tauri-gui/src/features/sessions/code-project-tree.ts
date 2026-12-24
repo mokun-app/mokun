@@ -245,7 +245,7 @@ export function codeSleepVerdict(
   activeId: string | null,
   activeIsWorking: boolean,
   runtimes: WorkspaceRuntimes,
-  /** Folders of the terminal tabs whose shell has not ended. */
+  /** Folders whose runtime a terminal tab holds. */
   terminalRoots: readonly string[] = []
 ): CodeSleepVerdict {
   if (codeFolderAsleep(node, activeId, runtimes)) return "asleep";

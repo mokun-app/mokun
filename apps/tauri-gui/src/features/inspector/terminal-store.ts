@@ -19,6 +19,7 @@ export class TerminalTabStore {
   private state = initialTerminalTabs();
   private readonly shells = new Map<string, TerminalShell>();
   private readonly listeners = new Set<() => void>();
+  private served: string | null = null;
 
   constructor(private readonly laneFor: TerminalLaneFactory) {}
 
@@ -33,14 +34,16 @@ export class TerminalTabStore {
     return this.shells.get(id);
   }
 
-  /** Folders with a tab whose shell has not ended. */
-  liveRoots(): string[] {
+  /** Folders with a tab that holds its runtime: a running shell the user has typed into. */
+  heldRoots(): string[] {
     return this.state.tabs
-      .filter((tab) => {
-        const phase = this.shells.get(tab.id)?.phase;
-        return phase === "starting" || phase === "running";
-      })
+      .filter((tab) => this.shells.get(tab.id)?.holdsRuntime)
       .map((tab) => tab.root);
+  }
+
+  /** The project the window serves now; null while it serves none. */
+  serve(project: string | null): void {
+    this.served = project;
   }
 
   show(project: string): void {
@@ -67,7 +70,11 @@ export class TerminalTabStore {
       if (this.shells.has(tab.id)) continue;
       this.shells.set(
         tab.id,
-        new TerminalShell(tab.root, this.laneFor, (root) => this.shellChanged(tab.id, root))
+        new TerminalShell(tab.root, this.laneFor, {
+          changed: (root) => this.shellChanged(tab.id, root),
+          abandoned: () => this.close(tab.id),
+          served: () => this.served
+        })
       );
     }
     this.state = next;

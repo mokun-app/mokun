@@ -16,6 +16,7 @@ interface FakeTerminal {
   pasted: string[];
   keyHandler: ((event: KeyboardEvent) => boolean) | null;
   type(data: string): void;
+  press(data: string): void;
   resize(cols: number, rows: number): void;
 }
 
@@ -32,6 +33,7 @@ vi.mock("@xterm/xterm", () => ({
     pasted: string[] = [];
     keyHandler: ((event: KeyboardEvent) => boolean) | null = null;
     private data: Array<(data: string) => void> = [];
+    private keys: Array<() => void> = [];
     private sizes: Array<(size: { cols: number; rows: number }) => void> = [];
     constructor() {
       fake.terminals.push(this);
@@ -61,6 +63,10 @@ vi.mock("@xterm/xterm", () => ({
       this.data.push(handler);
       return { dispose: () => undefined };
     }
+    onKey(handler: () => void) {
+      this.keys.push(handler);
+      return { dispose: () => undefined };
+    }
     onResize(handler: (size: { cols: number; rows: number }) => void) {
       this.sizes.push(handler);
       return { dispose: () => undefined };
@@ -70,6 +76,11 @@ vi.mock("@xterm/xterm", () => ({
     }
     type(data: string): void {
       this.data.forEach((handler) => handler(data));
+    }
+    /** A keyboard key: xterm names the key before it hands on the bytes. */
+    press(data: string): void {
+      this.keys.forEach((handler) => handler());
+      this.type(data);
     }
     resize(cols: number, rows: number): void {
       this.cols = cols;
@@ -105,7 +116,7 @@ function shellApi() {
           else pending.set(taskId, [...(pending.get(taskId) ?? []), resolve]);
         })
     ),
-    write: vi.fn(async (_taskId: string, _input: string) => true),
+    write: vi.fn(async (_taskId: string, _input: string, _typed?: boolean) => true),
     resize: vi.fn(async (_taskId: string, _cols: number, _rows: number) => undefined),
     kill: vi.fn(async (_taskId: string) => undefined)
   };
@@ -235,11 +246,11 @@ describe("TerminalPanel", () => {
     term.type("s");
     term.type("\u001b[A");
     await waitFor(() => expect(api.write).toHaveBeenCalledTimes(1));
-    expect(api.write).toHaveBeenLastCalledWith("shell_1", "l");
+    expect(api.write).toHaveBeenLastCalledWith("shell_1", "l", false);
     gate[0]?.(true);
     // What was typed while the first write was in flight goes out as one ordered chunk.
     await waitFor(() => expect(api.write).toHaveBeenCalledTimes(2));
-    expect(api.write).toHaveBeenLastCalledWith("shell_1", "s\u001b[A");
+    expect(api.write).toHaveBeenLastCalledWith("shell_1", "s\u001b[A", false);
   });
 
   it("resizes the shell with the terminal", async () => {
@@ -319,7 +330,6 @@ describe("TerminalPanel", () => {
     expect(screen.getByText("ledger 2")).toBeDefined();
     view.unmount();
     expect(orchard.api.kill).not.toHaveBeenCalled();
-    expect(store.liveRoots()).toEqual([ORCHARD, "/work/ledger"]);
 
     // Drawn again, the same screens come back and no second shell starts.
     render(<Drawer store={store} project="/work/ledger" />);
@@ -328,23 +338,79 @@ describe("TerminalPanel", () => {
     expect(terminals()).toHaveLength(2);
   });
 
-  it("stays ended when its runtime is lost, holds nothing, and starts anew on the served project", async () => {
+  it("holds a project only for a shell the user typed or pasted into", async () => {
+    const orchard = shellApi();
+    const store = storeOver(orchard.api);
+    render(<Drawer store={store} />);
+    await waitFor(() => expect(orchard.api.read).toHaveBeenCalled());
+    // The terminal's own answer to the shell goes out, but nobody typed it.
+    act(() => terminals()[0]!.type("\u001b[24;80R"));
+    await waitFor(() =>
+      expect(orchard.api.write).toHaveBeenLastCalledWith("shell_1", "\u001b[24;80R", false)
+    );
+    expect(store.heldRoots()).toEqual([]);
+
+    act(() => terminals()[0]!.press("l"));
+    expect(store.heldRoots()).toEqual([ORCHARD]);
+    await waitFor(() => expect(orchard.api.write).toHaveBeenLastCalledWith("shell_1", "l", true));
+
+    fireEvent.click(screen.getByLabelText("New terminal tab"));
+    await waitFor(() => expect(orchard.api.start).toHaveBeenCalledTimes(2));
+    act(() => store.close("terminal-1"));
+    expect(store.heldRoots()).toEqual([]);
+    const screenElement = screen.getByLabelText("Terminal output").firstElementChild!;
+    act(() => void screenElement.dispatchEvent(new Event("paste", { bubbles: true })));
+    expect(store.heldRoots()).toEqual([ORCHARD]);
+  });
+
+  it("removes an untouched tab quietly when the runtime ends its shell", async () => {
+    const { api, emit } = shellApi();
+    const store = storeOver(api);
+    render(<Drawer store={store} />);
+    await waitFor(() => expect(api.read).toHaveBeenCalled());
+    emit("shell_1", { status: "killed" });
+    await waitFor(() => expect(screen.queryByText("orchard 1")).toBeNull());
+    expect(api.kill).toHaveBeenCalledWith("shell_1");
+    expect(api.start).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a typed-into tab, says why, and starts anew on the served project", async () => {
     vi.useFakeTimers();
     try {
       const orchard = shellApi();
       const ledger = shellApi();
-      orchard.api.read.mockRejectedValue(new Error("gone"));
+      const reads: Array<(error: Error) => void> = [];
+      orchard.api.read.mockImplementation(
+        () => new Promise((_resolve, reject) => reads.push(reject))
+      );
       const store = storeOver(orchard.api, { "/work/ledger": ledger.api });
       const view = render(<Drawer store={store} />);
       await act(async () => {
-        await vi.advanceTimersByTimeAsync(5_000);
+        await vi.advanceTimersByTimeAsync(0);
       });
-      expect(terminals()[0]!.written.join("")).toContain("Read failed");
+      act(() => terminals()[0]!.press("l"));
+      view.rerender(<Drawer store={store} project="/work/ledger" visible={false} />);
+      for (let failure = 0; failure < 3; failure += 1) {
+        await act(async () => {
+          reads[failure]!(new Error("gone"));
+          await vi.advanceTimersByTimeAsync(2_000);
+        });
+      }
+      expect(terminals()[0]!.written.join("")).toContain("this shell belonged to the previous one");
+      expect(screen.getByText("orchard 1")).toBeDefined();
       expect(orchard.api.kill).toHaveBeenCalledWith("shell_1");
-      expect(store.liveRoots()).toEqual([]);
+      expect(store.heldRoots()).toEqual([]);
+
+      // With no project served the tab stays ended.
+      view.rerender(<Drawer store={store} project={null} />);
+      orchard.api.start.mockRejectedValueOnce(new Error("runtime gone"));
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "New shell" }));
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      expect(ledger.api.start).not.toHaveBeenCalled();
 
       orchard.api.start.mockRejectedValueOnce(new Error("runtime gone"));
-      act(() => store.select("terminal-1"));
       view.rerender(<Drawer store={store} project="/work/ledger" visible={false} />);
       await act(async () => {
         fireEvent.click(screen.getByRole("button", { name: "New shell" }));

@@ -1,4 +1,4 @@
-//! Terminal shells: which runtimes hold a shell that has not ended.
+//! Terminal shells: which runtimes a shell the user typed into holds.
 
 use serde_json::json;
 
@@ -22,12 +22,18 @@ fn a_runtime_keeps_one_handle_and_a_restarted_one_gets_its_own() {
 }
 
 #[test]
-fn a_shell_holds_its_runtime_until_it_ends_or_is_killed() {
+fn only_a_typed_into_shell_holds_its_runtime_until_it_ends_or_is_killed() {
     let terminals = TerminalRuntimes::default();
     let handle = terminals.pin(4100, "alpha");
     assert!(!terminals.holds(4100, "alpha"));
     started(&terminals, &handle, "one");
     started(&terminals, &handle, "two");
+    // Idle shells hold nothing, and a write the terminal made by itself changes that not.
+    assert!(!terminals.holds(4100, "alpha"));
+    terminals.typed(&handle, &json!({ "taskId": "unknown" }));
+    assert!(!terminals.holds(4100, "alpha"));
+    terminals.typed(&handle, &json!({ "taskId": "one" }));
+    terminals.typed(&handle, &json!({ "taskId": "two" }));
     assert!(terminals.holds(4100, "alpha"));
     assert!(!terminals.holds(4100, "beta"));
     let running = json!({ "success": true, "status": "running" });

@@ -41,6 +41,7 @@ export function TerminalPanel({
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot);
 
   useEffect(() => {
+    store.serve(project);
     if (visible && project) store.show(project);
   }, [store, visible, project]);
 

@@ -242,8 +242,13 @@ closing a tab or quitting ends the shell. The five `*InspectorShellTask`
 methods of a tab go through the native `terminal_action` command
 (`terminal_runtimes.rs`), addressed by workspace for a new shell and by the
 answered runtime handle afterwards; it forwards no other method and hands out no
-port or token. The pool neither evicts nor sleeps a runtime with a shell that
-has not ended.
+port or token.
+
+Only a shell the user has typed or pasted into holds its runtime: the pool
+neither evicts nor sleeps that one. Typing is read at the keyboard, paste and
+composition events, never from `onData`, which also carries the terminal's own
+answers. An untouched tab is removed when its runtime goes (an eviction, a
+shutdown); a typed-into tab stays and shows as ended.
 
 ### Workspace files (explorer, editor, Quick Open)
 
