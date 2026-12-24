@@ -1,5 +1,6 @@
 package app.mokun.companion.chats
 
+import app.mokun.client.wire.RunOrigin
 import app.mokun.client.wire.SessionSummary
 import app.mokun.companion.graph.HostCaller
 import app.mokun.companion.graph.HostReply
@@ -78,6 +79,29 @@ class ChatListRepositoryTest {
         val copy = HeldCopy(listOf("a", "b"))
         ChatListRepository(ScriptedHost(mutableMapOf("listSessions" to sessionsReply("b"))), copy).refresh()
         assertEquals(listOf("a"), copy.forgotten)
+    }
+
+    @Test
+    fun `an empty chat or an agent's run chat leaving the list is not gone, a code run chat is`() = runTest {
+        val run = RunOrigin(agent = "digest", trigger = "schedule")
+        val copy = object : KeptCopy by KeptCopy.None {
+            val forgotten = mutableListOf<String>()
+
+            override suspend fun sessions() = listOf(
+                SessionSummary(id = "empty", messageCount = 0),
+                SessionSummary(id = "run", messageCount = 3, origin = run),
+                SessionSummary(id = "code-run", messageCount = 3, kind = SessionSummary.CODE_KIND, origin = run),
+                SessionSummary(id = "plain", messageCount = 2),
+            )
+
+            override suspend fun forgetChat(sessionId: String) {
+                forgotten += sessionId
+            }
+        }
+        val repo = ChatListRepository(ScriptedHost(mutableMapOf("listSessions" to sessionsReply("other"))), copy)
+        repo.refresh()
+        assertEquals(listOf("code-run", "plain"), copy.forgotten.sorted())
+        assertEquals(setOf("code-run", "plain"), repo.presence.value.gone)
     }
 
     @Test

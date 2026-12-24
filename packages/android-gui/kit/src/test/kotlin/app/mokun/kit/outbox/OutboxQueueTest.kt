@@ -15,7 +15,10 @@ class OutboxQueueTest {
         assertEquals(listOf("a"), stranded.stranded().map { it.id })
         assertEquals(listOf("b"), stranded.pending(OutboxQueue.CHAT).map { it.id })
         assertEquals(listOf("b"), stranded.withdraw("a").items.map { it.id })
-        assertEquals(queue, stranded.unstrand(setOf("s1")))
+        val back = stranded.unstrand(setOf("s1"))
+        assertEquals(emptyList(), back.stranded())
+        assertEquals(listOf("b"), back.pending(OutboxQueue.CHAT).map { it.id })
+        assertEquals(queue, back.release("a"))
     }
 
     @Test

@@ -34,6 +34,13 @@ public data class SessionSummary(
     public val isCode: Boolean get() = kind == CODE_KIND
     public val isDesignProject: Boolean get() = projectDesign == true
 
+    /**
+     * Whether this row leaving the chat list says the phone may no longer see the chat. The computer lists an
+     * empty chat only while it is focused and an agent's run chat only while it matters, so theirs does not; a
+     * code run chat still leaves with the other code chats.
+     */
+    public val leavesListOnlyWhenGone: Boolean get() = messageCount != 0 && (isCode || origin?.isRun != true)
+
     /** The chat sits in a project of its own; the shared chat space is no project. */
     public val hasProject: Boolean get() = projectId?.let { it != GENERIC_PROJECT_ID } ?: false
 

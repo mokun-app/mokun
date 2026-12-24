@@ -69,8 +69,8 @@ class OutboxStore(
 
     /**
      * What the computer's list says. The messages of the chats [gone] from it stay and are not sent; those of a
-     * chat a new answer has [listed] wait to be sent again. The same answer told twice takes nothing back: a
-     * send may have found since that a listed chat no longer exists.
+     * chat a new answer has [listed] are shown in it again, held until [retry]. The same answer told twice takes
+     * nothing back: a send may have found since that a listed chat no longer exists.
      */
     fun chatsGone(gone: Set<String>, listed: Set<String> = emptySet()) {
         val marked = synchronized(lock) {
@@ -128,6 +128,16 @@ class OutboxStore(
         synchronized(lock) { _queue.value = _queue.value.withdraw(id) }
         _refusals.value -= id
         persist()
+    }
+
+    /** Sends a held message now; without an answer it waits like any other. */
+    fun retry(id: String, sender: OutboxSender) {
+        val surface = synchronized(lock) {
+            _queue.value = _queue.value.release(id)
+            _queue.value.items.firstOrNull { it.id == id }?.surface
+        } ?: return
+        persist()
+        scope.launch { flush(surface, sender) }
     }
 
     /** Changes the text in place; the id stays. */

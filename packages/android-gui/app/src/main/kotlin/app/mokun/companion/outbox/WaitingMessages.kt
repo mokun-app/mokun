@@ -24,5 +24,7 @@ internal fun WaitingMessages(chat: ChatHandle, kind: HostKind, onTakeBack: (Stri
         stranded + items, refusals, kind,
         onEdit = { item -> store.withdraw(item.id); onTakeBack(item.text) },
         onCancel = { store.withdraw(it.id) },
+        // A held message stands in its own chat only, so this chat's connection is the one that takes it.
+        onRetry = { store.retry(it.id, chat.connection.actions.asOutboxSender()) },
     )
 }

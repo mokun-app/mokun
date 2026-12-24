@@ -195,7 +195,7 @@ class OutboxStoreTest {
     }
 
     @Test
-    fun `a message of a chat that is listed again is sent, also after a relaunch`() = blocking {
+    fun `a message of a chat that is listed again waits for the person, also after a relaunch`() = blocking {
         val old = store().also { it.load() }
         old.enqueue("wait for it", "chat-hidden", OutboxQueue.CHAT, "id-1")
         old.chatsGone(setOf("chat-hidden"), setOf("chat-2"))
@@ -204,8 +204,12 @@ class OutboxStoreTest {
         store.chatsGone(emptySet(), setOf("chat-2", "chat-hidden"))
         store.load()
         assertTrue(store.stranded.first().isEmpty())
+        assertEquals(listOf(true), store.itemsOf("chat-hidden").first().map { it.held })
         up = true
-        assertEquals(1, store.flushOver(OutboxQueue.CHAT, actions))
+        assertEquals(0, store.flushOver(OutboxQueue.CHAT, actions))
+        assertTrue(sent().isEmpty())
+        store.retry("id-1", actions.asOutboxSender())
+        while (store.queue.value.items.isNotEmpty()) delay(5)
         assertEquals(listOf("chat-hidden"), sent().map { it.sessionId })
     }
 

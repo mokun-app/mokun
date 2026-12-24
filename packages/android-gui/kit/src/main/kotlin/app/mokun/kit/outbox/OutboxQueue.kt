@@ -16,6 +16,8 @@ public data class OutboxItem(
     val createdAt: Long,
     /** Its chat no longer exists on the computer: it is never sent, only shown until the person deletes it. */
     val chatGone: Boolean = false,
+    /** Its chat was gone and is back: it was not sent, and only the person's say sends it now. */
+    val held: Boolean = false,
 )
 
 /** What an enqueue came to. */
@@ -39,8 +41,8 @@ public data class OutboxQueue(val items: List<OutboxItem> = emptyList()) {
 
     public fun inSession(sessionId: String): List<OutboxItem> = items.filter { it.sessionId == sessionId }
 
-    /** What one runtime surface has to send, oldest first. */
-    public fun pending(surface: String): List<OutboxItem> = items.filter { it.surface == surface && !it.chatGone }
+    /** What one runtime surface has to send by itself, oldest first. */
+    public fun pending(surface: String): List<OutboxItem> = items.filter { it.surface == surface && !it.chatGone && !it.held }
 
     /** The messages whose chat no longer exists, oldest first. */
     public fun stranded(): List<OutboxItem> = items.filter { it.chatGone }
@@ -48,11 +50,14 @@ public data class OutboxQueue(val items: List<OutboxItem> = emptyList()) {
     /** Marks every message of the chats [sessionIds] as having lost its chat. */
     public fun strand(sessionIds: Set<String>): OutboxQueue = markGone(sessionIds, true)
 
-    /** The chats [sessionIds] exist again: their messages wait to be sent like any other. */
+    /** The chats [sessionIds] exist again: their messages that had lost their chat are [OutboxItem.held]. */
     public fun unstrand(sessionIds: Set<String>): OutboxQueue = markGone(sessionIds, false)
 
+    /** The person asked for the held message [id] to be sent. */
+    public fun release(id: String): OutboxQueue = OutboxQueue(items.map { if (it.id == id) it.copy(held = false) else it })
+
     private fun markGone(sessionIds: Set<String>, gone: Boolean): OutboxQueue =
-        OutboxQueue(items.map { if (it.sessionId in sessionIds && it.chatGone != gone) it.copy(chatGone = gone) else it })
+        OutboxQueue(items.map { if (it.sessionId in sessionIds && it.chatGone != gone) it.copy(chatGone = gone, held = !gone) else it })
 
     public companion object {
         public const val CHAT: String = "chat"

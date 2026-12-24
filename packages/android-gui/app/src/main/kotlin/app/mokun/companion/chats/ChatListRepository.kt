@@ -127,7 +127,7 @@ class ChatListRepository(private val caller: HostCaller, private val copy: KeptC
      */
     private suspend fun forgetDropped(listed: Set<String>) {
         val before = _sessions.value.ifEmpty { copy.sessions().orEmpty() }
-        val dropped = before.map { it.id }.toSet() - listed
+        val dropped = before.filter { it.leavesListOnlyWhenGone }.map { it.id }.toSet() - listed
         dropped.forEach { copy.forgetChat(it) }
         _presence.value = ChatPresence(listed, _presence.value.gone + dropped - listed)
     }

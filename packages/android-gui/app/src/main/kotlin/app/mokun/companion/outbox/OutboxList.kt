@@ -43,7 +43,8 @@ import app.mokun.kit.outbox.OutboxItem
 /**
  * The messages that wait for the computer, above the composer: each can be pulled back into the composer to
  * edit ([onEdit] gets the text and the id, which is then withdrawn) or cancelled until it is sent. One whose
- * chat no longer exists can be copied or deleted ([onCancel]). Draws nothing while none waits.
+ * chat no longer exists can be copied or deleted ([onCancel]); once its chat is back it is sent only on
+ * [onRetry]. Draws nothing while none waits.
  */
 @Composable
 fun OutboxList(
@@ -52,16 +53,24 @@ fun OutboxList(
     hostKind: HostKind,
     onEdit: (OutboxItem) -> Unit,
     onCancel: (OutboxItem) -> Unit,
+    onRetry: (OutboxItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (items.isEmpty()) return
     Column(modifier.fillMaxWidth().padding(horizontal = Space.s12, vertical = Space.s6).testTag("outbox-list"), verticalArrangement = Arrangement.spacedBy(Space.s6)) {
-        for (item in items) key(item.id) { OutboxRowView(item, refusals[item.id], hostKind, onEdit, onCancel) }
+        for (item in items) key(item.id) { OutboxRowView(item, refusals[item.id], hostKind, onEdit, onCancel, onRetry) }
     }
 }
 
 @Composable
-private fun OutboxRowView(item: OutboxItem, refusal: Refusal?, kind: HostKind, onEdit: (OutboxItem) -> Unit, onCancel: (OutboxItem) -> Unit) {
+private fun OutboxRowView(
+    item: OutboxItem,
+    refusal: Refusal?,
+    kind: HostKind,
+    onEdit: (OutboxItem) -> Unit,
+    onCancel: (OutboxItem) -> Unit,
+    onRetry: (OutboxItem) -> Unit,
+) {
     val colors = MokunTheme.colors
     val shape = RoundedCornerShape(Radius.control)
     val host = hostName(LocalContext.current, kind)
@@ -75,11 +84,13 @@ private fun OutboxRowView(item: OutboxItem, refusal: Refusal?, kind: HostKind, o
             val state = when {
                 item.chatGone -> stringResource(R.string.outbox_chat_gone, host)
                 refusal != null -> refusal.reason ?: stringResource(R.string.outbox_refused, host)
+                item.held -> stringResource(R.string.outbox_refused, host)
                 else -> stringResource(R.string.outbox_waiting, host)
             }
+            val notSent = item.chatGone || item.held || refusal != null
             Text(
                 state,
-                style = MokunText.chrome(TypeSize.caption, color = if (item.chatGone || refusal != null) colors.danger else colors.inkMuted),
+                style = MokunText.chrome(TypeSize.caption, color = if (notSent) colors.danger else colors.inkMuted),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -87,6 +98,10 @@ private fun OutboxRowView(item: OutboxItem, refusal: Refusal?, kind: HostKind, o
         if (item.chatGone) {
             StrandedButtons(item, onCancel)
         } else {
+            if (item.held) {
+                val retry = stringResource(R.string.action_retry)
+                RowButton(retry, retry) { onRetry(item) }
+            }
             RowButton(stringResource(R.string.outbox_edit), stringResource(R.string.outbox_edit_cd)) { onEdit(item) }
             RowButton(stringResource(R.string.outbox_cancel), stringResource(R.string.outbox_cancel_cd)) { onCancel(item) }
         }
