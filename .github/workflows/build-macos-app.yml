@@ -23,7 +23,7 @@ permissions:
 jobs:
   build:
     runs-on: macos-26
-    timeout-minutes: 120
+    timeout-minutes: 180
     environment: ${{ inputs.release && 'release' || '' }}
     env:
       MOKUN_BUILD_HASH: ${{ github.sha }}
@@ -171,7 +171,26 @@ jobs:
           xcrun stapler validate "dist-mac/Mokun-${MOKUN_VERSION}.dmg"
           spctl -a -t open --context context:primary-signature -v "dist-mac/Mokun-${MOKUN_VERSION}.dmg"
 
-      # The signature covers the final, stapled bytes of the image.
+      # Small updates from the last releases. A Mac without a fitting one downloads
+      # the disk image, so a release never fails or waits long for them.
+      - name: Build the small updates
+        if: inputs.release
+        continue-on-error: true
+        timeout-minutes: 60
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          node scripts/release/mac-deltas.mjs \
+            --dmg "dist-mac/Mokun-${MOKUN_VERSION}.dmg" \
+            --version "$MOKUN_VERSION" \
+            --tool "$RUNNER_TEMP/mokun-derived-data/SourcePackages/artifacts/sparkle/Sparkle/bin/BinaryDelta" \
+            --repo "$REPOSITORY" \
+            --work "$RUNNER_TEMP/mokun-deltas" \
+            --out dist-mac
+
+      # The signatures cover the final, stapled bytes of the image and the small updates.
       - name: Write the Sparkle appcast
         if: inputs.release
         env:
@@ -179,6 +198,8 @@ jobs:
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
+          # Several gigabytes when the step before ran out of time.
+          rm -rf "$RUNNER_TEMP/mokun-deltas"
           [[ -n "$SPARKLE_ED_PRIVATE_KEY" ]] || { echo "::error::secret SPARKLE_ED_PRIVATE_KEY is empty (environment release)"; exit 1; }
           node scripts/release/make-appcast.mjs \
             --dmg "dist-mac/Mokun-${MOKUN_VERSION}.dmg" \
@@ -198,7 +219,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload signed disk image and appcast
+      - name: Upload signed disk image, small updates and appcast
         if: inputs.release
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

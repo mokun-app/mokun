@@ -6,7 +6,13 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { readReleaseNotes } from "./release-notes.mjs";
-import { buildAppcast, privateKeyFromSparkle, xmlEscape } from "./make-appcast.mjs";
+import {
+  buildAppcast,
+  deltaName,
+  deltasIn,
+  privateKeyFromSparkle,
+  xmlEscape
+} from "./make-appcast.mjs";
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), "make-appcast.mjs");
 
@@ -91,6 +97,54 @@ describe("make-appcast", () => {
     expect(buildAppcast({ ...base, downloadUrl: "https://example.test/a.dmg?x=1&y=2" })).toContain(
       "x=1&amp;y=2"
     );
+  });
+
+  it("lists the deltas to this version, each signed over its own bytes", () => {
+    const dir = makeTempDirSync();
+    const files = {
+      [deltaName("1.8.0", "494")]: "from the older build",
+      [deltaName("1.8.0", "650")]: "from the newer build",
+      [deltaName("1.7.0", "494")]: "to another version",
+      "Mokun-1.8.0.dmg": "the whole app"
+    };
+    for (const [name, bytes] of Object.entries(files)) writeFileSync(path.join(dir, name), bytes);
+    const { seed, publicKey } = throwawayKey();
+    const xml = buildAppcast({
+      data: Buffer.from(files["Mokun-1.8.0.dmg"]),
+      version: "1.8.0",
+      build: "700",
+      minSystem: "26.0",
+      downloadUrl: "https://example.test/v1.8.0/Mokun-1.8.0.dmg",
+      notes: "Fixed things.",
+      privateKey: asSparkle(seed),
+      deltas: deltasIn(dir, "1.8.0")
+    });
+    const [, list] = /<sparkle:deltas>([\s\S]*)<\/sparkle:deltas>/.exec(xml);
+    const entries = [
+      ...list.matchAll(/deltaFrom="(\d+)" url="([^"]+)" .*edSignature="([^"]+)"/g)
+    ].map(([, from, url, signature]) => ({ from, url, signature }));
+    expect(entries.map(({ from, url }) => [from, url])).toEqual([
+      ["650", "https://example.test/v1.8.0/Mokun-1.8.0-from-650.delta"],
+      ["494", "https://example.test/v1.8.0/Mokun-1.8.0-from-494.delta"]
+    ]);
+    for (const { url, signature } of entries) {
+      const bytes = Buffer.from(files[path.basename(url)]);
+      expect(verify(null, bytes, publicKey, Buffer.from(signature, "base64"))).toBe(true);
+    }
+  });
+
+  it("leaves the delta list out of a release without deltas", () => {
+    const xml = buildAppcast({
+      data: Buffer.from("x"),
+      version: "1.0.0",
+      build: "1",
+      minSystem: "26.0",
+      downloadUrl: "https://example.test/a.dmg",
+      notes: "Fixed things.",
+      privateKey: asSparkle(throwawayKey().seed),
+      deltas: deltasIn(makeTempDirSync(), "1.0.0")
+    });
+    expect(xml).not.toContain("sparkle:deltas");
   });
 
   it("embeds the notes as an escaped Markdown description that reads back unchanged", () => {

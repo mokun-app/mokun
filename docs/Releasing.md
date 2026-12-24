@@ -21,16 +21,17 @@ Write what people should read inside the app: no title line (the dialog has its 
 
 ## What a release holds
 
-| File                                              | What                                                                   |
-| ------------------------------------------------- | ---------------------------------------------------------------------- |
-| `Mokun-<version>.dmg`                             | macOS: signed, notarized, stapled                                      |
-| `appcast.xml`                                     | macOS update feed (Sparkle)                                            |
-| `Mokun-Setup-<version>-x64.exe` / `-arm64.exe`    | Windows installer                                                      |
-| `latest-<target>.json`, `manifest-…`, `*.tar.zst` | Windows update feed: pointer, signed manifest and packs, one per build |
-| `*.deb`, `*.rpm`                                  | Linux, amd64 and arm64                                                 |
-| `mokun-browser-extension-<ext version>.zip`       | browser extension for the store                                        |
-| `third-party-sources-<version>.tar.gz`            | the LGPL source offer (below)                                          |
-| `SHA256SUMS`                                      | checksum of every file above                                           |
+| File                                              | What                                                                                   |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `Mokun-<version>.dmg`                             | macOS: signed, notarized, stapled                                                      |
+| `appcast.xml`                                     | macOS update feed (Sparkle)                                                            |
+| `Mokun-<version>-from-<build>.delta`              | macOS: small updates from the last three releases, by the build number they start from |
+| `Mokun-Setup-<version>-x64.exe` / `-arm64.exe`    | Windows installer                                                                      |
+| `latest-<target>.json`, `manifest-…`, `*.tar.zst` | Windows update feed: pointer, signed manifest and packs, one per build                 |
+| `*.deb`, `*.rpm`                                  | Linux, amd64 and arm64                                                                 |
+| `mokun-browser-extension-<ext version>.zip`       | browser extension for the store                                                        |
+| `third-party-sources-<version>.tar.gz`            | the LGPL source offer (below)                                                          |
+| `SHA256SUMS`                                      | checksum of every file above                                                           |
 
 Every file also has build provenance (`actions/attest-build-provenance`): `gh attestation verify <file> --repo mokun-app/mokun`. Attestations need a public repository (or GitHub Enterprise Cloud); in a private repository the `release` job fails at that step.
 
@@ -57,7 +58,7 @@ Losing `SPARKLE_ED_PRIVATE_KEY` or `MOKUN_RELEASE_SIGNING_KEY` means installed c
 
 Clients read `https://github.com/mokun-app/mokun/releases/latest/download/<file>`; GitHub redirects that to the newest **published, non-draft** release, so a draft changes nothing for anyone until you publish it.
 
-- **macOS**: Sparkle fetches `appcast.xml` (`SUFeedURL`). `scripts/release/make-appcast.mjs` writes it with the DMG's length and EdDSA signature; the enclosure points at the tagged asset `…/releases/download/v<version>/Mokun-<version>.dmg`.
+- **macOS**: Sparkle fetches `appcast.xml` (`SUFeedURL`). `scripts/release/make-appcast.mjs` writes it with the DMG's length and EdDSA signature; the enclosure points at the tagged asset `…/releases/download/v<version>/Mokun-<version>.dmg`, and the deltas to this version are listed beside it.
 - **Windows**: the app fetches `latest-<target>.json` (for example `latest-x86_64-pc-windows-msvc.json`), then the signed manifest and only the packs of components that changed, all from the same base. `MOKUN_UPDATE_FEED` is set to that base at build time (`build-tauri.yml`). `scripts/release/windows-feed-assets.mjs` flattens the folder tree `mokun-pack` writes, because release assets have no folders. Details: `apps/tauri-gui/installer/README.md`.
 
 ## Local signing
@@ -73,6 +74,8 @@ Mokun loads or starts a few LGPL components unmodified: libvips (a shared librar
 The Mac app updates itself with Sparkle 2. It reads `https://github.com/mokun-app/mokun/releases/latest/download/appcast.xml`; GitHub redirects that to the newest published release, so publishing a draft release is the rollout. Updates are signed with EdDSA only: the app carries the public key (`SUPublicEDKey` in `packages/swift-gui/Mokun/Info.plist`), the release carries a signature of the DMG in the appcast.
 
 - `scripts/release/make-appcast.mjs` writes `appcast.xml` for one release: `--dmg <path> --version <x.y.z> --build <n> --min-system 26.0 --download-url <url> --out <appcast.xml>`. It embeds `docs/releases/<version>.md` as the item's Markdown description (never a `releaseNotesLink`: Sparkle prefers a link and would show the whole web page) and signs the DMG with the private key in the environment variable `SPARKLE_ED_PRIVATE_KEY` (base64 of the 32-byte seed, the text Sparkle's `generate_keys` exports). `release.yml` runs it after the DMG is stapled and uploads `appcast.xml` as an asset of the release.
+- `scripts/release/mac-deltas.mjs` runs before that. For each of the last three published releases it downloads the DMG, checks its checksum, builds a Sparkle delta to the new app, applies it once and compares the result file by file with the new app. A delta that fails is left out with a warning in the run; the release goes on. Sparkle picks the delta that starts from the installed build and downloads the whole DMG when there is none or when it fails.
+- Measured from 1.5.0 to 1.7.0: 94 MB instead of 1.8 GB with a new Chromium in between, about 8 MB without.
 - `--build` is the build number (`scripts/release/build-number.mjs`), which must equal the app's `CFBundleVersion`; Sparkle compares it, not the version.
 - The app is not sandboxed, so Sparkle's installer XPC services are not needed. The release build compiles with `CODE_SIGNING_ALLOWED=NO`; `scripts/sign-mac-app.sh` then signs everything inside the app, `Sparkle.framework` included, with the one Developer ID identity. Never sign the framework with another team.
 

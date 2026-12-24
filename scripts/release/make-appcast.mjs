@@ -9,11 +9,14 @@
  * as the item's description. There is deliberately no releaseNotesLink: Sparkle
  * prefers a link over the description and would render the whole web page.
  *
+ * Deltas beside the DMG (`mac-deltas.mjs`) are listed with it. Sparkle takes the one that
+ * starts from the installed build and falls back to the DMG when none does or one fails.
+ *
  *   node scripts/release/make-appcast.mjs --dmg Mokun.dmg --version 1.2.0 --build 345 \
  *     --min-system 26.0 --download-url https://…/Mokun.dmg --out appcast.xml
  */
 import { createPrivateKey, sign } from "node:crypto";
-import { readFileSync, statSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -44,9 +47,42 @@ export function privateKeyFromSparkle(base64) {
   });
 }
 
+/** The release asset that turns the app of build `from` into `version`. */
+export function deltaName(version, from) {
+  if (!/^[1-9]\d*$/.test(from)) throw new Error(`"${from}" is not a build number`);
+  return `Mokun-${version}-from-${from}.delta`;
+}
+
+/** The deltas to `version` in a folder, the newest starting build first. */
+export function deltasIn(dir, version) {
+  return readdirSync(dir)
+    .flatMap((name) => {
+      const from = /-from-(\d+)\.delta$/.exec(name)?.[1];
+      return from && name === deltaName(version, from) ? [{ name, from }] : [];
+    })
+    .sort((a, b) => Number(b.from) - Number(a.from))
+    .map(({ name, from }) => ({ name, from, data: readFileSync(path.join(dir, name)) }));
+}
+
+/** Where a file is and what proves it: the attributes every enclosure needs. */
+function enclosure(url, data, key) {
+  const signature = sign(null, data, key).toString("base64");
+  return `url="${xmlEscape(url)}" length="${data.length}" type="application/octet-stream" sparkle:edSignature="${signature}"`;
+}
+
+function deltaList(deltas, downloadUrl, key) {
+  if (deltas.length === 0) return "";
+  const lines = deltas.map(({ name, from, data }) => {
+    const url = new URL(name, downloadUrl).href;
+    return `        <enclosure sparkle:deltaFrom="${from}" ${enclosure(url, data, key)}/>\n`;
+  });
+  return `      <sparkle:deltas>\n${lines.join("")}      </sparkle:deltas>\n`;
+}
+
 /**
  * @param {{ data: Buffer, version: string, build: string, minSystem: string, downloadUrl: string,
- *   notes: string, privateKey: string, date?: Date }} input
+ *   notes: string, privateKey: string, date?: Date,
+ *   deltas?: Array<{ name: string, from: string, data: Buffer }> }} input
  */
 export function buildAppcast(input) {
   const { data, version, build, minSystem, downloadUrl, privateKey } = input;
@@ -57,7 +93,7 @@ export function buildAppcast(input) {
   if (!/^https:\/\//.test(downloadUrl)) throw new Error("--download-url must be https");
   if (typeof input.notes !== "string" || !input.notes.trim())
     throw new Error("the release notes are empty");
-  const signature = sign(null, data, privateKeyFromSparkle(privateKey)).toString("base64");
+  const key = privateKeyFromSparkle(privateKey);
   const date = (input.date ?? new Date()).toUTCString();
   return `<?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
@@ -70,8 +106,8 @@ export function buildAppcast(input) {
       <sparkle:shortVersionString>${xmlEscape(version)}</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>${minSystem}</sparkle:minimumSystemVersion>
       <description sparkle:format="markdown">${xmlEscape(input.notes.trim())}</description>
-      <enclosure url="${xmlEscape(downloadUrl)}" length="${data.length}" type="application/octet-stream" sparkle:edSignature="${signature}"/>
-    </item>
+      <enclosure ${enclosure(downloadUrl, data, key)}/>
+${deltaList(input.deltas ?? [], downloadUrl, key)}    </item>
   </channel>
 </rss>
 `;
@@ -101,6 +137,7 @@ function main() {
     minSystem: values["min-system"],
     downloadUrl: values["download-url"],
     notes: readReleaseNotes(values.version),
+    deltas: deltasIn(path.dirname(values.dmg), values.version),
     privateKey
   });
   writeFileSync(values.out, xml);
