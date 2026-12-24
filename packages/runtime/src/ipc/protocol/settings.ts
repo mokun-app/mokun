@@ -286,7 +286,7 @@ export interface IpcSettingsMethods {
       /** Project folders the archive named that this machine did not know; their workplans stay out. */
       skippedProjectRoots?: string[];
       mode?: "merge" | "replace";
-      /** Merge keeps a local memory database; the archive's is then not imported. */
+      /** Merge adds the memories the local database lacks; kept-local when it added none or could not write it. */
       memoryDb?: "restored" | "kept-local" | "not-in-archive";
       /** Servers, permission rules and allowlists the archive wrote; clients should say so. */
       restoredConsentConfig?: string[];
