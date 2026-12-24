@@ -20,11 +20,12 @@ export interface ProjectVerifyParsed {
 export const MIN_EXECUTED_CHECKS_FOR_FULL_PASS = 2;
 
 /**
- * Pattern scans report; only facts about the tree (build, typecheck, tests,
+ * Pattern scans and compile errors in code the program does not reach report; only facts about the tree (build, typecheck, tests,
  * syntax, runnable, integration, supply chain) decide `success`.
  */
 export const HEURISTIC_CHECKS: ReadonlySet<string> = new Set([
   "quality-scan",
+  "python-compile-other",
   PROJECT_VERIFY_TOOL_NAMES.quality,
   PROJECT_VERIFY_TOOL_NAMES.consistency,
   PROJECT_VERIFY_TOOL_NAMES.contract,
@@ -66,6 +67,11 @@ export function parseProjectVerifyResult(raw: string): ProjectVerifyParsed {
 export const RUNNABLE_CHECK_RE =
   /^(?:runnable-roots-truncated|xcode-projects-truncated|xcodebuild(?::.+)?|swift-build|cargo-build|go-build|python-compile|django-check|prisma-validate|next-build)$/;
 
+/** The project has tests and none of them ran: its verdict is never a plain pass. */
+export function isTestNotRun(check: ProjectVerifyCheck): boolean {
+  return check.check === "test" && check.skipped === true && check.unavailable === true;
+}
+
 export function composeVerifySummary(input: {
   failures: readonly ProjectVerifyCheck[];
   partial: boolean;
@@ -79,12 +85,15 @@ export function composeVerifySummary(input: {
   if (!partial) {
     return `Project verification passed (${executed.length} check(s), ${skipped.length} skipped).`;
   }
+  const untested = skipped.find(isTestNotRun);
+  const noTestRan = untested ? `no test ran (${untested.skipReason ?? "unavailable"})` : "";
   const incompleteRunnable = skipped.filter((check) => RUNNABLE_CHECK_RE.test(check.check));
   if (incompleteRunnable.length > 0) {
     return `Project verification partial — runnable checks skipped: ${incompleteRunnable
       .map((check) => `${check.check}${check.skipReason ? ` (${check.skipReason})` : ""}`)
-      .join(", ")}.`;
+      .join(", ")}.${noTestRan ? ` Also ${noTestRan}.` : ""}`;
   }
+  if (noTestRan) return `Project verification partial — ${noTestRan}.`;
   const unavailable = skipped.filter((check) => !check.cut);
   if (skipped.length > 0 && unavailable.length === 0) {
     return `Project verification partial — only ${executed.length} check(s) ran; the others were cut by their time limit.`;

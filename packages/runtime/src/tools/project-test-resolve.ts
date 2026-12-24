@@ -6,6 +6,7 @@ import { venvExecutable } from "../platform/venv-paths.js";
 import { loadProjectCheckCommands } from "../agent/project-instructions.js";
 import { opClass, type LearnedDeadlineSpec } from "../utils/learned-deadline.js";
 import { resolveEcosystemTest } from "./project-test-ecosystems.js";
+import { findAuthoredFiles } from "./workspace-scan-utils.js";
 import {
   declaresPackageDependencies,
   detectPackageManager,
@@ -122,6 +123,18 @@ function hasPythonTestMarker(workspaceRoot: string): boolean {
     noteSuppressedError("project-test-resolve.hasPythonTestMarker", error, "probe");
     return false;
   }
+}
+
+/** Whether the project holds Python tests, as against only a config a test runner would read. */
+async function hasPythonTests(workspaceRoot: string): Promise<boolean> {
+  const tests = path.join(workspaceRoot, "tests");
+  if (existsSync(tests) && readdirSync(tests).some((name) => name.endsWith(".py"))) return true;
+  const { paths } = await findAuthoredFiles({
+    workspaceRoot,
+    limit: 1,
+    filePattern: /(?:^|\/)(?:test_[^/]*|[^/]*_test)\.py$/i
+  });
+  return paths.length > 0;
 }
 
 /** A script the user runs on purpose may start services; the harness's own pick never does. */
@@ -389,12 +402,15 @@ export async function resolveProjectTestCommand(
   if (hasPythonTestMarker(workspaceRoot)) {
     const bin = await resolvePytestBinary(workspaceRoot);
     if (!bin) {
-      return { skipped: true, skipReason: "pytest marker present but pytest unavailable" };
-    }
-    if (isPythonInterpreter(bin)) {
+      // A config without a single test is nothing to run: other ecosystems get their turn.
+      if (await hasPythonTests(workspaceRoot)) {
+        return { skipped: true, skipReason: "the project has tests but pytest is unavailable" };
+      }
+    } else if (isPythonInterpreter(bin)) {
       return { command: bin, args: ["-m", "pytest", "-q"], label: "pytest" };
+    } else {
+      return { command: bin, args: ["-q"], label: "pytest" };
     }
-    return { command: bin, args: ["-q"], label: "pytest" };
   }
 
   if (existsSync(path.join(workspaceRoot, "Cargo.toml"))) {

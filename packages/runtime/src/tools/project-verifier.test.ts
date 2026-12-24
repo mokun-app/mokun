@@ -309,3 +309,47 @@ describe("workspaceProjectVerify", () => {
     expect(syntax?.output ?? "").not.toMatch(/\.\.\/.*js\/app\.js/);
   });
 });
+
+describe("a Python project whose tests cannot run", () => {
+  async function verify(files: Record<string, string>): Promise<{
+    success: boolean;
+    partial: boolean;
+    summary: string;
+    checks: Array<{ check: string; skipped?: boolean; unavailable?: boolean }>;
+  }> {
+    const root = await makeTempDir("mokun-verify-untested-");
+    for (const [rel, content] of Object.entries(files)) {
+      await mkdir(path.join(root, path.dirname(rel)), { recursive: true });
+      await writeFile(path.join(root, rel), content, { mode: 0o755 });
+    }
+    return JSON.parse(
+      await workspaceProjectVerify({
+        workspaceRoot: root,
+        includeAudit: false,
+        includeQualityScan: false
+      })
+    );
+  }
+
+  it("is partial and says that no test ran", async () => {
+    const result = await verify({
+      ".venv/bin/python": "#!/bin/sh\nexit 0\n",
+      "tests/test_summe.py": "def test_summe():\n    assert 1 + 1 == 3\n"
+    });
+    expect(result.checks.find((c) => c.check === "test")).toMatchObject({
+      skipped: true,
+      unavailable: true
+    });
+    expect(result).toMatchObject({ success: false, partial: true });
+    expect(result.summary).toContain("no test ran");
+  });
+
+  it("has no tests to miss when there is only a config", async () => {
+    const result = await verify({
+      ".venv/bin/python": "#!/bin/sh\nexit 0\n",
+      "pyproject.toml": '[project]\nname = "demo"\n',
+      "main.py": "x = 1\n"
+    });
+    expect(result.summary).not.toContain("no test ran");
+  });
+});

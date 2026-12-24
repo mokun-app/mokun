@@ -38,7 +38,8 @@ export async function runProjectTests(
         success: true,
         skipped: true,
         skipReason: resolved.skipReason,
-        ...(resolved.notApplicable ? { notApplicable: true } : {}),
+        // Any skip but "nothing to test" leaves the project's tests unrun.
+        ...(resolved.notApplicable ? { notApplicable: true } : { unavailable: true }),
         output: "",
         durationMs: 0
       };

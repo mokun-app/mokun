@@ -9,7 +9,7 @@ import {
   tailOutput
 } from "./run-command.js";
 import { describeUnavailable } from "../../platform/run-user-command.js";
-import { pythonCompileArgs } from "../runnable-preflight.js";
+import { pythonCompileRuns } from "../python-compile-targets.js";
 import type { ProjectVerifyCheck } from "../project-verify-static-checks.js";
 import { truncateTrimmed } from "../../utils/text-utils.js";
 
@@ -124,11 +124,8 @@ export async function runEcosystemRunnableChecks(
 
   const venvPython = venvExecutable(".venv", "python");
   if (existsSync(path.join(workspaceRoot, venvPython))) {
-    const compileArgs = await pythonCompileArgs(workspaceRoot);
-    if (compileArgs) {
-      checks.push(
-        await commandCheck("python-compile", venvPython, compileArgs, workspaceRoot, 120_000)
-      );
+    for (const run of await pythonCompileRuns(workspaceRoot)) {
+      checks.push(await commandCheck(run.check, venvPython, run.args, workspaceRoot, 120_000));
     }
     if (existsSync(path.join(workspaceRoot, "manage.py"))) {
       checks.push(

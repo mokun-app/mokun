@@ -24,7 +24,8 @@ import {
   describeCutChecks,
   describeNotes,
   failureFinding,
-  failureNote
+  failureNote,
+  isTestNotRun
 } from "./project-verify-result.js";
 import {
   resolveRequestedChecks,
@@ -154,7 +155,7 @@ interface PartialVerdictFacts {
   scaffoldPackageOnly: boolean;
 }
 
-/** A pass needs enough checks that really ran: too few, or a skipped build / run check, is partial. */
+/** A pass needs enough checks that really ran: too few, or a skipped build / run / test check, is partial. */
 function isPartialVerdict(facts: PartialVerdictFacts): boolean {
   const { workspaceRoot, checks, executed, skipped } = facts;
   const hasPackageJson = existsSync(path.join(workspaceRoot, "package.json"));
@@ -166,6 +167,7 @@ function isPartialVerdict(facts: PartialVerdictFacts): boolean {
   // a "partial / install deps" fail when tooling checks correctly skipped.
   return (
     executed.length === 0 ||
+    checks.some(isTestNotRun) ||
     checks.some((c) => c.skipped && RUNNABLE_CHECK_RE.test(c.check)) ||
     (!facts.vanillaStatic &&
       !facts.scaffoldPackageOnly &&

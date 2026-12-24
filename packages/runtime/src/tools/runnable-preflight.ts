@@ -4,7 +4,7 @@ import { describeUnavailable } from "../platform/run-user-command.js";
 import { venvCreators, venvExecutable } from "../platform/venv-paths.js";
 import { runCommandDetailed, tailOutput } from "./stack-bootstrap/run-command.js";
 import { resolveNodeBin } from "./project-test-resolve.js";
-import { findAuthoredFiles } from "./workspace-scan-utils.js";
+import { pythonCompileRuns } from "./python-compile-targets.js";
 import { opClass } from "../utils/learned-deadline.js";
 import { truncateTrimmed } from "../utils/text-utils.js";
 
@@ -28,38 +28,13 @@ export interface RunnablePreflightResult {
   skipReason?: string;
   /** Skipped because it could not run, as against not applying or being deferred. */
   unavailable?: boolean;
+  /** A finding reported for the model to judge; it does not fail the preflight. */
+  note?: boolean;
   summary: string;
   output?: string;
 }
 
 const OUTPUT_MAX_CHARS = 1_200;
-/**
- * Project Python files looked through for the folders to compile, shallow ones first.
- * @provenance cap
- */
-const PYTHON_SOURCE_LIMIT = 1_000;
-/** Folders inside a compiled one that hold installed or tool-owned code. */
-const COMPILE_EXCLUDE = String.raw`(^|[/\\])(node_modules|site-packages|\.[^/\\]+)[/\\]`;
-
-/**
- * `python -m compileall` over the project's own Python files, whatever its
- * layout; null when it has none. A fixed folder list compiles nothing in a
- * project laid out differently and still exits 0.
- */
-export async function pythonCompileArgs(workspaceRoot: string): Promise<string[] | null> {
-  const { paths } = await findAuthoredFiles({
-    workspaceRoot,
-    limit: PYTHON_SOURCE_LIMIT,
-    filePattern: /\.py$/i
-  });
-  // Root files and top-level folders: short enough for any command line.
-  const targets = [...new Set(paths.map((file) => file.split(/[/\\]/)[0]!))].sort();
-  if (targets.length === 0) return null;
-  // Errors only: warnings are not compile failures, and a fresh tree (no .pyc
-  // cache) prints them all, pushing the errors out of the capped excerpt.
-  return ["-W", "ignore", "-m", "compileall", "-q", "-x", COMPILE_EXCLUDE, ...targets];
-}
-
 /** Detect a single primary manifest for lightweight compile checks. */
 export function detectWorkspaceManifest(workspaceRoot: string): WorkspaceManifestKind | null {
   if (existsSync(path.join(workspaceRoot, "Cargo.toml"))) return "cargo";
@@ -113,6 +88,17 @@ async function runPreflight(
   };
 }
 
+/** A failed run over files the program does not reach: kept as a note. */
+function asNote(result: RunnablePreflightResult): RunnablePreflightResult {
+  if (result.success) return result;
+  return {
+    ...result,
+    success: true,
+    note: true,
+    summary: `${result.check}: files outside the project's importable code do not compile.`
+  };
+}
+
 /** The project's own compiler (hoisted ones included); `npx` would fetch a foreign package. */
 async function typescriptPreflight(
   workspaceRoot: string,
@@ -160,9 +146,18 @@ export async function runStackRunnablePreflight(
       const python = existsSync(path.join(options.workspaceRoot, venvPython))
         ? venvPython
         : venvCreators()[0]!.command;
-      const args = await pythonCompileArgs(options.workspaceRoot);
-      if (!args) return [];
-      return [await runPreflight("python-compile", python, args, options.workspaceRoot, 60_000)];
+      const results: RunnablePreflightResult[] = [];
+      for (const run of await pythonCompileRuns(options.workspaceRoot)) {
+        const result = await runPreflight(
+          run.check,
+          python,
+          run.args,
+          options.workspaceRoot,
+          60_000
+        );
+        results.push(run.check === "python-compile" ? result : asNote(result));
+      }
+      return results;
     }
     case "node": {
       const tsconfig = ["tsconfig.json", "tsconfig.app.json"].find((rel) =>
@@ -220,6 +215,13 @@ export function formatRunnablePreflightReport(results: RunnablePreflightResult[]
     {
       success,
       ...(notRun ? { partial: true } : {}),
+      ...(results.some((r) => r.note)
+        ? {
+            notes: results
+              .filter((r) => r.note)
+              .map((r) => ({ message: r.summary, ...(r.output ? { detail: r.output } : {}) }))
+          }
+        : {}),
       summary: success
         ? notRun
           ? `Runnable preflight did not run: ${results.map((r) => r.skipReason).join("; ")}.`
