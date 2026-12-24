@@ -101,7 +101,7 @@ describe("Stop hook still running after its run was stopped", () => {
     });
 
     let settled = false;
-    const waiting = whenStopHooksSettled(host).then(() => {
+    const waiting = whenStopHooksSettled(stop.signal).then(() => {
       settled = true;
     });
     await new Promise((resolve) => setImmediate(resolve));

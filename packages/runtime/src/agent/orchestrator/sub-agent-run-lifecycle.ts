@@ -34,6 +34,8 @@ export interface SubAgentEntry {
   pick?: SubAgentModelPick;
   /** Runs it waited for in its endpoint's lane before starting; unset = it started at once. */
   queuedBehind?: number;
+  /** The abort signal of the parent run this run started under. */
+  runSignal?: AbortSignal | undefined;
 }
 
 /** Where a run's lifecycle events go: the orchestrator that owns the sub-agents. */

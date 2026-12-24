@@ -98,6 +98,7 @@ export class AgentOrchestrator extends AgentOrchestratorState {
   private _status: OrchestratorStatus = "idle";
   private liveRun?: Promise<string>;
   private cancelledRun: Promise<string> | undefined;
+  private cancelledSignal: AbortSignal | undefined;
 
   constructor(config: AgentOrchestratorConfig) {
     super(config);
@@ -154,6 +155,8 @@ export class AgentOrchestrator extends AgentOrchestratorState {
 
   cancel(): void {
     this.cancelledRun = this.liveRun;
+    // A Stop with no run in flight keeps the last stopped one.
+    this.cancelledSignal = this.run.abortController?.signal ?? this.cancelledSignal;
     cancelOrchestratorRun(this);
   }
 
@@ -163,7 +166,7 @@ export class AgentOrchestrator extends AgentOrchestratorState {
    */
   async whenCancelledRunSettled(): Promise<void> {
     await Promise.allSettled([this.cancelledRun]);
-    await whenStopHooksSettled(this);
+    await whenStopHooksSettled(this.cancelledSignal);
   }
 
   private async runLoop(role: ModelRole): Promise<string> {

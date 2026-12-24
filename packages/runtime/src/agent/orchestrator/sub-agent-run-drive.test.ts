@@ -180,8 +180,9 @@ describe("driveSubAgentRun messages that arrive late", () => {
 });
 
 describe("driveSubAgentRun SubagentStop hook after Stop", () => {
-  it("stays unsettled for its hook runner until the hook ends", async () => {
+  it("counts its hook for the parent run that started it, and for no other", async () => {
     const root = repo();
+    const parent = new AbortController();
     const stop = new AbortController();
     let endHook = (): void => {};
     const hookRunner = {
@@ -206,14 +207,17 @@ describe("driveSubAgentRun SubagentStop hook after Stop", () => {
       }),
       worker: { id: "agent-80", name: "Glyph" },
       abortSignal: stop.signal,
+      runSignal: parent.signal,
       workspaceRoot: root,
       sessionKey: "chat-1",
       hookRunner,
       worktreeMerge: undefined
     });
 
+    // Another run of the same chat does not wait for this hook.
+    await whenStopHooksSettled(new AbortController().signal);
     let settled = false;
-    const waiting = whenStopHooksSettled({ hookRunner }).then(() => {
+    const waiting = whenStopHooksSettled(parent.signal).then(() => {
       settled = true;
     });
     await new Promise((resolve) => setImmediate(resolve));

@@ -8,6 +8,7 @@
 import type { ProviderMessage } from "../provider/openai-compatible-gateway.js";
 import type { ChatThinkingMode } from "./theme.js";
 import { AgentOrchestrator } from "./orchestrator.js";
+import { recordUnrunSubmit } from "./orchestrator/orchestrator-run-entry.js";
 import { COMPOSER_COMMAND_SENTINEL } from "./commands.js";
 import {
   formatConventionSection,
@@ -265,6 +266,31 @@ function finishTurn(host: FinishHost, orchestrator: AgentOrchestrator, epoch: nu
   }
 }
 
+/**
+ * A submit stopped before `execute` keeps its row in the transcript, so the
+ * orchestrator holding this conversation's history takes the message too; a
+ * reused one is never re-seeded and the model would not see it.
+ */
+function keepUnrunSubmit(
+  host: Pick<SendComposerHost, "deps" | "store">,
+  input: OrchestratorTurnInput,
+  orchestrator: AgentOrchestrator
+): void {
+  // Only while the row is still there: a rewind may have removed it meanwhile.
+  const before = new Set(input.currentState.messages.map((message) => message.id));
+  const rowKept = host.store
+    .getState()
+    .messages.some((message) => message.role === "user" && !before.has(message.id));
+  if (input.isResume || !rowKept) return;
+  seedSubmitUntrustedInput(orchestrator.untrustedContentLedger, input, host.deps.workspaceRoot);
+  const { commandContext, documentContext, skillArgumentBinding } = input;
+  recordUnrunSubmit(orchestrator.history, input.modelText, [
+    ...(commandContext ? [commandContextMessage(commandContext)] : []),
+    ...(documentContext ? [documentContext] : []),
+    ...(skillArgumentBinding ? [{ role: "user" as const, content: skillArgumentBinding }] : [])
+  ]);
+}
+
 export async function runOrchestratorTurn(
   host: TurnHost,
   input: OrchestratorTurnInput
@@ -279,7 +305,14 @@ export async function runOrchestratorTurn(
     isChatSurface
   });
   await awaitCancelledRun(host, currentState.sessionId);
-  if (epoch !== host.getEpoch()) return;
+  if (epoch !== host.getEpoch()) {
+    // Without a history of its own the next orchestrator seeds from the store.
+    const kept = host.getSessionOrchestrator();
+    if (servesSession(kept, currentState.sessionId) && kept.getHistory().length > 0) {
+      keepUnrunSubmit(host, input, kept);
+    }
+    return;
+  }
   const orchestrator = acquireOrchestrator(host, input, modeKey);
   bindOrchestratorToSubmit(host, orchestrator, input, modeKey);
 
@@ -313,6 +346,7 @@ export async function runOrchestratorTurn(
   // otherwise be lost: the run would go on and write after the user stopped it
   // or its chat was deleted.
   if (epoch !== host.getEpoch()) {
+    keepUnrunSubmit(host, input, orchestrator);
     host.releaseKvSlot({ save: false });
     return;
   }

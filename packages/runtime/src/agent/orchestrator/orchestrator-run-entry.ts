@@ -55,6 +55,33 @@ export function beginUserMessageRun(
   host.history.restoreShrunkPayloadHistory();
   beginTraceSubmit(host, attachments);
   host.setStatus("thinking");
+  beginRunControls(host, commitUserEvidence(host.history, contextMessages));
+  host.history.clearPendingAttachments();
+  host.history.addMessage({ role: "user", content: message });
+  // After the message: it is the anchor the images are injected into.
+  if (attachments && attachments.length > 0) host.history.addAttachments(attachments);
+}
+
+/**
+ * A submit stopped before its run started: what the user sent still enters
+ * history, in the order a run would have written it. Nothing else of the run
+ * (trace, status, run controls) begins.
+ */
+export function recordUnrunSubmit(
+  history: RunEntryHost["history"],
+  message: string,
+  contextMessages: ProviderMessage[]
+): void {
+  history.restoreShrunkPayloadHistory();
+  commitUserEvidence(history, contextMessages);
+  history.addMessage({ role: "user", content: message });
+}
+
+/** Commits the user's own context to history; returns the rest, which rides the tail. */
+function commitUserEvidence(
+  history: RunEntryHost["history"],
+  contextMessages: ProviderMessage[]
+): ProviderMessage[] {
   // User evidence is committed to history (its aging-policy home) instead of
   // the ephemeral tail, where the 2 kB clamp silently defers ~24 kB document
   // bodies (PDFs would survive only as the first-page vision preview, .docx
@@ -67,20 +94,16 @@ export function beginUserMessageRun(
   for (const contextMessage of contextMessages) {
     const text = typeof contextMessage.content === "string" ? contextMessage.content : "";
     if (isDocumentContextPayload(text)) {
-      commitDocumentContextToHistory(contextMessage, host.history);
+      commitDocumentContextToHistory(contextMessage, history);
     } else if (isSkillBodyContext(text)) {
-      host.history.addSkillBodyOnce(text);
+      history.addSkillBodyOnce(text);
     } else if (isUserInvocationContext(text)) {
       // Not deduped: each invocation supersedes the previous one, so re-invoking
       // with earlier arguments must land again as the newest.
-      host.history.addMessage({ role: "user", content: text });
+      history.addMessage({ role: "user", content: text });
     } else {
       tailContextMessages.push(contextMessage);
     }
   }
-  beginRunControls(host, tailContextMessages);
-  host.history.clearPendingAttachments();
-  host.history.addMessage({ role: "user", content: message });
-  // After the message: it is the anchor the images are injected into.
-  if (attachments && attachments.length > 0) host.history.addAttachments(attachments);
+  return tailContextMessages;
 }

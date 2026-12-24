@@ -33,6 +33,8 @@ export interface SubAgentRunDrive {
   run: () => Promise<SubAgentRunResult>;
   worker: { id: string; name: string };
   abortSignal: AbortSignal;
+  /** The parent run's abort signal: the owner of the hooks this run starts. */
+  runSignal?: AbortSignal | undefined;
   workspaceRoot: string;
   sessionKey: string;
   hookRunner: Pick<ProjectHookRunner, "run"> | undefined;
@@ -77,7 +79,7 @@ async function driveInPlace(drive: SubAgentRunDrive): Promise<SubAgentRunOutcome
       abortSignal,
       () =>
         trackStopHook(
-          hookRunner,
+          drive.runSignal ?? abortSignal,
           hookRunner.run("SubagentStop", {
             cwd: drive.workspaceRoot,
             session_id: drive.sessionKey,

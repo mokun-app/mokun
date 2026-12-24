@@ -395,6 +395,7 @@ export class SubAgentHandler {
     parentSignal?.addEventListener("abort", onParentAbort, { once: true });
     if (parentSignal?.aborted) abort.abort();
     entry.abort = abort;
+    entry.runSignal = parentSignal;
     entry.resultSeen = false;
     const observer = this.runObserver;
     refreshRunConfig(entry.session, context, abort.signal, this.gatewayOf(entry), observer);
@@ -447,6 +448,7 @@ export class SubAgentHandler {
         run: () => runSubAgentSession(entry.session, onProgress),
         worker: { id: state.id, name: state.name },
         abortSignal: signal,
+        runSignal: entry.runSignal,
         workspaceRoot: this.workspaceRoot,
         sessionKey: this.readStateSessionKey,
         hookRunner: this.hookRunner,

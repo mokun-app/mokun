@@ -30,13 +30,13 @@ export function formatStopHookNotice(reason: string): string {
 
 const MAX_REASON_CHARS = 1_200;
 
-/** Hook processes still running, by the hook runner (else host) that started them. */
-const runningHooks = new WeakMap<object, Set<Promise<unknown>>>();
+/** Hook processes still running, by the abort signal of the run that started them. */
+const runningHooks = new WeakMap<AbortSignal, Set<Promise<unknown>>>();
 
 /** Records a started hook: a stopped run stops waiting for it, the process does not stop. */
-export function trackStopHook<T>(owner: object, hook: Promise<T>): Promise<T> {
-  const running = runningHooks.get(owner) ?? new Set<Promise<unknown>>();
-  runningHooks.set(owner, running.add(hook));
+export function trackStopHook<T>(run: AbortSignal, hook: Promise<T>): Promise<T> {
+  const running = runningHooks.get(run) ?? new Set<Promise<unknown>>();
+  runningHooks.set(run, running.add(hook));
   const done = (): void => {
     running.delete(hook);
   };
@@ -45,14 +45,12 @@ export function trackStopHook<T>(owner: object, hook: Promise<T>): Promise<T> {
 }
 
 /**
- * Resolves once every Stop / SubagentStop hook this orchestrator started has
- * ended (the hook's own timeout bounds it): a hook may still be rewriting files
- * after its run was stopped, so the next run waits here before it starts.
+ * Resolves once every Stop / SubagentStop hook of that run has ended (the
+ * hook's own timeout bounds it): a hook may still be rewriting files after its
+ * run was stopped, so the next run waits here before it starts.
  */
-export async function whenStopHooksSettled(host: {
-  readonly hookRunner?: object | undefined;
-}): Promise<void> {
-  await Promise.allSettled([...(runningHooks.get(host.hookRunner ?? host) ?? [])]);
+export async function whenStopHooksSettled(run: AbortSignal | undefined): Promise<void> {
+  await Promise.allSettled([...((run && runningHooks.get(run)) ?? [])]);
 }
 
 export interface StopHookVerdict {
@@ -65,7 +63,6 @@ export type StopHookHost = RunControlHost &
   Pick<
     OrchestratorHost,
     | "emitTurnEndedToClient"
-    | "hookRunner"
     | "id"
     | "recordRecovery"
     | "runStopHook"
@@ -88,7 +85,7 @@ export async function runStopHookGate(options: {
     const runHook = host.runStopHook;
     verdict = await settleUnlessAborted(
       tctx.abortSignal,
-      () => trackStopHook(host.hookRunner ?? host, runHook(assistantText)),
+      () => trackStopHook(tctx.abortSignal, runHook(assistantText)),
       () => ({ blocked: false })
     );
   } catch (error) {

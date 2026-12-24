@@ -568,3 +568,47 @@ describe("a send after Stop while the stopped run is still unwinding", () => {
     ]);
   });
 });
+
+describe("a send stopped while it waits for the stopped run", () => {
+  it("still reaches the model's history, once", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const requests: ProviderMessage[][] = [];
+    const store = new AgentStore({ activeModel: "test", providerHealth: "healthy" });
+    const controller = new AgentController(store, {
+      gateway: {
+        async *streamChatCompletion(request: { messages: ProviderMessage[] }) {
+          requests.push(request.messages);
+          if (requests.length === 1) await gate;
+          yield { choices: [{ index: 0, delta: { content: "Done." }, finish_reason: null }] };
+          yield { choices: [{ index: 0, delta: {}, finish_reason: "stop" }] };
+        }
+      } as never,
+      selectionStore: {
+        getModelForRole: async (role: string) => ({ role, modelId: "test", source: "default" })
+      } as never,
+      workspaceRoot: makeTempDirSync("mokun-stop-twice-"),
+      getWorkspaceSummary: () => "[MOKUN_CHAT_MODE]\nchat project",
+      docsyncManager: {} as never,
+      executeBuiltinTool: async () => ""
+    });
+    const first = controller.sendComposer("Summarise the menu");
+    while (requests.length === 0) await new Promise((resolve) => setTimeout(resolve, 5));
+    controller.cancel();
+    const second = controller.sendComposer("Only the desserts");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    controller.cancel();
+    release();
+    await Promise.all([first, second]);
+    await controller.sendComposer("Go on");
+
+    const users = requests
+      .at(-1)!
+      .filter((message) => message.role === "user")
+      .map((message) => JSON.stringify(message.content));
+    expect(users.filter((text) => text.includes("Only the desserts"))).toHaveLength(1);
+    expect(users.findIndex((text) => text.includes("Only the desserts"))).toBeLessThan(
+      users.findIndex((text) => text.includes("Go on"))
+    );
+  });
+});
