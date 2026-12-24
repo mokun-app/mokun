@@ -49,6 +49,8 @@ internal class ChatLink(
     val refresh: suspend () -> CompanionState = { state.value },
     /** Has the computer's state stream follow the chat on screen again, when another client moved it away. */
     val focus: suspend () -> Unit = {},
+    /** The chat cannot run now because its folder is not there on the computer. */
+    val folderAway: () -> Boolean = { false },
 ) {
     /** A draft's choices (incognito, project) change while it stays on screen; [retarget] takes them over. */
     var draft: DraftSpec? = draft
@@ -81,7 +83,7 @@ internal class ChatLink(
 
     /** The same chat once the first send created it. */
     fun created(session: SessionSummary): ChatLink = ChatLink(
-        chatKey, hostId, session.id, null, projectId, projectName, workspaceRoot, isCode, actions, state, connection, hostKind, display, refresh, focus,
+        chatKey, hostId, session.id, null, projectId, projectName, workspaceRoot, isCode, actions, state, connection, hostKind, display, refresh, focus, folderAway,
     )
 
     companion object {
@@ -109,6 +111,7 @@ internal class ChatLink(
                     connection.store.current()
                 },
                 focus = connection::refocus,
+                folderAway = { chat.hostHandle.chats.sessions.value.any { it.id == session?.id && it.unavailable } },
             )
         }
 
@@ -123,9 +126,10 @@ internal class ChatLink(
             hostId: String = "host-1",
             refresh: suspend () -> CompanionState = { state.value },
             focus: suspend () -> Unit = {},
+            folderAway: () -> Boolean = { false },
         ): ChatLink = ChatLink(
             chatKey, hostId, sessionId, draft, SessionSummary.GENERIC_PROJECT_ID, null, null, false, actions, state, connection,
-            MutableStateFlow(HostKind.Mac), refresh = refresh, focus = focus,
+            MutableStateFlow(HostKind.Mac), refresh = refresh, focus = focus, folderAway = folderAway,
         )
     }
 }

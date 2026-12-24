@@ -213,6 +213,20 @@ class SendFlowTest {
     }
 
     @Test
+    fun `in a chat whose folder is away a send with a file says so, although the computer answers`() = blocking {
+        ChatRig().use { rig ->
+            val link = ChatLink.fixed(rig.actions, rig.state, rig.connection, folderAway = { true })
+            val model = ComposerModel(rig.scope, link, rig.deps())
+            model.state.chips.value = listOf(AttachmentChip("c1", "x.txt"))
+            model.state.setText("hi")
+            model.submit()
+            assertEquals(ComposerNotice.FolderAway, model.state.notice.value)
+            assertEquals("hi", model.state.text())
+            assertTrue(rig.gateway.actionsNamed("sendMessage").isEmpty())
+        }
+    }
+
+    @Test
     fun `without a connection a send with a file is refused with a notice and keeps everything`() = blocking {
         ChatRig().use { rig ->
             val model = rig.composer()

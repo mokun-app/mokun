@@ -13,6 +13,7 @@ internal fun ComposerNotice.text(context: Context, kind: HostKind): String {
         is ComposerNotice.Refused -> context.getString(R.string.composer_refused, code)
         ComposerNotice.NoAnswer -> context.getString(R.string.composer_no_answer_send, host)
         ComposerNotice.NeedsConnection -> context.getString(R.string.composer_needs_connection, host)
+        ComposerNotice.FolderAway -> context.getString(R.string.code_folder_unavailable, host)
         ComposerNotice.DraftNotCreated -> context.getString(R.string.composer_draft_not_created, host)
         is ComposerNotice.TooManyAttachments -> context.getString(R.string.composer_too_many, AttachmentLimits.MAX_PER_MESSAGE, skipped)
         is ComposerNotice.PhotoUnreadable -> context.getString(R.string.composer_photo_unreadable, position)

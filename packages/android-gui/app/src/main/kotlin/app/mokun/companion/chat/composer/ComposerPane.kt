@@ -113,7 +113,8 @@ fun ComposerPane(chat: ChatHandle, shell: ShellActions, modifier: Modifier = Mod
         DisposableEffect(talkIn) { onDispose { talkIn = null } }
     }
     Column(modifier) {
-        if (chat.hostHandle.chats.folderAway((chat.target as? ChatTarget.Chat)?.session?.id)) {
+        // The notice says the same after a send that could not wait, so it is not said twice.
+        if (chat.hostHandle.chats.folderAway((chat.target as? ChatTarget.Chat)?.session?.id) && ui.notice != ComposerNotice.FolderAway) {
             FolderAwayLine(Modifier.padding(horizontal = Space.s12, vertical = Space.s6))
         }
         WaitingMessages(chat, ui.hostKind) { model.append(it) }

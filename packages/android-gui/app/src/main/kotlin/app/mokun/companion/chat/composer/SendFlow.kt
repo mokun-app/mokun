@@ -55,7 +55,7 @@ internal class SendFlow(
         if (text.isEmpty() && chips.isEmpty()) return null
         if (state.uploads.value > 0 || state.sending.value) return null
         if (link.draft != null) return beginDraft(text)
-        if (!link.isConnected) return offline(text, chips)
+        if (!link.isConnected || link.folderAway()) return offline(text, chips)
         haptics.tryEmit(Haptic.Send)
         val editId = state.editing.value
         val plan = SendPlan(text, state.text(), chips, editId, idFor(text, chips, editId), draft = false)
@@ -175,9 +175,10 @@ internal class SendFlow(
     }
 
     private fun offline(text: String, chips: List<AttachmentChip>): SendPlan? {
+        val cannotWait = if (link.folderAway()) ComposerNotice.FolderAway else ComposerNotice.NeedsConnection
         if (chips.isNotEmpty() || state.editing.value != null) {
             haptics.tryEmit(Haptic.Warning)
-            state.post(ComposerNotice.NeedsConnection)
+            state.post(cannotWait)
             return null
         }
         val id = idFor(text, chips, null)
@@ -187,7 +188,7 @@ internal class SendFlow(
             state.post(null)
         } else {
             haptics.tryEmit(Haptic.Warning)
-            state.post(ComposerNotice.NeedsConnection)
+            state.post(cannotWait)
         }
         return null
     }

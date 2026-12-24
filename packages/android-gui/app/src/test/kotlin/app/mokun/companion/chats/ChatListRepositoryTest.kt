@@ -8,6 +8,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -117,6 +121,37 @@ class ChatListRepositoryTest {
         answers["listSessions"] = sessionsReply("away")
         repo.refresh()
         assertEquals(ChatPresence(listed = setOf("away")), repo.presence.value)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `the list is read again while the open chat is marked, and no longer once it is not`() = runTest {
+        val away = HostReply.Ok(Json.parseToJsonElement("""{"sessions":[{"id":"away","kind":"code","unavailable":true}]}""") as JsonObject)
+        val answers = mutableMapOf<String, HostReply>("listSessions" to away)
+        val host = ScriptedHost(answers)
+        val repo = ChatListRepository(host)
+        repo.refresh()
+        fun reads() = host.calls.count { it.first == "listSessions" }
+        val rereading = launch { repo.rereadWhileAway("away", firstPauseMs = 10, lastPauseMs = 40) }
+        runCurrent()
+        assertEquals(2, reads(), "once at once")
+        advanceTimeBy(31)
+        assertEquals(4, reads(), "after 10 and another 20")
+        answers["listSessions"] = sessionsReply("away")
+        advanceTimeBy(40)
+        assertEquals(5, reads())
+        advanceTimeBy(500)
+        assertEquals(5, reads())
+        rereading.cancel()
+    }
+
+    @Test
+    fun `without a marked chat nothing is read`() = runTest {
+        val host = ScriptedHost(mutableMapOf("listSessions" to sessionsReply("a")))
+        val repo = ChatListRepository(host)
+        repo.refresh()
+        repo.rereadIfAway()
+        assertEquals(1, host.calls.count { it.first == "listSessions" })
     }
 
     @Test

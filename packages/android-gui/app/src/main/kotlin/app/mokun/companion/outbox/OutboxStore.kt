@@ -243,7 +243,7 @@ class OutboxStore(
         }
     }
 
-    private companion object {
+    internal companion object {
         /** A computer that was busy for a moment has mostly caught up by then. @provenance design */
         const val FIRST_RETRY_MS = 5_000L
 

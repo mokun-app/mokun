@@ -28,7 +28,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -36,6 +39,7 @@ import app.mokun.client.store.SavedHost
 import app.mokun.companion.R
 import app.mokun.companion.chats.CodeCatalog
 import app.mokun.companion.chats.KeptCodeProjects
+import app.mokun.companion.chats.rereadWhileAway
 import app.mokun.companion.drawer.DrawerViewModel
 import app.mokun.companion.graph.HostCaller
 import app.mokun.companion.navigation.DrawerController
@@ -69,11 +73,23 @@ fun ShellScreen(host: HostHandle, hosts: List<SavedHost>, env: ShellEnv, modifie
     val shell = remember(host, shellVm) { ShellController(host, shellVm, env, controller::open, controller::close) }
     LaunchedEffect(shellVm, controller) { shellVm.drawerClosings.collect { controller.close() } }
     LaunchedEffect(drawerVm, controller.isOpen) { if (controller.isOpen) drawerVm.refreshQuietly() }
+    KeepFolderMarksCurrent(host, shellVm)
     BoxWithConstraints(modifier.fillMaxSize().background(MokunTheme.colors.sidebarBackground)) {
         val wide = maxWidth >= WideBreakpoint
         val state = ShellState(host, hosts, shell, shellVm, drawerVm, env, wide, maxWidth >= InfoColumnBreakpoint)
         if (wide) WideShell(state) else NarrowShell(state, controller, constraints.maxWidth.toFloat())
         ArchiveUndo(shellVm, drawerVm, Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+/** A chat marked as away is read anew while the app is in front, so the mark leaves when the folder is back. */
+@Composable
+private fun KeepFolderMarksCurrent(host: HostHandle, vm: ShellViewModel) {
+    val target by vm.target.collectAsState()
+    val openChat = (target as? ChatTarget.Chat)?.session?.id
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(host.chats, openChat, owner) {
+        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { host.chats.rereadWhileAway(openChat) }
     }
 }
 

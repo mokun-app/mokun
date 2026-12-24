@@ -18,6 +18,9 @@ internal sealed interface ComposerNotice {
 
     data object NeedsConnection : ComposerNotice
 
+    /** What was to be sent cannot wait, and the chat's folder is not there on the computer. */
+    data object FolderAway : ComposerNotice
+
     data object DraftNotCreated : ComposerNotice
 
     data class TooManyAttachments(val skipped: Int) : ComposerNotice

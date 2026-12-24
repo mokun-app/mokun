@@ -20,6 +20,7 @@ import app.mokun.companion.chats.SearchHit
 import app.mokun.companion.chats.SearchOutcome
 import app.mokun.companion.chats.SearchResult
 import app.mokun.companion.chats.SearchScope
+import app.mokun.companion.chats.rereadIfAway
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
@@ -110,7 +111,10 @@ class DrawerViewModel(
     }
 
     fun refreshQuietly() {
-        viewModelScope.launch { code.refresh() }
+        viewModelScope.launch {
+            code.refresh()
+            chats.rereadIfAway()
+        }
     }
 
     fun perform(action: ChatRowAction, session: SessionSummary) {

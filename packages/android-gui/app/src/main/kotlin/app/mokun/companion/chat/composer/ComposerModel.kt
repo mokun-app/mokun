@@ -250,9 +250,13 @@ internal class ComposerModel(
 
     /** The notice leaves as soon as the computer answers, also when the line came back before anyone looked. */
     private suspend fun dropConnectionNotice() {
-        combine(link.connection, state.notice) { _, notice -> notice == ComposerNotice.NeedsConnection && link.isConnected }
-            .collect { stale -> if (stale) state.notice.update { notice -> notice.takeUnless { it == ComposerNotice.NeedsConnection } } }
+        combine(link.connection, state.notice) { _, notice -> outdated(notice) }
+            .collect { stale -> if (stale) state.notice.update { notice -> notice.takeUnless(::outdated) } }
     }
+
+    /** A notice about a send that could not go, once it could. */
+    private fun outdated(notice: ComposerNotice?): Boolean =
+        (notice == ComposerNotice.NeedsConnection || notice == ComposerNotice.FolderAway) && link.isConnected && !link.folderAway()
 
     private suspend fun restore() {
         val inMemory = deps.unsaved.load(link.hostId, link.chatKey)
