@@ -91,6 +91,32 @@ describe("merge restore", () => {
     expect(again.memoryDb).toBe("kept-local");
   });
 
+  it("leaves a memory removed or replaced here as it is, and adds one never seen", async () => {
+    const sourceDir = await makeTempDir("mokun-merge-src-");
+    const source = openStore(sourceDir);
+    const removed = remember(source, "removed");
+    const replaced = remember(source, "replaced");
+    const configDir = await makeTempDir("mokun-merge-dst-");
+    await importMokunBackup({ configDir, archivePath: await zipOf(sourceDir), mode: "merge" });
+    const live = openStore(configDir);
+    live.softDelete(removed.id);
+    live.markSuperseded(replaced.id, remember(live, "successor").id);
+    remember(source, "new-elsewhere");
+
+    const result = await importMokunBackup({
+      configDir,
+      archivePath: await zipOf(sourceDir),
+      mode: "merge"
+    });
+
+    expect(result.memoryDb).toBe("restored");
+    expect(topics(live)).toEqual(["new-elsewhere", "successor"]);
+    expect([removed, replaced].map((record) => live.getById(record.id)?.state)).toEqual([
+      "deleted",
+      "superseded"
+    ]);
+  });
+
   it("merges into the empty database a first start leaves behind", async () => {
     const sourceDir = await makeTempDir("mokun-merge-src-");
     const source = openStore(sourceDir);
