@@ -13,6 +13,14 @@ export type ImportRefused = { success: false; code: ImportErrorCode; error: stri
 
 export type ImportChatChoice = "sidebar" | "searchable" | "none";
 
+/** What an undo left in place because the user has used it since the import. */
+export interface ImportUndoKept {
+  /** Imported chats with a turn of the user's after the import. */
+  chats: Array<{ id: string; title?: string }>;
+  /** Imported projects that hold such a chat, or a chat, memory or file of the user's. */
+  projects: Array<{ id: string; name?: string }>;
+}
+
 export interface IpcImportMethods {
   // Importing memories, chats and projects from another assistant (`import/`).
   // Local-only: a path names a file on this Mac. A preview lives in runtime memory (the
@@ -88,12 +96,17 @@ export interface IpcImportMethods {
         }
       | ImportRefused;
   };
-  /** Remove exactly what a batch created (memories, chats, projects). */
+  /**
+   * Remove what a batch created (memories, chats, projects), except the chats the user has
+   * continued since and the projects holding something of theirs; `kept` names both and is
+   * absent when nothing stayed.
+   */
   undoImport: {
     params: { batchId: string };
     result: {
       success: boolean;
       removed: { memories: number; chats: number; projects: number };
+      kept?: ImportUndoKept;
       error?: string;
     };
   };

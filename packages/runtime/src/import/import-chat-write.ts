@@ -4,7 +4,12 @@
  * and the `importedFrom` marker go beside it as metadata (never in the
  * transcript), and a "searchable" import is filed away afterwards.
  */
-import { fileSession, saveSession, updateSessionRecord } from "../agent/session-store.js";
+import {
+  fileSession,
+  readSession,
+  saveSession,
+  updateSessionRecord
+} from "../agent/session-store.js";
 import type { AppSettings } from "../agent/theme-settings.js";
 import type { ImportApp, ImportedConversation } from "./import-bundle.js";
 
@@ -52,4 +57,20 @@ export function writeImportedChat(write: ChatWrite): string | undefined {
   if (!stamped) return undefined;
   if (archived) fileSession(id, { archived: true });
   return id;
+}
+
+/**
+ * Whether an imported chat holds a turn the import did not write. The import dates a
+ * message by its source or, where the export has no date, no later than the chat's own
+ * creation; a turn said afterwards is later than that and than the commit's start.
+ * Notices are not turns. What cannot be read or dated counts as continued.
+ */
+export function importedChatContinued(id: string, commitStartedAt: string): boolean {
+  const chat = readSession(id);
+  const started = Date.parse(commitStartedAt);
+  if (!chat || Number.isNaN(started)) return true;
+  const written = Math.max(started, chat.createdAt);
+  return chat.messages.some(
+    (message) => message.role !== "system" && !(message.createdAt <= written)
+  );
 }

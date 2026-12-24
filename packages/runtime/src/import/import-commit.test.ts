@@ -255,9 +255,20 @@ describe("commitImport and undoImport", () => {
       result.batchId,
       session
     );
-    expect(undone).toEqual({ success: true, removed: { memories: 2, chats: 2, projects: 2 } });
-    expect(removedProjects.sort()).toEqual(world.projects.map((p) => p.id).sort());
-    expect(listSessions().filter((meta) => meta.importedFrom)).toEqual([]);
+    expect(undone).toEqual({
+      success: true,
+      removed: { memories: 2, chats: 1, projects: 1 },
+      kept: {
+        chats: [{ id: beans!.id, title: "Beans" }],
+        projects: [{ id: world.projects[0]!.id }]
+      }
+    });
+    expect(removedProjects).toEqual([world.projects[1]!.id]);
+    expect(
+      listSessions()
+        .filter((meta) => meta.importedFrom)
+        .map((meta) => meta.id)
+    ).toEqual([beans!.id]);
     expect(
       world.service.list({ workspaceHash: `hash:${SHARED_ROOT}`, minConfidence: 0 }).results
     ).toEqual([]);
@@ -442,7 +453,11 @@ describe("undoImport with a project the user has worked in", () => {
 
     const undone = await undoImport(undoDeps, batchId, session);
 
-    expect(undone).toEqual({ success: true, removed: { memories: 1, chats: 2, projects: 1 } });
+    expect(undone).toEqual({
+      success: true,
+      removed: { memories: 1, chats: 2, projects: 1 },
+      kept: { chats: [], projects: [{ id: garden.id }] }
+    });
     expect(listSessions().map((meta) => meta.id)).toEqual(["own-chat"]);
     expect(inProject(world, garden.root)).toEqual(["Leeks sit in the north bed"]);
     expect(fs.existsSync(garden.root)).toBe(true);
@@ -458,7 +473,11 @@ describe("undoImport with a project the user has worked in", () => {
 
     const undone = await undoImport(undoDeps, batchId, session);
 
-    expect(undone).toEqual({ success: true, removed: { memories: 1, chats: 2, projects: 1 } });
+    expect(undone).toMatchObject({
+      success: true,
+      removed: { memories: 1, chats: 2, projects: 1 }
+    });
+    expect(undone.kept?.projects).toEqual([{ id: garden.id }]);
     expect(fs.readFileSync(own, "utf8")).toBe("Sow in April.");
   });
 
@@ -584,7 +603,11 @@ describe("undoImport of a batch whose ledger has no file digests", () => {
 
     const undone = await undoImport(undoDeps, batchId, session);
 
-    expect(undone).toEqual({ success: true, removed: { memories: 1, chats: 2, projects: 1 } });
+    expect(undone).toMatchObject({
+      success: true,
+      removed: { memories: 1, chats: 2, projects: 1 }
+    });
+    expect(undone.kept?.projects).toEqual([{ id: garden.id }]);
     expect(fs.existsSync(file)).toBe(true);
   });
 });
