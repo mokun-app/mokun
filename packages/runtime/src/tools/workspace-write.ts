@@ -147,7 +147,7 @@ export class WorkspaceWriteTools {
 
   /**
    * Create or overwrite a file. Overwrites existing files (O_TRUNC semantics)
-   * and keeps their encoding conventions; a new file is UTF-8.
+   * and keeps their encoding when the content changes; a new file is UTF-8.
    * Does NOT require a prior read — this is intentional for full-file rewrites.
    */
   async create(

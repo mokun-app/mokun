@@ -120,15 +120,17 @@ describe("editors keep a file's encoding", () => {
   });
 });
 
-describe("a whole-file rewrite keeps the file's conventions", () => {
+describe("a whole-file rewrite and the file's encoding", () => {
   const REWRITE = "\u00c4pfel und \u00d6l\nMa\u00df = 3\n";
+  const kept = (encoding: string) =>
+    `The file was stored as ${encoding}, kept from the existing file. Writing the same text again stores it as plain UTF-8.`;
 
   it("keeps windows-1252 for new umlaut text", async () => {
     const ws = await workspace({ "a.txt": LATIN });
     const result = await ws.tools.create("a.txt", REWRITE);
     expect(await ws.bytes("a.txt")).toEqual(Buffer.from(REWRITE, "latin1"));
     expect(result.bytes).toBe(REWRITE.length);
-    expect(result.stored_differs).toBeUndefined();
+    expect(result.stored_differs).toEqual([kept("windows-1252")]);
   });
 
   it("writes UTF-8 and says so when the encoding cannot hold the text", async () => {
@@ -140,19 +142,62 @@ describe("a whole-file rewrite keeps the file's conventions", () => {
     ]);
   });
 
-  it("keeps CRLF line endings, also for UTF-8", async () => {
-    const ws = await workspace({ "a.txt": "one\r\ntwo\r\n" });
-    await ws.tools.create("a.txt", "gr\u00fcn\nrot\n");
-    expect(await ws.bytes("a.txt")).toEqual(Buffer.from("gr\u00fcn\r\nrot\r\n", "utf8"));
+  it.each([
+    ["CRLF to LF", "run.sh", "echo a\r\necho b\r\n", "echo a\necho b\n"],
+    ["LF to CRLF", "run.bat", "echo a\necho b\n", "echo a\r\necho b\r\n"],
+    ["LF text over a changed CRLF file", "a.txt", "one\r\ntwo\r\n", "gr\u00fcn\nrot\n"]
+  ])("writes line endings as sent, %s", async (_name, file, before, sent) => {
+    const ws = await workspace({ [file]: before });
+    const result = await ws.tools.create(file, sent);
+    expect(await ws.bytes(file)).toEqual(Buffer.from(sent, "utf8"));
+    expect(result.stored_differs).toBeUndefined();
+  });
+
+  it("keeps windows-1252 with the line endings sent for changed text", async () => {
+    const ws = await workspace({ "a.txt": LATIN });
+    await ws.tools.create("a.txt", "Ma\u00df\r\n");
+    expect(await ws.bytes("a.txt")).toEqual(Buffer.from("Ma\u00df\r\n", "latin1"));
   });
 
   it.each([
-    ["UTF-8 behind a byte-order mark", bom("port = 1\n"), bom(REWRITE)],
-    ["UTF-16", utf16("port = 1\n"), utf16(REWRITE)]
-  ])("keeps %s, also when the text brings its own mark", async (_name, before, after) => {
+    ["windows-1252", Buffer.from("name;city\nJ\u00fcrgen;K\u00f6ln\n", "latin1")],
+    ["byte-order mark", bom("name;city\nJ\u00fcrgen;K\u00f6ln\n")],
+    ["UTF-16", utf16("name;city\nJ\u00fcrgen;K\u00f6ln\n")],
+    ["windows-1252 and CRLF", Buffer.from("name;city\r\nJ\u00fcrgen;K\u00f6ln\r\n", "latin1")]
+  ])("re-encodes to plain UTF-8 when the same text is written, %s", async (_name, before) => {
+    const sent = "name;city\nJ\u00fcrgen;K\u00f6ln\n";
+    const ws = await workspace({ "a.csv": before });
+    const result = await ws.tools.create("a.csv", sent);
+    expect(await ws.bytes("a.csv")).toEqual(Buffer.from(sent, "utf8"));
+    expect(result.stored_differs).toBeUndefined();
+  });
+
+  it.each([
+    [
+      "UTF-8 with a byte-order mark",
+      bom("port = 1\n"),
+      bom(REWRITE),
+      "UTF-8 with a byte-order mark"
+    ],
+    ["UTF-16", utf16("port = 1\n"), utf16(REWRITE), "utf-16le"]
+  ])("keeps %s for changed text and says so", async (_name, before, after, named) => {
     const ws = await workspace({ "a.txt": before });
-    await ws.tools.create("a.txt", `\ufeff${REWRITE}`);
+    const result = await ws.tools.create("a.txt", REWRITE);
     expect(await ws.bytes("a.txt")).toEqual(after);
+    expect(result.stored_differs).toEqual([kept(named)]);
+  });
+
+  it("drops the mark of a JSON file rewritten with the same text", async () => {
+    const ws = await workspace({ "a.json": bom('{ "port": 1 }\n') });
+    await ws.tools.create("a.json", '{ "port": 1 }\n');
+    expect(await ws.bytes("a.json")).toEqual(Buffer.from('{ "port": 1 }\n'));
+  });
+
+  it("does not double a mark the text brings itself", async () => {
+    const ws = await workspace({ "a.txt": bom("port = 1\n") });
+    const result = await ws.tools.create("a.txt", `\ufeff${REWRITE}`);
+    expect(await ws.bytes("a.txt")).toEqual(bom(REWRITE));
+    expect(result.stored_differs).toBeUndefined();
   });
 
   it.each([
@@ -182,7 +227,7 @@ describe("a whole-file rewrite keeps the file's conventions", () => {
     const ws = await workspace({ "a.txt": damaged });
     const result = await ws.tools.create("a.txt", REWRITE);
     expect(await ws.bytes("a.txt")).toEqual(bom(REWRITE));
-    expect(result.stored_differs).toBeUndefined();
+    expect(result.stored_differs).toEqual([kept("UTF-8 with a byte-order mark")]);
   });
 
   it("a new file is UTF-8 with the line endings it was sent with", async () => {

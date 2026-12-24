@@ -195,9 +195,10 @@ export function decodedText(bytes: Buffer): string {
 
 /**
  * The bytes of a whole-file rewrite over `previous` (`undefined` for a new
- * file): its encoding, byte-order mark and line ending, as far as an editor
- * could write them back. A text the old encoding cannot hold is stored as
- * UTF-8 and `storedDiffers` says so.
+ * file). Changed content keeps the file's encoding and byte-order mark, with
+ * the line endings of `text`; `storedDiffers` says when that is not plain
+ * UTF-8, and when the old encoding could not be kept. The same text again asks
+ * for another representation only, so it is stored as sent.
  */
 export function encodeOverwrite(
   text: string,
@@ -206,33 +207,44 @@ export function encodeOverwrite(
   const asSent = { bytes: Buffer.from(text, "utf8"), storedDiffers: [] };
   if (!previous?.length) return asSent;
   const read = decodeDelimitedBytes(previous);
-  // A NUL outside UTF-16 marks a binary file, which has no conventions to keep.
+  // A NUL outside UTF-16 marks a binary file, which has no encoding to keep.
   if (!read.encoding.startsWith("utf-16") && previous.includes(0)) return asSent;
-  const body = read.text.includes("\n") ? withLineEnding(text, detectLineEnding(read.text)) : text;
-  const utf8 = (note?: string) => ({
-    bytes: Buffer.from(body, "utf8"),
-    storedDiffers: note ? [note] : []
-  });
+  if (sameContent(text, read.text)) return asSent;
+  const noted = (bytes: Buffer, note: string) => ({ bytes, storedDiffers: [note] });
 
   const decoded = decodeTextFile(previous);
-  if (decoded.ok) {
-    const { codec } = decoded;
-    const marked = BYTE_ORDER_MARKS[codec.encoding] !== undefined;
-    const encoded = encodeTextFile(marked ? stripBom(body) : body, codec);
-    if (encoded.ok) return { bytes: encoded.bytes, storedDiffers: [] };
-    return utf8(
+  let codec = decoded.ok ? decoded.codec : undefined;
+  if (!codec) {
+    if (damagedOffsetIn(previous, read.encoding) === undefined) {
+      return noted(
+        asSent.bytes,
+        `The file was read as ${read.encoding}, which this editor cannot write back, so it was written as UTF-8.`
+      );
+    }
+    // A damaged UTF-8 file was UTF-8 all along; only its mark is left to keep.
+    if (read.encoding !== "utf-8-bom") return asSent;
+    codec = { encoding: "utf-8-bom", eol: "\n" };
+  }
+  const marked = BYTE_ORDER_MARKS[codec.encoding] !== undefined;
+  const encoded = encodeTextFile(marked ? stripBom(text) : text, codec);
+  if (!encoded.ok) {
+    return noted(
+      asSent.bytes,
       `The file was ${codec.encoding} and cannot hold "${encoded.char}", so it was written as UTF-8.`
     );
   }
-  // A damaged UTF-8 file was UTF-8 all along: nothing about its encoding changes.
-  if (damagedOffsetIn(previous, read.encoding) !== undefined) {
-    if (read.encoding !== "utf-8-bom") return utf8();
-    const bytes = encodeEditable(stripBom(body), { encoding: "utf-8-bom", eol: "\n" });
-    return { bytes, storedDiffers: [] };
-  }
-  return utf8(
-    `The file was read as ${read.encoding}, which this editor cannot write back, so it was written as UTF-8.`
+  if (encoded.bytes.equals(asSent.bytes)) return asSent;
+  const stored = codec.encoding === "utf-8-bom" ? "UTF-8 with a byte-order mark" : codec.encoding;
+  return noted(
+    encoded.bytes,
+    `The file was stored as ${stored}, kept from the existing file. Writing the same text again stores it as plain UTF-8.`
   );
+}
+
+/** Equal apart from how it is stored: byte-order mark and line endings aside. */
+function sameContent(a: string, b: string): boolean {
+  const plain = (text: string) => withLineEnding(stripBom(text), "\n");
+  return plain(a) === plain(b);
 }
 
 let windows1252Reverse: Map<string, number> | undefined;
