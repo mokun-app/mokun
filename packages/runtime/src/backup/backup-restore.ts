@@ -52,12 +52,9 @@ import {
 } from "./backup-include.js";
 import { SQLITE_SIDECAR_SUFFIXES, foldStagedSidecars } from "./backup-databases.js";
 import { PROJECT_INDEX_BACKUP_PATH, mergeProjectIndex } from "./backup-project-index.js";
-import {
-  PENDING_GRANTS_FILE,
-  saveRestoredGrants,
-  type PendingFolderGrant
-} from "./restored-grant-store.js";
-import { listPendingFolderGrants, withholdRestoredGrants } from "./restored-grant-withhold.js";
+import { PENDING_GRANTS_FILE, type PendingFolderGrant } from "./restored-grant-store.js";
+import { screenStagedTree } from "./backup-screen.js";
+import { listPendingFolderGrants } from "./restored-grant-withhold.js";
 import {
   PROJECT_STATE_DIR,
   isDirectory,
@@ -90,6 +87,10 @@ export interface RestoreOutcome {
   skippedDecisions: string[];
   /** Folder grants outside a project's own folder that stay off until the user confirms them. */
   pendingFolderGrants: PendingFolderGrant[];
+  /** Records of the archive left out because they could not be read. */
+  unreadableChats: number;
+  unreadableProjects: number;
+  unreadableWorkplans: number;
 }
 
 /**
@@ -396,29 +397,6 @@ async function restoreMemoryDb(applier: Applier): Promise<"restored" | "kept-loc
   return outcome;
 }
 
-/**
- * Before anything of the staged tree is applied: take the outside folder grants
- * out of it and put the list of what waits for the user in place.
- */
-async function holdBackFolderGrants(
-  applier: Applier,
-  archived: string[],
-  localChatIds: ReadonlySet<string>
-): Promise<void> {
-  const { configDir, stageDir, mode } = applier;
-  const waiting = await withholdRestoredGrants({
-    configDir,
-    stageDir,
-    mode,
-    archived,
-    localChatIds
-  });
-  const dest = path.join(configDir, PENDING_GRANTS_FILE);
-  if (waiting.length === 0 && !(await exists(dest))) return;
-  saveRestoredGrants(stageDir, waiting);
-  await applier.place(PENDING_GRANTS_FILE, dest, configDir);
-}
-
 /** Merge only: the archive's projects join a local index. Replace places the file like any other. */
 async function mergeStagedProjectIndex(
   applier: Applier,
@@ -615,12 +593,12 @@ export async function applyRestore(input: ApplyRestoreInput): Promise<RestoreOut
       applier.journal.sessionsSnapshot = true;
       await applier.save("snapshot");
     }
-    await holdBackFolderGrants(applier, archived, localIds);
+    const screened = await screenStagedTree(applier, archived, localIds);
     let memoryDb: RestoreOutcome["memoryDb"] = "not-in-archive";
     if (archived.includes(MEMORY_DB_BACKUP_PATH)) memoryDb = await restoreMemoryDb(applier);
     const knownRoots = knownWorkspaceRoots(sessionsDir);
-    const index = await mergeStagedProjectIndex(applier, archived);
-    const sessions = await restoreSessions(applier, archived, localIds);
+    const index = await mergeStagedProjectIndex(applier, screened.archived);
+    const sessions = await restoreSessions(applier, screened.archived, localIds);
     const projectState = await restoreProjectState(applier, archived, input.manifest, knownRoots);
     applier.journal.state = "done";
     await applier.save("done");
@@ -635,7 +613,8 @@ export async function applyRestore(input: ApplyRestoreInput): Promise<RestoreOut
       skippedProjectRoots: projectState.skippedRoots,
       memoryDb,
       skippedDecisions: archived.filter(isDecisionRecordPath),
-      pendingFolderGrants: listPendingFolderGrants(configDir)
+      pendingFolderGrants: listPendingFolderGrants(configDir),
+      ...screened.unreadable
     };
   } catch (error) {
     if (!(error instanceof RestoreInterrupted))

@@ -11,6 +11,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import type { DatabaseSync } from "node:sqlite";
 
 import { openSessionDbFile, sessionDbPathFor } from "../agent/session-db.js";
 import { sessionWorkingFolder } from "../agent/session-grants.js";
@@ -23,7 +24,15 @@ import { isRecord } from "../utils/unknown-record.js";
 
 export const PENDING_GRANTS_FILE = "restore-pending-grants.json";
 
-const GRANT_KINDS = ["working-folder", "read-only", "memory-link", "allowed-path"] as const;
+const GRANT_KINDS = [
+  "working-folder",
+  "read-only",
+  "memory-link",
+  "allowed-path",
+  "document",
+  "worktree",
+  "permission-rule"
+] as const;
 const OWNER_TYPES = ["project", "design-folder", "chat", "app"] as const;
 
 export type RestoredGrantKind = (typeof GRANT_KINDS)[number];
@@ -34,12 +43,36 @@ export interface RestoredGrant {
   ownerType: RestoredGrantOwnerType;
   /** Project, design folder or chat id; empty for `app`. */
   ownerId: string;
-  /** The folder. A memory link may instead be the id of the project it reads. */
+  /**
+   * The folder (`document`: the file). A memory link may instead be the id of
+   * the project it reads, and a `permission-rule` is the rule's text.
+   */
   path: string;
   access: "read" | "write";
   label?: string;
   /** `allowed-path` only: the project the remembered folder is tied to. */
   project?: string;
+  /** `worktree` only: the branch the chat's checkout was bound to. */
+  branch?: string;
+}
+
+/** Why a confirmed grant was refused; clients word it themselves. */
+export type RestoredGrantRefusalCode =
+  /** The project or chat has another folder by now. */
+  | "folder_changed"
+  /** The folder or file is not on this computer. */
+  | "path_missing"
+  /** The same checks the settings apply refuse it. */
+  | "not_allowed"
+  /** The project or chat is gone. */
+  | "owner_gone"
+  /** This runtime cannot make that change. */
+  | "unavailable"
+  | "failed";
+
+export interface RestoredGrantRefusal {
+  code: RestoredGrantRefusalCode;
+  error: string;
 }
 
 /** A pending grant as a client shows it. */
@@ -59,7 +92,7 @@ export function restoredGrantId(grant: RestoredGrant): string {
 
 function parseGrant(raw: unknown): RestoredGrant | null {
   if (!isRecord(raw)) return null;
-  const { kind, ownerType, ownerId, path: folder, access, label, project } = raw;
+  const { kind, ownerType, ownerId, path: folder, access, label, project, branch } = raw;
   if (!GRANT_KINDS.includes(kind as RestoredGrantKind)) return null;
   if (!OWNER_TYPES.includes(ownerType as RestoredGrantOwnerType)) return null;
   if (typeof ownerId !== "string" || typeof folder !== "string" || !folder) return null;
@@ -70,7 +103,8 @@ function parseGrant(raw: unknown): RestoredGrant | null {
     path: folder,
     access: access === "write" ? "write" : "read",
     ...(typeof label === "string" ? { label } : {}),
-    ...(typeof project === "string" ? { project } : {})
+    ...(typeof project === "string" ? { project } : {}),
+    ...(typeof branch === "string" ? { branch } : {})
   };
 }
 
@@ -197,27 +231,51 @@ export function removePendingFolderGrants(configDir: string, ids?: ReadonlySet<s
   saveRestoredGrants(configDir, kept);
 }
 
+interface StoredChatRow {
+  record_json: string;
+  workspace_root: string | null;
+  repo_root: string | null;
+  worktree_path: string | null;
+}
+
+/** Change one stored chat; `update` says why not, or writes through `db`. */
+function withStoredChat(
+  configDir: string,
+  sessionId: string,
+  update: (db: DatabaseSync, row: StoredChatRow) => RestoredGrantRefusal | null
+): RestoredGrantRefusal | null {
+  const db = openSessionDbFile(sessionDbPathFor(path.join(configDir, "sessions")));
+  try {
+    const row = db
+      .prepare(
+        "SELECT record_json, workspace_root, repo_root, worktree_path FROM sessions WHERE id = ?"
+      )
+      .get(sessionId) as StoredChatRow | undefined;
+    if (!row) return { code: "owner_gone", error: "That chat no longer exists." };
+    return update(db, row);
+  } finally {
+    db.close();
+  }
+}
+
 /**
  * Give a stored chat its working folder again. The row moves on by one tick, so
  * a runtime holding the chat adopts the folder without the chat list moving.
- * Returns why the folder cannot be granted, else null.
  */
 export function grantStoredChatFolder(
   configDir: string,
   sessionId: string,
   folder: string
-): string | null {
+): RestoredGrantRefusal | null {
   const checked = validateWorkingFolderGrant(folder);
-  if (!checked.ok) return checked.error;
-  const db = openSessionDbFile(sessionDbPathFor(path.join(configDir, "sessions")));
-  try {
-    const row = db.prepare("SELECT record_json FROM sessions WHERE id = ?").get(sessionId) as
-      { record_json: string } | undefined;
-    if (!row) return "That chat no longer exists.";
+  if (!checked.ok) return { code: "not_allowed", error: checked.error };
+  return withStoredChat(configDir, sessionId, (db, row) => {
     const record = JSON.parse(row.record_json) as Record<string, unknown>;
     // A folder the user picked since the restore is theirs; it is not replaced.
     const current = sessionWorkingFolder(record);
-    if (current && current !== checked.path) return "That chat has another working folder now.";
+    if (current && current !== checked.path) {
+      return { code: "folder_changed", error: "That chat has another working folder now." };
+    }
     const next = {
       ...record,
       workingFolder: checked.path,
@@ -227,7 +285,24 @@ export function grantStoredChatFolder(
       "UPDATE sessions SET record_json = ?, rev = rev + 1, updated_at = updated_at + 1 WHERE id = ?"
     ).run(JSON.stringify(next), sessionId);
     return null;
-  } finally {
-    db.close();
-  }
+  });
+}
+
+/** Bind a stored chat to its checkout again. */
+export function grantStoredChatWorktree(
+  configDir: string,
+  sessionId: string,
+  worktreePath: string,
+  branch: string | undefined
+): RestoredGrantRefusal | null {
+  return withStoredChat(configDir, sessionId, (db, row) => {
+    if (row.worktree_path && path.resolve(row.worktree_path) !== path.resolve(worktreePath)) {
+      return { code: "folder_changed", error: "That chat has another worktree now." };
+    }
+    db.prepare(
+      `UPDATE sessions SET worktree_path = ?, branch_name = ?, repo_root = ?,
+         rev = rev + 1, updated_at = updated_at + 1 WHERE id = ?`
+    ).run(worktreePath, branch ?? null, row.repo_root ?? row.workspace_root, sessionId);
+    return null;
+  });
 }

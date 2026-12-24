@@ -226,7 +226,11 @@ describe("folders the user changes after a restore", () => {
 
     expect(calls).toEqual([]);
     expect(result.failed).toEqual([
-      { id: held!.id, error: "That project has another working folder now." }
+      {
+        id: held!.id,
+        code: "folder_changed",
+        error: "That project has another working folder now."
+      }
     ]);
     expect(result.grants.map((g) => g.id)).toContain(held!.id);
     expect(readIndex(configDir).projects[0]!.workingFolder?.path).toBe(picked);
@@ -319,8 +323,13 @@ describe("a damaged chat record", () => {
     const zip = await zipOf(source.configDir);
     const target = await withGrants();
 
-    await importMokunBackup({ configDir: target.configDir, archivePath: zip, mode: "replace" });
+    const result = await importMokunBackup({
+      configDir: target.configDir,
+      archivePath: zip,
+      mode: "replace"
+    });
 
     expect(chatFolder(target.configDir)).toBe(target.work);
+    expect(result.unreadableChats).toBe(1);
   });
 });

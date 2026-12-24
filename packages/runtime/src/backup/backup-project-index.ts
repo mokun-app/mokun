@@ -27,7 +27,7 @@ export interface ProjectIndexMerge {
   grants: boolean;
 }
 
-function readIndex(text: string): ProjectIndex | null {
+export function readProjectIndex(text: string): ProjectIndex | null {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
@@ -82,8 +82,8 @@ export function mergeProjectIndex(
   archivedText: string,
   configDir: string
 ): ProjectIndexMerge | null {
-  const local = readIndex(localText);
-  const archived = readIndex(archivedText);
+  const local = readProjectIndex(localText);
+  const archived = readProjectIndex(archivedText);
   if (!local || !archived) return null;
   const projects = missingFrom(local.projects, archived.projects)
     .filter(isChatProjectIdentity)

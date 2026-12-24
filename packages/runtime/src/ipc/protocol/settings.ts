@@ -7,7 +7,10 @@ import type { OsSandboxStatus } from "./wire-types.js";
 import type { SecretStoreStatus } from "../../utils/secret-store-status.js";
 import type { ChatgptPlanStatus } from "../../provider/chatgpt-plan/chatgpt-plan-session.js";
 import type { LocalServerInfo } from "../../provider/local-server-discovery.js";
-import type { PendingFolderGrant } from "../../backup/restored-grant-store.js";
+import type {
+  PendingFolderGrant,
+  RestoredGrantRefusalCode
+} from "../../backup/restored-grant-store.js";
 import type { IpcSwitchScope } from "../switch-wire.js";
 
 /** Why a backup call failed when the client can act on it: ask for a password, or say it is wrong. */
@@ -295,6 +298,10 @@ export interface IpcSettingsMethods {
       skippedDecisions?: string[];
       /** Folder grants that stay off until the user confirms them. */
       pendingFolderGrants?: PendingFolderGrant[];
+      /** Chats, projects and task plans of the archive left out because they could not be read. */
+      unreadableChats?: number;
+      unreadableProjects?: number;
+      unreadableWorkplans?: number;
       error?: string;
       errorCode?: BackupErrorCode;
     };
@@ -310,7 +317,8 @@ export interface IpcSettingsMethods {
     result: {
       success: boolean;
       confirmed?: string[];
-      failed?: Array<{ id: string; error: string }>;
+      /** `code` is the reason to word; `error` is its English text. */
+      failed?: Array<{ id: string; code: RestoredGrantRefusalCode; error: string }>;
       grants: PendingFolderGrant[];
       error?: string;
     };

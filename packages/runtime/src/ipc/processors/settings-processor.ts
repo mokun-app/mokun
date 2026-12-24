@@ -28,6 +28,7 @@ import {
 } from "./settings-guard-actions.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { IpcSwitchScope } from "../switch-wire.js";
+import { keepingRestoredGrants } from "./restored-grant-actions.js";
 import { hostKeyHandoff } from "../../provider/host-key-handoff.js";
 import { IPC_SETTINGS_METHODS, type IpcActionResult, type IpcMethod } from "../protocol.js";
 
@@ -190,8 +191,10 @@ const SETTINGS_ACTIONS: Record<string, SettingsAction> = {
   getProjectHooks: ({ deps }) => getProjectHooks(deps),
   updateProjectHooks: ({ deps }, params) => updateProjectHooks(deps, params),
   getPermissionRules: ({ deps }) => getPermissionRules(deps),
-  addPermissionRule: ({ deps }, params, method) => editPermissionRule(deps, method, params),
-  removePermissionRule: ({ deps }, params, method) => editPermissionRule(deps, method, params),
+  addPermissionRule: ({ deps }, params, method) =>
+    keepingRestoredGrants(deps, method, params, () => editPermissionRule(deps, method, params)),
+  removePermissionRule: ({ deps }, params, method) =>
+    keepingRestoredGrants(deps, method, params, () => editPermissionRule(deps, method, params)),
   trustImportedHooks: ({ deps }, params) => trustImportedHooks(deps, params),
   listSkillHookTrust: ({ deps }) => listSkillHookTrust(deps),
   revokeSkillHookTrust: ({ deps }, params) => revokeSkillHookTrust(deps, params),
