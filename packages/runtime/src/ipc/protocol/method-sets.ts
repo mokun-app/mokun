@@ -152,6 +152,9 @@ export const IPC_PROVIDER_METHODS = new Set<IpcMethod>([
 export const IPC_BACKUP_METHODS = new Set<IpcMethod>([
   "exportMokunBackup",
   "importMokunBackup",
+  "listRestoredFolderGrants",
+  "confirmRestoredFolderGrants",
+  "dropRestoredFolderGrants",
   "listSetupExportCandidates",
   "exportSetupBundle",
   "previewSetupBundle",

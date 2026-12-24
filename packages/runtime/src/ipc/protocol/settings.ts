@@ -7,6 +7,7 @@ import type { OsSandboxStatus } from "./wire-types.js";
 import type { SecretStoreStatus } from "../../utils/secret-store-status.js";
 import type { ChatgptPlanStatus } from "../../provider/chatgpt-plan/chatgpt-plan-session.js";
 import type { LocalServerInfo } from "../../provider/local-server-discovery.js";
+import type { PendingFolderGrant } from "../../backup/restored-grant-store.js";
 import type { IpcSwitchScope } from "../switch-wire.js";
 
 /** Why a backup call failed when the client can act on it: ask for a password, or say it is wrong. */
@@ -292,9 +293,32 @@ export interface IpcSettingsMethods {
       restoredConsentConfig?: string[];
       /** Trust / seal / accepted records in the archive; never applied, the asks reappear. */
       skippedDecisions?: string[];
+      /** Folder grants that stay off until the user confirms them. */
+      pendingFolderGrants?: PendingFolderGrant[];
       error?: string;
       errorCode?: BackupErrorCode;
     };
+  };
+  /** Folder grants a restore held back. Host only: a grant names a folder on this computer. */
+  listRestoredFolderGrants: {
+    params: undefined;
+    result: { success: boolean; grants: PendingFolderGrant[]; error?: string };
+  };
+  /** Grants the listed folders (all without `ids`); one that cannot be granted stays listed. */
+  confirmRestoredFolderGrants: {
+    params: { ids?: string[] };
+    result: {
+      success: boolean;
+      confirmed?: string[];
+      failed?: Array<{ id: string; error: string }>;
+      grants: PendingFolderGrant[];
+      error?: string;
+    };
+  };
+  /** Forgets the listed grants (all without `ids`); the folders themselves are untouched. */
+  dropRestoredFolderGrants: {
+    params: { ids?: string[] };
+    result: { success: boolean; grants: PendingFolderGrant[]; error?: string };
   };
   /** "Share my setup" bundle (`backup/setup-bundle-*.ts`). */
   listSetupExportCandidates: { params: undefined; result: unknown };

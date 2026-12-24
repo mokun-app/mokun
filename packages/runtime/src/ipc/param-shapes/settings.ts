@@ -78,6 +78,9 @@ export const SETTINGS_PARAM_SHAPES: ParamShapes<IpcSettingsMethods> = {
     "password?": "string"
   },
   importMokunBackup: { archivePath: "string", "mode?": "string", "password?": "string" },
+  listRestoredFolderGrants: null,
+  confirmRestoredFolderGrants: { "ids?": "array" },
+  dropRestoredFolderGrants: { "ids?": "array" },
   listSetupExportCandidates: null,
   exportSetupBundle: {
     "destinationPath?": "id",

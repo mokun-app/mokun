@@ -1,5 +1,7 @@
 import { BackupCryptoError } from "../../backup/backup-crypto.js";
 import { exportMokunBackup, importMokunBackup } from "../../backup/mokun-backup.js";
+import { listPendingFolderGrants } from "../../backup/restored-grant-store.js";
+import { confirmRestoredGrants, dropRestoredGrants } from "./restored-grant-actions.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { IPC_BACKUP_METHODS, type IpcActionResult, type IpcMethod } from "../protocol.js";
@@ -84,6 +86,11 @@ export async function handleBackupAction(
       }
     }
 
+    case "listRestoredFolderGrants":
+    case "confirmRestoredFolderGrants":
+    case "dropRestoredFolderGrants":
+      return { handled: true, result: handleRestoredGrants(deps, method, params) };
+
     case "listSetupExportCandidates":
     case "exportSetupBundle":
     case "previewSetupBundle":
@@ -92,6 +99,21 @@ export async function handleBackupAction(
   }
 
   return { handled: false };
+}
+
+/** The folder grants a restore held back: list, confirm or drop (all without `ids`). */
+function handleRestoredGrants(deps: IpcServerDeps, method: string, params: unknown): unknown {
+  if (!deps.configDir) return { success: false, grants: [], error: "Data folder not available" };
+  const ids = (params as { ids?: unknown } | null | undefined)?.ids;
+  try {
+    if (method === "confirmRestoredFolderGrants") {
+      return confirmRestoredGrants(deps, deps.configDir, ids);
+    }
+    if (method === "dropRestoredFolderGrants") return dropRestoredGrants(deps.configDir, ids);
+    return { success: true, grants: listPendingFolderGrants(deps.configDir) };
+  } catch (error) {
+    return { success: false, grants: [], error: unknownErrorMessage(error) };
+  }
 }
 
 /** Setup bundles: failures come back as `{ success: false, error }` like the backup cases. */
