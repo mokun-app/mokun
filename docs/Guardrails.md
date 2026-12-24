@@ -66,7 +66,7 @@ Every user message begins a **checkpoint run**: the first write to each file sna
 
 **`rewindTo` result:** `{ success, reason?, filesChanged?, runsUndone?, conversationRewound?, shellRan?, errors?, kept? }`. `errors` lists the files that could not be restored, each with its reason. `kept` lists the files left as they are because you changed them after the agent did; that is not a failure, and the chat names them in a notice of their own (`checkpoint_kept`).
 
-**Files something else changed since.** When a file holds content no run of this chat left there (another editor, another chat, a generator), restoring would lose it. Both actions then touch nothing and answer `{ success: false, reason, changedFiles }`; the app names the files and asks. `onChanged: "overwrite"` restores them anyway, `onChanged: "keep"` (only `rewindTo`) leaves them as they are and lists them under `kept`. Nothing is asked for a file that is gone or already holds what the restore would write.
+**Files something else changed since.** When a file holds content no run of this chat left there (another editor, another chat, a generator), restoring would lose it. Both actions then touch nothing and answer `{ success: false, reason, changedFiles }`; the app names the files and asks. `onChanged: "overwrite"` restores them anyway, `onChanged: "keep"` (only `rewindTo`) leaves them as they are and lists them under `kept`. A file you saved in Mokun's own editor stays on `rewindTo` without a question; `revertCheckpointFile` would write over it, so it asks. Nothing is asked for a file that is gone or already holds what the restore would write.
 
 **Properties:**
 

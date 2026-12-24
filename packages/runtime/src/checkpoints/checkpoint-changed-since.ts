@@ -75,27 +75,31 @@ function holdsForeignContent(record: PathRecord, cache: FingerprintCache): boole
   );
 }
 
-/** Of `changed`, what undoing `relPath` of one run touches; a user's own change refuses by itself. */
-export function changedUnder(
-  host: RewindHost,
-  runId: string,
-  relPath: string,
-  changed: readonly string[]
-): string[] {
+/**
+ * What undoing `relPath` of one run would overwrite. A rewind leaves the user's own later
+ * saves in place, this undo writes over them, so here they count as someone else's; the undo
+ * of a user's change refuses by itself.
+ */
+export function changedUnder(host: RewindHost, runId: string, relPath: string): string[] {
   const manifest = host.store.read(runId);
   if (!manifest || runAuthor(manifest) === "user") return [];
   const { keyOf } = host.restoreSpace(manifest);
   const touched = resolveSubjectClosure(manifest.files, [relPath], keyOf);
   const keys = new Set(touched.map((entry) => keyOf(entry.relPath)));
-  return changed.filter((entryPath) => keys.has(keyOf(entryPath)));
+  const agentRun = (run: CheckpointManifest) => runAuthor(run) === "mokun";
+  return changedSinceRuns(host, runId, agentRun).filter((entryPath) => keys.has(keyOf(entryPath)));
 }
 
-/** Entry paths in the range of `runId` whose content no run of this chat left there. */
-export function changedSinceRuns(host: RewindHost, runId: string): string[] {
+/** Entry paths in the range of `runId` whose content none of its `counted` runs left there. */
+export function changedSinceRuns(
+  host: RewindHost,
+  runId: string,
+  counted: (run: CheckpointManifest) => boolean = () => true
+): string[] {
   const records = new Map<string, PathRecord>();
   for (const id of runsDownTo(host, runId)) {
     const manifest = host.store.read(id);
-    if (!manifest) continue;
+    if (!manifest || !counted(manifest)) continue;
     try {
       collect(records, manifest, host.restoreSpace(manifest));
     } catch (error) {

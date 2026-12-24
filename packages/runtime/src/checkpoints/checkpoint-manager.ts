@@ -555,8 +555,9 @@ export class CheckpointManager {
   changedSince(runId: string, relPath?: string): string[] {
     this.flush();
     const host = this.rewindHost();
-    const changed = changedSinceRuns(host, runId);
-    return relPath === undefined ? changed : changedUnder(host, runId, relPath, changed);
+    return relPath === undefined
+      ? changedSinceRuns(host, runId)
+      : changedUnder(host, runId, relPath);
   }
 
   private rewindHost(): RewindHost {

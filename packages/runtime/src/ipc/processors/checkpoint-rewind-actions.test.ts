@@ -149,4 +149,25 @@ describe("undoing one file something else wrote since", () => {
     expect(revertCheckpointFile(deps, answered).success).toBe(true);
     expect(read("plan.txt")).toBe("original");
   });
+
+  it("asks before it discards the user's own save in Mokun", async () => {
+    const run = manager.beginRun("agent");
+    agentWrite("plan.txt", "by agent");
+    await writeWorkspaceFileAction(deps, { path: "plan.txt", content: "saved in Mokun" });
+
+    const undo = { runId: run, path: "plan.txt" };
+    expect(revertCheckpointFile(deps, undo).changedFiles).toEqual(["plan.txt"]);
+    expect(read("plan.txt")).toBe("saved in Mokun");
+    expect(revertCheckpointFile(deps, { ...undo, onChanged: "overwrite" }).success).toBe(true);
+    expect(read("plan.txt")).toBe("original");
+  });
+
+  it("does not ask over a later change of the agent", () => {
+    const run = manager.beginRun("first");
+    agentWrite("plan.txt", "by agent");
+    manager.beginRun("second");
+    agentWrite("plan.txt", "by agent again");
+
+    expect(revertCheckpointFile(deps, { runId: run, path: "plan.txt" }).success).toBe(true);
+  });
 });
