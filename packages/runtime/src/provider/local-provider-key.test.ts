@@ -2,8 +2,12 @@ import { createServer, type Server } from "node:http";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { createGateway, getProviderConnectionInfo } from "./provider-factory.js";
-import { providerFieldLayout } from "./provider-credential-fields.js";
-import { PROVIDER_REGISTRY, isKeyedCredentialProvider, isLocalProvider } from "./provider-types.js";
+import { providerFieldLayout } from "../models/provider-credential-fields.js";
+import {
+  PROVIDER_REGISTRY,
+  isKeyedCredentialProvider,
+  isLocalProvider
+} from "../models/provider-types.js";
 import { providerCredentialKey } from "../settings/settings-redaction.js";
 import { defaultSettings, type AppSettings } from "../settings/app-settings.js";
 

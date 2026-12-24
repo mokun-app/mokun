@@ -13,7 +13,7 @@ import type { ProviderSystemPlacement } from "../provider/openai-provider-types.
 import {
   servingCapabilityIdentityKey,
   type ServingCapabilityIdentity
-} from "../provider/request-context-identity.js";
+} from "./request-context-identity.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 
 /** Sticky learned placements — only escalate toward stricter contracts. */

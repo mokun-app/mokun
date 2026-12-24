@@ -4,7 +4,7 @@ import { makeTempDir } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
 import type { McpToolFacts } from "../mcp/mcp-tool-ownership.js";
-import type { ProviderGateway } from "../provider/provider-types.js";
+import type { ProviderGateway } from "../models/provider-types.js";
 import { runMcpToolSentencePass, toolsWantingSentences } from "./mcp-tool-sentence-pass.js";
 import { McpToolSentenceStore } from "./presentation/mcp-tool-sentence-store.js";
 import {

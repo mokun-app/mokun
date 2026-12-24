@@ -3,7 +3,7 @@ import type {
   ProviderMessage,
   OpenAICompatibleGateway
 } from "../../../provider/openai-compatible-gateway.js";
-import type { ProviderGateway } from "../../../provider/provider-types.js";
+import type { ProviderGateway } from "../../../models/provider-types.js";
 import type { ProviderContinuation } from "../../../provider/provider-continuation.js";
 import type { ImageAttachment, ImageBudgetPolicy } from "../../../image/types.js";
 import type { MemoryContextInjector } from "../../../memory/memory-context-injector.js";

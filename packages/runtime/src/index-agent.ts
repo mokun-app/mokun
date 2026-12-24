@@ -151,7 +151,7 @@ export {
   type ServingFingerprintEvidence,
   type ServingModelDescriptor
 } from "./models/serving-model-discovery.js";
-export { isSelfHostedProviderUrl } from "./provider/provider-url-utils.js";
+export { isSelfHostedProviderUrl } from "./models/provider-url-utils.js";
 export {
   capabilityIdentityFromDescriptor,
   getObservedServedModel,

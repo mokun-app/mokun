@@ -7,7 +7,13 @@
 
 import { tableToMarkdown } from "../table-render.js";
 import type { DocumentTable, DocumentUnit } from "../types.js";
-import { attr, childElements, firstChild, localName, type XmlElement } from "../xml-lite.js";
+import {
+  attr,
+  childElements,
+  firstChild,
+  localName,
+  type XmlElement
+} from "../../../utils/xml-lite.js";
 import { openZip, type ZipParts } from "../zip-read.js";
 import { buildGrid, parsePart } from "./ooxml.js";
 

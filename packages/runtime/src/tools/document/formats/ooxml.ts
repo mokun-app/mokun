@@ -11,7 +11,7 @@ import {
   localName,
   parseXml,
   type XmlElement
-} from "../xml-lite.js";
+} from "../../../utils/xml-lite.js";
 import { relsPathFor, resolvePartPath, type ZipParts } from "../zip-read.js";
 
 export interface Relationship {

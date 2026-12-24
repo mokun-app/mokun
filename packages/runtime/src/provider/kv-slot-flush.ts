@@ -20,7 +20,7 @@ import { homedir } from "node:os";
 import path from "node:path";
 
 import { delayMs } from "./abort-delay.js";
-import { isLoopbackProviderUrl, providerServerRoot } from "./provider-url-utils.js";
+import { isLoopbackProviderUrl, providerServerRoot } from "../models/provider-url-utils.js";
 import { failOpenBounds, withLearnedRequest } from "../utils/deadline.js";
 import { opClass } from "../utils/learned-deadline.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";

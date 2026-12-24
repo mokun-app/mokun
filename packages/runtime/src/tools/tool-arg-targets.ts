@@ -1,5 +1,5 @@
 import { BROWSER_PANE_ACTION_ALIASES } from "./browser-pane/browser-pane-call.js";
-import { coerceUrlArray } from "./definitions/handlers/tool-arg-utils.js";
+import { coerceUrlArray } from "../utils/tool-arg-utils.js";
 
 /**
  * Target keys — the root arguments a tool cannot run without, of which a call

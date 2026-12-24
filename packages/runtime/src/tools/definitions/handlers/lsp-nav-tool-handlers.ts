@@ -17,7 +17,7 @@ import { astGrepSearch, formatAstGrepMatches } from "../../ast-grep.js";
 import { resolveSymbolSites } from "../../../navigation/resolve-symbol-sites.js";
 import { buildScipIndex } from "../../../scip/scip-indexer.js";
 import { scipIndexStatus } from "../../../scip/scip-index.js";
-import { asStringArray, pickStringArg } from "./tool-arg-utils.js";
+import { asStringArray, pickStringArg } from "../../../utils/tool-arg-utils.js";
 import {
   PATTERN_SHAPE_CODE,
   classifyStructuralPattern,

@@ -13,8 +13,8 @@ import { opClass } from "../utils/learned-deadline.js";
 import { failOpenBounds, withLearnedRequest } from "../utils/deadline.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { asRecord } from "../utils/unknown-record.js";
-import { providerServerRoot } from "./provider-url-utils.js";
-import type { ProviderGateway } from "./provider-types.js";
+import { providerServerRoot } from "../models/provider-url-utils.js";
+import type { ProviderGateway } from "../models/provider-types.js";
 
 export type ServingLocality = "local" | "remote" | "unknown";
 

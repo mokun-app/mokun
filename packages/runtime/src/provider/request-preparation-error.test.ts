@@ -17,7 +17,7 @@ import {
   normalizeProviderError,
   providerErrorNoticePhrase
 } from "./provider-errors.js";
-import type { ProviderGateway } from "./provider-types.js";
+import type { ProviderGateway } from "../models/provider-types.js";
 
 const notCancelled = (): boolean => false;
 

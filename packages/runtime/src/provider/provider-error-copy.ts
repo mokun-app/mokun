@@ -24,7 +24,7 @@ import {
   RequestPreparationError
 } from "./openai-error-mapping.js";
 import { looksLikeJsonBlob } from "./provider-error-fields.js";
-import { ProviderNotSelectedError } from "./unselected-provider-gateway.js";
+import { ProviderNotSelectedError } from "../models/unselected-provider-gateway.js";
 
 export type ProviderFailureKind =
   | "model_unloaded"

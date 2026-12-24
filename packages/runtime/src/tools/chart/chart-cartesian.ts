@@ -3,7 +3,7 @@
  * lines, filled areas (plain and stacked) and scatter plots.
  */
 
-import { escapeXml } from "../document/xml-lite.js";
+import { escapeXml } from "../../utils/xml-lite.js";
 import { niceTicks } from "./chart-axis-scale.js";
 import { baselineInk, categoryAxis, valueAxis, valueLabel, valueScale } from "./chart-axes.js";
 import { MUTED, r1, textStyle, type ChartDrawOptions, type Frame } from "./chart-draw-kit.js";

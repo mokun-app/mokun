@@ -1,6 +1,6 @@
 import { formatDocumentRef } from "../../document/ref.js";
 import { runAnalysis } from "../../run-analysis/run-analysis.js";
-import { pickStringArg } from "./tool-arg-utils.js";
+import { pickStringArg } from "../../../utils/tool-arg-utils.js";
 import type { AnalysisKernelHost } from "../../run-analysis/run-analysis-kernel.js";
 import { readProgramArguments, resolveScriptArgument } from "./analysis-scripts.js";
 import { analysisSandboxOptions, approvedReadGrants } from "./analysis-sandbox.js";

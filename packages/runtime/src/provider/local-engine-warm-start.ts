@@ -17,7 +17,7 @@ import { isRecord } from "../utils/unknown-record.js";
 import { fetchGatewayJson, streamGatewaySse } from "./openai-gateway-http.js";
 import { llamaSlotFile } from "./kv-slot-flush.js";
 import type { StreamingTelemetryCallbacks } from "./openai-provider-types.js";
-import { providerServerRoot } from "./provider-url-utils.js";
+import { providerServerRoot } from "../models/provider-url-utils.js";
 
 /** A shorter beginning is read about as fast as it is loaded; llama.cpp's own prompt cache draws the line here.
  * @provenance external */

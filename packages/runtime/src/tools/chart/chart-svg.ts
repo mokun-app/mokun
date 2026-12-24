@@ -7,7 +7,7 @@
  */
 
 import { truncateWithin } from "../../utils/text-utils.js";
-import { escapeXml } from "../document/xml-lite.js";
+import { escapeXml } from "../../utils/xml-lite.js";
 import { barLike, lineChart, scatterChart } from "./chart-cartesian.js";
 import { pieChart } from "./chart-circular.js";
 import {

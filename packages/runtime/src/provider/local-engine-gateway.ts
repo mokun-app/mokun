@@ -24,7 +24,7 @@ import type {
   ProviderConfig,
   ProviderGateway,
   ProviderModel
-} from "./provider-types.js";
+} from "../models/provider-types.js";
 import type { StreamingTelemetryCallbacks } from "./openai-provider-types.js";
 import type { InstalledModel } from "../local-engine/model-store.js";
 import {

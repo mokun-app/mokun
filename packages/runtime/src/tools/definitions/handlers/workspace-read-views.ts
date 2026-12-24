@@ -11,7 +11,7 @@ import { validateSandbox } from "../../workspace-write/guards.js";
 import { readGuardedText } from "../../workspace-read/text-source.js";
 import { recordWorkspaceRead } from "../workspace-tools.js";
 
-import { asStringArray } from "./tool-arg-utils.js";
+import { asStringArray } from "../../../utils/tool-arg-utils.js";
 
 import { workspaceReduce, type WorkspaceReduceMode } from "../../workspace/workspace-reduce.js";
 

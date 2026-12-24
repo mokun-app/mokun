@@ -7,7 +7,7 @@
  * when Chromium is unavailable — callers degrade (data table / no PDF) and say so.
  */
 
-import { escapeXml } from "../document/xml-lite.js";
+import { escapeXml } from "../../utils/xml-lite.js";
 import { withArtifactPage, type ArtifactMount } from "./artifact-page.js";
 import {
   DECK_CAPTURE_CHROME_CSS,

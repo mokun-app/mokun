@@ -18,9 +18,9 @@
  * static family heuristics — for endpoints that expose neither a declaration
  * nor a template (hosted APIs, vLLM, Ollama).
  */
-import { providerServerRoot } from "../provider/provider-url-utils.js";
+import { providerServerRoot } from "./provider-url-utils.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { resolveEndpointDialect } from "../provider/request-context-identity.js";
+import { resolveEndpointDialect } from "./request-context-identity.js";
 import type { ModelListingSource } from "./model-listing-facts.js";
 import {
   describedByGateway,

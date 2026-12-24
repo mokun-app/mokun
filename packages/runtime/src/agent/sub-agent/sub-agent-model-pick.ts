@@ -7,7 +7,7 @@
 
 import type { MainModelPick } from "../../models/role-provider-policy.js";
 import type { ModelChoice } from "../../models/model-choices.js";
-import type { ProviderGateway } from "../../provider/provider-types.js";
+import type { ProviderGateway } from "../../models/provider-types.js";
 import { latinEquivalentLength } from "../../utils/text-segmentation.js";
 
 /** A model the chat could pick, as the picker lists it; `paused` ones are not offered. */

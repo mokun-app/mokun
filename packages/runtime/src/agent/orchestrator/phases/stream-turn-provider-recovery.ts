@@ -61,7 +61,7 @@ import {
 } from "./stream-turn-rejected-output.js";
 import type { withEstimatedCost } from "../../../models/usage-cost-estimate.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
-import type { ServingCapabilityIdentity } from "../../../provider/request-context-identity.js";
+import type { ServingCapabilityIdentity } from "../../../models/request-context-identity.js";
 
 /** Trace facts for one provider request (OTel provider span / usage metrics read them). */
 export interface ProviderTraceFacts {

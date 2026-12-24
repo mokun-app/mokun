@@ -5,7 +5,7 @@
  * A batch lists its steps, each described as it would be on its own.
  */
 
-import { coerceJsonObject } from "../../tools/definitions/handlers/tool-arg-utils.js";
+import { coerceJsonObject } from "../../utils/tool-arg-utils.js";
 import {
   BROWSER_BATCH_MAX_STEPS,
   resolveBatchStepCalls

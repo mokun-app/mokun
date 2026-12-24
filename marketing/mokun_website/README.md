@@ -214,7 +214,7 @@ Read from the code, not from the docs — when one changes, change the copy:
 | Sampling from model cards               | `packages/runtime/src/models/sampling-policy.ts`                   |
 | Bundled small models (names)            | `scripts/*-pin.json` (embedding, reranker, OCR, whisper, speech)   |
 | Apache 2.0                              | `LICENSE`, `package.json`                                          |
-| 28 provider types, ChatGPT plan sign-in | `packages/runtime/src/provider/provider-types.ts`                  |
+| 28 provider types, ChatGPT plan sign-in | `packages/runtime/src/models/provider-types.ts`                    |
 | Done gated on checks                    | `packages/runtime/src/agent/qa-gate.ts`, `agent/evidence/`         |
 | Sandbox, no network but package hosts   | `packages/runtime/src/tools/shell-sandbox/`                        |
 | Checkpoints and rewind                  | `packages/runtime/src/checkpoints/`                                |

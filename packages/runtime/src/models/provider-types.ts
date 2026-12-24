@@ -10,7 +10,7 @@ import type {
   ChatCompletionResponse,
   ChatCompletionChunk,
   StreamingTelemetryCallbacks
-} from "./openai-compatible-gateway.js";
+} from "../provider/openai-compatible-gateway.js";
 
 export type ProviderType =
   | "mokun"

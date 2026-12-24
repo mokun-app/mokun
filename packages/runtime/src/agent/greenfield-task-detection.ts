@@ -9,8 +9,8 @@ import {
   normalizeRelPath,
   REPO_CONTEXT_MAP_FILE_RE
 } from "../tools/workspace/workspace-scan-utils.js";
-import { isSelfHostedProviderUrl } from "../provider/provider-url-utils.js";
-import { isLocalProvider } from "../provider/provider-types.js";
+import { isSelfHostedProviderUrl } from "../models/provider-url-utils.js";
+import { isLocalProvider } from "../models/provider-types.js";
 import { isCustomProviderId } from "../settings/global-provider-settings.js";
 import type { ModelReliabilityTier } from "../models/model-runtime-profile.js";
 import {

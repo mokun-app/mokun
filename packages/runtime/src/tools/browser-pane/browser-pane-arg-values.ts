@@ -6,7 +6,7 @@
  * `problem` sentence for the model — never silently narrowed to a default.
  */
 
-import { coerceJsonArray, coerceJsonObject } from "../definitions/handlers/tool-arg-utils.js";
+import { coerceJsonArray, coerceJsonObject } from "../../utils/tool-arg-utils.js";
 import {
   BROWSER_PANE_CLICK_BUTTONS,
   BROWSER_PANE_COLOR_SCHEMES,

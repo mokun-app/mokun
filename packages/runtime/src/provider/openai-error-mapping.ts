@@ -10,7 +10,7 @@ import {
   noteSuppressedError,
   unknownErrorMessage
 } from "../utils/unknown-error.js";
-import { isLoopbackProviderUrl } from "./provider-url-utils.js";
+import { isLoopbackProviderUrl } from "../models/provider-url-utils.js";
 import type {
   ProviderHttpError,
   ProviderRequestDiagnostics,

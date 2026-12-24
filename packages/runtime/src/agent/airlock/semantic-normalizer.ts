@@ -4,7 +4,7 @@ import {
   coerceFileContentArg,
   REPLACE_NEW_TEXT_KEYS,
   REPLACE_OLD_TEXT_KEYS
-} from "../../tools/definitions/handlers/tool-arg-utils.js";
+} from "../../utils/tool-arg-utils.js";
 
 export interface SemanticNormalizationResult {
   value: Record<string, unknown>;

@@ -1,4 +1,4 @@
-import { collectText, findAllDeep, parseXml } from "../tools/document/xml-lite.js";
+import { collectText, findAllDeep, parseXml } from "../utils/xml-lite.js";
 import { resolvePartPath } from "../tools/document/zip-read.js";
 import type { OoxmlPackage } from "../tools/office-edit/ooxml-package.js";
 import { rels } from "../tools/office-edit/pptx-template-master.js";

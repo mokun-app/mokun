@@ -4,7 +4,7 @@ import {
   type DiscoveredContextWindow
 } from "./context-window-discovery.js";
 import type { FetchLike, ProbeHeaders } from "./serving-metadata-probe.js";
-import { providerServerRoot } from "../provider/provider-url-utils.js";
+import { providerServerRoot } from "./provider-url-utils.js";
 import type { ModelListingSource } from "./model-listing-facts.js";
 import { noteSuppressedError, toError } from "../utils/unknown-error.js";
 

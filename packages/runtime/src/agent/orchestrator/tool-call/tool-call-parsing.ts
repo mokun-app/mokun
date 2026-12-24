@@ -3,7 +3,7 @@ import type {
   ProviderToolCall
 } from "../../../provider/openai-compatible-gateway.js";
 import { messageContentText } from "../../../provider/openai-provider-types.js";
-import { asStringArray } from "../../../tools/definitions/handlers/tool-arg-utils.js";
+import { asStringArray } from "../../../utils/tool-arg-utils.js";
 import { WORKSPACE_READ_MAX_PATHS } from "../../../tools/workspace-read/result-cap.js";
 import { parseNormalizedToolArguments } from "../../../tools/tool-arg-normalize.js";
 import { extractWritePathsFromArgs } from "../../../tools/tool-effects.js";

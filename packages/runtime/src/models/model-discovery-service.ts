@@ -1,10 +1,7 @@
 import type { ProviderModel } from "../provider/openai-compatible-gateway.js";
-import {
-  isLocalServingProviderUrl,
-  isSelfHostedProviderUrl
-} from "../provider/provider-url-utils.js";
-import type { ProviderGateway } from "../provider/provider-types.js";
-import { ProviderNotSelectedError } from "../provider/unselected-provider-gateway.js";
+import { isLocalServingProviderUrl, isSelfHostedProviderUrl } from "./provider-url-utils.js";
+import type { ProviderGateway } from "./provider-types.js";
+import { ProviderNotSelectedError } from "./unselected-provider-gateway.js";
 import { truncate } from "../utils/text-utils.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import {

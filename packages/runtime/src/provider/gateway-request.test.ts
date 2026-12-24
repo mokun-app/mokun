@@ -14,7 +14,7 @@ import {
 import { GeminiGateway } from "./gemini-gateway.js";
 import { OpenAICompatibleGateway } from "./openai-compatible-gateway.js";
 import type { ChatCompletionRequest, ProviderConfig } from "./openai-provider-types.js";
-import type { ProviderGateway } from "./provider-types.js";
+import type { ProviderGateway } from "../models/provider-types.js";
 
 let server: Server | null = null;
 let requests = 0;

@@ -13,7 +13,7 @@
 import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { isLoopbackProviderUrl } from "../provider/provider-url-utils.js";
+import { isLoopbackProviderUrl } from "../models/provider-url-utils.js";
 
 export type EmbeddingDtype = "q4" | "q8";
 export type EmbeddingDevice = "webgpu" | "cpu";

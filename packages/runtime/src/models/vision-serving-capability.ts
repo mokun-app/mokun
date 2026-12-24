@@ -17,7 +17,7 @@ import {
   resolveEndpointDialect,
   servingCapabilityIdentityKey,
   type ServingCapabilityIdentity
-} from "../provider/request-context-identity.js";
+} from "./request-context-identity.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 
 /** Serving stack rejected image input for this endpoint/model pair, until served evidence says otherwise. */

@@ -7,7 +7,7 @@
  * editor overlays and never appear in the saved file.
  */
 
-import { escapeXml } from "../tools/document/xml-lite.js";
+import { escapeXml } from "../utils/xml-lite.js";
 import { frameChrome, WHITEBOARD_FONT_STACK } from "./whiteboard-design.js";
 import { connectorLabelPoint, connectorLayout } from "./whiteboard-connector-route.js";
 import { boardBounds } from "./whiteboard-bounds.js";

@@ -1,6 +1,6 @@
 import type { ModelRole } from "../../models/types.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
-import type { ProviderGateway } from "../../provider/provider-types.js";
+import type { ProviderGateway } from "../../models/provider-types.js";
 import type { OpenAICompatibleGateway } from "../../provider/openai-compatible-gateway.js";
 import {
   resolveModelRuntimeProfile,

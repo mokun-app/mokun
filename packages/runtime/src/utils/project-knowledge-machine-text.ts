@@ -11,7 +11,7 @@
  * or a very long line of dense code punctuation.
  */
 
-import { StepPacer, type CooperativeSteps } from "../utils/cooperative-slice.js";
+import { StepPacer, type CooperativeSteps } from "./cooperative-slice.js";
 
 export type MachineTextKind = "encoded" | "minified" | "numeric";
 

@@ -25,9 +25,9 @@ import {
   resolveEndpointDialect,
   servingCapabilityIdentityKey,
   type ServingCapabilityIdentity
-} from "./request-context-identity.js";
-import { isLocalServingProviderUrl } from "./provider-url-utils.js";
-import { isKeyedCredentialProvider, isLocalProvider } from "./provider-types.js";
+} from "../models/request-context-identity.js";
+import { isLocalServingProviderUrl } from "../models/provider-url-utils.js";
+import { isKeyedCredentialProvider, isLocalProvider } from "../models/provider-types.js";
 import { isOpenWeightFamilyCertified } from "../models/open-model-family-policy.js";
 import { readVersionedStoreOutcomeSync, writeVersionedStoreSync } from "../utils/storage-kit.js";
 import { isRecord } from "../utils/unknown-record.js";

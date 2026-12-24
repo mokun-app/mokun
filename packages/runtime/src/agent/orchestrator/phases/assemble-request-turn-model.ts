@@ -19,7 +19,7 @@ import type { ModelRole } from "../../../models/types.js";
 import {
   requestContextIdentityKey,
   resolveEndpointDialect
-} from "../../../provider/request-context-identity.js";
+} from "../../../models/request-context-identity.js";
 import { resolveEffectivePromptBudget } from "../provider-payload-policy.js";
 import {
   commitStructuredToolModeCatalog,

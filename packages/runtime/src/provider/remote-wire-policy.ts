@@ -7,7 +7,7 @@
  * `openai-chat-wire.ts` and run on top of this policy.
  */
 
-import { isLocalServingProviderUrl } from "./provider-url-utils.js";
+import { isLocalServingProviderUrl } from "../models/provider-url-utils.js";
 import { modelRequiresMaxCompletionTokens } from "./openai-chat-wire.js";
 import { isOpenAiGptReasoningGeneration, modelWireFamilyId } from "../models/model-identity.js";
 import {

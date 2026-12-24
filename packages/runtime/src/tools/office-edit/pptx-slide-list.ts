@@ -8,7 +8,7 @@
  * relationship type, never by part name.
  */
 
-import { decodeXmlEntities, parseXml, slideListEntries } from "../document/xml-lite.js";
+import { decodeXmlEntities, parseXml, slideListEntries } from "../../utils/xml-lite.js";
 import { OoxmlPackage } from "./ooxml-package.js";
 import {
   contentTypeOf,

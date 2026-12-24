@@ -8,7 +8,7 @@ import {
   resetServingModelDescriptors
 } from "./serving-model-registry.js";
 import type { ProviderModel } from "../provider/openai-provider-types.js";
-import type { ProviderGateway } from "../provider/provider-types.js";
+import type { ProviderGateway } from "./provider-types.js";
 
 const LMSTUDIO_URL = "http://127.0.0.1:41234/v1";
 const OLLAMA_URL = "http://127.0.0.1:41235/v1";

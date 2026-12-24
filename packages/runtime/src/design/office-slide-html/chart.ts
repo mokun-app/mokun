@@ -1,5 +1,5 @@
 import { resolvePartPath } from "../../tools/document/zip-read.js";
-import { parseXml } from "../../tools/document/xml-lite.js";
+import { parseXml } from "../../utils/xml-lite.js";
 import { rels } from "../../tools/office-edit/pptx-template-master.js";
 import { parseDesignChartDeclaration } from "../design-chart-declaration.js";
 import { schemeHex } from "../design-system-office-color.js";

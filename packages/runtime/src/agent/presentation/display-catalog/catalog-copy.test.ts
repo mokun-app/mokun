@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MCP_CONNECTOR_CATALOG } from "../../../mcp/connector-catalog.js";
-import { PROVIDER_REGISTRY } from "../../../provider/provider-types.js";
+import { PROVIDER_REGISTRY } from "../../../models/provider-types.js";
 import { CATALOG_COPY } from "./catalog-copy.js";
 
 describe("catalog copy", () => {

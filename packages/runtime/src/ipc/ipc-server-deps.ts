@@ -21,7 +21,7 @@ import type { ModelSelectionStore } from "../models/model-selection-store.js";
 import type { ReasoningCapability } from "../models/lmstudio-reasoning-capabilities.js";
 import type { PermissionPolicyEngine } from "../permissions/policy-engine.js";
 import type { OpenAICompatibleGateway } from "../provider/openai-compatible-gateway.js";
-import type { ProviderGateway, ProviderModel } from "../provider/provider-types.js";
+import type { ProviderGateway, ProviderModel } from "../models/provider-types.js";
 import type { CatalogSnapshotSources } from "./catalog-snapshot-fields.js";
 import type { IpcSessionDeps } from "./ipc-deps-sessions.js";
 import type { IpcProjectDeps } from "./ipc-deps-projects.js";

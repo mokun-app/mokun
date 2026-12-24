@@ -13,7 +13,7 @@ import {
 } from "./openai-error-mapping.js";
 import type { ChatCompletionRequest, ProviderToolDefinition } from "./openai-provider-types.js";
 import { normalizeProviderError } from "./provider-errors.js";
-import type { ProviderGateway } from "./provider-types.js";
+import type { ProviderGateway } from "../models/provider-types.js";
 
 /** A tool whose schema cannot be read: the local request-building step throws, nothing is sent. */
 function brokenToolRequest(

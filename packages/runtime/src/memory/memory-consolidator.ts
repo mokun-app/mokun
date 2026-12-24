@@ -25,7 +25,7 @@
 
 import { StreamAccumulator } from "../agent/stream-accumulator.js";
 import { unitDot, unitVector } from "../embeddings/contrastive-match.js";
-import type { ProviderGateway } from "../provider/provider-types.js";
+import type { ProviderGateway } from "../models/provider-types.js";
 import { failOpenBounds } from "../utils/deadline.js";
 import { opClass, recordDuration, resolveDeadline } from "../utils/learned-deadline.js";
 import { CooperativeSlice } from "../utils/cooperative-slice.js";

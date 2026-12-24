@@ -13,7 +13,7 @@
 import path from "node:path";
 
 import { resolvePartPath as resolve } from "../document/zip-read.js";
-import { parseXml, slideListEntries } from "../document/xml-lite.js";
+import { parseXml, slideListEntries } from "../../utils/xml-lite.js";
 import { OoxmlPackage, unescapeXml } from "./ooxml-package.js";
 import { contentTypeOf, removeOverride, rels, type Rel } from "./pptx-package-graph.js";
 import { withLayoutPlaceholders } from "./pptx-slide-placeholders.js";

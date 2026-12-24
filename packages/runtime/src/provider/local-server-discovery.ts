@@ -27,7 +27,7 @@ import {
 } from "../settings/global-provider-settings.js";
 import { KNOWN_LOCAL_SERVERS, type KnownLocalServer } from "./known-local-servers.js";
 import { getProviderConnectionInfo } from "./provider-factory.js";
-import { isLoopbackProviderUrl, providerServerRoot } from "./provider-url-utils.js";
+import { isLoopbackProviderUrl, providerServerRoot } from "../models/provider-url-utils.js";
 import { trimTrailing } from "../utils/char-trim.js";
 
 export type LocalServerStatus = "running" | "running-no-models" | "not-running";

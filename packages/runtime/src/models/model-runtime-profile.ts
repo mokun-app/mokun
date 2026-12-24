@@ -12,7 +12,7 @@ import {
   recommendedPromptTokensForWindow
 } from "./model-profile-evidence.js";
 import type { ProviderSystemPlacement } from "../provider/openai-provider-types.js";
-import type { ServingCapabilityIdentity } from "../provider/request-context-identity.js";
+import type { ServingCapabilityIdentity } from "./request-context-identity.js";
 import type { ServingClass } from "../agent/task-harness/task-harness-types.js";
 import { getServingModelDescriptor, servingModelIdentityHints } from "./serving-model-registry.js";
 

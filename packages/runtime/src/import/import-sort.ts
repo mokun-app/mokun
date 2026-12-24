@@ -12,7 +12,7 @@ import {
   parseImportSortLines,
   type ImportSortReply
 } from "../memory/extraction-recipe.js";
-import type { ProviderGateway } from "../provider/provider-types.js";
+import type { ProviderGateway } from "../models/provider-types.js";
 import { failOpenBounds } from "../utils/deadline.js";
 import { opClass, recordDuration, resolveDeadline } from "../utils/learned-deadline.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

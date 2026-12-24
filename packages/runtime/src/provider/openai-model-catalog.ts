@@ -1,9 +1,9 @@
 import { unknownErrorMessage } from "../utils/unknown-error.js";
-import { isLoopbackProviderUrl } from "./provider-url-utils.js";
+import { isLoopbackProviderUrl } from "../models/provider-url-utils.js";
 import { fetchGatewayJsonReply } from "./openai-gateway-http.js";
 import { modelsFromListing, type GatewayRuntimeConfig } from "./openai-gateway-wire.js";
 import type { ProviderHttpError, ProviderModel } from "./openai-provider-types.js";
-import type { KnownModelCatalog, ModelCatalogSeed } from "./provider-types.js";
+import type { KnownModelCatalog, ModelCatalogSeed } from "../models/provider-types.js";
 
 interface ModelCache {
   models: ProviderModel[];

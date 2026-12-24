@@ -7,7 +7,7 @@
  * text. Browser-safe (bundled into the editor core).
  */
 
-import { coerceJsonArray, coerceJsonObject } from "../tools/definitions/handlers/tool-arg-utils.js";
+import { coerceJsonArray, coerceJsonObject } from "../utils/tool-arg-utils.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { namedElementKind } from "./whiteboard-shorthand.js";
 

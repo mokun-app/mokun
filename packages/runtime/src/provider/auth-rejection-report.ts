@@ -7,7 +7,7 @@
 
 import { isAuthRejection } from "../models/provider-catalog-status.js";
 import { getProviderDiagnostics } from "./openai-error-mapping.js";
-import type { ProviderGateway } from "./provider-types.js";
+import type { ProviderGateway } from "../models/provider-types.js";
 
 type AuthRejectionListener = (provider: string) => void;
 

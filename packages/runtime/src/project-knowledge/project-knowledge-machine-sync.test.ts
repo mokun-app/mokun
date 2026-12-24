@@ -16,7 +16,7 @@ import {
   machineFixtures,
   markdownWithImage,
   prose
-} from "./project-knowledge-machine-text-fixtures.js";
+} from "../utils/project-knowledge-machine-text-fixtures.js";
 
 const opened: ProjectKnowledgeIndex[] = [];
 afterEach(async () => {

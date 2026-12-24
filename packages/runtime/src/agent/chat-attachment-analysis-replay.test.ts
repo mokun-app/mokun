@@ -15,8 +15,8 @@ import type {
   ChatCompletionChunk,
   ChatCompletionRequest,
   ChatCompletionResponse
-} from "../provider/provider-types.js";
-import type { ProviderGateway } from "../provider/provider-types.js";
+} from "../models/provider-types.js";
+import type { ProviderGateway } from "../models/provider-types.js";
 import { ModelSelectionStore } from "../models/model-selection-store.js";
 import { toolSchemaFingerprint } from "./orchestrator/tool-surface.js";
 import { makeTempDirSync } from "@mokun/core/test-support";

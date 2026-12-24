@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { onProviderAuthRejected, reportingAuthRejections } from "./auth-rejection-report.js";
 import { makeProviderHttpError } from "./openai-error-mapping.js";
-import type { ProviderGateway } from "./provider-types.js";
+import type { ProviderGateway } from "../models/provider-types.js";
 
 const REQUEST = { model: "demo-model", messages: [{ role: "user", content: "Hello" }] };
 

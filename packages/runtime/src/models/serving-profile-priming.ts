@@ -1,5 +1,5 @@
-import type { ServingCapabilityIdentity } from "../provider/request-context-identity.js";
-import { isSelfHostedProviderUrl } from "../provider/provider-url-utils.js";
+import type { ServingCapabilityIdentity } from "./request-context-identity.js";
+import { isSelfHostedProviderUrl } from "./provider-url-utils.js";
 import { primeHuggingFaceModel } from "./huggingface-model-identity.js";
 import { modelsDevNeedsPriming, primeModelsDevModel } from "./models-dev-catalog.js";
 import { listedModel, refreshModelList } from "./models-dev-model-list.js";

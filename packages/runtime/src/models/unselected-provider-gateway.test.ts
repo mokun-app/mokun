@@ -1,9 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { defaultSettings } from "../settings/app-settings.js";
-import { normalizeProviderError, providerUnselectedNoticePhrase } from "./provider-errors.js";
-import { createGateway, getProviderConnectionInfo } from "./provider-factory.js";
-import { RoleGatewayRegistry } from "./role-gateway-registry.js";
+import {
+  normalizeProviderError,
+  providerUnselectedNoticePhrase
+} from "../provider/provider-errors.js";
+import { createGateway, getProviderConnectionInfo } from "../provider/provider-factory.js";
+import { RoleGatewayRegistry } from "../provider/role-gateway-registry.js";
 import {
   ProviderNotSelectedError,
   UnselectedProviderGateway

@@ -20,7 +20,7 @@
  */
 
 import type { BrowserPaneToolAction } from "../definitions/browser-pane-tools.js";
-import { coerceJsonObject } from "../definitions/handlers/tool-arg-utils.js";
+import { coerceJsonObject } from "../../utils/tool-arg-utils.js";
 import { resolveBrowserPaneCall, type BrowserPaneCall } from "./browser-pane-call.js";
 
 /** Actions a batch refuses (see the module comment). */

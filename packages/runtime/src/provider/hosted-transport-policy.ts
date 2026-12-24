@@ -14,7 +14,7 @@ import {
 } from "./openai-error-mapping.js";
 import { isModelOutputRejection, isQuotaExhaustedError } from "./provider-errors.js";
 import type { ProviderConfig } from "./openai-provider-types.js";
-import { isLoopbackProviderUrl } from "./provider-url-utils.js";
+import { isLoopbackProviderUrl } from "../models/provider-url-utils.js";
 import { truncate } from "../utils/text-utils.js";
 
 export interface HostedTransportPolicy {

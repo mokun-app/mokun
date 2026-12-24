@@ -4,7 +4,7 @@ import type { ProviderModel } from "../provider/openai-compatible-gateway.js";
 import {
   servingCapabilityIdentityKey,
   type ServingCapabilityIdentity
-} from "../provider/request-context-identity.js";
+} from "./request-context-identity.js";
 import type { FeatureGateResult, ModelCapability } from "./types.js";
 import { recommendedPromptTokensForWindow } from "./model-profile-evidence.js";
 import { resolveModelRuntimeProfile } from "./model-runtime-profile.js";

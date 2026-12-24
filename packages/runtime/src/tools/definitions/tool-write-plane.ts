@@ -49,7 +49,7 @@ import {
   toolCallMutatesOutsideCheckpoint,
   type ToolEffectSpec
 } from "../tool-effects.js";
-import { coerceFileContentArg } from "./handlers/tool-arg-utils.js";
+import { coerceFileContentArg } from "../../utils/tool-arg-utils.js";
 import { notifyWorkspaceAgentEdit } from "./workspace-tools.js";
 import {
   composeWriteResult,

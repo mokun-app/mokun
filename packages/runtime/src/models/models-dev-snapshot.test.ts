@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { PROVIDER_REGISTRY } from "../provider/provider-types.js";
+import { PROVIDER_REGISTRY } from "./provider-types.js";
 import {
   MODELS_DEV_UNLISTED_PROVIDERS,
   getModelsDevModel,

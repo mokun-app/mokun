@@ -32,7 +32,7 @@ import {
   resolveOpenAiChatWireKind
 } from "../models/model-identity.js";
 import { isModelNotFoundError } from "./provider-errors.js";
-import { isLocalProvider } from "./provider-types.js";
+import { isLocalProvider } from "../models/provider-types.js";
 import {
   isDeepSeekEndpoint,
   isGeminiEndpoint,

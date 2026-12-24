@@ -8,7 +8,7 @@
  * `submit`, `depth`…) resolves to the same call.
  */
 
-import { coerceJsonObject, coerceOptionalBoolean } from "../definitions/handlers/tool-arg-utils.js";
+import { coerceJsonObject, coerceOptionalBoolean } from "../../utils/tool-arg-utils.js";
 import {
   BROWSER_PANE_ACTIONS,
   type BrowserPaneToolAction

@@ -18,7 +18,7 @@ import {
   recordLearnedWireRename,
   resetWireSupportEvidence
 } from "./wire-support-evidence.js";
-import { servingCapabilityIdentityKey } from "./request-context-identity.js";
+import { servingCapabilityIdentityKey } from "../models/request-context-identity.js";
 
 const IDENTITY = { provider: "openrouter", endpointUrl: "https://openrouter.ai/api/v1" };
 

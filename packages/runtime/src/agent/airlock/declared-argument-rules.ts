@@ -1,4 +1,4 @@
-import { asStringArray } from "../../tools/definitions/handlers/tool-arg-utils.js";
+import { asStringArray } from "../../utils/tool-arg-utils.js";
 import {
   TOOL_OPEN_FILTER_KEYS,
   TOOL_PLURAL_TWINS,

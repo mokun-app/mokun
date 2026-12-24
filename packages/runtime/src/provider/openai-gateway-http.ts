@@ -1,5 +1,5 @@
 import { Agent } from "undici";
-import { isLoopbackProviderUrl } from "./provider-url-utils.js";
+import { isLoopbackProviderUrl } from "../models/provider-url-utils.js";
 import {
   createSseParseState,
   finishSseStream,

@@ -294,13 +294,9 @@
     "lsp <-> tools",
     "mcp <-> skills",
     "mcp <-> tools",
-    "models <-> provider",
     "models <-> settings",
     "permissions <-> skills",
     "permissions <-> tools",
-    "project-knowledge <-> tools",
-    "provider <-> settings",
-    "skills <-> tools",
-    "tools <-> whiteboard"
+    "skills <-> tools"
   ]
 }

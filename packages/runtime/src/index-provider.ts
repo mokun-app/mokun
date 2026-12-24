@@ -1,7 +1,7 @@
 export { hubAccount } from "./local-engine/hub-account-registry.js";
 export { LocalLibrary, type LocalLibraryDeps } from "./local-engine/local-library.js";
 export { withOfferedModel, withoutOfferedModel } from "./local-engine/offered-models.js";
-export { UnselectedProviderGateway } from "./provider/unselected-provider-gateway.js";
+export { UnselectedProviderGateway } from "./models/unselected-provider-gateway.js";
 export {
   OpenAICompatibleGateway,
   CircuitOpenError,
@@ -33,13 +33,13 @@ export {
   providerFieldLayout,
   type ProviderCredentialField,
   type ProviderFieldLayout
-} from "./provider/provider-credential-fields.js";
+} from "./models/provider-credential-fields.js";
 export {
   PROVIDER_REGISTRY,
   type ProviderGateway,
   type ProviderMeta,
   type ProviderType
-} from "./provider/provider-types.js";
+} from "./models/provider-types.js";
 export {
   configuredModelEndpointUrls,
   createGateway,
@@ -60,7 +60,7 @@ export {
   requestContextIdentityKey,
   resolveEndpointDialect,
   type RequestContextIdentity
-} from "./provider/request-context-identity.js";
+} from "./models/request-context-identity.js";
 export { AnthropicGateway } from "./provider/anthropic-gateway.js";
 export { GeminiGateway } from "./provider/gemini-gateway.js";
 export {

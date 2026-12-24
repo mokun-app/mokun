@@ -4,7 +4,7 @@
  */
 
 import { truncateWithin } from "../../utils/text-utils.js";
-import { escapeXml } from "../document/xml-lite.js";
+import { escapeXml } from "../../utils/xml-lite.js";
 import { dataExtent, isStacked, niceTicks, officeAxis, stackExtent } from "./chart-axis-scale.js";
 import {
   AXIS,

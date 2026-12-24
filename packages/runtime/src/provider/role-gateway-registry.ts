@@ -12,7 +12,7 @@ import {
   type MainModelPick
 } from "../models/role-provider-policy.js";
 import { createGateway } from "./provider-factory.js";
-import type { ProviderGateway } from "./provider-types.js";
+import type { ProviderGateway } from "../models/provider-types.js";
 
 export class RoleGatewayRegistry {
   private readonly cache = new Map<string, ProviderGateway>();

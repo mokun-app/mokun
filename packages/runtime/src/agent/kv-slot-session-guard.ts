@@ -34,7 +34,7 @@ import {
   type KvSlotTransitionOutcome
 } from "../provider/kv-slot-flush.js";
 import { localEngine } from "../local-engine/local-engine.js";
-import { providerServerRoot } from "../provider/provider-url-utils.js";
+import { providerServerRoot } from "../models/provider-url-utils.js";
 import {
   closeEndpointSubmit,
   endpointBusyInOtherProcess,

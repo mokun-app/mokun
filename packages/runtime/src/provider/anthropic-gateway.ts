@@ -14,7 +14,7 @@ import type {
   StreamingTelemetryCallbacks
 } from "./openai-compatible-gateway.js";
 import type { ProviderHttpError, ProviderSystemPlacement } from "./openai-provider-types.js";
-import type { KnownModelCatalog, ProviderGateway } from "./provider-types.js";
+import type { KnownModelCatalog, ProviderGateway } from "../models/provider-types.js";
 import { ProviderNetworkError } from "./openai-compatible-gateway.js";
 import { anthropicHttpError } from "./anthropic-transport.js";
 import { AnthropicStreamParser } from "./anthropic-stream-parser.js";

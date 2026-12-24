@@ -1,7 +1,4 @@
-import {
-  REPLACE_NEW_TEXT_KEYS,
-  REPLACE_OLD_TEXT_KEYS
-} from "../../tools/definitions/handlers/tool-arg-utils.js";
+import { REPLACE_NEW_TEXT_KEYS, REPLACE_OLD_TEXT_KEYS } from "../../utils/tool-arg-utils.js";
 
 /**
  * What each normalization note means for the model. Every note the airlock can

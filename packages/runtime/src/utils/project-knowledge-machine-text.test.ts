@@ -6,7 +6,7 @@
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
-import { runSteps } from "../utils/cooperative-slice.js";
+import { runSteps } from "./cooperative-slice.js";
 import {
   MACHINE_TEXT_LIMITS,
   MACHINE_TEXT_MARKER,

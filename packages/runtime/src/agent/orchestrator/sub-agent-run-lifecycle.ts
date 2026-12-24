@@ -5,7 +5,7 @@
 
 import type { AgentEventEmitter } from "../events.js";
 import type { OpenAICompatibleGateway } from "../../provider/openai-compatible-gateway.js";
-import type { ProviderGateway } from "../../provider/provider-types.js";
+import type { ProviderGateway } from "../../models/provider-types.js";
 import type { SubAgentSession } from "../sub-agent/sub-agent-executor.js";
 import type { SubAgentModelPick } from "../sub-agent/sub-agent-model-pick.js";
 import type {

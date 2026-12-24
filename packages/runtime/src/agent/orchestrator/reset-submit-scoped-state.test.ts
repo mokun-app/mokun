@@ -57,7 +57,7 @@ describe("shared submit lifecycle reset", () => {
   it("clears recovery state after cancellation before the next submit", async () => {
     const { AgentOrchestrator } = await import("../orchestrator.js");
     const host = new AgentOrchestrator({
-      gateway: {} as import("../../provider/provider-types.js").ProviderGateway,
+      gateway: {} as import("../../models/provider-types.js").ProviderGateway,
       systemPrompt: "unchanged system",
       tools: [],
       modelForRole: async (role) => ({ role, modelId: "test", source: "default" })
@@ -93,7 +93,7 @@ describe("shared submit lifecycle reset", () => {
   it("opens a submit through ONE owner: budgets, spine and counters in one call", async () => {
     const { AgentOrchestrator } = await import("../orchestrator.js");
     const host = new AgentOrchestrator({
-      gateway: {} as import("../../provider/provider-types.js").ProviderGateway,
+      gateway: {} as import("../../models/provider-types.js").ProviderGateway,
       systemPrompt: "unchanged system",
       tools: [],
       modelForRole: async (role) => ({ role, modelId: "test", source: "default" })

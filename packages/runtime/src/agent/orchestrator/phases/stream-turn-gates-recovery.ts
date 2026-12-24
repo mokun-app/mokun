@@ -5,7 +5,7 @@ import { buildStreamWritePathRecoveryMode } from "../stream-write-path-policy.js
 import { preferredDialect } from "../../dialect/dialect-registry.js";
 import type { Dialect } from "../../dialect/dialect-types.js";
 import { getServingModelDescriptor } from "../../../models/serving-model-registry.js";
-import type { ServingCapabilityIdentity } from "../../../provider/request-context-identity.js";
+import type { ServingCapabilityIdentity } from "../../../models/request-context-identity.js";
 import { openAiChatToolsRequireReasoningNone } from "../../../provider/openai-chat-wire.js";
 import { modelWireFamilyId } from "../../../models/model-identity.js";
 import {
@@ -18,7 +18,7 @@ import {
   MANGLED_KEY_NOTE,
   writesDeclaredKeysOutOfOrder
 } from "../../airlock/wire-normalizer.js";
-import { isLocalServingProviderUrl } from "../../../provider/provider-url-utils.js";
+import { isLocalServingProviderUrl } from "../../../models/provider-url-utils.js";
 import { isWriteCompletionCall } from "../write-completion-policy.js";
 import { STREAM_REPETITION_ABSOLUTE_LIMIT } from "../orchestrator-facade-helpers.js";
 import { completeTurn } from "./complete-turn.js";

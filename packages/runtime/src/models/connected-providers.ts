@@ -7,11 +7,7 @@
  */
 
 import type { AppSettings } from "../settings/app-settings.js";
-import {
-  PROVIDER_REGISTRY,
-  isLocalProvider,
-  type ProviderType
-} from "../provider/provider-types.js";
+import { PROVIDER_REGISTRY, isLocalProvider, type ProviderType } from "./provider-types.js";
 import {
   customProviderWireId,
   enabledModelsForPicker,
@@ -20,7 +16,7 @@ import {
   LEGACY_CUSTOM_SLOT_ID,
   resolveCustomSlot
 } from "../settings/global-provider-settings.js";
-import { isSelfHostedProviderUrl } from "../provider/provider-url-utils.js";
+import { isSelfHostedProviderUrl } from "./provider-url-utils.js";
 import { defaultProviderId } from "./role-provider-policy.js";
 
 export type ConnectedProviderKind = "local" | "apiKey" | "plan" | "custom";

@@ -7,7 +7,7 @@ import {
   type ChatCompletionChunk
 } from "../../../provider/openai-compatible-gateway.js";
 import { makeProviderHttpError } from "../../../provider/openai-error-mapping.js";
-import type { ProviderGateway } from "../../../provider/provider-types.js";
+import type { ProviderGateway } from "../../../models/provider-types.js";
 import { AgentOrchestrator } from "../../orchestrator.js";
 import type { AnyAgentEvent } from "../../events.js";
 

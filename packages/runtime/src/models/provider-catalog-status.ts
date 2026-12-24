@@ -4,7 +4,7 @@
  * the status row clients render. Pure; the service owns the state and the I/O.
  */
 
-import { isLocalServingProviderUrl } from "../provider/provider-url-utils.js";
+import { isLocalServingProviderUrl } from "./provider-url-utils.js";
 
 export type ProviderCatalogState = "ok" | "stale" | "unreachable" | "unchecked";
 

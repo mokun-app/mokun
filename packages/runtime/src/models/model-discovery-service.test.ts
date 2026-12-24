@@ -4,7 +4,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import type { ProviderModel } from "../provider/openai-provider-types.js";
-import type { KnownModelCatalog, ModelCatalogSeed } from "../provider/provider-types.js";
+import type { KnownModelCatalog, ModelCatalogSeed } from "./provider-types.js";
 import { ModelDiscoveryService, type ModelDiscoveryDeps } from "./model-discovery-service.js";
 import {
   parseAnthropicModelServingCatalog,

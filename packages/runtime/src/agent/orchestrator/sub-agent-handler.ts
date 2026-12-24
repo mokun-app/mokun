@@ -15,7 +15,7 @@ import type {
 } from "../sub-agent/types.js";
 import type { AgentEventEmitter } from "../events.js";
 import type { OpenAICompatibleGateway } from "../../provider/openai-compatible-gateway.js";
-import type { ProviderGateway } from "../../provider/provider-types.js";
+import type { ProviderGateway } from "../../models/provider-types.js";
 import { endpointDecodeWidth, servingEndpointKey } from "../../provider/serving-slots.js";
 import type { ModelRole, PrepareServingModel } from "../../models/types.js";
 import { readSubAgentContextFiles } from "../sub-agent/sub-agent-context-files.js";

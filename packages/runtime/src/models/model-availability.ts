@@ -24,7 +24,7 @@ import {
   type ProviderGateway,
   type ProviderMeta,
   type ProviderType
-} from "../provider/provider-types.js";
+} from "./provider-types.js";
 
 export type ModelAvailability = "available" | "absent" | "unknown";
 

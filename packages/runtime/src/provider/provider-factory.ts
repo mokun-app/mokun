@@ -25,14 +25,14 @@ import {
   DEFAULT_GATEWAY_MAX_RETRIES,
   resolveHostedTransportPolicy
 } from "./hosted-transport-policy.js";
-import { normalizeProviderBaseUrl } from "./provider-url-utils.js";
+import { normalizeProviderBaseUrl } from "../models/provider-url-utils.js";
 import {
   PROVIDER_REGISTRY,
   isLocalProvider,
   type ProviderGateway,
   type ProviderType
-} from "./provider-types.js";
-import { UnselectedProviderGateway } from "./unselected-provider-gateway.js";
+} from "../models/provider-types.js";
+import { UnselectedProviderGateway } from "../models/unselected-provider-gateway.js";
 import { defaultProviderId, hasSelectedProvider } from "../models/role-provider-policy.js";
 import type { AppSettings } from "../settings/app-settings.js";
 import { PLACEHOLDER_PROVIDER_API_KEY } from "../settings/app-settings.js";

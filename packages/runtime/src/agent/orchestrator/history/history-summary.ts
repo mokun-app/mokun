@@ -2,7 +2,7 @@ import type {
   ProviderMessage,
   OpenAICompatibleGateway
 } from "../../../provider/openai-compatible-gateway.js";
-import type { ProviderGateway } from "../../../provider/provider-types.js";
+import type { ProviderGateway } from "../../../models/provider-types.js";
 import type { ModelRole } from "../../../models/types.js";
 import type { ModelSelectionResult } from "../../sub-agent.js";
 import { StreamAccumulator } from "../../stream-accumulator.js";

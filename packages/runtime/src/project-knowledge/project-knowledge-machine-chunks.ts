@@ -20,7 +20,7 @@ import {
   MACHINE_TEXT_MARKER,
   reduceMachineTextsSteps,
   type MachineTextReduction
-} from "./project-knowledge-machine-text.js";
+} from "../utils/project-knowledge-machine-text.js";
 
 /**
  * A file that lost less than this share of its text loses it without a note (a token in a log line).

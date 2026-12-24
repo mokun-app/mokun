@@ -11,7 +11,7 @@ import { paragraphTexts, replaceText } from "./ooxml-text.js";
 import { truncate } from "../../utils/text-utils.js";
 import { detectTextLanguage } from "../../utils/chat-language-quality.js";
 import { pptxSlideTitle } from "../document/formats/pptx.js";
-import { parseXml, slideListEntries } from "../document/xml-lite.js";
+import { parseXml, slideListEntries } from "../../utils/xml-lite.js";
 import { findSlideIdTag } from "./pptx-slide-list.js";
 import { resolvePartPath } from "../document/zip-read.js";
 import { dropRelationships, rels, targetOf } from "./pptx-package-graph.js";

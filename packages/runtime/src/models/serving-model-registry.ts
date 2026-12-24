@@ -1,11 +1,11 @@
 import {
   resolveEndpointDialect,
   type ServingCapabilityIdentity
-} from "../provider/request-context-identity.js";
+} from "./request-context-identity.js";
 import type { ServingModelDescriptor } from "./serving-model-discovery.js";
 import type { ReasoningCapability } from "./lmstudio-reasoning-capabilities.js";
 import { clearLearnedVisionServingUnavailable } from "./vision-serving-capability.js";
-import { isSelfHostedProviderUrl } from "../provider/provider-url-utils.js";
+import { isSelfHostedProviderUrl } from "./provider-url-utils.js";
 
 /**
  * Process-local live serving observations, scoped by endpoint and requested id.

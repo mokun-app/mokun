@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import type { ProviderModel } from "../provider/openai-provider-types.js";
-import type { KnownModelCatalog } from "../provider/provider-types.js";
+import type { KnownModelCatalog } from "./provider-types.js";
 import { ModelDiscoveryService } from "./model-discovery-service.js";
 
 const HOUR = 60 * 60_000;

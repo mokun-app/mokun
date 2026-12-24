@@ -3,7 +3,7 @@
  * collection ledger. Reuses the web_collect markdown extractor.
  */
 
-import { asStringArray } from "./tool-arg-utils.js";
+import { asStringArray } from "../../../utils/tool-arg-utils.js";
 import { extractRecordsFromMarkdown, type WebCollectRecord } from "./web-collect-records.js";
 import { fetchWithPrefetchCache } from "./web-prefetch-cache.js";
 import { FETCH_MAX_CHARS } from "../../web/web-search-page-fetch.js";

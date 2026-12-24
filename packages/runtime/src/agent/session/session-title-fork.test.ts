@@ -2,7 +2,7 @@ import { mkdir } from "node:fs/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 
-import type { ProviderGateway } from "../../provider/provider-types.js";
+import type { ProviderGateway } from "../../models/provider-types.js";
 import {
   replaceDerivedSessionTitle,
   runSessionTitleFork,

@@ -19,7 +19,7 @@ import type {
   ProviderConfig,
   ProviderGateway,
   ProviderModel
-} from "../provider-types.js";
+} from "../../models/provider-types.js";
 import { CHATGPT_PLAN_PROVIDER_ID } from "./chatgpt-plan-protocol.js";
 import type { ChatgptPlanSession } from "./chatgpt-plan-session.js";
 

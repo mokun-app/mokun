@@ -6,8 +6,8 @@ import {
   getProviderConnectionInfo,
   providerApiKeyOf
 } from "./provider-factory.js";
-import { PROVIDER_REGISTRY } from "./provider-types.js";
-import { ProviderNotSelectedError } from "./unselected-provider-gateway.js";
+import { PROVIDER_REGISTRY } from "../models/provider-types.js";
+import { ProviderNotSelectedError } from "../models/unselected-provider-gateway.js";
 import { PLACEHOLDER_PROVIDER_API_KEY } from "../settings/app-settings.js";
 import { providerCredential } from "../models/connected-providers.js";
 import { AnthropicGateway } from "./anthropic-gateway.js";

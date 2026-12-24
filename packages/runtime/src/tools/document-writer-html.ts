@@ -9,7 +9,7 @@
 import { readFile } from "node:fs/promises";
 
 import { chartWithoutCaption, renderChartSvg } from "./chart/chart-svg.js";
-import { escapeXml } from "./document/xml-lite.js";
+import { escapeXml } from "../utils/xml-lite.js";
 import { fitImage, readImageInfo } from "./document/image-size.js";
 import { expandDocxGeneratedBlocks } from "./document-writer-citations.js";
 import { formatOfficeCell, isNumericCell, resolveTheme } from "./document-writer-theme.js";

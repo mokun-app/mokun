@@ -4,7 +4,7 @@
  * listing and recorded as serving descriptors (the identity plane's evidence).
  */
 
-import { providerServerRoot } from "../provider/provider-url-utils.js";
+import { providerServerRoot } from "./provider-url-utils.js";
 import {
   createProbe,
   lmStudioNativeCatalogs,

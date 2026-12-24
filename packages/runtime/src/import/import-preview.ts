@@ -5,7 +5,7 @@
  */
 import { randomUUID } from "node:crypto";
 
-import type { ProviderGateway } from "../provider/provider-types.js";
+import type { ProviderGateway } from "../models/provider-types.js";
 import {
   leftOutOf,
   type ImportApp,

@@ -5,7 +5,7 @@ import {
   recordObservedServedModel
 } from "../models/serving-model-registry.js";
 import { LOCAL_ENGINE_PROVIDER_ID } from "../local-engine/local-engine-settings.js";
-import { isLoopbackProviderUrl } from "./provider-url-utils.js";
+import { isLoopbackProviderUrl } from "../models/provider-url-utils.js";
 import {
   applyGatewayConfigPatch,
   gatewayRetryDefaults,
@@ -27,7 +27,7 @@ import { GatewayModelCatalog, modelDiscoveryTimeoutMs } from "./openai-model-cat
 import { GatewayWireFallbacks } from "./openai-gateway-fallbacks.js";
 import { ProviderCircuitBreaker } from "./provider-circuit-breaker.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import type { KnownModelCatalog, ModelCatalogSeed } from "./provider-types.js";
+import type { KnownModelCatalog, ModelCatalogSeed } from "../models/provider-types.js";
 import { fetchGatewayJson, streamGatewaySse } from "./openai-gateway-http.js";
 import {
   chatCompletionFromBody,

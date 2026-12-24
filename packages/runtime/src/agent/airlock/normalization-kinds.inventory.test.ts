@@ -91,7 +91,7 @@ function emittedNotes(file: string): string[] {
 
 /** Notes `coerceFileContentArg` returns as `normalization: "<id>"`; the airlock pushes them from a variable. */
 function returnedFileContentNotes(): string[] {
-  const file = "tools/definitions/handlers/tool-arg-utils.ts";
+  const file = "utils/tool-arg-utils.ts";
   const source = ts.createSourceFile(
     file,
     readFileSync(path.join(SRC, file), "utf8"),

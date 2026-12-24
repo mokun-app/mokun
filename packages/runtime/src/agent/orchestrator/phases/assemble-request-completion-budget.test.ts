@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { AgentOrchestrator } from "../../orchestrator.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
-import type { ProviderGateway } from "../../../provider/provider-types.js";
+import type { ProviderGateway } from "../../../models/provider-types.js";
 import { contentChunk, finishChunk, toolCallChunk } from "../../loop-scenarios/scripted-gateway.js";
 import { makeTempDir } from "@mokun/core/test-support";
 import { isContextBridgeMessage } from "../history/history-manager-types.js";

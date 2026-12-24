@@ -3,7 +3,7 @@ import { rmSync } from "node:fs";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import type { ChatCompletionChunk } from "../../../provider/openai-compatible-gateway.js";
-import type { ProviderGateway } from "../../../provider/provider-types.js";
+import type { ProviderGateway } from "../../../models/provider-types.js";
 import { AgentOrchestrator } from "../../orchestrator.js";
 import { chunkCarriesOutput } from "./stream-turn-provider.js";
 

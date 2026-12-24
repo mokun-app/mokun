@@ -24,8 +24,8 @@ import { chatCacheKey } from "../../../provider/host-cache-policy.js";
 import { providerFailureRowPhrase } from "../../../provider/provider-errors.js";
 import { renderBasePhrase } from "../../presentation/display-catalog/render-phrase.js";
 import type { ChatCompletionChunk } from "../../../provider/openai-compatible-gateway.js";
-import type { ProviderGateway } from "../../../provider/provider-types.js";
-import type { ServingCapabilityIdentity } from "../../../provider/request-context-identity.js";
+import type { ProviderGateway } from "../../../models/provider-types.js";
+import type { ServingCapabilityIdentity } from "../../../models/request-context-identity.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
 
 export type StreamProviderHost = ProviderRecoveryHost &

@@ -117,7 +117,7 @@ export class OoxmlPackage {
   }
 }
 
-export { escapeXml } from "../document/xml-lite.js";
+export { escapeXml } from "../../utils/xml-lite.js";
 
 export function unescapeXml(text: string): string {
   return text

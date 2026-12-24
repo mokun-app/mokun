@@ -13,7 +13,7 @@
  */
 
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { normalizeProviderBaseUrl } from "./provider-url-utils.js";
+import { normalizeProviderBaseUrl } from "../models/provider-url-utils.js";
 import { trimTrailing } from "../utils/char-trim.js";
 
 const OPENAI_V1_SUFFIX = "/openai/v1";

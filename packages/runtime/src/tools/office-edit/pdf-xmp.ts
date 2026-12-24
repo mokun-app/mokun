@@ -8,7 +8,7 @@
 
 import { trimEnds } from "../../utils/char-trim.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { decodeXmlEntities } from "../document/xml-lite.js";
+import { decodeXmlEntities } from "../../utils/xml-lite.js";
 
 export type XmpVerdict = "says" | "silent" | "unreadable";
 

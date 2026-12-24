@@ -5,8 +5,8 @@
  */
 
 import type { AppSettings } from "../settings/app-settings.js";
-import { PROVIDER_REGISTRY, type ProviderType } from "../provider/provider-types.js";
-import { providerFieldLayout } from "../provider/provider-credential-fields.js";
+import { PROVIDER_REGISTRY, type ProviderType } from "./provider-types.js";
+import { providerFieldLayout } from "./provider-credential-fields.js";
 import {
   LEGACY_CUSTOM_SLOT_ID,
   customProviderWireId,

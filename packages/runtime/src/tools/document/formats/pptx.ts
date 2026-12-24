@@ -20,7 +20,7 @@ import {
   ownText,
   slideListEntries,
   type XmlElement
-} from "../xml-lite.js";
+} from "../../../utils/xml-lite.js";
 import { isActiveArchiveEntry } from "../source-admission.js";
 import { openZip, type ZipParts } from "../zip-read.js";
 import { buildGrid, drawingParagraphText, parsePart, readRelationships } from "./ooxml.js";

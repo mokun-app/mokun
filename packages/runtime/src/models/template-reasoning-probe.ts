@@ -13,7 +13,7 @@
  */
 import { Template } from "@huggingface/jinja";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { providerServerRoot } from "../provider/provider-url-utils.js";
+import { providerServerRoot } from "./provider-url-utils.js";
 import { createProbe, probeJson, type FetchLike } from "./serving-metadata-probe.js";
 import type { ReasoningCapability } from "./lmstudio-reasoning-capabilities.js";
 

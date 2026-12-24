@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AgentOrchestrator } from "../../orchestrator.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
-import type { ProviderGateway } from "../../../provider/provider-types.js";
+import type { ProviderGateway } from "../../../models/provider-types.js";
 import { contentChunk, finishChunk } from "../../loop-scenarios/scripted-gateway.js";
 import { makeTempDir } from "@mokun/core/test-support";
 import { resetTokenEstimateCalibration } from "../../../models/token-calibration.js";

@@ -21,7 +21,7 @@ import { resolveWriteTarget } from "../write-target.js";
 import type { ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
 import { notifyWorkspaceAgentEdit } from "../workspace-tools.js";
 import { resolveWriteSandboxRoots, type WorkspaceGrant } from "./sandbox-roots.js";
-import { asStringArray, coerceJsonArray, pickStringArg } from "./tool-arg-utils.js";
+import { asStringArray, coerceJsonArray, pickStringArg } from "../../../utils/tool-arg-utils.js";
 
 export interface SymbolWriteToolDeps {
   workspaceRoot: string;

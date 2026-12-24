@@ -4,10 +4,10 @@ import {
   firstChild,
   localName,
   type XmlElement
-} from "../../tools/document/xml-lite.js";
+} from "../../utils/xml-lite.js";
 
 /**
- * Reading helpers over the document plane's XML tree (`tools/document/xml-lite.ts`),
+ * Reading helpers over the document plane's XML tree (`utils/xml-lite.ts`),
  * matched on local names so `a:` / `p:` / `c:` prefixes never matter.
  */
 

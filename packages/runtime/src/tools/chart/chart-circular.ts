@@ -5,7 +5,7 @@
  */
 
 import { truncateWithin } from "../../utils/text-utils.js";
-import { escapeXml } from "../document/xml-lite.js";
+import { escapeXml } from "../../utils/xml-lite.js";
 import { glyphWidthUnits } from "../../utils/text-segmentation.js";
 import { MUTED, r1, textStyle, type ChartDrawOptions, type Frame } from "./chart-draw-kit.js";
 import { formatChartValue } from "./chart-number-format.js";

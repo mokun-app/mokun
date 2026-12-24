@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { defaultSettings } from "../../settings/app-settings.js";
 import { createGateway, getProviderConnectionInfo } from "../provider-factory.js";
-import { PROVIDER_REGISTRY } from "../provider-types.js";
+import { PROVIDER_REGISTRY } from "../../models/provider-types.js";
 import { ChatgptPlanGateway } from "./chatgpt-plan-gateway.js";
 import { replaceChatgptPlanSession } from "./chatgpt-plan-registry.js";
 import { ChatgptPlanAuthError, type ChatgptPlanSession } from "./chatgpt-plan-session.js";

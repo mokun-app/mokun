@@ -43,7 +43,7 @@ import {
 import { didYouMeanHint } from "../../workspace-read/utils.js";
 import { validateSandbox } from "../../workspace-write/guards.js";
 import { getWorkspaceReader } from "../workspace-tools.js";
-import { asStringArray } from "./tool-arg-utils.js";
+import { asStringArray } from "../../../utils/tool-arg-utils.js";
 import { runFrontdoorDelegate } from "../../frontdoor-delegation.js";
 import type { WorkspaceReadToolDeps } from "./workspace-read-tool-handlers.js";
 import { resolveReadSandboxRoots } from "./sandbox-roots.js";

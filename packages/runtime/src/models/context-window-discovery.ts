@@ -40,7 +40,7 @@ import {
   isLocalServingProviderUrl,
   isSelfHostedProviderUrl,
   providerServerRoot
-} from "../provider/provider-url-utils.js";
+} from "./provider-url-utils.js";
 import { listingBody, type ModelListingSource } from "./model-listing-facts.js";
 import {
   parseLlamaCppServingProps,

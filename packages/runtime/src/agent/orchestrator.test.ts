@@ -14,7 +14,7 @@ import type {
   ProviderMessage,
   ProviderToolCall
 } from "../provider/openai-compatible-gateway.js";
-import type { ProviderGateway } from "../provider/provider-types.js";
+import type { ProviderGateway } from "../models/provider-types.js";
 import {
   AgentOrchestrator,
   DEFAULT_TOOL_RISK_MAP,

@@ -11,7 +11,7 @@
 
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from "fflate";
 
-import { escapeXml } from "../document/xml-lite.js";
+import { escapeXml } from "../../utils/xml-lite.js";
 import type { DeckFonts, EmbeddedFontPart } from "../deck/deck-font-collect.js";
 
 const FONT_RELATIONSHIP =

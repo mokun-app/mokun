@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { KNOWN_LOCAL_SERVERS, type KnownLocalServer } from "./known-local-servers.js";
 import { discoverLocalServers } from "./local-server-discovery.js";
-import { PROVIDER_REGISTRY } from "./provider-types.js";
+import { PROVIDER_REGISTRY } from "../models/provider-types.js";
 
 type Handler = (url: string) => { status?: number; body: unknown } | undefined;
 

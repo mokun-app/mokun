@@ -8,7 +8,7 @@
  */
 
 import type { ProviderUsageReport } from "../agent/orchestrator/usage-ledger.js";
-import { isLocalServingProviderUrl } from "../provider/provider-url-utils.js";
+import { isLocalServingProviderUrl } from "./provider-url-utils.js";
 import { cachedModelsDevModel, type ModelsDevCost } from "./models-dev-catalog.js";
 
 // @provenance derived models.dev prices are USD per 1M tokens

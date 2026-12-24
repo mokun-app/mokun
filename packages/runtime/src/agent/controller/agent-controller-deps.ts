@@ -16,7 +16,7 @@ import type { ProjectHookRunner } from "../../hooks/project-hooks.js";
 import type { ParkUserInput } from "../../mcp/mcp-elicitation.js";
 import type { SkillService } from "../../skills/service.js";
 import type { ToolDescriptor } from "../sub-agent.js";
-import type { ProviderGateway } from "../../provider/provider-types.js";
+import type { ProviderGateway } from "../../models/provider-types.js";
 import type { ReplayTraceRecorder } from "../../replay/trace-recorder.js";
 import type { ReasoningCapability } from "../../models/lmstudio-reasoning-capabilities.js";
 import type { CavemanLevel, ChatThinkingMode, PersonalizationSettings } from "../theme.js";

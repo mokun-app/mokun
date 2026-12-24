@@ -30,7 +30,7 @@
  */
 
 import type { ChatCompletionChunk, ProviderMessage } from "./openai-provider-types.js";
-import { resolveEndpointDialect } from "./request-context-identity.js";
+import { resolveEndpointDialect } from "../models/request-context-identity.js";
 
 export type ProviderContinuationWire =
   /** Ordered Anthropic content layout: thinking / redacted_thinking / text / tool_use refs. */

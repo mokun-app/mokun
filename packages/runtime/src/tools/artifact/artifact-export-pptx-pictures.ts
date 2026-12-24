@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
 
 import { strFromU8, strToU8 } from "fflate";
 
-import { escapeXml } from "../document/xml-lite.js";
+import { escapeXml } from "../../utils/xml-lite.js";
 import { xmlSafeText } from "./artifact-export-pptx.js";
 import type { SlideLayer } from "./artifact-export-pptx-layers.js";
 import { CROP_STEPS, type Crop, type LayerSource } from "./artifact-export-pptx-sources.js";

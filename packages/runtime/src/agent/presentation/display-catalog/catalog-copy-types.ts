@@ -1,4 +1,4 @@
-import type { ProviderType } from "../../../provider/provider-types.js";
+import type { ProviderType } from "../../../models/provider-types.js";
 
 /**
  * The words of the runtime's own catalogs — provider descriptions

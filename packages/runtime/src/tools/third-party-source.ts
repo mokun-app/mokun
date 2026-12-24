@@ -18,7 +18,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { reduceMachineTextsSteps } from "../project-knowledge/project-knowledge-machine-text.js";
+import { reduceMachineTextsSteps } from "../utils/project-knowledge-machine-text.js";
 import { runSteps } from "../utils/cooperative-slice.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { hostGitBuffer } from "./host-git.js";

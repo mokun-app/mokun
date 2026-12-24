@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { AgentEventEmitter } from "../../agent/events.js";
 import { HistoryManager } from "../../agent/orchestrator/history/history-manager.js";
-import type { ProviderGateway } from "../../provider/provider-types.js";
+import type { ProviderGateway } from "../../models/provider-types.js";
 import type { ImageAttachment } from "../../image/types.js";
 import { appendToolVisionMarker, stripToolVisionMarker } from "../tool-result-vision.js";
 import { injectWorkspaceVisionFromToolResults } from "./workspace-vision-inject.js";

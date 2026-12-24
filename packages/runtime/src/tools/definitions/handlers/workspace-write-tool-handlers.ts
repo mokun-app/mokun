@@ -1,6 +1,6 @@
 import { getWriteTools, notifyWorkspaceAgentEdit } from "../workspace-tools.js";
 import { isNullSpelling } from "../../../agent/airlock/wire-normalizer.js";
-import { coerceFileContentArg, coerceJsonArray } from "./tool-arg-utils.js";
+import { coerceFileContentArg, coerceJsonArray } from "../../../utils/tool-arg-utils.js";
 import { applyAnchoredEditsBatch, type AnchoredFileEdit } from "../../anchored-edit.js";
 import { validateWriteTarget } from "../../workspace-write/guards.js";
 import { canonicalizePathBearingArgs } from "../../tool-arg-normalize.js";

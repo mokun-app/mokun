@@ -29,7 +29,7 @@ import type {
   PermissionRememberRule
 } from "./permission-ask-policy.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { coerceJsonObject } from "../../tools/definitions/handlers/tool-arg-utils.js";
+import { coerceJsonObject } from "../../utils/tool-arg-utils.js";
 
 /**
  * "Always allow on this host" for a browser action on one http(s) host:

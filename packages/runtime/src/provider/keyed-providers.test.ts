@@ -10,7 +10,7 @@ import {
 } from "../settings/settings-redaction.js";
 import { resolveCacheAffinity } from "./host-cache-policy.js";
 import { createGateway, getProviderConnectionInfo } from "./provider-factory.js";
-import { PROVIDER_REGISTRY, isKeyedCredentialProvider } from "./provider-types.js";
+import { PROVIDER_REGISTRY, isKeyedCredentialProvider } from "../models/provider-types.js";
 import { resolveRemoteWirePolicy } from "./remote-wire-policy.js";
 
 const keyedIds = Object.values(PROVIDER_REGISTRY)

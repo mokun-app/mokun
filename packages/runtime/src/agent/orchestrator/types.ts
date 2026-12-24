@@ -3,7 +3,7 @@ import type {
   ProviderMessage,
   ProviderToolCall
 } from "../../provider/openai-compatible-gateway.js";
-import type { ProviderGateway } from "../../provider/provider-types.js";
+import type { ProviderGateway } from "../../models/provider-types.js";
 import type { ModelRole, PrepareServingModel } from "../../models/types.js";
 import type { AgentEventEmitter } from "../events.js";
 import type { ToolMiddleware } from "../tool-middleware.js";

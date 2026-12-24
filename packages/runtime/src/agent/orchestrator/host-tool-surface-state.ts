@@ -1,5 +1,5 @@
 import type { ProviderToolDefinition } from "../../provider/openai-compatible-gateway.js";
-import type { ServingCapabilityIdentity } from "../../provider/request-context-identity.js";
+import type { ServingCapabilityIdentity } from "../../models/request-context-identity.js";
 import type { ToolDescriptor } from "../sub-agent.js";
 import type { WarmTurnSurface } from "../warm-side-call.js";
 import type { ToolRequestSnapshot } from "./tool-snapshot.js";

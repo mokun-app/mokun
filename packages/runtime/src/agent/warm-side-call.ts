@@ -42,7 +42,7 @@ import type {
   ProviderMessage,
   ProviderToolDefinition
 } from "../provider/openai-compatible-gateway.js";
-import type { ProviderGateway } from "../provider/provider-types.js";
+import type { ProviderGateway } from "../models/provider-types.js";
 import { sideCallCacheKey } from "../provider/host-cache-policy.js";
 import type { SamplingParams } from "../models/sampling-policy.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";

@@ -9,7 +9,7 @@ import type {
   ChatCompletionChunk,
   ChatCompletionRequest,
   ChatCompletionResponse
-} from "./openai-compatible-gateway.js";
+} from "../provider/openai-compatible-gateway.js";
 import type { ProviderGateway } from "./provider-types.js";
 
 export class ProviderNotSelectedError extends Error {

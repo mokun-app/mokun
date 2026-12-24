@@ -4,7 +4,7 @@ import { fetchContextWindow } from "../models/context-window-discovery.js";
 import { getServingModelDescriptor } from "../models/serving-model-registry.js";
 import type { OpenAICompatibleGateway } from "./openai-compatible-gateway.js";
 import { formatProviderError, normalizeProviderError } from "./provider-errors.js";
-import type { ChatCompletionChunk, ChatCompletionRequest } from "./provider-types.js";
+import type { ChatCompletionChunk, ChatCompletionRequest } from "../models/provider-types.js";
 import type { EngineClient } from "../local-engine/engine-client.js";
 import { LocalEngineGateway } from "./local-engine-gateway.js";
 import { EngineFailureError } from "../local-engine/engine-types.js";

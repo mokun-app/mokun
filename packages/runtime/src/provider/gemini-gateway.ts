@@ -18,7 +18,7 @@ import type {
   ProviderModel,
   StreamingTelemetryCallbacks
 } from "./openai-provider-types.js";
-import type { ProviderGateway } from "./provider-types.js";
+import type { ProviderGateway } from "../models/provider-types.js";
 import { ProviderNetworkError, preparingRequest } from "./openai-error-mapping.js";
 import {
   remoteFetchAgent,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ProviderNotSelectedError } from "./unselected-provider-gateway.js";
+import { ProviderNotSelectedError } from "../models/unselected-provider-gateway.js";
 import { normalizeProviderError } from "./provider-errors.js";
 import {
   PROVIDER_FAILURE_REMEDY,
