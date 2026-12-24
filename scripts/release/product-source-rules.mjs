@@ -267,9 +267,9 @@ export const NOT_NOTICE_SOURCES = [
   "provider/openai-stream-parser.ts",
   "provider/sse-event-stream.ts",
   "symbols/queries/python.ts",
-  "tools/artifact-motion-probe.ts",
+  "tools/artifact/artifact-motion-probe.ts",
   "tools/document/archive-read.ts",
-  "tools/run-analysis-python-numeric.ts",
+  "tools/run-analysis/run-analysis-python-numeric.ts",
   "utils/text-utils.ts"
 ];
 

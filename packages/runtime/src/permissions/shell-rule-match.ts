@@ -3,7 +3,7 @@
  *
  * A rule is matched against what the shell actually RUNS, not against the
  * text's head — the same segment owner every shell airlock uses
- * (`tools/shell-command-segments.ts`):
+ * (`tools/shell/shell-command-segments.ts`):
  *
  *  - ALLOW is all-or-nothing: every top-level segment (`&&`, `||`, `;`, `|`,
  *    newline, `&`) must be covered by an allow rule, and the command may not
@@ -33,18 +33,18 @@ import {
   expandShellCommandSegments,
   shellCommandHasUnbalancedQuotes,
   tokenizeSegment
-} from "../tools/shell-command-segments.js";
-import { segmentRedirectsToFile } from "../tools/shell-redirect-targets.js";
-import { aliasedSubcommand, withoutGlobalOptions } from "../tools/shell-global-options.js";
+} from "../tools/shell/shell-command-segments.js";
+import { segmentRedirectsToFile } from "../tools/shell/shell-redirect-targets.js";
+import { aliasedSubcommand, withoutGlobalOptions } from "../tools/shell/shell-global-options.js";
 import {
   commandWordContext,
   isShellStringArgument,
   MAX_INLINE_CODE_DEPTH,
   runsFollowingOperands,
   skipAssignmentsAndWrappers
-} from "../tools/shell-string-carriers.js";
-import { shellWords } from "../tools/shell-words.js";
-import { coverableShellSegments } from "../tools/shell-allowlist-policy.js";
+} from "../tools/shell/shell-string-carriers.js";
+import { shellWords } from "../tools/shell/shell-words.js";
+import { coverableShellSegments } from "../tools/shell/shell-allowlist-policy.js";
 
 export interface ShellRulePattern {
   value: string;
@@ -524,7 +524,7 @@ function isExactSpelling(
 }
 
 /** Output redirection to a file lives with the redirect scanner
- * (`tools/shell-redirect-targets.ts`) — the one reader both planes share. */
+ * (`tools/shell/shell-redirect-targets.ts`) — the one reader both planes share. */
 
 /**
  * The top-level segments an ALLOW rule set must cover, or undefined when the

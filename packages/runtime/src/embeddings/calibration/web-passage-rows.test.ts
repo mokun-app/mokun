@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { latinEquivalentLength } from "../../utils/text-segmentation.js";
-import { selectGoalPassages } from "../../tools/web-passage-select.js";
+import { selectGoalPassages } from "../../tools/web/web-passage-select.js";
 import { LEXICONS, type PassageLang } from "./packs-web-passages-lexicon.js";
 import { PASSAGE_BUDGETS, PASSAGE_CASES, PASSAGE_LEAD_CASES } from "./packs-web-passages.js";
 import { webPassageRows } from "./web-passage-rows.js";

@@ -1,4 +1,4 @@
-import { normalizeWorkspaceRelPath } from "../../tools/workspace-scan-utils.js";
+import { normalizeWorkspaceRelPath } from "../../tools/workspace/workspace-scan-utils.js";
 import { createHash } from "node:crypto";
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";

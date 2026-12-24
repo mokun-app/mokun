@@ -7,7 +7,7 @@
 
 import { existsSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
-import { isServedCredentialPath } from "../workspace-static-serve.js";
+import { isServedCredentialPath } from "../workspace/workspace-static-serve.js";
 
 /** Files under `prefix` (a served folder name, e.g. `vendor/`) are read from the first of `dirs` that has them. */
 export interface ArtifactMount {

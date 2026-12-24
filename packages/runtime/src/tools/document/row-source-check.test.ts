@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
 import { buildWorkspaceGrants } from "../definitions/handlers/sandbox-roots.js";
-import type { AnalysisTable } from "../run-analysis-tables.js";
+import type { AnalysisTable } from "../run-analysis/run-analysis-tables.js";
 import { buildMinimalPdf } from "./fixtures/minimal-pdf.js";
 import { runWithObservedToolResults } from "../tool-call-context.js";
 import { checkRowSources, formatRowSourceCheck } from "./row-source-check.js";

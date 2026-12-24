@@ -16,7 +16,7 @@ import {
   DIRECT_TEXT_DOCUMENT_EXTENSIONS,
   assertDocumentSourceAdmissible
 } from "./document/source-admission.js";
-import { decodeDelimitedBytes } from "./run-analysis-delimited-text.js";
+import { decodeDelimitedBytes } from "./run-analysis/run-analysis-delimited-text.js";
 import type { DocumentArtifact, DocumentSourceFacts } from "./document/types.js";
 import { EMAIL_EXTENSIONS } from "./document/formats/email.js";
 import { IWORK_EXTENSIONS } from "./document/platform-services.js";

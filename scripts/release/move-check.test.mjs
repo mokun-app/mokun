@@ -93,7 +93,8 @@ describe("mentionsOf", () => {
       'const owner = "utils/ledger.ts";',
       "see `packages/runtime/src/utils/ledger.ts`",
       'import x from "../my-utils/ledger.js";',
-      'import y from "../utils/ledger-rows.js";'
+      'import y from "../utils/ledger-rows.js";',
+      'import z from "../utils/ledger/rows.js";'
     ].join("\n");
     expect(mentionsOf("utils/ledger", text)).toEqual([1, 2]);
   });

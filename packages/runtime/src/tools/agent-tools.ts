@@ -30,7 +30,7 @@ import { BOOTSTRAP_STACK_TOOLS } from "./definitions/bootstrap-stack-tools.js";
 import { INLINE_WIDGET_TOOLS } from "./definitions/inline-widget-tools.js";
 import { MCP_TASK_TOOLS } from "./definitions/mcp-task-tools.js";
 import { APP_STATUS_TOOLS } from "./definitions/app-status-tools.js";
-import { createWebSearchToolDefinitions } from "./web-search.js";
+import { createWebSearchToolDefinitions } from "./web/web-search.js";
 
 // ---------------------------------------------------------------------------
 // Tool schemas – these tell the model what it can do.

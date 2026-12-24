@@ -12,12 +12,12 @@ import {
 } from "./high-risk-action-guard.js";
 import { type LedgerScope, UntrustedContentLedger } from "./untrusted-content-ledger.js";
 import { isStandingInstructionPath } from "./persistent-instruction-sinks.js";
-import { isProvablyReadOnlyShellCommand } from "../../tools/shell-read-only.js";
+import { isProvablyReadOnlyShellCommand } from "../../tools/shell/shell-read-only.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import {
   segmentCommandWord,
   splitShellCommandSegments
-} from "../../tools/shell-command-segments.js";
+} from "../../tools/shell/shell-command-segments.js";
 import {
   isFetchThenLocalCommand,
   isPlainRetrievalCommand,

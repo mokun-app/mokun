@@ -15,7 +15,7 @@ import type {
   ShellReach,
   ShellSafetyLevel,
   ShellSafetyVerdict
-} from "../../tools/shell-safety-policy.js";
+} from "../../tools/shell/shell-safety-policy.js";
 
 export type PermissionAskPrompt = {
   toolName: string;

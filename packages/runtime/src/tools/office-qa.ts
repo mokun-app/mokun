@@ -26,7 +26,7 @@ import {
   scanTypedNoteMarkers,
   typedNoteMarkerSummary
 } from "./office-qa-typed-notes.js";
-import type { PresentationSpec } from "./presentation-generator-types.js";
+import type { PresentationSpec } from "./presentation/presentation-generator-types.js";
 import { readOfficeSidecar } from "./office-sidecar.js";
 
 export type OfficeQaSeverity = "error" | "warning";

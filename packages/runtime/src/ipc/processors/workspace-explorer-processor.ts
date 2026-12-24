@@ -1,7 +1,7 @@
 import path from "node:path";
 
-import { applyWorkspaceFileOperationForUser } from "../../tools/workspace-user-write.js";
-import type { WorkspaceFileOperationKind } from "../../tools/workspace-user-write.js";
+import { applyWorkspaceFileOperationForUser } from "../../tools/workspace/workspace-user-write.js";
+import type { WorkspaceFileOperationKind } from "../../tools/workspace/workspace-user-write.js";
 import {
   explorerChangedPaths,
   explorerRevision,

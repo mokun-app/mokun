@@ -31,7 +31,7 @@ import {
   formatDocumentSearchSection,
   SEARCHABLE_DOCUMENT_GLOB,
   searchDocuments
-} from "../../workspace-document-search.js";
+} from "../../workspace/workspace-document-search.js";
 import {
   applyListingQuery,
   describeDirectory,
@@ -39,7 +39,7 @@ import {
   type DescribedEntry,
   parseListingArgs,
   toListingEntry
-} from "../../workspace-listing.js";
+} from "../../workspace/workspace-listing.js";
 import { didYouMeanHint } from "../../workspace-read/utils.js";
 import { validateSandbox } from "../../workspace-write/guards.js";
 import { getWorkspaceReader } from "../workspace-tools.js";

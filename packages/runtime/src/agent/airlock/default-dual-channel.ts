@@ -10,7 +10,7 @@
  * and keeps `modelContent` on the body (+ modelAttachments).
  */
 
-import { resolveEffectiveArtifactToolName } from "../../tools/artifact-actions.js";
+import { resolveEffectiveArtifactToolName } from "../../tools/artifact/artifact-actions.js";
 import { formatToolResultBody } from "../formatters/tool-results.js";
 import { parseToonTables } from "../formatters/toon-formatters.js";
 import type { DualChannelPayload } from "./dual-channel.js";

@@ -9,7 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { findWorkspaceFiles } from "./tools/workspace-scan-utils.js";
+import { findWorkspaceFiles } from "./tools/workspace/workspace-scan-utils.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 

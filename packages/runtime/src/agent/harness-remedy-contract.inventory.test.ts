@@ -15,7 +15,7 @@ import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
 import { handleShellTool } from "../tools/definitions/handlers/shell-tool-handlers.js";
 import { killAllShellTasksForWorkspace } from "../tools/definitions/handlers/shell/shell-task-manager.js";
 import { guardShellPackagePolicies } from "../tools/definitions/handlers/shell/shell-policies.js";
-import { WorkspaceWriteTools } from "../tools/workspace-write.js";
+import { WorkspaceWriteTools } from "../tools/workspace/workspace-write.js";
 import {
   buildCreateTargetExistsRefusal,
   resolveCreateOnExistingDisposition

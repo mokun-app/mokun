@@ -22,7 +22,7 @@ import { emptyAstGrepConfig } from "../platform/host-spawn-cwd.js";
 import { settleExecFailure } from "../platform/learned-exec.js";
 import { resolveTool, toolExecEnv } from "../utils/bundled-tools.js";
 import { opClass, startLearnedDeadline } from "../utils/learned-deadline.js";
-import { DEFAULT_SCAN_IGNORED_DIRS } from "./workspace-scan-utils.js";
+import { DEFAULT_SCAN_IGNORED_DIRS } from "./workspace/workspace-scan-utils.js";
 import { resolveFsSearchScope } from "./fs-search-scope.js";
 
 const execAsync = promisify(execFile);

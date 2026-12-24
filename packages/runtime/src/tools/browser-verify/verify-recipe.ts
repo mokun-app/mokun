@@ -12,7 +12,7 @@ import {
   shouldMergeBehavioralRecipe,
   type MergedAssertMeta
 } from "../../agent/behavioral-verify-merge.js";
-import { detectHtmlEntry } from "../workspace-static-serve.js";
+import { detectHtmlEntry } from "../workspace/workspace-static-serve.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type {
   BrowserVerifyClick,

@@ -5,7 +5,7 @@
 
 import type { DesignDevice } from "../design/design-devices.js";
 import { contrastRatio, type Rgb } from "../design/design-system-contrast.js";
-import type { ArtifactComment } from "../tools/artifact-comment-model.js";
+import type { ArtifactComment } from "../tools/artifact/artifact-comment-model.js";
 import type { WhiteboardAlign, WhiteboardFont, WhiteboardShadow } from "./whiteboard-design.js";
 import type { WhiteboardShapeKind } from "./whiteboard-shapes.js";
 

@@ -15,8 +15,8 @@ import type {
 import { findConsentBearingWrite } from "../policy/path-boundary-policy.js";
 import { shellStartDirectory } from "../../permissions/session-shell-grants.js";
 import { gitGrantCovers } from "../../permissions/session-shell-rules.js";
-import { classifyWorkspaceShellFileAccess } from "../../tools/shell-file-access.js";
-import { resolveShellTaskHandlerName } from "../../tools/shell-task-actions.js";
+import { classifyWorkspaceShellFileAccess } from "../../tools/shell/shell-file-access.js";
+import { resolveShellTaskHandlerName } from "../../tools/shell/shell-task-actions.js";
 import { isRunningTaskUnsandboxed } from "../../tools/definitions/handlers/shell/shell-task-manager.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import {
@@ -36,7 +36,7 @@ import {
   isShellSafetyFlagged,
   shellSafetyWarningPhrase,
   type ShellSafetyVerdict
-} from "../../tools/shell-safety-policy.js";
+} from "../../tools/shell/shell-safety-policy.js";
 
 export type {
   PermissionAskHostContext,

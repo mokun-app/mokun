@@ -2,13 +2,13 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { phrase } from "../agent/presentation/display-catalog/render-phrase.js";
 import { formatFindingsPreview } from "./finding-priority.js";
-import { gitChangedFiles } from "./workspace-scan-utils.js";
+import { gitChangedFiles } from "./workspace/workspace-scan-utils.js";
 import { runNodeSyntaxCheck } from "./checks/node-syntax.js";
 import { runProjectChecks } from "./linter-runner.js";
 import {
   parseIntegrationCheckSuccess,
   workspaceIntegrationCheck
-} from "./workspace-integration-check.js";
+} from "./workspace/workspace-integration-check.js";
 import { isMinimalPackageJsonForTooling, readPackageJsonShape } from "./project-tooling-probe.js";
 import {
   attributeToBaseline,
@@ -37,7 +37,10 @@ import {
 } from "./project-verify-static-checks.js";
 import { runStackRunnableChecks } from "./runnable-gate.js";
 import { reportToolProgress } from "./tool-progress.js";
-import { workspaceQualityScan, type QualitySessionDelta } from "./workspace-quality-scan.js";
+import {
+  workspaceQualityScan,
+  type QualitySessionDelta
+} from "./workspace/workspace-quality-scan.js";
 import {
   isVanillaStaticWebWorkspace,
   listHtmlLinkedScripts,

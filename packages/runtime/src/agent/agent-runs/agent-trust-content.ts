@@ -9,8 +9,8 @@ import { createHash } from "node:crypto";
 import { readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 
-import { splitShellCommandSegments } from "../../tools/shell-command-segments.js";
-import { shellWords } from "../../tools/shell-words.js";
+import { splitShellCommandSegments } from "../../tools/shell/shell-command-segments.js";
+import { shellWords } from "../../tools/shell/shell-words.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 /** Content hashes of a definition's skills (by id) and of the files its script command names. */

@@ -5,7 +5,7 @@ import {
   overlapsDeferredExecution,
   resolveDeferredExecutionPaths
 } from "../../shell-sandbox/cache-paths.js";
-import { resolveContainedWorkingDirectory } from "../../shell-command-segments.js";
+import { resolveContainedWorkingDirectory } from "../../shell/shell-command-segments.js";
 import {
   appendOsSandboxHint,
   appendSkillBuildRecoveryHint,
@@ -39,7 +39,7 @@ import { shellLiveOutputReporter } from "./shell/shell-live-output.js";
 import { modelShellText, readModelShellWindow } from "./shell/terminal-text.js";
 import { shellOutputTotalChars } from "./shell/shell-output-window.js";
 import { waitForShellChange } from "./shell/shell-output-wait.js";
-import { resolveShellTaskHandlerName } from "../../shell-task-actions.js";
+import { resolveShellTaskHandlerName } from "../../shell/shell-task-actions.js";
 import { inSandboxSwitchNote } from "../../shell-sandbox/in-sandbox-switches.js";
 import type { SandboxWideningStore } from "../../shell-sandbox/types.js";
 import {
@@ -49,7 +49,7 @@ import {
   type WorkspaceGrant
 } from "./sandbox-roots.js";
 
-export { resolveShellTaskHandlerName } from "../../shell-task-actions.js";
+export { resolveShellTaskHandlerName } from "../../shell/shell-task-actions.js";
 
 /**
  * How often a file-backed task is re-read while waited on: its output and exit

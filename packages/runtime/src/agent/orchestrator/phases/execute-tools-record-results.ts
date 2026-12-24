@@ -16,7 +16,7 @@ import {
   resolveToolResultHistoryCharLimit,
   SearchClassTurnBudget
 } from "../tool-result-budget.js";
-import { injectWorkspaceVisionFromToolResults } from "../../../tools/workspace-vision-inject.js";
+import { injectWorkspaceVisionFromToolResults } from "../../../tools/workspace/workspace-vision-inject.js";
 import { runDynamicBrowserCollection } from "../dynamic-browser-collection.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { resolveServingModelRuntimeProfile } from "../../../models/model-runtime-profile.js";

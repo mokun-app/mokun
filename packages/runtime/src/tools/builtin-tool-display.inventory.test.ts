@@ -17,7 +17,7 @@ const BLOCKS: readonly DisplayBlock[] = ["facts", "checks", "list", "output", "i
 const GENERIC_FAILURE = JSON.stringify({ ok: false, code: "E_SAMPLE", target: "notes.md" });
 
 async function loadExamples(): Promise<Record<string, ToolDisplayExamples[string]>> {
-  const files = [HERE, join(HERE, "definitions")].flatMap((dir) =>
+  const files = [HERE, join(HERE, "definitions"), join(HERE, "web")].flatMap((dir) =>
     readdirSync(dir)
       .filter((name) => name.endsWith(".display-examples.ts"))
       .map((name) => join(dir, name))

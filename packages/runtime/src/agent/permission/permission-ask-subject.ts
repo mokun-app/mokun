@@ -10,7 +10,7 @@ import { extractWritePathsFromArgs } from "../../tools/tool-effects.js";
 import { leavesSandbox, resolveGitCall } from "../../tools/tool-selectors.js";
 import { truncate } from "../../utils/text-utils.js";
 import { standingTextPreview } from "../provenance/persistent-instruction-sinks.js";
-import { resolveShellTaskHandlerName } from "../../tools/shell-task-actions.js";
+import { resolveShellTaskHandlerName } from "../../tools/shell/shell-task-actions.js";
 import { toolLabelPhrase } from "../formatters/tool-labels.js";
 import {
   browserApprovalPhrase,

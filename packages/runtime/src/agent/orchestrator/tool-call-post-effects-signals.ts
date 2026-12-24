@@ -7,12 +7,12 @@ import { parseProjectVerifyResult } from "../../tools/project-verify-result.js";
 import {
   expandShellCommandSegments,
   isPackageManagerInstallSegment
-} from "../../tools/shell-command-segments.js";
+} from "../../tools/shell/shell-command-segments.js";
 import { isScaffoldEstablished } from "../../tools/stack-bootstrap/scaffold-guard.js";
 import { shellCommandFromToolCall } from "./discovery-craft-policy.js";
 import { buildVerificationBlockedRecoveryMode } from "./recovery-mode.js";
 import { isToolError } from "./tool-executor.js";
-import { resolveEffectiveShellToolName } from "../../tools/shell-task-actions.js";
+import { resolveEffectiveShellToolName } from "../../tools/shell/shell-task-actions.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { shellResultExitedZero, type PostEffectContext } from "./tool-call-post-effects-context.js";
 

@@ -1,6 +1,6 @@
 import type { ProviderToolDefinition } from "../../provider/openai-compatible-gateway.js";
 
-import { ARTIFACT_ACTION_HANDLERS } from "../artifact-actions.js";
+import { ARTIFACT_ACTION_HANDLERS } from "../artifact/artifact-actions.js";
 import { toolIcons } from "./tool-icons.js";
 
 /**

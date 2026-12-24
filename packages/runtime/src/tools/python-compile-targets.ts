@@ -5,7 +5,11 @@
  * `{% if x %}`) make it the input of a template engine, so its errors are only
  * noted.
  */
-import { findAuthoredFiles, readScannableText, workspaceScanPath } from "./workspace-scan-utils.js";
+import {
+  findAuthoredFiles,
+  readScannableText,
+  workspaceScanPath
+} from "./workspace/workspace-scan-utils.js";
 
 /**
  * Project Python files looked through for the folders to compile, shallow ones first.

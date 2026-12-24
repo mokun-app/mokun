@@ -32,7 +32,7 @@ import { isPrivateNetworkHost } from "../../tools/browser-verify/url-validation.
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import { extractWritePathsFromArgs, resolveToolCallEffects } from "../../tools/tool-effects.js";
 import { browserNavigationUrls, browserUploadPaths } from "./browser-call-facts.js";
-import { isArtifactLibraryHost } from "../../tools/artifact-network-policy.js";
+import { isArtifactLibraryHost } from "../../tools/artifact/artifact-network-policy.js";
 import { schemelessSinkUrls } from "./shell-sink-hosts.js";
 import {
   bareHost,

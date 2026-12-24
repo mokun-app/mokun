@@ -5,15 +5,18 @@
 import { workspaceContractCheck } from "../agent/contracts/index.js";
 import { phrase } from "../agent/presentation/display-catalog/render-phrase.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { workspaceAssetIntegrationCheck } from "./workspace-asset-integration-check.js";
-import { workspaceConsistencyCheck } from "./workspace-consistency-check.js";
-import { workspaceEnvironmentCheck } from "./workspace-environment-check.js";
-import { workspaceIntegrationCheck } from "./workspace-integration-check.js";
-import { workspacePackageSecurityCheck } from "./workspace-package-security-check.js";
-import { workspacePerfScan } from "./workspace-perf-scan.js";
-import { workspaceQualityScan, type QualitySessionDelta } from "./workspace-quality-scan.js";
-import { workspaceWebSmoke } from "./workspace-web-smoke.js";
-import { detectHtmlEntry } from "./workspace-static-serve.js";
+import { workspaceAssetIntegrationCheck } from "./workspace/workspace-asset-integration-check.js";
+import { workspaceConsistencyCheck } from "./workspace/workspace-consistency-check.js";
+import { workspaceEnvironmentCheck } from "./workspace/workspace-environment-check.js";
+import { workspaceIntegrationCheck } from "./workspace/workspace-integration-check.js";
+import { workspacePackageSecurityCheck } from "./workspace/workspace-package-security-check.js";
+import { workspacePerfScan } from "./workspace/workspace-perf-scan.js";
+import {
+  workspaceQualityScan,
+  type QualitySessionDelta
+} from "./workspace/workspace-quality-scan.js";
+import { workspaceWebSmoke } from "./workspace/workspace-web-smoke.js";
+import { detectHtmlEntry } from "./workspace/workspace-static-serve.js";
 import { reportToolProgress } from "./tool-progress.js";
 
 export const PROJECT_VERIFY_CHECK_IDS = [

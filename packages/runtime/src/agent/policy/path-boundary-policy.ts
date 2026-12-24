@@ -25,7 +25,7 @@
  *    write site nested the same path under the project.
  */
 
-import { normalizeWorkspaceRelPath } from "../../tools/workspace-scan-utils.js";
+import { normalizeWorkspaceRelPath } from "../../tools/workspace/workspace-scan-utils.js";
 import nodePath from "node:path";
 import { phrase, renderBasePhrase } from "../presentation/display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
@@ -37,7 +37,7 @@ import {
   extractWriteSubjectPaths,
   resolveToolCallEffects
 } from "../../tools/tool-effects.js";
-import { resolveWorkspaceToolPath } from "../../tools/workspace-path-resolve.js";
+import { resolveWorkspaceToolPath } from "../../tools/workspace/workspace-path-resolve.js";
 import {
   canonicalizeFsPath,
   foldWin32Aliases,

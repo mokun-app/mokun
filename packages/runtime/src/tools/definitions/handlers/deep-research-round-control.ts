@@ -9,7 +9,7 @@
  * sources) end it instead of spending the round budget.
  */
 
-import type { ResearchConfidence } from "../../web-research-confidence.js";
+import type { ResearchConfidence } from "../../web/web-research-confidence.js";
 
 import { truncate } from "../../../utils/text-utils.js";
 export type ResearchStopWhen = "saturated" | "sources" | "confidence" | "both";

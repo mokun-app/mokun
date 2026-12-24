@@ -13,7 +13,7 @@ import { recordWorkspaceRead } from "../workspace-tools.js";
 
 import { asStringArray } from "./tool-arg-utils.js";
 
-import { workspaceReduce, type WorkspaceReduceMode } from "../../workspace-reduce.js";
+import { workspaceReduce, type WorkspaceReduceMode } from "../../workspace/workspace-reduce.js";
 
 import {
   documentSkeleton,

@@ -17,7 +17,7 @@
  * target-independent downloads, so any host can stage any target.
  *
  * The runtime resolves `$MOKUN_RESOURCES/ffmpeg/ffmpeg[.exe]`
- * (`packages/runtime/src/tools/artifact-video-encode.ts`).
+ * (`packages/runtime/src/tools/artifact/artifact-video-encode.ts`).
  *
  * CLI: node scripts/stage-ffmpeg.mjs [--dest <dir>] [--target <triple>] [--strict]
  */

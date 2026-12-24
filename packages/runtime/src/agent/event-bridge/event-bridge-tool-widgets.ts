@@ -3,7 +3,7 @@
  * Pure functions — no bridge state — split out to keep the bridge coordinating,
  * not parsing tool output shapes.
  */
-import { resolveEffectiveArtifactToolName } from "../../tools/artifact-actions.js";
+import { resolveEffectiveArtifactToolName } from "../../tools/artifact/artifact-actions.js";
 import { asScalarString } from "../../utils/unknown-record.js";
 import type { InlineWidget } from "../store/agent-store.js";
 import { normalizeChartSpec } from "../../tools/chart/chart-spec.js";

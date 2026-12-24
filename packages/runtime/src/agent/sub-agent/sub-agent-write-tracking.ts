@@ -11,7 +11,7 @@ import type {
   ProviderToolCall
 } from "../../provider/openai-compatible-gateway.js";
 import { resolveObservedWritePaths, toolCallWritesFiles } from "../../tools/tool-effects.js";
-import { isPartialReplaceCommit } from "../../tools/workspace-write.js";
+import { isPartialReplaceCommit } from "../../tools/workspace/workspace-write.js";
 import { renderWriteLedger } from "../orchestrator/write-ledger-message.js";
 import { isNoopWriteResult } from "../orchestrator/write-churn-policy.js";
 import { isToolError } from "../orchestrator/tool-executor.js";

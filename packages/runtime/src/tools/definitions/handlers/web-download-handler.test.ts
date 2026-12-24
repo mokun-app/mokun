@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const served = vi.hoisted(() => ({ body: Buffer.alloc(600, 7) as Buffer, type: "" }));
 
-vi.mock("../../web-search.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../web-search.js")>()),
+vi.mock("../../web/web-search.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../web/web-search.js")>()),
   validateFetchUrl: () => ({ ok: true }),
   safeFetch: async () => ({
     response: new Response(new Uint8Array(served.body), {

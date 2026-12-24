@@ -5,7 +5,10 @@
  */
 import type { Client } from "@modelcontextprotocol/client";
 
-import { parseMcpAppCspDomains, type McpAppCspDomains } from "../tools/artifact-network-policy.js";
+import {
+  parseMcpAppCspDomains,
+  type McpAppCspDomains
+} from "../tools/artifact/artifact-network-policy.js";
 import { isRecord } from "../utils/unknown-record.js";
 import type { HostClass } from "../utils/url-guard.js";
 import { MCP_APP_MAX_RESOURCE_BYTES, MCP_APP_MIME_TYPE } from "./mcp-app-meta.js";

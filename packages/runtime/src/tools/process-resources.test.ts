@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("./definitions/handlers/shell/shell-task-manager.js", () => ({
   killAllShellTasks: mocks.killAllShellTasks
 }));
-vi.mock("./workspace-change-feed.js", () => ({
+vi.mock("./workspace/workspace-change-feed.js", () => ({
   stopAllWorkspaceChangeFeeds: mocks.stopAllWorkspaceChangeFeeds
 }));
 vi.mock("./file-context-watcher.js", () => ({

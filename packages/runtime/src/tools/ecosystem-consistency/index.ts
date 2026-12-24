@@ -6,7 +6,7 @@ import {
   normalizeRelPath,
   resolveCandidateScanPaths,
   type CandidateScanPaths
-} from "../workspace-scan-utils.js";
+} from "../workspace/workspace-scan-utils.js";
 import { analyzePythonConsistency } from "./python-consistency.js";
 import { analyzeRustConsistency } from "./rust-consistency.js";
 import { analyzeGoConsistency, parseGoModulePath } from "./go-consistency.js";

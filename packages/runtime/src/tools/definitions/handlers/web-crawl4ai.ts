@@ -2,7 +2,7 @@ import { execFileLearned } from "../../../platform/learned-exec.js";
 import { buildUserToolEnv } from "../../../platform/user-tool-env.js";
 import { hostSpawnCwd } from "../../../platform/host-spawn-cwd.js";
 import { currentHopAdmission } from "../../tool-call-context.js";
-import { admitEngineUrl } from "../../web-search-ssrf.js";
+import { admitEngineUrl } from "../../web/web-search-ssrf.js";
 import { opClass } from "../../../utils/learned-deadline.js";
 import { extractRecordsFromMarkdown, type WebCollectRecord } from "./web-collect-records.js";
 import { progressHostLabel, reportToolProgress } from "../../tool-progress.js";

@@ -10,7 +10,7 @@ import {
   webFetchErrorPage,
   webFetchPageFromContent,
   type WebFetchPageResult
-} from "../../web-fetch-result.js";
+} from "../../web/web-fetch-result.js";
 
 const escalations: string[] = [];
 

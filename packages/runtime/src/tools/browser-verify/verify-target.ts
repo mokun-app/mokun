@@ -10,7 +10,7 @@ import {
   startStaticServer,
   tryWorkspaceHtmlPathFromFileUrl,
   type StaticServer
-} from "../workspace-static-serve.js";
+} from "../workspace/workspace-static-serve.js";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 

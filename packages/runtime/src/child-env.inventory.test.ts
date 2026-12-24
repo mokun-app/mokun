@@ -9,7 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { findWorkspaceFiles } from "./tools/workspace-scan-utils.js";
+import { findWorkspaceFiles } from "./tools/workspace/workspace-scan-utils.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const SPAWNERS = new Set([
@@ -29,7 +29,7 @@ const SPAWNERS = new Set([
 const FULL_ENV_ALLOW: Record<string, string> = {
   "packages/runtime/src/scip/scip-indexer.ts":
     "bundled SCIP indexer reads the workspace's sources and tsconfig and runs none of them (toolExecEnv only adds the bundled PATH)",
-  "packages/runtime/src/tools/workspace-document-search.ts":
+  "packages/runtime/src/tools/workspace/workspace-document-search.ts":
     "bundled ripgrep file listing; toolExecEnv only adds the bundled PATH"
 };
 

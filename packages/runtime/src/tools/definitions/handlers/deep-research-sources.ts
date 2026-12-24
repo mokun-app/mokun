@@ -25,16 +25,16 @@
 
 import { decodeEntities } from "../../html-to-markdown.js";
 import { parseWebSearchResults } from "../../../agent/formatters/citations.js";
-import type { SearchCallOptions } from "../../web-search.js";
-import { classifySourceHost, type SourceClass } from "../../web-search-filters.js";
+import type { SearchCallOptions } from "../../web/web-search.js";
+import { classifySourceHost, type SourceClass } from "../../web/web-search-filters.js";
 import {
   foldForMatch,
   graphemeCutIndex,
   latinEquivalentLength,
   segmentWords
 } from "../../../utils/text-segmentation.js";
-import { lexicalTerms } from "../../web-passage-select.js";
-import { canonicalSourceKey, sourceSiteKey } from "../../web-search-url-normalize.js";
+import { lexicalTerms } from "../../web/web-passage-select.js";
+import { canonicalSourceKey, sourceSiteKey } from "../../web/web-search-url-normalize.js";
 import type { WebToolHandlerDeps } from "./web-tool-handlers-types.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import type { ResearchSearchHit, ResearchSearchSource } from "../../research-search-source.js";

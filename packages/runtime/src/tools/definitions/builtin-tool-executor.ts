@@ -38,16 +38,16 @@ import { type AnalysisKernelDeps } from "./handlers/analysis-tool-handlers.js";
 import type { MemoryService } from "../../memory/memory-service.js";
 import { notifyWorkspaceAgentEdit } from "./workspace-tools.js";
 import { toolCallIsReadOnly } from "../tool-effects.js";
-import { invalidateDocumentFileListings } from "../workspace-document-search.js";
+import { invalidateDocumentFileListings } from "../workspace/workspace-document-search.js";
 import type { CodeRepairSession } from "../../diagnostics/code-repair-session.js";
-import { type SearchCallOptions } from "../web-search.js";
-import type { ResearchPlanner } from "../web-digest.js";
+import { type SearchCallOptions } from "../web/web-search.js";
+import type { ResearchPlanner } from "../web/web-digest.js";
 import type { SkillPathLookup } from "../../skills/skill-path-resolve.js";
 import { type ChatDeliverableScope } from "../../chat/chat-session-layout.js";
 import type { ImageAttachment } from "../../image/types.js";
 import { baselineGitControl } from "../host-git.js";
 import { resolveEffectiveSessionToolName } from "../session-actions.js";
-import { finalizeShellGovernance, prepareShellGovernance } from "../shell-governance.js";
+import { finalizeShellGovernance, prepareShellGovernance } from "../shell/shell-governance.js";
 import {
   CheckpointRefusedError,
   formatCheckpointRefusal,
@@ -64,7 +64,7 @@ export type {
   UserInputResolution
 } from "./handlers/user-input-tool-handlers.js";
 import type { UserInputRequest, UserInputResolution } from "./handlers/user-input-tool-handlers.js";
-import type { WebFetchPageResult } from "../web-fetch-result.js";
+import type { WebFetchPageResult } from "../web/web-fetch-result.js";
 import type { SkillLoadAck } from "./handlers/skill-loader-tool-handlers.js";
 
 export interface BuiltinToolExecutorDeps
@@ -80,7 +80,7 @@ export interface BuiltinToolExecutorDeps
   /** Goal-directed digest of long fetched pages. Null = use raw content; `WEB_DIGEST_NOT_RELEVANT` = nothing for the goal. */
   summarizeWebContent?: (content: string, goal: string, url: string) => Promise<string | null>;
   /** Local embedder for `web_fetch` passage ranking; unset when semantic embeddings are switched off. */
-  passageEmbedder?: import("../web-passage-select.js").PassageEmbedder;
+  passageEmbedder?: import("../web/web-passage-select.js").PassageEmbedder;
   /** Capped planner / gap-analysis / evidence completion for deep_research. Null = heuristics. */
   runResearchPlanner?: ResearchPlanner;
   /** Fetch engine for web_fetch; read live per escalation. */

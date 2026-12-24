@@ -9,7 +9,7 @@ import type { DesignMediumEntryDeps } from "../../../design/design-medium-entry.
 import { handleCreateOrUpdateArtifact, handlePatchArtifact } from "./artifact-write-handlers.js";
 import type { WorkspaceGrant } from "./sandbox-roots.js";
 import type { FilmEvidenceDeps } from "./artifact-film-handlers.js";
-import { resolveArtifactHandlerName } from "../../artifact-actions.js";
+import { resolveArtifactHandlerName } from "../../artifact/artifact-actions.js";
 import { runFrontdoorDelegate } from "../../frontdoor-delegation.js";
 
 export { resolveArtifactPath } from "./artifact-resolve.js";

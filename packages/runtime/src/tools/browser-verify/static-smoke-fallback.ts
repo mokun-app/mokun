@@ -7,7 +7,7 @@
 
 import { isRecord } from "../../utils/unknown-record.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { workspaceWebSmoke } from "../workspace-web-smoke.js";
+import { workspaceWebSmoke } from "../workspace/workspace-web-smoke.js";
 
 export interface StaticSmokeFallback {
   success: boolean;

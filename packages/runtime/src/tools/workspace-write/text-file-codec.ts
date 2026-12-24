@@ -9,7 +9,7 @@
 
 import { readFile } from "node:fs/promises";
 
-import { decodeDelimitedBytes, stripBom } from "../run-analysis-delimited-text.js";
+import { decodeDelimitedBytes, stripBom } from "../run-analysis/run-analysis-delimited-text.js";
 
 export type LineEnding = "\n" | "\r\n";
 

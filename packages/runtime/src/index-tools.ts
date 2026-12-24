@@ -6,7 +6,7 @@ export {
   type ReadResult,
   type ReadMode,
   type IndentationParams
-} from "./tools/workspace-read.js";
+} from "./tools/workspace/workspace-read.js";
 export {
   WorkspaceWriteTools,
   ReadStateTracker,
@@ -15,9 +15,9 @@ export {
   type CreateFileResult,
   type AppendFileResult,
   type WorkspaceWriteOptions
-} from "./tools/workspace-write.js";
+} from "./tools/workspace/workspace-write.js";
 export { rgSearch, rgGlob } from "./tools/ripgrep.js";
-export { AnalysisKernelHost } from "./tools/run-analysis-kernel.js";
+export { AnalysisKernelHost } from "./tools/run-analysis/run-analysis-kernel.js";
 export {
   astGrepSearch,
   formatAstGrepMatches,
@@ -40,8 +40,8 @@ export {
   workspaceChangeFeed,
   stopAllWorkspaceChangeFeeds,
   type WorkspaceChangeBatch
-} from "./tools/workspace-change-feed.js";
-export { expandHome } from "./tools/workspace-path-resolve.js";
+} from "./tools/workspace/workspace-change-feed.js";
+export { expandHome } from "./tools/workspace/workspace-path-resolve.js";
 export { isWatchNoisePath, WATCH_NOISE_DIRECTORY_NAMES } from "./tools/watch-noise-path.js";
 export {
   getLoginShellEnv,
@@ -73,7 +73,7 @@ export {
   type SearchCallOptions,
   type SearchResult as WebSearchResultItem,
   createWebSearchToolDefinitions
-} from "./tools/web-search.js";
+} from "./tools/web/web-search.js";
 export {
   splitShellCommandSegments,
   splitShellCommandDisplaySteps,
@@ -81,13 +81,13 @@ export {
   commandContainsNestedShellExecution,
   resolveShellCommandCwd,
   stripLeadingEnvAssignments
-} from "./tools/shell-command-segments.js";
+} from "./tools/shell/shell-command-segments.js";
 export {
   suggestShellAllowRules,
   suggestShellCommandAllowPrefixes,
   type ShellAllowRuleSuggestion,
   type ShellAllowRuleKind
-} from "./tools/shell-allow-prefix-policy.js";
+} from "./tools/shell/shell-allow-prefix-policy.js";
 export {
   normalizeAllowedCommands,
   mergeAllowedCommands,
@@ -95,7 +95,7 @@ export {
   saveGlobalAllowedCommands,
   resolveAllowedCommandsForSettingsUpdate,
   isShellCommandAllowed
-} from "./tools/shell-allowlist-policy.js";
+} from "./tools/shell/shell-allowlist-policy.js";
 export {
   buildShellSafetyWarning,
   classifyShellSafety,
@@ -106,7 +106,7 @@ export {
   type ShellSafetyLevel,
   type ShellSafetyScope,
   type ShellSafetyVerdict
-} from "./tools/shell-safety-policy.js";
+} from "./tools/shell/shell-safety-policy.js";
 export {
   applyShellSandboxSettings,
   isOsShellSandboxActive,
@@ -314,15 +314,15 @@ export {
   createResearchPlanner,
   looksLikeContaminatedWebDigest,
   type WebContentDigester
-} from "./tools/web-digest.js";
+} from "./tools/web/web-digest.js";
 export {
   webFetchErrorPage,
   webFetchPageFromContent,
   prependWebFetchRedirectNotice,
   formatWebFetchRedirectNotice,
   type WebFetchPageResult
-} from "./tools/web-fetch-result.js";
-export { pageFavicon } from "./tools/web-page-favicon.js";
+} from "./tools/web/web-fetch-result.js";
+export { pageFavicon } from "./tools/web/web-page-favicon.js";
 export {
   buildWarmSideCall,
   looksLikeInBandToolCall,

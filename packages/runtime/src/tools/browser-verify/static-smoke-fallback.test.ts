@@ -16,7 +16,7 @@ vi.mock("../browser-verify-runner.js", async (importOriginal) => ({
   }))
 }));
 
-const { workspaceBrowserVerifyFromArgs } = await import("../workspace-browser-verify.js");
+const { workspaceBrowserVerifyFromArgs } = await import("../workspace/workspace-browser-verify.js");
 
 describe("browser verify without a browser", () => {
   it("runs the static web smoke itself and names no other verify tool", async () => {

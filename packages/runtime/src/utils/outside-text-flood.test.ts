@@ -18,8 +18,8 @@ import { sniffFavicon } from "../tools/browser-pane/browser-pane-favicon-image.j
 import { extractRelevantFilePaths } from "../tools/compaction-rehydration.js";
 import { htmlToText } from "../tools/document/formats/email.js";
 import { linkedResultsOf } from "../tools/research-search-source.js";
-import { parseWebFetchEngineNotice } from "../tools/web-fetch-result.js";
-import { formatHtmlSkeleton } from "../tools/web-search-page-fetch.js";
+import { parseWebFetchEngineNotice } from "../tools/web/web-fetch-result.js";
+import { formatHtmlSkeleton } from "../tools/web/web-search-page-fetch.js";
 import { markdownToPlainText } from "./markdown-plain-text.js";
 
 /**

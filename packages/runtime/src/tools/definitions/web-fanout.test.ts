@@ -8,8 +8,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { RESEARCH_NOTES_REL } from "../web-research-ledger.js";
-import { webFetchPageFromContent } from "../web-fetch-result.js";
+import { RESEARCH_NOTES_REL } from "../web/web-research-ledger.js";
+import { webFetchPageFromContent } from "../web/web-fetch-result.js";
 import { executeBuiltinTool } from "./builtin-tool-executor.js";
 import { makeTempDir } from "@mokun/core/test-support";
 

@@ -14,10 +14,10 @@
  * tiers in `discovery-*-policy.ts`, shell file touches in `shell-path-resolution.ts`).
  */
 
-import { normalizeWorkspaceRelPath } from "../../tools/workspace-scan-utils.js";
+import { normalizeWorkspaceRelPath } from "../../tools/workspace/workspace-scan-utils.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { resolveEffectiveShellToolName } from "../../tools/shell-task-actions.js";
-import { looksLikeShellFileReadCommand } from "../../tools/shell-file-read-policy.js";
+import { resolveEffectiveShellToolName } from "../../tools/shell/shell-task-actions.js";
+import { looksLikeShellFileReadCommand } from "../../tools/shell/shell-file-read-policy.js";
 import { shellCommandFromToolCall } from "./discovery-craft-policy.js";
 import { readTargetPaths } from "./tool-call-parsing.js";
 import { isWorkspaceDiscoveryCall } from "./tool-progress-classes.js";

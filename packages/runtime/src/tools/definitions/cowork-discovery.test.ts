@@ -15,8 +15,8 @@ import { countSearchMatchLines } from "../../agent/presentation/result-evidence.
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { generateCoworkCorpus, type CoworkCorpus } from "../document/fixtures/cowork-corpus.js";
 import { capTotalMatches, isRgMatchLine } from "../ripgrep.js";
-import { webFetchPageFromContent } from "../web-fetch-result.js";
-import { numericCandidates } from "../workspace-document-search.js";
+import { webFetchPageFromContent } from "../web/web-fetch-result.js";
+import { numericCandidates } from "../workspace/workspace-document-search.js";
 import { executeBuiltinTool, type BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
 import { buildWorkspaceGrants } from "./handlers/sandbox-roots.js";
 

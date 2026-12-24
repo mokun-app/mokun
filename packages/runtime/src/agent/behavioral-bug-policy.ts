@@ -12,7 +12,7 @@ import { RECOVERY_EVIDENCE_SCOPE } from "./orchestrator/recovery-evidence-scope.
 import { sniffBehavioralVerifyRecipe } from "./behavioral-verify-recipes.js";
 import { extractMentionedPaths } from "./slice-orchestrator.js";
 import type { TaskHarnessContext } from "./task-harness/task-harness-types.js";
-import { isServedSource } from "../tools/workspace-static-serve.js";
+import { isServedSource } from "../tools/workspace/workspace-static-serve.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 const NON_HTML_SOURCE_PATH_RE =

@@ -13,7 +13,7 @@ import { buildUserToolEnv } from "../../../platform/user-tool-env.js";
 import { promisify } from "node:util";
 
 import { hostSpawnCwd } from "../../../platform/host-spawn-cwd.js";
-import { resolveBundledPython } from "../../run-analysis-python.js";
+import { resolveBundledPython } from "../../run-analysis/run-analysis-python.js";
 
 const execFileAsync = promisify(execFile);
 /**

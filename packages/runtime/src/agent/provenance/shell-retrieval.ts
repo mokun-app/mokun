@@ -10,9 +10,9 @@ import {
   expandShellCommandSegments,
   stripLeadingEnvAssignments,
   tokenizeSegment
-} from "../../tools/shell-command-segments.js";
-import { parseShellEffects } from "../../tools/shell-effects.js";
-import { parseShell } from "../../tools/shell-parse.js";
+} from "../../tools/shell/shell-command-segments.js";
+import { parseShellEffects } from "../../tools/shell/shell-effects.js";
+import { parseShell } from "../../tools/shell/shell-parse.js";
 import { SHELL_WRITE_TOOLS } from "../../tools/tool-effects.js";
 import { extractUrlsAndDomains } from "./tool-result-provenance.js";
 import { textNamesHost } from "./user-named-hosts.js";

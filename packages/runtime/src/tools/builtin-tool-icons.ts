@@ -33,7 +33,7 @@ import { WORKPLAN_TOOLS_ICONS } from "./definitions/workplan-tools.js";
 import { WORKSPACE_QA_TOOL_SCHEMAS_ICONS } from "./definitions/workspace-qa-tool-schemas.js";
 import { WORKSPACE_READ_TOOL_SCHEMAS_ICONS } from "./definitions/workspace-read-tool-schemas.js";
 import { WORKSPACE_WRITE_TOOL_SCHEMAS_ICONS } from "./definitions/workspace-write-tool-schemas.js";
-import { WEB_SEARCH_TOOL_DEFINITIONS_ICONS } from "./web-search-tool-definitions.js";
+import { WEB_SEARCH_TOOL_DEFINITIONS_ICONS } from "./web/web-search-tool-definitions.js";
 
 /**
  * Rail icon of every builtin tool, declared beside its definition. A name

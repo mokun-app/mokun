@@ -8,7 +8,7 @@ import {
   findWorkspaceFiles,
   normalizeRelPath,
   REPO_CONTEXT_MAP_FILE_RE
-} from "../tools/workspace-scan-utils.js";
+} from "../tools/workspace/workspace-scan-utils.js";
 import { isSelfHostedProviderUrl } from "../provider/provider-url-utils.js";
 import { isLocalProvider } from "../provider/provider-types.js";
 import { isCustomProviderId } from "../settings/global-provider-settings.js";
@@ -48,7 +48,7 @@ import {
   writeWorkspaceScanCache,
   type WorkspaceScanSnapshot
 } from "./workspace-scan-cache.js";
-import { DEFAULT_SCAN_IGNORED_DIRS } from "../tools/workspace-scan-utils.js";
+import { DEFAULT_SCAN_IGNORED_DIRS } from "../tools/workspace/workspace-scan-utils.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export type {

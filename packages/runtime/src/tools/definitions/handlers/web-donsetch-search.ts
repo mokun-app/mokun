@@ -14,7 +14,7 @@ import { execFile } from "node:child_process";
 import { settleExecFailure } from "../../../platform/learned-exec.js";
 import { opClass, startLearnedDeadline } from "../../../utils/learned-deadline.js";
 import { forgetDonsetchBinary, resolveDonsetchBinary, donsetchEnv } from "./web-donsetch.js";
-import type { SearchResult } from "../../web-search-types.js";
+import type { SearchResult } from "../../web/web-search-types.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import { currentToolCallSignal } from "../../tool-call-context.js";
 

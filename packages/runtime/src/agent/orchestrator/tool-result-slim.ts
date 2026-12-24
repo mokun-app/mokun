@@ -1,7 +1,7 @@
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import { skillBodiesIn } from "../../skills/skill-history.js";
 import { graphemeCutIndex } from "../../utils/text-segmentation.js";
-import { PASSAGE_GAP_MARKER } from "../../tools/web-passage-select.js";
+import { PASSAGE_GAP_MARKER } from "../../tools/web/web-passage-select.js";
 import { trimLeading, trimTrailing } from "../../utils/char-trim.js";
 
 /** Longest identifier kept in the closet (chars). @provenance cap */

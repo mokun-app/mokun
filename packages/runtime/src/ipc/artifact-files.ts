@@ -27,7 +27,7 @@ import {
   ARTIFACT_INERT_CSP,
   artifactResponseCsp,
   isRenderedArtifactMime
-} from "../tools/artifact-network-policy.js";
+} from "../tools/artifact/artifact-network-policy.js";
 import {
   listChatFiles,
   resolveChatFileAcrossRoots,
@@ -37,7 +37,7 @@ import { CHATS_DIR, chatSessionRoot } from "../chat/chat-session-layout.js";
 import { isValidSessionId } from "../chat/session-id.js";
 import { canonicalizeFsPath, relativeInside } from "../tools/workspace-write/path-identity.js";
 import { docxWithTableWidths } from "../tools/office-edit/docx-table-grid.js";
-import { staticContentType } from "../tools/workspace-static-serve.js";
+import { staticContentType } from "../tools/workspace/workspace-static-serve.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { resolveFileInRoots } from "./document-preview.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";

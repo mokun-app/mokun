@@ -23,14 +23,14 @@ import {
   shellArgv0Brief,
   shellStepSummary
 } from "./shell-step-presentation.js";
-import { resolveEffectiveArtifactToolName } from "../../tools/artifact-actions.js";
+import { resolveEffectiveArtifactToolName } from "../../tools/artifact/artifact-actions.js";
 import { resolveEffectiveSessionToolName } from "../../tools/session-actions.js";
 import { sessionStepPhrases } from "./session-message-result.js";
 import { resolveStepDescription } from "./step-description.js";
 import { railOutcome, resolveRailTitle, stoppedStepTitle } from "./tool-rail-titles.js";
 import { deriveStepOutcome, type StepOutcome } from "../airlock/display-outcome.js";
 import { BUILTIN_TOOL_ICONS } from "../../tools/builtin-tool-icons.js";
-import { resolveShellTaskHandlerName } from "../../tools/shell-task-actions.js";
+import { resolveShellTaskHandlerName } from "../../tools/shell/shell-task-actions.js";
 import type {
   DisplayPhrase,
   FileChangeStat,

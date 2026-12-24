@@ -7,7 +7,7 @@
  * unbalanced tags, script errors, libraries that did not load, requests the
  * viewer blocks, horizontal overflow, empty panels and (pages with a medium) low
  * text contrast are reported into history; a motion design page (animation,
- * 3D object) is also sampled as a film (`tools/artifact-motion-check.ts`:
+ * 3D object) is also sampled as a film (`tools/artifact/artifact-motion-check.ts`:
  * empty first frame, frozen stretches, text cut off or overlapping, a picture
  * that differs after scrubbing back, layout properties animated, clock / random / network at play time). The page's
  * visible figures are held to what the user and this chat's tools gave
@@ -22,20 +22,20 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { ARTIFACT_LIBRARY_HOSTS } from "../../tools/artifact-network-policy.js";
+import { ARTIFACT_LIBRARY_HOSTS } from "../../tools/artifact/artifact-network-policy.js";
 import {
   inspectRenderedPage,
   type RenderedPageInspection
 } from "../../tools/browser-verify/render-export.js";
 import { PAGE_MEDIUM_ATTRIBUTE, pageMedium } from "../../design/design-project-fact.js";
 import { isDesignOutputType, type DesignOutputType } from "../../design/design-project.js";
-import { isMotionOutputType } from "../../tools/artifact-video.js";
+import { isMotionOutputType } from "../../tools/artifact/artifact-video.js";
 import {
   checkMotionPage,
   formatMotionFindings,
   type MotionCheckInput
-} from "../../tools/artifact-motion-check.js";
-import type { MotionFinding } from "../../tools/artifact-motion-source.js";
+} from "../../tools/artifact/artifact-motion-check.js";
+import type { MotionFinding } from "../../tools/artifact/artifact-motion-source.js";
 import { currentObservedToolResults } from "../../tools/tool-call-context.js";
 import {
   inventedPageFigures,

@@ -41,7 +41,7 @@ import { isToolResultFailure } from "../../agent/tool-result-outcome.js";
 import { versionArtifactPreImage } from "./handlers/artifact-manifest.js";
 import { isHarnessOwnedPath } from "../../agent/policy/path-boundary-policy.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { resolveWorkspaceToolAbsPath } from "../workspace-path-resolve.js";
+import { resolveWorkspaceToolAbsPath } from "../workspace/workspace-path-resolve.js";
 import {
   extractWritePathsFromArgs,
   extractWrittenPathsFromResult,

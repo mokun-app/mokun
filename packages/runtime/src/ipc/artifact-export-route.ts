@@ -1,8 +1,8 @@
 /**
  * `GET /api/artifacts/<sessionId>/<ref>?export=<format>` — an HTML chat
- * artifact as a download (`tools/artifact-export.ts`; formats
+ * artifact as a download (`tools/artifact/artifact-export.ts`; formats
  * `ARTIFACT_EXPORT_FORMATS`). Video formats take `duration` (s), `fps` and
- * `device` (`tools/artifact-video.ts`); a client that hangs up cancels the
+ * `device` (`tools/artifact/artifact-video.ts`); a client that hangs up cancels the
  * filming. A finished export may carry `X-Mokun-Export-Note` (report-only:
  * `image-only-slides=2,5` = those slides of a `pptx` stayed pictures; `missing-fonts=A,B` =
  * those typefaces (URI-encoded) could not be embedded in it; `chart-fallbacks=3:data,5:kind` =
@@ -18,7 +18,7 @@
  * the same stills from its own folder; it has no chat artifact folder, so `zip`, `pptx` and
  * `pptx_image` are refused (400).
  *
- * `export=wav` is the sound a motion page declares (`tools/artifact-motion-sound.ts`); the page's own
+ * `export=wav` is the sound a motion page declares (`tools/artifact/artifact-motion-sound.ts`); the page's own
  * preview plays the same file from `<page path>.mokun-sound.wav` (`serveArtifactSoundtrack`, served
  * inline with byte ranges so the page's `<audio>` can seek), under the page's own scope.
  * Video notes add `sound-skipped=opus|encoder|failed` (the file is silent).
@@ -27,7 +27,7 @@
 import path from "node:path";
 import type { ServerResponse } from "node:http";
 
-import { ARTIFACT_INERT_CSP } from "../tools/artifact-network-policy.js";
+import { ARTIFACT_INERT_CSP } from "../tools/artifact/artifact-network-policy.js";
 import { promotionUnit, resolveChatFileAcrossRoots } from "../chat/chat-files.js";
 import {
   CHAT_ARTIFACTS_DIR,
@@ -37,14 +37,14 @@ import {
   chatProjectLibraryRoot,
   chatSessionRoot
 } from "../chat/chat-session-layout.js";
-import { SOUNDTRACK_SUFFIX } from "../tools/artifact-motion-sound.js";
+import { SOUNDTRACK_SUFFIX } from "../tools/artifact/artifact-motion-sound.js";
 import {
   ARTIFACT_EXPORT_FORMATS,
   exportHtmlArtifact,
   isArtifactExportFormat
-} from "../tools/artifact-export.js";
+} from "../tools/artifact/artifact-export.js";
 import { readProjectExportTemplate } from "../design/project-export-template.js";
-import { parseVideoExportQuery } from "../tools/artifact-video.js";
+import { parseVideoExportQuery } from "../tools/artifact/artifact-video.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 import {
   ARTIFACT_FS_AREA,

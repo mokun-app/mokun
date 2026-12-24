@@ -4,7 +4,7 @@ import { execFileLearned } from "../platform/learned-exec.js";
 import { isSourceCodePath } from "../project-knowledge/project-knowledge-helpers.js";
 import { extractFileSkeleton, NO_DEFINITIONS } from "../tools/file-skeleton.js";
 import { hostGit } from "../tools/host-git.js";
-import { gitChangedFiles } from "../tools/workspace-scan-utils.js";
+import { gitChangedFiles } from "../tools/workspace/workspace-scan-utils.js";
 import { opClass } from "../utils/learned-deadline.js";
 import { latinEquivalentLength, segmentWords } from "../utils/text-segmentation.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

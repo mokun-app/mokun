@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
-import { webFetchPageFromContent } from "../../web-fetch-result.js";
+import { webFetchPageFromContent } from "../../web/web-fetch-result.js";
 import { handleWebMonitor } from "./web-monitor-handler.js";
 import type { WebToolHandlerDeps } from "./web-tool-handlers-types.js";
 

@@ -14,8 +14,8 @@ import type { DocumentBlock } from "../../document-writer-types.js";
 import { extractDocumentText } from "../../document-extractor.js";
 import type { OfficeInventoryEntry } from "../../office-dropped.js";
 import { readOfficeSidecar, type OfficeSidecarKind } from "../../office-sidecar.js";
-import type { SlideSpec } from "../../presentation-generator-types.js";
-import { presentationSlideInventory } from "../../presentation-spec-normalizer.js";
+import type { SlideSpec } from "../../presentation/presentation-generator-types.js";
+import { presentationSlideInventory } from "../../presentation/presentation-spec-normalizer.js";
 import { spreadsheetSheetInventory } from "./spreadsheet-spec-parse.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../../utils/unknown-error.js";
 

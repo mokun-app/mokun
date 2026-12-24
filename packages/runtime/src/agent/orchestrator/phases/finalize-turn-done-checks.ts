@@ -51,7 +51,7 @@ import {
   type ResolvedProjectTest
 } from "../../../tools/project-test-resolve.js";
 import { environmentBlockedReason } from "../../../tools/test-environment.js";
-import { isTestFilePath } from "../../../tools/workspace-scan-utils.js";
+import { isTestFilePath } from "../../../tools/workspace/workspace-scan-utils.js";
 import { truncate } from "../../../utils/text-utils.js";
 import {
   detectWorkspaceManifest,

@@ -9,7 +9,7 @@ import path from "node:path";
 
 import { zipSync } from "fflate";
 
-import { looseArtifactFiles } from "../tools/artifact-loose-files.js";
+import { looseArtifactFiles } from "../tools/artifact/artifact-loose-files.js";
 
 /** The deepest folder holding every file, so relative references keep working in the archive. */
 function commonDirectory(files: readonly string[]): string {

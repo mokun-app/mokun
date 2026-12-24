@@ -22,12 +22,12 @@ import { releaseProxyIdentity } from "../tools/shell-sandbox/registry-proxy.js";
 import { shellSandboxSettingsAreClosed } from "../tools/shell-sandbox/sandbox-platform.js";
 import type { SandboxWidening, SandboxWideningStore } from "../tools/shell-sandbox/types.js";
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
-import { isShellCommandAllowed } from "../tools/shell-allowlist-policy.js";
-import { segmentCommandWord } from "../tools/shell-command-segments.js";
-import { parseShell } from "../tools/shell-parse.js";
-import { suggestShellEscalationGrants } from "../tools/shell-allow-prefix-policy.js";
-import { escalationOperationOf } from "../tools/shell-escalation-operations.js";
-import { isBlanketSafeCommandBase } from "../tools/shell-read-only.js";
+import { isShellCommandAllowed } from "../tools/shell/shell-allowlist-policy.js";
+import { segmentCommandWord } from "../tools/shell/shell-command-segments.js";
+import { parseShell } from "../tools/shell/shell-parse.js";
+import { suggestShellEscalationGrants } from "../tools/shell/shell-allow-prefix-policy.js";
+import { escalationOperationOf } from "../tools/shell/shell-escalation-operations.js";
+import { isBlanketSafeCommandBase } from "../tools/shell/shell-read-only.js";
 import { parseNormalizedToolArguments } from "../tools/tool-arg-normalize.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import {

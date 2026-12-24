@@ -106,7 +106,7 @@
       "kind": "code-or-enum",
       "note": "project file paths per stack (App.xcodeproj/project.pbxproj is one file, not a directory) — reviewed 2026-11-28"
     },
-    "tools/artifact-network-policy.ts": {
+    "tools/artifact/artifact-network-policy.ts": {
       "count": 1,
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
@@ -196,7 +196,7 @@
       "kind": "code-or-enum",
       "note": "the default deferred chat tool names, reviewed as tool identifiers"
     },
-    "tools/deck-table-script.ts": {
+    "tools/deck/deck-table-script.ts": {
       "count": 1,
       "kind": "code-or-enum",
       "note": "NON_TEXT: DOM tag names of non-text elements, which keep a cell from being native table text"
@@ -266,22 +266,22 @@
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
     },
-    "tools/presentation-ooxml-extras.ts": {
+    "tools/presentation/presentation-ooxml-extras.ts": {
       "count": 1,
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
     },
-    "tools/presentation-spec-normalizer.ts": {
+    "tools/presentation/presentation-spec-normalizer.ts": {
       "count": 1,
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
     },
-    "tools/shell-governance.ts": {
+    "tools/shell/shell-governance.ts": {
       "count": 1,
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
     },
-    "tools/shell-live-probe.ts": {
+    "tools/shell/shell-live-probe.ts": {
       "count": 2,
       "kind": "code-or-enum",
       "note": "curl option names and docker / kubectl verbs: CLI tokens, no human language — reviewed 2026-11-13"
@@ -311,7 +311,7 @@
       "kind": "code-or-enum",
       "note": "builtin tool names: the file-listing search tools and the read-only tools whose output carries no file content (tool identifiers, not human words) — reviewed 2026-11-07"
     },
-    "tools/workspace-asset-integration-check.ts": {
+    "tools/workspace/workspace-asset-integration-check.ts": {
       "count": 1,
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { isNewsPublisherHost, listNewsPublisherHosts } from "./news-publishers.js";
-import { classifySourceHost } from "./web-search-filters.js";
+import { classifySourceHost } from "./web/web-search-filters.js";
 
 describe("news publisher registry", () => {
   it("matches a registered host and its subdomains, never a lookalike", () => {

@@ -1,6 +1,6 @@
 /**
  * Ambient types for `gifenc` (MIT, ships no types). Only the surface the
- * video export uses (`tools/artifact-video-encode.ts`); the package is CJS,
+ * video export uses (`tools/artifact/artifact-video-encode.ts`); the package is CJS,
  * so the loader picks whichever of the namespace / `default` carries the API.
  *
  * Shapes verified against gifenc@1.0.3.

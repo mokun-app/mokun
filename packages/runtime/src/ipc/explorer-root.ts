@@ -14,7 +14,7 @@ import {
   type WorkspaceGrant
 } from "../tools/definitions/handlers/sandbox-roots.js";
 import type { UserChangeRecorder } from "../checkpoints/checkpoint-user-runs.js";
-import { workspaceChangeFeed } from "../tools/workspace-change-feed.js";
+import { workspaceChangeFeed } from "../tools/workspace/workspace-change-feed.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
 
 export const WORKSPACE_FILE_ROOTS = ["workspace", "working-folder"] as const;

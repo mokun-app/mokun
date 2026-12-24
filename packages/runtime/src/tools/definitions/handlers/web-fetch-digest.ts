@@ -1,18 +1,18 @@
-import { WEB_DIGEST_NOT_RELEVANT } from "../../web-digest.js";
+import { WEB_DIGEST_NOT_RELEVANT } from "../../web/web-digest.js";
 import {
   selectGoalPassages,
   semanticPassageScores,
   type SemanticPassageScores
-} from "../../web-passage-select.js";
+} from "../../web/web-passage-select.js";
 import { scaleToolBudget } from "../../tool-call-context.js";
 import { latinEquivalentLength } from "../../../utils/text-segmentation.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";
-import { appendWebResearchNotes, RESEARCH_NOTES_REL } from "../../web-research-ledger.js";
+import { appendWebResearchNotes, RESEARCH_NOTES_REL } from "../../web/web-research-ledger.js";
 import type { WebToolHandlerDeps } from "./web-tool-handlers-types.js";
 import { progressHostLabel, reportToolProgress } from "../../tool-progress.js";
 import { phrase } from "../../../agent/presentation/display-catalog/render-phrase.js";
 import { absolutizeMarkdownUrls } from "../../html-to-markdown.js";
-import { readablePageMarkdown } from "../../web-page-links.js";
+import { readablePageMarkdown } from "../../web/web-page-links.js";
 
 /**
  * Model-facing page budgets in Latin-character equivalents, sized for the

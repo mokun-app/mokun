@@ -4,8 +4,8 @@ import {
   segmentCommandWord,
   splitShellCommandDisplaySteps,
   tokenizeSegment
-} from "../../tools/shell-command-segments.js";
-import { shellWords } from "../../tools/shell-words.js";
+} from "../../tools/shell/shell-command-segments.js";
+import { shellWords } from "../../tools/shell/shell-words.js";
 import type { DisplayPhrase, PresentationPhase } from "../../contracts/presentation-types.js";
 
 /** The command a shell step ran, from its parsed args or the still-streaming args preview. */

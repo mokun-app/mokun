@@ -13,14 +13,14 @@ import { describe, expect, it } from "vitest";
 const TOOLS_DIR = path.dirname(fileURLToPath(import.meta.url));
 
 /** "incognito-flag": takes the flag and keeps the chat's content in memory. */
-const INCOGNITO_FLAG = ["web-search.ts", "document/artifact-cache.ts"];
+const INCOGNITO_FLAG = ["web/web-search.ts", "document/artifact-cache.ts"];
 
 /** Writes land in the chat's session root / workspace, purged with the chat or the user's own deliverable. */
 const SESSION_ROOT = [
   "anchored-edit.ts",
-  "artifact-export-pptx.ts",
-  "artifact-video-capture.ts",
-  "artifact-video.ts",
+  "artifact/artifact-export-pptx.ts",
+  "artifact/artifact-video-capture.ts",
+  "artifact/artifact-video.ts",
   "browser-pane/browser-pane-baselines.ts",
   "browser-pane/browser-pane-downloads.ts",
   "browser-pane/browser-pane-workflows.ts",
@@ -46,17 +46,17 @@ const SESSION_ROOT = [
   "office-edit/pdf-lib-engine.ts",
   "office-edit/pdf-lib-pages.ts",
   "office-sidecar.ts",
-  "presentation-generator.ts",
-  "presentation-ooxml-extras.ts",
-  "run-analysis-host-channel.ts",
-  "run-analysis-output.ts",
+  "presentation/presentation-generator.ts",
+  "presentation/presentation-ooxml-extras.ts",
+  "run-analysis/run-analysis-host-channel.ts",
+  "run-analysis/run-analysis-output.ts",
   "stack-bootstrap/executor-node.ts",
   "stack-bootstrap/marker.ts",
   "stack-bootstrap/scaffold-utils.ts",
-  "web-research-ledger.ts",
-  "web-search-page-fetch.ts",
-  "workspace-user-write.ts",
-  "workspace-write.ts",
+  "web/web-research-ledger.ts",
+  "web/web-search-page-fetch.ts",
+  "workspace/workspace-user-write.ts",
+  "workspace/workspace-write.ts",
   "workspace-write/batch.ts",
   "workspace-write/transform-file.ts"
 ];
@@ -80,9 +80,9 @@ const NO_CHAT_CONTENT = [
   "document/media-transcription.ts",
   "git-control-store.ts",
   "mcp-allowlist-policy.ts",
-  "run-analysis-kernel.ts",
-  "run-analysis-python-cache.ts",
-  "shell-allowlist-policy.ts",
+  "run-analysis/run-analysis-kernel.ts",
+  "run-analysis/run-analysis-python-cache.ts",
+  "shell/shell-allowlist-policy.ts",
   "shell-sandbox/cache-paths.ts",
   "shell-sandbox/sandbox-temp-paths.ts",
   "skill-synthesis.ts"
@@ -151,7 +151,7 @@ describe("disk writers under tools/ and incognito chats", () => {
   });
 
   it("the cache writers take the incognito flag", () => {
-    expect(readFileSync(path.join(TOOLS_DIR, "web-search-types.ts"), "utf8")).toContain(
+    expect(readFileSync(path.join(TOOLS_DIR, "web/web-search-types.ts"), "utf8")).toContain(
       "incognito?: boolean"
     );
     expect(readFileSync(path.join(TOOLS_DIR, "document/artifact-cache.ts"), "utf8")).toContain(

@@ -13,9 +13,9 @@ import {
   shellStartDirectory
 } from "../../permissions/session-shell-grants.js";
 import { gitRememberRule, parseWideningRule } from "../../permissions/session-shell-rules.js";
-import { suggestShellCommandAllowPrefixes } from "../../tools/shell-allow-prefix-policy.js";
-import type { classifyWorkspaceShellFileAccess } from "../../tools/shell-file-access.js";
-import { splitShellCommandDisplaySteps } from "../../tools/shell-command-segments.js";
+import { suggestShellCommandAllowPrefixes } from "../../tools/shell/shell-allow-prefix-policy.js";
+import type { classifyWorkspaceShellFileAccess } from "../../tools/shell/shell-file-access.js";
+import { splitShellCommandDisplaySteps } from "../../tools/shell/shell-command-segments.js";
 import { readToolCallPurpose } from "../../tools/tool-call-purpose.js";
 import { browserChatSiteRules, browserHostRememberRule } from "./permission-browser-ask.js";
 import type { BrowserApprovalPage } from "../formatters/tool-labels-browser-approval.js";
@@ -30,11 +30,11 @@ import { mcpArgumentFields } from "../presentation/mcp-argument-fields.js";
 import { fillMcpToolSentences, type ToolSentences } from "../presentation/mcp-tool-sentences.js";
 import { chatProjectInstructionsLength } from "../project-instructions.js";
 import { escalationAskPhrase, nonCommandPermissionReasonPhrase } from "./permission-ask-subject.js";
-import { isPermanentlyAllowable } from "../../tools/shell-safety-policy.js";
+import { isPermanentlyAllowable } from "../../tools/shell/shell-safety-policy.js";
 import type {
   shellSafetyWarningPhrase,
   ShellSafetyVerdict
-} from "../../tools/shell-safety-policy.js";
+} from "../../tools/shell/shell-safety-policy.js";
 
 /** What "always" grants when the offered rule is the full-control one. */
 function controlGrantPhrase(rule: PermissionRememberRule | undefined): DisplayPhrase | undefined {

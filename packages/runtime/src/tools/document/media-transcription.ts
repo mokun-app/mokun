@@ -14,7 +14,7 @@ import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { mkdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { findWorkspaceFiles } from "../workspace-scan-utils.js";
+import { findWorkspaceFiles } from "../workspace/workspace-scan-utils.js";
 import { mokunConfigDir } from "../../utils/config-dir.js";
 import { readMediaDuration } from "./media-duration.js";
 import { getPlatformCapabilities, MEDIA_EXTENSIONS } from "./platform-services.js";

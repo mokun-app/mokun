@@ -15,12 +15,12 @@ import {
   escalationGrantCovers,
   shellStartDirectory
 } from "../../permissions/session-shell-grants.js";
-import { isReadOnlyWithinRoots } from "../../tools/shell-read-only.js";
+import { isReadOnlyWithinRoots } from "../../tools/shell/shell-read-only.js";
 import {
   classifyShellSafety,
   classifyShellStdinSafety,
   type ShellSafetyVerdict
-} from "../../tools/shell-safety-policy.js";
+} from "../../tools/shell/shell-safety-policy.js";
 
 /** An escalation already allowed for this chat. */
 export function sessionAllowsEscalation(

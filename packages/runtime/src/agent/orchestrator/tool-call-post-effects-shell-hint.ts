@@ -12,18 +12,18 @@
  */
 
 import { isUnsanctionedHarnessPath } from "../policy/path-boundary-policy.js";
-import { parseShellEffects } from "../../tools/shell-effects.js";
-import { splitShellCommandSegments } from "../../tools/shell-command-segments.js";
+import { parseShellEffects } from "../../tools/shell/shell-effects.js";
+import { splitShellCommandSegments } from "../../tools/shell/shell-command-segments.js";
 import {
   buildShellPathContext,
   resolveWorkspaceRelativePath
-} from "../../tools/shell-path-resolution.js";
+} from "../../tools/shell/shell-path-resolution.js";
 import {
   segmentShellWriteTargets,
   stripHeredocBodies
-} from "../../tools/shell-redirect-targets.js";
+} from "../../tools/shell/shell-redirect-targets.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
-import { REPO_CONTEXT_MAP_FILE_RE } from "../../tools/workspace-scan-utils.js";
+import { REPO_CONTEXT_MAP_FILE_RE } from "../../tools/workspace/workspace-scan-utils.js";
 import { callNeverRan } from "./turn-budget-rollback.js";
 import { resolveEffectiveStrictness } from "../harness-strictness.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
@@ -93,7 +93,7 @@ const HARNESS_PATH_NOTE_KEY = "shell-harness-path";
 
 /**
  * Workspace-relative files a shell line writes through redirection or `tee`
- * (parser-backed, `tools/shell-redirect-targets.ts`). The ghost snapshot
+ * (parser-backed, `tools/shell/shell-redirect-targets.ts`). The ghost snapshot
  * excludes `.mokun/`, so its effects never show a write there.
  */
 export function shellRedirectedWorkspacePaths(command: string, workspaceRoot: string): string[] {

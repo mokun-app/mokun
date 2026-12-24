@@ -10,7 +10,10 @@
 import path from "node:path";
 
 import { extractDocumentArtifact } from "../tools/document/extract-artifact.js";
-import { tablesFromArtifact, type AnalysisCell } from "../tools/run-analysis-tables.js";
+import {
+  tablesFromArtifact,
+  type AnalysisCell
+} from "../tools/run-analysis/run-analysis-tables.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 import { resolvePreviewTarget } from "./document-preview.js";
 

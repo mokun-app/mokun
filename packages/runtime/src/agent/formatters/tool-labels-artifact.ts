@@ -3,7 +3,7 @@
  * family; `undefined` means "not a tool of this family".
  */
 
-import { resolveEffectiveArtifactToolName } from "../../tools/artifact-actions.js";
+import { resolveEffectiveArtifactToolName } from "../../tools/artifact/artifact-actions.js";
 import { truncate } from "../../utils/text-utils.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { phrase } from "../presentation/display-catalog/render-phrase.js";

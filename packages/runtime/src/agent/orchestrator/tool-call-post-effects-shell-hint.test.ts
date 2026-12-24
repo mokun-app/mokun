@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { appendShellEffects } from "../../tools/shell-effects.js";
+import { appendShellEffects } from "../../tools/shell/shell-effects.js";
 import { LoopTurnContext } from "./loop-turn-context.js";
 import { defaultTaskHarnessContext } from "../greenfield-task-detection.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";

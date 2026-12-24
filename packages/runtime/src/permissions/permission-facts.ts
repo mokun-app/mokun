@@ -9,7 +9,7 @@ import {
   resolveBrowserPermissionSubject
 } from "../tools/browser-pane/browser-pane-permission.js";
 import { gitCallCommandLines } from "../tools/git-call-command-lines.js";
-import { resolveShellTaskHandlerName } from "../tools/shell-task-actions.js";
+import { resolveShellTaskHandlerName } from "../tools/shell/shell-task-actions.js";
 import { declaredUrlTargets } from "../tools/tool-arg-targets.js";
 import { extractWriteSubjectPaths, resolveToolCallEffects } from "../tools/tool-effects.js";
 import {

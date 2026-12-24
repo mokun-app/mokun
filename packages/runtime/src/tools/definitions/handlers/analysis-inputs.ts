@@ -11,8 +11,8 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 
 import { requiresDocumentExtraction } from "../../document-extractor.js";
 import { parseDocumentRef, unquoteSheet, type RefAnchor } from "../../document/ref.js";
-import type { AnalysisInput } from "../../run-analysis-load.js";
-import { sheetOnlyAnchor } from "../../run-analysis-tables.js";
+import type { AnalysisInput } from "../../run-analysis/run-analysis-load.js";
+import { sheetOnlyAnchor } from "../../run-analysis/run-analysis-tables.js";
 import {
   resolveGrantedReadPath,
   tryResolveGrantedReadPath,

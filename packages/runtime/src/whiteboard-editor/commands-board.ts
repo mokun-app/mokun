@@ -11,7 +11,7 @@ import {
   markArtifactCommentsSent,
   patchArtifactComment,
   sendableArtifactComments
-} from "../tools/artifact-comment-model.js";
+} from "../tools/artifact/artifact-comment-model.js";
 import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
 import type {
   WhiteboardComment,

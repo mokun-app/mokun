@@ -3,12 +3,12 @@ import type { DisplayPhrase, StepDetail } from "../../contracts/presentation-typ
 import type { McpAppChannel } from "../../mcp/mcp-app-meta.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { isBrowserVerificationInfrastructureFailure } from "../../tools/browser-verify/infrastructure-failure.js";
-import { isProvablyReadOnlyShellCommand } from "../../tools/shell-read-only.js";
+import { isProvablyReadOnlyShellCommand } from "../../tools/shell/shell-read-only.js";
 import {
   toolCallParallelSafe,
   type ReadOnlyCallContext
 } from "../../tools/tool-effects-read-only.js";
-import { resolveEffectiveShellToolName } from "../../tools/shell-task-actions.js";
+import { resolveEffectiveShellToolName } from "../../tools/shell/shell-task-actions.js";
 import { ToolRegistry } from "../tool-registry.js";
 import { composeMiddlewares, type ToolMiddleware } from "../tool-middleware.js";
 import { runWithToolBatch } from "../permission/permission-batch-ask.js";

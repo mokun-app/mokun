@@ -6,7 +6,7 @@ import * as path from "node:path";
 import { canonicalizeFsPath, projectConsentFileReason, relativeInside } from "./path-identity.js";
 import { protectedWriteReason } from "../../project-state/project-state-dir.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { expandHome } from "../workspace-path-resolve.js";
+import { expandHome } from "../workspace/workspace-path-resolve.js";
 import { isSandboxSecretPath } from "../shell-sandbox/cache-paths.js";
 
 /** Files above this size skip content hashing and fall back to mtime. */

@@ -3,7 +3,7 @@ import vm from "node:vm";
 
 import { describe, expect, it } from "vitest";
 
-import { SOUNDTRACK_SUFFIX } from "../tools/artifact-motion-sound.js";
+import { SOUNDTRACK_SUFFIX } from "../tools/artifact/artifact-motion-sound.js";
 
 const KIT_SOURCE = readFileSync(
   new URL("../../design-pack/parts/motion-kit.js", import.meta.url),

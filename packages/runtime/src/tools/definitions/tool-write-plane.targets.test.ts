@@ -14,7 +14,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { CheckpointManager } from "../../checkpoints/checkpoint-manager.js";
 import { MAX_SNAPSHOT_BYTES } from "../../checkpoints/checkpoint-preimage.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { webFetchPageFromContent } from "../web-fetch-result.js";
+import { webFetchPageFromContent } from "../web/web-fetch-result.js";
 import { executeBuiltinTool, type BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
 import { ToolWriteSession } from "./tool-write-plane.js";
 import { getWriteTools } from "./workspace-tools.js";

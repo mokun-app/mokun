@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import type { MotionDeclarations } from "../tools/artifact-motion-sound.js";
+import type { MotionDeclarations } from "../tools/artifact/artifact-motion-sound.js";
 
 const page = vi.hoisted(() => ({ opened: 0 }));
 
@@ -21,8 +21,8 @@ vi.mock("../tools/browser-verify/render-export.js", () => ({
   }
 }));
 
-const { artifactExportFormatsFor } = await import("../tools/artifact-export.js");
-const { resetMotionSoundtracks } = await import("../tools/artifact-motion-sound.js");
+const { artifactExportFormatsFor } = await import("../tools/artifact/artifact-export.js");
+const { resetMotionSoundtracks } = await import("../tools/artifact/artifact-motion-sound.js");
 const { byteRange, isSoundtrackPath, serveArtifactSoundtrack } =
   await import("./artifact-export-route.js");
 

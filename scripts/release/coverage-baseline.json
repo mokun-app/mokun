@@ -13,8 +13,8 @@
       "packages/runtime/src/agent/permission/permission-ask-policy.test.ts",
       "packages/runtime/src/agent/permission/permission-resolution.test.ts",
       "packages/runtime/src/utils/unknown-error.test.ts",
-      "packages/runtime/src/tools/shell-safety-policy.test.ts",
-      "packages/runtime/src/tools/shell-allowlist-policy.test.ts",
+      "packages/runtime/src/tools/shell/shell-safety-policy.test.ts",
+      "packages/runtime/src/tools/shell/shell-allowlist-policy.test.ts",
       "packages/runtime/src/permissions/policy-engine.test.ts",
       "packages/cli/src/headless-permission.contract.test.ts",
       "packages/cli/src/gui-server.permissions.test.ts",
@@ -26,8 +26,8 @@
     "sourceFiles": [
       "packages/runtime/src/agent/permission/permission-ask-policy.ts",
       "packages/runtime/src/agent/permission/permission-resolution.ts",
-      "packages/runtime/src/tools/shell-safety-policy.ts",
-      "packages/runtime/src/tools/shell-allowlist-policy.ts",
+      "packages/runtime/src/tools/shell/shell-safety-policy.ts",
+      "packages/runtime/src/tools/shell/shell-allowlist-policy.ts",
       "packages/runtime/src/permissions/policy-engine.ts",
       "packages/runtime/src/utils/unknown-error.ts",
       "packages/runtime/src/utils/storage-kit.ts",
@@ -52,12 +52,12 @@
       "branches": 63.63,
       "functions": 100
     },
-    "packages/runtime/src/tools/shell-safety-policy.ts": {
+    "packages/runtime/src/tools/shell/shell-safety-policy.ts": {
       "lines": 100,
       "branches": 90.27,
       "functions": 100
     },
-    "packages/runtime/src/tools/shell-allowlist-policy.ts": {
+    "packages/runtime/src/tools/shell/shell-allowlist-policy.ts": {
       "lines": 90.47,
       "branches": 79.06,
       "functions": 100

@@ -3,8 +3,8 @@ import path from "node:path";
 import { makeTempDir } from "@mokun/core/test-support";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("../../tools/web-search.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../tools/web-search.js")>()),
+vi.mock("../../tools/web/web-search.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../tools/web/web-search.js")>()),
   validateFetchUrl: () => ({ ok: true })
 }));
 

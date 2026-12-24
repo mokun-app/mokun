@@ -12,9 +12,9 @@ import {
   resolveWebFetchMode
 } from "./tool-selectors.js";
 import { batchStepActions } from "./browser-pane/browser-pane-batch.js";
-import { resolveArtifactHandlerName } from "./artifact-actions.js";
+import { resolveArtifactHandlerName } from "./artifact/artifact-actions.js";
 import { resolveSessionHandlerName } from "./session-actions.js";
-import { resolveShellTaskHandlerName } from "./shell-task-actions.js";
+import { resolveShellTaskHandlerName } from "./shell/shell-task-actions.js";
 
 const PATH: ToolPathArgument = { kind: "path", key: "path" };
 const FROM: ToolPathArgument = { kind: "path", key: "from" };

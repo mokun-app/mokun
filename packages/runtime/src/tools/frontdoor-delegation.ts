@@ -16,9 +16,9 @@
  */
 
 import { isToolResultFailure } from "../agent/tool-result-outcome.js";
-import { ARTIFACT_FRONTDOOR } from "./artifact-actions.js";
+import { ARTIFACT_FRONTDOOR } from "./artifact/artifact-actions.js";
 import { SESSION_FRONTDOOR } from "./session-actions.js";
-import { SHELL_TASK_FRONTDOOR } from "./shell-task-actions.js";
+import { SHELL_TASK_FRONTDOOR } from "./shell/shell-task-actions.js";
 import { NAVIGATE_FRONTDOOR } from "./tool-selectors.js";
 import { escapeRegExp } from "../utils/literal-string.js";
 

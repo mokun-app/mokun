@@ -3,7 +3,7 @@
  * ordered sets, and the origin a stored result remembers.
  */
 
-import { normalizeWorkspaceRelPath } from "../../tools/workspace-scan-utils.js";
+import { normalizeWorkspaceRelPath } from "../../tools/workspace/workspace-scan-utils.js";
 import { extractEgressUrls } from "./egress-destination-policy.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { trimTrailing } from "../../utils/char-trim.js";

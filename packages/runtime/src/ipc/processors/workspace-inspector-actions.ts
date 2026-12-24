@@ -11,7 +11,7 @@ import {
 import {
   writeWorkspaceFileForUser,
   type WorkspaceUserWriteResult
-} from "../../tools/workspace-user-write.js";
+} from "../../tools/workspace/workspace-user-write.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { renderDocumentPreview } from "../document-preview.js";
 import { fileChangePreview } from "../file-change-preview.js";

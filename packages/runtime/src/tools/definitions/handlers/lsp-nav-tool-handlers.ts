@@ -26,7 +26,7 @@ import {
 import {
   resolveWorkspaceToolAbsPath,
   toWorkspaceRelativePath
-} from "../../workspace-path-resolve.js";
+} from "../../workspace/workspace-path-resolve.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
 
 const LSP_NAV_TOOL_NAMES = new Set([

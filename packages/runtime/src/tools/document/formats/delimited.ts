@@ -12,8 +12,11 @@ import {
   decodeDelimitedBytes,
   stripBom,
   takeExcelSepDirective
-} from "../../run-analysis-delimited-text.js";
-import { sniffDelimitedDelimiter, splitDelimitedLinesSteps } from "../../run-analysis-delimited.js";
+} from "../../run-analysis/run-analysis-delimited-text.js";
+import {
+  sniffDelimitedDelimiter,
+  splitDelimitedLinesSteps
+} from "../../run-analysis/run-analysis-delimited.js";
 import {
   CooperativeSlice,
   runCooperatively,

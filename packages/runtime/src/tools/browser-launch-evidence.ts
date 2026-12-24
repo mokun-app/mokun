@@ -4,7 +4,7 @@
  * does not match tool names or result text itself.
  */
 
-import { parseWebFetchEngineNotice } from "./web-fetch-result.js";
+import { parseWebFetchEngineNotice } from "./web/web-fetch-result.js";
 
 /** Tools that start a browser process on every call. */
 export function launchesBrowserEveryCall(toolName: string): boolean {

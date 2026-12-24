@@ -3,16 +3,19 @@ import { asScalarString } from "../utils/unknown-record.js";
 import path from "node:path";
 import { isHarnessScratchPath } from "./policy/path-boundary-policy.js";
 
-import { workspaceAssetIntegrationCheck } from "../tools/workspace-asset-integration-check.js";
-import { workspaceBrowserVerify } from "../tools/workspace-browser-verify.js";
-import { workspacePackageSecurityCheck } from "../tools/workspace-package-security-check.js";
-import { workspaceConsistencyCheck } from "../tools/workspace-consistency-check.js";
+import { workspaceAssetIntegrationCheck } from "../tools/workspace/workspace-asset-integration-check.js";
+import { workspaceBrowserVerify } from "../tools/workspace/workspace-browser-verify.js";
+import { workspacePackageSecurityCheck } from "../tools/workspace/workspace-package-security-check.js";
+import { workspaceConsistencyCheck } from "../tools/workspace/workspace-consistency-check.js";
 import { workspaceContractCheck } from "./contracts/index.js";
-import { workspaceIntegrationCheck } from "../tools/workspace-integration-check.js";
-import { workspaceWebSmoke } from "../tools/workspace-web-smoke.js";
+import { workspaceIntegrationCheck } from "../tools/workspace/workspace-integration-check.js";
+import { workspaceWebSmoke } from "../tools/workspace/workspace-web-smoke.js";
 import { workspaceProjectVerify } from "../tools/project-verifier.js";
-import { workspaceQualityScan, type QualitySessionDelta } from "../tools/workspace-quality-scan.js";
-import { workspacePerfScan } from "../tools/workspace-perf-scan.js";
+import {
+  workspaceQualityScan,
+  type QualitySessionDelta
+} from "../tools/workspace/workspace-quality-scan.js";
+import { workspacePerfScan } from "../tools/workspace/workspace-perf-scan.js";
 import { workspaceRunnablePreflight } from "../tools/runnable-preflight.js";
 import { hasPackageManifestChanges, latestEvidenceOutcome, type QaGateState } from "./qa-gate.js";
 import { sniffVerificationContext } from "./verification-router.js";

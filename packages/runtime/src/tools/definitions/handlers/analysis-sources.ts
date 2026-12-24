@@ -6,7 +6,7 @@
 
 import { existsSync } from "node:fs";
 
-import type { AnalysisInput } from "../../run-analysis.js";
+import type { AnalysisInput } from "../../run-analysis/run-analysis.js";
 import { asStringArray, pickStringArg } from "./tool-arg-utils.js";
 import {
   MAX_ANALYSIS_INPUT_FILES,

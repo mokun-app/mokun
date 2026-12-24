@@ -403,8 +403,8 @@ const TOOL_NAME_TABLE_ALLOWLIST: Record<string, number> = {
   "tools/definitions/handlers/workspace-read-tool-handlers.ts": 1,
   "tools/definitions/handlers/workspace-remove-tool-handlers.ts": 1,
   "tools/definitions/handlers/workspace-write-tool-handlers.ts": 1,
-  "tools/shell-allow-prefix-policy.ts": 1,
-  "tools/shell-governance.ts": 1,
+  "tools/shell/shell-allow-prefix-policy.ts": 1,
+  "tools/shell/shell-governance.ts": 1,
   "tools/tool-arg-normalize.ts": 2,
   "tools/tool-call-purpose.ts": 1,
   "tools/tool-reranker.ts": 1

@@ -15,7 +15,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { toWorkspaceRelativePath } from "../tools/workspace-path-resolve.js";
+import { toWorkspaceRelativePath } from "../tools/workspace/workspace-path-resolve.js";
 import { CHAT_PROJECT_MANIFEST, type ChatDeliverableScope } from "./chat-session-layout.js";
 import { isInsideWorkingFolder, normalizeWorkingFolderPath } from "./chat-working-folder-policy.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

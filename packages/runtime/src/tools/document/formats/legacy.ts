@@ -21,7 +21,7 @@ import {
   noteSuppressedError
 } from "../../../utils/unknown-error.js";
 import { removeSpans } from "../../../utils/text-utils.js";
-import { decodeDelimitedBytes } from "../../run-analysis-delimited-text.js";
+import { decodeDelimitedBytes } from "../../run-analysis/run-analysis-delimited-text.js";
 import { currentToolCallSignal } from "../../tool-call-context.js";
 import { findLibreOffice } from "../office-render.js";
 import { ocrImage } from "../platform-services.js";

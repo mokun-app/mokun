@@ -6,7 +6,7 @@
  * rendering, the wire shows it in the client's language.
  */
 
-import { resolveEffectiveArtifactToolName } from "../../tools/artifact-actions.js";
+import { resolveEffectiveArtifactToolName } from "../../tools/artifact/artifact-actions.js";
 import { resolveEffectiveSessionToolName } from "../../tools/session-actions.js";
 import { truncate, sanitizeTerminalOutput } from "../../utils/text-utils.js";
 import { formatGitResult } from "./git-formatters.js";

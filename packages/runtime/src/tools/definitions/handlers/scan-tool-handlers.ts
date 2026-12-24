@@ -1,9 +1,12 @@
-import { workspacePerfScan, type WorkspacePerfScanOptions } from "../../workspace-perf-scan.js";
+import {
+  workspacePerfScan,
+  type WorkspacePerfScanOptions
+} from "../../workspace/workspace-perf-scan.js";
 import {
   workspaceQualityScan,
   type QualitySessionDelta,
   type WorkspaceQualityScanOptions
-} from "../../workspace-quality-scan.js";
+} from "../../workspace/workspace-quality-scan.js";
 import { workspaceProjectVerify } from "../../project-verifier.js";
 import type { VerifyBaselineRunner } from "../../project-verify-baseline.js";
 import {
@@ -11,17 +14,17 @@ import {
   type ProjectVerifyCheckId,
   type ProjectVerifyProfile
 } from "../../project-verify-static-checks.js";
-import { workspaceConsistencyCheck } from "../../workspace-consistency-check.js";
-import { workspaceIntegrationCheck } from "../../workspace-integration-check.js";
-import { workspaceAssetIntegrationCheck } from "../../workspace-asset-integration-check.js";
-import { workspaceWebSmoke } from "../../workspace-web-smoke.js";
-import { workspaceBrowserVerifyFromArgs } from "../../workspace-browser-verify.js";
+import { workspaceConsistencyCheck } from "../../workspace/workspace-consistency-check.js";
+import { workspaceIntegrationCheck } from "../../workspace/workspace-integration-check.js";
+import { workspaceAssetIntegrationCheck } from "../../workspace/workspace-asset-integration-check.js";
+import { workspaceWebSmoke } from "../../workspace/workspace-web-smoke.js";
+import { workspaceBrowserVerifyFromArgs } from "../../workspace/workspace-browser-verify.js";
 import type { PaneVerifyState } from "../../browser-verify/verify-options.js";
 import { paneStateScope, scopeStorageState } from "../../browser-verify/pane-state-scope.js";
 import { isEgressApproved } from "../../../permissions/egress-approval.js";
 import type { BrowserPaneHost } from "../../browser-pane/browser-pane-host.js";
-import { workspacePackageSecurityCheck } from "../../workspace-package-security-check.js";
-import { workspaceEnvironmentCheck } from "../../workspace-environment-check.js";
+import { workspacePackageSecurityCheck } from "../../workspace/workspace-package-security-check.js";
+import { workspaceEnvironmentCheck } from "../../workspace/workspace-environment-check.js";
 import { workspaceContractCheck } from "../../../agent/contracts/index.js";
 import type { ImageAttachment } from "../../../image/types.js";
 import { renderBlockedRefusal } from "../../../agent/steering-render.js";

@@ -3,9 +3,9 @@ import {
   findResearchRunSection,
   resolveResearchNotesPath,
   type ResearchRunSection
-} from "../../web-research-ledger.js";
-import { crawlFetchGraph } from "../../web-fetch-crawl.js";
-import { sanitizeFetchAuthHeaders } from "../../web-fetch-auth.js";
+} from "../../web/web-research-ledger.js";
+import { crawlFetchGraph } from "../../web/web-fetch-crawl.js";
+import { sanitizeFetchAuthHeaders } from "../../web/web-fetch-auth.js";
 import { coerceUrlArray } from "./tool-arg-utils.js";
 import {
   cachedRenderedPage,
@@ -22,8 +22,8 @@ import {
   prependWebFetchEngineNotice,
   withFailureAdvice,
   type WebFetchPageResult
-} from "../../web-fetch-result.js";
-import { FETCH_READ_MAX_CHARS } from "../../web-search-page-fetch.js";
+} from "../../web/web-fetch-result.js";
+import { FETCH_READ_MAX_CHARS } from "../../web/web-search-page-fetch.js";
 import { escalateFetch, fetchWithPreferredEngine, isBlockedFetchPage } from "./web-fetch-engine.js";
 import { WEB_FANOUT_MAX_URLS, type WebToolHandlerDeps } from "./web-tool-handlers-types.js";
 import { progressHostLabel, reportToolProgress } from "../../tool-progress.js";

@@ -5,7 +5,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
-import { resolveWorkspaceToolPath } from "../workspace-path-resolve.js";
+import { resolveWorkspaceToolPath } from "../workspace/workspace-path-resolve.js";
 import {
   QUICK_CHECK_CEILING_MS,
   QUICK_LINT_TIMEOUT_MS,

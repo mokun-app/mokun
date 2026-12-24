@@ -8,7 +8,7 @@ import { afterAll, describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { disposeAllWarmBrowsers } from "./warm-session.js";
-import { workspaceBrowserVerifyFromArgs } from "../workspace-browser-verify.js";
+import { workspaceBrowserVerifyFromArgs } from "../workspace/workspace-browser-verify.js";
 import { parseVerifyColorScheme, parseVerifyDevice, verifyDeviceContext } from "./verify-device.js";
 
 function chromiumAvailable(): boolean {

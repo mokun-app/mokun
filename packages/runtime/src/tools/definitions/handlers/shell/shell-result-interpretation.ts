@@ -1,7 +1,7 @@
-import { endsInNestedPipeline } from "../../../shell-nested-pipeline.js";
-import { parseShell } from "../../../shell-parse.js";
+import { endsInNestedPipeline } from "../../../shell/shell-nested-pipeline.js";
+import { parseShell } from "../../../shell/shell-parse.js";
 import { truncate } from "../../../../utils/text-utils.js";
-import { commandLineWords, commandOf } from "../../../shell-safety-commands.js";
+import { commandLineWords, commandOf } from "../../../shell/shell-safety-commands.js";
 import {
   refusedHostsHint,
   sandboxDenialFacts,

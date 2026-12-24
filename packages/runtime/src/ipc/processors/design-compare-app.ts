@@ -13,7 +13,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { designFailure } from "../../design/design-error.js";
-import { workspaceBrowserVerify } from "../../tools/workspace-browser-verify.js";
+import { workspaceBrowserVerify } from "../../tools/workspace/workspace-browser-verify.js";
 import { parseVerifyDevice } from "../../tools/browser-verify/verify-device.js";
 import type { CompareReport } from "../../tools/browser-verify/verify-compare.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";

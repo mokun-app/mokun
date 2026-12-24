@@ -1,5 +1,5 @@
 import path from "node:path";
-import { normalizeRelPath } from "../../workspace-scan-utils.js";
+import { normalizeRelPath } from "../../workspace/workspace-scan-utils.js";
 import { latinEquivalentLength } from "../../../utils/text-segmentation.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
 import { resolveValidatedWriteTarget, type WriteTargetContext } from "../write-target.js";

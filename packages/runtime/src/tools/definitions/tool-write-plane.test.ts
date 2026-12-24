@@ -16,7 +16,7 @@ import { CheckpointManager } from "../../checkpoints/checkpoint-manager.js";
 import { MAX_SNAPSHOT_BYTES } from "../../checkpoints/checkpoint-preimage.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { initializeSymbolIndex, reindexSymbolFile } from "../../symbols/symbol-index.js";
-import { webFetchPageFromContent } from "../web-fetch-result.js";
+import { webFetchPageFromContent } from "../web/web-fetch-result.js";
 import { parseToolArgumentsStrict } from "../tool-arg-normalize.js";
 import { extractWritePathsFromArgs } from "../tool-effects.js";
 import { extractUiDiff } from "../workspace-write/diff-preview.js";

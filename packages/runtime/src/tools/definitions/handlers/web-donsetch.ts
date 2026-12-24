@@ -6,7 +6,7 @@ import { installedDonsetchBinary, requestDonsetchInstall } from "./web-donsetch-
 import { pinGhostChrome, redirectDonsetchState } from "./web-donsetch-ghost.js";
 import { currentHopAdmission, currentToolCallSignal } from "../../tool-call-context.js";
 import { mokunConfigDir } from "../../../utils/config-dir.js";
-import { admitEngineUrl } from "../../web-search-ssrf.js";
+import { admitEngineUrl } from "../../web/web-search-ssrf.js";
 import { progressHostLabel, reportToolProgress } from "../../tool-progress.js";
 import { phrase } from "../../../agent/presentation/display-catalog/render-phrase.js";
 import { settleExecFailure } from "../../../platform/learned-exec.js";

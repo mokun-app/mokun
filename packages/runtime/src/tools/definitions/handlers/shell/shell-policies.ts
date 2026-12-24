@@ -12,10 +12,10 @@
  * the turn budgets learn that the batch never ran.
  */
 
-import { expandShellCommandSegments } from "../../../shell-command-segments.js";
-import { withoutGlobalOptions } from "../../../shell-global-options.js";
-import { skipAssignmentsAndWrappers } from "../../../shell-string-carriers.js";
-import { shellWords } from "../../../shell-words.js";
+import { expandShellCommandSegments } from "../../../shell/shell-command-segments.js";
+import { withoutGlobalOptions } from "../../../shell/shell-global-options.js";
+import { skipAssignmentsAndWrappers } from "../../../shell/shell-string-carriers.js";
+import { shellWords } from "../../../shell/shell-words.js";
 import { renderBlockedRefusal } from "../../../../agent/steering-render.js";
 
 export interface ShellPolicyOptions {

@@ -175,6 +175,8 @@ export function renamedFiles(base, cwd = REPO_ROOT) {
 }
 
 const WORD = /[A-Za-z0-9_-]/;
+/** After a file stem, a `/` means a folder of the same name, not the file. */
+const WORD_OR_SEGMENT = /[A-Za-z0-9_/-]/;
 
 /** Calibration packs hold invented sample text; a path in them is data, not a reference. */
 const SAMPLE_DATA = /\/embeddings\/calibration\//;
@@ -187,7 +189,7 @@ export function mentionsOf(needle, text) {
     while (at >= 0) {
       const before = line[at - 1] ?? "";
       const after = line[at + needle.length] ?? "";
-      if (!WORD.test(before) && !WORD.test(after)) {
+      if (!WORD.test(before) && !WORD_OR_SEGMENT.test(after)) {
         lines.push(index + 1);
         break;
       }

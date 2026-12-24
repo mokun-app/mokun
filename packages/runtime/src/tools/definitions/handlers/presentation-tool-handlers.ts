@@ -30,7 +30,10 @@ import {
 } from "../../office-sidecar.js";
 import { markUnchangedWrite, unchangedWriteMessage } from "../../tool-effects.js";
 import { coerceArray, coerceObject, titleFileStem } from "../../office-table-normalize.js";
-import type { PresentationSpec, SlideSpec } from "../../presentation-generator-types.js";
+import type {
+  PresentationSpec,
+  SlideSpec
+} from "../../presentation/presentation-generator-types.js";
 import { resolveDeliverableFileTarget } from "../write-target.js";
 import type { PathRedirect } from "../../../chat/chat-deliverable-path-policy.js";
 import { officeFiguresWarning } from "../../document/deliverable-figures-check.js";
@@ -57,7 +60,7 @@ function presentationWarning(notes: ReadonlyArray<string | undefined>): string {
   return notes.filter(Boolean).join(" ");
 }
 
-type PresentationModule = typeof import("../../presentation-spec-normalizer.js");
+type PresentationModule = typeof import("../../presentation/presentation-spec-normalizer.js");
 type DeckSpec = PresentationSpec;
 type PresentationTemplate = Awaited<ReturnType<typeof resolveOfficeTemplate>>;
 
@@ -151,7 +154,7 @@ async function mergeIntoDeck(
   physicalRel: string
 ): Promise<{ error: string } | MergedDeck> {
   const { normalizePresentationSpecDetailed, overlayPptxMeta, presentationSlideInventory } =
-    await import("../../presentation-spec-normalizer.js");
+    await import("../../presentation/presentation-spec-normalizer.js");
   let incoming = parsed.spec;
   const notes = { dropped: parsed.dropped, ignored: parsed.ignored };
   let patchDropped: OfficeDroppedItem[] = [];
@@ -263,7 +266,8 @@ async function presentationWriteResult(
   args: Record<string, unknown>,
   o: PptxWriteOutcome
 ): Promise<string> {
-  const { presentationSlideInventory } = await import("../../presentation-spec-normalizer.js");
+  const { presentationSlideInventory } =
+    await import("../../presentation/presentation-spec-normalizer.js");
   const { mode, target, incoming, dropped, ignored, result, unchanged, patchApplied } = o;
   const warning = presentationWarning([
     o.replacedNote,
@@ -332,9 +336,9 @@ export async function handlePresentationTool(
       ? path.basename(target.abs)
       : path.relative(deps.workspaceRoot, target.abs);
 
-    const { generatePresentation } = await import("../../presentation-generator.js");
+    const { generatePresentation } = await import("../../presentation/presentation-generator.js");
     const { normalizePresentationSpecDetailed } =
-      await import("../../presentation-spec-normalizer.js");
+      await import("../../presentation/presentation-spec-normalizer.js");
 
     await resolveChartSources(args, ["slides", "patch", "patches"], {
       workspaceRoot: deps.workspaceRoot,

@@ -24,7 +24,7 @@ import {
   type LineageSource,
   type LineageTarget
 } from "../chat/artifact-lineage.js";
-import { looseArtifactFiles } from "../tools/artifact-loose-files.js";
+import { looseArtifactFiles } from "../tools/artifact/artifact-loose-files.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { snapshotBasePages, writeBasePage } from "./design-unit-base.js";

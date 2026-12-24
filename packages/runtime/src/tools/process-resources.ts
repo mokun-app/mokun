@@ -23,8 +23,8 @@ import { unknownErrorMessage } from "../utils/unknown-error.js";
 import { disposeAllWarmBrowsers } from "./browser-verify/warm-session.js";
 import { killAllShellTasks } from "./definitions/handlers/shell/shell-task-manager.js";
 import { stopAllFileContextWatchers } from "./file-context-watcher.js";
-import { analysisKernelsExited } from "./run-analysis-kernel.js";
-import { stopAllWorkspaceChangeFeeds } from "./workspace-change-feed.js";
+import { analysisKernelsExited } from "./run-analysis/run-analysis-kernel.js";
+import { stopAllWorkspaceChangeFeeds } from "./workspace/workspace-change-feed.js";
 
 /**
  * Upper bound for closing warm Chromium. A wedged browser must not hang the

@@ -8,7 +8,7 @@ selects the job: `fetch` (default, page text as Markdown, optional 1-3 hop
 crawl via `crawl_depth`), `collect` (records persisted to a JSONL collector)
 and `scrape` (structured fields from one page).
 
-`web_search` walks a backend chain (`tools/web-search.ts`): the configured
+`web_search` walks a backend chain (`tools/web/web-search.ts`): the configured
 backend first, then the keyless fallbacks Exa and DuckDuckGo. Brave needs an
 API key and SearXNG a base URL; a backend missing its configuration is
 skipped. Settings → Web Search → **Search with** picks the backend (Built-in

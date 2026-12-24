@@ -1,7 +1,7 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 
-import { findWorkspaceFiles } from "../../tools/workspace-scan-utils.js";
+import { findWorkspaceFiles } from "../../tools/workspace/workspace-scan-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { trimTrailing } from "../../utils/char-trim.js";
 

@@ -13,7 +13,7 @@ import { applyWhiteboardOps } from "./whiteboard-ops.js";
 import { findOwnedElement, ownedElements } from "./whiteboard-owners.js";
 import { contentText } from "./whiteboard-shorthand.js";
 import { normalizeWhiteboardSpec, type WhiteboardSpec } from "./whiteboard-spec.js";
-import { webFetchPageFromContent } from "../tools/web-fetch-result.js";
+import { webFetchPageFromContent } from "../tools/web/web-fetch-result.js";
 
 /**
  * The failure classes of a real local-model session ("AI in Unternehmen"

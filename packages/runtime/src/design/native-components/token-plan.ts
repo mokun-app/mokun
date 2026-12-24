@@ -1,7 +1,7 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 
-import { isTestFilePath } from "../../tools/workspace-scan-utils.js";
+import { isTestFilePath } from "../../tools/workspace/workspace-scan-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { NativeToken } from "./tokens.js";
 import { canonical, kebab, memberKey, sameValue, type WebToken } from "./web-tokens.js";

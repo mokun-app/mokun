@@ -19,7 +19,7 @@ import {
   ensureChatSessionRoot
 } from "../../chat/chat-session-layout.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { webFetchPageFromContent } from "../web-fetch-result.js";
+import { webFetchPageFromContent } from "../web/web-fetch-result.js";
 import { executeBuiltinTool, type BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
 import { buildWorkspaceGrants } from "./handlers/sandbox-roots.js";
 

@@ -10,7 +10,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { BrowserVerifyClick, BrowserVerifyEvaluate } from "../tools/browser-verify-runner.js";
-import { detectHtmlEntry, isServedSource } from "../tools/workspace-static-serve.js";
+import { detectHtmlEntry, isServedSource } from "../tools/workspace/workspace-static-serve.js";
 import { listHtmlLinkedScripts } from "../tools/vanilla-web-project.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 

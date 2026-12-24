@@ -229,7 +229,7 @@ describe("workingFolderStatus", () => {
 
 describe("search cache key", () => {
   it("re-lists the working folder once its feed settled a change", async () => {
-    const { workspaceChangeFeed } = await import("../../tools/workspace-change-feed.js");
+    const { workspaceChangeFeed } = await import("../../tools/workspace/workspace-change-feed.js");
     const deps = depsFor(folder);
     const first = await call(deps, "searchWorkspaceFiles", {
       root: "working-folder",

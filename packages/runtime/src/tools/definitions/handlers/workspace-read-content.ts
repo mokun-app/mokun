@@ -19,7 +19,10 @@ import {
   wantsDocumentPlane,
   type DocumentReadRequest
 } from "./workspace-document-read.js";
-import { tryWorkspaceReadVisionResult, unseenImageRead } from "../../workspace-read-vision.js";
+import {
+  tryWorkspaceReadVisionResult,
+  unseenImageRead
+} from "../../workspace/workspace-read-vision.js";
 import { isWorkspaceVisionImagePath } from "../../tool-result-vision.js";
 import { isNotebookPath, notebookViewFromText } from "../../notebook/notebook-document.js";
 

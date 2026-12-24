@@ -17,7 +17,7 @@ import {
   isServedCredentialPath,
   startStaticServer,
   type StaticServer
-} from "../workspace-static-serve.js";
+} from "../workspace/workspace-static-serve.js";
 
 /** A local file the pane may open, and the directory it may load resources from. */
 export interface LocalFileTarget {

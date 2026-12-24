@@ -14,7 +14,7 @@
  */
 
 import { parseDocumentRef } from "./document/ref.js";
-import { resolveEffectiveArtifactToolName } from "./artifact-actions.js";
+import { resolveEffectiveArtifactToolName } from "./artifact/artifact-actions.js";
 import { normalizeSelector } from "./tool-selectors.js";
 import {
   extractWritePathsFromArgs,
@@ -23,7 +23,7 @@ import {
   type LiveStateObservation
 } from "./tool-effects.js";
 import { parseNormalizedToolArguments } from "./tool-arg-normalize.js";
-import { isObserveOnlyShellCommand } from "./shell-live-probe.js";
+import { isObserveOnlyShellCommand } from "./shell/shell-live-probe.js";
 import { BUILTIN_EFFECT_WITHOUT_ROW } from "./tool-effects-unrowed.js";
 
 /**

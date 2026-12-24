@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { readLineage } from "../chat/artifact-lineage.js";
 import { isDesignSeedablePage } from "../chat/chat-files.js";
 import { chatSessionRoot } from "../chat/chat-session-layout.js";
-import { isDeckStagePage } from "../tools/artifact-export.js";
+import { isDeckStagePage } from "../tools/artifact/artifact-export.js";
 import { OoxmlPackage } from "../tools/office-edit/ooxml-package.js";
 import { seedDesignFromChatPage, seedDesignFromWorkspacePage } from "./design-chat-seed.js";
 import { readDeckSlideNotes } from "./design-deck-notes.js";

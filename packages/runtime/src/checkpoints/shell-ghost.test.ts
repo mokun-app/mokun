@@ -19,7 +19,10 @@ import {
   killAllShellTasksForWorkspace
 } from "../tools/definitions/handlers/shell/shell-task-manager.js";
 import { handleShellTool } from "../tools/definitions/handlers/shell-tool-handlers.js";
-import { finalizeShellGovernance, prepareShellGovernance } from "../tools/shell-governance.js";
+import {
+  finalizeShellGovernance,
+  prepareShellGovernance
+} from "../tools/shell/shell-governance.js";
 import {
   noteSessionFileWrite,
   registerActiveSessionWriteScope,

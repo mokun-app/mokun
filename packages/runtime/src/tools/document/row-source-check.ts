@@ -27,7 +27,7 @@ import {
   tryResolveGrantedReadPath,
   type GrantPathContext
 } from "../definitions/handlers/sandbox-roots.js";
-import type { AnalysisCell, AnalysisTable } from "../run-analysis-tables.js";
+import type { AnalysisCell, AnalysisTable } from "../run-analysis/run-analysis-tables.js";
 import { currentObservedToolResults, type ObservedToolResult } from "../tool-call-context.js";
 import { extractDocumentArtifact } from "./extract-artifact.js";
 import { unitsForAnchor } from "./read-window.js";

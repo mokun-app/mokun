@@ -7,7 +7,7 @@ import {
   isBlockedFetchPage,
   type WebFetchEngine
 } from "./web-fetch-engine.js";
-import { webFetchErrorPage, webFetchPageFromContent } from "../../web-fetch-result.js";
+import { webFetchErrorPage, webFetchPageFromContent } from "../../web/web-fetch-result.js";
 
 const PAGE_URL = "https://example.com/page";
 

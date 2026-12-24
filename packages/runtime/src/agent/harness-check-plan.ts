@@ -30,7 +30,7 @@ import { hasFreshVerificationSatisfied } from "./evidence/verification-evidence.
 import type { EvidenceLedger } from "./evidence/evidence-ledger.js";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { normalizeQualityRelPath } from "../tools/workspace-quality-scan.js";
+import { normalizeQualityRelPath } from "../tools/workspace/workspace-quality-scan.js";
 import {
   changedLineCount,
   EMPTY_LINE_BASELINE,

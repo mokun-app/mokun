@@ -3,7 +3,7 @@ import { sameFailureAsBaseline } from "../agent/orchestrator/phases/done-check-b
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { ProjectVerifyOptions } from "./project-verifier.js";
 import type { ProjectVerifyCheck } from "./project-verify-static-checks.js";
-import type { QualitySessionDelta } from "./workspace-quality-scan.js";
+import type { QualitySessionDelta } from "./workspace/workspace-quality-scan.js";
 
 /**
  * Runs `rerun` (this same verification, in another root) on the pre-change tree.

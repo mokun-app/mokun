@@ -18,7 +18,7 @@ import { parseJsonLenient } from "../../tools/json-repair.js";
 import {
   looksLikeShellFileReadCommand,
   shellFileDumpTargetsWorkspace
-} from "../../tools/shell-file-read-policy.js";
+} from "../../tools/shell/shell-file-read-policy.js";
 import { isToolResultClearSuccess } from "../tool-result-outcome.js";
 import { RECOVERY_EVIDENCE_SCOPE } from "./recovery-evidence-scope.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";

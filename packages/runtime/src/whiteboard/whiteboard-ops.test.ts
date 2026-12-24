@@ -14,7 +14,7 @@ import { mergeWhiteboardSpec } from "./whiteboard-edit.js";
 import { outlineWhiteboard, whiteboardHints } from "./whiteboard-lint.js";
 import { applyWhiteboardOps, coerceWhiteboardOps } from "./whiteboard-ops.js";
 import { normalizeWhiteboardSpec, type WhiteboardSpec } from "./whiteboard-spec.js";
-import { webFetchPageFromContent } from "../tools/web-fetch-result.js";
+import { webFetchPageFromContent } from "../tools/web/web-fetch-result.js";
 
 async function call(
   workspaceRoot: string,

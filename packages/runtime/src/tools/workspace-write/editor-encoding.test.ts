@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 
 import { AnchorStateManager } from "../anchor-state-manager.js";
-import { WorkspaceWriteTools } from "../workspace-write.js";
+import { WorkspaceWriteTools } from "../workspace/workspace-write.js";
 import { applySymbolReplacements } from "../../symbols/symbol-edit.js";
 import { transformWorkspaceFile } from "./transform-file.js";
 

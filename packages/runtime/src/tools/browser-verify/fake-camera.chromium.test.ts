@@ -8,7 +8,7 @@ import sharp from "sharp";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { workspaceBrowserVerifyFromArgs } from "../workspace-browser-verify.js";
+import { workspaceBrowserVerifyFromArgs } from "../workspace/workspace-browser-verify.js";
 import { cameraWindow, prepareFakeCamera } from "./fake-camera.js";
 import { resetBrowserVerifyLoopTrackers } from "./verify-loop-trackers.js";
 import { disposeAllWarmBrowsers } from "./warm-session.js";

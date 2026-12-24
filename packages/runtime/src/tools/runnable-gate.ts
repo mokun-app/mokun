@@ -4,7 +4,7 @@ import { describeUnavailable } from "../platform/run-user-command.js";
 import { getStackProfile } from "../agent/project-map/stack-profiles.js";
 import { detectWorkspaceStack } from "../agent/project-map/stack-detection.js";
 import { pathExistsAsFile } from "../agent/project-map/path-disk-utils.js";
-import { findWorkspaceFiles } from "./workspace-scan-utils.js";
+import { findWorkspaceFiles } from "./workspace/workspace-scan-utils.js";
 import { PROJECT_MANIFEST_RE, scopeProjectRoots } from "./project-scope.js";
 import {
   findNodeModulesRoot,

@@ -10,7 +10,7 @@ import {
   rewriteDelegatedLegacyError,
   runFrontdoorDelegate
 } from "./frontdoor-delegation.js";
-import { SHELL_TASK_ACTION_HANDLERS } from "./shell-task-actions.js";
+import { SHELL_TASK_ACTION_HANDLERS } from "./shell/shell-task-actions.js";
 import { resolveFrontdoorName } from "./tool-selectors.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 

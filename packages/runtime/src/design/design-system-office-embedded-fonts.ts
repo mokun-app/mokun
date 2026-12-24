@@ -1,6 +1,6 @@
 import { unescapeXml, type OoxmlPackage } from "../tools/office-edit/ooxml-package.js";
 import { rels, targetOf } from "../tools/office-edit/pptx-package-graph.js";
-import { MAX_EMBEDDED_FONT_BYTES } from "../tools/deck-font-collect.js";
+import { MAX_EMBEDDED_FONT_BYTES } from "../tools/deck/deck-font-collect.js";
 import { parseEot } from "../tools/font-eot.js";
 import { embeddingInstallable } from "../tools/font-embed-prepare.js";
 import { detectFontFormat, parseSfnt, readEmbeddingBits } from "../tools/font-sfnt.js";

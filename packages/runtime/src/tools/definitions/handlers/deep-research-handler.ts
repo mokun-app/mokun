@@ -28,11 +28,14 @@ import {
   toolCallAborted
 } from "../../tool-call-context.js";
 import { resolveToolResultHistoryCharLimit } from "../../../agent/orchestrator/tool-result-budget.js";
-import { RESEARCH_NOTES_REL, writeResearchRunReport } from "../../web-research-ledger.js";
+import { RESEARCH_NOTES_REL, writeResearchRunReport } from "../../web/web-research-ledger.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
-import type { ResearchPlanner } from "../../web-digest.js";
-import { scoreResearchConfidence, scoreResearchCoverage } from "../../web-research-confidence.js";
-import type { SearchCallOptions } from "../../web-search.js";
+import type { ResearchPlanner } from "../../web/web-digest.js";
+import {
+  scoreResearchConfidence,
+  scoreResearchCoverage
+} from "../../web/web-research-confidence.js";
+import type { SearchCallOptions } from "../../web/web-search.js";
 import { searchCallOptionsFromArgs } from "./web-search-handler.js";
 import type { WebToolHandlerDeps } from "./web-tool-handlers-types.js";
 import { anchorQueriesOnEntity } from "./deep-research-sources.js";

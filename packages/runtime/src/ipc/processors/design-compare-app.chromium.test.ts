@@ -7,7 +7,10 @@ import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { startStaticServer, type StaticServer } from "../../tools/workspace-static-serve.js";
+import {
+  startStaticServer,
+  type StaticServer
+} from "../../tools/workspace/workspace-static-serve.js";
 import { disposeAllWarmBrowsers } from "../../tools/browser-verify/warm-session.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { compareMockupWithApp } from "./design-compare-app.js";

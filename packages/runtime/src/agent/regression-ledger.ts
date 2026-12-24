@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { workspaceIntegrationCheck } from "../tools/workspace-integration-check.js";
+import { workspaceIntegrationCheck } from "../tools/workspace/workspace-integration-check.js";
 import {
   workspaceBrowserVerify,
   workspaceBrowserVerifyFromArgs
-} from "../tools/workspace-browser-verify.js";
+} from "../tools/workspace/workspace-browser-verify.js";
 import type {
   BrowserVerifyClick,
   BrowserVerifyEvaluate,

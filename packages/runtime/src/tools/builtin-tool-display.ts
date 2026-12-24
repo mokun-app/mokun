@@ -32,7 +32,7 @@ import { WORKPLAN_TOOLS_DISPLAY } from "./definitions/workplan-tools.display.js"
 import { WORKSPACE_QA_TOOL_SCHEMAS_DISPLAY } from "./definitions/workspace-qa-tool-schemas.display.js";
 import { WORKSPACE_READ_TOOL_SCHEMAS_DISPLAY } from "./definitions/workspace-read-tool-schemas.display.js";
 import { WORKSPACE_WRITE_TOOL_SCHEMAS_DISPLAY } from "./definitions/workspace-write-tool-schemas.display.js";
-import { WEB_SEARCH_TOOL_DEFINITIONS_DISPLAY } from "./web-search-tool-definitions.display.js";
+import { WEB_SEARCH_TOOL_DEFINITIONS_DISPLAY } from "./web/web-search-tool-definitions.display.js";
 import type { ToolDisplayCard } from "./tool-display-card.js";
 
 /** Display card of every builtin tool, merged from the `.display.ts` file beside each definition file. */

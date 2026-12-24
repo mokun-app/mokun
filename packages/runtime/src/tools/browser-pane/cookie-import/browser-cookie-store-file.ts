@@ -15,7 +15,7 @@ import {
   unknownErrorMessage,
   noteSuppressedError
 } from "../../../utils/unknown-error.js";
-import { sourceSiteKey } from "../../web-search-url-normalize.js";
+import { sourceSiteKey } from "../../web/web-search-url-normalize.js";
 import { isAccessError, protectedAccessError } from "./browser-cookie-access.js";
 import { BrowserCookieImportError, type PaneCookie } from "./browser-cookie-types.js";
 

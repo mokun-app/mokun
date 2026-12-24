@@ -9,7 +9,7 @@ import {
   diffNpmLifecycleScripts,
   loadNpmLifecycleBaseline
 } from "./npm-lifecycle-baseline.js";
-import { workspacePackageSecurityCheck } from "./workspace-package-security-check.js";
+import { workspacePackageSecurityCheck } from "./workspace/workspace-package-security-check.js";
 
 function installPackage(root: string, name: string, scripts: Record<string, string>): void {
   const dir = path.join(root, "node_modules", ...name.split("/"));

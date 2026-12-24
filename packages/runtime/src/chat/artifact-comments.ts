@@ -1,6 +1,6 @@
 /**
  * Comment pins on HTML chat artifacts (Design tab). The shared comment model
- * (`tools/artifact-comment-model.ts`, also the whiteboard's) with a DOM
+ * (`tools/artifact/artifact-comment-model.ts`, also the whiteboard's) with a DOM
  * anchor — the element the user picked in the preview. Stored beside the
  * page in `.mokun/specs/<file>.comments.json` with a revision, so two clients
  * editing pins never overwrite each other silently. The runtime owns ids,
@@ -26,7 +26,7 @@ import {
   markArtifactCommentsSent,
   patchArtifactComment,
   type ArtifactComment
-} from "../tools/artifact-comment-model.js";
+} from "../tools/artifact/artifact-comment-model.js";
 import { refuse, type DesignRefusal } from "../design/design-error.js";
 import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";

@@ -26,7 +26,7 @@ import {
 } from "./project-test-resolve.js";
 import type { VerifyBaselineRunner } from "./project-verify-baseline.js";
 import { readPackageManifest } from "./project-tooling-probe.js";
-import { MAX_SCANNED_FILE_BYTES } from "./workspace-scan-utils.js";
+import { MAX_SCANNED_FILE_BYTES } from "./workspace/workspace-scan-utils.js";
 
 /** Files that hold nothing but how tests run. */
 const TEST_CONFIG_FILES = ["pytest.ini", "tox.ini", ".rspec", "Rakefile", "phpunit.xml"];

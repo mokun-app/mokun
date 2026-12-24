@@ -1,6 +1,6 @@
 import path from "node:path";
 import { normalizeProjectPath } from "./path-roles.js";
-import { resolveWorkspaceToolPath } from "../../tools/workspace-path-resolve.js";
+import { resolveWorkspaceToolPath } from "../../tools/workspace/workspace-path-resolve.js";
 
 /** Leaf names that are browser/runtime noise, not project files. */
 const NOISE_ROOT_FILES = new Set(["sw.js", "service-worker.js", "favicon.ico", "robots.txt"]);

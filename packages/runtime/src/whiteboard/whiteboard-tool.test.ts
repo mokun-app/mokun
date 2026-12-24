@@ -9,7 +9,7 @@ import { saveWhiteboardContent } from "../tools/definitions/handlers/artifact-sa
 import { WHITEBOARD_EDITOR_ID, readWhiteboardDocument } from "./whiteboard-document.js";
 import { WHITEBOARD_EDITOR_BUNDLE } from "./whiteboard-editor-bundle.generated.js";
 import { executeBuiltinTool } from "../tools/definitions/builtin-tool-executor.js";
-import { webFetchPageFromContent } from "../tools/web-fetch-result.js";
+import { webFetchPageFromContent } from "../tools/web/web-fetch-result.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 async function call(workspaceRoot: string, name: string, args: Record<string, unknown>) {

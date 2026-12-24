@@ -11,7 +11,7 @@
  *
  * The staged interpreter installs its wheels and smoke-imports them, so the
  * build host must be the target (the Tauri release matrix builds on each OS).
- * The runtime resolves the layout in `tools/run-analysis-python.ts`
+ * The runtime resolves the layout in `tools/run-analysis/run-analysis-python.ts`
  * (`python/bin/python3` on macOS/Linux, `python/python.exe` on Windows).
  *
  * CLI: node scripts/stage-python-runtime.mjs [--dest <dir>] [--target <triple>]

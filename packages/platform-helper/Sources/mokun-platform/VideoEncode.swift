@@ -1,5 +1,5 @@
 // encode-video — image frames → H.264 MP4 with AVAssetWriter (design video
-// export, packages/runtime/src/tools/artifact-video.ts). Request:
+// export, packages/runtime/src/tools/artifact/artifact-video.ts). Request:
 //   { "frames": ["/tmp/…/frame-00000.png", …], "fps": 30, "width": 1280,
 //     "height": 800, "out": "/tmp/…/clip.mp4", "audio": "/tmp/…/sound.wav" }
 // Frame i is shown at i / fps; the session ends at frames / fps, so the file

@@ -7,8 +7,8 @@
  * escalation and labels provenance.
  */
 
-import { validateFetchUrl } from "../../web-search-ssrf.js";
-import type { WebFetchPageResult } from "../../web-fetch-result.js";
+import { validateFetchUrl } from "../../web/web-search-ssrf.js";
+import type { WebFetchPageResult } from "../../web/web-fetch-result.js";
 import { runCrawl4Ai } from "./web-crawl4ai.js";
 import { runDonsetchFetch } from "./web-donsetch.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";

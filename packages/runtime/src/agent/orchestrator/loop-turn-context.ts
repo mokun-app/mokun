@@ -9,7 +9,7 @@ import { createBaselineMemo } from "./phases/done-check-baseline.js";
 import {
   buildQualitySessionDelta,
   type QualitySessionDelta
-} from "../../tools/workspace-quality-scan.js";
+} from "../../tools/workspace/workspace-quality-scan.js";
 import { createEditRecoveryState, type EditRecoveryState } from "./edit-recovery-policy.js";
 import { createQaGateState, type QaGateState } from "../qa-gate.js";
 import type { EvidenceRequirementTier } from "../harness-check-plan.js";

@@ -16,7 +16,7 @@ import {
   segmentCommandWord,
   stripLeadingEnvAssignments,
   tokenizeSegment
-} from "../../tools/shell-command-segments.js";
+} from "../../tools/shell/shell-command-segments.js";
 import { downloadedPathsFromToolResult } from "./shell-retrieval.js";
 import { trimTrailing } from "../../utils/char-trim.js";
 

@@ -42,7 +42,7 @@ import {
   type ImageReplace,
   type StagedImage
 } from "./design-image-stage.js";
-import { writeWorkspaceFileForUser } from "../../tools/workspace-user-write.js";
+import { writeWorkspaceFileForUser } from "../../tools/workspace/workspace-user-write.js";
 import { resolveCodeMockupPage, type CodeMockupPage } from "../design-code-page.js";
 import { runSerialized } from "../../utils/keyed-serial.js";
 import { isRecord } from "../../utils/unknown-record.js";

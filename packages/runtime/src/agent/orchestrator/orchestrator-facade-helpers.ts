@@ -17,7 +17,7 @@ import type { TurnStateMachine } from "./turn-state-machine.js";
 import type { LoopTurnContext } from "./loop-turn-context.js";
 import { buildTodoTailReminder } from "./todo-tail-reminder.js";
 import type { AgentOrchestratorConfig } from "./types.js";
-import type { QualitySessionDelta } from "../../tools/workspace-quality-scan.js";
+import type { QualitySessionDelta } from "../../tools/workspace/workspace-quality-scan.js";
 
 /** Submit-scoped loop recovery and stream-repetition retry caps. @provenance cap */
 export const MAX_LOOP_RECOVERIES = 3;

@@ -6,7 +6,7 @@
  * inventing `L1-800` after a 42-line file returned is a lie.
  */
 
-/** Must match `DEFAULT_LINE_LIMIT` in `tools/workspace-read.ts`. */
+/** Must match `DEFAULT_LINE_LIMIT` in `tools/workspace/workspace-read.ts`. */
 export const DEFAULT_READ_LINE_LIMIT = 800; // @provenance contract
 
 export interface ReadLineRange {

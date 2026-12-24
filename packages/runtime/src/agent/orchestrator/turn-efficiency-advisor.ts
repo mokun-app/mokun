@@ -18,12 +18,12 @@
 import { hasControlMomentum, type ControlMomentumState } from "./control-arbitration.js";
 import type { RunControlState } from "./phases/types.js";
 import { isWorkspaceDiscoveryCall } from "./tool-progress-classes.js";
-import { resolveWorkspaceReadSeek } from "../../tools/workspace-read-seek-policy.js";
+import { resolveWorkspaceReadSeek } from "../../tools/workspace/workspace-read-seek-policy.js";
 import {
   pagerReadTargets,
   looksLikeShellFileReadCommand
-} from "../../tools/shell-file-read-policy.js";
-import { splitShellCommandSegments } from "../../tools/shell-command-segments.js";
+} from "../../tools/shell/shell-file-read-policy.js";
+import { splitShellCommandSegments } from "../../tools/shell/shell-command-segments.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 
 /**

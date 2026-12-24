@@ -10,7 +10,7 @@ import {
   recordVerificationEvidence
 } from "../evidence/verification-evidence.js";
 import { markPathsAfterWrites } from "../project-map/index.js";
-import { parseShellEffects } from "../../tools/shell-effects.js";
+import { parseShellEffects } from "../../tools/shell/shell-effects.js";
 import {
   evaluateSkillBuildRecoveryState,
   extractShellResultExitCode,

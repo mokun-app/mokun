@@ -8,7 +8,7 @@ import {
   webFetchErrorPage,
   webFetchPageFromContent,
   type WebFetchPageResult
-} from "../../web-fetch-result.js";
+} from "../../web/web-fetch-result.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 describe("resolveWorkspaceOutputPath", () => {

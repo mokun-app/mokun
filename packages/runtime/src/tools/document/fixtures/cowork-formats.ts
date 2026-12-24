@@ -12,7 +12,7 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 
-import { resolveBundledPython } from "../../run-analysis-python.js";
+import { resolveBundledPython } from "../../run-analysis/run-analysis-python.js";
 import { jpegWithExif } from "./minimal-jpeg.js";
 import { buildMinimalMsg } from "./minimal-msg.js";
 import { buildMinimalPdf } from "./minimal-pdf.js";

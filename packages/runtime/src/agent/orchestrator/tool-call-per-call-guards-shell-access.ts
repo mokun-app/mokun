@@ -8,7 +8,7 @@ import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.
 import {
   classifyWorkspaceShellFileAccess,
   SHELL_FILE_ACCESS_NOTE
-} from "../../tools/shell-file-access.js";
+} from "../../tools/shell/shell-file-access.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import type { GuardExecutionState } from "./tool-call-pre-guards-types.js";
 

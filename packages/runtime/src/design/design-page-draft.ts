@@ -16,7 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { resolveEffectiveArtifactToolName } from "../tools/artifact-actions.js";
+import { resolveEffectiveArtifactToolName } from "../tools/artifact/artifact-actions.js";
 import { normalizeArtifactRequestedPath } from "../tools/definitions/handlers/artifact-path-utils.js";
 import { peekClosedPathFromPartialArgs } from "../agent/orchestrator/stream-write-path-policy.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

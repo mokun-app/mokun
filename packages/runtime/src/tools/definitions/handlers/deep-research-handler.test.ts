@@ -8,9 +8,9 @@ import {
   renderSourceFindings,
   runDeepResearch
 } from "./deep-research-handler.js";
-import { RESEARCH_NOTES_REL } from "../../web-research-ledger.js";
+import { RESEARCH_NOTES_REL } from "../../web/web-research-ledger.js";
 import { handleWebTool } from "./web-tool-handlers.js";
-import { webFetchPageFromContent } from "../../web-fetch-result.js";
+import { webFetchPageFromContent } from "../../web/web-fetch-result.js";
 import { makeTempDir } from "@mokun/core/test-support";
 import { runWithToolProgress, type ToolProgressUpdate } from "../../tool-progress.js";
 import { runWithToolCallSignal, runWithToolContextBudget } from "../../tool-call-context.js";

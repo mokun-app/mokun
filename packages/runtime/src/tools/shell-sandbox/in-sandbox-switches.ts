@@ -5,7 +5,7 @@
  */
 import path from "node:path";
 
-import { segmentCommandWord, splitShellCommandSegments } from "../shell-command-segments.js";
+import { segmentCommandWord, splitShellCommandSegments } from "../shell/shell-command-segments.js";
 import type { OsSandboxHelper } from "./os-sandbox-readiness.js";
 
 interface InSandboxSwitch {

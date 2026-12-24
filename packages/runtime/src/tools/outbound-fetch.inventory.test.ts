@@ -14,9 +14,10 @@ const TOOLS_DIR = path.dirname(new URL(import.meta.url).pathname);
 
 /** `file` → why a bare fetch on a non-constant URL is safe there. */
 const REVIEWED: Record<string, string> = {
-  "web-search-ssrf.ts": "safeFetch itself: passes publicOnlyDispatcher on every hop",
-  "web-search-backends.ts": "search backend hosts are fixed; only the query string varies",
-  "workspace-web-smoke.ts": "the ephemeral static server this process just started on loopback",
+  "web/web-search-ssrf.ts": "safeFetch itself: passes publicOnlyDispatcher on every hop",
+  "web/web-search-backends.ts": "search backend hosts are fixed; only the query string varies",
+  "workspace/workspace-web-smoke.ts":
+    "the ephemeral static server this process just started on loopback",
   "definitions/handlers/shell/shell-readiness-wait.ts":
     "readiness probe: manual redirect, only whether something answered is read back",
   "browser-verify/render-network.ts":
@@ -73,7 +74,7 @@ describe("outbound fetch inventory", () => {
   });
 
   it("safeFetch passes the public-only dispatcher", () => {
-    const source = readFileSync(path.join(TOOLS_DIR, "web-search-ssrf.ts"), "utf8");
+    const source = readFileSync(path.join(TOOLS_DIR, "web/web-search-ssrf.ts"), "utf8");
     expect(source).toContain("dispatcher: publicOnlyDispatcher()");
   });
 });

@@ -25,8 +25,8 @@ import path from "node:path";
 
 import { renderSteerTraceFromRemedy } from "../agent/orchestrator/recovery-mode.js";
 import { neutralizeControlMarkers } from "../agent/provenance/control-marker-neutralizer.js";
-import { splitShellCommandSegments } from "../tools/shell-command-segments.js";
-import { shellWords } from "../tools/shell-words.js";
+import { splitShellCommandSegments } from "../tools/shell/shell-command-segments.js";
+import { shellWords } from "../tools/shell/shell-words.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isPathInsideRoot } from "./skill-package-links.js";
 import type { SkillPathLookup } from "./skill-path-resolve.js";

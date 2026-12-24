@@ -484,7 +484,7 @@ export interface AgentState {
          * NOT offer "always allow" — see `safetyLevel`.
          */
         safetyWarning?: string;
-        safetyLevel?: import("../../tools/shell-safety-policy.js").ShellSafetyLevel;
+        safetyLevel?: import("../../tools/shell/shell-safety-policy.js").ShellSafetyLevel;
         /**
          * Folder the dialog may offer as "always allow" — set only for a write
          * that left the workspace. Answering once is what makes the path

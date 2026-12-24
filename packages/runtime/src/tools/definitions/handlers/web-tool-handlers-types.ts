@@ -1,7 +1,7 @@
-import type { SearchCallOptions } from "../../web-search.js";
-import type { WebFetchPageResult } from "../../web-fetch-result.js";
+import type { SearchCallOptions } from "../../web/web-search.js";
+import type { WebFetchPageResult } from "../../web/web-fetch-result.js";
 import type { ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
-import type { PassageEmbedder } from "../../web-passage-select.js";
+import type { PassageEmbedder } from "../../web/web-passage-select.js";
 import type { WorkspaceGrant } from "./sandbox-roots.js";
 
 /** URLs one web_fetch call reads; callers with more batch by this size. */

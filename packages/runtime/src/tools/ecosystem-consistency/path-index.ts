@@ -9,7 +9,7 @@
  */
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { normalizeRelPath } from "../workspace-scan-utils.js";
+import { normalizeRelPath } from "../workspace/workspace-scan-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 export function ecosystemPathExists(

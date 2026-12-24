@@ -13,7 +13,7 @@ import path from "node:path";
 
 import { makeHostStagingDir } from "../../platform/host-staging.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
-import { workspaceScanPath } from "../workspace-scan-utils.js";
+import { workspaceScanPath } from "../workspace/workspace-scan-utils.js";
 
 /** Named cameras; any other value is the workspace path of a picture. */
 export const NAMED_CAMERAS = ["test_pattern", "denied"] as const;

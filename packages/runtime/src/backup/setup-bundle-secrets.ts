@@ -17,7 +17,7 @@ import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { findSecretPaths, isCredentialEntryName, textHasSecret } from "../utils/redaction.js";
-import { looksLikeSecretAssignment } from "../tools/shell-safety-policy.js";
+import { looksLikeSecretAssignment } from "../tools/shell/shell-safety-policy.js";
 import { hasSecretToken } from "../mcp/mcp-secret-refs.js";
 import { setupItemId, type SetupItemKind, type SetupMcpServer } from "./setup-bundle-format.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

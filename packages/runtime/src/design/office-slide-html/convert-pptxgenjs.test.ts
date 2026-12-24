@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { OoxmlPackage } from "../../tools/office-edit/ooxml-package.js";
-import { newPptxDeck } from "../../tools/artifact-export-pptx.js";
+import { newPptxDeck } from "../../tools/artifact/artifact-export-pptx.js";
 import { readTemplateStructure } from "../design-system-office-catalog.js";
 import { parseDesignChartDeclaration } from "../design-chart-declaration.js";
 import { probe } from "../fixtures/office/slide-probe.js";

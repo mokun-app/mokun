@@ -32,7 +32,7 @@ import {
 import { keptLocation } from "../../chat/chat-kept.js";
 import type { ChatDeliverableScope } from "../../chat/chat-session-layout.js";
 import { officeSidecarPath } from "../office-sidecar.js";
-import { toWorkspaceRelativePath } from "../workspace-path-resolve.js";
+import { toWorkspaceRelativePath } from "../workspace/workspace-path-resolve.js";
 import { validateWriteTarget } from "../workspace-write/guards.js";
 import {
   isArtifactsWorkspacePath,

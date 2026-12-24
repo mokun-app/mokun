@@ -16,7 +16,7 @@ import {
   resolveGrantedReadPath,
   type GrantPathContext
 } from "../definitions/handlers/sandbox-roots.js";
-import { tablesFromArtifact, type AnalysisTable } from "../run-analysis-tables.js";
+import { tablesFromArtifact, type AnalysisTable } from "../run-analysis/run-analysis-tables.js";
 import { checkRowSources, type RowSourceCheck } from "../document/row-source-check.js";
 import { chartDataFromTable } from "./chart-spec.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";

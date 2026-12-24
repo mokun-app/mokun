@@ -6,7 +6,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
 import { thirdPartyKindOfPath, thirdPartyKindOfText } from "./third-party-source.js";
-import { findAuthoredFiles, resolveCandidateScanPaths } from "./workspace-scan-utils.js";
+import { findAuthoredFiles, resolveCandidateScanPaths } from "./workspace/workspace-scan-utils.js";
 
 const CODE = /\.(?:[cm]?[jt]sx?|py|rs|go|php|rb|ex|cs|java|dart|sol|css)$/i;
 const OWN = "export const total = (rows) => rows.length;\n";

@@ -35,8 +35,8 @@ const MIGRATED_DIR_WRITERS = [
   "tools/office-sidecar.ts",
   "tools/stack-bootstrap/marker.ts",
   "tools/stack-bootstrap/scaffold-utils.ts",
-  "tools/web-research-ledger.ts",
-  "tools/web-search.ts",
+  "tools/web/web-research-ledger.ts",
+  "tools/web/web-search.ts",
   "tools/browser-pane/browser-pane-downloads.ts",
   "tools/browser-verify/verify-screenshots.ts",
   "tools/browser-pane/browser-pane-workflows.ts"
@@ -156,7 +156,7 @@ const REVIEWED_RAW_READS = new Map<string, string>([
   ],
   ["tools/stack-bootstrap/scaffold-utils.ts", "reads the app's own shipped template files"],
   ["tools/office-sidecar.ts", "sha256 of the Office file itself, not the sidecar"],
-  ["tools/web-search.ts", "search cache below Mokun's own state dir"],
+  ["tools/web/web-search.ts", "search cache below Mokun's own state dir"],
   ["tools/browser-pane/browser-pane-downloads.ts", "streams a download the browser pane saved"]
 ]);
 
@@ -431,7 +431,7 @@ const FILE_EDITORS = [
   "symbols/symbol-bridge.ts",
   "symbols/symbol-edit.ts",
   "tools/anchored-edit.ts",
-  "tools/workspace-write.ts",
+  "tools/workspace/workspace-write.ts",
   "tools/workspace-write/patch.ts",
   "tools/workspace-write/replace-across-files.ts",
   "tools/workspace-write/transform-file.ts"
@@ -490,7 +490,7 @@ describe("repo context map reads", () => {
 
 describe("host readers fed by a request path", () => {
   const STATIC_SERVING_READERS = [
-    "tools/workspace-static-serve.ts",
+    "tools/workspace/workspace-static-serve.ts",
     "tools/browser-verify/served-files.ts"
   ];
 
@@ -502,7 +502,7 @@ describe("host readers fed by a request path", () => {
 
   it("a request-path read in the serving modules goes through a resolver", () => {
     const serving = [
-      "tools/workspace-static-serve.ts",
+      "tools/workspace/workspace-static-serve.ts",
       "tools/browser-verify/artifact-page.ts",
       "design/design-content-key.ts"
     ];

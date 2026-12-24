@@ -16,7 +16,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { disposeAllWarmBrowsers } from "./warm-session.js";
 import { DECK_SHEET_MAX_SLIDES } from "./deck-sheet.js";
 import { resetBrowserVerifyLoopTrackers } from "./verify-loop-trackers.js";
-import { workspaceBrowserVerifyFromArgs } from "../workspace-browser-verify.js";
+import { workspaceBrowserVerifyFromArgs } from "../workspace/workspace-browser-verify.js";
 import type { ImageAttachment } from "../../image/types.js";
 
 function chromiumAvailable(): boolean {

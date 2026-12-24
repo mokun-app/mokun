@@ -1,14 +1,14 @@
 import { describe, expect, it, beforeEach, afterEach } from "vitest";
 import { rm, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
-import { WorkspaceRead } from "./workspace-read.js";
+import { WorkspaceRead } from "./workspace/workspace-read.js";
 import { extractIndentationBlockRange } from "./workspace-read/extractors.js";
 import {
   extractHtmlElementIds,
   extractJsCreatedDomIds,
   findDualDomIdOwnership
-} from "./workspace-integration-source.js";
-import { workspaceIntegrationCheck } from "./workspace-integration-check.js";
+} from "./workspace/workspace-integration-source.js";
+import { workspaceIntegrationCheck } from "./workspace/workspace-integration-check.js";
 import { formatToolResult } from "../agent/formatters/tool-results.js";
 import { buildBehavioralRecipe } from "../agent/behavioral-verify-recipes.js";
 import { tryAdvanceSliceFromEvidence } from "../agent/orchestrator/slice-advance.js";

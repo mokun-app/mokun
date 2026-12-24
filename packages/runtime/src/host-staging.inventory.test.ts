@@ -10,7 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { findWorkspaceFiles } from "./tools/workspace-scan-utils.js";
+import { findWorkspaceFiles } from "./tools/workspace/workspace-scan-utils.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const SRC = "packages/runtime/src/";
@@ -29,13 +29,13 @@ const TMPDIR_ALLOW: Record<string, string> = {
   "tools/document/formats/legacy.ts": SCRATCH_RENDER,
   "ipc/document-preview.ts": SCRATCH_RENDER,
   "tools/office-edit/pdf-lib-engine.ts": SCRATCH_RENDER,
-  "tools/artifact-video.ts":
+  "tools/artifact/artifact-video.ts":
     "render scratch; the finished file is copied out and not re-read as input",
-  "tools/artifact-export-pptx.ts":
+  "tools/artifact/artifact-export-pptx.ts":
     "render scratch; the finished file is copied out and not re-read as input",
-  "tools/run-analysis.ts":
+  "tools/run-analysis/run-analysis.ts":
     "plot directory the sandboxed script is meant to write; read back as data",
-  "tools/run-analysis-kernel.ts":
+  "tools/run-analysis/run-analysis-kernel.ts":
     "output directory the sandboxed kernel is meant to write; read back as data",
   "tools/shell-sandbox/registry-proxy.ts": "unix socket the sandboxed shell must reach",
   "skills/skill-exporter.ts": "default output location handed to the user, not input to anything",

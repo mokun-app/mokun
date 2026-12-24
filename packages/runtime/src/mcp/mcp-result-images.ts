@@ -24,7 +24,7 @@ import { writeChatGeneratedImage } from "../tools/chat-generated-images.js";
 import { readImageInfo } from "../tools/document/image-size.js";
 import { currentHopAdmission, toolCallTimeoutSignal } from "../tools/tool-call-context.js";
 import type { ToolImageDeps } from "../tools/tool-result-vision.js";
-import { safeFetch } from "../tools/web-search-ssrf.js";
+import { safeFetch } from "../tools/web/web-search-ssrf.js";
 import { failOpenBounds } from "../utils/deadline.js";
 import { opClass, startLearnedDeadline } from "../utils/learned-deadline.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";

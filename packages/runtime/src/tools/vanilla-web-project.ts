@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { resolveHtmlLocalRef } from "./reference-coherence.js";
-import { detectHtmlEntry } from "./workspace-static-serve.js";
+import { detectHtmlEntry } from "./workspace/workspace-static-serve.js";
 import { readPackageJsonShape, type PackageJsonShape } from "./project-tooling-probe.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 

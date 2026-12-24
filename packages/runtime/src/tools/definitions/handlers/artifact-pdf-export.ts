@@ -32,8 +32,8 @@ export async function exportArtifactPdf(
     landscape?: boolean;
   } = {}
 ): Promise<ArtifactPdfResult> {
-  // One PDF path for tool-time copies and user exports (`tools/artifact-export.ts`).
-  const { renderArtifactPdf } = await import("../../artifact-export.js");
+  // One PDF path for tool-time copies and user exports (`tools/artifact/artifact-export.ts`).
+  const { renderArtifactPdf } = await import("../../artifact/artifact-export.js");
   const pdf = await renderArtifactPdf(html, {
     baseDir: path.dirname(abs),
     landscape: options.landscape ?? true

@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
 import { isLoopbackHostname } from "../utils/loopback-host.js";
-import { resolveShellTaskHandlerName } from "../tools/shell-task-actions.js";
+import { resolveShellTaskHandlerName } from "../tools/shell/shell-task-actions.js";
 import { parseNormalizedToolArguments } from "../tools/tool-arg-normalize.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 

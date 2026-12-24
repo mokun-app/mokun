@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
-import { exportEditableDeck } from "../../tools/artifact-export-pptx-editable.js";
+import { exportEditableDeck } from "../../tools/artifact/artifact-export-pptx-editable.js";
 import { disposeAllWarmBrowsers } from "../../tools/browser-verify/warm-session.js";
 import { OoxmlPackage } from "../../tools/office-edit/ooxml-package.js";
 import { type DeckSpec, para, pic, sp } from "../fixtures/office/build-slide-deck.js";

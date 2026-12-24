@@ -33,7 +33,7 @@ pub enum PreviewError {
     NotFound,
 }
 
-/// Export formats the runtime renders (`tools/artifact-export.ts`); the
+/// Export formats the runtime renders (`tools/artifact/artifact-export.ts`); the
 /// last three record the page's animation (`ipc/artifact-export-route.ts`).
 pub const EXPORT_FORMATS: [&str; 9] = [
     "pdf",

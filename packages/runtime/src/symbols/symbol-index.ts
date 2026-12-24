@@ -2,7 +2,10 @@ import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { HARNESS_FILE_MAX_BYTES } from "../utils/harness-fs.js";
 import { projectStatePath, readProjectStateText } from "../project-state/project-state-dir.js";
-import { DEFAULT_SCAN_IGNORED_DIRS, findWorkspaceFiles } from "../tools/workspace-scan-utils.js";
+import {
+  DEFAULT_SCAN_IGNORED_DIRS,
+  findWorkspaceFiles
+} from "../tools/workspace/workspace-scan-utils.js";
 import { fitIndexToByteCap } from "./index-persist-cap.js";
 import type { Tree } from "web-tree-sitter";
 import {

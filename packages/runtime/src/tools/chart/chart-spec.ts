@@ -12,7 +12,7 @@
 
 import { asScalarString } from "../../utils/unknown-record.js";
 import { numericCore } from "../../utils/text-utils.js";
-import type { AnalysisTable } from "../run-analysis-tables.js";
+import type { AnalysisTable } from "../run-analysis/run-analysis-tables.js";
 
 export const CHART_TYPES = ["bar", "line", "pie", "stacked", "scatter"] as const;
 export type ChartType = (typeof CHART_TYPES)[number];

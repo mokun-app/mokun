@@ -26,7 +26,7 @@ import { skillGrantRoots, type SkillPathLookup } from "../../../skills/skill-pat
 import { approvedExternalReadRoots } from "../../../permissions/external-read-approval.js";
 import { mapPathToWorkingFolder } from "../../../chat/chat-deliverable-path-policy.js";
 import type { ProjectKnowledgeSource } from "../../../project-knowledge/project-knowledge-types.js";
-import { resolveWorkspaceToolAbsPath } from "../../workspace-path-resolve.js";
+import { resolveWorkspaceToolAbsPath } from "../../workspace/workspace-path-resolve.js";
 import { validateSandbox } from "../../workspace-write/guards.js";
 import { canonicalizeFsPath, relativeInside } from "../../workspace-write/path-identity.js";
 import type { ReadOnlyDocument } from "../../shell-sandbox/types.js";

@@ -7,7 +7,7 @@
  * model edits turns an environmental failure into a pass.
  */
 
-import { segmentCommandWord, splitShellCommandSegments } from "./shell-command-segments.js";
+import { segmentCommandWord, splitShellCommandSegments } from "./shell/shell-command-segments.js";
 
 /** Programs whose job is to start a container or VM the run leaves behind. */
 const SERVICE_STARTING_PROGRAMS = new Set([

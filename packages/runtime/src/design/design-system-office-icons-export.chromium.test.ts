@@ -7,7 +7,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { strFromU8, unzipSync } from "fflate";
 import { afterAll, describe, expect, it } from "vitest";
 
-import { exportEditableDeck } from "../tools/artifact-export-pptx-editable.js";
+import { exportEditableDeck } from "../tools/artifact/artifact-export-pptx-editable.js";
 import { disposeAllWarmBrowsers } from "../tools/browser-verify/warm-session.js";
 import { OoxmlPackage } from "../tools/office-edit/ooxml-package.js";
 import { readTemplateAssets } from "./design-system-office-assets.js";

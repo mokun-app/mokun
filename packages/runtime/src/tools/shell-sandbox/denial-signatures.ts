@@ -22,7 +22,7 @@ import { isCredentialFileName, isCredentialTemplateName } from "../../utils/reda
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { grantableCredentialFile } from "./credential-deny.js";
 import { holdsGitRepository } from "./git-protected-paths.js";
-import { segmentCommandWord, splitShellCommandSegments } from "../shell-command-segments.js";
+import { segmentCommandWord, splitShellCommandSegments } from "../shell/shell-command-segments.js";
 import { SWIFT_IN_SANDBOX_FLAG } from "./in-sandbox-switches.js";
 import { canonicalizeSandboxPath } from "./sandbox-canonical-path.js";
 import type { OsSandboxHelper } from "./os-sandbox-readiness.js";

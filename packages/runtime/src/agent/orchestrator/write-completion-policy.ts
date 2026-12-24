@@ -11,7 +11,7 @@
  * in `create-on-existing-policy.ts`.
  */
 
-import { resolveEffectiveArtifactToolName } from "../../tools/artifact-actions.js";
+import { resolveEffectiveArtifactToolName } from "../../tools/artifact/artifact-actions.js";
 
 /** Tools whose free-form payload can hit the generation token ceiling. */
 export const WRITE_COMPLETION_TOOLS = new Set([

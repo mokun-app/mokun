@@ -11,7 +11,7 @@ export {
   GOD_FILE_SMELL_LINES,
   GOD_FILE_ERROR_LINES,
   countLines
-} from "./tools/workspace-quality-scan.js";
+} from "./tools/workspace/workspace-quality-scan.js";
 export {
   CHAT_PROJECT_FOLDERS_DIR,
   CHAT_PROJECT_INDEX_FILE,

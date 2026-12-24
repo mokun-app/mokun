@@ -25,7 +25,10 @@ import os from "node:os";
 import path from "node:path";
 import { isPathInside } from "@mokun/core";
 
-import { expandShellCommandSegments, tokenizeSegment } from "../tools/shell-command-segments.js";
+import {
+  expandShellCommandSegments,
+  tokenizeSegment
+} from "../tools/shell/shell-command-segments.js";
 import {
   INTERPRETERS,
   LAUNCHERS,

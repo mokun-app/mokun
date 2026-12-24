@@ -6,7 +6,7 @@ import { isCustomProviderId } from "../settings/global-provider-settings.js";
 import {
   WORKSPACE_FILE_OPERATION_KINDS,
   type WorkspaceFileOperationKind
-} from "../tools/workspace-user-write.js";
+} from "../tools/workspace/workspace-user-write.js";
 
 type Input = Record<string, unknown>;
 

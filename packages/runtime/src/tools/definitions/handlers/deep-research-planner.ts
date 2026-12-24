@@ -4,7 +4,7 @@
  */
 
 import { parseJsonLenient } from "../../json-repair.js";
-import type { ResearchPlanner } from "../../web-digest.js";
+import type { ResearchPlanner } from "../../web/web-digest.js";
 
 const PLAN_SYSTEM_PROMPT = `You plan web research, in depth. /no_think Do not reason at length.
 Given a research topic and today's date, plan focused search queries that attack the topic from genuinely different angles: core facts; primary/official sources and the subject's OWN sites, profiles, or filings; comparisons and alternatives; recency and news (use the current year, never an outdated one); criticism, risks, or controversy. Prefer specific over generic phrasings. Write the queries in the topic's language; when that is not English, make one or two of them English to reach international and primary sources.

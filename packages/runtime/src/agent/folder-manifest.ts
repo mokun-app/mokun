@@ -9,7 +9,7 @@
 import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 
-import { fileKind, type FileKind } from "../tools/workspace-listing.js";
+import { fileKind, type FileKind } from "../tools/workspace/workspace-listing.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export const MANIFEST_MAX_FILES = 5_000; // @provenance cap

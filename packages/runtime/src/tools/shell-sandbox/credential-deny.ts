@@ -18,7 +18,7 @@ import {
   isCredentialFileName,
   isCredentialTemplateName
 } from "../../utils/redaction.js";
-import { DEFAULT_SCAN_IGNORED_DIRS } from "../workspace-scan-utils.js";
+import { DEFAULT_SCAN_IGNORED_DIRS } from "../workspace/workspace-scan-utils.js";
 import { escapeRegExp } from "../../utils/literal-string.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { canonicalizeSandboxPath } from "./cache-paths.js";

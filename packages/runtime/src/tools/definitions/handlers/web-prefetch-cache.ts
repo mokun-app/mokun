@@ -1,5 +1,5 @@
 import { parseToonTables } from "../../../agent/formatters/toon-formatters.js";
-import { type WebFetchPageResult, webFetchErrorPage } from "../../web-fetch-result.js";
+import { type WebFetchPageResult, webFetchErrorPage } from "../../web/web-fetch-result.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 
 const PREFETCH_TOP_N = 3;

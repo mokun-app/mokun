@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 
 const SRC_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const AGENT_PLANES = ["agent", "checkpoints", "diagnostics", "tools"];
-const USER_WRITE_MODULES = ["tools/workspace-user-write.ts"];
+const USER_WRITE_MODULES = ["tools/workspace/workspace-user-write.ts"];
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

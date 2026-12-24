@@ -9,15 +9,18 @@
 
 import path from "node:path";
 
-import { shellContentReadTargets, shellPathOperands } from "../../tools/shell-file-read-policy.js";
-import { looksLikeWorkspaceFileSearchSegment } from "../../tools/shell-file-search-policy.js";
+import {
+  shellContentReadTargets,
+  shellPathOperands
+} from "../../tools/shell/shell-file-read-policy.js";
+import { looksLikeWorkspaceFileSearchSegment } from "../../tools/shell/shell-file-search-policy.js";
 import {
   expandShellCommandSegments,
   segmentCommandWord,
   stripLeadingEnvAssignments,
   tokenizeSegment
-} from "../../tools/shell-command-segments.js";
-import { segmentRedirectsToFile } from "../../tools/shell-redirect-targets.js";
+} from "../../tools/shell/shell-command-segments.js";
+import { segmentRedirectsToFile } from "../../tools/shell/shell-redirect-targets.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import { resolveEffectiveSessionToolName } from "../../tools/session-actions.js";
 import { PACKAGE_MANAGER_DIRS } from "../../tools/third-party-names.js";

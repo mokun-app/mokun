@@ -7,7 +7,7 @@ import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import type { ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
 import { resolveValidatedWriteTarget } from "../write-target.js";
 import { checkpointSubjectPath, displayGrantedPath, type WorkspaceGrant } from "./sandbox-roots.js";
-import { safeFetch, validateFetchUrl } from "../../web-search.js";
+import { safeFetch, validateFetchUrl } from "../../web/web-search.js";
 import { pickStringArg } from "./tool-arg-utils.js";
 import { MAX_DOWNLOAD_BYTES } from "./web-tool-handlers-types.js";
 import { failOpenBounds, isTimeoutError } from "../../../utils/deadline.js";

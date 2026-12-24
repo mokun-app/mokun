@@ -5,8 +5,8 @@ import {
   expandShellCommandSegments,
   expandShellPath,
   segmentCommandWord
-} from "../shell-command-segments.js";
-import { commandLineWords, commandOf } from "../shell-safety-commands.js";
+} from "../shell/shell-command-segments.js";
+import { commandLineWords, commandOf } from "../shell/shell-safety-commands.js";
 import { SEATBELT_WITHHELD_SERVICE_CLIENTS } from "./profile-generator.js";
 
 /** Where a command line runs: the folder its relative words start from and the PATH its bare words search. */

@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { extractMarkdownTitle, resolveWorkspaceOutputPath } from "./web-collect-records.js";
-import { validateFetchUrl } from "../../web-search.js";
+import { validateFetchUrl } from "../../web/web-search.js";
 import { fetchWithPrefetchCache } from "./web-prefetch-cache.js";
 import type { WebToolHandlerDeps } from "./web-tool-handlers-types.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";

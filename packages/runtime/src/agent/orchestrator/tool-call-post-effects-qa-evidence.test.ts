@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SHELL_EFFECTS_MARKER } from "../../tools/shell-effects.js";
+import { SHELL_EFFECTS_MARKER } from "../../tools/shell/shell-effects.js";
 import {
   evaluateSkillBuildRecoveryState,
   extractShellResultExitCode

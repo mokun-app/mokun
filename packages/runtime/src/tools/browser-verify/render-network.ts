@@ -1,6 +1,6 @@
 /**
  * Network policy of every headless render of a model-written page: the one the
- * live viewer enforces (`tools/artifact-network-policy.ts`). Library
+ * live viewer enforces (`tools/artifact/artifact-network-policy.ts`). Library
  * CDN and font hosts serve scripts, styles and fonts; everything else —
  * remote images, fetch/XHR, other hosts, any non-GET — is blocked and reported,
  * so a page renders and fails here exactly as it does when the user opens it.
@@ -17,7 +17,7 @@
 
 import type { Route } from "playwright";
 
-import { isArtifactLibraryHost } from "../artifact-network-policy.js";
+import { isArtifactLibraryHost } from "../artifact/artifact-network-policy.js";
 import {
   opClass,
   startLearnedDeadline,

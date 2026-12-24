@@ -4,7 +4,7 @@
  * again, what a start's answer means for it and when a file is complete.
  */
 
-import { DEFAULT_MAX_SETTLE_WAIT_MS } from "../../tools/workspace-change-feed.js";
+import { DEFAULT_MAX_SETTLE_WAIT_MS } from "../../tools/workspace/workspace-change-feed.js";
 import { problemsAreTransient, type PreflightProblem } from "./preflight.js";
 import { isUnattendedStart, type AgentRunStartKind, type StartWaitReason } from "./run-policy.js";
 

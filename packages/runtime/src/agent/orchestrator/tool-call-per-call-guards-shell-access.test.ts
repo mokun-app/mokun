@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { SHELL_FILE_ACCESS_NOTE } from "../../tools/shell-file-access.js";
+import { SHELL_FILE_ACCESS_NOTE } from "../../tools/shell/shell-file-access.js";
 import { steerOnShellFileAccess } from "./tool-call-per-call-guards-shell-access.js";
 import { RunNoteLatches } from "./loop-turn-notes.js";
 import type { GuardExecutionState } from "./tool-call-pre-guards-types.js";

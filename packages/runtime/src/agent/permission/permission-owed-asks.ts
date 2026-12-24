@@ -1,6 +1,6 @@
 import { egressAskOf, withEgressApproval } from "../../permissions/egress-approval.js";
 import { withExternalReadApproval } from "../../permissions/external-read-approval.js";
-import { resolveWorkspaceToolPath } from "../../tools/workspace-path-resolve.js";
+import { resolveWorkspaceToolPath } from "../../tools/workspace/workspace-path-resolve.js";
 import {
   unsandboxedCodeNeedsApproval,
   withUnsandboxedCodeApproval

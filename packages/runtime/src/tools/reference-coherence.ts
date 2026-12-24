@@ -6,7 +6,7 @@
 
 import { stat } from "node:fs/promises";
 import path from "node:path";
-import { normalizeRelPath } from "./workspace-scan-utils.js";
+import { normalizeRelPath } from "./workspace/workspace-scan-utils.js";
 import { validateSandbox } from "./workspace-write/guards.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { hasTemplateSyntax } from "./page-references.js";

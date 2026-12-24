@@ -11,7 +11,7 @@ import type { RawPageCapture } from "../../design/design-website-page-script.js"
 import { summarizeCapture } from "../../design/design-website-tokens.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import { runBrowserVerify } from "../browser-verify-runner.js";
-import { resolveStaticPageRoot } from "../workspace-static-serve.js";
+import { resolveStaticPageRoot } from "../workspace/workspace-static-serve.js";
 import { compareStyleTokens, type StyleComparison } from "./style-compare.js";
 import type { WorkspaceBrowserVerifyOptions } from "./verify-options.js";
 import { planScreenshotPaths } from "./verify-screenshots.js";

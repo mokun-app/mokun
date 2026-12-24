@@ -25,7 +25,7 @@ import {
 import { skillWriteScopeRefusal } from "../orchestrator/skill-write-scope.js";
 import { rendererOwnedWriteRefusalForCall } from "../renderer-owned-write-policy.js";
 import { createOverExistingRefusal } from "../policy/pre-guard-policy.js";
-import { toWorkspaceRelativePath } from "../../tools/workspace-path-resolve.js";
+import { toWorkspaceRelativePath } from "../../tools/workspace/workspace-path-resolve.js";
 import type { SubAgentParentBrief, SubAgentParentHarness, SubAgentType } from "./types.js";
 import {
   assessShellHighRiskAction,

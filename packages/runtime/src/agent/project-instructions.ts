@@ -23,7 +23,7 @@ import path from "node:path";
 import { CHAT_PROJECT_MANIFEST, chatProjectRootOf } from "../chat/chat-session-layout.js";
 import { neutralizeControlMarkers } from "./provenance/control-marker-neutralizer.js";
 import { readPlainWorkspaceFile } from "../utils/harness-fs.js";
-import { DEFAULT_SCAN_IGNORED_DIRS } from "../tools/workspace-scan-utils.js";
+import { DEFAULT_SCAN_IGNORED_DIRS } from "../tools/workspace/workspace-scan-utils.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { truncate } from "../utils/text-utils.js";
 import { boundInstructionBody } from "./instruction-section-index.js";

@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { strFromU8, unzipSync } from "fflate";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { exportEditableDeck } from "../../tools/artifact-export-pptx-editable.js";
+import { exportEditableDeck } from "../../tools/artifact/artifact-export-pptx-editable.js";
 import { disposeAllWarmBrowsers } from "../../tools/browser-verify/warm-session.js";
 import {
   frame,

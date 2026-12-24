@@ -14,7 +14,7 @@ import {
   selectGoalPassages,
   semanticPassageScores,
   type PassageEmbedder
-} from "../../tools/web-passage-select.js";
+} from "../../tools/web/web-passage-select.js";
 import {
   PASSAGE_BUDGETS,
   PASSAGE_CASES,

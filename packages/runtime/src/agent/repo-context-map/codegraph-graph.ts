@@ -8,7 +8,7 @@ import {
 } from "./codegraph-paged-reads.js";
 import { computePageRankCooperatively } from "./pagerank.js";
 import type { GraphPersonalization, RankedFileEntry, WeightedEdge } from "./types.js";
-import { admitIndexedRelPath } from "../../tools/workspace-scan-utils.js";
+import { admitIndexedRelPath } from "../../tools/workspace/workspace-scan-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 const CODEGRAPH_DB_REL = ".codegraph/codegraph.db";

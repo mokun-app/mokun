@@ -16,8 +16,8 @@
 
 import { REFUSED_NEXT_STEP } from "../agent/permission/permission-resolution.js";
 import { defaultSettings } from "../settings/app-settings.js";
-import { isShellCommandAllowed } from "../tools/shell-allowlist-policy.js";
-import { isProvablyReadOnlyShellCommand } from "../tools/shell-read-only.js";
+import { isShellCommandAllowed } from "../tools/shell/shell-allowlist-policy.js";
+import { isProvablyReadOnlyShellCommand } from "../tools/shell/shell-read-only.js";
 import { parseNormalizedToolArguments } from "../tools/tool-arg-normalize.js";
 import { resolveToolCallEffects } from "../tools/tool-effects.js";
 import {

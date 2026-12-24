@@ -7,7 +7,7 @@
  * verification pipeline, or `null` when nothing was written.
  */
 
-import { normalizeWorkspaceRelPath } from "../../tools/workspace-scan-utils.js";
+import { normalizeWorkspaceRelPath } from "../../tools/workspace/workspace-scan-utils.js";
 import { isGreenfieldScaffoldPath } from "../../tools/stack-bootstrap/scaffold-guard.js";
 import { isMatchingRecoveryPath } from "./anchor-recovery-policy.js";
 import { isHarnessScratchPath } from "../policy/path-boundary-policy.js";
@@ -29,7 +29,7 @@ import { resolveHarnessBudgetLimit } from "../harness-strictness.js";
 import { EMPTY_LINE_BASELINE } from "../line-fingerprint.js";
 import { isToolError } from "./tool-executor.js";
 import { callNeverRan } from "./turn-budget-rollback.js";
-import { isPartialReplaceCommit } from "../../tools/workspace-write.js";
+import { isPartialReplaceCommit } from "../../tools/workspace/workspace-write.js";
 import { type PostEffectContext, WRITE_TOOLS } from "./tool-call-post-effects-context.js";
 import { clearEditRecoveryForPath } from "./edit-recovery-policy.js";
 import { HISTORY_CHANNEL } from "./harness-message-channel.js";

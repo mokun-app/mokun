@@ -13,15 +13,15 @@
  * not. Hosts built at run time (`$HOST`) and code in an interpreter are not seen.
  */
 
-import { isProvablyReadOnlyShellCommand } from "../../tools/shell-read-only.js";
+import { isProvablyReadOnlyShellCommand } from "../../tools/shell/shell-read-only.js";
 import {
   expandShellCommandSegments,
   isPackageManagerInstallSegment,
   stripLeadingEnvAssignments,
   tokenizeSegment
-} from "../../tools/shell-command-segments.js";
-import { parseShell } from "../../tools/shell-parse.js";
-import { hasInlineCodeFlag, shellWords } from "../../tools/shell-words.js";
+} from "../../tools/shell/shell-command-segments.js";
+import { parseShell } from "../../tools/shell/shell-parse.js";
+import { hasInlineCodeFlag, shellWords } from "../../tools/shell/shell-words.js";
 import { commandWord, FETCH_FLAGS } from "./shell-retrieval.js";
 
 /** Where a command puts the host it connects to. */

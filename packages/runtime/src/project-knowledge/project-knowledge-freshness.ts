@@ -16,7 +16,7 @@
 
 import path from "node:path";
 
-import { workspaceChangeFeed } from "../tools/workspace-change-feed.js";
+import { workspaceChangeFeed } from "../tools/workspace/workspace-change-feed.js";
 import { logRuntimeEvent } from "../utils/runtime-log.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { KnowledgeWorkerCrashedError } from "./project-knowledge-errors.js";

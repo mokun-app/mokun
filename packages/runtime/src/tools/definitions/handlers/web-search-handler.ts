@@ -1,5 +1,5 @@
-import type { SearchCallOptions } from "../../web-search.js";
-import { parseSearchSourceKind, resolveSearchPage } from "../../web-search-filters.js";
+import type { SearchCallOptions } from "../../web/web-search.js";
+import { parseSearchSourceKind, resolveSearchPage } from "../../web/web-search-filters.js";
 import { asStringArray } from "./tool-arg-utils.js";
 import {
   extractSearchResultUrls,
