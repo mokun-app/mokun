@@ -535,10 +535,10 @@ struct ChatView: View {
             }
     }
 
-    /// The shells run on the runtime that was active when they started. When the
-    /// port changes (switch, stop, crash) or the chat leaves the screen they end
-    /// while that runtime's address is still the shell client's; the panel then
-    /// opens a fresh tab on whatever runtime comes next.
+    /// Each shell is reached through the runtime that started it. When the port
+    /// changes (switch, stop, crash) or the chat leaves the screen, its shells are
+    /// ended and their tabs closed; the panel then opens a fresh tab on whatever
+    /// runtime comes next.
     func endTerminalShells() {
         terminalTabStore.stopAll()
         terminalTabStore.tabs.removeAll()
