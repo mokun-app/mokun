@@ -80,8 +80,8 @@ function makeWorld(): World {
         root === SHARED_ROOT && world.settings.chatSpaceMemoryEnabled !== true ? null : service
     }),
     getSettings: () => ({ ...world.settings }),
-    updateSettings: (next) => {
-      world.settings = next;
+    changeSettings: async (change) => {
+      world.settings = change(world.settings);
     },
     createChatProject: ({ name }) => {
       const id = `${name.toLowerCase().replace(/\W+/g, "-")}-${world.projects.length}`;
@@ -284,6 +284,33 @@ describe("commitImport and undoImport", () => {
     });
     expect(world.settings.chatSpaceMemoryEnabled).not.toBe(true);
     expect(listSessions().filter((meta) => meta.importedFrom)).toEqual([]);
+  });
+
+  it("writes its keys over the settings as they are when its turn to write comes", async () => {
+    const world = makeWorld();
+    const session = new ImportSession();
+    const { previewId } = session.put(bundle());
+    const deps: CommitDeps = {
+      ...world.deps,
+      changeSettings: async (change) => {
+        // A write queued ahead of the import lands first.
+        world.settings = change({ ...world.settings, defaultModel: "other-model" });
+      }
+    };
+
+    await commitImport(
+      deps,
+      {
+        previewId,
+        profile: { preferredName: "Mara" },
+        memories: [],
+        projectIds: [],
+        chats: "none"
+      },
+      session
+    );
+
+    expect(world.settings).toMatchObject({ defaultModel: "other-model", preferredName: "Mara" });
   });
 
   it("refuses an expired preview", async () => {

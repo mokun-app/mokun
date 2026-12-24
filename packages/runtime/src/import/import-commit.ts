@@ -72,7 +72,7 @@ export type CommitDeps = MemoryDeps &
   ProjectDeps &
   Pick<
     IpcServerDeps,
-    "configDir" | "getSettings" | "updateSettings" | "gatewayForProvider" | "listChatProjectRecords"
+    "configDir" | "getSettings" | "changeSettings" | "gatewayForProvider" | "listChatProjectRecords"
   >;
 
 /** Display names of the sources; the project for loose chats carries one. */
@@ -109,11 +109,10 @@ async function applySettings(deps: CommitDeps, request: CommitRequest): Promise<
     ...(request.rememberGeneralChats === true ? { chatSpaceMemoryEnabled: true } : {})
   };
   if (Object.keys(fields).length === 0) return;
-  if (!deps.getSettings || !deps.updateSettings) throw new Error("Settings are not available");
-  const current = deps.getSettings({ scope: "global" });
-  await deps.updateSettings(withNormalizedPersonalization({ ...current, ...fields }, current), {
-    scope: "global"
-  });
+  if (!deps.changeSettings) throw new Error("Settings are not available");
+  await deps.changeSettings((current) =>
+    withNormalizedPersonalization({ ...current, ...fields }, current)
+  );
 }
 
 /** Memories the user kept, with the candidate each came from (the text is the user's, so it is cleaned again). */
