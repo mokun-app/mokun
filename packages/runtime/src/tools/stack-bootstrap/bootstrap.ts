@@ -3,7 +3,7 @@ import {
   saveProjectMap,
   syncProjectMapFromDisk
 } from "../../agent/project-map/project-map-store.js";
-import { withToolResultChrome } from "../../agent/tool-result-outcome.js";
+import { withToolResultChrome } from "../tool-result/tool-result-outcome.js";
 import { attachWrittenPaths } from "../tool-effects.js";
 import {
   bootstrapGoStack,

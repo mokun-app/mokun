@@ -30,7 +30,7 @@ import type {
   ToolOutcomePresentation
 } from "../airlock/types.js";
 import { extractUiDiff, UI_DIFF_SENTINEL } from "../../tools/workspace-write/diff-preview.js";
-import { isToolResultFailure } from "../tool-result-outcome.js";
+import { isToolResultFailure } from "../../tools/tool-result/tool-result-outcome.js";
 import {
   parseNormalizedToolArguments,
   parseToolArgumentsStrict

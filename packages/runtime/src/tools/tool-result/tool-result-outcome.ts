@@ -12,8 +12,8 @@
  * `tool-diagnostic-envelope.ts` (harness diagnostics).
  */
 
-import { parseJsonLenient } from "../tools/json-repair.js";
-import { returnsToolContent } from "../tools/tool-effects-content.js";
+import { parseJsonLenient } from "../json-repair.js";
+import { returnsToolContent } from "../tool-effects-content.js";
 import { parseToolResultEnvelope } from "./tool-result-envelope-parse.js";
 
 export type ToolResultOutcomeStatus = "blocked" | "failure" | "success" | "unknown";

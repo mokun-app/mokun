@@ -27,7 +27,7 @@ import {
 import { reportToolProgress } from "../tools/tool-progress.js";
 import { asRecord } from "../utils/unknown-record.js";
 import { buildMcpCapabilityState, type McpCapabilityStateHost } from "./mcp-capability-tools.js";
-import { isToolResultFailure } from "./tool-result-outcome.js";
+import { isToolResultFailure } from "../tools/tool-result/tool-result-outcome.js";
 
 function parsedOutput(output: string): unknown {
   try {

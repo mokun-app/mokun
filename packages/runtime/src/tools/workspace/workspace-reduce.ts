@@ -4,7 +4,10 @@ import { extractRegexSkeleton } from "../file-skeleton.js";
 import { getFileSkeletonAst } from "../../symbols/symbol-bridge.js";
 import { fileLines } from "../workspace-write/diff.js";
 import { validateSandbox } from "../workspace-write/guards.js";
-import { formatErrorEnvelope, formatToolResultEnvelope } from "../../agent/tool-result-envelope.js";
+import {
+  formatErrorEnvelope,
+  formatToolResultEnvelope
+} from "../tool-result/tool-result-envelope.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 
 export type WorkspaceReduceMode = "auto" | "skeleton" | "excerpt";

@@ -2,7 +2,7 @@ import { measureToolFidelity } from "./fidelity-registry.js";
 import type { OutcomeNote, ToolOutcome, ToolOutcomePresentation } from "./types.js";
 import { formatFindingsPreview, type RankableFinding } from "../../tools/finding-priority.js";
 import { takeJsonValue } from "../formatters/react-text-tool-markup.js";
-import { looksLikePolicyBlockContent } from "../tool-result-outcome.js";
+import { looksLikePolicyBlockContent } from "../../tools/tool-result/tool-result-outcome.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { asRecordOrEmpty, asScalarString } from "../../utils/unknown-record.js";
 import { graphemeCutIndex } from "../../utils/text-segmentation.js";

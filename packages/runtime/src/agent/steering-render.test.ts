@@ -8,7 +8,7 @@ import {
   renderRefusalForVerdict,
   type PolicyRefusal
 } from "./steering-render.js";
-import { classifyToolResultOutcome } from "./tool-result-outcome.js";
+import { classifyToolResultOutcome } from "../tools/tool-result/tool-result-outcome.js";
 import { buildSkillOffScopeDeliverableRefusal } from "../skills/skill-workspace-policy.js";
 import { buildHarnessOwnedPathRefusal } from "./policy/harness-owned-path-messages.js";
 import { buildOutsideWorkspaceRefusal } from "./policy/path-boundary-roots.js";

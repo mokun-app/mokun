@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseToolResultEnvelope } from "../../agent/tool-result-envelope.js";
+import { parseToolResultEnvelope } from "../tool-result/tool-result-envelope.js";
 import { workspaceReduce } from "./workspace-reduce.js";
 import { makeTempDir } from "@mokun/core/test-support";
 

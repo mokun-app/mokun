@@ -22,7 +22,7 @@ import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js"
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../../utils/text-segmentation.js";
 import { truncate } from "../../utils/text-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { isToolResultFailure } from "../tool-result-outcome.js";
+import { isToolResultFailure } from "../../tools/tool-result/tool-result-outcome.js";
 import {
   extractConfigKeyNames,
   isConfigKeysBullet,

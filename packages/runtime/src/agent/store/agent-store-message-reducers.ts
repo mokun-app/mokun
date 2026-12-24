@@ -26,7 +26,7 @@ import type {
   SubAgentRunPresentation
 } from "../../contracts/presentation-types.js";
 import { capMessages, resolveGeneratingAfterAssistantCommit } from "./agent-store-reducers.js";
-import { isPresentedToolResultError } from "../tool-result-outcome.js";
+import { isPresentedToolResultError } from "../../tools/tool-result/tool-result-outcome.js";
 import { truncate } from "../../utils/text-utils.js";
 
 const TOOL_TEXT_TRUNCATION = "\n…[truncated]";

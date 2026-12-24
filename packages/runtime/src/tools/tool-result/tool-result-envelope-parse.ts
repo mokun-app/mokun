@@ -4,7 +4,7 @@
  * and sits below the envelope's phrase builders in the import graph.
  */
 
-import { noteSuppressedError } from "../utils/unknown-error.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 export type ToolResultKind = "listing" | "file" | "not_found" | "error" | "text" | "empty";
 

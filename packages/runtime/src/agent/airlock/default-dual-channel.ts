@@ -20,7 +20,7 @@ import {
 } from "../../tools/definitions/handlers/shell/shell-result-interpretation.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { truncateWithin } from "../../utils/text-utils.js";
-import { isToolResultFailure } from "../tool-result-outcome.js";
+import { isToolResultFailure } from "../../tools/tool-result/tool-result-outcome.js";
 import { deriveStepDetail } from "./display-detail.js";
 
 const MAX_ACTIONS = 12; // @provenance cap

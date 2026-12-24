@@ -12,9 +12,12 @@ import { truncate, sanitizeTerminalOutput } from "../../utils/text-utils.js";
 import { formatGitResult } from "./git-formatters.js";
 import { formatToon } from "./toon-formatters.js";
 import { formatWebSearchResult } from "./web-search-result.js";
-import { parseToolResultEnvelope, summarizeToolResultEnvelope } from "../tool-result-envelope.js";
+import {
+  parseToolResultEnvelope,
+  summarizeToolResultEnvelope
+} from "../../tools/tool-result/tool-result-envelope.js";
 import { parseJsonLenient } from "../../tools/json-repair.js";
-import { looksLikePolicyBlockContent } from "../tool-result-outcome.js";
+import { looksLikePolicyBlockContent } from "../../tools/tool-result/tool-result-outcome.js";
 import { renderBasePhrase, textPhrase } from "../presentation/display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { chromePhrase, failurePhrase } from "./result-phrase.js";

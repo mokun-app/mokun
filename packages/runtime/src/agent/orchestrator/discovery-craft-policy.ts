@@ -19,7 +19,7 @@ import {
   looksLikeShellFileReadCommand,
   shellFileDumpTargetsWorkspace
 } from "../../tools/shell/shell-file-read-policy.js";
-import { isToolResultClearSuccess } from "../tool-result-outcome.js";
+import { isToolResultClearSuccess } from "../../tools/tool-result/tool-result-outcome.js";
 import { RECOVERY_EVIDENCE_SCOPE } from "./recovery/recovery-evidence-scope.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 

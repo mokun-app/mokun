@@ -42,7 +42,7 @@ import {
 } from "./recovery/recovery-mode.js";
 import { renderBlockedRefusal } from "../steering-render.js";
 import { applyPolicySteerSuffix } from "./phases/execute-tools-record-results.js";
-import { classifyToolResultOutcome } from "../tool-result-outcome.js";
+import { classifyToolResultOutcome } from "../../tools/tool-result/tool-result-outcome.js";
 import { isCatalogEvidenceScope } from "./recovery/recovery-evidence-scope.js";
 
 const REGISTRY = [

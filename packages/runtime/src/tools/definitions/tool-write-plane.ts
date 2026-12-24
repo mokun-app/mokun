@@ -37,7 +37,7 @@ import {
 } from "../../agent/session/session-write-conflict.js";
 import { type ChatDeliverableScope } from "../../chat/chat-session-layout.js";
 import { prepareDesignPageAssets } from "../../design/design-system-page-assets.js";
-import { isToolResultFailure } from "../../agent/tool-result-outcome.js";
+import { isToolResultFailure } from "../tool-result/tool-result-outcome.js";
 import { versionArtifactPreImage } from "./handlers/artifact-manifest.js";
 import { isHarnessOwnedPath } from "../../agent/policy/path-boundary-policy.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";

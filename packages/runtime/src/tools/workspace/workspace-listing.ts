@@ -9,7 +9,7 @@
 import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 
-import type { ListingEntry } from "../../agent/tool-result-envelope.js";
+import type { ListingEntry } from "../tool-result/tool-result-envelope.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 export type ListingSort = "name" | "mtime" | "size";

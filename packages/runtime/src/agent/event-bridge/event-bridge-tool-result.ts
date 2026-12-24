@@ -24,7 +24,10 @@ import type { DisplayPhrase, StepDetail } from "../../contracts/presentation-typ
 import { deriveStepDetail } from "../airlock/display-detail.js";
 import { extractUiDiff } from "../../tools/workspace-write/diff-preview.js";
 import { extractArtifactQualityWidget, extractInlineWidget } from "./event-bridge-tool-widgets.js";
-import { declaresCancelledResult, isPresentedToolResultError } from "../tool-result-outcome.js";
+import {
+  declaresCancelledResult,
+  isPresentedToolResultError
+} from "../../tools/tool-result/tool-result-outcome.js";
 
 /** The call's parsed arguments; the lifecycle record answers when the bridge's map no longer holds them. */
 function resolveCallArgs(

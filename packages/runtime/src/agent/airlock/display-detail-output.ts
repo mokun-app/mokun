@@ -6,7 +6,10 @@
 
 import { truncate } from "../../utils/text-utils.js";
 import { asRecord, isRecord } from "../../utils/unknown-record.js";
-import { formatToolResultChrome, type ToolResultChromeKind } from "../tool-result-outcome.js";
+import {
+  formatToolResultChrome,
+  type ToolResultChromeKind
+} from "../../tools/tool-result/tool-result-outcome.js";
 import type { StepDetailOutput } from "../../contracts/presentation-types.js";
 import { countSearchMatchLines } from "../presentation/result-evidence.js";
 import { TOOL_OUTCOME_HEAD } from "./outcome-renderer.js";

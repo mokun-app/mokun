@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { adaptLegacyToolOutcome } from "../agent/airlock/compatibility-shim.js";
 import { renderModelContent } from "../agent/airlock/outcome-renderer.js";
-import { looksLikePolicyBlockContent } from "../agent/tool-result-outcome.js";
+import { looksLikePolicyBlockContent } from "../tools/tool-result/tool-result-outcome.js";
 import {
   appendTmpSkillOutputWriteRecovery,
   isSkillOutputTmpPath,

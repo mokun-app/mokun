@@ -121,7 +121,7 @@ Three words come up in every entry:
 ## Envelope
 
 - **Meaning:** a structured wrapper around a payload. In harness control it is the tool diagnostic envelope: machine-readable status attached to a tool result instead of free-form prose.
-- **Owners:** `agent/tool-diagnostic-envelope.ts`, `agent/tool-result-envelope.ts`.
+- **Owners:** `agent/tool-diagnostic-envelope.ts`, `tools/tool-result/tool-result-envelope.ts`.
 - **Not to be confused with:** the `<!--mokun-channel{...}-->` trailer of a [dual-channel](#dual-channel) result; the IPC request envelope whose `sessionId` selects the chat (`ipc/action-router.ts`).
 
 ## Drift

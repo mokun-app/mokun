@@ -6,8 +6,11 @@ import { didYouMeanHint } from "../../workspace-read/utils.js";
 
 import { getWorkspaceReader, recordWorkspaceRead } from "../workspace-tools.js";
 
-import { formatErrorEnvelope, formatListingEnvelope } from "../../../agent/tool-result-envelope.js";
-import { withToolResultChrome } from "../../../agent/tool-result-outcome.js";
+import {
+  formatErrorEnvelope,
+  formatListingEnvelope
+} from "../../tool-result/tool-result-envelope.js";
+import { withToolResultChrome } from "../../tool-result/tool-result-outcome.js";
 
 import {
   readActiveSkillFile,

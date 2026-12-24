@@ -25,7 +25,7 @@ import { mapReadPath } from "./workspace-read-paths.js";
 import { capReadResult, readCharLimit, readFanoutBudget } from "../../workspace-read/result-cap.js";
 
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";
-import { isToolResultFailure } from "../../../agent/tool-result-outcome.js";
+import { isToolResultFailure } from "../../tool-result/tool-result-outcome.js";
 import { reportOpenedFiles } from "../../tool-call-context.js";
 import type { WorkspaceReadToolDeps } from "./workspace-read-tool-handlers.js";
 import { readDepsForPath, readFailed, readWorkspacePathContent } from "./workspace-read-content.js";

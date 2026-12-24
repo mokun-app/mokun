@@ -17,7 +17,7 @@ import {
 } from "../../tool-call-context.js";
 import { runWithToolProgress } from "../../tool-progress.js";
 import { makeTempDir } from "@mokun/core/test-support";
-import { classifyToolResultOutcome } from "../../../agent/tool-result-outcome.js";
+import { classifyToolResultOutcome } from "../../tool-result/tool-result-outcome.js";
 import { makeWorkspaceGrant, resolveWriteSandboxRoots } from "./sandbox-roots.js";
 import type { ShellTask } from "./shell/shell-task-types.js";
 import type { ShellContainment } from "../../shell-sandbox/types.js";

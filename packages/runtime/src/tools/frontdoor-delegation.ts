@@ -15,7 +15,7 @@
  * table restates it.
  */
 
-import { isToolResultFailure } from "../agent/tool-result-outcome.js";
+import { isToolResultFailure } from "./tool-result/tool-result-outcome.js";
 import { ARTIFACT_FRONTDOOR } from "./artifact/artifact-actions.js";
 import { SESSION_FRONTDOOR } from "./session-actions.js";
 import { SHELL_TASK_FRONTDOOR } from "./shell/shell-task-actions.js";

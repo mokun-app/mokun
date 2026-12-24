@@ -21,7 +21,7 @@ import { formatWorkplanPrompt } from "../workplan/render.js";
 import { workSliceFromStep } from "../workplan/slice-view.js";
 import { unverifiedSteps, updateActiveEpochSliceState } from "../workplan/tool.js";
 import type { WorkplanScope } from "../workplan/types.js";
-import { classifyToolResultOutcome } from "../tool-result-outcome.js";
+import { classifyToolResultOutcome } from "../../tools/tool-result/tool-result-outcome.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { AdvisoryRunControl } from "./phases/types.js";
 

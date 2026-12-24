@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { looksLikePolicyBlockContent } from "../../../../agent/tool-result-outcome.js";
+import { looksLikePolicyBlockContent } from "../../../tool-result/tool-result-outcome.js";
 import {
   SHELL_POLICY_CHECKS,
   guardShellPackagePolicies,

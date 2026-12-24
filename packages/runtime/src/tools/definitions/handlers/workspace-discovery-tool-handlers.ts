@@ -22,8 +22,8 @@ import {
   formatDetailedListingEnvelope,
   formatErrorEnvelope,
   formatListingEnvelope
-} from "../../../agent/tool-result-envelope.js";
-import { withToolResultChrome } from "../../../agent/tool-result-outcome.js";
+} from "../../tool-result/tool-result-envelope.js";
+import { withToolResultChrome } from "../../tool-result/tool-result-outcome.js";
 import { rebaseGlobsToScope, rgGlob, rgSearch, type RgGlobResult } from "../../ripgrep.js";
 import { buildDefinitionHints, withDefinitionHints } from "../../search-definition-hints.js";
 import { documentSource } from "../../document/citation-source.js";
