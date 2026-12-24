@@ -17,6 +17,14 @@ const DIFF_CONTEXT = 3;
  */
 const LINE_DIFF_MAX_CELLS = 2_500_000;
 
+/** The lines of a file: a final newline ends the last one, and an empty file has none. */
+export function fileLines(text: string): string[] {
+  if (!text) return [];
+  const lines = text.split("\n");
+  if (lines.at(-1) === "") lines.pop();
+  return lines;
+}
+
 /** One changed stretch between two sequences: `[oldStart, oldEnd)` became `[newStart, newEnd)`. */
 export interface ChangeHunk {
   oldStart: number;
@@ -103,13 +111,13 @@ function groupHunks(hunks: readonly ChangeHunk[]): ChangeHunk[][] {
  * their context share one), so two distant edits do not show — or count — the lines between them.
  */
 export function generateDiff(oldContent: string, newContent: string, filePath: string): string {
-  if (oldContent === newContent) return "";
-
-  const oldLines = oldContent.split("\n");
-  const newLines = newContent.split("\n");
+  const oldLines = fileLines(oldContent);
+  const newLines = fileLines(newContent);
+  const hunks = diffHunks(oldLines, newLines);
+  if (hunks.length === 0) return "";
   const parts: string[] = [`--- ${filePath}`, `+++ ${filePath}`];
 
-  for (const group of groupHunks(diffHunks(oldLines, newLines))) {
+  for (const group of groupHunks(hunks)) {
     const first = group[0]!;
     const last = group.at(-1)!;
     const start = Math.max(0, first.oldStart - DIFF_CONTEXT);

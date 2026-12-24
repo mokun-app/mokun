@@ -12,6 +12,7 @@ import { resolveWriteTarget, type WriteTarget, type WriteTargetProfile } from ".
 import type { EditFileResult } from "../../workspace-write/write-results.js";
 import { chooseAppendSource, readAppendSourceText } from "./workspace-append-source.js";
 import { formatTargetKeys, toolTargetKeys } from "../../tool-arg-targets.js";
+import { fileLines } from "../../workspace-write/diff.js";
 import { patchNamesAFile } from "../../workspace-write/patch.js";
 
 /** The canonical replace pair; the airlock has already named aliases and typed the text. */
@@ -253,14 +254,13 @@ async function createFile(
   const coerced = coerceFileContentArg(args.content);
   const content = coerced.content ?? "";
   const { path: filePath, redirect } = targetFor(rawPath, deps, "author", content);
-  const totalLines = content.split("\n").length;
   const result = await writeTools.create(filePath, content, deps.offeredTools);
   const scopedResult = attachPathRedirect({ ...result, path: result.path }, redirect);
   // Scratch-write recovery hangs off create, the only whole-file write tool.
   return appendTmpSkillOutputWriteRecovery(
     filePath || rawPath,
     content,
-    JSON.stringify({ ...scopedResult, total_lines: totalLines })
+    JSON.stringify({ ...scopedResult, total_lines: fileLines(content).length })
   );
 }
 

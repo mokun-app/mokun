@@ -705,6 +705,16 @@ describe("workspace_create result", () => {
     await expect(readFile(path.join(root, "big.ts"), "utf8")).resolves.toBe(content);
   });
 
+  it("counts the lines of a file that ends with a newline as a reader would", async () => {
+    const root = await makeTempDir("mokun-create-lines-");
+    const raw = await handleWorkspaceWriteTool(
+      "workspace_create",
+      { path: "colors.txt", content: "red\ngreen\nblue\n" },
+      { workspaceRoot: root }
+    );
+    expect(JSON.parse(raw!)).toMatchObject({ total_lines: 3 });
+  });
+
   it("keeps a one-line JSON object as sent and answers a no-op replace with NO CHANGE", async () => {
     const root = await makeTempDir("mokun-create-json-");
     const created = await handleWorkspaceWriteTool(

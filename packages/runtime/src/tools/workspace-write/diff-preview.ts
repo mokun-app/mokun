@@ -1,5 +1,5 @@
 import { looksBinary } from "../workspace-read/utils.js";
-import { diffHunks, generateDiff } from "./diff.js";
+import { diffHunks, fileLines, generateDiff } from "./diff.js";
 
 const DEFAULT_MAX_DIFF_LINES = 200; // @provenance cap
 /** Leading characters inspected for the binary test. */
@@ -21,7 +21,7 @@ export function countLineChanges(
 ): { additions: number; deletions: number } {
   let additions = 0;
   let deletions = 0;
-  for (const hunk of diffHunks(before.split("\n"), after.split("\n"))) {
+  for (const hunk of diffHunks(fileLines(before), fileLines(after))) {
     additions += hunk.newEnd - hunk.newStart;
     deletions += hunk.oldEnd - hunk.oldStart;
   }
@@ -50,13 +50,7 @@ export function buildWriteDiffPreview(
   }
 
   const oldContent = before ?? "";
-  let diff = generateDiff(oldContent, after, filePath);
-  if (!diff && before === null) {
-    // New file — synthesize a create-style unified diff.
-    const lines = after.split("\n");
-    const body = lines.map((l) => `+${l}`).join("\n");
-    diff = [`--- /dev/null`, `+++ ${filePath}`, `@@ -0,0 +1,${lines.length} @@`, body].join("\n");
-  }
+  const diff = generateDiff(oldContent, after, filePath);
 
   const rawLines = diff ? diff.split("\n") : [];
   let truncated = false;

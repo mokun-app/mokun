@@ -89,6 +89,14 @@ describe("countLineChanges", () => {
     expect(countLineChanges("same", "same")).toEqual({ additions: 0, deletions: 0 });
   });
 
+  it("removes nothing from a new file and takes a final newline for no line of its own", () => {
+    expect(countLineChanges("", "one")).toEqual({ additions: 1, deletions: 0 });
+    expect(countLineChanges("", "a\nb\n")).toEqual({ additions: 2, deletions: 0 });
+    expect(countLineChanges("a\nb\n", "a\nb\nc")).toEqual({ additions: 1, deletions: 0 });
+    expect(countLineChanges("a\nb\n", "a\nb")).toEqual({ additions: 0, deletions: 0 });
+    expect(buildWriteDiffPreview(null, "one", "new.txt").diff).not.toMatch(/^-(?!--)/m);
+  });
+
   // Unbounded, a 20,000-line rewrite takes half a minute of synchronous work.
   it("counts a full rewrite of a large file as replaced, within the cell budget", () => {
     expect(countLineChanges(rows(20_000, "old"), rows(20_000, "new"))).toEqual({
