@@ -283,6 +283,20 @@ final class ComposerDraftStateTests: XCTestCase {
         XCTAssertEqual(state.model.inputText, "buy rye", "a rewritten transcript is not added again")
     }
 
+    func testRevisedWordsDoNotSwallowWhatWasSaidAfterTheEdit() {
+        XCTAssertEqual(
+            ComposerDraftState.unshownWords(of: "Send the tea order, to Mira today.", after: "send the tea order"),
+            "to Mira today."
+        )
+        XCTAssertEqual(ComposerDraftState.unshownWords(of: "Send the tee order.", after: "send the tea order"), "")
+        XCTAssertEqual(ComposerDraftState.unshownWords(of: "Send it.", after: "send the tea order"), "")
+    }
+
+    func testTheWordsOfAScriptWithoutSpacesAreCounted() {
+        XCTAssertEqual(ComposerDraftState.unshownWords(of: "お茶を注文して、明日届けて", after: "お茶を注文して"), "明日届けて")
+        XCTAssertEqual(ComposerDraftState.unshownWords(of: "お茶を注文して。", after: "お茶を注文して"), "")
+    }
+
     func testADictationThatNeverRecordedLeavesTheDraftAlone() {
         let state = state(on: "a", text: "Note:")
         _ = state.beginDictation()

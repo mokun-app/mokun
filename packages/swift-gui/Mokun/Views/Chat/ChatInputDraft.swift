@@ -285,13 +285,23 @@ final class ComposerDraftState {
         return base.isEmpty ? spoken : base + (base.hasSuffix(" ") ? "" : " ") + spoken
     }
 
-    /// What `transcript` says after the words already shown; empty when it does not simply continue them.
+    /// What `transcript` says beyond the words already shown. The recognizer revises words in place (case,
+    /// punctuation, the word itself), so their number is what holds; nothing when it has no more than that.
     static func unshownWords(of transcript: String, after shown: String) -> String {
         let spoken = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !shown.isEmpty else { return spoken }
-        guard spoken.hasPrefix(shown) else { return "" }
-        let rest = spoken.dropFirst(shown.count)
-        return rest.first?.isWhitespace == true ? rest.trimmingCharacters(in: .whitespacesAndNewlines) : ""
+        let shownCount = wordStarts(in: shown).count
+        guard shownCount > 0 else { return spoken }
+        let starts = wordStarts(in: spoken)
+        return starts.count > shownCount ? String(spoken[starts[shownCount]...]) : ""
+    }
+
+    /// Where each word begins, by the system's word boundaries (scripts without spaces included).
+    private static func wordStarts(in text: String) -> [String.Index] {
+        var starts: [String.Index] = []
+        text.enumerateSubstrings(in: text.startIndex..., options: [.byWords, .substringNotRequired]) { _, range, _, _ in
+            starts.append(range.lowerBound)
+        }
+        return starts
     }
 }
 
