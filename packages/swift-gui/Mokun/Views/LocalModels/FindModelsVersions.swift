@@ -5,13 +5,14 @@ import SwiftUI
 
 struct FindModelsVersions: View {
     let model: FindModelsViewModel
+    let local: LocalModelsViewModel
 
     var body: some View {
         if let error = model.versionsError {
             Text(error).font(MokunType.chrome(MokunType.body)).foregroundStyle(MokunTheme.danger)
         } else if let repository = model.repository {
             if repository.gated {
-                MokunNoticeCard(tone: .info, systemImage: "lock") { MokunNoticeText(LocalModelText.gated) }
+                HubAgreementCard(repo: repository.repo, local: local)
             } else {
                 VStack(alignment: .leading, spacing: 8) {
                     FindModelsVersionColumns {

@@ -17,7 +17,7 @@ struct FindModelsDetail: View {
                     VStack(alignment: .leading, spacing: 16) {
                         header(result)
                         about(result)
-                        FindModelsVersions(model: model)
+                        FindModelsVersions(model: model, local: local)
                         usage
                     }
                     .padding(.horizontal, 24)
@@ -151,6 +151,7 @@ struct FindModelsDetail: View {
     }
 
     private func hint(_ version: LocalModelVersion?, folder: LocalLibrary.Folder?, lacksSpace: Bool) -> String? {
+        if model.repository?.gated == true { return String(localized: "Needs your agreement first.", comment: "Beside the disabled Download button of a model") }
         guard let version, !version.installed else { return nil }
         if lacksSpace, let folder {
             return String(

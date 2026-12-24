@@ -103,6 +103,11 @@ final class LocalModelsViewModel {
         load(api)
     }
 
+    /// `id`: the repository the sign-in is for, where there is one.
+    func actOnHubAccount(_ action: HubAccountAction, for id: String = "", _ api: any LocalModelsServing) async {
+        await act(on: id) { try await api.actOnHubAccount(action) }
+    }
+
     @discardableResult
     private func act(on id: String, _ work: () async throws -> Void) async -> Bool {
         busyId = id

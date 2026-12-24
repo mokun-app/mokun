@@ -44,6 +44,10 @@ struct FindModelsSheet: View {
         }
         .task { if local.library == nil { local.load(apiService) } }
         .task(id: model.results.map(\.maker)) { await local.makers.learn(model.results.map(\.maker), apiService) }
+        .onChange(of: apiService.chromeState?.localEngine?.account?.state) { _, state in
+            if state == .signedIn { model.lookAgain(apiService) }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.lookAgain(apiService) }
         .onDisappear { model.cancelPendingWork() }
     }
 

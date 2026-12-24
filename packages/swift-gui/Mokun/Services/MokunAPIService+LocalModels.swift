@@ -16,6 +16,7 @@ protocol LocalModelsServing: AnyObject {
     func actOnLocalModel(_ action: LocalModelAction, id: String) async throws
     func unloadLocalModel() async throws
     func clearLocalEngineSaved() async throws
+    func actOnHubAccount(_ action: HubAccountAction) async throws
     func localEngineLog() async throws -> String
     func localModelSetup(_ id: String, choices: LocalModelChoices?, downloadBytes: Double?) async throws -> LocalModelSetup
     func customizeLocalModel(_ id: String, choices: LocalModelChoices) async throws
@@ -28,6 +29,13 @@ enum LocalModelAction: String {
     case pause = "pauseLocalDownload"
     case cancel = "cancelLocalDownload"
     case remove = "removeLocalModel"
+}
+
+/// The sign-in at Hugging Face; how it goes comes with the state (`LocalEngineStatus.account`).
+enum HubAccountAction: String {
+    case signIn = "signInToHub"
+    case cancel = "cancelHubSignIn"
+    case signOut = "signOutOfHub"
 }
 
 extension MokunAPIService: LocalModelsServing {
@@ -68,6 +76,10 @@ extension MokunAPIService: LocalModelsServing {
 
     func clearLocalEngineSaved() async throws {
         try await localModels("clearLocalEngineSaved")
+    }
+
+    func actOnHubAccount(_ action: HubAccountAction) async throws {
+        try await localModels(action.rawValue)
     }
 
     func localEngineLog() async throws -> String {

@@ -864,6 +864,40 @@
         }
       }
     },
+    "Models that need an agreement" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelle, die eine Zustimmung brauchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos que requieren aceptar condiciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèles soumis à un accord"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同意が必要なモデル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要同意条款的模型"
+          }
+        }
+      }
+    },
     "Mokun looks for a new version once a day and asks before it installs one." : {
       "localizations" : {
         "de" : {
@@ -894,6 +928,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mokun 每天检查一次新版本，安装前会先询问你。"
+          }
+        }
+      }
+    },
+    "Needs your agreement first." : {
+      "comment" : "Beside the disabled Download button of a model",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braucht zuerst deine Zustimmung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero debes aceptar las condiciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre accord est d’abord nécessaire."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先に同意が必要です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要你先同意条款。"
           }
         }
       }
@@ -1032,6 +1101,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 skills.sh 上打开"
+          }
+        }
+      }
+    },
+    "Open page" : {
+      "comment" : "Button: opens a model's page on Hugging Face",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir página"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir la page"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ページを開く"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开页面"
           }
         }
       }
@@ -1277,6 +1381,74 @@
         }
       }
     },
+    "Sign in to download them. All others work without." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Herunterladen anmelden. Alle anderen gehen ohne."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión para descargarlos. Los demás no lo necesitan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectez-vous pour les télécharger. Les autres s’en passent."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロードするにはサインインしてください。ほかのモデルには不要です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录后即可下载。其他模型无需登录。"
+          }
+        }
+      }
+    },
+    "Sign in to Hugging Face" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei Hugging Face anmelden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar sesión en Hugging Face"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se connecter à Hugging Face"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hugging Face にサインイン"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录 Hugging Face"
+          }
+        }
+      }
+    },
     "skills.sh skill registry" : {
       "localizations" : {
         "de" : {
@@ -1342,6 +1514,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "模型位于较慢的磁盘上，因此回答需要更长时间。关闭后需要多占用 %@ 内存。"
+          }
+        }
+      }
+    },
+    "The publisher asks for your agreement" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Hersteller möchte deine Zustimmung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El creador pide que aceptes sus condiciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le créateur demande votre accord"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提供元が同意を求めています"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发布者要求你先同意其条款"
+          }
+        }
+      }
+    },
+    "The sign-in took too long. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anmeldung hat zu lange gedauert. Versuche es noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El inicio de sesión tardó demasiado. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion a pris trop de temps. Réessayez."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインインに時間がかかりすぎました。もう一度お試しください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录用时过长。请重试。"
           }
         }
       }
@@ -21866,6 +22106,40 @@
         }
       }
     },
+    "Agree to the terms on the model's page" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf der Modellseite zustimmen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptar las condiciones en la página del modelo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepter les conditions sur la page du modèle"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルのページで条件に同意"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在模型页面上同意条款"
+          }
+        }
+      }
+    },
     "Ahead of the other open models that run well here, compared in %lld public tests" : {
       "comment" : "Why this model: how strong it is",
       "localizations" : {
@@ -39246,6 +39520,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mokun 在设计时可以读取此文件夹，但绝不会写入。"
+          }
+        }
+      }
+    },
+    "Mokun may then read your name and the models you have access to, nothing else." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun darf dann deinen Namen und die Modelle lesen, auf die du Zugriff hast, sonst nichts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun podrá leer tu nombre y los modelos a los que tienes acceso, nada más."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun pourra lire votre nom et les modèles auxquels vous avez accès, rien d’autre."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun が読み取れるのは、ユーザ名と、アクセス権のあるモデルだけです。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之后 Mokun 只能读取你的名称和你有权访问的模型。"
           }
         }
       }
@@ -66985,6 +67293,40 @@
         }
       }
     },
+    "For models that need an agreement." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Modelle, die eine Zustimmung brauchen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para modelos que requieren aceptar condiciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour les modèles soumis à un accord."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同意が必要なモデルで使います。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于需要同意条款的模型。"
+          }
+        }
+      }
+    },
     "Fork" : {
       "localizations" : {
         "de" : {
@@ -78705,6 +79047,40 @@
         }
       }
     },
+    "Its publisher asks for your agreement on Hugging Face first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Hersteller verlangt zuerst deine Zustimmung auf Hugging Face."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su creador pide primero que aceptes sus condiciones en Hugging Face."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son créateur demande d’abord votre accord sur Hugging Face."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提供元が Hugging Face での事前の同意を求めています。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发布者要求先在 Hugging Face 上同意其条款。"
+          }
+        }
+      }
+    },
     "It's very late. You sure? Let's go then." : {
       "comment" : "Welcome greeting",
       "extractionState" : "stale",
@@ -79053,40 +79429,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "其钩子命令将不再在此项目中运行。下次该技能激活时，Mokun 会再次询问。"
-          }
-        }
-      }
-    },
-    "Its maker asks for your agreement on Hugging Face first. Mokun cannot download such models." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Hersteller verlangt zuerst deine Zustimmung auf Hugging Face. Solche Modelle kann Mokun nicht herunterladen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Su creador pide primero que aceptes sus condiciones en Hugging Face. Mokun no puede descargar estos modelos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son créateur demande d’abord votre accord sur Hugging Face. Mokun ne peut pas télécharger ces modèles."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "提供元が Hugging Face での事前の同意を求めています。このようなモデルは Mokun ではダウンロードできません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "发布者要求先在 Hugging Face 上同意其条款。Mokun 无法下载这类模型。"
           }
         }
       }
@@ -132129,6 +132471,40 @@
         }
       }
     },
+    "Some publishers approve by hand. That can take a few days; Mokun checks again whenever you come back." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manche Hersteller geben jeden Zugang einzeln frei. Das kann ein paar Tage dauern. Mokun prüft es jedes Mal neu, wenn du zurückkommst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunos creadores aprueban cada acceso a mano. Puede tardar unos días; Mokun lo comprueba cada vez que vuelves."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certains créateurs valident chaque accès à la main. Cela peut prendre quelques jours. Mokun vérifie chaque fois que vous revenez."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提供元が手動で承認する場合は、数日かかることがあります。戻ってくるたびに Mokun が確認します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有些发布者会人工审批，可能需要几天。每次你回到这里，Mokun 都会重新检查。"
+          }
+        }
+      }
+    },
     "Something went wrong" : {
       "localizations" : {
         "de" : {
@@ -160662,6 +161038,40 @@
         }
       }
     },
+    "You did not allow access on Hugging Face." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast den Zugriff auf Hugging Face nicht erlaubt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No permitiste el acceso en Hugging Face."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous n’avez pas autorisé l’accès sur Hugging Face."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hugging Face でアクセスが許可されませんでした。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你未在 Hugging Face 上允许访问。"
+          }
+        }
+      }
+    },
     "You said: %@" : {
       "localizations" : {
         "de" : {
@@ -160999,6 +161409,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "由你启动"
+          }
+        }
+      }
+    },
+    "Your Mac's keychain could not store the sign-in." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schlüsselbund deines Macs konnte die Anmeldung nicht speichern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El llavero de tu Mac no pudo guardar el inicio de sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le trousseau de votre Mac n’a pas pu enregistrer la connexion."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac のキーチェーンにサインインを保存できませんでした。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 的钥匙串无法保存登录信息。"
+          }
+        }
+      }
+    },
+    "Your name and email address go to the publisher." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Name und deine E-Mail-Adresse gehen an den Hersteller."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu nombre y tu correo electrónico se envían al creador."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre nom et votre adresse e-mail sont transmis au créateur."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前とメールアドレスが提供元に送られます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的名称和电子邮件地址会发送给发布者。"
+          }
+        }
+      }
+    },
+    "Your sign-in at Hugging Face has ended. Sign in again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Anmeldung bei Hugging Face ist abgelaufen. Melde dich noch einmal an."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu sesión en Hugging Face ha caducado. Inicia sesión de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre connexion à Hugging Face a expiré. Reconnectez-vous."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hugging Face のサインインの期限が切れました。もう一度サインインしてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在 Hugging Face 的登录已过期。请重新登录。"
           }
         }
       }

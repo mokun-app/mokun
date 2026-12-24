@@ -907,6 +907,7 @@
 		LMODDTLA0001 /* LocalModels/FindModelsDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMODDTLF0001 /* LocalModels/FindModelsDetail.swift */; };
 		LMFROWA00001 /* LocalModels/FindModelsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMFROWF00001 /* LocalModels/FindModelsRow.swift */; };
 		LMFVERA00001 /* LocalModels/FindModelsVersions.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMFVERF00001 /* LocalModels/FindModelsVersions.swift */; };
+		LMHUBAA00001 /* LocalModels/HubAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMHUBAF00001 /* LocalModels/HubAccess.swift */; };
 		LMLOGOA00001 /* LocalModels/ModelMakerLogo.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMLOGOF00001 /* LocalModels/ModelMakerLogo.swift */; };
 		LMODHSTA0001 /* LocalModels/LocalModelsHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMODHSTF0001 /* LocalModels/LocalModelsHost.swift */; };
 		LMODPRVA0001 /* Providers/LocalEngineDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMODPRVF0001 /* Providers/LocalEngineDetailView.swift */; };
@@ -2147,6 +2148,7 @@
 		LMODDTLF0001 /* LocalModels/FindModelsDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalModels/FindModelsDetail.swift; sourceTree = "<group>"; };
 		LMFROWF00001 /* LocalModels/FindModelsRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalModels/FindModelsRow.swift; sourceTree = "<group>"; };
 		LMFVERF00001 /* LocalModels/FindModelsVersions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalModels/FindModelsVersions.swift; sourceTree = "<group>"; };
+		LMHUBAF00001 /* LocalModels/HubAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalModels/HubAccess.swift; sourceTree = "<group>"; };
 		LMLOGOF00001 /* LocalModels/ModelMakerLogo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalModels/ModelMakerLogo.swift; sourceTree = "<group>"; };
 		LMODHSTF0001 /* LocalModels/LocalModelsHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalModels/LocalModelsHost.swift; sourceTree = "<group>"; };
 		LMODPRVF0001 /* Providers/LocalEngineDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Providers/LocalEngineDetailView.swift; sourceTree = "<group>"; };
@@ -2877,6 +2879,7 @@
 				LMODDTLF0001 /* LocalModels/FindModelsDetail.swift */,
 				LMFROWF00001 /* LocalModels/FindModelsRow.swift */,
 				LMFVERF00001 /* LocalModels/FindModelsVersions.swift */,
+				LMHUBAF00001 /* LocalModels/HubAccess.swift */,
 				LMLOGOF00001 /* LocalModels/ModelMakerLogo.swift */,
 				LMODSHTF0001 /* LocalModels/FindModelsSheet.swift */,
 				LMODRSNF0001 /* LocalModels/LocalModelReasons.swift */,
@@ -4296,6 +4299,7 @@
 				LMODDTLA0001 /* LocalModels/FindModelsDetail.swift in Sources */,
 				LMFROWA00001 /* LocalModels/FindModelsRow.swift in Sources */,
 				LMFVERA00001 /* LocalModels/FindModelsVersions.swift in Sources */,
+				LMHUBAA00001 /* LocalModels/HubAccess.swift in Sources */,
 				LMLOGOA00001 /* LocalModels/ModelMakerLogo.swift in Sources */,
 				LMODHSTA0001 /* LocalModels/LocalModelsHost.swift in Sources */,
 				LMODPRVA0001 /* Providers/LocalEngineDetailView.swift in Sources */,

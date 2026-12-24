@@ -188,7 +188,7 @@ enum LocalModelText {
     }
 
     static var gated: String {
-        String(localized: "Its maker asks for your agreement on Hugging Face first. Mokun cannot download such models.")
+        String(localized: "Its publisher asks for your agreement on Hugging Face first.")
     }
 
     // MARK: - Other apps

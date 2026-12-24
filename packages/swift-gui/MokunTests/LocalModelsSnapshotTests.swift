@@ -130,6 +130,24 @@ final class LocalModelsSnapshotTests: XCTestCase {
         try await render("find-nothing", size: FindModelsSheet.size) { FindModelsSheet(local: model, model: find) {} }
     }
 
+    func testAgreement() async throws {
+        let fake = LocalModelsFake()
+        fake.results = [try Fixtures.result("acme/Plover", name: "Plover 24B Instruct", fit: "fits", gated: true)]
+        fake.quick = try Fixtures.repository("acme/Plover", versions: [], gated: true)
+        let accounts = [
+            ("signed-out", #"{"state":"signed-out"}"#), ("signing-in", #"{"state":"signing-in"}"#),
+            ("signed-in", #"{"state":"signed-in","name":"alice"}"#), ("declined", #"{"state":"signed-out","failure":"declined"}"#)
+        ]
+        for (name, account) in accounts {
+            let model = try await local(try Fixtures.status(extra: #","account":\#(account)"#), try Fixtures.library())
+            let find = FindModelsViewModel()
+            find.search(fake)
+            await find.waitUntilIdle()
+            try await render("agreement-\(name)", size: FindModelsSheet.size) { FindModelsSheet(local: model, model: find) {} }
+            try await render("account-\(name)", size: CGSize(width: 600, height: 620)) { LocalEngineDetailView(vm: ProvidersViewModel(), local: model, page: .folders) }
+        }
+    }
+
     func testCustomize() async throws {
         let local = try await local(try Fixtures.status(), try Fixtures.library())
         let versions = [("Q4_K_M", 4, 30, "fits"), ("Q6_K", 6, 45, "fits"), ("Q8_0", 8, 54, "tight")]

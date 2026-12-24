@@ -112,6 +112,26 @@ struct LocalEngineStatus: Codable, Hashable {
     let downloads: [LocalDownload]
     /// nil until somebody asked for one.
     let suggestions: LocalSuggestions?
+    let account: HubAccount?
+}
+
+/// The sign-in at Hugging Face, for models whose publisher asks for an agreement.
+struct HubAccount: Codable, Hashable {
+    enum State: String, LenientWireWord {
+        case signedOut = "signed-out", signingIn = "signing-in", signedIn = "signed-in"
+        static let fallback = State.signedOut
+    }
+
+    enum Failure: String, LenientWireWord {
+        case declined, unreachable, expired
+        case timedOut = "timed-out", noSafePlace = "no-safe-place"
+        static let fallback = Failure.unreachable
+    }
+
+    let state: State
+    let name: String?
+    /// Why the last sign-in did not work, or ended.
+    let failure: Failure?
 }
 
 /// `AppSettings.localEngine`: what the user chose for Mokun's own engine; everything absent is automatic.

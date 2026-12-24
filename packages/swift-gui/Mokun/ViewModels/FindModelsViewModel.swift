@@ -94,6 +94,15 @@ final class FindModelsViewModel {
         selectedVersion = nil
         versionIsChosen = false
         guard let repo else { return versionsSlot.cancel() }
+        read(repo, api)
+    }
+
+    /// Asks again about a repository that waits for the user's agreement, which is given outside Mokun.
+    func lookAgain(_ api: any LocalModelsServing) {
+        if let repo, repository?.gated == true { read(repo, api) }
+    }
+
+    private func read(_ repo: String, _ api: any LocalModelsServing) {
         isMeasuring = true
         versionsSlot.start({ [weak self] isCurrent in
             do {

@@ -45,6 +45,7 @@ struct LocalEngineFoldersPage: View {
                     Text("Folders and engine").mokunText(.heading).foregroundStyle(MokunTheme.ink).accessibilityAddTraits(.isHeader)
                 }
                 LocalModelFoldersSection(vm: vm, local: local)
+                HubAccountSection(local: local)
                 engine
                 if let message = local.errorMessage {
                     Text(message).font(MokunType.chrome(MokunType.bodySmall)).foregroundStyle(MokunTheme.danger)

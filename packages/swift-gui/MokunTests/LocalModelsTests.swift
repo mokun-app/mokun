@@ -126,6 +126,7 @@ final class LocalModelsFake: LocalModelsServing {
     func actOnLocalModel(_ action: LocalModelAction, id: String) async throws { try called("\(action.rawValue) \(id)") }
     func unloadLocalModel() async throws { try called("unload") }
     func clearLocalEngineSaved() async throws { try called("clear saved") }
+    func actOnHubAccount(_ action: HubAccountAction) async throws { try called(action.rawValue) }
     func localEngineLog() async throws -> String {
         try called("log")
         return ""
@@ -383,6 +384,37 @@ final class LocalModelsTests: XCTestCase {
         let model = await search(api)
         XCTAssertEqual(api.calls, ["search ", "versions acme/Heron"])
         XCTAssertNil(model.selectedVersion)
+    }
+
+    func testAnAgreementGivenOutsideOpensTheModelOnTheNextLook() async throws {
+        let api = try api()
+        let open = api.quick
+        api.quick = try Fixtures.repository("acme/Heron", versions: [], gated: true)
+        let model = await search(api)
+        api.quick = open
+        model.lookAgain(api)
+        XCTAssertNotNil(model.repository, "the card stays until the answer is there")
+        await model.waitUntilIdle()
+        XCTAssertEqual(model.selectedVersion, "Q6_K")
+        let calls = api.calls.count
+        model.lookAgain(api)
+        XCTAssertEqual(api.calls.count, calls)
+    }
+
+    func testTheSignInAtTheHubIsReadLeniently() throws {
+        let signedIn = try Fixtures.status(extra: #","account":{"state":"signed-in","name":"alice"}"#)
+        XCTAssertEqual(signedIn.account?.state, .signedIn)
+        XCTAssertNil(HubAccountText.failure(signedIn.account))
+        let failed = try Fixtures.status(extra: #","account":{"state":"signed-out","failure":"new-reason"}"#)
+        XCTAssertEqual(HubAccountText.failure(failed.account), "Hugging Face cannot be reached.")
+        XCTAssertNil(try Fixtures.status().account)
+    }
+
+    func testTheHubAccountIsAskedByName() async throws {
+        let api = LocalModelsFake()
+        let model = LocalModelsViewModel()
+        for action in [HubAccountAction.signIn, .cancel, .signOut] { await model.actOnHubAccount(action, api) }
+        XCTAssertEqual(api.calls, ["signInToHub", "cancelHubSignIn", "signOutOfHub"])
     }
 
     func testAFailedMeasurementKeepsTheVersions() async throws {
