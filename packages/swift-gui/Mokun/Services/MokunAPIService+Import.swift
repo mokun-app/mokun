@@ -71,7 +71,11 @@ extension MokunAPIService {
 
     func undoImport(batchId: String) async throws -> ImportUndoResult {
         let raw = try await performActionRaw(method: "undoImport", params: ["batchId": batchId]) as? [String: Any] ?? [:]
-        return ImportUndoResult(success: raw["success"] as? Bool == true, error: raw["error"] as? String)
+        return ImportUndoResult(
+            success: raw["success"] as? Bool == true,
+            error: raw["error"] as? String,
+            kept: try raw["kept"].map { try IpcJSON.decode($0) }
+        )
     }
 
     func importStatus() async throws -> ImportStatus {

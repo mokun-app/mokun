@@ -439,7 +439,11 @@ struct SettingsView: View {
         case .languageServers:
             languageServersSection
         case .backup:
+            RestoredFolderGrantsSection(model: viewModel.restoredGrants) {
+                await viewModel.reloadCachesAfterRestore(apiService: apiService) { await chatProjects.refresh() }
+            }
             backupSection
+                .task { await viewModel.restoredGrants.load(port: apiService) }
             ShareSetupSettingsSection()
             settingsFileSection
             backupDangerZone

@@ -9,6 +9,7 @@ struct CodeHomeChatsTab: View {
     let list: SessionListViewModel
     let glance: CodeProjectHomeGlance
     let actions: CodeWorkspaceActions
+    let keptCopies: KeptWorktreesModel
 
     @Environment(MokunAPIService.self) private var apiService
     @Environment(MokunAppState.self) private var appState
@@ -81,6 +82,9 @@ struct CodeHomeChatsTab: View {
         VStack(alignment: .leading, spacing: 16) {
             instructionsBlock
             if !glance.facts.isEmpty { contextBlock }
+            KeptWorktreesBlock(model: keptCopies, projectRoot: root) { id in
+                chats.first { $0.id == id }.map { $0.title?.nilIfEmpty ?? String(localized: "Untitled chat") }
+            }
         }
     }
 

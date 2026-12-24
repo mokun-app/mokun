@@ -947,6 +947,14 @@
 		SWTDTS01 /* SessionWorktreeDiscardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = SWTDTS02 /* SessionWorktreeDiscardTests.swift */; };
 		SWTDVM01 /* SessionWorktreeDiscard.swift in Sources */ = {isa = PBXBuildFile; fileRef = SWTDVM02 /* SessionWorktreeDiscard.swift */; };
 		SWTDVW01 /* SessionWorktreeDiscardDialogs.swift in Sources */ = {isa = PBXBuildFile; fileRef = SWTDVW02 /* SessionWorktreeDiscardDialogs.swift */; };
+		KPTWT001B /* KeptWorktreesViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = KPTWT001F /* KeptWorktreesViews.swift */; };
+		KPTWT002B /* KeptWorktreesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = KPTWT002F /* KeptWorktreesModel.swift */; };
+		KPTWT003B /* Services/MokunAPIService+KeptWorktrees.swift in Sources */ = {isa = PBXBuildFile; fileRef = KPTWT003F /* Services/MokunAPIService+KeptWorktrees.swift */; };
+		KPTWT004B /* KeptWorktreesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = KPTWT004F /* KeptWorktreesTests.swift */; };
+		RSTGR001B /* Models/RestoredFolderGrants.swift in Sources */ = {isa = PBXBuildFile; fileRef = RSTGR001F /* Models/RestoredFolderGrants.swift */; };
+		RSTGR002B /* RestoredFolderGrantsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = RSTGR002F /* RestoredFolderGrantsModel.swift */; };
+		RSTGR003B /* RestoredFolderGrantsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = RSTGR003F /* RestoredFolderGrantsSection.swift */; };
+		RSTGR004B /* RestoredFolderGrantsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = RSTGR004F /* RestoredFolderGrantsTests.swift */; };
 		SYSTEMROW0001 /* SystemMessageRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = SYSTEMROW0011 /* SystemMessageRow.swift */; };
 		TESTAPIPATCH1 /* MokunAPIServicePatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTAPIPATCH2 /* MokunAPIServicePatchTests.swift */; };
 		TESTAPPMGMT1 /* AppManagementPermissionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTAPPMGMT2 /* AppManagementPermissionTests.swift */; };
@@ -2169,6 +2177,14 @@
 		SWTDTS02 /* SessionWorktreeDiscardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionWorktreeDiscardTests.swift; sourceTree = "<group>"; };
 		SWTDVM02 /* SessionWorktreeDiscard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionWorktreeDiscard.swift; sourceTree = "<group>"; };
 		SWTDVW02 /* SessionWorktreeDiscardDialogs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionWorktreeDiscardDialogs.swift; sourceTree = "<group>"; };
+		KPTWT001F /* KeptWorktreesViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeptWorktreesViews.swift; sourceTree = "<group>"; };
+		KPTWT002F /* KeptWorktreesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeptWorktreesModel.swift; sourceTree = "<group>"; };
+		KPTWT003F /* Services/MokunAPIService+KeptWorktrees.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+KeptWorktrees.swift"; sourceTree = "<group>"; };
+		KPTWT004F /* KeptWorktreesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeptWorktreesTests.swift; sourceTree = "<group>"; };
+		RSTGR001F /* Models/RestoredFolderGrants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/RestoredFolderGrants.swift; sourceTree = "<group>"; };
+		RSTGR002F /* RestoredFolderGrantsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestoredFolderGrantsModel.swift; sourceTree = "<group>"; };
+		RSTGR003F /* RestoredFolderGrantsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestoredFolderGrantsSection.swift; sourceTree = "<group>"; };
+		RSTGR004F /* RestoredFolderGrantsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestoredFolderGrantsTests.swift; sourceTree = "<group>"; };
 		SYSTEMROW0011 /* SystemMessageRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemMessageRow.swift; sourceTree = "<group>"; };
 		TESTAPIPATCH2 /* MokunAPIServicePatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MokunAPIServicePatchTests.swift; sourceTree = "<group>"; };
 		TESTAPPMGMT2 /* AppManagementPermissionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppManagementPermissionTests.swift; sourceTree = "<group>"; };
@@ -2602,7 +2618,9 @@
 				15181ACC5A578877A78F2765 /* Models/AgentHome.swift */,
 				ONBD00101 /* Models/PersonalizationValues.swift */,
 				IMPRT000F /* Models/ImportModels.swift */,
+				RSTGR001F /* Models/RestoredFolderGrants.swift */,
 				IMPRT001F /* Services/MokunAPIService+Import.swift */,
+				KPTWT003F /* Services/MokunAPIService+KeptWorktrees.swift */,
 				ONBD00103 /* Models/AppSettings+Credentials.swift */,
 				ONBD00105 /* Models/LocalServerDiscovery.swift */,
 				DFLD0002 /* Models/DesignFolder.swift */,
@@ -2775,6 +2793,7 @@
 				63B672046B02AC8270FEB969 /* ChatAutomationFoldRow.swift */,
 				SESSLIST011 /* SessionListSupport.swift */,
 				SWTDVW02 /* SessionWorktreeDiscardDialogs.swift */,
+				KPTWT001F /* KeptWorktreesViews.swift */,
 				SESSCATALOG2 /* SessionListCatalog.swift */,
 				SSBNAVROWS2 /* SidebarNavRows.swift */,
 				SSBPALETTE2 /* GlobalSearchPalette.swift */,
@@ -3341,6 +3360,7 @@
 				OFFPACKV011 /* OfficePackSettingsSection.swift */,
 				ACTTOOLV011 /* SettingsView+ActiveTools.swift */,
 				CAFCED5D3CB02F2ACFDDE548 /* ShareSetupSettingsSection.swift */,
+				RSTGR003F /* RestoredFolderGrantsSection.swift */,
 				PRMRULESW011 /* PermissionRulesSection.swift */,
 				SETCOMP0002 /* SettingsView+Companion.swift */,
 			);
@@ -3506,6 +3526,8 @@
 				TESTSESSREC2 /* SessionSummaryRecencyTests.swift */,
 				TESTSESSLST2 /* SessionsListDecodeTests.swift */,
 				SWTDTS02 /* SessionWorktreeDiscardTests.swift */,
+				KPTWT004F /* KeptWorktreesTests.swift */,
+				RSTGR004F /* RestoredFolderGrantsTests.swift */,
 				TESTSESSCAT2 /* SessionListCatalogTests.swift */,
 				SSBTSCOPE2 /* GlobalSearchScopeTests.swift */,
 				SSBTARCH2 /* ArchiveCatalogTests.swift */,
@@ -3787,6 +3809,8 @@
 				IMPRT003F /* ImportPresentation.swift */,
 				IMPRT004F /* ImportFlowModel.swift */,
 				IMPRT005F /* ImportBatchesModel.swift */,
+				KPTWT002F /* KeptWorktreesModel.swift */,
+				RSTGR002F /* RestoredFolderGrantsModel.swift */,
 				IMPRT006F /* ImportedChatModel.swift */,
 			);
 			path = ViewModels;
@@ -4435,6 +4459,12 @@
 				BD844287A2A68D42E3097043 /* ProjectWorkingFolderModel.swift in Sources */,
 				SESSLIST001 /* SessionListSupport.swift in Sources */,
 				SWTDVW01 /* SessionWorktreeDiscardDialogs.swift in Sources */,
+				KPTWT001B /* KeptWorktreesViews.swift in Sources */,
+				KPTWT002B /* KeptWorktreesModel.swift in Sources */,
+				KPTWT003B /* Services/MokunAPIService+KeptWorktrees.swift in Sources */,
+				RSTGR001B /* Models/RestoredFolderGrants.swift in Sources */,
+				RSTGR002B /* RestoredFolderGrantsModel.swift in Sources */,
+				RSTGR003B /* RestoredFolderGrantsSection.swift in Sources */,
 				SESSCATALOG1 /* SessionListCatalog.swift in Sources */,
 				SSBNAVROWS1 /* SidebarNavRows.swift in Sources */,
 				SSBPALETTE1 /* GlobalSearchPalette.swift in Sources */,
@@ -5011,6 +5041,8 @@
 				TESTSESSREC1 /* SessionSummaryRecencyTests.swift in Sources */,
 				TESTSESSLST1 /* SessionsListDecodeTests.swift in Sources */,
 				SWTDTS01 /* SessionWorktreeDiscardTests.swift in Sources */,
+				KPTWT004B /* KeptWorktreesTests.swift in Sources */,
+				RSTGR004B /* RestoredFolderGrantsTests.swift in Sources */,
 				TESTSESSCAT1 /* SessionListCatalogTests.swift in Sources */,
 				SSBTSCOPE1 /* GlobalSearchScopeTests.swift in Sources */,
 				SSBTARCH1 /* ArchiveCatalogTests.swift in Sources */,

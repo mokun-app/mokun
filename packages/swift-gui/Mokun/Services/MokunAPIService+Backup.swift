@@ -20,6 +20,8 @@ extension MokunAPIService {
         var restoredConsentConfig: [String]?
         /// Trust / seal / accepted records in the archive; never applied, the asks reappear.
         var skippedDecisions: [String]?
+        /// Folder access outside a project that stays off until the user allows it.
+        var pendingFolderGrants: [RestoredFolderGrant]?
         var error: String?
         /// `password_required` / `wrong_password` when the archive needs (another) password.
         var errorCode: String?
@@ -72,5 +74,26 @@ extension MokunAPIService {
             return MokunBackupResult(success: false, error: String(localized: "No response"))
         }
         return try IpcJSON.decode(raw, decoder: decoder) as MokunBackupResult
+    }
+
+    func listRestoredFolderGrants() async throws -> RestoredFolderGrantsReply {
+        try await restoredGrantsCall("listRestoredFolderGrants", params: [:])
+    }
+
+    func confirmRestoredFolderGrants(ids: [String]) async throws -> RestoredFolderGrantsReply {
+        try await restoredGrantsCall("confirmRestoredFolderGrants", params: ["ids": ids])
+    }
+
+    func dropRestoredFolderGrants(ids: [String]) async throws -> RestoredFolderGrantsReply {
+        try await restoredGrantsCall("dropRestoredFolderGrants", params: ["ids": ids])
+    }
+
+    /// A confirm that left entries behind answers `success: false` with the list, so the list is what counts.
+    private func restoredGrantsCall(_ method: String, params: [String: Any]) async throws -> RestoredFolderGrantsReply {
+        guard let raw = try await performActionRaw(method: method, params: params) as? [String: Any] else {
+            throw APIError.decodingError
+        }
+        if raw["grants"] == nil, let message = raw["error"] as? String { throw APIError.serverError(message) }
+        return try IpcJSON.decode(raw, decoder: decoder)
     }
 }

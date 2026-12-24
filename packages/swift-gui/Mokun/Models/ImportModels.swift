@@ -236,6 +236,24 @@ struct ImportStatus: Decodable, Equatable, Sendable {
 struct ImportUndoResult: Equatable, Sendable {
     let success: Bool
     let error: String?
+    /// What the undo left in place; nil when nothing stayed.
+    let kept: ImportKept?
+}
+
+/// Imported chats the user continued and the projects that hold something of their own.
+struct ImportKept: Decodable, Equatable, Sendable {
+    struct Chat: Decodable, Equatable, Sendable {
+        let id: String
+        let title: String?
+    }
+
+    struct Project: Decodable, Equatable, Sendable {
+        let id: String
+        let name: String?
+    }
+
+    let chats: [Chat]
+    let projects: [Project]
 }
 
 /// What an onboarding import left behind, for the last step's summary.

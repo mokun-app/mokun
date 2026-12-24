@@ -54,6 +54,7 @@ final class SettingsViewModel {
     var backupImportPasswordWrong = false
     var backupImportPassword = ""
     var backupPendingImport: (url: URL, mode: String)?
+    let restoredGrants = RestoredFolderGrantsModel()
 
     // MARK: - Shell / Hooks
 

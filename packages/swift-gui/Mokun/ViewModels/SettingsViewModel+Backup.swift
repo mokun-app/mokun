@@ -88,6 +88,7 @@ extension SettingsViewModel {
                     backupAskImportPassword = true
                 } else if result.success {
                     backupPendingImport = nil
+                    if let waiting = result.pendingFolderGrants { restoredGrants.show(waiting) }
                     await reloadCachesAfterRestore(apiService: apiService, afterRestore: afterRestore)
                     let skipped = result.skippedSessions ?? 0
                     let imported = result.importedSessions ?? 0
@@ -109,8 +110,9 @@ extension SettingsViewModel {
         }
     }
 
-    /// A restore replaced settings, sessions and projects on disk; every cached copy is stale, and the next edit would write it back over the restore.
-    private func reloadCachesAfterRestore(
+    /// A restore, or allowing folder access it held back, changed settings, sessions and projects on disk; every cached
+    /// copy is stale, and the next edit would write it back over the change.
+    func reloadCachesAfterRestore(
         apiService: MokunAPIService,
         afterRestore: @MainActor () async -> Void
     ) async {

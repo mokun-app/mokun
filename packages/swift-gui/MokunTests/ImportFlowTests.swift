@@ -164,6 +164,62 @@ final class ImportModelsTests: XCTestCase {
     }
 }
 
+@MainActor
+private final class UndoPort: ImportBatchesPort {
+    var answer = ImportUndoResult(success: true, error: nil, kept: nil)
+
+    func importStatus() async throws -> ImportStatus { ImportStatus(batches: [], learning: nil) }
+    func undoImport(batchId: String) async throws -> ImportUndoResult { answer }
+}
+
+@MainActor
+final class ImportUndoTests: XCTestCase {
+    private let batch = ImportBatch(
+        batchId: "b1", app: .chatgpt, createdAt: "2026-03-04T10:15:00.000Z",
+        counts: .init(memories: 1, projects: 1, chats: 2)
+    )
+
+    private func kept() throws -> ImportKept {
+        let json = """
+        {"chats":[{"id":"c1","title":"Harbour cafes"},{"id":"c2"}],"projects":[{"id":"p1","name":"Balcony"}]}
+        """
+        return try JSONDecoder().decode(ImportKept.self, from: Data(json.utf8))
+    }
+
+    func testWhatStayedIsNamedAfterAnUndoThatFailedToo() async throws {
+        let port = UndoPort()
+        port.answer = ImportUndoResult(success: false, error: "Some files are in use.", kept: try kept())
+        let model = ImportBatchesModel()
+
+        await model.undo(batch, apiService: port)
+
+        XCTAssertEqual(model.failure, "Some files are in use.")
+        let lines = ImportBatchesModel.keptLines(try XCTUnwrap(model.kept))
+        XCTAssertEqual(lines.count, 2)
+        XCTAssertTrue(lines[0].contains("Harbour cafes"))
+        XCTAssertTrue(lines[0].contains(String(localized: "Untitled chat")))
+        XCTAssertTrue(lines[1].contains("Balcony"))
+    }
+
+    func testAnUndoThatLeftNothingClearsTheNotice() async throws {
+        let port = UndoPort()
+        port.answer = ImportUndoResult(success: true, error: nil, kept: try kept())
+        let model = ImportBatchesModel()
+        await model.undo(batch, apiService: port)
+
+        port.answer = ImportUndoResult(success: true, error: nil, kept: nil)
+        await model.undo(batch, apiService: port)
+
+        XCTAssertNil(model.kept)
+    }
+
+    func testAKindWithoutEntriesHasNoLine() {
+        let kept = ImportKept(chats: [], projects: [.init(id: "p1", name: "Balcony")])
+
+        XCTAssertEqual(ImportBatchesModel.keptLines(kept).count, 1)
+    }
+}
+
 /// Opt-in renders of an export's preview and of an imported chat in the chat window, light + dark. Skipped unless
 /// the runner gets `TEST_RUNNER_MOKUN_VISUAL_SNAPSHOT_DIR`. The content is invented; a local JSON file shows a real
 /// one, which never enters the repository: `TEST_RUNNER_MOKUN_SNAPSHOT_CHAT` (`{title, messages: [{role, text}]}`),

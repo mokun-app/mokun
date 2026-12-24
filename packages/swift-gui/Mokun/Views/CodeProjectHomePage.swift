@@ -30,6 +30,7 @@ struct CodeProjectHomePage: View {
     @State private var codeModel = CodeWorkspaceModel()
     @State private var memory = MemoryViewModel()
     @State private var knowledge = KnowledgeIndexViewModel()
+    @State private var keptCopies = KeptWorktreesModel()
 
     private var name: String { URL(fileURLWithPath: root).lastPathComponent }
     private var actions: CodeWorkspaceActions {
@@ -60,9 +61,10 @@ struct CodeProjectHomePage: View {
             chatList.scheduleLoadSessions(apiService: apiService, force: true)
         })
         .task(id: scope) {
-            guard scope == .attached else { return }
+            guard scope == .attached else { return keptCopies.clear() }
             memory.loadMemories(apiService: apiService, appState: appState)
             await knowledge.load(apiService: apiService)
+            await keptCopies.load(port: apiService, root: root, otherRoots: recents.projects.map(\.path))
         }
         .onChange(of: recents.pinned, initial: true) { _, pinned in
             chatList.codeWorkspaces = [CodeWorkspace(id: root, name: name, lastOpened: nil, isPinned: pinned.contains(root))]
@@ -145,7 +147,8 @@ struct CodeProjectHomePage: View {
                     memoryCount: scope == .attached ? memory.totalCount : nil,
                     status: scope == .attached ? knowledge.status : nil
                 ),
-                actions: actions
+                actions: actions,
+                keptCopies: keptCopies
             )
         case .changes:
             if scope == .attached {

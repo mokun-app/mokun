@@ -21,6 +21,14 @@ struct ImportedFromAssistantsSection: View {
                 if let failure = batches.failure {
                     MokunNoticeCard(tone: .danger) { MokunNoticeText(failure) }
                 }
+                if let kept = batches.kept {
+                    let lines = ImportBatchesModel.keptLines(kept)
+                    if !lines.isEmpty {
+                        MokunNoticeCard(tone: .info) {
+                            ForEach(lines, id: \.self) { MokunNoticeText($0) }
+                        }
+                    }
+                }
             }
             if let done = batches.status?.batches, !done.isEmpty { importedSection(done) }
         }
