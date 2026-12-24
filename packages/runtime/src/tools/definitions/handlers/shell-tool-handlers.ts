@@ -312,7 +312,19 @@ type ShellToolOptions = ShellPolicyOptions & {
   envPrefix?: string;
   /** This chat's sandbox widenings (what its user allowed after a denial). */
   sandboxWidening?: SandboxWideningStore;
+  /** Folders of the skills this chat may read (`skillGrantRoots`): the shell reads them too. */
+  skillReadRoots?: readonly string[];
 };
+
+/** What the active and readable skills add to a spawn. */
+function skillSpawnOptions(
+  options: ShellToolOptions
+): Pick<ShellStartOptions, "envPrefix" | "readOnlyRoots"> {
+  return {
+    ...(options.envPrefix ? { envPrefix: options.envPrefix } : {}),
+    ...(options.skillReadRoots?.length ? { readOnlyRoots: [...options.skillReadRoots] } : {})
+  };
+}
 
 async function runShellExec(
   workspaceRoot: string,
@@ -349,7 +361,7 @@ async function runShellExec(
   // implicitly waiting on it (a final answer is held until it settles).
   const task = manager.start(command, hardTimeoutMs, {
     ...startOpts.options,
-    ...(options.envPrefix ? { envPrefix: options.envPrefix } : {}),
+    ...skillSpawnOptions(options),
     origin: "exec"
   });
   const start = Date.now();
@@ -420,7 +432,7 @@ function runShellStart(
   if ("blocked" in startOpts) return refuseAsHarness(startOpts.blocked);
   const task = getShellManager(workspaceRoot).start(command, timeoutMs, {
     ...startOpts.options,
-    ...(options.envPrefix ? { envPrefix: options.envPrefix } : {})
+    ...skillSpawnOptions(options)
   });
   return JSON.stringify({
     success: true,

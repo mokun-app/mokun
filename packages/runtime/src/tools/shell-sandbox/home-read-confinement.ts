@@ -21,7 +21,7 @@ import path from "node:path";
 
 import { escapeRegExp } from "../../utils/literal-string.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { canonicalizeSandboxPath } from "./cache-paths.js";
+import { canonicalizeSandboxPath, resolveSandboxSecretDenyPaths } from "./cache-paths.js";
 import { credentialStorePaths } from "./credential-stores.js";
 import { escapeSeatbeltPath } from "./network-policy.js";
 
@@ -205,6 +205,27 @@ export function homeReadableRoots(input: HomeReadInput = {}): string[] {
     ...(input.grantedRoots ?? []).flatMap(spellings)
   ];
   return [...new Set(roots)];
+}
+
+/**
+ * The folders of `roots` a shell may be opened to read, judged by where each
+ * really is: a link that leads to the home or above it, to a whole hidden
+ * folder of the home, or into a secret directory opens nothing.
+ */
+export function grantableReadRoots(
+  roots: readonly string[],
+  homeDir: string = os.homedir()
+): string[] {
+  const homes = spellings(homeDir);
+  const secrets = resolveSandboxSecretDenyPaths({ homeDir }).directories;
+  return roots.filter((root) => {
+    const real = canonicalizeSandboxPath(root);
+    const tooWide = homes.some(
+      (home) =>
+        within(home, real) || (path.dirname(real) === home && path.basename(real).startsWith("."))
+    );
+    return !tooWide && !secrets.some((dir) => within(real, dir));
+  });
 }
 
 /** A path as an ERE literal; a quote cannot be written in a `#"…"` literal, so it matches any character. */

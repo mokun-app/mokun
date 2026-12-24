@@ -17,7 +17,7 @@ import {
   resolveReadOnlySandboxRoots,
   resolveWorkspaceGrants
 } from "./sandbox-roots.js";
-import { skillGrantRoots } from "../../../skills/skill-path-resolve.js";
+import { skillGrantRoots, type SkillPathLookup } from "../../../skills/skill-path-resolve.js";
 import { handleSessionMessageTool } from "./session-message-tool-handlers.js";
 import { runFrontdoorDelegate } from "../../frontdoor-delegation.js";
 import { resolveSessionHandlerName } from "../../session-actions.js";
@@ -111,6 +111,11 @@ export async function dispatchControlTools(
   );
 }
 
+/** The skills this chat may read: the file tools and the shell are opened to the same folders. */
+export function readableSkillsOf(deps: BuiltinToolExecutorDeps): SkillPathLookup[] {
+  return (deps.getReadableSkillPaths ?? deps.getActiveSkillPaths)?.() ?? [];
+}
+
 /** Workspace read and LSP navigation tools. */
 export async function dispatchWorkspaceReadTools(
   name: string,
@@ -120,7 +125,7 @@ export async function dispatchWorkspaceReadTools(
 ): Promise<string | null> {
   const { workspaceRoot, grants, workingFolder, deliverableScope, writeContext } = scope;
   const { sessionId, projectKnowledgeIndex } = deps;
-  const readableSkills = (deps.getReadableSkillPaths ?? deps.getActiveSkillPaths)?.() ?? [];
+  const readableSkills = readableSkillsOf(deps);
   const readResult = await handleWorkspaceReadTool(name, args, {
     workspaceRoot,
     // Readable skill packages are read-only grants of the workspace read tools only;

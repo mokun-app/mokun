@@ -276,6 +276,14 @@ function buildProtectionMasks(
     masked.add(target);
     argv.push(...(isDirectory(target) ? ["--tmpfs", target] : ["--ro-bind", "/dev/null", target]));
   }
+  // The walk into a closed folder stops at a depth: a root named below a mask
+  // comes back over it, ahead of the secret and credential masks.
+  for (const root of input.extraReadOnlyPaths ?? []) {
+    const canonical = canonicalizeSandboxPath(root);
+    if ([...masked].some((dir) => canonical.startsWith(`${dir}/`)) && existsSync(canonical)) {
+      argv.push("--ro-bind", canonical, canonical);
+    }
+  }
   for (const dir of secrets.directories) {
     const canonical = canonicalizeSandboxPath(dir);
     if (masked.has(canonical) || hiddenByState(canonical) || !existsSync(canonical)) continue;

@@ -13,7 +13,8 @@ import { isRecord } from "../../../utils/unknown-record.js";
 import type { BuiltinToolExecutorDeps } from "../builtin-tool-executor.js";
 import type { HandlerWriteContext } from "../tool-write-plane.js";
 import { handleArtifactTool } from "./artifact-tool-handlers.js";
-import type { BuiltinCallScope } from "./builtin-control-dispatch.js";
+import { skillGrantRoots } from "../../../skills/skill-path-resolve.js";
+import { readableSkillsOf, type BuiltinCallScope } from "./builtin-control-dispatch.js";
 import { handleBootstrapStackToolCall } from "./bootstrap-stack-tool-handlers.js";
 import { handleDocumentTool } from "./document-tool-handlers.js";
 import { handleGitTool } from "./git-tool-handlers.js";
@@ -152,6 +153,7 @@ export async function dispatchOfficeShellWriteTools(
     ...(skillStateDir ? { skillStateDir } : {}),
     ...(wrap?.envPrefix ? { envPrefix: wrap.envPrefix } : {}),
     ...(deps.sandboxWidening ? { sandboxWidening: deps.sandboxWidening } : {}),
+    skillReadRoots: skillGrantRoots(readableSkillsOf(deps)),
     grants
   });
   if (shellResult !== null) {

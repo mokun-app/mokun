@@ -114,6 +114,8 @@ export interface ShellStartOptions {
   widening?: SandboxWideningScope;
   /** Project documents kept In context: read-only for the shell inside its writable roots. */
   readOnlyDocuments?: ReadOnlyDocument[];
+  /** Folders outside the project this spawn may read: the chat's readable skill packages. */
+  readOnlyRoots?: string[];
 }
 
 export type ShellTaskSettledHandler = (task: ShellTask) => void;

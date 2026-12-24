@@ -217,7 +217,8 @@ export function launchPipeTask(
       escalate: options?.escalate === true,
       writableRoots: options?.writableRoots,
       widening: options?.widening,
-      readOnlyFiles: readOnlyFilesOf(options)
+      readOnlyFiles: readOnlyFilesOf(options),
+      readOnlyRoots: options?.readOnlyRoots
     });
   } catch (error) {
     return onSpawnFailure(error);
@@ -300,7 +301,8 @@ export function launchPtyTask(
     escalate: options?.escalate === true,
     writableRoots: options?.writableRoots,
     widening: options?.widening,
-    readOnlyFiles: readOnlyFilesOf(options)
+    readOnlyFiles: readOnlyFilesOf(options),
+    readOnlyRoots: options?.readOnlyRoots
   });
   const pty = spawnPtySession({
     file: plan.binary,
@@ -447,7 +449,8 @@ export function launchFileBackedTask(
       // The sandboxed runner writes its output and exit code here; a private /tmp hides the dir.
       writableRoots: [...(options?.writableRoots ?? []), dir],
       widening: options?.widening,
-      readOnlyFiles: readOnlyFilesOf(options)
+      readOnlyFiles: readOnlyFilesOf(options),
+      readOnlyRoots: options?.readOnlyRoots
     });
   } catch (error) {
     if (error instanceof WithheldLaunchRefusal) throw error;

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { buildUserToolEnv } from "../../../../platform/user-tool-env.js";
 import { resolveShellSpawnPlan } from "../../../shell-sandbox/index.js";
+import { grantableReadRoots } from "../../../shell-sandbox/home-read-confinement.js";
 import { quotePosixShellArg } from "../../../shell-sandbox/linux-bwrap.js";
 import type { SandboxWideningScope, ShellContainment } from "../../../shell-sandbox/types.js";
 import {
@@ -71,6 +72,8 @@ export interface ShellPlanInput {
   writableRoots?: string[] | undefined;
   widening?: SandboxWideningScope | undefined;
   readOnlyFiles?: string[] | undefined;
+  /** Folders outside the project the command may read: the chat's readable skill packages. */
+  readOnlyRoots?: string[] | undefined;
 }
 
 /**
@@ -89,6 +92,7 @@ export function resolveShellPlan(input: ShellPlanInput): {
   /** How the spawn plan wrapped this command in the OS sandbox; absent when it did not. */
   containment?: ShellContainment;
 } {
+  const skillRoots = grantableReadRoots(input.readOnlyRoots ?? []);
   const plan = resolveShellSpawnPlan({
     command: input.command,
     workspaceRoot: input.workspaceRoot,
@@ -100,7 +104,8 @@ export function resolveShellPlan(input: ShellPlanInput): {
     escalate: input.escalate === true,
     ...(input.writableRoots?.length ? { extraWritablePaths: input.writableRoots } : {}),
     ...(input.readOnlyFiles?.length ? { readOnlyFiles: input.readOnlyFiles } : {}),
-    ...(input.widening ? { widening: input.widening } : {})
+    ...(input.widening ? { widening: input.widening } : {}),
+    ...(skillRoots.length ? { extraReadOnlyPaths: skillRoots } : {})
   });
   const binary = plan.argv[0];
   if (!binary) {
