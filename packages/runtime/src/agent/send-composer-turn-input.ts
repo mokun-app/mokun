@@ -53,5 +53,7 @@ export interface OrchestratorTurnInput {
   /** Outside content the starter of this submit declared (an agent run's folder files / external text). */
   untrustedInput?: SubmitUntrustedInput | undefined;
   epoch: number;
+  /** The transcript row this submit added; a resume adds none. */
+  userRowId?: string | undefined;
   goal?: boolean;
 }

@@ -276,12 +276,9 @@ function keepUnrunSubmit(
   input: OrchestratorTurnInput,
   orchestrator: AgentOrchestrator
 ): void {
-  // Only while the row is still there: a rewind may have removed it meanwhile.
-  const before = new Set(input.currentState.messages.map((message) => message.id));
-  const rowKept = host.store
-    .getState()
-    .messages.some((message) => message.role === "user" && !before.has(message.id));
-  if (input.isResume || !rowKept) return;
+  // Only while this submit's own row is there: a rewind may have removed it.
+  const rows = host.store.getState().messages;
+  if (!rows.some((message) => message.id === input.userRowId)) return;
   seedSubmitUntrustedInput(orchestrator.untrustedContentLedger, input, host.deps.workspaceRoot);
   const { commandContext, documentContext, skillArgumentBinding } = input;
   recordUnrunSubmit(orchestrator.history, input.modelText, [
@@ -323,6 +320,7 @@ export async function runOrchestratorTurn(
   const epochBefore = epochController.getEpochId();
   await epochController.admitAtBoundary(orchestrator.history);
   if (epochController.getEpochId() !== epochBefore) applyLiveSystemPrompt(host);
+  const historyAtBind = orchestrator.getHistory().length;
 
   attachEventBridge(
     host,
@@ -346,7 +344,10 @@ export async function runOrchestratorTurn(
   // otherwise be lost: the run would go on and write after the user stopped it
   // or its chat was deleted.
   if (epoch !== host.getEpoch()) {
-    keepUnrunSubmit(host, input, orchestrator);
+    // A later submit that already ran here would be followed by an older message.
+    if (orchestrator.getHistory().length === historyAtBind) {
+      keepUnrunSubmit(host, input, orchestrator);
+    }
     host.releaseKvSlot({ save: false });
     return;
   }

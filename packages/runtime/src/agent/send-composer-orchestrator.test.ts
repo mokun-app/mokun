@@ -13,6 +13,7 @@ import {
 } from "./send-composer-seed.js";
 import { AgentStore } from "./agent-store.js";
 import { AgentController } from "./agent-controller.js";
+import { truncateToUserMessage } from "./user-message-resubmit.js";
 import { ControllerSessionState } from "./agent-controller-session-state.js";
 import { designDraftOf } from "../design/design-page-draft.js";
 import { designDraftHtmlOf, designDraftSourceOf } from "../ipc/artifact-design-view.js";
@@ -610,5 +611,55 @@ describe("a send stopped while it waits for the stopped run", () => {
     expect(users.findIndex((text) => text.includes("Only the desserts"))).toBeLessThan(
       users.findIndex((text) => text.includes("Go on"))
     );
+  });
+});
+
+describe("a stopped send that the user edits and resends while it waits", () => {
+  it("leaves only the edited message in the model's history", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const requests: ProviderMessage[][] = [];
+    const store = new AgentStore({ activeModel: "test", providerHealth: "healthy" });
+    const controller = new AgentController(store, {
+      gateway: {
+        async *streamChatCompletion(request: { messages: ProviderMessage[] }) {
+          requests.push(request.messages);
+          if (requests.length === 2) await gate;
+          yield { choices: [{ index: 0, delta: { content: "Done." }, finish_reason: null }] };
+          yield { choices: [{ index: 0, delta: {}, finish_reason: "stop" }] };
+        }
+      } as never,
+      selectionStore: {
+        getModelForRole: async (role: string) => ({ role, modelId: "test", source: "default" })
+      } as never,
+      workspaceRoot: makeTempDirSync("mokun-stop-edit-"),
+      getWorkspaceSummary: () => "[MOKUN_CHAT_MODE]\nchat project",
+      docsyncManager: {} as never,
+      executeBuiltinTool: async () => ""
+    });
+    await controller.sendComposer("Hello there");
+    const stopped = controller.sendComposer("Summarise the menu");
+    while (requests.length < 2) await new Promise((resolve) => setTimeout(resolve, 5));
+    controller.cancel();
+    const original = controller.sendComposer("Delete the old menu");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    controller.cancel();
+    const row = store.getState().messages.find((entry) => entry.text === "Delete the old menu")!;
+    truncateToUserMessage(
+      {
+        store,
+        truncateConversationHistory: (kept, previous) =>
+          controller.truncateConversationHistory(kept, previous)
+      },
+      row.id
+    );
+    const edited = controller.sendComposer("Keep the old menu");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    release();
+    await Promise.all([stopped, original, edited]);
+
+    const seen = JSON.stringify(requests.at(-1));
+    expect(seen).not.toContain("Delete the old menu");
+    expect(seen.split("Keep the old menu")).toHaveLength(2);
   });
 });

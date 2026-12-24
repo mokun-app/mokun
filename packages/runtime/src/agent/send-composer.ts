@@ -110,7 +110,7 @@ type SubmitOptionsSettled = SubmitText["submitOptions"];
 /**
  * The submit is admitted: the epoch advances, a checkpoint run opens, the todo
  * obligation continues or opens anew, and the user's row (or the resume
- * notice) shows. Returns the submit's epoch.
+ * notice) shows. Returns the submit's epoch and the id of its row.
  */
 function admitSubmit(
   host: SendComposerHost,
@@ -123,7 +123,7 @@ function admitSubmit(
     documentSummaries: ReturnType<typeof toStoreDocumentAttachment>[];
     submitOptions: SubmitOptionsSettled;
   }
-): number {
+): { epoch: number; userRowId: string | undefined } {
   const { currentState, isResume, userImageAttachments, documentSummaries } = admission;
   host.store.setState((prev) => ({
     ...prev,
@@ -160,10 +160,10 @@ function admitSubmit(
       checkpointRunId,
       admission.submitOptions
     );
-  } else {
-    host.store.applyNotice("resuming", {}, "control");
+    return { epoch, userRowId: host.store.getState().messages.at(-1)?.id };
   }
-  return epoch;
+  host.store.applyNotice("resuming", {}, "control");
+  return { epoch, userRowId: undefined };
 }
 
 /** What the model turn of one admitted submit runs on. */
@@ -183,6 +183,7 @@ interface SubmitTurnArgs {
   submitOptions: SubmitOptionsSettled;
   goalPinned: boolean;
   epoch: number;
+  userRowId: string | undefined;
 }
 
 /** Tools, prompt and the orchestrator turn of an admitted submit. */
@@ -237,6 +238,7 @@ async function runSubmitTurn(host: SendComposerHost, args: SubmitTurnArgs): Prom
       ...turnAttachments.documents.flatMap((doc) => (doc.originalPath ? [doc.originalPath] : []))
     ],
     epoch: args.epoch,
+    userRowId: args.userRowId,
     ...(args.goalPinned ? { goal: true } : {})
   });
 }
@@ -363,7 +365,7 @@ export async function sendComposerImpl(
     hasDocumentAttachments: turnAttachments.documents.length > 0
   });
 
-  const epoch = admitSubmit(host, {
+  const { epoch, userRowId } = admitSubmit(host, {
     currentState,
     isResume,
     submittedText: text.submittedText,
@@ -400,7 +402,8 @@ export async function sendComposerImpl(
       chatMcpServersOverride,
       submitOptions,
       goalPinned: command.goalPinned,
-      epoch
+      epoch,
+      userRowId
     });
   } catch (error) {
     if (epoch !== host.getEpoch()) return;
