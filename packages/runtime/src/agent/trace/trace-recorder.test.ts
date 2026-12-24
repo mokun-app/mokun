@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 import { ReplayTraceRecorder } from "./trace-recorder.js";
-import { loadReplayTrace } from "./trace-loader.js";
+import { loadReplayTrace } from "../../replay/trace-loader.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 describe("ReplayTraceRecorder", () => {

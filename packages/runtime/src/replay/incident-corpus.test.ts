@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { validateIncidentFixture } from "./fixture-validator.js";
 import { runToolArgsReplay } from "./replay-runner.js";
-import type { IncidentFixtureV1 } from "./types.js";
+import type { IncidentFixtureV1 } from "../agent/trace/types.js";
 
 const FIXTURE_DIR = path.resolve(process.cwd(), "fixtures/incidents");
 

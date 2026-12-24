@@ -5,7 +5,7 @@
  * don't need to re-thread every field individually.
  */
 
-import type { ReplayTraceRecorder } from "../../../replay/trace-recorder.js";
+import type { ReplayTraceRecorder } from "../../trace/trace-recorder.js";
 import type { ModelRole } from "../../../models/types.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { type ModelRuntimeProfile } from "../../../models/model-runtime-profile.js";

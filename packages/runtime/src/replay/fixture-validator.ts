@@ -5,7 +5,7 @@ import {
   INCIDENT_FIXTURE_VERSION,
   type IncidentFixtureV1,
   type ReplayTraceEventV1
-} from "./types.js";
+} from "../agent/trace/types.js";
 
 const HIGH_RISK_RE =
   /(?:-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\/Users\/[^/\s]+|\/home\/[^/\s]+)/;

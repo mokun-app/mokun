@@ -11,7 +11,7 @@ import path from "node:path";
 
 import { DESIGN_MOMENTS, type DesignMoment } from "../design/design-moments.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import type { ReplayDesignMomentEventV1 } from "./types.js";
+import type { ReplayDesignMomentEventV1 } from "../agent/trace/types.js";
 
 export type DesignMomentClass = NonNullable<ReplayDesignMomentEventV1["servingClass"]> | "unknown";
 

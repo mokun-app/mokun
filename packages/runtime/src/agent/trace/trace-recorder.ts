@@ -2,8 +2,8 @@ import { appendFile, chmod, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 
-import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
-import { ReplayRedactor } from "../utils/redaction.js";
+import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
+import { ReplayRedactor } from "../../utils/redaction.js";
 import {
   REPLAY_TRACE_VERSION,
   type ReplayTraceEventV1,

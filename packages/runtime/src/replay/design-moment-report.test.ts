@@ -9,7 +9,7 @@ import {
   readDesignMomentEvents,
   summarizeDesignMoments
 } from "./design-moment-report.js";
-import type { ReplayDesignMomentEventV1 } from "./types.js";
+import type { ReplayDesignMomentEventV1 } from "../agent/trace/types.js";
 
 let sequence = 0;
 function moment(

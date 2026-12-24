@@ -9,7 +9,7 @@ import type {
 } from "../../../provider/openai-compatible-gateway.js";
 import type { ModelRuntimeProfile } from "../../../models/model-runtime-profile.js";
 import type { resolveSamplingParams } from "../../../models/sampling-policy.js";
-import { hashReplayValue } from "../../../replay/trace-recorder.js";
+import { hashReplayValue } from "../../trace/trace-recorder.js";
 import { measurePrefixReuse, type RequestView } from "../prefix-reuse.js";
 import type { AssembleContextBudgetResult } from "./assemble-request-context-budget.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";

@@ -12,8 +12,8 @@ import {
   type ServedControl
 } from "./run-control-delivery.js";
 import { renderDerivedContextNotices } from "./history/history-message-sanitizer.js";
-import { ReplayTraceRecorder } from "../../replay/trace-recorder.js";
-import { aggregateSubmitTelemetry } from "../../replay/submit-telemetry.js";
+import { ReplayTraceRecorder } from "../trace/trace-recorder.js";
+import { aggregateSubmitTelemetry } from "../trace/submit-telemetry.js";
 import { SubmitInputState } from "./host-submit-input-state.js";
 
 function makeHost(): ControlDeliveryHost & {

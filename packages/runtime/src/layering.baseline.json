@@ -222,7 +222,7 @@
     "contracts/presentation-types.ts -> agent/presentation/places.ts",
     "contracts/presentation-types.ts -> mcp/mcp-app-meta.ts",
     "design/design-medium-entry.ts -> agent/task-harness/task-harness-types.ts",
-    "design/design-moments.ts -> replay/types.ts",
+    "design/design-moments.ts -> agent/trace/types.ts",
     "design/design-selection-write-scope.ts -> agent/store/agent-store-types.ts",
     "embeddings/calibration/packs-deliverable-media.ts -> agent/task-harness/task-harness-deliverable-view.ts",
     "embeddings/calibration/packs-memory-recall-types.ts -> memory/types.ts",
@@ -272,7 +272,6 @@
     "tools/workspace/workspace-write.ts -> agent/tool-diagnostic-envelope.ts"
   ],
   "mutual": [
-    "agent <-> replay",
     "agent/airlock <-> agent/presentation",
     "agent/airlock <-> mcp",
     "agent/airlock <-> tools",

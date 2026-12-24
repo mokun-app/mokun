@@ -6,8 +6,8 @@
  * A `submit_telemetry` summary row is stamped at run_finish for jq-friendly queries.
  */
 
-import type { SubmitBootstrapTelemetry } from "../agent/bootstrap-timing.js";
-import { isEditTelemetryToolName } from "../agent/edit-guidance.js";
+import type { SubmitBootstrapTelemetry } from "../bootstrap-timing.js";
+import { isEditTelemetryToolName } from "../edit-guidance.js";
 import type { ReplayTraceEventV1 } from "./types.js";
 
 export interface GuardFireCount {

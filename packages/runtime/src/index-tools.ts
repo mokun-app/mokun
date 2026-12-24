@@ -468,13 +468,13 @@ export {
   type IncidentFixtureV1,
   type ReplayCallResult,
   type ReplayReport
-} from "./replay/types.js";
+} from "./agent/trace/types.js";
 export { ReplayRedactor } from "./utils/redaction.js";
 export {
   ReplayTraceRecorder,
   hashReplayValue,
   type ReplayTraceSink
-} from "./replay/trace-recorder.js";
+} from "./agent/trace/trace-recorder.js";
 export { attachOtelTraceSink } from "./replay/otel/otel-attach.js";
 export { loadReplayTrace } from "./replay/trace-loader.js";
 export {
@@ -485,7 +485,7 @@ export {
   type GuardFireCount,
   type RecoveryEventCount,
   type RecoveryBreakdownCount
-} from "./replay/submit-telemetry.js";
+} from "./agent/trace/submit-telemetry.js";
 export {
   readSubmitTelemetryFromTrace,
   aggregateSubmitTelemetryFromLogLines,
@@ -497,7 +497,7 @@ export {
   readDesignMomentEvents,
   summarizeDesignMoments
 } from "./replay/design-moment-report.js";
-export { classifyReplayTool } from "./replay/tool-mode.js";
+export { classifyReplayTool } from "./agent/trace/tool-mode.js";
 export { validateIncidentFixture } from "./replay/fixture-validator.js";
 export { runToolArgsReplay } from "./replay/replay-runner.js";
 export {

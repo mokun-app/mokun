@@ -3,9 +3,9 @@
  */
 
 import { loadReplayTrace } from "./trace-loader.js";
-import { aggregateSubmitTelemetry } from "./submit-telemetry.js";
-import type { SubmitTelemetrySummary } from "./submit-telemetry.js";
-import type { ReplaySubmitTelemetryEventV1, ReplayTraceEventV1 } from "./types.js";
+import { aggregateSubmitTelemetry } from "../agent/trace/submit-telemetry.js";
+import type { SubmitTelemetrySummary } from "../agent/trace/submit-telemetry.js";
+import type { ReplaySubmitTelemetryEventV1, ReplayTraceEventV1 } from "../agent/trace/types.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 /** Load trace file and return the stamped submit_telemetry row if present. */

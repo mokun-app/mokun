@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { ReplayTraceRecorder } from "../trace-recorder.js";
+import { ReplayTraceRecorder } from "../../agent/trace/trace-recorder.js";
 import {
   attachOtelTraceSink,
   getProcessOtelExporter,

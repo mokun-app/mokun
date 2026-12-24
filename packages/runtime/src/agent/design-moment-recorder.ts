@@ -8,7 +8,7 @@
  */
 
 import { designMomentEvent, type DesignMomentInput } from "../design/design-moments.js";
-import type { ReplayTraceRecorder } from "../replay/trace-recorder.js";
+import type { ReplayTraceRecorder } from "./trace/trace-recorder.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { AgentControllerDeps } from "./controller/agent-controller-deps.js";
 import type { ControllerSessionState } from "./controller/agent-controller-session-state.js";

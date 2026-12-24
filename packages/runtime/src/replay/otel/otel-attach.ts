@@ -4,7 +4,7 @@
  * per process; one sink per session recorder.
  */
 
-import type { ReplayTraceRecorder } from "../trace-recorder.js";
+import type { ReplayTraceRecorder } from "../../agent/trace/trace-recorder.js";
 import { resolveOtelExportConfig } from "./otel-config.js";
 import { OtelTraceSink } from "./otel-trace-sink.js";
 import { OtlpHttpJsonExporter } from "./otlp-exporter.js";

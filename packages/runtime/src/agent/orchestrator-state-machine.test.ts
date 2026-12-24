@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { PermissionPolicyEngine } from "../permissions/policy-engine.js";
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
-import { ReplayTraceRecorder } from "../replay/trace-recorder.js";
+import { ReplayTraceRecorder } from "./trace/trace-recorder.js";
 import { AgentOrchestrator } from "./orchestrator.js";
 import type { TurnPhase } from "./orchestrator/turn-state-machine.js";
 import { makeTempDir } from "@mokun/core/test-support";

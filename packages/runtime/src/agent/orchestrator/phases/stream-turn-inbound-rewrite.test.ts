@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ToolSurfaceState } from "../host-tool-surface-state.js";
 import { rewriteInboundToolCalls } from "../../../skills/skill-tool-vocabulary-rewrite.js";
-import type { ReplayTraceRecorder } from "../../../replay/trace-recorder.js";
+import type { ReplayTraceRecorder } from "../../trace/trace-recorder.js";
 import type { OrchestratorHost } from "./types.js";
 import { rewriteInboundTurnToolCalls } from "./stream-turn-inbound-rewrite.js";
 

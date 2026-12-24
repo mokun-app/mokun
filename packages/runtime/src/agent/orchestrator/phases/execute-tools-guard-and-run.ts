@@ -6,8 +6,8 @@
  */
 
 import { filterRegularToolCalls, type ToolGuardSink } from "../tool-call/tool-call-pre-guards.js";
-import { classifyReplayTool } from "../../../replay/tool-mode.js";
-import { hashReplayValue } from "../../../replay/trace-recorder.js";
+import { classifyReplayTool } from "../../trace/tool-mode.js";
+import { hashReplayValue } from "../../trace/trace-recorder.js";
 import { normalizeToolArgumentsJson } from "../../../tools/tool-arg-normalize.js";
 import { executeToolCalls, isToolError } from "../tool-executor.js";
 import type { ToolOutcomePresentation } from "../../airlock/types.js";

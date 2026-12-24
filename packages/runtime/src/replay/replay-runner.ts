@@ -17,14 +17,14 @@ import { adaptLegacyToolOutcome, presentToolOutcome } from "../agent/airlock/com
 import { normalizeSemanticToolArguments } from "../agent/airlock/semantic-normalizer.js";
 import type { ToolOutcomePresentation } from "../agent/airlock/types.js";
 import { validateIncidentFixture, safeFixturePath } from "./fixture-validator.js";
-import { hashReplayValue } from "./trace-recorder.js";
+import { hashReplayValue } from "../agent/trace/trace-recorder.js";
 import type {
   ReplayCallResult,
   ReplayExpectedOutcomeV1,
   ReplayReport,
   ReplayToolCallEventV1,
   ReplayToolResultEventV1
-} from "./types.js";
+} from "../agent/trace/types.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { asScalarString } from "../utils/unknown-record.js";
 

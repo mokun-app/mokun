@@ -2,9 +2,9 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { hashReplayValue } from "./trace-recorder.js";
+import { hashReplayValue } from "../agent/trace/trace-recorder.js";
 import { runToolArgsReplay } from "./replay-runner.js";
-import type { IncidentFixtureV1 } from "./types.js";
+import type { IncidentFixtureV1 } from "../agent/trace/types.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 function eventBase(sequence: number) {

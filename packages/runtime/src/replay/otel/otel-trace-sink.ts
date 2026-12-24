@@ -17,8 +17,8 @@
 
 import { randomBytes } from "node:crypto";
 
-import type { ReplayTraceSink } from "../trace-recorder.js";
-import type { ReplayTraceEventV1 } from "../types.js";
+import type { ReplayTraceSink } from "../../agent/trace/trace-recorder.js";
+import type { ReplayTraceEventV1 } from "../../agent/trace/types.js";
 import type { OtelAttributes, OtlpHttpJsonExporter } from "./otlp-exporter.js";
 
 const CONTENT_ATTRIBUTE_CHARS = 4_096; // @provenance cap

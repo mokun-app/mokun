@@ -1,4 +1,4 @@
-import type { SubAgentTraceRow } from "../agent/sub-agent/types.js";
+import type { SubAgentTraceRow } from "../sub-agent/types.js";
 
 export const REPLAY_TRACE_VERSION = 1 as const;
 export const INCIDENT_FIXTURE_VERSION = 1 as const;
@@ -49,7 +49,7 @@ export interface ReplayPrefixStabilityEventV1 {
   turn: number;
   reusePercent: number;
   commonPrefixBytes: number;
-  turnClass: import("../agent/orchestrator/prefix-reuse.js").PrefixTurnClass;
+  turnClass: import("../orchestrator/prefix-reuse.js").PrefixTurnClass;
 }
 
 /**
@@ -60,7 +60,7 @@ export interface ReplayPrefixStabilityEventV1 {
  * with the dropped tables reported, never `ok`.
  */
 export interface ReplayExpectedOutcomeV1 {
-  status: import("../agent/airlock/types.js").ToolOutcome["status"];
+  status: import("../airlock/types.js").ToolOutcome["status"];
   /** Substrings that must each appear in some fidelity `dropped[].what`. */
   droppedIncludes?: string[];
   /** Semantic-normalization rule names that must have fired. */
@@ -102,8 +102,8 @@ export interface ReplayToolResultEventV1 {
    */
   modelOutput?: string;
   isError?: boolean;
-  toolOutcome?: import("../agent/airlock/types.js").ToolOutcomePresentation;
-  airlockInput?: import("../agent/airlock/types.js").AirlockInputReport;
+  toolOutcome?: import("../airlock/types.js").ToolOutcomePresentation;
+  airlockInput?: import("../airlock/types.js").AirlockInputReport;
   workspaceDelta?: Array<
     { operation: "write"; path: string; content: string } | { operation: "delete"; path: string }
   >;
@@ -126,7 +126,7 @@ export interface ReplayProviderEventV1 {
    */
   firstOutputMs?: number;
   /** Host-reported usage (+ list-price estimate for hosted endpoints). */
-  usage?: import("../agent/orchestrator/usage-ledger.js").ProviderUsageReport;
+  usage?: import("../orchestrator/usage-ledger.js").ProviderUsageReport;
 }
 
 export interface ReplayPolicyEventV1 {
@@ -158,14 +158,14 @@ export interface ReplayPolicyEventV1 {
   overlapRatio?: number;
   /** Peak semantic similarity the provenance decision rested on (absent when no embedding ran). */
   semanticOverlap?: number;
-  sourceProvenanceClass?: import("../agent/provenance/types.js").ProvenanceClass;
-  servingClass?: import("../agent/task-harness/task-harness-types.js").ServingClass;
+  sourceProvenanceClass?: import("../provenance/types.js").ProvenanceClass;
+  servingClass?: import("../task-harness/task-harness-types.js").ServingClass;
   thrashBump?: boolean;
   actClass?: string;
   occupancy?: string;
   effectiveStrictness?: string;
   modelId?: string;
-  reliabilityTier?: import("../models/model-runtime-profile.js").ModelReliabilityTier;
+  reliabilityTier?: import("../../models/model-runtime-profile.js").ModelReliabilityTier;
 }
 
 export interface ReplayRunEventV1 {
@@ -182,8 +182,8 @@ export interface ReplayStateTransitionEventV1 {
   recordedAt: string;
   submitId?: string;
   agentId: string;
-  from: import("../agent/orchestrator/turn-state-machine.js").TurnPhase;
-  to: import("../agent/orchestrator/turn-state-machine.js").TurnPhase;
+  from: import("../orchestrator/turn-state-machine.js").TurnPhase;
+  to: import("../orchestrator/turn-state-machine.js").TurnPhase;
   reason?: string;
   artifactId?: string;
   valid: boolean;
@@ -194,7 +194,7 @@ export interface ReplayRecoveryEventV1 {
   sequence: number;
   recordedAt: string;
   submitId?: string;
-  event: import("../agent/orchestrator/recovery/recovery-engine.js").RecoveryEvent;
+  event: import("../orchestrator/recovery/recovery-engine.js").RecoveryEvent;
 }
 
 export interface ReplayRunControlEventV1 {
@@ -254,7 +254,7 @@ export interface ReplayBootstrapTimingEventV1 {
   sequence: number;
   recordedAt: string;
   submitId?: string;
-  timing: import("../agent/bootstrap-timing.js").SubmitBootstrapTelemetry;
+  timing: import("../bootstrap-timing.js").SubmitBootstrapTelemetry;
 }
 
 /**
@@ -340,12 +340,12 @@ export interface ReplayDesignMomentEventV1 {
   sequence: number;
   recordedAt: string;
   submitId?: string;
-  moment: import("../design/design-moments.js").DesignMoment;
+  moment: import("../../design/design-moments.js").DesignMoment;
   /** Which kind of the moment (e.g. `undo` / `redo`); a bounded token. */
   variant?: string;
-  outcome: import("../design/design-moments.js").DesignMomentOutcome;
+  outcome: import("../../design/design-moments.js").DesignMomentOutcome;
   durationMs: number;
-  servingClass?: import("../agent/task-harness/task-harness-types.js").ServingClass;
+  servingClass?: import("../task-harness/task-harness-types.js").ServingClass;
 }
 
 export type ReplayTraceEventV1 =
@@ -388,7 +388,7 @@ export interface ReplayCallResult {
   actual?: string;
   error?: string;
   /** Outcome the recorded call resolves to through the current airlock. */
-  airlockOutcome?: import("../agent/airlock/types.js").ToolOutcomePresentation;
+  airlockOutcome?: import("../airlock/types.js").ToolOutcomePresentation;
   /** Populated when an `expectedOutcome` assertion failed. */
   outcomeMismatch?: string;
 }

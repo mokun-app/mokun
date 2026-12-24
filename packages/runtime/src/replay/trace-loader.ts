@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 
-import { REPLAY_TRACE_VERSION, type ReplayTraceEventV1 } from "./types.js";
+import { REPLAY_TRACE_VERSION, type ReplayTraceEventV1 } from "../agent/trace/types.js";
 
 /**
  * Session events JSONL is mixed: replay owns `type`, usage ledger owns

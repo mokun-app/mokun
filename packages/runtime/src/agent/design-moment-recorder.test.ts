@@ -4,7 +4,7 @@ import path from "node:path";
 import { makeTempDir } from "@mokun/core/test-support";
 import { describe, expect, it, vi } from "vitest";
 
-import { ReplayTraceRecorder } from "../replay/trace-recorder.js";
+import { ReplayTraceRecorder } from "./trace/trace-recorder.js";
 import { DesignMomentRecorder } from "./design-moment-recorder.js";
 import { SubmitInputState } from "./orchestrator/host-submit-input-state.js";
 

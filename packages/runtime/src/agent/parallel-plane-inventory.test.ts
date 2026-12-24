@@ -387,7 +387,7 @@ const TOOL_NAME_TABLE_ALLOWLIST: Record<string, number> = {
   "agent/sub-agent/sub-agent-loop-guards.ts": 1,
   "agent/workplan/store.ts": 1,
   "permissions/permission-rules.ts": 1,
-  "replay/tool-mode.ts": 3,
+  "agent/trace/tool-mode.ts": 3,
   "tools/chat-tool-surface.ts": 2,
   "tools/definitions/handlers/artifact-tool-handlers.ts": 1,
   "tools/definitions/handlers/inline-widget-handlers.ts": 1,

@@ -32,7 +32,7 @@ import { resolveExecuteReturnAnswer } from "../empty-turn-policy.js";
 import { verificationOptOut } from "./completion-verification.js";
 import { recoveryCount, type RecoveryFacadeHost } from "../recovery/recovery-facade.js";
 import { FAILING_BATCHES_ABSOLUTE_KEY } from "../tool-call/tool-call-post-effects-context.js";
-import { aggregateSubmitTelemetry } from "../../../replay/submit-telemetry.js";
+import { aggregateSubmitTelemetry } from "../../trace/submit-telemetry.js";
 import { shouldInjectMemoryForQuery } from "../../turn-policy.js";
 import { parseAttachmentEvidenceTargetsFromControls } from "../../attachment-evidence-policy.js";
 import { ensureShellSettleNotices } from "../../../tools/definitions/handlers/shell/shell-task-settle-notify.js";
