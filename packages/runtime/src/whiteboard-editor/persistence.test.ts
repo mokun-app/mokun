@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import { insertItem, locate, moveItems } from "./commands.js";
 import type { EditorContext } from "./context.js";
 import type { SaveResult, WhiteboardHost } from "./host.js";

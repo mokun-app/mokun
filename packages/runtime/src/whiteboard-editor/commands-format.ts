@@ -13,7 +13,7 @@ import type {
   WhiteboardShapeKind,
   WhiteboardSpec,
   WhiteboardText
-} from "../tools/whiteboard-spec-types.js";
+} from "../whiteboard/whiteboard-spec-types.js";
 import { finalize, locate } from "./commands.js";
 
 function textOf(content: string | WhiteboardText): string {

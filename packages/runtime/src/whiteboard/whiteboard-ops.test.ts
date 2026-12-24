@@ -6,15 +6,15 @@ import { makeTempDir } from "@mokun/core/test-support";
 import { formatToolResult } from "../agent/formatters/tool-results.js";
 import { handleCanvasAction } from "../ipc/processors/canvas-processor.js";
 import type { IpcServerDeps } from "../ipc/ipc-server-deps.js";
-import { executeBuiltinTool } from "./definitions/builtin-tool-executor.js";
-import { loadWhiteboardSpec } from "./definitions/handlers/artifact-save.js";
+import { executeBuiltinTool } from "../tools/definitions/builtin-tool-executor.js";
+import { loadWhiteboardSpec } from "../tools/definitions/handlers/artifact-save.js";
 import { buildWhiteboardDocument } from "./whiteboard-document.js";
-import { hasActionableArtifactQualityFindings } from "./definitions/handlers/artifact-html-quality.js";
+import { hasActionableArtifactQualityFindings } from "../tools/definitions/handlers/artifact-html-quality.js";
 import { mergeWhiteboardSpec } from "./whiteboard-edit.js";
 import { outlineWhiteboard, whiteboardHints } from "./whiteboard-lint.js";
 import { applyWhiteboardOps, coerceWhiteboardOps } from "./whiteboard-ops.js";
 import { normalizeWhiteboardSpec, type WhiteboardSpec } from "./whiteboard-spec.js";
-import { webFetchPageFromContent } from "./web-fetch-result.js";
+import { webFetchPageFromContent } from "../tools/web-fetch-result.js";
 
 async function call(
   workspaceRoot: string,

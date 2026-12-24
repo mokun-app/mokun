@@ -6,8 +6,8 @@
  * relation to keep in sync. Pure `spec → spec`, re-normalized.
  */
 
-import { elementBoardRect, type Rect } from "../tools/whiteboard-geometry.js";
-import { findOwnedElement, type ElementOwner } from "../tools/whiteboard-owners.js";
+import { elementBoardRect, type Rect } from "../whiteboard/whiteboard-geometry.js";
+import { findOwnedElement, type ElementOwner } from "../whiteboard/whiteboard-owners.js";
 import {
   fitMindNode,
   layoutMindMap,
@@ -23,12 +23,12 @@ import {
   nextBranchColor,
   nextBranchSide,
   type MindSide
-} from "../tools/whiteboard-mindmap.js";
+} from "../whiteboard/whiteboard-mindmap.js";
 import type {
   WhiteboardConnector,
   WhiteboardElement,
   WhiteboardSpec
-} from "../tools/whiteboard-spec-types.js";
+} from "../whiteboard/whiteboard-spec-types.js";
 import { editorSession, finalize, ownerAt } from "./commands.js";
 import { uid } from "./dom.js";
 import type { Point } from "./hit-test.js";
@@ -194,9 +194,9 @@ export function react(
   return finalize({ ...input, reactions });
 }
 
-// MARK: mind maps (tree walk, look, and layout: tools/whiteboard-mindmap.ts)
+// MARK: mind maps (tree walk, look, and layout: whiteboard/whiteboard-mindmap.ts)
 
-export { mindParent, mindSubtree } from "../tools/whiteboard-mindmap.js";
+export { mindParent, mindSubtree } from "../whiteboard/whiteboard-mindmap.js";
 
 function isMindNode(spec: WhiteboardSpec, id: string): boolean {
   const element = findOwnedElement(spec, id)?.element;

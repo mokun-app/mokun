@@ -10,7 +10,7 @@ import { buildMergeTree, matchLists, type MergeNode } from "./design-merge3-tree
  * `ours` (only the copy did: kept) or `both` (a conflict: ours stays unless the
  * caller resolves it to theirs). The result is ours' own source with the taken
  * changes spliced in, so formatting and everything unchanged stays byte for
- * byte. The sibling of `tools/whiteboard-merge3.ts`, which merges a typed spec
+ * byte. The sibling of `whiteboard/whiteboard-merge3.ts`, which merges a typed spec
  * by element id; a page has no spec — items are matched by stable id, else
  * identity, else similarity (`design-merge3-tree.ts`) — so it cannot be
  * extended for this. Without a base every difference is `both`.

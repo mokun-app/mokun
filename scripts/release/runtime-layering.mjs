@@ -58,11 +58,13 @@ export const RUNTIME_LAYERS = [
       "docsync",
       "replay",
       "diagnostics",
-      "support",
-      "whiteboard-editor"
+      "support"
     ]
   },
-  { name: "tools and surfaces", folders: ["tools", "chat", "design", "app-help"] },
+  {
+    name: "tools and surfaces",
+    folders: ["tools", "chat", "design", "app-help", "whiteboard", "whiteboard-editor"]
+  },
   { name: "agent", folders: ["agent", "design-preview-agent", "import", "backup"] },
   { name: "transport", folders: ["ipc", "mokun-mcp-server", "e2e"] },
   { name: "entry", folders: [ENTRY_FOLDER] }

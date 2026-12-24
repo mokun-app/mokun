@@ -12,7 +12,7 @@
 import type {
   ArtifactQualityCheck,
   ArtifactQualityReport
-} from "./definitions/handlers/artifact-manifest.js";
+} from "../tools/definitions/handlers/artifact-manifest.js";
 import {
   findOwnedElement,
   isBoardOwner,

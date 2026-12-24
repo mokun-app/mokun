@@ -12,8 +12,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import type { ArtifactPreviewUnit } from "../chat/chat-artifact-previews.js";
-import { WhiteboardEditSession } from "../tools/whiteboard-edit.js";
-import { elementOwners } from "../tools/whiteboard-owners.js";
+import { WhiteboardEditSession } from "../whiteboard/whiteboard-edit.js";
+import { elementOwners } from "../whiteboard/whiteboard-owners.js";
 import { isLocalReference, pageLinks, type PageLink } from "../tools/page-references.js";
 import { decodeUriComponentOrRaw } from "../utils/text-utils.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

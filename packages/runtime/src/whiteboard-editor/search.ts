@@ -4,10 +4,10 @@
  * labels — in reading order (top to bottom, then left to right).
  */
 
-import { contentText } from "../tools/whiteboard-shorthand.js";
-import { ownedElements } from "../tools/whiteboard-owners.js";
-import { whiteboardPageName } from "../tools/whiteboard-page-ref.js";
-import type { WhiteboardElement, WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import { contentText } from "../whiteboard/whiteboard-shorthand.js";
+import { ownedElements } from "../whiteboard/whiteboard-owners.js";
+import { whiteboardPageName } from "../whiteboard/whiteboard-page-ref.js";
+import type { WhiteboardElement, WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import { selectionRect } from "./hit-test.js";
 
 function wordsOf(element: WhiteboardElement): string {

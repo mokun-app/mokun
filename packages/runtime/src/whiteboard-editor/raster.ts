@@ -3,10 +3,10 @@
  * exports. Deterministic in every host (no DOM snapshot, no tainted canvas).
  */
 
-import { frameChrome, paperFace, type WhiteboardAlign } from "../tools/whiteboard-design.js";
-import { connectorLabelPoint, connectorLayout } from "../tools/whiteboard-connector-route.js";
-import { boardBounds } from "../tools/whiteboard-bounds.js";
-import type { Rect } from "../tools/whiteboard-geometry.js";
+import { frameChrome, paperFace, type WhiteboardAlign } from "../whiteboard/whiteboard-design.js";
+import { connectorLabelPoint, connectorLayout } from "../whiteboard/whiteboard-connector-route.js";
+import { boardBounds } from "../whiteboard/whiteboard-bounds.js";
+import type { Rect } from "../whiteboard/whiteboard-geometry.js";
 import {
   listItems,
   markRuns,
@@ -14,22 +14,22 @@ import {
   textElementStyle,
   type MarkRun,
   type WhiteboardTextMark
-} from "../tools/whiteboard-render-elements.js";
-import { shapePath, shapeTextBox } from "../tools/whiteboard-shapes.js";
+} from "../whiteboard/whiteboard-render-elements.js";
+import { shapePath, shapeTextBox } from "../whiteboard/whiteboard-shapes.js";
 import { fitUnits, lineBreakUnits } from "../utils/text-segmentation.js";
 import {
   boardOwner,
   ownedElements,
   visibleOwners,
   type ElementOwner
-} from "../tools/whiteboard-owners.js";
+} from "../whiteboard/whiteboard-owners.js";
 import {
   WHITEBOARD_DEFAULT_TEXT_COLOR,
   type WhiteboardElement,
   type WhiteboardFrame,
   type WhiteboardSpec,
   type WhiteboardText
-} from "../tools/whiteboard-spec-types.js";
+} from "../whiteboard/whiteboard-spec-types.js";
 import { drawBlock, drawPage, roundRect } from "./raster-blocks.js";
 
 type G = CanvasRenderingContext2D;

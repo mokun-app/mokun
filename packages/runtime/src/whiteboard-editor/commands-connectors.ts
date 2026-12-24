@@ -10,15 +10,15 @@ import {
   connectorLabelPoint,
   connectorLayout,
   type ConnectorSide
-} from "../tools/whiteboard-connector-route.js";
-import { elementBoardRect, type Rect } from "../tools/whiteboard-geometry.js";
-import { ownedElements } from "../tools/whiteboard-owners.js";
+} from "../whiteboard/whiteboard-connector-route.js";
+import { elementBoardRect, type Rect } from "../whiteboard/whiteboard-geometry.js";
+import { ownedElements } from "../whiteboard/whiteboard-owners.js";
 import type {
   WhiteboardConnector,
   WhiteboardElement,
   WhiteboardPoint,
   WhiteboardSpec
-} from "../tools/whiteboard-spec-types.js";
+} from "../whiteboard/whiteboard-spec-types.js";
 import { duplicateItems, editorSession, finalize, locate, ownerAt } from "./commands.js";
 import { uid } from "./dom.js";
 

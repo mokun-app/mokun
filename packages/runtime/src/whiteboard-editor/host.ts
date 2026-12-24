@@ -5,7 +5,7 @@
  * storage, "send to Mokun" vs. none, native export vs. download).
  */
 
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 
 export type SaveResult =
   | { ok: true; revision?: string | undefined }

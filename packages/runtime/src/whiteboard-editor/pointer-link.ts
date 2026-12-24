@@ -21,11 +21,11 @@ import {
   sideAnchor,
   type ConnectorRouteOptions,
   type ConnectorSide
-} from "../tools/whiteboard-connector-route.js";
-import { connectorTargetBox, pointRect, type EndBox } from "../tools/whiteboard-geometry.js";
-import { ownedElements } from "../tools/whiteboard-owners.js";
-import { shapePath } from "../tools/whiteboard-shapes.js";
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+} from "../whiteboard/whiteboard-connector-route.js";
+import { connectorTargetBox, pointRect, type EndBox } from "../whiteboard/whiteboard-geometry.js";
+import { ownedElements } from "../whiteboard/whiteboard-owners.js";
+import { shapePath } from "../whiteboard/whiteboard-shapes.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import { locate } from "./commands.js";
 import { holdsText } from "./commands-format.js";
 import {

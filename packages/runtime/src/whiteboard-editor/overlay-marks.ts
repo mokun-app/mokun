@@ -3,7 +3,7 @@
  * (click +1, ⌥-click −1), comment pins, search hits, and lock badges.
  */
 
-import { targetBoardRect } from "../tools/whiteboard-geometry.js";
+import { targetBoardRect } from "../whiteboard/whiteboard-geometry.js";
 import type { EditorContext } from "./context.js";
 import { h, svg } from "./dom.js";
 import { iconMarkup } from "./icons.js";

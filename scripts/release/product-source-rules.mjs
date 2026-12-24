@@ -386,8 +386,11 @@ export function humanTextCuts(sf) {
 /** Runtime layers whose strings reach the model or the user. */
 export function isHumanTextLayer(file) {
   return (
-    /^packages\/runtime\/src\/(?:agent|tools|ipc|skills|design|whiteboard-editor)\//.test(file) ||
-    file === "packages/runtime/src/provider/provider-errors.ts"
+    /^packages\/runtime\/src\/(?:agent|tools|ipc|skills|design|whiteboard|whiteboard-editor)\//.test(
+      file
+    ) ||
+    file === "packages/runtime/src/provider/provider-errors.ts" ||
+    file === "packages/runtime/src/settings/app-settings.ts"
   );
 }
 

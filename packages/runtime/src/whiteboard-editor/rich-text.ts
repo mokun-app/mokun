@@ -6,7 +6,7 @@
  * Links survive only as https.
  */
 
-import type { WhiteboardText } from "../tools/whiteboard-spec-types.js";
+import type { WhiteboardText } from "../whiteboard/whiteboard-spec-types.js";
 
 type Mark = NonNullable<WhiteboardText["marks"]>[number];
 type MarkName = Mark["mark"];

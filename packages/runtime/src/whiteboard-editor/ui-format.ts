@@ -9,8 +9,8 @@ import type {
   WhiteboardConnector,
   WhiteboardElement,
   WhiteboardSpec
-} from "../tools/whiteboard-spec-types.js";
-import { WHITEBOARD_SHAPE_LABELS, WHITEBOARD_SHAPES } from "../tools/whiteboard-shapes.js";
+} from "../whiteboard/whiteboard-spec-types.js";
+import { WHITEBOARD_SHAPE_LABELS, WHITEBOARD_SHAPES } from "../whiteboard/whiteboard-shapes.js";
 import type { Actions } from "./actions.js";
 import { hasMark, holdsText, type FormatPatch } from "./commands-format.js";
 import { h } from "./dom.js";

@@ -146,7 +146,11 @@ describe("docs truth inventory (Phase 7)", () => {
         if (!existsSync(abs)) missing.push(token);
         continue;
       }
-      if (/^(?:tools|agent|permissions|embeddings|retrieval|memory|mcp|chat|ipc)\//.test(token)) {
+      if (
+        /^(?:tools|agent|permissions|embeddings|retrieval|memory|mcp|chat|ipc|utils|settings|whiteboard|image)\//.test(
+          token
+        )
+      ) {
         const abs = path.join(RUNTIME_SRC, token);
         if (!existsSync(abs)) missing.push(`packages/runtime/src/${token}`);
       }

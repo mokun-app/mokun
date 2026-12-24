@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { buildWhiteboardDocument, readWhiteboardDocument } from "../tools/whiteboard-document.js";
-import { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import {
+  buildWhiteboardDocument,
+  readWhiteboardDocument
+} from "../whiteboard/whiteboard-document.js";
+import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import { deleteItems, insertItem, locate } from "./commands.js";
 import { fileBoardKey, reconcileLocalCopy } from "./host-standalone.js";
 

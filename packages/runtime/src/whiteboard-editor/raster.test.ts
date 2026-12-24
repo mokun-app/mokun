@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { WHITEBOARD_FONT_STACK } from "../tools/whiteboard-design.js";
-import type { WhiteboardElement, WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import { WHITEBOARD_FONT_STACK } from "../whiteboard/whiteboard-design.js";
+import type { WhiteboardElement, WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import { drawText, layoutText, renderRegion, type TextStyle } from "./raster.js";
 
 interface Op {

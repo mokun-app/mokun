@@ -5,9 +5,9 @@
  * snaps to 15°, and it settles on right angles by itself).
  */
 
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
-import type { RectLookup, Rect } from "../tools/whiteboard-geometry.js";
-import { connectorTargetBox } from "../tools/whiteboard-geometry.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
+import type { RectLookup, Rect } from "../whiteboard/whiteboard-geometry.js";
+import { connectorTargetBox } from "../whiteboard/whiteboard-geometry.js";
 import { resizeItem } from "./commands.js";
 import { rotateItem, scaleItems } from "./commands-arrange.js";
 import { keepAspect, resizeBox, resizedRects } from "./gesture-geometry.js";

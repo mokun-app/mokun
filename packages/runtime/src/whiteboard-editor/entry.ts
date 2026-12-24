@@ -5,7 +5,7 @@
  * artifact viewers (read-only).
  */
 
-import { readWhiteboardDocument, WHITEBOARD_DATA_ID } from "../tools/whiteboard-document.js";
+import { readWhiteboardDocument, WHITEBOARD_DATA_ID } from "../whiteboard/whiteboard-document.js";
 import { mountWhiteboardEditor } from "./editor.js";
 import type { EditorTheme, WhiteboardHost } from "./host.js";
 import { MacHost, macChannel } from "./host-mac.js";

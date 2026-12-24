@@ -5,13 +5,13 @@
  * widens a pick to them. Pure `spec → spec`, re-normalized.
  */
 
-import { elementBounds, type Rect } from "../tools/whiteboard-geometry.js";
-import { findOwnedElement, withoutCarried } from "../tools/whiteboard-owners.js";
+import { elementBounds, type Rect } from "../whiteboard/whiteboard-geometry.js";
+import { findOwnedElement, withoutCarried } from "../whiteboard/whiteboard-owners.js";
 import type {
   WhiteboardElement,
   WhiteboardPoint,
   WhiteboardSpec
-} from "../tools/whiteboard-spec-types.js";
+} from "../whiteboard/whiteboard-spec-types.js";
 import { finalize, moveItems } from "./commands.js";
 import { mindSubtree } from "./commands-blocks.js";
 import { uid } from "./dom.js";

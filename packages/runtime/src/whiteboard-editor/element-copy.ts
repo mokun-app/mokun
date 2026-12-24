@@ -5,7 +5,7 @@
  * copy operation (`group:<id>` keys for groups); callers place the copy.
  */
 
-import type { WhiteboardElement } from "../tools/whiteboard-spec-types.js";
+import type { WhiteboardElement } from "../whiteboard/whiteboard-spec-types.js";
 import { uid } from "./dom.js";
 
 export function copyElement(

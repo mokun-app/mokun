@@ -4,20 +4,20 @@
  * commands-connectors.ts.
  */
 
-import { elementBoardRect } from "../tools/whiteboard-geometry.js";
-import { findOwnedElement } from "../tools/whiteboard-owners.js";
-import { contentText } from "../tools/whiteboard-shorthand.js";
+import { elementBoardRect } from "../whiteboard/whiteboard-geometry.js";
+import { findOwnedElement } from "../whiteboard/whiteboard-owners.js";
+import { contentText } from "../whiteboard/whiteboard-shorthand.js";
 import {
   markArtifactCommentsSent,
   patchArtifactComment,
   sendableArtifactComments
 } from "../tools/artifact-comment-model.js";
-import { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";
+import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
 import type {
   WhiteboardComment,
   WhiteboardCommentAnchor,
   WhiteboardSpec
-} from "../tools/whiteboard-spec-types.js";
+} from "../whiteboard/whiteboard-spec-types.js";
 import { truncate, truncateWithin } from "../utils/text-utils.js";
 import { editorSession, finalize, locate } from "./commands.js";
 import { uid } from "./dom.js";

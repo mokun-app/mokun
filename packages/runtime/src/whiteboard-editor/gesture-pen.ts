@@ -4,7 +4,7 @@
  * strokes). Touched strokes fade while the eraser moves.
  */
 
-import { ownedElements } from "../tools/whiteboard-owners.js";
+import { ownedElements } from "../whiteboard/whiteboard-owners.js";
 import { deleteItems, insertStroke } from "./commands.js";
 import { unlockedIds } from "./commands-arrange.js";
 import type { Gesture, GestureEnv } from "./gesture.js";

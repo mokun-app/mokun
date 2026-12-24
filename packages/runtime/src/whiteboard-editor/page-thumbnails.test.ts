@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";
+import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
 import type { WhiteboardHost } from "./host.js";
 import { PageThumbnails } from "./page-thumbnails.js";
 

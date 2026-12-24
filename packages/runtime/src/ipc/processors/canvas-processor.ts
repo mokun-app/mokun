@@ -4,9 +4,9 @@ import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { IPC_CANVAS_METHODS, type IpcActionResult, type IpcMethod } from "../protocol.js";
 import { chatFileToolPath, resolveChatFileAcrossRoots } from "../../chat/chat-files.js";
 import { chatSessionRoot } from "../../chat/chat-session-layout.js";
-import { buildWhiteboardDocument } from "../../tools/whiteboard-document.js";
-import { WHITEBOARD_EDITOR_BUNDLE } from "../../tools/whiteboard-editor-bundle.generated.js";
-import { normalizeWhiteboardSpec } from "../../tools/whiteboard-spec.js";
+import { buildWhiteboardDocument } from "../../whiteboard/whiteboard-document.js";
+import { WHITEBOARD_EDITOR_BUNDLE } from "../../whiteboard/whiteboard-editor-bundle.generated.js";
+import { normalizeWhiteboardSpec } from "../../whiteboard/whiteboard-spec.js";
 import { resolveArtifactPath } from "../../tools/definitions/handlers/artifact-resolve.js";
 import {
   boardIdFor,

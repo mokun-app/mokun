@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 
-import { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";
+import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
 import { setCell } from "./commands-blocks.js";
 import { locate } from "./commands.js";
 import type { BoardView } from "./board-view.js";

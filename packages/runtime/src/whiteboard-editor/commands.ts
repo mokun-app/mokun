@@ -1,13 +1,13 @@
 /**
  * Document operations for the editor: pure `spec → spec` functions. Adds and
  * deletes run through the same edit session the model's ops use
- * (`tools/whiteboard-edit.ts`), so user edits and model edits share one
+ * (`whiteboard/whiteboard-edit.ts`), so user edits and model edits share one
  * plane — and the result is re-normalized, so the editor can never write a
  * spec the renderer would reject.
  */
 
-import { WhiteboardEditSession } from "../tools/whiteboard-edit.js";
-import { elementBoardRect, thinPoints } from "../tools/whiteboard-geometry.js";
+import { WhiteboardEditSession } from "../whiteboard/whiteboard-edit.js";
+import { elementBoardRect, thinPoints } from "../whiteboard/whiteboard-geometry.js";
 import {
   boardOwner,
   elementOwners,
@@ -15,16 +15,16 @@ import {
   withoutCarried,
   type ElementOwner,
   type OwnedElement
-} from "../tools/whiteboard-owners.js";
-import { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";
-import { WHITEBOARD_LIMITS } from "../tools/whiteboard-spec-types.js";
+} from "../whiteboard/whiteboard-owners.js";
+import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
+import { WHITEBOARD_LIMITS } from "../whiteboard/whiteboard-spec-types.js";
 import type {
   WhiteboardConnector,
   WhiteboardElement,
   WhiteboardFrame,
   WhiteboardShapeKind,
   WhiteboardSpec
-} from "../tools/whiteboard-spec-types.js";
+} from "../whiteboard/whiteboard-spec-types.js";
 import { uid } from "./dom.js";
 import { copyElement } from "./element-copy.js";
 import { frameAt, type Point } from "./hit-test.js";

@@ -33,7 +33,7 @@ import {
   outlineWhiteboard,
   whiteboardHints,
   whiteboardQualityReport
-} from "../../whiteboard-lint.js";
+} from "../../../whiteboard/whiteboard-lint.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../../utils/unknown-error.js";
 import { withFilmEvidence, type FilmEvidenceDeps } from "./artifact-film-handlers.js";
 

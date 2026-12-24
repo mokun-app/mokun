@@ -10,7 +10,7 @@
  * pointer-touch.ts.
  */
 
-import type { ConnectorSide } from "../tools/whiteboard-connector-route.js";
+import type { ConnectorSide } from "../whiteboard/whiteboard-connector-route.js";
 import type { Actions } from "./actions.js";
 import type { BoardView } from "./board-view.js";
 import type { EditorContext } from "./context.js";

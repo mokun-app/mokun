@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { elementBoardRect } from "../tools/whiteboard-geometry.js";
-import { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import { elementBoardRect } from "../whiteboard/whiteboard-geometry.js";
+import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import { duplicateItems, insertStroke, locate, moveItems } from "./commands.js";
 import { formatItems, setText } from "./commands-format.js";
 import {

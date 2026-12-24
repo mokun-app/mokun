@@ -4,9 +4,9 @@
  * never mix, and renders the board from the normalized spec only.
  */
 
-import { WHITEBOARD_BOARD_CSS } from "../tools/whiteboard-render.js";
-import { boardBounds } from "../tools/whiteboard-bounds.js";
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import { WHITEBOARD_BOARD_CSS } from "../whiteboard/whiteboard-render.js";
+import { boardBounds } from "../whiteboard/whiteboard-bounds.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import { Actions } from "./actions.js";
 import { BoardView } from "./board-view.js";
 import { Clipboard } from "./clipboard.js";

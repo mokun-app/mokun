@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";
+import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
 import { mountWhiteboardEditor, type WhiteboardEditorHandle } from "./editor.js";
 
 let editor: WhiteboardEditorHandle | undefined;

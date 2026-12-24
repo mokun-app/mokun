@@ -7,7 +7,7 @@ import {
   shapePath,
   WHITEBOARD_SHAPES,
   type WhiteboardShapeKind
-} from "../tools/whiteboard-shapes.js";
+} from "../whiteboard/whiteboard-shapes.js";
 
 const PATHS: Record<string, string> = {
   select: '<path d="M4 4l7.07 17 2.51-7.39L21 11.07z"/>',

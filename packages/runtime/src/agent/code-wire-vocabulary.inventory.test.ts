@@ -268,7 +268,7 @@ const CHAT_AUDIENCE_SOURCE_PREFIXES = [
   "agent/renderer-owned-write-policy.ts", // renderer-owned file edits (chat artifact tools)
   "agent/compact-tool-schemas.ts", // per-tool wire descriptions of chat tools
   "skills/skill-tool-vocabulary", // chat rendering of the skill vocabulary card
-  "tools/whiteboard-craft.ts", // whiteboard spec doctrine (served by get_artifact_craft, chat only)
+  "whiteboard/whiteboard-craft.ts", // whiteboard spec doctrine (served by get_artifact_craft, chat only)
   "tools/definitions/artifact-", // chat artifact tool descriptions
   "tools/definitions/chat-project-tools.ts", // chat project tool descriptions
   "tools/definitions/handlers/artifact-", // chat artifact handler results

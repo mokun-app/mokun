@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { connectorLabelPoint, connectorLayout } from "../tools/whiteboard-connector-route.js";
-import { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import { connectorLabelPoint, connectorLayout } from "../whiteboard/whiteboard-connector-route.js";
+import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import {
   deleteItems,
   duplicateItems,

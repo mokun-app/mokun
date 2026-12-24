@@ -3,11 +3,14 @@
  * sticker) in PNG/PDF export — the same look as WHITEBOARD_BOARD_CSS.
  */
 
-import { WHITEBOARD_FONT_STACK } from "../tools/whiteboard-design.js";
-import type { Rect } from "../tools/whiteboard-geometry.js";
-import { initials, shortDate } from "../tools/whiteboard-render-elements.js";
-import { WHITEBOARD_PAGE_HEADER_PX, whiteboardPageName } from "../tools/whiteboard-page-ref.js";
-import type { WhiteboardElement } from "../tools/whiteboard-spec-types.js";
+import { WHITEBOARD_FONT_STACK } from "../whiteboard/whiteboard-design.js";
+import type { Rect } from "../whiteboard/whiteboard-geometry.js";
+import { initials, shortDate } from "../whiteboard/whiteboard-render-elements.js";
+import {
+  WHITEBOARD_PAGE_HEADER_PX,
+  whiteboardPageName
+} from "../whiteboard/whiteboard-page-ref.js";
+import type { WhiteboardElement } from "../whiteboard/whiteboard-spec-types.js";
 import { ellipsizeToWidth, wrapLines } from "../utils/text-segmentation.js";
 
 type G = CanvasRenderingContext2D;

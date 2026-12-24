@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { mergeWhiteboard3 } from "../tools/whiteboard-merge3.js";
-import { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import { mergeWhiteboard3 } from "../whiteboard/whiteboard-merge3.js";
+import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import { deleteItems, insertItem, locate, moveItems } from "./commands.js";
 import { addComment, removeComment, updateComment } from "./commands-board.js";
 import { alignItems, ungroupItems } from "./commands-arrange.js";

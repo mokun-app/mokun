@@ -5,7 +5,7 @@
  */
 
 import { paperFace, textLook, type WhiteboardAlign } from "./whiteboard-design.js";
-import { escapeXml } from "./document/xml-lite.js";
+import { escapeXml } from "../tools/document/xml-lite.js";
 import { whiteboardPageName } from "./whiteboard-page-ref.js";
 import { shapePath, shapeTextBox } from "./whiteboard-shapes.js";
 import {

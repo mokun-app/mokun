@@ -6,7 +6,7 @@ import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import { openHarnessOwnedDir } from "../../workspace-write/harness-fs.js";
 import { writeFileAtomicAsync } from "../../../utils/atomic-write.js";
 import { isRecord } from "../../../utils/unknown-record.js";
-import { readWhiteboardDocument } from "../../whiteboard-document.js";
+import { readWhiteboardDocument } from "../../../whiteboard/whiteboard-document.js";
 import { assertBesideArtifact } from "./artifact-resolve.js";
 import { trimEnds } from "../../../utils/char-trim.js";
 

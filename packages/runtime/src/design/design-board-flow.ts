@@ -6,9 +6,9 @@
  * reading order.
  */
 
-import { elementBoardRect } from "../tools/whiteboard-geometry.js";
-import { elementOwners } from "../tools/whiteboard-owners.js";
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import { elementBoardRect } from "../whiteboard/whiteboard-geometry.js";
+import { elementOwners } from "../whiteboard/whiteboard-owners.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 
 export interface BoardFlows {
   /** Page ids (`<sessionId>/<ref>`) of the tiles, top to bottom, left to right. */

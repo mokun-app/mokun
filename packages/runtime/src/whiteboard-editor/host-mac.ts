@@ -7,8 +7,8 @@
  * awaits `window.mokunWhiteboardHostFlush()`.
  */
 
-import { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import type { ExportFile, SaveResult, WhiteboardHost } from "./host.js";
 
 interface MessageChannel {

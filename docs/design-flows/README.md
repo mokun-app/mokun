@@ -180,7 +180,7 @@ Chromium tests need the installed browser cache: `PLAYWRIGHT_BROWSERS_PATH=$HOME
 - [x] **3.1 Newer-version hint** in both directions from the lineage note. Runtime half done: copies index and
       `lineageFacts` on the listings (`9192ce83f`…`75c9adb46`); the client hint is open. Client half: `0fe8d9c47`…`f11412f72` (chip states, "Disconnect", D2: one back to all
       designs in the preview bar, Tauri chip checks the app folder).
-- [x] **3.2 Take over** as a three-way merge (model: `tools/whiteboard-merge3.ts`): one-sided
+- [x] **3.2 Take over** as a three-way merge (model: `whiteboard/whiteboard-merge3.ts`): one-sided
       changes pass, real conflicts ask "Which version do you want to keep?", result is a version. (`4ec7f11fb`…`db8f7ead1` runtime with a per-page base snapshot and
       `design-merge3.ts`; `871317be7`…`14feb1ffe` sheet in both clients. Open: no thumbnails of the
       other side in the sheet yet; moved elements show as remove plus add.)

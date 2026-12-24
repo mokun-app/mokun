@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import type { ArtifactPreviewPage, ArtifactPreviewUnit } from "../chat/chat-artifact-previews.js";
-import { mergeWhiteboard3 } from "../tools/whiteboard-merge3.js";
-import { whiteboardHints } from "../tools/whiteboard-lint.js";
-import { defaultPageBox } from "../tools/whiteboard-page-ref.js";
-import { WHITEBOARD_LIMITS, type WhiteboardElement } from "../tools/whiteboard-spec.js";
+import { mergeWhiteboard3 } from "../whiteboard/whiteboard-merge3.js";
+import { whiteboardHints } from "../whiteboard/whiteboard-lint.js";
+import { defaultPageBox } from "../whiteboard/whiteboard-page-ref.js";
+import { WHITEBOARD_LIMITS, type WhiteboardElement } from "../whiteboard/whiteboard-spec.js";
 import { emptyDesignBoard, reconcileDesignBoard } from "./design-board.js";
 
 const designBoardLayout = (units: readonly ArtifactPreviewUnit[], title: string) =>

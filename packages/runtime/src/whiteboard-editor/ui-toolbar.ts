@@ -4,7 +4,7 @@
  * export. Rebuilt on state changes; they hold no text inputs.
  */
 
-import { WHITEBOARD_SHAPE_LABELS, WHITEBOARD_SHAPES } from "../tools/whiteboard-shapes.js";
+import { WHITEBOARD_SHAPE_LABELS, WHITEBOARD_SHAPES } from "../whiteboard/whiteboard-shapes.js";
 import type { Actions } from "./actions.js";
 import { sendableComments } from "./commands-board.js";
 import type { EditorContext } from "./context.js";

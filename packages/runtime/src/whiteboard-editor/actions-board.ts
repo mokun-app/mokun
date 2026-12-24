@@ -5,7 +5,7 @@
  * the keyboard, menus, and bars call the same code.
  */
 
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import {
   alignItems,
   distributeItems,

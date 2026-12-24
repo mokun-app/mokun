@@ -5,14 +5,14 @@
  * items land in the frame under them, else free on the board.
  */
 
-import { elementBoardRect } from "../tools/whiteboard-geometry.js";
+import { elementBoardRect } from "../whiteboard/whiteboard-geometry.js";
 import {
   WHITEBOARD_LIMITS,
   type WhiteboardConnector,
   type WhiteboardElement,
   type WhiteboardSpec
-} from "../tools/whiteboard-spec-types.js";
-import { contentText } from "../tools/whiteboard-shorthand.js";
+} from "../whiteboard/whiteboard-spec-types.js";
+import { contentText } from "../whiteboard/whiteboard-shorthand.js";
 import { truncate } from "../utils/text-utils.js";
 import type { Actions } from "./actions.js";
 import { editorSession, finalize, insertItem, locate, ownerAt } from "./commands.js";

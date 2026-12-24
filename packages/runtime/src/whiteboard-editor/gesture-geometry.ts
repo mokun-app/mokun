@@ -4,8 +4,12 @@
  * cloning the spec.
  */
 
-import { connectorTargetBox, type Rect, type RectLookup } from "../tools/whiteboard-geometry.js";
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import {
+  connectorTargetBox,
+  type Rect,
+  type RectLookup
+} from "../whiteboard/whiteboard-geometry.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import { shiftConnectors } from "./commands.js";
 import type { Point } from "./hit-test.js";
 import type { HandleName } from "./overlay.js";

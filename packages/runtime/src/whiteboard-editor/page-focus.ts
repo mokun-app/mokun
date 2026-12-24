@@ -4,10 +4,10 @@
  * screen, so the page can grow out of it and fall back into it.
  */
 
-import { elementBoardRect } from "../tools/whiteboard-geometry.js";
-import type { Rect } from "../tools/whiteboard-geometry.js";
-import { findOwnedElement } from "../tools/whiteboard-owners.js";
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import { elementBoardRect } from "../whiteboard/whiteboard-geometry.js";
+import type { Rect } from "../whiteboard/whiteboard-geometry.js";
+import { findOwnedElement } from "../whiteboard/whiteboard-owners.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import type { WhiteboardHost } from "./host.js";
 
 /** What the hook needs of the editor context. */

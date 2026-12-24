@@ -5,7 +5,7 @@
  * shows. It only calls Actions, so it matches the keyboard exactly.
  */
 
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import type { Actions } from "./actions.js";
 import { locate } from "./commands.js";
 import { holdsText } from "./commands-format.js";

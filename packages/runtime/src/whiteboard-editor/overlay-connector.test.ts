@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
 
-import { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";
+import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
 import type { EditorContext } from "./context.js";
 import { drawLinkDots, type ConnectorChromeCallbacks } from "./overlay-connector.js";
 

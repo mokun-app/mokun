@@ -14,13 +14,13 @@
 
 import { promotionUnit } from "../chat/chat-files.js";
 import type { ArtifactPreviewUnit } from "../chat/chat-artifact-previews.js";
-import { WhiteboardEditSession } from "../tools/whiteboard-edit.js";
-import { elementBoardRect, type Rect } from "../tools/whiteboard-geometry.js";
-import { boardOwner, elementOwners, type ElementOwner } from "../tools/whiteboard-owners.js";
+import { WhiteboardEditSession } from "../whiteboard/whiteboard-edit.js";
+import { elementBoardRect, type Rect } from "../whiteboard/whiteboard-geometry.js";
+import { boardOwner, elementOwners, type ElementOwner } from "../whiteboard/whiteboard-owners.js";
 import { applyDerivedFlows, type DerivedFlow } from "./design-board-links.js";
-import { defaultPageBox, parseWhiteboardPage } from "../tools/whiteboard-page-ref.js";
-import { normalizeWhiteboardSpec, WHITEBOARD_LIMITS } from "../tools/whiteboard-spec.js";
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import { defaultPageBox, parseWhiteboardPage } from "../whiteboard/whiteboard-page-ref.js";
+import { normalizeWhiteboardSpec, WHITEBOARD_LIMITS } from "../whiteboard/whiteboard-spec.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 
 /**
  * Space between tiles, and between a row and the next.

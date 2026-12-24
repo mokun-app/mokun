@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { ownedElements } from "../tools/whiteboard-owners.js";
-import { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";
-import { WHITEBOARD_LIMITS, type WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import { ownedElements } from "../whiteboard/whiteboard-owners.js";
+import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
+import { WHITEBOARD_LIMITS, type WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import { insertItem, insertStroke, moveItems } from "./commands.js";
 import { connect } from "./commands-connectors.js";
 

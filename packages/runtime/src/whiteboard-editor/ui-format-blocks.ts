@@ -4,7 +4,7 @@
  * alignment. Each control calls one Actions command.
  */
 
-import { WHITEBOARD_LIMITS, type WhiteboardElement } from "../tools/whiteboard-spec-types.js";
+import { WHITEBOARD_LIMITS, type WhiteboardElement } from "../whiteboard/whiteboard-spec-types.js";
 import type { Actions } from "./actions.js";
 import { limitField } from "./ui-limits.js";
 import { h } from "./dom.js";

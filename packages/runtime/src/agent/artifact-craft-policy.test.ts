@@ -16,7 +16,7 @@ import {
 import { PAGE_REFERENCE_SHELL } from "./artifact-craft-page-shell.js";
 import { APP_PALETTE } from "../utils/app-palette.generated.js";
 import { appPaletteTokens } from "../utils/app-palette-css.js";
-import { WHITEBOARD_CRAFT_DOCTRINE } from "../tools/whiteboard-craft.js";
+import { WHITEBOARD_CRAFT_DOCTRINE } from "../whiteboard/whiteboard-craft.js";
 
 describe("artifact craft policy", () => {
   it("normalizes family aliases", () => {

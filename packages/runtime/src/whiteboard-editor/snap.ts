@@ -5,9 +5,9 @@
  * "snap to grid"), positions and sizes land on the board's dot grid instead.
  */
 
-import { elementBoardRect, type Rect } from "../tools/whiteboard-geometry.js";
-import { isBoardOwner, visibleOwners } from "../tools/whiteboard-owners.js";
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import { elementBoardRect, type Rect } from "../whiteboard/whiteboard-geometry.js";
+import { isBoardOwner, visibleOwners } from "../whiteboard/whiteboard-owners.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import { selectionRect, unionRect } from "./hit-test.js";
 
 export interface SnapResult {

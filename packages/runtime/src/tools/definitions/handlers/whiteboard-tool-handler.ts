@@ -4,20 +4,23 @@ import {
   mergeWhiteboardSpec,
   type WhiteboardChanges,
   type WhiteboardEditResult
-} from "../../whiteboard-edit.js";
-import { ignoredSpecKeyNotes } from "../../whiteboard-input-notes.js";
-import { cutNotes, titleCuts } from "../../whiteboard-field-cuts.js";
-import { outlineWhiteboard, whiteboardHints } from "../../whiteboard-lint.js";
-import { applyWhiteboardOps, coerceWhiteboardOps } from "../../whiteboard-ops.js";
-import { splitMindMapInput, type MindMapSplit } from "../../whiteboard-mindmap-input.js";
-import { ownedElements } from "../../whiteboard-owners.js";
-import { findFrameRef } from "../../whiteboard-refs.js";
+} from "../../../whiteboard/whiteboard-edit.js";
+import { ignoredSpecKeyNotes } from "../../../whiteboard/whiteboard-input-notes.js";
+import { cutNotes, titleCuts } from "../../../whiteboard/whiteboard-field-cuts.js";
+import { outlineWhiteboard, whiteboardHints } from "../../../whiteboard/whiteboard-lint.js";
+import { applyWhiteboardOps, coerceWhiteboardOps } from "../../../whiteboard/whiteboard-ops.js";
+import {
+  splitMindMapInput,
+  type MindMapSplit
+} from "../../../whiteboard/whiteboard-mindmap-input.js";
+import { ownedElements } from "../../../whiteboard/whiteboard-owners.js";
+import { findFrameRef } from "../../../whiteboard/whiteboard-refs.js";
 import {
   normalizeWhiteboardSpec,
   whiteboardSpecRelPath,
   type NormalizedWhiteboardSpec,
   type WhiteboardSpec
-} from "../../whiteboard-spec.js";
+} from "../../../whiteboard/whiteboard-spec.js";
 import { markUnchangedWrite, unchangedWriteMessage } from "../../tool-effects.js";
 import {
   latestSpecArtifactPath,

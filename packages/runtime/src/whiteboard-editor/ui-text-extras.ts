@@ -5,8 +5,8 @@
  * text of the selection. Links are https only.
  */
 
-import { WHITEBOARD_FONT_STACK } from "../tools/whiteboard-design.js";
-import type { WhiteboardFont } from "../tools/whiteboard-spec-types.js";
+import { WHITEBOARD_FONT_STACK } from "../whiteboard/whiteboard-design.js";
+import type { WhiteboardFont } from "../whiteboard/whiteboard-spec-types.js";
 import { linkOf, normalizeHref } from "./commands-format.js";
 import { h } from "./dom.js";
 import { iconButton } from "./ui-kit.js";

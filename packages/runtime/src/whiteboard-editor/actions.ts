@@ -4,9 +4,12 @@
  * behaves the same from every surface.
  */
 
-import { boardBounds } from "../tools/whiteboard-bounds.js";
-import { ownedElements } from "../tools/whiteboard-owners.js";
-import type { WhiteboardCommentAnchor, WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import { boardBounds } from "../whiteboard/whiteboard-bounds.js";
+import { ownedElements } from "../whiteboard/whiteboard-owners.js";
+import type {
+  WhiteboardCommentAnchor,
+  WhiteboardSpec
+} from "../whiteboard/whiteboard-spec-types.js";
 import { deleteItems, locate, moveItems, reorderItems } from "./commands.js";
 import {
   formatItems,

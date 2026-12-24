@@ -10,14 +10,14 @@ import {
   sideAnchor,
   sideNormal,
   type ConnectorSide
-} from "../tools/whiteboard-connector-ends.js";
+} from "../whiteboard/whiteboard-connector-ends.js";
 import {
   connectorFractionAt,
   connectorLabelPoint,
   connectorLayout
-} from "../tools/whiteboard-connector-route.js";
-import { connectorTargetBox } from "../tools/whiteboard-geometry.js";
-import type { WhiteboardPoint } from "../tools/whiteboard-spec-types.js";
+} from "../whiteboard/whiteboard-connector-route.js";
+import { connectorTargetBox } from "../whiteboard/whiteboard-geometry.js";
+import type { WhiteboardPoint } from "../whiteboard/whiteboard-spec-types.js";
 import type { EditorContext } from "./context.js";
 import { h } from "./dom.js";
 import { boardPath } from "./overlay-draw.js";

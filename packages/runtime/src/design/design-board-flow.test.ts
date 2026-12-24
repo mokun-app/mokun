@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";
+import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
 import { boardFlows } from "./design-board-flow.js";
 
 const page = (id: string, name: string, x: number, y: number, extra: object = {}) => ({

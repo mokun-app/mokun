@@ -7,8 +7,8 @@
  * or a new sticky on empty board.
  */
 
-import { elementBoardRect, rotatedBounds } from "../tools/whiteboard-geometry.js";
-import { findOwnedElement } from "../tools/whiteboard-owners.js";
+import { elementBoardRect, rotatedBounds } from "../whiteboard/whiteboard-geometry.js";
+import { findOwnedElement } from "../whiteboard/whiteboard-owners.js";
 import { insertItem, locate } from "./commands.js";
 import { selectionUnits, unlockedIds } from "./commands-arrange.js";
 import { cellAt } from "./commands-blocks.js";

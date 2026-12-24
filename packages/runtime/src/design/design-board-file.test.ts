@@ -14,8 +14,8 @@ import { handleChatFilesAction } from "../ipc/processors/chat-files-processor.js
 import type { IpcActionResult } from "../ipc/protocol.js";
 import { readBoardHidden } from "../tools/definitions/handlers/artifact-manifest.js";
 import { saveArtifactContent } from "../tools/definitions/handlers/artifact-save.js";
-import { mergeWhiteboardSpec } from "../tools/whiteboard-edit.js";
-import type { WhiteboardElement } from "../tools/whiteboard-spec-types.js";
+import { mergeWhiteboardSpec } from "../whiteboard/whiteboard-edit.js";
+import type { WhiteboardElement } from "../whiteboard/whiteboard-spec-types.js";
 import { DESIGN_BOARD_REF } from "./design-board-file.js";
 
 const SESSION = "sess-a";

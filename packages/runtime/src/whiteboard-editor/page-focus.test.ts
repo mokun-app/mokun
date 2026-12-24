@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";
+import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
 import { enterPageElement, pageTileRect, type PageFocusContext } from "./page-focus.js";
 
 const HOME = "chat-1/artifacts/shop/home.html";

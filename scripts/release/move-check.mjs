@@ -170,6 +170,9 @@ export function renamedFiles(base, cwd = REPO_ROOT) {
 
 const WORD = /[A-Za-z0-9_-]/;
 
+/** Calibration packs hold invented sample text; a path in them is data, not a reference. */
+const SAMPLE_DATA = /\/embeddings\/calibration\//;
+
 /** Lines of `text` that still write `needle` as a whole path segment run. */
 export function mentionsOf(needle, text) {
   const lines = [];
@@ -215,6 +218,7 @@ function staleMentions(renames, cwd) {
       continue; // git grep exits 1 when nothing matches
     }
     for (const file of hits.split("\0").filter(Boolean)) {
+      if (SAMPLE_DATA.test(`/${file}`)) continue;
       const lines = mentionsOf(needle, readFileSync(path.join(cwd, file), "utf8"));
       if (lines.length) found.push({ needle, file, lines });
     }

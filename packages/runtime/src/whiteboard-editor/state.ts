@@ -5,9 +5,9 @@
  * host is replayed onto, never rolled back.
  */
 
-import type { WhiteboardShapeKind, WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
-import { mergeWhiteboard3 } from "../tools/whiteboard-merge3.js";
-import { ownedElements } from "../tools/whiteboard-owners.js";
+import type { WhiteboardShapeKind, WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
+import { mergeWhiteboard3 } from "../whiteboard/whiteboard-merge3.js";
+import { ownedElements } from "../whiteboard/whiteboard-owners.js";
 import { specEqual } from "./spec-equal.js";
 
 export type Tool =

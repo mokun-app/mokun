@@ -6,10 +6,10 @@
  * and item marks (overlay-marks.ts).
  */
 
-import type { ConnectorSide } from "../tools/whiteboard-connector-route.js";
-import { rotatedBounds, targetBoardRect, type Rect } from "../tools/whiteboard-geometry.js";
-import { findOwnedElement } from "../tools/whiteboard-owners.js";
-import type { WhiteboardPoint } from "../tools/whiteboard-spec-types.js";
+import type { ConnectorSide } from "../whiteboard/whiteboard-connector-route.js";
+import { rotatedBounds, targetBoardRect, type Rect } from "../whiteboard/whiteboard-geometry.js";
+import { findOwnedElement } from "../whiteboard/whiteboard-owners.js";
+import type { WhiteboardPoint } from "../whiteboard/whiteboard-spec-types.js";
 import type { EditorContext } from "./context.js";
 import { clear, h } from "./dom.js";
 import { rotatePoint } from "./gesture.js";

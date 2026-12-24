@@ -1,9 +1,9 @@
 // The board of the whiteboard Short: a page of the real editor, built the way the app builds one
 // when the model sends a board and then its arrows. Everybody and every sum on it is invented.
-import { buildWhiteboardDocument } from "../../packages/runtime/src/tools/whiteboard-document.js";
-import { WHITEBOARD_EDITOR_BUNDLE } from "../../packages/runtime/src/tools/whiteboard-editor-bundle.generated.js";
-import { applyWhiteboardOps } from "../../packages/runtime/src/tools/whiteboard-ops.js";
-import { normalizeWhiteboardSpec } from "../../packages/runtime/src/tools/whiteboard-spec.js";
+import { buildWhiteboardDocument } from "../../packages/runtime/src/whiteboard/whiteboard-document.js";
+import { WHITEBOARD_EDITOR_BUNDLE } from "../../packages/runtime/src/whiteboard/whiteboard-editor-bundle.generated.js";
+import { applyWhiteboardOps } from "../../packages/runtime/src/whiteboard/whiteboard-ops.js";
+import { normalizeWhiteboardSpec } from "../../packages/runtime/src/whiteboard/whiteboard-spec.js";
 
 const box = (x, y, w, h) => ({ x, y, w, h });
 const note = (sticky, color, x, y) => ({ sticky, color, size: 21, ...box(x, y, 170, 170) });

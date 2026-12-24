@@ -4,7 +4,7 @@
  * are part of the spec, so they autosave, undo, and travel with the file.
  */
 
-import { WHITEBOARD_LIMITS, type WhiteboardComment } from "../tools/whiteboard-spec-types.js";
+import { WHITEBOARD_LIMITS, type WhiteboardComment } from "../whiteboard/whiteboard-spec-types.js";
 import type { Actions } from "./actions.js";
 import { limitField } from "./ui-limits.js";
 import {

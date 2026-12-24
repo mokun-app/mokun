@@ -8,7 +8,7 @@ import {
   WHITEBOARD_LIMITS,
   type WhiteboardFrame,
   type WhiteboardSpec
-} from "../tools/whiteboard-spec-types.js";
+} from "../whiteboard/whiteboard-spec-types.js";
 import type { Actions } from "./actions.js";
 import { limitField } from "./ui-limits.js";
 import { deleteItems, duplicateItems, insertItem } from "./commands.js";

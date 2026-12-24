@@ -4,11 +4,11 @@
  * changes when a gesture commits.
  */
 
-import { elementBoardRect, type Rect, type RectLookup } from "../tools/whiteboard-geometry.js";
-import { findOwnedElement } from "../tools/whiteboard-owners.js";
+import { elementBoardRect, type Rect, type RectLookup } from "../whiteboard/whiteboard-geometry.js";
+import { findOwnedElement } from "../whiteboard/whiteboard-owners.js";
 import { GRID_SIZE } from "./snap.js";
-import { renderBoardMarkup, renderConnectorsMarkup } from "../tools/whiteboard-render.js";
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import { renderBoardMarkup, renderConnectorsMarkup } from "../whiteboard/whiteboard-render.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import type { Box } from "./commands.js";
 import type { EditorContext } from "./context.js";
 import type { Camera } from "./state.js";

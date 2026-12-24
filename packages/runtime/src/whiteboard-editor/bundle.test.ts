@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { WHITEBOARD_EDITOR_BUNDLE } from "../tools/whiteboard-editor-bundle.generated.js";
+import { WHITEBOARD_EDITOR_BUNDLE } from "../whiteboard/whiteboard-editor-bundle.generated.js";
 import { buildPdf } from "./pdf.js";
 
 describe("whiteboard editor bundle", () => {

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { normalizeWhiteboardSpec, WHITEBOARD_LIMITS } from "../tools/whiteboard-spec.js";
+import { normalizeWhiteboardSpec, WHITEBOARD_LIMITS } from "../whiteboard/whiteboard-spec.js";
 import { mountWhiteboardEditor, type WhiteboardEditorHandle } from "./editor.js";
 import type { WhiteboardHost } from "./host.js";
 import { fittingText, limitField } from "./ui-limits.js";

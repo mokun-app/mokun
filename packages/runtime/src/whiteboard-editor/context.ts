@@ -3,7 +3,7 @@
  * and coordinate conversion. Parts talk through the store, never directly.
  */
 
-import type { Rect } from "../tools/whiteboard-geometry.js";
+import type { Rect } from "../whiteboard/whiteboard-geometry.js";
 import type { WhiteboardHost } from "./host.js";
 import type { Point } from "./hit-test.js";
 import { PageThumbnails } from "./page-thumbnails.js";

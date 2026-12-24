@@ -6,8 +6,8 @@ import { describe, expect, it } from "vitest";
 
 import type { ArtifactPreviewPage, ArtifactPreviewUnit } from "../chat/chat-artifact-previews.js";
 import { pageLinks } from "../tools/page-references.js";
-import { WhiteboardEditSession } from "../tools/whiteboard-edit.js";
-import type { WhiteboardConnector } from "../tools/whiteboard-spec-types.js";
+import { WhiteboardEditSession } from "../whiteboard/whiteboard-edit.js";
+import type { WhiteboardConnector } from "../whiteboard/whiteboard-spec-types.js";
 import { reconcileDesignBoard } from "./design-board.js";
 import { deriveFlows, readDesignFlows } from "./design-board-links.js";
 

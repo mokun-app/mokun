@@ -3,13 +3,13 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { composerCommandFromInput } from "../agent/commands.js";
-import { CHAT_ARTIFACT_CREATE } from "./chat-tool-groups.js";
-import { resolveChatToolSurface } from "./chat-tool-surface.js";
-import { saveWhiteboardContent } from "./definitions/handlers/artifact-save.js";
+import { CHAT_ARTIFACT_CREATE } from "../tools/chat-tool-groups.js";
+import { resolveChatToolSurface } from "../tools/chat-tool-surface.js";
+import { saveWhiteboardContent } from "../tools/definitions/handlers/artifact-save.js";
 import { WHITEBOARD_EDITOR_ID, readWhiteboardDocument } from "./whiteboard-document.js";
 import { WHITEBOARD_EDITOR_BUNDLE } from "./whiteboard-editor-bundle.generated.js";
-import { executeBuiltinTool } from "./definitions/builtin-tool-executor.js";
-import { webFetchPageFromContent } from "./web-fetch-result.js";
+import { executeBuiltinTool } from "../tools/definitions/builtin-tool-executor.js";
+import { webFetchPageFromContent } from "../tools/web-fetch-result.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 async function call(workspaceRoot: string, name: string, args: Record<string, unknown>) {

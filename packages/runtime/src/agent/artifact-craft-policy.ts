@@ -16,7 +16,7 @@ import {
   TRACKER_CRAFT_DOCTRINE
 } from "./artifact-craft-page-doctrine.js";
 import { EDIT_DOCUMENT_CRAFT_DOCTRINE } from "../tools/office-edit/edit-op-signatures.js";
-import { WHITEBOARD_CRAFT_DOCTRINE } from "../tools/whiteboard-craft.js";
+import { WHITEBOARD_CRAFT_DOCTRINE } from "../whiteboard/whiteboard-craft.js";
 
 const CRAFT_FAMILY_TITLES = {
   dashboard: "Dashboard / analytics",

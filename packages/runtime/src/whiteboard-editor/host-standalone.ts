@@ -8,10 +8,10 @@
  * instead of letting the newer timestamp silently drop one side.
  */
 
-import { buildWhiteboardDocument } from "../tools/whiteboard-document.js";
-import { mergeWhiteboard3 } from "../tools/whiteboard-merge3.js";
-import { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import { buildWhiteboardDocument } from "../whiteboard/whiteboard-document.js";
+import { mergeWhiteboard3 } from "../whiteboard/whiteboard-merge3.js";
+import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import { inlineBundle } from "./export.js";
 import type { ExportFile, SaveResult, WhiteboardHost } from "./host.js";
 import { base64ToBytes } from "./pdf.js";

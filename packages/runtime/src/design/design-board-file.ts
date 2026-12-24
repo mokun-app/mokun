@@ -26,8 +26,8 @@ import {
   setArtifactBoardHidden,
   WhiteboardRevisionConflict
 } from "../tools/definitions/handlers/artifact-save.js";
-import { readWhiteboardDocument } from "../tools/whiteboard-document.js";
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import { readWhiteboardDocument } from "../whiteboard/whiteboard-document.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import { emptyDesignBoard, reconcileDesignBoard } from "./design-board.js";
 import { readDesignFlows } from "./design-board-links.js";
 

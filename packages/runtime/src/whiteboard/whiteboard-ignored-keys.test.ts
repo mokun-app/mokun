@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
 
-import { executeBuiltinTool } from "./definitions/builtin-tool-executor.js";
-import { webFetchPageFromContent } from "./web-fetch-result.js";
+import { executeBuiltinTool } from "../tools/definitions/builtin-tool-executor.js";
+import { webFetchPageFromContent } from "../tools/web-fetch-result.js";
 import { applyWhiteboardOps } from "./whiteboard-ops.js";
 import { normalizeWhiteboardSpec } from "./whiteboard-spec.js";
 

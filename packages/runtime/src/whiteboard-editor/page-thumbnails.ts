@@ -6,9 +6,9 @@
  * the element keeps its title strip and a neutral picture.
  */
 
-import { ownedElements } from "../tools/whiteboard-owners.js";
+import { ownedElements } from "../whiteboard/whiteboard-owners.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import type { WhiteboardHost } from "./host.js";
 
 type PageElement = { id: string; page: string; device: string | undefined };

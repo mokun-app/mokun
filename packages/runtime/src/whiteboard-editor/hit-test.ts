@@ -3,26 +3,26 @@
  * same answer holds in every host and in tests.
  */
 
-import { connectorLabelPoint, connectorLayout } from "../tools/whiteboard-connector-route.js";
+import { connectorLabelPoint, connectorLayout } from "../whiteboard/whiteboard-connector-route.js";
 import {
   elementBoardRect,
   elementBounds,
   pointsBounds,
   toElementSpace,
   type Rect
-} from "../tools/whiteboard-geometry.js";
+} from "../whiteboard/whiteboard-geometry.js";
 import {
   boardOwner,
   elementOwners,
   ownedElements,
   visibleOwners,
   type ElementOwner
-} from "../tools/whiteboard-owners.js";
+} from "../whiteboard/whiteboard-owners.js";
 import type {
   WhiteboardElement,
   WhiteboardFrame,
   WhiteboardSpec
-} from "../tools/whiteboard-spec-types.js";
+} from "../whiteboard/whiteboard-spec-types.js";
 
 export type Hit =
   /** `frameId` is the owner: a frame id, or "" for a free board item. */

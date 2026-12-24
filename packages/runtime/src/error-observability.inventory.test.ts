@@ -315,7 +315,7 @@ const SILENT_HANDLER_BASELINE: Record<string, number> = {
   "packages/runtime/src/design-preview-agent/page-overlays.ts": 2,
   "packages/runtime/src/design-preview-agent/protocol-values.ts": 1,
   "packages/runtime/src/tools/definitions/handlers/tool-arg-utils.ts": 2,
-  "packages/runtime/src/tools/whiteboard-document.ts": 1,
+  "packages/runtime/src/whiteboard/whiteboard-document.ts": 1,
   "packages/runtime/src/whiteboard-editor/clipboard.ts": 1,
   "packages/runtime/src/whiteboard-editor/entry.ts": 1,
   "packages/runtime/src/whiteboard-editor/host-standalone.ts": 1,

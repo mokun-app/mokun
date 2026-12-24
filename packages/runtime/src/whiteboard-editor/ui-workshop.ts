@@ -3,8 +3,8 @@
  * minimap, starter templates on an empty board, toasts, and the merge banner.
  */
 
-import { boardBounds } from "../tools/whiteboard-bounds.js";
-import { boardIsEmpty, ownedElements } from "../tools/whiteboard-owners.js";
+import { boardBounds } from "../whiteboard/whiteboard-bounds.js";
+import { boardIsEmpty, ownedElements } from "../whiteboard/whiteboard-owners.js";
 import type { Actions } from "./actions.js";
 import { TEMPLATES, voteRanking } from "./commands-board.js";
 import type { EditorContext } from "./context.js";

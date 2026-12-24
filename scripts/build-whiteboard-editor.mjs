@@ -30,7 +30,7 @@ export const WHITEBOARD_BUNDLE_ENTRY = path.join(
 );
 export const WHITEBOARD_BUNDLE_OUTPUT = path.join(
   root,
-  "packages/runtime/src/tools/whiteboard-editor-bundle.generated.ts"
+  "packages/runtime/src/whiteboard/whiteboard-editor-bundle.generated.ts"
 );
 
 export const DESIGN_PREVIEW_AGENT_ENTRY = path.join(

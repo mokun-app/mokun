@@ -6,5 +6,5 @@
 
 export { mountWhiteboardEditor, type MountOptions, type WhiteboardEditorHandle } from "./editor.js";
 export type { EditorTheme, ExportFile, SaveResult, WhiteboardHost } from "./host.js";
-export { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";
-export type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+export { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
+export type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";

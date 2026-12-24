@@ -5,12 +5,12 @@
  * router the renderer uses.
  */
 
-import { connectorFractionAt, connectorLayout } from "../tools/whiteboard-connector-route.js";
+import { connectorFractionAt, connectorLayout } from "../whiteboard/whiteboard-connector-route.js";
 import type {
   WhiteboardConnector,
   WhiteboardPoint,
   WhiteboardSpec
-} from "../tools/whiteboard-spec-types.js";
+} from "../whiteboard/whiteboard-spec-types.js";
 import { moveConnectorLabel, setWaypoints } from "./commands-connectors.js";
 import type { Gesture, GestureEnv } from "./gesture.js";
 import type { Point } from "./hit-test.js";

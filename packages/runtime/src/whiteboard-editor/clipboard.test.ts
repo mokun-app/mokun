@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import { clipOf, decodeClip, pasteClipAt } from "./clipboard.js";
 import { locate } from "./commands.js";
 import { alignItems, distributeItems } from "./commands-arrange.js";

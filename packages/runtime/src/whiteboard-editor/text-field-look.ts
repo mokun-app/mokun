@@ -5,14 +5,14 @@
  * the text centers vertically and auto-fits (stickies and shapes).
  */
 
-import { WHITEBOARD_FONT_STACK, paperFace, textLook } from "../tools/whiteboard-design.js";
-import type { Rect } from "../tools/whiteboard-geometry.js";
-import { shapeTextBox } from "../tools/whiteboard-shapes.js";
+import { WHITEBOARD_FONT_STACK, paperFace, textLook } from "../whiteboard/whiteboard-design.js";
+import type { Rect } from "../whiteboard/whiteboard-geometry.js";
+import { shapeTextBox } from "../whiteboard/whiteboard-shapes.js";
 import type {
   WhiteboardElement,
   WhiteboardFont,
   WhiteboardSpec
-} from "../tools/whiteboard-spec-types.js";
+} from "../whiteboard/whiteboard-spec-types.js";
 
 export interface FieldLook {
   /** Board rect the text lives in. */

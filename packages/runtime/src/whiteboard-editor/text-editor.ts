@@ -12,15 +12,15 @@ import {
   connectorFractionAt,
   connectorLabelPoint,
   connectorLayout
-} from "../tools/whiteboard-connector-route.js";
-import { targetBoardRect } from "../tools/whiteboard-geometry.js";
-import { contentText } from "../tools/whiteboard-shorthand.js";
+} from "../whiteboard/whiteboard-connector-route.js";
+import { targetBoardRect } from "../whiteboard/whiteboard-geometry.js";
+import { contentText } from "../whiteboard/whiteboard-shorthand.js";
 import {
   WHITEBOARD_LIMITS,
   type WhiteboardElement,
   type WhiteboardSpec,
   type WhiteboardText
-} from "../tools/whiteboard-spec-types.js";
+} from "../whiteboard/whiteboard-spec-types.js";
 import { deleteItems, locate, resizeItem } from "./commands.js";
 import { patchFrame } from "./commands-board.js";
 import { cellRect, fitMindText, patchCard, setCell } from "./commands-blocks.js";

@@ -27,17 +27,23 @@ import {
   readDesignProjectFact,
   resolvePageMedium
 } from "../../../design/design-project-fact.js";
-import { buildWhiteboardDocument, readWhiteboardDocument } from "../../whiteboard-document.js";
-import { WHITEBOARD_EDITOR_BUNDLE } from "../../whiteboard-editor-bundle.generated.js";
-import { whiteboardFieldCuts, type WhiteboardSpecCut } from "../../whiteboard-field-cuts.js";
-import { whiteboardQualityReport } from "../../whiteboard-lint.js";
-import { sameWhiteboard } from "../../whiteboard-merge3.js";
+import {
+  buildWhiteboardDocument,
+  readWhiteboardDocument
+} from "../../../whiteboard/whiteboard-document.js";
+import { WHITEBOARD_EDITOR_BUNDLE } from "../../../whiteboard/whiteboard-editor-bundle.generated.js";
+import {
+  whiteboardFieldCuts,
+  type WhiteboardSpecCut
+} from "../../../whiteboard/whiteboard-field-cuts.js";
+import { whiteboardQualityReport } from "../../../whiteboard/whiteboard-lint.js";
+import { sameWhiteboard } from "../../../whiteboard/whiteboard-merge3.js";
 import {
   normalizeWhiteboardSpec,
   WHITEBOARD_LIMITS,
   whiteboardSpecRelPath,
   type WhiteboardSpec
-} from "../../whiteboard-spec.js";
+} from "../../../whiteboard/whiteboard-spec.js";
 import { writeFileAtomicAsync } from "../../../utils/atomic-write.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import { isRecord } from "../../../utils/unknown-record.js";

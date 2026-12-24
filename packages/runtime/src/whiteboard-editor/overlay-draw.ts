@@ -3,7 +3,7 @@
  * turned), board-space paths under the camera, and screen polylines.
  */
 
-import type { Rect } from "../tools/whiteboard-geometry.js";
+import type { Rect } from "../whiteboard/whiteboard-geometry.js";
 import type { EditorContext } from "./context.js";
 import { h } from "./dom.js";
 import type { Point } from "./hit-test.js";

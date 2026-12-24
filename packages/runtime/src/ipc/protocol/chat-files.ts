@@ -130,7 +130,7 @@ export interface IpcChatFileMethods {
     result: {
       success: boolean;
       path?: string;
-      spec?: import("../../tools/whiteboard-spec-types.js").WhiteboardSpec;
+      spec?: import("../../whiteboard/whiteboard-spec-types.js").WhiteboardSpec;
       revision?: string;
       created?: boolean;
       added?: string[];

@@ -8,11 +8,11 @@ import {
   buildWhiteboardDocument,
   readWhiteboardDocument,
   WHITEBOARD_EDITOR_ID
-} from "../tools/whiteboard-document.js";
-import { boardIsEmpty } from "../tools/whiteboard-owners.js";
-import { whiteboardFieldCuts } from "../tools/whiteboard-field-cuts.js";
-import { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+} from "../whiteboard/whiteboard-document.js";
+import { boardIsEmpty } from "../whiteboard/whiteboard-owners.js";
+import { whiteboardFieldCuts } from "../whiteboard/whiteboard-field-cuts.js";
+import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import type { EditorContext } from "./context.js";
 import { uid } from "./dom.js";
 import { buildPdf, base64ToBytes, bytesToBase64, type PdfPage } from "./pdf.js";

@@ -7,8 +7,8 @@
  * no timer, listener, retry, or merge outlives the editor.
  */
 
-import { mergeWhiteboard3, sameWhiteboard } from "../tools/whiteboard-merge3.js";
-import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import { mergeWhiteboard3, sameWhiteboard } from "../whiteboard/whiteboard-merge3.js";
+import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import type { EditorContext } from "./context.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 
