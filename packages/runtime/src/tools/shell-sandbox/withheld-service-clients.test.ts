@@ -64,6 +64,17 @@ describe("launchesWithheldServiceClient", () => {
     expect(launches("grep open README.md")).toBe(false);
   });
 
+  it("reads a here-document as commands only where a shell runs it", () => {
+    const script = "python3 - <<'EOF'\nold = 'a'; new = 'b'\nopen(path, 'wb').write(data)\nEOF";
+    expect(launches(script)).toBe(false);
+    expect(launches(`cd notes && ${script}\nfile list.txt`)).toBe(false);
+    expect(launches("cat > notes.md <<'EOF'\nopen questions\nEOF")).toBe(false);
+    expect(launches(`${script}\nopen list.txt`)).toBe(true);
+    expect(launches("bash <<'EOF'\nopen -a Docker\nEOF")).toBe(true);
+    expect(launches("cat <<'EOF' | sh\nopen -a Docker\nEOF")).toBe(true);
+    expect(launches("python3 - <<EOF\nprint('$(open -a Docker)')\nEOF")).toBe(true);
+  });
+
   it("leaves ordinary programs and bundle resources alone", () => {
     expect(launches(path.join(bin, "magick") + " in.png out.jpg")).toBe(false);
     expect(launches("magick in.png out.jpg")).toBe(false);

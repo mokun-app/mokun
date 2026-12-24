@@ -181,7 +181,8 @@ function wrapperInnerCommands(parse: ShellParse, unit: ShellUnit): string[] {
  * Every command a shell line would actually run: top-level segments plus the
  * inner commands of any substitution and interpreter wrapper, recursively.
  * Text the parser rejects is one opaque command. `splitPipes: false` keeps each
- * pipeline whole, inner command strings included.
+ * pipeline whole, inner command strings included. Every here-document line
+ * counts unless `heredocBodies` says `"shell-fed"`.
  *
  * Segment-wise policies must iterate THIS, not `splitShellCommandSegments`, or
  * `$(rm -rf ~)` reads as a harmless assignment.
@@ -190,19 +191,20 @@ export function expandShellCommandSegments(
   command: string,
   options: ShellSplitOptions = {}
 ): string[] {
+  const split: ShellSplitOptions = { heredocBodies: "all", ...options };
   const out: string[] = [];
   const inner = new Set<string>();
   const walk = (cmd: string, depth: number, listed = false): void => {
     if (depth > MAX_NESTED_SHELL_DEPTH || (depth > 0 && !listed && inner.has(cmd))) return;
     inner.add(cmd);
     const parse = parseShell(cmd);
-    const segments = splitShellCommandSegments(cmd, { ...options, heredocBodies: "all" });
+    const segments = splitShellCommandSegments(cmd, split);
     if (!listed) out.push(...segments);
     if (!parse.ok) {
       out.push(...OPAQUE_PIECES(cmd));
       return;
     }
-    for (const unit of parse.units) {
+    for (const unit of commandUnits(parse, split)) {
       // A here-document line is shell input too: `bash <<EOF` runs it.
       if (unit.kind === "heredoc-line") walk(unit.text, depth + 1, true);
       for (const inner of wrapperInnerCommands(parse, unit)) walk(inner, depth + 1);

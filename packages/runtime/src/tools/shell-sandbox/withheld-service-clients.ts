@@ -69,11 +69,12 @@ function programIsBundleExecutable(word: string, scope: CommandLaunchScope): boo
  * application bundle. Every GUI binary registers with WindowServer when it
  * starts and aborts without it, which macOS reports to the user as a crash
  * dialog, so the spawn plan decides from the command and its files, before
- * anything runs.
+ * anything runs. A here-document another program reads is its data: a Python
+ * line `open(path)` starts nothing.
  */
 export function launchesWithheldServiceClient(command: string, scope: CommandLaunchScope): boolean {
   let cwd = scope.cwd;
-  for (const segment of expandShellCommandSegments(command)) {
+  for (const segment of expandShellCommandSegments(command, { heredocBodies: "shell-fed" })) {
     if (SEATBELT_WITHHELD_SERVICE_CLIENTS.has(segmentCommandWord(segment))) return true;
     const words = commandLineWords(segment);
     const line = commandOf(words);
