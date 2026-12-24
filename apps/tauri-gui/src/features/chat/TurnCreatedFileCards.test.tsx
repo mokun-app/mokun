@@ -27,6 +27,7 @@ function cardActions(overrides: Partial<CreatedFileCardActions> = {}): CreatedFi
   return {
     openInCanvas: vi.fn(),
     openWithSystem: vi.fn().mockResolvedValue(undefined),
+    openInBrowser: vi.fn().mockResolvedValue(undefined),
     reveal: vi.fn().mockResolvedValue(undefined),
     download: vi.fn().mockResolvedValue(true),
     revealLabel: "Show in Finder",
@@ -42,31 +43,61 @@ describe("TurnCreatedFileCards", () => {
     expect(actions.openInCanvas).toHaveBeenCalledWith("skill_output/onepager.html");
     expect(actions.openWithSystem).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Browser onepager.html" }));
-    expect(actions.openWithSystem).toHaveBeenCalledWith(onepager.diskPath);
+    expect(actions.openInBrowser).toHaveBeenCalledWith(onepager.diskPath, onepager.path);
     fireEvent.click(screen.getByRole("button", { name: "Download onepager.html" }));
     expect(actions.download).toHaveBeenCalledWith(onepager.diskPath, "onepager.html");
   });
 
-  it("opens other files with the default app and reveals working-folder writes", () => {
+  it("shows a working-folder write in the Canvas and reveals it", () => {
     const actions = cardActions();
     render(<TurnCreatedFileCards mode="light" files={[report]} actions={actions} />);
     expect(screen.queryByRole("button", { name: "Browser report.pdf" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Download report.pdf" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Open report.pdf" }));
-    expect(actions.openWithSystem).toHaveBeenCalledWith(report.diskPath);
+    expect(actions.openInCanvas).toHaveBeenCalledWith(report.path);
     fireEvent.click(screen.getByRole("button", { name: "Show in Finder report.pdf" }));
     expect(actions.reveal).toHaveBeenCalledWith(report.diskPath);
     expect(screen.getByText("PDF · Desktop")).toBeTruthy();
+  });
+
+  const plan: TurnCreatedFile = {
+    path: "/Users/me/Desktop/plan.pages",
+    displayName: "plan.pages",
+    kind: "unknown",
+    diskPath: "/Users/me/Desktop/plan.pages",
+    inUserFolder: true
+  };
+
+  it("opens a document the Canvas cannot show with the default app", () => {
+    const actions = cardActions();
+    render(<TurnCreatedFileCards mode="light" files={[plan]} actions={actions} />);
+    fireEvent.click(screen.getByRole("button", { name: "Open plan.pages" }));
+    expect(actions.openWithSystem).toHaveBeenCalledWith(plan.diskPath);
+  });
+
+  it("offers only the folder for a file that would run when opened", () => {
+    const actions = cardActions();
+    const script: TurnCreatedFile = {
+      path: "/Users/me/Desktop/setup.bin",
+      displayName: "setup.bin",
+      kind: "unknown",
+      diskPath: "/Users/me/Desktop/setup.bin",
+      inUserFolder: true
+    };
+    render(<TurnCreatedFileCards mode="light" files={[script]} actions={actions} />);
+    expect(screen.queryByRole("button", { name: "Open setup.bin" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Show in Finder setup.bin" }));
+    expect(actions.reveal).toHaveBeenCalledWith(script.diskPath);
   });
 
   it("says on the card when an action fails", async () => {
     const actions = cardActions({
       openWithSystem: vi.fn().mockRejectedValue(new Error("refused"))
     });
-    render(<TurnCreatedFileCards mode="light" files={[report]} actions={actions} />);
-    fireEvent.click(screen.getByRole("button", { name: "Open report.pdf" }));
+    render(<TurnCreatedFileCards mode="light" files={[plan]} actions={actions} />);
+    fireEvent.click(screen.getByRole("button", { name: "Open plan.pages" }));
     await waitFor(() =>
-      expect(screen.getByRole("status").textContent).toBe("Couldn't open report.pdf.")
+      expect(screen.getByRole("status").textContent).toBe("Couldn't open plan.pages.")
     );
   });
 

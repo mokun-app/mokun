@@ -36,6 +36,7 @@ import {
 import { isSubAgentRunning } from "../domain/sub-agent-runs.js";
 import { useStableActions } from "../features/chat/stable-actions.js";
 import { useFolderPanel } from "./use-folder-panel.js";
+import { openProjectFile } from "../infrastructure/tauri/desktop-bridge.js";
 import type { ShellNodesInput } from "./use-shell-nodes.js";
 
 function useInspectorActions(input: ShellNodesInput) {
@@ -259,7 +260,7 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
               revealRequest={revealRequest}
               gitStatus={gitStatusByPath}
               onOpenFile={actions.openFile}
-              onOpenExternal={actions.openUpload}
+              onOpenExternal={(path) => void openProjectFile(path).catch(() => {})}
               onReveal={actions.revealUpload}
               revealLabel={revealInFileManagerLabel}
               onOpenInCanvas={actions.openCanvas}

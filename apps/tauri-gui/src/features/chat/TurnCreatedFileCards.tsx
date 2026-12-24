@@ -1,7 +1,8 @@
 /**
  * Files the turn created, as cards under its final answer — Swift
  * `ChatCreatedFileCards`. HTML chat files Open in the Canvas (and offer the
- * system Browser); everything else Opens with the default app. Chat files
+ * Browser); a file the Canvas cannot show Opens with the default app when it is
+ * a passive document and is otherwise only shown in its folder. Chat files
  * offer Download (native save dialog), working-folder writes the file
  * manager. A chat page the runtime lists exports for offers Share instead of
  * Download: "Save as file" (its formats) and "Keep working in Mokun" (Open in
@@ -14,7 +15,7 @@ import { useState } from "react";
 import type { ArtifactEntry, ChatFileRoots } from "../../application/artifact-catalog.js";
 import type { TurnCreatedFile } from "../../application/turn-created-files.js";
 import { artifactKindIcon, artifactKindLabel } from "../../domain/artifact-kind.js";
-import { canOpenInCanvas } from "../../domain/canvas-renderer.js";
+import { canOpenInCanvas, canOpenOutsideApp } from "../../domain/canvas-renderer.js";
 import {
   useCreatedFileShare,
   useListedUnits,
@@ -42,8 +43,10 @@ import { uiAction } from "../../ui/actions/ui-actions.js";
 export interface CreatedFileCardActions {
   /** Pins a chat HTML file in the Canvas. */
   openInCanvas: (ref: string) => void;
-  /** OS default app (system browser for HTML); rejects when the shell refuses. */
+  /** OS default app (browser for a web page); rejects when the shell refuses. */
   openWithSystem: (diskPath: string) => Promise<void>;
+  /** A page in the browser; a chat page's `ref` names it for the runtime's self-contained export. */
+  openInBrowser: (diskPath: string, ref?: string) => Promise<void>;
   /** Shows the file in the OS file manager. */
   reveal: (diskPath: string) => Promise<void>;
   /** Native save dialog + copy; resolves false when the user cancelled. */
@@ -98,16 +101,17 @@ function createdFileActions(
   shareNode: JSX.Element | null,
   openInDesign: (() => void) | undefined
 ): CardAction[] {
-  const inCanvas = canOpenInCanvas(file.path) && !file.inUserFolder;
+  const inCanvas = canOpenInCanvas(file.path);
+  const reveal: CardAction = {
+    id: "reveal",
+    label: actions.revealLabel,
+    glyph: "folder-open",
+    run: () => actions.reveal(file.diskPath)
+  };
   const first: CardAction = shareNode
     ? { id: "share", ...uiAction("design.share"), node: shareNode, run: () => undefined }
     : file.inUserFolder
-      ? {
-          id: "reveal",
-          label: actions.revealLabel,
-          glyph: "folder-open",
-          run: () => actions.reveal(file.diskPath)
-        }
+      ? reveal
       : {
           id: "download",
           label: uiText("chat.createdFiles.download"),
@@ -120,19 +124,25 @@ function createdFileActions(
       id: "browser",
       label: uiText("chat.createdFiles.browser"),
       glyph: "compass",
-      run: () => actions.openWithSystem(file.diskPath)
+      // A working-folder write has no chat ref; the file itself is copied then.
+      run: () => actions.openInBrowser(file.diskPath, file.inUserFolder ? undefined : file.path)
     });
   }
   if (openInDesign && !shareNode) {
     cardActions.push({ id: "design", ...uiAction("design.open"), run: openInDesign });
   }
-  cardActions.push({
-    id: "open",
-    label: uiText("chat.common.open"),
-    glyph: inCanvas ? "app-window" : "arrow-square-out",
-    prominent: true,
-    run: () => (inCanvas ? actions.openInCanvas(file.path) : actions.openWithSystem(file.diskPath))
-  });
+  if (inCanvas || canOpenOutsideApp(file.diskPath)) {
+    cardActions.push({
+      id: "open",
+      label: uiText("chat.common.open"),
+      glyph: inCanvas ? "app-window" : "arrow-square-out",
+      prominent: true,
+      run: () =>
+        inCanvas ? actions.openInCanvas(file.path) : actions.openWithSystem(file.diskPath)
+    });
+  } else if (first !== reveal) {
+    cardActions.push({ ...reveal, prominent: true });
+  }
   return cardActions;
 }
 

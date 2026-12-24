@@ -112,6 +112,7 @@ describe("MessageRows actions", () => {
         revealLabel: "Show in Finder",
         openInCanvas,
         openWithSystem: vi.fn().mockResolvedValue(undefined),
+        openInBrowser: vi.fn().mockResolvedValue(undefined),
         reveal: vi.fn().mockResolvedValue(undefined),
         download: vi.fn().mockResolvedValue(true)
       }

@@ -4,7 +4,11 @@
 
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
 import { shellNewProjectSet } from "../application/shell-project-dialogs.js";
-import { openManagedPath, removeRecentWorkspace } from "../infrastructure/tauri/desktop-bridge.js";
+import {
+  openDeliverable,
+  openManagedPath,
+  removeRecentWorkspace
+} from "../infrastructure/tauri/desktop-bridge.js";
 import type { ArtifactPreviewLoader } from "../features/inspector/ArtifactPreview.js";
 import { pickChatWorkingFolder } from "./chat-working-folder.js";
 import type { ConfirmFolderIndex } from "./use-folder-index-confirm.js";
@@ -97,7 +101,7 @@ export function useAppChrome(input: AppChromeInput) {
         confirmFolderIndex
       ),
     openUpload: (path) => {
-      void openManagedPath(path).catch(() => {});
+      void openDeliverable(path).catch(() => {});
     },
     revealUpload: (path) => {
       void openManagedPath(path, true).catch(() => {});

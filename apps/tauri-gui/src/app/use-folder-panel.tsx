@@ -7,6 +7,7 @@
 
 import { useMemo } from "react";
 import type { JSX } from "react";
+import { openProjectFile } from "../infrastructure/tauri/desktop-bridge.js";
 import { LiveWorkingFolderPanel } from "./LiveWorkingFolderPanel.js";
 import type { ShellNodesInput } from "./use-shell-nodes.js";
 
@@ -15,8 +16,11 @@ export interface FolderPanelActions {
   changeWorkingFolder: () => Promise<boolean>;
   /** The chat Canvas beside the transcript, pinned to this path. */
   openCanvas: (path: string) => void;
-  openUpload: (path: string) => void;
   revealUpload: (path: string) => void;
+}
+
+function openOwnFile(path: string): void {
+  void openProjectFile(path).catch(() => {});
 }
 
 export function useFolderPanel(input: ShellNodesInput, actions: FolderPanelActions): JSX.Element {
@@ -36,7 +40,7 @@ export function useFolderPanel(input: ShellNodesInput, actions: FolderPanelActio
         onUndoOperation={actions.undoOperation}
         onChangeFolder={actions.changeWorkingFolder}
         onOpenCanvas={actions.openCanvas}
-        onOpenExternal={actions.openUpload}
+        onOpenExternal={openOwnFile}
         onReveal={actions.revealUpload}
         revealLabel={revealInFileManagerLabel}
       />

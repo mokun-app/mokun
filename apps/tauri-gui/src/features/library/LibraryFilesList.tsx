@@ -2,6 +2,7 @@
 
 import type { JSX } from "react";
 import type { ProjectFilesActions } from "../../app/use-project-files-actions.js";
+import { canOpenOutsideApp } from "../../domain/canvas-renderer.js";
 import { formatLocale } from "../../domain/ui-locale.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
@@ -85,6 +86,10 @@ export function LibraryFilesList(props: LibraryFilesListProps): JSX.Element {
   const row = (entry: LibraryEntry, index: number): JSX.Element => {
     const plan = libraryOpenPlan(entry, [...entries], context);
     const onReveal = props.onReveal;
+    // "Open" on a file the system must not launch only shows its folder: say so, once.
+    const onlyReveals = plan.kind === "system" && !canOpenOutsideApp(entry.path);
+    const openLabel =
+      plan.kind !== "system" ? uiText("library.openInCanvas") : uiText("library.open");
     return (
       <LibraryFileRow
         key={libraryEntryKey(entry)}
@@ -95,14 +100,16 @@ export function LibraryFilesList(props: LibraryFilesListProps): JSX.Element {
         separated={index > 0}
         busy={files.pending !== null}
         removalChat={chatForEntry(entry, [...entries], context)}
-        openLabel={plan.kind === "system" ? uiText("library.open") : uiText("library.openInCanvas")}
+        openLabel={
+          onlyReveals ? (props.revealLabel ?? uiText("inspector.artifact.reveal")) : openLabel
+        }
         onOpen={() => props.onOpen(entry)}
         onKeep={() => files.onKeep(entry)}
         onKeepAndContext={() => files.onKeepAndContext(entry)}
         onSetInContext={(inContext) => files.onSetInContext(entry, inContext)}
         onDelete={(sessionId) => props.onDelete(entry, sessionId)}
         onGoToChat={entry.sessionId ? () => props.onGoToChat(entry) : undefined}
-        onReveal={onReveal ? () => onReveal(entry.absolutePath) : undefined}
+        onReveal={onReveal && !onlyReveals ? () => onReveal(entry.absolutePath) : undefined}
         revealLabel={props.revealLabel}
         onOpenInDesign={entry.canOpenInDesign ? props.onDesign?.(entry) : undefined}
       />

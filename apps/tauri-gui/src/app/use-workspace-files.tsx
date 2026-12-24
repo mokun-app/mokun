@@ -16,7 +16,7 @@ import type { EditorOpenRequest } from "../features/editor/WorkspaceEditor.js";
 import type { EditorLineReveal } from "../features/editor/editor-file-io.js";
 import { pushRecent, removeRecent, renameRecent } from "../features/editor/quick-open.js";
 import { FILE_MENTION_LIMIT } from "../features/chat/use-file-mention.js";
-import { openManagedPath } from "../infrastructure/tauri/desktop-bridge.js";
+import { openManagedPath, openProjectFile } from "../infrastructure/tauri/desktop-bridge.js";
 import { shellEditorSet, type AppShellState } from "../application/app-shell-store.js";
 import type { ShellChatView } from "../application/chat-store.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
@@ -151,7 +151,7 @@ export function useWorkspaceFiles(
       onActivePathChange: setActiveEditorPath,
       onRevealInExplorer: revealInExplorer,
       onOpenExternal: (absolutePath: string) => {
-        void openManagedPath(absolutePath).catch(() => undefined);
+        void openProjectFile(absolutePath).catch(() => undefined);
       },
       onRevealInOs: (absolutePath: string) => {
         void openManagedPath(absolutePath, true).catch(() => undefined);

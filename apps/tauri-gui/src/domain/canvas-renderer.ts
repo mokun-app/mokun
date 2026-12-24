@@ -2,8 +2,8 @@
  * Which renderer the chat Canvas uses for a file — Swift `CanvasRenderer`.
  * Every way into the Canvas asks this one table (created-file cards, the
  * overview, the detail button); both clients are pinned by
- * `contracts/canvas-renderers.json`. A file without a renderer opens with
- * the system app instead.
+ * `contracts/canvas-renderers.json`. A file without a renderer is only shown
+ * in its folder.
  */
 
 import { artifactKindOf } from "./artifact-kind.js";
@@ -54,6 +54,26 @@ export function canvasRendererFor(path: string): CanvasRenderer | null {
 
 export function canOpenInCanvas(path: string): boolean {
   return canvasRendererFor(path) !== null;
+}
+
+/** The contract's `systemOpen` (Swift `FileLinkOpenPolicy.systemExtensions`). */
+export const SYSTEM_OPEN: readonly string[] = [
+  ..."png jpg jpeg gif webp heic heif tif tiff bmp ico".split(" "),
+  ..."pdf txt md markdown rtf csv tsv json".split(" "),
+  ..."doc docx xls xlsx ppt pptx odt ods odp pages numbers key".split(" "),
+  ..."mp3 m4a wav aac flac aiff ogg mp4 mov m4v webm".split(" ")
+];
+
+export function isWebPage(path: string): boolean {
+  return CANVAS_RENDERER_EXTENSIONS.html.includes(extensionOf(path));
+}
+
+/**
+ * Whether "open" on a generated file leaves the app (the browser for a web page,
+ * the default program for a document) rather than only showing its folder.
+ */
+export function canOpenOutsideApp(path: string): boolean {
+  return isWebPage(path) || SYSTEM_OPEN.includes(extensionOf(path));
 }
 
 /** Pages and markup the Canvas can also show as their source text. */

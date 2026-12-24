@@ -27,7 +27,13 @@
 #   files      — picker grants, workspace leases, project document/read-only
 #                grants, design-system import grants, chat attachment picker/drop grants
 #                (`chat_attachments.rs`), opener/reveal: every filesystem path is resolved from
-#                a Rust-side grant or native lease; one-shot consumption. The
+#                a Rust-side grant or native lease; one-shot consumption. Opening a
+#                path the model may have written (`open_managed_path`) hands the default
+#                program only folders and documents, a generated web page
+#                (`open_page_in_browser`) goes to the browser as a copy carrying a
+#                no-network policy, and the explorer / editor (`open_project_file`) open
+#                any file of a project folder the shell knows that the system would not
+#                run; everything else is shown in its folder (`file_open.rs`). The
 #                export save dialog (`save_text_file`, `save_binary_file`, `save_pdf_file`,
 #                skill/backup/setup export, `save_managed_file_copy` — its
 #                source passes the `open_managed_path` root check) is the writer
@@ -164,6 +170,8 @@ permissions = [
   "allow-remove-recent-workspace",
   "allow-reveal-workspace",
   "allow-open-managed-path",
+  "allow-open-page-in-browser",
+  "allow-open-project-file",
   "allow-save-managed-file-copy",
   "allow-save-artifact-export",
   "allow-save-diagnostics-export",

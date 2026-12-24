@@ -42,7 +42,7 @@ import {
 import { ArtifactPreview, type ArtifactPreviewLoader } from "./ArtifactPreview.js";
 import { OfficePagePreview } from "./OfficePagePreview.js";
 import { isOfficePreviewKind, type OfficePreviewView } from "../../domain/office-preview.js";
-import { canOpenInCanvas } from "../../domain/canvas-renderer.js";
+import { canOpenInCanvas, canOpenOutsideApp } from "../../domain/canvas-renderer.js";
 import { formatLocale } from "../../domain/ui-locale.js";
 import { marginBox } from "../../ui/theme/logical-box.js";
 
@@ -140,7 +140,7 @@ export function ArtifactDetail({
   const category = artifactCategory(entry);
   const kind = artifactKindOf(entry.path);
   // Refs preview through the scoped bridge; absolute paths (legacy uploads,
-  // working-folder writes) open with the OS only.
+  // working-folder writes) leave the app.
   const previewable = isChatFileRef(entry.path);
   // Uploads, working-folder writes and library files live where the user keeps them.
   const onDisk = category === "uploaded" || category === "library" || entry.origin === "folder";
@@ -157,7 +157,7 @@ export function ArtifactDetail({
       run: () => onOpenCanvas(entry.path)
     });
   }
-  if (onDisk && diskPath && onOpen) {
+  if (onDisk && diskPath && onOpen && canOpenOutsideApp(diskPath)) {
     actions.push({
       id: "open",
       label: uiText("inspector.artifact.open"),

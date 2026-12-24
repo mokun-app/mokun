@@ -518,6 +518,22 @@ Rust asks its live runtime connections itself (`getProjectKnowledgeStatus` →
 `sources` and the failed files of `other`, `indexed_roots.rs`); the renderer
 neither supplies the list nor picks the connection.
 
+What "open" does is decided in Rust from the resolved file (`file_open.rs`) with the lists of
+`contracts/canvas-renderers.json`, by who names the path:
+
+- `open_managed_path` (links, citations, chips, generated files) takes a path the model may have written:
+  a folder opens, a document of `systemOpen` without an executable bit goes to the default program,
+  everything else is only shown in its folder.
+- `open_page_in_browser` ("Browser" / "Open" on a generated web page) opens a copy under the app cache that
+  carries a no-network policy; for a chat page it is the runtime's single-file export.
+- `open_project_file` (explorer, editor, a code project's files) takes only a path inside a project folder
+  the shell knows (owned workspace, picked or recent folders, indexed folders; never Mokun's data folder)
+  and opens the file itself, except what the system would run (`programs`, an executable bit on an
+  unknown type, on Windows what the shell calls dangerous or a command), which is only shown.
+
+The client offers "open" on a generated file only where something opens (`canOpenOutsideApp`), and the
+reveal label otherwise.
+
 A folder with local models reaches the runtime only through `use_model_folder_from_grant` (picked) or
 `use_listed_model_folder` (one the runtime already lists in `getLocalLibrary`); `open_model_folder` shows a
 listed folder itself, and `show_model_file` points at the file of a listed model without opening it.

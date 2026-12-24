@@ -37,6 +37,7 @@ pub mod design_preview;
 mod design_sources;
 pub mod desktop;
 pub mod diagnostics_export;
+mod file_open;
 pub mod host_time_zone;
 mod import_assistants;
 mod indexed_roots;
@@ -110,6 +111,8 @@ mod design_sources_test;
 mod desktop_test;
 #[cfg(test)]
 mod external_url_test;
+#[cfg(test)]
+mod file_open_test;
 #[cfg(test)]
 mod host_time_zone_test;
 #[cfg(test)]
@@ -1444,6 +1447,7 @@ fn reveal_workspace(
 /// workspace, a working folder the user picked this session) or a folder the
 /// live runtime's document index keeps searchable, asked natively
 /// (`indexed_roots`), or the command fails closed (`resolve_managed_path`).
+/// What "open" then does is decided from the file itself (`file_open`).
 #[tauri::command]
 async fn open_managed_path(
     app: AppHandle,
@@ -1456,13 +1460,9 @@ async fn open_managed_path(
     // `\\?\` verbatim prefix that Explorer's `/select` mishandles.
     let target = recent_workspaces::opener_path(&resolved);
     if reveal.unwrap_or(false) {
-        app.opener()
-            .reveal_item_in_dir(&target)
-            .map_err(|error| error.to_string())
+        file_open::show_in_folder(&app, &target)
     } else {
-        app.opener()
-            .open_path(target.to_string_lossy(), None::<&str>)
-            .map_err(|error| error.to_string())
+        file_open::open(&app, &target)
     }
 }
 
@@ -2242,6 +2242,8 @@ pub fn run() {
             remove_recent_workspace,
             reveal_workspace,
             open_managed_path,
+            file_open::open_page_in_browser,
+            file_open::open_project_file,
             save_managed_file_copy,
             artifact_export::save_artifact_export,
             artifact_export::cancel_artifact_export,

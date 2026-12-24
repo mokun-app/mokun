@@ -4,8 +4,8 @@
  * plane), "Open in Canvas" / "Open in Design" on an HTML page of the code workspace, mention in
  * chat, copy absolute / relative path, rename (inline), duplicate and delete (confirmed,
  * undoable). The root target (`path: ""`) is the tree
- * background. Native open/reveal go through Rust `open_managed_path`, which
- * re-validates containment — the absolute path built here is display data,
+ * background. Native open/reveal go through Rust `open_project_file` /
+ * `open_managed_path`, which re-validate containment — the absolute path built here is display data,
  * not authority. File operations run through the runtime's
  * `workspaceFileOperation`, never the client.
  */

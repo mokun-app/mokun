@@ -40,7 +40,7 @@ import type { CodeFolder } from "../features/sessions/code-project-tree.js";
 import { Chip } from "../ui/primitives/Chip.js";
 import { ContextMenu } from "../ui/primitives/Menu.js";
 import { paletteFor, sizeStyle, type ThemeMode } from "../ui/theme/tokens.js";
-import { openManagedPath } from "../infrastructure/tauri/desktop-bridge.js";
+import { openProjectFile } from "../infrastructure/tauri/desktop-bridge.js";
 import type { AppCommands } from "./use-app-commands.js";
 import type { ChatDestinationCommands } from "./use-chat-destination.js";
 import { codeSectionNeedsRuntime, type CodeSectionEnv } from "./code-home-sections.js";
@@ -225,8 +225,8 @@ export function CodeHomeHost(input: CodeHomeHostInput): JSX.Element {
   });
   const panes = usePortPanes(input.chatStore);
   const facts = useProjectHomeFacts(panes, `${key}:${tab}`, connected);
-  const openPath = (path: string, reveal = false): void =>
-    void openManagedPath(path, reveal).catch(() => {});
+  // The project's own files: its instruction file and the ones the section lists.
+  const openPath = (path: string): void => void openProjectFile(path).catch(() => {});
   const absolute = (path: string): string => `${trimTrailing(root, "\\/")}/${path}`;
   const instruction = useInstructionFile({
     chatStore: input.chatStore,

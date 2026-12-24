@@ -46,7 +46,7 @@ import { unknownErrorMessage } from "../domain/unknown-error.js";
 import { usePaletteAutomations, usePaletteSearch } from "./use-palette-search.js";
 import { shellNewProjectSet } from "../application/shell-project-dialogs.js";
 import { requestOnboarding } from "../application/onboarding-store.js";
-import { openManagedPath } from "../infrastructure/tauri/desktop-bridge.js";
+import { openDeliverable } from "../infrastructure/tauri/desktop-bridge.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
 import type { AppCommands } from "./use-app-commands.js";
 import type { ChatDestinationCommands } from "./use-chat-destination.js";
@@ -188,7 +188,7 @@ function openOtherHit(context: OpenChatContext, input: SearchPaletteInput, hit: 
       input.setShell((prev) => shellCanvasOpened(prev, sessionId, entry.path));
       focusChat(context, sessionId, projectId);
     } else {
-      void openManagedPath(entry.absolutePath).catch(() => {});
+      void openDeliverable(entry.absolutePath).catch(() => {});
     }
   }
 }

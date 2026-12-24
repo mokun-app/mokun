@@ -22,6 +22,7 @@ import {
   artifactKindOf,
   artifactSizeLabel
 } from "../../domain/artifact-kind.js";
+import { canOpenOutsideApp } from "../../domain/canvas-renderer.js";
 import { handedOffLabel } from "../../domain/design-handoff-source.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { uiAction } from "../../ui/actions/ui-actions.js";
@@ -129,7 +130,10 @@ function artifactTileMenuEntries(input: TileMenuInput): MenuEntry[] {
       id: "open",
       label: input.openLabel,
       icon: "arrow-square-out",
-      onSelect: () => (onDisk && diskPath && onOpen ? onOpen(diskPath) : onActivate(entry))
+      onSelect: () =>
+        onDisk && diskPath && onOpen && canOpenOutsideApp(diskPath)
+          ? onOpen(diskPath)
+          : onActivate(entry)
     },
     ...(onDisk && diskPath && onReveal
       ? [

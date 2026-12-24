@@ -10,6 +10,7 @@ import { listen } from "@tauri-apps/api/event";
 import { isTauriRuntime } from "./tauri-transport.js";
 import { readKeepAliveOutcome, type KeepAliveOutcome } from "../../domain/agent-keep-alive.js";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
+import { isWebPage } from "../../domain/canvas-renderer.js";
 import { activeUiLocale, uiText } from "../../i18n/ui-text.js";
 import type { ExecuteOutcome } from "@mokun/runtime/ipc/browser";
 
@@ -377,9 +378,38 @@ export async function revealWorkspace(workspaceLeaseId: string): Promise<void> {
  * Open or reveal a displayed deliverable/upload path. Rust validates the path
  * against the app's managed roots and the folders the runtime's document index
  * keeps searchable (asked natively) — displayed paths are data, not authority.
+ * Rust also decides what "open" does with a path the model may have written:
+ * folders and documents open, anything else is only shown in its folder.
  */
 export async function openManagedPath(path: string, reveal = false): Promise<void> {
   await invoke("open_managed_path", { path, reveal });
+}
+
+/**
+ * "Open" on a generated file (card, detail view, Library): a web page goes to
+ * the browser, everything else through `openManagedPath`.
+ */
+export async function openDeliverable(path: string): Promise<void> {
+  await (isWebPage(path) ? openPageInBrowser(path) : openManagedPath(path));
+}
+
+/**
+ * "Open in external app" of the explorer and the editor: Rust opens any file of
+ * a project folder it knows, and only shows one the system would run.
+ */
+export async function openProjectFile(path: string): Promise<void> {
+  await invoke("open_project_file", { path });
+}
+
+/**
+ * Open a web page in the browser. With its chat page named, the copy is the
+ * runtime's single-file export, so linked styles and images come along.
+ */
+export async function openPageInBrowser(
+  path: string,
+  page?: { connectionId: string; sessionId: string; relativePath: string }
+): Promise<void> {
+  await invoke("open_page_in_browser", { path, ...(page ? { page } : {}) });
 }
 
 /**

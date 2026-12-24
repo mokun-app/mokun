@@ -81,6 +81,8 @@ fn main() {
             "remove_recent_workspace",
             "reveal_workspace",
             "open_managed_path",
+            "open_page_in_browser",
+            "open_project_file",
             "save_managed_file_copy",
             "save_artifact_export",
             "save_diagnostics_export",

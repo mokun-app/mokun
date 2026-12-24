@@ -47,7 +47,12 @@ import { composerPrompts } from "../features/interactions/ComposerPromptCards.js
 import { TerminalPanel } from "../features/inspector/TerminalPanel.js";
 import { readDesignPreviews } from "../domain/design-catalog.js";
 import { saveArtifactExport } from "../infrastructure/tauri/design-bridge.js";
-import { openManagedPath, saveManagedFileCopy } from "../infrastructure/tauri/desktop-bridge.js";
+import {
+  openDeliverable,
+  openManagedPath,
+  openPageInBrowser,
+  saveManagedFileCopy
+} from "../infrastructure/tauri/desktop-bridge.js";
 import type { OpenInDesignPort } from "../features/chat/OpenInDesignPanel.js";
 import type { RunTriggerPort } from "../features/chat/RunTriggerRow.js";
 import type { CreatedFilesPort } from "../features/chat/TurnCreatedFileCards.js";
@@ -139,7 +144,16 @@ function createdFilesPort(input: ChatPaneInput): CreatedFilesPort | undefined {
     roots: input.inspectorCommands.chatFileRoots,
     revealLabel: input.revealLabel,
     openInCanvas: input.openCanvas,
-    openWithSystem: (diskPath) => openManagedPath(diskPath),
+    openWithSystem: (diskPath) => openDeliverable(diskPath),
+    openInBrowser: (diskPath, ref) => {
+      const connectionId = input.view.stream.connectionId;
+      return openPageInBrowser(
+        diskPath,
+        ref !== undefined && sessionId && connectionId
+          ? { connectionId, sessionId, relativePath: ref }
+          : undefined
+      );
+    },
     reveal: (diskPath) => openManagedPath(diskPath, true),
     download: (diskPath, displayName) => saveManagedFileCopy(diskPath, displayName),
     ...(sessionId ? { openInDesign: { port: input.openInDesign, sessionId } } : {}),

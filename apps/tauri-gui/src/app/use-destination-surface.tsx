@@ -30,7 +30,11 @@ import { useAgentsWorkspace } from "../features/agents/use-agents-workspace.js";
 import { AppResourcePage, type AppResourcePageId } from "./AppResourcePage.js";
 import { LibraryPage } from "../features/library/LibraryPage.js";
 import { ArchivePage } from "../features/sessions/ArchivePage.js";
-import { openManagedPath, pickDirectory } from "../infrastructure/tauri/desktop-bridge.js";
+import {
+  openDeliverable,
+  openManagedPath,
+  pickDirectory
+} from "../infrastructure/tauri/desktop-bridge.js";
 import { agentsBadgeCount } from "../domain/agent-inbox.js";
 import { uiText } from "../i18n/ui-text.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
@@ -114,7 +118,8 @@ async function pickTriggerFolder(): Promise<string | null> {
 }
 
 function openPath(absolutePath: string, reveal = false): void {
-  void openManagedPath(absolutePath, reveal).catch(() => {});
+  const opened = reveal ? openManagedPath(absolutePath, true) : openDeliverable(absolutePath);
+  void opened.catch(() => {});
 }
 
 export function useDestinationSurface(input: DestinationSurfaceInput): DestinationSurface {
