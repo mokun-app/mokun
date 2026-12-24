@@ -4,8 +4,8 @@
  * layer files, the rules by decision with their source, ignored allow rules,
  * the default mode and load errors. Rules of the layers the runtime reports
  * as editable (user file, project-local file) are added and removed here
- * (`addPermissionRule` / `removePermissionRule`), and a `kept` rule gone from the
- * project's file can be removed too; every other row is locked.
+ * (`addPermissionRule` / `removePermissionRule`), and a `kept` rule gone from its
+ * file can be removed too; every other row is locked.
  */
 
 import { EmptyState } from "../../ui/primitives/EmptyState.js";

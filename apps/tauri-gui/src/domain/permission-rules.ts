@@ -45,7 +45,7 @@ export interface PermissionRuleView {
   raw: string;
   decision: PermissionRuleDecision;
   source: PermissionRuleSource;
-  /** A deny / ask rule gone from the project's file that stays in force until removed here. */
+  /** A deny / ask rule gone from its file that stays in force until removed here. */
   kept?: true;
 }
 

@@ -160,7 +160,7 @@ describe("PermissionRulesSettings", () => {
 });
 
 describe("a kept permission rule", () => {
-  it("says the file no longer has it and removes it from its layer; a filed row stays locked", async () => {
+  it("says its file no longer has it and removes it from its layer; a filed row stays locked", async () => {
     const view: PermissionRulesView = {
       ...EMPTY_PERMISSION_RULES,
       rules: [
@@ -178,8 +178,8 @@ describe("a kept permission rule", () => {
     const rows = within(await screen.findByRole("list", { name: "Deny rules" })).getAllByRole(
       "listitem"
     );
-    expect(rows[0]!.textContent).toContain("No longer in the project's file, still applies on");
-    expect(rows[1]!.textContent).not.toContain("No longer in the project's file");
+    expect(rows[0]!.textContent).toContain("No longer in its file, still applies on");
+    expect(rows[1]!.textContent).not.toContain("No longer in its file");
     expect(within(rows[1]!).queryByRole("button")).toBeNull();
     fireEvent.click(within(rows[0]!).getByRole("button"));
     await waitFor(() =>
