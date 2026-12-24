@@ -39,6 +39,8 @@ describe("runtime layering", () => {
     expect(folderOf("agent/airlock.ts")).toBe("agent");
     expect(folderOf("agent/orchestrator/a.ts")).toBe("agent");
     expect(layerOf("agent/airlock")).toBe(layerOf("tools"));
+    expect(folderOf("embeddings/calibration/rows.ts")).toBe("embeddings/calibration");
+    expect(layerOf("embeddings/calibration")).toBe(layerOf("agent"));
     expect(folderOf("index.ts")).toBe(ENTRY_FOLDER);
   });
 

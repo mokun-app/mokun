@@ -74,7 +74,17 @@ export const RUNTIME_LAYERS = [
       "agent/workplan"
     ]
   },
-  { name: "agent", folders: ["agent", "replay", "design-preview-agent", "import", "backup"] },
+  {
+    name: "agent",
+    folders: [
+      "agent",
+      "replay",
+      "design-preview-agent",
+      "import",
+      "backup",
+      "embeddings/calibration"
+    ]
+  },
   { name: "transport", folders: ["ipc", "mokun-mcp-server", "e2e"] },
   { name: "entry", folders: [ENTRY_FOLDER] }
 ];
