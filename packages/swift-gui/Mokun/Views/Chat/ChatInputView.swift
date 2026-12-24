@@ -417,7 +417,13 @@ struct ChatInputView: View {
         guard let dropped = composer.show(apiService.displayedSessionId) else { return }
         detachRegisteredAttachments(dropped)
         viewModel.adoptComposerMcpPins(from: previous, to: composer.sessionId)
-        if voice.isRecording, composer.dictatesElsewhere { stopDictationUnasked() }
+        if composer.dictatesElsewhere {
+            if voice.isRecording {
+                stopDictationUnasked()
+            } else {
+                composer.abandonStart { voice.cancelPendingDictationStart() }
+            }
+        }
     }
 
     func applyChatInputStateObservers<V: View>(_ view: V) -> some View {
@@ -437,7 +443,8 @@ struct ChatInputView: View {
             .onDisappear {
                 composer.viewDisappeared(
                     isRecording: { [voice] in voice.isRecording }, stop: { [voice] in voice.stopDictation() },
-                    clearError: { [voice] in voice.dictationError = nil }
+                    clearError: { [voice] in voice.dictationError = nil },
+                    cancelPendingStart: { voice.cancelPendingDictationStart() }
                 )
             }
             // Settings / Providers may have changed the catalog or thinking mode.

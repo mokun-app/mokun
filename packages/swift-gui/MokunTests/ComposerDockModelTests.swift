@@ -73,6 +73,14 @@ final class ComposerDockNoticeTests: XCTestCase {
         XCTAssertEqual(rows.map(\.source), [.dictation, .talk])
         XCTAssertTrue(rows.allSatisfy(\.isDismissible))
     }
+
+    func testAMessageThatMayHaveArrivedIsOneDismissibleRow() {
+        let rows = ComposerDockNotice.rows(
+            isConnected: true, providerHealth: .healthy, general: nil, git: nil, dictation: nil, mayHaveArrived: true
+        )
+        XCTAssertEqual(rows.map(\.source), [.mayHaveArrived])
+        XCTAssertTrue(rows[0].isDismissible)
+    }
 }
 
 final class PermissionAlwaysOptionTests: XCTestCase {

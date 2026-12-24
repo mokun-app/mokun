@@ -239,25 +239,23 @@ final class SessionListViewModel {
         }
     }
 
-    /// A refused first message goes back to its chat's composer. With no answer the runtime may have taken it,
-    /// so nothing comes back that could be sent a second time.
+    /// A first message that was not acknowledged goes back to its chat's composer. A refusal is said by a
+    /// toast; with no answer the composer says that the message may have arrived.
     static func settleFirstSend(
         _ outcome: Result<MokunAPIService.SendMessageResult, Error>, chat: String, text: String,
         uploaded: [StoreAttachment], appState: MokunAppState, inbox: ComposerUnsentInbox = .shared
     ) {
         var missing: [String] = []
+        var unanswered = false
         switch outcome {
         case .success(let sent):
             guard !sent.success else { return }
             missing = sent.missing
         case .failure(let error):
-            if ChatSendFailure.classify(error) == .outcomeUnknown {
-                appState.showToast(String(localized: "No answer from the runtime. The message may still arrive; check the chat before sending it again."), isError: true)
-                return
-            }
+            unanswered = ChatSendFailure.classify(error) == .outcomeUnknown
         }
-        appState.showToast(String(localized: "Could not send the message"), isError: true)
-        inbox.leave(for: chat, text: text, uploaded: uploaded, missingIds: missing)
+        if !unanswered { appState.showToast(String(localized: "Could not send the message"), isError: true) }
+        inbox.leave(for: chat, text: text, uploaded: uploaded, missingIds: missing, mayHaveArrived: unanswered)
     }
 
     /// Keyboard focus goes to the new chat's composer; asked again one turn later, because a closing

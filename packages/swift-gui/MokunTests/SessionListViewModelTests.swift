@@ -52,7 +52,7 @@ final class SessionListViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.sessions.map(\.id), ["a"])
     }
 
-    func testAFirstMessageWithoutAnAnswerDoesNotComeBack() {
+    func testAFirstMessageComesBackMarkedOnlyWhenItGotNoAnswer() {
         let appState = MokunAppState()
         let inbox = ComposerUnsentInbox()
         let file = StoreAttachment(id: "att-1", label: "notes.pdf", originalPath: nil, kind: "document")
@@ -60,7 +60,12 @@ final class SessionListViewModelTests: XCTestCase {
             .failure(URLError(.timedOut)), chat: "new", text: "summarise this", uploaded: [file],
             appState: appState, inbox: inbox
         )
-        XCTAssertNil(inbox.take(for: "new"))
+        XCTAssertEqual(inbox.take(for: "new")?.mayHaveArrived, true)
+        SessionListViewModel.settleFirstSend(
+            .success(.init(success: true, queued: false)), chat: "new", text: "summarise this", uploaded: [file],
+            appState: appState, inbox: inbox
+        )
+        XCTAssertNil(inbox.take(for: "new"), "a delivered message stays gone")
         SessionListViewModel.settleFirstSend(
             .success(.init(success: false, queued: false, missing: ["att-1"])), chat: "new", text: "summarise this",
             uploaded: [file], appState: appState, inbox: inbox
@@ -68,5 +73,6 @@ final class SessionListViewModelTests: XCTestCase {
         let back = inbox.take(for: "new")
         XCTAssertEqual(back?.text, "summarise this")
         XCTAssertEqual(back?.attachments.count, 0)
+        XCTAssertEqual(back?.mayHaveArrived, false)
     }
 }

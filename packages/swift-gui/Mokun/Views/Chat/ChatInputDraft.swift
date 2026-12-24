@@ -10,6 +10,8 @@ final class ComposerUnsentInbox {
     struct Message {
         var text: String
         var attachments: [PendingAttachment]
+        /// The send got no answer: the runtime may hold the message already.
+        var mayHaveArrived = false
     }
 
     /// Bumps whenever a message waits; a composer already on that chat takes it on change.
@@ -17,7 +19,10 @@ final class ComposerUnsentInbox {
     @ObservationIgnored private var waiting: [String: Message] = [:]
 
     /// `uploaded` are the files the chat already took; those the runtime reports as gone are left out.
-    func leave(for chat: String, text: String, uploaded: [StoreAttachment], missingIds: [String] = []) {
+    func leave(
+        for chat: String, text: String, uploaded: [StoreAttachment], missingIds: [String] = [],
+        mayHaveArrived: Bool = false
+    ) {
         let chips = uploaded.map { summary in
             var chip = PendingAttachment(
                 sourcePath: summary.originalPath ?? "", thumbnail: nil, label: summary.label, kind: .document
@@ -27,7 +32,8 @@ final class ComposerUnsentInbox {
         }
         waiting[chat] = Message(
             text: text,
-            attachments: ChatInputDraftBuilder.restorableAttachments(chips, missingIds: missingIds)
+            attachments: ChatInputDraftBuilder.restorableAttachments(chips, missingIds: missingIds),
+            mayHaveArrived: mayHaveArrived
         )
         revision += 1
     }
@@ -60,6 +66,14 @@ final class ComposerDraftState {
         var dictated = ""
     }
 
+    /// A returned message the runtime may hold already, as it came back into the field.
+    private struct Unconfirmed {
+        let field: String
+        let typedBefore: String
+        let attachmentIds: Set<String>
+        var noticeDismissed = false
+    }
+
     /// The composer whose dictation is running; the others ignore the transcript.
     static weak var dictationOwner: ComposerDraftState?
 
@@ -68,15 +82,18 @@ final class ComposerDraftState {
     var pendingAttachments: [PendingAttachment] = []
     private(set) var editingMessageId: String?
     private(set) var sessionId: String?
+    private var unconfirmed: [String: Unconfirmed] = [:]
     /// Editing a sent message borrows the field; the draft from before waits here.
     @ObservationIgnored private var draftBeforeEdit = ""
     @ObservationIgnored private var returned: [String: Returned] = [:]
     @ObservationIgnored private var dictation: Dictation?
-    /// The field as the running dictation last left it, and the words of it that are in there.
+    /// The field as the running dictation last left it, and the latest words it wrote there.
     @ObservationIgnored private var dictationShown: String?
     @ObservationIgnored private var dictationHeard = ""
-    /// The person changed the field during the dictation: it is theirs from then on.
-    @ObservationIgnored private var dictationEdited = false
+    /// Once the person changed the field: their text, which stays untouched, and the words already in it.
+    /// Only what is said beyond those follows their text.
+    @ObservationIgnored private var dictationKept: String?
+    @ObservationIgnored private var dictationSkipped = ""
     @ObservationIgnored private var dictationTurn = 0
     /// Composer views on screen that hold this state.
     @ObservationIgnored private var views = 0
@@ -101,10 +118,10 @@ final class ComposerDraftState {
         // A chat that first gets its id keeps the field as it is, edit and dictation included.
         if let previous {
             // Unfinished words go to the dictation's chat when it ends, not into this draft.
-            if let dictation, dictation.chat == previous, !dictationEdited {
-                model.inputText = dictation.base
-                dictationShown = dictation.base
-                dictationHeard = ""
+            if let dictation, dictation.chat == previous {
+                model.inputText = dictationKept ?? dictation.base
+                dictationShown = model.inputText
+                dictationHeard = dictationSkipped
             }
             endEdit()
         }
@@ -121,9 +138,50 @@ final class ComposerDraftState {
     /// Takes over the unsent first message of the chat this composer holds, if one waits.
     func takeUnsent() {
         guard let sessionId, let message = unsent.take(for: sessionId) else { return }
+        let typedBefore = model.inputText
         giveBack(
             to: sessionId, text: message.text, attachments: message.attachments, editingMessageId: nil, error: nil
         )
+        guard message.mayHaveArrived else { return }
+        unconfirmed[sessionId] = Unconfirmed(
+            field: model.inputText, typedBefore: typedBefore,
+            attachmentIds: Set(message.attachments.compactMap(\.ipcId))
+        )
+    }
+
+    // MARK: - A message that may have arrived
+
+    private var heldUnconfirmed: Unconfirmed? { sessionId.flatMap { unconfirmed[$0] } }
+
+    var awaitsConfirmation: Bool { heldUnconfirmed != nil }
+
+    /// Said while the field holds the returned message unchanged.
+    var showsMayHaveArrived: Bool {
+        guard let entry = heldUnconfirmed, !entry.noticeDismissed, editingMessageId == nil else { return false }
+        return model.inputText == entry.field && Set(pendingAttachments.compactMap(\.ipcId)) == entry.attachmentIds
+    }
+
+    func dismissMayHaveArrived() {
+        guard let sessionId else { return }
+        unconfirmed[sessionId]?.noticeDismissed = true
+    }
+
+    /// The person sends: what they do with the returned message is decided.
+    func forgetUnconfirmed() {
+        guard let sessionId else { return }
+        unconfirmed[sessionId] = nil
+    }
+
+    /// The chat shows the message: the returned draft leaves the composer. Its files went with the message,
+    /// so their chips are dropped without detaching; a text changed since stays.
+    func confirmArrival() {
+        guard let sessionId, let entry = unconfirmed.removeValue(forKey: sessionId) else { return }
+        pendingAttachments.removeAll { $0.ipcId.map(entry.attachmentIds.contains) ?? false }
+        if editingMessageId != nil {
+            if draftBeforeEdit == entry.field { draftBeforeEdit = entry.typedBefore }
+        } else if model.inputText == entry.field {
+            model.inputText = entry.typedBefore
+        }
     }
 
     // MARK: - Editing a sent message
@@ -197,8 +255,9 @@ final class ComposerDraftState {
     func showDictation(_ transcript: String) {
         guard Self.dictationOwner === self, let dictation, !dictatesElsewhere else { return }
         noteDictationEdit()
-        guard !dictationEdited else { return }
-        model.inputText = Self.dictationJoined(dictation.base, transcript)
+        model.inputText = Self.dictationJoined(
+            dictationKept ?? dictation.base, Self.unshownWords(of: transcript, after: dictationSkipped)
+        )
         dictationShown = model.inputText
         dictationHeard = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
     }
@@ -206,7 +265,10 @@ final class ComposerDraftState {
     /// Looks for the person's own changes while the dictation's chat holds the field.
     private func noteDictationEdit() {
         guard let dictation, dictation.chat == nil || dictation.chat == sessionId else { return }
-        if model.inputText != (dictationShown ?? dictation.base) { dictationEdited = true }
+        guard model.inputText != (dictationShown ?? dictation.base) else { return }
+        dictationKept = model.inputText
+        dictationShown = model.inputText
+        dictationSkipped = dictationHeard
     }
 
     /// Recording is over, with or without words.
@@ -214,21 +276,21 @@ final class ComposerDraftState {
         dictation = nil
         dictationShown = nil
         dictationHeard = ""
-        dictationEdited = false
+        dictationKept = nil
+        dictationSkipped = ""
     }
 
     func finishDictation(_ transcript: String, of finished: Dictation) {
         noteDictationEdit()
-        // An edited field already holds the words it showed: only later ones are added to it.
-        let unshown = dictationEdited ? Self.unshownWords(of: transcript, after: dictationHeard) : nil
+        let kept = dictationKept
+        let tail = Self.unshownWords(of: transcript, after: dictationSkipped)
         endDictation()
         guard !holds(finished.chat), let key = finished.chat else {
-            model.inputText = unshown.map { Self.dictationJoined(model.inputText, $0) }
-                ?? Self.dictationJoined(finished.base, transcript)
+            model.inputText = Self.dictationJoined(kept ?? finished.base, tail)
             return
         }
         var waiting = returned[key] ?? Returned()
-        waiting.dictated = Self.dictationJoined(waiting.dictated, unshown ?? transcript)
+        waiting.dictated = Self.dictationJoined(waiting.dictated, tail)
         returned[key] = waiting
     }
 
@@ -236,12 +298,13 @@ final class ComposerDraftState {
         views += 1
     }
 
-    /// A dictation never runs on without a field on screen: a running one is stopped, one still waiting
-    /// to start (permission prompt, speech model) is stopped as soon as it records.
+    /// A dictation never runs on without a field on screen: a running one is stopped, a pending start
+    /// (permission prompt, speech model) is cancelled, and one that records all the same is stopped.
     func viewDisappeared(
         isRecording: @escaping @MainActor @Sendable () -> Bool,
         stop: @escaping @MainActor @Sendable () -> Void,
-        clearError: @escaping @MainActor @Sendable () -> Void
+        clearError: @escaping @MainActor @Sendable () -> Void,
+        cancelPendingStart: @MainActor () -> Void
     ) {
         views -= 1
         guard Self.dictationOwner === self else { return }
@@ -251,6 +314,14 @@ final class ComposerDraftState {
             guard self.views <= 0, isRecording() else { return }
             self.stopUnasked(isRecording: isRecording, stop: stop, clearError: clearError)
         }
+        if views <= 0 { abandonStart(cancelPendingStart) }
+    }
+
+    /// The field a still pending start was asked from is gone: the microphone is not opened for it.
+    func abandonStart(_ cancel: @MainActor () -> Void) {
+        guard Self.dictationOwner === self, dictation != nil else { return }
+        cancel()
+        endDictation()
     }
 
     /// A stop the person did not ask for: hearing nothing until then is not worth a message.

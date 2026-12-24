@@ -40,7 +40,8 @@ extension ChatInputView {
             general: viewModel.attachError,
             git: gitStrip.actionError,
             dictation: voice.dictationError,
-            talk: talk?.isActive == true ? nil : talk?.failure
+            talk: talk?.isActive == true ? nil : talk?.failure,
+            mayHaveArrived: composer.showsMayHaveArrived
         )
     }
 
@@ -48,6 +49,7 @@ extension ChatInputView {
         switch notice.source {
         case .offline, .provider: break
         case .general: viewModel.attachError = nil
+        case .mayHaveArrived: composer.dismissMayHaveArrived()
         case .git: gitStrip.actionError = nil
         case .dictation: voice.dictationError = nil
         case .talk: talk?.dismissFailure()

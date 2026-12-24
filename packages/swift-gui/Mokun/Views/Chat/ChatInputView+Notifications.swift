@@ -20,6 +20,18 @@ extension ChatInputView {
             }
             .onChange(of: referenceInbox.revision) { _, _ in adoptComposerReferences() }
             .onChange(of: ComposerUnsentInbox.shared.revision) { _, _ in composer.takeUnsent() }
+            .onChange(of: unconfirmedMessageArrived, initial: true) { _, arrived in
+                if arrived { composer.confirmArrival() }
+            }
+    }
+
+    /// The chat that got no answer for its first message shows a message of the person's after all.
+    /// The transcript is read only while such a message waits.
+    var unconfirmedMessageArrived: Bool {
+        guard composer.awaitsConfirmation, let state = apiService.currentState, state.sessionId == composer.sessionId else {
+            return false
+        }
+        return state.messages.contains { $0.role == .user && $0.audience != .control }
     }
 
     /// The folder a running code runtime serves (nil while it (re)starts).

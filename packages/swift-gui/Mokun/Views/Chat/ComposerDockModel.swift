@@ -48,6 +48,7 @@ struct ComposerDockNotice: Identifiable, Equatable {
         case offline
         case provider
         case general
+        case mayHaveArrived
         case git
         case dictation
         case talk
@@ -65,6 +66,7 @@ struct ComposerDockNotice: Identifiable, Equatable {
         case .offline: return "wifi.slash"
         case .provider: return "wifi.exclamationmark"
         case .general: return "exclamationmark.circle.fill"
+        case .mayHaveArrived: return "questionmark.circle.fill"
         case .git: return "arrow.triangle.branch"
         case .dictation: return "mic.slash.fill"
         case .talk: return "waveform.slash"
@@ -72,7 +74,7 @@ struct ComposerDockNotice: Identifiable, Equatable {
     }
 
     /// Offline first (it explains the disabled send), then an unreachable provider, then in the order the errors arise.
-    static func rows(isConnected: Bool, providerHealth: ProviderHealth?, general: String?, git: String?, dictation: String?, talk: String? = nil) -> [ComposerDockNotice] {
+    static func rows(isConnected: Bool, providerHealth: ProviderHealth?, general: String?, git: String?, dictation: String?, talk: String? = nil, mayHaveArrived: Bool = false) -> [ComposerDockNotice] {
         var rows: [ComposerDockNotice] = []
         if !isConnected {
             rows.append(ComposerDockNotice(
@@ -86,7 +88,10 @@ struct ComposerDockNotice: Identifiable, Equatable {
                 message: String(localized: "The provider is not reachable. Check its settings, then continue.")
             ))
         }
-        for (source, message) in [(Source.general, general), (.git, git), (.dictation, dictation), (.talk, talk)] {
+        let unconfirmed = mayHaveArrived
+            ? String(localized: "This message may already have arrived. Check the chat before sending it again.")
+            : nil
+        for (source, message) in [(Source.general, general), (.mayHaveArrived, unconfirmed), (.git, git), (.dictation, dictation), (.talk, talk)] {
             if let message, !message.isEmpty { rows.append(ComposerDockNotice(source: source, message: message)) }
         }
         return rows

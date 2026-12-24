@@ -267,7 +267,7 @@ final class ComposerDraftStateTests: XCTestCase {
         state.showDictation("buy oat")
         state.model.inputText = "Note: buy oat today"
         state.showDictation("buy oat milk")
-        XCTAssertEqual(state.model.inputText, "Note: buy oat today", "an edited field is the person's")
+        XCTAssertEqual(state.model.inputText, "Note: buy oat today milk", "later words follow the person's text")
         _ = state.show("b")
         state.finishDictation("buy oat milk", of: dictation)
         _ = state.show("a")
@@ -312,6 +312,7 @@ final class ComposerDraftStateTests: XCTestCase {
         var isRecording = false
         var stops = 0
         var clears = 0
+        var cancels = 0
     }
 
     func testAStartThatArrivesAfterTheComposerLeftIsStopped() async {
@@ -321,7 +322,8 @@ final class ComposerDraftStateTests: XCTestCase {
         _ = state.beginDictation()
         state.viewDisappeared(
             isRecording: { microphone.isRecording }, stop: { microphone.stops += 1 },
-            clearError: { microphone.clears += 1 }
+            clearError: { microphone.clears += 1 },
+            cancelPendingStart: { microphone.cancels += 1 }
         )
         XCTAssertEqual(microphone.stops, 0)
         microphone.isRecording = true
@@ -333,16 +335,85 @@ final class ComposerDraftStateTests: XCTestCase {
         XCTAssertEqual(microphone.clears, 1, "the empty transcript of a stop nobody asked for says nothing")
     }
 
-    func testAStartThatArrivesAfterTheComposerCameBackRuns() async {
+    func testAPendingStartIsCancelledWhenTheComposerGoesOrItsChatChanges() {
         let microphone = Microphone()
         let state = state(on: "a", text: "")
         state.viewAppeared()
         _ = state.beginDictation()
         state.viewDisappeared(
             isRecording: { microphone.isRecording }, stop: { microphone.stops += 1 },
-            clearError: { microphone.clears += 1 }
+            clearError: { microphone.clears += 1 },
+            cancelPendingStart: { microphone.cancels += 1 }
         )
+        XCTAssertEqual(microphone.cancels, 1)
+
         state.viewAppeared()
+        _ = state.beginDictation()
+        _ = state.show("b")
+        XCTAssertTrue(state.dictatesElsewhere)
+        state.abandonStart { microphone.cancels += 1 }
+        XCTAssertEqual(microphone.cancels, 2)
+        XCTAssertFalse(state.dictatesElsewhere)
+    }
+
+    func testWordsSaidAfterAnEditFollowItLive() {
+        let state = state(on: "a", text: "")
+        let dictation = state.beginDictation()
+        state.showDictation("order the tea")
+        state.model.inputText = "Order the green tea."
+        state.showDictation("order the tea for")
+        XCTAssertEqual(state.model.inputText, "Order the green tea. for")
+        state.showDictation("order the tea for Mira")
+        XCTAssertEqual(state.model.inputText, "Order the green tea. for Mira")
+        state.finishDictation("Order the tea for Mira today.", of: dictation)
+        XCTAssertEqual(state.model.inputText, "Order the green tea. for Mira today.")
+    }
+
+    private func unanswered(_ text: String) -> (ComposerDraftState, ComposerUnsentInbox) {
+        let inbox = ComposerUnsentInbox()
+        let state = ComposerDraftState(unsent: inbox)
+        _ = state.show("new")
+        let notes = StoreAttachment(id: "att-1", label: "notes.pdf", originalPath: nil, kind: "document")
+        inbox.leave(for: "new", text: text, uploaded: [notes], mayHaveArrived: true)
+        state.takeUnsent()
+        return (state, inbox)
+    }
+
+    func testAMessageThatMayHaveArrivedSaysSoUntilItIsEdited() {
+        let (state, _) = unanswered("summarise this")
+        XCTAssertTrue(state.showsMayHaveArrived)
+        state.model.inputText = "summarise this please"
+        XCTAssertFalse(state.showsMayHaveArrived)
+        state.forgetUnconfirmed()
+        state.model.inputText = "summarise this"
+        XCTAssertFalse(state.showsMayHaveArrived, "sent: nothing waits for an answer any more")
+    }
+
+    func testTheReturnedDraftLeavesWhenTheChatShowsTheMessage() {
+        let (state, _) = unanswered("summarise this")
+        state.confirmArrival()
+        XCTAssertEqual(state.model.inputText, "")
+        XCTAssertTrue(state.pendingAttachments.isEmpty)
+        XCTAssertFalse(state.awaitsConfirmation)
+
+        let (edited, _) = unanswered("summarise this")
+        edited.model.inputText = "a new question"
+        edited.confirmArrival()
+        XCTAssertEqual(edited.model.inputText, "a new question")
+        XCTAssertTrue(edited.pendingAttachments.isEmpty)
+    }
+
+    func testAStartThatArrivesAfterTheComposerCameBackRuns() async {
+        let microphone = Microphone()
+        let state = state(on: "a", text: "")
+        state.viewAppeared()
+        _ = state.beginDictation()
+        state.viewAppeared()
+        state.viewDisappeared(
+            isRecording: { microphone.isRecording }, stop: { microphone.stops += 1 },
+            clearError: { microphone.clears += 1 },
+            cancelPendingStart: { microphone.cancels += 1 }
+        )
         microphone.isRecording = true
         for _ in 0..<5 { await Task.yield() }
         XCTAssertEqual(microphone.stops, 0)

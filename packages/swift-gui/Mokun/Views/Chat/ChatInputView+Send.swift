@@ -113,6 +113,7 @@ extension ChatInputView {
             startAgent(call)
             return
         }
+        if !isDirect { composer.forgetUnconfirmed() }
         // Snapshot state before clearing so we can restore on failure.
         let savedText = viewModel.inputText
         let savedAttachments = pendingAttachments

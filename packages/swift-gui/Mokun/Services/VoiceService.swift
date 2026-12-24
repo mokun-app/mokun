@@ -73,7 +73,9 @@ final class VoiceService: NSObject {
         }
     }
 
-    private func cancelPendingDictationStart() {
+    /// Drops a start that still waits for its permission or speech model; nothing when none does.
+    func cancelPendingDictationStart() {
+        guard dictationStartTask != nil, !isRecording else { return }
         dictationSession += 1
         dictationStartTask?.cancel()
         dictationStartTask = nil
