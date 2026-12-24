@@ -8,6 +8,17 @@ class OutboxQueueTest {
         OutboxItem(id, session, surface, text, createdAt = 1)
 
     @Test
+    fun aStrandedMessageIsNoLongerSentAndOtherChatsAreUntouched() {
+        var queue = OutboxQueue()
+        queue = queue.enqueue(item("a", session = "s1")).first.enqueue(item("b", session = "s2")).first
+        val stranded = queue.strand(setOf("s1"))
+        assertEquals(listOf("a"), stranded.stranded().map { it.id })
+        assertEquals(listOf("b"), stranded.pending(OutboxQueue.CHAT).map { it.id })
+        assertEquals(listOf("b"), stranded.withdraw("a").items.map { it.id })
+        assertEquals(queue, stranded.unstrand(setOf("s1")))
+    }
+
+    @Test
     fun keepsOrderAndRefusesBlankAndRepeats() {
         var queue = OutboxQueue()
         for (id in listOf("a", "b", "c")) queue = queue.enqueue(item(id)).first

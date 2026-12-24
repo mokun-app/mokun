@@ -83,7 +83,10 @@ public class CompanionActions(
         }
         var reply = call("sendMessage", params, sessionId)
         if (reply is ActionReply.NoAnswer && reply.cause in RETRYABLE) reply = call("sendMessage", params, sessionId)
-        return SendResult.of(reply)
+        val outcome = SendResult.of(reply)
+        // A send opens a saved chat by itself, so "not open" here means the computer has none under this id.
+        val gone = outcome is SendResult.Rejected && reply is ActionReply.Answered && isNotOpen(reply)
+        return if (gone) (outcome as SendResult.Rejected).copy(code = SendResult.CHAT_GONE_CODE) else outcome
     }
 
     private suspend fun post(method: String, params: JsonObject, sessionId: String?): ActionReply {

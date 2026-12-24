@@ -2,6 +2,7 @@
 <resources>
     <string name="outbox_waiting">Esperando a tu %1$s</string>
     <string name="outbox_refused">Tu %1$s no aceptó este mensaje.</string>
+    <string name="outbox_chat_gone">Su chat ya no está disponible en tu %1$s.</string>
     <string name="outbox_edit">Editar</string>
     <string name="outbox_cancel">Cancelar</string>
     <string name="outbox_edit_cd">Editar mensaje en espera</string>

@@ -106,6 +106,16 @@ class ActionsTest {
     }
 
     @Test
+    fun `a send to a chat the computer does not have is reported as such`() {
+        FakeGateway().start().use { gateway ->
+            gateway.onAction("sendMessage") { GatewayReply.Error(404, 404, "Session chat-2 is not open in this runtime") }
+            val sent = blocking { actions(gateway, pinned(gateway)) { "chat-1" }.sendMessage("hi", sessionId = "chat-2") }
+            assertIs<SendResult.Rejected>(sent)
+            assertEquals(SendResult.CHAT_GONE_CODE, sent.code)
+        }
+    }
+
+    @Test
     fun `stop is answered while uploads hang on the main lane`() {
         FakeGateway().start().use { gateway ->
             gateway.onAction("uploadAttachment") { GatewayReply.Hang(20_000) }

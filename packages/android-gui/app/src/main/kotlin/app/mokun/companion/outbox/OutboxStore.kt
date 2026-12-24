@@ -52,6 +52,8 @@ class OutboxStore(
     private val writing = Mutex()
     private val loaded = CompletableDeferred<Unit>()
     private val flushing = HashMap<String, Mutex>()
+    private var goneChats: Set<String> = emptySet()
+    private var listedChats: Set<String> = emptySet()
 
     val queue: StateFlow<OutboxQueue> = _queue.asStateFlow()
 
@@ -59,7 +61,36 @@ class OutboxStore(
     val refusals: StateFlow<Map<String, Refusal>> = _refusals.asStateFlow()
 
     /** The waiting messages of one chat, oldest first. */
-    fun itemsOf(sessionId: String): Flow<List<OutboxItem>> = _queue.map { it.inSession(sessionId) }.distinctUntilChanged()
+    fun itemsOf(sessionId: String): Flow<List<OutboxItem>> =
+        _queue.map { queue -> queue.inSession(sessionId).filterNot { it.chatGone } }.distinctUntilChanged()
+
+    /** The messages of every chat that no longer exists: no chat is left to show them in. */
+    val stranded: Flow<List<OutboxItem>> = _queue.map { it.stranded() }.distinctUntilChanged()
+
+    /**
+     * What the computer's list says. The messages of the chats [gone] from it stay and are not sent; those of a
+     * chat a new answer has [listed] wait to be sent again. The same answer told twice takes nothing back: a
+     * send may have found since that a listed chat no longer exists.
+     */
+    fun chatsGone(gone: Set<String>, listed: Set<String> = emptySet()) {
+        val marked = synchronized(lock) {
+            val news = listed != listedChats
+            goneChats = gone
+            listedChats = listed
+            val restored = news && changeLocked(_queue.value.unstrand(listed))
+            strandLocked(gone) || restored
+        }
+        if (marked) persist()
+    }
+
+    private fun strandLocked(sessionIds: Set<String>): Boolean = changeLocked(_queue.value.strand(sessionIds))
+
+    private fun changeLocked(next: OutboxQueue): Boolean {
+        if (next == _queue.value) return false
+        _refusals.value -= next.items.filter { it.chatGone }.map { it.id }.toSet()
+        _queue.value = next
+        return true
+    }
 
     /** Reads the file written before (call it once, at start); a damaged one reads as empty. Waiting messages typed meanwhile stay. */
     suspend fun load() {
@@ -68,13 +99,16 @@ class OutboxStore(
             runCatching { Wire.json.decodeFromString(OutboxQueue.serializer(), bytes.decodeToString()) }.getOrNull()
                 ?: OutboxQueue().also { files.remove(OfflinePaths.OUTBOX) }
         }
-        val typedFirst = synchronized(lock) {
+        val changed = synchronized(lock) {
             val typed = _queue.value.items
             _queue.value = typed.fold(kept) { queue, item -> queue.enqueue(item).first }
-            typed.isNotEmpty()
+            // The list may have answered before the file was read.
+            val restored = changeLocked(_queue.value.unstrand(listedChats))
+            val marked = strandLocked(goneChats)
+            typed.isNotEmpty() || restored || marked
         }
         loaded.complete(Unit)
-        if (typedFirst) persist()
+        if (changed) persist()
     }
 
     /** Keeps [text] for [sessionId] under [id]. Only on the main thread's say-so: no disk work happens here. */
@@ -82,6 +116,7 @@ class OutboxStore(
         val outcome = synchronized(lock) {
             val (next, result) = _queue.value.enqueue(OutboxItem(id, sessionId, surface, text, clock()))
             _queue.value = next
+            strandLocked(goneChats)
             result
         }
         if (outcome == Enqueued.Added) persist()
@@ -116,7 +151,7 @@ class OutboxStore(
      * Sends [surface]'s waiting messages, each chat's in order. One the computer refuses is set aside: it stays
      * with its reason, its chat's later messages wait behind it, and the other chats go on. One that gets no
      * answer ends the pass, since no other would get through either. Two triggers at once (the socket up, the
-     * app in front) never send twice. Returns how many went.
+     * app in front) never send twice. A chat the computer no longer has strands its messages. Returns how many went.
      */
     suspend fun flush(surface: String, sender: OutboxSender): Int {
         val mutex = synchronized(lock) { flushing.getOrPut(surface) { Mutex() } }
@@ -133,8 +168,12 @@ class OutboxStore(
                     }
                     is SendResult.Rejected -> {
                         if (!result.isRefusal()) return sent
-                        _refusals.value += next.id to Refusal(result.reason, result.code)
-                        held += next.sessionId
+                        if (result.code == SendResult.CHAT_GONE_CODE) {
+                            if (synchronized(lock) { strandLocked(setOf(next.sessionId)) }) persist()
+                        } else {
+                            _refusals.value += next.id to Refusal(result.reason, result.code)
+                            held += next.sessionId
+                        }
                     }
                 }
             }

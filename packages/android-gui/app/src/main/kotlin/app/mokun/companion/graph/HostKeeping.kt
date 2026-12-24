@@ -66,9 +66,12 @@ class HostKeeping(
     private val memory = NotifyMemory(copies.filesOf(hostId), copies.io)
     private val network = NetworkConditions(context)
     private var runs: RunServiceController? = null
+    private var chatList: ChatListRepository? = null
 
     fun start(connection: CompanionConnection, chats: ChatListRepository) {
+        chatList = chats
         scope.launch { outbox.load() }
+        scope.launch { chats.presence.collect { outbox.chatsGone(it.gone, it.listed) } }
         scope.launch {
             synced.value = copy.lastSync()
             connection.lastSyncedAt.collect { at -> if (at != null) synced.value = at }
@@ -99,6 +102,8 @@ class HostKeeping(
 
     /** The messages that waited, once their surface is up. */
     suspend fun flush(surface: String, actions: CompanionActions) {
+        // Before the send, not only when the collector gets to run: a send to a deleted chat can bring it back.
+        chatList?.presence?.value?.let { outbox.chatsGone(it.gone, it.listed) }
         outbox.flushOver(surface, actions)
     }
 

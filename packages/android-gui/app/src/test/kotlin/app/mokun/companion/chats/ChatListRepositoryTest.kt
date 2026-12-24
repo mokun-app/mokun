@@ -46,6 +46,54 @@ class ChatListRepositoryTest {
     }
 
     @Test
+    fun `a chat that was listed and is no longer is reported gone, until it is listed again`() = runTest {
+        val answers = mutableMapOf<String, HostReply>("listSessions" to sessionsReply("a", "b"))
+        val repo = ChatListRepository(ScriptedHost(answers))
+        repo.refresh()
+        assertTrue(repo.presence.value.gone.isEmpty())
+        answers["listSessions"] = sessionsReply("b")
+        repo.refresh()
+        assertEquals(setOf("a"), repo.presence.value.gone)
+        answers.remove("listSessions")
+        repo.refresh()
+        assertEquals(setOf("a"), repo.presence.value.gone)
+        answers["listSessions"] = sessionsReply("a", "b")
+        repo.refresh()
+        assertEquals(ChatPresence(listed = setOf("a", "b")), repo.presence.value)
+    }
+
+    /** A phone's copy holding [ids], recording which chats it is told to forget. */
+    private class HeldCopy(private val ids: List<String>) : KeptCopy by KeptCopy.None {
+        val forgotten = mutableListOf<String>()
+
+        override suspend fun sessions() = ids.map { SessionSummary(id = it) }
+
+        override suspend fun forgetChat(sessionId: String) {
+            forgotten += sessionId
+        }
+    }
+
+    @Test
+    fun `a chat of the kept list that the computer no longer lists is forgotten, also before the copy was read`() = runTest {
+        val copy = HeldCopy(listOf("a", "b"))
+        ChatListRepository(ScriptedHost(mutableMapOf("listSessions" to sessionsReply("b"))), copy).refresh()
+        assertEquals(listOf("a"), copy.forgotten)
+    }
+
+    @Test
+    fun `nothing is forgotten without an answer, or from a list with a row that names no chat`() = runTest {
+        val copy = HeldCopy(listOf("a", "b"))
+        val answers = mutableMapOf<String, HostReply>()
+        val repo = ChatListRepository(ScriptedHost(answers), copy)
+        repo.loadKept()
+        repo.refresh()
+        answers["listSessions"] = HostReply.Ok(Json.parseToJsonElement("""{"sessions":[{"id":"b"},{"title":"cut"}]}""") as JsonObject)
+        repo.refresh()
+        assertTrue(copy.forgotten.isEmpty())
+        assertTrue(repo.presence.value.gone.isEmpty())
+    }
+
+    @Test
     fun `an unanswered refresh keeps what was shown and says so`() = runTest {
         val answers = mutableMapOf<String, HostReply>("listSessions" to sessionsReply("a"))
         val repo = ChatListRepository(ScriptedHost(answers))

@@ -29,6 +29,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -153,6 +154,87 @@ class OutboxStoreTest {
         assertEquals(listOf("id-1", "id-2"), store.queue.value.items.map { it.id })
         assertEquals("No such chat", store.refusals.value["id-1"]?.reason)
         assertEquals(listOf("id-1", "id-3"), sent().map { (it.params["clientMessageId"] as JsonPrimitive).content })
+    }
+
+    @Test
+    fun `a send to a chat the computer no longer has strands its messages and leaves the other chats alone`() = blocking {
+        val store = store().also { it.load() }
+        store.enqueue("for the old chat", "chat-deleted", OutboxQueue.CHAT, "id-1")
+        store.enqueue("another for it", "chat-deleted", OutboxQueue.CHAT, "id-2")
+        store.enqueue("elsewhere", "chat-2", OutboxQueue.CHAT, "id-3")
+        up = true
+        gateway.onAction("sendMessage") { call ->
+            if (call.sessionId == "chat-deleted") GatewayReply.Error(404, 404, "Session chat-deleted is not open in this runtime")
+            else GatewayReply.Ok(buildJsonObject { put("success", true) })
+        }
+        assertEquals(1, store.flushOver(OutboxQueue.CHAT, actions))
+        assertEquals(listOf("id-1", "id-2"), store.stranded.first().map { it.id })
+        assertTrue(store.itemsOf("chat-deleted").first().isEmpty())
+        assertTrue(store.refusals.value.isEmpty())
+        assertEquals(listOf("id-1", "id-3"), sent().map { (it.params["clientMessageId"] as JsonPrimitive).content })
+        store.settle()
+        val again = store().also { it.load() }
+        assertEquals(listOf("for the old chat", "another for it"), again.stranded.first().map { it.text })
+        assertEquals(0, again.flushOver(OutboxQueue.CHAT, actions))
+        assertEquals(2, sent().size)
+    }
+
+    @Test
+    fun `a chat that left the list strands its messages before anything is sent to it`() = blocking {
+        val old = store().also { it.load() }
+        old.enqueue("for the old chat", "chat-deleted", OutboxQueue.CHAT, "id-1")
+        old.enqueue("elsewhere", "chat-2", OutboxQueue.CHAT, "id-2")
+        old.settle()
+        val store = store()
+        store.chatsGone(setOf("chat-deleted"))
+        store.load()
+        up = true
+        assertEquals(1, store.flushOver(OutboxQueue.CHAT, actions))
+        assertEquals(listOf("chat-2"), sent().map { it.sessionId })
+        assertEquals(listOf("id-1"), store.stranded.first().map { it.id })
+    }
+
+    @Test
+    fun `a message of a chat that is listed again is sent, also after a relaunch`() = blocking {
+        val old = store().also { it.load() }
+        old.enqueue("wait for it", "chat-hidden", OutboxQueue.CHAT, "id-1")
+        old.chatsGone(setOf("chat-hidden"), setOf("chat-2"))
+        old.settle()
+        val store = store()
+        store.chatsGone(emptySet(), setOf("chat-2", "chat-hidden"))
+        store.load()
+        assertTrue(store.stranded.first().isEmpty())
+        up = true
+        assertEquals(1, store.flushOver(OutboxQueue.CHAT, actions))
+        assertEquals(listOf("chat-hidden"), sent().map { it.sessionId })
+    }
+
+    @Test
+    fun `the same list told again does not take back what a send found`() = blocking {
+        val store = store().also { it.load() }
+        store.chatsGone(emptySet(), setOf("chat-deleted"))
+        store.enqueue("too late", "chat-deleted", OutboxQueue.CHAT, "id-1")
+        up = true
+        gateway.onAction("sendMessage") { GatewayReply.Error(404, 404, "Session chat-deleted is not open in this runtime") }
+        store.flushOver(OutboxQueue.CHAT, actions)
+        store.chatsGone(emptySet(), setOf("chat-deleted"))
+        assertEquals(listOf("id-1"), store.stranded.first().map { it.id })
+    }
+
+    @Test
+    fun `a stranded message stays until it is deleted`() = blocking {
+        val store = store().also { it.load() }
+        store.enqueue("keep me", "chat-deleted", OutboxQueue.CHAT, "id-1")
+        store.enqueue("elsewhere", "chat-2", OutboxQueue.CHAT, "id-2")
+        store.chatsGone(setOf("chat-deleted"))
+        store.settle()
+        val again = store().also { it.load() }
+        assertEquals(listOf("keep me"), again.stranded.first().map { it.text })
+        again.withdraw("id-1")
+        again.settle()
+        val after = store().also { it.load() }
+        assertTrue(after.stranded.first().isEmpty())
+        assertEquals(listOf("id-2"), after.queue.value.items.map { it.id })
     }
 
     @Test

@@ -24,6 +24,9 @@ public sealed interface SendResult {
         public const val UNREACHABLE_CODE: String = "unreachable"
         public const val UNREADABLE_CODE: String = "unreadable"
 
+        /** The computer has no chat under the id the message was sent to. */
+        public const val CHAT_GONE_CODE: String = "chat_gone"
+
         /**
          * Older runtimes answer some actions without a `success` flag, so only an explicit `false` or an
          * error is a rejection. The reasons are the runtime's own words; the client adds none.

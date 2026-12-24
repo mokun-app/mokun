@@ -11,8 +11,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 /** The chat titles and texts the phone kept of a computer, for the lists and the search while it is out of reach. */
 interface KeptCopy {
@@ -27,6 +29,9 @@ interface KeptCopy {
     /** Chats whose kept title or text holds [query]; empty when nothing matches. */
     suspend fun search(query: String): List<SessionSummary>
 
+    /** Removes what is stored of one chat: its transcript, step data and long texts. */
+    suspend fun forgetChat(sessionId: String)
+
     companion object {
         val None: KeptCopy = object : KeptCopy {
             override suspend fun holds(): Boolean = false
@@ -36,9 +41,17 @@ interface KeptCopy {
             override suspend fun saveSessions(sessions: List<SessionSummary>) = Unit
 
             override suspend fun search(query: String): List<SessionSummary> = emptyList()
+
+            override suspend fun forgetChat(sessionId: String) = Unit
         }
     }
 }
+
+/**
+ * What the computer's last whole list said: the chats it [listed], and those that were listed before (the
+ * kept copy included) and are [gone]. A chat listed again is no longer gone.
+ */
+data class ChatPresence(val listed: Set<String> = emptySet(), val gone: Set<String> = emptySet())
 
 /** What a search came to. */
 sealed interface SearchOutcome {
@@ -61,8 +74,11 @@ class ChatListRepository(private val caller: HostCaller, private val copy: KeptC
     private val _designFolders = MutableStateFlow<Map<String, String>>(emptyMap())
     private val _lastRefreshFailed = MutableStateFlow(false)
     private val refreshing = Mutex()
+    private val _presence = MutableStateFlow(ChatPresence())
 
     val sessions: StateFlow<List<SessionSummary>> = _sessions.asStateFlow()
+
+    val presence: StateFlow<ChatPresence> = _presence.asStateFlow()
 
     /** The computer's project catalog; null while it has not answered (offline, an older computer). */
     val catalog: StateFlow<List<ChatProjectEntry>?> = _catalog.asStateFlow()
@@ -92,8 +108,28 @@ class ChatListRepository(private val caller: HostCaller, private val copy: KeptC
             _designFolders.value = ProjectReplies.designFolderNames(catalogReply.result)
         }
         val shown = ProjectCatalog.reconcile(rows, _catalog.value)
+        // Before the list is saved: a chat still in the kept one is forgotten again after a cut-short run.
+        wholeListIds(listed.result)?.let { forgetDropped(it) }
         _sessions.value = shown
         copy.saveSessions(shown)
+    }
+
+    /** Every id of a list answer; null when a row names none, since that list cannot say what is missing. */
+    private fun wholeListIds(result: JsonObject?): Set<String>? {
+        val rows = result?.get("sessions") as? JsonArray ?: return null
+        val ids = rows.mapNotNull { ((it as? JsonObject)?.get("id") as? JsonPrimitive)?.contentOrNull }
+        return ids.toSet().takeIf { ids.size == rows.size }
+    }
+
+    /**
+     * Removes what the phone stores of a chat the computer no longer lists (deleted there, or no longer shown
+     * to phones). Against the computer's own rows: a chat the phone merely does not show still exists.
+     */
+    private suspend fun forgetDropped(listed: Set<String>) {
+        val before = _sessions.value.ifEmpty { copy.sessions().orEmpty() }
+        val dropped = before.map { it.id }.toSet() - listed
+        dropped.forEach { copy.forgetChat(it) }
+        _presence.value = ChatPresence(listed, _presence.value.gone + dropped - listed)
     }
 
     suspend fun setPinned(id: String, pinned: Boolean) = act("setSessionPinned", id, "pinned" to JsonPrimitive(pinned))

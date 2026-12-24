@@ -1,5 +1,7 @@
 package app.mokun.companion.outbox
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,9 +41,9 @@ import app.mokun.design.tokens.TypeSize
 import app.mokun.kit.outbox.OutboxItem
 
 /**
- * The messages of this chat that wait for the computer, above the composer: each can be pulled back into
- * the composer to edit ([onEdit] gets the text and the id, which is then withdrawn) or cancelled until it is
- * sent. Draws nothing while none waits.
+ * The messages that wait for the computer, above the composer: each can be pulled back into the composer to
+ * edit ([onEdit] gets the text and the id, which is then withdrawn) or cancelled until it is sent. One whose
+ * chat no longer exists can be copied or deleted ([onCancel]). Draws nothing while none waits.
  */
 @Composable
 fun OutboxList(
@@ -70,16 +72,37 @@ private fun OutboxRowView(item: OutboxItem, refusal: Refusal?, kind: HostKind, o
     ) {
         Column(Modifier.weight(1f).padding(vertical = Space.s6), verticalArrangement = Arrangement.spacedBy(Space.s2)) {
             Text(item.text, style = MokunText.chrome(TypeSize.label), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            val state = when {
+                item.chatGone -> stringResource(R.string.outbox_chat_gone, host)
+                refusal != null -> refusal.reason ?: stringResource(R.string.outbox_refused, host)
+                else -> stringResource(R.string.outbox_waiting, host)
+            }
             Text(
-                refusal?.let { it.reason ?: stringResource(R.string.outbox_refused, host) } ?: stringResource(R.string.outbox_waiting, host),
-                style = MokunText.chrome(TypeSize.caption, color = if (refusal == null) colors.inkMuted else colors.danger),
+                state,
+                style = MokunText.chrome(TypeSize.caption, color = if (item.chatGone || refusal != null) colors.danger else colors.inkMuted),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        RowButton(stringResource(R.string.outbox_edit), stringResource(R.string.outbox_edit_cd)) { onEdit(item) }
-        RowButton(stringResource(R.string.outbox_cancel), stringResource(R.string.outbox_cancel_cd)) { onCancel(item) }
+        if (item.chatGone) {
+            StrandedButtons(item, onCancel)
+        } else {
+            RowButton(stringResource(R.string.outbox_edit), stringResource(R.string.outbox_edit_cd)) { onEdit(item) }
+            RowButton(stringResource(R.string.outbox_cancel), stringResource(R.string.outbox_cancel_cd)) { onCancel(item) }
+        }
     }
+}
+
+/** A message without a chat can only be copied out or deleted. */
+@Composable
+private fun StrandedButtons(item: OutboxItem, onDelete: (OutboxItem) -> Unit) {
+    val context = LocalContext.current
+    val copy = stringResource(R.string.composer_copy)
+    val delete = stringResource(R.string.action_delete)
+    RowButton(copy, copy) {
+        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, item.text))
+    }
+    RowButton(delete, delete) { onDelete(item) }
 }
 
 @Composable

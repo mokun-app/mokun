@@ -88,7 +88,7 @@ class HostCopy(val files: OfflineFiles, private val io: CoroutineDispatcher) : K
     }
 
     /** Forgets one chat, e.g. when it became incognito or was deleted on the computer. */
-    suspend fun forgetChat(sessionId: String) {
+    override suspend fun forgetChat(sessionId: String) {
         withContext(io) {
             files.remove(OfflinePaths.transcript(sessionId))
             files.paths("turns/${OfflinePaths.safeName(sessionId)}").forEach(files::remove)

@@ -7,16 +7,21 @@ import androidx.compose.runtime.remember
 import app.mokun.client.wire.HostKind
 import app.mokun.companion.seam.ChatHandle
 import app.mokun.companion.shell.ChatTarget
+import kotlinx.coroutines.flow.flowOf
 
-/** The waiting messages of the chat on screen, over its store; [onTakeBack] gets the text of one taken back to edit. */
+/**
+ * The waiting messages of the chat on screen, over its store; [onTakeBack] gets the text of one taken back to
+ * edit. Messages whose chat no longer exists stand above them on every chat and on a new one.
+ */
 @Composable
 internal fun WaitingMessages(chat: ChatHandle, kind: HostKind, onTakeBack: (String) -> Unit) {
     val store = chat.hostHandle.keeping?.outbox ?: return
-    val id = (chat.target as? ChatTarget.Chat)?.session?.id ?: return
-    val items by remember(store, id) { store.itemsOf(id) }.collectAsState(emptyList())
+    val id = (chat.target as? ChatTarget.Chat)?.session?.id
+    val stranded by remember(store) { store.stranded }.collectAsState(emptyList())
+    val items by remember(store, id) { id?.let(store::itemsOf) ?: flowOf(emptyList()) }.collectAsState(emptyList())
     val refusals by store.refusals.collectAsState()
     OutboxList(
-        items, refusals, kind,
+        stranded + items, refusals, kind,
         onEdit = { item -> store.withdraw(item.id); onTakeBack(item.text) },
         onCancel = { store.withdraw(it.id) },
     )

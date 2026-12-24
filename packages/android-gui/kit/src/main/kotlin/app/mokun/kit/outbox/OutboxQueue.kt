@@ -14,6 +14,8 @@ public data class OutboxItem(
     val surface: String,
     val text: String,
     val createdAt: Long,
+    /** Its chat no longer exists on the computer: it is never sent, only shown until the person deletes it. */
+    val chatGone: Boolean = false,
 )
 
 /** What an enqueue came to. */
@@ -38,7 +40,19 @@ public data class OutboxQueue(val items: List<OutboxItem> = emptyList()) {
     public fun inSession(sessionId: String): List<OutboxItem> = items.filter { it.sessionId == sessionId }
 
     /** What one runtime surface has to send, oldest first. */
-    public fun pending(surface: String): List<OutboxItem> = items.filter { it.surface == surface }
+    public fun pending(surface: String): List<OutboxItem> = items.filter { it.surface == surface && !it.chatGone }
+
+    /** The messages whose chat no longer exists, oldest first. */
+    public fun stranded(): List<OutboxItem> = items.filter { it.chatGone }
+
+    /** Marks every message of the chats [sessionIds] as having lost its chat. */
+    public fun strand(sessionIds: Set<String>): OutboxQueue = markGone(sessionIds, true)
+
+    /** The chats [sessionIds] exist again: their messages wait to be sent like any other. */
+    public fun unstrand(sessionIds: Set<String>): OutboxQueue = markGone(sessionIds, false)
+
+    private fun markGone(sessionIds: Set<String>, gone: Boolean): OutboxQueue =
+        OutboxQueue(items.map { if (it.sessionId in sessionIds && it.chatGone != gone) it.copy(chatGone = gone) else it })
 
     public companion object {
         public const val CHAT: String = "chat"
