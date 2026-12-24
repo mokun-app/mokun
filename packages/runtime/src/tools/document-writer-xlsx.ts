@@ -21,10 +21,12 @@ function isRichCell(cell: OfficeSheetCell): cell is OfficeRichCell {
   return Boolean(cell) && typeof cell === "object" && !Array.isArray(cell);
 }
 
+/** What is written into a cell; `null` leaves it blank. */
 function cellDisplayValue(cell: OfficeSheetCell):
   | string
   | number
   | boolean
+  | null
   | { formula: string; result?: number }
   | {
       text: string;
@@ -33,36 +35,50 @@ function cellDisplayValue(cell: OfficeSheetCell):
   if (isRichCell(cell)) {
     if (cell.formula) return { formula: cell.formula };
     if (cell.link) return { text: cellText(cell.value ?? cell.link), hyperlink: cell.link };
-    return cell.value === null || cell.value === undefined ? "" : cell.value;
   }
-  return cell === null || cell === undefined ? "" : cell;
+  const value = isRichCell(cell) ? cell.value : cell;
+  return value === undefined || value === "" ? null : value;
 }
 
 /**
  * Cached results for the sheet's simple formulas (row 1 = header, data from
- * row 2), memoized and cycle-safe; undefined leaves the cell uncached.
+ * row 2), memoized and cycle-safe. Undefined leaves the cell uncached: the
+ * formula, or a formula it reads, is beyond the evaluator.
  */
 function sheetFormulaResults(
-  sheet: XlsxSheetSpec
+  sheet: XlsxSheetSpec,
+  columns: number
 ): (row: number, col: number) => number | undefined {
   const memo = new Map<string, number | undefined>();
   const visiting = new Set<string>();
-  const lookup = (row: number, col: number): number | undefined => {
-    if (row < 2) return undefined;
-    const cell = sheet.rows[row - 2]?.[col - 1];
-    if (typeof cell === "number") return cell;
-    if (cell === undefined || !isRichCell(cell)) return undefined;
-    if (!cell.formula) return typeof cell.value === "number" ? cell.value : undefined;
+  const resultAt = (row: number, col: number, formula: string): number | undefined => {
     const key = `${row}:${col}`;
     if (memo.has(key)) return memo.get(key);
     if (visiting.has(key)) return undefined;
     visiting.add(key);
-    const result = evaluateSimpleFormula(cell.formula, lookup);
+    // A range skips what holds no number, so an unknown input has to void the whole result.
+    let unknown = false;
+    const result = evaluateSimpleFormula(formula, (r, c) => {
+      // The header row is text; past the data every cell is blank.
+      if (r === 1) return c <= columns ? undefined : null;
+      const cell = sheet.rows[r - 2]?.[c - 1];
+      const written = cell === undefined ? null : cellDisplayValue(cell);
+      if (written === null || typeof written === "number") return written;
+      if (typeof written !== "object" || !("formula" in written)) return undefined;
+      const input = resultAt(r, c, written.formula);
+      if (input === undefined) unknown = true;
+      return input;
+    });
     visiting.delete(key);
-    memo.set(key, result);
-    return result;
+    memo.set(key, unknown ? undefined : result);
+    return memo.get(key);
   };
-  return lookup;
+  return (row, col) => {
+    const cell = sheet.rows[row - 2]?.[col - 1];
+    return cell !== undefined && isRichCell(cell) && cell.formula
+      ? resultAt(row, col, cell.formula)
+      : undefined;
+  };
 }
 
 /** Chart pictures per sheet (Chromium raster of the shared SVG); null entries had no renderer. */
@@ -83,6 +99,11 @@ async function renderSheetCharts(
     out.push(pictures);
   }
   return out;
+}
+
+/** The library writes `calcProperties.fullCalcOnLoad` into the workbook part; its typings leave the property out. */
+interface WithCalcProperties {
+  calcProperties: { fullCalcOnLoad?: boolean };
 }
 
 type XlsxWorksheet = ReturnType<InstanceType<ExcelJSModule["Workbook"]>["addWorksheet"]>;
@@ -133,19 +154,24 @@ function writeHeader(sheet: XlsxWorksheet, sheetSpec: XlsxSheetSpec, theme: Xlsx
   });
 }
 
-/** The data rows, zebra-striped and styled by their rich cells. */
+/**
+ * The data rows, zebra-striped and styled by their rich cells. Returns whether
+ * a formula was left without a cached result.
+ */
 function writeRows(
   sheet: XlsxWorksheet,
   sheetSpec: XlsxSheetSpec,
   theme: XlsxTheme,
   zebra: boolean
-): void {
-  const formulaResult = sheetFormulaResults(sheetSpec);
+): boolean {
+  const formulaResult = sheetFormulaResults(sheetSpec, sheetSpec.columns.length);
+  let uncached = false;
   sheetSpec.rows.forEach((row, rowIndex) => {
     const values = row.map((cell, colIndex) => {
       const value = cellDisplayValue(cell);
-      if (typeof value !== "object" || !("formula" in value)) return value;
+      if (value === null || typeof value !== "object" || !("formula" in value)) return value;
       const result = formulaResult(rowIndex + 2, colIndex + 1);
+      if (result === undefined) uncached = true;
       return result === undefined ? value : { formula: value.formula, result };
     });
     const added = sheet.addRow(values);
@@ -165,6 +191,7 @@ function writeRows(
       if (source !== undefined && isRichCell(source)) styleRichCell(excelCell, source, theme);
     });
   });
+  return uncached;
 }
 
 /** Column widths: the explicit one, else fitted to the longest cell. */
@@ -238,7 +265,10 @@ export async function buildXlsx(
     );
 
     writeHeader(sheet, sheetSpec, theme);
-    writeRows(sheet, sheetSpec, theme, zebra);
+    // Ask Excel to compute on open what has no stored result here.
+    if (writeRows(sheet, sheetSpec, theme, zebra)) {
+      (workbook as unknown as WithCalcProperties).calcProperties.fullCalcOnLoad = true;
+    }
     sizeColumns(sheet, sheetSpec);
 
     const freezeRow = sheetSpec.freezePanes?.row ?? 1;
