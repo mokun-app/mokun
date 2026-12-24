@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -82,6 +82,27 @@ describe("listWorkspaceFiles", () => {
     expect(listWorkspaceFiles(root, { path: "README.md" }).success).toBe(false);
     expect(listWorkspaceFiles(root, { path: "missing-dir" }).success).toBe(false);
   });
+
+  it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
+    "tells a folder it may not read from an empty one",
+    () => {
+      const closed = path.join(root, "src", "nested");
+      chmodSync(closed, 0o000);
+      try {
+        expect(listWorkspaceFiles(root, { path: "src/nested" })).toEqual({
+          success: false,
+          error: "Cannot read folder: src/nested"
+        });
+        const above = listWorkspaceFiles(root, { path: "src" });
+        expect(above.success && above.entries.map((entry) => entry.path)).toEqual([
+          "src/nested",
+          "src/a.ts"
+        ]);
+      } finally {
+        chmodSync(closed, 0o700);
+      }
+    }
+  );
 
   it("truncates past the entry cap", () => {
     const flat = path.join(root, "flat");

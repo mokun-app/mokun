@@ -133,6 +133,7 @@ export function listWorkspaceFiles(
 
   const entries: WorkspaceFileEntry[] = [];
   let truncated = false;
+  let unreadable = false;
   const baseRel = resolved.rel === "." || resolved.rel === "" ? "" : toPosix(resolved.rel);
 
   const walk = (absoluteDir: string, relDirPath: string, remainingDepth: number): void => {
@@ -142,6 +143,8 @@ export function listWorkspaceFiles(
       dirents = fs.readdirSync(absoluteDir, { withFileTypes: true });
     } catch (error) {
       noteSuppressedError("workspace-files.walk", error, "probe");
+      // Only the asked folder: one closed folder below it must not hide its neighbors.
+      unreadable ||= absoluteDir === resolved.abs;
       return;
     }
     for (const dirent of dirents) {
@@ -175,6 +178,7 @@ export function listWorkspaceFiles(
   };
 
   walk(resolved.abs, baseRel, depth);
+  if (unreadable) return { success: false, error: `Cannot read folder: ${relDir || "."}` };
   entries.sort(compareEntries);
   return { success: true, root: baseRel, entries, truncated };
 }
