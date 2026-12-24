@@ -45,6 +45,7 @@ import {
 import { showsSandboxDenial } from "../../../tools/shell-sandbox/denial-signatures.js";
 import {
   isTestableSourceChange,
+  collectedNoTests,
   resolveAffectedTestCommand,
   testRunDeadline,
   type ResolvedProjectTest
@@ -323,7 +324,8 @@ async function runAffectedTests(
   ) {
     recordFullSuiteOverBudget(loopCtx.evidenceLedger, resolved.label, checkArgsHash);
   }
-  if (!result) return null; // could not run / timed out / cancelled — fail open
+  // Could not run, timed out, cancelled, or found no tests: no verdict — fail open.
+  if (!result || collectedNoTests(resolved.label, result.code)) return null;
   const output = `${result.stdout}\n${result.stderr}`.trim();
   // An environmental failure is not a fact about the code: not checked, fail open.
   // So is a run the OS sandbox denied something (a build copying a key fixture).

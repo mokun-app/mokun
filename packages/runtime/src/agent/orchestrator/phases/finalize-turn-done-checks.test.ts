@@ -15,6 +15,7 @@ const runUserCommand = vi.fn();
 /** The containment the mocked runner reports, as a sandboxed harness run does. */
 let runContainment: unknown;
 let suiteScope: "affected" | "full" = "affected";
+let testLabel = "vitest-related";
 vi.mock("../../../platform/run-user-command.js", () => ({
   runUserCommand: (...args: unknown[]) => runUserCommand(...args),
   runUserCommandDetailed: async (...args: unknown[]) => ({
@@ -37,7 +38,7 @@ vi.mock("../../../tools/project-test-resolve.js", async (importOriginal) => ({
       ? {
           command: "vitest",
           args: ["related", "--run"],
-          label: "vitest-related",
+          label: testLabel,
           scope: suiteScope
         }
       : { skipped: true, skipReason: "no testable source changed" }
@@ -132,6 +133,7 @@ function setup(
 afterEach(() => {
   vi.restoreAllMocks();
   suiteScope = "affected";
+  testLabel = "vitest-related";
   baselineResult = null;
   manifest = null;
   workspaceRunnablePreflight.mockReset();
@@ -147,6 +149,15 @@ describe("affected tests completion gate", () => {
     await expect(run()).resolves.toBeNull();
     await expect(run()).resolves.toBeNull();
     expect(runUserCommand).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads a runner that found no tests as not run", async () => {
+    testLabel = "pytest-related";
+    runUserCommand.mockResolvedValue({ code: 5, stdout: "no tests ran in 0.01s", stderr: "" });
+    const { run, discard, loopCtx } = setup();
+    await expect(run()).resolves.toBeNull();
+    expect(discard).not.toHaveBeenCalled();
+    expect(loopCtx.evidenceLedger.all()).toEqual([]);
   });
 
   it("sends failing output back to the model and retries", async () => {
