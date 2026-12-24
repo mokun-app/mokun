@@ -372,10 +372,13 @@ func pdfEdit(_ request: [String: Any]) throws -> [String: Any] {
       if !places.isEmpty { scrubbedFinds.append(find) }
       let scrubbed = places.joined(separator: " and ")
       if byPage.isEmpty {
+        // No page was redacted, so the op fails; what named it elsewhere still goes.
+        let reason = "\"\(find)\" was not found in the text layer (scanned pages cannot be matched by text)"
         if places.isEmpty {
-          fail(index, name, "\"\(find)\" was not found in the text layer (scanned pages cannot be matched by text)")
+          fail(index, name, reason)
         } else {
-          changes.append("removed \"\(find)\" from \(scrubbed); it is not in the text layer of any page (scanned pages cannot be matched by text)")
+          changes.append("removed \"\(find)\" from \(scrubbed)")
+          fail(index, name, "\(reason); no page was redacted, it was only removed from \(scrubbed)")
         }
         continue
       }

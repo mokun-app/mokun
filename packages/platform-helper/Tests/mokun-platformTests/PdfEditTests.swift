@@ -28,7 +28,9 @@ private func twoPagePdf(in folder: URL, title: String, second: String) throws ->
   let xmp = """
     <x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">\
     <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:description>\(title)</dc:description>\
-    </rdf:Description></rdf:RDF></x:xmpmeta>
+    <dc:creator><rdf:Seq><rdf:li>Jonas Beispiel</rdf:li></rdf:Seq></dc:creator></rdf:Description>\
+    <rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmp:CreateDate="2026-01-02T03:04:05Z">\
+    <xmp:ModifyDate>2026-01-02T03:04:05+01:00</xmp:ModifyDate></rdf:Description></rdf:RDF></x:xmpmeta>
     """
   context.addDocumentMetadata(Data(xmp.utf8) as CFData)
   for text in ["public page", second] {
@@ -110,8 +112,8 @@ private func edit(_ input: URL, _ ops: [[String: Any]]) throws -> (out: URL, cha
 
   let result = try edit(input, [["op": "redact", "find": "Quimby"]])
 
-  #expect(result.failed == 0)
-  #expect(result.changes.first?.contains("it is not in the text layer of any page") == true)
+  #expect(result.failed == 1)
+  #expect(result.changes == ["removed \"Quimby\" from bookmark titles and document metadata"])
   #expect(try !fileMentions(result.out, "Quimby"))
   let saved = try #require(PDFDocument(url: result.out))
   #expect(saved.string?.contains("plain page") == true)
@@ -131,6 +133,44 @@ private func edit(_ input: URL, _ ops: [[String: Any]]) throws -> (out: URL, cha
   #expect(result.changes.first?.contains("also removed") == false)
   #expect(try fileMentions(result.out, "Annual report"))
   #expect(PDFDocument(url: result.out)?.outlineRoot?.child(at: 0)?.label == "Chapter Annual report")
+}
+
+private func xmpPacket(_ url: URL) -> String {
+  let document = CGPDFDocument(url as CFURL)
+  return withExtendedLifetime(document) {
+    var stream: CGPDFStreamRef?
+    var format = CGPDFDataFormat.raw
+    guard let catalog = document?.catalog, CGPDFDictionaryGetStream(catalog, "Metadata", &stream),
+      let stream, let data = CGPDFStreamCopyData(stream, &format) as Data?
+    else { return "" }
+    return String(decoding: data, as: UTF8.self)
+  }
+}
+
+@Test(arguments: ["2026", "rdf", "adobe", "meta", "creator"])
+func redactLeavesXmpThatOnlySpellsTheTextInMarkupOrDates(word: String) throws {
+  let folder = try scratchFolder()
+  defer { try? FileManager.default.removeItem(at: folder) }
+  let input = try twoPagePdf(in: folder, title: "Annual report", second: "Offer \(word) here")
+
+  let result = try edit(input, [["op": "redact", "find": word]])
+
+  #expect(result.failed == 0)
+  #expect(result.changes.first?.contains("also removed") == false)
+  #expect(xmpPacket(result.out).contains("Jonas Beispiel"))
+}
+
+@Test func redactRemovesANameThatOnlyXmpSays() throws {
+  let folder = try scratchFolder()
+  defer { try? FileManager.default.removeItem(at: folder) }
+  let input = try twoPagePdf(in: folder, title: "Annual report", second: "Signed by Jonas Beispiel")
+  #expect(xmpPacket(input).contains("Jonas Beispiel"))
+
+  let result = try edit(input, [["op": "redact", "find": "Jonas Beispiel"]])
+
+  #expect(result.failed == 0)
+  #expect(result.changes.first?.contains("also removed from document metadata") == true)
+  #expect(try !fileMentions(result.out, "Jonas Beispiel"))
 }
 
 @Test func extractedPagesLeaveTheOtherPagesBehind() throws {

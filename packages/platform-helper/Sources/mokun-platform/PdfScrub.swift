@@ -45,24 +45,40 @@ private func scrubInfo(_ document: PDFDocument, _ find: String) -> Bool {
   return found
 }
 
-/// Whether an XMP packet says `find`, spelled directly or with XML entities.
+/// A timestamp as XMP writes it; cutting digits out of one would leave another date.
+private func isTimestamp(_ value: String) -> Bool {
+  value.trimmingCharacters(in: .whitespacesAndNewlines)
+    .wholeMatch(of: /\d{4}-\d\d-\d\dT[\d:.]+(Z|[+-]\d\d:?\d\d)?/) != nil
+}
+
+/// Whether a text node or attribute value below `node` says `find`; element,
+/// attribute and namespace names are markup.
+private func xmlValuesHold(_ node: XMLNode, _ find: String) -> Bool {
+  if node.kind == .text || node.kind == .attribute {
+    guard let value = node.stringValue, !isTimestamp(value) else { return false }
+    return value.range(of: find, options: .caseInsensitive) != nil
+  }
+  let attributes = (node as? XMLElement)?.attributes ?? []
+  return (attributes + (node.children ?? [])).contains { xmlValuesHold($0, find) }
+}
+
+/// Whether an XMP packet says `find`. One that cannot be parsed is searched whole.
 private func xmpMentions(_ data: Data, _ find: String) -> Bool {
-  guard var text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .utf16) else { return true }
-  for match in text.matches(of: /&#(x?)([0-9a-fA-F]+);/).reversed() {
-    guard let code = UInt32(match.2, radix: match.1.isEmpty ? 10 : 16), let scalar = Unicode.Scalar(code) else { continue }
-    text.replaceSubrange(match.range, with: String(Character(scalar)))
+  if let xml = try? XMLDocument(data: data, options: .nodeLoadExternalEntitiesNever) {
+    return xmlValuesHold(xml, find)
   }
-  for (entity, character) in [("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&apos;", "'"), ("&amp;", "&")] {
-    text = text.replacingOccurrences(of: entity, with: character)
-  }
+  guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .utf16) else { return true }
   return text.range(of: find, options: .caseInsensitive) != nil
 }
 
 private func catalogXmp(_ document: CGPDFDocument?) -> Data? {
-  var stream: CGPDFStreamRef?
-  guard let catalog = document?.catalog, CGPDFDictionaryGetStream(catalog, "Metadata", &stream), let stream else { return nil }
-  var format = CGPDFDataFormat.raw
-  return CGPDFStreamCopyData(stream, &format) as Data?
+  // The catalog and its streams live only as long as their document.
+  withExtendedLifetime(document) {
+    var stream: CGPDFStreamRef?
+    guard let catalog = document?.catalog, CGPDFDictionaryGetStream(catalog, "Metadata", &stream), let stream else { return nil }
+    var format = CGPDFDataFormat.raw
+    return CGPDFStreamCopyData(stream, &format) as Data?
+  }
 }
 
 /// Cut `find` from bookmark titles and document info. Returns the places that
