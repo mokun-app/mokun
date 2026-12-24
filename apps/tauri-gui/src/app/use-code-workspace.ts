@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import {
+  listRecentWorkspaces,
   openRecentWorkspace,
   prepareChatWorkspace
 } from "../infrastructure/tauri/desktop-bridge.js";
@@ -117,6 +118,40 @@ export function useCodeWorkspace(
   );
 
   return { legacyPending, adopt, openWorkspace, openChatWorkspace };
+}
+
+/**
+ * The window came up in a folder that is gone (deleted, or its drive is not
+ * connected), which no retry can open: Code asks for another one, Chat and
+ * Design move to the Chat Workspace. Only a folder read from storage is marked
+ * `chat: false`, so one opened since is never looked up in an older list.
+ */
+export function useGoneFolder(
+  workspace: WorkspaceState | null,
+  setWorkspace: Dispatch<SetStateAction<WorkspaceState | null>>,
+  openStart: () => void
+): void {
+  const recentId = workspace?.chat === false ? workspace.recentId : undefined;
+  useEffect(() => {
+    if (!recentId) return;
+    let cancelled = false;
+    void (async () => {
+      const listed = await listRecentWorkspaces();
+      if (cancelled || listed.some((entry) => entry.id === recentId)) return;
+      if (persistedOnCode()) {
+        setWorkspace(null);
+        openStart();
+        return;
+      }
+      const prepared = await prepareChatWorkspace();
+      if (!cancelled) setWorkspace({ ...workspaceFromSelection(prepared), chat: true });
+    })().catch(() => {
+      // Without the list the folder counts as there; connecting reports the rest.
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [recentId, setWorkspace, openStart]);
 }
 
 /**

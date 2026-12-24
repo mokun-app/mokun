@@ -33,7 +33,7 @@ import {
   workspaceNameFromPath,
   type WorkspaceState
 } from "../application/workspace-store.js";
-import { bootWorkspace, useCodeWorkspace } from "./use-code-workspace.js";
+import { bootWorkspace, useCodeWorkspace, useGoneFolder } from "./use-code-workspace.js";
 import {
   readPersistedDesignTab,
   readPersistedSurface,
@@ -122,6 +122,7 @@ export function AppRoot({
     setBusy: setWelcomeBusy
   });
   const enterCode = codeStart.enterCode;
+  useGoneFolder(workspace, setWorkspace, codeStart.open);
 
   const codeReady = workspace !== null && isCodeWorkspace(workspace, native);
   const launchers = { openCodeStart: codeStart.open, openChat, hasWorkspace, codeReady };
