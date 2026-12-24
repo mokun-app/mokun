@@ -104,11 +104,26 @@ describe.skipIf(process.platform === "win32")("the hint for a denial a socket pi
     "rm: tmp/sockets/web.sock: Operation not permitted\nrm: tmp: Directory not empty",
     "mv: rename tmp to old: Operation not permitted",
     "Error: EPERM: operation not permitted, unlink '/Users/demo/project/tmp/sockets'"
-  ])("names the held socket for %s", (output) => {
+  ])("names the held socket beside the escalate sentence for %s", (output) => {
     const hint = hintFor(output);
     expect(hint).toContain(`A running program holds a socket at \`${socket}\``);
-    expect(hint).toContain("once that program has stopped");
-    expect(hint).not.toContain("escalate=true");
+    expect(hint).toContain("until that program has stopped");
+    expect(hint).not.toContain("possible cause");
+    expect(hint).toContain("escalate=true");
+  });
+
+  it("offers the socket only as a possible cause when a line names just the path", () => {
+    const hint = hintFor("find: tmp: Operation not permitted");
+    expect(hint).toContain("a possible cause is that a running program holds a socket");
+    expect(hint).toContain("escalate=true");
+  });
+
+  it("does not blame a socket for a read the error names", () => {
+    const hint = hintFor(
+      "Error: EPERM: operation not permitted, scandir '/Users/demo/project/tmp/sockets'"
+    );
+    expect(hint).toContain("escalate=true");
+    expect(hint).not.toContain("socket at");
   });
 
   it("says nothing about sockets for a denied path that is not pinned", () => {

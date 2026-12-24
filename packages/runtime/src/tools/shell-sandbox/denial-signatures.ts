@@ -382,30 +382,41 @@ function repositoryNote(output: string | undefined, cwd: string | undefined): st
   return `\`${folder}\` holds a git repository whose hooks and config the OS sandbox protects, so it cannot be moved or deleted from the shell. Retry with escalate=true when that is intended: the user is asked first. `;
 }
 
+/** A rename or unlink, the operations a pin refuses, as `mv`, `rm` and a syscall error print it. */
+const MOVE_OR_REMOVE_LINE = /^(?:mv|rm|rmdir): |\b(?:rename|unlink|rmdir) '/;
+/** Node names the refused syscall; any other one is nothing a pin does. */
+const SYSCALL_ERROR_LINE = /\bE(?:PERM|ACCES): [^,\n]+, [a-z]+ '/;
+
 /**
  * The held sockets behind the pinned paths a denial line names. `pinned` holds
  * each socket and every folder above it, so a denied `mv` or `rm` of a folder
  * names one of them, and the sockets are the pinned paths with none below.
+ * `certain` when a line says it was a move or removal; a line that names only
+ * the path leaves the pin one possible cause.
  */
 export function deniedSocketPaths(
   output: string,
   cwd: string | undefined,
   pinned: readonly string[]
-): string[] {
+): { sockets: string[]; certain: boolean } {
   const sockets = pinned.filter((at) => !pinned.some((other) => other.startsWith(`${at}/`)));
   const held = new Set<string>();
+  let certain = false;
   for (const line of output.split(/\r?\n/)) {
     if (!FILESYSTEM_DENIAL_LINE_RE.test(line)) continue;
+    const moved = MOVE_OR_REMOVE_LINE.test(line);
+    if (!moved && SYSCALL_ERROR_LINE.test(line)) continue;
     for (const token of line.split(/[\s'"`:()[\],]+/)) {
       if (!token || (!cwd && !path.isAbsolute(token))) continue;
       const target = canonicalizeSandboxPath(path.resolve(cwd ?? "/", token));
       if (!pinned.includes(target)) continue;
+      certain ||= moved;
       for (const socket of sockets) {
         if (socket === target || socket.startsWith(`${target}/`)) held.add(socket);
       }
     }
   }
-  return [...held];
+  return { sockets: [...held], certain };
 }
 
 function socketNote(
@@ -414,10 +425,14 @@ function socketNote(
   pinned: readonly string[] | undefined
 ): string {
   if (!output || !pinned || pinned.length === 0) return "";
-  const held = deniedSocketPaths(output, cwd, pinned);
-  if (held.length === 0) return "";
-  const names = held.map((socket) => `\`${socket}\``).join(", ");
-  return `A running program holds ${held.length === 1 ? "a socket" : "sockets"} at ${names}, so the sandbox keeps ${held.length === 1 ? "it" : "them"} and the folders above in place. They can be moved or removed once that program has stopped. `;
+  const { sockets, certain } = deniedSocketPaths(output, cwd, pinned);
+  if (sockets.length === 0) return "";
+  const names = sockets.map((socket) => `\`${socket}\``).join(", ");
+  const holds = `running program holds ${sockets.length === 1 ? "a socket" : "sockets"} at ${names}`;
+  const kept = `the sandbox keeps ${sockets.length === 1 ? "it" : "them"} and the folders above in place until that program has stopped`;
+  return certain
+    ? `A ${holds}: ${kept}. `
+    : `If this was a move or delete, a possible cause is that a ${holds}: ${kept}. `;
 }
 
 /**
@@ -603,13 +618,13 @@ export function sandboxEscalateHint(
   // A note about what was denied already says whether and how to escalate (or
   // that escalating is wrong, for a read-only document): the generic sentence
   // beside it would contradict it.
-  const specific = `${simulatorNote(helper, fetch?.output)}${credentialNote(fetch?.output, fetch?.facts)}${hostNote(fetch?.facts)}${documentNote(fetch?.output, fetch?.cwd, fetch?.readOnlyDocuments)}${repositoryNote(fetch?.output, fetch?.cwd)}${socketNote(fetch?.output, fetch?.cwd, fetch?.pinnedSocketPaths)}${credentialHelperNote(fetch?.output)}${gitConfigNote(fetch?.output)}`;
+  const specific = `${simulatorNote(helper, fetch?.output)}${credentialNote(fetch?.output, fetch?.facts)}${hostNote(fetch?.facts)}${documentNote(fetch?.output, fetch?.cwd, fetch?.readOnlyDocuments)}${repositoryNote(fetch?.output, fetch?.cwd)}${credentialHelperNote(fetch?.output)}${gitConfigNote(fetch?.output)}`;
   const escalate = specific
     ? ""
     : inSandbox
       ? "Only if that does not work, retry with escalate=true to leave the sandbox after a permission prompt. "
       : "Retry with escalate=true to leave the sandbox after a permission prompt — e.g. git push over SSH. ";
-  return `${inSandbox}${childLaunchNote(helper, fetch?.output)}OS sandbox denied a path, device, or network (${facts.join("; ")}). ${specific}${steer}${escalate}Stay inside the project; do not treat the shell tool as unavailable.`;
+  return `${inSandbox}${childLaunchNote(helper, fetch?.output)}OS sandbox denied a path, device, or network (${facts.join("; ")}). ${specific}${socketNote(fetch?.output, fetch?.cwd, fetch?.pinnedSocketPaths)}${steer}${escalate}Stay inside the project; do not treat the shell tool as unavailable.`;
 }
 
 /**
