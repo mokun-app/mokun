@@ -364,53 +364,98 @@ describe("a Python project whose tests cannot run", () => {
 });
 
 describe("a test run that cannot start", () => {
-  async function verify(manifest: object, written: string[], files: string[] = []) {
+  const project = (test: string, extra: object = {}) =>
+    JSON.stringify({ name: "rechner", version: "1.0.0", scripts: { test }, ...extra });
+
+  async function workspace(files: Record<string, string>): Promise<string> {
     const root = await makeTempDir("mokun-verify-written-");
-    await writeFile(path.join(root, "package.json"), JSON.stringify(manifest), "utf8");
-    await writeFile(path.join(root, "index.js"), "module.exports = 1;\n", "utf8");
-    for (const file of files) {
-      await mkdir(path.dirname(path.join(root, file)), { recursive: true });
-      await writeFile(path.join(root, file), "\n", "utf8");
+    for (const [rel, content] of Object.entries({
+      "index.js": "module.exports = 1;\n",
+      ...files
+    })) {
+      await mkdir(path.dirname(path.join(root, rel)), { recursive: true });
+      await writeFile(path.join(root, rel), content, "utf8");
     }
+    return root;
+  }
+
+  /** `before`: the tree as it stood when the run started, where one can be rebuilt. */
+  async function verify(root: string, written: string[], before?: string) {
     return JSON.parse(
       await workspaceProjectVerify({
         workspaceRoot: root,
         paths: ["index.js"],
         includeAudit: false,
-        sessionDelta: { modifiedPaths: written }
+        sessionDelta: { modifiedPaths: written },
+        ...(before
+          ? {
+              baseline: async (rerun: (tree: string) => Promise<string>) => ({
+                raw: await rerun(before),
+                root: before
+              })
+            }
+          : {})
       })
-    ) as { success: boolean; partial: boolean; unrun_tests_only?: boolean };
+    ) as { success: boolean; partial: boolean; summary: string; unrun_tests_only?: boolean };
   }
-  const project = (test: string, extra: object = {}) => ({
-    name: "rechner",
-    version: "1.0.0",
-    scripts: { test },
-    ...extra
-  });
 
   it("is the machine's when an untouched script needs containers", async () => {
-    const result = await verify(project("docker compose run tests"), ["index.js"]);
+    const root = await workspace({ "package.json": project("docker compose run tests") });
+    const result = await verify(root, ["index.js"]);
     expect(result).toMatchObject({ partial: true, unrun_tests_only: true });
   });
 
+  it("holds a mistyped script over later runs until a test has run", async () => {
+    const root = await workspace({ "package.json": project("nod --test") });
+    const first = await verify(root, ["package.json"]);
+    const later = await verify(root, []);
+    for (const result of [first, later]) {
+      expect(result).not.toHaveProperty("unrun_tests_only");
+      expect(result.summary).toContain("has not run yet");
+    }
+
+    // The definition runs once the program exists, then cannot run again.
+    const bin = path.join(root, "node_modules", ".bin", "nod");
+    await mkdir(path.dirname(bin), { recursive: true });
+    await writeFile(bin, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    await writeFile(path.join(root, "package.json"), project("nod --test"), "utf8");
+    const ran = await verify(root, []);
+    expect(ran.summary).not.toContain("has not run yet");
+  });
+
+  it("lets a run that only adds a dependency move on", async () => {
+    const before = await workspace({ "package.json": project("docker compose run tests") });
+    const root = await workspace({
+      "package.json": project("docker compose run tests", {
+        dependencies: { dayjs: "1.11.23" }
+      }),
+      "node_modules/dayjs/package.json": "{}"
+    });
+    const result = await verify(root, ["package.json"], before);
+    expect(result).toMatchObject({ unrun_tests_only: true });
+  });
+
   it.each([
+    ["the test script", { "package.json": project("docker compose up") }],
     [
-      "a mistyped program in the script this run wrote",
-      project("nod --test"),
-      ["package.json"],
-      []
-    ],
-    ["a container script this run wrote", project("docker compose up"), ["./package.json"], []],
-    ["a test file the script runs", project("docker run x sh t.sh"), ["t.sh"], ["t.sh"]],
-    [
-      "a declared dependency that is not installed",
-      project("vitest-zz run", { devDependencies: { "vitest-zz": "1.0.0" } }),
-      ["index.js"],
-      ["node_modules/.keep"]
+      "a file the test script runs",
+      { "package.json": project("docker run x sh t.sh"), "t.sh": "echo new\n" }
     ]
-  ])("is the work's for %s", async (_case, manifest, written, files) => {
-    const result = await verify(manifest, written, files);
-    expect(result.success).toBe(false);
+  ])("holds a run that edits %s, with the reason", async (_what, files) => {
+    const before = await workspace({
+      "package.json": project("docker run x sh t.sh"),
+      "t.sh": "echo old\n"
+    });
+    const result = await verify(await workspace(files), ["package.json", "t.sh"], before);
     expect(result).not.toHaveProperty("unrun_tests_only");
+    expect(result.summary).toContain("has not run yet");
+  });
+
+  it("keeps a declared dependency that is not installed the project's own problem", async () => {
+    const root = await workspace({
+      "package.json": project("vitest-zz run", { devDependencies: { "vitest-zz": "1.0.0" } }),
+      "node_modules/.keep": ""
+    });
+    expect(await verify(root, [])).not.toHaveProperty("unrun_tests_only");
   });
 });

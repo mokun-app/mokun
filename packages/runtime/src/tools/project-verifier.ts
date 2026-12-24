@@ -15,7 +15,7 @@ import {
   describePreexisting,
   type VerifyBaselineRunner
 } from "./project-verify-baseline.js";
-import { unrunTestsAreTheMachines } from "./project-test-resolve.js";
+import { judgeUnrunTests, type UnrunTestVerdict } from "./project-test-definition.js";
 import {
   HEURISTIC_CHECKS,
   MIN_EXECUTED_CHECKS_FOR_FULL_PASS,
@@ -193,6 +193,24 @@ function unrunTestsAreTheOnlyGap(facts: PartialVerdictFacts): boolean {
   });
 }
 
+/** What the test check says about the work; null when this verification has none to judge. */
+async function judgeTestCheck(
+  options: ProjectVerifyOptions,
+  checks: readonly ProjectVerifyCheck[]
+): Promise<UnrunTestVerdict | null> {
+  const test = checks.find((check) => check.check === "test");
+  if (!test || (test.skipped && !isTestNotRun(test))) return null;
+  return judgeUnrunTests({
+    workspaceRoot: options.workspaceRoot,
+    tests: test.skipped ? "unrun" : "ran",
+    writtenFiles: [
+      ...(options.sessionDelta?.createdPaths ?? []),
+      ...(options.sessionDelta?.modifiedPaths ?? [])
+    ],
+    baseline: options.baseline
+  });
+}
+
 export async function workspaceProjectVerify(options: ProjectVerifyOptions): Promise<string> {
   const {
     workspaceRoot,
@@ -279,7 +297,9 @@ export async function workspaceProjectVerify(options: ProjectVerifyOptions): Pro
     scaffoldPackageOnly
   });
   const success = failures.length === 0 && !partial;
+  const tests = await judgeTestCheck(options, checks);
   const onlyTestsUnrun =
+    tests?.machines === true &&
     partial &&
     factFailures.length === 0 &&
     !attribution.unavailable &&
@@ -291,16 +311,15 @@ export async function workspaceProjectVerify(options: ProjectVerifyOptions): Pro
       failureCount: failures.length,
       vanillaStatic,
       scaffoldPackageOnly
-    }) &&
-    (await unrunTestsAreTheMachines(workspaceRoot, [
-      ...(options.sessionDelta?.createdPaths ?? []),
-      ...(options.sessionDelta?.modifiedPaths ?? [])
-    ]));
+    });
   const summary =
     composeVerifySummary({ failures, partial, executed, skipped }) +
     describePreexisting(attribution) +
     describeNotes(notes) +
-    describeCutChecks(skipped);
+    describeCutChecks(skipped) +
+    (tests?.definitionPending
+      ? " The test definition was changed in this chat and has not run yet."
+      : "");
 
   return JSON.stringify({
     success,
