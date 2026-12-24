@@ -2,6 +2,7 @@ import { stat } from "node:fs/promises";
 import { readGuardedText } from "./workspace-read/text-source.js";
 import { extractRegexSkeleton } from "./file-skeleton.js";
 import { getFileSkeletonAst } from "../symbols/symbol-bridge.js";
+import { fileLines } from "./workspace-write/diff.js";
 import { validateSandbox } from "./workspace-write/guards.js";
 import { formatErrorEnvelope, formatToolResultEnvelope } from "../agent/tool-result-envelope.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
@@ -24,8 +25,10 @@ const DEFAULT_MAX_CHARS = 8_000;
 const EXCERPT_HEAD_LINES = 80;
 const EXCERPT_TAIL_LINES = 40;
 
+const textLines = (text: string) => fileLines(text.replaceAll("\r\n", "\n"));
+
 function excerptLines(content: string, maxChars: number): string {
-  const lines = content.split(/\r?\n/);
+  const lines = textLines(content);
   if (lines.join("\n").length <= maxChars) {
     return lines.map((line, index) => `${index + 1}: ${line}`).join("\n");
   }
@@ -85,7 +88,7 @@ async function reduceFileContent(
     path: relativePath,
     result: {
       strategy,
-      totalLines: raw.split(/\r?\n/).length,
+      totalLines: textLines(raw).length,
       totalChars: raw.length,
       reducedChars: reduced.length,
       content: reduced

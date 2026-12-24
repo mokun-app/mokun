@@ -71,16 +71,20 @@ export function readRangeFast(
     startPos = newlinePos + 1;
   }
 
-  if (lineIndex >= offset && lineIndex < endLine && !truncatedByBytes) {
-    const clipped = clipDisplayLine(text.slice(startPos));
-    if (clipped.clipped) truncatedLongLines = true;
-    tryPush(clipped.line);
+  // A final newline ends the last line; what follows it is no line of its own.
+  if (startPos < text.length || lineIndex === 0) {
+    if (lineIndex >= offset && lineIndex < endLine && !truncatedByBytes) {
+      const clipped = clipDisplayLine(text.slice(startPos));
+      if (clipped.clipped) truncatedLongLines = true;
+      tryPush(clipped.line);
+    }
+    lineIndex++;
   }
 
   return {
     content: selectedLines.join("\n"),
     lineCount: selectedLines.length,
-    totalLines: lineIndex + 1,
+    totalLines: lineIndex,
     truncatedByBytes,
     totalLinesExact: true,
     truncatedLongLines
@@ -165,7 +169,7 @@ export function readRangeStreaming(
       appendHead(text.slice(start));
     });
 
-    stream.on("end", () => finish(completeLine()));
+    stream.on("end", () => finish((lineIndex > 0 && head === "") || completeLine()));
     stream.on("error", (err) => {
       if (!done) reject(err);
     });

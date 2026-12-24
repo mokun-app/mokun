@@ -8,7 +8,8 @@ import {
   DEFAULT_LINE_LIMIT,
   readIndentationWindow,
   readNotice,
-  readSliceWindow
+  readSliceWindow,
+  stoppedAtLimit
 } from "./workspace-read/windows.js";
 import { validateSandbox } from "./workspace-write/guards.js";
 import { hashLinesStateful } from "./anchor-state-manager.js";
@@ -141,13 +142,13 @@ export class WorkspaceRead {
         : await readSliceWindow(absPath, stats.size, offset, limit);
 
     // Format with line numbers (optionally hash-anchored for precise edits)
-    const lines = window.content.split("\n");
-    const displayLines = includeAnchors
+    const lines = window.lineCount === 0 ? [] : window.content.split("\n");
+    const anchored = includeAnchors && lines.length > 0;
+    const displayLines = anchored
       ? hashLinesStateful(absPath, window.content, anchorTaskId).split("\n")
       : lines;
-    const formatted = formatNumberedRead(displayLines, window.displayOffset, includeAnchors);
-    const hitLimit = window.indentationAnchor === undefined && window.lineCount >= limit;
-    const lineLimited = hitLimit || window.truncatedByLines;
+    const formatted = formatNumberedRead(displayLines, window.displayOffset, anchored);
+    const lineLimited = stoppedAtLimit(window, limit) || window.truncatedByLines;
 
     return {
       success: true,

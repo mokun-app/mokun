@@ -1,3 +1,4 @@
+import { fileLines } from "../workspace-write/diff.js";
 import { extractIndentationBlockRange, type IndentationParams } from "./extractors.js";
 import { readRangeFast, readRangeStreaming } from "./readers.js";
 import { FAST_PATH_MAX_SIZE, readDisplayText } from "./text-source.js";
@@ -88,11 +89,11 @@ export async function readIndentationWindow(
     const display = await readDisplayText(absPath);
     raw = display.text;
     decodedAs = display.encoding;
-    totalLines = raw.split("\n").length;
+    totalLines = fileLines(raw).length;
   } else {
     windowStart = Math.max(0, indentation.anchorLine - 1 - STREAM_LINES_BEFORE_ANCHOR);
     const streamed = await readRangeStreaming(absPath, windowStart, STREAM_WINDOW_LINES, MAX_BYTES);
-    raw = streamed.content;
+    raw = `${streamed.content}\n`;
     totalLines = streamed.totalLines;
     totalLinesExact = streamed.totalLinesExact;
   }
@@ -101,7 +102,7 @@ export async function readIndentationWindow(
     indentation.anchorLine - windowStart,
     indentation
   );
-  const capped = readRangeFast(block.content, 0, limit, MAX_BYTES);
+  const capped = readRangeFast(`${block.content}\n`, 0, limit, MAX_BYTES);
   return {
     content: capped.content,
     displayOffset: windowStart + block.startLine,
@@ -115,6 +116,13 @@ export async function readIndentationWindow(
     ...(decodedAs ? { decodedAs } : {}),
     indentationAnchor: indentation.anchorLine
   };
+}
+
+/** A slice stopped at its line limit with more of the file behind it. */
+export function stoppedAtLimit(window: ReadWindow, limit: number): boolean {
+  if (window.indentationAnchor !== undefined || window.lineCount < limit) return false;
+  const last = window.displayOffset + window.lineCount - 1;
+  return !window.totalLinesExact || last < window.totalLines;
 }
 
 /** The trailing note: what was shown, whether more exists, and the call that continues. */
@@ -133,7 +141,7 @@ export function readNotice(window: ReadWindow, limit: number): string {
         ? ` The block is longer than the ${limit}-line limit; use ${next} to continue.`
         : ""
     })`;
-  } else if (window.lineCount >= limit) {
+  } else if (stoppedAtLimit(window, limit)) {
     notice = `(Showing lines ${first}-${last}${total}. Use ${next} to continue.)`;
   } else {
     notice = `(End of file - total ${window.totalLines} lines)`;

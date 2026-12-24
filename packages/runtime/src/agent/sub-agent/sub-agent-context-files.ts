@@ -15,6 +15,7 @@ import { readFile, stat } from "node:fs/promises";
 
 import { DEFAULT_MAX_CONTEXT_TOKENS } from "../../models/context-window-discovery.js";
 import { recordWorkspaceRead } from "../../tools/definitions/workspace-tools.js";
+import { fileLines } from "../../tools/workspace-write/diff.js";
 import { isBinaryFile } from "../../tools/workspace-read/utils.js";
 import { countTokens } from "../../utils/tokenizer.js";
 import type { SubAgentContextFile, SubAgentListedContextFile } from "./types.js";
@@ -107,7 +108,7 @@ export async function readSubAgentContextFiles(input: {
       listed.push({ path: filePath, reason: "budget" });
       continue;
     }
-    const lines = content.split("\n");
+    const lines = fileLines(content);
     const headLines = headWithinBudget(lines, remaining);
     const head = lines.slice(0, headLines).join("\n");
     embedded.push({ ...base, content: head, embeddedLines: headLines, totalLines: lines.length });

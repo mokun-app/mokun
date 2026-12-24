@@ -59,6 +59,51 @@ describe("workspace_read window", () => {
   });
 });
 
+describe("the end of a file", () => {
+  it("a final newline ends the last line and starts none", async () => {
+    const root = await folderWith({
+      "a.txt": "one\ntwo\n",
+      "b.txt": "one\ntwo",
+      "c.txt": "one\n\n"
+    });
+    for (const name of ["a.txt", "b.txt"]) {
+      const result = await read(root, name);
+      expect(result.content).toBe("1: one\n2: two\n\n(End of file - total 2 lines)");
+      expect(result).toMatchObject({ totalLines: 2, readLines: 2, truncated: false });
+    }
+    expect((await read(root, "c.txt")).content).toContain("1: one\n2: \n\n(End of file - total 2");
+  });
+
+  it("does not point behind the last line when the window ends on it", async () => {
+    const root = await folderWith({ "a.txt": "one\ntwo\n" });
+    const whole = await read(root, "a.txt", { limit: 2 });
+    expect(whole.content).toContain("(End of file - total 2 lines)");
+    expect(whole.truncated).toBe(false);
+    expect((await read(root, "a.txt", { limit: 1 })).content).toContain("Use offset=2 to continue");
+  });
+
+  it("shows no line behind the end", async () => {
+    const root = await folderWith({ "a.txt": "one\ntwo\n" });
+    const behind = await read(root, "a.txt", { offset: 3, includeAnchors: true });
+    expect(behind).toMatchObject({ readLines: 0 });
+    expect(behind.content).toBe("\n\n(End of file - total 2 lines)");
+  });
+
+  it("a block that runs to the end stops at the last line", async () => {
+    const root = await folderWith({ "b.py": "def f():\n    x = 1\n    return x\n" });
+    const block = await read(root, "b.py", { mode: "indentation", indentation: { anchorLine: 1 } });
+    expect(block.content).toContain("showing 1-3 of 3 total lines.");
+    expect(block.content).not.toContain("4:");
+  });
+
+  it("the excerpt numbers the same lines", async () => {
+    const root = await folderWith({ "a.txt": "one\r\ntwo\r\n" });
+    const reduced = await workspaceReduce(root, "a.txt", [], { mode: "excerpt" });
+    expect(reduced).toContain('"totalLines":2');
+    expect(reduced).not.toContain("3:");
+  });
+});
+
 describe("indentation block read", () => {
   it("includes the anchor line when it is the last line without a trailing newline", async () => {
     const root = await folderWith({ "b.py": "def f():\n    x = 1\n    return x" });

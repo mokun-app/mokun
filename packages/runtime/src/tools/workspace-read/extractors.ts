@@ -1,3 +1,5 @@
+import { fileLines } from "../workspace-write/diff.js";
+
 export interface IndentationParams {
   anchorLine: number;
   includeHeader?: boolean;
@@ -25,7 +27,7 @@ export function extractIndentationBlockRange(
   anchorLine: number,
   options: IndentationParams
 ): IndentationBlockResult {
-  const lines = content.split("\n");
+  const lines = fileLines(content);
   const totalLines = lines.length;
 
   const clampedAnchor = Math.max(0, Math.min(anchorLine - 1, totalLines - 1));
