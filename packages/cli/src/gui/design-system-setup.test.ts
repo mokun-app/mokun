@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { readChatProjectIndex } from "./chat-project-index.js";
+import { readChatProjectIndex } from "@mokun/runtime";
 import { createDesignSystemSetupProject } from "./design-system-setup.js";
 
 describe("design system setup project (host-side attach)", () => {

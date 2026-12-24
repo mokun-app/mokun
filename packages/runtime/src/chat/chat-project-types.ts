@@ -1,4 +1,4 @@
-import type { DesignProjectFact } from "@mokun/runtime";
+import type { DesignProjectFact } from "../design/design-project.js";
 
 export interface ProjectRecord {
   id: string;

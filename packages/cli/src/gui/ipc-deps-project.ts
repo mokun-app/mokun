@@ -40,7 +40,7 @@ import {
   markChatProjectViewed,
   readChatProjectIndex,
   rebuildChatProjectIndex
-} from "./chat-project-index.js";
+} from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { attachChatProjectDocument, removeChatProjectDocument } from "./chat-project-documents.js";
 import { addChatProjectLibraryFile } from "./chat-project-library-file.js";

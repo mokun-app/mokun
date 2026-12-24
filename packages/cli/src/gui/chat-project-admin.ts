@@ -15,7 +15,7 @@ import {
   saveChatProjectOrder,
   type ProjectRecord,
   type ProjectWorkingFolder
-} from "./chat-project-index.js";
+} from "@mokun/runtime";
 import {
   CHAT_PROJECT_MANIFEST,
   designFactProblem,

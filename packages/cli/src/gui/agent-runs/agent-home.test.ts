@@ -4,7 +4,7 @@ import path from "node:path";
 import { findAgentDefinitionFile, saveAgentDefinition } from "@mokun/runtime";
 import { describe, expect, it, vi } from "vitest";
 
-import { saveChatProject } from "../chat-project-index.js";
+import { saveChatProject } from "@mokun/runtime";
 import { createAgentsHost } from "./agent-ipc-host.js";
 import { agentRunHub } from "./agent-run-hub.js";
 import { harness, type Harness } from "./agent-runs-test-harness.js";

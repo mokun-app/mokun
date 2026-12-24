@@ -12,7 +12,7 @@ import {
   type ProjectDocumentRow
 } from "@mokun/runtime";
 
-import { findChatProject, saveChatProject, type ProjectRecord } from "./chat-project-index.js";
+import { findChatProject, saveChatProject, type ProjectRecord } from "@mokun/runtime";
 
 /**
  * A chat project's documents (`chat-project-index.ts` keeps them in the

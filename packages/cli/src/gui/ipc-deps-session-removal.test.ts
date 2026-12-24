@@ -9,9 +9,7 @@ vi.mock("@mokun/runtime", async (importOriginal) => ({
   deleteChatProjectData: vi.fn(async (options: { workspaceRoot: string }) => {
     removed.roots.push(options.workspaceRoot);
     return { deletedSessionIds: [] };
-  })
-}));
-vi.mock("./chat-project-index.js", () => ({
+  }),
   readChatProjectIndex: () => ({ projects: [] }),
   deletedChatProjectIds: () => new Set<string>(),
   isOrphanProjectRoot: () => false,

@@ -31,7 +31,7 @@ import {
   findChatProject,
   managedChatProjectRoot,
   projectWorkingFolderPathOf
-} from "./chat-project-index.js";
+} from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { hashWorkspace } from "./lockfile.js";
 import { resolveMemoryFeatureEnabled } from "./memory-feature-gate.js";

@@ -17,7 +17,7 @@ import {
   readChatProjectIndex,
   rebuildChatProjectIndex,
   removeChatProjectFromIndex
-} from "./chat-project-index.js";
+} from "@mokun/runtime";
 
 const dirs: string[] = [];
 

@@ -12,14 +12,14 @@ import {
   readChatProjectIndex,
   saveChatProject,
   type DesignFolderRecord
-} from "./chat-project-index.js";
+} from "@mokun/runtime";
 import {
   findDesignFolder,
   readDesignFolders,
   removeDesignFolderFromIndex,
   saveDesignFolder
 } from "./design-folder-index.js";
-import { designFoldersRoot } from "./design-folder-manifest.js";
+import { designFoldersRoot } from "@mokun/runtime";
 import {
   designSystemProblem,
   saveFolderWithSystem,

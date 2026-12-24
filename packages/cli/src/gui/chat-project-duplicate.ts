@@ -13,12 +13,7 @@ import {
 } from "@mokun/runtime";
 
 import { getChatProject, uniqueProjectId } from "./chat-project-admin.js";
-import {
-  findChatProject,
-  projectsRoot,
-  saveChatProject,
-  type ProjectRecord
-} from "./chat-project-index.js";
+import { findChatProject, projectsRoot, saveChatProject, type ProjectRecord } from "@mokun/runtime";
 import { copyProjectTree, prefixRemap, type PathRemap } from "./project-tree-copy.js";
 
 /**

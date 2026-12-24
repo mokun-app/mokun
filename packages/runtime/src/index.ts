@@ -140,3 +140,8 @@ export { LiveRuntimeClient } from "./mokun-mcp-server/live-runtime-client.js";
 export type { LiveRuntimeEndpoint } from "./mokun-mcp-server/live-runtime-client.js";
 export type { MokunMcpPermissionMode } from "./mokun-mcp-server/mokun-mcp-tools.js";
 export { pruneStaleCompileCaches } from "./platform/compile-cache-prune.js";
+export * from "./chat/chat-project-index.js";
+export * from "./chat/chat-project-manifest.js";
+export * from "./chat/chat-project-types.js";
+export * from "./chat/design-folder-manifest.js";
+export { canonicalizePath } from "./utils/canonical-path.js";

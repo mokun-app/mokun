@@ -10,7 +10,7 @@ import {
 } from "@mokun/runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { chatWorkspaceDir } from "../chat-project-index.js";
+import { chatWorkspaceDir } from "@mokun/runtime";
 import { openBackgroundSession } from "../ipc-session-deps.js";
 import { saveSessionScope } from "../session-persist.js";
 import { workbenchHub } from "../workbench-wiring.js";

@@ -2,7 +2,7 @@
 //! connected (Swift `WelcomeRecentEntry.merged` reads the same index from disk).
 //!
 //! The runtime is the one writer of `<data root>/Chat Projects/index.json`
-//! (`packages/cli/src/gui/chat-project-index.ts`, atomic rename). This module
+//! (`packages/runtime/src/chat/chat-project-index.ts`, atomic rename). This module
 //! only reads it: a missing or corrupt index, or a record without an id or
 //! name, lists as nothing — never an error, never a rewrite.
 

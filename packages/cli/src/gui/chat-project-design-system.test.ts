@@ -12,7 +12,7 @@ import {
   updateChatProject
 } from "./chat-project-admin.js";
 import { duplicateChatProject } from "./chat-project-duplicate.js";
-import { findChatProject, rebuildChatProjectIndex } from "./chat-project-index.js";
+import { findChatProject, rebuildChatProjectIndex } from "@mokun/runtime";
 
 const dirs: string[] = [];
 

@@ -12,11 +12,7 @@ import {
   updateChatProject
 } from "./chat-project-admin.js";
 import { archivedProjectRoots } from "./chat-project-archive.js";
-import {
-  ensureChatProjectIndex,
-  findChatProject,
-  rebuildChatProjectIndex
-} from "./chat-project-index.js";
+import { ensureChatProjectIndex, findChatProject, rebuildChatProjectIndex } from "@mokun/runtime";
 
 const dirs: string[] = [];
 afterEach(() => {

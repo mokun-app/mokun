@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { noteSuppressedError } from "@mokun/runtime";
+import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isProjectFolderId, nowSeconds } from "./chat-project-manifest.js";
 import type { DesignFolderRecord } from "./chat-project-types.js";
 

@@ -179,7 +179,7 @@ describe("Swift client boundary inventory (Phase 2)", () => {
   });
 
   it("keeps the Mac a reader of the runtime-owned chat project index", () => {
-    // `packages/cli/src/gui/chat-project-index.ts` is the one writer; a second
+    // `packages/runtime/src/chat/chat-project-index.ts` is the one writer; a second
     // writer in the client once overwrote projects created by other clients.
     const text = readFileSync(CHAT_PROJECT_STORE, "utf8");
     expect(text).not.toMatch(/\.write\(to:|JSONEncoder\(\)|moveItem\(|copyItem\(|removeItem\(/);

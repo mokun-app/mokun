@@ -1,6 +1,6 @@
 import { addFileToProjectLibrary, type LibraryAddResult } from "@mokun/runtime";
 
-import { findChatProject } from "./chat-project-index.js";
+import { findChatProject } from "@mokun/runtime";
 
 /**
  * Add a file or folder the user chose to a chat project's library

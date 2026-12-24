@@ -22,7 +22,7 @@ import {
 } from "@mokun/runtime";
 import { canonicalizePath, hashWorkspace } from "./lockfile.js";
 import { resolveMemoryLinks } from "./memory-links.js";
-import { isOrphanProjectRoot } from "./chat-project-index.js";
+import { isOrphanProjectRoot } from "@mokun/runtime";
 import { findDesignFolder } from "./design-folder-index.js";
 
 type ChatProjectDocument = {

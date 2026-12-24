@@ -7,11 +7,7 @@
 // it); this is not the per-chat archive (`setSessionArchived`).
 import path from "node:path";
 
-import {
-  readChatProjectIndex,
-  SHARED_CHAT_PROJECT_ID,
-  type ProjectRecord
-} from "./chat-project-index.js";
+import { readChatProjectIndex, SHARED_CHAT_PROJECT_ID, type ProjectRecord } from "@mokun/runtime";
 
 export function isArchivedProject(record: Pick<ProjectRecord, "archivedAt">): boolean {
   return typeof record.archivedAt === "number" && record.archivedAt > 0;

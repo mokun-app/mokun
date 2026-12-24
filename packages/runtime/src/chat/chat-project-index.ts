@@ -8,7 +8,7 @@ import {
   CHAT_PROJECTS_DIR,
   SHARED_CHAT_PROJECT_ID,
   SHARED_CHAT_SUMMARY
-} from "@mokun/runtime";
+} from "./chat-session-layout.js";
 import {
   isProjectFolderId,
   nowSeconds,
@@ -21,7 +21,7 @@ import {
 } from "./chat-project-manifest.js";
 import type { ChatProjectIndex, DesignFolderRecord, ProjectRecord } from "./chat-project-types.js";
 import { atFolderRoot, isDesignFolderRecord, scanDesignFolders } from "./design-folder-manifest.js";
-import { canonicalizePath } from "./lockfile.js";
+import { canonicalizePath } from "../utils/canonical-path.js";
 
 export type {
   ChatProjectIndex,

@@ -10,7 +10,7 @@ import {
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { listChatProjects } from "./chat-project-admin.js";
-import { readChatProjectIndex } from "./chat-project-index.js";
+import { readChatProjectIndex } from "@mokun/runtime";
 import {
   attachChatProjectReadOnlyPath,
   removeChatProjectReadOnlyPath,

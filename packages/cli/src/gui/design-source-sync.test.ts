@@ -6,7 +6,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { listProjectArtifactPreviews, readSystemSync } from "@mokun/runtime";
 
 import { updateChatProject } from "./chat-project-admin.js";
-import { findChatProject, type ProjectRecord } from "./chat-project-index.js";
+import { findChatProject, type ProjectRecord } from "@mokun/runtime";
 import { openRepoInDesign } from "./design-to-chat.js";
 import { designSourcePlan, syncDesignSources, touchesDesignSources } from "./design-source-sync.js";
 

@@ -13,11 +13,7 @@ import {
 } from "./chat-project-admin.js";
 import { buildChatWorkspaceSummary } from "./chat-project-context.js";
 import { duplicateChatProject } from "./chat-project-duplicate.js";
-import {
-  findChatProject,
-  rebuildChatProjectIndex,
-  readChatProjectIndex
-} from "./chat-project-index.js";
+import { findChatProject, rebuildChatProjectIndex, readChatProjectIndex } from "@mokun/runtime";
 import { saveDesignFolder } from "./design-folder-index.js";
 import {
   attachDesignFolderReadOnlyPath,

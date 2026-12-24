@@ -8,7 +8,7 @@ import {
   findChatProject,
   saveChatProject,
   type ProjectRecord
-} from "./chat-project-index.js";
+} from "@mokun/runtime";
 
 /**
  * The project working folder: the one folder every chat of a chat project may

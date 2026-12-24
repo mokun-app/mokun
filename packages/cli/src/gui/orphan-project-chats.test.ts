@@ -11,7 +11,7 @@ import {
   ensureChatProjectIndex,
   readChatProjectIndex,
   SHARED_CHAT_PROJECT_ID
-} from "./chat-project-index.js";
+} from "@mokun/runtime";
 import { sessionIpcDeps } from "./ipc-deps-session.js";
 import { sessionRemovalIpcDeps } from "./ipc-deps-session-removal.js";
 import { purgeOrphanProjectChats } from "./orphan-project-chats.js";

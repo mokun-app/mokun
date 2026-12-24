@@ -15,7 +15,7 @@ import {
 } from "@mokun/runtime";
 import { vi } from "vitest";
 
-import { saveChatProject } from "../chat-project-index.js";
+import { saveChatProject } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import { openBackgroundSession } from "../ipc-session-deps.js";
 import { loadProjectAgents } from "./agent-catalog.js";

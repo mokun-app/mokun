@@ -15,7 +15,7 @@ import {
   type IpcServerDeps
 } from "@mokun/runtime";
 
-import { readChatProjectIndex, saveChatProject } from "./chat-project-index.js";
+import { readChatProjectIndex, saveChatProject } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 
 /**

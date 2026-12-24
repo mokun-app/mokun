@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { createChatProject } from "./chat-project-admin.js";
-import { findChatProject, readChatProjectIndex } from "./chat-project-index.js";
+import { findChatProject, readChatProjectIndex } from "@mokun/runtime";
 import { openInDesign, openRepoInDesign } from "./design-to-chat.js";
 
 const dirs: string[] = [];

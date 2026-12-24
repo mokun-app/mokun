@@ -19,7 +19,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { createChatProject, updateChatProject } from "./chat-project-admin.js";
-import { findChatProject, readChatProjectIndex, projectsRoot } from "./chat-project-index.js";
+import { findChatProject, readChatProjectIndex, projectsRoot } from "@mokun/runtime";
 import { duplicateChatProject } from "./chat-project-duplicate.js";
 import { resolveLibraryDocument, setFileInContext } from "@mokun/runtime";
 

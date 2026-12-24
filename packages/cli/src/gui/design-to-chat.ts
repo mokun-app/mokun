@@ -33,7 +33,7 @@ import {
   removeChatProjectFromIndex,
   saveChatProject,
   type ProjectRecord
-} from "./chat-project-index.js";
+} from "@mokun/runtime";
 import { findDesignFolder } from "./design-folder-index.js";
 
 /**

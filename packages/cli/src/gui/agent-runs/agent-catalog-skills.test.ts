@@ -6,7 +6,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { DEFAULT_SKILL_SETTINGS, SkillService, saveAgentDefinition } from "@mokun/runtime";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { chatWorkspaceDir } from "../chat-project-index.js";
+import { chatWorkspaceDir } from "@mokun/runtime";
 import { agentTrustSubject, loadProjectAgents, type AgentProject } from "./agent-catalog.js";
 
 function writeSkill(root: string, id: string, body = `Body of ${id}.`): void {

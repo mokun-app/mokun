@@ -25,7 +25,7 @@ import {
   saveChatProject,
   type DesignFolderRecord,
   type ProjectRecord
-} from "./chat-project-index.js";
+} from "@mokun/runtime";
 import { findDesignFolder, readDesignFolders, saveDesignFolder } from "./design-folder-index.js";
 
 /**

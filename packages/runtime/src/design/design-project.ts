@@ -7,7 +7,7 @@ import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
  * Design projects: a chat project whose
  * user declared what it designs. The fact is a user declaration made in the
  * client — never inferred from chat text — and lives on the chat project
- * record (`packages/cli/src/gui/chat-project-index.ts`).
+ * record (`packages/runtime/src/chat/chat-project-index.ts`).
  */
 
 /**

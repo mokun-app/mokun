@@ -4,9 +4,9 @@ import path from "node:path";
 import {
   CHAT_PROJECT_FOLDERS_DIR,
   CHAT_PROJECT_MANIFEST,
-  CHAT_PROJECTS_DIR,
-  noteSuppressedError
-} from "@mokun/runtime";
+  CHAT_PROJECTS_DIR
+} from "./chat-session-layout.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { ProjectRecord } from "./chat-project-types.js";
 
 export function projectsRoot(configDir: string): string {

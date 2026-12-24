@@ -6,7 +6,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import type { IpcServerDeps } from "@mokun/runtime";
 
 import { createChatProject } from "./chat-project-admin.js";
-import { findChatProject } from "./chat-project-index.js";
+import { findChatProject } from "@mokun/runtime";
 import {
   addPendingBriefFile,
   deliverPendingBrief,

@@ -11,7 +11,7 @@ import {
   rebuildChatProjectIndex,
   saveChatProject,
   writeManifest
-} from "./chat-project-index.js";
+} from "@mokun/runtime";
 import { setChatProjectWorkingFolder } from "./chat-project-working-folder.js";
 import { grantedFolderRoots } from "./granted-folders.js";
 import { chatProjectIpcDeps } from "./ipc-deps-project.js";

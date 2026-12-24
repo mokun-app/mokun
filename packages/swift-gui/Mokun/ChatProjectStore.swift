@@ -1,7 +1,7 @@
 // ChatProjectStore.swift
 // Projection of the runtime-owned chat projects plus the Mac's active-project choice.
 //
-// The runtime (`packages/cli/src/gui/chat-project-index.ts`) is the only writer of
+// The runtime (`packages/runtime/src/chat/chat-project-index.ts`) is the only writer of
 // `Chat Projects/index.json` and the project manifests — the same owner the iOS
 // companion and the Tauri client go through. This store reads the index once at
 // launch (the chat runtime is started *in* the active project's folder, so the

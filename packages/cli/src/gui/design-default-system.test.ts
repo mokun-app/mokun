@@ -12,11 +12,7 @@ import {
 } from "@mokun/runtime";
 
 import { createChatProject, updateChatProject } from "./chat-project-admin.js";
-import {
-  SHARED_CHAT_PROJECT_ID,
-  ensureChatProjectIndex,
-  findChatProject
-} from "./chat-project-index.js";
+import { SHARED_CHAT_PROJECT_ID, ensureChatProjectIndex, findChatProject } from "@mokun/runtime";
 import { reapplyAppDefault } from "./design-folder-system.js";
 import { createDesignFolder, moveDesignToFolder } from "./design-folders.js";
 

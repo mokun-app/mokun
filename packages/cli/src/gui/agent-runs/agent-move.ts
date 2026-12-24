@@ -10,7 +10,7 @@ import {
   type AgentWriteScope
 } from "@mokun/runtime";
 
-import { SHARED_CHAT_PROJECT_ID } from "../chat-project-index.js";
+import { SHARED_CHAT_PROJECT_ID } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import { advanceScheduleCursors } from "./agent-pause.js";
 import {

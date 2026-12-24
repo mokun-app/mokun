@@ -33,7 +33,7 @@ import {
 import { listChatProjects } from "./chat-project-admin.js";
 import { startOrphanChatPurge } from "./orphan-project-chats.js";
 import { classifyChatSession } from "./chat-project-context.js";
-import { readChatProjectIndex } from "./chat-project-index.js";
+import { readChatProjectIndex } from "@mokun/runtime";
 import { registerHardShutdownHook } from "./hard-shutdown.js";
 import { appDefaultPickOf, mainPickOf, sessionPickOf } from "./wire-agent-controller-serving.js";
 import type { FocusAudience } from "./focus-cell.js";

@@ -9,7 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { LEGACY_UNSCOPED_WORKSPACE_HASH, normalizeMemoryLinkIds } from "@mokun/runtime";
-import { readChatProjectIndex, type ProjectRecord } from "./chat-project-index.js";
+import { readChatProjectIndex, type ProjectRecord } from "@mokun/runtime";
 import { canonicalizePath, hashWorkspace } from "./lockfile.js";
 
 export type ResolvedMemoryLinks = {

@@ -1,13 +1,5 @@
 import { createHash } from "node:crypto";
-import {
-  mkdirSync,
-  readFileSync,
-  realpathSync,
-  renameSync,
-  unlinkSync,
-  writeFileSync,
-  chmodSync
-} from "node:fs";
+import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync, chmodSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -17,7 +9,8 @@ import {
   unknownErrorMessage,
   noteSuppressedError,
   readPidStartTime,
-  readPidStartTimeAsync
+  readPidStartTimeAsync,
+  canonicalizePath
 } from "@mokun/runtime";
 
 export function getRunDir(): string {
@@ -49,16 +42,7 @@ export function ensureRunDir(): string {
  */
 export const HEARTBEAT_STALE_MS = 45_000;
 
-export { readPidStartTime, readPidStartTimeAsync };
-
-/** Resolve a path to its canonical form (handles case differences on macOS). */
-export function canonicalizePath(p: string): string {
-  try {
-    return realpathSync(p);
-  } catch {
-    return path.resolve(p);
-  }
-}
+export { readPidStartTime, readPidStartTimeAsync, canonicalizePath };
 
 export function hashWorkspace(workspaceRoot: string): string {
   return createHash("sha256").update(canonicalizePath(workspaceRoot)).digest("hex").slice(0, 16);

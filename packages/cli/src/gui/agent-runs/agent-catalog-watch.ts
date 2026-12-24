@@ -6,7 +6,7 @@
 import path from "node:path";
 import { workspaceChangeFeed } from "@mokun/runtime";
 
-import { readChatProjectIndex } from "../chat-project-index.js";
+import { readChatProjectIndex } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import { servesProjectAgents, sharedAgentProject } from "./agent-catalog.js";
 

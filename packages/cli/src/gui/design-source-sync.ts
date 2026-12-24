@@ -21,7 +21,7 @@ import {
 
 import { chatProjectSources } from "./chat-project-context.js";
 import { copyRepoSystem, ownedRepoSystem } from "./design-folder-system.js";
-import type { ProjectRecord } from "./chat-project-index.js";
+import type { ProjectRecord } from "@mokun/runtime";
 
 /**
  * A design whose system comes from a code workspace stays in step with it. The watcher is the freshness watcher of the

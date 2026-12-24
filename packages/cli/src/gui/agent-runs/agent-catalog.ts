@@ -39,7 +39,7 @@ import {
   readChatProjectIndex,
   SHARED_CHAT_PROJECT_ID,
   type ProjectRecord
-} from "../chat-project-index.js";
+} from "@mokun/runtime";
 import { isArchivedProject } from "../chat-project-archive.js";
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import { focusedProject } from "../project-context.js";

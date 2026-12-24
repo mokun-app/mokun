@@ -9,7 +9,7 @@ import {
   projectFolderIdOfRoot,
   readChatProjectIndex,
   removeChatProjectFromIndex
-} from "./chat-project-index.js";
+} from "@mokun/runtime";
 import { hashWorkspace } from "./lockfile.js";
 import { deleteStoredChat, purgeOrphanProjectChats } from "./orphan-project-chats.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";

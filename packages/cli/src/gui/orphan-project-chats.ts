@@ -8,11 +8,7 @@ import {
 } from "@mokun/runtime";
 
 import { existingAgentRunHub } from "./agent-runs/agent-run-hub.js";
-import {
-  deletedChatProjectIds,
-  isOrphanProjectRoot,
-  projectFolderIdOfRoot
-} from "./chat-project-index.js";
+import { deletedChatProjectIds, isOrphanProjectRoot, projectFolderIdOfRoot } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 
 /** The stored chat's records and trees, with the runtime state that went with it. */

@@ -3,7 +3,7 @@ import path from "node:path";
 import { SYSTEM_SYNC_FILE, noteSuppressedError } from "@mokun/runtime";
 import type { WorkspaceChangeBatch } from "@mokun/runtime";
 
-import { readChatProjectIndex, type ProjectRecord } from "./chat-project-index.js";
+import { readChatProjectIndex, type ProjectRecord } from "@mokun/runtime";
 import {
   designSourcePlan,
   syncDesignSources,

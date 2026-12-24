@@ -7,7 +7,7 @@ import {
 } from "@mokun/runtime";
 
 import { chatProjectSources } from "./chat-project-context.js";
-import { readStoredChatProjectIndex } from "./chat-project-index.js";
+import { readStoredChatProjectIndex } from "@mokun/runtime";
 
 /**
  * The folders the shared chat index must keep rows for: every chat project on
