@@ -25719,6 +25719,40 @@
         }
       }
     },
+    "Its chat is no longer available on your %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Chat dazu ist auf deinem %@ nicht mehr verfügbar."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su chat ya no está disponible en tu %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son chat n’est plus disponible sur votre %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このメッセージのチャットは %@ で利用できなくなりました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对应的聊天在你的 %@ 上已不可用。"
+          }
+        }
+      }
+    },
     "Waiting for your %@" : {
       "localizations" : {
         "de" : {

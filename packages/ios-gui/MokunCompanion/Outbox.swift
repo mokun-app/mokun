@@ -10,6 +10,11 @@ struct OutboxItem: Codable, Identifiable, Equatable {
     let surface: String
     var text: String
     let createdAt: Date
+    /// Set while its chat is not on the computer's list: it is not sent, only shown until the person
+    /// deletes it or the chat is listed again. Optional so a stored queue without it still reads.
+    var chatGone: Bool? = nil
+
+    var isStranded: Bool { chatGone == true }
 }
 
 /// The ordered queue of waiting messages. Pure value: ordering, cancel and edit are tested without I/O.
@@ -39,7 +44,22 @@ struct OutboxQueue: Codable, Equatable {
     func items(inSession sessionId: String) -> [OutboxItem] { items.filter { $0.sessionId == sessionId } }
 
     /// What one runtime surface has to send, oldest first.
-    func pending(surface: String) -> [OutboxItem] { items.filter { $0.surface == surface } }
+    func pending(surface: String) -> [OutboxItem] { items.filter { $0.surface == surface && !$0.isStranded } }
+
+    /// The messages whose chat is gone, oldest first.
+    var stranded: [OutboxItem] { items.filter(\.isStranded) }
+
+    /// Marks the messages of the chats `sessionIds` as gone or back; returns whether any changed.
+    @discardableResult
+    mutating func mark(chatGone: Bool, sessions sessionIds: Set<String>) -> Bool {
+        var changed = false
+        for index in items.indices
+        where sessionIds.contains(items[index].sessionId) && items[index].isStranded != chatGone {
+            items[index].chatGone = chatGone
+            changed = true
+        }
+        return changed
+    }
 
     static func surfaceKey(_ surface: RuntimeSurface) -> String { surface.codeProjectId ?? "chat" }
 
@@ -101,7 +121,33 @@ final class Outbox: ObservableObject {
         persist()
     }
 
-    func items(inSession sessionId: String) -> [OutboxItem] { queue.items(inSession: sessionId) }
+    /// The messages waiting in this chat; a stranded one is in `stranded` instead.
+    func items(inSession sessionId: String) -> [OutboxItem] {
+        queue.items(inSession: sessionId).filter { !$0.isStranded }
+    }
+
+    /// The messages of every chat that is gone: no chat is left to show them in.
+    var stranded: [OutboxItem] { queue.stranded }
+
+    /// What a complete chat list says: a chat it dropped strands its messages, one it names frees them.
+    /// Returns whether a message became sendable again.
+    @discardableResult
+    func follow(listed: Set<String>, dropped: Set<String>) -> Bool {
+        let gone = mark(chatGone: true, sessions: dropped)
+        let back = mark(chatGone: false, sessions: listed)
+        if gone || back { persist() }
+        return back
+    }
+
+    /// Publishes only a change: a list arrives far more often than a chat leaves it. A stranded message
+    /// drops the refusal it had.
+    private func mark(chatGone: Bool, sessions sessionIds: Set<String>) -> Bool {
+        var next = queue
+        guard next.mark(chatGone: chatGone, sessions: sessionIds) else { return false }
+        queue = next
+        for item in next.stranded where refusals[item.id] != nil { refusals[item.id] = nil }
+        return true
+    }
 
     /// Why the Mac refused a waiting message, by item id; the row says so until it is edited or cancelled.
     @Published private(set) var refusals: [String: String] = [:]
@@ -113,8 +159,8 @@ final class Outbox: ObservableObject {
     }
 
     /// Sends this surface's waiting messages, each chat's in order. A message the Mac refuses stays queued
-    /// with its reason and holds back only its own chat; the other chats' messages still go out. When the
-    /// Mac cannot be reached, everything waits.
+    /// with its reason and holds back only its own chat; the other chats' messages still go out. A chat the
+    /// Mac does not have strands its messages. When the Mac cannot be reached, everything waits.
     func flush(surface: RuntimeSurface, send: (OutboxItem) async -> SendResult) async {
         let key = OutboxQueue.surfaceKey(surface)
         let host = loadedHost
@@ -131,10 +177,14 @@ final class Outbox: ObservableObject {
                 refusals[next.id] = nil
                 queue.cancel(id: next.id)
                 persist()
-            case .rejected(_, let reason, _):
+            case .rejected(let code, let reason, _):
                 if result.isUnreachable { return }
-                refusals[next.id] = reason
-                held.insert(next.sessionId)
+                if code == SendResult.chatGoneCode {
+                    if mark(chatGone: true, sessions: [next.sessionId]) { persist() }
+                } else {
+                    refusals[next.id] = reason
+                    held.insert(next.sessionId)
+                }
             }
         }
     }
@@ -156,6 +206,16 @@ extension ChatCache {
 
 extension SendResult {
     static let unreachableCode = "unreachable"
+    static let chatGoneCode = "chat_gone"
+
+    /// The result of a `sendMessage` reply. A send opens a saved chat by itself, so "not open" here means
+    /// the computer has none under this id.
+    static func ofSend(data: Data?, status: Int?) -> SendResult {
+        let result = decode(from: data, status: status)
+        guard let data, let status, case .rejected(_, let reason, let missing) = result,
+              CompanionAPI.isSessionNotOpenReply(data, status: status) else { return result }
+        return .rejected(code: chatGoneCode, reason: reason, missing: missing)
+    }
 
     /// Whether this send's text may wait in the outbox: plain text the Mac did not take, written for the
     /// computer this client still talks to. The outbox of another computer has no chat to show it in.

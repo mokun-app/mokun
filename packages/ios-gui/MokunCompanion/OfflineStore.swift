@@ -68,6 +68,11 @@ struct OfflineStore: Sendable {
         try? FileManager.default.removeItem(at: root)
     }
 
+    /// The names of the files and folders directly under `folder`; empty when there is none.
+    func names(in folder: String) -> [String] {
+        (try? FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent(folder).path)) ?? []
+    }
+
     // MARK: Budget
 
     struct Entry: Equatable {

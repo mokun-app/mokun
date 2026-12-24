@@ -74,6 +74,11 @@ struct SessionSummary: Codable, Identifiable, Hashable {
     var isArchived: Bool { archivedAt != nil }
     var isPinned: Bool { pinnedAt != nil }
 
+    /// Whether this row leaving the chat list says the phone may no longer see the chat. The Mac lists an
+    /// empty chat only while it is focused and an agent's run chat only while it matters, so theirs does
+    /// not; a code run chat still leaves with the other code chats.
+    var leavesListOnlyWhenGone: Bool { messageCount != 0 && (kind == "code" || origin?.isRun != true) }
+
     /// The row label; a missing or blank title reads as one default, whichever list shows it.
     var displayTitle: String {
         title?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty ?? String(localized: "Untitled chat")

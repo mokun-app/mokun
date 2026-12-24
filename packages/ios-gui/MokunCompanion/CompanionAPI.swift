@@ -392,11 +392,29 @@ final class CompanionAPI: ObservableObject {
         }
         let catalog = await fetchProjectCatalog() ?? projectCatalog
         guard epoch == hostEpoch else { return }
+        applyListing(listed, catalog: catalog)
+    }
+
+    /// Takes over a complete chat list the computer answered with: the list on screen and in the cache,
+    /// and what the phone keeps for chats that were in the list before and are not any more.
+    func applyListing(_ listed: [SessionSummary], catalog: [ChatProjectEntry]?) {
+        let ids = Set(listed.map(\.id))
+        let dropped = Set((sessions + designChats).filter(\.leavesListOnlyWhenGone).map(\.id)).subtracting(ids)
         projectCatalog = catalog
         designChats = listed.filter(\.isDesignProject)
         sessions = ChatProjectCatalog.reconcile(listed, catalog: catalog)
+        // A dropped chat is neither written back nor focused again: focusing an unknown id creates it.
+        cachePending.drop(dropped)
+        if let shown = displayedSessionId, dropped.contains(shown) {
+            displayedSessionId = nil
+            heldTranscript = nil
+        }
         // The next Mac may be selected before this client has left the old one.
-        if lastHost == nil || lastHost?.id == ChatCache.activeHost { ChatCache.saveSessions(sessions) }
+        if lastHost == nil || lastHost?.id == ChatCache.activeHost {
+            // Before the new list is stored: the old one is the only record of what was listed.
+            forgetDropped(dropped, listed: ids)
+            ChatCache.saveSessions(sessions)
+        }
         lastSyncedAt = Date()
     }
 
@@ -622,7 +640,7 @@ final class CompanionAPI: ObservableObject {
         if reply == nil, epoch == hostEpoch {
             reply = await rawAction("sendMessage", params: params, sessionId: sessionId)
         }
-        return SendResult.decode(from: reply?.data, status: reply?.status)
+        return SendResult.ofSend(data: reply?.data, status: reply?.status)
     }
 
     /// Regenerate the last assistant reply (needs the user/assistant pair ids).

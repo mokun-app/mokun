@@ -5,7 +5,7 @@ import UIKit
 
 /// What the phone fetches before it is asked, so the latest chats read without the Mac.
 enum OfflinePrefetchPolicy {
-    /// Most recent chats, code chats included, kept readable offline without having been opened.
+    /// Most recent listed chats kept readable offline without having been opened.
     /// @provenance design
     static let recentChats = 30
 
@@ -130,6 +130,15 @@ extension CompanionAPI {
         ChatCache.markSynced(now)
     }
 
+    /// After a complete list: the stored files of the chats it dropped go, and their waiting messages
+    /// stop waiting until the chat is listed again. A chat the list never held is left alone.
+    func forgetDropped(_ dropped: Set<String>, listed: Set<String>) {
+        ChatCache.remove(chats: dropped)
+        if Outbox.shared.follow(listed: listed, dropped: dropped), status == .connected {
+            retryOutboxWhileConnected()
+        }
+    }
+
     func flushOutbox() async {
         await Outbox.shared.flush(surface: surface) { [weak self] item in
             guard let self else { return .rejected(code: SendResult.unreachableCode, reason: "", missing: []) }
@@ -144,8 +153,8 @@ extension CompanionAPI {
             isConnected: status == .connected)
     }
 
-    /// The chat surface fetches for every chat, code chats included: the Mac serves their transcripts
-    /// without waking their repo.
+    /// The chat surface fetches for every listed chat. Code chats are listed only while the computer
+    /// allows them from the phone; it serves their transcripts without waking their repo.
     func prefetchRecent() async {
         guard !surface.isCode else { return }
         let targets = OfflinePrefetchPolicy.targets(sessions: sessions, transcriptAge: ChatCache.transcriptAge)
@@ -154,7 +163,8 @@ extension CompanionAPI {
             // The open chat is written from the live stream.
             guard session.id != onScreenSessionId else { continue }
             let messages = await peekSession(session.id)
-            guard !messages.isEmpty else { continue }
+            // A list that arrived meanwhile may have dropped the chat: it is not stored again.
+            guard !messages.isEmpty, sessions.contains(where: { $0.id == session.id }) else { continue }
             let todos = ChatCache.loadTranscript(for: session.id)?.todos
             ChatCache.saveInBackground(ChatCacheSnapshot(messages: messages, sessionId: session.id, todos: todos))
             guard rank < OfflinePrefetchPolicy.detailedChats else { continue }

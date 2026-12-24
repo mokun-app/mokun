@@ -20,6 +20,11 @@ struct ChatCachePending {
 
     mutating func stage(_ next: ChatCacheSnapshot) { snapshot = next }
 
+    /// Forgets the pending snapshot of a chat that is gone, so it is not written back.
+    mutating func drop(_ sessionIds: Set<String>) {
+        if let pending = snapshot, sessionIds.contains(pending.sessionId) { snapshot = nil }
+    }
+
     mutating func take() -> ChatCacheSnapshot? {
         defer { snapshot = nil }
         return snapshot
@@ -98,6 +103,11 @@ enum ChatCache {
         static let messages = "messages"
         static let meta = "meta.json"
         static let outbox = "outbox.json"
+        static let images = "images"
+        /// Folders holding one subfolder per chat.
+        static let perChatFolders = ["turns", "texts", "steps"]
+        /// The first part of a picture's key: a workspace file, a chat's artifact.
+        static let imageKinds = ["ws", "art"]
 
         static func transcript(_ sessionId: String) -> String { "messages/\(safeName(sessionId)).json" }
         static func turn(_ sessionId: String, _ turnId: String) -> String {
@@ -232,6 +242,27 @@ enum ChatCache {
     }
 
     static func loadImage(key: String) -> Data? { store()?.read(Paths.image(key)) }
+
+    // MARK: Chats that left the list
+
+    /// Removes the stored transcript, step data, long texts and pictures of the chats `sessionIds`. The
+    /// outbox is no chat's file: a waiting message stays.
+    static func remove(chats sessionIds: Set<String>) {
+        guard !sessionIds.isEmpty else { return }
+        enqueue { removeFiles(of: sessionIds, in: $0) }
+    }
+
+    private static func removeFiles(of sessionIds: Set<String>, in store: OfflineStore) {
+        for id in sessionIds {
+            store.remove(Paths.transcript(id))
+            for folder in Paths.perChatFolders { store.remove("\(folder)/\(Paths.safeName(id))") }
+        }
+        // A picture's key is `<kind>|<chat>|<path>`.
+        let prefixes = sessionIds.flatMap { id in Paths.imageKinds.map { Paths.safeName("\($0)|\(id)|") } }
+        for name in store.names(in: Paths.images) where prefixes.contains(where: { name.hasPrefix($0) }) {
+            store.remove("\(Paths.images)/\(name)")
+        }
+    }
 
     // MARK: Sync time
 
