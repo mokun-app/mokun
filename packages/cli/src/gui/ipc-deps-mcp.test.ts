@@ -251,6 +251,28 @@ describe("mcpIpcDeps project targeting", () => {
     expect(await pendingNames(deps, ["typed"])).toEqual([]);
   });
 
+  it("answers an edit and lists a server with the names it keeps", async () => {
+    const { deps } = setup();
+    const remote = {
+      name: "ledger",
+      url: "https://mcp.example.com/mcp",
+      headers: { "X-Team": "blue" }
+    };
+    const stdio = { name: "notes-env", command: "node", env: { NOTES_DIR: "/srv/notes" } };
+    await deps.addMcpServer(JSON.stringify(remote), false, undefined, "project");
+    await deps.addMcpServer(JSON.stringify(stdio), false, undefined, "project");
+
+    const edit = { name: "notes-env", command: "node", args: ["server.js"] };
+    expect(await deps.updateMcpServer("notes-env", JSON.stringify(edit), "project")).toEqual({
+      envNames: ["NOTES_DIR"],
+      headerNames: []
+    });
+    const { servers } = await deps.listMcpServers();
+    const listed = (name: string) => servers.find((server) => server.name === name);
+    expect(Object.keys(listed("notes-env")?.env as object)).toEqual(["NOTES_DIR"]);
+    expect(Object.keys(listed("ledger")?.headers as object)).toEqual(["X-Team"]);
+  });
+
   it("re-adding a blocked server in the GUI attaches it", async () => {
     const { deps, configDir, projectA } = setup();
     await deps.addMcpServer(NOTES_SERVER, true, undefined, "project");

@@ -107,7 +107,7 @@ export interface IpcExtensionMethods {
   };
   updateMcpServer: {
     params: { name: string; json: string; scope?: "global" | "project"; workspaceRoot?: string };
-    result: { success: boolean };
+    result: { success: boolean; envNames?: string[]; headerNames?: string[] };
   };
   removeMcpServer: {
     params: { name: string; workspaceRoot?: string };

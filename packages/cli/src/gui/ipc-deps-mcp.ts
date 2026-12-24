@@ -174,7 +174,7 @@ async function updateMcpServer(
   json: string,
   scope: "global" | "project" | undefined,
   workspaceRoot?: string
-): Promise<void> {
+) {
   const { root } = await acquireMcpTarget(ctx, workspaceRoot);
   const manager = ctx.mcpServerManager.forWorkspace(root);
   const inProject = manager.storedServers("project").some((server) => server.name === name);
@@ -186,6 +186,10 @@ async function updateMcpServer(
   );
   if (updated.scope === "project") trustTypedMcpServers(ctx, root, [updated.server]);
   await reloadAffected(ctx, root, updated.scope);
+  return {
+    envNames: Object.keys(updated.server.env ?? {}).sort(),
+    headerNames: Object.keys(updated.server.headers ?? {}).sort()
+  };
 }
 
 /**

@@ -94,8 +94,8 @@ async function handleMcpConfigAction(
         workspaceRoot?: string;
       };
       if (!deps.updateMcpServer) throw new Error("updateMcpServer not available");
-      await deps.updateMcpServer(name, json, scope, workspaceRoot);
-      return { handled: true, result: { success: true } };
+      const stored = await deps.updateMcpServer(name, json, scope, workspaceRoot);
+      return { handled: true, result: { success: true, ...stored } };
     }
 
     case "removeMcpServer": {

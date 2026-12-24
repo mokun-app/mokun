@@ -14,6 +14,15 @@ import type { IpcSwitchScope, IpcSwitchesWire } from "./switch-wire.js";
 /** One connector row of `listMcpServers`: its config fields plus the live state the host adds. */
 type McpServerRow = Record<string, unknown> & { name: string };
 
+/**
+ * The names (never the values) of the env variables and headers a server keeps
+ * after an edit, so a client can show what still goes to it.
+ */
+export interface McpStoredValueNames {
+  envNames: string[];
+  headerNames: string[];
+}
+
 /** Skills, project and skill hooks, and MCP connectors. */
 export interface IpcExtensionDeps {
   skillService?: SkillService | null;
@@ -74,7 +83,10 @@ export interface IpcExtensionDeps {
   addMcpServerGlobal?: (json: string, waitForAttach?: boolean) => void | Promise<void>;
   toggleMcpServer?: ProjectWorkspaceOp<[name: string, enabled: boolean, scope?: IpcSwitchScope]>;
   reconnectMcpServer?: ProjectWorkspaceOp<[name: string], { success: boolean; error?: string }>;
-  updateMcpServer?: ProjectWorkspaceOp<[name: string, json: string, scope?: "global" | "project"]>;
+  updateMcpServer?: ProjectWorkspaceOp<
+    [name: string, json: string, scope?: "global" | "project"],
+    McpStoredValueNames
+  >;
   removeMcpServer?: ProjectWorkspaceOp<[name: string]>;
   setMcpDisabledTools?: ProjectWorkspaceOp<[name: string, disabledTools: string[]]>;
   /** MCP Apps host (`mcp/mcp-app-view.ts`): live bridge + view tool policy. */
