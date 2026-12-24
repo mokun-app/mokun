@@ -1,5 +1,5 @@
 /**
- * The "Models" group of a provider: how many are in the chat menu, filter tabs
+ * The "Models" group of a provider: filter tabs
  * and search once there are more than eight, the one reload button (the only
  * way to ask the provider again), the rows, and the callouts that say what is
  * missing (choose a model, a paused model, no key yet).
@@ -27,6 +27,8 @@ export type ModelsEmpty = "needsCredential" | "none" | null;
 
 export interface ProviderModelsGroupProps {
   mode: ThemeMode;
+  /** No provider list beside the detail: the group says how many models are in the chat menu itself. */
+  stacked: boolean;
   providerName: string;
   rows: ModelRows;
   tab: ModelTab;
@@ -99,9 +101,11 @@ export function ProviderModelsGroup(props: ProviderModelsGroupProps): JSX.Elemen
         <h3 style={{ ...tierStyle(mode, "group"), margin: 0 }}>
           {uiText("providers.models.title")}
         </h3>
-        <span style={{ ...sizeStyle("caption"), color: palette.inkMuted }}>
-          {uiText("providerPane.models.inMenu", { count: rows.checkedCount })}
-        </span>
+        {props.stacked ? (
+          <span style={{ ...sizeStyle("caption"), color: palette.inkMuted }}>
+            {uiText("providerPane.models.inMenu", { count: rows.checkedCount })}
+          </span>
+        ) : null}
         <span style={{ flex: 1 }} />
         {loading ? <Spinner size="small" tone="inherit" /> : null}
         <ToolbarButton

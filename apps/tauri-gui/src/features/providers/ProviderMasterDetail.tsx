@@ -11,13 +11,7 @@ import { uiText } from "../../i18n/ui-text.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { Button } from "../../ui/primitives/Button.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
-import {
-  iconSizes,
-  opacity,
-  paletteFor,
-  withAlpha,
-  type ThemeMode
-} from "../../ui/theme/tokens.js";
+import { iconSizes, type ThemeMode } from "../../ui/theme/tokens.js";
 import { SHELL_MODAL_METRICS } from "../../application/derived/shell-modal-metrics.js";
 import { AllModelsDetail } from "./AllModelsDetail.js";
 import { LOCAL_ENGINE_PROVIDER } from "../local-models/local-model-actions.js";
@@ -25,6 +19,7 @@ import type { LocalModels } from "../local-models/use-local-models.js";
 import { LocalEngineDetail } from "./LocalEngineDetail.js";
 import { ProviderDetail } from "./ProviderDetail.js";
 import { ProviderList } from "./ProviderList.js";
+import { PROVIDER_LIST } from "./provider-list-metrics.js";
 import type { ProviderActions } from "./provider-actions.js";
 import type { ProviderEntry } from "./provider-catalog.js";
 import type { ProviderCommands } from "./use-provider-actions.js";
@@ -149,7 +144,7 @@ export function ProviderMasterDetail(props: MasterDetailProps): JSX.Element {
       {showList ? (
         <div
           style={{
-            width: narrow ? "100%" : 256,
+            width: narrow ? "100%" : PROVIDER_LIST.width,
             flexShrink: 0,
             minHeight: 0,
             display: "flex",
@@ -158,6 +153,7 @@ export function ProviderMasterDetail(props: MasterDetailProps): JSX.Element {
         >
           <ProviderList
             mode={mode}
+            alone={narrow}
             items={model.items}
             allModelsCount={model.checked.length}
             selection={pick.selection}
@@ -172,16 +168,6 @@ export function ProviderMasterDetail(props: MasterDetailProps): JSX.Element {
             focusRequest={pick.focusList}
           />
         </div>
-      ) : null}
-      {showList && showDetail ? (
-        <div
-          aria-hidden="true"
-          style={{
-            width: 1,
-            flexShrink: 0,
-            background: withAlpha(paletteFor(mode).borderSoft, opacity.dimmed)
-          }}
-        />
       ) : null}
       {showDetail ? (
         <div

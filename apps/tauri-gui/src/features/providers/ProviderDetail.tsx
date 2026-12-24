@@ -141,6 +141,7 @@ export function ProviderDetail(props: ProviderDetailProps): JSX.Element {
       />
       <ProviderModelsGroup
         mode={mode}
+        stacked={props.stacked}
         providerName={props.name}
         rows={rows}
         tab={shownTab}

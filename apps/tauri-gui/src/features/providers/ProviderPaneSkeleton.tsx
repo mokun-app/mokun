@@ -2,7 +2,10 @@
 
 import type { JSX } from "react";
 import { paletteFor, radii, withAlpha, type ThemeMode } from "../../ui/theme/tokens.js";
+import { paddingBox } from "../../ui/theme/logical-box.js";
+import { SHELL_MODAL_METRICS } from "../../application/derived/shell-modal-metrics.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { PROVIDER_LIST } from "./provider-list-metrics.js";
 
 function Bar({
   mode,
@@ -31,11 +34,26 @@ export function ProviderPaneSkeleton({ mode }: { mode: ThemeMode }): JSX.Element
     <div
       role="status"
       aria-label={uiText("providers.view.loading")}
-      style={{ display: "flex", gap: 24, padding: "4px 32px 28px" }}
+      style={{
+        display: "flex",
+        gap: SHELL_MODAL_METRICS.contentInset,
+        ...paddingBox(
+          "8px 28px",
+          `${PROVIDER_LIST.leading}px`,
+          `${SHELL_MODAL_METRICS.contentInset}px`
+        )
+      }}
     >
-      <div style={{ width: 256, display: "flex", flexDirection: "column", gap: 12 }}>
+      <div
+        style={{
+          width: PROVIDER_LIST.width - PROVIDER_LIST.leading,
+          display: "flex",
+          flexDirection: "column",
+          gap: 2
+        }}
+      >
         {[0, 1, 2, 3, 4, 5].map((row) => (
-          <Bar key={row} mode={mode} width="100%" height={40} />
+          <Bar key={row} mode={mode} width="100%" height={PROVIDER_LIST.rowHeight} />
         ))}
       </div>
       <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 16 }}>

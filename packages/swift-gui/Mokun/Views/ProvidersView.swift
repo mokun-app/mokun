@@ -147,7 +147,6 @@ struct ProvidersView: View {
         } else {
             HStack(spacing: 0) {
                 list(rows, selected: selected, narrow: false)
-                Rectangle().fill(MokunTheme.borderSoft.opacity(MokunOpacity.dimmed)).frame(width: 1).accessibilityHidden(true)
                 detail(selected, rows: rows, narrow: false)
             }
         }

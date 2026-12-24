@@ -11,6 +11,7 @@ struct ProviderModelsSection: View {
     let choices: [WireModelChoice]
 
     @Environment(MokunAPIService.self) private var apiService
+    @Environment(\.providersNarrow) private var narrow
     @State private var showsAll = false
     @State private var turnOffAsk: ProviderTurnOffAsk?
     @FocusState private var searchFocused: Bool
@@ -68,11 +69,13 @@ struct ProviderModelsSection: View {
         }
     }
 
+    /// The list beside the detail already counts the models in the chat menu; only a narrow page has to say it.
     private var summary: String {
-        var text = String(localized: "\(enabled.count) in the chat menu")
         let loaded = choices.filter { $0.loaded == true }.count
-        if def.isLocal, loaded > 0 { text += " · " + String(localized: "\(loaded) loaded on the server") }
-        return text
+        return [
+            narrow ? String(localized: "\(enabled.count) in the chat menu") : nil,
+            def.isLocal && loaded > 0 ? String(localized: "\(loaded) loaded on the server") : nil
+        ].compactMap(\.self).joined(separator: " · ")
     }
 
     // MARK: - States

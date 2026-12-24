@@ -95,8 +95,8 @@ export function QuietActionRow(props: {
   label: string;
   glyph?: string | undefined;
   level?: number | undefined;
-  /** A list with its own row geometry (Settings › Providers) passes it and gets that list's text size. */
-  metrics?: { height: number; insetX: number; glyphWidth: number } | undefined;
+  /** A list with its own row geometry (Settings › Providers) passes it. */
+  metrics?: { height: number; insetX: number; glyphWidth: number; gap: number } | undefined;
   onClick: () => void;
 }): JSX.Element {
   return (
@@ -108,7 +108,7 @@ export function QuietActionRow(props: {
         width: "100%",
         display: "flex",
         alignItems: "center",
-        gap: NAV_ROW.iconGap,
+        gap: props.metrics?.gap ?? NAV_ROW.iconGap,
         height: props.metrics?.height ?? (props.glyph ? NAV_ROW.height : sidebarMetrics.rowHeight),
         padding: props.glyph
           ? `0 ${props.metrics?.insetX ?? NAV_ROW.insetX}px`
@@ -116,7 +116,7 @@ export function QuietActionRow(props: {
         borderRadius: NAV_ROW.radius,
         textAlign: "start",
         ...(props.level ? chatIndentStyle(props.level) : {}),
-        ...sizeStyle(props.metrics ? "label" : "body", "regular")
+        ...sizeStyle("body", "regular")
       }}
     >
       {props.glyph ? (

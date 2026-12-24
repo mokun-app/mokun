@@ -7,10 +7,10 @@
  * remove the selected provider.
  */
 
-import type { JSX, KeyboardEvent } from "react";
+import type { JSX, KeyboardEvent, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
-import { tierStyle } from "../../ui/theme/hierarchy.js";
-import type { ThemeMode } from "../../ui/theme/tokens.js";
+import { paddingBox } from "../../ui/theme/logical-box.js";
+import { paletteFor, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
 import { uiText } from "../../i18n/ui-text.js";
 import {
   isTypeAheadKey,
@@ -18,6 +18,7 @@ import {
   TYPE_AHEAD_RESET_MS,
   typeAheadIndex
 } from "./provider-list-nav.js";
+import { PROVIDER_LIST } from "./provider-list-metrics.js";
 import { ProviderListRow } from "./ProviderListRow.js";
 import type { ProviderLine } from "./provider-pane-rows.js";
 import { QuietActionRow } from "../sessions/ChatTreeParts.js";
@@ -45,6 +46,8 @@ export function listGroups(
 
 export interface ProviderListProps {
   mode: ThemeMode;
+  /** The list has the page to itself: it keeps the page's inset on both sides. */
+  alone?: boolean;
   items: ReadonlyArray<ProviderListItem>;
   allModelsCount: number;
   selection: PaneSelection;
@@ -66,11 +69,47 @@ function itemSelection(id: string): PaneSelection {
   return id === "all" ? { kind: "allModels" } : { kind: "provider", providerId: id };
 }
 
-/** The list's own row geometry (`ProviderListRow`), so the add row sits on the same edges. @provenance design */
-const ADD_ROW = { height: 28, insetX: 10, glyphWidth: 18 } as const;
+/** The list's own row geometry, so the add row sits on the same edges. */
+const ADD_ROW = {
+  height: PROVIDER_LIST.rowHeight,
+  insetX: PROVIDER_LIST.rowInset,
+  glyphWidth: PROVIDER_LIST.iconColumn,
+  gap: PROVIDER_LIST.iconGap
+} as const;
+
+function ProviderListGroup({
+  mode,
+  label,
+  children
+}: {
+  mode: ThemeMode;
+  label: string;
+  children: ReactNode;
+}): JSX.Element {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      style={{ display: "flex", flexDirection: "column", gap: 2 }}
+    >
+      <div
+        aria-hidden="true"
+        style={{
+          ...sizeStyle("caption", "medium"),
+          color: paletteFor(mode).inkMuted,
+          padding: `22px ${PROVIDER_LIST.rowInset}px 4px`
+        }}
+      >
+        {label}
+      </div>
+      {children}
+    </div>
+  );
+}
 
 export function ProviderList({
   mode,
+  alone = false,
   items,
   allModelsCount,
   selection,
@@ -132,9 +171,18 @@ export function ProviderList({
     }
   };
 
+  // Beside the detail its inset is the gap between the columns.
+  const edges = `${alone ? PROVIDER_LIST.leading : 0}px`;
   return (
     <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, minWidth: 0 }}>
-      <div style={{ flex: "0 1 auto", minHeight: 0, overflowY: "auto", padding: "4px 8px 0" }}>
+      <div
+        style={{
+          flex: "0 1 auto",
+          minHeight: 0,
+          overflowY: "auto",
+          ...paddingBox("8px 0", `${PROVIDER_LIST.leading}px`, edges)
+        }}
+      >
         <div
           ref={listRef}
           role="listbox"
@@ -158,43 +206,33 @@ export function ProviderList({
             count={allModelsCount}
             onSelect={() => onSelect(itemSelection("all"))}
           />
-          {groups.map((group) => {
-            const label = uiText(`providerPane.list.${group.key}`);
-            return (
-              <div
-                key={group.key}
-                role="group"
-                aria-label={label}
-                style={{ display: "flex", flexDirection: "column", gap: 2 }}
-              >
-                <div
-                  aria-hidden="true"
-                  style={{ ...tierStyle(mode, "group"), padding: "12px 10px 2px" }}
-                >
-                  {label}
-                </div>
-                {group.items.map((item) => (
-                  <ProviderListRow
-                    key={item.id}
-                    mode={mode}
-                    id={item.id}
-                    name={item.name}
-                    line={item.line}
-                    offline={item.offline}
-                    index={ids.indexOf(item.id)}
-                    total={ids.length}
-                    selected={selectedKey === item.id}
-                    listFocused={listFocused}
-                    count={item.count}
-                    onSelect={() => onSelect(itemSelection(item.id))}
-                  />
-                ))}
-              </div>
-            );
-          })}
+          {groups.map((group) => (
+            <ProviderListGroup
+              key={group.key}
+              mode={mode}
+              label={uiText(`providerPane.list.${group.key}`)}
+            >
+              {group.items.map((item) => (
+                <ProviderListRow
+                  key={item.id}
+                  mode={mode}
+                  id={item.id}
+                  name={item.name}
+                  line={item.line}
+                  offline={item.offline}
+                  index={ids.indexOf(item.id)}
+                  total={ids.length}
+                  selected={selectedKey === item.id}
+                  listFocused={listFocused}
+                  count={item.count}
+                  onSelect={() => onSelect(itemSelection(item.id))}
+                />
+              ))}
+            </ProviderListGroup>
+          ))}
         </div>
       </div>
-      <div style={{ padding: "10px 8px" }}>
+      <div style={paddingBox("4px 12px", `${PROVIDER_LIST.leading}px`, edges)}>
         <QuietActionRow
           mode={mode}
           glyph="plus"

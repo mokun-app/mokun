@@ -11,8 +11,17 @@ enum ProviderSelection: Hashable {
 }
 
 enum ProviderListMetrics {
-    static let width: CGFloat = 256
+    /// Up to the detail, whose own `contentInset` is the space between the two columns.
+    static let width: CGFloat = 264
+    static let rowHeight: CGFloat = MokunControlSize.textField
+    static let rowInset: CGFloat = 12
+    static let iconGap: CGFloat = 12
     static let iconSize: CGFloat = 18
+    static let iconColumn: CGFloat = 20
+    /// Puts the marks on the left edge of the page title above the list.
+    static let leading: CGFloat = ShellModalMetrics.contentInset - rowInset
+    /// Above and below the two lines of a row that says what to do.
+    static let twoLineInset: CGFloat = 8
 }
 
 struct ProviderSourceList: View {
@@ -42,10 +51,11 @@ struct ProviderSourceList: View {
                     allModelsRow
                     ForEach(groups, id: \.title) { group in
                         Text(group.title)
-                            .mokunTier(.group)
-                            .padding(.horizontal, 10)
-                            .padding(.top, 14)
-                            .padding(.bottom, 4)
+                            .font(MokunType.chrome(MokunType.caption, weight: .medium))
+                            .foregroundStyle(MokunTheme.inkMuted)
+                            .padding(.horizontal, ProviderListMetrics.rowInset)
+                            .padding(.top, 24)
+                            .padding(.bottom, 6)
                             .accessibilityAddTraits(.isHeader)
                         ForEach(group.rows) { row in
                             ProviderSourceRowView(row: row, isSelected: selection == .provider(row.id), listHasFocus: isFocused.wrappedValue) {
@@ -54,8 +64,9 @@ struct ProviderSourceList: View {
                         }
                     }
                 }
-                .padding(.horizontal, 8)
-                .padding(.top, 4)
+                .padding(.leading, ProviderListMetrics.leading)
+                .padding(.trailing, trailingInset)
+                .padding(.top, 8)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowsHeight = $0 }
             }
             .frame(maxHeight: rowsHeight)
@@ -66,34 +77,34 @@ struct ProviderSourceList: View {
             .accessibilityElement(children: .contain)
             .accessibilityLabel(Text("Providers"))
             SidebarQuietActionRow(
-                title: String(localized: "Add provider"), showsPlus: true, lead: 10,
-                iconWidth: ProviderListMetrics.iconSize, height: MokunControlSize.compactIcon, action: onAdd
+                title: String(localized: "Add provider"), showsPlus: true, lead: ProviderListMetrics.rowInset,
+                iconWidth: ProviderListMetrics.iconColumn, iconGap: ProviderListMetrics.iconGap,
+                height: ProviderListMetrics.rowHeight, action: onAdd
             )
-            .padding(.horizontal, 8)
-            .padding(.vertical, 10)
+            .padding(.leading, ProviderListMetrics.leading)
+            .padding(.trailing, trailingInset)
+            .padding(.vertical, 12)
         }
         .frame(minWidth: fixedWidth, maxWidth: fixedWidth ?? .infinity, maxHeight: .infinity, alignment: .top)
     }
 
+    /// Beside the detail its inset is the gap; alone on the page the list keeps the page's own.
+    private var trailingInset: CGFloat { fixedWidth == nil ? ProviderListMetrics.leading : 0 }
+
     private var allModelsRow: some View {
         let isSelected = selection == .allModels
-        return HStack(spacing: 10) {
-            MokunSymbolImage(name: "square.stack.3d.up", pointSize: MokunIconSize.control, weight: .medium)
+        return HStack(spacing: ProviderListMetrics.iconGap) {
+            MokunSymbolImage(name: "square.stack.3d.up", pointSize: MokunIconSize.toolbar, weight: .regular)
                 .foregroundStyle(isSelected ? MokunTheme.ink : MokunTheme.inkSecondary)
-                .frame(width: ProviderListMetrics.iconSize)
+                .frame(width: ProviderListMetrics.iconColumn)
                 .accessibilityHidden(true)
             Text("All models")
-                .font(MokunType.chrome(MokunType.body, weight: isSelected ? .semibold : .medium))
+                .font(MokunType.chrome(MokunType.body, weight: isSelected ? .semibold : .regular))
                 .foregroundStyle(MokunTheme.ink)
             Spacer(minLength: 4)
-            Text(allModelsCount, format: .number)
-                .font(MokunType.chrome(MokunType.caption))
-                .monospacedDigit()
-                .foregroundStyle(MokunTheme.inkMuted)
+            ProviderCountText(count: allModelsCount)
         }
-        .padding(.horizontal, 10)
-        .frame(minHeight: MokunControlSize.compactIcon)
-        .providerRowFill(isSelected: isSelected, hasFocus: isFocused.wrappedValue)
+        .modifier(ProviderRowChrome(isSelected: isSelected, hasFocus: isFocused.wrappedValue))
         .mokunTapAction(takesFocus: false) { onSelect(.allModels) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("All models"))
@@ -144,13 +155,39 @@ private extension String {
     }
 }
 
-extension View {
-    /// The selected row's fill: the quiet selection tone, with an accent ring while the list holds the keyboard.
-    func providerRowFill(isSelected: Bool, hasFocus: Bool) -> some View {
-        let shape = RoundedRectangle(cornerRadius: MokunRadius.row, style: .continuous)
-        return background(shape.fill(isSelected ? MokunTheme.sidebarSelectedFill : .clear))
+/// A list row's box: the quiet selection tone, a soft fill under the pointer, and an accent ring on the selected
+/// row while the list holds the keyboard.
+private struct ProviderRowChrome: ViewModifier {
+    let isSelected: Bool
+    let hasFocus: Bool
+    @State private var isHovered = false
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: MokunRadius.control, style: .continuous)
+        content
+            .padding(.horizontal, ProviderListMetrics.rowInset)
+            .frame(minHeight: ProviderListMetrics.rowHeight)
+            .background(shape.fill(fill))
             .overlay(shape.stroke(isSelected && hasFocus ? MokunTheme.accent.opacity(MokunOpacity.dimmed) : .clear, lineWidth: 1.5))
             .contentShape(shape)
+            .onHover { isHovered = $0 }
+            .animation(MokunMotion.quick, value: isHovered)
+    }
+
+    private var fill: Color {
+        if isSelected { return MokunTheme.sidebarSelectedFill }
+        return isHovered ? MokunTheme.panelMuted.opacity(MokunOpacity.dimmed) : .clear
+    }
+}
+
+private struct ProviderCountText: View {
+    let count: Int
+
+    var body: some View {
+        Text(count, format: .number)
+            .font(MokunType.chrome(MokunType.caption))
+            .monospacedDigit()
+            .foregroundStyle(MokunTheme.inkMuted)
     }
 }
 
@@ -163,45 +200,44 @@ private struct ProviderSourceRowView: View {
     var body: some View {
         let status = ProviderStatusText.trailing(row)
         let offline = ProviderStatusText.isOffline(row)
-        HStack(spacing: 10) {
-            ProviderIconView(icon: ProviderIcon.resolve(providerId: row.id), size: MokunIconSize.title, isActive: true, monoTint: MokunTheme.ink)
-                .frame(width: ProviderListMetrics.iconSize, height: ProviderListMetrics.iconSize)
+        HStack(spacing: ProviderListMetrics.iconGap) {
+            ProviderIconView(icon: ProviderIcon.resolve(providerId: row.id), size: ProviderListMetrics.iconSize, isActive: true, monoTint: MokunTheme.ink)
+                .frame(width: ProviderListMetrics.iconColumn, height: ProviderListMetrics.iconColumn)
                 .opacity(offline ? MokunOpacity.dimmed : 1)
                 .accessibilityHidden(true)
-            Text(row.name)
-                .font(MokunType.chrome(MokunType.body, weight: isSelected ? .semibold : .medium))
-                .foregroundStyle(offline ? MokunTheme.inkSecondary : MokunTheme.ink)
-                .lineLimit(1)
-                .truncationMode(.tail)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(row.name)
+                    .font(MokunType.chrome(MokunType.body, weight: isSelected ? .semibold : .regular))
+                    .foregroundStyle(offline ? MokunTheme.inkSecondary : MokunTheme.ink)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                // What the user has to do is longer than the space beside a name in most languages.
+                if let status, !offline { statusLine(status) }
+            }
+            .padding(.vertical, status != nil && !offline ? ProviderListMetrics.twoLineInset : 0)
             Spacer(minLength: 4)
-            trailing(status)
+            if let status {
+                if offline { statusLine(status) }
+            } else {
+                ProviderCountText(count: row.modelCount)
+            }
         }
-        .padding(.horizontal, 10)
-        .frame(minHeight: MokunControlSize.compactIcon)
-        .providerRowFill(isSelected: isSelected, hasFocus: listHasFocus)
+        .modifier(ProviderRowChrome(isSelected: isSelected, hasFocus: listHasFocus))
         .mokunTapAction(takesFocus: false, perform: onTap)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: ProviderStatusText.spoken(row)))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    @ViewBuilder
-    private func trailing(_ status: ProviderStatusLine?) -> some View {
-        if let status {
-            HStack(spacing: 6) {
-                if status.tone.isProblem {
-                    MokunStatusDot(kind: status.tone == .danger ? .failed : .warning, tint: status.tone.color)
-                }
-                Text(status.text)
-                    .font(MokunType.chrome(MokunType.caption))
-                    .foregroundStyle(status.tone.color)
-                    .lineLimit(1)
+    private func statusLine(_ status: ProviderStatusLine) -> some View {
+        HStack(spacing: 6) {
+            if status.tone.isProblem {
+                MokunStatusDot(kind: status.tone == .danger ? .failed : .warning, tint: status.tone.color)
             }
-        } else {
-            Text(row.modelCount, format: .number)
+            Text(status.text)
                 .font(MokunType.chrome(MokunType.caption))
-                .monospacedDigit()
-                .foregroundStyle(MokunTheme.inkMuted)
+                .foregroundStyle(status.tone.color)
+                .lineLimit(1)
         }
     }
 }

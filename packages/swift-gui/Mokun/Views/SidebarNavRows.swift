@@ -126,13 +126,14 @@ struct SidebarQuietActionRow: View {
     var lead: CGFloat = SidebarMetrics.leadA
     /// A list with its own icon column and row height (Settings › Providers) passes them.
     var iconWidth: CGFloat = SidebarMetrics.iconColumnWidth
+    var iconGap: CGFloat = SidebarMetrics.navLabelGap
     var height: CGFloat = SessionListMetrics.rowHeight
     let action: () -> Void
     @State private var isHovered = false
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: SidebarMetrics.navLabelGap) {
+            HStack(spacing: iconGap) {
                 if showsPlus {
                     MokunSymbolImage(name: "plus", pointSize: MokunIconSize.title, weight: .regular)
                         .frame(width: iconWidth, height: iconWidth)
