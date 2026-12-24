@@ -1,8 +1,14 @@
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+
 import { Document, Packer, Paragraph, Table, TableCell, TableRow } from "docx";
 import { describe, expect, it } from "vitest";
 
+import { makeTempDir } from "@mokun/core/test-support";
 import { docxInsertTableAfter } from "./docx-ops.js";
+import { editDocument } from "./edit-document.js";
 import { OoxmlPackage } from "./ooxml-package.js";
+import { dropRelationships, rels } from "./pptx-package-graph.js";
 import { pptxSlides } from "./pptx-ops.js";
 import { applyXlsxLibraryOp, loadWorkbook } from "./xlsx-library-ops.js";
 
@@ -40,6 +46,48 @@ describe("pptx relationships", () => {
       "ppt/slides/slide1.xml",
       "ppt/slides/slide2.xml"
     ]);
+  });
+});
+
+describe("pptx relationships written with close tags", () => {
+  it("are read and dropped like self-closing ones", () => {
+    const pkg = OoxmlPackage.openBytes(new Uint8Array(emptyZip()));
+    pkg.setText(
+      "ppt/_rels/presentation.xml.rels",
+      '<Relationships><Relationship Id="rId2" Type="urn:slide" Target="slides/slide1.xml"></Relationship>' +
+        '<Relationship Id="rId3" Type="urn:slide" Target="slides/slide2.xml"/></Relationships>'
+    );
+    expect(rels(pkg, "ppt/presentation.xml").map((rel) => rel.target)).toEqual([
+      "slides/slide1.xml",
+      "slides/slide2.xml"
+    ]);
+    dropRelationships(pkg, "ppt/presentation.xml", (rel) => rel.id === "rId2");
+    expect(pkg.text("ppt/_rels/presentation.xml.rels")).toBe(
+      '<Relationships><Relationship Id="rId3" Type="urn:slide" Target="slides/slide2.xml"/></Relationships>'
+    );
+  });
+});
+
+describe("edit_document with control characters in the op text", () => {
+  it("keeps the words apart and says what it took out", async () => {
+    const file = path.join(await makeTempDir("mokun-edit-controls-"), "note.docx");
+    await writeFile(
+      file,
+      await Packer.toBuffer(
+        new Document({ sections: [{ children: [new Paragraph("Formula: X")] }] })
+      )
+    );
+    const result = await editDocument(
+      file,
+      [{ op: "replace_text", find: "X", replace: "a\u000Crac and \u0008eta" }],
+      { beforeWrite: () => undefined }
+    );
+    if ("error" in result) throw new Error(result.error);
+    expect(result.note).toContain("1 removed, 1 turned into a line break");
+    const xml = OoxmlPackage.openBytes(new Uint8Array(await readFile(file))).text(
+      "word/document.xml"
+    )!;
+    expect(xml).toContain("a\nrac and eta");
   });
 });
 

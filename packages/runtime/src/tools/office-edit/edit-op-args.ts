@@ -1,6 +1,7 @@
 /** Reading `edit_document` op arguments: aliases, key tables and the tolerant coercions every format shares. */
 
 import { asScalarString } from "../../utils/unknown-record.js";
+import { toXmlText } from "../document/xml-lite.js";
 import { unwrapTextWrapper } from "../tool-arg-normalize.js";
 import { unwrapRowCells } from "../office-table-normalize.js";
 import type { DocxParagraphInput } from "./docx-ops.js";
@@ -243,4 +244,35 @@ export function tableCellEdits(op: Raw): Array<{ row: number; col: number; value
       throw new OpArgumentError(`row ${row}, col ${col} needs value (the new cell text)`);
     return { row, col, value: str(value.value) };
   });
+}
+
+/**
+ * The ops with every string fit for XML, and a note saying what that took: a
+ * backslash escape like `\f` or `\b` in the model's JSON arrives as a control
+ * character, and the word it stood in front of would be glued without notice.
+ */
+export function xmlSafeOps(ops: Raw[]): { ops: Raw[]; note?: string } {
+  let removed = 0;
+  let breaks = 0;
+  const safe = (value: unknown): unknown => {
+    if (typeof value === "string") {
+      const result = toXmlText(value);
+      removed += result.removed;
+      breaks += result.breaks;
+      return result.text;
+    }
+    if (Array.isArray(value)) return value.map(safe);
+    if (!value || typeof value !== "object") return value;
+    return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, safe(entry)]));
+  };
+  const cleaned = ops.map((op) => safe(op) as Raw);
+  if (!removed && !breaks) return { ops: cleaned };
+  const done = [
+    ...(removed ? [`${removed} removed`] : []),
+    ...(breaks ? [`${breaks} turned into a line break`] : [])
+  ].join(", ");
+  return {
+    ops: cleaned,
+    note: `The op text held control characters an Office file cannot store (${done}). If they came from a backslash in JSON, write it doubled and redo that text.`
+  };
 }

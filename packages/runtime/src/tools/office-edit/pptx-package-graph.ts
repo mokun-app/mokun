@@ -13,18 +13,24 @@ export interface Rel {
   type: string;
   target: string;
   external: boolean;
+  /** The element as the file writes it. */
+  raw: string;
 }
+
+/** One relationship element, self-closing or with a close tag. */
+const RELATIONSHIP = /<Relationship\b[^>]*?(?:\/>|>\s*<\/Relationship>)/g;
 
 /** The relationships of a part (internal and external), in file order; `""` is the package root. */
 export function rels(pkg: OoxmlPackage, part: string): Rel[] {
   const xml = pkg.text(pkg.relsPath(part)) ?? "";
-  return [...xml.matchAll(/<Relationship\b([^>]*)\/>/g)].map((m) => {
-    const attr = (name: string) => new RegExp(`\\b${name}="([^"]*)"`).exec(m[1]!)?.[1] ?? "";
+  return [...xml.matchAll(RELATIONSHIP)].map(([raw]) => {
+    const attr = (name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(raw)?.[1] ?? "";
     return {
       id: attr("Id"),
       type: attr("Type"),
       target: attr("Target"),
-      external: attr("TargetMode") === "External"
+      external: attr("TargetMode") === "External",
+      raw
     };
   });
 }
@@ -60,9 +66,7 @@ export function dropRelationships(
   const path = pkg.relsPath(part);
   let xml = pkg.text(path);
   if (xml === null) return;
-  for (const rel of rels(pkg, part).filter(drop)) {
-    xml = xml.replace(new RegExp(`<Relationship\\b[^>]*\\bId="${rel.id}"[^>]*/>`), "");
-  }
+  for (const rel of rels(pkg, part).filter(drop)) xml = xml.replace(rel.raw, "");
   pkg.setText(path, xml);
 }
 

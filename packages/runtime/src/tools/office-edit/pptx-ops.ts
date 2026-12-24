@@ -8,23 +8,17 @@ import { escapeXml, type OoxmlPackage } from "./ooxml-package.js";
 import type { OpOutcome } from "./docx-ops.js";
 import { missHint, type TextPart } from "./nearest-text.js";
 import { paragraphTexts, replaceText } from "./ooxml-text.js";
-import { escapeRegExp } from "../../utils/literal-string.js";
 import { truncate } from "../../utils/text-utils.js";
 import { detectTextLanguage } from "../../agent/chat-language-quality.js";
 import { pptxSlideTitle } from "../document/formats/pptx.js";
 import { parseXml, slideListEntries } from "../document/xml-lite.js";
 import { findSlideIdTag } from "./pptx-slide-list.js";
 import { resolvePartPath } from "../document/zip-read.js";
-import { rels, targetOf } from "./pptx-package-graph.js";
+import { dropRelationships, rels, targetOf } from "./pptx-package-graph.js";
 
 const PRESENTATION = "ppt/presentation.xml";
 const SLIDE_CT = "application/vnd.openxmlformats-officedocument.presentationml.slide+xml";
 const SLIDE_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide";
-
-/** `rId` as it stands in the raw XML text, safe inside a RegExp. */
-export function rIdPattern(rId: string): string {
-  return escapeRegExp(escapeXml(rId));
-}
 
 interface SlideRef {
   /** 1-based position in the deck. */
@@ -217,24 +211,11 @@ export function pptxSetTable(
   };
 }
 
-function relTargets(
-  pkg: OoxmlPackage,
-  part: string
-): Array<{ id: string; type: string; target: string; raw: string }> {
-  const rels = pkg.text(pkg.relsPath(part)) ?? "";
-  return [...rels.matchAll(/<Relationship\b[^>]*\/>/g)].map((m) => ({
-    raw: m[0],
-    id: /Id="([^"]+)"/.exec(m[0])?.[1] ?? "",
-    type: /Type="([^"]+)"/.exec(m[0])?.[1] ?? "",
-    target: /Target="([^"]+)"/.exec(m[0])?.[1] ?? ""
-  }));
-}
-
 export function pptxSetNotes(pkg: OoxmlPackage, op: { slide: number; text: string }): OpOutcome {
   const slides = slidesFor(pkg, op.slide);
   if (typeof slides === "string") return { ok: false, reason: slides };
   const slide = slides[0]!;
-  const notesRel = relTargets(pkg, slide.part).find((r) => r.type.endsWith("/notesSlide"));
+  const notesRel = rels(pkg, slide.part).find((r) => r.type.endsWith("/notesSlide"));
   if (!notesRel)
     return {
       ok: false,
@@ -273,8 +254,8 @@ export function pptxDuplicateSlide(pkg: OoxmlPackage, op: { slide: number }): Op
   const slides = slidesFor(pkg, op.slide);
   if (typeof slides === "string") return { ok: false, reason: slides };
   const source = slides[0]!;
-  const rels = relTargets(pkg, source.part);
-  if (rels.some((r) => /\/(chart|oleObject|diagramData)$/.test(r.type))) {
+  const sourceRels = rels(pkg, source.part);
+  if (sourceRels.some((r) => /\/(chart|oleObject|diagramData)$/.test(r.type))) {
     return {
       ok: false,
       reason: `slide ${op.slide} holds a chart/embedded object — duplicate it in PowerPoint, or rebuild the deck`
@@ -288,7 +269,7 @@ export function pptxDuplicateSlide(pkg: OoxmlPackage, op: { slide: number }): Op
   const n = Math.max(0, ...numbers) + 1;
   const part = `ppt/slides/slide${n}.xml`;
   pkg.setText(part, pkg.text(source.part) ?? "");
-  const keptRels = rels
+  const keptRels = sourceRels
     .filter((r) => !r.type.endsWith("/notesSlide"))
     .map((r) => r.raw)
     .join("");
@@ -352,7 +333,7 @@ export function pptxDeleteSlides(pkg: OoxmlPackage, op: { slides: number[] }): O
   });
   const targetFiles = new Set(targets.map((s) => s.part.slice(s.part.lastIndexOf("/") + 1)));
   for (const kept of deck.filter((s) => !wanted.includes(s.number))) {
-    const linked = relTargets(pkg, kept.part).find(
+    const linked = rels(pkg, kept.part).find(
       (r) => r.type === SLIDE_REL && targetFiles.has(r.target.slice(r.target.lastIndexOf("/") + 1))
     );
     if (linked)
@@ -362,7 +343,6 @@ export function pptxDeleteSlides(pkg: OoxmlPackage, op: { slides: number[] }): O
       };
   }
   let presentation = pkg.text(PRESENTATION) ?? "";
-  let presentationRels = pkg.text(pkg.relsPath(PRESENTATION)) ?? "";
   for (const slide of targets) {
     const entry = findSlideIdTag(presentation, slide.rId);
     const id = entry ? /\bid="(\d+)"/.exec(entry)?.[1] : undefined;
@@ -372,11 +352,7 @@ export function pptxDeleteSlides(pkg: OoxmlPackage, op: { slides: number[] }): O
         new RegExp(`<p14:sldId\\b[^>]*id="${id}"[^>]*/>`, "g"),
         ""
       );
-    presentationRels = presentationRels.replace(
-      new RegExp(`<Relationship\\b[^>]*Id="${rIdPattern(slide.rId)}"[^>]*/>`),
-      ""
-    );
-    const notes = relTargets(pkg, slide.part).find((r) => r.type.endsWith("/notesSlide"));
+    const notes = rels(pkg, slide.part).find((r) => r.type.endsWith("/notesSlide"));
     if (notes) {
       const notesPart = resolvePartPath(slide.part, notes.target);
       pkg.remove(notesPart);
@@ -388,7 +364,7 @@ export function pptxDeleteSlides(pkg: OoxmlPackage, op: { slides: number[] }): O
     removeOverride(pkg, slide.part);
   }
   pkg.setText(PRESENTATION, presentation);
-  pkg.setText(pkg.relsPath(PRESENTATION), presentationRels);
+  dropRelationships(pkg, PRESENTATION, (rel) => targets.some((slide) => slide.rId === rel.id));
   return {
     ok: true,
     summary: `deleted slide${wanted.length > 1 ? "s" : ""} ${named.join(", ")}; the deck now has ${deck.length - wanted.length} (later slides moved up)`

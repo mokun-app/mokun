@@ -50,7 +50,8 @@ import {
   firstPresent,
   opName,
   parseEditOps,
-  str
+  str,
+  xmlSafeOps
 } from "./edit-op-args.js";
 import { editPdfDocument } from "./edit-pdf-document.js";
 import { applyPptxOp } from "./edit-pptx-op.js";
@@ -325,7 +326,9 @@ async function editDocumentLocked(
     original,
     notes: []
   };
-  for (const [at, rawOp] of ops.entries())
+  const safe = xmlSafeOps(ops);
+  if (safe.note) session.notes.push(safe.note);
+  for (const [at, rawOp] of safe.ops.entries())
     await applyOneOp(session, kind, rawOp, indices[at] ?? at, author, options.requestedPath, run);
   if (run.library.length) await flushLibraryPlans(session, run);
   run.failed.push(...rejected);
@@ -333,7 +336,7 @@ async function editDocumentLocked(
 
   const notes = [
     ...session.notes,
-    ...(await collectNotes(session.pkg, kind, ops, run, headingsBefore))
+    ...(await collectNotes(session.pkg, kind, safe.ops, run, headingsBefore))
   ];
   const bytes: Buffer | null =
     session.pkg.changed() || session.libraryWrote ? session.pkg.toBuffer() : null;

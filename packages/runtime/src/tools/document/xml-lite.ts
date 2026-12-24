@@ -23,14 +23,32 @@ const ATTR_RE = /([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
 const XML_FORBIDDEN =
   /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
 
+/** Vertical tab and form feed part lines where text is copied from: they stay a break. */
+const XML_FORBIDDEN_BREAKS = /[\u000B\u000C]/g;
+
+/** `text` as XML can carry it, with how many code points went and how many became a line break. */
+export function toXmlText(text: string): { text: string; removed: number; breaks: number } {
+  let breaks = 0;
+  let removed = 0;
+  const clean = text
+    .replace(XML_FORBIDDEN_BREAKS, () => {
+      breaks += 1;
+      return "\n";
+    })
+    .replace(XML_FORBIDDEN, () => {
+      removed += 1;
+      return "";
+    });
+  return { text: clean, removed, breaks };
+}
+
 /**
  * Text as XML / HTML text content or a double-quoted attribute value. Forbidden
- * code points are dropped: one of them makes Office reject the whole file.
+ * code points do not pass: one of them makes Office reject the whole file.
  */
 export function escapeXml(text: string): string {
-  return text
-    .replace(XML_FORBIDDEN, "")
-    .replace(/&/g, "&amp;")
+  return toXmlText(text)
+    .text.replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
