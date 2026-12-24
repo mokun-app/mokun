@@ -59,7 +59,7 @@ final class RestoredFolderGrantsTests: XCTestCase {
         XCTAssertNil(groups[1].kindText)
         XCTAssertEqual(groups[2].title, String(localized: "Untitled chat"))
         XCTAssertEqual(groups[2].kindText, String(localized: "Chat"))
-        XCTAssertEqual(groups[0].grants[1].folderText(home: "/Users/sam"), "Balcony")
+        XCTAssertEqual(groups[0].grants[1].folderText(home: "/Users/demo"), "Balcony")
         XCTAssertEqual(groups[0].grants[0].accessText, String(localized: "Read & write"))
     }
 
