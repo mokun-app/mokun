@@ -7,6 +7,10 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { validateBranchName, validateOperand } from "../git-workflow-policy.js";
+import {
+  resetShellSandboxRuntimeConfig,
+  setShellSandboxRuntimeConfig
+} from "../shell-sandbox/sandbox-runtime-config.js";
 import { authorIdentityEnv, gitDiff, gitCommit, gitPush, gitStatus } from "./git-tools.js";
 
 /**
@@ -270,6 +274,9 @@ describe("git commit identity", () => {
 
 describe("git diff from a folder inside the repository", () => {
   it("leaves out changed credential files above and inside the folder", async () => {
+    // The Linux sandbox gives a command its own /tmp, which hides a repository the test keeps there.
+    setShellSandboxRuntimeConfig({ mode: "off" });
+    onTestFinished(resetShellSandboxRuntimeConfig);
     const { root, git } = repoWithFiles();
     const sub = path.join(root, "app");
     mkdirSync(sub);

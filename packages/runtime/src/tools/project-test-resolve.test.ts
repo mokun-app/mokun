@@ -1,9 +1,24 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { chmod, mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
+import { venvBinDir, venvExecutable } from "../platform/venv-paths.js";
 import { resolveProjectTestCommand } from "./project-test-resolve.js";
 import { workspaceProjectVerify } from "./project-verifier.js";
+
+/** A project whose own virtualenv has no pytest, so one installed on the machine does not count. */
+async function pythonTestsWithoutPytest(root: string): Promise<void> {
+  await writeFile(path.join(root, "pytest.ini"), "[pytest]\n", "utf8");
+  await mkdir(path.join(root, "tests"));
+  await writeFile(
+    path.join(root, "tests", "test_sum.py"),
+    "def test_sum():\n    assert 1 + 1 == 2\n"
+  );
+  const venv = path.join(root, ".venv");
+  await mkdir(venvBinDir(venv), { recursive: true });
+  await writeFile(venvExecutable(venv, "python"), "#!/bin/sh\nexit 1\n", "utf8");
+  await chmod(venvExecutable(venv, "python"), 0o755);
+}
 
 describe("project-test-resolve", () => {
   let tmpDir: string;
@@ -20,15 +35,21 @@ describe("project-test-resolve", () => {
     }
   });
 
-  it("skips pytest when marker exists but pytest is unavailable", async () => {
-    await writeFile(path.join(tmpDir, "pytest.ini"), "[pytest]\n", "utf8");
-    const resolved = await resolveProjectTestCommand(tmpDir);
-    // pytest may or may not be on PATH in CI — if missing, must skip not throw
-    if ("skipped" in resolved) {
-      expect(resolved.skipReason).toMatch(/pytest/i);
-    } else {
-      expect(resolved.label).toBe("pytest");
-    }
+  it("skips pytest when the project has tests but pytest is unavailable", async () => {
+    await pythonTestsWithoutPytest(tmpDir);
+    expect(await resolveProjectTestCommand(tmpDir)).toEqual({
+      skipped: true,
+      skipReason: "the project has tests but pytest is unavailable"
+    });
+  });
+
+  it("finds nothing to run in a pytest config without tests", async () => {
+    await pythonTestsWithoutPytest(tmpDir);
+    await rm(path.join(tmpDir, "tests"), { recursive: true });
+    expect(await resolveProjectTestCommand(tmpDir)).toMatchObject({
+      skipped: true,
+      skipReason: expect.stringMatching(/no test runner marker/i)
+    });
   });
 
   it("resolves node test script when node_modules present", async () => {
@@ -186,9 +207,8 @@ describe("workspaceProjectVerify static + ecosystem", () => {
     expect(audit?.skipReason).toMatch(/no dependencies|no package/i);
   });
 
-  it("skips pytest cleanly when pytest.ini exists without pytest binary", async () => {
-    await writeFile(path.join(tmpDir, "pytest.ini"), "[pytest]\n", "utf8");
-    // Force "unavailable" path by not creating .venv — if system pytest exists the check may run.
+  it("skips pytest cleanly when the project has tests but no pytest", async () => {
+    await pythonTestsWithoutPytest(tmpDir);
     const raw = await workspaceProjectVerify({
       workspaceRoot: tmpDir,
       includeTests: true,
@@ -198,14 +218,10 @@ describe("workspaceProjectVerify static + ecosystem", () => {
     const result = JSON.parse(raw) as {
       checks: Array<{ check: string; skipped?: boolean; success: boolean; skipReason?: string }>;
     };
-    const test = result.checks.find((c) => c.check === "test");
-    expect(test).toBeDefined();
-    if (test?.skipped) {
-      expect(test.skipReason).toMatch(/pytest/i);
-      expect(test.success).toBe(true);
-    } else {
-      // System pytest available — must not crash; success is boolean.
-      expect(typeof test?.success).toBe("boolean");
-    }
+    expect(result.checks.find((c) => c.check === "test")).toMatchObject({
+      skipped: true,
+      success: true,
+      skipReason: expect.stringMatching(/pytest/i)
+    });
   });
 });
