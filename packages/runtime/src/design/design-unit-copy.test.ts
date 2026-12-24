@@ -1,4 +1,11 @@
-import { existsSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  utimesSync,
+  writeFileSync
+} from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
@@ -59,6 +66,31 @@ describe("copyArtifactUnit whiteboards", () => {
 
     const loaded = await loadWhiteboardSpec(path.join(dest, "flow.html"));
     expect(loaded?.spec.elements?.map((element) => element.id)).toEqual(["a"]);
+  });
+});
+
+describe("copyArtifactUnit into a code folder", () => {
+  it("leaves a whiteboard's spec and manifest out of the repository", async () => {
+    const root = makeTempDirSync("unit-copy-code-");
+    const rel = "artifacts/flow/flow.html";
+    mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+    await saveWhiteboardContent(
+      root,
+      path.join(root, rel),
+      rel,
+      { title: "Flow" },
+      { mode: "created", sourcePrompt: "sketch the flow" }
+    );
+    const repo = makeTempDirSync("unit-copy-code-repo-");
+    const dest = path.join(repo, "flow");
+
+    copyArtifactUnit(root, "artifacts/flow", dest, {
+      ...lineage,
+      target: { kind: "code", path: repo, ref: "flow" }
+    });
+
+    expect(existsSync(path.join(dest, "flow.html"))).toBe(true);
+    expect(readdirSync(path.join(dest, ".mokun"))).toEqual(["lineage.json"]);
   });
 });
 

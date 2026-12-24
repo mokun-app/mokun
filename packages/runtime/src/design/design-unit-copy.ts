@@ -226,7 +226,8 @@ function carryUnitBoards(sessionRoot: string, unit: string, destDir: string): vo
  * as it is (without `.mokun/`); a loose page lands in `destDir` with its
  * referenced files at the paths it references them by. With `lineage` the copy
  * is recorded (`.mokun/lineage.json` in `destDir`, base = the source's version
- * now) and the open pins of its pages travel with it, unless it goes to code.
+ * now) and the open pins of its pages travel with it. A copy into code gets
+ * neither those pins nor a whiteboard's spec and manifest.
  */
 export function copyArtifactUnit(
   sessionRoot: string,
@@ -235,7 +236,8 @@ export function copyArtifactUnit(
   lineage?: UnitLineageInput
 ): void {
   copyUnitFiles(sessionRoot, unit, destDir);
-  carryUnitBoards(sessionRoot, unit, destDir);
+  // A code folder is the user's repository: the manifest carries the chat's prompts.
+  if (lineage?.target.kind !== "code") carryUnitBoards(sessionRoot, unit, destDir);
   if (!lineage) return;
   writeUnitLineage(sessionRoot, unit, destDir, lineage);
   if (lineage.target.kind !== "code") carryUnitComments(sessionRoot, unit, destDir);
