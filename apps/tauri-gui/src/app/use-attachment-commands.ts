@@ -12,7 +12,7 @@ import {
 } from "../application/attachment-controller.js";
 import type { AttachmentDraft, AttachmentState } from "../application/attachment-store.js";
 import type { ChatStore, SendMessageResult } from "../application/chat-store.js";
-import type { StartChatPort } from "../application/start-chat.js";
+import type { StagedAttachment, StartChatPort } from "../application/start-chat.js";
 import {
   attachChatFileFromGrant,
   desktopBridgeAvailable,
@@ -31,7 +31,6 @@ export interface AttachmentCommands {
   settleSend: (ids: readonly string[], result: SendMessageResult) => void;
   /** Uploads files staged on a start screen into the focused chat; why it failed, null when all are admitted. */
   attachStaged: StartChatPort["attachStaged"];
-  uploadedIds: StartChatPort["uploadedIds"];
   /** Holds a failed start's uploads for its chat until that one is in front. */
   returnFiles: StartChatPort["returnFiles"];
   /** Runs a chat start without the focus switch it causes clearing the staged uploads. */
@@ -50,6 +49,86 @@ function revokePreviewUrl(url: string): void {
   if (typeof URL.revokeObjectURL === "function") URL.revokeObjectURL(url);
 }
 
+interface KeptForChat {
+  /** Admitted uploads of a failed start. */
+  drafts: AttachmentDraft[];
+  /** Files a start never uploaded. */
+  staged: StagedAttachment[];
+}
+
+/** Uploads staged files into `sessionId` (or the focused chat); answers the drafts made. */
+async function uploadStaged(
+  controller: AttachmentController,
+  items: readonly StagedAttachment[],
+  sessionId: string | null
+): Promise<string[]> {
+  const scope = sessionId ?? undefined;
+  const files = items.flatMap((item) => (item.file ? [item.file] : []));
+  const grants = items.flatMap((item) => (item.grant ? [item.grant] : []));
+  const made = await Promise.all([
+    controller.attachFiles(files, scope),
+    controller.attachGrants(grants, scope)
+  ]);
+  return made.flat();
+}
+
+/**
+ * The files of a chat start: uploaded only while its chat is in front, and held for that chat
+ * when another one is.
+ */
+function useStartFiles(chatStore: ChatStore, controller: AttachmentController) {
+  // What a start could not leave in its chat because another one was in front.
+  const keptForChat = useRef(new Map<string, KeptForChat>());
+
+  const restoreFor = useCallback(
+    (sessionId: string | null): void => {
+      if (sessionId === null) return;
+      const kept = keptForChat.current.get(sessionId);
+      keptForChat.current.delete(sessionId);
+      if (!kept) return;
+      controller.restore(kept.drafts);
+      void uploadStaged(controller, kept.staged, sessionId);
+    },
+    [controller]
+  );
+
+  const keep = useCallback((sessionId: string, more: Partial<KeptForChat>) => {
+    const held = keptForChat.current.get(sessionId) ?? { drafts: [], staged: [] };
+    keptForChat.current.set(sessionId, {
+      drafts: [...held.drafts, ...(more.drafts ?? [])],
+      staged: [...held.staged, ...(more.staged ?? [])]
+    });
+  }, []);
+
+  const attachStaged = useCallback<AttachmentCommands["attachStaged"]>(
+    async (items, sessionId) => {
+      // Files go into a chat only while it is in front; otherwise they wait for it.
+      if (sessionId !== null && chatStore.getSnapshot().focusedSessionId !== sessionId) {
+        keep(sessionId, { staged: [...items] });
+        return { failure: uiText("app.errors.messageNotSent"), ids: [] };
+      }
+      const made = await uploadStaged(controller, items, sessionId);
+      const own = controller.getSnapshot().drafts.filter((draft) => made.includes(draft.clientId));
+      const failed = own.find((draft) => draft.status === "error");
+      if (!failed) return { failure: null, ids: own.flatMap((draft) => draft.ipcId ?? []) };
+      for (const draft of own) controller.remove(draft.clientId);
+      return { failure: failed.error ?? uiText("app.errors.messageNotSent"), ids: [] };
+    },
+    [chatStore, controller, keep]
+  );
+
+  const returnFiles = useCallback<AttachmentCommands["returnFiles"]>(
+    (sessionId, ids) => {
+      if (chatStore.getSnapshot().focusedSessionId === sessionId) return;
+      const drafts = controller.take(ids);
+      if (drafts.length > 0) keep(sessionId, { drafts });
+    },
+    [chatStore, controller, keep]
+  );
+
+  return { attachStaged, returnFiles, restoreFor };
+}
+
 export function useAttachmentCommands(
   chatStore: ChatStore,
   connectionId: string | null,
@@ -64,16 +143,18 @@ export function useAttachmentCommands(
   const controller = useMemo(
     () =>
       new AttachmentController({
-        execute: (method, params) => chatStore.executeRaw(method, params),
+        execute: (method, params, sessionId) =>
+          chatStore.executeRaw(method, params, sessionId ? { sessionId } : undefined),
         readBase64: readFileBase64,
         createPreviewUrl,
         revokePreviewUrl,
         ...(native
           ? {
-              attachFromGrant: (grantId: string) => {
+              attachFromGrant: (grantId: string, sessionId?: string) => {
                 const id = connectionRef.current;
                 if (!id) return Promise.reject(new Error(uiText("app.errors.runtimeNotConnected")));
-                return attachChatFileFromGrant(id, grantId, chatStore.sessionScopeFor("attach"));
+                const scope = sessionId ?? chatStore.sessionScopeFor("attach");
+                return attachChatFileFromGrant(id, grantId, scope);
               }
             }
           : {})
@@ -83,11 +164,11 @@ export function useAttachmentCommands(
   useEffect(() => () => controller.dispose(), [controller]);
   const attachments = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
 
+  const { attachStaged, returnFiles, restoreFor } = useStartFiles(chatStore, controller);
+
   // Drafts belong to the session they were made in.
   const sessionRef = useRef(focusedSessionId);
   const handoff = useRef(false);
-  // Uploads of a failed start whose chat was not in front when it failed.
-  const keptForChat = useRef(new Map<string, AttachmentDraft[]>());
   useEffect(() => {
     const previous = sessionRef.current;
     sessionRef.current = focusedSessionId;
@@ -95,11 +176,8 @@ export function useAttachmentCommands(
     if (previous !== null && focusedSessionId !== null && previous !== focusedSessionId) {
       controller.clearAll();
     }
-    if (focusedSessionId === null) return;
-    const kept = keptForChat.current.get(focusedSessionId);
-    keptForChat.current.delete(focusedSessionId);
-    if (kept) controller.restore(kept);
-  }, [controller, focusedSessionId]);
+    restoreFor(focusedSessionId);
+  }, [controller, focusedSessionId, restoreFor]);
 
   const attachmentActions = useMemo<ChatAttachmentActions>(
     () => ({
@@ -163,31 +241,7 @@ export function useAttachmentCommands(
     }
   }, []);
 
-  const attachStaged = useCallback<AttachmentCommands["attachStaged"]>(
-    async (items) => {
-      const files = items.flatMap((item) => (item.file ? [item.file] : []));
-      const grants = items.flatMap((item) => (item.grant ? [item.grant] : []));
-      await Promise.all([controller.attachFiles(files), controller.attachGrants(grants)]);
-      const failed = controller.getSnapshot().drafts.find((draft) => draft.status === "error");
-      if (!failed) return null;
-      controller.clearAll();
-      return failed.error ?? uiText("app.errors.messageNotSent");
-    },
-    [controller]
-  );
-
-  const uploadedIds = useCallback(() => controller.readyIds(), [controller]);
-  const returnFiles = useCallback<AttachmentCommands["returnFiles"]>(
-    (sessionId, ids) => {
-      if (sessionRef.current === sessionId) return;
-      const taken = controller.take(ids);
-      if (taken.length > 0) keptForChat.current.set(sessionId, taken);
-    },
-    [controller]
-  );
-
   return {
-    uploadedIds,
     returnFiles,
     attachments,
     attachmentActions,

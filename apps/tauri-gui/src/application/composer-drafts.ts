@@ -14,6 +14,8 @@ const listeners = new Set<HandedBack>();
 /** A returned message the runtime may hold already, as it came back into the field. */
 export interface UnconfirmedDraft {
   field: string;
+  /** The message as it was sent: only a message of the chat that reads so is this one. */
+  sent: string;
   typedBefore: string;
   /** The files that came back with it. */
   attachmentIds: readonly string[];
@@ -89,11 +91,31 @@ export function handBackUnconfirmed(
   handBackDraft(sessionId, text);
   unconfirmed.set(sessionId, {
     field: composerDraftOf(sessionId),
+    sent: text,
     typedBefore,
     attachmentIds,
     dismissed: false
   });
   unconfirmedChanged();
+}
+
+/**
+ * Whether the chat shows the returned message among its transcript rows. Rows carry no client
+ * message id, so the text decides (`textDeferred`: the row holds only the start of a long one). A
+ * message sent from elsewhere while this one never arrived leaves the draft alone.
+ */
+export function showsUnconfirmed(
+  sessionId: string,
+  messages: readonly Record<string, unknown>[]
+): boolean {
+  const sent = unconfirmed.get(sessionId)?.sent.trim();
+  if (sent === undefined) return false;
+  return messages.some((message) => {
+    if (message.role !== "user" || message.audience === "control") return false;
+    if (typeof message.text !== "string") return false;
+    const text = message.text.trim();
+    return message.textDeferred === true ? sent.startsWith(text) : text === sent;
+  });
 }
 
 /**

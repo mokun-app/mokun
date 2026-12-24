@@ -51,8 +51,14 @@ export interface StartChatPort {
   /** Rejects when the runtime did not take the model. */
   selectModel: (model: string, provider: string | undefined, sessionId: string) => Promise<void>;
   setThinkingMode: (mode: string) => Promise<void>;
-  /** Uploads into the focused chat; the reason it failed, null when all are admitted. */
-  attachStaged: (items: readonly StagedAttachment[]) => Promise<string | null>;
+  /**
+   * Uploads into that chat while it is in front (null: the focused one), else holds the files
+   * for it. Answers the ids admitted by this call, or why it failed.
+   */
+  attachStaged: (
+    items: readonly StagedAttachment[],
+    sessionId: string | null
+  ) => Promise<{ failure: string | null; ids: string[] }>;
   send: (
     text: string,
     options: StartSendOptions | undefined,
@@ -62,8 +68,6 @@ export interface StartChatPort {
   returnText: (sessionId: string | null, text: string) => void;
   /** `returnText` for a send that got no answer. */
   returnUnconfirmed: (sessionId: string, text: string, attachmentIds: readonly string[]) => void;
-  /** The admitted uploads of the focused composer. */
-  uploadedIds: () => string[];
   /** Keeps those uploads for that chat when another one is in front by now. */
   returnFiles: (sessionId: string, attachmentIds: readonly string[]) => void;
   /** Says why a message that went back to its chat was not sent. */
@@ -91,10 +95,11 @@ async function deliver(
   if (choice?.model) await port.selectModel(choice.model.id, choice.model.provider, sessionId);
   if (choice?.thinking) await port.setThinkingMode(choice.thinking);
   if (request.staged.length > 0) {
+    // Uploaded, or held for the chat: either way the hand-back does not upload again.
     progress.uploaded = true;
-    const failure = await port.attachStaged(request.staged);
+    const { failure, ids } = await port.attachStaged(request.staged, sessionId);
     if (failure) throw new Error(failure);
-    progress.attachmentIds = port.uploadedIds();
+    progress.attachmentIds = ids;
   }
   const sent = await port.send(request.text, request.options, sessionId);
   if (sent.ok) return;
@@ -108,16 +113,16 @@ async function handBack(
   request: StartRequest,
   progress: StartProgress
 ): Promise<void> {
-  const { sessionId, attachmentIds } = progress;
+  const { sessionId } = progress;
+  let { attachmentIds } = progress;
   if (sessionId !== null && progress.unanswered) {
     port.returnUnconfirmed(sessionId, request.text, attachmentIds);
   } else port.returnText(sessionId, request.text);
   if (!progress.uploaded && request.staged.length > 0) {
-    await Promise.allSettled([port.attachStaged(request.staged)]);
+    const late = await port.attachStaged(request.staged, sessionId).catch(() => null);
+    attachmentIds = late?.ids ?? [];
   }
-  if (sessionId !== null) {
-    port.returnFiles(sessionId, progress.uploaded ? attachmentIds : port.uploadedIds());
-  }
+  if (sessionId !== null) port.returnFiles(sessionId, attachmentIds);
 }
 
 /**

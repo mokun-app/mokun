@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ChatStore } from "../application/chat-store.js";
 import { useAttachmentCommands } from "./use-attachment-commands.js";
@@ -60,17 +60,61 @@ describe("useAttachmentCommands provisional reference", () => {
   });
 });
 
-describe("useAttachmentCommands uploads of a failed start", () => {
-  it("wait for their chat while another one is in front, without being released", () => {
-    const chatStore = { executeRaw: vi.fn() } as unknown as ChatStore;
-    const hook = renderHook(({ session }) => useAttachmentCommands(chatStore, "c1", session), {
-      initialProps: { session: "elsewhere" }
+describe("useAttachmentCommands files of a start", () => {
+  function inFront(session: { id: string }) {
+    const executeRaw = vi.fn(async (method: string) => ({
+      kind: "ok",
+      id: method,
+      result: admitted
+    }));
+    const chatStore = {
+      executeRaw,
+      getSnapshot: () => ({ focusedSessionId: session.id })
+    } as unknown as ChatStore;
+    const hook = renderHook(({ id }) => useAttachmentCommands(chatStore, "c1", id), {
+      initialProps: { id: session.id }
     });
+    const show = (id: string): void => {
+      session.id = id;
+      hook.rerender({ id });
+    };
+    return { hook, show, executeRaw };
+  }
+
+  const own = {
+    success: true,
+    id: "att-9",
+    filename: "plan.txt",
+    attachment: { id: "att-9", label: "plan.txt", status: "ready" }
+  };
+
+  it("leaves another chat's chips alone when the start's own uploads go back", () => {
+    const { hook, show } = inFront({ id: "other-chat" });
     act(() => void hook.result.current.attachmentActions.adoptAdmitted?.(admitted));
-    act(() => hook.result.current.returnFiles("new-chat", ["att-1"]));
-    expect(hook.result.current.attachments.drafts).toEqual([]);
-    hook.rerender({ session: "new-chat" });
-    expect(hook.result.current.uploadedIds()).toEqual(["att-1"]);
-    expect(chatStore.executeRaw).not.toHaveBeenCalled();
+    act(() => void hook.result.current.attachmentActions.adoptAdmitted?.(own));
+    act(() => hook.result.current.returnFiles("new-chat", ["att-9"]));
+    const ids = () => hook.result.current.attachments.drafts.map((draft) => draft.ipcId);
+    expect(ids()).toEqual(["att-1"]);
+    show("new-chat");
+    expect(ids()).toEqual(["att-9"]);
+  });
+
+  it("uploads nothing into another chat and uploads for its own once it is in front", async () => {
+    const { hook, show, executeRaw } = inFront({ id: "other-chat" });
+    const staged = [{ id: "s1", label: "plan.txt", file: new File(["x"], "plan.txt") }];
+    let answer: { failure: string | null; ids: string[] } | undefined;
+    await act(async () => {
+      answer = await hook.result.current.attachStaged(staged, "new-chat");
+    });
+    expect(answer?.failure).not.toBeNull();
+    expect(executeRaw).not.toHaveBeenCalled();
+    await act(async () => show("new-chat"));
+    await waitFor(() =>
+      expect(executeRaw).toHaveBeenCalledWith(
+        "attach",
+        expect.objectContaining({ filename: "plan.txt" }),
+        { sessionId: "new-chat" }
+      )
+    );
   });
 });

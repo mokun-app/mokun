@@ -14,11 +14,10 @@ function port(over: Partial<StartChatPort> = {}): StartChatPort & { calls: strin
     createSession: note("create", "new-chat"),
     selectModel: note("model", undefined),
     setThinkingMode: note("thinking", undefined),
-    attachStaged: note("attach", null),
+    attachStaged: note("attach", { failure: null, ids: [] }),
     send: note("send", { ok: true }),
     returnText: () => void calls.push("return"),
     returnUnconfirmed: () => void calls.push("return-unconfirmed"),
-    uploadedIds: () => [],
     returnFiles: () => undefined,
     report: () => void calls.push("report"),
     hold: (run) => run(),
@@ -68,7 +67,7 @@ describe("runStart", () => {
   it("hands text and files to the new chat when the model is refused", async () => {
     const returnText = vi.fn();
     const report = vi.fn();
-    const attachStaged = vi.fn(async () => null);
+    const attachStaged = vi.fn(async () => ({ failure: null, ids: ["att-1"] }));
     const send = vi.fn(async () => ({ ok: true }));
     const selectModel = async (): Promise<never> => {
       throw new Error("refused");
@@ -77,7 +76,7 @@ describe("runStart", () => {
     const request = { text: "hi", choice: { model: { id: "m" } }, staged };
     await runStart(port({ selectModel, returnText, attachStaged, send, report }), request);
     expect(returnText).toHaveBeenCalledWith("new-chat", "hi");
-    expect(attachStaged).toHaveBeenCalledWith(staged);
+    expect(attachStaged).toHaveBeenCalledWith(staged, "new-chat");
     expect(report).toHaveBeenCalledWith("refused");
     expect(send).not.toHaveBeenCalled();
   });
@@ -101,12 +100,11 @@ describe("runStart", () => {
   it("returns an unanswered message with the note and its uploads, without a toast", async () => {
     const returnUnconfirmed = vi.fn();
     const returnFiles = vi.fn();
-    const attachStaged = vi.fn(async () => null);
+    const attachStaged = vi.fn(async () => ({ failure: null, ids: ["att-1"] }));
     const p = port({
       attachStaged,
       returnUnconfirmed,
       returnFiles,
-      uploadedIds: () => ["att-1"],
       send: async () => ({ ok: false, unknown: true })
     });
     const staged = [{ id: "1", label: "a", file: new File([], "a") }];
@@ -140,7 +138,7 @@ describe("runStart", () => {
   it("keeps an upload failure in the new chat and sends nothing", async () => {
     const send = vi.fn(async () => ({ ok: true }));
     const report = vi.fn();
-    const p = port({ attachStaged: async () => "Too large", send, report });
+    const p = port({ attachStaged: async () => ({ failure: "Too large", ids: [] }), send, report });
     await runStart(p, { text: "hi", staged: [{ id: "1", label: "a", file: new File([], "a") }] });
     expect(report).toHaveBeenCalledWith("Too large");
     expect(p.calls).toContain("return");

@@ -228,7 +228,6 @@ export function useAppCommands(
     prepareSend,
     settleSend,
     attachStaged,
-    uploadedIds,
     returnFiles,
     holdAcrossSwitch
   } = useAttachmentCommands(chatStore, view.stream.connectionId, view.focusedSessionId);
@@ -287,7 +286,6 @@ export function useAppCommands(
         returnText: (sessionId, text) =>
           handBackDraft(sessionId ?? chatStore.getSnapshot().focusedSessionId, text),
         returnUnconfirmed: handBackUnconfirmed,
-        uploadedIds,
         returnFiles,
         report: (reason) => showToast(reason, { isError: true })
       },

@@ -55,9 +55,9 @@ export interface ProvisionalReference {
 
 export interface AttachmentPorts {
   /** Canonical runtime action (`ChatStore.executeRaw`). */
-  execute: (method: string, params: unknown) => Promise<ExecuteOutcome>;
+  execute: (method: string, params: unknown, sessionId?: string) => Promise<ExecuteOutcome>;
   /** Rust consumes a chat-attachment grant and runs `attach {path}`; returns the IPC envelope. */
-  attachFromGrant?: (grantId: string) => Promise<unknown>;
+  attachFromGrant?: (grantId: string, sessionId?: string) => Promise<unknown>;
   readBase64: (file: File) => Promise<string>;
   createPreviewUrl?: (file: File) => string | undefined;
   revokePreviewUrl?: (url: string) => void;
@@ -150,21 +150,26 @@ export class AttachmentController {
     }
   }
 
-  private async uploadInline(clientId: string, file: File): Promise<void> {
+  private async uploadInline(clientId: string, file: File, sessionId?: string): Promise<void> {
     let result: AttachResultView;
     try {
       const data = await this.ports.readBase64(file);
       if (!this.isUploading(clientId)) return;
-      result = readOutcome(await this.ports.execute("attach", { data, filename: file.name }));
+      const params = { data, filename: file.name };
+      result = readOutcome(await this.ports.execute("attach", params, sessionId));
     } catch (error) {
       result = { ok: false, reason: errorMessage(error) };
     }
     this.settle(clientId, result);
   }
 
-  /** In-memory files (HTML input fallback, paste, browser drop). */
-  attachFiles(files: readonly File[]): Promise<void> {
+  /**
+   * In-memory files (HTML input fallback, paste, browser drop), into `sessionId` or the focused
+   * chat. Answers the drafts made.
+   */
+  attachFiles(files: readonly File[], sessionId?: string): Promise<string[]> {
     const uploads: Promise<void>[] = [];
+    const made: string[] = [];
     for (const file of files) {
       const label = file.name.length > 0 ? file.name : uiText("app.domain.attachments.pastedFile");
       if (file.size > ATTACHMENT_LIMITS.maxInlineBytes) {
@@ -184,6 +189,7 @@ export class AttachmentController {
       const previewUrl = file.type.startsWith("image/")
         ? this.ports.createPreviewUrl?.(file)
         : undefined;
+      made.push(clientId);
       this.sources.set(clientId, file);
       this.commit(
         attachDraftAdded(this.state, {
@@ -193,9 +199,9 @@ export class AttachmentController {
           ...(previewUrl ? { previewUrl } : {})
         }).state
       );
-      uploads.push(this.uploadInline(clientId, file));
+      uploads.push(this.uploadInline(clientId, file, sessionId));
     }
-    return Promise.all(uploads).then(() => undefined);
+    return Promise.all(uploads).then(() => made);
   }
 
   /**
@@ -249,11 +255,13 @@ export class AttachmentController {
   }
 
   /** Native picker / OS drop grants: Rust resolves the path, never the renderer. */
-  attachGrants(grants: readonly NativeAttachmentGrant[]): Promise<void> {
+  attachGrants(grants: readonly NativeAttachmentGrant[], sessionId?: string): Promise<string[]> {
     const attachFromGrant = this.ports.attachFromGrant;
     const uploads: Promise<void>[] = [];
+    const made: string[] = [];
     for (const grant of grants) {
       const clientId = nextDraftId();
+      made.push(clientId);
       this.commit(attachDraftAdded(this.state, { label: grant.name, clientId }).state);
       if (!attachFromGrant) {
         this.settle(clientId, {
@@ -263,7 +271,7 @@ export class AttachmentController {
         continue;
       }
       uploads.push(
-        attachFromGrant(grant.grantId)
+        (sessionId ? attachFromGrant(grant.grantId, sessionId) : attachFromGrant(grant.grantId))
           .then(readAttachEnvelope, (error: unknown) => ({
             ok: false as const,
             reason: errorMessage(error)
@@ -271,7 +279,7 @@ export class AttachmentController {
           .then((result) => this.settle(clientId, result))
       );
     }
-    return Promise.all(uploads).then(() => undefined);
+    return Promise.all(uploads).then(() => made);
   }
 
   /** Surface a refused input (folder drop) as an error chip. */

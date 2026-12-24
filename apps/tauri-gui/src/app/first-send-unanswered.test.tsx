@@ -42,11 +42,10 @@ function port(over: Partial<StartChatPort> = {}): StartChatPort {
     createSession: vi.fn(async () => "new-chat"),
     selectModel: async () => {},
     setThinkingMode: async () => {},
-    attachStaged: async () => null,
+    attachStaged: async () => ({ failure: null, ids: [] }),
     send: async () => ({ ok: false, unknown: true }),
     returnText: handBackDraft,
     returnUnconfirmed: handBackUnconfirmed,
-    uploadedIds: () => [],
     returnFiles: () => {},
     report: () => {},
     hold: (run) => run(),
@@ -95,7 +94,16 @@ describe("a first message without an answer", () => {
     act(() => handBackUnconfirmed("new-chat", "plant the beans", ["att-1"]));
     render(chat({ attachments: [] }));
     fireEvent.change(field(), { target: { value: typed } });
-    hook.rerender({ messages: [{ id: "m1", order: 1, role: "user" }] });
+    // A message sent from the phone while this one never arrived changes nothing.
+    const other = { id: "m1", order: 1, role: "user", text: "water the tomatoes" };
+    hook.rerender({ messages: [other] });
+    expect(field().value).toBe(typed);
+    expect(unconfirmedDraft("new-chat")).not.toBeNull();
+    expect(settleSend).not.toHaveBeenCalled();
+
+    hook.rerender({
+      messages: [other, { id: "m2", order: 2, role: "user", text: "plant the beans" }]
+    });
     expect(field().value).toBe(left);
     expect(unconfirmedDraft("new-chat")).toBeNull();
     expect(settleSend).toHaveBeenCalledWith(["att-1"], { ok: true, queued: false });
