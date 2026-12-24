@@ -95,6 +95,7 @@ export abstract class AgentOrchestratorState {
   getServedContextTokens: ((role?: ModelRole, modelId?: string) => number | undefined) | undefined;
   readonly prepareServingModel: PrepareServingModel | undefined;
   readonly getWorkingFolder: (() => string | null) | undefined;
+  readonly restateSessionContext: AgentOrchestratorConfig["restateSessionContext"];
   readonly sessionShellGrants: AgentOrchestratorConfig["sessionShellGrants"];
   readonly getReadRoots: (() => string[]) | undefined;
   readonly getSkillWorkspacePolicy: AgentOrchestratorConfig["getSkillWorkspacePolicy"] | undefined;

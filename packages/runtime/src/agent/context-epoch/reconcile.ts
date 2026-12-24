@@ -48,7 +48,21 @@ function joinSections(parts: string[]): string {
 }
 
 function isBaselineSource(source: ContextSource<unknown>): boolean {
-  return source.placement !== "history";
+  return (source.placement ?? "baseline") === "baseline";
+}
+
+/** The values the baseline text carries; every other value was only told in history. */
+export function baselineSnapshot(
+  registry: ContextSourceRegistry,
+  snapshot: ContextSnapshot
+): ContextSnapshot {
+  const values: Record<ContextSourceKey, unknown> = {};
+  for (const source of registry.ordered()) {
+    if (isBaselineSource(source) && source.key in snapshot.values) {
+      values[source.key] = snapshot.values[source.key];
+    }
+  }
+  return { values };
 }
 
 function buildBaseline(
@@ -65,14 +79,10 @@ function buildBaseline(
   return joinSections(parts);
 }
 
-function snapshotsEqual(a: ContextSnapshot, b: ContextSnapshot): boolean {
-  return JSON.stringify(a.values) === JSON.stringify(b.values);
-}
-
 /**
  * First Epoch admission. Required sources must load; optional UNAVAILABLE
  * sources are omitted from baseline + snapshot.
- * History-placement sources are deferred to reconcile (notice-only; never msg0).
+ * History and chat sources are deferred to reconcile (notice-only; never msg0).
  */
 export async function initializeContextEpoch(
   registry: ContextSourceRegistry
@@ -115,7 +125,8 @@ export async function reconcileContextEpoch(
 ): Promise<ReconcileResult> {
   const loaded = await loadAll(registry);
   const nextValues: Record<ContextSourceKey, unknown> = { ...snapshot.values };
-  const noticeParts: string[] = [];
+  const shared: string[] = [];
+  const ownToChat: string[] = [];
   const registryKeys = new Set(registry.keys());
 
   // Drop snapshot keys whose source left the registry.
@@ -133,6 +144,7 @@ export async function reconcileContextEpoch(
       continue;
     }
 
+    const noticeParts = source.placement === "chat" ? ownToChat : shared;
     const serialized = source.serialize(result);
     if (!hadPrior) {
       nextValues[source.key] = serialized;
@@ -151,9 +163,9 @@ export async function reconcileContextEpoch(
   }
 
   const nextSnapshot: ContextSnapshot = { values: nextValues };
-  const notice = joinSections(noticeParts);
+  const notices = [joinSections(shared), joinSections(ownToChat)].filter(Boolean);
 
-  if (!notice) {
+  if (notices.length === 0) {
     return {
       tag: "Unchanged",
       baseline: options.baseline,
@@ -162,16 +174,11 @@ export async function reconcileContextEpoch(
     };
   }
 
-  // Defensive: identical snapshot + notice should not happen, but keep baseline stable.
-  if (snapshotsEqual(snapshot, nextSnapshot) && !notice) {
-    return { tag: "Unchanged", baseline: options.baseline, snapshot };
-  }
-
   return {
     tag: "Updated",
     baseline: options.baseline,
     snapshot: nextSnapshot,
-    notice
+    notices
   };
 }
 

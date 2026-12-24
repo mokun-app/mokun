@@ -25,8 +25,8 @@ export interface SessionData extends SessionFilingFields, SessionRunFields {
   /** Active ask obligation epoch for completion gating. */
   activeTodoObligationEpochId?: string | null;
   /**
-   * Context Epoch plane (`schemaVersion: 1`) — ambient baseline + snapshot for
-   * warm continue / no duplicate Mid-Conversation notices after restart.
+   * Context Epoch plane — the ambient baseline and its values, so a restarted
+   * chat keeps its system prompt byte for byte.
    */
   contextEpoch?: PersistedContextEpoch;
   settings: AppSettings;

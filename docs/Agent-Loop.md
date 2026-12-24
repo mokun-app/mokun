@@ -179,9 +179,10 @@ Every doctrine has one home (`prompts/prompt-doctrine.inventory.test.ts` pins it
 
 **Context Epoch** (history notices; not a prefix rewrite):
 
-- Env: chat occupancy facts (`buildChatWorkspaceSummary` — name, purpose, cwd, existing folders, memory flag) or the code workspace summary
+- Env: chat project facts (`buildChatWorkspaceSummary` — name, purpose, library, memory flag) or the code workspace summary; the same in every chat of a project
 - Instructions: `loadProjectInstructions` — `AGENTS.md` family + chat-project `instructions`; generic `default-chat` skips `~/.mokun/AGENTS.md`
-- Date, skill catalog, chat working folder
+- Date, skill catalog, `DESIGN.md`
+- What belongs to one chat (`placement: "chat"`): its own folder, then its working folder — a notice of its own that ends the opening system messages and is served in the user role, so a new chat resumes at the head an earlier one already read
 
 **Ephemeral tail** (turn-volatile; keep small):
 

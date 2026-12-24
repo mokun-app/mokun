@@ -19,6 +19,8 @@ export function isUnavailable(value: unknown): value is Unavailable {
   return value === UNAVAILABLE;
 }
 
+export type ContextPlacement = "baseline" | "history" | "chat";
+
 /**
  * Typed ambient fact producer. Renderers are pure; `load` may I/O.
  * Equality defaults to JSON round-trip of `serialize` unless `equal` is set.
@@ -31,8 +33,11 @@ export interface ContextSource<T> {
    * `baseline` (default): contributes to EpochBaseline / msg0 region.
    * `history`: ContextUpdateNotice only — never the system-prompt prefix
    * (date, mode). Hard-stop: date must not return to the prefix.
+   * `chat`: a history source whose value belongs to this one chat. It is told
+   * in a notice of its own after the shared one, so everything before it is the
+   * same in every chat (`NoticeHeadTraits.perChat`).
    */
-  readonly placement?: "baseline" | "history";
+  readonly placement?: ContextPlacement;
   readonly serialize: (value: T) => unknown;
   readonly deserialize: (json: unknown) => T;
   load(): LoadResult<T> | Promise<LoadResult<T>>;
@@ -62,8 +67,8 @@ export type ReconcileResult =
       tag: "Updated";
       baseline: string;
       snapshot: ContextSnapshot;
-      /** Combined ContextUpdateNotice body (pre–control-wrap). */
-      notice: string;
+      /** ContextUpdateNotice bodies (pre–control-wrap): the shared one, then this chat's own. */
+      notices: string[];
     };
 
 export type ReplaceResult =

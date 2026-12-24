@@ -279,8 +279,10 @@ export interface AgentControllerDeps {
   getWriteRoots?: () => string[];
   /** The chat's session grants (prefixes, sandbox widenings) shared with its shell executor. */
   sessionShellGrants?: SessionShellGrants;
+  /** The chat's own folder for the `mokun/chat-folder` source; null in code mode. */
+  getChatFolder?: () => import("./context-epoch/sources/chat-folder.js").ChatFolderFacts | null;
   /**
-   * Working-folder facts for the `mokun/folder` history source (manifest +
+   * Working-folder facts for the `mokun/folder` chat source (manifest +
    * index coverage). Null when no folder is attached.
    */
   getFolderFacts?: () => Promise<{

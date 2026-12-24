@@ -1,5 +1,6 @@
 /**
- * `mokun/folder` — the chat working folder as a HISTORY source.
+ * `mokun/folder` — the chat working folder as a chat source, told right after
+ * the chat's own folder (`chat-folder.ts`), which it takes precedence over.
  * Attaching a folder appends one
  * manifest notice (counts by kind, top level, newest/largest, index coverage)
  * plus the folder-work ladder and citation contract; later changes append a
@@ -177,7 +178,7 @@ function digest(value: FolderSourceValue): string {
 export function createFolderContextSource(store: AmbientInputStore) {
   return defineContextSource<FolderSourceValue>({
     key: MOKUN_FOLDER_KEY,
-    placement: "history",
+    placement: "chat",
     serialize: (value) => value,
     deserialize: (json) => json as FolderSourceValue,
     equal: (a, b) => digest(a) === digest(b),

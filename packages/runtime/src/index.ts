@@ -36,6 +36,7 @@ export {
   chatWorkspaceSummaryHead,
   type ChatWorkspaceSummaryHead
 } from "./chat/chat-workspace-summary.js";
+export type { ChatFolderFacts } from "./agent/context-epoch/sources/chat-folder.js";
 export {
   DESIGN_OUTPUT_TYPES,
   isDesignOutputType,

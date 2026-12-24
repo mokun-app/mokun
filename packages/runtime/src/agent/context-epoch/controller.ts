@@ -6,11 +6,10 @@
  * Admits ContextUpdateNotices through a history sink that must use
  * `addSystemNoticeOnce` (control wrap, **no** per-submit canary).
  *
- * **Admit boundary:** called once per composer submit from
- * `send-composer-orchestrator`, after user/history settlement and before
- * `orchestrator.execute()`. Mid-loop date flips are deferred; if a later
- * phase needs per-provider-turn admit, move the single call into
- * `runAssembleRequestPhase` — do not add a second reconcile site.
+ * **Admit boundary:** once per composer submit from `send-composer-orchestrator`,
+ * after user/history settlement and before `orchestrator.execute()`, and once
+ * after a structural compaction (`restateSessionContextOf`), which removed the
+ * notices. Mid-loop date flips are deferred to the next submit.
  *
  * **Baseline delivery (choice B):** EpochBaseline is a **section pack** merged
  * inside `buildSystemPrompt`, not a wholesale msg0 replacement.
@@ -26,6 +25,7 @@ import {
   type PersistedContextEpoch
 } from "./persist.js";
 import {
+  baselineSnapshot,
   createEmptyContextSnapshot,
   initializeContextEpoch,
   reconcileContextEpoch,
@@ -53,13 +53,13 @@ export type AdmitAtBoundaryResult =
       epochId: string;
       baseline: string;
       noticeAppended: boolean;
-      notice: string;
+      notices: string[];
     }
   | {
       tag: "ReplacementReady";
       epochId: string;
       baseline: string;
-      noticeAppended: false;
+      noticeAppended: boolean;
     }
   | {
       tag: "InitializationBlocked" | "ReplacementBlocked";
@@ -74,6 +74,8 @@ export class ContextEpochController {
   private snapshot: ContextSnapshot = createEmptyContextSnapshot();
   private replacePending = false;
   private initialized = false;
+  /** History may still hold some of the notices about to be told again. */
+  private restating = false;
 
   constructor(
     private readonly registry: ContextSourceRegistry,
@@ -110,6 +112,15 @@ export class ContextEpochController {
     this.replacePending = true;
   }
 
+  /**
+   * The conversation was cut: notices may be gone from it, so the next admit
+   * tells every history value again (one still present verbatim is skipped).
+   */
+  restateHistoryValues(): void {
+    this.snapshot = baselineSnapshot(this.registry, this.snapshot);
+    this.restating = true;
+  }
+
   /** Drop in-memory epoch state (session switch / truncate). */
   reset(): void {
     this.epochId = null;
@@ -117,6 +128,7 @@ export class ContextEpochController {
     this.snapshot = createEmptyContextSnapshot();
     this.replacePending = false;
     this.initialized = false;
+    this.restating = false;
   }
 
   /** Serialize for session JSON. Null when no epoch has been admitted yet. */
@@ -126,7 +138,7 @@ export class ContextEpochController {
       schemaVersion: CONTEXT_EPOCH_PERSIST_SCHEMA_VERSION,
       epochId: this.epochId,
       baseline: this.baseline,
-      snapshot: { values: { ...this.snapshot.values } },
+      snapshot: baselineSnapshot(this.registry, this.snapshot),
       ...(this.replacePending ? { replacePending: true } : {})
     };
   }
@@ -179,81 +191,62 @@ export class ContextEpochController {
     };
   }
 
-  /**
-   * Safe Provider-Turn Boundary: initialize / replace / reconcile once.
-   * At most one ContextUpdateNotice is appended.
-   */
-  async admitAtBoundary(sink: ContextUpdateSink): Promise<AdmitAtBoundaryResult> {
-    if (this.replacePending) {
-      if (!this.initialized) {
-        const init = await this.ensureInitialized();
-        if (init.tag === "InitializationBlocked") return init;
-        this.replacePending = false;
-        return {
-          tag: "ReplacementReady",
-          epochId: this.epochId!,
-          baseline: this.baseline,
-          noticeAppended: false
-        };
-      }
-      const replaced = await replaceContextEpoch(this.registry, {
-        baseline: this.baseline,
-        snapshot: this.snapshot
-      });
-      if (replaced.tag === "ReplacementBlocked") {
-        return {
-          tag: "ReplacementBlocked",
-          missingKeys: replaced.missingKeys,
-          baseline: this.baseline,
-          noticeAppended: false
-        };
-      }
-      this.epochId = this.createEpochId();
-      this.baseline = replaced.baseline;
-      this.snapshot = replaced.snapshot;
-      this.replacePending = false;
+  /** Opens the requested new epoch; the blocked result when a required source is missing. */
+  private async replaceEpoch(): Promise<AdmitAtBoundaryResult | null> {
+    const replaced = await replaceContextEpoch(this.registry, {
+      baseline: this.baseline,
+      snapshot: this.snapshot
+    });
+    if (replaced.tag === "ReplacementBlocked") {
       return {
-        tag: "ReplacementReady",
-        epochId: this.epochId,
+        tag: "ReplacementBlocked",
+        missingKeys: replaced.missingKeys,
         baseline: this.baseline,
         noticeAppended: false
       };
     }
+    this.epochId = this.createEpochId();
+    this.baseline = replaced.baseline;
+    this.snapshot = replaced.snapshot;
+    this.replacePending = false;
+    this.restating = true;
+    return null;
+  }
 
+  /**
+   * Safe Provider-Turn Boundary: initialize / replace, then reconcile once, so
+   * history sources are told on the same boundary as the baseline. Appends at
+   * most one shared notice and one that belongs to this chat.
+   */
+  async admitAtBoundary(sink: ContextUpdateSink): Promise<AdmitAtBoundaryResult> {
+    const replacing = this.replacePending;
     if (!this.initialized) {
       const init = await this.ensureInitialized();
       if (init.tag === "InitializationBlocked") return init;
-      // Fall through to reconcile so history-placement sources (date/mode)
-      // admit on the same boundary as first baseline install.
+    } else if (replacing) {
+      const blocked = await this.replaceEpoch();
+      if (blocked) return blocked;
     }
 
     const reconciled = await reconcileContextEpoch(this.registry, this.snapshot, {
       baseline: this.baseline
     });
     this.snapshot = reconciled.snapshot;
-
-    if (reconciled.tag === "Unchanged") {
-      return {
-        tag: "Unchanged",
-        epochId: this.epochId!,
-        baseline: this.baseline,
-        noticeAppended: false
-      };
-    }
-
     // A reconciled notice is a delta against the admitted snapshot, never an
     // unchanged restatement: only an identical latest system message is a repeat.
-    const noticeAppended = sink.addSystemNoticeOnce(reconciled.notice, {
-      latestOnly: true,
-      origin: "session_context"
-    });
-    return {
-      tag: "Updated",
-      epochId: this.epochId!,
-      baseline: this.baseline,
-      noticeAppended,
-      notice: reconciled.notice
-    };
+    const latestOnly = !this.restating;
+    this.restating = false;
+    const notices = reconciled.tag === "Updated" ? reconciled.notices : [];
+    let noticeAppended = false;
+    for (const notice of notices) {
+      const added = sink.addSystemNoticeOnce(notice, { latestOnly, origin: "session_context" });
+      noticeAppended ||= added;
+    }
+
+    const epoch = { epochId: this.epochId!, baseline: this.baseline };
+    if (replacing) return { tag: "ReplacementReady", ...epoch, noticeAppended };
+    if (notices.length === 0) return { tag: "Unchanged", ...epoch, noticeAppended: false };
+    return { tag: "Updated", ...epoch, noticeAppended, notices };
   }
 }
 

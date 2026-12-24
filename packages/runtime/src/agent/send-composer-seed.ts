@@ -13,7 +13,11 @@ import {
 } from "../utils/history-utils.js";
 import { LOCAL_DEFAULT_MAX_CONTEXT_MESSAGES } from "../models/model-runtime-profile.js";
 import type { SendComposerHost } from "./send-composer-host.js";
-import { liveModelForRole, onHistoryCompactedOf } from "./send-composer-orchestrator-config.js";
+import {
+  liveModelForRole,
+  onHistoryCompactedOf,
+  restateSessionContextOf
+} from "./send-composer-orchestrator-config.js";
 import type { StoreMessage } from "./agent-store-types.js";
 import type { SlashCommandHost } from "./slash-handlers.js";
 import { provenanceEmbeddingProvider } from "./provenance/provenance-embedding-provider.js";
@@ -163,7 +167,8 @@ function seedColdCompactionOrchestrator(host: SendComposerHost): AgentOrchestrat
       ? { getServedContextTokens: host.deps.getServedContextTokens }
       : {}),
     modelForRole: liveModelForRole(host),
-    onHistoryCompacted: onHistoryCompactedOf(host)
+    onHistoryCompacted: onHistoryCompactedOf(host),
+    restateSessionContext: restateSessionContextOf(host)
   });
   host.setSessionOrchestrator(orchestrator);
   return orchestrator;

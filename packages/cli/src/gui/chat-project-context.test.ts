@@ -7,6 +7,7 @@ import {
   buildChatWorkspaceSummary,
   classifyChatSession,
   isGenericChatWorkspace,
+  chatFolderFacts,
   renderChatWorkspaceSummary,
   slugifyChatName,
   type ChatWorkspaceContext
@@ -25,9 +26,9 @@ afterEach(() => {
   tempRoots = [];
 });
 
-/** The model-facing summary of session `sess-1` in the context's own project. */
-function summaryOf(context: ChatWorkspaceContext, sessionId = "sess-1"): string {
-  return renderChatWorkspaceSummary(context, context.projectRoot, sessionId);
+/** The model-facing summary of the context's own project. */
+function summaryOf(context: ChatWorkspaceContext): string {
+  return renderChatWorkspaceSummary(context, context.projectRoot);
 }
 
 function makeTempRoot(): string {
@@ -173,7 +174,9 @@ describe("buildChatWorkspaceSummary", () => {
 
     const summary = summaryOf(await buildChatWorkspaceSummary(workspaceRoot));
 
-    expect(summary).toContain(`Chat folder: ${path.join(workspaceRoot, "chats", "sess-1")}`);
+    expect(chatFolderFacts(workspaceRoot, "sess-1").root).toBe(
+      path.join(workspaceRoot, "chats", "sess-1")
+    );
     expect(summary).not.toContain("other-chat");
     expect(summary).not.toContain("old-chat-slug");
     expect(summary).not.toContain("Storage root");
@@ -192,9 +195,13 @@ describe("buildChatWorkspaceSummary", () => {
       JSON.stringify({ name: "Switching" })
     );
     const context = await buildChatWorkspaceSummary(workspaceRoot);
-    expect(summaryOf(context, "sess-a")).toContain(path.join(workspaceRoot, "chats", "sess-a"));
-    expect(summaryOf(context, "sess-b")).toContain(path.join(workspaceRoot, "chats", "sess-b"));
-    expect(summaryOf(context, "sess-b")).not.toContain("sess-a");
+    expect(summaryOf(context)).not.toContain(path.join(workspaceRoot, "chats"));
+    expect(chatFolderFacts(workspaceRoot, "sess-a").root).toBe(
+      path.join(workspaceRoot, "chats", "sess-a")
+    );
+    expect(chatFolderFacts(workspaceRoot, "sess-b").root).toBe(
+      path.join(workspaceRoot, "chats", "sess-b")
+    );
   });
 
   it("lists the project library by absolute path once something was promoted", async () => {
@@ -227,10 +234,13 @@ describe("buildChatWorkspaceSummary", () => {
         moves: [{ from: "artifacts/dash", to: "library/dashboard", kind: "dir", at: "" }]
       })
     );
-    expect(summaryOf(context, "sess-a")).toContain(`- artifacts/dash/ → ${dashboard}`);
-    expect(summaryOf(context, "sess-b")).not.toContain("artifacts/dash/");
+    expect(chatFolderFacts(workspaceRoot, "sess-a").keptFiles).toEqual([
+      expect.objectContaining({ from: "artifacts/dash/", abs: dashboard })
+    ]);
+    expect(chatFolderFacts(workspaceRoot, "sess-b").keptFiles).toEqual([]);
+    expect(summaryOf(context)).not.toContain("artifacts/dash/");
     fs.rmSync(dashboard, { recursive: true });
-    expect(summaryOf(context, "sess-a")).not.toContain("artifacts/dash/");
+    expect(chatFolderFacts(workspaceRoot, "sess-a").keptFiles).toEqual([]);
   });
 
   it("grants project documents read-only and names them absolutely", async () => {

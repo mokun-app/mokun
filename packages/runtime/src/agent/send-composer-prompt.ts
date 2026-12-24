@@ -147,6 +147,8 @@ async function feedContextEpoch(
     skillCatalog: host.deps.skillService?.listCatalogEntries?.() ?? null,
     // DESIGN.md of a chat project or of a code workspace → append-only history notice.
     designSystem: loadSurfaceDesignSystem(host.deps.workspaceRoot, isChatSurface),
+    // The chat's own folder → a notice of its own, never msg0.
+    chatFolder: host.deps.getChatFolder?.() ?? null,
     // Chat working folder → append-only history notice (never msg0).
     ...(isChatSurface && host.deps.getFolderFacts
       ? {

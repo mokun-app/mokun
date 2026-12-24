@@ -110,7 +110,7 @@ describe("folder attach is history-only (KV)", () => {
     });
     expect(second.tag).toBe("Updated");
     expect(second.baseline).toBe(init.baseline);
-    expect(second.tag === "Updated" && second.notice).toContain("[WORKING FOLDER]");
+    expect(second.tag === "Updated" && second.notices.join("\n")).toContain("[WORKING FOLDER]");
     const third = await reconcileContextEpoch(registry, second.snapshot, {
       baseline: init.baseline
     });

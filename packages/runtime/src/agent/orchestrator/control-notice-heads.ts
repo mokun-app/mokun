@@ -19,6 +19,7 @@ export const HARNESS_NOTICE_HEADS: readonly string[] = [
   "BEHAVIORAL BUG REPORT",
   "BLOCKED",
   "CHAT ARTIFACT WRITE LEDGER",
+  "CHAT FOLDER",
   "THINKING MODE",
   "MOKUN ARTIFACT ROUTING",
   "MOKUN COMPOSER COMMAND",
@@ -106,6 +107,12 @@ export interface NoticeHeadTraits {
   volatility?: 1 | 2;
   /** Derived context (map, contracts, ledgers) rather than steering. */
   context?: true;
+  /**
+   * Names this one chat. It ends the system messages a conversation opens with,
+   * so what stands before it is the same in every chat and a server can resume
+   * there.
+   */
+  perChat?: true;
   /** Part of the baseline corpus an answer is compared with for steering echo. */
   echo?: true;
 }
@@ -115,6 +122,7 @@ export const NOTICE_HEAD_TRAITS: Readonly<Record<string, NoticeHeadTraits>> = {
   "AUTO VERIFY": { signal: "verification_follow_up", echo: true },
   "BEHAVIORAL BUG REPORT": { signal: "recovery", context: true },
   "CHAT ARTIFACT WRITE LEDGER": { context: true },
+  "CHAT FOLDER": { context: true, perChat: true },
   "CONTEXT BUDGET": { volatility: 2, echo: true },
   "DESIGN QUICK EDIT": { context: true },
   "POLICY STEER": { signal: "recovery" },

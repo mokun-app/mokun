@@ -24,7 +24,7 @@ export function wireWorkspaceSummaryState(ctx: GuiRuntimeContext, defaultModel: 
   // Empty until the boot scan lands — clients render this field, so no
   // placeholder prose that would read as workspace content.
   ctx.workspaceSummary = "";
-  // A chat's summary is its own project's (head rendered per session, tail
+  // A chat's summary is its own project's (head rendered on read, tail
   // cached per project); every submit awaits that project's build first.
   ctx.getWorkspaceSummary = (scope = ctx.sessionHost.focused) =>
     chatScopeSummary(ctx, scope) ?? ctx.workspaceSummary;

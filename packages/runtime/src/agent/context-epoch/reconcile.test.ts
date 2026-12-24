@@ -119,7 +119,7 @@ describe("context-epoch reconcile plane", () => {
     expect(result.tag).toBe("Updated");
     if (result.tag !== "Updated") return;
     expect(result.baseline).toBe(init.baseline);
-    expect(result.notice).toBe(`UPD:mokun/a:a1→a2${CONTEXT_EPOCH_JOIN}UPD:mokun/b:b1→b2`);
+    expect(result.notices).toEqual([`UPD:mokun/a:a1→a2${CONTEXT_EPOCH_JOIN}UPD:mokun/b:b1→b2`]);
     expect(result.snapshot.values).toEqual({ "mokun/a": "a2", "mokun/b": "b2" });
   });
 

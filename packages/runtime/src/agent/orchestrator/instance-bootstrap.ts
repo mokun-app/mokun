@@ -60,6 +60,7 @@ export interface OrchestratorBootstrapTarget {
   getServedContextTokens: AgentOrchestratorConfig["getServedContextTokens"];
   prepareServingModel: AgentOrchestratorConfig["prepareServingModel"];
   getWorkingFolder: AgentOrchestratorConfig["getWorkingFolder"];
+  restateSessionContext: AgentOrchestratorConfig["restateSessionContext"];
   sessionShellGrants: AgentOrchestratorConfig["sessionShellGrants"];
   getReadRoots: AgentOrchestratorConfig["getReadRoots"];
   traceRecorder: AgentOrchestratorConfig["traceRecorder"];
@@ -126,6 +127,7 @@ function assignConfigFields(
   target.getServedContextTokens = config.getServedContextTokens;
   target.prepareServingModel = config.prepareServingModel;
   target.getWorkingFolder = config.getWorkingFolder;
+  target.restateSessionContext = config.restateSessionContext;
   target.sessionShellGrants = config.sessionShellGrants;
   target.getReadRoots = config.getReadRoots;
 }

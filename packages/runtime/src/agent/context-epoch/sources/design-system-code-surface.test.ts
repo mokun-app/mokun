@@ -186,7 +186,7 @@ describe("design system of a code workspace", () => {
 
     store.set({ designSystem: loadCodeDesignSystem(root) });
     const first = await reconcileContextEpoch(registry, init.snapshot, { baseline: init.baseline });
-    expect(first.tag === "Updated" && first.notice).toContain(
+    expect(first.tag === "Updated" && first.notices.join("\n")).toContain(
       "This workspace's design system (DESIGN.md) follows."
     );
 
@@ -199,14 +199,16 @@ describe("design system of a code workspace", () => {
     const changed = await reconcileContextEpoch(registry, same.snapshot, {
       baseline: init.baseline
     });
-    expect(changed.tag === "Updated" && changed.notice).toContain("second edition");
-    expect(changed.tag === "Updated" && changed.notice).toContain("replaces the earlier one");
+    expect(changed.tag === "Updated" && changed.notices.join("\n")).toContain("second edition");
+    expect(changed.tag === "Updated" && changed.notices.join("\n")).toContain(
+      "replaces the earlier one"
+    );
 
     store.set({ designSystem: null });
     const removed = await reconcileContextEpoch(registry, changed.snapshot, {
       baseline: init.baseline
     });
-    expect(removed.tag === "Updated" && removed.notice).toContain(
+    expect(removed.tag === "Updated" && removed.notices.join("\n")).toContain(
       "This workspace no longer has a design system (DESIGN.md)"
     );
   });

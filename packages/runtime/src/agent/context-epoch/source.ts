@@ -1,5 +1,6 @@
 import {
   UNAVAILABLE,
+  type ContextPlacement,
   type ContextSource,
   type ContextSourceKey,
   type LoadResult
@@ -12,7 +13,7 @@ import {
 export function defineContextSource<T>(spec: {
   key: ContextSourceKey;
   required?: boolean;
-  placement?: "baseline" | "history";
+  placement?: ContextPlacement;
   serialize?: (value: T) => unknown;
   deserialize?: (json: unknown) => T;
   load: () => LoadResult<T> | Promise<LoadResult<T>>;

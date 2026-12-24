@@ -12,7 +12,9 @@ export interface ContextEpochEnvInput {
 }
 
 export interface ContextEpochAmbientInputs {
-  /** Chat working folder facts (`mokun/folder` history source); `{attached:false}` when none. */
+  /** The chat's own folder (`mokun/chat-folder` chat source); absent in code mode. */
+  chatFolder?: import("./sources/chat-folder.js").ChatFolderFacts | null;
+  /** Chat working folder facts (`mokun/folder` chat source); `{attached:false}` when none. */
   folder?: import("./sources/folder.js").FolderSourceValue | null;
   /** Chat project `DESIGN.md` (`mokun/design-system` history source); null when none. */
   designSystem?: import("../../design/project-design-system.js").ProjectDesignSystem | null;
@@ -43,6 +45,13 @@ export class AmbientInputStore {
         partial.instructions !== undefined ? partial.instructions : this.inputs.instructions,
       skillCatalog:
         partial.skillCatalog !== undefined ? partial.skillCatalog : this.inputs.skillCatalog,
+      ...((partial.chatFolder !== undefined ? partial.chatFolder : this.inputs.chatFolder) !==
+      undefined
+        ? {
+            chatFolder:
+              partial.chatFolder !== undefined ? partial.chatFolder : this.inputs.chatFolder
+          }
+        : {}),
       ...((partial.folder !== undefined ? partial.folder : this.inputs.folder) !== undefined
         ? { folder: partial.folder !== undefined ? partial.folder : this.inputs.folder }
         : {}),

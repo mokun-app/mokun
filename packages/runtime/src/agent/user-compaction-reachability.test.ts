@@ -17,6 +17,10 @@ import type {
 import { AgentOrchestrator } from "./orchestrator.js";
 import { resolveUserCompactionBridgeTurn } from "./orchestrator/user-compaction.js";
 import { AgentStore } from "./agent-store.js";
+import {
+  createContextEpochController,
+  createDefaultContextSourceRegistry
+} from "./context-epoch/index.js";
 import type { StoreMessage } from "./agent-store-types.js";
 import { handleSlashCommand } from "./slash-handlers.js";
 import { seedHistoryForNewOrchestrator, slashCommandHostOf } from "./send-composer-seed.js";
@@ -193,7 +197,8 @@ describe("/compact after a cold start", () => {
       setSessionOrchestrator: (orchestrator: AgentOrchestrator | null) => {
         sessionOrchestrator = orchestrator;
       },
-      getContextEpochController: () => ({ requestEpochReplace: vi.fn() }),
+      getContextEpochController: () =>
+        createContextEpochController(createDefaultContextSourceRegistry()),
       getSessionLedger: () => ({ ledger: new UntrustedContentLedger(), isNew: true }),
       pruneAutoSurfaceAtCompaction: vi.fn()
     } as unknown as SendComposerHost;

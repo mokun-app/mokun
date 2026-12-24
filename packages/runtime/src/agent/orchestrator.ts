@@ -317,6 +317,7 @@ export class AgentOrchestrator extends AgentOrchestratorState {
   ): Promise<void> {
     await runPostCompactionStep(
       {
+        restateSessionContext: this.restateSessionContext,
         loopCtx: this.run.activeLoopCtx,
         history: this.history,
         workspaceRoot: this.workspaceRoot,

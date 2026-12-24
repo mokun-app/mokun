@@ -15,6 +15,7 @@ import { buildSkillWorkspacePolicy } from "../skills/skill-workspace-policy.js";
 import { resolveLiveProviderContext } from "./greenfield-task-detection.js";
 import { isThinkingDemotedForSubmit, thinkingConfigForSession } from "./thinking-mode-config.js";
 import type { SendComposerHost } from "./send-composer-host.js";
+import { applyLiveSystemPrompt, type LiveSystemPromptHost } from "./send-composer-live-prompt.js";
 import type { OrchestratorTurnInput } from "./send-composer-turn-input.js";
 import { lookupMcpToolRisk } from "../tools/mcp-tool-policy.js";
 import { admitMcpCapabilityCall } from "./mcp-capability-tools.js";
@@ -38,7 +39,7 @@ type CallbackHost = DepsStoreHost &
   Pick<SendComposerHost, "takeSteeredComposerInputs" | "hasSteeredComposerInputs">;
 type CapabilityHost = Parameters<typeof admitMcpCapabilityCall>[0];
 
-export type OrchestratorConfigHost = CallbackHost & CapabilityHost;
+export type OrchestratorConfigHost = CallbackHost & CapabilityHost & LiveSystemPromptHost;
 
 type CoreInput = Pick<
   OrchestratorTurnInput,
@@ -66,6 +67,19 @@ export function onHistoryCompactedOf(host: CompactionHost): () => void {
     // prune here: the structure rewrite already paid the KV re-prefill.
     host.getContextEpochController().requestEpochReplace();
     host.pruneAutoSurfaceAtCompaction();
+  };
+}
+
+/** The baseline of a new epoch and the notices the cut removed, in the request that follows it. */
+export function restateSessionContextOf(
+  host: LiveSystemPromptHost
+): NonNullable<AgentOrchestratorConfig["restateSessionContext"]> {
+  return async (history) => {
+    const epoch = host.getContextEpochController();
+    const before = epoch.getEpochId();
+    epoch.restateHistoryValues();
+    await epoch.admitAtBoundary(history);
+    if (epoch.getEpochId() !== before) applyLiveSystemPrompt(host);
   };
 }
 
@@ -255,7 +269,7 @@ function thinkingPart(host: DepsHost, input: ThinkingInput): ConfigPart {
   };
 }
 
-function hostCallbacksPart(host: CallbackHost): ConfigPart {
+function hostCallbacksPart(host: CallbackHost & LiveSystemPromptHost): ConfigPart {
   return {
     getSkillWorkspacePolicy: () => {
       const suppress =
@@ -277,7 +291,8 @@ function hostCallbacksPart(host: CallbackHost): ConfigPart {
     getApprovalMode: () => host.store.getState().approvalMode,
     getTalkMode: () => host.store.getState().talk?.active === true,
     ...(host.deps.hookRunner ? { runStopHook: stopHookOf(host) } : {}),
-    onHistoryCompacted: onHistoryCompactedOf(host)
+    onHistoryCompacted: onHistoryCompactedOf(host),
+    restateSessionContext: restateSessionContextOf(host)
   };
 }
 

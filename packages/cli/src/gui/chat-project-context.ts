@@ -8,6 +8,7 @@ import {
   chatProjectLibraryRoot,
   chatSessionRoot,
   chatWorkspaceSummaryHead,
+  type ChatFolderFacts,
   type DesignProjectFact,
   foldLatinDiacritics,
   type InContextFile,
@@ -263,24 +264,21 @@ function listImmediateSubdirs(root: string): string[] {
 }
 
 /**
- * The model-facing chat summary for one session: the chat head (session
- * folder, project library) rendered on read — the session changes without a
- * project rebuild — plus the cached project tail.
+ * The model-facing chat summary, the same for every chat of the project: the
+ * head rendered on read — the library fills without a project rebuild — plus
+ * the cached project tail.
  */
 export function renderChatWorkspaceSummary(
   context: ChatWorkspaceContext,
-  projectRoot: string,
-  sessionId: string
+  projectRoot: string
 ): string {
   const libraryRoot = chatProjectLibraryRoot(projectRoot);
   return [
     ...chatWorkspaceSummaryHead({
       projectName: context.projectName,
       ...(context.projectSummary ? { projectSummary: context.projectSummary } : {}),
-      sessionRoot: chatSessionRoot(projectRoot, sessionId),
       libraryRoot,
       libraryEntries: listImmediateSubdirs(libraryRoot),
-      keptFiles: listKeptFiles(chatSessionRoot(projectRoot, sessionId)),
       memoryEnabled: context.memoryEnabled,
       hasProjectManifest: context.hasProjectManifest,
       linkedProjectNames: context.linkedProjectNames,
@@ -288,6 +286,12 @@ export function renderChatWorkspaceSummary(
     }),
     ...context.tail
   ].join("\n");
+}
+
+/** What the model is told of the chat's own: its folder and what it kept in the project. */
+export function chatFolderFacts(projectRoot: string, sessionId: string): ChatFolderFacts {
+  const root = chatSessionRoot(projectRoot, sessionId);
+  return { root, keptFiles: listKeptFiles(root) };
 }
 
 function buildMemoryWorkspaceHashes(

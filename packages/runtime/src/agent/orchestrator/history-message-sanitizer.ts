@@ -12,6 +12,7 @@
  */
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import { mergeContinuations } from "../../provider/provider-continuation.js";
+import { noticeTraitsOf } from "./control-notice-heads.js";
 import { isDerivedContextTailBlock, unwrapTailControlBody } from "./tail-volatility.js";
 import { wrapControlInjection } from "./control-injection.js";
 
@@ -182,6 +183,11 @@ function appendStrictLocalControl(messages: ProviderMessage[], content: string):
   messages.push({ role: "user", content: wrapped });
 }
 
+function belongsToThisChat(message: ProviderMessage): boolean {
+  const body = unwrapTailControlBody(messageContentAsText(message.content));
+  return noticeTraitsOf(body)?.perChat === true;
+}
+
 const MEMORY_INJECTION_PREFIX = "## Project Knowledge (from persistent memory)";
 
 /**
@@ -197,10 +203,15 @@ const MEMORY_INJECTION_PREFIX = "## Project Knowledge (from persistent memory)";
  * re-prefill from that point. Position-independent rendering keeps request N a
  * byte prefix of request N+1 by construction. Memory injection stays a system
  * message.
+ *
+ * The system messages a conversation opens with stay as stored, up to the first
+ * notice that belongs to this one chat.
  */
 export function renderDerivedContextNotices(messages: ProviderMessage[]): ProviderMessage[] {
   let leading = 0;
-  while (leading < messages.length && messages[leading]?.role === "system") leading += 1;
+  while (messages[leading]?.role === "system" && !belongsToThisChat(messages[leading]!)) {
+    leading += 1;
+  }
   let changed = false;
   const rendered = messages.map((message, index) => {
     if (index < leading || message.role !== "system") return message;

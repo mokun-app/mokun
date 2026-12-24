@@ -1,11 +1,12 @@
 /**
- * Persisted Context Epoch snapshot (schemaVersion 1).
- * Survives process restart for warm continue / KV slot restore.
+ * Persisted Context Epoch snapshot: the baseline text and the values it
+ * carries. What was only told in history is left out, because a restored
+ * conversation holds no notices: the next submit tells it again.
  */
 
 import type { ContextSnapshot } from "./types.js";
 
-export const CONTEXT_EPOCH_PERSIST_SCHEMA_VERSION = 1 as const;
+export const CONTEXT_EPOCH_PERSIST_SCHEMA_VERSION = 2 as const;
 
 export interface PersistedContextEpoch {
   schemaVersion: typeof CONTEXT_EPOCH_PERSIST_SCHEMA_VERSION;

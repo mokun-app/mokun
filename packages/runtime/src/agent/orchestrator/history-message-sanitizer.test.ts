@@ -107,6 +107,28 @@ describe("renderDerivedContextNotices (quiet-turn Q9)", () => {
     expect(rendered.filter((message) => message.role === "user").length).toBeGreaterThan(1);
   });
 
+  it("ends the opening system messages at the first notice that belongs to this chat", () => {
+    const history = (folder: string, question: string): ProviderMessage[] => [
+      { role: "system", content: "<system-reminder>\nCurrent date: Monday\n</system-reminder>" },
+      { role: "system", content: `<system-reminder>\n[CHAT FOLDER] ${folder}\n</system-reminder>` },
+      { role: "system", content: "## Project Knowledge (from persistent memory)\n- likes tea" },
+      { role: "user", content: question }
+    ];
+    const rendered = renderDerivedContextNotices(history("/chats/a", "Name a bird."));
+    expect(rendered.map((message) => message.role)).toEqual(["system", "user", "system", "user"]);
+
+    const strict = (folder: string, question: string) =>
+      renderStrictLocalMessageSequence([
+        { role: "system", content: "constitution" },
+        ...renderDerivedContextNotices(history(folder, question))
+      ]);
+    const [a, b] = [strict("/chats/a", "Name a bird."), strict("/chats/b", "Count to three.")];
+    expect(a.map((message) => message.role)).toEqual(["system", "user"]);
+    expect(a[0]).toEqual(b[0]);
+    expect(String(a[1]!.content)).toContain("[CHAT FOLDER] /chats/a");
+    expect(String(a[1]!.content)).toMatch(/Name a bird\.$/);
+  });
+
   it("renders a notice the same way before and after the next turn lands (byte-stable prefix)", () => {
     const history: ProviderMessage[] = [
       { role: "system", content: "constitution" },

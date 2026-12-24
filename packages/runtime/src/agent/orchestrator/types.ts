@@ -228,6 +228,13 @@ export interface AgentOrchestratorConfig {
    * distinct from model-bridge compaction "epochs".
    */
   onHistoryCompacted?: () => void;
+  /**
+   * After every structural compaction, before the submit context is written
+   * again: the cut removed the Context Epoch notices, so they are told again.
+   */
+  restateSessionContext?: (
+    history: import("../context-epoch/controller.js").ContextUpdateSink
+  ) => Promise<void>;
   /** Submit snapshot consumers must use instead of re-classifying user text. */
   onTaskHarnessContext?: (context: import("../task-harness-types.js").TaskHarnessContext) => void;
 }

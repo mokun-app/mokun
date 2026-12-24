@@ -18,7 +18,6 @@ import {
 import { buildMcpCapabilityState, connectMcpConnectorForTask } from "./mcp-capability-tools.js";
 import { buildToolContextReminder } from "./prompts/system-prompts.js";
 import { applyLiveSystemPrompt } from "./send-composer-live-prompt.js";
-import { COMPACTION_SURFACE_PRUNE_REASON } from "./prepare-tools-shared.js";
 import type { SendComposerHost } from "./send-composer-host.js";
 
 export interface McpTaskToolsHost extends SendComposerHost {
@@ -37,17 +36,6 @@ export async function refreshToolsForActiveRun(
     contextQuery.trim() || host.getLastPrepareQuery(),
     reason
   );
-  const epoch = host.getContextEpochController();
-  // Compaction sets replacePending=true (onHistoryCompacted → requestEpochReplace).
-  // If we defer the replace to the next submit's admitAtBoundary, the baseline
-  // changes there → system prompt differs → second KV re-prefill on top of the
-  // compaction's own rewrite (measured: 63k + 63k on the Confluence session).
-  // Consuming the replace HERE coalesces it with the compaction tool refresh so
-  // the system prompt already includes the fresh baseline — one assembly, one
-  // re-prefill. admitAtBoundary on the next submit then sees replacePending=false.
-  if (reason === COMPACTION_SURFACE_PRUNE_REASON) {
-    await epoch.admitAtBoundary(orchestrator.history);
-  }
   // The system prompt does not depend on the tool set, so for a tool-only
   // change `updateSystemPrompt` returns false. That does NOT keep the KV warm:
   // Qwen-family templates render the tool block BEFORE the system prompt, so

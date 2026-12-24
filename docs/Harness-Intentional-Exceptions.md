@@ -354,17 +354,18 @@ The heads `[AUTO VERIFY]`, `[RECOVERY MODE: …]`, `[ATTACHMENT ERROR]`, `[PROJE
 
 Informational payloads (§3). They carry facts, not corrections.
 
-| Head                           | Writer                                               | Content                                      |
-| ------------------------------ | ---------------------------------------------------- | -------------------------------------------- |
-| `[WORKING FOLDER]`             | `context-epoch/sources/folder.ts`                    | Attached, updated or detached working folder |
-| `[WORKSPACE OCCUPANCY]`        | `greenfield-task-detection.ts`                       | Disk fact: an existing project is present    |
-| `[PROJECT CONTRACTS]`          | `loop-turn-bootstrap-layer.ts`                       | Naming drift found in the contracts scan     |
-| `[WORKPLAN — HOST NORMALIZED]` | `workplan/render.ts`                                 | Rendered plan state                          |
-| `[TOOL CONTEXT]`               | `prompts/system-prompts.ts`                          | Tool inventory block of the tail             |
-| `[TURN CONTROL CONTEXT]`       | `send-composer-orchestrator.ts`                      | Several system messages collapsed into one   |
-| `[CONTEXT BRIDGE TURN]`        | `context-bridge-render.ts`                           | The turn that writes the compaction bridge   |
-| `[SESSION TITLE — INTERNAL]`   | `session-request-titles.ts`, `session-title-fork.ts` | Utility fork for naming the session (§9)     |
-| `[MOKUN TOOL RESULT FOLD]`     | `orchestrator/tool-result-slim.ts`                   | Provider-view header of a folded tool result |
+| Head                           | Writer                                               | Content                                               |
+| ------------------------------ | ---------------------------------------------------- | ----------------------------------------------------- |
+| `[CHAT FOLDER]`                | `context-epoch/sources/chat-folder.ts`               | The chat's own folder and what it kept in the project |
+| `[WORKING FOLDER]`             | `context-epoch/sources/folder.ts`                    | Attached, updated or detached working folder          |
+| `[WORKSPACE OCCUPANCY]`        | `greenfield-task-detection.ts`                       | Disk fact: an existing project is present             |
+| `[PROJECT CONTRACTS]`          | `loop-turn-bootstrap-layer.ts`                       | Naming drift found in the contracts scan              |
+| `[WORKPLAN — HOST NORMALIZED]` | `workplan/render.ts`                                 | Rendered plan state                                   |
+| `[TOOL CONTEXT]`               | `prompts/system-prompts.ts`                          | Tool inventory block of the tail                      |
+| `[TURN CONTROL CONTEXT]`       | `send-composer-orchestrator.ts`                      | Several system messages collapsed into one            |
+| `[CONTEXT BRIDGE TURN]`        | `context-bridge-render.ts`                           | The turn that writes the compaction bridge            |
+| `[SESSION TITLE — INTERNAL]`   | `session-request-titles.ts`, `session-title-fork.ts` | Utility fork for naming the session (§9)              |
+| `[MOKUN TOOL RESULT FOLD]`     | `orchestrator/tool-result-slim.ts`                   | Provider-view header of a folded tool result          |
 
 #### Data heads
 

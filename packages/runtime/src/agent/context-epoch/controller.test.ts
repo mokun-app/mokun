@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { UNAVAILABLE, createContextSourceRegistry, defineContextSource } from "./index.js";
+import {
+  CONTEXT_EPOCH_PERSIST_SCHEMA_VERSION,
+  UNAVAILABLE,
+  createContextSourceRegistry,
+  defineContextSource
+} from "./index.js";
 import { createContextEpochController } from "./controller.js";
 
 function mockSink() {
@@ -179,7 +184,7 @@ describe("ContextEpochController", () => {
     const sink = mockSink();
     await controller.admitAtBoundary(sink);
     const persisted = controller.toPersistedState();
-    expect(persisted?.schemaVersion).toBe(1);
+    expect(persisted?.schemaVersion).toBe(CONTEXT_EPOCH_PERSIST_SCHEMA_VERSION);
     expect(persisted?.epochId).toBe("e1");
     expect(persisted?.baseline).toBe("BASE:v1");
 
@@ -233,6 +238,74 @@ describe("ContextEpochController", () => {
     expect(controller.getBaseline()).toBe("BASE:v2");
   });
 
+  /** One baseline source, one shared history source and one that belongs to the chat. */
+  function threePlacements(values: { day: string; folder: string }) {
+    const source = (key: string, placement: "baseline" | "history" | "chat", load: () => string) =>
+      defineContextSource({
+        key,
+        placement,
+        load,
+        renderBaseline: (value) => `${key} ${value}`,
+        renderUpdate: (_previous, value) => `${key} now ${value}`
+      });
+    return createContextSourceRegistry([
+      source("env", "baseline", () => "E"),
+      source("folder", "chat", () => values.folder),
+      source("day", "history", () => values.day)
+    ]);
+  }
+
+  it("tells what belongs to one chat in a notice of its own, after the shared one", async () => {
+    const values = { day: "Monday", folder: "/chats/a" };
+    const controller = createContextEpochController(threePlacements(values), () => "e1");
+    const sink = mockSink();
+    await controller.admitAtBoundary(sink);
+    expect(controller.getBaseline()).toBe("env E");
+    expect(sink.notices).toEqual(["day Monday", "folder /chats/a"]);
+    values.folder = "/chats/b";
+    await controller.admitAtBoundary(sink);
+    expect(sink.notices.slice(2)).toEqual(["folder now /chats/b"]);
+  });
+
+  it("tells every history value again after a restart, which restores no notices", async () => {
+    const registry = threePlacements({ day: "Monday", folder: "/chats/a" });
+    const before = createContextEpochController(registry, () => "e1");
+    await before.admitAtBoundary(mockSink());
+    const persisted = before.toPersistedState();
+    expect(Object.keys(persisted!.snapshot.values)).toEqual(["env"]);
+
+    const after = createContextEpochController(registry, () => "e2");
+    expect(after.hydrateFromPersisted(persisted)).toBe(true);
+    const sink = mockSink();
+    await after.admitAtBoundary(sink);
+    expect(after.getEpochId()).toBe("e1");
+    expect(sink.notices).toEqual(["day Monday", "folder /chats/a"]);
+  });
+
+  it("tells them again with a replaced epoch and after a cut, on the same boundary", async () => {
+    const controller = createContextEpochController(
+      threePlacements({ day: "Monday", folder: "/chats/a" }),
+      () => "e1"
+    );
+    await controller.admitAtBoundary(mockSink());
+
+    controller.requestEpochReplace();
+    const replaced = mockSink();
+    expect((await controller.admitAtBoundary(replaced)).tag).toBe("ReplacementReady");
+    expect(replaced.notices).toEqual(["day Monday", "folder /chats/a"]);
+
+    controller.restateHistoryValues();
+    const add = vi.fn().mockReturnValue(true);
+    await controller.admitAtBoundary({ addSystemNoticeOnce: add });
+    // The cut may have kept a notice: one still in history verbatim is no news.
+    expect(add.mock.calls).toEqual([
+      ["day Monday", { latestOnly: false, origin: "session_context" }],
+      ["folder /chats/a", { latestOnly: false, origin: "session_context" }]
+    ]);
+    await controller.admitAtBoundary({ addSystemNoticeOnce: add });
+    expect(add).toHaveBeenCalledTimes(2);
+  });
+
   it("empty baseline with snapshot forces ReplacementReady on next admit", async () => {
     const value = "live";
     const source = defineContextSource({
@@ -247,7 +320,7 @@ describe("ContextEpochController", () => {
     );
     expect(
       controller.hydrateFromPersisted({
-        schemaVersion: 1,
+        schemaVersion: CONTEXT_EPOCH_PERSIST_SCHEMA_VERSION,
         epochId: "e-old",
         baseline: "",
         snapshot: { values: { "mokun/stub": "stale" } }

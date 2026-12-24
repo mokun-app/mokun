@@ -844,8 +844,8 @@ describe("mokun/design-system history source", () => {
     store.set({ designSystem: value("1", "# Minimal") });
     const first = await reconcileContextEpoch(registry, init.snapshot, { baseline: init.baseline });
     expect(first.tag).toBe("Updated");
-    expect(first.tag === "Updated" && first.notice).toContain("[DESIGN SYSTEM]");
-    expect(first.tag === "Updated" && first.notice).toContain("# Minimal");
+    expect(first.tag === "Updated" && first.notices.join("\n")).toContain("[DESIGN SYSTEM]");
+    expect(first.tag === "Updated" && first.notices.join("\n")).toContain("# Minimal");
     expect(first.baseline).toBe(init.baseline);
 
     const same = await reconcileContextEpoch(registry, first.snapshot, { baseline: init.baseline });
@@ -855,13 +855,17 @@ describe("mokun/design-system history source", () => {
     const changed = await reconcileContextEpoch(registry, same.snapshot, {
       baseline: init.baseline
     });
-    expect(changed.tag === "Updated" && changed.notice).toContain("replaces the earlier one");
-    expect(changed.tag === "Updated" && changed.notice).toContain("# Editorial");
+    expect(changed.tag === "Updated" && changed.notices.join("\n")).toContain(
+      "replaces the earlier one"
+    );
+    expect(changed.tag === "Updated" && changed.notices.join("\n")).toContain("# Editorial");
 
     store.set({ designSystem: null });
     const removed = await reconcileContextEpoch(registry, changed.snapshot, {
       baseline: init.baseline
     });
-    expect(removed.tag === "Updated" && removed.notice).toContain("no longer has a DESIGN.md");
+    expect(removed.tag === "Updated" && removed.notices.join("\n")).toContain(
+      "no longer has a DESIGN.md"
+    );
   });
 });

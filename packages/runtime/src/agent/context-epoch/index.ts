@@ -44,6 +44,7 @@ export {
   loadDateSourceValue,
   type DateSourceValue
 } from "./sources/date.js";
+export { MOKUN_CHAT_FOLDER_KEY, type ChatFolderFacts } from "./sources/chat-folder.js";
 export { MOKUN_ENV_KEY, type EnvSourceValue } from "./sources/env.js";
 export { MOKUN_INSTRUCTIONS_KEY, type InstructionsSourceValue } from "./sources/instructions.js";
 export {

@@ -145,7 +145,6 @@ describe("design project fact", () => {
     const head = (design?: Parameters<typeof designProjectSummaryLine>[0]) =>
       chatWorkspaceSummaryHead({
         projectName: "P",
-        sessionRoot: "/p/chats/s",
         memoryEnabled: false,
         ...(design ? { design } : {})
       });

@@ -7,14 +7,15 @@
  *
  * Also the ONE post-compaction step (`runPostCompactionStep`): every structural
  * compaction — model/deterministic bridge, retention-only, provider overflow,
- * user `/compact` — re-commits the submit context and re-hydrates the recently
- * touched files, append-only.
+ * user `/compact` — restates the ambient facts, re-commits the submit context
+ * and re-hydrates the recently touched files, append-only.
  */
 
 import { latinEquivalentCutIndex } from "../../utils/text-segmentation.js";
 import path from "node:path";
 
 import type { EvidenceRecord } from "../evidence/types.js";
+import type { ContextUpdateSink } from "../context-epoch/controller.js";
 import type { WorkplanStepProgress } from "../workplan/index.js";
 import type { WorkplanScope } from "../workplan/types.js";
 import type { LoopBootstrapRecord } from "./loop-turn-bootstrap-record.js";
@@ -116,7 +117,7 @@ export interface PostCompactionLoopState extends CompactionFactsSource {
 }
 
 export interface PostCompactionHistory {
-  addSystemNoticeOnce(content: string): boolean;
+  addSystemNoticeOnce: ContextUpdateSink["addSystemNoticeOnce"];
   commitMemoryInjectionForSubmit(): Promise<boolean>;
 }
 
@@ -176,6 +177,8 @@ export function resolveSystemBlockPaths(
 }
 
 export interface PostCompactionHost {
+  /** Tells the session's ambient facts again (`AgentOrchestratorConfig`). */
+  readonly restateSessionContext?: ((history: PostCompactionHistory) => Promise<void>) | undefined;
   readonly loopCtx: PostCompactionLoopState | undefined;
   readonly history: PostCompactionHistory;
   readonly workspaceRoot: string;
@@ -184,9 +187,10 @@ export interface PostCompactionHost {
 
 /**
  * The one step after EVERY structural compaction (bridge, retention-only,
- * provider overflow, `/compact`): re-commit the submit context from live
- * state, then re-hydrate the most recently touched files. Both append at the
- * end of history (KV: never spliced). `bridgeSummary` is absent for retention.
+ * provider overflow, `/compact`): tell the session's ambient facts again,
+ * re-commit the submit context from live state, then re-hydrate the most
+ * recently touched files. All append at the end of history (KV: never spliced).
+ * `bridgeSummary` is absent for retention.
  */
 export async function runPostCompactionStep(
   host: PostCompactionHost,
@@ -194,6 +198,7 @@ export async function runPostCompactionStep(
   /** Token room under the target the compaction aimed at; absent = unbounded. */
   rehydrationMaxTokens?: number
 ): Promise<void> {
+  await host.restateSessionContext?.(host.history);
   await recommitSubmitContextAfterCompaction(host.loopCtx, host.history);
   if (!host.workspaceRoot) return;
   try {

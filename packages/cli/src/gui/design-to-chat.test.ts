@@ -101,9 +101,7 @@ describe("handOffDesignToChatProject", () => {
     });
     // The target's summary head lists the entry on its next render.
     const context = await buildChatWorkspaceSummary(notes.workspaceRoot, configDir);
-    expect(renderChatWorkspaceSummary(context, notes.workspaceRoot, "sess-x")).toContain(
-      "Pitch Deck"
-    );
+    expect(renderChatWorkspaceSummary(context, notes.workspaceRoot)).toContain("Pitch Deck");
 
     // A repeat replaces the copy.
     write(path.join(dir, "stale.txt"), "old");

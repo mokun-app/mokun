@@ -1,6 +1,7 @@
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CONTEXT_EPOCH_PERSIST_SCHEMA_VERSION } from "./context-epoch/index.js";
 import { DatabaseSync } from "node:sqlite";
 
 import {
@@ -666,7 +667,7 @@ describe("session persistence", () => {
 
   it("persists and reloads contextEpoch; omit keeps prior; null clears", () => {
     const epoch = {
-      schemaVersion: 1 as const,
+      schemaVersion: CONTEXT_EPOCH_PERSIST_SCHEMA_VERSION,
       epochId: "ctx-epoch-test",
       baseline: "ENV:test",
       snapshot: { values: { "mokun/env": { workspace: "/tmp/project" } } }

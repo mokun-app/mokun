@@ -309,19 +309,17 @@ export function addressedProject(
 }
 
 /**
- * A chat's model-facing summary: its own project's (head rendered per session,
- * tail cached per project). `null` in code mode or while the project's first
+ * A chat's model-facing summary: its own project's (head rendered on read, tail
+ * cached per project). `null` in code mode or while the project's first
  * build is pending — every submit awaits that build first.
  */
 export function chatScopeSummary(
   ctx: Pick<GuiRuntimeContext, "isChatMode" | "workspaceRoot" | "projects">,
-  scope: Pick<SessionScope, "workspaceOverride" | "sessionId">
+  scope: Pick<SessionScope, "workspaceOverride">
 ): string | null {
   if (!ctx.isChatMode) return null;
   const project = projectOf(ctx, scope);
-  return project.chat
-    ? renderChatWorkspaceSummary(project.chat, project.root, scope.sessionId)
-    : null;
+  return project.chat ? renderChatWorkspaceSummary(project.chat, project.root) : null;
 }
 
 /** Persistent memory runs for this project (`memory-feature-gate.ts`): projects always, the Mokun Chat space after the opt-in, designs never. */

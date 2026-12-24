@@ -22,6 +22,7 @@ import {
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import type { SessionScope } from "./session-scope.js";
+import { chatFolderFacts } from "./chat-project-context.js";
 import { effectiveWorkingFolder, projectRootOf } from "./project-context.js";
 import { knowledgeIndexOf } from "./scoped-knowledge-index.js";
 import { getEffectiveWorkspaceRoot } from "./session-worktree-wiring.js";
@@ -319,6 +320,7 @@ export function workspaceDeps(
   | "searchProjectKnowledge"
   | "getWorkspaceSummary"
   | "submitReadiness"
+  | "getChatFolder"
   | "getFolderFacts"
   | "getWorkingFolder"
 > {
@@ -332,10 +334,12 @@ export function workspaceDeps(
       const index = knowledgeIndexOf(ctx, scope);
       return index ? index.search(query, maxResults, options) : [];
     },
-    // The working folder is NOT part of the summary (it would rewrite msg0 on
-    // attach): its facts reach the model as the `mokun/folder` history notice.
+    // Neither the chat's own folder nor its working folder is part of the summary
+    // (msg0 stays the same in every chat): both reach the model as chat notices.
     getWorkspaceSummary: () => ctx.getWorkspaceSummary(scope),
     submitReadiness: submitReadinessGates(ctx, scope, mcpRoot),
+    getChatFolder: () =>
+      ctx.isChatMode ? chatFolderFacts(projectRootOf(ctx, scope), scope.sessionId) : null,
     getFolderFacts: async () => {
       const folder = ctx.isChatMode ? (effectiveWorkingFolder(ctx, scope)?.path ?? null) : null;
       if (!folder) return null;

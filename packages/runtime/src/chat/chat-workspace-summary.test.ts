@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { chatWorkspaceSummaryHead } from "./chat-workspace-summary.js";
 
-const base = { projectName: "Atlas", sessionRoot: "/tmp/atlas/chats/s1", memoryEnabled: false };
+const base = { projectName: "Atlas", memoryEnabled: false };
 
 describe("chatWorkspaceSummaryHead sentinels", () => {
   it("writes the manifest and memory sentinels independently", () => {
