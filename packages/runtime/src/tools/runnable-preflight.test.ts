@@ -74,27 +74,49 @@ describe("runnable-preflight", () => {
     expect(report.summary).toContain("did not run");
   });
 
-  it("fails on broken packages but only notes a folder of templates", async () => {
-    const root = makeTempDirSync("mokun-pytemplates-");
-    const write = (rel: string, content: string): void => {
+  function pythonProject(files: Record<string, string>): string {
+    const root = makeTempDirSync("mokun-pylayout-");
+    for (const [rel, content] of Object.entries({ "pyproject.toml": "", ...files })) {
       mkdirSync(path.join(root, path.dirname(rel)), { recursive: true });
       writeFileSync(path.join(root, rel), content);
-    };
-    write("requirements.txt", "");
-    write("main.py", "import rechner\n");
-    write("rechner/core.py", "x = 1\n");
-    write("vorlagen/modell.py", "class {{ name }}:\n    pass\n");
-    write("vorlagen/{{paket}}/__init__.py", "from {{paket}} import x\n");
-    const clean = JSON.parse(
-      formatRunnablePreflightReport(await runStackRunnablePreflight({ workspaceRoot: root }))
-    ) as { success: boolean; notes?: Array<{ detail?: string }> };
-    expect(clean.success).toBe(true);
-    expect(clean.notes?.[0]?.detail).toContain("modell.py");
+    }
+    return root;
+  }
 
-    write("rechner/core.py", "def broken(:\n");
-    const broken = await runStackRunnablePreflight({ workspaceRoot: root });
-    expect(broken[0]).toMatchObject({ check: "python-compile", success: false });
-    expect(broken[0]?.output).toContain("core.py");
+  it.each([
+    ["an app folder without __init__.py", "api/main.py", {}],
+    ["a package nested in a monorepo", "services/billing/app/__init__.py", {}],
+    [
+      "a src layout imported by its tests",
+      "src/teashop/cli.py",
+      { "tests/test_cli.py": "import teashop\n" }
+    ]
+  ])("fails on a syntax error in %s", async (_layout, rel, others) => {
+    const valid = 'x = {"a": {"b": 1}}\ny = f"{{literal}} {x}"  # {% note %}\n';
+    const good = pythonProject({ ...others, [rel]: valid });
+    const [passing] = await runStackRunnablePreflight({ workspaceRoot: good });
+    expect(passing).toMatchObject({ check: "python-compile", success: true });
+
+    const bad = pythonProject({ ...others, [rel]: `${valid}def broken(:\n` });
+    const [failing] = await runStackRunnablePreflight({ workspaceRoot: bad });
+    expect(failing).toMatchObject({ check: "python-compile", success: false });
+  });
+
+  it("only notes files whose code holds template tags", async () => {
+    const root = pythonProject({
+      "main.py": "x = 1\n",
+      "vorlagen/modell.py": "class {{ name }}:\n    pass\n",
+      "vorlagen/{{paket}}/__init__.py": "from {{ paket|lower }} import x\n",
+      "vorlagen/schalter.py": "{% if debug %}\nDEBUG = True\n{% endif %}\n"
+    });
+    const results = await runStackRunnablePreflight({ workspaceRoot: root });
+    const report = JSON.parse(formatRunnablePreflightReport(results)) as {
+      success: boolean;
+      notes?: Array<{ detail?: string }>;
+    };
+    expect(report.success).toBe(true);
+    expect(results[0]).toMatchObject({ check: "python-compile", success: true });
+    expect(report.notes?.[0]?.detail).toContain("modell.py");
   });
 
   it("reports Python compile errors, not the warnings a fresh tree prints", async () => {

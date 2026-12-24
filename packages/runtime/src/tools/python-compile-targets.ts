@@ -1,10 +1,9 @@
 /**
- * What `python -m compileall` is run over, split by whether the program reaches
- * it. A folder of code templates or deliberately broken samples holds `.py`
- * files that are not meant to compile: an error there is worth a note, never a
- * failed check. A top-level folder is the project's code when the import system
- * or the run shows it: a package in it, an import of its name from outside, a
- * test module or a script entry point. Root files always are.
+ * What `python -m compileall` is run over. Every Python file is the program's
+ * own and an error in it fails the check, with one exception the file itself
+ * shows: template tags where Python expects code (`class {{ name }}:`,
+ * `{% if x %}`) make it the input of a template engine, so its errors are only
+ * noted.
  */
 import { findAuthoredFiles, readScannableText, workspaceScanPath } from "./workspace-scan-utils.js";
 
@@ -16,10 +15,12 @@ const PYTHON_SOURCE_LIMIT = 1_000;
 /** Folders inside a compiled one that hold installed or tool-owned code. */
 const COMPILE_EXCLUDE = String.raw`(^|[/\\])(node_modules|site-packages|\.[^/\\]+)[/\\]`;
 
-const IDENTIFIER = /^[\p{ID_Start}_][\p{ID_Continue}]*$/u;
-const IMPORTED_NAMES = /^[ \t]*(?:from[ \t]+([^\s.]+)|import[ \t]+([^#;\n]+))/gmu;
-const ENTRY_POINT = /^if[ \t]+__name__[ \t]*==[ \t]*["']__main__["']/mu;
-const TEST_MODULE = /^(?:test_.*|.*_test)\.py$/i;
+/**
+ * Strings and comments (consumed, so tags inside them do not count) or, in the
+ * capture group, a template tag: `{{ name.part|filter(..) }}` or `{% word .. %}`.
+ */
+const STRING_COMMENT_OR_TAG =
+  /"""[\s\S]*?(?:"""|$)|\x27\x27\x27[\s\S]*?(?:\x27\x27\x27|$)|"(?:\\.|[^"\\\n])*"?|\x27(?:\\.|[^\x27\\\n])*\x27?|#[^\n]*|(\{\{-?\s*[\p{ID_Start}_]\p{ID_Continue}*(?:\s*[.|]\s*[\p{ID_Start}_]\p{ID_Continue}*(?:\([^()\n]*\))?)*\s*-?\}\}|\{%-?\s*[\p{ID_Start}_][^\n]*?%\})/gu;
 
 export interface PythonCompileRun {
   /** `python-compile` decides the verdict; `python-compile-other` only reports. */
@@ -27,53 +28,26 @@ export interface PythonCompileRun {
   args: string[];
 }
 
-/** First segment of every module name a source imports. */
-function importedNames(source: string): string[] {
-  return [...source.matchAll(IMPORTED_NAMES)].flatMap((match) =>
-    (match[1] ?? match[2] ?? "")
-      .split(",")
-      .map((name) => name.trim().split(/[\s.]/)[0]!)
-      .filter(Boolean)
-  );
+async function isTemplate(workspaceRoot: string, file: string): Promise<boolean> {
+  const abs = workspaceScanPath(workspaceRoot, file);
+  const source = (abs ? await readScannableText(abs) : null) ?? "";
+  return [...source.matchAll(STRING_COMMENT_OR_TAG)].some((match) => match[1] !== undefined);
 }
 
-/** A file the import system could name: identifiers all the way down. */
-function isModulePath(segments: readonly string[]): boolean {
-  const file = segments[segments.length - 1]!.replace(/\.py$/i, "");
-  return [...segments.slice(0, -1), file].every((segment) => IDENTIFIER.test(segment));
+/** A `-x` alternative naming exactly this file, with either path separator. */
+function exactPath(file: string): string {
+  return file.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replaceAll("/", String.raw`[/\\]`);
 }
 
-async function programFolders(
-  workspaceRoot: string,
-  files: readonly string[]
-): Promise<Set<string>> {
-  const folders = new Set<string>();
-  /** Imported name → the top-level folders (or "" for root files) that import it. */
-  const importers = new Map<string, Set<string>>();
-  for (const file of files) {
-    const segments = file.split("/");
-    const top = segments.length > 1 ? segments[0]! : "";
-    const abs = workspaceScanPath(workspaceRoot, file);
-    const source = (abs ? await readScannableText(abs) : null) ?? "";
-    for (const name of importedNames(source)) {
-      importers.set(name, (importers.get(name) ?? new Set()).add(top));
-    }
-    if (!top || !isModulePath(segments)) continue;
-    const base = segments[segments.length - 1]!;
-    const isPackage = base === "__init__.py" && segments.length <= 3;
-    if (isPackage || TEST_MODULE.test(base) || ENTRY_POINT.test(source)) folders.add(top);
-  }
-  for (const [name, from] of importers) {
-    if ([...from].some((top) => top !== name)) folders.add(name);
-  }
-  return folders;
-}
-
-function compileRun(check: PythonCompileRun["check"], targets: string[]): PythonCompileRun[] {
+function compileRun(
+  check: PythonCompileRun["check"],
+  targets: string[],
+  exclude: string
+): PythonCompileRun[] {
   if (targets.length === 0) return [];
   // Errors only: warnings are not compile failures, and a fresh tree (no .pyc
   // cache) prints them all, pushing the errors out of the capped excerpt.
-  const args = ["-W", "ignore", "-m", "compileall", "-q", "-x", COMPILE_EXCLUDE, ...targets];
+  const args = ["-W", "ignore", "-m", "compileall", "-q", "-x", exclude, ...targets];
   return [{ check, args }];
 }
 
@@ -89,15 +63,19 @@ export async function pythonCompileRuns(workspaceRoot: string): Promise<PythonCo
     filePattern: /\.py$/i
   });
   const files = paths.map((file) => file.replaceAll("\\", "/"));
-  const code = await programFolders(workspaceRoot, files);
+  const templates: string[] = [];
+  for (const file of files) {
+    if (await isTemplate(workspaceRoot, file)) templates.push(file);
+  }
   // Root files and top-level folders: short enough for any command line.
-  const targets = [...new Set(files.map((file) => file.split("/")[0]!))].sort();
-  const reached = (target: string): boolean => /\.py$/i.test(target) || code.has(target);
+  const targets = [...new Set(files.map((file) => file.split("/")[0]!))]
+    .filter((target) => !templates.includes(target))
+    .sort();
+  const skipped = templates.length
+    ? `${COMPILE_EXCLUDE}|^(?:${templates.map(exactPath).join("|")})$`
+    : COMPILE_EXCLUDE;
   return [
-    ...compileRun("python-compile", targets.filter(reached)),
-    ...compileRun(
-      "python-compile-other",
-      targets.filter((target) => !reached(target))
-    )
+    ...compileRun("python-compile", targets, skipped),
+    ...compileRun("python-compile-other", templates.sort(), COMPILE_EXCLUDE)
   ];
 }

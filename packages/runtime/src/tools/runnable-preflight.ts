@@ -95,7 +95,7 @@ function asNote(result: RunnablePreflightResult): RunnablePreflightResult {
     ...result,
     success: true,
     note: true,
-    summary: `${result.check}: files outside the project's importable code do not compile.`
+    summary: `${result.check}: template files (tags where Python expects code) do not compile.`
   };
 }
 

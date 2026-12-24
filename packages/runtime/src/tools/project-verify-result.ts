@@ -20,7 +20,7 @@ export interface ProjectVerifyParsed {
 export const MIN_EXECUTED_CHECKS_FOR_FULL_PASS = 2;
 
 /**
- * Pattern scans and compile errors in code the program does not reach report; only facts about the tree (build, typecheck, tests,
+ * Pattern scans and compile errors in template files report; only facts about the tree (build, typecheck, tests,
  * syntax, runnable, integration, supply chain) decide `success`.
  */
 export const HEURISTIC_CHECKS: ReadonlySet<string> = new Set([
