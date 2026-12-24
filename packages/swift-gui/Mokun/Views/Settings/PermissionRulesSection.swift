@@ -188,7 +188,7 @@ struct PermissionRulesCard: View {
                 ruleText(rule.raw)
                     .foregroundStyle(MokunTheme.ink)
                 if rule.kept {
-                    Text("No longer in the project's file, still applies on this Mac")
+                    Text("No longer in its file, still applies on this Mac")
                         .font(MokunType.chrome(MokunType.bodySmall))
                         .foregroundStyle(MokunTheme.inkMuted)
                         .fixedSize(horizontal: false, vertical: true)

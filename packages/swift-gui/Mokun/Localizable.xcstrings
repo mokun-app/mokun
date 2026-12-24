@@ -165704,13 +165704,13 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@ 只能由你修改，因此未复制过去" } }
       }
     },
-    "No longer in the project's file, still applies on this Mac" : {
+    "No longer in its file, still applies on this Mac" : {
       "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Steht nicht mehr in der Datei des Projekts, gilt auf diesem Mac weiter" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ya no está en el archivo del proyecto, sigue aplicándose en este Mac" } },
-        "fr" : { "stringUnit" : { "state" : "translated", "value" : "N’est plus dans le fichier du projet, s’applique toujours sur ce Mac" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "プロジェクトのファイルからは削除されましたが、この Mac では引き続き適用されます" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "项目文件中已没有此项，但在这台 Mac 上仍然生效" } }
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Steht nicht mehr in der Datei, gilt auf diesem Mac weiter" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ya no está en su archivo, sigue aplicándose en este Mac" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "N’est plus dans son fichier, s’applique toujours sur ce Mac" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "元のファイルからは削除されましたが、この Mac では引き続き適用されます" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "原文件中已没有此项，但在这台 Mac 上仍然生效" } }
       }
     },
     "Folders from the backup" : {
