@@ -28,6 +28,8 @@ public data class SessionSummary(
     val preview: String? = null,
     /** The chat's project is a Design-tab project; the phone lists none of those. */
     val projectDesign: Boolean? = null,
+    /** A code chat whose folder is on a drive the computer does not have mounted: it exists, but cannot run now. */
+    val unavailable: Boolean = false,
 ) {
     public val isArchived: Boolean get() = archivedAt != null
     public val isPinned: Boolean get() = pinnedAt != null

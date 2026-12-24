@@ -8,4 +8,5 @@
     <string name="code_could_not_start_message">お使いの %2$s の Mokun で %1$s を開き、もう一度お試しください。</string>
     <string name="code_unreachable_title">%1$s に接続できません</string>
     <string name="code_unreachable_message">お使いの %1$s がスリープしておらず接続されていることを確認して、もう一度お試しください。</string>
+    <string name="code_folder_unavailable">このチャットのフォルダは現在、お使いの %1$s で利用できません。</string>
 </resources>

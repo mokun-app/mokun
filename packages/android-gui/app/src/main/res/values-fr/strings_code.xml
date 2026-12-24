@@ -8,4 +8,5 @@
     <string name="code_could_not_start_message">Ouvrez %1$s dans Mokun sur votre %2$s, puis réessayez.</string>
     <string name="code_unreachable_title">%1$s est injoignable</string>
     <string name="code_unreachable_message">Vérifiez que votre %1$s est actif et connecté, puis réessayez.</string>
+    <string name="code_folder_unavailable">Le dossier de ce chat n’est pas disponible sur votre %1$s pour le moment.</string>
 </resources>

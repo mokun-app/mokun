@@ -8,4 +8,5 @@
     <string name="code_could_not_start_message">Abre %1$s en Mokun en tu %2$s y vuelve a intentarlo.</string>
     <string name="code_unreachable_title">No se puede acceder a %1$s</string>
     <string name="code_unreachable_message">Comprueba que tu %1$s está activo y conectado y vuelve a intentarlo.</string>
+    <string name="code_folder_unavailable">La carpeta de este chat no está disponible ahora en tu %1$s.</string>
 </resources>

@@ -226,6 +226,27 @@ class OutboxStoreTest {
     }
 
     @Test
+    fun `a message for a chat whose folder is away waits, and goes by itself once it is back`() = blocking {
+        val store = store().also { it.load() }
+        store.enqueue("later", "chat-away", "repo-7", "id-1")
+        store.enqueue("now", "chat-2", "repo-7", "id-2")
+        val listed = setOf("chat-away", "chat-2")
+        store.chatsGone(emptySet(), listed, unavailable = setOf("chat-away"))
+        up = true
+        assertEquals(1, store.flushOver("repo-7", actions))
+        assertEquals(listOf("chat-2"), sent().map { it.sessionId })
+        assertTrue(store.stranded.first().isEmpty())
+        assertEquals(listOf(false), store.itemsOf("chat-away").first().map { it.held })
+        val retrying = launch { store.sendWhileConnected("repo-7", MutableStateFlow(true), actions.asOutboxSender(), firstPauseMs = 5, lastPauseMs = 20) }
+        delay(100)
+        assertEquals(1, sent().size)
+        store.chatsGone(emptySet(), listed)
+        while (store.queue.value.items.isNotEmpty()) delay(5)
+        assertEquals(listOf("chat-2", "chat-away"), sent().map { it.sessionId })
+        retrying.cancel()
+    }
+
+    @Test
     fun `a stranded message stays until it is deleted`() = blocking {
         val store = store().also { it.load() }
         store.enqueue("keep me", "chat-deleted", OutboxQueue.CHAT, "id-1")

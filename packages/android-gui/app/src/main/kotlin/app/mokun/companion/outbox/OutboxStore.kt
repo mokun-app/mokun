@@ -55,6 +55,9 @@ class OutboxStore(
     private var goneChats: Set<String> = emptySet()
     private var listedChats: Set<String> = emptySet()
 
+    /** Chats that exist and cannot run now: their messages wait, as they do for a computer out of reach. */
+    private val unavailableChats = MutableStateFlow<Set<String>>(emptySet())
+
     val queue: StateFlow<OutboxQueue> = _queue.asStateFlow()
 
     /** Refusals by item id; a row shows its reason until it is edited or withdrawn. */
@@ -70,9 +73,11 @@ class OutboxStore(
     /**
      * What the computer's list says. The messages of the chats [gone] from it stay and are not sent; those of a
      * chat a new answer has [listed] are shown in it again, held until [retry]. The same answer told twice takes
-     * nothing back: a send may have found since that a listed chat no longer exists.
+     * nothing back: a send may have found since that a listed chat no longer exists. The messages of the chats
+     * [unavailable] wait until a later answer no longer names them.
      */
-    fun chatsGone(gone: Set<String>, listed: Set<String> = emptySet()) {
+    fun chatsGone(gone: Set<String>, listed: Set<String> = emptySet(), unavailable: Set<String> = emptySet()) {
+        unavailableChats.value = unavailable
         val marked = synchronized(lock) {
             val news = listed != listedChats
             goneChats = gone
@@ -170,7 +175,8 @@ class OutboxStore(
             var sent = 0
             val held = HashSet<String>()
             while (true) {
-                val next = _queue.value.pending(surface).firstOrNull { it.sessionId !in held } ?: return sent
+                val next = _queue.value.pending(surface)
+                    .firstOrNull { it.sessionId !in held && it.sessionId !in unavailableChats.value } ?: return sent
                 when (val result = sender.send(next)) {
                     SendResult.Sent -> {
                         withdraw(next.id)
@@ -203,7 +209,9 @@ class OutboxStore(
         firstPauseMs: Long = FIRST_RETRY_MS,
         lastPauseMs: Long = LAST_RETRY_MS,
     ) {
-        combine(connected, _queue, _refusals) { up, queue, refused -> up && queue.pending(surface).couldGo(refused) }
+        combine(connected, _queue, _refusals, unavailableChats) { up, queue, refused, away ->
+            up && queue.pending(surface).filter { it.sessionId !in away }.couldGo(refused)
+        }
             .distinctUntilChanged()
             .collectLatest { waiting ->
                 var pause = firstPauseMs

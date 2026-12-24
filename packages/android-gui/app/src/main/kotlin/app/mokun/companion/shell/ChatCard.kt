@@ -26,6 +26,7 @@ import app.mokun.client.connection.ConnectionState
 import app.mokun.companion.chat.asks.AsksPane
 import app.mokun.companion.chat.composer.ComposerPane
 import app.mokun.companion.chat.transcript.TranscriptPane
+import app.mokun.companion.chats.folderAway
 import app.mokun.companion.code.CodePage
 import app.mokun.companion.seam.ChatHandle
 import app.mokun.companion.seam.ShellActions
@@ -51,6 +52,8 @@ fun ChatCardBody(
         if (chat.connection.state.value == ConnectionState.Connected) chat.hostHandle.keeping?.flush(chat.outboxSurface, chat.connection.actions)
     }
     val scope = rememberCoroutineScope()
+    // A chat whose folder is away has no runtime to open: its kept transcript stays readable instead.
+    val away = chat.hostHandle.chats.folderAway(shownChat)
     val touched = Modifier.onTouch(chat.connection) { scope.launch { chat.connection.refocus() } }
     Box(modifier.fillMaxSize().then(touched).windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))) {
         Column(Modifier.fillMaxSize()) {
@@ -59,7 +62,7 @@ fun ChatCardBody(
                 if (target is ChatTarget.Draft) {
                     NewChatGreeting(isCode = target.code != null, key = target.viewId, Modifier.padding(top = LocalChatTopInset.current + Space.s64))
                 }
-                target.repo?.let { CodePage(chat, it, shell) }
+                if (!away) target.repo?.let { CodePage(chat, it, shell) }
                 DockFade(Modifier.align(Alignment.BottomCenter))
             }
             AsksPane(chat, shell)

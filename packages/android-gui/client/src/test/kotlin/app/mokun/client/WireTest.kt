@@ -45,6 +45,16 @@ class WireTest {
     }
 
     @Test
+    fun `a row says whether its chat cannot run now, and one without the field can`() {
+        val rows = listOf(
+            JsonObject(mapOf("id" to JsonPrimitive("away"), "unavailable" to JsonPrimitive(true))),
+            JsonObject(mapOf("id" to JsonPrimitive("here"))),
+        )
+        val sessions = assertNotNull(SessionReplies.sessions(JsonObject(mapOf("sessions" to JsonArray(rows)))))
+        assertEquals(listOf(true, false), sessions.map { it.unavailable })
+    }
+
+    @Test
     fun `the peeked transcript fixture decodes every message`() {
         val result = fixture("peekSession.json")["result"] as JsonObject
         val messages = SessionReplies.peeked(result)

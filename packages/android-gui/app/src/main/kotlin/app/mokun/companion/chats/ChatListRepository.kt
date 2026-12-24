@@ -48,10 +48,11 @@ interface KeptCopy {
 }
 
 /**
- * What the computer's last whole list said: the chats it [listed], and those that were listed before (the
- * kept copy included) and are [gone]. A chat listed again is no longer gone.
+ * What the computer's last whole list said: the chats it [listed], those that were listed before (the kept
+ * copy included) and are [gone], and the listed ones that cannot run now ([unavailable]). A chat listed again
+ * is no longer gone.
  */
-data class ChatPresence(val listed: Set<String> = emptySet(), val gone: Set<String> = emptySet())
+data class ChatPresence(val listed: Set<String> = emptySet(), val gone: Set<String> = emptySet(), val unavailable: Set<String> = emptySet())
 
 /** What a search came to. */
 sealed interface SearchOutcome {
@@ -109,7 +110,7 @@ class ChatListRepository(private val caller: HostCaller, private val copy: KeptC
         }
         val shown = ProjectCatalog.reconcile(rows, _catalog.value)
         // Before the list is saved: a chat still in the kept one is forgotten again after a cut-short run.
-        wholeListIds(listed.result)?.let { forgetDropped(it) }
+        wholeListIds(listed.result)?.let { forgetDropped(it, rows.filter { row -> row.unavailable }.map { row -> row.id }.toSet()) }
         _sessions.value = shown
         copy.saveSessions(shown)
     }
@@ -125,11 +126,11 @@ class ChatListRepository(private val caller: HostCaller, private val copy: KeptC
      * Removes what the phone stores of a chat the computer no longer lists (deleted there, or no longer shown
      * to phones). Against the computer's own rows: a chat the phone merely does not show still exists.
      */
-    private suspend fun forgetDropped(listed: Set<String>) {
+    private suspend fun forgetDropped(listed: Set<String>, unavailable: Set<String>) {
         val before = _sessions.value.ifEmpty { copy.sessions().orEmpty() }
         val dropped = before.filter { it.leavesListOnlyWhenGone }.map { it.id }.toSet() - listed
         dropped.forEach { copy.forgetChat(it) }
-        _presence.value = ChatPresence(listed, _presence.value.gone + dropped - listed)
+        _presence.value = ChatPresence(listed, _presence.value.gone + dropped - listed, unavailable)
     }
 
     suspend fun setPinned(id: String, pinned: Boolean) = act("setSessionPinned", id, "pinned" to JsonPrimitive(pinned))

@@ -105,6 +105,21 @@ class ChatListRepositoryTest {
     }
 
     @Test
+    fun `a chat whose folder is away stays listed, keeps its copy and is not gone`() = runTest {
+        val copy = HeldCopy(listOf("away"))
+        val answers = mutableMapOf<String, HostReply>(
+            "listSessions" to HostReply.Ok(Json.parseToJsonElement("""{"sessions":[{"id":"away","kind":"code","unavailable":true}]}""") as JsonObject),
+        )
+        val repo = ChatListRepository(ScriptedHost(answers), copy)
+        repo.refresh()
+        assertEquals(ChatPresence(listed = setOf("away"), unavailable = setOf("away")), repo.presence.value)
+        assertTrue(copy.forgotten.isEmpty())
+        answers["listSessions"] = sessionsReply("away")
+        repo.refresh()
+        assertEquals(ChatPresence(listed = setOf("away")), repo.presence.value)
+    }
+
+    @Test
     fun `nothing is forgotten without an answer, or from a list with a row that names no chat`() = runTest {
         val copy = HeldCopy(listOf("a", "b"))
         val answers = mutableMapOf<String, HostReply>()

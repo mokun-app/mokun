@@ -1,5 +1,6 @@
 package app.mokun.companion.drawer
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
@@ -25,6 +26,7 @@ import app.mokun.companion.chats.ChatAge
 import app.mokun.companion.chats.ChatRowAction
 import app.mokun.companion.chats.ChatRowOrigin
 import app.mokun.companion.chats.ChatRowPolicy
+import app.mokun.companion.chats.folderAwayText
 import app.mokun.companion.chats.updatedMillis
 import app.mokun.companion.projects.ProjectGlyph
 import app.mokun.design.components.MokunRow
@@ -70,7 +72,8 @@ fun ChatRowView(
         ChatAge.text(session.updatedMillis, nowMillis, ZoneId.systemDefault(), LocalConfiguration.current.locales[0], ageUnits())
     }
     val labels = actions.associateWith { actionLabel(it) }
-    val summary = rowSentence(title, age, session.isPinned && !session.isArchived, activity?.indicator())
+    val away = if (session.unavailable) folderAwayText() else null
+    val summary = rowSentence(title, age, session.isPinned && !session.isArchived, activity?.indicator(), away)
     SwipeActions(session, callbacks, modifier) {
         MokunRow(
             onClick = { callbacks.open(session) },
@@ -88,13 +91,15 @@ fun ChatRowView(
             },
         ) {
             OriginSlot(session, showsOrigin, reservesGlyph)
-            Text(
-                title,
-                Modifier.weight(1f, fill = true),
-                style = MokunText.chrome(DrawerMetrics.titleSize, if (current) FontWeight.SemiBold else FontWeight.Normal, if (current) colors.ink else colors.inkSecondary),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Column(Modifier.weight(1f, fill = true)) {
+                Text(
+                    title,
+                    style = MokunText.chrome(DrawerMetrics.titleSize, if (current) FontWeight.SemiBold else FontWeight.Normal, if (current) colors.ink else colors.inkSecondary),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (away != null) Text(away, style = MokunText.chrome(TypeSize.caption, color = colors.inkMuted), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
             if (age != null) Text(age, style = MokunText.chrome(TypeSize.caption, color = colors.railInk), maxLines = 1)
             if (session.isPinned && !session.isArchived) MokunIcon(AppGlyphs.Pin, null, size = IconSize.caption, tint = colors.railInk)
             ActivityBadge(activity?.indicator())
@@ -118,9 +123,10 @@ private fun OriginSlot(session: SessionSummary, showsOrigin: Boolean, reservesGl
 
 /** One sentence per row for a screen reader: the title, then what is quiet about it. */
 @Composable
-private fun rowSentence(title: String, age: String?, pinned: Boolean, indicator: ActivityIndicator?): String {
+private fun rowSentence(title: String, age: String?, pinned: Boolean, indicator: ActivityIndicator?, away: String?): String {
     val parts = listOfNotNull(
         title,
+        away,
         age,
         stringResource(R.string.row_pinned).takeIf { pinned },
         when (indicator) {

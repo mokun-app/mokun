@@ -31,6 +31,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.mokun.client.wire.ApprovalMode
 import app.mokun.companion.R
+import app.mokun.companion.chats.FolderAwayLine
+import app.mokun.companion.chats.folderAway
 import app.mokun.companion.files.FullScreenDialog
 import app.mokun.companion.notify.LocalNotifyHub
 import app.mokun.companion.outbox.WaitingMessages
@@ -111,6 +113,9 @@ fun ComposerPane(chat: ChatHandle, shell: ShellActions, modifier: Modifier = Mod
         DisposableEffect(talkIn) { onDispose { talkIn = null } }
     }
     Column(modifier) {
+        if (chat.hostHandle.chats.folderAway((chat.target as? ChatTarget.Chat)?.session?.id)) {
+            FolderAwayLine(Modifier.padding(horizontal = Space.s12, vertical = Space.s6))
+        }
         WaitingMessages(chat, ui.hostKind) { model.append(it) }
         dictation?.let { DictationNotice(it) }
         ComposerContent(ui, model, onPlus = { model.openPlus(); showPlus = true }) {
