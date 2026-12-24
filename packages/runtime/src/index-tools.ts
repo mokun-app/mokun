@@ -50,6 +50,11 @@ export {
   mergePathValues,
   discoverUserToolPathPrefixes
 } from "./platform/login-shell-env.js";
+export {
+  killProcessGroup,
+  signalProcessGroup,
+  trackProcessGroup
+} from "./platform/process-group.js";
 export { stopAllFileContextWatchers } from "./tools/file-context-watcher.js";
 export {
   killAllShellTasks,

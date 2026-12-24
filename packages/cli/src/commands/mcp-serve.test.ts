@@ -152,6 +152,92 @@ describe("mokun_run_task — `mokun exec` in a child process", () => {
   });
 });
 
+/** A child that ignores SIGTERM, records its pid and hangs. */
+function stubbornTask() {
+  const dir = makeTempDirSync("mokun-mcp-stop-");
+  const entry = path.join(dir, "stubborn.mjs");
+  const pidFile = path.join(dir, "pid");
+  writeFileSync(
+    entry,
+    `import { writeFileSync } from "node:fs";
+process.on("SIGTERM", () => {});
+writeFileSync(${JSON.stringify(pidFile)}, String(process.pid));
+setInterval(() => {}, 1000);`
+  );
+  const input = {
+    prompt: "p",
+    workspace: dir,
+    permissionMode: "ask" as const,
+    timeoutMs: 60_000
+  };
+  const pid = () =>
+    vi.waitFor(
+      () => {
+        const recorded = Number(readFileSync(pidFile, "utf8"));
+        expect(recorded).toBeGreaterThan(0);
+        return recorded;
+      },
+      { timeout: 10_000 }
+    );
+  return { entry, input, pid };
+}
+
+const stopListeners = () => ["exit", "SIGTERM", "SIGINT"].map((n) => process.listenerCount(n));
+
+describe.skipIf(process.platform === "win32")("mokun_run_task when its caller goes away", () => {
+  it("stops a child that ignores SIGTERM once the request is aborted", async () => {
+    const task = stubbornTask();
+    const controller = new AbortController();
+    const run = createExecTaskRunner(task.entry)({ ...task.input, signal: controller.signal });
+    const pid = await task.pid();
+    controller.abort();
+    await expect(run).resolves.toMatchObject({ outcome: "failed", timedOut: false });
+    expect(() => process.kill(pid, 0)).toThrow();
+  });
+
+  it("stops the child when this process is told to stop, then lets the signal through", async () => {
+    const task = stubbornTask();
+    const before = process.listeners("SIGTERM");
+    const run = createExecTaskRunner(task.entry)(task.input);
+    const pid = await task.pid();
+    const added = process.listeners("SIGTERM").filter((listener) => !before.includes(listener));
+    expect(added).toHaveLength(1);
+    const kill = process.kill.bind(process);
+    const own: unknown[] = [];
+    const spy = vi.spyOn(process, "kill").mockImplementation((target, signal) => {
+      if (target !== process.pid) return kill(target, signal);
+      own.push(signal);
+      return true;
+    });
+    try {
+      added[0]!("SIGTERM");
+      await run;
+    } finally {
+      spy.mockRestore();
+    }
+    expect(own).toEqual(["SIGTERM"]);
+    expect(() => process.kill(pid, 0)).toThrow();
+    expect(process.listeners("SIGTERM")).toEqual(before);
+  });
+
+  it("leaves no listener behind after a finished child, and starts none once aborted", async () => {
+    const entry = path.join(makeTempDirSync("mokun-mcp-done-"), "done.mjs");
+    writeFileSync(entry, "");
+    const { input } = stubbornTask();
+    const controller = new AbortController();
+    const removed = vi.spyOn(controller.signal, "removeEventListener");
+    await createExecTaskRunner(entry)({ ...input, signal: new AbortController().signal });
+    const settled = stopListeners();
+    await createExecTaskRunner(entry)({ ...input, signal: controller.signal });
+    expect(stopListeners()).toEqual(settled);
+    expect(removed).toHaveBeenCalledWith("abort", expect.any(Function));
+    controller.abort();
+    await expect(
+      createExecTaskRunner(entry)({ ...input, signal: controller.signal })
+    ).rejects.toThrow(/cancelled/);
+  });
+});
+
 /** Reply naming the greek marker of the newest user question. */
 const echo = (request: ChatCompletionRequest) => {
   const markers = userText(request).match(/alpha|beta|gamma/g) ?? ["?"];
