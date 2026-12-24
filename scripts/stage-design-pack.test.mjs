@@ -1296,7 +1296,9 @@ describe("stageDesignPack", () => {
 
   it("skips the pack on a download failure unless strict", async () => {
     const { root } = fixtureRoot();
-    const offline = async () => ({ ok: false, status: 503 });
+    const offline = async () => {
+      throw new Error("getaddrinfo ENOTFOUND raw.githubusercontent.com");
+    };
     const result = await stageDesignPack({
       root,
       runtimeDest: path.join(root, "out"),
@@ -1312,7 +1314,7 @@ describe("stageDesignPack", () => {
         log: () => {},
         fetchImpl: offline
       })
-    ).rejects.toThrow(/HTTP 503/);
+    ).rejects.toThrow(/ENOTFOUND/);
   });
 });
 

@@ -27,6 +27,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { gunzipSync } from "node:zlib";
+import { fetchWithRetry, readBytes } from "../lib/fetch-with-retry.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const readJson = (root, rel) => JSON.parse(readFileSync(path.join(root, rel), "utf8"));
@@ -274,11 +275,7 @@ export function offerText(version, records) {
 }
 
 const defaultIo = {
-  async bytes(url) {
-    const response = await fetch(url, { redirect: "follow" });
-    if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-    return Buffer.from(await response.arrayBuffer());
-  }
+  bytes: (url) => fetchWithRetry(url, readBytes)
 };
 
 /** Builds the archive at `out`. */

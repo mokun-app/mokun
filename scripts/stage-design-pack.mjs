@@ -52,6 +52,7 @@ import { fileURLToPath } from "node:url";
 
 import { withStatusOnRoles } from "../packages/runtime/src/design/design-on-roles.ts";
 import { withSystemMarker } from "../packages/runtime/src/design/design-system-marker.ts";
+import { fetchWithRetry, readBytes } from "./lib/fetch-with-retry.mjs";
 import { repairLines, repairStagedSystems } from "./design-pack-system-contrast.mjs";
 import { GENERIC_FAMILIES } from "./design-pack-css.mjs";
 import { CODE_SKILL_ID, stageCodeSkill } from "./design-pack-code-skill.mjs";
@@ -856,9 +857,7 @@ async function fetchPinnedFile(pin, key, target, fetchImpl) {
   const slash = key.indexOf("/");
   const source = pin.sources[key.slice(0, slash)];
   const url = `https://raw.githubusercontent.com/${source.repo}/${source.revision}/${key.slice(slash + 1)}`;
-  const response = await fetchImpl(url);
-  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-  const buffer = Buffer.from(await response.arrayBuffer());
+  const buffer = await fetchWithRetry(url, readBytes, { fetchImpl });
   mkdirSync(path.dirname(target), { recursive: true });
   // Partial file beside its destination keeps the rename atomic on every mount.
   const part = `${target}.${process.pid}.part`;

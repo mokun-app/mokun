@@ -23,6 +23,7 @@ import { copyFileSync, createReadStream, existsSync, mkdirSync, readFileSync } f
 import { chmod, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { fetchWithRetry, readBytes } from "./lib/fetch-with-retry.mjs";
 
 function sha256(file) {
   return new Promise((resolve, reject) => {
@@ -35,10 +36,9 @@ function sha256(file) {
 }
 
 async function download(url, target) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+  const bytes = await fetchWithRetry(url, readBytes);
   mkdirSync(path.dirname(target), { recursive: true });
-  await writeFile(target, Buffer.from(await response.arrayBuffer()));
+  await writeFile(target, bytes);
 }
 
 async function verified(url, target, digest, label) {

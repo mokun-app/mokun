@@ -13,6 +13,7 @@ import { createWriteStream, existsSync, mkdirSync, readFileSync } from "node:fs"
 import path from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import { fetchWithRetry } from "./lib/fetch-with-retry.mjs";
 
 const [prefix = "MOKUN_OCR", pinPath = "scripts/ocr-model-pin.json"] = process.argv.slice(2);
 const pin = JSON.parse(readFileSync(pinPath, "utf8"));
@@ -27,8 +28,8 @@ for (const rel of Object.keys(pin.fileDigests)) {
   mkdirSync(path.dirname(target), { recursive: true });
   const url = `https://huggingface.co/${repo}/resolve/${revision}/${rel}`;
   console.log(`  fetching ${rel}`);
-  const response = await fetch(url);
-  if (!response.ok || !response.body) throw new Error(`${url}: HTTP ${response.status}`);
-  await pipeline(Readable.fromWeb(response.body), createWriteStream(target));
+  await fetchWithRetry(url, (response) =>
+    pipeline(Readable.fromWeb(response.body), createWriteStream(target))
+  );
 }
 console.log(`  ${repo}@${revision} in ${dest}`);

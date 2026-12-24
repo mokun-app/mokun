@@ -35,6 +35,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 
+import { fetchWithRetry } from "./lib/fetch-with-retry.mjs";
 import { targetTriple } from "./stage-backend-bundle.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -94,9 +95,11 @@ export async function downloadVerified(url, sha256, dest, fetchImpl = fetch) {
   // (tmpfs /tmp, a container bind mount) and fails with EXDEV.
   const tmp = `${dest}.${process.pid}.part`;
   try {
-    const res = await fetchImpl(url);
-    if (!res.ok || !res.body) throw new Error(`HTTP ${res.status} for ${url}`);
-    await pipeline(Readable.fromWeb(res.body), createWriteStream(tmp));
+    await fetchWithRetry(
+      url,
+      (res) => pipeline(Readable.fromWeb(res.body), createWriteStream(tmp)),
+      { fetchImpl }
+    );
     const got = await sha256File(tmp);
     if (got !== sha256)
       throw new Error(`sha256 mismatch for ${path.basename(dest)}: got ${got}, want ${sha256}`);
@@ -124,9 +127,10 @@ export async function fetchPythonAssets({ runtimePin, packagesPin, target, cache
   for (const wheel of wheels) {
     const dest = path.join(cacheDir, wheel.wheel);
     if (existsSync(dest) && (await sha256File(dest)) === wheel.sha256) continue;
-    const res = await fetch(`https://pypi.org/pypi/${wheel.name}/${wheel.version}/json`);
-    if (!res.ok) throw new Error(`HTTP ${res.status} for ${wheel.name} ${wheel.version}`);
-    const meta = await res.json();
+    const meta = await fetchWithRetry(
+      `https://pypi.org/pypi/${wheel.name}/${wheel.version}/json`,
+      (res) => res.json()
+    );
     const found = (meta.urls ?? []).find((u) => u.filename === wheel.wheel);
     if (!found)
       throw new Error(`wheel ${wheel.wheel} not on PyPI for ${wheel.name} ${wheel.version}`);
