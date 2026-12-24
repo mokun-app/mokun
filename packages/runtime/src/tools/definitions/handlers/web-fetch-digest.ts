@@ -4,7 +4,7 @@ import {
   semanticPassageScores,
   type SemanticPassageScores
 } from "../../web/web-passage-select.js";
-import { scaleToolBudget } from "../../tool-call-context.js";
+import { scaleToolBudget } from "../../../utils/tool-call-context.js";
 import { latinEquivalentLength } from "../../../utils/text-segmentation.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";
 import { appendWebResearchNotes, RESEARCH_NOTES_REL } from "../../web/web-research-ledger.js";

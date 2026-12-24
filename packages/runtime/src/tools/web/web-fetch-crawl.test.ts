@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { crawlFetchGraph, extractMarkdownHttpLinks } from "./web-fetch-crawl.js";
-import { runWithHopAdmission } from "../tool-call-context.js";
+import { runWithHopAdmission } from "../../utils/tool-call-context.js";
 import { webFetchErrorPage, webFetchPageFromContent } from "./web-fetch-result.js";
 
 describe("web-fetch crawl graph", () => {

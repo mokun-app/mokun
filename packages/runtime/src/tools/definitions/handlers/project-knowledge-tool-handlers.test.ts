@@ -9,7 +9,7 @@ import {
   clearProjectInstructionsCache
 } from "../../../agent/project-instructions.js";
 import type { KnowledgeIndex } from "../../../project-knowledge/project-knowledge-index-types.js";
-import { runWithToolCallSignal } from "../../tool-call-context.js";
+import { runWithToolCallSignal } from "../../../utils/tool-call-context.js";
 import { handleProjectKnowledgeTool } from "./project-knowledge-tool-handlers.js";
 import { buildWorkspaceGrants } from "./sandbox-roots.js";
 import { makeTempDir } from "@mokun/core/test-support";

@@ -28,7 +28,7 @@ import type { RefusalReadableResult } from "../turn-budget-rollback.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import { overlayAdmittedTools, type AdmittedTool } from "../capability-call-admission.js";
 import { bindNestedToolCalls } from "../../nested-tool-calls.js";
-import { runWithNestedToolCalls } from "../../../tools/tool-call-context.js";
+import { runWithNestedToolCalls } from "../../../utils/tool-call-context.js";
 import { isOsShellSandboxClosed } from "../../../tools/shell-sandbox/index.js";
 import {
   adoptTextToolTransportOnArgumentOrderEvidence,

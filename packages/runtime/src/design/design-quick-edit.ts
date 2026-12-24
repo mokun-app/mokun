@@ -19,7 +19,7 @@ import { extractLeakedInbandCalls } from "../agent/dialect/inband-extract.js";
 import { parseJsonLenient } from "../tools/json-repair.js";
 import { coerceLooseJsonValue } from "../tools/tool-arg-normalize.js";
 import { toolWritesFiles } from "../tools/tool-effects.js";
-import { scaleToolBudget } from "../tools/tool-call-context.js";
+import { scaleToolBudget } from "../utils/tool-call-context.js";
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../utils/text-segmentation.js";
 import { countTokens } from "../utils/tokenizer.js";
 import { isRecord } from "../utils/unknown-record.js";

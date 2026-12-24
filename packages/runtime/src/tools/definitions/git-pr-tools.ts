@@ -11,7 +11,7 @@ import { runContainedExecFile } from "../../platform/run-user-command.js";
 import { opClass, type LearnedDeadlineSpec } from "../../utils/learned-deadline.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 import { resolveCurrentBranch } from "../git-workflow-policy.js";
-import { scaleToolBudget } from "../tool-call-context.js";
+import { scaleToolBudget } from "../../utils/tool-call-context.js";
 import { HOST_GIT_LOCALE_ENV, hostGitToolArgs, runHostProgram } from "../host-git.js";
 
 interface GitExecOptions {

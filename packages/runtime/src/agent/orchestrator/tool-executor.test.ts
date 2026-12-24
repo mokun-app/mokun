@@ -9,7 +9,7 @@ import {
 } from "./tool-executor.js";
 import { ToolRegistry, toRegisteredTool } from "../tool-registry.js";
 import type { ToolMiddleware } from "../tool-middleware.js";
-import { refuseAsHarness, reportProgramResult } from "../../tools/tool-call-context.js";
+import { refuseAsHarness, reportProgramResult } from "../../utils/tool-call-context.js";
 
 function toolCall(id: string, name: string): ProviderToolCall {
   return {

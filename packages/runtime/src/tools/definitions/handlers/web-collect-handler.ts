@@ -20,7 +20,7 @@ import type { WebToolHandlerDeps } from "./web-tool-handlers-types.js";
 import { progressHostLabel, reportToolProgress } from "../../tool-progress.js";
 import { phrase } from "../../../agent/presentation/display-catalog/render-phrase.js";
 import { missingTargetError } from "../../tool-arg-targets.js";
-import { reportCollectTargets } from "../../tool-call-context.js";
+import { reportCollectTargets } from "../../../utils/tool-call-context.js";
 import { writeFileAtomicAsync } from "../../../utils/atomic-write.js";
 
 import { truncate } from "../../../utils/text-utils.js";

@@ -41,7 +41,7 @@ import { retryAfterRecovery } from "./complete-turn.js";
 import type { RetryTurn } from "./complete-turn.js";
 import type { UnrunReason } from "../tool-executor.js";
 import { rollbackTurnForRecovery } from "../turn-budget-rollback.js";
-import type { CollectTargets } from "../../../tools/tool-call-context.js";
+import type { CollectTargets } from "../../../utils/tool-call-context.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
 
 export type RawExecutedToolResultRow = {

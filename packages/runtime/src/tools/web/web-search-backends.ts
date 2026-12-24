@@ -11,7 +11,7 @@ import type { SearchRecency, SearchResult } from "./web-search-types.js";
 import { failOpenBounds, withLearnedRequest } from "../../utils/deadline.js";
 import { opClass } from "../../utils/learned-deadline.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { toolCallTimeoutSignal } from "../tool-call-context.js";
+import { toolCallTimeoutSignal } from "../../utils/tool-call-context.js";
 import { detectTextLanguage } from "../../utils/chat-language-quality.js";
 import { trimTrailing } from "../../utils/char-trim.js";
 

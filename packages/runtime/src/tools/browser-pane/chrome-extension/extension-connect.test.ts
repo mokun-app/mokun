@@ -4,7 +4,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { BrowserConnectError } from "../browser-pane-connection.js";
 import { ChromeConnector, type ExtensionPageOpener } from "./extension-connect.js";
 import { FakeExtension } from "./extension-fixture.js";
-import { runWithObservedToolResults } from "../../tool-call-context.js";
+import { runWithObservedToolResults } from "../../../utils/tool-call-context.js";
 import { createMemorySecretStore } from "../../../utils/os-secret-store.js";
 import { ChromePairingStore, chromePairingPath } from "./extension-pairing.js";
 import { USER_DISCONNECTED } from "./extension-protocol.js";

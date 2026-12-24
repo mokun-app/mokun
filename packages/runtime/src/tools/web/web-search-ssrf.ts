@@ -14,7 +14,7 @@ import {
   noteSuppressedError,
   unknownErrorMessage
 } from "../../utils/unknown-error.js";
-import type { HopAdmission } from "../tool-call-context.js";
+import type { HopAdmission } from "../../utils/tool-call-context.js";
 
 const NUMERIC_ENCODING_REASON =
   "Numeric IP encodings are not allowed. Use a hostname or dotted IPv4.";

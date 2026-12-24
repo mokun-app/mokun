@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { resolveDonsetchBinary, runDonsetchFetch } from "./web-donsetch.js";
 import { makeTempDir } from "@mokun/core/test-support";
-import { runWithToolCallSignal } from "../../tool-call-context.js";
+import { runWithToolCallSignal } from "../../../utils/tool-call-context.js";
 
 // Fresh behavior per invocation — never share a single Response-like object.
 type ExecBehavior = (file: string, args: string[]) => Promise<{ stdout: string; stderr: string }>;

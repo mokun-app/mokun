@@ -7,7 +7,7 @@
  */
 
 import type { RoleSummary, WebsiteTokens } from "../../design/design-website-tokens.js";
-import { scaleToolBudget } from "../tool-call-context.js";
+import { scaleToolBudget } from "../../utils/tool-call-context.js";
 
 export const STYLE_DIFF_KINDS = [
   "color",

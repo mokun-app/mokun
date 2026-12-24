@@ -19,7 +19,7 @@ import {
   resolveDeadline,
   type DeadlineBounds
 } from "../../../utils/learned-deadline.js";
-import { currentObservedUserInput } from "../../tool-call-context.js";
+import { currentObservedUserInput } from "../../../utils/tool-call-context.js";
 import {
   BrowserConnectError,
   type BrowserPaneConnection,

@@ -10,7 +10,7 @@
  */
 
 import type { Node } from "web-tree-sitter";
-import { readDecodedText } from "../tools/workspace-write/text-file-codec.js";
+import { readDecodedText } from "../utils/text-file-codec.js";
 import { loadRequiredLanguageParsers } from "./language-parser.js";
 
 export interface BlockRange {

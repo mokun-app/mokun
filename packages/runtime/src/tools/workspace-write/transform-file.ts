@@ -13,7 +13,7 @@ import { readFile } from "node:fs/promises";
 import { writeFileAtomicAsync } from "../../utils/atomic-write.js";
 import { recordWritten } from "./edit-preflight.js";
 import { FileLock, validateSandbox, type ReadStateTracker } from "./guards.js";
-import { decodeTextFile, encodeTextFile } from "./text-file-codec.js";
+import { decodeTextFile, encodeTextFile } from "../../utils/text-file-codec.js";
 
 export interface TransformFileInput<T> {
   workspaceRoot: string;

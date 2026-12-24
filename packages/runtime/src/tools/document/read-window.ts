@@ -6,7 +6,7 @@
  */
 
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../../utils/text-segmentation.js";
-import { scaleToolBudget } from "../tool-call-context.js";
+import { scaleToolBudget } from "../../utils/tool-call-context.js";
 import { tableToMarkdown } from "./table-render.js";
 import {
   columnLetters,

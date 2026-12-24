@@ -1,5 +1,5 @@
 import { DEFAULT_MAX_CONTEXT_TOKENS } from "@mokun/core";
-import { scaleToolBudget } from "../tools/tool-call-context.js";
+import { scaleToolBudget } from "../utils/tool-call-context.js";
 import { countTokens, truncateToTokenLimit } from "../utils/tokenizer.js";
 
 /**

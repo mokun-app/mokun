@@ -4,7 +4,7 @@ const dns = vi.hoisted(() => ({ lookup: vi.fn() }));
 vi.mock("node:dns/promises", () => ({ lookup: dns.lookup }));
 
 import { blockedIpReason, safeFetch, validateFetchUrl } from "./web-search.js";
-import { ADMIT_EVERY_HOP } from "../tool-call-context.js";
+import { ADMIT_EVERY_HOP } from "../../utils/tool-call-context.js";
 
 afterEach(() => {
   vi.unstubAllGlobals();

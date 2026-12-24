@@ -11,7 +11,7 @@ import { StdioMcpClient } from "../mcp/mcp-client.js";
 import { McpToolBridge } from "../mcp/mcp-tool-bridge.js";
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
 import type { McpCapabilityTool } from "../tools/mcp-capability-search.js";
-import { runWithNestedToolCalls } from "../tools/tool-call-context.js";
+import { runWithNestedToolCalls } from "../utils/tool-call-context.js";
 import type { McpCapabilityStateHost } from "./mcp-capability-tools.js";
 import { runMcpScriptForTask } from "./mcp-script-tool.js";
 import { bindNestedToolCalls } from "./nested-tool-calls.js";

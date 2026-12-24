@@ -16,7 +16,7 @@ import type { BrowserContext, Page } from "playwright";
 import { makeTempDir } from "@mokun/core/test-support";
 
 import { loadPlaywrightModule } from "../../browser-verify/playwright.js";
-import { runWithObservedToolResults } from "../../tool-call-context.js";
+import { runWithObservedToolResults } from "../../../utils/tool-call-context.js";
 import { handleBrowserPaneTool } from "../../definitions/handlers/browser-pane-tool-handlers.js";
 import { BrowserPaneHost } from "../browser-pane-host.js";
 import type { ExtensionPageOpener } from "./extension-connect.js";

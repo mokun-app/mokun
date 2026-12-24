@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 import type { BrowserPaneHost } from "../../browser-pane/browser-pane-host.js";
 import { parseToolVisionMarker } from "../../tool-result-vision.js";
-import { runWithToolCallSignal } from "../../tool-call-context.js";
+import { runWithToolCallSignal } from "../../../utils/tool-call-context.js";
 import { BROWSER_PANE_TOOLS } from "../browser-pane-tools.js";
 import { coerceNumberArg } from "../../browser-pane/browser-pane-arg-values.js";
 import {

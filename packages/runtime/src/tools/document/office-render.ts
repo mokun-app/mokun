@@ -29,7 +29,7 @@ import { execFileInProcessGroup } from "../../platform/process-group.js";
 import { toolExecOptions } from "../../utils/bundled-tools.js";
 import { failOpenBounds } from "../../utils/deadline.js";
 import { opClass, type LearnedDeadlineSpec } from "../../utils/learned-deadline.js";
-import { currentToolCallSignal } from "../tool-call-context.js";
+import { currentToolCallSignal } from "../../utils/tool-call-context.js";
 import { docxWithTableWidths } from "../office-edit/docx-table-grid.js";
 import { officePackSoffice } from "./office-pack.js";
 import { joinSlidePreviews, openSlideSplitDeck } from "./quicklook-deck.js";

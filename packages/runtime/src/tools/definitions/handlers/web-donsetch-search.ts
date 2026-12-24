@@ -16,7 +16,7 @@ import { opClass, startLearnedDeadline } from "../../../utils/learned-deadline.j
 import { forgetDonsetchBinary, resolveDonsetchBinary, donsetchEnv } from "./web-donsetch.js";
 import type { SearchResult } from "../../web/web-search-types.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
-import { currentToolCallSignal } from "../../tool-call-context.js";
+import { currentToolCallSignal } from "../../../utils/tool-call-context.js";
 
 /**
  * Prior and floor of the learned `web-search:donsetch` deadline.

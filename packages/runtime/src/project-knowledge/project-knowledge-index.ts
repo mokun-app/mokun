@@ -15,7 +15,7 @@ import type { EmbeddingProvider } from "../embeddings/embedding-provider.js";
 import { getLocalEmbeddingProvider } from "../embeddings/local-embedding-provider.js";
 import { configureDocumentArtifactDiskCache } from "../tools/document/artifact-cache.js";
 import { resetMediaTranscriptionCache } from "../tools/document/media-transcription.js";
-import { runWithToolCallSignal } from "../tools/tool-call-context.js";
+import { runWithToolCallSignal } from "../utils/tool-call-context.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { mokunConfigDir } from "../utils/config-dir.js";
 import { openGuardedSqlite } from "../utils/sqlite-file.js";

@@ -13,7 +13,7 @@ import { parsePermissionRule } from "../../permissions/permission-rules.js";
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
 import { hopRefusal } from "../../permissions/redirect-admission.js";
 import { safeFetch } from "../../tools/web/web-search-ssrf.js";
-import { currentHopAdmission } from "../../tools/tool-call-context.js";
+import { currentHopAdmission } from "../../utils/tool-call-context.js";
 import { createPermissionMiddleware } from "./permission-middleware.js";
 import { DEFAULT_TOOL_RISK_MAP } from "../orchestrator/tool-risk-map.js";
 

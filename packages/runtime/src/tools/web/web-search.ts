@@ -14,7 +14,7 @@ import {
   currentHopAdmission,
   toolCallAborted,
   toolCallTimeoutSignal
-} from "../tool-call-context.js";
+} from "../../utils/tool-call-context.js";
 import { existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";

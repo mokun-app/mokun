@@ -10,7 +10,7 @@ import { existsSync } from "node:fs";
 import { execFileInProcessGroup } from "../../platform/process-group.js";
 import { resolveTool, toolExecOptions } from "../../utils/bundled-tools.js";
 import { opClass, type LearnedDeadlineSpec } from "../../utils/learned-deadline.js";
-import { currentToolCallSignal } from "../tool-call-context.js";
+import { currentToolCallSignal } from "../../utils/tool-call-context.js";
 
 export const PLATFORM_HELPER_NAME = "mokun-platform";
 export const PLATFORM_CONTRACT_VERSION = 1;

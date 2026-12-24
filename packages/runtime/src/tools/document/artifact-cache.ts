@@ -23,7 +23,7 @@ import { createGzip, gunzipSync } from "node:zlib";
 
 import { CooperativeSlice, STEPS_PER_CLOCK_READ } from "../../utils/cooperative-slice.js";
 import { jsonPieces } from "../../utils/json-pieces.js";
-import { toolCallAborted } from "../tool-call-context.js";
+import { toolCallAborted } from "../../utils/tool-call-context.js";
 import type { DocumentArtifact } from "./types.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { extractDocumentText } from "./document-extractor.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { runWithToolContextBudget } from "./tool-call-context.js";
+import { runWithToolContextBudget } from "../utils/tool-call-context.js";
 
 describe("extractDocumentText spreadsheet routing", () => {
   it("extracts .ods via officeparser without external tools", async () => {

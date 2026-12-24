@@ -29,7 +29,7 @@ import { latinEquivalentLength } from "../../utils/text-segmentation.js";
 import { opClass, resolveDeadline } from "../../utils/learned-deadline.js";
 import { failOpenBounds } from "../../utils/deadline.js";
 import { fetchSearchBody } from "./web-search-backends.js";
-import { ADMIT_EVERY_HOP } from "../tool-call-context.js";
+import { ADMIT_EVERY_HOP } from "../../utils/tool-call-context.js";
 
 function redirectTo(location: string): Response {
   return new Response(null, { status: 302, headers: { location } });

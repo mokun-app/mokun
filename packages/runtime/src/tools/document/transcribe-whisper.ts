@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 import { execFileInProcessGroup } from "../../platform/process-group.js";
 import { resolveTool, toolExecOptions } from "../../utils/bundled-tools.js";
 import type { TranscriptResult } from "./platform-services.js";
-import { currentToolCallSignal } from "../tool-call-context.js";
+import { currentToolCallSignal } from "../../utils/tool-call-context.js";
 import { reportToolProgress } from "../tool-progress.js";
 import { phrase } from "../../agent/presentation/display-catalog/render-phrase.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";

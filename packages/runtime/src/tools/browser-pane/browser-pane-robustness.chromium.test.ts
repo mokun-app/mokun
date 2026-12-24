@@ -11,7 +11,7 @@ import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { loadPlaywrightModule } from "../browser-verify/playwright.js";
-import { runWithToolCallSignal } from "../tool-call-context.js";
+import { runWithToolCallSignal } from "../../utils/tool-call-context.js";
 import { BrowserPaneHost } from "./browser-pane-host.js";
 import type { BrowserPanePageSession } from "./browser-pane-page-session.js";
 import { BrowserPaneScreencast } from "./browser-pane-screencast.js";

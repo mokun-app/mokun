@@ -12,7 +12,7 @@ import {
   runWithUserCommandAbort
 } from "./run-user-command.js";
 import { buildUserToolEnv } from "./user-tool-env.js";
-import { runWithToolCallSignal } from "../tools/tool-call-context.js";
+import { runWithToolCallSignal } from "../utils/tool-call-context.js";
 import { opClass, recordDuration, resolveDeadline } from "../utils/learned-deadline.js";
 import { isLaunchdBaselinePath } from "./login-shell-env.js";
 import { makeTempDirSync } from "@mokun/core/test-support";

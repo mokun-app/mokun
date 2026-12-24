@@ -6,7 +6,7 @@
  */
 
 import type { Frame, Page } from "playwright";
-import { scaleToolBudget } from "../tool-call-context.js";
+import { scaleToolBudget } from "../../utils/tool-call-context.js";
 import { paneDeadlineMs } from "./browser-pane-deadline.js";
 import { racePageRead } from "./browser-pane-page-state.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";

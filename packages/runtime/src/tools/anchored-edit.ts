@@ -5,7 +5,7 @@ import { AnchorStateManager } from "./anchor-state-manager.js";
 import { resolveAnchorTarget } from "./anchored-edit-resolve.js";
 import { resolveBlockRange } from "../symbols/block-range.js";
 import { FileLock } from "./workspace-write/guards.js";
-import { decodeTextFile, encodeTextFile } from "./workspace-write/text-file-codec.js";
+import { decodeTextFile, encodeTextFile } from "../utils/text-file-codec.js";
 import { writeFileAtomicAsync } from "../utils/atomic-write.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 

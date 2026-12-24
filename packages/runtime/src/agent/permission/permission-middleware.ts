@@ -29,7 +29,7 @@ import {
   runWithHopAdmission,
   toolCallAborted,
   type HopAdmission
-} from "../../tools/tool-call-context.js";
+} from "../../utils/tool-call-context.js";
 import {
   approvedPrivateNavigationHostsOf,
   withPrivateNavigationApproval

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 import { DEFAULT_MAX_CONTEXT_TOKENS } from "@mokun/core";
 import { latinEquivalentLength } from "../../../utils/text-segmentation.js";
-import { runWithToolContextBudget } from "../../tool-call-context.js";
+import { runWithToolContextBudget } from "../../../utils/tool-call-context.js";
 import { processWebFetchPage } from "./web-fetch-digest.js";
 
 const GOAL = "panel output per site";

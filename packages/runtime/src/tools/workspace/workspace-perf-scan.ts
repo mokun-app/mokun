@@ -1,6 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { looksLikeInteractiveWebSource } from "../../agent/interactive-web-guidance.js";
+import { looksLikeInteractiveWebSource } from "./interactive-web-guidance.js";
 import { prioritizeFindings } from "../finding-priority.js";
 import {
   extractRelativeImportSpecifiers,

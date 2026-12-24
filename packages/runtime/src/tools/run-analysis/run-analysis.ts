@@ -44,11 +44,14 @@ import {
   type StagedOutputs
 } from "./run-analysis-staging.js";
 import { attachWrittenPaths } from "../tool-effects.js";
-import { currentToolCallSignal } from "../tool-call-context.js";
+import { currentToolCallSignal } from "../../utils/tool-call-context.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import type { AnalysisResult, RunAnalysisOptions } from "./run-analysis-types.js";
 
-export { decodeDelimitedBytes, normalizeDelimitedText } from "./run-analysis-delimited-text.js";
+export {
+  decodeDelimitedBytes,
+  normalizeDelimitedText
+} from "../../utils/run-analysis-delimited-text.js";
 export { MAX_ANALYSIS_OUTPUT_BYTES, serializeAnalysisOutput } from "./run-analysis-output.js";
 export type { AnalysisResult, RunAnalysisOptions } from "./run-analysis-types.js";
 export {

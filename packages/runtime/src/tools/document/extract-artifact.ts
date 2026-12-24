@@ -14,7 +14,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { decodeDelimitedBytes } from "../run-analysis/run-analysis-delimited-text.js";
+import { decodeDelimitedBytes } from "../../utils/run-analysis-delimited-text.js";
 import { looksBinary } from "../workspace-read/utils.js";
 import { cachedDocumentArtifact, type ArtifactVariant } from "./artifact-cache.js";
 import { joinDocumentUnits } from "./disclosure.js";

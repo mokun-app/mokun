@@ -22,7 +22,7 @@ import type { LspLocation } from "./types.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { escapeRegExp } from "../utils/literal-string.js";
 import { truncate } from "../utils/text-utils.js";
-import { readDecodedText } from "../tools/workspace-write/text-file-codec.js";
+import { readDecodedText } from "../utils/text-file-codec.js";
 
 /**
  * Backoff for a server that is still loading the project.

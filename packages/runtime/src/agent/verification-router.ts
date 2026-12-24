@@ -3,7 +3,7 @@ import {
   looksLikePresentationWebChangedFiles,
   sniffInteractiveWebWork,
   sniffVanillaWebWork
-} from "./interactive-web-guidance.js";
+} from "../tools/workspace/interactive-web-guidance.js";
 import {
   planHarnessAutoChecks,
   planHarnessAutoChecksFromEvidence,

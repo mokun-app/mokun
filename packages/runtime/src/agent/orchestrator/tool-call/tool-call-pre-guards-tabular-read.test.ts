@@ -14,7 +14,7 @@ import {
   attachmentAnalysisCheckArgsHash
 } from "../../attachment-evidence-policy.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { runWithToolContextBudget } from "../../../tools/tool-call-context.js";
+import { runWithToolContextBudget } from "../../../utils/tool-call-context.js";
 import { countTokens } from "../../../utils/tokenizer.js";
 import { RecoveryEngine } from "../recovery/recovery-engine.js";
 import { resolveTabularBulkReadTokens, resolveTabularPreviewTokens } from "../tabular-bulk-read.js";

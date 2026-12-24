@@ -9,7 +9,7 @@
 import type { CDPSession, Locator, Page } from "playwright";
 import { capText } from "./browser-pane-text.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
-import { scaleToolBudget } from "../tool-call-context.js";
+import { scaleToolBudget } from "../../utils/tool-call-context.js";
 
 /** Whether the tab's history has a step back / forward; undefined when it cannot be read (the old flags stay). */
 export async function readHistoryFlags(

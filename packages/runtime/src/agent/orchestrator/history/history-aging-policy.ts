@@ -10,7 +10,7 @@
  */
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import { droppedActiveSkillBodies, skillBodiesIn } from "../../../skills/skill-history.js";
-import { scaleToolBudget } from "../../../tools/tool-call-context.js";
+import { scaleToolBudget } from "../../../utils/tool-call-context.js";
 import { readIdentity } from "../../../tools/tool-effects-read-only.js";
 import { toolCallWritesFiles } from "../../../tools/tool-effects.js";
 import { parseToolArgumentsStrict } from "../../../tools/tool-arg-normalize.js";

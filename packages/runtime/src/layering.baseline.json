@@ -50,7 +50,6 @@
     "local-engine/local-library.ts -> agent/presentation/display-catalog/step-phrases.ts",
     "mcp/mcpb-install.ts -> backup/zip-archive.ts",
     "memory/memory-consolidator.ts -> agent/stream-accumulator.ts",
-    "memory/memory-context-injector.ts -> tools/tool-call-context.ts",
     "memory/memory-index.ts -> agent/provenance/control-marker-neutralizer.ts",
     "memory/memory-offer.ts -> agent/presentation/display-catalog/render-phrase.ts",
     "memory/memory-offer.ts -> agent/presentation/user-input-phrases.ts",
@@ -59,7 +58,6 @@
     "models/thinking-variants.ts -> agent/presentation/display-catalog/thinking-display.ts",
     "navigation/resolve-symbol-sites.ts -> lsp/navigation.ts",
     "platform/run-user-command.ts -> tools/shell-sandbox/index.ts",
-    "platform/run-user-command.ts -> tools/tool-call-context.ts",
     "project-state/project-state-dir.ts -> tools/workspace-write/path-identity.ts",
     "provider/anthropic-content-wire.ts -> agent/orchestrator/history/history-message-sanitizer.ts",
     "provider/anthropic-content-wire.ts -> agent/provenance/control-injection.ts",
@@ -81,12 +79,9 @@
     "speech/speech-terms.ts -> agent/presentation/display-catalog/speech-terms.ts",
     "speech/talk/talk-cues.ts -> agent/presentation/display-catalog/talk-phrases.ts",
     "support/diagnostics-export.ts -> backup/mokun-backup.ts",
-    "symbols/block-range.ts -> tools/workspace-write/text-file-codec.ts",
     "symbols/symbol-bridge.ts -> tools/anchor-state-manager.ts",
     "symbols/symbol-bridge.ts -> tools/file-skeleton.ts",
-    "symbols/symbol-bridge.ts -> tools/workspace-write/text-file-codec.ts",
     "symbols/symbol-edit.ts -> tools/workspace-write/guards.ts",
-    "symbols/symbol-edit.ts -> tools/workspace-write/text-file-codec.ts",
     "symbols/symbol-index.ts -> tools/workspace/workspace-scan-utils.ts",
     "tools/chat-tool-settings-catalog.ts -> agent/wire-tool-specs.ts",
     "tools/definitions/chat-project-tools.ts -> agent/project-instructions.ts",
@@ -102,9 +97,7 @@
     "tools/project-verify-baseline.ts -> agent/orchestrator/phases/done-check-baseline.ts",
     "tools/web/web-digest.ts -> agent/harness-strictness.ts",
     "tools/web/web-digest.ts -> agent/stream-accumulator.ts",
-    "tools/web/web-digest.ts -> agent/warm-side-call.ts",
-    "tools/workspace/workspace-perf-scan.ts -> agent/interactive-web-guidance.ts",
-    "utils/oauth-loopback.ts -> mcp/oauth-callback-page.ts"
+    "tools/web/web-digest.ts -> agent/warm-side-call.ts"
   ],
   "type": [
     "agent/agent-runs/grant-suggestions.ts -> ipc/protocol/agents.ts",
@@ -186,7 +179,8 @@
     "tools/definitions/handlers/inline-widget-handlers.ts -> agent/store/agent-store-types.ts",
     "tools/document/vision-preview.ts -> agent/composer/composer-resume.ts",
     "tools/web/web-digest.ts -> agent/task-harness/task-harness-types.ts",
-    "tools/workspace/workspace-vision-inject.ts -> agent/orchestrator/history/history-manager.ts"
+    "tools/workspace/workspace-vision-inject.ts -> agent/orchestrator/history/history-manager.ts",
+    "utils/tool-call-context.ts -> provider/openai-compatible-gateway.ts"
   ],
   "mutual": [
     "agent/airlock <-> agent/presentation",

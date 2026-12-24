@@ -9,7 +9,7 @@ import { capBrowserPaneUrl } from "./browser-pane-diagnostics.js";
 import { renderedTextScript, frameValue } from "./browser-pane-page-text.js";
 import { PROBE_RACE_MS, racePageRead } from "./browser-pane-page-state.js";
 import { paneDeadlineMs } from "./browser-pane-deadline.js";
-import { currentToolCallSignal, scaleToolBudget } from "../tool-call-context.js";
+import { currentToolCallSignal, scaleToolBudget } from "../../utils/tool-call-context.js";
 import { describeBrowserPaneTarget } from "./browser-pane-targets.js";
 import { capText, conciseError } from "./browser-pane-text.js";
 import type { PaneActionOutcome } from "./browser-pane-actions.js";

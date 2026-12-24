@@ -29,7 +29,7 @@ import { runChatHtmlRenderCheck } from "../chat-html-render-check.js";
 import {
   observedToolResultsFrom,
   runWithObservedToolResults
-} from "../../../tools/tool-call-context.js";
+} from "../../../utils/tool-call-context.js";
 import { devServersOfSession } from "../../../tools/browser-pane/browser-pane-dev-origins.js";
 import { runDesignPageAssetsCheck } from "../../../design/design-system-page-assets.js";
 import { runStarterCopyCheck } from "../../../design/design-starter-copy-check.js";

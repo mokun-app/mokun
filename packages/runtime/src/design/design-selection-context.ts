@@ -13,7 +13,7 @@ import {
   type PickedSlide,
   type PickedElementSurface
 } from "../tools/browser-pane/browser-pane-pick-reference.js";
-import { scaleToolBudget } from "../tools/tool-call-context.js";
+import { scaleToolBudget } from "../utils/tool-call-context.js";
 import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
 import { deckSlidesAt } from "./design-deck-notes.js";
 import { parseEditSelector } from "./design-edit-selector.js";

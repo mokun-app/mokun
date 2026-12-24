@@ -13,7 +13,7 @@ import {
   type Notebook
 } from "./notebook-document.js";
 import { applyNotebookEdits, coerceNotebookEdits, type NotebookEditOp } from "./notebook-edit.js";
-import { runWithToolContextBudget } from "../tool-call-context.js";
+import { runWithToolContextBudget } from "../../utils/tool-call-context.js";
 
 const FIXTURE = readFileSync(
   path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures", "sales.ipynb"),

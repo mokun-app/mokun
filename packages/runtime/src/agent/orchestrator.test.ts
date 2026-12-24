@@ -7,7 +7,7 @@ import {
 import { rmSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { reportCollectTargets } from "../tools/tool-call-context.js";
+import { reportCollectTargets } from "../utils/tool-call-context.js";
 
 import type {
   ChatCompletionChunk,

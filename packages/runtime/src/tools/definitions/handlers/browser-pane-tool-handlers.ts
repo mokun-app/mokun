@@ -46,7 +46,7 @@ import {
   type BrowserPaneToolDeps
 } from "./browser-pane-handler-shared.js";
 import { gateOnUser, pageWaitsMessage } from "../../browser-pane/browser-pane-agent-guard.js";
-import { toolCallAborted } from "../../tool-call-context.js";
+import { toolCallAborted } from "../../../utils/tool-call-context.js";
 import { captureWorkflowStep, runWorkflowAction } from "./browser-pane-workflow-handlers.js";
 
 const DEVELOPER_MODE_OFF =

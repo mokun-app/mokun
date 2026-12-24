@@ -10,7 +10,7 @@
 
 import { asScalarString } from "../../utils/unknown-record.js";
 import { randomBytes } from "node:crypto";
-import { scaleToolBudget } from "../tool-call-context.js";
+import { scaleToolBudget } from "../../utils/tool-call-context.js";
 import { truncate } from "../../utils/text-utils.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 

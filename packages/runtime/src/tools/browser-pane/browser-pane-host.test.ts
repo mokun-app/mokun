@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Page } from "playwright";
 import { DEFAULT_MAX_CONTEXT_TOKENS } from "@mokun/core";
-import { runWithToolContextBudget } from "../tool-call-context.js";
+import { runWithToolContextBudget } from "../../utils/tool-call-context.js";
 import { capText, conciseError, keyChord, pageSnapshot, pageText } from "./browser-pane-actions.js";
 import {
   BROWSER_PANE_WATCH_GRACE_MS,

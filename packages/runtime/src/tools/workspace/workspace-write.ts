@@ -37,7 +37,7 @@ import {
   encodeOverwrite,
   readTextFile,
   readAppendTarget
-} from "../workspace-write/text-file-codec.js";
+} from "../../utils/text-file-codec.js";
 
 export { ReadStateTracker, validateSandbox };
 export {

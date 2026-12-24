@@ -9,8 +9,8 @@
 import { createRequire } from "node:module";
 import type { analyse as Analyse } from "chardet";
 
-import { loadOnce } from "../../utils/load-once.js";
-import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { loadOnce } from "./load-once.js";
+import { noteSuppressedError } from "./unknown-error.js";
 
 const requireOwn = createRequire(import.meta.url);
 const chardet = loadOnce(() => requireOwn("chardet") as { analyse: typeof Analyse });

@@ -23,7 +23,7 @@ import { execFileInProcessGroup } from "../../platform/process-group.js";
 import { findOnPath } from "../../utils/os-secret-store.js";
 import { toolExecEnv } from "../../utils/bundled-tools.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
-import { runWithToolCallSignal } from "../tool-call-context.js";
+import { runWithToolCallSignal } from "../../utils/tool-call-context.js";
 import { LONG_RENDER_DEADLINE_MS } from "../browser-verify/render-page.js";
 import { reportToolProgress } from "../tool-progress.js";
 import { phrase } from "../../agent/presentation/display-catalog/render-phrase.js";

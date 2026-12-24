@@ -3,7 +3,7 @@
  * cap; every hop still goes through the existing fetch + SSRF path.
  */
 
-import { currentHopAdmission } from "../tool-call-context.js";
+import { currentHopAdmission } from "../../utils/tool-call-context.js";
 import { validateFetchUrl } from "./web-search-ssrf.js";
 import type { WebFetchPageResult } from "./web-fetch-result.js";
 import { progressHostLabel, reportToolProgress } from "../tool-progress.js";

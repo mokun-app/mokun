@@ -41,7 +41,7 @@ import {
   type CollectTargets,
   runWithToolCallSignal,
   type HandlerRefusalProbe
-} from "../../tools/tool-call-context.js";
+} from "../../utils/tool-call-context.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 
 export interface ExecutedToolResult {

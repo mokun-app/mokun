@@ -3,7 +3,7 @@ import { readFile, stat } from "node:fs/promises";
 import { commitPreparedTransaction } from "./batch.js";
 import { recordWritten } from "./edit-preflight.js";
 import { assessWriteStructure } from "./structural-validation.js";
-import { decodeEditable, encodeEditable } from "./text-file-codec.js";
+import { decodeEditable, encodeEditable } from "../../utils/text-file-codec.js";
 import { prepareWriteContent, storedDiffersField } from "./write-content.js";
 import { FileLock, type ReadStateTracker, validateSandbox } from "./guards.js";
 import { canonicalizeFsPath } from "./path-identity.js";

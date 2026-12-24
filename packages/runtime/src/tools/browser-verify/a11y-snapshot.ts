@@ -5,7 +5,7 @@
 
 import { latinEquivalentCutIndex } from "../../utils/text-segmentation.js";
 import { truncate } from "../../utils/text-utils.js";
-import { scaleToolBudget } from "../tool-call-context.js";
+import { scaleToolBudget } from "../../utils/tool-call-context.js";
 
 /**
  * Snapshot size at the default window, scaled to the live one. Chars are Latin-character

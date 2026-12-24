@@ -36,7 +36,7 @@ import {
   runWithNestedToolCalls,
   runWithToolCallSignal,
   type HandlerRefusalProbe
-} from "../../tools/tool-call-context.js";
+} from "../../utils/tool-call-context.js";
 import { FULL_FILE_REWRITE_TOOLS, toolCallWritesFiles } from "../../tools/tool-effects.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import { exploreCallReadOnly } from "./tool-utils.js";

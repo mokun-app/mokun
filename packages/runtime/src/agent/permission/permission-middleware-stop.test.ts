@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
-import { runWithToolCallSignal } from "../../tools/tool-call-context.js";
+import { runWithToolCallSignal } from "../../utils/tool-call-context.js";
 import { createPermissionMiddleware } from "./permission-middleware.js";
 
 const toolCall = {

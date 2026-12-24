@@ -10,7 +10,7 @@ import {
   readPlainWorkspaceFile
 } from "../../utils/harness-fs.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { scaleToolBudget } from "../tool-call-context.js";
+import { scaleToolBudget } from "../../utils/tool-call-context.js";
 import { writeFileAtomicAsync } from "../../utils/atomic-write.js";
 import { graphemeCutIndex, segmentWords } from "../../utils/text-segmentation.js";
 import { canonicalSourceKey } from "./web-search-url-normalize.js";

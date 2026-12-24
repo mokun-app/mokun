@@ -8,7 +8,7 @@ import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 
 import { sourceLanguageForExtension } from "../symbols/source-languages.js";
-import { readDecodedText } from "../tools/workspace-write/text-file-codec.js";
+import { readDecodedText } from "../utils/text-file-codec.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 /**

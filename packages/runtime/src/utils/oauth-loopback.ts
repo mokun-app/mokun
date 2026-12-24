@@ -11,7 +11,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
-import { oauthCallbackPage } from "../mcp/oauth-callback-page.js";
+import { oauthCallbackPage } from "./oauth-callback-page.js";
 
 export function randomUrlToken(byteLength = 32): string {
   return randomBytes(byteLength).toString("base64url");

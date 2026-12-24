@@ -8,7 +8,7 @@
 
 import type { Locator, Page } from "playwright";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { scaleToolBudget } from "../tool-call-context.js";
+import { scaleToolBudget } from "../../utils/tool-call-context.js";
 import { withPaneDeadline } from "./browser-pane-deadline.js";
 import { settleBeforeRead } from "./browser-pane-settle.js";
 import { resolveBrowserPaneTarget, validateBrowserPaneTarget } from "./browser-pane-targets.js";

@@ -11,7 +11,7 @@ import { paneDeadlineMs } from "./browser-pane-deadline.js";
 import type { BrowserPaneDrive } from "./browser-pane-drive.js";
 import { describeBrowserPanePrompt, type BrowserPanePrompt } from "./browser-pane-prompts.js";
 import type { BrowserPanePageSession } from "./browser-pane-page-session.js";
-import { currentToolCallSignal } from "../tool-call-context.js";
+import { currentToolCallSignal } from "../../utils/tool-call-context.js";
 import { currentIntentStep } from "./browser-pane-intent.js";
 
 export const CRASHED_TAB_MESSAGE =

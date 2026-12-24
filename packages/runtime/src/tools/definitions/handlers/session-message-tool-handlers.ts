@@ -4,7 +4,7 @@ import {
   sendSessionMessage,
   type SessionMessagingHost
 } from "../../../agent/session/session-messages.js";
-import { scaleToolBudget } from "../../tool-call-context.js";
+import { scaleToolBudget } from "../../../utils/tool-call-context.js";
 
 const SESSION_MESSAGE_TOOL_NAMES = new Set([
   "list_sessions",

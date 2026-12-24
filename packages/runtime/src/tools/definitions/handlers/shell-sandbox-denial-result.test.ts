@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { formatForegroundExecResult } from "./shell-tool-handlers.js";
-import { runWithHandlerRefusalProbe, type HandlerRefusalProbe } from "../../tool-call-context.js";
+import {
+  runWithHandlerRefusalProbe,
+  type HandlerRefusalProbe
+} from "../../../utils/tool-call-context.js";
 import type { ShellTask } from "./shell/shell-task-types.js";
 
 function deniedTask(output: string): ShellTask {

@@ -202,7 +202,7 @@ Three words come up in every entry:
 ## Nested call
 
 - **Meaning:** a tool call a running tool makes on its own behalf — today each `mcp.call` of a `run_mcp_script` program. It runs through the batch's middleware chain (permission plane, PreToolUse hooks, plan mode, dry run) as a one-call batch of its own under its real tool name (`mcp_<server>_<tool>`), and its result is noted on the provenance ledger, so a later call that reuses it is judged like one the model wrote after reading it. Outside a loop there is no chain to judge it, and the outer tool answers `unavailable`.
-- **Owners:** `tools/tool-call-context.ts` (`NestedToolCalls`, `runWithNestedToolCalls`), `agent/nested-tool-calls.ts` (`bindNestedToolCalls`), bound per batch in `agent/orchestrator/phases/execute-tools-guard-and-run.ts` and `agent/sub-agent/sub-agent-tool-call-runner.ts`.
+- **Owners:** `utils/tool-call-context.ts` (`NestedToolCalls`, `runWithNestedToolCalls`), `agent/nested-tool-calls.ts` (`bindNestedToolCalls`), bound per batch in `agent/orchestrator/phases/execute-tools-guard-and-run.ts` and `agent/sub-agent/sub-agent-tool-call-runner.ts`.
 - **Not to be confused with:** an admitted capability call (`agent/orchestrator/capability-call-admission.ts`), where the model's own `call_mcp_tool` call is rewritten into its inner tool before the guard spine; a nested call never appears in model history, only the outer tool's result does.
 
 ## Occupancy

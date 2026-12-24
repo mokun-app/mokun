@@ -4,11 +4,7 @@ import path from "node:path";
 
 import { applyAnchoredEditsToFile } from "./anchored-edit.js";
 import { AnchorStateManager } from "./anchor-state-manager.js";
-import {
-  decodeTextFile,
-  detectLineEnding,
-  encodeTextFile
-} from "./workspace-write/text-file-codec.js";
+import { decodeTextFile, detectLineEnding, encodeTextFile } from "../utils/text-file-codec.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 async function fixture(name: string, bytes: Buffer | string): Promise<string> {

@@ -7,7 +7,7 @@
 import { progressHostLabel, reportToolProgress } from "../../tool-progress.js";
 import { phrase } from "../../../agent/presentation/display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../../contracts/presentation-types.js";
-import { scaleToolBudget, toolCallAborted } from "../../tool-call-context.js";
+import { scaleToolBudget, toolCallAborted } from "../../../utils/tool-call-context.js";
 import type { ResearchPlanner } from "../../web/web-digest.js";
 import type { ResearchConfidence } from "../../web/web-research-confidence.js";
 import { canonicalSourceKey } from "../../web/web-search-url-normalize.js";

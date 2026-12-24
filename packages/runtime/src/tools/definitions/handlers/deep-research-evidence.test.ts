@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_MAX_CONTEXT_TOKENS } from "@mokun/core";
-import { runWithToolContextBudget } from "../../tool-call-context.js";
+import { runWithToolContextBudget } from "../../../utils/tool-call-context.js";
 
 import {
   EVIDENCE_REPLY_SCHEMA,

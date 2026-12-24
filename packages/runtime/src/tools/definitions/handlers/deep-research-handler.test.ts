@@ -13,7 +13,10 @@ import { handleWebTool } from "./web-tool-handlers.js";
 import { webFetchPageFromContent } from "../../web/web-fetch-result.js";
 import { makeTempDir } from "@mokun/core/test-support";
 import { runWithToolProgress, type ToolProgressUpdate } from "../../tool-progress.js";
-import { runWithToolCallSignal, runWithToolContextBudget } from "../../tool-call-context.js";
+import {
+  runWithToolCallSignal,
+  runWithToolContextBudget
+} from "../../../utils/tool-call-context.js";
 import { formatToon } from "../../../agent/formatters/toon-formatters.js";
 import { resolveToolResultHistoryCharLimit } from "../../../agent/orchestrator/tool-result-budget.js";
 import { resetPrefetchCacheForTests } from "./web-prefetch-cache.js";

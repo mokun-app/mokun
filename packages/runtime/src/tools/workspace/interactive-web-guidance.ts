@@ -8,7 +8,7 @@
  */
 
 import path from "node:path";
-import { noteSuppressedError } from "../utils/unknown-error.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 const INTERACTIVE_CONTENT_RE =
   /requestAnimationFrame|getContext\s*\(\s*['"](?:2d|webgl)|OffscreenCanvas|WebGLRenderingContext/i;

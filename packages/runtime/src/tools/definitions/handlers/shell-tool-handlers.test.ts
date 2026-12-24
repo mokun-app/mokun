@@ -14,7 +14,7 @@ import {
   runWithHandlerRefusalProbe,
   runWithToolCallSignal,
   type HandlerRefusalProbe
-} from "../../tool-call-context.js";
+} from "../../../utils/tool-call-context.js";
 import { runWithToolProgress } from "../../tool-progress.js";
 import { makeTempDir } from "@mokun/core/test-support";
 import { classifyToolResultOutcome } from "../../tool-result/tool-result-outcome.js";

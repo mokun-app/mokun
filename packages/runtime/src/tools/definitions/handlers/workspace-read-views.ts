@@ -26,7 +26,7 @@ import { capReadResult, readCharLimit, readFanoutBudget } from "../../workspace-
 
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";
 import { isToolResultFailure } from "../../tool-result/tool-result-outcome.js";
-import { reportOpenedFiles } from "../../tool-call-context.js";
+import { reportOpenedFiles } from "../../../utils/tool-call-context.js";
 import type { WorkspaceReadToolDeps } from "./workspace-read-tool-handlers.js";
 import { readDepsForPath, readFailed, readWorkspacePathContent } from "./workspace-read-content.js";
 

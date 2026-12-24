@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { formatA11ySnapshot } from "./a11y-snapshot.js";
-import { runWithToolContextBudget } from "../tool-call-context.js";
+import { runWithToolContextBudget } from "../../utils/tool-call-context.js";
 
 const FAMILY = "👨‍👩‍👧";
 

@@ -13,7 +13,7 @@ import { MAX_DOWNLOAD_BYTES } from "./web-tool-handlers-types.js";
 import { failOpenBounds, isTimeoutError } from "../../../utils/deadline.js";
 import { opClass, startLearnedDeadline } from "../../../utils/learned-deadline.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";
-import { currentHopAdmission, toolCallTimeoutSignal } from "../../tool-call-context.js";
+import { currentHopAdmission, toolCallTimeoutSignal } from "../../../utils/tool-call-context.js";
 
 import { truncate } from "../../../utils/text-utils.js";
 /**

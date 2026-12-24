@@ -36,7 +36,7 @@ import {
   type MotionCheckInput
 } from "../../tools/artifact/artifact-motion-check.js";
 import type { MotionFinding } from "../../tools/artifact/artifact-motion-source.js";
-import { currentObservedToolResults } from "../../tools/tool-call-context.js";
+import { currentObservedToolResults } from "../../utils/tool-call-context.js";
 import {
   inventedPageFigures,
   formatInventedFigures

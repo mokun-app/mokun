@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { serverReadOnlyPaths } from "./server-paths.js";
 import { JsonRpcStdioTransport, LSP_REQUEST_PRIOR_MS } from "./jsonrpc-stdio.js";
-import { readDecodedText } from "../tools/workspace-write/text-file-codec.js";
+import { readDecodedText } from "../utils/text-file-codec.js";
 import { DiagnosticsLedger } from "./diagnostics-ledger.js";
 import {
   MAX_SYNCED_DOCUMENTS,

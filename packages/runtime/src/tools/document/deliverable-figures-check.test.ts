@@ -6,7 +6,10 @@ import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { parseDocxSpec } from "../document-block-parse.js";
 import { buildDocx } from "../document-writer.js";
-import { observedToolResultsFrom, runWithObservedToolResults } from "../tool-call-context.js";
+import {
+  observedToolResultsFrom,
+  runWithObservedToolResults
+} from "../../utils/tool-call-context.js";
 import {
   documentFigureUnits,
   formatInventedFigures,

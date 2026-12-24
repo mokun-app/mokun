@@ -26,7 +26,7 @@ import {
   currentToolContextBudget,
   scaleToolBudget,
   toolCallAborted
-} from "../../tool-call-context.js";
+} from "../../../utils/tool-call-context.js";
 import { resolveToolResultHistoryCharLimit } from "../../../agent/orchestrator/tool-result-budget.js";
 import { RESEARCH_NOTES_REL, writeResearchRunReport } from "../../web/web-research-ledger.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";

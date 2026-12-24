@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 
-import { currentObservedToolResults } from "../tools/tool-call-context.js";
+import { currentObservedToolResults } from "../utils/tool-call-context.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
 

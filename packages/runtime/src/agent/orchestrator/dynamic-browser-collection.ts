@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import type { CollectTargets } from "../../tools/tool-call-context.js";
+import type { CollectTargets } from "../../utils/tool-call-context.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import type { AgentEventEmitter } from "../events.js";
 import type { ToolMiddleware } from "../tool-middleware.js";

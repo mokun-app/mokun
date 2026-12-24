@@ -11,7 +11,7 @@ import { generateCoworkCorpus, type CoworkCorpus } from "./fixtures/cowork-corpu
 import { buildMinimalPdf } from "./fixtures/minimal-pdf.js";
 import { readPdfUnits } from "./formats/pdf.js";
 import { rasterizePdfInBrowser } from "../browser-verify/render-export.js";
-import { runWithToolCallSignal } from "../tool-call-context.js";
+import { runWithToolCallSignal } from "../../utils/tool-call-context.js";
 import { findLibreOffice, renderOfficeToPdf, setQuickLookForTest } from "./office-render.js";
 import { renderDocumentVisionPages } from "./page-render.js";
 

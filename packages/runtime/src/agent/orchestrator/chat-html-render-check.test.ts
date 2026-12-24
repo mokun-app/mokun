@@ -8,7 +8,7 @@ import type { RenderedPageInspection } from "../../tools/browser-verify/render-e
 import {
   observedToolResultsFrom,
   runWithObservedToolResults
-} from "../../tools/tool-call-context.js";
+} from "../../utils/tool-call-context.js";
 import {
   designRenderFindings,
   formatRenderCheckFindings,

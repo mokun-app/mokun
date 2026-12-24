@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { createHash } from "node:crypto";
-import { runWithObservedToolResults } from "../tools/tool-call-context.js";
+import { runWithObservedToolResults } from "../utils/tool-call-context.js";
 import { runStarterCopyCheck } from "./design-starter-copy-check.js";
 
 const roots: string[] = [];

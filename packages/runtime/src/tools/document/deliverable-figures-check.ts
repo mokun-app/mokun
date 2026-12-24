@@ -19,7 +19,10 @@ import { decodeEntities } from "../html-to-markdown.js";
 import { RAW_TEXT_TAGS, parseHtmlTree, type HtmlElement } from "../../design/design-html-tree.js";
 import { SKILL_LOADER_TOOL_NAMES } from "../definitions/handlers/skill-loader-tool-handlers.js";
 import { toolCallWritesFiles } from "../tool-effects.js";
-import { currentObservedToolResults, currentObservedUserInput } from "../tool-call-context.js";
+import {
+  currentObservedToolResults,
+  currentObservedUserInput
+} from "../../utils/tool-call-context.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { extractDocumentArtifact } from "./extract-artifact.js";
 

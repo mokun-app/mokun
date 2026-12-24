@@ -25,7 +25,7 @@ import {
   hasAttachmentAnalysisPass,
   normalizeAttachmentEvidencePath
 } from "../../attachment-evidence-policy.js";
-import { currentToolContextBudget } from "../../../tools/tool-call-context.js";
+import { currentToolContextBudget } from "../../../utils/tool-call-context.js";
 import type { GuardExecutionState } from "./tool-call-pre-guards-types.js";
 import { readTargetPaths } from "./tool-call-parsing.js";
 import type { LoopTurnContext } from "../loop-turn/loop-turn-context.js";

@@ -7,7 +7,7 @@
 
 import type { MemoryRecord } from "./types.js";
 import { normalizeWorkspaceHashes } from "./workspace-scope.js";
-import { scaleToolBudget } from "../tools/tool-call-context.js";
+import { scaleToolBudget } from "../utils/tool-call-context.js";
 import { countTokens } from "../utils/tokenizer.js";
 import { formatMemoryInjection, formatMemoryOriginTag } from "./memory-record-format.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";

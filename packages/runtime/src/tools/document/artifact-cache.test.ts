@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
-import { runWithToolCallSignal } from "../tool-call-context.js";
+import { runWithToolCallSignal } from "../../utils/tool-call-context.js";
 import {
   cachedDocumentArtifact,
   clearDocumentArtifactCache,

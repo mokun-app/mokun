@@ -19,7 +19,7 @@ import type { SymbolLocation } from "../symbols/types.js";
 import type { LspClient } from "./client.js";
 import { getLspClientForFile } from "./server-session.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { readDecodedText } from "../tools/workspace-write/text-file-codec.js";
+import { readDecodedText } from "../utils/text-file-codec.js";
 
 /**
  * Occurrences scanned when a preferred file narrows the seed. The index is

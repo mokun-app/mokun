@@ -9,7 +9,7 @@
 
 import { runSteps, StepPacer, type CooperativeSteps } from "../../utils/cooperative-slice.js";
 import { numericCore } from "../../utils/text-utils.js";
-import { normalizeDelimitedText } from "./run-analysis-delimited-text.js";
+import { normalizeDelimitedText } from "../../utils/run-analysis-delimited-text.js";
 
 const DELIMITER_CANDIDATES = [",", ";", "\t", "|"] as const;
 

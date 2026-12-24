@@ -1,6 +1,6 @@
 /**
  * The nested-call channel a batch's tools run their own calls through
- * (`NestedToolCalls`, `tools/tool-call-context.ts`). A call goes through the
+ * (`NestedToolCalls`, `utils/tool-call-context.ts`). A call goes through the
  * same middleware chain as a model-made call — permission plane, PreToolUse
  * hooks, plan mode, dry run — as a one-call batch of its own, so a group
  * question of the outer batch never answers for it. What it returned is noted
@@ -9,7 +9,7 @@
  */
 
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
-import type { NestedToolCalls } from "../tools/tool-call-context.js";
+import type { NestedToolCalls } from "../utils/tool-call-context.js";
 import { runWithToolBatch } from "./permission/permission-batch-ask.js";
 import type { UntrustedContentLedger } from "./provenance/untrusted-content-ledger.js";
 import { composeMiddlewares, type ToolMiddleware } from "./tool-middleware.js";

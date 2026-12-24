@@ -1,5 +1,5 @@
 import { replaceLiteral } from "../../utils/literal-string.js";
-import { detectLineEnding, withLineEnding } from "./text-file-codec.js";
+import { detectLineEnding, withLineEnding } from "../../utils/text-file-codec.js";
 import {
   stripEditChromeDetailed,
   stripPairedEditChrome,

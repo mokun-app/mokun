@@ -7,7 +7,7 @@ import { RecallMemoriesTool } from "./recall-memories-tool.js";
 import { formatInjectedMemoryLine } from "./memory-record-format.js";
 import { sameFactText } from "./memory-compactor.js";
 import { handleMemoryTool } from "../tools/definitions/handlers/memory-tool-handlers.js";
-import { runWithOutsideContentCheck } from "../tools/tool-call-context.js";
+import { runWithOutsideContentCheck } from "../utils/tool-call-context.js";
 import {
   outsideContentCheckOf,
   persistedTextReusesUntrusted

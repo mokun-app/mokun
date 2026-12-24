@@ -5,7 +5,7 @@
  * matches, a screenshot with its vision attachment) rides in `output`.
  */
 
-import { scaleToolBudget } from "../../tool-call-context.js";
+import { scaleToolBudget } from "../../../utils/tool-call-context.js";
 import { truncate } from "../../../utils/text-utils.js";
 import type { BrowserPaneCall } from "../../browser-pane/browser-pane-call.js";
 import type { BrowserPaneHost } from "../../browser-pane/browser-pane-host.js";

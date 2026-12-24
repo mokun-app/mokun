@@ -23,7 +23,7 @@ import {
   currentNestedToolCalls,
   currentToolCallSignal,
   type NestedToolCalls
-} from "../tools/tool-call-context.js";
+} from "../utils/tool-call-context.js";
 import { reportToolProgress } from "../tools/tool-progress.js";
 import { asRecord } from "../utils/unknown-record.js";
 import { buildMcpCapabilityState, type McpCapabilityStateHost } from "./mcp-capability-tools.js";

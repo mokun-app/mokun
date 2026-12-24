@@ -7,7 +7,7 @@ import {
 } from "./browser-pane-agent-guard.js";
 import { BrowserPaneDrive } from "./browser-pane-drive.js";
 import { withIntentStep } from "./browser-pane-intent.js";
-import { runWithToolCallSignal } from "../tool-call-context.js";
+import { runWithToolCallSignal } from "../../utils/tool-call-context.js";
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());

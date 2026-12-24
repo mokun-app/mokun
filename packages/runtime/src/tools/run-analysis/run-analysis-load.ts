@@ -20,7 +20,7 @@ import {
   requiresDocumentExtraction
 } from "../document-extractor.js";
 import { parseDelimitedAuto } from "./run-analysis-delimited.js";
-import { decodeDelimitedBytes } from "./run-analysis-delimited-text.js";
+import { decodeDelimitedBytes } from "../../utils/run-analysis-delimited-text.js";
 import {
   assignTableNames,
   defaultInputName,

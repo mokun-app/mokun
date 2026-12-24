@@ -10,7 +10,10 @@ import { runBrowserVerifyCore } from "../browser-verify/run-core.js";
 import { runWithToolProgress } from "../tool-progress.js";
 import { resetBrowserVerifyLoopTrackers } from "../browser-verify/verify-loop-trackers.js";
 import { reportServedFiles, workspaceBrowserVerifyFromArgs } from "./workspace-browser-verify.js";
-import { runWithHandlerRefusalProbe, type HandlerRefusalProbe } from "../tool-call-context.js";
+import {
+  runWithHandlerRefusalProbe,
+  type HandlerRefusalProbe
+} from "../../utils/tool-call-context.js";
 import { startStaticServer, tryWorkspaceHtmlPathFromFileUrl } from "./workspace-static-serve.js";
 
 describe("tryWorkspaceHtmlPathFromFileUrl", () => {

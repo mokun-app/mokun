@@ -17,7 +17,7 @@ import type { BrowserPaneDrive } from "./browser-pane-drive.js";
 import type { BrowserPaneIntentTracker } from "./browser-pane-intent.js";
 import { captureRegionPng, captureViewportPng } from "./browser-pane-emulation.js";
 import type { BrowserPanePageSession } from "./browser-pane-page-session.js";
-import { currentToolCallSignal } from "../tool-call-context.js";
+import { currentToolCallSignal } from "../../utils/tool-call-context.js";
 import type { BrowserPaneDownload } from "./browser-pane-downloads.js";
 import type { PickedElement } from "./browser-pane-pick-reference.js";
 import { pngDimensions } from "./browser-pane-screencast.js";

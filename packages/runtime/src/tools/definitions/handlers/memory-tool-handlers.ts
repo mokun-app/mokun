@@ -2,7 +2,7 @@ import { ExtractMemoryTool } from "../../../memory/extract-memory-tool.js";
 import { RecallMemoriesTool } from "../../../memory/recall-memories-tool.js";
 import type { MemoryService } from "../../../memory/memory-service.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
-import { textRepeatsOutsideContent } from "../../tool-call-context.js";
+import { textRepeatsOutsideContent } from "../../../utils/tool-call-context.js";
 
 const MEMORY_TOOL_NAMES = new Set(["extract_memory", "recall_memories"]);
 

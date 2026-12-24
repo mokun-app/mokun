@@ -19,7 +19,7 @@ import {
   type ResearchPlannerDiagnostics
 } from "../../web/web-digest.js";
 import type { ResearchCorroboration } from "../../web/web-research-confidence.js";
-import { scaleToolBudget } from "../../tool-call-context.js";
+import { scaleToolBudget } from "../../../utils/tool-call-context.js";
 import { unseenWordsIn } from "./deep-research-term-support.js";
 
 import { truncate } from "../../../utils/text-utils.js";

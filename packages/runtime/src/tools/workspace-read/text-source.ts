@@ -1,7 +1,7 @@
 import { open, readFile, stat } from "node:fs/promises";
 import * as path from "node:path";
 
-import { decodeDelimitedBytes } from "../run-analysis/run-analysis-delimited-text.js";
+import { decodeDelimitedBytes } from "../../utils/run-analysis-delimited-text.js";
 import { isBinaryFile } from "./utils.js";
 
 /**

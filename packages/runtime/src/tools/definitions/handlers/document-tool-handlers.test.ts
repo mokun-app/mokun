@@ -6,7 +6,10 @@ import { describe, expect, it } from "vitest";
 import { handleDocumentTool } from "./document-tool-handlers.js";
 import { makeTempDir } from "@mokun/core/test-support";
 import { officeSidecarPath } from "../../office-sidecar.js";
-import { observedToolResultsFrom, runWithObservedToolResults } from "../../tool-call-context.js";
+import {
+  observedToolResultsFrom,
+  runWithObservedToolResults
+} from "../../../utils/tool-call-context.js";
 
 async function tmpRoot(): Promise<string> {
   return await makeTempDir("mokun-doc-tool-");

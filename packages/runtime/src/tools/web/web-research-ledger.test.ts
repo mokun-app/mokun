@@ -12,7 +12,7 @@ import {
 } from "./web-research-ledger.js";
 import { makeTempDir } from "@mokun/core/test-support";
 import { DEFAULT_MAX_CONTEXT_TOKENS } from "@mokun/core";
-import { runWithToolContextBudget } from "../tool-call-context.js";
+import { runWithToolContextBudget } from "../../utils/tool-call-context.js";
 
 describe("appendWebResearchNotes", () => {
   it("creates and appends structured research notes", async () => {

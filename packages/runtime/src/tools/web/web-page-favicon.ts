@@ -11,7 +11,7 @@
 
 import { pickFavicon, faviconCandidates } from "../browser-pane/browser-pane-favicons.js";
 import { faviconOriginKey } from "../browser-pane/browser-pane-favicon-image.js";
-import { currentHopAdmission, toolCallTimeoutSignal } from "../tool-call-context.js";
+import { currentHopAdmission, toolCallTimeoutSignal } from "../../utils/tool-call-context.js";
 import { safeFetch } from "./web-search-ssrf.js";
 import { readCapped } from "../../utils/guarded-fetch.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";

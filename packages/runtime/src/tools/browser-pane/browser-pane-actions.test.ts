@@ -7,7 +7,7 @@ import {
   withPaneDeadline
 } from "./browser-pane-actions.js";
 import { opClass, recordDuration } from "../../utils/learned-deadline.js";
-import { runWithToolCallSignal } from "../tool-call-context.js";
+import { runWithToolCallSignal } from "../../utils/tool-call-context.js";
 import { waitDurationMs } from "./browser-pane-wait.js";
 
 function makePage(

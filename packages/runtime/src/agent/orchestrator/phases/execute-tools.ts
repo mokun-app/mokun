@@ -69,7 +69,7 @@ import {
   runWithObservedToolResults,
   runWithOutsideContentCheck,
   runWithToolContextBudget
-} from "../../../tools/tool-call-context.js";
+} from "../../../utils/tool-call-context.js";
 
 /** Drops the streamed assistant turn from the client view and rewinds the output counters it added. */
 function discardAssistantTurn(

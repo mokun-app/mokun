@@ -11,7 +11,10 @@ import { buildMinimalPdf } from "../../document/fixtures/minimal-pdf.js";
 import { jpegWithExif } from "../../document/fixtures/minimal-jpeg.js";
 import { parseToolVisionMarker } from "../../tool-result-vision.js";
 import { isToolError } from "../../../agent/orchestrator/tool-executor.js";
-import { runWithHandlerRefusalProbe, type HandlerRefusalProbe } from "../../tool-call-context.js";
+import {
+  runWithHandlerRefusalProbe,
+  type HandlerRefusalProbe
+} from "../../../utils/tool-call-context.js";
 import {
   HASHLINE_FOOTER_DISCLOSURE,
   HASHLINE_READ_DISCLOSURE

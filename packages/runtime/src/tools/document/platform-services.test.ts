@@ -31,7 +31,7 @@ import {
   transcribeMedia
 } from "./platform-services.js";
 import { lastWhisperProgress } from "./transcribe-whisper.js";
-import { runWithToolCallSignal } from "../tool-call-context.js";
+import { runWithToolCallSignal } from "../../utils/tool-call-context.js";
 import { opClass, resolveDeadline } from "../../utils/learned-deadline.js";
 import { runWithToolProgress, type ToolProgressUpdate } from "../tool-progress.js";
 

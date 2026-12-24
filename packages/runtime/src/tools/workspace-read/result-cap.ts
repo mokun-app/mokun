@@ -1,4 +1,4 @@
-import { toolResultScale } from "../tool-call-context.js";
+import { toolResultScale } from "../../utils/tool-call-context.js";
 
 import { truncate } from "../../utils/text-utils.js";
 /**

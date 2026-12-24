@@ -12,7 +12,7 @@
 
 import { DEFAULT_MAX_CONTEXT_TOKENS } from "@mokun/core";
 import { countTokens, truncateToTokenLimit } from "../../utils/tokenizer.js";
-import { scaleToolBudget } from "../tool-call-context.js";
+import { scaleToolBudget } from "../../utils/tool-call-context.js";
 import { tableToMarkdown } from "./table-render.js";
 import type { DocumentArtifact, DocumentDisclosure, DocumentUnit } from "./types.js";
 

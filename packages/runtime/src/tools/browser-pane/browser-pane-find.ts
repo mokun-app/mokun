@@ -32,7 +32,7 @@
 import type { Frame, Page } from "playwright";
 import { foldForMatch } from "../../utils/text-segmentation.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
-import { scaleToolBudget } from "../tool-call-context.js";
+import { scaleToolBudget } from "../../utils/tool-call-context.js";
 import { withPaneDeadline } from "./browser-pane-deadline.js";
 import {
   fieldScore,

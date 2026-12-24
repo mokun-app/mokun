@@ -2,7 +2,7 @@
 
 import { existsSync } from "node:fs";
 
-import { runWithToolCallSignal } from "../tool-call-context.js";
+import { runWithToolCallSignal } from "../../utils/tool-call-context.js";
 import { resolvePlaywrightChromiumExecutable } from "../browser-verify/ensure-browsers.js";
 import { ppocrModelDir } from "./ocr/ppocr.js";
 import {

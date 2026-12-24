@@ -9,7 +9,7 @@ import {
 import { designSkillsServeChat } from "../agent/harness-strictness.js";
 import type { ServingClass } from "../agent/task-harness/task-harness-types.js";
 import type { OpenedSkill } from "../skills/types.js";
-import { scaleToolBudget } from "../tools/tool-call-context.js";
+import { scaleToolBudget } from "../utils/tool-call-context.js";
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../utils/text-segmentation.js";
 import { hasChatProjectDesignSystem, PAGE_MEDIUM_ATTRIBUTE } from "./design-project-fact.js";
 import { PROTOTYPE_TEMPLATE_NOTE, readDesignPackCatalog } from "./design-pack.js";

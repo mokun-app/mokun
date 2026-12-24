@@ -32,7 +32,7 @@ import {
   refuseAsHarness,
   reportProgramResult,
   toolCallAborted
-} from "../../tool-call-context.js";
+} from "../../../utils/tool-call-context.js";
 import { runFrontdoorDelegate } from "../../frontdoor-delegation.js";
 import { shellPromptHint, toShellTaskView } from "./shell/shell-task-view.js";
 import { shellLiveOutputReporter } from "./shell/shell-live-output.js";

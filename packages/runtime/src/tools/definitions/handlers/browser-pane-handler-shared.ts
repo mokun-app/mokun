@@ -6,7 +6,7 @@
 import type { ImageAttachment } from "../../../image/types.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import { isRecord } from "../../../utils/unknown-record.js";
-import { currentToolCallSignal } from "../../tool-call-context.js";
+import { currentToolCallSignal } from "../../../utils/tool-call-context.js";
 import type {
   BrowserPaneActionResult,
   BrowserPaneHost

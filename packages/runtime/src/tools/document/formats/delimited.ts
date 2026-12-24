@@ -12,7 +12,7 @@ import {
   decodeDelimitedBytes,
   stripBom,
   takeExcelSepDirective
-} from "../../run-analysis/run-analysis-delimited-text.js";
+} from "../../../utils/run-analysis-delimited-text.js";
 import {
   sniffDelimitedDelimiter,
   splitDelimitedLinesSteps
