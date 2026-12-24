@@ -4,7 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { pageNumbers, type Raw, type PdfOpRun } from "./pdf-lib-common.js";
-import { copyKeptPages, removePages } from "./pdf-lib-remove.js";
+import { pageExtractor, removePages } from "./pdf-lib-remove.js";
 
 /** Append the pages of other PDFs. */
 export async function opMerge({ lib, doc, op, fail, changes }: PdfOpRun): Promise<void> {
@@ -107,6 +107,7 @@ export async function opExtract({
   outputs
 }: PdfOpRun): Promise<void> {
   const parts = name === "split" ? (Array.isArray(op.parts) ? (op.parts as Raw[]) : []) : [op];
+  const extractPages = pageExtractor(lib, doc);
   for (const part of parts) {
     const target = typeof part.out === "string" ? part.out : "";
     const pages = pageNumbers(part.pages, count);
@@ -118,11 +119,7 @@ export async function opExtract({
       fail(`no valid pages for ${path.basename(target)}`);
       continue;
     }
-    const extract = await copyKeptPages(
-      lib,
-      doc,
-      pages.map((p) => p - 1)
-    );
+    const extract = await extractPages(pages.map((p) => p - 1));
     await writeFile(target, await extract.save());
     outputs.push(target);
     changes.push(`wrote pages ${pages[0]}–${pages[pages.length - 1]} to ${path.basename(target)}`);

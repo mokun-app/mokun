@@ -9,7 +9,7 @@
 import type { PDFDict, PDFName, PDFObject, PDFRef } from "@cantoo/pdf-lib";
 
 import { escapeRegExp } from "../../utils/literal-string.js";
-import { decodeXmlEntities } from "../document/xml-lite.js";
+import { parseXml, type XmlElement } from "../document/xml-lite.js";
 import type { PdfDoc, PdfLib } from "./pdf-lib-common.js";
 
 /** Structure-tree entries that repeat what a page says. */
@@ -31,32 +31,84 @@ export function removePages(lib: PdfLib, doc: PdfDoc, indices: readonly number[]
   stripStructureText(lib, doc, removed);
 }
 
-/**
- * A new document with the pages at the 0-based `indices`, in that order. Copying
- * follows links and form fields, so the other pages are removed from a copy of
- * the source first: a kept page that names one must not carry it along.
- */
-export async function copyKeptPages(
-  lib: PdfLib,
-  doc: PdfDoc,
-  indices: readonly number[]
-): Promise<PdfDoc> {
-  const source = await lib.PDFDocument.load(await doc.save(), { updateMetadata: false });
-  const kept = [...new Set(indices)].sort((a, b) => a - b);
-  const dropped = source.getPageIndices().filter((index) => !kept.includes(index));
-  removePages(lib, source, dropped);
-  const out = await lib.PDFDocument.create();
-  const positions = indices.map((index) => kept.indexOf(index));
-  for (const page of await out.copyPages(source, positions)) out.addPage(page);
-  await dropUnreachableObjects(lib, out);
-  return out;
+/** Whether copying these pages would follow a reference to another page or into a form. */
+function reachesBeyond(lib: PdfLib, doc: PdfDoc, indices: readonly number[]): boolean {
+  const pages = indices.map((index) => doc.getPage(index).node);
+  const kept = new Set<PDFObject>(pages);
+  const parent = lib.PDFName.of("Parent");
+  const pending: Array<PDFObject | undefined> = pages.flatMap((page) => [
+    ...page.entries().flatMap(([key, value]) => (key === parent ? [] : [value])),
+    // Attributes the page inherits from the tree are copied with it.
+    ...lib.PDFPageLeaf.InheritableEntries.map((name) =>
+      page.getInheritableAttribute(lib.PDFName.of(name))
+    )
+  ]);
+  const seen = new Set<PDFObject>();
+  while (pending.length) {
+    let object = pending.pop();
+    if (object instanceof lib.PDFRef) object = doc.context.lookup(object);
+    if (!object || seen.has(object)) continue;
+    seen.add(object);
+    if (object instanceof lib.PDFPageLeaf) {
+      if (!kept.has(object)) return true;
+    } else if (object instanceof lib.PDFPageTree) return true;
+    else if (object instanceof lib.PDFDict) {
+      const widget = object.get(lib.PDFName.of("Subtype")) === lib.PDFName.of("Widget");
+      if (widget || object.get(lib.PDFName.of("FT"))) return true;
+      pending.push(...object.values());
+    } else if (object instanceof lib.PDFArray) pending.push(...object.asArray());
+    else if (object instanceof lib.PDFStream) pending.push(object.dict);
+    else if (object instanceof lib.PDFInvalidObject) pending.push(...rawReferences(lib, object));
+  }
+  return false;
 }
+
+/**
+ * Makes new documents from pages of `doc`, at the 0-based `indices` in that
+ * order. Copying follows links and form fields: where the kept pages name
+ * something beyond them, the other pages are first removed from a copy of the
+ * source, so none travels along. That copy costs a save and a load of the whole
+ * document, so it is made only then, from bytes saved once.
+ */
+export function pageExtractor(
+  lib: PdfLib,
+  doc: PdfDoc
+): (indices: readonly number[]) => Promise<PdfDoc> {
+  let saved: Promise<Uint8Array> | undefined;
+  return async (indices) => {
+    await doc.flush();
+    const out = await lib.PDFDocument.create();
+    if (!reachesBeyond(lib, doc, indices)) {
+      for (const page of await out.copyPages(doc, [...indices])) out.addPage(page);
+      return out;
+    }
+    const bytes = await (saved ??= doc.save());
+    const source = await lib.PDFDocument.load(bytes, { updateMetadata: false });
+    const kept = [...new Set(indices)].sort((a, b) => a - b);
+    removePages(
+      lib,
+      source,
+      source.getPageIndices().filter((index) => !kept.includes(index))
+    );
+    const positions = indices.map((index) => kept.indexOf(index));
+    for (const page of await out.copyPages(source, positions)) out.addPage(page);
+    await dropUnreachableObjects(lib, out);
+    return out;
+  };
+}
+
+/** A PDF date string; cutting digits out of one would leave another date. */
+const PDF_DATE = /^D:\d{4}/;
+/** The same for the timestamps XMP writes. */
+const XMP_TIMESTAMP = /^\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:?\d\d)?$/;
 
 /** The text of a string entry of `dict` with every occurrence of `find` cut out; false without one. */
 function scrubString(lib: PdfLib, dict: PDFDict, key: PDFName, find: RegExp): boolean {
   const value = dict.lookup(key);
   if (!(value instanceof lib.PDFString || value instanceof lib.PDFHexString)) return false;
   const text = value.decodeText();
+  const name = key.asString();
+  if (name === "/CreationDate" || name === "/ModDate" || PDF_DATE.test(text)) return false;
   const next = text.replace(find, "");
   if (next === text) return false;
   dict.set(key, lib.PDFHexString.fromText(next));
@@ -79,6 +131,19 @@ function scrubOutlineTitles(lib: PdfLib, doc: PdfDoc, find: RegExp): boolean {
   return found;
 }
 
+/** Whether a text node or attribute value matches; element and namespace names are markup. */
+function xmlValuesHold(element: XmlElement, find: RegExp): boolean {
+  const holds = (value: string) => !XMP_TIMESTAMP.test(value.trim()) && value.search(find) >= 0;
+  return (
+    Object.entries(element.attrs).some(
+      ([name, value]) => name !== "xmlns" && !name.startsWith("xmlns:") && holds(value)
+    ) ||
+    element.children.some((child) =>
+      typeof child === "string" ? holds(child) : xmlValuesHold(child, find)
+    )
+  );
+}
+
 /** Info entries are rewritten; an XMP stream that repeats the text is dropped whole. */
 function scrubMetadata(lib: PdfLib, doc: PdfDoc, find: RegExp): boolean {
   let found = false;
@@ -89,10 +154,8 @@ function scrubMetadata(lib: PdfLib, doc: PdfDoc, find: RegExp): boolean {
   const key = lib.PDFName.of("Metadata");
   const xmp = doc.catalog.lookup(key);
   if (xmp instanceof lib.PDFRawStream) {
-    const text = decodeXmlEntities(
-      Buffer.from(lib.decodePDFRawStream(xmp).decode()).toString("utf8")
-    );
-    if (text.search(find) >= 0) {
+    const text = Buffer.from(lib.decodePDFRawStream(xmp).decode()).toString("utf8");
+    if (xmlValuesHold(parseXml(text), find)) {
       doc.catalog.delete(key);
       found = true;
     }

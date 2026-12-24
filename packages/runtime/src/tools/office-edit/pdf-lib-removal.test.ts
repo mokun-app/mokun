@@ -159,6 +159,72 @@ describe("pdf-lib engine: redact outside the pages", () => {
   }, 60_000);
 });
 
+describe("pdf-lib engine: split without links", () => {
+  it("copies each part without reloading the whole document", async () => {
+    const dir = await makeTempDir("mokun-pdf-split-");
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    for (const word of ["ONE", "TWO", "THREE"])
+      doc.addPage().drawText(word, { x: 50, y: 500, font });
+    const file = path.join(dir, "in.pdf");
+    await writeFile(file, await doc.save());
+    const parts = [1, 2, 3].map((page) => ({
+      pages: String(page),
+      out: path.join(dir, `part-${page}.pdf`)
+    }));
+    const load = vi.spyOn(PDFDocument, "load");
+    const result = await pdfLibEdit(file, path.join(dir, "unused.pdf"), [{ op: "split", parts }]);
+    expect(load).toHaveBeenCalledTimes(1);
+    load.mockRestore();
+    expect(result.outputs).toHaveLength(3);
+    expect(await fileContains(parts[1]!.out, "TWO")).toBe(true);
+    expect(await fileContains(parts[1]!.out, "ONE")).toBe(false);
+  }, 60_000);
+});
+
+describe("pdf-lib engine: redact leaves structured values and markup alone", () => {
+  async function datedPdf(dir: string): Promise<string> {
+    const doc = await PDFDocument.create();
+    doc.addPage();
+    doc.setCreationDate(new Date("2026-12-12T12:12:12Z"));
+    doc.setModificationDate(new Date("2026-12-12T12:12:12Z"));
+    doc.setTitle("Plan 2026");
+    const xmp = doc.context.stream(
+      '<x:xmpmeta xmlns:x="adobe:ns:meta/"><xmp:CreateDate>2026-12-12T12:12:12Z</xmp:CreateDate></x:xmpmeta>'
+    );
+    doc.catalog.set(PDFName.of("Metadata"), doc.context.register(xmp));
+    const file = path.join(dir, "in.pdf");
+    await writeFile(file, await doc.save());
+    return file;
+  }
+
+  it("keeps the dates and reports a match outside the pages as a failed redaction", async () => {
+    const dir = await makeTempDir("mokun-pdf-dates-");
+    const file = await datedPdf(dir);
+    const out = path.join(dir, "out.pdf");
+    const result = await pdfLibEdit(file, out, [{ op: "redact", find: "2026" }]);
+    expect(result.failed[0]?.reason).toContain("no page was redacted");
+    expect(result.changes).toEqual(['removed "2026" from document metadata']);
+    const saved = await PDFDocument.load(await readFile(out), { updateMetadata: false });
+    expect(saved.getTitle()).toBe("Plan ");
+    expect(saved.getCreationDate()?.toISOString()).toBe("2026-12-12T12:12:12.000Z");
+    expect(saved.getModificationDate()?.toISOString()).toBe("2026-12-12T12:12:12.000Z");
+    expect(saved.catalog.get(PDFName.of("Metadata"))).toBeDefined();
+  }, 60_000);
+
+  it.each(["adobe", "CreateDate", "xmpmeta"])(
+    "does not take markup such as %s for document text",
+    async (find) => {
+      const dir = await makeTempDir("mokun-pdf-markup-");
+      const file = await datedPdf(dir);
+      const result = await pdfLibEdit(file, path.join(dir, "out.pdf"), [{ op: "redact", find }]);
+      expect(result.changes).toEqual([]);
+      expect(result.written).toBe(false);
+    },
+    60_000
+  );
+});
+
 /** A one-page PDF whose Resources dictionary has a stray token, so the parser keeps it as bytes. */
 function pdfWithRawResources(): Buffer {
   const content = "BT /F1 12 Tf 20 100 Td (Hallo) Tj ET";

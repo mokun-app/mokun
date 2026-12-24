@@ -109,21 +109,22 @@ async function redactPages(
   lib: PdfLib,
   doc: PdfDoc,
   op: Raw
-): Promise<{ change: string } | { reason: string }> {
+): Promise<{ change?: string; reason?: string }> {
   const find = typeof op.find === "string" ? op.find : "";
   const current = await doc.save();
   let boxes: Map<number, PdfBox[]>;
   if (find) {
     boxes = await matchBoxes(current, find);
     if (!boxes.size) {
-      const places = scrubDocumentText(lib, doc, find);
-      return places.length
+      // No page was redacted, so the op fails; what named it elsewhere still goes.
+      const places = scrubDocumentText(lib, doc, find).join(" and ");
+      const reason = `"${find}" was not found in the text layer (scanned pages cannot be matched by text)`;
+      return places
         ? {
-            change: `removed "${find}" from ${places.join(" and ")}; it is not in the text layer of any page (scanned pages cannot be matched by text)`
+            change: `removed "${find}" from ${places}`,
+            reason: `${reason}; no page was redacted, it was only removed from ${places}`
           }
-        : {
-            reason: `"${find}" was not found in the text layer (scanned pages cannot be matched by text)`
-          };
+        : { reason };
     }
   } else {
     // Region redaction: whole pages, or one area in top-left fractions — for scans without a text layer.
@@ -271,8 +272,8 @@ async function applyOp(run: PdfOpRun, decrypted: boolean): Promise<void> {
       return;
     case "redact": {
       const outcome = await redactPages(run.lib, run.doc, run.op);
-      if ("reason" in outcome) fail(outcome.reason);
-      else changes.push(outcome.change);
+      if (outcome.change) changes.push(outcome.change);
+      if (outcome.reason) fail(outcome.reason);
       return;
     }
     default:
