@@ -3,7 +3,8 @@ import { access, constants } from "node:fs/promises";
 import path from "node:path";
 import { buildUserToolEnv, findUserTool } from "../platform/user-tool-env.js";
 import { venvExecutable } from "../platform/venv-paths.js";
-import { loadProjectCheckCommands } from "../agent/project-instructions.js";
+import { INSTRUCTION_BASENAMES, loadProjectCheckCommands } from "../agent/project-instructions.js";
+import { PROJECT_MANIFEST_FILES } from "./project-scope.js";
 import { opClass, type LearnedDeadlineSpec } from "../utils/learned-deadline.js";
 import { resolveEcosystemTest } from "./project-test-ecosystems.js";
 import { findAuthoredFiles } from "./workspace-scan-utils.js";
@@ -135,6 +136,59 @@ async function hasPythonTests(workspaceRoot: string): Promise<boolean> {
     filePattern: /(?:^|\/)(?:test_[^/]*|[^/]*_test)\.py$/i
   });
   return paths.length > 0;
+}
+
+/** Files beside the project manifests in which a test run is defined. */
+const TEST_CONFIG_FILES: ReadonlySet<string> = new Set([
+  ...PROJECT_MANIFEST_FILES,
+  "pytest.ini",
+  "tox.ini",
+  "setup.cfg",
+  "Rakefile",
+  ".rspec",
+  "pom.xml",
+  "build.gradle",
+  "build.gradle.kts",
+  "settings.gradle",
+  "settings.gradle.kts",
+  "composer.json",
+  "phpunit.xml",
+  "phpunit.xml.dist"
+]);
+const DOTNET_PROJECT_FILE = /\.(?:sln|slnx|csproj|fsproj|vbproj)$/i;
+
+/**
+ * Whether tests that cannot run here are a fact about this machine rather than
+ * about the work. False when the run wrote what defines the test run (a
+ * manifest, the file the test script runs, declared check commands), or when
+ * the script's program is a dependency of the project that is not installed.
+ */
+export async function unrunTestsAreTheMachines(
+  workspaceRoot: string,
+  writtenFiles: readonly string[]
+): Promise<boolean> {
+  const written = writtenFiles.map((file) =>
+    (path.isAbsolute(file) ? path.relative(workspaceRoot, file) : file).replace(/^\.\//, "")
+  );
+  const defines = (file: string): boolean =>
+    TEST_CONFIG_FILES.has(path.basename(file)) || DOTNET_PROJECT_FILE.test(file);
+  if (written.some(defines)) return false;
+  const declaresChecks = loadProjectCheckCommands(workspaceRoot).length > 0;
+  const instructions: readonly string[] = INSTRUCTION_BASENAMES;
+  if (declaresChecks && written.some((file) => instructions.includes(path.basename(file))))
+    return false;
+
+  const read = readPackageManifest(workspaceRoot);
+  if (read.status !== "ok") return true;
+  const scripts: Record<string, unknown> =
+    read.pkg.scripts && typeof read.pkg.scripts === "object" ? read.pkg.scripts : {};
+  const script = followScriptHandoff(scripts, "test").body;
+  if (script.split(/\s+/).some((token) => written.includes(token.replace(/^\.\//, ""))))
+    return false;
+  const program = simpleScriptProgram(script);
+  const declared = { ...read.pkg.dependencies, ...read.pkg.devDependencies };
+  if (!program || !(program in declared)) return true;
+  return Boolean(resolveNodeBin(workspaceRoot, program) ?? (await binaryOnPath(program)));
 }
 
 /** A script the user runs on purpose may start services; the harness's own pick never does. */

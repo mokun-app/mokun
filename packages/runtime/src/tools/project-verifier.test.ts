@@ -362,3 +362,55 @@ describe("a Python project whose tests cannot run", () => {
     expect(result.summary).not.toContain("no test ran");
   });
 });
+
+describe("a test run that cannot start", () => {
+  async function verify(manifest: object, written: string[], files: string[] = []) {
+    const root = await makeTempDir("mokun-verify-written-");
+    await writeFile(path.join(root, "package.json"), JSON.stringify(manifest), "utf8");
+    await writeFile(path.join(root, "index.js"), "module.exports = 1;\n", "utf8");
+    for (const file of files) {
+      await mkdir(path.dirname(path.join(root, file)), { recursive: true });
+      await writeFile(path.join(root, file), "\n", "utf8");
+    }
+    return JSON.parse(
+      await workspaceProjectVerify({
+        workspaceRoot: root,
+        paths: ["index.js"],
+        includeAudit: false,
+        sessionDelta: { modifiedPaths: written }
+      })
+    ) as { success: boolean; partial: boolean; unrun_tests_only?: boolean };
+  }
+  const project = (test: string, extra: object = {}) => ({
+    name: "rechner",
+    version: "1.0.0",
+    scripts: { test },
+    ...extra
+  });
+
+  it("is the machine's when an untouched script needs containers", async () => {
+    const result = await verify(project("docker compose run tests"), ["index.js"]);
+    expect(result).toMatchObject({ partial: true, unrun_tests_only: true });
+  });
+
+  it.each([
+    [
+      "a mistyped program in the script this run wrote",
+      project("nod --test"),
+      ["package.json"],
+      []
+    ],
+    ["a container script this run wrote", project("docker compose up"), ["./package.json"], []],
+    ["a test file the script runs", project("docker run x sh t.sh"), ["t.sh"], ["t.sh"]],
+    [
+      "a declared dependency that is not installed",
+      project("vitest-zz run", { devDependencies: { "vitest-zz": "1.0.0" } }),
+      ["index.js"],
+      ["node_modules/.keep"]
+    ]
+  ])("is the work's for %s", async (_case, manifest, written, files) => {
+    const result = await verify(manifest, written, files);
+    expect(result.success).toBe(false);
+    expect(result).not.toHaveProperty("unrun_tests_only");
+  });
+});

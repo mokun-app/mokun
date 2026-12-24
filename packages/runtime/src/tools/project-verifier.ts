@@ -15,6 +15,7 @@ import {
   describePreexisting,
   type VerifyBaselineRunner
 } from "./project-verify-baseline.js";
+import { unrunTestsAreTheMachines } from "./project-test-resolve.js";
 import {
   HEURISTIC_CHECKS,
   MIN_EXECUTED_CHECKS_FOR_FULL_PASS,
@@ -290,7 +291,11 @@ export async function workspaceProjectVerify(options: ProjectVerifyOptions): Pro
       failureCount: failures.length,
       vanillaStatic,
       scaffoldPackageOnly
-    });
+    }) &&
+    (await unrunTestsAreTheMachines(workspaceRoot, [
+      ...(options.sessionDelta?.createdPaths ?? []),
+      ...(options.sessionDelta?.modifiedPaths ?? [])
+    ]));
   const summary =
     composeVerifySummary({ failures, partial, executed, skipped }) +
     describePreexisting(attribution) +
