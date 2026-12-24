@@ -15,7 +15,7 @@ import { assessWriteHighRiskAction } from "./high-risk-action-guard.js";
 import { shellTextToJudge } from "./inert-git-text.js";
 import { UntrustedContentLedger } from "./untrusted-content-ledger.js";
 import { hostNamedByUser, userNamedHosts } from "./user-named-hosts.js";
-import { privateNavigationHostsOf } from "../../permissions/private-navigation.js";
+import { privateNavigationHostsOf } from "../../tools/approval/private-navigation.js";
 
 const user = (content: string): ProviderMessage => ({ role: "user", content });
 const call = (name: string, args: Record<string, unknown>): ProviderToolCall => ({

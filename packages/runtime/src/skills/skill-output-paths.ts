@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { pathGlobMatches } from "../permissions/permission-path-match.js";
+import { pathGlobMatches } from "../tools/approval/permission-path-match.js";
 import { skillOutputRootOf } from "../chat/chat-session-layout.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 

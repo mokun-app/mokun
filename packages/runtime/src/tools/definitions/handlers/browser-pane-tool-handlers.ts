@@ -18,7 +18,7 @@ import type { BrowserPaneHost } from "../../browser-pane/browser-pane-host.js";
 import type { BrowserPaneNavigateOptions } from "../../browser-pane/browser-pane-navigation.js";
 import { NO_PAGE_ERROR } from "../../browser-pane/browser-pane-tabs.js";
 import { normalizeBrowserPaneUrl } from "../../browser-pane/browser-pane-url.js";
-import { isPrivateNavigationApproved } from "../../../permissions/private-navigation.js";
+import { isPrivateNavigationApproved } from "../../approval/private-navigation.js";
 import { BROWSER_PANE_READ_DEFAULT } from "../../browser-pane/browser-pane-diagnostics.js";
 import { describeBrowserPanePrompt } from "../../browser-pane/browser-pane-prompts.js";
 import { saveToolScreenshot } from "../../browser-verify/verify-screenshots.js";

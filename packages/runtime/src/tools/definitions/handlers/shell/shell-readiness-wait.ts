@@ -8,7 +8,7 @@
 
 import net from "node:net";
 
-import { isEgressApproved } from "../../../../permissions/egress-approval.js";
+import { isEgressApproved } from "../../../approval/egress-approval.js";
 import { classifyResolvedHostname } from "../../../../utils/url-guard.js";
 import { isLoopbackHttpUrl } from "../../../../utils/loopback-host.js";
 import { shellOutputTotalChars } from "./shell-output-window.js";

@@ -7,7 +7,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
-import { approvedExternalReadRoots } from "../../../permissions/external-read-approval.js";
+import { approvedExternalReadRoots } from "../../approval/external-read-approval.js";
 import { extractDocumentArtifact } from "../../document/extract-artifact.js";
 import { unitsForAnchor } from "../../document/read-window.js";
 import { tablesFromArtifact } from "../../run-analysis/run-analysis-tables.js";

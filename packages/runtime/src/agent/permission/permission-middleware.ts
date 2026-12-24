@@ -33,7 +33,7 @@ import {
 import {
   approvedPrivateNavigationHostsOf,
   withPrivateNavigationApproval
-} from "../../permissions/private-navigation.js";
+} from "../../tools/approval/private-navigation.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import type { ToolMiddleware, ToolRunner } from "../tool-middleware.js";

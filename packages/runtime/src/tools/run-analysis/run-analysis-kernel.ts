@@ -20,7 +20,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { unsandboxedCodeAllowed } from "../../permissions/unsandboxed-code-approval.js";
+import { unsandboxedCodeAllowed } from "../approval/unsandboxed-code-approval.js";
 import {
   inboxChannel,
   sandboxPassesNoStdin,

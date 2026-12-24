@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
-import { approvedExternalReadRoots } from "../../permissions/external-read-approval.js";
-import { unsandboxedCodeAllowed } from "../../permissions/unsandboxed-code-approval.js";
+import { approvedExternalReadRoots } from "../../tools/approval/external-read-approval.js";
+import { unsandboxedCodeAllowed } from "../../tools/approval/unsandboxed-code-approval.js";
 import { createPermissionMiddleware, type PermissionController } from "./permission-middleware.js";
 
 const sandbox = vi.hoisted(() => ({ mode: "require", active: false }));

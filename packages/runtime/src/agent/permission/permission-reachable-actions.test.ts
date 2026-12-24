@@ -6,7 +6,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { buildPathAllowRules } from "../../permissions/path-allowlist.js";
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
-import { approvedExternalReadRoots } from "../../permissions/external-read-approval.js";
+import { approvedExternalReadRoots } from "../../tools/approval/external-read-approval.js";
 import { planModeRefusal } from "../../permissions/approval-mode.js";
 import { validateSandbox } from "../../tools/workspace-write/guards.js";
 import {

@@ -408,8 +408,7 @@ describe.skipIf(!hasStagedPython || process.platform !== "darwin" || !existsSync
 
       // The permission middleware runs an approved call inside the ambient approval;
       // the handler never trusts `read` on its own.
-      const { withExternalReadApproval } =
-        await import("../../permissions/external-read-approval.js");
+      const { withExternalReadApproval } = await import("../approval/external-read-approval.js");
       const unapproved = await run({ code, read: [outside] });
       expect(unapproved.success).toBe(false);
       const approved = await withExternalReadApproval([outside], () =>

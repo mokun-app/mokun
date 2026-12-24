@@ -14,7 +14,7 @@ import {
   realCallPathCandidates,
   rootRespellings,
   withDescendants
-} from "./permission-path-match.js";
+} from "../tools/approval/permission-path-match.js";
 import { shellRulesFoldCase } from "./shell-rule-match.js";
 import type { ParsedPermissionRule, PermissionCallFacts } from "./permission-rules.js";
 

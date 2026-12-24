@@ -4,7 +4,7 @@
  * paths → a canonical `file://` URL) are allowed. Agent navigation of web
  * URLs additionally runs the browser-verify SSRF rules (loopback and private
  * network pass here — opening a device on the user's network is the permission
- * plane's call, see `permissions/private-navigation.ts`; metadata, link-local
+ * plane's call, see `tools/approval/private-navigation.ts`; metadata, link-local
  * and other reserved ranges are refused); which local files may open is the host's call.
  */
 

@@ -7,7 +7,7 @@ import {
   noteSettledShellCommand,
   ownedResourcesOfSession,
   type SettledShellCommand
-} from "../../permissions/session-owned-resources.js";
+} from "../../tools/approval/session-owned-resources.js";
 import { createSessionShellGrants } from "../../permissions/session-shell-grants.js";
 import { resolvePermissionAskPreflight, withShellReach } from "./permission-ask-policy.js";
 import { buildNonCommandPermissionReason } from "./permission-ask-subject.js";

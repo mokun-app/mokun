@@ -1,8 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
-import { parseNormalizedToolArguments } from "../tools/tool-arg-normalize.js";
-import { resolveBrowserPermissionSubject } from "../tools/browser-pane/browser-pane-permission.js";
-import { isPrivateNetworkHost } from "../tools/browser-verify/url-validation.js";
+import { parseNormalizedToolArguments } from "../tool-arg-normalize.js";
+import { resolveBrowserPermissionSubject } from "../browser-pane/browser-pane-permission.js";
+import { isPrivateNetworkHost } from "../browser-verify/url-validation.js";
 
 /**
  * A `browser` navigation to a device on the user's network is the user's

@@ -11,9 +11,9 @@
 
 import path from "node:path";
 
-import { classifyShellSafety } from "../tools/shell/shell-safety-policy.js";
-import { splitPureAndChain } from "../tools/shell/shell-and-chain.js";
-import { shellWords } from "../tools/shell/shell-words.js";
+import { classifyShellSafety } from "../shell/shell-safety-policy.js";
+import { splitPureAndChain } from "../shell/shell-and-chain.js";
+import { shellWords } from "../shell/shell-words.js";
 
 export type ContainerEngine = "docker" | "podman";
 export type OwnedResourceKind = "container" | "network" | "volume";

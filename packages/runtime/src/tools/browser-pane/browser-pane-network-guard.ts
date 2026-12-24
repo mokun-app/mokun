@@ -110,7 +110,7 @@ export class BrowserPaneNetworkGuard {
 
   /**
    * The user approved the agent opening this device on their network
-   * (`permissions/private-navigation.ts`): its host is trusted like a typed
+   * (`tools/approval/private-navigation.ts`): its host is trusted like a typed
    * one, unless the name resolves to cloud metadata or a link-local address.
    * Returns the refusal, else undefined. Redirects to other hosts stay vetted.
    */

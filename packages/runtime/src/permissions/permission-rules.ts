@@ -36,9 +36,9 @@ import {
   shellSegmentMatchesAllowRule
 } from "./shell-rule-match.js";
 import { pathRuleMatch } from "./permission-path-rule.js";
-import { isUnresolvableHomeForm } from "./permission-path-match.js";
+import { isUnresolvableHomeForm } from "../tools/approval/permission-path-match.js";
 
-export { globToRegExp, pathGlobMatches } from "./permission-path-match.js";
+export { globToRegExp, pathGlobMatches } from "../tools/approval/permission-path-match.js";
 export { deniedListingPredicate } from "./permission-path-rule.js";
 export { extractPermissionFacts } from "./permission-facts.js";
 

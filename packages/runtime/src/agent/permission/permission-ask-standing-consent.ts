@@ -10,7 +10,7 @@ import {
   approvalModeHoldsShellAsk,
   DEFAULT_APPROVAL_MODE
 } from "../../permissions/approval-mode.js";
-import { removesOnlySessionOwned } from "../../permissions/owned-resource-commands.js";
+import { removesOnlySessionOwned } from "../../tools/approval/owned-resource-commands.js";
 import {
   escalationGrantCovers,
   shellStartDirectory

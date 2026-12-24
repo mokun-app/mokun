@@ -8,9 +8,9 @@ import path from "node:path";
 
 import picomatch from "picomatch";
 
-import { canonicalizeSandboxPath } from "../tools/shell-sandbox/cache-paths.js";
-import { noteSuppressedError } from "../utils/unknown-error.js";
-import { trimTrailing } from "../utils/char-trim.js";
+import { canonicalizeSandboxPath } from "../shell-sandbox/cache-paths.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 /** Characters that are literal in a path but syntax in a glob. */
 const GLOB_SYNTAX = /[\\*?[\]{}()|!+@]/g;

@@ -1,10 +1,10 @@
-import { egressAskOf, withEgressApproval } from "../../permissions/egress-approval.js";
-import { withExternalReadApproval } from "../../permissions/external-read-approval.js";
+import { egressAskOf, withEgressApproval } from "../../tools/approval/egress-approval.js";
+import { withExternalReadApproval } from "../../tools/approval/external-read-approval.js";
 import { resolveWorkspaceToolPath } from "../../tools/workspace/workspace-path-resolve.js";
 import {
   unsandboxedCodeNeedsApproval,
   withUnsandboxedCodeApproval
-} from "../../permissions/unsandboxed-code-approval.js";
+} from "../../tools/approval/unsandboxed-code-approval.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { TOOL_EFFECTS } from "../../tools/tool-effects.js";
 import { externalReadPaths } from "../policy/path-boundary-policy.js";
@@ -27,7 +27,7 @@ import type { PermissionRememberRule } from "./permission-ask-types.js";
 /**
  * A question a call owes the user whatever the rules and the approval mode say,
  * because it reaches beyond what the sandbox holds: a URL that leaves this
- * machine (`permissions/egress-approval.ts`), or git running hooks, filters
+ * machine (`tools/approval/egress-approval.ts`), or git running hooks, filters
  * and config commands the agent wrote (`tools/git-control-tripwire.ts`). The
  * permission middleware asks it as a forced dialog and runs the call inside
  * `run`, which carries the answer to the handler — never a tool argument, so a

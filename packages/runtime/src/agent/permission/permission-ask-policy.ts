@@ -24,7 +24,7 @@ import {
   isAllowedSiteCall,
   isOwnPageBrowserCall
 } from "./permission-browser-ask.js";
-import { privateNavigationHostsOf } from "../../permissions/private-navigation.js";
+import { privateNavigationHostsOf } from "../../tools/approval/private-navigation.js";
 import { buildAskVerdict, consentWriteAsk } from "./permission-ask-dialog.js";
 import {
   askSafetyVerdict,

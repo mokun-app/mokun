@@ -13,7 +13,7 @@ import {
   isPrivateNavigationApproved,
   privateNavigationHostsOf,
   withPrivateNavigationApproval
-} from "./private-navigation.js";
+} from "../tools/approval/private-navigation.js";
 
 const ROOT = "/ws";
 const SHOP = "https://shop.example.com/cart";

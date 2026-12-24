@@ -5,7 +5,7 @@
 
 import type { PermissionRejectCode, PermissionResolution } from "./permission-resolution.js";
 import type { ApprovalMode } from "../../permissions/approval-mode.js";
-import type { OwnedResource } from "../../permissions/owned-resource-commands.js";
+import type { OwnedResource } from "../../tools/approval/owned-resource-commands.js";
 import type { SandboxWidening } from "../../tools/shell-sandbox/types.js";
 import type { BrowserApprovalPage } from "../formatters/tool-labels-browser-approval.js";
 import type { McpToolFacts } from "../../mcp/mcp-tool-ownership.js";
@@ -99,7 +99,7 @@ export type PermissionAskHostContext = {
   devServerOrigins?: readonly string[];
   /**
    * Containers, networks and volumes this conversation created itself
-   * (`permissions/session-owned-resources.ts`): removing one of those is not
+   * (`tools/approval/session-owned-resources.ts`): removing one of those is not
    * flagged as destructive. Absent → none.
    */
   ownedResources?: readonly OwnedResource[];

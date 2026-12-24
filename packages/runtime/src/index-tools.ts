@@ -612,7 +612,7 @@ export { BrowserPaneBaselines } from "./tools/browser-pane/browser-pane-baseline
 export { captureBaselinesOnFirstWrite } from "./tools/browser-pane/browser-pane-baseline-trigger.js";
 export { createRecentPagesStore } from "./tools/browser-pane/browser-pane-recent-pages.js";
 export { devServerOriginsOfSession } from "./tools/browser-pane/browser-pane-dev-origins.js";
-export { ownedResourcesOfSession } from "./permissions/session-owned-resources.js";
+export { ownedResourcesOfSession } from "./tools/approval/session-owned-resources.js";
 export { sessionScratchRel } from "./agent/session/session-scratch.js";
 export {
   GitStripMonitor,

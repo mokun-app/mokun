@@ -4,7 +4,7 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { endSessionState } from "../utils/session-end.js";
+import { endSessionState } from "../../utils/session-end.js";
 import {
   clearOwnedResources,
   noteSettledShellCommand,

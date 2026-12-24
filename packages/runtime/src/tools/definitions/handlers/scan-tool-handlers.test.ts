@@ -3,7 +3,7 @@ import path from "node:path";
 import type { BrowserContext } from "playwright";
 import { describe, expect, it } from "vitest";
 import { handleWorkspaceScanTool, resolvePaneVerifyState } from "./scan-tool-handlers.js";
-import { withEgressApproval } from "../../../permissions/egress-approval.js";
+import { withEgressApproval } from "../../approval/egress-approval.js";
 import { makeTempDir } from "@mokun/core/test-support";
 import { BrowserPaneCookieJar } from "../../browser-pane/browser-pane-cookie-jar.js";
 import { BrowserCookieImporter } from "../../browser-pane/cookie-import/browser-cookie-import.js";

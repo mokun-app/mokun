@@ -295,8 +295,6 @@
     "mcp <-> skills",
     "mcp <-> tools",
     "models <-> settings",
-    "permissions <-> skills",
-    "permissions <-> tools",
     "skills <-> tools"
   ]
 }

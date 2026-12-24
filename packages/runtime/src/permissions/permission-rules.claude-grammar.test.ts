@@ -2,7 +2,7 @@ import os from "node:os";
 
 import { describe, expect, it } from "vitest";
 
-import { absoluteGlob } from "./permission-path-match.js";
+import { absoluteGlob } from "../tools/approval/permission-path-match.js";
 import {
   evaluatePermissionRules,
   extractPermissionFacts,

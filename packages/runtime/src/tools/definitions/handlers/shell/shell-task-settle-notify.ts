@@ -17,7 +17,7 @@
  * rule: written once, never re-served from the tail).
  */
 
-import { noteSettledShellCommand } from "../../../../permissions/session-owned-resources.js";
+import { noteSettledShellCommand } from "../../../approval/session-owned-resources.js";
 import { endSessionState } from "../../../../utils/session-end.js";
 import type { ShellTask } from "./shell-task-manager.js";
 import { getShellManager, killShellTasksOfSession } from "./shell-task-manager.js";

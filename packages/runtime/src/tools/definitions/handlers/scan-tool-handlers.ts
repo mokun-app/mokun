@@ -21,7 +21,7 @@ import { workspaceWebSmoke } from "../../workspace/workspace-web-smoke.js";
 import { workspaceBrowserVerifyFromArgs } from "../../workspace/workspace-browser-verify.js";
 import type { PaneVerifyState } from "../../browser-verify/verify-options.js";
 import { paneStateScope, scopeStorageState } from "../../browser-verify/pane-state-scope.js";
-import { isEgressApproved } from "../../../permissions/egress-approval.js";
+import { isEgressApproved } from "../../approval/egress-approval.js";
 import type { BrowserPaneHost } from "../../browser-pane/browser-pane-host.js";
 import { workspacePackageSecurityCheck } from "../../workspace/workspace-package-security-check.js";
 import { workspaceEnvironmentCheck } from "../../workspace/workspace-environment-check.js";

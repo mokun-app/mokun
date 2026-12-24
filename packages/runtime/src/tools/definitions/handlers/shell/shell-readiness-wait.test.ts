@@ -23,7 +23,7 @@ vi.mock("node:dns/promises", () => ({
   }
 }));
 
-import { egressAskOf, withEgressApproval } from "../../../../permissions/egress-approval.js";
+import { egressAskOf, withEgressApproval } from "../../../approval/egress-approval.js";
 import {
   tryShellWaitReadiness,
   waitForPortReady,

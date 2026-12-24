@@ -4,7 +4,7 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
-import { realCallPathCandidates } from "./permission-path-match.js";
+import { realCallPathCandidates } from "../tools/approval/permission-path-match.js";
 
 describe("realCallPathCandidates", () => {
   it("sees a link swapped in between two asks at once (no memo)", () => {
