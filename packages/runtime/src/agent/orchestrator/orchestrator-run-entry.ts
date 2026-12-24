@@ -69,12 +69,12 @@ export function beginUserMessageRun(
  */
 export function recordUnrunSubmit(
   history: RunEntryHost["history"],
-  message: string,
+  message: ProviderMessage["content"],
   contextMessages: ProviderMessage[]
 ): void {
   history.restoreShrunkPayloadHistory();
   commitUserEvidence(history, contextMessages);
-  history.addMessage({ role: "user", content: message });
+  history.addMessage({ role: "user", ...(message !== undefined ? { content: message } : {}) });
 }
 
 /** Commits the user's own context to history; returns the rest, which rides the tail. */

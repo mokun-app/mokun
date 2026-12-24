@@ -36,7 +36,7 @@ type CompactionHost = Pick<
 >;
 type CallbackHost = DepsStoreHost &
   CompactionHost &
-  Pick<SendComposerHost, "takeSteeredComposerInputs" | "hasSteeredComposerInputs">;
+  Pick<SendComposerHost, "takeSteeredComposerInputs" | "hasSteeredComposerInputs" | "getEpoch">;
 type CapabilityHost = Parameters<typeof admitMcpCapabilityCall>[0];
 
 export type OrchestratorConfigHost = CallbackHost & CapabilityHost & LiveSystemPromptHost;
@@ -308,9 +308,12 @@ export function liveProviderContextOf(
   });
 }
 
-function stopHookOf(host: DepsStoreHost): NonNullable<AgentOrchestratorConfig["runStopHook"]> {
+function stopHookOf(
+  host: DepsStoreHost & Pick<SendComposerHost, "getEpoch">
+): NonNullable<AgentOrchestratorConfig["runStopHook"]> {
   return async (answer: string) => {
     const hookRunner = host.deps.hookRunner!;
+    const epoch = host.getEpoch();
     const lastUser = [...host.store.getState().messages]
       .reverse()
       .find((message) => message.role === "user");
@@ -319,7 +322,8 @@ function stopHookOf(host: DepsStoreHost): NonNullable<AgentOrchestratorConfig["r
       prompt: lastUser?.text ?? "",
       last_assistant_message: answer
     });
-    if (!verdict.blocked && verdict.systemMessage) {
+    // Stopped or superseded while the hook ran: what it says belongs to no run.
+    if (!verdict.blocked && verdict.systemMessage && epoch === host.getEpoch()) {
       host.store.applyNotice("hook_message", { message: verdict.systemMessage });
     }
     return { blocked: verdict.blocked, reason: verdict.reason };

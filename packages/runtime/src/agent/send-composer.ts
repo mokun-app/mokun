@@ -27,6 +27,7 @@ import { prepareSkillHooksWhileGenerating } from "./send-composer-skill-command.
 import { formatHookList, formatHooksNotRun } from "../hooks/project-hooks.js";
 import { buildTurnPromptContext } from "./send-composer-prompt.js";
 import { runOrchestratorTurn } from "./send-composer-orchestrator.js";
+import { holdUnsentSubmit, keepUnsentSubmits } from "./send-composer-unsent.js";
 import { slashCommandHostOf, submitUntrustedFields } from "./send-composer-seed.js";
 import { awaitSubmitReadiness } from "./submit-readiness.js";
 import { hostKeyReadinessGate } from "../provider/host-key-handoff.js";
@@ -186,6 +187,16 @@ interface SubmitTurnArgs {
   userRowId: string | undefined;
 }
 
+/** Durable paths of this turn's attachments — registered as untrusted sources. */
+function attachmentSourcePathsOf(
+  attachments: Pick<SubmitTurnArgs["turnAttachments"], "userImageAttachments" | "documents">
+): string[] {
+  return [
+    ...attachments.userImageAttachments.map((image) => image.originalPath),
+    ...attachments.documents.flatMap((doc) => (doc.originalPath ? [doc.originalPath] : []))
+  ];
+}
+
 /** Tools, prompt and the orchestrator turn of an admitted submit. */
 async function runSubmitTurn(host: SendComposerHost, args: SubmitTurnArgs): Promise<void> {
   const { turnAttachments, modelText, currentState } = args;
@@ -233,10 +244,7 @@ async function runSubmitTurn(host: SendComposerHost, args: SubmitTurnArgs): Prom
     attachmentEvidenceDirective,
     ...turnAttachmentFacts(turnAttachments),
     ...submitUntrustedFields(args.submitOptions, modelText),
-    attachmentSourcePaths: [
-      ...turnAttachments.userImageAttachments.map((image) => image.originalPath),
-      ...turnAttachments.documents.flatMap((doc) => (doc.originalPath ? [doc.originalPath] : []))
-    ],
+    attachmentSourcePaths: attachmentSourcePathsOf(turnAttachments),
     epoch: args.epoch,
     userRowId: args.userRowId,
     ...(args.goalPinned ? { goal: true } : {})
@@ -375,11 +383,28 @@ export async function sendComposerImpl(
     submitOptions
   });
 
+  if (userRowId) {
+    holdUnsentSubmit(host, {
+      sessionId: currentState.sessionId,
+      userRowId,
+      epoch,
+      modelText,
+      imageAttachments: turnAttachments.imageAttachments,
+      commandContext,
+      documentContext: turnAttachments.documentContext,
+      skillArgumentBinding,
+      ...turnAttachmentFacts(turnAttachments),
+      ...submitUntrustedFields(submitOptions, modelText),
+      attachmentSourcePaths: attachmentSourcePathsOf(turnAttachments)
+    });
+  }
+
   // Admitted (row shown, phase "working"): host readiness is awaited here,
   // bounded, never before admission. A Stop while waiting ends the submit
   // before it took a KV slot or built anything.
   await awaitSubmitReadiness([hostKeyReadinessGate, ...(host.deps.submitReadiness ?? [])]);
   if (epoch !== host.getEpoch()) {
+    await keepUnsentSubmits(host, epoch + 1);
     if (turnAttachments.releaseIds.length > 0) {
       await host.deps.attachments?.releaseRun(turnAttachments.releaseIds);
     }

@@ -8,8 +8,11 @@
 import type { ProviderMessage } from "../provider/openai-compatible-gateway.js";
 import type { ChatThinkingMode } from "./theme.js";
 import { AgentOrchestrator } from "./orchestrator.js";
-import { recordUnrunSubmit } from "./orchestrator/orchestrator-run-entry.js";
-import { COMPOSER_COMMAND_SENTINEL } from "./commands.js";
+import {
+  commandContextMessage,
+  keepUnsentSubmits,
+  releaseUnsentSubmit
+} from "./send-composer-unsent.js";
 import {
   formatConventionSection,
   liveConventionMemories,
@@ -43,14 +46,6 @@ export function sessionOrchestratorReuseKey(input: {
   // A thinking-setting change mints a new orchestrator (new template kwargs /
   // reasoning_effort for the session); nothing per message does.
   return `${input.sessionId}:${input.chatThinkingMode}:${input.isChatSurface ? "chat" : "code"}`;
-}
-
-/** A user-invoked command speaks in the user's voice (never collapsed into turn control). */
-function commandContextMessage(content: string): ProviderMessage {
-  return {
-    role: content.trimStart().startsWith(COMPOSER_COMMAND_SENTINEL) ? "user" : "system",
-    content
-  };
 }
 
 function collapseSystemContextMessages(messages: ProviderMessage[]): ProviderMessage[] {
@@ -266,28 +261,6 @@ function finishTurn(host: FinishHost, orchestrator: AgentOrchestrator, epoch: nu
   }
 }
 
-/**
- * A submit stopped before `execute` keeps its row in the transcript, so the
- * orchestrator holding this conversation's history takes the message too; a
- * reused one is never re-seeded and the model would not see it.
- */
-function keepUnrunSubmit(
-  host: Pick<SendComposerHost, "deps" | "store">,
-  input: OrchestratorTurnInput,
-  orchestrator: AgentOrchestrator
-): void {
-  // Only while this submit's own row is there: a rewind may have removed it.
-  const rows = host.store.getState().messages;
-  if (!rows.some((message) => message.id === input.userRowId)) return;
-  seedSubmitUntrustedInput(orchestrator.untrustedContentLedger, input, host.deps.workspaceRoot);
-  const { commandContext, documentContext, skillArgumentBinding } = input;
-  recordUnrunSubmit(orchestrator.history, input.modelText, [
-    ...(commandContext ? [commandContextMessage(commandContext)] : []),
-    ...(documentContext ? [documentContext] : []),
-    ...(skillArgumentBinding ? [{ role: "user" as const, content: skillArgumentBinding }] : [])
-  ]);
-}
-
 export async function runOrchestratorTurn(
   host: TurnHost,
   input: OrchestratorTurnInput
@@ -302,12 +275,10 @@ export async function runOrchestratorTurn(
     isChatSurface
   });
   await awaitCancelledRun(host, currentState.sessionId);
+  // Messages of stopped submits come first: this one must not overtake them.
+  await keepUnsentSubmits(host, epoch);
   if (epoch !== host.getEpoch()) {
-    // Without a history of its own the next orchestrator seeds from the store.
-    const kept = host.getSessionOrchestrator();
-    if (servesSession(kept, currentState.sessionId) && kept.getHistory().length > 0) {
-      keepUnrunSubmit(host, input, kept);
-    }
+    await keepUnsentSubmits(host, epoch + 1);
     return;
   }
   const orchestrator = acquireOrchestrator(host, input, modeKey);
@@ -320,7 +291,6 @@ export async function runOrchestratorTurn(
   const epochBefore = epochController.getEpochId();
   await epochController.admitAtBoundary(orchestrator.history);
   if (epochController.getEpochId() !== epochBefore) applyLiveSystemPrompt(host);
-  const historyAtBind = orchestrator.getHistory().length;
 
   attachEventBridge(
     host,
@@ -344,13 +314,11 @@ export async function runOrchestratorTurn(
   // otherwise be lost: the run would go on and write after the user stopped it
   // or its chat was deleted.
   if (epoch !== host.getEpoch()) {
-    // A later submit that already ran here would be followed by an older message.
-    if (orchestrator.getHistory().length === historyAtBind) {
-      keepUnrunSubmit(host, input, orchestrator);
-    }
     host.releaseKvSlot({ save: false });
+    await keepUnsentSubmits(host, epoch + 1);
     return;
   }
+  releaseUnsentSubmit(host.store, input.userRowId);
   await orchestrator.execute(modelText, imageAttachments, "main", [
     ...submitContextMessages,
     ...(attachmentEvidenceDirective
