@@ -110,7 +110,7 @@ describe("Find models", () => {
     render(<Card status={engineOff} actions={actions} />);
     fireEvent.click(await screen.findByRole("button", { name: "All models" }));
     const dialog = await screen.findByRole("dialog", { name: "Find models" });
-    await within(dialog).findByRole("radiogroup");
+    await within(dialog).findByRole("radiogroup", { name: "Quality" });
     return { actions, dialog: within(dialog) };
   }
 
