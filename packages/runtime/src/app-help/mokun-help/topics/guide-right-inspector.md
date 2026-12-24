@@ -2,7 +2,7 @@
 
 Click the inspector button or press **⌥⌘I** to open the right inspector column (320 pt by default, resizable).
 
-**Code mode:** **Files** (explorer: new file/folder, rename, duplicate, delete with Undo, Reveal in Finder, Mention in Chat), **Changes** (when the folder is a git repo) and **Run log**. The bottom **Terminal** drawer is the interactive PTY (tabbed); the inspector Run log lists agent `shell_*` output from the transcript.
+**Code mode:** **Files** (explorer: new file/folder, rename, duplicate, delete with Undo, Reveal in Finder, Mention in Chat), **Changes** (when the folder is a git repo) and **Run log**. The bottom **Terminal** drawer is the interactive PTY (tabbed). Its tabs, each named after its project folder, and their shells stay open across project and mode switches, and a project is not put to sleep while you use a terminal in it (on Linux and Windows: while any terminal is open in it). The inspector Run log lists agent `shell_*` output from the transcript.
 
 **Chat mode:**
 
