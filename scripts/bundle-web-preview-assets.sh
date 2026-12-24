@@ -99,8 +99,31 @@ bundle_has_version() {
   [[ -f "$1" ]] && grep -q "version:\"$2\"" "$1"
 }
 
+# The stylesheet names the fonts it loads; WebKit takes the woff2 one, so that is what the Mac app carries.
+# Each is also a declared output of the Xcode build phase, whose sandbox refuses any other write.
+katex_woff2_names() {
+  grep -o 'fonts/[A-Za-z0-9_-]*\.woff2' "$KATEX_CSS_OUT"
+}
+
+katex_fonts_present() {
+  [[ -f "$KATEX_CSS_OUT" ]] || return 1
+  local font
+  for font in $(katex_woff2_names); do
+    [[ -f "$DEST/katex/$font" ]] || return 1
+  done
+}
+
+stage_katex_fonts() {
+  mkdir -p "$DEST/katex/fonts"
+  local font
+  for font in $(katex_woff2_names); do
+    cp -f "$STAGE/node_modules/katex/dist/$font" "$DEST/katex/$font" \
+      || echo "warning: could not copy KaTeX font $font" >&2
+  done
+}
+
 if bundle_has_version "$MERMAID_OUT" "$MERMAID_VERSION" && bundle_has_version "$KATEX_JS_OUT" "$KATEX_VERSION" \
-  && [[ -f "$KATEX_CSS_OUT" && -f "$KATEX_AUTORENDER_OUT" ]]; then
+  && [[ -f "$KATEX_AUTORENDER_OUT" ]] && katex_fonts_present; then
   bundle_has_version "$IOS_MERMAID_OUT" "$MERMAID_VERSION" || stage_ios_mermaid
   [[ -f "$IOS_MERMAID_LICENSE" ]] || stage_ios_mermaid_license
   { bundle_has_version "$IOS_KATEX_JS" "$KATEX_VERSION" && [[ -f "$IOS_KATEX_CSS" && -f "$IOS_KATEX_LICENSE" && -f "$IOS_DEST/KaTeX_Main-Regular.woff2" ]]; } || stage_ios_katex
@@ -133,10 +156,7 @@ if ! cp -f "$STAGE/node_modules/katex/dist/contrib/auto-render.min.js" "$DEST/ka
   echo "warning: could not copy KaTeX auto-render asset; keeping existing file" >&2
 fi
 
-# KaTeX fonts live in the repo under $DEST/katex/fonts.
-# We intentionally do NOT rewrite them in Xcode's script sandbox build phase.
-# Those copy operations are blocked by sandbox output write restrictions and make the build appear flaky,
-# even though the fonts are already bundled as tracked resources.
+stage_katex_fonts
 
 [[ -f "$MERMAID_OUT" ]] && stage_ios_mermaid
 stage_ios_mermaid_license

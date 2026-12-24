@@ -405,11 +405,16 @@ else
 fi
 # The asset script exits 0 when npm fails, so look for what it should have left.
 WEB_PREVIEW="$RESOURCES_DIR/web-preview"
+KATEX_FONTS=()
+for font in $(grep -o 'fonts/[A-Za-z0-9_-]*\.woff2' "$WEB_PREVIEW/katex/katex.min.css" 2>/dev/null); do
+  KATEX_FONTS+=("$WEB_PREVIEW/katex/$font")
+done
 require_part_files "Web preview assets" \
   "$WEB_PREVIEW/mermaid/mermaid.min.js" \
   "$WEB_PREVIEW/katex/katex.min.js" \
   "$WEB_PREVIEW/katex/katex.min.css" \
-  "$WEB_PREVIEW/katex/contrib/auto-render.min.js"
+  "$WEB_PREVIEW/katex/contrib/auto-render.min.js" \
+  ${KATEX_FONTS[@]+"${KATEX_FONTS[@]}"}
 
 # ── 12. Write entry-point manifest — the seal, so it comes last ──────────────
 # Step 3 removed the old one: a run that dies anywhere above leaves a runtime
