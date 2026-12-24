@@ -109,15 +109,18 @@ function http({ engine }: WarmStartRequest) {
   };
 }
 
-/** Has the engine read these tokens and write nothing. */
+/**
+ * Has the engine read these tokens and write nothing. Through its own endpoint:
+ * for a model that sees images the OpenAI one takes text, not tokens.
+ */
 async function read(request: WarmStartRequest, prompt: readonly number[]): Promise<void> {
   const { telemetry, signal } = request;
   const chunks = streamGatewaySse({
     config: http(request),
-    path: "/v1/completions",
+    path: "/completion",
     serialized: JSON.stringify({
       prompt,
-      max_tokens: 0,
+      n_predict: 0,
       cache_prompt: true,
       stream: true,
       return_progress: true

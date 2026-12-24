@@ -78,7 +78,7 @@ export interface SseParseState extends PromptCacheStreamState {
   firstTokenReported: boolean;
   totalCompletionTokens: number;
   openAiResponses: OpenAiResponsesStreamState;
-  /** A terminal event arrived: a choice `finish_reason` or `response.completed`. */
+  /** A terminal event arrived: a choice `finish_reason`, `response.completed` or llama.cpp's `stop`. */
   terminal: boolean;
 }
 
@@ -262,6 +262,12 @@ function parseCompletionChunk(
   chunks.push(chunk);
 }
 
+/** The last event of llama.cpp's own `/completion`, which sends neither choices nor `[DONE]`. */
+function isLlamaCppEnd(value: unknown): boolean {
+  const event = asRecord(value);
+  return event?.stop === true && !event.choices;
+}
+
 /** The payload as a non-streaming `ChatCompletionResponse`: a first choice with a `message` and no `delta`. */
 function wholeCompletion(value: unknown): ChatCompletionResponse | undefined {
   const choices = asRecord(value)?.choices;
@@ -319,7 +325,10 @@ export function parseSseEventToChunks(
     }
   }
 
-  if (chunks.some((chunk) => chunk.choices?.some((choice) => Boolean(choice.finish_reason)))) {
+  if (
+    isLlamaCppEnd(parsed.value) ||
+    chunks.some((chunk) => chunk.choices?.some((choice) => Boolean(choice.finish_reason)))
+  ) {
     state.terminal = true;
   }
   return chunks;
@@ -328,8 +337,8 @@ export function parseSseEventToChunks(
 /**
  * End-of-body contract for an OpenAI-style stream. Flushes a final line sent
  * without a trailing newline, then requires a terminal signal: a choice
- * `finish_reason` (incl. `response.completed`) OR the
- * `[DONE]` sentinel — local servers send one or both. A clean EOF with neither
+ * `finish_reason` (incl. `response.completed`), llama.cpp's own `stop` OR the
+ * `[DONE]` sentinel — local servers send one or more. A clean EOF with neither
  * is a dropped connection, not a finished answer: committing it would keep
  * truncated text or half-streamed tool arguments. The error is a
  * `ProviderNetworkError` ("stream connection lost"), so the gateway retries it

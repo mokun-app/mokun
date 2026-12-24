@@ -22,7 +22,9 @@ afterEach(() => {
 });
 
 /** The engine's slot calls with one token per character; `savedTokens` overrides what a save reports. */
-async function engine(options: { savedTokens?: number; refuseRestore?: boolean } = {}) {
+async function engine(
+  options: { savedTokens?: number; refuseRestore?: boolean; dropRead?: boolean } = {}
+) {
   const dir = path.join(makeTempDirSync("mokun-ws-"), "states");
   const states = new SavedStates(dir, () => Promise.resolve(1_000_000));
   const calls: string[] = [];
@@ -52,14 +54,22 @@ async function engine(options: { savedTokens?: number; refuseRestore?: boolean }
       const body = JSON.parse(text) as Record<string, unknown>;
       if (request.headers.authorization !== `Bearer ${KEY}`)
         return void response.writeHead(401).end();
-      if (request.url === "/v1/completions") {
+      if (request.url === "/completion") {
         held = (body.prompt as number[]).length;
         calls.push(`read ${held}`);
         response.writeHead(200, { "content-type": "text/event-stream" });
         const progress = { total: held, cache: 0, processed: held / 2, time_ms: 2_000 };
-        response.write(`data: ${JSON.stringify({ choices: [], prompt_progress: progress })}\n\n`);
-        const last = { choices: [{ index: 0, text: "", finish_reason: "length" }] };
-        return void response.end(`data: ${JSON.stringify(last)}\n\ndata: [DONE]\n\n`);
+        const event = {
+          index: 0,
+          content: "",
+          tokens: [0],
+          stop: false,
+          prompt_progress: progress
+        };
+        response.write(`data: ${JSON.stringify(event)}\n\n`);
+        if (options.dropRead) return void response.end();
+        const last = { index: 0, content: "", tokens: [], stop: true, stop_type: "limit" };
+        return void response.end(`data: ${JSON.stringify(last)}\n\n`);
       }
       const refused = options.refuseRestore && request.url?.endsWith("restore");
       response.writeHead(refused ? 400 : 200, { "content-type": "application/json" });
@@ -105,6 +115,12 @@ describe("WarmStart", () => {
     calls.length = 0;
     await warm.before(request("s3", "run 2"));
     expect(calls).toEqual(["read 1", "restore"]);
+  });
+
+  it("saves nothing when the reading broke off", async () => {
+    const { states, calls, request } = await engine({ dropRead: true });
+    await new WarmStart(states).before(request("s1"));
+    expect(calls).toEqual([`read ${HEAD_TOKENS}`]);
   });
 
   it("prefers the conversation the engine held when it stopped", async () => {
