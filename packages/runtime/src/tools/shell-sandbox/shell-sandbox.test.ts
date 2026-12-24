@@ -268,7 +268,8 @@ describe("resolveShellSpawnPlan", () => {
       transport: "pipe"
     });
     expect(plan.sandboxed).toBe(true);
-    expect(plan.containment).toEqual({ helper: "sandbox-exec", offline: true });
+    // The pinned socket paths depend on what runs on the machine.
+    expect(plan.containment).toMatchObject({ helper: "sandbox-exec", offline: true });
     expect(plan.argv[0]).toBe("/usr/bin/sandbox-exec");
     expect(plan.argv[1]).toBe("-p");
     expect(plan.argv[2]).toContain("(deny default)");

@@ -68,11 +68,12 @@ function planSeatbeltSpawn(
   const socketDir = profileInput.localServers ? ensureSandboxSocketDir(input.workspaceRoot) : null;
   ensureCacheRootParents();
   const scoped = { ...profileInput, ...(socketDir ? { unixSocketDir: socketDir } : {}) };
+  const pinnedSocketPaths = socketPathsToPin(scoped);
   const profile = buildSeatbeltProfile({
     ...scoped,
     ...(proxyPort === undefined ? {} : { registryProxyPort: proxyPort }),
     protectedLoopbackPorts: sandboxProtectedLoopbackPorts(),
-    pinnedSocketPaths: socketPathsToPin(scoped)
+    pinnedSocketPaths
   });
   const env = {
     ...input.env,
@@ -100,7 +101,7 @@ function planSeatbeltSpawn(
     ],
     env,
     sandboxed: true,
-    containment: containmentOf("sandbox-exec", profileInput),
+    containment: containmentOf("sandbox-exec", { ...profileInput, pinnedSocketPaths }),
     ...(offlineNote ? { networkNote: offlineNote } : {})
   };
 }

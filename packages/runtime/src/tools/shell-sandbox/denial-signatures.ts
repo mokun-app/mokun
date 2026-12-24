@@ -24,6 +24,7 @@ import { grantableCredentialFile } from "./credential-deny.js";
 import { holdsGitRepository } from "./git-protected-paths.js";
 import { segmentCommandWord, splitShellCommandSegments } from "../shell-command-segments.js";
 import { SWIFT_IN_SANDBOX_FLAG } from "./in-sandbox-switches.js";
+import { canonicalizeSandboxPath } from "./sandbox-canonical-path.js";
 import type { OsSandboxHelper } from "./os-sandbox-readiness.js";
 import { windowsLoopbackClosed } from "./windows-sandbox.js";
 import type { ReadOnlyDocument, SandboxWidening, ShellContainment } from "./types.js";
@@ -382,6 +383,44 @@ function repositoryNote(output: string | undefined, cwd: string | undefined): st
 }
 
 /**
+ * The held sockets behind the pinned paths a denial line names. `pinned` holds
+ * each socket and every folder above it, so a denied `mv` or `rm` of a folder
+ * names one of them, and the sockets are the pinned paths with none below.
+ */
+export function deniedSocketPaths(
+  output: string,
+  cwd: string | undefined,
+  pinned: readonly string[]
+): string[] {
+  const sockets = pinned.filter((at) => !pinned.some((other) => other.startsWith(`${at}/`)));
+  const held = new Set<string>();
+  for (const line of output.split(/\r?\n/)) {
+    if (!FILESYSTEM_DENIAL_LINE_RE.test(line)) continue;
+    for (const token of line.split(/[\s'"`:()[\],]+/)) {
+      if (!token || (!cwd && !path.isAbsolute(token))) continue;
+      const target = canonicalizeSandboxPath(path.resolve(cwd ?? "/", token));
+      if (!pinned.includes(target)) continue;
+      for (const socket of sockets) {
+        if (socket === target || socket.startsWith(`${target}/`)) held.add(socket);
+      }
+    }
+  }
+  return [...held];
+}
+
+function socketNote(
+  output: string | undefined,
+  cwd: string | undefined,
+  pinned: readonly string[] | undefined
+): string {
+  if (!output || !pinned || pinned.length === 0) return "";
+  const held = deniedSocketPaths(output, cwd, pinned);
+  if (held.length === 0) return "";
+  const names = held.map((socket) => `\`${socket}\``).join(", ");
+  return `A running program holds ${held.length === 1 ? "a socket" : "sockets"} at ${names}, so the sandbox keeps ${held.length === 1 ? "it" : "them"} and the folders above in place. They can be moved or removed once that program has stopped. `;
+}
+
+/**
  * The project documents a denial line names, by path or, for a relative
  * spelling, by resolving against `cwd`. The sandbox keeps them read-only
  * inside the folder that holds them, so the failure is the same bare EPERM as
@@ -554,6 +593,8 @@ export function sandboxEscalateHint(
     facts?: SandboxWidening;
     /** Project documents this spawn kept read-only. */
     readOnlyDocuments?: readonly ReadOnlyDocument[];
+    /** `ShellContainment.pinnedSocketPaths` of this spawn. */
+    pinnedSocketPaths?: readonly string[];
   }
 ): string {
   const facts = [...NEUTRAL_FACTS, ...adapterFacts(helper)];
@@ -562,7 +603,7 @@ export function sandboxEscalateHint(
   // A note about what was denied already says whether and how to escalate (or
   // that escalating is wrong, for a read-only document): the generic sentence
   // beside it would contradict it.
-  const specific = `${simulatorNote(helper, fetch?.output)}${credentialNote(fetch?.output, fetch?.facts)}${hostNote(fetch?.facts)}${documentNote(fetch?.output, fetch?.cwd, fetch?.readOnlyDocuments)}${repositoryNote(fetch?.output, fetch?.cwd)}${credentialHelperNote(fetch?.output)}${gitConfigNote(fetch?.output)}`;
+  const specific = `${simulatorNote(helper, fetch?.output)}${credentialNote(fetch?.output, fetch?.facts)}${hostNote(fetch?.facts)}${documentNote(fetch?.output, fetch?.cwd, fetch?.readOnlyDocuments)}${repositoryNote(fetch?.output, fetch?.cwd)}${socketNote(fetch?.output, fetch?.cwd, fetch?.pinnedSocketPaths)}${credentialHelperNote(fetch?.output)}${gitConfigNote(fetch?.output)}`;
   const escalate = specific
     ? ""
     : inSandbox

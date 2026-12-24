@@ -281,6 +281,9 @@ export function appendOsSandboxHint(
   const facts = noteSandboxDenial(context, hintSource);
   const hint = sandboxEscalateHint(context.containment.helper, {
     ...context,
+    ...(context.containment.pinnedSocketPaths
+      ? { pinnedSocketPaths: context.containment.pinnedSocketPaths }
+      : {}),
     output: hintSource,
     ...(facts ? { facts } : {})
   });

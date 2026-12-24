@@ -45,6 +45,8 @@ export interface ShellContainment {
   helper: OsSandboxHelper;
   /** The profile grants no outbound network (`!fullNetwork`). */
   offline: boolean;
+  /** The sockets and folders this spawn may not move or remove; a denial naming one says why. */
+  pinnedSocketPaths?: readonly string[];
 }
 
 export interface ShellSpawnPlan {

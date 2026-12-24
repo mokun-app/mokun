@@ -67,7 +67,12 @@ export function containmentOf(
   helper: ShellContainment["helper"],
   profileInput: ShellSandboxProfileInput
 ): ShellContainment {
-  return { helper, offline: !profileInput.fullNetwork };
+  const pinned = profileInput.pinnedSocketPaths;
+  return {
+    helper,
+    offline: !profileInput.fullNetwork,
+    ...(pinned?.length ? { pinnedSocketPaths: pinned } : {})
+  };
 }
 
 /**

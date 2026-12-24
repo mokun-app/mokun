@@ -5,11 +5,12 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { appendOsSandboxHint } from "../definitions/handlers/shell/shell-result-interpretation.js";
 import { canonicalizeSandboxPath } from "./sandbox-canonical-path.js";
 import { buildSeatbeltProfile } from "./profile-generator.js";
 import { parseBoundSocketPaths, socketPinPaths } from "./socket-protection.js";
 
-const base = { workspaceRoot: "/Users/example/project", fullNetwork: false };
+const base = { workspaceRoot: "/Users/demo/project", fullNetwork: false };
 
 describe("socket pins in the Seatbelt profile", () => {
   it("denies removing each pinned path, escaped, and nothing else", () => {
@@ -78,5 +79,41 @@ describe.skipIf(process.platform === "win32")("paths pinned for bound sockets", 
     expect(one).toContain(sockets[0]);
     expect(one).not.toContain(sockets[1]);
     expect(socketPinPaths(sockets, [temp], [], { sockets: 8, pathBytes: 8 })).toEqual([]);
+  });
+});
+
+describe.skipIf(process.platform === "win32")("the hint for a denial a socket pin caused", () => {
+  const socket = "/Users/demo/project/tmp/sockets/web.sock";
+  const pinned = [
+    socket,
+    path.dirname(socket),
+    "/Users/demo/project/tmp",
+    "/Users/demo/project",
+    "/Users/demo",
+    "/Users"
+  ];
+  const containment = { helper: "sandbox-exec", offline: true, pinnedSocketPaths: pinned } as const;
+  const hintFor = (output: string) =>
+    appendOsSandboxHint(output, output, {
+      containment,
+      failed: true,
+      cwd: "/Users/demo/project"
+    });
+
+  it.each([
+    "rm: tmp/sockets/web.sock: Operation not permitted\nrm: tmp: Directory not empty",
+    "mv: rename tmp to old: Operation not permitted",
+    "Error: EPERM: operation not permitted, unlink '/Users/demo/project/tmp/sockets'"
+  ])("names the held socket for %s", (output) => {
+    const hint = hintFor(output);
+    expect(hint).toContain(`A running program holds a socket at \`${socket}\``);
+    expect(hint).toContain("once that program has stopped");
+    expect(hint).not.toContain("escalate=true");
+  });
+
+  it("says nothing about sockets for a denied path that is not pinned", () => {
+    const hint = hintFor("touch: tmp/sockets/note: Operation not permitted");
+    expect(hint).toContain("OS sandbox denied");
+    expect(hint).not.toContain("socket at");
   });
 });
