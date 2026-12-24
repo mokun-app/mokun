@@ -7,6 +7,7 @@ import { getGlobalConfigDir } from "@mokun/core";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
+import { PROJECT_CONSENT_ENTRIES } from "../workspace-write/path-identity.js";
 import { wrapAgentShellCommand } from "./agent-shell-path.js";
 import { sandboxSocketDirFor } from "./cache-paths.js";
 import { resolveShellSpawnPlan } from "./resolve-shell-spawn-plan.js";
@@ -125,6 +126,66 @@ describe.skipIf(!onMac)("folders of the project consent files (macOS)", () => {
     }
     expect(existsSync(path.join(project, ".claude", "settings.local.json"))).toBe(false);
   }, 30_000);
+});
+
+describe.skipIf(!onMac)("every project consent entry under the sandbox (macOS)", () => {
+  // Git owns the shared layers, so they stay writable; content gates judge what they say.
+  const targets = PROJECT_CONSENT_ENTRIES.map((entry) => ({
+    file: [...entry.segments, ...(entry.kind === "dir" ? ["x.md"] : [])].join("/"),
+    shared: entry.layer === "shared"
+  }));
+  const report = (op: string, file: string, command: string) =>
+    `{ ${command}; } 2>/dev/null && echo "did ${op} ${file}"`;
+  const done = (stdout: string) => stdout.split("\n").filter(Boolean).sort();
+  const allowed = (ops: readonly string[]) =>
+    targets
+      .filter((target) => target.shared)
+      .flatMap((target) => ops.map((op) => `did ${op} ${target.file}`))
+      .sort();
+
+  function projectWith(state: "folders" | "files"): string {
+    const project = makeTempDirSync("mokun-consent-entries-");
+    for (const { file } of targets) {
+      mkdirSync(path.dirname(path.join(project, file)), { recursive: true });
+      if (state === "files") writeFileSync(path.join(project, file), "original\n");
+    }
+    return project;
+  }
+
+  it("changes, replaces and deletes only the shared files", async () => {
+    setShellSandboxRuntimeConfig({ mode: "prefer", fullNetwork: false });
+    const project = projectWith("files");
+    const commands = targets.flatMap(({ file }) => [
+      report("overwrite", file, `echo over > ${file}`),
+      report("append", file, `echo more >> ${file}`),
+      report("replace", file, `echo next > next.tmp && mv next.tmp ${file}`),
+      report("delete", file, `rm ${file}`)
+    ]);
+    const result = await runSandboxed(
+      [...commands, report("move", ".claude", "mv .claude aside")].join("; "),
+      project
+    );
+    expect(done(result.stdout)).toEqual(allowed(["overwrite", "append", "replace", "delete"]));
+    for (const { file, shared } of targets) {
+      if (!shared) expect(readFileSync(path.join(project, file), "utf8"), file).toBe("original\n");
+    }
+  }, 30_000);
+
+  it.each(["folders", "none"] as const)(
+    "creates only the shared files where they are missing (existing: %s)",
+    async (state) => {
+      setShellSandboxRuntimeConfig({ mode: "prefer", fullNetwork: false });
+      const project =
+        state === "folders" ? projectWith("folders") : makeTempDirSync("mokun-consent-none-");
+      const commands = targets.map(({ file }) =>
+        report("create", file, `mkdir -p ${path.dirname(file)} && echo new > ${file}`)
+      );
+      const notes = report("create", "notes", "mkdir -p .claude && echo n > .claude/notes.md");
+      const result = await runSandboxed([...commands, notes].join("; "), project);
+      expect(done(result.stdout)).toEqual([...allowed(["create"]), "did create notes"].sort());
+    },
+    30_000
+  );
 });
 
 describe.skipIf(!onMac)("Unix sockets of other programs (macOS)", () => {

@@ -38,7 +38,8 @@ export const PROJECT_AGENT_DEFINITION_SEGMENTS = [
 /**
  * Project files a later run trusts as consent, rules or settings, relative to a
  * write root. One declaration for every actor that must not grant itself consent:
- * the shell sandboxes deny them all (a model-run command writes none), and the
+ * the shell sandboxes deny the `local` and `definitions` layers (see `layer`;
+ * `shared` files stay writable there so git can rewrite them), and the
  * file-write plane takes the two classes apart —
  *  - `refused`: only Mokun's own editors change it (permission rules, project
  *    settings, agent definitions); a write to it, or to a link that lands on
