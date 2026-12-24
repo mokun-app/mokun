@@ -56,7 +56,7 @@ function header(artifact: DocumentArtifact, file: string, what: string): string 
 
 function continuation(window: DocumentWindow): string {
   return window.next
-    ? `${window.text}\n\n[more: workspace_read {"ref":"${window.next}"}]`
+    ? `${window.text}\n\n[more: workspace_read ${JSON.stringify({ ref: window.next })}]`
     : window.text;
 }
 
@@ -110,7 +110,10 @@ function readSheetWindow(
           bounds.lastCol
         ).rows
       : [];
-  const sheetLabel = unit.ref?.split("!")[0] ?? unit.title ?? "";
+  // The sheet part of `'Name'!A1:C9`; a single-table file's ref is the range alone.
+  const sheetLabel = unit.ref
+    ? unit.ref.slice(0, Math.max(0, unit.ref.lastIndexOf("!")))
+    : (unit.title ?? "");
   const lastShown = shown[shown.length - 1];
   const remaining = lastShown ? sliced.rows.filter((row) => row.row > lastShown.row) : [];
   const lastCol = Number.isFinite(bounds.lastCol) ? bounds.lastCol : table.columns.length;

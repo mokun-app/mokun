@@ -10,7 +10,7 @@
 import { existsSync, readdirSync, statSync } from "node:fs";
 
 import { requiresDocumentExtraction } from "../../document-extractor.js";
-import { parseDocumentRef, type RefAnchor } from "../../document/ref.js";
+import { parseDocumentRef, unquoteSheet, type RefAnchor } from "../../document/ref.js";
 import type { AnalysisInput } from "../../run-analysis-load.js";
 import { sheetOnlyAnchor } from "../../run-analysis-tables.js";
 import {
@@ -69,13 +69,27 @@ export function splitAnalysisRef(
   ctx: GrantPathContext
 ): { file: string; anchor: RefAnchor | null } {
   const parsed = parseDocumentRef(ref);
-  if (parsed.anchor || !ref.includes("#")) return parsed;
-  if (tryResolveGrantedReadPath(ref, ctx, { mustExist: true })) return { file: ref, anchor: null };
-  const at = ref.lastIndexOf("#");
-  const sheet = ref.slice(at + 1).trim();
-  return sheet
-    ? { file: ref.slice(0, at).trim(), anchor: sheetOnlyAnchor(sheet) }
-    : { file: ref.slice(0, at).trim(), anchor: null };
+  const exists = (file: string) =>
+    tryResolveGrantedReadPath(file, ctx, { mustExist: true }) !== null;
+  // A sheet name such as `Item #2` ends in what reads as an anchor of the wrong file.
+  const misread = parsed.file.includes("#") && !exists(parsed.file);
+  if (!ref.includes("#") || (parsed.anchor && !misread)) return parsed;
+  if (exists(ref)) return { file: ref, anchor: null };
+  const found = sheetSeparator(ref, exists);
+  if (found === undefined && parsed.anchor) return parsed;
+  const at = found ?? ref.lastIndexOf("#");
+  const file = ref.slice(0, at).trim();
+  const sheet = unquoteSheet(ref.slice(at + 1));
+  return { file, anchor: sheet ? sheetOnlyAnchor(sheet) : null };
+}
+
+/** The `#` that ends the file name: the first one behind an existing file, so a sheet name keeps its own. */
+function sheetSeparator(ref: string, exists: (file: string) => boolean): number | undefined {
+  for (let at = ref.indexOf("#"); at >= 0; at = ref.indexOf("#", at + 1)) {
+    const file = ref.slice(0, at).trim();
+    if (file && exists(file)) return at;
+  }
+  return undefined;
 }
 
 export type ResolvedInputs = { ok: true; inputs: AnalysisInput[] } | { ok: false; error: string };

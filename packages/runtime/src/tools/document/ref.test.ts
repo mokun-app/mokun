@@ -4,6 +4,7 @@ import {
   columnIndex,
   columnLetters,
   formatDocumentRef,
+  formatRefAnchor,
   normalizeDocumentRef,
   parseDocumentRef,
   parseRangeBounds,
@@ -80,6 +81,16 @@ describe("document ref grammar", () => {
     );
     expect(normalizeDocumentRef("Bericht.pdf#Seite 4")).toBe("Bericht.pdf#p=4");
     expect(formatDocumentRef("x.pdf", null)).toBe("x.pdf");
+  });
+
+  it("reads a quoted sheet name that holds a #, with or without a file", () => {
+    for (const sheet of ["Item #", "#1", "a#b!c", "Bob's #2"]) {
+      const anchor = { kind: "range" as const, sheet, range: "A2:B9" };
+      for (const file of ["report #3.xlsx", "it's.xlsx", ""]) {
+        const ref = file ? formatDocumentRef(file, anchor) : formatRefAnchor(anchor);
+        expect(parseDocumentRef(ref), ref).toEqual({ file, anchor });
+      }
+    }
   });
 
   it("maps column letters and ranges", () => {

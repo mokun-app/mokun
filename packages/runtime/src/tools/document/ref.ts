@@ -195,7 +195,8 @@ function parseKeyValueAnchor(raw: string): RefAnchor | null {
   return null;
 }
 
-function unquoteSheet(raw: string): string {
+/** The sheet name a `'…'` spelling stands for; any other text as it is, trimmed. */
+export function unquoteSheet(raw: string): string {
   const trimmed = raw.trim();
   if (trimmed.length >= 2 && trimmed.startsWith("'") && trimmed.endsWith("'")) {
     return trimmed.slice(1, -1).replace(/''/g, "'");
@@ -249,12 +250,23 @@ export function parseRefAnchor(raw: string): RefAnchor | null {
 }
 
 /**
- * Split `file#anchor`. The LAST `#` whose tail parses as an anchor wins, so a
- * file name that itself contains `#` still resolves. A string without a
- * parseable anchor is all file.
+ * `file#'sheet'!range` (or the bare `'sheet'!range`): the quotes bound the
+ * sheet name, so a `#` inside it separates nothing.
+ */
+const QUOTED_SHEET_TAIL_RE = /(?:^|#)('(?:[^']|'')*'![^!#']*)$/;
+
+/**
+ * Split `file#anchor`. A quoted sheet tail is the anchor; else the LAST `#`
+ * whose tail parses as one wins, so a file name that itself contains `#` still
+ * resolves. A string without a parseable anchor is all file.
  */
 export function parseDocumentRef(input: string): ParsedDocumentRef {
   const text = input.trim();
+  const quoted = QUOTED_SHEET_TAIL_RE.exec(text);
+  const sheetRange = quoted ? parseRefAnchor(quoted[1]!) : null;
+  if (quoted && sheetRange) {
+    return { file: text.slice(0, quoted.index).trim(), anchor: sheetRange };
+  }
   for (let at = text.lastIndexOf("#"); at >= 0; at = text.lastIndexOf("#", at - 1)) {
     const anchor = parseRefAnchor(text.slice(at + 1));
     if (anchor) return { file: text.slice(0, at).trim(), anchor };

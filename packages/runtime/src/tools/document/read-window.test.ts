@@ -102,6 +102,61 @@ describe("readDocumentWindow continuation chain", () => {
   });
 });
 
+describe("readDocumentWindow sheet continuation refs", () => {
+  function sheet(name: string, quoted: string): DocumentUnit {
+    const rows = [1, 2, 3, 4].map((row) => ({
+      row,
+      ref: `${quoted}!A${row}`,
+      cells: [`row-${row} ${"y".repeat(60)}`]
+    }));
+    return {
+      kind: "sheet",
+      index: 1,
+      title: name,
+      ref: quoted ? `${quoted}!A1:A4` : "A1:A4",
+      text: rows.map((r) => r.cells[0]).join("\n"),
+      tables: [{ index: 1, ...(name ? { sheet: name } : {}), range: "A1:A4", columns: ["A"], rows }]
+    };
+  }
+
+  /** Follows each announced ref the way a model does: parse the JSON call, parse the ref. */
+  function follow(doc: DocumentArtifact): string {
+    let anchor: RefAnchor = { kind: "range", range: "A1:A4" };
+    if (doc.units[0]!.title) anchor = { ...anchor, sheet: doc.units[0]!.title };
+    let seen = "";
+    for (let reads = 0; reads < 10; reads++) {
+      const text = readDocumentWindow(doc, { file: "plan #2.xlsx", anchor, maxChars: 100 });
+      seen += text;
+      const call = /\[more: workspace_read (\{.*\})\]/.exec(text)?.[1];
+      if (!call) return seen;
+      const next = parseDocumentRef((JSON.parse(call) as { ref: string }).ref);
+      expect(next.file).toBe("plan #2.xlsx");
+      anchor = next.anchor!;
+    }
+    return seen;
+  }
+
+  it.each([
+    "Item #",
+    "#2 Plan",
+    'Say "hi" 100%',
+    "Bob's list",
+    "Alert!",
+    "bilan à côté",
+    "売上 #1"
+  ])("reaches every row of the sheet %s", (name) => {
+    const seen = follow(artifact([sheet(name, `'${name.replace(/'/g, "''")}'`)]));
+    expect(seen).not.toContain("Error:");
+    expect(seen).toContain("row-4");
+  });
+
+  it("continues a single-table file that names no sheet", () => {
+    const seen = follow(artifact([sheet("", "")]));
+    expect(seen).not.toContain("Error:");
+    expect(seen).toContain("row-4");
+  });
+});
+
 describe("readDocumentWindow window scaling", () => {
   const rows = Array.from({ length: 1_200 }, (_, i) => `row-${i + 1}`).join("\n");
   const shownLines = (budget: number | undefined) =>
