@@ -14,7 +14,10 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
-/** Dot-directories and dot-files of the home that hold credentials, on every platform. */
+/**
+ * Directories and files of the home that hold credentials, on every platform. The kind matters:
+ * an adapter masks a directory another way than a file, and Windows creates a missing one.
+ */
 const HOME_CREDENTIAL_DIRECTORIES = [
   ".ssh",
   ".aws",
@@ -32,25 +35,15 @@ const HOME_CREDENTIAL_DIRECTORIES = [
   ".config/heroku",
   ".config/flyctl",
   ".fly",
-  // Token files inside toolchain homes that home-read-confinement opens.
-  ".gem/credentials",
-  ".pub-cache/credentials.json",
-  ".ivy2/.credentials",
-  ".sbt/.credentials",
-  ".hex/hex.config",
-  ".rye/credentials",
-  ".pulumi/credentials.json",
   ".foundry/keystores",
   ".config/configstore",
   ".config/.wrangler",
   ".wrangler",
-  ".fly",
   ".vercel",
   ".local/share/com.vercel.cli",
   ".local/share/opencode",
   ".huggingface",
   ".config/huggingface",
-  ".cache/huggingface/stored_tokens",
   ".codex",
   ".terraform.d/plugin-cache-credentials",
   ".zsh_sessions",
@@ -90,7 +83,6 @@ const HOME_CREDENTIAL_FILES = [
   ".cargo/credentials.toml",
   ".config/composer/auth.json",
   ".composer/auth.json",
-  ".gem/credentials",
   ".vault-token",
   ".pgpass",
   ".my.cnf",
@@ -98,6 +90,15 @@ const HOME_CREDENTIAL_FILES = [
   ".claude.json",
   ".claude.json.backup",
   ".cache/huggingface/token",
+  ".cache/huggingface/stored_tokens",
+  // Token files inside toolchain homes that home-read-confinement opens.
+  ".gem/credentials",
+  ".pub-cache/credentials.json",
+  ".ivy2/.credentials",
+  ".sbt/.credentials",
+  ".hex/hex.config",
+  ".rye/credentials",
+  ".pulumi/credentials.json",
   // Shell and REPL histories carry pasted tokens and connection strings.
   ".zsh_history",
   ".bash_history",

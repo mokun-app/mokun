@@ -48,7 +48,6 @@ import {
   resolveMokunStateProtection,
   rootsInsideMokunState,
   resolveDeferredWriteDenials,
-  resolveSandboxSecretDenyPaths,
   resolveToolchainCachePaths
 } from "./cache-paths.js";
 import { readableCredentialFiles } from "./committed-credentials.js";
@@ -66,9 +65,12 @@ import {
 import type { ShellSandboxProfileInput } from "./types.js";
 import { setSandboxAccountsSource } from "./windows-repo-ownership.js";
 import {
+  clearMisplacedSecretFiles,
   mokunStateFiles,
   lastingSecretExclusions,
   refreshProfileGrant,
+  secretDenyReadPaths,
+  sessionSecretDenies,
   withoutRecorded,
   type ProfileExclusionModules
 } from "./windows-secret-exclusions.js";
@@ -355,11 +357,6 @@ function isCovered(root: string, granted: readonly string[]): boolean {
   });
 }
 
-function secretDenyReadPaths(): string[] {
-  const secrets = resolveSandboxSecretDenyPaths();
-  return [...secrets.directories, ...secrets.files];
-}
-
 async function profileReadIsCurrent(
   srt: ProfileExclusionModules,
   srtWin: ReturnType<typeof srtWinSpawn>
@@ -378,6 +375,7 @@ async function initializeSession(input: ShellSandboxProfileInput): Promise<void>
     throw new Error("The Windows sandbox helper (srt-win.exe) is missing from this installation.");
   const modules = await loadModules();
   const writable = windowsWritableRoots(input);
+  clearMisplacedSecretFiles();
   const secrets = secretDenyReadPaths();
   const stateFiles = mokunStateFiles(writable);
   const recorded = await refreshProfileGrant(
@@ -392,7 +390,7 @@ async function initializeSession(input: ShellSandboxProfileInput): Promise<void>
     // proxy env (and auth token) when its profile allows network.
     network: { allowedDomains: ["*"], deniedDomains: [], allowLocalBinding },
     filesystem: {
-      denyRead: secrets.filter((secret) => !recorded.has(secret)),
+      denyRead: sessionSecretDenies(recorded),
       allowWrite: writable,
       denyWrite: []
     },
@@ -479,7 +477,7 @@ function missingGrant(
       sandboxUserSid: current.sandboxUserSid,
       read: [],
       write: current.modules.srt.expandWindowsFsPaths(missing, { mode: "grant" }),
-      denyRead: secretDenyReadPaths().filter((secret) => !current.recorded.has(secret)),
+      denyRead: sessionSecretDenies(current.recorded),
       denyWrite: [],
       srtWin: srtWinSpawn(current.helperPath)
     }

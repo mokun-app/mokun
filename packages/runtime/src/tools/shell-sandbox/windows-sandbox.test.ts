@@ -308,6 +308,23 @@ describe("windows sandbox adapter", () => {
     expect(keptDenies).toEqual(sessionDenies);
   });
 
+  it("names a denied directory as one, so a missing one is not created as a file", async () => {
+    vi.stubEnv("MOKUN_SRT_WIN", process.execPath);
+    const { modules, initialize } = fakeModules();
+    setWindowsSandboxModulesForTest(modules);
+    await prepareWindowsSandboxSession({
+      workspaceRoot: makeTempDirSync("mokun-win-denies-"),
+      fullNetwork: false
+    });
+    const { denyRead } = (initialize.mock.calls[0]?.[0] as { filesystem: { denyRead: string[] } })
+      .filesystem;
+    const home = (...parts: string[]) => path.join(os.homedir(), ...parts);
+    expect(denyRead).toContain(home(".ssh") + path.sep);
+    expect(denyRead).not.toContain(home(".ssh"));
+    expect(denyRead).toContain(home(".netrc"));
+    expect(denyRead).toContain(home(".pulumi", "credentials.json"));
+  });
+
   it("grants another project's folder through the async kept grant before its commands", async () => {
     vi.stubEnv("MOKUN_SRT_WIN", process.execPath);
     const { modules, grantKept, grantKeptSync } = fakeModules();

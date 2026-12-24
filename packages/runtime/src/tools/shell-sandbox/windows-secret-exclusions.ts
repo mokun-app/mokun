@@ -19,7 +19,8 @@ import path from "node:path";
 
 import { isAtomicTempSibling } from "../../utils/atomic-write.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { resolveMokunStateProtection } from "./cache-paths.js";
+import { clearEmptyFilesAt } from "../../utils/misplaced-file.js";
+import { resolveMokunStateProtection, resolveSandboxSecretDenyPaths } from "./cache-paths.js";
 import { trimTrailing } from "../../utils/char-trim.js";
 
 type SrtModule = typeof import("@anthropic-ai/sandbox-runtime");
@@ -37,6 +38,31 @@ function normalized(target: string): string {
 
 function contains(outer: string, inner: string): boolean {
   return inner === outer || inner.startsWith(`${outer}\\`);
+}
+
+/** Every secret store no sandboxed command reads. */
+export function secretDenyReadPaths(): string[] {
+  const secrets = resolveSandboxSecretDenyPaths();
+  return [...secrets.directories, ...secrets.files];
+}
+
+/**
+ * The session's own secret denies: what the profile grant has not recorded. srt-win creates a
+ * missing target to carry its deny, an empty file unless the path ends in a separator; a file in
+ * the place of `.ssh` or Mokun's secrets would keep their owner from ever creating the directory.
+ */
+export function sessionSecretDenies(recorded: ReadonlySet<string>): string[] {
+  const { directories, files } = resolveSandboxSecretDenyPaths();
+  const open = (target: string): boolean => !recorded.has(target);
+  return [
+    ...directories.filter(open).map((directory) => `${directory}${path.sep}`),
+    ...files.filter(open)
+  ];
+}
+
+/** Before the grant and the denies: an empty file in the place of a secret directory goes. */
+export function clearMisplacedSecretFiles(): void {
+  if (process.platform === "win32") clearEmptyFilesAt(resolveSandboxSecretDenyPaths().directories);
 }
 
 /**
