@@ -34,6 +34,7 @@ public object DestructiveActions {
         "backup.replace",
         "message.restore",
         "provider.remove",
+        "localModel.delete",
     )
 
     /** Reversible rows the Android client may offer: they never open a dialog. */
