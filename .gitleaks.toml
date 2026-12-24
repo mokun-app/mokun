@@ -5,7 +5,8 @@ useDefault = true
 
 # Only invented fixtures and content hashes are allowlisted. Each path is a
 # test that feeds a made-up credential to a redaction/export/sandbox code path,
-# or a pin file whose values are sha256 digests of release archives.
+# or a pin file whose values are sha256 digests of release archives. The scan reads
+# the whole history, so a test that moved keeps its earlier folder in its pattern.
 [[allowlists]]
 description = "sha256 digests of pinned release archives and model files"
 targetRules = ["generic-api-key"]
@@ -18,10 +19,10 @@ description = "invented credentials in redaction, export and sandbox tests"
 targetRules = ["generic-api-key", "aws-access-token"]
 paths = [
   '''^apps/tauri-gui/src/domain/(browser-pane-keys|browser-pane|design-frame-url)\.test\.ts$''',
-  '''^packages/runtime/src/agent/session/(session-export|session-transcript-text|session-store-write)\.test\.ts$''',
+  '''^packages/runtime/src/agent/(session/)?(session-export|session-transcript-text|session-store-write)\.test\.ts$''',
   '''^packages/runtime/src/project-knowledge/project-knowledge-folder\.test\.ts$''',
   '''^packages/runtime/src/support/(diagnostic-redaction|diagnostics-export)\.test\.ts$''',
-  '''^packages/runtime/src/utils/redaction\.test\.ts$''',
+  '''^packages/runtime/src/(replay|utils)/redaction\.test\.ts$''',
   '''^packages/runtime/src/backup/setup-bundle\.test\.ts$''',
   '''^packages/runtime/src/mcp/auto-onboarding-service\.test\.ts$''',
   '''^packages/runtime/src/tools/shell-sandbox/shell-sandbox\.integration\.test\.ts$''',
