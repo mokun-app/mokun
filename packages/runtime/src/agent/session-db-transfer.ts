@@ -52,8 +52,10 @@ export function storedSessionIdsIn(sessionsDir: string): Set<string> {
 }
 
 function copySession(db: DatabaseSync, id: string, rev: number | null): void {
+  // `preview` is added on open, outside the shared column list.
+  const columns = `${SESSION_COLUMNS}, preview`;
   db.prepare(
-    `INSERT INTO main.sessions (${SESSION_COLUMNS}) SELECT ${SESSION_COLUMNS} FROM backup.sessions WHERE id = ?`
+    `INSERT INTO main.sessions (${columns}) SELECT ${columns} FROM backup.sessions WHERE id = ?`
   ).run(id);
   db.prepare(
     `INSERT INTO main.messages (session_id, seq, restore_index, order_value, role, created_at, message_json)

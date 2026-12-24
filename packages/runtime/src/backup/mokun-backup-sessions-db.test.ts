@@ -216,4 +216,28 @@ describe("session database in a backup", () => {
     expect(titles.has("broken")).toBe(false);
     expect(loadSession("json-only")?.messages.map((m) => m.text)).toEqual(["from the archive"]);
   }, 60_000);
+
+  it("restores each chat with its preview line", async () => {
+    const { configDir } = await useFreshHome("mokun-backup-src-");
+    saveSession(
+      "menu",
+      {
+        messages: [
+          { role: "user", text: "plan the menu", createdAt: 1 },
+          { role: "assistant", text: "Three courses, dessert last.", createdAt: 2 }
+        ]
+      },
+      defaultSettings
+    );
+    const previewOf = () => listSessions().find((session) => session.id === "menu")?.preview;
+    const saved = previewOf();
+    expect(saved).toContain("Three courses");
+    const zip = path.join(await makeTempDir("mokun-backup-zip-"), "backup.zip");
+    await exportMokunBackup({ configDir, destinationPath: zip });
+
+    const target = await useFreshHome("mokun-backup-dst-");
+    await importMokunBackup({ configDir: target.configDir, archivePath: zip, mode: "merge" });
+
+    expect(previewOf()).toBe(saved);
+  }, 60_000);
 });
