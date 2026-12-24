@@ -10,7 +10,7 @@ import {
   type HarnessStopArgs,
   type LiveHarnessStopCode
 } from "../../harness-stop.js";
-import { DISPLAY_LOCALES } from "../display-locale.js";
+import { DISPLAY_LOCALES } from "../../../utils/display-locale.js";
 import { localizeWireMessages } from "../localize-wire.js";
 import {
   HARNESS_BLOCK_CATALOGS,

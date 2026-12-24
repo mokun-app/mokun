@@ -8,7 +8,7 @@
 
 import type { IDocumentDefaultsOptions } from "docx";
 
-import { detectTextLanguage } from "../agent/chat-language-quality.js";
+import { detectTextLanguage } from "../utils/chat-language-quality.js";
 import { isRtlLanguage } from "../utils/language-tags.js";
 import type { DocxSpec } from "./document-writer-types.js";
 

@@ -8,7 +8,11 @@
 
 import { isRecord } from "../../../utils/unknown-record.js";
 import type { NoticeArgs, NoticeKind, NoticePhraseArgs } from "../../agent-store-types.js";
-import { BASE_DISPLAY_LOCALE, isDisplayLocale, type DisplayLocale } from "../display-locale.js";
+import {
+  BASE_DISPLAY_LOCALE,
+  isDisplayLocale,
+  type DisplayLocale
+} from "../../../utils/display-locale.js";
 import type { WireMessageLocalizer } from "../localize-wire.js";
 import type { NoticeCatalog, NoticeRenderArgs } from "./notice-catalog-types.js";
 import { NOTICES_DE } from "./notices-de.js";

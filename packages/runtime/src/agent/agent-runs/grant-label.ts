@@ -5,7 +5,7 @@
  */
 
 import { formatToolLabel, toolLabelPhrase } from "../formatters/tool-labels.js";
-import type { DisplayLocale } from "../presentation/display-locale.js";
+import type { DisplayLocale } from "../../utils/display-locale.js";
 import { renderStepPhrase } from "../presentation/display-catalog/step-phrases.js";
 import { parsePermissionRule } from "../../permissions/permission-rules.js";
 

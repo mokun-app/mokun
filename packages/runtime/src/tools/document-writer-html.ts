@@ -26,7 +26,7 @@ import {
 } from "./definitions/handlers/sandbox-roots.js";
 import { officeSidecarCandidates } from "./definitions/write-target.js";
 import { officeFileMatchesSidecar, readOfficeSidecar } from "./office-sidecar.js";
-import { detectTextLanguage } from "../agent/chat-language-quality.js";
+import { detectTextLanguage } from "../utils/chat-language-quality.js";
 import { isRtlLanguage } from "../utils/language-tags.js";
 
 const MAX_IMAGE_WIDTH = 640;

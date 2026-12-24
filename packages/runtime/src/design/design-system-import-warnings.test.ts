@@ -7,7 +7,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { phrase } from "../agent/presentation/display-catalog/render-phrase.js";
 import { STEP_PROSE_EN } from "../agent/presentation/display-catalog/step-prose-en.js";
 import { renderStepPhrase } from "../agent/presentation/display-catalog/step-phrases.js";
-import { DISPLAY_LOCALES } from "../agent/presentation/display-locale.js";
+import { DISPLAY_LOCALES } from "../utils/display-locale.js";
 import { localizeActionResult } from "../ipc/localized-state.js";
 import { setQuickLookForTest } from "../tools/document/office-render.js";
 import type { DesignPackCatalog } from "./design-pack.js";

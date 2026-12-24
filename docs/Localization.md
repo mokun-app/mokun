@@ -70,7 +70,7 @@ uncommitted edit carries — and the file stays out of your commit.
    `register`, `style`, every `terms` entry and the `checks` with a native speaker. Platform words (Edit menu,
    Settings, keys) come from Apple's and Microsoft's localization of that language.
 2. **Contract.** Add the tag to `contracts/ui-locale.json` `locales` and to `DISPLAY_LOCALES` in
-   `packages/runtime/src/agent/presentation/display-locale.ts`.
+   `packages/runtime/src/utils/display-locale.ts`.
 3. **Runtime.** Add `notices-`, `harness-blocks-`, `step-titles-`, `step-prose-`, `status-prose-`, `explore-prose-`,
    `ask-prose-`, `result-prose-`, `outcome-prose-`, `catalog-copy-` and `speech-terms-<locale>.ts` in `display-catalog/`
    (and the `agent-grants-`, `agent-templates-`, `agent-triggers-` files, registered in `agent/agent-runs/`) and register them in `notices.ts`,

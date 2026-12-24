@@ -5,7 +5,7 @@ import {
   type NoticeArgsByKind,
   type NoticeKind
 } from "../../agent-store-types.js";
-import { DISPLAY_LOCALES } from "../display-locale.js";
+import { DISPLAY_LOCALES } from "../../../utils/display-locale.js";
 import { localizeWireMessages } from "../localize-wire.js";
 import { localizeNoticeMessage, NOTICE_CATALOGS, renderNoticeText } from "./notices.js";
 

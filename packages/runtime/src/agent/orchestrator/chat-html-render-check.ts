@@ -22,7 +22,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { ARTIFACT_LIBRARY_HOSTS } from "../provenance/artifact-network-policy.js";
+import { ARTIFACT_LIBRARY_HOSTS } from "../../tools/artifact-network-policy.js";
 import {
   inspectRenderedPage,
   type RenderedPageInspection

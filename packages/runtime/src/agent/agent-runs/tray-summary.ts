@@ -6,7 +6,7 @@
  */
 
 import type { AgentsStatusWire, AgentsTrayWire } from "../../ipc/protocol/agents.js";
-import { resolveDisplayLocale } from "../presentation/display-locale.js";
+import { resolveDisplayLocale } from "../../utils/display-locale.js";
 import { toolKindLabel } from "./grant-summary.js";
 import { hostTimeZone } from "./host-time-zone.js";
 import { DAY_MS, offsetAt } from "./schedule-clock.js";

@@ -7,7 +7,7 @@
 
 import type { AgentState } from "../../agent/agent-store-types.js";
 import { talkPhrasesFor } from "../../agent/presentation/display-catalog/talk-phrases.js";
-import { resolveDisplayLocale } from "../../agent/presentation/display-locale.js";
+import { resolveDisplayLocale } from "../../utils/display-locale.js";
 import type { PresentationIcon, TurnStepSnapshot } from "../../agent/presentation/types.js";
 
 /**

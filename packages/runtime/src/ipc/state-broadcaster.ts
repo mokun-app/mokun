@@ -24,7 +24,7 @@ import type { AgentsStatusWire } from "./protocol/agents.js";
 import { projectBackgroundTasks, type BackgroundTaskWire } from "./background-tasks-wire.js";
 import { SnapshotWireCaches } from "./state-snapshot-cache.js";
 import { StateFrameBackpressure } from "./state-frame-backpressure.js";
-import { BASE_DISPLAY_LOCALE } from "../agent/presentation/display-locale.js";
+import { BASE_DISPLAY_LOCALE } from "../utils/display-locale.js";
 import { timeSessionOp } from "../utils/session-timing.js";
 import {
   companionPathScope,

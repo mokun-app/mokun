@@ -11,7 +11,7 @@
 import { asScalarString } from "../../../utils/unknown-record.js";
 import { readFile } from "node:fs/promises";
 
-import { detectTextLanguage } from "../../../agent/chat-language-quality.js";
+import { detectTextLanguage } from "../../../utils/chat-language-quality.js";
 import { openPdfDocument, type PdfjsDocument } from "../pdfjs-loader.js";
 import { ocrPdfPages } from "../platform-services.js";
 import type { DocumentTable, DocumentUnit } from "../types.js";

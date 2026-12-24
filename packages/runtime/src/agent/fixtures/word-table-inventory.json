@@ -1,7 +1,7 @@
 {
   "reviewed": "2026-10-07",
   "files": {
-    "agent/chat-language-quality.ts": {
+    "utils/chat-language-quality.ts": {
       "count": 6,
       "kind": "language-id",
       "note": "detectTextLanguage function words — output locale only"
@@ -106,7 +106,7 @@
       "kind": "code-or-enum",
       "note": "project file paths per stack (App.xcodeproj/project.pbxproj is one file, not a directory) — reviewed 2026-11-28"
     },
-    "agent/provenance/artifact-network-policy.ts": {
+    "tools/artifact-network-policy.ts": {
       "count": 1,
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"

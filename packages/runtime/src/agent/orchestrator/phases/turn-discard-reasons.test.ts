@@ -7,7 +7,7 @@ import {
   type StepProseKey
 } from "../../presentation/display-catalog/step-prose-en.js";
 import { renderStepPhrase } from "../../presentation/display-catalog/step-phrases.js";
-import { DISPLAY_LOCALES } from "../../presentation/display-locale.js";
+import { DISPLAY_LOCALES } from "../../../utils/display-locale.js";
 import { resolveTurnDiscardNotice } from "../../turn-discard-policy.js";
 import {
   discardReason,

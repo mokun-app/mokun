@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DISPLAY_LOCALES } from "../presentation/display-locale.js";
+import { DISPLAY_LOCALES } from "../../utils/display-locale.js";
 import type { AgentTrigger } from "../sub-agent/agent-definition-fields.js";
 import { describeTrigger, previewTrigger } from "./trigger-summary.js";
 

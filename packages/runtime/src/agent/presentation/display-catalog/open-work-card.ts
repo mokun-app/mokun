@@ -11,7 +11,11 @@ import {
   unverifiedCheckOf,
   type OpenWorkNote
 } from "../../done-arbitration.js";
-import { BASE_DISPLAY_LOCALE, isDisplayLocale, type DisplayLocale } from "../display-locale.js";
+import {
+  BASE_DISPLAY_LOCALE,
+  isDisplayLocale,
+  type DisplayLocale
+} from "../../../utils/display-locale.js";
 import { resolveRailTitle } from "../tool-rail-titles.js";
 import type { OpenWorkStatusWord, OpenWorkWords } from "./harness-block-catalog-types.js";
 import { renderStepPhrase } from "./step-phrases.js";

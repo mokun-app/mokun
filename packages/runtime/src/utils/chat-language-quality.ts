@@ -5,7 +5,7 @@
  * conversation-language detector, reply-preference regex or "unsupported gate
  * language" escape hatch.
  */
-import { truncate } from "../utils/text-utils.js";
+import { truncate } from "./text-utils.js";
 
 /**
  * Script ranges that identify a language (or a language default) on their own.

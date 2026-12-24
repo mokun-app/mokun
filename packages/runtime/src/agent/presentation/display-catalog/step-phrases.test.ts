@@ -15,7 +15,7 @@ import {
   buildAnswerPresentation,
   buildThinkingPresentation
 } from "../build-thinking-presentation.js";
-import { DISPLAY_LOCALES } from "../display-locale.js";
+import { DISPLAY_LOCALES } from "../../../utils/display-locale.js";
 import { localizeLiveTurn, localizeWireMessages } from "../localize-wire.js";
 import { TOOL_RAIL_TITLES } from "../tool-rail-titles.js";
 import { renderStepPhrase, STEP_PHRASE_CATALOGS } from "./step-phrases.js";

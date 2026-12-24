@@ -10,7 +10,11 @@
  */
 
 import { isRecord } from "../../../utils/unknown-record.js";
-import { BASE_DISPLAY_LOCALE, isDisplayLocale, type DisplayLocale } from "../display-locale.js";
+import {
+  BASE_DISPLAY_LOCALE,
+  isDisplayLocale,
+  type DisplayLocale
+} from "../../../utils/display-locale.js";
 import type { LiveTurnLocalizer, WireMessageLocalizer } from "../localize-wire.js";
 import { BASE_STEP_PHRASE_TABLES, renderPhrase, type StepPhraseTables } from "./render-phrase.js";
 import { STEP_PROSE_DE } from "./step-prose-de.js";

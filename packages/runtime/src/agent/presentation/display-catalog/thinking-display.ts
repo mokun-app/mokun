@@ -7,7 +7,11 @@
  */
 
 import { isRecord } from "../../../utils/unknown-record.js";
-import { BASE_DISPLAY_LOCALE, isDisplayLocale, type DisplayLocale } from "../display-locale.js";
+import {
+  BASE_DISPLAY_LOCALE,
+  isDisplayLocale,
+  type DisplayLocale
+} from "../../../utils/display-locale.js";
 
 export const THINKING_LABELS_EN = {
   off: "Off",

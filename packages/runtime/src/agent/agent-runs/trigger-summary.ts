@@ -16,7 +16,7 @@ import { AGENT_TRIGGER_TEXT_FR } from "../presentation/display-catalog/agent-tri
 import { AGENT_TRIGGER_TEXT_JA } from "../presentation/display-catalog/agent-triggers-ja.js";
 import { AGENT_TRIGGER_TEXT_ZH_HANS } from "../presentation/display-catalog/agent-triggers-zh-hans.js";
 import type { AgentTriggerWords } from "../presentation/display-catalog/agent-trigger-text-types.js";
-import { resolveDisplayLocale, type DisplayLocale } from "../presentation/display-locale.js";
+import { resolveDisplayLocale, type DisplayLocale } from "../../utils/display-locale.js";
 import { parseTriggers, type AgentTrigger } from "../sub-agent/agent-definition-fields.js";
 import { parseCron, type CronExpr } from "./cron.js";
 import { nextOccurrence, type ScheduleDay, type ScheduleTrigger } from "./schedule.js";

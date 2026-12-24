@@ -9,7 +9,7 @@ import type { OpOutcome } from "./docx-ops.js";
 import { missHint, type TextPart } from "./nearest-text.js";
 import { paragraphTexts, replaceText } from "./ooxml-text.js";
 import { truncate } from "../../utils/text-utils.js";
-import { detectTextLanguage } from "../../agent/chat-language-quality.js";
+import { detectTextLanguage } from "../../utils/chat-language-quality.js";
 import { pptxSlideTitle } from "../document/formats/pptx.js";
 import { parseXml, slideListEntries } from "../document/xml-lite.js";
 import { findSlideIdTag } from "./pptx-slide-list.js";

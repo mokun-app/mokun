@@ -7,7 +7,7 @@
  * mixes into a differently-languaged UI. Model-facing text stays English.
  */
 
-import { languageTableKey } from "../../utils/language-tags.js";
+import { languageTableKey } from "./language-tags.js";
 
 /** HTTP / WebSocket-upgrade header carrying the client's UI language (BCP-47). */
 export const UI_LOCALE_HEADER = "x-mokun-ui-locale";

@@ -5,7 +5,7 @@
  * Tokens of code and markup only — never prose — so it reads the same in every language.
  */
 
-import { isArtifactLibraryHost } from "../agent/provenance/artifact-network-policy.js";
+import { isArtifactLibraryHost } from "./artifact-network-policy.js";
 import { isLocalReference, pageReferences } from "./page-references.js";
 
 export type MotionFindingCode =

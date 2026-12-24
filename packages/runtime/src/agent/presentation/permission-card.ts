@@ -9,7 +9,7 @@ import type { AgentState } from "../agent-store-types.js";
 import { ACCEPT_EDITS_MODE } from "../../permissions/approval-mode.js";
 import { phrase, renderBasePhrase, textPhrase } from "./display-catalog/render-phrase.js";
 import { renderStepPhrase } from "./display-catalog/step-phrases.js";
-import { BASE_DISPLAY_LOCALE, type DisplayLocale } from "./display-locale.js";
+import { BASE_DISPLAY_LOCALE, type DisplayLocale } from "../../utils/display-locale.js";
 import { resolveMcpRailTitle } from "./mcp-step-phrases.js";
 import { TOOL_RAIL_TITLES } from "./tool-rail-titles.js";
 import type {

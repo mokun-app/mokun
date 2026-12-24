@@ -4,7 +4,7 @@ import { CATALOG_COPY_FR } from "./catalog-copy-fr.js";
 import { CATALOG_COPY_JA } from "./catalog-copy-ja.js";
 import { CATALOG_COPY_ZH_HANS } from "./catalog-copy-zh-hans.js";
 import type { CatalogCopy } from "./catalog-copy-types.js";
-import { BASE_DISPLAY_LOCALE, type DisplayLocale } from "../display-locale.js";
+import { BASE_DISPLAY_LOCALE, type DisplayLocale } from "../../../utils/display-locale.js";
 
 /** Every catalog language but the base: the base text stays where the catalog is defined. */
 export const CATALOG_COPY: Readonly<Record<Exclude<DisplayLocale, "en">, CatalogCopy>> = {

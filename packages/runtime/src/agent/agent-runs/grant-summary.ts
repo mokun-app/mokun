@@ -17,7 +17,7 @@ import { AGENT_GRANT_TEXT_FR } from "../presentation/display-catalog/agent-grant
 import { AGENT_GRANT_TEXT_JA } from "../presentation/display-catalog/agent-grants-ja.js";
 import { AGENT_GRANT_TEXT_ZH_HANS } from "../presentation/display-catalog/agent-grants-zh-hans.js";
 import type { AgentGrantWords } from "../presentation/display-catalog/agent-grant-text-types.js";
-import { resolveDisplayLocale, type DisplayLocale } from "../presentation/display-locale.js";
+import { resolveDisplayLocale, type DisplayLocale } from "../../utils/display-locale.js";
 import { grantLabelIn, serverDisplay } from "./grant-label.js";
 import type { AgentToolAccess, PermissionCatalogFamilyWire } from "./permission-catalog.js";
 

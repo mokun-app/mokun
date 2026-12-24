@@ -5,7 +5,7 @@
  * `outputTypes` entry for the caller's language. Ids and icons never change.
  */
 
-import { isDisplayLocale, type DisplayLocale } from "../agent/presentation/display-locale.js";
+import { isDisplayLocale, type DisplayLocale } from "../utils/display-locale.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { isDesignOutputType, type DesignOutputType } from "./design-project.js";
 

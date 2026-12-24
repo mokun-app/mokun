@@ -15,7 +15,7 @@ import {
   BASE_DISPLAY_LOCALE,
   isDisplayLocale,
   type DisplayLocale
-} from "../agent/presentation/display-locale.js";
+} from "../utils/display-locale.js";
 import type {
   DisplayPhrase,
   PermissionPromptPhrases,

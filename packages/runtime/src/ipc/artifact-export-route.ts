@@ -27,7 +27,7 @@
 import path from "node:path";
 import type { ServerResponse } from "node:http";
 
-import { ARTIFACT_INERT_CSP } from "../agent/provenance/artifact-network-policy.js";
+import { ARTIFACT_INERT_CSP } from "../tools/artifact-network-policy.js";
 import { promotionUnit, resolveChatFileAcrossRoots } from "../chat/chat-files.js";
 import {
   CHAT_ARTIFACTS_DIR,

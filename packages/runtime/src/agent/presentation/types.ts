@@ -3,7 +3,7 @@
  * Runtime emits these fields once; Swift renders without re-parsing glyph strings.
  */
 
-import type { DisplayLocale } from "./display-locale.js";
+import type { DisplayLocale } from "../../utils/display-locale.js";
 
 export type PresentationPhase = "pending" | "running" | "completed" | "failed" | "cancelled";
 

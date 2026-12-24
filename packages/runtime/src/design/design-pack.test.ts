@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { PROTOTYPE_TEMPLATE_NOTE as STAGED_PROTOTYPE_NOTE } from "../../../../scripts/design-pack-prototype-shell.mjs";
-import { ARTIFACT_LIBRARY_HOSTS } from "../agent/provenance/artifact-network-policy.js";
+import { ARTIFACT_LIBRARY_HOSTS } from "../tools/artifact-network-policy.js";
 import { chatWorkspaceSummaryHead } from "../chat/chat-workspace-summary.js";
 import { readSkillMetadata } from "../skills/skill-metadata.js";
 import { skillOwnsVisualOutput } from "../skills/skill-output-policy.js";

@@ -6,7 +6,7 @@
  * that rides with a request stays English.
  */
 
-import { detectTextLanguage } from "../agent/chat-language-quality.js";
+import { detectTextLanguage } from "../utils/chat-language-quality.js";
 import { languageTableKey } from "../utils/language-tags.js";
 
 export interface DesignStrings {

@@ -6,7 +6,7 @@
  */
 
 import type { AppSettings } from "../../settings/app-settings.js";
-import { resolveDisplayLocale } from "../../agent/presentation/display-locale.js";
+import { resolveDisplayLocale } from "../../utils/display-locale.js";
 import {
   SPEECH_TERMS_VERSION,
   speechTermsAccepted,

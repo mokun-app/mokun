@@ -29,10 +29,7 @@
  * (Tauri). Native → page: `window.__mokunMcpAppReply({ callId, result? , error? })`
  * or a parent message `{ type: "mokun-mcp-app-reply", callId, … }`.
  */
-import {
-  buildMcpAppCsp,
-  type McpAppCspDomains
-} from "../agent/provenance/artifact-network-policy.js";
+import { buildMcpAppCsp, type McpAppCspDomains } from "../tools/artifact-network-policy.js";
 import { MCP_APP_PROTOCOL_VERSION, type McpAppToolResult } from "./mcp-app-meta.js";
 
 /** Native message handler name (Mac `WKScriptMessageHandler`). */

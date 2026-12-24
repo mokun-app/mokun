@@ -1,7 +1,7 @@
 import type { IncomingMessage } from "node:http";
 import type { WebSocket } from "ws";
 import { HOST_TIME_ZONE_HEADER, noteHostTimeZone } from "../agent/agent-runs/host-time-zone.js";
-import { resolveDisplayLocale, UI_LOCALE_HEADER } from "../agent/presentation/display-locale.js";
+import { resolveDisplayLocale, UI_LOCALE_HEADER } from "../utils/display-locale.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
 import type { IpcClientIdentity } from "./companion-access.js";

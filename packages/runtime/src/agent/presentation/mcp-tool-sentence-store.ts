@@ -11,7 +11,7 @@ import path from "node:path";
 import { readJsonStore, writeJsonStore, type VersionedDoc } from "../../utils/json-store.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { isRecord } from "../../utils/unknown-record.js";
-import { DISPLAY_LOCALES } from "./display-locale.js";
+import { DISPLAY_LOCALES } from "../../utils/display-locale.js";
 import type { ToolSentences } from "./mcp-tool-sentences.js";
 
 /** Tools kept, least recently used dropped first. @provenance cap */

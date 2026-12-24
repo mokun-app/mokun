@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DISPLAY_LOCALES } from "../presentation/display-locale.js";
+import { DISPLAY_LOCALES } from "../../utils/display-locale.js";
 import { describeAgentGrantsForEditor } from "./grant-sections.js";
 import { describeAgentGrants } from "./grant-summary.js";
 import type { PermissionCatalogServerWire } from "./permission-catalog.js";

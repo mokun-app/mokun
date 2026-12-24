@@ -21,7 +21,7 @@ import { capCumulativeStreamWire } from "../agent/live-reasoning-rail.js";
 import { resolveCompanionMood } from "../agent/presentation/companion-mood.js";
 import { WIRE_VIEWPORT_BYTE_BUDGET } from "./turn-fidelity-plane.js";
 import { deriveConversationOutline } from "../agent/presentation/conversation-outline.js";
-import { BASE_DISPLAY_LOCALE } from "../agent/presentation/display-locale.js";
+import { BASE_DISPLAY_LOCALE } from "../utils/display-locale.js";
 import {
   permissionCardPhrases,
   renderPermissionCard

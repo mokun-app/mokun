@@ -18,7 +18,7 @@ import type {
   AgentTemplateId,
   AgentTemplateText
 } from "../presentation/display-catalog/agent-template-text-types.js";
-import { resolveDisplayLocale, type DisplayLocale } from "../presentation/display-locale.js";
+import { resolveDisplayLocale, type DisplayLocale } from "../../utils/display-locale.js";
 import type {
   AgentDelivery,
   AgentSessionMode,

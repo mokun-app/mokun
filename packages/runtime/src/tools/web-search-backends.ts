@@ -12,7 +12,7 @@ import { failOpenBounds, withLearnedRequest } from "../utils/deadline.js";
 import { opClass } from "../utils/learned-deadline.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { toolCallTimeoutSignal } from "./tool-call-context.js";
-import { detectTextLanguage } from "../agent/chat-language-quality.js";
+import { detectTextLanguage } from "../utils/chat-language-quality.js";
 import { trimTrailing } from "../utils/char-trim.js";
 
 const SEARCH_PRIOR_MS = 15_000; // @provenance prior

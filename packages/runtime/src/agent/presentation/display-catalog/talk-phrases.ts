@@ -6,7 +6,7 @@
  * never composed per call.
  */
 
-import { BASE_DISPLAY_LOCALE, type DisplayLocale } from "../display-locale.js";
+import { BASE_DISPLAY_LOCALE, type DisplayLocale } from "../../../utils/display-locale.js";
 import type { PresentationIcon } from "../types.js";
 
 export interface TalkPhrases {

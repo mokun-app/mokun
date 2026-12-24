@@ -1,6 +1,6 @@
 /** The speech-model terms of one display language (English when the catalog lacks it). */
 
-import type { DisplayLocale } from "../display-locale.js";
+import type { DisplayLocale } from "../../../utils/display-locale.js";
 import { SPEECH_TERMS_DE } from "./speech-terms-de.js";
 import { SPEECH_TERMS_EN, type SpeechTermsText } from "./speech-terms-en.js";
 import { SPEECH_TERMS_ES } from "./speech-terms-es.js";

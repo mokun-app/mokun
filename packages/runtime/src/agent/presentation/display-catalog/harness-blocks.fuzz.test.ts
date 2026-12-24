@@ -8,7 +8,7 @@ import {
   type HarnessStopArgs,
   type HarnessStopCode
 } from "../../harness-stop.js";
-import { BASE_DISPLAY_LOCALE, DISPLAY_LOCALES } from "../display-locale.js";
+import { BASE_DISPLAY_LOCALE, DISPLAY_LOCALES } from "../../../utils/display-locale.js";
 import { localizeHarnessBlocksMessage, renderHarnessBlock } from "./harness-blocks.js";
 
 const count = fc.integer({ min: 0, max: Number.MAX_SAFE_INTEGER });

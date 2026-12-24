@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { LOCALIZED_ACTION_METHODS } from "../../ipc/localized-state.js";
+import { LOCALIZED_ACTION_METHODS } from "../ipc/localized-state.js";
 import {
   BASE_DISPLAY_LOCALE,
   DISPLAY_LOCALES,
@@ -16,7 +16,7 @@ const CONTRACT = JSON.parse(
   readFileSync(
     path.resolve(
       path.dirname(fileURLToPath(import.meta.url)),
-      "../../../../../contracts/ui-locale.json"
+      "../../../../contracts/ui-locale.json"
     ),
     "utf8"
   )

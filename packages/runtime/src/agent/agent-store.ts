@@ -98,7 +98,7 @@ import type { NoticeArgsByKind, NoticeKind, StoreMessageAudience } from "./agent
 import { renderNoticeText, splitNoticeArgs } from "./presentation/display-catalog/notices.js";
 import type { DisplayPhrase } from "./presentation/types.js";
 import type { SubmitTopic } from "./presentation/submit-topic.js";
-import { BASE_DISPLAY_LOCALE } from "./presentation/display-locale.js";
+import { BASE_DISPLAY_LOCALE } from "../utils/display-locale.js";
 
 /**
  * A lightweight reactive store for the agent state.

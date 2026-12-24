@@ -33,7 +33,7 @@ import {
   WS_MAX_PAYLOAD_BYTES
 } from "./ipc-crash-boundary.js";
 import { HOST_TIME_ZONE_HEADER, noteHostTimeZone } from "../agent/agent-runs/host-time-zone.js";
-import { resolveDisplayLocale, UI_LOCALE_HEADER } from "../agent/presentation/display-locale.js";
+import { resolveDisplayLocale, UI_LOCALE_HEADER } from "../utils/display-locale.js";
 import { localizeActionResult } from "./localized-state.js";
 import { assertIpcMethodAuthorized, type IpcClientAuthTier } from "./method-risk-map.js";
 import { IpcRequestError } from "./ipc-request-error.js";

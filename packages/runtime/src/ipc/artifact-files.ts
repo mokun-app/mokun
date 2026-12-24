@@ -27,7 +27,7 @@ import {
   ARTIFACT_INERT_CSP,
   artifactResponseCsp,
   isRenderedArtifactMime
-} from "../agent/provenance/artifact-network-policy.js";
+} from "../tools/artifact-network-policy.js";
 import {
   listChatFiles,
   resolveChatFileAcrossRoots,

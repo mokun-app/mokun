@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TALK_PHRASES } from "../../agent/presentation/display-catalog/talk-phrases.js";
-import { DISPLAY_LOCALES } from "../../agent/presentation/display-locale.js";
+import { DISPLAY_LOCALES } from "../../utils/display-locale.js";
 import { fillerCue, statusCue } from "./talk-cues.js";
 
 describe("talk cues", () => {

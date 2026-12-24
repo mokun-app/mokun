@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 
-import { DISPLAY_LOCALES } from "./presentation/display-locale.js";
+import { DISPLAY_LOCALES } from "../utils/display-locale.js";
 import { renderNoticeText } from "./presentation/display-catalog/notices.js";
 import { drainStorageEvents, recordStorageEvent } from "../utils/sqlite-file.js";
 import { surfaceStorageEvents } from "./storage-notices.js";
