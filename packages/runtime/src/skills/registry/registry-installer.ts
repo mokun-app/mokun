@@ -1,17 +1,19 @@
 import { rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { installSkillPackage, type ExistingSkillIdentity } from "../skill-installer.js";
+import {
+  installSkillPackage,
+  SKILL_PROVENANCE_FILE,
+  type ExistingSkillIdentity
+} from "../skill-installer.js";
 import { fetchRegistryAudits, installableRegistryGitUrl } from "./skills-sh-client.js";
 import { fetchSkillFromGitUrl } from "./skill-source-fetcher.js";
 import { reviewSkillPackage, withRegistryAudits } from "./skill-install-review.js";
 import type { RegistryInstallProvenance, RegistryInstallResult } from "./types.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 
-const PROVENANCE_FILE = ".mokun-skill-provenance.json";
-
 function writeProvenance(installPath: string, provenance: RegistryInstallProvenance): void {
   writeFileSync(
-    path.join(installPath, PROVENANCE_FILE),
+    path.join(installPath, SKILL_PROVENANCE_FILE),
     `${JSON.stringify(provenance, null, 2)}\n`,
     "utf-8"
   );

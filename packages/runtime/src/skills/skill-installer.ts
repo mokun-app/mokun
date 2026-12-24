@@ -201,12 +201,16 @@ function findIdCollisions(
   return out;
 }
 
+/** Install record a registry install writes into the folder; not part of the skill's content. */
+export const SKILL_PROVENANCE_FILE = ".mokun-skill-provenance.json";
+
 /** Folder in a skill root that keeps what an install replaced; no walk reads it as skills. */
 const REPLACED_DIR = `${INSTALL_STAGING_PREFIX}replaced`;
 
 function treeDigest(root: string): string {
   const hash = createHash("sha256");
   for (const rel of readdirSync(root, { recursive: true, encoding: "utf-8" }).sort()) {
+    if (rel === SKILL_PROVENANCE_FILE) continue;
     const full = path.join(root, rel);
     const stat = lstatSync(full);
     hash.update(`${rel}\0`);
@@ -227,13 +231,15 @@ function differs(previous: string, installed: string): boolean {
 }
 
 /**
- * A skill folder of the same name may be the user's own work, so an install
- * never deletes one that differs: it moves it aside.
+ * A skill folder of the same name may be the user's own work, so one that
+ * differs is moved aside instead of deleted. One copy per skill is kept: the
+ * latest replaced one.
  */
-function keepReplaced(previous: string, installPath: string, stamp: string): void {
+function keepReplaced(previous: string, installPath: string): void {
   const dir = path.join(path.dirname(installPath), REPLACED_DIR);
-  const kept = path.join(dir, `${path.basename(installPath)}-${stamp}`);
+  const kept = path.join(dir, path.basename(installPath));
   mkdirSync(dir, { recursive: true });
+  rmSync(kept, { recursive: true, force: true });
   renameSync(previous, kept);
   console.warn(`[skills] ${installPath} was replaced; the earlier folder is kept at ${kept}`);
 }
@@ -260,7 +266,7 @@ function replaceInstalledSkill(skillRoot: string, installPath: string): void {
       if (hadPrevious) renameSync(previous, installPath);
       throw error;
     }
-    if (hadPrevious && differs(previous, installPath)) keepReplaced(previous, installPath, stamp);
+    if (hadPrevious && differs(previous, installPath)) keepReplaced(previous, installPath);
     rmSync(previous, { recursive: true, force: true });
   } finally {
     rmSync(staged, { recursive: true, force: true });

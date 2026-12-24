@@ -16,7 +16,8 @@ import {
   findSkillRoot,
   findSkillRoots,
   installSkillPackage,
-  normalizeSkillDirName
+  normalizeSkillDirName,
+  SKILL_PROVENANCE_FILE
 } from "./skill-installer.js";
 import { readSkillMetadata } from "./skill-metadata.js";
 import { archiveExtractorsFor, extractSkillArchive } from "./skill-package-source.js";
@@ -386,12 +387,28 @@ describe("installSkillPackage — a folder of the same name", () => {
     expect(findSkillRoots(targetRoot)).toEqual([own]);
   });
 
+  it("keeps only the latest replaced copy", async () => {
+    const targetRoot = tempDir("mokun-skill-dst-");
+    const incoming = path.join(tempDir("mokun-skill-src-"), "demo");
+    for (const version of ["First version.", "Second version.", "Third version."]) {
+      writeSkill(incoming, "demo", version);
+      await installSkillPackage({ sourcePath: incoming, targetRoot });
+    }
+
+    const replaced = path.join(targetRoot, ".mokun-install-replaced");
+    expect(readdirSync(replaced)).toEqual(["demo"]);
+    expect(readFileSync(path.join(replaced, "demo", "SKILL.md"), "utf-8")).toContain(
+      "Second version."
+    );
+  });
+
   it("keeps nothing when the same package is installed again", async () => {
     const targetRoot = tempDir("mokun-skill-dst-");
     const incoming = path.join(tempDir("mokun-skill-src-"), "demo");
     writeSkill(incoming, "demo", "Same version.");
 
     await installSkillPackage({ sourcePath: incoming, targetRoot });
+    writeFileSync(path.join(targetRoot, "demo", SKILL_PROVENANCE_FILE), "{}\n");
     await installSkillPackage({ sourcePath: incoming, targetRoot });
 
     expect(readdirSync(targetRoot)).toEqual(["demo"]);
