@@ -54,6 +54,26 @@ describe("readLineage", () => {
     expect(readLineage(dir)).toBeNull();
   });
 
+  it("keeps a copy in code free of chat ids and paths, and still reads a record that has them", () => {
+    const dir = makeTempDirSync("lineage-code-");
+    const full: Lineage = {
+      source: { kind: "design", projectId: "fern-1", sessionId: "sess-a", ref: "artifacts/x" },
+      base: BASE,
+      target: { kind: "code", path: "/home/demo/app", ref: ".mokun/design-handoff/f/pages/x" },
+      at: "2026-02-03T04:05:06.000Z"
+    };
+    write(path.join(dir, ".mokun", "lineage.json"), JSON.stringify(full));
+    expect(readLineage(dir)).toEqual(full);
+
+    writeLineage(dir, full);
+    expect(readLineage(dir)).toEqual({
+      source: { kind: "design", projectId: "fern-1", ref: "artifacts/x" },
+      base: BASE,
+      target: { kind: "code", ref: ".mokun/design-handoff/f/pages/x" },
+      at: full.at
+    });
+  });
+
   it("reads an earlier build's promoted.json as a lineage", () => {
     const dir = path.join(makeTempDirSync("lineage-legacy-"), "Pitch");
     write(

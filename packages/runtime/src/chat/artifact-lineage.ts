@@ -252,10 +252,25 @@ export function hasLineage(copyRoot: string): boolean {
   return fs.existsSync(path.join(copyRoot, LINEAGE_FILE));
 }
 
+/**
+ * A copy in code sits in the user's repository and is committed with it: its
+ * record holds nothing that names this machine or a chat. Mokun's own copies
+ * index keeps where the source and the copy are.
+ */
+function writtenRecord(lineage: Lineage): Lineage {
+  if (lineage.target.kind !== "code") return lineage;
+  const { sessionId: _chat, path: _folder, ...source } = lineage.source;
+  const { path: _workspace, sessionId: _session, ...target } = lineage.target;
+  return { ...lineage, source, target };
+}
+
 /** Write the lineage into a copy root (its `.mokun/` created when missing). */
 export function writeLineage(copyRoot: string, lineage: Lineage): void {
   openHarnessOwnedDirSync(copyRoot, ".mokun");
-  writeFileAtomic(path.join(copyRoot, LINEAGE_FILE), JSON.stringify(lineage, null, 2));
+  writeFileAtomic(
+    path.join(copyRoot, LINEAGE_FILE),
+    JSON.stringify(writtenRecord(lineage), null, 2)
+  );
 }
 
 /** A lineage with the copy root it covers (`""`: the whole entry), relative to the entry. */

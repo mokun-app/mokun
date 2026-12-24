@@ -11,6 +11,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
+import { readLineage } from "../chat/artifact-lineage.js";
 import { chatSessionRoot } from "../chat/chat-session-layout.js";
 import { handoffTargetProblem, writeDesignHandoff } from "./design-handoff.js";
 
@@ -56,6 +57,28 @@ describe("writeDesignHandoff", () => {
     write(path.join(dir, "stale.txt"), "x");
     writeDesignHandoff({ projectRoot: root, projectName: "Fitness", target });
     expect(existsSync(path.join(dir, "stale.txt"))).toBe(false);
+  });
+
+  it("writes nothing into the code folder that names this machine or a chat", () => {
+    const root = makeTempDirSync("mokun-handoff-private-");
+    const target = makeTempDirSync("mokun-handoff-code-");
+    write(path.join(root, "DESIGN.md"), "# Acme");
+    const chat = chatSessionRoot(root, "sess-private");
+    write(path.join(chat, "artifacts", "landing", "a.html"), "<p>A</p>");
+
+    const dir = writeDesignHandoff({ projectRoot: root, projectName: "Fitness", target })!.dir;
+
+    const written = readdirSync(dir, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => readFileSync(path.join(entry.parentPath, entry.name), "utf8"))
+      .join("\n");
+    for (const secret of ["sess-private", target, chat]) expect(written).not.toContain(secret);
+    const copy = path.join(dir, "pages", "landing");
+    expect(readLineage(copy)).toMatchObject({
+      source: { kind: "design", projectId: path.basename(root), ref: "artifacts/landing" },
+      base: { hash: expect.stringMatching(/^[0-9a-f]{64}$/) },
+      target: { kind: "code", ref: ".mokun/design-handoff/Fitness/pages/landing" }
+    });
   });
 
   it("answers null for a design without pages", () => {

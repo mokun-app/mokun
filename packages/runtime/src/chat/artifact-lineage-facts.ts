@@ -107,6 +107,13 @@ export function copySource(
   };
 }
 
+/** A copy in code records no folder of its own (`writeLineage`): it is the part of the copy's root before its ref. */
+function copyTarget(copyRoot: string, target: LineageTarget): LineageTarget {
+  if (target.kind !== "code" || target.path) return target;
+  const tail = path.sep + path.join(...target.ref.split("/"));
+  return copyRoot.endsWith(tail) ? { ...target, path: copyRoot.slice(0, -tail.length) } : target;
+}
+
 /** The reader a listing creates once: it shares the budget and the loaded index across every entry it decorates. */
 export function lineageFactsReader(): (
   file: FactsFile,
@@ -154,7 +161,8 @@ export function lineageFactsReader(): (
         const stamp = lineage ? stampOf(record.copyRoot, "") : null;
         if (!lineage || !stamp) continue;
         if (currentHash(record.copyRoot, "", stamp) !== record.copyHash) {
-          changed.push({ target: lineage.target, modifiedAt: stamp.modifiedAt });
+          const target = copyTarget(record.copyRoot, lineage.target);
+          changed.push({ target, modifiedAt: stamp.modifiedAt });
         }
       }
       return changed.length > 0 ? { copiesNewer: changed } : undefined;

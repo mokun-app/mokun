@@ -78,6 +78,24 @@ describe("lineage facts on the listings", () => {
     });
   });
 
+  it("names the code folder of a changed copy that keeps no path of its own", () => {
+    const { sourceProject, sourceRoot } = setup();
+    const code = makeTempDirSync("lineage-facts-code-");
+    const ref = ".mokun/design-handoff/x/pages/pricing";
+    const dest = path.join(code, ...ref.split("/"));
+    copyArtifactUnit(sourceRoot, "artifacts/pricing", dest, {
+      source: { kind: "design", projectId: "design-a", ref: "artifacts/pricing" },
+      target: { kind: "code", path: code, ref }
+    });
+    write(path.join(dest, "index.html"), `${PAGE}<p>built</p>`);
+
+    const facts = pagesOf(sourceProject, "chat-a")[0]?.lineageFacts;
+
+    expect(facts?.copiesNewer?.map((copy) => copy.target)).toEqual([
+      { kind: "code", path: code, ref }
+    ]);
+  });
+
   it("flags a copy whose source is gone", () => {
     const { copyProject, sourceRoot } = setup();
     rmSync(path.join(sourceRoot, "artifacts", "pricing"), { recursive: true });
