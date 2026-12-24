@@ -368,20 +368,21 @@ func pdfEdit(_ request: [String: Any]) throws -> [String: Any] {
           byPage[number, default: []].append(selection.bounds(for: page))
         }
       }
-      let places = scrubDocumentText(document, find: find)
+      let (places, unchecked) = scrubDocumentText(document, find: find)
       if !places.isEmpty { scrubbedFinds.append(find) }
       let scrubbed = places.joined(separator: " and ")
+      let notChecked = "the document metadata (XMP) could not be read, so it was not checked for \"\(find)\" and was left as it is"
       if byPage.isEmpty {
         // No page was redacted, so the op fails; what named it elsewhere still goes.
-        let reason = "\"\(find)\" was not found in the text layer (scanned pages cannot be matched by text)"
-        if places.isEmpty {
-          fail(index, name, reason)
-        } else {
+        var reason = "\"\(find)\" was not found in the text layer (scanned pages cannot be matched by text)"
+        if !places.isEmpty {
           changes.append("removed \"\(find)\" from \(scrubbed)")
-          fail(index, name, "\(reason); no page was redacted, it was only removed from \(scrubbed)")
+          reason += "; no page was redacted, it was only removed from \(scrubbed)"
         }
+        fail(index, name, unchecked ? "\(reason); \(notChecked)" : reason)
         continue
       }
+      if unchecked { fail(index, name, notChecked) }
       for (number, rects) in byPage.sorted(by: { $0.key < $1.key }) {
         guard let page = document.page(at: number) else { continue }
         let replacement = try redactedPage(page, rects: rects, dpi: 200)

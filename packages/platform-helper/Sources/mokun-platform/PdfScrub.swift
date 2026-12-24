@@ -62,46 +62,69 @@ private func xmlValuesHold(_ node: XMLNode, _ find: String) -> Bool {
   return (attributes + (node.children ?? [])).contains { xmlValuesHold($0, find) }
 }
 
-/// XMP never needs a document type, and the parser expands the entities one
-/// declares without bound. Judged on the bytes without their NULs, which spells
-/// the markup alike in UTF-8, -16 and -32; any other encoding could hide it.
-private func isSafeToParse(_ data: Data) -> Bool {
-  let text = String(decoding: data.filter { $0 != 0 }, as: UTF8.self)
-  if text.contains("<!DOCTYPE") { return false }
-  if let declared = text.firstMatch(of: /<\?xml\s[^>]*?encoding\s*=\s*["']([^"']*)/)?.1.lowercased(),
-    !["utf-8", "utf-16", "utf-32"].contains(where: { declared.hasPrefix($0) })
-  {
-    return false
-  }
-  return text.drop { $0.isWhitespace || $0 == "\u{FEFF}" || $0 == "\u{FFFD}" }.hasPrefix("<")
+/// What an XMP packet says about a searched text; `unreadable` when it cannot be told.
+enum XmpVerdict {
+  case says, silent, unreadable
 }
 
-/// Whether an XMP packet says `find`. One that is not parsed is searched whole.
-func xmpMentions(_ data: Data, _ find: String) -> Bool {
-  if isSafeToParse(data), let xml = try? XMLDocument(data: data, options: .nodeLoadExternalEntitiesNever) {
-    return xmlValuesHold(xml, find)
-  }
-  guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .utf16) else { return true }
-  return text.replacingOccurrences(of: "\0", with: "").range(of: find, options: .caseInsensitive) != nil
+/// The packet's text, in one of the encodings XMP permits: told by its byte
+/// order mark, else by where the NULs of its first character stand.
+private func xmpText(_ data: Data) -> String? {
+  let head = Array(data.prefix(4)) + [1, 1, 1, 1]
+  let encoding: String.Encoding =
+    switch (head[0], head[1], head[2], head[3]) {
+    case (0, 0, 0xFE, 0xFF), (0, 0, 0, _): .utf32BigEndian
+    case (0xFF, 0xFE, 0, 0), (_, 0, 0, 0): .utf32LittleEndian
+    case (0xFE, 0xFF, _, _), (0, _, _, _): .utf16BigEndian
+    case (0xFF, 0xFE, _, _), (_, 0, _, _): .utf16LittleEndian
+    default: .utf8
+    }
+  guard let text = String(data: data, encoding: encoding) else { return nil }
+  return String(text.drop { $0 == "\u{FEFF}" })
 }
 
-private func catalogXmp(_ document: CGPDFDocument?) -> Data? {
+/// Only element text and attribute values count. A packet with a document type
+/// is not parsed: XMP never needs one, and the parser expands the entities it
+/// declares without bound.
+func xmpVerdict(_ data: Data, _ find: String) -> XmpVerdict {
+  guard var text = xmpText(data) else { return .unreadable }
+  text = text.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "\0")))
+  if text.isEmpty { return .silent }
+  if text.contains("<!DOCTYPE") { return .unreadable }
+  // The parser gets UTF-8, so the declaration that names the source's encoding goes.
+  if let declaration = text.prefixMatch(of: /<\?xml\s[^>]*\?>/) {
+    if let named = declaration.0.firstMatch(of: /encoding\s*=\s*["']([^"']*)/)?.1.lowercased(),
+      !["utf-8", "utf-16", "utf-32", "us-ascii"].contains(where: { named.hasPrefix($0) })
+    {
+      return .unreadable
+    }
+    text.removeSubrange(declaration.range)
+  }
+  guard let xml = try? XMLDocument(data: Data(text.utf8), options: .nodeLoadExternalEntitiesNever) else { return .unreadable }
+  return xmlValuesHold(xml, find) ? .says : .silent
+}
+
+/// What the document's own XMP stream says; `silent` without one.
+private func catalogVerdict(_ document: CGPDFDocument?, _ find: String) -> XmpVerdict {
   // The catalog and its streams live only as long as their document.
   withExtendedLifetime(document) {
     var stream: CGPDFStreamRef?
-    guard let catalog = document?.catalog, CGPDFDictionaryGetStream(catalog, "Metadata", &stream), let stream else { return nil }
+    guard let catalog = document?.catalog, CGPDFDictionaryGetStream(catalog, "Metadata", &stream), let stream else { return .silent }
     var format = CGPDFDataFormat.raw
-    return CGPDFStreamCopyData(stream, &format) as Data?
+    guard let data = CGPDFStreamCopyData(stream, &format) as Data? else { return .unreadable }
+    return xmpVerdict(data, find)
   }
 }
 
 /// Cut `find` from bookmark titles and document info. Returns the places that
-/// held it; the XMP stream is only reported here and leaves with `removeXmp`.
-func scrubDocumentText(_ document: PDFDocument, find: String) -> [String] {
+/// held it, and whether the XMP stream could not be checked; that stream is only
+/// judged here and leaves with `removeXmp`.
+func scrubDocumentText(_ document: PDFDocument, find: String) -> (places: [String], unchecked: Bool) {
   let titles = scrubOutlineTitles(document, find)
   let info = scrubInfo(document, find)
-  let xmp = catalogXmp(document.documentRef).map { xmpMentions($0, find) } ?? false
-  return (titles ? ["bookmark titles"] : []) + (info || xmp ? ["document metadata"] : [])
+  let xmp = catalogVerdict(document.documentRef, find)
+  let places = (titles ? ["bookmark titles"] : []) + (info || xmp == .says ? ["document metadata"] : [])
+  return (places, xmp == .unreadable)
 }
 
 /// The stream's bytes as written: plain or deflated; nil when neither can be read.
@@ -131,7 +154,7 @@ func removeXmp(mentioning finds: [String], from url: URL) throws {
     else { continue }
     let range = header.upperBound..<footer.lowerBound
     let content = streamContent(Data(file[range]))
-    guard content.map({ data in finds.contains { xmpMentions(data, $0) } }) ?? true else { continue }
+    guard let content, finds.contains(where: { xmpVerdict(content, $0) == .says }) else { continue }
     var empty = Data("\n<< /Length 0 >>\nstream\n\nendstream\n".utf8)
     guard empty.count <= range.count else { continue }
     empty.append(Data(repeating: 0x20, count: range.count - empty.count))
@@ -139,7 +162,8 @@ func removeXmp(mentioning finds: [String], from url: URL) throws {
     emptied = true
   }
   if emptied { try file.write(to: url) }
-  if let left = catalogXmp(CGPDFDocument(url as CFURL)), finds.contains(where: { xmpMentions(left, $0) }) {
+  let written = CGPDFDocument(url as CFURL)
+  if finds.contains(where: { catalogVerdict(written, $0) == .says }) {
     throw HelperError("the text could not be removed from the PDF's XMP metadata, so nothing was written")
   }
 }

@@ -20,7 +20,7 @@ private func linkedPage(_ document: PDFDocument) -> Int? {
 
 /// Two pages with one line each; page 1 links to page 2, a bookmark names it,
 /// and both the document info and the XMP stream carry a title.
-private func twoPagePdf(in folder: URL, title: String, second: String) throws -> URL {
+private func twoPagePdf(in folder: URL, title: String, second: String, packet: Data? = nil) throws -> URL {
   let data = NSMutableData()
   var box = CGRect(x: 0, y: 0, width: 595, height: 842)
   let consumer = try #require(CGDataConsumer(data: data as CFMutableData))
@@ -32,7 +32,7 @@ private func twoPagePdf(in folder: URL, title: String, second: String) throws ->
     <rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmp:CreateDate="2026-01-02T03:04:05Z">\
     <xmp:ModifyDate>2026-01-02T03:04:05+01:00</xmp:ModifyDate></rdf:Description></rdf:RDF></x:xmpmeta>
     """
-  context.addDocumentMetadata(Data(xmp.utf8) as CFData)
+  context.addDocumentMetadata((packet ?? Data(xmp.utf8)) as CFData)
   for text in ["public page", second] {
     context.beginPage(mediaBox: &box)
     let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: NSFont.systemFont(ofSize: 14)]))
@@ -135,16 +135,75 @@ private func edit(_ input: URL, _ ops: [[String: Any]]) throws -> (out: URL, cha
   #expect(PDFDocument(url: result.out)?.outlineRoot?.child(at: 0)?.label == "Chapter Annual report")
 }
 
-private func xmpPacket(_ url: URL) -> String {
+private func xmpData(_ url: URL) -> Data {
   let document = CGPDFDocument(url as CFURL)
   return withExtendedLifetime(document) {
     var stream: CGPDFStreamRef?
     var format = CGPDFDataFormat.raw
     guard let catalog = document?.catalog, CGPDFDictionaryGetStream(catalog, "Metadata", &stream),
       let stream, let data = CGPDFStreamCopyData(stream, &format) as Data?
-    else { return "" }
-    return String(decoding: data, as: UTF8.self)
+    else { return Data() }
+    return data
   }
+}
+
+private func xmpPacket(_ url: URL) -> String {
+  String(decoding: xmpData(url), as: UTF8.self)
+}
+
+/// A packet as XMP writers wrap it, in `encoding`, after some leading whitespace.
+private func wrappedPacket(_ encoding: String.Encoding) throws -> Data {
+  let xml = """
+    \n <?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>
+    <x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">\
+    <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/">\
+    <dc:creator><rdf:Seq><rdf:li>Jonas Beispiel</rdf:li></rdf:Seq></dc:creator></rdf:Description></rdf:RDF></x:xmpmeta>
+    <?xpacket end="w"?>
+    """
+  return try #require(xml.data(using: encoding))
+}
+
+private let permittedEncodings: [String.Encoding] = [.utf8, .utf16, .utf16BigEndian, .utf16LittleEndian, .utf32, .utf32BigEndian]
+
+@Test(arguments: permittedEncodings)
+func xmpValuesAreReadInEveryPermittedEncoding(encoding: String.Encoding) throws {
+  let packet = try wrappedPacket(encoding)
+
+  #expect(xmpVerdict(packet, "Jonas Beispiel") == .says)
+  #expect(xmpVerdict(packet, "rdf") == .silent)
+  #expect(xmpVerdict(packet, "adobe") == .silent)
+}
+
+@Test func redactReadsAUtf16Packet() throws {
+  let folder = try scratchFolder()
+  defer { try? FileManager.default.removeItem(at: folder) }
+  let packet = try wrappedPacket(.utf16)
+  let named = try twoPagePdf(in: folder, title: "Annual report", second: "Signed by Jonas Beispiel, rdf", packet: packet)
+  #expect(xmpData(named) == packet)
+
+  let markup = try edit(named, [["op": "redact", "find": "rdf"]])
+
+  #expect(markup.failed == 0)
+  #expect(xmpData(markup.out) == packet)
+
+  let name = try edit(named, [["op": "redact", "find": "Jonas Beispiel"]])
+
+  #expect(name.failed == 0)
+  #expect(name.changes.first?.contains("also removed from document metadata") == true)
+  #expect(xmpData(name.out).isEmpty)
+}
+
+@Test func redactLeavesAnUnreadablePacketAndSaysSo() throws {
+  let folder = try scratchFolder()
+  defer { try? FileManager.default.removeItem(at: folder) }
+  let garbage = Data([0xC3, 0x28, 0x00, 0xFF, 0x51, 0x3C, 0x80, 0x81])
+  let input = try twoPagePdf(in: folder, title: "Annual report", second: "Offer for Quimby", packet: garbage)
+
+  let result = try edit(input, [["op": "redact", "find": "Quimby"]])
+
+  #expect(result.failed == 1)
+  #expect(result.changes.first?.hasPrefix("redacted 1 match") == true)
+  #expect(xmpData(result.out) == garbage)
 }
 
 @Test(arguments: ["2026", "rdf", "adobe", "meta", "creator"])
@@ -174,7 +233,7 @@ func redactLeavesXmpThatOnlySpellsTheTextInMarkupOrDates(word: String) throws {
 }
 
 @Test(arguments: [String.Encoding.utf8, .utf16, .utf16LittleEndian, .utf32BigEndian])
-func aPacketWithADocumentTypeIsSearchedAsWrittenAndNeverExpanded(encoding: String.Encoding) throws {
+func aPacketWithADocumentTypeIsNeverExpanded(encoding: String.Encoding) throws {
   var entities = "<!ENTITY a0 \"Jo\">"
   for level in 1...9 {
     entities += "<!ENTITY a\(level) \"\(String(repeating: "&a\(level - 1);", count: 10))\">"
@@ -182,9 +241,8 @@ func aPacketWithADocumentTypeIsSearchedAsWrittenAndNeverExpanded(encoding: Strin
   let packet = "<?xpacket begin=\"\"?><!DOCTYPE x [\(entities)<!ENTITY twice \"&a0;&a0;\">]><x>&twice;&a9;</x>"
   let data = try #require(packet.data(using: encoding))
 
-  // "JoJo" exists only once an entity is expanded; "Jo" is written in the packet.
-  #expect(!xmpMentions(data, "JoJo"))
-  #expect(xmpMentions(data, "Jo"))
+  // Never parsed, so the entities stay unexpanded.
+  #expect(xmpVerdict(data, "JoJo") == .unreadable)
 }
 
 @Test func extractedPagesLeaveTheOtherPagesBehind() throws {
