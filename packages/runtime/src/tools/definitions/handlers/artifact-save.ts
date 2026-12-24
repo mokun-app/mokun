@@ -35,6 +35,7 @@ import {
 } from "../../whiteboard-spec.js";
 import { writeFileAtomicAsync } from "../../../utils/atomic-write.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
+import { isRecord } from "../../../utils/unknown-record.js";
 import { openHarnessOwnedDir } from "../../workspace-write/harness-fs.js";
 
 import { truncate } from "../../../utils/text-utils.js";
@@ -299,6 +300,11 @@ export function whiteboardRevision(specFileText: string): string {
  * Mokun (browser autosave into the file), its embedded spec is newer than the
  * sidecar — that board is adopted into the sidecar first, so nothing done
  * elsewhere is lost.
+ *
+ * A sidecar that is missing or holds no board is answered from the board
+ * embedded in the HTML; the next save writes the sidecar again. A sidecar that
+ * is there and cannot be answered for throws: null would let the caller lay a
+ * new board over it.
  */
 export async function loadWhiteboardSpec(
   abs: string
@@ -306,23 +312,62 @@ export async function loadWhiteboardSpec(
   const manifest = await readArtifactManifest(abs);
   if (manifest?.spec?.kind !== "whiteboard") return null;
   const specAbs = whiteboardSpecAbsPath(abs);
-  try {
-    let text = await readFile(specAbs, "utf8");
-    const parsed: unknown = JSON.parse(text);
-    if (!parsed || typeof parsed !== "object") return null;
-    let spec = normalizeWhiteboardSpec(parsed).spec;
-    const external = await externallyEditedSpec(abs, specAbs);
-    if (external && !sameWhiteboard(external, spec)) {
-      spec = external;
-      text = `${JSON.stringify(spec, null, 2)}\n`;
-      assertBesideArtifact(abs, specAbs);
-      await writeFile(specAbs, text, "utf8");
-    }
-    return { spec, revision: whiteboardRevision(text) };
-  } catch (error) {
-    noteSuppressedError("artifact-save.loadWhiteboardSpec", error, "best-effort");
-    // Manifest points at a spec that is missing or unreadable: treat as no board.
+  const saved = await readSpecSidecar(specAbs);
+  if (saved === "missing" || saved === "damaged") {
+    const embedded = await embeddedSpec(abs);
+    if (embedded) return { spec: embedded, revision: whiteboardRevision(specFileText(embedded)) };
+    if (saved === "damaged") throw unreadableBoard(specAbs);
     return null;
+  }
+  const external = await externallyEditedSpec(abs, specAbs);
+  if (!external || sameWhiteboard(external, saved.spec)) {
+    return { spec: saved.spec, revision: whiteboardRevision(saved.text) };
+  }
+  const text = specFileText(external);
+  assertBesideArtifact(abs, specAbs);
+  await writeFileAtomicAsync(specAbs, text, { durable: false });
+  return { spec: external, revision: whiteboardRevision(text) };
+}
+
+function specFileText(spec: WhiteboardSpec): string {
+  return `${JSON.stringify(spec, null, 2)}\n`;
+}
+
+function unreadableBoard(specAbs: string, cause?: unknown): Error {
+  return new Error(
+    `The whiteboard's saved data (.mokun/specs/${path.basename(specAbs)}) could not be read; ` +
+      "it was left untouched.",
+    { cause }
+  );
+}
+
+/** The sidecar's board; "damaged" when the file was read and holds none. */
+async function readSpecSidecar(
+  specAbs: string
+): Promise<{ spec: WhiteboardSpec; text: string } | "missing" | "damaged"> {
+  let text: string;
+  try {
+    text = await readFile(specAbs, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return "missing";
+    throw unreadableBoard(specAbs, error);
+  }
+  try {
+    const parsed: unknown = JSON.parse(text);
+    if (isRecord(parsed)) return { spec: normalizeWhiteboardSpec(parsed).spec, text };
+  } catch (error) {
+    noteSuppressedError("artifact-save.readSpecSidecar", error, "probe");
+  }
+  return "damaged";
+}
+
+/** The board inside the HTML, or null when there is no file or no board in it. */
+async function embeddedSpec(abs: string): Promise<WhiteboardSpec | null> {
+  try {
+    return readWhiteboardDocument(await readFile(abs, "utf8"))?.spec ?? null;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
   }
 }
 
@@ -331,7 +376,7 @@ async function externallyEditedSpec(abs: string, specAbs: string): Promise<White
   try {
     const [html, sidecar] = await Promise.all([stat(abs), stat(specAbs)]);
     if (html.mtimeMs <= sidecar.mtimeMs + 1000) return null;
-    return readWhiteboardDocument(await readFile(abs, "utf8"))?.spec ?? null;
+    return await embeddedSpec(abs);
   } catch (error) {
     noteSuppressedError("artifact-save.externallyEditedSpec", error, "probe");
     return null;
@@ -472,7 +517,7 @@ async function writeWhiteboard(
     }
   });
 
-  const specText = `${JSON.stringify(normalized, null, 2)}\n`;
+  const specText = specFileText(normalized);
   assertBesideArtifact(abs, specAbs);
   await openHarnessOwnedDir(path.dirname(abs), ".mokun/specs");
   await writeFileAtomicAsync(specAbs, specText, { durable: false });
