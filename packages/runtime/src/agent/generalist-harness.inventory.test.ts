@@ -96,7 +96,9 @@ describe("generalist harness inventory", () => {
   it.skipIf(!PRIVATE.present)(
     "keeps product, vendor and identity tokens out of agent and tool logic",
     () => {
-      const roots = [path.join(RUNTIME_SRC, "agent"), path.join(RUNTIME_SRC, "tools")];
+      const roots = ["agent", "tools", "whiteboard", "settings"].map((folder) =>
+        path.join(RUNTIME_SRC, folder)
+      );
       const offenders: string[] = [];
 
       for (const root of roots) {
@@ -183,6 +185,8 @@ describe("public generalist residue inventory", () => {
     const roots = [
       path.join(RUNTIME_SRC, "agent"),
       path.join(RUNTIME_SRC, "tools"),
+      path.join(RUNTIME_SRC, "whiteboard"),
+      path.join(RUNTIME_SRC, "settings"),
       path.join(RUNTIME_SRC, "ipc")
     ];
     const offenders: string[] = [];
