@@ -62,7 +62,7 @@ Three words come up in every entry:
 ## Compaction checkpoint
 
 - **Meaning:** the stored side of a committed [bridge](#bridge): one `context_compacted` transcript row whose `compaction` record carries the bridge text, the `order` of the first stored message the bridge did not replace, the trigger (auto / manual / overflow) and a status (running / completed / failed). It is saved with the transcript, so a rewind that removes the row removes the checkpoint; a cold start seeds `[bridge] + stored messages from the boundary`. The row is also the "Context compacted" divider the clients draw.
-- **Owners:** `agent/compaction-checkpoint.ts` (boundary alignment, restore), `agent/agent-store-compaction-reducers.ts` (row transitions), `utils/history-utils.ts` (`toProviderHistoryMessages`, `resolveHistoryAfterConversationTruncate`), `agent/event-bridge-run-events.ts`.
+- **Owners:** `agent/compaction-checkpoint.ts` (boundary alignment, restore), `agent/agent-store-compaction-reducers.ts` (row transitions), `agent/history-utils.ts` (`toProviderHistoryMessages`, `resolveHistoryAfterConversationTruncate`), `agent/event-bridge-run-events.ts`.
 - **Not to be confused with:** the file checkpoints of `/rewind` (`checkpointRunId`, `checkpoint_restored`), which snapshot workspace files.
 
 ## Components draft

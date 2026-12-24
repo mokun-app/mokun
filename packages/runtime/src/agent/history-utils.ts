@@ -1,11 +1,11 @@
 import type { ProviderMessage } from "../provider/openai-compatible-gateway.js";
-import type { AgentState, StoreMessage } from "../agent/agent-store.js";
-import { buildAgedDocumentContextStub } from "../agent/document-attachment-context.js";
-import { latestCompletedCheckpoint } from "../agent/compaction-checkpoint.js";
+import type { AgentState, StoreMessage } from "./agent-store.js";
+import { buildAgedDocumentContextStub } from "./document-attachment-context.js";
+import { latestCompletedCheckpoint } from "./compaction-checkpoint.js";
 import {
   CONTEXT_BRIDGE_HEADER,
   isContextBridgeMessage
-} from "../agent/orchestrator/history-manager-types.js";
+} from "./orchestrator/history-manager-types.js";
 
 /**
  * Keep the first `retainUserTurns` user turns (and everything between them) from

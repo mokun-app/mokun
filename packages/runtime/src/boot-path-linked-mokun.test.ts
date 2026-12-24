@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { ProjectKnowledgeIndex } from "./project-knowledge/project-knowledge-index.js";
 import { WebSearch } from "./tools/web-search.js";
-import { ImagePasteManager } from "./utils/image-paste-manager.js";
+import { ImagePasteManager } from "./image/image-paste-manager.js";
 
 function linkedWorkspace(): { workspace: string; target: string } {
   const workspace = makeTempDirSync("mokun-linked-ws-");

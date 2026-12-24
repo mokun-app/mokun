@@ -10,7 +10,7 @@ import type { AgentControllerDeps } from "./agent-controller-deps.js";
 import type { ControllerSessionState } from "./agent-controller-session-state.js";
 import type { ControllerToolSurface } from "./agent-controller-tool-surface.js";
 import { UsageLedger } from "./orchestrator/usage-ledger.js";
-import { resolveHistoryAfterConversationTruncate } from "../utils/history-utils.js";
+import { resolveHistoryAfterConversationTruncate } from "./history-utils.js";
 
 /**
  * Restore a previous session's conversation into the active orchestrator's

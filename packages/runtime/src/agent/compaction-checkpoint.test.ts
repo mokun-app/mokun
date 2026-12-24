@@ -15,7 +15,7 @@ import {
   isModelVisibleStoreMessage,
   resolveHistoryAfterConversationTruncate,
   toProviderHistoryMessages
-} from "../utils/history-utils.js";
+} from "./history-utils.js";
 import type { ProviderMessage } from "../provider/openai-compatible-gateway.js";
 
 const TURNS = 20;

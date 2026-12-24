@@ -9,7 +9,7 @@ import { execFile as execFileCallback } from "node:child_process";
 import { writeFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import { buildUserToolEnv } from "../platform/user-tool-env.js";
-import { unknownErrorStderr } from "./unknown-error.js";
+import { unknownErrorStderr } from "../utils/unknown-error.js";
 
 const execFile = promisify(execFileCallback);
 

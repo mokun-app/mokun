@@ -3,11 +3,11 @@ import { existsSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
-import { ImageIngestionService } from "../image/image-ingestion-service.js";
-import type { ImageAttachment } from "../image/types.js";
+import { ImageIngestionService } from "./image-ingestion-service.js";
+import type { ImageAttachment } from "./types.js";
 import { ImagePasteManager } from "./image-paste-manager.js";
 import { clipboardImageWriters } from "./clipboard-image-writers.js";
-import { unknownErrorMessage, noteSuppressedError } from "./unknown-error.js";
+import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
 
 /** A scratch file that outlives its attachment is clutter, not a failure for the caller. */
 function discardTempFile(file: string): Promise<void> {

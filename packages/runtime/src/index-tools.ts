@@ -354,7 +354,7 @@ export {
   migrateTurnPresentations,
   type TurnPresentationMigrateResult
 } from "./agent/presentation/turn-presentation-migrate.js";
-export { toProviderHistoryMessages } from "./utils/history-utils.js";
+export { toProviderHistoryMessages } from "./agent/history-utils.js";
 export {
   refreshWorkspaceSummaryFn,
   releaseWorkspaceReadState

@@ -228,7 +228,7 @@ const REVIEWED_MKDIR = new Map<string, string>([
     "settings/global-provider-settings.ts",
     "mkdir targets Mokun's own config dir; `.mokun/settings.json` appears in comments"
   ],
-  ["utils/image-paste-manager.ts", "remaining mkdir is the OS temp fallback without a workspace"]
+  ["image/image-paste-manager.ts", "remaining mkdir is the OS temp fallback without a workspace"]
 ]);
 
 function productFiles(dir: string): string[] {

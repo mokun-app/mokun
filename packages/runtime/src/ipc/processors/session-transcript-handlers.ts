@@ -4,7 +4,7 @@ import {
   exportSessionTranscript,
   normalizeExportFormat
 } from "../../agent/session-export.js";
-import { toProviderHistoryMessages } from "../../utils/history-utils.js";
+import { toProviderHistoryMessages } from "../../agent/history-utils.js";
 import {
   findTurnInMessages,
   findTurnInSession,
