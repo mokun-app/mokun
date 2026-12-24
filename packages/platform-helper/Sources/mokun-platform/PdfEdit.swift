@@ -183,6 +183,8 @@ func pdfEdit(_ request: [String: Any]) throws -> [String: Any] {
   var sourceChanged = false
   // PDFKit keeps the original encryption on write — a removed password needs a fresh document.
   var dropEncryption = false
+  // Redacted texts the source's XMP stream may still say.
+  var scrubbedFinds: [String] = []
   func fail(_ index: Int, _ op: String, _ reason: String) { failed.append(["index": index, "op": op, "reason": reason]) }
 
   if document.isLocked {
@@ -366,7 +368,17 @@ func pdfEdit(_ request: [String: Any]) throws -> [String: Any] {
           byPage[number, default: []].append(selection.bounds(for: page))
         }
       }
-      if byPage.isEmpty { fail(index, name, "\"\(find)\" was not found in the text layer (scanned pages cannot be matched by text)"); continue }
+      let places = scrubDocumentText(document, find: find)
+      if !places.isEmpty { scrubbedFinds.append(find) }
+      let scrubbed = places.joined(separator: " and ")
+      if byPage.isEmpty {
+        if places.isEmpty {
+          fail(index, name, "\"\(find)\" was not found in the text layer (scanned pages cannot be matched by text)")
+        } else {
+          changes.append("removed \"\(find)\" from \(scrubbed); it is not in the text layer of any page (scanned pages cannot be matched by text)")
+        }
+        continue
+      }
       for (number, rects) in byPage.sorted(by: { $0.key < $1.key }) {
         guard let page = document.page(at: number) else { continue }
         let replacement = try redactedPage(page, rects: rects, dpi: 200)
@@ -374,7 +386,8 @@ func pdfEdit(_ request: [String: Any]) throws -> [String: Any] {
         document.insert(replacement, at: number)
       }
       let pages = byPage.keys.sorted().map { String($0 + 1) }.joined(separator: ", ")
-      changes.append("redacted \(selections.count) match(es) of \"\(find)\" on page(s) \(pages) — those pages are now images (their text is gone, not hidden)")
+      let also = places.isEmpty ? "" : "; also removed from \(scrubbed)"
+      changes.append("redacted \(selections.count) match(es) of \"\(find)\" on page(s) \(pages) — those pages are now images (their text is gone, not hidden)\(also)")
     default:
       fail(index, name, "\"\(name)\" is not a PDF op")
     }
@@ -390,7 +403,9 @@ func pdfEdit(_ request: [String: Any]) throws -> [String: Any] {
     document = fresh
   }
   if sourceChanged {
+    defer { try? FileManager.default.removeItem(at: temp) }
     guard document.write(to: temp) else { throw HelperError("could not write the edited PDF") }
+    try removeXmp(mentioning: scrubbedFinds, from: temp)
     _ = try FileManager.default.replaceItemAt(target, withItemAt: temp)
   }
   return ["pages": document.pageCount, "changes": changes, "failed": failed, "outputs": outputs, "written": sourceChanged]

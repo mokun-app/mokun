@@ -12,6 +12,12 @@ let package = Package(
       name: "mokun-platform",
       path: "Sources/mokun-platform",
       swiftSettings: [.swiftLanguageMode(.v6)]
+    ),
+    .testTarget(
+      name: "mokun-platformTests",
+      dependencies: ["mokun-platform"],
+      path: "Tests/mokun-platformTests",
+      swiftSettings: [.swiftLanguageMode(.v6)]
     )
   ]
 )
