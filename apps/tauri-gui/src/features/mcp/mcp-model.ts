@@ -255,6 +255,28 @@ function parseFirstServer(
   }
 }
 
+/**
+ * Whether saving the edited JSON points the server at another address or program, which drops its
+ * stored env variables and headers: the server manager's `pointsElsewhere` (transport, url,
+ * command; arguments do not count) over its reading of one server object
+ * (`normalizeMcpServerEntry`). Null while the JSON names no server.
+ */
+export function editPointsElsewhere(server: McpServerEntry, json: string): boolean | null {
+  const config = parseFirstServer(json)?.config;
+  if (!config) return null;
+  const word = (value: unknown): string | undefined => optionalString(value);
+  const kind = (value: string): string => (value === "http" ? "streamable-http" : value);
+  const nested = isRecord(config.transport) ? config.transport : null;
+  const url = word(nested?.url) ?? word(config.url) ?? word(config.serverUrl);
+  const declared = nested
+    ? (word(nested.type) ?? "streamable-http")
+    : (word(config.transport) ?? word(config.type));
+  const transport = declared ? kind(declared) : url ? "streamable-http" : "stdio";
+  return (
+    transport !== server.transport || url !== server.url || word(config.command) !== server.command
+  );
+}
+
 /** Whether the edited server JSON asks to start in the project folder. */
 export function readStartInProject(json: string): boolean {
   return parseFirstServer(json)?.config.startInProject === true;

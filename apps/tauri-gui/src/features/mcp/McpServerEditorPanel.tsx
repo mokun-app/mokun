@@ -20,6 +20,7 @@ import { Button } from "../../ui/primitives/Button.js";
 import { Switch } from "../../ui/primitives/Switch.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import {
+  editPointsElsewhere,
   readStartInProject,
   validateServerJson,
   withStartInProject,
@@ -117,15 +118,21 @@ function StartInProjectRow({
   );
 }
 
-/** What is stored beside the JSON: the names only, so a save that omits them is no surprise. */
+/**
+ * What is stored beside the JSON, by name only, and what saving the JSON as it stands does with it:
+ * kept, or removed because the server now points elsewhere.
+ */
 function StoredValueNames({
   mode,
-  server
+  server,
+  json
 }: {
   mode: ThemeMode;
   server: McpServerEntry;
+  json: string;
 }): JSX.Element | null {
   const palette = paletteFor(mode);
+  const elsewhere = editPointsElsewhere(server, json);
   const groups = [
     { label: uiText("mcp.editor.storedEnv"), names: server.envNames ?? [] },
     { label: uiText("mcp.editor.storedHeaders"), names: server.headerNames ?? [] }
@@ -150,9 +157,16 @@ function StoredValueNames({
           </span>
         </div>
       ))}
-      <span style={{ ...sizeStyle("body"), color: palette.inkMuted }}>
-        {uiText("mcp.editor.storedKept")}
-      </span>
+      {elsewhere === null ? null : (
+        <span
+          style={{
+            ...sizeStyle("body"),
+            color: elsewhere ? palette.danger : palette.inkMuted
+          }}
+        >
+          {uiText(elsewhere ? "mcp.editor.storedRemoved" : "mcp.editor.storedKept")}
+        </span>
+      )}
     </div>
   );
 }
@@ -298,7 +312,7 @@ export function McpServerEditorPanel({
             onChange={(event) => onJsonChange(event.target.value)}
           />
           {jsonProblem ? <span style={inkStyle(palette.danger, "body")}>{jsonProblem}</span> : null}
-          <StoredValueNames mode={mode} server={server} />
+          <StoredValueNames mode={mode} server={server} json={json} />
           {server.transport === "stdio" ? (
             <StartInProjectRow
               mode={mode}
