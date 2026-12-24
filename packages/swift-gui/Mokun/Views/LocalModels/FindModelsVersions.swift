@@ -15,7 +15,7 @@ struct FindModelsVersions: View {
             } else {
                 VStack(alignment: .leading, spacing: 8) {
                     FindModelsVersionColumns {
-                        Color.clear.frame(height: 0)
+                        EmptyView()
                     } quality: {
                         Text("Quality", comment: "How exact a model version is")
                     } download: {
@@ -23,7 +23,7 @@ struct FindModelsVersions: View {
                     } memory: {
                         Text(LocalModelText.memoryHeading)
                     } fit: {
-                        if model.isMeasuring { MokunSpinner() } else { Color.clear.frame(height: 0) }
+                        if model.isMeasuring { MokunSpinner() }
                     }
                     .font(MokunType.chrome(MokunType.caption))
                     .foregroundStyle(MokunTheme.inkMuted)
@@ -82,12 +82,17 @@ struct FindModelsVersionColumns<Mark: View, Quality: View, Download: View, Memor
 
     var body: some View {
         HStack(spacing: 10) {
-            mark().frame(width: 22, alignment: .leading)
-            quality().frame(maxWidth: .infinity, alignment: .leading)
-            download().frame(width: 64, alignment: .leading)
-            memory().frame(width: 96, alignment: .leading)
-            fit().frame(width: 96, alignment: .leading)
+            column(mark).frame(width: 22, alignment: .leading)
+            column(quality).frame(maxWidth: .infinity, alignment: .leading)
+            column(download).frame(width: 64, alignment: .leading)
+            column(memory).frame(width: 96, alignment: .leading)
+            column(fit).frame(width: 96, alignment: .leading)
         }
+    }
+
+    /// A stack keeps its width while it is empty; an absent view would let the other columns move over.
+    private func column(_ content: () -> some View) -> some View {
+        HStack(spacing: 0, content: content)
     }
 }
 
