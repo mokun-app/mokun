@@ -109,7 +109,7 @@
     <main id="main" class="shell legal">
       <article>
         <h1>Privacy policy for the Mokun apps</h1>
-        <p class="legal__stand">Last updated: 22 December 2026</p>
+        <p class="legal__stand">Last updated: 24 December 2026</p>
 
         <p>
           This policy covers <strong>Mokun</strong> on macOS, Windows and Linux and the iPhone app
@@ -141,8 +141,9 @@
           <li>
             Mokun connects to other servers only when you use a feature that needs it: a language
             model from a provider you set up, web search, a connector you switch on, or a download.
-            Section 4 lists every such connection. Those third parties receive data that I do not
-            control; each is responsible for its own processing.
+            On the Mac and on Windows it also looks for updates by itself (section 4.8). Section 4
+            lists every such connection. Those third parties receive data that I do not control;
+            each is responsible for its own processing.
           </li>
           <li>
             With a local model (LM Studio, Ollama, llama.cpp) on your own computer, the content of
@@ -288,15 +289,29 @@
           </li>
         </ul>
 
-        <h3>4.8 Updates (Windows)</h3>
+        <h3>4.8 Updates</h3>
         <p>
-          When Mokun was installed with “Mokun Setup” on Windows, it asks the update server for a
-          new version (<code>latest.json</code>) 45 seconds after start and every six hours after
-          that, and downloads only the parts that changed, verified against a key built into the
-          app. The update server’s address is fixed when the installer is built. The server sees
-          your IP address and the time; your version is not transmitted. On macOS and Linux Mokun
-          does not check for updates; you download new versions from the website or from GitHub.
+          On the Mac and on Windows, Mokun looks for new versions by itself. The files are on GitHub
+          (<code>github.com</code>), which sees your IP address and the time. Every update is
+          checked against a key built into Mokun before it is installed.
         </p>
+        <ul>
+          <li>
+            <strong>Mac:</strong> once a day (<code>appcast.xml</code>). The request names the
+            version of Mokun. Mokun asks you before it installs an update. You can turn the search
+            off under Settings → General with “Check for updates automatically”; to look yourself,
+            choose “Check for Updates…” in the app menu.
+          </li>
+          <li>
+            <strong>Windows</strong>, when Mokun was installed with “Mokun Setup”: 45 seconds after
+            start and every six hours after that. The requested file names the kind of processor,
+            not your version. Mokun downloads only the parts that changed.
+          </li>
+          <li>
+            <strong>Linux:</strong> Mokun does not look for updates. You download new versions from
+            the website or from GitHub.
+          </li>
+        </ul>
 
         <h3>4.9 Diagnostics</h3>
         <p>
