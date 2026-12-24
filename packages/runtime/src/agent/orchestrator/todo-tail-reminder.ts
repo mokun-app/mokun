@@ -4,7 +4,7 @@
  * the mandate (`todo-obligation-scope.ts`).
  */
 
-import { formatTodoListForPrompt, type TodoItem } from "../todo.js";
+import { formatTodoListForPrompt, type TodoItem } from "../../tools/todo.js";
 import { filterTodosForActiveEpoch } from "../todo-obligation-scope.js";
 import type { ToolRegistry } from "../tool-registry.js";
 

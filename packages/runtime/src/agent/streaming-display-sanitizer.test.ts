@@ -9,7 +9,7 @@ import {
   hasHarnessControlSignal,
   normalizeUncontrolledProse,
   stripHarnessControlProse
-} from "./orchestrator/steering-echo-policy.js";
+} from "./provenance/steering-echo-policy.js";
 import {
   neutralizeRemoteMarkdownImages,
   sanitizeUserVisibleAssistantText

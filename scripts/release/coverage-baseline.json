@@ -11,7 +11,7 @@
     "provider": "v8",
     "testFiles": [
       "packages/runtime/src/agent/permission/permission-ask-policy.test.ts",
-      "packages/runtime/src/agent/permission/permission-resolution.test.ts",
+      "packages/runtime/src/permissions/permission-resolution.test.ts",
       "packages/runtime/src/utils/unknown-error.test.ts",
       "packages/runtime/src/tools/shell/shell-safety-policy.test.ts",
       "packages/runtime/src/tools/shell/shell-allowlist-policy.test.ts",
@@ -25,7 +25,7 @@
     ],
     "sourceFiles": [
       "packages/runtime/src/agent/permission/permission-ask-policy.ts",
-      "packages/runtime/src/agent/permission/permission-resolution.ts",
+      "packages/runtime/src/permissions/permission-resolution.ts",
       "packages/runtime/src/tools/shell/shell-safety-policy.ts",
       "packages/runtime/src/tools/shell/shell-allowlist-policy.ts",
       "packages/runtime/src/permissions/policy-engine.ts",
@@ -47,7 +47,7 @@
       "branches": 94.18,
       "functions": 100
     },
-    "packages/runtime/src/agent/permission/permission-resolution.ts": {
+    "packages/runtime/src/permissions/permission-resolution.ts": {
       "lines": 63.63,
       "branches": 63.63,
       "functions": 100

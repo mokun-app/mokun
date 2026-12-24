@@ -7,7 +7,7 @@ import { DEFAULT_TOOL_RISK_MAP } from "../orchestrator/tool-risk-map.js";
 import { executeToolCallsWithScheduler } from "../orchestrator/tool-executor.js";
 import { runWithToolBatch } from "./permission-batch-ask.js";
 import { createPermissionMiddleware, type PermissionController } from "./permission-middleware.js";
-import type { PermissionResolution } from "./permission-resolution.js";
+import type { PermissionResolution } from "../../permissions/permission-resolution.js";
 
 type AskArgs = Parameters<PermissionController["ask"]>;
 

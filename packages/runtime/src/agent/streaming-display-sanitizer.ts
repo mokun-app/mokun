@@ -11,7 +11,7 @@ import { sanitizeUserVisibleAssistantText } from "./presentation/sanitize-user-v
 import {
   hasHarnessControlSignal,
   normalizeUncontrolledProse
-} from "./orchestrator/steering-echo-policy.js";
+} from "./provenance/steering-echo-policy.js";
 import {
   stripChannelMarkupForDisplay,
   stripChannelMarkupTokens

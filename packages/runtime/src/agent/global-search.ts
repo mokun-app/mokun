@@ -54,7 +54,7 @@ import {
   type GlobalSearchKind,
   type GlobalSearchScope
 } from "./global-search-scope.js";
-import { canonicalizeSessionWorkspace } from "./session/session-workspace-scope.js";
+import { canonicalizeSessionWorkspace } from "../tools/workspace-write/session-workspace-scope.js";
 
 export { globalMatchScore };
 export type {

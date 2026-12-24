@@ -8,7 +8,7 @@ import {
   stripTodoListMarkers,
   type TodoDraft,
   type TodoItem
-} from "../agent/todo.js";
+} from "./todo.js";
 import { coerceLooseJsonValue } from "./tool-arg-normalize.js";
 
 const TODO_ITEM_KEYS: ReadonlySet<string> = new Set([

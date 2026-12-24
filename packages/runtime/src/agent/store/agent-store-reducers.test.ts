@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { settleTodosAtRunEnd } from "./agent-store-reducers.js";
-import type { TodoItem } from "../todo.js";
+import type { TodoItem } from "../../tools/todo.js";
 
 describe("settleTodosAtRunEnd", () => {
   it("returns the same array when nothing is in progress", () => {

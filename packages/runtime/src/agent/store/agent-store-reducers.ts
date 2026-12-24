@@ -1,4 +1,4 @@
-import type { TodoItem } from "../todo.js";
+import type { TodoItem } from "../../tools/todo.js";
 import type { AgentState, GenerationPhase } from "./agent-store-types.js";
 
 export { capMessages } from "../store-message-retention.js";

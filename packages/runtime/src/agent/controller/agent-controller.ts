@@ -183,7 +183,7 @@ export class AgentController {
 
   /** Snapshot for `request_run_goal` — null outside an active loop. */
   public getRunGoalState(): {
-    current: import("../orchestrator/run-goal-policy.js").RunGoal;
+    current: import("../policy/run-goal-policy.js").RunGoal;
     overrideCount: number;
   } | null {
     const loopCtx = this.session.currentOrchestrator?.run.activeLoopCtx;
@@ -193,7 +193,7 @@ export class AgentController {
 
   /** Apply a `request_run_goal` override onto the live loop. */
   public commitRunGoal(
-    goal: import("../orchestrator/run-goal-policy.js").RunGoal,
+    goal: import("../policy/run-goal-policy.js").RunGoal,
     _meta: { reason?: string }
   ): void {
     const loopCtx = this.session.currentOrchestrator?.run.activeLoopCtx;

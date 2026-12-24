@@ -207,7 +207,7 @@ Utility inferences that are not the user-facing turn (context bridge, loop-recov
 
 ### Run goal
 
-Each submit is classified as `investigate` (findings/answer) or `change` (edit then verify). When bootstrap detection is wrong, the model calls `request_run_goal` once and the override applies directly. Policy: `agent/orchestrator/run-goal-policy.ts`.
+Each submit is classified as `investigate` (findings/answer) or `change` (edit then verify). When bootstrap detection is wrong, the model calls `request_run_goal` once and the override applies directly. Policy: `agent/policy/run-goal-policy.ts`.
 
 ### Attachment and vision pipeline
 

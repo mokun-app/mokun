@@ -16,7 +16,7 @@ const TOLERANCE = 1.0;
 
 export const CRITICAL_FILES = [
   "packages/runtime/src/agent/permission/permission-ask-policy.ts",
-  "packages/runtime/src/agent/permission/permission-resolution.ts",
+  "packages/runtime/src/permissions/permission-resolution.ts",
   "packages/runtime/src/tools/shell/shell-safety-policy.ts",
   "packages/runtime/src/tools/shell/shell-allowlist-policy.ts",
   "packages/runtime/src/permissions/policy-engine.ts",
@@ -28,7 +28,7 @@ export const CRITICAL_FILES = [
 
 export const CRITICAL_COVERAGE_TESTS = [
   "packages/runtime/src/agent/permission/permission-ask-policy.test.ts",
-  "packages/runtime/src/agent/permission/permission-resolution.test.ts",
+  "packages/runtime/src/permissions/permission-resolution.test.ts",
   "packages/runtime/src/utils/unknown-error.test.ts",
   "packages/runtime/src/tools/shell/shell-safety-policy.test.ts",
   "packages/runtime/src/tools/shell/shell-allowlist-policy.test.ts",

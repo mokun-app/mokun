@@ -1,4 +1,4 @@
-import { effectiveKind, isVerifyKind, normalizeTodoStatus, type TodoItem } from "./todo.js";
+import { effectiveKind, isVerifyKind, normalizeTodoStatus, type TodoItem } from "../tools/todo.js";
 import { filterTodosForActiveEpoch } from "./todo-obligation-scope.js";
 
 type LooseTodo = {

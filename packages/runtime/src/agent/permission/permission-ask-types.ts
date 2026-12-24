@@ -3,7 +3,10 @@
  * the host context every caller supplies.
  */
 
-import type { PermissionRejectCode, PermissionResolution } from "./permission-resolution.js";
+import type {
+  PermissionRejectCode,
+  PermissionResolution
+} from "../../permissions/permission-resolution.js";
 import type { ApprovalMode } from "../../permissions/approval-mode.js";
 import type { OwnedResource } from "../../tools/approval/owned-resource-commands.js";
 import type { SandboxWidening } from "../../tools/shell-sandbox/types.js";

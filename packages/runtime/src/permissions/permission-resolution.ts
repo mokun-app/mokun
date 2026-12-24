@@ -1,4 +1,4 @@
-import { SHELL_TASK_ACTION_HANDLERS } from "../../tools/shell/shell-task-actions.js";
+import { SHELL_TASK_ACTION_HANDLERS } from "../tools/shell/shell-task-actions.js";
 
 /** Structured outcome from a permission prompt (GUI or IPC). */
 /** What every refusal the user or the mode issued ends with, so a denial is never a dead end. */

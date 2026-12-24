@@ -180,7 +180,7 @@ const CLASSIFIER_OWNERS = new Set([
   "agent/task-harness/task-harness-act-class.ts",
   "agent/task-harness/task-harness-semantic.ts",
   "agent/standalone-html-policy.ts",
-  "agent/orchestrator/run-goal-policy.ts",
+  "agent/policy/run-goal-policy.ts",
   "agent/verification-check-family.ts"
 ]);
 

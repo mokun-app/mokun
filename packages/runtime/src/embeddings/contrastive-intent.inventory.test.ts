@@ -82,7 +82,7 @@ function declaresFunctionNamed(rel: string, text: string, pattern: RegExp): bool
 const LEXICAL_FAST_PATHS = [
   "agent/task-harness/task-harness-act-class.ts",
   "agent/greenfield-task-detection.ts",
-  "agent/orchestrator/run-goal-policy.ts",
+  "agent/policy/run-goal-policy.ts",
   "agent/file-acquisition-playbook.ts",
   "agent/code-localization.ts"
 ] as const;

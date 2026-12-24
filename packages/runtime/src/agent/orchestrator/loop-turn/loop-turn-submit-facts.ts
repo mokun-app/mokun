@@ -6,7 +6,7 @@ import type { TaskHarnessContext } from "../../greenfield-task-detection.js";
 import type { HarnessContextStrictness } from "../../harness-strictness.js";
 import type { WorkplanScope } from "../../workplan/types.js";
 import type { ModelReliabilityTier } from "../../../models/model-runtime-profile.js";
-import type { RunGoal } from "../run-goal-policy.js";
+import type { RunGoal } from "../../policy/run-goal-policy.js";
 
 /**
  * What is fixed for one submit before its first turn. `LoopTurnContext` takes

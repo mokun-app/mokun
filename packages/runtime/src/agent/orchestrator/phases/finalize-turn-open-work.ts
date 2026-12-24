@@ -8,7 +8,7 @@
 import { presentChangedFiles } from "../../harness-auto-verify.js";
 import { OPEN_WORK_STALLED_LIMIT } from "../../qa-gate.js";
 import { listOpenTodos } from "../../todo-completion-gate.js";
-import { isVerifyKind } from "../../todo.js";
+import { isVerifyKind } from "../../../tools/todo.js";
 import { classifyStructuralPlanOpenWork } from "../../plan-completion.js";
 import { hasFreshUnrunTestsOnly } from "../../evidence/verification-evidence.js";
 import { canAdvanceSlice, getActiveSlice } from "../../slice-orchestrator.js";
@@ -50,7 +50,7 @@ export function shouldEnforceStructuralYieldGate(
 type OpenWorkItem = {
   status: string;
   content: string;
-  kind?: import("../../todo.js").TodoKind;
+  kind?: import("../../../tools/todo.js").TodoKind;
   missingChecks?: string[];
 };
 

@@ -20,7 +20,7 @@ Three words come up in every entry:
 
 - **Meaning:** what the user asked this submit to do: `ask`, `bounded_act`, `until_done`, `bug_report` or `greenfield_build`. Decided from disk facts and pasted failure output, with the [contrastive overlay](#contrastive-overlay) as a hint, never from keyword lists.
 - **Owners:** `agent/task-harness/task-harness-act-class.ts`, `agent/task-harness/task-harness-semantic.ts`, `agent/task-harness/task-harness-types.ts` (`UserActClass`).
-- **Not to be confused with:** the _run goal_ (`change` or `investigate`, `agent/orchestrator/run-goal-policy.ts`), which says what the request ends in (a workspace change or an answer); a [serving class](#serving-class), which describes the model, not the request.
+- **Not to be confused with:** the _run goal_ (`change` or `investigate`, `agent/policy/run-goal-policy.ts`), which says what the request ends in (a workspace change or an answer); a [serving class](#serving-class), which describes the model, not the request.
 
 ## Agent run
 

@@ -2,7 +2,7 @@ import Foundation
 
 /// Shared display rules for the session todo list (Mac + Companion).
 ///
-/// Mirrors the runtime `TodoStatus` (`runtime/src/agent/todo.ts`:
+/// Mirrors the runtime `TodoStatus` (`runtime/src/tools/todo.ts`:
 /// `pending | in_progress | completed | cancelled`). A status is shown as the
 /// runtime sent it. The one fact the list carries besides status is whether an
 /// item belongs to the current submit (`TodoItem.current`, runtime

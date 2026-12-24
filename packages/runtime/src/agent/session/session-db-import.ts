@@ -35,7 +35,7 @@ import {
   withSessionTx,
   type ImportedFileState
 } from "./session-db.js";
-import { sharedChatWorkspaceRoot } from "./session-workspace-scope.js";
+import { sharedChatWorkspaceRoot } from "../../tools/workspace-write/session-workspace-scope.js";
 import { messageRowsFor, splitSessionRecord, toSessionRow } from "./session-db-record.js";
 import { restoreIndexByPosition } from "./session-restore.js";
 import type { SessionData } from "./session-store.js";

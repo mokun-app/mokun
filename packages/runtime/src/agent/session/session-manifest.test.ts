@@ -7,7 +7,7 @@ import {
   noteSessionRunStarted,
   registerActiveSessionWriteScope,
   resetSessionWriteConflictRegistryForTests
-} from "./session-write-conflict.js";
+} from "../../tools/workspace-write/session-write-conflict.js";
 import { ToolRegistry } from "../tool-registry.js";
 
 describe("formatSessionContextTail", () => {

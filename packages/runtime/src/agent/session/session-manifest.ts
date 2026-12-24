@@ -4,7 +4,10 @@ import type { WorkspaceOccupancy } from "../task-harness/task-harness-types.js";
 import { countPendingTodos, type TodoTailHost } from "../orchestrator/todo-tail-reminder.js";
 import { HARNESS_SCRATCH_PREFIX } from "../policy/path-boundary-policy.js";
 import { openSessionScratch, sessionScratchRel } from "./session-scratch.js";
-import { listLiveSessionPeers, type LiveSessionPeer } from "./session-write-conflict.js";
+import {
+  listLiveSessionPeers,
+  type LiveSessionPeer
+} from "../../tools/workspace-write/session-write-conflict.js";
 
 /** @provenance cap — names enough of a peer's files to place it; the rest is a count. */
 const PEER_PATHS_SHOWN = 8;

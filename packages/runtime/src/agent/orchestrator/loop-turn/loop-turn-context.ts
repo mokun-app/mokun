@@ -19,7 +19,7 @@ import type { WorkspaceEvidenceStore } from "../../evidence/workspace-evidence-s
 import { RequirementStore } from "../../evidence/requirement-store.js";
 import type { WorkplanScope } from "../../workplan/types.js";
 import type { LoopSubmitFacts } from "./loop-turn-submit-facts.js";
-import type { RunGoal } from "../run-goal-policy.js";
+import type { RunGoal } from "../../policy/run-goal-policy.js";
 import { ExploreBudgetState } from "./loop-turn-explore-state.js";
 import { RunNoteLatches } from "./loop-turn-notes.js";
 import { RunOutputState } from "./loop-turn-output-state.js";

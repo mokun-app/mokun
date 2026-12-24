@@ -16,7 +16,7 @@ import { killShellTasksInside } from "../../tools/definitions/handlers/shell/she
 import { hostGitLearned } from "../../tools/host-git.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import { updateSessionRecord } from "./session-store.js";
-import { canonicalizeSessionWorkspace } from "./session-workspace-scope.js";
+import { canonicalizeSessionWorkspace } from "../../tools/workspace-write/session-workspace-scope.js";
 import { proposeSessionWorktreeSlot, validateWorktreeBranchName } from "./session-worktree.js";
 
 export type DiscardSessionWorktreeFailureCode =

@@ -6,7 +6,7 @@ import {
   tagTodosForActiveEpoch
 } from "./todo-obligation-scope.js";
 import { listOpenTodos } from "./todo-completion-gate.js";
-import type { TodoItem } from "./todo.js";
+import type { TodoItem } from "../tools/todo.js";
 
 describe("todo-obligation-scope", () => {
   it("opens a first epoch and stamps untagged legacy todos", () => {

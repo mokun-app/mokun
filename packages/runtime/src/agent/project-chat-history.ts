@@ -15,7 +15,7 @@ import {
   type SessionData,
   type SessionMeta
 } from "./session/session-store.js";
-import { sessionBelongsToWorkspace } from "./session/session-workspace-scope.js";
+import { sessionBelongsToWorkspace } from "../tools/workspace-write/session-workspace-scope.js";
 import { CHAT_PROJECT_MANIFEST } from "../chat/chat-session-layout.js";
 import { foldForMatch, graphemeCutIndex } from "../utils/text-segmentation.js";
 import { truncate } from "../utils/text-utils.js";

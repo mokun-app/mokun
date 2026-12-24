@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   STEERING_SPAN_SHARE,
   STEERING_TOKEN_OVERLAP_SHARE
-} from "../../agent/orchestrator/steering-echo-policy.js";
+} from "../../agent/provenance/steering-echo-policy.js";
 import {
   KIND_SPEC,
   STEERING_CASES,

@@ -36,7 +36,7 @@ import type { AgentOrchestratorConfig } from "../types.js";
 import type { SamplingParams } from "../../../models/sampling-policy.js";
 import type { RecoveryModeState } from "../recovery/recovery-mode.js";
 import type { RunControlOptions } from "../run-controls.js";
-import type { RunGoal } from "../run-goal-policy.js";
+import type { RunGoal } from "../../policy/run-goal-policy.js";
 import type { CompletedTurn, RetryTurn } from "./complete-turn.js";
 import type { UntrustedContentLedger } from "../../provenance/untrusted-content-ledger.js";
 import type { ProviderControlBlock } from "../history/history-message-sanitizer.js";

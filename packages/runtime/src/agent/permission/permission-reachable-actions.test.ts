@@ -20,7 +20,7 @@ import {
   DEFAULT_TOOL_RISK_MAP,
   resolveToolRiskMapForWriteReview
 } from "../orchestrator/tool-risk-map.js";
-import { formatPermissionRejection } from "./permission-resolution.js";
+import { formatPermissionRejection } from "../../permissions/permission-resolution.js";
 
 const call = (name: string, args: Record<string, unknown>) => ({
   id: `call-${name}`,

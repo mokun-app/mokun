@@ -14,7 +14,7 @@
  */
 import type { AgentState, StoreMessage } from "./agent-store-types.js";
 import { emptyHarnessObservability } from "../harness-observability.js";
-import type { TodoItem } from "../todo.js";
+import type { TodoItem } from "../../tools/todo.js";
 import type { MainModelPick } from "../../models/role-provider-policy.js";
 
 export interface BeginSessionArgs {

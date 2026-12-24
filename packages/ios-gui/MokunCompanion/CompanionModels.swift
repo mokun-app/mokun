@@ -620,7 +620,7 @@ struct CompanionState: Codable {
     }
 }
 
-/// Runtime `TodoItem` (`agent/todo.ts`); `status` is
+/// Runtime `TodoItem` (`tools/todo.ts`); `status` is
 /// `pending | in_progress | completed | cancelled`.
 struct CompanionTodo: Codable, Equatable, Identifiable, Hashable {
     let id: String

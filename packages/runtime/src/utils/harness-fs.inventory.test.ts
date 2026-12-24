@@ -175,7 +175,7 @@ const WORKSPACE_FILE_LOADERS = [
  */
 const REVIEWED_MKDIR = new Map<string, string>([
   [
-    "agent/kv-slot-endpoint-presence.ts",
+    "provider/kv-slot-endpoint-presence.ts",
     "mkdir targets ~/.mokun/run/endpoint-busy (the home run dir beside the leases), never a project"
   ],
   [

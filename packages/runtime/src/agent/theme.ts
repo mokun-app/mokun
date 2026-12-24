@@ -48,4 +48,4 @@ export {
   normalizeSessionWorkspaceRoot,
   resolvePersistedWorkspaceAttribution,
   sessionBelongsToWorkspace
-} from "./session/session-workspace-scope.js";
+} from "../tools/workspace-write/session-workspace-scope.js";

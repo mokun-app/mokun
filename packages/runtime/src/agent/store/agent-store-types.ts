@@ -8,7 +8,7 @@ import type { ApprovalMode } from "../../permissions/approval-mode.js";
 import type { SubmitUntrustedInput } from "../provenance/untrusted-content-ledger.js";
 import type { ChatThinkingMode } from "../theme.js";
 import type { GenerationPhase } from "../generation-phase.js";
-import type { TodoItem } from "../todo.js";
+import type { TodoItem } from "../../tools/todo.js";
 import type { CompactionCheckpoint } from "../compaction-checkpoint-types.js";
 import type { HarnessStopCode } from "../presentation/harness-stop.js";
 import type { DisplayPhrase, UserInputStepPhrases } from "../../contracts/presentation-types.js";
@@ -521,7 +521,8 @@ export interface AgentState {
           argsSummary: string;
         };
         resolve: (
-          allowed: boolean | import("../permission/permission-resolution.js").PermissionResolution
+          allowed:
+            boolean | import("../../permissions/permission-resolution.js").PermissionResolution
         ) => void;
       }
     | undefined;

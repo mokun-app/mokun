@@ -10,7 +10,7 @@ import {
   openEndpointSubmit,
   setEndpointPresenceRootForTests
 } from "./kv-slot-endpoint-presence.js";
-import { kvSlotLeaseFor, resetKvSlotLeasesForTests } from "./kv-slot-session-guard.js";
+import { kvSlotLeaseFor, resetKvSlotLeasesForTests } from "../agent/kv-slot-session-guard.js";
 
 const LOCAL = "http://127.0.0.1:1235/v1";
 const HOSTED = "https://api.example.com/v1";

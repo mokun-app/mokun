@@ -15,7 +15,7 @@ import { isValidSessionData } from "./session-data-shape.js";
 import {
   canonicalizeSessionWorkspace,
   createSessionWorkspaceMatcher
-} from "./session-workspace-scope.js";
+} from "../../tools/workspace-write/session-workspace-scope.js";
 import {
   SESSION_SCHEMA_VERSION,
   getSessionsDir,

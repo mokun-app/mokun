@@ -2,7 +2,7 @@ import {
   describeRunGoalPosture,
   evaluateRunGoalOverride,
   type RunGoal
-} from "../../../agent/orchestrator/run-goal-policy.js";
+} from "../../../agent/policy/run-goal-policy.js";
 
 export interface RunGoalStateSnapshot {
   current: RunGoal;

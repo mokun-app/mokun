@@ -6,7 +6,7 @@
  * the corpus exists (`steering-echo-policy.ts` `removeEchoedSpans`).
  */
 
-import { stripHarnessControlProse } from "../orchestrator/steering-echo-policy.js";
+import { stripHarnessControlProse } from "../provenance/steering-echo-policy.js";
 import { neutralizeRemoteMarkdownImages } from "./remote-image-exfil-guard.js";
 
 /** True when the whole message is tagged control text (no user-facing text). */

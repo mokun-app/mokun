@@ -4,7 +4,7 @@ import {
   deleteSession,
   deleteSessionsForWorkspace
 } from "../agent/session/session-store-delete.js";
-import { canonicalizeSessionWorkspace } from "../agent/session/session-workspace-scope.js";
+import { canonicalizeSessionWorkspace } from "../tools/workspace-write/session-workspace-scope.js";
 import { localEngine } from "../local-engine/local-engine.js";
 import type { MemoryService } from "../memory/memory-service.js";
 import { projectStateDir } from "../project-state/project-state-dir.js";

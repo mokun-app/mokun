@@ -3,7 +3,7 @@
  * merges over it.
  */
 
-import type { TodoItem } from "../todo.js";
+import type { TodoItem } from "../../tools/todo.js";
 import type { AppSettings } from "../../settings/app-settings.js";
 import type { PersistedContextEpoch } from "../context-epoch/persist.js";
 import type { WorkspaceGrant } from "../../tools/definitions/handlers/sandbox-roots.js";

@@ -13,7 +13,7 @@
  */
 
 import { randomUUID } from "node:crypto";
-import type { TodoItem } from "./todo.js";
+import type { TodoItem } from "../tools/todo.js";
 
 export function newTodoObligationEpochId(): string {
   return `todo-epoch-${randomUUID().slice(0, 8)}`;

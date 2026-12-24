@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { listOpenTodos } from "./todo-completion-gate.js";
-import type { TodoItem } from "./todo.js";
+import type { TodoItem } from "../tools/todo.js";
 
 describe("todo-completion-gate", () => {
   it("lists open work and open verify items separately; missing kind is work", () => {

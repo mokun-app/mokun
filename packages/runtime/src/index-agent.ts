@@ -48,7 +48,7 @@ export {
   formatPermissionRejection,
   type PermissionResolution,
   type PermissionRejectCode
-} from "./agent/permission/permission-resolution.js";
+} from "./permissions/permission-resolution.js";
 export { browserApprovalPageOf } from "./agent/formatters/tool-labels-browser-approval.js";
 export { buildNonCommandPermissionReason } from "./agent/permission/permission-ask-subject.js";
 export {

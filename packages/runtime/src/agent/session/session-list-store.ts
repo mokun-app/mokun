@@ -1,5 +1,5 @@
 import path from "node:path";
-import { createSessionWorkspaceMatcher } from "./session-workspace-scope.js";
+import { createSessionWorkspaceMatcher } from "../../tools/workspace-write/session-workspace-scope.js";
 import { readSessionFiling, type SessionFilingFields } from "./session-list-filing.js";
 import { isPresentationTitleStub } from "./session-title.js";
 import { ensureSessionDb, listSessionRows } from "./session-db.js";

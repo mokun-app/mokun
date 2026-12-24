@@ -6,7 +6,7 @@ import { makeTempDir } from "@mokun/core/test-support";
 import { ensureSessionDb } from "./session-db.js";
 import { feedJsonSessions, type FeedClock } from "./session-db-import.js";
 import { getSessionsDir, listSessions, loadSession } from "./session-store.js";
-import { sharedChatWorkspaceRoot } from "./session-workspace-scope.js";
+import { sharedChatWorkspaceRoot } from "../../tools/workspace-write/session-workspace-scope.js";
 
 const previousHome = process.env.HOME;
 

@@ -1,4 +1,4 @@
-import type { TodoItem } from "../todo.js";
+import type { TodoItem } from "../../tools/todo.js";
 import type { SubmitUntrustedInput } from "../provenance/untrusted-content-ledger.js";
 import type { ToolCallTransition } from "../tool-call-record.js";
 import type { RecoveryEvent } from "../orchestrator/recovery/recovery-engine.js";

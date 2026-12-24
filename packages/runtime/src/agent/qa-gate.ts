@@ -1,7 +1,7 @@
 import { HARNESS_STOP_QA_GATE } from "./presentation/harness-stop.js";
 import type { EvidenceLedger } from "./evidence/evidence-ledger.js";
 import type { EvidenceRecord } from "./evidence/types.js";
-import { stripHarnessControlProse } from "./orchestrator/steering-echo-policy.js";
+import { stripHarnessControlProse } from "./provenance/steering-echo-policy.js";
 import { truncate } from "../utils/text-utils.js";
 
 /** One-line gate summary on the rail and in the gate message. @provenance cap */

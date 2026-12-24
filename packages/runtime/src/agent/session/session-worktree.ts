@@ -18,7 +18,7 @@ import {
 } from "../../tools/shell-sandbox/index.js";
 import { openHarnessOwnedDirSync } from "../../utils/harness-fs.js";
 import { venvExecutable } from "../../platform/venv-paths.js";
-import { normalizeSessionWorkspaceRoot } from "./session-workspace-scope.js";
+import { normalizeSessionWorkspaceRoot } from "../../tools/workspace-write/session-workspace-scope.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 
 export interface SessionWorktreeBinding {

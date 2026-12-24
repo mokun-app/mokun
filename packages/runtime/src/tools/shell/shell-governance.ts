@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   noteSessionShellWrites,
   openForeignWriteWindow
-} from "../../agent/session/session-write-conflict.js";
+} from "../workspace-write/session-write-conflict.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import {
   beginShellGhost,

@@ -39,7 +39,7 @@ import {
   closeEndpointSubmit,
   endpointBusyInOtherProcess,
   openEndpointSubmit
-} from "./kv-slot-endpoint-presence.js";
+} from "../provider/kv-slot-endpoint-presence.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export type KvSlotSessionState = "healthy" | "auth_degraded";

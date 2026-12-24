@@ -5,7 +5,7 @@ import { finishSubAgentRun } from "../presentation/sub-agent-run.js";
 import type { SubAgentRunPresentation } from "../../contracts/presentation-types.js";
 import type { SessionData } from "../theme.js";
 import type { StoreMessage } from "../store/agent-store.js";
-import type { TodoItem } from "../todo.js";
+import type { TodoItem } from "../../tools/todo.js";
 import { normalizeTodoListInput, TodoListInputError } from "../../tools/todo-list-input.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
@@ -28,7 +28,7 @@ export function parseTodosFromRaw(
   }
 }
 
-export { normalizeTodoStatus } from "../todo.js";
+export { normalizeTodoStatus } from "../../tools/todo.js";
 
 /** A stored row that survives restore (role + legacy-welcome filter). */
 export function isRestorableStoredMessage(message: { role: string; text?: string }): boolean {

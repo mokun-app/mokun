@@ -1,6 +1,6 @@
 /**
  * Session todo projection for the chat plan (composer dock). Authority: runtime
- * `agent/todo.ts` (`TodoItem`); light snapshots ship structured `todos` — this
+ * `tools/todo.ts` (`TodoItem`); light snapshots ship structured `todos` — this
  * client never infers status from content.
  */
 import { isRecord } from "./is-record.js";

@@ -47,7 +47,7 @@ import {
   formatPermissionRejection,
   normalizePermissionResolution,
   type PermissionResolution
-} from "./permission-resolution.js";
+} from "../../permissions/permission-resolution.js";
 import {
   resolvePermissionAskPreflight,
   type PermissionAskHostContext,

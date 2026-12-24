@@ -1,5 +1,8 @@
 import { harnessOwnedPromptText } from "../../prompts/system-prompts.js";
-import { assessSteeringEcho, collectSteeringCorpus } from "../steering-echo-policy.js";
+import {
+  assessSteeringEcho,
+  collectSteeringCorpus
+} from "../../provenance/steering-echo-policy.js";
 import { messageContentText } from "../../../provider/openai-provider-types.js";
 import type { OrchestratorHost, StreamTurnOutcome, TurnContext } from "./types.js";
 import type { RunHandleHost } from "../host-run-state.js";

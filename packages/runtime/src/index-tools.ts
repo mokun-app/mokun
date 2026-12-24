@@ -209,7 +209,7 @@ export {
   MEMORY_RELATED_SIMILARITY
 } from "./memory/memory-embedding-service.js";
 export { IdlePromptForkGate } from "./agent/orchestrator/idle-prompt-fork.js";
-export { endpointBusyInOtherProcess } from "./agent/kv-slot-endpoint-presence.js";
+export { endpointBusyInOtherProcess } from "./provider/kv-slot-endpoint-presence.js";
 
 export {
   AgentStore,
@@ -330,7 +330,7 @@ export {
   type WarmSideCall
 } from "./agent/warm-side-call.js";
 export { htmlToMarkdown, extractTitle } from "./tools/html-to-markdown.js";
-export { formatTodoListForPrompt, type TodoItem } from "./agent/todo.js";
+export { formatTodoListForPrompt, type TodoItem } from "./tools/todo.js";
 export {
   restoreSessionMessages,
   restoreTodosFromSession,
@@ -351,7 +351,7 @@ export {
 export {
   registerActiveSessionWriteScope,
   unregisterActiveSessionWriteScope
-} from "./agent/session/session-write-conflict.js";
+} from "./tools/workspace-write/session-write-conflict.js";
 export { removeSessionScratch } from "./agent/session/session-scratch.js";
 export {
   migrateTurnPresentations,

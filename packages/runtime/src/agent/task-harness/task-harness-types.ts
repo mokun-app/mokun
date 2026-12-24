@@ -8,7 +8,7 @@
  */
 
 import type { DeliverableFamily } from "./task-harness-deliverable-view.js";
-import type { RunGoal } from "../orchestrator/run-goal-policy.js";
+import type { RunGoal } from "../policy/run-goal-policy.js";
 
 export type { RunGoal };
 
