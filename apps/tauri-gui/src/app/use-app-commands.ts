@@ -7,6 +7,7 @@
  * transport; snapshots remain the source of truth.
  */
 
+import type { AskAboutChangedFiles } from "./use-changed-files-prompt.js";
 import { useCallback, useRef } from "react";
 import type { ExportFormat } from "./export-session-command.js";
 import type { AttachmentState } from "../application/attachment-store.js";
@@ -174,7 +175,8 @@ export interface AppCommands extends SettingsExtrasCommands {
   regenerateResponse: (userMessageId: string, assistantMessageId: string) => Promise<string | null>;
   editUserMessage: (messageId: string, text: string) => Promise<string | null>;
   rewindTo: (runId: string) => Promise<void>;
-  revertCheckpointFile: (runId: string, path: string) => Promise<boolean>;
+  /** Null: the user kept the file after all. */
+  revertCheckpointFile: (runId: string, path: string) => Promise<boolean | null>;
   fetchMessageDetailsBody: (messageId: string) => Promise<{
     text?: string | null;
     diff?: string | null;
@@ -193,6 +195,7 @@ export function useAppCommands(
   view: ShellChatView,
   workspaceRoot: string,
   surface: MokunSurfaceMode,
+  askAboutChangedFiles: AskAboutChangedFiles,
   workspaceGrantId?: string,
   workspaceLeaseId?: string,
   /**
@@ -269,7 +272,12 @@ export function useAppCommands(
   // session/attachment/settings planes plus boot.
   const ready = view.connection === "ready";
   const modelSettings = useModelSettingsCommands(chatStore, view, ready);
-  const transcriptCommands = useTranscriptCommands(chatStore, view, { prepareSend, settleSend });
+  const transcriptCommands = useTranscriptCommands(
+    chatStore,
+    view,
+    { prepareSend, settleSend },
+    askAboutChangedFiles
+  );
   const settingsExtrasCommands = useSettingsExtrasCommands(chatStore);
   const startChat = (request: StartRequest, target?: { chatProjectId?: string }): Promise<void> =>
     runStart(

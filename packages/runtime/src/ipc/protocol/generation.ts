@@ -54,12 +54,18 @@ export interface IpcGenerationMethods {
     params: { mode: string };
     result: { success: boolean; reason?: string };
   };
-  rewindTo: { params: { runId?: string }; result: unknown };
+  /**
+   * Refuses with `changedFiles` when the rewind would overwrite files something
+   * else wrote after this chat, until `onChanged` says what happens to them.
+   */
+  rewindTo: { params: { runId?: string; onChanged?: "overwrite" | "keep" }; result: unknown };
   revertCheckpointFile: {
-    params: { runId?: string; path?: string };
+    params: { runId?: string; path?: string; onChanged?: "overwrite" };
     result: {
       success: boolean;
       reason?: string;
+      /** The refusal's files: something else wrote them after this chat. */
+      changedFiles?: string[];
       outcome?: "restored" | "deleted";
       path?: string;
       /** Every path the undo touched — a move or a directory row is undone as a unit. */

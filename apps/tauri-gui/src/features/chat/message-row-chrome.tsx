@@ -57,7 +57,7 @@ export interface MessageActionHandlers {
   onRewind: (runId: string) => void;
   onFork: (userMessageId: string) => void;
   /** Per-file checkpoint undo (Files Changed Review). */
-  revertCheckpointFile?: (runId: string, path: string) => Promise<boolean>;
+  revertCheckpointFile?: (runId: string, path: string) => Promise<boolean | null>;
   openEditorFile?: (relativePath: string) => void;
   workspaceRoot?: string | null;
   /** Answer file links (`file://…#L42`): routed to the editor, Canvas or native opener. */

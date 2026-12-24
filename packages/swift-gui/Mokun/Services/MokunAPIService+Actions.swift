@@ -111,17 +111,9 @@ extension MokunAPIService {
         }
     }
 
-    /// Restore the workspace + conversation to the state before the user
-    /// message that started this checkpoint run (Roo-style per-message rewind).
-    func rewindToCheckpoint(runId: String) async throws -> Bool {
-        return try await performAction(method: "rewindTo", params: ["runId": runId])
-    }
-
-    /// Undo ONE file from a checkpoint run, keeping the rest of the turn and
-    /// the conversation intact — the per-file "Undo" in the Files Changed review.
-    /// `rewindToCheckpoint` is the whole-turn hammer; this is the scalpel.
-    /// A refusal throws the runtime's own reason (a newer write of the path, a
-    /// run still generating), so the caller shows why instead of a generic failure.
+    /// Undo a file operation of the user's own (Explorer). A refusal throws the
+    /// runtime's own reason (a newer write of the path, a run still generating),
+    /// so the caller shows why instead of a generic failure.
     func revertCheckpointFile(runId: String, path: String) async throws -> Bool {
         guard let result = try await performActionRaw(
             method: "revertCheckpointFile",

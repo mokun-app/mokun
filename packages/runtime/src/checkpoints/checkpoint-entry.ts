@@ -65,6 +65,12 @@ export interface CheckpointFileEntry {
   preStat?: StatSignature;
   /** Last bytes the agent-owned write path produced; revert conflicts fail closed against it. */
   postWrite?: Fingerprint;
+  /**
+   * What the last shell command that changed the path left. It tells a later
+   * change from Mokun's own (`checkpoint-changed-since.ts`); a command's window
+   * can hold foreign edits, so it never allows a model revert.
+   */
+  shellWrite?: Fingerprint;
 }
 
 /**

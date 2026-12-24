@@ -6,6 +6,7 @@
 
 import { isEntryRestorable, lstatOrNull, type CheckpointFileEntry } from "./checkpoint-entry.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
+import { runsDownTo } from "./checkpoint-changed-since.js";
 import { runAuthor } from "./checkpoint-file-history.js";
 import {
   heldEntries,
@@ -106,29 +107,30 @@ export function rewindRun(
  * Unwind the agent's runs from the newest down to (and including) `runId`. Run
  * ids encode their start timestamp, so runs newer than the target are unwound
  * even when the target itself wrote no files. Changes of the user's own stay,
- * on disk and in the store, and the paths they still hold are left alone.
- * Stops at a run that could not be fully restored.
+ * on disk and in the store, and the paths they still hold are left alone, as are
+ * the entry paths in `keep`. Stops at a run that could not be fully restored.
  */
-export function rewindRunsTo(host: RewindHost, runId: string): RewindResult[] {
-  const targetTs = Number(runId.split("-")[1] ?? Number.NaN);
+export function rewindRunsTo(
+  host: RewindHost,
+  runId: string,
+  keep: readonly string[] = []
+): RewindResult[] {
   const results: RewindResult[] = [];
   const held: string[] = [];
   const reported = new Set<string>();
   const reportedKept = new Set<string>();
 
-  for (const run of host.listRuns()) {
-    const isAtOrAfterTarget =
-      run.runId === runId || (Number.isFinite(targetTs) && run.startedAt >= targetTs);
-    if (!isAtOrAfterTarget) break;
-
-    const manifest = host.store.read(run.runId);
+  for (const id of runsDownTo(host, runId)) {
+    const manifest = host.store.read(id);
     if (!manifest) continue;
-    if (run.runId !== runId && runAuthor(manifest) === "user") {
+    const space = host.restoreSpace(manifest);
+    if (id !== runId && runAuthor(manifest) === "user") {
       // Read here: the newer agent runs are restored, so the disk is as this change saw it.
-      held.push(...userHeldKeys(manifest, host.restoreSpace(manifest)));
+      held.push(...userHeldKeys(manifest, space));
       continue;
     }
-    const result = rewindRun(host, manifest, held);
+    const kept = keep.map((entryPath) => space.keyOf(entryPath));
+    const result = rewindRun(host, manifest, [...held, ...kept]);
     result.errors = result.errors.filter((line) => !reported.has(line));
     result.errors.forEach((line) => reported.add(line));
     result.kept = result.kept.filter((relPath) => !reportedKept.has(relPath));

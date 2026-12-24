@@ -16,6 +16,7 @@ struct UserRow: View {
     @State private var showFullText = false
     @State private var showRestoreConfirm = false
     @State private var isRestoring = false
+    @State private var changedFiles: [String]?
     /// The whole message, trimmed, once fetched, when the wire carried only a preview (`textDeferred`).
     @State private var fullText: String? = nil
     @State private var hydratingText = false
@@ -289,20 +290,14 @@ struct UserRow: View {
                     titleVisibility: .visible
                 ) {
                     Button("Restore files & conversation", role: .destructive) {
-                        isRestoring = true
-                        Task {
-                            let failure = await apiService.performUserAction(
-                                method: "rewindTo",
-                                params: ["runId": runId],
-                                fallback: String(localized: "The checkpoint could not be restored.")
-                            )
-                            isRestoring = false
-                            if let failure { appState.showToast(failure, isError: true) }
-                        }
+                        restore(runId: runId)
                     }
                     Button("Cancel", role: .cancel) {}
                 } message: {
                     Text("Project files return to their state before this message, and the conversation rewinds to this point. Later checkpoints are undone too.")
+                }
+                .changedFilesAlert(files: $changedFiles, offersKeep: true) { answer in
+                    restore(runId: runId, onChanged: answer)
                 }
             }
 
@@ -314,6 +309,19 @@ struct UserRow: View {
         }
         .padding(.top, 2)
         .padding(.trailing, 4)
+    }
+
+    private func restore(runId: String, onChanged: ChangedFilesAnswer? = nil) {
+        isRestoring = true
+        Task {
+            let outcome = await apiService.restoreCheckpoint(runId: runId, onChanged: onChanged)
+            isRestoring = false
+            switch outcome {
+            case .done: break
+            case .asksAbout(let files): changedFiles = files
+            case .failed(let reason): appState.showToast(reason, isError: true)
+            }
+        }
     }
 
     private func forkFromThisUserMessage() {

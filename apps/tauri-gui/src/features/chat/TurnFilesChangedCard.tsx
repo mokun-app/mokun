@@ -23,7 +23,8 @@ import { DiffStatBadges, FileKindGlyph, linkButtonStyle } from "./TurnFilesChang
 import { TurnFilesReviewSheet } from "./TurnFilesReviewSheet.js";
 
 export interface TurnFilesChangedActions {
-  revertFile: (runId: string, path: string) => Promise<boolean>;
+  /** Null: the user kept the file after all. */
+  revertFile: (runId: string, path: string) => Promise<boolean | null>;
   openInEditor: (relativePath: string) => void;
   workspaceRoot: string | null;
   /** Loads deferred tool bodies for Review hunks (Swift `fetchMessageDetails`). */
@@ -91,7 +92,7 @@ export function TurnFilesChangedCard({
       const ok = await actions.revertFile(checkpointRunId, file.path);
       if (ok) {
         setRevertedPaths((prev) => new Set(prev).add(file.path));
-      } else {
+      } else if (ok === false) {
         setFailure(uiText("chat.filesChanged.undoFailed", { name: file.displayName }));
       }
     } catch (err) {

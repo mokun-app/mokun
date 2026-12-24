@@ -108,7 +108,9 @@ const PARAM_DECISIONS: Readonly<Record<string, string>> = {
   "resolvePlanApproval.decision": "an answer to the plan ask",
   "resolvePlanApproval.feedback": TEXT,
   "rewindTo.runId": OWN_ID,
+  "rewindTo.onChanged": "a choice between two fixed answers",
   "revertCheckpointFile.runId": OWN_ID,
+  "revertCheckpointFile.onChanged": "one fixed answer",
   "revertCheckpointFile.path":
     "a file the run's checkpoint recorded, resolved by the checkpoint manager inside its workspace",
   "regenerateResponse.userMessageId": OWN_ID,

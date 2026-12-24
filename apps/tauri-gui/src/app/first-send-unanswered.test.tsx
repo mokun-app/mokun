@@ -88,7 +88,8 @@ describe("a first message without an answer", () => {
         stream: { sessionId: "new-chat", messages }
       }) as unknown as ShellChatView;
     const hook = renderHook(
-      ({ messages }) => useTranscriptCommands({} as ChatStore, view(messages), attachments),
+      ({ messages }) =>
+        useTranscriptCommands({} as ChatStore, view(messages), attachments, async () => null),
       { initialProps: { messages: [] as unknown[] } }
     );
     act(() => handBackUnconfirmed("new-chat", "plant the beans", ["att-1"]));

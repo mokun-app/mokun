@@ -138,6 +138,10 @@ struct TurnFilesChangedReviewSheet: View {
         _expanded = State(initialValue: summary.files.count == 1 ? Set(summary.files.map(\.path)) : [])
     }
 
+    private var changedFiles: Binding<[String]?> {
+        Binding(get: { applyModel.asksAbout?.changed }, set: { if $0 == nil { applyModel.asksAbout = nil } })
+    }
+
     private var allExpanded: Bool {
         !summary.files.isEmpty && summary.files.allSatisfy { expanded.contains($0.path) }
     }
@@ -166,6 +170,10 @@ struct TurnFilesChangedReviewSheet: View {
         }
         .background(MokunTheme.windowBackground.ignoresSafeArea())
         .frame(minWidth: 720, idealWidth: 960, minHeight: 480, idealHeight: 640)
+        .changedFilesAlert(files: changedFiles, offersKeep: false) { answer in
+            guard let undo = applyModel.asksAbout else { return }
+            applyModel.undo(file: undo.file, onChanged: answer, apiService: apiService)
+        }
         .task { applyModel.hydrateDiffsIfNeeded(apiService: apiService) }
         .onDisappear { applyModel.cancelPendingWork() }
     }

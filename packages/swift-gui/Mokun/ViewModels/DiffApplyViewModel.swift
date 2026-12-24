@@ -1,6 +1,12 @@
 import Foundation
 import Observation
 
+/// An undo that would overwrite newer content of `changed`.
+struct ChangedFileUndo {
+    let file: TurnFilesChangedFile
+    let changed: [String]
+}
+
 /// Diff-Apply plane (Option A): post-apply review — Undo via checkpoint, Open in Editor.
 /// Pre-apply Accept/Reject stays deferred (Option B); do not invent parallel staging here.
 @MainActor
@@ -9,6 +15,8 @@ final class DiffApplyViewModel {
     var revertedPaths: Set<String> = []
     var pendingPath: String?
     var failure: String?
+    /// The undo waits for an answer: something other than this chat wrote the files since.
+    var asksAbout: ChangedFileUndo?
     var hydratedPreviews: [ToolDiffPreviewData] = []
     var hydrating = false
 
@@ -68,24 +76,23 @@ final class DiffApplyViewModel {
 
     func undo(
         file: TurnFilesChangedFile,
+        onChanged: ChangedFilesAnswer? = nil,
         apiService: MokunAPIService
     ) {
         guard let runId = checkpointRunId, !runId.isEmpty, pendingPath == nil else { return }
         pendingPath = file.path
         failure = nil
         undoTask = Task { [weak self] in
-            var refusal: String?
-            do {
-                _ = try await apiService.revertCheckpointFile(runId: runId, path: file.path)
-            } catch {
-                refusal = DesignFailure.text(error)
-            }
+            let outcome = await apiService.undoCheckpointFile(runId: runId, path: file.path, onChanged: onChanged)
             guard let self else { return }
-            if let refusal {
-                self.failure = String(localized: "Couldn’t undo \(file.displayName): \(refusal)")
-            } else {
+            switch outcome {
+            case .done:
                 self.revertedPaths.insert(file.path)
                 Self.revertedByRun[runId, default: []].insert(file.path)
+            case .asksAbout(let files):
+                self.asksAbout = ChangedFileUndo(file: file, changed: files)
+            case .failed(let refusal):
+                self.failure = String(localized: "Couldn’t undo \(file.displayName): \(refusal)")
             }
             self.pendingPath = nil
         }

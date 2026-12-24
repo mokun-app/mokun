@@ -14,8 +14,8 @@ export const GENERATION_PARAM_SHAPES: ParamShapes<IpcGenerationMethods> = {
   updateComposerQueue: { text: "string", "id?": "string" },
   steerComposerQueue: { id: "string" },
   setApprovalMode: { mode: "string" },
-  rewindTo: { "runId?": "string" },
-  revertCheckpointFile: { "runId?": "string", "path?": "string" },
+  rewindTo: { "runId?": "string", "onChanged?": "string" },
+  revertCheckpointFile: { "runId?": "string", "path?": "string", "onChanged?": "string" },
   regenerateResponse: { userMessageId: "string", assistantMessageId: "string" },
   editUserMessage: {
     messageId: "string",

@@ -458,6 +458,7 @@ export function appView(model: AppModel, props: AppWorkspaceProps): JSX.Element 
       {shellModalNode(model, props)}
       <ProjectDialogs shell={ui.shell} setShell={ui.setShell} commands={model.commands} />
       {model.folderIndexConfirm.dialog}
+      {model.changedFilesPrompt.dialog}
       {model.designSurface.openInDesignDialog}
       {model.takeOver.request ? (
         <TakeOverDialog

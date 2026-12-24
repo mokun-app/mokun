@@ -627,6 +627,7 @@
 		L1A1B96132EDE43A88B94469 /* ElapsedLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = L1B1B96132EDE43A88B94469 /* ElapsedLabel.swift */; };
 		L1A2C0FB43277A8131FD21F8 /* ChatCaptionFont.swift in Sources */ = {isa = PBXBuildFile; fileRef = L1B2C0FB43277A8131FD21F8 /* ChatCaptionFont.swift */; };
 		L1A8594B6AE3A5442D8D1F97 /* ChatActionOutcome.swift in Sources */ = {isa = PBXBuildFile; fileRef = L1B8594B6AE3A5442D8D1F97 /* ChatActionOutcome.swift */; };
+		C7A1594B6AE3A5442D8D1F01 /* CheckpointRestore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7B1594B6AE3A5442D8D1F01 /* CheckpointRestore.swift */; };
 		L1B0288DBE15EAFFA035D7A5 /* ChatSendFailureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = L1C0288DBE15EAFFA035D7A5 /* ChatSendFailureTests.swift */; };
 		L1B3212AB152DBC2B37FDF45 /* ComposerCommandRelay.swift in Sources */ = {isa = PBXBuildFile; fileRef = L1C3212AB152DBC2B37FDF45 /* ComposerCommandRelay.swift */; };
 		L2UNKSND001 /* Services/UnknownSendLedger.swift in Sources */ = {isa = PBXBuildFile; fileRef = L2UNKSND011 /* Services/UnknownSendLedger.swift */; };
@@ -976,6 +977,7 @@
 		TESTCOMPQUE01 /* ComposerQueueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTCOMPQUE02 /* ComposerQueueTests.swift */; };
 		TESTCOMPSURF1 /* ChatComposerSurfacePickersTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTCOMPSURF2 /* ChatComposerSurfacePickersTests.swift */; };
 		TESTDIFFAPL1 /* DiffApplyViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTDIFFAPL2 /* DiffApplyViewModelTests.swift */; };
+		TESTCKPTRST1 /* CheckpointRestoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTCKPTRST2 /* CheckpointRestoreTests.swift */; };
 		TESTDRAFT001 /* ChatInputDraftTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTDRAFT011 /* ChatInputDraftTests.swift */; };
 		TESTEDSTORE1 /* WorkspaceEditorStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTEDSTORE2 /* WorkspaceEditorStoreTests.swift */; };
 		TESTFIND01 /* TranscriptFindTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTFIND02 /* TranscriptFindTests.swift */; };
@@ -1860,6 +1862,7 @@
 		L1B1B96132EDE43A88B94469 /* ElapsedLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElapsedLabel.swift; sourceTree = "<group>"; };
 		L1B2C0FB43277A8131FD21F8 /* ChatCaptionFont.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCaptionFont.swift; sourceTree = "<group>"; };
 		L1B8594B6AE3A5442D8D1F97 /* ChatActionOutcome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatActionOutcome.swift; sourceTree = "<group>"; };
+		C7B1594B6AE3A5442D8D1F01 /* CheckpointRestore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckpointRestore.swift; sourceTree = "<group>"; };
 		L1C0288DBE15EAFFA035D7A5 /* ChatSendFailureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatSendFailureTests.swift; sourceTree = "<group>"; };
 		L1C3212AB152DBC2B37FDF45 /* ComposerCommandRelay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerCommandRelay.swift; sourceTree = "<group>"; };
 		L2UNKSND011 /* Services/UnknownSendLedger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/UnknownSendLedger.swift; sourceTree = "<group>"; };
@@ -2209,6 +2212,7 @@
 		TESTCOMPQUE02 /* ComposerQueueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerQueueTests.swift; sourceTree = "<group>"; };
 		TESTCOMPSURF2 /* ChatComposerSurfacePickersTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatComposerSurfacePickersTests.swift; sourceTree = "<group>"; };
 		TESTDIFFAPL2 /* DiffApplyViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiffApplyViewModelTests.swift; sourceTree = "<group>"; };
+		TESTCKPTRST2 /* CheckpointRestoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckpointRestoreTests.swift; sourceTree = "<group>"; };
 		TESTDRAFT011 /* ChatInputDraftTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatInputDraftTests.swift; sourceTree = "<group>"; };
 		TESTEDSTORE2 /* WorkspaceEditorStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceEditorStoreTests.swift; sourceTree = "<group>"; };
 		TESTFIND02 /* TranscriptFindTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptFindTests.swift; sourceTree = "<group>"; };
@@ -2930,6 +2934,7 @@
 				A3CPYR010000 /* CopyFeedback.swift */,
 				L1B2C0FB43277A8131FD21F8 /* ChatCaptionFont.swift */,
 				L1B8594B6AE3A5442D8D1F97 /* ChatActionOutcome.swift */,
+				C7B1594B6AE3A5442D8D1F01 /* CheckpointRestore.swift */,
 				L1B1B96132EDE43A88B94469 /* ElapsedLabel.swift */,
 				A3TBLR010000 /* MarkdownTableParsing.swift */,
 				MDFLOW0002 /* MarkdownFlowSegments.swift */,
@@ -3458,6 +3463,7 @@
 				TESTBGTASKS2 /* BackgroundTasksModelTests.swift */,
 				TESTTURNROW2 /* TurnToolRowPolicyTests.swift */,
 				TESTDIFFAPL2 /* DiffApplyViewModelTests.swift */,
+				TESTCKPTRST2 /* CheckpointRestoreTests.swift */,
 				TESTKBCHR002 /* MokunKeyboardChromeTests.swift */,
 				TESTTIMELNVM2 /* ChatTimelineViewModelTests.swift */,
 				TESTSESSVM02 /* SessionListViewModelTests.swift */,
@@ -4539,6 +4545,7 @@
 				A3CPYB010000 /* CopyFeedback.swift in Sources */,
 				L1A2C0FB43277A8131FD21F8 /* ChatCaptionFont.swift in Sources */,
 				L1A8594B6AE3A5442D8D1F97 /* ChatActionOutcome.swift in Sources */,
+				C7A1594B6AE3A5442D8D1F01 /* CheckpointRestore.swift in Sources */,
 				L1A1B96132EDE43A88B94469 /* ElapsedLabel.swift in Sources */,
 				A3TBLB010000 /* MarkdownTableParsing.swift in Sources */,
 				MDFLOW0001 /* MarkdownFlowSegments.swift in Sources */,
@@ -5042,6 +5049,7 @@
 				TESTBGTASKS1 /* BackgroundTasksModelTests.swift in Sources */,
 				TESTTURNROW1 /* TurnToolRowPolicyTests.swift in Sources */,
 				TESTDIFFAPL1 /* DiffApplyViewModelTests.swift in Sources */,
+				TESTCKPTRST1 /* CheckpointRestoreTests.swift in Sources */,
 				TESTKBCHR001 /* MokunKeyboardChromeTests.swift in Sources */,
 				TESTTIMELNVM1 /* ChatTimelineViewModelTests.swift in Sources */,
 				TESTSESSVM01 /* SessionListViewModelTests.swift in Sources */,

@@ -19,6 +19,12 @@ import {
   releaseAfterRun,
   resolveAttachmentsForSend
 } from "./generation-attachments.js";
+import {
+  revertCheckpointFile,
+  rewindTo,
+  type RevertFileParams,
+  type RewindParams
+} from "./checkpoint-rewind-actions.js";
 import { rejectUnavailableModel } from "./generation-model-preflight.js";
 import { admitSendOnce, type SendMessageParams } from "./generation-send.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
@@ -122,11 +128,11 @@ export async function handleGenerationAction(
     }
 
     case "rewindTo":
-      return { handled: true, result: rewindTo(deps, params as { runId?: string }) };
+      return { handled: true, result: rewindTo(deps, params as RewindParams) };
     case "revertCheckpointFile":
       return {
         handled: true,
-        result: revertCheckpointFile(deps, params as { runId?: string; path?: string })
+        result: revertCheckpointFile(deps, params as RevertFileParams)
       };
 
     case "regenerateResponse":
@@ -184,107 +190,6 @@ export async function handleGenerationAction(
   }
 
   return { handled: false };
-}
-
-function revertCheckpointFile(
-  deps: IpcServerDeps,
-  params: { runId?: string; path?: string }
-): {
-  success: boolean;
-  reason?: string;
-  outcome?: "restored" | "deleted";
-  path?: string;
-  /** Every path the undo touched — a move or a tree row is undone as a unit. */
-  paths?: string[];
-  remainingFiles?: number;
-} {
-  const runId = params.runId?.trim();
-  const relPath = params.path?.trim();
-  if (!runId || !relPath) {
-    return { success: false, reason: "revertCheckpointFile requires runId and path" };
-  }
-  const manager = deps.checkpointManager;
-  if (!manager) return { success: false, reason: "checkpoints unavailable" };
-  if (deps.store.getState().generating) {
-    return { success: false, reason: "generation in progress — stop it first" };
-  }
-
-  const result = manager.revertFile(runId, relPath);
-  if ("error" in result) return { success: false, reason: result.error };
-  return {
-    success: true,
-    outcome: result.outcome,
-    path: result.relPath,
-    ...(result.paths ? { paths: result.paths } : {}),
-    remainingFiles: result.remainingFiles
-  };
-}
-
-function rewindTo(deps: IpcServerDeps, params: { runId?: string }): unknown {
-  const { runId } = params;
-  if (!runId || typeof runId !== "string") {
-    throw new Error("rewindTo requires runId");
-  }
-  const manager = deps.checkpointManager;
-  if (!manager) {
-    return { success: false, reason: "checkpoints unavailable" };
-  }
-  const state = deps.store.getState();
-  if (state.generating) {
-    return { success: false, reason: "generation in progress — stop it first" };
-  }
-
-  const results = manager.rewindTo(runId);
-  const filesChanged = results.reduce(
-    (sum, run) => sum + run.restored.length + run.deleted.length,
-    0
-  );
-  const fileErrors = results.flatMap((run) => run.errors);
-  const keptFiles = results.flatMap((run) => run.kept);
-  const shellRan = results.some((run) => run.shellRan);
-
-  const messageIndex = state.messages.findIndex(
-    (message) => message.role === "user" && message.checkpointRunId === runId
-  );
-  let conversationRewound = false;
-  if (messageIndex >= 0) {
-    const retainedMessages = state.messages.slice(0, messageIndex);
-    deps.store.setState((prev) => ({
-      ...prev,
-      messages: retainedMessages,
-      streamingText: null,
-      streamingReasoning: null,
-      activeTool: null,
-      activeToolCallId: null,
-      generating: false,
-      isLoading: false,
-      composerQueue: []
-    }));
-    deps.agentController.truncateConversationHistory(retainedMessages, state.messages);
-    conversationRewound = true;
-  }
-
-  deps.store.applyNotice("checkpoint_restored", {
-    filesChanged,
-    runs: results.length,
-    conversationRewound,
-    notRestored: fileErrors.length,
-    ...(fileErrors.length > 0 ? { notRestoredFiles: fileErrors.join("; ") } : {}),
-    shellRan
-  });
-  if (keptFiles.length > 0) {
-    deps.store.applyNotice("checkpoint_kept", { keptFiles: keptFiles.join("; ") });
-  }
-
-  return {
-    success: true,
-    filesChanged,
-    runsUndone: results.length,
-    conversationRewound,
-    shellRan,
-    errors: fileErrors,
-    kept: keptFiles
-  };
 }
 
 /** What made the original row not purely the user's: a re-send keeps its sender and declared outside content. */

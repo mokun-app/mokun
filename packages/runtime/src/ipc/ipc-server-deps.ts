@@ -84,7 +84,12 @@ export interface IpcServerDeps
    * session/worktree switch (`CheckpointManager.retarget`) instead of replacing it.
    */
   checkpointManager?: {
-    rewindTo(runId: string): Array<{
+    /** What a rewind (or the undo of one file) would overwrite although something else wrote it last. */
+    changedSince(runId: string, relPath?: string): string[];
+    rewindTo(
+      runId: string,
+      keep?: readonly string[]
+    ): Array<{
       runId: string;
       label: string;
       restored: string[];

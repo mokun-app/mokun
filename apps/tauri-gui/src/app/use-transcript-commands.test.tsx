@@ -1,19 +1,25 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
+import type { ExecuteOutcome } from "@mokun/runtime/ipc/browser";
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
 import type { CommandOutcome } from "../application/command-outcome.js";
 import { currentToast, dismissToast } from "../application/toast-store.js";
+import type { AskAboutChangedFiles } from "./use-changed-files-prompt.js";
 import { useTranscriptCommands } from "./use-transcript-commands.js";
+
+const answered = (result: unknown): ExecuteOutcome => ({ kind: "ok", result }) as ExecuteOutcome;
 
 function setup(
   command: (method: string) => Promise<CommandOutcome> = async () => ({
     kind: "done",
     result: { success: true }
-  })
+  }),
+  restore: { executeRaw?: ChatStore["executeRaw"]; ask?: AskAboutChangedFiles } = {}
 ) {
   const sendMessage = vi.fn(async () => ({ ok: true as const, queued: false }));
-  const store = { sendMessage, command: vi.fn(command) } as unknown as ChatStore;
+  const { executeRaw, ask = async () => null } = restore;
+  const store = { sendMessage, command: vi.fn(command), executeRaw } as unknown as ChatStore;
   const prepareSend = vi.fn(async () => ({ ok: true as const, ids: ["staged-1"] }));
   const settleSend = vi.fn();
   const { result } = renderHook(() =>
@@ -23,7 +29,8 @@ function setup(
       {
         prepareSend,
         settleSend
-      }
+      },
+      ask
     )
   );
   return { result, sendMessage, prepareSend, settleSend };
@@ -73,17 +80,55 @@ describe("useTranscriptCommands", () => {
     const showToast = vi
       .spyOn(toastStore, "showToast")
       .mockImplementation(() => undefined as never);
-    let release: (outcome: CommandOutcome) => void = () => {};
-    const { result } = setup(() => new Promise<CommandOutcome>((resolve) => (release = resolve)));
+    let release: (outcome: ExecuteOutcome) => void = () => {};
+    const { result } = setup(undefined, {
+      executeRaw: () => new Promise<ExecuteOutcome>((resolve) => (release = resolve))
+    });
     const first = result.current.rewindTo("run-1");
     const second = result.current.rewindTo("run-1");
-    release({ kind: "refused", reason: "generation in progress - stop it first", unknown: false });
+    release(answered({ success: false, reason: "generation in progress - stop it first" }));
     await Promise.all([first, second]);
     await waitFor(() => expect(showToast).toHaveBeenCalledTimes(1));
     expect(showToast).toHaveBeenCalledWith("generation in progress - stop it first", {
       isError: true
     });
     showToast.mockRestore();
+  });
+
+  describe("a restore over files something else changed", () => {
+    const changed = answered({ success: false, reason: "Changed", changedFiles: ["plan.txt"] });
+
+    function restoring(answer: Awaited<ReturnType<AskAboutChangedFiles>>) {
+      const executeRaw = vi.fn(async (_method: string, params?: unknown) =>
+        (params as { onChanged?: string }).onChanged ? answered({ success: true }) : changed
+      );
+      const ask = vi.fn(async () => answer);
+      return { executeRaw, ask, ...setup(undefined, { executeRaw, ask }) };
+    }
+
+    it("runs again with the user's answer", async () => {
+      const { result, executeRaw, ask } = restoring("keep");
+      await result.current.rewindTo("run-1");
+      expect(ask).toHaveBeenCalledWith(["plan.txt"], true);
+      expect(executeRaw).toHaveBeenLastCalledWith("rewindTo", {
+        runId: "run-1",
+        onChanged: "keep"
+      });
+    });
+
+    it("does nothing more after Cancel and shows no failure", async () => {
+      const { result, executeRaw } = restoring(null);
+      await result.current.rewindTo("run-1");
+      expect(await result.current.revertCheckpointFile("run-1", "plan.txt")).toBeNull();
+      expect(executeRaw).toHaveBeenCalledTimes(2);
+      expect(currentToast()).toBeNull();
+    });
+
+    it("offers no keep for the undo of a single file", async () => {
+      const { result, ask } = restoring("overwrite");
+      expect(await result.current.revertCheckpointFile("run-1", "plan.txt")).toBe(true);
+      expect(ask).toHaveBeenCalledWith(["plan.txt"], false);
+    });
   });
 
   it("writes the clipboard, and says so when it refuses", async () => {

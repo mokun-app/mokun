@@ -15,6 +15,7 @@ import { useAppCommands } from "./use-app-commands.js";
 import { useAppShellState } from "./use-app-shell-state.js";
 import { useAppSurfaces } from "./use-app-surfaces.js";
 import { useAppWorkbench } from "./use-app-workbench.js";
+import { useChangedFilesPrompt } from "./use-changed-files-prompt.js";
 import { useFolderIndexConfirm } from "./use-folder-index-confirm.js";
 import { useArtifactPreviewLoader } from "./use-chat-runtime.js";
 import { settingsOpener, useDesignSurface } from "./use-design-surface.js";
@@ -51,11 +52,13 @@ export function useAppModel(props: AppWorkspaceProps) {
   const view = useShellView(chatStore);
   const ui = useAppShellState(chatStore, view);
   const { shell, setShell } = ui;
+  const changedFilesPrompt = useChangedFilesPrompt(shell.theme);
   const commands = useAppCommands(
     chatStore,
     view,
     workspaceRoot,
     shell.surface,
+    changedFilesPrompt.ask,
     workspaceGrantId,
     workspaceLeaseId,
     shell
@@ -173,6 +176,7 @@ export function useAppModel(props: AppWorkspaceProps) {
     surfaces,
     chrome,
     folderIndexConfirm,
+    changedFilesPrompt,
     provenance,
     takeOver
   };

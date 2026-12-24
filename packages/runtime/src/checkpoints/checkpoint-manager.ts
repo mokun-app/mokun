@@ -25,6 +25,7 @@ import {
   type CheckpointFileEntry,
   type RunFileRow
 } from "./checkpoint-entry.js";
+import { changedSinceRuns, changedUnder } from "./checkpoint-changed-since.js";
 import { FirstWriteAnnouncer } from "./checkpoint-first-write.js";
 import { readFileHistory } from "./checkpoint-file-history.js";
 import { materializePreImages, type MaterializeResult } from "./checkpoint-materialize.js";
@@ -544,10 +545,18 @@ export class CheckpointManager {
     return manifest ? rewindRun(this.rewindHost(), manifest) : null;
   }
 
-  /** Per-message restore: the agent's runs down to the given one (`rewindRunsTo`). */
-  rewindTo(runId: string): RewindResult[] {
+  /** Per-message restore: the agent's runs down to the given one, sparing `keep` (`rewindRunsTo`). */
+  rewindTo(runId: string, keep: readonly string[] = []): RewindResult[] {
     this.flush();
-    return rewindRunsTo(this.rewindHost(), runId);
+    return rewindRunsTo(this.rewindHost(), runId, keep);
+  }
+
+  /** What `rewindTo` (or `revertFile` of `relPath`) would overwrite although something else wrote it last. */
+  changedSince(runId: string, relPath?: string): string[] {
+    this.flush();
+    const host = this.rewindHost();
+    const changed = changedSinceRuns(host, runId);
+    return relPath === undefined ? changed : changedUnder(host, runId, relPath, changed);
   }
 
   private rewindHost(): RewindHost {

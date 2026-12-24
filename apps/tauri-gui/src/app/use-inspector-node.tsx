@@ -65,7 +65,8 @@ function useInspectorActions(input: ShellNodesInput) {
     revealUpload: input.revealUpload,
     openEditorFile: input.openEditorFile,
     openFile: workspaceFiles.openFile,
-    undoOperation: commands.revertCheckpointFile,
+    undoOperation: async (runId: string, path: string) =>
+      (await commands.revertCheckpointFile(runId, path)) === true,
     changeWorkingFolder: input.changeWorkingFolder
   });
 }

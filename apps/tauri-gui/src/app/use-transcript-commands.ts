@@ -1,10 +1,10 @@
 /**
  * Transcript commands: sending (with the composer's attachments), export,
- * regenerate / edit / rewind / retry, checkpoint reverts and the heavy
- * message / turn bodies fetched on demand.
+ * regenerate / edit / retry and the heavy message / turn bodies fetched on
+ * demand; going back to a checkpoint is `use-restore-commands.ts`.
  */
 
-import { useCallback, useRef, useEffect, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
 import type { CommandOutcome } from "../application/command-outcome.js";
 import {
@@ -25,8 +25,9 @@ import {
 } from "./export-session-command.js";
 import { showToast } from "../application/toast-store.js";
 import { writeRichClipboard } from "../features/chat/rich-copy.js";
-import { toastReason } from "./command-toast.js";
+import type { AskAboutChangedFiles } from "./use-changed-files-prompt.js";
 import type { useAttachmentCommands } from "./use-attachment-commands.js";
+import { useRestoreCommands } from "./use-restore-commands.js";
 
 type AttachmentSendPort = Pick<
   ReturnType<typeof useAttachmentCommands>,
@@ -128,7 +129,8 @@ function useArrivalCheck(view: ShellChatView, settleSend: AttachmentSendPort["se
 export function useTranscriptCommands(
   chatStore: ChatStore,
   view: ShellChatView,
-  { prepareSend, settleSend }: AttachmentSendPort
+  { prepareSend, settleSend }: AttachmentSendPort,
+  askAboutChangedFiles: AskAboutChangedFiles
 ) {
   useArrivalCheck(view, settleSend);
   const sendDirect = useCallback(
@@ -176,30 +178,7 @@ export function useTranscriptCommands(
     [chatStore]
   );
 
-  // One restore at a time: a second click while the first is in flight would
-  // restart a restore the runtime is already performing.
-  const rewindBusy = useRef(false);
-  const rewindTo = useCallback(
-    async (runId: string): Promise<void> => {
-      if (rewindBusy.current) return;
-      rewindBusy.current = true;
-      try {
-        const outcome = await chatStore.command("rewindTo", { runId });
-        if (outcome.kind === "refused") toastReason(outcome);
-      } finally {
-        rewindBusy.current = false;
-      }
-    },
-    [chatStore]
-  );
-
-  const revertCheckpointFile = useCallback(
-    async (runId: string, path: string): Promise<boolean> => {
-      const outcome = await chatStore.executeRaw("revertCheckpointFile", { runId, path });
-      return outcome.kind === "ok" && isRecord(outcome.result) && outcome.result.success === true;
-    },
-    [chatStore]
-  );
+  const { rewindTo, revertCheckpointFile } = useRestoreCommands(chatStore, askAboutChangedFiles);
 
   /** Heavy message body for Files Changed Review (Swift `fetchMessageDetails`). */
   const fetchMessageDetailsBody = useCallback(

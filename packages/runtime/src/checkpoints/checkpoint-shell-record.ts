@@ -21,6 +21,7 @@ import {
   snapshotFileName,
   type CheckpointFileEntry
 } from "./checkpoint-entry.js";
+import { FingerprintCache } from "./checkpoint-fingerprint.js";
 import type { CheckpointPathSpace } from "./checkpoint-paths.js";
 import type { RelocationHost } from "./checkpoint-relocate.js";
 import type {
@@ -73,6 +74,7 @@ export function recordShellObservedChanges(
   const result: ShellRecordResult = { changed: 0, undoable: 0 };
   if (changes.length === 0) return result;
   const run = manifest();
+  const cache = new FingerprintCache();
   const recorded = new Map(run.files.map((entry) => [paths.keyOf(entry.relPath), entry]));
   for (const change of changes) {
     const located = paths.locate(change.absPath);
@@ -82,6 +84,7 @@ export function recordShellObservedChanges(
     const prior = recorded.get(key);
     result.changed += 1;
     if (prior) {
+      prior.shellWrite = cache.fingerprint(change.absPath);
       if (isEntryRestorable(prior)) result.undoable += 1;
       continue;
     }
@@ -92,6 +95,7 @@ export function recordShellObservedChanges(
       console.warn("[checkpoint] shell pre-image adoption failed:", relPath, error);
       entry = { relPath, existed: true };
     }
+    entry.shellWrite = cache.fingerprint(change.absPath);
     host.push(run, entry, located.extraRoot, undefined);
     recorded.set(key, entry);
     if (isEntryRestorable(entry)) result.undoable += 1;
