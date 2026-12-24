@@ -75,6 +75,8 @@ struct PermissionRule: Equatable, Identifiable, Sendable {
     let raw: String
     let decision: PermissionRuleDecision
     let source: PermissionRuleSource
+    /// A project restriction its file no longer holds; the runtime keeps applying it here until the user removes it.
+    var kept = false
     var id: String { "\(decision.rawValue)|\(source.rawValue)|\(raw)" }
 }
 
@@ -102,10 +104,10 @@ struct PermissionRulesSnapshot: Equatable, Sendable {
         rules.filter { $0.decision == decision }
     }
 
-    /// The rule lives in a layer the user edits here (managed / project /
-    /// imported / session rows stay read-only).
-    func isEditable(_ rule: PermissionRule) -> Bool {
-        editableLayers.contains { $0.source == rule.source }
+    /// The rule lives in a layer the user edits here, or only this Mac still holds it
+    /// (managed / project / imported / session rows in their file stay read-only).
+    func isRemovable(_ rule: PermissionRule) -> Bool {
+        rule.kept || editableLayers.contains { $0.source == rule.source }
     }
 
     func editableLayer(_ source: PermissionRuleSource) -> EditablePermissionLayer? {
@@ -129,7 +131,7 @@ struct PermissionRulesSnapshot: Equatable, Sendable {
                   let decision = (row["decision"] as? String).flatMap(PermissionRuleDecision.init(rawValue:)),
                   let source = (row["source"] as? String).flatMap(PermissionRuleSource.init(rawValue:))
             else { return nil }
-            return PermissionRule(raw: raw, decision: decision, source: source)
+            return PermissionRule(raw: raw, decision: decision, source: source, kept: row["kept"] as? Bool ?? false)
         }
         let editableLayers: [EditablePermissionLayer] = (dict["editableLayers"] as? [Any] ?? []).compactMap { entry in
             guard let row = entry as? [String: Any],

@@ -103,7 +103,31 @@ final class PermissionRulesTests: XCTestCase {
             ]
         ] as [String: Any])
         XCTAssertEqual(snapshot.editableLayers, editableLayers)
-        XCTAssertEqual(snapshot.rules.map(snapshot.isEditable), [true, false])
+        XCTAssertEqual(snapshot.rules.map(snapshot.isRemovable), [true, false])
+    }
+
+    func testARuleOnlyThisMacStillHoldsCanBeRemovedFromItsLayer() async {
+        let snapshot = PermissionRulesSnapshot.decode(from: [
+            "rules": [
+                ["raw": "Read(./keys/**)", "decision": "deny", "source": "project", "kept": true],
+                ["raw": "Bash(git push:*)", "decision": "ask", "source": "claude-import", "kept": true],
+                ["raw": "Read(./.env)", "decision": "deny", "source": "project"]
+            ]
+        ] as [String: Any])
+        XCTAssertEqual(snapshot.rules.map(\.kept), [true, true, false])
+        XCTAssertEqual(snapshot.rules.map(snapshot.isRemovable), [true, true, false])
+
+        let api = FakePermissionRules(.success(snapshot))
+        let model = PermissionRulesSettingsModel()
+        await model.refresh(api)
+
+        model.remove(snapshot.rules[2], api)
+        model.remove(snapshot.rules[1], api)
+        for _ in 0..<100 where api.edits.isEmpty { await Task.yield() }
+
+        XCTAssertEqual(api.edits.map { $0.0 }, [.remove])
+        XCTAssertEqual(api.edits.map { $0.1 }, [.claudeImport])
+        XCTAssertEqual(api.edits.map { $0.3 }, ["Bash(git push:*)"])
     }
 
     func testAllowDraftIntoLocalLayerIsBlockedWithAReason() async {

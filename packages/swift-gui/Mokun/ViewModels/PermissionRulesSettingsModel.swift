@@ -74,7 +74,7 @@ final class PermissionRulesSettingsModel {
     }
 
     func remove(_ rule: PermissionRule, _ api: PermissionRulesReading) {
-        guard snapshot?.isEditable(rule) == true, !isSaving else { return }
+        guard snapshot?.isRemovable(rule) == true, !isSaving else { return }
         startEdit(api, .remove, layer: rule.source, decision: rule.decision, rule: rule.raw, clearsDraft: false)
     }
 

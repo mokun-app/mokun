@@ -118,7 +118,7 @@ struct PermissionRulesCard: View {
                     if !rules.isEmpty {
                         settingsSection(String(localized: "\(decision.title) (\(rules.count))", comment: "Permission rules section: decision, rule count")) {
                             ForEach(rules) { rule in
-                                ruleRow(rule, decision: decision, editable: snapshot.isEditable(rule))
+                                ruleRow(rule, decision: decision, removable: snapshot.isRemovable(rule))
                             }
                         }
                     }
@@ -179,16 +179,24 @@ struct PermissionRulesCard: View {
         .frame(minHeight: MokunControlSize.row)
     }
 
-    private func ruleRow(_ rule: PermissionRule, decision: PermissionRuleDecision, editable: Bool) -> some View {
+    private func ruleRow(_ rule: PermissionRule, decision: PermissionRuleDecision, removable: Bool) -> some View {
         HStack(spacing: 10) {
             MokunSymbolImage(name: decision.systemImage, pointSize: MokunIconSize.control, weight: .semibold)
                 .foregroundStyle(tint(decision))
                 .accessibilityHidden(true)
-            ruleText(rule.raw)
-                .foregroundStyle(MokunTheme.ink)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                ruleText(rule.raw)
+                    .foregroundStyle(MokunTheme.ink)
+                if rule.kept {
+                    Text("No longer in the project's file, still applies on this Mac")
+                        .font(MokunType.chrome(MokunType.bodySmall))
+                        .foregroundStyle(MokunTheme.inkMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             McpScopeBadge(title: rule.source.title, tint: sourceTint(rule.source))
-            if let editor, editable {
+            if let editor, removable {
                 MokunToolbarButton(systemImage: "minus.circle", help: "Remove rule") {
                     editor.onRemove(rule)
                 }
