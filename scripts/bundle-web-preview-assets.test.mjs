@@ -1,7 +1,8 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   chmodSync,
   cpSync,
+  existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -37,12 +38,36 @@ cp -R "${path.join(REPO, "node_modules/katex")}" node_modules/katex
 `
   );
   chmodSync(path.join(root, "bin/npm"), 0o755);
-  const run = () =>
-    execFileSync("/bin/bash", [path.join(root, SCRIPT)], {
-      env: { ...process.env, PATH: `${path.join(root, "bin")}:${process.env.PATH}` },
-      stdio: "pipe"
-    });
-  return { resources: path.join(root, RESOURCES), run };
+  const env = { ...process.env, PATH: `${path.join(root, "bin")}:${process.env.PATH}` };
+  const script = path.join(root, SCRIPT);
+  const run = () => execFileSync("/bin/bash", [script], { env, stdio: "pipe" });
+  const calls = path.join(root, "npm-calls");
+  /** Cuts the registry off; `npmWasCalled` tells whether the script reached for it. */
+  const goOffline = () =>
+    writeFileSync(path.join(root, "bin/npm"), `#!/bin/sh\necho "$1" >> "${calls}"\nexit 1\n`);
+  return {
+    root,
+    resources: path.join(root, RESOURCES),
+    run,
+    tryRun: () => spawnSync("/bin/bash", [script], { env, encoding: "utf8" }),
+    goOffline,
+    npmWasCalled: () => existsSync(calls)
+  };
+}
+
+function installKatex(root) {
+  const target = path.join(root, "node_modules/katex");
+  cpSync(path.join(REPO, "node_modules/katex"), target, { recursive: true });
+  return target;
+}
+
+/** Staged once, then left without its fonts and without a network. */
+function offlineWithoutFonts() {
+  const checkout = scratchCheckout();
+  checkout.run();
+  rmSync(path.join(checkout.resources, "web-preview/katex/fonts"), { recursive: true });
+  checkout.goOffline();
+  return checkout;
 }
 
 function stagedFiles(resources) {
@@ -87,5 +112,23 @@ describe.skipIf(process.platform === "win32")("the Mac app's web preview assets"
     rmSync(path.join(resources, "web-preview/katex/fonts"), { recursive: true });
     run();
     expect(stagedFiles(resources)).toEqual(expect.arrayContaining(stylesheetFonts(resources)));
+  });
+
+  it("takes missing fonts from the checkout's own KaTeX before the network", () => {
+    const { root, resources, tryRun, npmWasCalled } = offlineWithoutFonts();
+    installKatex(root);
+    expect(tryRun().status).toBe(0);
+    expect(npmWasCalled()).toBe(false);
+    expect(stagedFiles(resources)).toEqual(expect.arrayContaining(stylesheetFonts(resources)));
+  });
+
+  it("fails naming the fonts when neither the checkout nor the network has them", () => {
+    const { root, tryRun, npmWasCalled } = offlineWithoutFonts();
+    const other = installKatex(root);
+    writeFileSync(path.join(other, "package.json"), '{ "version": "0.0.0" }\n');
+    const result = tryRun();
+    expect(npmWasCalled()).toBe(true);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("KaTeX_Main-Regular.woff2");
   });
 });

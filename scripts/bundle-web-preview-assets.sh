@@ -71,17 +71,24 @@ stage_ios_mermaid_license() {
   echo "warning: could not stage the Mermaid license for the iOS Companion" >&2
 }
 
+# The first of the given package folders that holds the pinned KaTeX with its fonts.
+pinned_katex_dir() {
+  local candidate
+  for candidate in "$@"; do
+    if [[ -d "$candidate/dist/fonts" ]] && grep -qs "\"version\": \"$KATEX_VERSION\"" "$candidate/package.json"; then
+      echo "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
 # The Companion serves KaTeX flat from the bundle root (`MathAssetSchemeHandler`): the Mac's script, its
 # stylesheet cut down to woff2 with the font urls made relative to the sheet, and the 20 woff2 fonts.
 stage_ios_katex() {
   mkdir -p "$IOS_DEST"
-  local dist=""
-  for candidate in "$STAGE/node_modules/katex" "$ROOT/node_modules/katex"; do
-    if [[ -d "$candidate/dist/fonts" ]] && grep -q "\"version\": \"$KATEX_VERSION\"" "$candidate/package.json"; then
-      dist="$candidate"
-      break
-    fi
-  done
+  local dist
+  dist="$(pinned_katex_dir "$STAGE/node_modules/katex" "$ROOT/node_modules/katex")"
   if [[ -z "$dist" || ! -f "$KATEX_JS_OUT" || ! -f "$KATEX_CSS_OUT" ]]; then
     echo "warning: could not stage KaTeX for the iOS Companion" >&2
     return 0
@@ -117,10 +124,32 @@ stage_katex_fonts() {
   mkdir -p "$DEST/katex/fonts"
   local font
   for font in $(katex_woff2_names); do
-    cp -f "$STAGE/node_modules/katex/dist/$font" "$DEST/katex/$font" \
-      || echo "warning: could not copy KaTeX font $font" >&2
+    cp -f "$1/dist/$font" "$DEST/katex/$font" || echo "warning: could not copy KaTeX font $font" >&2
   done
 }
+
+# Formulas draw wrong without their fonts, so no source having them fails the build step.
+require_katex_fonts() {
+  katex_fonts_present && return 0
+  local missing="" font
+  if [[ -f "$KATEX_CSS_OUT" ]]; then
+    for font in $(katex_woff2_names); do
+      [[ -f "$DEST/katex/$font" ]] || missing="$missing ${font#fonts/}"
+    done
+  else
+    missing=" all of them (katex.min.css is missing too)"
+  fi
+  echo "error: KaTeX fonts missing:$missing" >&2
+  echo "error: neither $ROOT/node_modules/katex ($KATEX_VERSION) nor npm provided them; run npm ci or go online" >&2
+  exit 1
+}
+
+# Fonts alone come from the checkout's own install, which needs no network.
+if bundle_has_version "$KATEX_JS_OUT" "$KATEX_VERSION" && ! katex_fonts_present; then
+  if local_katex="$(pinned_katex_dir "$ROOT/node_modules/katex")"; then
+    stage_katex_fonts "$local_katex"
+  fi
+fi
 
 if bundle_has_version "$MERMAID_OUT" "$MERMAID_VERSION" && bundle_has_version "$KATEX_JS_OUT" "$KATEX_VERSION" \
   && [[ -f "$KATEX_AUTORENDER_OUT" ]] && katex_fonts_present; then
@@ -134,10 +163,12 @@ fi
 cd "$STAGE"
 if ! "$NPM" init -y >/dev/null 2>&1; then
   echo "warning: npm init failed; keeping existing assets" >&2
+  require_katex_fonts
   exit 0
 fi
 if ! "$NPM" install "mermaid@$MERMAID_VERSION" "katex@$KATEX_VERSION" --silent; then
   echo "warning: npm install failed; keeping existing assets" >&2
+  require_katex_fonts
   exit 0
 fi
 
@@ -156,7 +187,8 @@ if ! cp -f "$STAGE/node_modules/katex/dist/contrib/auto-render.min.js" "$DEST/ka
   echo "warning: could not copy KaTeX auto-render asset; keeping existing file" >&2
 fi
 
-stage_katex_fonts
+stage_katex_fonts "$STAGE/node_modules/katex"
+require_katex_fonts
 
 [[ -f "$MERMAID_OUT" ]] && stage_ios_mermaid
 stage_ios_mermaid_license
