@@ -137,6 +137,44 @@ final class ArtifactSourceTextTests: XCTestCase {
     }
 }
 
+final class ArtifactBoardEvidenceTests: XCTestCase {
+    private let boardPage = """
+    <html><head><script type="application/json" id="mokun-whiteboard-data">{"v":1,"spec":{"title":"Garden"}}</script></head></html>
+    """
+
+    private func page(_ html: String, record: String? = nil, sidecar: Bool) throws -> URL {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
+        let state = folder.appendingPathComponent(".mokun/specs", isDirectory: true)
+        try FileManager.default.createDirectory(at: state, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent("plan.html")
+        try Data(html.utf8).write(to: url)
+        if let record { try Data(record.utf8).write(to: ArtifactMetadata.manifestURL(for: url)) }
+        if sidecar { try Data("{}".utf8).write(to: state.appendingPathComponent("plan.html.whiteboard.json")) }
+        return url
+    }
+
+    func testAnUnreadableRecordWithASidecarIsABoard() throws {
+        XCTAssertTrue(ArtifactBoardEvidence.isWhiteboard(try page("<html></html>", record: "{ cut off", sidecar: true)))
+    }
+
+    func testAnUnreadableRecordWithoutASidecarIsAPage() throws {
+        XCTAssertFalse(ArtifactBoardEvidence.isWhiteboard(try page(boardPage, record: "{ cut off", sidecar: false)))
+    }
+
+    func testAMissingRecordNeedsTheSidecarAndABoardPage() throws {
+        XCTAssertTrue(ArtifactBoardEvidence.isWhiteboard(try page(boardPage, sidecar: true)))
+        XCTAssertFalse(ArtifactBoardEvidence.isWhiteboard(try page("<html></html>", sidecar: true)))
+        XCTAssertFalse(ArtifactBoardEvidence.isWhiteboard(try page(boardPage, sidecar: false)))
+    }
+
+    func testAReadableRecordDecidesAlone() throws {
+        let board = #"{"spec":{"kind":"whiteboard"}}"#
+        XCTAssertTrue(ArtifactBoardEvidence.isWhiteboard(try page("<html></html>", record: board, sidecar: false)))
+        XCTAssertFalse(ArtifactBoardEvidence.isWhiteboard(try page(boardPage, record: #"{"title":"Plan"}"#, sidecar: true)))
+    }
+}
+
 @MainActor
 final class ComposerResizeTests: XCTestCase {
     func testComposerBarStaysOneRowAtEveryWidth() throws {

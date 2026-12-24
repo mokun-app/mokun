@@ -136,19 +136,6 @@ struct ArtifactMetadata: Decodable {
     let localStorageKey: String?
     let versions: [Version]
     let quality: Quality?
-    /// Structured-spec pointer from the manifest (`spec.kind`) — the canvas
-    /// editor chrome keys off this, never off the sidecar JSON itself.
-    let spec: SpecPointer?
-
-    struct SpecPointer: Decodable {
-        let kind: String
-        let schemaVersion: Int?
-        let path: String?
-    }
-
-    /// True when the manifest declares the whiteboard canvas spec.
-    var isWhiteboardCanvas: Bool { spec?.kind == "whiteboard" }
-
     var updatedLabel: String {
         guard let date = Self.isoFormatter.date(from: updatedAt) else { return updatedAt }
         return date.formatted(date: .abbreviated, time: .shortened)
@@ -156,13 +143,47 @@ struct ArtifactMetadata: Decodable {
 
     private nonisolated(unsafe) static let isoFormatter = ISO8601DateFormatter()
 
-    static func load(for artifactURL: URL) -> ArtifactMetadata? {
-        let manifestURL = artifactURL
+    static func manifestURL(for artifactURL: URL) -> URL {
+        artifactURL
             .deletingLastPathComponent()
             .appendingPathComponent(".mokun", isDirectory: true)
             .appendingPathComponent("\(artifactURL.lastPathComponent).artifact.json")
-        guard let data = try? Data(contentsOf: manifestURL) else { return nil }
+    }
+
+    static func load(for artifactURL: URL) -> ArtifactMetadata? {
+        guard let data = try? Data(contentsOf: manifestURL(for: artifactURL)) else { return nil }
         return try? JSONDecoder().decode(ArtifactMetadata.self, from: data)
+    }
+}
+
+/// Whether a page opens in the whiteboard editor, decided as the runtime does (`artifact-manifest.ts`): a readable
+/// record says so by `spec.kind`. Without one the board's sidecar decides; where there is no record at all the page
+/// must hold the board too. A board taken for a plain page could be saved over.
+enum ArtifactBoardEvidence {
+    static func isWhiteboard(_ artifactURL: URL) -> Bool {
+        let manifest = ArtifactMetadata.manifestURL(for: artifactURL)
+        let hasRecord = FileManager.default.fileExists(atPath: manifest.path)
+        if hasRecord, let record = object(try? Data(contentsOf: manifest)) {
+            return (record["spec"] as? [String: Any])?["kind"] as? String == "whiteboard"
+        }
+        let sidecar = manifest.deletingLastPathComponent()
+            .appendingPathComponent("specs", isDirectory: true)
+            .appendingPathComponent("\(artifactURL.lastPathComponent).whiteboard.json")
+        guard FileManager.default.fileExists(atPath: sidecar.path) else { return false }
+        return hasRecord || pageHoldsBoard(artifactURL)
+    }
+
+    /// The board a whiteboard file carries in itself (`readWhiteboardDocument`).
+    private static func pageHoldsBoard(_ artifactURL: URL) -> Bool {
+        guard let page = try? String(contentsOf: artifactURL, encoding: .utf8),
+              let marker = page.range(of: "id=\"mokun-whiteboard-data\""),
+              let open = page.range(of: ">", range: marker.upperBound..<page.endIndex),
+              let close = page.range(of: "</script>", range: open.upperBound..<page.endIndex) else { return false }
+        return object(Data(page[open.upperBound..<close.lowerBound].utf8))?["spec"] is [String: Any]
+    }
+
+    private static func object(_ data: Data?) -> [String: Any]? {
+        data.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
     }
 }
 

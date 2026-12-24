@@ -177,13 +177,12 @@ struct ChatCanvasPane: View {
         offersSource && canvasStore.isShowingSource(for: sessionId)
     }
 
-    /// The manifest pointer decides the editor chrome — the canvas trusts the
-    /// manifest, never attributes found in free HTML.
+    /// The record beside the page decides the editor chrome; markup in free HTML alone never does.
     private var isWhiteboard: Bool {
         guard renderer == .html else { return false }
         guard let artifact = pinnedArtifact else { return false }
         return memo.isWhiteboard(path: artifact.path, revision: memoRevision) {
-            ArtifactMetadata.load(for: artifact.url)?.isWhiteboardCanvas == true
+            ArtifactBoardEvidence.isWhiteboard(artifact.url)
         }
     }
 
