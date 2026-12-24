@@ -10,7 +10,7 @@ import {
   exactScalarFromText,
   parseToolArgumentsJson
 } from "../../tools/tool-arg-normalize.js";
-import { stripIntentField } from "../intent-field.js";
+import { stripIntentField } from "./intent-field.js";
 import { leakedCallMarkupNotes } from "./leaked-call-markup.js";
 import { truncatedQuoteNotes } from "./truncated-quote.js";
 import { isRecord } from "../../utils/unknown-record.js";

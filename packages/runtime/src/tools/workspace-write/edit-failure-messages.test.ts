@@ -3,7 +3,7 @@ import path from "node:path";
 import { makeTempDir } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
-import { parseToolDiagnosticEnvelope } from "../../agent/tool-diagnostic-envelope.js";
+import { parseToolDiagnosticEnvelope } from "../tool-result/tool-diagnostic-envelope.js";
 import { applyWorkspacePatch, parseWorkspacePatch } from "./patch.js";
 import { buildFailurePreview, diagnoseMiss } from "./replace-diagnosis.js";
 import { cascadeReplace } from "./replacers.js";

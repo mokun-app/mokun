@@ -12,7 +12,7 @@ import {
 import { parseWriteToolPaths } from "./tool-call/tool-call-parsing.js";
 import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { formatToolDiagnosticEnvelope } from "../tool-diagnostic-envelope.js";
+import { formatToolDiagnosticEnvelope } from "../../tools/tool-result/tool-diagnostic-envelope.js";
 import { applyEditFailureTracking } from "./tool-call/tool-call-post-effects-edit-recovery.js";
 import type { PostEffectContext } from "./tool-call/tool-call-post-effects-context.js";
 import { buildMatchMissStreakRecoveryMode } from "./recovery/recovery-mode.js";

@@ -8,7 +8,11 @@
 
 import type { HarnessTextBlock, TurnEnding } from "../store/agent-store-types.js";
 import { decodeOpenWorkNote } from "../done-arbitration.js";
-import { decodeHarnessStop, renderHarnessNote, type HarnessNote } from "../harness-stop.js";
+import {
+  decodeHarnessStop,
+  renderHarnessNote,
+  type HarnessNote
+} from "../presentation/harness-stop.js";
 
 export function resolveTurnEnding(
   text: string,

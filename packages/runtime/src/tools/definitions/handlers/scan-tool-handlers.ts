@@ -27,7 +27,7 @@ import { workspacePackageSecurityCheck } from "../../workspace/workspace-package
 import { workspaceEnvironmentCheck } from "../../workspace/workspace-environment-check.js";
 import { workspaceContractCheck } from "../../../agent/contracts/index.js";
 import type { ImageAttachment } from "../../../image/types.js";
-import { renderBlockedRefusal } from "../../../agent/steering-render.js";
+import { renderBlockedRefusal } from "../../../agent/policy/steering-render.js";
 import { coerceStringArray } from "../../tool-arg-normalize.js";
 import { isLoopbackHttpUrl } from "../../../utils/loopback-host.js";
 import { resolveReadSandboxRoots, type WorkspaceGrant } from "./sandbox-roots.js";

@@ -1,5 +1,5 @@
 import type { SteeringVerbosity } from "../models/model-runtime-profile.js";
-import { formatSteeringGuidance } from "./steering-render.js";
+import { formatSteeringGuidance } from "./policy/steering-render.js";
 
 export type ContextBudgetTier = 0 | 60 | 75 | 85;
 

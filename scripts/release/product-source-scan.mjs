@@ -741,7 +741,7 @@ export function scanUnusedExports(root = REPO_ROOT) {
 
 /** String entries of the `HARNESS_NOTICE_HEADS` array literal (the control plane's head registry). */
 export function registeredNoticeHeads(root = REPO_ROOT) {
-  const file = path.join(root, RUNTIME_SRC, "agent/orchestrator/control-notice-heads.ts");
+  const file = path.join(root, RUNTIME_SRC, "agent/provenance/control-notice-heads.ts");
   const sf = parse(file, readFileSync(file, "utf8"));
   const heads = new Set();
   const visit = (node) => {
@@ -770,7 +770,7 @@ export function scanNoticeMarkers(root = REPO_ROOT) {
     if (!file.startsWith(RUNTIME_SRC)) continue;
     const rel = file.slice(RUNTIME_SRC.length);
     if (
-      rel === "agent/orchestrator/control-notice-heads.ts" ||
+      rel === "agent/provenance/control-notice-heads.ts" ||
       NOT_NOTICE_SOURCES.some((prefix) => rel.startsWith(prefix))
     ) {
       continue;

@@ -13,7 +13,7 @@ import {
   type HarnessStopCode,
   type LiveHarnessStopCode,
   type StreamStopCause
-} from "../../harness-stop.js";
+} from "../harness-stop.js";
 
 export interface HarnessBlockCatalog {
   stop: (code: HarnessStopCode, args: HarnessStopArgs) => string | undefined;

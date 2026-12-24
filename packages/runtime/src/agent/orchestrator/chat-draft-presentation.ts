@@ -2,7 +2,7 @@
  * Turn presentation events for the GUI (discard / ended).
  */
 
-import { recordDiscard } from "../intervention-telemetry.js";
+import { recordDiscard } from "../policy/intervention-telemetry.js";
 import type { TurnDiscardEventAudit } from "../events.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import type { OrchestratorHost } from "./phases/types.js";

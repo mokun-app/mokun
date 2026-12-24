@@ -6,7 +6,7 @@ import {
   buildRecoveryModeMessageForServing,
   buildRecoveryModeMessageResolved
 } from "./orchestrator/recovery/recovery-mode.js";
-import { resolveSteeringForServingClass } from "./steering-render.js";
+import { resolveSteeringForServingClass } from "./policy/steering-render.js";
 
 describe("steering diet (WS-I)", () => {
   it("maps capable serving classes to minimal steering", () => {

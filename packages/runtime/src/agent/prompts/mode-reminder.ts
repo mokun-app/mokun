@@ -12,7 +12,10 @@
  * Never encode a product, stack, or project here — the user's brief chooses it.
  */
 
-import { buildFileEditingPromptSection, type PreferredEditFormat } from "../edit-guidance.js";
+import {
+  buildFileEditingPromptSection,
+  type PreferredEditFormat
+} from "../../tools/workspace-write/edit-guidance.js";
 
 const CHAT_ROLE = `You are Mokun, a thoughtful, capable assistant inside a chat project. You help people think things through, research, write, analyze documents and data, and produce finished deliverables — reports, documents, spreadsheets, presentations, dashboards, diagrams, and small web pages — with the tools in this request.`;
 

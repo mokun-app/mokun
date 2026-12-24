@@ -7,14 +7,14 @@ import type {
   PermissionRequest
 } from "./types.js";
 import type { SteeringVerbosity } from "../../models/model-runtime-profile.js";
-import { recordIntervention } from "../intervention-telemetry.js";
+import { recordIntervention } from "./intervention-telemetry.js";
 import { resolveEffectiveGuardTier } from "../harness-strictness.js";
 import type { ServingClass } from "../task-harness/task-harness-types.js";
 import {
   formatSteeringGuidance,
   renderRefusalForVerdict,
   type PolicyRefusal
-} from "../steering-render.js";
+} from "./steering-render.js";
 
 export interface GuardEvaluationContext {
   servingClass?: ServingClass;

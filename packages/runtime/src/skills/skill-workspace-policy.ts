@@ -20,7 +20,7 @@ import { resolveEffectiveArtifactToolName } from "../tools/artifact/artifact-act
 import { skillDeclaredToolMatches } from "./skill-tool-vocabulary.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { SkillDeniedOutput } from "./skill-output-policy.js";
-import type { PolicyRefusal } from "../agent/steering-render.js";
+import type { PolicyRefusal } from "../agent/policy/steering-render.js";
 
 export interface SkillWorkspacePolicy {
   suppressArtifactTools: boolean;

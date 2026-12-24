@@ -16,7 +16,7 @@
  * consume it as an argument.
  */
 
-import type { ProviderToolDefinition } from "../provider/openai-compatible-gateway.js";
+import type { ProviderToolDefinition } from "../../provider/openai-compatible-gateway.js";
 
 export const INTENT_FIELD = "i";
 

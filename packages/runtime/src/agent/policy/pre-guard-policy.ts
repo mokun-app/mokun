@@ -17,7 +17,7 @@ import { resolveEffectiveGuardTier } from "../harness-strictness.js";
 import { getGuardDefinition } from "./guard-registry.js";
 import type { GuardDecision, GuardRemedy, GuardTier, GuardVerdict } from "./types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { renderBlockedRefusal, type PolicyRefusal } from "../steering-render.js";
+import { renderBlockedRefusal, type PolicyRefusal } from "./steering-render.js";
 
 export interface PolicyGuardSink {
   addToolMessage(toolCallId: string, content: string): void;

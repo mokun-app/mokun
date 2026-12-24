@@ -4,17 +4,17 @@
  * so `steering: "minimal"` cannot be bypassed by a parallel shorten helper.
  */
 
-import type { SteeringVerbosity } from "../models/model-runtime-profile.js";
-import type { RecoveryNextAction } from "./orchestrator/recovery/recovery-mode.js";
-import type { GuardVerdict } from "./policy/types.js";
-import type { ServingClass } from "./task-harness/task-harness-types.js";
-import { truncate } from "../utils/text-utils.js";
-import { renderHarnessAnswer } from "./airlock/outcome-renderer.js";
+import type { SteeringVerbosity } from "../../models/model-runtime-profile.js";
+import type { RecoveryNextAction } from "../orchestrator/recovery/recovery-mode.js";
+import type { GuardVerdict } from "./types.js";
+import type { ServingClass } from "../task-harness/task-harness-types.js";
+import { truncate } from "../../utils/text-utils.js";
+import { renderHarnessAnswer } from "../airlock/outcome-renderer.js";
 import {
   latinEquivalentCutIndex,
   latinEquivalentLength,
   splitSentences
-} from "../utils/text-segmentation.js";
+} from "../../utils/text-segmentation.js";
 
 /**
  * One imperative phrase per next action — the only model-facing form of a

@@ -1,9 +1,9 @@
-import type { PreferredEditFormat } from "../../edit-guidance.js";
+import type { PreferredEditFormat } from "../../../tools/workspace-write/edit-guidance.js";
 import {
   editToolsForPath,
   existingFileRewriteLane,
   pathKindHasSymbols
-} from "../../edit-guidance.js";
+} from "../../../tools/workspace-write/edit-guidance.js";
 import type { RunGoal } from "../run-goal-policy.js";
 import type { UserActClass } from "../../task-harness/task-harness-types.js";
 import type { RecoveryModeState } from "./recovery-mode.js";

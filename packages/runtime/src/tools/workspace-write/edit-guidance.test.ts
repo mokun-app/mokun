@@ -8,7 +8,7 @@ import {
   resolveIncludeAnchors,
   PRECISION_EDIT_TOOL_NAMES
 } from "./edit-guidance.js";
-import { buildSystemPrompt } from "./prompts/system-prompts.js";
+import { buildSystemPrompt } from "../../agent/prompts/system-prompts.js";
 
 describe("edit guidance", () => {
   it("steers whole-file profiles to sections without claiming tools are missing", () => {

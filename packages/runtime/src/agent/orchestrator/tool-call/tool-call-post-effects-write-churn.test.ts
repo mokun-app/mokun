@@ -8,7 +8,7 @@ import {
 } from "./tool-call-post-effects-writes.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 import { renderRunControlState } from "../run-controls-render.js";
-import { resolveSteeringForServingClass } from "../../steering-render.js";
+import { resolveSteeringForServingClass } from "../../policy/steering-render.js";
 import type { RunControlState } from "../phases/types.js";
 import {
   consecutiveMatchMissCount,

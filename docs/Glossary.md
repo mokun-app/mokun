@@ -121,7 +121,7 @@ Three words come up in every entry:
 ## Envelope
 
 - **Meaning:** a structured wrapper around a payload. In harness control it is the tool diagnostic envelope: machine-readable status attached to a tool result instead of free-form prose.
-- **Owners:** `agent/tool-diagnostic-envelope.ts`, `tools/tool-result/tool-result-envelope.ts`.
+- **Owners:** `tools/tool-result/tool-diagnostic-envelope.ts`, `tools/tool-result/tool-result-envelope.ts`.
 - **Not to be confused with:** the `<!--mokun-channel{...}-->` trailer of a [dual-channel](#dual-channel) result; the IPC request envelope whose `sessionId` selects the chat (`ipc/action-router.ts`).
 
 ## Drift
@@ -298,7 +298,7 @@ Three words come up in every entry:
 ## Serving class
 
 - **Meaning:** how the live model is served: `local_fragile`, `local_capable` or `hosted`, resolved from the provider URL and reliability tier, never from a model name. It sizes grammar, contracts, steering verbosity and the _scaffold tier_ (how early bootstrap guidance and recovery arm); it never changes the tool set or the job.
-- **Owners:** `agent/harness-strictness.ts`, `agent/task-harness/task-harness-types.ts` (`ServingClass`), `models/model-runtime-profile.ts`, `agent/steering-render.ts`.
+- **Owners:** `agent/harness-strictness.ts`, `agent/task-harness/task-harness-types.ts` (`ServingClass`), `models/model-runtime-profile.ts`, `agent/policy/steering-render.ts`.
 - **Not to be confused with:** a guard's `strictnessClass` (`universal`, `evidence_gated`, `fragile_baseline`), which says how that guard reacts to a serving class.
 
 ## Slice
@@ -322,7 +322,7 @@ Three words come up in every entry:
 ## Steer
 
 - **Meaning:** advisory guidance that does not stop work. Two uses: a `steer` [guard](#guard) tier (a note on a tool call that still runs), and a steered message, which the user sends while the agent is running and which is delivered at the next turn boundary.
-- **Owners:** `agent/steering-render.ts` (note rendering and verbosity), `agent/composer/composer-queue-steer.ts`, `agent/orchestrator/phases/assemble-request-steer.ts`.
+- **Owners:** `agent/policy/steering-render.ts` (note rendering and verbosity), `agent/composer/composer-queue-steer.ts`, `agent/orchestrator/phases/assemble-request-steer.ts`.
 - **Not to be confused with:** a `recoverable_block` or `deny`, which stop the call.
 
 ## Submit

@@ -5,7 +5,7 @@ import {
   diagnosticNextActionForReplace,
   isLargeReplaceNeedle
 } from "./tool-diagnostic-envelope.js";
-import { buildReplaceDiagnosticError } from "../tools/workspace-write/replace-diagnostic-error.js";
+import { buildReplaceDiagnosticError } from "../workspace-write/replace-diagnostic-error.js";
 import { parseToolDiagnosticEnvelope } from "./tool-diagnostic-envelope.js";
 
 const block = (lines: number) =>

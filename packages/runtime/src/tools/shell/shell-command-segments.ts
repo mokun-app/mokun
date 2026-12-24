@@ -6,7 +6,7 @@ import { expandHome } from "../workspace/workspace-path-resolve.js";
 import { looseWords, parseShell, type ShellParse, type ShellUnit } from "./shell-parse.js";
 import { SHELL_PROGRAMS, skipAssignmentsAndWrappers } from "./shell-string-carriers.js";
 import { shellWords } from "./shell-words.js";
-import { renderBlockedRefusal } from "../../agent/steering-render.js";
+import { renderBlockedRefusal } from "../../agent/policy/steering-render.js";
 
 export type ShellSplitOptions = {
   /** When false, keep pipelines (`a | b`) as one segment. Default true. */

@@ -2,7 +2,7 @@
  * Notice and harness-block shapes of the store, split out of
  * `agent-store-types.ts`, which re-exports them under their original path.
  */
-import type { HarnessNote, HarnessStopArgs, HarnessStopCode } from "./harness-stop.js";
+import type { HarnessNote, HarnessStopArgs, HarnessStopCode } from "./presentation/harness-stop.js";
 import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import type { OpenWorkNote } from "./done-arbitration.js";
 

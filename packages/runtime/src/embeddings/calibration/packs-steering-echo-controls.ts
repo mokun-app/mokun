@@ -1,7 +1,7 @@
 import {
   renderRecoveryModeMessageWithEvidence,
   type RecoveryModeRenderable
-} from "../../agent/steering-render.js";
+} from "../../agent/policy/steering-render.js";
 
 export interface SteeringControl {
   id: string;

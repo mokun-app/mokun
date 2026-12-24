@@ -9,7 +9,7 @@ import {
   renderHarnessStopLine,
   type HarnessStopArgs,
   type LiveHarnessStopCode
-} from "../../harness-stop.js";
+} from "../harness-stop.js";
 import { DISPLAY_LOCALES } from "../../../utils/display-locale.js";
 import { localizeWireMessages } from "../localize-wire.js";
 import {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { listOpenTodos } from "./todo-completion-gate.js";
 import { formatOpenWorkAcceptedNote } from "./done-arbitration.js";
-import { isHarnessStopText } from "./harness-stop.js";
+import { isHarnessStopText } from "./presentation/harness-stop.js";
 import { formatQaGateFailureStop } from "./qa-gate.js";
 
 describe("listOpenTodos", () => {

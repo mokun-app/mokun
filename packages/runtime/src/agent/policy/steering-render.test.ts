@@ -8,15 +8,15 @@ import {
   renderRefusalForVerdict,
   type PolicyRefusal
 } from "./steering-render.js";
-import { classifyToolResultOutcome } from "../tools/tool-result/tool-result-outcome.js";
-import { buildSkillOffScopeDeliverableRefusal } from "../skills/skill-workspace-policy.js";
-import { buildHarnessOwnedPathRefusal } from "./policy/harness-owned-path-messages.js";
-import { buildOutsideWorkspaceRefusal } from "./policy/path-boundary-roots.js";
-import { buildCreateTargetExistsRefusal } from "./orchestrator/create-on-existing-policy.js";
-import { buildTabularReadRefusal } from "./orchestrator/tabular-bulk-read.js";
-import { refusalFromMode, renderSteerNote } from "./orchestrator/recovery/recovery-mode.js";
-import { latinEquivalentLength } from "../utils/text-segmentation.js";
-import { buildWriteRecoveryMode } from "./orchestrator/recovery/recovery-mode.js";
+import { classifyToolResultOutcome } from "../../tools/tool-result/tool-result-outcome.js";
+import { buildSkillOffScopeDeliverableRefusal } from "../../skills/skill-workspace-policy.js";
+import { buildHarnessOwnedPathRefusal } from "./harness-owned-path-messages.js";
+import { buildOutsideWorkspaceRefusal } from "./path-boundary-roots.js";
+import { buildCreateTargetExistsRefusal } from "../orchestrator/create-on-existing-policy.js";
+import { buildTabularReadRefusal } from "../orchestrator/tabular-bulk-read.js";
+import { refusalFromMode, renderSteerNote } from "../orchestrator/recovery/recovery-mode.js";
+import { latinEquivalentLength } from "../../utils/text-segmentation.js";
+import { buildWriteRecoveryMode } from "../orchestrator/recovery/recovery-mode.js";
 
 describe("steering-render", () => {
   it("shortens guidance under minimal steering", () => {

@@ -127,5 +127,5 @@ To optimize reliability for a specific local model:
 - **Adjust loop guard thresholds** — `packages/runtime/src/agent/orchestrator/loop-guards.ts` and the recovery limits in `orchestrator/phases/loop-guard-budgets.ts` / `orchestrator-facade-helpers.ts`
 - **Serving-class budgets** — `packages/runtime/src/agent/harness-strictness.ts` (one place for fragile vs capable/hosted limits)
 - **Adjust context compaction threshold** — `compactionThreshold` in `AgentOrchestratorConfig`, or Settings → Safety Buffer
-- **Tune corrective prompts** — `RecoveryMode` builders in `orchestrator/recovery/recovery-mode-builders.ts`; stop copy in `agent/harness-stop.ts`
+- **Tune corrective prompts** — `RecoveryMode` builders in `orchestrator/recovery/recovery-mode-builders.ts`; stop copy in `agent/presentation/harness-stop.ts`
 - **Model runtime profiles** — catalog rows in `packages/runtime/src/models/model-runtime-catalog.ts`, resolved by `model-runtime-profile.ts` (context budgets, edit format)

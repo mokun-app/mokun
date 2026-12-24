@@ -5,7 +5,7 @@ import {
   formatSteeringGuidance,
   nextActionSentence,
   renderRecoveryModeMessageWithEvidence
-} from "../steering-render.js";
+} from "../policy/steering-render.js";
 import type { ControlSignalKind } from "./control-arbitration.js";
 import type { RunControlState } from "./phases/types.js";
 import type { RunControlHost } from "./run-controls.js";

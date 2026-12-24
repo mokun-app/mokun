@@ -3,7 +3,7 @@ import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { planReplaceBatch, type ReplaceBatchEdit } from "../../workspace-write/batch.js";
 import { buildReplaceDiagnosticError } from "../../workspace-write/replace-diagnostic-error.js";
-import type { ToolDiagnosticNextAction } from "../../../agent/tool-diagnostic-envelope.js";
+import type { ToolDiagnosticNextAction } from "../../tool-result/tool-diagnostic-envelope.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import {
   deriveArtifactPathFromContent,

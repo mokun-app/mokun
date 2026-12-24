@@ -9,7 +9,7 @@ import type { ImageAttachment } from "../../../image/types.js";
 import type { ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
 import type { WorkspaceGrant } from "./sandbox-roots.js";
 import { resolveDocumentReadTarget } from "./workspace-document-read.js";
-import { resolveIncludeAnchors } from "../../../agent/edit-guidance.js";
+import { resolveIncludeAnchors } from "../../workspace-write/edit-guidance.js";
 import { handleSymbolWriteTool } from "./symbol-write-tool-handlers.js";
 import { runFrontdoorDelegate } from "../../frontdoor-delegation.js";
 import { handleWorkspaceDiscoveryTool } from "./workspace-discovery-tool-handlers.js";
@@ -69,7 +69,7 @@ export interface WorkspaceReadToolDeps {
   getLatestAttachmentDocumentPath?: () => string | null;
   getLatestAttachmentImagePath?: () => string | null;
   /** Model edit profile — defaults workspace_read anchors for hashline. */
-  preferredEditFormat?: import("../../../agent/edit-guidance.js").PreferredEditFormat;
+  preferredEditFormat?: import("../../workspace-write/edit-guidance.js").PreferredEditFormat;
   /**
    * Executor write-plane hook: checkpoint each file a scope-resolved writer
    * (rename across directories) is about to edit. Throws to refuse the file.

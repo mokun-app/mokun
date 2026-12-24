@@ -9,7 +9,7 @@
 import { StreamHandler } from "../stream-handler.js";
 import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { resolveLiveProviderContext } from "../../greenfield-task-detection.js";
-import { recordHarnessTurn } from "../../intervention-telemetry.js";
+import { recordHarnessTurn } from "../../policy/intervention-telemetry.js";
 import { recordTokenEstimateObservation } from "../../../models/token-calibration.js";
 import { resolveEffectivePromptBudget } from "../provider-payload-policy.js";
 import {
@@ -25,7 +25,7 @@ import { runStreamTurnPhase } from "./stream-turn.js";
 import { runExecuteToolsPhase } from "./execute-tools.js";
 import { applyTaskBudgetObservation } from "./task-budget-observe.js";
 import { mergeProviderUsageReports } from "../usage-ledger.js";
-import { HARNESS_STOP_MAX_TURNS } from "../../harness-stop.js";
+import { HARNESS_STOP_MAX_TURNS } from "../../presentation/harness-stop.js";
 import { completeTurn } from "./complete-turn.js";
 import { resolvePostLoopTraceOutcome, shouldOverrideTraceWithCancel } from "./post-loop-outcome.js";
 import { resolveExecuteReturnAnswer } from "../empty-turn-policy.js";

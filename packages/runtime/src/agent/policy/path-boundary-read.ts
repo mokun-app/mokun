@@ -20,7 +20,7 @@ import {
   isCredentialTemplateName
 } from "../../utils/redaction.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { renderBlockedRefusal, type PolicyRefusal } from "../steering-render.js";
+import { renderBlockedRefusal, type PolicyRefusal } from "./steering-render.js";
 import type { PathBoundaryVerdict } from "./path-boundary-policy.js";
 
 export function isUnderAllowedPrefix(absPath: string, prefixes: readonly string[]): boolean {

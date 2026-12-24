@@ -4,7 +4,7 @@
  * after the primary interaction — labels are never read.
  */
 
-import type { BrowserVerifyEvaluate } from "../tools/browser-verify-runner.js";
+import type { BrowserVerifyEvaluate } from "../browser-verify-runner.js";
 
 /** Deduplicate evaluate items by expression string. */
 export function dedupeEvaluateByExpression(

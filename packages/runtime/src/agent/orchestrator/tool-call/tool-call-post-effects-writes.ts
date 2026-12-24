@@ -24,7 +24,7 @@ import {
   recordWriteForChurn,
   type ChurnVerdict
 } from "../write-churn-policy.js";
-import { formatToolDiagnosticEnvelope } from "../../tool-diagnostic-envelope.js";
+import { formatToolDiagnosticEnvelope } from "../../../tools/tool-result/tool-diagnostic-envelope.js";
 import { resolveHarnessBudgetLimit } from "../../harness-strictness.js";
 import { EMPTY_LINE_BASELINE } from "../../line-fingerprint.js";
 import { isToolError } from "../tool-executor.js";

@@ -1,6 +1,6 @@
 /** Harness blocks (stop lines, still-open note) in Simplified Chinese (display catalog). */
 
-import type { StreamStopCause } from "../../harness-stop.js";
+import type { StreamStopCause } from "../harness-stop.js";
 import {
   stopLines,
   stopText,

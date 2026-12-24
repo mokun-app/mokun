@@ -9,7 +9,7 @@ import {
 } from "../../greenfield-task-detection.js";
 import type { DesignSelection } from "../../../design/design-selection-write-scope.js";
 import type { ModelReliabilityTier } from "../../../models/model-runtime-profile.js";
-import { resolveSteeringForServingClass } from "../../steering-render.js";
+import { resolveSteeringForServingClass } from "../../policy/steering-render.js";
 import {
   buildFolderLocalizationBlock,
   FOLDER_LOCALIZATION_BLOCK_ID,

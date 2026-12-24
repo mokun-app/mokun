@@ -13,8 +13,8 @@
  * Call it before the harness appends its own notices, never after.
  */
 
-import { SYSTEM_REMINDER_TAG } from "../orchestrator/control-injection.js";
-import { NOTICE_HEAD_PATTERN } from "../orchestrator/control-notice-heads.js";
+import { SYSTEM_REMINDER_TAG } from "./control-injection.js";
+import { NOTICE_HEAD_PATTERN } from "./control-notice-heads.js";
 
 const FULLWIDTH_LESS_THAN = "\uFF1C";
 export const FULLWIDTH_LEFT_BRACKET = "\uFF3B";

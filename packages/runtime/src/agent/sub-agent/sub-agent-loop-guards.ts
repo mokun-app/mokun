@@ -26,7 +26,7 @@ import type { StreamAccumulator } from "../stream-accumulator.js";
 import {
   renderRecoveryModeMessageWithEvidence,
   resolveSteeringForServingClass
-} from "../steering-render.js";
+} from "../policy/steering-render.js";
 import { buildRejectedModelOutputRecoveryMode } from "../orchestrator/rejected-output-recovery-mode.js";
 import {
   buildExploreRecoveryMode,

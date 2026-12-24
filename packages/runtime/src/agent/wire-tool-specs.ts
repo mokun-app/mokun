@@ -16,7 +16,7 @@ import { createHash } from "node:crypto";
 import type { ProviderToolDefinition } from "../provider/openai-compatible-gateway.js";
 import { applyChatSurfaceToolOverlays } from "../chat/chat-surface-tool-overlays.js";
 import { compactToolDefinitions } from "./compact-tool-schemas.js";
-import { injectIntentField } from "./intent-field.js";
+import { injectIntentField } from "./airlock/intent-field.js";
 
 /** Common punctuation that has bitten the wire as encoding flaps. */
 const SCHEMA_TEXT_ASCII: ReadonlyArray<readonly [RegExp, string]> = [

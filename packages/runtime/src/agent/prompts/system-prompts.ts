@@ -5,7 +5,7 @@ import {
   judgmentSection,
   getSharedToolUseSection
 } from "./sections/index.js";
-import { type PreferredEditFormat } from "../edit-guidance.js";
+import { type PreferredEditFormat } from "../../tools/workspace-write/edit-guidance.js";
 import { buildSurfaceContractSections, buildSurfaceRole } from "./mode-reminder.js";
 import { CHAT_SURFACE_SENTINEL } from "../prepare-tools.js";
 

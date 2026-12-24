@@ -5,9 +5,9 @@
  * always allowed.
  */
 
-import { PRECISION_EDIT_TOOL_NAMES } from "../edit-guidance.js";
+import { PRECISION_EDIT_TOOL_NAMES } from "../../tools/workspace-write/edit-guidance.js";
 import type { ServingClass } from "../task-harness/task-harness-types.js";
-import { parseToolDiagnosticEnvelope } from "../tool-diagnostic-envelope.js";
+import { parseToolDiagnosticEnvelope } from "../../tools/tool-result/tool-diagnostic-envelope.js";
 import { classifyToolResultOutcome } from "../../tools/tool-result/tool-result-outcome.js";
 import { truncate } from "../../utils/text-utils.js";
 import { normalizeRecoveryPath } from "./anchor-recovery-policy.js";

@@ -2,7 +2,7 @@ import type { ProviderToolCall } from "../../../provider/openai-compatible-gatew
 import {
   HARNESS_STOP_STREAM_RECOVERY_EXHAUSTED,
   type StreamStopCause
-} from "../../harness-stop.js";
+} from "../../presentation/harness-stop.js";
 import { contextFullError } from "./assemble-request-window-floor.js";
 import { hasUsefulCompletionRoom } from "../provider-payload-policy.js";
 import { completeTurn, retryAfterRecovery, type RetryTurn } from "./complete-turn.js";

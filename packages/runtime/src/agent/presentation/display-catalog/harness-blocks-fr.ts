@@ -3,7 +3,7 @@
  * The space before a colon is U+00A0, as French typography sets it.
  */
 
-import type { StreamStopCause } from "../../harness-stop.js";
+import type { StreamStopCause } from "../harness-stop.js";
 import {
   stopLines,
   stopText,

@@ -23,7 +23,7 @@ import {
   shouldBlockSkillPackageWrite,
   type SkillWorkspacePolicy
 } from "../../skills/skill-workspace-policy.js";
-import { renderBlockedRefusal } from "../steering-render.js";
+import { renderBlockedRefusal } from "../policy/steering-render.js";
 import type { RecoveryModeState } from "./recovery/recovery-mode.js";
 import { RECOVERY_EVIDENCE_SCOPE } from "./recovery/recovery-evidence-scope.js";
 

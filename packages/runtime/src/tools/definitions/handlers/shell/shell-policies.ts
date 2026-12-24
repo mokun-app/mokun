@@ -16,7 +16,7 @@ import { expandShellCommandSegments } from "../../../shell/shell-command-segment
 import { withoutGlobalOptions } from "../../../shell/shell-global-options.js";
 import { skipAssignmentsAndWrappers } from "../../../shell/shell-string-carriers.js";
 import { shellWords } from "../../../shell/shell-words.js";
-import { renderBlockedRefusal } from "../../../../agent/steering-render.js";
+import { renderBlockedRefusal } from "../../../../agent/policy/steering-render.js";
 
 export interface ShellPolicyOptions {
   /** Tools on the live request: a denied fetch is steered only to those (`sandboxEscalateHint`). */

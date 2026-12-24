@@ -12,9 +12,9 @@
  */
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import { mergeContinuations } from "../../../provider/provider-continuation.js";
-import { noticeTraitsOf } from "../control-notice-heads.js";
+import { noticeTraitsOf } from "../../provenance/control-notice-heads.js";
 import { isDerivedContextTailBlock, unwrapTailControlBody } from "../tail-volatility.js";
-import { wrapControlInjection } from "../control-injection.js";
+import { wrapControlInjection } from "../../provenance/control-injection.js";
 
 /** Provider-neutral model-facing control before the active adapter renders it. */
 export interface ProviderControlBlock {

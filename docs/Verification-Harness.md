@@ -110,7 +110,7 @@ Recipes run as internal `behavioral_verify` after HTML writes. Their results are
 
 Repeated verify runs without progress install the `verify_thrash` RecoveryMode. For empty initial states use `seed_evaluate`, or put content asserts in `post_click_evaluate`.
 
-Implementation: `packages/runtime/src/agent/behavioral-verify-recipes.ts`, `behavioral-verify-ladder.ts`, `behavioral-bug-policy.ts`
+Implementation: `packages/runtime/src/tools/browser-verify/behavioral-verify-recipes.ts`, `behavioral-verify-ladder.ts`, `behavioral-bug-policy.ts`
 
 ---
 

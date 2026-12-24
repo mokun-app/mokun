@@ -70,7 +70,7 @@ import type { SkillLoadAck } from "./handlers/skill-loader-tool-handlers.js";
 export interface BuiltinToolExecutorDeps
   extends SandboxRootSource, SessionMessageToolDeps, AnalysisKernelDeps, WorkbenchToolDeps {
   workspaceRoot: string;
-  preferredEditFormat?: import("../../agent/edit-guidance.js").PreferredEditFormat;
+  preferredEditFormat?: import("../workspace-write/edit-guidance.js").PreferredEditFormat;
   webSearch: {
     search: (q: string, options?: SearchCallOptions) => Promise<string>;
     fetchUrl: (url: string, extraHeaders?: Record<string, string>) => Promise<WebFetchPageResult>;

@@ -8,14 +8,14 @@
  * payload, which would wipe the file.
  */
 
-import { pathKindHasSymbols } from "../edit-guidance.js";
+import { pathKindHasSymbols } from "../../tools/workspace-write/edit-guidance.js";
 import {
   resolveWriteCompletionStrategy,
   type WriteCompletionStrategy
 } from "./write-completion-policy.js";
 import { buildWriteCompletionRecoveryMode } from "./write-completion-recovery.js";
 import type { RecoveryModeState } from "./recovery/recovery-mode.js";
-import type { PolicyRefusal } from "../steering-render.js";
+import type { PolicyRefusal } from "../policy/steering-render.js";
 
 export type CreateOnExistingDisposition = { action: "host_upgrade" } | { action: "block" };
 

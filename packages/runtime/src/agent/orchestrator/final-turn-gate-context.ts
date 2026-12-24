@@ -15,7 +15,7 @@ import { isSubstantialAssistantAnswer } from "./empty-turn-policy.js";
 import { hasForeignToolCallMarkup } from "../dialect/foreign-markup.js";
 import type { SubmitWebIntent } from "../task-harness/task-harness-types.js";
 import type { DeliverableFamily } from "../task-harness/task-harness-deliverable-view.js";
-import type { PreferredEditFormat } from "../edit-guidance.js";
+import type { PreferredEditFormat } from "../../tools/workspace-write/edit-guidance.js";
 import {
   buildRecoveryModeMessageResolved,
   buildTextOnlyPlanRecoveryMode

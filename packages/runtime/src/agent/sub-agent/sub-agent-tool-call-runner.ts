@@ -48,7 +48,7 @@ import {
   parseToolContent,
   parseWriteToolPaths
 } from "../orchestrator/tool-call/tool-call-parsing.js";
-import { renderBlockedRefusal } from "../steering-render.js";
+import { renderBlockedRefusal } from "../policy/steering-render.js";
 import {
   applySubAgentPerCallGuard,
   resolveSubAgentGuardContext,

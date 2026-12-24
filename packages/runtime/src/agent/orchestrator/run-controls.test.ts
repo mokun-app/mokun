@@ -38,7 +38,7 @@ import {
   SYSTEM_REMINDER_OPEN,
   controlCanaryMarker,
   isControlInjectionWrapped
-} from "./control-injection.js";
+} from "../provenance/control-injection.js";
 import {
   routeHarnessMessage,
   steeringChannel,

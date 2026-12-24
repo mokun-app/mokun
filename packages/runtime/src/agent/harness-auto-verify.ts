@@ -19,7 +19,7 @@ import { workspacePerfScan } from "../tools/workspace/workspace-perf-scan.js";
 import { workspaceRunnablePreflight } from "../tools/runnable-preflight.js";
 import { hasPackageManifestChanges, latestEvidenceOutcome, type QaGateState } from "./qa-gate.js";
 import { sniffVerificationContext } from "./verification-router.js";
-import { sniffBehavioralVerifyRecipe } from "./behavioral-verify-recipes.js";
+import { sniffBehavioralVerifyRecipe } from "../tools/browser-verify/behavioral-verify-recipes.js";
 import { runRegressionLedger } from "./regression-ledger.js";
 import { checkStandaloneHtmlPolicy } from "./standalone-html-policy.js";
 import {

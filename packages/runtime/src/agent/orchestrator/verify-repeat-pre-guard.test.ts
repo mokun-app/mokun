@@ -3,7 +3,7 @@ import { makeTempDir } from "@mokun/core/test-support";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { EvidenceLedger } from "../evidence/evidence-ledger.js";
 import { recordVerificationEvidence } from "../evidence/verification-evidence.js";
-import { renderBlockedRefusal } from "../steering-render.js";
+import { renderBlockedRefusal } from "../policy/steering-render.js";
 import {
   classifyToolResultOutcome,
   looksLikePolicyBlockContent

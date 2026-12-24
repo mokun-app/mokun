@@ -21,7 +21,7 @@ import {
 } from "./discovery-craft-policy.js";
 import { buildStreamWritePathRecoveryMode } from "./stream-write-path-policy.js";
 import { sanitizeProviderMessageSequence } from "./history/history-message-sanitizer.js";
-import { isHarnessStopText } from "../harness-stop.js";
+import { isHarnessStopText } from "../presentation/harness-stop.js";
 import { formatQaGateFailureStop } from "../qa-gate.js";
 import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import type {
@@ -40,7 +40,7 @@ import {
   refusalFromMode,
   renderSteerTraceFromMode
 } from "./recovery/recovery-mode.js";
-import { renderBlockedRefusal } from "../steering-render.js";
+import { renderBlockedRefusal } from "../policy/steering-render.js";
 import { applyPolicySteerSuffix } from "./phases/execute-tools-record-results.js";
 import { classifyToolResultOutcome } from "../../tools/tool-result/tool-result-outcome.js";
 import { isCatalogEvidenceScope } from "./recovery/recovery-evidence-scope.js";

@@ -8,7 +8,7 @@ import type {
 import type { ProviderContinuation } from "../../../provider/provider-continuation.js";
 import { countTokens } from "../../../utils/tokenizer.js";
 import { AgentEventEmitter } from "../../events.js";
-import { prepareControlInjection } from "../control-injection.js";
+import { prepareControlInjection } from "../../provenance/control-injection.js";
 import { HistoryManager } from "./history-manager.js";
 import { makeTempDir } from "@mokun/core/test-support";
 import { createContextEpochController } from "../../context-epoch/controller.js";

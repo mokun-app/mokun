@@ -35,7 +35,7 @@ import {
   type SkillHookGroupsOptions,
   type SkillHookSource
 } from "./hook-config.js";
-import { renderBlockedRefusal } from "../agent/steering-render.js";
+import { renderBlockedRefusal } from "../agent/policy/steering-render.js";
 import { canonicalJson } from "../utils/canonical-json.js";
 import { LruMap } from "../utils/lru-map.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";

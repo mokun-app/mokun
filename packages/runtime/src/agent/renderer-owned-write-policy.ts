@@ -7,7 +7,7 @@
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
 import { parseNormalizedToolArguments } from "../tools/tool-arg-normalize.js";
 import { extractWritePathsFromArgs, TOOL_EFFECTS } from "../tools/tool-effects.js";
-import type { PolicyRefusal } from "./steering-render.js";
+import type { PolicyRefusal } from "./policy/steering-render.js";
 import { OFFICE_CONTAINER_RE } from "../tools/workspace-write/structure-file-kinds.js";
 
 /**

@@ -45,7 +45,7 @@ import {
 import { trustedUserTexts } from "../user-authored-text.js";
 import type { UntrustedContentLedger } from "./untrusted-content-ledger.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import type { PolicyRefusal } from "../steering-render.js";
+import type { PolicyRefusal } from "../policy/steering-render.js";
 import { trimTrailing } from "../../utils/char-trim.js";
 
 /** Tools whose arguments name a remote destination directly. */

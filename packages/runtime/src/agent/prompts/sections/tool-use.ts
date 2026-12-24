@@ -2,7 +2,7 @@
  * Shared Tool Use section — calling mechanics only. Which tool fits a job is
  * the job of each tool's description and the surface contract.
  */
-import { INTENT_FIELD_GUIDANCE } from "../../intent-field.js";
+import { INTENT_FIELD_GUIDANCE } from "../../airlock/intent-field.js";
 
 export function getSharedToolUseSection(): string {
   return `TOOL USE

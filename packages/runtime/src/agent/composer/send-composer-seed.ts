@@ -7,7 +7,7 @@
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import { workspaceRelativeAttachmentPath } from "../document-attachment-context.js";
 import { AgentOrchestrator } from "../orchestrator.js";
-import { prepareControlInjection } from "../orchestrator/control-injection.js";
+import { prepareControlInjection } from "../provenance/control-injection.js";
 import { toFullProviderHistoryMessages, toProviderHistoryMessages } from "../history-utils.js";
 import { LOCAL_DEFAULT_MAX_CONTEXT_MESSAGES } from "../../models/model-runtime-profile.js";
 import type { SendComposerHost } from "./send-composer-host.js";

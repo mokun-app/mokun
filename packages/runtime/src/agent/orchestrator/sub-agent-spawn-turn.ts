@@ -20,7 +20,7 @@ import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-er
 import {
   formatToolDiagnosticEnvelope,
   type ToolDiagnosticEnvelope
-} from "../tool-diagnostic-envelope.js";
+} from "../../tools/tool-result/tool-diagnostic-envelope.js";
 import {
   buildSubAgentBatchCompleteDiagnostic,
   buildSubAgentMissingFilesDiagnostic,

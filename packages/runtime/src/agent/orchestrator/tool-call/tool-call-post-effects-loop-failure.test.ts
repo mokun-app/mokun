@@ -4,7 +4,7 @@ import { formatMcpCircuitOpenError } from "../../../mcp/mcp-result.js";
 import { LoopGuard } from "../loop-guards.js";
 import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { isNoMutateStuckPattern, runLoopRecovery } from "../loop-recovery.js";
-import { isPrecisionEditFailure } from "../../edit-guidance.js";
+import { isPrecisionEditFailure } from "../../../tools/workspace-write/edit-guidance.js";
 import {
   applyFailureLoopRecovery,
   describeFailedBatch,

@@ -9,10 +9,10 @@
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import type { BrowserVerifyClick, BrowserVerifyEvaluate } from "../tools/browser-verify-runner.js";
-import { detectHtmlEntry, isServedSource } from "../tools/workspace/workspace-static-serve.js";
-import { listHtmlLinkedScripts } from "../tools/vanilla-web-project.js";
-import { noteSuppressedError } from "../utils/unknown-error.js";
+import type { BrowserVerifyClick, BrowserVerifyEvaluate } from "../browser-verify-runner.js";
+import { detectHtmlEntry, isServedSource } from "../workspace/workspace-static-serve.js";
+import { listHtmlLinkedScripts } from "../vanilla-web-project.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 export type BehavioralRecipeId =
   "dom_interactive" | "form_interactive" | "spa_shell" | "static_page";

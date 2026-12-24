@@ -24,7 +24,7 @@ import { chromePhrase, failurePhrase } from "./result-phrase.js";
 import {
   parseToolDiagnosticEnvelope,
   summarizeToolDiagnosticEnvelope
-} from "../tool-diagnostic-envelope.js";
+} from "../../tools/tool-result/tool-diagnostic-envelope.js";
 import { stripToolVisionMarker } from "../../tools/tool-result-vision.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import {

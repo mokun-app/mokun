@@ -6,7 +6,7 @@ import {
   formatToolDiagnosticEnvelope,
   type OfferedTools,
   type ToolDiagnosticNextAction
-} from "../../agent/tool-diagnostic-envelope.js";
+} from "../tool-result/tool-diagnostic-envelope.js";
 
 export function buildReplaceDiagnosticError(input: {
   relativePath: string;

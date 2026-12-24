@@ -1,5 +1,5 @@
 import { graphemeCutIndex } from "../utils/text-segmentation.js";
-import { getDelimiter, splitAnchor } from "./line-hashing.js";
+import { getDelimiter, splitAnchor } from "../utils/line-hashing.js";
 
 export interface AnchorResolution {
   index: number;

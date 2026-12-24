@@ -6,7 +6,10 @@ import {
   resolveModelRuntimeProfile,
   type ModelRuntimeProfile
 } from "../../models/model-runtime-profile.js";
-import { isPrecisionEditFailure, replaceLoopRecoveryHint } from "../edit-guidance.js";
+import {
+  isPrecisionEditFailure,
+  replaceLoopRecoveryHint
+} from "../../tools/workspace-write/edit-guidance.js";
 import {
   buildWarmSideCall,
   looksLikeInBandToolCall,

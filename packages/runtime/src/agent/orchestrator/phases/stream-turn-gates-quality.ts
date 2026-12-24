@@ -2,7 +2,10 @@ import { resolveReasoningOnlyRetryLimits } from "../../harness-strictness.js";
 import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";
 import { retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
 import type { RecoveryEvent } from "../recovery/recovery-engine.js";
-import { HARNESS_STOP_EMPTY_RESPONSES, HARNESS_STOP_SURFACE_MISS } from "../../harness-stop.js";
+import {
+  HARNESS_STOP_EMPTY_RESPONSES,
+  HARNESS_STOP_SURFACE_MISS
+} from "../../presentation/harness-stop.js";
 import { isThinkingOnlyTurn, resolveGracefulStopAnswer } from "../empty-turn-policy.js";
 import { isToolInSnapshot } from "../tool-snapshot.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";

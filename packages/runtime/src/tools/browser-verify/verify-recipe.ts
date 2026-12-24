@@ -6,12 +6,12 @@ import {
   buildBehavioralRecipe,
   pickBehavioralRecipeFromSnippet,
   type BehavioralVerifyRecipe
-} from "../../agent/behavioral-verify-recipes.js";
+} from "./behavioral-verify-recipes.js";
 import {
   mergeBehavioralVerifyRecipe,
   shouldMergeBehavioralRecipe,
   type MergedAssertMeta
-} from "../../agent/behavioral-verify-merge.js";
+} from "./behavioral-verify-merge.js";
 import { detectHtmlEntry } from "../workspace/workspace-static-serve.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type {

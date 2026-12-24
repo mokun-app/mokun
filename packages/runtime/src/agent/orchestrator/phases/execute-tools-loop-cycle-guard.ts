@@ -18,7 +18,7 @@ import type { SubmitCountersHost } from "../host-submit-counters-state.js";
 import { retryAfterRecovery, stopWithAnswer, type RetryTurn } from "./complete-turn.js";
 import type { RecoveryEvent } from "../recovery/recovery-engine.js";
 import { spendWebCollectionSwitch } from "./loop-guard-budgets.js";
-import { HARNESS_STOP_REASONING_CYCLE_EXHAUSTED } from "../../harness-stop.js";
+import { HARNESS_STOP_REASONING_CYCLE_EXHAUSTED } from "../../presentation/harness-stop.js";
 import { verificationOptOut } from "./completion-verification.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import type { OrchestratorHost, RunControlState, TurnContext, TurnOutcome } from "./types.js";

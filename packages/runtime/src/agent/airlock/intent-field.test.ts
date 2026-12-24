@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { INTENT_FIELD, injectIntentField, stripIntentField } from "./intent-field.js";
-import type { ProviderToolDefinition } from "../provider/openai-compatible-gateway.js";
+import type { ProviderToolDefinition } from "../../provider/openai-compatible-gateway.js";
 
 function spec(name: string, parameters?: Record<string, unknown>): ProviderToolDefinition {
   return {

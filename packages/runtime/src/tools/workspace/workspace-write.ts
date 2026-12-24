@@ -6,7 +6,7 @@ import { applyWorkspacePatch, type AppliedWorkspacePatch } from "../workspace-wr
 import { ReadStateTracker, FileLock, validateSandbox } from "../workspace-write/guards.js";
 import { countLineChanges } from "../workspace-write/diff-preview.js";
 import { ensureEditable, recordWritten } from "../workspace-write/edit-preflight.js";
-import type { OfferedTools } from "../../agent/tool-diagnostic-envelope.js";
+import type { OfferedTools } from "../tool-result/tool-diagnostic-envelope.js";
 import { buildReplaceDiagnosticError } from "../workspace-write/replace-diagnostic-error.js";
 import {
   replaceManyAcrossFiles,

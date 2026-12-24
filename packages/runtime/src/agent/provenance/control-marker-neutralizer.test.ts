@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { wrapControlInjection } from "../orchestrator/control-injection.js";
+import { wrapControlInjection } from "./control-injection.js";
 import { neutralizeControlMarkers } from "./control-marker-neutralizer.js";
 
 describe("neutralizeControlMarkers", () => {

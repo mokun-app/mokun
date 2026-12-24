@@ -1,6 +1,6 @@
 import { constants } from "node:fs";
 import { access, readFile } from "node:fs/promises";
-import { stripHashes } from "./line-hashing.js";
+import { stripHashes } from "../utils/line-hashing.js";
 import { AnchorStateManager } from "./anchor-state-manager.js";
 import { resolveAnchorTarget } from "./anchored-edit-resolve.js";
 import { resolveBlockRange } from "../symbols/block-range.js";

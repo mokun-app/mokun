@@ -10,7 +10,7 @@
 
 import { isRecord } from "../../../utils/unknown-record.js";
 import type { HarnessTextBlock } from "../../store/agent-store-types.js";
-import type { HarnessStopArgs, HarnessStopCode } from "../../harness-stop.js";
+import type { HarnessStopArgs, HarnessStopCode } from "../harness-stop.js";
 import { BASE_DISPLAY_LOCALE, type DisplayLocale } from "../../../utils/display-locale.js";
 import type { WireMessageLocalizer } from "../localize-wire.js";
 import type { HarnessBlockCatalog } from "./harness-block-catalog-types.js";

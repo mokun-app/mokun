@@ -12,7 +12,7 @@ import { parseShellCommandFromToolCall } from "../verification-pre-guards.js";
 import { resolveSkillToolRefusal } from "../../../skills/skill-workspace-policy.js";
 import { skillWriteScopeRefusal } from "../skill-write-scope.js";
 import { applyCreateExistingGuard } from "../../policy/pre-guard-policy.js";
-import { renderRefusal } from "../../steering-render.js";
+import { renderRefusal } from "../../policy/steering-render.js";
 import type { GuardExecutionState } from "./tool-call-pre-guards-types.js";
 import {
   boundaryRefusal,

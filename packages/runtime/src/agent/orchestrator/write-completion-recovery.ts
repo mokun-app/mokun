@@ -3,7 +3,7 @@
  * builder per {@link WriteCompletionKind}, and the copy that names the way.
  */
 
-import { pathKindHasSymbols } from "../edit-guidance.js";
+import { pathKindHasSymbols } from "../../tools/workspace-write/edit-guidance.js";
 import type { RecoveryModeState } from "./recovery/recovery-mode.js";
 import { dynamicEvidenceScope } from "./recovery/recovery-evidence-scope.js";
 import { buildArtifactWriteRecoveryMode } from "../artifact-write-recovery.js";

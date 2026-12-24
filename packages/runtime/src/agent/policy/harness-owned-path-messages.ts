@@ -1,7 +1,7 @@
 /** Model-facing messages of the harness-owned path boundary (`path-boundary-policy.ts`). */
 
 import { getToolEffects } from "../../tools/tool-effects.js";
-import type { PolicyRefusal } from "../steering-render.js";
+import type { PolicyRefusal } from "./steering-render.js";
 
 /**
  * The teaching message for a harness-owned path.

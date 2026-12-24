@@ -8,7 +8,7 @@
 import nodePath from "node:path";
 import { phrase, renderBasePhrase } from "../presentation/display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
-import type { PolicyRefusal } from "../steering-render.js";
+import type { PolicyRefusal } from "./steering-render.js";
 import { noApprovalClause } from "./path-boundary-read.js";
 import { gitControlEntryOf } from "../../tools/shell-sandbox/git-protected-paths.js";
 import { PROJECT_CONSENT_ENTRIES } from "../../tools/workspace-write/path-identity.js";

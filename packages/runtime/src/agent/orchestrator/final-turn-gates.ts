@@ -19,7 +19,7 @@
  * Signal computation lives in `final-turn-gate-context.ts`.
  */
 
-import type { PreferredEditFormat } from "../edit-guidance.js";
+import type { PreferredEditFormat } from "../../tools/workspace-write/edit-guidance.js";
 import { extractClaimNumbers, unverifiedClaims } from "../evidence/numeric-claims.js";
 import type { StrictnessClass } from "../harness-strictness.js";
 import type { InterventionEvidence } from "../policy/types.js";

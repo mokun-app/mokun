@@ -20,7 +20,7 @@ import type {
   BrowserVerifyClick,
   BrowserVerifyEvaluate,
   BrowserVerifyKeyboardAction
-} from "../tools/browser-verify-runner.js";
+} from "../browser-verify-runner.js";
 
 export interface BehavioralVerifyMergeInput {
   evaluate: BrowserVerifyEvaluate[];

@@ -17,7 +17,7 @@ import {
   noteSuccessfulPromptTokens,
   resolveCompactionPressureTokens
 } from "../prompt-compaction-policy.js";
-import { prepareControlInjection } from "../control-injection.js";
+import { prepareControlInjection } from "../../provenance/control-injection.js";
 import type { HistoryNoticeOrigin } from "../../context-breakdown.js";
 import { notifyHistoryContextRemoved } from "./history-context-removal.js";
 import { HistoryPrefixGuard } from "./history-prefix-guard.js";

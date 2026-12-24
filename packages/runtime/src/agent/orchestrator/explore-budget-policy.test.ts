@@ -8,7 +8,7 @@ import {
 } from "./explore-budget-policy.js";
 import { isWorkspaceDiscoveryToolName } from "./tool-progress-classes.js";
 import { buildExploreRecoveryMode, refusalFromMode } from "./recovery/recovery-mode.js";
-import { renderBlockedRefusal } from "../steering-render.js";
+import { renderBlockedRefusal } from "../policy/steering-render.js";
 
 describe("explore-budget-policy", () => {
   it("does not count a chain of computing run_analysis calls as exploring", () => {

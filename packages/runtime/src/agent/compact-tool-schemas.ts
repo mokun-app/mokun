@@ -1,7 +1,7 @@
 import type { ProviderToolDefinition } from "../provider/openai-compatible-gateway.js";
 import { DOCUMENT_BLOCK_SHAPES } from "../tools/definitions/artifact-spec-schemas.js";
 import { shortenParameterDescription } from "./parameter-description-shortener.js";
-import { applySpecShapes } from "./wire-spec-shapes.js";
+import { applySpecShapes } from "./dialect/wire-spec-shapes.js";
 
 /**
  * Tools whose wire schemas are compacted at freeze time.

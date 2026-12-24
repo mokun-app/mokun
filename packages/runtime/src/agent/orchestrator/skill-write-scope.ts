@@ -14,7 +14,7 @@ import {
   type SkillWorkspacePolicy
 } from "../../skills/skill-workspace-policy.js";
 import { parseToolPath } from "./tool-call/tool-call-parsing.js";
-import type { PolicyRefusal } from "../steering-render.js";
+import type { PolicyRefusal } from "../policy/steering-render.js";
 
 export type SkillScopeGuardId =
   "skill_package_scope" | "skill_artifact_scope" | "skill_deliverable_scope";

@@ -4,7 +4,7 @@
  * guard failure.
  */
 
-import { parseToolDiagnosticEnvelope } from "../../tool-diagnostic-envelope.js";
+import { parseToolDiagnosticEnvelope } from "../../../tools/tool-result/tool-diagnostic-envelope.js";
 import { isMatchingRecoveryPath, normalizeRecoveryPath } from "../anchor-recovery-policy.js";
 import {
   buildMatchMissStreakRecoveryMode,

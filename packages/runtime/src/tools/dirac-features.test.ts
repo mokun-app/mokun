@@ -5,7 +5,7 @@ import { applyAnchoredEditsToFile } from "./anchored-edit.js";
 import { hashLinesStateful } from "./anchor-state-manager.js";
 import { extractFileSkeleton } from "./file-skeleton.js";
 import { extractRelevantFilePaths, commitCompactionRehydration } from "./compaction-rehydration.js";
-import { prepareControlInjection } from "../agent/orchestrator/control-injection.js";
+import { prepareControlInjection } from "../agent/provenance/control-injection.js";
 import {
   createToolRequestSnapshot,
   isToolInSnapshot

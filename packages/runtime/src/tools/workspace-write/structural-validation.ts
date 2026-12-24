@@ -3,7 +3,7 @@ import { JSON_RE, TS_JS_RE, OFFICE_CONTAINER_RE } from "./structure-file-kinds.j
 import { findAppendStructureErrors, findPlacementErrors } from "./structure-prologue.js";
 import { syntaxDiagnostics } from "./structure-syntax.js";
 import { assessToWarning, type WriteStructureAssessment } from "./write-structure.js";
-import { isOffered, type OfferedTools } from "../../agent/tool-diagnostic-envelope.js";
+import { isOffered, type OfferedTools } from "../tool-result/tool-diagnostic-envelope.js";
 import { classifyJson } from "../json-repair.js";
 
 type WriteTransitionOperation = "write" | "create" | "replace";

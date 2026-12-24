@@ -45,7 +45,7 @@ import {
   buildEgressRefusal,
   FILE_EGRESS_REFUSAL
 } from "../provenance/egress-destination-policy.js";
-import { renderBlockedRefusal, type PolicyRefusal } from "../steering-render.js";
+import { renderBlockedRefusal, type PolicyRefusal } from "../policy/steering-render.js";
 import { extractToolFieldSinkWrites } from "../provenance/persistent-instruction-sinks.js";
 import { provenanceEmbeddingProvider } from "../provenance/provenance-embedding-provider.js";
 import type { EmbeddingProvider } from "../../embeddings/embedding-provider.js";

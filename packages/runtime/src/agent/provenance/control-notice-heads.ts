@@ -1,5 +1,5 @@
 import { escapeRegExp } from "../../utils/literal-string.js";
-import type { ControlSignalKind } from "./control-arbitration.js";
+import type { ControlSignalKind } from "../orchestrator/control-arbitration.js";
 
 /**
  * The bracketed heads harness notices open with (`[AUTO VERIFY]`,

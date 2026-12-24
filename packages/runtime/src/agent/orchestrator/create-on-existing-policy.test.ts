@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderBlockedRefusal } from "../steering-render.js";
+import { renderBlockedRefusal } from "../policy/steering-render.js";
 import {
   buildCreateTargetExistsRefusal,
   resolveCreateOnExistingDisposition

@@ -1,5 +1,5 @@
 import { type ModelRuntimeProfile } from "../../models/model-runtime-profile.js";
-import { targetedRepairHint } from "../edit-guidance.js";
+import { targetedRepairHint } from "../../tools/workspace-write/edit-guidance.js";
 
 export interface LedgerWrite {
   path: string;

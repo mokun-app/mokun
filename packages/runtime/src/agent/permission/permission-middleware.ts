@@ -56,7 +56,7 @@ import {
 } from "./permission-ask-policy.js";
 import type { UntrustedFlowCheck } from "../provenance/data-flow-ask.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
-import { renderBlockedRefusal } from "../steering-render.js";
+import { renderBlockedRefusal } from "../policy/steering-render.js";
 
 /**
  * Controller used by the middleware to resolve "ask" decisions with the user.

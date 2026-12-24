@@ -11,8 +11,8 @@ import {
 } from "./truncated-write-gate.js";
 import { buildCutToolCallRecovery } from "./cut-tool-call-recovery.js";
 import { buildCreateTargetExistsRefusal } from "./create-on-existing-policy.js";
-import { renderBlockedRefusal } from "../steering-render.js";
-import { renderRecoveryModeMessageWithEvidence } from "../steering-render.js";
+import { renderBlockedRefusal } from "../policy/steering-render.js";
+import { renderRecoveryModeMessageWithEvidence } from "../policy/steering-render.js";
 
 describe("resolveWriteCompletionStrategy", () => {
   it("prefers create/append for a missing path", () => {

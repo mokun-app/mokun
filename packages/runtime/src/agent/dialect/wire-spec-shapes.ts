@@ -1,4 +1,4 @@
-import { isRecord } from "../utils/unknown-record.js";
+import { isRecord } from "../../utils/unknown-record.js";
 
 /**
  * Spec shapes on the frozen wire — a renderer's deep spec as one shape line,

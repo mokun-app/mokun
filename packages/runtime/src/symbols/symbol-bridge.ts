@@ -1,6 +1,6 @@
 import path from "node:path";
 import type { Node, QueryMatch } from "web-tree-sitter";
-import { formatLineForModel } from "../tools/line-hashing.js";
+import { formatLineForModel } from "../utils/line-hashing.js";
 import { AnchorStateManager } from "../tools/anchor-state-manager.js";
 import { extractSymbolRange } from "../tools/file-skeleton.js";
 import { readDecodedText } from "../tools/workspace-write/text-file-codec.js";

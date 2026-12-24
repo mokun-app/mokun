@@ -1,4 +1,4 @@
-import { HARNESS_STOP_QA_GATE } from "./harness-stop.js";
+import { HARNESS_STOP_QA_GATE } from "./presentation/harness-stop.js";
 import type { EvidenceLedger } from "./evidence/evidence-ledger.js";
 import type { EvidenceRecord } from "./evidence/types.js";
 import { stripHarnessControlProse } from "./orchestrator/steering-echo-policy.js";

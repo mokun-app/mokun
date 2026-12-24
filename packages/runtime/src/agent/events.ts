@@ -11,7 +11,7 @@ import type { ToolOutcomePresentation } from "./airlock/types.js";
 import type { TurnPhase } from "./orchestrator/turn-state-machine.js";
 import type { TaskBudgetSnapshot } from "./orchestrator/task-budget.js";
 import type { DisplayPhrase } from "../contracts/presentation-types.js";
-import type { HarnessStopCode } from "./harness-stop.js";
+import type { HarnessStopCode } from "./presentation/harness-stop.js";
 import type { HarnessTextBlock, TransportRetryDiscard } from "./store/agent-store-types.js";
 import type {
   CompactionBridgeSource,

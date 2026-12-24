@@ -7,7 +7,7 @@
  */
 
 import type { SubmitBootstrapTelemetry } from "../bootstrap-timing.js";
-import { isEditTelemetryToolName } from "../edit-guidance.js";
+import { isEditTelemetryToolName } from "../../tools/workspace-write/edit-guidance.js";
 import type { ReplayTraceEventV1 } from "./types.js";
 
 export interface GuardFireCount {

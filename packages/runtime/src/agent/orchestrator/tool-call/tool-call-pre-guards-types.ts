@@ -9,7 +9,7 @@ import type { UntrustedContentLedger } from "../../provenance/untrusted-content-
 import type { EmbeddingProvider } from "../../../embeddings/embedding-provider.js";
 import type { ReplayTraceRecorder } from "../../trace/trace-recorder.js";
 import type { RecoveryEvent } from "../recovery/recovery-engine.js";
-import type { PolicyRefusal } from "../../steering-render.js";
+import type { PolicyRefusal } from "../../policy/steering-render.js";
 import {
   type GuardMeta,
   type GuardPolicyAction,

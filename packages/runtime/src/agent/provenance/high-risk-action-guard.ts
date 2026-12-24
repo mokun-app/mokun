@@ -39,7 +39,7 @@ import {
   SEMANTIC_PROVENANCE_NEAR_MISS_FLOOR,
   semanticOverlapForText
 } from "./semantic-provenance.js";
-import type { PolicyRefusal } from "../steering-render.js";
+import type { PolicyRefusal } from "../policy/steering-render.js";
 
 /**
  * Share of an action's 24-unit windows (`shingleOverlap`; a unit is a Latin

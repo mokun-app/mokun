@@ -4,7 +4,7 @@
  * `done-arbitration.ts`.
  */
 
-import { renderHarnessNote, renderHarnessStopLine } from "../../harness-stop.js";
+import { renderHarnessNote, renderHarnessStopLine } from "../harness-stop.js";
 import type { HarnessBlockCatalog } from "./harness-block-catalog-types.js";
 
 export const HARNESS_BLOCKS_EN: HarnessBlockCatalog = {

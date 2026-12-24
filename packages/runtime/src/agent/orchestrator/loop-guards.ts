@@ -8,7 +8,7 @@ import {
 } from "../../utils/text-segmentation.js";
 import { readIdentity } from "../../tools/tool-effects-read-only.js";
 import { truncate } from "../../utils/text-utils.js";
-import { stripIntentField } from "../intent-field.js";
+import { stripIntentField } from "../airlock/intent-field.js";
 import {
   parseNormalizedToolArguments,
   parseToolArgumentsStrict

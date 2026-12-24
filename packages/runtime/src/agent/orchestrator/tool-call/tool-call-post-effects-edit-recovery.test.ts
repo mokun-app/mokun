@@ -7,7 +7,7 @@ import {
 } from "./tool-call-post-effects-edit-recovery.js";
 import { collectRecoveryObligationBlockers } from "../phases/finalize-turn-recovery-obligations.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
-import { formatToolDiagnosticEnvelope } from "../../tool-diagnostic-envelope.js";
+import { formatToolDiagnosticEnvelope } from "../../../tools/tool-result/tool-diagnostic-envelope.js";
 import { armingStructuredControl } from "../run-control-test-support.js";
 
 function makeReadCall(id: string, path: string, extra: Record<string, unknown> = {}) {

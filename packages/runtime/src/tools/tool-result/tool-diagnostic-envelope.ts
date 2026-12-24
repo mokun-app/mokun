@@ -1,9 +1,9 @@
-import { pathKindHasSymbols } from "./edit-guidance.js";
-import { chromePhrase } from "./formatters/result-phrase.js";
-import { phrase } from "./presentation/display-catalog/render-phrase.js";
-import type { DisplayPhrase } from "../contracts/presentation-types.js";
-import type { ToolResultChromeKind } from "../tools/tool-result/tool-result-outcome.js";
-import { noteSuppressedError } from "../utils/unknown-error.js";
+import { pathKindHasSymbols } from "../workspace-write/edit-guidance.js";
+import { chromePhrase } from "../../agent/formatters/result-phrase.js";
+import { phrase } from "../../agent/presentation/display-catalog/render-phrase.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
+import type { ToolResultChromeKind } from "./tool-result-outcome.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 export type ToolDiagnosticClass =
   | "match_miss"

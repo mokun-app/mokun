@@ -25,7 +25,7 @@ import { countTokens, truncateToTokenLimit } from "../../utils/tokenizer.js";
 import { recordRecoveryWithCeiling } from "./recovery/recovery-facade.js";
 import type { GuardExecutionState } from "./tool-call/tool-call-pre-guards-types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import type { PolicyRefusal } from "../steering-render.js";
+import type { PolicyRefusal } from "../policy/steering-render.js";
 
 /**
  * Above this size a file is an analysis input without a full measurement:

@@ -9,7 +9,7 @@ import path from "node:path";
 
 import type { RecoveryModeState } from "./orchestrator/recovery/recovery-mode.js";
 import { RECOVERY_EVIDENCE_SCOPE } from "./orchestrator/recovery/recovery-evidence-scope.js";
-import { sniffBehavioralVerifyRecipe } from "./behavioral-verify-recipes.js";
+import { sniffBehavioralVerifyRecipe } from "../tools/browser-verify/behavioral-verify-recipes.js";
 import { extractMentionedPaths } from "./slice-orchestrator.js";
 import type { TaskHarnessContext } from "./task-harness/task-harness-types.js";
 import { isServedSource } from "../tools/workspace/workspace-static-serve.js";

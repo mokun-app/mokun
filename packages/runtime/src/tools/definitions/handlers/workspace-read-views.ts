@@ -5,7 +5,7 @@ import {
   getSymbolBlock
 } from "../../../symbols/index.js";
 import { hashLinesStateful } from "../../anchor-state-manager.js";
-import { ANCHOR_DELIMITER, withHashlineDisclosure } from "../../line-hashing.js";
+import { ANCHOR_DELIMITER, withHashlineDisclosure } from "../../../utils/line-hashing.js";
 import { validateSandbox } from "../../workspace-write/guards.js";
 
 import { readGuardedText } from "../../workspace-read/text-source.js";

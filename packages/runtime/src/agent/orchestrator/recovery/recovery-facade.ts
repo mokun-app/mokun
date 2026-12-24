@@ -12,7 +12,7 @@ import {
   resolveQaNudgeAllowance,
   type VerificationBlockerFingerprint
 } from "../../verification-enablement.js";
-import { recordIntervention } from "../../intervention-telemetry.js";
+import { recordIntervention } from "../../policy/intervention-telemetry.js";
 import type { RecoveryCeiling, RecoveryEvent, RecoveryScope } from "./recovery-engine.js";
 import type { OrchestratorHost } from "../phases/types.js";
 import type { RunHandleHost } from "../host-run-state.js";

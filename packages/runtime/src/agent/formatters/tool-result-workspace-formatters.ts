@@ -5,7 +5,7 @@ import { phrase, textPhrase } from "../presentation/display-catalog/render-phras
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { extractActualReadLineRange } from "../presentation/read-line-range.js";
 import { countSearchMatchLines } from "../presentation/result-evidence.js";
-import { stripHashesFromNumberedRead } from "../../tools/line-hashing.js";
+import { stripHashesFromNumberedRead } from "../../utils/line-hashing.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { asRecordOrEmpty, asScalarString } from "../../utils/unknown-record.js";
 import { chromePhrase, failurePhrase, joinPhrases, linesOf } from "./result-phrase.js";

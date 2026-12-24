@@ -1,4 +1,4 @@
-import type { ToolDiagnosticEnvelope } from "../tool-diagnostic-envelope.js";
+import type { ToolDiagnosticEnvelope } from "../../tools/tool-result/tool-diagnostic-envelope.js";
 
 /**
  * Sub-agent outcomes ride on the spawn tool result as structured diagnostic

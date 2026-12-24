@@ -7,7 +7,7 @@ import {
   renderHarnessStopLine,
   type HarnessStopArgs,
   type HarnessStopCode
-} from "../../harness-stop.js";
+} from "../harness-stop.js";
 import { BASE_DISPLAY_LOCALE, DISPLAY_LOCALES } from "../../../utils/display-locale.js";
 import { localizeHarnessBlocksMessage, renderHarnessBlock } from "./harness-blocks.js";
 

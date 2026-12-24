@@ -30,7 +30,7 @@ import type { GuardExecutionState } from "./tool-call-pre-guards-types.js";
 import { readTargetPaths } from "./tool-call-parsing.js";
 import type { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import type { RunControlOptions } from "../run-controls.js";
-import type { PolicyRefusal } from "../../steering-render.js";
+import type { PolicyRefusal } from "../../policy/steering-render.js";
 import {
   buildTabularReadRefusal,
   looksLikeTabularDataFile,

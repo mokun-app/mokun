@@ -23,7 +23,7 @@ import {
   type HarnessStop,
   type HarnessStopCode
 } from "./harness-stop.js";
-import { formatOpenWorkAcceptedNote } from "./done-arbitration.js";
+import { formatOpenWorkAcceptedNote } from "../done-arbitration.js";
 
 /** Every stop builder's output must be recognised by the matcher. */
 const ALL_HARNESS_STOP_SAMPLES: readonly string[] = [

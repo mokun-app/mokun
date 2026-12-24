@@ -6,7 +6,7 @@
  * as recovery only — custom schemas tax local models hard.
  */
 
-import type { ModelRuntimeProfile } from "../models/model-runtime-profile.js";
+import type { ModelRuntimeProfile } from "../../models/model-runtime-profile.js";
 
 export type PreferredEditFormat = ModelRuntimeProfile["preferredEditFormat"];
 

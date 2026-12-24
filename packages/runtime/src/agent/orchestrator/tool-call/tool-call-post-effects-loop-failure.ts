@@ -22,7 +22,10 @@ import {
   type PostToolTurnAction
 } from "./tool-call-post-effects-context.js";
 import { resolveHarnessBudgetLimit } from "../../harness-strictness.js";
-import { HARNESS_STOP_GUARD_REJECTIONS, HARNESS_STOP_TOOL_FAILURES } from "../../harness-stop.js";
+import {
+  HARNESS_STOP_GUARD_REJECTIONS,
+  HARNESS_STOP_TOOL_FAILURES
+} from "../../presentation/harness-stop.js";
 import { truncate } from "../../../utils/text-utils.js";
 import type { AdvisoryRunControl } from "../phases/types.js";
 

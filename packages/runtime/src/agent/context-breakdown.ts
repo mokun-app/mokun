@@ -23,7 +23,7 @@ import {
   splitContentForEstimation
 } from "./orchestrator/provider-payload-policy.js";
 import { CONTEXT_BRIDGE_HEADER } from "./orchestrator/history/history-manager-types.js";
-import { isControlInjectionWrapped } from "./orchestrator/control-injection.js";
+import { isControlInjectionWrapped } from "./provenance/control-injection.js";
 
 /** Where a harness notice in history came from, when its writer said so. */
 export type HistoryNoticeOrigin = "memory" | "session_context";

@@ -4,7 +4,7 @@ import { StreamAccumulator } from "../../stream-accumulator.js";
 import { RecoveryEngine } from "../recovery/recovery-engine.js";
 import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { resolveTurnEnding } from "../turn-ending.js";
-import { renderHarnessNote } from "../../harness-stop.js";
+import { renderHarnessNote } from "../../presentation/harness-stop.js";
 import { retryCause } from "./complete-turn.js";
 import {
   MAX_CUT_ANSWER_CONTINUATIONS,
