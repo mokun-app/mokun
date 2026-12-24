@@ -1,0 +1,77 @@
+{
+  "description": "Whether an edited MCP server points somewhere else than the stored one, in which case its stored env variables and headers are dropped. Decided by `McpServerManager.updateServer` (packages/cli); the Tauri edit sheet announces it with `editPointsElsewhere`.",
+  "cases": [
+    {
+      "name": "the same address",
+      "stored": {
+        "transport": "streamable-http",
+        "url": "https://example.com/mcp"
+      },
+      "edited": {
+        "transport": "streamable-http",
+        "url": "https://example.com/mcp"
+      },
+      "elsewhere": false
+    },
+    {
+      "name": "another address",
+      "stored": {
+        "transport": "streamable-http",
+        "url": "https://example.com/mcp"
+      },
+      "edited": {
+        "transport": "streamable-http",
+        "url": "https://example.org/mcp"
+      },
+      "elsewhere": true
+    },
+    {
+      "name": "http spelled short",
+      "stored": {
+        "transport": "streamable-http",
+        "url": "https://example.com/mcp"
+      },
+      "edited": {
+        "type": "http",
+        "url": "https://example.com/mcp"
+      },
+      "elsewhere": false
+    },
+    {
+      "name": "the same program with other arguments",
+      "stored": {
+        "transport": "stdio",
+        "command": "orchard-server"
+      },
+      "edited": {
+        "transport": "stdio",
+        "command": "orchard-server",
+        "args": ["--quiet"]
+      },
+      "elsewhere": false
+    },
+    {
+      "name": "another program",
+      "stored": {
+        "transport": "stdio",
+        "command": "orchard-server"
+      },
+      "edited": {
+        "transport": "stdio",
+        "command": "ledger-server"
+      },
+      "elsewhere": true
+    },
+    {
+      "name": "an address instead of a program",
+      "stored": {
+        "transport": "stdio",
+        "command": "orchard-server"
+      },
+      "edited": {
+        "url": "https://example.com/mcp"
+      },
+      "elsewhere": true
+    }
+  ]
+}
