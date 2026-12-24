@@ -6,7 +6,8 @@
 
 import type { JSX } from "react";
 import { useCallback, useEffect, useState } from "react";
-import type { ImportBatch, ImportStatus } from "../../domain/import-preview.js";
+import type { ImportBatch, ImportStatus, ImportUndoKept } from "../../domain/import-preview.js";
+import { formatLocale } from "../../domain/ui-locale.js";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { useConfirmAlert } from "../../ui/primitives/AlertDialog.js";
@@ -31,6 +32,25 @@ function batchTitle(batch: ImportBatch): string {
     ? ""
     : new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(time);
   return uiText("importAssistants.settings.batch", { app: importAppName(batch.app), date });
+}
+
+/** One line for the chats that stayed and one for the projects; a kind without any has no line. */
+export function keptLines(kept: ImportUndoKept): string[] {
+  const list = new Intl.ListFormat(formatLocale, { type: "conjunction", style: "narrow" });
+  const lines: string[] = [];
+  if (kept.chats.length > 0) {
+    const names = kept.chats.map(
+      (chat) => chat.title ?? uiText("importAssistants.settings.untitledChat")
+    );
+    lines.push(uiText("importAssistants.settings.keptChats", { names: list.format(names) }));
+  }
+  if (kept.projects.length > 0) {
+    const names = kept.projects.map(
+      (project) => project.name ?? uiText("importAssistants.settings.unnamedProject")
+    );
+    lines.push(uiText("importAssistants.settings.keptProjects", { names: list.format(names) }));
+  }
+  return lines;
 }
 
 function useImportStatus(manage: ImportManageDeps): {
@@ -80,17 +100,21 @@ export function ImportedAssistantsSettings({
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  // The batch leaves the list, so this is the only place that names what stayed.
+  const [kept, setKept] = useState<ImportUndoKept | null>(null);
   const confirm = useConfirmAlert(mode);
   const batches = status?.batches ?? [];
 
   const undo = (batch: ImportBatch): void => {
     setMessage(null);
     setFailure(null);
+    setKept(null);
     void manage
       .undo(batch.batchId)
       .then((outcome) => {
         if (outcome.success) setMessage(uiText("importAssistants.settings.undone"));
         else setFailure(outcome.error ?? uiText("importAssistants.settings.undoFailed"));
+        setKept(outcome.kept ?? null);
         reload();
       })
       .catch((cause: unknown) =>
@@ -123,6 +147,13 @@ export function ImportedAssistantsSettings({
         </SettingsRow>
         {message ? <SettingsNote mode={mode}>{message}</SettingsNote> : null}
         {error || failure ? <InlineError mode={mode}>{error ?? failure}</InlineError> : null}
+        {kept
+          ? keptLines(kept).map((line) => (
+              <SettingsNote key={line} mode={mode}>
+                {line}
+              </SettingsNote>
+            ))
+          : null}
       </SettingsPaneCard>
       {batches.length > 0 ? (
         <SettingsPaneCard mode={mode} title={uiText("importAssistants.settings.title")}>

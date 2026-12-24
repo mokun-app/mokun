@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ImportDeps, ImportManageDeps } from "./import-deps.js";
 import { ImportedAssistantsSettings } from "./ImportedAssistantsSettings.js";
+import { readUndoOutcome } from "../../domain/import-preview.js";
 
 afterEach(cleanup);
 
@@ -35,7 +36,7 @@ describe("ImportedAssistantsSettings", () => {
     expect(screen.getByText("Undo this import?")).toBeTruthy();
     expect(
       screen.getByText(
-        "Mokun removes the 3 memories, 2 projects and 9 chats it brought in. Your own chats stay."
+        "Mokun removes 3 memories, 2 projects and 9 chats it brought in. Your own chats and imported chats you have continued stay."
       )
     ).toBeTruthy();
     expect(manage.undo).not.toHaveBeenCalled();
@@ -44,6 +45,32 @@ describe("ImportedAssistantsSettings", () => {
     fireEvent.click(buttons[buttons.length - 1]!);
     await waitFor(() => expect(manage.undo).toHaveBeenCalledWith("b1"));
     await screen.findByText("Import undone.");
+  });
+
+  it.each([
+    ["succeeded", true],
+    ["failed", false]
+  ])("names what stayed after an undo that %s", async (_label, success) => {
+    const manage = manageDeps({
+      undo: vi.fn(async () =>
+        readUndoOutcome({
+          success,
+          removed: { memories: 3, chats: 7, projects: 1 },
+          kept: {
+            chats: [{ id: "c1", title: "Seed list" }, { id: "c2" }],
+            projects: [{ id: "p1", name: "Garden plan" }]
+          },
+          ...(success ? {} : { error: "One chat is in use." })
+        })
+      )
+    });
+    render(<ImportedAssistantsSettings mode="light" deps={null} manage={manage} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Undo import" }));
+    const buttons = screen.getAllByRole("button", { name: "Undo import" });
+    fireEvent.click(buttons[buttons.length - 1]!);
+    await screen.findByText("Kept because you continued them: Seed list, Untitled chat");
+    expect(screen.getByText("These projects stay: Garden plan")).toBeTruthy();
+    expect(screen.getByText(success ? "Import undone." : "One chat is in use.")).toBeTruthy();
   });
 
   it("shows no list when nothing was imported yet and opens the flow in a dialog", async () => {

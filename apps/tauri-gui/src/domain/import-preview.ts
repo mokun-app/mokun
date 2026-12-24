@@ -118,9 +118,16 @@ export interface ImportStatus {
   learning?: { batchId: string; done: number; total: number };
 }
 
+/** What an undo left in place: imported chats written on since, and their projects. */
+export interface ImportUndoKept {
+  chats: Array<{ id: string; title?: string }>;
+  projects: Array<{ id: string; name?: string }>;
+}
+
 export interface ImportUndoOutcome {
   success: boolean;
   removed: { memories: number; chats: number; projects: number };
+  kept?: ImportUndoKept;
   error?: string;
 }
 
@@ -297,10 +304,28 @@ export function readImportStatus(result: unknown): ImportStatus {
   };
 }
 
+function readKept(value: unknown): ImportUndoKept | undefined {
+  if (!isRecord(value)) return undefined;
+  const rows = (raw: unknown): Array<Record<string, unknown> & { id: string }> =>
+    (Array.isArray(raw) ? raw : [])
+      .filter(isRecord)
+      .filter((row): row is Record<string, unknown> & { id: string } => Boolean(text(row.id)));
+  const chats = rows(value.chats).map((row) => {
+    const title = text(row.title);
+    return { id: row.id, ...(title ? { title } : {}) };
+  });
+  const projects = rows(value.projects).map((row) => {
+    const name = text(row.name);
+    return { id: row.id, ...(name ? { name } : {}) };
+  });
+  return chats.length > 0 || projects.length > 0 ? { chats, projects } : undefined;
+}
+
 export function readUndoOutcome(result: unknown): ImportUndoOutcome {
   const record = isRecord(result) ? result : {};
   const removed = isRecord(record.removed) ? record.removed : {};
   const error = text(record.error);
+  const kept = readKept(record.kept);
   return {
     success: record.success === true,
     removed: {
@@ -308,6 +333,7 @@ export function readUndoOutcome(result: unknown): ImportUndoOutcome {
       chats: count(removed.chats),
       projects: count(removed.projects)
     },
+    ...(kept ? { kept } : {}),
     ...(error ? { error } : {})
   };
 }
