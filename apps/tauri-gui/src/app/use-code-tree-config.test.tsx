@@ -40,6 +40,7 @@ function setup() {
     },
     workspaceRoot: "/work/alpha",
     workspaceName: "alpha",
+    inspectorCommands: {},
     recentSpaces: spaces,
     chatDestination,
     onDismissModal: vi.fn(),

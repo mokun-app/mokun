@@ -1,69 +1,48 @@
 /**
- * Bottom terminal drawer body — Swift `BottomTerminalPanel` + `TerminalTabStore`:
- * a 36 pt tab strip ("shell N" pills with close ×, "+" for a new tab,
- * close-drawer button) over one `TerminalSession` (xterm.js on the user's
- * login shell) per tab. Hidden tabs stay mounted so their shells keep
- * streaming, and closing a tab kills its shell. Tab numbering and activation
- * live in `terminal-tabs.ts`.
+ * Bottom terminal drawer body — Swift `BottomTerminalPanel`: a 36 pt tab strip
+ * (folder-named pills with close ×, "+" for a new tab, close-drawer button) over
+ * the tabs' screens. The tabs and their shells live in the app's
+ * `TerminalTabStore`, so this view going away ends nothing; the close × does.
  */
 
 import type { JSX } from "react";
-import { useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { uiText } from "../../i18n/ui-text.js";
 import { paletteFor, type ThemeMode, iconSizes } from "../../ui/theme/tokens.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { PaneHeader } from "../../ui/primitives/PaneHeader.js";
+import { Spinner } from "../../ui/primitives/Spinner.js";
 import { TabPill } from "../../ui/primitives/TabPill.js";
 import { ToolbarButton, ToolbarSeparator } from "../../ui/primitives/ToolbarButton.js";
 import { TerminalSession } from "./TerminalSession.js";
-import {
-  addTerminalTab,
-  closeTerminalTab,
-  initialTerminalTabs,
-  selectTerminalTab,
-  terminalTabLabel
-} from "./terminal-tabs.js";
+import type { TerminalTabStore } from "./terminal-store.js";
+import { terminalTabLabel } from "./terminal-tabs.js";
 import { HorizontalStrip } from "../../ui/primitives/HorizontalStrip.js";
-
-/** The runtime's terminal lane: one interactive login shell per tab. */
-export interface TerminalTaskApi {
-  start(size: { cols: number; rows: number }): Promise<{ taskId: string }>;
-  /** Holds up to `waitMs` for output past `offset`, or for the shell to exit. */
-  read(
-    taskId: string,
-    offset: number,
-    waitMs: number
-  ): Promise<{
-    status: string;
-    /** Raw terminal bytes, escape sequences intact. */
-    output: string;
-    exitCode: number | null;
-    /** Absolute offset for the next read; absent on an older runtime. */
-    nextOffset?: number;
-  }>;
-  kill(taskId: string): Promise<void>;
-  resize(taskId: string, cols: number, rows: number): Promise<void>;
-  /** Raw key input, no newline added; false when the shell no longer reads. */
-  write(taskId: string, input: string): Promise<boolean>;
-}
 
 export interface TerminalPanelProps {
   mode: ThemeMode;
   /** Hides the drawer (Swift header close button). */
   onClose?: () => void;
-  taskApi: TerminalTaskApi;
-  /** Identity of the ready runtime connection; null until one is ready (shells wait for it). */
-  connectionKey: string | null;
+  store: TerminalTabStore;
+  /** The code project whose runtime is ready in the window; null otherwise. */
+  project: string | null;
+  /** The drawer is open; a closed one opens no tab. */
+  visible: boolean;
 }
 
 export function TerminalPanel({
   mode,
   onClose,
-  taskApi,
-  connectionKey
+  store,
+  project,
+  visible
 }: TerminalPanelProps): JSX.Element {
   const palette = paletteFor(mode);
-  const [state, setState] = useState(initialTerminalTabs);
+  const state = useSyncExternalStore(store.subscribe, store.getSnapshot);
+
+  useEffect(() => {
+    if (visible && project) store.show(project);
+  }, [store, visible, project]);
 
   return (
     <div
@@ -85,7 +64,10 @@ export function TerminalPanel({
               mode={mode}
               label={uiText("inspector.terminal.newTab")}
               glyph="plus"
-              onClick={() => setState(addTerminalTab)}
+              disabled={project === null}
+              onClick={() => {
+                if (project) store.add(project);
+              }}
             />
             {onClose ? (
               <>
@@ -111,24 +93,34 @@ export function TerminalPanel({
             <TabPill
               key={tab.id}
               mode={mode}
-              label={terminalTabLabel(tab.index)}
+              label={terminalTabLabel(tab)}
+              title={tab.root}
               active={tab.id === state.activeId}
-              onSelect={() => setState((prev) => selectTerminalTab(prev, tab.id))}
-              onClose={() => setState((prev) => closeTerminalTab(prev, tab.id))}
-              leading={<PhosphorGlyph id="terminal" size={iconSizes.tiny} />}
+              onSelect={() => store.select(tab.id)}
+              onClose={() => store.close(tab.id)}
+              leading={
+                store.shell(tab.id)?.phase === "starting" ? (
+                  <Spinner />
+                ) : (
+                  <PhosphorGlyph id="terminal" size={iconSizes.tiny} />
+                )
+              }
             />
           ))}
         </HorizontalStrip>
       </PaneHeader>
-      {state.tabs.map((tab) => (
-        <TerminalSession
-          key={tab.id}
-          mode={mode}
-          visible={tab.id === state.activeId}
-          taskApi={taskApi}
-          connectionKey={connectionKey}
-        />
-      ))}
+      {state.tabs.map((tab) => {
+        const shell = store.shell(tab.id);
+        return shell ? (
+          <TerminalSession
+            key={tab.id}
+            mode={mode}
+            visible={tab.id === state.activeId}
+            shell={shell}
+            project={project}
+          />
+        ) : null;
+      })}
     </div>
   );
 }

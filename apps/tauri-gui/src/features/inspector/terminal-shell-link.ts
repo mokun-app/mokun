@@ -8,7 +8,7 @@ import type { FitAddon } from "@xterm/addon-fit";
 import type { Terminal } from "@xterm/xterm";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
 import { uiText } from "../../i18n/ui-text.js";
-import type { TerminalTaskApi } from "./TerminalPanel.js";
+import type { TerminalTaskApi } from "./terminal-shell.js";
 
 /**
  * One read's wait for output; below the runtime's own cap on it.

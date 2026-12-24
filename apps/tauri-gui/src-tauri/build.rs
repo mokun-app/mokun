@@ -74,6 +74,7 @@ fn main() {
             "set_keep_alive_workspaces",
             "probe_workspace_runtimes",
             "sleep_workspace_runtime",
+            "terminal_action",
             "background_chat_status",
             "background_chat_action",
             "list_chat_project_recents",

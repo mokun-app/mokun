@@ -4,32 +4,45 @@ import {
   closeTerminalTab,
   initialTerminalTabs,
   selectTerminalTab,
+  showTerminalProject,
   terminalTabLabel
 } from "./terminal-tabs.js";
 
+const ORCHARD = "/work/orchard";
+const LEDGER = "/work/ledger";
+
+const three = () =>
+  addTerminalTab(addTerminalTab(addTerminalTab(initialTerminalTabs(), ORCHARD), ORCHARD), ORCHARD);
+
 describe("terminal tabs", () => {
-  it("starts with one active tab and activates new tabs", () => {
-    const first = initialTerminalTabs();
-    expect(first.tabs.map((tab) => tab.index)).toEqual([1]);
-    const second = addTerminalTab(first);
+  it("starts empty and activates new tabs", () => {
+    expect(initialTerminalTabs().tabs).toEqual([]);
+    const second = addTerminalTab(addTerminalTab(initialTerminalTabs(), ORCHARD), ORCHARD);
     expect(second.activeId).toBe("terminal-2");
     expect(selectTerminalTab(second, "terminal-1").activeId).toBe("terminal-1");
     expect(selectTerminalTab(second, "missing")).toBe(second);
   });
 
   it("closes the active tab onto the last remaining tab and never reuses numbers", () => {
-    const three = addTerminalTab(addTerminalTab(initialTerminalTabs()));
-    const selected = selectTerminalTab(three, "terminal-2");
-    const closed = closeTerminalTab(selected, "terminal-2");
+    const closed = closeTerminalTab(selectTerminalTab(three(), "terminal-2"), "terminal-2");
     expect(closed.tabs.map((tab) => tab.index)).toEqual([1, 3]);
     expect(closed.activeId).toBe("terminal-3");
     expect(closeTerminalTab(closed, "terminal-1").activeId).toBe("terminal-3");
-    expect(addTerminalTab(closed).tabs.at(-1)?.index).toBe(4);
-    const empty = closeTerminalTab(closeTerminalTab(closed, "terminal-1"), "terminal-3");
-    expect(empty).toMatchObject({ tabs: [], activeId: null });
+    expect(addTerminalTab(closed, ORCHARD).tabs.at(-1)?.index).toBe(4);
   });
 
-  it("numbers tabs like the Mac client", () => {
-    expect(terminalTabLabel(2)).toBe("shell 2");
+  it("brings the served project's tab to the front and keeps the others", () => {
+    const first = showTerminalProject(initialTerminalTabs(), ORCHARD);
+    const both = showTerminalProject(first, LEDGER);
+    expect(both.tabs.map((tab) => tab.root)).toEqual([ORCHARD, LEDGER]);
+    const back = showTerminalProject(both, `${ORCHARD}/`);
+    expect(back.tabs).toHaveLength(2);
+    expect(back.activeId).toBe("terminal-1");
+    expect(showTerminalProject(back, ORCHARD)).toBe(back);
+  });
+
+  it("names a tab after its folder, with the number", () => {
+    expect(terminalTabLabel({ index: 2, root: "/work/orchard" })).toBe("orchard 2");
+    expect(terminalTabLabel({ index: 1, root: "C:\\work\\ledger" })).toBe("ledger 1");
   });
 });

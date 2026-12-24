@@ -48,9 +48,9 @@ pub mod key_seed;
 mod launch_flags;
 pub mod mcp_app_view;
 mod mcp_bundle;
-mod model_folders;
 pub mod media_permission;
 pub mod media_stream;
+mod model_folders;
 mod open_source_licenses;
 pub mod pdf_export;
 mod phone_keep;
@@ -72,6 +72,7 @@ mod setup_share;
 pub mod sidecar;
 pub mod speech_bridge;
 pub mod startup_warm;
+pub mod terminal_runtimes;
 pub mod tray;
 pub mod window_menu;
 
@@ -165,6 +166,8 @@ mod sidecar_test;
 mod speech_bridge_test;
 #[cfg(test)]
 mod startup_warm_test;
+#[cfg(test)]
+mod terminal_runtimes_test;
 #[cfg(test)]
 mod window_menu_test;
 
@@ -1322,9 +1325,7 @@ async fn show_file_picker(
             // immediately and so a grant-consume failure can fall back to IPC.
             if matches!(
                 purpose,
-                GrantPurpose::WorkingFolder
-                    | GrantPurpose::ChatFolder
-                    | GrantPurpose::EngineFile
+                GrantPurpose::WorkingFolder | GrantPurpose::ChatFolder | GrantPurpose::EngineFile
             ) {
                 Some(path.to_string_lossy().into_owned())
             } else {
@@ -1455,11 +1456,19 @@ async fn open_managed_path(
     path: String,
     reveal: Option<bool>,
 ) -> Result<(), String> {
-    let resolved = ensure_managed_path(&state, &path).await?;
+    let reveal = reveal.unwrap_or(false);
+    let resolved = match ensure_managed_path(&state, &path).await {
+        Ok(resolved) => resolved,
+        Err(refused) if reveal => {
+            let kept = indexed_roots::fetch_kept_copies(&state.connections).await;
+            recent_workspaces::resolve_managed_path(Path::new(&path), &kept).ok_or(refused)?
+        }
+        Err(refused) => return Err(refused),
+    };
     // The checked canonical path goes to the opener, minus the Windows
     // `\\?\` verbatim prefix that Explorer's `/select` mishandles.
     let target = recent_workspaces::opener_path(&resolved);
-    if reveal.unwrap_or(false) {
+    if reveal {
         file_open::show_in_folder(&app, &target)
     } else {
         file_open::open(&app, &target)
@@ -2099,6 +2108,7 @@ pub fn run() {
         .manage(deep_link::DeepLinkState::default())
         .manage(app_update::AppUpdater::default())
         .manage(AppState::default())
+        .manage(terminal_runtimes::TerminalRuntimes::default())
         .manage(companion::CompanionManager::default())
         .manage(keep_alive::KeepAliveRuntimes::default())
         .manage(mcp_app_view::McpAppViews::default())
@@ -2143,6 +2153,9 @@ pub fn run() {
             companion::restore_on_launch(app.handle());
             tray::init(app.handle());
             deep_link::init(app.handle());
+            if let Ok(cache) = app.path().app_cache_dir() {
+                file_open::sweep_page_copies(&cache);
+            }
             app_update::start(app.handle());
             #[cfg(not(target_os = "macos"))]
             desktop::fit_main_window_to_screen(app.handle());
@@ -2235,6 +2248,7 @@ pub fn run() {
             keep_alive::set_keep_alive_workspaces,
             runtime_pool::probe_workspace_runtimes,
             runtime_pool::sleep_workspace_runtime,
+            terminal_runtimes::terminal_action,
             keep_alive::background_chat_status,
             keep_alive::background_chat_action,
             list_chat_project_recents,

@@ -174,6 +174,8 @@ export interface CodeHomeSupport {
   activity: ReturnType<typeof codeChatActivity>;
   /** The folder the tree lists for `root`, if it does. */
   folderOf: (root: string) => CodeFolder | undefined;
+  /** The roots of every folder the tree lists. */
+  folderRoots: () => string[];
   /** The instruction file the recents found in the folder (AGENTS.md, …). */
   instructionFile: (root: string) => string | undefined;
   /** Routes a chat of another folder; false leaves the selection to the caller. */
@@ -182,6 +184,8 @@ export interface CodeHomeSupport {
   onReveal: (folder: CodeFolder) => void;
   onCopyPath: (folder: CodeFolder) => void;
   onSleep: (folder: CodeFolder) => void;
+  /** Folders of the terminal tabs whose shell has not ended. */
+  terminalRoots: () => string[];
   onRemove: (folder: CodeFolder) => void;
   /** A new chat in the folder: its runtime attached or started first. */
   onNewChatIn: (folder: CodeFolder) => void;
@@ -318,6 +322,8 @@ export function useCodeTreeConfig(
     () => withUnseenCompletions(view.sessionActivity, unseen),
     [view.sessionActivity, unseen]
   );
+  const terminalTabs = input.inspectorCommands.terminalTabs;
+  const terminalRoots = useCallback(() => terminalTabs?.liveRoots() ?? [], [terminalTabs]);
   const rowActivity = useMemo(
     () => (enabled ? codeChatActivity(liveActivity, runtimes) : liveActivity),
     [enabled, liveActivity, runtimes]
@@ -367,6 +373,7 @@ export function useCodeTreeConfig(
             runtimes,
             liveActivity,
             platform: input.platform ?? "linux",
+            terminalRoots,
             onOpenFolder: input.onOpenFolder,
             onOpenSettings: onOpenFolderSettings,
             openRoot,
@@ -399,6 +406,7 @@ export function useCodeTreeConfig(
       runtimes,
       activity: rowActivity,
       folderOf: (root) => folders.find((folder) => isSamePath(folder.root, root)),
+      folderRoots: () => folders.map((folder) => folder.root),
       instructionFile: (root) =>
         spaces.find((space) => space.kind === undefined && isSamePath(space.path, root))
           ?.instructionFile,
@@ -406,6 +414,7 @@ export function useCodeTreeConfig(
       onReveal: rowActions.onReveal,
       onCopyPath: rowActions.onCopyPath,
       onSleep: rowActions.onSleep,
+      terminalRoots,
       onRemove: rowActions.onRemove,
       onNewChatIn: rowActions.onNewChatIn,
       onStart: onStartHome,

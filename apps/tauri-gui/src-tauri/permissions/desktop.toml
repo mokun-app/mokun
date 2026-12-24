@@ -163,6 +163,7 @@ permissions = [
   "allow-set-keep-alive-workspaces",
   "allow-probe-workspace-runtimes",
   "allow-sleep-workspace-runtime",
+  "allow-terminal-action",
   "allow-background-chat-status",
   "allow-background-chat-action",
   "allow-list-chat-project-recents",

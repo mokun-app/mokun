@@ -54,3 +54,24 @@ fn a_listed_file_opens_itself_but_not_its_siblings() {
     assert!(resolve_managed_path(&sibling, &roots).is_none());
     std::fs::remove_dir_all(&dir).ok();
 }
+
+#[test]
+fn a_kept_copy_listing_names_only_absolute_folders() {
+    let listing = serde_json::json!({
+        "success": true,
+        "worktrees": [
+            { "id": "a", "path": "/work/orchard-fix/.mokun/worktrees/subagent-a" },
+            { "id": "b", "path": "relative/copy" },
+            { "id": "c" }
+        ]
+    });
+    let copies = crate::indexed_roots::kept_copies_from_listing(&listing);
+    if cfg!(unix) {
+        assert_eq!(
+            copies,
+            [std::path::PathBuf::from(
+                "/work/orchard-fix/.mokun/worktrees/subagent-a"
+            )]
+        );
+    }
+}

@@ -506,11 +506,15 @@ function renderChatView(input: ChatPaneInput): ReactNode {
       bottomTerminalOpen={input.bottomTerminalOpen && input.surface === "code"}
       bottomTerminal={
         <TerminalPanel
-          key={view.stream.workspaceRoot ?? ""}
           mode={theme}
           onClose={input.closeBottomTerminal}
-          taskApi={inspectorCommands.shellTaskApi}
-          connectionKey={view.connection === "ready" ? (view.stream.connectionId ?? "ready") : null}
+          store={inspectorCommands.terminalTabs}
+          project={
+            input.surface === "code" && view.connection === "ready"
+              ? view.stream.workspaceRoot || null
+              : null
+          }
+          visible={input.bottomTerminalOpen && input.surface === "code"}
         />
       }
       actions={{

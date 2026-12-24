@@ -588,6 +588,10 @@ describe("App", () => {
     const transport = fakeTransport();
     render(<AppRoot transport={transport} workspaceRoot="/tmp/mokun-ws" workspaceName="demo" />);
     await waitFor(() => expect(transport.methodsCalled("listSessions")).toHaveLength(1));
+    // A shell opens once the runtime has said which project it serves.
+    act(() =>
+      transport.emit("state", { ...emptySessionSnapshot("s1"), workspaceRoot: "/tmp/mokun-ws" })
+    );
     fireEvent.click(screen.getByRole("button", { name: "Show terminal" }));
     await waitFor(() => expect(transport.methodsCalled("startInspectorShellTask")).toHaveLength(1));
     expect(transport.methodsCalled("startInspectorShellTask")[0]?.params).toEqual({

@@ -47,6 +47,8 @@ import { archive } from "./sections/archive.js";
 import { canvasCompare } from "./sections/canvas-compare.js";
 import { talk } from "./sections/talk.js";
 import { speech } from "./sections/speech.js";
+import { restoredGrants } from "./sections/restored-grants.js";
+import { keptWorktrees } from "./sections/kept-worktrees.js";
 
 export type { UiCatalog } from "./section.js";
 
@@ -101,7 +103,9 @@ const SECTIONS = {
   archive,
   canvasCompare,
   talk,
-  speech
+  speech,
+  restoredGrants,
+  keptWorktrees
 } as const;
 
 type Sections = typeof SECTIONS;

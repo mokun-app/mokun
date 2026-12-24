@@ -9,6 +9,7 @@
 //! Everything else is shown in its folder.
 
 use std::fs;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
@@ -167,7 +168,10 @@ pub fn guarded_page(html: &[u8]) -> Option<Vec<u8>> {
     Some([&html[..at], meta.as_bytes(), &html[at..]].concat())
 }
 
-/// One folder per page path, so opening a page again overwrites its copy and the
+/// Where the browser copies live, under the app cache.
+const PAGE_COPIES: &str = "open-in-browser";
+
+/// One folder per page path, so opening a page again replaces its copy and the
 /// copies of two pages with one name never meet.
 pub fn page_copy_path(cache: &Path, page: &Path) -> PathBuf {
     let digest = Sha256::digest(page.to_string_lossy().as_bytes());
@@ -176,7 +180,7 @@ pub fn page_copy_path(cache: &Path, page: &Path) -> PathBuf {
         .file_stem()
         .map_or_else(|| "page".into(), |stem| stem.to_string_lossy());
     cache
-        .join("open-in-browser")
+        .join(PAGE_COPIES)
         .join(folder)
         .join(format!("{stem}.html"))
 }
@@ -189,9 +193,50 @@ pub fn write_page_copy(cache: &Path, page: &Path, html: &[u8]) -> Result<Option<
     };
     let copy = page_copy_path(cache, page);
     let folder = copy.parent().ok_or("no folder for the copy")?;
-    fs::create_dir_all(folder).map_err(|error| format!("could not copy the page: {error}"))?;
-    fs::write(&copy, guarded).map_err(|error| format!("could not copy the page: {error}"))?;
+    let failed = |error: std::io::Error| format!("could not copy the page: {error}");
+    remove_folder(folder).map_err(failed)?;
+    create_own_folder(folder).map_err(failed)?;
+    create_own_file(&copy, &guarded).map_err(failed)?;
     Ok(Some(copy))
+}
+
+/// Removes every page copy of earlier runs: an export of a chat page must not
+/// outlive the chat.
+pub fn sweep_page_copies(cache: &Path) {
+    if let Err(error) = remove_folder(&cache.join(PAGE_COPIES)) {
+        eprintln!("[open] page copies not removed: {error}");
+    }
+}
+
+fn remove_folder(folder: &Path) -> std::io::Result<()> {
+    match fs::remove_dir_all(folder) {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
+        _ => Ok(()),
+    }
+}
+
+/// `folder` and what is missing above it, readable by the owner only on Unix.
+fn create_own_folder(folder: &Path) -> std::io::Result<()> {
+    let mut builder = fs::DirBuilder::new();
+    builder.recursive(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        builder.mode(0o700);
+    }
+    builder.create(folder)
+}
+
+/// A new file, readable by the owner only on Unix.
+fn create_own_file(path: &Path, content: &[u8]) -> std::io::Result<()> {
+    let mut options = fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    options.open(path)?.write_all(content)
 }
 
 pub(crate) fn show_in_folder(app: &AppHandle, target: &Path) -> Result<(), String> {

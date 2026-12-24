@@ -8,6 +8,13 @@ import type { SessionSummary } from "../application/session-store.js";
 import { platformCopy, type DesktopPlatform } from "../domain/capabilities.js";
 import { workspacePathKey } from "../domain/workspace-path.js";
 import { uiText } from "../i18n/ui-text.js";
+import { showToast } from "../application/toast-store.js";
+import { unknownErrorMessage } from "../domain/unknown-error.js";
+import {
+  KeptWorktreesBlock,
+  type KeptWorktreesView
+} from "../features/project-home/KeptWorktrees.js";
+import { openManagedPath } from "../infrastructure/tauri/desktop-bridge.js";
 import { FilesPanel } from "../features/inspector/FilesPanel.js";
 import { HomeCard } from "../features/project-home/ProjectHomeParts.js";
 import { ProjectHomeChatsTab } from "../features/project-home/ProjectHomeChatsTab.js";
@@ -59,11 +66,17 @@ export function CodeChangesTab(props: {
   );
 }
 
+const SLEEP_HINTS = {
+  working: "chatTree.code.working",
+  terminalRunning: "chatTree.code.terminalRunning",
+  asleep: "chatTree.code.alreadyAsleep"
+} as const;
+
 export function menuEntries(input: {
   platform: DesktopPlatform;
   folder: CodeFolder;
   support: CodeHomeSupport;
-  verdict: "allowed" | "working" | "asleep";
+  verdict: "allowed" | "working" | "terminalRunning" | "asleep";
   pinned: boolean;
   onTogglePin: () => void;
   onOpenInDesign: (() => void) | undefined;
@@ -101,9 +114,7 @@ export function menuEntries(input: {
         ? {}
         : {
             disabled: true,
-            hint: uiText(
-              verdict === "working" ? "chatTree.code.working" : "chatTree.code.alreadyAsleep"
-            )
+            hint: uiText(SLEEP_HINTS[verdict])
           })
     }
   );
@@ -127,6 +138,7 @@ export function CodeChatsTab(props: {
   connected: boolean;
   /** The overview's Instructions card: opens the file, or adds one when there is none. */
   onEditInstructions: () => void;
+  keptCopies: KeptWorktreesView;
 }): JSX.Element {
   const { input, folder, rows } = props;
   const { support, destinations, commands } = input;
@@ -139,6 +151,23 @@ export function CodeChatsTab(props: {
       glance={props.glance}
       fileCounts={NO_FILE_COUNTS}
       renamingId={rows.renamingId}
+      aside={
+        <KeptWorktreesBlock
+          mode={input.theme}
+          model={props.keptCopies}
+          projectRoot={input.root}
+          revealLabel={input.revealLabel}
+          onReveal={(path) => {
+            void openManagedPath(path, true).catch((error: unknown) =>
+              showToast(unknownErrorMessage(error), { isError: true })
+            );
+          }}
+          chatTitle={(id) => {
+            const chat = props.chats.find((entry) => entry.id === id);
+            return chat ? chat.title || uiText("keptWorktrees.untitledChat") : null;
+          }}
+        />
+      }
       composer={input.startComposer}
       onStartChat={(request) => support.onStartChat(folder, request)}
       onOpenChat={(id) => {

@@ -4,8 +4,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::file_open::{
-    guarded_page, is_page, link_may_launch, project_may_launch, project_path, write_page_copy,
-    PAGE_COPY_POLICY,
+    guarded_page, is_page, link_may_launch, project_may_launch, project_path, sweep_page_copies,
+    write_page_copy, PAGE_COPY_POLICY,
 };
 
 fn temp_dir() -> PathBuf {
@@ -87,10 +87,17 @@ fn an_executable_bit_keeps_a_file_from_launching() {
         fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).expect("chmod");
         path
     };
-    let (script, notes) = (run("run.sh"), run("notes.txt"));
-    assert!(!project_may_launch(&script));
-    assert!(project_may_launch(&notes));
-    assert!(!link_may_launch(&notes));
+    // A project's own document opens from the explorer; a named path never launches with the bit.
+    for name in ["report.pdf", "brief.DOCX", "notes.txt"] {
+        let document = run(name);
+        assert!(project_may_launch(&document), "{name}");
+        assert!(!link_may_launch(&document), "{name}");
+    }
+    for name in ["run.sh", "Makefile", "data.bin", "setup.exe"] {
+        let other = run(name);
+        assert!(!project_may_launch(&other), "{name}");
+        assert!(!link_may_launch(&other), "{name}");
+    }
     fs::remove_dir_all(dir).ok();
 }
 
@@ -147,5 +154,42 @@ fn the_copy_lands_in_the_cache_under_its_own_folder() {
     assert!(fs::read_to_string(one)
         .expect("read")
         .contains("connect-src 'none'"));
+    fs::remove_dir_all(cache).ok();
+}
+
+#[test]
+fn a_page_opened_again_replaces_its_copy_and_a_sweep_removes_all() {
+    let cache = temp_dir();
+    let page = cache.join("site/report.html");
+    let first = write_page_copy(&cache, &page, b"<p>first</p>")
+        .expect("write")
+        .expect("copy");
+    let stray = first.with_file_name("older.html");
+    fs::write(&stray, b"older").expect("write");
+    let again = write_page_copy(&cache, &page, b"<p>second</p>")
+        .expect("write")
+        .expect("copy");
+    assert_eq!(first, again);
+    assert!(!stray.exists());
+    assert!(fs::read_to_string(&again).expect("read").contains("second"));
+    sweep_page_copies(&cache);
+    assert!(!cache.join("open-in-browser").exists());
+    // Nothing to sweep is not a failure.
+    sweep_page_copies(&cache);
+    fs::remove_dir_all(cache).ok();
+}
+
+#[cfg(unix)]
+#[test]
+fn a_page_copy_is_readable_by_its_owner_only() {
+    use std::os::unix::fs::PermissionsExt;
+    let cache = temp_dir();
+    let copy = write_page_copy(&cache, &cache.join("report.html"), b"<p>hi</p>")
+        .expect("write")
+        .expect("copy");
+    let mode = |path: &Path| fs::metadata(path).expect("stat").permissions().mode() & 0o777;
+    assert_eq!(mode(&copy), 0o600);
+    assert_eq!(mode(copy.parent().unwrap()), 0o700);
+    assert_eq!(mode(&cache.join("open-in-browser")), 0o700);
     fs::remove_dir_all(cache).ok();
 }

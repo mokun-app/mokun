@@ -233,6 +233,18 @@ shell feeds it through `shellLayoutInput` only; views read the resolved
   (serving class lives in provider settings, the terminal toggle in the
   titlebar).
 
+### Terminal tabs
+
+A tab belongs to one code project and its shell to that project's runtime, which
+is not necessarily the one the window is connected to. `TerminalTabStore` holds
+tabs and screens outside the views (project and mode switches keep them);
+closing a tab or quitting ends the shell. The five `*InspectorShellTask`
+methods of a tab go through the native `terminal_action` command
+(`terminal_runtimes.rs`), addressed by workspace for a new shell and by the
+answered runtime handle afterwards; it forwards no other method and hands out no
+port or token. The pool neither evicts nor sleeps a runtime with a shell that
+has not ended.
+
 ### Workspace files (explorer, editor, Quick Open)
 
 The inspector Files explorer is the single file tree; the editor (the

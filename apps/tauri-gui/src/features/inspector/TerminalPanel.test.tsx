@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { TerminalPanel, type TerminalTaskApi } from "./TerminalPanel.js";
+import { TerminalPanel } from "./TerminalPanel.js";
+import { TerminalTabStore } from "./terminal-store.js";
+import type { TerminalTaskApi } from "./terminal-shell.js";
 import { setUiPlatform } from "../../ui/ui-platform.js";
 
 interface FakeTerminal {
@@ -116,6 +118,45 @@ function shellApi() {
   return { api: api satisfies TerminalTaskApi, emit };
 }
 
+type ShellApi = ReturnType<typeof shellApi>["api"];
+
+/** Every folder's lane is the same fake runtime unless `lanes` names another. */
+function storeOver(api: ShellApi, lanes: Record<string, ShellApi> = {}): TerminalTabStore {
+  return new TerminalTabStore((root) => {
+    const own = lanes[root] ?? api;
+    let pinned = false;
+    return {
+      ...own,
+      start: async (size) => {
+        const started = await own.start(size);
+        pinned = true;
+        return started;
+      },
+      pinned: () => pinned
+    };
+  });
+}
+
+const ORCHARD = "/work/orchard";
+
+function Drawer(props: {
+  store: TerminalTabStore;
+  project?: string | null;
+  visible?: boolean;
+  mode?: "light" | "dark";
+  onClose?: () => void;
+}) {
+  return (
+    <TerminalPanel
+      mode={props.mode ?? "light"}
+      store={props.store}
+      project={props.project === undefined ? ORCHARD : props.project}
+      visible={props.visible ?? true}
+      {...(props.onClose ? { onClose: props.onClose } : {})}
+    />
+  );
+}
+
 describe("TerminalPanel", () => {
   beforeEach(() => {
     fake.terminals.length = 0;
@@ -123,9 +164,9 @@ describe("TerminalPanel", () => {
 
   it("opens one login shell with the terminal's size and renders its raw output", async () => {
     const { api, emit } = shellApi();
-    render(<TerminalPanel mode="light" connectionKey="c1" taskApi={api} />);
+    render(<Drawer store={storeOver(api)} />);
     await waitFor(() => expect(api.start).toHaveBeenCalledWith({ cols: 80, rows: 24 }));
-    expect(screen.getByText("shell 1")).toBeDefined();
+    expect(screen.getByText("orchard 1")).toBeDefined();
     expect(screen.queryByLabelText("Shell command")).toBeNull();
 
     const term = terminals()[0]!;
@@ -155,7 +196,7 @@ describe("TerminalPanel", () => {
 
     it("copies a selection with Ctrl+C, and sends ^C to the shell without one", async () => {
       const { api } = shellApi();
-      render(<TerminalPanel mode="light" connectionKey="c1" taskApi={api} />);
+      render(<Drawer store={storeOver(api)} />);
       await waitFor(() => expect(api.start).toHaveBeenCalled());
       const term = terminals()[0]!;
       expect(term.keyHandler?.(chord("c", { ctrlKey: true }))).toBe(true);
@@ -168,13 +209,15 @@ describe("TerminalPanel", () => {
     it("pastes the clipboard with Ctrl+V and on a right click without a selection", async () => {
       clipboard.readText.mockResolvedValue("ls -la");
       const { api } = shellApi();
-      render(<TerminalPanel mode="light" connectionKey="c1" taskApi={api} />);
+      render(<Drawer store={storeOver(api)} />);
       await waitFor(() => expect(api.start).toHaveBeenCalled());
       const term = terminals()[0]!;
       expect(term.keyHandler?.(chord("v", { ctrlKey: true }))).toBe(false);
       await waitFor(() => expect(term.pasted).toEqual(["ls -la"]));
-      const host = screen.getByLabelText("Terminal output");
-      host.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+      const screenElement = screen.getByLabelText("Terminal output").firstElementChild!;
+      screenElement.dispatchEvent(
+        new MouseEvent("contextmenu", { bubbles: true, cancelable: true })
+      );
       await waitFor(() => expect(term.pasted).toEqual(["ls -la", "ls -la"]));
     });
   });
@@ -185,7 +228,7 @@ describe("TerminalPanel", () => {
     api.write.mockImplementation(
       (_id: string, _input: string) => new Promise<boolean>((resolve) => gate.push(resolve))
     );
-    render(<TerminalPanel mode="dark" connectionKey="c1" taskApi={api} />);
+    render(<Drawer store={storeOver(api)} mode="dark" />);
     await waitFor(() => expect(api.read).toHaveBeenCalled());
     const term = terminals()[0]!;
     term.type("l");
@@ -201,7 +244,7 @@ describe("TerminalPanel", () => {
 
   it("resizes the shell with the terminal", async () => {
     const { api } = shellApi();
-    render(<TerminalPanel mode="light" connectionKey="c1" taskApi={api} />);
+    render(<Drawer store={storeOver(api)} />);
     await waitFor(() => expect(api.read).toHaveBeenCalled());
     act(() => terminals()[0]!.resize(132, 40));
     expect(api.resize).toHaveBeenCalledWith("shell_1", 132, 40);
@@ -209,7 +252,7 @@ describe("TerminalPanel", () => {
 
   it("keeps hidden tabs streaming and kills a closed tab's shell", async () => {
     const { api, emit } = shellApi();
-    render(<TerminalPanel mode="light" connectionKey="c1" taskApi={api} />);
+    render(<Drawer store={storeOver(api)} />);
     await waitFor(() => expect(api.start).toHaveBeenCalledTimes(1));
     fireEvent.click(screen.getByLabelText("New terminal tab"));
     await waitFor(() => expect(api.start).toHaveBeenCalledTimes(2));
@@ -227,7 +270,7 @@ describe("TerminalPanel", () => {
 
   it("says when the shell exited and starts a new one on request", async () => {
     const { api, emit } = shellApi();
-    render(<TerminalPanel mode="light" connectionKey="c1" taskApi={api} />);
+    render(<Drawer store={storeOver(api)} />);
     await waitFor(() => expect(api.read).toHaveBeenCalled());
     emit("shell_1", { status: "completed", output: "logout\r\n", exitCode: 3 });
     await waitFor(() =>
@@ -245,91 +288,79 @@ describe("TerminalPanel", () => {
   it("reports a shell that could not start and offers a new one", async () => {
     const { api } = shellApi();
     api.start.mockRejectedValueOnce(new Error("pty missing"));
-    render(<TerminalPanel mode="light" connectionKey="c1" taskApi={api} />);
+    render(<Drawer store={storeOver(api)} />);
     await waitFor(() =>
       expect(terminals()[0]!.written.join("")).toContain("Could not start the shell: pty missing")
     );
     expect(await screen.findByRole("button", { name: "New shell" })).toBeDefined();
   });
 
-  it("waits for a ready connection before starting a shell", async () => {
+  it("opens no tab until a project is served, and none while the drawer is closed", async () => {
     const { api } = shellApi();
-    const view = render(<TerminalPanel mode="light" connectionKey={null} taskApi={api} />);
+    const store = storeOver(api);
+    const view = render(<Drawer store={store} project={null} />);
+    expect((screen.getByLabelText("New terminal tab") as HTMLButtonElement).disabled).toBe(true);
+    view.rerender(<Drawer store={store} visible={false} />);
     await act(async () => undefined);
     expect(api.start).not.toHaveBeenCalled();
-    view.rerender(<TerminalPanel mode="light" connectionKey="c1" taskApi={api} />);
+    view.rerender(<Drawer store={store} />);
     await waitFor(() => expect(api.start).toHaveBeenCalledTimes(1));
   });
 
-  it("starts a fresh shell when a failed start's connection is replaced", async () => {
-    const { api } = shellApi();
-    api.start.mockRejectedValueOnce(new Error("runtime asleep"));
-    const view = render(<TerminalPanel mode="light" connectionKey="c1" taskApi={api} />);
-    await waitFor(() =>
-      expect(terminals()[0]!.written.join("")).toContain(
-        "Could not start the shell: runtime asleep"
-      )
-    );
-    view.rerender(<TerminalPanel mode="light" connectionKey="c2" taskApi={api} />);
-    await waitFor(() => expect(api.start).toHaveBeenCalledTimes(2));
-    await waitFor(() =>
-      expect(api.read).toHaveBeenLastCalledWith("shell_1", 0, expect.any(Number))
-    );
-  });
+  it("keeps every tab and shell across a project switch and when the panel goes away", async () => {
+    const orchard = shellApi();
+    const ledger = shellApi();
+    const store = storeOver(orchard.api, { "/work/ledger": ledger.api });
+    const view = render(<Drawer store={store} />);
+    await waitFor(() => expect(orchard.api.read).toHaveBeenCalled());
+    view.rerender(<Drawer store={store} project="/work/ledger" />);
+    await waitFor(() => expect(ledger.api.read).toHaveBeenCalled());
+    expect(screen.getByText("orchard 1")).toBeDefined();
+    expect(screen.getByText("ledger 2")).toBeDefined();
+    view.unmount();
+    expect(orchard.api.kill).not.toHaveBeenCalled();
+    expect(store.liveRoots()).toEqual([ORCHARD, "/work/ledger"]);
 
-  it("keeps a shell that exited on its own ended across a new connection", async () => {
-    const { api, emit } = shellApi();
-    const view = render(<TerminalPanel mode="light" connectionKey="c1" taskApi={api} />);
-    await waitFor(() => expect(api.read).toHaveBeenCalled());
-    emit("shell_1", { status: "completed", output: "", exitCode: 0 });
-    await screen.findByRole("button", { name: "New shell" });
-    view.rerender(<TerminalPanel mode="light" connectionKey="c2" taskApi={api} />);
+    // Drawn again, the same screens come back and no second shell starts.
+    render(<Drawer store={store} project="/work/ledger" />);
     await act(async () => undefined);
-    expect(api.start).toHaveBeenCalledTimes(1);
+    expect(orchard.api.start).toHaveBeenCalledTimes(1);
+    expect(terminals()).toHaveLength(2);
   });
 
-  it("keeps a live shell across a new connection key", async () => {
-    const { api } = shellApi();
-    const view = render(<TerminalPanel mode="light" connectionKey="c1" taskApi={api} />);
-    await waitFor(() => expect(api.read).toHaveBeenCalled());
-    view.rerender(<TerminalPanel mode="light" connectionKey="c2" taskApi={api} />);
-    await act(async () => undefined);
-    expect(api.start).toHaveBeenCalledTimes(1);
-    expect(api.kill).not.toHaveBeenCalled();
-  });
-
-  it("restarts a lost shell on the next connection key", async () => {
+  it("stays ended when its runtime is lost, holds nothing, and starts anew on the served project", async () => {
     vi.useFakeTimers();
     try {
-      const { api } = shellApi();
-      api.read.mockRejectedValueOnce(new Error("gone"));
-      api.read.mockRejectedValueOnce(new Error("gone"));
-      api.read.mockRejectedValueOnce(new Error("gone"));
-      const view = render(<TerminalPanel mode="light" connectionKey="c1" taskApi={api} />);
+      const orchard = shellApi();
+      const ledger = shellApi();
+      orchard.api.read.mockRejectedValue(new Error("gone"));
+      const store = storeOver(orchard.api, { "/work/ledger": ledger.api });
+      const view = render(<Drawer store={store} />);
       await act(async () => {
         await vi.advanceTimersByTimeAsync(5_000);
       });
       expect(terminals()[0]!.written.join("")).toContain("Read failed");
-      view.rerender(<TerminalPanel mode="light" connectionKey="c2" taskApi={api} />);
-      await act(async () => undefined);
-      expect(api.start).toHaveBeenCalledTimes(2);
+      expect(orchard.api.kill).toHaveBeenCalledWith("shell_1");
+      expect(store.liveRoots()).toEqual([]);
+
+      orchard.api.start.mockRejectedValueOnce(new Error("runtime gone"));
+      act(() => store.select("terminal-1"));
+      view.rerender(<Drawer store={store} project="/work/ledger" visible={false} />);
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "New shell" }));
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      expect(ledger.api.start).toHaveBeenCalledTimes(1);
+      expect(screen.getByText("ledger 1")).toBeDefined();
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it("kills every shell when the panel goes away", async () => {
-    const { api } = shellApi();
-    const view = render(<TerminalPanel mode="light" connectionKey="c1" taskApi={api} />);
-    await waitFor(() => expect(api.read).toHaveBeenCalled());
-    view.unmount();
-    expect(api.kill).toHaveBeenCalledWith("shell_1");
-  });
-
   it("closes the drawer from its header", async () => {
     const { api } = shellApi();
     const onClose = vi.fn();
-    render(<TerminalPanel mode="light" connectionKey="c1" taskApi={api} onClose={onClose} />);
+    render(<Drawer store={storeOver(api)} onClose={onClose} />);
     fireEvent.click(screen.getByLabelText("Close terminal"));
     expect(onClose).toHaveBeenCalled();
   });

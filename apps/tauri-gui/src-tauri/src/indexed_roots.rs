@@ -56,3 +56,36 @@ pub async fn fetch_index_roots(connections: &ConnectionManager) -> Vec<PathBuf> 
     }
     roots
 }
+
+/// The folders of the kept sub-agent copies a `listKeptWorktrees` answer names.
+pub fn kept_copies_from_listing(listing: &serde_json::Value) -> Vec<PathBuf> {
+    listing
+        .get("worktrees")
+        .and_then(serde_json::Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| entry.get("path").and_then(serde_json::Value::as_str))
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .collect()
+}
+
+/// The kept copies of every live runtime connection. One of a git worktree lies outside the
+/// project's folder; it may only be shown in its folder.
+pub async fn fetch_kept_copies(connections: &ConnectionManager) -> Vec<PathBuf> {
+    let mut copies = Vec::new();
+    for connection_id in connections.connection_ids().await {
+        let request = IpcRequest {
+            id: format!("tauri-kept-copies-{}", uuid::Uuid::new_v4()),
+            method: "listKeptWorktrees".to_owned(),
+            params: None,
+            session_id: None,
+        };
+        if let Ok(response) = connections.execute(&connection_id, request).await {
+            if let Some(listing) = response.result.as_ref() {
+                copies.extend(kept_copies_from_listing(listing));
+            }
+        }
+    }
+    copies
+}

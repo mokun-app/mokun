@@ -68,6 +68,8 @@ export interface CodeTreeConfig {
   onReveal: (folder: CodeFolder) => void;
   onCopyPath: (folder: CodeFolder) => void;
   onSleep: (folder: CodeFolder) => void;
+  /** Folders with a running terminal: they are not put to sleep. */
+  terminalRoots?: (() => string[]) | undefined;
   /** Absent for a folder without a recents record (nothing to remove). */
   onRemove: (folder: CodeFolder) => void;
 }
@@ -83,6 +85,7 @@ export interface CodeProjectTreeProps {
 
 const SLEEP_HINT: Record<Exclude<CodeSleepVerdict, "allowed">, string> = {
   working: uiText("chatTree.code.working"),
+  terminalRunning: uiText("chatTree.code.terminalRunning"),
   asleep: uiText("chatTree.code.alreadyAsleep")
 };
 
@@ -359,7 +362,13 @@ export function CodeProjectTree(props: CodeProjectTreeProps): JSX.Element | null
           entries={codeProjectMenuEntries(
             menu.node,
             menu.node.id === activeId,
-            codeSleepVerdict(menu.node, activeId, activeIsWorking, config.runtimes),
+            codeSleepVerdict(
+              menu.node,
+              activeId,
+              activeIsWorking,
+              config.runtimes,
+              config.terminalRoots?.()
+            ),
             config,
             moves(menu.node)
           )}

@@ -5,7 +5,7 @@
  * runs folded into one — and a compact overview of what the project holds beside them.
  */
 
-import { useMemo, useState, type JSX } from "react";
+import { useMemo, useState, type JSX, type ReactNode } from "react";
 import { sessionRowStatus, type SessionActivityMap } from "../../application/session-activity.js";
 import type { ApprovalMode } from "../../domain/approval-mode.js";
 import { ComposerApprovalModePicker } from "../chat/ComposerApprovalMode.js";
@@ -41,6 +41,8 @@ export interface ProjectHomeChatsTabProps {
   onRename: (id: string, title: string) => void;
   onCancelRename: () => void;
   glanceActions: GlanceActions;
+  /** More cards under the overview (a code project's kept sub-agent copies). */
+  aside?: ReactNode;
   /** The approval mode of the runtime in front, where it has one (a code workspace's home). */
   approval?: { mode: ApprovalMode; onSelect: (mode: ApprovalMode) => void } | undefined;
 }
@@ -151,8 +153,18 @@ export function ProjectHomeChatsTab(props: ProjectHomeChatsTabProps): JSX.Elemen
             ))
           )}
         </div>
-        <div style={{ flex: `1 1 ${GLANCE_WIDTH}px`, maxWidth: GLANCE_WIDTH, minWidth: 0 }}>
+        <div
+          style={{
+            flex: `1 1 ${GLANCE_WIDTH}px`,
+            maxWidth: GLANCE_WIDTH,
+            minWidth: 0,
+            display: "flex",
+            flexDirection: "column",
+            gap: 16
+          }}
+        >
           <ProjectHomeGlance mode={mode} glance={props.glance} actions={props.glanceActions} />
+          {props.aside}
         </div>
       </div>
     </div>

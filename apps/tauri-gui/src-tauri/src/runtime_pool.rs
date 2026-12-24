@@ -17,6 +17,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::keep_alive::{same_path, KeepAliveRuntimes, KEEP_ALIVE_RESYNC_EVENT};
 use crate::sidecar::RuntimeProcess;
+use crate::terminal_runtimes::TerminalRuntimes;
 use crate::AppState;
 
 /// The runtime in front plus one parked: the pool never shrinks below what a switch back needs warm.
@@ -346,9 +347,20 @@ pub async fn fetch_state(
     response.json::<serde_json::Value>().await.ok()
 }
 
-/// Lets go of the parked runtimes past the pool's capacity, never one that is mid-run. Only the
-/// would-be victims are asked; a busy one is replaced by the next idle candidate. The pool lock is
-/// held throughout, so a switch never takes a runtime that is being stopped.
+/// The parked runtimes a terminal shell holds: never let go, however full the pool.
+fn held_by_terminals(app: &AppHandle, endpoints: &[Endpoint]) -> HashSet<String> {
+    let terminals = app.state::<TerminalRuntimes>();
+    endpoints
+        .iter()
+        .filter(|endpoint| terminals.holds(endpoint.port, &endpoint.token))
+        .map(|endpoint| endpoint.workspace.clone())
+        .collect()
+}
+
+/// Lets go of the parked runtimes past the pool's capacity, never one that is mid-run or has a
+/// terminal shell running. Only the would-be victims are asked; a busy one is replaced by the next
+/// idle candidate. The pool lock is held throughout, so a switch never takes a runtime that is
+/// being stopped.
 pub async fn trim(app: AppHandle) {
     let state = app.state::<AppState>();
     let mut pool = state.pool.lock().await;
@@ -360,7 +372,7 @@ pub async fn trim(app: AppHandle) {
     let endpoints = pool.endpoints();
     let entries = pool.entries();
     let client = probe_client();
-    let mut busy: HashSet<String> = HashSet::new();
+    let mut busy = held_by_terminals(&app, &endpoints);
     let mut asked: HashSet<String> = HashSet::new();
     let chosen = loop {
         let candidates = victims(&entries, keeping, &busy);
@@ -428,8 +440,8 @@ pub async fn probe_workspace_runtimes(
     Ok(futures_util::future::join_all(probes).await)
 }
 
-/// "Put to sleep": stops the parked runtime of `workspace` unless a chat there is mid-run
-/// (an error says so). False when none was parked.
+/// "Put to sleep": stops the parked runtime of `workspace` unless a chat there is mid-run or a
+/// terminal shell runs (an error says so). False when none was parked.
 #[tauri::command]
 pub async fn sleep_workspace_runtime(
     app: AppHandle,
@@ -444,6 +456,12 @@ pub async fn sleep_workspace_runtime(
     else {
         return Ok(false);
     };
+    if app
+        .state::<TerminalRuntimes>()
+        .holds(endpoint.port, &endpoint.token)
+    {
+        return Err("a terminal in this workspace is running".to_owned());
+    }
     let client = probe_client().ok_or_else(|| "probe client unavailable".to_owned())?;
     let snapshot = fetch_state(&client, endpoint.port, &endpoint.token).await;
     if snapshot.as_ref().and_then(is_busy) != Some(false) {

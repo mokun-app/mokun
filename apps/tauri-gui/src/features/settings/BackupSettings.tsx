@@ -21,6 +21,12 @@ import { useBackupRunner } from "./use-backup-runner.js";
 import { useConfirmAlert, type ConfirmRequest } from "../../ui/primitives/AlertDialog.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
+import {
+  RestoredFolderGrantsSection,
+  useRestoredGrants,
+  type RestoredGrantsPort
+} from "./RestoredFolderGrantsSection.js";
+import type { RestoredFolderGrant } from "../../domain/restored-grants.js";
 
 export interface BackupOutcome {
   success: boolean;
@@ -32,6 +38,8 @@ export interface BackupOutcome {
   projectStateFiles?: number;
   /** Project folders the archive named that this computer did not know; their plans wait. */
   skippedProjectRoots?: string[];
+  /** Folder access a restore left off until the user allows it. */
+  pendingFolderGrants?: RestoredFolderGrant[];
 }
 
 /** The import note; a restore that kept plans for unknown folders says they wait. */
@@ -60,6 +68,8 @@ export interface BackupSettingsProps {
   device: string;
   /** Cards that sit between the local backup and its danger zone (the zone closes the pane). */
   after?: ReactNode;
+  /** Folder access waiting after a restore; absent without a runtime to ask. */
+  restored?: { port: RestoredGrantsPort | null; homeDir: string };
 }
 
 function replaceRequest(onConfirm: () => void): ConfirmRequest {
@@ -72,22 +82,83 @@ function replaceRequest(onConfirm: () => void): ConfirmRequest {
   };
 }
 
-export function BackupSettings({ mode, actions, device, after }: BackupSettingsProps): JSX.Element {
-  const palette = paletteFor(mode);
+/** The pane's destructive import, asked before it runs. */
+function ReplaceZone({
+  mode,
+  disabled,
+  onReplace
+}: {
+  mode: ThemeMode;
+  disabled: boolean;
+  onReplace: () => void;
+}): JSX.Element {
   const confirm = useConfirmAlert(mode);
+  return (
+    <>
+      <SettingsDangerZone mode={mode}>
+        <SettingsRow
+          mode={mode}
+          title={uiText("settings.backup.replaceTitle")}
+          detail={uiText("settings.backup.replaceDetail")}
+        >
+          <SettingsButton
+            mode={mode}
+            variant="danger"
+            disabled={disabled}
+            title={uiText("settings.backup.replaceHint")}
+            aria-label={uiText("settings.backup.replaceLabel")}
+            onClick={() => confirm.ask(replaceRequest(onReplace))}
+          >
+            {uiText("settings.backup.importReplace")}
+          </SettingsButton>
+        </SettingsRow>
+      </SettingsDangerZone>
+      {confirm.element}
+    </>
+  );
+}
+export function BackupSettings({
+  mode,
+  actions,
+  device,
+  after,
+  restored
+}: BackupSettingsProps): JSX.Element {
+  const palette = paletteFor(mode);
   const [includeLogs, setIncludeLogs] = useState(false);
   const [includeTraces, setIncludeTraces] = useState(false);
   const [includeLsp, setIncludeLsp] = useState(false);
   const pw = useBackupPassword();
   const { busy, message, error, run } = useBackupRunner(pw);
+  const grants = useRestoredGrants(restored?.port ?? null);
 
   const disabled = busy !== null || actions === null;
   const exportBlocked = pw.encrypt && pw.problem !== null;
-  const importWith = (mode: "merge" | "replace"): Promise<BackupOutcome> =>
-    actions!.importBackup(mode, pw.importPassword ? pw.importPassword : undefined);
+  const importWith = async (mode: "merge" | "replace"): Promise<BackupOutcome> => {
+    const result = await actions!.importBackup(
+      mode,
+      pw.importPassword ? pw.importPassword : undefined
+    );
+    if (result.success && result.pendingFolderGrants) grants.show(result.pendingFolderGrants);
+    return result;
+  };
+
+  const onReplace = (): void =>
+    void run(
+      uiText("settings.backup.replacing"),
+      () => importWith("replace"),
+      importNote(uiText("settings.backup.replaced")),
+      uiText("settings.backup.replaceFailed")
+    );
 
   return (
     <>
+      <RestoredFolderGrantsSection
+        mode={mode}
+        model={grants}
+        device={device}
+        homeDir={restored?.homeDir ?? ""}
+      />
       <SettingsPaneCard
         mode={mode}
         title={uiText("settings.backup.title")}
@@ -182,37 +253,7 @@ export function BackupSettings({ mode, actions, device, after }: BackupSettingsP
         ) : null}
       </SettingsPaneCard>
       {after}
-      <SettingsDangerZone mode={mode}>
-        <SettingsRow
-          mode={mode}
-          title={uiText("settings.backup.replaceTitle")}
-          detail={uiText("settings.backup.replaceDetail")}
-        >
-          <SettingsButton
-            mode={mode}
-            variant="danger"
-            disabled={disabled}
-            title={uiText("settings.backup.replaceHint")}
-            aria-label={uiText("settings.backup.replaceLabel")}
-            onClick={() =>
-              confirm.ask(
-                replaceRequest(
-                  () =>
-                    void run(
-                      uiText("settings.backup.replacing"),
-                      () => importWith("replace"),
-                      importNote(uiText("settings.backup.replaced")),
-                      uiText("settings.backup.replaceFailed")
-                    )
-                )
-              )
-            }
-          >
-            {uiText("settings.backup.importReplace")}
-          </SettingsButton>
-        </SettingsRow>
-      </SettingsDangerZone>
-      {confirm.element}
+      <ReplaceZone mode={mode} disabled={disabled} onReplace={onReplace} />
     </>
   );
 }

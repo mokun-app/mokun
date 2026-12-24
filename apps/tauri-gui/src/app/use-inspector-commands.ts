@@ -7,6 +7,8 @@
  * in `inspector-store.ts` / `artifact-catalog.ts`.
  */
 
+import { terminalTabsFor } from "./terminal-lane.js";
+import type { TerminalTabStore } from "../features/inspector/terminal-store.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MokunSurfaceMode, ExecuteOutcome } from "@mokun/runtime/ipc/browser";
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
@@ -40,7 +42,6 @@ import { readFileChangeResult, type FileChangeView } from "../domain/file-change
 import { readMediaTranscriptResult, type MediaTranscriptView } from "../domain/media-transcript.js";
 import { readBackgroundTaskList, type BackgroundTaskItem } from "../domain/background-task.js";
 import { uiText } from "../i18n/ui-text.js";
-import type { TerminalTaskApi } from "../features/inspector/TerminalPanel.js";
 import { useGitChanges } from "./use-git-changes.js";
 
 type PanelCommands = Pick<InspectorCommands, "selectPanel" | "selectSubAgent" | "openSubAgent">;
@@ -88,11 +89,14 @@ export interface InspectorCommands {
   loadGitChanges: (options?: { silent?: boolean }) => Promise<void>;
   discardFile: (path: string, isUntracked: boolean) => Promise<void>;
   discardHunk: (path: string, patchBody: string) => Promise<void>;
-  /** The terminal lane (one login shell per tab) plus the background-task panel's list / kill. */
-  shellTaskApi: TerminalTaskApi & {
+  /** The background-task panel's list / kill of the runtime in front. */
+  shellTaskApi: {
     /** Every shell task of this workspace (running + settled), newest first; null when the call failed. */
     list(): Promise<BackgroundTaskItem[] | null>;
+    kill(taskId: string): Promise<void>;
   };
+  /** The terminal drawer's tabs and shells, kept across project and mode switches. */
+  terminalTabs: TerminalTabStore;
   /** Workspace file IO for the explorer, editor and Quick Open (`workspace-file-io.ts`). */
   editorFileIO: WorkspaceFileIO;
   /** The focused chat's session + library roots (chat surface, once listed). */
@@ -205,42 +209,6 @@ export function useInspectorCommands(
 
   const shellTaskApi = useMemo<InspectorCommands["shellTaskApi"]>(
     () => ({
-      start: async (size) => {
-        const outcome = await chatStore.executeRaw("startInspectorShellTask", size);
-        const result = outcome.kind === "ok" ? outcome.result : null;
-        if (!isRecord(result) || result.success !== true || typeof result.taskId !== "string") {
-          throw new Error(
-            (isRecord(result) && typeof result.error === "string" && result.error) ||
-              (outcome.kind === "ok" ? uiText("app.errors.taskStart") : outcome.message)
-          );
-        }
-        return { taskId: result.taskId };
-      },
-      read: async (taskId, offset, waitMs) => {
-        const outcome = await chatStore.executeRaw("readInspectorShellTask", {
-          taskId,
-          offset,
-          waitMs
-        });
-        const result = outcome.kind === "ok" ? outcome.result : null;
-        if (!isRecord(result) || result.success !== true) {
-          throw new Error(
-            (isRecord(result) && typeof result.error === "string" && result.error) ||
-              (outcome.kind === "ok" ? uiText("app.errors.taskRead") : outcome.message)
-          );
-        }
-        return {
-          status: typeof result.status === "string" ? result.status : "error",
-          output: typeof result.output === "string" ? result.output : "",
-          exitCode: typeof result.exitCode === "number" ? result.exitCode : null,
-          ...(typeof result.nextOffset === "number" ? { nextOffset: result.nextOffset } : {})
-        };
-      },
-      // Raw key input: the runtime adds no newline.
-      write: async (taskId, input) => {
-        const outcome = await chatStore.executeRaw("writeInspectorShellTask", { taskId, input });
-        return outcome.kind === "ok" && isRecord(outcome.result) && outcome.result.success === true;
-      },
       kill: async (taskId) => {
         const outcome = await chatStore.executeRaw("killInspectorShellTask", { taskId });
         const result = outcome.kind === "ok" ? outcome.result : null;
@@ -250,10 +218,6 @@ export function useInspectorCommands(
               (outcome.kind === "ok" ? uiText("app.errors.kill") : outcome.message)
           );
         }
-      },
-      // The shell may have exited meanwhile; the terminal does not care.
-      resize: async (taskId, cols, rows) => {
-        await chatStore.executeRaw("resizeInspectorShellTask", { taskId, cols, rows });
       },
       list: async () => {
         const outcome = await chatStore.executeRaw("listInspectorShellTasks", {});
@@ -345,6 +309,7 @@ export function useInspectorCommands(
     discardFile,
     discardHunk,
     shellTaskApi,
+    terminalTabs: terminalTabsFor(chatStore),
     editorFileIO,
     chatFileRoots: isChat ? (chatFilesForSession(chatFiles, focusedSessionId)?.roots ?? null) : null
   };

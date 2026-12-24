@@ -50,6 +50,8 @@ import { useProjectChatRows } from "./use-project-chat-rows.js";
 import { useProjectHomeFacts, type ProjectHomeFacts } from "./use-project-home-facts.js";
 import { usePortPanes } from "./use-project-panes.js";
 import { useInstructionFile, type InstructionFile } from "./use-instruction-file.js";
+import { useKeptWorktrees } from "./use-kept-worktrees.js";
+import type { KeptWorktreesView } from "../features/project-home/KeptWorktrees.js";
 import { trimTrailing } from "../domain/char-trim.js";
 
 export interface CodeHomeHostInput {
@@ -160,6 +162,7 @@ interface HomeContentInput {
   sectionEnv: CodeSectionEnv;
   openSection: (section: ProjectHomeSection) => void;
   openFile: (path: string) => void;
+  keptCopies: KeptWorktreesView;
 }
 
 /** The tab in front: the chats, the changes of the attached runtime, or a Knowledge / Settings section. */
@@ -174,6 +177,7 @@ function codeHomeContent(c: HomeContentInput): ReactNode {
         glance={c.glance}
         rows={c.rows}
         connected={c.connected}
+        keptCopies={c.keptCopies}
         onEditInstructions={() =>
           (instruction.name
             ? instruction.open
@@ -236,6 +240,12 @@ export function CodeHomeHost(input: CodeHomeHostInput): JSX.Element {
     openEditorFile: input.openEditorFile,
     openExternal: (name) => openPath(absolute(name))
   });
+  const keptCopies = useKeptWorktrees({
+    chatStore: input.chatStore,
+    connected,
+    root,
+    otherRoots: support.folderRoots()
+  });
   const glance = codeGlance({ homeDir: input.homeDir, instruction, facts }, connected);
   const { ranking, setPinned } = useCodeFolderRanking();
   const pinned = ranking.pinned.has(key);
@@ -286,10 +296,13 @@ export function CodeHomeHost(input: CodeHomeHostInput): JSX.Element {
     notice,
     sectionEnv,
     openSection,
-    openFile: (path) => openPath(absolute(path))
+    openFile: (path) => openPath(absolute(path)),
+    keptCopies
   });
 
-  const verdict = state === "ready" ? "allowed" : state;
+  const holdsTerminal = support.terminalRoots().some((entry) => isSamePath(entry, root));
+  const verdict =
+    state !== "ready" ? state : holdsTerminal ? ("terminalRunning" as const) : ("allowed" as const);
   return (
     <>
       <ProjectHomePage

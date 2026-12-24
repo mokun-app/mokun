@@ -238,15 +238,20 @@ export function codeFolderAsleep(
 }
 
 /** Whether "Put to sleep" is offered: a working chat is never the price of a slot. */
-export type CodeSleepVerdict = "allowed" | "working" | "asleep";
+export type CodeSleepVerdict = "allowed" | "working" | "terminalRunning" | "asleep";
 
 export function codeSleepVerdict(
   node: CodeProjectNode,
   activeId: string | null,
   activeIsWorking: boolean,
-  runtimes: WorkspaceRuntimes
+  runtimes: WorkspaceRuntimes,
+  /** Folders of the terminal tabs whose shell has not ended. */
+  terminalRoots: readonly string[] = []
 ): CodeSleepVerdict {
   if (codeFolderAsleep(node, activeId, runtimes)) return "asleep";
   const working = node.id === activeId ? activeIsWorking : runtimes.busy.has(node.id);
-  return working ? "working" : "allowed";
+  if (working) return "working";
+  return terminalRoots.some((root) => workspacePathKey(root) === node.id)
+    ? "terminalRunning"
+    : "allowed";
 }

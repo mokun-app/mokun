@@ -26,6 +26,7 @@ const en = {
     sleep: "Put to sleep",
     working: "Working",
     alreadyAsleep: "Already asleep",
+    terminalRunning: "A terminal is still running here. Close its tab to put the project to sleep.",
     remove: "Remove from list",
     sleepFailed: "A chat here is working. Put it to sleep when it is done."
   },
@@ -99,6 +100,8 @@ export const chatTree: SectionCatalogs<typeof en> = {
       sleep: "Schlafen legen",
       working: "Arbeite",
       alreadyAsleep: "Schläft bereits",
+      terminalRunning:
+        "Hier läuft noch ein Terminal. Schließe seinen Tab, um das Projekt schlafen zu legen.",
       remove: "Aus der Liste entfernen",
       sleepFailed: "Hier arbeitet gerade ein Chat. Leg das Projekt schlafen, wenn er fertig ist."
     },
@@ -173,6 +176,8 @@ export const chatTree: SectionCatalogs<typeof en> = {
       sleep: "Poner en reposo",
       working: "Trabajando",
       alreadyAsleep: "Ya está en reposo",
+      terminalRunning:
+        "Aquí sigue funcionando un terminal. Cierra su pestaña para poner el proyecto en reposo.",
       remove: "Quitar de la lista",
       sleepFailed: "Un chat de aquí está trabajando. Ponlo en reposo cuando termine."
     },
@@ -246,6 +251,8 @@ export const chatTree: SectionCatalogs<typeof en> = {
       sleep: "Mettre en veille",
       working: "Travaille",
       alreadyAsleep: "Déjà en veille",
+      terminalRunning:
+        "Un terminal est encore en cours d’exécution ici. Fermez son onglet pour mettre le projet en veille.",
       remove: "Retirer de la liste",
       sleepFailed:
         "Un chat est en cours de travail ici. Mettez le projet en veille une fois terminé."
@@ -322,6 +329,8 @@ export const chatTree: SectionCatalogs<typeof en> = {
       sleep: "スリープさせる",
       working: "作業中",
       alreadyAsleep: "すでにスリープ中",
+      terminalRunning:
+        "ここではターミナルがまだ実行中です。タブを閉じるとプロジェクトをスリープできます。",
       remove: "リストから削除",
       sleepFailed: "ここではチャットが作業中です。終わってからスリープさせてください。"
     },
@@ -393,6 +402,7 @@ export const chatTree: SectionCatalogs<typeof en> = {
       sleep: "使其休眠",
       working: "工作中",
       alreadyAsleep: "已处于休眠状态",
+      terminalRunning: "此处仍有终端在运行。关闭它的标签页后才能让项目休眠。",
       remove: "从列表中移除",
       sleepFailed: "此处有聊天正在工作。等它完成后再让项目休眠。"
     },

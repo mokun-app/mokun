@@ -165,7 +165,8 @@ export function useAppDialogs(input: AppDialogsInput) {
     theme: shell.theme,
     commands,
     chatStore,
-    platform: capabilities.platform
+    platform: capabilities.platform,
+    homeDir: capabilities.homeDir
   });
   const settingsSurface = useSettingsSurface({
     theme: shell.theme,

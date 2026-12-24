@@ -28,6 +28,8 @@ function support(overrides: Partial<CodeHomeSupport> = {}): CodeHomeSupport {
     runtimes: { pooled: new Set(), busy: new Set(), activity: {} },
     activity: {},
     folderOf: () => ({ root: ROOT, name: "garden-app", recentId: "r1" }),
+    folderRoots: () => [ROOT],
+    terminalRoots: () => [],
     instructionFile: () => "AGENTS.md",
     openChat: () => false,
     onReveal: vi.fn(),

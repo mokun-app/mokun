@@ -33,6 +33,7 @@ import {
   importMokunBackupFromGrant,
   pickFile
 } from "../infrastructure/tauri/desktop-bridge.js";
+import { restoredGrantsPort } from "./restored-grants-port.js";
 import { uiText } from "../i18n/ui-text.js";
 
 export interface SettingsSectionsInput {
@@ -40,6 +41,8 @@ export interface SettingsSectionsInput {
   commands: AppCommands;
   chatStore: ChatStore;
   platform: DesktopPlatform;
+  /** The user's home, for abbreviating paths. */
+  homeDir: string;
 }
 
 export interface SettingsSections {
@@ -106,14 +109,21 @@ function useBackupSection({
   theme,
   commands,
   chatStore,
-  platform
+  platform,
+  homeDir
 }: SettingsSectionsInput): JSX.Element {
+  const connectionId = commands.view.stream.connectionId;
+  const grantsPort = useMemo(
+    () => (connectionId ? restoredGrantsPort(chatStore, commands.refreshProjects) : null),
+    [chatStore, connectionId, commands.refreshProjects]
+  );
   return useMemo(
     () => (
       <>
         <BackupSettings
           mode={theme}
           device={platformCopy(platform).thisDevice}
+          restored={{ port: grantsPort, homeDir }}
           after={
             <>
               <ShareSetupSettings
@@ -141,7 +151,9 @@ function useBackupSection({
       commands.view.stream.connectionId,
       commands.loadSettings,
       commands.importSettings,
-      platform
+      platform,
+      grantsPort,
+      homeDir
     ]
   );
 }
@@ -150,9 +162,10 @@ export function useSettingsSections({
   theme,
   commands,
   chatStore,
-  platform
+  platform,
+  homeDir
 }: SettingsSectionsInput): SettingsSections {
-  const backupSection = useBackupSection({ theme, commands, chatStore, platform });
+  const backupSection = useBackupSection({ theme, commands, chatStore, platform, homeDir });
 
   const projectIndexSection = useMemo(
     () => <ProjectIndexSettings mode={theme} rebuild={() => rebuildProjectIndex(chatStore)} />,

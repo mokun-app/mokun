@@ -1,6 +1,7 @@
 /** Skill package and Mokun backup commands: native dialogs or grants that forward to a runtime action. */
 
 import { invoke } from "@tauri-apps/api/core";
+import { readRestoredGrants, type RestoredFolderGrant } from "../../domain/restored-grants.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { actionResultOf } from "./desktop-action-result.js";
 
@@ -59,6 +60,7 @@ export interface MokunBackupOutcome {
   projectStateFiles?: number;
   skippedProjectRoots?: string[];
   mode?: string;
+  pendingFolderGrants?: RestoredFolderGrant[];
 }
 
 /** Zip export of the Mokun data folder (native save dialog → exportMokunBackup). */
@@ -130,7 +132,10 @@ export async function importMokunBackupFromGrant(
           )
         }
       : {}),
-    ...(typeof result.mode === "string" ? { mode: result.mode } : {})
+    ...(typeof result.mode === "string" ? { mode: result.mode } : {}),
+    ...(Array.isArray(result.pendingFolderGrants)
+      ? { pendingFolderGrants: readRestoredGrants(result.pendingFolderGrants) }
+      : {})
   };
 }
 
