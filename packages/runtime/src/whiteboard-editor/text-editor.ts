@@ -28,6 +28,7 @@ import { setConnectorLabel } from "./commands-connectors.js";
 import { formatItems, holdsText, setContent, type TextHolder } from "./commands-format.js";
 import type { EditorContext } from "./context.js";
 import type { BoardView } from "./board-view.js";
+import { selectedRangeIn, selectRange } from "./field-selection.js";
 import type { Point } from "./hit-test.js";
 import { htmlToRich, richToHtml, sameRich } from "./rich-text.js";
 import { fitFontSize } from "./text-fit.js";
@@ -98,8 +99,11 @@ export interface TextEditorHooks {
 
 export class TextEditor {
   private session: Session | undefined;
-  /** The field's selection while focus visits the link editor. */
+  /** The field's last selection: once focus visits the link editor, WebKit no longer has it. */
   private savedRange: Range | undefined;
+  private readonly keepSelection = (): void => {
+    this.savedRange = (this.session && selectedRangeIn(this.session.field)) ?? this.savedRange;
+  };
 
   constructor(
     private readonly context: EditorContext,
@@ -185,12 +189,9 @@ export class TextEditor {
     field.addEventListener("blur", (event) => {
       // Focus moving into the link editor keeps the session (and the selected words).
       const next = (event as FocusEvent).relatedTarget;
-      if (next instanceof Element && next.closest("[data-keeps-editing]")) {
-        this.savedRange = this.fieldRange();
-        return;
-      }
-      this.commit();
+      if (!(next instanceof Element && next.closest("[data-keeps-editing]"))) this.commit();
     });
+    document.addEventListener("selectionchange", this.keepSelection);
     this.context.layers.chrome.append(field);
     this.position();
     this.context.store.set({ editingId: id, selection: [id] }, "selection");
@@ -277,22 +278,10 @@ export class TextEditor {
       else field.setSelectionRange(field.value.length, field.value.length);
       return;
     }
-    const selection = window.getSelection();
-    if (!selection) return;
     const range = document.createRange();
     range.selectNodeContents(field);
     if (!selectAll) range.collapse(false);
-    selection.removeAllRanges();
-    selection.addRange(range);
-  }
-
-  /** The field's current selection range, when it lies inside the field. */
-  private fieldRange(): Range | undefined {
-    const field = this.session?.field;
-    const selection = window.getSelection();
-    if (!field || !selection || selection.rangeCount === 0) return undefined;
-    const range = selection.getRangeAt(0);
-    return field.contains(range.commonAncestorContainer) ? range.cloneRange() : undefined;
+    selectRange(range);
   }
 
   /**
@@ -303,14 +292,10 @@ export class TextEditor {
     const field = this.session?.field;
     if (!(field instanceof HTMLDivElement)) return false;
     field.focus({ preventScroll: true });
-    const selection = window.getSelection();
-    if (this.savedRange && selection) {
-      selection.removeAllRanges();
-      selection.addRange(this.savedRange);
-    }
+    if (this.savedRange) selectRange(this.savedRange);
     this.savedRange = undefined;
     if (href === null) return true;
-    const collapsed = !selection || selection.isCollapsed || !field.contains(selection.anchorNode);
+    const collapsed = selectedRangeIn(field)?.collapsed ?? true;
     if (collapsed) document.execCommand("selectAll");
     if (href) document.execCommand("createLink", false, href);
     else document.execCommand("unlink");
@@ -324,8 +309,7 @@ export class TextEditor {
     const field = this.session?.field;
     if (!(field instanceof HTMLDivElement)) return false;
     field.focus({ preventScroll: true });
-    const selection = window.getSelection();
-    const collapsed = !selection || selection.isCollapsed || !field.contains(selection.anchorNode);
+    const collapsed = selectedRangeIn(field)?.collapsed ?? true;
     if (collapsed) document.execCommand("selectAll");
     document.execCommand(COMMANDS[mark]);
     if (collapsed) window.getSelection()?.collapseToEnd();
@@ -347,7 +331,7 @@ export class TextEditor {
     }
     if (command && target.kind === "rich" && event.key.toLowerCase() === "k") {
       event.preventDefault();
-      this.savedRange = this.fieldRange();
+      this.keepSelection();
       this.hooks.linkKey();
       return;
     }
@@ -519,6 +503,7 @@ export class TextEditor {
     if (!session) return;
     this.session = undefined;
     this.savedRange = undefined;
+    document.removeEventListener("selectionchange", this.keepSelection);
     const { target, field, isNew, createdStep, original, fitSize } = session;
     const hadFocus = this.context.layers.shadow.activeElement === field;
     // Measure before the field leaves the DOM (a detached field measures 0).

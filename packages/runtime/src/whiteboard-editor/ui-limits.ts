@@ -6,8 +6,8 @@
  */
 
 import { truncate } from "../utils/text-utils.js";
-import { noteSuppressedError } from "../utils/unknown-error.js";
 import { h } from "./dom.js";
+import { selectedRangeIn } from "./field-selection.js";
 import { htmlToRich } from "./rich-text.js";
 
 /** From this share of a limit on, the counter shows. */
@@ -28,55 +28,9 @@ function lengthOf(field: HTMLElement): number {
     : htmlToRich(field).text.length;
 }
 
-// Typed here: the call's shape differs between engines, and not all of them have it.
-type ComposedRanges = (roots: unknown) => StaticRange[];
-
-function composedRangesOf(selection: Selection): ComposedRanges | undefined {
-  const call = (selection as { getComposedRanges?: unknown }).getComposedRanges;
-  return typeof call === "function" ? (call.bind(selection) as ComposedRanges) : undefined;
-}
-
-/** WebKit and Firefox give a range inside a shadow root only to a caller that names the root. */
-function composedRange(
-  ranges: ComposedRanges,
-  root: Node,
-  field: HTMLElement
-): AbstractRange | undefined {
-  // The root is named in an options object, or in older engines as the argument itself.
-  for (const roots of [{ shadowRoots: [root] }, root]) {
-    try {
-      const range = ranges(roots)[0];
-      if (range && field.contains(range.startContainer)) return range;
-    } catch (error) {
-      noteSuppressedError("ui-limits.composedRange", error, "probe");
-    }
-  }
-  return undefined;
-}
-
-/**
- * The selected range as the field's own tree has it. The document's selection
- * stops at the shadow host, so it never lies inside an editor field.
- */
-function rangeAt(field: HTMLElement): AbstractRange | undefined {
-  const root = field.getRootNode() as Node & { getSelection?: () => Selection | null };
-  const own = root === field.ownerDocument ? undefined : root.getSelection?.();
-  const selection = own ?? field.ownerDocument.getSelection();
-  if (!selection) return undefined;
-  const ranges = !own && root instanceof ShadowRoot ? composedRangesOf(selection) : undefined;
-  if (ranges) return composedRange(ranges, root, field);
-  return selection.rangeCount > 0 ? selection.getRangeAt(0) : undefined;
-}
-
 /** Characters of the field an insertion replaces. */
 function selectedLength(field: HTMLElement): number {
-  const range = rangeAt(field);
-  if (!range || !field.contains(range.startContainer) || !field.contains(range.endContainer))
-    return 0;
-  const inside = field.ownerDocument.createRange();
-  inside.setStart(range.startContainer, range.startOffset);
-  inside.setEnd(range.endContainer, range.endOffset);
-  return inside.toString().length;
+  return selectedRangeIn(field)?.toString().length ?? 0;
 }
 
 /**
