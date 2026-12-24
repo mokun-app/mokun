@@ -11,6 +11,7 @@ import {
 } from "../../agent/presentation/display-catalog/render-phrase.js";
 import type { StepProseKey } from "../../agent/presentation/display-catalog/step-prose-en.js";
 import type { DisplayPhrase } from "../../agent/presentation/types.js";
+import { SignInWaitEnded } from "../../utils/oauth-loopback.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 
 export type ChatgptPlanAuthErrorKind =
@@ -39,6 +40,7 @@ export function signInFailure(
 
 /** The phrase behind any sign-in error; a failure Mokun did not type keeps its own text as data. */
 export function signInErrorPhrase(error: unknown): DisplayPhrase {
+  if (error instanceof SignInWaitEnded) return phrase(`chatgpt.signin.${error.reason}`);
   return error instanceof ChatgptPlanSignInFailure
     ? error.copy
     : phrase("chatgpt.signin.failed", { detail: unknownErrorMessage(error) });

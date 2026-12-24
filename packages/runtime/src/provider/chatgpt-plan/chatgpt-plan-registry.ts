@@ -7,11 +7,11 @@
 import { openInBrowser } from "../../mcp/oauth-provider.js";
 import { sharedSealingStore } from "../../utils/os-secret-store.js";
 import { mokunConfigDir } from "../../tools/document/config-dir.js";
-import { CHATGPT_PLAN_PREFERRED_PORT } from "./chatgpt-plan-callback-server.js";
 import {
   ChatgptPlanCredentialStore,
   chatgptPlanCredentialsPath
 } from "./chatgpt-plan-credentials.js";
+import { CHATGPT_PLAN_PREFERRED_PORT } from "./chatgpt-plan-protocol.js";
 import { ChatgptPlanSession } from "./chatgpt-plan-session.js";
 
 let shared: ChatgptPlanSession | undefined;

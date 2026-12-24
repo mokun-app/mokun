@@ -8,19 +8,17 @@ import type {
   ChatgptPlanCredentials,
   ChatgptPlanRegistration
 } from "./chatgpt-plan-credentials.js";
-import { startCallbackServer, type CallbackServer } from "./chatgpt-plan-callback-server.js";
 import {
+  CHATGPT_PLAN_CALLBACK_PATH,
   CHATGPT_PLAN_DIRECT_SCOPE,
   CHATGPT_PLAN_USAGE_URL,
   buildAuthorizeUrl,
   classifyRefreshFailure,
-  createPkcePair,
   describeExchangeFailure,
   exchangeAuthorizationCode,
   fetchJwks,
   fetchOidcDocument,
   mintAgentHostId,
-  randomUrlToken,
   refreshAccessToken,
   revokeRefreshToken,
   verifyIdToken,
@@ -38,6 +36,12 @@ import { renderBasePhrase } from "../../agent/presentation/display-catalog/rende
 import type { DisplayPhrase } from "../../agent/presentation/types.js";
 import { failOpenBounds, withLearnedRequest } from "../../utils/deadline.js";
 import { opClass } from "../../utils/learned-deadline.js";
+import {
+  createPkcePair,
+  randomUrlToken,
+  startCallbackServer,
+  type CallbackServer
+} from "../../utils/oauth-loopback.js";
 import { logRuntimeEvent } from "../../utils/runtime-log.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 
@@ -299,7 +303,11 @@ export class ChatgptPlanSession {
     if (!this.pending) {
       this.lastError = undefined;
       try {
-        const server = await startCallbackServer(this.deps.preferredPort);
+        const server = await startCallbackServer({
+          port: this.deps.preferredPort,
+          path: CHATGPT_PLAN_CALLBACK_PATH,
+          connected: "ChatGPT is connected. You can return to Mokun."
+        });
         log(`sign-in started, waiting on ${server.redirectUri}`);
         const done = this.runSignIn(server, options.openBrowser !== false)
           .catch((error: unknown) => {

@@ -1,4 +1,4 @@
-import { createHash, generateKeyPairSync, sign, type JsonWebKey } from "node:crypto";
+import { generateKeyPairSync, sign, type JsonWebKey } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -7,9 +7,7 @@ import {
   fetchJwks,
   fetchOidcDocument,
   classifyRefreshFailure,
-  createPkcePair,
   mintAgentHostId,
-  parseAuthorizeCallback,
   parseTokenResponse,
   verifyIdToken,
   ChatgptPlanHttpError
@@ -83,42 +81,10 @@ describe("authorize request", () => {
     expect(params.get("prompt")).toBe("consent");
   });
 
-  it("derives the PKCE challenge as the unpadded base64url SHA-256 of the verifier", () => {
-    const { verifier, challenge } = createPkcePair();
-    expect(challenge).toBe(createHash("sha256").update(verifier).digest("base64url"));
-    expect(challenge).not.toContain("=");
-  });
-
   it("mints a v4 uuid urn as the host id", () => {
     expect(mintAgentHostId()).toMatch(
       /^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
     );
-  });
-});
-
-describe("callback", () => {
-  it("accepts a code with its state and the issued client id", () => {
-    const query = new URLSearchParams("code=abc&state=s1&client_id=oaiapp_x&scope=openid+email");
-    expect(parseAuthorizeCallback(query, "s1")).toEqual({
-      kind: "code",
-      code: "abc",
-      clientId: "oaiapp_x",
-      scope: "openid email"
-    });
-  });
-
-  it("rejects a foreign state before looking at anything else", () => {
-    const query = new URLSearchParams("code=abc&state=other");
-    expect(parseAuthorizeCallback(query, "s1")).toEqual({ kind: "error", error: "state_mismatch" });
-    expect(parseAuthorizeCallback(new URLSearchParams("code=abc"), "s1")).toEqual({
-      kind: "error",
-      error: "state_mismatch"
-    });
-  });
-
-  it("reports an OAuth error of the matching attempt", () => {
-    const query = new URLSearchParams("error=access_denied&state=s1");
-    expect(parseAuthorizeCallback(query, "s1")).toEqual({ kind: "error", error: "access_denied" });
   });
 });
 

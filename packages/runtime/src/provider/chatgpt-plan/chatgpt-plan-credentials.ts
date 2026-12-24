@@ -1,28 +1,13 @@
 /**
  * The ChatGPT plan sign-in on disk: the installation's agent-host id and the
- * one registration (issued client id, verified identity, tokens). Sealed under
- * a data key in the OS secure store like the other bulk secrets
- * (`utils/sealed-json.ts`); without a store the sign-in stays in memory.
+ * one registration (issued client id, verified identity, tokens), sealed
+ * (`utils/sealed-record-file.ts`).
  */
 
-import { readFile, unlink } from "node:fs/promises";
 import path from "node:path";
 
 import type { OsSecretStore } from "../../utils/os-secret-store.js";
-import {
-  ensureSealKey,
-  isSealedBlob,
-  readSealKey,
-  sealJson,
-  unsealJson,
-  writeOwnerOnlyFileAtomic,
-  type SealedBlob
-} from "../../utils/sealed-json.js";
-import {
-  noteSuppressedError,
-  unknownErrorCode,
-  unknownErrorMessage
-} from "../../utils/unknown-error.js";
+import { SealedRecordFile } from "../../utils/sealed-record-file.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import type { ChatgptPlanTokens } from "./chatgpt-plan-protocol.js";
 
@@ -45,11 +30,6 @@ export interface ChatgptPlanCredentials {
   /** Opaque, stable id of this installation; chosen once before the first sign-in. */
   agentHostId: string;
   registration?: ChatgptPlanRegistration;
-}
-
-interface SealedFile {
-  version: 1;
-  sealed: SealedBlob;
 }
 
 export function chatgptPlanCredentialsPath(configDir: string): string {
@@ -95,61 +75,14 @@ export function parseCredentials(value: unknown): ChatgptPlanCredentials | undef
   return { agentHostId: value.agentHostId, ...(registration ? { registration } : {}) };
 }
 
-function isSealedFile(value: unknown): value is SealedFile {
-  return isRecord(value) && value.version === 1 && isSealedBlob(value.sealed);
-}
-
-export class ChatgptPlanCredentialStore {
-  constructor(
-    private readonly filePath: string,
-    private readonly secretStore: OsSecretStore | null | undefined
-  ) {}
-
-  async read(): Promise<ChatgptPlanCredentials | undefined> {
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(await readFile(this.filePath, "utf8"));
-    } catch (error) {
-      if (unknownErrorCode(error) !== "ENOENT") {
-        noteSuppressedError("chatgpt-plan-credentials.read", error, "probe");
-      }
-      return undefined;
-    }
-    if (!isSealedFile(parsed)) return parseCredentials(parsed);
-    if (!this.secretStore) return undefined;
-    try {
-      const key = await readSealKey(this.secretStore, CHATGPT_PLAN_KEY_ACCOUNT);
-      if (!key) throw new Error("data key missing from the secure store");
-      return parseCredentials(unsealJson(parsed.sealed, key));
-    } catch (error) {
-      console.warn(
-        `[chatgpt-plan] cannot open the stored sign-in (${unknownErrorMessage(error)}); sign in again`
-      );
-      return undefined;
-    }
-  }
-
-  async write(credentials: ChatgptPlanCredentials): Promise<void> {
-    if (!this.secretStore) return;
-    try {
-      const key = await ensureSealKey(this.secretStore, CHATGPT_PLAN_KEY_ACCOUNT);
-      const doc: SealedFile = {
-        version: 1,
-        sealed: sealJson(credentials, key, CHATGPT_PLAN_KEY_ACCOUNT)
-      };
-      await writeOwnerOnlyFileAtomic(this.filePath, JSON.stringify(doc, null, 2));
-    } catch (error) {
-      console.warn(
-        `[chatgpt-plan] secure store unavailable (${unknownErrorMessage(error)}); the sign-in stays in memory`
-      );
-    }
-  }
-
-  async remove(): Promise<void> {
-    try {
-      await unlink(this.filePath);
-    } catch (error) {
-      if (unknownErrorCode(error) !== "ENOENT") throw error;
-    }
+export class ChatgptPlanCredentialStore extends SealedRecordFile<ChatgptPlanCredentials> {
+  constructor(file: string, secretStore: OsSecretStore | null | undefined) {
+    super({
+      file,
+      label: "chatgpt-plan",
+      keyAccount: CHATGPT_PLAN_KEY_ACCOUNT,
+      secretStore: () => secretStore,
+      parse: parseCredentials
+    });
   }
 }

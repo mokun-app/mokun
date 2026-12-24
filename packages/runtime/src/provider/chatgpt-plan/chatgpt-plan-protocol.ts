@@ -2,21 +2,15 @@
  * "Sign in with ChatGPT" plan usage for an open-source / locally hosted app:
  * OAuth 2.0 + OIDC with PKCE against auth.openai.com, a public client (no
  * secret) registered dynamically on first sign-in. Pure protocol steps here —
- * URL building, callback parsing, the three token-endpoint calls, ID-token
- * verification; state and storage live beside it.
+ * URL building, the three token-endpoint calls, ID-token verification; the
+ * loopback callback and PKCE are `utils/oauth-loopback.ts`, state and storage
+ * live beside it.
  *
  * Model calls go to the public Responses API (`api.openai.com/v1`), never to
  * ChatGPT's `backend-api`.
  */
 
-import {
-  createHash,
-  createPublicKey,
-  randomBytes,
-  timingSafeEqual,
-  verify,
-  type JsonWebKey
-} from "node:crypto";
+import { createPublicKey, randomBytes, verify, type JsonWebKey } from "node:crypto";
 
 import { signInFailure } from "./chatgpt-plan-copy.js";
 import { truncate } from "../../utils/text-utils.js";
@@ -44,6 +38,15 @@ export const CHATGPT_PLAN_SCOPES = [
   CHATGPT_PLAN_DIRECT_SCOPE
 ].join(" ");
 
+/**
+ * Tried first so a re-sign-in keeps the registration's usual redirect (the
+ * port OpenAI's docs use); any free port otherwise.
+ * @provenance external
+ */
+export const CHATGPT_PLAN_PREFERRED_PORT = 1455;
+/** OpenAI accepts only this path on `127.0.0.1` (never `localhost`); the port may differ. */
+export const CHATGPT_PLAN_CALLBACK_PATH = "/auth/callback";
+
 const DYNAMIC_CLIENT_ID = "dynamic_agent_client";
 const HOST_ID_PREFIX = "urn:uuid:";
 
@@ -70,12 +73,6 @@ export class ChatgptPlanHttpError extends Error {
   }
 }
 
-const base64url = (bytes: Buffer): string => bytes.toString("base64url");
-
-export function randomUrlToken(byteLength = 32): string {
-  return base64url(randomBytes(byteLength));
-}
-
 /** An opaque, stable id for this installation; chosen once, before the first sign-in. */
 export function mintAgentHostId(): string {
   const bytes = randomBytes(16);
@@ -83,11 +80,6 @@ export function mintAgentHostId(): string {
   bytes[8] = (bytes[8]! & 0x3f) | 0x80;
   const hex = bytes.toString("hex");
   return `${HOST_ID_PREFIX}${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-}
-
-export function createPkcePair(): { verifier: string; challenge: string } {
-  const verifier = randomUrlToken(32);
-  return { verifier, challenge: base64url(createHash("sha256").update(verifier).digest()) };
 }
 
 export interface AuthorizeRequest {
@@ -123,42 +115,6 @@ export function buildAuthorizeUrl(request: AuthorizeRequest): string {
   params.set("code_challenge_method", "S256");
   params.set("code_challenge", request.codeChallenge);
   return url.toString();
-}
-
-export type CallbackResult =
-  | { kind: "code"; code: string; clientId?: string; scope?: string }
-  | { kind: "error"; error: string; description?: string };
-
-function sameSecret(a: string, b: string): boolean {
-  const left = Buffer.from(a);
-  const right = Buffer.from(b);
-  return left.length === right.length && timingSafeEqual(left, right);
-}
-
-/** The loopback request's query, checked against the pending attempt's `state`. */
-export function parseAuthorizeCallback(
-  query: URLSearchParams,
-  expectedState: string
-): CallbackResult {
-  const state = query.get("state");
-  if (!state || !sameSecret(state, expectedState)) {
-    return { kind: "error", error: "state_mismatch" };
-  }
-  const error = query.get("error");
-  if (error) {
-    const description = query.get("error_description");
-    return { kind: "error", error, ...(description ? { description } : {}) };
-  }
-  const code = query.get("code");
-  if (!code) return { kind: "error", error: "missing_code" };
-  const clientId = query.get("client_id");
-  const scope = query.get("scope");
-  return {
-    kind: "code",
-    code,
-    ...(clientId ? { clientId } : {}),
-    ...(scope ? { scope } : {})
-  };
 }
 
 export interface ChatgptPlanTokens {
