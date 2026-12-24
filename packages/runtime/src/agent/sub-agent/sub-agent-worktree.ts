@@ -14,6 +14,8 @@
  * outside the sandbox, so it never follows a link (`sub-agent-worktree-entries.ts`);
  * git-ignored files the sub-agent made are merged or reported as not applied,
  * which keeps the worktree; only a folder tagged as a cache is left behind.
+ * Consent files never merge, and of `.mokun/` only what the user keeps does
+ * (`sub-agent-worktree-scope.ts`).
  *
  * Not a git repository, or a dirty tree too large to mirror: the sub-agent
  * shares the parent's workspace as before, and its report says so.
@@ -95,6 +97,8 @@ export type SubAgentMergeConflictReason =
   | "ignored-exists"
   /** A git-ignored folder, too large to merge file by file, holding what the parent does not. */
   | "ignored-bulk"
+  /** A permission, settings, hook, agent or connector file: only the user changes it. */
+  | "consent"
   /** No undo snapshot could be taken. */
   | "checkpoint"
   /** A link (or a folder through one) that leaves the workspace — never followed. */
@@ -342,6 +346,15 @@ export async function mergeSubAgentWorktree(
     target.recordAfterWrite?.(relative);
     result.applied.push(relative);
   };
+  for (const relative of changed.consent) {
+    try {
+      if (!sameEntry(await readEntry(mine, relative), await readEntry(parent, relative))) {
+        conflict(relative, "consent");
+      }
+    } catch (error) {
+      conflict(relative, "consent", unknownErrorMessage(error));
+    }
+  }
   const entries = [
     ...changed.tracked.map((relative) => [relative, false] as const),
     ...changed.ignored.map((relative) => [relative, true] as const)
@@ -430,6 +443,7 @@ const CONFLICT_COPY: Record<SubAgentMergeConflictReason, string> = {
   "parent-changed": "you changed this file while it worked",
   "ignored-exists": "your workspace has its own copy of this git-ignored file",
   "ignored-bulk": "git-ignored folder",
+  consent: "only the user changes it",
   checkpoint: "no undo snapshot could be taken",
   "unsafe-link": "refused, link not followed",
   unsupported: "not a plain file",
@@ -453,7 +467,10 @@ function capped(lines: string[]): string[] {
 export function formatSubAgentMerge(result: SubAgentMergeResult): string {
   const sections: string[] = [];
   const folders = result.conflicts.filter((conflict) => conflict.reason === "ignored-bulk");
-  const files = result.conflicts.filter((conflict) => conflict.reason !== "ignored-bulk");
+  const consent = result.conflicts.filter((conflict) => conflict.reason === "consent");
+  const files = result.conflicts.filter(
+    (conflict) => conflict.reason !== "ignored-bulk" && conflict.reason !== "consent"
+  );
   if (files.length > 0) {
     const lines = files.map((conflict) => {
       const why = conflict.detail
@@ -464,6 +481,14 @@ export function formatSubAgentMerge(result: SubAgentMergeResult): string {
     sections.push(
       "[worktree merge] The sub-agent's versions of these files were NOT applied. " +
         "Compare and merge them yourself:\n" +
+        capped(lines).join("\n")
+    );
+  }
+  if (consent.length > 0) {
+    const lines = consent.map((entry) => `- ${entry.path} (its version: ${entry.theirs})`);
+    sections.push(
+      "[worktree merge] Not taken over: files that grant or run something (permissions, " +
+        "settings, hooks and their scripts, agents, connectors) are the user's to change:\n" +
         capped(lines).join("\n")
     );
   }

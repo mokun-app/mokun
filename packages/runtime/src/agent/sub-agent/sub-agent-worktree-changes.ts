@@ -20,6 +20,7 @@ import {
   unmergedInFolder,
   type EntryRoots
 } from "./sub-agent-worktree-entries.js";
+import { worktreeEntryScopes } from "./sub-agent-worktree-scope.js";
 
 /** The subject of the commit that holds the parent's state at spawn. */
 export const BASE_COMMIT_SUBJECT = "mokun: sub-agent base";
@@ -74,9 +75,7 @@ export async function isTaggedCache(mine: EntryRoots, folder: string): Promise<b
 }
 
 function nulList(output: string): string[] {
-  return output
-    .split("\0")
-    .filter((entry) => entry && !isHarnessPath(entry) && !isLinkedDependency(entry));
+  return output.split("\0").filter((entry) => entry && !isLinkedDependency(entry));
 }
 
 /** Count regular files under `dir` (lstat walk, links not followed), up to `limit + 1`. */
@@ -99,6 +98,8 @@ export interface ChangedEntries {
   unreadable: Array<{ path: string; detail: string }>;
   /** Ignored folders too large to merge file by file. */
   bulk: Array<{ path: string; files: number }>;
+  /** Consent files the sub-agent wrote: never merged. */
+  consent: string[];
 }
 
 /**
@@ -108,6 +109,7 @@ export interface ChangedEntries {
  * ignored folders are counted, not listed file by file.
  */
 export async function collectChangedEntries(worktree: {
+  repoRoot: string;
   root: string;
   baseCommit: string;
 }): Promise<ChangedEntries> {
@@ -140,7 +142,7 @@ export async function collectChangedEntries(worktree: {
       "--directory",
       "-z"
     ])
-  );
+  ).filter((entry) => !isHarnessPath(entry.replace(/\/$/, "")));
   const ignored: string[] = [];
   const bulk: ChangedEntries["bulk"] = [];
   let budget = MAX_MERGED_IGNORED_FILES;
@@ -170,7 +172,35 @@ export async function collectChangedEntries(worktree: {
       )
     );
   }
-  return { tracked, ignored, unreadable, bulk };
+  // `.mokun` is listed file by file: its state must not count against the folder budget.
+  ignored.push(
+    ...nulList(
+      await git(worktree.root, [
+        "ls-files",
+        "--others",
+        "--ignored",
+        "--exclude-standard",
+        "-z",
+        "--",
+        ".mokun"
+      ])
+    )
+  );
+  const scopeOf = worktreeEntryScopes(worktree.repoRoot);
+  const consent: string[] = [];
+  /** Drops `.mokun` state and sets consent files aside; the rest merges. */
+  const mergeable = (relative: string): boolean => {
+    const scope = scopeOf(relative);
+    if (scope === "consent") consent.push(relative);
+    return scope === "ordinary";
+  };
+  return {
+    tracked: tracked.filter(mergeable),
+    ignored: ignored.filter(mergeable),
+    unreadable: unreadable.filter((entry) => scopeOf(entry.path) !== "state"),
+    bulk,
+    consent
+  };
 }
 
 /** One entry of an abandoned worktree the parent does not hold; `detail` when it says more. */
@@ -208,13 +238,13 @@ export async function unmergedInAbandonedWorktree(
 ): Promise<UnmergedEntry[]> {
   try {
     const baseCommit = await abandonedBase(root, branch);
-    const changed = await collectChangedEntries({ root, baseCommit });
+    const changed = await collectChangedEntries({ repoRoot, root, baseCommit });
     const parent = entryRoots(repoRoot);
     const mine = entryRoots(root);
     const unmerged: UnmergedEntry[] = [...changed.unreadable];
     const held = async (relative: string): Promise<boolean> =>
       sameEntry(await readEntry(mine, relative), await readEntry(parent, relative));
-    for (const relative of [...changed.tracked, ...changed.ignored]) {
+    for (const relative of [...changed.tracked, ...changed.ignored, ...changed.consent]) {
       try {
         if (await held(relative)) continue;
         const cache =
