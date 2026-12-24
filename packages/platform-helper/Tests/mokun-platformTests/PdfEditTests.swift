@@ -173,6 +173,20 @@ func redactLeavesXmpThatOnlySpellsTheTextInMarkupOrDates(word: String) throws {
   #expect(try !fileMentions(result.out, "Jonas Beispiel"))
 }
 
+@Test(arguments: [String.Encoding.utf8, .utf16, .utf16LittleEndian, .utf32BigEndian])
+func aPacketWithADocumentTypeIsSearchedAsWrittenAndNeverExpanded(encoding: String.Encoding) throws {
+  var entities = "<!ENTITY a0 \"Jo\">"
+  for level in 1...9 {
+    entities += "<!ENTITY a\(level) \"\(String(repeating: "&a\(level - 1);", count: 10))\">"
+  }
+  let packet = "<?xpacket begin=\"\"?><!DOCTYPE x [\(entities)<!ENTITY twice \"&a0;&a0;\">]><x>&twice;&a9;</x>"
+  let data = try #require(packet.data(using: encoding))
+
+  // "JoJo" exists only once an entity is expanded; "Jo" is written in the packet.
+  #expect(!xmpMentions(data, "JoJo"))
+  #expect(xmpMentions(data, "Jo"))
+}
+
 @Test func extractedPagesLeaveTheOtherPagesBehind() throws {
   let folder = try scratchFolder()
   defer { try? FileManager.default.removeItem(at: folder) }

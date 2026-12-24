@@ -62,13 +62,27 @@ private func xmlValuesHold(_ node: XMLNode, _ find: String) -> Bool {
   return (attributes + (node.children ?? [])).contains { xmlValuesHold($0, find) }
 }
 
-/// Whether an XMP packet says `find`. One that cannot be parsed is searched whole.
-private func xmpMentions(_ data: Data, _ find: String) -> Bool {
-  if let xml = try? XMLDocument(data: data, options: .nodeLoadExternalEntitiesNever) {
+/// XMP never needs a document type, and the parser expands the entities one
+/// declares without bound. Judged on the bytes without their NULs, which spells
+/// the markup alike in UTF-8, -16 and -32; any other encoding could hide it.
+private func isSafeToParse(_ data: Data) -> Bool {
+  let text = String(decoding: data.filter { $0 != 0 }, as: UTF8.self)
+  if text.contains("<!DOCTYPE") { return false }
+  if let declared = text.firstMatch(of: /<\?xml\s[^>]*?encoding\s*=\s*["']([^"']*)/)?.1.lowercased(),
+    !["utf-8", "utf-16", "utf-32"].contains(where: { declared.hasPrefix($0) })
+  {
+    return false
+  }
+  return text.drop { $0.isWhitespace || $0 == "\u{FEFF}" || $0 == "\u{FFFD}" }.hasPrefix("<")
+}
+
+/// Whether an XMP packet says `find`. One that is not parsed is searched whole.
+func xmpMentions(_ data: Data, _ find: String) -> Bool {
+  if isSafeToParse(data), let xml = try? XMLDocument(data: data, options: .nodeLoadExternalEntitiesNever) {
     return xmlValuesHold(xml, find)
   }
   guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .utf16) else { return true }
-  return text.range(of: find, options: .caseInsensitive) != nil
+  return text.replacingOccurrences(of: "\0", with: "").range(of: find, options: .caseInsensitive) != nil
 }
 
 private func catalogXmp(_ document: CGPDFDocument?) -> Data? {
