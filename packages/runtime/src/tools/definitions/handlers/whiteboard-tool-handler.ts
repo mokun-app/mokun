@@ -6,6 +6,7 @@ import {
   type WhiteboardEditResult
 } from "../../whiteboard-edit.js";
 import { ignoredSpecKeyNotes } from "../../whiteboard-input-notes.js";
+import { cutNotes, titleCuts } from "../../whiteboard-field-cuts.js";
 import { outlineWhiteboard, whiteboardHints } from "../../whiteboard-lint.js";
 import { applyWhiteboardOps, coerceWhiteboardOps } from "../../whiteboard-ops.js";
 import { splitMindMapInput, type MindMapSplit } from "../../whiteboard-mindmap-input.js";
@@ -167,7 +168,8 @@ function buildEdit(
         elementsAdded: ownedElements(start).length
       },
       errors: [...(preview?.rejected ?? [])],
-      dropped: [...(preview?.dropped ?? [])]
+      // The call's `title` names a new board; the preview of the spec has not read it.
+      dropped: [...(preview?.dropped ?? []), ...cutNotes("board", titleCuts(input.fallbackTitle))]
     };
   }
   // Maps pulled out of the board input (and what was linked to them) apply after it, named as the input named them.

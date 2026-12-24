@@ -14,6 +14,7 @@ import { EditorContext, type EditorLayers } from "./context.js";
 import { h } from "./dom.js";
 import { Exporter } from "./export.js";
 import type { EditorTheme, WhiteboardHost } from "./host.js";
+import { watchFieldLimits } from "./ui-limits.js";
 import { installKeyboard } from "./keyboard.js";
 import { OverlayView, type OverlayCallbacks } from "./overlay.js";
 import { Persistence } from "./persistence.js";
@@ -173,6 +174,7 @@ export function mountWhiteboardEditor(
   const clipboard = new Clipboard(context, actions, pointer, (file) => exporter.import(file));
   const persistence = new Persistence(context, lifetime.signal);
   const search = new SearchBar(context, overlayView);
+  watchFieldLimits(root, lifetime.signal);
   actions.hooks = {
     editText: (id, editOptions) => text.open(id, editOptions),
     commitEditing: () => text.commit(),

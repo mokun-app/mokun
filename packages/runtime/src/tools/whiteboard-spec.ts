@@ -37,10 +37,19 @@ import {
   isWhiteboardColor,
   normalizeWhiteboardColor,
   WHITEBOARD_DEFAULT_BOARD_COLOR,
+  WHITEBOARD_LIMITS,
   type WhiteboardSpec
 } from "./whiteboard-spec-types.js";
 
 import { truncate } from "../utils/text-utils.js";
+import {
+  commentCuts,
+  connectorCuts,
+  connectorName,
+  cutNotes,
+  titleCuts
+} from "./whiteboard-field-cuts.js";
+import { isRecord } from "../utils/unknown-record.js";
 export * from "./whiteboard-spec-types.js";
 export {
   elementWords,
@@ -98,6 +107,7 @@ export function normalizeWhiteboardSpec(input: unknown): NormalizedWhiteboardSpe
     (frame) => unplacedFrameIds.has(frame.id),
     freeElements.flatMap((element) => (element.kind === "stroke" ? [] : [element.box]))
   );
+  dropped.push(...cutNotes("board", titleCuts(raw.title)), ...annotationCutNotes(raw));
   const connectors = normalizeConnectors(
     raw.connectors,
     boardRefResolver({ frames, elements: freeElements }),
@@ -111,7 +121,7 @@ export function normalizeWhiteboardSpec(input: unknown): NormalizedWhiteboardSpe
     schemaVersion: 2,
     title:
       typeof raw.title === "string" && raw.title.trim()
-        ? truncate(raw.title.trim(), 200, "")
+        ? truncate(raw.title.trim(), WHITEBOARD_LIMITS.boardTitleChars, "")
         : "Whiteboard",
     board,
     tweaks,
@@ -123,6 +133,17 @@ export function normalizeWhiteboardSpec(input: unknown): NormalizedWhiteboardSpe
     ...(Object.keys(reactions).length > 0 ? { reactions } : {})
   };
   return { spec, dropped, rejected };
+}
+
+/** Connector and comment fields the limits cut. */
+function annotationCutNotes(raw: Record<string, unknown>): string[] {
+  const list = (value: unknown) => (Array.isArray(value) ? value.filter(isRecord) : []);
+  return [
+    ...list(raw.connectors).flatMap((entry) =>
+      cutNotes(connectorName(entry), connectorCuts(entry))
+    ),
+    ...list(raw.comments).flatMap((entry) => cutNotes("comment", commentCuts(entry)))
+  ];
 }
 
 /** The spec as an object: a JSON string is parsed, anything else unreadable is reported. */

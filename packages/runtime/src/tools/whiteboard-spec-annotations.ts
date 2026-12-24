@@ -3,6 +3,7 @@
  * Browser-safe: the editor core bundles this module.
  */
 
+import { cutNotes, tweakCuts } from "./whiteboard-field-cuts.js";
 import { clampNumber, coerceId, truncateText } from "./whiteboard-spec-elements.js";
 import { refId } from "./whiteboard-spec-connectors.js";
 import {
@@ -23,12 +24,13 @@ function normalizeTweak(value: unknown, dropped: string[]): WhiteboardTweak | nu
     return null;
   }
   const kind: "color" | "number" = raw.kind;
+  dropped.push(...cutNotes("tweaks", tweakCuts(raw.label)));
   if (kind === "color") {
     return {
       id: coerceId(raw.id, "tweak"),
       label:
         typeof raw.label === "string" && raw.label.trim()
-          ? truncate(raw.label.trim(), 120, "")
+          ? truncate(raw.label.trim(), WHITEBOARD_LIMITS.tweakLabelChars, "")
           : "Color",
       kind,
       value: normalizeWhiteboardColor(raw.value, WHITEBOARD_DEFAULT_TEXT_COLOR)
@@ -40,7 +42,7 @@ function normalizeTweak(value: unknown, dropped: string[]): WhiteboardTweak | nu
     id: coerceId(raw.id, "tweak"),
     label:
       typeof raw.label === "string" && raw.label.trim()
-        ? truncate(raw.label.trim(), 120, "")
+        ? truncate(raw.label.trim(), WHITEBOARD_LIMITS.tweakLabelChars, "")
         : "Value",
     kind,
     value: clampNumber(raw.value, min, max, min),

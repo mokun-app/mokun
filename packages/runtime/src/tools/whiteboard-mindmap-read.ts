@@ -17,6 +17,7 @@ import { parseJsonText } from "./whiteboard-input-coerce.js";
 import { WHITEBOARD_MIND_MAP_FORM, WHITEBOARD_MIND_NODE_OP } from "./whiteboard-shorthand.js";
 
 import { truncate } from "../utils/text-utils.js";
+import { WHITEBOARD_LIMITS } from "./whiteboard-spec-types.js";
 type Raw = Record<string, unknown>;
 
 /** Caps for the shorthand: a readable map, not a dump. */
@@ -119,6 +120,8 @@ interface ReadBudget {
   cut: number;
   /** Items with no words to show: not on the map. */
   unread: number;
+  /** Node texts longer than a node holds, as sent. */
+  long: string[];
 }
 
 function parseNode(value: unknown, depth: number, budget: ReadBudget): MindTree | undefined {
@@ -152,7 +155,9 @@ function parseNode(value: unknown, depth: number, budget: ReadBudget): MindTree 
     return undefined;
   }
   budget.nodes -= 1;
-  const node: MindTree = { text: truncate(text, 400, ""), ...(id ? { id } : {}), children: [] };
+  if (text.length > WHITEBOARD_LIMITS.mindNodeChars) budget.long.push(text);
+  const kept = truncate(text, WHITEBOARD_LIMITS.mindNodeChars, "");
+  const node: MindTree = { text: kept, ...(id ? { id } : {}), children: [] };
   if (depth >= MIND_MAX_DEPTH) {
     budget.cut += children.length;
     return node;
@@ -189,8 +194,9 @@ export function parseMindMapInput(raw: Raw): {
   tree: MindTree | undefined;
   cut: number;
   unread: number;
+  long: string[];
 } {
-  const budget: ReadBudget = { nodes: MIND_MAX_NODES, cut: 0, unread: 0 };
+  const budget: ReadBudget = { nodes: MIND_MAX_NODES, cut: 0, unread: 0, long: [] };
   const key = MIND_KEYS.find((item) => raw[item] !== undefined);
   let value = key ? coerceJson(raw[key]) : undefined;
   let rootRaw: Raw = { ...raw };
@@ -215,7 +221,7 @@ export function parseMindMapInput(raw: Raw): {
   for (const item of MIND_KEYS) delete rootRaw[item];
   // The root's children live beside it or inside `{mindmap: {…}}`.
   const tree = parseNode(rootRaw, 0, budget);
-  return { tree, cut: budget.cut, unread: budget.unread };
+  return { tree, cut: budget.cut, unread: budget.unread, long: budget.long };
 }
 
 /** Every node's words in `tree`, loosely compared (case and spacing). */

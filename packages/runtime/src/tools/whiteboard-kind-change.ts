@@ -16,7 +16,6 @@ import {
   type WhiteboardText
 } from "./whiteboard-spec-types.js";
 
-import { truncate } from "../utils/text-utils.js";
 type Raw = Record<string, unknown>;
 
 /** Kinds that hold words and trade places on a kind change. */
@@ -82,7 +81,7 @@ export function resolveKindChange(
     // A card's words are its title: `text` sent with the change names it, like on an add.
     const title =
       sent.title ?? (typeof sent.text === "string" ? sent.text : undefined) ?? sent.content;
-    raw.title = typeof title === "string" ? title : truncate(contentText(words), 300, "");
+    raw.title = typeof title === "string" ? title : contentText(words);
     if (title === sent.text) delete raw.text;
   } else if (sent.content === undefined) {
     raw.content = words;

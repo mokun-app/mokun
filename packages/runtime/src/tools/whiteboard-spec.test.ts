@@ -138,7 +138,7 @@ describe("normalizeWhiteboardSpec", () => {
       ]
     });
     expect(spec.frames).toHaveLength(WHITEBOARD_LIMITS.frames + 3);
-    expect(dropped).toEqual([]);
+    expect(dropped).toEqual([expect.stringContaining("text cut to 8000 of 20000 characters")]);
     const element = spec.frames[0]!.elements[0]!;
     if (element.kind !== "text") throw new Error("expected text");
     expect(element.box.x).toBe(WHITEBOARD_LIMITS.coordinateMin);

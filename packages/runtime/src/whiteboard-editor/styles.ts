@@ -204,6 +204,9 @@ export const EDITOR_CSS = `
 .wb-frame-title input:focus{background:var(--panel);box-shadow:0 0 0 2px var(--accent-ring);}
 .wb-toast{left:50%;bottom:74px;transform:translateX(-50%);padding:10px 16px;border-radius:14px;font-weight:500;max-width:80%;
   text-align:center;}
+.wb-limit{display:none;left:50%;bottom:122px;transform:translateX(-50%);padding:5px 11px;border-radius:10px;
+  color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums;pointer-events:none;}
+.wb-limit.is-full{color:var(--danger);font-weight:600;}
 .wb-banner{left:50%;top:64px;transform:translateX(-50%);padding:8px 8px 8px 14px;border-radius:16px;display:flex;align-items:center;
   gap:10px;}
 .wb-empty{left:50%;top:50%;transform:translate(-50%,-50%);padding:28px;border-radius:24px;width:min(640px,calc(100% - 48px));

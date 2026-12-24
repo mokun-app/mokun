@@ -5,6 +5,7 @@
  */
 
 import { truncate } from "../utils/text-utils.js";
+import { cutNotes, elementCuts } from "./whiteboard-field-cuts.js";
 import { readAlign, readFont, readLineHeight, readTracking } from "./whiteboard-design.js";
 import {
   contentText,
@@ -185,7 +186,7 @@ function normalizeMarks(value: unknown): WhiteboardText["marks"] | undefined {
       ...(href ? { href } : {})
     });
   }
-  return marks.length > 0 ? marks.slice(0, 200) : undefined;
+  return marks.length > 0 ? marks.slice(0, WHITEBOARD_LIMITS.textMarks) : undefined;
 }
 
 function normalizeContent(value: unknown): string | WhiteboardText {
@@ -229,6 +230,7 @@ export function normalizeElement(
     dropped.push(`element ${index + 1}: ${explainUnreadableElement(value)}`);
   if (!element) return null;
   dropped.push(...readingNotes(element, raw, index, placement?.paper));
+  dropped.push(...cutNotes(`element ${index + 1}`, elementCuts(element.kind, raw)));
   const withCommon = withCommonAttributes(element, raw);
   return typeof raw.id === "string" && raw.id.trim() ? withCommon : giveReadableId(withCommon);
 }
@@ -409,7 +411,7 @@ function normalizeImageElement(
     );
     return null;
   }
-  const alt = truncateText(raw.alt, 300).trim();
+  const alt = truncateText(raw.alt, WHITEBOARD_LIMITS.imageAltChars).trim();
   return {
     id: coerceId(raw.id, "el"),
     kind: "image",

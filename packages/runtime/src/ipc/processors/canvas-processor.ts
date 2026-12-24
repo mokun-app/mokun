@@ -72,16 +72,31 @@ async function saveBoardForUser(
     },
     { writeRoots: [saveRoot] }
   );
-  const { saved, spec, revision } = await saveWhiteboardContent(saveRoot, abs, rel, args.spec, {
-    mode: current ? "updated" : "created",
-    // The save names its subjects from `saveRoot`, not the manager's root.
-    checkpointManager: change
-      ? { recordBeforeWrite: (subject) => void change.record(path.resolve(saveRoot, subject)) }
-      : undefined,
-    baseRevision
-  });
+  const { saved, spec, revision, cuts } = await saveWhiteboardContent(
+    saveRoot,
+    abs,
+    rel,
+    args.spec,
+    {
+      mode: current ? "updated" : "created",
+      // The save names its subjects from `saveRoot`, not the manager's root.
+      checkpointManager: change
+        ? { recordBeforeWrite: (subject) => void change.record(path.resolve(saveRoot, subject)) }
+        : undefined,
+      baseRevision
+    }
+  );
   change?.settle();
-  return { handled: true, result: { success: saved.success, path: saved.path, spec, revision } };
+  return {
+    handled: true,
+    result: {
+      success: saved.success,
+      path: saved.path,
+      spec,
+      revision,
+      ...(cuts.length > 0 ? { cuts } : {})
+    }
+  };
 }
 
 /**

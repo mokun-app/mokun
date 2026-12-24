@@ -14,6 +14,7 @@ import {
   chatProjectLibraryRoot,
   chatSessionRoot
 } from "./chat-session-layout.js";
+import { artifactSpecKind } from "../tools/definitions/handlers/artifact-manifest.js";
 import { lineageWireFields, sessionLineageReader } from "./artifact-lineage.js";
 import { lineageFactsReader } from "./artifact-lineage-facts.js";
 import {
@@ -71,23 +72,6 @@ export interface ProjectArtifactsListing {
 /** Areas of a chat that hold deliverables (uploads are the user's, not the chat's). */
 const DELIVERABLE_AREAS = [CHAT_ARTIFACTS_DIR, CHAT_SKILL_OUTPUT_DIR] as const;
 const HTML_PAGE = /\.x?html?$/i;
-
-/** The spec kind an HTML artifact's manifest points at (`.mokun/<name>.artifact.json`). */
-function artifactSpecKind(abs: string): ProjectArtifactEntry["specKind"] {
-  try {
-    const manifest = JSON.parse(
-      fs.readFileSync(
-        path.join(path.dirname(abs), ".mokun", `${path.basename(abs)}.artifact.json`),
-        "utf8"
-      )
-    ) as { spec?: { kind?: unknown } } | null;
-    const kind = manifest?.spec?.kind;
-    return kind === "dashboard" || kind === "whiteboard" ? kind : undefined;
-  } catch (error) {
-    noteSuppressedError("chat-files.artifactSpecKind", error, "probe");
-    return undefined; // no manifest: a page the chat wrote directly
-  }
-}
 
 /** Valid session ids among a project's `chats/` folders. */
 function projectChatIds(projectRoot: string): string[] {

@@ -5,6 +5,7 @@
  */
 
 import { readFont, readRadius, readShadow } from "./whiteboard-design.js";
+import { cutNotes, frameCuts } from "./whiteboard-field-cuts.js";
 import { ignoredFrameKeyNotes } from "./whiteboard-input-notes.js";
 import { contentBottom, contentRight, expandBoxShorthand } from "./whiteboard-shorthand.js";
 import {
@@ -72,6 +73,7 @@ function normalizeFrame(
   }
   const rawFrame = expandBoxShorthand(frameValue as Record<string, unknown>);
   dropped.push(...ignoredFrameKeyNotes(rawFrame, index));
+  dropped.push(...cutNotes(`frame ${index + 1}`, frameCuts(rawFrame)));
   // No id given: a readable one from the name (`frame_risks`), renumbered on a repeat.
   const id =
     typeof rawFrame.id === "string" && rawFrame.id.trim()
@@ -119,7 +121,7 @@ function normalizeFrame(
     id,
     name:
       typeof rawFrame.name === "string" && rawFrame.name.trim()
-        ? rawFrame.name.trim().slice(0, 120)
+        ? rawFrame.name.trim().slice(0, WHITEBOARD_LIMITS.frameNameChars)
         : `Frame ${run.frames.length + 1}`,
     box,
     tweakIds,

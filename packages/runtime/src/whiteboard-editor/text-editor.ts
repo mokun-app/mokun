@@ -15,10 +15,11 @@ import {
 } from "../tools/whiteboard-connector-route.js";
 import { targetBoardRect } from "../tools/whiteboard-geometry.js";
 import { contentText } from "../tools/whiteboard-shorthand.js";
-import type {
-  WhiteboardElement,
-  WhiteboardSpec,
-  WhiteboardText
+import {
+  WHITEBOARD_LIMITS,
+  type WhiteboardElement,
+  type WhiteboardSpec,
+  type WhiteboardText
 } from "../tools/whiteboard-spec-types.js";
 import { deleteItems, locate, resizeItem } from "./commands.js";
 import { patchFrame } from "./commands-board.js";
@@ -31,6 +32,7 @@ import type { Point } from "./hit-test.js";
 import { htmlToRich, richToHtml, sameRich } from "./rich-text.js";
 import { fitFontSize } from "./text-fit.js";
 import { cellLook, lookOf, type FieldLook } from "./text-field-look.js";
+import { fittingText, limitField } from "./ui-limits.js";
 
 type Target =
   | { kind: "rich"; id: string }
@@ -38,6 +40,15 @@ type Target =
   | { kind: "label"; id: string; index: number | undefined; at: number }
   | { kind: "cell"; id: string; row: number; col: number }
   | { kind: "card"; id: string };
+
+type PlainTarget = Exclude<Target, { kind: "rich" }>;
+
+const PLAIN_LIMITS: Record<PlainTarget["kind"], number> = {
+  cell: WHITEBOARD_LIMITS.cellChars,
+  card: WHITEBOARD_LIMITS.cardTitleChars,
+  frame: WHITEBOARD_LIMITS.frameNameChars,
+  label: WHITEBOARD_LIMITS.connectorLabelChars
+};
 
 interface Session {
   target: Target;
@@ -210,7 +221,12 @@ export class TextEditor {
         index: options.label,
         at: connector.labels?.[options.label]?.at ?? 0.5
       };
-    // No label index: add one (where double-clicked, else halfway).
+    // No label index: add one (where double-clicked, else halfway), unless the line is full.
+    const full = WHITEBOARD_LIMITS.connectorLabels;
+    if ((connector.labels?.length ?? 0) >= full) {
+      this.context.store.toast(`${full}/${full}`);
+      return undefined;
+    }
     const layout = options.labelAt ? connectorLayout(spec, connector) : undefined;
     const at = layout && options.labelAt ? connectorFractionAt(layout, options.labelAt) : 0.5;
     return { kind: "label", id, index: undefined, at };
@@ -229,12 +245,13 @@ export class TextEditor {
     // Pasted text arrives plain: the board's own marks are the only formatting.
     field.addEventListener("paste", (event) => {
       event.preventDefault();
-      document.execCommand("insertText", false, event.clipboardData?.getData("text/plain") ?? "");
+      const pasted = event.clipboardData?.getData("text/plain") ?? "";
+      document.execCommand("insertText", false, fittingText(field, pasted));
     });
-    return field;
+    return limitField(field, WHITEBOARD_LIMITS.textChars);
   }
 
-  private plainField(text: string, target: Target): HTMLTextAreaElement {
+  private plainField(text: string, target: PlainTarget): HTMLTextAreaElement {
     const field = document.createElement("textarea");
     const pill = target.kind === "frame" || target.kind === "label";
     field.className = `wb-editor-field${pill ? " is-pill" : target.kind === "cell" ? " is-cell" : " is-card"}`;
@@ -249,7 +266,7 @@ export class TextEditor {
           : target.kind === "card"
             ? "Card title"
             : "";
-    return field;
+    return limitField(field, PLAIN_LIMITS[target.kind]);
   }
 
   private placeCaret(field: HTMLTextAreaElement | HTMLDivElement, selectAll: boolean): void {

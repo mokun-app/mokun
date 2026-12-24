@@ -6,10 +6,11 @@
  */
 
 import { elementBoardRect } from "../tools/whiteboard-geometry.js";
-import type {
-  WhiteboardConnector,
-  WhiteboardElement,
-  WhiteboardSpec
+import {
+  WHITEBOARD_LIMITS,
+  type WhiteboardConnector,
+  type WhiteboardElement,
+  type WhiteboardSpec
 } from "../tools/whiteboard-spec-types.js";
 import { contentText } from "../tools/whiteboard-shorthand.js";
 import { truncate } from "../utils/text-utils.js";
@@ -138,10 +139,12 @@ export class Clipboard {
     const result = insertItem(this.context.store.state.spec, {
       kind: "sticky",
       at: { x: at.x - 100, y: at.y - 100 },
-      text: truncate(text, 2000, ""),
+      text: truncate(text, WHITEBOARD_LIMITS.textChars, ""),
       color: this.context.store.state.stickyColor
     });
     this.actions.commit(result.spec, { selection: [result.id] });
+    if (text.length > WHITEBOARD_LIMITS.textChars)
+      this.context.store.toast(`✂ ${WHITEBOARD_LIMITS.textChars}/${text.length}`);
   }
 
   private async placeImage(file: File, at: Point): Promise<void> {

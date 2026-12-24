@@ -4,8 +4,13 @@
  * rebuild while one of them has focus (it catches up on blur).
  */
 
-import type { WhiteboardFrame, WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
+import {
+  WHITEBOARD_LIMITS,
+  type WhiteboardFrame,
+  type WhiteboardSpec
+} from "../tools/whiteboard-spec-types.js";
 import type { Actions } from "./actions.js";
+import { limitField } from "./ui-limits.js";
 import { deleteItems, duplicateItems, insertItem } from "./commands.js";
 import { addTweak, moveFrameInOrder, patchFrame, setTweak } from "./commands-board.js";
 import type { EditorContext } from "./context.js";
@@ -186,6 +191,7 @@ export class FramesPanel {
     const readOnly = state.readOnly;
     const spec = state.spec;
     const name = h("input", { attrs: { value: frame.name, "aria-label": "Frame name" } });
+    limitField(name, WHITEBOARD_LIMITS.frameNameChars);
     name.readOnly = readOnly;
     name.addEventListener("keydown", (event) => {
       event.stopPropagation();
@@ -241,6 +247,7 @@ export class FramesPanel {
       class: "wb-field",
       attrs: { rows: "2", placeholder: "Presenter notes (not on the board)" }
     });
+    limitField(notes, WHITEBOARD_LIMITS.notesChars);
     notes.value = frame.notes ?? "";
     notes.readOnly = readOnly;
     notes.style.minHeight = "44px";

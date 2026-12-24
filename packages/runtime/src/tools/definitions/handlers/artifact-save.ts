@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { assertBesideArtifact } from "./artifact-resolve.js";
@@ -14,7 +15,9 @@ import {
   resolveArtifactTemplate,
   inferArtifactTitle,
   inferArtifactTypeFromContent,
-  readArtifactManifest,
+  inspectArtifactManifest,
+  requireArtifactManifest,
+  whiteboardSpecAbsPath,
   writeArtifactManifest,
   type ArtifactManifest,
   type ArtifactQualityReport
@@ -26,10 +29,12 @@ import {
 } from "../../../design/design-project-fact.js";
 import { buildWhiteboardDocument, readWhiteboardDocument } from "../../whiteboard-document.js";
 import { WHITEBOARD_EDITOR_BUNDLE } from "../../whiteboard-editor-bundle.generated.js";
+import { whiteboardFieldCuts, type WhiteboardSpecCut } from "../../whiteboard-field-cuts.js";
 import { whiteboardQualityReport } from "../../whiteboard-lint.js";
 import { sameWhiteboard } from "../../whiteboard-merge3.js";
 import {
   normalizeWhiteboardSpec,
+  WHITEBOARD_LIMITS,
   whiteboardSpecRelPath,
   type WhiteboardSpec
 } from "../../whiteboard-spec.js";
@@ -51,7 +56,7 @@ export async function setArtifactBoardHidden(
   rel: string,
   hidden: boolean
 ): Promise<ArtifactManifest> {
-  const previous = await readArtifactManifest(abs);
+  const previous = await requireArtifactManifest(abs);
   if (previous && (previous.hiddenFromBoard === true) === hidden) return previous;
   const now = new Date().toISOString();
   const content = previous ? "" : await readFile(abs, "utf8");
@@ -66,6 +71,9 @@ export async function setArtifactBoardHidden(
     updatedAt: now,
     versions: []
   };
+  // A record made now for a saved board must say so, or it reads as a plain page.
+  if (!previous && existsSync(whiteboardSpecAbsPath(abs)) && (await embeddedSpec(abs)))
+    manifest.spec = { kind: "whiteboard", schemaVersion: 1, path: whiteboardSpecRelPath(rel) };
   if (hidden) manifest.hiddenFromBoard = true;
   else delete manifest.hiddenFromBoard;
   await writeArtifactManifest(abs, manifest);
@@ -165,13 +173,14 @@ export async function saveArtifactContent(
   content: string,
   options: SaveArtifactOptions
 ) {
+  // A save carries the manifest over; one that cannot be read stops it first.
+  const previousManifest = await requireArtifactManifest(abs);
   // Before any mutation: an update/patch that overwrites a good artifact must
   // stay restorable via /rewind (workspace-relative, absolute in the library).
   options.checkpointManager?.recordBeforeWrite(checkpointSubjectPath(abs, workspaceRoot));
   let finalContent = content;
   let autoFixes: string[] = [];
   const isHtml = inferArtifactTypeFromContent(rel, finalContent) === "html";
-  const previousManifest = await readArtifactManifest(abs);
   // A page with a medium (a deck, a mockup, an email — set by its Design
   // project, its manifest or its marker) is the designer's markup, judged in
   // the preview: the save-time fixes for model-written pages do not apply to it.
@@ -246,11 +255,6 @@ export async function saveArtifactContent(
   };
 }
 
-/** Absolute path of the spec JSON beside a whiteboard's HTML. */
-export function whiteboardSpecAbsPath(abs: string): string {
-  return path.join(path.dirname(abs), ".mokun", "specs", `${path.basename(abs)}.whiteboard.json`);
-}
-
 /**
  * The whiteboard saved last under `artifactsRoot` (logical `artifacts/…` path
  * of its HTML), or null. Ops name no artifact when the model means "the board"
@@ -305,14 +309,21 @@ export function whiteboardRevision(specFileText: string): string {
  * embedded in the HTML; the next save writes the sidecar again. A sidecar that
  * is there and cannot be answered for throws: null would let the caller lay a
  * new board over it.
+ *
+ * An unreadable manifest does not say the file is no whiteboard: the board is
+ * still answered from its own data (whether it may be saved is
+ * `requireArtifactManifest`'s answer). A missing manifest beside a sidecar and
+ * a board page is a board too.
  */
 export async function loadWhiteboardSpec(
   abs: string
 ): Promise<{ spec: WhiteboardSpec; revision: string } | null> {
-  const manifest = await readArtifactManifest(abs);
-  if (manifest?.spec?.kind !== "whiteboard") return null;
+  const manifest = await inspectArtifactManifest(abs);
+  if (manifest.kind === "ok" && manifest.manifest.spec?.kind !== "whiteboard") return null;
   const specAbs = whiteboardSpecAbsPath(abs);
   const saved = await readSpecSidecar(specAbs);
+  if (manifest.kind === "absent" && (saved === "missing" || !(await embeddedSpec(abs))))
+    return null;
   if (saved === "missing" || saved === "damaged") {
     const embedded = await embeddedSpec(abs);
     if (embedded) return { spec: embedded, revision: whiteboardRevision(specFileText(embedded)) };
@@ -324,8 +335,11 @@ export async function loadWhiteboardSpec(
     return { spec: saved.spec, revision: whiteboardRevision(saved.text) };
   }
   const text = specFileText(external);
-  assertBesideArtifact(abs, specAbs);
-  await writeFileAtomicAsync(specAbs, text, { durable: false });
+  // A record that could not be read just now may be fine: nothing is written under it.
+  if (manifest.kind !== "unreadable" || manifest.damaged) {
+    assertBesideArtifact(abs, specAbs);
+    await writeFileAtomicAsync(specAbs, text, { durable: false });
+  }
   return { spec: external, revision: whiteboardRevision(text) };
 }
 
@@ -455,6 +469,8 @@ export async function saveWhiteboardContent(
   saved: Awaited<ReturnType<typeof saveArtifactContent>>;
   spec: WhiteboardSpec;
   revision: string;
+  /** Fields of the given spec that the saved board holds only in part. */
+  cuts: WhiteboardSpecCut[];
 }> {
   return oneWriterPerBoard(abs, async () => {
     if (options.baseRevision !== undefined) {
@@ -475,14 +491,16 @@ async function writeWhiteboard(
 ): Promise<Awaited<ReturnType<typeof saveWhiteboardContent>>> {
   const specAbs = whiteboardSpecAbsPath(abs);
   const specRel = whiteboardSpecRelPath(rel);
+  await requireArtifactManifest(abs);
   // Checkpoint BOTH paths before either write (the checkpoint plane is
   // append-only per run, so recording the spec here and the HTML inside
   // saveArtifactContent snapshots both pre-images).
   options.checkpointManager?.recordBeforeWrite(checkpointSubjectPath(specAbs, workspaceRoot));
 
+  const cuts = whiteboardFieldCuts(specInput);
   const normalized = normalizeWhiteboardSpec(specInput).spec;
   if (typeof options.title === "string" && options.title.trim() && options.mode === "created") {
-    normalized.title = truncate(options.title.trim(), 200, "");
+    normalized.title = truncate(options.title.trim(), WHITEBOARD_LIMITS.boardTitleChars, "");
   }
 
   // Version the PREVIOUS spec next to the previous HTML inside the same
@@ -525,6 +543,7 @@ async function writeWhiteboard(
   return {
     saved,
     spec: normalized,
-    revision: whiteboardRevision(specText)
+    revision: whiteboardRevision(specText),
+    cuts
   };
 }

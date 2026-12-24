@@ -10,6 +10,7 @@ import {
   WHITEBOARD_EDITOR_ID
 } from "../tools/whiteboard-document.js";
 import { boardIsEmpty } from "../tools/whiteboard-owners.js";
+import { whiteboardFieldCuts } from "../tools/whiteboard-field-cuts.js";
 import { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";
 import type { WhiteboardSpec } from "../tools/whiteboard-spec-types.js";
 import type { EditorContext } from "./context.js";
@@ -139,6 +140,8 @@ export class Exporter {
     if (store.state.readOnly) return;
     const text = await file.text();
     let spec: WhiteboardSpec | undefined;
+    // Fields of the file that the board holds only in part.
+    let cuts = 0;
     if (/\.html?$/i.test(file.name) || text.trimStart().startsWith("<")) {
       spec = readWhiteboardDocument(text)?.spec;
     } else {
@@ -146,6 +149,7 @@ export class Exporter {
         const parsed: unknown = JSON.parse(text);
         const raw = parsed && typeof parsed === "object" && "spec" in parsed ? parsed.spec : parsed;
         spec = normalizeWhiteboardSpec(raw).spec;
+        cuts = whiteboardFieldCuts(raw).length;
       } catch {
         spec = undefined;
       }
@@ -160,6 +164,6 @@ export class Exporter {
     )
       return;
     store.commit(spec, { selection: [] });
-    store.toast(`Imported “${spec.title}”`);
+    store.toast(`Imported “${spec.title}”${cuts > 0 ? ` · ✂ ${cuts}` : ""}`);
   }
 }

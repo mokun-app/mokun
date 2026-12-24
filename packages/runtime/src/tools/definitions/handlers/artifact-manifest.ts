@@ -6,6 +6,7 @@ import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import { openHarnessOwnedDir } from "../../workspace-write/harness-fs.js";
 import { writeFileAtomicAsync } from "../../../utils/atomic-write.js";
 import { isRecord } from "../../../utils/unknown-record.js";
+import { readWhiteboardDocument } from "../../whiteboard-document.js";
 import { assertBesideArtifact } from "./artifact-resolve.js";
 import { trimEnds } from "../../../utils/char-trim.js";
 
@@ -91,26 +92,124 @@ function artifactMetadataRel(workspaceRoot: string, abs: string): string {
   return path.relative(workspaceRoot, artifactManifestPath(abs));
 }
 
-export async function readArtifactManifest(abs: string): Promise<ArtifactManifest | null> {
+/** Absolute path of the spec JSON beside a whiteboard's HTML. */
+export function whiteboardSpecAbsPath(abs: string): string {
+  return path.join(path.dirname(abs), ".mokun", "specs", `${path.basename(abs)}.whiteboard.json`);
+}
+
+/**
+ * A page's manifest as found: there is none, it is readable, or it is there
+ * and cannot be answered for. The last says nothing about what the page is, so
+ * nothing may be written on the strength of it.
+ */
+export type ArtifactManifestState =
+  | { kind: "absent" }
+  | { kind: "ok"; manifest: ArtifactManifest }
+  | { kind: "unreadable"; damaged: boolean; error: Error };
+
+/**
+ * The manifest exists and cannot be used. `damaged`: it was read and holds no
+ * record (it is written atomically, so it is never seen half-written).
+ * Otherwise the read itself failed and may succeed the next time.
+ */
+function unreadableManifest(abs: string, damaged: boolean, cause: unknown): ArtifactManifestState {
+  const file = `.mokun/${path.basename(artifactManifestPath(abs))}`;
+  const error = new Error(
+    `The artifact's record (${file}) could not be read, so nothing was written; ` +
+      (damaged
+        ? "it is damaged, and the page and its board data do not say what this artifact is. " +
+          "Save under a new path, or delete that record and save again."
+        : "try again."),
+    { cause }
+  );
+  return { kind: "unreadable", damaged, error };
+}
+
+function parseManifest(abs: string, text: string): ArtifactManifestState {
+  let cause: unknown;
   try {
-    return JSON.parse(await readFile(artifactManifestPath(abs), "utf8")) as ArtifactManifest;
+    const parsed: unknown = JSON.parse(text);
+    if (isRecord(parsed)) return { kind: "ok", manifest: parsed as unknown as ArtifactManifest };
   } catch (error) {
-    noteSuppressedError("artifact-manifest.readArtifactManifest", error, "probe");
-    return null;
+    noteSuppressedError("artifact-manifest.parseManifest", error, "probe");
+    cause = error;
+  }
+  return unreadableManifest(abs, true, cause);
+}
+
+function failedManifestRead(abs: string, error: unknown): ArtifactManifestState {
+  if ((error as NodeJS.ErrnoException).code === "ENOENT") return { kind: "absent" };
+  noteSuppressedError("artifact-manifest.failedManifestRead", error, "probe");
+  return unreadableManifest(abs, false, error);
+}
+
+export async function inspectArtifactManifest(abs: string): Promise<ArtifactManifestState> {
+  let text: string;
+  try {
+    text = await readFile(artifactManifestPath(abs), "utf8");
+  } catch (error) {
+    return failedManifestRead(abs, error);
+  }
+  return parseManifest(abs, text);
+}
+
+function inspectArtifactManifestSync(abs: string): ArtifactManifestState {
+  let text: string;
+  try {
+    text = readFileSync(artifactManifestPath(abs), "utf8");
+  } catch (error) {
+    return failedManifestRead(abs, error);
+  }
+  return parseManifest(abs, text);
+}
+
+/** For showing a page: the manifest, or null when there is none to show. */
+export async function readArtifactManifest(abs: string): Promise<ArtifactManifest | null> {
+  const state = await inspectArtifactManifest(abs);
+  return state.kind === "ok" ? state.manifest : null;
+}
+
+/** Whether the page is a whiteboard by its own markup; false also when there is no page. */
+async function pageHoldsBoard(abs: string): Promise<boolean> {
+  try {
+    return readWhiteboardDocument(await readFile(abs, "utf8")) !== null;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
+    throw error;
   }
 }
 
-/** The manifest record of a page, or null (no manifest, unreadable). */
-function readManifestRecord(abs: string): Record<string, unknown> | null {
-  const manifestPath = artifactManifestPath(abs);
-  if (!existsSync(manifestPath)) return null;
-  try {
-    const parsed: unknown = JSON.parse(readFileSync(manifestPath, "utf8"));
-    return isRecord(parsed) ? parsed : null;
-  } catch (error) {
-    noteSuppressedError("artifact-manifest.read-record", error, "probe");
+/**
+ * For a write that carries the manifest over: null when there is none to carry,
+ * which includes a damaged one the other files make redundant (the page is a
+ * board, or nothing says it ever was one); the write then leaves a good record.
+ * Any other unreadable manifest throws.
+ */
+export async function requireArtifactManifest(abs: string): Promise<ArtifactManifest | null> {
+  const state = await inspectArtifactManifest(abs);
+  if (state.kind !== "unreadable") return state.kind === "ok" ? state.manifest : null;
+  if (state.damaged && ((await pageHoldsBoard(abs)) || !existsSync(whiteboardSpecAbsPath(abs))))
     return null;
+  throw state.error;
+}
+
+/**
+ * The spec kind a page's manifest declares. An unreadable manifest beside a
+ * saved board still names a whiteboard: it must not be offered as a plain page.
+ */
+export function artifactSpecKind(abs: string): "dashboard" | "whiteboard" | undefined {
+  const state = inspectArtifactManifestSync(abs);
+  if (state.kind === "unreadable") {
+    return existsSync(whiteboardSpecAbsPath(abs)) ? "whiteboard" : undefined;
   }
+  const kind: unknown = state.kind === "ok" ? state.manifest.spec?.kind : undefined;
+  return kind === "dashboard" || kind === "whiteboard" ? kind : undefined;
+}
+
+/** The manifest record of a page, or null (no manifest, unreadable). */
+function readManifestRecord(abs: string): ArtifactManifest | null {
+  const state = inspectArtifactManifestSync(abs);
+  return state.kind === "ok" ? state.manifest : null;
 }
 
 /** The medium a page's manifest records, or null (no manifest, none recorded, unreadable). */
@@ -278,6 +377,7 @@ export async function versionArtifactPreImage(
 
 export async function artifactSummary(workspaceRoot: string, abs: string, rel: string) {
   const manifest = await readArtifactManifest(abs);
+  const specKind = artifactSpecKind(abs);
   const stats = await stat(abs).catch((error: unknown) => {
     noteSuppressedError("artifact-manifest.artifactSummary", error, "probe");
     return null;
@@ -292,12 +392,14 @@ export async function artifactSummary(workspaceRoot: string, abs: string, rel: s
           template: manifest.template,
           updatedAt: manifest.updatedAt,
           qualityScore: manifest.quality?.score,
-          versions: manifest.versions.length,
+          versions: manifest.versions?.length ?? 0,
           metadataPath: artifactMetadataRel(workspaceRoot, abs),
           // Structured-spec pointer surfaced for the canvas editor — Swift
           // decides the editor chrome from this, never from the sidecar file.
-          ...(manifest.spec ? { specKind: manifest.spec.kind } : {})
+          ...(specKind ? { specKind } : {})
         }
-      : undefined
+      : specKind
+        ? { specKind }
+        : undefined
   };
 }

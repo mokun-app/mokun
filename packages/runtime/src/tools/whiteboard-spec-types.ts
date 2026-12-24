@@ -311,6 +311,16 @@ export const WHITEBOARD_LIMITS = {
   anchorChars: 200,
   pageTitleChars: 120,
   commentChars: 2_000,
+  boardTitleChars: 200,
+  frameNameChars: 120,
+  connectorLabelChars: 120,
+  cardTitleChars: 300,
+  cardTextChars: 2_000,
+  assigneeChars: 60,
+  imageAltChars: 300,
+  mindNodeChars: 400,
+  tweakLabelChars: 120,
+  textMarks: 200,
   /** ~2.2 MB of base64 per picture; the editor downscales before placing. */
   imageSrcChars: 3_000_000
 } as const;

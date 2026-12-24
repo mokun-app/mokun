@@ -412,6 +412,7 @@ function applyOp(
         ...(raw.title !== undefined ? { title: raw.title } : {}),
         board: isRaw(raw.board) ? raw.board : board
       });
+      session.dropped.push(...merged.dropped.map((note) => `${label}: ${note}`));
       session.spec.title = merged.spec.title;
       session.spec.board = merged.spec.board;
       break;

@@ -4,8 +4,9 @@
  * are part of the spec, so they autosave, undo, and travel with the file.
  */
 
-import type { WhiteboardComment } from "../tools/whiteboard-spec-types.js";
+import { WHITEBOARD_LIMITS, type WhiteboardComment } from "../tools/whiteboard-spec-types.js";
 import type { Actions } from "./actions.js";
+import { limitField } from "./ui-limits.js";
 import {
   commentTargetLabel,
   removeComment,
@@ -75,9 +76,10 @@ export class CommentsUI {
     }
     if (!this.card || this.card.id !== comment.id) {
       this.closeCard();
-      const field = h("textarea", {
-        attrs: { rows: "3", placeholder: "Add a comment for Mokun…" }
-      });
+      const field = limitField(
+        h("textarea", { attrs: { rows: "3", placeholder: "Add a comment for Mokun…" } }),
+        WHITEBOARD_LIMITS.commentChars
+      );
       field.value = comment.text;
       field.readOnly = this.state.readOnly;
       field.addEventListener("input", () => this.scheduleText(comment.id, field.value));

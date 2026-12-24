@@ -10,6 +10,13 @@
 import { asScalarString } from "../utils/unknown-record.js";
 import { removeConnector, upsertConnector } from "./whiteboard-connector-edit.js";
 import { mergeLook } from "./whiteboard-design.js";
+import {
+  commentCuts,
+  connectorCuts,
+  connectorName,
+  cutNotes,
+  frameCuts
+} from "./whiteboard-field-cuts.js";
 import { coerceWhiteboardInput } from "./whiteboard-input-coerce.js";
 import {
   boardOwner,
@@ -195,7 +202,8 @@ export class WhiteboardEditSession {
     if (raw.name !== undefined) frame.name = incoming.name;
     if (raw.box !== undefined) frame.box = normalizeBox(raw.box, frame.box);
     if (raw.tweakIds !== undefined) frame.tweakIds = incoming.tweakIds;
-    if (typeof raw.notes === "string") frame.notes = raw.notes; // "" clears
+    if (typeof raw.notes === "string") frame.notes = incoming.notes ?? ""; // "" clears
+    this.dropped.push(...cutNotes(`frame "${frame.name}"`, frameCuts(raw)));
     if (raw.hidden === true) frame.hidden = true;
     else if (raw.hidden === false) delete frame.hidden;
     const look = mergeLook(frame, incoming, raw);
@@ -252,7 +260,13 @@ export class WhiteboardEditSession {
   /** Upsert: an end may name an item (id, frame name, exact text) or be a free board point {x, y}. */
   connect(value: Raw): void {
     const error = upsertConnector(this.spec, value, boardRefResolver(this.spec));
-    if (error) this.errors.push(error);
+    if (error) {
+      this.errors.push(error);
+      return;
+    }
+    // A merged spec's probe has already named the same cut.
+    for (const note of cutNotes(connectorName(value), connectorCuts(value)))
+      if (!this.dropped.includes(note)) this.dropped.push(note);
   }
 
   disconnect(value: Raw): void {
@@ -278,6 +292,7 @@ export class WhiteboardEditSession {
       this.errors.push("comment: needs text");
       return;
     }
+    this.dropped.push(...cutNotes("comment", commentCuts(value)));
     this.spec.comments = [...(this.spec.comments ?? []), comment];
   }
 
@@ -513,7 +528,13 @@ export function mergeWhiteboardSpec(
 ): WhiteboardEditResult {
   const raw = parseRaw(incomingRaw);
   const session = new WhiteboardEditSession(previous);
-  const { spec: incoming, dropped } = normalizeWhiteboardSpec({ ...raw, frames: [], elements: [] });
+  // Frames, elements and comments are not merged from this reading, so it reports nothing on them.
+  const { spec: incoming, dropped } = normalizeWhiteboardSpec({
+    ...raw,
+    frames: [],
+    elements: [],
+    comments: []
+  });
   session.dropped.push(...dropped);
 
   if (raw.title !== undefined) session.spec.title = incoming.title;

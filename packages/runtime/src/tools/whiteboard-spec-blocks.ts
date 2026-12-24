@@ -89,11 +89,12 @@ export function normalizeBlock(raw: Raw, context: BlockContext): WhiteboardEleme
   }
   if (raw.kind === "card") {
     // A card's first words are its title: one sent with only `text` shows them, never an empty card.
-    const titled = text(raw.title ?? raw.content, 300);
-    const body = text(raw.text, 2_000).trim();
-    const title = titled.trim() ? titled : (body.split("\n")[0] ?? "").slice(0, 300);
+    const titleChars = WHITEBOARD_LIMITS.cardTitleChars;
+    const titled = text(raw.title ?? raw.content, titleChars);
+    const body = text(raw.text, WHITEBOARD_LIMITS.cardTextChars).trim();
+    const title = titled.trim() ? titled : (body.split("\n")[0] ?? "").slice(0, titleChars);
     const details = titled.trim() ? body : body.split("\n").slice(1).join("\n").trim();
-    const assignee = text(raw.assignee, 60).trim();
+    const assignee = text(raw.assignee, WHITEBOARD_LIMITS.assigneeChars).trim();
     const due =
       typeof raw.due === "string" && DUE_RE.test(raw.due.trim()) ? raw.due.trim() : undefined;
     return {

@@ -4,8 +4,9 @@
  * alignment. Each control calls one Actions command.
  */
 
-import type { WhiteboardElement } from "../tools/whiteboard-spec-types.js";
+import { WHITEBOARD_LIMITS, type WhiteboardElement } from "../tools/whiteboard-spec-types.js";
 import type { Actions } from "./actions.js";
+import { limitField } from "./ui-limits.js";
 import { h } from "./dom.js";
 import { iconButton, palette, type Popovers } from "./ui-kit.js";
 
@@ -146,12 +147,14 @@ export function cardControls(
         class: "wb-field",
         attrs: { placeholder: "Description", rows: "3" }
       });
+      limitField(text, WHITEBOARD_LIMITS.cardTextChars);
       text.value = card.text ?? "";
       text.addEventListener("input", () => actions.board.card({ text: text.value }));
       const assignee = h("input", {
         class: "wb-input",
         attrs: { placeholder: "Assignee", type: "text" }
       });
+      limitField(assignee, WHITEBOARD_LIMITS.assigneeChars);
       assignee.value = card.assignee ?? "";
       assignee.addEventListener("input", () => actions.board.card({ assignee: assignee.value }));
       const due = h("input", {

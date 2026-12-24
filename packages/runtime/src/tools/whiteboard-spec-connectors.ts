@@ -28,7 +28,9 @@ function connectorLabels(entry: Record<string, unknown>): WhiteboardConnectorLab
   const out: WhiteboardConnectorLabel[] = [];
   for (const item of raw) {
     const value = typeof item === "string" ? { text: item } : isRecord(item) ? item : undefined;
-    const text = value ? truncateText(value.text, 120).trim() : "";
+    const text = value
+      ? truncateText(value.text, WHITEBOARD_LIMITS.connectorLabelChars).trim()
+      : "";
     if (!text) continue;
     const at =
       typeof value?.at === "number" && Number.isFinite(value.at)

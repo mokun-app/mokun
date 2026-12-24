@@ -57,6 +57,7 @@ import {
   WHITEBOARD_MIND_MAP_FORM
 } from "./whiteboard-shorthand.js";
 import { elementWords } from "./whiteboard-spec-elements.js";
+import { cutNotes, mindNodeCuts } from "./whiteboard-field-cuts.js";
 import type { WhiteboardElement, WhiteboardSpec } from "./whiteboard-spec-types.js";
 
 type Raw = Record<string, unknown>;
@@ -76,7 +77,7 @@ export function addMindMap(
   raw: Raw,
   label = "mindmap"
 ): string | undefined {
-  const { tree, cut, unread } = parseMindMapInput(raw);
+  const { tree, cut, unread, long } = parseMindMapInput(raw);
   if (!tree) {
     session.errors.push(`${label}: a mind map needs a root text — ${WHITEBOARD_MIND_MAP_FORM}`);
     return undefined;
@@ -90,6 +91,7 @@ export function addMindMap(
       `${label}: ${unread} mind-map item(s) had no words, so they are not on the map — a node is "Words" or {text:"Words", children:[…]}`
     );
   }
+  session.dropped.push(...cutNotes(label, long.flatMap(mindNodeCuts)));
   // The topic is already a node of a map on the board: the input extends it, never a twin map.
   const existing = findMindNode(session.spec, tree.text);
   if (existing) return extendMindMap(session, existing, tree);
