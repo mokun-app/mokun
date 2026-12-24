@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import type { SubAgentSession } from "../sub-agent/sub-agent-executor.js";
 import type { SubAgentRunResult } from "../sub-agent/types.js";
+import { whenStopHooksSettled } from "./phases/finalize-turn-stop-hook.js";
 import { driveSubAgentRun, SubAgentRunFailure } from "./sub-agent-run-drive.js";
 
 function repo(): string {
@@ -175,5 +176,51 @@ describe("driveSubAgentRun messages that arrive late", () => {
     });
 
     expect(outcome.result.finalMessage).toBe("done");
+  });
+});
+
+describe("driveSubAgentRun SubagentStop hook after Stop", () => {
+  it("stays unsettled for its hook runner until the hook ends", async () => {
+    const root = repo();
+    const stop = new AbortController();
+    let endHook = (): void => {};
+    const hookRunner = {
+      run: () =>
+        new Promise<{ blocked: boolean; notRun: string[] }>((resolve) => {
+          endHook = () => resolve({ blocked: false, notRun: [] });
+          setImmediate(() => stop.abort());
+        })
+    };
+
+    await driveSubAgentRun({
+      session: {
+        state: { id: "agent-80", name: "Glyph", type: "explore", goal: "g", status: "running" },
+        config: { cwd: root },
+        inbox: []
+      } as unknown as SubAgentSession,
+      run: async () => ({
+        output: "done",
+        finalMessage: "done",
+        completedNaturally: true,
+        filesWritten: []
+      }),
+      worker: { id: "agent-80", name: "Glyph" },
+      abortSignal: stop.signal,
+      workspaceRoot: root,
+      sessionKey: "chat-1",
+      hookRunner,
+      worktreeMerge: undefined
+    });
+
+    let settled = false;
+    const waiting = whenStopHooksSettled({ hookRunner }).then(() => {
+      settled = true;
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(settled).toBe(false);
+
+    endHook();
+    await waiting;
+    expect(settled).toBe(true);
   });
 });

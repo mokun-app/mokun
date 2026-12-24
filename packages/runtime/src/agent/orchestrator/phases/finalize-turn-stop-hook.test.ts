@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { runStopHookGate } from "./finalize-turn-stop-hook.js";
+import { runStopHookGate, whenStopHooksSettled } from "./finalize-turn-stop-hook.js";
 import { LoopTurnContext } from "../loop-turn-context.js";
 import { SubmitCounterState } from "../host-submit-counters-state.js";
 import { TurnStateMachine } from "../turn-state-machine.js";
@@ -77,5 +77,38 @@ describe("Stop hook still running when the user stops", () => {
 
     expect(outcome?.kind).toBe("complete");
     expect(tctx.loopCtx.output.completedNormally).toBe(false);
+  });
+});
+
+describe("Stop hook still running after its run was stopped", () => {
+  it("settles only once the hook itself has ended", async () => {
+    const { host, tctx } = fixture(false);
+    const stop = new AbortController();
+    let endHook = (): void => {};
+    Object.assign(tctx, { abortSignal: stop.signal });
+    Object.assign(host, {
+      runStopHook: () =>
+        new Promise<{ blocked: boolean }>((resolve) => {
+          endHook = () => resolve({ blocked: false });
+          setImmediate(() => stop.abort());
+        })
+    });
+    await runStopHookGate({
+      host,
+      tctx,
+      discardCurrentAssistantTurn: vi.fn(),
+      assistantText: "done"
+    });
+
+    let settled = false;
+    const waiting = whenStopHooksSettled(host).then(() => {
+      settled = true;
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(settled).toBe(false);
+
+    endHook();
+    await waiting;
+    expect(settled).toBe(true);
   });
 });

@@ -143,6 +143,24 @@ function acquireOrchestrator(
   return orchestrator;
 }
 
+/**
+ * A stopped run can still be unwinding through an await that cannot be
+ * cancelled. This submit neither rebinds nor runs beside it, and its late
+ * events no longer reach the transcript.
+ */
+async function awaitCancelledRun(
+  host: Pick<
+    SendComposerHost,
+    "getSessionOrchestrator" | "getCurrentOrchestrator" | "getEventBridge"
+  >,
+  sessionId: string
+): Promise<void> {
+  host.getEventBridge()?.detach();
+  for (const orchestrator of [host.getSessionOrchestrator(), host.getCurrentOrchestrator()]) {
+    if (servesSession(orchestrator, sessionId)) await orchestrator.whenCancelledRunSettled();
+  }
+}
+
 /** Make the orchestrator the session's and carry this submit's per-turn settings onto it. */
 function bindOrchestratorToSubmit(
   host: BindHost,
@@ -260,6 +278,8 @@ export async function runOrchestratorTurn(
     chatThinkingMode,
     isChatSurface
   });
+  await awaitCancelledRun(host, currentState.sessionId);
+  if (epoch !== host.getEpoch()) return;
   const orchestrator = acquireOrchestrator(host, input, modeKey);
   bindOrchestratorToSubmit(host, orchestrator, input, modeKey);
 

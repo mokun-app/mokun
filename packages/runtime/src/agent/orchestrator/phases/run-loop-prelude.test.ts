@@ -6,6 +6,8 @@ import type { ProviderGateway } from "../../../provider/provider-types.js";
 import { AgentOrchestrator } from "../../orchestrator.js";
 import type { AnyAgentEvent } from "../../events.js";
 import { resolveModelRuntimeProfile } from "../../../models/model-runtime-profile.js";
+import { providerFailureRowPhrase } from "../../../provider/provider-errors.js";
+import { renderBasePhrase } from "../../presentation/display-catalog/render-phrase.js";
 import { submitModelProfile } from "./run-loop.js";
 
 const WORKSPACE_ROOT = makeTempDirSync("mokun-run-loop-prelude-");
@@ -105,7 +107,44 @@ describe("run that fails mid-answer", () => {
     const kinds = events.map((event) => event.type);
     const discard = events.find((event) => event.type === "turn_discarded");
     expect(discard).toBeDefined();
-    expect(discard).not.toHaveProperty("reason");
+    // Rows cut off with the answer say why the provider failed; no code, so no notice.
+    const failed = providerFailureRowPhrase(new Error("model crashed"));
+    expect(discard).toMatchObject({ reason: renderBasePhrase(failed), copy: failed });
+    expect(discard).not.toHaveProperty("audit");
     expect(kinds.indexOf("turn_discarded")).toBeLessThan(kinds.indexOf("turn_ended"));
+  });
+});
+
+describe("run stopped while its stop hook runs", () => {
+  it("returns at once but is not settled until the hook ends", async () => {
+    let endHook = (): void => {};
+    const orchestrator: AgentOrchestrator = new AgentOrchestrator({
+      workspaceRoot: WORKSPACE_ROOT,
+      finalQaGateMode: "off",
+      gateway: gateway as unknown as ProviderGateway,
+      systemPrompt: "system",
+      tools: [],
+      responseMode: "chat",
+      maxTurns: 2,
+      modelForRole: async (role) => ({ role, modelId: "test", source: "default" as const }),
+      runStopHook: () =>
+        new Promise<{ blocked: boolean }>((resolve) => {
+          endHook = () => resolve({ blocked: false });
+          setImmediate(() => orchestrator.cancel());
+        })
+    });
+
+    await orchestrator.execute("first", undefined, "main");
+
+    let settled = false;
+    const waiting = orchestrator.whenCancelledRunSettled().then(() => {
+      settled = true;
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(settled).toBe(false);
+
+    endHook();
+    await waiting;
+    expect(settled).toBe(true);
   });
 });

@@ -25,6 +25,7 @@ import type { RunControlEntry } from "./orchestrator/phases/types.js";
 import { AgentOrchestratorState } from "./orchestrator/orchestrator-state.js";
 import { invokeOrchestratorLoopRecovery } from "./orchestrator/loop-recovery.js";
 import { runOrchestratorLoop } from "./orchestrator/phases/run-loop.js";
+import { whenStopHooksSettled } from "./orchestrator/phases/finalize-turn-stop-hook.js";
 import {
   bootstrapOrchestrator,
   wirePermissionMiddleware
@@ -95,6 +96,8 @@ type ReplaceableTools = Parameters<typeof replaceToolsImpl>[1];
 
 export class AgentOrchestrator extends AgentOrchestratorState {
   private _status: OrchestratorStatus = "idle";
+  private liveRun?: Promise<string>;
+  private cancelledRun: Promise<string> | undefined;
 
   constructor(config: AgentOrchestratorConfig) {
     super(config);
@@ -145,11 +148,22 @@ export class AgentOrchestrator extends AgentOrchestratorState {
       this.setStatus("idle");
       throw error;
     }
-    return await this.runLoop(role);
+    this.liveRun = this.runLoop(role);
+    return await this.liveRun;
   }
 
   cancel(): void {
+    this.cancelledRun = this.liveRun;
     cancelOrchestratorRun(this);
+  }
+
+  /**
+   * Resolves once the last cancelled run has unwound (until then `execute`
+   * refuses a new one) and no stop hook it left behind is still running.
+   */
+  async whenCancelledRunSettled(): Promise<void> {
+    await Promise.allSettled([this.cancelledRun]);
+    await whenStopHooksSettled(this);
   }
 
   private async runLoop(role: ModelRole): Promise<string> {

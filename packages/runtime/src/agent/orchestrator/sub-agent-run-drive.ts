@@ -21,6 +21,7 @@ import {
 } from "../sub-agent/sub-agent-worktree.js";
 import { appendParentMessage, type SubAgentSession } from "../sub-agent/sub-agent-executor.js";
 import type { SubAgentRunResult } from "../sub-agent/types.js";
+import { trackStopHook } from "./phases/finalize-turn-stop-hook.js";
 import { settleUnlessAborted } from "./tool-executor.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 
@@ -75,17 +76,20 @@ async function driveInPlace(drive: SubAgentRunDrive): Promise<SubAgentRunOutcome
     const stop = await settleUnlessAborted(
       abortSignal,
       () =>
-        hookRunner.run("SubagentStop", {
-          cwd: drive.workspaceRoot,
-          session_id: drive.sessionKey,
-          agent_id: session.state.id,
-          agent_type: session.state.type,
-          stop_hook_active: round > 0,
-          last_assistant_message: result.finalMessage.slice(
-            0,
-            latinEquivalentCutIndex(result.finalMessage, 8_000)
-          )
-        }),
+        trackStopHook(
+          hookRunner,
+          hookRunner.run("SubagentStop", {
+            cwd: drive.workspaceRoot,
+            session_id: drive.sessionKey,
+            agent_id: session.state.id,
+            agent_type: session.state.type,
+            stop_hook_active: round > 0,
+            last_assistant_message: result.finalMessage.slice(
+              0,
+              latinEquivalentCutIndex(result.finalMessage, 8_000)
+            )
+          })
+        ),
       () => undefined
     );
     if (!stop) break;

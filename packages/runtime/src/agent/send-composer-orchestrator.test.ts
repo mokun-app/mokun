@@ -12,6 +12,7 @@ import {
   seedSubmitUntrustedInput
 } from "./send-composer-seed.js";
 import { AgentStore } from "./agent-store.js";
+import { AgentController } from "./agent-controller.js";
 import { ControllerSessionState } from "./agent-controller-session-state.js";
 import { designDraftOf } from "../design/design-page-draft.js";
 import { designDraftHtmlOf, designDraftSourceOf } from "../ipc/artifact-design-view.js";
@@ -523,5 +524,47 @@ describe("attachEventBridge", () => {
     const answer = store.getState().messages.find((message) => message.role === "assistant");
     expect(answer?.text).toBe("Capped at 40k [1].");
     expect(answer?.citations?.[0]?.title).toBe("plan.pdf");
+  });
+});
+
+describe("a send after Stop while the stopped run is still unwinding", () => {
+  it("waits for that run to settle instead of failing", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    let requests = 0;
+    const store = new AgentStore({ activeModel: "test", providerHealth: "healthy" });
+    const controller = new AgentController(store, {
+      gateway: {
+        // The first stream ignores the abort signal, like any await that cannot be cancelled.
+        async *streamChatCompletion() {
+          requests += 1;
+          if (requests === 1) await gate;
+          yield { choices: [{ index: 0, delta: { content: "Done." }, finish_reason: null }] };
+          yield { choices: [{ index: 0, delta: {}, finish_reason: "stop" }] };
+        }
+      } as never,
+      selectionStore: {
+        getModelForRole: async (role: string) => ({ role, modelId: "test", source: "default" })
+      } as never,
+      workspaceRoot: makeTempDirSync("mokun-send-after-stop-"),
+      getWorkspaceSummary: () => "[MOKUN_CHAT_MODE]\nchat project",
+      docsyncManager: {} as never,
+      executeBuiltinTool: async () => ""
+    });
+    const stopped = controller.sendComposer("Summarise the menu");
+    while (requests === 0) await new Promise((resolve) => setTimeout(resolve, 5));
+    controller.cancel();
+    const next = controller.sendComposer("Only the desserts");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    release();
+    await Promise.all([stopped, next]);
+
+    expect(store.getState().lastRunOutcome).toBe("completed");
+    expect(requests).toBe(2);
+    expect(store.getState().messages.map((message) => [message.role, message.text])).toEqual([
+      ["user", "Summarise the menu"],
+      ["user", "Only the desserts"],
+      ["assistant", "Done."]
+    ]);
   });
 });
