@@ -2,12 +2,12 @@
  * Phase 4B/4C — test quality and flake quarantine inventory.
  */
 
-import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
+import { committableFiles } from "../../../scripts/committable-files.mjs";
 import { isUtcDateActive } from "../../../scripts/release/quality-date.mjs";
 import { calls, parseSource } from "../../../scripts/release/source-ast.mjs";
 
@@ -140,7 +140,7 @@ describe("test quality inventory (Phase 4)", () => {
 });
 
 /**
- * Tracked files carry invented personal data only (AGENTS.md "Fixtures use
+ * Tracked and about-to-be-tracked files carry invented personal data only (AGENTS.md "Fixtures use
  * invented data, never real chats"). Fixtures once copied from real chats put
  * names, addresses and account data into git history; this pins the class.
  * A finding is fixed by fabricating the value, not by adding it here — the
@@ -225,11 +225,8 @@ export function findPersonalData(text: string): string[] {
   return findings;
 }
 
-function trackedTextFiles(): string[] {
-  return execFileSync("git", ["ls-files"], { cwd: REPO_ROOT, encoding: "utf8" })
-    .split("\n")
-    .filter((rel) => rel && !PERSONAL_DATA_SCAN_SKIP.test(rel))
-    .filter((rel) => existsSync(path.join(REPO_ROOT, rel)));
+function scannedFiles(): string[] {
+  return committableFiles(REPO_ROOT).filter((rel) => !PERSONAL_DATA_SCAN_SKIP.test(rel));
 }
 
 describe("personal data inventory (fixtures use invented data)", () => {
@@ -264,9 +261,9 @@ describe("personal data inventory (fixtures use invented data)", () => {
     ).toEqual([]);
   });
 
-  it("keeps personal data out of every tracked text file", () => {
+  it("keeps personal data out of every text file a commit could contain", () => {
     const offenders: string[] = [];
-    for (const rel of trackedTextFiles()) {
+    for (const rel of scannedFiles()) {
       const abs = path.join(REPO_ROOT, rel);
       if (statSync(abs).size > 4_000_000) continue;
       const bytes = readFileSync(abs);
