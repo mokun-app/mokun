@@ -41,20 +41,20 @@ struct ProjectHomeSectionPage<Content: View>: View {
     }
 
     private var sectionList: some View {
-        ShellModalSidebar(label: nil) {
-            ForEach(tab.sections(for: kind)) { section in
-                ShellModalSidebarRow(
-                    title: section.title,
-                    systemImage: section.systemImage,
-                    isSelected: section == selection
-                ) {
-                    appState.showProjectHomeSection(section)
+        ShellModalSidebar(label: tab.title) {
+            ShellModalSidebarGroup {
+                ForEach(tab.sections(for: kind)) { section in
+                    ShellModalSidebarRow(
+                        title: section.title,
+                        systemImage: section.systemImage,
+                        isSelected: section == selection
+                    ) {
+                        appState.showProjectHomeSection(section)
+                    }
                 }
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: MokunRadius.card, style: .continuous))
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(tab.title)
     }
 
     private var sectionMenu: some View {

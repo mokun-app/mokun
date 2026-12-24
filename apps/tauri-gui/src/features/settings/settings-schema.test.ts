@@ -188,20 +188,20 @@ describe("settings-categories", () => {
   it("matches the Swift category order", () => {
     expect(SETTINGS_NAV.map((entry) => entry.label)).toEqual([
       "General",
+      "Appearance",
+      "Keyboard",
+      "Voice",
       "Providers",
       "Personalization",
-      "Appearance",
+      "Memory & search",
       "Chats & attachments",
       "Active tools",
-      "Memory & search",
       "Web & browser",
       "Shell & security",
-      "Voice",
       "Language servers",
+      "Companion app",
       "Import data",
       "Backup",
-      "Companion app",
-      "Keyboard",
       "Advanced"
     ]);
   });

@@ -1,8 +1,7 @@
 /**
  * The one Settings window — replica of `SettingsView.swift` +
  * `SettingsView+Layout.swift` + `SettingsView+ProjectGroup.swift`. Search
- * field over two sidebar groups: the app-wide categories ("Applies to all
- * projects and chats."), then, on the Design tab only, "This project · <name>"
+ * field over the app-wide categories in groups set apart by space, then, on the Design tab only, "This project · <name>"
  * with the open design's panes (`SettingsProjectGroup.tsx`). While a search is active the lists show
  * only matching entries with hit badges, and the detail lists matching rows
  * above the stacked matching panes. Below a 720 px dialog the lists collapse
@@ -32,14 +31,20 @@ import {
 } from "../../ui/primitives/SettingsPaneCard.js";
 import { PageHeader } from "../../ui/primitives/PageHeader.js";
 import { EmptyState } from "../../ui/primitives/EmptyState.js";
-import { useElementWidth } from "../../ui/primitives/use-element-width.js";
+import { useElementSize } from "../../ui/primitives/use-element-width.js";
 import {
   ShellModalCloseButton,
   ShellModalCompactPicker,
   ShellModalSidebar,
+  ShellModalSidebarGroup,
   ShellModalSidebarRow
 } from "../shell/ShellModal.js";
-import { findSettingsNavEntry, type SettingsCategoryId } from "./settings-categories.js";
+import { modalSidebarDensity } from "../shell/modal-sidebar-density.js";
+import {
+  findSettingsNavEntry,
+  settingsCategoryGroups,
+  type SettingsCategoryId
+} from "./settings-categories.js";
 import { SettingsDeepLink } from "./settings-controls.js";
 import { SETTINGS_PAGE_MAX_WIDTH, SETTINGS_SECTION_GAP } from "./settings-metrics.js";
 import {
@@ -126,9 +131,9 @@ export function SettingsView({
   project,
   onClose
 }: SettingsViewProps): JSX.Element {
-  const [frameRef, frameWidth] = useElementWidth<HTMLDivElement>();
+  const [frameRef, frameSize] = useElementSize<HTMLDivElement>();
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const showsSidebar = frameWidth === null || shellModalShowsSidebar(frameWidth);
+  const showsSidebar = frameSize === null || shellModalShowsSidebar(frameSize.width);
   const searching = query.trim().length > 0;
   const { destination } = landing;
   const groupPanes = project.panes;
@@ -140,6 +145,12 @@ export function SettingsView({
       )
     : [];
   const projectHits = searching ? customizeSearchHits(query, projectSearchPanes(project)) : [];
+  const groups = settingsCategoryGroups(categories);
+  // The whole list decides the air, so a search that shortens it does not move the rows.
+  const density = modalSidebarDensity(frameSize?.height ?? null, [
+    ...groups.map((group) => group.length),
+    ...(groupPanes.length > 0 ? [groupPanes.length] : [])
+  ]);
   const matches = searching ? settingsCategoriesMatching(query, categories) : categories;
   const active =
     destination.kind === "app"
@@ -168,8 +179,8 @@ export function SettingsView({
   const searchField = (
     <SearchField
       mode={mode}
-      size="settings"
-      fluid={!showsSidebar}
+      size={showsSidebar ? "navigation" : "settings"}
+      fluid
       aria-label={uiText("settings.view.searchLabel")}
       value={query}
       placeholder={uiText("settings.view.search")}
@@ -293,18 +304,25 @@ export function SettingsView({
         <ShellModalSidebar
           mode={mode}
           label={searching ? uiText("settings.view.matches") : uiText("settings.view.settings")}
+          density={density}
           accessory={searchField}
         >
-          {matches.map((category) => (
-            <ShellModalSidebarRow
-              key={category.id}
-              mode={mode}
-              title={category.label}
-              glyph={category.glyph}
-              selected={category.id === active?.id}
-              badgeCount={searching ? hitCount(category.id) : 0}
-              onSelect={() => (searching ? jumpTo(category.id) : onLand(appLanding(category.id)))}
-            />
+          {(searching ? [matches].filter((group) => group.length > 0) : groups).map((group) => (
+            <ShellModalSidebarGroup key={group[0]?.id}>
+              {group.map((category) => (
+                <ShellModalSidebarRow
+                  key={category.id}
+                  mode={mode}
+                  title={category.label}
+                  glyph={category.glyph}
+                  selected={category.id === active?.id}
+                  badgeCount={searching ? hitCount(category.id) : 0}
+                  onSelect={() =>
+                    searching ? jumpTo(category.id) : onLand(appLanding(category.id))
+                  }
+                />
+              ))}
+            </ShellModalSidebarGroup>
           ))}
           <ProjectGroupRows
             mode={mode}

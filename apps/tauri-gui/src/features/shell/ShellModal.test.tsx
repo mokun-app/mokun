@@ -28,11 +28,11 @@ describe("ShellModalSidebarGroupLabel", () => {
   it("keeps its natural height inside the scrolling sidebar column", () => {
     render(
       <ShellModalSidebar mode="light" label="Settings">
-        <ShellModalSidebarGroupLabel mode="light" title="This project · raytracing" topInset={14} />
+        <ShellModalSidebarGroupLabel mode="light" title="This project · raytracing" />
       </ShellModalSidebar>
     );
     const labels = document.querySelectorAll<HTMLElement>("[data-sidebar-group-label]");
-    expect(labels).toHaveLength(2);
+    expect(labels).toHaveLength(1);
     for (const label of labels) {
       // An overflow-hidden flex item with the default shrink collapses to a few pixels.
       expect(label.style.flexShrink).toBe("0");

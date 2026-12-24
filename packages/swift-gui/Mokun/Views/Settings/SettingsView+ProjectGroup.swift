@@ -43,22 +43,24 @@ extension SettingsView {
         let panes = projectGroupPanes
         let shown = isSearching ? panes.filter { pane in projectHits.contains { $0.pane == pane } } : panes
         if !panes.isEmpty, !isSearching || !shown.isEmpty {
-            ShellModalSidebarGroupLabel(title: SettingsProjectGroup.label(projectName: projectName), topInset: 14)
-            if projectName == nil {
-                Text("Open a project to see its settings.")
-                    .font(MokunType.chrome(MokunType.bodySmall))
-                    .foregroundStyle(MokunTheme.inkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 12)
-            } else {
-                ForEach(shown, id: \.self) { pane in
-                    ShellModalSidebarRow(
-                        title: pane.title,
-                        systemImage: pane.systemImage,
-                        isSelected: destination == .project(pane),
-                        badgeCount: isSearching ? projectHits.filter { $0.pane == pane }.count : 0
-                    ) {
-                        land(on: .project(pane))
+            ShellModalSidebarGroup {
+                ShellModalSidebarGroupLabel(title: SettingsProjectGroup.label(projectName: projectName))
+                if projectName == nil {
+                    Text("Open a project to see its settings.")
+                        .font(MokunType.chrome(MokunType.bodySmall))
+                        .foregroundStyle(MokunTheme.inkMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, ShellModalMetrics.sidebarRowInset)
+                } else {
+                    ForEach(shown, id: \.self) { pane in
+                        ShellModalSidebarRow(
+                            title: pane.title,
+                            systemImage: pane.systemImage,
+                            isSelected: destination == .project(pane),
+                            badgeCount: isSearching ? projectHits.filter { $0.pane == pane }.count : 0
+                        ) {
+                            land(on: .project(pane))
+                        }
                     }
                 }
             }

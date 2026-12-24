@@ -16,8 +16,13 @@ import {
   type SettingsLanding
 } from "../../application/settings-destination.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { modalSidebarMetrics } from "../../ui/theme/modal-sidebar-metrics.js";
 import { paletteFor, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
-import { ShellModalSidebarGroupLabel, ShellModalSidebarRow } from "../shell/ShellModal.js";
+import {
+  ShellModalSidebarGroup,
+  ShellModalSidebarGroupLabel,
+  ShellModalSidebarRow
+} from "../shell/ShellModal.js";
 import { SETTINGS_PAGE_MAX_WIDTH, SETTINGS_SECTION_GAP } from "./settings-metrics.js";
 
 export interface ProjectPaneContent {
@@ -70,10 +75,10 @@ export function ProjectGroupRows({
   const shown = searching ? panes.filter((pane) => (hitCounts.get(pane.id) ?? 0) > 0) : panes;
   if (searching && shown.length === 0) return null;
   return (
-    <>
-      <ShellModalSidebarGroupLabel mode={mode} title={projectGroupLabel(name)} topInset={14} />
+    <ShellModalSidebarGroup>
+      <ShellModalSidebarGroupLabel mode={mode} title={projectGroupLabel(name)} />
       {name === null ? (
-        <span style={{ padding: "0 12px" }}>
+        <span style={{ padding: `0 ${modalSidebarMetrics.rowInset}px` }}>
           <ProjectEmptyNote mode={mode} />
         </span>
       ) : (
@@ -89,7 +94,7 @@ export function ProjectGroupRows({
           />
         ))
       )}
-    </>
+    </ShellModalSidebarGroup>
   );
 }
 

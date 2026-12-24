@@ -305,7 +305,7 @@ struct SettingsView: View {
                 .padding(.horizontal, 4)
 
             ForEach(providerHits) { hit in
-                searchResultRow(systemImage: "network", title: hit.title, place: hit.place, subtitle: hit.subtitle) {
+                searchResultRow(systemImage: SettingsCategory.providers.systemImage, title: hit.title, place: hit.place, subtitle: hit.subtitle) {
                     appState.providersTarget = hit.target
                     destination = .app(.providers)
                     settingsSearch = ""
@@ -412,7 +412,7 @@ struct SettingsView: View {
         case .providers:
             // Outside search the pane is ProvidersView itself (settingsLayout).
             settingsSection(SettingsCategory.providers.title, subtitle: SettingsCategory.providers.subtitle) {
-                deepLinkRow(String(localized: "Open Providers"), systemImage: "network") {
+                deepLinkRow(String(localized: "Open Providers"), systemImage: SettingsCategory.providers.systemImage) {
                     settingsSearch = ""
                     destination = .app(.providers)
                 }

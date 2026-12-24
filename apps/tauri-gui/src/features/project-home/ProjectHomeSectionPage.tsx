@@ -14,6 +14,7 @@ import { radii, type ThemeMode } from "../../ui/theme/tokens.js";
 import {
   ShellModalCompactPicker,
   ShellModalSidebar,
+  ShellModalSidebarGroup,
   ShellModalSidebarRow
 } from "../shell/ShellModal.js";
 
@@ -68,17 +69,19 @@ export function ProjectHomeSectionPage(props: {
     >
       {wide ? (
         <div style={{ borderRadius: radii.card, overflow: "hidden", display: "flex" }}>
-          <ShellModalSidebar mode={mode} label={props.label} showGroupLabel={false}>
-            {sections.map((entry) => (
-              <ShellModalSidebarRow
-                key={entry.id}
-                mode={mode}
-                title={entry.title}
-                glyph={entry.glyph}
-                selected={entry.id === selection}
-                onSelect={() => props.onSelect(entry.id)}
-              />
-            ))}
+          <ShellModalSidebar mode={mode} label={props.label}>
+            <ShellModalSidebarGroup>
+              {sections.map((entry) => (
+                <ShellModalSidebarRow
+                  key={entry.id}
+                  mode={mode}
+                  title={entry.title}
+                  glyph={entry.glyph}
+                  selected={entry.id === selection}
+                  onSelect={() => props.onSelect(entry.id)}
+                />
+              ))}
+            </ShellModalSidebarGroup>
           </ShellModalSidebar>
         </div>
       ) : (

@@ -1,13 +1,21 @@
 /**
  * Settings as one centered dialog over the dimmed,
  * blurred shell — replica of Swift `ShellModalHost` and its shared chrome
- * (`ShellModal.swift`): `ShellModalSidebar` (optional search accessory, group
- * label, 38 px rows with badge), `PageHeader` (the detail title) and `ShellModalCloseButton`. Close paths: ✕, Escape
+ * (`ShellModal.swift`): `ShellModalSidebar` (optional search accessory, groups
+ * of rows), `PageHeader` (the detail title) and `ShellModalCloseButton`. Close paths: ✕, Escape
  * (unless an inner control consumed it), or a click on the backdrop. Geometry
  * comes from `SHELL_MODAL_METRICS` only.
  */
 
-import { useEffect, useRef, useState, type JSX, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type JSX,
+  type ReactNode
+} from "react";
 import { createPortal } from "react-dom";
 import {
   SHELL_MODAL_METRICS,
@@ -21,7 +29,9 @@ import { DRAG_REGION_ATTRIBUTE } from "../../infrastructure/tauri/window-chrome.
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { MODAL_BACKDROP, WINDOW_BACKDROP_ATTRIBUTE } from "../../ui/primitives/Dialog.js";
 import { PopupMenuButton } from "../../ui/primitives/PopupMenuButton.js";
+import { MODAL_SIDEBAR_DENSITIES, type ModalSidebarDensity } from "./modal-sidebar-density.js";
 import { SurfaceTransition } from "./SurfaceTransition.js";
+import { modalSidebarMetrics } from "../../ui/theme/modal-sidebar-metrics.js";
 import {
   controlSizes,
   fontStacks,
@@ -32,6 +42,8 @@ import {
   type ThemeMode,
   layers,
   opacity,
+  selectedRowCardStyle,
+  sidebarDerivedColors,
   sizeStyle,
   weights
 } from "../../ui/theme/tokens.js";
@@ -174,23 +186,26 @@ export function ShellModalHost({
   );
 }
 
-/** Swift `ShellModalSidebar`: accessory (search), group label, scrolling rows. */
+const SidebarDensityContext = createContext<ModalSidebarDensity>("roomy");
+
+/** Swift `ShellModalSidebar`: accessory (search), then scrolling groups of rows set apart by space. */
 export function ShellModalSidebar({
   mode,
   label,
-  showGroupLabel = true,
+  density = "roomy",
   accessory,
   children
 }: {
   mode: ThemeMode;
-  /** The list's accessible name and, unless `showGroupLabel` is off, its group heading. */
+  /** The list's accessible name; nothing on screen repeats it. */
   label: string;
-  /** Off where the selected tab already names the list. */
-  showGroupLabel?: boolean;
+  density?: ModalSidebarDensity;
   accessory?: ReactNode;
   children: ReactNode;
 }): JSX.Element {
   const palette = paletteFor(mode);
+  const { inset, groupGap } = MODAL_SIDEBAR_DENSITIES[density];
+  const edge = modalSidebarMetrics.inset;
   return (
     <div
       style={{
@@ -199,13 +214,12 @@ export function ShellModalSidebar({
         display: "flex",
         flexDirection: "column",
         minHeight: 0,
-        paddingTop: 16,
         boxSizing: "border-box",
         background: withAlpha(palette.sidebarBackground, opacity.strong),
         boxShadow: `inset -1px 0 0 ${withAlpha(palette.borderSoft, 0.55)}`
       }}
     >
-      {accessory ? <div style={{ padding: "0 14px 14px" }}>{accessory}</div> : null}
+      {accessory ? <div style={{ padding: `${inset}px ${edge}px 0` }}>{accessory}</div> : null}
       <nav
         aria-label={label}
         style={{
@@ -214,26 +228,33 @@ export function ShellModalSidebar({
           overflowY: "auto",
           display: "flex",
           flexDirection: "column",
-          gap: 2,
-          padding: "0 10px 12px"
+          gap: groupGap,
+          padding: `${inset}px ${edge}px`
         }}
       >
-        {showGroupLabel ? <ShellModalSidebarGroupLabel mode={mode} title={label} /> : null}
-        {children}
+        <SidebarDensityContext.Provider value={density}>{children}</SidebarDensityContext.Provider>
       </nav>
     </div>
   );
 }
 
-/** The heading of one sidebar group; a second group inside the list takes `topInset`. */
+/** One group of the navigation column's rows (Swift `ShellModalSidebarGroup`). */
+export function ShellModalSidebarGroup({ children }: { children: ReactNode }): JSX.Element {
+  const { rowGap } = MODAL_SIDEBAR_DENSITIES[useContext(SidebarDensityContext)];
+  return (
+    <div style={{ display: "flex", flexDirection: "column", flexShrink: 0, gap: rowGap }}>
+      {children}
+    </div>
+  );
+}
+
+/** The heading of a sidebar group that needs a name (the open project's panes). */
 export function ShellModalSidebarGroupLabel({
   mode,
-  title,
-  topInset = 0
+  title
 }: {
   mode: ThemeMode;
   title: string;
-  topInset?: number;
 }): JSX.Element {
   return (
     <span
@@ -241,7 +262,7 @@ export function ShellModalSidebarGroupLabel({
       data-sidebar-group-label=""
       style={{
         flexShrink: 0,
-        padding: `${topInset}px 12px 6px`,
+        padding: `0 ${modalSidebarMetrics.rowInset}px 6px`,
         ...sizeStyle("body", "medium"),
         color: paletteFor(mode).inkMuted,
         whiteSpace: "nowrap",
@@ -255,8 +276,8 @@ export function ShellModalSidebarGroupLabel({
 }
 
 /**
- * Swift `ShellModalSidebarRow`: 14 px glyph + 14 px title in a 36 px row, the
- * `rowSelectedFill` on the selected pane, optional badge.
+ * Swift `ShellModalSidebarRow`: a glyph and a 14 px title in a 36 px row, the
+ * main sidebar's raised card on the selected pane, optional hit count.
  */
 export function ShellModalSidebarRow({
   mode,
@@ -283,29 +304,29 @@ export function ShellModalSidebarRow({
       style={{
         display: "flex",
         alignItems: "center",
-        gap: 10,
+        gap: modalSidebarMetrics.iconGap,
         flexShrink: 0,
         height: controlSizes.row,
-        padding: "0 10px",
-        borderRadius: radii.row,
+        padding: `0 ${modalSidebarMetrics.rowInset}px`,
+        borderRadius: radii.tile,
         textAlign: "start",
         fontFamily: fontStacks.chrome,
         ...sizeStyle("body"),
         fontWeight: selected ? weights.semibold : weights.regular,
         color: palette.ink,
-        background: selected ? palette.rowSelectedFill : undefined
+        ...selectedRowCardStyle(sidebarDerivedColors(palette), selected)
       }}
     >
       <span
         style={{
-          width: 20,
+          width: modalSidebarMetrics.iconColumn,
           flexShrink: 0,
           display: "inline-flex",
           justifyContent: "center",
-          color: selected ? palette.ink : palette.inkSecondary
+          color: selected ? palette.ink : palette.inkMuted
         }}
       >
-        <PhosphorGlyph id={glyph} size={iconSizes.control} />
+        <PhosphorGlyph id={glyph} size={iconSizes.toolbar} />
       </span>
       <span
         style={{
@@ -321,11 +342,9 @@ export function ShellModalSidebarRow({
       {badgeCount > 0 ? (
         <span
           style={{
-            padding: "2px 8px",
-            borderRadius: radii.pill,
-            ...sizeStyle("bodySmall", "semibold"),
-            color: palette.inkSecondary,
-            background: palette.panelMuted
+            ...sizeStyle("caption", "regular"),
+            fontVariantNumeric: "tabular-nums",
+            color: palette.inkMuted
           }}
         >
           {badgeCount}

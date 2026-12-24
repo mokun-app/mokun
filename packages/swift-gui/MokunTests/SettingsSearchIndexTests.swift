@@ -123,4 +123,13 @@ final class SettingsDialogSizeTests: XCTestCase {
         XCTAssertEqual(size.width, 900 - ShellModalMetrics.horizontalMargin * 2)
         XCTAssertEqual(size.height, 600 - ShellModalMetrics.verticalMargin * 2)
     }
+
+    func testTheSettingsListFitsTheDefaultWindowAndGetsRoomyWhenItCan() {
+        let sizes = SettingsCategory.groups.map(\.count)
+        let dialog = ShellModalMetrics.size(for: .settings, window: CGSize(width: 1200, height: 800)).height
+        XCTAssertEqual(ShellModalSidebarDensity.fitting(height: dialog, groupSizes: sizes), .compact)
+        XCTAssertLessThanOrEqual(ShellModalSidebarDensity.compact.height(groupSizes: sizes), dialog, "no page hides below the fold")
+        XCTAssertEqual(ShellModalSidebarDensity.fitting(height: ShellModalMetrics.maximumHeight, groupSizes: sizes), .roomy)
+        XCTAssertEqual(ShellModalSidebarDensity.fitting(height: ShellModalMetrics.maximumHeight, groupSizes: sizes + [4]), .compact)
+    }
 }

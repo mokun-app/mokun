@@ -212,7 +212,7 @@ final class SettingsPanesVisualSnapshotTests: XCTestCase {
         return try JSONDecoder().decode(AppSettings.self, from: json)
     }
 
-    private func render(_ name: String, scheme: ColorScheme, _ make: (MokunAppState) -> AnyView) async throws {
+    private func render(_ name: String, scheme: ColorScheme, size: CGSize = dialog, _ make: (MokunAppState) -> AnyView) async throws {
         guard let path = ProcessInfo.processInfo.environment["MOKUN_VISUAL_SNAPSHOT_DIR"], !path.isEmpty else {
             throw XCTSkip("Set TEST_RUNNER_MOKUN_VISUAL_SNAPSHOT_DIR")
         }
@@ -239,13 +239,13 @@ final class SettingsPanesVisualSnapshotTests: XCTestCase {
             .environment(DesignTabStore(defaults: DesignTestDefaults()))
             .environment(LoginItemModel())
             .environment(AppUpdateModel())
-            .frame(width: Self.dialog.width, height: Self.dialog.height)
+            .frame(width: size.width, height: size.height)
             .background(MokunTheme.windowBackground)
             .environment(\.colorScheme, scheme)
         let appearance = NSAppearance(named: scheme == .dark ? .darkAqua : .aqua)
         let host = NSHostingView(rootView: root)
         host.appearance = appearance
-        host.frame = NSRect(origin: .zero, size: Self.dialog)
+        host.frame = NSRect(origin: .zero, size: size)
         let window = NSWindow(contentRect: host.frame, styleMask: [.titled], backing: .buffered, defer: false)
         window.appearance = appearance
         window.contentView = host
@@ -257,6 +257,16 @@ final class SettingsPanesVisualSnapshotTests: XCTestCase {
         try XCTUnwrap(rep.representation(using: .png, properties: [:]))
             .write(to: dir.appendingPathComponent("\(name)-\(scheme == .dark ? "dark" : "light").png"))
         window.orderOut(nil)
+    }
+
+    func testDefaultWindow() async throws {
+        let size = ShellModalMetrics.size(for: .settings, window: CGSize(width: 1200, height: 800))
+        for scheme in [ColorScheme.light, .dark] {
+            try await render("settings-default-window", scheme: scheme, size: size) { state in
+                state.settingsLanding = .app(.advanced)
+                return AnyView(SettingsView())
+            }
+        }
     }
 
     func testAllPanes() async throws {

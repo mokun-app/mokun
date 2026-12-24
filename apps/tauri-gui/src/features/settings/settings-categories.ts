@@ -32,8 +32,15 @@ export type SettingsCategoryId =
   | "keyboard"
   | "advanced";
 
+/**
+ * The sidebar's groups, set apart by space only: the app itself, what a chat runs on,
+ * what the agent may use, and data and devices.
+ */
+export type SettingsCategoryGroup = "app" | "chat" | "tools" | "data";
+
 export interface SettingsCategoryEntry {
   id: SettingsCategoryId;
+  group: SettingsCategoryGroup;
   label: string;
   /** One line under the pane title (Swift `SettingsCategory.subtitle`). */
   description: string;
@@ -45,6 +52,7 @@ export interface SettingsCategoryEntry {
 export const SETTINGS_NAV: readonly SettingsCategoryEntry[] = [
   {
     id: "general",
+    group: "app",
     label: uiText("settings.categories.general.label"),
     description: uiText("settings.categories.general.description"),
     glyph: "gear",
@@ -60,46 +68,8 @@ export const SETTINGS_NAV: readonly SettingsCategoryEntry[] = [
     ]
   },
   {
-    id: "providers",
-    label: uiText("settings.categories.providers.label"),
-    description: uiText("settings.categories.providers.description"),
-    glyph: "globe",
-    searchTerms: [
-      "provider",
-      "api key",
-      "credentials",
-      "endpoint",
-      "lm studio",
-      "ollama",
-      "llama.cpp",
-      "openrouter",
-      "anthropic",
-      "openai",
-      "gemini",
-      "default model",
-      "custom"
-    ]
-  },
-  {
-    id: "personalization",
-    label: uiText("settings.categories.personalization.label"),
-    description: uiText("settings.categories.personalization.description"),
-    glyph: "user",
-    searchTerms: [
-      "personalization",
-      "answer",
-      "length",
-      "tone",
-      "style",
-      "emoji",
-      "about me",
-      "instructions",
-      "custom instructions",
-      "terse"
-    ]
-  },
-  {
     id: "appearance",
+    group: "app",
     label: uiText("settings.categories.appearance.label"),
     description: uiText("settings.categories.appearance.description"),
     glyph: "paint-brush-broad",
@@ -120,29 +90,76 @@ export const SETTINGS_NAV: readonly SettingsCategoryEntry[] = [
     ]
   },
   {
-    id: "chats",
-    label: uiText("settings.categories.chats.label"),
-    description: uiText("settings.categories.chats.description"),
-    glyph: "chats",
-    searchTerms: ["session", "auto save", "image", "attachment", "media", "upload"]
+    id: "keyboard",
+    group: "app",
+    label: uiText("settings.categories.keyboard.label"),
+    description: uiText("settings.categories.keyboard.description"),
+    glyph: "keyboard",
+    searchTerms: [
+      "keyboard",
+      "shortcut",
+      "hotkey",
+      "keybinding",
+      "command",
+      "new chat",
+      "settings",
+      "composer",
+      "inspector",
+      "terminal"
+    ]
   },
   {
-    id: "activeTools",
-    label: uiText("settings.categories.activeTools.label"),
-    description: uiText("settings.categories.activeTools.description"),
-    glyph: "wrench",
+    id: "voice",
+    group: "app",
+    label: uiText("settings.categories.voice.label"),
+    description: uiText("settings.categories.voice.description"),
+    glyph: "speaker-high",
+    searchTerms: ["voice", "talk mode", "microphone", "read aloud", "speech", "speed"]
+  },
+  {
+    id: "providers",
+    group: "chat",
+    label: uiText("settings.categories.providers.label"),
+    description: uiText("settings.categories.providers.description"),
+    glyph: "hard-drives",
     searchTerms: [
-      "tools",
-      "active tools",
-      "tool schemas",
-      "prompt size",
-      "tokens",
-      "deferred",
-      "load"
+      "provider",
+      "api key",
+      "credentials",
+      "endpoint",
+      "lm studio",
+      "ollama",
+      "llama.cpp",
+      "openrouter",
+      "anthropic",
+      "openai",
+      "gemini",
+      "default model",
+      "custom"
+    ]
+  },
+  {
+    id: "personalization",
+    group: "chat",
+    label: uiText("settings.categories.personalization.label"),
+    description: uiText("settings.categories.personalization.description"),
+    glyph: "user",
+    searchTerms: [
+      "personalization",
+      "answer",
+      "length",
+      "tone",
+      "style",
+      "emoji",
+      "about me",
+      "instructions",
+      "custom instructions",
+      "terse"
     ]
   },
   {
     id: "memory",
+    group: "chat",
     label: uiText("settings.categories.memory.label"),
     description: uiText("settings.categories.memory.description"),
     glyph: "brain",
@@ -161,10 +178,35 @@ export const SETTINGS_NAV: readonly SettingsCategoryEntry[] = [
     ]
   },
   {
+    id: "chats",
+    group: "chat",
+    label: uiText("settings.categories.chats.label"),
+    description: uiText("settings.categories.chats.description"),
+    glyph: "chats",
+    searchTerms: ["session", "auto save", "image", "attachment", "media", "upload"]
+  },
+  {
+    id: "activeTools",
+    group: "tools",
+    label: uiText("settings.categories.activeTools.label"),
+    description: uiText("settings.categories.activeTools.description"),
+    glyph: "wrench",
+    searchTerms: [
+      "tools",
+      "active tools",
+      "tool schemas",
+      "prompt size",
+      "tokens",
+      "deferred",
+      "load"
+    ]
+  },
+  {
     id: "webSearch",
+    group: "tools",
     label: uiText("settings.categories.webSearch.label"),
     description: uiText("settings.categories.webSearch.description"),
-    glyph: "magnifying-glass",
+    glyph: "globe",
     searchTerms: [
       "web",
       "search",
@@ -185,6 +227,7 @@ export const SETTINGS_NAV: readonly SettingsCategoryEntry[] = [
   },
   {
     id: "shell",
+    group: "tools",
     label: uiText("settings.categories.shell.label"),
     description: uiText("settings.categories.shell.description"),
     glyph: "shield-check",
@@ -206,14 +249,8 @@ export const SETTINGS_NAV: readonly SettingsCategoryEntry[] = [
     ]
   },
   {
-    id: "voice",
-    label: uiText("settings.categories.voice.label"),
-    description: uiText("settings.categories.voice.description"),
-    glyph: "speaker-high",
-    searchTerms: ["voice", "talk mode", "microphone", "read aloud", "speech", "speed"]
-  },
-  {
     id: "languageServers",
+    group: "tools",
     label: uiText("settings.categories.languageServers.label"),
     description: uiText("settings.categories.languageServers.description"),
     glyph: "code",
@@ -234,7 +271,26 @@ export const SETTINGS_NAV: readonly SettingsCategoryEntry[] = [
     ]
   },
   {
+    id: "companion",
+    group: "data",
+    label: uiText("settings.categories.companion.label"),
+    description: uiText("settings.categories.companion.description"),
+    glyph: "device-mobile",
+    searchTerms: [
+      "ios",
+      "android",
+      "companion",
+      "iphone",
+      "phone",
+      "qr",
+      "pairing",
+      "port",
+      "token"
+    ]
+  },
+  {
     id: "dataImport",
+    group: "data",
     label: uiText("settings.categories.dataImport.label"),
     description: uiText("settings.categories.dataImport.description"),
     glyph: "download-simple",
@@ -256,48 +312,15 @@ export const SETTINGS_NAV: readonly SettingsCategoryEntry[] = [
   },
   {
     id: "backup",
+    group: "data",
     label: uiText("settings.categories.backup.label"),
     description: uiText("settings.categories.backup.description"),
     glyph: "archive",
     searchTerms: ["backup", "export", "import", "zip", "restore", "settings file", "json"]
   },
   {
-    id: "companion",
-    label: uiText("settings.categories.companion.label"),
-    description: uiText("settings.categories.companion.description"),
-    glyph: "device-mobile",
-    searchTerms: [
-      "ios",
-      "android",
-      "companion",
-      "iphone",
-      "phone",
-      "qr",
-      "pairing",
-      "port",
-      "token"
-    ]
-  },
-  {
-    id: "keyboard",
-    label: uiText("settings.categories.keyboard.label"),
-    description: uiText("settings.categories.keyboard.description"),
-    glyph: "keyboard",
-    searchTerms: [
-      "keyboard",
-      "shortcut",
-      "hotkey",
-      "keybinding",
-      "command",
-      "new chat",
-      "settings",
-      "composer",
-      "inspector",
-      "terminal"
-    ]
-  },
-  {
     id: "advanced",
+    group: "data",
     label: uiText("settings.categories.advanced.label"),
     description: uiText("settings.categories.advanced.description"),
     glyph: "sliders-horizontal",
@@ -347,4 +370,13 @@ export function settingsCategoryMatches(
 
 export function findSettingsNavEntry(id: string): SettingsCategoryEntry | null {
   return SETTINGS_NAV.find((entry) => entry.id === id) ?? null;
+}
+
+/** The categories as the sidebar shows them: one run per group, in display order. */
+export function settingsCategoryGroups<T extends { id: string }>(categories: readonly T[]): T[][] {
+  const groupOf = (entry: T): SettingsCategoryGroup | undefined =>
+    findSettingsNavEntry(entry.id)?.group;
+  return [...new Set(categories.map(groupOf))].map((group) =>
+    categories.filter((entry) => groupOf(entry) === group)
+  );
 }

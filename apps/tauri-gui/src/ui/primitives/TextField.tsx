@@ -16,8 +16,9 @@ import type {
 } from "react";
 import { uiText } from "../../i18n/ui-text.js";
 import { PhosphorGlyph } from "../icons/PhosphorGlyph.js";
+import { fieldHeights } from "../theme/field-heights.js";
+import { modalSidebarMetrics } from "../theme/modal-sidebar-metrics.js";
 import {
-  fieldHeights,
   fontStacks,
   paletteFor,
   radii,
@@ -61,7 +62,10 @@ export function fieldChromeStyle(
     background: withAlpha(palette.chromeRaised, 0.84),
     color: palette.ink,
     fontFamily: mono ? fontStacks.mono : fontStacks.chrome,
-    fontSize: size === "large" || size === "settings" ? typeScale.body : typeScale.bodySmall
+    fontSize:
+      size === "large" || size === "settings" || size === "navigation"
+        ? typeScale.body
+        : typeScale.bodySmall
   };
 }
 
@@ -113,6 +117,17 @@ export type SearchFieldProps = FieldChrome &
     style?: CSSProperties;
   };
 
+/** On top of a navigation column: a flat fill at the rows' height, its glyph and text on the rows' edges. */
+function navigationSearchStyle(mode: ThemeMode): CSSProperties {
+  return {
+    // The transparent border turns into the focus stroke; it counts into the inset.
+    padding: `0 ${modalSidebarMetrics.rowInset - 1}px`,
+    gap: modalSidebarMetrics.iconGap,
+    border: "1px solid transparent",
+    background: paletteFor(mode).chromeFill
+  };
+}
+
 export function SearchField({
   mode,
   size = "regular",
@@ -135,10 +150,19 @@ export function SearchField({
         display: "flex",
         alignItems: "center",
         gap: 6,
+        ...(size === "navigation" ? navigationSearchStyle(mode) : null),
         ...style
       }}
     >
-      <span aria-hidden="true" style={{ display: "inline-flex", color: palette.inkMuted }}>
+      <span
+        aria-hidden="true"
+        style={{
+          display: "inline-flex",
+          justifyContent: "center",
+          color: palette.inkMuted,
+          ...(size === "navigation" ? { width: modalSidebarMetrics.iconColumn } : null)
+        }}
+      >
         <PhosphorGlyph id="magnifying-glass" size={size === "compact" ? 12 : 14} />
       </span>
       <input

@@ -12,10 +12,12 @@ const contract = JSON.parse(
     ),
     "utf8"
   )
-) as { panes: Array<{ id: string }> };
+) as { panes: Array<{ id: string; group: string }> };
 
 describe("settings panes contract", () => {
-  it("offers the panes of contracts/settings-panes.json in display order", () => {
-    expect(SETTINGS_NAV.map((entry) => entry.id)).toEqual(contract.panes.map((pane) => pane.id));
+  it("offers the panes of contracts/settings-panes.json in display order and in its groups", () => {
+    expect(SETTINGS_NAV.map(({ id, group }) => ({ id, group }))).toEqual(
+      contract.panes.map(({ id, group }) => ({ id, group }))
+    );
   });
 });

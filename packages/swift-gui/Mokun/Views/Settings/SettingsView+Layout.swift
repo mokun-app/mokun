@@ -6,7 +6,7 @@ extension SettingsView {
             let showsCategories = geometry.size.width >= 720
             HStack(spacing: 0) {
                 if showsCategories {
-                    settingsCategorySidebar
+                    settingsCategorySidebar(height: geometry.size.height)
                 }
                 VStack(spacing: 0) {
                     if !showsCategories {
@@ -19,7 +19,7 @@ extension SettingsView {
                                 },
                                 icon: { $0.systemImage }
                             )
-                            settingsSearchField
+                            settingsSearchField()
                         }
                         .padding(.leading, 20)
                         .padding(.trailing, 64)
@@ -85,11 +85,28 @@ extension SettingsView {
         return category.subtitle
     }
 
-    var settingsCategorySidebar: some View {
-        ShellModalSidebar(label: isSearching ? String(localized: "Matches") : String(localized: "Settings")) {
-            settingsSearchField
-        } rows: {
-            ForEach(isSearching ? filteredCategories : SettingsCategory.allCases) { category in
+    /// The density follows the whole list, so a search that shortens it does not move the rows.
+    func settingsCategorySidebar(height: CGFloat) -> some View {
+        let groups = SettingsCategory.groups
+        let sizes = groups.map(\.count) + (projectGroupPanes.isEmpty ? [] : [projectGroupPanes.count])
+        return ShellModalSidebar(
+            label: isSearching ? String(localized: "Matches") : String(localized: "Settings"),
+            density: .fitting(height: height, groupSizes: sizes)
+        ) {
+            settingsSearchField(isNavigation: true)
+        } groups: {
+            if isSearching {
+                if !filteredCategories.isEmpty { categoryGroup(filteredCategories) }
+            } else {
+                ForEach(groups, id: \.first) { categoryGroup($0) }
+            }
+            projectGroupRows
+        }
+    }
+
+    private func categoryGroup(_ categories: [SettingsCategory]) -> some View {
+        ShellModalSidebarGroup {
+            ForEach(categories) { category in
                 ShellModalSidebarRow(
                     title: category.title,
                     systemImage: category.systemImage,
@@ -100,11 +117,13 @@ extension SettingsView {
                     if !isSearching { settingsSearch = "" }
                 }
             }
-            projectGroupRows
         }
     }
 
-    var settingsSearchField: some View {
-        SettingsSearchField(prompt: String(localized: "Search"), text: $settingsSearch, accessibilityLabel: String(localized: "Search settings"))
+    private func settingsSearchField(isNavigation: Bool = false) -> some View {
+        SettingsSearchField(
+            prompt: String(localized: "Search"), text: $settingsSearch,
+            accessibilityLabel: String(localized: "Search settings"), isNavigation: isNavigation
+        )
     }
 }

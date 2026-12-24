@@ -21,20 +21,20 @@ Mokun is newer than your training data. Answer questions about it from the topic
 <!-- generated: settings-panes -->
 
 - General: `mokun://settings/general`
+- Appearance: `mokun://settings/appearance`
+- Keyboard: `mokun://settings/keyboard`
+- Voice: `mokun://settings/voice`
 - Providers: `mokun://settings/providers`
 - Personalization: `mokun://settings/personalization`
-- Appearance: `mokun://settings/appearance`
+- Memory & search: `mokun://settings/memory`
 - Chats & attachments: `mokun://settings/chats`
 - Active tools: `mokun://settings/activeTools`
-- Memory & search: `mokun://settings/memory`
 - Web & browser: `mokun://settings/webSearch`
 - Shell & security: `mokun://settings/shell`
-- Voice: `mokun://settings/voice`
 - Language servers: `mokun://settings/languageServers`
+- Companion app: `mokun://settings/companion`
 - Import data: `mokun://settings/dataImport`
 - Backup: `mokun://settings/backup`
-- Companion app: `mokun://settings/companion`
-- Keyboard: `mokun://settings/keyboard`
 - Advanced: `mokun://settings/advanced`
 
 <!-- /generated -->

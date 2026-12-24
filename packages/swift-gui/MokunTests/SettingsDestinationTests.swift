@@ -112,9 +112,10 @@ final class SettingsDestinationTests: XCTestCase {
     func testThePagesComeInTheDocumentedOrder() {
         let all = SettingsCategory.allCases
         XCTAssertEqual(all, [
-            .general, .providers, .personalization, .appearance, .chats, .activeTools, .memory,
-            .webSearch, .shell, .voice, .languageServers, .dataImport, .backup, .companion, .keyboard, .advanced
+            .general, .appearance, .keyboard, .voice, .providers, .personalization, .memory, .chats,
+            .activeTools, .webSearch, .shell, .languageServers, .companion, .dataImport, .backup, .advanced
         ])
+        XCTAssertEqual(SettingsCategory.groups.flatMap(\.self), all, "every page sits in one group, in display order")
         XCTAssertEqual(SettingsCategory.webSearch.title, "Web & browser")
         XCTAssertEqual(all.firstIndex(of: .dataImport)! + 1, all.firstIndex(of: .backup))
         XCTAssertEqual(all.filter(\.speaksForSharedSpace), [.memory, .dataImport])

@@ -1081,7 +1081,7 @@ describe("design-token hygiene", () => {
       `chat/ChatTimeline chat/Citations chat/ComposerDock chat/ComposerDockNotices
         chat/FollowUpChips design/DesignChoiceChip
         mcp/McpServerRows
-        shell/InstructionChip shell/ShellModal shell/SurfaceModeSwitcher
+        shell/InstructionChip shell/SurfaceModeSwitcher
         skills/SkillDetailView skills/SkillsView
         welcome/WelcomeRecentSpaceRow welcome/WelcomeSpaceCard`
         .split(/\s+/)

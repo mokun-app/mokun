@@ -133,6 +133,11 @@ enum ShellModalMetrics {
     static let horizontalMargin: CGFloat = 48
     static let verticalMargin: CGFloat = 40
     static let sidebarWidth: CGFloat = 244
+    /// The navigation column's edges, and a row's geometry inside them; the search field sits on the same edges.
+    static let sidebarInset: CGFloat = 12
+    static let sidebarRowInset: CGFloat = 12
+    static let sidebarIconColumn: CGFloat = 20
+    static let sidebarIconGap: CGFloat = 12
     /// Detail-column inset shared by the header and the pane content.
     static let contentInset: CGFloat = MokunHeaderMetrics.pageInset
     /// Settings is as wide as its content: sidebar, the reading column and the
@@ -197,40 +202,58 @@ struct ShellModalCard: ViewModifier {
 
 // MARK: - Shared dialog chrome
 
-/// Left navigation column: optional leading accessory (search), group label, rows.
-struct ShellModalSidebar<Accessory: View, Rows: View>: View {
-    let label: String?
-    @ViewBuilder let accessory: () -> Accessory
-    @ViewBuilder let rows: () -> Rows
+/// The air in a dialog's navigation column: roomy, or tighter where the roomy list would have to scroll.
+/// Tauri mirrors it in `MODAL_SIDEBAR_DENSITIES`.
+enum ShellModalSidebarDensity: CaseIterable {
+    case roomy, compact
 
-    init(
-        label: String?,
-        @ViewBuilder accessory: @escaping () -> Accessory,
-        @ViewBuilder rows: @escaping () -> Rows
-    ) {
-        self.label = label
-        self.accessory = accessory
-        self.rows = rows
+    /// Above the search field, below it, and under the last row.
+    var inset: CGFloat { self == .roomy ? 20 : 16 }
+    var groupSpacing: CGFloat { self == .roomy ? 24 : 16 }
+    var rowSpacing: CGFloat { self == .roomy ? 4 : 0 }
+
+    /// The height a search field and groups of `groupSizes` rows take.
+    func height(groupSizes: [Int]) -> CGFloat {
+        let rows = groupSizes.reduce(0) { sum, count in
+            sum + CGFloat(count) * MokunControlSize.row + CGFloat(max(0, count - 1)) * rowSpacing
+        }
+        return 3 * inset + MokunControlSize.row + rows + CGFloat(max(0, groupSizes.count - 1)) * groupSpacing
     }
+
+    static func fitting(height: CGFloat, groupSizes: [Int]) -> Self {
+        Self.roomy.height(groupSizes: groupSizes) <= height ? .roomy : .compact
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var shellModalSidebarDensity: ShellModalSidebarDensity = .roomy
+}
+
+/// Left navigation column: optional leading accessory (search), then groups of rows set apart by space.
+struct ShellModalSidebar<Accessory: View, Groups: View>: View {
+    /// The list's accessible name; nothing on screen repeats it.
+    let label: String
+    var density: ShellModalSidebarDensity = .roomy
+    @ViewBuilder let accessory: () -> Accessory
+    @ViewBuilder let groups: () -> Groups
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             accessory()
-                .padding(.horizontal, 14)
-                .padding(.bottom, 14)
+                .padding(.horizontal, ShellModalMetrics.sidebarInset)
+                .padding(.top, density.inset)
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 2) {
-                    if let label {
-                        ShellModalSidebarGroupLabel(title: label)
-                    }
-                    rows()
+                VStack(alignment: .leading, spacing: density.groupSpacing) {
+                    groups()
                 }
-                .padding(.horizontal, 10)
-                .padding(.bottom, 12)
+                .padding(.horizontal, ShellModalMetrics.sidebarInset)
+                .padding(.vertical, density.inset)
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(label)
         }
-        .padding(.top, 16)
+        .environment(\.shellModalSidebarDensity, density)
         .frame(width: ShellModalMetrics.sidebarWidth)
         .background(MokunTheme.sidebarBackground.opacity(MokunOpacity.strong))
         .overlay(alignment: .trailing) {
@@ -242,15 +265,25 @@ struct ShellModalSidebar<Accessory: View, Rows: View>: View {
 }
 
 extension ShellModalSidebar where Accessory == EmptyView {
-    init(label: String?, @ViewBuilder rows: @escaping () -> Rows) {
-        self.init(label: label, accessory: { EmptyView() }, rows: rows)
+    init(label: String, @ViewBuilder groups: @escaping () -> Groups) {
+        self.init(label: label, accessory: { EmptyView() }, groups: groups)
     }
 }
 
-/// The heading of one sidebar group; a second group inside `rows` takes `topInset`.
+/// One group of the navigation column's rows.
+struct ShellModalSidebarGroup<Rows: View>: View {
+    @ViewBuilder let rows: () -> Rows
+
+    @Environment(\.shellModalSidebarDensity) private var density
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: density.rowSpacing) { rows() }
+    }
+}
+
+/// The heading of a sidebar group that needs a name (the open project's panes).
 struct ShellModalSidebarGroupLabel: View {
     let title: String
-    var topInset: CGFloat = 0
 
     var body: some View {
         Text(title)
@@ -261,8 +294,7 @@ struct ShellModalSidebarGroupLabel: View {
             .truncationMode(.middle)
             .help(title)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 12)
-            .padding(.top, topInset)
+            .padding(.horizontal, ShellModalMetrics.sidebarRowInset)
             .padding(.bottom, 6)
     }
 }
@@ -276,46 +308,38 @@ struct ShellModalSidebarRow: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 10) {
-                MokunSymbolImage(name: systemImage, pointSize: MokunIconSize.control, weight: .medium)
-                    .foregroundStyle(isSelected ? MokunTheme.ink : MokunTheme.inkSecondary)
-                    .frame(width: 20)
+            HStack(spacing: ShellModalMetrics.sidebarIconGap) {
+                MokunSymbolImage(name: systemImage, pointSize: MokunIconSize.title, weight: .regular)
+                    .foregroundStyle(isSelected ? MokunTheme.ink : MokunTheme.inkMuted)
+                    .frame(width: ShellModalMetrics.sidebarIconColumn)
                 Text(title)
                     .font(MokunType.chrome(MokunType.body, weight: isSelected ? .semibold : .regular))
                     .foregroundStyle(MokunTheme.ink)
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 if badgeCount > 0 {
-                    Text("\(badgeCount)")
-                        .font(MokunType.chrome(MokunType.label, weight: .semibold))
-                        .foregroundStyle(MokunTheme.inkSecondary)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 2)
-                        .background(Capsule().fill(MokunTheme.chromeFill))
+                    Text(badgeCount, format: .number)
+                        .font(MokunType.chrome(MokunType.caption))
+                        .monospacedDigit()
+                        .foregroundStyle(MokunTheme.inkMuted)
                 }
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, ShellModalMetrics.sidebarRowInset)
             .frame(height: MokunControlSize.row)
-            .background(
-                RoundedRectangle(cornerRadius: MokunRadius.row, style: .continuous)
-                    .fill(fill)
-            )
+            .background(SidebarRowBackground(
+                cornerRadius: MokunRadius.tile,
+                isSelected: isSelected,
+                hoverFill: isHovered ? MokunTheme.panelMuted.opacity(MokunOpacity.dimmed) : .clear
+            ))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .focusEffectDisabled()
+        .buttonStyle(.mokunFocusablePlain(cornerRadius: MokunRadius.tile))
         .onHover { isHovered = $0 }
         .animation(MokunMotion.quick, value: isHovered)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     @State private var isHovered = false
-
-    /// The selected row takes `rowSelectedFill`; a soft muted fill on hover.
-    private var fill: Color {
-        if isSelected { return MokunTheme.sidebarSelectedFill }
-        return isHovered ? MokunTheme.panelMuted.opacity(MokunOpacity.dimmed) : Color.clear
-    }
 }
 
 struct ShellModalCloseButton: View {

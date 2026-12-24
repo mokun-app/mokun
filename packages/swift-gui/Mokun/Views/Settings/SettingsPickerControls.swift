@@ -105,15 +105,18 @@ struct SettingsSearchField<Trailing: View>: View {
     var accessibilityLabel: String? = nil
     /// For a sheet whose first step is the search: typing goes here, not to its Close button.
     var focusesOnAppear = false
+    /// On top of a navigation column: a flat fill at the rows' height, its glyph and text on the rows' edges.
+    var isNavigation = false
     @ViewBuilder var trailing: () -> Trailing
 
     @FocusState private var focused: Bool
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: MokunRadius.textField, style: .continuous)
-        HStack(spacing: 8) {
+        HStack(spacing: isNavigation ? ShellModalMetrics.sidebarIconGap : 8) {
             MokunSymbolImage(name: "magnifyingglass", pointSize: MokunIconSize.control, weight: .medium)
                 .foregroundStyle(MokunTheme.inkMuted)
+                .frame(width: isNavigation ? ShellModalMetrics.sidebarIconColumn : nil)
                 .accessibilityHidden(true)
             TextField(prompt, text: $text)
                 .textFieldStyle(.plain)
@@ -137,16 +140,19 @@ struct SettingsSearchField<Trailing: View>: View {
             trailing()
         }
         .padding(.horizontal, 12)
-        .frame(height: SettingsControlMetrics.height)
-        .settingsFieldBackground(shape)
+        .frame(height: isNavigation ? MokunControlSize.row : SettingsControlMetrics.height)
+        .background { if isNavigation { shape.fill(MokunTheme.chromeFill) } else { Color.clear.settingsFieldBackground(shape) } }
         .focusEffectDisabled()
         .onAppear { if focusesOnAppear { focused = true } }
     }
 }
 
 extension SettingsSearchField where Trailing == EmptyView {
-    init(prompt: String, text: Binding<String>, accessibilityLabel: String? = nil, focusesOnAppear: Bool = false) {
-        self.init(prompt: prompt, text: text, accessibilityLabel: accessibilityLabel, focusesOnAppear: focusesOnAppear) { EmptyView() }
+    init(prompt: String, text: Binding<String>, accessibilityLabel: String? = nil, focusesOnAppear: Bool = false, isNavigation: Bool = false) {
+        self.init(
+            prompt: prompt, text: text, accessibilityLabel: accessibilityLabel, focusesOnAppear: focusesOnAppear,
+            isNavigation: isNavigation
+        ) { EmptyView() }
     }
 }
 

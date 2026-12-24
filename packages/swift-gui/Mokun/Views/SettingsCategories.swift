@@ -4,23 +4,32 @@ import Foundation
 /// is the window's second group (`CustomizePane`).
 enum SettingsCategory: String, CaseIterable, Identifiable {
     case general
+    case appearance
+    case keyboard
+    case voice
     case providers
     case personalization
-    case appearance
+    case memory
     case chats
     case activeTools
-    case memory
     case webSearch
     case shell
-    case voice
     case languageServers
+    case companion
     case dataImport
     case backup
-    case companion
-    case keyboard
     case advanced
 
     var id: String { rawValue }
+
+    /// The sidebar's groups, set apart by space only: the app itself, what a chat runs on, what the agent may
+    /// use, and data and devices.
+    static let groups: [[SettingsCategory]] = [
+        [.general, .appearance, .keyboard, .voice],
+        [.providers, .personalization, .memory, .chats],
+        [.activeTools, .webSearch, .shell, .languageServers],
+        [.companion, .dataImport, .backup, .advanced]
+    ]
 
     var title: String {
         switch self {
@@ -68,13 +77,13 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
     var systemImage: String {
         switch self {
         case .general: return "gearshape"
-        case .providers: return "network"
+        case .providers: return "server.rack"
         case .personalization: return "person.crop.circle"
         case .memory: return "brain"
         case .appearance: return "paintbrush"
         case .chats: return "bubble.left.and.bubble.right"
         case .activeTools: return "wrench.and.screwdriver"
-        case .webSearch: return "magnifyingglass"
+        case .webSearch: return "globe"
         case .shell: return "lock.shield"
         case .voice: return "speaker.wave.2"
         case .languageServers: return "chevron.left.forwardslash.chevron.right"
