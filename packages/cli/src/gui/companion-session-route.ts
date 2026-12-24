@@ -5,7 +5,10 @@
 // listener opens and creates only what its own runtime owns. The phone reaches a code
 // conversation through the owning code runtime's listener (`/code/<projectId>/…`,
 // `companion-proxy.ts`), never through the chat runtime.
-import { IpcRequestError, listSessions } from "@mokun/runtime";
+import { statSync } from "node:fs";
+import path from "node:path";
+
+import { IpcRequestError, getSessionsDir, listSessions, noteSuppressedError } from "@mokun/runtime";
 
 import { classifyChatSession } from "./chat-project-context.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
@@ -33,6 +36,48 @@ function recordedWorkspaceOf(ctx: RouteContext, sessionId: string) {
 
 export function sessionRoute(ctx: RouteContext, sessionId: string): SessionRoute {
   return routeOfRecordedWorkspace(ctx, recordedWorkspaceOf(ctx, sessionId));
+}
+
+/** Every stored conversation that is not a chat: what the phone loses with code chats off. */
+export function codeConversationIds(configDir: string): ReadonlySet<string> {
+  const routes = new Map<string | undefined, SessionRoute>();
+  const ids = new Set<string>();
+  for (const { id, workspaceRoot } of listSessions()) {
+    let route = routes.get(workspaceRoot);
+    if (!route) {
+      route = routeOfRecordedWorkspace({ configDir }, { known: true, workspaceRoot });
+      routes.set(workspaceRoot, route);
+    }
+    if (route === "code") ids.add(id);
+  }
+  return ids;
+}
+
+/** What changes when the store is written; null while it cannot be told. */
+function sessionStoreStamp(): string | null {
+  const database = path.join(getSessionsDir(), "sessions.db");
+  try {
+    const main = statSync(database);
+    const log = statSync(`${database}-wal`, { throwIfNoEntry: false });
+    return [main.mtimeMs, main.size, log?.mtimeMs, log?.size].join(":");
+  } catch (error) {
+    noteSuppressedError("companion-session-route.stamp", error, "probe");
+    return null;
+  }
+}
+
+/** `codeConversationIds`, read again only once the store was written: cheap enough per frame. */
+export function followCodeConversationIds(configDir: string): () => ReadonlySet<string> {
+  let seen: string | null = null;
+  let ids: ReadonlySet<string> = new Set();
+  return () => {
+    const stamp = sessionStoreStamp();
+    if (stamp === null || stamp !== seen) {
+      ids = codeConversationIds(configDir);
+      seen = stamp;
+    }
+    return ids;
+  };
 }
 
 /** Fail closed: the chat runtime's phone listener opens no code conversation. */

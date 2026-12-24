@@ -39,6 +39,8 @@ export interface ProxyLeg {
   label: string;
   /** Re-read on every frame of an open socket: false closes it. */
   allowed(): boolean;
+  /** Each frame for the phone as it may leave, or null to withhold it; absent: as sent. */
+  screenFrame?: ((frame: string) => string | null) | undefined;
   audit?: ((event: ProxyAuditEvent) => void) | undefined;
 }
 
@@ -101,16 +103,48 @@ function auditApproval(
   });
 }
 
+/** A socket frame's bytes as text, whichever form the socket library delivered them in. */
+function frameText(data: RawData): string {
+  if (Array.isArray(data)) return Buffer.concat(data).toString("utf8");
+  return (Buffer.isBuffer(data) ? data : Buffer.from(data)).toString("utf8");
+}
+
+/** Reads the listener's whole reply and sends it on as `rewrite` returns it. */
+function relayRewritten(
+  reply: IncomingMessage,
+  res: ServerResponse,
+  headers: IncomingMessage["headers"],
+  rewrite: (text: string) => string | null
+): void {
+  const chunks: Buffer[] = [];
+  reply.on("data", (chunk: Buffer) => chunks.push(chunk));
+  reply.on("error", () => res.destroy());
+  reply.on("end", () => {
+    const out = rewrite(Buffer.concat(chunks).toString("utf8"));
+    if (out === null) {
+      sendJson(res, 404, { error: "Not found" });
+      return;
+    }
+    res.writeHead(reply.statusCode ?? 502, {
+      ...headers,
+      "content-length": Buffer.byteLength(out)
+    });
+    res.end(out);
+  });
+}
+
 /**
  * Relays one request. `body` is an action body the proxy already read (it is sent as
  * read and audited when it answers an ask); without it the request streams through.
+ * `rewrite` changes the reply before it leaves.
  */
 export function forwardHttp(
   leg: ProxyLeg,
   req: IncomingMessage,
   res: ServerResponse,
   identity: IpcClientIdentity,
-  body?: string
+  body?: string,
+  rewrite?: (text: string) => string | null
 ): void {
   const headers = upstreamHeaders(req.headers, leg.lease.token);
   if (body !== undefined) headers["content-length"] = Buffer.byteLength(body);
@@ -123,6 +157,10 @@ export function forwardHttp(
         "transfer-encoding": _t,
         ...replyHeaders
       } = reply.headers;
+      if (rewrite) {
+        relayRewritten(reply, res, replyHeaders, rewrite);
+        return;
+      }
       res.writeHead(reply.statusCode ?? 502, replyHeaders);
       reply.pipe(res);
     }
@@ -198,7 +236,13 @@ export function bridgeSocket(
       upstream.close();
       return;
     }
-    if (to.readyState === WebSocket.OPEN) to.send(data, { binary: isBinary });
+    if (to.readyState !== WebSocket.OPEN) return;
+    if (to !== phone || !leg.screenFrame) {
+      to.send(data, { binary: isBinary });
+      return;
+    }
+    const frame = leg.screenFrame(frameText(data));
+    if (frame !== null) to.send(frame);
   };
   upstream.on("open", () => {
     leg.audit?.({

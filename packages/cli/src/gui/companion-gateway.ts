@@ -4,7 +4,8 @@
 // the pinned TLS certificate, pairing, device tokens, lockout and the audit log —,
 // forwards the phone to the runtime that hosts its chat (`companion-proxy.ts`), answers
 // `COMPANION_GATEWAY_METHODS` and queues the runtimes the Mac app should start. No
-// provider, session store, MCP, memory or index boots here.
+// provider, MCP, memory or index boots here; the chat store's list is read only while
+// code chats are off for the phone, to keep them out of what is forwarded.
 import { appendFileSync, existsSync, renameSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -26,7 +27,12 @@ import {
   resolveRuntimeIdentity
 } from "./boot-log.js";
 import { listCodeProjects, wakeCodeProject } from "./companion-code-projects.js";
-import { createCompanionProxy } from "./companion-proxy.js";
+import {
+  createCompanionProxy,
+  type CompanionProxy,
+  type CompanionProxyHost
+} from "./companion-proxy.js";
+import { followCodeConversationIds } from "./companion-session-route.js";
 import { hardShutdown, installCrashGuards, safeErrorMessage } from "./hard-shutdown.js";
 import { deleteLockfile } from "./lockfile.js";
 import { runShutdown } from "./runtime-shutdown.js";
@@ -101,6 +107,28 @@ export function gatewayIpcDeps(input: {
   return deps as IpcServerDeps;
 }
 
+/**
+ * The door a paired phone passes: the switch-aware proxy, and the access store whose
+ * "Allow code chats" change tells connected phones to list their chats again.
+ */
+export function companionDoor(
+  access: CompanionAccess,
+  host: Omit<CompanionProxyHost, "allowCodeChats">
+): { access: CompanionAccess; proxy: CompanionProxy } {
+  const proxy = createCompanionProxy({ ...host, allowCodeChats: () => access.allowCodeChats() });
+  return {
+    proxy,
+    access: {
+      ...access,
+      setAllowCodeChats: (allow) => {
+        const changed = allow !== access.allowCodeChats();
+        access.setAllowCodeChats(allow);
+        if (changed) proxy.announceListChange();
+      }
+    }
+  };
+}
+
 export async function runCompanionGateway(opts: CompanionGatewayOptions = {}): Promise<void> {
   const bootStartedAt = beginBootLog("companion", false);
   installCrashGuards();
@@ -115,8 +143,18 @@ export async function runCompanionGateway(opts: CompanionGatewayOptions = {}): P
   }
   const { workspaceHash, buildHash } = resolveRuntimeIdentity(workspaceRoot, true);
   const configDir = getGlobalConfigDirFromEnv({ homeDir: os.homedir() });
-  const access = createCompanionAccess(configDir);
   const audit = companionAuditLog(configDir);
+  const { access, proxy } = companionDoor(createCompanionAccess(configDir), {
+    codeChatIds: followCodeConversationIds(configDir),
+    chatProjectId: workspaceHash,
+    wakeChat: () =>
+      access.runtimeWake.enqueue({
+        projectId: workspaceHash,
+        workspace: workspaceRoot,
+        mode: "chat"
+      }),
+    audit
+  });
 
   const ipcServer = new IpcServer(
     gatewayIpcDeps({ workspaceRoot, workspaceHash, buildHash, configDir, access }),
@@ -125,17 +163,7 @@ export async function runCompanionGateway(opts: CompanionGatewayOptions = {}): P
       bindHost,
       clientAuthTier: "companion",
       companionAccess: access,
-      routeExtension: createCompanionProxy({
-        allowCodeChats: () => access.allowCodeChats(),
-        chatProjectId: workspaceHash,
-        wakeChat: () =>
-          access.runtimeWake.enqueue({
-            projectId: workspaceHash,
-            workspace: workspaceRoot,
-            mode: "chat"
-          }),
-        audit
-      }),
+      routeExtension: proxy,
       onAuditEvent: audit
     }
   );

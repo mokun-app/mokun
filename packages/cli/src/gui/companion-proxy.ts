@@ -6,13 +6,14 @@
 // place of the phone's:
 // - `/code/<projectId>/…` to the code runtime of that repo, while "Allow code chats
 //   from the iPhone" is on (read per request and per frame of an open socket);
-// - every other `/api/…` route and the root socket to the Mac's chat runtime. The
-//   gateway's own routes (`/health`, `/api/companion/…`) and the actions it answers
+// - every other `/api/…` route and the root socket to the Mac's chat runtime, with
+//   the code chats of the shared store screened out while that switch is off
+//   (`companion-hidden-chats.ts`). The gateway's own routes (`/health`, `/api/companion/…`) and the actions it answers
 //   itself (`COMPANION_GATEWAY_METHODS`) stay here; every other route and socket,
 //   and anything a client other than a paired phone asks for, is refused.
 // A chat runtime that is not running is asked for through the wake queue.
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { RawData } from "ws";
+import { WebSocket, type RawData } from "ws";
 
 import {
   COMPANION_GATEWAY_METHODS,
@@ -31,6 +32,7 @@ import {
   type ProxyAuditEvent,
   type ProxyLeg
 } from "./companion-proxy-transport.js";
+import { actionIdOf, hiddenChatScreen, type HiddenChatScreen } from "./companion-hidden-chats.js";
 import {
   findPhoneListenerLease,
   type PhoneListenerLease,
@@ -104,6 +106,8 @@ export type ProxyRefusal =
 
 export interface CompanionProxyHost {
   allowCodeChats(): boolean;
+  /** The stored code conversations: what the chat runtime must not show while code chats are off. */
+  codeChatIds(): ReadonlySet<string>;
   /** The chat runtime's workspace hash: it serves the chat workspace the phone runtime runs in. */
   chatProjectId: string;
   /** Asks the Mac app for the chat runtime (the wake queue). */
@@ -123,8 +127,14 @@ const HEALTH_TTL_MS = 10_000;
 
 type Resolved = { leg: ProxyLeg } | { refusal: ProxyRefusal };
 
-export function createCompanionProxy(host: CompanionProxyHost): IpcRouteExtension {
+export interface CompanionProxy extends IpcRouteExtension {
+  /** Tells every phone on the chat runtime to list its chats again. */
+  announceListChange(): void;
+}
+
+export function createCompanionProxy(host: CompanionProxyHost): CompanionProxy {
   const healthy = new Map<string, number>();
+  const chatSockets = new Set<WebSocket>();
   const findLease = host.findLease ?? findPhoneListenerLease;
   const probe =
     host.probe ?? ((lease) => probeIncumbentHealth({ port: lease.port, authToken: lease.token }));
@@ -133,8 +143,21 @@ export function createCompanionProxy(host: CompanionProxyHost): IpcRouteExtensio
     upstream: target.upstream,
     label: target.mode === "chat" ? "chat" : `code ${target.projectId}`,
     allowed: target.mode === "chat" ? () => true : () => host.allowCodeChats(),
+    screenFrame:
+      target.mode === "chat"
+        ? (frame) => {
+            const screen = screenFor(target);
+            return screen ? screen.cleared(frame) : frame;
+          }
+        : undefined,
     audit: host.audit
   });
+
+  /** Read per request and per frame, so the switch holds for a phone that is already connected. */
+  const screenFor = (target: ProxyTarget): HiddenChatScreen | undefined =>
+    target.mode === "chat" && !host.allowCodeChats()
+      ? hiddenChatScreen(host.codeChatIds())
+      : undefined;
 
   async function resolve(target: ProxyTarget): Promise<Resolved> {
     const { projectId, mode } = target;
@@ -170,12 +193,20 @@ export function createCompanionProxy(host: CompanionProxyHost): IpcRouteExtensio
         return true;
       }
       if (target.rest === "/api/action" && req.method === "POST") {
-        await forwardAction(req, res, identity, server, target, resolve);
+        await forwardAction(req, res, identity, server, target, { resolve, screenFor });
+        return true;
+      }
+      const screen = screenFor(target);
+      if (screen?.namedByUrl(target.upstream)) {
+        sendJson(res, 404, { error: "Not found" });
         return true;
       }
       const resolved = await resolve(target);
       if ("refusal" in resolved) sendJson(res, resolved.refusal.status, resolved.refusal.body);
-      else forwardHttp(resolved.leg, req, res, identity);
+      else {
+        const state = target.rest === "/api/state" ? screen?.cleared : undefined;
+        forwardHttp(resolved.leg, req, res, identity, undefined, state);
+      }
       return true;
     },
     websocket: (ws, req, identity) => {
@@ -183,6 +214,10 @@ export function createCompanionProxy(host: CompanionProxyHost): IpcRouteExtensio
       if (!target || identity.kind !== "device") {
         ws.close(4403, "Forbidden");
         return true;
+      }
+      if (target.mode === "chat") {
+        chatSockets.add(ws);
+        ws.on("close", () => chatSockets.delete(ws));
       }
       const queued: Array<{ data: RawData; isBinary: boolean }> = [];
       ws.on("message", (data, isBinary) => queued.push({ data, isBinary }));
@@ -194,6 +229,11 @@ export function createCompanionProxy(host: CompanionProxyHost): IpcRouteExtensio
         }
       });
       return true;
+    },
+    announceListChange: () => {
+      for (const ws of chatSockets) {
+        if (ws.readyState === WebSocket.OPEN) ws.send('{"type":"sessionListUpdated"}');
+      }
     }
   };
 }
@@ -205,7 +245,10 @@ async function forwardAction(
   identity: IpcClientIdentity,
   server: IpcRouteServer,
   target: ProxyTarget,
-  resolve: (target: ProxyTarget) => Promise<Resolved>
+  legs: {
+    resolve: (target: ProxyTarget) => Promise<Resolved>;
+    screenFor: (target: ProxyTarget) => HiddenChatScreen | undefined;
+  }
 ): Promise<void> {
   const body = await readIpcActionBody(req, res);
   if (body === null) return;
@@ -214,7 +257,22 @@ async function forwardAction(
     await server.answerAction(body);
     return;
   }
-  const resolved = await resolve(target);
+  const screen = legs.screenFor(target);
+  const hidden = screen?.namedByBody(body);
+  if (hidden) {
+    sendNotOpen(res, body, hidden);
+    return;
+  }
+  const resolved = await legs.resolve(target);
   if ("refusal" in resolved) sendJson(res, resolved.refusal.status, resolved.refusal.body);
-  else forwardHttp(resolved.leg, req, res, identity, body);
+  else forwardHttp(resolved.leg, req, res, identity, body, screen?.cleared);
+}
+
+/**
+ * The answer for a chat that does not exist, as the hosting runtime words it for an id
+ * it has no chat under: what the apps already read as a gone chat.
+ */
+function sendNotOpen(res: ServerResponse, body: string, sessionId: string): void {
+  const message = `Session ${sessionId} is not open in this runtime`;
+  sendJson(res, 404, { id: actionIdOf(body), error: { code: 404, message } });
 }

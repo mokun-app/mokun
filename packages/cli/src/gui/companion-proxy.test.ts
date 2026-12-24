@@ -94,6 +94,7 @@ async function startFront(
   const audit: Array<Record<string, unknown>> = [];
   const host: CompanionProxyHost = {
     allowCodeChats: () => state.allowed,
+    codeChatIds: () => new Set(),
     chatProjectId: CHAT,
     wakeChat: () => void state.wakes++,
     findLease: (projectId, mode) =>
