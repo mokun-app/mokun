@@ -15,6 +15,7 @@ const draft: EmailDraftView = {
 
 function actions(): EmailDraftActions {
   return {
+    sessionId: "chat-1",
     update: vi.fn(async () => ({ success: true, mailtoUrl: "mailto:legal@example.com?saved" })),
     openMail: vi.fn(async () => undefined)
   };

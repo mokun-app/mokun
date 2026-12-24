@@ -26,6 +26,8 @@ export interface EmailDraftSaveReply {
 }
 
 export interface EmailDraftActions {
+  /** The chat the cards stand in; every save names it. */
+  sessionId: string | null;
   /** `updateEmailDraft`: stores the fields, returns the recomputed `mailto:` URL. */
   update: (messageId: string, draft: EmailDraftFields) => Promise<EmailDraftSaveReply>;
   /** Hand a `mailto:` URL to the OS mail client. */

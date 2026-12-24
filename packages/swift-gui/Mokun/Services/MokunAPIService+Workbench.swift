@@ -218,8 +218,10 @@ extension MokunAPIService: BrowserPaneClient {
     // MARK: Email drafts
 
     /// Stores the edited fields on the `draft_email` row; the result carries the new `mailtoUrl`.
-    func updateEmailDraft(messageId: String, draft: EmailDraftFields) async -> EmailDraftSaveResult {
-        let result = await workbenchAction("updateEmailDraft", params: ["messageId": messageId, "draft": draft.wireParams])
+    /// `sessionId`: the card's own chat, which may have left the screen by now.
+    func updateEmailDraft(messageId: String, draft: EmailDraftFields, sessionId: String?) async -> EmailDraftSaveResult {
+        let result = await workbenchAction(
+            "updateEmailDraft", params: ["messageId": messageId, "draft": draft.wireParams], sessionId: sessionId)
         return EmailDraftSaveResult(success: result.success, reason: result.reason, mailtoUrl: result.mailtoUrl)
     }
 

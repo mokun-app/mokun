@@ -196,6 +196,7 @@ function chatCardPorts(input: ChatPaneInput): ReturnType<typeof createChatCardAc
       : undefined;
   return createChatCardActions(
     chatStore,
+    view.focusedSessionId,
     (sessionId) => {
       void commands.selectSession(sessionId);
     },

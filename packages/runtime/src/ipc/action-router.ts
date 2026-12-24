@@ -14,6 +14,7 @@ import type { IpcServerDeps } from "./ipc-server-deps.js";
 import {
   assertIpcMethodParams,
   normalizeIpcParams,
+  IPC_CANVAS_METHODS,
   IPC_DESIGN_HISTORY_METHODS,
   IPC_DESIGN_REQUEST_METHODS,
   IPC_SESSION_SCOPED_METHODS,
@@ -104,12 +105,15 @@ export function resolveActionDeps(
 
 /**
  * Methods that may make a saved, not-live chat live for themselves (never
- * focus it): a send, and the Design tab's page methods — its `?view=design`
+ * focus it): a send, the Design tab's page methods — its `?view=design`
  * route opens the owning chat the same way, so a page of a released chat
- * works in every view.
+ * works in every view — and the saves an editor hands over as its chat leaves
+ * the screen, which arrive once the chat is released.
  */
 const SESSION_OPENING_METHODS = new Set<string>([
   "sendMessage",
+  "updateEmailDraft",
+  ...IPC_CANVAS_METHODS,
   ...IPC_DESIGN_REQUEST_METHODS,
   ...IPC_DESIGN_HISTORY_METHODS
 ]);

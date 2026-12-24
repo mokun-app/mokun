@@ -7,6 +7,8 @@ import SwiftUI
 /// which also builds the `mailto:` URL "Open in Mail" hands to the default mail client.
 struct EmailDraftCard: View {
     let messageId: String
+    /// The chat the card stands in: a save on the way out belongs to it.
+    let sessionId: String?
     let draft: EmailDraftPresentation
 
     @Environment(MokunAPIService.self) private var apiService
@@ -14,8 +16,9 @@ struct EmailDraftCard: View {
     @State private var isOpening = false
     @State private var didCopy = false
 
-    init(messageId: String, draft: EmailDraftPresentation) {
+    init(messageId: String, sessionId: String? = nil, draft: EmailDraftPresentation) {
         self.messageId = messageId
+        self.sessionId = sessionId
         self.draft = draft
         _model = State(initialValue: EmailDraftModel(seed: draft))
     }
@@ -114,8 +117,8 @@ struct EmailDraftCard: View {
     }
 
     private func attachSaver() {
-        model.saver = { [apiService, messageId] fields in
-            await apiService.updateEmailDraft(messageId: messageId, draft: fields)
+        model.saver = { [apiService, messageId, sessionId] fields in
+            await apiService.updateEmailDraft(messageId: messageId, draft: fields, sessionId: sessionId)
         }
     }
 

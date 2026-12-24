@@ -249,12 +249,21 @@ describe("a send to a saved chat that is not live (headless session control)", (
     released.length = 0;
   });
 
-  it("opens it for sendMessage only, and hands it back when the action ends", async () => {
+  it("opens it for what an editor still saves after its chat was left", () => {
+    for (const method of ["saveWhiteboard", "loadWhiteboard", "updateEmailDraft"]) {
+      const opened = acquireActionDeps(deps, method, "chat-saved");
+      expect(opened.deps.store).toBe(saved);
+      opened.release();
+    }
+    released.length = 0;
+  });
+
+  it("opens it for a send, not for a control, and hands it back when the action ends", async () => {
     const opened = acquireActionDeps(deps, "sendMessage", "chat-saved");
     expect(opened.deps.store).toBe(saved);
     opened.release();
     expect(released).toEqual(["chat-saved"]);
-    // Any other method still needs a live chat; unknown ids stay an error.
+    // A control of a running chat still needs a live one; unknown ids stay an error.
     expect(() => acquireActionDeps(deps, "cancel", "chat-saved")).toThrow(/not open/);
     expect(() => acquireActionDeps(deps, "sendMessage", "chat-gone")).toThrow(/not open/);
 

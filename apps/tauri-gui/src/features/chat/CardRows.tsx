@@ -52,7 +52,8 @@ export function CardRow({
   if (presentation?.emailDraft) {
     return (
       <EmailDraftCard
-        key={message.id}
+        // A fork keeps the message ids: its card is another one, not the source chat's.
+        key={`${actions?.emailDraft?.sessionId ?? ""}:${message.id}`}
         mode={mode}
         messageId={message.id}
         draft={presentation.emailDraft}

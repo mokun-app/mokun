@@ -44,9 +44,10 @@ async function call(
   chatStore: RawExecutor,
   method: string,
   params: unknown,
-  fallback: string
+  fallback: string,
+  sessionId?: string | null
 ): Promise<WorkbenchReply & { result?: Record<string, unknown> }> {
-  const outcome = await chatStore.executeRaw(method, params);
+  const outcome = await chatStore.executeRaw(method, params, sessionId ? { sessionId } : undefined);
   if (outcome.kind !== "ok") return { ok: false, reason: outcome.message };
   const result = isRecord(outcome.result) ? outcome.result : {};
   if (result.success === true) {
@@ -121,14 +122,20 @@ async function openMailtoUrl(url: string): Promise<void> {
   await openExternalUrl(url);
 }
 
-export function createEmailDraftActions(chatStore: RawExecutor): EmailDraftActions {
+/** `sessionId`: the chat on screen now — a card's last save may go out after the user left it. */
+export function createEmailDraftActions(
+  chatStore: RawExecutor,
+  sessionId: string | null
+): EmailDraftActions {
   return {
+    sessionId,
     update: async (messageId, draft) => {
       const reply = await call(
         chatStore,
         "updateEmailDraft",
         { messageId, draft },
-        uiText("chat.emailDraft.saveFailed")
+        uiText("chat.emailDraft.saveFailed"),
+        sessionId
       );
       if (!reply.ok) return { success: false, reason: reply.reason };
       const mailtoUrl = reply.result?.mailtoUrl;
@@ -162,6 +169,7 @@ export function createPlacesActions(
  */
 export function createChatCardActions(
   chatStore: RawExecutor,
+  sessionId: string | null,
   onOpenSession: (sessionId: string) => void,
   followUps?: FollowUpsActions,
   openMapSettings?: () => void
@@ -173,7 +181,7 @@ export function createChatCardActions(
 } {
   return {
     sideTask: createSideTaskActions(chatStore, onOpenSession),
-    emailDraft: createEmailDraftActions(chatStore),
+    emailDraft: createEmailDraftActions(chatStore, sessionId),
     places: createPlacesActions(chatStore, openMapSettings),
     ...(followUps ? { followUps } : {})
   };

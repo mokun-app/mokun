@@ -8,6 +8,8 @@ struct OutlineTimelineRow: View {
     let row: OutlineRowPresentation
     var embeddedInAnswer = false
 
+    @Environment(\.chatTranscriptHydrator) private var transcriptHydrator
+
     var body: some View {
         switch row.kind {
         case .chapter(let chapter):
@@ -25,7 +27,9 @@ struct OutlineTimelineRow: View {
         case .sideTask(let task):
             SideTaskCard(messageId: row.message.id, task: task)
         case .emailDraft(let draft):
-            EmailDraftCard(messageId: row.message.id, draft: draft)
+            // A fork keeps the message ids: its card is another one, not the source chat's.
+            EmailDraftCard(messageId: row.message.id, sessionId: transcriptHydrator.sessionId, draft: draft)
+                .id(transcriptHydrator.sessionId)
         case .places(let places):
             PlacesMapCard(messageId: row.message.id, places: places)
         case .chapter, .followUps:
