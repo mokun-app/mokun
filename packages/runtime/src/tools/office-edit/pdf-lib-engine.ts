@@ -34,6 +34,11 @@ async function loadPdfLib(): Promise<PdfLib> {
   return await import("@cantoo/pdf-lib");
 }
 
+/** The sentence the macOS helper reports for the same case. */
+function metadataNotChecked(find: string): string {
+  return `the document metadata (XMP) could not be read, so it was not checked for "${find}" and was left as it is`;
+}
+
 /** Text boxes (PDF user space) where `find` occurs on each 1-based page, from pdf.js positions. */
 async function matchBoxes(bytes: Uint8Array, find: string): Promise<Map<number, PdfBox[]>> {
   const { openPdfDocument } = await import("../document/pdfjs-loader.js");
@@ -117,14 +122,14 @@ async function redactPages(
     boxes = await matchBoxes(current, find);
     if (!boxes.size) {
       // No page was redacted, so the op fails; what named it elsewhere still goes.
-      const places = scrubDocumentText(lib, doc, find).join(" and ");
-      const reason = `"${find}" was not found in the text layer (scanned pages cannot be matched by text)`;
-      return places
-        ? {
-            change: `removed "${find}" from ${places}`,
-            reason: `${reason}; no page was redacted, it was only removed from ${places}`
-          }
-        : { reason };
+      const { places, unchecked } = scrubDocumentText(lib, doc, find);
+      const from = places.join(" and ");
+      const reason = [
+        `"${find}" was not found in the text layer (scanned pages cannot be matched by text)`,
+        ...(from ? [`no page was redacted, it was only removed from ${from}`] : []),
+        ...(unchecked ? [metadataNotChecked(find)] : [])
+      ].join("; ");
+      return from ? { change: `removed "${find}" from ${from}`, reason } : { reason };
     }
   } else {
     // Region redaction: whole pages, or one area in top-left fractions — for scans without a text layer.
@@ -177,12 +182,15 @@ async function redactPages(
   }
   const total = [...boxes.values()].reduce((n, list) => n + list.length, 0);
   const pages = [...boxes.keys()].join(", ");
-  const places = find ? scrubDocumentText(lib, doc, find) : [];
+  const { places, unchecked } = find
+    ? scrubDocumentText(lib, doc, find)
+    : { places: [], unchecked: false };
   const also = places.length ? `; also removed from ${places.join(" and ")}` : "";
   return {
     change: find
       ? `redacted ${total} match(es) of "${find}" on page(s) ${pages} — those pages are now images (their text is gone, not hidden)${also}`
-      : `redacted ${op.area ? "an area" : "whole page(s)"} on page(s) ${pages} — those pages are now images (their content is gone, not hidden)`
+      : `redacted ${op.area ? "an area" : "whole page(s)"} on page(s) ${pages} — those pages are now images (their content is gone, not hidden)`,
+    ...(unchecked ? { reason: metadataNotChecked(find) } : {})
   };
 }
 

@@ -14,6 +14,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
 import { pdfLibEdit } from "./pdf-lib-engine.js";
+import { xmpVerdict } from "./pdf-xmp.js";
 
 vi.mock("../document/platform-services.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../document/platform-services.js")>()),
@@ -223,6 +224,95 @@ describe("pdf-lib engine: redact leaves structured values and markup alone", () 
     },
     60_000
   );
+});
+
+/** A packet as XMP writers wrap it, in `encoding`, after some leading whitespace. */
+function wrappedPacket(encoding: "utf8" | "utf16le" | "utf16be" | "utf32be", bom = false) {
+  const xml =
+    (bom ? "\uFEFF" : "") +
+    '\n <?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/">' +
+    '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" ' +
+    'xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator><rdf:Seq><rdf:li>Jonas Beispiel</rdf:li>' +
+    '</rdf:Seq></dc:creator></rdf:Description></rdf:RDF></x:xmpmeta>\n<?xpacket end="w"?>';
+  if (encoding === "utf8") return Buffer.from(xml, "utf8");
+  if (encoding === "utf16le") return Buffer.from(xml, "utf16le");
+  if (encoding === "utf16be") return Buffer.from(xml, "utf16le").swap16();
+  const out = Buffer.alloc([...xml].length * 4);
+  [...xml].forEach((char, i) => out.writeUInt32BE(char.codePointAt(0)!, i * 4));
+  return out;
+}
+
+describe("XMP packets", () => {
+  it.each([
+    ["utf8", false],
+    ["utf8", true],
+    ["utf16le", false],
+    ["utf16le", true],
+    ["utf16be", false],
+    ["utf16be", true],
+    ["utf32be", false]
+  ] as const)("are read by value in %s (byte order mark: %s)", (encoding, bom) => {
+    const packet = wrappedPacket(encoding, bom);
+    expect(xmpVerdict(packet, /jonas beispiel/i)).toBe("says");
+    expect(xmpVerdict(packet, /rdf/i)).toBe("silent");
+    expect(xmpVerdict(packet, /adobe/i)).toBe("silent");
+  });
+
+  it.each([
+    ["a document type", '<!DOCTYPE x [<!ENTITY a "Jo">]><x>&a;&a;</x>'],
+    ["another encoding", '<?xml version="1.0" encoding="utf-7"?><x>Jo</x>'],
+    ["an unclosed element", "<x><y>Jo</x>"],
+    ["an unknown entity", "<x>&nbsp;Jo</x>"],
+    ["plain text", "Jo"]
+  ])("are unreadable with %s", (_label, text) => {
+    expect(xmpVerdict(Buffer.from(text), /jo/i)).toBe("unreadable");
+  });
+});
+
+describe("pdf-lib engine: redact and the XMP packet", () => {
+  async function packetPdf(dir: string, packet: Buffer): Promise<string> {
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    doc.addPage().drawText("Signed by Jonas Beispiel, rdf", { x: 50, y: 500, font });
+    doc.catalog.set(PDFName.of("Metadata"), doc.context.register(doc.context.stream(packet)));
+    const file = path.join(dir, "in.pdf");
+    await writeFile(file, await doc.save());
+    return file;
+  }
+
+  async function redact(packet: Buffer, find: string) {
+    const dir = await makeTempDir("mokun-pdf-xmp-");
+    const out = path.join(dir, "out.pdf");
+    const result = await pdfLibEdit(await packetPdf(dir, packet), out, [{ op: "redact", find }]);
+    const saved = await PDFDocument.load(await readFile(out), { updateMetadata: false });
+    const xmp = saved.catalog.lookup(PDFName.of("Metadata"));
+    const kept = xmp instanceof PDFRawStream ? Buffer.from(decodePDFRawStream(xmp).decode()) : null;
+    return { result, kept };
+  }
+
+  it("drops a UTF-16 packet that names the redacted author", async () => {
+    const { result, kept } = await redact(wrappedPacket("utf16le", true), "Jonas Beispiel");
+    expect(result.failed).toEqual([]);
+    expect(result.changes[0]).toContain("also removed from document metadata");
+    expect(kept).toBeNull();
+  }, 60_000);
+
+  it("keeps a UTF-16 packet that only spells the text in markup", async () => {
+    const packet = wrappedPacket("utf16le", true);
+    const { result, kept } = await redact(packet, "rdf");
+    expect(result.failed).toEqual([]);
+    expect(kept).toEqual(packet);
+  }, 60_000);
+
+  it("keeps a packet it cannot read and says it was not checked", async () => {
+    const garbage = Buffer.from([0xc3, 0x28, 0x00, 0xff, 0x51, 0x3c, 0x80, 0x81]);
+    const { result, kept } = await redact(garbage, "Beispiel");
+    expect(result.changes[0]).toContain("redacted 1 match");
+    expect(result.failed[0]?.reason).toBe(
+      'the document metadata (XMP) could not be read, so it was not checked for "Beispiel" and was left as it is'
+    );
+    expect(kept).toEqual(garbage);
+  }, 60_000);
 });
 
 /** A one-page PDF whose Resources dictionary has a stray token, so the parser keeps it as bytes. */

@@ -9,8 +9,9 @@
 import type { PDFDict, PDFName, PDFObject, PDFRef } from "@cantoo/pdf-lib";
 
 import { escapeRegExp } from "../../utils/literal-string.js";
-import { parseXml, type XmlElement } from "../document/xml-lite.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { PdfDoc, PdfLib } from "./pdf-lib-common.js";
+import { xmpVerdict, type XmpVerdict } from "./pdf-xmp.js";
 
 /** Structure-tree entries that repeat what a page says. */
 const STRUCT_TEXT_KEYS = ["ActualText", "Alt", "E", "T"];
@@ -99,9 +100,6 @@ export function pageExtractor(
 
 /** A PDF date string; cutting digits out of one would leave another date. */
 const PDF_DATE = /^D:\d{4}/;
-/** The same for the timestamps XMP writes. */
-const XMP_TIMESTAMP = /^\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:?\d\d)?$/;
-
 /** The text of a string entry of `dict` with every occurrence of `find` cut out; false without one. */
 function scrubString(lib: PdfLib, dict: PDFDict, key: PDFName, find: RegExp): boolean {
   const value = dict.lookup(key);
@@ -131,48 +129,53 @@ function scrubOutlineTitles(lib: PdfLib, doc: PdfDoc, find: RegExp): boolean {
   return found;
 }
 
-/** Whether a text node or attribute value matches; element and namespace names are markup. */
-function xmlValuesHold(element: XmlElement, find: RegExp): boolean {
-  const holds = (value: string) => !XMP_TIMESTAMP.test(value.trim()) && value.search(find) >= 0;
-  return (
-    Object.entries(element.attrs).some(
-      ([name, value]) => name !== "xmlns" && !name.startsWith("xmlns:") && holds(value)
-    ) ||
-    element.children.some((child) =>
-      typeof child === "string" ? holds(child) : xmlValuesHold(child, find)
-    )
-  );
+/** What the document's own XMP stream says; "silent" without one. */
+function catalogXmp(lib: PdfLib, doc: PdfDoc, find: RegExp): XmpVerdict {
+  const xmp = doc.catalog.lookup(lib.PDFName.of("Metadata"));
+  if (!(xmp instanceof lib.PDFRawStream)) return "silent";
+  let bytes: Uint8Array;
+  try {
+    bytes = lib.decodePDFRawStream(xmp).decode();
+  } catch (error) {
+    noteSuppressedError("pdf-lib-remove.catalogXmp", error, "probe");
+    return "unreadable";
+  }
+  return xmpVerdict(bytes, find);
 }
 
-/** Info entries are rewritten; an XMP stream that repeats the text is dropped whole. */
-function scrubMetadata(lib: PdfLib, doc: PdfDoc, find: RegExp): boolean {
+/** Info entries are rewritten; an XMP stream that says the text is dropped whole. */
+function scrubMetadata(
+  lib: PdfLib,
+  doc: PdfDoc,
+  find: RegExp
+): { found: boolean; unchecked: boolean } {
   let found = false;
   const info = doc.context.lookup(doc.context.trailerInfo.Info);
   if (info instanceof lib.PDFDict) {
     for (const key of info.keys()) if (scrubString(lib, info, key, find)) found = true;
   }
-  const key = lib.PDFName.of("Metadata");
-  const xmp = doc.catalog.lookup(key);
-  if (xmp instanceof lib.PDFRawStream) {
-    const text = Buffer.from(lib.decodePDFRawStream(xmp).decode()).toString("utf8");
-    if (xmlValuesHold(parseXml(text), find)) {
-      doc.catalog.delete(key);
-      found = true;
-    }
-  }
-  return found;
+  const xmp = catalogXmp(lib, doc, new RegExp(find.source, "i"));
+  if (xmp === "says") doc.catalog.delete(lib.PDFName.of("Metadata"));
+  return { found: found || xmp === "says", unchecked: xmp === "unreadable" };
 }
 
 /**
  * Cut `find` (any case) out of what names a document beside its pages. Returns
- * the places that held it.
+ * the places that held it, and whether the XMP stream could not be checked.
  */
-export function scrubDocumentText(lib: PdfLib, doc: PdfDoc, find: string): string[] {
+export function scrubDocumentText(
+  lib: PdfLib,
+  doc: PdfDoc,
+  find: string
+): { places: string[]; unchecked: boolean } {
   const pattern = new RegExp(escapeRegExp(find), "gi");
-  return [
-    ...(scrubOutlineTitles(lib, doc, pattern) ? ["bookmark titles"] : []),
-    ...(scrubMetadata(lib, doc, pattern) ? ["document metadata"] : [])
+  const titles = scrubOutlineTitles(lib, doc, pattern);
+  const metadata = scrubMetadata(lib, doc, pattern);
+  const places = [
+    ...(titles ? ["bookmark titles"] : []),
+    ...(metadata.found ? ["document metadata"] : [])
   ];
+  return { places, unchecked: metadata.unchecked };
 }
 
 /** Drop form fields whose widgets are gone, so their values go with them. */
