@@ -159,13 +159,31 @@ describe("a whole-file rewrite and the file's encoding", () => {
     expect(await ws.bytes("a.txt")).toEqual(Buffer.from("Ma\u00df\r\n", "latin1"));
   });
 
+  const LEGACY = "The file was read as windows-1252, now it is UTF-8.";
+  const UNMARKED = "The file was UTF-8 with a byte-order mark, now the mark is removed.";
+  const WIDE = "The file was utf-16le, now it is UTF-8 and the byte-order mark is removed.";
+  const TABLE = "name;city\nJ\u00fcrgen;K\u00f6ln\n";
+
   it.each([
-    ["windows-1252", Buffer.from("name;city\nJ\u00fcrgen;K\u00f6ln\n", "latin1")],
-    ["byte-order mark", bom("name;city\nJ\u00fcrgen;K\u00f6ln\n")],
-    ["UTF-16", utf16("name;city\nJ\u00fcrgen;K\u00f6ln\n")],
-    ["windows-1252 and CRLF", Buffer.from("name;city\r\nJ\u00fcrgen;K\u00f6ln\r\n", "latin1")]
-  ])("re-encodes to plain UTF-8 when the same text is written, %s", async (_name, before) => {
-    const sent = "name;city\nJ\u00fcrgen;K\u00f6ln\n";
+    ["windows-1252", Buffer.from(TABLE, "latin1"), LEGACY],
+    ["byte-order mark", bom(TABLE), UNMARKED],
+    ["UTF-16", utf16(TABLE), WIDE],
+    ["windows-1252 and CRLF", Buffer.from(TABLE.replace(/\n/g, "\r\n"), "latin1"), LEGACY]
+  ])(
+    "re-encodes to plain UTF-8 when the same text is written and says so, %s",
+    async (_name, before, note) => {
+      const ws = await workspace({ "a.csv": before });
+      const result = await ws.tools.create("a.csv", TABLE);
+      expect(await ws.bytes("a.csv")).toEqual(Buffer.from(TABLE, "utf8"));
+      expect(result.stored_differs).toEqual([note]);
+    }
+  );
+
+  it.each([
+    ["nothing changes", Buffer.from(TABLE, "utf8"), TABLE],
+    ["only the line endings change", Buffer.from(TABLE.replace(/\n/g, "\r\n"), "utf8"), TABLE],
+    ["the text brings the mark the file had", bom(TABLE), `\ufeff${TABLE}`]
+  ])("adds no note to a same-text write where %s", async (_name, before, sent) => {
     const ws = await workspace({ "a.csv": before });
     const result = await ws.tools.create("a.csv", sent);
     expect(await ws.bytes("a.csv")).toEqual(Buffer.from(sent, "utf8"));

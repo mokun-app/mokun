@@ -198,7 +198,8 @@ export function decodedText(bytes: Buffer): string {
  * file). Changed content keeps the file's encoding and byte-order mark, with
  * the line endings of `text`; `storedDiffers` says when that is not plain
  * UTF-8, and when the old encoding could not be kept. The same text again asks
- * for another representation only, so it is stored as sent.
+ * for another representation only, so it is stored as sent; `storedDiffers`
+ * names the encoding or mark that drops.
  */
 export function encodeOverwrite(
   text: string,
@@ -209,8 +210,11 @@ export function encodeOverwrite(
   const read = decodeDelimitedBytes(previous);
   // A NUL outside UTF-16 marks a binary file, which has no encoding to keep.
   if (!read.encoding.startsWith("utf-16") && previous.includes(0)) return asSent;
-  if (sameContent(text, read.text)) return asSent;
   const noted = (bytes: Buffer, note: string) => ({ bytes, storedDiffers: [note] });
+  if (sameContent(text, read.text)) {
+    const dropped = droppedEncodingNote(read.encoding, text);
+    return dropped ? noted(asSent.bytes, dropped) : asSent;
+  }
 
   const decoded = decodeTextFile(previous);
   let codec = decoded.ok ? decoded.codec : undefined;
@@ -239,6 +243,22 @@ export function encodeOverwrite(
     encoded.bytes,
     `The file was stored as ${stored}, kept from the existing file. Writing the same text again stores it as plain UTF-8.`
   );
+}
+
+/** What a file read as `previous` loses when `text` is stored over it as sent. */
+function droppedEncodingNote(previous: string, text: string): string | undefined {
+  const marked = text.startsWith("\ufeff");
+  if (previous === "utf-8") return undefined;
+  if (previous === "utf-8-bom") {
+    return marked
+      ? undefined
+      : "The file was UTF-8 with a byte-order mark, now the mark is removed.";
+  }
+  if (previous.startsWith("utf-16")) {
+    const mark = marked ? "with a byte-order mark" : "and the byte-order mark is removed";
+    return `The file was ${previous}, now it is UTF-8 ${mark}.`;
+  }
+  return `The file was read as ${previous}, now it is UTF-8.`;
 }
 
 /** Equal apart from how it is stored: byte-order mark and line endings aside. */
