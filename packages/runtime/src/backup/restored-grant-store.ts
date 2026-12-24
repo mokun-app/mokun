@@ -52,7 +52,8 @@ export interface PendingFolderGrant extends RestoredGrant {
 }
 
 export function restoredGrantId(grant: RestoredGrant): string {
-  const key = [grant.kind, grant.ownerType, grant.ownerId, grant.project ?? "", grant.path];
+  const { kind, ownerType, ownerId, access, project = "", path: folder } = grant;
+  const key = [kind, ownerType, ownerId, access, project, folder];
   return createHash("sha256").update(JSON.stringify(key)).digest("hex").slice(0, 16);
 }
 
@@ -158,12 +159,36 @@ function described(grant: RestoredGrant, names: OwnerNames): PendingFolderGrant 
   };
 }
 
-/** The grants awaiting confirmation whose project or chat still exists. */
-export function listPendingFolderGrants(configDir: string): PendingFolderGrant[] {
-  const grants = loadRestoredGrants(configDir);
+/** `grants` as a client shows them, without those whose project or chat is gone. */
+export function describeRestoredGrants(
+  configDir: string,
+  grants: readonly RestoredGrant[]
+): PendingFolderGrant[] {
   if (grants.length === 0) return [];
   const names = ownerNames(configDir);
   return grants.flatMap((grant) => described(grant, names) ?? []);
+}
+
+/** The user chose or cleared this owner's working folder: nothing restored waits to replace it. */
+export function dropRestoredWorkingFolder(
+  configDir: string,
+  ownerType: RestoredGrantOwnerType,
+  ownerId: string
+): void {
+  const grants = loadRestoredGrants(configDir);
+  const kept = grants.filter(
+    (g) => g.kind !== "working-folder" || g.ownerType !== ownerType || g.ownerId !== ownerId
+  );
+  if (kept.length !== grants.length) saveRestoredGrants(configDir, kept);
+}
+
+/** True when the project now has a working folder other than `folder`. */
+export function hasOtherWorkingFolder(configDir: string, id: string, folder: string): boolean {
+  const index = readJsonRecord(path.join(configDir, CHAT_PROJECTS_DIR, CHAT_PROJECT_INDEX_FILE));
+  const projects: unknown[] = Array.isArray(index?.projects) ? index.projects : [];
+  const project = projects.filter(isRecord).find((entry) => entry.id === id);
+  const current = isRecord(project?.workingFolder) ? project.workingFolder.path : undefined;
+  return typeof current === "string" && path.resolve(current) !== path.resolve(folder);
 }
 
 /** Forget the grants with these ids (all of them without `ids`). */

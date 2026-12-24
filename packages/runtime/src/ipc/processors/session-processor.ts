@@ -30,6 +30,7 @@ import {
   handleRemoveChatProjectDocument,
   handleUpdateChatProject
 } from "./session-project-handlers.js";
+import { keepingRestoredGrants } from "./restored-grant-actions.js";
 import type { SessionHandler, SessionProcessorContext } from "./session-processor-types.js";
 import {
   handleExportSession,
@@ -412,5 +413,6 @@ export async function handleSessionAction(
   if (!IPC_SESSION_METHODS.has(method as IpcMethod)) return { handled: false };
   const handler = SESSION_HANDLERS.get(method);
   if (!handler) return { handled: false };
-  return { handled: true, result: await handler(context, params, method) };
+  const run = () => handler(context, params, method);
+  return { handled: true, result: await keepingRestoredGrants(context.deps, method, params, run) };
 }

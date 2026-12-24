@@ -7,13 +7,14 @@ import { defaultSettings } from "../agent/theme.js";
 import { sessionDbPathFor, openSessionDbFile } from "../agent/session-db.js";
 import {
   confirmRestoredGrants,
-  dropRestoredGrants
+  dropRestoredGrants,
+  keepingRestoredGrants
 } from "../ipc/processors/restored-grant-actions.js";
 import type { IpcServerDeps } from "../ipc/ipc-server-deps.js";
 import { loadAllowedPathEntries, saveAllowedPathEntries } from "../permissions/path-allowlist.js";
 import { undoMokunRestore } from "./backup-restore.js";
 import { exportMokunBackup, importMokunBackup } from "./mokun-backup.js";
-import { listPendingFolderGrants } from "./restored-grant-store.js";
+import { listPendingFolderGrants } from "./restored-grant-withhold.js";
 
 async function zipOf(configDir: string): Promise<string> {
   const zip = path.join(await makeTempDir("mokun-consent-zip-"), "backup.zip");
@@ -187,5 +188,139 @@ describe("grants this machine already had", () => {
     await importMokunBackup({ configDir, archivePath: zip, mode: "replace" });
     await undoMokunRestore(configDir);
     expect(listPendingFolderGrants(configDir)).toEqual([]);
+  });
+});
+
+async function restoredElsewhere(): Promise<Fixture & { source: Fixture }> {
+  const source = await withGrants();
+  const configDir = await makeTempDir("mokun-grant-after-");
+  await importMokunBackup({ configDir, archivePath: await zipOf(source.configDir), mode: "merge" });
+  return { ...source, configDir, source };
+}
+
+function setProjectFolder(configDir: string, folder: string | null): { success: boolean } {
+  const file = path.join(configDir, "Chat Projects", "index.json");
+  const index = JSON.parse(readFileSync(file, "utf8")) as { projects: object[] };
+  index.projects[0] = {
+    ...index.projects[0],
+    workingFolder: folder ? { path: folder, label: "picked", createdAt: 2 } : undefined
+  };
+  writeFileSync(file, JSON.stringify(index));
+  return { success: true };
+}
+
+const projectFolderWaits = (configDir: string) =>
+  listPendingFolderGrants(configDir).filter(
+    (g) => g.kind === "working-folder" && g.ownerType === "project"
+  );
+
+describe("folders the user changes after a restore", () => {
+  it("does not replace a project folder picked since", async () => {
+    const { configDir, work } = await restoredElsewhere();
+    const picked = await makeTempDir("mokun-grant-picked-");
+    setProjectFolder(configDir, picked);
+    const calls: string[] = [];
+    const [held] = projectFolderWaits(configDir);
+
+    const result = confirmRestoredGrants(projectDeps(configDir, calls), configDir, [held!.id]);
+
+    expect(calls).toEqual([]);
+    expect(result.failed).toEqual([
+      { id: held!.id, error: "That project has another working folder now." }
+    ]);
+    expect(result.grants.map((g) => g.id)).toContain(held!.id);
+    expect(readIndex(configDir).projects[0]!.workingFolder?.path).toBe(picked);
+    expect(picked).not.toBe(work);
+  });
+
+  it.each(["another", "none"])("forgets the held folder when the user sets %s", async (choice) => {
+    const { configDir } = await restoredElsewhere();
+    const folder = choice === "none" ? null : await makeTempDir("mokun-grant-picked-");
+    const deps = { configDir } as IpcServerDeps;
+
+    await keepingRestoredGrants(deps, "setChatProjectWorkingFolder", { id: "garden" }, () =>
+      setProjectFolder(configDir, folder)
+    );
+
+    expect(projectFolderWaits(configDir)).toEqual([]);
+  });
+
+  it("forgets a folder granted by hand, also once it is removed again", async () => {
+    const { configDir, outside } = await restoredElsewhere();
+    const deps = { configDir } as IpcServerDeps;
+    const manifest = path.join(projectRoot(configDir, "garden"), ".mokun-chat-project.json");
+    const readOnly = () =>
+      listPendingFolderGrants(configDir).filter(
+        (g) => g.kind === "read-only" && g.path === outside
+      );
+    const write = (readOnlyPaths: unknown[]) => () => {
+      const record = JSON.parse(readFileSync(manifest, "utf8")) as object;
+      writeFileSync(manifest, JSON.stringify({ ...record, readOnlyPaths }));
+      return { success: true };
+    };
+    expect(readOnly()).toHaveLength(1);
+
+    const id = { id: "garden" };
+    await keepingRestoredGrants(
+      deps,
+      "attachChatProjectReadOnlyPath",
+      id,
+      write([{ path: outside }])
+    );
+    await keepingRestoredGrants(deps, "removeChatProjectReadOnlyPath", id, write([]));
+
+    expect(readOnly()).toEqual([]);
+  });
+
+  it("still holds back writing where only reading was remembered", async () => {
+    const source = await withGrants();
+    const configDir = await makeTempDir("mokun-grant-read-");
+    saveAllowedPathEntries(configDir, [{ pathPrefix: source.outside, access: "read" }]);
+
+    const result = await importMokunBackup({
+      configDir,
+      archivePath: await zipOf(source.configDir),
+      mode: "replace"
+    });
+
+    expect(loadAllowedPathEntries(configDir).filter((e) => e.access === "write")).toEqual([]);
+    expect(result.pendingFolderGrants.map((g) => g.kind)).toContain("allowed-path");
+  });
+});
+
+function damageChat(configDir: string): void {
+  const db = openSessionDbFile(sessionDbPathFor(path.join(configDir, "sessions")));
+  db.prepare("UPDATE sessions SET record_json = '{broken' WHERE id = 'chat-1'").run();
+  db.close();
+}
+
+describe("a damaged chat record", () => {
+  it("here does not stop a restore", async () => {
+    const source = await withGrants();
+    const zip = await zipOf(source.configDir);
+    damageChat(source.configDir);
+
+    const result = await importMokunBackup({
+      configDir: source.configDir,
+      archivePath: zip,
+      mode: "replace"
+    });
+
+    expect(chatFolder(source.configDir)).toBeUndefined();
+    expect(result.pendingFolderGrants.map((g) => [g.ownerType, g.path])).toContainEqual([
+      "chat",
+      source.work
+    ]);
+  });
+
+  it("in the backup stays out and keeps the chat of this machine", async () => {
+    const source = await withGrants();
+    damageChat(source.configDir);
+    const zip = await zipOf(source.configDir);
+    const target = await withGrants();
+
+    await importMokunBackup({ configDir: target.configDir, archivePath: zip, mode: "replace" });
+
+    expect(chatFolder(target.configDir)).toBe(target.work);
   });
 });

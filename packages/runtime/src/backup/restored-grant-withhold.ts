@@ -27,9 +27,12 @@ import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { SESSION_DB_BACKUP_PATH } from "./backup-include.js";
 import {
+  describeRestoredGrants,
   loadRestoredGrants,
   readJsonRecord,
   restoredGrantId,
+  saveRestoredGrants,
+  type PendingFolderGrant,
   type RestoredGrant,
   type RestoredGrantOwnerType
 } from "./restored-grant-store.js";
@@ -243,6 +246,16 @@ function sieveChat(
   return rest;
 }
 
+/** The stored record, or undefined when its text is damaged. */
+function parsedRecord(json: string): unknown {
+  try {
+    return JSON.parse(json) as unknown;
+  } catch (error) {
+    noteSuppressedError("restored-grant-withhold.parsedRecord", error, "best-effort");
+    return undefined;
+  }
+}
+
 function sieveChatRows(sieve: Sieve, input: WithholdInput): void {
   if (!input.archived.includes(SESSION_DB_BACKUP_PATH)) return;
   const db = openSessionDbFile(fileIn(input.stageDir, SESSION_DB_BACKUP_PATH));
@@ -252,8 +265,12 @@ function sieveChatRows(sieve: Sieve, input: WithholdInput): void {
       record_json: string;
     }>;
     const update = db.prepare("UPDATE sessions SET record_json = ? WHERE id = ?");
+    const leaveOut = db.prepare("DELETE FROM sessions WHERE id = ?");
     for (const row of rows) {
-      const record: unknown = JSON.parse(row.record_json);
+      const record = parsedRecord(row.record_json);
+      // An unreadable record cannot be checked for grants, so the row stays out: a
+      // chat of the same id here is kept, and the archive's file copy can still bring it.
+      if (record === undefined) leaveOut.run(row.id);
       if (!isRecord(record)) continue;
       const lands = input.mode === "replace" || !input.localChatIds.has(row.id);
       const next = sieveChat(sieve, row.id, record, lands);
@@ -334,7 +351,8 @@ function activeInChats(configDir: string, into: RestoredGrant[]): void {
       record_json: string;
     }>;
     for (const row of rows) {
-      const record: unknown = JSON.parse(row.record_json);
+      // A damaged record grants nothing a runtime could read.
+      const record = parsedRecord(row.record_json);
       if (!isRecord(record)) continue;
       const all: Sieve = { active: new Set(), taken: into };
       sieveChat(all, row.id, { ...record, workspaceRoot: "", repoRoot: "" }, true);
@@ -350,14 +368,16 @@ function activeGrantIds(configDir: string): Set<string> {
   activeInProjects(configDir, active);
   activeInChats(configDir, active);
   for (const entry of loadAllowedPathEntries(configDir)) {
-    active.push({
+    const grant: RestoredGrant = {
       kind: "allowed-path",
       ownerType: "app",
       ownerId: "",
       path: entry.pathPrefix,
       access: entry.access,
       ...(entry.project ? { project: entry.project } : {})
-    });
+    };
+    // A folder remembered for writing covers reading it too.
+    active.push(grant, { ...grant, access: "read" });
   }
   return new Set(active.map(restoredGrantId));
 }
@@ -381,4 +401,18 @@ export async function withholdRestoredGrants(input: WithholdInput): Promise<Rest
   ];
   const byId = new Map(waiting.map((grant) => [restoredGrantId(grant), grant]));
   return [...byId].filter(([id]) => !sieve.active.has(id)).map(([, grant]) => grant);
+}
+
+/**
+ * The grants still awaiting confirmation. One that is active by now (the user
+ * granted the folder themselves) is forgotten, so removing that folder later
+ * does not leave it waiting to be turned on again.
+ */
+export function listPendingFolderGrants(configDir: string): PendingFolderGrant[] {
+  const grants = loadRestoredGrants(configDir);
+  if (grants.length === 0) return [];
+  const active = activeGrantIds(configDir);
+  const waiting = grants.filter((grant) => !active.has(restoredGrantId(grant)));
+  if (waiting.length !== grants.length) saveRestoredGrants(configDir, waiting);
+  return describeRestoredGrants(configDir, waiting);
 }

@@ -1,6 +1,6 @@
 import { BackupCryptoError } from "../../backup/backup-crypto.js";
 import { exportMokunBackup, importMokunBackup } from "../../backup/mokun-backup.js";
-import { listPendingFolderGrants } from "../../backup/restored-grant-store.js";
+import { listPendingFolderGrants } from "../../backup/restored-grant-withhold.js";
 import { confirmRestoredGrants, dropRestoredGrants } from "./restored-grant-actions.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";

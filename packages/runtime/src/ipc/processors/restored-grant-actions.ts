@@ -5,11 +5,13 @@
  */
 
 import {
+  dropRestoredWorkingFolder,
   grantStoredChatFolder,
-  listPendingFolderGrants,
+  hasOtherWorkingFolder,
   removePendingFolderGrants,
   type PendingFolderGrant
 } from "../../backup/restored-grant-store.js";
+import { listPendingFolderGrants } from "../../backup/restored-grant-withhold.js";
 import {
   loadAllowedPathEntries,
   saveAllowedPathEntries
@@ -81,6 +83,10 @@ function applyGrant(
     return refusal(attach?.(input));
   }
   if (grant.ownerType === "chat") return grantChatFolder(deps, configDir, grant);
+  // A folder the user picked since the restore is theirs; it is not replaced.
+  if (hasOtherWorkingFolder(configDir, grant.ownerId, grant.path)) {
+    return "That project has another working folder now.";
+  }
   return refusal(deps.setChatProjectWorkingFolder?.(input));
 }
 
@@ -115,4 +121,51 @@ export function confirmRestoredGrants(deps: IpcServerDeps, configDir: string, id
 export function dropRestoredGrants(configDir: string, ids: unknown) {
   removePendingFolderGrants(configDir, new Set(selected(configDir, ids).map((grant) => grant.id)));
   return { success: true, grants: listPendingFolderGrants(configDir) };
+}
+
+/** The calls by which the user changes what a project or chat may reach. */
+const FOLDER_CHANGES: ReadonlySet<string> = new Set([
+  "setChatProjectWorkingFolder",
+  "setChatWorkingFolder",
+  "attachChatProjectReadOnlyPath",
+  "removeChatProjectReadOnlyPath",
+  "attachDesignFolderReadOnlyPath",
+  "updateChatProject"
+]);
+
+/** Whose working folder `method` sets or clears, else null. */
+function workingFolderOwner(
+  deps: IpcServerDeps,
+  method: string,
+  params: unknown
+): { type: "project" | "chat"; id: string } | null {
+  if (method === "setChatWorkingFolder") {
+    return { type: "chat", id: deps.store.getState().sessionId };
+  }
+  if (method !== "setChatProjectWorkingFolder") return null;
+  const id = (params as { id?: unknown } | null | undefined)?.id;
+  return typeof id === "string" ? { type: "project", id } : null;
+}
+
+/**
+ * Run a user's folder change and keep the pending list true to it: a grant made
+ * by hand is forgotten before it can be removed again, and a working folder the
+ * user set or cleared replaces whatever a restore still held for it.
+ */
+export async function keepingRestoredGrants(
+  deps: IpcServerDeps,
+  method: string,
+  params: unknown,
+  run: () => unknown
+): Promise<unknown> {
+  const configDir = deps.configDir;
+  if (!configDir || !FOLDER_CHANGES.has(method)) return run();
+  listPendingFolderGrants(configDir);
+  const result = await run();
+  const owner = workingFolderOwner(deps, method, params);
+  if (owner && (result as { success?: boolean } | null)?.success) {
+    dropRestoredWorkingFolder(configDir, owner.type, owner.id);
+  }
+  listPendingFolderGrants(configDir);
+  return result;
 }

@@ -54,11 +54,10 @@ import { SQLITE_SIDECAR_SUFFIXES, foldStagedSidecars } from "./backup-databases.
 import { PROJECT_INDEX_BACKUP_PATH, mergeProjectIndex } from "./backup-project-index.js";
 import {
   PENDING_GRANTS_FILE,
-  listPendingFolderGrants,
   saveRestoredGrants,
   type PendingFolderGrant
 } from "./restored-grant-store.js";
-import { withholdRestoredGrants } from "./restored-grant-withhold.js";
+import { listPendingFolderGrants, withholdRestoredGrants } from "./restored-grant-withhold.js";
 import {
   PROJECT_STATE_DIR,
   isDirectory,
