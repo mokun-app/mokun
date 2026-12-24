@@ -34,6 +34,19 @@ final class BrowserFlowTests: XCTestCase {
         XCTAssertTrue(BrowserStepCardBody.saveModel(grown, stepIds: ["d"], client: client) === grown, "an open name prompt stays")
     }
 
+    func testSavingAgainAfterTheCardGrewUnderThePromptSavesEveryStep() async {
+        let saved = BrowserFlowSaveResult(success: true, name: "Login", steps: 2)
+        let client = Recorder([saved, saved])
+        let early = BrowserFlowSaveModel(stepIds: ["a", "b"], client: client)
+        early.beginNaming()
+        let held = BrowserStepCardBody.saveModel(early, stepIds: ["a", "b", "c"], client: client)
+        await held.save(name: "Login")
+        let again = BrowserStepCardBody.namingModel(held, stepIds: ["a", "b", "c"], client: client)
+        XCTAssertTrue(again.isNaming)
+        await again.save(name: "Login")
+        XCTAssertEqual(client.calls.map(\.stepIds), [["a", "b"], ["a", "b", "c"]])
+    }
+
     func testOnlyAFinishedCardOffersTheSave() throws {
         XCTAssertTrue(BrowserFlowSaveModel.canOffer(try card(phase: "completed")))
         XCTAssertTrue(BrowserFlowSaveModel.canOffer(try card(phase: "failed")))

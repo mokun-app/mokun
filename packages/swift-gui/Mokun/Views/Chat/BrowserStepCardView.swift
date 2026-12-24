@@ -42,6 +42,15 @@ struct BrowserStepCardBody: View {
         }
     }
 
+    /// The name prompt opens on the steps the card shows now, also when it grew under an earlier prompt.
+    static func namingModel(
+        _ held: BrowserFlowSaveModel, stepIds: [String], client: BrowserFlowSaveClient?
+    ) -> BrowserFlowSaveModel {
+        let model = saveModel(held, stepIds: stepIds, client: client)
+        model.beginNaming()
+        return model
+    }
+
     private var tabs: [BrowserPaneTab] { apiService.workspace.browserPane?.tabs ?? [] }
     private var address: String? { BrowserCardPresentation.address(card, title: "") }
     private var pageTitle: String? { BrowserCardPresentation.heading(card, tabs: tabs) }
@@ -105,7 +114,7 @@ struct BrowserStepCardBody: View {
                     .buttonStyle(MokunPrimaryButtonStyle(size: .compact))
             }
             if BrowserFlowSaveModel.canOffer(card) {
-                Button("Save as flow") { save.beginNaming() }
+                Button("Save as flow") { save = Self.namingModel(save, stepIds: card.stepIds, client: client) }
                     .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
             }
             Spacer(minLength: 0)
