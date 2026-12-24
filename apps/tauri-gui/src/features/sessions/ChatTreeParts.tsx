@@ -95,6 +95,8 @@ export function QuietActionRow(props: {
   label: string;
   glyph?: string | undefined;
   level?: number | undefined;
+  /** A list with its own row geometry (Settings › Providers) passes it and gets that list's text size. */
+  metrics?: { height: number; insetX: number; glyphWidth: number } | undefined;
   onClick: () => void;
 }): JSX.Element {
   return (
@@ -107,23 +109,23 @@ export function QuietActionRow(props: {
         display: "flex",
         alignItems: "center",
         gap: NAV_ROW.iconGap,
-        height: props.glyph ? NAV_ROW.height : sidebarMetrics.rowHeight,
+        height: props.metrics?.height ?? (props.glyph ? NAV_ROW.height : sidebarMetrics.rowHeight),
         padding: props.glyph
-          ? `0 ${NAV_ROW.insetX}px`
+          ? `0 ${props.metrics?.insetX ?? NAV_ROW.insetX}px`
           : `0 ${NAV_ROW.insetX}px 0 ${CHAT_ROW_INSET}`,
         borderRadius: NAV_ROW.radius,
         textAlign: "start",
         ...(props.level ? chatIndentStyle(props.level) : {}),
-        ...sizeStyle("body", "regular")
+        ...sizeStyle(props.metrics ? "label" : "body", "regular")
       }}
     >
       {props.glyph ? (
         <span
           aria-hidden="true"
           style={{
-            width: sidebarMetrics.iconColumnWidth,
+            width: props.metrics?.glyphWidth ?? sidebarMetrics.iconColumnWidth,
             display: "inline-flex",
-            justifyContent: "flex-start",
+            justifyContent: props.metrics ? "center" : "flex-start",
             flexShrink: 0,
             lineHeight: 0
           }}

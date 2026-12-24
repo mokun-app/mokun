@@ -165,7 +165,7 @@ final class ProvidersPaneVisualSnapshotTests: XCTestCase {
         )
     }
 
-    private func render(_ name: String, width: CGFloat, connected: Bool, scheme: ColorScheme = .light, target: ProvidersTarget? = nil) async throws {
+    private func render(_ name: String, width: CGFloat, height: CGFloat = 720, connected: Bool, scheme: ColorScheme = .light, target: ProvidersTarget? = nil) async throws {
         guard let path = ProcessInfo.processInfo.environment["MOKUN_VISUAL_SNAPSHOT_DIR"], !path.isEmpty else {
             throw XCTSkip("Set TEST_RUNNER_MOKUN_VISUAL_SNAPSHOT_DIR")
         }
@@ -199,13 +199,13 @@ final class ProvidersPaneVisualSnapshotTests: XCTestCase {
         let root = ProvidersView()
             .environment(appState)
             .environment(api)
-            .frame(width: width, height: 720)
+            .frame(width: width, height: height)
             .background(MokunTheme.windowBackground)
             .environment(\.colorScheme, scheme)
         let appearance = NSAppearance(named: scheme == .dark ? .darkAqua : .aqua)
         let host = NSHostingView(rootView: root)
         host.appearance = appearance
-        host.frame = NSRect(x: 0, y: 0, width: width, height: 720)
+        host.frame = NSRect(x: 0, y: 0, width: width, height: height)
         let window = NSWindow(contentRect: host.frame, styleMask: [.titled], backing: .buffered, defer: false)
         window.appearance = appearance
         window.contentView = host
@@ -223,6 +223,7 @@ final class ProvidersPaneVisualSnapshotTests: XCTestCase {
         try await render("wide-all-models", width: 1000, connected: true, target: .allModels)
         try await render("wide-dark", width: 1000, connected: true, scheme: .dark, target: .provider("openrouter"))
         try await render("narrow-list", width: 520, connected: true)
+        try await render("short-window", width: 1000, height: 170, connected: true, target: .allModels)
         try await render("empty", width: 1000, connected: false)
     }
 }

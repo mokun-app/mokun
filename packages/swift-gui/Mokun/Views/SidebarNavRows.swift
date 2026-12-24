@@ -124,6 +124,9 @@ struct SidebarQuietActionRow: View {
     var showsPlus = false
     /// The row's leading padding inside the list (`SidebarMetrics.leadA` / `leadB`).
     var lead: CGFloat = SidebarMetrics.leadA
+    /// A list with its own icon column and row height (Settings › Providers) passes them.
+    var iconWidth: CGFloat = SidebarMetrics.iconColumnWidth
+    var height: CGFloat = SessionListMetrics.rowHeight
     let action: () -> Void
     @State private var isHovered = false
 
@@ -132,7 +135,7 @@ struct SidebarQuietActionRow: View {
             HStack(spacing: SidebarMetrics.navLabelGap) {
                 if showsPlus {
                     MokunSymbolImage(name: "plus", pointSize: MokunIconSize.title, weight: .regular)
-                        .frame(width: SidebarMetrics.iconColumnWidth, height: SidebarMetrics.iconColumnWidth)
+                        .frame(width: iconWidth, height: iconWidth)
                         .accessibilityHidden(true)
                 }
                 Text(verbatim: title)
@@ -142,7 +145,7 @@ struct SidebarQuietActionRow: View {
             .foregroundStyle(isHovered ? MokunTheme.ink : MokunTheme.inkMuted)
             .padding(.leading, lead)
             .padding(.trailing, SidebarMetrics.navRowPadding)
-            .frame(maxWidth: .infinity, minHeight: SessionListMetrics.rowHeight, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: SidebarMetrics.rowCornerRadius, style: .continuous)
                     .fill(isHovered ? MokunTheme.panelBackground.opacity(MokunOpacity.strong) : .clear)

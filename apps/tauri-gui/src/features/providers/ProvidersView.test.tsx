@@ -118,6 +118,16 @@ describe("ProvidersView", () => {
     expect(screen.queryByRole("button", { name: "Fetch models" })).toBeNull();
   });
 
+  it("adds a provider from the row after the list, outside the listbox", async () => {
+    render(view());
+    const list = await screen.findByRole("listbox", { name: "Providers" });
+    const add = screen.getByRole("button", { name: "Add provider" });
+    expect(list.contains(add)).toBe(false);
+    expect(list.compareDocumentPosition(add)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    fireEvent.click(add);
+    expect(await screen.findByRole("dialog", { name: "Add provider" })).toBeTruthy();
+  });
+
   it("saves a valid address when focus leaves, and shows an invalid one without saving", async () => {
     const save = vi.fn(async (_next: Record<string, unknown>) => undefined);
     render(view({ settingsActions: settings(save) }));

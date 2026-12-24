@@ -1,6 +1,6 @@
 // Views/Providers/ProviderSourceList.swift
 // The left column of Settings › Providers: "All models", then the connected providers, self-hosted before cloud
-// and each group in the order they were added, then "Add provider". One Tab stop; the arrows, Home, End and typing
+// and each group in the order they were added; "Add provider" follows the last row. One Tab stop; the arrows, Home, End and typing
 // a name move the selection, Return or → enters the detail, ⌫ asks to remove the selected provider.
 
 import SwiftUI
@@ -29,6 +29,8 @@ struct ProviderSourceList: View {
 
     @State private var typeAhead = ""
     @State private var typedAt = Date.distantPast
+    /// The rows' natural height: the scroll area takes no more, so "Add provider" follows the last one.
+    @State private var rowsHeight: CGFloat?
 
     private var groups: [ProviderSourceGroup] { ProviderSourceRows.groups(rows) }
     private var order: [ProviderSelection] { [.allModels] + groups.flatMap(\.rows).map { .provider($0.id) } }
@@ -54,21 +56,23 @@ struct ProviderSourceList: View {
                 }
                 .padding(.horizontal, 8)
                 .padding(.top, 4)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowsHeight = $0 }
             }
+            .frame(maxHeight: rowsHeight)
             .focusable()
             .focused(isFocused)
             .focusEffectDisabled()
             .onKeyPress(phases: [.down, .repeat], action: handleKey)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(Text("Providers"))
-            Button(action: onAdd) {
-                Label("Add provider", systemImage: "plus")
-            }
-            .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
-            .padding(10)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            SidebarQuietActionRow(
+                title: String(localized: "Add provider"), showsPlus: true, lead: 10,
+                iconWidth: ProviderListMetrics.iconSize, height: MokunControlSize.compactIcon, action: onAdd
+            )
+            .padding(.horizontal, 8)
+            .padding(.vertical, 10)
         }
-        .frame(minWidth: fixedWidth, maxWidth: fixedWidth ?? .infinity)
+        .frame(minWidth: fixedWidth, maxWidth: fixedWidth ?? .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     private var allModelsRow: some View {

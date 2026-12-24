@@ -1,7 +1,7 @@
 /**
  * The master column of Settings › Providers: "All models", then the connected
  * providers as "Self-hosted" and "Cloud" (the order they were added inside
- * each), then "Add provider". One listbox
+ * each); "Add provider" follows the last row. One listbox
  * and one Tab stop; arrows, Home / End and type-ahead move inside it and the
  * detail follows at once. Return or → goes into the detail, Delete asks to
  * remove the selected provider.
@@ -9,10 +9,8 @@
 
 import type { JSX, KeyboardEvent } from "react";
 import { useEffect, useRef, useState } from "react";
-import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
-import { Button } from "../../ui/primitives/Button.js";
 import { tierStyle } from "../../ui/theme/hierarchy.js";
-import { iconSizes, type ThemeMode } from "../../ui/theme/tokens.js";
+import type { ThemeMode } from "../../ui/theme/tokens.js";
 import { uiText } from "../../i18n/ui-text.js";
 import {
   isTypeAheadKey,
@@ -22,6 +20,7 @@ import {
 } from "./provider-list-nav.js";
 import { ProviderListRow } from "./ProviderListRow.js";
 import type { ProviderLine } from "./provider-pane-rows.js";
+import { QuietActionRow } from "../sessions/ChatTreeParts.js";
 
 export type PaneSelection = { kind: "allModels" } | { kind: "provider"; providerId: string };
 
@@ -66,6 +65,9 @@ function selectionKey(selection: PaneSelection): string {
 function itemSelection(id: string): PaneSelection {
   return id === "all" ? { kind: "allModels" } : { kind: "provider", providerId: id };
 }
+
+/** The list's own row geometry (`ProviderListRow`), so the add row sits on the same edges. @provenance design */
+const ADD_ROW = { height: 28, insetX: 10, glyphWidth: 18 } as const;
 
 export function ProviderList({
   mode,
@@ -132,7 +134,7 @@ export function ProviderList({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, minWidth: 0 }}>
-      <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "4px 8px 0" }}>
+      <div style={{ flex: "0 1 auto", minHeight: 0, overflowY: "auto", padding: "4px 8px 0" }}>
         <div
           ref={listRef}
           role="listbox"
@@ -192,11 +194,14 @@ export function ProviderList({
           })}
         </div>
       </div>
-      <div style={{ padding: 10 }}>
-        <Button mode={mode} size="compact" onClick={onAdd}>
-          <PhosphorGlyph id="plus" size={iconSizes.inline} />
-          {uiText("providerPane.list.add")}
-        </Button>
+      <div style={{ padding: "10px 8px" }}>
+        <QuietActionRow
+          mode={mode}
+          glyph="plus"
+          label={uiText("providerPane.list.add")}
+          metrics={ADD_ROW}
+          onClick={onAdd}
+        />
       </div>
     </div>
   );
