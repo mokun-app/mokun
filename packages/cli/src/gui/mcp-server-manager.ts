@@ -94,26 +94,16 @@ function editedServerObject(serverJson: string): Record<string, unknown> | undef
 }
 
 /**
- * The first argument that is not an option, without a version pin: the package
- * or script a runner (`npx`, `uvx`, `node`) is told to run.
- */
-function ranProgram(args: readonly string[]): string | undefined {
-  const word = args.find((arg) => !arg.startsWith("-"));
-  const pin = word ? word.search(/(?<=.)(?:@[^/\\]*$|==)/) : -1;
-  return pin > 0 ? word?.slice(0, pin) : word;
-}
-
-/**
  * Stored secrets (headers, env, OAuth) belong to the address or program they
  * were written for: an edit that points at another one starts without them.
- * An edit that leaves `args` out keeps the stored ones.
+ * `args` do not decide this: which argument names the program cannot be told
+ * from a flag's value, and a wrong guess would delete a credential unasked.
  */
 function pointsElsewhere(updated: McpServerConfigLocal, existing: McpServerConfigLocal): boolean {
   return (
     updated.transport !== existing.transport ||
     updated.url !== existing.url ||
-    updated.command !== existing.command ||
-    (updated.args !== undefined && ranProgram(updated.args) !== ranProgram(existing.args ?? []))
+    updated.command !== existing.command
   );
 }
 

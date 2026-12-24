@@ -568,19 +568,26 @@ describe("McpServerManager", () => {
     });
   });
 
-  it("drops stored env when an edit hands a runner another package", () => {
+  it.each([
+    ["a flag that takes a value", ["notes-mcp"], ["--python", "3.12", "notes-mcp"]],
+    ["a bumped flag value", ["--python", "3.11", "notes-mcp"], ["--python", "3.12", "notes-mcp"]],
+    ["a version range", ["notes-mcp>=1.2"], ["notes-mcp>=1.3"]],
+    ["a versioned script path", ["/opt/notes-1.2/server.js"], ["/opt/notes-1.3/server.js"]],
+    ["another package", ["-y", "@example/notes-mcp"], ["-y", "@example/other-mcp"]]
+  ])("keeps the stored credential when an args edit changes %s", (_what, before, after) => {
     withTempDirs(({ configDir, workspaceRoot }) => {
-      const manager = new McpServerManager(configDir, workspaceRoot);
+      const deleted: string[] = [];
+      const manager = new McpServerManager(configDir, workspaceRoot, {
+        delete: async (ids) => void deleted.push(...ids)
+      });
       const env = { NOTES_TOKEN: "${secret:notes.token.abc123}" };
-      const entry = (args: string[]) => ({ name: "notes", command: "npx", args });
-      manager.addGlobalServer(
-        JSON.stringify({ ...entry(["-y", "@example/notes-mcp@1.0.0", "/srv/a"]), env })
-      );
-      const edit = (args: string[]) =>
-        manager.updateServer("notes", JSON.stringify(entry(args)), "global").server.env;
+      const entry = (args: string[]) => ({ name: "notes", command: "uvx", args });
+      manager.addGlobalServer(JSON.stringify({ ...entry(before), env }));
 
-      expect(edit(["-y", "@example/notes-mcp@1.1.0", "/srv/b"])).toEqual(env);
-      expect(edit(["-y", "@example/other-mcp", "/srv/b"])).toBeUndefined();
+      const edited = manager.updateServer("notes", JSON.stringify(entry(after)), "global");
+
+      expect(edited.server.env).toEqual(env);
+      expect(deleted).toEqual([]);
     });
   });
 });
