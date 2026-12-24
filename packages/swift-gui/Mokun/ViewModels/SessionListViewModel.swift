@@ -214,14 +214,16 @@ final class SessionListViewModel {
             }
             let text = (request?.text ?? firstMessage)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             if let request { await Self.applyPicks(request, to: result.sessionId, apiService: apiService, appState: appState) }
-            let attachmentIds = await Self.upload(request?.attachments ?? [], into: result.sessionId, apiService: apiService, appState: appState)
-            if !text.isEmpty || !attachmentIds.isEmpty {
+            let uploaded = await Self.upload(request?.attachments ?? [], into: result.sessionId, apiService: apiService, appState: appState)
+            if !text.isEmpty || !uploaded.isEmpty {
                 let sent = try? await apiService.sendMessage(
-                    text, attachments: attachmentIds, commandHint: request?.commandHint, sessionId: result.sessionId
+                    text, attachments: uploaded.map(\.id), commandHint: request?.commandHint, sessionId: result.sessionId
                 )
                 if sent?.success != true {
                     appState.showToast(String(localized: "Could not send the message"), isError: true)
-                    if !text.isEmpty { appState.pendingComposerPrefill = text }
+                    ComposerUnsentInbox.shared.leave(
+                        for: result.sessionId, text: text, uploaded: uploaded, missingIds: sent?.missing ?? []
+                    )
                 }
             }
             appState.navigationGuard.run {
@@ -268,15 +270,15 @@ final class SessionListViewModel {
     /// named and left out. The app's temp files behind pastes go once uploaded.
     private static func upload(
         _ staged: [ComposerStagedAttachment], into sessionId: String, apiService: MokunAPIService, appState: MokunAppState
-    ) async -> [String] {
-        var ids: [String] = []
+    ) async -> [StoreAttachment] {
+        var uploaded: [StoreAttachment] = []
         for file in staged {
             defer { file.ownedTemporaryFile.map(ChatAttachmentSupport.removeOwnedTemporaryFile) }
             let failure: String
             do {
                 switch try await apiService.attach(path: file.path, filename: file.label, sessionId: sessionId) {
                 case .attached(let summary):
-                    ids.append(summary.id)
+                    uploaded.append(summary)
                     continue
                 case .rejected(_, let reason):
                     failure = reason
@@ -286,7 +288,7 @@ final class SessionListViewModel {
             }
             appState.showToast(String(localized: "Could not attach “\(file.label)”: \(failure)"), isError: true)
         }
-        return ids
+        return uploaded
     }
 
     /// Selecting a chat focuses it on the runtime — at any time. Focus never

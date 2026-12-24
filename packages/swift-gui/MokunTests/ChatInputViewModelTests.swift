@@ -1,5 +1,6 @@
 import XCTest
 import MokunGUIKit
+import Observation
 @testable import Mokun
 
 @MainActor
@@ -222,6 +223,82 @@ final class ComposerDraftStateTests: XCTestCase {
         XCTAssertEqual(state.model.inputText, "draft of b")
         _ = state.show("a")
         XCTAssertEqual(state.model.inputText, "Note: buy oat milk")
+    }
+
+    func testAnUnsentFirstMessageComesBackWithItsFilesToItsOwnChat() {
+        let inbox = ComposerUnsentInbox()
+        let state = ComposerDraftState(unsent: inbox)
+        _ = state.show("a")
+        state.model.inputText = "draft of a"
+        let notes = StoreAttachment(id: "att-1", label: "notes.pdf", originalPath: "/tmp/notes.pdf", kind: "document")
+        let gone = StoreAttachment(id: "att-2", label: "gone.pdf", originalPath: nil, kind: "document")
+        inbox.leave(for: "new", text: "summarise this", uploaded: [notes, gone], missingIds: ["att-2"])
+        state.takeUnsent()
+        XCTAssertEqual(state.model.inputText, "draft of a")
+        _ = state.show("new")
+        XCTAssertEqual(state.model.inputText, "summarise this")
+        XCTAssertEqual(state.pendingAttachments.map(\.ipcId), ["att-1"])
+        XCTAssertNil(inbox.take(for: "new"), "handed over once")
+    }
+
+    func testAComposerAlreadyOnTheNewChatTakesTheUnsentMessage() {
+        let inbox = ComposerUnsentInbox()
+        let state = ComposerDraftState(unsent: inbox)
+        _ = state.show("new")
+        inbox.leave(for: "new", text: "", uploaded: [StoreAttachment(id: "att-1", label: "photo.png", originalPath: nil, kind: "image")])
+        state.takeUnsent()
+        XCTAssertEqual(state.pendingAttachments.map(\.label), ["photo.png"])
+    }
+
+    func testTextTypedAfterADictationSurvivesASwitch() {
+        let state = state(on: "a", text: "Note:")
+        let dictation = state.beginDictation()
+        state.showDictation("buy")
+        state.finishDictation("buy milk", of: dictation)
+        state.model.inputText = "Note: buy milk and bread"
+        _ = state.show("b")
+        _ = state.show("a")
+        XCTAssertEqual(state.model.inputText, "Note: buy milk and bread")
+    }
+
+    func testADictationThatNeverRecordedLeavesTheDraftAlone() {
+        let state = state(on: "a", text: "Note:")
+        _ = state.beginDictation()
+        state.model.inputText = "Note: typed instead"
+        _ = state.show("b")
+        _ = state.show("a")
+        XCTAssertEqual(state.model.inputText, "Note: typed instead")
+    }
+
+    @MainActor
+    @Observable
+    final class Microphone {
+        var isRecording = false
+        var stops = 0
+    }
+
+    func testAStartThatArrivesAfterTheComposerLeftIsStopped() async {
+        let microphone = Microphone()
+        let state = state(on: "a", text: "")
+        state.viewAppeared()
+        _ = state.beginDictation()
+        state.viewDisappeared(isRecording: { microphone.isRecording }, stop: { microphone.stops += 1 })
+        XCTAssertEqual(microphone.stops, 0)
+        microphone.isRecording = true
+        for _ in 0..<5 { await Task.yield() }
+        XCTAssertEqual(microphone.stops, 1)
+    }
+
+    func testAStartThatArrivesAfterTheComposerCameBackRuns() async {
+        let microphone = Microphone()
+        let state = state(on: "a", text: "")
+        state.viewAppeared()
+        _ = state.beginDictation()
+        state.viewDisappeared(isRecording: { microphone.isRecording }, stop: { microphone.stops += 1 })
+        state.viewAppeared()
+        microphone.isRecording = true
+        for _ in 0..<5 { await Task.yield() }
+        XCTAssertEqual(microphone.stops, 0)
     }
 
     func testAnotherComposersDictationIsNotWritten() {

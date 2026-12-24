@@ -425,10 +425,12 @@ struct ChatInputView: View {
 
     func applyChatInputSessionObservers<V: View>(_ view: V) -> some View {
         view
-            .onAppear { registerComposerCommands(); handleComposerAppear() }
+            .onAppear { composer.viewAppeared(); registerComposerCommands(); handleComposerAppear() }
             // A dictation never runs on without the field it writes into.
             .onDisappear {
-                if voice.isRecording, ComposerDraftState.dictationOwner === composer { voice.stopDictation() }
+                composer.viewDisappeared(
+                    isRecording: { [voice] in voice.isRecording }, stop: { [voice] in voice.stopDictation() }
+                )
             }
             // Settings / Providers may have changed the catalog or thinking mode.
             .onChange(of: appState.presentedModal) { _, modal in
@@ -464,6 +466,7 @@ struct ChatInputView: View {
             }
             // The microphone can start after its chat was left.
             .onChange(of: voice.isRecording) { _, recording in
+                if !recording { composer.endDictation() }
                 if recording, composer.dictatesElsewhere { voice.stopDictation() }
             }
     }

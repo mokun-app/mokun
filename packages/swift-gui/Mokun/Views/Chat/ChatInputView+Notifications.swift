@@ -19,6 +19,7 @@ extension ChatInputView {
                 ingestAttachmentImport(imported)
             }
             .onChange(of: referenceInbox.revision) { _, _ in adoptComposerReferences() }
+            .onChange(of: ComposerUnsentInbox.shared.revision) { _, _ in composer.takeUnsent() }
     }
 
     /// The folder a running code runtime serves (nil while it (re)starts).
@@ -39,8 +40,10 @@ extension ChatInputView {
     }
 
     /// A starter prompt chosen in onboarding becomes this composer's draft once
-    /// the composer exists; it is read, not sent.
+    /// the composer exists; it is read, not sent. A first message that could not
+    /// be sent comes back the same way, with its files, to its own chat only.
     func adoptOnboardingPrefill() {
+        composer.takeUnsent()
         guard let text = appState.pendingComposerPrefill, !text.isEmpty else { return }
         appState.pendingComposerPrefill = nil
         composer.endEdit()

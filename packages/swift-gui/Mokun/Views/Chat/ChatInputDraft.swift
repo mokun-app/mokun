@@ -1,6 +1,43 @@
 import Foundation
 import Observation
 
+/// A first message its new chat could not send, waiting for the composer that holds that chat.
+@MainActor
+@Observable
+final class ComposerUnsentInbox {
+    static let shared = ComposerUnsentInbox()
+
+    struct Message {
+        var text: String
+        var attachments: [PendingAttachment]
+    }
+
+    /// Bumps whenever a message waits; a composer already on that chat takes it on change.
+    private(set) var revision = 0
+    @ObservationIgnored private var waiting: [String: Message] = [:]
+
+    /// `uploaded` are the files the chat already took; those the runtime reports as gone are left out.
+    func leave(for chat: String, text: String, uploaded: [StoreAttachment], missingIds: [String] = []) {
+        let chips = uploaded.map { summary in
+            var chip = PendingAttachment(
+                sourcePath: summary.originalPath ?? "", thumbnail: nil, label: summary.label, kind: .document
+            )
+            chip.confirm(summary)
+            return chip
+        }
+        waiting[chat] = Message(
+            text: text,
+            attachments: ChatInputDraftBuilder.restorableAttachments(chips, missingIds: missingIds)
+        )
+        revision += 1
+    }
+
+    /// Handed over once.
+    func take(for chat: String) -> Message? {
+        waiting.removeValue(forKey: chat)
+    }
+}
+
 /// What a composer holds, kept outside its view: the chat column swaps the composer for other bars
 /// (imported chat, starting workspace), and every chat's drafts have to be there when it returns.
 /// `sessionId` is the chat the held text, files and edit belong to; whatever arrives later (a failed
@@ -27,6 +64,7 @@ final class ComposerDraftState {
     static weak var dictationOwner: ComposerDraftState?
 
     let model = ChatInputViewModel()
+    private let unsent: ComposerUnsentInbox
     var pendingAttachments: [PendingAttachment] = []
     private(set) var editingMessageId: String?
     private(set) var sessionId: String?
@@ -34,6 +72,15 @@ final class ComposerDraftState {
     @ObservationIgnored private var draftBeforeEdit = ""
     @ObservationIgnored private var returned: [String: Returned] = [:]
     @ObservationIgnored private var dictation: Dictation?
+    /// The field as the running dictation last wrote it; anything else in it is the person's own.
+    @ObservationIgnored private var dictationShown: String?
+    @ObservationIgnored private var dictationTurn = 0
+    /// Composer views on screen that hold this state.
+    @ObservationIgnored private var views = 0
+
+    init(unsent: ComposerUnsentInbox = .shared) {
+        self.unsent = unsent
+    }
 
     /// Whether what belongs to `chat` belongs into the field as it is now.
     func holds(_ chat: String?) -> Bool {
@@ -49,7 +96,10 @@ final class ComposerDraftState {
         guard next != previous else { return nil }
         // A chat that first gets its id keeps the field as it is, edit and dictation included.
         if let previous {
-            if let dictation, dictation.chat == previous { model.inputText = dictation.base }
+            // Unfinished words go to the dictation's chat when it ends, not into this draft.
+            if let dictation, dictation.chat == previous, model.inputText == dictationShown {
+                model.inputText = dictation.base
+            }
             endEdit()
         }
         let switched = model.switchAttachments(pendingAttachments, from: previous, to: next)
@@ -58,7 +108,16 @@ final class ComposerDraftState {
         model.switchDraft(from: previous, to: next)
         sessionId = next
         if let next, let waiting = returned.removeValue(forKey: next) { apply(waiting) }
+        takeUnsent()
         return switched.dropped
+    }
+
+    /// Takes over the unsent first message of the chat this composer holds, if one waits.
+    func takeUnsent() {
+        guard let sessionId, let message = unsent.take(for: sessionId) else { return }
+        giveBack(
+            to: sessionId, text: message.text, attachments: message.attachments, editingMessageId: nil, error: nil
+        )
     }
 
     // MARK: - Editing a sent message
@@ -117,6 +176,8 @@ final class ComposerDraftState {
     func beginDictation() -> Dictation {
         let started = Dictation(chat: sessionId, base: model.inputText)
         dictation = started
+        dictationShown = nil
+        dictationTurn += 1
         Self.dictationOwner = self
         return started
     }
@@ -130,9 +191,17 @@ final class ComposerDraftState {
     func showDictation(_ transcript: String) {
         guard Self.dictationOwner === self, let dictation, !dictatesElsewhere else { return }
         model.inputText = Self.dictationJoined(dictation.base, transcript)
+        dictationShown = model.inputText
+    }
+
+    /// Recording is over, with or without words.
+    func endDictation() {
+        dictation = nil
+        dictationShown = nil
     }
 
     func finishDictation(_ transcript: String, of finished: Dictation) {
+        endDictation()
         guard !holds(finished.chat), let key = finished.chat else {
             model.inputText = Self.dictationJoined(finished.base, transcript)
             return
@@ -140,6 +209,32 @@ final class ComposerDraftState {
         var waiting = returned[key] ?? Returned()
         waiting.dictated = Self.dictationJoined(waiting.dictated, transcript)
         returned[key] = waiting
+    }
+
+    func viewAppeared() {
+        views += 1
+    }
+
+    /// A dictation never runs on without a field on screen: a running one is stopped, one still waiting
+    /// to start (permission prompt, speech model) is stopped as soon as it records.
+    func viewDisappeared(
+        isRecording: @escaping @MainActor @Sendable () -> Bool, stop: @escaping @MainActor @Sendable () -> Void
+    ) {
+        views -= 1
+        guard Self.dictationOwner === self else { return }
+        if isRecording() { return stop() }
+        guard dictation != nil else { return }
+        let turn = dictationTurn
+        withObservationTracking {
+            _ = isRecording()
+        } onChange: {
+            // The change is announced before it lands: look again on the next turn of the main actor.
+            Task { @MainActor in
+                guard self.views <= 0, self.dictationTurn == turn, Self.dictationOwner === self, isRecording()
+                else { return }
+                stop()
+            }
+        }
     }
 
     static func dictationJoined(_ base: String, _ transcript: String) -> String {
