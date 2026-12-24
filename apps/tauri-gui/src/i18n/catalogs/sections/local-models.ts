@@ -143,6 +143,7 @@ const en = {
     allVersions: "All {{number}} versions",
     here: "Already here",
     tooLarge: "Needs {{needed}} of memory. This computer can give a model {{budget}}.",
+    slow: "Answers slowly on this computer.",
     pages: "Conversations can get about {{pages}} pages long.",
     leaves: "Leaves {{size}} free.",
     needsAccess: "Needs access",
@@ -424,6 +425,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       here: "Bereits vorhanden",
       tooLarge:
         "Braucht {{needed}} Arbeitsspeicher. Auf diesem Computer stehen einem Modell bis zu {{budget}} zur Verfügung.",
+      slow: "Antwortet auf diesem Computer langsam.",
       pages: "Ein Chat kann hier etwa {{pages}} Seiten lang werden.",
       leaves: "Danach sind noch {{size}} frei.",
       needsAccess: "Zugang nötig",
@@ -707,6 +709,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       allVersions: "Las {{number}} versiones",
       here: "Ya descargado",
       tooLarge: "Necesita {{needed}} de memoria. Este equipo puede dedicar {{budget}} a un modelo.",
+      slow: "Responde despacio en este equipo.",
       pages: "Un chat puede llegar a unas {{pages}} páginas.",
       leaves: "Quedarán {{size}} libres.",
       needsAccess: "Requiere acceso",
@@ -989,6 +992,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       here: "Déjà téléchargé",
       tooLarge:
         "Demande {{needed}} de mémoire. Cet ordinateur peut allouer {{budget}} à un modèle.",
+      slow: "Répond lentement sur cet ordinateur.",
       pages: "Un chat peut atteindre environ {{pages}} pages.",
       leaves: "Il restera {{size}} libres.",
       needsAccess: "Accès requis",
@@ -1268,6 +1272,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       here: "ダウンロード済み",
       tooLarge:
         "RAM が {{needed}} 必要です。このコンピュータでモデルに使えるのは {{budget}} です。",
+      slow: "このコンピュータでは応答が遅くなります。",
       pages: "1 つのチャットは約 {{pages}} ページまでです。",
       leaves: "ダウンロード後の空きは {{size}} です。",
       needsAccess: "アクセス申請が必要",
@@ -1536,6 +1541,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       allVersions: "全部 {{number}} 个版本",
       here: "已下载",
       tooLarge: "需要 {{needed}} 内存。这台电脑最多可为模型提供 {{budget}}。",
+      slow: "在这台电脑上回答较慢。",
       pages: "一次聊天最多约 {{pages}} 页。",
       leaves: "下载后剩余 {{size}}。",
       needsAccess: "需申请访问",

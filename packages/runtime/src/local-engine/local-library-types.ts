@@ -246,6 +246,8 @@ export interface LocalVersionRow {
   fit?: LocalModelFit;
   memory?: LocalMemoryUse;
   contextTokens?: number;
+  /** It fits, but writes too slowly here to work with. */
+  slow?: true;
 }
 
 export interface LocalRepositoryView {

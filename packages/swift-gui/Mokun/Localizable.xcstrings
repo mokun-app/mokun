@@ -25290,6 +25290,41 @@
         }
       }
     },
+    "Answers slowly on this computer." : {
+      "comment" : "Beside the Download button of a model that fits but writes slowly here",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antwortet auf diesem Computer langsam."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responde despacio en este equipo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répond lentement sur cet ordinateur."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコンピュータでは応答が遅くなります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这台电脑上回答较慢。"
+          }
+        }
+      }
+    },
     "Any OpenAI-compatible server" : {
       "localizations" : {
         "de" : {

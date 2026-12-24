@@ -266,6 +266,27 @@ describe("LocalLibrary", () => {
     ]);
   });
 
+  it("leads the picks with the model that was also judged by its speed", async () => {
+    const pick = (name: string) => ({
+      repo: `packer/${name}-GGUF`,
+      baseModel: `acme/${name}`,
+      downloads: 1,
+      likes: 0,
+      gated: false,
+      images: false
+    });
+    const picks = vi.fn(async () => [pick("Heron-28B"), pick("Finch-35B-A3B"), pick("Wren-9B")]);
+    const engine = new LocalEngine({ client: client as unknown as EngineClient });
+    vi.spyOn(engine.suggestions, "look").mockReturnValue();
+    const known = vi.spyOn(engine.suggestions, "known").mockReturnValue({ phase: "looking" });
+    const shown = library({ engine, hub: { picks } as never });
+    const names = async () => (await shown.search("")).map(({ repo }) => repo.split("/")[1]);
+    expect(await names()).toEqual(["Heron-28B-GGUF", "Finch-35B-A3B-GGUF", "Wren-9B-GGUF"]);
+    const best = { model: { repo: "acme/Finch-35B-A3B" } } as never;
+    known.mockReturnValue({ phase: "ready", complete: true, best });
+    expect(await names()).toEqual(["Finch-35B-A3B-GGUF", "Heron-28B-GGUF", "Wren-9B-GGUF"]);
+  });
+
   it("refuses a version the repository does not have", async () => {
     await expect(library().download(REPO, "Q2_K")).rejects.toMatchObject({ code: "not-found" });
     expect(client.started).toEqual([]);

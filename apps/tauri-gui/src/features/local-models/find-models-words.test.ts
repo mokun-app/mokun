@@ -69,6 +69,11 @@ describe("find-models-words", () => {
     expect(action.hint).toMatch(/62.GB/);
   });
 
+  it("says when a model that fits would answer slowly", () => {
+    const action = versionAction({ ...version("Q6_K"), slow: true }, emptyLibrary, false);
+    expect(action).toMatchObject({ hint: "Answers slowly on this computer.", enabled: true });
+  });
+
   it("does not start what the drive has no room for, what is here, or what is on its way", () => {
     const folders = [{ ...standardFolder, freeBytes: 1_000_000_000 }];
     const full = versionAction(version("Q6_K"), { ...emptyLibrary, folders }, false);

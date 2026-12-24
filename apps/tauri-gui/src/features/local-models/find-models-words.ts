@@ -120,6 +120,7 @@ function hintFor(version: LocalVersionRow, library: LocalLibraryView | null): st
       budget: memorySize(computer.budgetMiB)
     });
   }
+  if (version.slow) return uiText("localModels.find.slow");
   if (version.fit === "tight" && version.contextTokens !== undefined) {
     return uiText("localModels.find.pages", { pages: pagesOf(version.contextTokens) });
   }

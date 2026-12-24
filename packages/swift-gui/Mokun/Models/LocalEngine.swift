@@ -376,6 +376,8 @@ struct LocalModelVersion: Codable, Hashable, Identifiable {
     let fit: LocalModelFit?
     let memory: LocalMemoryUse?
     let contextTokens: Int?
+    /// It fits, but writes too slowly here to work with.
+    var slow: Bool?
 
     var id: String { version }
 }

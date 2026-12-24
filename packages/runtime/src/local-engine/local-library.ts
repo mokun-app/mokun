@@ -23,6 +23,7 @@ import {
   searchHub,
   HubError,
   type HubFetch,
+  type HubModel,
   type HubRepository
 } from "./hub-library.js";
 import { hubMakers, type HubMaker } from "./hub-makers.js";
@@ -244,8 +245,21 @@ export class LocalLibrary {
     const options = signal ? { signal } : {};
     const found = words.trim()
       ? await this.hub.search(words, options)
-      : await this.hub.picks(machine, options);
+      : await this.picks(machine, options);
     return searchRows(found, machine, parseHubReference(words)?.repo);
+  }
+
+  /** The picks go by strength and memory alone; the suggestion was also judged by its speed, so it leads. */
+  private async picks(
+    machine: MachineMemory,
+    options: { signal?: AbortSignal }
+  ): Promise<HubModel[]> {
+    this.engine.suggestions.look();
+    const found = await this.hub.picks(machine, options);
+    const known = this.engine.suggestions.known();
+    const best = known.phase === "ready" ? known.best?.model.repo : undefined;
+    const leads = ({ baseModel }: HubModel) => baseModel === best;
+    return best ? [...found.filter(leads), ...found.filter((model) => !leads(model))] : found;
   }
 
   /** Names and logos of the makers the rows speak of. */

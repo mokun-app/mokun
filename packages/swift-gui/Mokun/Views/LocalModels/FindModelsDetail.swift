@@ -166,6 +166,9 @@ struct FindModelsDetail: View {
                 comment: "Model too large; both arguments are sizes"
             )
         }
+        if version.slow == true {
+            return String(localized: "Answers slowly on this computer.", comment: "Beside the Download button of a model that fits but writes slowly here")
+        }
         if version.fit == .tight, let tokens = version.contextTokens {
             return String(
                 localized: "Conversations can get about \(LocalModelText.pages(tokens: tokens)) pages long.",

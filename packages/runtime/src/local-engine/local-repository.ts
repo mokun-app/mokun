@@ -72,7 +72,8 @@ export function measuredView(
     return {
       fit: fitOf(judgement.plan, trainedTokens),
       memory: memoryOf(judgement.plan.need, line.tableMiB),
-      contextTokens: judgement.plan.contextTokens
+      contextTokens: judgement.plan.contextTokens,
+      ...(judgement.quick ? {} : { slow: true as const })
     };
   });
   const choice = chooseVersion(versions, (version) => judged.get(version)!)?.version;
