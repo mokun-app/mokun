@@ -35,6 +35,9 @@ export interface McpServerEntry {
   awaitsIdleChat?: boolean;
   url?: string;
   command?: string;
+  /** Names of the stored environment variables and headers; their values never stay in the client. */
+  envNames?: string[];
+  headerNames?: string[];
   /** Stdio server starts in the project folder (`startInProject` in the user's mcp.json). */
   startInProject?: boolean;
   /** Bundled surface allow-list (`["code"]` → CODE badge, Swift `isCodeOnlyBundled`). */
@@ -147,10 +150,19 @@ function optionalString(value: unknown): string | undefined {
   return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
+function keyNames(value: unknown): string[] | undefined {
+  const names = isRecord(value) ? Object.keys(value) : [];
+  return names.length > 0 ? names : undefined;
+}
+
 export function readMcpServer(value: unknown): McpServerEntry | null {
   if (!isRecord(value)) return null;
   if (typeof value.name !== "string" || value.name.length === 0) return null;
+  const envNames = keyNames(value.env);
+  const headerNames = keyNames(value.headers);
   return {
+    ...(envNames ? { envNames } : {}),
+    ...(headerNames ? { headerNames } : {}),
     name: value.name,
     transport: typeof value.transport === "string" ? value.transport : "stdio",
     enabled: value.enabled === true,

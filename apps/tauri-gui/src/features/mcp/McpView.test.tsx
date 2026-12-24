@@ -506,3 +506,27 @@ describe("McpView", () => {
     expect(screen.getByText("web")).toBeTruthy();
   });
 });
+
+describe("edit sheet stored values", () => {
+  it("names the stored env variables and headers apart and keeps them out of the JSON", async () => {
+    const stored = readMcpServer({
+      name: "orchard",
+      transport: "streamable-http",
+      enabled: true,
+      scope: "global",
+      url: "https://example.com/mcp",
+      env: { ORCHARD_REGION: "north" },
+      headers: { Authorization: "invented-value" }
+    })!;
+    render(<McpView mode="light" actions={actions({ list: async () => [stored] })} />);
+    fireEvent.click(await screen.findByLabelText("Edit connector orchard"));
+    expect(screen.getByText("Environment variables")).toBeTruthy();
+    expect(screen.getByText("ORCHARD_REGION")).toBeTruthy();
+    expect(screen.getByText("Headers")).toBeTruthy();
+    expect(screen.getByText("Authorization")).toBeTruthy();
+    expect(screen.getByText("Stored with this connector and kept when you save.")).toBeTruthy();
+    const json = screen.getByLabelText("Edit connector JSON");
+    expect((json as HTMLTextAreaElement).value).not.toContain("ORCHARD_REGION");
+    expect(document.body.textContent).not.toContain("invented-value");
+  });
+});

@@ -117,6 +117,46 @@ function StartInProjectRow({
   );
 }
 
+/** What is stored beside the JSON: the names only, so a save that omits them is no surprise. */
+function StoredValueNames({
+  mode,
+  server
+}: {
+  mode: ThemeMode;
+  server: McpServerEntry;
+}): JSX.Element | null {
+  const palette = paletteFor(mode);
+  const groups = [
+    { label: uiText("mcp.editor.storedEnv"), names: server.envNames ?? [] },
+    { label: uiText("mcp.editor.storedHeaders"), names: server.headerNames ?? [] }
+  ].filter((group) => group.names.length > 0);
+  if (groups.length === 0) return null;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+      {groups.map((group) => (
+        <div key={group.label} style={{ display: "flex", gap: 8, ...sizeStyle("body") }}>
+          <span style={{ ...sizeStyle("body", "semibold"), color: palette.ink }}>
+            {group.label}
+          </span>
+          <span
+            style={{
+              fontFamily: "ui-monospace, monospace",
+              color: palette.inkSecondary,
+              overflowWrap: "anywhere",
+              minWidth: 0
+            }}
+          >
+            {group.names.join(", ")}
+          </span>
+        </div>
+      ))}
+      <span style={{ ...sizeStyle("body"), color: palette.inkMuted }}>
+        {uiText("mcp.editor.storedKept")}
+      </span>
+    </div>
+  );
+}
+
 function ToolRow({
   mode,
   serverName,
@@ -258,6 +298,7 @@ export function McpServerEditorPanel({
             onChange={(event) => onJsonChange(event.target.value)}
           />
           {jsonProblem ? <span style={inkStyle(palette.danger, "body")}>{jsonProblem}</span> : null}
+          <StoredValueNames mode={mode} server={server} />
           {server.transport === "stdio" ? (
             <StartInProjectRow
               mode={mode}

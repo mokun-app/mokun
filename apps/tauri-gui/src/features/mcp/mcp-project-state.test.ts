@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  editableServerJson,
   mcpProjectState,
   readMcpServer,
   withProjectSwitch,
@@ -41,5 +42,20 @@ describe("mcpProjectState", () => {
       editable: false
     });
     expect(withProjectSwitch(row as McpServerEntry, true).projectEnabled).toBe(true);
+  });
+});
+
+describe("readMcpServer stored values", () => {
+  it("keeps the names of env variables and headers, never their values", () => {
+    const server = readMcpServer({
+      name: "orchard",
+      transport: "stdio",
+      env: { ORCHARD_TOKEN: "invented-value", ORCHARD_REGION: "north" },
+      headers: {}
+    })!;
+    expect(server.envNames).toEqual(["ORCHARD_TOKEN", "ORCHARD_REGION"]);
+    expect(server.headerNames).toBeUndefined();
+    expect(JSON.stringify(server)).not.toContain("invented-value");
+    expect(editableServerJson(server)).not.toContain("ORCHARD_TOKEN");
   });
 });
