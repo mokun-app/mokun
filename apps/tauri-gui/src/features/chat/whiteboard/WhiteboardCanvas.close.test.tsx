@@ -2,7 +2,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ExecuteOutcome } from "@mokun/runtime/ipc/browser";
-import { QUIT_FLUSH_MS } from "../../../application/leave-guard.js";
 import { openBoards } from "./open-boards.js";
 import { WhiteboardCanvas } from "./WhiteboardCanvas.js";
 import type { WhiteboardHostDeps } from "./tauri-whiteboard-host.js";
@@ -12,6 +11,8 @@ interface FakeEditor {
   /** Whether the node was still on the page when the flush began. */
   flushedOnPage: boolean[];
   answer: () => void;
+  /** Sends a save to the host, as the editor's own autosave and retry do. */
+  save: () => Promise<unknown>;
   destroy: ReturnType<typeof vi.fn>;
 }
 
@@ -19,12 +20,16 @@ const fake = vi.hoisted(() => ({ editors: [] as unknown[] }));
 
 vi.mock("@mokun/runtime/whiteboard-editor", () => ({
   normalizeWhiteboardSpec: (spec: unknown) => ({ spec }),
-  mountWhiteboardEditor: (node: HTMLElement) => {
+  mountWhiteboardEditor: (
+    node: HTMLElement,
+    options: { host: { save: (spec: unknown, base?: string) => Promise<unknown> } }
+  ) => {
     const waiting: Array<() => void> = [];
     const editor = {
       node,
       flushedOnPage: [] as boolean[],
       answer: () => waiting.splice(0).forEach((done) => done()),
+      save: () => options.host.save({}, "r1"),
       destroy: vi.fn()
     };
     fake.editors.push(editor);
@@ -83,13 +88,36 @@ describe("a whiteboard going away", () => {
     await waitFor(() => expect(editor!.destroy).toHaveBeenCalled());
   });
 
-  it("does not wait for a host that never answers", async () => {
+  it("keeps the editor while a save is under way, however long it takes", async () => {
     const view = render(canvas("artifacts/b/index.html"));
     await waitFor(() => expect(editors()).toHaveLength(1));
     vi.useFakeTimers();
     view.unmount();
-    await act(async () => vi.advanceTimersByTimeAsync(QUIT_FLUSH_MS));
+    await act(async () => vi.advanceTimersByTimeAsync(60_000));
+    expect(editors()[0]!.destroy).not.toHaveBeenCalled();
+    expect(openBoards.isDirty()).toBe(true);
+    await act(async () => editors()[0]!.answer());
     expect(editors()[0]!.destroy).toHaveBeenCalled();
+    expect(openBoards.isDirty()).toBe(false);
+  });
+
+  it("stays unsaved after a refused save and ends when the retry lands", async () => {
+    const answers: unknown[] = [{ success: false, error: "disk full" }, { success: true }];
+    const execute = vi.mocked(deps.execute);
+    const view = render(canvas("artifacts/r/index.html"));
+    await waitFor(() => expect(editors()).toHaveLength(1));
+    const editor = editors()[0]!;
+    execute.mockImplementationOnce(async () => ({ kind: "ok", id: "2", result: answers[0] }));
+    await act(async () => void (await editor.save()));
+    view.unmount();
+    await act(async () => editor.answer());
+    // The quit still finds it, so the leave guard asks.
+    expect(openBoards.isDirty()).toBe(true);
+    expect(editor.destroy).not.toHaveBeenCalled();
+    execute.mockImplementationOnce(async () => ({ kind: "ok", id: "3", result: answers[1] }));
+    await act(async () => void (await editor.save()));
+    expect(editor.destroy).toHaveBeenCalled();
+    expect(openBoards.isDirty()).toBe(false);
   });
 
   it("flushes on an artifact switch and keeps the new board's editor", async () => {

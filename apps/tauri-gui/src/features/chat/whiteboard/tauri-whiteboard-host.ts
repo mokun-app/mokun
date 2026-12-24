@@ -68,6 +68,21 @@ export class TauriWhiteboardHost implements WhiteboardHost {
   focusPage?: NonNullable<WhiteboardHost["focusPage"]>;
   hidePage?: NonNullable<WhiteboardHost["hidePage"]>;
   hidePageLabel?: string;
+  /** The last save did not reach the board's file: the editor still holds the change. */
+  refused = false;
+  private readonly saveListeners = new Set<() => void>();
+
+  /** Told after every save's outcome. */
+  onSaveSettled(listener: () => void): () => void {
+    this.saveListeners.add(listener);
+    return () => this.saveListeners.delete(listener);
+  }
+
+  private settleSave(result: SaveResult): SaveResult {
+    this.refused = !result.ok;
+    for (const listener of [...this.saveListeners]) listener();
+    return result;
+  }
 
   constructor(
     private readonly deps: WhiteboardHostDeps,
@@ -95,6 +110,10 @@ export class TauriWhiteboardHost implements WhiteboardHost {
   }
 
   async save(spec: WhiteboardSpec, baseRevision: string | undefined): Promise<SaveResult> {
+    return this.settleSave(await this.write(spec, baseRevision));
+  }
+
+  private async write(spec: WhiteboardSpec, baseRevision: string | undefined): Promise<SaveResult> {
     const result = resultOf(
       await this.deps.execute(
         "saveWhiteboard",

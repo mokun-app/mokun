@@ -102,7 +102,7 @@ export function WhiteboardCanvas({
       });
       editorRef.current = editor;
       setStatus("board");
-      const board = openBoard(relativePath, editor);
+      const board = openBoard(relativePath, editor, host);
       for (const event of BOARD_INPUT) own.addEventListener(event, board.touch, true);
       cleanup = () => {
         editorRef.current = null;
