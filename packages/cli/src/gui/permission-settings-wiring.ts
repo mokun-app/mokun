@@ -1,7 +1,7 @@
 /**
  * Keeps each workspace's settings-file permission rules loaded into the shared
- * engine. Re-reads only when one of the layered files
- * changed (mtime signature), so the per-call check stays a stat sweep. A reload
+ * engine. Re-reads only when one of the layered files or the record of
+ * remembered rules changed (mtime signature), so the per-call check stays a stat sweep. A reload
  * never drops a deny / ask rule the process already holds, and a repository's
  * stay in force across restarts (`PermissionRuleFloor`).
  */
@@ -16,6 +16,7 @@ import {
   noteSuppressedError,
   parsePermissionRule,
   PermissionRuleFloor,
+  permissionRuleMemoryPath,
   permissionSettingsFiles,
   type IpcServerDeps,
   type LoadedPermissionSettings,
@@ -67,13 +68,14 @@ export function clearSessionPermissionGrants(
 }
 
 function signatureOf(configDir: string, workspaceRoot: string): string {
-  return permissionSettingsFiles({ configDir, workspaceRoot })
+  const settings = permissionSettingsFiles({ configDir, workspaceRoot }).map((file) => file.path);
+  return [...settings, permissionRuleMemoryPath(configDir)]
     .map((file) => {
       try {
-        return `${file.path}:${statSync(file.path).mtimeMs}`;
+        return `${file}:${statSync(file).mtimeMs}`;
       } catch (error) {
         noteSuppressedError("permission-settings-wiring.signature", error, "probe");
-        return `${file.path}:-`;
+        return `${file}:-`;
       }
     })
     .join("|");

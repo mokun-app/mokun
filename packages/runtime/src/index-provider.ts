@@ -90,7 +90,10 @@ export {
   type LoadedPermissionSettings,
   type PermissionRulesPayload
 } from "./permissions/permission-settings.js";
-export { PermissionRuleFloor } from "./permissions/permission-rule-floor.js";
+export {
+  PermissionRuleFloor,
+  permissionRuleMemoryPath
+} from "./permissions/permission-rule-floor.js";
 export {
   editPermissionSettingsRule,
   isEditablePermissionLayer,

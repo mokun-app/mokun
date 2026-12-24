@@ -91,6 +91,26 @@ describe("shared project restrictions across runtime starts", () => {
     expect(await rulesAfterStart(ctx)).toEqual([]);
   });
 
+  it("lifts a removed rule in a second running runtime at its next reload", async () => {
+    const ctx = await project();
+    const other = { ...ctx, permissionPolicy: new PermissionPolicyEngine([]) };
+    put(ctx.workspaceRoot, PROJECT_FILE, { deny: ["Bash(rm:*)"] });
+    const first = (await startRuntime()).permissionRulesIpcDeps(ctx);
+    const second = (await startRuntime()).permissionRulesIpcDeps(other);
+    first.getPermissionRules!();
+    second.getPermissionRules!();
+    put(ctx.workspaceRoot, PROJECT_FILE, {});
+    expect(second.getPermissionRules!().rules).toHaveLength(1);
+
+    first.editPermissionRule!({
+      op: "remove",
+      layer: "project",
+      decision: "deny",
+      rule: "Bash(rm:*)"
+    });
+    expect(second.getPermissionRules!().rules).toEqual([]);
+  });
+
   it("refuses to remove a rule the shared file still carries", async () => {
     const ctx = await project();
     put(ctx.workspaceRoot, PROJECT_FILE, { deny: ["Bash(rm:*)"] });
