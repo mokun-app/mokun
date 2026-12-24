@@ -6,6 +6,7 @@
  */
 
 import { folderAmbientInput } from "./context-epoch/ambient-inputs.js";
+import { editedEmailDrafts } from "./context-epoch/sources/email-drafts.js";
 import { FOLDER_LADDER_TOOLS } from "./context-epoch/sources/folder.js";
 import { buildMemoryRetrievalQuery } from "../memory/memory-context-injector.js";
 import type { AgentState } from "./agent-store.js";
@@ -149,6 +150,8 @@ async function feedContextEpoch(
     designSystem: loadSurfaceDesignSystem(host.deps.workspaceRoot, isChatSurface),
     // The chat's own folder → a notice of its own, never msg0.
     chatFolder: host.deps.getChatFolder?.() ?? null,
+    // E-mail cards the user edited → a notice with their current text.
+    emailDrafts: editedEmailDrafts(host.store.getState().messages),
     // Chat working folder → append-only history notice (never msg0).
     ...(isChatSurface && host.deps.getFolderFacts
       ? {

@@ -359,6 +359,7 @@ Informational payloads (§3). They carry facts, not corrections.
 | `[CURRENT DATE]`               | `context-epoch/sources/date.ts`                      | The day, with its UTC offset                          |
 | `[CHAT FOLDER]`                | `context-epoch/sources/chat-folder.ts`               | The chat's own folder and what it kept in the project |
 | `[WORKING FOLDER]`             | `context-epoch/sources/folder.ts`                    | Attached, updated or detached working folder          |
+| `[EMAIL DRAFTS]`               | `context-epoch/sources/email-drafts.ts`              | E-mail cards as the user edited them                  |
 | `[WORKSPACE OCCUPANCY]`        | `greenfield-task-detection.ts`                       | Disk fact: an existing project is present             |
 | `[PROJECT CONTRACTS]`          | `loop-turn-bootstrap-layer.ts`                       | Naming drift found in the contracts scan              |
 | `[WORKPLAN — HOST NORMALIZED]` | `workplan/render.ts`                                 | Rendered plan state                                   |

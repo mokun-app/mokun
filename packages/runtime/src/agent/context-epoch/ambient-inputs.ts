@@ -16,6 +16,8 @@ export interface ContextEpochAmbientInputs {
   chatFolder?: import("./sources/chat-folder.js").ChatFolderFacts | null;
   /** Chat working folder facts (`mokun/folder` chat source); `{attached:false}` when none. */
   folder?: import("./sources/folder.js").FolderSourceValue | null;
+  /** E-mail cards the user edited (`mokun/email-drafts` chat source); null when none. */
+  emailDrafts?: import("./sources/email-drafts.js").EditedEmailDraft[] | null;
   /** Chat project `DESIGN.md` (`mokun/design-system` history source); null when none. */
   designSystem?: import("../../design/project-design-system.js").ProjectDesignSystem | null;
   /** Answer style + about-you (`mokun/personalization` baseline source); null/absent = not fed. */
@@ -54,6 +56,13 @@ export class AmbientInputStore {
         : {}),
       ...((partial.folder !== undefined ? partial.folder : this.inputs.folder) !== undefined
         ? { folder: partial.folder !== undefined ? partial.folder : this.inputs.folder }
+        : {}),
+      ...((partial.emailDrafts !== undefined ? partial.emailDrafts : this.inputs.emailDrafts) !==
+      undefined
+        ? {
+            emailDrafts:
+              partial.emailDrafts !== undefined ? partial.emailDrafts : this.inputs.emailDrafts
+          }
         : {}),
       ...((partial.designSystem !== undefined ? partial.designSystem : this.inputs.designSystem) !==
       undefined

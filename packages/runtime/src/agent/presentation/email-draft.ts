@@ -2,7 +2,8 @@
  * E-mail draft card (`draft_email`). The model declares the mail through the
  * tool call; the runtime owns the one normalizer and the one `mailto:` encoder
  * (RFC 6068), so clients only edit fields and open the URL they are handed.
- * The draft lives on the tool row's presentation — never in model history.
+ * The draft lives on the tool row's presentation; what the user changes there
+ * reaches the model through `context-epoch/sources/email-drafts.ts`.
  */
 
 import { markdownToPlainText } from "../../utils/markdown-plain-text.js";
