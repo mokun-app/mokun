@@ -8,6 +8,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { EngineClient } from "./engine-client.js";
 import { ModelInUseError } from "./engine-client.js";
+import { EngineHome } from "./engine-home.js";
+import { SavedStates } from "./saved-states.js";
 import type { EngineState } from "./engine-types.js";
 import { ggufBytes } from "./gguf-test-support.js";
 import { LocalEngine } from "./local-engine.js";
@@ -24,6 +26,7 @@ const HEADER = { "general.architecture": "llama", "llama.context_length": 131_07
 
 /** An engine host that does what it is told and says so. */
 class FakeClient {
+  readonly home = new EngineHome(path.join(dir, "engine"));
   current: EngineState = { phase: "off" };
   list: DownloadState[] = [];
   started: ModelDownload[] = [];
@@ -302,6 +305,9 @@ describe("LocalLibrary", () => {
     const q4 = await put("Finch-4B-Q4_K_M.gguf");
     const q8 = await put("Finch-4B-Q8_0.gguf");
     const eyes = await put("mmproj-F16.gguf");
+    const states = new SavedStates(client.home.statesDir);
+    const saved = [q4, q8].map((modelFile) => states.chat("s1", { modelFile, made: "engine 1" }));
+    for (const name of saved) await writeFile(path.join(states.prepare(), name), "state");
     const shown = library();
     client.unloaded.mockRejectedValueOnce(new ModelInUseError(Q4));
     await expect(shown.remove(Q4)).rejects.toMatchObject({ code: "in-use" });
@@ -309,6 +315,10 @@ describe("LocalLibrary", () => {
     await shown.remove(Q4);
     expect([q4, q8, eyes].map((entry) => existsSync(entry))).toEqual([false, true, true]);
     expect(withdraw).toHaveBeenCalledWith(Q4);
+    expect(saved.map((name) => states.has(name))).toEqual([false, true]);
+    expect((await shown.view()).savedBytes).toBe("state".length);
+    shown.clearSaved();
+    expect(states.bytes()).toBe(0);
     await shown.remove(`${REPO}:Q8_0`);
     expect(existsSync(path.join(dir, "acme"))).toBe(false);
     expect(existsSync(dir)).toBe(true);

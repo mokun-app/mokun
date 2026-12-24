@@ -32,8 +32,18 @@ import {
   modelChoices,
   type LocalEngineSettings
 } from "../local-engine/local-engine-settings.js";
-import { projectorFor, type LocalEngine } from "../local-engine/local-engine.js";
+import {
+  projectorFor,
+  type BorrowedModel,
+  type LocalEngine
+} from "../local-engine/local-engine.js";
+import { engineRunId } from "../local-engine/engine-process.js";
+import { WarmStart, type WarmStartRequest } from "./local-engine-warm-start.js";
+import { chatOfCacheKey } from "./host-cache-policy.js";
 import { modelTitle } from "../local-engine/model-title.js";
+
+/** Knows what the running engine has read; a gateway is made anew with every change of the settings. */
+let warmStart: WarmStart | undefined;
 
 export class LocalEngineGateway implements ProviderGateway {
   private inner: OpenAICompatibleGateway;
@@ -120,7 +130,8 @@ export class LocalEngineGateway implements ProviderGateway {
     request: ChatCompletionRequest,
     abortSignal?: AbortSignal
   ): Promise<ChatCompletionResponse> {
-    const lease = await this.engine.borrow(request.model, this.settings, abortSignal);
+    const { sessionId } = chatOfCacheKey(request.prompt_cache_key);
+    const lease = await this.engine.borrow(request.model, this.settings, abortSignal, sessionId);
     try {
       return await this.at(lease.baseUrl).createChatCompletion(this.asChosen(request), abortSignal);
     } finally {
@@ -133,16 +144,31 @@ export class LocalEngineGateway implements ProviderGateway {
     telemetry?: StreamingTelemetryCallbacks,
     abortSignal?: AbortSignal
   ): AsyncGenerator<ChatCompletionChunk> {
-    const lease = await this.engine.borrow(request.model, this.settings, abortSignal);
+    const { sessionId, side } = chatOfCacheKey(request.prompt_cache_key);
+    const lease = await this.engine.borrow(request.model, this.settings, abortSignal, sessionId);
     try {
-      yield* this.at(lease.baseUrl).streamChatCompletion(
-        this.asChosen(request),
-        telemetry,
-        abortSignal
-      );
+      const gateway = this.at(lease.baseUrl);
+      const chosen = this.asChosen(request);
+      if (sessionId && !side) {
+        const body = () => gateway.wireBody(chosen);
+        await this.warm(lease, { sessionId, body, telemetry, signal: abortSignal });
+      }
+      yield* gateway.streamChatCompletion(chosen, telemetry, abortSignal);
     } finally {
       lease.release();
     }
+  }
+
+  /** Before a chat's first request in this engine: what it and other chats left on disk. */
+  private async warm(
+    { baseUrl, states: model }: BorrowedModel,
+    request: Omit<WarmStartRequest, "engine" | "model">
+  ): Promise<void> {
+    const { home } = this.engine.client;
+    const id = model && engineRunId(home);
+    if (!id) return;
+    warmStart ??= new WarmStart(this.engine.states());
+    await warmStart.before({ ...request, model, engine: { id, baseUrl, apiKey: home.apiKey() } });
   }
 
   /** The models are files: they are there whether or not an engine runs. */

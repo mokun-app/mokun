@@ -12,6 +12,7 @@ import { EngineHome } from "./engine-home.js";
 import { startEngineHost, type RunningEngineHost } from "./engine-host.js";
 import { EngineProcess, endLeftoverEngine, idleTime } from "./engine-process.js";
 import type { EngineLaunch, EngineState } from "./engine-types.js";
+import { SavedStates } from "./saved-states.js";
 
 /**
  * A stand-in engine with the server's contract: `/health` answers 200 once
@@ -19,7 +20,7 @@ import type { EngineLaunch, EngineState } from "./engine-types.js";
  */
 const FAKE_ENGINE = `
 import http from "node:http";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 const args = process.argv.slice(2);
 const value = (name) => args[args.indexOf(name) + 1];
 if (args.includes("--hang")) setInterval(() => undefined, 1_000);
@@ -33,6 +34,14 @@ http.createServer((request, response) => {
   const open = request.url === "/health" || request.headers.authorization === "Bearer " + key;
   if (request.url === "/crash") process.exit(3);
   response.writeHead(open ? 200 : 401);
+  if (request.url === "/slots/0?action=save") {
+    request.on("data", (chunk) => {
+      const { filename } = JSON.parse(String(chunk));
+      writeFileSync(value("--slot-save-path") + "/" + filename, "state");
+    });
+    request.on("end", () => response.end(JSON.stringify({ n_saved: 5 })));
+    return;
+  }
   response.end(JSON.stringify({ default_generation_settings: { n_ctx: 4096 } }));
 }).listen(Number(value("--port")), value("--host"));
 `;
@@ -75,6 +84,9 @@ afterEach(async () => {
   await Promise.all(processes.splice(0).map((process) => process.stop()));
 });
 
+/** Short enough to wait for, long enough for a client to connect on a busy computer. */
+const LEAVES_SOON_MS = 1_000;
+
 async function host(
   where: World,
   graceMs = 60_000,
@@ -112,6 +124,12 @@ function phase(of: EngineClient, wanted: EngineState["phase"]): Promise<EngineSt
   });
 }
 
+const OWNER = { modelFile: "/models/quill.gguf", made: "engine 1" };
+const withStates = (launch: EngineLaunch): EngineLaunch => ({
+  ...launch,
+  states: { owner: OWNER, bytesPerToken: 1, mostBytes: 10 }
+});
+
 const enginePid = (where: World) => where.home.recordedProcess()?.pid;
 
 describe("engine host", () => {
@@ -130,6 +148,35 @@ describe("engine host", () => {
       headers: { authorization: `Bearer ${where.home.apiKey()}` }
     });
     expect([open.status, keyed.status]).toEqual([401, 200]);
+  });
+
+  it("leaves the chat it held on disk when it stops, and only one that may be kept", async () => {
+    const where = world();
+    await host(where);
+    const runtime = client(where);
+    const states = new SavedStates(where.home.statesDir);
+    const saved = () => ["s1", "s2", "s3"].filter((chat) => states.has(states.chat(chat, OWNER)));
+    const launch = withStates(where.launch("quill-4b"));
+    const answer = async (chat: string | undefined, keep: boolean) => {
+      (await runtime.acquire(launch, undefined, chat)).release();
+      if (chat && keep) await runtime.keepChat(launch.key, chat);
+    };
+    await answer("s1", true);
+    await answer("s1", false);
+    await runtime.unloaded("quill-4b");
+    expect(saved()).toEqual(["s1"]);
+
+    // One that may not be kept took its place; then a request of no chat; then a deleted chat.
+    await answer("s2", true);
+    await answer("s3", false);
+    await runtime.unloaded("quill-4b");
+    await answer("s2", true);
+    await answer(undefined, false);
+    await runtime.unloaded("quill-4b");
+    await answer("s2", true);
+    await runtime.forgetChat("s2");
+    await runtime.unloaded("quill-4b");
+    expect(saved()).toEqual(["s1"]);
   });
 
   it("swaps the model only after the running request gave it back", async () => {
@@ -274,7 +321,7 @@ describe("engine host", () => {
 
   it("ends the engine with the last runtime, even one that vanished", async () => {
     const where = world();
-    const running = await host(where, 20);
+    const running = await host(where, LEAVES_SOON_MS);
     const one = client(where);
     await one.acquire(where.launch("quill-4b"));
     const pid = enginePid(where)!;
@@ -322,7 +369,7 @@ describe("engine host", () => {
 
   it("ends although a connection never proved itself", async () => {
     const where = world();
-    const running = await host(where, 20);
+    const running = await host(where, LEAVES_SOON_MS);
     await connectHost(where.address.address);
     await running.closed;
   });

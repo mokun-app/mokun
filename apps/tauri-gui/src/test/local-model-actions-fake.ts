@@ -15,6 +15,7 @@ export function fakeLocalModelActions(patch: Partial<LocalModelActions> = {}): L
     changeDownload: vi.fn(async () => undefined),
     remove: vi.fn(async () => undefined),
     unload: vi.fn(async () => undefined),
+    clearSaved: vi.fn(async () => undefined),
     log: vi.fn(async () => ""),
     setup: vi.fn(async (_id, choices, downloadBytes) => setupOf(choices, downloadBytes)),
     customize: vi.fn(async () => undefined),

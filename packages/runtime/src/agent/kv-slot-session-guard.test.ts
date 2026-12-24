@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { kvSlotLeaseFor, resetKvSlotLeasesForTests } from "./kv-slot-session-guard.js";
+import { localEngine } from "../local-engine/local-engine.js";
 import * as kvSlotFlush from "../provider/kv-slot-flush.js";
 
 const URL = "http://127.0.0.1:1234/v1";
@@ -11,6 +12,21 @@ afterEach(() => {
 });
 
 describe("KvSlotLease", () => {
+  it("leaves Mokun's own engine alone and tells it which chats it may keep", async () => {
+    const transition = vi.spyOn(kvSlotFlush, "transitionLlamaCppKvSlot");
+    const save = vi.spyOn(kvSlotFlush, "saveLlamaCppKvSlot");
+    const keep = vi.spyOn(localEngine(), "keepChat").mockResolvedValue();
+    const lease = kvSlotLeaseFor(localEngine().baseUrl());
+    const ticket = await lease.acquire("session-a");
+    expect(ticket.outcome).toBe("noop");
+    ticket.release({ save: true });
+    (await lease.acquire("session-b", undefined, { persist: false })).release({ save: true });
+    (await lease.acquire("session-c")).release();
+    expect(keep.mock.calls).toEqual([["session-a"]]);
+    expect(transition).not.toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it("transitions on the first acquire (clear foreign slot / restore if saved)", async () => {
     const transition = vi
       .spyOn(kvSlotFlush, "transitionLlamaCppKvSlot")

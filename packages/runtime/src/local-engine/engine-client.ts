@@ -34,7 +34,7 @@ const HOST_ENTRY = new URL("./engine-host.js", import.meta.url);
 
 /** Part of the address: runtimes and a host that speak differently never meet.
  * @provenance contract */
-const PROTOCOL_VERSION = 2;
+const PROTOCOL_VERSION = 3;
 /** Bridges an app restart without loading the model again.
  * @provenance design */
 const HOST_GRACE_MS = 15_000;
@@ -59,9 +59,9 @@ export interface EngineClientOptions {
   connect?: () => Promise<net.Socket | null>;
 }
 
-/** Longer than the engine gets to end by itself.
+/** Longer than the engine gets to save a chat and then to end by itself.
  * @provenance derived */
-const UNLOAD_WAIT_MS = STOP_GRACE_MS + 5_000;
+const UNLOAD_WAIT_MS = 2 * STOP_GRACE_MS + 5_000;
 
 /** A chat keeps the model busy, so its files cannot go. */
 export class ModelInUseError extends Error {
@@ -116,8 +116,8 @@ export class EngineClient {
     return () => this.listeners.delete(listener);
   }
 
-  /** Waits until the model is loaded and ours to use; give it back with `release`. */
-  async acquire(launch: EngineLaunch, signal?: AbortSignal): Promise<EngineLease> {
+  /** Waits until the model is loaded and ours to use, for this chat; give it back with `release`. */
+  async acquire(launch: EngineLaunch, signal?: AbortSignal, chat?: string): Promise<EngineLease> {
     signal?.throwIfAborted();
     const socket = await this.connected();
     signal?.throwIfAborted();
@@ -134,7 +134,7 @@ export class EngineClient {
       waiting.reject(signal!.reason as Error);
     };
     signal?.addEventListener("abort", cancel, { once: true });
-    this.send(socket, { type: "acquire", id, launch });
+    this.send(socket, { type: "acquire", id, launch, ...(chat ? { chat } : {}) });
     try {
       return await lease;
     } finally {
@@ -147,6 +147,17 @@ export class EngineClient {
   async join(): Promise<net.Socket | null> {
     this.socket ??= this.open(this.find);
     return this.socket;
+  }
+
+  /** The engine started with `key` leaves this chat's conversation on disk when it stops. */
+  async keepChat(key: string, chat: string): Promise<void> {
+    const socket = await this.socket;
+    if (socket) this.send(socket, { type: "keep-chat", key, chat });
+  }
+
+  async forgetChat(chat: string): Promise<void> {
+    const socket = await this.join();
+    if (socket) this.send(socket, { type: "forget-chat", chat });
   }
 
   /** Frees the engine's memory once no request runs. Does not start a host for it. */

@@ -102,6 +102,7 @@ export const emptyLibrary: LocalLibraryView = {
   computer: { name: "Example GPU", totalMiB: 65_536, budgetMiB: 49_152 },
   folders: [standardFolder],
   otherApps: [{ source: "lmstudio", models: 1 }],
+  savedBytes: 0,
   models: []
 };
 

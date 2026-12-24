@@ -7,7 +7,7 @@ import path from "node:path";
 
 import { lineOfSibling } from "./choose-version.js";
 import { EngineClient, type EngineLease } from "./engine-client.js";
-import { EngineFailureError } from "./engine-types.js";
+import { EngineFailureError, type ModelStates } from "./engine-types.js";
 import { llamaCppLaunch, llamaCppProgram } from "./llama-cpp.js";
 import {
   modelChoices,
@@ -31,9 +31,11 @@ import {
   type MemoryLine,
   type MemoryPlan
 } from "./memory-plan.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
 import { repoOfModelId } from "./gguf-files.js";
 import { modelRoots } from "./model-roots.js";
 import { installedModels, type InstalledModel } from "./model-store.js";
+import { SavedStates, stateOwner } from "./saved-states.js";
 import { engineArgs, estimatorArgs } from "./start-options.js";
 import { SuggestionDesk } from "./suggestion-desk.js";
 
@@ -80,6 +82,12 @@ function unmeasuredPlan(trainedTokens: number, chosenTokens: number | undefined)
   };
 }
 
+/** A model that is loaded and ours to use. */
+export interface BorrowedModel extends EngineLease {
+  /** Absent where nothing it reads is kept on disk. */
+  states?: ModelStates;
+}
+
 /** The file that lets the model see images, unless the user left it out. */
 export const projectorFor = (model: InstalledModel, choices: LocalModelChoices) =>
   choices.images === false ? undefined : model.projector;
@@ -92,6 +100,8 @@ export class LocalEngine {
   private readonly opened = new Map<string, number>();
   private readonly deps: Required<Omit<LocalEngineDeps, "client">>;
   private present: boolean | undefined;
+  /** The start of the engine each chat was last answered by. */
+  private readonly startOfChat = new Map<string, string>();
 
   constructor(deps: LocalEngineDeps = {}) {
     this.client = deps.client ?? new EngineClient();
@@ -192,12 +202,56 @@ export class LocalEngine {
     return this.opened.get(openedKey(model.id, contextTokens)) ?? contextTokens;
   }
 
-  /** Waits until the model runs and is ours to use. */
+  /** What the engine has read, kept on disk. */
+  states(): SavedStates {
+    return new SavedStates(this.client.home.statesDir);
+  }
+
+  /** The chat's conversation may stay on disk when the engine stops; without this it never does. */
+  async keepChat(sessionId: string): Promise<void> {
+    const key = this.startOfChat.get(sessionId);
+    if (key) await this.client.keepChat(key, sessionId);
+  }
+
+  /** A deleted chat leaves nothing behind. */
+  async forgetChat(sessionId: string): Promise<void> {
+    this.startOfChat.delete(sessionId);
+    this.states().forgetChat(sessionId);
+    try {
+      // Only an engine that runs can still write it.
+      if (this.client.home.recordedProcess()) await this.client.forgetChat(sessionId);
+    } catch (error) {
+      noteSuppressedError("local-engine.forget-chat", error, "best-effort");
+    }
+  }
+
+  /** What the engine will save of the model, and how large it gets; undefined where its size is unknown. */
+  private async statesOf(
+    program: string,
+    model: InstalledModel,
+    choices: LocalModelChoices,
+    plan: MemoryPlan
+  ): Promise<ModelStates | undefined> {
+    const mostBytes = plan.need.contextMiB * BYTES_PER_MIB;
+    if (mostBytes === 0) return undefined;
+    const eyes = projectorFor(model, choices)?.file;
+    const files = [program, model.file, ...(eyes ? [eyes] : [])];
+    try {
+      const owner = await stateOwner(model.file, files, estimatorArgs(choices));
+      return { owner, mostBytes, bytesPerToken: mostBytes / plan.contextTokens };
+    } catch (error) {
+      noteSuppressedError("local-engine.states", error, "probe");
+      return undefined;
+    }
+  }
+
+  /** Waits until the model runs and is ours to use; `chat`: the conversation the request goes on with. */
   async borrow(
     modelId: string,
     settings: LocalEngineSettings | undefined,
-    signal?: AbortSignal
-  ): Promise<EngineLease> {
+    signal?: AbortSignal,
+    chat?: string
+  ): Promise<BorrowedModel> {
     const program = settings?.engineFile?.trim() || this.deps.program();
     if (!program) throw new EngineFailureError({ code: "engine-missing", detail: "" }, modelId);
     const model = await this.model(modelId, settings);
@@ -213,6 +267,7 @@ export class LocalEngine {
       throw new EngineFailureError({ code: "out-of-memory", detail }, modelId);
     }
     const projector = projectorFor(model, choices);
+    const states = await this.statesOf(program, model, choices, plan);
     const launch = llamaCppLaunch(program, {
       id: model.id,
       file: model.file,
@@ -221,16 +276,18 @@ export class LocalEngine {
       idleMs: (choices.idleMinutes ?? AUTOMATIC_IDLE_MINUTES) * MS_PER_MINUTE,
       needMiB: plainNeedMiB(memory, needMiB),
       cacheMiB: cacheRoomMiB(memory, needMiB),
-      options: engineArgs(choices)
+      options: engineArgs(choices),
+      ...(states ? { states } : {})
     });
-    const lease = await this.client.acquire(launch, signal).catch((error: unknown) => {
+    const lease = await this.client.acquire(launch, signal, chat).catch((error: unknown) => {
       const ownStart = choices.startOptions || settings?.engineFile;
       throw ownStart ? blamingOptions(error, modelId) : error;
     });
     if (lease.contextTokens) {
       this.opened.set(openedKey(modelId, contextTokens), lease.contextTokens);
     }
-    return lease;
+    if (chat) this.startOfChat.set(chat, launch.key);
+    return { ...lease, ...(states ? { states } : {}) };
   }
 }
 

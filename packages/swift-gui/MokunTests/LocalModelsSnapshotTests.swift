@@ -166,7 +166,7 @@ final class LocalModelsSnapshotTests: XCTestCase {
             Fixtures.folder("/Volumes/Travel/gguf", standard: false, downloads: false, connected: false)
         ]
         let status = try Fixtures.status(phase: "ready", downloads: [Fixtures.download(extra: #","secondsLeft":1130"#)], extra: #","model":"acme/Heron:Q6_K","usedMiB":38912"#)
-        let full = try await local(status, try Fixtures.library(models: models, otherApps: apps, folders: folders, faster: Fixtures.faster))
+        let full = try await local(status, try Fixtures.library(models: models, otherApps: apps, folders: folders, faster: Fixtures.faster, savedBytes: 1_900_000_000))
         try await render("provider-models", size: size) { LocalEngineDetailView(vm: ProvidersViewModel(), local: full) }
         try await render("provider-folders", size: size) { LocalEngineDetailView(vm: ProvidersViewModel(), local: full, page: .folders) }
         let empty = try await local(try Fixtures.status(suggestions: Fixtures.ready), try Fixtures.library(otherApps: apps))

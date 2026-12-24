@@ -20,6 +20,7 @@ import {
 import { resolveSessionReasoningEffort } from "../../thinking-mode-config.js";
 import { resolveEffectiveVisionSupport } from "../../../models/vision-serving-capability.js";
 import { withEstimatedCost } from "../../../models/usage-cost-estimate.js";
+import { chatCacheKey } from "../../../provider/host-cache-policy.js";
 import { providerFailureRowPhrase } from "../../../provider/provider-errors.js";
 import { renderBasePhrase } from "../../presentation/display-catalog/render-phrase.js";
 import type { ChatCompletionChunk } from "../../../provider/openai-compatible-gateway.js";
@@ -108,7 +109,7 @@ function recordRequestSurface(
     ...(tctx.renderLivePrefix ? { renderLivePrefix: tctx.renderLivePrefix } : {}),
     ...(sessionReasoningEffort ? { reasoningEffort: sessionReasoningEffort } : {}),
     ...(tctx.samplingParams ? { sampling: tctx.samplingParams } : {}),
-    ...(host.sessionId ? { promptCacheKey: `mokun-${host.sessionId}` } : {})
+    ...(host.sessionId ? { promptCacheKey: chatCacheKey(host.sessionId) } : {})
   });
   const served = servedReasoningCapability(serving.endpoint, selectedModel);
   const templateKwargs = buildProviderReasoningExtensions({
@@ -153,7 +154,7 @@ function buildChatRequest(
     // Stable per session: routes turns of one chat to the machine with the
     // warm prefix. Each host's carrier (`host-cache-policy.ts`) decides
     // where it goes; hosts without one never see it.
-    ...(host.sessionId ? { prompt_cache_key: `mokun-${host.sessionId}` } : {}),
+    ...(host.sessionId ? { prompt_cache_key: chatCacheKey(host.sessionId) } : {}),
     ...(toolSpecs
       ? {
           tools: toolSpecs,

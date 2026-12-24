@@ -49,6 +49,19 @@ describe("LocalEngineDetail", () => {
     await waitFor(() => expect(actions.unload).toHaveBeenCalled());
   });
 
+  it("offers to delete what the engine saved only where there is something", async () => {
+    const patch: Partial<LocalLibraryView> = { savedBytes: 1_900_000_000 };
+    const actions = open({}, patch);
+    vi.mocked(actions.clearSaved).mockImplementation(async () => {
+      patch.savedBytes = 0;
+    });
+    fireEvent.click(await screen.findByText("Folders and engine"));
+    expect(await screen.findByText(/^1\.9\sGB\. Without it/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(actions.clearSaved).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Delete" })).toBeNull());
+  });
+
   it("still says so when the files of the model are gone", async () => {
     open({ phase: "failed", model: "acme/Gone-7B-GGUF:Q8_0", failureText: "The file is gone." });
     await screen.findByText(ownModel.name);

@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync, rmSync, statSync }
 import path from "node:path";
 import { deleteSession, deleteSessionsForWorkspace } from "../agent/session-store-delete.js";
 import { canonicalizeSessionWorkspace } from "../agent/session-workspace-scope.js";
+import { localEngine } from "../local-engine/local-engine.js";
 import type { MemoryService } from "../memory/memory-service.js";
 import { projectStateDir } from "../project-state/project-state-dir.js";
 import {
@@ -92,6 +93,7 @@ export async function deleteChatProjectData(
   // each session's trace folder goes with its session, after that session's checks.
   const deletedSessionIds = await deleteSessionsForWorkspace(root, {
     cleanup: (id) => {
+      void localEngine().forgetChat(id);
       rmSync(path.join(configDir, "traces", id.replace(/[^A-Za-z0-9._-]/g, "_")), {
         recursive: true,
         force: true
@@ -140,6 +142,7 @@ export async function deleteChatSessionData(options: {
       const trees = resolveChatSessionTrees(options.configDir, options.id, roots);
       options.onCommit?.();
       removeChatSessionTrees(trees, options.configDir);
+      void localEngine().forgetChat(options.id);
     }
   });
 }

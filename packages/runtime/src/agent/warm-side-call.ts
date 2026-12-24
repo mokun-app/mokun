@@ -43,6 +43,7 @@ import type {
   ProviderToolDefinition
 } from "../provider/openai-compatible-gateway.js";
 import type { ProviderGateway } from "../provider/provider-types.js";
+import { sideCallCacheKey } from "../provider/host-cache-policy.js";
 import type { SamplingParams } from "../models/sampling-policy.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 import { StreamAccumulator } from "./stream-accumulator.js";
@@ -212,19 +213,6 @@ export function buildWarmSideCall(input: WarmSideCallInput): WarmSideCall {
         : {})
     }
   };
-}
-
-/**
- * The routing key of a hosted side call: the chat's key with a fixed suffix. Session-sticky
- * hosted routers move a session to the machine that served its last request, and a side call's
- * request does not open with the chat's bytes, so under the chat's own key it left the next chat
- * turn on a machine without the chat's prefix (OpenCode Go, DeepSeek v4.1 Flash: every
- * `cachedTokens: 0` turn of four research runs followed a digest side call; 19 of 19 turns without
- * one hit the cache). Local servers ignore the key; the side call keeps its own reuse across
- * side calls of the same chat.
- */
-export function sideCallCacheKey(chatKey: string): string {
-  return `${chatKey}:side`;
 }
 
 /**

@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 
 import { childSafeEnv } from "../platform/user-tool-env.js";
 import type { EngineFailure, EngineFailureCode, EngineLaunch } from "./engine-types.js";
+import { LOCAL_ENGINE_SLOTS } from "./local-engine-settings.js";
 import { MIN_CONTEXT_TOKENS } from "./memory-plan.js";
 
 export type LlamaCppProgram = "llama-server" | "llama-fit-params";
@@ -58,6 +59,8 @@ export interface LlamaCppModel {
   cacheMiB: number;
   /** What the user chose, as options (`start-options.ts`). */
   options: readonly string[];
+  /** Whose states are kept on disk. */
+  states?: EngineLaunch["states"];
 }
 
 /** The start of `model` with `command`; the same input gives the same key, whatever the idle time. */
@@ -73,7 +76,7 @@ export function llamaCppLaunch(command: string, model: LlamaCppModel): EngineLau
     "--fit-ctx",
     String(Math.min(MIN_CONTEXT_TOKENS, model.contextTokens)),
     "--parallel",
-    "1",
+    String(LOCAL_ENGINE_SLOTS),
     "--jinja",
     "--cors-origins",
     "localhost",
@@ -98,7 +101,8 @@ export function llamaCppLaunch(command: string, model: LlamaCppModel): EngineLau
     command,
     args: [...args, ...sleep],
     idleMs: model.idleMs,
-    ...(model.needMiB ? { needMiB: model.needMiB } : {})
+    ...(model.needMiB ? { needMiB: model.needMiB } : {}),
+    ...(model.states ? { states: model.states } : {})
   };
 }
 

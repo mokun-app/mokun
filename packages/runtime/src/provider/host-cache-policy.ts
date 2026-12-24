@@ -141,3 +141,32 @@ export function hostRequestHeaders(
     ...(header && key ? { [header.header]: key } : {})
   };
 }
+
+const CHAT_KEY_START = "mokun-";
+const SIDE_KEY_END = ":side";
+
+/** The routing key of a chat's requests, the same for all of them. */
+export function chatCacheKey(sessionId: string): string {
+  return `${CHAT_KEY_START}${sessionId}`;
+}
+
+/**
+ * The routing key of a hosted side call: the chat's key with a fixed suffix. Session-sticky
+ * hosted routers move a session to the machine that served its last request, and a side call's
+ * request does not open with the chat's bytes, so under the chat's own key it left the next chat
+ * turn on a machine without the chat's prefix (OpenCode Go, DeepSeek v4.1 Flash: every
+ * `cachedTokens: 0` turn of four research runs followed a digest side call; 19 of 19 turns without
+ * one hit the cache). The side call keeps its own reuse across
+ * side calls of the same chat.
+ */
+export function sideCallCacheKey(chatKey: string): string {
+  return `${chatKey}${SIDE_KEY_END}`;
+}
+
+/** Which chat a request belongs to; `side`: it only reads along. */
+export function chatOfCacheKey(key: string | undefined): { sessionId?: string; side: boolean } {
+  if (!key?.startsWith(CHAT_KEY_START)) return { side: false };
+  const side = key.endsWith(SIDE_KEY_END);
+  const end = side ? -SIDE_KEY_END.length : undefined;
+  return { sessionId: key.slice(CHAT_KEY_START.length, end), side };
+}

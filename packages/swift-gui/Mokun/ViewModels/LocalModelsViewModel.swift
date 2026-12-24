@@ -97,6 +97,12 @@ final class LocalModelsViewModel {
         await act(on: "") { try await api.unloadLocalModel() }
     }
 
+    /// Deletes what the engine has read and kept on disk.
+    func clearSaved(_ api: any LocalModelsServing) async {
+        await act(on: "") { try await api.clearLocalEngineSaved() }
+        load(api)
+    }
+
     @discardableResult
     private func act(on id: String, _ work: () async throws -> Void) async -> Bool {
         busyId = id

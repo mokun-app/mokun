@@ -192,6 +192,12 @@ export class OpenAICompatibleGateway {
     );
   }
 
+  /** The body a streamed request is sent with. */
+  wireBody(request: ChatCompletionRequest): string {
+    const omitted = getLearnedOmittedWireFields(request.model, this.servingIdentity(request.model));
+    return this.renderTransport(request, true, omitted).serialized;
+  }
+
   /** Check whether the provider appears to be reachable. */
   async ping(): Promise<boolean> {
     try {

@@ -60,6 +60,7 @@ export interface LocalModels {
   cancel: (download: LocalDownloadRow) => void;
   remove: (id: string) => void;
   unload: () => void;
+  clearSaved: () => void;
   use: (id: string) => Promise<boolean>;
   /** Asks for the folder new models go to, or for one more to look in; answers whether one was taken. */
   chooseFolder: (use: "downloads" | "search") => Promise<boolean>;
@@ -225,6 +226,11 @@ export function useLocalModels(input: LocalModelsInput): LocalModels {
         await load();
       }),
     unload: () => void act(ENGINE, actions.unload),
+    clearSaved: () =>
+      void act(ENGINE, async () => {
+        await actions.clearSaved();
+        await load();
+      }),
     use: (id) =>
       act(id, async () => {
         await chooseLocalModel(input.ports, id);

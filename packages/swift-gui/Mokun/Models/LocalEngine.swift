@@ -275,6 +275,8 @@ struct LocalLibrary: Codable, Hashable {
     let folders: [Folder]
     let otherApps: [OtherApp]
     let models: [LocalModel]
+    /// Disk space of what the engine has read and keeps, so chats start at once.
+    let savedBytes: Double
     /// nil when there is none, or the user put it away.
     let faster: FasterEngineHint?
 

@@ -1,7 +1,16 @@
 /** What a runtime and the engine host tell each other (`engine-host.ts`, `engine-client.ts`). */
 
 import type { ModelDownload } from "./download-notes.js";
+import type { StateOwner } from "./saved-states.js";
 import type { DownloadState } from "./model-downloads.js";
+
+/** Whose states the engine saves and loads, and how large they get. */
+export interface ModelStates {
+  owner: StateOwner;
+  bytesPerToken: number;
+  /** A whole conversation. */
+  mostBytes: number;
+}
 
 /** One way to run one model: the same `key` never needs a restart, another one does. */
 export interface EngineLaunch {
@@ -15,6 +24,8 @@ export interface EngineLaunch {
   idleMs: number;
   /** Plain memory the model takes, where it is known. */
   needMiB?: number;
+  /** Whose states the engine saves and loads; absent where none are kept. */
+  states?: ModelStates;
 }
 
 /** `waiting`: another chat still uses the loaded model. */
@@ -49,9 +60,13 @@ export interface EngineState {
 export type EngineRequest =
   /** The first message: answers the host's challenge with `EngineHome.proof`. */
   | { type: "hello"; proof: string }
-  | { type: "acquire"; id: number; launch: EngineLaunch }
+  /** `chat`: the conversation the request goes on with. */
+  | { type: "acquire"; id: number; launch: EngineLaunch; chat?: string }
   /** Ends a lease, or a wait for one. */
   | { type: "release"; id: number }
+  /** Keep what the engine now holds of this chat on disk when it stops. */
+  | { type: "keep-chat"; key: string; chat: string }
+  | { type: "forget-chat"; chat: string }
   /** Free the memory as soon as no request runs. */
   | { type: "unload" }
   /** Tell what is being downloaded into this folder, from now on. */

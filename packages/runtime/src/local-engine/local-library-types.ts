@@ -129,6 +129,8 @@ export interface LocalLibraryView {
   /** Models other apps have on this computer, listed or not. */
   otherApps: { source: ModelRootKind; models: number }[];
   models: LocalModelRow[];
+  /** Disk space of what the engine has read and keeps, so chats start at once (`saved-states.ts`). */
+  savedBytes: number;
   /** Absent when there is none, or the user put it away. */
   faster?: FasterEngineHint;
 }

@@ -15,6 +15,7 @@ protocol LocalModelsServing: AnyObject {
     func downloadLocalModel(repo: String, version: String) async throws
     func actOnLocalModel(_ action: LocalModelAction, id: String) async throws
     func unloadLocalModel() async throws
+    func clearLocalEngineSaved() async throws
     func localEngineLog() async throws -> String
     func localModelSetup(_ id: String, choices: LocalModelChoices?, downloadBytes: Double?) async throws -> LocalModelSetup
     func customizeLocalModel(_ id: String, choices: LocalModelChoices) async throws
@@ -63,6 +64,10 @@ extension MokunAPIService: LocalModelsServing {
 
     func unloadLocalModel() async throws {
         try await localModels("unloadLocalModel")
+    }
+
+    func clearLocalEngineSaved() async throws {
+        try await localModels("clearLocalEngineSaved")
     }
 
     func localEngineLog() async throws -> String {

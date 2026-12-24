@@ -61,11 +61,14 @@ function portIsFree(port: number): Promise<boolean> {
 
 export class EngineHome {
   readonly keyFile: string;
+  /** What the engine has read (`saved-states.ts`). */
+  readonly statesDir: string;
   private readonly addressFile: string;
   private readonly processFile: string;
 
   constructor(readonly dir: string = defaultEngineHome()) {
     this.keyFile = path.join(dir, "api-key");
+    this.statesDir = path.join(dir, "states");
     this.addressFile = path.join(dir, "address.json");
     this.processFile = path.join(dir, "process.json");
   }

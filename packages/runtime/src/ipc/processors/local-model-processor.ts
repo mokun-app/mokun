@@ -69,6 +69,10 @@ const HANDLERS: Handlers = {
     return DONE;
   },
   getLocalEngineLog: (library) => Promise.resolve({ success: true, log: library.log() }),
+  clearLocalEngineSaved: (library) => {
+    library.clearSaved();
+    return Promise.resolve(DONE);
+  },
   unloadLocalModel: async (library) => {
     await library.unload();
     return DONE;

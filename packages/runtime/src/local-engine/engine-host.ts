@@ -64,6 +64,7 @@ interface Lease {
   socket: net.Socket;
   id: number;
   launch: EngineLaunch;
+  chat: string | undefined;
 }
 
 interface LoadedEngine {
@@ -73,6 +74,8 @@ interface LoadedEngine {
   idleMs: number;
   /** How long this load took: what throwing it out would cost. */
   loadMs: number;
+  /** The chat whose conversation the engine holds and may leave on disk. */
+  keep?: string | undefined;
 }
 
 class EngineHost {
@@ -150,10 +153,15 @@ class EngineHost {
   private receive(socket: net.Socket, message: EngineRequest): void {
     if (message.type === "acquire") {
       this.unloadAsked = false;
-      this.waiting.push({ socket, id: message.id, launch: message.launch });
+      this.waiting.push({ socket, id: message.id, launch: message.launch, chat: message.chat });
       this.advance();
     } else if (message.type === "release") {
       this.drop((lease) => lease.socket === socket && lease.id === message.id);
+    } else if (message.type === "keep-chat") {
+      const { loaded } = this;
+      if (loaded?.process.launch.key === message.key) loaded.keep = message.chat;
+    } else if (message.type === "forget-chat") {
+      if (this.loaded?.keep === message.chat) this.loaded.keep = undefined;
     } else if (message.type === "unload") {
       this.unloadAsked = true;
       this.advance();
@@ -251,6 +259,8 @@ class EngineHost {
       if (lease.launch.key !== loaded.process.launch.key) continue;
       this.waiting.splice(this.waiting.indexOf(lease), 1);
       loaded.leases.add(lease);
+      // A request of anything else takes its place in the engine.
+      if (lease.chat !== loaded.keep) loaded.keep = undefined;
       loaded.idleMs = idleTime(lease.launch.idleMs, loaded.process.launch.idleMs);
       const { baseUrl, contextTokens } = loaded.process;
       this.reply(lease.socket, {
@@ -330,7 +340,7 @@ class EngineHost {
     this.unloadAsked = false;
     this.setState({ phase: "stopping", model: loaded.process.launch.model });
     this.loaded = null;
-    await loaded.process.stop();
+    await loaded.process.stop(loaded.keep);
     this.setState({ phase: "off" });
   }
 
@@ -381,7 +391,7 @@ class EngineHost {
     if (this.timer) clearTimeout(this.timer);
     await Promise.all([
       this.starting?.stop(),
-      this.loaded?.process.stop(),
+      this.loaded?.process.stop(this.loaded.keep),
       ...[...this.downloads.values()].map((downloads) => downloads.close())
     ]);
     for (const socket of this.sockets) socket.destroy();

@@ -192,6 +192,7 @@ export class LocalLibrary {
       ...(engine ? { engine } : {}),
       otherApps: others.filter(({ models: count }) => count > 0),
       models: rows,
+      savedBytes: available ? this.engine.states().bytes() : 0,
       ...(available && faster ? { faster } : {})
     };
   }
@@ -289,6 +290,11 @@ export class LocalLibrary {
     await this.engine.client.unload();
   }
 
+  /** Deletes what the engine has read and kept on disk; the next question reads it again. */
+  clearSaved(): void {
+    this.engine.states().clear();
+  }
+
   /** Deletes an installed model of Mokun's own folder and takes it out of the chat menu. */
   async remove(id: string): Promise<void> {
     const settings = this.deps.settings();
@@ -300,6 +306,7 @@ export class LocalLibrary {
       model,
       models.filter((other) => other !== model)
     );
+    this.engine.states().forgetModel(model.file);
     await this.deps.withdraw(id);
     this.changed();
   }

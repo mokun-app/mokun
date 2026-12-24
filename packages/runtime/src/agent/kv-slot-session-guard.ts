@@ -16,6 +16,10 @@
  * Concurrent submits on one slot therefore share it (`"shared"`): the server
  * queues them and each turn re-prefills — correct, just slower.
  *
+ * Mokun's own engine is left alone: it puts chats aside in memory by itself, and
+ * its host writes the last one to disk when it stops (`local-engine/saved-states.ts`).
+ * All it is told here is that a chat may be kept.
+ *
  * A chat entered with `persist: false` (incognito) is never saved to the
  * server's slot-save path: leaving it erases its KV instead of storing it.
  */
@@ -29,6 +33,7 @@ import {
   transitionLlamaCppKvSlot,
   type KvSlotTransitionOutcome
 } from "../provider/kv-slot-flush.js";
+import { localEngine } from "../local-engine/local-engine.js";
 import { providerServerRoot } from "../provider/provider-url-utils.js";
 import {
   closeEndpointSubmit,
@@ -121,6 +126,10 @@ export class KvSlotLease {
     return this.kvAuthDegraded ? "auth_degraded" : "healthy";
   }
 
+  private isOwnEngine(): boolean {
+    return providerServerRoot(this.baseUrl) === providerServerRoot(localEngine().baseUrl());
+  }
+
   private takeOutcome(sessionId: string): KvSlotTransitionOutcome {
     const outcome = this.lastOutcomes.get(sessionId) ?? "noop";
     this.lastOutcomes.delete(sessionId);
@@ -134,7 +143,7 @@ export class KvSlotLease {
   }
 
   private transitionTo(sessionId: string, apiKey?: string): void {
-    if (!isKvSlotFlushEnabled() || this.kvAuthDegraded) return;
+    if (this.isOwnEngine() || !isKvSlotFlushEnabled() || this.kvAuthDegraded) return;
     const owner = this.ownerSessionId;
     if (owner === sessionId) return;
     this.ownerSessionId = sessionId;
@@ -175,6 +184,10 @@ export class KvSlotLease {
   /** Persist the owner's slot after a successful turn (restore on a later switch/restart). */
   private save(sessionId: string, apiKey?: string): void {
     if (!isKvSlotPersistEnabled() || this.kvAuthDegraded || this.neverSaved.has(sessionId)) return;
+    if (this.isOwnEngine()) {
+      void localEngine().keepChat(sessionId);
+      return;
+    }
     // A chat that only shared the slot does not own what is in it.
     if (this.ownerSessionId !== sessionId || this.busyOtherThan(sessionId)) return;
     const targetBaseUrl = this.baseUrl;

@@ -7,6 +7,7 @@
 import { execFile } from "node:child_process";
 import { open, rm } from "node:fs/promises";
 import path from "node:path";
+import { Readable } from "node:stream";
 import { promisify } from "node:util";
 
 import { makeHostStagingDir } from "../platform/host-staging.js";
@@ -47,7 +48,7 @@ async function fetchStart(
   url: string,
   bytes: number,
   options: HubMeasureOptions
-): Promise<ReadableStream<Uint8Array>> {
+): Promise<AsyncIterable<Uint8Array>> {
   const response = await (options.fetch ?? fetch)(url, {
     headers: { range: `bytes=0-${bytes - 1}` },
     ...(options.signal ? { signal: options.signal } : {})
@@ -58,7 +59,7 @@ async function fetchStart(
       ? new HubError("unreachable", "The file is empty")
       : hubErrorOf(response.status);
   }
-  return response.body as ReadableStream<Uint8Array>;
+  return Readable.fromWeb(response.body as never);
 }
 
 /** What the first bytes of a version tell; null when they are not a model's. */

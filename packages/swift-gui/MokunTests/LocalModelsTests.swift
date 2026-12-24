@@ -40,11 +40,11 @@ enum LocalModelFixtures {
         #"{"path":"\#(path)","standard":\#(standard),"downloads":\#(downloads),"connected":\#(connected),"freeBytes":\#(freeBytes),"models":\#(models)}"#
     }
 
-    static func library(models: [String] = [], freeBytes: Int = 212_000_000_000, totalMiB: Int = 65_536, otherApps: String = "[]", folders: [String]? = nil, faster: String? = nil) throws -> LocalLibrary {
+    static func library(models: [String] = [], freeBytes: Int = 212_000_000_000, totalMiB: Int = 65_536, otherApps: String = "[]", folders: [String]? = nil, faster: String? = nil, savedBytes: Int = 0) throws -> LocalLibrary {
         try decode("""
         {"available":true,"computer":{"name":"Example Chip","totalMiB":\(totalMiB),"budgetMiB":53000},
          "folders":[\((folders ?? [folder(freeBytes: freeBytes)]).joined(separator: ","))],
-         "otherApps":\(otherApps),"models":[\(models.joined(separator: ","))]\(faster.map { #","faster":\#($0)"# } ?? "")}
+         "otherApps":\(otherApps),"savedBytes":\(savedBytes),"models":[\(models.joined(separator: ","))]\(faster.map { #","faster":\#($0)"# } ?? "")}
         """)
     }
 
@@ -125,6 +125,7 @@ final class LocalModelsFake: LocalModelsServing {
     func downloadLocalModel(repo: String, version: String) async throws { try called("download \(repo):\(version)") }
     func actOnLocalModel(_ action: LocalModelAction, id: String) async throws { try called("\(action.rawValue) \(id)") }
     func unloadLocalModel() async throws { try called("unload") }
+    func clearLocalEngineSaved() async throws { try called("clear saved") }
     func localEngineLog() async throws -> String {
         try called("log")
         return ""
@@ -295,6 +296,16 @@ final class LocalModelsTests: XCTestCase {
         api.refusal = .tooWide
         await model.useFolder("/", as: .search, api)
         XCTAssertEqual(model.errorMessage, LocalModelText.refusal(LocalModelsRefusal.tooWide))
+    }
+
+    func testDeletingWhatTheEngineSavedReadsTheSizeAgain() async throws {
+        let api = LocalModelsFake()
+        api.library = try Fixtures.library(savedBytes: 1_900_000_000)
+        let model = LocalModelsViewModel()
+        await model.clearSaved(api)
+        await model.waitUntilIdle()
+        XCTAssertEqual(api.calls, ["clear saved", "library"])
+        XCTAssertEqual(model.library?.savedBytes, 1_900_000_000)
     }
 
     func testComingBackToTheAppLooksAgainOnlyWhereModelsAreShown() async throws {

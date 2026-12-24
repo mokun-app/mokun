@@ -69,6 +69,16 @@ struct LocalEngineFoldersPage: View {
                     Button("Choose file…", action: choose).buttonStyle(MokunSecondaryButtonStyle(size: .compact))
                 }
             }
+            if let bytes = local.library?.savedBytes, bytes > 0 {
+                SettingsRow(
+                    title: String(localized: "Saved for a quick start", comment: "What local models have already read, kept on disk"),
+                    detail: String(localized: "\(LocalModelText.disk(bytes)). Without it, the first answer after a start takes longer.", comment: "The argument is a size on disk")
+                ) {
+                    Button("Delete") { Task { await local.clearSaved(apiService) } }
+                        .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
+                        .disabled(local.busyId != nil)
+                }
+            }
         }
     }
 

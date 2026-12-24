@@ -7,7 +7,7 @@ import { InlineError } from "../../ui/primitives/InlineError.js";
 import { SettingsPaneCard, SettingsRow } from "../../ui/primitives/SettingsPaneCard.js";
 import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
 import type { ThemeMode } from "../../ui/theme/tokens.js";
-import { engineGoneText, fileName } from "../local-models/local-model-text.js";
+import { diskSize, engineGoneText, fileName } from "../local-models/local-model-text.js";
 import { LocalPageHeader } from "../local-models/LocalPageHeader.js";
 import type { LocalModels } from "../local-models/use-local-models.js";
 import { LocalModelFolders } from "./LocalModelFolders.js";
@@ -16,6 +16,7 @@ import type { SettingsRecord } from "./provider-settings-model.js";
 function EngineSection({ mode, local }: { mode: ThemeMode; local: LocalModels }): JSX.Element {
   const engine = local.library?.engine;
   const busy = local.busyId !== null;
+  const savedBytes = local.library?.savedBytes ?? 0;
   const detail = !engine
     ? uiText("localModels.engineFile.hint")
     : engine.found
@@ -41,6 +42,17 @@ function EngineSection({ mode, local }: { mode: ThemeMode; local: LocalModels })
           {uiText("localModels.engineFile.choose")}
         </Button>
       </SettingsRow>
+      {savedBytes > 0 ? (
+        <SettingsRow
+          mode={mode}
+          title={uiText("localModels.engineFile.saved")}
+          detail={uiText("localModels.engineFile.savedDetail", { size: diskSize(savedBytes) })}
+        >
+          <Button mode={mode} size="compact" disabled={busy} onClick={local.clearSaved}>
+            {uiText("localModels.engineFile.savedDelete")}
+          </Button>
+        </SettingsRow>
+      ) : null}
     </SettingsPaneCard>
   );
 }

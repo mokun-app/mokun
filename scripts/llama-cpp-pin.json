@@ -22,6 +22,7 @@
     "--parallel",
     "--port",
     "--sleep-idle-seconds",
+    "--slot-save-path",
     "--spec-type"
   ],
   "tag": "b13656",

@@ -79,6 +79,8 @@ export interface IpcLocalModelMethods {
     params: undefined;
     result: { success: true; log: string } | LocalModelsRefused;
   };
+  /** Deletes what the engine has read and kept on disk (`LocalLibraryView.savedBytes`). */
+  clearLocalEngineSaved: { params: undefined; result: { success: true } | LocalModelsRefused };
   /** Frees the memory as soon as no answer is being written. */
   unloadLocalModel: { params: undefined; result: { success: true } | LocalModelsRefused };
 }

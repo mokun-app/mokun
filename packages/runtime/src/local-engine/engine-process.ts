@@ -9,17 +9,19 @@ import { existsSync } from "node:fs";
 
 import { hostSpawnCwd } from "../platform/host-spawn-cwd.js";
 import { signalProcessGroup } from "../platform/process-group.js";
+import { llamaSlotFile } from "../provider/kv-slot-flush.js";
 import { isPidRunning, readPidStartTime } from "../utils/process-identity.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { asRecord } from "../utils/unknown-record.js";
 import type { EngineHome } from "./engine-home.js";
+import { SavedStates } from "./saved-states.js";
 import type { EngineFailure, EngineLaunch } from "./engine-types.js";
 import { readLlamaCppFailure, engineEnv } from "./llama-cpp.js";
 
 /** Pause between two looks at whether a loading engine answers.
  * @provenance design */
 const HEALTH_POLL_MS = 100;
-/** An engine asked to stop may still write its prompt cache; past this it is killed.
+/** An engine asked to stop may still finish a step; past this it is killed.
  * @provenance cap */
 export const STOP_GRACE_MS = 10_000;
 /** The engine's last output, kept to explain a failure.
@@ -114,10 +116,16 @@ export class EngineProcess {
     home.apiKey();
     const child = spawn(
       launch.command,
-      [...launch.args, "--host", "127.0.0.1", "--port", String(port)].concat(
+      [
+        ...launch.args,
+        ...(launch.states ? ["--slot-save-path", new SavedStates(home.statesDir).prepare()] : []),
+        "--host",
+        "127.0.0.1",
+        "--port",
+        String(port),
         "--api-key-file",
         home.keyFile
-      ),
+      ],
       {
         cwd: hostSpawnCwd(),
         detached: process.platform !== "win32",
@@ -159,15 +167,36 @@ export class EngineProcess {
     return readLlamaCppFailure(this.tail);
   }
 
-  async stop(): Promise<void> {
+  private async save(chat: string): Promise<void> {
+    const model = this.launch.states;
+    const states = new SavedStates(this.home.statesDir);
+    if (!model || !(await states.hasRoomFor(0, model.mostBytes))) return;
+    const name = states.chat(chat, model.owner);
+    const saved = await llamaSlotFile(this.baseUrl, "save", name, {
+      apiKey: this.home.apiKey(),
+      timeoutMs: STOP_GRACE_MS
+    });
+    if (saved.ok) await states.settle(name);
+    else states.remove(name);
+  }
+
+  /** With `chat`: leaves that conversation on disk, so it goes on at once when the model is back. */
+  async stop(chat?: string): Promise<void> {
     const { pid } = this.child;
     if (this.gone || !pid) return;
+    if (chat) await this.save(chat);
     // Windows can only force a program without a window to end; the engine has nothing to save.
     signalProcessGroup(pid, process.platform === "win32" ? "SIGKILL" : "SIGTERM");
     const kill = setTimeout(() => signalProcessGroup(pid, "SIGKILL"), STOP_GRACE_MS);
     await this.exited;
     clearTimeout(kill);
   }
+}
+
+/** What tells one start of the engine from the next; undefined while none runs. */
+export function engineRunId(home: EngineHome): string | undefined {
+  const record = home.recordedProcess();
+  return record && `${record.pid} ${record.startTime ?? ""}`;
 }
 
 /**

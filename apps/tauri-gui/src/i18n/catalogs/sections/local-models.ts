@@ -252,7 +252,10 @@ const en = {
     choose: "Choose file…",
     reset: "Use Mokun's own engine again",
     pick: "Choose a llama-server program. Mokun starts it for every local model.",
-    hint: "You can choose another llama-server program."
+    hint: "You can choose another llama-server program.",
+    saved: "Saved for a quick start",
+    savedDetail: "{{size}}. Without it, the first answer after a start takes longer.",
+    savedDelete: "Delete"
   }
 } as const;
 
@@ -515,7 +518,10 @@ export const localModels: SectionCatalogs<typeof en> = {
       choose: "Datei auswählen…",
       reset: "Wieder Mokuns eigene Engine verwenden",
       pick: "Wähle ein llama-server-Programm. Mokun startet es für jedes lokale Modell.",
-      hint: "Du kannst ein anderes llama-server-Programm auswählen."
+      hint: "Du kannst ein anderes llama-server-Programm auswählen.",
+      saved: "Für einen schnellen Start gespeichert",
+      savedDetail: "{{size}}. Ohne diese Daten dauert die erste Antwort nach einem Start länger.",
+      savedDelete: "Löschen"
     }
   },
   es: {
@@ -775,7 +781,10 @@ export const localModels: SectionCatalogs<typeof en> = {
       choose: "Elegir archivo…",
       reset: "Volver a usar el motor propio de Mokun",
       pick: "Elige un programa llama-server. Mokun lo inicia para cada modelo local.",
-      hint: "Puedes elegir otro programa llama-server."
+      hint: "Puedes elegir otro programa llama-server.",
+      saved: "Guardado para un inicio rápido",
+      savedDetail: "{{size}}. Sin estos datos, la primera respuesta tras un inicio tarda más.",
+      savedDelete: "Eliminar"
     }
   },
   fr: {
@@ -1036,7 +1045,11 @@ export const localModels: SectionCatalogs<typeof en> = {
       choose: "Choisir un fichier…",
       reset: "Utiliser à nouveau le moteur de Mokun",
       pick: "Choisissez un programme llama-server. Mokun le lance pour chaque modèle local.",
-      hint: "Vous pouvez choisir un autre programme llama-server."
+      hint: "Vous pouvez choisir un autre programme llama-server.",
+      saved: "Enregistré pour un démarrage rapide",
+      savedDetail:
+        "{{size}}. Sans ces données, la première réponse après un démarrage prend plus de temps.",
+      savedDelete: "Supprimer"
     }
   },
   ja: {
@@ -1290,7 +1303,10 @@ export const localModels: SectionCatalogs<typeof en> = {
       choose: "ファイルを選択…",
       reset: "Mokun 同梱のエンジンに戻す",
       pick: "llama-server プログラムを選択してください。Mokun はすべてのローカルモデルでこれを起動します。",
-      hint: "別の llama-server プログラムを選択できます。"
+      hint: "別の llama-server プログラムを選択できます。",
+      saved: "すばやく開始するための保存データ",
+      savedDetail: "{{size}}。削除すると、起動後の最初の回答に時間がかかります。",
+      savedDelete: "削除"
     }
   },
   "zh-Hans": {
@@ -1534,7 +1550,10 @@ export const localModels: SectionCatalogs<typeof en> = {
       choose: "选择文件…",
       reset: "恢复使用 Mokun 自带的引擎",
       pick: "选择一个 llama-server 程序。Mokun 会用它运行每个本地模型。",
-      hint: "你可以选择其他 llama-server 程序。"
+      hint: "你可以选择其他 llama-server 程序。",
+      saved: "用于快速启动的已存数据",
+      savedDetail: "{{size}}。没有这些数据，启动后的第一次回答会更慢。",
+      savedDelete: "删除"
     }
   }
 };

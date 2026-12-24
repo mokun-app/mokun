@@ -35,6 +35,8 @@ export interface LocalModelActions {
   changeDownload: (step: DownloadStep, id: string) => Promise<void>;
   remove: (id: string) => Promise<void>;
   unload: () => Promise<void>;
+  /** Deletes what the engine has read and kept on disk. */
+  clearSaved: () => Promise<void>;
   /** What the engine printed before it failed. */
   log: () => Promise<string>;
   /** What a model comes to with these choices, or the saved ones; with `downloadBytes`, as another version of that size. */

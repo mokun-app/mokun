@@ -21,11 +21,24 @@ llama.cpp and LM Studio reuse the KV cache only for the **unchanged prefix** of 
 
 ### Context Epoch (ambient facts)
 
-Mutable ambient context is typed under `packages/runtime/src/agent/context-epoch/`. Within one **Context Epoch** the baseline string is byte-stable; source mutations reconcile once per composer submit (`admitAtBoundary`) into at most two durable notices via `HistoryManager.addSystemNoticeOnce`: the shared one, then the one that belongs to this chat. A structural compaction opens a new Epoch and tells the history values again in the request that follows it. Session JSON persists `{ epochId, baseline, snapshot }` with the baseline's values only: a restored conversation holds no notices, so the next submit tells the rest again.
+Mutable ambient context is typed under `packages/runtime/src/agent/context-epoch/`. Within one **Context Epoch** the baseline string is byte-stable; source mutations reconcile once per composer submit (`admitAtBoundary`) into at most two durable notices via `HistoryManager.addSystemNoticeOnce`: the shared one, then the one that belongs to this chat. A structural compaction opens a new Epoch and tells the history values again in the request that follows it. The stored session keeps `{ epochId, baseline, snapshot, opening }`: the baseline with its values, and the notices the conversation opened with. A restored conversation begins with those again, word for word (`seedHistoryForNewOrchestrator`), and the next submit tells only what differs from them.
 
 Nothing before the chat's own notice may differ between two chats of a project. llama.cpp resumes sliding-window and recurrent models only at a stored state, and it stores one right before the last user message: with the chat's folder named in the system prompt every new chat read the whole head again (Spark 4B Q8 on an M4 Pro: 30 s; with the folder in its own message, 0.5 s).
 
 Distinct from history-compaction **model-bridge epochs**. Skill bodies are not part of it: compaction re-seats the bodies of skills that are still active behind the bridge (`history-aging-policy.ts` `reseatDroppedSkillBodies`).
+
+### States on disk (Mokun's own engine)
+
+llama.cpp keeps what it has read in memory, so a stopped engine would have to read everything again. Mokun's own engine keeps two kinds of state on disk (`local-engine/saved-states.ts`, written and read by llama-server through `--slot-save-path`):
+
+- **The beginning every new chat shares** (instructions and tools). `provider/local-engine-warm-start.ts` finds where it ends by rendering the request with two different first messages, has the engine read it ahead of the first request and saves it.
+- **The conversation the engine held last.** It is saved when the engine stops (idle time, Unload, another model, app closed) and loaded before that chat's next request. An incognito chat is never saved; a deleted chat or model takes its files along.
+
+A state belongs to one engine build, one set of model files and the options that shape it; after any change it is read anew. All files together take at most a fifth of the free disk and never more than 20 GB; the beginning in use goes last. Hybrid models (Qwen 3.6, 35B-A3B) need no extra options: the engine's own checkpoints are part of the saved state.
+
+Measured on an M4 Pro, first answer after an engine start: Spark 4B Q8 1.5 s instead of 25 s, Gemma 4 26B with images 0.7 s instead of 25 s, Qwen 3.6 35B-A3B Q8 (a chat of 16,000 tokens) under 2 s instead of 31 s, plus the time the model file takes to load.
+
+The slot plane for servers the user runs (`provider/kv-slot-flush.ts`, `agent/kv-slot-session-guard.ts`) leaves the own engine alone.
 
 ### Cache telemetry
 

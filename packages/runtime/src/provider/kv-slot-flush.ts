@@ -408,6 +408,16 @@ export async function eraseLlamaCppKvSlot(
   };
 }
 
+/** Save the slot to, or load it from, this file in the server's `--slot-save-path`. */
+export function llamaSlotFile(
+  baseUrl: string,
+  action: "save" | "restore",
+  filename: string,
+  options: LlamaKvSlotRequestOptions = {}
+): Promise<LlamaKvSlotActionResult> {
+  return postLlamaSlotAction(baseUrl, action, { filename }, options);
+}
+
 /** Persist the current slot KV under a session-scoped filename. */
 export async function saveLlamaCppKvSlot(
   baseUrl: string,
@@ -415,12 +425,10 @@ export async function saveLlamaCppKvSlot(
   options: LlamaKvSlotRequestOptions = {}
 ): Promise<LlamaKvSlotActionResult> {
   if (!sessionId.trim()) return { ok: false, action: "save", error: "empty sessionId" };
-  return postLlamaSlotAction(
-    baseUrl,
-    "save",
-    { filename: sessionSlotFilename(sessionId) },
-    { ...options, waitForIdle: options.waitForIdle !== false }
-  );
+  return llamaSlotFile(baseUrl, "save", sessionSlotFilename(sessionId), {
+    ...options,
+    waitForIdle: options.waitForIdle !== false
+  });
 }
 
 /** Load a previously saved session KV into the slot. */
@@ -430,12 +438,10 @@ export async function restoreLlamaCppKvSlot(
   options: LlamaKvSlotRequestOptions = {}
 ): Promise<LlamaKvSlotActionResult> {
   if (!sessionId.trim()) return { ok: false, action: "restore", error: "empty sessionId" };
-  return postLlamaSlotAction(
-    baseUrl,
-    "restore",
-    { filename: sessionSlotFilename(sessionId) },
-    { ...options, waitForIdle: options.waitForIdle !== false }
-  );
+  return llamaSlotFile(baseUrl, "restore", sessionSlotFilename(sessionId), {
+    ...options,
+    waitForIdle: options.waitForIdle !== false
+  });
 }
 
 export interface TransitionLlamaKvSlotArgs {
