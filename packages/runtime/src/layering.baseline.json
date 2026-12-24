@@ -141,7 +141,6 @@
     "contracts/presentation-types.ts -> agent/presentation/email-draft.ts",
     "contracts/presentation-types.ts -> agent/presentation/follow-ups.ts",
     "contracts/presentation-types.ts -> agent/presentation/places.ts",
-    "contracts/presentation-types.ts -> mcp/mcp-app-meta.ts",
     "design/design-medium-entry.ts -> agent/task-harness/task-harness-types.ts",
     "design/design-moments.ts -> agent/trace/types.ts",
     "design/design-selection-write-scope.ts -> agent/store/agent-store-types.ts",
@@ -184,10 +183,8 @@
   ],
   "mutual": [
     "agent/airlock <-> agent/presentation",
-    "agent/airlock <-> mcp",
     "agent/airlock <-> tools",
     "agent/contracts <-> tools",
-    "agent/dialect <-> agent/formatters",
     "agent/evidence <-> tools",
     "agent/formatters <-> agent/presentation",
     "agent/formatters <-> tools",

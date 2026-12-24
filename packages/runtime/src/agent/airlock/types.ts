@@ -83,8 +83,8 @@ export interface AirlockExecutionResult {
   modelAttachments?: AirlockModelAttachment[];
   /** Local citation sources (GUI only). */
   sources?: import("./dual-channel.js").DualChannelSource[];
-  /** MCP App view of this result (GUI only, `mcp/mcp-app-meta.ts`). */
-  mcpApp?: import("../../mcp/mcp-app-meta.js").McpAppChannel;
+  /** MCP App view of this result (GUI only, `contracts/mcp-app-meta.ts`). */
+  mcpApp?: import("../../contracts/mcp-app-meta.js").McpAppChannel;
   /** Expanded-row body of this result (GUI only, `display-detail.ts`). */
   detail?: import("../../contracts/presentation-types.js").StepDetail;
   /** Harness-only evidence stripped from model/display content. */

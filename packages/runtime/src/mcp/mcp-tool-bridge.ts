@@ -4,7 +4,7 @@ import type { McpSkillServer } from "./mcp-skill-mirror.js";
 import { connectMcpClient, HttpMcpClient } from "./mcp-client.js";
 import { serverHostClass } from "../utils/url-guard.js";
 import { formatMcpCircuitOpenError, formatMcpSdkCallResult } from "./mcp-result.js";
-import { isModelVisibleMcpTool, mcpToolUiResourceUri } from "./mcp-app-meta.js";
+import { isModelVisibleMcpTool, mcpToolUiResourceUri } from "../contracts/mcp-app-meta.js";
 import { McpAppResourceCache, type McpAppResource } from "./mcp-app-resource.js";
 import { McpServerHealth } from "./mcp-server-health.js";
 import { currentShellTaskOwner } from "../tools/definitions/handlers/shell/shell-task-owner.js";

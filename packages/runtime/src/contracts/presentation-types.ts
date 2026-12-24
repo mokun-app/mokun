@@ -224,11 +224,11 @@ export interface MessagePresentation {
    */
   writtenFiles?: string[];
   /**
-   * MCP App view of this result (`mcp/mcp-app-meta.ts`). `result` is the
+   * MCP App view of this result (`contracts/mcp-app-meta.ts`). `result` is the
    * preserved `CallToolResult` — store-only: the light wire drops it and
    * clients fetch the rendered page with `getMcpAppView`.
    */
-  mcpApp?: McpAppStepBinding & { result?: import("../mcp/mcp-app-meta.js").McpAppToolResult };
+  mcpApp?: McpAppStepBinding & { result?: import("./mcp-app-meta.js").McpAppToolResult };
   /**
    * What the expanded tool row shows beyond its title: labelled facts, the
    * verbatim output, the whole failure, pictures (`airlock/display-detail.ts`).

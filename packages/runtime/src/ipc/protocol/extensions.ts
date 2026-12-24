@@ -134,7 +134,7 @@ export interface IpcExtensionMethods {
   callMcpAppTool: {
     params: { toolCallId: string; name: string; arguments?: Record<string, unknown> };
     result:
-      | { success: true; result: import("../../mcp/mcp-app-meta.js").McpAppToolResult }
+      | { success: true; result: import("../../contracts/mcp-app-meta.js").McpAppToolResult }
       | { success: false; code: string; error: string };
   };
   getPendingMcpProjectServers: {

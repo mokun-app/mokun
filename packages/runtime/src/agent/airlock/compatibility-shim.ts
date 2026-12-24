@@ -1,7 +1,7 @@
 import { measureToolFidelity } from "./fidelity-registry.js";
 import type { OutcomeNote, ToolOutcome, ToolOutcomePresentation } from "./types.js";
 import { formatFindingsPreview, type RankableFinding } from "../../tools/finding-priority.js";
-import { takeJsonValue } from "../formatters/react-text-tool-markup.js";
+import { takeJsonValue } from "../dialect/react-text-tool-markup.js";
 import { looksLikePolicyBlockContent } from "../../tools/tool-result/tool-result-outcome.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { asRecordOrEmpty, asScalarString } from "../../utils/unknown-record.js";

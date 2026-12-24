@@ -13,7 +13,7 @@
  * possible, and always strip leftovers so they never reach the chat UI.
  */
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import type { CallBlock } from "../dialect/dialect-types.js";
+import type { CallBlock } from "./dialect-types.js";
 
 const REACT_BLOCK_RE = /\[tools\]\s*([\s\S]*?)\s*\[\/tools\]/gi;
 const REACT_OPEN_RE = /\[tools\]/i;

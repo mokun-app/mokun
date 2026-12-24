@@ -18,7 +18,7 @@
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { closesFence, parseFence, type FenceLine } from "../../utils/markdown-plain-text.js";
-import { REACT_CALL_BLOCK } from "../formatters/react-text-tool-markup.js";
+import { REACT_CALL_BLOCK } from "./react-text-tool-markup.js";
 import { allCallBlocks } from "./dialect-registry.js";
 import type { CallBlock } from "./dialect-types.js";
 import { FOREIGN_CALL_BLOCKS } from "./foreign-markup.js";

@@ -63,7 +63,7 @@ export interface ChatStepView {
   deletions?: number;
   /** The step's counts belong in a diff total (runtime `withDiffCounts`); clients sum, never decide. */
   countsInDiff?: true;
-  /** Completed MCP tool step with an inline view (runtime `mcp/mcp-app-meta.ts`). */
+  /** Completed MCP tool step with an inline view (runtime `contracts/mcp-app-meta.ts`). */
   mcpApp?: McpAppBindingView;
   /** `browser` steps: the page the call ended on and the card of its stretch (`presentation-browser-step.ts`). */
   browser?: BrowserStepView;

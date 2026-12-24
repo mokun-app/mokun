@@ -53,7 +53,7 @@ struct MessagePresentation: Codable, Hashable {
     var deletions: Int? = nil
     /// UI-only unified diff (expand). Light open wire strips this.
     var diff: String? = nil
-    /// MCP App view of this result (runtime `mcp/mcp-app-meta.ts`) — rendered on the Mac only.
+    /// MCP App view of this result (runtime `contracts/mcp-app-meta.ts`) — rendered on the Mac only.
     var mcpApp: McpAppBinding? = nil
     /// `draft_email` row: drawn as an editable e-mail card, never as a rail step.
     var emailDraft: EmailDraftPresentation? = nil

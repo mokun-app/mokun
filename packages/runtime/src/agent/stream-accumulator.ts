@@ -21,7 +21,7 @@ import {
 } from "../provider/provider-continuation.js";
 import { repairJsonText } from "../tools/json-repair.js";
 import { preferStreamedToolArgumentsJson } from "../tools/tool-arg-normalize.js";
-import { extractReactTextToolCalls as extractReactTextToolCallsFromText } from "./formatters/react-text-tool-markup.js";
+import { extractReactTextToolCalls as extractReactTextToolCallsFromText } from "./dialect/react-text-tool-markup.js";
 import type { Dialect, InbandDefect, InbandTool } from "./dialect/dialect-types.js";
 import {
   extractInbandCalls,

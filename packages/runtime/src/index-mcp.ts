@@ -46,7 +46,7 @@ export { McpClientPool } from "./mcp/mcp-client-pool.js";
 export { McpToolBridge, type SharedMcpClientHandle } from "./mcp/mcp-tool-bridge.js";
 export type { ToolImageDeps } from "./tools/tool-result-vision.js";
 export type { McpAppHost, McpAppToolPolicy } from "./mcp/mcp-app-view.js";
-export { isModelVisibleMcpTool, isAppCallableMcpTool } from "./mcp/mcp-app-meta.js";
+export { isModelVisibleMcpTool, isAppCallableMcpTool } from "./contracts/mcp-app-meta.js";
 export {
   createMcpToolOwnership,
   type McpOwnedTool,

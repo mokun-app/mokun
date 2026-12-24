@@ -23,7 +23,7 @@ import {
   type McpAppBinding,
   type McpAppToolResult,
   type McpToolMetaCarrier
-} from "./mcp-app-meta.js";
+} from "../contracts/mcp-app-meta.js";
 import { buildMcpAppHostPage } from "./mcp-app-host-page.js";
 import type { McpAppResource } from "./mcp-app-resource.js";
 

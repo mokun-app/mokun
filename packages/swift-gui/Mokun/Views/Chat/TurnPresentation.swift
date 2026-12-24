@@ -44,7 +44,7 @@ struct MessagePresentation: Codable, Hashable {
     /// Files this call wrote (runtime `writtenPaths`, sidecars dropped): `artifacts/…`
     /// or absolute paths in the working folder. Source of the created-file cards.
     var writtenFiles: [String]? = nil
-    /// MCP App view of this result (runtime `mcp/mcp-app-meta.ts`); the page comes
+    /// MCP App view of this result (runtime `contracts/mcp-app-meta.ts`); the page comes
     /// from `getMcpAppView`. The preserved result body never reaches the client.
     var mcpApp: McpAppBinding? = nil
     /// `mark_chapter` row: drawn as a chapter divider, never as a rail step.

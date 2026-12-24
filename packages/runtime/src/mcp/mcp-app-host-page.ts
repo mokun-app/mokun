@@ -33,7 +33,7 @@ import {
   buildMcpAppCsp,
   type McpAppCspDomains
 } from "../tools/artifact/artifact-network-policy.js";
-import { MCP_APP_PROTOCOL_VERSION, type McpAppToolResult } from "./mcp-app-meta.js";
+import { MCP_APP_PROTOCOL_VERSION, type McpAppToolResult } from "../contracts/mcp-app-meta.js";
 
 /** Native message handler name (Mac `WKScriptMessageHandler`). */
 export const MCP_APP_NATIVE_HANDLER = "mokunMcpApp";

@@ -7,7 +7,10 @@
 import { hasForeignToolCallMarkup, stripForeignToolCallMarkup } from "../dialect/foreign-markup.js";
 import { maskQuotedMarkup, outsideQuotes } from "../dialect/quoted-markup.js";
 import { stripChannelMarkupForDisplay } from "./channel-markup.js";
-import { hasReactTextToolMarkup, stripReactTextToolMarkup } from "./react-text-tool-markup.js";
+import {
+  hasReactTextToolMarkup,
+  stripReactTextToolMarkup
+} from "../dialect/react-text-tool-markup.js";
 
 export function stripXmlToolCallMarkup(text: string): string {
   // Trimmed after the restore: an open fence ends the text inside a quoted span.

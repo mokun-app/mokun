@@ -1,5 +1,5 @@
 import { attachDualChannelTrailer, type DualChannelSource } from "../agent/airlock/dual-channel.js";
-import { preserveMcpAppToolResult, type McpAppBinding } from "./mcp-app-meta.js";
+import { preserveMcpAppToolResult, type McpAppBinding } from "../contracts/mcp-app-meta.js";
 import { validateToolArguments } from "../agent/airlock/schema-validator.js";
 import { MCP_SERVER_DOWN_CODE } from "./mcp-server-health.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

@@ -9,7 +9,7 @@
  * of patching each handler. Never rehydrate history from store summaries.
  */
 import { randomBytes } from "node:crypto";
-import { parseMcpAppChannel, type McpAppChannel } from "../../mcp/mcp-app-meta.js";
+import { parseMcpAppChannel, type McpAppChannel } from "../../contracts/mcp-app-meta.js";
 import { isFaviconDataUrl } from "../../tools/browser-pane/browser-pane-favicon-image.js";
 import { truncateWithin } from "../../utils/text-utils.js";
 import { parseStepDetail, phraseOf } from "../presentation/step-detail.js";
@@ -46,7 +46,7 @@ export interface DualChannelPayload {
   };
   /**
    * MCP App view of this result (binding + preserved `CallToolResult`) —
-   * presentation only, never model history (`mcp/mcp-app-meta.ts`).
+   * presentation only, never model history (`contracts/mcp-app-meta.ts`).
    */
   mcpApp?: McpAppChannel;
   /** Expanded-row body of this result (`display-detail.ts`); a handler's value wins over the default. */

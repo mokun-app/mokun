@@ -144,7 +144,7 @@ export interface ToolResultAgentEvent extends AgentEvent {
   /** Citation sources the tool declared (a local file + unit anchor, a loaded page's icon) — GUI only. */
   sources?: Array<{ url: string; title?: string; snippet?: string; favicon?: string }>;
   /** MCP App view (binding + preserved result) — GUI only, never model history. */
-  mcpApp?: import("../mcp/mcp-app-meta.js").McpAppChannel;
+  mcpApp?: import("../contracts/mcp-app-meta.js").McpAppChannel;
   /** Expanded-row body (facts / output / failure / images) — GUI only, never model history. */
   detail?: import("../contracts/presentation-types.js").StepDetail;
 }
