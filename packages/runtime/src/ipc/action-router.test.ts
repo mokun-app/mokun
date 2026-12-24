@@ -120,6 +120,7 @@ describe("IPC action router", () => {
       "chat-files",
       "project-context-files",
       "deleted-files",
+      "kept-worktrees",
       "global-search",
       "interaction",
       "speech",

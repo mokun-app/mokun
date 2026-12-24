@@ -1,9 +1,10 @@
 import type { IpcActionProcessor } from "../action-router.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { handleDeletedFilesAction } from "./deleted-files-processor.js";
+import { handleKeptWorktreesAction } from "./kept-worktrees-processor.js";
 import { handleProjectContextFilesAction } from "./project-context-files-processor.js";
 
-/** The processors of a project's files beyond the chat-files catalog: marking In context, and the recently-deleted store. */
+/** The processors of a project's files beyond the chat-files catalog: marking In context, the recently-deleted store and kept sub-agent worktrees. */
 export function projectFileProcessors(context: {
   deps: IpcServerDeps;
   broadcastSessionListUpdated(): void;
@@ -27,6 +28,10 @@ export function projectFileProcessors(context: {
       name: "deleted-files",
       handle: (method, params) =>
         Promise.resolve(handleDeletedFilesAction({ deps: context.deps }, method, params))
+    },
+    {
+      name: "kept-worktrees",
+      handle: (method, params) => handleKeptWorktreesAction({ deps: context.deps }, method, params)
     }
   ];
 }

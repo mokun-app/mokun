@@ -20,16 +20,24 @@
  */
 
 import { randomBytes } from "node:crypto";
-import { lstatSync, readdirSync, readlinkSync, realpathSync, symlinkSync } from "node:fs";
+import { existsSync, lstatSync, readlinkSync, realpathSync, symlinkSync } from "node:fs";
 import { copyFile, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 
-import { gitDeadline, settleExecFailure } from "../../platform/learned-exec.js";
+import { currentShellTaskOwner } from "../../tools/definitions/handlers/shell/shell-task-owner.js";
 import { hostGitBuffer } from "../../tools/host-git.js";
 import { openHarnessOwnedDir } from "../../tools/workspace-write/harness-fs.js";
-import { startLearnedDeadline } from "../../utils/learned-deadline.js";
 import { isGitRepository } from "../session-worktree.js";
-import { isLinkedDependency, linkDependencyDirs } from "./sub-agent-dependency-links.js";
+import { linkDependencyDirs } from "./sub-agent-dependency-links.js";
+import {
+  BASE_COMMIT_SUBJECT,
+  collectChangedEntries,
+  git,
+  isHarnessPath,
+  isTaggedCache,
+  unmergedInAbandonedWorktree,
+  type ChangedEntries
+} from "./sub-agent-worktree-changes.js";
 import {
   compareBudget,
   entryRoots,
@@ -39,7 +47,6 @@ import {
   sameEntry,
   unmergedInFolder,
   writeEntry,
-  type EntryRoots,
   type WorktreeEntry
 } from "./sub-agent-worktree-entries.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
@@ -57,11 +64,6 @@ const GIT_IDENTITY = ["-c", "user.name=Mokun", "-c", "user.email=mokun@localhost
  * @provenance cap
  */
 const MAX_MIRRORED_UNTRACKED_FILES = 2_000;
-/**
- * Git-ignored files the sub-agent created that are merged, at most (more = build output).
- * @provenance cap
- */
-const MAX_MERGED_IGNORED_FILES = 200;
 
 export interface SubAgentWorktree {
   repoRoot: string;
@@ -69,6 +71,11 @@ export interface SubAgentWorktree {
   branch: string;
   /** The commit holding the parent's state at spawn. */
   baseCommit: string;
+  /** The conversation and sub-agent it was made for, as far as known. */
+  sessionId?: string;
+  agentId?: string;
+  /** What the last merge left out; recorded when the worktree is kept. */
+  unmerged?: SubAgentMergeResult["conflicts"];
 }
 
 export interface SubAgentMergeTarget {
@@ -110,30 +117,6 @@ export interface SubAgentMergeResult {
   skipped: Array<{ path: string; reason: "cache-tagged"; files: number }>;
 }
 
-async function git(cwd: string, args: string[], input?: string | Buffer): Promise<string> {
-  // The verb is a literal of this file, never user text (`-c key=value` pairs precede it).
-  const verb = args.find((arg, i) => arg !== "-c" && args[i - 1] !== "-c");
-  const run = startLearnedDeadline(gitDeadline(`subagent-${verb}`, 60_000));
-  try {
-    const child = hostGitBuffer(args, {
-      cwd,
-      timeout: run.deadline.ms,
-      maxBuffer: 256 * 1024 * 1024
-    });
-    if (input !== undefined) child.child.stdin?.end(input);
-    const { stdout } = await child;
-    run.settle("ok");
-    return Buffer.from(stdout).toString("utf8");
-  } catch (error) {
-    settleExecFailure(run, error);
-    throw error;
-  }
-}
-
-function isHarnessPath(relativePath: string): boolean {
-  return relativePath === ".mokun" || relativePath.startsWith(".mokun/");
-}
-
 /** Create the worktree and mirror the parent's working state into a base commit. */
 export async function createSubAgentWorktree(
   workspaceRoot: string,
@@ -163,12 +146,14 @@ export async function createSubAgentWorktree(
   const branch = `mokun/subagent-${unique}`;
   await openHarnessOwnedDir(repoRoot, ".mokun/worktrees");
   await sweepOnce(repoRoot);
-  writeWorktreeOwner(repoRoot, path.basename(root));
+  const sessionId = currentShellTaskOwner()?.sessionId;
+  const run = { agentId, ...(sessionId ? { sessionId } : {}) };
+  writeWorktreeOwner(repoRoot, path.basename(root), run);
   await git(repoRoot, ["worktree", "add", "--detach", root, "HEAD"]);
   const created = { branch: false };
   try {
     const baseCommit = await populateWorktree(repoRoot, root, branch, untracked, created);
-    return { repoRoot, root, branch, baseCommit };
+    return { repoRoot, root, branch, baseCommit, ...run };
   } catch (error) {
     // A half-built worktree would sit in the user's repo with no owner to settle it.
     await discardPartialWorktree(repoRoot, root, created.branch ? branch : undefined);
@@ -204,7 +189,7 @@ async function populateWorktree(
     "--no-verify",
     "--allow-empty",
     "-m",
-    "mokun: sub-agent base"
+    BASE_COMMIT_SUBJECT
   ]);
   return (await git(root, ["rev-parse", "HEAD"])).trim();
 }
@@ -273,122 +258,6 @@ async function parentIsAtBase(
   return hashed.trim() === stored.trim();
 }
 
-/** How a folder declares that everything in it can be rebuilt (bford.info/cachedir). */
-const CACHE_TAG_SIGNATURE = "Signature: 8a477f597d28d172789f06886806bc55";
-
-/** Whether `folder` or one above it, inside the worktree, carries a cache tag. */
-async function isTaggedCache(mine: EntryRoots, folder: string): Promise<boolean> {
-  for (let dir = path.normalize(folder); dir !== "."; dir = path.dirname(dir)) {
-    try {
-      const tag = await readEntry(mine, path.join(dir, "CACHEDIR.TAG"));
-      if (tag?.kind === "file" && tag.data.toString("utf8").startsWith(CACHE_TAG_SIGNATURE)) {
-        return true;
-      }
-    } catch (error) {
-      // A tag that cannot be read declares nothing.
-      noteSuppressedError("sub-agent-worktree.cache-tag", error, "probe");
-    }
-  }
-  return false;
-}
-
-function nulList(output: string): string[] {
-  return output
-    .split("\0")
-    .filter((entry) => entry && !isHarnessPath(entry) && !isLinkedDependency(entry));
-}
-
-/** Count regular files under `dir` (lstat walk, links not followed), up to `limit + 1`. */
-function countFiles(dir: string, limit: number): number {
-  let count = 0;
-  const pending = [dir];
-  while (pending.length > 0 && count <= limit) {
-    const current = pending.pop()!;
-    for (const entry of readdirSync(current, { withFileTypes: true })) {
-      if (entry.isDirectory()) pending.push(path.join(current, entry.name));
-      else count += 1;
-    }
-  }
-  return count;
-}
-
-interface ChangedEntries {
-  tracked: string[];
-  ignored: string[];
-  unreadable: Array<{ path: string; detail: string }>;
-  /** Ignored folders too large to merge file by file. */
-  bulk: Array<{ path: string; files: number }>;
-}
-
-/**
- * Everything the sub-agent changed: tracked + untracked (git index vs base),
- * entries git could not index, and git-ignored files (never mirrored from the
- * parent, so any ignored file in the worktree is the sub-agent's). Large
- * ignored folders are counted, not listed file by file.
- */
-async function collectChangedEntries(worktree: SubAgentWorktree): Promise<ChangedEntries> {
-  let indexError = "";
-  try {
-    await git(worktree.root, ["add", "-A", "--ignore-errors"]);
-  } catch (error) {
-    const message = unknownErrorMessage(error);
-    indexError = message.split("\n")[1] ?? message;
-  }
-  const tracked = nulList(
-    await git(worktree.root, [
-      "diff",
-      "--cached",
-      "--name-only",
-      "-z",
-      "--no-renames",
-      worktree.baseCommit
-    ])
-  );
-  const unreadable = nulList(
-    await git(worktree.root, ["ls-files", "--others", "--exclude-standard", "-z"])
-  ).map((entry) => ({ path: entry, detail: indexError || "git could not read it" }));
-  const ignoredEntries = nulList(
-    await git(worktree.root, [
-      "ls-files",
-      "--others",
-      "--ignored",
-      "--exclude-standard",
-      "--directory",
-      "-z"
-    ])
-  );
-  const ignored: string[] = [];
-  const bulk: ChangedEntries["bulk"] = [];
-  let budget = MAX_MERGED_IGNORED_FILES;
-  for (const entry of ignoredEntries) {
-    if (!entry.endsWith("/")) {
-      ignored.push(entry);
-      budget -= 1;
-      continue;
-    }
-    const files = countFiles(path.join(worktree.root, entry), Math.max(budget, 0));
-    if (files > budget) {
-      bulk.push({ path: entry, files });
-      continue;
-    }
-    budget -= files;
-    ignored.push(
-      ...nulList(
-        await git(worktree.root, [
-          "ls-files",
-          "--others",
-          "--ignored",
-          "--exclude-standard",
-          "-z",
-          "--",
-          entry
-        ])
-      )
-    );
-  }
-  return { tracked, ignored, unreadable, bulk };
-}
-
 /**
  * Write every file the sub-agent changed back into the parent; parent edits
  * since spawn win. Each entry stands alone: a refusal or failure is reported
@@ -403,20 +272,18 @@ export async function mergeSubAgentWorktree(
     changed = await collectChangedEntries(worktree);
   } catch (error) {
     // Nothing could be read, so nothing is merged: the worktree stays for the parent.
-    return {
-      applied: [],
-      conflicts: [
-        {
-          path: ".",
-          theirs: path.relative(worktree.repoRoot, worktree.root),
-          reason: "error",
-          detail: unknownErrorMessage(error)
-        }
-      ],
-      skipped: []
-    };
+    worktree.unmerged = [
+      {
+        path: ".",
+        theirs: path.relative(worktree.repoRoot, worktree.root),
+        reason: "error",
+        detail: unknownErrorMessage(error)
+      }
+    ];
+    return { applied: [], conflicts: worktree.unmerged, skipped: [] };
   }
   const result: SubAgentMergeResult = { applied: [], conflicts: [], skipped: [] };
+  worktree.unmerged = result.conflicts;
   const theirs = (relative: string) =>
     path.relative(worktree.repoRoot, path.join(worktree.root, relative));
   const conflict = (relative: string, reason: SubAgentMergeConflictReason, detail?: string) =>
@@ -499,25 +366,48 @@ export async function removeSubAgentWorktree(worktree: SubAgentWorktree): Promis
 
 /** The worktree stays for the parent to read; no sweep removes it. */
 export function keepSubAgentWorktree(worktree: SubAgentWorktree, conflictPaths: string[]): void {
-  markWorktreeKept(worktree.repoRoot, path.basename(worktree.root), conflictPaths);
+  const { sessionId, agentId, unmerged } = worktree;
+  markWorktreeKept(worktree.repoRoot, path.basename(worktree.root), {
+    keptAt: new Date().toISOString(),
+    ...(sessionId ? { sessionId } : {}),
+    ...(agentId ? { agentId } : {}),
+    reasons: conflictPaths.map((conflictPath) => {
+      const conflict = unmerged?.find((entry) => entry.path === conflictPath);
+      return {
+        path: conflictPath,
+        ...(conflict ? { reason: conflict.reason } : {}),
+        ...(conflict?.detail ? { detail: conflict.detail } : {})
+      };
+    })
+  });
 }
 
 /**
- * Remove the worktrees (and their branches) of runtime processes that are
- * provably gone. Kept ones, ones of a live owner and ones without an owner
- * record stay. Never throws: a failed sweep is noted and the run goes on.
+ * Settle the worktrees of runtime processes that are provably gone: one that
+ * holds nothing the parent lacks is removed with its branch, any other is
+ * marked kept for the user to decide. Kept ones, ones of a live owner and ones
+ * without an owner record stay as they are. Never throws: a failed sweep is
+ * noted and the run goes on. Returns the removed names.
  */
 export async function sweepSubAgentWorktrees(repoRoot: string): Promise<string[]> {
   const removed: string[] = [];
   try {
     for (const entry of listOwnedWorktrees(repoRoot)) {
       if (entry.kept || !isWorktreeOwnerGone(entry.owner)) continue;
-      await removeSubAgentWorktree({
-        repoRoot,
-        root: path.join(repoRoot, ".mokun", "worktrees", entry.name),
-        branch: `mokun/${entry.name}`,
-        baseCommit: ""
-      });
+      const root = path.join(repoRoot, ".mokun", "worktrees", entry.name);
+      const branch = `mokun/${entry.name}`;
+      const unmerged = existsSync(root)
+        ? await unmergedInAbandonedWorktree(repoRoot, root, branch)
+        : [];
+      if (unmerged.length > 0) {
+        markWorktreeKept(repoRoot, entry.name, {
+          keptAt: new Date().toISOString(),
+          ...entry.owner.run,
+          reasons: unmerged.map((left) => ({ ...left, reason: "run-ended-unmerged" }))
+        });
+        continue;
+      }
+      await removeSubAgentWorktree({ repoRoot, root, branch, baseCommit: "" });
       removed.push(entry.name);
     }
   } catch (error) {

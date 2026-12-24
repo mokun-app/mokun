@@ -9,6 +9,7 @@ import type { IpcCanvasMethods } from "./canvas.js";
 import type { IpcChatFileMethods } from "./chat-files.js";
 import type { IpcContextFileMethods } from "./context-files.js";
 import type { IpcDeletedFileMethods } from "./deleted-files.js";
+import type { IpcKeptWorktreeMethods } from "./kept-worktrees.js";
 import type { IpcAgentMethods } from "./agents.js";
 import type { IpcSpeechMethods } from "./speech.js";
 import type { IpcImportMethods } from "./import.js";
@@ -27,6 +28,7 @@ export interface IpcMethodMap
     IpcChatFileMethods,
     IpcContextFileMethods,
     IpcDeletedFileMethods,
+    IpcKeptWorktreeMethods,
     IpcAgentMethods,
     IpcSpeechMethods,
     IpcImportMethods,

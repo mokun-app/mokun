@@ -10,6 +10,7 @@ import { EXTENSIONS_PARAM_SHAPES } from "./extensions.js";
 import { GENERATION_PARAM_SHAPES } from "./generation.js";
 import { IMPORT_PARAM_SHAPES } from "./import.js";
 import { INSPECTOR_PARAM_SHAPES } from "./inspector.js";
+import { KEPT_WORKTREE_PARAM_SHAPES } from "./kept-worktrees.js";
 import { LOCAL_MODEL_PARAM_SHAPES } from "./local-models.js";
 import { SESSIONS_PARAM_SHAPES } from "./sessions.js";
 import { SPEECH_PARAM_SHAPES } from "./speech.js";
@@ -29,6 +30,7 @@ export const IPC_PARAM_SHAPES: Readonly<Record<IpcMethod, ParamShape>> = {
   ...GENERATION_PARAM_SHAPES,
   ...IMPORT_PARAM_SHAPES,
   ...INSPECTOR_PARAM_SHAPES,
+  ...KEPT_WORKTREE_PARAM_SHAPES,
   ...LOCAL_MODEL_PARAM_SHAPES,
   ...SESSIONS_PARAM_SHAPES,
   ...SETTINGS_PARAM_SHAPES,

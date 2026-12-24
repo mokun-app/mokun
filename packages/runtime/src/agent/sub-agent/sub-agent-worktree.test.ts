@@ -16,6 +16,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
+import { listKeptWorktrees } from "./sub-agent-kept-worktrees.js";
 import {
   createSubAgentWorktree,
   formatSubAgentMerge,
@@ -466,10 +467,70 @@ describe("sub-agent worktree", () => {
       expect(existsSync(wt.root)).toBe(true);
       expect(
         JSON.parse(read(root, `.mokun/worktrees/${path.basename(wt.root)}.unmerged.json`))
-      ).toEqual({
-        paths: ["b.txt"]
-      });
+      ).toMatchObject({ agentId: "agent-123", reasons: [{ path: "b.txt" }] });
       expect(branches(root)).toContain(wt.branch);
+    });
+
+    /** A run that ended without merging, its owner gone, followed by the next spawn's sweep. */
+    const crashed = async (root: string, work: (wt: SubAgentWorktree) => void) => {
+      const wt = await worktreeOf(root);
+      work(wt);
+      setOwner(wt, { pid: deadPid() });
+      return { wt, removed: await sweepSubAgentWorktrees(root) };
+    };
+    const reasonsOf = (wt: SubAgentWorktree) =>
+      (JSON.parse(readFileSync(keptFile(wt), "utf8")) as { reasons: unknown[] }).reasons;
+
+    it("keeps and lists the unmerged work of a run that ended without merging", async () => {
+      const root = repo();
+      const { wt, removed } = await crashed(root, (run) => {
+        writeFileSync(path.join(run.root, "a.txt"), "agent edit\n");
+        rmSync(path.join(run.root, "b.txt"));
+        writeFileSync(path.join(run.root, "made.local"), "agent config\n");
+      });
+
+      expect(removed).toEqual([]);
+      expect(read(wt.root, "a.txt")).toBe("agent edit\n");
+      expect(read(root, "a.txt")).toBe("committed\n");
+      expect(reasonsOf(wt)).toEqual(
+        ["a.txt", "b.txt", "made.local"].map((entry) => ({
+          path: entry,
+          reason: "run-ended-unmerged"
+        }))
+      );
+      const listed = await listKeptWorktrees([root]);
+      expect(listed.map((entry) => [entry.id, entry.origin])).toEqual([
+        [path.basename(wt.root), "kept"]
+      ]);
+      await removeSubAgentWorktree(wt);
+    });
+
+    it("removes a crashed run's worktree that holds nothing the parent lacks", async () => {
+      const root = repo();
+      writeFileSync(path.join(root, "a.txt"), "parent edit\n");
+      const { wt, removed } = await crashed(root, (run) => {
+        // The same change on both sides, and the same ignored file.
+        writeFileSync(path.join(run.root, "b.txt"), "both\n");
+        writeFileSync(path.join(root, "b.txt"), "both\n");
+        writeFileSync(path.join(run.root, "same.local"), "x\n");
+        writeFileSync(path.join(root, "same.local"), "x\n");
+      });
+
+      expect(removed).toEqual([path.basename(wt.root)]);
+      expect(existsSync(wt.root)).toBe(false);
+    });
+
+    it("keeps a crashed run's worktree it cannot compare", async () => {
+      const root = repo();
+      const { wt, removed } = await crashed(root, (run) => {
+        execFileSync("git", ["checkout", "-q", "--detach"], { cwd: run.root });
+      });
+
+      expect(removed).toEqual([]);
+      expect(reasonsOf(wt)).toEqual([
+        { path: ".", reason: "run-ended-unmerged", detail: expect.any(String) }
+      ]);
+      await removeSubAgentWorktree(wt);
     });
 
     it("keeps the worktree of a live owner", async () => {
