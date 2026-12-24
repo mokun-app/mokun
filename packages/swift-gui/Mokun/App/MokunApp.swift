@@ -192,7 +192,7 @@ struct MokunApp: App {
                         }
                     }
                     appDelegate.runtimeManager = runtimeManager
-                    runtimeManager.terminalRoots = { [appState] in appState.terminalTabs.liveRoots }
+                    runtimeManager.terminalRoots = { [appState] in appState.terminalTabs.heldRoots }
                     if !MokunRuntimeEnvironment.isInert { runtimeManager.startTurnPower() }
                     appDelegate.appState = appState
                     appDelegate.apiService = apiService

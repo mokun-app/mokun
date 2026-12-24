@@ -9,6 +9,7 @@ private final class FakeScreen: TerminalScreen {
     var focuses = 0
     var size: (cols: Int, rows: Int)? = nil
     var onInput: ((String) -> Void)?
+    var onReply: ((String) -> Void)?
     var onResize: ((_ cols: Int, _ rows: Int) -> Void)?
 
     func feed(_ text: String) { fed.append(text) }
@@ -361,6 +362,80 @@ final class TerminalSessionTests: XCTestCase {
         XCTAssertTrue(second.kills.isEmpty, "the new runtime does not know the old task")
         session.stop()
         await waitUntil { second.kills == ["t2"] }
+    }
+
+    func testNewShellWaitsWhileNoProjectIsServedAndTheTabsRuntimeIsGone() async {
+        let client = FakeShell()
+        let first = FakeShell()
+        let second = FakeShell()
+        first.reads = [FakeShell.exited("", code: 0)]
+        client.currentRuntime = first
+        let session = TerminalSession(shell: client, runtimeIdentity: { "r" })
+        session.configure(workspaceRoot: "/tmp/project-a")
+        await waitUntil { session.hasExited }
+
+        client.currentRuntime = second
+        first.startThrows = true
+        session.restart(in: nil)
+        await waitUntil { first.starts.count == 2 && session.hasExited }
+
+        XCTAssertTrue(second.starts.isEmpty)
+        XCTAssertEqual(session.workspaceRoot, "/tmp/project-a")
+    }
+
+    func testAnswersOfTheTerminalReachTheShellButAreNotTyping() async {
+        let screen = SwiftTermScreen()
+        var typed: [String] = []
+        var replies: [String] = []
+        screen.onInput = { typed.append($0) }
+        screen.onReply = { replies.append($0) }
+
+        // The shell asks where the cursor is.
+        screen.feed("\u{1B}[6n")
+        await waitUntil { !replies.isEmpty }
+        screen.terminalView.send(txt: "ls")
+        await waitUntil { !typed.isEmpty }
+
+        XCTAssertEqual(replies, ["\u{1B}[1;1R"])
+        XCTAssertEqual(typed, ["ls"])
+    }
+
+    func testOnlyTypingMakesATabHoldItsRuntime() async {
+        let shell = FakeShell()
+        let (session, screen) = makeSession(shell)
+        await waitUntil { session.phase == .running }
+
+        screen.onReply?("\u{1B}[1;1R")
+        XCTAssertFalse(session.holdsRuntime)
+        screen.onInput?("l")
+        XCTAssertTrue(session.holdsRuntime)
+        session.stop()
+        XCTAssertFalse(session.holdsRuntime)
+    }
+
+    func testAnUnusedTabGoesWithItsRuntimeAndAUsedOneStaysEnded() async {
+        let killed = InspectorShellTaskRead(
+            success: true, status: "killed", output: "", exitCode: nil, signal: nil, error: nil
+        )
+        let shell = FakeShell()
+        shell.readThrows = true
+        let store = TerminalTabStore(makeSession: { TerminalSession(shell: shell, runtimeIdentity: { "r" }) })
+        store.addTab(workspaceRoot: "/tmp/garden")
+        await waitUntil { store.tabs.isEmpty }
+        await waitUntil { shell.kills == ["t1"] }
+
+        shell.readThrows = false
+        shell.reads = [killed]
+        store.addTab(workspaceRoot: "/tmp/garden")
+        await waitUntil { store.tabs.isEmpty }
+
+        shell.reads = [killed]
+        store.addTab(workspaceRoot: "/tmp/garden")
+        // Typed before the shell is up: it counts.
+        store.activeTab?.screen.onInput?("ls\r")
+        await waitUntil { store.activeTab?.session.hasExited == true }
+
+        XCTAssertEqual(store.tabs.count, 1)
     }
 
     func testTabsStayWhenAnotherProjectIsShown() async {

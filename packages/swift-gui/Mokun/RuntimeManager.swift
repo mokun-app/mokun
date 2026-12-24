@@ -129,8 +129,8 @@ final class RuntimeManager {
     /// Pool keys of code runtimes kept up for agents with schedule or folder triggers in
     /// their workspace. The one eviction condition: a kept runtime is never a victim.
     private(set) var keptWorkspaceKeys: Set<String> = []
-    /// Folders of the terminal tabs whose shell has not ended, asked each time: their code runtimes
-    /// are neither evicted nor put to sleep. The app sets it.
+    /// Folders of the terminal tabs the user works in (`TerminalTabStore.heldRoots`), asked each time:
+    /// their code runtimes are neither evicted nor put to sleep. The app sets it.
     @ObservationIgnored var terminalRoots: @MainActor () -> Set<String> = { [] }
     /// Pool keys of runtimes a phone woke, each kept until its time is up; every wake
     /// extends it. The phone is using that runtime, so the pool does not evict it for a window.

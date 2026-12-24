@@ -37,7 +37,7 @@ enum CodeSleepVerdict: Equatable {
     }
 
     /// `activeIsWorking` comes from the attached runtime's `sessionActivity`; `busyRoots` from the probe of the
-    /// other pooled runtimes; `terminalRoots` from the terminal tabs whose shell has not ended.
+    /// other pooled runtimes; `terminalRoots` from the terminal tabs the user works in.
     static func make(
         root: String,
         activeRoot: String?,

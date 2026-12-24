@@ -12,6 +12,16 @@ import SwiftUI
 /// before then.
 private final class AppearanceAwareTerminalView: TerminalView {
     var onAppearanceChange: (() -> Void)?
+    var onReply: (([UInt8]) -> Void)?
+
+    /// The terminal answering the shell (cursor position, device attributes). SwiftTerm would hand
+    /// these to its delegate like keystrokes; keystrokes take another path, so they stay apart.
+    nonisolated override func send(source: Terminal, data: ArraySlice<UInt8>) {
+        let bytes = Array(data)
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated { self?.onReply?(bytes) }
+        }
+    }
 
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
@@ -28,6 +38,7 @@ private final class AppearanceAwareTerminalView: TerminalView {
 final class SwiftTermScreen: NSObject, TerminalScreen, TerminalViewDelegate {
     let terminalView: TerminalView
     var onInput: ((String) -> Void)?
+    var onReply: ((String) -> Void)?
     var onResize: ((_ cols: Int, _ rows: Int) -> Void)?
 
     /// The grid SwiftTerm last reported for the laid-out view; nil before layout.
@@ -44,6 +55,7 @@ final class SwiftTermScreen: NSObject, TerminalScreen, TerminalViewDelegate {
         view.font = NSFont.monospacedSystemFont(ofSize: MokunType.monoCaption, weight: .regular)
         view.optionAsMetaKey = true
         view.onAppearanceChange = { [weak self] in self?.applyTheme() }
+        view.onReply = { [weak self] bytes in self?.onReply?(String(decoding: bytes, as: UTF8.self)) }
         applyTheme()
     }
 

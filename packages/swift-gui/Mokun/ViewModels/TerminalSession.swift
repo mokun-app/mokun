@@ -18,6 +18,8 @@ protocol TerminalScreen: AnyObject {
     var size: (cols: Int, rows: Int)? { get }
     /// Keys the user typed, as the bytes the shell should read.
     var onInput: ((String) -> Void)? { get set }
+    /// The terminal's own answers to what the shell asks of it; the shell reads them, nobody typed them.
+    var onReply: ((String) -> Void)? { get set }
     var onResize: ((_ cols: Int, _ rows: Int) -> Void)? { get set }
 }
 
@@ -37,6 +39,12 @@ final class TerminalSession {
     var isStarting: Bool { phase == .starting }
     /// A shell runs or is about to.
     var isLive: Bool { phase == .starting || phase == .running }
+    /// The user has typed into the current shell.
+    private(set) var isUsed = false
+    /// Only a shell the user works in keeps its runtime from being evicted or put to sleep.
+    var holdsRuntime: Bool { isLive && isUsed }
+    /// The runtime of a shell nobody typed into went away: nothing of the user's is left in the tab.
+    var onAbandoned: (() -> Void)?
     var hasExited: Bool {
         if case .exited = phase { return true }
         return false
@@ -90,7 +98,8 @@ final class TerminalSession {
 
     func attach(screen: TerminalScreen) {
         self.screen = screen
-        screen.onInput = { [weak self] input in self?.send(input) }
+        screen.onInput = { [weak self] input in self?.typed(input) }
+        screen.onReply = { [weak self] reply in self?.send(reply) }
         screen.onResize = { [weak self] cols, rows in self?.screenResized(cols: cols, rows: rows) }
         if !unshown.isEmpty {
             screen.feed(unshown)
@@ -111,14 +120,15 @@ final class TerminalSession {
     }
 
     /// Ends the current shell (if any) and opens a new one in the same screen, on the tab's own runtime.
-    /// When that runtime is gone, the new shell starts in `served`, the project the app serves now.
+    /// When that runtime is gone, the new shell starts in `served`, the project the app serves now;
+    /// while it serves none, the tab stays ended rather than take whatever the client points at.
     func restart(in served: String? = nil) {
         endShell()
         if lane == nil, let served { workspaceRoot = served }
         guard workspaceRoot?.isEmpty == false else { return }
         if let lane, let shellRuntime {
-            startShell(on: (lane, shellRuntime), otherwise: served ?? workspaceRoot)
-        } else {
+            startShell(on: (lane, shellRuntime), otherwise: served)
+        } else if served != nil {
             startShell()
         }
     }
@@ -138,6 +148,8 @@ final class TerminalSession {
         generation += 1
         let mine = generation
         phase = .starting
+        // Keys still waiting to be sent were typed for this shell.
+        isUsed = !inputBuffer.isEmpty
         let size = pendingSize ?? screen?.size ?? (Self.columns, Self.rows)
         // Pinned here, not after the answer: the app may point elsewhere by then.
         let lane = own?.lane ?? shell.pinnedToCurrentRuntime()
@@ -195,7 +207,7 @@ final class TerminalSession {
                     guard let self, self.isCurrent(mine) else { return }
                     failures += 1
                     if failures >= Self.maxReadFailures {
-                        self.finish(note: self.lostNote())
+                        self.runtimeGone(note: self.lostNote())
                         return
                     }
                     try? await Task.sleep(for: .milliseconds(500 * failures))
@@ -228,14 +240,26 @@ final class TerminalSession {
         }
         if !read.output.isEmpty { show(read.output) }
         guard !read.isRunning else { return false }
-        if !read.success {
-            finish(note: String(localized: "lost the connection to the shell"))
-        } else if let exitCode = read.exitCode {
-            finish(note: String(localized: "shell exited with code \(exitCode)"))
-        } else {
-            finish(note: String(localized: "shell closed"))
+        guard read.success else {
+            runtimeGone(note: String(localized: "lost the connection to the shell"))
+            return true
         }
+        let note = read.exitCode.map { String(localized: "shell exited with code \($0)") }
+            ?? String(localized: "shell closed")
+        // "killed" is the runtime ending the shell (it is shutting down, or the task was stopped there);
+        // a shell that exits by itself reports another status.
+        if read.status == "killed" { runtimeGone(note: note) } else { finish(note: note) }
         return true
+    }
+
+    /// The shell went with its runtime. A used tab keeps its output and says so; an unused one is given up.
+    private func runtimeGone(note: String) {
+        let abandoned = isUsed ? nil : activeTaskId
+        finish(note: note)
+        guard !isUsed else { return }
+        // A runtime that was only unreachable for a moment must not keep the shell.
+        if let abandoned, let lane { Task { _ = try? await lane.killInspectorShellTask(abandoned) } }
+        onAbandoned?()
     }
 
     private func show(_ text: String) {
@@ -268,8 +292,13 @@ final class TerminalSession {
 
     // MARK: - Input
 
-    /// Keys typed into the screen. Raw and in order: what is typed while a
-    /// write is in flight goes out as one chunk behind it.
+    private func typed(_ input: String) {
+        if isLive, !isUsed { isUsed = true }
+        send(input)
+    }
+
+    /// Bytes for the shell. Raw and in order: what arrives while a write is
+    /// in flight goes out as one chunk behind it.
     func send(_ input: String) {
         guard phase == .running || phase == .starting else { return }
         inputBuffer += input

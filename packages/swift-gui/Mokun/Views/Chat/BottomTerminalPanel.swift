@@ -49,9 +49,9 @@ final class TerminalTabStore {
 
     var activeTab: TerminalTab? { tabs.first { $0.id == activeTabId } }
 
-    /// Folders with a tab whose shell has not ended.
-    var liveRoots: Set<String> {
-        Set(tabs.filter { $0.session.isLive }.compactMap { $0.session.workspaceRoot })
+    /// Folders with a tab that holds its runtime: a running shell the user has typed into.
+    var heldRoots: Set<String> {
+        Set(tabs.filter { $0.session.holdsRuntime }.compactMap { $0.session.workspaceRoot })
     }
 
     /// The folder a shell opened now would start in: nil while the runtime, the client's
@@ -78,6 +78,7 @@ final class TerminalTabStore {
     func addTab(workspaceRoot: String) {
         let tab = TerminalTab(index: nextIndex, workspaceRoot: workspaceRoot, session: makeSession())
         nextIndex += 1
+        tab.session.onAbandoned = { [weak self, id = tab.id] in self?.closeTab(id) }
         tabs.append(tab)
         activeTabId = tab.id
     }

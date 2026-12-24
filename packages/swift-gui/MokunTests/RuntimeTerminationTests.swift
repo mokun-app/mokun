@@ -296,7 +296,7 @@ final class RuntimePoolTerminalHoldTests: XCTestCase {
     private func pooledManager(_ shell: FakeShell) -> (RuntimeManager, TerminalTabStore) {
         let store = TerminalTabStore(makeSession: { TerminalSession(shell: shell, runtimeIdentity: { "r" }) })
         let manager = RuntimeManager()
-        manager.terminalRoots = { store.liveRoots }
+        manager.terminalRoots = { store.heldRoots }
         manager.pool[gardenKey] = RuntimeManager.PooledRuntime(
             key: gardenKey, workspace: gardenURL, mode: .code, process: Process(), port: 1111, token: "test-token"
         )
@@ -313,15 +313,32 @@ final class RuntimePoolTerminalHoldTests: XCTestCase {
     private func sleepVerdict(_ store: TerminalTabStore) -> CodeSleepVerdict {
         CodeSleepVerdict.make(
             root: garden, activeRoot: nil, pooledRoots: [garden], activeIsWorking: false, busyRoots: [],
-            terminalRoots: store.liveRoots
+            terminalRoots: store.heldRoots
         )
     }
 
-    func testALiveTabHoldsItsRuntimeAgainstEvictionAndSleep() async {
+    private func type(into store: TerminalTabStore) {
+        store.activeTab?.screen.onInput?("ls\r")
+    }
+
+    func testAnUntouchedTabHoldsNothing() async {
+        let shell = FakeShell()
+        let (manager, store) = pooledManager(shell)
+        store.show(project: garden)
+        await waitUntil { store.activeTab?.session.phase == .running }
+
+        XCTAssertEqual(victims(manager), [gardenKey])
+        XCTAssertEqual(sleepVerdict(store), .allowed)
+        manager.sleepRuntime(workspace: gardenURL)
+        XCTAssertNil(manager.pool[gardenKey])
+    }
+
+    func testATypedIntoTabHoldsItsRuntimeAgainstEvictionAndSleep() async {
         let shell = FakeShell()
         let (manager, store) = pooledManager(shell)
         store.addTab(workspaceRoot: garden)
         await waitUntil { store.activeTab?.session.phase == .running }
+        type(into: store)
 
         XCTAssertEqual(victims(manager), [])
         XCTAssertEqual(sleepVerdict(store), .terminalRunning)
@@ -335,6 +352,7 @@ final class RuntimePoolTerminalHoldTests: XCTestCase {
         shell.reads = [FakeShell.exited("", code: 0)]
         let (manager, store) = pooledManager(shell)
         store.addTab(workspaceRoot: garden)
+        type(into: store)
         await waitUntil { store.activeTab?.session.hasExited == true }
 
         XCTAssertEqual(victims(manager), [gardenKey])
@@ -347,7 +365,9 @@ final class RuntimePoolTerminalHoldTests: XCTestCase {
         let shell = FakeShell()
         let (manager, store) = pooledManager(shell)
         store.addTab(workspaceRoot: garden)
+        type(into: store)
         store.addTab(workspaceRoot: garden)
+        type(into: store)
         await waitUntil { shell.starts.count == 2 }
 
         store.closeTab(store.tabs[0].id)
