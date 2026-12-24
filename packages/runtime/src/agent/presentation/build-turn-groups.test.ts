@@ -10,8 +10,8 @@ import type { PresentationIcon, TurnStepSnapshot } from "./types.js";
 /** The presentation icon `resolveToolPresentationIcon` gives these tools. */
 const ICONS: Array<[string, PresentationIcon]> = [
   ["workspace_read", "read"],
-  ["workspace_edit", "write"],
-  ["workspace_write", "write"],
+  ["workspace_replace", "write"],
+  ["workspace_create", "write"],
   ["web_search", "web"],
   ["workspace_search", "search"],
   ["shell_", "terminal"],
@@ -73,6 +73,29 @@ function described(id: string, title: string, extra: Partial<TurnStepSnapshot> =
 
 const catalogTitle = { title: phrase("collapse.thinking") };
 
+describe("the edited-files chip", () => {
+  const chipsOf = (steps: TurnStepSnapshot[]) =>
+    buildTurnGroups(steps).flatMap((group) => group.chips.map((chip) => chip.text));
+
+  it("does not count a card for the user as a file", () => {
+    const steps = [
+      tool("a", "find_tools", { icon: "search" }),
+      tool("b", "draft_email", { icon: "write" }),
+      tool("c", "request_user_input", { icon: "write" })
+    ];
+    expect(chipsOf(steps).join(" ")).not.toContain("Edited");
+    expect(chipsOf(steps)).toContain("+2 more");
+  });
+
+  it("counts a file edit and an artifact", () => {
+    const steps = [
+      tool("a", "workspace_replace", { icon: "write", targetPath: "src/tide.ts" }),
+      tool("b", "artifact", { icon: "write" })
+    ];
+    expect(chipsOf(steps)).toContain("Edited 2 files");
+  });
+});
+
 function chipTexts(steps: TurnStepSnapshot[]): string[] {
   return buildTurnGroups(steps)[0]!.chips.map((chip) => chip.text);
 }
@@ -82,10 +105,10 @@ describe("buildTurnGroups file counts", () => {
     const steps = [
       tool("r1", "workspace_read", { targetPath: "notes/plan.md" }),
       tool("r2", "workspace_read", { targetPath: "notes/plan.md" }),
-      tool("e1", "workspace_edit", { targetPath: "artifacts/garden/garden.html" }),
-      tool("e2", "workspace_edit", { targetPath: "artifacts/garden.html" }),
-      tool("e3", "workspace_edit", { targetPath: "artifacts/garden/garden.html" }),
-      tool("e4", "workspace_edit", { targetPath: "src/seeds.ts" })
+      tool("e1", "workspace_replace", { targetPath: "artifacts/garden/garden.html" }),
+      tool("e2", "workspace_replace", { targetPath: "artifacts/garden.html" }),
+      tool("e3", "workspace_replace", { targetPath: "artifacts/garden/garden.html" }),
+      tool("e4", "workspace_replace", { targetPath: "src/seeds.ts" })
     ];
     const texts = chipTexts(steps);
     expect(texts).toContain("Explored 1 file");
@@ -100,7 +123,7 @@ describe("buildTurnGroups segmentation", () => {
       tool("r1", "workspace_read"),
       tool("r2", "workspace_read"),
       answer("a1"),
-      tool("w1", "workspace_write"),
+      tool("w1", "workspace_create"),
       answer("a2")
     ];
     const groups = buildTurnGroups(steps);
@@ -146,8 +169,8 @@ describe("buildTurnGroups chips", () => {
       tool("r1", "workspace_read"),
       tool("r2", "workspace_read"),
       tool("s1", "web_search"),
-      tool("w1", "workspace_edit"),
-      tool("x1", "workspace_write", { phase: "failed" })
+      tool("w1", "workspace_replace"),
+      tool("x1", "workspace_create", { phase: "failed" })
     ];
     const chips = buildTurnGroups(steps)[0]!.chips;
     expect(chips.map((chip) => chip.text)).toEqual([
@@ -169,7 +192,7 @@ describe("buildTurnGroups chips", () => {
   it("never counts a plan update as an edited file", () => {
     const steps = [
       tool("u1", "update_todo_list", { icon: "write" }),
-      tool("w1", "workspace_edit"),
+      tool("w1", "workspace_replace"),
       tool("u2", "update_todo_list", { icon: "write" })
     ];
     expect(chipTexts(steps)).toEqual(["Edited 1 file"]);
@@ -202,7 +225,7 @@ describe("buildTurnGroups chips", () => {
     const steps = [
       tool("1", "workspace_read"),
       tool("2", "web_search"),
-      tool("3", "workspace_edit"),
+      tool("3", "workspace_replace"),
       tool("4", "shell_run"),
       tool("5", "git_log"),
       tool("6", "custom_thing")

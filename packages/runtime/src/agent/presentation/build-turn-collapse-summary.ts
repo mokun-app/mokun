@@ -1,6 +1,6 @@
 import { foldBrowserSteps } from "./browser-step-card.js";
 import { buildFilesChangedSummary, withDiffCounts } from "./build-files-changed-summary.js";
-import { buildTurnGroups } from "./build-turn-groups.js";
+import { buildTurnGroups, stepEditsFile } from "./build-turn-groups.js";
 import { phrase, renderBasePhrase, textPhrase } from "./display-catalog/render-phrase.js";
 import { withoutLiveFields } from "./live-step-fields.js";
 import { isStoppedTitle } from "./tool-rail-titles.js";
@@ -151,7 +151,8 @@ export function buildTurnCollapsePhrases(steps: TurnStepSnapshot[]): DisplayPhra
     }
     switch (step.icon) {
       case "write":
-        writeCount += 1;
+        if (stepEditsFile(step)) writeCount += 1;
+        else otherToolCount += 1;
         break;
       case "read":
         readCount += 1;
