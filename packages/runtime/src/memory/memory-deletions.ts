@@ -4,9 +4,12 @@
  * the user removed does not come back from an older backup.
  *
  * The database writes it itself (triggers), so every way a row leaves the
- * table is recorded, and an id that is stored again leaves the list. It holds
- * at most one short row per memory ever deleted and is never pruned: a backup
- * that still carries the memory can be merged at any later time.
+ * table is recorded, and an id that is stored again leaves the list.
+ *
+ * Invariant: an id leaves the list only by being stored again. No age or count
+ * bound is safe, because a backup of any age that still carries the memory can
+ * be merged at any later time. The cost is one row of about 35 bytes on disk per memory
+ * ever deleted for good.
  */
 
 import type { DatabaseSync } from "node:sqlite";
