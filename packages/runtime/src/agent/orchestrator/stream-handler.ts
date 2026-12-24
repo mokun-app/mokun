@@ -320,7 +320,8 @@ export class StreamHandler {
     return false;
   }
 
-  emitContent() {
+  /** The answer and thinking streamed so far, as the client is shown them. */
+  visibleParts(): { content: string; reasoningContent: string } {
     // Structured-tool mode hides the JSON envelope, not every answer: the
     // dialect is a session latch, so a later plain-text answer must still
     // stream live. Only suppress while the content is (or starts as) an envelope.
@@ -345,11 +346,14 @@ export class StreamHandler {
         reasoningContent = mergeReasoningContent(reasoningContent, parts.reasoningContent) ?? "";
       }
     }
+    return { content, reasoningContent };
+  }
+
+  emitContent() {
     this.eventEmitter.emit({
       type: "content",
       orchestratorId: this.orchestratorId,
-      content,
-      reasoningContent,
+      ...this.visibleParts(),
       toolCalls: this.acc.toolCalls.filter(Boolean)
     });
   }

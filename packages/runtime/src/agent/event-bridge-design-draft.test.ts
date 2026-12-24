@@ -59,7 +59,7 @@ function harness(design: boolean) {
     });
   const step = () =>
     store.getState().liveTurnPresentation?.steps.find((s) => s.toolCallId === "call-1");
-  return { store, orchestrator, draft, clock, stream, step };
+  return { store, orchestrator, bridge, draft, clock, stream, step };
 }
 
 describe("design page draft on the live rail", () => {
@@ -106,15 +106,21 @@ describe("design page draft on the live rail", () => {
   });
 
   it("is gone with a stopped or discarded write", () => {
-    for (const end of [
-      { type: "stop_requested" as const, orchestratorId: "main" },
-      { type: "turn_discarded" as const, orchestratorId: "main", reason: "cut" }
-    ]) {
-      const { orchestrator, draft, clock, stream, step } = harness(true);
+    const ends = [
+      ({ bridge }: ReturnType<typeof harness>) => {
+        bridge.cancelInFlightTools();
+        bridge.settleStoppedTurn();
+      },
+      ({ orchestrator }: ReturnType<typeof harness>) =>
+        orchestrator.emit({ type: "turn_discarded", orchestratorId: "main", reason: "cut" })
+    ];
+    for (const end of ends) {
+      const opened = harness(true);
+      const { draft, clock, stream, step } = opened;
       clock.at += 800;
       stream(ARGS.indexOf("Glazing"));
       expect(step()?.designDraft).toBeDefined();
-      orchestrator.emit(end);
+      end(opened);
       expect(step()?.designDraft).toBeUndefined();
       expect(draft?.html(REF)).toBeNull();
     }

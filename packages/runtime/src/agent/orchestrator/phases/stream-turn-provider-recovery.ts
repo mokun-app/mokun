@@ -46,7 +46,7 @@ import {
   type StreamStopHost
 } from "./stream-turn-gates-shared.js";
 import { rollbackTurnForRecovery } from "../turn-budget-rollback.js";
-import { completeAbortedTurn } from "./abort-summary.js";
+import { completeAbortedTurn, completeStoppedStream } from "./abort-summary.js";
 import {
   isLocalRequestFailure,
   isRefusedByLocalServer
@@ -331,7 +331,7 @@ export async function recoverFromProviderError(
     ...traceFacts
   });
   if (ctx.aborted) {
-    return completeAbortedTurn(host, tctx);
+    return completeStoppedStream(host, tctx);
   }
   // Layout and request-preparation errors are deterministic and were raised
   // before network I/O. Do not enter either recovery ladder or append a retry

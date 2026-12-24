@@ -107,11 +107,12 @@ export function handleTurnEndedEvent(
         : undefined;
       // Plan mode ends with a concrete plan: mark the turn so the approval
       // card renders on it and `resolvePlanApproval` has one owner to answer.
-      // A harness stop (guard_rejections, max_turns, …) ends the run without one.
+      // A harness stop (guard_rejections, max_turns, …) or the user's Stop ends the run without one.
       const markPlanApproval =
         endsRun &&
         Boolean(finalText.trim()) &&
         !endedEvent.stopCode &&
+        bridge.store.getState().generationPhase !== "stopped" &&
         bridge.store.getState().approvalMode === "plan";
       const commitPresentation = {
         ...(endsRun ? { finishedTurnPresentation } : {}),

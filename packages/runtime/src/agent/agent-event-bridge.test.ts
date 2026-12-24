@@ -589,7 +589,7 @@ describe("AgentEventBridge streaming preservation", () => {
   });
 
   it("folds the open turn stub on stop instead of committing a duplicate", () => {
-    const { store, orchestrator } = createBridgeHarness();
+    const { store, orchestrator, bridge } = createBridgeHarness();
 
     orchestrator.emit({ type: "turn_started", orchestratorId: "main" });
     orchestrator.emit({
@@ -605,7 +605,7 @@ describe("AgentEventBridge streaming preservation", () => {
         }
       ]
     });
-    orchestrator.emit({ type: "stop_requested", orchestratorId: "main" });
+    bridge.settleStoppedTurn();
 
     const assistants = store.getState().messages.filter((message) => message.role === "assistant");
     expect(assistants).toHaveLength(1);
@@ -827,7 +827,7 @@ describe("AgentEventBridge streaming preservation", () => {
   });
 
   it("commits visible streaming content when the user stops generation", () => {
-    const { store, orchestrator } = createBridgeHarness();
+    const { store, orchestrator, bridge } = createBridgeHarness();
 
     orchestrator.emit({ type: "turn_started", orchestratorId: "main" });
     orchestrator.emit({
@@ -840,7 +840,7 @@ describe("AgentEventBridge streaming preservation", () => {
       orchestratorId: "main",
       reasoningContent: "The user stopped while this reasoning was visible."
     });
-    orchestrator.emit({ type: "stop_requested", orchestratorId: "main" });
+    bridge.settleStoppedTurn();
 
     const assistantMessages = store
       .getState()
@@ -852,7 +852,19 @@ describe("AgentEventBridge streaming preservation", () => {
     );
     expect(store.getState().streamingText).toBeNull();
     expect(store.getState().streamingReasoning).toBeNull();
-    expect(store.getState().generationPhase).toBe("stopped");
+
+    // What the run still reports lands in the same row.
+    orchestrator.emit({
+      type: "turn_ended",
+      orchestratorId: "main",
+      content: "Ich fasse das gerade zusammen.\n\nRun cancelled."
+    });
+    expect(
+      store
+        .getState()
+        .messages.filter((message) => message.role === "assistant")
+        .map((message) => message.text)
+    ).toEqual(["Ich fasse das gerade zusammen.\n\nRun cancelled."]);
   });
 
   it("retracts a just-ended assistant turn when the orchestrator discards it", () => {

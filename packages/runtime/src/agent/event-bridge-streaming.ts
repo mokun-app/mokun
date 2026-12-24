@@ -108,7 +108,8 @@ export function hasVisibleStreamingTurn(bridge: AgentEventBridge): boolean {
   ].some((part) => typeof part === "string" && part.trim().length > 0);
 }
 
-export function preserveVisibleStreamingTurn(bridge: AgentEventBridge): void {
+/** Commits what streamed so far; the id of its transcript row, null when nothing was visible. */
+export function preserveVisibleStreamingTurn(bridge: AgentEventBridge): string | null {
   const shouldPreserve = hasVisibleStreamingTurn(bridge);
   bridge.clearStreamingTimer();
   doFlushStreaming(bridge);
@@ -127,15 +128,19 @@ export function preserveVisibleStreamingTurn(bridge: AgentEventBridge): void {
     });
     bridge.store.setStreamingText(null);
     bridge.store.setStreamingReasoning(null);
-    return;
+    return stubId;
   }
+  let rowId: string | null = null;
   if (shouldPreserve) {
-    bridge.store.preserveDiscardedAssistantMessage(consumeFullStreamingReasoningForCommit(bridge));
+    rowId = bridge.store.preserveDiscardedAssistantMessage(
+      consumeFullStreamingReasoningForCommit(bridge)
+    );
   } else {
     bridge.store.setStreamingText(null);
     bridge.store.setStreamingReasoning(null);
   }
   bridge.fullStreamingReasoning = null;
+  return rowId;
 }
 
 export function ensureTurnAssistantStubBeforeTools(bridge: AgentEventBridge): void {

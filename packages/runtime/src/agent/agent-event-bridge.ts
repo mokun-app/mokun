@@ -271,6 +271,16 @@ export class AgentEventBridge {
     finalizeUserTurnPresentation(this.store, this.liveTurnTracker, terminalPhase);
   }
 
+  /**
+   * The user stopped the run: what streamed so far becomes the turn's answer
+   * before the live fields clear. The row stays the open turn's, so a
+   * `turn_ended` the run still sends lands in it and not in a second one.
+   */
+  public settleStoppedTurn(): void {
+    this.openTurnAssistantId = preserveVisibleStreamingTurn(this);
+    this.finalizeUserTurnPresentation("cancelled");
+  }
+
   /** The finished segment for a steered user message, drained from the live rail. */
   public splitLiveTurnBeforeSteer():
     { assistantId: string; turnPresentation: LiveTurnPresentation } | undefined {

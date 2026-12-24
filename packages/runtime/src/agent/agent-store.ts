@@ -301,7 +301,7 @@ export class AgentStore {
   }
 
   /** `reasoning` is the cumulative text of the call; the store field holds only the open thought. */
-  public preserveDiscardedAssistantMessage(reasoning?: string): void {
+  public preserveDiscardedAssistantMessage(reasoning?: string): string | null {
     // The message-order counter only advances when the streamed text/reasoning
     // is actually visible — mirrors the previous inline lazy-eval behavior.
     const current = this.getState();
@@ -310,6 +310,7 @@ export class AgentStore {
       (reasoning ?? current.streamingReasoning ?? "").trim().length > 0;
     const meta = shouldCommitStreaming ? this.nextMessageMeta() : undefined;
     this.setState((prev) => preserveDiscardedAssistantMessageState(prev, meta, reasoning));
+    return meta?.id ?? null;
   }
 
   /** A plain system message without a notice kind (harness lines, legacy callers). */

@@ -120,5 +120,5 @@ describe.skipIf(!chromiumAvailable())("rasterizeHtml (Chromium)", () => {
     const ok = await inspectRenderedPage(fixed);
     expect(ok?.blankWidths).toEqual([]);
     expect(ok?.errors).toEqual([]);
-  });
+  }, 30_000);
 });

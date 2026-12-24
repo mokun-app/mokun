@@ -49,14 +49,6 @@ function handleContextCompacted(bridge: AgentEventBridge, event: ContextCompacte
   });
 }
 
-function handleStopRequested(bridge: AgentEventBridge): void {
-  bridge.cancelInFlightTools("Stopped by user");
-  preserveVisibleStreamingTurn(bridge);
-  bridge.finalizeUserTurnPresentation("cancelled");
-  bridge.store.setLoading(false);
-  bridge.store.setGenerationOutcome("stopped");
-}
-
 function handleTurnStarted(bridge: AgentEventBridge): void {
   preserveVisibleStreamingTurn(bridge);
   bridge.liveTurnTracker.beginModelTurn();
@@ -120,9 +112,6 @@ export function handleBridgeEvent(bridge: AgentEventBridge, event: AnyAgentEvent
   switch (event.type) {
     case "stream_telemetry":
       bridge.telemetry.apply(event);
-      break;
-    case "stop_requested":
-      handleStopRequested(bridge);
       break;
     case "turn_started":
       handleTurnStarted(bridge);

@@ -25,6 +25,14 @@ export function resolveGeneratingAfterAssistantCommit(input: {
   prevGenerationPhase?: GenerationPhase;
   prevGenerationNotice?: string | undefined;
 }): Pick<AgentState, "generating" | "generationPhase" | "generationNotice"> {
+  // What a stopped run still reports is its answer so far; the next turn's start leaves this phase.
+  if (input.prevGenerationPhase === "stopped") {
+    return {
+      generating: false,
+      generationPhase: "stopped",
+      generationNotice: input.prevGenerationNotice
+    };
+  }
   const reasoningOnlyMidTurn =
     !input.hasToolCalls && !input.hasVisibleText && Boolean(input.reasoning?.trim());
   if (input.hasToolCalls || reasoningOnlyMidTurn) {

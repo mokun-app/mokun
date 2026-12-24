@@ -19,7 +19,6 @@ export type {
   OrchestratorId,
   RegisteredTool,
   StatusAgentEvent,
-  StopRequestedAgentEvent,
   StreamTelemetryAgentEvent,
   ToolCallAgentEvent,
   ToolResultAgentEvent,

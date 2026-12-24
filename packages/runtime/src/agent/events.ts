@@ -38,7 +38,6 @@ export type AgentEventType =
   | "child_added"
   | "child_progress"
   | "child_finished"
-  | "stop_requested"
   | "tool_call"
   | "tool_progress"
   | "tool_result"
@@ -106,11 +105,6 @@ export interface ChildFinishedAgentEvent extends AgentEvent {
   outcome: "completed" | "partial" | "failed";
   /** The report this run handed the parent (absent when it produced none). */
   report?: string;
-}
-
-/** Emitted when cancellation is requested for this orchestrator. */
-export interface StopRequestedAgentEvent extends AgentEvent {
-  type: "stop_requested";
 }
 
 /** Emitted when an individual tool call begins execution. */
@@ -280,7 +274,6 @@ export type AnyAgentEvent =
   | ChildAddedAgentEvent
   | ChildProgressAgentEvent
   | ChildFinishedAgentEvent
-  | StopRequestedAgentEvent
   | ToolCallAgentEvent
   | ToolProgressAgentEvent
   | ToolResultAgentEvent

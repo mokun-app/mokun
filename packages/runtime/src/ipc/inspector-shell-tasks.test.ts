@@ -83,8 +83,9 @@ describe("inspector-shell-tasks", () => {
     if (!isPtyAvailable()) return;
     workspaceRoot = makeTempDirSync("mokun-inspector-shell-");
     mkdirSync(path.join(workspaceRoot, "sub-dir"));
-    const started = startInspectorShellTask(workspaceRoot, { cols: 100, rows: 30 });
-    expect(started).toMatchObject({ success: true, pty: true, cols: 100, rows: 30 });
+    // Wide enough that a prompt with the temp path and the typed text never wrap.
+    const started = startInspectorShellTask(workspaceRoot, { cols: 240, rows: 30 });
+    expect(started).toMatchObject({ success: true, pty: true, cols: 240, rows: 30 });
     const task = getShellManager(workspaceRoot).get(started.taskId!)!;
     expect(task).toMatchObject({ interactive: true, origin: "inspector", hardTimeoutMs: 0 });
 

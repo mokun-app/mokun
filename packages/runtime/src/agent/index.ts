@@ -17,7 +17,6 @@ export type {
   EventSubscription,
   OrchestratorId,
   StatusAgentEvent,
-  StopRequestedAgentEvent,
   StreamTelemetryAgentEvent,
   ToolCallAgentEvent,
   ToolResultAgentEvent,

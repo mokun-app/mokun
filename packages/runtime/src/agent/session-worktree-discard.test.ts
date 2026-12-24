@@ -215,7 +215,13 @@ describe("discardSessionWorktree", () => {
   it("refuses to delete a branch that is checked out in another worktree", async () => {
     const { repo, git } = makeRepo();
     const bound = await boundWorktree(repo);
-    git("worktree", "add", "-q", "--detach", path.join(repo, "..", "elsewhere"));
+    git(
+      "worktree",
+      "add",
+      "-q",
+      "--detach",
+      path.join(makeTempDirSync("session-wt-elsewhere-"), "checkout")
+    );
     // The session's branch is also checked out in the main checkout.
     execFileSync("git", ["checkout", "-q", "--detach"], { cwd: bound.worktreePath });
     git("checkout", "-q", bound.gitBranch);

@@ -6,7 +6,7 @@
 import { buildProviderReasoningExtensions } from "../../../models/open-model-family-policy.js";
 import { STRUCTURED_TOOL_ENVELOPE_RESPONSE_FORMAT } from "../structured-tool-mode.js";
 import type { StreamTurnOutcome, OrchestratorHost, TurnContext } from "./types.js";
-import { completeAbortedTurn } from "./abort-summary.js";
+import { completeStoppedStream } from "./abort-summary.js";
 import {
   recoverFromProviderError,
   type ProviderRecoveryHost,
@@ -253,7 +253,7 @@ export async function streamProviderTurn(
       ...providerTraceFacts(tctx, serving, providerStartedAt)
     });
     if (ctx.aborted) {
-      return completeAbortedTurn(host, tctx);
+      return completeStoppedStream(host, tctx);
     }
     tctx.providerPayloadRejectionRetries = 0;
   } catch (error) {

@@ -429,7 +429,7 @@ export class AgentController {
     if (state.pendingUserInput) {
       cancelAllUserInputAsks(this.store);
     }
-    this.session.eventBridge?.finalizeUserTurnPresentation("cancelled");
+    this.session.eventBridge?.settleStoppedTurn();
     this.store.setLoading(false);
     const stopped = phrase("error.stopped_by_user");
     this.store.setGenerationOutcome(
