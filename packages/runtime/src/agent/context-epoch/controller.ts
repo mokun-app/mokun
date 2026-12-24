@@ -22,6 +22,7 @@ import type { HistoryNoticeOrigin } from "../context-breakdown.js";
 import {
   CONTEXT_EPOCH_PERSIST_SCHEMA_VERSION,
   isPersistedContextEpoch,
+  type ContextOpening,
   type PersistedContextEpoch
 } from "./persist.js";
 import {
@@ -76,6 +77,9 @@ export class ContextEpochController {
   private initialized = false;
   /** History may still hold some of the notices about to be told again. */
   private restating = false;
+  private opening: ContextOpening | null = null;
+  /** The opening came with a stored conversation this history was seeded from. */
+  private restored = false;
 
   constructor(
     private readonly registry: ContextSourceRegistry,
@@ -97,6 +101,11 @@ export class ContextEpochController {
    */
   getAmbientBaselineSections(): string {
     return this.baseline;
+  }
+
+  /** What a history built from a stored conversation has to begin with. */
+  getOpeningNotices(): readonly string[] {
+    return this.opening?.notices ?? [];
   }
 
   getSnapshot(): ContextSnapshot {
@@ -129,6 +138,8 @@ export class ContextEpochController {
     this.replacePending = false;
     this.initialized = false;
     this.restating = false;
+    this.opening = null;
+    this.restored = false;
   }
 
   /** Serialize for session JSON. Null when no epoch has been admitted yet. */
@@ -139,7 +150,8 @@ export class ContextEpochController {
       epochId: this.epochId,
       baseline: this.baseline,
       snapshot: baselineSnapshot(this.registry, this.snapshot),
-      ...(this.replacePending ? { replacePending: true } : {})
+      ...(this.replacePending ? { replacePending: true } : {}),
+      ...(this.opening ? { opening: this.opening } : {})
     };
   }
 
@@ -152,7 +164,9 @@ export class ContextEpochController {
     if (!isPersistedContextEpoch(value)) return false;
     this.epochId = value.epochId;
     this.baseline = value.baseline;
-    this.snapshot = { values: { ...value.snapshot.values } };
+    this.opening = value.opening ?? null;
+    this.restored = this.opening !== null;
+    this.snapshot = { values: { ...this.opening?.values, ...value.snapshot.values } };
     const baselineMissing = !value.baseline.trim();
     const hasSnapshotValues = Object.keys(value.snapshot.values).length > 0;
     this.replacePending = Boolean(value.replacePending) || (baselineMissing && hasSnapshotValues);
@@ -213,6 +227,20 @@ export class ContextEpochController {
     return null;
   }
 
+  /** Names the writer of the restored notices; one the history does not hold is told now. */
+  private claimOpening(sink: ContextUpdateSink): void {
+    this.restored = false;
+    for (const notice of this.getOpeningNotices()) {
+      sink.addSystemNoticeOnce(notice, { origin: "session_context" });
+    }
+  }
+
+  private openingOf(notices: string[]): ContextOpening {
+    const { values: inBaseline } = baselineSnapshot(this.registry, this.snapshot);
+    const told = Object.entries(this.snapshot.values).filter(([key]) => !(key in inBaseline));
+    return { notices, values: Object.fromEntries(told) };
+  }
+
   /**
    * Safe Provider-Turn Boundary: initialize / replace, then reconcile once, so
    * history sources are told on the same boundary as the baseline. Appends at
@@ -220,6 +248,7 @@ export class ContextEpochController {
    */
   async admitAtBoundary(sink: ContextUpdateSink): Promise<AdmitAtBoundaryResult> {
     const replacing = this.replacePending;
+    if (this.restored) this.claimOpening(sink);
     if (!this.initialized) {
       const init = await this.ensureInitialized();
       if (init.tag === "InitializationBlocked") return init;
@@ -237,6 +266,7 @@ export class ContextEpochController {
     const latestOnly = !this.restating;
     this.restating = false;
     const notices = reconciled.tag === "Updated" ? reconciled.notices : [];
+    if (!this.opening && notices.length > 0) this.opening = this.openingOf(notices);
     let noticeAppended = false;
     for (const notice of notices) {
       const added = sink.addSystemNoticeOnce(notice, { latestOnly, origin: "session_context" });

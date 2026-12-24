@@ -267,18 +267,38 @@ describe("ContextEpochController", () => {
     expect(sink.notices.slice(2)).toEqual(["folder now /chats/b"]);
   });
 
-  it("tells every history value again after a restart, which restores no notices", async () => {
-    const registry = threePlacements({ day: "Monday", folder: "/chats/a" });
+  it("opens a stored conversation with the same notices and tells only what changed", async () => {
+    const values = { day: "Monday", folder: "/chats/a" };
+    const registry = threePlacements(values);
     const before = createContextEpochController(registry, () => "e1");
+    await before.admitAtBoundary(mockSink());
+    values.day = "Tuesday";
     await before.admitAtBoundary(mockSink());
     const persisted = before.toPersistedState();
     expect(Object.keys(persisted!.snapshot.values)).toEqual(["env"]);
 
     const after = createContextEpochController(registry, () => "e2");
-    expect(after.hydrateFromPersisted(persisted)).toBe(true);
+    expect(after.hydrateFromPersisted(JSON.parse(JSON.stringify(persisted)))).toBe(true);
+    expect(after.getEpochId()).toBe("e1");
+    const opening = ["day Monday", "folder /chats/a"];
+    expect(after.getOpeningNotices()).toEqual(opening);
+    const history = mockSink();
+    history.notices.push(...after.getOpeningNotices());
+    await after.admitAtBoundary(history);
+    expect(history.notices).toEqual([...opening, "day now Tuesday"]);
+    expect(after.toPersistedState()?.opening).toEqual(persisted!.opening);
+  });
+
+  it("tells every history value of a conversation stored without its opening", async () => {
+    const registry = threePlacements({ day: "Monday", folder: "/chats/a" });
+    const before = createContextEpochController(registry, () => "e1");
+    await before.admitAtBoundary(mockSink());
+    const { opening: _, ...stored } = before.toPersistedState()!;
+    const after = createContextEpochController(registry, () => "e2");
+    expect(after.hydrateFromPersisted({ ...stored, opening: "?" })).toBe(false);
+    expect(after.hydrateFromPersisted(stored)).toBe(true);
     const sink = mockSink();
     await after.admitAtBoundary(sink);
-    expect(after.getEpochId()).toBe("e1");
     expect(sink.notices).toEqual(["day Monday", "folder /chats/a"]);
   });
 

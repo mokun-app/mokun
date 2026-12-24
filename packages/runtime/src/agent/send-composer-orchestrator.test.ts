@@ -56,12 +56,16 @@ const liveHistory: ProviderMessage[] = [
   { role: "tool", content: FULL_TOOL_OUTPUT, tool_call_id: "call-1" }
 ];
 
-const makeHost = (sessionHistory: ProviderMessage[] | null): SendComposerHost =>
+const makeHost = (
+  sessionHistory: ProviderMessage[] | null,
+  opening: string[] = []
+): SendComposerHost =>
   ({
     getSessionOrchestrator: () =>
       sessionHistory ? ({ getHistory: () => sessionHistory } as never) : null,
     store: { getState: () => ({ messages: storeMessages }) },
-    deps: { maxContextMessages: 30 }
+    deps: { maxContextMessages: 30 },
+    getContextEpochController: () => ({ getOpeningNotices: () => opening })
   }) as unknown as SendComposerHost;
 
 describe("seedHistoryForNewOrchestrator", () => {
@@ -80,6 +84,14 @@ describe("seedHistoryForNewOrchestrator", () => {
 
     // Lossy, but it is the only surviving copy after a restart.
     expect(String(toolMessage?.content)).toContain("[truncated]");
+  });
+
+  it("begins a stored conversation with the notices it opened with", () => {
+    const seeded = seedHistoryForNewOrchestrator(makeHost(null, ["[CHAT FOLDER] /chats/a"]), false);
+    expect(seeded[0]?.role).toBe("system");
+    expect(String(seeded[0]?.content)).toContain("[CHAT FOLDER] /chats/a");
+    expect(seeded[1]).toMatchObject({ role: "user", content: "finde jonas voll" });
+    expect(seedHistoryForNewOrchestrator(makeHost(liveHistory, ["x"]), false)).toEqual(liveHistory);
   });
 
   it("drops the trailing user message on a normal turn — execute() re-adds it", () => {

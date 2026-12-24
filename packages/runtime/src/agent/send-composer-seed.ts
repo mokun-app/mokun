@@ -7,6 +7,7 @@
 import type { ProviderMessage } from "../provider/openai-compatible-gateway.js";
 import { workspaceRelativeAttachmentPath } from "./document-attachment-context.js";
 import { AgentOrchestrator } from "./orchestrator.js";
+import { prepareControlInjection } from "./orchestrator/control-injection.js";
 import {
   toFullProviderHistoryMessages,
   toProviderHistoryMessages
@@ -30,7 +31,7 @@ import type { OrchestratorTurnInput } from "./send-composer-turn-input.js";
 
 export type SeedHost = Pick<
   SendComposerHost,
-  "deps" | "store" | "getSessionOrchestrator" | "getSessionLedger"
+  "deps" | "store" | "getSessionOrchestrator" | "getSessionLedger" | "getContextEpochController"
 >;
 
 /**
@@ -133,8 +134,17 @@ export function seedHistoryForNewOrchestrator(
       host.deps.maxContextMessages ??
       LOCAL_DEFAULT_MAX_CONTEXT_MESSAGES
   );
-  if (isResume) return messages;
-  return messages.at(-1)?.role === "user" ? messages.slice(0, -1) : messages;
+  const served = !isResume && messages.at(-1)?.role === "user" ? messages.slice(0, -1) : messages;
+  if (served.length === 0) return served;
+  // The store keeps no notices; the ones the conversation opened with stand where they stood.
+  const opening = host.getContextEpochController().getOpeningNotices();
+  return [
+    ...opening.map((notice): ProviderMessage => ({
+      role: "system",
+      content: prepareControlInjection(notice)
+    })),
+    ...served
+  ];
 }
 
 /**
