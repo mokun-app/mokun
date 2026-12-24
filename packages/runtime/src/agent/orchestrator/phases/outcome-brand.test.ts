@@ -158,7 +158,10 @@ it("keeps retries branded and recovery budgets finite", () => {
     }
     if (hasUnboundedRecoveryLimit(sf)) unboundedBudgetOffenders.push(rel);
     oversizedBudgetOffenders.push(...oversizedRecoveryLimitCalls(rel, text));
-    if (callsRecoveryEngineDirectly(sf) && !rel.endsWith("orchestrator/recovery/recovery-facade.ts")) {
+    if (
+      callsRecoveryEngineDirectly(sf) &&
+      !rel.endsWith("orchestrator/recovery/recovery-facade.ts")
+    ) {
       directEngineOffenders.push(rel);
     }
   }
