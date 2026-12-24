@@ -35,47 +35,6 @@ describe("empty turn policy", () => {
     });
   });
 
-  it.each([
-    ["a fenced block", "Template:\n\n```jinja\n<think>\n{{ plan }}\n</think>\n```\n\nThat is it."],
-    ["an inline span", "Wrap it in `<think>` and `</think>`, then answer."],
-    ["a lone opener in a span", "The tag `<think>` opens the block."],
-    ["a fence still being written", "Example:\n```\n<think>plan</think>\nmore"],
-    ["an inline span naming a channel marker", "The marker `<|channel|>final<|message|>` ends it."]
-  ])("keeps reasoning tags quoted by %s as content", (_where, answer) => {
-    expect(splitThinkingContent(answer)).toEqual({
-      visibleContent: answer,
-      reasoningContent: "",
-      hadThinkingMarkup: false
-    });
-  });
-
-  it("splits the real block and leaves quoted tags in the answer after it", () => {
-    const answer = "Use `</think>` to close:\n```\n<think>x</think>\n```";
-    expect(splitThinkingContent(`<think>plan</think>\n${answer}`)).toEqual({
-      visibleContent: answer,
-      reasoningContent: "plan",
-      hadThinkingMarkup: true
-    });
-  });
-
-  it("closes a reasoning block whose own text leaves a fence open or quotes the closer", () => {
-    expect(splitThinkingContent("<think>draft:\n```py\nx = 1\n</think>\nDone")).toMatchObject({
-      visibleContent: "Done",
-      reasoningContent: "draft:\n```py\nx = 1"
-    });
-    expect(splitThinkingContent("<think>the `</think>` tag</think>Done")).toMatchObject({
-      visibleContent: "Done",
-      reasoningContent: "the `</think>` tag"
-    });
-  });
-
-  it("never splits an answer while a quoted tag arrives chunk by chunk", () => {
-    const answer = "Write `<think>` first:\n```\n</think>\n```\nDone.";
-    for (let end = 1; end <= answer.length; end++) {
-      expect(splitThinkingContent(answer.slice(0, end)).hadThinkingMarkup, `${end}`).toBe(false);
-    }
-  });
-
   it("splits Qwen-style thinking markup from visible content", () => {
     expect(splitThinkingContent("<think>first pass</think>\nAnswer now")).toEqual({
       visibleContent: "Answer now",

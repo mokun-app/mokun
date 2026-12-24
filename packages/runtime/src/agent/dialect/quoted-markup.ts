@@ -51,15 +51,14 @@ function bareLine(text: string, start: number): string {
   return text.slice(start, lineEnd(text, start)).replace(/^[ \t>]*/, "");
 }
 
-/** Where the fence's code ends; undefined when nothing closes it. */
-function fenceEnd(text: string, openerEnd: number, fence: FenceLine): number | undefined {
+function fenceEnd(text: string, openerEnd: number, fence: FenceLine): number {
   for (let at = openerEnd + 1; at < text.length; at = lineEnd(text, at) + 1) {
     const line = bareLine(text, at);
     if (closesFence(line, fence)) return lineEnd(text, at);
     const token = CHANNEL_TOKEN_RE.exec(line);
     if (token) return text.indexOf(token[0], at);
   }
-  return undefined;
+  return text.length;
 }
 
 /** The end of the closing marker of `block` at or after `from`, -1 when there is none. */
@@ -87,7 +86,7 @@ function holdsOnlyCalls(text: string, from: number, fence: FenceLine): boolean {
       const block = CALL_BLOCKS[open.slice(1).findIndex((group) => group !== undefined)]!;
       const end = blockEnd(text, block, opener.lastIndex);
       // A call still being written: nothing has closed the fence yet.
-      if (end === -1) return (fenceEnd(text, at, fence) ?? text.length) === text.length;
+      if (end === -1) return fenceEnd(text, at, fence) === text.length;
       at = end;
       calls += 1;
       continue;
@@ -114,12 +113,7 @@ function inlineEnd(text: string, at: number, run: string): number {
 }
 
 /** The code span a run of backticks or tildes opens; `"action"` for a fenced turn action. */
-function codeSpanAt(
-  text: string,
-  at: number,
-  run: string,
-  openFenceQuotes: boolean
-): Span | "action" | undefined {
+function codeSpanAt(text: string, at: number, run: string): Span | "action" | undefined {
   const lineStart = text.lastIndexOf("\n", at - 1) + 1;
   const opensLine = run.length >= 3 && FENCE_PREFIX_RE.test(text.slice(lineStart, at));
   const openerEnd = lineEnd(text, at);
@@ -127,16 +121,14 @@ function codeSpanAt(
   if (fence) {
     const wholeMessage = text.search(/\S/) >= lineStart;
     if (wholeMessage && holdsOnlyCalls(text, openerEnd + 1, fence)) return "action";
-    const closed = fenceEnd(text, openerEnd, fence);
-    if (closed === undefined && !openFenceQuotes) return undefined;
-    return { start: lineStart, end: closed ?? text.length };
+    return { start: lineStart, end: fenceEnd(text, openerEnd, fence) };
   }
   if (run[0] !== "`") return undefined;
   const end = inlineEnd(text, at, run);
   return end === -1 ? undefined : { start: at, end };
 }
 
-function quotedSpans(text: string, openFenceQuotes: boolean): Span[] {
+function quotedSpans(text: string): Span[] {
   const spans: Span[] = [];
   const marks = new RegExp(NEXT_MARK, "gi");
   for (let mark = marks.exec(text); mark; mark = marks.exec(text)) {
@@ -148,7 +140,7 @@ function quotedSpans(text: string, openFenceQuotes: boolean): Span[] {
       marks.lastIndex = end;
       continue;
     }
-    const span = codeSpanAt(text, mark.index, run, openFenceQuotes);
+    const span = codeSpanAt(text, mark.index, run);
     if (span === "action") break;
     if (!span) continue;
     spans.push(span);
@@ -190,19 +182,11 @@ const UNCHANGED = {
 /** Set while a synchronous pass reads masked text. */
 let readingMasked = false;
 
-/**
- * `openFenceQuotes: false` is for text that is not the answer's markdown (a
- * reasoning block): there a fence nothing closes quotes nothing.
- */
-export function maskQuotedMarkup(
-  text: string,
-  { openFenceQuotes = true }: { openFenceQuotes?: boolean } = {}
-): QuotedMask {
+export function maskQuotedMarkup(text: string): QuotedMask {
   if (readingMasked) return { text, ...UNCHANGED };
   // The mask's own characters mean nothing in model text and must not arrive with it.
   const source = text.replace(HIDDEN_CHAR_RE, "\uFFFD");
-  const spans =
-    source.includes("`") || source.includes("~~~") ? quotedSpans(source, openFenceQuotes) : [];
+  const spans = source.includes("`") || source.includes("~~~") ? quotedSpans(source) : [];
   let masked = "";
   let cursor = 0;
   for (const span of spans) {

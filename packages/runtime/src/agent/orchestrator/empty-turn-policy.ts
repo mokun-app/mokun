@@ -2,7 +2,7 @@ import type { ProviderMessage } from "../../provider/openai-compatible-gateway.j
 import { messageContentText } from "../../provider/openai-provider-types.js";
 import { splitChannelMarkupContent } from "../formatters/channel-markup.js";
 import { normalizeForeignThinkingMarkup } from "../dialect/foreign-markup.js";
-import { maskQuotedMarkup, outsideQuotes } from "../dialect/quoted-markup.js";
+import { outsideQuotes } from "../dialect/quoted-markup.js";
 import { latinEquivalentLength } from "../../utils/text-segmentation.js";
 
 /**
@@ -58,38 +58,11 @@ function splitHarmonyContent(content: string): ThinkingContentParts | undefined 
   return undefined;
 }
 
-/** Where the last reasoning closer outside quoted code sits; a leading block's own first one counts too. */
-function findCloser(content: string): { index: number; length: number } | undefined {
-  const opener = /^\s*<think(?:ing)?\b[^>]*>/i.exec(content);
-  let from = 0;
-  let found: { index: number; length: number } | undefined;
-  if (opener) {
-    // The block's text is not the answer's markdown: a fence it leaves open must not hide its closer.
-    const inside = maskQuotedMarkup(content.slice(opener[0].length), { openFenceQuotes: false });
-    const first = /<\/think(?:ing)?>/i.exec(inside.text);
-    if (!first) return undefined;
-    found = { index: opener[0].length + first.index, length: first[0].length };
-    from = found.index + found.length;
-  }
-  // The text after it is read on its own, so a fence opened in the block pairs with nothing here.
-  const after = maskQuotedMarkup(content.slice(from)).text;
-  const last = [...after.matchAll(/<\/think(?:ing)?>/gi)].at(-1);
-  return last ? { index: from + last.index, length: last[0].length } : found;
-}
-
 export function splitThinkingContent(rawContent: string): ThinkingContentParts {
   // `<seed:think>`, `<think:opensource>`, `<mm:think>`, `[THINK]` → `<think>`.
   const content = outsideQuotes(rawContent, normalizeForeignThinkingMarkup);
-  // A tag or channel token quoted in code is part of the answer.
-  const quoted = maskQuotedMarkup(content);
-  const harmonyParts = splitHarmonyContent(quoted.text);
-  if (harmonyParts) {
-    return {
-      ...harmonyParts,
-      visibleContent: quoted.restore(harmonyParts.visibleContent),
-      reasoningContent: quoted.restore(harmonyParts.reasoningContent)
-    };
-  }
+  const harmonyParts = splitHarmonyContent(content);
+  if (harmonyParts) return harmonyParts;
   const channelParts = splitChannelMarkupContent(content);
   if (channelParts) {
     return {
@@ -99,12 +72,13 @@ export function splitThinkingContent(rawContent: string): ThinkingContentParts {
     };
   }
 
-  const closer = findCloser(content);
-  if (closer) {
-    const reasoningContent = stripLeadingThinkingOpenTag(content.slice(0, closer.index)).trim();
-    const visibleContent = outsideQuotes(
-      content.slice(closer.index + closer.length),
-      stripThinkingTags
+  const closeMatches = [...content.matchAll(/<\/think(?:ing)?>/gi)];
+  if (closeMatches.length > 0) {
+    const lastClose = closeMatches[closeMatches.length - 1]!;
+    const closeIndex = lastClose.index ?? 0;
+    const reasoningContent = stripLeadingThinkingOpenTag(content.slice(0, closeIndex)).trim();
+    const visibleContent = stripThinkingTags(
+      content.slice(closeIndex + lastClose[0].length)
     ).trim();
     return {
       visibleContent,
@@ -113,13 +87,10 @@ export function splitThinkingContent(rawContent: string): ThinkingContentParts {
     };
   }
 
-  const openMatch = quoted.text.match(/<think(?:ing)?\b[^>]*>/i);
+  const openMatch = content.match(/<think(?:ing)?\b[^>]*>/i);
   if (openMatch?.index !== undefined) {
     const visibleContent = content.slice(0, openMatch.index).trim();
-    const reasoningContent = outsideQuotes(
-      content.slice(openMatch.index),
-      stripThinkingTags
-    ).trim();
+    const reasoningContent = stripThinkingTags(content.slice(openMatch.index)).trim();
     return {
       visibleContent,
       reasoningContent,
