@@ -35,6 +35,10 @@ describe("runtime layering", () => {
 
   it("names the top-level folder of a path, and the entry folder for root files", () => {
     expect(folderOf("tools/definitions/a.ts")).toBe("tools");
+    expect(folderOf("agent/airlock/a.ts")).toBe("agent/airlock");
+    expect(folderOf("agent/airlock.ts")).toBe("agent");
+    expect(folderOf("agent/orchestrator/a.ts")).toBe("agent");
+    expect(layerOf("agent/airlock")).toBe(layerOf("tools"));
     expect(folderOf("index.ts")).toBe(ENTRY_FOLDER);
   });
 

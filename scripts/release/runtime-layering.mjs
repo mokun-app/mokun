@@ -2,7 +2,7 @@
 /**
  * One owner for the import direction between the top-level folders of
  * `packages/runtime/src`: a folder may import folders of its own layer or a
- * lower one. Imports that point upward, and folder pairs of one layer that
+ * lower one. A sub-folder a layer lists by name is a unit of its own. Imports that point upward, and folder pairs of one layer that
  * import each other, are frozen in
  * `packages/runtime/src/layering.baseline.json`; the lists only shrink.
  *
@@ -61,7 +61,17 @@ export const RUNTIME_LAYERS = [
       "design",
       "app-help",
       "whiteboard",
-      "whiteboard-editor"
+      "whiteboard-editor",
+      "agent/airlock",
+      "agent/contracts",
+      "agent/dialect",
+      "agent/evidence",
+      "agent/formatters",
+      "agent/policy",
+      "agent/presentation",
+      "agent/project-map",
+      "agent/provenance",
+      "agent/workplan"
     ]
   },
   { name: "agent", folders: ["agent", "replay", "design-preview-agent", "import", "backup"] },
@@ -73,15 +83,22 @@ const LAYER_INDEX = new Map(
   RUNTIME_LAYERS.flatMap((layer, index) => layer.folders.map((folder) => [folder, index]))
 );
 
-/** Layer index of a top-level folder, or `undefined` when no layer lists it. */
+/** Layer index of a layered unit, or `undefined` when no layer lists it. */
 export function layerOf(folder) {
   return LAYER_INDEX.get(folder);
 }
 
-/** Top-level folder of a `src`-relative posix path. */
+/**
+ * The layered unit a `src`-relative posix path belongs to: its top-level
+ * folder, or the two-segment sub-folder a layer lists by name (a plane under
+ * `agent/` that tools build on).
+ */
 export function folderOf(relPath) {
   const slash = relPath.indexOf("/");
-  return slash < 0 ? ENTRY_FOLDER : relPath.slice(0, slash);
+  if (slash < 0) return ENTRY_FOLDER;
+  const second = relPath.indexOf("/", slash + 1);
+  if (second > 0 && LAYER_INDEX.has(relPath.slice(0, second))) return relPath.slice(0, second);
+  return relPath.slice(0, slash);
 }
 
 function walkSources(dir, out = []) {
