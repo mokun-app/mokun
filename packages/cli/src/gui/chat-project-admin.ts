@@ -32,8 +32,8 @@ import {
   withUpdatedDesign
 } from "./design-folder-system.js";
 import { isReorderable, orderedChatProjects, reorderedProjectIds } from "./chat-project-order.js";
-import { sanitizeDocuments } from "./chat-project-documents.js";
-import { admitMemoryLinks } from "./memory-links.js";
+import { sanitizeDocuments } from "@mokun/runtime";
+import { admitMemoryLinks } from "@mokun/runtime";
 
 /**
  * Chat-project operations behind the IPC methods every client uses (Mac,

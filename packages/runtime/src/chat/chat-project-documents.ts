@@ -4,15 +4,15 @@ import path from "node:path";
 import {
   MAX_PROJECT_DOCUMENTS,
   MAX_PROJECT_DOCUMENT_BYTES,
-  addProjectContextFile,
   libraryFileSegments,
-  noteSuppressedError,
   setFileInContext,
-  unknownErrorMessage,
   type ProjectDocumentRow
-} from "@mokun/runtime";
+} from "./project-documents.js";
+import { addProjectContextFile } from "./project-context-files.js";
+import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 
-import { findChatProject, saveChatProject, type ProjectRecord } from "@mokun/runtime";
+import { findChatProject, saveChatProject } from "./chat-project-index.js";
+import { type ProjectRecord } from "./chat-project-types.js";
 
 /**
  * A chat project's documents (`chat-project-index.ts` keeps them in the

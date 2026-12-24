@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync, chmodSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -10,7 +9,8 @@ import {
   noteSuppressedError,
   readPidStartTime,
   readPidStartTimeAsync,
-  canonicalizePath
+  canonicalizePath,
+  hashWorkspace
 } from "@mokun/runtime";
 
 export function getRunDir(): string {
@@ -42,11 +42,7 @@ export function ensureRunDir(): string {
  */
 export const HEARTBEAT_STALE_MS = 45_000;
 
-export { readPidStartTime, readPidStartTimeAsync, canonicalizePath };
-
-export function hashWorkspace(workspaceRoot: string): string {
-  return createHash("sha256").update(canonicalizePath(workspaceRoot)).digest("hex").slice(0, 16);
-}
+export { readPidStartTime, readPidStartTimeAsync, canonicalizePath, hashWorkspace };
 
 export interface LockfileData {
   port: number;

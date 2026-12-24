@@ -42,7 +42,7 @@ import {
   rebuildChatProjectIndex
 } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { attachChatProjectDocument, removeChatProjectDocument } from "./chat-project-documents.js";
+import { attachChatProjectDocument, removeChatProjectDocument } from "@mokun/runtime";
 import { addChatProjectLibraryFile } from "./chat-project-library-file.js";
 import { setChatProjectWorkingFolder } from "./chat-project-working-folder.js";
 import { grantedFoldersChanged } from "./granted-folders.js";

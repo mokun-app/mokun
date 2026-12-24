@@ -18,7 +18,7 @@ import {
   getChatProject,
   updateChatProject
 } from "./chat-project-admin.js";
-import { attachChatProjectDocument, removeChatProjectDocument } from "./chat-project-documents.js";
+import { attachChatProjectDocument, removeChatProjectDocument } from "@mokun/runtime";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { designSystemLibraryDir, importDesignSystemToLibrary } from "@mokun/runtime";
 

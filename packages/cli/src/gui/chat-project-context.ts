@@ -21,7 +21,7 @@ import {
   trimTrailing
 } from "@mokun/runtime";
 import { canonicalizePath, hashWorkspace } from "./lockfile.js";
-import { resolveMemoryLinks } from "./memory-links.js";
+import { resolveMemoryLinks } from "@mokun/runtime";
 import { isOrphanProjectRoot } from "@mokun/runtime";
 import { findDesignFolder } from "./design-folder-index.js";
 

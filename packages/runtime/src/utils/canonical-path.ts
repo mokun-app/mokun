@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
 import path from "node:path";
 
@@ -8,4 +9,8 @@ export function canonicalizePath(p: string): string {
   } catch {
     return path.resolve(p);
   }
+}
+
+export function hashWorkspace(workspaceRoot: string): string {
+  return createHash("sha256").update(canonicalizePath(workspaceRoot)).digest("hex").slice(0, 16);
 }

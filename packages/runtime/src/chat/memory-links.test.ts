@@ -2,10 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { LEGACY_UNSCOPED_WORKSPACE_HASH } from "@mokun/runtime";
+import { LEGACY_UNSCOPED_WORKSPACE_HASH } from "../memory/workspace-scope.js";
 
 import { admitMemoryLinks, resolveMemoryLinks } from "./memory-links.js";
-import { hashWorkspace } from "./lockfile.js";
+import { hashWorkspace } from "../utils/canonical-path.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 let tempRoots: string[] = [];

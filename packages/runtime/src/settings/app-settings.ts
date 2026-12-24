@@ -218,7 +218,7 @@ export interface AppSettings {
    * absolute folders of other workspaces — or chat project ids — whose memories
    * this workspace may read. Without an entry a workspace reads only its own
    * memories; writes always stay in the writing workspace. Owner:
-   * `cli/gui/memory-links.ts` (chat projects keep theirs in the manifest).
+   * `chat/memory-links.ts` (chat projects keep theirs in the manifest).
    */
   memoryLinks?: string[];
   /**

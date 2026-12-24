@@ -144,4 +144,6 @@ export * from "./chat/chat-project-index.js";
 export * from "./chat/chat-project-manifest.js";
 export * from "./chat/chat-project-types.js";
 export * from "./chat/design-folder-manifest.js";
-export { canonicalizePath } from "./utils/canonical-path.js";
+export { canonicalizePath, hashWorkspace } from "./utils/canonical-path.js";
+export * from "./chat/chat-project-documents.js";
+export * from "./chat/memory-links.js";
