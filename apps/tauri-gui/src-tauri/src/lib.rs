@@ -2249,6 +2249,7 @@ pub fn run() {
             runtime_pool::probe_workspace_runtimes,
             runtime_pool::sleep_workspace_runtime,
             terminal_runtimes::terminal_action,
+            recent_workspaces::resolve_folder_paths,
             keep_alive::background_chat_status,
             keep_alive::background_chat_action,
             list_chat_project_recents,

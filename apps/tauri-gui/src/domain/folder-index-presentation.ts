@@ -170,8 +170,8 @@ export function formatCount(n: number): string {
   return new Intl.NumberFormat(formatLocale).format(n);
 }
 
-/** "412 MB", "2.4 GB" — decimal units, one decimal below 10. */
-export function formatDataSize(bytes: number): string {
+/** "412 MB", "2.4 GB" — decimal units, one decimal below 10, written as the UI's locale does. */
+export function formatDataSize(bytes: number, locale: string = formatLocale): string {
   if (bytes < 1000) return `${Math.round(bytes)} B`;
   const units = ["KB", "MB", "GB", "TB"];
   let value = bytes / 1000;
@@ -180,7 +180,12 @@ export function formatDataSize(bytes: number): string {
     value /= 1000;
     unit += 1;
   }
-  return `${value >= 10 ? Math.round(value) : value.toFixed(1)} ${units[unit]}`;
+  const decimals = value >= 10 ? 0 : 1;
+  const number = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  }).format(value);
+  return `${number} ${units[unit]}`;
 }
 
 /** What the index leaves out on purpose — the same wording in the plan and the progress. */

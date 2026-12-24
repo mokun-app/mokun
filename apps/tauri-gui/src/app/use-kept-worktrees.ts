@@ -10,6 +10,22 @@ import { keptHere, readKeptWorktrees, type KeptWorktree } from "../domain/kept-w
 import { unknownErrorMessage } from "../domain/unknown-error.js";
 import type { KeptWorktreesView } from "../features/project-home/KeptWorktrees.js";
 import { uiText } from "../i18n/ui-text.js";
+import { desktopBridgeAvailable } from "../infrastructure/tauri/desktop-bridge.js";
+import { resolveFolderPaths } from "../infrastructure/tauri/workspace-runtimes-bridge.js";
+
+interface Listing {
+  root: string;
+  entries: KeptWorktree[];
+  /** The window's folder spellings with their links resolved. */
+  resolved: ReadonlyMap<string, string>;
+}
+
+/** Each path with its links resolved by the shell; as given where it cannot say. */
+async function resolvedFolders(paths: string[]): Promise<ReadonlyMap<string, string>> {
+  if (!desktopBridgeAvailable()) return new Map();
+  const answers = await resolveFolderPaths(paths).catch(() => paths);
+  return new Map(paths.map((path, index) => [path, answers[index] ?? path]));
+}
 
 export function useKeptWorktrees(input: {
   chatStore: ChatStore;
@@ -19,26 +35,28 @@ export function useKeptWorktrees(input: {
   otherRoots: readonly string[];
 }): KeptWorktreesView {
   const { chatStore, connected, root } = input;
-  const [listed, setListed] = useState<{ root: string; entries: KeptWorktree[] }>({
-    root,
-    entries: []
-  });
+  const [listed, setListed] = useState<Listing>({ root, entries: [], resolved: new Map() });
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const shown = useRef(root);
   shown.current = root;
+  // Read at call time: the caller's list is new on every render.
+  const others = useRef(input.otherRoots);
+  others.current = input.otherRoots;
 
   // A runtime that cannot answer leaves the list as it was.
   const reload = useCallback(async (): Promise<void> => {
     const outcome = await chatStore.executeRaw("listKeptWorktrees", undefined);
     const entries = outcome.kind === "ok" ? readKeptWorktrees(outcome.result) : null;
-    if (entries && shown.current === root) setListed({ root, entries });
+    if (!entries) return;
+    const resolved = await resolvedFolders([root, ...others.current]);
+    if (shown.current === root) setListed({ root, entries, resolved });
   }, [chatStore, root]);
 
   useEffect(() => {
     setFailure(null);
     if (connected) void reload();
-    else setListed({ root, entries: [] });
+    else setListed({ root, entries: [], resolved: new Map() });
   }, [connected, root, reload]);
 
   const discard = (entry: KeptWorktree): void => {
@@ -61,7 +79,9 @@ export function useKeptWorktrees(input: {
 
   return {
     entries:
-      connected && listed.root === root ? keptHere(listed.entries, root, input.otherRoots) : [],
+      connected && listed.root === root
+        ? keptHere(listed.entries, root, input.otherRoots, listed.resolved)
+        : [],
     failure,
     busy,
     discard

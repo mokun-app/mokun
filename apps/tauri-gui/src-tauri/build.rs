@@ -75,6 +75,7 @@ fn main() {
             "probe_workspace_runtimes",
             "sleep_workspace_runtime",
             "terminal_action",
+            "resolve_folder_paths",
             "background_chat_status",
             "background_chat_action",
             "list_chat_project_recents",

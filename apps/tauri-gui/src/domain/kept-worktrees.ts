@@ -6,7 +6,7 @@
 
 import { isRecord } from "./is-record.js";
 import { formatDataSize } from "./folder-index-presentation.js";
-import { isSamePath, workspacePathKey } from "./workspace-path.js";
+import { workspacePathKey } from "./workspace-path.js";
 import { uiText } from "../i18n/ui-text.js";
 
 export interface KeptWorktreeReason {
@@ -68,17 +68,22 @@ export function readKeptWorktrees(value: unknown): KeptWorktree[] | null {
 
 /**
  * The runtime also lists the other projects it knows; theirs stay off this project's page, while a
- * git worktree of this project, outside its folder, stays.
+ * git worktree of this project, outside its folder, stays. The runtime names roots with links
+ * resolved, so `resolved` holds the same for the window's spellings; a copy of this project then
+ * carries the page's own `root`.
  */
 export function keptHere(
   entries: readonly KeptWorktree[],
   root: string,
-  otherRoots: readonly string[]
+  otherRoots: readonly string[],
+  resolved: ReadonlyMap<string, string> = new Map()
 ): KeptWorktree[] {
-  const others = new Set(
-    otherRoots.filter((other) => !isSamePath(other, root)).map(workspacePathKey)
-  );
-  return entries.filter((entry) => !others.has(workspacePathKey(entry.projectRoot)));
+  const key = (path: string): string => workspacePathKey(resolved.get(path) ?? path);
+  const own = key(root);
+  const others = new Set(otherRoots.map(key).filter((other) => other !== own));
+  return entries
+    .filter((entry) => !others.has(key(entry.projectRoot)))
+    .map((entry) => (key(entry.projectRoot) === own ? { ...entry, projectRoot: root } : entry));
 }
 
 export function keptSize(entry: KeptWorktree): string {

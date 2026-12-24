@@ -15,3 +15,8 @@ export async function probeWorkspaceRuntimes(): Promise<unknown> {
 export async function sleepWorkspaceRuntime(workspace: string): Promise<boolean> {
   return invoke<boolean>("sleep_workspace_runtime", { workspace });
 }
+
+/** Each folder with its links resolved, in order; one that cannot be resolved stays as given. */
+export async function resolveFolderPaths(paths: readonly string[]): Promise<string[]> {
+  return invoke<string[]>("resolve_folder_paths", { paths });
+}

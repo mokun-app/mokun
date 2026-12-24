@@ -81,6 +81,24 @@ pub fn canonical_path(path: &Path) -> std::io::Result<PathBuf> {
     fs::canonicalize(path).map(|canonical| opener_path(&canonical))
 }
 
+/// Each folder with its links resolved, in order; one that cannot be resolved
+/// stays as given.
+pub fn resolved_folders(paths: Vec<String>) -> Vec<String> {
+    paths
+        .into_iter()
+        .map(|path| match canonical_path(Path::new(&path)) {
+            Ok(resolved) => resolved.to_string_lossy().into_owned(),
+            Err(_) => path,
+        })
+        .collect()
+}
+
+/// For comparing the webview's folder spellings with the runtime's resolved ones.
+#[tauri::command]
+pub fn resolve_folder_paths(paths: Vec<String>) -> Vec<String> {
+    resolved_folders(paths)
+}
+
 /// Bounded, de-duplicated set of user-picked working folders (newest last).
 pub fn remember_granted_folder(folders: &mut Vec<PathBuf>, path: PathBuf) {
     const MAX_GRANTED_FOLDERS: usize = 32;
@@ -261,6 +279,22 @@ mod tests {
 
     fn scratch_root() -> PathBuf {
         std::env::temp_dir().join(format!("mokun-recent-{}", uuid::Uuid::new_v4()))
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_folder_resolves_and_a_missing_one_stays() {
+        let root = scratch_root();
+        fs::create_dir_all(root.join("orchard")).expect("dirs");
+        std::os::unix::fs::symlink(root.join("orchard"), root.join("link")).expect("link");
+        let linked = root.join("link").to_string_lossy().into_owned();
+        let missing = root.join("gone").to_string_lossy().into_owned();
+        let real = canonical_path(&root.join("orchard")).expect("canonical");
+        assert_eq!(
+            resolved_folders(vec![linked, missing.clone()]),
+            vec![real.to_string_lossy().into_owned(), missing]
+        );
+        fs::remove_dir_all(root).ok();
     }
 
     #[test]

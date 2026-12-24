@@ -80,6 +80,18 @@ describe("kept sub-agent copies", () => {
     ).toEqual(["subagent-a"]);
   });
 
+  it("compares folders by where their links lead", () => {
+    // The page and the recents spell the folders through links; the runtime names them resolved.
+    const resolved = new Map([
+      ["/links/orchard", "/work/orchard"],
+      ["/links/fix", "/work/orchard-fix"]
+    ]);
+    const here = keptHere(entries, "/links/orchard", ["/links/fix"], resolved);
+    expect(here.map((entry) => [entry.id, entry.projectRoot])).toEqual([
+      ["subagent-a", "/links/orchard"]
+    ]);
+  });
+
   it("has no card while nothing was kept", () => {
     const { container } = show(view({ entries: [] }));
     expect(container.textContent).toBe("");

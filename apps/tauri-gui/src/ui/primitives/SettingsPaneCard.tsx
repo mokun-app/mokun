@@ -320,8 +320,18 @@ export function SettingsRow({
       }}
     >
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-          <span style={{ ...roleStyle("body", "medium"), color: palette.ink }}>{title}</span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 4, minWidth: 0 }}>
+          {/* A path has no spaces: the title breaks anywhere rather than run under the control. */}
+          <span
+            style={{
+              ...roleStyle("body", "medium"),
+              color: palette.ink,
+              minWidth: 0,
+              overflowWrap: "anywhere"
+            }}
+          >
+            {title}
+          </span>
           {info}
         </span>
         {detail ? (

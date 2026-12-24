@@ -137,5 +137,6 @@ describe("folder index presentation (mirrors Swift FolderIndexPresentation)", ()
     expect(formatDataSize(4_200)).toBe("4.2 KB");
     expect(formatDataSize(412_000_000)).toBe("412 MB");
     expect(formatDataSize(2_400_000_000)).toBe("2.4 GB");
+    expect(formatDataSize(2_400_000_000, "de-DE")).toBe("2,4 GB");
   });
 });

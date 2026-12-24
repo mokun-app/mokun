@@ -164,6 +164,7 @@ permissions = [
   "allow-probe-workspace-runtimes",
   "allow-sleep-workspace-runtime",
   "allow-terminal-action",
+  "allow-resolve-folder-paths",
   "allow-background-chat-status",
   "allow-background-chat-action",
   "allow-list-chat-project-recents",
