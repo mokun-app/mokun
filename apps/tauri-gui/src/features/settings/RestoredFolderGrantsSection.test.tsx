@@ -12,7 +12,7 @@ const WIRE = [
     ownerType: "project",
     ownerId: "p1",
     ownerName: "Garden plan",
-    path: "/home/example/beds",
+    path: "/home/demo/beds",
     access: "write"
   },
   {
@@ -61,7 +61,7 @@ function open(restored: RestoredGrantsPort, importBackup = vi.fn()) {
       mode="light"
       device="this computer"
       actions={{ exportBackup: vi.fn(), importBackup }}
-      restored={{ port: restored, homeDir: "/home/example" }}
+      restored={{ port: restored, homeDir: "/home/demo" }}
     />
   );
 }
