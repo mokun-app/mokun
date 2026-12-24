@@ -101,6 +101,8 @@ function reasonLine({ path, reason }: KeptWorktreeReason): string {
       return uiText("keptWorktrees.ignoredBulk", { path });
     case "checkpoint":
       return uiText("keptWorktrees.checkpoint", { path });
+    case "consent":
+      return uiText("keptWorktrees.consent", { path });
     case "unsafe-link":
       return uiText("keptWorktrees.unsafeLink", { path });
     case "unsupported":

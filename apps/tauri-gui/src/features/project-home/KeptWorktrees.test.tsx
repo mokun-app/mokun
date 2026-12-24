@@ -71,6 +71,13 @@ describe("kept sub-agent copies", () => {
     expect(keptSize(entries[1]!)).toBe("800 B");
   });
 
+  it("says that only the user can change a consent file", () => {
+    const entry = { ...entries[1]!, reasons: [{ path: ".mokun/hooks.json", reason: "consent" }] };
+    expect(keptDifferences(entry)).toEqual([
+      "Only you can change .mokun/hooks.json, so it was not copied over"
+    ]);
+  });
+
   it("keeps other listed projects' copies off the page but not a worktree of this one", () => {
     expect(keptHere(entries, "/work/orchard", []).map((entry) => entry.id)).toHaveLength(2);
     expect(
