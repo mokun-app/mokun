@@ -7,7 +7,7 @@ import {
   readTrustStoreFile,
   workspaceTrustKey,
   writeTrustStoreFile
-} from "../mcp/project-trust.js";
+} from "../utils/trust-store-file.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { canonicalJson } from "../utils/canonical-json.js";
 import {

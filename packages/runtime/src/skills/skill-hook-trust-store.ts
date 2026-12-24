@@ -6,7 +6,7 @@
  * something neither a cloned repo nor the model can write.
  * It lives beside the MCP project-trust store in Mokun's global config dir
  * (`skill-hook-trust.json`, 0600 atomic writes via the shared trust-store
- * helpers of `mcp/project-trust.ts`),
+ * helpers of `utils/trust-store-file.ts`),
  * keyed by `workspaceTrustKey(<real workspace root>)` → skill id → trust hash
  * (`computeSkillHookTrustHash`: real package path + hooks block + package
  * contents). That directory is not writable from the OS shell sandbox — only
@@ -25,7 +25,7 @@ import {
   readTrustStoreFile,
   workspaceTrustKey,
   writeTrustStoreFile
-} from "../mcp/project-trust.js";
+} from "../utils/trust-store-file.js";
 import { isRecord } from "../utils/unknown-record.js";
 
 export const SKILL_HOOK_TRUST_FILE = "skill-hook-trust.json";

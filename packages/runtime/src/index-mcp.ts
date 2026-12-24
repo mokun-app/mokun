@@ -18,12 +18,12 @@ export {
   mcpServerLaunchDigest,
   readProjectMcpTrust,
   trustProjectMcpServer,
-  workspaceTrustKey,
   summarizeMcpServerCommand,
   toPendingMcpServerWire,
   withGlobalSwitches,
   type PendingMcpServerWire
 } from "./mcp/project-trust.js";
+export { workspaceTrustKey } from "./utils/trust-store-file.js";
 export {
   approvePendingToolSurface,
   createToolSurfaceTrust,

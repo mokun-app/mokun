@@ -28,7 +28,7 @@ import {
   readTrustStoreFile,
   workspaceTrustKey,
   writeTrustStoreFile
-} from "../mcp/project-trust.js";
+} from "../utils/trust-store-file.js";
 import { canonicalJson } from "../utils/canonical-json.js";
 import { configHookCommands, hookScriptDigests } from "./hook-script-refs.js";
 import type { MokunProjectHooksConfig } from "./project-hooks.js";

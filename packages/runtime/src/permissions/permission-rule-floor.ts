@@ -20,7 +20,7 @@ import {
   readTrustStoreFile,
   workspaceTrustKey,
   writeTrustStoreFile
-} from "../mcp/project-trust.js";
+} from "../utils/trust-store-file.js";
 import { linkedWorktreeCommonDir } from "../tools/shell-sandbox/git-protected-paths.js";
 import { canonicalizeSandboxPath } from "../tools/shell-sandbox/sandbox-canonical-path.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

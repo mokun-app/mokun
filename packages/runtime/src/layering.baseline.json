@@ -77,7 +77,6 @@
     "hooks/hook-layers.ts -> skills/claude-plugin-components.ts",
     "hooks/hook-layers.ts -> skills/skill-hook-matcher.ts",
     "hooks/hook-script-refs.ts -> tools/shell/shell-command-segments.ts",
-    "hooks/project-hooks-trust.ts -> mcp/project-trust.ts",
     "hooks/project-hooks.ts -> agent/steering-render.ts",
     "hooks/skill-hook-spawn.ts -> agent/presentation/display-catalog/render-phrase.ts",
     "hooks/skill-hook-spawn.ts -> skills/skill-paths.ts",
@@ -113,7 +112,6 @@
     "provider/provider-errors.ts -> agent/presentation/display-catalog/step-prose-en.ts",
     "provider/serving-slots.ts -> agent/greenfield-task-detection.ts",
     "settings/global-provider-settings.ts -> agent/personalization.ts",
-    "settings/settings-persistence.ts -> mcp/project-trust.ts",
     "skills/skill-build-recovery.ts -> agent/orchestrator/recovery/recovery-mode.ts",
     "skills/skill-execution-context.ts -> agent/orchestrator/sub-agent-tool-args.ts",
     "skills/skill-exporter.ts -> backup/zip-archive.ts",
@@ -296,7 +294,6 @@
     "design <-> whiteboard",
     "local-engine <-> provider",
     "lsp <-> tools",
-    "mcp <-> skills",
     "mcp <-> tools",
     "models <-> settings",
     "skills <-> tools"

@@ -23,7 +23,7 @@ import {
   readTrustStoreFile,
   workspaceTrustKey,
   writeTrustStoreFile
-} from "../../mcp/project-trust.js";
+} from "../../utils/trust-store-file.js";
 import { canonicalizeFsPath } from "../../tools/workspace-write/path-identity.js";
 import { canonicalJson } from "../../utils/canonical-json.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";

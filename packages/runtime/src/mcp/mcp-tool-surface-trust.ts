@@ -18,12 +18,8 @@ import crypto from "node:crypto";
 
 import type { Tool } from "@modelcontextprotocol/client";
 
-import {
-  readMcpTrustStore,
-  workspaceTrustKey,
-  writeMcpTrustStore,
-  type McpTrustStore
-} from "./project-trust.js";
+import { readMcpTrustStore, writeMcpTrustStore, type McpTrustStore } from "./project-trust.js";
+import { workspaceTrustKey } from "../utils/trust-store-file.js";
 
 /** Tool name → hash of everything the server declared about it. */
 export type ToolSurfaceHashes = Record<string, string>;

@@ -15,7 +15,7 @@
 import path from "node:path";
 
 import { canonicalizeSandboxPath } from "../../../shell-sandbox/cache-paths.js";
-import { workspaceTrustKey } from "../../../../mcp/project-trust.js";
+import { workspaceTrustKey } from "../../../../utils/trust-store-file.js";
 import { parseShell, looseWords } from "../../../shell/shell-parse.js";
 import { withoutGlobalOptions } from "../../../shell/shell-global-options.js";
 import { skipAssignmentsAndWrappers } from "../../../shell/shell-string-carriers.js";

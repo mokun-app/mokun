@@ -11,9 +11,9 @@ import {
   mcpServerLaunchDigest,
   readProjectMcpTrust,
   trustProjectMcpServer,
-  writeTrustStoreFile,
   summarizeMcpServerCommand
 } from "./project-trust.js";
+import { writeTrustStoreFile } from "../utils/trust-store-file.js";
 import { buildEffectiveMcpConfig } from "./merger.js";
 import type { McpServerConfig, McpSourceConfig } from "./types.js";
 import { makeTempDir } from "@mokun/core/test-support";
