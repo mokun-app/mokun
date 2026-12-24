@@ -205,6 +205,19 @@ describe("evaluateServingSnapshot — the whole request envelope", () => {
     expect(advisories.some((a) => a.id === "context-envelope-overcommit")).toBe(false);
   });
 
+  it("has nothing to compare when no prompt size was fixed by hand", () => {
+    for (const contextTokens of [32_768, 131_072]) {
+      const advisories = evaluateServingSnapshot(
+        snapshot({
+          configuredPromptTokens: undefined,
+          completionMaxTokens: 65_536,
+          discovered: { ...served, contextTokens }
+        })
+      );
+      expect(advisories).toEqual([]);
+    }
+  });
+
   it("reports the envelope before the prompt-only overshoot", () => {
     const advisories = evaluateServingSnapshot(
       snapshot({

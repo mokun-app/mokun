@@ -443,7 +443,9 @@ export function buildServingContext(
       label: profile.label,
       ...(profile.speculativeDecoding ? { speculativeDecoding: profile.speculativeDecoding } : {})
     },
-    configuredPromptTokens: configuredPromptTokens(ctx),
+    ...(ctx.settings.autoDetectContextLength === false
+      ? { configuredPromptTokens: configuredPromptTokens(ctx) }
+      : {}),
     // The reply half of the envelope. Without it the advisor can only see
     // whether the PROMPT fits and reports "fine" while every tool turn
     // overcommits the window by tens of thousands of tokens.

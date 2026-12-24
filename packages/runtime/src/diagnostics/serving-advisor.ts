@@ -76,8 +76,11 @@ export function servingAdvisoryNoticePhrase(item: ServingAdvisory): DisplayPhras
 export interface ServingSnapshot {
   modelId: string;
   modelProfile: Pick<ModelRuntimeProfile, "label" | "speculativeDecoding">;
-  /** Prompt budget currently in force (post safety buffer). */
-  configuredPromptTokens: number;
+  /**
+   * The prompt size the user fixed by hand. Absent in automatic mode: the served
+   * window is the budget there, so no setting can disagree with it.
+   */
+  configuredPromptTokens?: number | undefined;
   /** What the serving stack reports, when discovery succeeded. */
   discovered?: DiscoveredContextWindow | undefined;
   /** Rolling KV cache reuse ratio in [0,1] from llama.cpp `timings`. */
@@ -131,7 +134,7 @@ function kvCacheAdvisory(snapshot: ServingSnapshot): ServingAdvisory | undefined
 
 function contextWindowAdvisory(snapshot: ServingSnapshot): ServingAdvisory | undefined {
   const { discovered, configuredPromptTokens } = snapshot;
-  if (!discovered || configuredPromptTokens <= 0) return undefined;
+  if (!discovered || !configuredPromptTokens) return undefined;
 
   // The whole envelope first: prompt budget + the completion the loop will ask
   // for. A request sized `prompt + max_tokens` beyond the served window makes

@@ -13,6 +13,7 @@ import {
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import {
   appDefaultPickOf,
+  buildServingContext,
   SEND_PROBE_WAIT_MS,
   pinIdleForkServing,
   prepareServingModel,
@@ -83,6 +84,20 @@ describe("new-chat pick seed", () => {
   it("settings.defaultModel wins when set", () => {
     const { ctx } = fixture({ defaultModel: "qwen-local" });
     expect(appDefaultPickOf(ctx).model).toBe("qwen-local");
+  });
+});
+
+describe("serving advisories", () => {
+  it("judge the context setting only while it is the one in force", () => {
+    const configured = (autoDetectContextLength: boolean) => {
+      const { ctx, store } = fixture({ autoDetectContextLength, maxContextTokens: 65_536 });
+      Object.assign(ctx, {
+        contextWindowCache: { get: () => ({ contextTokens: 131_072, source: "llamacpp-props" }) }
+      });
+      return buildServingContext(ctx, store)?.configuredPromptTokens;
+    };
+    expect(configured(false)).toBe(65_536);
+    expect(configured(true)).toBeUndefined();
   });
 });
 
