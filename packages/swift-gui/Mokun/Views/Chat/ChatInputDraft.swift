@@ -72,8 +72,11 @@ final class ComposerDraftState {
     @ObservationIgnored private var draftBeforeEdit = ""
     @ObservationIgnored private var returned: [String: Returned] = [:]
     @ObservationIgnored private var dictation: Dictation?
-    /// The field as the running dictation last wrote it; anything else in it is the person's own.
+    /// The field as the running dictation last left it, and the words of it that are in there.
     @ObservationIgnored private var dictationShown: String?
+    @ObservationIgnored private var dictationHeard = ""
+    /// The person changed the field during the dictation: it is theirs from then on.
+    @ObservationIgnored private var dictationEdited = false
     @ObservationIgnored private var dictationTurn = 0
     /// Composer views on screen that hold this state.
     @ObservationIgnored private var views = 0
@@ -94,11 +97,14 @@ final class ComposerDraftState {
         let next = ChatInputViewModel.composerSessionKey(chat)
         let previous = sessionId
         guard next != previous else { return nil }
+        noteDictationEdit()
         // A chat that first gets its id keeps the field as it is, edit and dictation included.
         if let previous {
             // Unfinished words go to the dictation's chat when it ends, not into this draft.
-            if let dictation, dictation.chat == previous, model.inputText == dictationShown {
+            if let dictation, dictation.chat == previous, !dictationEdited {
                 model.inputText = dictation.base
+                dictationShown = dictation.base
+                dictationHeard = ""
             }
             endEdit()
         }
@@ -175,8 +181,8 @@ final class ComposerDraftState {
 
     func beginDictation() -> Dictation {
         let started = Dictation(chat: sessionId, base: model.inputText)
+        endDictation()
         dictation = started
-        dictationShown = nil
         dictationTurn += 1
         Self.dictationOwner = self
         return started
@@ -190,24 +196,39 @@ final class ComposerDraftState {
 
     func showDictation(_ transcript: String) {
         guard Self.dictationOwner === self, let dictation, !dictatesElsewhere else { return }
+        noteDictationEdit()
+        guard !dictationEdited else { return }
         model.inputText = Self.dictationJoined(dictation.base, transcript)
         dictationShown = model.inputText
+        dictationHeard = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Looks for the person's own changes while the dictation's chat holds the field.
+    private func noteDictationEdit() {
+        guard let dictation, dictation.chat == nil || dictation.chat == sessionId else { return }
+        if model.inputText != (dictationShown ?? dictation.base) { dictationEdited = true }
     }
 
     /// Recording is over, with or without words.
     func endDictation() {
         dictation = nil
         dictationShown = nil
+        dictationHeard = ""
+        dictationEdited = false
     }
 
     func finishDictation(_ transcript: String, of finished: Dictation) {
+        noteDictationEdit()
+        // An edited field already holds the words it showed: only later ones are added to it.
+        let unshown = dictationEdited ? Self.unshownWords(of: transcript, after: dictationHeard) : nil
         endDictation()
         guard !holds(finished.chat), let key = finished.chat else {
-            model.inputText = Self.dictationJoined(finished.base, transcript)
+            model.inputText = unshown.map { Self.dictationJoined(model.inputText, $0) }
+                ?? Self.dictationJoined(finished.base, transcript)
             return
         }
         var waiting = returned[key] ?? Returned()
-        waiting.dictated = Self.dictationJoined(waiting.dictated, transcript)
+        waiting.dictated = Self.dictationJoined(waiting.dictated, unshown ?? transcript)
         returned[key] = waiting
     }
 
@@ -218,21 +239,42 @@ final class ComposerDraftState {
     /// A dictation never runs on without a field on screen: a running one is stopped, one still waiting
     /// to start (permission prompt, speech model) is stopped as soon as it records.
     func viewDisappeared(
-        isRecording: @escaping @MainActor @Sendable () -> Bool, stop: @escaping @MainActor @Sendable () -> Void
+        isRecording: @escaping @MainActor @Sendable () -> Bool,
+        stop: @escaping @MainActor @Sendable () -> Void,
+        clearError: @escaping @MainActor @Sendable () -> Void
     ) {
         views -= 1
         guard Self.dictationOwner === self else { return }
-        if isRecording() { return stop() }
+        if isRecording() { return stopUnasked(isRecording: isRecording, stop: stop, clearError: clearError) }
         guard dictation != nil else { return }
+        onNextChange(of: isRecording) {
+            guard self.views <= 0, isRecording() else { return }
+            self.stopUnasked(isRecording: isRecording, stop: stop, clearError: clearError)
+        }
+    }
+
+    /// A stop the person did not ask for: hearing nothing until then is not worth a message.
+    func stopUnasked(
+        isRecording: @escaping @MainActor @Sendable () -> Bool,
+        stop: @MainActor () -> Void,
+        clearError: @escaping @MainActor @Sendable () -> Void
+    ) {
+        onNextChange(of: isRecording) { clearError() }
+        stop()
+    }
+
+    /// Runs `then` once recording has started or ended, unless another dictation began meanwhile.
+    private func onNextChange(
+        of isRecording: @MainActor () -> Bool, then: @escaping @MainActor @Sendable () -> Void
+    ) {
         let turn = dictationTurn
         withObservationTracking {
             _ = isRecording()
         } onChange: {
             // The change is announced before it lands: look again on the next turn of the main actor.
             Task { @MainActor in
-                guard self.views <= 0, self.dictationTurn == turn, Self.dictationOwner === self, isRecording()
-                else { return }
-                stop()
+                guard self.dictationTurn == turn, Self.dictationOwner === self else { return }
+                then()
             }
         }
     }
@@ -241,6 +283,15 @@ final class ComposerDraftState {
         let spoken = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !spoken.isEmpty else { return base }
         return base.isEmpty ? spoken : base + (base.hasSuffix(" ") ? "" : " ") + spoken
+    }
+
+    /// What `transcript` says after the words already shown; empty when it does not simply continue them.
+    static func unshownWords(of transcript: String, after shown: String) -> String {
+        let spoken = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !shown.isEmpty else { return spoken }
+        guard spoken.hasPrefix(shown) else { return "" }
+        let rest = spoken.dropFirst(shown.count)
+        return rest.first?.isWhitespace == true ? rest.trimmingCharacters(in: .whitespacesAndNewlines) : ""
     }
 }
 

@@ -216,15 +216,15 @@ final class SessionListViewModel {
             if let request { await Self.applyPicks(request, to: result.sessionId, apiService: apiService, appState: appState) }
             let uploaded = await Self.upload(request?.attachments ?? [], into: result.sessionId, apiService: apiService, appState: appState)
             if !text.isEmpty || !uploaded.isEmpty {
-                let sent = try? await apiService.sendMessage(
-                    text, attachments: uploaded.map(\.id), commandHint: request?.commandHint, sessionId: result.sessionId
-                )
-                if sent?.success != true {
-                    appState.showToast(String(localized: "Could not send the message"), isError: true)
-                    ComposerUnsentInbox.shared.leave(
-                        for: result.sessionId, text: text, uploaded: uploaded, missingIds: sent?.missing ?? []
-                    )
+                let outcome: Result<MokunAPIService.SendMessageResult, Error>
+                do {
+                    outcome = .success(try await apiService.sendMessage(
+                        text, attachments: uploaded.map(\.id), commandHint: request?.commandHint, sessionId: result.sessionId
+                    ))
+                } catch {
+                    outcome = .failure(error)
                 }
+                Self.settleFirstSend(outcome, chat: result.sessionId, text: text, uploaded: uploaded, appState: appState)
             }
             appState.navigationGuard.run {
                 appState.dismissModal()
@@ -237,6 +237,27 @@ final class SessionListViewModel {
             appState.showToast(String(localized: "Could not create chat — \(error.localizedDescription)"), isError: true)
             return false
         }
+    }
+
+    /// A refused first message goes back to its chat's composer. With no answer the runtime may have taken it,
+    /// so nothing comes back that could be sent a second time.
+    static func settleFirstSend(
+        _ outcome: Result<MokunAPIService.SendMessageResult, Error>, chat: String, text: String,
+        uploaded: [StoreAttachment], appState: MokunAppState, inbox: ComposerUnsentInbox = .shared
+    ) {
+        var missing: [String] = []
+        switch outcome {
+        case .success(let sent):
+            guard !sent.success else { return }
+            missing = sent.missing
+        case .failure(let error):
+            if ChatSendFailure.classify(error) == .outcomeUnknown {
+                appState.showToast(String(localized: "No answer from the runtime. The message may still arrive; check the chat before sending it again."), isError: true)
+                return
+            }
+        }
+        appState.showToast(String(localized: "Could not send the message"), isError: true)
+        inbox.leave(for: chat, text: text, uploaded: uploaded, missingIds: missing)
     }
 
     /// Keyboard focus goes to the new chat's composer; asked again one turn later, because a closing

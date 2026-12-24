@@ -51,4 +51,22 @@ final class SessionListViewModelTests: XCTestCase {
         viewModel.handleConnectionChange(apiService: .shared, connected: false)
         XCTAssertEqual(viewModel.sessions.map(\.id), ["a"])
     }
+
+    func testAFirstMessageWithoutAnAnswerDoesNotComeBack() {
+        let appState = MokunAppState()
+        let inbox = ComposerUnsentInbox()
+        let file = StoreAttachment(id: "att-1", label: "notes.pdf", originalPath: nil, kind: "document")
+        SessionListViewModel.settleFirstSend(
+            .failure(URLError(.timedOut)), chat: "new", text: "summarise this", uploaded: [file],
+            appState: appState, inbox: inbox
+        )
+        XCTAssertNil(inbox.take(for: "new"))
+        SessionListViewModel.settleFirstSend(
+            .success(.init(success: false, queued: false, missing: ["att-1"])), chat: "new", text: "summarise this",
+            uploaded: [file], appState: appState, inbox: inbox
+        )
+        let back = inbox.take(for: "new")
+        XCTAssertEqual(back?.text, "summarise this")
+        XCTAssertEqual(back?.attachments.count, 0)
+    }
 }

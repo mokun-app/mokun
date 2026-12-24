@@ -404,13 +404,20 @@ struct ChatInputView: View {
     }
 
     /// Brings the field to the chat on screen; a start page's composer belongs to none.
+    func stopDictationUnasked() {
+        composer.stopUnasked(
+            isRecording: { [voice] in voice.isRecording }, stop: { voice.stopDictation() },
+            clearError: { [voice] in voice.dictationError = nil }
+        )
+    }
+
     func showDisplayedChat() {
         guard composerStart == nil else { return }
         let previous = composer.sessionId
         guard let dropped = composer.show(apiService.displayedSessionId) else { return }
         detachRegisteredAttachments(dropped)
         viewModel.adoptComposerMcpPins(from: previous, to: composer.sessionId)
-        if voice.isRecording, composer.dictatesElsewhere { voice.stopDictation() }
+        if voice.isRecording, composer.dictatesElsewhere { stopDictationUnasked() }
     }
 
     func applyChatInputStateObservers<V: View>(_ view: V) -> some View {
@@ -429,7 +436,8 @@ struct ChatInputView: View {
             // A dictation never runs on without the field it writes into.
             .onDisappear {
                 composer.viewDisappeared(
-                    isRecording: { [voice] in voice.isRecording }, stop: { [voice] in voice.stopDictation() }
+                    isRecording: { [voice] in voice.isRecording }, stop: { [voice] in voice.stopDictation() },
+                    clearError: { [voice] in voice.dictationError = nil }
                 )
             }
             // Settings / Providers may have changed the catalog or thinking mode.
@@ -467,7 +475,7 @@ struct ChatInputView: View {
             // The microphone can start after its chat was left.
             .onChange(of: voice.isRecording) { _, recording in
                 if !recording { composer.endDictation() }
-                if recording, composer.dictatesElsewhere { voice.stopDictation() }
+                if recording, composer.dictatesElsewhere { stopDictationUnasked() }
             }
     }
 

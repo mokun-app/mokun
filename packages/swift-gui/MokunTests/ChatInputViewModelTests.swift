@@ -261,6 +261,28 @@ final class ComposerDraftStateTests: XCTestCase {
         XCTAssertEqual(state.model.inputText, "Note: buy milk and bread")
     }
 
+    func testAnEditDuringADictationDoesNotDoubleTheWords() {
+        let state = state(on: "a", text: "Note:")
+        let dictation = state.beginDictation()
+        state.showDictation("buy oat")
+        state.model.inputText = "Note: buy oat today"
+        state.showDictation("buy oat milk")
+        XCTAssertEqual(state.model.inputText, "Note: buy oat today", "an edited field is the person's")
+        _ = state.show("b")
+        state.finishDictation("buy oat milk", of: dictation)
+        _ = state.show("a")
+        XCTAssertEqual(state.model.inputText, "Note: buy oat today milk")
+    }
+
+    func testAnEditBeforeTheFinalTranscriptStaysInTheHeldChat() {
+        let state = state(on: "a", text: "")
+        let dictation = state.beginDictation()
+        state.showDictation("buy oat")
+        state.model.inputText = "buy rye"
+        state.finishDictation("Buy oat.", of: dictation)
+        XCTAssertEqual(state.model.inputText, "buy rye", "a rewritten transcript is not added again")
+    }
+
     func testADictationThatNeverRecordedLeavesTheDraftAlone() {
         let state = state(on: "a", text: "Note:")
         _ = state.beginDictation()
@@ -275,6 +297,7 @@ final class ComposerDraftStateTests: XCTestCase {
     final class Microphone {
         var isRecording = false
         var stops = 0
+        var clears = 0
     }
 
     func testAStartThatArrivesAfterTheComposerLeftIsStopped() async {
@@ -282,11 +305,18 @@ final class ComposerDraftStateTests: XCTestCase {
         let state = state(on: "a", text: "")
         state.viewAppeared()
         _ = state.beginDictation()
-        state.viewDisappeared(isRecording: { microphone.isRecording }, stop: { microphone.stops += 1 })
+        state.viewDisappeared(
+            isRecording: { microphone.isRecording }, stop: { microphone.stops += 1 },
+            clearError: { microphone.clears += 1 }
+        )
         XCTAssertEqual(microphone.stops, 0)
         microphone.isRecording = true
         for _ in 0..<5 { await Task.yield() }
         XCTAssertEqual(microphone.stops, 1)
+        XCTAssertEqual(microphone.clears, 0)
+        microphone.isRecording = false
+        for _ in 0..<5 { await Task.yield() }
+        XCTAssertEqual(microphone.clears, 1, "the empty transcript of a stop nobody asked for says nothing")
     }
 
     func testAStartThatArrivesAfterTheComposerCameBackRuns() async {
@@ -294,7 +324,10 @@ final class ComposerDraftStateTests: XCTestCase {
         let state = state(on: "a", text: "")
         state.viewAppeared()
         _ = state.beginDictation()
-        state.viewDisappeared(isRecording: { microphone.isRecording }, stop: { microphone.stops += 1 })
+        state.viewDisappeared(
+            isRecording: { microphone.isRecording }, stop: { microphone.stops += 1 },
+            clearError: { microphone.clears += 1 }
+        )
         state.viewAppeared()
         microphone.isRecording = true
         for _ in 0..<5 { await Task.yield() }
