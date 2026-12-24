@@ -30,7 +30,11 @@ fn takes_a_listed_folder_and_nothing_around_it() {
         absolute("/data/models/../secrets"),
         "models".to_owned(),
     ] {
-        assert_eq!(listed_path(&answer, Listed::Folder, &other), None, "{other}");
+        assert_eq!(
+            listed_path(&answer, Listed::Folder, &other),
+            None,
+            "{other}"
+        );
     }
 }
 
@@ -50,5 +54,8 @@ fn takes_the_file_of_a_listed_model_and_no_other() {
 #[test]
 fn a_refusal_lists_nothing() {
     let refused = serde_json::json!({ "success": false, "code": "unavailable" });
-    assert_eq!(listed_path(&refused, Listed::Folder, &absolute("/data/models")), None);
+    assert_eq!(
+        listed_path(&refused, Listed::Folder, &absolute("/data/models")),
+        None
+    );
 }
