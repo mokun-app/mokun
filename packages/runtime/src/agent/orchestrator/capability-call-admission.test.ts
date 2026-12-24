@@ -6,7 +6,7 @@ import { ScriptedGateway } from "../loop-scenarios/scripted-gateway.js";
 import { ToolRegistry } from "../tool-registry.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import type { ToolMiddleware } from "../tool-middleware.js";
-import { createPermissionMiddleware } from "../permission-middleware.js";
+import { createPermissionMiddleware } from "../permission/permission-middleware.js";
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
 import { lookupMcpToolRisk } from "../../tools/mcp-tool-policy.js";
 import { executeSubAgentToolCall } from "../sub-agent/sub-agent-tool-call-runner.js";

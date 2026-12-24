@@ -10,7 +10,7 @@
 
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
 import type { NestedToolCalls } from "../tools/tool-call-context.js";
-import { runWithToolBatch } from "./permission-batch-ask.js";
+import { runWithToolBatch } from "./permission/permission-batch-ask.js";
 import type { UntrustedContentLedger } from "./provenance/untrusted-content-ledger.js";
 import { composeMiddlewares, type ToolMiddleware } from "./tool-middleware.js";
 

@@ -11,13 +11,13 @@
  * (`null`), which askers treat as "no answer", never as approval.
  */
 
-import type { AgentStore } from "./agent-store.js";
+import type { AgentStore } from "./store/agent-store.js";
 import type {
   AgentState,
   PendingUserInputResolution,
   PendingUserInputStep,
   PendingUserInputStepAnswer
-} from "./agent-store-types.js";
+} from "./store/agent-store-types.js";
 import { createInteractionSlotQueue } from "./interaction-slot-queue.js";
 
 export type ParkedUserInput = NonNullable<AgentState["pendingUserInput"]>;

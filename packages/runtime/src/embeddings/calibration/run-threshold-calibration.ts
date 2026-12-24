@@ -32,13 +32,13 @@ import {
   SNIFF_VIEW_EXAMPLES,
   decideActClassRefinement,
   scoreActClassSemantic
-} from "../../agent/task-harness-semantic.js";
+} from "../../agent/task-harness/task-harness-semantic.js";
 import {
   DELIVERABLE_FAMILY_ANTI,
   DELIVERABLE_FAMILY_EXAMPLES,
   DELIVERABLE_FAMILY_MARGIN,
   deliverableFamilyFromMatch
-} from "../../agent/task-harness-deliverable-view.js";
+} from "../../agent/task-harness/task-harness-deliverable-view.js";
 import {
   MEMORY_NEAR_DUPLICATE_SIMILARITY,
   MEMORY_RELATED_SIMILARITY,
@@ -48,7 +48,7 @@ import {
   SEMANTIC_REPO_CONTEXT_LIMITS,
   fileDocText
 } from "../../agent/repo-context-map/semantic-rank.js";
-import { SESSION_SEMANTIC_MIN_SCORE } from "../../agent/session-search.js";
+import { SESSION_SEMANTIC_MIN_SCORE } from "../../agent/session/session-search.js";
 import type { FileIndexEntry } from "../../symbols/types.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import {

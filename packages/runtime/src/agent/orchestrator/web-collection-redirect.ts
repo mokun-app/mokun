@@ -14,7 +14,7 @@ import {
   webCollectionInstruction
 } from "./web-collection-policy.js";
 import type { OrchestratorHost } from "./phases/types.js";
-import type { SubmitWebIntent } from "../task-harness-types.js";
+import type { SubmitWebIntent } from "../task-harness/task-harness-types.js";
 import { recoveryCount, type RecoveryFacadeHost } from "./recovery-facade.js";
 import type { RecoveryEvent } from "./recovery-engine.js";
 import type { SubmitCountersHost } from "./host-submit-counters-state.js";

@@ -15,7 +15,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { documentSource } from "../../tools/document/citation-source.js";
-import type { MessageCitation } from "../agent-store.js";
+import type { MessageCitation } from "../store/agent-store.js";
 import { extractListedSourceCitations } from "./listed-source-citations.js";
 import { parseToonTables } from "./toon-formatters.js";
 import { decodeHtmlEntities, truncate } from "../../utils/text-utils.js";

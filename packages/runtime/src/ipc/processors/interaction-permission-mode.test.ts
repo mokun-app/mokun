@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { AgentStore } from "../../agent/agent-store.js";
-import { enqueuePermissionAsk } from "../../agent/permission-ask-queue.js";
+import { AgentStore } from "../../agent/store/agent-store.js";
+import { enqueuePermissionAsk } from "../../agent/permission/permission-ask-queue.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { handleInteractionAction } from "./interaction-processor.js";
 

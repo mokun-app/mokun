@@ -7,7 +7,7 @@
  * flip of it must not rewrite every row of the transcript on the wire.
  */
 
-import type { StoreMessage } from "../agent-store-types.js";
+import type { StoreMessage } from "../store/agent-store-types.js";
 
 export type MessageActionKind = "regenerate" | "edit" | "fork" | "rewind";
 

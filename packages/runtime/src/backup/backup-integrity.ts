@@ -9,7 +9,7 @@ import { lstat, readdir } from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import { openSessionDbFile } from "../agent/session-db.js";
+import { openSessionDbFile } from "../agent/session/session-db.js";
 import { MemoryStore } from "../memory/memory-store.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import {

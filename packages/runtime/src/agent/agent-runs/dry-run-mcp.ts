@@ -9,7 +9,7 @@
  * (`isDryRunCallApproved`); "skip" returns a marked simulated result.
  */
 
-import { formatPermissionRejection } from "../permission-resolution.js";
+import { formatPermissionRejection } from "../permission/permission-resolution.js";
 import type { McpToolHint } from "../../tools/mcp-tool-policy.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import type { ToolRunner } from "../tool-middleware.js";

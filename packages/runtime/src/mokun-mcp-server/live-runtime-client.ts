@@ -7,7 +7,7 @@
  */
 import { randomUUID } from "node:crypto";
 
-import type { SessionActivity } from "../agent/session-activity.js";
+import type { SessionActivity } from "../agent/session/session-activity.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 

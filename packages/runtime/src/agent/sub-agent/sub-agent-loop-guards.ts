@@ -16,7 +16,7 @@ import type {
   ProviderToolDefinition
 } from "../../provider/openai-compatible-gateway.js";
 import { isWorkAffectingTool } from "../../tools/tool-effects.js";
-import type { ServingClass } from "../task-harness-types.js";
+import type { ServingClass } from "../task-harness/task-harness-types.js";
 import { buildRecoveryModeMessageForServing } from "../orchestrator/recovery-mode.js";
 import { isWriteCompletionCall } from "../orchestrator/write-completion-policy.js";
 import { buildCutToolCallRecovery } from "../orchestrator/cut-tool-call-recovery.js";

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { AgentStore } from "../../agent/agent-store.js";
-import { withSessionThinkingState } from "../../agent/agent-store-session-reducers.js";
+import { AgentStore } from "../../agent/store/agent-store.js";
+import { withSessionThinkingState } from "../../agent/store/agent-store-session-reducers.js";
 import type { AppSettings } from "../../settings/app-settings.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { handleSettingsAction } from "./settings-processor.js";

@@ -7,9 +7,9 @@
  * takes the path it has without a side call.
  */
 
-import type { AgentControllerDeps } from "./agent-controller-deps.js";
-import type { ControllerSessionState } from "./agent-controller-session-state.js";
-import type { AgentStore } from "./agent-store.js";
+import type { AgentControllerDeps } from "./controller/agent-controller-deps.js";
+import type { ControllerSessionState } from "./controller/agent-controller-session-state.js";
+import type { AgentStore } from "./store/agent-store.js";
 import { kvSlotLeaseFor } from "./kv-slot-session-guard.js";
 import { runWarmSideCall, type WarmSideCallOutcome } from "./warm-side-call.js";
 

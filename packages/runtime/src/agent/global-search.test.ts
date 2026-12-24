@@ -13,8 +13,8 @@ import {
 } from "./global-search.js";
 import type { IpcServerDeps } from "../ipc/ipc-server-deps.js";
 import { createIpcActionProcessors } from "../ipc/action-router.js";
-import type { SessionMeta } from "./session-list-store.js";
-import { SessionSearchService } from "./session-search.js";
+import type { SessionMeta } from "./session/session-list-store.js";
+import { SessionSearchService } from "./session/session-search.js";
 
 const PROJECTS: GlobalSearchProject[] = [
   {

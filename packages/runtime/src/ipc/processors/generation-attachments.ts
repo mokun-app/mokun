@@ -7,7 +7,7 @@
 
 import path from "node:path";
 
-import type { DocumentAttachmentContext } from "../../agent/composer-resume.js";
+import type { DocumentAttachmentContext } from "../../agent/composer/composer-resume.js";
 import {
   ATTACHMENT_LIMITS,
   AttachmentAdmissionError

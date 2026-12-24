@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { AgentStore } from "./agent-store.js";
-import type { AgentControllerDeps } from "./agent-controller.js";
+import { AgentStore } from "./store/agent-store.js";
+import type { AgentControllerDeps } from "./controller/agent-controller.js";
 import { handleSlashCommand, type SlashCommandHost } from "./slash-handlers.js";
 import { runUserInitiatedCompaction } from "./orchestrator/user-compaction.js";
 

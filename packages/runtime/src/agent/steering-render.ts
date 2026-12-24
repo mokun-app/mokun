@@ -7,7 +7,7 @@
 import type { SteeringVerbosity } from "../models/model-runtime-profile.js";
 import type { RecoveryNextAction } from "./orchestrator/recovery-mode.js";
 import type { GuardVerdict } from "./policy/types.js";
-import type { ServingClass } from "./task-harness-types.js";
+import type { ServingClass } from "./task-harness/task-harness-types.js";
 import { truncate } from "../utils/text-utils.js";
 import { renderHarnessAnswer } from "./airlock/outcome-renderer.js";
 import {

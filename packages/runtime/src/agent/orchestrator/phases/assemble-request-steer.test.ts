@@ -5,7 +5,7 @@ import { AgentOrchestrator } from "../../orchestrator.js";
 import { ScriptedGateway, type ScriptedTurn } from "../../loop-scenarios/scripted-gateway.js";
 import { LoopTurnContext } from "../loop-turn-context.js";
 import { UntrustedContentLedger } from "../../provenance/untrusted-content-ledger.js";
-import { renderSessionMessage } from "../../session-messages.js";
+import { renderSessionMessage } from "../../session/session-messages.js";
 import type { SteeredUserInput } from "../types.js";
 import {
   MID_RUN_USER_INPUT_CONTROL_KEY,

@@ -12,7 +12,7 @@ import {
   nearMissScore,
   SHELL_UNTRUSTED_INSTRUCTION_BLOCK
 } from "./high-risk-action-guard.js";
-import { renderSessionMessage } from "../session-messages.js";
+import { renderSessionMessage } from "../session/session-messages.js";
 import {
   noteUntrustedEmbeddings,
   SEMANTIC_PROVENANCE_NEAR_MISS_FLOOR

@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { defaultTaskHarnessContext, type TaskHarnessContext } from "../../task-harness-types.js";
+import {
+  defaultTaskHarnessContext,
+  type TaskHarnessContext
+} from "../../task-harness/task-harness-types.js";
 import { LoopTurnContext } from "../loop-turn-context.js";
 import type { LoopSubmitFacts } from "../loop-turn-submit-facts.js";
 import { FINAL_TURN_GATES } from "../final-turn-gates.js";

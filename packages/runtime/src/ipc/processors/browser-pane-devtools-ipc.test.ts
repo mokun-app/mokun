@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { AgentStore } from "../../agent/agent-store.js";
+import { AgentStore } from "../../agent/store/agent-store.js";
 import type { AttachmentPort } from "../../attachments/attachment-types.js";
 import { collector, sessionWith } from "../../tools/browser-pane/browser-pane-devtools-fixture.js";
 import type { BrowserPaneHost } from "../../tools/browser-pane/browser-pane-host.js";

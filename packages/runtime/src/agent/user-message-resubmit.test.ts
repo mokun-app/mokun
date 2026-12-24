@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { AgentStore } from "./agent-store.js";
+import { AgentStore } from "./store/agent-store.js";
 import { assertLatestAssistantExchange, truncateToUserMessage } from "./user-message-resubmit.js";
 
 describe("user-message-resubmit", () => {

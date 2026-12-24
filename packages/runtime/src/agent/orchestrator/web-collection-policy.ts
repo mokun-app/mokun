@@ -1,4 +1,4 @@
-import type { SubmitWebIntent } from "../task-harness-types.js";
+import type { SubmitWebIntent } from "../task-harness/task-harness-types.js";
 import { parseJsonLenient } from "../../tools/json-repair.js";
 import { messageContentText, type ProviderMessage } from "../../provider/openai-provider-types.js";
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../../utils/text-segmentation.js";

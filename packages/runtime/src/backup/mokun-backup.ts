@@ -26,7 +26,7 @@ import path from "node:path";
 
 import { isPathInside } from "@mokun/core";
 
-import { snapshotSessionDb } from "../agent/session-db-transfer.js";
+import { snapshotSessionDb } from "../agent/session/session-db-transfer.js";
 import { isSqliteFile, snapshotSqliteFile } from "../utils/sqlite-file.js";
 import { databaseOfSidecar, stageDatabase } from "./backup-databases.js";
 import {

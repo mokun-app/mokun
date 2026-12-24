@@ -6,7 +6,7 @@
  */
 
 import type { LoopTurnContext } from "../orchestrator/loop-turn-context.js";
-import type { ServingClass } from "../task-harness-types.js";
+import type { ServingClass } from "../task-harness/task-harness-types.js";
 import { resolveSubAgentExploreBudgetForServingClass } from "../harness-strictness.js";
 import { loadRepoContextMapArtifact } from "../repo-context-map/repo-context-map-store.js";
 import { formatWorkplanPrompt } from "../workplan/render.js";

@@ -11,7 +11,7 @@ import {
 import { resolveEffectiveShellToolName } from "../../tools/shell-task-actions.js";
 import { ToolRegistry } from "../tool-registry.js";
 import { composeMiddlewares, type ToolMiddleware } from "../tool-middleware.js";
-import { runWithToolBatch } from "../permission-batch-ask.js";
+import { runWithToolBatch } from "../permission/permission-batch-ask.js";
 import { isToolInSnapshot, type ToolRequestSnapshot } from "./tool-snapshot.js";
 import {
   finalizeToolCallThroughAirlock,

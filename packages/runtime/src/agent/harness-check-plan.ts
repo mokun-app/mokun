@@ -1,7 +1,7 @@
 import { shouldRunProjectVerify, shouldRunQualityScan } from "./code-quality-guidance.js";
 import { createQaGateState, hasPackageManifestChanges, type QaGateState } from "./qa-gate.js";
 import type { VerificationSniff } from "./verification-router.js";
-import type { UserActClass } from "./task-harness-types.js";
+import type { UserActClass } from "./task-harness/task-harness-types.js";
 
 /**
  * Evidence-owned gate — disk HTML alone must not mandate browser done

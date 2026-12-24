@@ -261,7 +261,7 @@ export function noticeMarkers(sf) {
  */
 export const NOT_NOTICE_SOURCES = [
   "agent/agent-runs/quiet-run.ts",
-  "agent/task-harness-act-class.ts",
+  "agent/task-harness/task-harness-act-class.ts",
   "agent/presentation/display-catalog/",
   "embeddings/calibration/packs-",
   "provider/openai-stream-parser.ts",

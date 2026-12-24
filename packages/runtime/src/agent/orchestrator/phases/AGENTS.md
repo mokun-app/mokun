@@ -27,7 +27,7 @@ Facts that surprise people:
 The integrity tracker under `docs/tracker/` records the implementation and verification history for these invariants; code and inventories remain the proof.
 
 - System prompts: `agent/prompts/system-prompts.ts` (assembly) and `agent/prompts/sections/` (shared judgment / communication / tool use); surface role + operating contract (chat and code, in the prefix — no history mode notice) `agent/prompts/mode-reminder.ts`. One home per doctrine: `prompts/prompt-doctrine.inventory.test.ts`.
-- Controller wiring: `agent/agent-controller.ts`; submit composition: `agent/send-composer*.ts`.
+- Controller wiring: `agent/controller/agent-controller.ts`; submit composition: `agent/composer/send-composer*.ts`.
 
 ## Harness doctrine
 

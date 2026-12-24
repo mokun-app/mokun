@@ -1,4 +1,4 @@
-import { DELIVERABLE_FAMILY_EXAMPLES } from "./task-harness-deliverable-view.js";
+import { DELIVERABLE_FAMILY_EXAMPLES } from "./task-harness/task-harness-deliverable-view.js";
 import { afterAll, afterEach, describe, expect, it, beforeEach, vi } from "vitest";
 import {
   hasStructuredEnvelopeLeak,
@@ -27,7 +27,7 @@ import {
   resetLearnedProviderContextLimit
 } from "./orchestrator/prompt-compaction-policy.js";
 import { makeTempDir, makeTempDirSync } from "@mokun/core/test-support";
-import { ACT_CLASS_EXAMPLES, SNIFF_VIEW_EXAMPLES } from "./task-harness-semantic.js";
+import { ACT_CLASS_EXAMPLES, SNIFF_VIEW_EXAMPLES } from "./task-harness/task-harness-semantic.js";
 
 const profile: ModelRuntimeProfile = {
   idPattern: /test/,

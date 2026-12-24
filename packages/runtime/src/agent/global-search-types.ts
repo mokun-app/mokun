@@ -7,8 +7,8 @@ import type {
   GlobalSearchKind,
   GlobalSearchScope
 } from "./global-search-scope.js";
-import type { SessionMeta } from "./session-list-store.js";
-import type { SessionLike, SessionSearchHit } from "./session-search.js";
+import type { SessionMeta } from "./session/session-list-store.js";
+import type { SessionLike, SessionSearchHit } from "./session/session-search.js";
 
 export interface GlobalSearchHit {
   kind: GlobalSearchKind;

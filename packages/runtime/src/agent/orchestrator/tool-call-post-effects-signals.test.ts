@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildVerificationBlockedRecoveryMode } from "./recovery-mode.js";
 import { buildWriteRecoveryMode } from "./recovery-mode-builders.js";
-import { defaultTaskHarnessContext } from "../task-harness-types.js";
+import { defaultTaskHarnessContext } from "../task-harness/task-harness-types.js";
 import { LoopTurnContext } from "./loop-turn-context.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 import {

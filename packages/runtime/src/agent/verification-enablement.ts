@@ -11,7 +11,7 @@ import {
   buildVerificationBlockedRecoveryMode,
   type RecoveryModeState
 } from "./orchestrator/recovery-mode.js";
-import type { ServingClass } from "./task-harness-types.js";
+import type { ServingClass } from "./task-harness/task-harness-types.js";
 import { buildRepairPacket, type RepairPacket } from "./repair-packet.js";
 import { defaultCheckRank } from "./verification-check-family.js";
 import { MAX_QA_GATE_ABSOLUTE, MAX_QA_GATE_NUDGES, MAX_QA_GATE_TOTAL } from "./qa-gate.js";

@@ -5,7 +5,7 @@ import SwiftUI
 // consequences live here: actions name the chat they act on, and the list
 // reads every live chat's status from the runtime's `sessionActivity` map.
 
-/// One live chat's status (`agent/session-activity.ts` `SessionActivity`).
+/// One live chat's status (`agent/session/session-activity.ts` `SessionActivity`).
 /// A chat absent from the map is idle and not loaded.
 struct CompanionSessionActivity: Codable, Equatable {
     /// The runtime's one status word (`ActivityStatus`); it ranks asks over the spinner over a failure.

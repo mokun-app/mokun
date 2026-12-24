@@ -4,7 +4,7 @@
  * message) and what the run answered while the session was on.
  */
 
-import type { StoreMessage } from "../../agent/agent-store-types.js";
+import type { StoreMessage } from "../../agent/store/agent-store-types.js";
 
 /** Stamps the unstamped user and assistant messages from `startedAt` on; returns the same array when nothing changed. */
 export function stampTalkMessages(messages: StoreMessage[], startedAt: number): StoreMessage[] {

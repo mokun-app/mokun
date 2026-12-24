@@ -1,7 +1,7 @@
 import type { OrchestratorStatus } from "./orchestrator/types.js";
-import type { AgentControllerDeps } from "./agent-controller.js";
+import type { AgentControllerDeps } from "./controller/agent-controller.js";
 import { type ParsedComposerAction } from "./commands.js";
-import { type AgentStore } from "./agent-store.js";
+import { type AgentStore } from "./store/agent-store.js";
 import {
   runUserInitiatedCompaction,
   type UserCompactionHost

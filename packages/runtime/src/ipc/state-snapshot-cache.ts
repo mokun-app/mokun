@@ -1,4 +1,4 @@
-import type { ComposerQueueState, StoreMessage } from "../agent/agent-store-types.js";
+import type { ComposerQueueState, StoreMessage } from "../agent/store/agent-store-types.js";
 import type { ToolCallRecord } from "../agent/tool-call-record.js";
 import { projectToolCallRecordsLight } from "./tool-call-records-wire.js";
 

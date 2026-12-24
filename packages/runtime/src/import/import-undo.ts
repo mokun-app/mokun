@@ -10,7 +10,7 @@
  */
 import fs from "node:fs";
 
-import { listSessions } from "../agent/session-store.js";
+import { listSessions } from "../agent/session/session-store.js";
 import type { IpcServerDeps } from "../ipc/ipc-server-deps.js";
 import type { ImportUndoKept, IpcImportMethods } from "../ipc/protocol/import.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";

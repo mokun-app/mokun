@@ -25,7 +25,7 @@ Measured with invented data on a Linux container (4 CPUs, Node 22, SQLite 3.50),
 
 ### Sessions: what a save and a load cost
 
-A save follows what changed, not the transcript's size. `agent/session-prepared-messages.ts` keeps, per message object, its redacted form, stored JSON, activity key and where `sessions.db` holds that JSON; loading a chat hands this to the parsed messages and restoring hands it on to the live ones, so the first save after opening a chat redacts, serializes and hashes only what differs. A save diffs against the stored rows by that position and reads stored JSON only for a message it cannot place, so no in-memory copy of a large transcript is held for it. The write lock covers prepared statements only: a snapshot a peer made stale is planned again outside it.
+A save follows what changed, not the transcript's size. `agent/session/session-prepared-messages.ts` keeps, per message object, its redacted form, stored JSON, activity key and where `sessions.db` holds that JSON; loading a chat hands this to the parsed messages and restoring hands it on to the live ones, so the first save after opening a chat redacts, serializes and hashes only what differs. A save diffs against the stored rows by that position and reads stored JSON only for a message it cannot place, so no in-memory copy of a large transcript is held for it. The write lock covers prepared statements only: a snapshot a peer made stale is planned again outside it.
 
 Measured with invented data, ids in the form a restore writes, one run on the container above (ms):
 

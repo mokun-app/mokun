@@ -5,7 +5,7 @@
  * Runs lazily when a session is opened (boot / switch / peek) — not a bulk
  * rewrite of every session file on app launch.
  */
-import type { StoreMessage } from "../agent-store-types.js";
+import type { StoreMessage } from "../store/agent-store-types.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import { buildFilesChangedSummary, withDiffCounts } from "./build-files-changed-summary.js";
 import { turnCollapseFields } from "./build-turn-collapse-summary.js";

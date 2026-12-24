@@ -134,7 +134,7 @@ const FORBIDDEN_TWIN_BASENAMES: Record<string, string> = {
 };
 
 /** Pure user-text modules: every export counts as a classifier unless listed here. */
-const PURE_USER_TEXT_MODULES = ["agent/task-harness-act-class.ts"] as const;
+const PURE_USER_TEXT_MODULES = ["agent/task-harness/task-harness-act-class.ts"] as const;
 
 /** Exports of pure user-text modules that do not read user text. */
 const NON_CLASSIFIER_EXPORTS = new Set([
@@ -176,9 +176,9 @@ const USER_TEXT_CLASSIFIERS = [
 const CLASSIFIER_OWNERS = new Set([
   "agent/greenfield-task-detection.ts",
   // The snapshot owner's submit-text views, split out for size only.
-  "agent/task-harness-submit-views.ts",
-  "agent/task-harness-act-class.ts",
-  "agent/task-harness-semantic.ts",
+  "agent/task-harness/task-harness-submit-views.ts",
+  "agent/task-harness/task-harness-act-class.ts",
+  "agent/task-harness/task-harness-semantic.ts",
   "agent/standalone-html-policy.ts",
   "agent/orchestrator/run-goal-policy.ts",
   "agent/verification-check-family.ts"
@@ -253,8 +253,10 @@ describe("named-twin and task-shape owner inventory (AGENTS.md)", () => {
   });
 
   it("keeps TaskHarnessContext as the only task-shape snapshot type", () => {
-    const offenders = SOURCES.filter(({ rel }) => rel !== "agent/task-harness-types.ts").flatMap(
-      (source) => snapshotShapeDeclarations(source).map((name) => `${source.rel}: ${name}`)
+    const offenders = SOURCES.filter(
+      ({ rel }) => rel !== "agent/task-harness/task-harness-types.ts"
+    ).flatMap((source) =>
+      snapshotShapeDeclarations(source).map((name) => `${source.rel}: ${name}`)
     );
     expect(offenders).toEqual([]);
     expect(
@@ -376,7 +378,7 @@ const TOOL_NAME_TABLE_ALLOWLIST: Record<string, number> = {
   "agent/orchestrator/tool-result-budget.ts": 5,
   "agent/orchestrator/web-research-policy.ts": 1,
   "agent/orchestrator/write-completion-policy.ts": 1,
-  "agent/permission-ask-policy.ts": 1,
+  "agent/permission/permission-ask-policy.ts": 1,
   "agent/project-layer-renderer.ts": 1,
   "agent/project-map/project-map-guards.ts": 1,
   "agent/provenance/egress-destination-policy.ts": 2,

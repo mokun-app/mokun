@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { HarnessPolicyEngine } from "../policy/policy-engine.js";
-import { defaultTaskHarnessContext, type ServingClass } from "../task-harness-types.js";
+import {
+  defaultTaskHarnessContext,
+  type ServingClass
+} from "../task-harness/task-harness-types.js";
 import { LoopTurnContext } from "./loop-turn-context.js";
 import { filterRegularToolCalls, type ToolGuardSink } from "./tool-call-pre-guards.js";
 import type { PreGuardStep } from "./tool-call-pre-guards-types.js";

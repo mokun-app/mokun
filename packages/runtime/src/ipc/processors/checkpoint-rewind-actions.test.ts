@@ -4,7 +4,7 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { AgentStore } from "../../agent/agent-store.js";
+import { AgentStore } from "../../agent/store/agent-store.js";
 import { CheckpointManager } from "../../checkpoints/checkpoint-manager.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { revertCheckpointFile, rewindTo, type RewindParams } from "./checkpoint-rewind-actions.js";

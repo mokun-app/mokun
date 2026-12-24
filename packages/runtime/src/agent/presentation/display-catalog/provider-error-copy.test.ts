@@ -13,7 +13,7 @@ import {
   evaluateServingSnapshot,
   servingAdvisoryNoticePhrase
 } from "../../../diagnostics/serving-advisor.js";
-import { AgentStore } from "../../agent-store.js";
+import { AgentStore } from "../../store/agent-store.js";
 import { localizeWireMessages } from "../localize-wire.js";
 
 const quota = () =>

@@ -2,8 +2,11 @@
  * Attachment contracts shared by the registry, the decoder and the wiring.
  */
 
-import type { StoreAttachment, StoreAttachmentReference } from "../agent/agent-store-types.js";
-import type { DocumentAttachmentContext } from "../agent/composer-resume.js";
+import type {
+  StoreAttachment,
+  StoreAttachmentReference
+} from "../agent/store/agent-store-types.js";
+import type { DocumentAttachmentContext } from "../agent/composer/composer-resume.js";
 import type { ImageAttachment } from "../image/types.js";
 import type { DocumentArtifact } from "../tools/document/types.js";
 import type { AttachmentKind, AttachmentMediaClass } from "./attachment-classify.js";

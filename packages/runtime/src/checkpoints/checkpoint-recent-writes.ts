@@ -2,7 +2,7 @@
  * What a conversation wrote lately in a checkout: the paths of its newest two
  * checkpoint runs (the one in progress and the one before it), one row per
  * path. The read a sibling chat of the same checkout uses to see where its own
- * writes would overlap (`agent/session-messages.ts` `recentWrites`). A run is
+ * writes would overlap (`agent/session/session-messages.ts` `recentWrites`). A run is
  * stored after every tool call that wrote, so a running chat is covered.
  */
 import type { CheckpointManager } from "./checkpoint-manager.js";

@@ -15,7 +15,7 @@
  */
 
 import { latinEquivalentLength } from "../utils/text-segmentation.js";
-import { isSessionSourced } from "./session-messages.js";
+import { isSessionSourced } from "./session/session-messages.js";
 
 /** Tags the run prompt and a command expansion put around content the user did not write. */
 export const OUTSIDE_CONTENT_TAGS = ["external_input", "command_content"] as const;

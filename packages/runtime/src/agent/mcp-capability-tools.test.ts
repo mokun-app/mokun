@@ -4,9 +4,9 @@ import { mcpSchemaDigest } from "../tools/mcp-capability-search.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { AgentController } from "./agent-controller.js";
-import type { AgentControllerDeps } from "./agent-controller-deps.js";
-import { AgentStore } from "./agent-store.js";
+import { AgentController } from "./controller/agent-controller.js";
+import type { AgentControllerDeps } from "./controller/agent-controller-deps.js";
+import { AgentStore } from "./store/agent-store.js";
 import { MCP_NATIVE_ROUTE_MAX_TOOLS } from "../tools/mcp-tool-policy.js";
 import {
   MCP_CONNECT_APPROVE_OPTION,

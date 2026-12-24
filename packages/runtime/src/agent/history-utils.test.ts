@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { AgentState } from "./agent-store.js";
+import type { AgentState } from "./store/agent-store.js";
 import type { ProviderMessage } from "../provider/openai-compatible-gateway.js";
 import {
   resolveHistoryAfterConversationTruncate,

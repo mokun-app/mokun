@@ -442,7 +442,7 @@ export async function runHarnessAutoVerification(options: {
   sessionDelta?: QualitySessionDelta;
   /** Only applies at milestone `final`. Mid-session milestones unchanged. */
   evidenceTier?: EvidenceRequirementTier;
-  actClass?: import("./task-harness-types.js").UserActClass;
+  actClass?: import("./task-harness/task-harness-types.js").UserActClass;
   qualityPassRequested?: boolean;
   sliceRequiresBrowser?: boolean;
   /** User cancel: stop between and during checks instead of finishing them. */

@@ -13,7 +13,7 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { openSessionDbFile } from "../agent/session-db.js";
+import { openSessionDbFile } from "../agent/session/session-db.js";
 import {
   backupBeforeMigration,
   drainStorageEvents,

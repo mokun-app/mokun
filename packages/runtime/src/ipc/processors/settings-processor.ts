@@ -1,4 +1,4 @@
-import { withSessionThinkingState } from "../../agent/agent-store-session-reducers.js";
+import { withSessionThinkingState } from "../../agent/store/agent-store-session-reducers.js";
 import { rememberThinkingModeForModel } from "../../agent/thinking-mode-config.js";
 import type { AppSettings } from "../../settings/app-settings.js";
 import {

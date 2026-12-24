@@ -1,7 +1,7 @@
 /** The talk session's shared vocabulary: the state clients render and the ports it runs on. */
 
-import type { AgentStore } from "../../agent/agent-store.js";
-import type { StoreMessage } from "../../agent/agent-store-types.js";
+import type { AgentStore } from "../../agent/store/agent-store.js";
+import type { StoreMessage } from "../../agent/store/agent-store-types.js";
 import type { PresentationIcon } from "../../contracts/presentation-types.js";
 import type { SpeechOutputMode } from "../speech-playback-queue.js";
 import type { SpeechStreamRegistry } from "../speech-stream-registry.js";

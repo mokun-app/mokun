@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { requiresFinalVerificationTier } from "./phases/completion-verification.js";
 import { shouldEnforceStructuralYieldGate } from "./phases/finalize-turn-open-work.js";
-import { defaultTaskHarnessContext } from "../task-harness-types.js";
+import { defaultTaskHarnessContext } from "../task-harness/task-harness-types.js";
 import { LoopTurnContext } from "./loop-turn-context.js";
 
 describe("requiresFinalVerificationTier (H1 / M14)", () => {

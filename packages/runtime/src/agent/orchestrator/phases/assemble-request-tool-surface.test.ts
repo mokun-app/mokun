@@ -16,7 +16,10 @@ import type { ModelRuntimeProfile } from "../../../models/model-runtime-profile.
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { detectTaskHarnessContext } from "../../greenfield-task-detection.js";
-import { defaultTaskHarnessContext, type TaskHarnessContext } from "../../task-harness-types.js";
+import {
+  defaultTaskHarnessContext,
+  type TaskHarnessContext
+} from "../../task-harness/task-harness-types.js";
 import { makeTempDir } from "@mokun/core/test-support";
 import { SubmitInputState } from "../host-submit-input-state.js";
 

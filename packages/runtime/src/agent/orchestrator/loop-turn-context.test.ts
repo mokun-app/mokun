@@ -17,7 +17,7 @@ import {
   type RecoveryModeKind,
   type RecoveryModeState
 } from "./recovery-mode.js";
-import type { ServingClass } from "../task-harness-types.js";
+import type { ServingClass } from "../task-harness/task-harness-types.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 describe("LoopTurnContext response mode", () => {

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { BROWSER_PANE_ENGINES } from "../tools/definitions/browser-pane-tools.js";
-import type { AgentControllerDeps } from "./agent-controller-deps.js";
-import { ControllerToolSurface } from "./agent-controller-tool-surface.js";
-import type { AgentStore } from "./agent-store.js";
+import type { AgentControllerDeps } from "./controller/agent-controller-deps.js";
+import { ControllerToolSurface } from "./controller/agent-controller-tool-surface.js";
+import type { AgentStore } from "./store/agent-store.js";
 import { prepareControllerTools } from "./prepare-tools.js";
 
 type BrowserProperties = Record<string, { enum?: string[] }>;

@@ -16,7 +16,7 @@ import { describe, expect, it } from "vitest";
 const RUNTIME_SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CLI_SRC = path.resolve(RUNTIME_SRC, "../../cli/src");
 const OWNERS = new Set([
-  "runtime/agent/session-messages.ts",
+  "runtime/agent/session/session-messages.ts",
   "runtime/agent/user-authored-text.ts"
 ]);
 const ROW_SELECTORS = new Set(["filter", "find", "findLast", "some", "every", "flatMap"]);

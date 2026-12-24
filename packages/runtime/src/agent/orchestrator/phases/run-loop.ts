@@ -41,7 +41,7 @@ import {
   type ShellTaskOwner
 } from "../../../tools/definitions/handlers/shell/shell-task-owner.js";
 import { noteSuppressedError, toError } from "../../../utils/unknown-error.js";
-import { noteSessionRunStarted } from "../../session-write-conflict.js";
+import { noteSessionRunStarted } from "../../session/session-write-conflict.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
 
 /** The history the submit spine drives beyond what its phases need. */

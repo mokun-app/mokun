@@ -9,8 +9,8 @@
  */
 
 import type { IpcServerDeps } from "../ipc-server-deps.js";
-import type { AgentState } from "../../agent/agent-store-types.js";
-import { stripPlanApprovalMarkersState } from "../../agent/agent-store-message-reducers.js";
+import type { AgentState } from "../../agent/store/agent-store-types.js";
+import { stripPlanApprovalMarkersState } from "../../agent/store/agent-store-message-reducers.js";
 import {
   phrase,
   renderBasePhrase

@@ -14,8 +14,8 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { AgentEventBridge } from "../agent/agent-event-bridge.js";
-import { AgentStore } from "../agent/agent-store.js";
+import { AgentEventBridge } from "../agent/event-bridge/agent-event-bridge.js";
+import { AgentStore } from "../agent/store/agent-store.js";
 import type { AgentEventHandler, AnyAgentEvent } from "../agent/events.js";
 import { projectMessagesLightUncached } from "../ipc/turn-fidelity-plane.js";
 

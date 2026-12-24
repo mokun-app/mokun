@@ -1,7 +1,7 @@
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { AgentStore } from "../agent/agent-store.js";
+import { AgentStore } from "../agent/store/agent-store.js";
 import {
   getShellManager,
   killAllShellTasks

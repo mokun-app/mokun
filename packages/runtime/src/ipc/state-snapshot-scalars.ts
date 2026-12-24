@@ -1,6 +1,6 @@
 /** Scalar groups of the state snapshot that are decided in the runtime, so no client carries its own cut-offs. */
 
-import type { AgentState } from "../agent/agent-store-types.js";
+import type { AgentState } from "../agent/store/agent-store-types.js";
 import { contextUsageLevel } from "../agent/context-budget-advisor.js";
 import type { ShownGenerationPhase } from "../agent/generation-phase.js";
 import type { LocalEngineStatus } from "../local-engine/local-library-types.js";

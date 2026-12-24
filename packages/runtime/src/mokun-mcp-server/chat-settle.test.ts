@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { SessionActivity } from "../agent/session-activity.js";
+import type { SessionActivity } from "../agent/session/session-activity.js";
 import { judgeTurn, replyForSubmit, waitForTurn, type TurnProbe } from "./chat-settle.js";
 
 const T0 = 1_000_000;

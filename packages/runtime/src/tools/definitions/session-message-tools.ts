@@ -4,7 +4,7 @@ import { toolIcons } from "./tool-icons.js";
 /**
  * Talk to and read the other conversations of this Mokun app — chats running
  * in parallel, and saved ones a message reopens. Delivery, envelope, hop
- * budget and transcript reading: `agent/session-messages.ts`.
+ * budget and transcript reading: `agent/session/session-messages.ts`.
  */
 export const SESSION_MESSAGE_TOOLS: ProviderToolDefinition[] = [
   {

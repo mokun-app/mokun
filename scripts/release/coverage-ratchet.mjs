@@ -15,8 +15,8 @@ const SUMMARY_PATH = path.join(ROOT, "coverage/coverage-summary.json");
 const TOLERANCE = 1.0;
 
 export const CRITICAL_FILES = [
-  "packages/runtime/src/agent/permission-ask-policy.ts",
-  "packages/runtime/src/agent/permission-resolution.ts",
+  "packages/runtime/src/agent/permission/permission-ask-policy.ts",
+  "packages/runtime/src/agent/permission/permission-resolution.ts",
   "packages/runtime/src/tools/shell-safety-policy.ts",
   "packages/runtime/src/tools/shell-allowlist-policy.ts",
   "packages/runtime/src/permissions/policy-engine.ts",
@@ -27,8 +27,8 @@ export const CRITICAL_FILES = [
 ];
 
 export const CRITICAL_COVERAGE_TESTS = [
-  "packages/runtime/src/agent/permission-ask-policy.test.ts",
-  "packages/runtime/src/agent/permission-resolution.test.ts",
+  "packages/runtime/src/agent/permission/permission-ask-policy.test.ts",
+  "packages/runtime/src/agent/permission/permission-resolution.test.ts",
   "packages/runtime/src/utils/unknown-error.test.ts",
   "packages/runtime/src/tools/shell-safety-policy.test.ts",
   "packages/runtime/src/tools/shell-allowlist-policy.test.ts",

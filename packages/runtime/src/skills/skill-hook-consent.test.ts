@@ -9,7 +9,7 @@ import {
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import type { NoticeArgsByKind } from "../agent/agent-store-types.js";
+import type { NoticeArgsByKind } from "../agent/store/agent-store-types.js";
 import { renderNoticeText } from "../agent/presentation/display-catalog/notices.js";
 import { ProjectHookRunner, saveProjectHooksJson } from "../hooks/project-hooks.js";
 import type { ParkUserInput } from "../mcp/mcp-elicitation.js";

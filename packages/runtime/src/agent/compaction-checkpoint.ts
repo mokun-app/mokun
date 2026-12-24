@@ -7,7 +7,7 @@
  */
 import type { ProviderMessage } from "../provider/openai-compatible-gateway.js";
 import { messageContentText } from "../provider/openai-provider-types.js";
-import type { StoreMessage } from "./agent-store-types.js";
+import type { StoreMessage } from "./store/agent-store-types.js";
 import type { CompactionCheckpoint, RetainedAnchor } from "./compaction-checkpoint-types.js";
 import { truncate } from "../utils/text-utils.js";
 

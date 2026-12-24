@@ -3,7 +3,7 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { AgentStore } from "../../agent/agent-store.js";
+import { AgentStore } from "../../agent/store/agent-store.js";
 import {
   getShellManager,
   killAllShellTasks

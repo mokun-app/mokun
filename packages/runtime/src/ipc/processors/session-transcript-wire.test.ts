@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { StoreMessage } from "../../agent/agent-store-types.js";
+import type { StoreMessage } from "../../agent/store/agent-store-types.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { projectMessagesLightUncached, TurnFidelityPlane } from "../turn-fidelity-plane.js";
 

@@ -9,7 +9,7 @@ import type {
 import type { SteeringVerbosity } from "../../models/model-runtime-profile.js";
 import { recordIntervention } from "../intervention-telemetry.js";
 import { resolveEffectiveGuardTier } from "../harness-strictness.js";
-import type { ServingClass } from "../task-harness-types.js";
+import type { ServingClass } from "../task-harness/task-harness-types.js";
 import {
   formatSteeringGuidance,
   renderRefusalForVerdict,

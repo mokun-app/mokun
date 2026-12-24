@@ -3,7 +3,7 @@ import {
   readSessionTranscript,
   sendSessionMessage,
   type SessionMessagingHost
-} from "../../../agent/session-messages.js";
+} from "../../../agent/session/session-messages.js";
 import { scaleToolBudget } from "../../tool-call-context.js";
 
 const SESSION_MESSAGE_TOOL_NAMES = new Set([

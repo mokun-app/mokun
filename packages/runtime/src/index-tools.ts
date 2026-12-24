@@ -199,8 +199,11 @@ export {
 } from "./tools/chat-tool-profiles.js";
 export type { ForkServing } from "./agent/warm-side-call.js";
 export { MemoryConsolidator } from "./memory/memory-consolidator.js";
-export { runSessionTitleFork, sessionTitlePending } from "./agent/session-title-fork.js";
-export { pendingRequestTitles, runRequestTitleFork } from "./agent/session-request-titles.js";
+export { runSessionTitleFork, sessionTitlePending } from "./agent/session/session-title-fork.js";
+export {
+  pendingRequestTitles,
+  runRequestTitleFork
+} from "./agent/session/session-request-titles.js";
 export {
   MEMORY_NEAR_DUPLICATE_SIMILARITY,
   MEMORY_RELATED_SIMILARITY
@@ -216,26 +219,26 @@ export {
   type MessageCitation,
   type SessionMessageOrigin,
   type SubAgentInfo
-} from "./agent/agent-store.js";
+} from "./agent/store/agent-store.js";
 export {
   APP_SCOPED_STATE_KEYS,
   appScopedState,
   withSessionThinkingState,
   type AppScopedState
-} from "./agent/agent-store-session-reducers.js";
+} from "./agent/store/agent-store-session-reducers.js";
 export { extractWebCitations } from "./agent/formatters/citations.js";
-export { setSessionOrigin, markSessionOpened } from "./agent/session-run-origin-store.js";
-export type { SessionRunOrigin, SessionRunTrigger } from "./agent/session-run-origin.js";
-export { SessionSearchService, type SessionSearchHit } from "./agent/session-search.js";
+export { setSessionOrigin, markSessionOpened } from "./agent/session/session-run-origin-store.js";
+export type { SessionRunOrigin, SessionRunTrigger } from "./agent/session/session-run-origin.js";
+export { SessionSearchService, type SessionSearchHit } from "./agent/session/session-search.js";
 export {
   GlobalSearchService,
   type GlobalSearchParams,
   type GlobalSearchResult
 } from "./agent/global-search.js";
-export { AgentController, type AgentControllerDeps } from "./agent/agent-controller.js";
+export { AgentController, type AgentControllerDeps } from "./agent/controller/agent-controller.js";
 export { DocSyncController, type DocSyncControllerState } from "./docsync/docsync-controller.js";
 export { handleSlashCommand } from "./agent/slash-handlers.js";
-export { sessionDbPathFor } from "./agent/session-db.js";
+export { sessionDbPathFor } from "./agent/session/session-db.js";
 export { surfaceStorageEvents } from "./agent/storage-notices.js";
 export {
   getCavemanSystemPrompt,
@@ -276,7 +279,7 @@ export {
   EMPTY_SESSION_PINS,
   normalizeSessionPins,
   type SessionComposerPins
-} from "./agent/session-pins.js";
+} from "./agent/session/session-pins.js";
 export {
   exportSessionTranscript,
   exportSessionJson,
@@ -284,8 +287,8 @@ export {
   type SessionExportFormat,
   type SessionExportResult,
   type SessionJsonExportInput
-} from "./agent/session-export.js";
-export { sliceMessagesThroughUserMessage } from "./agent/session-fork.js";
+} from "./agent/session/session-export.js";
+export { sliceMessagesThroughUserMessage } from "./agent/session/session-fork.js";
 export {
   adoptPeerMainModelPick,
   defaultMainModelPick,
@@ -332,24 +335,24 @@ export {
   restoreSessionMessages,
   restoreTodosFromSession,
   parseTodosFromRaw
-} from "./agent/session-restore.js";
+} from "./agent/session/session-restore.js";
 export {
   createSessionWorktree,
   resolveSessionEffectiveWorkspace,
   resolveSessionRepoRoot,
   type SessionWorktreeBinding
-} from "./agent/session-worktree.js";
+} from "./agent/session/session-worktree.js";
 export {
   discardSessionWorktree,
   unbindSessionWorktree,
   type DiscardSessionWorktreeFailureCode,
   type DiscardSessionWorktreeOutcome
-} from "./agent/session-worktree-discard.js";
+} from "./agent/session/session-worktree-discard.js";
 export {
   registerActiveSessionWriteScope,
   unregisterActiveSessionWriteScope
-} from "./agent/session-write-conflict.js";
-export { removeSessionScratch } from "./agent/session-scratch.js";
+} from "./agent/session/session-write-conflict.js";
+export { removeSessionScratch } from "./agent/session/session-scratch.js";
 export {
   migrateTurnPresentations,
   type TurnPresentationMigrateResult
@@ -570,8 +573,8 @@ export {
   type WorkspaceGrantAccess,
   type WorkspaceGrantOrigin
 } from "./tools/definitions/handlers/sandbox-roots.js";
-export { sessionGrantPaths, sessionWorkingFolder } from "./agent/session-grants.js";
-export { listStoredSessionFolders } from "./agent/session-list-store.js";
+export { sessionGrantPaths, sessionWorkingFolder } from "./agent/session/session-grants.js";
+export { listStoredSessionFolders } from "./agent/session/session-list-store.js";
 export { configureDocumentArtifactDiskCache } from "./tools/document/artifact-cache.js";
 export {
   planFolderTranscription,
@@ -610,7 +613,7 @@ export { captureBaselinesOnFirstWrite } from "./tools/browser-pane/browser-pane-
 export { createRecentPagesStore } from "./tools/browser-pane/browser-pane-recent-pages.js";
 export { devServerOriginsOfSession } from "./tools/browser-pane/browser-pane-dev-origins.js";
 export { ownedResourcesOfSession } from "./permissions/session-owned-resources.js";
-export { sessionScratchRel } from "./agent/session-scratch.js";
+export { sessionScratchRel } from "./agent/session/session-scratch.js";
 export {
   GitStripMonitor,
   readGitStripLocal,

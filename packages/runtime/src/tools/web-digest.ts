@@ -26,7 +26,7 @@ import {
   type WarmTurnSurface
 } from "../agent/warm-side-call.js";
 import { structuredReplyUsesGrammar } from "../agent/harness-strictness.js";
-import type { ServingClass } from "../agent/task-harness-types.js";
+import type { ServingClass } from "../agent/task-harness/task-harness-types.js";
 import type { ProviderGateway } from "../provider/provider-types.js";
 import { endpointDecodeWidth } from "../provider/serving-slots.js";
 import { WEB_FANOUT_MAX_URLS } from "./definitions/handlers/web-tool-handlers-types.js";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { StoreMessage } from "../agent-store-types.js";
+import type { StoreMessage } from "../store/agent-store-types.js";
 import { messageActionsById, withMessageActions } from "./message-actions.js";
 
 function row(partial: Partial<StoreMessage> & Pick<StoreMessage, "id" | "role">): StoreMessage {

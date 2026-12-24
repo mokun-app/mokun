@@ -29,7 +29,7 @@ import { truncate } from "../../utils/text-utils.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import { asRecord, asScalarString } from "../../utils/unknown-record.js";
 import { structuredReplyUsesGrammar } from "../harness-strictness.js";
-import type { ServingClass } from "../task-harness-types.js";
+import type { ServingClass } from "../task-harness/task-harness-types.js";
 import {
   parseGrants,
   parseTriggers,

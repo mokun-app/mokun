@@ -35,7 +35,7 @@ import {
   type ProjectArtifactEntry,
   type ProjectArtifactsListing
 } from "../chat/chat-files.js";
-import type { SessionMeta } from "./session-list-store.js";
+import type { SessionMeta } from "./session/session-list-store.js";
 import type {
   GlobalSearchDeps,
   GlobalSearchHit,
@@ -54,7 +54,7 @@ import {
   type GlobalSearchKind,
   type GlobalSearchScope
 } from "./global-search-scope.js";
-import { canonicalizeSessionWorkspace } from "./session-workspace-scope.js";
+import { canonicalizeSessionWorkspace } from "./session/session-workspace-scope.js";
 
 export { globalMatchScore };
 export type {

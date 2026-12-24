@@ -12,7 +12,7 @@
  * AGENTS.md: one plane owns commit/withdraw policy; gates stay pure signals.
  */
 
-import type { UserActClass } from "../task-harness-types.js";
+import type { UserActClass } from "../task-harness/task-harness-types.js";
 
 /** User ask vs act — drives how aggressive plan-recovery is. */
 export type ChatTurnUserIntent = "ask" | "act";

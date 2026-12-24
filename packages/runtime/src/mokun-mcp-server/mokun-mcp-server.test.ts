@@ -4,8 +4,8 @@ import { Client, type Transport } from "@modelcontextprotocol/client";
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { SessionData, SessionMeta } from "../agent/session-store.js";
-import type { SessionActivity } from "../agent/session-activity.js";
+import type { SessionData, SessionMeta } from "../agent/session/session-store.js";
+import type { SessionActivity } from "../agent/session/session-activity.js";
 import { APP_NOT_RUNNING, MokunMcpBackend, type MokunMcpBackendDeps } from "./mokun-mcp-backend.js";
 import { serveMokunMcpStdio } from "./mokun-mcp-server.js";
 import { MOKUN_MCP_TOOLS } from "./mokun-mcp-tools.js";

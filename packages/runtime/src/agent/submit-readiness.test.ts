@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { AgentController } from "./agent-controller.js";
-import { AgentStore } from "./agent-store.js";
+import { AgentController } from "./controller/agent-controller.js";
+import { AgentStore } from "./store/agent-store.js";
 import { awaitSubmitReadiness, type SubmitReadinessGate } from "./submit-readiness.js";
 import type { ChatCompletionChunk } from "../provider/openai-compatible-gateway.js";
 import { makeTempDirSync } from "@mokun/core/test-support";

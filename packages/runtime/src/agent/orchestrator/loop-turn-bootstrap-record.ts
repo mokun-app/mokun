@@ -1,5 +1,5 @@
 import type { SubmitBootstrapTelemetry } from "../bootstrap-timing.js";
-import type { LiveSessionPeer } from "../session-write-conflict.js";
+import type { LiveSessionPeer } from "../session/session-write-conflict.js";
 
 /** What the submit start produced for the run: project layer, map switches, timings, session peers. */
 export class LoopBootstrapRecord {

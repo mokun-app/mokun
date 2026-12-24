@@ -86,7 +86,7 @@ Checkpoints complement git — they cover the uncommitted, mid-task state git ca
 
 ## Permissions
 
-Every tool call passes the permission middleware (`agent/permission-middleware.ts`) after the guard spine. Static risk is two-tier (`low` runs, `medium` asks — `DEFAULT_TOOL_RISK_MAP`); hard denials come from deny rules and plan mode; the shell safety policy asks.
+Every tool call passes the permission middleware (`agent/permission/permission-middleware.ts`) after the guard spine. Static risk is two-tier (`low` runs, `medium` asks — `DEFAULT_TOOL_RISK_MAP`); hard denials come from deny rules and plan mode; the shell safety policy asks.
 
 ### Approval modes
 

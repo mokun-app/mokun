@@ -121,7 +121,7 @@
       "kind": "code-or-enum",
       "note": "curl/wget option names that take a value (CLI tokens, not words) — reviewed 2026-10-30"
     },
-    "agent/session-manifest.ts": {
+    "agent/session/session-manifest.ts": {
       "count": 1,
       "kind": "code-or-enum",
       "note": "tool names the peer line may name (send_session_message, read_session)"

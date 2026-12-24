@@ -11,7 +11,10 @@ import {
   isTransientRecoveryMode,
   resolveRecoveryArmPrecedence
 } from "./recovery-mode.js";
-import { defaultTaskHarnessContext, type ServingClass } from "../task-harness-types.js";
+import {
+  defaultTaskHarnessContext,
+  type ServingClass
+} from "../task-harness/task-harness-types.js";
 
 function contextFor(servingClass: ServingClass): LoopTurnContext {
   return new LoopTurnContext({ taskHarness: { ...defaultTaskHarnessContext(), servingClass } });

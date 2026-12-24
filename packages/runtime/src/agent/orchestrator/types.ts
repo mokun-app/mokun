@@ -11,8 +11,8 @@ import type { ModelSelectionResult, ToolDescriptor } from "../sub-agent.js";
 import type { MemoryContextInjector } from "../../memory/memory-context-injector.js";
 import type { ImageAttachment, ImageBudgetPolicy } from "../../image/types.js";
 import type { PermissionPolicyEngine, RiskTier } from "../../permissions/policy-engine.js";
-import type { PermissionController } from "../permission-middleware.js";
-import type { PermissionAskHostContext } from "../permission-ask-policy.js";
+import type { PermissionController } from "../permission/permission-middleware.js";
+import type { PermissionAskHostContext } from "../permission/permission-ask-policy.js";
 import type { ProjectHookRunner } from "../../hooks/project-hooks.js";
 import type { ReplayTraceRecorder } from "../../replay/trace-recorder.js";
 import type { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
@@ -236,7 +236,9 @@ export interface AgentOrchestratorConfig {
     history: import("../context-epoch/controller.js").ContextUpdateSink
   ) => Promise<void>;
   /** Submit snapshot consumers must use instead of re-classifying user text. */
-  onTaskHarnessContext?: (context: import("../task-harness-types.js").TaskHarnessContext) => void;
+  onTaskHarnessContext?: (
+    context: import("../task-harness/task-harness-types.js").TaskHarnessContext
+  ) => void;
 }
 
 /** One steered queue item as the running agent receives it. */
@@ -244,6 +246,6 @@ export interface SteeredUserInput {
   text: string;
   /** UserPromptSubmit hook `additionalContext` for this message. */
   hookContext?: string;
-  /** Sent by another conversation (`agent/session-messages.ts`), not by the user. */
+  /** Sent by another conversation (`agent/session/session-messages.ts`), not by the user. */
   fromSession?: boolean;
 }

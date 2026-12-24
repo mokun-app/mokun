@@ -4,10 +4,10 @@ import { settleRenderedCommand, isWorkspaceCommand } from "./prompt-command-orig
 import { assessHighRiskText } from "./provenance/high-risk-action-guard.js";
 import { collectUserDestinations } from "./provenance/egress-destination-policy.js";
 import { UntrustedContentLedger } from "./provenance/untrusted-content-ledger.js";
-import { renderSessionMessage } from "./session-messages.js";
+import { renderSessionMessage } from "./session/session-messages.js";
 import { trustedUserTexts, userAuthoredText, wrapOutsideContent } from "./user-authored-text.js";
-import { lastUserTextForResume } from "./composer-resume.js";
-import type { AgentState } from "./agent-store-types.js";
+import { lastUserTextForResume } from "./composer/composer-resume.js";
+import type { AgentState } from "./store/agent-store-types.js";
 import type { CommandFile } from "./command-files.js";
 
 const ORIGIN = { sessionId: "s-1", hop: 1 } as const;

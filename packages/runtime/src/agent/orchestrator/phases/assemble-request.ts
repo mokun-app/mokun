@@ -48,7 +48,7 @@ import {
 import type { LoopTurnContext } from "../loop-turn-context.js";
 import { COMPACTION_SURFACE_PRUNE_REASON } from "../../prepare-tools-shared.js";
 import { maybeApplyHighRungAutoLocate } from "../discovery-auto-locate.js";
-import { resolveSessionContextTail } from "../../session-manifest.js";
+import { resolveSessionContextTail } from "../../session/session-manifest.js";
 import { buildContextBreakdown } from "../../context-breakdown.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";

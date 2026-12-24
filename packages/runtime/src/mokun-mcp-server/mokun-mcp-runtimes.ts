@@ -4,7 +4,7 @@
  * runtime it is live in, else the one of its project folder, else the chat
  * runtime.
  */
-import type { SessionActivity } from "../agent/session-activity.js";
+import type { SessionActivity } from "../agent/session/session-activity.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 import {
   LiveRuntimeClient,

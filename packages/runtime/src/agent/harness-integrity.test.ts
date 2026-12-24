@@ -2,7 +2,7 @@ import { rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { classifyUserActClass } from "./task-harness-act-class.js";
+import { classifyUserActClass } from "./task-harness/task-harness-act-class.js";
 import { prepareBehavioralBugRecovery } from "./behavioral-bug-policy.js";
 import { resolveModelRuntimeProfile } from "../models/model-runtime-profile.js";
 import { makeTempDir } from "@mokun/core/test-support";

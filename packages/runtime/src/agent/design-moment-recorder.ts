@@ -10,9 +10,9 @@
 import { designMomentEvent, type DesignMomentInput } from "../design/design-moments.js";
 import type { ReplayTraceRecorder } from "../replay/trace-recorder.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import type { AgentControllerDeps } from "./agent-controller-deps.js";
-import type { ControllerSessionState } from "./agent-controller-session-state.js";
-import type { AgentStore } from "./agent-store.js";
+import type { AgentControllerDeps } from "./controller/agent-controller-deps.js";
+import type { ControllerSessionState } from "./controller/agent-controller-session-state.js";
+import type { AgentStore } from "./store/agent-store.js";
 
 export class DesignMomentRecorder {
   /** Made on the first moment of a conversation no submit has run in yet. */

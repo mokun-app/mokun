@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import type { AgentState } from "../agent/agent-store-types.js";
+import type { AgentState } from "../agent/store/agent-store-types.js";
 import {
   resolvePermissionAskPreflight,
   type PermissionAskPreflightInput,
   type PermissionAskPrompt
-} from "../agent/permission-ask-policy.js";
+} from "../agent/permission/permission-ask-policy.js";
 import { evaluatePathBoundary } from "../agent/policy/path-boundary-policy.js";
 import {
   permissionCardPhrases,

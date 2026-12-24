@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ComposerAdmissionLedger } from "../../agent/composer-admission-ledger.js";
+import { ComposerAdmissionLedger } from "../../agent/composer/composer-admission-ledger.js";
 import {
   phrase,
   renderBasePhrase

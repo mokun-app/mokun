@@ -7,7 +7,11 @@
 
 import type { GuardDefinition, GuardTier } from "./policy/types.js";
 import { getGuardDefinition } from "./policy/guard-registry.js";
-import type { ServingClass, UserActClass, WorkspaceOccupancy } from "./task-harness-types.js";
+import type {
+  ServingClass,
+  UserActClass,
+  WorkspaceOccupancy
+} from "./task-harness/task-harness-types.js";
 import type { RunGoal } from "./orchestrator/run-goal-policy.js";
 import type { RecoveryModeKind } from "./orchestrator/recovery-mode.js";
 import { RECOVERY_MODE_CLASSIFICATION } from "./harness-strictness-recovery-modes.js";

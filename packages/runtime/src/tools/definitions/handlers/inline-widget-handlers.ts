@@ -1,4 +1,4 @@
-import type { InlineWidgetKind } from "../../../agent/agent-store-types.js";
+import type { InlineWidgetKind } from "../../../agent/store/agent-store-types.js";
 import { normalizeChartSpec, type ChartSpec } from "../../chart/chart-spec.js";
 import { coerceJsonArray } from "./tool-arg-utils.js";
 import { asRecordOrEmpty } from "../../../utils/unknown-record.js";

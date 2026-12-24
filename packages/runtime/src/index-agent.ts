@@ -33,7 +33,7 @@ export type { StreamingTelemetryCallbacks } from "./provider/openai-compatible-g
 export {
   createPermissionMiddleware,
   type PermissionController
-} from "./agent/permission-middleware.js";
+} from "./agent/permission/permission-middleware.js";
 export {
   createSessionShellGrants,
   type SessionShellGrants,
@@ -48,9 +48,9 @@ export {
   formatPermissionRejection,
   type PermissionResolution,
   type PermissionRejectCode
-} from "./agent/permission-resolution.js";
+} from "./agent/permission/permission-resolution.js";
 export { browserApprovalPageOf } from "./agent/formatters/tool-labels-browser-approval.js";
-export { buildNonCommandPermissionReason } from "./agent/permission-ask-subject.js";
+export { buildNonCommandPermissionReason } from "./agent/permission/permission-ask-subject.js";
 export {
   AUTO_APPROVE_SHELL_CONTROL_TOOLS,
   resolvePermissionAskPreflight,
@@ -58,7 +58,7 @@ export {
   type PermissionAskPreflightInput,
   type PermissionAskHostContext,
   type PermissionAskPrompt
-} from "./agent/permission-ask-policy.js";
+} from "./agent/permission/permission-ask-policy.js";
 export {
   enqueuePermissionAsk,
   completePermissionAsk,
@@ -66,7 +66,7 @@ export {
   pendingPermissionQueueDepth,
   type PermissionAskEnqueueSlot,
   type ParkedPermissionAsk
-} from "./agent/permission-ask-queue.js";
+} from "./agent/permission/permission-ask-queue.js";
 export {
   parkUserInputAsk,
   completeUserInputAsk,
@@ -399,8 +399,8 @@ export {
   type ActivityStatus,
   type ChatStatus,
   type SessionActivity
-} from "./agent/session-activity.js";
-export { normalizeComposerQueueItem } from "./agent/composer-queue.js";
+} from "./agent/session/session-activity.js";
+export { normalizeComposerQueueItem } from "./agent/composer/composer-queue.js";
 export {
   MAX_SESSION_MESSAGE_HOPS,
   listSessionPeers,
@@ -411,7 +411,7 @@ export {
   type SessionMessagingHost,
   type SessionPeer,
   type SessionWrites
-} from "./agent/session-messages.js";
+} from "./agent/session/session-messages.js";
 export { userAuthoredText, wrapOutsideContent } from "./agent/user-authored-text.js";
 export {
   TurnFidelityPlane,

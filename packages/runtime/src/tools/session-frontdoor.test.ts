@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { AgentStore } from "../agent/agent-store.js";
-import type { SessionMessageEndpoint, SessionMessagingHost } from "../agent/session-messages.js";
+import { AgentStore } from "../agent/store/agent-store.js";
+import type {
+  SessionMessageEndpoint,
+  SessionMessagingHost
+} from "../agent/session/session-messages.js";
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
 import { executeBuiltinTool } from "./definitions/builtin-tool-executor.js";
 import type { BuiltinToolExecutorDeps } from "./definitions/builtin-tool-executor.js";

@@ -9,7 +9,7 @@ import {
   readSession,
   saveSession,
   updateSessionRecord
-} from "../agent/session-store.js";
+} from "../agent/session/session-store.js";
 import type { AppSettings } from "../settings/app-settings.js";
 import type { ImportApp, ImportedConversation } from "./import-bundle.js";
 

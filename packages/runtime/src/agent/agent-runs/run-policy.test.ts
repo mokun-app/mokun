@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
-import { seedSubmitUntrustedInput } from "../send-composer-seed.js";
+import { seedSubmitUntrustedInput } from "../composer/send-composer-seed.js";
 import {
   AGENT_RUN_RETENTION,
   agentRunUntrustedInput,

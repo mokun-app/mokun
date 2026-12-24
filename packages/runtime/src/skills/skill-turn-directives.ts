@@ -3,7 +3,7 @@
  * for skills that own their deliverable (`owns_output`).
  */
 
-import type { StoreMessage } from "../agent/agent-store.js";
+import type { StoreMessage } from "../agent/store/agent-store.js";
 import { skillOwnsVisualOutput, type SkillOutputPolicyInput } from "./skill-output-policy.js";
 
 export interface SkillTurnDirectiveInput {

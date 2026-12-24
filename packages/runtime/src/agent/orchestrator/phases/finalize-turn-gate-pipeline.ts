@@ -9,7 +9,7 @@ import {
   deliverableFamilyTool,
   deliverableGateFamily,
   type DeliverableFamily
-} from "../../task-harness-deliverable-view.js";
+} from "../../task-harness/task-harness-deliverable-view.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import { resolveEffectiveStrictness } from "../../harness-strictness.js";
 import { collectSubmitDocumentEvidence } from "../../evidence/numeric-claims.js";

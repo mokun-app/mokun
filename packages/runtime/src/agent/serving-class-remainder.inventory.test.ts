@@ -20,7 +20,7 @@ import {
   shouldArmRecoveryMode,
   shouldUseAdvisoryProjectMapLayout
 } from "./harness-strictness.js";
-import type { ServingClass } from "./task-harness-types.js";
+import type { ServingClass } from "./task-harness/task-harness-types.js";
 
 const SERVING_CLASSES = new Set(["local_fragile", "local_capable", "hosted"]);
 

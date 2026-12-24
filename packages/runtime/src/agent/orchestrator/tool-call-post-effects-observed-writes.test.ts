@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 import { VANILLA_WEB_STUBS } from "../../tools/stack-bootstrap/scaffold-fingerprint.js";
 
-import { defaultTaskHarnessContext } from "../task-harness-types.js";
+import { defaultTaskHarnessContext } from "../task-harness/task-harness-types.js";
 import { LoopTurnContext } from "./loop-turn-context.js";
 import {
   bookObservedToolWrites,

@@ -7,7 +7,7 @@
 import {
   normalizeComposerQueueItem,
   resolveComposerSendDisposition
-} from "../../agent/composer-queue.js";
+} from "../../agent/composer/composer-queue.js";
 import type { ComposerCommandHint } from "../../agent/commands.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";

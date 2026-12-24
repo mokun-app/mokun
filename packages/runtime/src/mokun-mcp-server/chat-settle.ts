@@ -9,7 +9,7 @@
  * the submit), or, when that row cannot be found, an assistant message
  * created after the submit.
  */
-import type { SessionActivity } from "../agent/session-activity.js";
+import type { SessionActivity } from "../agent/session/session-activity.js";
 
 export interface SettleMessage {
   role?: string;

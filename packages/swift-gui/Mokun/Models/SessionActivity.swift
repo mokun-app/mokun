@@ -1,6 +1,6 @@
 // Models/SessionActivity.swift
 // Every live chat's status — the runtime-owned `sessionActivity` map
-// (runtime `agent/session-activity.ts`, Parallel Sessions L5).
+// (runtime `agent/session/session-activity.ts`, Parallel Sessions L5).
 
 import Foundation
 

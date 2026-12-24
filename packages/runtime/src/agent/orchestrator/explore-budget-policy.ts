@@ -22,7 +22,7 @@ import { shellCommandFromToolCall } from "./discovery-craft-policy.js";
 import { readTargetPaths } from "./tool-call-parsing.js";
 import { isWorkspaceDiscoveryCall } from "./tool-progress-classes.js";
 import type { RunGoal } from "./run-goal-policy.js";
-import type { ServingClass, UserActClass } from "../task-harness-types.js";
+import type { ServingClass, UserActClass } from "../task-harness/task-harness-types.js";
 import type { EvidenceRequirementTier } from "../harness-check-plan.js";
 import { resolveHarnessBudgetLimit } from "../harness-strictness.js";
 import { TOOL_RESULT_ARCHIVE_DIR } from "./tool-result-budget.js";

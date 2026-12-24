@@ -1,7 +1,10 @@
 import { realpathSync } from "node:fs";
 import path from "node:path";
 
-import { noteSessionShellWrites, openForeignWriteWindow } from "../agent/session-write-conflict.js";
+import {
+  noteSessionShellWrites,
+  openForeignWriteWindow
+} from "../agent/session/session-write-conflict.js";
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
 import {
   beginShellGhost,

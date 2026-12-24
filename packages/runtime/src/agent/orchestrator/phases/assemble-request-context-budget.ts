@@ -33,7 +33,7 @@ import { compactBeforeSend, type CompactBeforeSendHost } from "./assemble-reques
 import { appendEphemeralTails, type TailHost } from "./assemble-request-tails.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import { applyInbandDialectToRequest } from "../../dialect/inband-render.js";
-import type { UserActClass } from "../../task-harness-types.js";
+import type { UserActClass } from "../../task-harness/task-harness-types.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
 
 export { formatResearchModeTail, shouldInjectResearchModeTail } from "./assemble-request-tails.js";

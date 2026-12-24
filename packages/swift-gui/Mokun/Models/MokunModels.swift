@@ -69,7 +69,7 @@ struct StoreMessage: Codable, Identifiable {
     let inlineWidget: InlineWidget?
     /// Said or answered inside a talk session (runtime `speech/talk/talk-stamp.ts`).
     var talk: TalkStamp? = nil
-    /// Set when another chat sent this user-role message (runtime `agent/session-messages.ts`).
+    /// Set when another chat sent this user-role message (runtime `agent/session/session-messages.ts`).
     var fromSession: SessionMessageSender? = nil
     /// Canonical turn-step presentation from the runtime presentation plane.
     var presentation: MessagePresentation? = nil

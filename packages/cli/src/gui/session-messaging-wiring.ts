@@ -1,7 +1,7 @@
 // ── Session messaging ──────────────────────────────────────────────────────
 // One conversation's view of the others in this runtime, for `list_sessions`
 // / `read_session` / `send_session_message`. Delivery, envelope, hop budget
-// and transcript text are runtime policy (`agent/session-messages.ts`); this
+// and transcript text are runtime policy (`agent/session/session-messages.ts`); this
 // only resolves scopes: a live chat as it is, a saved one read from the store
 // or opened in the background like an IPC send.
 import path from "node:path";

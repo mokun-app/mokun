@@ -10,7 +10,7 @@
  * calibrated: see the constants' comment in the view.
  */
 
-import type { DeliverableFamily } from "../../agent/task-harness-deliverable-view.js";
+import type { DeliverableFamily } from "../../agent/task-harness/task-harness-deliverable-view.js";
 
 export interface DeliverableRow {
   text: string;

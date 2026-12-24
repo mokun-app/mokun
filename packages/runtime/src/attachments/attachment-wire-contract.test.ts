@@ -16,8 +16,8 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { AgentStore } from "../agent/agent-store.js";
-import { toStoreDocumentAttachment } from "../agent/composer-resume.js";
+import { AgentStore } from "../agent/store/agent-store.js";
+import { toStoreDocumentAttachment } from "../agent/composer/composer-resume.js";
 import { resolveAttachmentCitations } from "../agent/formatters/attachment-citations.js";
 import { handleAttachmentAction } from "../ipc/processors/attachment-processor.js";
 import { resolveAttachmentsForSend } from "../ipc/processors/generation-attachments.js";

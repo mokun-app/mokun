@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
-import { defaultTaskHarnessContext } from "../task-harness-types.js";
+import { defaultTaskHarnessContext } from "../task-harness/task-harness-types.js";
 import type { TaskHarnessContext } from "../greenfield-task-detection.js";
 import type { SlicePlanState } from "../slice-orchestrator.js";
 import { updateActiveEpochSliceState } from "../workplan/tool.js";

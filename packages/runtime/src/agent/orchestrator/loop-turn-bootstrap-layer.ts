@@ -10,7 +10,7 @@ import {
   localizationTokensForLayer
 } from "../code-localization.js";
 import type { ProjectKnowledgeSearchResult } from "../../project-knowledge/project-knowledge-types.js";
-import { refineFileAcquisitionIntent } from "../task-harness-semantic.js";
+import { refineFileAcquisitionIntent } from "../task-harness/task-harness-semantic.js";
 import {
   buildFileAcquisitionPlaybook,
   shouldInjectFileAcquisitionPlaybook

@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import type { ServingClass, UserActClass } from "../task-harness-types.js";
+import type { ServingClass, UserActClass } from "../task-harness/task-harness-types.js";
 import { LoopTurnContext } from "./loop-turn-context.js";
 import { defaultTaskHarnessContext } from "../greenfield-task-detection.js";
 import { RecoveryEngine, type RecoveryEvent } from "./recovery-engine.js";

@@ -4,7 +4,7 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
-import { browserHostRememberRule } from "../agent/permission-ask-policy.js";
+import { browserHostRememberRule } from "../agent/permission/permission-ask-policy.js";
 
 import {
   checkPermissionRule,

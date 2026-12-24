@@ -7,7 +7,7 @@
  * snapshots the chat itself read.
  */
 
-import type { StoreMessage } from "../../agent/agent-store-types.js";
+import type { StoreMessage } from "../../agent/store/agent-store-types.js";
 import {
   resolveBrowserPaneCall,
   type BrowserPaneCall

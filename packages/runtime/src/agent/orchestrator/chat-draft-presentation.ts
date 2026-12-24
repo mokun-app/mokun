@@ -6,7 +6,7 @@ import { recordDiscard } from "../intervention-telemetry.js";
 import type { TurnDiscardEventAudit } from "../events.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import type { OrchestratorHost } from "./phases/types.js";
-import type { TurnEnding } from "../agent-store-types.js";
+import type { TurnEnding } from "../store/agent-store-types.js";
 import type { StreamRepetitionCut } from "./stream-handler.js";
 import { truncate, truncateStart } from "../../utils/text-utils.js";
 import { phrase, renderBasePhrase } from "../presentation/display-catalog/render-phrase.js";

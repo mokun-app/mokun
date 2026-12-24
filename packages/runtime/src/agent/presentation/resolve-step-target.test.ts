@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { makeWorkspaceGrant } from "../../tools/definitions/handlers/sandbox-roots.js";
-import { AgentEventBridge } from "../agent-event-bridge.js";
-import { AgentStore } from "../agent-store.js";
+import { AgentEventBridge } from "../event-bridge/agent-event-bridge.js";
+import { AgentStore } from "../store/agent-store.js";
 import type { AgentEventHandler, AnyAgentEvent, EventSubscription } from "../events.js";
 import { resolveStepTarget, resolveStepTargetPath } from "./resolve-step-target.js";
 

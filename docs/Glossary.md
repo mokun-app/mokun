@@ -19,13 +19,13 @@ Three words come up in every entry:
 ## Act class
 
 - **Meaning:** what the user asked this submit to do: `ask`, `bounded_act`, `until_done`, `bug_report` or `greenfield_build`. Decided from disk facts and pasted failure output, with the [contrastive overlay](#contrastive-overlay) as a hint, never from keyword lists.
-- **Owners:** `agent/task-harness-act-class.ts`, `agent/task-harness-semantic.ts`, `agent/task-harness-types.ts` (`UserActClass`).
+- **Owners:** `agent/task-harness/task-harness-act-class.ts`, `agent/task-harness/task-harness-semantic.ts`, `agent/task-harness/task-harness-types.ts` (`UserActClass`).
 - **Not to be confused with:** the _run goal_ (`change` or `investigate`, `agent/orchestrator/run-goal-policy.ts`), which says what the request ends in (a workspace change or an answer); a [serving class](#serving-class), which describes the model, not the request.
 
 ## Agent run
 
 - **Meaning:** one chat started by an agent definition (`.mokun/agents/<name>.md`) rather than typed by the user. The chat carries an _origin_ (`agent`, `trigger`: `mention` / `schedule` / `folder` / `manual` / `test` / `external`, `scheduledFor`, `dryRun` for a preview whose writes were only listed) and an `openedAt` once the user first looks at it; the run ledger records its status (`running`, `waiting`, `completed`, `failed`, `cancelled`, `skipped`, `blocked`; a run that answered nothing new carries the `quiet` flag) and the occurrences that were skipped. Runs live in the agent's run history and join the normal chat list only while they wait, have failed, were started with `@`, or were opened by the user; the last 50 per agent stay, older never-opened ones are archived. See [Trigger](#trigger) and [Grant](#grant).
-- **Owners:** `agent/session-run-origin.ts` (origin on the chat), `agent/agent-runs/run-policy.ts` (skip-while-waiting, list relevance, retention pick), `packages/cli/src/gui/agent-runs/agent-run-launcher.ts` (start), `agent-run-ledger.ts` (state).
+- **Owners:** `agent/session/session-run-origin.ts` (origin on the chat), `agent/agent-runs/run-policy.ts` (skip-while-waiting, list relevance, retention pick), `packages/cli/src/gui/agent-runs/agent-run-launcher.ts` (start), `agent-run-ledger.ts` (state).
 - **Not to be confused with:** a [submit](#submit) (one user message and its loop) or a run goal; a _sub-agent_ run (`agent/sub-agent/`), which is a helper the code agent spawns inside its own turn and has no chat of its own — both read the same definition files, but an agent run is a chat the user can open.
 
 ## Agent trust
@@ -50,7 +50,7 @@ Three words come up in every entry:
 
 - **Meaning:** the context bridge: the structured summary (goals, done, decisions, next steps, files, errors, config key names) that replaces old history when a conversation is compacted. Built mostly by deterministic extraction; the model fills narrative gaps.
 - **Owners:** `agent/orchestrator/context-bridge.ts` (seed extraction), `agent/orchestrator/context-bridge-render.ts` (bridge format, fidelity, compaction prompt), `agent/orchestrator/history-compaction.ts`, `agent/orchestrator/compaction-facts.ts`, `agent/orchestrator/prompt-compaction-policy.ts`.
-- **Not to be confused with:** `AgentEventBridge` (`agent/agent-event-bridge.ts`, turns agent events into store messages for the GUI); `McpToolBridge` (`mcp/mcp-tool-bridge.ts`, exposes MCP server tools as agent tools); `symbols/symbol-bridge.ts` (symbol-level read and edit over tree-sitter).
+- **Not to be confused with:** `AgentEventBridge` (`agent/event-bridge/agent-event-bridge.ts`, turns agent events into store messages for the GUI); `McpToolBridge` (`mcp/mcp-tool-bridge.ts`, exposes MCP server tools as agent tools); `symbols/symbol-bridge.ts` (symbol-level read and edit over tree-sitter).
 - **Stored form:** the [compaction checkpoint](#compaction-checkpoint) — what a cold start needs to rebuild the bridge at the head of the history.
 
 ## Checkpoint
@@ -62,7 +62,7 @@ Three words come up in every entry:
 ## Compaction checkpoint
 
 - **Meaning:** the stored side of a committed [bridge](#bridge): one `context_compacted` transcript row whose `compaction` record carries the bridge text, the `order` of the first stored message the bridge did not replace, the trigger (auto / manual / overflow) and a status (running / completed / failed). It is saved with the transcript, so a rewind that removes the row removes the checkpoint; a cold start seeds `[bridge] + stored messages from the boundary`. The row is also the "Context compacted" divider the clients draw.
-- **Owners:** `agent/compaction-checkpoint.ts` (boundary alignment, restore), `agent/agent-store-compaction-reducers.ts` (row transitions), `agent/history-utils.ts` (`toProviderHistoryMessages`, `resolveHistoryAfterConversationTruncate`), `agent/event-bridge-run-events.ts`.
+- **Owners:** `agent/compaction-checkpoint.ts` (boundary alignment, restore), `agent/store/agent-store-compaction-reducers.ts` (row transitions), `agent/history-utils.ts` (`toProviderHistoryMessages`, `resolveHistoryAfterConversationTruncate`), `agent/event-bridge/event-bridge-run-events.ts`.
 - **Not to be confused with:** the file checkpoints of `/rewind` (`checkpointRunId`, `checkpoint_restored`), which snapshot workspace files.
 
 ## Components draft
@@ -74,7 +74,7 @@ Three words come up in every entry:
 ## Contrastive overlay
 
 - **Meaning:** an embedding-similarity hint that compares a user text with labeled examples and plain-chat counter-examples. It is language-independent, fails open, and only promotes a reading on a clear lead; it never classifies the job.
-- **Owners:** `embeddings/contrastive-match.ts`, `agent/task-harness-semantic.ts`, `agent/task-harness-deliverable-view.ts`; calibration rules in `packages/runtime/src/embeddings/AGENTS.md`.
+- **Owners:** `embeddings/contrastive-match.ts`, `agent/task-harness/task-harness-semantic.ts`, `agent/task-harness/task-harness-deliverable-view.ts`; calibration rules in `packages/runtime/src/embeddings/AGENTS.md`.
 
 ## Design folder
 
@@ -156,7 +156,7 @@ Three words come up in every entry:
 ## Git control fingerprint
 
 - **Meaning:** the content digests of the files git itself reads to decide what to run — repository and per-worktree config, included config files, the effective hooks directory, `info/attributes`, a linked worktree's `.git` pointer. Compared lazily with the fingerprint the user accepted; a difference means the agent (or anything else) changed what git will run.
-- **Owners:** `tools/git-control-fingerprint.ts` (reading), `tools/git-control-tripwire.ts` (accepted state, approvals), bound to the real git in `tools/host-git.ts`; the question to the user is `agent/permission-owed-asks.ts`.
+- **Owners:** `tools/git-control-fingerprint.ts` (reading), `tools/git-control-tripwire.ts` (accepted state, approvals), bound to the real git in `tools/host-git.ts`; the question to the user is `agent/permission/permission-owed-asks.ts`.
 - **Tripwire:** the comparison itself (`createGitControlTripwire`): per repository it holds the accepted fingerprint, gates the git tool on it and switches filter drivers off for inspect calls while it differs. The accepted fingerprint is persisted per git dir by `tools/git-control-store.ts`.
 - **Not to be confused with:** the post-write fingerprints of `checkpoints/checkpoint-fingerprint.ts`, which guard a model revert against unseen user edits.
 
@@ -208,7 +208,7 @@ Three words come up in every entry:
 ## Occupancy
 
 - **Meaning:** a disk fact about the working folder: `empty`, `sparse` or `existing`. It may suppress invented obligations on an existing tree; it never shrinks the tool surface.
-- **Owners:** `agent/task-harness-types.ts` (`WorkspaceOccupancy`), `agent/greenfield-task-detection.ts` (`isSparseWorkspace`).
+- **Owners:** `agent/task-harness/task-harness-types.ts` (`WorkspaceOccupancy`), `agent/greenfield-task-detection.ts` (`isSparseWorkspace`).
 
 ## Opened skill
 
@@ -298,7 +298,7 @@ Three words come up in every entry:
 ## Serving class
 
 - **Meaning:** how the live model is served: `local_fragile`, `local_capable` or `hosted`, resolved from the provider URL and reliability tier, never from a model name. It sizes grammar, contracts, steering verbosity and the _scaffold tier_ (how early bootstrap guidance and recovery arm); it never changes the tool set or the job.
-- **Owners:** `agent/harness-strictness.ts`, `agent/task-harness-types.ts` (`ServingClass`), `models/model-runtime-profile.ts`, `agent/steering-render.ts`.
+- **Owners:** `agent/harness-strictness.ts`, `agent/task-harness/task-harness-types.ts` (`ServingClass`), `models/model-runtime-profile.ts`, `agent/steering-render.ts`.
 - **Not to be confused with:** a guard's `strictnessClass` (`universal`, `evidence_gated`, `fragile_baseline`), which says how that guard reacts to a serving class.
 
 ## Slice
@@ -322,13 +322,13 @@ Three words come up in every entry:
 ## Steer
 
 - **Meaning:** advisory guidance that does not stop work. Two uses: a `steer` [guard](#guard) tier (a note on a tool call that still runs), and a steered message, which the user sends while the agent is running and which is delivered at the next turn boundary.
-- **Owners:** `agent/steering-render.ts` (note rendering and verbosity), `agent/composer-queue-steer.ts`, `agent/orchestrator/phases/assemble-request-steer.ts`.
+- **Owners:** `agent/steering-render.ts` (note rendering and verbosity), `agent/composer/composer-queue-steer.ts`, `agent/orchestrator/phases/assemble-request-steer.ts`.
 - **Not to be confused with:** a `recoverable_block` or `deny`, which stop the call.
 
 ## Submit
 
 - **Meaning:** one user message and the whole run it triggers (typically about ten turns). Submit-scoped state (budgets, latches, the [task harness context](#task-harness-context)) is created at its start and reset for the next one.
-- **Owners:** `agent/orchestrator/phases/run-loop.ts`, `agent/orchestrator/reset-submit-scoped-state.ts`, `agent/send-composer-orchestrator.ts`.
+- **Owners:** `agent/orchestrator/phases/run-loop.ts`, `agent/orchestrator/reset-submit-scoped-state.ts`, `agent/composer/send-composer-orchestrator.ts`.
 
 ## Surface
 
@@ -356,7 +356,7 @@ Three words come up in every entry:
 ## Task harness context
 
 - **Meaning:** the one per-submit snapshot of the task shape: [occupancy](#occupancy), [act class](#act-class), [serving class](#serving-class), research and deliverable views. Consumers read it; they never re-read the raw user text.
-- **Owners:** `agent/task-harness-types.ts` (`TaskHarnessContext`), `agent/greenfield-task-detection.ts` (`detectTaskHarnessContext`).
+- **Owners:** `agent/task-harness/task-harness-types.ts` (`TaskHarnessContext`), `agent/greenfield-task-detection.ts` (`detectTaskHarnessContext`).
 
 ## Trigger
 

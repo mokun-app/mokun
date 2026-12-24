@@ -3,9 +3,9 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { AgentController, type AgentControllerDeps } from "./agent-controller.js";
-import { AgentStore } from "./agent-store.js";
-import type { DocumentAttachmentContext } from "./composer-resume.js";
+import { AgentController, type AgentControllerDeps } from "./controller/agent-controller.js";
+import { AgentStore } from "./store/agent-store.js";
+import type { DocumentAttachmentContext } from "./composer/composer-resume.js";
 import {
   executeBuiltinTool,
   type BuiltinToolExecutorDeps

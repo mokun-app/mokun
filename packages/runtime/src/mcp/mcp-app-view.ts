@@ -13,7 +13,7 @@
  * The view's identity is the tool call id; the server is read from the stored
  * binding, never from the client.
  */
-import type { StoreMessage } from "../agent/agent-store-types.js";
+import type { StoreMessage } from "../agent/store/agent-store-types.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
 import {

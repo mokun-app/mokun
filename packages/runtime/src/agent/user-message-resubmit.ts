@@ -6,7 +6,7 @@
  * sendComposer with (possibly edited) text + reattached media.
  */
 
-import type { AgentStore, StoreMessage } from "./agent-store.js";
+import type { AgentStore, StoreMessage } from "./store/agent-store.js";
 import type { AttachmentPort, ReadmitResult } from "../attachments/attachment-types.js";
 
 export interface UserMessageResubmitDeps {

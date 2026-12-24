@@ -24,7 +24,7 @@ import {
   noteSessionFileWrite,
   registerActiveSessionWriteScope,
   resetSessionWriteConflictRegistryForTests
-} from "../agent/session-write-conflict.js";
+} from "../agent/session/session-write-conflict.js";
 import { CheckpointManager } from "./checkpoint-manager.js";
 import { beginShellGhost, settleShellGhost } from "./shell-ghost-checkpoint.js";
 

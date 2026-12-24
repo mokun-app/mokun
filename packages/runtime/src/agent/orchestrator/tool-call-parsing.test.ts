@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
-import { renderSessionMessage } from "../session-messages.js";
+import { renderSessionMessage } from "../session/session-messages.js";
 import {
   lastUserAuthoredText,
   lastUserMessageText,

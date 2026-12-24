@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { appendToolVisionMarker } from "../../tools/tool-result-vision.js";
 import type { ImageAttachment } from "../../image/types.js";
-import type { StoreMessage } from "../agent-store-types.js";
+import type { StoreMessage } from "../store/agent-store-types.js";
 import { migrateTurnPresentations } from "../presentation/turn-presentation-migrate.js";
 import { localizeWireMessages } from "../presentation/localize-wire.js";
 import type { StepDetail } from "../../contracts/presentation-types.js";

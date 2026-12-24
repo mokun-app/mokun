@@ -18,7 +18,7 @@ import { BootstrapTimer } from "../bootstrap-timing.js";
 import {
   DELIVERABLE_ROUTING_BLOCK_ID,
   formatDeliverableRoutingNote
-} from "../task-harness-deliverable-view.js";
+} from "../task-harness/task-harness-deliverable-view.js";
 import {
   isScaffoldEstablished,
   isStackBootstrapped,

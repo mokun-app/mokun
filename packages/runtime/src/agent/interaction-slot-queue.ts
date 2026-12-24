@@ -10,7 +10,7 @@
  * queue FIFO here and are promoted when the visible head settles.
  */
 
-import type { AgentStore } from "./agent-store.js";
+import type { AgentStore } from "./store/agent-store.js";
 
 export interface InteractionSlot<T> {
   read: (store: AgentStore) => T | null | undefined;

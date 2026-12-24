@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { PATH_ARG_ALIASES } from "../tools/path-arg-aliases.js";
 import { resolveToolCallEffects, TOOL_EFFECTS } from "../tools/tool-effects.js";
-import { resolveWriteReadBoundary, callPathSubject } from "./permission-call-subject.js";
+import { resolveWriteReadBoundary, callPathSubject } from "./permission/permission-call-subject.js";
 
 /**
  * A call that writes inside the workspace and declares a read outside it is

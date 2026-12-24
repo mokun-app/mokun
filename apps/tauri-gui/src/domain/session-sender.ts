@@ -1,6 +1,6 @@
 import { isRecord } from "./is-record.js";
 
-/** The chat that sent a message (`agent/session-messages.ts` in the runtime); `body` is the message without its model-facing envelope. */
+/** The chat that sent a message (`agent/session/session-messages.ts` in the runtime); `body` is the message without its model-facing envelope. */
 export interface SessionSender {
   sessionId: string;
   title?: string;

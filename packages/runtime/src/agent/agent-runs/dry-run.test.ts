@@ -9,7 +9,7 @@ import {
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
 import { lookupMcpToolRisk } from "../../tools/mcp-tool-policy.js";
 import { composeMiddlewares } from "../tool-middleware.js";
-import { createPermissionMiddleware } from "../permission-middleware.js";
+import { createPermissionMiddleware } from "../permission/permission-middleware.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import {
   alwaysAllowRule,

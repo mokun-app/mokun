@@ -9,7 +9,7 @@ import {
   buildEgressRefusal,
   extractEgressUrls
 } from "./egress-destination-policy.js";
-import { renderSessionMessage } from "../session-messages.js";
+import { renderSessionMessage } from "../session/session-messages.js";
 import { UntrustedContentLedger } from "./untrusted-content-ledger.js";
 
 const user = (content: string): ProviderMessage => ({ role: "user", content });

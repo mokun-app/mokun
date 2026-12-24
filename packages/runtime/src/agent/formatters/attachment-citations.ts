@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { documentSource, documentSourceUrl } from "../../tools/document/citation-source.js";
 import { formatRefAnchor, parseRefAnchor, type RefAnchor } from "../../tools/document/ref.js";
 
-import type { MessageCitation } from "../agent-store-types.js";
+import type { MessageCitation } from "../store/agent-store-types.js";
 import { carriedLabelCitations } from "./source-label-citations.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 

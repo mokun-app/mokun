@@ -1,7 +1,7 @@
 import { OUTSIDE_TASK_STUB } from "../user-authored-text.js";
 import { describe, expect, it } from "vitest";
 
-import { renderSessionMessage } from "../session-messages.js";
+import { renderSessionMessage } from "../session/session-messages.js";
 import { wrapOutsideContent } from "../user-authored-text.js";
 
 import {

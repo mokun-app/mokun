@@ -11,7 +11,7 @@ import {
   fingerprintBlockerTexts,
   type VerificationBlockerFingerprint
 } from "./verification-enablement.js";
-import type { UserActClass } from "./task-harness-types.js";
+import type { UserActClass } from "./task-harness/task-harness-types.js";
 
 export function fingerprintOpenWork(
   openWorkContents: readonly string[]

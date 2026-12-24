@@ -16,7 +16,7 @@ import {
   writePathExistsOnDisk
 } from "../orchestrator/truncated-write-gate.js";
 import type { ProviderUsageReport } from "../orchestrator/usage-ledger.js";
-import type { ServingClass } from "../task-harness-types.js";
+import type { ServingClass } from "../task-harness/task-harness-types.js";
 import { resolveReasoningOnlyRetryLimits } from "../harness-strictness.js";
 import { formatParentMessage, pruneSubAgentMessages } from "./sub-agent-executor-helpers.js";
 import { resolveTurnToolCalls, streamSubAgentTurn } from "./sub-agent-executor-stream.js";

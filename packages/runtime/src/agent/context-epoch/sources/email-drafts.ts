@@ -4,7 +4,7 @@
  * shorter" works on that text and drops what the user changed in the card.
  */
 
-import type { AgentState } from "../../agent-store.js";
+import type { AgentState } from "../../store/agent-store.js";
 import type { EmailDraftFields } from "../../presentation/email-draft.js";
 import type { AmbientInputStore } from "../ambient-inputs.js";
 import { defineContextSource } from "../source.js";

@@ -1,4 +1,4 @@
-import { resolveDeliverableFamily } from "./task-harness-deliverable-view.js";
+import { resolveDeliverableFamily } from "./task-harness/task-harness-deliverable-view.js";
 import { access, readdir } from "node:fs/promises";
 import { constants } from "node:fs";
 import path from "node:path";
@@ -17,7 +17,7 @@ import {
   filterPlannableMapPaths,
   isLikelyRealProjectPath
 } from "./project-map/map-path-sanitizer.js";
-import { classifyUserActClass } from "./task-harness-act-class.js";
+import { classifyUserActClass } from "./task-harness/task-harness-act-class.js";
 import {
   formatScaffoldBootstrapGuidance,
   type HarnessContextStrictness
@@ -26,14 +26,14 @@ import {
   applyGoalPin,
   refineActClassSemantic,
   refineQualityPassRequested
-} from "./task-harness-semantic.js";
+} from "./task-harness/task-harness-semantic.js";
 import type { ContrastiveEmbedFn } from "../embeddings/contrastive-match.js";
 import type {
   ServingClass,
   TaskHarnessContext,
   UserActClass,
   WorkspaceOccupancy
-} from "./task-harness-types.js";
+} from "./task-harness/task-harness-types.js";
 import { discoverMonorepoPackages } from "./project-map/monorepo-discovery.js";
 import { PROJECT_ROOT_MANIFESTS } from "./project-map/stack-detection.js";
 import {
@@ -41,7 +41,7 @@ import {
   resolveOpenRunGoal,
   resolveResearchOnly,
   resolveSubmitWebIntent
-} from "./task-harness-submit-views.js";
+} from "./task-harness/task-harness-submit-views.js";
 import {
   readWorkspaceScanCache,
   resolveWorkspaceScanCacheKey,
@@ -56,8 +56,8 @@ export type {
   TaskHarnessContext,
   UserActClass,
   WorkspaceOccupancy
-} from "./task-harness-types.js";
-export { defaultTaskHarnessContext } from "./task-harness-types.js";
+} from "./task-harness/task-harness-types.js";
+export { defaultTaskHarnessContext } from "./task-harness/task-harness-types.js";
 
 /** File paths mentioned in user text — one owner (slice planning imports it). */
 export const MENTIONED_FILE_PATH_RE =

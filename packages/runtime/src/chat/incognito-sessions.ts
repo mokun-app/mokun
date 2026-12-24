@@ -27,7 +27,7 @@ import {
 import os from "node:os";
 import path from "node:path";
 
-import { deleteSessionRowIn } from "../agent/session-db.js";
+import { deleteSessionRowIn } from "../agent/session/session-db.js";
 import { removeSessionTaskState } from "../agent/workplan/store.js";
 import { keepDocumentsOffDisk } from "../tools/document/artifact-cache.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";

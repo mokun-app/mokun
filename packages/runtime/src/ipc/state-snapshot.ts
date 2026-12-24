@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { answeredUserInputStep } from "../agent/user-input-ask-queue.js";
 import { DEFAULT_APPROVAL_MODE } from "../permissions/approval-mode.js";
-import type { ComposerQueueState, AgentState } from "../agent/agent-store-types.js";
+import type { ComposerQueueState, AgentState } from "../agent/store/agent-store-types.js";
 import { projectTodosForWire } from "../agent/todo-obligation-scope.js";
 import { resolveGenerationResumePolicy } from "../agent/generation-resume-policy.js";
 import {
@@ -16,7 +16,7 @@ import { browserPaneClientState } from "./browser-pane-client-state.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
 import { applyTranscriptViewport } from "./transcript-viewport.js";
 import type { SnapshotWireCaches } from "./state-snapshot-cache.js";
-import { projectSessionActivity, type SessionActivity } from "../agent/session-activity.js";
+import { projectSessionActivity, type SessionActivity } from "../agent/session/session-activity.js";
 import { capCumulativeStreamWire } from "../agent/live-reasoning-rail.js";
 import { resolveCompanionMood } from "../agent/presentation/companion-mood.js";
 import { WIRE_VIEWPORT_BYTE_BUDGET } from "./turn-fidelity-plane.js";

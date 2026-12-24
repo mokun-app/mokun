@@ -7,7 +7,7 @@ import type { ProviderMessage } from "../../provider/openai-compatible-gateway.j
 import { messageContentText } from "../../provider/openai-provider-types.js";
 import { isDocumentContextPayload } from "../document-attachment-context.js";
 import { classifyToolResultProvenanceClass } from "../provenance/tool-result-provenance.js";
-import { isSessionSourced } from "../session-messages.js";
+import { isSessionSourced } from "../session/session-messages.js";
 import { hasOutsideContent, userAuthoredText } from "../user-authored-text.js";
 
 const SYNTHETIC_VISION_TURN_RE = /^\[(?:Workspace vision|Browser verify vision)\]/;

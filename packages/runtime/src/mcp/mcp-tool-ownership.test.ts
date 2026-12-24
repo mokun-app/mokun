@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createPermissionMiddleware } from "../agent/permission-middleware.js";
+import { createPermissionMiddleware } from "../agent/permission/permission-middleware.js";
 import { parsePermissionRule } from "../permissions/permission-rules.js";
 import { PermissionPolicyEngine } from "../permissions/policy-engine.js";
 import { createMcpToolOwnership, type McpOwnedTool } from "./mcp-tool-ownership.js";

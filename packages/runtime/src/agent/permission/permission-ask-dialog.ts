@@ -1,0 +1,259 @@
+/**
+ * The permission dialog's content: leading text, remembered-rule offer and the
+ * prompt payload of an ask, built from what the preflight classified.
+ */
+
+import type {
+  PermissionAskPreflight,
+  PermissionAskPreflightInput
+} from "./permission-ask-types.js";
+import type { PermissionRememberRule } from "./permission-ask-types.js";
+import {
+  sessionEscalationRule,
+  shellStartDirectory
+} from "../../permissions/session-shell-grants.js";
+import { gitRememberRule, parseWideningRule } from "../../permissions/session-shell-rules.js";
+import { suggestShellCommandAllowPrefixes } from "../../tools/shell-allow-prefix-policy.js";
+import type { classifyWorkspaceShellFileAccess } from "../../tools/shell-file-access.js";
+import { splitShellCommandDisplaySteps } from "../../tools/shell-command-segments.js";
+import { readToolCallPurpose } from "../../tools/tool-call-purpose.js";
+import { browserChatSiteRules, browserHostRememberRule } from "./permission-browser-ask.js";
+import type { BrowserApprovalPage } from "../formatters/tool-labels-browser-approval.js";
+import {
+  joinedPhrase,
+  phrase,
+  renderBasePhrase,
+  textPhrase
+} from "../presentation/display-catalog/render-phrase.js";
+import type { DisplayPhrase, PermissionFieldPhrases } from "../../contracts/presentation-types.js";
+import { mcpArgumentFields } from "../presentation/mcp-argument-fields.js";
+import { fillMcpToolSentences, type ToolSentences } from "../presentation/mcp-tool-sentences.js";
+import { chatProjectInstructionsLength } from "../project-instructions.js";
+import { escalationAskPhrase, nonCommandPermissionReasonPhrase } from "./permission-ask-subject.js";
+import { isPermanentlyAllowable } from "../../tools/shell-safety-policy.js";
+import type {
+  shellSafetyWarningPhrase,
+  ShellSafetyVerdict
+} from "../../tools/shell-safety-policy.js";
+
+/** What "always" grants when the offered rule is the full-control one. */
+function controlGrantPhrase(rule: PermissionRememberRule | undefined): DisplayPhrase | undefined {
+  return rule && /^browser\((chrome-)?control:/.test(rule.rule)
+    ? phrase("ask.permission.browser_control_grant", { host: rule.label })
+    : undefined;
+}
+
+/** The ask's leading text, with what a private-network or full-control "always" would grant. */
+function withBrowserGrantNotes(
+  reason: DisplayPhrase,
+  notes: { privateHosts: readonly string[]; rememberRule: PermissionRememberRule | undefined }
+): DisplayPhrase {
+  const lead =
+    notes.privateHosts.length > 0
+      ? phrase("ask.permission.private_network", {
+          hosts: notes.privateHosts.join(", "),
+          detail: reason
+        })
+      : reason;
+  const grant = controlGrantPhrase(notes.rememberRule);
+  return grant ? joinedPhrase("ask.layout.paragraphs", [lead, grant]) : lead;
+}
+
+function askRememberRule(
+  toolName: string,
+  args: Record<string, unknown>,
+  browserPage: BrowserApprovalPage | undefined,
+  workspaceRoot: string
+): PermissionRememberRule | undefined {
+  return toolName === "browser"
+    ? browserHostRememberRule(args, browserPage, workspaceRoot)
+    : gitRememberRule(toolName, args);
+}
+
+/** The dialog's leading text: what kind of step this is, around the plain reason. */
+function askDisplayPhrase(
+  reason: DisplayPhrase,
+  ask: {
+    toolName: string;
+    escalate: boolean;
+    workspaceFileAccess: "read" | "search" | null;
+    privateHosts: readonly string[];
+    rememberRule: PermissionRememberRule | undefined;
+  }
+): DisplayPhrase {
+  if (ask.escalate) {
+    const widens = ask.rememberRule && parseWideningRule(ask.rememberRule.rule);
+    return escalationAskPhrase(reason, widens ? ask.rememberRule : undefined);
+  }
+  if (ask.workspaceFileAccess) {
+    return phrase("ask.permission.shell_file_access", { detail: reason });
+  }
+  return ask.toolName === "browser" ? withBrowserGrantNotes(reason, ask) : reason;
+}
+
+/** The asked reason's phrase when it still renders that reason; else the reason as data. */
+function askReasonPhraseOf(input: PermissionAskPreflightInput): DisplayPhrase {
+  const known = input.askReasonPhrase;
+  return known && renderBasePhrase(known) === input.askReason ? known : textPhrase(input.askReason);
+}
+
+/** "Always allow" prefixes the dialog offers: none for a flagged command or a path-guarded read. */
+function offeredAllowPrefixes(command: string, flagged: boolean, fileAccess: boolean): string[] {
+  return command && !flagged && !fileAccess ? suggestShellCommandAllowPrefixes(command) : [];
+}
+
+/** The ask for a write into a consent-bearing config: it always reaches the user. */
+export function consentWriteAsk(
+  toolName: string,
+  consentWrite: { message: string; messagePhrase?: DisplayPhrase },
+  parsedArgs: Record<string, unknown>
+): PermissionAskPreflight {
+  return {
+    kind: "ask",
+    prompt: {
+      toolName,
+      command: "",
+      commandSegments: [],
+      displayReason: consentWrite.message,
+      displayReasonPhrase: consentWrite.messagePhrase ?? textPhrase(consentWrite.message),
+      suggestedPrefixes: [],
+      safety: { level: "none", scope: "unknown", matched: "", reason: "" },
+      safetyWarning: "",
+      safetyWarningPhrase: undefined,
+      safetyLevel: undefined,
+      rememberPathPrefix: undefined,
+      flagged: true,
+      purpose: readToolCallPurpose(toolName, parsedArgs),
+      rememberRule: undefined
+    }
+  };
+}
+
+/** What the classification of one call settled, handed to the dialog builder. */
+export interface AskFacts {
+  toolName: string;
+  policyToolName: string;
+  parsedArgs: Record<string, unknown>;
+  command: string;
+  forced: boolean;
+  escalate: boolean;
+  safety: ShellSafetyVerdict;
+  flagged: boolean;
+  workspaceFileAccess: ReturnType<typeof classifyWorkspaceShellFileAccess> | null;
+  privateHosts: string[];
+  safetyWarningPhrase: ReturnType<typeof shellSafetyWarningPhrase>;
+}
+
+/** The dialog's plain reason: the asked reason, the command, or what the tool does. */
+function plainReasonPhrase(
+  input: PermissionAskPreflightInput,
+  facts: AskFacts,
+  rememberPathPrefix: string | undefined
+): DisplayPhrase {
+  // A forced ask leads with the reason it was forced for (the data-flow or
+  // egress phrase): the command, if any, stays visible in its own field.
+  const leadsWithAskReason =
+    input.askReason && (rememberPathPrefix || (facts.forced && input.askReasonPhrase));
+  if (leadsWithAskReason) return askReasonPhraseOf(input);
+  if (facts.command) return textPhrase(facts.command);
+  return nonCommandPermissionReasonPhrase(facts.policyToolName, facts.parsedArgs, {
+    ...(input.browserPage ? { browserPage: input.browserPage } : {}),
+    ...(facts.policyToolName === "update_project_instructions" && input.workspaceRoot
+      ? { replacedInstructionsChars: chatProjectInstructionsLength(input.workspaceRoot) }
+      : {})
+  });
+}
+
+/** The "always" offer: a widening keeps the sandbox on and answers no later call, so a forced ask offers it as the narrower yes. */
+function offeredRememberRule(
+  input: PermissionAskPreflightInput,
+  facts: AskFacts
+): PermissionRememberRule | undefined {
+  const { toolName, parsedArgs, command, forced, escalate, safety } = facts;
+  const escalationRule =
+    escalate && isPermanentlyAllowable(safety) && command
+      ? sessionEscalationRule(
+          command,
+          input.pendingSandboxWidening?.(command),
+          input.workspaceRoot,
+          shellStartDirectory(input.workspaceRoot, input.shellReach?.startDirectory, parsedArgs)
+        )
+      : undefined;
+  if (forced) {
+    return escalationRule && parseWideningRule(escalationRule.rule)
+      ? escalationRule
+      : input.owedChatRule;
+  }
+  return (
+    askRememberRule(toolName, parsedArgs, input.browserPage, input.workspaceRoot) ?? escalationRule
+  );
+}
+
+/** The dialog for a call no standing consent answered. */
+export function buildAskVerdict(
+  input: PermissionAskPreflightInput,
+  facts: AskFacts
+): PermissionAskPreflight {
+  const { toolName, parsedArgs, command, forced, escalate, safety, flagged } = facts;
+  const { workspaceFileAccess, privateHosts, safetyWarningPhrase } = facts;
+  const safetyWarning = safetyWarningPhrase ? renderBasePhrase(safetyWarningPhrase) : "";
+  const rememberPathPrefix = escalate ? undefined : input.rememberPathPrefix;
+  const rememberRule = offeredRememberRule(input, facts);
+  // A forced ask (untrusted data, a rule that says ask) answers this call only.
+  const sites =
+    toolName === "browser" && !forced
+      ? browserChatSiteRules(parsedArgs, input.browserPage, input.workspaceRoot)
+      : undefined;
+  const leading = askDisplayPhrase(plainReasonPhrase(input, facts, rememberPathPrefix), {
+    toolName,
+    escalate,
+    workspaceFileAccess,
+    privateHosts,
+    rememberRule
+  });
+  const displayReasonPhrase = sites?.hosts.length
+    ? joinedPhrase("ask.layout.paragraphs", [
+        leading,
+        phrase("ask.permission.browser_chat_grant", { hosts: sites.hosts.join(", ") })
+      ])
+    : leading;
+  return {
+    kind: "ask",
+    ...(workspaceFileAccess ? { denyCode: "workspace_file_access" as const } : {}),
+    prompt: {
+      toolName,
+      command,
+      commandSegments: command ? splitShellCommandDisplaySteps(command) : [],
+      displayReason: renderBasePhrase(displayReasonPhrase),
+      displayReasonPhrase,
+      ...(sites?.rules.length ? { chatSiteRules: sites.rules } : {}),
+      suggestedPrefixes: forced
+        ? []
+        : offeredAllowPrefixes(command, flagged, workspaceFileAccess !== null),
+      safety,
+      safetyWarning,
+      safetyWarningPhrase,
+      safetyLevel: safetyWarning ? safety.level : undefined,
+      rememberPathPrefix,
+      flagged,
+      purpose: readToolCallPurpose(toolName, parsedArgs),
+      ...mcpFieldsOf(input, toolName, parsedArgs),
+      rememberRule
+    }
+  };
+}
+
+/**
+ * An MCP call's arguments as the form the dialog shows, read through the
+ * tool's input schema, and the tool's sentence with the call's values.
+ */
+function mcpFieldsOf(
+  input: PermissionAskPreflightInput,
+  toolName: string,
+  parsedArgs: Record<string, unknown>
+): { fields?: PermissionFieldPhrases[]; sentences?: ToolSentences } {
+  if (!toolName.startsWith("mcp_")) return {};
+  const fields = mcpArgumentFields(parsedArgs, input.mcpToolFacts?.(toolName)?.inputSchema);
+  const sentences = fillMcpToolSentences(input.mcpToolSentences?.(toolName), parsedArgs);
+  return { ...(fields.length > 0 ? { fields } : {}), ...(sentences ? { sentences } : {}) };
+}

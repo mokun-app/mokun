@@ -34,7 +34,7 @@ import {
   findCrossSessionWriteConflicts,
   formatCrossSessionWriteWarning,
   noteSessionFileWrite
-} from "../../agent/session-write-conflict.js";
+} from "../../agent/session/session-write-conflict.js";
 import { type ChatDeliverableScope } from "../../chat/chat-session-layout.js";
 import { prepareDesignPageAssets } from "../../design/design-system-page-assets.js";
 import { isToolResultFailure } from "../../agent/tool-result-outcome.js";

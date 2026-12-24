@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { makeTempDir } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
-import type { StoreMessage } from "../../agent/agent-store-types.js";
+import type { StoreMessage } from "../../agent/store/agent-store-types.js";
 import { workflowFilePath, readWorkflow } from "../../tools/browser-pane/browser-pane-workflows.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { browserFlowStepsFromChat, userSaveWorkflow } from "./browser-pane-workflow-save.js";

@@ -1,7 +1,10 @@
 import { existsSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
-import { deleteSession, deleteSessionsForWorkspace } from "../agent/session-store-delete.js";
-import { canonicalizeSessionWorkspace } from "../agent/session-workspace-scope.js";
+import {
+  deleteSession,
+  deleteSessionsForWorkspace
+} from "../agent/session/session-store-delete.js";
+import { canonicalizeSessionWorkspace } from "../agent/session/session-workspace-scope.js";
 import { localEngine } from "../local-engine/local-engine.js";
 import type { MemoryService } from "../memory/memory-service.js";
 import { projectStateDir } from "../project-state/project-state-dir.js";

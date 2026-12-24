@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { AgentEventBridge } from "./agent-event-bridge.js";
-import { AgentStore } from "./agent-store.js";
+import { AgentEventBridge } from "./event-bridge/agent-event-bridge.js";
+import { AgentStore } from "./store/agent-store.js";
 import {
   latestCompletedCheckpoint,
   locateCheckpointBoundary,
@@ -10,7 +10,7 @@ import {
 import { AgentEventEmitter } from "./events.js";
 import { HistoryManager } from "./orchestrator/history-manager.js";
 import { isContextBridgeMessage } from "./orchestrator/history-manager-types.js";
-import { restoreSessionMessages } from "./session-restore.js";
+import { restoreSessionMessages } from "./session/session-restore.js";
 import {
   isModelVisibleStoreMessage,
   resolveHistoryAfterConversationTruncate,

@@ -16,15 +16,18 @@ import type {
 } from "../provider/openai-compatible-gateway.js";
 import { AgentOrchestrator } from "./orchestrator.js";
 import { resolveUserCompactionBridgeTurn } from "./orchestrator/user-compaction.js";
-import { AgentStore } from "./agent-store.js";
+import { AgentStore } from "./store/agent-store.js";
 import {
   createContextEpochController,
   createDefaultContextSourceRegistry
 } from "./context-epoch/index.js";
-import type { StoreMessage } from "./agent-store-types.js";
+import type { StoreMessage } from "./store/agent-store-types.js";
 import { handleSlashCommand } from "./slash-handlers.js";
-import { seedHistoryForNewOrchestrator, slashCommandHostOf } from "./send-composer-seed.js";
-import type { SendComposerHost } from "./send-composer-host.js";
+import {
+  seedHistoryForNewOrchestrator,
+  slashCommandHostOf
+} from "./composer/send-composer-seed.js";
+import type { SendComposerHost } from "./composer/send-composer-host.js";
 import { ToolSurfaceState } from "./orchestrator/host-tool-surface-state.js";
 import { UntrustedContentLedger } from "./provenance/untrusted-content-ledger.js";
 

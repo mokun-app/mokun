@@ -17,8 +17,8 @@ import {
 } from "../tools/mcp-capability-search.js";
 import { buildMcpCapabilityState, connectMcpConnectorForTask } from "./mcp-capability-tools.js";
 import { buildToolContextReminder } from "./prompts/system-prompts.js";
-import { applyLiveSystemPrompt } from "./send-composer-live-prompt.js";
-import type { SendComposerHost } from "./send-composer-host.js";
+import { applyLiveSystemPrompt } from "./composer/send-composer-live-prompt.js";
+import type { SendComposerHost } from "./composer/send-composer-host.js";
 
 export interface McpTaskToolsHost extends SendComposerHost {
   getLastPrepareQuery(): string;

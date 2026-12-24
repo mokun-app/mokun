@@ -3,7 +3,7 @@
  * card — title, tool label, command preview and the "always" scopes — arrives
  * on `pendingPermission.presentation` from the runtime
  * (`agent/presentation/permission-card.ts`); what may be remembered is decided
- * there too (`agent/permission-ask-policy.ts` withholds prefixes for flagged
+ * there too (`agent/permission/permission-ask-policy.ts` withholds prefixes for flagged
  * or sandbox-escalating commands), so this module never widens it.
  */
 

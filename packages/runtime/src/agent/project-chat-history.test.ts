@@ -2,12 +2,12 @@ import { mkdirSync, writeFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("./session-store.js", () => ({
+vi.mock("./session/session-store.js", () => ({
   listSessions: vi.fn(),
   loadSession: vi.fn()
 }));
 
-import { loadSession, listSessions } from "./session-store.js";
+import { loadSession, listSessions } from "./session/session-store.js";
 import { prepareControllerTools } from "./prepare-tools.js";
 import {
   isProjectChatHistoryEnabled,

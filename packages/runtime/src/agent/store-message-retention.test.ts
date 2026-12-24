@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { capMessages } from "./store-message-retention.js";
-import type { StoreMessage } from "./agent-store-types.js";
+import type { StoreMessage } from "./store/agent-store-types.js";
 
 function msg(order: number): StoreMessage {
   return {

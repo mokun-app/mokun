@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { UserActClass, WorkspaceOccupancy } from "./task-harness-types.js";
-import { classifyUserActClass } from "./task-harness-act-class.js";
+import type { UserActClass, WorkspaceOccupancy } from "./task-harness/task-harness-types.js";
+import { classifyUserActClass } from "./task-harness/task-harness-act-class.js";
 
 interface ReplayFixture {
   sources: Array<{

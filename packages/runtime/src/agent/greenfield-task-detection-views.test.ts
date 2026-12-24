@@ -5,12 +5,12 @@ import { makeTempDir } from "@mokun/core/test-support";
 
 import type { ContrastiveEmbedFn } from "../embeddings/contrastive-match.js";
 import { detectTaskHarnessContext } from "./greenfield-task-detection.js";
-import { classifyUserActClass } from "./task-harness-act-class.js";
+import { classifyUserActClass } from "./task-harness/task-harness-act-class.js";
 import {
   DELIVERABLE_FAMILY_ANTI,
   DELIVERABLE_FAMILY_EXAMPLES,
   resolveDeliverableFamily
-} from "./task-harness-deliverable-view.js";
+} from "./task-harness/task-harness-deliverable-view.js";
 import {
   ACT_CLASS_ANTI,
   ACT_CLASS_EXAMPLES,
@@ -20,13 +20,13 @@ import {
   applyGoalPin,
   refineActClassSemantic,
   refineQualityPassRequested
-} from "./task-harness-semantic.js";
+} from "./task-harness/task-harness-semantic.js";
 import {
   actClassRunGoal,
   resolveOpenRunGoal,
   resolveResearchOnly,
   resolveSubmitWebIntent
-} from "./task-harness-submit-views.js";
+} from "./task-harness/task-harness-submit-views.js";
 
 /** Every prototype group gets its own axis; anti-examples share one. */
 const AXIS_OF_TEXT = new Map<string, string>();

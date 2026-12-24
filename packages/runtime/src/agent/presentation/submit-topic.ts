@@ -8,7 +8,7 @@
  * classify the user's words for it; no topic means the surface's general pool.
  */
 
-import type { TaskHarnessContext } from "../task-harness-types.js";
+import type { TaskHarnessContext } from "../task-harness/task-harness-types.js";
 
 export type SubmitTopic = "bug" | "research" | "data" | "plan" | "explain";
 

@@ -31,7 +31,7 @@ import { redactSecretText } from "../utils/redaction.js";
 import { parseNormalizedToolArguments } from "../tools/tool-arg-normalize.js";
 import { OBSERVE_ONLY_BUILTIN_TOOLS } from "../tools/tool-effects-read-only.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
-import type { SendComposerHost } from "./send-composer-host.js";
+import type { SendComposerHost } from "./composer/send-composer-host.js";
 import type {
   AdmittedTool,
   CapabilityCallAdmission

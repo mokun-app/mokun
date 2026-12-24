@@ -225,7 +225,7 @@ export interface OrchestratorHost {
     content: string,
     reasoningContent: string | undefined,
     toolCalls: ProviderToolCall[],
-    ending?: import("../../agent-store-types.js").TurnEnding
+    ending?: import("../../store/agent-store-types.js").TurnEnding
   ): void;
   invokeLoopRecovery(
     stuckOn: string,
@@ -242,7 +242,7 @@ export interface OrchestratorHost {
   /** Last recorded live surface, or undefined before the first request. */
   getWarmTurnSurface(): import("../../warm-side-call.js").WarmTurnSurface | undefined;
   maybeRedirectWebCollectionDetour(input: {
-    webIntent: import("../../task-harness-types.js").SubmitWebIntent;
+    webIntent: import("../../task-harness/task-harness-types.js").SubmitWebIntent;
     toolCalls: ProviderToolCall[];
     webCollectionAlreadyRan: boolean;
     dynamicBrowserRecommended: boolean;

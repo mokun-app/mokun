@@ -1,6 +1,6 @@
 import type { FolderTranscriptionPlan } from "../../tools/document/media-transcription.js";
 import type { FolderIndexPlan } from "../../project-knowledge/project-knowledge-plan.js";
-import type { DiscardSessionWorktreeFailureCode } from "../../agent/session-worktree-discard.js";
+import type { DiscardSessionWorktreeFailureCode } from "../../agent/session/session-worktree-discard.js";
 
 /** Why `discardSessionWorktree` did nothing (or stopped half-way, see `unbind_failed`). */
 export type DiscardSessionWorktreeCode =
@@ -200,7 +200,7 @@ export interface IpcSessionMethods {
   renameSession: { params: { id: string; title: string }; result: { success: boolean } };
   deleteSession: { params: { id: string }; result: { success: boolean } };
   /**
-   * Session filing (`agent/session-list-filing.ts`): non-destructive, reversible,
+   * Session filing (`agent/session/session-list-filing.ts`): non-destructive, reversible,
    * never cancels a run. `listSessions` rows carry `archivedAt` / `pinnedAt` and
    * arrive in the one sidebar order — clients render, never re-sort.
    */

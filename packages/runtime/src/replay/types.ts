@@ -159,7 +159,7 @@ export interface ReplayPolicyEventV1 {
   /** Peak semantic similarity the provenance decision rested on (absent when no embedding ran). */
   semanticOverlap?: number;
   sourceProvenanceClass?: import("../agent/provenance/types.js").ProvenanceClass;
-  servingClass?: import("../agent/task-harness-types.js").ServingClass;
+  servingClass?: import("../agent/task-harness/task-harness-types.js").ServingClass;
   thrashBump?: boolean;
   actClass?: string;
   occupancy?: string;
@@ -345,7 +345,7 @@ export interface ReplayDesignMomentEventV1 {
   variant?: string;
   outcome: import("../design/design-moments.js").DesignMomentOutcome;
   durationMs: number;
-  servingClass?: import("../agent/task-harness-types.js").ServingClass;
+  servingClass?: import("../agent/task-harness/task-harness-types.js").ServingClass;
 }
 
 export type ReplayTraceEventV1 =

@@ -14,7 +14,7 @@
  *   user switches to an edit mode (the plan is approved).
  */
 
-import { REFUSED_NEXT_STEP } from "../agent/permission-resolution.js";
+import { REFUSED_NEXT_STEP } from "../agent/permission/permission-resolution.js";
 import { defaultSettings } from "../settings/app-settings.js";
 import { isShellCommandAllowed } from "../tools/shell-allowlist-policy.js";
 import { isProvablyReadOnlyShellCommand } from "../tools/shell-read-only.js";

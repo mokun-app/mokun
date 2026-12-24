@@ -9,7 +9,7 @@ import {
   PROTOTYPE_TEMPLATE_NOTE,
   resetDesignPackCacheForTests
 } from "../../../design/design-pack.js";
-import type { ServingClass } from "../../../agent/task-harness-types.js";
+import type { ServingClass } from "../../../agent/task-harness/task-harness-types.js";
 import type { DesignMediumEntryDeps } from "../../../design/design-medium-entry.js";
 import { DESIGN_OUTPUT_TYPES } from "../../../design/design-project.js";
 import { SkillService } from "../../../skills/service.js";

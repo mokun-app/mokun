@@ -8,7 +8,7 @@
  * client animation timing on top of mood transitions, not wire state.
  */
 
-import type { AgentState } from "../agent-store-types.js";
+import type { AgentState } from "../store/agent-store-types.js";
 
 export type CompanionMood = "idle" | "thinking" | "working" | "writing" | "waiting" | "failed";
 

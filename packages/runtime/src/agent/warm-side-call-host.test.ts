@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ChatCompletionChunk } from "../provider/openai-compatible-gateway.js";
 import { AgentOrchestrator } from "./orchestrator.js";
-import { AgentStore } from "./agent-store.js";
+import { AgentStore } from "./store/agent-store.js";
 import {
   contentChunk,
   finishChunk,

@@ -2,7 +2,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { fuzzParams } from "../../../fuzz-config.js";
-import type { HarnessTextBlock } from "../../agent-store-types.js";
+import type { HarnessTextBlock } from "../../store/agent-store-types.js";
 import {
   renderHarnessStopLine,
   type HarnessStopArgs,

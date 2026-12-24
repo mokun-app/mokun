@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { createPermissionMiddleware } from "../agent/permission-middleware.js";
+import { createPermissionMiddleware } from "../agent/permission/permission-middleware.js";
 import { DEFAULT_TOOL_RISK_MAP } from "../agent/orchestrator/tool-risk-map.js";
 import { assessUntrustedFlowAskReason } from "../agent/provenance/data-flow-ask.js";
 import { UntrustedContentLedger } from "../agent/provenance/untrusted-content-ledger.js";
-import { resolvePermissionAskPreflight } from "../agent/permission-ask-policy.js";
+import { resolvePermissionAskPreflight } from "../agent/permission/permission-ask-policy.js";
 import { renderBasePhrase } from "../agent/presentation/display-catalog/render-phrase.js";
 import { PermissionPolicyEngine } from "../permissions/policy-engine.js";
 

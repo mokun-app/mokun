@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { AgentStore } from "../../agent/agent-store.js";
+import { AgentStore } from "../../agent/store/agent-store.js";
 import { handleAttachmentAction } from "./attachment-processor.js";
 import { handleBackupAction } from "./backup-processor.js";
 import { handleGenerationAction } from "./generation-processor.js";

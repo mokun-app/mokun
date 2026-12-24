@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AgentStore } from "../agent/agent-store.js";
+import { AgentStore } from "../agent/store/agent-store.js";
 import { createSpeechHost } from "./speech-host.js";
 import type { SpeechSynthesizer } from "./speech-types.js";
 import { createSpeechFrameDecoder, floatToS16le } from "./speech-wire.js";

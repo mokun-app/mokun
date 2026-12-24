@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { AgentStore } from "./agent-store.js";
-import type { StoreMessage } from "./agent-store-types.js";
-import { ComposerAdmissionLedger } from "./composer-admission-ledger.js";
+import { AgentStore } from "./store/agent-store.js";
+import type { StoreMessage } from "./store/agent-store-types.js";
+import { ComposerAdmissionLedger } from "./composer/composer-admission-ledger.js";
 import {
   inlineWidgetReplyAdmissionId,
   parseInlineWidgetReplyRequest,

@@ -4,7 +4,7 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ComposerAdmissionLedger } from "../../agent/composer-admission-ledger.js";
+import { ComposerAdmissionLedger } from "../../agent/composer/composer-admission-ledger.js";
 import { chatSessionRoot } from "../../chat/chat-session-layout.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 

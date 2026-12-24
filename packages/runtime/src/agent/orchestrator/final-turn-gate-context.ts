@@ -13,8 +13,8 @@ import { latinEquivalentLength } from "../../utils/text-segmentation.js";
 import { stripQuotedText } from "../assistant-self-intent.js";
 import { isSubstantialAssistantAnswer } from "./empty-turn-policy.js";
 import { hasForeignToolCallMarkup } from "../dialect/foreign-markup.js";
-import type { SubmitWebIntent } from "../task-harness-types.js";
-import type { DeliverableFamily } from "../task-harness-deliverable-view.js";
+import type { SubmitWebIntent } from "../task-harness/task-harness-types.js";
+import type { DeliverableFamily } from "../task-harness/task-harness-deliverable-view.js";
 import type { PreferredEditFormat } from "../edit-guidance.js";
 import {
   buildRecoveryModeMessageResolved,
@@ -57,11 +57,11 @@ export interface FinalTurnGateInput {
    * model's override): the undecided default `change` is not evidence, so an
    * absent value means unknown.
    */
-  runGoal?: import("../task-harness-types.js").RunGoal;
+  runGoal?: import("../task-harness/task-harness-types.js").RunGoal;
   /** Snapshot act class when known — do not re-parse the user message. */
-  actClass?: import("../task-harness-types.js").UserActClass;
+  actClass?: import("../task-harness/task-harness-types.js").UserActClass;
   /** Submit serving class — recovery-message verbosity, not a schema gate. */
-  servingClass?: import("../task-harness-types.js").ServingClass;
+  servingClass?: import("../task-harness/task-harness-types.js").ServingClass;
   /** True when this session already wrote workspace files. */
   workspaceWritesLanded?: boolean;
   /**

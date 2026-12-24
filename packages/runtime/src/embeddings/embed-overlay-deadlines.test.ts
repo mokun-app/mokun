@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { resolveDeliverableFamily } from "../agent/task-harness-deliverable-view.js";
-import { scoreActClassSemantic } from "../agent/task-harness-semantic.js";
+import { resolveDeliverableFamily } from "../agent/task-harness/task-harness-deliverable-view.js";
+import { scoreActClassSemantic } from "../agent/task-harness/task-harness-semantic.js";
 import { maybeApplyHighRungAutoLocate } from "../agent/orchestrator/discovery-auto-locate.js";
 import type { LoopTurnContext } from "../agent/orchestrator/loop-turn-context.js";
 import { ExploreBudgetState } from "../agent/orchestrator/loop-turn-explore-state.js";

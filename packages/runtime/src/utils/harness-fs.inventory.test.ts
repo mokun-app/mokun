@@ -19,7 +19,7 @@ const MIGRATED_DIR_WRITERS = [
   "agent/orchestrator/tool-result-budget.ts",
   "agent/project-map/project-map-store.ts",
   "agent/repo-context-map/repo-context-map-store.ts",
-  "agent/session-worktree.ts",
+  "agent/session/session-worktree.ts",
   "agent/workplan/store.ts",
   "chat/artifact-comments.ts",
   "chat/artifact-lineage.ts",
@@ -101,7 +101,7 @@ const REVIEWED_MOKUN_CONSTANT_USERS = new Map<string, string>([
   ["index-utils.ts", REEXPORT],
   ["agent/orchestrator/explore-budget-policy.ts", "reads the path only to classify it"],
   [
-    "agent/session-scratch.ts",
+    "agent/session/session-scratch.ts",
     "names a session's .mokun/tmp folder; removes it only as a real directory when the chat closes"
   ],
   [
@@ -114,7 +114,10 @@ const REVIEWED_MOKUN_CONSTANT_USERS = new Map<string, string>([
   ],
   ["design/design-handoff.ts", "writes through harness-fs / writeFileAtomic*"],
   ["design/project-design-system.ts", "loads through readPlainWorkspaceFile"],
-  ["agent/session-manifest.ts", "names the scratch folder in model-facing text, never opens it"]
+  [
+    "agent/session/session-manifest.ts",
+    "names the scratch folder in model-facing text, never opens it"
+  ]
 ]);
 
 const RAW_READ_CALLS = new Set([

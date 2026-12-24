@@ -20,7 +20,7 @@ import {
 } from "../../provider/hosted-transport-policy.js";
 export { extractRetryAfterMs } from "../../provider/hosted-transport-policy.js";
 import { buildTransportRetryRecoveryMode, type RecoveryModeState } from "./recovery-mode.js";
-import type { TransportRetryDiscard } from "../agent-store-types.js";
+import type { TransportRetryDiscard } from "../store/agent-store-types.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 
 export const TRANSPORT_STREAM_RECOVERY_BUDGET_KEY = "transport_stream";

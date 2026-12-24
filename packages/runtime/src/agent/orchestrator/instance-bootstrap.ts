@@ -16,8 +16,11 @@ import { SubAgentHandler } from "./sub-agent-handler.js";
 import { TurnStateMachine } from "./turn-state-machine.js";
 import { RecoveryEngine } from "./recovery-engine.js";
 import { HarnessPolicyEngine } from "../policy/policy-engine.js";
-import { createPermissionMiddleware } from "../permission-middleware.js";
-import { withShellReach, type PermissionAskHostContext } from "../permission-ask-policy.js";
+import { createPermissionMiddleware } from "../permission/permission-middleware.js";
+import {
+  withShellReach,
+  type PermissionAskHostContext
+} from "../permission/permission-ask-policy.js";
 import { assessUntrustedFlowAskReason } from "../provenance/data-flow-ask.js";
 import { HELD_BY_SANDBOX_REASON } from "../provenance/shell-high-risk-action.js";
 import { type HighRiskAssessment } from "../provenance/high-risk-action-guard.js";

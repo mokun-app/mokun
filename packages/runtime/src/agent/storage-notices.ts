@@ -1,5 +1,5 @@
 import { drainStorageEvents } from "../utils/sqlite-file.js";
-import type { AgentStore } from "./agent-store.js";
+import type { AgentStore } from "./store/agent-store.js";
 
 /**
  * Tell the user, in this chat, what happened to a database file when it was

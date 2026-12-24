@@ -3,7 +3,7 @@
  * Provides HTTP + WebSocket interface for the Swift frontend to communicate with the runtime
  */
 
-import { anySessionBusy } from "../agent/session-activity.js";
+import { anySessionBusy } from "../agent/session/session-activity.js";
 import { liveSessionActivity } from "./state-snapshot.js";
 import { networkInterfaces } from "node:os";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";

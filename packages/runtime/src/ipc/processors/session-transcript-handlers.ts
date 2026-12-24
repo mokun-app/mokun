@@ -1,9 +1,12 @@
-import { restoreSessionMessages, restoreTodosFromSession } from "../../agent/session-restore.js";
+import {
+  restoreSessionMessages,
+  restoreTodosFromSession
+} from "../../agent/session/session-restore.js";
 import {
   exportSessionJson,
   exportSessionTranscript,
   normalizeExportFormat
-} from "../../agent/session-export.js";
+} from "../../agent/session/session-export.js";
 import { toProviderHistoryMessages } from "../../agent/history-utils.js";
 import {
   findTurnInMessages,
@@ -19,7 +22,7 @@ import {
   WIRE_MESSAGE_VIEWPORT,
   WIRE_OLDER_MESSAGES_PAGE
 } from "../transcript-viewport.js";
-import type { StoreMessage } from "../../agent/agent-store-types.js";
+import type { StoreMessage } from "../../agent/store/agent-store-types.js";
 import {
   messageActionsById,
   runtimeSurface,
