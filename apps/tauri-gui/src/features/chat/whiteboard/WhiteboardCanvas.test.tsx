@@ -35,10 +35,10 @@ describe("WhiteboardCanvas", () => {
     );
     await waitFor(() => expect(onBoardChange).toHaveBeenLastCalledWith(true));
     await waitFor(() => {
-      const shadow = screen.getByTestId("whiteboard-editor").shadowRoot;
+      const shadow = screen.getByTestId("whiteboard-editor").firstElementChild?.shadowRoot;
       expect(shadow?.querySelector(".wb")).not.toBeNull();
     });
-    const shadow = screen.getByTestId("whiteboard-editor").shadowRoot!;
+    const shadow = screen.getByTestId("whiteboard-editor").firstElementChild!.shadowRoot!;
     // The board is the renderer's markup: the sticky text is there, escaped.
     expect(shadow.querySelector('[data-mokun-id="s1"]')?.textContent).toContain("Fast CI");
     // Chrome: tool rail with the sticky tool.
@@ -90,12 +90,14 @@ describe("WhiteboardCanvas", () => {
     );
     await waitFor(() =>
       expect(
-        screen.getByTestId("whiteboard-editor").shadowRoot?.querySelector('[data-mokun-id="h1"]')
+        screen
+          .getByTestId("whiteboard-editor")
+          .firstElementChild?.shadowRoot?.querySelector('[data-mokun-id="h1"]')
       ).not.toBeNull()
     );
     const node = screen
       .getByTestId("whiteboard-editor")
-      .shadowRoot!.querySelector('[data-mokun-id="h1"]')!;
+      .firstElementChild!.shadowRoot!.querySelector('[data-mokun-id="h1"]')!;
     expect(node.querySelector("img,script")).toBeNull();
     expect(node.textContent).toContain("<script>");
     expect((window as unknown as { __pwned?: number }).__pwned).toBeUndefined();

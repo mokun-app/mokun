@@ -122,7 +122,7 @@ describe("DesignBoard", () => {
     });
     // A page that no longer exists is a marker: it is never rendered.
     expect(runtime.calls.filter((call) => call === "getDesignPageThumbnail")).toHaveLength(1);
-    const shadow = screen.getByTestId("whiteboard-editor").shadowRoot!;
+    const shadow = screen.getByTestId("whiteboard-editor").firstElementChild!.shadowRoot!;
     await waitFor(() => {
       const tile = shadow.querySelector<HTMLElement>('[data-mokun-id="home"]');
       expect(tile?.style.getPropertyValue("--page-pic")).toContain("data:image/jpeg;base64,QUJD");
@@ -139,7 +139,7 @@ describe("DesignBoard", () => {
       onHide
     });
     board({ pages, deps: runtime });
-    const shadowOf = () => screen.getByTestId("whiteboard-editor").shadowRoot;
+    const shadowOf = () => screen.getByTestId("whiteboard-editor").firstElementChild?.shadowRoot;
     await waitFor(() => expect(shadowOf()?.querySelector('[data-mokun-id="home"]')).toBeTruthy());
     const shadow = shadowOf()!;
     const viewport = shadow.querySelector<HTMLElement>(".wb-viewport");

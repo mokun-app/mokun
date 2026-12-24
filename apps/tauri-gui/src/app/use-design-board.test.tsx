@@ -204,7 +204,7 @@ describe("useDesignBoard", () => {
     act(() => view.api.current?.openBoard());
     await waitFor(() => expect(asked(fake, "getDesignBoard")).toHaveLength(1));
 
-    const shadowOf = () => screen.getByTestId("whiteboard-editor").shadowRoot;
+    const shadowOf = () => screen.getByTestId("whiteboard-editor").firstElementChild?.shadowRoot;
     await waitFor(() => expect(shadowOf()?.querySelector('[data-mokun-id="home"]')).toBeTruthy());
     const viewport = shadowOf()!.querySelector<HTMLElement>(".wb-viewport")!;
     fireEvent.keyDown(viewport, { key: "a", metaKey: true, ctrlKey: true });

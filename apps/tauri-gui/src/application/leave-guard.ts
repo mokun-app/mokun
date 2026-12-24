@@ -10,9 +10,10 @@ import type { AppShellState } from "./app-shell-store.js";
 
 /**
  * What a dirty page loses: the Agents editor (kept across pages, not tabs or projects), the workspace
- * editor (kept per project, so no navigation loses it — only quitting does).
+ * editor (kept per project, so no navigation loses it — only quitting does), a design edit, or an
+ * open whiteboard (written when its view goes; only quitting needs to wait).
  */
-export type LeaveScope = "agents" | "workspace-editor" | "design-edit";
+export type LeaveScope = "agents" | "workspace-editor" | "design-edit" | "whiteboard";
 
 /**
  * How long a quit waits for the pending writers (a design edit's drafts) before it goes on without them.

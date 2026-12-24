@@ -6,7 +6,7 @@
  * (CONTRACTS.md). A path that is not a whiteboard renders `fallback`.
  */
 
-import { useEffect, useRef, useState, type JSX, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type JSX, type ReactNode } from "react";
 import { mountWhiteboardEditor, normalizeWhiteboardSpec } from "@mokun/runtime/whiteboard-editor";
 import { paletteFor, type ThemeMode, sizeStyle } from "../../../ui/theme/tokens.js";
 import {
@@ -16,6 +16,10 @@ import {
   type WhiteboardHostDeps
 } from "./tauri-whiteboard-host.js";
 import { uiText } from "../../../i18n/ui-text.js";
+import { boardClosing, openBoard } from "./open-boards.js";
+
+/** What counts as the user working on the board. */
+const BOARD_INPUT = ["pointerdown", "keydown", "paste", "drop"] as const;
 
 export interface WhiteboardCanvasProps {
   mode: ThemeMode;
@@ -48,11 +52,17 @@ export function WhiteboardCanvas({
   const [status, setStatus] = useState<Status>("loading");
   const palette = paletteFor(mode);
 
-  useEffect(() => {
+  // A layout effect: its cleanup runs while the board is still on the page, so an open text field
+  // is committed before the view goes.
+  useLayoutEffect(() => {
     let disposed = false;
     let cleanup: (() => void) | undefined;
     setStatus("loading");
     void (async () => {
+      // A board of this file that was just taken down writes first: it must not be read past.
+      const closing = boardClosing(relativePath);
+      if (closing) await closing;
+      if (disposed) return;
       const outcome = await deps.execute("loadWhiteboard", {
         path: relativePath,
         ...(sessionId ? { sessionId } : {})
@@ -80,7 +90,11 @@ export function WhiteboardCanvas({
         WHITEBOARD_POLL_MS,
         pages
       );
-      const editor = mountWhiteboardEditor(node, {
+      // Each editor has a node of its own: the one before may still be writing.
+      const own = document.createElement("div");
+      own.style.cssText = "position:absolute;inset:0";
+      node.appendChild(own);
+      const editor = mountWhiteboardEditor(own, {
         spec: normalizeWhiteboardSpec(result.spec).spec,
         revision: result.revision,
         host,
@@ -88,11 +102,13 @@ export function WhiteboardCanvas({
       });
       editorRef.current = editor;
       setStatus("board");
+      const board = openBoard(relativePath, editor);
+      for (const event of BOARD_INPUT) own.addEventListener(event, board.touch, true);
       cleanup = () => {
         editorRef.current = null;
-        void editor.saveNow();
-        editor.destroy();
         host.stop();
+        board.close();
+        own.remove();
       };
     })();
     return () => {

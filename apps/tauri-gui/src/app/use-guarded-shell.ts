@@ -5,7 +5,15 @@
  * page is dirty the setter is the plain one.
  */
 
-import { useCallback, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction
+} from "react";
 import type { AppShellState } from "../application/app-shell-store.js";
 import {
   createLeaveGuardRegistry,
@@ -13,6 +21,7 @@ import {
   type LeaveProbe,
   type LeaveScope
 } from "../application/leave-guard.js";
+import { openBoards } from "../features/chat/whiteboard/open-boards.js";
 
 export interface GuardedShell {
   setShell: Dispatch<SetStateAction<AppShellState>>;
@@ -43,6 +52,19 @@ export function useGuardedShell(
     action: SetStateAction<AppShellState>;
     probe: LeaveProbe;
   } | null>(null);
+
+  // Open whiteboards write what they hold before a quit or window close; no navigation loses them.
+  useEffect(() => {
+    const unregister = registry.guard.register(openBoards.isDirty, {
+      scope: "whiteboard",
+      flush: openBoards.flush
+    });
+    const unsubscribe = openBoards.subscribe(registry.guard.changed);
+    return () => {
+      unsubscribe();
+      unregister();
+    };
+  }, [registry]);
 
   const setShell = useCallback<Dispatch<SetStateAction<AppShellState>>>(
     (action) => {
