@@ -2,14 +2,15 @@
  * The execution of a script agent's command (`mode: script`): through the
  * shell sandbox plan (`resolveShellPlan`, the one that contains shell tools),
  * in the project folder, no model call. Output is capped; a run that outlives
- * its learned deadline is killed with its process group.
+ * its learned deadline or is aborted is killed with its process group, and so is
+ * one still running when this process exits.
  */
 
 import { StringDecoder } from "node:string_decoder";
 import { spawn } from "node:child_process";
 
 import { resolveShellPlan } from "../../tools/definitions/handlers/shell/shell-spawn.js";
-import { killProcessGroup } from "../../platform/process-group.js";
+import { killProcessGroup, trackProcessGroup } from "../../platform/process-group.js";
 import { describeCut, opClass, startLearnedDeadline } from "../../utils/learned-deadline.js";
 import { graphemeCutIndex } from "../../utils/text-segmentation.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
@@ -19,7 +20,7 @@ export interface ScriptRunResult {
   exitCode: number;
   stdout: string;
   stderr: string;
-  /** The command could not start, or the deadline ended it. */
+  /** The command could not start, or the deadline or an abort ended it. */
   failure?: string;
 }
 
@@ -83,7 +84,12 @@ export class BoundedOutput {
   }
 }
 
-export function runAgentScript(input: { command: string; cwd: string }): Promise<ScriptRunResult> {
+export function runAgentScript(input: {
+  command: string;
+  cwd: string;
+  /** Stops the command's process group. */
+  signal?: AbortSignal;
+}): Promise<ScriptRunResult> {
   const learned = startLearnedDeadline({
     key: opClass("exec", "agent-script"),
     priorMs: SCRIPT_PRIOR_MS,
@@ -93,10 +99,14 @@ export function runAgentScript(input: { command: string; cwd: string }): Promise
     const out = new BoundedOutput();
     const err = new BoundedOutput();
     let settled = false;
+    let timer: NodeJS.Timeout | undefined;
+    let onAbort: (() => void) | undefined;
     const finish = (exitCode: number, ended: "ok" | "timeout" | "error", failure?: string) => {
       if (settled) return;
       settled = true;
       learned.settle(ended);
+      clearTimeout(timer);
+      if (onAbort) input.signal?.removeEventListener("abort", onAbort);
       resolve({
         exitCode,
         stdout: out.text(),
@@ -104,6 +114,10 @@ export function runAgentScript(input: { command: string; cwd: string }): Promise
         ...(failure ? { failure } : {})
       });
     };
+    if (input.signal?.aborted) {
+      finish(-1, "error", "cancelled before start");
+      return;
+    }
     try {
       const plan = resolveShellPlan({
         command: input.command,
@@ -116,18 +130,25 @@ export function runAgentScript(input: { command: string; cwd: string }): Promise
         detached: true,
         stdio: ["ignore", "pipe", "pipe"]
       });
-      const timer = setTimeout(() => {
+      const release = trackProcessGroup(child.pid);
+      const stop = (ended: "timeout" | "error", reason: string): void => {
         killProcessGroup(child.pid);
-        finish(-1, "timeout", `timed out (${describeCut(learned.deadline)})`);
-      }, learned.deadline.ms);
+        finish(-1, ended, reason);
+      };
+      timer = setTimeout(
+        () => stop("timeout", `timed out (${describeCut(learned.deadline)})`),
+        learned.deadline.ms
+      );
+      onAbort = () => stop("error", "cancelled");
+      input.signal?.addEventListener("abort", onAbort, { once: true });
       child.stdout?.on("data", (chunk: Buffer) => out.write(chunk));
       child.stderr?.on("data", (chunk: Buffer) => err.write(chunk));
       child.on("error", (error) => {
-        clearTimeout(timer);
+        release();
         finish(-1, "error", unknownErrorMessage(error));
       });
       child.on("close", (code) => {
-        clearTimeout(timer);
+        release();
         finish(code ?? -1, "ok");
       });
     } catch (error) {

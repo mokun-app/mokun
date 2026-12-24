@@ -76,10 +76,9 @@ export function killProcessGroup(pid: number | undefined, graceMs = DEFAULT_KILL
 }
 
 /**
- * Groups started by `execFileInProcessGroup` that have not exited yet. A
- * detached child is not tied to its parent: when this process exits first
- * (app quit, test worker teardown) nothing would ever stop it — a hung
- * `qlmanage` outlived its vitest worker by hours. The exit hook kills them.
+ * Detached groups that have not exited yet. A detached child is not tied to its
+ * parent: when this process exits first (app quit, test worker teardown)
+ * nothing would ever stop it. The exit hook kills them.
  */
 const liveGroups = new Set<number>();
 let exitHookInstalled = false;
@@ -90,12 +89,20 @@ export function killLiveProcessGroups(): void {
   liveGroups.clear();
 }
 
-function trackLiveGroup(pid: number): void {
+/**
+ * Register a `detached: true` child so it cannot outlive this process. Call the
+ * returned release once the child has exited, not when its stop was requested.
+ */
+export function trackProcessGroup(pid: number | undefined): () => void {
+  if (typeof pid !== "number") return () => {};
   if (!exitHookInstalled) {
     exitHookInstalled = true;
     process.once("exit", killLiveProcessGroups);
   }
   liveGroups.add(pid);
+  return () => {
+    liveGroups.delete(pid);
+  };
 }
 
 export interface ProcessGroupExecOptions {
@@ -149,7 +156,7 @@ export function execFileInProcessGroup(
       detached: true
     });
     const pid = child.pid;
-    if (typeof pid === "number") trackLiveGroup(pid);
+    const release = trackProcessGroup(pid);
     let stdout = "";
     let stderr = "";
     let failure: Error | null = null;
@@ -162,7 +169,7 @@ export function execFileInProcessGroup(
       clearTimeout(timer);
       if (backstop) clearTimeout(backstop);
       options.signal?.removeEventListener("abort", onAbort);
-      if (typeof pid === "number") liveGroups.delete(pid);
+      release();
       if (failure) {
         Object.assign(failure, { stdout, stderr });
         reject(failure);

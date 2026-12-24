@@ -294,7 +294,8 @@ describe("mode: script", () => {
     expect(ledger.get("run-1")?.quiet).toBe(true);
     expect(runAgentScript).toHaveBeenCalledWith({
       command: "python3 report.py",
-      cwd: h.projectRoot
+      cwd: h.projectRoot,
+      signal: expect.any(AbortSignal)
     });
     expect(checkModelReachable).not.toHaveBeenCalled();
     const scope = h.scopes.get("run-1")!;

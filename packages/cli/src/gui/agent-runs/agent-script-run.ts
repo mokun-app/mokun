@@ -47,7 +47,18 @@ export async function executeScriptRun(
   const { scope, ledger, command } = input;
   const { sessionId } = scope;
   scope.store.applyUserMessage(input.instruction);
-  const result = await runAgentScript({ command, cwd: input.cwd });
+  // The command lives as long as its chat: deleting it or shutting down stops the process.
+  const stop = new AbortController();
+  const unwatch = ctx.sessionHost.onActivityChange(() => {
+    if (scope.disposed) stop.abort();
+  });
+  const result = await runAgentScript({ command, cwd: input.cwd, signal: stop.signal }).finally(
+    unwatch
+  );
+  if (stop.signal.aborted) {
+    ledger.update(sessionId, { status: "cancelled", endedAt: Date.now() });
+    return;
+  }
   const output = [result.stdout, result.stderr, result.failure ?? ""]
     .map((part) => part.trim())
     .filter(Boolean)
