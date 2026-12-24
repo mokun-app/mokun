@@ -39,6 +39,7 @@ import {
   resolveSandboxSecretDenyPaths,
   resolveToolchainCachePaths
 } from "./cache-paths.js";
+import { buildSocketMaskArgs } from "./socket-protection.js";
 import type { ShellSandboxProfileInput } from "./types.js";
 
 const BWRAP_CANDIDATES = ["/usr/bin/bwrap", "/bin/bwrap"];
@@ -72,6 +73,7 @@ export function isBwrapAvailable(): boolean {
  * never sees the host's /tmp (X11, tmux, an editor's or database's socket) —
  * it gets its workspace's private socket dir there, as macOS does through
  * `TMPDIR` — nor the host's `/run` (see {@link buildDaemonSocketMaskArgs}).
+ * Sockets held elsewhere are covered one by one (`buildSocketMaskArgs`).
  */
 export function buildPrivateSocketScopeArgs(input: ShellSandboxProfileInput): string[] {
   const tmp = input.unixSocketDir ? ["--bind", input.unixSocketDir, "/tmp"] : ["--tmpfs", "/tmp"];
@@ -440,6 +442,9 @@ export function buildBwrapArgv(
       boundBack: mokunStateBoundBack(state, readable)
     })
   );
+
+  // Last, so no folder bind comes to lie over a mask.
+  argv.push(...buildSocketMaskArgs(input.pinnedSocketPaths ?? [], argv));
 
   if (!input.fullNetwork) {
     // Own namespace: only the bound proxy socket leads out.

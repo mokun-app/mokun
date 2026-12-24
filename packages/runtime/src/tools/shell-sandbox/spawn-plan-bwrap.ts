@@ -15,6 +15,7 @@ import {
 } from "./os-sandbox-readiness.js";
 import { registryProxySocketPath } from "./registry-proxy.js";
 import { linuxBwrapMeasuredBroken } from "./sandbox-platform.js";
+import { linuxHeldSocketPaths, socketMasksAccepted } from "./socket-protection.js";
 import {
   assertProjectConsentUntouched,
   containmentOf,
@@ -44,14 +45,16 @@ function planBwrapSpawn(
     ...proxyIdentityOf(input.widening)
   });
   const socketDir = ensureSandboxSocketDir(input.workspaceRoot);
-  const { argv } = buildBwrapArgv(
-    {
-      ...profileInput,
-      ...(registry.bindSocket ? { registryProxySocketPath: registry.bindSocket } : {}),
-      ...(socketDir ? { unixSocketDir: socketDir } : {})
-    },
-    registry.innerArgv
-  );
+  const scoped = {
+    ...profileInput,
+    ...(registry.bindSocket ? { registryProxySocketPath: registry.bindSocket } : {}),
+    ...(socketDir ? { unixSocketDir: socketDir } : {})
+  };
+  const held = linuxHeldSocketPaths(scoped);
+  let { argv } = buildBwrapArgv({ ...scoped, pinnedSocketPaths: held }, registry.innerArgv);
+  if (held.length > 0 && !socketMasksAccepted(argv)) {
+    ({ argv } = buildBwrapArgv(scoped, registry.innerArgv));
+  }
   return {
     argv,
     env: {

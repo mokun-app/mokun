@@ -23,6 +23,21 @@ describe("socket pins in the Seatbelt profile", () => {
     expect(profile).not.toContain("vnode-type SOCKET");
   });
 
+  it.skipIf(process.platform === "win32")(
+    "counts the cap over movable sockets only, in path order",
+    () => {
+      const elsewhere = Array.from({ length: 1999 }, (_, i) => `/srv/demo/${i}/s`);
+      const movable = "/private/tmp/demo-mux/default";
+      const pin = (bound: readonly string[], sockets: number) =>
+        socketPinPaths(bound, ["/private/tmp"], [], { sockets, pathBytes: 4096 }, () => true);
+      expect(pin([...elsewhere, movable], 1)).toContain(movable);
+      expect(pin(["/private/tmp/z/s", "/private/tmp/a/s"], 1)).toEqual(
+        pin(["/private/tmp/a/s", "/private/tmp/z/s"], 1)
+      );
+      expect(pin(["/private/tmp/z/s", "/private/tmp/a/s"], 1)).toContain("/private/tmp/a/s");
+    }
+  );
+
   it("reads bound paths from a netstat listing and skips connected ends", () => {
     const listing = [
       "Active LOCAL (UNIX) domain sockets",
@@ -76,8 +91,9 @@ describe.skipIf(process.platform === "win32")("paths pinned for bound sockets", 
     const temp = root();
     const sockets = [await socketAt(temp, "a", "s"), await socketAt(temp, "b", "s")];
     const one = socketPinPaths(sockets, [temp], [], { sockets: 1, pathBytes: 4096 });
-    expect(one).toContain(sockets[0]);
-    expect(one).not.toContain(sockets[1]);
+    const [first, second] = [...sockets].sort();
+    expect(one).toContain(first);
+    expect(one).not.toContain(second);
     expect(socketPinPaths(sockets, [temp], [], { sockets: 8, pathBytes: 8 })).toEqual([]);
   });
 });
