@@ -50,6 +50,18 @@ final class CodeSurfaceConnection: ObservableObject {
         start()
     }
 
+    /// The repo's folder is not there: drop the connection and any wake under way, keeping what was read.
+    /// `connect` starts over once the folder is back.
+    func suspend() {
+        task?.cancel()
+        task = nil
+        generation += 1
+        api.flushChatCache()
+        api.disconnect()
+        machine.reset()
+        phase = .connecting
+    }
+
     /// Final: the client's sessions and path monitor are released, so this connection is not reused.
     func stop() {
         stopped = true

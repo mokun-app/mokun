@@ -172,8 +172,16 @@ final class Outbox: ObservableObject {
 
     /// Whether this surface holds a message that could go out now, not one behind a refused message of its chat.
     func hasSendable(surface: RuntimeSurface) -> Bool {
-        !OutboxQueue.sendable(
-            queue.pending(surface: OutboxQueue.surfaceKey(surface)), refused: Set(refusals.keys)).isEmpty
+        let unavailable = unavailableChats()
+        return OutboxQueue.sendable(
+            queue.pending(surface: OutboxQueue.surfaceKey(surface)), refused: Set(refusals.keys))
+            .contains { !unavailable.contains($0.sessionId) }
+    }
+
+    /// The chats whose folder the computer cannot reach, as the last stored list says: their messages wait
+    /// until a list names them without the mark.
+    private func unavailableChats() -> Set<String> {
+        Set(ChatCache.loadSessions().filter(\.isUnavailable).map(\.id))
     }
 
     /// Sends this surface's waiting messages, each chat's in order. A message the Mac refuses stays queued
@@ -185,8 +193,8 @@ final class Outbox: ObservableObject {
         let run = "\(host?.uuidString ?? "")|\(key)"
         guard flushing.insert(run).inserted else { return }
         defer { flushing.remove(run) }
-        var held: Set<String> = []
-        while let next = queue.pending(surface: key).first(where: { !held.contains($0.sessionId) }) {
+        var waiting = unavailableChats()
+        while let next = queue.pending(surface: key).first(where: { !waiting.contains($0.sessionId) }) {
             let result = await send(next)
             // Another Mac's queue was loaded while this message was under way.
             guard loadedHost == host else { return }
@@ -201,7 +209,7 @@ final class Outbox: ObservableObject {
                     if mark(chatGone: true, sessions: [next.sessionId]) { persist() }
                 } else {
                     refusals[next.id] = reason
-                    held.insert(next.sessionId)
+                    waiting.insert(next.sessionId)
                 }
             }
         }

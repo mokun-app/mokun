@@ -29,11 +29,19 @@ struct ChatRow: View {
                 } else if reservesGlyph {
                     Color.clear.frame(width: DrawerMetrics.glyph, height: 1).accessibilityHidden(true)
                 }
-                Text(session.displayTitle)
-                    .companionFont(CompanionTheme.chrome(DrawerMetrics.titleSize, weight: isCurrent ? .semibold : .regular))
-                    .foregroundStyle(isCurrent ? CompanionTheme.ink : CompanionTheme.inkSecondary)
-                    .lineLimit(1)
-                    .layoutPriority(1)
+                VStack(alignment: .leading, spacing: CompanionSpace.s2) {
+                    Text(session.displayTitle)
+                        .companionFont(CompanionTheme.chrome(DrawerMetrics.titleSize, weight: isCurrent ? .semibold : .regular))
+                        .foregroundStyle(isCurrent ? CompanionTheme.ink : CompanionTheme.inkSecondary)
+                        .lineLimit(1)
+                    if session.isUnavailable {
+                        Text(SessionSummary.folderUnavailableText(host: HostKind.current.name))
+                            .companionFont(CompanionTheme.chrome(CompanionType.caption))
+                            .foregroundStyle(CompanionTheme.inkMuted)
+                            .lineLimit(2)
+                    }
+                }
+                .layoutPriority(1)
                 Spacer(minLength: CompanionSpace.s8)
                 if session.updatedAt != nil {
                     Text(ChatAge.text(for: session.updatedDate))

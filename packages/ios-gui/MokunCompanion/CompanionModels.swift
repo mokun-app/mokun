@@ -70,7 +70,11 @@ struct SessionSummary: Codable, Identifiable, Hashable {
     var preview: String? = nil
     /// The chat's project is a Design-tab project; the phone shows none of those.
     var projectDesign: Bool? = nil
+    /// The chat exists, but the drive or share holding its folder is not mounted on the computer right
+    /// now: its stored copy reads, its repo's runtime cannot start.
+    var unavailable: Bool? = nil
 
+    var isUnavailable: Bool { unavailable == true }
     var isArchived: Bool { archivedAt != nil }
     var isPinned: Bool { pinnedAt != nil }
 

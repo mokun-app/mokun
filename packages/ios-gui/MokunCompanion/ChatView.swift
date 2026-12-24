@@ -10,6 +10,7 @@ struct ChatView: View {
     var draft: DraftChat?
     @EnvironmentObject var api: CompanionAPI
     @Environment(\.chatShell) var shell
+    @Environment(\.chatFolderUnavailable) var chatFolderUnavailable
     @EnvironmentObject var mcp: McpSelectionStore
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) var reduceMotion

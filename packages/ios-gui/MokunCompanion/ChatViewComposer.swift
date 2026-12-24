@@ -15,6 +15,15 @@ extension ChatView {
                     .padding(.horizontal, CompanionSpace.s12)
                     .padding(.top, CompanionSpace.s8)
             }
+            if chatFolderUnavailable {
+                Text(SessionSummary.folderUnavailableText(host: HostKind.current.name))
+                    .companionFont(CompanionTheme.chrome(CompanionType.caption))
+                    .foregroundStyle(CompanionTheme.inkMuted)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, CompanionSpace.s12)
+                    .padding(.top, CompanionSpace.s8)
+            }
             OutboxList(
                 outbox: Outbox.shared, sessionId: session.id,
                 // A removed refused message frees the ones behind it; "Try again" sends now, and like any

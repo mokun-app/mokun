@@ -24,10 +24,14 @@ private struct CodeSurfaceBody: View {
     @EnvironmentObject private var parent: CompanionAPI
     @EnvironmentObject private var hostStore: HostStore
     @Environment(\.scenePhase) private var scenePhase
+    /// The chat whose transcript was last asked of the computer for a phone that held no copy.
+    @State private var fetchedCopy: String?
 
     var body: some View {
         Group {
-            if connection.phase == .live {
+            if let chat = unavailableChat {
+                unavailableRead(chat)
+            } else if connection.phase == .live {
                 live
             } else if let cached = offlineChat {
                 offlineRead(cached)
@@ -35,11 +39,64 @@ private struct CodeSurfaceBody: View {
                 state
             }
         }
-        // Keyed by repo: moving from one code chat to another keeps this view, and the new repo's
-        // connection must still start.
-        .task(id: connection.project.projectId) { connection.connect(host: host, token: hostStore.token(for: host)) }
+        // Keyed by repo and chat availability: moving to another repo's chat keeps this view, and a folder
+        // that comes back must still connect.
+        .task(id: ConnectKey(
+            projectId: connection.project.projectId, unavailableChatId: unavailableChat?.id,
+            canFetch: unavailableChat != nil && parent.status == .connected)) {
+            guard let chat = unavailableChat else {
+                return connection.connect(host: host, token: hostStore.token(for: host))
+            }
+            // Its runtime cannot start: no connect and no wake. The chat runtime still reads the transcript.
+            connection.suspend()
+            if parent.status == .connected { await fetchCopy(of: chat.id) }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await connection.reconnectIfNeeded() } }
+        }
+    }
+
+    private struct ConnectKey: Equatable {
+        let projectId: String
+        let unavailableChatId: String?
+        let canFetch: Bool
+    }
+
+    private var unavailableChat: SessionSummary? {
+        guard case .chat(let session) = target,
+              SessionSummary.isUnavailable(session, in: parent.sessions) else { return nil }
+        return session
+    }
+
+    private func fetchCopy(of sessionId: String) async {
+        guard !ChatCache.hasTranscript(for: sessionId) else { return }
+        let messages = await parent.peekSession(sessionId)
+        ChatCache.saveAndWait(ChatCacheSnapshot(messages: messages, sessionId: sessionId))
+        fetchedCopy = sessionId
+    }
+
+    /// The stored copy of a chat whose folder is not there; the chat view reads it once, so it appears only
+    /// when there is one or none is to be had. Sending waits, as while the computer is out of reach.
+    @ViewBuilder
+    private func unavailableRead(_ session: SessionSummary) -> some View {
+        if parent.status != .connected || fetchedCopy == session.id || ChatCache.hasTranscript(for: session.id) {
+            ChatView(session: session.onRepo(connection.project))
+                .id(target.viewId)
+                .environmentObject(connection.api)
+                .environment(\.chatFolderUnavailable, true)
+                .safeAreaInset(edge: .top, spacing: CompanionSpace.s0) {
+                    if parent.status != .connected {
+                        ConnectionCapsule(phase: .offline, lastSyncedAt: parent.lastSyncedAt)
+                    }
+                }
+        } else {
+            ProgressView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .companionBackground()
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) { ShellMenuButton() }
+                        .sharedBackgroundVisibility(.hidden)
+                }
         }
     }
 
