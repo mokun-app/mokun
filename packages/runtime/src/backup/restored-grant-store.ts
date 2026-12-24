@@ -54,6 +54,8 @@ export interface RestoredGrant {
   project?: string;
   /** `worktree` only: the branch the chat's checkout was bound to. */
   branch?: string;
+  /** `document` only: the project's row as it was, restored whole on confirmation. */
+  document?: Record<string, unknown>;
 }
 
 /** Why a confirmed grant was refused; clients word it themselves. */
@@ -76,7 +78,7 @@ export interface RestoredGrantRefusal {
 }
 
 /** A pending grant as a client shows it. */
-export interface PendingFolderGrant extends RestoredGrant {
+export interface PendingFolderGrant extends Omit<RestoredGrant, "document"> {
   id: string;
   /** Current name of the project, design folder or chat; absent for `app`. */
   ownerName?: string;
@@ -92,7 +94,7 @@ export function restoredGrantId(grant: RestoredGrant): string {
 
 function parseGrant(raw: unknown): RestoredGrant | null {
   if (!isRecord(raw)) return null;
-  const { kind, ownerType, ownerId, path: folder, access, label, project, branch } = raw;
+  const { kind, ownerType, ownerId, path: folder, access, label, project, branch, document } = raw;
   if (!GRANT_KINDS.includes(kind as RestoredGrantKind)) return null;
   if (!OWNER_TYPES.includes(ownerType as RestoredGrantOwnerType)) return null;
   if (typeof ownerId !== "string" || typeof folder !== "string" || !folder) return null;
@@ -104,7 +106,8 @@ function parseGrant(raw: unknown): RestoredGrant | null {
     access: access === "write" ? "write" : "read",
     ...(typeof label === "string" ? { label } : {}),
     ...(typeof project === "string" ? { project } : {}),
-    ...(typeof branch === "string" ? { branch } : {})
+    ...(typeof branch === "string" ? { branch } : {}),
+    ...(isRecord(document) ? { document } : {})
   };
 }
 
@@ -185,8 +188,9 @@ function described(grant: RestoredGrant, names: OwnerNames): PendingFolderGrant 
   if (owners && !owners.has(grant.ownerId)) return null;
   const name = owners?.get(grant.ownerId);
   const linkName = grant.kind === "memory-link" ? names.projects.get(grant.path) : undefined;
+  const { document: _row, ...shown } = grant;
   return {
-    ...grant,
+    ...shown,
     id: restoredGrantId(grant),
     ...(name !== undefined ? { ownerName: name } : {}),
     ...(linkName !== undefined ? { linkName } : {})
@@ -223,6 +227,14 @@ export function hasOtherWorkingFolder(configDir: string, id: string, folder: str
   const project = projects.filter(isRecord).find((entry) => entry.id === id);
   const current = isRecord(project?.workingFolder) ? project.workingFolder.path : undefined;
   return typeof current === "string" && path.resolve(current) !== path.resolve(folder);
+}
+
+/** The document row held with the grant `id`, when there is one. */
+export function heldDocumentRow(
+  configDir: string,
+  id: string
+): Record<string, unknown> | undefined {
+  return loadRestoredGrants(configDir).find((grant) => restoredGrantId(grant) === id)?.document;
 }
 
 /** Forget the grants with these ids (all of them without `ids`). */

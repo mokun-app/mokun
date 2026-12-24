@@ -12,6 +12,7 @@ import {
   grantStoredChatFolder,
   grantStoredChatWorktree,
   hasOtherWorkingFolder,
+  heldDocumentRow,
   removePendingFolderGrants,
   type PendingFolderGrant,
   type RestoredGrantRefusal
@@ -57,6 +58,7 @@ function grantMemoryLink(
 /** A project's document row comes back; a design folder reads the file as a read-only path. */
 function grantDocument(
   deps: IpcServerDeps,
+  configDir: string,
   grant: PendingFolderGrant
 ): RestoredGrantRefusal | null {
   if (grant.ownerType === "design-folder") {
@@ -65,7 +67,13 @@ function grantDocument(
   }
   const current = deps.getChatProject?.(grant.ownerId);
   if (!current || !deps.updateChatProject) return UNAVAILABLE;
-  const row = { name: grant.label ?? path.basename(grant.path), storedPath: grant.path };
+  const row = {
+    name: grant.label ?? path.basename(grant.path),
+    ...heldDocumentRow(configDir, grant.id),
+    // A held row never names a library file, and its path is the one confirmed.
+    ref: undefined,
+    storedPath: grant.path
+  };
   const documents = [...(current.documents ?? []), row];
   return updated(deps.updateChatProject({ id: grant.ownerId, documents }));
 }
@@ -126,7 +134,7 @@ function applyGrant(
   if (ON_DISK.has(grant.kind) && !existsSync(grant.path)) {
     return { code: "path_missing", error: "That path is not on this computer." };
   }
-  if (grant.kind === "document") return grantDocument(deps, grant);
+  if (grant.kind === "document") return grantDocument(deps, configDir, grant);
   if (grant.kind === "worktree") {
     return grantStoredChatWorktree(configDir, grant.ownerId, grant.path, grant.branch);
   }

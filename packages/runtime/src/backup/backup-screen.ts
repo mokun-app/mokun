@@ -12,10 +12,8 @@ import {
   CHAT_PROJECTS_DIR,
   isChatProjectIdentity
 } from "../chat/chat-session-layout.js";
-import { workplanFileIsReadable } from "../agent/workplan/store.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { PROJECT_INDEX_BACKUP_PATH, readProjectIndex } from "./backup-project-index.js";
-import { PROJECT_STATE_DIR, isProjectStatePath } from "./backup-project-state.js";
 import { PENDING_GRANTS_FILE, saveRestoredGrants } from "./restored-grant-store.js";
 import { withholdRestoredGrants } from "./restored-grant-withhold.js";
 
@@ -51,14 +49,6 @@ function countUnreadableProjects(input: UnreadableInput): number {
   );
 }
 
-function countUnreadableWorkplans(input: UnreadableInput): number {
-  return input.archived.filter((name) => {
-    const [dir, , ...rest] = name.split("/");
-    if (dir !== PROJECT_STATE_DIR || !isProjectStatePath(rest.join("/"))) return false;
-    return !workplanFileIsReadable(path.join(input.stageDir, ...name.split("/")));
-  }).length;
-}
-
 interface ScreenTarget extends UnreadableInput {
   /** Puts a staged file in place, journaled like every other one. */
   place(relativePosix: string, dest: string, base: string): Promise<void>;
@@ -76,7 +66,6 @@ export async function screenStagedTree(
 ) {
   const { configDir, stageDir, mode } = target;
   const input = { configDir, stageDir, mode, archived };
-  const unreadableWorkplans = countUnreadableWorkplans(input);
   const unreadableProjects = countUnreadableProjects(input);
   const held = await withholdRestoredGrants({ ...input, localChatIds });
   const dest = path.join(configDir, PENDING_GRANTS_FILE);
@@ -86,6 +75,6 @@ export async function screenStagedTree(
   }
   return {
     archived: archived.filter((name) => !held.leftOut.has(name)),
-    unreadable: { unreadableChats: held.unreadableChats, unreadableProjects, unreadableWorkplans }
+    unreadable: { unreadableChats: held.unreadableChats, unreadableProjects }
   };
 }

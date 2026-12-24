@@ -497,8 +497,9 @@ async function restoreProjectState(
   archived: string[],
   manifest: MokunBackupManifest,
   knownRoots: ReadonlySet<string>
-): Promise<{ written: number; skippedRoots: string[] }> {
+): Promise<{ written: number; skippedRoots: string[]; unreadable: number }> {
   let written = 0;
+  let unreadable = 0;
   const skippedRoots: string[] = [];
   // A replace restore is the new truth: plans staged by an earlier restore go
   // aside (undoable); a merge only drops staging nobody opened for long.
@@ -521,9 +522,13 @@ async function restoreProjectState(
     for (const name of staged) {
       const rel = name.slice(prefix.length);
       if (!isProjectStatePath(rel)) continue;
-      if (!workplanFileIsReadable(path.join(applier.stageDir, ...name.split("/")))) continue;
       const dest = path.join(project.root, ...rel.split("/"));
       if (applier.mode === "merge" && (await exists(dest))) continue;
+      // Counted only here, where the plan would otherwise have been written.
+      if (!workplanFileIsReadable(path.join(applier.stageDir, ...name.split("/")))) {
+        unreadable += 1;
+        continue;
+      }
       try {
         openHarnessOwnedDirSync(project.root, path.posix.dirname(rel));
       } catch (error) {
@@ -534,7 +539,7 @@ async function restoreProjectState(
       written += 1;
     }
   }
-  return { written, skippedRoots };
+  return { written, skippedRoots, unreadable };
 }
 
 /** Parks the valid workplans of a folder this machine does not know; true when any were kept. */
@@ -614,7 +619,8 @@ export async function applyRestore(input: ApplyRestoreInput): Promise<RestoreOut
       memoryDb,
       skippedDecisions: archived.filter(isDecisionRecordPath),
       pendingFolderGrants: listPendingFolderGrants(configDir),
-      ...screened.unreadable
+      ...screened.unreadable,
+      unreadableWorkplans: projectState.unreadable
     };
   } catch (error) {
     if (!(error instanceof RestoreInterrupted))

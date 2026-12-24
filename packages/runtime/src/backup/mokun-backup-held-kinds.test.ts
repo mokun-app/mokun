@@ -59,7 +59,7 @@ async function source(): Promise<Source> {
     rootPath: root,
     readOnlyPaths: [],
     documents: [
-      { name: "Seeds", storedPath: outsideFile },
+      { id: "doc-seeds", name: "Seeds", storedPath: outsideFile, sizeBytes: 13, createdAt: 7 },
       { name: "Own", storedPath: "documents/own.md" }
     ]
   };
@@ -74,12 +74,14 @@ async function source(): Promise<Source> {
   return { configDir, outsideFile, code, checkout, stray, rule };
 }
 
-const documentsOf = (configDir: string): string[] =>
+const rowsOf = (configDir: string): Array<{ storedPath: string }> =>
   (
     JSON.parse(readFileSync(manifestOf(configDir), "utf8")) as {
       documents: Array<{ storedPath: string }>;
     }
-  ).documents.map((doc) => doc.storedPath);
+  ).documents;
+
+const documentsOf = (configDir: string): string[] => rowsOf(configDir).map((doc) => doc.storedPath);
 
 const allowOf = (configDir: string): string[] =>
   (
@@ -136,6 +138,13 @@ describe("documents, checkouts and permission rules", () => {
 
     expect(confirmed.failed).toEqual([]);
     expect(documentsOf(configDir)).toEqual(["documents/own.md", from.outsideFile]);
+    expect(rowsOf(configDir)[1]).toEqual({
+      id: "doc-seeds",
+      name: "Seeds",
+      storedPath: from.outsideFile,
+      sizeBytes: 13,
+      createdAt: 7
+    });
     expect(allowOf(configDir)).toContain(from.rule);
     expect(worktreeOf(configDir, "chat-stray")).toBe(from.stray);
     expect(confirmed.grants).toEqual([]);
@@ -188,5 +197,27 @@ describe("unreadable records", () => {
 
     expect(result.unreadableChats).toBe(1);
     expect(existsSync(path.join(configDir, "sessions", "chat-lost.json"))).toBe(false);
+  });
+});
+
+describe("unreadable task plans", () => {
+  const PLAN = path.join(".mokun", "workplan.json");
+
+  it("counts only the ones a restore would have written", async () => {
+    const configDir = await makeTempDir("mokun-plan-src-");
+    const code = await makeTempDir("mokun-plan-code-");
+    addChat(configDir, "chat-code", code, "");
+    mkdirSync(path.join(code, ".mokun"), { recursive: true });
+    writeFileSync(path.join(code, PLAN), "{broken");
+    const zip = await zipOf(configDir);
+    const count = async (into: string) =>
+      (await importMokunBackup({ configDir: into, archivePath: zip, mode: "merge" }))
+        .unreadableWorkplans;
+
+    // The local plan is kept, and a folder this machine does not know gets none.
+    expect(await count(configDir)).toBe(0);
+    expect(await count(await makeTempDir("mokun-plan-new-"))).toBe(0);
+    rmSync(path.join(code, PLAN));
+    expect(await count(configDir)).toBe(1);
   });
 });

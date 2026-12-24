@@ -65,6 +65,15 @@ export function ownedGrant(
   };
 }
 
+function documentGrant(
+  owner: Owner,
+  row: Record<string, unknown>,
+  storedPath: string
+): RestoredGrant {
+  const file = path.resolve(owner.base ?? "", storedPath);
+  return { ...ownedGrant(owner, "document", file, row.name), document: row };
+}
+
 type Test = (item: unknown) => boolean;
 
 /** The record's entries of each list that need no grant or may arrive. */
@@ -84,7 +93,7 @@ function listTests(sieve: Sieve, owner: Owner, record: boolean): Record<string, 
       !isRecord(item) ||
       typeof item.storedPath !== "string" ||
       item.ref !== undefined ||
-      ok("document", path.resolve(owner.base ?? "", item.storedPath), item.name)
+      passes(sieve, owner, documentGrant(owner, item, item.storedPath), record)
   };
 }
 
