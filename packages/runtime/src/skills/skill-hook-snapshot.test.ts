@@ -20,6 +20,7 @@ import {
   skillHookSnapshotDir
 } from "./skill-hook-snapshot.js";
 import { computeSkillHookTrustHash, parseSkillHooks, type SkillHookOwner } from "./skill-hooks.js";
+import { SKILL_PROVENANCE_FILE } from "./skill-install-swap.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 const HOOKS = parseSkillHooks({
@@ -45,6 +46,34 @@ function setup(): { root: string; snapshotsRoot: string; skill: SkillHookOwner }
 }
 
 describe("skill hook snapshots", () => {
+  const writeRecord = (skill: SkillHookOwner, record: object): void =>
+    writeFileSync(path.join(skill.sourceDir, SKILL_PROVENANCE_FILE), JSON.stringify(record));
+  const changeHook = (skill: SkillHookOwner): void =>
+    writeFileSync(path.join(skill.sourceDir, "run.sh"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+
+  it("keeps the digest of a local skill when a reinstall adds its record", () => {
+    const { skill } = setup();
+    const approved = computeSkillHookTrustHash(skill);
+    writeRecord(skill, { provider: "local", contentDigest: "0".repeat(64) });
+
+    expect(approved).toBeDefined();
+    expect(computeSkillHookTrustHash(skill)).toBe(approved);
+    changeHook(skill);
+    expect(computeSkillHookTrustHash(skill)).not.toBe(approved);
+  });
+
+  it("keeps a registry install's record in the digest, as it was approved", () => {
+    const { skill } = setup();
+    const unrecorded = computeSkillHookTrustHash(skill);
+    writeRecord(skill, { provider: "skills.sh", qualifiedName: "example/guard" });
+    const approved = computeSkillHookTrustHash(skill);
+
+    expect(approved).not.toBe(unrecorded);
+    expect(computeSkillHookTrustHash(skill)).toBe(approved);
+    changeHook(skill);
+    expect(computeSkillHookTrustHash(skill)).not.toBe(approved);
+  });
+
   it("refuses links only the kernel resolves outside, and links that do not resolve", () => {
     // `d -> .` makes `d/d/d/d/d/..` climb five levels above the package while
     // the lexical path stays inside; dangling, it could be completed later.

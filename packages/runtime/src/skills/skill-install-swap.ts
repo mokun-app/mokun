@@ -28,15 +28,40 @@ export const SKILL_PROVENANCE_FILE = ".mokun-skill-provenance.json";
 /** Folder in a skill root that keeps what an install replaced; no walk reads it as skills. */
 const REPLACED_DIR = `${INSTALL_STAGING_PREFIX}replaced`;
 
-/** What the system writes into a folder by itself: no sign that the user changed it. */
-const MACHINE_ENTRIES: ReadonlySet<string> = new Set([".DS_Store", "__pycache__"]);
+/**
+ * Entries that are not the skill's content: what the system writes by itself,
+ * and a repository's own store (`hasOwnRepository` still protects that).
+ */
+const UNCOUNTED_ENTRIES: ReadonlySet<string> = new Set([
+  ".DS_Store",
+  "Thumbs.db",
+  "desktop.ini",
+  "__pycache__",
+  ".git"
+]);
 
-/** A digest of what a skill folder holds, without the install record and what the system writes. */
+/** The record of a package or folder the user installed from their own disk. */
+export const LOCAL_INSTALL_ORIGIN = { provider: "local" } as const;
+
+/** Whether `file` is the record of a local install; unreadable or unknown is no. */
+export function isLocalInstallRecord(file: string): boolean {
+  try {
+    const parsed = JSON.parse(readFileSync(file, "utf-8")) as { provider?: unknown } | null;
+    return parsed?.provider === LOCAL_INSTALL_ORIGIN.provider;
+  } catch (error) {
+    noteSuppressedError("skill-install-swap.isLocalInstallRecord", error, "probe");
+    return false;
+  }
+}
+
+const hasRepository = (folder: string): boolean => existsSync(path.join(folder, ".git"));
+
+/** A digest of what a skill folder holds, without the install record and uncounted entries. */
 export function skillContentDigest(root: string): string {
   const hash = createHash("sha256");
   for (const rel of readdirSync(root, { recursive: true, encoding: "utf-8" }).sort()) {
     if (rel === SKILL_PROVENANCE_FILE) continue;
-    if (rel.split(path.sep).some((part) => MACHINE_ENTRIES.has(part))) continue;
+    if (rel.split(path.sep).some((part) => UNCOUNTED_ENTRIES.has(part))) continue;
     const full = path.join(root, rel);
     const stat = lstatSync(full);
     hash.update(`${rel.split(path.sep).join("/")}\0`);
@@ -48,6 +73,8 @@ export function skillContentDigest(root: string): string {
 
 /** Whether the replaced folder holds anything the new one does not; unreadable counts as yes. */
 function differs(previous: string, installed: string): boolean {
+  // A repository the install did not bring is history the digest does not see.
+  if (hasRepository(previous) && !isUntouchedInstall(previous)) return true;
   try {
     return skillContentDigest(previous) !== skillContentDigest(installed);
   } catch (error) {
@@ -58,13 +85,18 @@ function differs(previous: string, installed: string): boolean {
 
 /**
  * Whether the folder still holds exactly what an install wrote. No record, a
- * record without a digest or an unreadable one: it may be the user's work.
+ * record without a digest or an unreadable one, or a repository the install did
+ * not bring: it may be the user's work.
  */
 function isUntouchedInstall(folder: string): boolean {
   const record = path.join(folder, SKILL_PROVENANCE_FILE);
   if (!existsSync(record)) return false;
   try {
-    const parsed = JSON.parse(readFileSync(record, "utf-8")) as { contentDigest?: unknown };
+    const parsed = JSON.parse(readFileSync(record, "utf-8")) as {
+      contentDigest?: unknown;
+      repository?: unknown;
+    };
+    if (hasRepository(folder) && parsed.repository !== true) return false;
     return parsed.contentDigest === skillContentDigest(folder);
   } catch (error) {
     noteSuppressedError("skill-install-swap.isUntouchedInstall", error, "probe");
@@ -104,7 +136,11 @@ function writeInstallRecord(folder: string, origin: object): void {
   const record = path.join(folder, SKILL_PROVENANCE_FILE);
   // A package may bring its own record, even as a link: it is never written through.
   rmSync(record, { recursive: true, force: true });
-  const content = { ...origin, contentDigest: skillContentDigest(folder) };
+  const content = {
+    ...origin,
+    contentDigest: skillContentDigest(folder),
+    ...(hasRepository(folder) ? { repository: true } : {})
+  };
   writeFileSync(record, `${JSON.stringify(content, null, 2)}\n`, "utf-8");
 }
 

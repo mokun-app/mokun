@@ -19,7 +19,7 @@ import path from "node:path";
 import { parseFrontmatter } from "./frontmatter-parser.js";
 import { deriveSkillIdentity, normalizeSkillIdSegment } from "./skill-identity.js";
 import { scanSkillPackageSymlinks } from "./skill-package-links.js";
-import { replaceInstalledSkill } from "./skill-install-swap.js";
+import { LOCAL_INSTALL_ORIGIN, replaceInstalledSkill } from "./skill-install-swap.js";
 import { extractSkillArchive, findSkillRoots } from "./skill-package-source.js";
 import { resolveSkillMode, skillSurfacesOverlap } from "./skill-surface.js";
 import { getGlobalSkillDiscoveryDirs, PROJECT_SKILL_REL_DIRS } from "./skill-paths.js";
@@ -277,7 +277,7 @@ export async function installSkillPackage(options: {
     mkdirSync(targetRoot, { recursive: true });
     // No time stamp: installing the same package again leaves the same bytes,
     // so a skill's approved hooks stay approved.
-    const origin = options.origin ?? { provider: "local" };
+    const origin = options.origin ?? LOCAL_INSTALL_ORIGIN;
     for (const plan of plans) replaceInstalledSkill(plan.skillRoot, plan.installPath, origin);
 
     return {

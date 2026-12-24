@@ -6,7 +6,10 @@
  *
  *  - every regular file under the package root, `node_modules/` included
  *    (hooks may need their dependencies); only `.git/` directories are left
- *    out — they are neither digested nor copied, so nothing can run from them;
+ *    out — they are neither digested nor copied, so nothing can run from them.
+ *    The same holds for the root's install record of a local install, so that
+ *    record never asks for approval. A registry install's record is part of
+ *    the package: approvals cover it;
  *  - sorted POSIX relative paths, full file contents (sha256 of the bytes read
  *    through a no-follow descriptor) and the executable bit;
  *  - symlinks by their link text (copied verbatim, never followed); a link
@@ -27,6 +30,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
+import { isLocalInstallRecord, SKILL_PROVENANCE_FILE } from "./skill-install-swap.js";
 import { describeSkillPackageLink } from "./skill-package-links.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
 
@@ -59,6 +63,7 @@ export function listSkillHookPackage(realRoot: string): SkillHookPackageListing 
         const rel = relDir ? `${relDir}/${name}` : name;
         const abs = path.join(realRoot, rel);
         const stat = fs.lstatSync(abs);
+        if (rel === SKILL_PROVENANCE_FILE && stat.isFile() && isLocalInstallRecord(abs)) continue;
         if (stat.isDirectory()) {
           if (!SKIPPED_DIRS.has(name)) pending.push(rel);
           continue;

@@ -18,7 +18,7 @@ import {
   installSkillPackage,
   normalizeSkillDirName
 } from "./skill-installer.js";
-import { SKILL_PROVENANCE_FILE } from "./skill-install-swap.js";
+import { SKILL_PROVENANCE_FILE, skillContentDigest } from "./skill-install-swap.js";
 import { readSkillMetadata } from "./skill-metadata.js";
 import { archiveExtractorsFor, extractSkillArchive } from "./skill-package-source.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
@@ -478,16 +478,44 @@ describe("installSkillPackage — a folder of the same name", () => {
     expect(readFileSync(record, "utf-8")).toBe(first);
   });
 
-  it("does not count files the system writes as a change by the user", async () => {
+  it.each([".DS_Store", "Thumbs.db", "desktop.ini"])(
+    "does not count %s, which the system writes, as a change by the user",
+    async (name) => {
+      const targetRoot = tempDir("mokun-skill-dst-");
+      const incoming = newSource();
+      await install(targetRoot, incoming, "Version one.");
+      writeFileSync(path.join(targetRoot, "demo", name), "system");
+
+      await install(targetRoot, incoming, "Version two.");
+      await install(targetRoot, incoming, "Version three.");
+
+      expect(Object.keys(keptTexts(targetRoot))).toEqual(["demo"]);
+    }
+  );
+
+  it("compares a git clone equal to its copy without the repository", () => {
+    const clone = newSource();
+    const exported = newSource();
+    for (const dir of [clone, exported]) writeSkill(dir, "demo", "Same.");
+    mkdirSync(path.join(clone, ".git"));
+    writeFileSync(path.join(clone, ".git", "HEAD"), "ref: refs/heads/main\n");
+
+    expect(skillContentDigest(clone)).toBe(skillContentDigest(exported));
+  });
+
+  it("keeps a folder the user put under version control, even with equal content", async () => {
     const targetRoot = tempDir("mokun-skill-dst-");
     const incoming = newSource();
     await install(targetRoot, incoming, "Version one.");
-    writeFileSync(path.join(targetRoot, "demo", ".DS_Store"), "finder");
+    mkdirSync(path.join(targetRoot, "demo", ".git"));
+    writeFileSync(path.join(targetRoot, "demo", ".git", "HEAD"), "ref: refs/heads/mine\n");
 
+    await install(targetRoot, incoming, "Version one.");
     await install(targetRoot, incoming, "Version two.");
     await install(targetRoot, incoming, "Version three.");
 
-    expect(Object.keys(keptTexts(targetRoot))).toEqual(["demo"]);
+    const replaced = path.join(targetRoot, ".mokun-install-replaced");
+    expect(readFileSync(path.join(replaced, "demo", ".git", "HEAD"), "utf-8")).toContain("mine");
   });
 
   it("keeps nothing when the same package is installed again", async () => {
