@@ -387,19 +387,65 @@ describe("installSkillPackage — a folder of the same name", () => {
     expect(findSkillRoots(targetRoot)).toEqual([own]);
   });
 
-  it("keeps only the latest replaced copy", async () => {
+  /** An install followed by the record a registry install leaves in the folder. */
+  async function installRecorded(targetRoot: string, incoming: string, description: string) {
+    writeSkill(incoming, "demo", description);
+    await installSkillPackage({ sourcePath: incoming, targetRoot });
+    writeFileSync(path.join(targetRoot, "demo", SKILL_PROVENANCE_FILE), "{}\n");
+  }
+
+  const keptTexts = (targetRoot: string): Record<string, string> => {
+    const replaced = path.join(targetRoot, ".mokun-install-replaced");
+    return Object.fromEntries(
+      readdirSync(replaced).map((name) => [
+        name,
+        readFileSync(path.join(replaced, name, "SKILL.md"), "utf-8")
+      ])
+    );
+  };
+
+  it("never drops a hand-written folder over later installs of its name", async () => {
     const targetRoot = tempDir("mokun-skill-dst-");
     const incoming = path.join(tempDir("mokun-skill-src-"), "demo");
-    for (const version of ["First version.", "Second version.", "Third version."]) {
+    const own = path.join(targetRoot, "demo");
+    writeSkill(own, "demo", "Written by hand.");
+    const original = readFileSync(path.join(own, "SKILL.md"), "utf-8");
+
+    for (const version of ["Version one.", "Version two.", "Version three."]) {
+      await installRecorded(targetRoot, incoming, version);
+    }
+
+    const kept = keptTexts(targetRoot);
+    expect(Object.keys(kept).sort()).toEqual(["demo", "demo~2"]);
+    expect(kept["demo"]).toBe(original);
+    expect(kept["demo~2"]).toContain("Version two.");
+  });
+
+  it("keeps one installed copy across updates", async () => {
+    const targetRoot = tempDir("mokun-skill-dst-");
+    const incoming = path.join(tempDir("mokun-skill-src-"), "demo");
+
+    for (const version of ["Version one.", "Version two.", "Version three."]) {
+      await installRecorded(targetRoot, incoming, version);
+    }
+
+    const kept = keptTexts(targetRoot);
+    expect(Object.keys(kept)).toEqual(["demo"]);
+    expect(kept["demo"]).toContain("Version two.");
+  });
+
+  it("overwrites no folder without an install record, kept or live", async () => {
+    const targetRoot = tempDir("mokun-skill-dst-");
+    const incoming = path.join(tempDir("mokun-skill-src-"), "demo");
+
+    for (const version of ["First draft.", "Second draft.", "Third draft."]) {
       writeSkill(incoming, "demo", version);
       await installSkillPackage({ sourcePath: incoming, targetRoot });
     }
 
-    const replaced = path.join(targetRoot, ".mokun-install-replaced");
-    expect(readdirSync(replaced)).toEqual(["demo"]);
-    expect(readFileSync(path.join(replaced, "demo", "SKILL.md"), "utf-8")).toContain(
-      "Second version."
-    );
+    const kept = keptTexts(targetRoot);
+    expect(kept["demo"]).toContain("First draft.");
+    expect(kept["demo~2"]).toContain("Second draft.");
   });
 
   it("keeps nothing when the same package is installed again", async () => {

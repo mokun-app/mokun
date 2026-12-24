@@ -230,15 +230,32 @@ function differs(previous: string, installed: string): boolean {
   }
 }
 
+const hasInstallRecord = (folder: string): boolean =>
+  existsSync(path.join(folder, SKILL_PROVENANCE_FILE));
+
+/**
+ * Where a replaced folder goes: the first free name. A folder with an install
+ * record may take the place of a kept one that also has it; a folder without
+ * one was not installed by Mokun and is never overwritten.
+ */
+function replacedSlot(dir: string, name: string, recorded: boolean): string {
+  for (let n = 1; ; n += 1) {
+    // `~` is no skill id character, so a counter cannot meet another skill's name.
+    const slot = path.join(dir, n === 1 ? name : `${name}~${n}`);
+    if (!lstatSync(slot, { throwIfNoEntry: false })) return slot;
+    if (recorded && hasInstallRecord(slot)) return slot;
+  }
+}
+
 /**
  * A skill folder of the same name may be the user's own work, so one that
- * differs is moved aside instead of deleted. One copy per skill is kept: the
- * latest replaced one.
+ * differs is moved aside instead of deleted. Of the folders Mokun installed
+ * only the latest replaced one is kept.
  */
 function keepReplaced(previous: string, installPath: string): void {
   const dir = path.join(path.dirname(installPath), REPLACED_DIR);
-  const kept = path.join(dir, path.basename(installPath));
   mkdirSync(dir, { recursive: true });
+  const kept = replacedSlot(dir, path.basename(installPath), hasInstallRecord(previous));
   rmSync(kept, { recursive: true, force: true });
   renameSync(previous, kept);
   console.warn(`[skills] ${installPath} was replaced; the earlier folder is kept at ${kept}`);
