@@ -7,7 +7,8 @@ import {
   replaceDerivedSessionTitle,
   runSessionTitleFork,
   sessionTitlePending,
-  titleFromReply
+  titleFromReply,
+  visibleTitleReply
 } from "./session-title-fork.js";
 import {
   defaultSettings,
@@ -167,5 +168,12 @@ describe("session title fork", () => {
     );
     expect(titleFromReply("<think>still reasoning about it")).toBeUndefined();
     expect(titleFromReply('<tool_call>{"name":"web_search"}</tool_call>')).toBeUndefined();
+  });
+});
+
+describe("visibleTitleReply", () => {
+  it("drops a foreign thinking block and keeps a delimiter quoted as code", () => {
+    expect(visibleTitleReply("<seed:think>short</seed:think>Menu plan")).toBe("Menu plan");
+    expect(visibleTitleReply("Parsing `<seed:think>` tags")).toBe("Parsing `<seed:think>` tags");
   });
 });

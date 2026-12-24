@@ -22,6 +22,19 @@ describe("empty turn policy", () => {
     expect(isThinkingOnlyTurn("", "")).toBe(false);
   });
 
+  it("leaves a foreign thinking delimiter quoted as code as it was written", () => {
+    const answer = "Seed models open with `<seed:think>` and close with `</seed:think>`.";
+    expect(splitThinkingContent(answer)).toEqual({
+      visibleContent: answer,
+      reasoningContent: "",
+      hadThinkingMarkup: false
+    });
+    expect(splitThinkingContent("<seed:think>plan</seed:think>Done")).toMatchObject({
+      visibleContent: "Done",
+      reasoningContent: "plan"
+    });
+  });
+
   it("splits Qwen-style thinking markup from visible content", () => {
     expect(splitThinkingContent("<think>first pass</think>\nAnswer now")).toEqual({
       visibleContent: "Answer now",

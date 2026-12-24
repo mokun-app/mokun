@@ -12,6 +12,7 @@ import { failOpenBounds } from "../utils/deadline.js";
 import { opClass, recordDuration, resolveDeadline } from "../utils/learned-deadline.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { normalizeForeignThinkingMarkup } from "./dialect/foreign-markup.js";
+import { outsideQuotes } from "./dialect/quoted-markup.js";
 import { ensureSessionDb, getSessionRow } from "./session-db.js";
 import { updateSessionRecord } from "./session-store.js";
 import { cleanModelTitle, sessionTitleIsDerived } from "./session-title.js";
@@ -84,7 +85,7 @@ export function replaceDerivedSessionTitle(sessionId: string, title: string): bo
 /** A title reply without any leaked thinking block; undefined when it is an in-band tool call. */
 export function visibleTitleReply(raw: string): string | undefined {
   if (looksLikeInBandToolCall(raw)) return undefined;
-  return normalizeForeignThinkingMarkup(raw)
+  return outsideQuotes(raw, normalizeForeignThinkingMarkup)
     .replace(/<think>[\s\S]*?<\/think>/gu, "")
     .replace(/<think>[\s\S]*$/u, "");
 }

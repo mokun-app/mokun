@@ -2,6 +2,7 @@ import type { ProviderMessage } from "../../provider/openai-compatible-gateway.j
 import { messageContentText } from "../../provider/openai-provider-types.js";
 import { splitChannelMarkupContent } from "../formatters/channel-markup.js";
 import { normalizeForeignThinkingMarkup } from "../dialect/foreign-markup.js";
+import { outsideQuotes } from "../dialect/quoted-markup.js";
 import { latinEquivalentLength } from "../../utils/text-segmentation.js";
 
 /**
@@ -59,7 +60,7 @@ function splitHarmonyContent(content: string): ThinkingContentParts | undefined 
 
 export function splitThinkingContent(rawContent: string): ThinkingContentParts {
   // `<seed:think>`, `<think:opensource>`, `<mm:think>`, `[THINK]` → `<think>`.
-  const content = normalizeForeignThinkingMarkup(rawContent);
+  const content = outsideQuotes(rawContent, normalizeForeignThinkingMarkup);
   const harmonyParts = splitHarmonyContent(content);
   if (harmonyParts) return harmonyParts;
   const channelParts = splitChannelMarkupContent(content);
