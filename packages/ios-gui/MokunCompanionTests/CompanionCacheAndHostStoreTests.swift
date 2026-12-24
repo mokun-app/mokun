@@ -27,6 +27,9 @@ final class CompanionCacheAndHostStoreTests: XCTestCase {
         let scope = try OfflineTestScope()
         defer { scope.end() }
         let store = HostStore()
+        var kept: [String: String] = [:]
+        store.tokens = HostTokens(
+            set: { kept[$1] = $0; return true }, get: { kept[$0] }, delete: { kept[$0] = nil })
         var signedOut: [String] = []
         store.signOut = { host, token in signedOut.append("\(host.name)|\(token)") }
         XCTAssertTrue(store.add(
@@ -34,6 +37,7 @@ final class CompanionCacheAndHostStoreTests: XCTestCase {
         let host = try XCTUnwrap(store.selectedHost)
         store.remove(host)
         XCTAssertEqual(signedOut, ["Workshop|test-token"])
+        XCTAssertTrue(kept.isEmpty)
     }
 
     func testTheSignOutRequestNamesOnlyTheTokensOwnDevice() throws {
