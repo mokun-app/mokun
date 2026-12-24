@@ -92,15 +92,17 @@ const MULTI_BYTE = new Set(["big5", "euc-jp", "euc-kr", "gb18030", "shift_jis"])
 const UNDEFINED_IN_WINDOWS_1252 = new Set([0x81, 0x8d, 0x8f, 0x90, 0x9d]);
 
 /**
- * East Asian prose and lists put characters side by side or end them on a high
- * byte; an accented Western letter read as a lead byte swallows the ASCII
- * letter after it and stands alone. Share of characters that show the former,
- * on invented samples: 1.0 for Big5, Shift_JIS, GBK, EUC-KR and EUC-JP
- * sentences and lists; 0 – 0.46 for German text that decodes as Big5 or
- * GB18030 (0.46 only for compounds chaining ü, ß and ö).
+ * An accented Western letter sits inside a word, an ASCII letter directly
+ * beside it; an East Asian character stands between delimiters, spaces, digits,
+ * punctuation, line ends or other such characters, in a table cell as in prose.
+ * Share of a multi-byte reading's characters that have an ASCII letter and no
+ * other non-ASCII character beside them, on invented samples: 0 – 0.18 for
+ * Big5, Shift_JIS, GBK and EUC-KR tables, comments and sentences (the top with
+ * Latin words written into Chinese); 0.75 – 1.0 for German and capitalised
+ * French text that decodes as Big5, GB18030 or Shift_JIS.
  * @provenance measured
  */
-const MIN_CARRIED_SHARE = 2 / 3;
+const MAX_IN_WORD_SHARE = 0.5;
 
 /** Bytes of the character starting at `at`, in a sequence the decoder accepts. */
 function characterLength(buf: Buffer, at: number, label: string): number {
@@ -113,23 +115,29 @@ function characterLength(buf: Buffer, at: number, label: string): number {
   return label === "gb18030" && second >= 0x30 && second <= 0x39 ? 4 : 2;
 }
 
-/** Whether the bytes carry a multi-byte reading, not just permit it. */
-function carriesMultiByte(buf: Buffer, label: string): boolean {
+function isAsciiLetter(byte: number | undefined): boolean {
+  if (byte === undefined) return false;
+  const lower = byte | 0x20;
+  return byte < 0x80 && lower >= 0x61 && lower <= 0x7a;
+}
+
+/** Whether the characters of a multi-byte reading are mostly letters of Western words. */
+function sitsInWords(buf: Buffer, label: string): boolean {
   let characters = 0;
-  let carried = 0;
-  let neighbour = false;
+  let inWord = 0;
+  let afterWide = false;
   for (let at = 0; at < buf.length;) {
-    const length = characterLength(buf, at, label);
+    const end = at + characterLength(buf, at, label);
     const wide = buf[at]! >= 0x80;
     if (wide) {
       characters++;
-      const highTail = length > 1 && buf[at + length - 1]! >= 0x80;
-      if (highTail || neighbour || (buf[at + length] ?? 0) >= 0x80) carried++;
+      const beside = isAsciiLetter(buf[at - 1]) || isAsciiLetter(buf[end]);
+      if (beside && !afterWide && (buf[end] ?? 0) < 0x80) inWord++;
     }
-    neighbour = wide;
-    at += length;
+    afterWide = wide;
+    at = end;
   }
-  return carried >= characters * MIN_CARRIED_SHARE;
+  return inWord > characters * MAX_IN_WORD_SHARE;
 }
 
 /**
@@ -137,8 +145,8 @@ function carriesMultiByte(buf: Buffer, label: string): boolean {
  * Chinese as GB18030 / Big5, Korean as EUC-KR, Russian as windows-1251 —
  * all of which become mojibake when read as
  * windows-1252. A candidate is used only if it decodes the whole file
- * without an invalid sequence, and a multi-byte one over a possible
- * windows-1252 reading only if the bytes carry it.
+ * without an invalid sequence, and a multi-byte one gives way to a possible
+ * windows-1252 reading when its characters sit inside Western words.
  */
 function decodeLegacyBytes(buf: Buffer): { text: string; encoding: string } {
   const sample = buf.subarray(0, DETECT_SAMPLE_BYTES);
@@ -151,7 +159,7 @@ function decodeLegacyBytes(buf: Buffer): { text: string; encoding: string } {
       const text = new TextDecoder(label as DecoderLabel, { fatal: true }).decode(buf);
       const western =
         MULTI_BYTE.has(label) &&
-        !carriesMultiByte(sample, label) &&
+        sitsInWords(sample, label) &&
         !sample.some((byte) => UNDEFINED_IN_WINDOWS_1252.has(byte));
       if (western) break;
       return { text, encoding: label };

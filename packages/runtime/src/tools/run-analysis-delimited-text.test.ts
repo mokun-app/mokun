@@ -118,6 +118,82 @@ describe("decodeDelimitedBytes — a multi-byte guess needs the bytes to carry i
   });
 });
 
+/** Bytes of `text` in a double-byte charset, by inverting the platform decoder. */
+function encoderFor(label: string): (text: string) => Buffer {
+  const decoder = new TextDecoder(label as ConstructorParameters<typeof TextDecoder>[0], {
+    fatal: true
+  });
+  const bytes = new Map<string, number[]>();
+  for (let lead = 0x81; lead <= 0xfe; lead++) {
+    for (let tail = 0x40; tail <= 0xfe; tail++) {
+      try {
+        const char = decoder.decode(Uint8Array.of(lead, tail));
+        if (char.length === 1 && !bytes.has(char)) bytes.set(char, [lead, tail]);
+      } catch {
+        // Not a character in this charset.
+      }
+    }
+  }
+  return (text) =>
+    Buffer.from([...text].flatMap((c) => (c < "\x80" ? [c.charCodeAt(0)] : bytes.get(c)!)));
+}
+
+describe("decodeDelimitedBytes — East Asian table data", () => {
+  it.each([
+    ["big5", "id,unit\n" + "1,\u5143\n2,\u5927\n3,\u5143\n4,\u5927\n".repeat(8)],
+    ["shift_jis", "id,name\n" + "1,\u6797\n2,\u68ee\n3,\u6771\n4,\u539f\n".repeat(8)]
+  ])("reads one-character %s cells", (label, text) => {
+    expect(decodeDelimitedBytes(encoderFor(label)(text))).toEqual({ text, encoding: label });
+  });
+
+  /**
+   * Random tables of common characters from a fixed seed. Each floor is what the
+   * statistical guess alone reads correctly: short Japanese and Chinese samples
+   * are partly beyond it, and nothing here may read worse.
+   */
+  const corpus: Array<[string, string, [number, number, number]]> = [
+    [
+      "gb18030",
+      "的一是在不了有和人这中大为上个国我以要他时来用们生到作地于出就分对成会可主发年动同工也能下过子说产种面而方后多定行学法所民得经男女元件台张",
+      [266, 294, 299]
+    ],
+    [
+      "big5",
+      "的一是在不了有和人這中大為上個國我以要他時來用們生到作地於出就分對成會可主發年動同工也能下過子說產種面而方後多定行學法所民得經男女元件臺張",
+      [298, 300, 300]
+    ],
+    [
+      "shift_jis",
+      "日本人大年中会事社者地業方新場員立開手力問代明動京目通言理体田主題意不作用度強公持野以思家世多正安院心界教文元重近考画海",
+      [107, 138, 149]
+    ],
+    ["euc-kr", "가나다라마바사아자차카타파하남여원개명", [299, 300, 300]]
+  ];
+
+  it("reads every random table the statistical guess gets right", () => {
+    let seed = 1;
+    const pick = (n: number) => {
+      seed = (seed * 48271) % 2147483647;
+      return seed % n;
+    };
+    for (const [label, pool, floors] of corpus) {
+      const encode = encoderFor(label);
+      floors.forEach((floor, index) => {
+        let correct = 0;
+        for (let file = 0; file < 300; file++) {
+          const cells = Array.from({ length: 6 }, () =>
+            Array.from({ length: index + 1 }, () => pool[pick(pool.length)]).join("")
+          );
+          const rows = Array.from({ length: 25 }, (_, i) => `${i},${cells[pick(6)]},${i * 7}\n`);
+          const text = `id,v,qty\n${rows.join("")}`;
+          if (decodeDelimitedBytes(encode(text)).text === text) correct++;
+        }
+        expect([label, index + 1, correct]).toEqual([label, index + 1, floor]);
+      });
+    }
+  }, 60_000);
+});
+
 describe("takeExcelSepDirective", () => {
   it("honors SEP=; and drops the control line", () => {
     const { text, forcedDelimiter } = takeExcelSepDirective("SEP=;\na;b\n1;2\n");
