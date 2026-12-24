@@ -19,6 +19,7 @@ import { sandboxProtectedLoopbackPorts } from "./network-policy.js";
 import { buildSeatbeltProfile } from "./profile-generator.js";
 import { registryProxyEnv, registryProxyPort } from "./registry-proxy.js";
 import { isSandboxExecAvailable, SANDBOX_EXEC_PATH } from "./sandbox-platform.js";
+import { socketPathsToPin } from "./socket-protection.js";
 import {
   containmentOf,
   proxyIdentityOf,
@@ -66,11 +67,12 @@ function planSeatbeltSpawn(
   // Dev-tool IPC pipes live in the shell's own TMPDIR, the only socket scope.
   const socketDir = profileInput.localServers ? ensureSandboxSocketDir(input.workspaceRoot) : null;
   ensureCacheRootParents();
+  const scoped = { ...profileInput, ...(socketDir ? { unixSocketDir: socketDir } : {}) };
   const profile = buildSeatbeltProfile({
-    ...profileInput,
+    ...scoped,
     ...(proxyPort === undefined ? {} : { registryProxyPort: proxyPort }),
     protectedLoopbackPorts: sandboxProtectedLoopbackPorts(),
-    ...(socketDir ? { unixSocketDir: socketDir } : {})
+    pinnedSocketPaths: socketPathsToPin(scoped)
   });
   const env = {
     ...input.env,

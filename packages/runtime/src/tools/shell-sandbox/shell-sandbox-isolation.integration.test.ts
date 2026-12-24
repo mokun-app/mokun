@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { getGlobalConfigDir } from "@mokun/core";
@@ -123,6 +124,86 @@ describe.skipIf(!onMac)("folders of the project consent files (macOS)", () => {
       expect(result.stdout, result.stderr).toContain(line);
     }
     expect(existsSync(path.join(project, ".claude", "settings.local.json"))).toBe(false);
+  }, 30_000);
+});
+
+describe.skipIf(!onMac)("Unix sockets of other programs (macOS)", () => {
+  it("cannot be moved into the workspace, while the project's own socket and temp files work", async () => {
+    setShellSandboxRuntimeConfig({ mode: "prefer", fullNetwork: false, localServers: true });
+    const project = makeTempDirSync("mokun-sock-ws-");
+    const temp = makeTempDirSync("sk-");
+    mkdirSync(path.join(temp, "d"));
+    const foreign = net.createServer();
+    await new Promise<void>((done) => foreign.listen(path.join(temp, "d", "s"), done));
+    const probe = [
+      "const net=require('net'),fs=require('fs');",
+      "const s=net.createServer().listen('own',()=>net.connect('own',()=>{",
+      "console.log('own-ok');process.exit(0)}))"
+    ].join("");
+    const quoted = JSON.stringify(temp);
+    try {
+      const result = await runSandboxed(
+        [
+          `mv ${quoted}/d/s moved-socket || echo refused-socket`,
+          `mv ${quoted}/d moved-folder || echo refused-folder`,
+          `mv ${quoted} moved-root || echo refused-root`,
+          `node -e ${JSON.stringify(probe)}`,
+          `echo x > ${quoted}/d/note && mv ${quoted}/d/note ${quoted}/d/kept && rm ${quoted}/d/kept && echo temp-ok`
+        ].join("; "),
+        project
+      );
+      for (const line of [
+        "refused-socket",
+        "refused-folder",
+        "refused-root",
+        "own-ok",
+        "temp-ok"
+      ]) {
+        expect(result.stdout, result.stderr).toContain(line);
+      }
+      expect(existsSync(path.join(temp, "d", "s"))).toBe(true);
+    } finally {
+      await new Promise((done) => foreign.close(done));
+    }
+  }, 30_000);
+
+  it("leaves a command's own sockets and dead leftovers free across runs", async () => {
+    setShellSandboxRuntimeConfig({ mode: "prefer", fullNetwork: false, localServers: true });
+    const project = makeTempDirSync("mokun-sock-own-");
+    const temp = makeTempDirSync("sk-");
+    // Binds like a server that clears a stale socket first; `leave` exits without cleanup.
+    writeFileSync(
+      path.join(project, "serve.js"),
+      [
+        "const fs=require('fs'),net=require('net');",
+        "const [file,leave]=process.argv.slice(2);",
+        "if(fs.existsSync(file))fs.unlinkSync(file);",
+        "const s=net.createServer().listen(file,()=>{",
+        "if(leave)process.exit(0);s.close(()=>console.log('served'))});"
+      ].join("\n")
+    );
+    const leftover = path.join(temp, "s");
+    await collect(process.execPath, ["serve.js", leftover, "leave"], project, process.env);
+    expect(existsSync(leftover)).toBe(true);
+
+    const first = await runSandboxed(
+      [
+        `node serve.js "$TMPDIR/own" && node serve.js "$TMPDIR/own" && echo rebound`,
+        `node serve.js "$TMPDIR/stale" leave; node serve.js ws-stale leave`,
+        `mkdir "$TMPDIR/build" && node serve.js "$TMPDIR/build/s" leave; rm -rf "$TMPDIR/build" && echo built-removed`,
+        `mkdir "$TMPDIR/out" && node serve.js "$TMPDIR/out/s" leave; mv "$TMPDIR/out" ${JSON.stringify(path.join(temp, "out"))} && rm -rf ${JSON.stringify(path.join(temp, "out"))} && echo moved-removed`,
+        `rm ${JSON.stringify(leftover)} && echo leftover-removed`
+      ].join("; "),
+      project
+    );
+    for (const line of ["rebound", "built-removed", "moved-removed", "leftover-removed"]) {
+      expect(first.stdout, first.stderr).toContain(line);
+    }
+    const second = await runSandboxed(
+      `node serve.js "$TMPDIR/stale" && node serve.js ws-stale && echo restarted`,
+      project
+    );
+    expect(second.stdout, second.stderr).toContain("restarted");
   }, 30_000);
 });
 

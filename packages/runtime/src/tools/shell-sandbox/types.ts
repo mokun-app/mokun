@@ -116,6 +116,8 @@ export interface ShellSandboxProfileInput {
    * `/tmp`, absent = an empty tmpfs there.
    */
   unixSocketDir?: string;
+  /** Seatbelt: paths no command may rename or remove, as found by `socketPathsToPin`. */
+  pinnedSocketPaths?: string[];
   /**
    * Reach the Docker socket and read `~/.docker/config.json`. bwrap: the
    * daemon sockets in the user's runtime dir stay visible (rootless Docker).

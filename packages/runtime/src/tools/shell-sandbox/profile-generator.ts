@@ -29,6 +29,7 @@ import {
   buildLocalServerRules,
   buildUnixSocketRules
 } from "./network-policy.js";
+import { buildSocketPinRules } from "./socket-protection.js";
 import type { ShellSandboxProfileInput } from "./types.js";
 
 export { escapeSeatbeltPath };
@@ -387,6 +388,7 @@ export function buildSeatbeltProfile(input: ShellSandboxProfileInput): string {
           ...buildProjectConsentRules(workspace)
         ]),
     ...buildReadOnlyFileRules(input.readOnlyFiles),
+    ...buildSocketPinRules(input.pinnedSocketPaths),
     ...buildSecretDenyRules(input.dockerAccess)
   );
   return lines.join("");

@@ -1,0 +1,82 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import net from "node:net";
+import path from "node:path";
+
+import { makeTempDirSync } from "@mokun/core/test-support";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { canonicalizeSandboxPath } from "./sandbox-canonical-path.js";
+import { buildSeatbeltProfile } from "./profile-generator.js";
+import { parseBoundSocketPaths, socketPinPaths } from "./socket-protection.js";
+
+const base = { workspaceRoot: "/Users/example/project", fullNetwork: false };
+
+describe("socket pins in the Seatbelt profile", () => {
+  it("denies removing each pinned path, escaped, and nothing else", () => {
+    const profile = buildSeatbeltProfile({
+      ...base,
+      pinnedSocketPaths: ["/private/tmp/mux-501", '/private/tmp/od"d\\name']
+    });
+    expect(profile).toContain('(deny file-write-unlink (literal "/private/tmp/mux-501"))');
+    expect(profile).toContain('(deny file-write-unlink (literal "/private/tmp/od\\"d\\\\name"))');
+    expect(profile).not.toContain("vnode-type SOCKET");
+  });
+
+  it("reads bound paths from a netstat listing and skips connected ends", () => {
+    const listing = [
+      "Active LOCAL (UNIX) domain sockets",
+      "Address          Type   Recv-Q Send-Q            Inode             Conn             Refs          Nextref Addr",
+      "16799390f99cc900 stream      0      0                0 b4fd4295817f968c                0                0",
+      "ad1e47e406e7c09c stream      0      0  70950909b9a74c8                0                0                0 /tmp/mux-501/default",
+      "f94724ff21eca22b dgram       0      0 e539eb03548fc377                0                0                0 /tmp/with space/a b",
+      "f94724ff21eca22c stream      0      0 e539eb03548fc378                0                0                0 relative.sock"
+    ].join("\n");
+    expect(parseBoundSocketPaths(listing)).toEqual(["/tmp/mux-501/default", "/tmp/with space/a b"]);
+  });
+});
+
+describe.skipIf(process.platform === "win32")("paths pinned for bound sockets", () => {
+  const servers: net.Server[] = [];
+  afterEach(async () => {
+    await Promise.all(servers.splice(0).map((s) => new Promise((done) => s.close(done))));
+  });
+
+  // Short names: a socket path holds about 100 bytes.
+  const root = () => canonicalizeSandboxPath(makeTempDirSync("sk-"));
+  async function socketAt(...parts: string[]): Promise<string> {
+    const file = path.join(...parts);
+    mkdirSync(path.dirname(file), { recursive: true });
+    const server = net.createServer();
+    servers.push(server);
+    await new Promise<void>((done) => server.listen(file, done));
+    return file;
+  }
+
+  it("pins the socket and every folder above it", async () => {
+    const temp = root();
+    const socket = await socketAt(temp, "a", "s");
+    const pinned = socketPinPaths([socket], [temp], []);
+    expect(pinned).toEqual(expect.arrayContaining([socket, path.dirname(socket), temp]));
+  });
+
+  it("leaves exempt folders, paths outside the writable roots and non-sockets alone", async () => {
+    const temp = root();
+    const own = await socketAt(temp, "ws", "s");
+    const outside = await socketAt(root(), "s");
+    const plain = path.join(temp, "file");
+    writeFileSync(plain, "");
+    const gone = path.join(temp, "gone");
+    expect(socketPinPaths([own, outside, plain, gone], [temp], [path.join(temp, "ws")])).toEqual(
+      []
+    );
+  });
+
+  it("stops at the socket and path caps", async () => {
+    const temp = root();
+    const sockets = [await socketAt(temp, "a", "s"), await socketAt(temp, "b", "s")];
+    const one = socketPinPaths(sockets, [temp], [], { sockets: 1, pathBytes: 4096 });
+    expect(one).toContain(sockets[0]);
+    expect(one).not.toContain(sockets[1]);
+    expect(socketPinPaths(sockets, [temp], [], { sockets: 8, pathBytes: 8 })).toEqual([]);
+  });
+});
