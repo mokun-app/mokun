@@ -64,6 +64,8 @@ Every user message begins a **checkpoint run**: the first write to each file sna
 
 **`revertCheckpointFile` result** (`packages/runtime/src/ipc/protocol.ts`): `{ success, reason?, outcome?: "restored" | "deleted", path?, paths?, remainingFiles? }`. The optional `paths` lists every path the undo touched (both ends of a move, every entry under a directory row); `path` is the undone row itself.
 
+**`rewindTo` result:** `{ success, reason?, filesChanged?, runsUndone?, conversationRewound?, shellRan?, errors?, kept? }`. `errors` lists the files that could not be restored, each with its reason. `kept` lists the files left as they are because you changed them after the agent did; that is not a failure, and the chat names them in a notice of their own (`checkpoint_kept`).
+
 **Properties:**
 
 - Modified files restore byte-exact; files the run _created_ are deleted; restore order is reverse-touch

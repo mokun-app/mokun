@@ -179,6 +179,13 @@ export const NOTICES_FR: NoticeCatalog = {
         : "")
     );
   },
+  checkpoint_kept: (a) =>
+    withTexts(
+      a,
+      ["keptFiles"],
+      ({ keptFiles }) =>
+        `Vos modifications plus récentes ont été conservées dans\u00a0: ${keptFiles}`
+    ),
   command_unavailable: (a) =>
     withTexts(a, ["command"], ({ command }) => `La commande /${command} n’est plus disponible.`),
   mcp_prompt_unavailable: (a) =>

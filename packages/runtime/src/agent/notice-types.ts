@@ -99,6 +99,8 @@ export type NoticeArgsByKind = {
     notRestoredFiles?: string;
     shellRan: boolean;
   };
+  /** Files a rewind left alone because the user changed them later; `keptFiles` is "; "-joined. */
+  checkpoint_kept: { keptFiles: string };
   command_unavailable: { command: string };
   mcp_prompt_unavailable: { command: string };
   mcp_prompt_failed: { command: string; error: string };

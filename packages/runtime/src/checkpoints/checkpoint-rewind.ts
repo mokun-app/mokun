@@ -64,10 +64,8 @@ function restoreRunManifest(
     label: manifest.label,
     restored: reported.filter((e) => outcomes.get(e) === "restored").map((e) => e.relPath),
     deleted: reported.filter((e) => outcomes.get(e) === "deleted").map((e) => e.relPath),
-    errors: [
-      ...failures.map(({ entry, message }) => `${entry.relPath} (${message})`),
-      ...new Set(keptForUser.map((relPath) => `${relPath} (kept your newer change)`))
-    ],
+    errors: failures.map(({ entry, message }) => `${entry.relPath} (${message})`),
+    kept: [...new Set(keptForUser)],
     shellRan: manifest.shellRan === true,
     ...(failed.length > 0 ? { incomplete: true } : {})
   };
@@ -116,6 +114,7 @@ export function rewindRunsTo(host: RewindHost, runId: string): RewindResult[] {
   const results: RewindResult[] = [];
   const held: string[] = [];
   const reported = new Set<string>();
+  const reportedKept = new Set<string>();
 
   for (const run of host.listRuns()) {
     const isAtOrAfterTarget =
@@ -132,6 +131,8 @@ export function rewindRunsTo(host: RewindHost, runId: string): RewindResult[] {
     const result = rewindRun(host, manifest, held);
     result.errors = result.errors.filter((line) => !reported.has(line));
     result.errors.forEach((line) => reported.add(line));
+    result.kept = result.kept.filter((relPath) => !reportedKept.has(relPath));
+    result.kept.forEach((relPath) => reportedKept.add(relPath));
     results.push(result);
     if (result.runId === runId || result.incomplete) break;
   }

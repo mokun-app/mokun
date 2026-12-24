@@ -165,6 +165,12 @@ export const NOTICES_JA: NoticeCatalog = {
         : "")
     );
   },
+  checkpoint_kept: (a) =>
+    withTexts(
+      a,
+      ["keptFiles"],
+      ({ keptFiles }) => `次のファイルでは、より新しい自分の変更を保持しました：${keptFiles}`
+    ),
   command_unavailable: (a) =>
     withTexts(a, ["command"], ({ command }) => `コマンド /${command} は利用できなくなりました。`),
   mcp_prompt_unavailable: (a) =>

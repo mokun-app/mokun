@@ -64,8 +64,10 @@ export interface RewindResult {
   label: string;
   restored: string[];
   deleted: string[];
-  /** Paths not restored, each with its reason: a failure, or a newer change of the user's. */
+  /** Paths that could not be restored, each with its reason. */
   errors: string[];
+  /** Paths left as they are because a newer change of the user's holds them: not a failure. */
+  kept: string[];
   /** The run also ran shell commands whose file changes were not undone. */
   shellRan: boolean;
   /**

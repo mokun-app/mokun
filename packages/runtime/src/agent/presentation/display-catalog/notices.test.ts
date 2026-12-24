@@ -93,6 +93,10 @@ const SAMPLES: { [K in NoticeKind]: [NoticeArgsByKind[K], string] } = {
     },
     "⏪ Checkpoint restored — 3 file change(s) undone across 2 run(s), conversation rewound. ⚠️ Not restored: a.ts: EPERM ⚠️ Shell commands also ran in the undone run(s) — file changes they made were NOT undone."
   ],
+  checkpoint_kept: [
+    { keptFiles: "src/notes.txt; todo.md" },
+    "Your newer changes were kept in: src/notes.txt; todo.md"
+  ],
   command_unavailable: [{ command: "deploy" }, "Command /deploy is no longer available."],
   mcp_prompt_unavailable: [
     { command: "gh__review" },
@@ -156,6 +160,13 @@ describe("notice display catalog", () => {
         const text = renderNoticeText(locale, kind, SAMPLES[kind][0]);
         expect(text?.trim(), `${locale} ${kind}`).toBeTruthy();
       }
+    }
+  });
+
+  it("names the files a rewind kept in every catalog language", () => {
+    for (const locale of DISPLAY_LOCALES) {
+      const args = SAMPLES.checkpoint_kept[0];
+      expect(renderNoticeText(locale, "checkpoint_kept", args), locale).toContain(args.keptFiles);
     }
   });
 

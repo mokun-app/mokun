@@ -240,6 +240,7 @@ function rewindTo(deps: IpcServerDeps, params: { runId?: string }): unknown {
     0
   );
   const fileErrors = results.flatMap((run) => run.errors);
+  const keptFiles = results.flatMap((run) => run.kept);
   const shellRan = results.some((run) => run.shellRan);
 
   const messageIndex = state.messages.findIndex(
@@ -271,6 +272,9 @@ function rewindTo(deps: IpcServerDeps, params: { runId?: string }): unknown {
     ...(fileErrors.length > 0 ? { notRestoredFiles: fileErrors.join("; ") } : {}),
     shellRan
   });
+  if (keptFiles.length > 0) {
+    deps.store.applyNotice("checkpoint_kept", { keptFiles: keptFiles.join("; ") });
+  }
 
   return {
     success: true,
@@ -278,7 +282,8 @@ function rewindTo(deps: IpcServerDeps, params: { runId?: string }): unknown {
     runsUndone: results.length,
     conversationRewound,
     shellRan,
-    errors: fileErrors
+    errors: fileErrors,
+    kept: keptFiles
   };
 }
 

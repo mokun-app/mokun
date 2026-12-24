@@ -155,6 +155,8 @@ export const NOTICES_EN: NoticeCatalog = {
         : "")
     );
   },
+  checkpoint_kept: (a) =>
+    withTexts(a, ["keptFiles"], ({ keptFiles }) => `Your newer changes were kept in: ${keptFiles}`),
   command_unavailable: (a) =>
     withTexts(a, ["command"], ({ command }) => `Command /${command} is no longer available.`),
   mcp_prompt_unavailable: (a) =>

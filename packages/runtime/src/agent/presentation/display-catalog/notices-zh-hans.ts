@@ -141,6 +141,8 @@ export const NOTICES_ZH_HANS: NoticeCatalog = {
       (p.shellRan ? " ⚠️ 所撤销的运行中执行过 Shell 命令，它们造成的文件变动未一并撤销。" : "")
     );
   },
+  checkpoint_kept: (a) =>
+    withTexts(a, ["keptFiles"], ({ keptFiles }) => `已在以下文件中保留你较新的更改：${keptFiles}`),
   command_unavailable: (a) =>
     withTexts(a, ["command"], ({ command }) => `命令 /${command} 已不可用。`),
   mcp_prompt_unavailable: (a) =>

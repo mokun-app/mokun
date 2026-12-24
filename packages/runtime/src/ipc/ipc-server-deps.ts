@@ -90,6 +90,7 @@ export interface IpcServerDeps
       restored: string[];
       deleted: string[];
       errors: string[];
+      kept: string[];
       shellRan: boolean;
     }>;
     listRuns(): Array<{ runId: string; label: string; startedAt: number; fileCount: number }>;

@@ -1,13 +1,15 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { AgentStore } from "../../agent/agent-store.js";
 import { CheckpointManager } from "../../checkpoints/checkpoint-manager.js";
 import { recentCheckpointWrites } from "../../checkpoints/checkpoint-recent-writes.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { handleCanvasAction } from "./canvas-processor.js";
+import { handleGenerationAction } from "./generation-processor.js";
 import { handleWorkspaceExplorerAction } from "./workspace-explorer-processor.js";
 import { writeWorkspaceFileAction } from "./workspace-inspector-actions.js";
 
@@ -166,7 +168,8 @@ describe("a file the user changed after the agent", () => {
     expect(result).toMatchObject({
       restored: [],
       deleted: ["agent.txt"],
-      errors: [`${file} (kept your newer change)`]
+      errors: [],
+      kept: [file]
     });
     expect(result!.incomplete).toBeUndefined();
     expect(manager.listRunFiles(run).map((row) => row.relPath)).toEqual([file]);
@@ -199,10 +202,8 @@ describe("a file the user changed after the agent", () => {
 
     const results = manager.rewindTo(first);
 
-    expect(results.map((entry) => entry.errors)).toEqual([
-      ["shared.txt (kept your newer change)"],
-      []
-    ]);
+    expect(results.map((entry) => entry.kept)).toEqual([["shared.txt"], []]);
+    expect(results.flatMap((entry) => entry.errors)).toEqual([]);
     expect(existsSync(at("agent.txt"))).toBe(false);
     expect(read("shared.txt")).toBe("mine");
   });
@@ -212,7 +213,7 @@ describe("a file the user changed after the agent", () => {
     agentWrite("scaffold.txt", "by agent");
     await explorer("delete", "scaffold.txt");
 
-    expect(manager.rewindTo(run)[0]!.errors).toEqual([]);
+    expect(manager.rewindTo(run)[0]).toMatchObject({ errors: [], kept: [] });
   });
 
   it("does not join a later agent write to the kept run", async () => {
@@ -224,6 +225,93 @@ describe("a file the user changed after the agent", () => {
     agentWrite("later.txt", "background work");
 
     expect(manager.listRunFiles(run).map((row) => row.relPath)).toEqual(["shared.txt"]);
+  });
+});
+
+describe("what the chat is told after a rewind", () => {
+  async function rewindInChat(runId: string) {
+    const store = new AgentStore();
+    const action = await handleGenerationAction(
+      {
+        deps: {
+          checkpointManager: manager,
+          store,
+          agentController: { truncateConversationHistory: () => undefined }
+        } as unknown as IpcServerDeps,
+        broadcastState: () => undefined
+      },
+      "rewindTo",
+      { runId }
+    );
+    return {
+      result: (action as { result: { errors: string[]; kept: string[] } }).result,
+      notices: store.getState().messages.map((message) => [message.noticeKind, message.text])
+    };
+  }
+
+  /** The agent moves a file that is gone from its new place by the time of the rewind. */
+  function agentMoveThatCannotBeUndone(): void {
+    writeFileSync(at("report.txt"), "first draft");
+    expect(manager.moveSubject("report.txt", "final.txt").performed).toBe(true);
+    rmSync(at("final.txt"));
+  }
+
+  async function agentWriteTheUserKeeps(): Promise<void> {
+    agentWrite("shared.txt", "agent text");
+    await save("shared.txt", "mine");
+  }
+
+  const restored = expect.not.stringContaining("Not restored");
+  const keptNotice = ["checkpoint_kept", "Your newer changes were kept in: shared.txt"];
+
+  it("says nothing about kept or failed files when there are none", async () => {
+    const run = manager.beginRun("agent");
+    agentWrite("agent.txt", "by agent");
+
+    const { result, notices } = await rewindInChat(run);
+
+    expect(result).toMatchObject({ errors: [], kept: [] });
+    expect(notices).toEqual([["checkpoint_restored", restored]]);
+  });
+
+  it("names kept files in a line of their own, not as a failure", async () => {
+    const run = manager.beginRun("agent");
+    await agentWriteTheUserKeeps();
+
+    const { result, notices } = await rewindInChat(run);
+
+    expect(result).toMatchObject({ errors: [], kept: ["shared.txt"] });
+    expect(notices).toEqual([["checkpoint_restored", restored], keptNotice]);
+    expect(notices.flat().join()).not.toContain("⚠️");
+  });
+
+  it("reports a failed restore without a kept line", async () => {
+    const run = manager.beginRun("agent");
+    agentMoveThatCannotBeUndone();
+
+    const { result, notices } = await rewindInChat(run);
+
+    expect(result.kept).toEqual([]);
+    expect(result.errors).toEqual([expect.stringContaining("report.txt")]);
+    expect(notices).toEqual([
+      ["checkpoint_restored", expect.stringContaining("Not restored: report.txt")]
+    ]);
+  });
+
+  it("names a failed and a kept file once each", async () => {
+    const run = manager.beginRun("agent");
+    agentMoveThatCannotBeUndone();
+    await agentWriteTheUserKeeps();
+
+    const { result, notices } = await rewindInChat(run);
+
+    expect(result.kept).toEqual(["shared.txt"]);
+    expect(result.errors).toEqual([expect.stringContaining("report.txt")]);
+    expect(notices).toEqual([
+      ["checkpoint_restored", expect.stringContaining("Not restored: report.txt")],
+      keptNotice
+    ]);
+    expect(notices[0]![1]).not.toContain("shared.txt");
   });
 });
 
