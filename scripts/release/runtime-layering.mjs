@@ -2,8 +2,9 @@
 /**
  * One owner for the import direction between the top-level folders of
  * `packages/runtime/src`: a folder may import folders of its own layer or a
- * lower one. Imports that point upward are frozen in
- * `packages/runtime/src/layering.baseline.json`; the list only shrinks.
+ * lower one. Imports that point upward, and folder pairs of one layer that
+ * import each other, are frozen in
+ * `packages/runtime/src/layering.baseline.json`; the lists only shrink.
  *
  *   node scripts/release/runtime-layering.mjs                    report
  *   node scripts/release/runtime-layering.mjs --write-baseline   rewrite the baseline
@@ -144,7 +145,8 @@ const edgeKey = (edge) => `${edge.from} -> ${edge.to}`;
 /**
  * Splits edges by the layer rule. `value` and `type` list the edges whose
  * target sits in a higher layer than their source; a type edge is listed only
- * when the same pair has no value edge. `unlayered` names folders no layer lists.
+ * when the same pair has no value edge. `mutual` is `mutualFolderPairs`;
+ * `unlayered` names folders no layer lists.
  */
 export function upwardEdges(edges) {
   const unlayered = new Set();
@@ -164,8 +166,31 @@ export function upwardEdges(edges) {
   return {
     value: [...value].sort(),
     type: [...type].sort(),
+    mutual: mutualFolderPairs(edges),
     unlayered: [...unlayered].sort()
   };
+}
+
+/**
+ * Folder pairs of one layer whose value imports run both ways, as `a <-> b`
+ * in name order. Such a pair is one module in two folders.
+ */
+export function mutualFolderPairs(edges) {
+  const directed = new Set();
+  for (const edge of edges) {
+    if (edge.kind !== "value") continue;
+    const from = folderOf(edge.from);
+    const to = folderOf(edge.to);
+    if (from !== to && layerOf(from) !== undefined && layerOf(from) === layerOf(to)) {
+      directed.add(`${from} ${to}`);
+    }
+  }
+  const pairs = [];
+  for (const key of directed) {
+    const [from, to] = key.split(" ");
+    if (from < to && directed.has(`${to} ${from}`)) pairs.push(`${from} <-> ${to}`);
+  }
+  return pairs.sort();
 }
 
 /** The upward edges of the runtime as it is on disk. */
@@ -181,7 +206,7 @@ function countBy(items, keyOf) {
 
 function report() {
   const { files, edges } = runtimeImportEdges();
-  const { value, type, unlayered } = upwardEdges(edges);
+  const { value, type, mutual, unlayered } = upwardEdges(edges);
   const pairOf = (key) => {
     const [from, to] = key.split(" -> ");
     return `${folderOf(from)} -> ${folderOf(to)}`;
@@ -190,6 +215,9 @@ function report() {
     `runtime files: ${files.length}, imports: ${edges.length}`,
     `upward value imports: ${value.length}, upward type-only imports: ${type.length}`,
     unlayered.length ? `folders without a layer: ${unlayered.join(", ")}` : "",
+    "",
+    "folder pairs of one layer that import each other:",
+    ...mutual.map((pair) => `  ${pair}`),
     "",
     "upward value imports by folder pair:",
     ...countBy(value, pairOf).map(([pair, count]) => `  ${count}  ${pair}`),
@@ -212,15 +240,15 @@ function report() {
 
 function main() {
   if (process.argv.includes("--write-baseline")) {
-    const { value, type, unlayered } = measureLayering();
+    const { value, type, mutual, unlayered } = measureLayering();
     if (unlayered.length) {
       console.error(`add these folders to RUNTIME_LAYERS first: ${unlayered.join(", ")}`);
       process.exitCode = 1;
       return;
     }
-    writeFileSync(LAYERING_BASELINE_PATH, `${JSON.stringify({ value, type }, null, 2)}\n`);
+    writeFileSync(LAYERING_BASELINE_PATH, `${JSON.stringify({ value, type, mutual }, null, 2)}\n`);
     console.log(
-      `wrote ${path.relative(REPO_ROOT, LAYERING_BASELINE_PATH)}: value=${value.length} type=${type.length}`
+      `wrote ${path.relative(REPO_ROOT, LAYERING_BASELINE_PATH)}: value=${value.length} type=${type.length} mutual=${mutual.length}`
     );
     return;
   }

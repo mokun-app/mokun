@@ -12,6 +12,7 @@ export interface RuntimeImportEdge {
 export interface UpwardEdges {
   value: string[];
   type: string[];
+  mutual: string[];
   unlayered: string[];
 }
 
@@ -22,4 +23,5 @@ export function runtimeImportEdges(srcDir?: string): {
   edges: RuntimeImportEdge[];
 };
 export function upwardEdges(edges: readonly RuntimeImportEdge[]): UpwardEdges;
+export function mutualFolderPairs(edges: readonly RuntimeImportEdge[]): string[];
 export function measureLayering(srcDir?: string): UpwardEdges;

@@ -280,5 +280,27 @@
     "tools/workspace-write.ts -> agent/tool-diagnostic-envelope.ts",
     "tools/workspace-write/patch.ts -> agent/tool-diagnostic-envelope.ts",
     "tools/workspace-write/replace-across-files.ts -> agent/tool-diagnostic-envelope.ts"
+  ],
+  "mutual": [
+    "agent <-> replay",
+    "app-help <-> skills",
+    "chat <-> design",
+    "chat <-> tools",
+    "checkpoints <-> tools",
+    "design <-> skills",
+    "design <-> tools",
+    "design <-> whiteboard",
+    "local-engine <-> provider",
+    "lsp <-> tools",
+    "mcp <-> skills",
+    "mcp <-> tools",
+    "models <-> provider",
+    "models <-> settings",
+    "permissions <-> skills",
+    "permissions <-> tools",
+    "project-knowledge <-> tools",
+    "provider <-> settings",
+    "skills <-> tools",
+    "tools <-> whiteboard"
   ]
 }

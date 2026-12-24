@@ -9,6 +9,7 @@ import {
   RUNTIME_LAYERS,
   folderOf,
   layerOf,
+  mutualFolderPairs,
   runtimeImportEdges,
   upwardEdges
 } from "./runtime-layering.mjs";
@@ -74,7 +75,22 @@ describe("runtime layering", () => {
     expect(result).toEqual({
       value: ["utils/a.ts -> tools/b.ts"],
       type: ["utils/a.ts -> agent/c.ts"],
+      mutual: [],
       unlayered: ["newcomer"]
     });
+  });
+
+  it("names folder pairs of one layer that import each other by value", () => {
+    expect(
+      mutualFolderPairs([
+        { from: "tools/b.ts", to: "chat/d.ts", kind: "value" },
+        { from: "chat/d.ts", to: "tools/b.ts", kind: "value" },
+        { from: "skills/s.ts", to: "tools/b.ts", kind: "value" },
+        { from: "tools/b.ts", to: "skills/s.ts", kind: "type" },
+        { from: "agent/c.ts", to: "tools/b.ts", kind: "value" },
+        { from: "tools/b.ts", to: "agent/c.ts", kind: "value" },
+        { from: "tools/b.ts", to: "tools/definitions/x.ts", kind: "value" }
+      ])
+    ).toEqual(["chat <-> tools"]);
   });
 });

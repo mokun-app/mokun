@@ -53,7 +53,7 @@ function isTauriRuntimeValueImport(specifier: string): boolean {
  * whose import is gone is stale: `npm run lint:layering:baseline` rewrites the
  * file after a fix.
  */
-const LAYERING_BASELINE: { value: string[]; type: string[] } = JSON.parse(
+const LAYERING_BASELINE: { value: string[]; type: string[]; mutual: string[] } = JSON.parse(
   readFileSync(LAYERING_BASELINE_PATH, "utf8")
 );
 
@@ -248,18 +248,18 @@ describe("package boundary inventory (Phase 2)", () => {
     });
 
     it("adds no import from a lower layer into a higher one", () => {
-      const added = (["value", "type"] as const).flatMap((kind) => {
+      const added = (["value", "type", "mutual"] as const).flatMap((kind) => {
         const known = new Set(LAYERING_BASELINE[kind]);
         return measured[kind].filter((edge) => !known.has(edge)).map((edge) => `${kind}: ${edge}`);
       });
       expect(
         added,
-        "A lower layer may not import a higher one. Move the shared piece down to the layer both sides may use, or pass the value in; do not add a baseline row."
+        "A lower layer may not import a higher one, and two folders of one layer may not start importing each other. Move the shared piece down to the layer both sides may use, or pass the value in; do not add a baseline row."
       ).toEqual([]);
     });
 
     it("drops layering baseline rows whose import is gone", () => {
-      const stale = (["value", "type"] as const).flatMap((kind) => {
+      const stale = (["value", "type", "mutual"] as const).flatMap((kind) => {
         const present = new Set(measured[kind]);
         return LAYERING_BASELINE[kind]
           .filter((edge) => !present.has(edge))
