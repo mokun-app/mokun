@@ -211,7 +211,7 @@ ${RIGHTS}
 
     app: {
       title: "Datenschutzerklärung (App)",
-      date: "22. Dezember 2026",
+      date: "24. Dezember 2026",
       heading: "Datenschutzerklärung für die Mokun-Apps",
       description:
         "Datenschutzerklärung für Mokun auf macOS, Windows und Linux sowie die iPhone-App Mokun Companion: welche Daten auf Ihrem Gerät bleiben und wohin Verbindungen gehen.",
@@ -230,7 +230,14 @@ ${RIGHTS}
         <ul>
           <li><strong>Ich betreibe keinen Server, auf dem Mokun Ihre Daten sammelt.</strong> Es gibt kein Konto, keine Anmeldung bei mir, keine Nutzungsstatistik, keine Absturzberichte, keine Werbung und kein Tracking. Daten aus der App erhalte ich nur, wenn Sie mir eine Antwort melden (Abschnitt 5.1).</li>
           <li>Ihre Chats, Dateien, Erinnerungen und Einstellungen liegen auf Ihrem Gerät.</li>
-          <li>Mokun verbindet sich nur dann mit anderen Servern, wenn Sie eine Funktion nutzen, die das braucht: ein Sprachmodell eines Anbieters, den Sie einrichten, die Websuche, ein Konnektor, den Sie anschalten, oder ein Download. Abschnitt 4 nennt jede dieser Verbindungen. An diese Dritten gehen Daten, auf die ich keinen Einfluss habe; sie sind für ihre Verarbeitung selbst verantwortlich.</li>
+          <li>
+            Mokun verbindet sich nur dann mit anderen Servern, wenn Sie eine Funktion nutzen, die
+            das braucht: ein Sprachmodell eines Anbieters, den Sie einrichten, die Websuche, ein
+            Konnektor, den Sie anschalten, oder ein Download. Von selbst sucht es auf dem Mac und
+            unter Windows nach Updates (Abschnitt 4.8). Abschnitt 4 nennt jede dieser Verbindungen.
+            An diese Dritten gehen Daten, auf die ich keinen Einfluss habe; sie sind für ihre
+            Verarbeitung selbst verantwortlich.
+          </li>
           <li>Mit einem lokalen Modell (LM Studio, Ollama, llama.cpp) auf Ihrem Rechner verlässt der Inhalt Ihrer Chats das Gerät nicht.</li>
         </ul>
 
@@ -274,6 +281,10 @@ ${RIGHTS}
           die Sie eintragen; Mokun sucht laufende lokale Server auf Ihrem Rechner auch selbst. Tragen Sie die
           Adresse eines entfernten Rechners ein, gehen die Daten dorthin.
         </p>
+        <p>
+          Der Anbieter „Mokun“ führt ein Modell auf Ihrem Rechner aus, mit dem Programm llama.cpp,
+          das der App beiliegt. Ihre Nachrichten und Dateien verlassen den Rechner dafür nicht.
+        </p>
 
         <h3>4.2 Modellkataloge</h3>
         <p>
@@ -281,6 +292,22 @@ ${RIGHTS}
           <code>models.dev</code> (bei Cloud-Anbietern) und fragt bei einem unbekannten Modellnamen die
           <code>huggingface.co</code>-Schnittstelle nach dem Namen. Dabei erfahren die Betreiber Ihre
           IP-Adresse und im zweiten Fall den Modellnamen, nicht den Inhalt Ihrer Chats.
+        </p>
+        <p>
+          Für Modelle, die auf Ihrem Rechner laufen, fragt Mokun <code>huggingface.co</code>, wenn
+          es bei der Einrichtung ein Modell vorschlägt, wenn Sie die Modellsuche öffnen und um Namen
+          und Logo der Hersteller angezeigter Modelle zu laden. Hugging Face erfährt Ihre
+          IP-Adresse, was Sie in diese Suche eingeben und nach welchen Modellen gefragt wird.
+          Speichergröße und Grafikchip Ihres Rechners werden auf Ihrem Rechner verglichen und nicht
+          übermittelt.
+        </p>
+        <p>
+          Verlangt der Hersteller eines Modells Ihre Zustimmung, können Sie sich in der Desktop-App über den
+          Browser bei <strong>Hugging Face</strong> anmelden; für alle anderen Modelle brauchen Sie dort kein
+          Konto. Mokun erhält dann Ihren Benutzernamen und ein Zugangstoken, mit dem es Modelle lesen darf, auf
+          die Sie Zugriff haben. Beides liegt verschlüsselt auf Ihrem Gerät und geht nur an Hugging Face;
+          „Abmelden“ löscht es. Die Zustimmung geben Sie auf der Seite des Modells; Hugging Face teilt dem
+          Hersteller dabei Ihren Namen und Ihre E-Mail-Adresse mit.
         </p>
 
         <h3>4.3 Websuche und Webseiten</h3>
@@ -323,21 +350,40 @@ ${RIGHTS}
 
         <h3>4.7 Downloads von Komponenten</h3>
         <ul>
+          <li>
+            Modelle, die auf Ihrem Rechner laufen: nur wenn Sie den Download starten, von
+            <code>huggingface.co</code> und den Servern, auf die es verweist, geprüft gegen die dort
+            veröffentlichte Prüfsumme.
+          </li>
           <li>Office-Paket (LibreOffice) für die Darstellung und Umwandlung von Office-Dateien: nur wenn Sie zustimmen, nachdem die App die Größe gezeigt hat, von <code>download.documentfoundation.org</code>, geprüft gegen eine fest hinterlegte Prüfsumme.</li>
           <li>Eine Komponente zum Lesen von Webseiten: beim ersten Webzugriff im Hintergrund von <code>github.com</code> (Release-Datei, ebenfalls mit Prüfsumme).</li>
           <li>Pakete, wenn der Assistent in der Sandbox Befehle wie <code>npm</code> oder <code>pip</code> ausführt: von den üblichen Paketquellen (zum Beispiel <code>registry.npmjs.org</code>, <code>pypi.org</code>, <code>github.com</code>), über einen lokalen Filter, der nur diese Quellen zulässt.</li>
           <li>Sprachserver für Programmiersprachen (LSP): nur wenn Sie in den Einstellungen die Installation auslösen, per <code>npm</code> aus <code>registry.npmjs.org</code>.</li>
         </ul>
 
-        <h3>4.8 Updates (Windows)</h3>
+        <h3>4.8 Updates</h3>
         <p>
-          Ist Mokun mit „Mokun Setup“ unter Windows installiert, fragt es 45 Sekunden nach dem Start und
-          danach alle sechs Stunden den Update-Server nach einer neuen Version (<code>latest.json</code>)
-          und lädt nur die geänderten Teile, geprüft gegen den eingebauten Schlüssel. Die Adresse des
-          Update-Servers wird beim Erstellen des Installers festgelegt. Der Server sieht Ihre IP-Adresse und
-          den Zeitpunkt; Ihre Version wird nicht übermittelt. Auf macOS und Linux prüft Mokun nicht selbst
-          auf Updates; Sie laden neue Versionen von der Website oder von GitHub.
+          Auf dem Mac und unter Windows sucht Mokun selbst nach neuen Versionen. Die Dateien liegen
+          bei GitHub (<code>github.com</code>), das dabei Ihre IP-Adresse und den Zeitpunkt sieht.
+          Jedes Update wird vor der Installation gegen einen in Mokun eingebauten Schlüssel geprüft.
         </p>
+        <ul>
+          <li>
+            <strong>Mac:</strong> einmal am Tag (<code>appcast.xml</code>). Die Anfrage nennt die
+            Version von Mokun. Vor der Installation fragt Mokun Sie. Abschalten können Sie die Suche
+            unter Einstellungen → Allgemein mit „Automatisch nach Updates suchen“; von Hand suchen
+            Sie im App-Menü mit „Nach Updates suchen…“.
+          </li>
+          <li>
+            <strong>Windows</strong>, wenn Mokun mit „Mokun Setup“ installiert ist: 45 Sekunden nach
+            dem Start und danach alle sechs Stunden. Die angefragte Datei nennt die Art des
+            Prozessors, nicht Ihre Version. Mokun lädt nur die geänderten Teile.
+          </li>
+          <li>
+            <strong>Linux:</strong> Mokun sucht nicht selbst nach Updates. Neue Versionen laden Sie
+            von der Website oder von GitHub.
+          </li>
+        </ul>
 
         <h3>4.9 Diagnose</h3>
         <p>

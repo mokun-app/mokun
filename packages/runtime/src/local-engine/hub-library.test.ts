@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { hubFileUrl, hubRepository, parseHubReference, searchHub } from "./hub-library.js";
+import {
+  hubFileUrl,
+  hubOpens,
+  hubRepository,
+  parseHubReference,
+  searchHub
+} from "./hub-library.js";
 
 const json = (body: unknown, headers: Record<string, string> = {}, status = 200) =>
   new Response(JSON.stringify(body), { status, headers });
@@ -67,6 +73,27 @@ describe("searchHub", () => {
     const down = () => Promise.reject(new TypeError("fetch failed"));
     await expect(searchHub("finch", { fetch: down })).rejects.toMatchObject({
       code: "unreachable"
+    });
+  });
+});
+
+describe("hubOpens", () => {
+  it.each([
+    [200, true],
+    [401, false],
+    [403, false]
+  ])("takes the answer %i for %s", async (status, opens) => {
+    const fetch = vi.fn(async (_url: string) => json({}, {}, status));
+    await expect(hubOpens("acme/Finch-4B-GGUF", { fetch })).resolves.toBe(opens);
+    expect(fetch.mock.calls[0]![0]).toBe(
+      "https://huggingface.co/api/models/acme/Finch-4B-GGUF/auth-check"
+    );
+  });
+
+  it("does not take a busy hub for a no", async () => {
+    const fetch = async () => json({}, {}, 429);
+    await expect(hubOpens("acme/Finch-4B-GGUF", { fetch })).rejects.toMatchObject({
+      code: "busy"
     });
   });
 });

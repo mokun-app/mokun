@@ -49,6 +49,19 @@ describe("LocalEngineDetail", () => {
     await waitFor(() => expect(actions.unload).toHaveBeenCalled());
   });
 
+  it("signs in and out at Hugging Face beside the folders", async () => {
+    const out = open();
+    fireEvent.click(await screen.findByText("Folders and engine"));
+    fireEvent.click(await screen.findByRole("button", { name: "Sign in" }));
+    expect(out.changeHubAccount).toHaveBeenCalledWith("signIn");
+    cleanup();
+    const signedIn = open({ account: { state: "signed-in", name: "alice" } });
+    fireEvent.click(await screen.findByText("Folders and engine"));
+    expect(await screen.findByText("Signed in as alice")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    expect(signedIn.changeHubAccount).toHaveBeenCalledWith("signOut");
+  });
+
   it("offers to delete what the engine saved only where there is something", async () => {
     const patch: Partial<LocalLibraryView> = { savedBytes: 1_900_000_000 };
     const actions = open({}, patch);

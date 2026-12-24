@@ -8,6 +8,7 @@ import { SettingsPaneCard, SettingsRow } from "../../ui/primitives/SettingsPaneC
 import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
 import type { ThemeMode } from "../../ui/theme/tokens.js";
 import { diskSize, engineGoneText, fileName } from "../local-models/local-model-text.js";
+import { HubAccountSection } from "../local-models/HubAccess.js";
 import { LocalPageHeader } from "../local-models/LocalPageHeader.js";
 import type { LocalModels } from "../local-models/use-local-models.js";
 import { LocalModelFolders } from "./LocalModelFolders.js";
@@ -76,6 +77,7 @@ export function LocalEngineFoldersPage({
         onBack={onBack}
       />
       <LocalModelFolders mode={mode} local={local} settings={settings} />
+      <HubAccountSection mode={mode} local={local} />
       <EngineSection mode={mode} local={local} />
       {local.error ? (
         <InlineError mode={mode} size="body">

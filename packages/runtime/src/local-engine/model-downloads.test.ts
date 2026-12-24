@@ -101,6 +101,17 @@ describe("ModelDownloads", () => {
     expect(await readFile(at("mmproj.gguf"))).toEqual(TABLE);
   });
 
+  it("uses the sign-in for a gated model only", async () => {
+    const open = hub({ "a.gguf": WEIGHTS });
+    const signedIn = hub({ "b.gguf": TABLE });
+    const made = downloads({ fetch: open.fetch, signedInFetch: signedIn.fetch });
+    made.start(download("Q4", [fileOf("a.gguf", WEIGHTS)]));
+    made.start({ ...download("Q8", [fileOf("b.gguf", TABLE)]), gated: true });
+    await finished();
+    expect([open.ranges.length, signedIn.ranges.length]).toEqual([1, 1]);
+    expect(await readFile(at("b.gguf"))).toEqual(TABLE);
+  });
+
   it("goes on where the connection broke", async () => {
     const server = hub({ "a.gguf": WEIGHTS });
     server.cutAfter = 19_200;

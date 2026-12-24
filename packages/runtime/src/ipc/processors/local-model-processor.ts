@@ -73,6 +73,18 @@ const HANDLERS: Handlers = {
     library.clearSaved();
     return Promise.resolve(DONE);
   },
+  signInToHub: ({ account }) => {
+    account.signIn();
+    return Promise.resolve(DONE);
+  },
+  cancelHubSignIn: async ({ account }) => {
+    await account.cancelSignIn();
+    return DONE;
+  },
+  signOutOfHub: async ({ account }) => {
+    await account.signOut();
+    return DONE;
+  },
   unloadLocalModel: async (library) => {
     await library.unload();
     return DONE;

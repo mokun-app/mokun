@@ -81,6 +81,11 @@ export interface IpcLocalModelMethods {
   };
   /** Deletes what the engine has read and kept on disk (`LocalLibraryView.savedBytes`). */
   clearLocalEngineSaved: { params: undefined; result: { success: true } | LocalModelsRefused };
+  /** Opens Hugging Face in the browser and returns at once; how it goes shows in `localEngine.account`. */
+  signInToHub: { params: undefined; result: { success: true } | LocalModelsRefused };
+  cancelHubSignIn: { params: undefined; result: { success: true } | LocalModelsRefused };
+  /** Ends the sign-in at Hugging Face when it answers, and deletes it from this computer in any case. */
+  signOutOfHub: { params: undefined; result: { success: true } | LocalModelsRefused };
   /** Frees the memory as soon as no answer is being written. */
   unloadLocalModel: { params: undefined; result: { success: true } | LocalModelsRefused };
 }

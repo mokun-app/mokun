@@ -1,0 +1,8 @@
+{
+  "client_id": "https://mokun.app/oauth/client.json",
+  "client_name": "Mokun",
+  "client_uri": "https://mokun.app",
+  "logo_uri": "https://mokun.app/assets/img/apple-touch-icon.png",
+  "redirect_uris": ["http://127.0.0.1/callback"],
+  "token_endpoint_auth_method": "none"
+}

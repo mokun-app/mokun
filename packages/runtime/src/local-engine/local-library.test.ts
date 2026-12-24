@@ -12,6 +12,7 @@ import { EngineHome } from "./engine-home.js";
 import { SavedStates } from "./saved-states.js";
 import type { EngineState } from "./engine-types.js";
 import { ggufBytes } from "./gguf-test-support.js";
+import { HubAccount, type HubSignIn } from "./hub-account.js";
 import { LocalEngine } from "./local-engine.js";
 import { LocalLibrary, type LocalLibraryDeps } from "./local-library.js";
 import type { MemoryLine } from "./memory-plan.js";
@@ -92,6 +93,20 @@ const repository = vi.fn(async () => ({
   ]
 }));
 
+const opens = vi.fn(async () => true);
+const measure = vi.fn(async () => null);
+let signedIn: HubSignIn | undefined;
+const account = () =>
+  new HubAccount({
+    store: {
+      canKeep: () => true,
+      read: async () => signedIn,
+      write: async (next) => void (signedIn = next),
+      remove: async () => void (signedIn = undefined)
+    },
+    fetch: async () => new Response()
+  });
+
 function library(over: Partial<LocalLibraryDeps> = {}): LocalLibrary {
   const memory = async () => ({ totalMiB: 16_384, budgetMiB: 12_000, devices: [] });
   const engine = new LocalEngine({
@@ -107,6 +122,7 @@ function library(over: Partial<LocalLibraryDeps> = {}): LocalLibrary {
     withdraw,
     save,
     onChange,
+    account: account(),
     engine,
     machine: memory as never,
     surroundings: async (devices) => ({ platform: "linux", arch: "x64", devices }),
@@ -114,7 +130,8 @@ function library(over: Partial<LocalLibraryDeps> = {}): LocalLibrary {
       search: vi.fn(async () => []),
       picks: vi.fn(async () => []),
       repository: repository as never,
-      measure: vi.fn(async () => null)
+      opens,
+      measure
     },
     ...over
   });
@@ -125,6 +142,7 @@ const running = (id: string): DownloadState => ({ id, phase: "running", bytes: 1
 beforeEach(async () => {
   dir = await makeTempDir("local-library-");
   client = new FakeClient();
+  signedIn = undefined;
   vi.clearAllMocks();
 });
 
@@ -248,11 +266,47 @@ describe("LocalLibrary", () => {
     ]);
   });
 
-  it("refuses versions the repository does not have and gated repositories", async () => {
+  it("refuses a version the repository does not have", async () => {
     await expect(library().download(REPO, "Q2_K")).rejects.toMatchObject({ code: "not-found" });
-    repository.mockResolvedValueOnce({ repo: REPO, commit: "c0ffee", gated: true, files: [] });
-    await expect(library().download(REPO, "Q8_0")).rejects.toMatchObject({ code: "gated" });
     expect(client.started).toEqual([]);
+  });
+
+  describe("a model whose publisher wants to be asked", () => {
+    const files = [file("Finch-4B-Q8_0.gguf", 6 * GB)];
+    const asks = () =>
+      repository.mockResolvedValueOnce({ repo: REPO, commit: "c0ffee", gated: true, files });
+
+    it("stays closed until the user has access", async () => {
+      opens.mockResolvedValue(false);
+      asks();
+      expect(await library().repository(REPO, { measure: true })).toMatchObject({ gated: true });
+      expect(measure).not.toHaveBeenCalled();
+      asks();
+      await expect(library().download(REPO, "Q8_0")).rejects.toMatchObject({ code: "gated" });
+      expect(client.started).toEqual([]);
+    });
+
+    it("then is like any other, fetched with the sign-in", async () => {
+      opens.mockResolvedValue(true);
+      asks();
+      expect(await library().repository(REPO, { measure: true })).toMatchObject({ gated: false });
+      expect(measure).toHaveBeenCalledWith(REPO, "c0ffee", expect.anything(), {
+        fetch: expect.any(Function)
+      });
+      asks();
+      await library().download(REPO, "Q8_0");
+      expect(client.started).toMatchObject([{ id: `${REPO}:Q8_0`, gated: true }]);
+    });
+  });
+
+  it("shows who is signed in at the hub, and tells when that changes", async () => {
+    signedIn = { name: "alice", accessToken: "token-0" };
+    const shown = library();
+    await shown.account.load();
+    expect(onChange).toHaveBeenCalled();
+    expect(shown.status()!.account).toEqual({ state: "signed-in", name: "alice" });
+    await shown.account.signOut();
+    expect(shown.status()!.account).toEqual({ state: "signed-out" });
   });
 
   it("offers a model that arrived, not one whose download was cancelled", async () => {
@@ -269,7 +323,11 @@ describe("LocalLibrary", () => {
   it("tells about downloads, the loaded model and its memory", async () => {
     await put("Finch-4B-Q4_K_M.gguf");
     const shown = library();
-    expect(shown.status()).toEqual({ phase: "off", downloads: [] });
+    expect(shown.status()).toEqual({
+      phase: "off",
+      downloads: [],
+      account: { state: "signed-out" }
+    });
     client.setDownloads([running(`${REPO}:Q8_0`)]);
     expect(shown.status()!.downloads).toMatchObject([{ quant: "Q8_0", phase: "running" }]);
     client.setState({ phase: "ready", model: Q4 });

@@ -64,8 +64,7 @@ const en = {
     diskFullBy: "{{size}} more space is needed on the drive.",
     folder: "The drive for models is not connected.",
     damaged: "The files arrived damaged. Try again.",
-    gated:
-      "Its maker asks for your agreement on Hugging Face first. Mokun cannot download such models.",
+    gated: "Its publisher asks for your agreement on Hugging Face first.",
     gone: "This version is no longer on Hugging Face.",
     unreachable: "Hugging Face cannot be reached.",
     busy: "Hugging Face is busy. Try again in a few minutes.",
@@ -244,6 +243,26 @@ const en = {
     about: "About {{engine}}",
     notNow: "Not now"
   },
+  hub: {
+    heading: "The publisher asks for your agreement",
+    signInStep: "Sign in to Hugging Face",
+    signInNote: "Mokun may then read your name and the models you have access to, nothing else.",
+    agreeStep: "Agree to the terms on the model's page",
+    agreeNote: "Your name and email address go to the publisher.",
+    approvalNote:
+      "Some publishers approve by hand. That can take a few days; Mokun checks again whenever you come back.",
+    openPage: "Open page",
+    first: "Needs your agreement first.",
+    rowTitle: "Models that need an agreement",
+    rowNote: "Sign in to download them. All others work without.",
+    rowSignedIn: "For models that need an agreement.",
+    declined: "You did not allow access on Hugging Face.",
+    timedOut: "The sign-in took too long. Try again.",
+    expired: "Your sign-in at Hugging Face has ended. Sign in again.",
+    signedInAs: "Signed in as {{name}}",
+    noSafePlace:
+      "This computer has no safe place for the sign-in yet. Turn on “{{setting}}” under {{page}}."
+  },
   engineFile: {
     title: "Engine",
     bundled: "Comes with Mokun",
@@ -323,8 +342,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       diskFullBy: "Auf dem Laufwerk fehlen noch {{size}}.",
       folder: "Das Laufwerk für die Modelle ist nicht verbunden.",
       damaged: "Die Dateien sind beschädigt angekommen. Versuche es noch einmal.",
-      gated:
-        "Der Hersteller verlangt zuerst deine Zustimmung auf Hugging Face. Solche Modelle kann Mokun nicht herunterladen.",
+      gated: "Der Hersteller verlangt zuerst deine Zustimmung auf Hugging Face.",
       gone: "Diese Version gibt es auf Hugging Face nicht mehr.",
       unreachable: "Hugging Face ist nicht erreichbar.",
       busy: "Hugging Face ist gerade überlastet. Versuche es in ein paar Minuten noch einmal.",
@@ -509,6 +527,27 @@ export const localModels: SectionCatalogs<typeof en> = {
       about: "Info zu {{engine}}",
       notNow: "Nicht jetzt"
     },
+    hub: {
+      heading: "Der Hersteller möchte deine Zustimmung",
+      signInStep: "Bei Hugging Face anmelden",
+      signInNote:
+        "Mokun darf dann deinen Namen und die Modelle lesen, auf die du Zugriff hast, sonst nichts.",
+      agreeStep: "Auf der Modellseite zustimmen",
+      agreeNote: "Dein Name und deine E-Mail-Adresse gehen an den Hersteller.",
+      approvalNote:
+        "Manche Hersteller geben jeden Zugang einzeln frei. Das kann ein paar Tage dauern. Mokun prüft es jedes Mal neu, wenn du zurückkommst.",
+      openPage: "Seite öffnen",
+      first: "Braucht zuerst deine Zustimmung.",
+      rowTitle: "Modelle, die eine Zustimmung brauchen",
+      rowNote: "Zum Herunterladen anmelden. Alle anderen gehen ohne.",
+      rowSignedIn: "Für Modelle, die eine Zustimmung brauchen.",
+      declined: "Du hast den Zugriff auf Hugging Face nicht erlaubt.",
+      timedOut: "Die Anmeldung hat zu lange gedauert. Versuche es noch einmal.",
+      expired: "Deine Anmeldung bei Hugging Face ist abgelaufen. Melde dich noch einmal an.",
+      signedInAs: "Angemeldet als {{name}}",
+      noSafePlace:
+        "Dieser Computer hat noch keinen sicheren Ort für die Anmeldung. Schalte unter {{page}} „{{setting}}“ ein."
+    },
     engineFile: {
       title: "Engine",
       bundled: "In Mokun enthalten",
@@ -586,8 +625,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       diskFullBy: "Faltan {{size}} de espacio en el disco.",
       folder: "El disco de los modelos no está conectado.",
       damaged: "Los archivos se descargaron dañados. Inténtalo de nuevo.",
-      gated:
-        "Su creador pide primero que aceptes sus condiciones en Hugging Face. Mokun no puede descargar estos modelos.",
+      gated: "Su creador pide primero que aceptes sus condiciones en Hugging Face.",
       gone: "Esta versión ya no está en Hugging Face.",
       unreachable: "No se puede acceder a Hugging Face.",
       busy: "Hugging Face está saturado. Inténtalo de nuevo en unos minutos.",
@@ -771,6 +809,26 @@ export const localModels: SectionCatalogs<typeof en> = {
       about: "Acerca de {{engine}}",
       notNow: "Ahora no"
     },
+    hub: {
+      heading: "El creador pide que aceptes sus condiciones",
+      signInStep: "Iniciar sesión en Hugging Face",
+      signInNote: "Mokun podrá leer tu nombre y los modelos a los que tienes acceso, nada más.",
+      agreeStep: "Aceptar las condiciones en la página del modelo",
+      agreeNote: "Tu nombre y tu correo electrónico se envían al creador.",
+      approvalNote:
+        "Algunos creadores aprueban cada acceso a mano. Puede tardar unos días; Mokun lo comprueba cada vez que vuelves.",
+      openPage: "Abrir página",
+      first: "Primero debes aceptar las condiciones.",
+      rowTitle: "Modelos que requieren aceptar condiciones",
+      rowNote: "Inicia sesión para descargarlos. Los demás no lo necesitan.",
+      rowSignedIn: "Para modelos que requieren aceptar condiciones.",
+      declined: "No permitiste el acceso en Hugging Face.",
+      timedOut: "El inicio de sesión tardó demasiado. Inténtalo de nuevo.",
+      expired: "Tu sesión en Hugging Face ha caducado. Inicia sesión de nuevo.",
+      signedInAs: "Sesión iniciada como {{name}}",
+      noSafePlace:
+        "Este equipo aún no tiene un lugar seguro para el inicio de sesión. Activa «{{setting}}» en {{page}}."
+    },
     engineFile: {
       title: "Motor",
       bundled: "Incluido en Mokun",
@@ -848,8 +906,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       diskFullBy: "Il manque {{size}} sur le disque.",
       folder: "Le disque des modèles n’est pas connecté.",
       damaged: "Les fichiers reçus sont endommagés. Réessayez.",
-      gated:
-        "Son créateur demande d’abord votre accord sur Hugging Face. Mokun ne peut pas télécharger ces modèles.",
+      gated: "Son créateur demande d’abord votre accord sur Hugging Face.",
       gone: "Cette version n’est plus sur Hugging Face.",
       unreachable: "Hugging Face est injoignable.",
       busy: "Hugging Face est surchargé. Réessayez dans quelques minutes.",
@@ -1034,6 +1091,27 @@ export const localModels: SectionCatalogs<typeof en> = {
       about: "À propos de {{engine}}",
       notNow: "Plus tard"
     },
+    hub: {
+      heading: "Le créateur demande votre accord",
+      signInStep: "Se connecter à Hugging Face",
+      signInNote:
+        "Mokun pourra lire votre nom et les modèles auxquels vous avez accès, rien d’autre.",
+      agreeStep: "Accepter les conditions sur la page du modèle",
+      agreeNote: "Votre nom et votre adresse e-mail sont transmis au créateur.",
+      approvalNote:
+        "Certains créateurs valident chaque accès à la main. Cela peut prendre quelques jours. Mokun vérifie chaque fois que vous revenez.",
+      openPage: "Ouvrir la page",
+      first: "Votre accord est d’abord nécessaire.",
+      rowTitle: "Modèles soumis à un accord",
+      rowNote: "Connectez-vous pour les télécharger. Les autres s’en passent.",
+      rowSignedIn: "Pour les modèles soumis à un accord.",
+      declined: "Vous n’avez pas autorisé l’accès sur Hugging Face.",
+      timedOut: "La connexion a pris trop de temps. Réessayez.",
+      expired: "Votre connexion à Hugging Face a expiré. Reconnectez-vous.",
+      signedInAs: "Connecté en tant que {{name}}",
+      noSafePlace:
+        "Cet ordinateur n’a pas encore d’endroit sûr pour la connexion. Activez « {{setting}} » dans {{page}}."
+    },
     engineFile: {
       title: "Moteur",
       bundled: "Fourni avec Mokun",
@@ -1110,8 +1188,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       diskFullBy: "ディスクの空きがあと {{size}} 必要です。",
       folder: "モデル用のディスクが接続されていません。",
       damaged: "ファイルが破損しています。もう一度お試しください。",
-      gated:
-        "提供元が Hugging Face での事前の同意を求めています。このようなモデルは Mokun ではダウンロードできません。",
+      gated: "提供元が Hugging Face での事前の同意を求めています。",
       gone: "このバージョンは Hugging Face にもうありません。",
       unreachable: "Hugging Face に接続できません。",
       busy: "Hugging Face が混み合っています。数分後にもう一度お試しください。",
@@ -1291,6 +1368,26 @@ export const localModels: SectionCatalogs<typeof en> = {
       about: "{{engine}} について",
       notNow: "後で"
     },
+    hub: {
+      heading: "提供元が同意を求めています",
+      signInStep: "Hugging Face にサインイン",
+      signInNote: "Mokun が読み取れるのは、ユーザ名と、アクセス権のあるモデルだけです。",
+      agreeStep: "モデルのページで条件に同意",
+      agreeNote: "名前とメールアドレスが提供元に送られます。",
+      approvalNote:
+        "提供元が手動で承認する場合は、数日かかることがあります。戻ってくるたびに Mokun が確認します。",
+      openPage: "ページを開く",
+      first: "先に同意が必要です。",
+      rowTitle: "同意が必要なモデル",
+      rowNote: "ダウンロードするにはサインインしてください。ほかのモデルには不要です。",
+      rowSignedIn: "同意が必要なモデルで使います。",
+      declined: "Hugging Face でアクセスが許可されませんでした。",
+      timedOut: "サインインに時間がかかりすぎました。もう一度お試しください。",
+      expired: "Hugging Face のサインインの期限が切れました。もう一度サインインしてください。",
+      signedInAs: "{{name}} でサインイン済み",
+      noSafePlace:
+        "このコンピュータには、サインインを安全に保存する場所がまだありません。{{page}}で「{{setting}}」をオンにしてください。"
+    },
     engineFile: {
       title: "エンジン",
       bundled: "Mokun に同梱",
@@ -1366,7 +1463,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       diskFullBy: "磁盘还需要 {{size}} 空间。",
       folder: "存放模型的磁盘未连接。",
       damaged: "下载的文件已损坏。请重试。",
-      gated: "发布者要求先在 Hugging Face 上同意其条款。Mokun 无法下载这类模型。",
+      gated: "发布者要求先在 Hugging Face 上同意其条款。",
       gone: "Hugging Face 上已没有此版本。",
       unreachable: "无法连接 Hugging Face。",
       busy: "Hugging Face 正忙。请几分钟后再试。",
@@ -1536,6 +1633,24 @@ export const localModels: SectionCatalogs<typeof en> = {
         "专为 {{card}} 这类显卡打造的引擎通常更快，但支持的模型较少，并且需要专用的模型文件。",
       about: "关于 {{engine}}",
       notNow: "以后再说"
+    },
+    hub: {
+      heading: "发布者要求你先同意其条款",
+      signInStep: "登录 Hugging Face",
+      signInNote: "之后 Mokun 只能读取你的名称和你有权访问的模型。",
+      agreeStep: "在模型页面上同意条款",
+      agreeNote: "你的名称和电子邮件地址会发送给发布者。",
+      approvalNote: "有些发布者会人工审批，可能需要几天。每次你回到这里，Mokun 都会重新检查。",
+      openPage: "打开页面",
+      first: "需要你先同意条款。",
+      rowTitle: "需要同意条款的模型",
+      rowNote: "登录后即可下载。其他模型无需登录。",
+      rowSignedIn: "用于需要同意条款的模型。",
+      declined: "你未在 Hugging Face 上允许访问。",
+      timedOut: "登录用时过长。请重试。",
+      expired: "你在 Hugging Face 的登录已过期。请重新登录。",
+      signedInAs: "已登录：{{name}}",
+      noSafePlace: "这台电脑还没有安全存放登录信息的位置。请在“{{page}}”中开启“{{setting}}”。"
     },
     engineFile: {
       title: "引擎",

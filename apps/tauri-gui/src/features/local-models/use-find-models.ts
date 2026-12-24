@@ -6,6 +6,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type {
+  HubAccountStatus,
   LocalPacking,
   LocalRepositoryView,
   LocalSearchRow,
@@ -123,7 +124,8 @@ function selectedVersion(state: VersionsState): LocalVersionRow | null {
 const bySize = (rows: readonly LocalVersionRow[]): LocalVersionRow[] =>
   [...rows].sort((a, b) => a.downloadBytes - b.downloadBytes);
 
-function useVersions(read: LocalModelActions["versions"], repo: string | null, attempt: number) {
+/** The versions of a repository, read again with every attempt; what is known stays until the answer is there. */
+function useVersions(read: LocalModelActions["versions"], repo: string | null, attempt: string) {
   const [state, setState] = useState(NO_VERSIONS);
 
   useEffect(() => {
@@ -132,20 +134,22 @@ function useVersions(read: LocalModelActions["versions"], repo: string | null, a
     const update = (change: Partial<VersionsState>): void => {
       if (!cancelled) setState((current) => ({ ...current, ...change }));
     };
-    setState({ ...NO_VERSIONS, repo, measuring: true });
+    setState((current) => ({
+      ...(current.repo === repo && current.repository ? current : { ...NO_VERSIONS, repo }),
+      measuring: true
+    }));
     void (async () => {
-      let known = false;
       try {
         for (const measure of [false, true]) {
           const repository = await read(repo, measure);
           if (cancelled) return;
-          known = true;
           update({ repository });
           if (repository.gated) break;
         }
       } catch (cause) {
+        const error = unknownErrorMessage(cause);
         // With the versions there, only what they need here stays open.
-        if (!known) update({ error: unknownErrorMessage(cause) });
+        if (!cancelled) setState((state) => (state.repository ? state : { ...state, error }));
       }
       update({ measuring: false });
     })();
@@ -158,7 +162,10 @@ function useVersions(read: LocalModelActions["versions"], repo: string | null, a
   return { state: state.repo === repo ? state : NO_VERSIONS, setState };
 }
 
-export function useFindModels(actions: Pick<LocalModelActions, "search" | "versions">): FindModels {
+export function useFindModels(
+  actions: Pick<LocalModelActions, "search" | "versions">,
+  account: HubAccountStatus | undefined
+): FindModels {
   const [query, setQuery] = useState("");
   const [onlyFitting, setOnlyFitting] = useState(true);
   const [picked, setPicked] = useState<string | null>(null);
@@ -172,7 +179,19 @@ export function useFindModels(actions: Pick<LocalModelActions, "search" | "versi
   const packing =
     selected?.packings.find(({ repo }) => repo === source) ?? selected?.packings[0] ?? null;
   const repo = packing?.repo ?? selected?.repo ?? null;
-  const { state, setState } = useVersions(actions.versions, repo, attempt);
+  const { state, setState } = useVersions(
+    actions.versions,
+    repo,
+    `${attempt} ${account?.state === "signed-in"}`
+  );
+  const waitsForAgreement = state.repository?.gated === true;
+  // The agreement is given in the browser.
+  useEffect(() => {
+    if (!waitsForAgreement) return;
+    const lookAgain = (): void => setAttempt((count) => count + 1);
+    window.addEventListener("focus", lookAgain);
+    return () => window.removeEventListener("focus", lookAgain);
+  }, [waitsForAgreement]);
   const version = selectedVersion(state);
   const all = bySize(state.repository?.versions ?? []);
 

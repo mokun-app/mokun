@@ -382,5 +382,8 @@ export const IPC_LOCAL_MODEL_METHODS = new Set<IpcMethod>([
   "useLocalModelFolder",
   "getLocalEngineLog",
   "clearLocalEngineSaved",
+  "signInToHub",
+  "cancelHubSignIn",
+  "signOutOfHub",
   "unloadLocalModel"
 ]);

@@ -13,7 +13,13 @@ function phaseOf(state: Partial<AgentState>, engine?: Partial<LocalEngineStatus>
       generationPhase: "working",
       ...state
     } as AgentState,
-    engine && { phase: "off", model: MODEL, downloads: [], ...engine }
+    engine && {
+      phase: "off",
+      model: MODEL,
+      downloads: [],
+      account: { state: "signed-out" },
+      ...engine
+    }
   ).generationPhase;
 }
 

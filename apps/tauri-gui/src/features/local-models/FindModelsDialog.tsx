@@ -121,7 +121,7 @@ export function FindModelsDialog({
   onClose: () => void;
 }): JSX.Element {
   const palette = paletteFor(mode);
-  const find = useFindModels(local.actions);
+  const find = useFindModels(local.actions, local.status?.account);
   useMakersOf(local.makers, find.shown);
   const title = uiText("localModels.findModels");
   return (

@@ -3,22 +3,16 @@
 import { useId, type CSSProperties, type JSX, type ReactNode } from "react";
 import type { LocalVersionRow } from "@mokun/runtime/ipc/browser";
 import { uiText } from "../../i18n/ui-text.js";
-import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
 import { Spinner } from "../../ui/primitives/Spinner.js";
-import {
-  iconSizes,
-  paletteFor,
-  radii,
-  sizeStyle,
-  withAlpha,
-  type ThemeMode
-} from "../../ui/theme/tokens.js";
+import { paletteFor, radii, sizeStyle, withAlpha, type ThemeMode } from "../../ui/theme/tokens.js";
 import { SettingsAccentLink } from "../settings/settings-controls.js";
 import { versionName, versionNote } from "./find-models-words.js";
 import { diskSize, memoryOf, memorySize } from "./local-model-text.js";
 import { FitLabel } from "./LocalModelParts.js";
+import { HubAgreementCard } from "./HubAccess.js";
 import type { FindModels } from "./use-find-models.js";
+import type { LocalModels } from "./use-local-models.js";
 
 /** The columns the heading and the rows of the version table share. @provenance design */
 const COLUMNS: CSSProperties = {
@@ -148,10 +142,12 @@ function VersionTable({ mode, find }: { mode: ThemeMode; find: FindModels }): JS
 
 export function FindModelsVersions({
   mode,
-  find
+  find,
+  local
 }: {
   mode: ThemeMode;
   find: FindModels;
+  local: LocalModels;
 }): JSX.Element {
   const palette = paletteFor(mode);
   const line = (children: ReactNode): JSX.Element => (
@@ -184,12 +180,7 @@ export function FindModelsVersions({
     );
   }
   if (find.repository.gated) {
-    return line(
-      <>
-        <PhosphorGlyph id="lock" size={iconSizes.control} />
-        {uiText("localModels.failure.gated")}
-      </>
-    );
+    return <HubAgreementCard mode={mode} repo={find.repository.repo} local={local} />;
   }
   return <VersionTable mode={mode} find={find} />;
 }

@@ -8,12 +8,12 @@ import { asNonEmptyString, asRecord, isRecord } from "../utils/unknown-record.js
 import type { GgufFile } from "./gguf-files.js";
 import { onlyPacks } from "./hub-names.js";
 
-const HUB = "https://huggingface.co";
+export const HUB_ORIGIN = "https://huggingface.co";
 /** @provenance design */
 const RESULTS = 40;
 /** A listing is some hundred kilobytes; past this the hub does not answer.
  * @provenance cap */
-const ANSWER_TIMEOUT_MS = 20_000;
+export const HUB_ANSWER_TIMEOUT_MS = 20_000;
 /** Pages of 1000 files; a model repository has fewer than two.
  * @provenance cap */
 const MAX_TREE_PAGES = 10;
@@ -82,7 +82,7 @@ export function parseHubReference(text: string): HubReference | null {
 }
 
 async function ask(fetchImpl: HubFetch, url: string, signal?: AbortSignal): Promise<Response> {
-  const timeout = AbortSignal.timeout(ANSWER_TIMEOUT_MS);
+  const timeout = AbortSignal.timeout(HUB_ANSWER_TIMEOUT_MS);
   let response: Response;
   try {
     response = await fetchImpl(url, {
@@ -171,7 +171,7 @@ async function listModels(
   ]) {
     query.append("expand[]", field);
   }
-  const url = `${HUB}/api/models?${query.toString()}`;
+  const url = `${HUB_ORIGIN}/api/models?${query.toString()}`;
   const body: unknown = await (await ask(options.fetch ?? fetch, url, options.signal)).json();
   return Array.isArray(body) ? body.flatMap(hubModel) : [];
 }
@@ -208,23 +208,38 @@ export async function hubRepository(
 ): Promise<HubRepository> {
   if (!isHubRepo(repo)) throw new HubError("not-found", "Not the name of a repository");
   const fetchImpl = options.fetch ?? fetch;
-  const about = `${HUB}/api/models/${repo}?expand[]=sha&expand[]=gated`;
+  const about = `${HUB_ORIGIN}/api/models/${repo}?expand[]=sha&expand[]=gated`;
   const record = asRecord(await (await ask(fetchImpl, about, options.signal)).json());
   const commit = asNonEmptyString(record?.sha);
   if (!commit) throw new HubError("not-found", "The repository has no files");
   const files: GgufFile[] = [];
-  let next: string | undefined = `${HUB}/api/models/${repo}/tree/${commit}?recursive=true`;
+  let next: string | undefined = `${HUB_ORIGIN}/api/models/${repo}/tree/${commit}?recursive=true`;
   for (let page = 0; next && page < MAX_TREE_PAGES; page += 1) {
     const response = await ask(fetchImpl, next, options.signal);
     const body: unknown = await response.json();
     if (Array.isArray(body)) files.push(...body.flatMap(treeFile));
     const link = /<([^>]+)>;\s*rel="next"/.exec(response.headers.get("link") ?? "")?.[1];
-    next = link?.startsWith(`${HUB}/`) ? link : undefined;
+    next = link?.startsWith(`${HUB_ORIGIN}/`) ? link : undefined;
   }
   return { repo, commit, gated: record?.gated !== false && record?.gated !== undefined, files };
 }
 
+/** Whether these requests may fetch the repository's files: a publisher can ask to be asked first. */
+export async function hubOpens(
+  repo: string,
+  options: { fetch?: HubFetch; signal?: AbortSignal } = {}
+): Promise<boolean> {
+  const url = `${HUB_ORIGIN}/api/models/${repo}/auth-check`;
+  try {
+    await (await ask(options.fetch ?? fetch, url, options.signal)).body?.cancel();
+    return true;
+  } catch (error) {
+    if (error instanceof HubError && ["gated", "not-found"].includes(error.code)) return false;
+    throw error;
+  }
+}
+
 export function hubFileUrl(repo: string, commit: string, file: string): string {
   const path = file.split("/").map(encodeURIComponent).join("/");
-  return `${HUB}/${repo}/resolve/${commit}/${path}`;
+  return `${HUB_ORIGIN}/${repo}/resolve/${commit}/${path}`;
 }

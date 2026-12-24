@@ -2,6 +2,7 @@
 
 import type { DownloadFailureCode } from "./download-file.js";
 import type { EngineFailureCode, EnginePhase } from "./engine-types.js";
+import type { HubAccountStatus } from "./hub-account.js";
 import type { LocalModelChoices } from "./local-engine-settings.js";
 import type { DownloadPhase } from "./model-downloads.js";
 import type { ModelRootKind } from "./model-roots.js";
@@ -93,6 +94,8 @@ export interface LocalEngineStatus {
   downloads: LocalDownloadRow[];
   /** Absent until a client asked for one. */
   suggestions?: LocalSuggestions;
+  /** The sign-in at the hub, for models whose publisher asks for an agreement. */
+  account: HubAccountStatus;
 }
 
 /** An engine of another maker that is quicker with some models. */
@@ -249,6 +252,7 @@ export interface LocalRepositoryView {
   repo: string;
   name: string;
   packer: string;
+  /** The publisher asks for an agreement this user has not given, or nobody is signed in. */
   gated: boolean;
   images: boolean;
   /** The longest conversation it was trained for. */

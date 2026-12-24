@@ -34,7 +34,7 @@ const HOST_ENTRY = new URL("./engine-host.js", import.meta.url);
 
 /** Part of the address: runtimes and a host that speak differently never meet.
  * @provenance contract */
-const PROTOCOL_VERSION = 3;
+const PROTOCOL_VERSION = 4;
 /** Bridges an app restart without loading the model again.
  * @provenance design */
 const HOST_GRACE_MS = 15_000;

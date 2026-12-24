@@ -383,7 +383,7 @@ Settings → Providers → **Mokun**. Mokun downloads models from Hugging Face a
 - **Customize…** sets the conversation length with the memory it takes, and under **Expert settings** the rest. **Back to automatic** undoes all of it.
 - **It does not start?** The page says why in plain words; **Show log** has the engine's own last lines.
 
-A model whose maker asks for your agreement on Hugging Face is marked with a lock and cannot be downloaded yet.
+A model with a lock needs the agreement of its publisher first. **Find models** shows the two steps: **Sign in** opens Hugging Face in your browser, and **Open page** leads to the model's page, where you agree to the terms. Your name and email address then go to the publisher. Some publishers approve by hand, which can take a few days; Mokun checks again whenever you come back. All other models need no account. **Folders and engine** shows who is signed in, with a **Sign out** button that deletes the sign-in from this computer.
 
 ---
 

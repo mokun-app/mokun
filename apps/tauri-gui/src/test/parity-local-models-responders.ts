@@ -188,6 +188,22 @@ export function registerLocalModelResponders(
     run(id);
     return { success: true, id };
   });
+  let arriving: ReturnType<typeof setTimeout> | undefined;
+  const signedOut = () => {
+    clearTimeout(arriving);
+    show({ ...status, account: { state: "signed-out" } });
+    return { success: true };
+  };
+  transport.respondOk("signInToHub", () => {
+    show({ ...status, account: { state: "signing-in" } });
+    arriving = setTimeout(
+      () => show({ ...status, account: { state: "signed-in", name: "alice" } }),
+      DOWNLOAD.everyMs * DOWNLOAD.steps
+    );
+    return { success: true };
+  });
+  transport.respondOk("cancelHubSignIn", signedOut);
+  transport.respondOk("signOutOfHub", signedOut);
   transport.respondOk("pauseLocalDownload", () => {
     clearInterval(timer);
     const downloads = status.downloads.map((row) => ({ ...row, phase: "paused" as const }));
@@ -224,7 +240,7 @@ export function registerLocalModelResponders(
   });
   transport.respondOk("getLocalEngineLog", () => ({ success: true, log: ENGINE_LOG }));
   transport.respondOk("unloadLocalModel", () => {
-    show({ phase: "off", downloads: status.downloads });
+    show({ phase: "off", downloads: status.downloads, account: status.account });
     return { success: true };
   });
   const connectedProviders = hasModels(mode) ? [MOKUN] : mode === "first" ? [] : undefined;

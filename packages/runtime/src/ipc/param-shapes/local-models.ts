@@ -17,5 +17,8 @@ export const LOCAL_MODEL_PARAM_SHAPES: ParamShapes<IpcLocalModelMethods> = {
   useLocalModelFolder: { path: "id", use: ["downloads", "search", "none"] },
   getLocalEngineLog: null,
   clearLocalEngineSaved: null,
+  signInToHub: null,
+  cancelHubSignIn: null,
+  signOutOfHub: null,
   unloadLocalModel: null
 };

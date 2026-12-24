@@ -4,15 +4,16 @@ Static marketing site for Mokun, published to GitHub Pages by `.github/workflows
 (started by hand until launch day). Plain HTML, CSS and a small script; every asset is
 local (fonts, icons, screenshots).
 
-| File                                                                                                     | Language | Purpose                                                                           |
-| -------------------------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------- |
-| `index.html`                                                                                             | English  | Landing page (written by `tools/build-pages.mjs`); English only for now           |
-| `404.html`                                                                                               | English  | What GitHub Pages shows for a missing path (also `tools/build-pages.mjs`)         |
-| `roadmap.html`                                                                                           | English  | What is being built and what is planned (also `tools/build-pages.mjs`)            |
-| `app-review.html`                                                                                        | English  | Unlinked, noindex guide for Apple's App Review (`tools/copy/app-review.mjs`)      |
-| `play-review.html`                                                                                       | English  | Unlinked, noindex guide for the Google Play review (`tools/copy/play-review.mjs`) |
-| `impressum.html`, `privacy.html`, `app-privacy.html`, `extension-privacy.html`                           | English  | Legal notice and the three privacy policies (written by `tools/build-legal.mjs`)  |
-| `de/impressum.html`, `de/datenschutz.html`, `de/app-datenschutz.html`, `de/erweiterung-datenschutz.html` | German   | The same four pages; the German texts are the legally binding ones                |
+| File                                                                                                     | Language | Purpose                                                                                                                              |
+| -------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `index.html`                                                                                             | English  | Landing page (written by `tools/build-pages.mjs`); English only for now                                                              |
+| `404.html`                                                                                               | English  | What GitHub Pages shows for a missing path (also `tools/build-pages.mjs`)                                                            |
+| `roadmap.html`                                                                                           | English  | What is being built and what is planned (also `tools/build-pages.mjs`)                                                               |
+| `app-review.html`                                                                                        | English  | Unlinked, noindex guide for Apple's App Review (`tools/copy/app-review.mjs`)                                                         |
+| `play-review.html`                                                                                       | English  | Unlinked, noindex guide for the Google Play review (`tools/copy/play-review.mjs`)                                                    |
+| `impressum.html`, `privacy.html`, `app-privacy.html`, `extension-privacy.html`                           | English  | Legal notice and the three privacy policies (written by `tools/build-legal.mjs`)                                                     |
+| `de/impressum.html`, `de/datenschutz.html`, `de/app-datenschutz.html`, `de/erweiterung-datenschutz.html` | German   | The same four pages; the German texts are the legally binding ones                                                                   |
+| `oauth/client.json`                                                                                      | –        | Who the app is when a user signs in to Hugging Face; its address is the client id (`local-engine/hub-account.ts`), so it never moves |
 
 The look is a riso print — flat apricot and paper, ink lines, hard offset prints, paper grain — the
 same as the Windows installer (`apps/tauri-gui/installer/setup/ui/`) and the Mac disk image

@@ -21,7 +21,7 @@ import {
 } from "./download-file.js";
 import { readNotes, writeNotes, type FolderNotes, type ModelDownload } from "./download-notes.js";
 import { readGgufRepository, type GgufFile } from "./gguf-files.js";
-import { hubFileUrl, isHubRepo } from "./hub-library.js";
+import { hubFileUrl, isHubRepo, type HubFetch } from "./hub-library.js";
 import { removeEmpty } from "./remove-model.js";
 
 /** Left free on the drive, so the system and the engine's cache keep room.
@@ -80,6 +80,8 @@ export interface ModelDownloadsOptions extends Pick<
   DownloadOptions,
   "fetch" | "retryMs" | "stallMs"
 > {
+  /** Fetches with the user's sign-in at the hub, for models whose publisher asks for it. */
+  signedInFetch?: HubFetch | undefined;
   /** Test seam: a drive of any size. */
   freeBytes?: (dir: string) => Promise<number>;
 }
@@ -266,6 +268,8 @@ export class ModelDownloads {
 
   private async fetchAll(entry: Entry, signal: AbortSignal): Promise<void> {
     const { download } = entry;
+    const { signedInFetch } = this.options;
+    const access = download.gated && signedInFetch ? { fetch: signedInFetch } : {};
     const present: number[] = [];
     for (const file of download.files) present.push(await this.present(download, file, signal));
     await this.checkSpace(entry, present);
@@ -278,7 +282,10 @@ export class ModelDownloads {
       if (!complete) {
         const url = hubFileUrl(download.repo, download.commit, file.path);
         const onProgress = (bytes: number) => this.progress(entry, before + bytes);
-        await downloadFile({ ...file, url, target }, { ...this.options, signal, onProgress });
+        await downloadFile(
+          { ...file, url, target },
+          { ...this.options, ...access, signal, onProgress }
+        );
       }
       if (file.sha256) this.notes.hashes[this.noteOf(target)] = file.sha256;
       writeNotes(this.dir, this.notes);

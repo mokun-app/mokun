@@ -2,6 +2,7 @@
 // Gives the runtime's library this process's settings: a model that arrived
 // joins the chat menu, a deleted one leaves it.
 import {
+  hubAccount,
   LocalLibrary,
   noteSuppressedError,
   withOfferedModel,
@@ -23,7 +24,8 @@ export function localLibraryFor(ctx: GuiRuntimeContext, updater: SettingsUpdater
     withdraw: (modelId) => change((settings) => withoutOfferedModel(settings, modelId)),
     save: (next) =>
       change((settings) => ({ ...settings, localEngine: next(settings.localEngine) })),
-    onChange: () => ctx.ipcServer?.broadcastState()
+    onChange: () => ctx.ipcServer?.broadcastState(),
+    account: hubAccount()
   });
   ctx.localLibrary = library;
   void library

@@ -17,6 +17,7 @@ import { unknownErrorMessage } from "../../domain/unknown-error.js";
 import {
   changeLocalEngine,
   chooseLocalModel,
+  type HubAccountStep,
   type LocalEngineChoices,
   type LocalModelActions,
   type LocalModelPorts
@@ -61,6 +62,8 @@ export interface LocalModels {
   remove: (id: string) => void;
   unload: () => void;
   clearSaved: () => void;
+  /** Signs in or out at Hugging Face, for this repository where there is one. */
+  changeHubAccount: (step: HubAccountStep, repo?: string) => void;
   use: (id: string) => Promise<boolean>;
   /** Asks for the folder new models go to, or for one more to look in; answers whether one was taken. */
   chooseFolder: (use: "downloads" | "search") => Promise<boolean>;
@@ -231,6 +234,7 @@ export function useLocalModels(input: LocalModelsInput): LocalModels {
         await actions.clearSaved();
         await load();
       }),
+    changeHubAccount: (step, repo = ENGINE) => void act(repo, () => actions.changeHubAccount(step)),
     use: (id) =>
       act(id, async () => {
         await chooseLocalModel(input.ports, id);

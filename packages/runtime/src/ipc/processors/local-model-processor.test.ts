@@ -30,6 +30,20 @@ describe("handleLocalModelAction", () => {
     expect(download).toHaveBeenCalledWith("acme/Finch-4B-GGUF", "Q8_0");
   });
 
+  it("signs in and out at the hub", async () => {
+    const account = { signIn: vi.fn(), cancelSignIn: vi.fn(), signOut: vi.fn() };
+    const deps = depsWith({ account: account as unknown as LocalLibrary["account"] });
+    for (const method of ["signInToHub", "cancelHubSignIn", "signOutOfHub"]) {
+      expect(await handleLocalModelAction(deps, method, undefined)).toEqual({
+        handled: true,
+        result: { success: true }
+      });
+    }
+    expect(account.signIn).toHaveBeenCalledOnce();
+    expect(account.cancelSignIn).toHaveBeenCalledOnce();
+    expect(account.signOut).toHaveBeenCalledOnce();
+  });
+
   it("asks about makers by name only", async () => {
     const makers = vi.fn(async () => [{ id: "finch-ai", name: "Finch AI" }]);
     expect(

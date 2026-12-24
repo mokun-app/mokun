@@ -15,7 +15,16 @@ import { hasDownloads } from "./download-notes.js";
 import type { DownloadState } from "./model-downloads.js";
 import { localModelId, readGgufRepository } from "./gguf-files.js";
 import { goodPicks } from "./good-picks.js";
-import { hubRepository, parseHubReference, searchHub, HubError } from "./hub-library.js";
+import { withHubAccess, type HubAccount } from "./hub-account.js";
+import {
+  hubOpens,
+  hubRepository,
+  parseHubReference,
+  searchHub,
+  HubError,
+  type HubFetch,
+  type HubRepository
+} from "./hub-library.js";
 import { hubMakers, type HubMaker } from "./hub-makers.js";
 import { measureHubVersion } from "./hub-measure.js";
 import { makerOf } from "./hub-names.js";
@@ -62,6 +71,7 @@ export interface LocalLibraryDeps {
   /** Saves what the user chose for the engine. */
   save: (next: (settings: LocalEngineSettings | undefined) => LocalEngineSettings) => Promise<void>;
   onChange: () => void;
+  account: HubAccount;
   engine?: LocalEngine;
   machine?: () => Promise<MachineMemory>;
   /** Test seam: the computer that decides which other engines run here. */
@@ -70,6 +80,7 @@ export interface LocalLibraryDeps {
     search: typeof searchHub;
     picks: typeof goodPicks;
     repository: typeof hubRepository;
+    opens: typeof hubOpens;
     measure: typeof measureHubVersion;
     makers?: typeof hubMakers;
   };
@@ -90,6 +101,8 @@ export class LocalLibrary {
   private readonly engine: LocalEngine;
   private readonly machine: () => Promise<MachineMemory>;
   private readonly hub: NonNullable<LocalLibraryDeps["hub"]>;
+  readonly account: HubAccount;
+  private readonly signedInFetch: HubFetch;
   private downloading: readonly string[] = [];
   /** Kept until something changes: every state frame reads it. */
   private current: LocalEngineStatus | undefined;
@@ -104,8 +117,12 @@ export class LocalLibrary {
       search: searchHub,
       picks: goodPicks,
       repository: hubRepository,
+      opens: hubOpens,
       measure: measureHubVersion
     };
+    this.account = deps.account;
+    this.signedInFetch = withHubAccess(this.account);
+    this.account.onChange(() => this.changed());
     this.engine.client.onState(({ phase, model }) => {
       this.usedMiB = undefined;
       this.changed();
@@ -144,6 +161,7 @@ export class LocalLibrary {
       ...(failureText ? { failureText } : {}),
       ...(failure?.detail ? { hasLog: true } : {}),
       downloads: this.engine.client.downloads().map(downloadRow),
+      account: this.account.status(),
       ...(this.suggestionsAsked
         ? { suggestions: suggestionRows(this.engine.suggestions.known()) }
         : {})
@@ -241,7 +259,9 @@ export class LocalLibrary {
     options: { measure: boolean; signal?: AbortSignal }
   ): Promise<LocalRepositoryView> {
     const signal = options.signal ? { signal: options.signal } : {};
-    const repository = await this.hub.repository(repo, signal);
+    const found = await this.hub.repository(repo, signal);
+    const access = found.gated ? { ...signal, fetch: this.signedInFetch } : signal;
+    const repository = { ...found, gated: !(await this.isOpen(found)) };
     const packed = readGgufRepository(repo, repository.files);
     const installed = await this.engine.installed(this.deps.settings(), repo);
     const view = repositoryView({
@@ -251,16 +271,23 @@ export class LocalLibrary {
     });
     const sample = sampleOf(packed.versions);
     if (!options.measure || repository.gated || !sample) return view;
-    const measured = await this.hub.measure(repo, repository.commit, sample, signal);
+    const measured = await this.hub.measure(repo, repository.commit, sample, access);
     if (!measured) return view;
     const machine = await this.engine.suggestions.machine();
     return measuredView(view, packed, { sample, measured, machine });
   }
 
+  /** Whether this user may fetch the files: the publisher of a gated repository decides. */
+  private async isOpen({ repo, gated }: HubRepository): Promise<boolean> {
+    return !gated || this.hub.opens(repo, { fetch: this.signedInFetch });
+  }
+
   /** Fetches a version with what belongs to it. The files are looked up here, never taken from a client. */
   async download(repo: string, label: string): Promise<string> {
-    const { commit, gated, files } = await this.hub.repository(repo);
-    if (gated) throw new HubError("gated", "The maker wants to be asked first");
+    const found = await this.hub.repository(repo);
+    const { commit, gated, files } = found;
+    if (!(await this.isOpen(found)))
+      throw new HubError("gated", "The maker wants to be asked first");
     const { versions, projectors } = readGgufRepository(repo, files);
     const version = versions.find((candidate) => candidate.label === label);
     if (!version) throw new HubError("not-found", "The repository has no such version");
@@ -269,7 +296,8 @@ export class LocalLibrary {
       id,
       repo,
       commit,
-      files: [...projectors.slice(0, 1), ...version.files]
+      files: [...projectors.slice(0, 1), ...version.files],
+      ...(gated ? { gated } : {})
     });
     return id;
   }
@@ -313,6 +341,7 @@ export class LocalLibrary {
 
   /** With the runtime: sees whether the engine starts here, and goes on with what was left unfinished. */
   async start(): Promise<void> {
+    await this.account.load();
     const own = engineFileOf(this.deps.settings())?.found;
     if (own ? this.engine.available() : await this.engine.checked()) await this.followDownloads();
     else this.changed();

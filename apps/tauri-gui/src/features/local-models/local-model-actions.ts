@@ -19,8 +19,12 @@ import type { SettingsRecord } from "../providers/provider-settings-model.js";
 /** The wire id of Mokun's own engine among the providers. */
 export const LOCAL_ENGINE_PROVIDER = "mokun";
 export const LOCAL_ENGINE_NAME = "Mokun";
+/** Where the models come from: a name, the same in every language. */
+export const MODEL_HUB_NAME = "Hugging Face";
 
 export type DownloadStep = "resume" | "pause" | "cancel";
+
+export type HubAccountStep = "signIn" | "cancel" | "signOut";
 
 export interface LocalModelActions {
   library: () => Promise<LocalLibraryView>;
@@ -37,6 +41,8 @@ export interface LocalModelActions {
   unload: () => Promise<void>;
   /** Deletes what the engine has read and kept on disk. */
   clearSaved: () => Promise<void>;
+  /** The sign-in at Hugging Face; how it goes comes with the state (`LocalEngineStatus.account`). */
+  changeHubAccount: (step: HubAccountStep) => Promise<void>;
   /** What the engine printed before it failed. */
   log: () => Promise<string>;
   /** What a model comes to with these choices, or the saved ones; with `downloadBytes`, as another version of that size. */

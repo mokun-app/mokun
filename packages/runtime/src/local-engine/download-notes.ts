@@ -22,6 +22,8 @@ export interface ModelDownload {
   commit: string;
   /** Side files first: the model shows up when its last file has arrived. */
   files: GgufFile[];
+  /** The files come only with the user's sign-in at the hub. */
+  gated?: boolean;
 }
 
 export interface FolderNotes {
@@ -33,12 +35,13 @@ export interface FolderNotes {
 }
 
 function isModelDownload(value: unknown): value is ModelDownload {
-  const { id, repo, commit, files } = asRecord(value) ?? {};
+  const { id, repo, commit, files, gated } = asRecord(value) ?? {};
   return (
     typeof id === "string" &&
     typeof repo === "string" &&
     isHubRepo(repo) &&
     typeof commit === "string" &&
+    (gated === undefined || typeof gated === "boolean") &&
     Array.isArray(files) &&
     files.every((entry) => {
       const file = asRecord(entry);

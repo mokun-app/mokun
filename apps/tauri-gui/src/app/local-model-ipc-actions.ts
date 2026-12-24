@@ -6,6 +6,7 @@ import { isRecord } from "../domain/is-record.js";
 import {
   LocalModelsRefusal,
   type DownloadStep,
+  type HubAccountStep,
   type LocalModelActions,
   type LocalModelsRefusalCode
 } from "../features/local-models/local-model-actions.js";
@@ -27,6 +28,12 @@ const DOWNLOAD_METHODS = {
   pause: "pauseLocalDownload",
   cancel: "cancelLocalDownload"
 } as const satisfies Record<DownloadStep, keyof IpcLocalModelMethods>;
+
+const HUB_ACCOUNT_METHODS = {
+  signIn: "signInToHub",
+  cancel: "cancelHubSignIn",
+  signOut: "signOutOfHub"
+} as const satisfies Record<HubAccountStep, keyof IpcLocalModelMethods>;
 
 type Answer<M extends keyof IpcLocalModelMethods> = Extract<
   IpcLocalModelMethods[M]["result"],
@@ -80,6 +87,7 @@ export function localModelActionsFor(chatStore: RuntimePort): LocalModelActions 
     remove: async (id) => void (await call("removeLocalModel", { id })),
     unload: async () => void (await call("unloadLocalModel", undefined)),
     clearSaved: async () => void (await call("clearLocalEngineSaved", undefined)),
+    changeHubAccount: async (step) => void (await call(HUB_ACCOUNT_METHODS[step], undefined)),
     log: async () => (await call("getLocalEngineLog", undefined)).log,
     setup: async (id, choices, downloadBytes) =>
       (

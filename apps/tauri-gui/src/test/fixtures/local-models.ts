@@ -109,6 +109,7 @@ export const emptyLibrary: LocalLibraryView = {
 export const engineOff: LocalEngineStatus = {
   phase: "off",
   downloads: [],
+  account: { state: "signed-out" },
   suggestions: { phase: "ready", complete: true, best: suggestion, smaller: smallerSuggestion }
 };
 

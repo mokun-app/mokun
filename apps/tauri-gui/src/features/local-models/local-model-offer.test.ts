@@ -30,7 +30,9 @@ const offer = (patch: Partial<Parameters<typeof localModelOffer>[0]>) =>
 describe("localModelOffer", () => {
   it("shows nothing without the engine and before the first answer", () => {
     expect(offer({ status: null })).toBeNull();
-    expect(offer({ status: { phase: "off", downloads: [] } })).toBeNull();
+    expect(
+      offer({ status: { phase: "off", downloads: [], account: { state: "signed-out" } } })
+    ).toBeNull();
   });
 
   it("puts a download before a finished model, and a model before the suggestion", () => {

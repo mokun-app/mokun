@@ -207,6 +207,7 @@ export function FindModelsDetail({
   if (!result) return <div style={{ flex: 1 }} />;
   const downloading =
     local.status?.downloads.some((row) => row.id === `${find.repo}:${version?.version}`) ?? false;
+  const needsAgreement = find.repository?.gated === true;
   const action = versionAction(version, local.library, downloading);
   const start = async (): Promise<void> => {
     if (version && find.repo && (await local.download(find.repo, version.version))) onStarted();
@@ -229,7 +230,7 @@ export function FindModelsDetail({
       >
         <Head mode={mode} result={result} find={find} makers={local.makers} />
         <About mode={mode} result={result} />
-        <FindModelsVersions mode={mode} find={find} />
+        <FindModelsVersions mode={mode} find={find} local={local} />
         {find.packing ? (
           <span style={{ ...sizeStyle("caption"), color: palette.inkMuted }}>
             {usageText(find.packing, Date.now())}
@@ -253,6 +254,8 @@ export function FindModelsDetail({
             <InlineError mode={mode} size="body">
               {local.error}
             </InlineError>
+          ) : needsAgreement ? (
+            uiText("localModels.hub.first")
           ) : (
             action.hint
           )}
@@ -261,7 +264,7 @@ export function FindModelsDetail({
           mode={mode}
           size="large"
           variant={action.warns ? "secondary" : "primary"}
-          disabled={!action.enabled || local.busyId !== null || find.repository?.gated === true}
+          disabled={!action.enabled || local.busyId !== null || needsAgreement}
           onClick={() => void start()}
         >
           {action.label}

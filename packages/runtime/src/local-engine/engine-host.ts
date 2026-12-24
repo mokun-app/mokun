@@ -34,6 +34,8 @@ import {
 } from "../platform/shared-host.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { EngineHome } from "./engine-home.js";
+import { HubAccount, hubSignInFile, withHubAccess } from "./hub-account.js";
+import type { HubFetch } from "./hub-library.js";
 import { availableMiB } from "./memory-measure.js";
 import { ModelDownloads, type DownloadState } from "./model-downloads.js";
 import { EngineProcess, endLeftoverEngine, idleTime } from "./engine-process.js";
@@ -49,6 +51,8 @@ export interface EngineHostOptions extends SharedHostAddress {
   home: EngineHome;
   /** The host exits this long after its last client disconnected. */
   graceMs: number;
+  /** `ModelDownloadsOptions.signedInFetch`. */
+  signedInFetch?: HubFetch;
   /** Test seam: the memory other programs leave. */
   availableMiB?: () => number;
   log?: (line: string) => void;
@@ -187,9 +191,9 @@ class EngineHost {
   private downloadsOf(dir: string): ModelDownloads {
     let downloads = this.downloads.get(dir);
     if (!downloads) {
-      downloads = new ModelDownloads(dir, () =>
-        this.tell({ type: "downloads", downloads: this.allDownloads() })
-      );
+      const { signedInFetch } = this.options;
+      const tell = () => this.tell({ type: "downloads", downloads: this.allDownloads() });
+      downloads = new ModelDownloads(dir, tell, { signedInFetch });
       this.downloads.set(dir, downloads);
     }
     return downloads;
@@ -426,6 +430,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     ...(process.platform === "win32" ? {} : { dir: path.dirname(address!) }),
     home: new EngineHome(home),
     graceMs: Number(grace),
+    signedInFetch: withHubAccess(new HubAccount({ store: hubSignInFile() })),
     log
   }).catch((error: unknown) => {
     log(`[engine-host] could not listen: ${unknownErrorMessage(error)}`);
