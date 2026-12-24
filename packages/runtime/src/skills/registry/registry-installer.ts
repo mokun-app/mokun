@@ -1,23 +1,10 @@
-import { rmSync, writeFileSync } from "node:fs";
-import path from "node:path";
-import {
-  installSkillPackage,
-  SKILL_PROVENANCE_FILE,
-  type ExistingSkillIdentity
-} from "../skill-installer.js";
+import { rmSync } from "node:fs";
+import { installSkillPackage, type ExistingSkillIdentity } from "../skill-installer.js";
 import { fetchRegistryAudits, installableRegistryGitUrl } from "./skills-sh-client.js";
 import { fetchSkillFromGitUrl } from "./skill-source-fetcher.js";
 import { reviewSkillPackage, withRegistryAudits } from "./skill-install-review.js";
 import type { RegistryInstallProvenance, RegistryInstallResult } from "./types.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
-
-function writeProvenance(installPath: string, provenance: RegistryInstallProvenance): void {
-  writeFileSync(
-    path.join(installPath, SKILL_PROVENANCE_FILE),
-    `${JSON.stringify(provenance, null, 2)}\n`,
-    "utf-8"
-  );
-}
 
 export async function installSkillFromRegistry(options: {
   namespace: string;
@@ -54,9 +41,16 @@ export async function installSkillFromRegistry(options: {
     );
     const review = withRegistryAudits(reviewSkillPackage(fetched.skillRoot), audits);
 
+    const provenance: RegistryInstallProvenance = {
+      provider: "skills.sh",
+      qualifiedName: `${options.namespace}/${options.slug}`,
+      gitUrl,
+      installedAt: new Date().toISOString()
+    };
     const installResult = await installSkillPackage({
       sourcePath: fetched.skillRoot,
       targetRoot: options.targetRoot,
+      origin: provenance,
       ...(options.scope ? { scope: options.scope } : {}),
       ...(options.existingSkills ? { existingSkills: options.existingSkills } : {})
     });
@@ -68,14 +62,6 @@ export async function installSkillFromRegistry(options: {
         error: installResult.error ?? "Skill installation failed."
       };
     }
-
-    const provenance: RegistryInstallProvenance = {
-      provider: "skills.sh",
-      qualifiedName: `${options.namespace}/${options.slug}`,
-      gitUrl,
-      installedAt: new Date().toISOString()
-    };
-    writeProvenance(installResult.installPath, provenance);
 
     return {
       success: true,

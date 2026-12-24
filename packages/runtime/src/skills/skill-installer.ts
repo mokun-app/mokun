@@ -9,26 +9,18 @@
 import {
   cpSync,
   existsSync,
-  lstatSync,
   mkdirSync,
-  readdirSync,
   readFileSync,
-  readlinkSync,
   realpathSync,
-  renameSync,
   rmSync,
   statSync
 } from "node:fs";
-import { createHash, randomBytes } from "node:crypto";
 import path from "node:path";
 import { parseFrontmatter } from "./frontmatter-parser.js";
 import { deriveSkillIdentity, normalizeSkillIdSegment } from "./skill-identity.js";
 import { scanSkillPackageSymlinks } from "./skill-package-links.js";
-import {
-  extractSkillArchive,
-  findSkillRoots,
-  INSTALL_STAGING_PREFIX
-} from "./skill-package-source.js";
+import { replaceInstalledSkill } from "./skill-install-swap.js";
+import { extractSkillArchive, findSkillRoots } from "./skill-package-source.js";
 import { resolveSkillMode, skillSurfacesOverlap } from "./skill-surface.js";
 import { getGlobalSkillDiscoveryDirs, PROJECT_SKILL_REL_DIRS } from "./skill-paths.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
@@ -201,95 +193,6 @@ function findIdCollisions(
   return out;
 }
 
-/** Install record a registry install writes into the folder; not part of the skill's content. */
-export const SKILL_PROVENANCE_FILE = ".mokun-skill-provenance.json";
-
-/** Folder in a skill root that keeps what an install replaced; no walk reads it as skills. */
-const REPLACED_DIR = `${INSTALL_STAGING_PREFIX}replaced`;
-
-function treeDigest(root: string): string {
-  const hash = createHash("sha256");
-  for (const rel of readdirSync(root, { recursive: true, encoding: "utf-8" }).sort()) {
-    if (rel === SKILL_PROVENANCE_FILE) continue;
-    const full = path.join(root, rel);
-    const stat = lstatSync(full);
-    hash.update(`${rel}\0`);
-    if (stat.isFile()) hash.update(readFileSync(full));
-    else if (stat.isSymbolicLink()) hash.update(readlinkSync(full));
-  }
-  return hash.digest("hex");
-}
-
-/** Whether the replaced folder holds anything the new one does not; unreadable counts as yes. */
-function differs(previous: string, installed: string): boolean {
-  try {
-    return treeDigest(previous) !== treeDigest(installed);
-  } catch (error) {
-    noteSuppressedError("skill-installer.differs", error, "probe");
-    return true;
-  }
-}
-
-const hasInstallRecord = (folder: string): boolean =>
-  existsSync(path.join(folder, SKILL_PROVENANCE_FILE));
-
-/**
- * Where a replaced folder goes: the first free name. A folder with an install
- * record may take the place of a kept one that also has it; a folder without
- * one was not installed by Mokun and is never overwritten.
- */
-function replacedSlot(dir: string, name: string, recorded: boolean): string {
-  for (let n = 1; ; n += 1) {
-    // `~` is no skill id character, so a counter cannot meet another skill's name.
-    const slot = path.join(dir, n === 1 ? name : `${name}~${n}`);
-    if (!lstatSync(slot, { throwIfNoEntry: false })) return slot;
-    if (recorded && hasInstallRecord(slot)) return slot;
-  }
-}
-
-/**
- * A skill folder of the same name may be the user's own work, so one that
- * differs is moved aside instead of deleted. Of the folders Mokun installed
- * only the latest replaced one is kept.
- */
-function keepReplaced(previous: string, installPath: string): void {
-  const dir = path.join(path.dirname(installPath), REPLACED_DIR);
-  mkdirSync(dir, { recursive: true });
-  const kept = replacedSlot(dir, path.basename(installPath), hasInstallRecord(previous));
-  rmSync(kept, { recursive: true, force: true });
-  renameSync(previous, kept);
-  console.warn(`[skills] ${installPath} was replaced; the earlier folder is kept at ${kept}`);
-}
-
-/**
- * Put `skillRoot` at `installPath` without a moment in which neither the old
- * nor the new copy exists: copy beside the target, swap by rename, and put the
- * old copy back if the swap fails. A failed copy leaves the installed skill
- * as it was. The old copy is kept (`keepReplaced`) unless the new one equals it.
- */
-function replaceInstalledSkill(skillRoot: string, installPath: string): void {
-  const stamp = randomBytes(4).toString("hex");
-  const staged = path.join(path.dirname(installPath), `${INSTALL_STAGING_PREFIX}${stamp}-new`);
-  const previous = path.join(path.dirname(installPath), `${INSTALL_STAGING_PREFIX}${stamp}-old`);
-  try {
-    // verbatimSymlinks: keep in-package relative links relative instead of
-    // re-pointing them at the (soon deleted) staging directory.
-    cpSync(skillRoot, staged, { recursive: true, verbatimSymlinks: true });
-    const hadPrevious = existsSync(installPath);
-    if (hadPrevious) renameSync(installPath, previous);
-    try {
-      renameSync(staged, installPath);
-    } catch (error) {
-      if (hadPrevious) renameSync(previous, installPath);
-      throw error;
-    }
-    if (hadPrevious && differs(previous, installPath)) keepReplaced(previous, installPath);
-    rmSync(previous, { recursive: true, force: true });
-  } finally {
-    rmSync(staged, { recursive: true, force: true });
-  }
-}
-
 /** Stage the source (copy a lone SKILL.md, extract an archive) and list its skill roots. */
 async function stageSkillRoots(
   resolvedSource: string,
@@ -324,6 +227,8 @@ export async function installSkillPackage(options: {
   scope?: "global" | "project";
   /** Already-discovered skills — installed ids they also claim are reported in `idCollisions`. */
   existingSkills?: readonly ExistingSkillIdentity[];
+  /** Where the package came from, for the install record; default: a local package. */
+  origin?: object;
 }): Promise<SkillInstallResult> {
   const { sourcePath, targetRoot, scope } = options;
   const resolvedSource = path.resolve(sourcePath);
@@ -370,7 +275,10 @@ export async function installSkillPackage(options: {
 
     const idCollisions = findIdCollisions(plans, options.existingSkills ?? []);
     mkdirSync(targetRoot, { recursive: true });
-    for (const plan of plans) replaceInstalledSkill(plan.skillRoot, plan.installPath);
+    // No time stamp: installing the same package again leaves the same bytes,
+    // so a skill's approved hooks stay approved.
+    const origin = options.origin ?? { provider: "local" };
+    for (const plan of plans) replaceInstalledSkill(plan.skillRoot, plan.installPath, origin);
 
     return {
       success: true,

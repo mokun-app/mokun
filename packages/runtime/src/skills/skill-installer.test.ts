@@ -16,9 +16,9 @@ import {
   findSkillRoot,
   findSkillRoots,
   installSkillPackage,
-  normalizeSkillDirName,
-  SKILL_PROVENANCE_FILE
+  normalizeSkillDirName
 } from "./skill-installer.js";
+import { SKILL_PROVENANCE_FILE } from "./skill-install-swap.js";
 import { readSkillMetadata } from "./skill-metadata.js";
 import { archiveExtractorsFor, extractSkillArchive } from "./skill-package-source.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
@@ -387,11 +387,9 @@ describe("installSkillPackage — a folder of the same name", () => {
     expect(findSkillRoots(targetRoot)).toEqual([own]);
   });
 
-  /** An install followed by the record a registry install leaves in the folder. */
-  async function installRecorded(targetRoot: string, incoming: string, description: string) {
+  async function install(targetRoot: string, incoming: string, description: string) {
     writeSkill(incoming, "demo", description);
     await installSkillPackage({ sourcePath: incoming, targetRoot });
-    writeFileSync(path.join(targetRoot, "demo", SKILL_PROVENANCE_FILE), "{}\n");
   }
 
   const keptTexts = (targetRoot: string): Record<string, string> => {
@@ -404,15 +402,17 @@ describe("installSkillPackage — a folder of the same name", () => {
     );
   };
 
+  const newSource = () => path.join(tempDir("mokun-skill-src-"), "demo");
+
   it("never drops a hand-written folder over later installs of its name", async () => {
     const targetRoot = tempDir("mokun-skill-dst-");
-    const incoming = path.join(tempDir("mokun-skill-src-"), "demo");
+    const incoming = newSource();
     const own = path.join(targetRoot, "demo");
     writeSkill(own, "demo", "Written by hand.");
     const original = readFileSync(path.join(own, "SKILL.md"), "utf-8");
 
     for (const version of ["Version one.", "Version two.", "Version three."]) {
-      await installRecorded(targetRoot, incoming, version);
+      await install(targetRoot, incoming, version);
     }
 
     const kept = keptTexts(targetRoot);
@@ -421,12 +421,12 @@ describe("installSkillPackage — a folder of the same name", () => {
     expect(kept["demo~2"]).toContain("Version two.");
   });
 
-  it("keeps one installed copy across updates", async () => {
+  it("keeps one copy across updates of a local package", async () => {
     const targetRoot = tempDir("mokun-skill-dst-");
-    const incoming = path.join(tempDir("mokun-skill-src-"), "demo");
+    const incoming = newSource();
 
     for (const version of ["Version one.", "Version two.", "Version three."]) {
-      await installRecorded(targetRoot, incoming, version);
+      await install(targetRoot, incoming, version);
     }
 
     const kept = keptTexts(targetRoot);
@@ -434,18 +434,60 @@ describe("installSkillPackage — a folder of the same name", () => {
     expect(kept["demo"]).toContain("Version two.");
   });
 
-  it("overwrites no folder without an install record, kept or live", async () => {
+  it("keeps an install the user edited through later updates", async () => {
     const targetRoot = tempDir("mokun-skill-dst-");
-    const incoming = path.join(tempDir("mokun-skill-src-"), "demo");
+    const incoming = newSource();
+    const installed = path.join(targetRoot, "demo", "SKILL.md");
+    await install(targetRoot, incoming, "Version one.");
+    writeFileSync(installed, `${readFileSync(installed, "utf-8")}\nMy own note.\n`);
+    const edited = readFileSync(installed, "utf-8");
 
-    for (const version of ["First draft.", "Second draft.", "Third draft."]) {
-      writeSkill(incoming, "demo", version);
-      await installSkillPackage({ sourcePath: incoming, targetRoot });
-    }
+    await install(targetRoot, incoming, "Version two.");
+    await install(targetRoot, incoming, "Version three.");
+    await install(targetRoot, incoming, "Version four.");
 
     const kept = keptTexts(targetRoot);
-    expect(kept["demo"]).toContain("First draft.");
-    expect(kept["demo~2"]).toContain("Second draft.");
+    expect(Object.keys(kept).sort()).toEqual(["demo", "demo~2"]);
+    expect(kept["demo"]).toBe(edited);
+    expect(kept["demo~2"]).toContain("Version three.");
+  });
+
+  it("keeps a copy whose record carries no digest", async () => {
+    const targetRoot = tempDir("mokun-skill-dst-");
+    const incoming = newSource();
+    await install(targetRoot, incoming, "Version one.");
+    writeFileSync(
+      path.join(targetRoot, "demo", SKILL_PROVENANCE_FILE),
+      JSON.stringify({ provider: "skills.sh", qualifiedName: "example/demo" })
+    );
+
+    await install(targetRoot, incoming, "Version two.");
+    await install(targetRoot, incoming, "Version three.");
+
+    expect(keptTexts(targetRoot)["demo"]).toContain("Version one.");
+  });
+
+  it("leaves the same bytes when the same package is installed again", async () => {
+    const targetRoot = tempDir("mokun-skill-dst-");
+    const incoming = newSource();
+    const record = path.join(targetRoot, "demo", SKILL_PROVENANCE_FILE);
+    await install(targetRoot, incoming, "Version one.");
+    const first = readFileSync(record, "utf-8");
+    await install(targetRoot, incoming, "Version one.");
+
+    expect(readFileSync(record, "utf-8")).toBe(first);
+  });
+
+  it("does not count files the system writes as a change by the user", async () => {
+    const targetRoot = tempDir("mokun-skill-dst-");
+    const incoming = newSource();
+    await install(targetRoot, incoming, "Version one.");
+    writeFileSync(path.join(targetRoot, "demo", ".DS_Store"), "finder");
+
+    await install(targetRoot, incoming, "Version two.");
+    await install(targetRoot, incoming, "Version three.");
+
+    expect(Object.keys(keptTexts(targetRoot))).toEqual(["demo"]);
   });
 
   it("keeps nothing when the same package is installed again", async () => {
@@ -454,7 +496,6 @@ describe("installSkillPackage — a folder of the same name", () => {
     writeSkill(incoming, "demo", "Same version.");
 
     await installSkillPackage({ sourcePath: incoming, targetRoot });
-    writeFileSync(path.join(targetRoot, "demo", SKILL_PROVENANCE_FILE), "{}\n");
     await installSkillPackage({ sourcePath: incoming, targetRoot });
 
     expect(readdirSync(targetRoot)).toEqual(["demo"]);

@@ -38,7 +38,7 @@ import { setupImportedHooksPath } from "../hooks/hook-layers.js";
 import { normalizeHooksConfig, type MokunProjectHooksConfig } from "../hooks/project-hooks.js";
 import { reviewSkillPackage } from "../skills/registry/skill-install-review.js";
 import { parseFrontmatter } from "../skills/frontmatter-parser.js";
-import { computeSkillPackageDigest } from "../skills/skill-hook-package-digest.js";
+import { skillContentDigest } from "../skills/skill-install-swap.js";
 import { normalizeSkillIdSegment } from "../skills/skill-identity.js";
 import { installSkillPackage, type ExistingSkillIdentity } from "../skills/skill-installer.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
@@ -54,7 +54,7 @@ import {
   type SetupMcpServer
 } from "./setup-bundle-format.js";
 import { recordSetupImport } from "./setup-import-ledger.js";
-import { unknownErrorMessage } from "../utils/unknown-error.js";
+import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { makeHostStagingDirSync } from "../platform/host-staging.js";
 
 export interface SetupImportTargets {
@@ -183,8 +183,12 @@ function skillTarget(skillDir: string, targetRoot: string): string {
 }
 
 function sameTree(a: string, b: string): boolean {
-  const left = computeSkillPackageDigest(realpathSync(a));
-  return left !== undefined && left === computeSkillPackageDigest(realpathSync(b));
+  try {
+    return skillContentDigest(realpathSync(a)) === skillContentDigest(realpathSync(b));
+  } catch (error) {
+    noteSuppressedError("setup-bundle-import.sameTree", error, "probe");
+    return false;
+  }
 }
 
 function sameFile(a: string, b: string): boolean {
