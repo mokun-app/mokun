@@ -4,7 +4,7 @@ import type { StoreMessage } from "@mokun/runtime";
 import { describe, expect, it } from "vitest";
 
 import {
-  drainStdout,
+  drainStream,
   execExitCode,
   parseExecArgs,
   resolveExecSessionId,
@@ -164,7 +164,7 @@ describe("mokun exec stdout drain", () => {
     const big = "x".repeat(64 * 1024);
     stream.write(big);
     let drained = false;
-    const pending = drainStdout(stream as unknown as NodeJS.WriteStream).then(() => {
+    const pending = drainStream(stream as unknown as NodeJS.WriteStream).then(() => {
       drained = true;
     });
     await new Promise((resolve) => setTimeout(resolve, 10));

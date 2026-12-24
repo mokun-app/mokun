@@ -257,10 +257,10 @@ function streamMessages(scope: SessionScope, write: (line: unknown) => void): ()
 }
 
 /**
- * Resolves once everything written to stdout so far has reached the OS. On
+ * Resolves once everything written to `stream` so far has reached the OS. On
  * macOS a pipe is async: `process.exit` right after a large write truncates it.
  */
-export function drainStdout(stream: NodeJS.WriteStream = process.stdout): Promise<void> {
+export function drainStream(stream: NodeJS.WriteStream = process.stdout): Promise<void> {
   return new Promise((resolve) => {
     if (stream.writableLength === 0 && !stream.writableNeedDrain) {
       resolve();

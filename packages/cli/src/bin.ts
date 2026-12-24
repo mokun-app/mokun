@@ -12,7 +12,7 @@ import {
   configureConfigDirStores,
   unknownErrorMessage
 } from "@mokun/runtime";
-import { EXEC_USAGE, drainStdout, parseExecArgs, runExec } from "./headless-exec.js";
+import { EXEC_USAGE, drainStream, parseExecArgs, runExec } from "./headless-exec.js";
 import { runReplayCommand } from "./commands/replay.js";
 import { runMcpBuildCommand, runMcpStatusCommand } from "./commands/mcp-onboarding.js";
 import { runSessionExportCommand } from "./commands/session-export.js";
@@ -82,7 +82,7 @@ async function dispatchProcessCommands(args: string[]): Promise<void> {
     const code = await runExec(parsed);
     // MCP children / lanes may keep handles open; the exit code is the contract.
     // Exit only once the result protocol has left the (async) stdout pipe.
-    await drainStdout();
+    await drainStream();
     process.exit(code);
   }
   // `mokun mcp [serve]`: MCP server on stdio — it talks to the running app (or `mokun exec`), not a model.
@@ -92,7 +92,7 @@ async function dispatchProcessCommands(args: string[]): Promise<void> {
   ) {
     const { runMcpServeCommand } = await import("./commands/mcp-serve.js");
     const code = await runMcpServeCommand(args.slice(args[1] === "serve" ? 2 : 1));
-    await drainStdout();
+    await drainStream();
     process.exit(code);
   }
 }
@@ -167,8 +167,11 @@ async function main(): Promise<void> {
   );
 }
 
-main().catch((error: unknown) => {
+main().catch(async (error: unknown) => {
   const message = unknownErrorMessage(error, "Unknown CLI error");
   console.error(`mokun error: ${message}`);
-  process.exitCode = 1;
+  // A failed `gui run` boot leaves workers and watchers that would hold the process, and the app
+  // would wait for its ready line until the cap.
+  await Promise.all([drainStream(), drainStream(process.stderr)]);
+  process.exit(1);
 });
