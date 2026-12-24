@@ -5,6 +5,7 @@ import {
   MEMORY_EMBEDDINGS_MODEL_INDEX,
   MEMORY_EMBEDDINGS_TABLE_BODY
 } from "./memory-store-schema.js";
+import { initializeMemoryDeletions } from "./memory-deletions.js";
 import { retireOrphanedVersions } from "./memory-store-history.js";
 import { configureMemoryAutoVacuum } from "./memory-store-vacuum.js";
 import { reportMigrationFailure } from "../utils/sqlite-file.js";
@@ -33,6 +34,7 @@ export function initializeMemoryDatabase(db: DatabaseSync, state: MemoryDbInitSt
   if (fresh) db.exec(`PRAGMA user_version = ${MEMORY_DB_SCHEMA_VERSION};`);
 
   db.exec(`CREATE TABLE IF NOT EXISTS memories ${MEMORIES_TABLE_BODY};`);
+  initializeMemoryDeletions(db);
   if (!fresh) {
     addMissingMemoryColumns(db);
     retireOrphanedVersions(db, Date.now());

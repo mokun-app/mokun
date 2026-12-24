@@ -1,11 +1,13 @@
 /**
  * Adding the memories another copy of the database holds to this one. A record
- * this database already has (live, replaced or deleted) stays as it is here.
+ * this database already has (live, replaced or deleted) stays as it is here,
+ * and one deleted for good is not added again (`memory-deletions.ts`).
  */
 import { DatabaseSync } from "node:sqlite";
 
 import { SQLITE_BUSY_TIMEOUT_MS, rowsOf } from "../utils/sqlite-file.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
+import { selectMergeableMemories, unlinkMissingSuccessors } from "./memory-deletions.js";
 import { MEMORY_DB_SCHEMA_VERSION } from "./memory-store-db-init.js";
 import { retireOrphanedVersions } from "./memory-store-history.js";
 import { MemoryStore } from "./memory-store.js";
@@ -34,15 +36,13 @@ function mergeAttached(db: DatabaseSync): number {
   try {
     // A replaced record may be inserted before the one it names.
     db.exec("PRAGMA defer_foreign_keys = ON");
-    db.exec(
-      `CREATE TABLE ${NEW_IDS} AS SELECT id FROM incoming.memories
-       WHERE id NOT IN (SELECT id FROM main.memories)`
-    );
+    selectMergeableMemories(db, NEW_IDS);
     const { added } = db.prepare(`SELECT COUNT(*) AS added FROM ${NEW_IDS}`).get() as {
       added: number;
     };
     copyNewRows(db, "memories", "id");
     copyNewRows(db, "memory_embeddings", "memory_id");
+    unlinkMissingSuccessors(db, NEW_IDS);
     // Earlier versions of a record deleted here must not come back as history.
     retireOrphanedVersions(db, Date.now());
     db.exec(`DROP TABLE ${NEW_IDS}`);
