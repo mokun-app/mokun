@@ -8,6 +8,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
+import { isOnUnmountedVolume } from "@mokun/core";
 import { listSessions, type CompanionAccess, type IpcServerDeps } from "@mokun/runtime";
 
 import { classifyChatSession } from "./chat-project-context.js";
@@ -26,15 +27,20 @@ type WakeResult = Awaited<ReturnType<NonNullable<IpcServerDeps["wakeCodeProject"
 const hasLease = (projectId: string): boolean => findPhoneListenerLease(projectId, "code") !== null;
 
 /**
- * Whether a code conversation's repo can still be served: a deleted repo (or a path of
- * another account on an older Mac) has no runtime to wake, and Mokun's own data folder
- * is never a repo the user works in.
+ * What a code conversation's repo is to a runtime: `served`; `unmounted` (its volume is not
+ * there now); `none` for a folder deleted or moved, a path of another account on an older
+ * Mac, and Mokun's own data folder, which is never a repo the user works in.
  */
-export function isServableCodeRoot(root: string, configDir: string): boolean {
+export function codeRootState(root: string, configDir: string): "served" | "unmounted" | "none" {
   const data = canonicalizePath(configDir).toLowerCase();
   const folder = canonicalizePath(root).toLowerCase();
-  if (folder === data || folder.startsWith(data + path.sep)) return false;
-  return existsSync(root);
+  if (folder === data || folder.startsWith(data + path.sep)) return "none";
+  if (existsSync(root)) return "served";
+  return isOnUnmountedVolume(root) ? "unmounted" : "none";
+}
+
+export function isServableCodeRoot(root: string, configDir: string): boolean {
+  return codeRootState(root, configDir) === "served";
 }
 
 interface StoredCodeProject {

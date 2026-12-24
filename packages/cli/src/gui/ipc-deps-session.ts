@@ -21,7 +21,7 @@ import { filterRunChats } from "./agent-runs/agent-run-chat-list.js";
 import { existingAgentRunHub } from "./agent-runs/agent-run-hub.js";
 import { archivedProjectRoots } from "./chat-project-archive.js";
 import { classifyChatSession, isDesignProjectRoot } from "./chat-project-context.js";
-import { isServableCodeRoot } from "./companion-code-projects.js";
+import { codeRootState, isServableCodeRoot } from "./companion-code-projects.js";
 import { hostFocusCell, type FocusCell } from "./focus-cell.js";
 import { listFocusedProjectSessions } from "./session-lifecycle.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
@@ -55,20 +55,34 @@ function listFocusedSessions(ctx: GuiRuntimeContext, cell: FocusCell) {
     focusedId
   );
   if (cell.audience === "host") return rows;
-  const servable = new Map<string, boolean>();
-  const isServable = (root: string): boolean => {
-    if (!servable.has(root)) servable.set(root, isServableCodeRoot(root, ctx.configDir));
-    return servable.get(root) === true;
+  return phoneListRows(ctx, rows, focusedId);
+}
+
+/**
+ * The phone's rows. A code chat whose volume is not mounted stays listed, marked
+ * `unavailable`: it is only away for now, and a row that leaves the list tells a phone to
+ * drop its copy of the chat. One whose repo no runtime can serve is left out, unless it is
+ * the focused one the chat view has to find.
+ */
+function phoneListRows(
+  ctx: GuiRuntimeContext,
+  rows: ReturnType<typeof listSessions>,
+  focusedId: string
+) {
+  const states = new Map<string, ReturnType<typeof codeRootState>>();
+  const stateOf = (root: string): ReturnType<typeof codeRootState> => {
+    const state = states.get(root) ?? codeRootState(root, ctx.configDir);
+    states.set(root, state);
+    return state;
   };
   return rows.flatMap((s) => {
     const row = companionListRow(s, classifyChatSession(s.workspaceRoot, ctx.configDir), {
       design: s.workspaceRoot !== undefined && isDesignProjectRoot(s.workspaceRoot)
     });
-    // A code chat whose repo no runtime can serve any more stays hidden;
-    // the focused one is kept so the chat view finds it.
-    if (s.id === focusedId) return [row];
-    if (row.kind === "code" && !(s.workspaceRoot && isServable(s.workspaceRoot))) return [];
-    return [row];
+    if (row.kind !== "code") return [row];
+    const state = s.workspaceRoot ? stateOf(s.workspaceRoot) : "none";
+    if (state === "unmounted") return [{ ...row, unavailable: true as const }];
+    return state === "served" || s.id === focusedId ? [row] : [];
   });
 }
 

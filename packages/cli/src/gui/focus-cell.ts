@@ -5,7 +5,8 @@
 // action reads "the focused chat" from goes through one cell.
 import {
   assertChatListenerMayOpenSession,
-  assertCodeListenerMayOpenSession
+  assertCodeListenerMayOpenSession,
+  assertPhoneSessionExists
 } from "./companion-session-route.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { saveSessionScope } from "./session-persist.js";
@@ -110,9 +111,10 @@ export function phoneFocusCell(ctx: GuiRuntimeContext): FocusCell {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    assertMayOpen: (sessionId) =>
-      ctx.isChatMode
-        ? assertChatListenerMayOpenSession(ctx, sessionId)
-        : assertCodeListenerMayOpenSession(ctx, sessionId)
+    assertMayOpen: (sessionId) => {
+      if (ctx.isChatMode) assertChatListenerMayOpenSession(ctx, sessionId);
+      else assertCodeListenerMayOpenSession(ctx, sessionId);
+      assertPhoneSessionExists(ctx, sessionId);
+    }
   };
 }

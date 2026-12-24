@@ -13,6 +13,7 @@ export {
   type GlobalConfigDirInput,
   type SupportedPlatform
 } from "./platform/path-utils.js";
+export { isOnUnmountedVolume, type VolumeProbe } from "./platform/mount-points.js";
 export {
   DEFAULT_MAX_CONTEXT_TOKENS,
   DEFAULT_REQUEST_TIMEOUT_MS

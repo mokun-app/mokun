@@ -8,7 +8,13 @@
 import { statSync } from "node:fs";
 import path from "node:path";
 
-import { IpcRequestError, getSessionsDir, listSessions, noteSuppressedError } from "@mokun/runtime";
+import {
+  IpcRequestError,
+  getSessionsDir,
+  listSessions,
+  noteSuppressedError,
+  sessionStoredExists
+} from "@mokun/runtime";
 
 import { classifyChatSession } from "./chat-project-context.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
@@ -99,4 +105,19 @@ export function assertCodeListenerMayOpenSession(
   const c = classifyChatSession(recorded.workspaceRoot, ctx.configDir);
   if (c.kind === "code" && c.projectId === ctx.workspaceHash) return;
   throw new IpcRequestError(403, "This conversation belongs to another runtime");
+}
+
+/**
+ * A phone opens only a conversation that is there: live, kept unsaved or stored. Opening
+ * any other id would create an empty chat on the computer, so a phone that still shows a
+ * deleted chat would bring it back; a new one starts with `createSession` alone. Worded as
+ * the answer the apps already read as a gone chat.
+ */
+export function assertPhoneSessionExists(
+  ctx: Pick<GuiRuntimeContext, "sessionHost" | "unsavedSessions">,
+  sessionId: string
+): void {
+  if (ctx.sessionHost.get(sessionId) || ctx.unsavedSessions.peek(sessionId)) return;
+  if (sessionStoredExists(sessionId)) return;
+  throw new IpcRequestError(404, `Session ${sessionId} is not open in this runtime`);
 }

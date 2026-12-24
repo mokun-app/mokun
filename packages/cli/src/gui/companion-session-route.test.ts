@@ -1,10 +1,11 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, renameSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { IpcRequestError, companionListRow, saveSession } from "@mokun/runtime";
+import { IpcRequestError, companionListRow, listSessions, saveSession } from "@mokun/runtime";
 
 import { sessionRoute } from "./companion-session-route.js";
 import { phoneFocusCell } from "./focus-cell.js";
+import { startPhoneListener } from "./phone-listener.js";
 import { companionPathRootsOf, sessionIpcDeps } from "./ipc-deps-session.js";
 import { sessionRemovalIpcDeps } from "./ipc-deps-session-removal.js";
 import { openBackgroundSession } from "./ipc-session-deps.js";
@@ -159,6 +160,23 @@ describe("companion list rows", () => {
     ).map((row) => row.id);
     expect(ids).not.toContain("legacy-1");
   });
+
+  it("hides a chat recorded inside Mokun's own data folder unless it is focused", () => {
+    const { ctx, phone } = phoneWorld();
+    const scratch = path.join(ctx.configDir, "scratch");
+    mkdirSync(scratch);
+    saveSession(
+      "scratch-1",
+      { messages: [{ role: "user", text: "old", createdAt: 1 }] },
+      ctx.settings,
+      scratch
+    );
+    const ids = (
+      sessionIpcDeps(ctx, {} as never, phone).listSessions() as unknown as Array<{ id: string }>
+    ).map((row) => row.id);
+    expect(ids).toContain("code-1");
+    expect(ids).not.toContain("scratch-1");
+  });
 });
 
 describe("companionPathRootsOf", () => {
@@ -167,5 +185,84 @@ describe("companionPathRootsOf", () => {
     const known = companionPathRootsOf(ctx, "code-1");
     expect(known.roots).toEqual(expect.arrayContaining([repo, ctx.configDir]));
     expect(known.home).toBeTruthy();
+  });
+});
+
+describe("a phone and a chat id the computer does not have", () => {
+  const gone = (fn: () => unknown, id: string) =>
+    expect(fn).toThrow(
+      expect.objectContaining({
+        status: 404,
+        message: `Session ${id} is not open in this runtime`
+      }) as Error
+    );
+  const live = (ctx: SessionHostFixture["ctx"]) =>
+    ctx.sessionHost.liveScopes().map((scope) => scope.sessionId);
+
+  it("opens nothing and creates nothing", () => {
+    const { ctx, phone } = phoneWorld();
+    const shown = phone.sessionId();
+    const before = live(ctx);
+    const deps = sessionIpcDeps(ctx, {} as never, phone);
+    for (const id of ["deleted-chat", "never-there"]) {
+      gone(() => deps.switchSession(id), id);
+      gone(() => deps.loadSession(id), id);
+      expect(openBackgroundSession(ctx, id, phone)).toBeNull();
+    }
+    expect(live(ctx)).toEqual(before);
+    expect(phone.sessionId()).toBe(shown);
+    expect(listSessions().map((meta) => meta.id)).not.toContain("deleted-chat");
+  });
+
+  it("still opens a new chat it started and one that is not saved yet", () => {
+    const { ctx, phone, chatRoot } = phoneWorld();
+    const deps = sessionIpcDeps(ctx, {} as never, phone);
+    const created = deps.createSession({ workspaceRoot: chatRoot }) as { sessionId: string };
+    deps.switchSession("chat-1");
+    deps.switchSession(created.sessionId);
+    expect(phone.sessionId()).toBe(created.sessionId);
+  });
+
+  it("leaves the Mac window's own switching as it was", () => {
+    const { ctx } = phoneWorld();
+    sessionIpcDeps(ctx, {} as never).switchSession("window-shell");
+    expect(ctx.sessionId).toBe("window-shell");
+  });
+});
+
+/** A repo on a volume this computer does not have mounted, as this OS would place it. */
+const UNMOUNTED_REPO =
+  process.platform === "win32"
+    ? "Q:\\invented\\acme"
+    : process.platform === "darwin"
+      ? "/Volumes/mokun-invented-drive/acme"
+      : "/mnt/mokun-invented-drive/acme";
+
+describe("the phone's list while a repo folder is missing", () => {
+  it("keeps the chat of an unmounted volume, marked unavailable, and drops a deleted repo's", async () => {
+    const { ctx, repo } = phoneWorld();
+    const message = { role: "user" as const, text: "hello", createdAt: 1 };
+    saveSession("away-1", { messages: [message] }, ctx.settings, UNMOUNTED_REPO);
+    const listener = await startPhoneListener(ctx, { startProviderProbes: () => {} });
+    try {
+      const list = async (): Promise<Array<{ id: string; unavailable?: boolean }>> => {
+        const res = await fetch(`http://127.0.0.1:${listener.port}/api/action`, {
+          method: "POST",
+          headers: { "x-mokun-token": listener.token },
+          body: JSON.stringify({ id: "r1", method: "listSessions", params: {} })
+        });
+        const body = (await res.json()) as { result: { sessions: Array<{ id: string }> } };
+        return body.result.sessions;
+      };
+      const row = async (id: string) => (await list()).find((entry) => entry.id === id);
+      expect(await row("away-1")).toMatchObject({ unavailable: true, kind: "code" });
+      expect(await row("code-1")).not.toHaveProperty("unavailable");
+      expect(await row("chat-1")).not.toHaveProperty("unavailable");
+      renameSync(repo, `${repo}-moved`);
+      expect(await row("code-1")).toBeUndefined();
+      expect(await row("away-1")).toBeDefined();
+    } finally {
+      listener.stop();
+    }
   });
 });
