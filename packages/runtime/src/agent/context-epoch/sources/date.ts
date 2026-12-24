@@ -56,13 +56,14 @@ export function loadDateSourceValue(now: Date = new Date()): DateSourceValue {
 }
 
 function renderDateLine(value: DateSourceValue): string {
-  return `Current date: ${value.display} Use this when interpreting “today”, “latest”, “recent”, “now”, and other relative time references.`;
+  return `[CURRENT DATE] ${value.display} Use this when interpreting “today”, “latest”, “recent”, “now”, and other relative time references.`;
 }
 
 export function createDateContextSource(store: AmbientInputStore) {
   return defineContextSource<DateSourceValue>({
     key: MOKUN_DATE_KEY,
-    placement: "history",
+    // Next to the chat's own folder: a head that names the day is another one tomorrow.
+    placement: "chat",
     serialize: (value) => ({
       calendarDate: value.calendarDate,
       timeZone: value.timeZone,
@@ -77,7 +78,6 @@ export function createDateContextSource(store: AmbientInputStore) {
       return loadDateSourceValue(now);
     },
     renderBaseline: renderDateLine,
-    renderUpdate: (_previous, current) =>
-      `Calendar date updated — use this as the current date going forward:\n${renderDateLine(current)}`
+    renderUpdate: (_previous, current) => renderDateLine(current)
   });
 }

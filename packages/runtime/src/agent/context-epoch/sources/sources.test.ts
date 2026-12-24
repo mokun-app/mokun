@@ -32,7 +32,7 @@ describe("Phase 3 ambient sources (env/date)", () => {
     expect(controller.getBaseline()).toBe(
       `WORKSPACE:\nroot: /tmp\nproject: demo\n\n${renderAppBlock(loadAppSourceValue(null))}`
     );
-    expect(controller.getBaseline()).not.toContain("Current date:");
+    expect(controller.getBaseline()).not.toContain("[CURRENT DATE]");
 
     await controller.admitAtBoundary({
       addSystemNoticeOnce(content) {
@@ -40,7 +40,7 @@ describe("Phase 3 ambient sources (env/date)", () => {
         return true;
       }
     });
-    expect(notices.some((n) => n.includes("Current date:"))).toBe(true);
+    expect(notices.some((n) => n.startsWith("[CURRENT DATE]"))).toBe(true);
     expect(controller.getSnapshot().values[MOKUN_DATE_KEY]).toMatchObject({
       calendarDate: loadDateSourceValue(day).calendarDate
     });

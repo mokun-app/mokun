@@ -32,10 +32,11 @@ export interface ContextSource<T> {
   /**
    * `baseline` (default): contributes to EpochBaseline / msg0 region.
    * `history`: ContextUpdateNotice only — never the system-prompt prefix
-   * (date, mode). Hard-stop: date must not return to the prefix.
-   * `chat`: a history source whose value belongs to this one chat. It is told
-   * in a notice of its own after the shared one, so everything before it is the
-   * same in every chat (`NoticeHeadTraits.perChat`).
+   * (skill catalog).
+   * `chat`: a history source whose value belongs to this one chat or its day. It
+   * is told in a notice of its own after the shared one, so everything before it
+   * is the same in every chat (`NoticeHeadTraits.perChat`). Hard-stop: the date
+   * must not return to the prefix.
    */
   readonly placement?: ContextPlacement;
   readonly serialize: (value: T) => unknown;

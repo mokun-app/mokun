@@ -12,8 +12,8 @@ import { createDesignSystemContextSource } from "./sources/design-system.js";
 
 /**
  * Default ambient ContextSource set:
- * env + instructions + personalization + app (baseline) · date + skill-catalog + design-system (history)
- * · chat-folder + folder (chat).
+ * env + instructions + personalization + app (baseline) · skill-catalog + design-system (history)
+ * · date + chat-folder + folder (chat).
  * The surface operating contract is part of the system prompt (`mode-reminder.ts`).
  * Loaded skill **bodies** are conversation content (`skills/skill-history.ts`), not a source.
  */
@@ -25,8 +25,8 @@ export function createDefaultContextSourceRegistry(
     .register(createInstructionsContextSource(store))
     .register(createPersonalizationContextSource(store))
     .register(createAppContextSource(store))
-    .register(createDateContextSource(store))
     .register(createSkillCatalogContextSource(store))
+    .register(createDateContextSource(store))
     .register(createChatFolderContextSource(store))
     .register(createFolderContextSource(store))
     .register(createDesignSystemContextSource(store));

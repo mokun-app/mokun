@@ -20,6 +20,7 @@ export const HARNESS_NOTICE_HEADS: readonly string[] = [
   "BLOCKED",
   "CHAT ARTIFACT WRITE LEDGER",
   "CHAT FOLDER",
+  "CURRENT DATE",
   "THINKING MODE",
   "MOKUN ARTIFACT ROUTING",
   "MOKUN COMPOSER COMMAND",
@@ -108,7 +109,7 @@ export interface NoticeHeadTraits {
   /** Derived context (map, contracts, ledgers) rather than steering. */
   context?: true;
   /**
-   * Names this one chat. It ends the system messages a conversation opens with,
+   * Names this one chat or its day. It ends the system messages a conversation opens with,
    * so what stands before it is the same in every chat and a server can resume
    * there.
    */
@@ -123,6 +124,7 @@ export const NOTICE_HEAD_TRAITS: Readonly<Record<string, NoticeHeadTraits>> = {
   "BEHAVIORAL BUG REPORT": { signal: "recovery", context: true },
   "CHAT ARTIFACT WRITE LEDGER": { context: true },
   "CHAT FOLDER": { context: true, perChat: true },
+  "CURRENT DATE": { context: true, perChat: true },
   "CONTEXT BUDGET": { volatility: 2, echo: true },
   "DESIGN QUICK EDIT": { context: true },
   "POLICY STEER": { signal: "recovery" },

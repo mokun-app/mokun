@@ -70,7 +70,7 @@ describe("the chat's own folder in the request", () => {
     await after.controller.sendComposer("And a third.");
     const served = after.served[0]!;
     expect(served.filter(tellsFolder)).toHaveLength(1);
-    expect(served.some((message) => message.content.includes("Current date:"))).toBe(true);
+    expect(served.some((message) => message.content.includes("[CURRENT DATE]"))).toBe(true);
     expect(served.at(-1)!.content).toBe("And a third.");
   });
 
@@ -84,7 +84,7 @@ describe("the chat's own folder in the request", () => {
     const next = run.served[before]!;
     expect(next.some((message) => message.content === "Name bird number 0.")).toBe(false);
     expect(next.filter(tellsFolder)).toHaveLength(1);
-    expect(next.filter((message) => message.content.includes("Current date:"))).toHaveLength(1);
+    expect(next.filter((message) => message.content.includes("[CURRENT DATE]"))).toHaveLength(1);
   });
 });
 
@@ -108,6 +108,6 @@ describe("mokun/chat-folder", () => {
       .ordered()
       .filter((entry) => entry.placement === "chat")
       .map((entry) => entry.key);
-    expect(chatSources).toEqual(["mokun/chat-folder", "mokun/folder"]);
+    expect(chatSources).toEqual(["mokun/date", "mokun/chat-folder", "mokun/folder"]);
   });
 });

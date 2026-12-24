@@ -109,7 +109,10 @@ describe("renderDerivedContextNotices (quiet-turn Q9)", () => {
 
   it("ends the opening system messages at the first notice that belongs to this chat", () => {
     const history = (folder: string, question: string): ProviderMessage[] => [
-      { role: "system", content: "<system-reminder>\nCurrent date: Monday\n</system-reminder>" },
+      {
+        role: "system",
+        content: "<system-reminder>\n[AVAILABLE SKILLS] birds\n</system-reminder>"
+      },
       { role: "system", content: `<system-reminder>\n[CHAT FOLDER] ${folder}\n</system-reminder>` },
       { role: "system", content: "## Project Knowledge (from persistent memory)\n- likes tea" },
       { role: "user", content: question }
