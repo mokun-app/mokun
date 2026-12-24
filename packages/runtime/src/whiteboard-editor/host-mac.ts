@@ -3,7 +3,8 @@
  * `mokunWhiteboardHost` message channel (save/load through the runtime IPC,
  * send to chat, export next to the board). Replies come back through
  * `window.mokunWhiteboardHostReply(id, result)`, change notices through
- * `window.mokunWhiteboardHostNotify()`.
+ * `window.mokunWhiteboardHostNotify()`. Before Swift takes the web view down it
+ * awaits `window.mokunWhiteboardHostFlush()`.
  */
 
 import { normalizeWhiteboardSpec } from "../tools/whiteboard-spec.js";

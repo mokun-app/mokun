@@ -16,6 +16,7 @@ type BootWindow = Window & {
   mokunWhiteboardTheme?: EditorTheme;
   mokunWhiteboardRevision?: string;
   mokunWhiteboardHostFocus?: () => void;
+  mokunWhiteboardHostFlush?: () => Promise<void>;
 };
 
 function boot(): void {
@@ -68,8 +69,12 @@ function boot(): void {
     ...(win.mokunWhiteboardTheme ? { theme: win.mokunWhiteboardTheme } : {})
   });
   editor.focus();
-  // The Mac host takes the keys back for the board when a page that covered it goes away.
-  if (channel) win.mokunWhiteboardHostFocus = () => editor.focus();
+  // The Mac host takes the keys back for the board when a page that covered it goes away,
+  // and has it save before the web view is taken down.
+  if (channel) {
+    win.mokunWhiteboardHostFocus = () => editor.focus();
+    win.mokunWhiteboardHostFlush = () => editor.flush();
+  }
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

@@ -19,7 +19,7 @@ const RETRY_MS = 5000;
 
 export class Persistence {
   private timer = 0;
-  private saving: Promise<void> | undefined;
+  private saving: Promise<boolean> | undefined;
   private again = false;
   private disposed = false;
   private readonly unsubscribe: Array<() => void> = [];
@@ -64,8 +64,20 @@ export class Persistence {
   }
 
   async saveNow(): Promise<void> {
+    await this.run();
+  }
+
+  /** Save until nothing is left, or until the host does not take a save. */
+  async flush(): Promise<void> {
+    // With no save under way the first one starts before this returns to the caller.
+    let taken = this.saving ? await this.saving : true;
+    while (taken && !this.disposed && this.context.store.state.dirty) taken = await this.run();
+  }
+
+  /** One save, or the one under way; false when the board did not reach the host. */
+  private async run(): Promise<boolean> {
     window.clearTimeout(this.timer);
-    if (this.disposed) return;
+    if (this.disposed) return false;
     if (this.saving) {
       this.again = true;
       return this.saving;
@@ -80,10 +92,10 @@ export class Persistence {
     return this.saving;
   }
 
-  private async save(retry: boolean): Promise<void> {
+  private async save(retry: boolean): Promise<boolean> {
     const store = this.context.store;
     const state = store.state;
-    if (state.readOnly || !state.dirty) return;
+    if (state.readOnly || !state.dirty) return false;
     const spec = state.spec;
     store.set({ saveStatus: "saving", saveMessage: undefined });
     let result;
@@ -92,7 +104,7 @@ export class Persistence {
     } catch (error) {
       result = { ok: false as const, error: unknownErrorMessage(error) };
     }
-    if (this.disposed) return;
+    if (this.disposed) return false;
     if (result.ok) {
       const unchanged = store.state.spec === spec;
       store.set({
@@ -102,15 +114,15 @@ export class Persistence {
         saveStatus: unchanged ? "saved" : "dirty"
       });
       if (!unchanged) this.schedule();
-      return;
+      return true;
     }
     if ("conflict" in result && result.conflict) {
       this.absorb(result.spec, result.revision);
-      if (retry) await this.save(false);
-      return;
+      return retry ? this.save(false) : false;
     }
     store.set({ saveStatus: "error", saveMessage: "Not saved — retrying" });
     this.schedule(RETRY_MS);
+    return false;
   }
 
   /** Take a newer saved board into the editor (merge when there are local edits). */

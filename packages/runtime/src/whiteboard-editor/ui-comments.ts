@@ -182,6 +182,11 @@ export class CommentsUI {
     this.card.node.style.top = `${top}px`;
   }
 
+  /** Write what the open card holds without waiting for the typing pause. */
+  flush(): void {
+    if (this.card) this.flushText(this.card.id, this.card.field.value);
+  }
+
   private scheduleText(id: string, text: string): void {
     window.clearTimeout(this.textTimer);
     this.textTimer = window.setTimeout(

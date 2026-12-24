@@ -41,6 +41,12 @@ export interface MountOptions {
 export interface WhiteboardEditorHandle {
   getSpec(): WhiteboardSpec;
   saveNow(): Promise<void>;
+  /**
+   * Call before taking the editor down: commits what an open field holds and
+   * resolves once the host has answered for every unsaved change (at once when
+   * there is none, or the editor is gone).
+   */
+  flush(): Promise<void>;
   /** Tell the editor the saved board may have changed (pulls via host.load). */
   pull(): Promise<void>;
   focus(): void;
@@ -55,6 +61,15 @@ function accentVariables(root: HTMLElement, accent: string | undefined): void {
   root.style.setProperty("--accent", accent);
   root.style.setProperty("--accent-soft", `rgba(${r},${g},${b},.14)`);
   root.style.setProperty("--accent-ring", `rgba(${r},${g},${b},.3)`);
+}
+
+/** Hand every open field's input to the board. */
+function commitOpenFields(layers: EditorLayers, text: TextEditor, comments: CommentsUI): void {
+  const focused = layers.shadow.activeElement;
+  // A field that only reports on `change` does so when it loses focus.
+  if (focused instanceof HTMLElement && focused !== layers.root) focused.blur();
+  text.commit();
+  comments.flush();
 }
 
 /** The shadow DOM of one editor: board, overlay and chrome layers, colour scheme and accent. */
@@ -244,6 +259,11 @@ export function mountWhiteboardEditor(
   return {
     getSpec: () => store.state.spec,
     saveNow: () => persistence.saveNow(),
+    flush: async () => {
+      if (lifetime.signal.aborted) return;
+      commitOpenFields(layers, text, comments);
+      await persistence.flush();
+    },
     pull: () => persistence.pull(),
     focus: () => root.focus({ preventScroll: true }),
     destroy: () => {
