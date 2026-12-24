@@ -79,6 +79,10 @@ export interface ParsedPermissionRule {
   unverifiable?: boolean;
   /** Stands in for a deny / ask rule that could not be read (`permission-settings.ts`). */
   failClosed?: boolean;
+  /** Read from a file the repository ships (`permission-settings.ts`). */
+  shared?: true;
+  /** In force while absent from its file (`permission-rule-floor.ts`). */
+  kept?: true;
   /**
    * A deny / ask rule named `Edit` / `Write` / `MultiEdit` / `NotebookEdit`: it also covers
    * every call that writes files on THIS call's arguments (`PermissionCallFacts.writesFiles`),

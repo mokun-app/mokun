@@ -105,6 +105,8 @@ export const DECISION_RECORD_FILES: readonly string[] = [
   "git-control-accepted.json",
   "mcp-allowed-tools.json",
   "project-settings-seal.json",
+  // Restrictions remembered against a rewritten project file; a restore could drop them.
+  "project-permission-rules-accepted.json",
   SECRET_STORE_CONSENT_FILE
 ];
 

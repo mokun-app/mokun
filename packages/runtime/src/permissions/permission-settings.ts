@@ -86,6 +86,17 @@ export function permissionSettingsFiles(input: {
   ];
 }
 
+/**
+ * A file the repository ships and shell commands may rewrite, unlike the
+ * user's own and the `.local` files.
+ */
+function isRepositorySharedFile(file: PermissionSettingsFile, workspaceRoot: string): boolean {
+  return (
+    file.path === path.join(workspaceRoot, ".mokun", "permissions.json") ||
+    file.path === path.join(workspaceRoot, ".claude", "settings.json")
+  );
+}
+
 /** Claude Code `defaultMode` names → Mokun approval modes. */
 function mapMode(value: unknown): ApprovalMode | undefined {
   if (value === "default") return "ask";
@@ -164,6 +175,7 @@ export function loadPermissionSettings(input: {
   let userMode: ApprovalMode | undefined;
   for (const file of files) {
     if (!existsSync(file.path)) continue;
+    const shared = isRepositorySharedFile(file, input.workspaceRoot);
     let parsed: unknown;
     try {
       parsed = JSON.parse(readFileSync(file.path, "utf8"));
@@ -196,7 +208,7 @@ export function loadPermissionSettings(input: {
           continue;
         }
         const rule = checkPermissionRule(raw, decision, file.source);
-        if (typeof rule !== "string") rules.push(rule);
+        if (typeof rule !== "string") rules.push(shared ? { ...rule, shared: true } : rule);
         else {
           errors.push(`${file.path}: ${describeRuleRejection(rule, raw)}`);
           if (decision !== "allow") rules.push(...failClosedRules(file, raw));
@@ -232,7 +244,13 @@ export interface EditablePermissionLayerInfo {
 export interface PermissionRulesPayload {
   files: Array<PermissionSettingsFile & { exists: boolean }>;
   editableLayers: EditablePermissionLayerInfo[];
-  rules: Array<{ raw: string; decision: PermissionRuleDecision; source: PermissionRuleSource }>;
+  /** `kept`: in force while absent from its file (`permission-rule-floor.ts`). */
+  rules: Array<{
+    raw: string;
+    decision: PermissionRuleDecision;
+    source: PermissionRuleSource;
+    kept?: true;
+  }>;
   ignoredAllowRules: string[];
   defaultMode?: ApprovalMode;
   errors: string[];
@@ -256,49 +274,14 @@ export function describePermissionSettings(
     ),
     rules: loaded.rules
       .filter((rule) => !rule.failClosed)
-      .map(({ raw, decision, source }) => ({ raw, decision, source })),
+      .map(({ raw, decision, source, kept }) => ({
+        raw,
+        decision,
+        source,
+        ...(kept ? { kept } : {})
+      })),
     ignoredAllowRules: loaded.ignoredAllowRules,
     ...(loaded.defaultMode ? { defaultMode: loaded.defaultMode } : {}),
     errors: loaded.errors
   };
-}
-
-/**
- * The deny / ask rules a workspace has loaded in this process. A settings file
- * is hot-reloaded, so a command that rewrites it could drop a restriction and
- * use the gap on the next call. A reload may add or tighten rules, never lose
- * one: a held rule leaves only through {@link release} (the user removing it in
- * Mokun's own editor) or a runtime restart. Managed policy and fail-closed
- * placeholders are not held; the organization's file may legitimately shrink and
- * a fixed file must stop asking.
- */
-export class PermissionRuleFloor {
-  private readonly held = new Map<string, Map<string, ParsedPermissionRule>>();
-
-  private static key(rule: Pick<ParsedPermissionRule, "decision" | "raw" | "source">): string {
-    return `${rule.decision}\u0000${rule.source}\u0000${rule.raw.trim()}`;
-  }
-
-  /** The freshly loaded rules plus every held restriction the files no longer carry. */
-  apply(workspaceRoot: string, loaded: readonly ParsedPermissionRule[]): ParsedPermissionRule[] {
-    let held = this.held.get(workspaceRoot);
-    if (!held) this.held.set(workspaceRoot, (held = new Map<string, ParsedPermissionRule>()));
-    const present = new Set<string>();
-    for (const rule of loaded) {
-      const key = PermissionRuleFloor.key(rule);
-      present.add(key);
-      if (rule.decision !== "allow" && rule.source !== "managed" && !rule.failClosed) {
-        held.set(key, rule);
-      }
-    }
-    return [...loaded, ...[...held].filter(([key]) => !present.has(key)).map(([, rule]) => rule)];
-  }
-
-  /** The user removed this rule through Mokun's editor: stop holding it, in every workspace. */
-  release(rule: { decision: string; raw: string; source: string }): void {
-    const key = PermissionRuleFloor.key(
-      rule as Pick<ParsedPermissionRule, "decision" | "raw" | "source">
-    );
-    for (const held of this.held.values()) held.delete(key);
-  }
 }

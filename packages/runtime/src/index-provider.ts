@@ -85,12 +85,12 @@ export {
   EDITABLE_PERMISSION_LAYERS,
   describePermissionSettings,
   loadPermissionSettings,
-  PermissionRuleFloor,
   permissionSettingsFiles,
   type EditablePermissionLayer,
   type LoadedPermissionSettings,
   type PermissionRulesPayload
 } from "./permissions/permission-settings.js";
+export { PermissionRuleFloor } from "./permissions/permission-rule-floor.js";
 export {
   editPermissionSettingsRule,
   isEditablePermissionLayer,

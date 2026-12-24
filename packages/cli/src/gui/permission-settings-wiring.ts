@@ -2,7 +2,8 @@
  * Keeps each workspace's settings-file permission rules loaded into the shared
  * engine. Re-reads only when one of the layered files
  * changed (mtime signature), so the per-call check stays a stat sweep. A reload
- * never drops a deny / ask rule the process already holds (`PermissionRuleFloor`).
+ * never drops a deny / ask rule the process already holds, and a repository's
+ * stay in force across restarts (`PermissionRuleFloor`).
  */
 
 import { statSync } from "node:fs";
@@ -10,6 +11,7 @@ import { statSync } from "node:fs";
 import {
   describePermissionSettings,
   editPermissionSettingsRule,
+  isEditablePermissionLayer,
   loadPermissionSettings,
   noteSuppressedError,
   parsePermissionRule,
@@ -18,6 +20,7 @@ import {
   type IpcServerDeps,
   type LoadedPermissionSettings,
   type ParsedPermissionRule,
+  type PermissionRuleEdit,
   unknownErrorMessage
 } from "@mokun/runtime";
 
@@ -84,7 +87,8 @@ export function ensurePermissionSettings(
   const signature = signatureOf(ctx.configDir, workspaceRoot);
   if (signatures.get(workspaceRoot) === signature) return loadedByRoot.get(workspaceRoot);
   const read = loadPermissionSettings({ configDir: ctx.configDir, workspaceRoot });
-  const loaded = { ...read, rules: ruleFloor.apply(workspaceRoot, read.rules) };
+  const rules = ruleFloor.apply({ configDir: ctx.configDir, workspaceRoot }, read.rules);
+  const loaded = { ...read, rules };
   ctx.permissionPolicy.setSettingsRules(workspaceRoot, [...loaded.rules, ...sessionRules]);
   signatures.set(workspaceRoot, signature);
   loadedByRoot.set(workspaceRoot, loaded);
@@ -119,8 +123,26 @@ export function rememberUserAllowRule(
 }
 
 /**
+ * A removal of a kept rule of a read-only layer: no file carries it any more,
+ * so there is nothing to write and only the floor forgets it.
+ */
+function removesKeptRule(
+  view: ReturnType<typeof describePermissionSettings>,
+  edit: PermissionRuleEdit
+): boolean {
+  if (edit.op !== "remove" || isEditablePermissionLayer(edit.layer)) return false;
+  return view.rules.some(
+    (rule) =>
+      rule.kept === true &&
+      rule.source === edit.layer &&
+      rule.decision === edit.decision &&
+      rule.raw.trim() === edit.rule.trim()
+  );
+}
+
+/**
  * Settings › permission rules over IPC: the layered view, and add / remove in
- * a layer the user owns. An edit drops every cached signature — the user file
+ * a layer the user owns (a kept rule of any layer can be removed). An edit drops every cached signature — the user file
  * applies to every workspace — so the engine reloads before the view returns.
  */
 export function permissionRulesIpcDeps(
@@ -134,12 +156,14 @@ export function permissionRulesIpcDeps(
   return {
     getPermissionRules: describe,
     editPermissionRule: (edit) => {
-      editPermissionSettingsRule(
-        { configDir: ctx.configDir, workspaceRoot: ctx.workspaceRoot },
-        edit
-      );
+      const location = { configDir: ctx.configDir, workspaceRoot: ctx.workspaceRoot };
+      if (!removesKeptRule(describe(), edit)) editPermissionSettingsRule(location, edit);
       if (edit.op === "remove") {
-        ruleFloor.release({ decision: edit.decision, raw: edit.rule, source: edit.layer });
+        ruleFloor.release(location, {
+          decision: edit.decision,
+          raw: edit.rule,
+          source: edit.layer
+        });
       }
       signatures.clear();
       return describe();
