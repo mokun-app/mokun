@@ -3,6 +3,7 @@
     <string name="outbox_waiting">Wartet auf deinen %1$s</string>
     <string name="outbox_refused">Dein %1$s hat diese Nachricht nicht angenommen.</string>
     <string name="outbox_chat_gone">Der Chat dazu ist auf deinem %1$s nicht mehr verfügbar.</string>
+    <string name="outbox_held">Noch nicht gesendet. Sende sie, wenn du so weit bist.</string>
     <string name="outbox_edit">Bearbeiten</string>
     <string name="outbox_cancel">Abbrechen</string>
     <string name="outbox_edit_cd">Wartende Nachricht bearbeiten</string>

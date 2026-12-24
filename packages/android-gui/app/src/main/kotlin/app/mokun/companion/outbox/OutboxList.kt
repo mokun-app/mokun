@@ -84,7 +84,7 @@ private fun OutboxRowView(
             val state = when {
                 item.chatGone -> stringResource(R.string.outbox_chat_gone, host)
                 refusal != null -> refusal.reason ?: stringResource(R.string.outbox_refused, host)
-                item.held -> stringResource(R.string.outbox_refused, host)
+                item.held -> stringResource(R.string.outbox_held)
                 else -> stringResource(R.string.outbox_waiting, host)
             }
             val notSent = item.chatGone || item.held || refusal != null
@@ -99,8 +99,8 @@ private fun OutboxRowView(
             StrandedButtons(item, onCancel)
         } else {
             if (item.held) {
-                val retry = stringResource(R.string.action_retry)
-                RowButton(retry, retry) { onRetry(item) }
+                val send = stringResource(R.string.asks_input_send)
+                RowButton(send, send) { onRetry(item) }
             }
             RowButton(stringResource(R.string.outbox_edit), stringResource(R.string.outbox_edit_cd)) { onEdit(item) }
             RowButton(stringResource(R.string.outbox_cancel), stringResource(R.string.outbox_cancel_cd)) { onCancel(item) }
