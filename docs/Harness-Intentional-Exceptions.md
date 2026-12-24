@@ -181,7 +181,7 @@ Unregistered `[MARKER]` prefixes stay `informational_note` unless registered in 
 
 ### 12. Request-time image drop notice
 
-`orchestrator/history-attachment-injection.ts` inserts a free-form `[ATTACHMENT ERROR]` system message when `buildMultimodalPayload` drops an image **at request-build time** (file vanished from the pixel temp dir, provider size cap, sensitive path). The planned delivery set is already in the manifest (`pixels=yes/no` rows); this notice covers only runtime I/O / budget failures after planning and is deterministic per run (KV-safe). If it reappears for a reusable class, lift it into a structured run control instead of widening the prose.
+`orchestrator/history/history-attachment-injection.ts` inserts a free-form `[ATTACHMENT ERROR]` system message when `buildMultimodalPayload` drops an image **at request-build time** (file vanished from the pixel temp dir, provider size cap, sensitive path). The planned delivery set is already in the manifest (`pixels=yes/no` rows); this notice covers only runtime I/O / budget failures after planning and is deterministic per run (KV-safe). If it reappears for a reusable class, lift it into a structured run control instead of widening the prose.
 
 ### 13. Sub-agent tools are always offered; the description owns the policy
 
@@ -401,7 +401,7 @@ Rule 7 is enforced by three enumerating contracts rather than one:
 `policy/guard-registry.test.ts` (guard ids ↔ their users, both directions),
 `tools/definitions/handlers/shell/shell-policies.test.ts` (every shell refusal
 carries a marker `looksLikePolicyBlockContent` recognises) and
-`orchestrator/recovery-budget-consumed.test.ts` (every `recordRecovery` call
+`orchestrator/recovery/recovery-budget-consumed.test.ts` (every `recordRecovery` call
 site reads its verdict). All three read the sources, so each carries a floor
 assertion — a scanner whose regex rots goes green, not red. If you add a fourth,
 copy that floor.

@@ -18,7 +18,7 @@ description = "invented credentials in redaction, export and sandbox tests"
 targetRules = ["generic-api-key", "aws-access-token"]
 paths = [
   '''^apps/tauri-gui/src/domain/(browser-pane-keys|browser-pane|design-frame-url)\.test\.ts$''',
-  '''^packages/runtime/src/agent/(session-export|session-transcript-text|session-store-write)\.test\.ts$''',
+  '''^packages/runtime/src/agent/session/(session-export|session-transcript-text|session-store-write)\.test\.ts$''',
   '''^packages/runtime/src/project-knowledge/project-knowledge-folder\.test\.ts$''',
   '''^packages/runtime/src/support/(diagnostic-redaction|diagnostics-export)\.test\.ts$''',
   '''^packages/runtime/src/utils/redaction\.test\.ts$''',
