@@ -118,11 +118,77 @@ describe("editors keep a file's encoding", () => {
       bom("export function port(): number {\n  return 2;\n}\n")
     );
   });
+});
 
-  it("a whole-file create still writes what was sent", async () => {
+describe("a whole-file rewrite keeps the file's conventions", () => {
+  const REWRITE = "\u00c4pfel und \u00d6l\nMa\u00df = 3\n";
+
+  it("keeps windows-1252 for new umlaut text", async () => {
     const ws = await workspace({ "a.txt": LATIN });
-    await ws.tools.create("a.txt", "Gr\u00fc\u00dfe \u2713\n");
-    expect((await ws.bytes("a.txt")).toString("utf8")).toBe("Gr\u00fc\u00dfe \u2713\n");
+    const result = await ws.tools.create("a.txt", REWRITE);
+    expect(await ws.bytes("a.txt")).toEqual(Buffer.from(REWRITE, "latin1"));
+    expect(result.bytes).toBe(REWRITE.length);
+    expect(result.stored_differs).toBeUndefined();
+  });
+
+  it("writes UTF-8 and says so when the encoding cannot hold the text", async () => {
+    const ws = await workspace({ "a.txt": LATIN });
+    const result = await ws.tools.create("a.txt", "Gr\u00fc\u00dfe \u{1f600}\n");
+    expect(await ws.bytes("a.txt")).toEqual(Buffer.from("Gr\u00fc\u00dfe \u{1f600}\n", "utf8"));
+    expect(result.stored_differs).toEqual([
+      'The file was windows-1252 and cannot hold "\u{1f600}", so it was written as UTF-8.'
+    ]);
+  });
+
+  it("keeps CRLF line endings, also for UTF-8", async () => {
+    const ws = await workspace({ "a.txt": "one\r\ntwo\r\n" });
+    await ws.tools.create("a.txt", "gr\u00fcn\nrot\n");
+    expect(await ws.bytes("a.txt")).toEqual(Buffer.from("gr\u00fcn\r\nrot\r\n", "utf8"));
+  });
+
+  it.each([
+    ["UTF-8 behind a byte-order mark", bom("port = 1\n"), bom(REWRITE)],
+    ["UTF-16", utf16("port = 1\n"), utf16(REWRITE)]
+  ])("keeps %s, also when the text brings its own mark", async (_name, before, after) => {
+    const ws = await workspace({ "a.txt": before });
+    await ws.tools.create("a.txt", `\ufeff${REWRITE}`);
+    expect(await ws.bytes("a.txt")).toEqual(after);
+  });
+
+  it.each([
+    ["pure ASCII", Buffer.from("port = 1\n")],
+    ["UTF-8", Buffer.from("Gr\u00fc\u00dfe\n", "utf8")],
+    ["bytes that are also valid UTF-8", Buffer.from("CAF\u00c9\u00a0NOIR\n", "latin1")],
+    ["binary", Buffer.from([0x89, 0x50, 0x00, 0xfc, 0x0d, 0x0a])]
+  ])("writes UTF-8 over a %s file without a note", async (_name, before) => {
+    const ws = await workspace({ "a.txt": before });
+    const result = await ws.tools.create("a.txt", REWRITE);
+    expect(await ws.bytes("a.txt")).toEqual(Buffer.from(REWRITE, "utf8"));
+    expect(result.stored_differs).toBeUndefined();
+  });
+
+  it("writes UTF-8, never a guessed charset, when a lone umlaut reads as another script", async () => {
+    const before = Buffer.from(`${"x".repeat(5000)}f\u00fcr${"y".repeat(5000)}`, "latin1");
+    const ws = await workspace({ "a.txt": before });
+    const result = await ws.tools.create("a.txt", REWRITE);
+    expect(await ws.bytes("a.txt")).toEqual(Buffer.from(REWRITE, "utf8"));
+    expect(result.stored_differs).toEqual([
+      "The file was read as big5, which this editor cannot write back, so it was written as UTF-8."
+    ]);
+  });
+
+  it("writes UTF-8 over a damaged UTF-8 file and keeps its mark", async () => {
+    const damaged = Buffer.concat([bom("Gr\u00fc\u00dfe "), Buffer.from([0xfc, 0x0a])]);
+    const ws = await workspace({ "a.txt": damaged });
+    const result = await ws.tools.create("a.txt", REWRITE);
+    expect(await ws.bytes("a.txt")).toEqual(bom(REWRITE));
+    expect(result.stored_differs).toBeUndefined();
+  });
+
+  it("a new file is UTF-8 with the line endings it was sent with", async () => {
+    const ws = await workspace({});
+    await ws.tools.create("new.txt", "gr\u00fcn\r\nrot\n");
+    expect(await ws.bytes("new.txt")).toEqual(Buffer.from("gr\u00fcn\r\nrot\n", "utf8"));
   });
 });
 

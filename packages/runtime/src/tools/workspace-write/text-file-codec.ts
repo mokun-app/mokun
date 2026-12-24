@@ -185,7 +185,54 @@ export function encodeAppendTail(text: string, codec: TextFileCodec | undefined)
 
 /** The text of a file as `workspace_read` shows it, for readers that write nothing. */
 export async function readDecodedText(absPath: string): Promise<string> {
-  return decodeDelimitedBytes(await readFile(absPath)).text;
+  return decodedText(await readFile(absPath));
+}
+
+/** {@link readDecodedText} for bytes already read. */
+export function decodedText(bytes: Buffer): string {
+  return decodeDelimitedBytes(bytes).text;
+}
+
+/**
+ * The bytes of a whole-file rewrite over `previous` (`undefined` for a new
+ * file): its encoding, byte-order mark and line ending, as far as an editor
+ * could write them back. A text the old encoding cannot hold is stored as
+ * UTF-8 and `storedDiffers` says so.
+ */
+export function encodeOverwrite(
+  text: string,
+  previous: Buffer | undefined
+): { bytes: Buffer; storedDiffers: string[] } {
+  const asSent = { bytes: Buffer.from(text, "utf8"), storedDiffers: [] };
+  if (!previous?.length) return asSent;
+  const read = decodeDelimitedBytes(previous);
+  // A NUL outside UTF-16 marks a binary file, which has no conventions to keep.
+  if (!read.encoding.startsWith("utf-16") && previous.includes(0)) return asSent;
+  const body = read.text.includes("\n") ? withLineEnding(text, detectLineEnding(read.text)) : text;
+  const utf8 = (note?: string) => ({
+    bytes: Buffer.from(body, "utf8"),
+    storedDiffers: note ? [note] : []
+  });
+
+  const decoded = decodeTextFile(previous);
+  if (decoded.ok) {
+    const { codec } = decoded;
+    const marked = BYTE_ORDER_MARKS[codec.encoding] !== undefined;
+    const encoded = encodeTextFile(marked ? stripBom(body) : body, codec);
+    if (encoded.ok) return { bytes: encoded.bytes, storedDiffers: [] };
+    return utf8(
+      `The file was ${codec.encoding} and cannot hold "${encoded.char}", so it was written as UTF-8.`
+    );
+  }
+  // A damaged UTF-8 file was UTF-8 all along: nothing about its encoding changes.
+  if (damagedOffsetIn(previous, read.encoding) !== undefined) {
+    if (read.encoding !== "utf-8-bom") return utf8();
+    const bytes = encodeEditable(stripBom(body), { encoding: "utf-8-bom", eol: "\n" });
+    return { bytes, storedDiffers: [] };
+  }
+  return utf8(
+    `The file was read as ${read.encoding}, which this editor cannot write back, so it was written as UTF-8.`
+  );
 }
 
 let windows1252Reverse: Map<string, number> | undefined;
@@ -207,10 +254,10 @@ const BYTE_ORDER_MARKS: Partial<Record<TextEncodingKind, Buffer>> = {
   "utf-16be": Buffer.from([0xfe, 0xff])
 };
 
-export function encodeTextFile(
-  text: string,
-  codec: TextFileCodec
-): { ok: true; bytes: Buffer } | { ok: false; error: string } {
+/** `char` is the first character the encoding cannot hold. */
+type EncodedText = { ok: true; bytes: Buffer } | { ok: false; error: string; char: string };
+
+export function encodeTextFile(text: string, codec: TextFileCodec): EncodedText {
   const body = encodeTextFragment(text, codec);
   const mark = BYTE_ORDER_MARKS[codec.encoding];
   if (!body.ok || !mark) return body;
@@ -225,10 +272,7 @@ export function encodeEditable(text: string, codec: TextFileCodec): Buffer {
 }
 
 /** `text` as the bytes of a part of the file: no byte-order mark, so it can be appended. */
-export function encodeTextFragment(
-  text: string,
-  codec: TextFileCodec
-): { ok: true; bytes: Buffer } | { ok: false; error: string } {
+export function encodeTextFragment(text: string, codec: TextFileCodec): EncodedText {
   switch (codec.encoding) {
     case "utf-8":
     case "utf-8-bom":
@@ -247,6 +291,7 @@ export function encodeTextFragment(
         if (byte === undefined) {
           return {
             ok: false,
+            char,
             error: `The file is windows-1252 and cannot hold "${char}"; nothing was written. Use characters windows-1252 can represent or convert the file to UTF-8.`
           };
         }

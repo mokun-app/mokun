@@ -1,4 +1,4 @@
-import { appendFile as appendFileAsync, mkdir } from "node:fs/promises";
+import { appendFile as appendFileAsync, mkdir, readFile } from "node:fs/promises";
 import * as path from "node:path";
 import { cascadeReplace, describeEditedRegion } from "./workspace-write/replacers.js";
 import { planReplaceBatch } from "./workspace-write/batch.js";
@@ -31,9 +31,10 @@ import {
 } from "./workspace-write/write-results.js";
 import { writeFileAtomicAsync } from "../utils/atomic-write.js";
 import {
+  decodedText,
   encodeAppendTail,
   encodeEditable,
-  readDecodedText,
+  encodeOverwrite,
   readTextFile,
   readAppendTarget
 } from "./workspace-write/text-file-codec.js";
@@ -145,7 +146,8 @@ export class WorkspaceWriteTools {
   }
 
   /**
-   * Create or overwrite a file. Overwrites existing files (O_TRUNC semantics).
+   * Create or overwrite a file. Overwrites existing files (O_TRUNC semantics)
+   * and keeps their encoding conventions; a new file is UTF-8.
    * Does NOT require a prior read — this is intentional for full-file rewrites.
    */
   async create(
@@ -159,24 +161,26 @@ export class WorkspaceWriteTools {
     await FileLock.acquire(absPath);
     try {
       await assertTargetIsWritableFile(absPath, relativePath);
-      let existing: string | undefined;
+      let previous: Buffer | undefined;
       try {
-        existing = await readDecodedText(absPath);
+        previous = await readFile(absPath);
       } catch {
-        existing = undefined;
+        previous = undefined;
       }
+      const existing = previous ? decodedText(previous) : undefined;
       const prepared = prepareWriteContent(relativePath, content);
       content = prepared.content;
       const structure = await assessWriteStructure(relativePath, existing, content, "create");
-      await writeFileAtomicAsync(absPath, content, { followSymlinks: true });
+      const stored = encodeOverwrite(content, previous);
+      await writeFileAtomicAsync(absPath, stored.bytes, { followSymlinks: true });
       // Record as read so workspace_replace/edit can follow without a manual read.
       await recordWritten(this.tracker, absPath);
       return {
         success: true,
         path: path.relative(this.workspaceRoot, absPath),
-        bytes: Buffer.byteLength(content, "utf8"),
+        bytes: stored.bytes.length,
         ...(existing !== undefined ? { host_upgrade: "create_overwrite" as const } : {}),
-        ...storedDiffersField(prepared.storedDiffers),
+        ...storedDiffersField([...prepared.storedDiffers, ...stored.storedDiffers]),
         ...(structure.warning ? { warning: structure.warning } : {}),
         ...(structure.issues.length > 0 ? { structure_issues: structure.issues } : {})
       };
