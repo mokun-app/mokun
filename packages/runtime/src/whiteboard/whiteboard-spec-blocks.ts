@@ -4,7 +4,7 @@
  * (rotation, group, lock). Browser-safe.
  */
 
-import { isDesignDevice } from "../design/design-devices.js";
+import { isDesignDevice } from "../contracts/design-devices.js";
 import {
   defaultPageBox,
   parseWhiteboardPage,

@@ -41,7 +41,7 @@
  */
 
 import type { CDPSession, Page } from "playwright";
-import { DESIGN_DEVICE_PRESETS } from "../../design/design-devices.js";
+import { DESIGN_DEVICE_PRESETS } from "../../contracts/design-devices.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { PaneActionOutcome } from "./browser-pane-actions.js";
 import type { BrowserPanePageSession } from "./browser-pane-page-session.js";

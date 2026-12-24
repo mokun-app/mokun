@@ -4,7 +4,7 @@ import path from "node:path";
 import { rasterizeDeckSlides, rasterizeHtml } from "../tools/browser-verify/render-export.js";
 import { sha256 } from "./design-content-key.js";
 import { readPageDeckSlideNotes } from "./design-deck-notes.js";
-import { DESIGN_DEVICE_PRESETS, type DesignDevice } from "./design-devices.js";
+import { DESIGN_DEVICE_PRESETS, type DesignDevice } from "../contracts/design-devices.js";
 import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

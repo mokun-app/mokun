@@ -9,7 +9,7 @@ import { LONG_RENDER_DEADLINE_MS } from "../browser-verify/render-page.js";
 import { openFilmPage } from "./artifact-video-capture.js";
 import { STAGE_HELPERS } from "./artifact-motion-probe.js";
 import { resolveVideoViewport, VIDEO_DEFAULT_VIEWPORT } from "./artifact-video.js";
-import type { DesignDevice } from "../../design/design-devices.js";
+import type { DesignDevice } from "../../contracts/design-devices.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { isRecord } from "../../utils/unknown-record.js";
 

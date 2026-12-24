@@ -27,7 +27,7 @@ import {
   designDeviceViewport,
   isDesignDevice,
   type DesignDevice
-} from "../../design/design-devices.js";
+} from "../../contracts/design-devices.js";
 import type { DesignOutputType } from "../../design/design-project.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { motionSoundtrackFor } from "./artifact-motion-sound.js";

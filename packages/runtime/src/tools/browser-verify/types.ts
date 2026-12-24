@@ -1,7 +1,7 @@
 import type { FakeCamera } from "./fake-camera.js";
 import type { BrowserContext } from "playwright";
 
-import type { DesignDevice } from "../../design/design-devices.js";
+import type { DesignDevice } from "../../contracts/design-devices.js";
 import type { RawPageCapture } from "../../design/design-website-page-script.js";
 
 export interface BrowserVerifyEvaluate {
@@ -78,7 +78,7 @@ export interface BrowserVerifyRunOptions {
   recheckConsoleAfterClicks?: boolean;
   /** Evaluate expressions run after click interactions (e.g. post-start wiring checks). */
   postClickEvaluate?: BrowserVerifyEvaluate[];
-  /** Load the page at this device view (`design/design-devices.ts` presets). Absent = the browser's default window. */
+  /** Load the page at this device view (`contracts/design-devices.ts` presets). Absent = the browser's default window. */
   device?: VerifyDevice;
   /** Load the page with this `prefers-color-scheme`. Absent = the browser's own. */
   colorScheme?: VerifyColorScheme;

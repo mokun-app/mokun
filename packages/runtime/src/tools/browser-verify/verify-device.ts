@@ -1,6 +1,6 @@
 /** Device views of `workspace_browser_verify` — the Design preview's presets, one table. */
 
-import { DESIGN_DEVICE_PRESETS } from "../../design/design-devices.js";
+import { DESIGN_DEVICE_PRESETS } from "../../contracts/design-devices.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { readOverflowCulprits } from "./overflow-culprits.js";
 import type { DeviceOverflow, VerifyColorScheme, VerifyDevice } from "./types.js";

@@ -31,7 +31,7 @@ import {
   showHiddenDesignPages
 } from "../../design/design-board-file.js";
 import { boardFlows } from "../../design/design-board-flow.js";
-import { isDesignDevice } from "../../design/design-devices.js";
+import { isDesignDevice } from "../../contracts/design-devices.js";
 import { designDeckThumbnail, designPageThumbnail } from "../../design/design-thumbnails.js";
 import { readPageDesignTokens, readPageDesignTweaks } from "../../design/design-page-tokens.js";
 import { readPageDeckSlideNotes } from "../../design/design-deck-notes.js";

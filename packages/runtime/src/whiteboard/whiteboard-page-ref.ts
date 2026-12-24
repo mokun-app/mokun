@@ -6,7 +6,7 @@
  * Browser-safe (the editor core bundles it).
  */
 
-import { DESIGN_DEVICE_PRESETS, type DesignDevice } from "../design/design-devices.js";
+import { DESIGN_DEVICE_PRESETS, type DesignDevice } from "../contracts/design-devices.js";
 import { WHITEBOARD_LIMITS, type WhiteboardBox } from "./whiteboard-spec-types.js";
 
 /**
