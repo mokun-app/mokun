@@ -235,7 +235,7 @@ Three words come up in every entry:
 ## Preflight
 
 - **Meaning:** the check before every unattended [agent run](#agent-run) starts: model reachable, MCP servers the agent names connected, trigger folder readable. A failure starts nothing: the ledger records a `blocked` run with its `problems`, notifies once per agent until the configuration changes, and the agent row shows the diagnostics. `checkAgent` ("Check now") runs it on demand.
-- **Owners:** `agent/agent-runs/preflight.ts`, `packages/cli/src/gui/agent-runs/agent-preflight.ts`.
+- **Owners:** `agent/agent-runs/preflight.ts`, `packages/runtime/src/agent/agent-runs/agent-preflight.ts`.
 - **Not to be confused with:** the Office edit preflight in `tools/office-edit/`.
 
 ## Project home

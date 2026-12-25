@@ -47,7 +47,7 @@ import { agentRunHub } from "@mokun/runtime";
 import { startAgentRun } from "./agent-run-launcher.js";
 import { listInbox, runWire } from "./agent-run-wire.js";
 import { pendingByAgent } from "@mokun/runtime";
-import { runPreflight } from "./agent-preflight.js";
+import { runPreflight } from "@mokun/runtime";
 import { advanceScheduleCursors } from "./agent-pause.js";
 import { listScheduledWorkspaces } from "@mokun/runtime";
 import { draftAgentRoute, permissionCatalogRoute } from "./agent-draft-host.js";

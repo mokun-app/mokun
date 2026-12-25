@@ -35,7 +35,7 @@ import { agentTitle, entryNotifyMode, runProjectOf, type AgentProject } from "@m
 import { acquireRunChat, enqueueRun, watchQueuedRun, type RunChat } from "./agent-run-chat.js";
 import { executeScriptRun } from "./agent-script-run.js";
 import { deliverWhenCompleted } from "@mokun/runtime";
-import { blockIfPreflightFails, blockIfUntrusted } from "./agent-preflight.js";
+import { blockIfPreflightFails, blockIfUntrusted } from "@mokun/runtime";
 import { applyAgentGrants, clearRunPowers, isUnattendedTrigger } from "@mokun/runtime";
 import { endDryRun, startDryRun } from "./agent-dry-run.js";
 import { endpointOf, laneBook, laneFacts } from "@mokun/runtime";

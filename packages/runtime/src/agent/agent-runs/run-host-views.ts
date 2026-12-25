@@ -45,3 +45,14 @@ export interface ModelEndpoints {
   servingSlots: typeof resolveModelServingSlots;
   reachable: typeof checkModelReachable;
 }
+
+/** A project's tool servers: started on first need, then asked which ones answer. */
+export interface ProjectToolServers extends ConnectedTools {
+  ensure(root: string): Promise<unknown>;
+  peek(root: string):
+    | {
+        readonly tools: readonly { name: string; serverId?: string }[];
+        readonly connected: readonly string[];
+      }
+    | undefined;
+}

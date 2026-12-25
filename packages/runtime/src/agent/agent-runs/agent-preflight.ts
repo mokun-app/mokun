@@ -8,21 +8,27 @@ import path from "node:path";
 import {
   agentConfigKey,
   blockedReason,
-  blockIsRetried,
   evaluatePreflight,
-  expandHome,
   mcpServersOf,
-  noteSuppressedError,
-  type AgentCatalogEntry,
-  type AgentRunStartKind,
-  type PreflightProblem,
-  scriptCoveredByGrants
-} from "@mokun/runtime";
+  type PreflightProblem
+} from "./preflight.js";
+import { blockIsRetried } from "./due-policy.js";
+import { expandHome } from "../../tools/workspace/workspace-path-resolve.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
+import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
+import type { AgentRunStartKind } from "./run-policy.js";
+import { scriptCoveredByGrants } from "./script-grant.js";
 
-import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { agentTrustOf, type AgentProject } from "@mokun/runtime";
-import { folderPathProblem } from "@mokun/runtime";
-import { agentRunHub } from "@mokun/runtime";
+import { agentTrustOf, type AgentProject } from "./agent-catalog.js";
+import { folderPathProblem } from "./folder-scope.js";
+import { agentRunHub, type RunHubHost } from "./agent-run-hub.js";
+import type { ModelEndpoints, ProjectToolServers } from "./run-host-views.js";
+
+/** What the preflight asks of its host beyond the run hub: the model server and the project's tool servers. */
+export interface PreflightHost extends RunHubHost {
+  modelEndpoints: ModelEndpoints;
+  mcpStacks: ProjectToolServers;
+}
 
 type FolderState = "ok" | "missing" | "unreadable";
 
@@ -37,7 +43,7 @@ function folderState(folder: string): FolderState {
   }
 }
 
-async function modelFacts(ctx: GuiRuntimeContext, entry: AgentCatalogEntry) {
+async function modelFacts(ctx: PreflightHost, entry: AgentCatalogEntry) {
   const provider = entry.model?.provider ?? ctx.settings.provider ?? "";
   const connection = ctx.modelEndpoints.connectionInfo(
     { ...ctx.settings, provider },
@@ -51,7 +57,7 @@ async function modelFacts(ctx: GuiRuntimeContext, entry: AgentCatalogEntry) {
 }
 
 async function connectedMcpServers(
-  ctx: GuiRuntimeContext,
+  ctx: PreflightHost,
   named: readonly string[],
   home: AgentProject
 ) {
@@ -67,7 +73,7 @@ async function connectedMcpServers(
 }
 
 export async function runPreflight(
-  ctx: GuiRuntimeContext,
+  ctx: PreflightHost,
   entry: AgentCatalogEntry,
   home: AgentProject
 ): Promise<PreflightProblem[]> {
@@ -103,7 +109,7 @@ export async function runPreflight(
  * retries leaves no record: the due occurrence stands for it. Null = go ahead.
  */
 export async function blockIfPreflightFails(
-  ctx: GuiRuntimeContext,
+  ctx: PreflightHost,
   input: {
     entry: AgentCatalogEntry;
     home: AgentProject;
@@ -139,7 +145,7 @@ export async function blockIfPreflightFails(
  * watches. Null = go ahead.
  */
 export function blockIfUntrusted(
-  ctx: GuiRuntimeContext,
+  ctx: PreflightHost,
   input: { entry: AgentCatalogEntry; home: AgentProject; kind: AgentRunStartKind }
 ): { status: "blocked"; reason: string; problems: PreflightProblem[] } | null {
   const { entry, home } = input;
