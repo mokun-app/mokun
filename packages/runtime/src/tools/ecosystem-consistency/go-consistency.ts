@@ -1,6 +1,6 @@
 import type { EcosystemConsistencyFinding } from "./types.js";
 import { ecosystemGoPackageExists } from "./path-index.js";
-import { stripComments } from "../source-lexer.js";
+import { stripComments } from "../../utils/source-lexer.js";
 
 function parseGoImports(content: string): string[] {
   const imports: string[] = [];

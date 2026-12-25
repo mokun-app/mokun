@@ -7,7 +7,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { repairSystemContrast } from "../packages/runtime/src/design/design-system-contrast.ts";
+import { repairSystemContrast } from "../packages/runtime/src/utils/design-system-contrast.ts";
 
 const NOTE =
   "/* Mokun: text roles adjusted at staging to reach WCAG AA contrast on their grounds. */\n";

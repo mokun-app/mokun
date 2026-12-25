@@ -19,8 +19,9 @@ import path from "node:path";
 
 import { INSTALL_STAGING_PREFIX } from "./skill-package-source.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
+import { SKILL_FILE } from "../utils/skill-paths.js";
 
-export const SKILL_FILE = "SKILL.md";
+export { SKILL_FILE };
 
 /**
  * Skill roots may sit up to this many directories below a discovery root.

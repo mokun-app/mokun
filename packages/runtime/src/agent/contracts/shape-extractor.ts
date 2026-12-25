@@ -1,4 +1,4 @@
-import { stripComments } from "../../tools/source-lexer.js";
+import { stripComments } from "../../utils/source-lexer.js";
 import type { ContractShape } from "./types.js";
 
 function lineForIndex(content: string, index: number): number {

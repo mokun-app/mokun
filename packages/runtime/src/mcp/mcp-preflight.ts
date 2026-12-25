@@ -29,7 +29,7 @@ import {
   type FetchLike,
   type ResolveHost
 } from "../utils/url-guard.js";
-import type { McpOAuthConfig } from "./types.js";
+import type { McpOAuthConfig } from "../contracts/mcp-types.js";
 import { capabilityNames, listProbeTools, type McpProbeTool } from "./mcp-preflight-tools.js";
 import { probeStdioServer } from "./mcp-preflight-stdio.js";
 import { McpSecretMissingError } from "./mcp-secret-refs.js";

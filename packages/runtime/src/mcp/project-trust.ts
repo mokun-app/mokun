@@ -17,7 +17,7 @@ import type {
   McpServerConfig,
   McpSourceConfig,
   PendingMcpServer
-} from "./types.js";
+} from "../contracts/mcp-types.js";
 import {
   readTrustStoreFile,
   workspaceTrustKey,

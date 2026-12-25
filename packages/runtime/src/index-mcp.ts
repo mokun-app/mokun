@@ -40,7 +40,7 @@ export {
   type McpSourceKind,
   type McpTransport,
   type McpValidationIssue
-} from "./mcp/types.js";
+} from "./contracts/mcp-types.js";
 export { StdioMcpClient, HttpMcpClient, DEFAULT_MCP_TIMEOUT_MS } from "./mcp/mcp-client.js";
 export { McpClientPool } from "./mcp/mcp-client-pool.js";
 export { McpToolBridge, type SharedMcpClientHandle } from "./mcp/mcp-tool-bridge.js";
@@ -60,9 +60,9 @@ export { runMcpToolSentencePass, toolsWantingSentences } from "./agent/mcp-tool-
 export {
   formatMcpToolResult,
   formatMcpSdkCallResult,
-  formatMcpCircuitOpenError,
-  unwrapMcpContentEnvelope
+  formatMcpCircuitOpenError
 } from "./mcp/mcp-result.js";
+export { unwrapMcpContentEnvelope } from "./utils/mcp-content-envelope.js";
 export {
   createMcpClient,
   buildClientCapabilities,

@@ -12,6 +12,9 @@ import { getGlobalConfigDirFromEnv } from "@mokun/core";
 import { skillNameHash } from "./skill-identity.js";
 import { trimEnds } from "./char-trim.js";
 
+/** The file that makes a folder a skill. */
+export const SKILL_FILE = "SKILL.md";
+
 /**
  * Who a skill is, for state keying: only the skill's own package location
  * separates a repo skill from a global one that shares its id.

@@ -17,7 +17,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildEffectiveMcpConfig } from "./merger.js";
 import { applyProjectTrustGate, toPendingMcpServerWire } from "./project-trust.js";
-import type { McpSourceConfig } from "./types.js";
+import type { McpSourceConfig } from "../contracts/mcp-types.js";
 
 const CONTRACT_PATH = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),

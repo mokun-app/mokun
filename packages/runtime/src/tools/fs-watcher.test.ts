@@ -15,7 +15,7 @@ import {
   type WorkspaceWatcherOptions
 } from "./fs-watcher.js";
 import { directoryWatchBudget } from "./fs-watcher-walk.js";
-import { loadGitIgnoredDirectories } from "./watch-noise-path.js";
+import { loadGitIgnoredDirectories } from "../workspace/watch-noise-path.js";
 
 vi.mock("../utils/unknown-error.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../utils/unknown-error.js")>()),

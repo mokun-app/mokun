@@ -9,7 +9,11 @@
  */
 
 import { isRecord } from "../utils/unknown-record.js";
-import { DEFAULT_MCP_TIMEOUT_MS, type McpOAuthConfig, type McpServerConfig } from "./types.js";
+import {
+  DEFAULT_MCP_TIMEOUT_MS,
+  type McpOAuthConfig,
+  type McpServerConfig
+} from "../contracts/mcp-types.js";
 
 const OAUTH_STRING_FIELDS = ["clientId", "clientSecret", "clientMetadataUrl", "scope"] as const;
 

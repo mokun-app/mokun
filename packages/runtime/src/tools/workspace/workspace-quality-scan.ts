@@ -9,7 +9,7 @@ import {
   MAX_SCANNED_FILE_BYTES,
   resolveCandidateScanPaths
 } from "../../workspace/workspace-scan-utils.js";
-import { lexSource, maskSource, type LexToken } from "../source-lexer.js";
+import { lexSource, maskSource, type LexToken } from "../../utils/source-lexer.js";
 import { notJudgedField } from "../../workspace/third-party-source.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 

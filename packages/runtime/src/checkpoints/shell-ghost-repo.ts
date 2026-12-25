@@ -33,7 +33,7 @@ import path from "node:path";
 
 import { gitDeadline } from "../platform/learned-exec.js";
 import { HOST_GIT_INSPECT_CONFIG, HOST_GIT_LOCALE_ENV } from "../workspace/host-git.js";
-import { WATCH_NOISE_DIRECTORY_NAMES } from "../tools/watch-noise-path.js";
+import { WATCH_NOISE_DIRECTORY_NAMES } from "../workspace/watch-noise-path.js";
 import { GHOST_STATE_ENTRY, projectStatePath } from "../project-state/project-state-dir.js";
 import { LEGACY_CHECKPOINT_STORE_SEGMENTS } from "../utils/path-identity.js";
 import {

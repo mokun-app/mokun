@@ -1,4 +1,4 @@
-import { stripComments } from "../../tools/source-lexer.js";
+import { stripComments } from "../../utils/source-lexer.js";
 import type { ContractSignature } from "./types.js";
 
 const IMPLICIT_PARAMS = new Set(["self", "this", "_"]);

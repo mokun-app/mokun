@@ -7,7 +7,11 @@ import { writeEffectiveMcpConfig } from "./effective-config-writer.js";
 import { FOREIGN_MCP_CONFIG_FILES, readForeignMcpConfigs } from "./foreign-repo-config.js";
 import { buildEffectiveMcpConfig } from "./merger.js";
 import { applyProjectTrustGate, readProjectMcpTrust } from "./project-trust.js";
-import type { McpBuildResult, McpSourceConfig, McpValidationIssue } from "./types.js";
+import type {
+  McpBuildResult,
+  McpSourceConfig,
+  McpValidationIssue
+} from "../contracts/mcp-types.js";
 import { readAndValidateMcpFile, validateMcpConfigValue } from "./validator.js";
 import {
   discoverClaudePluginComponents,

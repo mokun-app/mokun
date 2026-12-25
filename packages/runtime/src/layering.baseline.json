@@ -46,22 +46,17 @@
   "mutual": [
     "agent/airlock <-> agent/presentation",
     "agent/airlock <-> tools",
-    "agent/contracts <-> tools",
     "agent/evidence <-> tools",
     "agent/formatters <-> agent/presentation",
     "agent/formatters <-> tools",
     "agent/policy <-> tools",
     "agent/presentation <-> tools",
     "agent/project-map <-> tools",
-    "app-help <-> skills",
     "chat <-> design",
     "chat <-> tools",
-    "checkpoints <-> tools",
     "design <-> skills",
     "design <-> tools",
-    "design <-> whiteboard",
     "local-engine <-> provider",
-    "mcp <-> tools",
     "models <-> settings",
     "skills <-> tools"
   ]

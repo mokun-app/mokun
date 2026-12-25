@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { EcosystemConsistencyFinding } from "./types.js";
 import { ecosystemPathExists } from "./path-index.js";
-import { lexSource, maskSource } from "../source-lexer.js";
+import { lexSource, maskSource } from "../../utils/source-lexer.js";
 
 /**
  * Capitalized names of `builtins` (CPython 3.13 `dir(builtins)`): only a capitalized

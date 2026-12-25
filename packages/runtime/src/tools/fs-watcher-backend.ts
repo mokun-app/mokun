@@ -7,7 +7,7 @@
 import { lstatSync, watch as nodeWatch } from "node:fs";
 
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import type { WatchNoiseFilter } from "./watch-noise-path.js";
+import type { WatchNoiseFilter } from "../workspace/watch-noise-path.js";
 
 export interface FsChangeEvent {
   event: "add" | "change" | "unlink" | "addDir" | "unlinkDir";

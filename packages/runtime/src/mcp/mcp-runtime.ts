@@ -14,7 +14,7 @@ import {
   type PendingMcpServerWire
 } from "./project-trust.js";
 import type { McpClientHandlers } from "./mcp-capabilities.js";
-import type { McpOAuthConfig } from "./types.js";
+import type { McpOAuthConfig } from "../contracts/mcp-types.js";
 import type { OsSecretStore } from "../utils/os-secret-core.js";
 
 import {

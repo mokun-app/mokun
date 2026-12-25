@@ -2,7 +2,7 @@
  * Source facts the integration check compares: top-level bindings and IIFE modules of
  * scripts, member calls, DOM ids and the local references of an HTML page.
  */
-import { stripComments } from "../source-lexer.js";
+import { stripComments } from "../../utils/source-lexer.js";
 import { resolveHtmlLocalRef } from "../reference-coherence.js";
 
 export interface HtmlLocalRef {

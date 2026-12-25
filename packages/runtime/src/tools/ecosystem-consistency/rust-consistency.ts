@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { EcosystemConsistencyFinding } from "./types.js";
 import { ecosystemPathExists } from "./path-index.js";
-import { stripComments } from "../source-lexer.js";
+import { stripComments } from "../../utils/source-lexer.js";
 
 function stripRustCommentsAndStrings(content: string): string {
   let out = stripComments(content, "lib.rs");

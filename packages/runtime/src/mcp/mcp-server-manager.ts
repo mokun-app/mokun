@@ -13,7 +13,7 @@ import { readForeignMcpConfigs } from "./foreign-repo-config.js";
 import { readMcpConfigDocument } from "./mcp-config-normalize.js";
 import { sharedMcpSecretVault, type McpSecretVault } from "./mcp-secret-vault.js";
 import { updateFileAtomic } from "../utils/atomic-write.js";
-import type { McpOAuthConfig } from "./types.js";
+import type { McpOAuthConfig } from "../contracts/mcp-types.js";
 import type { McpProbeTarget, McpStdioProbeTarget } from "./mcp-preflight.js";
 
 import {

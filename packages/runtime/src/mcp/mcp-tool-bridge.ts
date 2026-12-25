@@ -1,5 +1,5 @@
 import type { StdioMcpClient } from "./mcp-client.js";
-import { mcpDescriptionPrefix } from "./types.js";
+import { mcpDescriptionPrefix } from "../contracts/mcp-types.js";
 import type { McpSkillServer } from "./mcp-skill-mirror.js";
 import { connectMcpClient, HttpMcpClient } from "./mcp-client.js";
 import { serverHostClass } from "../utils/url-guard.js";

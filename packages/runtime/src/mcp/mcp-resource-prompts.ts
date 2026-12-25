@@ -1,5 +1,5 @@
 import type { StdioMcpClient, HttpMcpClient } from "./mcp-client.js";
-import { mcpDescriptionPrefix } from "./types.js";
+import { mcpDescriptionPrefix } from "../contracts/mcp-types.js";
 import {
   getPromptText,
   listPromptsText,

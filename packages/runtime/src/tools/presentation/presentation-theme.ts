@@ -1,4 +1,4 @@
-import { relativeLuminance as wcagLuminance } from "../../design/design-system-contrast.js";
+import { relativeLuminance as wcagLuminance } from "../../utils/design-system-contrast.js";
 import { normalizeHexColor } from "../document-writer.js";
 import type {
   HexColor,

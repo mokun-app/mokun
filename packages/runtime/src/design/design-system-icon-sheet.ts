@@ -1,6 +1,6 @@
 import { rasterizeHtml } from "../tools/browser-verify/render-export.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
-import { relativeLuminance } from "./design-system-contrast.js";
+import { relativeLuminance } from "../utils/design-system-contrast.js";
 import { iconSheetFile, type IconEntry } from "./design-system-icons.js";
 import { designWarning, type DesignWarning } from "./design-warning.js";
 import { escapeHtml } from "./office-slide-html/html.js";

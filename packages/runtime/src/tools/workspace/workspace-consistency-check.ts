@@ -11,7 +11,7 @@ import {
   workspaceScanPath
 } from "../../workspace/workspace-scan-utils.js";
 import { freeCapitalizedNames } from "../missing-imports.js";
-import { stripComments } from "../source-lexer.js";
+import { stripComments } from "../../utils/source-lexer.js";
 import {
   notJudgedField,
   thirdPartyKindOfPath,

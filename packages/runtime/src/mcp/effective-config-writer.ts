@@ -2,7 +2,7 @@ import { chmod } from "node:fs/promises";
 import path from "node:path";
 
 import { textHasSecret } from "../utils/redaction.js";
-import type { EffectiveMcpConfig, McpServerConfig } from "./types.js";
+import type { EffectiveMcpConfig, McpServerConfig } from "../contracts/mcp-types.js";
 import { openHarnessOwnedDir } from "../utils/harness-fs.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

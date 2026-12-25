@@ -10,7 +10,7 @@ import { normalizeRelPath } from "../workspace/workspace-scan-utils.js";
 import { validateSandbox } from "../workspace/guards.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { hasTemplateSyntax } from "./page-references.js";
-import { stripComments } from "./source-lexer.js";
+import { stripComments } from "../utils/source-lexer.js";
 
 export interface MissingRelativeImport {
   importer: string;

@@ -28,7 +28,7 @@ import { safeFetch } from "../tools/web/web-search-ssrf.js";
 import { failOpenBounds } from "../utils/deadline.js";
 import { opClass, startLearnedDeadline } from "../utils/learned-deadline.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
-import type { McpContentBlock } from "./mcp-result.js";
+import type { McpContentBlock } from "../utils/mcp-content-envelope.js";
 
 /**
  * Prior for fetching one image URL before this machine has samples.

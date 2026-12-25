@@ -243,7 +243,7 @@ computes differently (the page's own `--bg` / `--fg` defaults never reach `html`
 another canvas without a system paints `html` or `body` itself.
 
 **Systems read well.** A pack system's text roles reach WCAG AA on the grounds they are drawn on, in
-every theme block (`repairSystemContrast`, `packages/runtime/src/design/design-system-contrast.ts`, run
+every theme block (`repairSystemContrast`, `packages/runtime/src/utils/design-system-contrast.ts`, run
 over each staged `tokens.css`, upstream and authored; the stager logs one `contrast:` line per changed
 system and the file says so in its first comment): `--fg`, `--fg-2`, `--muted` 4.5:1 on `--bg`,
 `--surface`, `--surface-warm`; `--meta`, the faint caption tier, 3:1 (the large-text bar) on `--bg` and

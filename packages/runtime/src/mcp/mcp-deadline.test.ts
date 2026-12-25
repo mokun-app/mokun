@@ -10,7 +10,7 @@ import {
   mcpOuterDeadlineMs,
   withMcpDeadline
 } from "./mcp-deadline.js";
-import { DEFAULT_MCP_TIMEOUT_MS } from "./types.js";
+import { DEFAULT_MCP_TIMEOUT_MS } from "../contracts/mcp-types.js";
 
 const BOUNDS = {
   floorMs: DEFAULT_MCP_TIMEOUT_MS,

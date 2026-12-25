@@ -6,7 +6,7 @@
  * A folder inside a git repository is walked without the directories its
  * `.gitignore` rules ignore: dependencies, build and collected static output,
  * container data — copies and products of code that lives elsewhere. The
- * workspace watcher leaves the same directories out (`tools/watch-noise-path.ts`),
+ * workspace watcher leaves the same directories out (`workspace/watch-noise-path.ts`),
  * so a change in one never brings a file back.
  */
 
@@ -18,7 +18,7 @@ import {
   loadGitIgnoredDirectories,
   type IgnoredDirectories,
   type IgnoredDirectoryLoader
-} from "../tools/watch-noise-path.js";
+} from "../workspace/watch-noise-path.js";
 import {
   type CandidateFile,
   isCloudPlaceholder,

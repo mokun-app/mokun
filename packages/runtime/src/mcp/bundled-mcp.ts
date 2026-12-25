@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { DEFAULT_MCP_TIMEOUT_MS } from "./types.js";
+import { DEFAULT_MCP_TIMEOUT_MS } from "../contracts/mcp-types.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 /**

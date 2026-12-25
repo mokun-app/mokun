@@ -5,7 +5,7 @@ import type {
   McpServerConfig,
   McpSourceConfig,
   McpValidationIssue
-} from "./types.js";
+} from "../contracts/mcp-types.js";
 
 interface IndexedServer {
   server: McpServerConfig;

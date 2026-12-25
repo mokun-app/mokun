@@ -10,7 +10,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { SKILL_FILE } from "../skills/skill-discovery-walk.js";
+import { SKILL_FILE } from "../utils/skill-paths.js";
 
 export const APP_HELP_SKILL_ID = "mokun-help";
 

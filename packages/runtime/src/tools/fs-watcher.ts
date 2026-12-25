@@ -32,7 +32,7 @@ import {
   NO_WATCH_NOISE,
   type IgnoredDirectoryLoader,
   type WatchNoiseFilter
-} from "./watch-noise-path.js";
+} from "../workspace/watch-noise-path.js";
 
 export type { FsChangeEvent, FsWatchFn } from "./fs-watcher-backend.js";
 

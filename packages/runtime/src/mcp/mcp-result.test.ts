@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  formatMcpCircuitOpenError,
-  formatMcpToolResult,
-  unwrapMcpContentEnvelope
-} from "./mcp-result.js";
+import { formatMcpCircuitOpenError, formatMcpToolResult } from "./mcp-result.js";
+import { unwrapMcpContentEnvelope } from "../utils/mcp-content-envelope.js";
 import { splitDualChannelTrailer } from "../agent/airlock/dual-channel.js";
 
 describe("unwrapMcpContentEnvelope", () => {

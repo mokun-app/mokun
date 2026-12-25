@@ -42,7 +42,7 @@ export {
   type WorkspaceChangeBatch
 } from "./tools/workspace/workspace-change-feed.js";
 export { expandHome } from "./workspace/workspace-path-resolve.js";
-export { isWatchNoisePath, WATCH_NOISE_DIRECTORY_NAMES } from "./tools/watch-noise-path.js";
+export { isWatchNoisePath, WATCH_NOISE_DIRECTORY_NAMES } from "./workspace/watch-noise-path.js";
 export {
   getLoginShellEnv,
   resetLoginShellEnvCache,

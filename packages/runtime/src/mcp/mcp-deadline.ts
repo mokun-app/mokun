@@ -16,7 +16,7 @@ import {
   type OpClass
 } from "../utils/learned-deadline.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
-import { DEFAULT_MCP_TIMEOUT_MS } from "./types.js";
+import { DEFAULT_MCP_TIMEOUT_MS } from "../contracts/mcp-types.js";
 
 export type McpOperation = "connect" | "list" | "call";
 

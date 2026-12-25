@@ -1,4 +1,4 @@
-import { mcpDescriptionPrefix } from "../mcp/types.js";
+import { mcpDescriptionPrefix } from "../contracts/mcp-types.js";
 import type { RiskTier } from "../permissions/policy-engine.js";
 import type { RankableTool } from "./tool-reranker.js";
 

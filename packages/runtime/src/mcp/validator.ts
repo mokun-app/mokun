@@ -5,7 +5,7 @@ import type {
   McpSourceConfig,
   McpSourceKind,
   McpValidationIssue
-} from "./types.js";
+} from "../contracts/mcp-types.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { normalizeMcpOAuthConfig, readMcpConfigDocument } from "./mcp-config-normalize.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";

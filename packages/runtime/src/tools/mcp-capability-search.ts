@@ -19,7 +19,7 @@
 
 import { createHash } from "node:crypto";
 
-import { mcpDescriptionPrefix } from "../mcp/types.js";
+import { mcpDescriptionPrefix } from "../contracts/mcp-types.js";
 import type { McpConnectorCatalogEntry } from "../mcp/connector-catalog.js";
 import { canonicalJson } from "../utils/canonical-json.js";
 import { chatToolGroupLabels } from "./chat-tool-groups.js";

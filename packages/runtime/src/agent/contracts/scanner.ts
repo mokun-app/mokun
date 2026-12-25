@@ -5,7 +5,7 @@ import {
   findAuthoredFiles,
   normalizeRelPath
 } from "../../workspace/workspace-scan-utils.js";
-import { stripComments } from "../../tools/source-lexer.js";
+import { stripComments } from "../../utils/source-lexer.js";
 import type {
   ContractBinding,
   ContractBindingKind,
