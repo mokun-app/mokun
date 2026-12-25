@@ -20,7 +20,7 @@ import { generatingChatCount } from "@mokun/runtime";
 import { startAgentRun } from "./agent-run-launcher.js";
 import { applyRunRetention } from "@mokun/runtime";
 import { AgentScheduler, LOCK_STALE_MS, type ScheduledAgent } from "./agent-scheduler.js";
-import { createSchedulerLock, schedulerLockPath } from "./agent-scheduler-lock.js";
+import { createSchedulerLock, schedulerLockPath } from "@mokun/runtime";
 
 function modifiedAt(file: string): number | undefined {
   try {

@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { workingFolderIpcDeps } from "./ipc-deps-project.js";
-import { hashWorkspace } from "./lockfile.js";
+import { hashWorkspace } from "@mokun/runtime";
 import {
   addressedProject,
   namedProject,

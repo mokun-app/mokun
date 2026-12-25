@@ -1,5 +1,5 @@
 // RuntimeLeaseReap.swift
-// Pure lease reap policy mirroring packages/cli/src/gui/lockfile.ts `decideReap`
+// Pure lease reap policy mirroring packages/runtime/src/platform/lockfile.ts `decideReap`
 // (Harness 2.0 §7.3 / Phase 6). Process kill stays out of this module.
 
 import Foundation

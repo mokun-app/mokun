@@ -13,7 +13,7 @@ import { listSessions, type CompanionAccess, type IpcServerDeps } from "@mokun/r
 
 import { classifyChatSession } from "@mokun/runtime";
 import { findPhoneListenerLease } from "./lease.js";
-import { canonicalizePath } from "./lockfile.js";
+import { canonicalizePath } from "@mokun/runtime";
 
 type CodeProjects = Awaited<ReturnType<NonNullable<IpcServerDeps["listCodeProjects"]>>>;
 

@@ -181,3 +181,6 @@ export * from "./agent/agent-runs/agent-run-hub.js";
 export * from "./agent/agent-runs/agent-run-chat-list.js";
 export * from "./agent/agent-runs/agent-run-lane.js";
 export * from "./agent/agent-runs/agent-preflight.js";
+export * from "./platform/lockfile.js";
+export * from "./platform/named-lease.js";
+export * from "./agent/agent-runs/agent-scheduler-lock.js";

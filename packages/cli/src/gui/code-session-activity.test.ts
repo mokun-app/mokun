@@ -12,7 +12,7 @@ import {
   toLeaseActivity
 } from "./code-session-activity.js";
 import { listCodeLeaseActivity, updateLeaseActivity } from "./lease.js";
-import { getRunDir, writeLockfile } from "./lockfile.js";
+import { getRunDir, writeLockfile } from "@mokun/runtime";
 
 const idle: SessionActivity = {
   status: "idle",

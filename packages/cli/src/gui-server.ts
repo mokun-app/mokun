@@ -15,7 +15,7 @@ import { ProjectContexts } from "./gui/project-context.js";
 import { runStartupMigrations } from "./gui/migrations.js";
 import { ensureChatProjectIndex } from "@mokun/runtime";
 import { createAttachmentRegistry } from "./gui/attachment-wiring.js";
-import { deleteLockfile } from "./gui/lockfile.js";
+import { deleteLockfile } from "@mokun/runtime";
 import {
   hardShutdown,
   installCrashGuards,

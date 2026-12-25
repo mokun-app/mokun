@@ -17,7 +17,7 @@ import { startAgentRun, type AgentRunStart } from "./agent-run-launcher.js";
 import { AgentRunLedger } from "@mokun/runtime";
 import { applyRunRetention } from "@mokun/runtime";
 import { AgentScheduler, LOCK_STALE_MS, type ScheduledAgent } from "./agent-scheduler.js";
-import { createSchedulerLock, schedulerLockPath } from "./agent-scheduler-lock.js";
+import { createSchedulerLock, schedulerLockPath } from "@mokun/runtime";
 import { harness, project, saveAgent } from "./agent-runs-test-harness.js";
 
 vi.mock("@mokun/runtime", async (importOriginal) => ({

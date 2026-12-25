@@ -11,7 +11,7 @@ import {
   type PhoneListener
 } from "./phone-listener.js";
 import { phoneFocusCell } from "./focus-cell.js";
-import { hashWorkspace } from "./lockfile.js";
+import { hashWorkspace } from "@mokun/runtime";
 import {
   createSessionHostFixture,
   GatedGateway,

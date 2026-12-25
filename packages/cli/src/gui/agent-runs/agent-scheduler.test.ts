@@ -14,7 +14,7 @@ import {
   scheduleTriggerKey,
   type ScheduledAgent
 } from "./agent-scheduler.js";
-import { createSchedulerLock, schedulerLockPath } from "./agent-scheduler-lock.js";
+import { createSchedulerLock, schedulerLockPath } from "@mokun/runtime";
 
 const ROOT = "/projects/alpha";
 const HOUR = 3_600_000;

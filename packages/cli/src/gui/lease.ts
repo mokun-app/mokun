@@ -12,7 +12,7 @@ import {
   safeUnlink,
   writeLeaseFile,
   type LockfileData
-} from "./lockfile.js";
+} from "@mokun/runtime";
 import { processIsAlive } from "@mokun/runtime";
 
 /** @provenance derived — a third of `HEARTBEAT_STALE_MS`: three missed beats make a lease stale. */

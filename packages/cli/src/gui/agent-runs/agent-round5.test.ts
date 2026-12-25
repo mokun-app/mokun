@@ -4,12 +4,12 @@ import { makeTempDir } from "@mokun/core/test-support";
 import { isTerminalStatus, type AgentCatalogEntry, type SessionActivity } from "@mokun/runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createNamedLease } from "../named-lease.js";
+import { createNamedLease } from "@mokun/runtime";
 import { AgentRunLedger } from "@mokun/runtime";
 import { keepsRuntimeAlive, agentPauseKey } from "@mokun/runtime";
 import { pruneLedger } from "./agent-ledger-prune.js";
 import { AgentScheduler, LOCK_STALE_MS, type ScheduledAgent } from "./agent-scheduler.js";
-import { createSchedulerLock, schedulerLockPath } from "./agent-scheduler-lock.js";
+import { createSchedulerLock, schedulerLockPath } from "@mokun/runtime";
 import { orphanPatch, queuedRunVerdict } from "@mokun/runtime";
 import { harness, project, saveAgent } from "./agent-runs-test-harness.js";
 import { scheduledWorkspace } from "@mokun/runtime";

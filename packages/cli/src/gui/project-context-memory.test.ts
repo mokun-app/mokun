@@ -6,7 +6,7 @@ import { defaultSettings, type AppSettings } from "@mokun/runtime";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
-import { hashWorkspace } from "./lockfile.js";
+import { hashWorkspace } from "@mokun/runtime";
 import { ProjectContexts, projectMemoryHashes, projectMemoryScope } from "./project-context.js";
 
 function bootCodeWorkspace(memoryLinks?: string[]) {

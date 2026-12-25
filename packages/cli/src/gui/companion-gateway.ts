@@ -34,7 +34,7 @@ import {
 } from "./companion-proxy.js";
 import { followCodeConversationIds } from "./companion-session-route.js";
 import { hardShutdown, installCrashGuards, safeErrorMessage } from "./hard-shutdown.js";
-import { deleteLockfile } from "./lockfile.js";
+import { deleteLockfile } from "@mokun/runtime";
 import { runShutdown } from "./runtime-shutdown.js";
 
 /** The port a phone pairs with unless the Mac app names another. @provenance contract */

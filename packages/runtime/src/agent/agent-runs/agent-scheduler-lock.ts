@@ -1,12 +1,16 @@
 // ── Scheduler lease ─────────────────────────────────────────────────────────
 // RuntimeManager may keep two chat runtimes on one config dir; both read the
 // same agent definitions and ledger, so only one may fire schedules and folder
-// triggers. The lease itself is `gui/named-lease.ts` `createNamedLease`; this names
+// triggers. The lease itself is `platform/named-lease.ts` `createNamedLease`; this names
 // it: one per config dir (chat) or per code workspace.
 import { createHash } from "node:crypto";
 import path from "node:path";
 
-import { createNamedLease, type NamedLease, type NamedLeaseOptions } from "../named-lease.js";
+import {
+  createNamedLease,
+  type NamedLease,
+  type NamedLeaseOptions
+} from "../../platform/named-lease.js";
 
 export type SchedulerLock = NamedLease;
 export type SchedulerLockOptions = NamedLeaseOptions;

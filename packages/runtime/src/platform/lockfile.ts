@@ -4,14 +4,9 @@ import path from "node:path";
 
 import { getRuntimeRunDir } from "@mokun/core";
 
-import {
-  unknownErrorMessage,
-  noteSuppressedError,
-  readPidStartTime,
-  readPidStartTimeAsync,
-  canonicalizePath,
-  hashWorkspace
-} from "@mokun/runtime";
+import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
+import { readPidStartTime, readPidStartTimeAsync } from "../utils/process-identity.js";
+import { canonicalizePath, hashWorkspace } from "../utils/canonical-path.js";
 
 export function getRunDir(): string {
   return getRuntimeRunDir(os.homedir());

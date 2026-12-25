@@ -10,7 +10,7 @@ import {
   readPidStartTime,
   safeUnlink,
   type LockfileData
-} from "./lockfile.js";
+} from "@mokun/runtime";
 import { processIsAlive } from "@mokun/runtime";
 
 /**

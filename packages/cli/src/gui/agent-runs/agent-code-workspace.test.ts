@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { agentDefinitionDirs } from "@mokun/runtime";
 import { scheduledAgents } from "@mokun/runtime";
 import { harness, saveAgent } from "./agent-runs-test-harness.js";
-import { createSchedulerLock, schedulerLockPath } from "./agent-scheduler-lock.js";
+import { createSchedulerLock, schedulerLockPath } from "@mokun/runtime";
 import { scanTriggers, composeAgentsStatus } from "@mokun/runtime";
 import { AgentRunLedger } from "@mokun/runtime";
 

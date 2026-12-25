@@ -25,7 +25,7 @@ import {
   type ScheduleDueDeps
 } from "./agent-schedule-due.js";
 import type { AgentRunLedger } from "@mokun/runtime";
-import type { SchedulerLock } from "./agent-scheduler-lock.js";
+import type { SchedulerLock } from "@mokun/runtime";
 
 export interface ScheduledAgent {
   project: AgentProject;

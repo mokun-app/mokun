@@ -10,7 +10,7 @@ import {
   readChatProjectIndex,
   removeChatProjectFromIndex
 } from "@mokun/runtime";
-import { hashWorkspace } from "./lockfile.js";
+import { hashWorkspace } from "@mokun/runtime";
 import { deleteStoredChat, purgeOrphanProjectChats } from "./orphan-project-chats.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 

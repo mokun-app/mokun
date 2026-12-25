@@ -21,7 +21,7 @@ import {
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { servesPhone } from "./phone-listener.js";
-import { getRunDir } from "./lockfile.js";
+import { getRunDir } from "@mokun/runtime";
 import {
   LEASE_HEARTBEAT_MS,
   listCodeLeaseActivity,

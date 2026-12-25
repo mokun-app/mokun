@@ -8,7 +8,7 @@ import {
   listCodeProjects,
   wakeCodeProject
 } from "./companion-code-projects.js";
-import { hashWorkspace } from "./lockfile.js";
+import { hashWorkspace } from "@mokun/runtime";
 import {
   createSessionHostFixture,
   GatedGateway,

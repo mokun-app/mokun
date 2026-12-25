@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { buildIpcServerDeps, type BuildIpcServerDepsExtras } from "../gui/build-ipc-server-deps.js";
 import { listLiveRuntimeLeases } from "../gui/lease.js";
-import { deleteLockfile, writeLockfile } from "../gui/lockfile.js";
+import { deleteLockfile, writeLockfile } from "@mokun/runtime";
 import {
   createSessionHostFixture,
   GatedGateway,

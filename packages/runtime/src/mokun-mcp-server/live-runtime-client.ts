@@ -1,7 +1,7 @@
 /**
  * Client of a RUNNING Mokun runtime's IPC (`ipc/ipc-server.ts`): the same
  * authenticated HTTP API the Mac, Companion and Tauri clients use. Found
- * through the runtime's lease (`packages/cli/src/gui/lockfile.ts`, 0600 file
+ * through the runtime's lease (`packages/runtime/src/platform/lockfile.ts`, 0600 file
  * with port + token); the token stays inside this client — it is sent as the
  * `X-Mokun-Token` header and never appears in a result or an error message.
  */

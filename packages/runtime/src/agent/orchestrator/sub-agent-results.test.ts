@@ -21,14 +21,14 @@ describe("SubAgentResultCompactor", () => {
     const compactor = new SubAgentResultCompactor();
     const raw = [
       "[sub-agent Glyph completed] id: subagent-1, type: general",
-      "Files written: packages/cli/src/gui/lockfile.ts",
+      "Files written: packages/runtime/src/platform/lockfile.ts",
       "",
       "Split the lock handling out of the server into lockfile.ts.",
       "```sub_agent_result",
       JSON.stringify({
         status: "completed",
         summary: "Split the server responsibilities.",
-        files_changed: ["packages/cli/src/gui/lockfile.ts"],
+        files_changed: ["packages/runtime/src/platform/lockfile.ts"],
         tests_run: ["npm run typecheck"]
       }),
       "```"
@@ -36,11 +36,11 @@ describe("SubAgentResultCompactor", () => {
     const result = compactor.compact(raw);
 
     expect(result.split("\n")[0]).toBe("[sub-agent Glyph completed] id: subagent-1, type: general");
-    expect(result).toContain("Files written: packages/cli/src/gui/lockfile.ts");
+    expect(result).toContain("Files written: packages/runtime/src/platform/lockfile.ts");
     expect(result).toContain("Split the lock handling out of the server");
     expect(result).not.toContain("```sub_agent_result");
     expect(result).toContain("Tests/checks run:");
-    expect(compactor.claimedFiles(raw)).toEqual(["packages/cli/src/gui/lockfile.ts"]);
+    expect(compactor.claimedFiles(raw)).toEqual(["packages/runtime/src/platform/lockfile.ts"]);
   });
 
   it("keeps an explore agent's findings — the report is the deliverable", () => {

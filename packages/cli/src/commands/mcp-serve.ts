@@ -1,7 +1,7 @@
 // `mokun mcp` — Mokun as an MCP server on stdio for other agents (Claude
 // Code, Cursor, Codex). The tools live in the runtime (`mokun-mcp-server/`);
 // this wires the host: running runtimes from their leases (0600 files with
-// port + token, `gui/lockfile.ts` — no new listener, no second discovery
+// port + token, `platform/lockfile.ts` — no new listener, no second discovery
 // file), the headless run (`mokun exec` child), the memory database and the
 // chat-project names. stdout is the JSON-RPC channel: every log goes to stderr.
 import os from "node:os";
@@ -17,7 +17,7 @@ import {
 
 import { classifyChatSession } from "@mokun/runtime";
 import { listLiveRuntimeLeases } from "../gui/lease.js";
-import { hashWorkspace } from "../gui/lockfile.js";
+import { hashWorkspace } from "@mokun/runtime";
 import { probeIncumbentHealth } from "../gui/lockfile-reaper.js";
 import { routeConsoleToStderr } from "../headless-exec.js";
 import { createExecTaskRunner } from "./mcp-run-task.js";

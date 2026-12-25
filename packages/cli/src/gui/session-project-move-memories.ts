@@ -2,7 +2,7 @@ import { noteSuppressedError } from "@mokun/runtime";
 
 import { isGenericChatWorkspace } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { hashWorkspace } from "./lockfile.js";
+import { hashWorkspace } from "@mokun/runtime";
 import { memoryEnabledFor } from "./project-context.js";
 
 /**

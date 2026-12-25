@@ -10,7 +10,7 @@ import { companionPathRootsOf, sessionIpcDeps } from "./ipc-deps-session.js";
 import { sessionRemovalIpcDeps } from "./ipc-deps-session-removal.js";
 import { openBackgroundSession } from "./ipc-session-deps.js";
 import { classifyChatSession } from "@mokun/runtime";
-import { hashWorkspace } from "./lockfile.js";
+import { hashWorkspace } from "@mokun/runtime";
 import {
   createSessionHostFixture,
   GatedGateway,

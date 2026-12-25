@@ -9,10 +9,10 @@ import {
 } from "node:fs";
 import path from "node:path";
 
-import { noteSuppressedError } from "@mokun/runtime";
+import { noteSuppressedError } from "../utils/unknown-error.js";
 
 import { decideReap, readPidStartTimeAsync } from "./lockfile.js";
-import { processIsAlive } from "@mokun/runtime";
+import { processIsAlive } from "./process-liveness.js";
 
 // ── Named exclusive lease ───────────────────────────────────────────────────
 // A lease for one named job (the agent scheduler, per config dir or workspace)
