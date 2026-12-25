@@ -6,7 +6,7 @@
 // session fields on `ctx`) are read-only views of the FOCUSED scope, for
 // focus-level code only: IPC defaults, boot, settings fan-out.
 import { grantedFoldersChanged } from "./granted-folders.js";
-import { effectiveWorkingFolder } from "./project-context.js";
+import { effectiveWorkingFolder } from "@mokun/runtime";
 import { endShellSessionWork, LiveSessionHost } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";

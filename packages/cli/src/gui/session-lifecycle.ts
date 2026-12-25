@@ -44,7 +44,7 @@ import {
   chatProjectRootOfSession,
   provisionSessionWorktree
 } from "./session-worktree-wiring.js";
-import { focusedProject, projectRootOf } from "./project-context.js";
+import { focusedProject, projectRootOf } from "@mokun/runtime";
 import { reapplyRunGrants } from "@mokun/runtime";
 import { agentRunHub } from "@mokun/runtime";
 import { restoreSessionPinsFromRecord } from "./session-pins-wiring.js";

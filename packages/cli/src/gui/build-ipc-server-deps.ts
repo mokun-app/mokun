@@ -23,7 +23,7 @@ import {
   memoryEnabledFor,
   namedProjectMemory,
   namedProjectRoot
-} from "./project-context.js";
+} from "@mokun/runtime";
 import {
   focusedFilesRevision,
   followFocusedProjectFeed,

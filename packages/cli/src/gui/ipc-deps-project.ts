@@ -22,7 +22,7 @@ import {
   namedProject,
   refreshedProject,
   refreshedProjects
-} from "./project-context.js";
+} from "@mokun/runtime";
 import { notifyProjectFilesChanged } from "./project-feed.js";
 import { projectSettingsFor } from "./provider-bootstrap.js";
 import {

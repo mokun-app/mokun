@@ -3,7 +3,7 @@ import { noteSuppressedError } from "@mokun/runtime";
 import { isGenericChatWorkspace } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { hashWorkspace } from "@mokun/runtime";
-import { memoryEnabledFor } from "./project-context.js";
+import { memoryEnabledFor } from "@mokun/runtime";
 
 /**
  * Copy the memories chat `sessionId` wrote in the source project to the target

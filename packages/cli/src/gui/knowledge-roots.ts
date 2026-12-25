@@ -5,7 +5,7 @@ import { isPathInsideOrSame } from "@mokun/core";
 import type { InContextFile, ProjectKnowledgeSource } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { effectiveWorkingFolder, projectOf, type ProjectContext } from "./project-context.js";
+import { effectiveWorkingFolder, projectOf, type ProjectContext } from "@mokun/runtime";
 import type { SessionScope } from "./session-scope.js";
 
 /** Read-only roots the project grants its chats (documents, context paths). */

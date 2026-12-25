@@ -12,6 +12,9 @@ import { parseSource, propertyAccesses } from "../../../../scripts/release/sourc
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
+/** The per-scope modules the runtime owns: the same rule holds where their host stands in for `ctx`. */
+const RUNTIME_SESSION = "../../../runtime/src/agent/session";
+
 const PER_SCOPE_MODULES = [
   "session-scope.ts",
   "session-host.ts",
@@ -22,7 +25,9 @@ const PER_SCOPE_MODULES = [
   "wire-agent-controller.ts",
   "attachment-wiring.ts",
   "session-messaging-wiring.ts",
-  "project-context.ts"
+  `${RUNTIME_SESSION}/project-context.ts`,
+  `${RUNTIME_SESSION}/session-persist.ts`,
+  `${RUNTIME_SESSION}/session-serving.ts`
 ];
 
 const FOCUSED_VIEWS = new Set([
@@ -57,15 +62,16 @@ describe("session scope ratchet", () => {
 const PROCESS_ROOT_READS: Record<string, number> = {
   // Owners: the scope → project resolution and its process-root fallback (project-context.ts
   // also knows the shared space a client may name).
-  "session-worktree-wiring.ts": 7,
-  "project-context.ts": 4,
+  "session-worktree-wiring.ts": 6,
+  [`${RUNTIME_SESSION}/project-context.ts`]: 5,
   // The user's terminal panel runs in the process root.
   "wire-builtin-tool-executor.ts": 1,
   // Shared services wired once per process (sandbox readiness at boot).
   "wire-agent-controller.ts": 1,
   // Code-mode attachment layout (chat resolves the session's project).
   "attachment-wiring.ts": 1,
-  // A legacy record without a stored root ran in the process root.
+  // A legacy record without a stored root ran in the process root; the cli side hands the root over.
+  [`${RUNTIME_SESSION}/session-persist.ts`]: 1,
   "session-persist.ts": 1
 };
 

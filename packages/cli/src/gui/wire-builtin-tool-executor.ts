@@ -50,7 +50,7 @@ import {
   projectMemoryHashes,
   projectOf,
   projectRootOf
-} from "./project-context.js";
+} from "@mokun/runtime";
 import { memoryOfferFor } from "./memory-offer.js";
 import { knowledgeIndexOf } from "./scoped-knowledge-index.js";
 import { synthesizedSkillInstaller } from "./skill-install-wiring.js";

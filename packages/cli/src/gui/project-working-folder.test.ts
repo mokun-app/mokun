@@ -17,7 +17,7 @@ import { grantedFolderRoots } from "./granted-folders.js";
 import { chatProjectIpcDeps } from "./ipc-deps-project.js";
 import { applyChatWorkingFolder } from "./session-persist.js";
 import { knowledgeRootsOf } from "./knowledge-roots.js";
-import { effectiveWorkingFolder } from "./project-context.js";
+import { effectiveWorkingFolder } from "@mokun/runtime";
 import { moveSessionToProject } from "./session-project-move.js";
 import { knowledgeIndexOf } from "./scoped-knowledge-index.js";
 import { persistProjectSettingsFor } from "./provider-bootstrap.js";

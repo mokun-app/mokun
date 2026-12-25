@@ -70,7 +70,7 @@ import {
 } from "./session-worktree-wiring.js";
 import { restoreSessionPinsFromRecord } from "./session-pins-wiring.js";
 import { purgeIncognitoScope, registerIncognitoScope } from "./incognito-session-wiring.js";
-import { applyProjectToScope } from "./project-context.js";
+import { applyProjectToScope } from "@mokun/runtime";
 import { bindScopeSkills } from "./skill-projects.js";
 import {
   hydrateContextEpochFromSession,

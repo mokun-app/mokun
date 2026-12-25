@@ -24,7 +24,7 @@ import {
   moveDesignToFolder,
   updateDesignFolder
 } from "@mokun/runtime";
-import { ProjectContexts, memoryEnabledFor, projectOf } from "./project-context.js";
+import { ProjectContexts, memoryEnabledFor, projectOf } from "@mokun/runtime";
 
 const dirs: string[] = [];
 

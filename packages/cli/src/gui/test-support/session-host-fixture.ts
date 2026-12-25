@@ -25,7 +25,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { createAttachmentRegistry } from "../attachment-wiring.js";
 import { FolderManifestCache } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { ProjectContexts } from "../project-context.js";
+import { ProjectContexts } from "@mokun/runtime";
 import { installFocusedSessionView, SessionHost } from "../session-host.js";
 import { openBootSession, setupSessionLifecycle } from "../session-lifecycle.js";
 import { UnsavedSessionStash } from "../unsaved-session-stash.js";

@@ -8,12 +8,7 @@ import { type ChatCompletionRequest, saveAllowedPathEntries } from "@mokun/runti
 
 import { attachChatProjectReadOnlyPath, createChatProject } from "@mokun/runtime";
 import { knowledgeRootsOf, narrowKnowledgeSearch } from "./knowledge-roots.js";
-import {
-  chatScopeSummary,
-  projectMemoryScope,
-  projectOf,
-  projectRootOf
-} from "./project-context.js";
+import { chatScopeSummary, projectMemoryScope, projectOf, projectRootOf } from "@mokun/runtime";
 import { openInDesign } from "@mokun/runtime";
 import { listFocusedProjectSessions } from "./session-lifecycle.js";
 import { sessionMessagingHost } from "./session-messaging-wiring.js";

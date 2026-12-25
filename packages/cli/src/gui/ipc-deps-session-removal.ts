@@ -2,7 +2,7 @@ import path from "node:path";
 import { deleteChatProjectData, type IpcServerDeps } from "@mokun/runtime";
 import { hostFocusCell, type FocusCell } from "./focus-cell.js";
 import { refocusAfterRemoval } from "./session-lifecycle.js";
-import { projectRootOf } from "./project-context.js";
+import { projectRootOf } from "@mokun/runtime";
 import {
   deletedChatProjectIds,
   isOrphanProjectRoot,

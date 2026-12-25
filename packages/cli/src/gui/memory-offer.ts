@@ -12,7 +12,7 @@ import {
 
 import { existingAgentRunHub } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { projectOf } from "./project-context.js";
+import { projectOf } from "@mokun/runtime";
 import type { SessionScope } from "./session-scope.js";
 import { createSettingsUpdater } from "./settings-apply.js";
 

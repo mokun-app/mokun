@@ -1,6 +1,6 @@
 // ── Project context ────────────────────────────────────────────────────────
 // A chat runtime serves chats of SEVERAL projects at once: "project" lives on
-// the conversation (`SessionScope.workspaceOverride`, resolved by
+// the conversation (`ProjectScope.workspaceOverride`, resolved by
 // `chatProjectRootFor`), not on the process. Everything a chat derives from
 // its project — the summary head and tail (design line + sentinel), the read
 // grants, the knowledge sources, the memory scope, the structural skills —
@@ -13,12 +13,15 @@
 import path from "node:path";
 import {
   designProjectAdmissibleSkillIds,
-  designProjectSkillIds,
-  noteSuppressedError,
-  type MemoryService,
-  type DesignProjectFact,
-  type MemoryProjectScope
-} from "@mokun/runtime";
+  designProjectSkillIds
+} from "../../design/design-pack.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
+import type { AppSettings } from "../../settings/app-settings.js";
+import type { MemoryContextInjector } from "../../memory/memory-context-injector.js";
+import type { MemoryService } from "../../memory/memory-service.js";
+import type { SkillService } from "../../skills/service.js";
+import type { DesignProjectFact } from "../../design/design-project.js";
+import type { MemoryProjectScope } from "../../memory/memory-injection-config.js";
 
 import {
   buildChatWorkspaceSummary,
@@ -26,18 +29,49 @@ import {
   isGenericChatWorkspace,
   renderChatWorkspaceSummary,
   type ChatWorkspaceContext
-} from "@mokun/runtime";
+} from "../../chat/chat-project-context.js";
 import {
   findChatProject,
   managedChatProjectRoot,
   projectWorkingFolderPathOf
-} from "@mokun/runtime";
-import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { hashWorkspace } from "@mokun/runtime";
-import { resolveMemoryFeatureEnabled } from "@mokun/runtime";
-import { resolveMemoryLinks, type ResolvedMemoryLinks } from "@mokun/runtime";
-import type { SessionScope } from "./session-scope.js";
-import { chatProjectRootFor } from "./session-worktree-wiring.js";
+} from "../../chat/chat-project-index.js";
+import { hashWorkspace } from "../../utils/canonical-path.js";
+import { resolveMemoryFeatureEnabled } from "../../memory/memory-feature-gate.js";
+import { resolveMemoryLinks, type ResolvedMemoryLinks } from "../../chat/memory-links.js";
+
+/** What project resolution reads of a live conversation. */
+export interface ProjectScope {
+  workspaceOverride: string | null;
+  workingFolder: string | null;
+  incognito?: boolean;
+  readonly skillService: SkillService;
+  readonly memoryInjector: MemoryContextInjector | undefined;
+}
+
+/** What project resolution reads of the process that holds the conversations. */
+export interface ProjectHost {
+  isChatMode: boolean;
+  configDir: string;
+  workspaceRoot: string;
+  settings: AppSettings;
+  projects: ProjectContexts;
+  sessionHost: {
+    hasFocus(): boolean;
+    readonly focused: ProjectScope;
+    liveScopes(): readonly ProjectScope[];
+  };
+  memoryService: MemoryService | undefined;
+  memoryInjector: MemoryContextInjector | undefined;
+  refreshWorkspaceSummary: (root?: string) => Promise<void>;
+}
+
+/** The chat project a session belongs to: its own attribution, else this process's root. */
+export function chatProjectRootFor(
+  ctx: Pick<ProjectHost, "workspaceRoot">,
+  scope: Pick<ProjectScope, "workspaceOverride">
+): string {
+  return scope.workspaceOverride ?? ctx.workspaceRoot;
+}
 
 export interface ProjectContext {
   /** The project root (resolved). */
@@ -75,7 +109,7 @@ function resolveCodeMemoryLinks(host: ProjectContextHost, root: string): Resolve
   });
 }
 
-type ProjectContextHost = Pick<GuiRuntimeContext, "configDir" | "isChatMode" | "settings">;
+type ProjectContextHost = Pick<ProjectHost, "configDir" | "isChatMode" | "settings">;
 
 /**
  * The per-root cache. `get` never waits (a chat of a project whose context is
@@ -202,8 +236,8 @@ export class ProjectContexts {
 
 /** The project a conversation belongs to (code mode: the process's one project). */
 export function projectRootOf(
-  ctx: Pick<GuiRuntimeContext, "isChatMode" | "workspaceRoot">,
-  scope: Pick<SessionScope, "workspaceOverride">
+  ctx: Pick<ProjectHost, "isChatMode" | "workspaceRoot">,
+  scope: Pick<ProjectScope, "workspaceOverride">
 ): string {
   return path.resolve(ctx.isChatMode ? chatProjectRootFor(ctx, scope) : ctx.workspaceRoot);
 }
@@ -214,8 +248,8 @@ export function projectRootOf(
  * Workspace; code mode's one project).
  */
 export function managedProjectRootOf(
-  ctx: Pick<GuiRuntimeContext, "isChatMode" | "configDir" | "workspaceRoot">,
-  scope: Pick<SessionScope, "workspaceOverride">
+  ctx: Pick<ProjectHost, "isChatMode" | "configDir" | "workspaceRoot">,
+  scope: Pick<ProjectScope, "workspaceOverride">
 ): string {
   const managed = ctx.isChatMode
     ? managedChatProjectRoot(ctx.configDir, projectRootOf(ctx, scope))
@@ -228,15 +262,15 @@ export function managedProjectRootOf(
  * process root (the shared Chat Workspace; code mode's one project).
  */
 export function mcpProjectRoot(
-  ctx: Pick<GuiRuntimeContext, "isChatMode" | "configDir" | "workspaceRoot">,
-  scope: Pick<SessionScope, "workspaceOverride">
+  ctx: Pick<ProjectHost, "isChatMode" | "configDir" | "workspaceRoot">,
+  scope: Pick<ProjectScope, "workspaceOverride">
 ): string {
   return managedProjectRootOf(ctx, scope);
 }
 
 /** `managedProjectRootOf` for the focused chat (the process root without focus). */
 export function focusedManagedRoot(
-  ctx: Pick<GuiRuntimeContext, "isChatMode" | "configDir" | "workspaceRoot" | "sessionHost">
+  ctx: Pick<ProjectHost, "isChatMode" | "configDir" | "workspaceRoot" | "sessionHost">
 ): string {
   return managedProjectRootOf(
     ctx,
@@ -245,8 +279,8 @@ export function focusedManagedRoot(
 }
 
 export function projectOf(
-  ctx: Pick<GuiRuntimeContext, "isChatMode" | "workspaceRoot" | "projects">,
-  scope: Pick<SessionScope, "workspaceOverride">
+  ctx: Pick<ProjectHost, "isChatMode" | "workspaceRoot" | "projects">,
+  scope: Pick<ProjectScope, "workspaceOverride">
 ): ProjectContext {
   return ctx.projects.get(projectRootOf(ctx, scope));
 }
@@ -260,8 +294,8 @@ export type WorkingFolderOrigin = "chat" | "project";
  * An incognito chat belongs to no project and takes only its own.
  */
 export function effectiveWorkingFolder(
-  ctx: Pick<GuiRuntimeContext, "isChatMode" | "workspaceRoot" | "projects">,
-  scope: Pick<SessionScope, "workspaceOverride" | "workingFolder"> & { incognito?: boolean }
+  ctx: Pick<ProjectHost, "isChatMode" | "workspaceRoot" | "projects">,
+  scope: Pick<ProjectScope, "workspaceOverride" | "workingFolder"> & { incognito?: boolean }
 ): { path: string; origin: WorkingFolderOrigin } | null {
   if (scope.workingFolder) return { path: scope.workingFolder, origin: "chat" };
   if (!ctx.isChatMode || scope.incognito) return null;
@@ -271,7 +305,7 @@ export function effectiveWorkingFolder(
 
 /** The project the clients show (focus-level: IPC defaults, listings, the wire root). */
 export function focusedProject(
-  ctx: Pick<GuiRuntimeContext, "isChatMode" | "workspaceRoot" | "projects" | "sessionHost">
+  ctx: Pick<ProjectHost, "isChatMode" | "workspaceRoot" | "projects" | "sessionHost">
 ): ProjectContext {
   return ctx.sessionHost.hasFocus()
     ? projectOf(ctx, ctx.sessionHost.focused)
@@ -285,7 +319,7 @@ export function focusedProject(
  * chat's project.
  */
 export function namedProjectRoot(
-  ctx: Pick<GuiRuntimeContext, "isChatMode" | "configDir" | "workspaceRoot">,
+  ctx: Pick<ProjectHost, "isChatMode" | "configDir" | "workspaceRoot">,
   requested: string | undefined
 ): string | undefined {
   if (!ctx.isChatMode || typeof requested !== "string" || requested.length === 0) return undefined;
@@ -301,7 +335,7 @@ export function namedProjectRoot(
  * every served project until the project is deleted — `forget`).
  */
 export function namedProject(
-  ctx: Pick<GuiRuntimeContext, "isChatMode" | "configDir" | "workspaceRoot" | "projects">,
+  ctx: Pick<ProjectHost, "isChatMode" | "configDir" | "workspaceRoot" | "projects">,
   requested: string | undefined
 ): ProjectContext | undefined {
   const root = namedProjectRoot(ctx, requested);
@@ -310,10 +344,7 @@ export function namedProject(
 
 /** The project an IPC call acts on: the one it names, else the focused chat's. */
 export function addressedProject(
-  ctx: Pick<
-    GuiRuntimeContext,
-    "isChatMode" | "configDir" | "workspaceRoot" | "projects" | "sessionHost"
-  >,
+  ctx: Pick<ProjectHost, "isChatMode" | "configDir" | "workspaceRoot" | "projects" | "sessionHost">,
   requested?: string
 ): ProjectContext {
   return namedProject(ctx, requested) ?? focusedProject(ctx);
@@ -325,8 +356,8 @@ export function addressedProject(
  * build is pending — every submit awaits that build first.
  */
 export function chatScopeSummary(
-  ctx: Pick<GuiRuntimeContext, "isChatMode" | "workspaceRoot" | "projects">,
-  scope: Pick<SessionScope, "workspaceOverride">
+  ctx: Pick<ProjectHost, "isChatMode" | "workspaceRoot" | "projects">,
+  scope: Pick<ProjectScope, "workspaceOverride">
 ): string | null {
   if (!ctx.isChatMode) return null;
   const project = projectOf(ctx, scope);
@@ -335,7 +366,7 @@ export function chatScopeSummary(
 
 /** Persistent memory runs for this project (`memory-feature-gate.ts`): projects always, the Mokun Chat space after the opt-in, designs never. */
 export function memoryEnabledFor(
-  ctx: Pick<GuiRuntimeContext, "isChatMode" | "settings">,
+  ctx: Pick<ProjectHost, "isChatMode" | "settings">,
   project: Pick<ProjectContext, "genericChatSpace" | "designProject">
 ): boolean {
   return resolveMemoryFeatureEnabled({
@@ -357,7 +388,7 @@ export function projectMemoryHashes(project: ProjectContext): string[] {
 }
 
 export function projectMemoryScope(
-  ctx: Pick<GuiRuntimeContext, "isChatMode" | "settings">,
+  ctx: Pick<ProjectHost, "isChatMode" | "settings">,
   project: ProjectContext
 ): MemoryProjectScope {
   return {
@@ -370,11 +401,8 @@ export function projectMemoryScope(
 
 /** The memory of the project a client named: its scope hash and, unless memory is off there, the shared service. */
 export function namedProjectMemory(
-  ctx: Pick<
-    GuiRuntimeContext,
-    "isChatMode" | "configDir" | "workspaceRoot" | "projects" | "settings"
-  > &
-    Partial<Pick<GuiRuntimeContext, "memoryService">>,
+  ctx: Pick<ProjectHost, "isChatMode" | "configDir" | "workspaceRoot" | "projects" | "settings"> &
+    Partial<Pick<ProjectHost, "memoryService">>,
   requested: string | undefined
 ): { memoryService: MemoryService | null; workspaceHash: string } | undefined {
   const project = namedProject(ctx, requested);
@@ -391,8 +419,8 @@ export function namedProjectMemory(
  * whenever the project's context is rebuilt — an unchanged set costs nothing.
  */
 export function applyProjectToScope(
-  ctx: Pick<GuiRuntimeContext, "isChatMode" | "workspaceRoot" | "projects" | "settings">,
-  scope: Pick<SessionScope, "workspaceOverride" | "skillService" | "memoryInjector">
+  ctx: Pick<ProjectHost, "isChatMode" | "workspaceRoot" | "projects" | "settings">,
+  scope: Pick<ProjectScope, "workspaceOverride" | "skillService" | "memoryInjector">
 ): void {
   if (!ctx.isChatMode) return;
   const project = projectOf(ctx, scope);
@@ -407,7 +435,7 @@ export function applyProjectToScope(
 }
 
 /** Re-apply every live chat of `project` (its context was rebuilt) — or of every project. */
-export function applyProjectToLiveScopes(ctx: GuiRuntimeContext, project?: ProjectContext): void {
+export function applyProjectToLiveScopes(ctx: ProjectHost, project?: ProjectContext): void {
   if (!ctx.isChatMode && project) {
     // Code mode: one workspace, one injector shared by every session of the process.
     ctx.memoryInjector?.setWorkspaceHashes(projectMemoryHashes(project));
@@ -424,7 +452,7 @@ export function applyProjectToLiveScopes(ctx: GuiRuntimeContext, project?: Proje
  * change on their next submit. Passes the edit's result through.
  */
 export function refreshedProject<T>(
-  ctx: Pick<GuiRuntimeContext, "configDir" | "projects" | "refreshWorkspaceSummary">,
+  ctx: Pick<ProjectHost, "configDir" | "projects" | "refreshWorkspaceSummary">,
   id: string,
   result: T
 ): T {
@@ -439,7 +467,7 @@ export function refreshedProject<T>(
 
 /** `refreshedProject` for several projects (a design folder's members). */
 export function refreshedProjects<T>(
-  ctx: Pick<GuiRuntimeContext, "configDir" | "projects" | "refreshWorkspaceSummary">,
+  ctx: Pick<ProjectHost, "configDir" | "projects" | "refreshWorkspaceSummary">,
   ids: readonly string[],
   result: T
 ): T {

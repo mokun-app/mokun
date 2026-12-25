@@ -11,7 +11,7 @@ import {
   pruneStaleCompileCaches,
   recoverInterruptedRestore
 } from "@mokun/runtime";
-import { focusedProject, ProjectContexts } from "./gui/project-context.js";
+import { focusedProject, ProjectContexts } from "@mokun/runtime";
 import { runStartupMigrations } from "@mokun/runtime";
 import { ensureChatProjectIndex } from "@mokun/runtime";
 import { createAttachmentRegistry } from "./gui/attachment-wiring.js";

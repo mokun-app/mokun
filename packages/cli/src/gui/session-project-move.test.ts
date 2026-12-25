@@ -15,7 +15,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { createChatProject } from "@mokun/runtime";
 import { hashWorkspace } from "@mokun/runtime";
-import { projectRootOf } from "./project-context.js";
+import { projectRootOf } from "@mokun/runtime";
 import { persistProjectSettingsFor, projectSettingsFor } from "./provider-bootstrap.js";
 import { moveSessionToProject, type MoveFileOps } from "./session-project-move.js";
 import {

@@ -16,7 +16,7 @@ import {
   namedProjectMemory,
   namedProjectRoot,
   ProjectContexts
-} from "./project-context.js";
+} from "@mokun/runtime";
 import { skillTargetRoot } from "./skill-projects.js";
 
 let memory: MemoryService | undefined;

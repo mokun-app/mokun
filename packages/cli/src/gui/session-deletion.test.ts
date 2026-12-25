@@ -14,7 +14,7 @@ import { buildIpcServerDeps, type BuildIpcServerDepsExtras } from "./build-ipc-s
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { UnsavedSessionStash } from "./unsaved-session-stash.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { ProjectContexts } from "./project-context.js";
+import { ProjectContexts } from "@mokun/runtime";
 
 const roots: string[] = [];
 const servers: IpcServer[] = [];

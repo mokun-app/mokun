@@ -10,7 +10,7 @@ import { startDesignSourceSync } from "./design-source-sync-wiring.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { retainedKnowledgeRoots } from "@mokun/runtime";
 import { projectKnowledgeSources, projectReadOnlyRoots } from "./knowledge-roots.js";
-import { effectiveWorkingFolder, projectRootOf } from "./project-context.js";
+import { effectiveWorkingFolder, projectRootOf } from "@mokun/runtime";
 import {
   CHAT_KNOWLEDGE_MAX_FILES,
   buildProjectKnowledgeConfig,

@@ -11,9 +11,9 @@ import {
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { saveSessionScope } from "./session-persist.js";
 import { openSessionScope } from "./session-lifecycle.js";
-import { projectOf } from "./project-context.js";
+import { projectOf } from "@mokun/runtime";
 import type { SessionScope } from "./session-scope.js";
-import type { ProjectContext } from "./project-context.js";
+import type { ProjectContext } from "@mokun/runtime";
 
 /** `host`: the Mac window's view. `phone`: a companion listener's own view. */
 export type FocusAudience = "host" | "phone";

@@ -56,7 +56,7 @@ import type { SessionScope } from "./session-scope.js";
 import type { UnsavedSessionStash } from "./unsaved-session-stash.js";
 import type { McpServerManager } from "@mokun/runtime";
 import type { CodeActivityFeed } from "./code-session-activity.js";
-import type { ProjectContexts } from "./project-context.js";
+import type { ProjectContexts } from "@mokun/runtime";
 import type { HeadlessRunPolicy } from "./shell-sandbox-wiring.js";
 
 /** What the composition root uses of the IPC server; a headless run supplies no-ops. */

@@ -1,7 +1,7 @@
 import { WebSearch, initializeSymbolIndex, refreshWorkspaceSummaryFn } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { applyProjectToLiveScopes, chatScopeSummary } from "./project-context.js";
+import { applyProjectToLiveScopes, chatScopeSummary } from "@mokun/runtime";
 import { syncKnowledgeIndex } from "./project-knowledge-wiring.js";
 
 /** The web search the settings describe, rebuilt from them on every use. */

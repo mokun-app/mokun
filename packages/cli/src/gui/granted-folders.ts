@@ -6,8 +6,8 @@
 import { pathToFileURL } from "node:url";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { mcpProjectRoot } from "./project-context.js";
-import { effectiveWorkingFolder } from "./project-context.js";
+import { mcpProjectRoot } from "@mokun/runtime";
+import { effectiveWorkingFolder } from "@mokun/runtime";
 
 /**
  * What a server serving `projectRoots` may see: those projects' roots plus the

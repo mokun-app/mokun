@@ -33,7 +33,7 @@ import { ensureCodegraphReady } from "./codegraph-manager.js";
 import { ReleaseGrace } from "@mokun/runtime";
 import { McpServerManager } from "@mokun/runtime";
 import { noticeMcpOAuth, mcpServerScope } from "./mcp-oauth-notice.js";
-import { focusedManagedRoot, mcpProjectRoot } from "./project-context.js";
+import { focusedManagedRoot, mcpProjectRoot } from "@mokun/runtime";
 import { projectDisabled, watchAppSwitches } from "./app-switches.js";
 import { projectSettingsFor } from "./provider-bootstrap.js";
 import type { SessionScope } from "./session-scope.js";

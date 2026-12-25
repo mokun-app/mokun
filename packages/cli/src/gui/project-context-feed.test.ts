@@ -6,7 +6,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { hostFocusCell, type FocusCell } from "./focus-cell.js";
-import { ProjectContexts } from "./project-context.js";
+import { ProjectContexts } from "@mokun/runtime";
 import {
   focusedFilesRevision,
   followFocusedProjectFeed,

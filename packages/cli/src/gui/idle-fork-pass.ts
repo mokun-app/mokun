@@ -14,8 +14,8 @@ import {
 } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { mcpProjectRoot } from "./project-context.js";
-import { focusedProject, memoryEnabledFor } from "./project-context.js";
+import { mcpProjectRoot } from "@mokun/runtime";
+import { focusedProject, memoryEnabledFor } from "@mokun/runtime";
 import { projectSettingsFor } from "./provider-bootstrap.js";
 import type { SessionScope } from "./session-scope.js";
 import { mainGatewayOf, pinIdleForkServing } from "@mokun/runtime";

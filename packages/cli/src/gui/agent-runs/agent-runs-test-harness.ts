@@ -20,7 +20,7 @@ import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import { openBackgroundSession } from "../ipc-session-deps.js";
 import { loadProjectAgents } from "@mokun/runtime";
 import { modelEndpoints } from "../model-endpoints.js";
-import { focusedProject } from "../project-context.js";
+import { focusedProject } from "@mokun/runtime";
 import { runSessionsOf } from "../run-sessions.js";
 import { createSettingsUpdater } from "../settings-apply.js";
 

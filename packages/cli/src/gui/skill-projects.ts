@@ -22,7 +22,7 @@ import {
 } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { focusedManagedRoot, managedProjectRootOf, namedProjectRoot } from "./project-context.js";
+import { focusedManagedRoot, managedProjectRootOf, namedProjectRoot } from "@mokun/runtime";
 import type { SessionScope } from "./session-scope.js";
 import { projectDisabled } from "./app-switches.js";
 import { projectSettingsFor } from "./provider-bootstrap.js";

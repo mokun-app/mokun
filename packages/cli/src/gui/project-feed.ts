@@ -6,7 +6,7 @@ import { workspaceChangeFeed, type WorkspaceChangeBatch } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { isInsideRoot, projectReadOnlyRoots } from "./knowledge-roots.js";
 import { focusedProjectOf, type FocusCell } from "./focus-cell.js";
-import { effectiveWorkingFolder, focusedProject } from "./project-context.js";
+import { effectiveWorkingFolder, focusedProject } from "@mokun/runtime";
 
 /** Read-only roots of every project this runtime served (the freshness watchers). */
 export function knownProjectReadOnlyRoots(ctx: Pick<GuiRuntimeContext, "projects">): string[] {

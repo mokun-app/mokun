@@ -20,7 +20,7 @@ import {
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { startProjectKnowledgeFreshness } from "./project-knowledge-wiring.js";
-import { memoryEnabledFor, projectMemoryHashes } from "./project-context.js";
+import { memoryEnabledFor, projectMemoryHashes } from "@mokun/runtime";
 import { startSkills } from "./skill-projects.js";
 import { wireIdleForkAndConsolidation } from "./idle-fork-pass.js";
 import { liveModelServerUrls } from "@mokun/runtime";

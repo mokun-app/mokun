@@ -7,6 +7,7 @@ import type { AgentStore } from "../store/agent-store.js";
 import type { StoreMessage } from "../store/agent-store-types.js";
 import type { AppSettings } from "../../settings/app-settings.js";
 import { timeSessionOp } from "../../utils/session-timing.js";
+import { chatProjectRootFor } from "./project-context.js";
 import type { SessionComposerPins } from "./session-pins.js";
 import type { SessionData } from "./session-data.js";
 import { sessionWorkingFolder } from "./session-grants.js";
@@ -45,14 +46,6 @@ export interface SessionPersistHost {
   ipcServer: { broadcastSessionListUpdated(): void };
   /** The set of folders granted to live chats changed. */
   foldersChanged(): void;
-}
-
-/** The session's own workspace: its create target or project, else the process root. */
-function projectRootOf(
-  ctx: Pick<SessionPersistHost, "workspaceRoot">,
-  scope: Pick<PersistedScope, "workspaceOverride">
-): string {
-  return scope.workspaceOverride ?? ctx.workspaceRoot;
 }
 
 function pendingWorktreeFields(
@@ -173,7 +166,7 @@ export function saveSessionScope(
       // chat runtime runs in the generic Chat Workspace, and this keeps a
       // project chat in its project instead of yanking it into "Mokun Chat"
       // on every autosave; new chats stamp their create target.
-      projectRootOf(ctx, scope)
+      chatProjectRootFor(ctx, scope)
     );
     // Record our own write so the disk watcher doesn't reload it as if a peer
     // process had changed this session.
@@ -240,7 +233,7 @@ export function applyChatWorkingFolder(
         ...(typeof existing.activeModel === "string" ? { activeModel: existing.activeModel } : {})
       },
       ctx.settings,
-      projectRootOf(ctx, scope)
+      chatProjectRootFor(ctx, scope)
     );
     scope.syncedUpdatedAt = sessionStoredUpdatedAt(scope.sessionId) ?? Date.now();
   } catch (err) {

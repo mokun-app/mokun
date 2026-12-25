@@ -20,13 +20,8 @@ import {
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import type { SessionScope } from "./session-scope.js";
 
-/** The chat project a session belongs to: its own attribution, else this process's root. */
-export function chatProjectRootFor(
-  ctx: Pick<GuiRuntimeContext, "workspaceRoot">,
-  scope: Pick<SessionScope, "workspaceOverride">
-): string {
-  return scope.workspaceOverride ?? ctx.workspaceRoot;
-}
+export { chatProjectRootFor } from "@mokun/runtime";
+import { chatProjectRootFor } from "@mokun/runtime";
 
 /**
  * The chat project of any session id: a live chat's attribution, else the

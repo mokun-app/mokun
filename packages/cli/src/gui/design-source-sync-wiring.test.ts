@@ -11,7 +11,7 @@ import {
 } from "./design-source-sync-wiring.js";
 import type { SyncOutcome } from "@mokun/runtime";
 import { openRepoInDesign } from "@mokun/runtime";
-import { ProjectContexts } from "./project-context.js";
+import { ProjectContexts } from "@mokun/runtime";
 
 const dirs: string[] = [];
 

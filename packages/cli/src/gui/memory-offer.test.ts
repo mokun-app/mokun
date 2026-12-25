@@ -11,11 +11,9 @@ const mocks = vi.hoisted(() => ({
   hub: true
 }));
 
-vi.mock("./project-context.js", () => ({
-  projectOf: () => ({ genericChatSpace: mocks.generic })
-}));
 vi.mock("@mokun/runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@mokun/runtime")>()),
+  projectOf: () => ({ genericChatSpace: mocks.generic }),
   existingAgentRunHub: () =>
     mocks.hub
       ? { ledger: { get: (id: string) => (mocks.runs.has(id) ? { sessionId: id } : undefined) } }

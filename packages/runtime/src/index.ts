@@ -235,3 +235,4 @@ export * from "./agent/session/live-session-host.js";
 export * from "./agent/session/session-project-move.js";
 export * from "./agent/session/session-persist.js";
 export * from "./agent/session/session-serving.js";
+export * from "./agent/session/project-context.js";
