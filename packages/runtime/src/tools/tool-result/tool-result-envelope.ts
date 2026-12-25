@@ -8,7 +8,7 @@
 
 import { asScalarString } from "../../utils/unknown-record.js";
 import { chromePhrase, failurePhrase } from "../../agent/formatters/result-phrase.js";
-import { phrase, textPhrase } from "../../agent/presentation/display-catalog/render-phrase.js";
+import { phrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import {
   parseToolResultEnvelope,

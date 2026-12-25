@@ -27,7 +27,7 @@
 
 import { normalizeWorkspaceRelPath } from "../../tools/workspace/workspace-scan-utils.js";
 import nodePath from "node:path";
-import { phrase, renderBasePhrase } from "../presentation/display-catalog/render-phrase.js";
+import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type { PolicyRefusal } from "./steering-render.js";
 import { workspaceHookScriptPaths } from "../../hooks/hook-script-refs.js";

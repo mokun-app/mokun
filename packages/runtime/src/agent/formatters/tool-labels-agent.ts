@@ -4,7 +4,7 @@
  */
 
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
-import { phrase, textPhrase } from "../presentation/display-catalog/render-phrase.js";
+import { phrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import { mcpLabelParts, type McpToolParts } from "../presentation/mcp-result-records.js";
 import { extractPath, extractQuery, stringArg } from "./tool-label-args.js";
 import { outlineToolLabelPhrase } from "./tool-labels-outline.js";

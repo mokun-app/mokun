@@ -23,7 +23,7 @@ import {
 } from "./permission-call-assessment.js";
 import type { PermissionAskPrompt } from "./permission-ask-policy.js";
 import { listedPhrases } from "./permission-ask-subject.js";
-import { renderBasePhrase } from "../presentation/display-catalog/render-phrase.js";
+import { renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import type { PermissionResolution } from "../../permissions/permission-resolution.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 

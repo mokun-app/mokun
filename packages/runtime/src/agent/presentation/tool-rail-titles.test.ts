@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildToolPresentation } from "./build-tool-presentation.js";
 import { turnCollapseFields } from "./build-turn-collapse-summary.js";
-import { STEP_PHRASE_CATALOGS, renderStepPhrase } from "./display-catalog/step-phrases.js";
+import { STEP_PHRASE_CATALOGS, renderStepPhrase } from "../../display-catalog/step-phrases.js";
 import { DISPLAY_LOCALES } from "../../utils/display-locale.js";
 import {
   TOOL_RAIL_TITLES,

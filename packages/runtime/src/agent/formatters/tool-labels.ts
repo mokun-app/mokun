@@ -10,11 +10,7 @@
 
 import { asScalarString } from "../../utils/unknown-record.js";
 import { delegatedToolName } from "../../tools/tool-selectors.js";
-import {
-  phrase,
-  renderBasePhrase,
-  textPhrase
-} from "../presentation/display-catalog/render-phrase.js";
+import { phrase, renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { agentToolLabelPhrase, mcpPartsLabel } from "./tool-labels-agent.js";
 import { artifactToolLabelPhrase } from "./tool-labels-artifact.js";

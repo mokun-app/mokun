@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { BUILTIN_TOOLS as AGENT_TOOLS_FOR_DIALOG } from "../../tools/agent-tools.js";
 import { DEFAULT_TOOL_RISK_MAP } from "../orchestrator/tool-risk-map.js";
-import { textPhrase } from "../presentation/display-catalog/render-phrase.js";
+import { textPhrase } from "../../display-catalog/render-phrase.js";
 import {
   clearOwnedResources,
   noteSettledShellCommand,

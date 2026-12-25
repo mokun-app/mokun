@@ -13,7 +13,7 @@ import type {
 } from "../../tools/tool-display-card.js";
 import { truncate } from "../../utils/text-utils.js";
 import { isRecord } from "../../utils/unknown-record.js";
-import { phrase, renderBasePhrase } from "../presentation/display-catalog/render-phrase.js";
+import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import type {
   StepDetail,
   StepDetailCheck,

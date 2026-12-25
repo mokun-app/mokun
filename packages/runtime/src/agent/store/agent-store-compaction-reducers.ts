@@ -13,7 +13,7 @@ import {
   type RetainedAnchor
 } from "../compaction-checkpoint.js";
 import { buildCompactionDigest } from "../presentation/compaction-digest.js";
-import { renderNoticeText } from "../presentation/display-catalog/notices.js";
+import { renderNoticeText } from "../../display-catalog/notices.js";
 import { BASE_DISPLAY_LOCALE } from "../../utils/display-locale.js";
 import { capMessages } from "./agent-store-reducers.js";
 import { isModelVisibleStoreMessage } from "../history-utils.js";

@@ -1,4 +1,4 @@
-import { phrase, renderBasePhrase, textPhrase } from "./display-catalog/render-phrase.js";
+import { phrase, renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import { isOutlineStep } from "./conversation-outline.js";
 import { buildTurnRuns, type TurnRunsAnalysis } from "./build-turn-runs.js";
 import { mcpServerLabel } from "./mcp-step-phrases.js";
@@ -9,7 +9,7 @@ import {
   thinkingDurationPhrase,
   workedDurationPhrase
 } from "./thinking-duration.js";
-import type { StepProseKey } from "./display-catalog/step-prose-en.js";
+import type { StepProseKey } from "../../display-catalog/step-prose-en.js";
 import type {
   DisplayPhrase,
   PresentationIcon,

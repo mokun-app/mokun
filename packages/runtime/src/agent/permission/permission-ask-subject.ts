@@ -21,7 +21,7 @@ import {
   phrase,
   renderBasePhrase,
   textPhrase
-} from "../presentation/display-catalog/render-phrase.js";
+} from "../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 
 /**

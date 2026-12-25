@@ -1,7 +1,7 @@
 import { foldBrowserSteps } from "./browser-step-card.js";
 import { buildFilesChangedSummary, withDiffCounts } from "./build-files-changed-summary.js";
 import { buildTurnGroups, stepEditsFile } from "./build-turn-groups.js";
-import { phrase, renderBasePhrase, textPhrase } from "./display-catalog/render-phrase.js";
+import { phrase, renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import { withoutLiveFields } from "./live-step-fields.js";
 import { isStoppedTitle } from "./tool-rail-titles.js";
 import { thinkingDurationPhrase } from "./thinking-duration.js";

@@ -2,7 +2,7 @@
  * Source → bundle: pasted text or picked paths become one `ImportBundle`,
  * through the adapter the structure of the files names.
  */
-import { phrase, renderBasePhrase } from "../agent/presentation/display-catalog/render-phrase.js";
+import { phrase, renderBasePhrase } from "../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import { readChatgptExport } from "./chatgpt-export.js";
 import { readClaudeExport } from "./claude-export.js";

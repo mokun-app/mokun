@@ -247,7 +247,7 @@ One harness for every language (`AGENTS.md`) bans natural-language word tables i
 - **`language-id`** — `detectTextLanguage` (`chat-language-quality.ts`) uses function words to pick the _output_ locale of rendered artifacts only; it never decides an action.
 - **`code-or-enum`** — tool names, step ids, file names, enum values, POSIX error tokens: language-free identifiers. This includes the conventional planning-file names (`spec.md`, `requirements.md`, `blueprint.md`, `plan.md`, `readme.md`, `design-document.md`, `*-spec.md`) that `greenfield-task-detection.ts` reads to tell a folder holding only its brief from an existing tree: a structural "only prose files" rule would treat a notes folder as a build brief, so the short name list stays.
 
-Model-facing harness text (system prompt, tool cards, run controls) stays English and byte-stable for the KV prefix; the model answers in the user's language (`prompts/sections/communication.ts`). Display text reaches clients through the runtime catalog in the UI language (`agent/presentation/display-catalog/`), with codes beside it (`noticeKind`, `stopCode`, `generationFailureKind`, `phrases`) so no client classifies by words.
+Model-facing harness text (system prompt, tool cards, run controls) stays English and byte-stable for the KV prefix; the model answers in the user's language (`prompts/sections/communication.ts`). Display text reaches clients through the runtime catalog in the UI language (`display-catalog/`), with codes beside it (`noticeKind`, `stopCode`, `generationFailureKind`, `phrases`) so no client classifies by words.
 
 A `debt` row is not an exception: it names a table still to retire, and the list only shrinks.
 

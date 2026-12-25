@@ -10,7 +10,7 @@ import {
   unverifiedCheckOf,
   unverifiedOpenWorkItem
 } from "./done-arbitration.js";
-import { isHarnessStopText } from "./presentation/harness-stop.js";
+import { isHarnessStopText } from "../display-catalog/harness-stop.js";
 import { formatQaGateFailureStop } from "./qa-gate.js";
 import {
   buildExploreRecoveryMode,

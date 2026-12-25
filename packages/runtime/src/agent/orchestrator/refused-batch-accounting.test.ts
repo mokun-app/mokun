@@ -19,7 +19,7 @@ import type { ToolResultProvenance } from "../provenance/types.js";
 import { RecoveryEngine, type RecoveryCeiling } from "./recovery/recovery-engine.js";
 import { batchMadeWorkspaceProgress } from "./tool-progress-classes.js";
 import { resolveHarnessBudgetLimit } from "../harness-strictness.js";
-import { isHarnessStopText } from "../presentation/harness-stop.js";
+import { isHarnessStopText } from "../../display-catalog/harness-stop.js";
 
 const REFUSAL = "[BLOCKED: Workspace file search via shell] Use workspace tools.";
 

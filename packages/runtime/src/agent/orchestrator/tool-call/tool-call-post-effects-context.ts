@@ -51,7 +51,7 @@ export interface CompactedToolResult extends ExecutedToolResult {
  *   (refused batch, dead MCP, router-diagnosed failure streak) — the phase
  *   brands it through `retryAfterRecovery`.
  * - `stop`: a harness soft-stop. The phase ends the run as a `blocked`
- *   `completeTurn`; the text comes from `agent/presentation/harness-stop.ts`. Nothing in
+ *   `completeTurn`; the text comes from `display-catalog/harness-stop.ts`. Nothing in
  *   this cluster may throw to end a run (the run-loop would classify it as a
  *   failure and drop the draft).
  */

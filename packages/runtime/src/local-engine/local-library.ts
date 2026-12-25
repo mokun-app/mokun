@@ -6,7 +6,7 @@
 
 import os from "node:os";
 
-import { renderStepPhrase } from "../agent/presentation/display-catalog/step-phrases.js";
+import { renderStepPhrase } from "../display-catalog/step-phrases.js";
 import { BASE_DISPLAY_LOCALE } from "../utils/display-locale.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { LITTLE_MEMORY_PHRASE, knownFailurePhrase } from "./engine-failure-text.js";

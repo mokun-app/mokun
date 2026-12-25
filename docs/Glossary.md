@@ -91,7 +91,7 @@ Three words come up in every entry:
 ## Row outcome
 
 - **Meaning:** the one short counted phrase a finished tool row shows at its right edge ("8 results", "2 errors · 1 warning", "5 of 6 passed", "exit 1"): `MessagePresentation.outcome` / `TurnStepSnapshot.outcome`, with its `outcome.*` catalog keys in `phrases.outcome`. A `fields` display card declares what is counted (`outcome`); owned builders and a program's exit code count by their own rules. Set when the result arrives, never while the step runs, and sealed by `sealStepOutcome` (one line, never structured text, at most 40 characters).
-- **Owners:** `agent/airlock/display-outcome.ts` (`deriveStepOutcome`), `agent/airlock/display-detail-gate.ts` (`sealStepOutcome`), `agent/presentation/display-catalog/outcome-prose-*.ts` (words), `tools/tool-display-card.ts` (`DisplayOutcomeSpec`).
+- **Owners:** `agent/airlock/display-outcome.ts` (`deriveStepOutcome`), `agent/airlock/display-detail-gate.ts` (`sealStepOutcome`), `display-catalog/outcome-prose-*.ts` (words), `tools/tool-display-card.ts` (`DisplayOutcomeSpec`).
 - **Not to be confused with:** a tool outcome (`ToolOutcome`: ok / error / ok_partial in the airlock) or the rail's `railOutcome` (completed / failed / cancelled).
 
 ## Done gate
@@ -350,7 +350,7 @@ Three words come up in every entry:
 ## Model terms
 
 - **Meaning:** the use restrictions of the speech models that ship with the app (the Supertonic 3 licence's Attachment A in plain words), accepted once per terms version before read-aloud or talk mode. The runtime owns the text and the version (`speech/speech-terms.ts`, display catalog tables); `speechStatus` reports them, `speechAcceptTerms` stores the answer in `AppSettings.speechTermsAcceptedVersion`.
-- **Owners:** `speech/speech-terms.ts`, `agent/presentation/display-catalog/speech-terms-<locale>.ts`.
+- **Owners:** `speech/speech-terms.ts`, `display-catalog/speech-terms-<locale>.ts`.
 - **Not to be confused with:** the open-source licence notices (About), which list licences and are not accepted.
 
 ## Task harness context

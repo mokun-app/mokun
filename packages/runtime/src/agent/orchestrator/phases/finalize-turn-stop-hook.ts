@@ -10,7 +10,7 @@
  * stop that keeps the answer. A hook that fails to run fails open.
  */
 
-import { HARNESS_STOP_PROJECT_HOOK } from "../../presentation/harness-stop.js";
+import { HARNESS_STOP_PROJECT_HOOK } from "../../../display-catalog/harness-stop.js";
 import { RECOVERY_EVIDENCE_SCOPE } from "../recovery/recovery-evidence-scope.js";
 import { buildVerificationBlockedRecoveryMode } from "../recovery/recovery-mode.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";

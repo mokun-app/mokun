@@ -20,7 +20,7 @@ import { resolveTool, toolExecOptions } from "../../utils/bundled-tools.js";
 import type { TranscriptResult } from "./platform-services.js";
 import { currentToolCallSignal } from "../../utils/tool-call-context.js";
 import { reportToolProgress } from "../tool-progress.js";
-import { phrase } from "../../agent/presentation/display-catalog/render-phrase.js";
+import { phrase } from "../../display-catalog/render-phrase.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 /**
  * Safety cap on one conversion or transcription. Transcription time scales

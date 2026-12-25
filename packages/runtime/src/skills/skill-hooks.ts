@@ -52,18 +52,14 @@ import {
   resolveSkillHookContainment
 } from "../hooks/skill-hook-spawn.js";
 import { canonicalJson } from "../utils/canonical-json.js";
-import {
-  phrase,
-  renderBasePhrase,
-  textPhrase
-} from "../agent/presentation/display-catalog/render-phrase.js";
+import { phrase, renderBasePhrase, textPhrase } from "../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import {
   resolveSkillHookCommand,
   type SkillHookCommandResolution,
   type SkillHookPathValues
 } from "./skill-hook-command.js";
-import { displayCode, hookCommandDisplayProblem } from "./skill-hook-display.js";
+import { displayCode, hookCommandDisplayProblem } from "../utils/skill-hook-display.js";
 import {
   compileSkillHookToolMatcher,
   skillHookToolMatchPhrase,

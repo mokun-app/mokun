@@ -1,6 +1,6 @@
 /** The plan route's structured failure codes, as far as the failure handling needs to know them. */
 
-import type { StepProseKey } from "../../agent/presentation/display-catalog/step-prose-en.js";
+import type { StepProseKey } from "../../display-catalog/step-prose-en.js";
 import { ChatgptPlanAuthError } from "./chatgpt-plan-session.js";
 
 const USAGE_LIMIT_CODE = "subscription_sharing_usage_limit_exceeded";

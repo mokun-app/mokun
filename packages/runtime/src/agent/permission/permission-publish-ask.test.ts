@@ -12,7 +12,7 @@ import {
 } from "../../permissions/session-shell-grants.js";
 import { parseSessionMcpRule, sessionMcpRule } from "../../permissions/session-shell-rules.js";
 import type { UntrustedFlowCheck } from "../provenance/data-flow-ask.js";
-import { textPhrase } from "../presentation/display-catalog/render-phrase.js";
+import { textPhrase } from "../../display-catalog/render-phrase.js";
 
 const READ_ONLY_TOOL = "mcp_pantry_list_jars";
 const WRITE_TOOL = "mcp_pantry_post_note";

@@ -13,7 +13,7 @@ import { stripHiddenText } from "../provenance/hidden-text-sanitizer.js";
 import { truncate } from "../../utils/text-utils.js";
 import { ellipsizeToWidth, glyphWidthUnits } from "../../utils/text-segmentation.js";
 import { isRecord } from "../../utils/unknown-record.js";
-import { phrase, textPhrase } from "./display-catalog/render-phrase.js";
+import { phrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import { humanizeIdentifier } from "./mcp-result-records.js";
 import type { DisplayPhrase, PermissionFieldPhrases } from "../../contracts/presentation-types.js";
 

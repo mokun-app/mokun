@@ -6,10 +6,7 @@
  * `speechAcceptTerms`.
  */
 
-import {
-  speechTermsFor,
-  type SpeechTermsText
-} from "../agent/presentation/display-catalog/speech-terms.js";
+import { speechTermsFor, type SpeechTermsText } from "../display-catalog/speech-terms.js";
 import type { DisplayLocale } from "../utils/display-locale.js";
 import type { AppSettings } from "../settings/app-settings.js";
 

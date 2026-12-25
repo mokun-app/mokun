@@ -3,7 +3,7 @@
  * selects, and running them with one `ProjectVerifyCheck` per check.
  */
 import { workspaceContractCheck } from "../agent/contracts/index.js";
-import { phrase } from "../agent/presentation/display-catalog/render-phrase.js";
+import { phrase } from "../display-catalog/render-phrase.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { workspaceAssetIntegrationCheck } from "./workspace/workspace-asset-integration-check.js";
 import { workspaceConsistencyCheck } from "./workspace/workspace-consistency-check.js";

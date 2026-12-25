@@ -11,13 +11,13 @@
  */
 
 import { isRecord } from "../../utils/unknown-record.js";
-import { localizeHarnessBlocksMessage } from "./display-catalog/harness-blocks.js";
-import { localizeNoticeMessage } from "./display-catalog/notices.js";
-import { localizeLiveTurnSteps, localizeStepMessage } from "./display-catalog/step-phrases.js";
+import { localizeHarnessBlocksMessage } from "./harness-blocks.js";
+import { localizeNoticeMessage } from "../../display-catalog/notices.js";
+import { localizeLiveTurnSteps, localizeStepMessage } from "../../display-catalog/step-phrases.js";
 import type {
   LiveTurnLocalizer,
   WireMessageLocalizer
-} from "./display-catalog/wire-localizer-types.js";
+} from "../../display-catalog/wire-localizer-types.js";
 
 type WireRecord = Record<string, unknown>;
 

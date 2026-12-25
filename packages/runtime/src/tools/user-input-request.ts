@@ -61,7 +61,7 @@ export interface NormalizedUserInputStep {
   allowDirectories?: boolean;
   /** form */
   formFields?: NormalizedUserInputFormField[];
-  /** Catalog phrases behind runtime-authored text (`agent/presentation/user-input-phrases.ts`). */
+  /** Catalog phrases behind runtime-authored text (`display-catalog/user-input-phrases.ts`). */
   phrases?: UserInputStepPhrases;
 }
 

@@ -9,16 +9,12 @@ import type { NormalizedUserInputStep, UserInputStepKind } from "../tools/user-i
 import type { McpToolBridge } from "./mcp-tool-bridge.js";
 import { currentShellTaskOwner } from "../tools/definitions/handlers/shell/shell-task-owner.js";
 import { asRecord } from "../utils/unknown-record.js";
-import {
-  phrase,
-  renderBasePhrase,
-  textPhrase
-} from "../agent/presentation/display-catalog/render-phrase.js";
+import { phrase, renderBasePhrase, textPhrase } from "../display-catalog/render-phrase.js";
 import type { DisplayPhrase, UserInputStepPhrases } from "../contracts/presentation-types.js";
 import {
   phrasedQuestion,
   type PhrasedQuestionFields
-} from "../agent/presentation/user-input-phrases.js";
+} from "../display-catalog/user-input-phrases.js";
 
 const MAX_ELICIT_STEPS = 8; // @provenance cap
 const MAX_QUESTION_CHARS = 1_000; // @provenance cap

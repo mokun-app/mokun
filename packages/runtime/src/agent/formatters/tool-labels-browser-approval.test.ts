@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderBasePhrase } from "../presentation/display-catalog/render-phrase.js";
+import { renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import { describeBrowserCallForApproval } from "./tool-labels-browser-approval.js";
 import { browserActionPhrase } from "./tool-labels-browser.js";
 

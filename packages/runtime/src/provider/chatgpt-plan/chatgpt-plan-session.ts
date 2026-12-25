@@ -32,7 +32,7 @@ import {
   signInFailure,
   type ChatgptPlanAuthErrorKind
 } from "./chatgpt-plan-copy.js";
-import { renderBasePhrase } from "../../agent/presentation/display-catalog/render-phrase.js";
+import { renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { failOpenBounds, withLearnedRequest } from "../../utils/deadline.js";
 import { opClass } from "../../utils/learned-deadline.js";

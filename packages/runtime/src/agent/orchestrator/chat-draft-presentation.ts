@@ -9,8 +9,8 @@ import type { OrchestratorHost } from "./phases/types.js";
 import type { TurnEnding } from "../store/agent-store-types.js";
 import type { StreamRepetitionCut } from "./stream-handler.js";
 import { truncate, truncateStart } from "../../utils/text-utils.js";
-import { phrase, renderBasePhrase } from "../presentation/display-catalog/render-phrase.js";
-import type { StepProseKey } from "../presentation/display-catalog/step-prose-en.js";
+import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
+import type { StepProseKey } from "../../display-catalog/step-prose-en.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type { SubmitInputHost } from "./host-submit-input-state.js";
 

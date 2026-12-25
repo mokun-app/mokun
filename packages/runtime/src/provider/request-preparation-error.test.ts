@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 
 import { AgentOrchestrator } from "../agent/orchestrator.js";
 import { resolveGenerationResumePolicy } from "../agent/generation-resume-policy.js";
-import { renderBasePhrase } from "../agent/presentation/display-catalog/render-phrase.js";
+import { renderBasePhrase } from "../display-catalog/render-phrase.js";
 import { DISPLAY_LOCALES } from "../utils/display-locale.js";
-import { renderStepPhrase } from "../agent/presentation/display-catalog/step-phrases.js";
+import { renderStepPhrase } from "../display-catalog/step-phrases.js";
 import {
   ProviderNetworkError,
   RequestPreparationError,

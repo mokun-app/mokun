@@ -7,7 +7,7 @@
 
 import { realpathSync, statSync } from "node:fs";
 import nodePath from "node:path";
-import { phrase, renderBasePhrase } from "../presentation/display-catalog/render-phrase.js";
+import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import { TOOL_EFFECTS } from "../../tools/tool-effects.js";
 import { EXTERNAL_READ_ARGUMENTS } from "../../tools/tool-effects-read-only.js";

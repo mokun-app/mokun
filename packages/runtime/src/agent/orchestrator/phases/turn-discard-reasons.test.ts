@@ -1,12 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { TurnDiscardedAgentEvent } from "../../events.js";
-import { renderNoticeText } from "../../presentation/display-catalog/notices.js";
-import {
-  STEP_PROSE_EN,
-  type StepProseKey
-} from "../../presentation/display-catalog/step-prose-en.js";
-import { renderStepPhrase } from "../../presentation/display-catalog/step-phrases.js";
+import { renderNoticeText } from "../../../display-catalog/notices.js";
+import { STEP_PROSE_EN, type StepProseKey } from "../../../display-catalog/step-prose-en.js";
+import { renderStepPhrase } from "../../../display-catalog/step-phrases.js";
 import { DISPLAY_LOCALES } from "../../../utils/display-locale.js";
 import { resolveTurnDiscardNotice } from "../../turn-discard-policy.js";
 import {

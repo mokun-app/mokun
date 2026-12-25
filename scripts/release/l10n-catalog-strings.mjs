@@ -40,7 +40,7 @@ const TAURI_SECTIONS = "apps/tauri-gui/src/i18n/catalogs/sections";
 const EXTENSION_LOCALES = "apps/browser-extension/public/_locales";
 /** Chrome names its locale folders with an underscore: `zh_CN` is the glossary's `zh-Hans`. */
 const EXTENSION_LOCALE_DIRS = { "zh-Hans": "zh_CN" };
-const DISPLAY_CATALOG = "packages/runtime/src/agent/presentation/display-catalog";
+const DISPLAY_CATALOG = "packages/runtime/src/display-catalog";
 
 /** Runtime tables that hold several languages in one file. */
 const MULTI_LOCALE_RUNTIME_FILES = [

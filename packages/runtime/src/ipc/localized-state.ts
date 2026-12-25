@@ -5,7 +5,7 @@
  * them unchanged; the base language returns the snapshot as it is.
  */
 
-import { renderStepPhrase } from "../agent/presentation/display-catalog/step-phrases.js";
+import { renderStepPhrase } from "../display-catalog/step-phrases.js";
 import type { AgentsStatusWire } from "../agent/agent-runs/agents-wire.js";
 import type { AgentState } from "../agent/store/agent-store-types.js";
 import { projectIpcResultForTier } from "./companion-projection.js";
@@ -27,7 +27,7 @@ import {
   localizeWireMessages,
   type WireLocalizers
 } from "../agent/presentation/localize-wire.js";
-import { localizeThinkingVariants } from "../agent/presentation/display-catalog/thinking-display.js";
+import { localizeThinkingVariants } from "../display-catalog/thinking-display.js";
 import {
   permissionCardPhrases,
   renderPermissionCard

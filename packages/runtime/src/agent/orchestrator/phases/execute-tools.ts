@@ -47,7 +47,7 @@ import {
 } from "./execute-tools-post-batch.js";
 import { recordUnrunCalls, runSpawnSubAgentsPhase } from "./execute-tools-subagents.js";
 import { continueAfterProgress, retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
-import { HARNESS_STOP_GUARD_REJECTIONS } from "../../presentation/harness-stop.js";
+import { HARNESS_STOP_GUARD_REJECTIONS } from "../../../display-catalog/harness-stop.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import {

@@ -19,7 +19,7 @@ import {
 import { resolveFileChanges } from "../presentation/file-changes.js";
 import { browserStepFacts } from "../presentation/browser-step-card.js";
 import { formatToolResultBody } from "../formatters/tool-results.js";
-import { phrase, renderBasePhrase } from "../presentation/display-catalog/render-phrase.js";
+import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import type { DisplayPhrase, StepDetail } from "../../contracts/presentation-types.js";
 import { deriveStepDetail } from "../airlock/display-detail.js";
 import { extractUiDiff } from "../../tools/workspace-write/diff-preview.js";

@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { AgentOrchestrator } from "../orchestrator.js";
-import { isHarnessStopText } from "../presentation/harness-stop.js";
+import { isHarnessStopText } from "../../display-catalog/harness-stop.js";
 import { makeTempDir } from "@mokun/core/test-support";
 import { ScriptedGateway } from "./scripted-gateway.js";
 import { STOP_HOOK_RETRY_LIMIT } from "../orchestrator/phases/finalize-turn-stop-hook.js";

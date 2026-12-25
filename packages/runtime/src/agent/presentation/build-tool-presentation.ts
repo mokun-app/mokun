@@ -15,8 +15,8 @@ import {
 } from "./result-evidence.js";
 import { extractToolCommand, extractToolQuery } from "./tool-arg-extract.js";
 import { displayTargetPath, resolveRailTarget, type RailTarget } from "./tool-display-target.js";
-import { phrase, renderBasePhrase, textPhrase } from "./display-catalog/render-phrase.js";
-import type { StepTitleKey } from "./display-catalog/step-titles-en.js";
+import { phrase, renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
+import type { StepTitleKey } from "../../display-catalog/step-titles-en.js";
 import { mcpServerLabel, mcpStepPhrases, resolveMcpRailTitle } from "./mcp-step-phrases.js";
 import {
   resolveShellCommand,

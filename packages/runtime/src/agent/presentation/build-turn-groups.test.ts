@@ -2,7 +2,7 @@ import { setLiveMcpServerIds } from "../../tools/mcp-tool-policy.js";
 import { describe, expect, it } from "vitest";
 import { buildTurnCollapsePhrases, turnCollapseFields } from "./build-turn-collapse-summary.js";
 import { buildTurnGroups } from "./build-turn-groups.js";
-import { phrase, textPhrase } from "./display-catalog/render-phrase.js";
+import { phrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import { localizeLiveTurn } from "./localize-wire.js";
 import { LiveTurnTracker } from "./live-turn-tracker.js";
 import type { PresentationIcon, TurnStepSnapshot } from "../../contracts/presentation-types.js";

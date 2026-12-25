@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { renderStepPhrase } from "./display-catalog/step-phrases.js";
-import { renderBasePhrase } from "./display-catalog/render-phrase.js";
+import { renderStepPhrase } from "../../display-catalog/step-phrases.js";
+import { renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import { mcpArgumentFields } from "./mcp-argument-fields.js";
 import type { PermissionFieldPhrases } from "../../contracts/presentation-types.js";
 

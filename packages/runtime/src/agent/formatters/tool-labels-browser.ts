@@ -7,7 +7,7 @@
 import { normalizeBrowserPaneArgs } from "../../tools/browser-pane/browser-pane-call.js";
 import { batchStepsFromArgs } from "../../tools/browser-pane/browser-pane-arg-values.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
-import { phrase } from "../presentation/display-catalog/render-phrase.js";
+import { phrase } from "../../display-catalog/render-phrase.js";
 
 function shortUrl(value: unknown): string {
   return typeof value === "string"

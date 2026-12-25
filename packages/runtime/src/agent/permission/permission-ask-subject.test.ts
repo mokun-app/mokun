@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderBasePhrase } from "../presentation/display-catalog/render-phrase.js";
+import { renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import { resolvePermissionAskPreflight } from "./permission-ask-policy.js";
 import { buildNonCommandPermissionReason } from "./permission-ask-subject.js";
 import { toolCallSubjectPhrase, writeSubjectPhrase } from "./permission-ask-subject.js";

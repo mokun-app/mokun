@@ -10,7 +10,7 @@
  * handed to it. Every hit is an ask, never a block.
  */
 
-import type { StepProseKey } from "../../agent/presentation/display-catalog/step-prose-en.js";
+import type { StepProseKey } from "../../display-catalog/step-prose-en.js";
 import {
   expandShellCommandSegments,
   segmentCommandWord,

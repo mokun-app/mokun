@@ -8,7 +8,7 @@
 
 import { formatToon } from "./toon-formatters.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { phrase, textPhrase } from "../presentation/display-catalog/render-phrase.js";
+import { phrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { chromePhrase, failurePhrase } from "./result-phrase.js";
 

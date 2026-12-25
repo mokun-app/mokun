@@ -6,7 +6,7 @@ import { admitEngineUrl } from "../../web/web-search-ssrf.js";
 import { opClass } from "../../../utils/learned-deadline.js";
 import { extractRecordsFromMarkdown, type WebCollectRecord } from "./web-collect-records.js";
 import { progressHostLabel, reportToolProgress } from "../../tool-progress.js";
-import { phrase } from "../../../agent/presentation/display-catalog/render-phrase.js";
+import { phrase } from "../../../display-catalog/render-phrase.js";
 import { truncate } from "../../../utils/text-utils.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../../utils/unknown-error.js";
 

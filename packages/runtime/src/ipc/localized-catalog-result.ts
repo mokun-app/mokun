@@ -6,8 +6,8 @@
  * catalog is defined; the words come from `display-catalog/catalog-copy-*.ts`.
  */
 
-import { catalogCopy } from "../agent/presentation/display-catalog/catalog-copy.js";
-import type { CatalogCopy } from "../agent/presentation/display-catalog/catalog-copy-types.js";
+import { catalogCopy } from "../display-catalog/catalog-copy.js";
+import type { CatalogCopy } from "../display-catalog/catalog-copy-types.js";
 import { type DisplayLocale } from "../utils/display-locale.js";
 import { SHARED_CHAT_PROJECT_ID, SHARED_CHAT_SUMMARY } from "../chat/chat-session-layout.js";
 import { PROVIDER_REGISTRY, type ProviderType } from "../models/provider-types.js";

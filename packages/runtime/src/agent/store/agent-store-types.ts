@@ -10,7 +10,7 @@ import type { ChatThinkingMode } from "../theme.js";
 import type { GenerationPhase } from "../generation-phase.js";
 import type { TodoItem } from "../../tools/todo.js";
 import type { CompactionCheckpoint } from "../compaction-checkpoint-types.js";
-import type { HarnessStopCode } from "../presentation/harness-stop.js";
+import type { HarnessStopCode } from "../../display-catalog/harness-stop.js";
 import type { DisplayPhrase, UserInputStepPhrases } from "../../contracts/presentation-types.js";
 import type { MessageActionKind } from "../presentation/message-actions.js";
 import type { ProviderFailureKind } from "../../provider/provider-error-copy.js";
@@ -57,13 +57,13 @@ export {
   type StartFailedSource,
   type TransportRetryDiscard,
   type TurnEnding
-} from "../notice-types.js";
+} from "../../display-catalog/notice-types.js";
 import type {
   HarnessTextBlock,
   NoticeArgs,
   NoticeKind,
   NoticePhraseArgs
-} from "../notice-types.js";
+} from "../../display-catalog/notice-types.js";
 
 export type StoreMessage = {
   id: string;

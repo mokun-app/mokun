@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { renderNoticeText } from "./presentation/display-catalog/notices.js";
+import { renderNoticeText } from "../display-catalog/notices.js";
 import { resolveTurnDiscardNotice, type TurnDiscardSignal } from "./turn-discard-policy.js";
 
 /** The stored (base-language) text of the notice, or null when there is none. */

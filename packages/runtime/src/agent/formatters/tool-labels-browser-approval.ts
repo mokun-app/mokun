@@ -34,7 +34,7 @@ import {
   phrase,
   renderBasePhrase,
   textPhrase
-} from "../presentation/display-catalog/render-phrase.js";
+} from "../../display-catalog/render-phrase.js";
 
 /** The live page an approval is asked on (`BrowserPaneHost.state()`); absent before the first page. */
 export interface BrowserApprovalPage {

@@ -1,8 +1,8 @@
 /** Summaries of artifact and inline-widget results for the GUI and history. */
 
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { phrase } from "../presentation/display-catalog/render-phrase.js";
-import type { StepProseKey } from "../presentation/display-catalog/step-prose-en.js";
+import { phrase } from "../../display-catalog/render-phrase.js";
+import type { StepProseKey } from "../../display-catalog/step-prose-en.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { chromePhrase, failurePhrase } from "./result-phrase.js";
 

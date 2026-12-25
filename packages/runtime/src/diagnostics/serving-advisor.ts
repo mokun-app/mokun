@@ -21,11 +21,7 @@ import type { ModelRuntimeProfile } from "../models/model-runtime-profile.js";
 import type { DiscoveredContextWindow } from "../models/context-window-discovery.js";
 import type { ServingModelDescriptor } from "../models/serving-model-discovery.js";
 import type { ProviderSupport } from "../provider/wire-support-evidence.js";
-import {
-  phrase,
-  renderBasePhrase,
-  textPhrase
-} from "../agent/presentation/display-catalog/render-phrase.js";
+import { phrase, renderBasePhrase, textPhrase } from "../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../contracts/presentation-types.js";
 
 export type ServingAdvisoryId =

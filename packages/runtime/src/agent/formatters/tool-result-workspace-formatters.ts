@@ -1,7 +1,7 @@
 /** Summaries of workspace file results (edits, writes, listings, reads, searches) for the GUI and history. */
 
 import { truncate, formatBytes } from "../../utils/text-utils.js";
-import { phrase, textPhrase } from "../presentation/display-catalog/render-phrase.js";
+import { phrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { extractActualReadLineRange } from "../presentation/read-line-range.js";
 import { countSearchMatchLines } from "../presentation/result-evidence.js";

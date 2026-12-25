@@ -1,7 +1,7 @@
 /** Why Mokun's own engine could not open a model, or takes long to, as the user can act on it. */
 
-import { phrase } from "../agent/presentation/display-catalog/render-phrase.js";
-import type { StepProseKey } from "../agent/presentation/display-catalog/step-prose-en.js";
+import { phrase } from "../display-catalog/render-phrase.js";
+import type { StepProseKey } from "../display-catalog/step-prose-en.js";
 import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import type { EngineFailureCode } from "./engine-types.js";
 

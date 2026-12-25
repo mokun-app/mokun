@@ -3,7 +3,7 @@
 import { normalizeRequestUserInputArgs } from "../../tools/user-input-request.js";
 import { parseJsonLenient } from "../../tools/json-repair.js";
 import { asRecord } from "../../utils/unknown-record.js";
-import { textPhrase } from "../presentation/display-catalog/render-phrase.js";
+import { textPhrase } from "../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 
 function answerText(answer: Record<string, unknown>): string {

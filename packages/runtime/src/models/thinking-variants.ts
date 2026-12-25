@@ -19,7 +19,7 @@ import {
   THINKING_LABELS_EN,
   type ThinkingHelpKey,
   type ThinkingLabelKey
-} from "../agent/presentation/display-catalog/thinking-display.js";
+} from "../display-catalog/thinking-display.js";
 
 export interface ThinkingLevel {
   id: string;

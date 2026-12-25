@@ -10,7 +10,7 @@ import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown
 import { appendWebResearchNotes, RESEARCH_NOTES_REL } from "../../web/web-research-ledger.js";
 import type { WebToolHandlerDeps } from "./web-tool-handlers-types.js";
 import { progressHostLabel, reportToolProgress } from "../../tool-progress.js";
-import { phrase } from "../../../agent/presentation/display-catalog/render-phrase.js";
+import { phrase } from "../../../display-catalog/render-phrase.js";
 import { absolutizeMarkdownUrls } from "../../html-to-markdown.js";
 import { readablePageMarkdown } from "../../web/web-page-links.js";
 

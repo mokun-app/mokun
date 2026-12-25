@@ -31,7 +31,7 @@ import type { CDPSession } from "playwright";
 
 import { LONG_RENDER_DEADLINE_MS, type RenderPage } from "../browser-verify/render-page.js";
 import { reportToolProgress } from "../tool-progress.js";
-import { phrase } from "../../agent/presentation/display-catalog/render-phrase.js";
+import { phrase } from "../../display-catalog/render-phrase.js";
 import { withDeadline } from "../../utils/deadline.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 

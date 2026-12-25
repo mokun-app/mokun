@@ -1,7 +1,7 @@
 import type { RecoveryEvent } from "./orchestrator/recovery/recovery-engine.js";
 import type { GuardDecision } from "./policy/types.js";
 import type { ToolOutcomePresentation } from "./airlock/types.js";
-import { phrase, renderBasePhrase } from "./presentation/display-catalog/render-phrase.js";
+import { phrase, renderBasePhrase } from "../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../contracts/presentation-types.js";
 
 /** Session-scoped harness counters for the GUI Reliability page. */

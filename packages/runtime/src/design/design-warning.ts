@@ -8,8 +8,8 @@
  * keeps the English sentence the system's README tells the model.
  */
 
-import { phrase, renderBasePhrase } from "../agent/presentation/display-catalog/render-phrase.js";
-import type { StepProseKey } from "../agent/presentation/display-catalog/step-prose-en.js";
+import { phrase, renderBasePhrase } from "../display-catalog/render-phrase.js";
+import type { StepProseKey } from "../display-catalog/step-prose-en.js";
 import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import type { DesignErrorArgs } from "./design-error.js";
 

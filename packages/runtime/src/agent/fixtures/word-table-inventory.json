@@ -26,7 +26,7 @@
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
     },
-    "agent/presentation/harness-stop.ts": {
+    "display-catalog/harness-stop.ts": {
       "count": 2,
       "kind": "harness-vocabulary",
       "note": "Mokun's own stop lines and their arg decoder (exact inverse of the HARNESS_STOP_* renderers, round-trip pinned) — reviewed 2026-10-10"
@@ -91,7 +91,7 @@
       "kind": "harness-vocabulary",
       "note": "Mokun's own English tool descriptions"
     },
-    "agent/presentation/display-catalog/step-phrases.ts": {
+    "display-catalog/step-phrases.ts": {
       "count": 1,
       "kind": "code-or-enum",
       "note": "the step display field names (title / subtitle / summary) — reviewed 2026-10-10"

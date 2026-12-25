@@ -10,7 +10,7 @@ import { handleGitTool } from "../../tools/definitions/handlers/git-tool-handler
 import { checkGitControl, gateGitControl } from "../../tools/host-git.js";
 import { createPermissionMiddleware, type PermissionController } from "./permission-middleware.js";
 import { askPhrases } from "./permission-owed-asks.js";
-import { renderBasePhrase, textPhrase } from "../presentation/display-catalog/render-phrase.js";
+import { renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
 
 const call = (name: string, args: Record<string, unknown>) => ({
   id: `owed-${name}`,

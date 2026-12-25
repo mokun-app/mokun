@@ -24,7 +24,7 @@
 
 import { buildDeliverableFidelityRecoveryMode } from "../recovery/recovery-mode.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
-import { HARNESS_STOP_DELIVERABLE_PARTIAL } from "../../presentation/harness-stop.js";
+import { HARNESS_STOP_DELIVERABLE_PARTIAL } from "../../../display-catalog/harness-stop.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
 import { retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
 import type { completeAbortedTurn } from "./abort-summary.js";

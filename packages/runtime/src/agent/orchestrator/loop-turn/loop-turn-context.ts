@@ -1,4 +1,4 @@
-import type { HarnessNote } from "../../presentation/harness-stop.js";
+import type { HarnessNote } from "../../../display-catalog/harness-stop.js";
 import {
   defaultTaskHarnessContext,
   type TaskHarnessContext

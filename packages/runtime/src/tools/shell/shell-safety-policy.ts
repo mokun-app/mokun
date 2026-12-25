@@ -22,12 +22,8 @@
 
 import path from "node:path";
 
-import {
-  phrase,
-  renderBasePhrase,
-  textPhrase
-} from "../../agent/presentation/display-catalog/render-phrase.js";
-import type { StepProseKey } from "../../agent/presentation/display-catalog/step-prose-en.js";
+import { phrase, renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
+import type { StepProseKey } from "../../display-catalog/step-prose-en.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { expandShellCommandSegments, segmentCommandWord } from "./shell-command-segments.js";
 import { heredocDataLines, pipelineCodeReason, pipelinesOf } from "./shell-pipeline-code.js";

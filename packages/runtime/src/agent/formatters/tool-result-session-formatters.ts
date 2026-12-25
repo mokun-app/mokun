@@ -1,7 +1,7 @@
 /** Summaries of `list_sessions` / `send_session_message` results for the GUI: titles and plain-word outcomes, no ids. */
 
-import { phrase, textPhrase } from "../presentation/display-catalog/render-phrase.js";
-import type { StepProseKey } from "../presentation/display-catalog/step-prose-en.js";
+import { phrase, textPhrase } from "../../display-catalog/render-phrase.js";
+import type { StepProseKey } from "../../display-catalog/step-prose-en.js";
 import {
   parseListedSessions,
   parseSentSessionMessage,

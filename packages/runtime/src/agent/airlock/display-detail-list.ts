@@ -7,7 +7,7 @@
 
 import { truncate } from "../../utils/text-utils.js";
 import { splitSentences } from "../../utils/text-segmentation.js";
-import { phrase, renderBasePhrase } from "../presentation/display-catalog/render-phrase.js";
+import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import {
   humanizeIdentifier,
   isActionDescriptor,

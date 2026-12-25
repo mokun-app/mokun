@@ -95,7 +95,7 @@ import type {
   SubAgentInfo
 } from "./agent-store-types.js";
 import type { NoticeArgsByKind, NoticeKind, StoreMessageAudience } from "./agent-store-types.js";
-import { renderNoticeText, splitNoticeArgs } from "../presentation/display-catalog/notices.js";
+import { renderNoticeText, splitNoticeArgs } from "../../display-catalog/notices.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type { SubmitTopic } from "../presentation/submit-topic.js";
 import { BASE_DISPLAY_LOCALE } from "../../utils/display-locale.js";

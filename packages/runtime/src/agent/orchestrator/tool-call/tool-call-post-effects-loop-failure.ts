@@ -25,7 +25,7 @@ import { resolveHarnessBudgetLimit } from "../../harness-strictness.js";
 import {
   HARNESS_STOP_GUARD_REJECTIONS,
   HARNESS_STOP_TOOL_FAILURES
-} from "../../presentation/harness-stop.js";
+} from "../../../display-catalog/harness-stop.js";
 import { truncate } from "../../../utils/text-utils.js";
 import type { AdvisoryRunControl } from "../phases/types.js";
 

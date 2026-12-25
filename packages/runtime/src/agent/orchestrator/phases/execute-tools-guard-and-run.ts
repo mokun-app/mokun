@@ -19,7 +19,7 @@ import type { ModelRuntimeProfile } from "../../../models/model-runtime-profile.
 import type { OrchestratorHost, TurnOutcome } from "./types.js";
 import type { RunHandleHost } from "../host-run-state.js";
 import type { DisplayPhrase } from "../../../contracts/presentation-types.js";
-import { renderBasePhrase } from "../../presentation/display-catalog/render-phrase.js";
+import { renderBasePhrase } from "../../../display-catalog/render-phrase.js";
 import { extractUiDiff } from "../../../tools/workspace-write/diff-preview.js";
 import { stampPolicyDecisionHarness } from "../policy-decision-stamp.js";
 import { routeHarnessMessage } from "../harness-message-channel.js";

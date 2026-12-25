@@ -9,10 +9,7 @@ import { stat } from "node:fs/promises";
 import path from "node:path";
 
 import { attachDualChannelTrailer } from "../../../agent/airlock/dual-channel.js";
-import {
-  phrase,
-  renderBasePhrase
-} from "../../../agent/presentation/display-catalog/render-phrase.js";
+import { phrase, renderBasePhrase } from "../../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../../contracts/presentation-types.js";
 import {
   countSearchMatchLines,

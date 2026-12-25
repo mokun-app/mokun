@@ -1,9 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ComposerAdmissionLedger } from "../../agent/composer/composer-admission-ledger.js";
-import {
-  phrase,
-  renderBasePhrase
-} from "../../agent/presentation/display-catalog/render-phrase.js";
+import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import { IpcActionAbortedError } from "../ipc-action-deadline.js";
 import { localizeActionResult } from "../localized-state.js";
 

@@ -47,13 +47,13 @@ import {
   phrase,
   renderBasePhrase,
   textPhrase
-} from "../agent/presentation/display-catalog/render-phrase.js";
+} from "../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../contracts/presentation-types.js";
-import { phrasedQuestion } from "../agent/presentation/user-input-phrases.js";
+import { phrasedQuestion } from "../display-catalog/user-input-phrases.js";
 import type { NoticeArgsByKind } from "../agent/store/agent-store-types.js";
 import type { ParkUserInput } from "../mcp/mcp-elicitation.js";
 import { canonicalJson } from "../utils/canonical-json.js";
-import { displayCode, displayInline } from "./skill-hook-display.js";
+import { displayCode, displayInline } from "../utils/skill-hook-display.js";
 import {
   createSkillHookSnapshot,
   defaultSkillHookSnapshotsRoot,

@@ -21,7 +21,7 @@ import {
 } from "./discovery-craft-policy.js";
 import { buildStreamWritePathRecoveryMode } from "./stream-write-path-policy.js";
 import { sanitizeProviderMessageSequence } from "./history/history-message-sanitizer.js";
-import { isHarnessStopText } from "../presentation/harness-stop.js";
+import { isHarnessStopText } from "../../display-catalog/harness-stop.js";
 import { formatQaGateFailureStop } from "../qa-gate.js";
 import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import type {

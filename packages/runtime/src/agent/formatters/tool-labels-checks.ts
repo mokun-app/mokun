@@ -4,7 +4,7 @@
  */
 
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
-import { phrase } from "../presentation/display-catalog/render-phrase.js";
+import { phrase } from "../../display-catalog/render-phrase.js";
 
 export function checksToolLabelPhrase(
   toolName: string,

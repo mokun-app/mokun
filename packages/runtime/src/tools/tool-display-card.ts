@@ -1,4 +1,4 @@
-import type { StepProseKey } from "../agent/presentation/display-catalog/step-prose-en.js";
+import type { StepProseKey } from "../display-catalog/step-prose-en.js";
 
 /** A `detail.*` catalog phrase: the only vocabulary a card labels a fact or field with. */
 export type DisplayLabelKey = Extract<StepProseKey, `detail.${string}`>;

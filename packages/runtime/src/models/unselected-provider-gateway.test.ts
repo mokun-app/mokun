@@ -11,7 +11,7 @@ import {
   ProviderNotSelectedError,
   UnselectedProviderGateway
 } from "./unselected-provider-gateway.js";
-import { renderBasePhrase } from "../agent/presentation/display-catalog/render-phrase.js";
+import { renderBasePhrase } from "../display-catalog/render-phrase.js";
 
 const request = { model: "m", messages: [] };
 

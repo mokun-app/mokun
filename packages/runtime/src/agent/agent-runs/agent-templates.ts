@@ -8,16 +8,16 @@
  */
 
 import { MCP_CONNECTOR_CATALOG } from "../../mcp/connector-catalog.js";
-import { AGENT_TEMPLATE_TEXT_DE } from "../presentation/display-catalog/agent-templates-de.js";
-import { AGENT_TEMPLATE_TEXT_EN } from "../presentation/display-catalog/agent-templates-en.js";
-import { AGENT_TEMPLATE_TEXT_ES } from "../presentation/display-catalog/agent-templates-es.js";
-import { AGENT_TEMPLATE_TEXT_FR } from "../presentation/display-catalog/agent-templates-fr.js";
-import { AGENT_TEMPLATE_TEXT_JA } from "../presentation/display-catalog/agent-templates-ja.js";
-import { AGENT_TEMPLATE_TEXT_ZH_HANS } from "../presentation/display-catalog/agent-templates-zh-hans.js";
+import { AGENT_TEMPLATE_TEXT_DE } from "../../display-catalog/agent-templates-de.js";
+import { AGENT_TEMPLATE_TEXT_EN } from "../../display-catalog/agent-templates-en.js";
+import { AGENT_TEMPLATE_TEXT_ES } from "../../display-catalog/agent-templates-es.js";
+import { AGENT_TEMPLATE_TEXT_FR } from "../../display-catalog/agent-templates-fr.js";
+import { AGENT_TEMPLATE_TEXT_JA } from "../../display-catalog/agent-templates-ja.js";
+import { AGENT_TEMPLATE_TEXT_ZH_HANS } from "../../display-catalog/agent-templates-zh-hans.js";
 import type {
   AgentTemplateId,
   AgentTemplateText
-} from "../presentation/display-catalog/agent-template-text-types.js";
+} from "../../display-catalog/agent-template-text-types.js";
 import { resolveDisplayLocale, type DisplayLocale } from "../../utils/display-locale.js";
 import type {
   AgentDelivery,

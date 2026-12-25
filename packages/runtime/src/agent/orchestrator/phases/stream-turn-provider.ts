@@ -22,7 +22,7 @@ import { resolveEffectiveVisionSupport } from "../../../models/vision-serving-ca
 import { withEstimatedCost } from "../../../models/usage-cost-estimate.js";
 import { chatCacheKey } from "../../../provider/host-cache-policy.js";
 import { providerFailureRowPhrase } from "../../../provider/provider-errors.js";
-import { renderBasePhrase } from "../../presentation/display-catalog/render-phrase.js";
+import { renderBasePhrase } from "../../../display-catalog/render-phrase.js";
 import type { ChatCompletionChunk } from "../../../provider/openai-compatible-gateway.js";
 import type { ProviderGateway } from "../../../models/provider-types.js";
 import type { ServingCapabilityIdentity } from "../../../models/request-context-identity.js";

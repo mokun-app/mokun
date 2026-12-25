@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { reportToolProgress } from "../tool-progress.js";
-import { phrase } from "../../agent/presentation/display-catalog/render-phrase.js";
+import { phrase } from "../../display-catalog/render-phrase.js";
 import { getPlatformCapabilities } from "./platform-capabilities.js";
 import type { DetectedLanguage } from "./transcribe-whisper.js";
 import { callHelper, helperPath, withSlot } from "./platform-helper.js";

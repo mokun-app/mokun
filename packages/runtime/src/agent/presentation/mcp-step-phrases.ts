@@ -8,7 +8,7 @@
 
 import { parseJsonLenient } from "../../tools/json-repair.js";
 import { asRecord } from "../../utils/unknown-record.js";
-import { phrase, textPhrase } from "./display-catalog/render-phrase.js";
+import { phrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import { oneLine } from "./loose-list.js";
 import {
   appName,

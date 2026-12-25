@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { speechTermsFor } from "../agent/presentation/display-catalog/speech-terms.js";
+import { speechTermsFor } from "../display-catalog/speech-terms.js";
 import { DISPLAY_LOCALES } from "../utils/display-locale.js";
 import { SPEECH_TERMS_VERSION, speechTermsAccepted, speechTermsWire } from "./speech-terms.js";
 

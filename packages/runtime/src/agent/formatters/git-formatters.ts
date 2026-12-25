@@ -3,8 +3,8 @@
  */
 
 import { asScalarString } from "../../utils/unknown-record.js";
-import { phrase, textPhrase } from "../presentation/display-catalog/render-phrase.js";
-import type { StepProseKey } from "../presentation/display-catalog/step-prose-en.js";
+import { phrase, textPhrase } from "../../display-catalog/render-phrase.js";
+import type { StepProseKey } from "../../display-catalog/step-prose-en.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { joinPhrases, linesOf } from "./result-phrase.js";
 

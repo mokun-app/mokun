@@ -21,7 +21,7 @@
  */
 
 import { reportToolProgress } from "../../tool-progress.js";
-import { phrase } from "../../../agent/presentation/display-catalog/render-phrase.js";
+import { phrase } from "../../../display-catalog/render-phrase.js";
 import {
   currentToolContextBudget,
   scaleToolBudget,

@@ -52,7 +52,7 @@ import {
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { warmSideCallLane } from "../warm-side-call-host.js";
 import { DesignMomentRecorder } from "../design-moment-recorder.js";
-import { phrase, renderBasePhrase } from "../presentation/display-catalog/render-phrase.js";
+import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
 
 export type { ToolDiagnostics };
 export type { DocumentAttachmentContext };

@@ -29,7 +29,16 @@ export const RUNTIME_LAYERS = [
   { name: "foundation", folders: ["types", "utils", "platform", "contracts"] },
   {
     name: "models and access",
-    folders: ["provider", "models", "local-engine", "embeddings", "image", "retrieval", "settings"]
+    folders: [
+      "provider",
+      "models",
+      "local-engine",
+      "embeddings",
+      "image",
+      "retrieval",
+      "settings",
+      "display-catalog"
+    ]
   },
   {
     name: "domain services",

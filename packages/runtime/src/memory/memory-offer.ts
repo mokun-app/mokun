@@ -4,8 +4,8 @@
  * language, and read back by option id, never by label text.
  */
 
-import { phrase } from "../agent/presentation/display-catalog/render-phrase.js";
-import { phrasedQuestion } from "../agent/presentation/user-input-phrases.js";
+import { phrase } from "../display-catalog/render-phrase.js";
+import { phrasedQuestion } from "../display-catalog/user-input-phrases.js";
 import type { UserInputRequest } from "../tools/definitions/handlers/user-input-tool-handlers.js";
 
 const TURN_ON = { id: "on", label: phrase("ask.memory_offer.approve") } as const;

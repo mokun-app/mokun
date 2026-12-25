@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { BUILTIN_TOOLS } from "../../tools/agent-tools.js";
 import { buildToolPresentation } from "./build-tool-presentation.js";
-import { renderStepPhrase } from "./display-catalog/step-phrases.js";
+import { renderStepPhrase } from "../../display-catalog/step-phrases.js";
 import { TOOL_DISPLAY_TARGETS } from "./tool-display-target.js";
 
 /** Builtins that act on nothing nameable: no row target by design. */

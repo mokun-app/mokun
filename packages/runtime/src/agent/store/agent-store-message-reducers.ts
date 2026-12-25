@@ -19,7 +19,7 @@ import type {
   NoticePhraseArgs
 } from "./agent-store-types.js";
 import type { ToolOutcomePresentation } from "../airlock/types.js";
-import type { HarnessStopCode } from "../presentation/harness-stop.js";
+import type { HarnessStopCode } from "../../display-catalog/harness-stop.js";
 import type {
   LiveTurnPresentation,
   MessagePresentation,

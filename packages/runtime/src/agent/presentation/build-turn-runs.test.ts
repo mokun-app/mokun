@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildTurnRuns } from "./build-turn-runs.js";
 import { buildTurnGroups } from "./build-turn-groups.js";
-import { phrase } from "./display-catalog/render-phrase.js";
+import { phrase } from "../../display-catalog/render-phrase.js";
 import type { PresentationIcon, TurnStepSnapshot } from "../../contracts/presentation-types.js";
 
 const BOARD = "artifacts/retro/retro.html";

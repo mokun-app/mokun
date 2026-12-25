@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { formatOpenWorkAcceptedNote } from "../done-arbitration.js";
-import { HARNESS_STOP_MAX_TURNS, HARNESS_STOP_QA_GATE } from "../presentation/harness-stop.js";
+import {
+  HARNESS_STOP_MAX_TURNS,
+  HARNESS_STOP_QA_GATE
+} from "../../display-catalog/harness-stop.js";
 import { resolveTurnEnding } from "./turn-ending.js";
 
 describe("resolveTurnEnding", () => {

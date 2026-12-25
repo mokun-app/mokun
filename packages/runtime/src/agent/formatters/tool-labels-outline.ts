@@ -4,7 +4,7 @@
  * `show_places`): the call's own title or subject when it has one. Split out of `tool-labels.ts` by domain.
  */
 
-import { phrase } from "../presentation/display-catalog/render-phrase.js";
+import { phrase } from "../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 
 /**

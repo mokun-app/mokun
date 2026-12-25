@@ -12,7 +12,7 @@ import {
   decodeHarnessStop,
   renderHarnessNote,
   type HarnessNote
-} from "../presentation/harness-stop.js";
+} from "../../display-catalog/harness-stop.js";
 
 export function resolveTurnEnding(
   text: string,

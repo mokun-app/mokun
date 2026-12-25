@@ -27,8 +27,8 @@
 
 import path from "node:path";
 
-import { phrase, renderBasePhrase } from "../agent/presentation/display-catalog/render-phrase.js";
-import type { StepProseKey } from "../agent/presentation/display-catalog/step-prose-en.js";
+import { phrase, renderBasePhrase } from "../display-catalog/render-phrase.js";
+import type { StepProseKey } from "../display-catalog/step-prose-en.js";
 import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import { ensureSkillStateChild } from "../skills/skill-paths.js";
 import { buildUserToolEnv } from "../platform/user-tool-env.js";

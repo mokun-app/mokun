@@ -14,7 +14,7 @@
  * the two in sync rather than adding a third derivation.
  */
 
-import { phrase, renderBasePhrase } from "./display-catalog/render-phrase.js";
+import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import type { DisplayPhrase, TurnStepSnapshot } from "../../contracts/presentation-types.js";
 
 /** Durations below this read as noise — callers suppress the chip entirely. */

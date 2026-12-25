@@ -17,7 +17,7 @@ import { installVerifyNetworkGuard } from "./verify-network-guard.js";
 import { acquireWarmBrowser } from "./warm-session.js";
 import { reportToolProgress } from "../tool-progress.js";
 import { isTimeoutError } from "../../utils/deadline.js";
-import { phrase } from "../../agent/presentation/display-catalog/render-phrase.js";
+import { phrase } from "../../display-catalog/render-phrase.js";
 import {
   describeCut,
   startLearnedDeadline,

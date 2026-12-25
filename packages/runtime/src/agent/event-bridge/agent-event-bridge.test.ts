@@ -4,7 +4,7 @@ import { AgentEventBridge } from "./agent-event-bridge.js";
 import { ProviderNetworkError } from "../../provider/openai-error-mapping.js";
 import { AgentStore } from "../store/agent-store.js";
 import { localizeWireMessages } from "../presentation/localize-wire.js";
-import { renderStepPhrase } from "../presentation/display-catalog/step-phrases.js";
+import { renderStepPhrase } from "../../display-catalog/step-phrases.js";
 import { openTurnTranscriptSeed } from "./event-bridge-turn-presentation.js";
 import type { AgentEventHandler, AnyAgentEvent, EventSubscription } from "../events.js";
 

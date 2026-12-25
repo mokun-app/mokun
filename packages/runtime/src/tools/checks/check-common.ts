@@ -10,8 +10,8 @@ import {
   type UserCommandOutcome
 } from "../../platform/run-user-command.js";
 import { reportToolProgress } from "../tool-progress.js";
-import { phrase } from "../../agent/presentation/display-catalog/render-phrase.js";
-import type { StepProseKey } from "../../agent/presentation/display-catalog/step-prose-en.js";
+import { phrase } from "../../display-catalog/render-phrase.js";
+import type { StepProseKey } from "../../display-catalog/step-prose-en.js";
 import { opClass, type LearnedDeadlineSpec } from "../../utils/learned-deadline.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import { truncate, truncateStart } from "../../utils/text-utils.js";

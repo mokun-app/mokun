@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { BUILTIN_TOOLS } from "../../tools/agent-tools.js";
 import { DISPLAY_LOCALES } from "../../utils/display-locale.js";
-import { AGENT_TEMPLATE_TEXT_EN } from "../presentation/display-catalog/agent-templates-en.js";
+import { AGENT_TEMPLATE_TEXT_EN } from "../../display-catalog/agent-templates-en.js";
 import { loadAgentCatalog, isValidAgentName } from "../sub-agent/agent-definitions.js";
 import { saveAgentDefinition } from "../sub-agent/agent-definition-writer.js";
 import { parsePermissionRule } from "../../permissions/permission-rules.js";

@@ -9,7 +9,7 @@
  * argument) — never a third label table.
  */
 
-import type { StepTitleKey } from "./display-catalog/step-titles-en.js";
+import type { StepTitleKey } from "../../display-catalog/step-titles-en.js";
 import { entry, TOOL_SELECTOR_TITLES, type ToolRailTitle } from "./tool-rail-selector-titles.js";
 import type { DisplayPhrase, PresentationPhase } from "../../contracts/presentation-types.js";
 

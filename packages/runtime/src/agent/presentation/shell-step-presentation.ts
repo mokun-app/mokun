@@ -1,4 +1,4 @@
-import { phrase, textPhrase } from "./display-catalog/render-phrase.js";
+import { phrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import { extractToolCommand, peekClosedJsonStringField } from "./tool-arg-extract.js";
 import {
   segmentCommandWord,

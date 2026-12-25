@@ -8,7 +8,7 @@ import { currentHopAdmission, currentToolCallSignal } from "../../../utils/tool-
 import { mokunConfigDir } from "../../../utils/config-dir.js";
 import { admitEngineUrl } from "../../web/web-search-ssrf.js";
 import { progressHostLabel, reportToolProgress } from "../../tool-progress.js";
-import { phrase } from "../../../agent/presentation/display-catalog/render-phrase.js";
+import { phrase } from "../../../display-catalog/render-phrase.js";
 import { settleExecFailure } from "../../../platform/learned-exec.js";
 import { opClass, startLearnedDeadline } from "../../../utils/learned-deadline.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";

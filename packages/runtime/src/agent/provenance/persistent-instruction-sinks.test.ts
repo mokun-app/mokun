@@ -13,7 +13,7 @@ import {
   ROOT_ONLY_INSTRUCTION_REL_PATHS
 } from "../project-instructions.js";
 import { PROJECT_AGENT_DEFINITION_REL_DIRS } from "../sub-agent/agent-definitions.js";
-import { renderBasePhrase } from "../presentation/display-catalog/render-phrase.js";
+import { renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import { assessUntrustedFlowAskReason } from "./data-flow-ask.js";
 import {
   assessWriteHighRiskAction,

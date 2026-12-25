@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { reportToolProgress } from "../tool-progress.js";
-import { phrase } from "../../agent/presentation/display-catalog/render-phrase.js";
+import { phrase } from "../../display-catalog/render-phrase.js";
 import { PPOCR_LOW_CONFIDENCE } from "./ocr/ppocr.js";
 import { getPlatformCapabilities } from "./platform-capabilities.js";
 import { callHelper, helperPath, withSlot } from "./platform-helper.js";

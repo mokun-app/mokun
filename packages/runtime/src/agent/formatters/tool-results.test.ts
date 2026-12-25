@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { DISPLAY_LOCALES } from "../../utils/display-locale.js";
-import { renderStepPhrase } from "../presentation/display-catalog/step-phrases.js";
+import { renderStepPhrase } from "../../display-catalog/step-phrases.js";
 import { formatToolResult, formatToolResultBody } from "./tool-results.js";
 
 describe("formatToolResult browser verification", () => {

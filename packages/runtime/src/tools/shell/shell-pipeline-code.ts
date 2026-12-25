@@ -6,7 +6,7 @@
  * program's argument are data.
  */
 
-import type { StepProseKey } from "../../agent/presentation/display-catalog/step-prose-en.js";
+import type { StepProseKey } from "../../display-catalog/step-prose-en.js";
 import { expandShellCommandSegments } from "./shell-command-segments.js";
 import {
   argvDestructiveReason,

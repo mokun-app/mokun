@@ -5,11 +5,8 @@
  * IPC layer) while `message` keeps the base-language text.
  */
 
-import {
-  phrase,
-  renderBasePhrase
-} from "../../agent/presentation/display-catalog/render-phrase.js";
-import type { StepProseKey } from "../../agent/presentation/display-catalog/step-prose-en.js";
+import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
+import type { StepProseKey } from "../../display-catalog/step-prose-en.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { SignInWaitEnded } from "../../utils/oauth-loopback.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";

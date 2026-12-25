@@ -6,7 +6,7 @@
 
 import { normalizeBrowserPaneArgs } from "../../tools/browser-pane/browser-pane-call.js";
 import { normalizeSelector, pickSelector } from "../../tools/tool-selectors.js";
-import type { StepTitleKey } from "./display-catalog/step-titles-en.js";
+import type { StepTitleKey } from "../../display-catalog/step-titles-en.js";
 
 /**
  * A tool's title per outcome. `running` is absent for tools whose one title fits

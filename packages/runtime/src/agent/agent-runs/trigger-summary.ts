@@ -9,13 +9,13 @@
 
 import path from "node:path";
 
-import { AGENT_TRIGGER_TEXT_DE } from "../presentation/display-catalog/agent-triggers-de.js";
-import { AGENT_TRIGGER_TEXT_EN } from "../presentation/display-catalog/agent-triggers-en.js";
-import { AGENT_TRIGGER_TEXT_ES } from "../presentation/display-catalog/agent-triggers-es.js";
-import { AGENT_TRIGGER_TEXT_FR } from "../presentation/display-catalog/agent-triggers-fr.js";
-import { AGENT_TRIGGER_TEXT_JA } from "../presentation/display-catalog/agent-triggers-ja.js";
-import { AGENT_TRIGGER_TEXT_ZH_HANS } from "../presentation/display-catalog/agent-triggers-zh-hans.js";
-import type { AgentTriggerWords } from "../presentation/display-catalog/agent-trigger-text-types.js";
+import { AGENT_TRIGGER_TEXT_DE } from "../../display-catalog/agent-triggers-de.js";
+import { AGENT_TRIGGER_TEXT_EN } from "../../display-catalog/agent-triggers-en.js";
+import { AGENT_TRIGGER_TEXT_ES } from "../../display-catalog/agent-triggers-es.js";
+import { AGENT_TRIGGER_TEXT_FR } from "../../display-catalog/agent-triggers-fr.js";
+import { AGENT_TRIGGER_TEXT_JA } from "../../display-catalog/agent-triggers-ja.js";
+import { AGENT_TRIGGER_TEXT_ZH_HANS } from "../../display-catalog/agent-triggers-zh-hans.js";
+import type { AgentTriggerWords } from "../../display-catalog/agent-trigger-text-types.js";
 import { resolveDisplayLocale, type DisplayLocale } from "../../utils/display-locale.js";
 import { parseTriggers, type AgentTrigger } from "../sub-agent/agent-definition-fields.js";
 import { parseCron, type CronExpr } from "./cron.js";

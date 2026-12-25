@@ -168,7 +168,7 @@ MOKUN FOR IPHONE — LICENSE AGREEMENT
 4. The full texts of these licenses are in the app's open-source license notices.
 ```
 
-The restrictions are those of `packages/runtime/src/agent/presentation/display-catalog/speech-terms-en.ts`
+The restrictions are those of `packages/runtime/src/display-catalog/speech-terms-en.ts`
 (Attachment A of the OpenRAIL-M licence); keep both in step. Have someone with legal background read
 section 1–3 once.
 

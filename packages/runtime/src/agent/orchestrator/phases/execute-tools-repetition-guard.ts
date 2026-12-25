@@ -15,7 +15,7 @@ import {
   resultTimedOutWaiting,
   toolCallObservesLiveState
 } from "../../../tools/tool-effects-read-only.js";
-import { HARNESS_STOP_LOOP_EXHAUSTED } from "../../presentation/harness-stop.js";
+import { HARNESS_STOP_LOOP_EXHAUSTED } from "../../../display-catalog/harness-stop.js";
 import { verificationOptOut } from "./completion-verification.js";
 import type { SubmitCountersHost } from "../host-submit-counters-state.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";

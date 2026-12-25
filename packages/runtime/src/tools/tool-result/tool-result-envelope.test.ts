@@ -7,7 +7,7 @@ import {
   parseToolResultEnvelope,
   summarizeToolResultEnvelope
 } from "./tool-result-envelope.js";
-import { renderBasePhrase } from "../../agent/presentation/display-catalog/render-phrase.js";
+import { renderBasePhrase } from "../../display-catalog/render-phrase.js";
 
 describe("tool-result-envelope", () => {
   it("round-trips listing envelopes", () => {

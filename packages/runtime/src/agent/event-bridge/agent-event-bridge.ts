@@ -23,7 +23,7 @@ import {
 } from "./event-bridge-turn-presentation.js";
 import { failInFlightToolsOnLiveRail } from "./event-bridge-turn-lifecycle.js";
 import { providerFailureRowPhrase } from "../../provider/provider-errors.js";
-import { renderBasePhrase } from "../presentation/display-catalog/render-phrase.js";
+import { renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import { LiveTurnTracker, type LiveTurnPresentation } from "../presentation/index.js";
 import { activeStepTodo } from "../presentation/live-step-fields.js";
 import type { AttachmentCitationSource } from "../formatters/attachment-citations.js";

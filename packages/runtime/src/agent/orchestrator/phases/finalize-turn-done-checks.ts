@@ -36,7 +36,7 @@ import {
   recordVerificationEvidence
 } from "../../evidence/verification-evidence.js";
 import { decodeOpenWorkNote } from "../../done-arbitration.js";
-import { HARNESS_STOP_QA_GATE } from "../../presentation/harness-stop.js";
+import { HARNESS_STOP_QA_GATE } from "../../../display-catalog/harness-stop.js";
 import { QA_CODE_FILE_RE } from "../../qa-gate.js";
 import {
   runUserCommandDetailed,
