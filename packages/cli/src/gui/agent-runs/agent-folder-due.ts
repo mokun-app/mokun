@@ -5,7 +5,7 @@
 // the diagnostics stay in `agent-folder-triggers.ts`.
 import { dueStep, fileIsStable, noteSuppressedError, retryDelayMs } from "@mokun/runtime";
 
-import { fileSignature } from "./agent-folder-scan.js";
+import { fileSignature } from "@mokun/runtime";
 import type { AgentRunRequest, AgentRunStart } from "./agent-run-launcher.js";
 import type { AgentRunLedger, DueKey, DueOccurrence, FileSignature } from "@mokun/runtime";
 import type { ScheduledAgent } from "./agent-scheduler.js";

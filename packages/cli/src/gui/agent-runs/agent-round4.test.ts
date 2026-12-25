@@ -9,7 +9,7 @@ import { openBackgroundSession } from "../ipc-session-deps.js";
 import { saveSessionScope } from "../session-persist.js";
 import { agentPauseKey } from "@mokun/runtime";
 import { folderAgentRule } from "./agent-dry-run.js";
-import { folderPathProblem } from "./agent-folder-scan.js";
+import { folderPathProblem } from "@mokun/runtime";
 import { pruneLedger } from "./agent-ledger-prune.js";
 import { createAgentsHost } from "./agent-ipc-host.js";
 import { agentRunHub } from "./agent-run-hub.js";

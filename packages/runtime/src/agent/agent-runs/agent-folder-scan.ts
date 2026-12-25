@@ -4,9 +4,11 @@
 import { readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
-import { expandHome, folderPathProblem, noteSuppressedError } from "@mokun/runtime";
+import { expandHome } from "../../tools/workspace/workspace-path-resolve.js";
+import { folderPathProblem } from "./folder-scope.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
 
-import type { FileSignature } from "@mokun/runtime";
+import type { FileSignature } from "./agent-run-ledger-bookkeeping.js";
 
 /** @provenance cap Directory entries one rescan reads; a larger folder is covered up to here. */
 export const MAX_RESCAN_ENTRIES = 5000;
@@ -57,8 +59,6 @@ export function scanFolder(
   walk(folder, "");
   return found.sort();
 }
-
-export { FOLDER_PROBLEM_TEXT, folderPathProblem, type FolderPathProblem } from "@mokun/runtime";
 
 /** Absolute folders of the triggers whose path is allowed (`~` expanded). */
 export function allowedFolderPaths(

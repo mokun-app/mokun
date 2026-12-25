@@ -9,7 +9,7 @@ import {
 } from "@mokun/runtime";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 
-import { fileSignature, folderPathProblem } from "./agent-folder-scan.js";
+import { fileSignature, folderPathProblem } from "@mokun/runtime";
 import { AgentRunLedger } from "@mokun/runtime";
 import { AgentFolderTriggers, folderTriggerKey, type FolderFeed } from "./agent-folder-triggers.js";
 import type { AgentRunStart } from "./agent-run-launcher.js";

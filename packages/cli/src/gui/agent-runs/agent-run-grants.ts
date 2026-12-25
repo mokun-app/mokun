@@ -9,7 +9,7 @@ import { isTerminalStatus, isUnattendedStart, type SessionRunOrigin } from "@mok
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import { setSessionPermissionGrants } from "../permission-settings-wiring.js";
 import { agentTrustOf, findAgentEntry, loadProjectAgents } from "@mokun/runtime";
-import { allowedFolderPaths } from "./agent-folder-scan.js";
+import { allowedFolderPaths } from "@mokun/runtime";
 import { setRunReadFolders } from "@mokun/runtime";
 
 export function isUnattendedTrigger(trigger: SessionRunOrigin["trigger"]): boolean {

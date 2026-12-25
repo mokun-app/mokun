@@ -23,7 +23,7 @@ import {
   type WorkspaceChangeBatch
 } from "@mokun/runtime";
 
-import { FOLDER_PROBLEM_TEXT, folderPathProblem, scanFolder } from "./agent-folder-scan.js";
+import { FOLDER_PROBLEM_TEXT, folderPathProblem, scanFolder } from "@mokun/runtime";
 import {
   enrollFolder,
   forgetFiles,
