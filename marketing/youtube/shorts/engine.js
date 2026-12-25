@@ -1,12 +1,23 @@
 // A local model without the homework: Mokun picks one that fits, downloads it and runs it itself,
 // and the network cable may go.
 import { blinks, cup } from "../kit/cup.js";
+import { pace } from "../kit/beats.js";
 import { endCard } from "../kit/end.js";
 import { C, E, P, el, ground, headline, key, knock, put, spring, typed, wrap } from "../kit/kit.js";
 import { download, memory, modelBox, scrap } from "../kit/models.js";
 import { opening } from "../kit/props.js";
 import { laptopSvg } from "./local.js";
 
+const HOLDS = [
+  [6, 3],
+  [10.4, 2],
+  [12.9, 3],
+  [18.5, 1],
+  [19.6, 3],
+  [22.3, 1],
+  [25.9, 3]
+];
+const { beats } = pace(HOLDS);
 const NOTES = [
   ["GGUF?", 250, 210, 700, -6, "#fff"],
   ["Q4_K_M?", 330, 660, 716, 5, C.coral],
@@ -21,7 +32,7 @@ const FITS = 11.6;
 const LOAD = [14.7, 17.4];
 const CHIPS = [
   ["No other app needed", 640, 17.7],
-  ["Powered by llama.cpp", 660, 18.4]
+  ["Powered by llama.cpp", 660, 18.6]
 ];
 const UNPLUG = 21.7;
 const QUESTION = "Is my letter too harsh?";
@@ -38,8 +49,9 @@ function homework(stage) {
     scrap(first.layer, text, w, fill, fill === C.ink ? C.white : C.ink)
   );
   const drawCup = cup(first.layer);
-  return (b) => {
+  return (b, t) => {
     const w = wrap(b);
+    const sway = wrap(t, beats - 2, beats);
     first.draw(b, 8.3);
     title(w, -1.3, 6.6);
     const drop = P(w, 6.7, 0.6, E.in) * 1500;
@@ -47,9 +59,9 @@ function homework(stage) {
       const [, , x, y, r] = NOTES[i];
       const p = P(w, -1.6 + i * 0.12, 0.8, E.expo);
       put(node, {
-        x: x + Math.sin(w * 1.3 + i * 2) * 8,
-        y: y + Math.cos(w * 1.1 + i) * 8 - (1 - p) * 1300 + drop,
-        r: r + Math.sin(w * 0.9 + i) * 1.5,
+        x: x + Math.sin(sway * 1.3 + i * 2) * 8,
+        y: y + Math.cos(sway * 1.1 + i) * 8 - (1 - p) * 1300 + drop,
+        r: r + Math.sin(sway * 0.9 + i) * 1.5,
         o: p > 0 ? 1 : 0
       });
     });
@@ -58,10 +70,10 @@ function homework(stage) {
       x: 460,
       y: 1700 + (1 - inn) * 900 + drop,
       size: 6.4,
-      lean: Math.sin(w * 1.5) * 4,
-      look: [Math.sin(w * 1.5) * 3, -2.8 + Math.cos(w * 1.5)],
+      lean: Math.sin(sway * 1.5) * 4,
+      look: [Math.sin(sway * 1.5) * 3, -2.8 + Math.cos(sway * 1.5)],
       blink: blinks(w, [1.4, 3.6, 3.9, 5.4]),
-      time: w,
+      time: sway,
       heart: 0,
       print: C.white,
       o: inn > 0 && w < 8 ? 1 : 0
@@ -97,7 +109,7 @@ function fitting(stage) {
   right.firstElementChild.dataset.safe = "model that fits";
   const front = crate.front();
   const drawCup = cup(stage);
-  return (b) => {
+  return (b, t) => {
     paper.open(540, 1400, b < 14.8 ? P(b, 7.2, 0.9, E.inOut) : 0);
     title(b, 7.7, 13.2);
     const drop = P(b, 13.4, 0.6, E.in) * 1500;
@@ -111,7 +123,7 @@ function fitting(stage) {
     put(big, {
       x: 470 + off * 1100,
       y: 826 - (1 - fall) * 1300 + off * 90 - knock(b, BIG, 1.4, 4) * 26,
-      r: off * 34 + (b > BIG && b < GONE ? Math.sin((b - BIG) * 14) * 1.4 : 0),
+      r: off * 34 + (b > BIG && b < GONE ? Math.sin((t - BIG) * 5) * 1.4 : 0),
       o: on && fall > 0 && off < 1 ? 1 : 0
     });
     const go = P(b, FITS - 0.5, 0.5, E.in2);
@@ -129,8 +141,8 @@ function fitting(stage) {
         ]),
         -3.4
       ],
-      blink: blinks(b, [BIG + 0.1, 12.8]),
-      time: b,
+      blink: blinks(b, [BIG + 0.1, 12.2]),
+      time: t,
       heart: spring(b, FITS + 0.3),
       o: on ? 1 : 0
     });
@@ -150,7 +162,7 @@ function loading(stage) {
   card.dataset.safe = "download";
   const chips = CHIPS.map(([text, w], i) => scrap(stage, text, w, i ? C.apricot : "#fff", C.coral));
   const drawCup = cup(stage);
-  return (b) => {
+  return (b, t) => {
     night.lift(b < 21.6 ? P(b, 13.6, 0.8, E.inOut) : 0);
     title(b, 14.1, 19.8);
     const drop = P(b, 19.9, 0.6, E.in) * 1500;
@@ -175,7 +187,7 @@ function loading(stage) {
       look: [-2.6 + p * 5.2, -3.2],
       blink: blinks(b, [15.4, 17.5, 19]),
       steam: 0.2 + p * 0.8,
-      time: b,
+      time: t,
       heart: 0,
       o: on ? 1 : 0
     });
@@ -226,7 +238,7 @@ function offline(stage) {
   text.dataset.safe = "answer";
   const type = typed(text, REPLY, false);
   const drawCup = cup(stage);
-  return (b) => {
+  return (b, t) => {
     paper.lift(b < 27.6 ? P(b, 20, 0.8, E.inOut) : 0);
     title(b, 20.5, 26.2);
     const drop = P(b, 26.4, 0.6, E.in) * 1500;
@@ -254,7 +266,7 @@ function offline(stage) {
         ])
       ],
       blink: blinks(b, [UNPLUG + 0.05, 23.6, 25.4]),
-      time: b,
+      time: t,
       heart: spring(b, 24.5),
       o: on ? 1 : 0
     });
@@ -263,6 +275,7 @@ function offline(stage) {
 
 export default {
   id: "engine",
+  holds: HOLDS,
   cues: [
     ...[1, 3, 5].map((b) => ({ b, kind: "paper" })),
     { b: 6.8, kind: "whoosh" },
@@ -282,8 +295,8 @@ export default {
   build(stage) {
     const scenes = [homework(stage), fitting(stage), loading(stage), offline(stage)];
     const end = endCard(stage, { exit: "hold" });
-    return (b) => {
-      for (const draw of scenes) draw(b);
+    return (b, t) => {
+      for (const draw of scenes) draw(b, t);
       end(b);
     };
   }

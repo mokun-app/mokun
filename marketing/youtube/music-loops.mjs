@@ -1,11 +1,11 @@
-// Finds where a piece of music can loop: the exact tempo, then the stretches of 36 beats whose
+// Finds where a piece of music can loop: the exact tempo, then the stretches as long as the Short whose
 // end sounds most like their beginning. Prints candidates for the table in music.js.
 //   node marketing/youtube/music-loops.mjs [id …]
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { MUSIC } from "./music.js";
-import { BEATS } from "./kit/beats.js";
+import { pace } from "./kit/beats.js";
 
 const RATE = 22050;
 const HOP = 256;
@@ -160,7 +160,8 @@ for (const [id, track] of Object.entries(MUSIC)) {
   });
   const down = accent.indexOf(Math.max(...accent));
   const found = [];
-  const span = BEATS * 2;
+  const { default: short } = await import(`./shorts/${id}.js`);
+  const span = pace(short.holds).beats * 2;
   for (let i = 16 + down * 2; i + span + 8 < p.length; i += 8) {
     // The bar before the seam and the bar after it, against the same bars one loop later.
     let same = 0;

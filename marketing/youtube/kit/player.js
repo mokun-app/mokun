@@ -4,7 +4,8 @@
 import { MUSIC } from "../music.js";
 import { loadCup } from "./cup.js";
 import { END_CUES } from "./end.js";
-import { BEATS, H, SAFE, W, el, grain } from "./kit.js";
+import { pace } from "./beats.js";
+import { H, SAFE, W, el, grain } from "./kit.js";
 
 const params = new URLSearchParams(location.search);
 const { default: short } = await import(`../shorts/${params.get("short") ?? "local"}.js`);
@@ -19,12 +20,16 @@ await Promise.all(
 );
 
 const stage = document.getElementById("stage");
-const draw = short.build(stage, marks);
+const { beats, story, music } = pace(short.holds);
+const scene = short.build(stage, marks);
+// The second argument runs on through the pauses, for what sways.
+const draw = (b) => scene(story(b), b);
 await Promise.all([...document.images].map((img) => img.decode().catch(() => {})));
 
 // Sixty frames a second, at the tempo of the Short's music.
-const frames = Math.round((BEATS * 3600) / MUSIC[short.id].bpm);
-window.SHORT = { id: short.id, frames, beats: BEATS, cues: [...short.cues, ...END_CUES] };
+const frames = Math.round((beats * 3600) / MUSIC[short.id].bpm);
+const cues = [...short.cues, ...END_CUES].map((cue) => ({ ...cue, b: music(cue.b) }));
+window.SHORT = { id: short.id, frames, beats, cues };
 window.renderBeat = draw;
 draw(0);
 
@@ -45,19 +50,19 @@ if (!params.has("render")) {
       zIndex: 99
     });
   }
-  const rate = BEATS / (frames / 60);
+  const rate = beats / (frames / 60);
   let b = Number(params.get("b") ?? 0);
   let playing = !params.has("b");
   let last = performance.now();
   addEventListener("keydown", (e) => {
     if (e.key === " ") playing = !playing;
     if (e.key === "ArrowRight") b += 1;
-    if (e.key === "ArrowLeft") b += BEATS - 1;
+    if (e.key === "ArrowLeft") b += beats - 1;
   });
   const tick = (now) => {
     if (playing) b += ((now - last) / 1000) * rate;
     last = now;
-    b %= BEATS;
+    b %= beats;
     draw(b);
     requestAnimationFrame(tick);
   };

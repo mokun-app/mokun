@@ -35,9 +35,9 @@ node marketing/youtube/music-loops.mjs               # tempo, key and loop point
 | 14  | `train`      | Phone app: a coding job on the computer at home  | 21.2 s | Bug report. You’re on a _train._ |
 | 15  | `security`   | Prompt injection and the sandbox                 | 22.0 s | A secret note _for your AI._     |
 | 16  | `browser`    | Browser extension: your own tabs                 | 22.0 s | Five books, _due tomorrow._      |
-| 17  | `engine`     | Own engine: picks, downloads and runs a model    | 19.6 s | Local AI is a lot of _homework._ |
+| 17  | `engine`     | Own engine: picks, downloads and runs a model    | 28.4 s | Local AI is a lot of _homework._ |
 
-Every Short is 36 beats long and ends where it starts, in picture and in sound; its length follows from the tempo of its music. The hook is complete in frame 0, everything reads without sound, and the last bars say what Mokun is and where to get it. App pictures are captures of the real client with invented data; the quiz in `build`, the slide in `design` and the letter in `skills` are drawn. So are the scenes of `memory`, `security`, `browser` and `engine`, and the phone in `phone` and `train`, which stands for the iOS and the Android app alike.
+Every Short is 36 beats long, plus the reading pauses it lists in `holds`, and ends where it starts, in picture and in sound; its length follows from the tempo of its music. The hook is complete in frame 0, everything reads without sound, and the last bars say what Mokun is and where to get it. App pictures are captures of the real client with invented data; the quiz in `build`, the slide in `design` and the letter in `skills` are drawn. So are the scenes of `memory`, `security`, `browser` and `engine`, and the phone in `phone` and `train`, which stands for the iOS and the Android app alike.
 
 ## Music
 
