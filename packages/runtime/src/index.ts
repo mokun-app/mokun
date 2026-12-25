@@ -179,3 +179,4 @@ export * from "./platform/process-liveness.js";
 export * from "./utils/host-change-signal.js";
 export * from "./agent/agent-runs/agent-run-hub.js";
 export * from "./agent/agent-runs/agent-run-chat-list.js";
+export * from "./agent/agent-runs/agent-run-lane.js";

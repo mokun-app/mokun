@@ -16,7 +16,7 @@ import { agentDefinitionDirs, AgentCatalogWatch } from "@mokun/runtime";
 import { AgentFolderTriggers } from "./agent-folder-triggers.js";
 import { isAgentPaused } from "./agent-pause.js";
 import { agentRunHub } from "@mokun/runtime";
-import { generatingChatCount } from "./agent-run-lane.js";
+import { generatingChatCount } from "@mokun/runtime";
 import { startAgentRun } from "./agent-run-launcher.js";
 import { applyRunRetention } from "@mokun/runtime";
 import { AgentScheduler, LOCK_STALE_MS, type ScheduledAgent } from "./agent-scheduler.js";

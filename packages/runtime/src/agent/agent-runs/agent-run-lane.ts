@@ -5,17 +5,20 @@
 // (`decideRunStart`, the run policy's verdict). This keeps the facts: who holds
 // which endpoint, and what the endpoint's serving class says. The scheduler's
 // due occurrence is the record of a start that waits.
-import {
-  getProviderConnectionInfo,
-  resolveModelServingSlots,
-  servingEndpointKey,
-  servingLane,
-  type AgentCatalogEntry,
-  type RunLaneFacts
-} from "@mokun/runtime";
+import { servingEndpointKey, servingLane } from "../../provider/serving-slots.js";
+import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
+import type { RunLaneFacts } from "./run-policy.js";
 
-import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import type { AgentRunLedger } from "@mokun/runtime";
+import type { AgentRunLedger } from "./agent-run-ledger.js";
+import type { AppSettings } from "../../settings/app-settings.js";
+import type { LiveChats, ModelEndpoints } from "./run-host-views.js";
+
+/** What the lane reads of its host: the settings that name the endpoint, the open chats and the model server. */
+export interface LaneHost {
+  settings: AppSettings;
+  sessionHost: LiveChats;
+  modelEndpoints: ModelEndpoints;
+}
 
 interface Connection {
   provider: string;
@@ -23,9 +26,9 @@ interface Connection {
   apiKey: string;
 }
 
-function connectionOf(ctx: GuiRuntimeContext, provider: string | undefined): Connection {
+function connectionOf(ctx: LaneHost, provider: string | undefined): Connection {
   const name = provider || ctx.settings.provider || "";
-  const connection = getProviderConnectionInfo(
+  const connection = ctx.modelEndpoints.connectionInfo(
     { ...ctx.settings, provider: name },
     { redact: false }
   );
@@ -34,7 +37,7 @@ function connectionOf(ctx: GuiRuntimeContext, provider: string | undefined): Con
 
 /** The endpoint a run of this agent talks to; undefined when the provider names none. */
 export function endpointOf(
-  ctx: GuiRuntimeContext,
+  ctx: LaneHost,
   entry: Pick<AgentCatalogEntry, "model">
 ): string | undefined {
   const { baseUrl } = connectionOf(ctx, entry.model?.provider);
@@ -97,7 +100,7 @@ export function laneBook(ctx: object): LaneBook {
 
 /** A chat that is not an agent run and generates on `endpoint`: the user is waiting on it. */
 export function generatingChatOn(
-  ctx: GuiRuntimeContext,
+  ctx: LaneHost,
   endpoint: string,
   ledger: Pick<AgentRunLedger, "active">
 ): string | undefined {
@@ -113,7 +116,7 @@ export function generatingChatOn(
 
 /** How many chats outside the agent runs generate, for the signal that one stopped. */
 export function generatingChatCount(
-  ctx: Pick<GuiRuntimeContext, "sessionHost">,
+  ctx: Pick<LaneHost, "sessionHost">,
   ledger: Pick<AgentRunLedger, "active">
 ): number {
   const runs = new Set(ledger.active().map((run) => run.sessionId));
@@ -128,12 +131,12 @@ export function generatingChatCount(
  * endpoint that does not answer is the preflight's business, not the lane's.
  */
 export async function laneFacts(
-  ctx: GuiRuntimeContext,
+  ctx: LaneHost,
   input: { entry: Pick<AgentCatalogEntry, "model">; key: string; ledger: AgentRunLedger }
 ): Promise<RunLaneFacts> {
   const pick = connectionOf(ctx, input.entry.model?.provider);
   if (!pick.baseUrl) return { gated: false };
-  const serving = await resolveModelServingSlots(pick);
+  const serving = await ctx.modelEndpoints.servingSlots(pick);
   if (!servingLane(serving).gated) return { gated: false };
   const endpoint = servingEndpointKey(pick.baseUrl);
   const run = laneBook(ctx).holderOn(endpoint, input.key, input.ledger);

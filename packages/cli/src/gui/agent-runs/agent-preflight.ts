@@ -9,10 +9,8 @@ import {
   agentConfigKey,
   blockedReason,
   blockIsRetried,
-  checkModelReachable,
   evaluatePreflight,
   expandHome,
-  getProviderConnectionInfo,
   mcpServersOf,
   noteSuppressedError,
   type AgentCatalogEntry,
@@ -41,8 +39,11 @@ function folderState(folder: string): FolderState {
 
 async function modelFacts(ctx: GuiRuntimeContext, entry: AgentCatalogEntry) {
   const provider = entry.model?.provider ?? ctx.settings.provider ?? "";
-  const connection = getProviderConnectionInfo({ ...ctx.settings, provider }, { redact: false });
-  const reached = await checkModelReachable({ baseUrl: connection.baseUrl });
+  const connection = ctx.modelEndpoints.connectionInfo(
+    { ...ctx.settings, provider },
+    { redact: false }
+  );
+  const reached = await ctx.modelEndpoints.reachable({ baseUrl: connection.baseUrl });
   return {
     subject: entry.model?.id ?? provider,
     ...(reached.ok ? {} : { problem: reached.code })

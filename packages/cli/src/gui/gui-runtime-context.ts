@@ -30,6 +30,7 @@ import type {
   MemoryContextInjector,
   MemoryService,
   ModelDiscoveryService,
+  ModelEndpoints,
   ModelSelectionStore,
   ProjectHookRunner,
   KnowledgeIndex,
@@ -94,6 +95,8 @@ export interface GuiRuntimeContext {
   //    SETTINGS provider). A session's `main` role runs its own pick:
   //    `mainGatewayOf(ctx, store)` in wire-agent-controller-serving.ts. ────
   activeGateway: ProviderGateway;
+  /** The model-server questions agent runs ask (`model-endpoints.ts`). */
+  modelEndpoints: ModelEndpoints;
   gateway: ProviderGateway;
   roleGateways: RoleGatewayRegistry;
   modelDiscovery: ModelDiscoveryService;

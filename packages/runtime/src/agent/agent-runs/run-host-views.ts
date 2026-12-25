@@ -3,6 +3,9 @@
 // session host and MCP stacks; a test passes two small objects.
 import type { AgentController } from "../controller/agent-controller.js";
 import type { AgentStore } from "../store/agent-store.js";
+import type { checkModelReachable } from "../../provider/model-reachability.js";
+import type { getProviderConnectionInfo } from "../../provider/provider-factory.js";
+import type { resolveModelServingSlots } from "../../provider/serving-slots.js";
 
 /** An open chat. */
 export interface LiveChat {
@@ -34,4 +37,11 @@ export interface LiveRunChats {
   get(sessionId: string): LiveRunChat | undefined;
   liveScopes(): readonly LiveRunChat[];
   onActivityChange(listener: () => void): () => void;
+}
+
+/** How the run code asks about the model server an agent talks to; the host decides how that is asked. */
+export interface ModelEndpoints {
+  connectionInfo: typeof getProviderConnectionInfo;
+  servingSlots: typeof resolveModelServingSlots;
+  reachable: typeof checkModelReachable;
 }

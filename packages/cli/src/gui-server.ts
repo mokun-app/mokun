@@ -73,6 +73,7 @@ import {
   wireWorkspaceSummaryState
 } from "./gui/runtime-boot-wiring.js";
 import { createServingProbeCaches, wireModelCatalog } from "./gui/model-catalog-wiring.js";
+import { modelEndpoints } from "./gui/model-endpoints.js";
 
 // ── Server entry point ────────────────────────────────────────────────────────
 
@@ -157,6 +158,8 @@ export async function bootRuntime(
   ));
 
   ctx.configDir = getGlobalConfigDirFromEnv({ homeDir: os.homedir() });
+
+  ctx.modelEndpoints = modelEndpoints;
 
   // Learned token calibration and deadlines, and the accepted git control
   // fingerprint (the user's consent), all resume after a restart.

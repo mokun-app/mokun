@@ -38,7 +38,7 @@ import { deliverWhenCompleted } from "@mokun/runtime";
 import { blockIfPreflightFails, blockIfUntrusted } from "./agent-preflight.js";
 import { applyAgentGrants, clearRunPowers, isUnattendedTrigger } from "@mokun/runtime";
 import { endDryRun, startDryRun } from "./agent-dry-run.js";
-import { endpointOf, laneBook, laneFacts } from "./agent-run-lane.js";
+import { endpointOf, laneBook, laneFacts } from "@mokun/runtime";
 import { agentRunHub } from "@mokun/runtime";
 import type { LedgerRun } from "@mokun/runtime";
 import { setRunReadFolders } from "@mokun/runtime";
