@@ -145,19 +145,6 @@ export async function provisionSessionWorktree(
   return { worktreePath: result.worktreePath, gitBranch: result.gitBranch };
 }
 
-export function persistPendingWorktreeFields(
-  ctx: GuiRuntimeContext,
-  sessionId: string
-): Pick<SessionData, "repoRoot" | "worktreePath" | "gitBranch"> | undefined {
-  const pending = ctx.pendingWorktreeBySession.get(sessionId);
-  if (!pending) return undefined;
-  return {
-    repoRoot: pending.repoRoot,
-    worktreePath: pending.worktreePath,
-    gitBranch: pending.gitBranch
-  };
-}
-
 type DiscardRefusal = Extract<DiscardSessionWorktreeResult, { success: false }>;
 
 /** The worktree a session is bound to: a pending bind (unsaved chat), else its saved record's. */

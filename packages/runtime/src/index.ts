@@ -233,3 +233,4 @@ export * from "./mcp/mcp-connected-servers.js";
 export * from "./mcp/mcp-stack.js";
 export * from "./agent/session/live-session-host.js";
 export * from "./agent/session/session-project-move.js";
+export * from "./agent/session/session-persist.js";
