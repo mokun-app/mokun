@@ -7,7 +7,7 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 
-import { withNormalizedPersonalization } from "../agent/personalization.js";
+import { withNormalizedPersonalization } from "../settings/personalization.js";
 import { defaultSettings } from "../settings/app-settings.js";
 import type { AppSettings } from "../settings/app-settings.js";
 import type { IpcServerDeps } from "../ipc/ipc-server-deps.js";

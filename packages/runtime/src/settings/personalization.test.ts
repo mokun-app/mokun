@@ -9,11 +9,7 @@ import {
   withNormalizedPersonalization,
   withoutPersonalizationText
 } from "./personalization.js";
-import {
-  DEFAULT_PERSONALIZATION,
-  defaultSettings,
-  type AppSettings
-} from "../settings/app-settings.js";
+import { DEFAULT_PERSONALIZATION, defaultSettings, type AppSettings } from "./app-settings.js";
 
 describe("normalizePersonalization", () => {
   it("returns the defaults for nothing, and defaultSettings carries exactly them", () => {

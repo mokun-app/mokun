@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   hiddenTextNotice,
   sanitizeServerDeclaredText,
-  sanitizeToolResultText,
-  stripHiddenText
+  sanitizeToolResultText
 } from "./hidden-text-sanitizer.js";
+import { stripHiddenText } from "../../utils/hidden-text.js";
 
 const tags = (text: string) =>
   [...text].map((ch) => String.fromCodePoint(0xe0000 + ch.charCodeAt(0))).join("");

@@ -20,40 +20,9 @@
 
 import { stripToolVisionMarker } from "../../tools/tool-result-vision.js";
 import { neutralizeControlMarkers } from "../../utils/control-marker-neutralizer.js";
-
-const TAG_CHARACTERS_RE = /[\u{E0000}-\u{E007F}]/gu;
-const BIDI_CONTROLS_RE = /[\u202A-\u202E\u2066-\u2069\u200E\u200F\u061C]/gu;
-const ZERO_WIDTH_RE = /[\u200B\u200C\u2060\u2061-\u2064\u180E]|(?<!^)\uFEFF/gu;
-const VARIATION_RUN_RE = /[\uFE00-\uFE0F\u{E0100}-\u{E01EF}]{2,}|[\u{E0100}-\u{E01EF}]/gu;
+import { stripHiddenText } from "../../utils/hidden-text.js";
 
 const CONTROL_CHARACTERS_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/gu;
-
-export interface HiddenTextReport {
-  text: string;
-  /** Characters removed; 0 when the text was clean. */
-  removed: number;
-}
-
-function strip(text: string, re: RegExp): { text: string; removed: number } {
-  let removed = 0;
-  const cleaned = text.replace(re, (match) => {
-    removed += [...match].length;
-    return "";
-  });
-  return { text: cleaned, removed };
-}
-
-export function stripHiddenText(text: string): HiddenTextReport {
-  if (!text) return { text, removed: 0 };
-  let removed = 0;
-  let current = text;
-  for (const re of [TAG_CHARACTERS_RE, BIDI_CONTROLS_RE, ZERO_WIDTH_RE, VARIATION_RUN_RE]) {
-    const result = strip(current, re);
-    current = result.text;
-    removed += result.removed;
-  }
-  return { text: current, removed };
-}
 
 /** Short model-facing note appended to an untrusted result that hid characters. */
 export function hiddenTextNotice(removed: number): string {

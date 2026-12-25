@@ -20,7 +20,7 @@ import {
   type CustomProviderSlot,
   type EnabledProviderModel
 } from "./app-settings.js";
-import { withNormalizedPersonalization } from "../agent/personalization.js";
+import { withNormalizedPersonalization } from "./personalization.js";
 import { defaultProviderId } from "../models/role-provider-policy.js";
 import {
   declaredOverrideKey,

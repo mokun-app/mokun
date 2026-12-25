@@ -14,7 +14,7 @@ import { parseJsonLenient } from "../dialect/json-repair.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import { truncateStart } from "../../utils/text-utils.js";
 import { ellipsizeToWidth, glyphWidthUnits } from "../../utils/text-segmentation.js";
-import { stripHiddenText } from "../provenance/hidden-text-sanitizer.js";
+import { stripHiddenText } from "../../utils/hidden-text.js";
 import { DISPLAY_LOCALES, type DisplayLocale } from "../../utils/display-locale.js";
 import type { McpToolFacts } from "../../mcp/mcp-tool-ownership.js";
 

@@ -4,7 +4,7 @@
  * touch raw export text themselves.
  */
 import { neutralizeControlMarkers } from "../utils/control-marker-neutralizer.js";
-import { stripHiddenText } from "../agent/provenance/hidden-text-sanitizer.js";
+import { stripHiddenText } from "../utils/hidden-text.js";
 import { redactSecretText } from "../utils/redaction.js";
 import { asRecord } from "../utils/unknown-record.js";
 

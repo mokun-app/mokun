@@ -274,7 +274,7 @@ export {
   PERSONALIZATION_TEXT_MAX_CHARS,
   normalizePersonalization,
   personalizationOf
-} from "./agent/personalization.js";
+} from "./settings/personalization.js";
 export {
   EMPTY_SESSION_PINS,
   normalizeSessionPins,

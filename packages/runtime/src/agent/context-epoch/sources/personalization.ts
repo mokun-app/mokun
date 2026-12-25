@@ -1,7 +1,10 @@
 import { UNAVAILABLE } from "../types.js";
 import { defineContextSource } from "../source.js";
 import type { AmbientInputStore } from "../ambient-inputs.js";
-import { normalizePersonalization, renderPersonalization } from "../../personalization.js";
+import {
+  normalizePersonalization,
+  renderPersonalization
+} from "../../../settings/personalization.js";
 import type { PersonalizationSettings } from "../../../settings/app-settings.js";
 
 export const MOKUN_PERSONALIZATION_KEY = "mokun/personalization";

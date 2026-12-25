@@ -4,11 +4,11 @@ import {
   type AnswerTone,
   type AppSettings,
   type PersonalizationSettings
-} from "../settings/app-settings.js";
+} from "./app-settings.js";
 import { graphemeCutIndex } from "../utils/text-segmentation.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { neutralizeControlMarkers } from "../utils/control-marker-neutralizer.js";
-import { stripHiddenText } from "./provenance/hidden-text-sanitizer.js";
+import { stripHiddenText } from "../utils/hidden-text.js";
 
 /**
  * The user's answer-style choices and two free texts, rendered as one block of

@@ -2,7 +2,6 @@
   "value": [
     "agent/policy/pre-guard-policy.ts -> agent/orchestrator/create-on-existing-policy.ts",
     "agent/presentation/open-work-card.ts -> agent/done-arbitration.ts",
-    "settings/global-provider-settings.ts -> agent/personalization.ts",
     "symbols/symbol-bridge.ts -> tools/anchor-state-manager.ts",
     "tools/definitions/handlers/project-chat-tool-handlers.ts -> agent/project-chat-history.ts",
     "tools/definitions/handlers/session-message-tool-handlers.ts -> agent/session/session-messages.ts",
@@ -73,7 +72,6 @@
     "agent/policy <-> tools",
     "agent/presentation <-> tools",
     "agent/project-map <-> tools",
-    "agent/provenance <-> tools",
     "app-help <-> skills",
     "chat <-> design",
     "chat <-> tools",
