@@ -5,27 +5,24 @@ import path from "node:path";
 import {
   PROJECT_DESIGN_SYSTEM_DIR,
   PROJECT_DESIGN_SYSTEM_FILE,
-  applyLibraryDesignSystem,
-  copyDesignSystem,
   designFactProblem,
-  designSystemLibraryDir,
-  loadCodeDesignSystem,
-  loadGlobalProviderSettings,
-  noteSuppressedError,
-  normalizeDesignProjectFact,
-  readDesignCatalog,
-  readDesignPackCatalog,
-  seedDesignFromTemplate,
-  writeProjectDesignSystem,
-  type DesignProjectFact
-} from "@mokun/runtime";
-
+  readDesignPackCatalog
+} from "../design/design-pack.js";
 import {
-  readChatProjectIndex,
-  saveChatProject,
-  type DesignFolderRecord,
-  type ProjectRecord
-} from "@mokun/runtime";
+  applyLibraryDesignSystem,
+  designSystemLibraryDir,
+  readDesignCatalog
+} from "../design/design-system-library.js";
+import { copyDesignSystem } from "../design/design-system-write.js";
+import { loadCodeDesignSystem } from "../design/project-design-system.js";
+import { loadGlobalProviderSettings } from "../settings/global-provider-settings.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
+import { normalizeDesignProjectFact, type DesignProjectFact } from "../design/design-project.js";
+import { seedDesignFromTemplate } from "../design/design-chat-seed.js";
+import { writeProjectDesignSystem } from "../design/design-pack-system-write.js";
+
+import { readChatProjectIndex, saveChatProject } from "./chat-project-index.js";
+import { type DesignFolderRecord, type ProjectRecord } from "./chat-project-types.js";
 import { findDesignFolder, readDesignFolders, saveDesignFolder } from "./design-folder-index.js";
 
 /**

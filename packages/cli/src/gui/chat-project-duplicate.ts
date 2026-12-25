@@ -12,7 +12,7 @@ import {
   PROJECT_DESIGN_SYSTEM_DIR
 } from "@mokun/runtime";
 
-import { getChatProject, uniqueProjectId } from "./chat-project-admin.js";
+import { getChatProject, uniqueProjectId } from "@mokun/runtime";
 import { findChatProject, projectsRoot, saveChatProject, type ProjectRecord } from "@mokun/runtime";
 import { copyProjectTree, prefixRemap, type PathRemap } from "./project-tree-copy.js";
 

@@ -10,7 +10,7 @@ import {
   getChatProject,
   listChatProjects,
   updateChatProject
-} from "./chat-project-admin.js";
+} from "@mokun/runtime";
 import { duplicateChatProject } from "./chat-project-duplicate.js";
 import { findChatProject, rebuildChatProjectIndex } from "@mokun/runtime";
 

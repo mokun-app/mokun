@@ -24,8 +24,8 @@ import {
   createChatProject,
   withReadOnlyPath,
   type ChatProjectSummary
-} from "./chat-project-admin.js";
-import { withRepoSystem } from "./design-folder-system.js";
+} from "@mokun/runtime";
+import { withRepoSystem } from "@mokun/runtime";
 import { recordDesignSourceBaseline } from "./design-source-sync.js";
 import {
   findChatProject,
@@ -34,7 +34,7 @@ import {
   saveChatProject,
   type ProjectRecord
 } from "@mokun/runtime";
-import { findDesignFolder } from "./design-folder-index.js";
+import { findDesignFolder } from "@mokun/runtime";
 
 /**
  * Designs and chat projects hand work to each other, always as a copy:

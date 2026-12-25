@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { createChatProject, getChatProject, listChatProjects } from "./chat-project-admin.js";
+import { createChatProject, getChatProject, listChatProjects } from "@mokun/runtime";
 import {
   findChatProject,
   rebuildChatProjectIndex,

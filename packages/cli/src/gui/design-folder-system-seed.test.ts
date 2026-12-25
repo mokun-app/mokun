@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { createChatProject, updateChatProject } from "./chat-project-admin.js";
+import { createChatProject, updateChatProject } from "@mokun/runtime";
 import { createDesignFolder } from "./design-folders.js";
 
 const dirs: string[] = [];

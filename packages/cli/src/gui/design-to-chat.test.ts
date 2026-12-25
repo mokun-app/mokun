@@ -13,8 +13,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { listChatFiles, listProjectArtifactPreviews } from "@mokun/runtime";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { createChatProject, getChatProject, updateChatProject } from "./chat-project-admin.js";
-import { buildChatWorkspaceSummary, renderChatWorkspaceSummary } from "./chat-project-context.js";
+import { createChatProject, getChatProject, updateChatProject } from "@mokun/runtime";
+import { buildChatWorkspaceSummary, renderChatWorkspaceSummary } from "@mokun/runtime";
 import { findChatProject, readChatProjectIndex } from "@mokun/runtime";
 import { createDesignFolder } from "./design-folders.js";
 import { handOffDesignToChatProject, openInDesign, openRepoInDesign } from "./design-to-chat.js";

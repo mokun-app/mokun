@@ -7,7 +7,7 @@ import {
   reorderChatProjects,
   updateChatProject
 } from "./chat-project-admin.js";
-import { rebuildChatProjectIndex, removeChatProjectFromIndex } from "@mokun/runtime";
+import { rebuildChatProjectIndex, removeChatProjectFromIndex } from "./chat-project-index.js";
 
 const dirs: string[] = [];
 

@@ -803,7 +803,7 @@ are not permission to change geometry, hierarchy, colors, density or motion.
       `presentation.ts`, `ProjectDetailPanel`, `chat-store` and
       `inspector-store` remain open.
 - [x] Remove or fix the empty document-removal `catch` in
-      `packages/cli/src/gui/chat-project-admin.ts`: the manifest edit stays
+      `packages/runtime/src/chat/chat-project-admin.ts`: the manifest edit stays
       the primary operation, but a failed stored-file deletion now surfaces as
       an observable `fileCleanupError` (additive wire field), with a chmod
       test. Error-observability inventory is green again.

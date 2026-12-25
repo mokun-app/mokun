@@ -15,7 +15,7 @@ import {
   type LiveRuntimeEndpoint
 } from "@mokun/runtime";
 
-import { classifyChatSession } from "../gui/chat-project-context.js";
+import { classifyChatSession } from "@mokun/runtime";
 import { listLiveRuntimeLeases } from "../gui/lease.js";
 import { hashWorkspace } from "../gui/lockfile.js";
 import { probeIncumbentHealth } from "../gui/lockfile-reaper.js";

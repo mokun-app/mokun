@@ -20,7 +20,7 @@ import {
 } from "@mokun/runtime";
 
 import { findChatProject, type ProjectRecord } from "@mokun/runtime";
-import { classifyChatSession, isDesignProjectRoot } from "./chat-project-context.js";
+import { classifyChatSession, isDesignProjectRoot } from "@mokun/runtime";
 import { copySessionMemories } from "./session-project-move-memories.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { saveSessionScope } from "./session-persist.js";

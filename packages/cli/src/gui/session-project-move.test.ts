@@ -13,7 +13,7 @@ import {
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { createChatProject } from "./chat-project-admin.js";
+import { createChatProject } from "@mokun/runtime";
 import { hashWorkspace } from "./lockfile.js";
 import { projectRootOf } from "./project-context.js";
 import { persistProjectSettingsFor, projectSettingsFor } from "./provider-bootstrap.js";

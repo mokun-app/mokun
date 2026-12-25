@@ -4,27 +4,21 @@ import path from "node:path";
 
 import { slugifyChatName } from "./chat-project-context.js";
 import { archiveRefusalOf, isArchivedProject } from "./chat-project-archive.js";
+import { SHARED_CHAT_PROJECT_ID } from "./chat-session-layout.js";
 import {
-  SHARED_CHAT_PROJECT_ID,
   findChatProject,
-  isProjectFolderId,
   recoverChatProject,
-  projectsRoot,
   readChatProjectIndex,
   saveChatProject,
-  saveChatProjectOrder,
-  type ProjectRecord,
-  type ProjectWorkingFolder
-} from "@mokun/runtime";
-import {
-  CHAT_PROJECT_MANIFEST,
-  designFactProblem,
-  designSystemLibraryDir,
-  normalizeDesignProjectFact,
-  readDesignCatalog,
-  type DesignProjectFact,
-  noteSuppressedError
-} from "@mokun/runtime";
+  saveChatProjectOrder
+} from "./chat-project-index.js";
+import { isProjectFolderId, projectsRoot } from "./chat-project-manifest.js";
+import { type ProjectRecord, type ProjectWorkingFolder } from "./chat-project-types.js";
+import { CHAT_PROJECT_MANIFEST } from "./chat-session-layout.js";
+import { designFactProblem } from "../design/design-pack.js";
+import { designSystemLibraryDir, readDesignCatalog } from "../design/design-system-library.js";
+import { normalizeDesignProjectFact, type DesignProjectFact } from "../design/design-project.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
 import {
   withAppDefaultSystem,
   withNewDesign,
@@ -32,8 +26,8 @@ import {
   withUpdatedDesign
 } from "./design-folder-system.js";
 import { isReorderable, orderedChatProjects, reorderedProjectIds } from "./chat-project-order.js";
-import { sanitizeDocuments } from "@mokun/runtime";
-import { admitMemoryLinks } from "@mokun/runtime";
+import { sanitizeDocuments } from "./chat-project-documents.js";
+import { admitMemoryLinks } from "./memory-links.js";
 
 /**
  * Chat-project operations behind the IPC methods every client uses (Mac,

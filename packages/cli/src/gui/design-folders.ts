@@ -4,8 +4,8 @@ import path from "node:path";
 
 import { normalizeDesignProjectFact } from "@mokun/runtime";
 
-import { withReadOnlyPath } from "./chat-project-admin.js";
-import { slugifyChatName } from "./chat-project-context.js";
+import { withReadOnlyPath } from "@mokun/runtime";
+import { slugifyChatName } from "@mokun/runtime";
 import {
   findChatProject,
   isProjectFolderId,
@@ -18,13 +18,9 @@ import {
   readDesignFolders,
   removeDesignFolderFromIndex,
   saveDesignFolder
-} from "./design-folder-index.js";
+} from "@mokun/runtime";
 import { designFoldersRoot } from "@mokun/runtime";
-import {
-  designSystemProblem,
-  saveFolderWithSystem,
-  withInheritedSystem
-} from "./design-folder-system.js";
+import { designSystemProblem, saveFolderWithSystem, withInheritedSystem } from "@mokun/runtime";
 
 /**
  * Design folders (UI: "Project"): the operations behind `createDesignFolder`,

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { defaultSettings, saveSession } from "@mokun/runtime";
-import { attachChatProjectReadOnlyPath, createChatProject } from "./chat-project-admin.js";
+import { attachChatProjectReadOnlyPath, createChatProject } from "@mokun/runtime";
 import { retainedKnowledgeRoots } from "./knowledge-retained-roots.js";
 
 let configDir: string;

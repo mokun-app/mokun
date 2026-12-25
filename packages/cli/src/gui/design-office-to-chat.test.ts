@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { createChatProject } from "./chat-project-admin.js";
+import { createChatProject } from "@mokun/runtime";
 import { findChatProject, readChatProjectIndex } from "@mokun/runtime";
 import { openInDesign, openRepoInDesign } from "./design-to-chat.js";
 

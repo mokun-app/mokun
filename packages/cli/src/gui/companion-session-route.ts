@@ -16,7 +16,7 @@ import {
   sessionStoredExists
 } from "@mokun/runtime";
 
-import { classifyChatSession } from "./chat-project-context.js";
+import { classifyChatSession } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 
 /** `chat`: the chat runtime hosts it. `code`: a code runtime does (or none, for a legacy chat). */

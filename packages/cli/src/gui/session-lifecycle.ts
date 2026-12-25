@@ -30,9 +30,9 @@ import {
   toProviderHistoryMessages
 } from "@mokun/runtime";
 
-import { listChatProjects } from "./chat-project-admin.js";
+import { listChatProjects } from "@mokun/runtime";
 import { startOrphanChatPurge } from "./orphan-project-chats.js";
-import { classifyChatSession } from "./chat-project-context.js";
+import { classifyChatSession } from "@mokun/runtime";
 import { readChatProjectIndex } from "@mokun/runtime";
 import { registerHardShutdownHook } from "./hard-shutdown.js";
 import { appDefaultPickOf, mainPickOf, sessionPickOf } from "./wire-agent-controller-serving.js";

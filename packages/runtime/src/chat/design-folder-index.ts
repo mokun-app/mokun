@@ -5,10 +5,10 @@ import {
   readChatProjectIndex,
   readIndexForWrite,
   writeIndex
-} from "@mokun/runtime";
-import { writeAtomic } from "@mokun/runtime";
-import { DESIGN_FOLDER_MANIFEST } from "@mokun/runtime";
-import type { DesignFolderRecord } from "@mokun/runtime";
+} from "./chat-project-index.js";
+import { writeAtomic } from "./chat-project-manifest.js";
+import { DESIGN_FOLDER_MANIFEST } from "./design-folder-manifest.js";
+import type { DesignFolderRecord } from "./chat-project-types.js";
 
 export function readDesignFolders(configDir: string): DesignFolderRecord[] {
   return readChatProjectIndex(configDir).designFolders ?? [];

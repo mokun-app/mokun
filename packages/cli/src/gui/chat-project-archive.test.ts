@@ -10,8 +10,8 @@ import {
   createChatProject,
   listChatProjects,
   updateChatProject
-} from "./chat-project-admin.js";
-import { archivedProjectRoots } from "./chat-project-archive.js";
+} from "@mokun/runtime";
+import { archivedProjectRoots } from "@mokun/runtime";
 import { ensureChatProjectIndex, findChatProject, rebuildChatProjectIndex } from "@mokun/runtime";
 
 const dirs: string[] = [];

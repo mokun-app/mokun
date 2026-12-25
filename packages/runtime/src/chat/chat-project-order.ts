@@ -1,5 +1,5 @@
 import { isArchivedProject } from "./chat-project-archive.js";
-import type { ProjectRecord } from "@mokun/runtime";
+import type { ProjectRecord } from "./chat-project-types.js";
 
 /**
  * The user's own order of chat projects (`projectOrder` in the index, ids).

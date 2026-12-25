@@ -8,7 +8,7 @@ import {
   createChatProject,
   listChatProjects,
   updateChatProject
-} from "./chat-project-admin.js";
+} from "@mokun/runtime";
 import {
   SHARED_CHAT_PROJECT_ID,
   chatWorkspaceDir,

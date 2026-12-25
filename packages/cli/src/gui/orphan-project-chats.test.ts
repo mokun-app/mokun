@@ -6,7 +6,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { listSessions, readSession, saveSession, type TurnFidelityPlane } from "@mokun/runtime";
 
-import { createChatProject } from "./chat-project-admin.js";
+import { createChatProject } from "@mokun/runtime";
 import {
   ensureChatProjectIndex,
   readChatProjectIndex,

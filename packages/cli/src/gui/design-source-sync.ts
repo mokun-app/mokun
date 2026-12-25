@@ -19,8 +19,8 @@ import {
   type SystemSyncState
 } from "@mokun/runtime";
 
-import { chatProjectSources } from "./chat-project-context.js";
-import { copyRepoSystem, ownedRepoSystem } from "./design-folder-system.js";
+import { chatProjectSources } from "@mokun/runtime";
+import { copyRepoSystem, ownedRepoSystem } from "@mokun/runtime";
 import type { ProjectRecord } from "@mokun/runtime";
 
 /**

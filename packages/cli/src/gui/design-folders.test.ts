@@ -10,11 +10,11 @@ import {
   getChatProject,
   listChatProjects,
   updateChatProject
-} from "./chat-project-admin.js";
-import { buildChatWorkspaceSummary } from "./chat-project-context.js";
+} from "@mokun/runtime";
+import { buildChatWorkspaceSummary } from "@mokun/runtime";
 import { duplicateChatProject } from "./chat-project-duplicate.js";
 import { findChatProject, rebuildChatProjectIndex, readChatProjectIndex } from "@mokun/runtime";
-import { saveDesignFolder } from "./design-folder-index.js";
+import { saveDesignFolder } from "@mokun/runtime";
 import {
   attachDesignFolderReadOnlyPath,
   createDesignFolder,

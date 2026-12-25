@@ -6,7 +6,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type ChatCompletionRequest, saveAllowedPathEntries } from "@mokun/runtime";
 
-import { attachChatProjectReadOnlyPath, createChatProject } from "./chat-project-admin.js";
+import { attachChatProjectReadOnlyPath, createChatProject } from "@mokun/runtime";
 import { knowledgeRootsOf, narrowKnowledgeSearch } from "./knowledge-roots.js";
 import {
   chatScopeSummary,

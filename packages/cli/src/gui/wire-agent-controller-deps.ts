@@ -22,7 +22,7 @@ import {
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import type { SessionScope } from "./session-scope.js";
-import { chatFolderFacts } from "./chat-project-context.js";
+import { chatFolderFacts } from "@mokun/runtime";
 import { effectiveWorkingFolder, projectRootOf } from "./project-context.js";
 import { knowledgeIndexOf } from "./scoped-knowledge-index.js";
 import { getEffectiveWorkspaceRoot } from "./session-worktree-wiring.js";

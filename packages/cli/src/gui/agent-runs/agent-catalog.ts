@@ -40,7 +40,7 @@ import {
   SHARED_CHAT_PROJECT_ID,
   type ProjectRecord
 } from "@mokun/runtime";
-import { isArchivedProject } from "../chat-project-archive.js";
+import { isArchivedProject } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import { focusedProject } from "../project-context.js";
 import { discoveredSkillsFor } from "../skill-projects.js";

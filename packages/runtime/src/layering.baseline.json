@@ -25,6 +25,7 @@
     "agent/workplan/tool.ts -> agent/slice-orchestrator.ts",
     "app-help/app-status.ts -> agent/context-epoch/sources/app.ts",
     "app-help/app-status.ts -> release-version.ts",
+    "chat/chat-project-context.ts -> agent/context-epoch/sources/chat-folder.ts",
     "chat/incognito-sessions.ts -> agent/session/session-db.ts",
     "chat/project-deletion.ts -> agent/session/session-store-delete.ts",
     "design/design-medium-entry.ts -> agent/artifact-craft-policy.ts",

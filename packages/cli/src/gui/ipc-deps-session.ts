@@ -19,8 +19,8 @@ import {
 } from "@mokun/runtime";
 import { filterRunChats } from "./agent-runs/agent-run-chat-list.js";
 import { existingAgentRunHub } from "./agent-runs/agent-run-hub.js";
-import { archivedProjectRoots } from "./chat-project-archive.js";
-import { classifyChatSession, isDesignProjectRoot } from "./chat-project-context.js";
+import { archivedProjectRoots } from "@mokun/runtime";
+import { classifyChatSession, isDesignProjectRoot } from "@mokun/runtime";
 import { codeRootState, isServableCodeRoot } from "./companion-code-projects.js";
 import { hostFocusCell, type FocusCell } from "./focus-cell.js";
 import { listFocusedProjectSessions } from "./session-lifecycle.js";

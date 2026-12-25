@@ -34,7 +34,7 @@ import {
   reorderChatProjects,
   removeChatProjectReadOnlyPath,
   updateChatProject
-} from "./chat-project-admin.js";
+} from "@mokun/runtime";
 import {
   findChatProject,
   markChatProjectViewed,

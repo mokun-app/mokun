@@ -12,8 +12,9 @@ import {
   slugifyChatName,
   type ChatWorkspaceContext
 } from "./chat-project-context.js";
-import { hashWorkspace } from "./lockfile.js";
-import { removeChatLibraryEntry, setFileInContext } from "@mokun/runtime";
+import { hashWorkspace } from "../utils/canonical-path.js";
+import { removeChatLibraryEntry } from "./library-remove.js";
+import { setFileInContext } from "./project-documents.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 let tempRoots: string[] = [];

@@ -26,7 +26,7 @@ import {
   isGenericChatWorkspace,
   renderChatWorkspaceSummary,
   type ChatWorkspaceContext
-} from "./chat-project-context.js";
+} from "@mokun/runtime";
 import {
   findChatProject,
   managedChatProjectRoot,

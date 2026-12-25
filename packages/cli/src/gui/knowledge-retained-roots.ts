@@ -6,7 +6,7 @@ import {
   type ProjectKnowledgeSource
 } from "@mokun/runtime";
 
-import { chatProjectSources } from "./chat-project-context.js";
+import { chatProjectSources } from "@mokun/runtime";
 import { readStoredChatProjectIndex } from "@mokun/runtime";
 
 /**

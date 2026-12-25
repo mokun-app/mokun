@@ -14,7 +14,7 @@ import {
   createChatProject,
   listChatProjects,
   type ChatProjectSummary
-} from "./chat-project-admin.js";
+} from "@mokun/runtime";
 import { addPendingBriefFile } from "./design-brief-delivery.js";
 
 export interface DesignSystemSetupProjectInput extends DesignSystemSetupInput {

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import type { IpcServerDeps } from "@mokun/runtime";
 
-import { createChatProject } from "./chat-project-admin.js";
+import { createChatProject } from "@mokun/runtime";
 import { findChatProject } from "@mokun/runtime";
 import {
   addPendingBriefFile,
