@@ -292,8 +292,6 @@ export type { SessionScopedIpcDeps } from "./ipc/ipc-server-deps.js";
 export type {
   DiscardSessionWorktreeCode,
   DiscardSessionWorktreeResult,
-  MoveSessionToProjectCode,
-  MoveSessionToProjectResult,
   SessionListParams
 } from "./ipc/protocol/sessions.js";
 export type {

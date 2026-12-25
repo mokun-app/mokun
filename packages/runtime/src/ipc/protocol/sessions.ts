@@ -1,6 +1,7 @@
 import type { FolderTranscriptionPlan } from "../../tools/document/media-transcription.js";
 import type { FolderIndexPlan } from "../../project-knowledge/project-knowledge-plan.js";
 import type { DiscardSessionWorktreeFailureCode } from "../../agent/session/session-worktree-discard.js";
+import type { MoveSessionToProjectResult } from "../../agent/session/session-project-move.js";
 
 /** Why `discardSessionWorktree` did nothing (or stopped half-way, see `unbind_failed`). */
 export type DiscardSessionWorktreeCode =
@@ -32,44 +33,6 @@ export type DiscardSessionWorktreeResult =
       unmergedCommits?: number;
       stoppedBackgroundTasks?: number;
     };
-
-/** Why `moveSessionToProject` moved nothing; the client words each in its own language. */
-export type MoveSessionToProjectCode =
-  | "unavailable"
-  | "session_not_found"
-  | "not_a_chat"
-  | "project_not_found"
-  | "session_running"
-  | "session_waiting"
-  | "session_incognito"
-  | "design_project"
-  | "same_project"
-  | "target_exists"
-  | "move_failed";
-
-export type MoveSessionToProjectResult =
-  | {
-      success: true;
-      sessionId: string;
-      projectId: string;
-      /** The target project's folder (the chat's new `workspaceRoot`). */
-      projectRoot: string;
-      /** False for a chat that never wrote a file (it had no folder to move). */
-      movedFiles: boolean;
-      /** Folder grants of the chat that pointed into the source project: dropped, asked again. */
-      droppedFolders: string[];
-      /**
-       * Library entries (`library/<name>`) this chat had kept: they stay with the
-       * source project (the chat has no grant there), the chat's record of them is
-       * dropped, and the chat no longer finds them under its old paths. Absent when none.
-       */
-      keptFilesLeft?: string[];
-      /** A copy across volumes could not remove the source folder; it is safe to delete. */
-      sourceLeftover?: true;
-      /** With `copyMemories`: how many of the chat's memories the target project now holds. */
-      memoriesCopied?: number;
-    }
-  | { success: false; code: MoveSessionToProjectCode; error: string };
 
 /** The code projects a phone may open: names and ids, never paths. */
 export interface CodeProjectsWire {
