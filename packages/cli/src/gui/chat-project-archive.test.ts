@@ -3,8 +3,8 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { servedProjects } from "./agent-runs/agent-catalog.js";
-import { agentDefinitionDirs } from "./agent-runs/agent-catalog-watch.js";
+import { servedProjects } from "@mokun/runtime";
+import { agentDefinitionDirs } from "@mokun/runtime";
 import {
   chatProjectSummary,
   createChatProject,

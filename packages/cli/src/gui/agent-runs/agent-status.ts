@@ -29,7 +29,7 @@ import {
   runProjectOf,
   scheduledAgents,
   type AgentProject
-} from "./agent-catalog.js";
+} from "@mokun/runtime";
 import type { AgentRunLedger } from "@mokun/runtime";
 import { pendingByAgent } from "@mokun/runtime";
 import { latestDidNotRun, recentEnds, runsByAgent } from "@mokun/runtime";

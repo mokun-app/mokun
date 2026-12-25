@@ -13,7 +13,7 @@ import {
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import { openBackgroundSession } from "../ipc-session-deps.js";
 import type { SessionScope } from "../session-scope.js";
-import type { AgentProject } from "./agent-catalog.js";
+import type { AgentProject } from "@mokun/runtime";
 import { clearRunPowers } from "./agent-run-grants.js";
 import { agentRunHub } from "./agent-run-hub.js";
 import type { AgentRunLedger } from "@mokun/runtime";

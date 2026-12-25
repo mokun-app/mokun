@@ -3,8 +3,8 @@ import path from "node:path";
 import { makeTempDir } from "@mokun/core/test-support";
 import { describe, expect, it, vi } from "vitest";
 
-import { agentDefinitionDirs } from "./agent-catalog-watch.js";
-import { scheduledAgents } from "./agent-catalog.js";
+import { agentDefinitionDirs } from "@mokun/runtime";
+import { scheduledAgents } from "@mokun/runtime";
 import { harness, saveAgent } from "./agent-runs-test-harness.js";
 import { createSchedulerLock, schedulerLockPath } from "./agent-scheduler-lock.js";
 import { scanTriggers, composeAgentsStatus } from "./agent-status.js";

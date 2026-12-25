@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { openBackgroundSession } from "../ipc-session-deps.js";
 import { saveSessionScope } from "../session-persist.js";
-import { AgentCatalogWatch } from "./agent-catalog-watch.js";
+import { AgentCatalogWatch } from "@mokun/runtime";
 import { dryRunOf, endDryRun, setDryRun } from "@mokun/runtime";
 import { agentRunHub } from "./agent-run-hub.js";
 import { startAgentRun } from "./agent-run-launcher.js";

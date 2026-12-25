@@ -8,7 +8,7 @@
 import { type AgentCatalogEntry } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { agentOwnPaused, runProjectOf, scheduledAgents } from "./agent-catalog.js";
+import { agentOwnPaused, runProjectOf, scheduledAgents } from "@mokun/runtime";
 import type { AgentRunLedger } from "@mokun/runtime";
 import { agentRunHub } from "./agent-run-hub.js";
 import { scheduleTriggerKey } from "./agent-scheduler.js";

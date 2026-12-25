@@ -4,11 +4,11 @@ import { makeTempDir } from "@mokun/core/test-support";
 import { loadAgentCatalog, recordAgentTrust, saveAgentDefinition } from "@mokun/runtime";
 import { describe, expect, it, vi } from "vitest";
 
-import { agentPauseKey } from "./agent-catalog.js";
+import { agentPauseKey } from "@mokun/runtime";
 import { AgentRunLedger } from "@mokun/runtime";
 import { createAgentsHost } from "./agent-ipc-host.js";
 import { harness } from "./agent-runs-test-harness.js";
-import { listScheduledWorkspaces } from "./agent-workspace-schedule.js";
+import { listScheduledWorkspaces } from "@mokun/runtime";
 
 vi.mock("../ipc-session-deps.js", () => ({ openBackgroundSession: vi.fn() }));
 

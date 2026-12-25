@@ -6,13 +6,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createNamedLease } from "../named-lease.js";
 import { AgentRunLedger } from "@mokun/runtime";
-import { keepsRuntimeAlive, agentPauseKey } from "./agent-catalog.js";
+import { keepsRuntimeAlive, agentPauseKey } from "@mokun/runtime";
 import { pruneLedger } from "./agent-ledger-prune.js";
 import { AgentScheduler, LOCK_STALE_MS, type ScheduledAgent } from "./agent-scheduler.js";
 import { createSchedulerLock, schedulerLockPath } from "./agent-scheduler-lock.js";
 import { orphanPatch, queuedRunVerdict } from "@mokun/runtime";
 import { harness, project, saveAgent } from "./agent-runs-test-harness.js";
-import { scheduledWorkspace } from "./agent-workspace-schedule.js";
+import { scheduledWorkspace } from "@mokun/runtime";
 import { scanTriggers } from "./agent-status.js";
 import { agentRunHub } from "./agent-run-hub.js";
 import { startAgentRun } from "./agent-run-launcher.js";

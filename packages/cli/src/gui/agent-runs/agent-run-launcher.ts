@@ -31,7 +31,7 @@ import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import { ownProcessStartedAt } from "../process-liveness.js";
 import { saveSessionScope } from "../session-persist.js";
 import type { SessionScope } from "../session-scope.js";
-import { agentTitle, entryNotifyMode, runProjectOf, type AgentProject } from "./agent-catalog.js";
+import { agentTitle, entryNotifyMode, runProjectOf, type AgentProject } from "@mokun/runtime";
 import { acquireRunChat, enqueueRun, watchQueuedRun, type RunChat } from "./agent-run-chat.js";
 import { executeScriptRun } from "./agent-script-run.js";
 import { deliverWhenCompleted } from "@mokun/runtime";

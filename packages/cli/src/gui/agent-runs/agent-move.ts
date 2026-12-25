@@ -21,11 +21,11 @@ import {
   homeRefusal,
   loadProjectAgents,
   recordAgentConsent,
-  resolveAgentProject,
   runProjectOf,
   type AgentProject
-} from "./agent-catalog.js";
+} from "@mokun/runtime";
 import { agentRunHub } from "./agent-run-hub.js";
+import { resolveAgentProject } from "./agent-project-resolve.js";
 
 type MoveParams = Parameters<AgentsHost["moveAgent"]>[0];
 type MoveResult = Awaited<ReturnType<AgentsHost["moveAgent"]>>;

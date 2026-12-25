@@ -5,14 +5,11 @@
 import { statSync } from "node:fs";
 import path from "node:path";
 
-import {
-  noteSuppressedError,
-  type ScheduledWorkspacePlanWire,
-  type ScheduledWorkspaceWire
-} from "@mokun/runtime";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
+import type { AppSettings } from "../../settings/app-settings.js";
+import type { ScheduledWorkspacePlanWire, ScheduledWorkspaceWire } from "./agents-wire.js";
 
-import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { AgentRunLedger } from "@mokun/runtime";
+import { AgentRunLedger } from "./agent-run-ledger.js";
 import {
   agentOwnPaused,
   keepsRuntimeAlive,
@@ -34,7 +31,7 @@ function isDirectory(dir: string): boolean {
 
 /** The workspace's own agents with a trigger that can still fire; nothing for none. */
 export function scheduledWorkspace(
-  ctx: Pick<GuiRuntimeContext, "configDir"> & Partial<Pick<GuiRuntimeContext, "settings">>,
+  ctx: { configDir: string; settings?: AppSettings },
   root: string,
   now: Date = new Date(),
   ledger: Pick<AgentRunLedger, "pausedOf"> = new AgentRunLedger(ctx.configDir)
@@ -55,7 +52,7 @@ export function scheduledWorkspace(
 }
 
 export function listScheduledWorkspaces(
-  ctx: Pick<GuiRuntimeContext, "configDir"> & Partial<Pick<GuiRuntimeContext, "settings">>,
+  ctx: { configDir: string; settings?: AppSettings },
   paths: readonly unknown[],
   now: Date = new Date(),
   slots?: number

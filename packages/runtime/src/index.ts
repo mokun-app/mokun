@@ -168,3 +168,6 @@ export * from "./agent/agent-runs/agent-run-read-folders.js";
 export * from "./agent/agent-runs/agent-run-retention.js";
 export * from "./agent/agent-runs/agent-status-pending.js";
 export * from "./agent/agent-runs/agent-status-runs.js";
+export * from "./agent/agent-runs/agent-catalog.js";
+export * from "./agent/agent-runs/agent-catalog-watch.js";
+export * from "./agent/agent-runs/agent-workspace-schedule.js";

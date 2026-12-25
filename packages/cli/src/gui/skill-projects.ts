@@ -63,18 +63,6 @@ export function skillsFor(ctx: SkillProjectHost, root?: string): SkillService {
 }
 
 /**
- * The skills of project `root` for a lookup that needs the discovered set
- * (an agent definition naming a skill): re-discovered, since a project nobody
- * has a chat in is watched by no one (discovery results are cached for 2 s).
- */
-export function discoveredSkillsFor(
-  ctx: Pick<SkillProjectHost, "isChatMode" | "skillService">,
-  root: string
-): SkillService {
-  return ctx.isChatMode ? ctx.skillService.forProject(root).discover() : ctx.skillService;
-}
-
-/**
  * Apply a project's master switch (`skillsEnabled`) and its own disable list
  * (`projectDisabledSkills`) to its skills: every discovered skill not on the list is
  * available while the switch is on. No root: every project the

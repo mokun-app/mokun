@@ -4,10 +4,9 @@
 // write. One change-feed subscription per agent folder; a burst settles into
 // one `onChange`.
 import path from "node:path";
-import { workspaceChangeFeed } from "@mokun/runtime";
+import { workspaceChangeFeed } from "../../tools/workspace/workspace-change-feed.js";
 
-import { readChatProjectIndex } from "@mokun/runtime";
-import type { GuiRuntimeContext } from "../gui-runtime-context.js";
+import { readChatProjectIndex } from "../../chat/chat-project-index.js";
 import { servesProjectAgents, sharedAgentProject } from "./agent-catalog.js";
 
 export interface CatalogWatchDeps {
@@ -18,9 +17,11 @@ export interface CatalogWatchDeps {
 }
 
 /** Every folder an agent definition can live in, for the projects this runtime serves triggers for. */
-export function agentDefinitionDirs(
-  ctx: Pick<GuiRuntimeContext, "configDir" | "workspaceRoot" | "isChatMode">
-): string[] {
+export function agentDefinitionDirs(ctx: {
+  configDir: string;
+  workspaceRoot: string;
+  isChatMode: boolean;
+}): string[] {
   if (!ctx.isChatMode) {
     return [path.join(ctx.configDir, "agents"), path.join(ctx.workspaceRoot, ".mokun", "agents")];
   }

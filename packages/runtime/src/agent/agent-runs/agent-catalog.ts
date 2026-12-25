@@ -6,81 +6,75 @@
 import {
   canonicalPathKey,
   computeAgentTrustDigest,
-  effectiveNotifyMode,
-  grantLabels,
-  grantSuggestions,
-  hostTimeZone,
-  loadAgentCatalog,
-  nextOccurrence,
   resolveAgentTrust,
   recordAgentTrust,
-  scheduleTriggerKey,
-  scriptCoveredByGrants,
-  scriptFilesHash,
-  skillContentHash,
   type AgentTrustStatus,
-  type AgentTrustSubject,
-  withTriggerSummary,
+  type AgentTrustSubject
+} from "./agent-trust.js";
+import { effectiveNotifyMode, type NotifyMode } from "./quiet-run.js";
+import { grantLabels } from "./grant-label.js";
+import { grantSuggestions } from "./grant-suggestions.js";
+import { hostTimeZone } from "./host-time-zone.js";
+import {
+  loadAgentCatalog,
   type AgentCatalog,
-  type AgentCatalogEntry,
-  type AgentDiagnosticWire,
-  type AgentGrantSuggestionWire,
-  type AgentHomeParam,
-  type AgentHomeRefusal,
-  type AgentPendingWire,
-  type AgentSummaryWire,
-  type NotifyMode,
-  type SkillService
-} from "@mokun/runtime";
+  type AgentCatalogEntry
+} from "../sub-agent/agent-definitions.js";
+import { nextOccurrence, scheduleTriggerKey } from "./schedule.js";
+import { scriptCoveredByGrants } from "./script-grant.js";
+import { scriptFilesHash, skillContentHash } from "./agent-trust-content.js";
+import { withTriggerSummary } from "./trigger-summary.js";
+import type {
+  AgentDiagnosticWire,
+  AgentHomeParam,
+  AgentHomeRefusal,
+  AgentSummaryWire
+} from "./agents-wire.js";
+import type { AgentGrantSuggestionWire, AgentPendingWire } from "./agent-run-wire.js";
+import type { SkillService } from "../../skills/service.js";
 
 import {
   chatWorkspaceDir,
   findChatProject,
-  readChatProjectIndex,
-  SHARED_CHAT_PROJECT_ID,
-  type ProjectRecord
-} from "@mokun/runtime";
-import { isArchivedProject } from "@mokun/runtime";
-import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { focusedProject } from "../project-context.js";
-import { discoveredSkillsFor } from "../skill-projects.js";
-import type { AgentRunLedger } from "@mokun/runtime";
-import { isRealRun, latestDidNotRun } from "@mokun/runtime";
+  readChatProjectIndex
+} from "../../chat/chat-project-index.js";
+import { SHARED_CHAT_PROJECT_ID } from "../../chat/chat-session-layout.js";
+import type { ProjectRecord } from "../../chat/chat-project-types.js";
+import { isArchivedProject } from "../../chat/chat-project-archive.js";
+import type { AgentRunLedger } from "./agent-run-ledger.js";
+import { isRealRun, latestDidNotRun } from "./agent-status-runs.js";
 
 export interface AgentProject {
   projectId: string;
   root: string;
 }
 
-type CatalogHost = Pick<GuiRuntimeContext, "configDir" | "workspaceRoot" | "isChatMode">;
+interface CatalogHost {
+  configDir: string;
+  workspaceRoot: string;
+  isChatMode: boolean;
+}
 /** The skills a trust digest pins are looked up where the host has a skill service. */
-type TrustHost = Pick<GuiRuntimeContext, "configDir"> &
-  Partial<Pick<GuiRuntimeContext, "skillService" | "isChatMode">>;
+interface TrustHost {
+  configDir: string;
+  skillService?: SkillService;
+  isChatMode?: boolean;
+}
 
-export function sharedAgentProject(ctx: Pick<GuiRuntimeContext, "configDir">): AgentProject {
+export function sharedAgentProject(ctx: { configDir: string }): AgentProject {
   return { projectId: SHARED_CHAT_PROJECT_ID, root: chatWorkspaceDir(ctx.configDir) };
 }
 
-/** The project a route addresses: the named chat project, `null` for none (the shared space), else the one on screen. */
-export function resolveAgentProject(
-  ctx: Pick<
-    GuiRuntimeContext,
-    "configDir" | "workspaceRoot" | "isChatMode" | "projects" | "sessionHost"
-  >,
-  projectId?: AgentHomeParam
-): AgentProject {
-  if (projectId === null) {
-    return ctx.isChatMode ? sharedAgentProject(ctx) : { projectId: "", root: ctx.workspaceRoot };
-  }
-  if (projectId) {
-    const record = findChatProject(ctx.configDir, projectId);
-    if (!record) throw new Error(`Unknown project: ${projectId}`);
-    return { projectId: record.id, root: record.rootPath };
-  }
-  if (!ctx.isChatMode) return { projectId: "", root: ctx.workspaceRoot };
-  const root = focusedProject(ctx).root;
-  const record = readChatProjectIndex(ctx.configDir).projects.find((p) => p.rootPath === root);
-  return { projectId: record?.id ?? SHARED_CHAT_PROJECT_ID, root };
+/**
+ * The skills of project `root` for a lookup that needs the discovered set
+ * (an agent definition naming a skill): re-discovered, since a project nobody
+ * has a chat in is watched by no one (discovery results are cached for 2 s).
+ */
+function discoveredSkillsFor(
+  ctx: { isChatMode: boolean; skillService: SkillService },
+  root: string
+): SkillService {
+  return ctx.isChatMode ? ctx.skillService.forProject(root).discover() : ctx.skillService;
 }
 
 /**

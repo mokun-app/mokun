@@ -10,9 +10,10 @@ import {
 } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { resolveAgentProject, sharedAgentProject } from "./agent-catalog.js";
+import { sharedAgentProject } from "@mokun/runtime";
 import { agentRunHub } from "./agent-run-hub.js";
 import type { LedgerRun } from "@mokun/runtime";
+import { resolveAgentProject } from "./agent-project-resolve.js";
 
 /** @provenance cap Rows one inbox answer carries when the client names no limit. */
 const DEFAULT_INBOX_LIMIT = 100;

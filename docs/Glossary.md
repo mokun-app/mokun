@@ -31,7 +31,7 @@ Three words come up in every entry:
 ## Agent trust
 
 - **Meaning:** the user's consent for what a repository-shipped [agent run](#agent-run) definition may do on its own. A project agent (`<project>/.mokun/agents`) or an imported one (Claude folders, plugins) arrives with a clone or is written by a model, so one that holds [grants](#grant), a script or an unattended [trigger](#trigger) acts only after trust. Consent is stored outside the workspace (`agent-trust.json` in the config dir) and pinned to a digest over prompt, tools, grants, script, mode, triggers (folder pattern, recursive), model, notify, deliver and session; any change needs consent again. States on `listAgents`: `trust` = `trusted` / `untrusted` / `changed`, plus `trustDigest`. Until trusted, unattended starts are blocked (preflight diagnostic `needs_trust`), grants are not applied and scripts never run. Only a user action records trust: saving from Mokun's own editor, or `trustAgentDefinition`. Every agent with grants, a script or unattended triggers needs it whatever its source; app-wide agents that predate the rule ask once.
-- **Owners:** `agent/agent-runs/agent-trust.ts`, `packages/cli/src/gui/agent-runs/agent-catalog.ts` (state on the catalog), `agent-run-launcher.ts` (gate).
+- **Owners:** `agent/agent-runs/agent-trust.ts`, `packages/runtime/src/agent/agent-runs/agent-catalog.ts` (state on the catalog), `agent-run-launcher.ts` (gate).
 - **Not to be confused with:** project hooks trust (`hooks/project-hooks-trust.ts`, the model it follows) and MCP project trust; the provenance plane (`agent/provenance/`), which tracks where untrusted _content_ came from.
 
 ## Airlock

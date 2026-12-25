@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { openBackgroundSession } from "../ipc-session-deps.js";
 import { saveSessionScope } from "../session-persist.js";
-import { agentPauseKey } from "./agent-catalog.js";
+import { agentPauseKey } from "@mokun/runtime";
 import { createAgentsHost } from "./agent-ipc-host.js";
 import { folderPathProblem } from "./agent-folder-scan.js";
 import { reapplyRunGrants } from "./agent-run-grants.js";

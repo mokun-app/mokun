@@ -25,7 +25,7 @@ import {
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import { parkPermissionAskDialog, resolveGuiPermissionAsk } from "../permission-ask-transport.js";
 import type { SessionScope } from "../session-scope.js";
-import type { AgentProject } from "./agent-catalog.js";
+import type { AgentProject } from "@mokun/runtime";
 import { setDryRun } from "@mokun/runtime";
 import { agentRunHub } from "./agent-run-hub.js";
 

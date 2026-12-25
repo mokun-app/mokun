@@ -16,7 +16,7 @@ import {
   type ScheduleTrigger
 } from "@mokun/runtime";
 
-import type { AgentProject } from "./agent-catalog.js";
+import type { AgentProject } from "@mokun/runtime";
 import {
   claimScheduleSlot,
   serveScheduleDue,

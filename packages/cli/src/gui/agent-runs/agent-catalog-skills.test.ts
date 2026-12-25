@@ -7,7 +7,7 @@ import { DEFAULT_SKILL_SETTINGS, SkillService, saveAgentDefinition } from "@moku
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { chatWorkspaceDir } from "@mokun/runtime";
-import { agentTrustSubject, loadProjectAgents, type AgentProject } from "./agent-catalog.js";
+import { agentTrustSubject, loadProjectAgents, type AgentProject } from "@mokun/runtime";
 
 function writeSkill(root: string, id: string, body = `Body of ${id}.`): void {
   const dir = path.join(root, ".mokun", "skills", id);
