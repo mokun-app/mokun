@@ -3,16 +3,16 @@
 // project, handle works there only) or in the app-wide folder (home = none,
 // `callable` everywhere). Moving carries the file byte for byte, the user's
 // pause and consent; run history stays with the old home.
-import {
-  moveAgentDefinition,
-  readAgentDefinition,
-  type AgentsHost,
-  type AgentWriteScope
-} from "@mokun/runtime";
+import { moveAgentDefinition } from "../sub-agent/agent-definition-writer.js";
+import { readAgentDefinition } from "../sub-agent/agent-definitions.js";
+import type { AgentsHost, AgentWriteScope } from "./agents-wire.js";
 
-import { SHARED_CHAT_PROJECT_ID } from "@mokun/runtime";
-import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { advanceScheduleCursors } from "@mokun/runtime";
+import { SHARED_CHAT_PROJECT_ID } from "../../chat/chat-session-layout.js";
+import type { RunHubHost } from "./agent-run-hub.js";
+
+/** The run hub's host, plus the project the clients show. */
+type RouteHost = RunHubHost & { focusedProjectRoot: () => string };
+import { advanceScheduleCursors } from "./agent-pause.js";
 import {
   agentOwnPaused,
   agentPauseKey,
@@ -23,9 +23,9 @@ import {
   recordAgentConsent,
   runProjectOf,
   type AgentProject
-} from "@mokun/runtime";
-import { agentRunHub } from "@mokun/runtime";
-import { resolveAgentProject } from "./agent-project-resolve.js";
+} from "./agent-catalog.js";
+import { agentRunHub } from "./agent-run-hub.js";
+import { resolveAgentProject } from "./agent-catalog.js";
 
 type MoveParams = Parameters<AgentsHost["moveAgent"]>[0];
 type MoveResult = Awaited<ReturnType<AgentsHost["moveAgent"]>>;
@@ -38,20 +38,17 @@ const refuse = (errorCode: NonNullable<MoveResult["errorCode"]>, error: string):
 });
 
 /** Where the end's definition folder is: the app-wide folder ignores the project. */
-function endOf(
-  ctx: GuiRuntimeContext,
-  end: MoveEnd
-): { scope: AgentWriteScope; project: AgentProject } {
+function endOf(ctx: RouteHost, end: MoveEnd): { scope: AgentWriteScope; project: AgentProject } {
   return { scope: end.scope, project: resolveAgentProject(ctx, end.projectId) };
 }
 
-function hasLiveRun(ctx: GuiRuntimeContext, root: string, name: string): boolean {
+function hasLiveRun(ctx: RouteHost, root: string, name: string): boolean {
   return agentRunHub(ctx)
     .ledger.runsOf(root, name)
     .some((run) => run.status === "running" || run.status === "waiting");
 }
 
-export function moveAgentRoute(ctx: GuiRuntimeContext, params: MoveParams): MoveResult {
+export function moveAgentRoute(ctx: RouteHost, params: MoveParams): MoveResult {
   const { name, from, to } = params;
   if (to.scope === "user" && to.projectId && to.projectId !== SHARED_CHAT_PROJECT_ID) {
     return refuse("callable_needs_no_project", "An app-wide automation has no home project");

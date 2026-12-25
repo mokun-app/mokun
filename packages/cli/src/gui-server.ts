@@ -11,7 +11,7 @@ import {
   pruneStaleCompileCaches,
   recoverInterruptedRestore
 } from "@mokun/runtime";
-import { ProjectContexts } from "./gui/project-context.js";
+import { focusedProject, ProjectContexts } from "./gui/project-context.js";
 import { runStartupMigrations } from "./gui/migrations.js";
 import { ensureChatProjectIndex } from "@mokun/runtime";
 import { createAttachmentRegistry } from "./gui/attachment-wiring.js";
@@ -160,6 +160,7 @@ export async function bootRuntime(
   ctx.configDir = getGlobalConfigDirFromEnv({ homeDir: os.homedir() });
 
   ctx.modelEndpoints = modelEndpoints;
+  ctx.focusedProjectRoot = () => focusedProject(ctx).root;
 
   // Learned token calibration and deadlines, and the accepted git control
   // fingerprint (the user's consent), all resume after a restart.

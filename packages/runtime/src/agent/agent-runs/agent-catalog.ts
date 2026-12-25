@@ -65,6 +65,25 @@ export function sharedAgentProject(ctx: { configDir: string }): AgentProject {
   return { projectId: SHARED_CHAT_PROJECT_ID, root: chatWorkspaceDir(ctx.configDir) };
 }
 
+/** The project a route addresses: the named chat project, `null` for none (the shared space), else the one on screen. */
+export function resolveAgentProject(
+  ctx: CatalogHost & { focusedProjectRoot: () => string },
+  projectId?: AgentHomeParam
+): AgentProject {
+  if (projectId === null) {
+    return ctx.isChatMode ? sharedAgentProject(ctx) : { projectId: "", root: ctx.workspaceRoot };
+  }
+  if (projectId) {
+    const record = findChatProject(ctx.configDir, projectId);
+    if (!record) throw new Error(`Unknown project: ${projectId}`);
+    return { projectId: record.id, root: record.rootPath };
+  }
+  if (!ctx.isChatMode) return { projectId: "", root: ctx.workspaceRoot };
+  const root = ctx.focusedProjectRoot();
+  const record = readChatProjectIndex(ctx.configDir).projects.find((p) => p.rootPath === root);
+  return { projectId: record?.id ?? SHARED_CHAT_PROJECT_ID, root };
+}
+
 /**
  * The skills of project `root` for a lookup that needs the discovered set
  * (an agent definition naming a skill): re-discovered, since a project nobody

@@ -20,6 +20,7 @@ import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import { openBackgroundSession } from "../ipc-session-deps.js";
 import { loadProjectAgents } from "@mokun/runtime";
 import { modelEndpoints } from "../model-endpoints.js";
+import { focusedProject } from "../project-context.js";
 
 export const MCP_TOOL = "mcp__linear__list_issues";
 
@@ -105,6 +106,7 @@ export async function harness(): Promise<Harness> {
     isChatMode: true,
     settings: {},
     modelEndpoints,
+    focusedProjectRoot: () => focusedProject(ctx).root,
     mcpStacks,
     permissionPolicy: new PermissionPolicyEngine([]),
     doCreateSession: vi.fn((_skip: boolean, root?: string, options?: unknown) => {

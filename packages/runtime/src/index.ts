@@ -191,3 +191,5 @@ export * from "./agent/agent-runs/agent-folder-due.js";
 export * from "./agent/agent-runs/agent-folder-triggers.js";
 export * from "./agent/agent-runs/agent-ledger-prune.js";
 export * from "./agent/agent-runs/agent-pause.js";
+export * from "./agent/agent-runs/agent-move.js";
+export * from "./agent/agent-runs/agent-run-inbox.js";

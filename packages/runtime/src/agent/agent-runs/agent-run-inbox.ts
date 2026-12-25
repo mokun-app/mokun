@@ -1,19 +1,17 @@
 // ── Run wire shapes ─────────────────────────────────────────────────────────
 // Ledger runs as clients read them: one agent's history and the cross-agent
 // inbox. Unread and problem are derived by the runtime's run policy, never stored.
-import {
-  isProblemRun,
-  isUnreadRun,
-  type AgentInboxFilter,
-  type AgentInboxRunWire,
-  type AgentRunWire
-} from "@mokun/runtime";
+import { isProblemRun, isUnreadRun } from "./run-policy.js";
+import type { AgentInboxFilter, AgentInboxRunWire, AgentRunWire } from "./agent-run-wire.js";
 
-import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { sharedAgentProject } from "@mokun/runtime";
-import { agentRunHub } from "@mokun/runtime";
-import type { LedgerRun } from "@mokun/runtime";
-import { resolveAgentProject } from "./agent-project-resolve.js";
+import type { RunHubHost } from "./agent-run-hub.js";
+
+/** The run hub's host, plus the project the clients show. */
+type RouteHost = RunHubHost & { focusedProjectRoot: () => string };
+import { sharedAgentProject } from "./agent-catalog.js";
+import { agentRunHub } from "./agent-run-hub.js";
+import type { LedgerRun } from "./agent-run-ledger-doc.js";
+import { resolveAgentProject } from "./agent-catalog.js";
 
 /** @provenance cap Rows one inbox answer carries when the client names no limit. */
 const DEFAULT_INBOX_LIMIT = 100;
@@ -47,7 +45,7 @@ export function runWire(run: LedgerRun): AgentRunWire {
   };
 }
 
-function inboxWire(ctx: GuiRuntimeContext, run: LedgerRun): AgentInboxRunWire {
+function inboxWire(ctx: RouteHost, run: LedgerRun): AgentInboxRunWire {
   const { error, ...rest } = runWire(run);
   const reason = error ?? rest.deliveryError;
   const { title, projectId } = agentRunHub(ctx).describeRun(run.projectRoot, run.agent);
@@ -69,7 +67,7 @@ const FILTERS: Record<AgentInboxFilter, (run: LedgerRun) => boolean> = {
 
 /** Newest first by the time the run settled (else started). */
 export function listInbox(
-  ctx: GuiRuntimeContext,
+  ctx: RouteHost,
   params: { projectId?: string; filter: AgentInboxFilter; limit?: number }
 ): AgentInboxRunWire[] {
   const visible = params.projectId

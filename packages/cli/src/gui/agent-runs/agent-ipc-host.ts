@@ -41,11 +41,11 @@ import {
   servedAgentCatalog,
   summarizeAgent
 } from "@mokun/runtime";
-import { moveAgentRoute } from "./agent-move.js";
+import { moveAgentRoute } from "@mokun/runtime";
 import { applyAgentGrants, isUnattendedTrigger } from "@mokun/runtime";
 import { agentRunHub } from "@mokun/runtime";
 import { startAgentRun } from "./agent-run-launcher.js";
-import { listInbox, runWire } from "./agent-run-wire.js";
+import { listInbox, runWire } from "@mokun/runtime";
 import { pendingByAgent } from "@mokun/runtime";
 import { runPreflight } from "@mokun/runtime";
 import { advanceScheduleCursors } from "@mokun/runtime";
@@ -53,7 +53,7 @@ import { listScheduledWorkspaces } from "@mokun/runtime";
 import { draftAgentRoute, permissionCatalogRoute } from "./agent-draft-host.js";
 import { saveSessionScope } from "../session-persist.js";
 import { createSettingsUpdater } from "../settings-apply.js";
-import { resolveAgentProject } from "./agent-project-resolve.js";
+import { resolveAgentProject } from "@mokun/runtime";
 
 function requireEntry(ctx: GuiRuntimeContext, name: string, projectId?: AgentHomeParam) {
   const project = resolveAgentProject(ctx, projectId);
