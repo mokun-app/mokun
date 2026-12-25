@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { readBootstrapMarker } from "./marker.js";
-import type { StackSummary } from "./types.js";
+import { readBootstrapMarker } from "../../agent/project-map/stack-marker.js";
+import type { StackSummary } from "../../agent/project-map/stack-bootstrap-types.js";
 import { declaresPackageDependencies, readPackageManifest } from "../project-tooling-probe.js";
 
 /** Scaffold manifest paths (thrash-bump evidence, orphan-stub cleanup). */

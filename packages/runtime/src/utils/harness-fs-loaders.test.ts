@@ -14,7 +14,7 @@ import {
   discoverSkillsMetadata,
   resolveSkillContent
 } from "../skills/lazy-loader.js";
-import { readBootstrapMarker } from "../tools/stack-bootstrap/marker.js";
+import { readBootstrapMarker } from "../agent/project-map/stack-marker.js";
 import { readHarnessOwnedText } from "./harness-fs.js";
 
 const SECRET = "AKIA-planted-secret-token";

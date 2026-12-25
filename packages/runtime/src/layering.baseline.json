@@ -51,7 +51,6 @@
     "agent/formatters <-> tools",
     "agent/policy <-> tools",
     "agent/presentation <-> tools",
-    "agent/project-map <-> tools",
     "chat <-> design",
     "chat <-> tools",
     "design <-> skills",

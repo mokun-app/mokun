@@ -2,9 +2,9 @@ import { access, readFile } from "node:fs/promises";
 import { constants } from "node:fs";
 import path from "node:path";
 import { resolvePackageStack } from "./stack-profiles.js";
-import { readBootstrapMarker } from "../../tools/stack-bootstrap/marker.js";
-import type { StackId } from "../../tools/stack-bootstrap/types.js";
-import { isValidStackId } from "../../tools/stack-bootstrap/stack-selection.js";
+import { readBootstrapMarker } from "./stack-marker.js";
+import type { StackId } from "./stack-bootstrap-types.js";
+import { isValidStackId } from "./stack-selection.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 /** Root manifests of the non-Node ecosystems: one of them present means an existing project. */

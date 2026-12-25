@@ -33,7 +33,7 @@ const MIGRATED_DIR_WRITERS = [
   "tools/definitions/handlers/web-collect-handler.ts",
   "tools/definitions/handlers/web-monitor-handler.ts",
   "tools/office-sidecar.ts",
-  "tools/stack-bootstrap/marker.ts",
+  "agent/project-map/stack-marker.ts",
   "tools/stack-bootstrap/scaffold-utils.ts",
   "tools/web/web-research-ledger.ts",
   "tools/web/web-search.ts",

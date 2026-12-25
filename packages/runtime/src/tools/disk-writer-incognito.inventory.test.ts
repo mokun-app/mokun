@@ -16,7 +16,8 @@ const SCANNED_DIRS = [
   TOOLS_DIR,
   path.join(TOOLS_DIR, "../sandbox"),
   path.join(TOOLS_DIR, "../workspace"),
-  path.join(TOOLS_DIR, "../speech")
+  path.join(TOOLS_DIR, "../speech"),
+  path.join(TOOLS_DIR, "../agent/project-map")
 ];
 
 /** "incognito-flag": takes the flag and keeps the chat's content in memory. */
@@ -58,7 +59,6 @@ const SESSION_ROOT = [
   "run-analysis/run-analysis-host-channel.ts",
   "run-analysis/run-analysis-output.ts",
   "stack-bootstrap/executor-node.ts",
-  "stack-bootstrap/marker.ts",
   "stack-bootstrap/scaffold-utils.ts",
   "tool-result-budget.ts",
   "web/web-research-ledger.ts",
@@ -66,7 +66,9 @@ const SESSION_ROOT = [
   "workspace/workspace-user-write.ts",
   "workspace/workspace-write.ts",
   "workspace-write/batch.ts",
-  "workspace-write/transform-file.ts"
+  "workspace-write/transform-file.ts",
+  "../agent/project-map/project-map-store.ts",
+  "../agent/project-map/stack-marker.ts"
 ];
 
 /** Writes into a per-chat folder outside the session root that chat deletion and the incognito purge remove too. */

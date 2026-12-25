@@ -13,7 +13,7 @@ import {
   writeScaffoldFiles,
   writeTextFile
 } from "./scaffold-utils.js";
-import type { BootstrapStackResult } from "./types.js";
+import type { BootstrapStackResult } from "../../agent/project-map/stack-bootstrap-types.js";
 
 /** Driven as `python -m pip`: on Windows pip.exe cannot upgrade itself. */
 const VENV_PYTHON = venvExecutable(".venv", "python");

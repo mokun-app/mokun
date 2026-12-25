@@ -9,8 +9,11 @@ import { writeFileAtomicAsync } from "../../utils/atomic-write.js";
 import { getNodeStackManifest } from "./node-manifest.js";
 import { runCommand, tailOutput } from "./run-command.js";
 import { sanitizeProjectName, writeScaffoldFiles } from "./scaffold-utils.js";
-import type { BootstrapStackResult, StackId } from "./types.js";
-import { stackFamily } from "./stack-selection.js";
+import type {
+  BootstrapStackResult,
+  StackId
+} from "../../agent/project-map/stack-bootstrap-types.js";
+import { stackFamily } from "../../agent/project-map/stack-selection.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { readPackageJsonShape, readPackageManifest } from "../project-tooling-probe.js";
 import { isRecord } from "../../utils/unknown-record.js";

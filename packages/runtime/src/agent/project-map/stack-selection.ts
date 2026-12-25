@@ -2,7 +2,7 @@
  * The bootstrap catalog's stack ids. The model names one; the harness never
  * reads a stack off the user's wording.
  */
-import type { StackFamily, StackId } from "./types.js";
+import type { StackFamily, StackId } from "./stack-bootstrap-types.js";
 
 const VALID_STACKS = new Set<StackId>([
   "vite-react",

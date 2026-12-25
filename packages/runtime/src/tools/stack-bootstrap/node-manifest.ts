@@ -1,4 +1,4 @@
-import type { NodeStackManifest } from "./types.js";
+import type { NodeStackManifest } from "../../agent/project-map/stack-bootstrap-types.js";
 
 const NEXT_TS_CONFIG = `{
   "compilerOptions": {

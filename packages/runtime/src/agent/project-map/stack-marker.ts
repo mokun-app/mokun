@@ -1,7 +1,7 @@
 import path from "node:path";
 import { writeFileAtomicAsync } from "../../utils/atomic-write.js";
 import { openHarnessOwnedDir, readHarnessOwnedText } from "../../utils/harness-fs.js";
-import type { StackFamily, StackId } from "./types.js";
+import type { StackFamily, StackId } from "./stack-bootstrap-types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 const MARKER_REL = ".mokun/stack-bootstrap.json";

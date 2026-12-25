@@ -15,9 +15,17 @@ import {
 } from "./executor-ecosystems.js";
 import { bootstrapNodeStack, detectNodeStackFromDisk, nodeStackFromId } from "./executor-node.js";
 import { listNodeStackSummaries } from "./node-manifest.js";
-import { readBootstrapMarker, writeBootstrapMarker } from "./marker.js";
-import { stackFamily, isValidStackId, listValidStackIds } from "./stack-selection.js";
-import type { BootstrapStackResult, StackId, StackSummary } from "./types.js";
+import { readBootstrapMarker, writeBootstrapMarker } from "../../agent/project-map/stack-marker.js";
+import {
+  stackFamily,
+  isValidStackId,
+  listValidStackIds
+} from "../../agent/project-map/stack-selection.js";
+import type {
+  BootstrapStackResult,
+  StackId,
+  StackSummary
+} from "../../agent/project-map/stack-bootstrap-types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 const STACK_CATALOG: StackSummary[] = [

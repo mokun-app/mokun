@@ -167,7 +167,7 @@ describe("the harness does not choose the product (AGENTS.md)", () => {
     expect(
       stackFromTextReferences(
         "a.ts",
-        'import { inferStackFromMessage as pick } from "../tools/stack-bootstrap/stack-selection.js";\npick(text);'
+        'import { inferStackFromMessage as pick } from "../agent/project-map/stack-selection.js";\npick(text);'
       )
     ).toEqual(["inferStackFromMessage"]);
     expect(stackFromTextReferences("a.ts", "// inferStackFromMessage is not called here")).toEqual(
