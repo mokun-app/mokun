@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { toPendingMcpServerWire, type McpBuildResult } from "@mokun/runtime";
 
-import { createOnboardingService, type McpRuntimePaths } from "../gui/mcp-runtime.js";
+import { createOnboardingService, type McpRuntimePaths } from "@mokun/runtime";
 
 function displayPath(workspaceRoot: string, filePath: string): string {
   const relative = path.relative(workspaceRoot, filePath);

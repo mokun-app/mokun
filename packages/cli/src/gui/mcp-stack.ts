@@ -34,13 +34,13 @@ import {
 import { ensureCodegraphReady } from "./codegraph-manager.js";
 import { createMcpListChangeScheduler, replaceServerTools } from "@mokun/runtime";
 import {
-  createMcpClient,
+  createEnabledMcpClient,
   loadEnabledMcpServers,
   mcpClientKey,
   mcpOAuthStorageDir,
   resolveMcpDisabledServerNames,
   type EnabledMcpServer
-} from "./mcp-runtime.js";
+} from "@mokun/runtime";
 import {
   connectedConfiguredMcpServerNames,
   defaultPinnedMcpToolNames,
@@ -383,7 +383,7 @@ export class McpStack {
       for (const server of mcp.enabled) {
         const key = mcpClientKey(server, this.root);
         const { client, handle } = host.pool.acquire(key, this, (holders) =>
-          createMcpClient(server, {
+          createEnabledMcpClient(server, {
             oauthStorageDir: mcpOAuthStorageDir(host.configDir),
             // OAuth tokens sealed under a Keychain / Secret Service key.
             oauthSecretStore: sharedOsSecretStore(),

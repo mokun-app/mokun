@@ -1,23 +1,21 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
 
+import { HttpMcpClient } from "./http-client.js";
+import { McpAutoOnboardingService } from "./auto-onboarding-service.js";
+import { StdioMcpClient } from "./stdio-client.js";
+import { expandMcpLaunchPath, resolveMcpLaunchCwd } from "./launch-path.js";
+import { approvePendingToolSurface, pendingToolSurfaces } from "./mcp-tool-surface-trust.js";
 import {
-  HttpMcpClient,
-  McpAutoOnboardingService,
-  StdioMcpClient,
-  expandMcpLaunchPath,
-  resolveMcpLaunchCwd,
-  approvePendingToolSurface,
   blockProjectMcpServer,
-  pendingToolSurfaces,
   findPendingServer,
   toPendingMcpServerWire,
   trustProjectMcpServer,
-  type McpClientHandlers,
-  type McpOAuthConfig,
-  type OsSecretStore,
   type PendingMcpServerWire
-} from "@mokun/runtime";
+} from "./project-trust.js";
+import type { McpClientHandlers } from "./mcp-capabilities.js";
+import type { McpOAuthConfig } from "./types.js";
+import type { OsSecretStore } from "../utils/os-secret-core.js";
 
 import {
   BUNDLED_MCP_SERVER_NAMES,
@@ -26,9 +24,9 @@ import {
   isBundledMcpName,
   resolveBundledMcpLaunch,
   type BundledMcpSurface
-} from "@mokun/runtime";
-import { sealStoredMcpSecrets } from "@mokun/runtime";
-import { McpServerManager } from "@mokun/runtime";
+} from "./bundled-mcp.js";
+import { sealStoredMcpSecrets } from "./mcp-secret-migration.js";
+import { McpServerManager } from "./mcp-server-manager.js";
 
 export type EnabledMcpServer =
   | {
@@ -301,7 +299,7 @@ export function mcpClientKey(server: EnabledMcpServer, workspaceRoot: string | u
     .digest("hex");
 }
 
-export function createMcpClient(
+export function createEnabledMcpClient(
   server: EnabledMcpServer,
   options: McpClientOptions = {}
 ): HttpMcpClient | StdioMcpClient {

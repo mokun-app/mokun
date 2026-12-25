@@ -16,7 +16,7 @@ import {
   loadPendingMcpProjectServers,
   mcpOAuthStorageDir,
   trustMcpProjectServer
-} from "./mcp-runtime.js";
+} from "@mokun/runtime";
 import { projectDisabled, setProjectDisabled } from "./app-switches.js";
 import { writeSealedServerJson } from "@mokun/runtime";
 import { addGlobalMcpServer } from "./wire-agent-controller-mcp.js";

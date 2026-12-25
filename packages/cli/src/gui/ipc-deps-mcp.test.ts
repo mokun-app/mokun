@@ -9,7 +9,7 @@ import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { projectDisabled } from "./app-switches.js";
 import { mcpIpcDeps, mcpTargetWorkspace } from "./ipc-deps-mcp.js";
 import { McpServerManager } from "@mokun/runtime";
-import { loadEnabledMcpServers } from "./mcp-runtime.js";
+import { loadEnabledMcpServers } from "@mokun/runtime";
 
 const NOTES_SERVER = JSON.stringify({
   mcpServers: { notes: { command: "node", args: ["notes-server.js"] } }

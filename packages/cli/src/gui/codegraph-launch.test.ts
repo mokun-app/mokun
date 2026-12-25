@@ -9,7 +9,7 @@ import {
   resolveCodegraphLauncher,
   type CodegraphLaunchProbe
 } from "./codegraph-launch.js";
-import type { EnabledMcpServer } from "./mcp-runtime.js";
+import type { EnabledMcpServer } from "@mokun/runtime";
 
 const entryIn = (pkgDir: string) => path.join(pkgDir, "dist", "bin", "codegraph.js");
 

@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { getLoginShellEnv, noteSuppressedError } from "@mokun/runtime";
 
-import type { EnabledMcpServer } from "./mcp-runtime.js";
+import type { EnabledMcpServer } from "@mokun/runtime";
 
 /** What the launcher needs to know about the host; faked in tests. */
 export interface CodegraphLaunchProbe {

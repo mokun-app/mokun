@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { setupMcpLifecycle } from "./mcp-lifecycle.js";
-import { loadPendingMcpProjectServers } from "./mcp-runtime.js";
+import { loadPendingMcpProjectServers } from "@mokun/runtime";
 import { persistProjectSettingsFor } from "./provider-bootstrap.js";
 
 /** A client double: records its connects and answers `tools/list` with one tool per server. */
@@ -38,7 +38,7 @@ const mirror = vi.hoisted(() => ({
   removed: [] as string[],
   changed: false
 }));
-// The workspace's CodeGraph server is built by the stack itself, past `createMcpClient`.
+// The workspace's CodeGraph server is built by the stack itself, past `createEnabledMcpClient`.
 vi.mock("./codegraph-manager.js", () => ({ ensureCodegraphReady: async () => {} }));
 vi.mock("@mokun/runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@mokun/runtime")>()),
@@ -54,22 +54,21 @@ vi.mock("@mokun/runtime", async (importOriginal) => ({
   removeMcpSkillMirror: (root: string) => {
     mirror.removed.push(root);
     return true;
-  }
-}));
-vi.mock("./mcp-runtime.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./mcp-runtime.js")>()),
+  },
   loadEnabledMcpServers: async (
-    options: Parameters<typeof import("./mcp-runtime.js").loadEnabledMcpServers>[0]
+    options: Parameters<typeof import("@mokun/runtime").loadEnabledMcpServers>[0]
   ) => {
     const held = fakes.holdNextRead;
     fakes.holdNextRead = null;
-    const original = await importOriginal<typeof import("./mcp-runtime.js")>();
+    const original = await importOriginal<typeof import("@mokun/runtime")>();
     const read = await original.loadEnabledMcpServers(options);
     await held;
     return read;
   },
-  createMcpClient: (server: { name: string }, options: { handlers?: McpClientHandlers }): unknown =>
-    (fakes.makeClient as (s: object, o: object) => unknown)(server, options)
+  createEnabledMcpClient: (
+    server: { name: string },
+    options: { handlers?: McpClientHandlers }
+  ): unknown => (fakes.makeClient as (s: object, o: object) => unknown)(server, options)
 }));
 
 fakes.makeClient = (

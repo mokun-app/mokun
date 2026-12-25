@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { blockMcpProjectServerEntry } from "../gui/mcp-runtime.js";
+import { blockMcpProjectServerEntry } from "@mokun/runtime";
 import { runMcpBuildCommand, runMcpStatusCommand } from "./mcp-onboarding.js";
 
 function stdioServer(name: string, args: string[], env?: Record<string, string>) {
