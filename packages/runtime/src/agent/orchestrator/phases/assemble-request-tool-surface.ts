@@ -11,8 +11,8 @@ import {
   buildFrozenWireToolSpecs,
   fingerprintWireToolSpecs,
   serializeToolSpecs
-} from "../../wire-tool-specs.js";
-import type { WireToolSurfaceFingerprint } from "../../wire-tool-specs.js";
+} from "../../../tools/wire-tool-specs.js";
+import type { WireToolSurfaceFingerprint } from "../../../tools/wire-tool-specs.js";
 import type { Dialect } from "../../dialect/dialect-types.js";
 import {
   applyInbandDialectToRequest,

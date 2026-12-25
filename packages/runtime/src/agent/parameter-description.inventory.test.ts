@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
-import { compactToolDefinitions } from "./compact-tool-schemas.js";
+import { compactToolDefinitions } from "../tools/compact-tool-schemas.js";
 import {
   PARAMETER_DESCRIPTION_MAX_CHARS,
   hasBalancedGroups,
   shortenParameterDescription
-} from "./parameter-description-shortener.js";
+} from "../tools/parameter-description-shortener.js";
 
 function collectDescriptions(value: unknown, path: string, out: Array<[string, string]>): void {
   if (!value || typeof value !== "object") return;

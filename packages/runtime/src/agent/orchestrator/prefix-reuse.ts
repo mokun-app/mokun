@@ -14,7 +14,7 @@ import type {
   ProviderMessage,
   ProviderToolDefinition
 } from "../../provider/openai-compatible-gateway.js";
-import { serializeToolSpecs } from "../wire-tool-specs.js";
+import { serializeToolSpecs } from "../../tools/wire-tool-specs.js";
 import { wireSnapshot } from "./prefix-stability-log.js";
 
 export interface RequestView {

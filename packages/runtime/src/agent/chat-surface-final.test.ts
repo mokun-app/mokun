@@ -18,7 +18,7 @@ import {
   CHAT_PROJECT_HISTORY_SENTINEL,
   CHAT_PROJECT_MANIFEST_SENTINEL
 } from "./prepare-tools-shared.js";
-import { buildFrozenWireToolSpecs, fingerprintWireToolSpecs } from "./wire-tool-specs.js";
+import { buildFrozenWireToolSpecs, fingerprintWireToolSpecs } from "../tools/wire-tool-specs.js";
 
 type WireMode = "intent-off" | "intent-on";
 type WireFingerprint = { count: number; bytes: number; hash: string };

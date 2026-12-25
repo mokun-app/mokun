@@ -8,7 +8,7 @@
  * onboarding offers. Clients localize groups and choices by `id`;
  * the tool name is the identifier, shown as is.
  */
-import { buildFrozenWireToolSpecs } from "../agent/wire-tool-specs.js";
+import { buildFrozenWireToolSpecs } from "./wire-tool-specs.js";
 import type { ProviderToolDefinition } from "../provider/openai-compatible-gateway.js";
 import { countTokensMemo } from "../utils/tokenizer.js";
 import {

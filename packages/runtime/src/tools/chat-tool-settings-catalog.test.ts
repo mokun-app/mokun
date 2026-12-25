@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildFrozenWireToolSpecs } from "../agent/wire-tool-specs.js";
+import { buildFrozenWireToolSpecs } from "./wire-tool-specs.js";
 import { countTokens } from "../utils/tokenizer.js";
 import { BUILTIN_TOOLS } from "./agent-tools.js";
 import { buildChatToolSettingsCatalog } from "./chat-tool-settings-catalog.js";

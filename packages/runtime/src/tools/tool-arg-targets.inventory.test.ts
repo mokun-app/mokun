@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compactToolDefinitions } from "../agent/compact-tool-schemas.js";
+import { compactToolDefinitions } from "./compact-tool-schemas.js";
 import { BUILTIN_TOOLS } from "./agent-tools.js";
 import {
   formatTargetKeys,

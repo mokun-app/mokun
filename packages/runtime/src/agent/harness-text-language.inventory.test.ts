@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { compactToolDefinitions } from "./compact-tool-schemas.js";
+import { compactToolDefinitions } from "../tools/compact-tool-schemas.js";
 import {
   ARTIFACT_CRAFT_FAMILIES,
   getArtifactCraftDoctrine

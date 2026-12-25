@@ -1,5 +1,5 @@
 import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
-import { buildFrozenWireToolSpecs } from "./wire-tool-specs.js";
+import { buildFrozenWireToolSpecs } from "../tools/wire-tool-specs.js";
 import { mcpSchemaDigest } from "../tools/mcp-capability-search.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

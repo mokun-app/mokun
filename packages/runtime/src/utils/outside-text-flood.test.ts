@@ -9,7 +9,7 @@ import {
 } from "../agent/airlock/dual-channel.js";
 import { normalizeWireArguments } from "../agent/airlock/wire-normalizer.js";
 import { extractListedSourceCitations } from "../agent/formatters/listed-source-citations.js";
-import { shortenParameterDescription } from "../agent/parameter-description-shortener.js";
+import { shortenParameterDescription } from "../tools/parameter-description-shortener.js";
 import { countSearchMatchLines } from "../agent/presentation/result-evidence.js";
 import { extractUrlsFromText } from "../agent/provenance/egress-destination-policy.js";
 import { extractUrlsAndDomains } from "../agent/provenance/tool-result-provenance.js";

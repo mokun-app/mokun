@@ -26,7 +26,7 @@ import {
   CHAT_PROJECT_MANIFEST_SENTINEL
 } from "./prepare-tools-shared.js";
 import { buildSystemPrompt, buildToolContextReminder } from "./prompts/system-prompts.js";
-import { buildFrozenWireToolSpecs } from "./wire-tool-specs.js";
+import { buildFrozenWireToolSpecs } from "../tools/wire-tool-specs.js";
 
 /**
  * AGENTS.md: model-facing text names only offered tools. The code surface has

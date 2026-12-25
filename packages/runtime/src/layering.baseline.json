@@ -26,10 +26,8 @@
     "speech/speech-host.ts -> tools/document/transcribe-whisper.ts",
     "support/diagnostics-export.ts -> backup/mokun-backup.ts",
     "symbols/symbol-bridge.ts -> tools/anchor-state-manager.ts",
-    "tools/chat-tool-settings-catalog.ts -> agent/wire-tool-specs.ts",
     "tools/definitions/handlers/project-chat-tool-handlers.ts -> agent/project-chat-history.ts",
     "tools/definitions/handlers/session-message-tool-handlers.ts -> agent/session/session-messages.ts",
-    "tools/definitions/mcp-task-tools.ts -> agent/wire-tool-specs.ts",
     "tools/project-verify-baseline.ts -> agent/orchestrator/phases/done-check-baseline.ts",
     "tools/web/web-digest.ts -> agent/warm-side-call.ts"
   ],

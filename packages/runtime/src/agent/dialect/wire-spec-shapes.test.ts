@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { BUILTIN_TOOLS } from "../../tools/agent-tools.js";
-import { compactToolDefinitions } from "../compact-tool-schemas.js";
+import { compactToolDefinitions } from "../../tools/compact-tool-schemas.js";
 import {
   SHAPE_RENDERED_PARAMETERS,
   applySpecShapes,
   renderParameterShape
 } from "./wire-spec-shapes.js";
-import { buildFrozenWireToolSpecs } from "../wire-tool-specs.js";
+import { buildFrozenWireToolSpecs } from "../../tools/wire-tool-specs.js";
 
 type Schema = {
   type?: string;

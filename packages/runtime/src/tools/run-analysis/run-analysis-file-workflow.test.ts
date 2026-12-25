@@ -6,7 +6,7 @@ import { runAnalysis } from "./run-analysis.js";
 import { resolveBundledPython } from "./run-analysis-python.js";
 import { handleAnalysisTool } from "../definitions/handlers/analysis-tool-handlers.js";
 import { ANALYSIS_TOOLS } from "../definitions/analysis-tools.js";
-import { compactToolDefinitions } from "../../agent/compact-tool-schemas.js";
+import { compactToolDefinitions } from "../compact-tool-schemas.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 const python = resolveBundledPython();

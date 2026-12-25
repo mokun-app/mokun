@@ -10,7 +10,7 @@ import {
   type CodeSessionFacts
 } from "./code-surface-policy.js";
 import { CHAT_PROJECT_ONLY_TOOLS, prepareControllerTools } from "./prepare-tools.js";
-import { buildFrozenWireToolSpecs, fingerprintWireToolSpecs } from "./wire-tool-specs.js";
+import { buildFrozenWireToolSpecs, fingerprintWireToolSpecs } from "../tools/wire-tool-specs.js";
 import { INTENT_DESCRIPTION } from "./airlock/intent-field.js";
 
 const MCP_DEPENDENT = ["enable_mcp_server", "run_mcp_script"];

@@ -357,7 +357,7 @@ const TOOL_NAME_TABLE_ALLOWLIST: Record<string, number> = {
   "agent/airlock/semantic-normalizer.ts": 2,
   "agent/artifact-tool-names.ts": 1,
   "agent/code-surface-policy.ts": 3,
-  "agent/compact-tool-schemas.ts": 1,
+  "tools/compact-tool-schemas.ts": 1,
   "tools/workspace-write/edit-guidance.ts": 2,
   "agent/evidence/numeric-claims.ts": 1,
   "agent/evidence/verification-evidence.ts": 2,

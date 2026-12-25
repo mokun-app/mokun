@@ -16,7 +16,7 @@ import { messageContentText } from "../../provider/openai-provider-types.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import type { Dialect, InbandTool } from "../dialect/dialect-types.js";
 import { renderParameterShape } from "../dialect/wire-spec-shapes.js";
-import { canonicalizeSchemaText } from "../wire-tool-specs.js";
+import { canonicalizeSchemaText } from "../../tools/wire-tool-specs.js";
 import { getDialectDefinition } from "../dialect/dialect-registry.js";
 
 export function toInbandTools(specs: readonly ProviderToolDefinition[]): InbandTool[] {

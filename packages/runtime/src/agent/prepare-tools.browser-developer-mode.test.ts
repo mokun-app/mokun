@@ -5,7 +5,7 @@ import type { AgentControllerDeps } from "./controller/agent-controller-deps.js"
 import { ControllerToolSurface } from "./controller/agent-controller-tool-surface.js";
 import type { AgentStore } from "./store/agent-store.js";
 import { CHAT_SURFACE_SENTINEL, prepareControllerTools } from "./prepare-tools.js";
-import { buildFrozenWireToolSpecs } from "./wire-tool-specs.js";
+import { buildFrozenWireToolSpecs } from "../tools/wire-tool-specs.js";
 
 function ctx(overrides: Record<string, unknown> = {}) {
   return {

@@ -34,7 +34,7 @@ import {
   type ChatProjectFacts,
   type ToolDiagnostics
 } from "../prepare-tools.js";
-import { buildFrozenWireToolSpecs } from "../wire-tool-specs.js";
+import { buildFrozenWireToolSpecs } from "../../tools/wire-tool-specs.js";
 import { sharesSerialLane } from "../../provider/serving-slots.js";
 import { withSerialLaneNote } from "../spawn-sub-agent-tool.js";
 import { readCodeSessionFacts, resolveCodeDeferredToolNames } from "../code-surface-policy.js";

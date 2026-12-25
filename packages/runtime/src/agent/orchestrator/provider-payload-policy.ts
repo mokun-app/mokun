@@ -5,7 +5,7 @@ import type {
 } from "../../provider/openai-compatible-gateway.js";
 import type { ModelRuntimeProfile } from "../../models/model-runtime-profile.js";
 import { countTokensMemo } from "../../utils/tokenizer.js";
-import { serializeToolSpecs } from "../wire-tool-specs.js";
+import { serializeToolSpecs } from "../../tools/wire-tool-specs.js";
 import { getTokenEstimateUndercount } from "../../models/token-calibration.js";
 import { DEFAULT_MAX_CONTEXT_TOKENS } from "../../models/context-window-discovery.js";
 import {

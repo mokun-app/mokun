@@ -15,7 +15,7 @@ import type {
 import { mcpToolServerId } from "../tools/mcp-tool-policy.js";
 import { countTokensMemo } from "../utils/tokenizer.js";
 import { skillBodiesIn } from "../skills/skill-history.js";
-import { serializeToolSpecs } from "./wire-tool-specs.js";
+import { serializeToolSpecs } from "../tools/wire-tool-specs.js";
 import { harnessOwnedPromptText } from "./prompts/system-prompts.js";
 import {
   IMAGE_BLOCK_TOKEN_ESTIMATE,

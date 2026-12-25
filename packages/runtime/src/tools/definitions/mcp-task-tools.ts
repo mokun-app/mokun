@@ -1,6 +1,6 @@
 import type { ProviderToolDefinition } from "../../provider/openai-compatible-gateway.js";
 
-import { buildFrozenWireToolSpecs } from "../../agent/wire-tool-specs.js";
+import { buildFrozenWireToolSpecs } from "../wire-tool-specs.js";
 import { latinEquivalentCutIndex, segmentSentences } from "../../utils/text-segmentation.js";
 import { toolIcons } from "./tool-icons.js";
 /**

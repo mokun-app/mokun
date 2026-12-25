@@ -46,7 +46,7 @@
 
 import { describe, expect, it } from "vitest";
 import { ARTIFACT_TOOL_NAMES } from "../agent/artifact-tool-names.js";
-import { compactToolDefinitions } from "../agent/compact-tool-schemas.js";
+import { compactToolDefinitions } from "./compact-tool-schemas.js";
 import { toWireToolDefinitions } from "../provider/strict-tools.js";
 import { BUILTIN_TOOLS } from "./agent-tools.js";
 

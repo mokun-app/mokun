@@ -86,7 +86,7 @@
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
     },
-    "agent/parameter-description-shortener.ts": {
+    "tools/parameter-description-shortener.ts": {
       "count": 1,
       "kind": "harness-vocabulary",
       "note": "Mokun's own English tool descriptions"

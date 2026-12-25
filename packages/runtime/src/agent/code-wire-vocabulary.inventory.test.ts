@@ -30,7 +30,7 @@ import {
   buildRecoveryModeMessage,
   type RecoveryModeState
 } from "./policy/recovery/recovery-mode.js";
-import { buildFrozenWireToolSpecs } from "./wire-tool-specs.js";
+import { buildFrozenWireToolSpecs } from "../tools/wire-tool-specs.js";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const offeredTools = BUILTIN_TOOLS.filter(
@@ -269,7 +269,7 @@ const CHAT_AUDIENCE_SOURCE_PREFIXES = [
   "design/artifact-craft-", // chat artifact craft doctrine (chat surface only)
   "agent/commands.ts", // chat slash-command preferredTool hints
   "agent/presentation/renderer-owned-write-policy.ts", // renderer-owned file edits (chat artifact tools)
-  "agent/compact-tool-schemas.ts", // per-tool wire descriptions of chat tools
+  "tools/compact-tool-schemas.ts", // per-tool wire descriptions of chat tools
   "skills/skill-tool-vocabulary", // chat rendering of the skill vocabulary card
   "whiteboard/whiteboard-craft.ts", // whiteboard spec doctrine (served by get_artifact_craft, chat only)
   "tools/definitions/artifact-", // chat artifact tool descriptions

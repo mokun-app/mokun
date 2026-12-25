@@ -7,7 +7,7 @@ import {
   freezeToolSpecBytes,
   serializeToolSpecs
 } from "./wire-tool-specs.js";
-import { INTENT_DESCRIPTION } from "./airlock/intent-field.js";
+import { INTENT_DESCRIPTION } from "../agent/airlock/intent-field.js";
 import type { ProviderToolDefinition } from "../provider/openai-compatible-gateway.js";
 
 function tool(

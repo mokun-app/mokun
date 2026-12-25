@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { compactToolDefinitions } from "../../agent/compact-tool-schemas.js";
+import { compactToolDefinitions } from "../compact-tool-schemas.js";
 import type { ProviderToolDefinition } from "../../provider/openai-compatible-gateway.js";
 import { BOOTSTRAP_STACK_TOOLS } from "./bootstrap-stack-tools.js";
 import { PROJECT_MAP_TOOLS } from "./project-map-tools.js";
