@@ -6,30 +6,29 @@
 // (`AgentControllerDeps.getDryRun`), every other chat reads nothing.
 import path from "node:path";
 
+import { chatProjectLibraryRoot } from "../../chat/chat-session-layout.js";
+import { classifyAllowedRead, withAllowedRead } from "./grant-suggestions.js";
+import { expandHome } from "../../tools/workspace/workspace-path-resolve.js";
+import { familyOfTools } from "./grant-summary.js";
+import { literalRulePath, type DryRunSession } from "./dry-run.js";
+import { mcpToolHint } from "../../tools/mcp-tool-policy.js";
+import { parsePermissionRule } from "../../permissions/permission-rules.js";
+import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
+import type { DryRunMcpAnswer, DryRunMcpQuestion } from "./dry-run-mcp.js";
+import type { PermissionController } from "../permission/permission-middleware.js";
+
 import {
-  chatProjectLibraryRoot,
-  classifyAllowedRead,
-  expandHome,
-  familyOfTools,
-  literalRulePath,
-  mcpToolHint,
-  parsePermissionRule,
-  withAllowedRead,
-  type AgentCatalogEntry,
-  type DryRunMcpAnswer,
-  type DryRunMcpQuestion,
-  type DryRunSession,
-  type PermissionController
-} from "@mokun/runtime";
+  parkPermissionAskDialog,
+  resolveGuiPermissionAsk
+} from "../permission/permission-ask-transport.js";
+import type { AgentProject } from "./agent-catalog.js";
+import { setDryRun } from "./agent-dry-run-state.js";
+import { agentRunHub, type RunHubHost } from "./agent-run-hub.js";
+import type { AgentStore } from "../store/agent-store.js";
+import type { ConnectedTools } from "./run-host-views.js";
 
-import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { parkPermissionAskDialog, resolveGuiPermissionAsk } from "../permission-ask-transport.js";
-import type { SessionScope } from "../session-scope.js";
-import type { AgentProject } from "@mokun/runtime";
-import { setDryRun } from "@mokun/runtime";
-import { agentRunHub } from "@mokun/runtime";
-
-export { dryRunOf, endDryRun } from "@mokun/runtime";
+/** The run hub's host with the project's connected tools at hand. */
+type DryRunHost = RunHubHost & { mcpStacks: ConnectedTools };
 
 /**
  * A folder-triggered agent reads files that only exist for one run and writes
@@ -70,7 +69,7 @@ export function folderAgentRule(
  * answers it for the person and "always allow" is never on it.
  */
 async function askMcpCall(
-  scope: Pick<SessionScope, "store">,
+  scope: { store: AgentStore },
   question: DryRunMcpQuestion
 ): Promise<DryRunMcpAnswer> {
   const resolution = await parkPermissionAskDialog(scope, {
@@ -91,8 +90,8 @@ async function askMcpCall(
 
 /** Mark a run chat as a dry run of `entry`; what its calls would do is recorded on its ledger run. */
 export function startDryRun(
-  ctx: GuiRuntimeContext,
-  scope: Pick<SessionScope, "sessionId" | "store">,
+  ctx: DryRunHost,
+  scope: { sessionId: string; store: AgentStore },
   entry: Pick<AgentCatalogEntry, "grants" | "triggers">,
   home: AgentProject
 ): void {
@@ -126,7 +125,7 @@ export function startDryRun(
  * and deletions are never counted.
  */
 export function noteAllowedAsk(
-  ctx: GuiRuntimeContext,
+  ctx: DryRunHost,
   sessionId: string,
   call: { name: string; arguments: string }
 ): void {
@@ -146,8 +145,8 @@ export function noteAllowedAsk(
  * in an agent's run counts toward a broader grant suggestion.
  */
 export function agentAwarePermissionController(
-  ctx: GuiRuntimeContext,
-  scope: SessionScope
+  ctx: DryRunHost,
+  scope: { sessionId: string; store: AgentStore }
 ): PermissionController {
   return {
     parksBatches: true,

@@ -4,9 +4,11 @@
 // model-less run can honestly show: the agent's instruction as the opening
 // user row and the result as a display-only notice (never an assistant turn).
 // Empty stdout is a quiet run; a non-zero exit fails it with the stderr excerpt.
-import type { RunChatHost, RunChatScope, ScriptRunResult } from "@mokun/runtime";
+import { truncate } from "../../utils/text-utils.js";
+import type { RunChatHost, RunChatScope } from "./run-host-views.js";
+import type { ScriptRunResult } from "./script-run.js";
 
-import type { AgentRunLedger } from "@mokun/runtime";
+import type { AgentRunLedger } from "./agent-run-ledger.js";
 
 /** @provenance cap Characters of the result a run chat shows. */
 const MAX_NOTICE_OUTPUT_CHARS = 20_000;
@@ -14,7 +16,7 @@ const MAX_NOTICE_OUTPUT_CHARS = 20_000;
 const MAX_ERROR_CHARS = 300;
 
 function clip(text: string, max: number): string {
-  return text.length > max ? `${text.slice(0, max)}…` : text;
+  return truncate(text, max, "…");
 }
 
 /** The ledger verdict of a finished script. */

@@ -1,23 +1,19 @@
 // ── Run chat ────────────────────────────────────────────────────────────────
 // Which chat a run lands in: a new one per run, or — for `session: same` — the
 // agent's persistent chat (recorded in the ledger, recreated when deleted).
-import {
-  finalAnswerOf,
-  isTerminalStatus,
-  normalizeComposerQueueItem,
-  sessionActivityOf,
-  type AgentCatalogEntry,
-  type RunChatHost,
-  type RunChatScope,
-  type RunHubHost,
-  type RunSessions,
-  type SubmitUntrustedInput
-} from "@mokun/runtime";
+import { finalAnswerOf } from "./quiet-run.js";
+import { isTerminalStatus } from "./run-policy.js";
+import { normalizeComposerQueueItem } from "../composer/composer-queue.js";
+import { sessionActivityOf } from "../session/session-activity.js";
+import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
+import type { RunChatHost, RunChatScope, RunSessions } from "./run-host-views.js";
+import type { RunHubHost } from "./agent-run-hub.js";
+import type { SubmitUntrustedInput } from "../provenance/untrusted-content-ledger.js";
 
-import type { AgentProject } from "@mokun/runtime";
-import { clearRunPowers } from "@mokun/runtime";
-import { agentRunHub } from "@mokun/runtime";
-import type { AgentRunLedger } from "@mokun/runtime";
+import type { AgentProject } from "./agent-catalog.js";
+import { clearRunPowers } from "./agent-run-grants.js";
+import { agentRunHub } from "./agent-run-hub.js";
+import type { AgentRunLedger } from "./agent-run-ledger.js";
 
 export interface RunChat<S extends RunChatScope = RunChatScope> {
   sessionId: string;

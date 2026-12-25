@@ -21,7 +21,6 @@ const PER_SCOPE_MODULES = [
   "wire-builtin-tool-executor.ts",
   "wire-agent-controller.ts",
   "wire-agent-controller-serving.ts",
-  "permission-ask-transport.ts",
   "attachment-wiring.ts",
   "session-messaging-wiring.ts",
   "project-context.ts"

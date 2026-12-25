@@ -104,7 +104,7 @@ Three words come up in every entry:
 
 - **Meaning:** a watched [agent run](#agent-run) whose built-in writes are only listed: read-class tools run for real, every built-in tool not on a strict side-effect-free list (`tools/tool-effects-read-only.ts`; unknown tools count as write; memory extraction, process kill and verify / index / smoke scans are simulated too) is not executed, while a tool of a connected app (MCP) pauses and asks "Run for real / Skip" and only runs for real on "Run for real"; the model gets a marked simulated result and the calls are listed as `wouldDo` with the grant rules that would cover them (`neededGrants`), each naming exact files or a single domain, never a directory glob or a bare tool.
 - **Naming:** en "Dry run", de "Simulation"; the real run is en "Test run", de "Testlauf (echt)" (`contracts/l10n-glossary`).
-- **Owners:** `agent/agent-runs/dry-run.ts`, `packages/cli/src/gui/agent-runs/agent-dry-run.ts`, `runAgent` param `dryRun`.
+- **Owners:** `agent/agent-runs/dry-run.ts`, `packages/runtime/src/agent/agent-runs/agent-dry-run.ts`, `runAgent` param `dryRun`.
 - **Not to be confused with:** a _test run_ (`test: true`), which really executes with the user's normal approvals.
 
 ## Dual channel

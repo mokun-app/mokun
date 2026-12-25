@@ -4,17 +4,14 @@
  * `prompt`); this transport parks it, it never re-derives it.
  */
 
+import { enqueuePermissionAsk, type ParkedPermissionAsk } from "./permission-ask-queue.js";
+import type { AgentStore } from "../store/agent-store.js";
 import {
-  enqueuePermissionAsk,
   normalizePermissionResolution,
-  type ParkedPermissionAsk,
-  type PermissionAskPrompt,
-  type PermissionAskPreflightInput,
-  type PermissionResolution,
-  type ProviderToolCall
-} from "@mokun/runtime";
-
-import type { SessionScope } from "./session-scope.js";
+  type PermissionResolution
+} from "../../permissions/permission-resolution.js";
+import type { PermissionAskPrompt, PermissionAskPreflightInput } from "./permission-ask-types.js";
+import type { ProviderToolCall } from "../../provider/openai-provider-types.js";
 
 export type PermissionAskLifecycle = { suspend(): void; resume(): void };
 
@@ -40,7 +37,7 @@ export type ParkedAskPrompt = Pick<PermissionAskPrompt, "toolName" | "displayRea
 
 /** Park a permission prompt on the asking conversation's store; parallel asks queue behind the head. */
 export function parkPermissionAskDialog(
-  scope: Pick<SessionScope, "store">,
+  scope: { store: AgentStore },
   input: {
     toolCallId: string;
     prompt: ParkedAskPrompt;
@@ -102,7 +99,7 @@ export function parkPermissionAskDialog(
 
 /** GUI permissionController.ask: parks the plane's question on the asking conversation. */
 export async function resolveGuiPermissionAsk(
-  scope: SessionScope,
+  scope: { store: AgentStore },
   toolCall: ProviderToolCall,
   lifecycle: PermissionAskLifecycle | undefined,
   askContext: PermissionAskContext

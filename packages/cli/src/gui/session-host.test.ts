@@ -15,7 +15,7 @@ import {
 import { IpcServer, projectSessionActivity } from "@mokun/runtime";
 
 import { buildIpcServerDeps, type BuildIpcServerDepsExtras } from "./build-ipc-server-deps.js";
-import { parkPermissionAskDialog } from "./permission-ask-transport.js";
+import { parkPermissionAskDialog } from "@mokun/runtime";
 import { setupCrossProcessSessionWatch } from "./session-lifecycle.js";
 import { patchLiveSessionPins } from "./session-pins-wiring.js";
 import {

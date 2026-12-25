@@ -24,12 +24,18 @@ export interface LiveChats {
   liveScopes(): readonly LiveChat[];
 }
 
+/** One connected tool, by what the run code reads of it. */
+export interface ConnectedTool {
+  name: string;
+  serverId?: string;
+  readOnly?: boolean;
+  destructiveHint?: boolean;
+}
+
 /** A project's connected tools, when its servers were ever started. */
 export interface ConnectedTools {
   rootFor(scope: { workspaceOverride: string | null }): string;
-  peek(
-    root: string
-  ): { readonly tools: readonly { name: string; serverId?: string }[] } | undefined;
+  peek(root: string): { readonly tools: readonly ConnectedTool[] } | undefined;
 }
 
 /** An open chat a run may be queued in. */
@@ -56,7 +62,7 @@ export interface ProjectToolServers extends ConnectedTools {
   ensure(root: string): Promise<unknown>;
   peek(root: string):
     | {
-        readonly tools: readonly { name: string; serverId?: string }[];
+        readonly tools: readonly ConnectedTool[];
         readonly connected: readonly string[];
       }
     | undefined;

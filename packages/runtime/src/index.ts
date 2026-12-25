@@ -193,3 +193,7 @@ export * from "./agent/agent-runs/agent-ledger-prune.js";
 export * from "./agent/agent-runs/agent-pause.js";
 export * from "./agent/agent-runs/agent-move.js";
 export * from "./agent/agent-runs/agent-run-inbox.js";
+export * from "./agent/permission/permission-ask-transport.js";
+export * from "./agent/agent-runs/agent-dry-run.js";
+export * from "./agent/agent-runs/agent-run-chat.js";
+export * from "./agent/agent-runs/agent-script-run.js";

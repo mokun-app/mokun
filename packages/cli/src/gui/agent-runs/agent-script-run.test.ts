@@ -1,7 +1,7 @@
 import type { RunChatHost, RunChatScope, ScriptRunResult } from "@mokun/runtime";
 import { describe, expect, it, vi } from "vitest";
 
-import { executeScriptRun } from "./agent-script-run.js";
+import { executeScriptRun } from "@mokun/runtime";
 
 type ScriptHost = Pick<RunChatHost, "sessionHost" | "runSessions">;
 

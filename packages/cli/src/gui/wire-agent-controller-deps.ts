@@ -1,4 +1,5 @@
-import { agentAwarePermissionController, dryRunOf } from "./agent-runs/agent-dry-run.js";
+import { dryRunOf } from "@mokun/runtime";
+import { agentAwarePermissionController } from "@mokun/runtime";
 import { browserPagesOf } from "./chrome-browser-pane.js";
 import { ensurePermissionSettings, rememberUserAllowRule } from "./permission-settings-wiring.js";
 import {

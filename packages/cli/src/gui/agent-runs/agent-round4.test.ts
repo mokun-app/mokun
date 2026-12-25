@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openBackgroundSession } from "../ipc-session-deps.js";
 import { saveSessionScope } from "../session-persist.js";
 import { agentPauseKey } from "@mokun/runtime";
-import { folderAgentRule } from "./agent-dry-run.js";
+import { folderAgentRule } from "@mokun/runtime";
 import { folderPathProblem } from "@mokun/runtime";
 import { pruneLedger } from "@mokun/runtime";
 import { createAgentsHost } from "./agent-ipc-host.js";

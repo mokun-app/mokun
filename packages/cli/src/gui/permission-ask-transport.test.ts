@@ -19,7 +19,7 @@ vi.mock("@mokun/runtime", async (importOriginal) => ({
 
 import type { SessionScope } from "./session-scope.js";
 import { answerAsksHeadless } from "../headless-exec.js";
-import { resolveGuiPermissionAsk } from "./permission-ask-transport.js";
+import { resolveGuiPermissionAsk } from "@mokun/runtime";
 
 const ALLOW_ALL = [{ id: "allow-all", decision: "allow" as const }];
 
