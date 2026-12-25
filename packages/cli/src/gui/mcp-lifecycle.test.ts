@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { setupMcpLifecycle } from "./mcp-lifecycle.js";
 import { loadPendingMcpProjectServers } from "@mokun/runtime";
-import { persistProjectSettingsFor } from "./provider-bootstrap.js";
+import { persistProjectSettingsFor } from "@mokun/runtime";
 
 /** A client double: records its connects and answers `tools/list` with one tool per server. */
 interface FakeClient {

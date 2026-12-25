@@ -4,7 +4,7 @@ import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { knowledgeRootsOf, narrowKnowledgeSearch } from "./knowledge-roots.js";
 import { projectRootOf } from "@mokun/runtime";
 import { projectRerankerOf } from "@mokun/runtime";
-import { projectSettingsFor } from "./provider-bootstrap.js";
+import { projectSettingsFor } from "@mokun/runtime";
 import type { SessionScope } from "./session-scope.js";
 
 /**

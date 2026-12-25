@@ -16,7 +16,7 @@ import {
   buildProjectKnowledgeConfig,
   knowledgeDocumentCacheDir
 } from "@mokun/runtime";
-import { projectSettingsFor } from "./provider-bootstrap.js";
+import { projectSettingsFor } from "@mokun/runtime";
 
 /** Knowledge search is on for the project at `root` (it inherits the process value until it stores one). */
 function knowledgeEnabledFor(ctx: GuiRuntimeContext, root: string): boolean {

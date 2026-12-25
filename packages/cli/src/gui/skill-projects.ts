@@ -25,7 +25,7 @@ import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { focusedManagedRoot, managedProjectRootOf, namedProjectRoot } from "@mokun/runtime";
 import type { SessionScope } from "./session-scope.js";
 import { projectDisabled } from "./app-switches.js";
-import { projectSettingsFor } from "./provider-bootstrap.js";
+import { projectSettingsFor } from "@mokun/runtime";
 
 /**
  * Quiet time after the last skill-folder change before project skills are rediscovered: an

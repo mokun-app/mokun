@@ -20,7 +20,7 @@ import { knowledgeRootsOf } from "./knowledge-roots.js";
 import { effectiveWorkingFolder } from "@mokun/runtime";
 import { moveSessionToProject } from "./session-project-move.js";
 import { knowledgeIndexOf } from "./scoped-knowledge-index.js";
-import { persistProjectSettingsFor } from "./provider-bootstrap.js";
+import { persistProjectSettingsFor } from "@mokun/runtime";
 import {
   createSessionHostFixture,
   GatedGateway,

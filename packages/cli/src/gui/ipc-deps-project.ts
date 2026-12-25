@@ -24,7 +24,7 @@ import {
   refreshedProjects
 } from "@mokun/runtime";
 import { notifyProjectFilesChanged } from "./project-feed.js";
-import { projectSettingsFor } from "./provider-bootstrap.js";
+import { projectSettingsFor } from "@mokun/runtime";
 import {
   attachChatProjectReadOnlyPath,
   chatProjectSummary,

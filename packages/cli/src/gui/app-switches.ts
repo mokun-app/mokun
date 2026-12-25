@@ -30,7 +30,7 @@ import {
   type ProjectSettingsHost,
   projectSwitchOverrides,
   switchOverrideRoot
-} from "./provider-bootstrap.js";
+} from "@mokun/runtime";
 
 export type SwitchScope = IpcSwitchScope;
 export type SwitchKey = GlobalProjectDefaultKey;

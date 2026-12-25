@@ -22,11 +22,7 @@ import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { clearSwitchOverrides } from "./app-switches.js";
 import { connectedProvidersFor } from "./connected-providers-wiring.js";
 import { localLibraryFor } from "./local-library-wiring.js";
-import {
-  projectSettingsFor,
-  projectSettingsRoot,
-  switchOverrideRoot
-} from "./provider-bootstrap.js";
+import { projectSettingsFor, projectSettingsRoot, switchOverrideRoot } from "@mokun/runtime";
 import { enqueueSettingsWrite, type SettingsUpdater } from "./settings-apply.js";
 
 type SettingsCallOptions = Parameters<NonNullable<IpcServerDeps["updateSettings"]>>[1];

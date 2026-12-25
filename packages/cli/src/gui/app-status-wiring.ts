@@ -21,7 +21,7 @@ import { getEffectiveWorkspaceRoot } from "./session-worktree-wiring.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import type { McpServerListEntry } from "@mokun/runtime";
 import { memoryEnabledFor, projectOf, projectRootOf } from "@mokun/runtime";
-import { projectSettingsFor } from "./provider-bootstrap.js";
+import { projectSettingsFor } from "@mokun/runtime";
 import type { SessionScope } from "./session-scope.js";
 import { mainConnectionOf, mainPickOf } from "@mokun/runtime";
 

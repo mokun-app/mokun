@@ -39,7 +39,7 @@ import {
   persistProjectSettingsFor,
   pickProjectScopedSettings,
   projectSettingsRoot
-} from "./provider-bootstrap.js";
+} from "@mokun/runtime";
 import { withProviderListInvariants } from "./provider-list-invariants.js";
 import { refreshContextWindowMeter } from "@mokun/runtime";
 

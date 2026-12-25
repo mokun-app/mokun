@@ -2,7 +2,7 @@
 // per project root, inherit from the process root until the project stores one.
 import fs from "node:fs";
 import path from "node:path";
-import { defaultSettings, type AppSettings } from "@mokun/runtime";
+import { defaultSettings, type AppSettings } from "../settings/app-settings.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it, vi } from "vitest";
 
@@ -12,7 +12,7 @@ import {
   projectSwitchOverrides,
   projectSettingsFor,
   type ProjectSettingsHost
-} from "./provider-bootstrap.js";
+} from "./project-settings.js";
 
 function boot(settings: Partial<AppSettings> = {}) {
   const base = makeTempDirSync("mokun-project-settings-");
