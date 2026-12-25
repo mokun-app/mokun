@@ -63,7 +63,7 @@ export function isUnsafeZipEntry(name: string): boolean {
   if (!normalized) return true;
   if (normalized.startsWith("/") || /^[a-zA-Z]:/.test(normalized)) return true;
   return normalized.split("/").includes("..");
-} /** Per-server MCP OAuth state (`mcp/mcp-oauth-store.ts`) — tokens, sealed or not. */
+} /** Per-server MCP OAuth state (`provider/oauth/mcp-oauth-store.ts`) — tokens, sealed or not. */
 const MCP_OAUTH_DIR = "mcp-oauth";
 
 const MACHINE_BOUND_SECRET_FILES: readonly string[] = [

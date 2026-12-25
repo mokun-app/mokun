@@ -22,7 +22,7 @@
 
 import { createHash } from "node:crypto";
 import path from "node:path";
-import { trimEnds, trimTrailing } from "../utils/char-trim.js";
+import { trimEnds, trimTrailing } from "./char-trim.js";
 
 export interface SkillIdentity {
   id: string;

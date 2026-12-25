@@ -2,8 +2,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { detectLspServers, findServerForExtension } from "./detect.js";
-import type { DetectProbe } from "./detect.js";
+import { detectLspServers, findServerForExtension } from "./lsp-detect.js";
+import type { DetectProbe } from "./lsp-detect.js";
 
 describe("detectLspServers", () => {
   it("returns no servers when markers exist but binaries are missing", () => {

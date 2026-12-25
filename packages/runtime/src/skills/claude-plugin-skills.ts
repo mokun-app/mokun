@@ -19,7 +19,7 @@ import { existsSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { mokunPluginInstalls, mokunPluginRegistryFile } from "./mokun-plugin-registry.js";
 import { findSkillRootDirs, SKILL_FILE } from "./skill-discovery-walk.js";
-import { normalizeSkillIdSegment } from "./skill-identity.js";
+import { normalizeSkillIdSegment } from "../utils/skill-identity.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 

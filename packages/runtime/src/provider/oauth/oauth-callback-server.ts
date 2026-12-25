@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { createServer, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { oauthCallbackPage } from "../utils/oauth-callback-page.js";
-import { noteSuppressedError } from "../utils/unknown-error.js";
-import { isRecord } from "../utils/unknown-record.js";
+import { oauthCallbackPage } from "../../utils/oauth-callback-page.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { isRecord } from "../../utils/unknown-record.js";
 
 /**
  * How long we wait for the user to finish authorizing in their browser.

@@ -8,7 +8,7 @@ import {
   languageIdForExtension,
   workspaceEditToRenameResult
 } from "./client.js";
-import type { DetectedServer } from "./types.js";
+import type { DetectedServer } from "../contracts/lsp-types.js";
 
 describe("LspClient", () => {
   it("degrades silently when the server process crashes", async () => {
@@ -295,7 +295,7 @@ describe("LspClient document sync (live typescript-language-server)", async () =
   const { mkdir, symlink, writeFile } = await import("node:fs/promises");
   const path = await import("node:path");
   const { makeTempDir } = await import("@mokun/core/test-support");
-  const { findServerForExtension } = await import("./detect.js");
+  const { findServerForExtension } = await import("../diagnostics/lsp-detect.js");
   const { getLspClientForFile, shutdownWorkspaceLsp } = await import("./server-session.js");
 
   const root = await makeTempDir("mokun-lsp-sync-");

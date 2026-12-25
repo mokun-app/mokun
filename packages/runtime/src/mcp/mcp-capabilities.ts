@@ -13,7 +13,7 @@ import {
 } from "@modelcontextprotocol/client";
 import { SKILLS_EXTENSION_ID } from "@modelcontextprotocol/client/ext/skills";
 import { MCP_APP_EXTENSION, MCP_APP_MIME_TYPE } from "../contracts/mcp-app-meta.js";
-import type { McpOAuthNotice } from "./oauth-provider.js";
+import type { McpOAuthNotice } from "../provider/oauth/oauth-provider.js";
 
 /** A workspace root advertised to the server via `roots/list` (RFC: MCP roots). */
 export interface McpRoot {

@@ -10,7 +10,11 @@ import { isPathInsideRoot, resolveRealPathInsideSkill } from "./skill-package-li
 import { describeUnresolvedSkillKey, resolveSkillKey } from "./skill-lookup.js";
 import { describeSkillPathMiss } from "./skill-path-suggest.js";
 import { defaultAgentSkillReadMaxBytes } from "./skill-progressive-disclosure.js";
-import { getHomeDir, getSkillStateDir, HARNESS_SKILL_INSTALL_PREFIXES } from "./skill-paths.js";
+import {
+  getHomeDir,
+  getSkillStateDir,
+  HARNESS_SKILL_INSTALL_PREFIXES
+} from "../utils/skill-paths.js";
 import { rewriteForeignMcpToolNames } from "./skill-tool-vocabulary.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { trimTrailing } from "../utils/char-trim.js";

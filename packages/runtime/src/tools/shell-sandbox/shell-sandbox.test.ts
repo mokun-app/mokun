@@ -28,7 +28,7 @@ import {
 } from "./index.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { posixShellCommandArgv } from "./agent-shell-path.js";
-import { getSkillStateRoot } from "../../skills/skill-paths.js";
+import { getSkillStateRoot } from "../../utils/skill-paths.js";
 import {
   prepareWindowsSandboxSession,
   setWindowsSandboxModulesForTest,

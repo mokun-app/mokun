@@ -14,7 +14,7 @@ import { buildSeatbeltProfile } from "../tools/shell-sandbox/profile-generator.j
 import { isPathInsideRoot } from "./skill-package-links.js";
 import { computeSkillPackageDigest } from "./skill-hook-package-digest.js";
 import { defaultSkillHookSnapshotsRoot, skillHookSnapshotDir } from "./skill-hook-snapshot.js";
-import { getSkillStateRoot } from "./skill-paths.js";
+import { getSkillStateRoot } from "../utils/skill-paths.js";
 import {
   defaultSkillHookTrustDir,
   grantSkillHookTrust,

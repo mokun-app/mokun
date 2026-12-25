@@ -11,7 +11,7 @@
 import { collapsePathAliases } from "./path-arg-aliases.js";
 import { parseJsonLenient, repairJsonLikeToolString } from "./json-repair.js";
 import { strictJsonStructure, TEXT_MAP_KEYS, TEXT_SCALAR_KEYS } from "./tool-arg-text-keys.js";
-import { stripReplaceEditChrome } from "./workspace-write/replacers.js";
+import { stripReplaceEditChrome } from "../utils/replacers.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { asRecord } from "../utils/unknown-record.js";
 import { trimTrailing } from "../utils/char-trim.js";

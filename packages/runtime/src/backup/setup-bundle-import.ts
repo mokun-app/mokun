@@ -39,7 +39,7 @@ import { normalizeHooksConfig, type MokunProjectHooksConfig } from "../hooks/pro
 import { reviewSkillPackage } from "../skills/registry/skill-install-review.js";
 import { parseFrontmatter } from "../skills/frontmatter-parser.js";
 import { skillContentDigest } from "../skills/skill-install-swap.js";
-import { normalizeSkillIdSegment } from "../skills/skill-identity.js";
+import { normalizeSkillIdSegment } from "../utils/skill-identity.js";
 import { installSkillPackage, type ExistingSkillIdentity } from "../skills/skill-installer.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { canonicalJson } from "../utils/canonical-json.js";

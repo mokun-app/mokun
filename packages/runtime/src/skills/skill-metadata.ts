@@ -33,8 +33,8 @@ import {
   HARNESS_FILE_MAX_BYTES
 } from "../utils/harness-fs.js";
 import { resolveEnabledClaudePlugins } from "./claude-plugin-skills.js";
-import { getGlobalSkillDiscoveryDirs, getHomeDir } from "./skill-paths.js";
-import { deriveSkillIdentity } from "./skill-identity.js";
+import { getGlobalSkillDiscoveryDirs, getHomeDir } from "../utils/skill-paths.js";
+import { deriveSkillIdentity } from "../utils/skill-identity.js";
 import { resolveSkillMode } from "./skill-surface.js";
 import {
   parseSkillExecutionContext,

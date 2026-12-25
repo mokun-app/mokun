@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { listLspServerStatus, pinnedNpmSpecs } from "./catalog.js";
 import defaults from "./defaults.json" with { type: "json" };
 import pins from "./lsp-pin.json" with { type: "json" };
-import type { ServerConfig } from "./types.js";
-import type { DetectProbe } from "./detect.js";
+import type { ServerConfig } from "../contracts/lsp-types.js";
+import type { DetectProbe } from "../diagnostics/lsp-detect.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 /** Nothing installed anywhere — the empty-state the settings panel must render. */

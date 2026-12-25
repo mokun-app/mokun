@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { discoverSkillsMetadata } from "./lazy-loader.js";
+import { discoverSkillsMetadata } from "../skills/lazy-loader.js";
 import {
   ensureSkillStateChild,
   getSkillStateDir,
@@ -11,7 +11,7 @@ import {
   HOME_SKILL_REL_DIRS,
   PROJECT_SKILL_REL_DIRS
 } from "./skill-paths.js";
-import { DEFAULT_SKILL_SETTINGS } from "./types.js";
+import { DEFAULT_SKILL_SETTINGS } from "../skills/types.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 describe("PROJECT_SKILL_REL_DIRS", () => {

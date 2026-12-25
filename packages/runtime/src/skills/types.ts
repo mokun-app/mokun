@@ -6,7 +6,7 @@
  * into the system prompt at turn time.
  */
 
-import { PROJECT_SKILL_REL_DIRS } from "./skill-paths.js";
+import { PROJECT_SKILL_REL_DIRS } from "../utils/skill-paths.js";
 import type { SkillExecutionContext } from "./skill-execution-context.js";
 import type { SkillHooksDeclaration } from "./skill-hooks.js";
 import type { SkillDeniedOutput } from "./skill-output-policy.js";

@@ -2,7 +2,7 @@
  * Bulk secrets the runtime keeps on disk, sealed with AES-256-GCM under a data
  * key that lives only in the OS secure store (`os-secret-store.ts`, which
  * holds SHORT values only). One owner for every such file: MCP OAuth state
- * (`mcp/mcp-oauth-store.ts`) and the browser pane's cookie jar
+ * (`provider/oauth/mcp-oauth-store.ts`) and the browser pane's cookie jar
  * (`tools/browser-pane/browser-pane-cookie-jar.ts`), each under its own key
  * account.
  */

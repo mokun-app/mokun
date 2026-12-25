@@ -9,8 +9,8 @@ import {
   canonicalMcpEndpoint,
   clearPersistedMcpOAuth,
   mcpOAuthStoragePath
-} from "./mcp-oauth-store.js";
-import { MokunOAuthProvider } from "./oauth-provider.js";
+} from "../provider/oauth/mcp-oauth-store.js";
+import { MokunOAuthProvider } from "../provider/oauth/oauth-provider.js";
 
 const TRUSTED = "https://mcp.trusted.example/mcp";
 const OTHER = "https://mcp.other.example/mcp";

@@ -20,7 +20,7 @@ import type { McpCallOptions } from "./mcp-transport-failure.js";
 import { createGuardedMcpFetch, type FetchLike, type ResolveHost } from "../utils/url-guard.js";
 import { withTokenResponseCompat } from "./oauth-token-compat.js";
 import { expandMcpLaunchSecrets, type McpSecretLookup } from "./mcp-secret-vault.js";
-import { MokunOAuthProvider, type McpOAuthOptions } from "./oauth-provider.js";
+import { MokunOAuthProvider, type McpOAuthOptions } from "../provider/oauth/oauth-provider.js";
 import { assertSupportedMcpTransport } from "./validator.js";
 
 /**

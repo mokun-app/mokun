@@ -22,7 +22,7 @@ import path from "node:path";
 import { userHooksPath } from "../hooks/hook-layers.js";
 import { normalizeHooksConfig } from "../hooks/project-hooks.js";
 import { parseFrontmatter } from "../skills/frontmatter-parser.js";
-import { normalizeSkillDirName } from "../skills/skill-identity.js";
+import { normalizeSkillDirName } from "../utils/skill-identity.js";
 import { scanSkillPackageSymlinks } from "../skills/skill-package-links.js";
 import {
   SETUP_BUNDLE_MANIFEST,

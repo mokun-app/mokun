@@ -20,7 +20,7 @@
  *
  * Only SHORT values belong here (the interactive `security -i` line buffer
  * is ~4 kB, and values never ride argv): callers store one data key and seal
- * bulk secrets with it (`mcp/mcp-oauth-store.ts`).
+ * bulk secrets with it (`provider/oauth/mcp-oauth-store.ts`).
  */
 
 import { existsSync } from "node:fs";

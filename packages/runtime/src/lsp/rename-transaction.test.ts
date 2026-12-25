@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { applySymbolRenameWithLsp } from "./rename.js";
-import type { LspTextEdit } from "./types.js";
+import type { LspTextEdit } from "../contracts/lsp-types.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 const seedMock = vi.hoisted(() => ({

@@ -16,8 +16,8 @@ import {
   writeMcpOAuthState,
   type PersistedOAuthState
 } from "./mcp-oauth-store.js";
-import { sealingStore, type OsSecretStore } from "../utils/os-secret-store.js";
-import { noteSuppressedError } from "../utils/unknown-error.js";
+import { sealingStore, type OsSecretStore } from "../../utils/os-secret-store.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 export { OAuthAuthorizationIncompleteError };
 export {

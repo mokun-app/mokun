@@ -27,7 +27,7 @@ import type {
   StoredOAuthTokens
 } from "@modelcontextprotocol/client";
 
-import type { OsSecretStore } from "../utils/os-secret-store.js";
+import type { OsSecretStore } from "../../utils/os-secret-store.js";
 import {
   ensureSealKey,
   isSealedBlob,
@@ -36,14 +36,14 @@ import {
   unsealJson,
   writeOwnerOnlyFileAtomic,
   type SealedBlob
-} from "../utils/sealed-json.js";
+} from "../../utils/sealed-json.js";
 import {
   noteSuppressedError,
   unknownErrorCode,
   unknownErrorMessage
-} from "../utils/unknown-error.js";
-import { isRecord } from "../utils/unknown-record.js";
-import { trimTrailing } from "../utils/char-trim.js";
+} from "../../utils/unknown-error.js";
+import { isRecord } from "../../utils/unknown-record.js";
+import { trimTrailing } from "../../utils/char-trim.js";
 
 /**
  * Everything the SDK's OAuth flow needs to survive a restart. Token/client

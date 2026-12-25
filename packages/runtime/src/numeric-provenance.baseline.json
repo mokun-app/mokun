@@ -324,14 +324,14 @@
   "packages/runtime/src/tools/web/web-search-page-fetch.ts#SKELETON_MAX_CHARS",
   "packages/runtime/src/tools/web/web-search-page-fetch.ts#SKELETON_MAX_LINK_TEXT",
   "packages/runtime/src/tools/workspace-write/diff.ts#DIFF_CONTEXT",
-  "packages/runtime/src/tools/workspace-write/replace-diagnosis.ts#EDITED_REGION_CONTEXT_LINES",
-  "packages/runtime/src/tools/workspace-write/replace-diagnosis.ts#EDITED_REGION_MAX_LINES",
-  "packages/runtime/src/tools/workspace-write/replacers.ts#UniqueFragmentReplacer.MIN_NEEDLE",
   "packages/runtime/src/tools/workspace/workspace-document-search.ts#DEFAULT_TIME_BUDGET_MS",
   "packages/runtime/src/tools/workspace/workspace-document-search.ts#HIT_TEXT_CHARS",
   "packages/runtime/src/tools/workspace/workspace-reduce.ts#EXCERPT_HEAD_LINES",
   "packages/runtime/src/tools/workspace/workspace-reduce.ts#EXCERPT_TAIL_LINES",
   "packages/runtime/src/tools/workspace/workspace-web-smoke.ts#SMOKE_TIMEOUT_MS",
+  "packages/runtime/src/utils/replace-diagnosis.ts#EDITED_REGION_CONTEXT_LINES",
+  "packages/runtime/src/utils/replace-diagnosis.ts#EDITED_REGION_MAX_LINES",
+  "packages/runtime/src/utils/replacers.ts#UniqueFragmentReplacer.MIN_NEEDLE",
   "packages/runtime/src/utils/sqlite-file.ts#SQLITE_BUSY_TIMEOUT_MS",
   "packages/runtime/src/whiteboard-editor/persistence.ts#RETRY_MS"
 ]

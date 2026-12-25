@@ -1,9 +1,9 @@
 import { accessSync, constants, existsSync } from "node:fs";
 import path from "node:path";
 
-import defaults from "./defaults.json" with { type: "json" };
-import { getManagedLspBinDir, getManagedTypescriptLibDir } from "./managed-dir.js";
-import type { DetectedServer, ServerConfig } from "./types.js";
+import defaults from "../lsp/defaults.json" with { type: "json" };
+import { getManagedLspBinDir, getManagedTypescriptLibDir } from "./lsp-managed-dir.js";
+import type { DetectedServer, ServerConfig } from "../contracts/lsp-types.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export interface DetectProbe {

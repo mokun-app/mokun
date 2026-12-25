@@ -29,7 +29,7 @@ import {
   skillInstallRoots,
   type DiscoveredSkillMeta
 } from "./skill-metadata.js";
-import { getGlobalSkillDiscoveryDirs, getHomeDir } from "./skill-paths.js";
+import { getGlobalSkillDiscoveryDirs, getHomeDir } from "../utils/skill-paths.js";
 import { skillSurfacesOverlap } from "./skill-surface.js";
 import { resolveDesignPackDir } from "../design/design-pack.js";
 import { resolveAppHelpSkillDir } from "../app-help/app-help-skill.js";

@@ -1,7 +1,7 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { normalizeSkillDirName } from "../skills/skill-identity.js";
+import { normalizeSkillDirName } from "../utils/skill-identity.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 import { makeHostStagingDirSync } from "../platform/host-staging.js";
 

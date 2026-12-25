@@ -17,8 +17,8 @@ import {
   resolveBinary,
   type DetectProbe,
   type LspServerSource
-} from "./detect.js";
-import type { ServerConfig, ServerInstallSpec } from "./types.js";
+} from "../diagnostics/lsp-detect.js";
+import type { ServerConfig, ServerInstallSpec } from "../contracts/lsp-types.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 const SERVER_DEFAULTS = defaults as Record<string, ServerConfig>;

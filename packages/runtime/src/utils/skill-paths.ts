@@ -10,7 +10,7 @@ import path from "node:path";
 import { getGlobalConfigDirFromEnv } from "@mokun/core";
 
 import { skillNameHash } from "./skill-identity.js";
-import { trimEnds } from "../utils/char-trim.js";
+import { trimEnds } from "./char-trim.js";
 
 /**
  * Who a skill is, for state keying: only the skill's own package location

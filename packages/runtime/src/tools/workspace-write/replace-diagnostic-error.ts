@@ -1,4 +1,4 @@
-import type { MissMismatch } from "./replace-diagnosis.js";
+import type { MissMismatch } from "../../utils/replace-diagnosis.js";
 import {
   diagnosticAlternateActionsForReplace,
   isLargeReplaceNeedle,

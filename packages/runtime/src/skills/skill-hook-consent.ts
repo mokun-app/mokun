@@ -80,7 +80,7 @@ import {
   revokeSkillHookTrust
 } from "./skill-hook-trust-store.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
-import { getSkillStateDir } from "./skill-paths.js";
+import { getSkillStateDir } from "../utils/skill-paths.js";
 
 export const SKILL_HOOK_APPROVE_OPTION = {
   id: "approve",

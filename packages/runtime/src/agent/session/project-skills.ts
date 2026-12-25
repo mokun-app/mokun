@@ -16,7 +16,7 @@ import {
   getGlobalSkillDiscoveryDirs,
   getProjectChatSkillsInstallDir,
   getProjectSkillsInstallDir
-} from "../../skills/skill-paths.js";
+} from "../../utils/skill-paths.js";
 import { SkillService } from "../../skills/service.js";
 import type { AppSettings } from "../../settings/app-settings.js";
 import { claudePluginConfigFiles } from "../../skills/claude-plugin-skills.js";

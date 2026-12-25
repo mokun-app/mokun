@@ -17,7 +17,7 @@
 import { cpSync, existsSync, readdirSync, realpathSync, renameSync, rmSync } from "node:fs";
 import path from "node:path";
 
-import { normalizeSkillIdSegment } from "../skill-identity.js";
+import { normalizeSkillIdSegment } from "../../utils/skill-identity.js";
 import { computeSkillPackageDigest } from "../skill-hook-package-digest.js";
 import { resolveEnabledClaudePlugins } from "../claude-plugin-skills.js";
 import {

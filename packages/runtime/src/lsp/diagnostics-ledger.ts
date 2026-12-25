@@ -2,7 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { LruMap } from "../utils/lru-map.js";
-import type { Diagnostic } from "./types.js";
+import type { Diagnostic } from "../contracts/lsp-types.js";
 
 export const MAX_DIAGNOSTICS_PER_FILE = 20; // @provenance cap
 export const MAX_DIAGNOSTICS_GLOBAL = 100; // @provenance cap

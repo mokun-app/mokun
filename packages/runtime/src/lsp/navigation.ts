@@ -18,7 +18,7 @@ import { splitQualifiedSymbol } from "../symbols/symbol-index.js";
 import { LSP_REQUEST_PRIOR_MS } from "./jsonrpc-stdio.js";
 import { getLspClientForFile } from "./server-session.js";
 import { resolveLspSymbolSeed, type LspSymbolSeed } from "./symbol-seed.js";
-import type { LspLocation } from "./types.js";
+import type { LspLocation } from "../contracts/lsp-types.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { escapeRegExp } from "../utils/literal-string.js";
 import { truncate } from "../utils/text-utils.js";

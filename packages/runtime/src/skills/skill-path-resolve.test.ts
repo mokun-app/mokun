@@ -10,7 +10,7 @@ import {
   substituteSkillPathPlaceholders
 } from "./skill-path-resolve.js";
 import type { SkillPathLookup } from "./skill-path-resolve.js";
-import { getSkillStateDir } from "./skill-paths.js";
+import { getSkillStateDir } from "../utils/skill-paths.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 describe("resolveActiveSkillPath", () => {

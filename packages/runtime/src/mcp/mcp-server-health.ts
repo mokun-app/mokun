@@ -5,7 +5,7 @@
  */
 
 import { signInReasonOf } from "./mcp-tool-bridge-helpers.js";
-import type { McpSignInReason } from "./oauth-provider.js";
+import type { McpSignInReason } from "../provider/oauth/oauth-provider.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 

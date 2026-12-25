@@ -6,7 +6,7 @@ import { quotePosixShellArg } from "../tools/shell-sandbox/linux-bwrap.js";
 import { escapeRegExp, replaceLiteral } from "../utils/literal-string.js";
 import { rewriteHarnessSkillInstallPaths, type SkillPathLookup } from "./skill-path-resolve.js";
 import { quoteHarnessPathVariables } from "./skill-shell-path-quoting.js";
-import { ensureSkillStateDir, getHomeDir, getSkillStateDir } from "./skill-paths.js";
+import { ensureSkillStateDir, getHomeDir, getSkillStateDir } from "../utils/skill-paths.js";
 import { trimTrailing } from "../utils/char-trim.js";
 
 export type RewriteShellSkillOutputOptions = {

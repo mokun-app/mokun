@@ -10,7 +10,7 @@ import { getSymbolIndexStore } from "../symbols/symbol-index.js";
 import { LspClient } from "./client.js";
 import { applySymbolRenameWithLsp } from "./rename.js";
 import { getLspClientForFile } from "./server-session.js";
-import type { DetectedServer } from "./types.js";
+import type { DetectedServer } from "../contracts/lsp-types.js";
 
 vi.mock("./server-session.js", () => ({ getLspClientForFile: vi.fn(() => null) }));
 

@@ -1,6 +1,6 @@
 import { appendFile as appendFileAsync, mkdir, readFile } from "node:fs/promises";
 import * as path from "node:path";
-import { cascadeReplace, describeEditedRegion } from "../workspace-write/replacers.js";
+import { cascadeReplace, describeEditedRegion } from "../../utils/replacers.js";
 import { planReplaceBatch } from "../workspace-write/batch.js";
 import { applyWorkspacePatch, type AppliedWorkspacePatch } from "../workspace-write/patch.js";
 import { ReadStateTracker, FileLock, validateSandbox } from "../workspace-write/guards.js";

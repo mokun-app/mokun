@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { canonicalMcpEndpoint } from "./mcp-oauth-store.js";
+import { canonicalMcpEndpoint } from "../provider/oauth/mcp-oauth-store.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { readMcpConfigDocument } from "./mcp-config-normalize.js";
 

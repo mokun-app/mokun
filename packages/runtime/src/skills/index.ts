@@ -12,7 +12,7 @@
  */
 
 export { SkillService } from "./service.js";
-export { getGlobalSkillsDir } from "./skill-paths.js";
+export { getGlobalSkillsDir } from "../utils/skill-paths.js";
 export type { ActiveSkillSnapshot } from "./types.js";
 export {
   getMokunGlobalSkillsInstallDir,
@@ -22,7 +22,7 @@ export {
   getGlobalSkillDiscoveryDirs,
   PROJECT_SKILL_REL_DIRS,
   HOME_SKILL_REL_DIRS
-} from "./skill-paths.js";
+} from "../utils/skill-paths.js";
 export {
   installSkillPackage,
   deleteSkillPackage,

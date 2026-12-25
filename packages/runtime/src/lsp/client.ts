@@ -18,7 +18,7 @@ import type {
   LspLocation,
   LspRenameResult,
   LspTextEdit
-} from "./types.js";
+} from "../contracts/lsp-types.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
 import { opClass, recordDuration, sharedLatencyModel } from "../utils/learned-deadline.js";
 import { IDLE_GRACE_START_MULTIPLE, IdleReaper, type IdleTimers } from "./idle-reaper.js";

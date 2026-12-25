@@ -23,7 +23,7 @@ import { SkillsClient, type Skill } from "@modelcontextprotocol/client/ext/skill
 import { sanitizeServerDeclaredText } from "../agent/provenance/hidden-text-sanitizer.js";
 import { mcpSkillsDir } from "../skills/mcp-skill-roots.js";
 import { SKILL_FILE } from "../skills/skill-discovery-walk.js";
-import { normalizeSkillIdSegment } from "../skills/skill-identity.js";
+import { normalizeSkillIdSegment } from "../utils/skill-identity.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 

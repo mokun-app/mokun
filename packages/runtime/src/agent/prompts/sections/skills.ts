@@ -8,7 +8,7 @@
  */
 
 import { normalizeSkillKey } from "../../../skills/skill-lookup.js";
-import { pluginBareSkillName } from "../../../skills/skill-identity.js";
+import { pluginBareSkillName } from "../../../utils/skill-identity.js";
 import { truncate } from "../../../utils/text-utils.js";
 
 export interface SkillInfo {

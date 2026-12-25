@@ -6,7 +6,7 @@
  * and a separator-loose spelling resolve the same way everywhere.
  */
 
-import { pluginBareSkillName } from "./skill-identity.js";
+import { pluginBareSkillName } from "../utils/skill-identity.js";
 
 export interface SkillLookupEntry {
   id: string;

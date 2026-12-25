@@ -85,7 +85,7 @@ export {
   canonicalMcpEndpoint,
   clearPersistedMcpOAuth,
   OAuthAuthorizationIncompleteError
-} from "./mcp/oauth-provider.js";
+} from "./provider/oauth/oauth-provider.js";
 export { sharedOsSecretStore, type OsSecretStore } from "./utils/os-secret-store.js";
 export {
   probeMcpServer,

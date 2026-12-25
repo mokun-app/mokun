@@ -6,7 +6,7 @@ import {
   OAuthAuthorizationIncompleteError,
   OAuthSignInRequiredError,
   type McpSignInReason
-} from "./oauth-provider.js";
+} from "../provider/oauth/oauth-provider.js";
 
 /**
  * MCP servers sometimes ship multi-KB tool descriptions. They are injected

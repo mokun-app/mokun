@@ -8,7 +8,7 @@ import { prepareWriteContent, storedDiffersField } from "./write-content.js";
 import { FileLock, type ReadStateTracker, validateSandbox } from "./guards.js";
 import { canonicalizeFsPath } from "./path-identity.js";
 import { buildReplaceDiagnosticError } from "./replace-diagnostic-error.js";
-import { cascadeReplace } from "./replacers.js";
+import { cascadeReplace } from "../../utils/replacers.js";
 import type { OfferedTools } from "../tool-result/tool-diagnostic-envelope.js";
 import { truncate } from "../../utils/text-utils.js";
 import { findSimilarFiles } from "../workspace-read/utils.js";

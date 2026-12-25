@@ -6,7 +6,7 @@ import { FileLock, type ReadStateTracker } from "./guards.js";
 import { canonicalizeFsPath } from "./path-identity.js";
 import type { OfferedTools } from "../tool-result/tool-diagnostic-envelope.js";
 import { buildReplaceDiagnosticError } from "./replace-diagnostic-error.js";
-import { cascadeReplace } from "./replacers.js";
+import { cascadeReplace } from "../../utils/replacers.js";
 import { assertJsonAppendAllowed, assessWriteStructure } from "./structural-validation.js";
 import { encodeEditable, readTextFile } from "../../utils/text-file-codec.js";
 import { prepareWriteContent, storedDiffersField } from "./write-content.js";

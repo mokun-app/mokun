@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // Skill system — Agent Skills spec compatible plugin infrastructure
 // ---------------------------------------------------------------------------
-export { deriveSkillIdentity } from "./skills/skill-identity.js";
+export { deriveSkillIdentity } from "./utils/skill-identity.js";
 export {
   SkillService,
   getGlobalSkillsDir,

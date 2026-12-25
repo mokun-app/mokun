@@ -10,7 +10,7 @@ import { refreshSymbolIndex } from "../symbols/symbol-index.js";
 import { LSP_REQUEST_PRIOR_MS } from "./jsonrpc-stdio.js";
 import { detectLineEnding, withLineEnding } from "../utils/text-file-codec.js";
 import { resolveLspSymbolSeed } from "./symbol-seed.js";
-import type { LspTextEdit } from "./types.js";
+import type { LspTextEdit } from "../contracts/lsp-types.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
 
 /** @provenance cap */

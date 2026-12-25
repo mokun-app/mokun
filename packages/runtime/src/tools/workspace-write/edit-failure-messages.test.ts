@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 
 import { parseToolDiagnosticEnvelope } from "../tool-result/tool-diagnostic-envelope.js";
 import { applyWorkspacePatch, parseWorkspacePatch } from "./patch.js";
-import { buildFailurePreview, diagnoseMiss } from "./replace-diagnosis.js";
-import { cascadeReplace } from "./replacers.js";
+import { buildFailurePreview, diagnoseMiss } from "../../utils/replace-diagnosis.js";
+import { cascadeReplace } from "../../utils/replacers.js";
 import { assertJsonAppendAllowed } from "./structural-validation.js";
 import { buildReplaceDiagnosticError } from "./replace-diagnostic-error.js";
 

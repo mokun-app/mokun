@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, mkdtempSync, realpathSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { zipDirectorySync } from "../backup/zip-archive.js";
-import { normalizeSkillDirName } from "./skill-identity.js";
+import { normalizeSkillDirName } from "../utils/skill-identity.js";
 import { scanSkillPackageSymlinks } from "./skill-package-links.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 

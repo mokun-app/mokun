@@ -6,7 +6,7 @@ import {
   MAX_DIAGNOSTICS_PER_FILE,
   MAX_TRACKED_PUBLISHES
 } from "./diagnostics-ledger.js";
-import type { Diagnostic } from "./types.js";
+import type { Diagnostic } from "../contracts/lsp-types.js";
 
 function diagnostic(message: string, line: number): Diagnostic {
   return {

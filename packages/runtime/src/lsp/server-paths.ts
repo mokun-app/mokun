@@ -1,7 +1,7 @@
 import { realpathSync } from "node:fs";
 import path from "node:path";
 
-import { getManagedLspDir } from "./managed-dir.js";
+import { getManagedLspDir } from "../diagnostics/lsp-managed-dir.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 /**

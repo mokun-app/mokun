@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { McpToolBridge } from "./mcp-tool-bridge.js";
 import { HttpMcpClient, StdioMcpClient } from "./mcp-client.js";
-import { OAuthAuthorizationIncompleteError } from "./oauth-provider.js";
+import { OAuthAuthorizationIncompleteError } from "../provider/oauth/oauth-provider.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 

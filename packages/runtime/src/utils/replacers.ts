@@ -1,5 +1,5 @@
-import { replaceLiteral } from "../../utils/literal-string.js";
-import { detectLineEnding, withLineEnding } from "../../utils/text-file-codec.js";
+import { replaceLiteral } from "./literal-string.js";
+import { detectLineEnding, withLineEnding } from "./text-file-codec.js";
 import {
   stripEditChromeDetailed,
   stripPairedEditChrome,
@@ -31,7 +31,7 @@ import {
  * semantic fuzzy is not.
  */
 
-export { replaceLiteral } from "../../utils/literal-string.js";
+export { replaceLiteral } from "./literal-string.js";
 export {
   stripEditChromeDetailed,
   stripReadLinePrefixes,

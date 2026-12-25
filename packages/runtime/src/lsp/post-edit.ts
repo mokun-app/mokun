@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { findServerForExtension } from "./detect.js";
+import { findServerForExtension } from "../diagnostics/lsp-detect.js";
 import { LSP_REQUEST_PRIOR_MS } from "./jsonrpc-stdio.js";
 import { getLspClientForFile } from "./server-session.js";
 

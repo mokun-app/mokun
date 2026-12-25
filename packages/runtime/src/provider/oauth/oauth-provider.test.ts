@@ -15,7 +15,7 @@ import {
   mcpOAuthStoragePath,
   type McpOAuthOptions
 } from "./oauth-provider.js";
-import { createMemorySecretStore } from "../utils/os-secret-store.js";
+import { createMemorySecretStore } from "../../utils/os-secret-store.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 async function tempDir(): Promise<string> {

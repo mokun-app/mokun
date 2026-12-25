@@ -73,7 +73,7 @@ import {
 } from "./skill-hook-snapshot-paths.js";
 import { defaultSkillHookTrustDir, isSkillHookTrusted } from "./skill-hook-trust-store.js";
 import { isPathInsideRoot } from "./skill-package-links.js";
-import { getSkillStateDir } from "./skill-paths.js";
+import { getSkillStateDir } from "../utils/skill-paths.js";
 import type { SkillSurfaceMode } from "./skill-surface.js";
 import { asRecord } from "../utils/unknown-record.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

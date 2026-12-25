@@ -7,7 +7,7 @@ import {
   rewriteShellSkillOutputPaths,
   wrapShellCommandForActiveSkills
 } from "./skill-shell-cwd.js";
-import { getHomeDir, getSkillStateDir } from "./skill-paths.js";
+import { getHomeDir, getSkillStateDir } from "../utils/skill-paths.js";
 
 const stateDir = getSkillStateDir("deck");
 

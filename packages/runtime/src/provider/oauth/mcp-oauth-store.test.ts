@@ -12,8 +12,8 @@ import {
   writeMcpOAuthState,
   type PersistedOAuthState
 } from "./mcp-oauth-store.js";
-import { createLocalKeySecretStore } from "../utils/os-secret-local.js";
-import { createMemorySecretStore, type OsSecretStore } from "../utils/os-secret-store.js";
+import { createLocalKeySecretStore } from "../../utils/os-secret-local.js";
+import { createMemorySecretStore, type OsSecretStore } from "../../utils/os-secret-store.js";
 
 const STATE: PersistedOAuthState = {
   tokens: { access_token: "at-secret", token_type: "Bearer", refresh_token: "rt-secret" },

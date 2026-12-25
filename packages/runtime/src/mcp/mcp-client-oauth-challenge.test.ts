@@ -11,8 +11,8 @@ import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { describe, expect, it } from "vitest";
 
 import { HttpMcpClient } from "./mcp-client.js";
-import { mcpOAuthStoragePath, writeMcpOAuthState } from "./mcp-oauth-store.js";
-import { OAuthAuthorizationIncompleteError } from "./oauth-provider.js";
+import { mcpOAuthStoragePath, writeMcpOAuthState } from "../provider/oauth/mcp-oauth-store.js";
+import { OAuthAuthorizationIncompleteError } from "../provider/oauth/oauth-provider.js";
 import { probeMcpServer } from "./mcp-preflight.js";
 import type { FetchLike, ResolveHost } from "../utils/url-guard.js";
 

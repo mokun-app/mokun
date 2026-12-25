@@ -17,17 +17,17 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { parseFrontmatter } from "./frontmatter-parser.js";
-import { deriveSkillIdentity, normalizeSkillIdSegment } from "./skill-identity.js";
+import { deriveSkillIdentity, normalizeSkillIdSegment } from "../utils/skill-identity.js";
 import { scanSkillPackageSymlinks } from "./skill-package-links.js";
 import { LOCAL_INSTALL_ORIGIN, replaceInstalledSkill } from "./skill-install-swap.js";
 import { extractSkillArchive, findSkillRoots } from "./skill-package-source.js";
 import { resolveSkillMode, skillSurfacesOverlap } from "./skill-surface.js";
-import { getGlobalSkillDiscoveryDirs, PROJECT_SKILL_REL_DIRS } from "./skill-paths.js";
+import { getGlobalSkillDiscoveryDirs, PROJECT_SKILL_REL_DIRS } from "../utils/skill-paths.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { makeHostStagingDirSync } from "../platform/host-staging.js";
 
 export { findSkillRoot, findSkillRoots } from "./skill-package-source.js";
-export { normalizeSkillDirName } from "./skill-identity.js";
+export { normalizeSkillDirName } from "../utils/skill-identity.js";
 
 export interface InstalledSkillSummary {
   skillId: string;

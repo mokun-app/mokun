@@ -1,8 +1,8 @@
 import path from "node:path";
 
 import { LspClient } from "./client.js";
-import { findServerForExtension } from "./detect.js";
-import type { DetectedServer } from "./types.js";
+import { findServerForExtension } from "../diagnostics/lsp-detect.js";
+import type { DetectedServer } from "../contracts/lsp-types.js";
 
 const clients = new Map<string, LspClient>();
 

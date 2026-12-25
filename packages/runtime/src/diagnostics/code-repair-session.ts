@@ -1,7 +1,7 @@
 import { writeFile as writeFileAsync } from "node:fs/promises";
 
 import { validateSandbox } from "../tools/workspace-write/guards.js";
-import { describeEditedRegion } from "../tools/workspace-write/replacers.js";
+import { describeEditedRegion } from "../utils/replacers.js";
 import {
   INVALID_REPAIR_ATTEMPTS_BEFORE_STALL,
   MAX_BEST_CANDIDATE_BYTES,

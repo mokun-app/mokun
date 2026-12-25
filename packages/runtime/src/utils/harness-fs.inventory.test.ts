@@ -220,7 +220,7 @@ const REVIEWED_MKDIR = new Map<string, string>([
   ],
   ["skills/skill-hook-snapshot.ts", "snapshots below Mokun's own config dir (`~/.mokun`)"],
   [
-    "skills/skill-paths.ts",
+    "utils/skill-paths.ts",
     "mkdir targets the skill state root below Mokun's own config dir; `.mokun/skills*` are path getters"
   ],
   [
