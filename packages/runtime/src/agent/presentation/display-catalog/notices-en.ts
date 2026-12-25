@@ -4,7 +4,7 @@
  */
 
 import { displayInline } from "../../../skills/skill-hook-display.js";
-import type { StartFailedSource } from "../../store/agent-store-types.js";
+import type { StartFailedSource } from "../../notice-types.js";
 import {
   checkpointParts,
   compactedCount,

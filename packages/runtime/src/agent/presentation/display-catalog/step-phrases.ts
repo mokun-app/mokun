@@ -15,7 +15,7 @@ import {
   isDisplayLocale,
   type DisplayLocale
 } from "../../../utils/display-locale.js";
-import type { LiveTurnLocalizer, WireMessageLocalizer } from "../localize-wire.js";
+import type { LiveTurnLocalizer, WireMessageLocalizer } from "./wire-localizer-types.js";
 import { BASE_STEP_PHRASE_TABLES, renderPhrase, type StepPhraseTables } from "./render-phrase.js";
 import { STEP_PROSE_DE } from "./step-prose-de.js";
 import { STEP_PROSE_ES } from "./step-prose-es.js";

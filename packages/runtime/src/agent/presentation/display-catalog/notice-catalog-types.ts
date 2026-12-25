@@ -18,7 +18,7 @@ import {
   type NoticeKind,
   type ProviderRetryFailure,
   type StartFailedSource
-} from "../../store/agent-store-types.js";
+} from "../../notice-types.js";
 import type { DisplayPhrase } from "../../../contracts/presentation-types.js";
 
 /** What a notice renders from: its scalar args and its phrase args. */

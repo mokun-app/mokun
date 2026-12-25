@@ -12,6 +12,7 @@ import {
   type VerificationBlockerFingerprint
 } from "./verification-enablement.js";
 import type { UserActClass } from "./task-harness/task-harness-types.js";
+import type { OpenWorkNote } from "./notice-types.js";
 
 export function fingerprintOpenWork(
   openWorkContents: readonly string[]
@@ -102,11 +103,7 @@ export function unverifiedCheckOf(item: { status: string; content: string }): st
   return check || undefined;
 }
 
-/** What a still-open note says — what it is shown in another UI language from. */
-export interface OpenWorkNote {
-  items: Array<{ status: string; content: string }>;
-  more: number;
-}
+export type { OpenWorkNote };
 
 /** A todo status as words (`in_progress` → `in progress`); the enum name is never shown. */
 function openWorkStatusWords(status: string): string {

@@ -14,14 +14,14 @@ import { isRecord } from "../../utils/unknown-record.js";
 import { localizeHarnessBlocksMessage } from "./display-catalog/harness-blocks.js";
 import { localizeNoticeMessage } from "./display-catalog/notices.js";
 import { localizeLiveTurnSteps, localizeStepMessage } from "./display-catalog/step-phrases.js";
+import type {
+  LiveTurnLocalizer,
+  WireMessageLocalizer
+} from "./display-catalog/wire-localizer-types.js";
 
 type WireRecord = Record<string, unknown>;
 
-/** Rewrites one wire message's display fields for `locale`; returns the same object when nothing applies. */
-export type WireMessageLocalizer = (message: WireRecord, locale: string) => WireRecord;
-
-/** Rewrites the live turn's display fields for `locale`; returns the same object when nothing applies. */
-export type LiveTurnLocalizer = (liveTurn: WireRecord, locale: string) => WireRecord;
+export type { LiveTurnLocalizer, WireMessageLocalizer };
 
 export interface WireLocalizers {
   messages: readonly WireMessageLocalizer[];

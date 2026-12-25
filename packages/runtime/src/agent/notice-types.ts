@@ -4,7 +4,12 @@
  */
 import type { HarnessNote, HarnessStopArgs, HarnessStopCode } from "./presentation/harness-stop.js";
 import type { DisplayPhrase } from "../contracts/presentation-types.js";
-import type { OpenWorkNote } from "./done-arbitration.js";
+
+/** What a still-open note says — what it is shown in another UI language from. */
+export interface OpenWorkNote {
+  items: Array<{ status: string; content: string }>;
+  more: number;
+}
 
 /** What could not start, for a `start_failed` notice. */
 export const START_FAILED_SOURCES = [
