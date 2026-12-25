@@ -10,7 +10,7 @@ import { buildMcpAppHost } from "./mcp-app-host-wiring.js";
 import { isMcpOAuthIdentityReferenced, type McpOAuthIdentity } from "@mokun/runtime";
 import type { McpServerConfigLocal, McpServerListEntry } from "@mokun/runtime";
 import { managedChatProjectRoot } from "@mokun/runtime";
-import type { McpStack } from "./mcp-stack.js";
+import type { McpStack } from "@mokun/runtime";
 import {
   blockMcpProjectServerEntry,
   loadPendingMcpProjectServers,

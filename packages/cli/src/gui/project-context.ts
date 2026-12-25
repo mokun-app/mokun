@@ -223,6 +223,17 @@ export function managedProjectRootOf(
   return managed ?? ctx.workspaceRoot;
 }
 
+/**
+ * The project whose MCP stack a conversation uses: its chat project, or the
+ * process root (the shared Chat Workspace; code mode's one project).
+ */
+export function mcpProjectRoot(
+  ctx: Pick<GuiRuntimeContext, "isChatMode" | "configDir" | "workspaceRoot">,
+  scope: Pick<SessionScope, "workspaceOverride">
+): string {
+  return managedProjectRootOf(ctx, scope);
+}
+
 /** `managedProjectRootOf` for the focused chat (the process root without focus). */
 export function focusedManagedRoot(
   ctx: Pick<GuiRuntimeContext, "isChatMode" | "configDir" | "workspaceRoot" | "sessionHost">

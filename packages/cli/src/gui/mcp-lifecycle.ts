@@ -9,6 +9,11 @@ import path from "node:path";
 
 import {
   McpClientPool,
+  StdioMcpClient,
+  createEnabledMcpClient,
+  loadEnabledMcpServers,
+  mirrorMcpServerSkills,
+  removeMcpSkillMirror,
   elicitViaParkedUserInput,
   parkUserInputAsk,
   noteSuppressedError,
@@ -22,11 +27,13 @@ import { attachToolImage } from "./attachment-wiring.js";
 import { grantedFolderRoots } from "./granted-folders.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { projectMcpConfigPaths, watchMcpConfig } from "@mokun/runtime";
-import { McpStack, mcpProjectRoot, type McpStackHost, type McpSurface } from "./mcp-stack.js";
+import { McpStack, type McpStackHost, type McpSurface } from "@mokun/runtime";
+import { getCodegraphMcpConfig } from "./codegraph-launch.js";
+import { ensureCodegraphReady } from "./codegraph-manager.js";
 import { ReleaseGrace } from "@mokun/runtime";
 import { McpServerManager } from "@mokun/runtime";
 import { noticeMcpOAuth, mcpServerScope } from "./mcp-oauth-notice.js";
-import { focusedManagedRoot } from "./project-context.js";
+import { focusedManagedRoot, mcpProjectRoot } from "./project-context.js";
 import { projectDisabled, watchAppSwitches } from "./app-switches.js";
 import { projectSettingsFor } from "./provider-bootstrap.js";
 import type { SessionScope } from "./session-scope.js";
@@ -65,6 +72,14 @@ export class McpStacks implements Pick<McpToolBridge, "conversationsCalling"> {
       rootsChanged: () => this.notifyRootsChanged(),
       skillsChanged: (root) => rediscoverProjectSkills(ctx, [root]),
       reportError: (source, error) => ctx.reportError(source, error),
+      io: {
+        loadEnabledServers: (options) => loadEnabledMcpServers(options),
+        createClient: (server, options) => createEnabledMcpClient(server, options),
+        mirrorSkills: (root, servers) => mirrorMcpServerSkills(root, servers),
+        removeSkillMirror: (root) => removeMcpSkillMirror(root)
+      },
+      ensureCodegraphReady: (root) => ensureCodegraphReady(root),
+      createCodegraphClient: (root, id) => new StdioMcpClient(getCodegraphMcpConfig(root, id)),
       imageDepsFor: (sessionId) => ({
         ...(sessionId ? { sessionId } : {}),
         attachImageFromPath: (id, sourcePath) => attachToolImage(ctx, id, sourcePath)

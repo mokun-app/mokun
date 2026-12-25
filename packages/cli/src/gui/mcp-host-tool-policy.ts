@@ -6,7 +6,7 @@
 import { bridgedMcpToolName } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import type { McpStack } from "./mcp-stack.js";
+import type { McpStack } from "@mokun/runtime";
 
 export type HostToolVerdict = { allowed: true } | { allowed: false; reason: string };
 

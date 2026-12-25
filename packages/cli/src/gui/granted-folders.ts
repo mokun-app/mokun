@@ -6,7 +6,7 @@
 import { pathToFileURL } from "node:url";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { mcpProjectRoot } from "./mcp-stack.js";
+import { mcpProjectRoot } from "./project-context.js";
 import { effectiveWorkingFolder } from "./project-context.js";
 
 /**

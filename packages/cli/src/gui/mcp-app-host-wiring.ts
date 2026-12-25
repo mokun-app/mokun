@@ -7,7 +7,7 @@
 import type { McpAppHost } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import type { McpStack } from "./mcp-stack.js";
+import type { McpStack } from "@mokun/runtime";
 import { hostToolPolicy } from "./mcp-host-tool-policy.js";
 
 type McpAppHostContext = Pick<GuiRuntimeContext, "mcpStacks" | "permissionPolicy" | "sessionHost">;

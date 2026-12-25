@@ -5,55 +5,33 @@
 // (`McpClientPool`), so a global server runs once per runtime.
 import fs from "node:fs";
 
-import {
-  McpToolBridge,
-  StdioMcpClient,
-  createMcpToolOwnership,
-  createToolSurfaceTrust,
-  mirrorMcpServerSkills,
-  noteSuppressedError,
-  removeMcpSkillMirror,
-  pendingToolSurfaces,
-  sharedOsSecretStore,
-  type McpClientHandlers,
-  type McpClientPool,
-  type McpListKind,
-  type McpToolOwnership,
-  type ToolImageDeps
-} from "@mokun/runtime";
+import { McpToolBridge } from "./mcp-tool-bridge.js";
+import { createMcpToolOwnership, type McpToolOwnership } from "./mcp-tool-ownership.js";
+import { createToolSurfaceTrust, pendingToolSurfaces } from "./mcp-tool-surface-trust.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
+import { sharedOsSecretStore } from "../utils/os-secret-store.js";
+import type { McpClientHandlers, McpListKind } from "./mcp-capabilities.js";
+import type { McpClientPool } from "./mcp-client-pool.js";
+import type { mirrorMcpServerSkills, removeMcpSkillMirror } from "./mcp-skill-mirror.js";
+import type { StdioMcpClient } from "./stdio-client.js";
+import type { ToolImageDeps } from "../tools/tool-result-vision.js";
 
-import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { projectMcpConfigPaths } from "@mokun/runtime";
-import { managedProjectRootOf } from "./project-context.js";
-import type { SessionScope } from "./session-scope.js";
-import { getCodegraphMcpConfig } from "./codegraph-launch.js";
-import { CODEGRAPH_SERVER_ID, isCodegraphServer } from "@mokun/runtime";
-import { ensureCodegraphReady } from "./codegraph-manager.js";
-import { createMcpListChangeScheduler, replaceServerTools } from "@mokun/runtime";
+import { projectMcpConfigPaths } from "./mcp-config-watch.js";
+import { CODEGRAPH_SERVER_ID, isCodegraphServer } from "./codegraph-server-identity.js";
+import { createMcpListChangeScheduler, replaceServerTools } from "./mcp-list-change.js";
 import {
-  createEnabledMcpClient,
-  loadEnabledMcpServers,
+  type createEnabledMcpClient,
+  type loadEnabledMcpServers,
   mcpClientKey,
   mcpOAuthStorageDir,
   resolveMcpDisabledServerNames,
   type EnabledMcpServer
-} from "@mokun/runtime";
+} from "./mcp-runtime.js";
 import {
   connectedConfiguredMcpServerNames,
   defaultPinnedMcpToolNames,
   type BridgedMcpTool
-} from "@mokun/runtime";
-
-/**
- * The project whose MCP stack a conversation uses: its chat project, or the
- * process root (the shared Chat Workspace; code mode's one project).
- */
-export function mcpProjectRoot(
-  ctx: Pick<GuiRuntimeContext, "isChatMode" | "configDir" | "workspaceRoot">,
-  scope: Pick<SessionScope, "workspaceOverride">
-): string {
-  return managedProjectRootOf(ctx, scope);
-}
+} from "./mcp-connected-servers.js";
 
 /** What a chat of the project is handed: tools and the name lists that describe them, derived once. */
 export interface McpSurface {
@@ -63,6 +41,14 @@ export interface McpSurface {
   connected: string[];
   disabledNames: string[];
   disabledTools: Record<string, string[]>;
+}
+
+/** The disk and process work of a stack. */
+export interface McpStackIo {
+  loadEnabledServers: typeof loadEnabledMcpServers;
+  createClient: typeof createEnabledMcpClient;
+  mirrorSkills: typeof mirrorMcpServerSkills;
+  removeSkillMirror: typeof removeMcpSkillMirror;
 }
 
 /** What a stack needs from the runtime around it. */
@@ -90,6 +76,12 @@ export interface McpStackHost {
   reportError(source: string, error: unknown): void;
   /** Where an image in a tool result of `sessionId` is attached. */
   imageDepsFor(sessionId: string | undefined): ToolImageDeps;
+  /** Reading the server config, starting a client and mirroring server skills: done by the host. */
+  readonly io: McpStackIo;
+  /** The workspace's code index, made ready before the first launch in code mode. */
+  ensureCodegraphReady(root: string): Promise<void>;
+  /** The client of the workspace's own CodeGraph server, attached under `id`. */
+  createCodegraphClient(root: string, id: string): StdioMcpClient;
 }
 
 /**
@@ -215,7 +207,7 @@ export class McpStack {
   async ready(): Promise<void> {
     this.started ??= (async () => {
       if (!this.host.isChatMode) {
-        await ensureCodegraphReady(this.root).catch((error: unknown) => {
+        await this.host.ensureCodegraphReady(this.root).catch((error: unknown) => {
           noteSuppressedError("mcp-stack.ready", error, "probe");
         });
       }
@@ -253,7 +245,7 @@ export class McpStack {
     this.bridge.clearClients();
     await this.host.pool.retain(this);
     this.host.rootsChanged();
-    if (!this.host.projectHasStack(this.root) && removeMcpSkillMirror(this.root)) {
+    if (!this.host.projectHasStack(this.root) && this.host.io.removeSkillMirror(this.root)) {
       this.host.skillsChanged(this.root);
     }
   }
@@ -285,7 +277,7 @@ export class McpStack {
     Awaited<ReturnType<typeof loadEnabledMcpServers>> & { mcpOn: boolean }
   > {
     const mcpOn = this.host.mcpEnabled(this.root);
-    const mcp = await loadEnabledMcpServers(
+    const mcp = await this.host.io.loadEnabledServers(
       {
         configDir: this.host.configDir,
         workspaceRoot: this.root,
@@ -380,7 +372,7 @@ export class McpStack {
       for (const server of mcp.enabled) {
         const key = mcpClientKey(server, this.root);
         const { client, handle } = host.pool.acquire(key, this, (holders) =>
-          createEnabledMcpClient(server, {
+          host.io.createClient(server, {
             oauthStorageDir: mcpOAuthStorageDir(host.configDir),
             // OAuth tokens sealed under a Keychain / Secret Service key.
             oauthSecretStore: sharedOsSecretStore(),
@@ -402,7 +394,7 @@ export class McpStack {
   private attachCodeWorkspaceCodegraph(enabled: EnabledMcpServer[]): void {
     if (this.host.isChatMode || enabled.some(isCodegraphServer)) return;
     this.bridge.addClient(
-      new StdioMcpClient(getCodegraphMcpConfig(this.root, CODEGRAPH_SERVER_ID)),
+      this.host.createCodegraphClient(this.root, CODEGRAPH_SERVER_ID),
       undefined,
       { hostOwned: true }
     );
@@ -468,7 +460,7 @@ export class McpStack {
       ? this.bridge.connectedSdkClients().filter((server) => !held.has(server.serverId))
       : [];
     try {
-      const report = await mirrorMcpServerSkills(this.root, servers);
+      const report = await this.host.io.mirrorSkills(this.root, servers);
       for (const refusal of report.refused) {
         const skill = refusal.skill ? ` skill ${refusal.skill}` : " skills";
         console.warn(`[mcp:${refusal.server}]${skill} not mirrored: ${refusal.reason}`);
