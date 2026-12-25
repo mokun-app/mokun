@@ -36,7 +36,7 @@ import {
   toolNameFor,
   sanitizeBridgeFact
 } from "./context-bridge-source.js";
-import { authoredOrOutsideStub } from "../user-authored-text.js";
+import { authoredOrOutsideStub } from "../provenance/user-authored-text.js";
 
 export interface StructuredBridgeSeed {
   goals: string[];

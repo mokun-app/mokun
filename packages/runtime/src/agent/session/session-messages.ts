@@ -31,7 +31,7 @@
  * message resets the chain and two agents thanking each other stop at
  * `MAX_SESSION_MESSAGE_HOPS`.
  */
-import { SESSION_MESSAGE_ENVELOPE_HEAD } from "./session-message-origin.js";
+import { SESSION_MESSAGE_ENVELOPE_HEAD } from "../provenance/session-sourced.js";
 import type { AgentStore } from "../store/agent-store.js";
 import type {
   AgentState,
@@ -60,6 +60,7 @@ import type { SessionMeta } from "./session-list-store.js";
 import type { SendComposerOptions } from "../composer/send-composer.js";
 import { truncate } from "../../utils/text-utils.js";
 import { asRecord } from "../../utils/unknown-record.js";
+import { UNTITLED_SESSION } from "../presentation/session-message-result.js";
 
 /**
  * Messages one chain may carry before the next send is refused; the refusal text names it.
@@ -140,26 +141,6 @@ export interface SessionPeer {
   recentFiles?: string[];
   /** When those writes began. */
   recentFilesSince?: string;
-}
-
-/** A message of either shape: a store row (`text`, `fromSession`) or a provider history message (`content`). */
-export interface SessionSourcedProbe {
-  role: string;
-  text?: string;
-  content?: unknown;
-  fromSession?: unknown;
-}
-
-/**
- * True for a user-role message another conversation sent. The structured
- * sender decides when the row has one; a provider history message carries only
- * the envelope the renderer writes.
- */
-export function isSessionSourced(message: SessionSourcedProbe): boolean {
-  if (message.role !== "user") return false;
-  if (message.fromSession) return true;
-  const text = typeof message.content === "string" ? message.content : message.text;
-  return typeof text === "string" && text.trimStart().startsWith(SESSION_MESSAGE_ENVELOPE_HEAD);
 }
 
 /** The chain position of a conversation: its latest user-role row's hop (user → 0). */
@@ -535,9 +516,6 @@ export function readSessionTranscript(
     transcript: rendered.text
   };
 }
-
-/** Title of a conversation that has none yet; the listing result carries it as is. */
-export const UNTITLED_SESSION = "(untitled)";
 
 function titleOf(
   meta: SessionMeta | undefined,

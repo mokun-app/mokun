@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { isSessionSourced, renderSessionMessage } from "./session-messages.js";
+import { renderSessionMessage } from "./session-messages.js";
+import { isSessionSourced } from "../provenance/session-sourced.js";
 
 describe("renderSessionMessage control markers", () => {
   it("defangs markers in the body and keeps the envelope the harness writes", () => {

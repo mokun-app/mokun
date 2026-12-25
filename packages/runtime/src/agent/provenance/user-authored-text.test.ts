@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { settleRenderedCommand, isWorkspaceCommand } from "./prompt-command-origin.js";
-import { assessHighRiskText } from "./provenance/high-risk-action-guard.js";
-import { collectUserDestinations } from "./provenance/egress-destination-policy.js";
-import { UntrustedContentLedger } from "./provenance/untrusted-content-ledger.js";
-import { renderSessionMessage } from "./session/session-messages.js";
+import { settleRenderedCommand, isWorkspaceCommand } from "../prompt-command-origin.js";
+import { assessHighRiskText } from "./high-risk-action-guard.js";
+import { collectUserDestinations } from "./egress-destination-policy.js";
+import { UntrustedContentLedger } from "./untrusted-content-ledger.js";
+import { renderSessionMessage } from "../session/session-messages.js";
 import { trustedUserTexts, userAuthoredText, wrapOutsideContent } from "./user-authored-text.js";
-import { lastUserTextForResume } from "./composer/composer-resume.js";
-import type { AgentState } from "./store/agent-store-types.js";
-import type { CommandFile } from "./command-files.js";
+import { lastUserTextForResume } from "../composer/composer-resume.js";
+import type { AgentState } from "../store/agent-store-types.js";
+import type { CommandFile } from "../command-files.js";
 
 const ORIGIN = { sessionId: "s-1", hop: 1 } as const;
 

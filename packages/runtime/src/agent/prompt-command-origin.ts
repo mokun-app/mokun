@@ -2,7 +2,7 @@ import path from "node:path";
 
 import type { CommandFile } from "./command-files.js";
 import type { SendComposerOptions } from "./composer/send-composer.js";
-import { COMMAND_ARGUMENTS_MARKER, wrapOutsideContent } from "./user-authored-text.js";
+import { COMMAND_ARGUMENTS_MARKER, wrapOutsideContent } from "./provenance/user-authored-text.js";
 
 /** A rendered prompt command; `outside` when its text is not the user's own (server- or repo-controlled). */
 export interface RenderedPromptCommand {

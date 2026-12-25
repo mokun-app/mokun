@@ -4,7 +4,7 @@
  * the page of messages a client happens to have loaded.
  */
 
-import { userAuthoredText } from "../user-authored-text.js";
+import { userAuthoredText } from "../provenance/user-authored-text.js";
 
 export interface SeedMessage {
   role: string;

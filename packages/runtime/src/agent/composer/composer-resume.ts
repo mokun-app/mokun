@@ -9,7 +9,7 @@ import type { AgentState, StoreDocumentAttachment } from "../store/agent-store.j
 import type { ImageAttachment } from "../../image/types.js";
 import type { DocumentKind, DocumentUnit } from "../../tools/document/types.js";
 import { filterTodosForActiveEpoch } from "../presentation/todo-obligation-scope.js";
-import { userAuthoredText } from "../user-authored-text.js";
+import { userAuthoredText } from "../provenance/user-authored-text.js";
 
 export interface DocumentAttachmentContext extends StoreDocumentAttachment {
   text: string;

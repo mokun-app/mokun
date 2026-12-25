@@ -4,9 +4,7 @@
  * rows stored before the origin carried the displayed body.
  */
 import type { SessionMessageOrigin } from "../store/agent-store-types.js";
-
-/** Opens every rendered message — a history row is a bare provider message, so this is how it is told apart there. */
-export const SESSION_MESSAGE_ENVELOPE_HEAD = "[Message from another Mokun session:";
+import { SESSION_MESSAGE_ENVELOPE_HEAD } from "../provenance/session-sourced.js";
 
 const ENVELOPE_HEAD_PATTERN = new RegExp(
   `^${SESSION_MESSAGE_ENVELOPE_HEAD.replace(/[[\]]/g, "\\$&")} (?:"([^\\n]*)" \\(session ([^)\\s]+)\\)|session ([^\\]\\s]+))\\]\n\n`

@@ -22,7 +22,7 @@ import {
   type LedgerScope,
   type ResultOrigin
 } from "./untrusted-content-ledger.js";
-import { trustedUserTexts } from "../user-authored-text.js";
+import { trustedUserTexts } from "./user-authored-text.js";
 import type { ProvenanceClass } from "./types.js";
 import { parsedUrl } from "./ledger-support.js";
 import { registrableDomainOf } from "../../utils/public-suffix.js";

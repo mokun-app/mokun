@@ -411,7 +411,7 @@ export {
   type SessionPeer,
   type SessionWrites
 } from "./agent/session/session-messages.js";
-export { userAuthoredText, wrapOutsideContent } from "./agent/user-authored-text.js";
+export { userAuthoredText, wrapOutsideContent } from "./agent/provenance/user-authored-text.js";
 export {
   TurnFidelityPlane,
   projectMessagesLightUncached,

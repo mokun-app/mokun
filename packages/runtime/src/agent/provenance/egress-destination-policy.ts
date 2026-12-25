@@ -42,7 +42,7 @@ import {
   isLocalHost,
   userNamedHosts
 } from "./user-named-hosts.js";
-import { trustedUserTexts } from "../user-authored-text.js";
+import { trustedUserTexts } from "./user-authored-text.js";
 import type { UntrustedContentLedger } from "./untrusted-content-ledger.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { PolicyRefusal } from "../policy/steering-render.js";

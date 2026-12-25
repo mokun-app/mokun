@@ -14,7 +14,7 @@ import type { SubAgentParentBrief } from "../sub-agent/types.js";
 import { buildUnavailableParentBrief } from "../sub-agent/sub-agent-per-call-guards.js";
 import { SUB_AGENT_WRITE_OWNER } from "../sub-agent/sub-agent-executor-helpers.js";
 import { recordLedgerFileWrite } from "./loop-turn/loop-turn-file-ledger.js";
-import { isSessionSourced } from "../session/session-messages.js";
+import { isSessionSourced } from "../provenance/session-sourced.js";
 import { messageContentText } from "../../provider/openai-provider-types.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import {

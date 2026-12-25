@@ -2,7 +2,7 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
-import { SESSION_MESSAGE_ENVELOPE_HEAD } from "../session/session-message-origin.js";
+import { SESSION_MESSAGE_ENVELOPE_HEAD } from "../provenance/session-sourced.js";
 import { SubAgentResultCompactor } from "./sub-agent-results.js";
 import { findSharedWrites } from "./sub-agent-spawn-diagnostics.js";
 import { processSubAgentSpawnTurn } from "./sub-agent-spawn-turn.js";
