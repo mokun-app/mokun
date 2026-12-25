@@ -1,11 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { agentDraftCatalog, draftAgentRoute } from "./agent-draft-host.js";
-
-vi.mock("../wire-agent-controller-serving.js", () => ({
-  appDefaultPickOf: () => ({ provider: "lmstudio", model: "default-model" })
-}));
+import { modelEndpoints } from "../model-endpoints.js";
+import { agentDraftCatalog, draftAgentRoute, type DraftHost } from "@mokun/runtime";
 
 const reply = {
   title: "T",
@@ -32,7 +28,9 @@ function context() {
   }));
   const gatewayForPick = vi.fn(() => ({ createChatCompletion }));
   const ctx = {
-    settings: { provider: "lmstudio" },
+    settings: { provider: "lmstudio", defaultModel: "default-model" },
+    selectionStore: { peekDefaultModel: () => "" },
+    modelEndpoints,
     mcpStacks: {
       focusedRoot: () => "/projects/alpha",
       peek: () => ({
@@ -44,7 +42,7 @@ function context() {
       })
     },
     roleGateways: { gatewayForPick }
-  } as unknown as GuiRuntimeContext;
+  } as unknown as DraftHost;
   return { ctx, gatewayForPick, createChatCompletion };
 }
 

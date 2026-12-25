@@ -162,6 +162,7 @@ export async function bootRuntime(
 
   ctx.modelEndpoints = modelEndpoints;
   ctx.runSessions = runSessionsOf(ctx);
+  ctx.changeSettings = (change) => createSettingsUpdater(ctx).changeSettings(change);
   ctx.focusedProjectRoot = () => focusedProject(ctx).root;
 
   // Learned token calibration and deadlines, and the accepted git control

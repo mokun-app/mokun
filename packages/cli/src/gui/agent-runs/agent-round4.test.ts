@@ -11,7 +11,7 @@ import { agentPauseKey } from "@mokun/runtime";
 import { folderAgentRule } from "@mokun/runtime";
 import { folderPathProblem } from "@mokun/runtime";
 import { pruneLedger } from "@mokun/runtime";
-import { createAgentsHost } from "./agent-ipc-host.js";
+import { createAgentsHost } from "@mokun/runtime";
 import { agentRunHub } from "@mokun/runtime";
 import { startAgentRun, type AgentRunStart } from "@mokun/runtime";
 import { AgentRunLedger } from "@mokun/runtime";

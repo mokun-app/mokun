@@ -20,7 +20,7 @@ import { clearRunReadFolders, runReadFolders } from "@mokun/runtime";
 import { agentRunHub } from "@mokun/runtime";
 import { harness, MCP_TOOL, project, saveAgent, type Harness } from "./agent-runs-test-harness.js";
 import { buildRunPrompt, startAgentRun } from "@mokun/runtime";
-import { createAgentsHost } from "./agent-ipc-host.js";
+import { createAgentsHost } from "@mokun/runtime";
 
 const runtime = vi.hoisted(() => ({
   setSessionOrigin: vi.fn(() => true),

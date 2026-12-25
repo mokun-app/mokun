@@ -2,30 +2,23 @@
 // The GUI server's side of `listAgents` … `getAgentsStatus`: definitions from
 // the runtime's catalog and writer, runs from the ledger and launcher. The
 // runtime processor only forwards (`AgentsHost`).
+import { agentConfigKey } from "./preflight.js";
+import { agentTrustSubjectOfInput, type AgentTrustState } from "./agent-trust.js";
+import { chatAgentSeedOf } from "./chat-seed.js";
 import {
-  agentConfigKey,
-  agentTrustSubjectOfInput,
-  chatAgentSeedOf,
   findAgentDefinitionFile,
   inlineAgentEntry,
-  readSession,
-  readAgentDefinition,
   deleteAgentDefinition,
-  noteSuppressedError,
-  permissionRuleIdentity,
   saveAgentDefinition,
-  suggestAgentHandle,
-  unknownErrorMessage,
-  type AgentCatalogEntry,
-  type AgentDefinitionInput,
-  type AgentHomeParam,
-  type AgentsHost,
-  type AgentTrustState,
-  type AgentWriteScope,
-  type IpcServerDeps
-} from "@mokun/runtime";
+  type AgentDefinitionInput
+} from "../sub-agent/agent-definition-writer.js";
+import { readSession } from "../session/session-store.js";
+import { readAgentDefinition, type AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
+import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
+import { permissionRuleIdentity } from "../../permissions/permission-rules.js";
+import { suggestAgentHandle } from "./agent-handle.js";
+import type { AgentHomeParam, AgentsHost, AgentWriteScope } from "./agents-wire.js";
 
-import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import {
   agentOwnPaused,
   agentPauseKey,
@@ -40,22 +33,30 @@ import {
   homeRefusal,
   servedAgentCatalog,
   summarizeAgent
-} from "@mokun/runtime";
-import { moveAgentRoute } from "@mokun/runtime";
-import { applyAgentGrants, isUnattendedTrigger } from "@mokun/runtime";
-import { agentRunHub } from "@mokun/runtime";
-import { startAgentRun } from "@mokun/runtime";
-import { listInbox, runWire } from "@mokun/runtime";
-import { pendingByAgent } from "@mokun/runtime";
-import { runPreflight } from "@mokun/runtime";
-import { advanceScheduleCursors } from "@mokun/runtime";
-import { listScheduledWorkspaces } from "@mokun/runtime";
-import { draftAgentRoute, permissionCatalogRoute } from "./agent-draft-host.js";
-import { saveSessionScope } from "../session-persist.js";
-import { createSettingsUpdater } from "../settings-apply.js";
-import { resolveAgentProject } from "@mokun/runtime";
+} from "./agent-catalog.js";
+import { moveAgentRoute } from "./agent-move.js";
+import { applyAgentGrants, isUnattendedTrigger } from "./agent-run-grants.js";
+import { agentRunHub } from "./agent-run-hub.js";
+import { startAgentRun } from "./agent-run-launcher.js";
+import { listInbox, runWire } from "./agent-run-inbox.js";
+import { pendingByAgent } from "./agent-status-pending.js";
+import { runPreflight } from "./agent-preflight.js";
+import { advanceScheduleCursors } from "./agent-pause.js";
+import { listScheduledWorkspaces } from "./agent-workspace-schedule.js";
+import { draftAgentRoute, permissionCatalogRoute, type DraftHost } from "./agent-draft-host.js";
+import type { AppSettings } from "../../settings/app-settings.js";
+import type { LaunchHost } from "./agent-run-launcher.js";
+import type { RunChatScope } from "./run-host-views.js";
 
-function requireEntry(ctx: GuiRuntimeContext, name: string, projectId?: AgentHomeParam) {
+/** What the agent routes read of their host: the launcher's and the draft's host, the project on screen and a settings change. */
+export type AgentRoutesHost<S extends RunChatScope = RunChatScope> = LaunchHost<S> &
+  DraftHost & {
+    focusedProjectRoot: () => string;
+    changeSettings: (change: (current: AppSettings) => AppSettings) => Promise<unknown>;
+  };
+import { resolveAgentProject } from "./agent-catalog.js";
+
+function requireEntry(ctx: AgentRoutesHost, name: string, projectId?: AgentHomeParam) {
   const project = resolveAgentProject(ctx, projectId);
   const entry = findAgentEntry(loadProjectAgents(ctx, project), name);
   if (!entry) throw new Error(`No automation named "${name}"`);
@@ -64,7 +65,7 @@ function requireEntry(ctx: GuiRuntimeContext, name: string, projectId?: AgentHom
 
 /** The entry of a definition the caller may write: it lives in `scope`. */
 function requireWritableEntry(
-  ctx: GuiRuntimeContext,
+  ctx: AgentRoutesHost,
   name: string,
   scope: AgentWriteScope,
   projectId?: AgentHomeParam
@@ -90,7 +91,7 @@ function entryOfFile(file: string, scope: AgentWriteScope): AgentCatalogEntry | 
  * the trust card. A hand edit of the file never passes here.
  */
 function trustSaved(
-  ctx: GuiRuntimeContext,
+  ctx: AgentRoutesHost,
   project: AgentProject,
   scope: AgentWriteScope,
   input: AgentDefinitionInput,
@@ -107,7 +108,7 @@ function trustSaved(
 
 /** Consent to the definition now on disk, for a change that only added one rule to a reviewed file. */
 function recordSavedAs(
-  ctx: GuiRuntimeContext,
+  ctx: AgentRoutesHost,
   project: AgentProject,
   scope: AgentWriteScope,
   file: string
@@ -118,7 +119,7 @@ function recordSavedAs(
 
 /** Why a save must not overwrite what is on disk, or undefined when it may. */
 function saveConflict(
-  ctx: GuiRuntimeContext,
+  ctx: AgentRoutesHost,
   project: AgentProject,
   params: Parameters<AgentsHost["saveAgent"]>[0],
   existing: string | undefined
@@ -142,7 +143,7 @@ function saveConflict(
 }
 
 function trustAgentRoute(
-  ctx: GuiRuntimeContext,
+  ctx: AgentRoutesHost,
   params: Parameters<AgentsHost["trustAgentDefinition"]>[0]
 ): ReturnType<AgentsHost["trustAgentDefinition"]> {
   const { project, entry } = requireEntry(ctx, params.name, params.projectId);
@@ -156,8 +157,8 @@ function trustAgentRoute(
  * (never model history) saved with that chat. A chat that has no message yet
  * is not saved, so the notice lives only while it is open.
  */
-function noteAgentStarted(
-  ctx: GuiRuntimeContext,
+function noteAgentStarted<S extends RunChatScope>(
+  ctx: AgentRoutesHost<S>,
   fromSessionId: string | undefined,
   runSessionId: string,
   title: string
@@ -165,11 +166,11 @@ function noteAgentStarted(
   const from = fromSessionId ? ctx.sessionHost.get(fromSessionId) : undefined;
   if (!from || from.sessionId === runSessionId) return;
   from.store.applyNotice("agent_started", { title, sessionId: runSessionId });
-  saveSessionScope(ctx, from);
+  ctx.runSessions.save(from);
 }
 
 function summaryOf(
-  ctx: GuiRuntimeContext,
+  ctx: AgentRoutesHost,
   project: AgentProject,
   entry: AgentCatalogEntry,
   locale: string | undefined,
@@ -190,7 +191,7 @@ function summaryOf(
 }
 
 function listAgentsRoute(
-  ctx: GuiRuntimeContext,
+  ctx: AgentRoutesHost,
   params: Parameters<AgentsHost["listAgents"]>[0]
 ): ReturnType<AgentsHost["listAgents"]> {
   const hub = agentRunHub(ctx);
@@ -221,7 +222,7 @@ function listAgentsRoute(
  * editor's unsaved draft, validated like a save and written nowhere.
  */
 function runTarget(
-  ctx: GuiRuntimeContext,
+  ctx: AgentRoutesHost,
   params: Parameters<AgentsHost["runAgent"]>[0]
 ): { project: AgentProject; entry: AgentCatalogEntry } {
   const { name, projectId, definition, scope, dryRun } = params;
@@ -235,7 +236,7 @@ function runTarget(
 }
 
 async function runAgentRoute(
-  ctx: GuiRuntimeContext,
+  ctx: AgentRoutesHost,
   params: Parameters<AgentsHost["runAgent"]>[0]
 ): Promise<Awaited<ReturnType<AgentsHost["runAgent"]>>> {
   const { extraText, test, external, attachments, fromSessionId, dryRun } = params;
@@ -281,7 +282,7 @@ async function runAgentRoute(
 }
 
 function addAgentGrantRoute(
-  ctx: GuiRuntimeContext,
+  ctx: AgentRoutesHost,
   params: Parameters<AgentsHost["addAgentGrant"]>[0]
 ): ReturnType<AgentsHost["addAgentGrant"]> {
   const { name, scope, projectId, rule } = params;
@@ -317,7 +318,7 @@ function addAgentGrantRoute(
   return { success: true, grants };
 }
 
-export function createAgentsHost(ctx: GuiRuntimeContext): AgentsHost {
+export function createAgentsHost(ctx: AgentRoutesHost): AgentsHost {
   const writePaths = (projectId?: AgentHomeParam) => ({
     workspaceRoot: resolveAgentProject(ctx, projectId).root,
     configDir: ctx.configDir
@@ -405,7 +406,7 @@ export function createAgentsHost(ctx: GuiRuntimeContext): AgentsHost {
     },
     setAgentsPaused: async ({ paused }) => {
       // `applyAgentsPauseChange` runs inside the settings update.
-      await createSettingsUpdater(ctx).changeSettings((current) => ({
+      await ctx.changeSettings((current) => ({
         ...current,
         agentsPaused: paused
       }));
@@ -428,8 +429,4 @@ export function createAgentsHost(ctx: GuiRuntimeContext): AgentsHost {
     },
     getAgentsStatus: () => agentRunHub(ctx).status()
   };
-}
-
-export function agentsIpcDeps(ctx: GuiRuntimeContext): Required<Pick<IpcServerDeps, "agents">> {
-  return { agents: createAgentsHost(ctx) };
 }

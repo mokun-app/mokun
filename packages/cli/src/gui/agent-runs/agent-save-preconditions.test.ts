@@ -1,7 +1,7 @@
 import { readAgentDefinition, resolveAgentTrust } from "@mokun/runtime";
 import { describe, expect, it, vi } from "vitest";
 
-import { createAgentsHost } from "./agent-ipc-host.js";
+import { createAgentsHost } from "@mokun/runtime";
 import { harness } from "./agent-runs-test-harness.js";
 
 vi.mock("../ipc-session-deps.js", () => ({ openBackgroundSession: vi.fn() }));

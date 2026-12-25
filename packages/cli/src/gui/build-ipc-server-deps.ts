@@ -15,7 +15,7 @@ import {
   type IpcServerDeps,
   type SessionData
 } from "@mokun/runtime";
-import { agentsIpcDeps } from "./agent-runs/agent-ipc-host.js";
+import { createAgentsHost } from "@mokun/runtime";
 import { workbenchIpcDeps } from "./workbench-wiring.js";
 import {
   effectiveWorkingFolder,
@@ -252,7 +252,7 @@ export function buildIpcServerDeps(
     mcpBundleIpcDeps(ctx),
     secretStoreIpcDeps(ctx),
     inspectorIpcDeps(ctx),
-    agentsIpcDeps(ctx),
+    { agents: createAgentsHost(ctx) },
     focusedSessionIpcDeps(ctx, view.focus)
   );
   return full;

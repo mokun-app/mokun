@@ -22,6 +22,7 @@ import { loadProjectAgents } from "@mokun/runtime";
 import { modelEndpoints } from "../model-endpoints.js";
 import { focusedProject } from "../project-context.js";
 import { runSessionsOf } from "../run-sessions.js";
+import { createSettingsUpdater } from "../settings-apply.js";
 
 export const MCP_TOOL = "mcp__linear__list_issues";
 
@@ -171,6 +172,7 @@ export async function harness(): Promise<Harness> {
     ipcServer: { broadcastSessionListUpdated: vi.fn() }
   } as unknown as GuiRuntimeContext;
   ctx.runSessions = runSessionsOf(ctx);
+  ctx.changeSettings = (change) => createSettingsUpdater(ctx).changeSettings(change);
   vi.mocked(openBackgroundSession).mockImplementation((_ctx, sessionId) => {
     if (gone.has(sessionId)) return null;
     const known = scopes.get(sessionId);

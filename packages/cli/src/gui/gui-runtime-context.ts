@@ -98,6 +98,8 @@ export interface GuiRuntimeContext {
   activeGateway: ProviderGateway;
   /** Root of the project the clients show (`focusedProject`), for code that only needs the folder. */
   focusedProjectRoot: () => string;
+  /** One settings change through the settings updater (`settings-apply.ts`), for code that has no updater of its own. */
+  changeSettings: (change: (current: AppSettings) => AppSettings) => Promise<unknown>;
   /** The session operations agent runs ask (`run-sessions.ts`). */
   runSessions: RunSessions<SessionScope>;
   /** The model-server questions agent runs ask (`model-endpoints.ts`). */

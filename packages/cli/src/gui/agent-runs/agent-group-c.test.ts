@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { openBackgroundSession } from "../ipc-session-deps.js";
 import { saveSessionScope } from "../session-persist.js";
-import { createAgentsHost } from "./agent-ipc-host.js";
+import { createAgentsHost } from "@mokun/runtime";
 import { harness, saveAgent, type Harness } from "./agent-runs-test-harness.js";
 
 vi.mock("@mokun/runtime", async (importOriginal) => ({
