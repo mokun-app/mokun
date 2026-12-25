@@ -1,7 +1,7 @@
 import { makeTempDir } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
-import { AgentRunLedger } from "./agent-run-ledger.js";
+import { AgentRunLedger } from "@mokun/runtime";
 import { applyRunRetention } from "./agent-run-retention.js";
 
 describe("applyRunRetention", () => {

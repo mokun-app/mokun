@@ -22,7 +22,7 @@ import { seedDesignFromTemplate } from "../design/design-chat-seed.js";
 import { writeProjectDesignSystem } from "../design/design-pack-system-write.js";
 
 import { readChatProjectIndex, saveChatProject } from "./chat-project-index.js";
-import { type DesignFolderRecord, type ProjectRecord } from "./chat-project-types.js";
+import type { DesignFolderRecord, ProjectRecord } from "./chat-project-types.js";
 import { findDesignFolder, readDesignFolders, saveDesignFolder } from "./design-folder-index.js";
 
 /**

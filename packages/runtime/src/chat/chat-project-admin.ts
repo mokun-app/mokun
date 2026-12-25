@@ -13,7 +13,7 @@ import {
   saveChatProjectOrder
 } from "./chat-project-index.js";
 import { isProjectFolderId, projectsRoot } from "./chat-project-manifest.js";
-import { type ProjectRecord, type ProjectWorkingFolder } from "./chat-project-types.js";
+import type { ProjectRecord, ProjectWorkingFolder } from "./chat-project-types.js";
 import { CHAT_PROJECT_MANIFEST } from "./chat-session-layout.js";
 import { designFactProblem } from "../design/design-pack.js";
 import { designSystemLibraryDir, readDesignCatalog } from "../design/design-system-library.js";

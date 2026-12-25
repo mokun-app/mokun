@@ -24,7 +24,7 @@ import {
   type DueLedger,
   type ScheduleDueDeps
 } from "./agent-schedule-due.js";
-import type { AgentRunLedger } from "./agent-run-ledger.js";
+import type { AgentRunLedger } from "@mokun/runtime";
 import type { SchedulerLock } from "./agent-scheduler-lock.js";
 
 export interface ScheduledAgent {

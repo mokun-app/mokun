@@ -6,7 +6,7 @@ import path from "node:path";
 
 import { expandHome, folderPathProblem, noteSuppressedError } from "@mokun/runtime";
 
-import type { FileSignature } from "./agent-run-ledger.js";
+import type { FileSignature } from "@mokun/runtime";
 
 /** @provenance cap Directory entries one rescan reads; a larger folder is covered up to here. */
 export const MAX_RESCAN_ENTRIES = 5000;

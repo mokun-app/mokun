@@ -9,7 +9,7 @@ import { runAgentScript, type ScriptRunResult } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import { saveSessionScope } from "../session-persist.js";
 import type { SessionScope } from "../session-scope.js";
-import type { AgentRunLedger } from "./agent-run-ledger.js";
+import type { AgentRunLedger } from "@mokun/runtime";
 
 /** @provenance cap Characters of the result a run chat shows. */
 const MAX_NOTICE_OUTPUT_CHARS = 20_000;

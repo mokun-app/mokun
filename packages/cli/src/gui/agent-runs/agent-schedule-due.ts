@@ -15,7 +15,7 @@ import {
 } from "@mokun/runtime";
 
 import type { AgentRunRequest, AgentRunStart } from "./agent-run-launcher.js";
-import type { AgentRunLedger, DueOccurrence } from "./agent-run-ledger.js";
+import type { AgentRunLedger, DueOccurrence } from "@mokun/runtime";
 import type { ScheduledAgent } from "./agent-scheduler.js";
 
 export type DueLedger = Pick<

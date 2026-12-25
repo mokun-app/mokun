@@ -12,7 +12,7 @@ import { addProjectContextFile } from "./project-context-files.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 
 import { findChatProject, saveChatProject } from "./chat-project-index.js";
-import { type ProjectRecord } from "./chat-project-types.js";
+import type { ProjectRecord } from "./chat-project-types.js";
 
 /**
  * A chat project's documents (`chat-project-index.ts` keeps them in the

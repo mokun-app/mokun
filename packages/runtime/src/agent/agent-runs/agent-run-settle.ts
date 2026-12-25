@@ -3,7 +3,8 @@
 // chat's activity, because its process is gone, or because its queued turn
 // never came. Pure decisions over a record and the facts around it; the ledger
 // applies the patch.
-import { isTerminalStatus, type AgentRunStatus, type SessionActivity } from "@mokun/runtime";
+import { isTerminalStatus, type AgentRunStatus } from "./run-policy.js";
+import type { SessionActivity } from "../session/session-activity.js";
 
 import type { LedgerRun } from "./agent-run-ledger-doc.js";
 

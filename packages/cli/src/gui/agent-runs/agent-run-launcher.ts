@@ -40,7 +40,7 @@ import { applyAgentGrants, clearRunPowers, isUnattendedTrigger } from "./agent-r
 import { endDryRun, startDryRun } from "./agent-dry-run.js";
 import { endpointOf, laneBook, laneFacts } from "./agent-run-lane.js";
 import { agentRunHub } from "./agent-run-hub.js";
-import type { LedgerRun } from "./agent-run-ledger.js";
+import type { LedgerRun } from "@mokun/runtime";
 import { setRunReadFolders } from "./agent-run-read-folders.js";
 
 export interface AgentRunRequest {

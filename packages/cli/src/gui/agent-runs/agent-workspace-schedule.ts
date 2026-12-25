@@ -12,7 +12,7 @@ import {
 } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { AgentRunLedger } from "./agent-run-ledger.js";
+import { AgentRunLedger } from "@mokun/runtime";
 import {
   agentOwnPaused,
   keepsRuntimeAlive,

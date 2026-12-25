@@ -16,7 +16,7 @@ import type { SessionScope } from "../session-scope.js";
 import type { AgentProject } from "./agent-catalog.js";
 import { clearRunPowers } from "./agent-run-grants.js";
 import { agentRunHub } from "./agent-run-hub.js";
-import type { AgentRunLedger } from "./agent-run-ledger.js";
+import type { AgentRunLedger } from "@mokun/runtime";
 
 export interface RunChat {
   sessionId: string;

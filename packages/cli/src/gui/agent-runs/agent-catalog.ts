@@ -44,7 +44,7 @@ import { isArchivedProject } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import { focusedProject } from "../project-context.js";
 import { discoveredSkillsFor } from "../skill-projects.js";
-import type { AgentRunLedger } from "./agent-run-ledger.js";
+import type { AgentRunLedger } from "@mokun/runtime";
 import { isRealRun, latestDidNotRun } from "./agent-status-runs.js";
 
 export interface AgentProject {

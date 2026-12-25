@@ -7,7 +7,7 @@ import { dueStep, fileIsStable, noteSuppressedError, retryDelayMs } from "@mokun
 
 import { fileSignature } from "./agent-folder-scan.js";
 import type { AgentRunRequest, AgentRunStart } from "./agent-run-launcher.js";
-import type { AgentRunLedger, DueKey, DueOccurrence, FileSignature } from "./agent-run-ledger.js";
+import type { AgentRunLedger, DueKey, DueOccurrence, FileSignature } from "@mokun/runtime";
 import type { ScheduledAgent } from "./agent-scheduler.js";
 
 export type FolderLedger = Pick<

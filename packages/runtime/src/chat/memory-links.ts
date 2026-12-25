@@ -11,7 +11,7 @@ import path from "node:path";
 import { LEGACY_UNSCOPED_WORKSPACE_HASH } from "../memory/workspace-scope.js";
 import { normalizeMemoryLinkIds } from "../memory/memory-link-scope.js";
 import { readChatProjectIndex } from "./chat-project-index.js";
-import { type ProjectRecord } from "./chat-project-types.js";
+import type { ProjectRecord } from "./chat-project-types.js";
 import { canonicalizePath, hashWorkspace } from "../utils/canonical-path.js";
 
 export type ResolvedMemoryLinks = {

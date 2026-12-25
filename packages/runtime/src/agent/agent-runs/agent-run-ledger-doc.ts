@@ -1,11 +1,9 @@
 // ── Agent run ledger record ─────────────────────────────────────────────────
 // The shape of one run as the ledger stores and hands it out.
-import type {
-  AgentDiagnosticWire,
-  AgentRunRecord,
-  AgentWouldDoWire,
-  NotifyMode
-} from "@mokun/runtime";
+import type { AgentDiagnosticWire } from "../../ipc/protocol/agents.js";
+import type { AgentRunRecord } from "./run-policy.js";
+import type { AgentWouldDoWire } from "../../ipc/protocol/agent-run-wire.js";
+import type { NotifyMode } from "./quiet-run.js";
 
 export interface LedgerRun extends AgentRunRecord {
   /** Root of the chat project the run lives in (the shared chat space for app-wide agents). */

@@ -7,7 +7,7 @@ import { existsSync } from "node:fs";
 import { scheduleTriggerKey } from "@mokun/runtime";
 
 import { folderTriggerKey } from "./agent-folder-triggers.js";
-import type { AgentRunLedger } from "./agent-run-ledger.js";
+import type { AgentRunLedger } from "@mokun/runtime";
 import type { ScheduledAgent } from "./agent-scheduler.js";
 
 /**

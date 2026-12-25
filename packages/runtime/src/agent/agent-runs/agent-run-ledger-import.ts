@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { DatabaseSync, SQLInputValue } from "node:sqlite";
 
-import { noteSuppressedError } from "@mokun/runtime";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 import type { LedgerRun } from "./agent-run-ledger-doc.js";
 import { INSERT_RUN, runParams } from "./agent-run-ledger-rows.js";

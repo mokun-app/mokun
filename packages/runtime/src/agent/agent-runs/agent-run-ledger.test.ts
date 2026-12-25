@@ -2,7 +2,7 @@ import { existsSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 
 import { makeTempDir } from "@mokun/core/test-support";
-import type { SessionActivity } from "@mokun/runtime";
+import type { SessionActivity } from "../session/session-activity.js";
 import { describe, expect, it, vi } from "vitest";
 
 import { AgentRunLedger, statusFromActivity } from "./agent-run-ledger.js";

@@ -1,4 +1,4 @@
-import { AgentRunLedger } from "./agent-run-ledger.js";
+import { AgentRunLedger } from "@mokun/runtime";
 import { makeTempDir } from "@mokun/core/test-support";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

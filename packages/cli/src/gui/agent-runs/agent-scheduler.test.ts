@@ -5,7 +5,7 @@ import type { AgentCatalogEntry } from "@mokun/runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AgentRunStart } from "./agent-run-launcher.js";
-import { AgentRunLedger } from "./agent-run-ledger.js";
+import { AgentRunLedger } from "@mokun/runtime";
 import {
   AgentScheduler,
   CHECK_INTERVAL_MS,

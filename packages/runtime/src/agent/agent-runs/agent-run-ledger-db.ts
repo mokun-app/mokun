@@ -3,7 +3,7 @@
 // the one write-transaction wrapper and the change listeners.
 import type { DatabaseSync, SQLInputValue, StatementSync } from "node:sqlite";
 
-import { noteSuppressedError } from "@mokun/runtime";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 import { openLedgerDb } from "./agent-run-ledger-store.js";
 

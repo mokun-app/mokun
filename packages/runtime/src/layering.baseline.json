@@ -25,7 +25,6 @@
     "agent/workplan/tool.ts -> agent/slice-orchestrator.ts",
     "app-help/app-status.ts -> agent/context-epoch/sources/app.ts",
     "app-help/app-status.ts -> release-version.ts",
-    "chat/chat-project-context.ts -> agent/context-epoch/sources/chat-folder.ts",
     "chat/incognito-sessions.ts -> agent/session/session-db.ts",
     "chat/project-deletion.ts -> agent/session/session-store-delete.ts",
     "design/design-medium-entry.ts -> agent/artifact-craft-policy.ts",
@@ -101,6 +100,9 @@
     "tools/web/web-digest.ts -> agent/warm-side-call.ts"
   ],
   "type": [
+    "agent/agent-runs/agent-run-ledger-doc.ts -> ipc/protocol/agent-run-wire.ts",
+    "agent/agent-runs/agent-run-ledger-doc.ts -> ipc/protocol/agents.ts",
+    "agent/agent-runs/agent-run-ledger.ts -> ipc/protocol/agents.ts",
     "agent/agent-runs/grant-suggestions.ts -> ipc/protocol/agents.ts",
     "agent/agent-runs/tray-summary.ts -> ipc/protocol/agents.ts",
     "agent/contracts/store.ts -> agent/task-harness/task-harness-types.ts",
@@ -137,6 +139,7 @@
     "attachments/attachment-registry.ts -> agent/composer/composer-resume.ts",
     "attachments/attachment-types.ts -> agent/composer/composer-resume.ts",
     "attachments/attachment-types.ts -> agent/store/agent-store-types.ts",
+    "chat/chat-project-context.ts -> agent/context-epoch/sources/chat-folder.ts",
     "contracts/presentation-types.ts -> agent/presentation/browser-step-card.ts",
     "contracts/presentation-types.ts -> agent/presentation/conversation-outline.ts",
     "contracts/presentation-types.ts -> agent/presentation/email-draft.ts",

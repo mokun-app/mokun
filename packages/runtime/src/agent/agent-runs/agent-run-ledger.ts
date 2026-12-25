@@ -8,15 +8,12 @@
 import { createHash } from "node:crypto";
 import type { SQLInputValue } from "node:sqlite";
 
-import {
-  isNothingNewAnswer,
-  isTerminalStatus,
-  permissionRuleIdentity,
-  type AgentRunStartKind,
-  type AgentDiagnosticWire,
-  type DryRunNote,
-  type SessionActivity
-} from "@mokun/runtime";
+import { isNothingNewAnswer } from "./quiet-run.js";
+import { isTerminalStatus, type AgentRunStartKind } from "./run-policy.js";
+import { permissionRuleIdentity } from "../../permissions/permission-rules.js";
+import type { AgentDiagnosticWire } from "../../ipc/protocol/agents.js";
+import type { DryRunNote } from "./dry-run.js";
+import type { SessionActivity } from "../session/session-activity.js";
 
 import type { LedgerRun } from "./agent-run-ledger-doc.js";
 import {

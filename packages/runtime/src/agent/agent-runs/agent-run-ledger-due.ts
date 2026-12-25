@@ -6,7 +6,7 @@
 // occurrence; a start that works removes them.
 import type { SQLInputValue } from "node:sqlite";
 
-import type { LookedSignature } from "@mokun/runtime";
+import type { LookedSignature } from "./due-policy.js";
 
 import { LedgerBookkeeping, type FileSignature } from "./agent-run-ledger-bookkeeping.js";
 import type { Row } from "./agent-run-ledger-db.js";

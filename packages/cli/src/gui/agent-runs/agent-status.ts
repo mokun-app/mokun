@@ -30,7 +30,7 @@ import {
   scheduledAgents,
   type AgentProject
 } from "./agent-catalog.js";
-import type { AgentRunLedger } from "./agent-run-ledger.js";
+import type { AgentRunLedger } from "@mokun/runtime";
 import { pendingByAgent } from "./agent-status-pending.js";
 import { latestDidNotRun, recentEnds, runsByAgent } from "./agent-status-runs.js";
 

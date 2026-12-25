@@ -15,7 +15,7 @@ import {
 } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import type { AgentRunLedger } from "./agent-run-ledger.js";
+import type { AgentRunLedger } from "@mokun/runtime";
 
 interface Connection {
   provider: string;

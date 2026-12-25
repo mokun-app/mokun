@@ -11,7 +11,7 @@ import {
 } from "@mokun/runtime";
 import type { AgentCatalogEntry, StoreMessage } from "@mokun/runtime";
 
-import type { AgentRunLedger } from "./agent-run-ledger.js";
+import type { AgentRunLedger } from "@mokun/runtime";
 
 function deliverRunResult(input: {
   ledger: Pick<AgentRunLedger, "get" | "update">;

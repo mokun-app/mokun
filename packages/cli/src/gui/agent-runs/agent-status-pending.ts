@@ -4,7 +4,7 @@
 // next attempt 08:07".
 import type { AgentPendingWire } from "@mokun/runtime";
 
-import type { AgentRunLedger, DueOccurrence } from "./agent-run-ledger.js";
+import type { AgentRunLedger, DueOccurrence } from "@mokun/runtime";
 
 const iso = (ms: number) => new Date(ms).toISOString();
 

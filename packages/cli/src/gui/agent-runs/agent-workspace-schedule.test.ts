@@ -5,7 +5,7 @@ import { loadAgentCatalog, recordAgentTrust, saveAgentDefinition } from "@mokun/
 import { describe, expect, it, vi } from "vitest";
 
 import { agentPauseKey } from "./agent-catalog.js";
-import { AgentRunLedger } from "./agent-run-ledger.js";
+import { AgentRunLedger } from "@mokun/runtime";
 import { createAgentsHost } from "./agent-ipc-host.js";
 import { harness } from "./agent-runs-test-harness.js";
 import { listScheduledWorkspaces } from "./agent-workspace-schedule.js";

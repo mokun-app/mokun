@@ -4,7 +4,7 @@
 // notification a client posts). Verdicts come from the runtime's run policy.
 import { didNotRunOf, runNotifies, type AgentRunEndWire, type DidNotRun } from "@mokun/runtime";
 
-import type { LedgerRun } from "./agent-run-ledger.js";
+import type { LedgerRun } from "@mokun/runtime";
 
 /** @provenance cap Settled runs one status carries; it rides every state snapshot. */
 const MAX_RECENT_ENDS = 16;

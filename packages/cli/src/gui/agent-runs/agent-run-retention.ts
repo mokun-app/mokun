@@ -5,7 +5,7 @@
 // remembers that it did.
 import { fileSession, pickRunsToArchive } from "@mokun/runtime";
 
-import type { AgentRunLedger } from "./agent-run-ledger.js";
+import type { AgentRunLedger } from "@mokun/runtime";
 
 /** Archives what the retention picks; returns the session ids handled. */
 export function applyRunRetention(ledger: Pick<AgentRunLedger, "all" | "updateMany">): string[] {

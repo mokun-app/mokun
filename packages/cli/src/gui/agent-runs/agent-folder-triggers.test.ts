@@ -10,7 +10,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 
 import { fileSignature, folderPathProblem } from "./agent-folder-scan.js";
-import { AgentRunLedger } from "./agent-run-ledger.js";
+import { AgentRunLedger } from "@mokun/runtime";
 import { AgentFolderTriggers, folderTriggerKey, type FolderFeed } from "./agent-folder-triggers.js";
 import type { AgentRunStart } from "./agent-run-launcher.js";
 import type { ScheduledAgent } from "./agent-scheduler.js";
