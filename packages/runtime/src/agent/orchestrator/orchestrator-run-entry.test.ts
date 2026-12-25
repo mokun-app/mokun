@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { beginUserMessageRun, type RunEntryHost } from "./orchestrator-run-entry.js";
-import type { RunControlEntry } from "./phases/types.js";
+import type { RunControlEntry } from "./phases/run-control-types.js";
 import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import { RunHandleState } from "./host-run-state.js";

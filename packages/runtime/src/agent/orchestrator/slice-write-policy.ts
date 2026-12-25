@@ -1,5 +1,5 @@
 import type { WorkSlice } from "../workplan/slice-orchestrator.js";
-import type { AdvisoryRunControl } from "./phases/types.js";
+import type { AdvisoryRunControl } from "./phases/run-control-types.js";
 import { dynamicEvidenceScope } from "../policy/recovery/recovery-evidence-scope.js";
 import { isMokunHarnessPath, isPathAllowedForSlice } from "../workplan/slice-orchestrator.js";
 import {

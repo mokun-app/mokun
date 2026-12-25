@@ -2,7 +2,7 @@
 
 import { messageContentText } from "../../provider/openai-provider-types.js";
 import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
-import type { RunControlEntry } from "./phases/types.js";
+import type { RunControlEntry } from "./phases/run-control-types.js";
 import { compareTailVolatility, isAttachmentContextBlock } from "../../provider/tail-volatility.js";
 import { prepareControlInjection } from "../../utils/control-injection.js";
 import { renderProviderControlBlock } from "../../provider/history-message-sanitizer.js";

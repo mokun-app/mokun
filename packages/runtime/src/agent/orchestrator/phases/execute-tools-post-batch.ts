@@ -30,12 +30,11 @@ import type { ProviderToolCall } from "../../../provider/openai-compatible-gatew
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
 import type { RecoveryEvent } from "../recovery/recovery-engine.js";
 import type { SubmitCountersHost } from "../host-submit-counters-state.js";
+import { recordToolResults, type CompactedToolResultRow } from "./execute-tools-record-results.js";
 import {
-  recordToolResults,
-  type CompactedToolResultRow,
   type RecordToolResultsHost,
   type RawExecutedToolResultRow
-} from "./execute-tools-record-results.js";
+} from "./execute-tools-record-types.js";
 import { completeAbortedTurn } from "./abort-summary.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import type { ToolResultProvenance } from "../../provenance/types.js";

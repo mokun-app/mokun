@@ -4,9 +4,9 @@ import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.
 import {
   executeToolCalls,
   executeToolCallsWithScheduler,
-  executeToolWithMiddleware,
-  isToolError
+  executeToolWithMiddleware
 } from "./tool-executor.js";
+import { isToolError } from "./tool-result-report.js";
 import { ToolRegistry, toRegisteredTool } from "../tool-registry.js";
 import type { ToolMiddleware } from "../tool-middleware.js";
 import { refuseAsHarness, reportProgramResult } from "../../utils/tool-call-context.js";

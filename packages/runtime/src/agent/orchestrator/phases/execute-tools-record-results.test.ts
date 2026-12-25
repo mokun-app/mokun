@@ -4,11 +4,11 @@ import { NEXT_ACTION_IMPERATIVES } from "../../policy/recovery/recovery-mode.js"
 import { UntrustedContentLedger } from "../../provenance/untrusted-content-ledger.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import {
-  annotateResultProvenance,
   applyPolicySteerSuffix,
   refreshSurfaceOnMissingTool,
   type CompactedToolResultRow
 } from "./execute-tools-record-results.js";
+import { annotateResultProvenance } from "./execute-tools-result-provenance.js";
 
 describe("POLICY STEER after green integration/smoke (I14)", () => {
   const writeNote = NEXT_ACTION_IMPERATIVES.write_known_path;

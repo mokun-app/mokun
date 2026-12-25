@@ -27,7 +27,6 @@ import {
 import {
   applyPostToolCallBookkeeping,
   checkToolCallRepetitionGuard,
-  judgeObservationBatch,
   type RepetitionGuardHost
 } from "./execute-tools-repetition-guard.js";
 import {
@@ -37,11 +36,8 @@ import {
 } from "./execute-tools-guard-and-run.js";
 import { admitCapabilityCalls, type AdmittedTool } from "../capability-call-admission.js";
 import { isToolInSnapshot } from "../tool-snapshot.js";
-import { recordToolResults, type RecordToolResultsHost } from "./execute-tools-record-results.js";
 import {
-  runPostToolBatchEffects,
   settleAbortedBatch,
-  type PostToolBatchHost,
   type PostToolBatchOutcome,
   type SettleAbortedBatchHost
 } from "./execute-tools-post-batch.js";
@@ -50,14 +46,7 @@ import { continueAfterProgress, retryAfterRecovery, stopWithAnswer } from "./com
 import { HARNESS_STOP_GUARD_REJECTIONS } from "../../../display-catalog/harness-stop.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
-import {
-  observeTurnEfficiency,
-  extractReadSubjectsFromToolCalls
-} from "../turn-efficiency-advisor.js";
-import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
-import { applyTaskBudgetObservation } from "./task-budget-observe.js";
 import { verificationOptOut } from "./completion-verification.js";
-import { batchCountsAsMomentum } from "../tool-progress-classes.js";
 import {
   REFUSED_BATCH_BUDGET_KEY,
   REFUSED_BATCH_LIMIT
@@ -70,6 +59,10 @@ import {
   runWithOutsideContentCheck,
   runWithToolContextBudget
 } from "../../../utils/tool-call-context.js";
+import {
+  type RecordAndEffectsHost,
+  recordBatchAndRunEffects
+} from "./execute-tools-batch-effects.js";
 
 /** Drops the streamed assistant turn from the client view and rewinds the output counters it added. */
 function discardAssistantTurn(
@@ -230,126 +223,6 @@ async function guardAndExecuteBatch(
     return { outcome: await settleAbortedBatch(host, tctx, guardAndRun, spawnCalls, content) };
   }
   return { outcome: null, guardAndRun };
-}
-
-/** Counts the batch toward the productive-turn streak and the active recovery's progress. */
-function trackBatchMomentum(
-  loopCtx: TurnContext["loopCtx"],
-  regularCalls: readonly ProviderToolCall[],
-  results: ToolGuardAndExecuteResult["results"]
-): void {
-  const productiveTurn = batchCountsAsMomentum(regularCalls, results);
-  if (productiveTurn) {
-    loopCtx.steering.noteProductiveTurn(Boolean(loopCtx.activeRecoveryMode));
-  } else {
-    loopCtx.steering.noteUnproductiveTurn();
-  }
-}
-
-/**
- * Cross-turn efficiency: never batching, or researching without producing.
- * Structured advisory — both patterns are legal, just expensive.
- * Pass read subjects so expanding coverage is quieter than
- * stagnant re-reads of the same path.
- */
-function adviseTurnEfficiency(
-  host: RunControlHost,
-  loopCtx: TurnContext["loopCtx"],
-  regularCalls: readonly ProviderToolCall[]
-): void {
-  const efficiencyAdvice = observeTurnEfficiency(
-    loopCtx.turnEfficiency,
-    regularCalls.map((call) => ({
-      name: call.function.name,
-      arguments: call.function.arguments
-    })),
-    {
-      loopCtx,
-      readSubjects: extractReadSubjectsFromToolCalls(
-        regularCalls.map((call) => ({
-          name: call.function.name,
-          arguments: call.function.arguments
-        }))
-      )
-    }
-  );
-  if (efficiencyAdvice) {
-    setStructuredRunControl(host, "turn-efficiency", efficiencyAdvice, {
-      oneShot: true,
-      family: "optimization_nudge"
-    });
-  }
-}
-
-type RecordedBatch = { outcome: TurnOutcome } | { outcome: null; postBatch: PostToolBatchOutcome };
-
-type RecordAndEffectsHost = RecordToolResultsHost &
-  PostToolBatchHost &
-  Parameters<typeof applyTaskBudgetObservation>[0] &
-  Parameters<typeof recordUnrunCalls>[0] &
-  Pick<OrchestratorHost, "loopGuard" | "sessionShellGrants">;
-
-/** Records the batch's results, tracks its progress, then runs the post-effects. */
-async function recordBatchAndRunEffects(
-  host: RecordAndEffectsHost,
-  tctx: TurnContext,
-  guardAndRun: ToolGuardAndExecuteResult,
-  spawnCalls: readonly ProviderToolCall[],
-  content: string
-): Promise<RecordedBatch> {
-  const { loopCtx } = tctx;
-  const { regularCalls } = guardAndRun;
-  const recorded = await recordToolResults(
-    host,
-    tctx,
-    regularCalls,
-    guardAndRun.results,
-    guardAndRun.guardSteerNotes
-  );
-  if (recorded.outcome) return { outcome: recorded.outcome };
-
-  trackBatchMomentum(loopCtx, regularCalls, guardAndRun.results);
-  adviseTurnEfficiency(host, loopCtx, regularCalls);
-
-  // Meter only — never returns a halt outcome.
-  applyTaskBudgetObservation(host, tctx);
-
-  // Feed the batch's outcome back to the loop guard so a later repeat of the
-  // same call can be answered with what it returned instead of a bare "stop".
-  host.loopGuard.rememberToolResults(
-    regularCalls,
-    recorded.results.map((row) => `${row.name}: ${row.modelContent}`).join(" | ")
-  );
-  // Every flag is read, so none is left for a later batch that reuses a call id.
-  const ranInSandbox = regularCalls.filter((tc) => host.sessionShellGrants?.takeSandboxRun(tc.id));
-  if (ranInSandbox.length > 0) host.loopGuard.forgetRepeat(regularCalls);
-  if (spawnCalls.length === 0) {
-    judgeObservationBatch(host, tctx.loopCtx, regularCalls, recorded.results);
-  }
-
-  const postBatch = await runPostToolBatchEffects(
-    host,
-    tctx,
-    regularCalls,
-    spawnCalls,
-    recorded.results,
-    recorded.compactedResults,
-    content
-  );
-  if (postBatch.outcome) return { outcome: postBatch.outcome };
-
-  // A missing tool forced a surface refresh. Retry now that everything the
-  // batch actually did has been recorded in history and in the post-effects
-  // ledgers — the retry must not cost the work that already landed.
-  if (recorded.retryAfterEffects) {
-    recordUnrunCalls(
-      host,
-      spawnCalls,
-      "the tool surface was refreshed first; call it again if it is still needed"
-    );
-    return { outcome: recorded.retryAfterEffects };
-  }
-  return { outcome: null, postBatch };
 }
 
 /** The turn's calls are recorded: advance the turn state, signal idle. */

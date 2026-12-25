@@ -5,7 +5,7 @@
  * the turn text at `TURN_CYCLE_SIMILARITY_THRESHOLD`). No model is involved.
  */
 
-import { compareTurnCycles } from "../../agent/orchestrator/loop-guards.js";
+import { compareTurnCycles } from "../../agent/orchestrator/turn-cycle-fingerprint.js";
 import { truncateTrimmed } from "../../utils/text-utils.js";
 import { KIND_SPEC, TURN_CYCLE_CASES, type TurnCycleCase } from "./packs-turn-cycle.js";
 import type { ProvenanceRow } from "./provenance-rows.js";

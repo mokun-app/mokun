@@ -1,6 +1,7 @@
 /** The one write path for run controls: classify, collapse repeats, store. */
 
-import type { ProviderControlBlock, RunControlEntry } from "./phases/types.js";
+import type { ProviderControlBlock } from "./phases/types.js";
+import type { RunControlEntry } from "./phases/run-control-types.js";
 import type { ControlSignalKind } from "./control-arbitration.js";
 import { resolveControlSignal } from "./control-arbitration.js";
 import { prepareControlInjection } from "../../utils/control-injection.js";

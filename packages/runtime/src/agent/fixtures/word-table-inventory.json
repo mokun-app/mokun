@@ -36,8 +36,13 @@
       "kind": "harness-vocabulary",
       "note": "bridge section format the harness asks for"
     },
+    "agent/orchestrator/context-bridge-scan.ts": {
+      "count": 1,
+      "kind": "harness-vocabulary",
+      "note": "bridge section format the harness asks for"
+    },
     "agent/orchestrator/context-bridge.ts": {
-      "count": 2,
+      "count": 1,
       "kind": "harness-vocabulary",
       "note": "bridge section format the harness asks for"
     },

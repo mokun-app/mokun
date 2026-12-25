@@ -5,7 +5,7 @@
  */
 
 import { messageContentText } from "../../provider/openai-provider-types.js";
-import type { ControlResolutionContext, RunControlEntry } from "./phases/types.js";
+import type { ControlResolutionContext, RunControlEntry } from "./phases/run-control-types.js";
 import {
   compareTailVolatility,
   classifyTailVolatility,

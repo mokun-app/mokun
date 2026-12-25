@@ -29,11 +29,11 @@ import {
 } from "../rejected-output-recovery-mode.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import { rollbackTurnForRecovery } from "../turn-budget-rollback.js";
+import { adoptTextToolTransportOnArgumentOrderEvidence } from "./stream-turn-gates-recovery.js";
 import {
-  adoptTextToolTransportOnArgumentOrderEvidence,
   MALFORMED_TOOL_JSON_BUDGET_KEY,
   MALFORMED_TOOL_JSON_RETRY_LIMIT
-} from "./stream-turn-gates-recovery.js";
+} from "./stream-turn-malformed-json.js";
 import {
   retryDiscardedTurn,
   stopAfterExhaustedStreamRecovery,

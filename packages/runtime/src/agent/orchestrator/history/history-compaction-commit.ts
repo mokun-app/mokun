@@ -7,7 +7,7 @@ import type {
   CompactionTrigger
 } from "../../compaction-checkpoint-types.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
-import type { HistoryCompactionHost } from "./history-compaction.js";
+import type { HistoryCompactionHost } from "./history-compaction-window.js";
 import { estimateMessageTokens } from "../provider-payload-policy.js";
 import { CONTEXT_BRIDGE_HEADER } from "./history-payload-shrink.js";
 import {

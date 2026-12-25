@@ -29,43 +29,20 @@ import { resolvePostCompactionGrowthThreshold } from "../prompt-compaction-polic
 import { servingIdentityOf } from "../../../models/serving-model-registry.js";
 import { resolveEffectiveVisionSupport } from "../../../models/vision-serving-capability.js";
 import { extractDirectTextWrites } from "../../provenance/direct-write-content.js";
-import { sanitizeToolResultText } from "../../provenance/hidden-text-sanitizer.js";
-import { noteUntrustedEmbeddings } from "../../provenance/semantic-provenance.js";
-import { provenanceEmbeddingProvider } from "../../provenance/provenance-embedding-provider.js";
-import type { ToolResultProvenance } from "../../provenance/types.js";
-import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
+import type { TurnContext, TurnOutcome } from "./types.js";
 import { isPassingGreenProgressCheck } from "../../evidence/verification-evidence.js";
 import { demandsWorkspaceWrite } from "../../policy/recovery/recovery-mode.js";
 import { isWebFetchCollectionCall } from "../web-collection-policy.js";
 import { retryAfterRecovery } from "./complete-turn.js";
 import type { RetryTurn } from "./complete-turn.js";
-import type { UnrunReason } from "../tool-executor.js";
 import { rollbackTurnForRecovery } from "../turn-budget-rollback.js";
-import type { CollectTargets } from "../../../utils/tool-call-context.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
-
-export type RawExecutedToolResultRow = {
-  id: string;
-  name: string;
-  content: string;
-  modelContent: string;
-  structuredEvidence?: { failingTests?: string[] };
-  /** The harness wrote this result instead of the tool: its own refusals stay readable. */
-  harnessRefusal?: true;
-  /** The executor answered without running the call (see `ExecutedToolResult.unrun` in tool-executor). */
-  unrun?: UnrunReason;
-  /** A program's own report: the tool ran. */
-  programResult?: true;
-  programFailed?: true;
-  /** What a collection call resolved on the write plane; the browser-rendered follow-up writes exactly these. */
-  collectTargets?: CollectTargets;
-  /** The workspace files the call really opened (see `ExecutedToolResult.openedFiles` in tool-executor). */
-  openedFiles?: string[];
-};
-
-type ExecutedToolResultRow = RawExecutedToolResultRow & {
-  provenance: ToolResultProvenance;
-};
+import { annotateResultProvenance } from "./execute-tools-result-provenance.js";
+import {
+  type ExecutedToolResultRow,
+  type RawExecutedToolResultRow,
+  type RecordToolResultsHost
+} from "./execute-tools-record-types.js";
 
 export interface CompactedToolResultRow extends ExecutedToolResultRow {
   compactedContent: string;
@@ -114,74 +91,6 @@ export function filterGreenCheckWriteSteerNotes(
   if (!notes?.length) return [];
   if (!isPassingGreenProgressCheck(toolName, content)) return [...notes];
   return notes.filter((note) => !demandsWorkspaceWrite(note));
-}
-
-export type RecordToolResultsHost = ToolSurfaceStateHost<"activeToolSnapshot"> &
-  Pick<
-    OrchestratorHost,
-    | "eventEmitter"
-    | "gateway"
-    | "gatewayForRole"
-    | "history"
-    | "id"
-    | "maybeRefreshToolsForContext"
-    | "middlewares"
-    | "modelProfileCache"
-    | "registry"
-    | "resolveAttachments"
-    | "untrustedContentLedger"
-    | "workspaceRoot"
-  >;
-
-/**
- * Classify each result's provenance on the ledger (stripping hidden text from
- * untrusted output, defanging control markers in every output) and remember the
- * untrusted chunks semantically. Steer suffixes are appended after this.
- */
-export function annotateResultProvenance(
-  {
-    untrustedContentLedger: ledger,
-    workspaceRoot
-  }: Pick<RecordToolResultsHost, "untrustedContentLedger" | "workspaceRoot">,
-  regularCalls: readonly ProviderToolCall[],
-  rawResults: readonly RawExecutedToolResultRow[]
-): ExecutedToolResultRow[] {
-  const results: ExecutedToolResultRow[] = rawResults.map((result) => {
-    const toolCall = regularCalls.find((call) => call.id === result.id);
-    const provenance = ledger.noteToolResultFlow(
-      result.name,
-      toolCall?.function.arguments ?? "{}",
-      result.content,
-      workspaceRoot
-    );
-    // Output of any origin reaches the model without control markers it could
-    // mistake for the app; untrusted output also without characters its reader
-    // cannot see (tag smuggling, bidi overrides, zero-width payloads).
-    const modelContent = sanitizeToolResultText(result.modelContent, result.content, {
-      stripHidden: provenance.provenanceClass === "untrusted_origin",
-      defang: result.harnessRefusal !== true
-    });
-    return {
-      ...result,
-      ...(modelContent === result.modelContent ? {} : { modelContent }),
-      provenance
-    };
-  });
-
-  // The semantic companion to the shingle ledger: remember the untrusted chunks
-  // so a later paraphrase/translation of an instruction in them is caught even
-  // without shingle overlap. Started here, settled by the guard that reads it.
-  // Only the text the model reads can be mirrored into an action; the raw
-  // output behind it (a whole page beside its excerpt) costs embedding time
-  // in proportion to its size and adds nothing the model saw.
-  noteUntrustedEmbeddings(
-    provenanceEmbeddingProvider(),
-    ledger,
-    results
-      .filter((result) => result.provenance.provenanceClass === "untrusted_origin")
-      .map((result) => result.modelContent)
-  );
-  return results;
 }
 
 /** Replaces a browser-collection result with its dynamically collected content. */

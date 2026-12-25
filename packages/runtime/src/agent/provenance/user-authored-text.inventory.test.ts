@@ -100,6 +100,8 @@ describe("user-authored text has one owner", () => {
 /** Modules that quote user-row text into a system-role artifact (bridge). */
 const SYSTEM_ARTIFACT_BUILDERS: Record<string, "predicate" | "bridge-source"> = {
   "agent/orchestrator/context-bridge-source.ts": "predicate",
+  "agent/orchestrator/context-bridge-goals.ts": "bridge-source",
+  "agent/orchestrator/context-bridge-scan.ts": "bridge-source",
   "agent/orchestrator/context-bridge.ts": "bridge-source"
 };
 

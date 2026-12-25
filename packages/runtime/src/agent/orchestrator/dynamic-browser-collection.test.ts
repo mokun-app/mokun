@@ -1,11 +1,11 @@
 import vm from "node:vm";
 import { describe, expect, it } from "vitest";
+import { findBrowserCollectionTools } from "./dynamic-browser-collection.js";
 import {
   buildDynamicBrowserEvaluateScript,
   DYNAMIC_BROWSER_ITEM_SELECTORS,
-  DYNAMIC_BROWSER_PERMALINK_RE_SOURCE,
-  findBrowserCollectionTools
-} from "./dynamic-browser-collection.js";
+  DYNAMIC_BROWSER_PERMALINK_RE_SOURCE
+} from "./dynamic-browser-evaluate-script.js";
 
 describe("dynamic-browser-collection heuristics (Phase 3)", () => {
   it("exposes generic item selectors without social-network brand paths", () => {

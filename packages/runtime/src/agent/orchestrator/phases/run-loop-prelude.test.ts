@@ -8,7 +8,7 @@ import type { AnyAgentEvent } from "../../events.js";
 import { resolveModelRuntimeProfile } from "../../../models/model-runtime-profile.js";
 import { providerFailureRowPhrase } from "../../../provider/provider-errors.js";
 import { renderBasePhrase } from "../../../display-catalog/render-phrase.js";
-import { submitModelProfile } from "./run-loop.js";
+import { submitModelProfile } from "./run-loop-bootstrap.js";
 
 const WORKSPACE_ROOT = makeTempDirSync("mokun-run-loop-prelude-");
 afterAll(() => rmSync(WORKSPACE_ROOT, { recursive: true, force: true }));

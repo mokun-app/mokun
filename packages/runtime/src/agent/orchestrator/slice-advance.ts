@@ -23,7 +23,7 @@ import { unverifiedSteps, updateActiveEpochSliceState } from "../workplan/tool.j
 import type { WorkplanScope } from "../workplan/types.js";
 import { classifyToolResultOutcome } from "../../tools/tool-result/tool-result-outcome.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import type { AdvisoryRunControl } from "./phases/types.js";
+import type { AdvisoryRunControl } from "./phases/run-control-types.js";
 
 /** A steer the caller serves as a run-control (`sink.addStructuredControl(key, state, { oneShot: true })`). */
 export interface SliceControl {

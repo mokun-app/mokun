@@ -33,7 +33,7 @@ import { RunHandleState } from "./host-run-state.js";
 import { SubmitCounterState } from "./host-submit-counters-state.js";
 import { SubmitInputState } from "./host-submit-input-state.js";
 import { ToolSurfaceState } from "./host-tool-surface-state.js";
-import type { RunControlEntry } from "./phases/types.js";
+import type { RunControlEntry } from "./phases/run-control-types.js";
 import {
   MAX_LOOP_RECOVERIES,
   MAX_STREAM_REPETITION_RETRIES

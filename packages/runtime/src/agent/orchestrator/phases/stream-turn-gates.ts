@@ -11,11 +11,13 @@ import {
 import { handleAnswerChannelBackstop } from "./stream-turn-gates-answer-channel.js";
 import {
   handleFabricationCut,
-  handleMalformedToolJson,
-  type MalformedToolJsonHost,
   handleRepetitionCut,
   handleWritePathCut
 } from "./stream-turn-gates-recovery.js";
+import {
+  handleMalformedToolJson,
+  type MalformedToolJsonHost
+} from "./stream-turn-malformed-json.js";
 import { handleQualityAndToolIntegrity } from "./stream-turn-gates-quality.js";
 import {
   handleCutAnswer,

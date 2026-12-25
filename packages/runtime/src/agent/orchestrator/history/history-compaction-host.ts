@@ -6,7 +6,7 @@ import type { ModelSelectionResult } from "../../sub-agent.js";
 import type { CompactionWatermark } from "../../compaction-watermark.js";
 import { retainedAnchorsOf } from "../../compaction-checkpoint.js";
 import type { CompactionFacts } from "../compaction-facts.js";
-import type { HistoryCompactionHost } from "./history-compaction.js";
+import type { HistoryCompactionHost } from "./history-compaction-window.js";
 import type { ContextRemovalKind } from "./history-manager-types.js";
 
 export type ManagedCompactionHost = HistoryCompactionHost & {

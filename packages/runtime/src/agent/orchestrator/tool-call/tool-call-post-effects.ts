@@ -54,7 +54,7 @@ import {
 import { normalizeAttachmentEvidencePath } from "../../attachment-evidence-ledger.js";
 import { readTargetPaths } from "./tool-call-parsing.js";
 import { HARNESS_STOP_PROJECT_HOOK } from "../../../display-catalog/harness-stop.js";
-import { isToolError } from "../tool-executor.js";
+import { isToolError } from "../tool-result-report.js";
 import type {
   ApplyRegularToolPostEffectsOptions,
   PostEffectContext,

@@ -14,7 +14,7 @@ import {
   MAX_AUTO_KEYED_RUN_CONTROLS,
   MAX_TURNS_ALIVE_UNSERVED
 } from "./run-control-pressure.js";
-import type { RunControlEntry, RunControlState } from "./phases/types.js";
+import type { RunControlEntry, RunControlState } from "./phases/run-control-types.js";
 import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import type { LoopSubmitFacts } from "./loop-turn/loop-turn-submit-facts.js";
 import { defaultTaskHarnessContext } from "../task-harness/task-harness-types.js";

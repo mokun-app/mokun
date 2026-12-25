@@ -19,7 +19,7 @@ import {
   resetLearnedProviderContextLimit,
   getLearnedProviderContextLimit
 } from "../prompt-compaction-policy.js";
-import type { AssembleContextBudgetInput } from "./assemble-request-context-budget.js";
+import type { AssembleContextBudgetInput } from "./context-budget-compaction.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 
 type WindowHost = Pick<

@@ -31,7 +31,7 @@ export interface PolicyGuardSink {
   addDisplayNote?(toolCallId: string, note: DisplayPhrase): void;
   addStructuredControl?(
     key: string,
-    state: import("../orchestrator/phases/types.js").RunControlState,
+    state: import("../orchestrator/phases/run-control-types.js").RunControlState,
     options?: import("../orchestrator/run-controls.js").RunControlOptions
   ): void;
 }

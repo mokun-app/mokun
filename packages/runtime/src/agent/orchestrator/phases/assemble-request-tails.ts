@@ -17,7 +17,7 @@ import { prepareControlInjection } from "../../../utils/control-injection.js";
 import { renderProviderControlBlock } from "../../../provider/history-message-sanitizer.js";
 import { isImplementationActClass } from "../../task-harness/task-harness-act-class.js";
 import type { UserActClass } from "../../task-harness/task-harness-types.js";
-import type { AssembleContextBudgetInput } from "./assemble-request-context-budget.js";
+import type { AssembleContextBudgetInput } from "./context-budget-compaction.js";
 import type { OrchestratorHost } from "./types.js";
 import type { RunHandleHost } from "../host-run-state.js";
 

@@ -21,7 +21,8 @@ import { spendWebCollectionSwitch } from "./loop-guard-budgets.js";
 import { HARNESS_STOP_REASONING_CYCLE_EXHAUSTED } from "../../../display-catalog/harness-stop.js";
 import { verificationOptOut } from "./completion-verification.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
-import type { OrchestratorHost, RunControlState, TurnContext, TurnOutcome } from "./types.js";
+import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
+import type { RunControlState } from "./run-control-types.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import {
   buildToolCycleRecoveryMode,

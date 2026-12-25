@@ -13,7 +13,7 @@
     "agent/formatters/listed-source-citations.ts -> agent/store/agent-store.ts",
     "agent/formatters/source-label-citations.ts -> agent/store/agent-store-types.ts",
     "agent/policy/pre-guard-policy.ts -> agent/orchestrator/harness-message-channel.ts",
-    "agent/policy/pre-guard-policy.ts -> agent/orchestrator/phases/types.ts",
+    "agent/policy/pre-guard-policy.ts -> agent/orchestrator/phases/run-control-types.ts",
     "agent/policy/pre-guard-policy.ts -> agent/orchestrator/run-controls.ts",
     "agent/presentation/companion-mood.ts -> agent/store/agent-store-types.ts",
     "agent/presentation/conversation-outline.ts -> agent/store/agent-store-types.ts",

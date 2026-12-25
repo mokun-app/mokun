@@ -21,7 +21,7 @@
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import { messageContentText } from "../../provider/openai-provider-types.js";
 import type { ControlSignalKind } from "./control-arbitration.js";
-import type { RunControlEntry } from "./phases/types.js";
+import type { RunControlEntry } from "./phases/run-control-types.js";
 import { renderDerivedContextNotices } from "../../provider/history-message-sanitizer.js";
 import { countTokensMemo } from "../../utils/tokenizer.js";
 import { recordRunControlLifecycle } from "./run-control-lifecycle.js";

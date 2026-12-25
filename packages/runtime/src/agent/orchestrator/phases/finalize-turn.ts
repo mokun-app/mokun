@@ -10,7 +10,8 @@
  * `finalize-turn-qa-gate.ts`.
  */
 
-import { runDoneAttemptChecksGate, type DoneCheckHost } from "./finalize-turn-done-checks.js";
+import { runDoneAttemptChecksGate } from "./finalize-turn-done-checks.js";
+import { type DoneCheckHost } from "./finalize-turn-done-check-failures.js";
 import { completeAbortedTurn } from "./abort-summary.js";
 import { runStopHookGate, type StopHookHost } from "./finalize-turn-stop-hook.js";
 import { isSubstantialAssistantAnswer, resolveFinalDeliverText } from "../empty-turn-policy.js";

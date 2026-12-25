@@ -34,95 +34,18 @@ import type { HarnessPolicyEngine } from "../../policy/policy-engine.js";
 import type { ToolOutcomePresentation } from "../../airlock/types.js";
 import type { AgentOrchestratorConfig } from "../types.js";
 import type { SamplingParams } from "../../../models/sampling-policy.js";
-import type { RecoveryModeState } from "../../policy/recovery/recovery-mode.js";
 import type { RunControlOptions } from "../run-controls.js";
-import type { RunGoal } from "../../policy/run-goal-policy.js";
 import type { CompletedTurn, RetryTurn } from "./complete-turn.js";
 import type { UntrustedContentLedger } from "../../provenance/untrusted-content-ledger.js";
-import type { ProviderControlBlock } from "../../../provider/history-message-sanitizer.js";
 import type { DialectLatchState } from "../host-dialect-state.js";
 import type { RunHandleState } from "../host-run-state.js";
 import type { ToolSurfaceState } from "../host-tool-surface-state.js";
 import type { SubmitCounterState } from "../host-submit-counters-state.js";
 import type { SubmitInputState } from "../host-submit-input-state.js";
-
-/** Facts a control may consult to decide it is resolved. Deliberately narrow —
- *  widen only with a named reason. */
-export interface ControlResolutionContext {
-  anchorRecoveryRequired: boolean;
-  filesModifiedCount: number;
-  /** Sticky RecoveryMode kind, or null after `clearRecoveryMode`. */
-  activeRecoveryKind?: string | null;
-  /** Current submit goal, when a control needs to retire after a goal switch. */
-  runGoal?: RunGoal;
-  /** Current stagnant explore streak, used by deferred explore nudges. */
-  exploreOnlyTurns?: number;
-}
+import { type RunControlEntry } from "./run-control-types.js";
 
 /** Provider-neutral control stored before an adapter chooses its wire role. */
 export type { ProviderControlBlock } from "../../../provider/history-message-sanitizer.js";
-
-/** One model-facing control served through the active provider renderer. */
-export interface RunControlEntry {
-  control: ProviderControlBlock;
-  message: ProviderMessage;
-  state?: RunControlState;
-  signal?: import("../control-arbitration.js").ControlSignal;
-  oneShot?: boolean;
-  ttlTurns?: number;
-  timesServed: number;
-  /**
-   * Turns this entry has been *eligible* to serve (survived arbitration).
-   * Serve-time arbitration is non-destructive, so a control silenced by a
-   * stronger recovery must not burn this clock, or it would be deleted as
-   * stale without ever speaking.
-   */
-  turnsAlive?: number;
-  /**
-   * Resolved / retired — deleted on the next `withRunControls` pass.
-   * Dominant recovery controls use this when the recovery condition clears
-   * (write landed, anchor cleared) so they stop occupying the single
-   * dominant slot.
-   */
-  resolved?: boolean;
-  /**
-   * Channel-owned resolution: evaluated by withRunControls EVERY turn (pure,
-   * cheap). When it returns true the entry is retired this turn, whether or
-   * not any registrar remembered to call retireRecoveryRunControl (which
-   * remains as the fast path).
-   */
-  isResolved?: (ctx: ControlResolutionContext) => boolean;
-}
-
-export type RunControlState =
-  | {
-      kind: "recovery-mode";
-      mode: RecoveryModeState;
-      /**
-       * Observation that justifies the recovery (router diagnosis, read count,
-       * failing check). Rendered after the contract as evidence — never as a
-       * second imperative.
-       */
-      evidence?: string;
-    }
-  | {
-      kind: "advisory";
-      summary: string;
-      requiredNextAction?: string;
-      allowedToolFamilies?: string[];
-      forbiddenPatterns?: string[];
-      exitCondition?: string;
-      evidenceScope?: string;
-      family?: import("../control-arbitration.js").ControlSignalKind;
-    }
-  | {
-      kind: "text";
-      summary: string;
-      family?: import("../control-arbitration.js").ControlSignalKind;
-    };
-
-/** The advisory variant of a run-control state: a steer that arms no recovery contract. */
-export type AdvisoryRunControl = Extract<RunControlState, { kind: "advisory" }>;
 
 /**
  * The narrow surface of `AgentOrchestrator` that phase functions call instead

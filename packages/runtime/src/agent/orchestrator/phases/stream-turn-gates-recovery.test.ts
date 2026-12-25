@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { ToolSurfaceState } from "../host-tool-surface-state.js";
 import type { ToolRequestSnapshot } from "../tool-snapshot.js";
+import { handleRepetitionCut } from "./stream-turn-gates-recovery.js";
 import {
   handleMalformedToolJson,
-  handleRepetitionCut,
   MALFORMED_TOOL_JSON_RETRY_LIMIT
-} from "./stream-turn-gates-recovery.js";
+} from "./stream-turn-malformed-json.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import { StreamAccumulator } from "../../dialect/stream-accumulator.js";
 import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";

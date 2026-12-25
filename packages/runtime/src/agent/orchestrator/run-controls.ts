@@ -7,7 +7,8 @@
 
 import { messageContentText } from "../../provider/openai-provider-types.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
-import type { OrchestratorHost, RunControlEntry, RunControlState } from "./phases/types.js";
+import type { OrchestratorHost } from "./phases/types.js";
+import type { RunControlEntry, RunControlState } from "./phases/run-control-types.js";
 import type { RunHandleHost } from "./host-run-state.js";
 import type { SubmitInputHost } from "./host-submit-input-state.js";
 import { isAttachmentContextBlock } from "../../provider/tail-volatility.js";

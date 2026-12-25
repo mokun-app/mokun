@@ -21,15 +21,13 @@ import type {
   RecoveryScope
 } from "./orchestrator/recovery/recovery-engine.js";
 import type { WarmTurnSurface } from "./warm-side-call.js";
-import type { RunControlEntry } from "./orchestrator/phases/types.js";
+import type { RunControlEntry } from "./orchestrator/phases/run-control-types.js";
 import { AgentOrchestratorState } from "./orchestrator/orchestrator-state.js";
 import { invokeOrchestratorLoopRecovery } from "./orchestrator/loop-recovery.js";
 import { runOrchestratorLoop } from "./orchestrator/phases/run-loop.js";
 import { whenStopHooksSettled } from "./orchestrator/phases/finalize-turn-stop-hook.js";
-import {
-  bootstrapOrchestrator,
-  wirePermissionMiddleware
-} from "./orchestrator/instance-bootstrap.js";
+import { bootstrapOrchestrator } from "./orchestrator/instance-bootstrap.js";
+import { wirePermissionMiddleware } from "./orchestrator/instance-bootstrap-permission.js";
 import {
   maybeRedirectWebCollectionDetour as redirectWebCollectionDetour,
   type WebCollectionDetourRedirectInput

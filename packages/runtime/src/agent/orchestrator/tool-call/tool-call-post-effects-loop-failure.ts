@@ -9,7 +9,7 @@ import { parseMcpServerId } from "../../../tools/mcp-tool-policy.js";
 import { buildFailureRecoveryMode } from "../../policy/recovery/recovery-mode.js";
 
 import { parseToolPath } from "./tool-call-parsing.js";
-import { isToolError } from "../tool-executor.js";
+import { isToolError } from "../tool-result-report.js";
 import { didOnlyRefuseAndNeverRun } from "../turn-budget-rollback.js";
 import {
   MCP_DOWN_NOTICE_LIMIT,
@@ -27,7 +27,7 @@ import {
   HARNESS_STOP_TOOL_FAILURES
 } from "../../../display-catalog/harness-stop.js";
 import { truncate } from "../../../utils/text-utils.js";
-import type { AdvisoryRunControl } from "../phases/types.js";
+import type { AdvisoryRunControl } from "../phases/run-control-types.js";
 
 /**
  * A call that failed the way the streak exists to catch: it produced an error

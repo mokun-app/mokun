@@ -4,11 +4,8 @@ import { describe, expect, it } from "vitest";
 import { renderSessionMessage } from "../session/session-messages.js";
 import { wrapOutsideContent } from "../provenance/user-authored-text.js";
 
-import {
-  extractCarriedBridgeSections,
-  extractStructuredBridgeSeed,
-  extractWorkplanExcerpt
-} from "./context-bridge.js";
+import { extractStructuredBridgeSeed, extractWorkplanExcerpt } from "./context-bridge.js";
+import { extractCarriedBridgeSections } from "./context-bridge-scan.js";
 import {
   formatStructuredContextBridge,
   verifyContextBridgeFidelity

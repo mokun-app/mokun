@@ -19,7 +19,7 @@ import {
 export interface ToolGuardSink extends PolicyGuardSink {
   addStructuredControl(
     key: string,
-    state: import("../phases/types.js").RunControlState,
+    state: import("../phases/run-control-types.js").RunControlState,
     options?: import("../run-controls.js").RunControlOptions
   ): void;
   recordTurnFailed(): void;

@@ -7,7 +7,7 @@ import {
   renderRecoveryModeMessageWithEvidence
 } from "../policy/steering-render.js";
 import type { ControlSignalKind } from "./control-arbitration.js";
-import type { RunControlState } from "./phases/types.js";
+import type { RunControlState } from "./phases/run-control-types.js";
 import type { RunControlHost } from "./run-controls.js";
 
 function formatAdvisoryState(

@@ -11,7 +11,8 @@
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import type { SteeredUserInput } from "../types.js";
 import { noteUntrustedProse } from "../../provenance/semantic-provenance.js";
-import type { OrchestratorHost, RunControlState } from "./types.js";
+import type { OrchestratorHost } from "./types.js";
+import type { RunControlState } from "./run-control-types.js";
 
 type SteerHost = Pick<OrchestratorHost, "takeSteerMessages" | "untrustedContentLedger"> &
   RunControlHost;

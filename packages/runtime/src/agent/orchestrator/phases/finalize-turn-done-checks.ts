@@ -29,15 +29,8 @@ import {
   hashEvidenceValue,
   type EvidenceLedger
 } from "../../evidence/evidence-ledger.js";
-import {
-  hasFreshVerificationSatisfied,
-  outcomeFromVerificationResult,
-  preexistingFailureResult,
-  recordVerificationEvidence
-} from "../../evidence/verification-evidence.js";
 import { decodeOpenWorkNote } from "../../done-arbitration.js";
 import { HARNESS_STOP_QA_GATE } from "../../../display-catalog/harness-stop.js";
-import { QA_CODE_FILE_RE } from "../../qa-gate.js";
 import {
   runUserCommandDetailed,
   runWithUserCommandAbort
@@ -52,25 +45,27 @@ import {
 } from "../../../tools/project-test-resolve.js";
 import { environmentBlockedReason } from "../../../tools/test-environment.js";
 import { isTestFilePath } from "../../../workspace/workspace-scan-utils.js";
-import { truncate } from "../../../utils/text-utils.js";
-import {
-  detectWorkspaceManifest,
-  workspaceRunnablePreflight
-} from "../../../tools/runnable-preflight.js";
 import { RECOVERY_EVIDENCE_SCOPE } from "../../policy/recovery/recovery-evidence-scope.js";
 import { buildVerificationBlockedRecoveryMode } from "../../policy/recovery/recovery-mode.js";
-import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
+import { setStructuredRunControl } from "../run-controls.js";
 import { retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
-import type { CompletionGateHost } from "./finalize-turn-qa-gate.js";
 import { verificationOptOut } from "./completion-verification.js";
 import { acceptOpenWork } from "./finalize-turn-open-work.js";
-import { attributeFailure, checkResultText, type CheckRerun } from "./done-check-baseline.js";
-import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
+import { type CheckRerun } from "./done-check-baseline.js";
+import type { TurnOutcome } from "./types.js";
+import { runProjectCompileFloor } from "./finalize-turn-compile-floor.js";
+import {
+  type DoneCheckFailure,
+  type DoneCheckGateOptions,
+  MAX_FAILURE_OUTPUT_CHARS,
+  formatOwnFailures,
+  noteDetailOf,
+  ownFailures
+} from "./finalize-turn-done-check-failures.js";
 
 export const AFFECTED_TESTS_CHECK_ID = "affected_tests";
-export const PROJECT_COMPILE_CHECK_ID = "stack_runnable_preflight";
 export const AFFECTED_TESTS_RETRY_LIMIT = 3; // @provenance cap
-export const PROJECT_COMPILE_RETRY_LIMIT = 3; // @provenance cap
+// @provenance cap
 /**
  * The full suite stands in for affected tests only while it is cheap enough to
  * run at every Done attempt. Once a run that was not cancelled took longer
@@ -86,48 +81,6 @@ export const FULL_SUITE_DONE_BUDGET_MS = 90_000;
  */
 const FULL_SUITE_OVER_BUDGET_TTL_MS = 86_400_000;
 const FULL_SUITE_OVER_BUDGET_CHECK_ID = "affected_tests_full_over_budget";
-const MAX_FAILURE_OUTPUT_CHARS = 2_400;
-/**
- * Failure lines a delivered note quotes: enough to name the red check, short
- * enough to stay one list item.
- * @provenance design
- */
-const NOTE_FAILURE_LINES = 3;
-/**
- * Characters of those lines in the note.
- * @provenance cap
- */
-const NOTE_FAILURE_CHARS = 240;
-
-export type DoneCheckHost = RunControlHost &
-  CompletionGateHost &
-  Parameters<typeof stopWithAnswer>[0] &
-  Pick<
-    OrchestratorHost,
-    "finalQaGateMode" | "preRunTree" | "recordRecovery" | "responseMode" | "workspaceRoot"
-  >;
-
-interface DoneCheckGateOptions {
-  host: DoneCheckHost;
-  tctx: TurnContext;
-  discardCurrentAssistantTurn: (auditCode?: string) => boolean;
-  assistantText: string;
-}
-
-interface DoneCheckFailure {
-  checkId: string;
-  causeCode: string;
-  cause: string;
-  remedy: string;
-  headline: string;
-  stopHeading: string;
-  evidence: string;
-  limit: number;
-  /** What a delivered note calls the check, and the first failure lines it quotes. */
-  noteLabel: string;
-  noteDetail: string;
-}
-
 export async function runDoneAttemptChecksGate(
   options: DoneCheckGateOptions
 ): Promise<TurnOutcome | null> {
@@ -171,84 +124,6 @@ function settleFailure(
 function onlyTestSourcesChanged(changed: readonly string[]): boolean {
   const sources = changed.filter(isTestableSourceChange);
   return sources.length > 0 && sources.every(isTestFilePath);
-}
-
-/** The first failure lines as one list-item line. */
-function noteDetailOf(own: readonly string[]): string {
-  const lines = own.flatMap((entry) => entry.split("\n")).filter((line) => line.trim() !== "");
-  return truncate(lines.slice(0, NOTE_FAILURE_LINES).join(" | "), NOTE_FAILURE_CHARS);
-}
-
-async function runProjectCompileFloor(
-  options: DoneCheckGateOptions,
-  changed: string[]
-): Promise<DoneCheckFailure | "aborted" | null> {
-  const { host, tctx } = options;
-  const { evidenceLedger } = tctx.loopCtx;
-  if (!changed.some((filePath) => QA_CODE_FILE_RE.test(filePath))) return null;
-  if (detectWorkspaceManifest(host.workspaceRoot) === null) return null;
-  const evidenceArgs = {
-    ledger: evidenceLedger,
-    workspaceRoot: host.workspaceRoot,
-    checkId: PROJECT_COMPILE_CHECK_ID,
-    subjects: changed
-  };
-  if (await hasFreshVerificationSatisfied(evidenceArgs)) return null;
-
-  host.transitionTurn("verifying", "project_compile");
-  let raw: string;
-  try {
-    raw = await runWithUserCommandAbort(tctx.abortSignal, () =>
-      workspaceRunnablePreflight(host.workspaceRoot, false)
-    );
-  } catch (error) {
-    console.warn("[done-checks] project compile check could not run:", error);
-    return null;
-  }
-  if (tctx.abortSignal?.aborted) return "aborted";
-  let own: string[] = [];
-  if (outcomeFromVerificationResult(raw).outcome === "fail") {
-    own = await ownFailures(
-      options,
-      changed,
-      PROJECT_COMPILE_CHECK_ID,
-      checkResultText(raw),
-      async (root) => {
-        const baseline = await workspaceRunnablePreflight(root, false);
-        return {
-          text: checkResultText(baseline),
-          failed: outcomeFromVerificationResult(baseline).outcome === "fail"
-        };
-      }
-    );
-    if (own.length === 0) {
-      // Only failures the project already had: recorded as satisfied for this
-      // content so the unchanged tree is not re-checked at the next attempt.
-      raw = preexistingFailureResult(
-        "Compile/type check: only failures that existed before this run."
-      );
-    }
-  }
-  await recordVerificationEvidence({
-    ledger: evidenceLedger,
-    workspaceRoot: host.workspaceRoot,
-    subjects: changed,
-    results: [{ name: PROJECT_COMPILE_CHECK_ID, content: raw }]
-  });
-  if (own.length === 0) return null;
-  const evidence = formatOwnFailures(own);
-  return {
-    checkId: PROJECT_COMPILE_CHECK_ID,
-    causeCode: "project_compile_failed",
-    cause: "project compile/type check failed",
-    remedy: "fix the compile/type errors, then finish",
-    headline: "The project no longer compiles / type-checks after your changes.",
-    stopHeading: "Project compile/type check still fails:",
-    evidence,
-    limit: PROJECT_COMPILE_RETRY_LIMIT,
-    noteLabel: "Project compile/type check",
-    noteDetail: noteDetailOf(own)
-  };
 }
 
 /**
@@ -398,43 +273,6 @@ function recordFullSuiteOverBudget(
       ttl: FULL_SUITE_OVER_BUDGET_TTL_MS
     }
   });
-}
-
-/**
- * The failure lines this run caused. Pre-existing ones are reported to the
- * user once (execution signal) and never block.
- */
-async function ownFailures(
-  options: DoneCheckGateOptions,
-  changed: string[],
-  checkId: string,
-  postText: string,
-  rerun: CheckRerun
-): Promise<string[]> {
-  const { host } = options;
-  host.transitionTurn("verifying", `${checkId}_baseline`);
-  let attribution;
-  try {
-    attribution = await attributeFailure({
-      workspaceRoot: host.workspaceRoot,
-      source: host.preRunTree,
-      changedFiles: changed,
-      postText,
-      rerun
-    });
-  } catch (error) {
-    console.warn(`[done-checks] could not attribute ${checkId} failures:`, error);
-    return [postText.trim() || `${checkId} failed`];
-  }
-  return attribution.own;
-}
-
-function formatOwnFailures(own: readonly string[]): string {
-  const shown = own.slice(0, 40).join("\n");
-  return `Failures introduced by this run (${own.length}; pre-existing ones are not listed):\n${shown}`.slice(
-    0,
-    MAX_FAILURE_OUTPUT_CHARS
-  );
 }
 
 function blockDone(

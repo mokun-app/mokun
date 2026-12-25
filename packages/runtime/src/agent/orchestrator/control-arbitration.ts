@@ -26,7 +26,7 @@
  * mints a fresh key every call) can never get from key equality alone.
  */
 
-import type { RunControlEntry } from "./phases/types.js";
+import type { RunControlEntry } from "./phases/run-control-types.js";
 import type { RunSteeringState } from "./loop-turn/loop-turn-steering-state.js";
 import { NOTICE_HEAD_TRAITS } from "../../utils/control-notice-heads.js";
 import { isAttachmentContextBlock } from "../../provider/tail-volatility.js";

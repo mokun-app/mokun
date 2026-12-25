@@ -12,7 +12,7 @@ import {
 } from "./run-control-pressure.js";
 import { controlBytesWrittenThisTurn, controlWriteBytes } from "./run-control-delivery.js";
 import { appendEphemeralTails } from "./phases/assemble-request-tails.js";
-import type { RunControlEntry } from "./phases/types.js";
+import type { RunControlEntry } from "./phases/run-control-types.js";
 import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import { RunHandleState } from "./host-run-state.js";
 import { SubmitInputState } from "./host-submit-input-state.js";

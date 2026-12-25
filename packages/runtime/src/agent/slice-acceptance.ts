@@ -5,7 +5,7 @@ import {
 } from "./evidence/verification-evidence.js";
 import type { EvidenceLedger } from "./evidence/evidence-ledger.js";
 import type { RequirementStore } from "./evidence/requirement-store.js";
-import type { AdvisoryRunControl } from "./orchestrator/phases/types.js";
+import type { AdvisoryRunControl } from "./orchestrator/phases/run-control-types.js";
 import { dynamicEvidenceScope } from "./policy/recovery/recovery-evidence-scope.js";
 import type { HarnessCheckName } from "./workplan/types.js";
 

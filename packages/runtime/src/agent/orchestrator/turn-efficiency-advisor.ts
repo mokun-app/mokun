@@ -16,7 +16,7 @@
  */
 
 import { hasControlMomentum, type ControlMomentumState } from "./control-arbitration.js";
-import type { RunControlState } from "./phases/types.js";
+import type { RunControlState } from "./phases/run-control-types.js";
 import { isWorkspaceDiscoveryCall } from "./tool-progress-classes.js";
 import { resolveWorkspaceReadSeek } from "../../tools/workspace/workspace-read-seek-policy.js";
 import {

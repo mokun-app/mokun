@@ -41,7 +41,7 @@ import { FULL_FILE_REWRITE_TOOLS, toolCallWritesFiles } from "../../tools/tool-e
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import { exploreCallReadOnly } from "./tool-utils.js";
 import { markProgramResult } from "./sub-agent-write-tracking.js";
-import { isToolError } from "../orchestrator/tool-executor.js";
+import { isToolError } from "../orchestrator/tool-result-report.js";
 import { parentAuthoredPath, parentModifiedPathSinceSpawn } from "./sub-agent-executor-helpers.js";
 import {
   fingerprintAppendContent,

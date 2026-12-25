@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { resolveModelRuntimeProfile } from "../../../models/model-runtime-profile.js";
+import { renderTransportMeasurement } from "./assemble-request-context-budget.js";
 import {
-  renderTransportMeasurement,
   type AssembleContextBudgetHost,
   type AssembleContextBudgetInput
-} from "./assemble-request-context-budget.js";
+} from "./context-budget-compaction.js";
 
 const MODEL = "gpt-5";
 

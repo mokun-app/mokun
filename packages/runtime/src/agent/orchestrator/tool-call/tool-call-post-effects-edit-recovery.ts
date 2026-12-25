@@ -23,7 +23,7 @@ import {
   type MatchMissAnchor
 } from "../edit-recovery-policy.js";
 import { parseToolPath, parseWriteToolPaths, readTargetPaths } from "./tool-call-parsing.js";
-import { isToolError } from "../tool-executor.js";
+import { isToolError } from "../tool-result-report.js";
 import {
   isAnchorRecoveryGuardFailure,
   type PostEffectContext,

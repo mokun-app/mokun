@@ -14,7 +14,7 @@ import {
   sliceScopeAdvisory,
   type SliceWriteViolation
 } from "./slice-write-policy.js";
-import type { AdvisoryRunControl } from "./phases/types.js";
+import type { AdvisoryRunControl } from "./phases/run-control-types.js";
 import type { ShellWorkspaceEffects } from "../../tools/shell/shell-effects.js";
 
 export interface ShellSliceRemediation {

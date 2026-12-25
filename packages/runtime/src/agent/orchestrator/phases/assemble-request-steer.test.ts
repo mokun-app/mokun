@@ -12,7 +12,7 @@ import {
   buildMidRunUserInputControl,
   drainSteeredUserInput
 } from "./assemble-request-steer.js";
-import type { RunControlEntry } from "./types.js";
+import type { RunControlEntry } from "./run-control-types.js";
 import { RunHandleState } from "../host-run-state.js";
 
 function runHandles(loopCtx: LoopTurnContext, canary: string): RunHandleState {

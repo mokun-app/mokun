@@ -27,7 +27,7 @@ import {
 import { formatToolDiagnosticEnvelope } from "../../../tools/tool-result/tool-diagnostic-envelope.js";
 import { resolveHarnessBudgetLimit } from "../../policy/harness-strictness.js";
 import { EMPTY_LINE_BASELINE } from "../../line-fingerprint.js";
-import { isToolError } from "../tool-executor.js";
+import { isToolError } from "../tool-result-report.js";
 import { callNeverRan } from "../turn-budget-rollback.js";
 import { isPartialReplaceCommit } from "../../../tools/workspace/workspace-write.js";
 import { type PostEffectContext, WRITE_TOOLS } from "./tool-call-post-effects-context.js";

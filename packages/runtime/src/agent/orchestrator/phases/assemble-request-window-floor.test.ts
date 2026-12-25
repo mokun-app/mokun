@@ -8,7 +8,7 @@ import {
   resetLearnedProviderContextLimit
 } from "../prompt-compaction-policy.js";
 import { resolvePromptBudgetForFixedRequest } from "./assemble-request-window-floor.js";
-import type { AssembleContextBudgetInput } from "./assemble-request-context-budget.js";
+import type { AssembleContextBudgetInput } from "./context-budget-compaction.js";
 
 const MODEL = "window-floor-test-model";
 const FIXED_WORDS = 3_000;

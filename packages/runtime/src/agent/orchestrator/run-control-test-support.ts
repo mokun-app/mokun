@@ -6,7 +6,7 @@
 import { resolveRecoveryRunControl } from "./run-control-recovery.js";
 import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import type { RunControlOptions } from "./run-controls.js";
-import type { RunControlState } from "./phases/types.js";
+import type { RunControlState } from "./phases/run-control-types.js";
 
 export function armingStructuredControl(
   loopCtx: LoopTurnContext,

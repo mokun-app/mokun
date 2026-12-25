@@ -6,7 +6,7 @@
  */
 
 import { toolCallWritesFiles, toolClosesTurn } from "../../tools/tool-effects.js";
-import { isToolError } from "./tool-executor.js";
+import { isToolError } from "./tool-result-report.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 
 /**

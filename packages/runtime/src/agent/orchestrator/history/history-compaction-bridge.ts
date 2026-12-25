@@ -18,7 +18,7 @@ import {
   buildCompactionSummaryPrompt,
   verifyContextBridgeFidelity
 } from "../context-bridge-render.js";
-import type { HistoryCompactionHost } from "./history-compaction.js";
+import type { HistoryCompactionHost } from "./history-compaction-window.js";
 import type { CompactionBridgeTurn, HistoryCompactionOptions } from "./history-manager-types.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 

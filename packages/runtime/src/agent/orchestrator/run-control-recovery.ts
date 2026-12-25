@@ -4,7 +4,7 @@
  * slot (`LoopTurnContext.armRecoveryMode`).
  */
 
-import type { RunControlState } from "./phases/types.js";
+import type { RunControlState } from "./phases/run-control-types.js";
 import { isTransientRecoveryMode } from "../policy/recovery/recovery-mode.js";
 import type { RunControlHost, RunControlOptions } from "./run-controls.js";
 

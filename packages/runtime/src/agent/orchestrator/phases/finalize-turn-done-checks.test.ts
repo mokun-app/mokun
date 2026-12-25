@@ -69,12 +69,9 @@ vi.mock("../../sub-agent/sub-agent-worktree.js", () => ({
   removeSubAgentWorktree: async () => undefined
 }));
 
-const {
-  runDoneAttemptChecksGate,
-  AFFECTED_TESTS_RETRY_LIMIT,
-  PROJECT_COMPILE_RETRY_LIMIT,
-  FULL_SUITE_DONE_BUDGET_MS
-} = await import("./finalize-turn-done-checks.js");
+const { runDoneAttemptChecksGate, AFFECTED_TESTS_RETRY_LIMIT, FULL_SUITE_DONE_BUDGET_MS } =
+  await import("./finalize-turn-done-checks.js");
+const { PROJECT_COMPILE_RETRY_LIMIT } = await import("./finalize-turn-compile-floor.js");
 
 function setup(
   options: {

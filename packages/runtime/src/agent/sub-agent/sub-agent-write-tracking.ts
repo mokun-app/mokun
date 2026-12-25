@@ -14,7 +14,7 @@ import { resolveObservedWritePaths, toolCallWritesFiles } from "../../tools/tool
 import { isPartialReplaceCommit } from "../../tools/workspace/workspace-write.js";
 import { renderWriteLedger } from "../orchestrator/write-ledger-message.js";
 import { isNoopWriteResult } from "../orchestrator/write-churn-policy.js";
-import { isToolError } from "../orchestrator/tool-executor.js";
+import { isToolError } from "../orchestrator/tool-result-report.js";
 import {
   fingerprintAppendContent,
   parseToolContent
