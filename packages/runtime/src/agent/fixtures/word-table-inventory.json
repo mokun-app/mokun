@@ -51,11 +51,6 @@
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
     },
-    "agent/orchestrator/phases/done-check-baseline.ts": {
-      "count": 2,
-      "kind": "code-or-enum",
-      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
-    },
     "agent/orchestrator/provider-context-rejection.ts": {
       "count": 1,
       "kind": "tool-output",
@@ -75,6 +70,11 @@
       "count": 1,
       "kind": "code-or-enum",
       "note": "tool-name lists (the workspace discovery / research / mutation classes)"
+    },
+    "tools/failure-lines.ts": {
+      "count": 2,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
     },
     "tools/tool-result-budget.ts": {
       "count": 1,

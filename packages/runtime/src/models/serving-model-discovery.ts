@@ -4,8 +4,8 @@
  * whether an observed descriptor is relevant to the requested model.
  */
 import { createHash } from "node:crypto";
-import { dialectFromChatTemplate } from "../agent/dialect/dialect-registry.js";
-import type { Dialect } from "../agent/dialect/dialect-types.js";
+import { dialectFromChatTemplate } from "./chat-template-dialect.js";
+import type { Dialect } from "../contracts/model-dialect.js";
 import { credibleTokens } from "./serving-metadata-probe.js";
 import { asNonEmptyString, asRecord } from "../utils/unknown-record.js";
 import { trimTrailing } from "../utils/char-trim.js";

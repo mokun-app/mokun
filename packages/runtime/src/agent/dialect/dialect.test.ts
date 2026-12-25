@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  dialectFromChatTemplate,
-  getDialectDefinition,
-  preferredDialect
-} from "./dialect-registry.js";
+import { getDialectDefinition, preferredDialect } from "./dialect-registry.js";
+import { dialectFromChatTemplate } from "../../models/chat-template-dialect.js";
 import { extractInbandCalls, extractLeakedInbandCalls } from "./inband-extract.js";
 import {
   applyInbandDialectToRequest,

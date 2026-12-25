@@ -1,5 +1,5 @@
 import path from "node:path";
-import { sameFailureAsBaseline } from "../agent/orchestrator/phases/done-check-baseline.js";
+import { sameFailureAsBaseline } from "./failure-lines.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { ProjectVerifyOptions } from "./project-verifier.js";
 import type { ProjectVerifyCheck } from "./project-verify-static-checks.js";

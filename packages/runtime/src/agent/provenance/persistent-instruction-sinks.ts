@@ -20,7 +20,7 @@ import {
   INSTRUCTION_BASENAMES,
   ROOT_ONLY_INSTRUCTION_REL_PATHS
 } from "../../tools/project-instructions.js";
-import { PROJECT_AGENT_DEFINITION_REL_DIRS } from "../sub-agent/agent-definitions.js";
+import { PROJECT_AGENT_DEFINITION_REL_DIRS } from "../../contracts/agent-definition-dirs.js";
 import { SKILL_FILE } from "../../skills/skill-discovery-walk.js";
 import { HOME_SKILL_REL_DIRS, PROJECT_SKILL_REL_DIRS } from "../../utils/skill-paths.js";
 

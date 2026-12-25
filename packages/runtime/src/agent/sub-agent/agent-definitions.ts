@@ -41,6 +41,7 @@ import {
   type AgentFields
 } from "./agent-definition-fields.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
+import { PROJECT_AGENT_DEFINITION_REL_DIRS } from "../../contracts/agent-definition-dirs.js";
 
 export type SubAgentDefinitionSource =
   "project" | "user" | "claude-project" | "claude-user" | "claude-plugin";
@@ -101,11 +102,7 @@ export function isValidAgentName(name: string): boolean {
   return NAME_RE.test(name) && !RESERVED_NAMES.has(name.toLowerCase());
 }
 
-/** Project-relative folders whose `*.md` files define named agents. */
-export const PROJECT_AGENT_DEFINITION_REL_DIRS = {
-  mokun: ".mokun/agents",
-  claude: ".claude/agents"
-} as const;
+export { PROJECT_AGENT_DEFINITION_REL_DIRS };
 
 function definitionDirs(paths: SubAgentDefinitionPaths): Array<{
   dir: string;

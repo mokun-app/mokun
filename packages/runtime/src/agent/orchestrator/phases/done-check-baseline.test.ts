@@ -12,10 +12,9 @@ import {
   attributeFailure,
   checkResultText,
   failureLinesNamingChangedFiles,
-  newFailureLines,
-  normalizeFailureLine,
   runOnPreRunTree
 } from "./done-check-baseline.js";
+import { newFailureLines, normalizeFailureLine } from "../../../tools/failure-lines.js";
 
 describe("failure attribution", () => {
   it("normalizes positions and durations but keeps error codes", () => {
