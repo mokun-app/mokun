@@ -1,4 +1,4 @@
-import type { MessageCitation } from "../store/agent-store.js";
+import type { MessageCitation } from "../../contracts/message-citation.js";
 import { trimTrailing } from "../../utils/char-trim.js";
 
 /**

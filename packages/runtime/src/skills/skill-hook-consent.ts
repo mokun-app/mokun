@@ -50,7 +50,7 @@ import {
 } from "../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import { phrasedQuestion } from "../display-catalog/user-input-phrases.js";
-import type { NoticeArgsByKind } from "../agent/store/agent-store-types.js";
+import type { NoticeArgsByKind } from "../display-catalog/notice-types.js";
 import type { ParkUserInput } from "../mcp/mcp-elicitation.js";
 import { canonicalJson } from "../utils/canonical-json.js";
 import { displayCode, displayInline } from "../utils/skill-hook-display.js";

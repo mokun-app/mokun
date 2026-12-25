@@ -6,7 +6,7 @@
  * expose their inventory only.
  */
 
-import type { DocumentAttachmentContext } from "../agent/composer/composer-resume.js";
+import type { DocumentAttachmentContext } from "./attachment-types.js";
 import { listZipArchive } from "../tools/document/archive-read.js";
 import { extractDocumentArtifact } from "../tools/document/extract-artifact.js";
 import type { DocumentArtifact } from "../tools/document/types.js";

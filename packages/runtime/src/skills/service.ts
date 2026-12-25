@@ -20,7 +20,7 @@ import {
   type SlashCommandResult
 } from "./slash-handler.js";
 import { resolveSkillInjectionTokenBudget } from "./skill-injection-budget.js";
-import type { ComposerCommandHint } from "../agent/commands.js";
+import type { ComposerCommandHint } from "../contracts/composer-command-hint.js";
 import {
   projectSkillsOntoSurface,
   skillMatchesSurface,

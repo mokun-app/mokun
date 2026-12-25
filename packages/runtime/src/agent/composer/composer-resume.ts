@@ -7,19 +7,11 @@ import path from "node:path";
 
 import type { AgentState, StoreDocumentAttachment } from "../store/agent-store.js";
 import type { ImageAttachment } from "../../image/types.js";
-import type { DocumentKind, DocumentUnit } from "../../tools/document/types.js";
 import { filterTodosForActiveEpoch } from "../presentation/todo-obligation-scope.js";
 import { userAuthoredText } from "../provenance/user-authored-text.js";
+import type { DocumentAttachmentContext } from "../../attachments/attachment-types.js";
 
-export interface DocumentAttachmentContext extends StoreDocumentAttachment {
-  text: string;
-  /** Citation label for the current submit (`A1`, …). */
-  sourceLabel?: string;
-  kind?: DocumentKind;
-  units?: DocumentUnit[];
-  visionCapable?: boolean;
-  truncated?: boolean;
-}
+export type { DocumentAttachmentContext };
 
 export function toStoreDocumentAttachment(doc: DocumentAttachmentContext): StoreDocumentAttachment {
   return {

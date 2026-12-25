@@ -14,7 +14,7 @@
 import path from "node:path";
 
 import type { ImageAttachment } from "../../image/types.js";
-import type { DocumentAttachmentContext } from "../../agent/composer/composer-resume.js";
+import type { DocumentAttachmentContext } from "../../attachments/attachment-types.js";
 import { renderDocumentVisionPages } from "./page-render.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 

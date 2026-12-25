@@ -639,3 +639,7 @@ export interface LiveTurnPresentation {
    */
   bodiesDeferred?: boolean;
 }
+
+/** The shapes an inline widget in an answer can take. */
+export type InlineWidgetKind =
+  "table" | "cards" | "checklist" | "metric-strip" | "timeline" | "image-gallery" | "chart";

@@ -18,7 +18,7 @@ import { randomUUID } from "node:crypto";
 import { unlink } from "node:fs/promises";
 import path from "node:path";
 
-import type { DocumentAttachmentContext } from "../agent/composer/composer-resume.js";
+import type { DocumentAttachmentContext } from "./attachment-types.js";
 import type { ImageAttachment } from "../image/types.js";
 import { safeUploadFilename } from "../chat/upload-files.js";
 import { classifyAttachmentFile } from "./attachment-classify.js";

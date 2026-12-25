@@ -1,6 +1,6 @@
 /** Composer slash-command descriptors for discovered skills. */
 
-import type { ComposerCommandHint } from "../agent/commands.js";
+import type { ComposerCommandHint } from "../contracts/composer-command-hint.js";
 import type { DiscoveredSkillMeta } from "./lazy-loader.js";
 
 /**

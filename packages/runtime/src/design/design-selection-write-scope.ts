@@ -17,7 +17,7 @@ import { readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { StoreAttachmentReference } from "../agent/store/agent-store-types.js";
+import type { StoreAttachmentReference } from "../attachments/attachment-types.js";
 import { diffHunks } from "../tools/workspace-write/diff.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { selectionRanges } from "./design-selection-context.js";
