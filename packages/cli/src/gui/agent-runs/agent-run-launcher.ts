@@ -13,9 +13,7 @@ import {
   noteSuppressedError,
   QUIET_RUN_INSTRUCTION,
   workflowRunInstruction,
-  renameSession,
   sessionActivityOf,
-  setSessionOrigin,
   unknownErrorMessage,
   withSessionThinkingState,
   wrapOutsideContent,
@@ -26,7 +24,6 @@ import {
 
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import { ownProcessStartedAt } from "@mokun/runtime";
-import { saveSessionScope } from "../session-persist.js";
 import type { SessionScope } from "../session-scope.js";
 import { agentTitle, entryNotifyMode, runProjectOf, type AgentProject } from "@mokun/runtime";
 import { acquireRunChat, enqueueRun, watchQueuedRun, type RunChat } from "./agent-run-chat.js";
@@ -90,9 +87,9 @@ function recordWhenSaved(
   const attempt = () => {
     if (done || !scope.store.getState().messages.some((m) => m.role === "user")) return;
     done = true;
-    saveSessionScope(ctx, scope);
-    setSessionOrigin(scope.sessionId, origin);
-    renameSession(scope.sessionId, title);
+    ctx.runSessions.save(scope);
+    ctx.runSessions.setOrigin(scope.sessionId, origin);
+    ctx.runSessions.rename(scope.sessionId, title);
     ctx.ipcServer.broadcastSessionListUpdated();
   };
   const unsubscribe = scope.store.subscribe(attempt);
@@ -297,7 +294,7 @@ function beginRun(
   ctx: GuiRuntimeContext,
   request: AgentRunRequest,
   home: AgentProject,
-  chat: RunChat,
+  chat: RunChat<SessionScope>,
   markRecorded: () => void
 ) {
   const { entry, kind } = request;

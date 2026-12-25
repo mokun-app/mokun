@@ -1,30 +1,14 @@
-import { runAgentScript, type ScriptRunResult } from "@mokun/runtime";
+import type { RunChatHost, RunChatScope, ScriptRunResult } from "@mokun/runtime";
 import { describe, expect, it, vi } from "vitest";
 
-import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import type { SessionScope } from "../session-scope.js";
 import { executeScriptRun } from "./agent-script-run.js";
 
-vi.mock("@mokun/runtime", () => ({ runAgentScript: vi.fn() }));
-vi.mock("../session-persist.js", () => ({ saveSessionScope: vi.fn() }));
+type ScriptHost = Pick<RunChatHost, "sessionHost" | "runSessions">;
 
 describe("a script run whose chat goes away", () => {
   it("aborts the command and records the run as cancelled", async () => {
     const listeners = new Set<() => void>();
-    const ctx = {
-      sessionHost: {
-        onActivityChange: (listener: () => void) => {
-          listeners.add(listener);
-          return () => listeners.delete(listener);
-        }
-      }
-    } as unknown as GuiRuntimeContext;
-    const applyNotice = vi.fn();
-    const scope = {
-      sessionId: "run-1",
-      store: { applyUserMessage: vi.fn(), applyNotice }
-    } as unknown as SessionScope;
-    vi.mocked(runAgentScript).mockImplementation(
+    const runScript = vi.fn<ScriptHost["runSessions"]["runScript"]>(
       ({ signal }) =>
         new Promise<ScriptRunResult>((resolve) => {
           signal!.addEventListener("abort", () =>
@@ -32,6 +16,20 @@ describe("a script run whose chat goes away", () => {
           );
         })
     );
+    const ctx = {
+      sessionHost: {
+        onActivityChange: (listener: () => void) => {
+          listeners.add(listener);
+          return () => listeners.delete(listener);
+        }
+      },
+      runSessions: { runScript, save: vi.fn() }
+    } as unknown as ScriptHost;
+    const applyNotice = vi.fn();
+    const scope = {
+      sessionId: "run-1",
+      store: { applyUserMessage: vi.fn(), applyNotice }
+    } as unknown as RunChatScope & { disposed?: boolean };
     const update = vi.fn();
     const run = executeScriptRun(ctx, {
       scope,

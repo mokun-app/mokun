@@ -74,6 +74,7 @@ import {
 } from "./gui/runtime-boot-wiring.js";
 import { createServingProbeCaches, wireModelCatalog } from "./gui/model-catalog-wiring.js";
 import { modelEndpoints } from "./gui/model-endpoints.js";
+import { runSessionsOf } from "./gui/run-sessions.js";
 
 // ── Server entry point ────────────────────────────────────────────────────────
 
@@ -160,6 +161,7 @@ export async function bootRuntime(
   ctx.configDir = getGlobalConfigDirFromEnv({ homeDir: os.homedir() });
 
   ctx.modelEndpoints = modelEndpoints;
+  ctx.runSessions = runSessionsOf(ctx);
   ctx.focusedProjectRoot = () => focusedProject(ctx).root;
 
   // Learned token calibration and deadlines, and the accepted git control

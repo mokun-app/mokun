@@ -4,11 +4,8 @@
 // model-less run can honestly show: the agent's instruction as the opening
 // user row and the result as a display-only notice (never an assistant turn).
 // Empty stdout is a quiet run; a non-zero exit fails it with the stderr excerpt.
-import { runAgentScript, type ScriptRunResult } from "@mokun/runtime";
+import type { RunChatHost, RunChatScope, ScriptRunResult } from "@mokun/runtime";
 
-import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { saveSessionScope } from "../session-persist.js";
-import type { SessionScope } from "../session-scope.js";
 import type { AgentRunLedger } from "@mokun/runtime";
 
 /** @provenance cap Characters of the result a run chat shows. */
@@ -34,10 +31,10 @@ export function scriptVerdict(result: ScriptRunResult): {
   return { status: "completed", ...(result.stdout.trim() === "" ? { quiet: true as const } : {}) };
 }
 
-export async function executeScriptRun(
-  ctx: GuiRuntimeContext,
+export async function executeScriptRun<S extends RunChatScope>(
+  ctx: Pick<RunChatHost<S>, "sessionHost" | "runSessions">,
   input: {
-    scope: SessionScope;
+    scope: S;
     ledger: Pick<AgentRunLedger, "update">;
     command: string;
     instruction: string;
@@ -52,9 +49,9 @@ export async function executeScriptRun(
   const unwatch = ctx.sessionHost.onActivityChange(() => {
     if (scope.disposed) stop.abort();
   });
-  const result = await runAgentScript({ command, cwd: input.cwd, signal: stop.signal }).finally(
-    unwatch
-  );
+  const result = await ctx.runSessions
+    .runScript({ command, cwd: input.cwd, signal: stop.signal })
+    .finally(unwatch);
   if (stop.signal.aborted) {
     ledger.update(sessionId, { status: "cancelled", endedAt: Date.now() });
     return;
@@ -68,6 +65,6 @@ export async function executeScriptRun(
     exitCode: result.exitCode,
     output: clip(output, MAX_NOTICE_OUTPUT_CHARS)
   });
-  saveSessionScope(ctx, scope);
+  ctx.runSessions.save(scope);
   ledger.update(sessionId, { ...scriptVerdict(result), endedAt: Date.now() });
 }

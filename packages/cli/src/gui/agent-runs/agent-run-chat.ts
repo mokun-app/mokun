@@ -7,37 +7,38 @@ import {
   normalizeComposerQueueItem,
   sessionActivityOf,
   type AgentCatalogEntry,
+  type RunChatHost,
+  type RunChatScope,
+  type RunHubHost,
+  type RunSessions,
   type SubmitUntrustedInput
 } from "@mokun/runtime";
 
-import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { openBackgroundSession } from "../ipc-session-deps.js";
-import type { SessionScope } from "../session-scope.js";
 import type { AgentProject } from "@mokun/runtime";
 import { clearRunPowers } from "@mokun/runtime";
 import { agentRunHub } from "@mokun/runtime";
 import type { AgentRunLedger } from "@mokun/runtime";
 
-export interface RunChat {
+export interface RunChat<S extends RunChatScope = RunChatScope> {
   sessionId: string;
-  scope: SessionScope;
-  opened: NonNullable<ReturnType<typeof openBackgroundSession>>;
+  scope: S;
+  opened: NonNullable<ReturnType<RunSessions["open"]>>;
   /** The agent's persistent chat, not a fresh one. */
   reused: boolean;
 }
 
-function open(ctx: GuiRuntimeContext, sessionId: string) {
-  const opened = openBackgroundSession(ctx, sessionId);
+function open<S extends RunChatScope>(ctx: RunChatHost<S>, sessionId: string) {
+  const opened = ctx.runSessions.open(sessionId);
   const scope = opened ? ctx.sessionHost.get(sessionId) : undefined;
   return opened && scope ? { opened, scope } : null;
 }
 
-export function acquireRunChat(
-  ctx: GuiRuntimeContext,
+export function acquireRunChat<S extends RunChatScope>(
+  ctx: RunChatHost<S>,
   ledger: Pick<AgentRunLedger, "sameChatOf" | "setSameChat">,
   entry: Pick<AgentCatalogEntry, "name" | "session">,
   home: AgentProject
-): RunChat {
+): RunChat<S> {
   const same = entry.session === "same";
   const known = same ? ledger.sameChatOf(home.root, entry.name) : undefined;
   const existing = known ? open(ctx, known) : null;
@@ -51,8 +52,8 @@ export function acquireRunChat(
 
 /** A run that arrives while the chat is still answering waits in its composer queue; returns the queue item's id. */
 export function enqueueRun(
-  ctx: Pick<GuiRuntimeContext, "attachments">,
-  scope: SessionScope,
+  ctx: Pick<RunChatHost, "attachments">,
+  scope: RunChatScope,
   text: string,
   attachments: readonly string[] = [],
   untrustedInput?: SubmitUntrustedInput
@@ -77,8 +78,8 @@ export function enqueueRun(
  * queued item starts), and is forgotten when the item leaves the queue unrun.
  */
 export function watchQueuedRun(
-  ctx: GuiRuntimeContext,
-  scope: SessionScope,
+  ctx: RunHubHost & Pick<RunChatHost, "ipcServer">,
+  scope: RunChatScope,
   run: { sessionId: string; queuedItemId: string; takePowers: () => void }
 ): void {
   const { sessionId, queuedItemId } = run;

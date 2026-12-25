@@ -21,6 +21,7 @@ import { openBackgroundSession } from "../ipc-session-deps.js";
 import { loadProjectAgents } from "@mokun/runtime";
 import { modelEndpoints } from "../model-endpoints.js";
 import { focusedProject } from "../project-context.js";
+import { runSessionsOf } from "../run-sessions.js";
 
 export const MCP_TOOL = "mcp__linear__list_issues";
 
@@ -169,6 +170,7 @@ export async function harness(): Promise<Harness> {
     ensureWorkspaceBoundaryReady: async () => {},
     ipcServer: { broadcastSessionListUpdated: vi.fn() }
   } as unknown as GuiRuntimeContext;
+  ctx.runSessions = runSessionsOf(ctx);
   vi.mocked(openBackgroundSession).mockImplementation((_ctx, sessionId) => {
     if (gone.has(sessionId)) return null;
     const known = scopes.get(sessionId);

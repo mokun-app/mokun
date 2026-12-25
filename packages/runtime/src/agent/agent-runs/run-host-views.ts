@@ -3,6 +3,11 @@
 // session host and MCP stacks; a test passes two small objects.
 import type { AgentController } from "../controller/agent-controller.js";
 import type { AgentStore } from "../store/agent-store.js";
+import type { AttachmentRegistry } from "../../attachments/attachment-registry.js";
+import type { renameSession } from "../session/session-store.js";
+import type { setSessionOrigin } from "../session/session-run-origin-store.js";
+import type { SkillService } from "../../skills/service.js";
+import type { runAgentScript } from "./script-run.js";
 import type { checkModelReachable } from "../../provider/model-reachability.js";
 import type { getProviderConnectionInfo } from "../../provider/provider-factory.js";
 import type { resolveModelServingSlots } from "../../provider/serving-slots.js";
@@ -55,4 +60,44 @@ export interface ProjectToolServers extends ConnectedTools {
         readonly connected: readonly string[];
       }
     | undefined;
+}
+
+/** The chat a run lives in, as the run code drives it. */
+export interface RunChatScope {
+  readonly sessionId: string;
+  readonly disposed?: boolean;
+  readonly workspaceOverride: string | null;
+  readonly store: AgentStore;
+  readonly controller: AgentController;
+  readonly skillService: SkillService;
+}
+
+/**
+ * The session operations a run needs of its host. `S` is the host's own chat
+ * type: the run code hands back the scopes it was given.
+ */
+export interface RunSessions<S extends RunChatScope = RunChatScope> {
+  /** Open a stored or not yet saved chat in the background; null when there is none. */
+  open(sessionId: string): { deps: { store: AgentStore }; release(): void } | null;
+  save(scope: S): void;
+  setOrigin: typeof setSessionOrigin;
+  rename: typeof renameSession;
+  runScript: typeof runAgentScript;
+}
+
+/** What starting a run in a chat reads of its host. */
+export interface RunChatHost<S extends RunChatScope = RunChatScope> {
+  sessionHost: {
+    get(sessionId: string): S | undefined;
+    liveScopes(): readonly S[];
+    onActivityChange(listener: () => void): () => void;
+  };
+  runSessions: RunSessions<S>;
+  doCreateSession(
+    skipSave?: boolean,
+    targetWorkspace?: string,
+    options?: { background?: boolean }
+  ): { sessionId: string };
+  attachments: AttachmentRegistry;
+  ipcServer: { broadcastSessionListUpdated(): void };
 }

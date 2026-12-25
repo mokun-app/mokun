@@ -39,6 +39,7 @@ import type {
   ProviderGateway,
   ReasoningCapabilityCache,
   RoleGatewayRegistry,
+  RunSessions,
   GlobalSearchService,
   SessionSearchService,
   SkillService,
@@ -97,6 +98,8 @@ export interface GuiRuntimeContext {
   activeGateway: ProviderGateway;
   /** Root of the project the clients show (`focusedProject`), for code that only needs the folder. */
   focusedProjectRoot: () => string;
+  /** The session operations agent runs ask (`run-sessions.ts`). */
+  runSessions: RunSessions<SessionScope>;
   /** The model-server questions agent runs ask (`model-endpoints.ts`). */
   modelEndpoints: ModelEndpoints;
   gateway: ProviderGateway;
