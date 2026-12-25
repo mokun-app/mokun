@@ -3,13 +3,13 @@
 // (`isListedInChatList`: waiting, failed, started with `@`, or opened by the
 // user); the rest stays in its agent's run history. Chats without an origin are
 // never touched.
-import { isListedInChatList, type AgentRunRecord, type SessionMeta } from "@mokun/runtime";
+import { isListedInChatList, type AgentRunRecord } from "./run-policy.js";
+import type { SessionMeta } from "../session/session-list-store.js";
 
-import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { agentRunHub } from "@mokun/runtime";
+import { agentRunHub, type RunHubHost } from "./agent-run-hub.js";
 
 export function filterRunChats<T extends Pick<SessionMeta, "id" | "origin" | "openedAt">>(
-  ctx: GuiRuntimeContext,
+  ctx: RunHubHost,
   rows: readonly T[],
   keepId: string
 ): T[] {
