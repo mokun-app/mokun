@@ -5,10 +5,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildCodegraphEnv,
-  isCodegraphServer,
   resolveCodegraphLauncher,
   type CodegraphLaunchProbe
 } from "./codegraph-launch.js";
+import { isCodegraphServer } from "@mokun/runtime";
 import type { EnabledMcpServer } from "@mokun/runtime";
 
 const entryIn = (pkgDir: string) => path.join(pkgDir, "dist", "bin", "codegraph.js");

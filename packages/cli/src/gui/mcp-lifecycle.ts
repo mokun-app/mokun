@@ -31,7 +31,7 @@ import { projectDisabled, watchAppSwitches } from "./app-switches.js";
 import { projectSettingsFor } from "./provider-bootstrap.js";
 import type { SessionScope } from "./session-scope.js";
 import { rediscoverProjectSkills } from "./skill-projects.js";
-import { seedCodegraphAutoAttach } from "./wire-agent-controller-mcp.js";
+import { seedCodegraphAutoAttach } from "@mokun/runtime";
 import type { PendingUserInput } from "./wire-builtin-tool-executor.js";
 
 export class McpStacks implements Pick<McpToolBridge, "conversationsCalling"> {

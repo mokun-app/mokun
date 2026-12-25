@@ -37,7 +37,7 @@ import { foregroundEmbedOf } from "./foreground-embed.js";
 import type { SessionScope } from "./session-scope.js";
 import { getEffectiveWorkspaceRoot } from "./session-worktree-wiring.js";
 import { applyEffectiveShellSandbox } from "./shell-sandbox-wiring.js";
-import { seedCodegraphAutoAttach } from "./wire-agent-controller-mcp.js";
+import { seedCodegraphAutoAttach } from "@mokun/runtime";
 import { attachToolImage } from "./attachment-wiring.js";
 import { resolveGuiServingClass } from "./wire-agent-controller-serving.js";
 import { type PendingUserInput } from "./wire-builtin-tool-executor.js";

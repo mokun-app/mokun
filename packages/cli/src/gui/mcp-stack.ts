@@ -26,11 +26,8 @@ import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { projectMcpConfigPaths } from "@mokun/runtime";
 import { managedProjectRootOf } from "./project-context.js";
 import type { SessionScope } from "./session-scope.js";
-import {
-  CODEGRAPH_SERVER_ID,
-  getCodegraphMcpConfig,
-  isCodegraphServer
-} from "./codegraph-launch.js";
+import { getCodegraphMcpConfig } from "./codegraph-launch.js";
+import { CODEGRAPH_SERVER_ID, isCodegraphServer } from "@mokun/runtime";
 import { ensureCodegraphReady } from "./codegraph-manager.js";
 import { createMcpListChangeScheduler, replaceServerTools } from "@mokun/runtime";
 import {
@@ -45,7 +42,7 @@ import {
   connectedConfiguredMcpServerNames,
   defaultPinnedMcpToolNames,
   type BridgedMcpTool
-} from "./wire-agent-controller-mcp.js";
+} from "@mokun/runtime";
 
 /**
  * The project whose MCP stack a conversation uses: its chat project, or the

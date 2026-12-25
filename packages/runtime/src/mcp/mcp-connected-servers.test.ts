@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { isCodegraphServer } from "./codegraph-launch.js";
+import { isCodegraphServer } from "./codegraph-server-identity.js";
 import {
   connectedConfiguredMcpServerNames,
   defaultPinnedMcpToolNames
-} from "./wire-agent-controller-mcp.js";
+} from "./mcp-connected-servers.js";
 
 describe("connectedConfiguredMcpServerNames", () => {
   it("includes auto-attached codegraph-workspace when tools list successfully", () => {
