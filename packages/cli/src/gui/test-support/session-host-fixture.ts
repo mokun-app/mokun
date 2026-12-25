@@ -23,7 +23,7 @@ import {
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { createAttachmentRegistry } from "../attachment-wiring.js";
-import { FolderManifestCache } from "../folder-manifest-cache.js";
+import { FolderManifestCache } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import { ProjectContexts } from "../project-context.js";
 import { installFocusedSessionView, SessionHost } from "../session-host.js";

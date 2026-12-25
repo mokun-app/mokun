@@ -222,3 +222,8 @@ export * from "./platform/codegraph-write-lock.js";
 export * from "./agent/session/knowledge-retained-roots.js";
 export * from "./project-knowledge/project-knowledge-config.js";
 export * from "./memory/memory-feature-gate.js";
+export * from "./settings/migrations-journal.js";
+export * from "./settings/migrations-provider-fields.js";
+export * from "./settings/migrations.js";
+export * from "./agent/folder-manifest-cache.js";
+export * from "./tools/web/web-search-result-text.js";

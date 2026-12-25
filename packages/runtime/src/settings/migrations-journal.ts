@@ -13,7 +13,9 @@
 
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync } from "node:fs";
 import path from "node:path";
-import { asRecord, unknownErrorMessage, writeFileAtomic } from "@mokun/runtime";
+import { asRecord } from "../utils/unknown-record.js";
+import { unknownErrorMessage } from "../utils/unknown-error.js";
+import { writeFileAtomic } from "../utils/atomic-write.js";
 
 const JOURNAL_FILE = "startup-migrations.json";
 const JOURNAL_SCHEMA_VERSION = 1;

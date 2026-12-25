@@ -50,7 +50,7 @@ import type {
 import type { IpcServer } from "@mokun/runtime";
 
 import type { McpStacks } from "./mcp-lifecycle.js";
-import type { FolderManifestCache } from "./folder-manifest-cache.js";
+import type { FolderManifestCache } from "@mokun/runtime";
 import type { SessionHost } from "./session-host.js";
 import type { SessionScope } from "./session-scope.js";
 import type { UnsavedSessionStash } from "./unsaved-session-stash.js";

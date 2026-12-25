@@ -16,13 +16,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import {
-  getGlobalProviderSettingsPath,
-  isRecord,
-  noteSuppressedError,
-  parseCustomSlotId,
-  writeFileAtomic
-} from "@mokun/runtime";
+import { getGlobalProviderSettingsPath, parseCustomSlotId } from "./global-provider-settings.js";
+import { isRecord } from "../utils/unknown-record.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
+import { writeFileAtomic } from "../utils/atomic-write.js";
 
 import {
   backupFileOnce,

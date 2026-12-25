@@ -4,12 +4,9 @@
  * feed's revision), not one per submit.
  */
 
-import {
-  buildFolderManifest,
-  workspaceChangeFeed,
-  type FolderManifest,
-  noteSuppressedError
-} from "@mokun/runtime";
+import { buildFolderManifest, type FolderManifest } from "./folder-manifest.js";
+import { workspaceChangeFeed } from "../tools/workspace/workspace-change-feed.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export class FolderManifestCache {
   private entry: { folder: string; revision: number; manifest: Promise<FolderManifest> } | null =

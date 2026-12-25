@@ -57,7 +57,7 @@ import { synthesizedSkillInstaller } from "./skill-install-wiring.js";
 import { attachToolImage } from "./attachment-wiring.js";
 import { appStatusFor } from "./app-status-wiring.js";
 import { applyEffectiveShellSandbox } from "./shell-sandbox-wiring.js";
-import { webSearchResultText } from "./web-search-result-text.js";
+import { webSearchResultText } from "@mokun/runtime";
 import {
   chatProjectRootFor,
   getEffectiveWorkspaceRoot,

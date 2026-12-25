@@ -32,7 +32,7 @@ import path from "node:path";
 
 import { getBuildHash } from "./build-info.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { FolderManifestCache } from "./folder-manifest-cache.js";
+import { FolderManifestCache } from "@mokun/runtime";
 import { foregroundEmbedOf } from "./foreground-embed.js";
 import type { SessionScope } from "./session-scope.js";
 import { getEffectiveWorkspaceRoot } from "./session-worktree-wiring.js";

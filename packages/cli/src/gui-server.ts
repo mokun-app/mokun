@@ -12,7 +12,7 @@ import {
   recoverInterruptedRestore
 } from "@mokun/runtime";
 import { focusedProject, ProjectContexts } from "./gui/project-context.js";
-import { runStartupMigrations } from "./gui/migrations.js";
+import { runStartupMigrations } from "@mokun/runtime";
 import { ensureChatProjectIndex } from "@mokun/runtime";
 import { createAttachmentRegistry } from "./gui/attachment-wiring.js";
 import { deleteLockfile } from "@mokun/runtime";
