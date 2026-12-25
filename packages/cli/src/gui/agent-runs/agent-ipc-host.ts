@@ -47,7 +47,7 @@ import { applyAgentGrants, isUnattendedTrigger } from "./agent-run-grants.js";
 import { agentRunHub } from "./agent-run-hub.js";
 import { startAgentRun } from "./agent-run-launcher.js";
 import { listInbox, runWire } from "./agent-run-wire.js";
-import { pendingByAgent } from "./agent-status-pending.js";
+import { pendingByAgent } from "@mokun/runtime";
 import { runPreflight } from "./agent-preflight.js";
 import { advanceScheduleCursors } from "./agent-pause.js";
 import { listScheduledWorkspaces } from "./agent-workspace-schedule.js";

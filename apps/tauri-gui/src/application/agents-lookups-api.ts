@@ -1,7 +1,7 @@
 /**
  * The agent routes the editor only reads from: the describe -> draft call, the
  * grants sentence with its sections and edits, a trigger preview and the
- * keep-alive plan (`packages/runtime/src/ipc/protocol/agents.ts`). Decoded by the
+ * keep-alive plan (`packages/runtime/src/agent/agent-runs/agents-wire.ts`). Decoded by the
  * `domain/` readers; a failure is a message, never a throw.
  */
 

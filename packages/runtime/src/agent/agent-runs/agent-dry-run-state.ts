@@ -1,7 +1,7 @@
 // ── Dry run state ───────────────────────────────────────────────────────────
 // Which run chats are dry runs. A leaf: the controller wiring reads it per tool
 // call and the scope disposal clears it, neither may import the run hub.
-import type { DryRunSession } from "@mokun/runtime";
+import type { DryRunSession } from "./dry-run.js";
 
 const sessions = new WeakMap<object, Map<string, DryRunSession>>();
 

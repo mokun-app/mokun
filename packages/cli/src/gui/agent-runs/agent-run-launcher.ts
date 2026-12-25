@@ -34,14 +34,14 @@ import type { SessionScope } from "../session-scope.js";
 import { agentTitle, entryNotifyMode, runProjectOf, type AgentProject } from "./agent-catalog.js";
 import { acquireRunChat, enqueueRun, watchQueuedRun, type RunChat } from "./agent-run-chat.js";
 import { executeScriptRun } from "./agent-script-run.js";
-import { deliverWhenCompleted } from "./agent-run-delivery.js";
+import { deliverWhenCompleted } from "@mokun/runtime";
 import { blockIfPreflightFails, blockIfUntrusted } from "./agent-preflight.js";
 import { applyAgentGrants, clearRunPowers, isUnattendedTrigger } from "./agent-run-grants.js";
 import { endDryRun, startDryRun } from "./agent-dry-run.js";
 import { endpointOf, laneBook, laneFacts } from "./agent-run-lane.js";
 import { agentRunHub } from "./agent-run-hub.js";
 import type { LedgerRun } from "@mokun/runtime";
-import { setRunReadFolders } from "./agent-run-read-folders.js";
+import { setRunReadFolders } from "@mokun/runtime";
 
 export interface AgentRunRequest {
   entry: AgentCatalogEntry;

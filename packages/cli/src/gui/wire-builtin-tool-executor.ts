@@ -33,7 +33,7 @@ import {
   pageFavicon
 } from "@mokun/runtime";
 
-import { runReadFolders } from "./agent-runs/agent-run-read-folders.js";
+import { runReadFolders } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import type { SessionScope } from "./session-scope.js";
 import { researchSearchSourcesFor } from "./research-search-wiring.js";

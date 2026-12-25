@@ -18,7 +18,7 @@ import { isAgentPaused } from "./agent-pause.js";
 import { agentRunHub } from "./agent-run-hub.js";
 import { generatingChatCount } from "./agent-run-lane.js";
 import { startAgentRun } from "./agent-run-launcher.js";
-import { applyRunRetention } from "./agent-run-retention.js";
+import { applyRunRetention } from "@mokun/runtime";
 import { AgentScheduler, LOCK_STALE_MS, type ScheduledAgent } from "./agent-scheduler.js";
 import { createSchedulerLock, schedulerLockPath } from "./agent-scheduler-lock.js";
 

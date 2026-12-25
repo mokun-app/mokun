@@ -5,7 +5,7 @@
  * phone read one answer instead of each building its own summary.
  */
 
-import type { AgentsStatusWire, AgentsTrayWire } from "../../ipc/protocol/agents.js";
+import type { AgentsStatusWire, AgentsTrayWire } from "./agents-wire.js";
 import { resolveDisplayLocale } from "../../utils/display-locale.js";
 import { toolKindLabel } from "./grant-summary.js";
 import { hostTimeZone } from "./host-time-zone.js";

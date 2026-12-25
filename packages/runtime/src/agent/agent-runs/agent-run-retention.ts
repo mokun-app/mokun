@@ -3,9 +3,10 @@
 // user never opened are archived (hidden from the chat list, never deleted).
 // The pick is the runtime's (`pickRunsToArchive`); this files the chats and
 // remembers that it did.
-import { fileSession, pickRunsToArchive } from "@mokun/runtime";
+import { fileSession } from "../session/session-store.js";
+import { pickRunsToArchive } from "./run-policy.js";
 
-import type { AgentRunLedger } from "@mokun/runtime";
+import type { AgentRunLedger } from "./agent-run-ledger.js";
 
 /** Archives what the retention picks; returns the session ids handled. */
 export function applyRunRetention(ledger: Pick<AgentRunLedger, "all" | "updateMany">): string[] {

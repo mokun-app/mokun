@@ -22,7 +22,7 @@ import {
 import { isRegistrableHost } from "../../utils/public-suffix.js";
 import { hostnameOf, literalRulePath } from "./dry-run.js";
 import { ruleFolderProblem } from "./folder-scope.js";
-import type { AgentGrantSuggestionWire } from "../../ipc/protocol/agents.js";
+import type { AgentGrantSuggestionWire } from "./agents-wire.js";
 
 /**
  * Distinct allowed reads (sites, or files of one folder) before a broader rule is offered.

@@ -1,6 +1,6 @@
 import type { LocalLibrary } from "../local-engine/local-library.js";
 import type { SpeechHost } from "../speech/speech-host.js";
-import type { AgentsHost } from "./protocol/agents.js";
+import type { AgentsHost } from "../agent/agent-runs/agents-wire.js";
 import type { ChatgptPlanSession } from "../provider/chatgpt-plan/chatgpt-plan-session.js";
 import type { CheckpointedMutation } from "../checkpoints/checkpoint-types.js";
 import type { RecordBeforeWriteOptions } from "../checkpoints/checkpoint-types.js";

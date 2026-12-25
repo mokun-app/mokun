@@ -1,23 +1,23 @@
-import type { AgentDefinitionInput } from "../../agent/sub-agent/agent-definition-writer.js";
+import type { AgentDefinitionInput } from "../sub-agent/agent-definition-writer.js";
 import type {
   AgentDelivery,
   AgentMode,
   AgentModelRef,
   AgentNotify,
   AgentSessionMode
-} from "../../agent/sub-agent/agent-definition-fields.js";
-import type { AgentDefinitionDiagnostic } from "../../agent/sub-agent/agent-definitions.js";
-import type { AgentRunStatus } from "../../agent/agent-runs/run-policy.js";
-import type { AgentTrustState } from "../../agent/agent-runs/agent-trust.js";
-import type { AgentTemplateWire } from "../../agent/agent-runs/agent-templates.js";
-import type { AgentDraft, AgentDraftWarning } from "../../agent/agent-runs/agent-draft.js";
-import type { AgentTriggerWire, TriggerPreview } from "../../agent/agent-runs/trigger-summary.js";
-import type { AgentGrantChange } from "../../agent/agent-runs/grant-edit.js";
-import type { AgentGrantsEditorDescription } from "../../agent/agent-runs/grant-sections.js";
-import type { PermissionCatalogServerWire } from "../../agent/agent-runs/permission-catalog.js";
-import type { PreflightProblem } from "../../agent/agent-runs/preflight.js";
-import type { NotifyMode } from "../../agent/agent-runs/quiet-run.js";
-import type { DidNotRun } from "../../agent/agent-runs/due-policy.js";
+} from "../sub-agent/agent-definition-fields.js";
+import type { AgentDefinitionDiagnostic } from "../sub-agent/agent-definitions.js";
+import type { AgentRunStatus } from "./run-policy.js";
+import type { AgentTrustState } from "./agent-trust.js";
+import type { AgentTemplateWire } from "./agent-templates.js";
+import type { AgentDraft, AgentDraftWarning } from "./agent-draft.js";
+import type { AgentTriggerWire, TriggerPreview } from "./trigger-summary.js";
+import type { AgentGrantChange } from "./grant-edit.js";
+import type { AgentGrantsEditorDescription } from "./grant-sections.js";
+import type { PermissionCatalogServerWire } from "./permission-catalog.js";
+import type { PreflightProblem } from "./preflight.js";
+import type { NotifyMode } from "./quiet-run.js";
+import type { DidNotRun } from "./due-policy.js";
 import type { ModelServingSlots, ServingLane } from "../../provider/serving-slots.js";
 
 import type {

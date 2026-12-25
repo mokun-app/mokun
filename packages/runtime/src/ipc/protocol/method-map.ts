@@ -10,7 +10,7 @@ import type { IpcChatFileMethods } from "./chat-files.js";
 import type { IpcContextFileMethods } from "./context-files.js";
 import type { IpcDeletedFileMethods } from "./deleted-files.js";
 import type { IpcKeptWorktreeMethods } from "./kept-worktrees.js";
-import type { IpcAgentMethods } from "./agents.js";
+import type { IpcAgentMethods } from "../../agent/agent-runs/agents-wire.js";
 import type { IpcSpeechMethods } from "./speech.js";
 import type { IpcImportMethods } from "./import.js";
 import type { IpcLocalModelMethods } from "./local-models.js";

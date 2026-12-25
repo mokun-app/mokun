@@ -1,5 +1,5 @@
 /**
- * The agent routes of the runtime (`packages/runtime/src/ipc/protocol/agents.ts`)
+ * The agent routes of the runtime (`packages/runtime/src/agent/agent-runs/agents-wire.ts`)
  * as typed calls over `ChatStore.executeRaw` — the same path every runtime
  * method takes (`RuntimeClient.execute` → Tauri invoke). Answers are decoded
  * by `domain/agents.ts`; a failure is a message, never a throw. A run's own

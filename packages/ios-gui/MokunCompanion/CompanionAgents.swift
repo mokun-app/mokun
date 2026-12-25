@@ -1,6 +1,6 @@
 import Foundation
 
-// Agents (`ipc/protocol/agents.ts`): the runtime pushes `agentsStatus` with
+// Agents (`agent/agent-runs/agents-wire.ts`): the runtime pushes `agentsStatus` with
 // every state frame; the roster and the results inbox are read on demand.
 // Everything here is a hint surface — a field this build cannot read falls
 // back to "not set" instead of dropping the frame that carries it.

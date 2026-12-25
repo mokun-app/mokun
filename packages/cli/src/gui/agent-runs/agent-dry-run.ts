@@ -26,10 +26,10 @@ import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import { parkPermissionAskDialog, resolveGuiPermissionAsk } from "../permission-ask-transport.js";
 import type { SessionScope } from "../session-scope.js";
 import type { AgentProject } from "./agent-catalog.js";
-import { setDryRun } from "./agent-dry-run-state.js";
+import { setDryRun } from "@mokun/runtime";
 import { agentRunHub } from "./agent-run-hub.js";
 
-export { dryRunOf, endDryRun } from "./agent-dry-run-state.js";
+export { dryRunOf, endDryRun } from "@mokun/runtime";
 
 /**
  * A folder-triggered agent reads files that only exist for one run and writes

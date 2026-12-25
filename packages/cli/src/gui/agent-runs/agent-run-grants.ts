@@ -10,7 +10,7 @@ import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import { setSessionPermissionGrants } from "../permission-settings-wiring.js";
 import { agentTrustOf, findAgentEntry, loadProjectAgents } from "./agent-catalog.js";
 import { allowedFolderPaths } from "./agent-folder-scan.js";
-import { setRunReadFolders } from "./agent-run-read-folders.js";
+import { setRunReadFolders } from "@mokun/runtime";
 
 export function isUnattendedTrigger(trigger: SessionRunOrigin["trigger"]): boolean {
   return isUnattendedStart(trigger);

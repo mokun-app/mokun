@@ -2,9 +2,10 @@
 // What the ledger holds as due (a slot or files that have not started yet),
 // as the wire shows it per agent: "due since 08:00, waiting for the model,
 // next attempt 08:07".
-import type { AgentPendingWire } from "@mokun/runtime";
+import type { AgentPendingWire } from "./agent-run-wire.js";
 
-import type { AgentRunLedger, DueOccurrence } from "@mokun/runtime";
+import type { AgentRunLedger } from "./agent-run-ledger.js";
+import type { DueOccurrence } from "./agent-run-ledger-due.js";
 
 const iso = (ms: number) => new Date(ms).toISOString();
 

@@ -31,8 +31,8 @@ import {
   type AgentProject
 } from "./agent-catalog.js";
 import type { AgentRunLedger } from "@mokun/runtime";
-import { pendingByAgent } from "./agent-status-pending.js";
-import { latestDidNotRun, recentEnds, runsByAgent } from "./agent-status-runs.js";
+import { pendingByAgent } from "@mokun/runtime";
+import { latestDidNotRun, recentEnds, runsByAgent } from "@mokun/runtime";
 
 /** @provenance cap Agents one status carries; it rides every state snapshot. */
 const MAX_STATUS_AGENTS = 64;

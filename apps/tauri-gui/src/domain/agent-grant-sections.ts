@@ -1,7 +1,7 @@
 /**
  * The permission editor's wire: `describeAgentGrants` (one sentence, the rules
  * by section, per-rule `unused`) and `editAgentGrants` (one change applied to
- * a grant list) of `packages/runtime/src/ipc/protocol/agents.ts`. The runtime
+ * a grant list) of `packages/runtime/src/agent/agent-runs/agents-wire.ts`. The runtime
  * owns the rule grammar and the unused verdict; this only decodes
  * tolerantly — a malformed entry is dropped, never the list — and names the
  * changes a click asks for.

@@ -1,7 +1,7 @@
-import type { AgentRunStartKind, AgentRunStatus } from "../../agent/agent-runs/run-policy.js";
-import type { AgentTrustState } from "../../agent/agent-runs/agent-trust.js";
-import type { NotifyMode } from "../../agent/agent-runs/quiet-run.js";
-import type { AgentDiagnosticWire, AgentDidNotRunWire } from "./agents.js";
+import type { AgentRunStartKind, AgentRunStatus } from "./run-policy.js";
+import type { AgentTrustState } from "./agent-trust.js";
+import type { NotifyMode } from "./quiet-run.js";
+import type { AgentDiagnosticWire, AgentDidNotRunWire } from "./agents-wire.js";
 
 export interface AgentRunWire {
   sessionId: string;

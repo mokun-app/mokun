@@ -1,6 +1,6 @@
 /**
  * Agents projection — the runtime's agent routes
- * (`packages/runtime/src/ipc/protocol/agents.ts`: `listAgents`, `listAgentRuns`,
+ * (`packages/runtime/src/agent/agent-runs/agents-wire.ts`: `listAgents`, `listAgentRuns`,
  * `getAgentsStatus`, `getModelServingSlots`) decoded tolerantly. The runtime
  * owns definitions, schedules and runs; the client only displays and edits.
  * Unknown fields are ignored and a malformed entry is dropped, never the list.

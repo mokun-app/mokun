@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { pruneLedger } from "./agent-ledger-prune.js";
 import { AgentRunLedger } from "@mokun/runtime";
-import { pendingWire } from "./agent-status-pending.js";
+import { pendingWire } from "@mokun/runtime";
 
 const ROOT = "/projects/alpha";
 const slot = (iso: string, now = 1_000) => ({

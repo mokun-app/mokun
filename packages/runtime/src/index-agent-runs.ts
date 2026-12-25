@@ -93,4 +93,4 @@ export {
   type ServingLane
 } from "./provider/serving-slots.js";
 export { suggestAgentHandle } from "./agent/agent-runs/agent-handle.js";
-export type { AgentDidNotRunWire, AgentRunEndWire } from "./ipc/protocol/agents.js";
+export type { AgentDidNotRunWire, AgentRunEndWire } from "./agent/agent-runs/agents-wire.js";

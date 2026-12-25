@@ -2,9 +2,11 @@
 // What the ledger says that the definition files do not: the latest occurrence
 // of an agent that did not run, and the runs that just ended (for the
 // notification a client posts). Verdicts come from the runtime's run policy.
-import { didNotRunOf, runNotifies, type AgentRunEndWire, type DidNotRun } from "@mokun/runtime";
+import { didNotRunOf, type DidNotRun } from "./due-policy.js";
+import { runNotifies } from "./run-policy.js";
+import type { AgentRunEndWire } from "./agent-run-wire.js";
 
-import type { LedgerRun } from "@mokun/runtime";
+import type { LedgerRun } from "./agent-run-ledger-doc.js";
 
 /** @provenance cap Settled runs one status carries; it rides every state snapshot. */
 const MAX_RECENT_ENDS = 16;

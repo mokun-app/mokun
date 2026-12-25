@@ -20,7 +20,7 @@ import { IPC_WEBSOCKET_MESSAGE_BYTE_BUDGET } from "./turn-fidelity-plane.js";
 import type { GitStripSnapshot } from "./workspace-git-strip.js";
 import type { BrowserPaneState } from "../tools/browser-pane/browser-pane-host.js";
 import type { ConversationOutline } from "../agent/presentation/conversation-outline.js";
-import type { AgentsStatusWire } from "./protocol/agents.js";
+import type { AgentsStatusWire } from "../agent/agent-runs/agents-wire.js";
 import { projectBackgroundTasks, type BackgroundTaskWire } from "./background-tasks-wire.js";
 import { SnapshotWireCaches } from "./state-snapshot-cache.js";
 import { StateFrameBackpressure } from "./state-frame-backpressure.js";

@@ -1,6 +1,6 @@
 /**
  * The dry-run, grant-suggestion and trigger-preview parts of the agent routes
- * (`packages/runtime/src/ipc/protocol/agents.ts`), decoded tolerantly: a
+ * (`packages/runtime/src/agent/agent-runs/agents-wire.ts`), decoded tolerantly: a
  * malformed entry is dropped, never the list. The runtime words triggers and
  * validates them; the client only displays what it is told.
  */

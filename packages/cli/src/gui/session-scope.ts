@@ -5,8 +5,8 @@
 // scopes of one project run at the same time (`SessionHost` owns them);
 // every per-session closure captures ITS scope — never `ctx.sessionId` /
 // `ctx.store` / `ctx.agentController`, which name only the focused one.
-import { endDryRun } from "./agent-runs/agent-dry-run-state.js";
-import { clearRunReadFolders } from "./agent-runs/agent-run-read-folders.js";
+import { endDryRun } from "@mokun/runtime";
+import { clearRunReadFolders } from "@mokun/runtime";
 import { createChromeBrowserPaneSlot, type ChromeBrowserPaneSlot } from "./chrome-browser-pane.js";
 import { browserPaneCookieJar, workbenchHub } from "./workbench-wiring.js";
 import { processIsAlive } from "./process-liveness.js";

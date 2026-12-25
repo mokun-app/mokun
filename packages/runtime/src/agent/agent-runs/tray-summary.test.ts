@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { AgentsStatusWire } from "../../ipc/protocol/agents.js";
+import type { AgentsStatusWire } from "./agents-wire.js";
 import { localizeStateSnapshot } from "../../ipc/localized-state.js";
 import { agentsTray, nextRunText, withAgentsTray } from "./tray-summary.js";
 

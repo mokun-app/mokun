@@ -2,7 +2,7 @@ import { makeTempDir } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
 import { AgentRunLedger } from "@mokun/runtime";
-import { applyRunRetention } from "./agent-run-retention.js";
+import { applyRunRetention } from "@mokun/runtime";
 
 describe("applyRunRetention", () => {
   it("archives the 51st never-opened finished run and leaves opened, running and skipped ones", async () => {

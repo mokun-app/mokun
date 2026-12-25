@@ -11,7 +11,7 @@ import type { SQLInputValue } from "node:sqlite";
 import { isNothingNewAnswer } from "./quiet-run.js";
 import { isTerminalStatus, type AgentRunStartKind } from "./run-policy.js";
 import { permissionRuleIdentity } from "../../permissions/permission-rules.js";
-import type { AgentDiagnosticWire } from "../../ipc/protocol/agents.js";
+import type { AgentDiagnosticWire } from "./agents-wire.js";
 import type { DryRunNote } from "./dry-run.js";
 import type { SessionActivity } from "../session/session-activity.js";
 

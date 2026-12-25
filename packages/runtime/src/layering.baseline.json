@@ -100,11 +100,6 @@
     "tools/web/web-digest.ts -> agent/warm-side-call.ts"
   ],
   "type": [
-    "agent/agent-runs/agent-run-ledger-doc.ts -> ipc/protocol/agent-run-wire.ts",
-    "agent/agent-runs/agent-run-ledger-doc.ts -> ipc/protocol/agents.ts",
-    "agent/agent-runs/agent-run-ledger.ts -> ipc/protocol/agents.ts",
-    "agent/agent-runs/grant-suggestions.ts -> ipc/protocol/agents.ts",
-    "agent/agent-runs/tray-summary.ts -> ipc/protocol/agents.ts",
     "agent/contracts/store.ts -> agent/task-harness/task-harness-types.ts",
     "agent/formatters/attachment-citations.ts -> agent/store/agent-store-types.ts",
     "agent/formatters/citations.ts -> agent/store/agent-store.ts",

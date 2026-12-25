@@ -1,6 +1,6 @@
 import Foundation
 
-// Wire shapes of the agent routes (`ipc/protocol/agents.ts`). Agents are
+// Wire shapes of the agent routes (`agent/agent-runs/agents-wire.ts`). Agents are
 // definition files the runtime owns; the Mac only displays and edits them.
 
 enum AgentScope: String, Codable, Hashable, Sendable {

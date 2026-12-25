@@ -318,7 +318,7 @@ export type {
   ScheduledWorkspaceWire,
   ScheduledWorkspacePlanWire,
   AgentsTrayWire
-} from "./ipc/protocol/agents.js";
+} from "./agent/agent-runs/agents-wire.js";
 export {
   AGENT_RUN_RETENTION,
   decideRunStart,

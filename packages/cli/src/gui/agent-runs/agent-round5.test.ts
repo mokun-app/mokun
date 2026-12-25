@@ -233,7 +233,7 @@ describe("Z3 a settled run keeps no grants or folders", () => {
       grants: ["Read"],
       triggers: [{ kind: "schedule", every: "day", at: "08:00" }]
     });
-    const { runReadFolders } = await import("./agent-run-read-folders.js");
+    const { runReadFolders } = await import("@mokun/runtime");
     const started = await startAgentRun(h.ctx, {
       entry,
       project: project(h),

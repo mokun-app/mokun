@@ -1,8 +1,8 @@
 // ── Agent run ledger record ─────────────────────────────────────────────────
 // The shape of one run as the ledger stores and hands it out.
-import type { AgentDiagnosticWire } from "../../ipc/protocol/agents.js";
+import type { AgentDiagnosticWire } from "./agents-wire.js";
 import type { AgentRunRecord } from "./run-policy.js";
-import type { AgentWouldDoWire } from "../../ipc/protocol/agent-run-wire.js";
+import type { AgentWouldDoWire } from "./agent-run-wire.js";
 import type { NotifyMode } from "./quiet-run.js";
 
 export interface LedgerRun extends AgentRunRecord {

@@ -380,7 +380,7 @@ struct SideTaskPresentation: Codable, Hashable, Sendable {
     var sessionId: String? = nil
 }
 
-/// The runtime's `agentsStatus` state field (`ipc/protocol/agents.ts` `AgentsStatusWire`).
+/// The runtime's `agentsStatus` state field (`agent/agent-runs/agents-wire.ts` `AgentsStatusWire`).
 struct AgentsStatus: Codable, Hashable, Sendable {
     struct Waiting: Codable, Hashable, Sendable, Identifiable {
         let sessionId: String
