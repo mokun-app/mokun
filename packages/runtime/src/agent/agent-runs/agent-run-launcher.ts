@@ -7,37 +7,42 @@
 import {
   agentRunUntrustedInput,
   decideRunStart,
-  finalAnswerOf,
   isTerminalStatus,
-  isUnattendedStart,
-  noteSuppressedError,
-  QUIET_RUN_INSTRUCTION,
-  workflowRunInstruction,
-  sessionActivityOf,
-  unknownErrorMessage,
-  withSessionThinkingState,
-  wrapOutsideContent,
-  type AgentCatalogEntry,
-  type SessionRunOrigin,
-  type SubmitUntrustedInput
-} from "@mokun/runtime";
+  isUnattendedStart
+} from "./run-policy.js";
+import { finalAnswerOf, QUIET_RUN_INSTRUCTION } from "./quiet-run.js";
+import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
+import { workflowRunInstruction } from "./workflow-step.js";
+import { sessionActivityOf } from "../session/session-activity.js";
+import { withSessionThinkingState } from "../store/agent-store-session-reducers.js";
+import { wrapOutsideContent } from "../user-authored-text.js";
+import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
+import type { SessionRunOrigin } from "../session/session-run-origin.js";
+import type { SubmitUntrustedInput } from "../provenance/untrusted-content-ledger.js";
 
-import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { ownProcessStartedAt } from "@mokun/runtime";
-import type { SessionScope } from "../session-scope.js";
-import { agentTitle, entryNotifyMode, runProjectOf, type AgentProject } from "@mokun/runtime";
-import { acquireRunChat, enqueueRun, watchQueuedRun, type RunChat } from "@mokun/runtime";
-import { executeScriptRun } from "@mokun/runtime";
-import { deliverWhenCompleted } from "@mokun/runtime";
-import { blockIfPreflightFails, blockIfUntrusted } from "@mokun/runtime";
-import { applyAgentGrants, clearRunPowers, isUnattendedTrigger } from "@mokun/runtime";
-import { endDryRun } from "@mokun/runtime";
-import { startDryRun } from "@mokun/runtime";
-import { endpointOf, laneBook, laneFacts } from "@mokun/runtime";
-import { agentRunHub } from "@mokun/runtime";
-import type { LedgerRun } from "@mokun/runtime";
-import { setRunReadFolders } from "@mokun/runtime";
-import type { AgentRunRequest, AgentRunStart } from "@mokun/runtime";
+import { ownProcessStartedAt } from "../../platform/process-liveness.js";
+import { agentTitle, entryNotifyMode, runProjectOf, type AgentProject } from "./agent-catalog.js";
+import { acquireRunChat, enqueueRun, watchQueuedRun, type RunChat } from "./agent-run-chat.js";
+import { executeScriptRun } from "./agent-script-run.js";
+import { deliverWhenCompleted } from "./agent-run-delivery.js";
+import { blockIfPreflightFails, blockIfUntrusted } from "./agent-preflight.js";
+import { applyAgentGrants, clearRunPowers, isUnattendedTrigger } from "./agent-run-grants.js";
+import { endDryRun } from "./agent-dry-run-state.js";
+import { startDryRun } from "./agent-dry-run.js";
+import { endpointOf, laneBook, laneFacts } from "./agent-run-lane.js";
+import { agentRunHub } from "./agent-run-hub.js";
+import type { LedgerRun } from "./agent-run-ledger-doc.js";
+import { setRunReadFolders } from "./agent-run-read-folders.js";
+import type { AgentRunRequest, AgentRunStart } from "./agent-run-start.js";
+
+import type { PreflightHost } from "./agent-preflight.js";
+import type { RunChatHost, RunChatScope } from "./run-host-views.js";
+
+/** What a start reads of its host: the preflight's host, the run chat's, and the workspace boundary gate. */
+export interface LaunchHost<S extends RunChatScope = RunChatScope>
+  extends Omit<PreflightHost, "sessionHost">, RunChatHost<S> {
+  ensureWorkspaceBoundaryReady(): Promise<unknown>;
+}
 
 export type { AgentRunRequest, AgentRunStart };
 
@@ -78,9 +83,9 @@ export function buildRunPrompt(
  * The run chat enters the list (and gets its origin and title) once it holds a
  * user message: a session file exists from then on, and not before.
  */
-function recordWhenSaved(
-  ctx: GuiRuntimeContext,
-  scope: SessionScope,
+function recordWhenSaved<S extends RunChatScope>(
+  ctx: LaunchHost<S>,
+  scope: S,
   origin: SessionRunOrigin,
   title: string
 ): () => void {
@@ -99,8 +104,8 @@ function recordWhenSaved(
 }
 
 async function sendRun(
-  ctx: GuiRuntimeContext,
-  scope: SessionScope,
+  ctx: LaunchHost,
+  scope: RunChatScope,
   text: string,
   onFailed: (message: string) => void,
   attachments: readonly string[] = [],
@@ -135,7 +140,7 @@ const reservationKey = (home: AgentProject, entry: Pick<AgentCatalogEntry, "name
 
 /** The run policy's verdict on the agent itself, counting a start that is still in its preflight as a running run. */
 function decideStart(
-  ctx: GuiRuntimeContext,
+  ctx: LaunchHost,
   request: AgentRunRequest,
   home: AgentProject
 ): AgentRunStart | null {
@@ -159,7 +164,7 @@ function decideStart(
 
 /** The run policy's verdict on the model endpoint: an unattended start waits while another run or chat holds it. */
 async function decideLane(
-  ctx: GuiRuntimeContext,
+  ctx: LaunchHost,
   request: AgentRunRequest,
   key: string
 ): Promise<AgentRunStart | null> {
@@ -178,7 +183,7 @@ async function decideLane(
  * other outside start only needs trust. Null = go ahead.
  */
 function preflightGate(
-  ctx: GuiRuntimeContext,
+  ctx: LaunchHost,
   request: AgentRunRequest,
   home: AgentProject
 ): Promise<AgentRunStart | null> | null {
@@ -200,8 +205,8 @@ function preflightGate(
  * Start a run. The agent is reserved before the first await, so two starts
  * racing through the preflight cannot both run: the second sees the first.
  */
-export async function startAgentRun(
-  ctx: GuiRuntimeContext,
+export async function startAgentRun<S extends RunChatScope>(
+  ctx: LaunchHost<S>,
   request: AgentRunRequest
 ): Promise<AgentRunStart> {
   // Chat projects belong to the chat runtime: a code workspace is not where their runs live.
@@ -224,7 +229,11 @@ export async function startAgentRun(
   }
 }
 
-function launchRun(ctx: GuiRuntimeContext, request: AgentRunRequest, home: AgentProject) {
+function launchRun<S extends RunChatScope>(
+  ctx: LaunchHost<S>,
+  request: AgentRunRequest,
+  home: AgentProject
+) {
   const { sessionId, scope, opened, reused } = acquireRunChat(
     ctx,
     agentRunHub(ctx).ledger,
@@ -254,7 +263,7 @@ function launchRun(ctx: GuiRuntimeContext, request: AgentRunRequest, home: Agent
   }
 }
 
-function releaseAttachments(ctx: GuiRuntimeContext, attachments: readonly string[]): void {
+function releaseAttachments(ctx: LaunchHost, attachments: readonly string[]): void {
   if (attachments.length === 0) return;
   ctx.attachments.markSent(attachments);
   void ctx.attachments.releaseRun(attachments);
@@ -291,11 +300,11 @@ function runRecordOf(
   return { origin, run };
 }
 
-function beginRun(
-  ctx: GuiRuntimeContext,
+function beginRun<S extends RunChatScope>(
+  ctx: LaunchHost<S>,
   request: AgentRunRequest,
   home: AgentProject,
-  chat: RunChat<SessionScope>,
+  chat: RunChat<S>,
   markRecorded: () => void
 ) {
   const { entry, kind } = request;
@@ -407,10 +416,10 @@ function beginRun(
   return { status: "started" as const, sessionId };
 }
 
-function runScript(
-  ctx: GuiRuntimeContext,
+function runScript<S extends RunChatScope>(
+  ctx: LaunchHost<S>,
   input: {
-    scope: SessionScope;
+    scope: S;
     sessionId: string;
     entry: AgentCatalogEntry;
     home: AgentProject;

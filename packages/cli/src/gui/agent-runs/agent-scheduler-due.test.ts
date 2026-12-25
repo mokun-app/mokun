@@ -2,7 +2,7 @@ import { makeTempDir } from "@mokun/core/test-support";
 import type { AgentCatalogEntry } from "@mokun/runtime";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 
-import type { AgentRunStart } from "./agent-run-launcher.js";
+import type { AgentRunStart } from "@mokun/runtime";
 import { AgentRunLedger } from "@mokun/runtime";
 import {
   AgentScheduler,

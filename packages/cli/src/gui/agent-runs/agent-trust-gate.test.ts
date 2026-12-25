@@ -7,7 +7,7 @@ import { agentPauseKey } from "@mokun/runtime";
 import { createAgentsHost } from "./agent-ipc-host.js";
 import { folderPathProblem } from "@mokun/runtime";
 import { reapplyRunGrants } from "@mokun/runtime";
-import { startAgentRun } from "./agent-run-launcher.js";
+import { startAgentRun } from "@mokun/runtime";
 import { agentRunHub } from "@mokun/runtime";
 import { scanTriggers } from "@mokun/runtime";
 import { harness, project, saveAgent } from "./agent-runs-test-harness.js";

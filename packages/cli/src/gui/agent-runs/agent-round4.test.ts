@@ -13,7 +13,7 @@ import { folderPathProblem } from "@mokun/runtime";
 import { pruneLedger } from "@mokun/runtime";
 import { createAgentsHost } from "./agent-ipc-host.js";
 import { agentRunHub } from "@mokun/runtime";
-import { startAgentRun, type AgentRunStart } from "./agent-run-launcher.js";
+import { startAgentRun, type AgentRunStart } from "@mokun/runtime";
 import { AgentRunLedger } from "@mokun/runtime";
 import { applyRunRetention } from "@mokun/runtime";
 import { AgentScheduler, LOCK_STALE_MS, type ScheduledAgent } from "@mokun/runtime";

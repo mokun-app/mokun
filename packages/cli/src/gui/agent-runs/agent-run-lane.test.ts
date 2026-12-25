@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { openBackgroundSession } from "../ipc-session-deps.js";
 import { generatingChatCount } from "@mokun/runtime";
 import { agentRunHub } from "@mokun/runtime";
-import { startAgentRun } from "./agent-run-launcher.js";
+import { startAgentRun } from "@mokun/runtime";
 import { harness, project, saveAgent, type Harness } from "./agent-runs-test-harness.js";
 
 vi.mock("@mokun/runtime", async (importOriginal) => ({

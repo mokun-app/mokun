@@ -23,7 +23,7 @@ import {
   safeErrorMessage
 } from "./gui/hard-shutdown.js";
 import { runShutdown } from "./gui/runtime-shutdown.js";
-import { startAgentAutomation } from "./gui/agent-runs/agent-automation.js";
+import { startAgentAutomation } from "@mokun/runtime";
 import {
   createSpeechHost,
   IpcServer,

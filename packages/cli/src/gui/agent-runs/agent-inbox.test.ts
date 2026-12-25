@@ -8,7 +8,7 @@ import { agentPauseKey } from "@mokun/runtime";
 import { createAgentsHost } from "./agent-ipc-host.js";
 import { advanceScheduleCursors, applyAgentsPauseChange } from "@mokun/runtime";
 import { agentRunHub } from "@mokun/runtime";
-import { startAgentRun } from "./agent-run-launcher.js";
+import { startAgentRun } from "@mokun/runtime";
 import { scheduleTriggerKey } from "@mokun/runtime";
 import { harness, project, saveAgent, type Harness } from "./agent-runs-test-harness.js";
 

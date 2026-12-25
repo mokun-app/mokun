@@ -44,7 +44,7 @@ import {
 import { moveAgentRoute } from "@mokun/runtime";
 import { applyAgentGrants, isUnattendedTrigger } from "@mokun/runtime";
 import { agentRunHub } from "@mokun/runtime";
-import { startAgentRun } from "./agent-run-launcher.js";
+import { startAgentRun } from "@mokun/runtime";
 import { listInbox, runWire } from "@mokun/runtime";
 import { pendingByAgent } from "@mokun/runtime";
 import { runPreflight } from "@mokun/runtime";

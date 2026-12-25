@@ -7,20 +7,24 @@
 import { statSync } from "node:fs";
 import path from "node:path";
 
-import { hostTimeZone, noteSuppressedError, onHostTimeZoneChange } from "@mokun/runtime";
+import { hostTimeZone, onHostTimeZoneChange } from "./host-time-zone.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
 
-import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { pruneLedger } from "@mokun/runtime";
-import { importedAgents, runProjectOf, scheduledAgents, servedProjects } from "@mokun/runtime";
-import { agentDefinitionDirs, AgentCatalogWatch } from "@mokun/runtime";
-import { AgentFolderTriggers } from "@mokun/runtime";
-import { isAgentPaused } from "@mokun/runtime";
-import { agentRunHub } from "@mokun/runtime";
-import { generatingChatCount } from "@mokun/runtime";
+import type { LaunchHost } from "./agent-run-launcher.js";
+
+/** The launcher's host, and whether this process is a headless one-shot (which serves no triggers). */
+type AutomationHost = LaunchHost & { headlessRun?: unknown };
+import { pruneLedger } from "./agent-ledger-prune.js";
+import { importedAgents, runProjectOf, scheduledAgents, servedProjects } from "./agent-catalog.js";
+import { agentDefinitionDirs, AgentCatalogWatch } from "./agent-catalog-watch.js";
+import { AgentFolderTriggers } from "./agent-folder-triggers.js";
+import { isAgentPaused } from "./agent-pause.js";
+import { agentRunHub } from "./agent-run-hub.js";
+import { generatingChatCount } from "./agent-run-lane.js";
 import { startAgentRun } from "./agent-run-launcher.js";
-import { applyRunRetention } from "@mokun/runtime";
-import { AgentScheduler, LOCK_STALE_MS, type ScheduledAgent } from "@mokun/runtime";
-import { createSchedulerLock, schedulerLockPath } from "@mokun/runtime";
+import { applyRunRetention } from "./agent-run-retention.js";
+import { AgentScheduler, LOCK_STALE_MS, type ScheduledAgent } from "./agent-scheduler.js";
+import { createSchedulerLock, schedulerLockPath } from "./agent-scheduler-lock.js";
 
 function modifiedAt(file: string): number | undefined {
   try {
@@ -31,15 +35,15 @@ function modifiedAt(file: string): number | undefined {
   }
 }
 
-const running = new WeakMap<GuiRuntimeContext, () => void>();
+const running = new WeakMap<object, () => void>();
 
-function eligible(ctx: GuiRuntimeContext): boolean {
+function eligible(ctx: AutomationHost): boolean {
   const hasHome = ctx.isChatMode || ctx.workspaceRoot.length > 0;
   return hasHome && ctx.headlessRun === undefined;
 }
 
 /** Starts the triggers once per runtime; returns the stop function. */
-export function startAgentAutomation(ctx: GuiRuntimeContext): () => void {
+export function startAgentAutomation(ctx: AutomationHost): () => void {
   if (!eligible(ctx)) return () => {};
   const existing = running.get(ctx);
   if (existing) return existing;

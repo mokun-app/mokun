@@ -5,7 +5,7 @@ import { saveSessionScope } from "../session-persist.js";
 import { AgentCatalogWatch } from "@mokun/runtime";
 import { dryRunOf, endDryRun, setDryRun } from "@mokun/runtime";
 import { agentRunHub } from "@mokun/runtime";
-import { startAgentRun } from "./agent-run-launcher.js";
+import { startAgentRun } from "@mokun/runtime";
 import { harness, project, saveAgent } from "./agent-runs-test-harness.js";
 
 vi.mock("@mokun/runtime", async (importOriginal) => ({

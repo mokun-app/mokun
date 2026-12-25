@@ -197,3 +197,5 @@ export * from "./agent/permission/permission-ask-transport.js";
 export * from "./agent/agent-runs/agent-dry-run.js";
 export * from "./agent/agent-runs/agent-run-chat.js";
 export * from "./agent/agent-runs/agent-script-run.js";
+export * from "./agent/agent-runs/agent-run-launcher.js";
+export * from "./agent/agent-runs/agent-automation.js";

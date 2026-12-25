@@ -15,8 +15,8 @@ import { harness, project, saveAgent } from "./agent-runs-test-harness.js";
 import { scheduledWorkspace } from "@mokun/runtime";
 import { scanTriggers } from "@mokun/runtime";
 import { agentRunHub } from "@mokun/runtime";
-import { startAgentRun } from "./agent-run-launcher.js";
-import type { AgentRunStart } from "./agent-run-launcher.js";
+import { startAgentRun } from "@mokun/runtime";
+import type { AgentRunStart } from "@mokun/runtime";
 
 vi.mock("../ipc-session-deps.js", () => ({ openBackgroundSession: vi.fn() }));
 

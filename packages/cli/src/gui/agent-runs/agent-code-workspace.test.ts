@@ -46,7 +46,7 @@ describe("code workspace schedules", () => {
   it("starts the run as a session in the workspace (code mode)", async () => {
     const h = await harness();
     const entry = saveAgent(h, "project", { ...daily });
-    const { startAgentRun } = await import("./agent-run-launcher.js");
+    const { startAgentRun } = await import("@mokun/runtime");
     await startAgentRun(codeCtx(h), {
       entry,
       project: { projectId: "", root: h.projectRoot },
