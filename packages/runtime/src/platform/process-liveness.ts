@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import os from "node:os";
 import { promisify } from "node:util";
 
-import { noteSuppressedError } from "@mokun/runtime";
+import { noteSuppressedError } from "../utils/unknown-error.js";
 
 /** True while `pid` answers signal 0 (alive, possibly owned by someone else). */
 export function processIsAlive(pid: number): boolean {

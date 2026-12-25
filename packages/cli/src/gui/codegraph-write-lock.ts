@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { noteSuppressedError } from "@mokun/runtime";
 
-import { processIsAlive } from "./process-liveness.js";
+import { processIsAlive } from "@mokun/runtime";
 
 // ── Cross-process write lock ─────────────────────────────────────────────────
 // One writer per project's codegraph DB. Two GUI runtimes (Mac + Tauri on the

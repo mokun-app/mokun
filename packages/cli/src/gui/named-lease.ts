@@ -12,7 +12,7 @@ import path from "node:path";
 import { noteSuppressedError } from "@mokun/runtime";
 
 import { decideReap, readPidStartTimeAsync } from "./lockfile.js";
-import { processIsAlive } from "./process-liveness.js";
+import { processIsAlive } from "@mokun/runtime";
 
 // ── Named exclusive lease ───────────────────────────────────────────────────
 // A lease for one named job (the agent scheduler, per config dir or workspace)

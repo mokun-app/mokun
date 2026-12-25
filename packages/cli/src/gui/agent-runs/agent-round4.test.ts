@@ -287,7 +287,7 @@ describe("ledger (Q1, Q2, Q10-Q13, Q19)", () => {
   });
 
   it("keeps a live run of this process across a sleep (start time is recorded once)", async () => {
-    const { ownProcessStartedAt, processStartedAt } = await import("../process-liveness.js");
+    const { ownProcessStartedAt, processStartedAt } = await import("@mokun/runtime");
     const first = ownProcessStartedAt();
     vi.useFakeTimers();
     vi.setSystemTime(Date.now() + 8 * 3_600_000);

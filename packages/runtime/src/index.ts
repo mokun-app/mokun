@@ -174,3 +174,5 @@ export * from "./agent/agent-runs/agent-workspace-schedule.js";
 export * from "./agent/agent-runs/agent-folder-scan.js";
 export * from "./agent/agent-runs/run-host-views.js";
 export * from "./agent/agent-runs/agent-status.js";
+export * from "./agent/agent-runs/agent-run-grants.js";
+export * from "./platform/process-liveness.js";

@@ -7,7 +7,7 @@
 // no consumer, pegging the CPU. This watchdog polls the parent and triggers a
 // clean shutdown the moment it detects the parent is gone.
 
-import { processIsAlive } from "./process-liveness.js";
+import { processIsAlive } from "@mokun/runtime";
 
 export interface ParentWatchdogOptions {
   /** Test seam — production reads `MOKUN_PARENT_PID`. Explicit parent pid to watch (Swift passes its own pid via MOKUN_PARENT_PID). */

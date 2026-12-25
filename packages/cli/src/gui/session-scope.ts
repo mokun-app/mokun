@@ -9,7 +9,7 @@ import { endDryRun } from "@mokun/runtime";
 import { clearRunReadFolders } from "@mokun/runtime";
 import { createChromeBrowserPaneSlot, type ChromeBrowserPaneSlot } from "./chrome-browser-pane.js";
 import { browserPaneCookieJar, workbenchHub } from "./workbench-wiring.js";
-import { processIsAlive } from "./process-liveness.js";
+import { processIsAlive } from "@mokun/runtime";
 import {
   raiseSessionEnd,
   sessionEndReasonOf,

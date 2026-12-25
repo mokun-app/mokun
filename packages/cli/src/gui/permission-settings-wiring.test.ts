@@ -9,9 +9,9 @@ import {
   clearSessionPermissionGrants,
   ensurePermissionSettings,
   permissionRulesIpcDeps,
-  rememberUserAllowRule,
-  setSessionPermissionGrants
+  rememberUserAllowRule
 } from "./permission-settings-wiring.js";
+import { setSessionPermissionGrants } from "@mokun/runtime";
 
 describe("permissionRulesIpcDeps", () => {
   it("writes a user rule, reloads the engine, and returns the refreshed view", async () => {

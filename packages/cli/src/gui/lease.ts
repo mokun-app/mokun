@@ -13,7 +13,7 @@ import {
   writeLeaseFile,
   type LockfileData
 } from "./lockfile.js";
-import { processIsAlive } from "./process-liveness.js";
+import { processIsAlive } from "@mokun/runtime";
 
 /** @provenance derived — a third of `HEARTBEAT_STALE_MS`: three missed beats make a lease stale. */
 export const LEASE_HEARTBEAT_MS = HEARTBEAT_STALE_MS / 3;

@@ -6,7 +6,7 @@ import { saveSessionScope } from "../session-persist.js";
 import { agentPauseKey } from "@mokun/runtime";
 import { createAgentsHost } from "./agent-ipc-host.js";
 import { folderPathProblem } from "@mokun/runtime";
-import { reapplyRunGrants } from "./agent-run-grants.js";
+import { reapplyRunGrants } from "@mokun/runtime";
 import { startAgentRun } from "./agent-run-launcher.js";
 import { agentRunHub } from "./agent-run-hub.js";
 import { scanTriggers } from "@mokun/runtime";

@@ -48,7 +48,7 @@ import {
 import { installFocusedSessionView, SessionHost } from "./gui/session-host.js";
 import { UnsavedSessionStash } from "./gui/unsaved-session-stash.js";
 import { sweepOrphanedIncognitoChats } from "./gui/incognito-session-wiring.js";
-import { processIsAlive } from "./gui/process-liveness.js";
+import { processIsAlive } from "@mokun/runtime";
 import { setupSessionStorage } from "./gui/session-storage-wiring.js";
 import { openPhoneListener } from "./gui/phone-listener.js";
 import {

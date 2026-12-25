@@ -15,9 +15,9 @@ import {
 } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { bootedAt, processIsAlive, processStartedAt } from "../process-liveness.js";
+import { bootedAt, processIsAlive, processStartedAt } from "@mokun/runtime";
 import { workbenchHub } from "../workbench-wiring.js";
-import { clearRunPowers } from "./agent-run-grants.js";
+import { clearRunPowers } from "@mokun/runtime";
 import { AgentRunLedger } from "@mokun/runtime";
 import {
   composeAgentsStatus,

@@ -28,7 +28,7 @@ import {
 } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { ownProcessStartedAt } from "../process-liveness.js";
+import { ownProcessStartedAt } from "@mokun/runtime";
 import { saveSessionScope } from "../session-persist.js";
 import type { SessionScope } from "../session-scope.js";
 import { agentTitle, entryNotifyMode, runProjectOf, type AgentProject } from "@mokun/runtime";
@@ -36,7 +36,7 @@ import { acquireRunChat, enqueueRun, watchQueuedRun, type RunChat } from "./agen
 import { executeScriptRun } from "./agent-script-run.js";
 import { deliverWhenCompleted } from "@mokun/runtime";
 import { blockIfPreflightFails, blockIfUntrusted } from "./agent-preflight.js";
-import { applyAgentGrants, clearRunPowers, isUnattendedTrigger } from "./agent-run-grants.js";
+import { applyAgentGrants, clearRunPowers, isUnattendedTrigger } from "@mokun/runtime";
 import { endDryRun, startDryRun } from "./agent-dry-run.js";
 import { endpointOf, laneBook, laneFacts } from "./agent-run-lane.js";
 import { agentRunHub } from "./agent-run-hub.js";

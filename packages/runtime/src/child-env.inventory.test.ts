@@ -59,7 +59,7 @@ const ENV_OMITTED_CEILING: Record<string, number> = {
   "packages/runtime/src/tools/shell-sandbox/process-tree-memory.ts": 1,
   "packages/runtime/src/tools/document/fixtures/cowork-formats.ts": 3,
   "packages/cli/src/gui/codegraph-launch.ts": 1,
-  "packages/cli/src/gui/process-liveness.ts": 1
+  "packages/runtime/src/platform/process-liveness.ts": 1
 };
 
 function spreadsProcessEnv(expression: ts.Expression): boolean {

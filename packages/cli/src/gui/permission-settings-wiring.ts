@@ -14,7 +14,6 @@ import {
   isEditablePermissionLayer,
   loadPermissionSettings,
   noteSuppressedError,
-  parsePermissionRule,
   PermissionRuleFloor,
   permissionRuleMemoryPath,
   permissionSettingsFiles,
@@ -36,28 +35,6 @@ let sessionRules: readonly ParsedPermissionRule[] = [];
 export function setSessionPermissionRules(rules: readonly ParsedPermissionRule[]): void {
   sessionRules = [...rules];
   signatures.clear();
-}
-
-/**
- * Replace the allow grants of one session (permission-rule syntax, e.g.
- * `mcp__linear__list_issues`, `Bash(git status:*)`); they apply to that
- * session only and end with it (`disposeSessionScope`). Returns the rules that
- * did not parse.
- */
-export function setSessionPermissionGrants(
-  ctx: Pick<GuiRuntimeContext, "permissionPolicy">,
-  sessionId: string,
-  rawRules: readonly string[]
-): string[] {
-  const parsed: ParsedPermissionRule[] = [];
-  const rejected: string[] = [];
-  for (const raw of rawRules) {
-    const rule = parsePermissionRule(raw, "allow", "session");
-    if (rule) parsed.push(rule);
-    else rejected.push(raw);
-  }
-  ctx.permissionPolicy.setSessionRules(sessionId, parsed);
-  return rejected;
 }
 
 export function clearSessionPermissionGrants(

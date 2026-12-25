@@ -11,7 +11,7 @@ import {
   safeUnlink,
   type LockfileData
 } from "./lockfile.js";
-import { processIsAlive } from "./process-liveness.js";
+import { processIsAlive } from "@mokun/runtime";
 
 /**
  * Deadline of the loopback health probe of an incumbent runtime: a healthy one answers from the
