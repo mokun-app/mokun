@@ -5,7 +5,7 @@ import {
   overlapsDeferredExecution,
   resolveDeferredExecutionPaths
 } from "../../shell-sandbox/cache-paths.js";
-import { resolveContainedWorkingDirectory } from "../../shell/shell-command-segments.js";
+import { resolveContainedWorkingDirectory } from "../../shell/shell-working-directory.js";
 import {
   appendOsSandboxHint,
   appendSkillBuildRecoveryHint,
