@@ -164,6 +164,23 @@ describe("package boundary inventory (Phase 2)", () => {
     expect(hits).toEqual([]);
   });
 
+  it("keeps every relative import of a runtime product file inside packages/runtime/src", () => {
+    const hits: string[] = [];
+    for (const abs of walkSource(RUNTIME_SRC)) {
+      if (abs.endsWith(".test.ts")) continue;
+      for (const specifier of specifiersOf(abs)) {
+        if (!specifier.startsWith(".")) continue;
+        const target = path.resolve(path.dirname(abs), specifier);
+        const inside = target === RUNTIME_SRC || target.startsWith(RUNTIME_SRC + path.sep);
+        // A declaration file is no module: the type checker follows the path, Node does not.
+        if (!inside || /\.d\.[cm]?js$/.test(specifier)) {
+          hits.push(`${path.relative(RUNTIME_SRC, abs)} -> ${specifier}`);
+        }
+      }
+    }
+    expect(hits).toEqual([]);
+  });
+
   it("pins the token-counting library behind utils/tokenizer.ts", () => {
     const owners = walkSource(RUNTIME_SRC)
       .filter((abs) =>

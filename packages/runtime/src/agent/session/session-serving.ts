@@ -6,7 +6,7 @@
 // Every adapter is bound to ONE session's store: its composer pick
 // (`activeProvider` + `activeModel`) decides the `main` gateway, endpoint and
 // window. Nothing here reads the settings provider as "the" main provider.
-import { DEFAULT_MAX_CONTEXT_TOKENS } from "../../../../core/dist/config/context-defaults.d.js";
+import { DEFAULT_MAX_CONTEXT_TOKENS } from "@mokun/core";
 import {
   LOCAL_DEFAULT_MAX_CONTEXT_MESSAGES,
   resolveEffectiveReliabilityTier,
