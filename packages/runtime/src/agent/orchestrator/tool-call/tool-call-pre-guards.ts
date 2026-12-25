@@ -11,7 +11,7 @@ import type {
   GuardExecutionState,
   PreGuardStep
 } from "./tool-call-pre-guards-types.js";
-import { preToolUseBlockBody } from "../../../hooks/project-hooks.js";
+import { preToolUseBlockBody } from "../../hooks/project-hooks.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 
 export type {

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { loadSubAgentDefinitions } from "../../agent/sub-agent/agent-definitions.js";
 import { loadCommandFiles } from "../../agent/command-files.js";
-import { loadImportedClaudeHooks } from "../../hooks/hook-layers.js";
+import { loadImportedClaudeHooks } from "../../agent/hooks/hook-layers.js";
 import { discoverClaudePluginComponents } from "../claude-plugin-components.js";
 import { discoverClaudePluginSkillRoots } from "../claude-plugin-skills.js";
 import { mokunPluginsRoot, readMokunPluginRegistry } from "../mokun-plugin-registry.js";

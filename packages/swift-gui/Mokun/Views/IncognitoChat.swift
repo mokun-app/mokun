@@ -6,7 +6,7 @@ extension Notification.Name {
 }
 
 /// Incognito chats start and end here. The runtime never saves one and deletes it when the user
-/// leaves it for any other chat (`chat/incognito-sessions.ts`), so both ways go through `createSession`.
+/// leaves it for any other chat (`agent/session/incognito-sessions.ts`), so both ways go through `createSession`.
 @MainActor
 enum IncognitoChat {
     /// A new chat that is incognito (`true`) or an ordinary one (`false`), shown at once.

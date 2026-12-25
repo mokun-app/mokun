@@ -11,11 +11,7 @@
 import type { AgentStore } from "../store/agent-store.js";
 import type { LiveTurnPresentation } from "../../contracts/presentation-types.js";
 import type { SteeredUserInput } from "../orchestrator/types.js";
-import {
-  formatHookList,
-  formatHooksNotRun,
-  type HookRunResult
-} from "../../hooks/project-hooks.js";
+import { formatHookList, formatHooksNotRun, type HookRunResult } from "../hooks/project-hooks.js";
 import {
   requeueComposerQueueItem,
   takeSteeredComposerItems,

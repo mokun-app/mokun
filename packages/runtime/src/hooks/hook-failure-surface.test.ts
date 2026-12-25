@@ -16,7 +16,7 @@ import {
   ProjectHookRunner,
   saveTrustedProjectHooksJson,
   type MokunCommandHook
-} from "./project-hooks.js";
+} from "../agent/hooks/project-hooks.js";
 
 const posix = describe.skipIf(process.platform === "win32");
 

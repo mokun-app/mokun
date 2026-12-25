@@ -9,7 +9,7 @@ import { stripHostOnlyEnv } from "../platform/host-only-env.js";
 import { buildUserToolEnv } from "../platform/user-tool-env.js";
 import { killProcessGroup } from "../platform/process-group.js";
 import { hookRunEnv, resolveSkillHookSpawnPlan } from "./skill-hook-spawn.js";
-import type { MokunCommandHook } from "./project-hooks.js";
+import type { MokunCommandHook } from "./hook-config-types.js";
 import { asRecord } from "../utils/unknown-record.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 

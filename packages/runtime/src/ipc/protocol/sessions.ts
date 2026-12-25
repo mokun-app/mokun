@@ -87,7 +87,7 @@ export interface IpcSessionMethods {
    * `useWorktree` binds the new session to its own git worktree (`provisionSessionWorktree`).
    * `background: true` creates it without focusing it (the window keeps its chat).
    * `incognito: true` (chat mode) starts a chat that is never saved and is
-   * purged when the user leaves it (`chat/incognito-sessions.ts`).
+   * purged when the user leaves it (`agent/session/incognito-sessions.ts`).
    * `projectId` (a phone on a code runtime's listener, alone): a new chat in that runtime's
    * own repo, shown in the phone's view and never in the window's.
    */

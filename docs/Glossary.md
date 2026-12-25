@@ -171,7 +171,7 @@ Three words come up in every entry:
 
 - **Meaning:** a check that runs on a tool call before it executes. Each guard is registered with a tier (`steer`, `recoverable_block`, `await_authorization`, `deny`) and a strictness class; safety guards fail closed, heuristic ones fail open.
 - **Owners:** `agent/policy/guard-registry.ts`, `agent/policy/pre-guard-policy.ts`, `agent/orchestrator/tool-call/tool-call-pre-guards.ts` (`PRE_GUARD_SEQUENCE`), `agent/policy/harness-strictness.ts`.
-- **Not to be confused with:** a [done gate](#done-gate) (checks the answer); a user `PreToolUse` hook (`hooks/project-hooks.ts`), which runs first in the same sequence.
+- **Not to be confused with:** a [done gate](#done-gate) (checks the answer); a user `PreToolUse` hook (`agent/hooks/project-hooks.ts`), which runs first in the same sequence.
 
 ## Harness
 

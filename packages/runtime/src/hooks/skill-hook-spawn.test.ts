@@ -10,7 +10,7 @@ import {
   saveTrustedProjectHooksJson,
   type MokunHookGroupsByEvent,
   type MokunHookMatcherGroup
-} from "./project-hooks.js";
+} from "../agent/hooks/project-hooks.js";
 import {
   describeSkillHookContainment,
   resolveSkillHookContainment,

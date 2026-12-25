@@ -2,7 +2,7 @@ import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { saveProjectHooksJson } from "../hooks/project-hooks.js";
+import { saveProjectHooksJson } from "../agent/hooks/project-hooks.js";
 import {
   buildSkillHookGroups,
   computeSkillHookTrustHash,

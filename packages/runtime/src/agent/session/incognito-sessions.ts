@@ -27,19 +27,19 @@ import {
 import os from "node:os";
 import path from "node:path";
 
-import { deleteSessionRowIn } from "../agent/session/session-db.js";
-import { removeSessionTaskState } from "../agent/workplan/store.js";
-import { keepDocumentsOffDisk } from "../tools/document/artifact-cache.js";
-import { writeFileAtomic } from "../utils/atomic-write.js";
-import { noteSuppressedError } from "../utils/unknown-error.js";
-import { chatSessionRoot } from "./chat-session-layout.js";
+import { deleteSessionRowIn } from "./session-db.js";
+import { removeSessionTaskState } from "../workplan/store.js";
+import { keepDocumentsOffDisk } from "../../tools/document/artifact-cache.js";
+import { writeFileAtomic } from "../../utils/atomic-write.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { chatSessionRoot } from "../../chat/chat-session-layout.js";
 import { removeChatSessionTrees, resolveChatSessionTrees } from "./project-deletion.js";
 import {
   assertValidSessionId,
   isValidSessionId,
   resolveSessionEventsPath,
   resolveSessionFilePath
-} from "./session-id.js";
+} from "../../chat/session-id.js";
 
 export const INCOGNITO_REGISTRY_DIR = "incognito";
 

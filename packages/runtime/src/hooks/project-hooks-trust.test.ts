@@ -8,7 +8,7 @@ import {
   loadProjectHooks,
   ProjectHookRunner,
   saveTrustedProjectHooksJson
-} from "./project-hooks.js";
+} from "../agent/hooks/project-hooks.js";
 import { computeProjectHooksHash, resolveProjectHooksTrust } from "./project-hooks-trust.js";
 import { makeTempDir } from "@mokun/core/test-support";
 

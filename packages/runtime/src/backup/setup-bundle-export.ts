@@ -19,8 +19,8 @@ import {
 } from "node:fs";
 import path from "node:path";
 
-import { userHooksPath } from "../hooks/hook-layers.js";
-import { normalizeHooksConfig } from "../hooks/project-hooks.js";
+import { userHooksPath } from "../agent/hooks/hook-layers.js";
+import { normalizeHooksConfig } from "../agent/hooks/project-hooks.js";
 import { parseFrontmatter } from "../skills/frontmatter-parser.js";
 import { normalizeSkillDirName } from "../utils/skill-identity.js";
 import { scanSkillPackageSymlinks } from "../skills/skill-package-links.js";

@@ -5,7 +5,7 @@
  * then the airlock, the parent middleware chain and result compaction.
  */
 
-import { preToolUseBlockBody } from "../../hooks/project-hooks.js";
+import { preToolUseBlockBody } from "../hooks/project-hooks.js";
 import { stat } from "node:fs/promises";
 import path from "node:path";
 import type {

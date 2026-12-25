@@ -23,22 +23,22 @@ import { existsSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { discoverClaudePluginComponents } from "../skills/claude-plugin-components.js";
+import { discoverClaudePluginComponents } from "../../skills/claude-plugin-components.js";
 import {
   compileSkillHookToolMatcher,
   translateSkillHookToolMatcher
-} from "../skills/skill-hook-matcher.js";
+} from "../../skills/skill-hook-matcher.js";
 import {
   MOKUN_HOOK_EVENTS,
   normalizeHooksConfig,
   type MokunHookEvent
-} from "./hooks-config-normalize.js";
+} from "../../hooks/hooks-config-normalize.js";
 import type {
   MokunCommandHook,
   MokunHookMatcherGroup,
   MokunProjectHooksConfig
 } from "./project-hooks.js";
-import { unknownErrorMessage } from "../utils/unknown-error.js";
+import { unknownErrorMessage } from "../../utils/unknown-error.js";
 
 export const MANAGED_HOOKS_PATH = "/Library/Application Support/Mokun/managed-hooks.json";
 

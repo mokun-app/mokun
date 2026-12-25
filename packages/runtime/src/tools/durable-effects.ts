@@ -1,6 +1,6 @@
 /**
  * Tools whose effect outlives the chat that called them. An incognito chat
- * leaves nothing behind (`chat/incognito-sessions.ts`), so the builtin executor
+ * leaves nothing behind (`agent/session/incognito-sessions.ts`), so the builtin executor
  * refuses these in one place instead of every handler checking the flag.
  * Every tool that writes outside the chat must have a row here.
  */

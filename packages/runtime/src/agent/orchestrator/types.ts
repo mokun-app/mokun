@@ -13,7 +13,7 @@ import type { ImageAttachment, ImageBudgetPolicy } from "../../image/types.js";
 import type { PermissionPolicyEngine, RiskTier } from "../../permissions/policy-engine.js";
 import type { PermissionController } from "../permission/permission-middleware.js";
 import type { PermissionAskHostContext } from "../permission/permission-ask-policy.js";
-import type { ProjectHookRunner } from "../../hooks/project-hooks.js";
+import type { ProjectHookRunner } from "../hooks/project-hooks.js";
 import type { ReplayTraceRecorder } from "../trace/trace-recorder.js";
 import type { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
 import type { SessionShellGrants } from "../../permissions/session-shell-grants.js";

@@ -15,7 +15,7 @@ import {
   chatProjectLibraryRoot,
   chatSessionRoot
 } from "./chat-session-layout.js";
-import { removeChatSessionTrees } from "./project-deletion.js";
+import { removeChatSessionTrees } from "../agent/session/project-deletion.js";
 import { mokunConfigDir } from "../utils/config-dir.js";
 
 function write(file: string, content = "x"): void {

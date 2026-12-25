@@ -28,7 +28,10 @@ const CHATS_SEGMENT = /^chats(?:\/|$)/;
 /** Files that may spell the segment, with the reason. */
 const CHATS_SEGMENT_OWNERS = new Map<string, string>([
   ["runtime/src/chat/chat-session-layout.ts", "the layout owner"],
-  ["runtime/src/chat/project-deletion.ts", "deletes a session folder after realpath validation"],
+  [
+    "runtime/src/agent/session/project-deletion.ts",
+    "deletes a session folder after realpath validation"
+  ],
   [
     "runtime/src/tools/definitions/chat-project-tools.display.ts",
     "names the `chats` key of the list_project_chats result, not a path"

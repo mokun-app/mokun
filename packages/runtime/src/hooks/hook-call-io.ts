@@ -6,7 +6,7 @@
 
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import type { MokunHookEvent } from "./project-hooks.js";
+import type { MokunHookEvent } from "./hooks-config-normalize.js";
 
 export function toolInput(
   workspaceRoot: string,

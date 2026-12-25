@@ -12,7 +12,7 @@ import type {
 } from "../../provider/openai-compatible-gateway.js";
 import type { ModelSelectionStore } from "../../models/model-selection-store.js";
 import type { ImageAttachment, ImageBudgetPolicy } from "../../image/types.js";
-import type { ProjectHookRunner } from "../../hooks/project-hooks.js";
+import type { ProjectHookRunner } from "../hooks/project-hooks.js";
 import type { ParkUserInput } from "../../mcp/mcp-elicitation.js";
 import type { SkillService } from "../../skills/service.js";
 import type { ToolDescriptor } from "../sub-agent.js";

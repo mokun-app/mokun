@@ -5,7 +5,7 @@ import { AgentStore } from "../store/agent-store.js";
 import type { AgentEventHandler, AnyAgentEvent, EventSubscription } from "../events.js";
 import { normalizeComposerQueueItem } from "./composer-queue.js";
 import { takeSteeredComposerInputs, type SteerHandOffHost } from "./composer-queue-steer.js";
-import type { HookRunResult } from "../../hooks/project-hooks.js";
+import type { HookRunResult } from "../hooks/project-hooks.js";
 
 class FakeOrchestrator {
   private handler: AgentEventHandler | null = null;

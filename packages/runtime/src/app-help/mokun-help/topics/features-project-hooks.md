@@ -7,4 +7,4 @@
 - Managed and user-level hook files; Claude Code hooks are imported read-only behind a separate approval
 - Editable in the app or via IPC
 
-Implementation: `packages/runtime/src/hooks/project-hooks.ts`
+Implementation: `packages/runtime/src/agent/hooks/project-hooks.ts`

@@ -37,7 +37,7 @@ import type {
   SkillHookGroupsOptions,
   SkillHookSource,
   SkillHookTrustTag
-} from "../hooks/project-hooks.js";
+} from "../hooks/hook-config-types.js";
 import {
   resolveSkillHookContainment,
   skillHookContainmentPhrase

@@ -1,17 +1,14 @@
 import { existsSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
-import {
-  deleteSession,
-  deleteSessionsForWorkspace
-} from "../agent/session/session-store-delete.js";
-import { canonicalizeSessionWorkspace } from "../tools/workspace-write/session-workspace-scope.js";
-import { localEngine } from "../local-engine/local-engine.js";
-import type { MemoryService } from "../memory/memory-service.js";
-import { projectStateDir } from "../project-state/project-state-dir.js";
+import { deleteSession, deleteSessionsForWorkspace } from "./session-store-delete.js";
+import { canonicalizeSessionWorkspace } from "../../tools/workspace-write/session-workspace-scope.js";
+import { localEngine } from "../../local-engine/local-engine.js";
+import type { MemoryService } from "../../memory/memory-service.js";
+import { projectStateDir } from "../../project-state/project-state-dir.js";
 import {
   CHAT_GENERATED_IMAGES_FOLDER,
   chatGeneratedImagesDirIn
-} from "../tools/chat-generated-images.js";
+} from "../../tools/chat-generated-images.js";
 import {
   CHATS_DIR,
   CHAT_PROJECT_FOLDERS_DIR,
@@ -20,7 +17,7 @@ import {
   CHAT_PROJECT_MANIFEST,
   CHAT_PROJECTS_DIR,
   isChatProjectIdentity
-} from "./chat-session-layout.js";
+} from "../../chat/chat-session-layout.js";
 
 interface ProjectDeletionOptions {
   configDir: string;

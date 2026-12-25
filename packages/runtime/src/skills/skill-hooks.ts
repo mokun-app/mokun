@@ -42,11 +42,8 @@ import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
 import path from "node:path";
 
-import {
-  MOKUN_HOOK_EVENTS,
-  type MokunHookEvent,
-  type MokunHookGroupsByEvent
-} from "../hooks/project-hooks.js";
+import { MOKUN_HOOK_EVENTS, type MokunHookEvent } from "../hooks/hooks-config-normalize.js";
+import type { MokunHookGroupsByEvent } from "../hooks/hook-config-types.js";
 import {
   describeSkillHookContainment,
   resolveSkillHookContainment

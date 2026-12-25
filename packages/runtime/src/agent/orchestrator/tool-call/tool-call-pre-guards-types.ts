@@ -33,7 +33,7 @@ export interface FilterRegularToolCallsOptions {
    */
   preToolUseHook?: (
     toolCall: ProviderToolCall
-  ) => Promise<import("../../../hooks/project-hooks.js").PreToolUseStageResult>;
+  ) => Promise<import("../../hooks/project-hooks.js").PreToolUseStageResult>;
   /** Releases the hook runner's held verdict of a call the guards stopped before execution. */
   releasePreToolUse?: (toolCallId: string) => void;
   spawnCallCount: number;

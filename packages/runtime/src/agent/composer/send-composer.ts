@@ -24,7 +24,7 @@ import {
 import { failureNoticeExtras } from "../../provider/provider-failure-remedy.js";
 import { prepareSubmitTools } from "./send-composer-tool-setup.js";
 import { prepareSkillHooksWhileGenerating } from "./send-composer-skill-command.js";
-import { formatHookList, formatHooksNotRun } from "../../hooks/project-hooks.js";
+import { formatHookList, formatHooksNotRun } from "../hooks/project-hooks.js";
 import { buildTurnPromptContext } from "./send-composer-prompt.js";
 import { runOrchestratorTurn } from "./send-composer-orchestrator.js";
 import { holdUnsentSubmit, keepUnsentSubmits } from "./send-composer-unsent.js";

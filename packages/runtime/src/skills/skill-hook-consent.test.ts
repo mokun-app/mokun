@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 
 import type { NoticeArgsByKind } from "../agent/store/agent-store-types.js";
 import { renderNoticeText } from "../display-catalog/notices.js";
-import { ProjectHookRunner, saveProjectHooksJson } from "../hooks/project-hooks.js";
+import { ProjectHookRunner, saveProjectHooksJson } from "../agent/hooks/project-hooks.js";
 import type { ParkUserInput } from "../mcp/mcp-elicitation.js";
 import { buildSkillHookConsentQuestion, SkillHookConsent } from "./skill-hook-consent.js";
 import {

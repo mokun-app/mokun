@@ -86,7 +86,7 @@ export {
   type MokunHookEvent,
   type MokunProjectHooksConfig,
   type ProjectHooksPayload
-} from "./hooks/project-hooks.js";
+} from "./agent/hooks/project-hooks.js";
 export {
   type ProjectHooksTrustState,
   type ProjectHooksTrustStatus

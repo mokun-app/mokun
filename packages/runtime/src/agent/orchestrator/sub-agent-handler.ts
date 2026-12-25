@@ -20,7 +20,7 @@ import { endpointDecodeWidth, servingEndpointKey } from "../../provider/serving-
 import type { ModelRole, PrepareServingModel } from "../../models/types.js";
 import { readSubAgentContextFiles } from "../sub-agent/sub-agent-context-files.js";
 import type { ToolMiddleware } from "../tool-middleware.js";
-import type { ProjectHookRunner } from "../../hooks/project-hooks.js";
+import type { ProjectHookRunner } from "../hooks/project-hooks.js";
 import { driveSubAgentRun, SubAgentRunFailure } from "./sub-agent-run-drive.js";
 import type { SubAgentMergeTarget } from "../sub-agent/sub-agent-worktree.js";
 import { findSubAgentDefinition, type SubAgentDefinition } from "../sub-agent/agent-definitions.js";

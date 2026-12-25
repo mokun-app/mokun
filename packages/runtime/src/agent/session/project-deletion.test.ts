@@ -11,13 +11,9 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { deleteChatProjectData } from "./project-deletion.js";
-import { ensureProjectStateDir } from "../project-state/project-state-dir.js";
-import {
-  getSessionsDir,
-  saveSession,
-  sessionStoredExists
-} from "../agent/session/session-store.js";
-import { defaultSettings } from "../settings/app-settings.js";
+import { ensureProjectStateDir } from "../../project-state/project-state-dir.js";
+import { getSessionsDir, saveSession, sessionStoredExists } from "./session-store.js";
+import { defaultSettings } from "../../settings/app-settings.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 const paths = vi.hoisted(() => ({ configDir: "" }));

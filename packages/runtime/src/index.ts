@@ -26,12 +26,12 @@ export {
   deleteChatProjectData,
   deleteChatSessionData,
   resolveChatSessionTrees
-} from "./chat/project-deletion.js";
+} from "./agent/session/project-deletion.js";
 export {
   purgeIncognitoSession,
   registerIncognitoSession,
   sweepOrphanedIncognitoSessions
-} from "./chat/incognito-sessions.js";
+} from "./agent/session/incognito-sessions.js";
 export {
   chatWorkspaceSummaryHead,
   type ChatWorkspaceSummaryHead

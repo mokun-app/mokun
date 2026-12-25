@@ -14,7 +14,7 @@ import { mokunConfigDir } from "../utils/config-dir.js";
 
 export const CHAT_GENERATED_IMAGES_FOLDER = "generated-images";
 
-/** The chat's folder under `configDir`; deleting or purging the chat removes it (`chat/project-deletion.ts`). */
+/** The chat's folder under `configDir`; deleting or purging the chat removes it (`agent/session/project-deletion.ts`). */
 export function chatGeneratedImagesDirIn(configDir: string, sessionId: string | undefined): string {
   const base = path.join(configDir, CHAT_GENERATED_IMAGES_FOLDER);
   const id = sessionId?.trim();

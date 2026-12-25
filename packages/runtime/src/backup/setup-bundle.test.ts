@@ -9,7 +9,7 @@ import {
   loadImportedClaudeHooks,
   loadTrustedLayerHooks,
   setupImportedHooksPath
-} from "../hooks/hook-layers.js";
+} from "../agent/hooks/hook-layers.js";
 import type { SetupMcpServer } from "./setup-bundle-format.js";
 import { exportSetupBundle, listSetupExportCandidates } from "./setup-bundle-export.js";
 import { importSetupBundle, previewSetupBundle } from "./setup-bundle-import.js";

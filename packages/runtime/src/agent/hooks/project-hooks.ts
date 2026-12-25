@@ -1,26 +1,26 @@
-import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
-import type { ToolMiddleware } from "../agent/tool-middleware.js";
+import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
+import type { ToolMiddleware } from "../tool-middleware.js";
 import {
   appendNotRun,
   MAX_HOOK_OUTPUT_CHARS,
   runCommandHook,
   type HookRunResult
-} from "./hook-command.js";
+} from "../../hooks/hook-command.js";
 import {
   appendContext,
   invalidMatcherReason,
   toolExecutionFailed,
   matches,
   toolInput
-} from "./hook-call-io.js";
-import { changedHookScriptReason } from "./hook-script-refs.js";
-import type { MokunHookEvent } from "./hooks-config-normalize.js";
+} from "../../hooks/hook-call-io.js";
+import { changedHookScriptReason } from "../../hooks/hook-script-refs.js";
+import type { MokunHookEvent } from "../../hooks/hooks-config-normalize.js";
 import {
   IMPORTED_HOOKS_TRUST_STORE,
   pinnedHookScripts,
   resolveProjectHooksTrust,
   type ProjectHooksTrustStatus
-} from "./project-hooks-trust.js";
+} from "../../hooks/project-hooks-trust.js";
 import { loadImportedClaudeHooks, loadTrustedLayerHooks } from "./hook-layers.js";
 import {
   getProjectHooksPath,
@@ -35,17 +35,17 @@ import {
   type SkillHookGroupsOptions,
   type SkillHookSource
 } from "./hook-config.js";
-import { renderBlockedRefusal } from "../agent/policy/steering-render.js";
-import { canonicalJson } from "../utils/canonical-json.js";
-import { LruMap } from "../utils/lru-map.js";
-import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
+import { renderBlockedRefusal } from "../policy/steering-render.js";
+import { canonicalJson } from "../../utils/canonical-json.js";
+import { LruMap } from "../../utils/lru-map.js";
+import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 
-export { formatHookList, formatHooksNotRun, type HookRunResult } from "./hook-command.js";
+export { formatHookList, formatHooksNotRun, type HookRunResult } from "../../hooks/hook-command.js";
 export {
   MOKUN_HOOK_EVENTS,
   normalizeHooksConfig,
   type MokunHookEvent
-} from "./hooks-config-normalize.js";
+} from "../../hooks/hooks-config-normalize.js";
 export {
   DEFAULT_PROJECT_HOOKS_JSON,
   describeProjectHooks,

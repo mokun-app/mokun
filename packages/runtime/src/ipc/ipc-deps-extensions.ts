@@ -1,7 +1,7 @@
 import type { McpbInstallResult, McpbPreview } from "../mcp/mcpb-install.js";
 import type { McpProbeTarget, McpStdioProbeTarget } from "../mcp/mcp-preflight.js";
 import type { PendingMcpServerWire } from "../mcp/project-trust.js";
-import type { ProjectHooksPayload } from "../hooks/project-hooks.js";
+import type { ProjectHooksPayload } from "../agent/hooks/project-hooks.js";
 import type { SkillHookApproval } from "../skills/skill-hook-consent.js";
 import type { SkillExportResult } from "../skills/skill-exporter.js";
 import type { ClaudePluginPort, SetupSharePort } from "../backup/setup-share-port.js";

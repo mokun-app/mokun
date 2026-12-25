@@ -34,8 +34,11 @@ import {
   MAX_DOCUMENT_ARCHIVE_ENTRIES,
   MAX_DOCUMENT_ARCHIVE_EXPANDED_BYTES
 } from "../tools/document/source-admission.js";
-import { setupImportedHooksPath } from "../hooks/hook-layers.js";
-import { normalizeHooksConfig, type MokunProjectHooksConfig } from "../hooks/project-hooks.js";
+import { setupImportedHooksPath } from "../agent/hooks/hook-layers.js";
+import {
+  normalizeHooksConfig,
+  type MokunProjectHooksConfig
+} from "../agent/hooks/project-hooks.js";
 import { reviewSkillPackage } from "../skills/registry/skill-install-review.js";
 import { parseFrontmatter } from "../skills/frontmatter-parser.js";
 import { skillContentDigest } from "../skills/skill-install-swap.js";

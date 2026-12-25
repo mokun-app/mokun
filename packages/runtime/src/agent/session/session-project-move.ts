@@ -8,7 +8,7 @@ import { dropKeptMoves, readKeptMoves } from "../../chat/chat-kept.js";
 import { listSessions, type updateSessionRecord } from "./session-store.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import { normalizeWorkspaceGrants } from "../../tools/definitions/handlers/sandbox-roots.js";
-import { resolveChatSessionTrees } from "../../chat/project-deletion.js";
+import { resolveChatSessionTrees } from "./project-deletion.js";
 import { sessionWorkingFolder } from "./session-grants.js";
 import type { AgentStore } from "../store/agent-store.js";
 import type { SessionData } from "./session-data.js";

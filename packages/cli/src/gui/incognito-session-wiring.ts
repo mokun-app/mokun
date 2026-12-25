@@ -1,6 +1,6 @@
 // ── Incognito chats (host wiring) ─────────────────────────────────────────
 // What an incognito chat is and what it leaves behind is runtime policy
-// (`chat/incognito-sessions.ts`). This module binds it to the scopes: the
+// (`agent/session/incognito-sessions.ts`). This module binds it to the scopes: the
 // marker when the chat goes live, the purge when it is disposed (leaving it,
 // deleting it, quitting), and the boot sweep after a crash. Persistence
 // skips (`saveSessionScope`, idle memory passes, peer sync) read

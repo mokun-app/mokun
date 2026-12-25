@@ -31,7 +31,7 @@ import {
 } from "../utils/trust-store-file.js";
 import { canonicalJson } from "../utils/canonical-json.js";
 import { configHookCommands, hookScriptDigests } from "./hook-script-refs.js";
-import type { MokunProjectHooksConfig } from "./project-hooks.js";
+import type { MokunProjectHooksConfig } from "./hook-config-types.js";
 
 const STORE_FILE = "project-hooks-trust.json";
 /**

@@ -3,7 +3,7 @@
  */
 
 import { asRecord } from "../utils/unknown-record.js";
-import type { MokunCommandHook, MokunProjectHooksConfig } from "./project-hooks.js";
+import type { MokunCommandHook, MokunProjectHooksConfig } from "./hook-config-types.js";
 
 export const MOKUN_HOOK_EVENTS = [
   "SessionStart",
