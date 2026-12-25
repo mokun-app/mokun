@@ -29,7 +29,7 @@
 import type { RunControlEntry } from "./phases/types.js";
 import type { RunSteeringState } from "./loop-turn/loop-turn-steering-state.js";
 import { NOTICE_HEAD_TRAITS } from "../../utils/control-notice-heads.js";
-import { isAttachmentContextBlock } from "./tail-volatility.js";
+import { isAttachmentContextBlock } from "../../provider/tail-volatility.js";
 import type { ControlSignalKind } from "../../contracts/task-shape.js";
 
 export type { ControlSignalKind };

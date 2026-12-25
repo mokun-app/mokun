@@ -27,7 +27,7 @@ import {
 } from "./remote-wire-policy.js";
 import { getLearnedWireRenames, toolGrammarRung } from "./wire-support-evidence.js";
 import { applyHostCacheAndRouting } from "./host-cache-policy.js";
-import { renderStrictLocalMessageSequence } from "../agent/orchestrator/history/history-message-sanitizer.js";
+import { renderStrictLocalMessageSequence } from "./history-message-sanitizer.js";
 import { modelWireFamilyId } from "../models/model-identity.js";
 import {
   applyToolCallContinuationFallback,

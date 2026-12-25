@@ -23,7 +23,7 @@ import {
   type SkillWorkspacePolicy
 } from "../../skills/skill-workspace-policy.js";
 import { skillWriteScopeRefusal } from "../orchestrator/skill-write-scope.js";
-import { rendererOwnedWriteRefusalForCall } from "../renderer-owned-write-policy.js";
+import { rendererOwnedWriteRefusalForCall } from "../presentation/renderer-owned-write-policy.js";
 import { createOverExistingRefusal } from "../policy/pre-guard-policy.js";
 import { toWorkspaceRelativePath } from "../../tools/workspace/workspace-path-resolve.js";
 import type { SubAgentParentBrief, SubAgentParentHarness, SubAgentType } from "./types.js";

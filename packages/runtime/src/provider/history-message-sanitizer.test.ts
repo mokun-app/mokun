@@ -5,7 +5,7 @@ import {
   renderStrictLocalMessageSequence,
   sanitizeProviderMessageSequence
 } from "./history-message-sanitizer.js";
-import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
+import type { ProviderMessage } from "./openai-compatible-gateway.js";
 
 /**
  * The mechanism behind audit G4/G5: a guard that rejects a batch must still

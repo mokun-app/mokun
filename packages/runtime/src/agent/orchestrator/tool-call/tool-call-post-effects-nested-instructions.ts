@@ -5,7 +5,7 @@
  * file is appended once via `addSystemNoticeOnce` so the prefix stays cold.
  */
 
-import { collectNestedInstructionAdmits } from "../../project-instructions.js";
+import { collectNestedInstructionAdmits } from "../../../tools/project-instructions.js";
 import { callNeverRan } from "../turn-budget-rollback.js";
 import { parseWriteToolPaths } from "./tool-call-parsing.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";

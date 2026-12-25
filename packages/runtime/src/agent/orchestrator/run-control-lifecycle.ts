@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { truncate } from "../../utils/text-utils.js";
 import type { RunControlHost } from "./run-controls.js";
-import type { TailBlockClass } from "./tail-volatility.js";
+import type { TailBlockClass } from "../../provider/tail-volatility.js";
 import type { SubmitInputHost } from "./host-submit-input-state.js";
 
 export type RunControlTraceAction =

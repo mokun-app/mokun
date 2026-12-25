@@ -2,7 +2,7 @@
  * Request-view assembly for HistoryManager (`buildRequestMessages`).
  * Split out of `history-manager.ts`.
  */
-import { renderDerivedContextNotices } from "./history-message-sanitizer.js";
+import { renderDerivedContextNotices } from "../../../provider/history-message-sanitizer.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import type { ImageAttachment, ImageBudgetPolicy } from "../../../image/types.js";
 import type { CompactionWatermark } from "../../compaction-watermark.js";
@@ -25,7 +25,7 @@ import {
 import {
   scrubMessageContent,
   sanitizeProviderMessageSequence
-} from "./history-message-sanitizer.js";
+} from "../../../provider/history-message-sanitizer.js";
 import { ageServedImages } from "./history-image-aging.js";
 import type { HistoryPrefixGuard } from "./history-prefix-guard.js";
 import type { ReasoningDemotionTracker } from "../reasoning-demotion-tracker.js";

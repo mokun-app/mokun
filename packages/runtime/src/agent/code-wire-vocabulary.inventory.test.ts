@@ -268,7 +268,7 @@ const chatOnlyNames = new Set([
 const CHAT_AUDIENCE_SOURCE_PREFIXES = [
   "agent/artifact-", // chat artifact craft doctrine (chat surface only)
   "agent/commands.ts", // chat slash-command preferredTool hints
-  "agent/renderer-owned-write-policy.ts", // renderer-owned file edits (chat artifact tools)
+  "agent/presentation/renderer-owned-write-policy.ts", // renderer-owned file edits (chat artifact tools)
   "agent/compact-tool-schemas.ts", // per-tool wire descriptions of chat tools
   "skills/skill-tool-vocabulary", // chat rendering of the skill vocabulary card
   "whiteboard/whiteboard-craft.ts", // whiteboard spec doctrine (served by get_artifact_craft, chat only)

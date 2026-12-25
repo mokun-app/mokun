@@ -17,7 +17,7 @@ import {
   formatConventionSection,
   liveConventionMemories,
   loadProjectConventionsFile
-} from "../project-conventions.js";
+} from "../../tools/project-conventions.js";
 import { ensureHarnessOwnedExclude } from "../policy/harness-owned-exclude.js";
 import { buildPreflightContextPack } from "../preflight-context.js";
 import { isThinkingDemotedForSubmit, thinkingContextMessages } from "../thinking-mode-config.js";

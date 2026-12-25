@@ -16,12 +16,12 @@ import {
 } from "../../tools/tool-arg-normalize.js";
 import { toApprovalLine } from "../../tools/tool-call-purpose.js";
 import { isRecord } from "../../utils/unknown-record.js";
-import { CONVENTION_FILES } from "../project-conventions.js";
+import { CONVENTION_FILES } from "../../tools/project-conventions.js";
 import {
   CHAT_PROJECT_MANIFEST,
   INSTRUCTION_BASENAMES,
   ROOT_ONLY_INSTRUCTION_REL_PATHS
-} from "../project-instructions.js";
+} from "../../tools/project-instructions.js";
 import { PROJECT_AGENT_DEFINITION_REL_DIRS } from "../sub-agent/agent-definitions.js";
 import { SKILL_FILE } from "../../skills/skill-discovery-walk.js";
 import { HOME_SKILL_REL_DIRS, PROJECT_SKILL_REL_DIRS } from "../../utils/skill-paths.js";

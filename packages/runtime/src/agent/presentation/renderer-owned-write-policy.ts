@@ -4,11 +4,11 @@
  * No deliverable intent is read here: the model picks the deliverable from
  * the user's words in any language.
  */
-import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
-import { parseNormalizedToolArguments } from "../tools/tool-arg-normalize.js";
-import { extractWritePathsFromArgs, TOOL_EFFECTS } from "../tools/tool-effects.js";
-import type { PolicyRefusal } from "./policy/steering-render.js";
-import { OFFICE_CONTAINER_RE } from "../tools/workspace-write/structure-file-kinds.js";
+import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
+import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { extractWritePathsFromArgs, TOOL_EFFECTS } from "../../tools/tool-effects.js";
+import type { PolicyRefusal } from "../policy/steering-render.js";
+import { OFFICE_CONTAINER_RE } from "../../tools/workspace-write/structure-file-kinds.js";
 
 /**
  * Files a renderer owns — written only by the tool that renders them. An

@@ -11,7 +11,7 @@ import {
   classifyTailVolatility,
   isDerivedContextTailBlock,
   unwrapTailControlBody
-} from "./tail-volatility.js";
+} from "../../provider/tail-volatility.js";
 import { recordRunControlLifecycle } from "./run-control-lifecycle.js";
 import { arbitrateControlSet } from "./control-arbitration.js";
 import {

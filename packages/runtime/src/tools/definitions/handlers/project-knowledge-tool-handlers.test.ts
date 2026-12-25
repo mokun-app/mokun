@@ -7,7 +7,7 @@ import {
   CHAT_PROJECT_INSTRUCTIONS_MAX_CHARS,
   loadProjectInstructions,
   clearProjectInstructionsCache
-} from "../../../agent/project-instructions.js";
+} from "../../project-instructions.js";
 import type { KnowledgeIndex } from "../../../project-knowledge/project-knowledge-index-types.js";
 import { runWithToolCallSignal } from "../../../utils/tool-call-context.js";
 import { handleProjectKnowledgeTool } from "./project-knowledge-tool-handlers.js";

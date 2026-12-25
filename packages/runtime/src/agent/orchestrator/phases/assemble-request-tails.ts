@@ -11,10 +11,10 @@ import {
   deliverControlsToHistory,
   type ServedControl
 } from "../run-control-delivery.js";
-import { compareTailVolatility } from "../tail-volatility.js";
+import { compareTailVolatility } from "../../../provider/tail-volatility.js";
 import { EPHEMERAL_TAIL_BYTE_BUDGET } from "../run-control-pressure.js";
 import { prepareControlInjection } from "../../../utils/control-injection.js";
-import { renderProviderControlBlock } from "../history/history-message-sanitizer.js";
+import { renderProviderControlBlock } from "../../../provider/history-message-sanitizer.js";
 import { isImplementationActClass } from "../../task-harness/task-harness-act-class.js";
 import type { UserActClass } from "../../task-harness/task-harness-types.js";
 import type { AssembleContextBudgetInput } from "./assemble-request-context-budget.js";

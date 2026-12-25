@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
-import { sanitizeProviderMessageSequence } from "../orchestrator/history/history-message-sanitizer.js";
+import { sanitizeProviderMessageSequence } from "../../provider/history-message-sanitizer.js";
 import { pruneSubAgentMessages } from "./sub-agent-executor-helpers.js";
 
 function turn(index: number): ProviderMessage[] {

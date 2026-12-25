@@ -2,7 +2,7 @@
  * Count added/removed lines from a unified diff (or a JSON payload that embeds one).
  * Matches Cursor/Claude agent chrome: green +N / red −N next to edit steps.
  */
-import { isRendererOwnerTool } from "../renderer-owned-write-policy.js";
+import { isRendererOwnerTool } from "./renderer-owned-write-policy.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 export function countUnifiedDiffStats(text: string): {

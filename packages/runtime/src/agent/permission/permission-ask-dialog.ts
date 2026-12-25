@@ -28,7 +28,7 @@ import {
 import type { DisplayPhrase, PermissionFieldPhrases } from "../../contracts/presentation-types.js";
 import { mcpArgumentFields } from "../presentation/mcp-argument-fields.js";
 import { fillMcpToolSentences, type ToolSentences } from "../presentation/mcp-tool-sentences.js";
-import { chatProjectInstructionsLength } from "../project-instructions.js";
+import { chatProjectInstructionsLength } from "../../tools/project-instructions.js";
 import { escalationAskPhrase, nonCommandPermissionReasonPhrase } from "./permission-ask-subject.js";
 import { isPermanentlyAllowable } from "../../tools/shell/shell-safety-policy.js";
 import type {

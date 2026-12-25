@@ -3,9 +3,9 @@
 import { messageContentText } from "../../provider/openai-provider-types.js";
 import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import type { RunControlEntry } from "./phases/types.js";
-import { compareTailVolatility, isAttachmentContextBlock } from "./tail-volatility.js";
+import { compareTailVolatility, isAttachmentContextBlock } from "../../provider/tail-volatility.js";
 import { prepareControlInjection } from "../../utils/control-injection.js";
-import { renderProviderControlBlock } from "./history/history-message-sanitizer.js";
+import { renderProviderControlBlock } from "../../provider/history-message-sanitizer.js";
 import { recordRunControlLifecycle } from "./run-control-lifecycle.js";
 import type { RunControlHost } from "./run-controls.js";
 

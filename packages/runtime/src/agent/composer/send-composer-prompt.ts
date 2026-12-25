@@ -16,7 +16,7 @@ import { DEFAULT_AGENT_MAX_TURNS } from "../theme.js";
 import { resolveEffectiveThinkingLevel, resolveTurnThinkingMode } from "../thinking-mode-config.js";
 import { buildSystemPrompt, buildToolContextReminder } from "../prompts/system-prompts.js";
 import { shouldInjectMemoryForQuery } from "../turn-policy.js";
-import { loadProjectInstructions } from "../project-instructions.js";
+import { loadProjectInstructions } from "../../tools/project-instructions.js";
 import { loadSurfaceDesignSystem } from "../../design/project-design-system.js";
 import { resolvePrimedServingProfile } from "../../models/serving-profile-priming.js";
 import {

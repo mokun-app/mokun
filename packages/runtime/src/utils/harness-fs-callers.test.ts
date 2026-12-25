@@ -3,7 +3,7 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
-import { loadProjectConventionsFile } from "../agent/project-conventions.js";
+import { loadProjectConventionsFile } from "../tools/project-conventions.js";
 import { copyDesignSystem } from "../design/design-system-import.js";
 import { appendHarnessOwnedFile } from "./harness-fs.js";
 import { loadWorkflow, saveWorkflow } from "../tools/browser-pane/browser-pane-workflows.js";

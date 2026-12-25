@@ -21,7 +21,7 @@ import type { WorkplanScope } from "../workplan/types.js";
 import type { LoopBootstrapRecord } from "./loop-turn/loop-turn-bootstrap-record.js";
 import type { WorkplanRunState } from "./loop-turn/loop-turn-workplan-state.js";
 import { CODE_LOCALIZATION_BLOCK_ID } from "../code-localization.js";
-import { loadProjectInstructions } from "../project-instructions.js";
+import { loadProjectInstructions } from "../../tools/project-instructions.js";
 import {
   buildCompactionRehydrationMessage,
   commitCompactionRehydration

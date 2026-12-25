@@ -6,12 +6,12 @@ import type {
   ProviderToolCall
 } from "../../provider/openai-compatible-gateway.js";
 import { BUILTIN_TOOLS } from "../../tools/agent-tools.js";
-import { CONVENTION_FILES } from "../project-conventions.js";
+import { CONVENTION_FILES } from "../../tools/project-conventions.js";
 import {
   CHAT_PROJECT_MANIFEST,
   INSTRUCTION_BASENAMES,
   ROOT_ONLY_INSTRUCTION_REL_PATHS
-} from "../project-instructions.js";
+} from "../../tools/project-instructions.js";
 import { PROJECT_AGENT_DEFINITION_REL_DIRS } from "../sub-agent/agent-definitions.js";
 import { renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import { assessUntrustedFlowAskReason } from "./data-flow-ask.js";

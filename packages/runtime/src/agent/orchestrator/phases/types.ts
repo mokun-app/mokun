@@ -39,7 +39,7 @@ import type { RunControlOptions } from "../run-controls.js";
 import type { RunGoal } from "../../policy/run-goal-policy.js";
 import type { CompletedTurn, RetryTurn } from "./complete-turn.js";
 import type { UntrustedContentLedger } from "../../provenance/untrusted-content-ledger.js";
-import type { ProviderControlBlock } from "../history/history-message-sanitizer.js";
+import type { ProviderControlBlock } from "../../../provider/history-message-sanitizer.js";
 import type { DialectLatchState } from "../host-dialect-state.js";
 import type { RunHandleState } from "../host-run-state.js";
 import type { ToolSurfaceState } from "../host-tool-surface-state.js";
@@ -60,7 +60,7 @@ export interface ControlResolutionContext {
 }
 
 /** Provider-neutral control stored before an adapter chooses its wire role. */
-export type { ProviderControlBlock } from "../history/history-message-sanitizer.js";
+export type { ProviderControlBlock } from "../../../provider/history-message-sanitizer.js";
 
 /** One model-facing control served through the active provider renderer. */
 export interface RunControlEntry {

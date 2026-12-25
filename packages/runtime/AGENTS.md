@@ -42,7 +42,7 @@ Fastest evidence first — do not start from the code:
 
 ## Project conventions file (user workspaces)
 
-AGENTS.md is the instruction owner. `.mokun/conventions.md` is optional: Mokun loads it when present (`agent/project-instructions.ts`) and does **not** auto-create it on send.
+AGENTS.md is the instruction owner. `.mokun/conventions.md` is optional: Mokun loads it when present (`tools/project-instructions.ts`) and does **not** auto-create it on send.
 
 ## Diagnostics
 

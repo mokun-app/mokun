@@ -10,7 +10,7 @@ import type { ProviderMessage } from "../../provider/openai-compatible-gateway.j
 import type { OrchestratorHost, RunControlEntry, RunControlState } from "./phases/types.js";
 import type { RunHandleHost } from "./host-run-state.js";
 import type { SubmitInputHost } from "./host-submit-input-state.js";
-import { isAttachmentContextBlock } from "./tail-volatility.js";
+import { isAttachmentContextBlock } from "../../provider/tail-volatility.js";
 import { resolveRecoveryRunControl, resolveRunControlKey } from "./run-control-recovery.js";
 import { resolveControlSignal, type ControlSignalKind } from "./control-arbitration.js";
 import { createControlCanary, prepareControlInjection } from "../../utils/control-injection.js";

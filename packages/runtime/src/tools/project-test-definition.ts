@@ -15,7 +15,7 @@ import {
   extractAgentsMdCheckCommands,
   INSTRUCTION_BASENAMES,
   loadProjectCheckCommands
-} from "../agent/project-instructions.js";
+} from "./project-instructions.js";
 import type { EvidenceRecord } from "../agent/evidence/types.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import {

@@ -16,7 +16,7 @@ import type { ProjectKnowledgeSource } from "../../../project-knowledge/project-
 import {
   CHAT_PROJECT_INSTRUCTIONS_MAX_CHARS,
   clearProjectInstructionsCache
-} from "../../../agent/project-instructions.js";
+} from "../../project-instructions.js";
 import { safeUploadFilename } from "../../../chat/upload-files.js";
 import {
   displayGrantedPath,

@@ -55,7 +55,7 @@ import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";
 import { deliverQueuedShellSettleNotices } from "../../../tools/definitions/handlers/shell/shell-task-settle-notify.js";
 import { deliverBackgroundSubAgentReports } from "./execute-tools-subagents.js";
 import { drainSteeredUserInput } from "./assemble-request-steer.js";
-import { renderProviderControlBlock } from "../history/history-message-sanitizer.js";
+import { renderProviderControlBlock } from "../../../provider/history-message-sanitizer.js";
 
 const MODEL_CACHE_TTL = 5 * 60 * 1000; // 5 minutes @provenance derived
 

@@ -1,6 +1,6 @@
 import type { ProviderToolDefinition } from "../../provider/openai-compatible-gateway.js";
 
-import { CHAT_PROJECT_INSTRUCTIONS_MAX_CHARS } from "../../agent/project-instructions.js";
+import { CHAT_PROJECT_INSTRUCTIONS_MAX_CHARS } from "../project-instructions.js";
 import { toolIcons } from "./tool-icons.js";
 /**
  * Chat-project container tools — let the agent manage its own project

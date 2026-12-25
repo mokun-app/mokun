@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
+import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { applyRendererOwnedWritePreGuard } from "./renderer-owned-write-policy.js";
 
 describe("renderer-owned write policy", () => {

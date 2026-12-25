@@ -1,4 +1,4 @@
-import { applyRendererOwnedWritePreGuard } from "../../renderer-owned-write-policy.js";
+import { applyRendererOwnedWritePreGuard } from "../../presentation/renderer-owned-write-policy.js";
 import { applyPolicyGuard, previewGuardPolicyAction } from "../../policy/pre-guard-policy.js";
 import { HarnessPolicyEngine } from "../../policy/policy-engine.js";
 import type { GuardEvaluationContext } from "../../policy/policy-engine.js";

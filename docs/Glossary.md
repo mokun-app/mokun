@@ -339,7 +339,7 @@ Three words come up in every entry:
 ## Tail
 
 - **Meaning:** the end of a request, where per-turn controls ride. Run controls are ordered by how often they change so volatile text sits last.
-- **Owners:** `agent/orchestrator/tail-volatility.ts`, `agent/orchestrator/run-control-delivery.ts`.
+- **Owners:** `provider/tail-volatility.ts`, `agent/orchestrator/run-control-delivery.ts`.
 
 ## Talk mode
 

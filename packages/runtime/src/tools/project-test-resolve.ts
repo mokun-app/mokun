@@ -3,7 +3,7 @@ import { access, constants } from "node:fs/promises";
 import path from "node:path";
 import { buildUserToolEnv, findUserTool } from "../platform/user-tool-env.js";
 import { venvExecutable } from "../platform/venv-paths.js";
-import { loadProjectCheckCommands } from "../agent/project-instructions.js";
+import { loadProjectCheckCommands } from "./project-instructions.js";
 import { opClass, type LearnedDeadlineSpec } from "../utils/learned-deadline.js";
 import { resolveEcosystemTest } from "./project-test-ecosystems.js";
 import { findAuthoredFiles } from "./workspace/workspace-scan-utils.js";
