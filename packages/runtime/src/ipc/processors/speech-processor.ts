@@ -50,11 +50,15 @@ function stringParam(params: unknown, key: string): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
-function globalSettings(deps: IpcServerDeps): Partial<AppSettings> {
+function globalSettings(deps: Pick<IpcServerDeps, "getSettings">): Partial<AppSettings> {
   return deps.getSettings?.({ scope: "global" }) ?? {};
 }
 
-function status(deps: IpcServerDeps, host: SpeechHost, params: unknown): IpcActionResult {
+function status(
+  deps: Pick<IpcServerDeps, "getSettings">,
+  host: SpeechHost,
+  params: unknown
+): IpcActionResult {
   const settings = globalSettings(deps);
   const availability = host.synthesizer.availability();
   const engines = Object.fromEntries(
@@ -77,7 +81,10 @@ function status(deps: IpcServerDeps, host: SpeechHost, params: unknown): IpcActi
   };
 }
 
-async function acceptTerms(deps: IpcServerDeps, params: unknown): Promise<IpcActionResult> {
+async function acceptTerms(
+  deps: Pick<IpcServerDeps, "changeSettings">,
+  params: unknown
+): Promise<IpcActionResult> {
   const version = (params as { version: number }).version;
   if (version !== SPEECH_TERMS_VERSION) {
     return refused("version_mismatch", `the current terms are version ${SPEECH_TERMS_VERSION}`);
@@ -95,7 +102,10 @@ const SPEECH_SPEED_RANGE = { min: 0.5, max: 2 } as const;
  * `voiceId: null` resets to the engine default, stored as `""` so the reset survives the
  * whole-settings merge (an absent key is kept there); absent keeps the stored voice.
  */
-async function setPreferences(deps: IpcServerDeps, params: unknown): Promise<IpcActionResult> {
+async function setPreferences(
+  deps: Pick<IpcServerDeps, "changeSettings">,
+  params: unknown
+): Promise<IpcActionResult> {
   const { voiceId, speed } = params as { voiceId?: string | null; speed: number };
   if (!Number.isFinite(speed)) return refused("invalid", "speed must be a number");
   if (!deps.changeSettings) return refused("unavailable", "settings are not available");
@@ -114,7 +124,11 @@ async function setPreferences(deps: IpcServerDeps, params: unknown): Promise<Ipc
   return { handled: true, result: { success: true } };
 }
 
-function synthesize(deps: IpcServerDeps, host: SpeechHost, params: unknown): IpcActionResult {
+function synthesize(
+  deps: Pick<IpcServerDeps, "getSettings" | "store">,
+  host: SpeechHost,
+  params: unknown
+): IpcActionResult {
   const settings = globalSettings(deps);
   if (!speechTermsAccepted(settings)) {
     return refused("terms_required", "accept the model terms first");
@@ -141,7 +155,20 @@ function synthesize(deps: IpcServerDeps, host: SpeechHost, params: unknown): Ipc
   }
 }
 
-function talkPorts(deps: IpcServerDeps, host: SpeechHost): TalkSessionPorts {
+function talkPorts(
+  deps: Pick<
+    IpcServerDeps,
+    | "agentController"
+    | "attachments"
+    | "gatewayForProvider"
+    | "getBrowserPane"
+    | "getSettings"
+    | "persistSession"
+    | "store"
+    | "workspaceRoot"
+  >,
+  host: SpeechHost
+): TalkSessionPorts {
   return {
     sessionId: deps.store.getState().sessionId,
     store: deps.store,
@@ -164,7 +191,21 @@ function talkPorts(deps: IpcServerDeps, host: SpeechHost): TalkSessionPorts {
   };
 }
 
-function talkStart(deps: IpcServerDeps, host: SpeechHost, params: unknown): IpcActionResult {
+function talkStart(
+  deps: Pick<
+    IpcServerDeps,
+    | "agentController"
+    | "attachments"
+    | "gatewayForProvider"
+    | "getBrowserPane"
+    | "getSettings"
+    | "persistSession"
+    | "store"
+    | "workspaceRoot"
+  >,
+  host: SpeechHost,
+  params: unknown
+): IpcActionResult {
   if (!speechTermsAccepted(globalSettings(deps))) {
     return refused("terms_required", "accept the model terms first");
   }
@@ -179,7 +220,7 @@ function talkStart(deps: IpcServerDeps, host: SpeechHost, params: unknown): IpcA
 }
 
 async function talkCall(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "store">,
   host: SpeechHost,
   method: string,
   params: unknown

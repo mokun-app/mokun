@@ -61,7 +61,7 @@ export function userSuggest(host: BrowserPaneHost, params: unknown): unknown {
  * attachment of its own, answered as `image` next to the reference's result.
  */
 export async function userPickArea(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "attachments" | "store">,
   host: BrowserPaneHost,
   params: unknown
 ): Promise<unknown> {

@@ -15,7 +15,7 @@ function requestedProvider(params: unknown): string {
 }
 
 async function chatgptPlanAction(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "chatgptPlan">,
   method: string,
   params: unknown
 ): Promise<unknown> {
@@ -35,7 +35,9 @@ async function chatgptPlanAction(
   }
 }
 
-function secretStoreAction(deps: IpcServerDeps): NonNullable<IpcServerDeps["secretStore"]> {
+function secretStoreAction(
+  deps: Pick<IpcServerDeps, "secretStore">
+): NonNullable<IpcServerDeps["secretStore"]> {
   if (!deps.secretStore) throw new Error("The secret store is not available in this host");
   return deps.secretStore;
 }

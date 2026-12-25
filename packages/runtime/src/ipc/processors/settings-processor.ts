@@ -47,7 +47,10 @@ function projectScope(params: unknown): { workspaceRoot?: string; scope?: IpcSwi
   };
 }
 
-async function updateSettingsAction(deps: IpcServerDeps, params: unknown): Promise<void> {
+async function updateSettingsAction(
+  deps: Pick<IpcServerDeps, "updateSettings">,
+  params: unknown
+): Promise<void> {
   const { settings, replaceAllowedCommands, clearOverrides } = params as {
     settings: AppSettings;
     replaceAllowedCommands?: boolean;
@@ -68,7 +71,7 @@ async function updateSettingsAction(deps: IpcServerDeps, params: unknown): Promi
 }
 
 async function setChatThinkingMode(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "changeSettings" | "store">,
   params: unknown
 ): Promise<{ success: boolean; reason?: string }> {
   const { mode } = params as { mode: string };
@@ -109,7 +112,10 @@ async function setChatThinkingMode(
   return { success: true };
 }
 
-async function setModelAction(deps: IpcServerDeps, params: unknown) {
+async function setModelAction(
+  deps: Pick<IpcServerDeps, "changeSettings" | "getSettings" | "selectionStore" | "store">,
+  params: unknown
+) {
   const { model, provider } = params as { model: string; provider?: string };
   const nextModel = String(model ?? "").trim();
   const nextProvider = typeof provider === "string" ? provider.trim() : "";
@@ -215,7 +221,7 @@ export async function handleSettingsAction(
 }
 
 function resolveThinkingVariantsForIpc(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "getReasoningCapability" | "getSettings" | "store">,
   params: { modelId?: string; provider?: string }
 ) {
   const settings = deps.getSettings?.();

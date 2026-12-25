@@ -43,7 +43,16 @@ export function deliverableCheckpointOf(
 export async function dispatchScanAndArtifactTools(
   name: string,
   args: Record<string, unknown>,
-  deps: BuiltinToolExecutorDeps,
+  deps: Pick<
+    BuiltinToolExecutorDeps,
+    | "attachImageFromPath"
+    | "browserPane"
+    | "checkpointManager"
+    | "designMediumEntry"
+    | "getScanSession"
+    | "getWarmTurnSurface"
+    | "sessionId"
+  >,
   scope: BuiltinCallScope
 ): Promise<string | null> {
   const { workspaceRoot, grants, readOnlyRoots, writeContext } = scope;
@@ -116,7 +125,16 @@ export function withShellPathNote(result: string, note: string): string {
 export async function dispatchOfficeShellWriteTools(
   name: string,
   args: Record<string, unknown>,
-  deps: BuiltinToolExecutorDeps,
+  deps: Pick<
+    BuiltinToolExecutorDeps,
+    | "checkpointManager"
+    | "getActiveSkillPaths"
+    | "getReadableSkillPaths"
+    | "getWarmTurnSurface"
+    | "sandboxWidening"
+    | "sessionId"
+    | "skillOwnsOutput"
+  >,
   scope: BuiltinCallScope
 ): Promise<string | null> {
   const { workspaceRoot, grants, readOnlyRoots, workingFolder, deliverableScope, writeContext } =

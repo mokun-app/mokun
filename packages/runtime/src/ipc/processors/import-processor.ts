@@ -88,7 +88,7 @@ async function commit(
   }
 }
 
-function status(deps: IpcServerDeps, session: ImportSession): IpcActionResult {
+function status(deps: Pick<IpcServerDeps, "configDir">, session: ImportSession): IpcActionResult {
   const batches = deps.configDir ? readImportLedger(deps.configDir) : [];
   const learning = session.learning.status();
   return {

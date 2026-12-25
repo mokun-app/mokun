@@ -40,7 +40,10 @@ export interface BuiltinCallScope {
 
 /** One grant list per call; every consumer reads it or a projection of it (sandbox-roots.ts). */
 export function createBuiltinCallScope(
-  deps: BuiltinToolExecutorDeps,
+  deps: Pick<
+    BuiltinToolExecutorDeps,
+    "chatDeliverableScope" | "grants" | "readOnlyRoots" | "workingFolder" | "workspaceRoot"
+  >,
   writeContext: HandlerWriteContext
 ): BuiltinCallScope {
   const grants = resolveWorkspaceGrants(deps);
@@ -59,7 +62,9 @@ export function createBuiltinCallScope(
  * offered tool from the live tool block; without one, chat keeps the legacy
  * tool and the code wire only offers the navigate frontdoor.
  */
-function resolveMeaningSearchMention(deps: BuiltinToolExecutorDeps): string {
+function resolveMeaningSearchMention(
+  deps: Pick<BuiltinToolExecutorDeps, "chatDeliverableScope" | "getWarmTurnSurface">
+): string {
   const offered = deps.getWarmTurnSurface?.()?.tools?.map((tool) => tool.function.name);
   const registryToolNames =
     offered ?? (deps.chatDeliverableScope ? undefined : ["workspace_navigate"]);
@@ -112,7 +117,9 @@ export async function dispatchControlTools(
 }
 
 /** The skills this chat may read: the file tools and the shell are opened to the same folders. */
-export function readableSkillsOf(deps: BuiltinToolExecutorDeps): SkillPathLookup[] {
+export function readableSkillsOf(
+  deps: Pick<BuiltinToolExecutorDeps, "getActiveSkillPaths" | "getReadableSkillPaths">
+): SkillPathLookup[] {
   return (deps.getReadableSkillPaths ?? deps.getActiveSkillPaths)?.() ?? [];
 }
 
@@ -120,7 +127,20 @@ export function readableSkillsOf(deps: BuiltinToolExecutorDeps): SkillPathLookup
 export async function dispatchWorkspaceReadTools(
   name: string,
   args: Record<string, unknown>,
-  deps: BuiltinToolExecutorDeps,
+  deps: Pick<
+    BuiltinToolExecutorDeps,
+    | "attachImageFromPath"
+    | "chatDeliverableScope"
+    | "getActiveSkillPaths"
+    | "getLatestAttachmentDocumentPath"
+    | "getLatestAttachmentImagePath"
+    | "getReadableSkillPaths"
+    | "getWarmTurnSurface"
+    | "noteDocumentsTouched"
+    | "preferredEditFormat"
+    | "projectKnowledgeIndex"
+    | "sessionId"
+  >,
   scope: BuiltinCallScope
 ): Promise<string | null> {
   const { workspaceRoot, grants, workingFolder, deliverableScope, writeContext } = scope;

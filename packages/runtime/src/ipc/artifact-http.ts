@@ -27,8 +27,11 @@ export function artifactDepsFor(deps: IpcServerDeps, tier: IpcClientAuthTier): I
 
 /** Serve chat files/listings (and `@fs/` files of the chat's folders) to the clients' web views. */
 export function handleGetArtifact(
-  deps: IpcServerDeps,
-  artifactDeps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "checkpointManager" | "openSessionDeps" | "sessionDeps" | "store">,
+  artifactDeps: Pick<
+    IpcServerDeps,
+    "getPreviewRoots" | "resolveChatProjectRoots" | "sessionDeps" | "store"
+  >,
   pathname: string,
   query: Record<string, unknown>,
   res: ServerResponse

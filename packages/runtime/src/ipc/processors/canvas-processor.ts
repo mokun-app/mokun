@@ -56,7 +56,7 @@ interface BoardTarget {
  * revision conflict carrying the current spec; the editor merges and saves again.
  */
 async function saveBoardForUser(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "checkpointManager" | "store">,
   { saveRoot, abs, rel }: BoardTarget,
   args: Record<string, unknown>
 ): Promise<IpcActionResult> {

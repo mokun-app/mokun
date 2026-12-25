@@ -21,7 +21,7 @@ import { resolveHistoryAfterConversationTruncate } from "../history-utils.js";
 export function restoreConversationHistory(
   session: ControllerSessionState,
   toolSurface: ControllerToolSurface,
-  deps: AgentControllerDeps,
+  deps: Pick<AgentControllerDeps, "sessionsDir" | "skillService">,
   store: AgentStore,
   messages: ProviderMessage[]
 ): void {

@@ -113,7 +113,15 @@ function holdAnswer(
 }
 
 async function sendFeedback(
-  deps: IpcServerDeps,
+  deps: Pick<
+    IpcServerDeps,
+    | "agentController"
+    | "attachments"
+    | "gatewayForProvider"
+    | "getSettings"
+    | "store"
+    | "workspaceRoot"
+  >,
   markerId: string,
   text: string,
   signal: AbortSignal | undefined
@@ -136,7 +144,15 @@ async function sendFeedback(
  * stays. The marker only dies once the turn is in.
  */
 async function approvePlan(
-  deps: IpcServerDeps,
+  deps: Pick<
+    IpcServerDeps,
+    | "agentController"
+    | "attachments"
+    | "gatewayForProvider"
+    | "getSettings"
+    | "store"
+    | "workspaceRoot"
+  >,
   markerId: string,
   signal: AbortSignal | undefined
 ): Promise<IpcActionResult> {
@@ -162,7 +178,15 @@ async function approvePlan(
 }
 
 export async function resolvePlanApprovalAction(
-  deps: IpcServerDeps,
+  deps: Pick<
+    IpcServerDeps,
+    | "agentController"
+    | "attachments"
+    | "gatewayForProvider"
+    | "getSettings"
+    | "store"
+    | "workspaceRoot"
+  >,
   rawParams: unknown,
   signal: AbortSignal | undefined
 ): Promise<IpcActionResult> {

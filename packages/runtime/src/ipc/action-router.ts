@@ -151,7 +151,7 @@ export function acquireActionDeps(
 
 /** The folders a companion read of `params.id` (else the envelope's chat, else the focused one) is scrubbed against. */
 function companionScopeOf(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "companionPathRoots">,
   params: unknown,
   sessionId: string | undefined
 ): CompanionPathScope {

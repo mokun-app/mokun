@@ -188,7 +188,7 @@ function cleanStepIds(value: unknown): string[] | undefined {
 
 /** `browserPaneSaveWorkflow`: local only; the caller has already refused a remote client. */
 export async function userSaveWorkflow(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "store" | "workspaceRoot">,
   input: Record<string, unknown>
 ): Promise<SaveBrowserFlowResult> {
   const name = typeof input.name === "string" ? input.name.trim() : "";

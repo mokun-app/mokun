@@ -51,7 +51,7 @@ const actionsCache = new WeakMap<
 
 /** The actions of the whole transcript, held while the store keeps its messages array. */
 function transcriptActions(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "resolveChatProjectRoots">,
   state: AgentState
 ): Map<string, MessageActionKind[]> {
   const surface = runtimeSurface(deps);
@@ -64,7 +64,10 @@ function transcriptActions(
   return actions;
 }
 
-function effectiveThinkingLevel(deps: IpcServerDeps, state: AgentState): string {
+function effectiveThinkingLevel(
+  deps: Pick<IpcServerDeps, "getReasoningCapability" | "getSettings">,
+  state: AgentState
+): string {
   const provider = state.activeProvider || deps.getSettings?.().provider;
   const discovered = deps.getReasoningCapability?.(state.activeModel);
   const model = { modelId: state.activeModel, provider };
@@ -79,15 +82,51 @@ function effectiveThinkingLevel(deps: IpcServerDeps, state: AgentState): string 
   );
 }
 
+/** What a state snapshot reads from the server. */
+export type StateSnapshotDeps = Pick<
+  IpcServerDeps,
+  | "agentController"
+  | "agents"
+  | "externalSessionActivity"
+  | "getAvailableModels"
+  | "getBrowserPane"
+  | "getConnectedProviders"
+  | "getDesignSystemImportProgress"
+  | "getFolderIndexProgress"
+  | "getGitStrip"
+  | "getModelChoices"
+  | "getProviderCatalogStatus"
+  | "getReasoningCapability"
+  | "getSessionChatPins"
+  | "getSettings"
+  | "getUnavailableModels"
+  | "getWorkingFolder"
+  | "getWorkspaceFilesRevision"
+  | "getWorkspaceSummary"
+  | "liveSessionStores"
+  | "localLibrary"
+  | "memoryService"
+  | "resolveChatProjectRoots"
+  | "store"
+  | "turnFidelity"
+  | "unseenCompletions"
+  | "workspaceRoot"
+>;
+
 /** Every live chat's activity row; the snapshot and the light `/api/activity` read share it. */
-export function liveSessionActivity(deps: IpcServerDeps): Record<string, SessionActivity> {
+export function liveSessionActivity(
+  deps: Pick<IpcServerDeps, "externalSessionActivity" | "liveSessionStores" | "store">
+): Record<string, SessionActivity> {
   return {
     ...deps.externalSessionActivity?.(),
     ...projectSessionActivity(deps.liveSessionStores?.() ?? [deps.store])
   };
 }
 
-export function createStateSnapshot(deps: IpcServerDeps, wire: SnapshotWireCaches): StateSnapshot {
+export function createStateSnapshot(
+  deps: StateSnapshotDeps,
+  wire: SnapshotWireCaches
+): StateSnapshot {
   const { identity: snapshotIdentity } = wire;
   const state = deps.store.getState();
   const resumePolicy = resolveGenerationResumePolicy(state);

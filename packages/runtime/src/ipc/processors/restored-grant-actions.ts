@@ -45,7 +45,7 @@ function updated(project: unknown): RestoredGrantRefusal | null {
 }
 
 function grantMemoryLink(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "getChatProject" | "updateChatProject">,
   grant: PendingFolderGrant
 ): RestoredGrantRefusal | null {
   const current = deps.getChatProject?.(grant.ownerId);
@@ -57,7 +57,10 @@ function grantMemoryLink(
 
 /** A project's document row comes back; a design folder reads the file as a read-only path. */
 function grantDocument(
-  deps: IpcServerDeps,
+  deps: Pick<
+    IpcServerDeps,
+    "attachDesignFolderReadOnlyPath" | "getChatProject" | "updateChatProject"
+  >,
   configDir: string,
   grant: PendingFolderGrant
 ): RestoredGrantRefusal | null {
@@ -79,7 +82,7 @@ function grantDocument(
 }
 
 function grantChatFolder(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "sessionDeps">,
   configDir: string,
   grant: PendingFolderGrant
 ): RestoredGrantRefusal | null {
@@ -124,7 +127,15 @@ const ON_DISK: ReadonlySet<PendingFolderGrant["kind"]> = new Set([
 ]);
 
 function applyGrant(
-  deps: IpcServerDeps,
+  deps: Pick<
+    IpcServerDeps,
+    | "attachChatProjectReadOnlyPath"
+    | "attachDesignFolderReadOnlyPath"
+    | "getChatProject"
+    | "sessionDeps"
+    | "setChatProjectWorkingFolder"
+    | "updateChatProject"
+  >,
   configDir: string,
   grant: PendingFolderGrant
 ): RestoredGrantRefusal | null {
@@ -164,7 +175,19 @@ function selected(configDir: string, ids: unknown): PendingFolderGrant[] {
   return pending.filter((grant) => ids.includes(grant.id));
 }
 
-export function confirmRestoredGrants(deps: IpcServerDeps, configDir: string, ids: unknown) {
+export function confirmRestoredGrants(
+  deps: Pick<
+    IpcServerDeps,
+    | "attachChatProjectReadOnlyPath"
+    | "attachDesignFolderReadOnlyPath"
+    | "getChatProject"
+    | "sessionDeps"
+    | "setChatProjectWorkingFolder"
+    | "updateChatProject"
+  >,
+  configDir: string,
+  ids: unknown
+) {
   const confirmed: string[] = [];
   const failed: Array<{ id: string } & RestoredGrantRefusal> = [];
   for (const grant of selected(configDir, ids)) {
@@ -207,7 +230,7 @@ const FOLDER_CHANGES: ReadonlySet<string> = new Set([
 
 /** Whose working folder `method` sets or clears, else null. */
 function workingFolderOwner(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "store">,
   method: string,
   params: unknown
 ): { type: "project" | "chat"; id: string } | null {
@@ -225,7 +248,7 @@ function workingFolderOwner(
  * user set or cleared replaces whatever a restore still held for it.
  */
 export async function keepingRestoredGrants(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "configDir" | "store">,
   method: string,
   params: unknown,
   run: () => unknown

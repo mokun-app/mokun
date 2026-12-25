@@ -20,7 +20,7 @@ function changedRefusal(changedFiles: string[]) {
 }
 
 export function revertCheckpointFile(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "checkpointManager" | "store">,
   params: RevertFileParams
 ): IpcGenerationMethods["revertCheckpointFile"]["result"] {
   const runId = params.runId?.trim();
@@ -50,7 +50,10 @@ export function revertCheckpointFile(
   };
 }
 
-export function rewindTo(deps: IpcServerDeps, params: RewindParams): unknown {
+export function rewindTo(
+  deps: Pick<IpcServerDeps, "agentController" | "checkpointManager" | "persistSession" | "store">,
+  params: RewindParams
+): unknown {
   const { runId, onChanged } = params;
   if (!runId || typeof runId !== "string") {
     throw new Error("rewindTo requires runId");

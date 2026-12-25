@@ -18,7 +18,7 @@ import type { IpcServerDeps } from "./ipc-server-deps.js";
 type PendingAsk = NonNullable<AgentState["pendingPermission"]>;
 
 /** The asks parked right now: the action's chat first, then every other live chat. */
-function pendingAsks(deps: IpcServerDeps): PendingAsk[] {
+function pendingAsks(deps: Pick<IpcServerDeps, "liveSessionStores" | "store">): PendingAsk[] {
   const stores = [deps.store, ...(deps.liveSessionStores?.() ?? [])];
   return stores.flatMap((store) => {
     const ask = store.getState().pendingPermission;
@@ -44,7 +44,7 @@ function isAbsoluteLike(value: string): boolean {
  * (or the phone phrased as a path) is dropped, so the answer applies once.
  */
 export function translateCompanionResolvePermission(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "liveSessionStores" | "store">,
   scope: CompanionPathScope,
   params: unknown
 ): unknown {
@@ -89,7 +89,7 @@ function refuse(message: string): never {
  * tool an ask is parked on, which offered no prefixes (the Mac chip's two cases).
  */
 export function assertCompanionRememberAllowed(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "liveSessionStores" | "store">,
   method: string,
   params: unknown
 ): void {

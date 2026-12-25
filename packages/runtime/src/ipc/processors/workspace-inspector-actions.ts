@@ -28,7 +28,7 @@ function gitChangesRevision(params: unknown): string | undefined {
 const GIT_UNAVAILABLE = { success: false, error: "Workspace git inspector not available" };
 const PATH_REQUIRED = { success: false, error: "path is required" };
 
-export function startShellTask(deps: IpcServerDeps, params: unknown) {
+export function startShellTask(deps: Pick<IpcServerDeps, "workspaceRoot">, params: unknown) {
   const { cols, rows } = params as { cols?: number; rows?: number };
   return startInspectorShellTask(deps.workspaceRoot, {
     ...(typeof cols === "number" ? { cols } : {}),
@@ -36,7 +36,11 @@ export function startShellTask(deps: IpcServerDeps, params: unknown) {
   });
 }
 
-export async function readShellTask(deps: IpcServerDeps, params: unknown, signal?: AbortSignal) {
+export async function readShellTask(
+  deps: Pick<IpcServerDeps, "shellTaskRoots" | "workspaceRoot">,
+  params: unknown,
+  signal?: AbortSignal
+) {
   const { taskId, offset, waitMs } = params as {
     taskId?: string;
     offset?: number;
@@ -53,22 +57,34 @@ export async function readShellTask(deps: IpcServerDeps, params: unknown, signal
   );
 }
 
-export function listShellTasks(deps: IpcServerDeps, params: unknown) {
+export function listShellTasks(
+  deps: Pick<IpcServerDeps, "shellTaskRoots" | "workspaceRoot">,
+  params: unknown
+) {
   const { origin } = params as { origin?: "exec" | "start" | "inspector" };
   return listInspectorShellTasks(shellTaskRoots(deps), origin ? { origin } : undefined);
 }
 
-export function writeShellTask(deps: IpcServerDeps, params: unknown) {
+export function writeShellTask(
+  deps: Pick<IpcServerDeps, "shellTaskRoots" | "workspaceRoot">,
+  params: unknown
+) {
   const { taskId, input } = params as { taskId?: string; input?: string };
   return writeInspectorShellTask(shellTaskRoots(deps), taskId ?? "", input ?? "");
 }
 
-export function killShellTask(deps: IpcServerDeps, params: unknown) {
+export function killShellTask(
+  deps: Pick<IpcServerDeps, "shellTaskRoots" | "workspaceRoot">,
+  params: unknown
+) {
   const { taskId } = params as { taskId?: string };
   return killInspectorShellTask(shellTaskRoots(deps), taskId ?? "");
 }
 
-export function resizeShellTask(deps: IpcServerDeps, params: unknown) {
+export function resizeShellTask(
+  deps: Pick<IpcServerDeps, "shellTaskRoots" | "workspaceRoot">,
+  params: unknown
+) {
   const { taskId, cols, rows } = params as { taskId?: string; cols?: number; rows?: number };
   if (typeof cols !== "number" || typeof rows !== "number") {
     return { success: false, error: "cols and rows are required" };
@@ -76,20 +92,29 @@ export function resizeShellTask(deps: IpcServerDeps, params: unknown) {
   return resizeInspectorShellTask(shellTaskRoots(deps), taskId ?? "", cols, rows);
 }
 
-export async function loadGitChanges(deps: IpcServerDeps, params: unknown) {
+export async function loadGitChanges(
+  deps: Pick<IpcServerDeps, "loadWorkspaceGitChanges">,
+  params: unknown
+) {
   return deps.loadWorkspaceGitChanges
     ? await deps.loadWorkspaceGitChanges(gitChangesRevision(params))
     : GIT_UNAVAILABLE;
 }
 
-export async function discardGitFile(deps: IpcServerDeps, params: unknown) {
+export async function discardGitFile(
+  deps: Pick<IpcServerDeps, "discardWorkspaceGitFile">,
+  params: unknown
+) {
   const { path: filePath, isUntracked } = params as { path?: string; isUntracked?: boolean };
   if (!filePath?.trim()) return PATH_REQUIRED;
   if (!deps.discardWorkspaceGitFile) return GIT_UNAVAILABLE;
   return await deps.discardWorkspaceGitFile(filePath.trim(), isUntracked === true);
 }
 
-export async function discardGitHunk(deps: IpcServerDeps, params: unknown) {
+export async function discardGitHunk(
+  deps: Pick<IpcServerDeps, "discardWorkspaceGitHunk">,
+  params: unknown
+) {
   const { path: filePath, patchBody } = params as { path?: string; patchBody?: string };
   if (!filePath?.trim() || !patchBody?.trim()) {
     return { success: false, error: "path and patchBody are required" };
@@ -98,7 +123,10 @@ export async function discardGitHunk(deps: IpcServerDeps, params: unknown) {
   return await deps.discardWorkspaceGitHunk(filePath.trim(), patchBody);
 }
 
-export async function documentPreview(deps: IpcServerDeps, params: unknown) {
+export async function documentPreview(
+  deps: Pick<IpcServerDeps, "getPreviewRoots" | "resolveChatProjectRoots" | "workspaceRoot">,
+  params: unknown
+) {
   const {
     path: filePath,
     sessionId,
@@ -113,7 +141,10 @@ export async function documentPreview(deps: IpcServerDeps, params: unknown) {
   );
 }
 
-export async function tablePreview(deps: IpcServerDeps, params: unknown) {
+export async function tablePreview(
+  deps: Pick<IpcServerDeps, "getPreviewRoots" | "resolveChatProjectRoots" | "workspaceRoot">,
+  params: unknown
+) {
   const { path: filePath, sessionId } = params as { path?: string; sessionId?: string };
   if (!filePath?.trim()) return PATH_REQUIRED;
   return await readTablePreview(
@@ -123,7 +154,13 @@ export async function tablePreview(deps: IpcServerDeps, params: unknown) {
   );
 }
 
-export async function changePreview(deps: IpcServerDeps, params: unknown) {
+export async function changePreview(
+  deps: Pick<
+    IpcServerDeps,
+    "checkpointManager" | "getPreviewRoots" | "resolveChatProjectRoots" | "workspaceRoot"
+  >,
+  params: unknown
+) {
   const { path: filePath, sessionId } = params as { path?: string; sessionId?: string };
   if (!filePath?.trim()) return PATH_REQUIRED;
   return await fileChangePreview(
@@ -134,7 +171,10 @@ export async function changePreview(deps: IpcServerDeps, params: unknown) {
   );
 }
 
-export async function mediaTranscript(deps: IpcServerDeps, params: unknown) {
+export async function mediaTranscript(
+  deps: Pick<IpcServerDeps, "getPreviewRoots" | "resolveChatProjectRoots" | "workspaceRoot">,
+  params: unknown
+) {
   const { path: filePath, sessionId } = params as { path?: string; sessionId?: string };
   if (!filePath?.trim()) return PATH_REQUIRED;
   return await readMediaTranscript(
@@ -145,7 +185,7 @@ export async function mediaTranscript(deps: IpcServerDeps, params: unknown) {
 }
 
 export async function writeWorkspaceFileAction(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "checkpointManager" | "store" | "workspaceRoot">,
   params: unknown
 ): Promise<WorkspaceUserWriteResult> {
   const {
@@ -190,7 +230,7 @@ export async function writeWorkspaceFileAction(
  * `library/…`) of the session's folder, not of the process root.
  */
 function chatPreviewPath(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "resolveChatProjectRoots">,
   requested: string,
   sessionId: string | undefined
 ): string {

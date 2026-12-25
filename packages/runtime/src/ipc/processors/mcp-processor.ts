@@ -15,7 +15,18 @@ export interface McpProcessorContext {
 
 /** Config-changing calls: each acts on the named chat project, else the host's active workspace. */
 async function handleMcpConfigAction(
-  deps: IpcServerDeps,
+  deps: Pick<
+    IpcServerDeps,
+    | "addMcpServer"
+    | "addMcpServerGlobal"
+    | "installMcpBundle"
+    | "previewMcpBundle"
+    | "reconnectMcpServer"
+    | "removeMcpServer"
+    | "setMcpDisabledTools"
+    | "toggleMcpServer"
+    | "updateMcpServer"
+  >,
   method: string,
   params: unknown
 ): Promise<IpcActionResult> {

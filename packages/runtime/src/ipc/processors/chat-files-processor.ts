@@ -93,7 +93,7 @@ export function designPageFile(
  * every chat project (no design) for `scope: "all"`. Titles come from the session store.
  */
 function listProjectArtifactsAction(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "listAllSessions" | "listProjects" | "workspaceRoot">,
   args: Record<string, unknown>
 ): IpcActionResult {
   const scope = args.scope === "all" ? "all" : "project";

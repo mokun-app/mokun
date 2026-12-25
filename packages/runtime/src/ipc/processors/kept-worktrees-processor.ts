@@ -7,7 +7,7 @@ import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { IpcActionResult } from "../protocol.js";
 
 /** The served project and every known one; never a path from the client. */
-function roots(deps: IpcServerDeps): string[] {
+function roots(deps: Pick<IpcServerDeps, "listProjects" | "workspaceRoot">): string[] {
   const projects = deps.listProjects?.() ?? [];
   return [deps.workspaceRoot, ...projects.map((project) => project.workspaceRoot)];
 }

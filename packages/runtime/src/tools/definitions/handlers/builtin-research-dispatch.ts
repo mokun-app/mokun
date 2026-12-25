@@ -11,7 +11,14 @@ import type { WebToolHandlerDeps } from "./web-tool-handlers-types.js";
 
 /** The web handler's deps, shared with `deep_research`. */
 export function buildWebToolDeps(
-  deps: BuiltinToolExecutorDeps,
+  deps: Pick<
+    BuiltinToolExecutorDeps,
+    | "checkpointManager"
+    | "getWebFetchEngine"
+    | "passageEmbedder"
+    | "summarizeWebContent"
+    | "webSearch"
+  >,
   scope: BuiltinCallScope
 ): WebToolHandlerDeps {
   return {
@@ -32,7 +39,13 @@ export function buildWebToolDeps(
 export function dispatchAnalysisTool(
   name: string,
   args: Record<string, unknown>,
-  deps: BuiltinToolExecutorDeps,
+  deps: Pick<
+    BuiltinToolExecutorDeps,
+    | "analysisKernels"
+    | "checkpointManager"
+    | "getAttachmentDocumentPaths"
+    | "getLatestAttachmentDocumentPath"
+  >,
   scope: BuiltinCallScope
 ): Promise<string | null> {
   return handleAnalysisTool(name, args, {
@@ -53,7 +66,21 @@ export function dispatchAnalysisTool(
 export async function dispatchKnowledgeTools(
   name: string,
   args: Record<string, unknown>,
-  deps: BuiltinToolExecutorDeps,
+  deps: Pick<
+    BuiltinToolExecutorDeps,
+    | "docsyncService"
+    | "memoryAvailable"
+    | "memoryService"
+    | "memoryWorkspaceHashes"
+    | "noteDocumentsTouched"
+    | "offerMemory"
+    | "projectKnowledgeIndex"
+    | "projectKnowledgeSources"
+    | "refreshChatWorkspaceContext"
+    | "searchChats"
+    | "sessionId"
+    | "workspaceHash"
+  >,
   scope: BuiltinCallScope
 ): Promise<string | null> {
   const { workspaceRoot, readOnlyRoots, grants } = scope;
@@ -87,7 +114,7 @@ export async function dispatchKnowledgeTools(
 export async function dispatchDeliverableEditTools(
   name: string,
   args: Record<string, unknown>,
-  deps: BuiltinToolExecutorDeps,
+  deps: Pick<BuiltinToolExecutorDeps, "checkpointManager">,
   scope: BuiltinCallScope
 ): Promise<string | null> {
   const { workspaceRoot, grants, writeContext } = scope;

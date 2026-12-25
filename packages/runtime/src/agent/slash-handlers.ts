@@ -21,7 +21,7 @@ export interface SlashCommandHost {
 /** System slash actions. Intent commands (/planner, /review, …) are handled separately. */
 export async function handleSlashCommand(
   parsed: ParsedComposerAction,
-  deps: AgentControllerDeps,
+  deps: Pick<AgentControllerDeps, "skillService">,
   store: AgentStore,
   host?: SlashCommandHost
 ): Promise<boolean> {

@@ -25,7 +25,7 @@ function withAllowedCommands(current: AppSettings, prefixes: string[]): AppSetti
 }
 
 export async function addAllowedCommand(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "changeSettings">,
   params: unknown
 ): Promise<ActionResult> {
   const { prefix } = params as { prefix: string };
@@ -36,7 +36,7 @@ export async function addAllowedCommand(
 }
 
 export async function addAllowedCommands(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "changeSettings">,
   params: unknown
 ): Promise<ActionResult> {
   const cleaned = cleanPrefixes((params as { prefixes?: string[] }).prefixes);
@@ -46,7 +46,10 @@ export async function addAllowedCommands(
   return { success: true };
 }
 
-export function allowMcpTools(deps: IpcServerDeps, params: unknown): ActionResult {
+export function allowMcpTools(
+  deps: Pick<IpcServerDeps, "addMcpAllowedTools">,
+  params: unknown
+): ActionResult {
   const cleaned = cleanPrefixes((params as { toolNames?: string[] }).toolNames);
   if (cleaned.length === 0) return { success: false, reason: "empty tool names" };
   deps.addMcpAllowedTools?.(cleaned);
@@ -54,7 +57,7 @@ export function allowMcpTools(deps: IpcServerDeps, params: unknown): ActionResul
 }
 
 export async function removeAllowedCommands(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "changeSettings">,
   params: unknown
 ): Promise<ActionResult> {
   const cleaned = cleanPrefixes((params as { prefixes?: string[] }).prefixes);

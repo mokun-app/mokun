@@ -102,7 +102,20 @@ export async function handleBackupAction(
 }
 
 /** The folder grants a restore held back: list, confirm or drop (all without `ids`). */
-function handleRestoredGrants(deps: IpcServerDeps, method: string, params: unknown): unknown {
+function handleRestoredGrants(
+  deps: Pick<
+    IpcServerDeps,
+    | "attachChatProjectReadOnlyPath"
+    | "attachDesignFolderReadOnlyPath"
+    | "configDir"
+    | "getChatProject"
+    | "sessionDeps"
+    | "setChatProjectWorkingFolder"
+    | "updateChatProject"
+  >,
+  method: string,
+  params: unknown
+): unknown {
   if (!deps.configDir) return { success: false, grants: [], error: "Data folder not available" };
   const ids = (params as { ids?: unknown } | null | undefined)?.ids;
   try {
@@ -118,7 +131,7 @@ function handleRestoredGrants(deps: IpcServerDeps, method: string, params: unkno
 
 /** Setup bundles: failures come back as `{ success: false, error }` like the backup cases. */
 async function handleSetupShare(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "setupShare">,
   method: string,
   params: unknown
 ): Promise<unknown> {

@@ -23,7 +23,10 @@ function totalsOfSources(sources: readonly ProjectKnowledgeSourceStatus[]) {
 
 /** The Customize › Index overview: counts per folder, storage, vectors, pause. */
 export async function projectKnowledgeStatus(
-  deps: IpcServerDeps,
+  deps: Pick<
+    IpcServerDeps,
+    "getProjectKnowledgeEnabled" | "getProjectKnowledgeIndex" | "getProjectKnowledgeSources"
+  >,
   workspaceRoot?: string
 ): Promise<KnowledgeStatus> {
   const enabled = deps.getProjectKnowledgeEnabled?.(workspaceRoot) ?? true;
@@ -74,7 +77,7 @@ export async function projectKnowledgeStatus(
 }
 
 export function clearProjectKnowledgeIndex(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "clearProjectKnowledgeIndex">,
   rebuild: boolean
 ): Promise<IpcMethodMap["clearProjectKnowledgeIndex"]["result"]> {
   if (!deps.clearProjectKnowledgeIndex) {

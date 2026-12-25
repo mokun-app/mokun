@@ -72,7 +72,7 @@ function messageIdParam(params: unknown): string {
 type CardField = "sideTask" | "emailDraft";
 
 function findCardMessage(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "store">,
   messageId: string,
   field: CardField
 ): StoreMessage | undefined {
@@ -82,7 +82,7 @@ function findCardMessage(
 }
 
 function updateCard<F extends CardField>(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "store">,
   messageId: string,
   field: F,
   next: (current: NonNullable<MessagePresentation[F]>) => NonNullable<MessagePresentation[F]>
@@ -98,7 +98,7 @@ function updateCard<F extends CardField>(
 }
 
 function updateSideTask(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "store">,
   messageId: string,
   patch: { status: "started" | "dismissed"; sessionId?: string }
 ): void {
@@ -107,7 +107,7 @@ function updateSideTask(
 
 /** The user's edit of an e-mail card; the new `mailtoUrl` comes from the one encoder. */
 function applyEmailDraftEdit(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "store">,
   messageId: string,
   draft: unknown
 ): IpcMethodMap["updateEmailDraft"]["result"] {
@@ -126,7 +126,7 @@ function applyEmailDraftEdit(
  * result is not part of the message.
  */
 async function resolvePlacesForMessage(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "configDir" | "getSettings" | "store">,
   messageId: string,
   signal: AbortSignal | undefined
 ): Promise<IpcMethodMap["resolvePlaces"]["result"]> {
@@ -194,7 +194,7 @@ async function userNavigation(
  * it never appears among the chat's files.
  */
 async function userPick(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "attachments" | "store">,
   host: BrowserPaneHost,
   input: Record<string, unknown>
 ): Promise<unknown> {
@@ -225,7 +225,7 @@ async function userPick(
 
 /** A picked element as a composer reference chip (`admitReference`), the result `attach` gives. */
 export async function admitPickedReference(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "attachments" | "store">,
   reference: Pick<
     ReturnType<typeof formatPickedElementReference>,
     "label" | "markdown" | "reference"
@@ -323,7 +323,7 @@ function chosenFiles(value: unknown): string[] | null {
  * the client sees identical behavior.
  */
 async function browserWorkflowCall(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "workspaceRoot">,
   host: BrowserPaneHost,
   args: Record<string, unknown>
 ): Promise<unknown> {
@@ -361,7 +361,10 @@ async function userPromptAnswer(
 }
 
 async function handleBrowserPane(
-  deps: IpcServerDeps,
+  deps: Pick<
+    IpcServerDeps,
+    "agentController" | "attachments" | "getBrowserPane" | "store" | "workspaceRoot"
+  >,
   method: string,
   params: unknown,
   remote: boolean

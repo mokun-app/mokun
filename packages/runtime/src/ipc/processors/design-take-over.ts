@@ -70,7 +70,7 @@ function sourcePageFile(source: { root: string; unit: string }, rel: string): st
 }
 
 async function readInputs(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "resolveChatProjectRoots">,
   sessionId: string,
   ref: string
 ): Promise<Inputs | DesignFailure> {
@@ -115,7 +115,7 @@ const isFailure = (value: Inputs | DesignFailure): value is DesignFailure => "su
  * changed (`both`, which the user decides). Nothing is written.
  */
 export async function previewTakeOver(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "resolveChatProjectRoots" | "store">,
   params: unknown
 ): Promise<IpcActionResult> {
   const args = isRecord(params) ? params : {};
@@ -168,7 +168,13 @@ function variantTarget(page: DesignPage): { abs: string; ref: string } {
  * it) refuses with `stale` when it changed since. Nothing is written while the
  * chat is running.
  */
-export async function takeOver(deps: IpcServerDeps, params: unknown): Promise<IpcActionResult> {
+export async function takeOver(
+  deps: Pick<
+    IpcServerDeps,
+    "checkpointManager" | "notifyWorkspaceFilesChanged" | "resolveChatProjectRoots" | "store"
+  >,
+  params: unknown
+): Promise<IpcActionResult> {
   const args = isRecord(params) ? params : {};
   const choice = CHOICES.find((candidate): candidate is Choice => candidate === args.choice);
   const resolutions = parseResolutions(args.resolutions);
@@ -224,7 +230,11 @@ export async function takeOver(deps: IpcServerDeps, params: unknown): Promise<Ip
 }
 
 /** The page's path as the serialization key (a take-over, an edit and an undo of one page never interleave). */
-function pagePath(deps: IpcServerDeps, sessionId: string, ref: string): string {
+function pagePath(
+  deps: Pick<IpcServerDeps, "resolveChatProjectRoots">,
+  sessionId: string,
+  ref: string
+): string {
   try {
     return resolveDesignPage(deps, sessionId, ref).abs;
   } catch {
@@ -233,7 +243,7 @@ function pagePath(deps: IpcServerDeps, sessionId: string, ref: string): string {
 }
 
 async function writeVariant(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "checkpointManager" | "store">,
   sessionId: string,
   page: DesignPage,
   html: string

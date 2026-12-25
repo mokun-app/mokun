@@ -203,7 +203,10 @@ export function resentOrigin(
 }
 
 async function regenerateResponse(
-  deps: IpcServerDeps,
+  deps: Pick<
+    IpcServerDeps,
+    "agentController" | "attachments" | "gatewayForProvider" | "getSettings" | "store"
+  >,
   params: { userMessageId: string; assistantMessageId: string }
 ): Promise<unknown> {
   const { userMessageId, assistantMessageId } = params;
@@ -265,7 +268,10 @@ async function regenerateResponse(
 }
 
 async function editUserMessage(
-  deps: IpcServerDeps,
+  deps: Pick<
+    IpcServerDeps,
+    "agentController" | "attachments" | "gatewayForProvider" | "getSettings" | "store"
+  >,
   params: EditUserMessageParams
 ): Promise<unknown> {
   const state = deps.store.getState();
@@ -348,7 +354,7 @@ async function editUserMessage(
 
 /** No id means "clear all"; an id that is present but unusable is a client bug, never "clear all". */
 function clearComposerQueue(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "agentController">,
   params: unknown
 ): { success: boolean; reason?: string } {
   const rawId = (params as { id?: unknown } | undefined)?.id;

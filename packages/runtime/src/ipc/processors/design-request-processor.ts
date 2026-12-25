@@ -94,7 +94,10 @@ export async function handleDesignRequestAction(
 }
 
 /** `reportDesignTiming` — a moment only the client sees (its preview painted), recorded like the runtime's own. */
-function reportDesignTiming(deps: IpcServerDeps, params: unknown): IpcActionResult {
+function reportDesignTiming(
+  deps: Pick<IpcServerDeps, "agentController">,
+  params: unknown
+): IpcActionResult {
   const moment = parseClientDesignMoment(params);
   if (!moment) return { handled: true, result: designFailure("invalid_params") };
   designMomentSink(deps)(moment);
@@ -108,7 +111,7 @@ function reportDesignTiming(deps: IpcServerDeps, params: unknown): IpcActionResu
  * abandoned are released.
  */
 async function idempotentRequest(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "agentController" | "attachments">,
   params: unknown,
   scope: string,
   run: (admitted: string[]) => Promise<RequestOutcome>
@@ -130,7 +133,7 @@ async function idempotentRequest(
 }
 
 async function releasingOnFailure(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "attachments">,
   run: (admitted: string[]) => Promise<RequestOutcome>
 ): Promise<RequestOutcome> {
   const attachments: string[] = [];
@@ -144,7 +147,10 @@ async function releasingOnFailure(
   }
 }
 
-async function releaseAttachments(deps: IpcServerDeps, ids: readonly string[]): Promise<void> {
+async function releaseAttachments(
+  deps: Pick<IpcServerDeps, "attachments">,
+  ids: readonly string[]
+): Promise<void> {
   for (const id of ids) {
     try {
       await deps.attachments?.detach(id);
@@ -158,7 +164,7 @@ async function releaseAttachments(deps: IpcServerDeps, ids: readonly string[]): 
  * The user's own words in this chat (never harness notices), newest first —
  * the language detector reads from the start, so the latest messages decide.
  */
-function recentUserText(deps: IpcServerDeps): string {
+function recentUserText(deps: Pick<IpcServerDeps, "store">): string {
   return deps.store
     .getState()
     .messages.filter((message) => message.role === "user" && message.audience !== "control")
@@ -173,7 +179,7 @@ function recentUserText(deps: IpcServerDeps): string {
  * details ride on the first page's reference only.
  */
 async function admitPageReference(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "attachments">,
   sessionId: string,
   kind: DesignActionKind,
   entry: DesignRequestPage,
@@ -205,7 +211,7 @@ async function admitPageReference(
 
 /** The request's pages, resolved in the chat that owns them. */
 function resolveRequestPages(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "resolveChatProjectRoots">,
   sessionId: string,
   args: Record<string, unknown>,
   kind: DesignActionKind

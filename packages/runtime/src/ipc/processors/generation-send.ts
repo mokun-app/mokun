@@ -52,7 +52,15 @@ export interface SendMessageResult {
  * on was admitted.
  */
 export async function admitSendOnce(
-  deps: IpcServerDeps,
+  deps: Pick<
+    IpcServerDeps,
+    | "agentController"
+    | "attachments"
+    | "gatewayForProvider"
+    | "getSettings"
+    | "store"
+    | "workspaceRoot"
+  >,
   params: SendMessageParams,
   signal: AbortSignal | undefined
 ): Promise<SendMessageResult> {
@@ -72,7 +80,15 @@ export async function admitSendOnce(
  * readiness is awaited inside the run (`submit-readiness.ts`), never here.
  */
 async function sendMessage(
-  deps: IpcServerDeps,
+  deps: Pick<
+    IpcServerDeps,
+    | "agentController"
+    | "attachments"
+    | "gatewayForProvider"
+    | "getSettings"
+    | "store"
+    | "workspaceRoot"
+  >,
   params: SendMessageParams,
   signal: AbortSignal | undefined
 ): Promise<SendMessageResult> {

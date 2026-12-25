@@ -35,19 +35,22 @@ const RECENT_PAGES_DEFAULT = 50;
  */
 const RECENT_PAGES_ADD_MAX = 100;
 
-function scopeOf(deps: IpcServerDeps): LaunchpadScope {
+function scopeOf(deps: Pick<IpcServerDeps, "agentController" | "store">): LaunchpadScope {
   return {
     shellRoot: deps.agentController.workspaceRoot,
     sessionId: deps.store.getState().sessionId
   };
 }
 
-export function userLaunchpad(deps: IpcServerDeps, host: BrowserPaneHost): unknown {
+export function userLaunchpad(
+  deps: Pick<IpcServerDeps, "agentController" | "store">,
+  host: BrowserPaneHost
+): unknown {
   return { success: true, ...buildLaunchpad(scopeOf(deps), host.visits) };
 }
 
 export async function userStartScript(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "agentController" | "store">,
   params: unknown,
   remote: boolean
 ): Promise<unknown> {
@@ -59,7 +62,10 @@ export async function userStartScript(
 }
 
 /** This chat's dev origins without a port probe, and whether `url` is a page of one (`isDevServerUrl`'s alias rules). */
-export function userDevOrigins(deps: IpcServerDeps, params: unknown): unknown {
+export function userDevOrigins(
+  deps: Pick<IpcServerDeps, "agentController" | "store">,
+  params: unknown
+): unknown {
   const { shellRoot, sessionId } = scopeOf(deps);
   const origins = announcedOriginsOfSession(shellRoot, sessionId);
   const url = asRecordOrEmpty(params).url;
@@ -72,7 +78,7 @@ export function userDevOrigins(deps: IpcServerDeps, params: unknown): unknown {
 
 /** Run a task of this chat again (a server that crashed or hangs); the command is the one the chat ran. */
 export async function userRestartTask(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "agentController" | "store">,
   params: unknown,
   remote: boolean
 ): Promise<unknown> {

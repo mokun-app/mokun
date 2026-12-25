@@ -51,7 +51,10 @@ export function explorerRootForGrant(grant: WorkspaceGrant): ExplorerRoot {
 }
 
 /** Settled-change counter of the folder a call searches (search cache key). */
-export function explorerRevision(deps: IpcServerDeps, target: ExplorerRoot): number {
+export function explorerRevision(
+  deps: Pick<IpcServerDeps, "getWorkspaceFilesRevision">,
+  target: ExplorerRoot
+): number {
   return target.kind === "working-folder"
     ? workspaceChangeFeed(target.root).revision
     : (deps.getWorkspaceFilesRevision?.() ?? 0);

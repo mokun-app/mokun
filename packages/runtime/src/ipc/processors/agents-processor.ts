@@ -24,7 +24,7 @@ export interface AgentsProcessorContext {
 }
 
 async function servingSlots(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "getSettings">,
   params: IpcMethodMap["getModelServingSlots"]["params"]
 ) {
   const settings = deps.getSettings?.();

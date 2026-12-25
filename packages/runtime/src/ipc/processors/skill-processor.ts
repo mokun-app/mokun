@@ -152,7 +152,12 @@ export async function handleSkillAction(
   return { handled: false };
 }
 
-async function composerCommands(deps: IpcServerDeps): Promise<ComposerCommandHint[]> {
+async function composerCommands(
+  deps: Pick<
+    IpcServerDeps,
+    "getWorkspaceSummary" | "listCommandFiles" | "listMcpPromptCommands" | "skillService"
+  >
+): Promise<ComposerCommandHint[]> {
   const surface: ComposerCommandSurface = deps.skillService?.getSurfaceMode?.() ?? "code";
   const builtins = listComposerCommands(surface).map((command) => composerCommandToHint(command));
   deps.skillService?.discover();
@@ -184,7 +189,7 @@ async function composerCommands(deps: IpcServerDeps): Promise<ComposerCommandHin
 
 /** The skills.sh registry: search, lookup and install of community skills. */
 async function handleRegistry(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "getRegistrySkill" | "installFromRegistry" | "searchSkillRegistry">,
   method: string,
   params: unknown
 ): Promise<unknown> {
@@ -228,7 +233,7 @@ async function handleRegistry(
 
 /** Claude Code plugins installed from a GitHub URL (`claude-plugin-installer.ts`). */
 async function handleClaudePlugin(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "claudePlugins">,
   method: string,
   params: unknown
 ): Promise<unknown> {

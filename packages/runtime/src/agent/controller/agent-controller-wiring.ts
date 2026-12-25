@@ -10,7 +10,7 @@ import { SkillHookConsent } from "../../skills/skill-hook-consent.js";
 
 /** The code-repair session asks the live orchestrator, whichever one is current. */
 export function wireCodeRepairSession(
-  deps: AgentControllerDeps,
+  deps: Pick<AgentControllerDeps, "codeRepairSession">,
   session: ControllerSessionState
 ): void {
   deps.codeRepairSession?.setRecoveryAuthorizer?.((input) =>
@@ -29,7 +29,18 @@ export function wireCodeRepairSession(
  * each only after the user approved that skill package (asked via the
  * GUI question channel); an answer re-renders the skill's hooks notice.
  */
-export function wireSkillHookConsent(deps: AgentControllerDeps, store: AgentStore): void {
+export function wireSkillHookConsent(
+  deps: Pick<
+    AgentControllerDeps,
+    | "hookRunner"
+    | "mcpConfiguredServerNames"
+    | "mcpConnectedServerNames"
+    | "mcpTools"
+    | "parkUserInput"
+    | "skillService"
+  >,
+  store: AgentStore
+): void {
   const { hookRunner, skillService } = deps;
   if (!hookRunner || !skillService) return;
   hookRunner.setSkillHookSource(

@@ -26,7 +26,16 @@ function fail(error: string): IpcActionResult {
  * working folder, plus that folder's status.
  */
 export async function handleWorkspaceExplorerAction(
-  deps: IpcServerDeps,
+  deps: Pick<
+    IpcServerDeps,
+    | "checkpointManager"
+    | "getWorkingFolder"
+    | "getWorkingFolderOrigin"
+    | "getWorkspaceFilesRevision"
+    | "notifyWorkspaceFilesChanged"
+    | "store"
+    | "workspaceRoot"
+  >,
   method: string,
   params: unknown,
   options: { denyHidden?: boolean } = {}

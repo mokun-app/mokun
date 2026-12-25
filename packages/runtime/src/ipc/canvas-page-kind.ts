@@ -37,14 +37,28 @@ export interface CanvasPage {
 }
 
 /** A file of the session the preview route serves by its absolute path, or null. */
-function grantedFile(deps: IpcServerDeps, sessionId: string, ref: string): string | null {
+function grantedFile(
+  deps: Pick<
+    IpcServerDeps,
+    "getPreviewRoots" | "resolveChatProjectRoots" | "sessionDeps" | "store"
+  >,
+  sessionId: string,
+  ref: string
+): string | null {
   const abs = absoluteOf(ref);
   const granted = abs ? artifactFileScopeFor(deps, sessionId).resolveGrantedFile?.(abs) : null;
   return granted && existsSync(granted) ? granted : null;
 }
 
 /** The PowerPoint file `ref` names: a file of the chat, else one of the code workspace the preview route grants. */
-function presentationPage(deps: IpcServerDeps, sessionId: string, ref: string): CanvasPage | null {
+function presentationPage(
+  deps: Pick<
+    IpcServerDeps,
+    "getPreviewRoots" | "resolveChatProjectRoots" | "sessionDeps" | "store"
+  >,
+  sessionId: string,
+  ref: string
+): CanvasPage | null {
   const roots = deps.resolveChatProjectRoots?.(sessionId) ?? [];
   if (roots.length > 0) {
     try {

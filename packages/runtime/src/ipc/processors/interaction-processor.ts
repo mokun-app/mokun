@@ -30,7 +30,10 @@ export interface InteractionProcessorContext {
  * asked, focused or not (a background chat's question stays answerable).
  * Without a match (or an id) it is the action's own conversation.
  */
-function storeHoldingAsk(deps: IpcServerDeps, holds: (state: AgentState) => boolean): AgentStore {
+function storeHoldingAsk(
+  deps: Pick<IpcServerDeps, "liveSessionStores" | "store">,
+  holds: (state: AgentState) => boolean
+): AgentStore {
   if (holds(deps.store.getState())) return deps.store;
   return deps.liveSessionStores?.().find((store) => holds(store.getState())) ?? deps.store;
 }
@@ -39,7 +42,10 @@ function storeHoldingAsk(deps: IpcServerDeps, holds: (state: AgentState) => bool
 const STALE_ASK = "stale_ask";
 
 /** The user's verdict on the pending permission ask, applied to the store that holds it. */
-function resolvePermissionAction(deps: IpcServerDeps, params: unknown): IpcActionResult {
+function resolvePermissionAction(
+  deps: Pick<IpcServerDeps, "liveSessionStores" | "store">,
+  params: unknown
+): IpcActionResult {
   const { allowed, toolCallId, rememberPathPrefix, rememberRule, rememberMode } = params as {
     allowed: boolean;
     toolCallId?: string;
@@ -111,7 +117,10 @@ function resolvePermissionAction(deps: IpcServerDeps, params: unknown): IpcActio
 }
 
 /** The user's answer to the visible question, applied to the store that holds it. */
-function resolveUserInputAction(deps: IpcServerDeps, params: unknown): IpcActionResult {
+function resolveUserInputAction(
+  deps: Pick<IpcServerDeps, "liveSessionStores" | "store" | "workspaceRoot">,
+  params: unknown
+): IpcActionResult {
   const { id, answer, optionId, optionIds, customText, cancelled, back, then } = params as {
     id?: string;
     answer?: string;

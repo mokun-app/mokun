@@ -70,7 +70,11 @@ export const designMomentSink =
     deps.agentController.recordDesignMoment(input);
 
 /** The page a ref names in the chat of the envelope session (the preview's own resolver). */
-export function resolveDesignPage(deps: IpcServerDeps, sessionId: string, ref: string): DesignPage {
+export function resolveDesignPage(
+  deps: Pick<IpcServerDeps, "resolveChatProjectRoots">,
+  sessionId: string,
+  ref: string
+): DesignPage {
   return resolveChatFileAcrossRoots(
     deps.resolveChatProjectRoots?.(sessionId) ?? [],
     sessionId,
@@ -139,7 +143,7 @@ function writeTarget(
  * never a copy under another.
  */
 export async function writeDesignPage(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "checkpointManager" | "store">,
   sessionId: string,
   page: ReviewPage,
   content: string,
@@ -156,7 +160,7 @@ export async function writeDesignPage(
  * the page; with the page's `change` (one `coalesceKey`) both land in one run.
  */
 export async function writeDesignPageSibling(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "checkpointManager" | "store">,
   sessionId: string,
   page: ReviewPage,
   sibling: string,
@@ -169,7 +173,7 @@ export async function writeDesignPageSibling(
 }
 
 async function writeUnder(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "checkpointManager" | "store">,
   target: ReturnType<typeof writeTarget>,
   content: string | Uint8Array,
   change: UserChange,
@@ -326,7 +330,10 @@ export async function editDesignPage(
 
 /** One read-modify-write of a page; runs alone for its path, so the baseline it checked is the one it writes over. */
 async function editLockedPage(
-  deps: IpcServerDeps,
+  deps: Pick<
+    IpcServerDeps,
+    "attachments" | "checkpointManager" | "notifyWorkspaceFilesChanged" | "store"
+  >,
   sessionId: string,
   page: ReviewPage,
   requested: DesignEdit | ImageReplace,
@@ -508,7 +515,7 @@ function designSystemFolder(page: DesignPage): string | null {
  * as a picked folder (`design-system-import.ts`).
  */
 export async function addDesignSystemToLibrary(
-  deps: IpcServerDeps,
+  deps: Pick<IpcServerDeps, "importDesignSystem" | "resolveChatProjectRoots" | "store">,
   params: unknown
 ): Promise<IpcActionResult> {
   const ref = isRecord(params) ? params.ref : undefined;
