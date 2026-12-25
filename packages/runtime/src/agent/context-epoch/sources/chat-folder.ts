@@ -12,15 +12,9 @@
 import type { AmbientInputStore } from "../ambient-inputs.js";
 import { defineContextSource } from "../source.js";
 import { UNAVAILABLE } from "../types.js";
+import type { ChatFolderFacts } from "../../../contracts/chat-folder-facts.js";
 
 export const MOKUN_CHAT_FOLDER_KEY = "mokun/chat-folder";
-
-export interface ChatFolderFacts {
-  /** The chat session root — where tools work unless a working folder is attached. */
-  root: string;
-  /** What this chat kept in the project library: the chat path it used (`artifacts/…`) and the file's absolute place now. */
-  keptFiles: ReadonlyArray<{ from: string; abs: string }>;
-}
 
 const MAX_LISTED_ENTRIES = 20; // @provenance cap
 
@@ -65,3 +59,5 @@ export function createChatFolderContextSource(store: AmbientInputStore) {
     renderUpdate: renderChatFolderUpdate
   });
 }
+
+export type { ChatFolderFacts };

@@ -239,15 +239,15 @@ export interface MessagePresentation {
   /** An outline row (chapter, suggested side task) by the handler the call ran, not its raw name. */
   outline?: true;
   /** `mark_chapter`: clients draw a chapter divider; the outline lists it. */
-  chapter?: import("../agent/presentation/conversation-outline.js").ChapterPresentation;
+  chapter?: import("./presentation-cards.js").ChapterPresentation;
   /** `suggest_side_task`: a chip offering to start the task in a new session. */
-  sideTask?: import("../agent/presentation/conversation-outline.js").SideTaskPresentation;
+  sideTask?: import("./presentation-cards.js").SideTaskPresentation;
   /** `draft_email`: an editable e-mail card with an Open-in-Mail button. */
-  emailDraft?: import("../agent/presentation/email-draft.js").EmailDraftPresentation;
+  emailDraft?: import("./presentation-cards.js").EmailDraftPresentation;
   /** `suggest_followups`: chips that send their text as the next user message. */
-  followUps?: import("../agent/presentation/follow-ups.js").FollowUpsPresentation;
+  followUps?: import("./presentation-cards.js").FollowUpsPresentation;
   /** `show_places`: a map card with a numbered list and Apple / Google Maps buttons. */
-  places?: import("../agent/presentation/places.js").PlacesPresentation;
+  places?: import("./presentation-cards.js").PlacesPresentation;
 }
 
 /**

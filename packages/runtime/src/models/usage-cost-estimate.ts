@@ -7,7 +7,7 @@
  * loopback endpoint has no price: tokens only, never a fake cost.
  */
 
-import type { ProviderUsageReport } from "../agent/orchestrator/usage-ledger.js";
+import type { ProviderUsageReport } from "../contracts/provider-usage.js";
 import { isLocalServingProviderUrl } from "./provider-url-utils.js";
 import { cachedModelsDevModel, type ModelsDevCost } from "./models-dev-catalog.js";
 

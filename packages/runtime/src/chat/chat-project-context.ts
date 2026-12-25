@@ -9,7 +9,7 @@ import {
   chatSessionRoot
 } from "./chat-session-layout.js";
 import { chatWorkspaceSummaryHead } from "./chat-workspace-summary.js";
-import type { ChatFolderFacts } from "../agent/context-epoch/sources/chat-folder.js";
+import type { ChatFolderFacts } from "../contracts/chat-folder-facts.js";
 import { type DesignProjectFact, normalizeDesignProjectFact } from "../design/design-project.js";
 import { foldLatinDiacritics } from "../utils/text-segmentation.js";
 import type { InContextFile } from "../tools/definitions/handlers/sandbox-roots.js";

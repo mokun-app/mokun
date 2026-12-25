@@ -8,7 +8,7 @@
  * allow Keychain access to a new build. Submits wait for it as a readiness
  * gate (`agent/submit-readiness.ts`).
  */
-import type { SubmitReadinessGate } from "../agent/submit-readiness.js";
+import type { SubmitReadinessGate } from "../contracts/submit-readiness.js";
 
 /**
  * How long a submit waits for the keys before it goes ahead and the provider

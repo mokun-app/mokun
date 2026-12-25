@@ -6,11 +6,7 @@
  */
 
 import { looseList, oneLine } from "./loose-list.js";
-
-export interface FollowUpsPresentation {
-  /** 1–4 short prompts, one line each, in the user's language. */
-  suggestions: string[];
-}
+import type { FollowUpsPresentation } from "../../contracts/presentation-cards.js";
 
 /** @provenance design */
 export const FOLLOW_UPS_MAX = 4;
@@ -58,3 +54,5 @@ export function followUpsToolPresentationFields(
   const followUps = followUpsFromArgs(args);
   return followUps ? { followUps } : {};
 }
+
+export type { FollowUpsPresentation };

@@ -10,29 +10,9 @@
 import { foldForMatch } from "../../utils/text-segmentation.js";
 import { encodeUriValue } from "../../utils/uri-encode.js";
 import { looseList, oneLine } from "./loose-list.js";
-
-export interface PlaceFields {
-  name: string;
-  address?: string;
-  note?: string;
-}
-
-export interface PlacePresentation extends PlaceFields {
-  /** What a client hands to its geocoder: name, address and the part of the region the address lacks. */
-  searchQuery: string;
-  appleMapsUrl: string;
-  googleMapsUrl: string;
-}
-
-export interface PlacesFields {
-  title?: string;
-  region?: string;
-  places: PlaceFields[];
-}
-
-export interface PlacesPresentation extends Omit<PlacesFields, "places"> {
-  places: PlacePresentation[];
-}
+import type { PlacesPresentation } from "../../contracts/presentation-cards.js";
+import type { PlacesFields, PlacePresentation } from "../../contracts/presentation-cards.js";
+import type { PlaceFields } from "../../contracts/presentation-cards.js";
 
 /** @provenance contract */
 export const PLACES_MAX = 10;
@@ -164,3 +144,9 @@ export function placesToolPresentationFields(
   const places = placesFromArgs(args);
   return places ? { places } : {};
 }
+
+export type { PlacesPresentation };
+
+export type { PlacesFields, PlacePresentation };
+
+export type { PlaceFields };

@@ -18,6 +18,7 @@
  */
 import { withDeadline } from "../utils/deadline.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
+import type { SubmitReadinessGate } from "../contracts/submit-readiness.js";
 
 /**
  * Total wait of one submit for its readiness gates. Sized below every
@@ -27,15 +28,6 @@ import { unknownErrorMessage } from "../utils/unknown-error.js";
  * @provenance design
  */
 export const SUBMIT_READINESS_BUDGET_MS = 20_000;
-
-export interface SubmitReadinessGate {
-  /** Short id for logs (`mcp`, `workspace-boundary`). */
-  readonly name: string;
-  /** Idempotent: settles at once when already ready. */
-  wait(): Promise<void>;
-  /** Own wait in place of the submit's budget: a gate that waits for a person, not a process. */
-  readonly budgetMs?: number;
-}
 
 export interface SubmitReadinessReport {
   /** Gates still pending when the budget ran out. */
@@ -77,3 +69,5 @@ export async function awaitSubmitReadiness(
   }
   return report;
 }
+
+export type { SubmitReadinessGate };

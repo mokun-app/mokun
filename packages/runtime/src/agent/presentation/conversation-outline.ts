@@ -10,24 +10,11 @@
 
 import type { StoreMessage } from "../store/agent-store-types.js";
 import { truncate } from "../../utils/text-utils.js";
-
-export interface ChapterPresentation {
-  title: string;
-  summary?: string;
-}
-
-export type SideTaskStatus = "offered" | "started" | "dismissed";
-
-export interface SideTaskPresentation {
-  title: string;
-  /** One or two plain sentences for the card. */
-  summary: string;
-  /** Self-contained first message of the new session. */
-  prompt: string;
-  status: SideTaskStatus;
-  /** The session `startSideTask` created. */
-  sessionId?: string;
-}
+import type {
+  ChapterPresentation,
+  SideTaskPresentation
+} from "../../contracts/presentation-cards.js";
+import type { SideTaskStatus } from "../../contracts/presentation-cards.js";
 
 export interface ConversationOutlineEntry {
   /** Message id to scroll to (the chapter's tool row, or the user message). */
@@ -166,3 +153,7 @@ function computeOutline(messages: readonly StoreMessage[]): ConversationOutline 
   const entries = chapters.length > 0 ? [...requests.slice(0, 1), ...chapters] : requests;
   return entries.length >= OUTLINE_MIN_ENTRIES ? { entries } : null;
 }
+
+export type { ChapterPresentation, SideTaskPresentation };
+
+export type { SideTaskStatus };

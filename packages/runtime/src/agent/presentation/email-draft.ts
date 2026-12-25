@@ -10,23 +10,8 @@ import { markdownToPlainText } from "../../utils/markdown-plain-text.js";
 import { truncate } from "../../utils/text-utils.js";
 import { encodeUriValue } from "../../utils/uri-encode.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-
-export interface EmailDraftFields {
-  /** Addresses (or `Name <addr>`), trimmed, empties dropped. */
-  to: string[];
-  cc: string[];
-  bcc: string[];
-  subject: string;
-  /** Markdown source as the model wrote it (clients render and edit it), `\n` newlines. */
-  body: string;
-}
-
-export interface EmailDraftPresentation extends EmailDraftFields {
-  /** RFC 6068 `mailto:` URL for the current fields. */
-  mailtoUrl: string;
-  /** ms epoch of the user's last saved edit (absent = as the model drafted it). */
-  editedAt?: number;
-}
+import type { EmailDraftPresentation } from "../../contracts/presentation-cards.js";
+import type { EmailDraftFields } from "../../contracts/presentation-cards.js";
 
 /** @provenance contract */
 const SUBJECT_MAX = 998;
@@ -156,3 +141,7 @@ export function emailDraftToolPresentationFields(
   const emailDraft = emailDraftFromArgs(args);
   return emailDraft ? { emailDraft } : {};
 }
+
+export type { EmailDraftPresentation };
+
+export type { EmailDraftFields };
