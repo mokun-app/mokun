@@ -13,7 +13,7 @@ import { existsSync } from "node:fs";
 import { buildUserToolEnv } from "../../platform/user-tool-env.js";
 import path from "node:path";
 
-import { captureToolProgress, type ToolProgressSink } from "../tool-progress.js";
+import { captureToolProgress, type ToolProgressSink } from "../../display-catalog/tool-progress.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import {
   applyBundledPlaywrightBrowsersPath,

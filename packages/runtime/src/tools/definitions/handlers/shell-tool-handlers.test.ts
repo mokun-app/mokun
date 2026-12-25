@@ -15,7 +15,7 @@ import {
   runWithToolCallSignal,
   type HandlerRefusalProbe
 } from "../../../utils/tool-call-context.js";
-import { runWithToolProgress } from "../../tool-progress.js";
+import { runWithToolProgress } from "../../../display-catalog/tool-progress.js";
 import { makeTempDir } from "@mokun/core/test-support";
 import { classifyToolResultOutcome } from "../../tool-result/tool-result-outcome.js";
 import { makeWorkspaceGrant, resolveWriteSandboxRoots } from "./sandbox-roots.js";

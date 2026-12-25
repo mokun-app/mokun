@@ -11,11 +11,12 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 const TOOLS_DIR = path.dirname(fileURLToPath(import.meta.url));
-/** The tools and the two folders below them that tools write through. */
+/** The tools and the folders below them that tools write through. */
 const SCANNED_DIRS = [
   TOOLS_DIR,
   path.join(TOOLS_DIR, "../sandbox"),
-  path.join(TOOLS_DIR, "../workspace")
+  path.join(TOOLS_DIR, "../workspace"),
+  path.join(TOOLS_DIR, "../speech")
 ];
 
 /** "incognito-flag": takes the flag and keeps the chat's content in memory. */
@@ -72,7 +73,7 @@ const SESSION_ROOT = [
 const PURGED_WITH_CHAT = ["chat-generated-images.ts"];
 
 /** Writes into a private temp folder that the same call removes in its `finally`: nothing outlives the call. */
-const CALL_SCRATCH = ["browser-verify/fake-camera.ts", "document/transcribe-whisper.ts"];
+const CALL_SCRATCH = ["browser-verify/fake-camera.ts", "../speech/transcribe-whisper.ts"];
 
 /** Host settings or tool setup: no query, page or message of a chat. Durable tools are refused in incognito by `durable-effects.ts`. */
 const NO_CHAT_CONTENT = [

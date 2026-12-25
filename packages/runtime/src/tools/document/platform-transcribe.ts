@@ -3,11 +3,12 @@
 import path from "node:path";
 
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { reportToolProgress } from "../tool-progress.js";
+import { reportToolProgress } from "../../display-catalog/tool-progress.js";
 import { phrase } from "../../display-catalog/render-phrase.js";
 import { getPlatformCapabilities } from "./platform-capabilities.js";
-import type { DetectedLanguage } from "./transcribe-whisper.js";
+import type { DetectedLanguage } from "../../speech/transcribe-whisper.js";
 import { callHelper, helperPath, withSlot } from "./platform-helper.js";
+import type { TranscriptLanguageSource, TranscriptResult } from "../../speech/transcript-types.js";
 
 /** Long recordings (and a first-time speech model install) take minutes. */
 /**
@@ -31,18 +32,7 @@ export const MEDIA_EXTENSIONS = [
   "m4v"
 ] as const;
 
-/** Where the transcription language came from: the caller, whisper's language ID, or the engine's default. */
-export type TranscriptLanguageSource = "declared" | "detected" | "system";
-
-export interface TranscriptResult {
-  /** The language the engine actually transcribed in. */
-  locale: string;
-  languageSource?: TranscriptLanguageSource;
-  /** whisper's probability for a detected language, 0..1. */
-  languageConfidence?: number;
-  duration: number;
-  segments: Array<{ start: number; end: number; text: string }>;
-}
+export type { TranscriptLanguageSource, TranscriptResult };
 
 export interface TranscriptionLanguageChoice {
   /** Absent: the speech engine falls back to the system locale. */
@@ -103,7 +93,7 @@ export async function transcribeMedia(
   reportToolProgress({
     activity: phrase("progress.transcribing", { file: path.basename(filePath) })
   });
-  const whisper = await import("./transcribe-whisper.js");
+  const whisper = await import("../../speech/transcribe-whisper.js");
   const detected =
     options.languages?.some((language) => language.trim()) || !whisper.whisperAvailable()
       ? null

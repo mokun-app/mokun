@@ -11,7 +11,7 @@ import type { SubAgentConfig, SubAgentParentHarness, SubAgentState } from "./typ
 import { buildToolResultProvenance } from "../provenance/tool-result-provenance.js";
 import { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
 import { makeTempDir } from "@mokun/core/test-support";
-import { reportToolProgress, runWithToolProgress } from "../../tools/tool-progress.js";
+import { reportToolProgress, runWithToolProgress } from "../../display-catalog/tool-progress.js";
 
 function harness(overrides: Partial<SubAgentParentHarness> = {}): SubAgentParentHarness {
   return {

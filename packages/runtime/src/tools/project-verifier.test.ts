@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 import { workspaceProjectVerify } from "./project-verifier.js";
 import { runStackRunnableChecks } from "./runnable-gate.js";
-import { runWithToolProgress } from "./tool-progress.js";
+import { runWithToolProgress } from "../display-catalog/tool-progress.js";
 
 describe("workspaceProjectVerify", () => {
   let tmpDir: string;

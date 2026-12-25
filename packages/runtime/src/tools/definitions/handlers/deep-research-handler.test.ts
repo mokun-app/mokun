@@ -12,7 +12,10 @@ import { RESEARCH_NOTES_REL } from "../../web/web-research-ledger.js";
 import { handleWebTool } from "./web-tool-handlers.js";
 import { webFetchPageFromContent } from "../../web/web-fetch-result.js";
 import { makeTempDir } from "@mokun/core/test-support";
-import { runWithToolProgress, type ToolProgressUpdate } from "../../tool-progress.js";
+import {
+  runWithToolProgress,
+  type ToolProgressUpdate
+} from "../../../display-catalog/tool-progress.js";
 import {
   runWithToolCallSignal,
   runWithToolContextBudget

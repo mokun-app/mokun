@@ -52,7 +52,7 @@ export interface ChatStepView {
   resolvedPath?: string;
   /** Whether the step writes `resolvedPath` or only reads it; set with it, live-only. */
   resolvedAccess?: "read" | "write";
-  /** What a running tool does right now (runtime `tools/tool-progress.ts`); live-only. */
+  /** What a running tool does right now (runtime `display-catalog/tool-progress.ts`); live-only. */
   activity?: string;
   /** The last lines a running tool printed so far (runtime `liveOutputTail`); live-only. */
   liveOutput?: string;

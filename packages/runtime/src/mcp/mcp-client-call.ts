@@ -1,6 +1,6 @@
 import type { Client } from "@modelcontextprotocol/client";
 
-import { captureToolProgress } from "../tools/tool-progress.js";
+import { captureToolProgress } from "../display-catalog/tool-progress.js";
 import type { ToolImageDeps } from "../tools/tool-result-vision.js";
 import { logRuntimeEvent } from "../utils/runtime-log.js";
 import { mcpLiveCallCeilingMs, withMcpDeadline } from "./mcp-deadline.js";

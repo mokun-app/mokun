@@ -7,7 +7,7 @@ import { runBrowserVerify } from "../browser-verify-runner.js";
 import { loadPlaywrightModule } from "../browser-verify/playwright.js";
 import { disposeWarmBrowser } from "../browser-verify/warm-session.js";
 import { runBrowserVerifyCore } from "../browser-verify/run-core.js";
-import { runWithToolProgress } from "../tool-progress.js";
+import { runWithToolProgress } from "../../display-catalog/tool-progress.js";
 import { resetBrowserVerifyLoopTrackers } from "../browser-verify/verify-loop-trackers.js";
 import { reportServedFiles, workspaceBrowserVerifyFromArgs } from "./workspace-browser-verify.js";
 import {

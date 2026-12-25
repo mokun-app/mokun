@@ -6,7 +6,7 @@
  */
 
 import { parseJsonLenient } from "../dialect/json-repair.js";
-import { progressHostLabel } from "../../tools/tool-progress.js";
+import { progressHostLabel } from "../../display-catalog/tool-progress.js";
 import { truncate } from "../../utils/text-utils.js";
 import { asRecord } from "../../utils/unknown-record.js";
 import { parseToonTables } from "../formatters/toon-formatters.js";

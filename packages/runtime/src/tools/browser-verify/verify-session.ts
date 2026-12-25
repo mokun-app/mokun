@@ -15,7 +15,7 @@ import type { BrowserVerifyRunOptions, BrowserVerifyRunResult } from "./types.js
 import { verifyDeviceContext } from "./verify-device.js";
 import { installVerifyNetworkGuard } from "./verify-network-guard.js";
 import { acquireWarmBrowser } from "./warm-session.js";
-import { reportToolProgress } from "../tool-progress.js";
+import { reportToolProgress } from "../../display-catalog/tool-progress.js";
 import { isTimeoutError } from "../../utils/deadline.js";
 import { phrase } from "../../display-catalog/render-phrase.js";
 import {

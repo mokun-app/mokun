@@ -115,12 +115,12 @@ export interface ToolCallAgentEvent extends AgentEvent {
   arguments?: string;
 }
 
-/** Live progress of a running tool call (`tools/tool-progress.ts`) — presentation only. */
+/** Live progress of a running tool call (`display-catalog/tool-progress.ts`) — presentation only. */
 export interface ToolProgressAgentEvent extends AgentEvent {
   type: "tool_progress";
   toolName: string;
   toolCallId: string;
-  progress: import("../tools/tool-progress.js").ToolProgressUpdate;
+  progress: import("../display-catalog/tool-progress.js").ToolProgressUpdate;
 }
 
 /** Emitted when an individual tool call finishes execution. */

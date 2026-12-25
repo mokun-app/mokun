@@ -15,13 +15,13 @@ import { cpus, tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { execFileInProcessGroup } from "../../platform/process-group.js";
-import { resolveTool, toolExecOptions } from "../../utils/bundled-tools.js";
-import type { TranscriptResult } from "./platform-services.js";
-import { currentToolCallSignal } from "../../utils/tool-call-context.js";
-import { reportToolProgress } from "../tool-progress.js";
-import { phrase } from "../../display-catalog/render-phrase.js";
-import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { execFileInProcessGroup } from "../platform/process-group.js";
+import { resolveTool, toolExecOptions } from "../utils/bundled-tools.js";
+import type { TranscriptResult } from "./transcript-types.js";
+import { currentToolCallSignal } from "../utils/tool-call-context.js";
+import { reportToolProgress } from "../display-catalog/tool-progress.js";
+import { phrase } from "../display-catalog/render-phrase.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
 /**
  * Safety cap on one conversion or transcription. Transcription time scales
  * with the recording's length, which a compressed container does not reveal up
@@ -38,7 +38,7 @@ interface WhisperPin {
 }
 
 function repoRoot(): string {
-  return path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
+  return path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 }
 
 function pin(): WhisperPin | null {

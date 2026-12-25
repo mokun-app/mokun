@@ -35,7 +35,10 @@ import {
   parseNormalizedToolArguments,
   parseToolArgumentsStrict
 } from "../../tools/tool-arg-normalize.js";
-import { runWithToolProgress, type ToolProgressUpdate } from "../../tools/tool-progress.js";
+import {
+  runWithToolProgress,
+  type ToolProgressUpdate
+} from "../../display-catalog/tool-progress.js";
 import {
   runWithHandlerRefusalProbe,
   type CollectTargets,

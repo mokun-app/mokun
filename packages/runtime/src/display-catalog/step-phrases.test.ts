@@ -8,7 +8,7 @@ import {
   reportToolProgress,
   runWithToolProgress,
   type ToolProgressUpdate
-} from "../tools/tool-progress.js";
+} from "./tool-progress.js";
 import { phrase, type StepPhraseTables } from "./render-phrase.js";
 import type { TurnStepSnapshot } from "../contracts/presentation-types.js";
 import {

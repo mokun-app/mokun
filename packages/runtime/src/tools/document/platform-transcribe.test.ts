@@ -17,7 +17,7 @@ vi.mock("./platform-helper.js", () => ({
   helperPath: () => "/fake/helper",
   withSlot: <T>(run: () => Promise<T>) => run()
 }));
-vi.mock("./transcribe-whisper.js", () => ({
+vi.mock("../../speech/transcribe-whisper.js", () => ({
   whisperAvailable: mocks.whisperAvailable,
   whisperDetectLanguage: mocks.detect,
   whisperTranscribe: mocks.transcribe

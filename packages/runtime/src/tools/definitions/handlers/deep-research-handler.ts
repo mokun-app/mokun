@@ -20,7 +20,7 @@
  * floors or the round budget is satisfied (deep-research-round-control).
  */
 
-import { reportToolProgress } from "../../tool-progress.js";
+import { reportToolProgress } from "../../../display-catalog/tool-progress.js";
 import { phrase } from "../../../display-catalog/render-phrase.js";
 import {
   currentToolContextBudget,

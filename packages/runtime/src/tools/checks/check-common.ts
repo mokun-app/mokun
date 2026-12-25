@@ -9,7 +9,7 @@ import {
   runUserCommandDetailed,
   type UserCommandOutcome
 } from "../../sandbox/run-user-command.js";
-import { reportToolProgress } from "../tool-progress.js";
+import { reportToolProgress } from "../../display-catalog/tool-progress.js";
 import { phrase } from "../../display-catalog/render-phrase.js";
 import type { StepProseKey } from "../../display-catalog/step-prose-en.js";
 import { opClass, type LearnedDeadlineSpec } from "../../utils/learned-deadline.js";
@@ -103,7 +103,7 @@ export function runCommand(
   return runUserCommandDetailed(command, args, cwd, deadline);
 }
 
-/** Rail line while a check runs (`tools/tool-progress.ts`), a display-catalog key per check. */
+/** Rail line while a check runs (`display-catalog/tool-progress.ts`), a display-catalog key per check. */
 const CHECK_ACTIVITY: Record<string, StepProseKey> = {
   typecheck: "progress.check.typecheck",
   eslint: "progress.check.eslint",

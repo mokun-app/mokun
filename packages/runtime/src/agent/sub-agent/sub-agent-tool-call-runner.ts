@@ -30,7 +30,7 @@ import {
 } from "../airlock/tool-airlock.js";
 import { extractUiDiff } from "../../tools/workspace-write/diff-preview.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
-import { runWithToolProgress } from "../../tools/tool-progress.js";
+import { runWithToolProgress } from "../../display-catalog/tool-progress.js";
 import {
   runWithHandlerRefusalProbe,
   runWithNestedToolCalls,

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { runWithToolProgress, type ToolProgressUpdate } from "../../../tool-progress.js";
+import {
+  runWithToolProgress,
+  type ToolProgressUpdate
+} from "../../../../display-catalog/tool-progress.js";
 import { shellLiveOutputReporter } from "./shell-live-output.js";
 import type { ShellTask } from "./shell-task-types.js";
 

@@ -4,7 +4,7 @@
  * state is one record the handler owns and these steps mutate.
  */
 
-import { progressHostLabel, reportToolProgress } from "../../tool-progress.js";
+import { progressHostLabel, reportToolProgress } from "../../../display-catalog/tool-progress.js";
 import { phrase } from "../../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../../contracts/presentation-types.js";
 import { scaleToolBudget, toolCallAborted } from "../../../utils/tool-call-context.js";

@@ -18,7 +18,7 @@ import type {
   TurnStepSnapshot,
   TurnStepTodo
 } from "../../contracts/presentation-types.js";
-import type { ToolProgressUpdate } from "../../tools/tool-progress.js";
+import type { ToolProgressUpdate } from "../../display-catalog/tool-progress.js";
 import { answerStep, seededToolStep } from "./live-step-builders.js";
 import { ThoughtEpisodes } from "./thought-episodes.js";
 import {
@@ -429,7 +429,7 @@ export class LiveTurnTracker {
   }
 
   /**
-   * Live progress of a running tool (`tools/tool-progress.ts`): `activity`
+   * Live progress of a running tool (`display-catalog/tool-progress.ts`): `activity`
    * replaces the live line, `actions` extend the expand log (newest kept past
    * the cap), `output` replaces the step's live output with its last lines.
    * Returns false when the step is unknown, no longer running or unchanged.

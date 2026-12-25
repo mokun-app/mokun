@@ -5,7 +5,7 @@
  * conversation or `talkStop`.
  */
 
-import { whisperAvailable, whisperTranscribeWav } from "../tools/document/transcribe-whisper.js";
+import { whisperAvailable, whisperTranscribeWav } from "./transcribe-whisper.js";
 import { dictate } from "./dictation.js";
 import { createSpeechPlaybackQueue, type SpeechOutputMode } from "./speech-playback-queue.js";
 import { createSpeechChunker } from "./speech-chunker.js";

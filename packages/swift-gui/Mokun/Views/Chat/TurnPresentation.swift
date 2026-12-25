@@ -105,7 +105,7 @@ struct TurnStepSnapshot: Codable, Identifiable, Hashable {
     var diff: String? = nil
     /// Expand-only action lines from dual-channel tool results.
     var actions: [String]? = nil
-    /// What a running tool does right now (runtime `tools/tool-progress.ts`); live-only.
+    /// What a running tool does right now (runtime `display-catalog/tool-progress.ts`); live-only.
     var activity: String? = nil
     /// The last lines a running tool printed so far (runtime `liveOutputTail`); live-only.
     var liveOutput: String? = nil

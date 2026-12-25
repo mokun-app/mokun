@@ -55,7 +55,7 @@ async function discoverCapabilities(): Promise<PlatformCapabilities> {
     base["rasterize-pdf"] = { available: true, engine: "chromium-pdfjs" };
   }
   if (!base.transcribe.available) {
-    const { whisperAvailable } = await import("./transcribe-whisper.js");
+    const { whisperAvailable } = await import("../../speech/transcribe-whisper.js");
     if (whisperAvailable()) base.transcribe = { available: true, engine: "whisper" };
   }
   // PP-OCR reads images directly; PDF pages need the rasterizer too.

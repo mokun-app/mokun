@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { McpToolBridge } from "./mcp-tool-bridge.js";
 import { StdioMcpClient, mcpProgressActivity } from "./mcp-client.js";
-import { runWithToolProgress, type ToolProgressUpdate } from "../tools/tool-progress.js";
+import { runWithToolProgress, type ToolProgressUpdate } from "../display-catalog/tool-progress.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 

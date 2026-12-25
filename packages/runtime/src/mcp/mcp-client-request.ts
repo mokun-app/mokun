@@ -1,5 +1,5 @@
 import { formatMcpSdkCallResult } from "./mcp-result.js";
-import type { ToolProgressSink } from "../tools/tool-progress.js";
+import type { ToolProgressSink } from "../display-catalog/tool-progress.js";
 import type { ToolImageDeps } from "../tools/tool-result-vision.js";
 
 export type RequestOptions = {

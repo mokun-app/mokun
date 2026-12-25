@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { ToolRegistry } from "../tool-registry.js";
 import { executeToolCalls } from "./tool-executor.js";
-import { reportToolProgress, type ToolProgressUpdate } from "../../tools/tool-progress.js";
+import {
+  reportToolProgress,
+  type ToolProgressUpdate
+} from "../../display-catalog/tool-progress.js";
 
 describe("tool executor → onProgress", () => {
   it("hands every report of a running tool to onProgress with its call", async () => {

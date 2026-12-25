@@ -43,7 +43,7 @@ import {
   pageLabel
 } from "./verify-session.js";
 import { releaseWarmBrowser } from "./warm-session.js";
-import { reportToolProgress } from "../tool-progress.js";
+import { reportToolProgress } from "../../display-catalog/tool-progress.js";
 import { phrase } from "../../display-catalog/render-phrase.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import type { BrowserContext, Page } from "playwright";

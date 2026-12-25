@@ -180,7 +180,7 @@ struct TurnStepSnapshot: Codable, Identifiable, Hashable {
     var additions: Int? = nil
     var deletions: Int? = nil
     var diff: String? = nil
-    /// What a running tool does right now (runtime `tools/tool-progress.ts`); live-only.
+    /// What a running tool does right now (runtime `display-catalog/tool-progress.ts`); live-only.
     var activity: String? = nil
     /// Completed MCP tool step with an interactive view (see `McpAppBinding`).
     var mcpApp: McpAppBinding? = nil

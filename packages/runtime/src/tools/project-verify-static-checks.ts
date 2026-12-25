@@ -17,7 +17,7 @@ import {
 } from "./workspace/workspace-quality-scan.js";
 import { workspaceWebSmoke } from "./workspace/workspace-web-smoke.js";
 import { detectHtmlEntry } from "./workspace/workspace-static-serve.js";
-import { reportToolProgress } from "./tool-progress.js";
+import { reportToolProgress } from "../display-catalog/tool-progress.js";
 
 export const PROJECT_VERIFY_CHECK_IDS = [
   "consistency",

@@ -1,12 +1,12 @@
 /**
  * What a shell task has printed so far, reported to the rail step of the call
- * that waits on it (`tools/tool-progress.ts`): the user watches a build or a
+ * that waits on it (`display-catalog/tool-progress.ts`): the user watches a build or a
  * test run instead of a silent row. Presentation only — the model reads the
  * task through its own result and `shell_task`.
  */
 
 import { LIVE_OUTPUT_MAX_CHARS } from "../../../../agent/presentation/live-step-fields.js";
-import { reportToolProgress } from "../../../tool-progress.js";
+import { reportToolProgress } from "../../../../display-catalog/tool-progress.js";
 import { shellOutputTotalChars } from "./shell-output-window.js";
 import type { ShellTask } from "./shell-task-types.js";
 import { readModelShellWindow } from "./terminal-text.js";

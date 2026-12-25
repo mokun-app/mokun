@@ -221,7 +221,7 @@ export type SubAgentProgress =
     }
   /** The agent's own prose between tool calls (activity line only). */
   | { kind: "note"; text: string }
-  /** What a running tool reports it does right now (`tools/tool-progress.ts`). */
+  /** What a running tool reports it does right now (`display-catalog/tool-progress.ts`). */
   | {
       kind: "tool_activity";
       toolCallId: string;

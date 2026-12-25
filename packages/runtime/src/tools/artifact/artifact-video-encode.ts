@@ -25,7 +25,7 @@ import { toolExecEnv } from "../../utils/bundled-tools.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import { runWithToolCallSignal } from "../../utils/tool-call-context.js";
 import { LONG_RENDER_DEADLINE_MS } from "../browser-verify/render-page.js";
-import { reportToolProgress } from "../tool-progress.js";
+import { reportToolProgress } from "../../display-catalog/tool-progress.js";
 import { phrase } from "../../display-catalog/render-phrase.js";
 import {
   audioFramesWithin,

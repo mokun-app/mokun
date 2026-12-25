@@ -449,12 +449,12 @@ export interface TurnStepSnapshot {
   /** The plan item in progress when the step started, as it read then; groups split where it changes. */
   todo?: TurnStepTodo;
   /**
-   * What a running tool does right now (`tools/tool-progress.ts`), e.g.
+   * What a running tool does right now (`display-catalog/tool-progress.ts`), e.g.
    * "Round 2 · searching …". Live-only: absent once the step leaves `running`.
    */
   activity?: string;
   /**
-   * The last lines a running tool printed so far (`tools/tool-progress.ts`),
+   * The last lines a running tool printed so far (`display-catalog/tool-progress.ts`),
    * terminal escapes removed. Live-only: absent once the step leaves `running`,
    * where the tool message's `detail.output` takes over.
    */

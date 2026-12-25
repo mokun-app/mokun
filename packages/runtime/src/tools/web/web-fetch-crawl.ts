@@ -6,7 +6,7 @@
 import { currentHopAdmission } from "../../utils/tool-call-context.js";
 import { validateFetchUrl } from "./web-search-ssrf.js";
 import type { WebFetchPageResult } from "./web-fetch-result.js";
-import { progressHostLabel, reportToolProgress } from "../tool-progress.js";
+import { progressHostLabel, reportToolProgress } from "../../display-catalog/tool-progress.js";
 import { phrase } from "../../display-catalog/render-phrase.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 

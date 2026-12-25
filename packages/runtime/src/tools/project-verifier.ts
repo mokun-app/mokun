@@ -36,7 +36,7 @@ import {
   type ProjectVerifyProfile
 } from "./project-verify-static-checks.js";
 import { runStackRunnableChecks } from "./runnable-gate.js";
-import { reportToolProgress } from "./tool-progress.js";
+import { reportToolProgress } from "../display-catalog/tool-progress.js";
 import {
   workspaceQualityScan,
   type QualitySessionDelta

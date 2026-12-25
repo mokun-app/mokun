@@ -30,10 +30,13 @@ import {
   resetPlatformCapabilities,
   transcribeMedia
 } from "./platform-services.js";
-import { lastWhisperProgress } from "./transcribe-whisper.js";
+import { lastWhisperProgress } from "../../speech/transcribe-whisper.js";
 import { runWithToolCallSignal } from "../../utils/tool-call-context.js";
 import { opClass, resolveDeadline } from "../../utils/learned-deadline.js";
-import { runWithToolProgress, type ToolProgressUpdate } from "../tool-progress.js";
+import {
+  runWithToolProgress,
+  type ToolProgressUpdate
+} from "../../display-catalog/tool-progress.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // `.build/release` links to the current build system's output (a fixed triple path went stale).
@@ -245,7 +248,7 @@ describe("platform services contract", () => {
     resetPlatformCapabilities();
     const caps = await getPlatformCapabilities();
     // The helper's "no" stands unless a portable tier exists (whisper.cpp staged in this checkout).
-    const { whisperAvailable } = await import("./transcribe-whisper.js");
+    const { whisperAvailable } = await import("../../speech/transcribe-whisper.js");
     expect(caps.transcribe).toEqual(
       whisperAvailable()
         ? { available: true, engine: "whisper" }
@@ -300,7 +303,7 @@ describe("portable tier (no helper): pdf.js in Chromium + PP-OCRv5", () => {
 
 describe("portable transcription (no helper): whisper.cpp", () => {
   it("transcribes speech with timestamps through the adapter", async () => {
-    const { whisperAvailable } = await import("./transcribe-whisper.js");
+    const { whisperAvailable } = await import("../../speech/transcribe-whisper.js");
     if (process.platform !== "darwin" || !whisperAvailable()) return; // `say` makes the fixture; needs a staged whisper-cli
     process.env.MOKUN_PLATFORM_HELPER = path.join(HERE, "no-such-helper");
     resetPlatformCapabilities();
@@ -342,7 +345,7 @@ describe("portable transcription (no helper): whisper.cpp", () => {
   }, 180_000);
 
   it("transcribes an undeclared recording in its own language", async () => {
-    const { whisperAvailable } = await import("./transcribe-whisper.js");
+    const { whisperAvailable } = await import("../../speech/transcribe-whisper.js");
     if (process.platform !== "darwin" || !whisperAvailable()) return;
     process.env.MOKUN_PLATFORM_HELPER = path.join(HERE, "no-such-helper");
     resetPlatformCapabilities();

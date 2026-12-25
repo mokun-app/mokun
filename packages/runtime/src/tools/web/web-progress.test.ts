@@ -1,5 +1,5 @@
 /**
- * Live progress of the web stack's shared steps (`tools/tool-progress.ts`):
+ * Live progress of the web stack's shared steps (`display-catalog/tool-progress.ts`):
  * crawl graph, collect loop, page digest and the rendering engines. Every
  * web tool (and deep_research) reaches pages through these, so each reports
  * once here instead of per tool.
@@ -14,7 +14,7 @@ import { webFetchPageFromContent } from "./web-fetch-result.js";
 import { processWebFetchPage } from "../definitions/handlers/web-fetch-digest.js";
 import { handleWebCollect } from "../definitions/handlers/web-collect-handler.js";
 import { runDonsetchFetch } from "../definitions/handlers/web-donsetch.js";
-import { runWithToolProgress } from "../tool-progress.js";
+import { runWithToolProgress } from "../../display-catalog/tool-progress.js";
 
 async function activitiesOf<T>(fn: () => Promise<T>): Promise<{ value: T; activities: string[] }> {
   const activities: string[] = [];

@@ -23,7 +23,7 @@ const TMPDIR_ALLOW: Record<string, string> = {
   "tools/document/office-render.ts": SCRATCH_RENDER,
   "tools/document/page-render.ts": SCRATCH_RENDER,
   "tools/document/platform-ocr.ts": SCRATCH_RENDER,
-  "tools/document/transcribe-whisper.ts": SCRATCH_RENDER,
+  "speech/transcribe-whisper.ts": SCRATCH_RENDER,
   "tools/document/extract-artifact.ts": SCRATCH_RENDER,
   "tools/document/formats/email.ts": SCRATCH_RENDER,
   "tools/document/formats/legacy.ts": SCRATCH_RENDER,

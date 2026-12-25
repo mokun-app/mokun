@@ -4,7 +4,7 @@
  * and the per-run report file. Pure — the handler owns the run.
  */
 
-import { progressHostLabel } from "../../tool-progress.js";
+import { progressHostLabel } from "../../../display-catalog/tool-progress.js";
 import {
   latinEquivalentCutIndex,
   latinEquivalentLength

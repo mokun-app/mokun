@@ -17,7 +17,7 @@ import {
 import { runCrawl4Ai } from "./web-crawl4ai.js";
 import { fetchWithPrefetchCache } from "./web-prefetch-cache.js";
 import type { WebToolHandlerDeps } from "./web-tool-handlers-types.js";
-import { progressHostLabel, reportToolProgress } from "../../tool-progress.js";
+import { progressHostLabel, reportToolProgress } from "../../../display-catalog/tool-progress.js";
 import { phrase } from "../../../display-catalog/render-phrase.js";
 import { missingTargetError } from "../../tool-arg-targets.js";
 import { reportCollectTargets } from "../../../utils/tool-call-context.js";
