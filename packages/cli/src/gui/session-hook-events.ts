@@ -4,7 +4,9 @@
 // Both are observational and never block the GUI.
 
 import type { SessionScope } from "./session-scope.js";
-import { unknownErrorMessage } from "@mokun/runtime";
+import { unknownErrorMessage, type SessionEndReason } from "@mokun/runtime";
+
+export { sessionEndReasonOf, type SessionEndReason } from "@mokun/runtime";
 
 type HookScope = Pick<SessionScope, "store" | "hookRunner" | "sessionId">;
 
@@ -48,19 +50,6 @@ export function watchWaitingOnUser(scope: HookScope): () => void {
     }
     inputId = input?.id;
   });
-}
-
-export type SessionEndReason = "deleted" | "shutdown";
-
-/**
- * Whether a dispose ends the conversation. An idle chat leaving memory does
- * not (it can reopen); a deleted one or the runtime shutting down does.
- */
-export function sessionEndReasonOf(options: {
-  save: boolean;
-  reason?: SessionEndReason;
-}): SessionEndReason | undefined {
-  return options.reason ?? (options.save ? undefined : "deleted");
 }
 
 export function raiseSessionEnd(scope: HookScope, reason: SessionEndReason): void {
