@@ -8,7 +8,7 @@ import { FULL_FILE_REWRITE_TOOLS } from "../slice-write-policy.js";
 import { parseToolContent, parseToolPath } from "./tool-call-parsing.js";
 import { loadProjectMap, validateProjectMapWrite } from "../../project-map/index.js";
 import { steerOnShellFileAccess } from "./tool-call-per-call-guards-shell-access.js";
-import { parseShellCommandFromToolCall } from "../verification-pre-guards.js";
+import { parseShellCommandFromToolCall } from "../../provenance/verification-pre-guards.js";
 import { resolveSkillToolRefusal } from "../../../skills/skill-workspace-policy.js";
 import { skillWriteScopeRefusal } from "../skill-write-scope.js";
 import { applyCreateExistingGuard } from "../../policy/pre-guard-policy.js";

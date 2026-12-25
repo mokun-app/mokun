@@ -1,4 +1,4 @@
-import { buildArtifactCraftToolResult } from "../../../agent/artifact-craft-policy.js";
+import { buildArtifactCraftToolResult } from "../../../design/artifact-craft-policy.js";
 import {
   buildMediumEntryResult,
   designProjectMediumResult,

@@ -8,7 +8,7 @@ import {
 } from "./dual-channel.js";
 import { finalizeToolCallThroughAirlock, prepareToolCallThroughAirlock } from "./tool-airlock.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { compactToolResultForHistory } from "../orchestrator/tool-result-budget.js";
+import { compactToolResultForHistory } from "../../tools/tool-result-budget.js";
 import { formatToolResult } from "../formatters/tool-results.js";
 
 function call(name: string, args: string): ProviderToolCall {

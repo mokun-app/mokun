@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { getShellManager } from "../../tools/definitions/handlers/shell/shell-task-manager.js";
 import { discardSessionWorktree } from "./session-worktree-discard.js";
-import { createSessionWorktree } from "./session-worktree.js";
+import { createSessionWorktree } from "../../tools/session-worktree.js";
 
 const SESSION_ID = "aaaaaaaa-1111-4222-8333-444444444444";
 

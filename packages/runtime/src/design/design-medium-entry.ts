@@ -5,7 +5,7 @@ import {
   getArtifactCraftDoctrine,
   isSpecRendererCraftFamily,
   normalizeArtifactCraftFamily
-} from "../agent/artifact-craft-policy.js";
+} from "./artifact-craft-policy.js";
 import { designSkillsServeChat } from "../agent/harness-strictness.js";
 import type { ServingClass } from "../contracts/task-shape.js";
 import type { OpenedSkill } from "../skills/types.js";

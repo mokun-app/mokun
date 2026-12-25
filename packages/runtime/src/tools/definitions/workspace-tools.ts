@@ -6,7 +6,7 @@ import {
   describeHarnessSandboxLine,
   describePythonEnvLine,
   describeXcodeToolchainLine
-} from "../../agent/session/session-worktree.js";
+} from "../session-worktree.js";
 import { WorkspaceRead } from "../workspace/workspace-read.js";
 import { findWorkspaceFiles } from "../workspace/workspace-scan-utils.js";
 import { WorkspaceWriteTools, ReadStateTracker } from "../workspace/workspace-write.js";

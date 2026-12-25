@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { compactToolDefinitions } from "./compact-tool-schemas.js";
-import { ARTIFACT_CRAFT_FAMILIES, getArtifactCraftDoctrine } from "./artifact-craft-policy.js";
+import {
+  ARTIFACT_CRAFT_FAMILIES,
+  getArtifactCraftDoctrine
+} from "../design/artifact-craft-policy.js";
 import { detectTextLanguage } from "../utils/chat-language-quality.js";
 import { buildSystemPrompt } from "./prompts/system-prompts.js";
 import { createSubAgentToolDescriptors } from "./spawn-sub-agent-tool.js";

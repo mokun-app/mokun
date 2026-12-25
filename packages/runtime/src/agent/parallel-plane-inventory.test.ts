@@ -375,7 +375,7 @@ const TOOL_NAME_TABLE_ALLOWLIST: Record<string, number> = {
   "agent/orchestrator/tool-call/tool-call-post-effects-background-wait.ts": 1,
   "agent/orchestrator/tool-call/tool-call-post-effects-context.ts": 1,
   "agent/orchestrator/tool-call/tool-call-pre-guards-tabular-read.ts": 2,
-  "agent/orchestrator/tool-result-budget.ts": 5,
+  "tools/tool-result-budget.ts": 5,
   "agent/orchestrator/web-research-policy.ts": 1,
   "agent/orchestrator/write-completion-policy.ts": 1,
   "agent/permission/permission-ask-policy.ts": 1,

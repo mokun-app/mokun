@@ -25,7 +25,7 @@ import type { RunGoal } from "../policy/run-goal-policy.js";
 import type { ServingClass, UserActClass } from "../task-harness/task-harness-types.js";
 import type { EvidenceRequirementTier } from "../harness-check-plan.js";
 import { resolveHarnessBudgetLimit } from "../harness-strictness.js";
-import { TOOL_RESULT_ARCHIVE_DIR } from "./tool-result-budget.js";
+import { TOOL_RESULT_ARCHIVE_DIR } from "../../tools/tool-result-budget.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 
 /**

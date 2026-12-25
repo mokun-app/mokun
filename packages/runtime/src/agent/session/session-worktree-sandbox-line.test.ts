@@ -3,7 +3,7 @@ import {
   resetShellSandboxRuntimeConfig,
   setShellSandboxRuntimeConfig
 } from "../../tools/shell-sandbox/index.js";
-import { describeHarnessSandboxLine } from "./session-worktree.js";
+import { describeHarnessSandboxLine } from "../../tools/session-worktree.js";
 
 afterEach(() => resetShellSandboxRuntimeConfig());
 

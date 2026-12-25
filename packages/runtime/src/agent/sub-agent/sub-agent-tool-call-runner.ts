@@ -19,7 +19,7 @@ import type { ProvenanceClass } from "../provenance/types.js";
 import type { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
 import { noteUntrustedEmbeddings } from "../provenance/semantic-provenance.js";
 import { provenanceEmbeddingProvider } from "../provenance/provenance-embedding-provider.js";
-import { compactToolResultForHistory } from "../orchestrator/tool-result-budget.js";
+import { compactToolResultForHistory } from "../../tools/tool-result-budget.js";
 import { composeMiddlewares } from "../tool-middleware.js";
 import { bindNestedToolCalls } from "../nested-tool-calls.js";
 import {

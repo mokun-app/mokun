@@ -16,10 +16,10 @@ const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MIGRATED_DIR_WRITERS = [
   "agent/contracts/store.ts",
   "agent/loop-scenarios/stream-recording-tap.ts",
-  "agent/orchestrator/tool-result-budget.ts",
+  "tools/tool-result-budget.ts",
   "agent/project-map/project-map-store.ts",
   "agent/repo-context-map/repo-context-map-store.ts",
-  "agent/session/session-worktree.ts",
+  "tools/session-worktree.ts",
   "agent/workplan/store.ts",
   "chat/artifact-comments.ts",
   "chat/artifact-lineage.ts",

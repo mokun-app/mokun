@@ -53,6 +53,7 @@ const SESSION_ROOT = [
   "stack-bootstrap/executor-node.ts",
   "stack-bootstrap/marker.ts",
   "stack-bootstrap/scaffold-utils.ts",
+  "tool-result-budget.ts",
   "web/web-research-ledger.ts",
   "web/web-search-page-fetch.ts",
   "workspace/workspace-user-write.ts",
@@ -84,6 +85,7 @@ const NO_CHAT_CONTENT = [
   "run-analysis/run-analysis-python-cache.ts",
   "shell/shell-allowlist-policy.ts",
   "shell-sandbox/cache-paths.ts",
+  "session-worktree.ts",
   "shell-sandbox/sandbox-temp-paths.ts",
   "skill-synthesis.ts"
 ];

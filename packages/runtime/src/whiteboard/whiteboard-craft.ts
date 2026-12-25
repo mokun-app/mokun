@@ -2,7 +2,7 @@
  * Craft doctrine for `create_whiteboard_artifact`: the element, frame and op vocabulary of
  * `whiteboard-spec.ts` / `whiteboard-ops.ts`. Kept out of the spec modules because the
  * editor core bundles those. Served on demand by `get_artifact_craft`
- * (`agent/artifact-craft-policy.ts`).
+ * (`design/artifact-craft-policy.ts`).
  */
 
 export const WHITEBOARD_CRAFT_DOCTRINE = `# Whiteboard craft

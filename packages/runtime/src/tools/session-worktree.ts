@@ -8,18 +8,15 @@
 
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { execFileLearned, gitDeadline } from "../../platform/learned-exec.js";
-import { resolveWorktreePath } from "../../tools/git-workflow-policy.js";
-import { opClass } from "../../utils/learned-deadline.js";
-import { hostGitLearned } from "../../tools/host-git.js";
-import {
-  getShellSandboxRuntimeConfig,
-  isOsShellSandboxActive
-} from "../../tools/shell-sandbox/index.js";
-import { openHarnessOwnedDirSync } from "../../utils/harness-fs.js";
-import { venvExecutable } from "../../platform/venv-paths.js";
-import { normalizeSessionWorkspaceRoot } from "../../tools/workspace-write/session-workspace-scope.js";
-import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
+import { execFileLearned, gitDeadline } from "../platform/learned-exec.js";
+import { resolveWorktreePath } from "./git-workflow-policy.js";
+import { opClass } from "../utils/learned-deadline.js";
+import { hostGitLearned } from "./host-git.js";
+import { getShellSandboxRuntimeConfig, isOsShellSandboxActive } from "./shell-sandbox/index.js";
+import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
+import { venvExecutable } from "../platform/venv-paths.js";
+import { normalizeSessionWorkspaceRoot } from "./workspace-write/session-workspace-scope.js";
+import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
 
 export interface SessionWorktreeBinding {
   /** Main repository root (project identity / listSessions scope). */
@@ -32,10 +29,13 @@ export interface SessionWorktreeBinding {
   worktreeSlot: string;
 }
 
-export type SessionWorktreeFields = Pick<
-  import("./session-store.js").SessionData,
-  "workspaceRoot" | "repoRoot" | "worktreePath" | "gitBranch"
->;
+/** The part of a stored session that says where its files live. */
+export interface SessionWorktreeFields {
+  workspaceRoot?: string;
+  repoRoot?: string;
+  worktreePath?: string;
+  gitBranch?: string;
+}
 
 /** Effective cwd for tools, checkpoints, and orchestrator bootstrap. */
 export function resolveSessionEffectiveWorkspace(

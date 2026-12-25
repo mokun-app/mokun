@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { shellCommandFromToolCall } from "../discovery-craft-policy.js";
 import { isToolOutputArchiveCall } from "../explore-budget-policy.js";
-import { parseShellCommandFromToolCall } from "../verification-pre-guards.js";
+import { parseShellCommandFromToolCall } from "../../provenance/verification-pre-guards.js";
 import { parseNormalizedToolArguments } from "../../../tools/tool-arg-normalize.js";
 import { canRunToolInParallel } from "../tool-executor.js";
 

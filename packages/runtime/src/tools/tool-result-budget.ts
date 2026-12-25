@@ -1,13 +1,13 @@
-import { graphemeCutIndex } from "../../utils/text-segmentation.js";
+import { graphemeCutIndex } from "../utils/text-segmentation.js";
 import { randomUUID } from "node:crypto";
 import { readdirSync, statSync, unlinkSync } from "node:fs";
 import path from "node:path";
-import { toolResultScale } from "../../utils/tool-call-context.js";
-import { delegatedToolName } from "../../tools/tool-selectors.js";
-import { MAX_LINE_LENGTH } from "../../tools/workspace-read/readers.js";
-import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { openHarnessOwnedDirSync } from "../../utils/harness-fs.js";
-import { writeFileAtomic } from "../../utils/atomic-write.js";
+import { toolResultScale } from "../utils/tool-call-context.js";
+import { delegatedToolName } from "./tool-selectors.js";
+import { MAX_LINE_LENGTH } from "./workspace-read/readers.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
+import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
+import { writeFileAtomic } from "../utils/atomic-write.js";
 
 export const MAIN_TOOL_RESULT_HISTORY_CHAR_LIMIT = 32_000;
 export const HIGH_SIGNAL_TOOL_RESULT_HISTORY_CHAR_LIMIT = 48_000;

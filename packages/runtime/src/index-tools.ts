@@ -341,7 +341,7 @@ export {
   resolveSessionEffectiveWorkspace,
   resolveSessionRepoRoot,
   type SessionWorktreeBinding
-} from "./agent/session/session-worktree.js";
+} from "./tools/session-worktree.js";
 export {
   discardSessionWorktree,
   unbindSessionWorktree,

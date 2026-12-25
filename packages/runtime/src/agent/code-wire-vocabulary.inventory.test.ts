@@ -266,7 +266,7 @@ const chatOnlyNames = new Set([
  * there is correct. Legacy code frontdoors get no such pass.
  */
 const CHAT_AUDIENCE_SOURCE_PREFIXES = [
-  "agent/artifact-", // chat artifact craft doctrine (chat surface only)
+  "design/artifact-craft-", // chat artifact craft doctrine (chat surface only)
   "agent/commands.ts", // chat slash-command preferredTool hints
   "agent/presentation/renderer-owned-write-policy.ts", // renderer-owned file edits (chat artifact tools)
   "agent/compact-tool-schemas.ts", // per-tool wire descriptions of chat tools

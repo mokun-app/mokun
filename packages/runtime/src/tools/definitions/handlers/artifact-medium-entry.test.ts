@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { ARTIFACT_CRAFT_FAMILIES } from "../../../agent/artifact-craft-policy.js";
+import { ARTIFACT_CRAFT_FAMILIES } from "../../../design/artifact-craft-policy.js";
 import {
   PROTOTYPE_TEMPLATE_NOTE,
   resetDesignPackCacheForTests

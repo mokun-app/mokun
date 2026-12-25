@@ -15,7 +15,7 @@ import type {
 } from "../../provider/openai-compatible-gateway.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { joinedPhrase, phrase, textPhrase } from "../../display-catalog/render-phrase.js";
-import { parseShellCommandFromToolCall } from "../orchestrator/verification-pre-guards.js";
+import { parseShellCommandFromToolCall } from "./verification-pre-guards.js";
 import type {
   OfferedSources,
   ResultOrigin,

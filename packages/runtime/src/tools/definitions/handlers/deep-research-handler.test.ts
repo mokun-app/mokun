@@ -18,7 +18,7 @@ import {
   runWithToolContextBudget
 } from "../../../utils/tool-call-context.js";
 import { formatToon } from "../../../agent/formatters/toon-formatters.js";
-import { resolveToolResultHistoryCharLimit } from "../../../agent/orchestrator/tool-result-budget.js";
+import { resolveToolResultHistoryCharLimit } from "../../tool-result-budget.js";
 import { resetPrefetchCacheForTests } from "./web-prefetch-cache.js";
 import { DEFAULT_MAX_CONTEXT_TOKENS } from "@mokun/core";
 import { latinEquivalentLength } from "../../../utils/text-segmentation.js";

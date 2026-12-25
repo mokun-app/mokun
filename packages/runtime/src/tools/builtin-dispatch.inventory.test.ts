@@ -15,7 +15,7 @@ import { describe, expect, it } from "vitest";
 
 import { allNodes, parseSource, topLevelConst } from "../../../../scripts/release/source-ast.mjs";
 import { extractWebCitations } from "../agent/formatters/citations.js";
-import { resolveToolResultHistoryCharLimit } from "../agent/orchestrator/tool-result-budget.js";
+import { resolveToolResultHistoryCharLimit } from "./tool-result-budget.js";
 import { BUILTIN_TOOLS } from "./agent-tools.js";
 import { BUILTIN_TOOL_ICONS } from "./builtin-tool-icons.js";
 import { BUILTIN_INLINE_DISPATCH_TOOLS } from "./definitions/builtin-tool-executor.js";

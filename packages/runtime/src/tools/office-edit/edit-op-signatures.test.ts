@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
-import { buildArtifactCraftToolResult } from "../../agent/artifact-craft-policy.js";
+import { buildArtifactCraftToolResult } from "../../design/artifact-craft-policy.js";
 import { applyChatSurfaceToolOverlays } from "../../chat/chat-surface-tool-overlays.js";
 import { EDIT_DOCUMENT_TOOLS } from "../definitions/edit-document-tools.js";
 import { handleEditDocumentTool } from "../definitions/handlers/edit-document-tool-handler.js";
