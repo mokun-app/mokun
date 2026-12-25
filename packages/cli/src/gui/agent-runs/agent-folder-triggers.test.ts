@@ -11,9 +11,9 @@ import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vite
 
 import { fileSignature, folderPathProblem } from "@mokun/runtime";
 import { AgentRunLedger } from "@mokun/runtime";
-import { AgentFolderTriggers, folderTriggerKey, type FolderFeed } from "./agent-folder-triggers.js";
+import { AgentFolderTriggers, folderTriggerKey, type FolderFeed } from "@mokun/runtime";
 import type { AgentRunStart } from "./agent-run-launcher.js";
-import type { ScheduledAgent } from "./agent-scheduler.js";
+import type { ScheduledAgent } from "@mokun/runtime";
 
 beforeEach(() => {
   vi.useFakeTimers();

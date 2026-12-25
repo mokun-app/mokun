@@ -30,7 +30,7 @@ import {
 
 import { syncKnowledgeIndex } from "./project-knowledge-wiring.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { applyAgentsPauseChange } from "./agent-runs/agent-pause.js";
+import { applyAgentsPauseChange } from "@mokun/runtime";
 import { reapplyAppDefault } from "@mokun/runtime";
 import { refreshedProjects } from "./project-context.js";
 import { applySwitchEffects } from "./app-switches.js";

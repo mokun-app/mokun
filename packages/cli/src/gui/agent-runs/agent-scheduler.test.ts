@@ -13,7 +13,7 @@ import {
   MAX_TIMER_DELAY_MS,
   scheduleTriggerKey,
   type ScheduledAgent
-} from "./agent-scheduler.js";
+} from "@mokun/runtime";
 import { createSchedulerLock, schedulerLockPath } from "@mokun/runtime";
 
 const ROOT = "/projects/alpha";

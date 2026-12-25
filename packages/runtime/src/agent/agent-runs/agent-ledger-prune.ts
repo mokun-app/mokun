@@ -4,10 +4,10 @@
 // the file grows with every agent ever written.
 import { existsSync } from "node:fs";
 
-import { scheduleTriggerKey } from "@mokun/runtime";
+import { scheduleTriggerKey } from "./schedule.js";
 
 import { folderTriggerKey } from "./agent-folder-triggers.js";
-import type { AgentRunLedger } from "@mokun/runtime";
+import type { AgentRunLedger } from "./agent-run-ledger.js";
 import type { ScheduledAgent } from "./agent-scheduler.js";
 
 /**

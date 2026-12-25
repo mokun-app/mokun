@@ -9,7 +9,7 @@ import {
   CHECK_INTERVAL_MS,
   LOCK_STALE_MS,
   type ScheduledAgent
-} from "./agent-scheduler.js";
+} from "@mokun/runtime";
 import { createSchedulerLock, schedulerLockPath } from "@mokun/runtime";
 
 const ROOT = "/projects/alpha";

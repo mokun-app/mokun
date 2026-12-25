@@ -361,7 +361,7 @@ Three words come up in every entry:
 ## Trigger
 
 - **Meaning:** what starts an [agent run](#agent-run). there are four kinds: `@name` in a chat composer (implicit for every agent, the rest of the message is extra input), a **schedule** (`every: hour|day|weekday|week|once|cron`, local wall-clock `at` or `cron`, `hours`, `days`) a **folder** (new files matching `pattern` in `path`, `recursive`; one run per settled batch) and an **external start** (`mokun agent run`, `mokun://agent/run`). A paused agent skips schedule slots and drops folder events without replaying them; resume never catches up. Schedule and folder triggers fire in the GUI server of the runtime that serves the agent (chat projects and app-wide agents; a code runtime for its own workspace); on start or wake only the most recent missed schedule occurrence runs, once, and only if it lies at most one interval back (older ones are recorded as skipped). While a run of an agent runs or waits, further unattended starts are skipped (schedule) or deferred (folder).
-- **Owners:** `agent/sub-agent/agent-definition-fields.ts` (`triggers` frontmatter), `agent/agent-runs/schedule.ts`, `agent/agent-runs/folder-pattern.ts`, `agent/agent-runs/run-policy.ts`, `packages/cli/src/gui/agent-runs/agent-scheduler.ts`, `agent-folder-triggers.ts`.
+- **Owners:** `agent/sub-agent/agent-definition-fields.ts` (`triggers` frontmatter), `agent/agent-runs/schedule.ts`, `agent/agent-runs/folder-pattern.ts`, `agent/agent-runs/run-policy.ts`, `packages/runtime/src/agent/agent-runs/agent-scheduler.ts`, `agent-folder-triggers.ts`.
 - **Not to be confused with:** a hook (`hooks/`, runs a command on a harness event); a [latch](#latch) or a guard's firing condition.
 
 ## Voice

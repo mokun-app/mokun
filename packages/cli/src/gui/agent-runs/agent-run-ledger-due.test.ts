@@ -1,7 +1,7 @@
 import { makeTempDir } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
-import { pruneLedger } from "./agent-ledger-prune.js";
+import { pruneLedger } from "@mokun/runtime";
 import { AgentRunLedger } from "@mokun/runtime";
 import { pendingWire } from "@mokun/runtime";
 

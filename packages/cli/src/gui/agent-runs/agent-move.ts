@@ -12,7 +12,7 @@ import {
 
 import { SHARED_CHAT_PROJECT_ID } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { advanceScheduleCursors } from "./agent-pause.js";
+import { advanceScheduleCursors } from "@mokun/runtime";
 import {
   agentOwnPaused,
   agentPauseKey,

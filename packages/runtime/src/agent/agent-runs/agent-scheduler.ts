@@ -9,14 +9,14 @@
 import {
   missedOccurrence,
   nextOccurrence,
-  noteSuppressedError,
   scheduleTriggerKey,
-  validTimeZone,
-  type AgentCatalogEntry,
   type ScheduleTrigger
-} from "@mokun/runtime";
+} from "./schedule.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { validTimeZone } from "./schedule-clock.js";
+import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
 
-import type { AgentProject } from "@mokun/runtime";
+import type { AgentProject } from "./agent-catalog.js";
 import {
   claimScheduleSlot,
   serveScheduleDue,
@@ -24,8 +24,8 @@ import {
   type DueLedger,
   type ScheduleDueDeps
 } from "./agent-schedule-due.js";
-import type { AgentRunLedger } from "@mokun/runtime";
-import type { SchedulerLock } from "@mokun/runtime";
+import type { AgentRunLedger } from "./agent-run-ledger.js";
+import type { SchedulerLock } from "./agent-scheduler-lock.js";
 
 export interface ScheduledAgent {
   project: AgentProject;

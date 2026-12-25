@@ -11,19 +11,19 @@
 // every other consumer.
 import { statSync } from "node:fs";
 import path from "node:path";
+import { expandHome } from "../../tools/workspace/workspace-path-resolve.js";
+import { FILE_STABLE_MS } from "./due-policy.js";
+import { folderTriggerMatcher } from "./folder-pattern.js";
+import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import {
-  expandHome,
-  FILE_STABLE_MS,
-  folderTriggerMatcher,
-  noteSuppressedError,
-  unknownErrorMessage,
   workspaceChangeFeed,
-  type AgentTriggerDiagnosticWire,
-  type FolderTrigger,
   type WorkspaceChangeBatch
-} from "@mokun/runtime";
+} from "../../tools/workspace/workspace-change-feed.js";
+import type { AgentTriggerDiagnosticWire } from "./agent-run-wire.js";
+import type { FolderTrigger } from "../sub-agent/agent-definition-fields.js";
 
-import { FOLDER_PROBLEM_TEXT, folderPathProblem, scanFolder } from "@mokun/runtime";
+import { FOLDER_PROBLEM_TEXT, folderPathProblem } from "./folder-scope.js";
+import { scanFolder } from "./agent-folder-scan.js";
 import {
   enrollFolder,
   forgetFiles,
@@ -32,7 +32,7 @@ import {
   type FolderLedger,
   type FolderTarget
 } from "./agent-folder-due.js";
-import type { AgentRunRequest, AgentRunStart } from "./agent-run-launcher.js";
+import type { AgentRunRequest, AgentRunStart } from "./agent-run-start.js";
 import type { ScheduledAgent } from "./agent-scheduler.js";
 
 type FsEvent = { event: string; path: string };

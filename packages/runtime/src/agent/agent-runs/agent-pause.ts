@@ -5,20 +5,21 @@
 // `@`, Run now and test runs ignore both.
 // Resuming never catches up: before triggers come back on, every schedule
 // cursor moves to now, so the slots that passed while paused stay skipped.
-import { type AgentCatalogEntry } from "@mokun/runtime";
+import { scheduleTriggerKey } from "./schedule.js";
+import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
+import type { AppSettings } from "../../settings/app-settings.js";
+import type { RunHubHost } from "./agent-run-hub.js";
 
-import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { agentOwnPaused, runProjectOf, scheduledAgents } from "@mokun/runtime";
-import type { AgentRunLedger } from "@mokun/runtime";
-import { agentRunHub } from "@mokun/runtime";
-import { scheduleTriggerKey } from "./agent-scheduler.js";
+import { agentOwnPaused, runProjectOf, scheduledAgents } from "./agent-catalog.js";
+import type { AgentRunLedger } from "./agent-run-ledger.js";
+import { agentRunHub } from "./agent-run-hub.js";
 
-export function agentsPaused(ctx: Pick<GuiRuntimeContext, "settings">): boolean {
+export function agentsPaused(ctx: { settings: AppSettings }): boolean {
   return ctx.settings.agentsPaused === true;
 }
 
 export function isAgentPaused(
-  ctx: Pick<GuiRuntimeContext, "settings">,
+  ctx: { settings: AppSettings },
   ledger: Pick<AgentRunLedger, "pausedOf">,
   home: { root: string },
   entry: Pick<AgentCatalogEntry, "source" | "name" | "paused">
@@ -28,7 +29,7 @@ export function isAgentPaused(
 
 /** Move the schedule cursors of the matching agents (all when no name) to now. */
 export function advanceScheduleCursors(
-  ctx: GuiRuntimeContext,
+  ctx: RunHubHost,
   only?: { name: string; root: string },
   now: Date = new Date()
 ): void {
@@ -49,11 +50,7 @@ export function advanceScheduleCursors(
 }
 
 /** The global switch moved: resuming skips what passed, and clients get the new status. */
-export function applyAgentsPauseChange(
-  ctx: GuiRuntimeContext,
-  previous: boolean,
-  next: boolean
-): void {
+export function applyAgentsPauseChange(ctx: RunHubHost, previous: boolean, next: boolean): void {
   if (previous === next) return;
   if (previous && !next) advanceScheduleCursors(ctx);
   agentRunHub(ctx).rescanStatus();
