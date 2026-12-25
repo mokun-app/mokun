@@ -7,6 +7,7 @@ import { isRecord } from "../utils/unknown-record.js";
 import { mcpBundlesRoot, removeMcpBundleDir } from "./mcpb-install.js";
 import { mcpServerLaunchDigest, withGlobalSwitches } from "./project-trust.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
+import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 import { parsePastedMcpText } from "./mcp-paste-text.js";
 import { readForeignMcpConfigs } from "./foreign-repo-config.js";
 import { readMcpConfigDocument } from "./mcp-config-normalize.js";
@@ -545,7 +546,10 @@ export class McpServerManager {
           );
         }
         const next = JSON.stringify(cfg, null, 2);
-        return current === undefined && cfg.servers.length === 0 ? undefined : next;
+        if (current === undefined && cfg.servers.length === 0) return undefined;
+        // The project's `.mokun` is a folder of a repository someone else may have written: no link is followed.
+        if (scope === "project") openHarnessOwnedDirSync(this.projectRoot(), ".mokun");
+        return next;
       },
       OWNER_ONLY
     );

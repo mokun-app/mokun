@@ -176,7 +176,7 @@ const WORKSPACE_FILE_LOADERS = [
 const REVIEWED_MKDIR = new Map<string, string>([
   [
     "mcp/mcp-server-manager.ts",
-    "mkdir targets the user's config dir (bundled-removed list); the project's `.mokun/mcp.json` is written by updateFileAtomic"
+    "mkdir targets the user's config dir (bundled-removed list); the project's `.mokun` opens through harness-fs"
   ],
   [
     "provider/kv-slot-endpoint-presence.ts",

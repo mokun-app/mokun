@@ -18,6 +18,20 @@ function withTempDirs<T>(fn: (paths: { configDir: string; workspaceRoot: string 
 }
 
 describe("McpServerManager", () => {
+  it("refuses to write a project server through a .mokun that is a link out of the project", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const outside = path.join(path.dirname(workspaceRoot), "elsewhere");
+      fs.mkdirSync(outside, { recursive: true });
+      fs.mkdirSync(workspaceRoot, { recursive: true });
+      fs.symlinkSync(outside, path.join(workspaceRoot, ".mokun"));
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      expect(() =>
+        manager.addProjectServer(JSON.stringify({ name: "docs", url: "https://example.com/mcp" }))
+      ).toThrow(/symbolic link/);
+      expect(fs.readdirSync(outside)).toEqual([]);
+    });
+  });
+
   it("lists a hand-written mcpServers mcp.json instead of crashing on it", () => {
     withTempDirs(({ configDir, workspaceRoot }) => {
       fs.mkdirSync(path.join(workspaceRoot, ".mokun"), { recursive: true });
