@@ -54,7 +54,7 @@ import type { FolderManifestCache } from "./folder-manifest-cache.js";
 import type { SessionHost } from "./session-host.js";
 import type { SessionScope } from "./session-scope.js";
 import type { UnsavedSessionStash } from "./unsaved-session-stash.js";
-import type { McpServerManager } from "./mcp-server-manager.js";
+import type { McpServerManager } from "@mokun/runtime";
 import type { CodeActivityFeed } from "./code-session-activity.js";
 import type { ProjectContexts } from "./project-context.js";
 import type { HeadlessRunPolicy } from "./shell-sandbox-wiring.js";

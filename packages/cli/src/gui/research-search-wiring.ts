@@ -6,7 +6,7 @@
 // read-only, on in settings, and allowed outright by the permission rules.
 import { bridgedMcpToolName, linkedResultsOf, type ResearchSearchSource } from "@mokun/runtime";
 
-import { BUNDLED_MCP_SERVERS } from "./bundled-mcp.js";
+import { BUNDLED_MCP_SERVERS } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { hostToolPolicy } from "./mcp-host-tool-policy.js";
 import type { SessionScope } from "./session-scope.js";

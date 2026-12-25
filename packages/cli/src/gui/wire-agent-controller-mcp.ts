@@ -7,7 +7,7 @@ import type { McpToolBridge, AgentController } from "@mokun/runtime";
 import { CODEGRAPH_SERVER_ID, isCodegraphServer } from "./codegraph-launch.js";
 import type { EnabledMcpServer } from "./mcp-runtime.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { writeSealedServerJson } from "./mcp-secret-sealing.js";
+import { writeSealedServerJson } from "@mokun/runtime";
 
 export type BridgedMcpTool = Awaited<ReturnType<McpToolBridge["getTools"]>>[number];
 

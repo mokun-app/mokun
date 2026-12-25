@@ -3,9 +3,9 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import type { McpSecretVault } from "@mokun/runtime";
+import type { McpSecretVault } from "./mcp-secret-vault.js";
 
-import { readProjectMcpTrust, trustProjectMcpServer } from "@mokun/runtime";
+import { readProjectMcpTrust, trustProjectMcpServer } from "./project-trust.js";
 
 import { sealStoredMcpSecrets } from "./mcp-secret-migration.js";
 import { sealServerJsonForWrite, writeSealedServerJson } from "./mcp-secret-sealing.js";

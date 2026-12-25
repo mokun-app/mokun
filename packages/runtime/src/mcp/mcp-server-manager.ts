@@ -1,26 +1,19 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import {
-  assertSupportedMcpTransport,
-  expandMcpLaunchPath,
-  isRecord,
-  mcpBundlesRoot,
-  mcpServerLaunchDigest,
-  noteSuppressedError,
-  parsePastedMcpText,
-  readForeignMcpConfigs,
-  readMcpConfigDocument,
-  removeMcpBundleDir,
-  resolveMcpLaunchCwd,
-  sharedMcpSecretVault,
-  updateFileAtomic,
-  withGlobalSwitches,
-  type McpOAuthConfig,
-  type McpSecretVault,
-  type McpProbeTarget,
-  type McpStdioProbeTarget
-} from "@mokun/runtime";
+import { assertSupportedMcpTransport } from "./validator.js";
+import { expandMcpLaunchPath, resolveMcpLaunchCwd } from "./launch-path.js";
+import { isRecord } from "../utils/unknown-record.js";
+import { mcpBundlesRoot, removeMcpBundleDir } from "./mcpb-install.js";
+import { mcpServerLaunchDigest, withGlobalSwitches } from "./project-trust.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
+import { parsePastedMcpText } from "./mcp-paste-text.js";
+import { readForeignMcpConfigs } from "./foreign-repo-config.js";
+import { readMcpConfigDocument } from "./mcp-config-normalize.js";
+import { sharedMcpSecretVault, type McpSecretVault } from "./mcp-secret-vault.js";
+import { updateFileAtomic } from "../utils/atomic-write.js";
+import type { McpOAuthConfig } from "./types.js";
+import type { McpProbeTarget, McpStdioProbeTarget } from "./mcp-preflight.js";
 
 import {
   BUNDLED_MCP_SERVERS,

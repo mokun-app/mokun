@@ -10,7 +10,7 @@ import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { mcpIpcDeps } from "./ipc-deps-mcp.js";
 import { settingsIpcDeps } from "./ipc-deps-settings.js";
 import { skillIpcDeps } from "./ipc-deps-skills.js";
-import { McpServerManager } from "./mcp-server-manager.js";
+import { McpServerManager } from "@mokun/runtime";
 
 const SERVER = JSON.stringify({ mcpServers: { notes: { command: "node", args: ["n.js"] } } });
 

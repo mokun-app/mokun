@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { McpServerManager } from "./mcp-server-manager.js";
+import { McpServerManager } from "@mokun/runtime";
 
 const contract = JSON.parse(
   fs.readFileSync(

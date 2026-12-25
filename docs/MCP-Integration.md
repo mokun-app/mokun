@@ -34,7 +34,7 @@ The canonical file format (`contracts/mcp.schema.json`) is a `servers` array:
 }
 ```
 
-The Claude Desktop / Cursor shape (`{ "mcpServers": { "<name>": { … } } }`) is accepted when a file is read, and **Add custom connector** also takes VS Code (`servers` map), Cursor (`url` + `headers`) and single-server objects (`normalisePastedServer` in `packages/cli/src/gui/mcp-server-manager.ts`). Mokun writes the canonical shape.
+The Claude Desktop / Cursor shape (`{ "mcpServers": { "<name>": { … } } }`) is accepted when a file is read, and **Add custom connector** also takes VS Code (`servers` map), Cursor (`url` + `headers`) and single-server objects (`normalisePastedServer` in `packages/runtime/src/mcp/mcp-server-manager.ts`). Mokun writes the canonical shape.
 
 ### Configuration fields
 
@@ -163,7 +163,7 @@ Install (`previewMcpBundle` / `installMcpBundle`, `packages/runtime/src/mcp/mcpb
 | `wikipedia` | [`wikipedia-mcp`](https://github.com/timjuenemann/wikipedia-mcp) | code + chat | off     |
 | `context7`  | [`@upstash/context7-mcp`](https://github.com/upstash/context7)   | code only   | off     |
 
-Add new bundled servers in `packages/cli/src/gui/bundled-mcp.ts` and hoist the npm package in `scripts/resolve-bundle-deps.mjs` + a Resources wrapper in `scripts/bundle-runtime.sh`.
+Add new bundled servers in `packages/runtime/src/mcp/bundled-mcp.ts` and hoist the npm package in `scripts/resolve-bundle-deps.mjs` + a Resources wrapper in `scripts/bundle-runtime.sh`.
 
 A bundled definition can declare `readOnly` (the host marks every tool read-only: low risk, plan mode, read-only sub-agents) and `researchSearch` (`{ tool, queryArgument }`: the server answers a query with linked results). `wikipedia` declares both: while it is on and connected, `deep_research` searches it beside the web and reads its links like any search hit (`packages/cli/src/gui/research-search-wiring.ts`). The call is the host's, so it passes the same host tool policy as an MCP App view (`mcp-host-tool-policy.ts`): the server and tool are on in settings and a permission rule allows the tool outright; ask or deny leaves the source out. The bundled `wikipedia-mcp` searches the English Wikipedia only.
 

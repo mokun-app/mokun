@@ -2,7 +2,7 @@
 // Notifications are coalesced per server and spaced apart, because a server
 // that announces a change whenever it is listed would otherwise re-list itself
 // in a loop (each refresh lists tools, which provokes the next notification).
-import type { McpListKind } from "@mokun/runtime";
+import type { McpListKind } from "./mcp-capabilities.js";
 
 /**
  * Quiet period that folds a burst of notifications into one refresh.

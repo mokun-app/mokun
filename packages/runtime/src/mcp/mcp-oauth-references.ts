@@ -1,7 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { canonicalMcpEndpoint, noteSuppressedError, readMcpConfigDocument } from "@mokun/runtime";
+import { canonicalMcpEndpoint } from "./mcp-oauth-store.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
+import { readMcpConfigDocument } from "./mcp-config-normalize.js";
 
 /** One remote server as OAuth state sees it: the name and the endpoint it signs in to. */
 export interface McpOAuthIdentity {

@@ -21,10 +21,10 @@ import {
 import { attachToolImage } from "./attachment-wiring.js";
 import { grantedFolderRoots } from "./granted-folders.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { projectMcpConfigPaths, watchMcpConfig } from "./mcp-config-watch.js";
+import { projectMcpConfigPaths, watchMcpConfig } from "@mokun/runtime";
 import { McpStack, mcpProjectRoot, type McpStackHost, type McpSurface } from "./mcp-stack.js";
-import { ReleaseGrace } from "./mcp-stack-grace.js";
-import { McpServerManager } from "./mcp-server-manager.js";
+import { ReleaseGrace } from "@mokun/runtime";
+import { McpServerManager } from "@mokun/runtime";
 import { noticeMcpOAuth, mcpServerScope } from "./mcp-oauth-notice.js";
 import { focusedManagedRoot } from "./project-context.js";
 import { projectDisabled, watchAppSwitches } from "./app-switches.js";

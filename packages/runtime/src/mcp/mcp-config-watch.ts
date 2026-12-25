@@ -7,7 +7,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { FOREIGN_MCP_CONFIG_FILES, noteSuppressedError } from "@mokun/runtime";
+import { FOREIGN_MCP_CONFIG_FILES } from "./foreign-repo-config.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
 
 /**
  * Quiet time after the last file event before the config is re-read: one save

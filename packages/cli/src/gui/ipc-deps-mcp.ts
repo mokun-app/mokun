@@ -7,8 +7,8 @@ import {
   type IpcServerDeps
 } from "@mokun/runtime";
 import { buildMcpAppHost } from "./mcp-app-host-wiring.js";
-import { isMcpOAuthIdentityReferenced, type McpOAuthIdentity } from "./mcp-oauth-references.js";
-import type { McpServerConfigLocal, McpServerListEntry } from "./mcp-server-manager.js";
+import { isMcpOAuthIdentityReferenced, type McpOAuthIdentity } from "@mokun/runtime";
+import type { McpServerConfigLocal, McpServerListEntry } from "@mokun/runtime";
 import { managedChatProjectRoot } from "@mokun/runtime";
 import type { McpStack } from "./mcp-stack.js";
 import {
@@ -18,7 +18,7 @@ import {
   trustMcpProjectServer
 } from "./mcp-runtime.js";
 import { projectDisabled, setProjectDisabled } from "./app-switches.js";
-import { writeSealedServerJson } from "./mcp-secret-sealing.js";
+import { writeSealedServerJson } from "@mokun/runtime";
 import { addGlobalMcpServer } from "./wire-agent-controller-mcp.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 

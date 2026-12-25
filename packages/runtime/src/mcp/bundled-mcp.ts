@@ -2,7 +2,8 @@ import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { DEFAULT_MCP_TIMEOUT_MS, noteSuppressedError } from "@mokun/runtime";
+import { DEFAULT_MCP_TIMEOUT_MS } from "./types.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
 
 /**
  * Bundled MCP servers ship with Mokun: they appear in the MCP list, can be

@@ -8,7 +8,7 @@ import { readProjectMcpTrust } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { projectDisabled } from "./app-switches.js";
 import { mcpIpcDeps, mcpTargetWorkspace } from "./ipc-deps-mcp.js";
-import { McpServerManager } from "./mcp-server-manager.js";
+import { McpServerManager } from "@mokun/runtime";
 import { loadEnabledMcpServers } from "./mcp-runtime.js";
 
 const NOTES_SERVER = JSON.stringify({

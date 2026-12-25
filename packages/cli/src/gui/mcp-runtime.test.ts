@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { McpServerManager } from "./mcp-server-manager.js";
+import { McpServerManager } from "@mokun/runtime";
 import {
   loadEnabledMcpServers,
   loadPendingMcpProjectServers,

@@ -19,7 +19,7 @@ import { projectDisabled } from "./app-switches.js";
 import { ensurePermissionSettings } from "./permission-settings-wiring.js";
 import { getEffectiveWorkspaceRoot } from "./session-worktree-wiring.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import type { McpServerListEntry } from "./mcp-server-manager.js";
+import type { McpServerListEntry } from "@mokun/runtime";
 import { memoryEnabledFor, projectOf, projectRootOf } from "./project-context.js";
 import { projectSettingsFor } from "./provider-bootstrap.js";
 import type { SessionScope } from "./session-scope.js";

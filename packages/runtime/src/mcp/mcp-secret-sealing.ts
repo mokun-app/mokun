@@ -1,12 +1,8 @@
-import {
-  isRecord,
-  mcpSecretRefIds,
-  noteSuppressedError,
-  parsePastedMcpText,
-  sealMcpServerSecrets,
-  sharedMcpSecretVault,
-  type McpSecretVault
-} from "@mokun/runtime";
+import { isRecord } from "../utils/unknown-record.js";
+import { mcpSecretRefIds, sealMcpServerSecrets } from "./mcp-secret-refs.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
+import { parsePastedMcpText } from "./mcp-paste-text.js";
+import { sharedMcpSecretVault, type McpSecretVault } from "./mcp-secret-vault.js";
 
 type Vault = Pick<McpSecretVault, "putMany" | "get" | "delete">;
 

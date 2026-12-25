@@ -22,7 +22,7 @@ import {
 } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { watchMcpConfig } from "./mcp-config-watch.js";
+import { watchMcpConfig } from "@mokun/runtime";
 import {
   clearProjectSettingsFor,
   persistProjectSettingsFor,

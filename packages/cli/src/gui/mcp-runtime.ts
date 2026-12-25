@@ -26,9 +26,9 @@ import {
   isBundledMcpName,
   resolveBundledMcpLaunch,
   type BundledMcpSurface
-} from "./bundled-mcp.js";
-import { sealStoredMcpSecrets } from "./mcp-secret-migration.js";
-import { McpServerManager } from "./mcp-server-manager.js";
+} from "@mokun/runtime";
+import { sealStoredMcpSecrets } from "@mokun/runtime";
+import { McpServerManager } from "@mokun/runtime";
 
 export type EnabledMcpServer =
   | {

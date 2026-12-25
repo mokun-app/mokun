@@ -23,7 +23,7 @@ import {
 } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { projectMcpConfigPaths } from "./mcp-config-watch.js";
+import { projectMcpConfigPaths } from "@mokun/runtime";
 import { managedProjectRootOf } from "./project-context.js";
 import type { SessionScope } from "./session-scope.js";
 import {
@@ -32,7 +32,7 @@ import {
   isCodegraphServer
 } from "./codegraph-launch.js";
 import { ensureCodegraphReady } from "./codegraph-manager.js";
-import { createMcpListChangeScheduler, replaceServerTools } from "./mcp-list-change.js";
+import { createMcpListChangeScheduler, replaceServerTools } from "@mokun/runtime";
 import {
   createMcpClient,
   loadEnabledMcpServers,

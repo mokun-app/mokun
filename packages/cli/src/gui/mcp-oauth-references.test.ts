@@ -7,8 +7,8 @@ import { mcpOAuthStoragePath } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { mcpIpcDeps } from "./ipc-deps-mcp.js";
-import { McpServerManager } from "./mcp-server-manager.js";
-import { isMcpOAuthIdentityReferenced } from "./mcp-oauth-references.js";
+import { McpServerManager } from "@mokun/runtime";
+import { isMcpOAuthIdentityReferenced } from "@mokun/runtime";
 import { mcpOAuthStorageDir } from "./mcp-runtime.js";
 
 const URL_A = "https://mcp.trusted.example/mcp";

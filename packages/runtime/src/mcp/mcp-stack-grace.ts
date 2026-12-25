@@ -6,7 +6,7 @@
 // chat before one came back (`utils/learned-deadline.ts`) — until enough
 // returns were seen, the prior applies. A project that never returns costs one
 // period of idle servers, bounded by the ceiling.
-import { opClass, recordDuration, resolveDeadline } from "@mokun/runtime";
+import { opClass, recordDuration, resolveDeadline } from "../utils/learned-deadline.js";
 
 const RETURN_GAP = opClass("mcp", "project-return-gap");
 

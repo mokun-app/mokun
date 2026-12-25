@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { connectorState, type ConnectorHealth } from "./app-status-wiring.js";
-import type { McpServerListEntry } from "./mcp-server-manager.js";
+import type { McpServerListEntry } from "@mokun/runtime";
 
 const HEALTH: ConnectorHealth = {
   awaitingSignIn: new Set(["calendar"]),
