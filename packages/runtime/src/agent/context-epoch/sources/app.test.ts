@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { RELEASE_VERSION } from "../../../release-version.js";
+import { RELEASE_VERSION } from "../../../contracts/release-version.js";
 import { AmbientInputStore } from "../ambient-inputs.js";
 import { createAppContextSource, loadAppSourceValue, renderAppBlock } from "./app.js";
 

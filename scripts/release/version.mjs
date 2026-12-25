@@ -57,7 +57,7 @@ export const VERSION_SITES = [
   { file: "apps/tauri-gui/installer/Cargo.lock", kind: "cargo-lock" },
   { file: "packages/swift-gui/Mokun.xcodeproj/project.pbxproj", kind: "xcode" },
   { file: "packages/ios-gui/MokunCompanion.xcodeproj/project.pbxproj", kind: "xcode" },
-  { file: "packages/runtime/src/release-version.ts", kind: "ts-const" }
+  { file: "packages/runtime/src/contracts/release-version.ts", kind: "ts-const" }
 ];
 
 const RELEASE_VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;

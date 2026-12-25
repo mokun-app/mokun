@@ -5,8 +5,8 @@
  * user wrote. A new field joins only if it answers "how is my app set up".
  */
 
-import { platformName } from "../agent/context-epoch/sources/app.js";
-import { RELEASE_VERSION } from "../release-version.js";
+import { platformName } from "../platform/platform-name.js";
+import { RELEASE_VERSION } from "../contracts/release-version.js";
 import { truncate } from "../utils/text-utils.js";
 
 /** How a connector stands for this chat's project. */

@@ -1,7 +1,8 @@
 import { defineContextSource } from "../source.js";
 import type { AmbientInputStore } from "../ambient-inputs.js";
 import { APP_HELP_SKILL_ID } from "../../../app-help/app-help-skill.js";
-import { RELEASE_VERSION } from "../../../release-version.js";
+import { platformName } from "../../../platform/platform-name.js";
+import { RELEASE_VERSION } from "../../../contracts/release-version.js";
 
 export const MOKUN_APP_KEY = "mokun/app";
 
@@ -11,17 +12,6 @@ export interface AppSourceValue {
   platform: string;
   /** The `mokun-help` skill is in this chat's catalog, so the block may name it. */
   helpSkill: boolean;
-}
-
-const PLATFORM_NAMES: Readonly<Record<string, string>> = {
-  darwin: "macOS",
-  win32: "Windows",
-  linux: "Linux"
-};
-
-/** `macOS` / `Windows` / `Linux`; another platform keeps Node's name. */
-export function platformName(platform: NodeJS.Platform = process.platform): string {
-  return PLATFORM_NAMES[platform] ?? platform;
 }
 
 export function loadAppSourceValue(

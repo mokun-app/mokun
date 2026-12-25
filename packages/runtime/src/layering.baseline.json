@@ -1,6 +1,5 @@
 {
   "value": [
-    "agent/context-epoch/sources/app.ts -> release-version.ts",
     "agent/dialect/inband-render.ts -> agent/wire-tool-specs.ts",
     "agent/policy/pre-guard-policy.ts -> agent/orchestrator/create-on-existing-policy.ts",
     "agent/presentation/compaction-digest.ts -> agent/orchestrator/context-bridge-render.ts",
@@ -12,8 +11,6 @@
     "agent/workplan/render.ts -> agent/slice-orchestrator.ts",
     "agent/workplan/slice-tool-actions.ts -> agent/slice-orchestrator.ts",
     "agent/workplan/tool.ts -> agent/slice-orchestrator.ts",
-    "app-help/app-status.ts -> agent/context-epoch/sources/app.ts",
-    "app-help/app-status.ts -> release-version.ts",
     "chat/incognito-sessions.ts -> agent/session/session-db.ts",
     "chat/project-deletion.ts -> agent/session/session-store-delete.ts",
     "design/design-page-draft.ts -> agent/orchestrator/stream-write-path-policy.ts",

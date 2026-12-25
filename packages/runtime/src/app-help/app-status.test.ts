@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { handleAppStatusTool } from "../tools/definitions/handlers/app-status-tool-handlers.js";
-import { RELEASE_VERSION } from "../release-version.js";
+import { RELEASE_VERSION } from "../contracts/release-version.js";
 import { renderAppStatus, type AppStatusSnapshot } from "./app-status.js";
 
 const SNAPSHOT: AppStatusSnapshot = {
