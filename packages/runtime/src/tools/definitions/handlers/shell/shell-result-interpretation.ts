@@ -1,7 +1,7 @@
 import { endsInNestedPipeline } from "../../../shell/shell-nested-pipeline.js";
-import { parseShell } from "../../../shell/shell-parse.js";
+import { parseShell } from "../../../../sandbox/shell/shell-parse.js";
 import { truncate } from "../../../../utils/text-utils.js";
-import { commandLineWords, commandOf } from "../../../shell/shell-safety-commands.js";
+import { commandLineWords, commandOf } from "../../../../sandbox/shell/shell-safety-commands.js";
 import {
   refusedHostsHint,
   sandboxDenialFacts,
@@ -9,15 +9,15 @@ import {
   sandboxEscalateHint,
   showsSandboxDenial,
   storePlaceholderNote
-} from "../../../shell-sandbox/denial-signatures.js";
-import { inSandboxSwitchNote } from "../../../shell-sandbox/in-sandbox-switches.js";
+} from "../../../../sandbox/denial-signatures.js";
+import { inSandboxSwitchNote } from "../../../../sandbox/in-sandbox-switches.js";
 import type {
   ReadOnlyDocument,
   SandboxWidening,
   SandboxWideningScope,
   ShellContainment
-} from "../../../shell-sandbox/types.js";
-import { proxyRefusedSince, takeProxyRefusals } from "../../../shell-sandbox/registry-proxy.js";
+} from "../../../../sandbox/types.js";
+import { proxyRefusedSince, takeProxyRefusals } from "../../../../sandbox/registry-proxy.js";
 import type { ShellTask } from "./shell-task-types.js";
 import {
   buildSkillScriptPathRecoveryHint,

@@ -4,12 +4,9 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 import { createSessionShellGrants } from "../../../../permissions/session-shell-grants.js";
-import {
-  ensureRegistryProxy,
-  releaseProxyIdentity
-} from "../../../shell-sandbox/registry-proxy.js";
-import { WITHHELD_LAUNCH_REFUSAL } from "../../../shell-sandbox/denial-signatures.js";
-import type { ShellContainment } from "../../../shell-sandbox/types.js";
+import { ensureRegistryProxy, releaseProxyIdentity } from "../../../../sandbox/registry-proxy.js";
+import { WITHHELD_LAUNCH_REFUSAL } from "../../../../sandbox/denial-signatures.js";
+import type { ShellContainment } from "../../../../sandbox/types.js";
 import {
   appendOsSandboxHint,
   appendSkillBuildRecoveryHint,

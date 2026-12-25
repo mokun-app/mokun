@@ -7,7 +7,7 @@
  * verification pipeline, or `null` when nothing was written.
  */
 
-import { normalizeWorkspaceRelPath } from "../../../tools/workspace/workspace-scan-utils.js";
+import { normalizeWorkspaceRelPath } from "../../../workspace/workspace-scan-utils.js";
 import { isGreenfieldScaffoldPath } from "../../../tools/stack-bootstrap/scaffold-guard.js";
 import { isMatchingRecoveryPath } from "../../policy/anchor-recovery-policy.js";
 import { isHarnessScratchPath } from "../../policy/path-boundary-policy.js";

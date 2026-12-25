@@ -450,7 +450,7 @@ describe("tool-name tables beside the effects registry (ratchet)", () => {
  * twin: an array or object list holding `commondir`, three of the four names,
  * or a `.git` segment beside `hooks` / `config`.
  */
-const GIT_CONTROL_OWNER = "tools/shell-sandbox/git-protected-paths.ts";
+const GIT_CONTROL_OWNER = "sandbox/git-protected-paths.ts";
 const GIT_CONTROL_NAMES = ["hooks", "config", "config.worktree", "commondir"];
 
 function listedStrings(node: ts.Node): string[] {

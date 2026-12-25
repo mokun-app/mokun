@@ -27,7 +27,7 @@ import { copyFile, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 
 import { currentShellTaskOwner } from "../../tools/definitions/handlers/shell/shell-task-owner.js";
-import { hostGitBuffer } from "../../tools/host-git.js";
+import { hostGitBuffer } from "../../workspace/host-git.js";
 import { openHarnessOwnedDir } from "../../utils/harness-fs.js";
 import { isGitRepository } from "../../tools/session-worktree.js";
 import { linkDependencyDirs } from "./sub-agent-dependency-links.js";

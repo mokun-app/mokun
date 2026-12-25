@@ -41,7 +41,7 @@ import { resolveTargetUrl } from "../browser-verify/verify-target.js";
 import { appendBrowserVerifyVisionMarker } from "../browser-verify/verify-vision.js";
 import type { ImageAttachment } from "../../image/types.js";
 import { reportOpenedFiles } from "../../utils/tool-call-context.js";
-import { normalizeWorkspaceRelPath } from "./workspace-scan-utils.js";
+import { normalizeWorkspaceRelPath } from "../../workspace/workspace-scan-utils.js";
 import { resolveStaticPageRoot } from "./workspace-static-serve.js";
 
 export type { WorkspaceBrowserVerifyOptions };

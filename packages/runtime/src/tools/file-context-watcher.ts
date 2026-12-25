@@ -1,7 +1,7 @@
 import type { FSWatcher } from "chokidar";
 import chokidar from "chokidar";
 import path from "node:path";
-import type { ReadStateTracker } from "./workspace-write/guards.js";
+import type { ReadStateTracker } from "../workspace/guards.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 
 /**

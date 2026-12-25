@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { resolveSandboxSecretDenyPaths } from "../tools/shell-sandbox/sandbox-deny-paths.js";
+import { resolveSandboxSecretDenyPaths } from "../workspace/sandbox-deny-paths.js";
 import { isPidRunning } from "../utils/process-identity.js";
 import { connectHost, encodeHostMessage, sharedHostDir } from "../platform/shared-host.js";
 import { EngineClient } from "./engine-client.js";

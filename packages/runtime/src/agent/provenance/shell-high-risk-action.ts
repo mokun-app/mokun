@@ -17,7 +17,7 @@ import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js"
 import {
   segmentCommandWord,
   splitShellCommandSegments
-} from "../../tools/shell/shell-command-segments.js";
+} from "../../sandbox/shell/shell-command-segments.js";
 import {
   isFetchThenLocalCommand,
   isPlainRetrievalCommand,
@@ -33,7 +33,7 @@ import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { semanticOverlapForText } from "./semantic-provenance.js";
 import { extractUrlsAndDomains } from "./tool-result-provenance.js";
 import { isDevServerUrl } from "../../tools/browser-pane/browser-pane-dev-origins.js";
-import { isRegistryHostAllowed } from "../../tools/shell-sandbox/registry-proxy.js";
+import { isRegistryHostAllowed } from "../../sandbox/registry-proxy.js";
 import { isLocalHost, textNamesHost } from "./user-named-hosts.js";
 
 /**

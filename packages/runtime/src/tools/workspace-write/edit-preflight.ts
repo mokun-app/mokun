@@ -1,5 +1,5 @@
 import { stat } from "node:fs/promises";
-import type { ReadStateTracker } from "./guards.js";
+import type { ReadStateTracker } from "../../workspace/guards.js";
 
 /**
  * Read-record step shared by every replace path. An edit locates its target by

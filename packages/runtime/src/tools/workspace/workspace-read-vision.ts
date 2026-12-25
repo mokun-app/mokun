@@ -1,5 +1,5 @@
 import type { ImageAttachment } from "../../image/types.js";
-import { validateSandbox } from "../workspace-write/guards.js";
+import { validateSandbox } from "../../workspace/guards.js";
 import { appendToolVisionMarker, isWorkspaceVisionImagePath } from "../tool-result-vision.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 

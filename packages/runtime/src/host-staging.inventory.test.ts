@@ -10,7 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { findWorkspaceFiles } from "./tools/workspace/workspace-scan-utils.js";
+import { findWorkspaceFiles } from "./workspace/workspace-scan-utils.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const SRC = "packages/runtime/src/";
@@ -37,7 +37,7 @@ const TMPDIR_ALLOW: Record<string, string> = {
     "plot directory the sandboxed script is meant to write; read back as data",
   "tools/run-analysis/run-analysis-kernel.ts":
     "output directory the sandboxed kernel is meant to write; read back as data",
-  "tools/shell-sandbox/registry-proxy.ts": "unix socket the sandboxed shell must reach",
+  "sandbox/registry-proxy.ts": "unix socket the sandboxed shell must reach",
   "skills/skill-exporter.ts": "default output location handed to the user, not input to anything",
   "replay/replay-runner.ts": "replay workspace; the run itself is the sandboxed subject"
 };

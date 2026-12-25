@@ -14,7 +14,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
-import { validateWriteTarget } from "../../workspace-write/guards.js";
+import { validateWriteTarget } from "../../../workspace/guards.js";
 import {
   checkpointSubjectPath,
   resolveGrantedReadPath,

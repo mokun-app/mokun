@@ -9,7 +9,7 @@ import type {
 } from "../../permissions/permission-resolution.js";
 import type { ApprovalMode } from "../../permissions/approval-mode.js";
 import type { OwnedResource } from "../../tools/approval/owned-resource-commands.js";
-import type { SandboxWidening } from "../../tools/shell-sandbox/types.js";
+import type { SandboxWidening } from "../../sandbox/types.js";
 import type { BrowserApprovalPage } from "../formatters/tool-labels-browser-approval.js";
 import type { McpToolFacts } from "../../mcp/mcp-tool-ownership.js";
 import type { ToolSentences } from "../presentation/mcp-tool-sentences.js";

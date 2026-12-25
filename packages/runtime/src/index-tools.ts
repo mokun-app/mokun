@@ -41,7 +41,7 @@ export {
   stopAllWorkspaceChangeFeeds,
   type WorkspaceChangeBatch
 } from "./tools/workspace/workspace-change-feed.js";
-export { expandHome } from "./tools/workspace/workspace-path-resolve.js";
+export { expandHome } from "./workspace/workspace-path-resolve.js";
 export { isWatchNoisePath, WATCH_NOISE_DIRECTORY_NAMES } from "./tools/watch-noise-path.js";
 export {
   getLoginShellEnv,
@@ -81,7 +81,7 @@ export {
   commandContainsNestedShellExecution,
   resolveShellCommandCwd,
   stripLeadingEnvAssignments
-} from "./tools/shell/shell-command-segments.js";
+} from "./sandbox/shell/shell-command-segments.js";
 export {
   suggestShellAllowRules,
   suggestShellCommandAllowPrefixes,
@@ -118,7 +118,7 @@ export {
   type OsShellSandboxMode,
   type SandboxSecretDenyPaths,
   type ShellSandboxConfig
-} from "./tools/shell-sandbox/index.js";
+} from "./sandbox/index.js";
 export { handleSynthesizeSkill } from "./tools/skill-synthesis.js";
 export type {
   InstallSynthesizedSkill,

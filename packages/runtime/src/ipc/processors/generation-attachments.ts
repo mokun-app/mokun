@@ -15,7 +15,7 @@ import {
 import type { AttachmentPort } from "../../attachments/attachment-types.js";
 import type { ImageAttachment } from "../../image/types.js";
 import { isWorkspaceVisionImagePath } from "../../tools/tool-result-vision.js";
-import { validateSandbox } from "../../tools/workspace-write/guards.js";
+import { validateSandbox } from "../../workspace/guards.js";
 import { replaceLiteral } from "../../utils/literal-string.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 

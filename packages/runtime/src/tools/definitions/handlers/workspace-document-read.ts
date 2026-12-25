@@ -22,7 +22,7 @@ import { parseDocumentRef, parseRefAnchor, type RefAnchor } from "../../document
 import { attachDualChannelTrailer } from "../../../agent/airlock/dual-channel.js";
 import { documentSource } from "../../document/citation-source.js";
 import { appendToolVisionMarker } from "../../tool-result-vision.js";
-import { validateSandbox } from "../../workspace-write/guards.js";
+import { validateSandbox } from "../../../workspace/guards.js";
 import { EMAIL_EXTENSIONS } from "../../document/formats/email.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
 

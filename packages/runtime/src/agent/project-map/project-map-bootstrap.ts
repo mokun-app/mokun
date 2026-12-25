@@ -1,10 +1,7 @@
 import { access } from "node:fs/promises";
 import { constants } from "node:fs";
 import path from "node:path";
-import {
-  findWorkspaceFiles,
-  JS_TS_CODE_FILE_RE
-} from "../../tools/workspace/workspace-scan-utils.js";
+import { findWorkspaceFiles, JS_TS_CODE_FILE_RE } from "../../workspace/workspace-scan-utils.js";
 import { discoverMonorepoPackages } from "./monorepo-discovery.js";
 import { normalizeProjectPath } from "./path-roles.js";
 import { detectWorkspaceStack, PROJECT_ROOT_MANIFESTS } from "./stack-detection.js";

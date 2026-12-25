@@ -15,7 +15,7 @@ import {
 import { opClass, type LearnedDeadlineSpec } from "../../utils/learned-deadline.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import { isCredentialFilePath, isCredentialTemplateName } from "../../utils/redaction.js";
-import { runHostProgram } from "../host-git.js";
+import { runHostProgram } from "../../workspace/host-git.js";
 import { globalGitIdentityEnv } from "../host-git-identity.js";
 import { normalizeSelector } from "../tool-selectors.js";
 import {

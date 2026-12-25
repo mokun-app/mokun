@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   resetShellSandboxRuntimeConfig,
   setShellSandboxRuntimeConfig
-} from "../../tools/shell-sandbox/index.js";
+} from "../../sandbox/index.js";
 import { describeHarnessSandboxLine } from "../../tools/session-worktree.js";
 
 afterEach(() => resetShellSandboxRuntimeConfig());

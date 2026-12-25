@@ -14,7 +14,7 @@ import {
   externalReadPaths
 } from "./path-boundary-policy.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { GIT_CONTROL_ENTRIES } from "../../tools/shell-sandbox/git-protected-paths.js";
+import { GIT_CONTROL_ENTRIES } from "../../sandbox/git-protected-paths.js";
 
 describe("harness-owned directories are off limits for writes", () => {
   it("denies writes into every harness-owned directory", () => {

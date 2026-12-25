@@ -8,7 +8,7 @@ import {
   runCommandDetailed,
   tailOutput
 } from "./run-command.js";
-import { describeUnavailable } from "../../platform/run-user-command.js";
+import { describeUnavailable } from "../../sandbox/run-user-command.js";
 import { pythonCompileRuns } from "../python-compile-targets.js";
 import type { ProjectVerifyCheck } from "../project-verify-static-checks.js";
 import { truncateTrimmed } from "../../utils/text-utils.js";

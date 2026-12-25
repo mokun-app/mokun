@@ -13,7 +13,7 @@ import {
   type PreflightProblem
 } from "./preflight.js";
 import { blockIsRetried } from "./due-policy.js";
-import { expandHome } from "../../tools/workspace/workspace-path-resolve.js";
+import { expandHome } from "../../workspace/workspace-path-resolve.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
 import type { AgentRunStartKind } from "./run-policy.js";

@@ -38,7 +38,7 @@ import {
   isWindows,
   resolveShellSpawnPlan,
   type ShellSpawnPlan
-} from "../tools/shell-sandbox/index.js";
+} from "../sandbox/index.js";
 
 /**
  * Hook commands are Claude Code format, written for `/bin/sh -c` (what the

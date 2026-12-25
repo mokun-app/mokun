@@ -13,8 +13,8 @@ import path from "node:path";
 
 import { gitDeadline } from "../platform/learned-exec.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { hostGitLearned } from "./host-git.js";
-import { DEFAULT_SCAN_IGNORED_DIRS } from "./workspace/workspace-scan-utils.js";
+import { hostGitLearned } from "../workspace/host-git.js";
+import { DEFAULT_SCAN_IGNORED_DIRS } from "../workspace/workspace-scan-utils.js";
 import { trimTrailing } from "../utils/char-trim.js";
 
 /**

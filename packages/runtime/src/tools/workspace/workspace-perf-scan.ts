@@ -10,8 +10,8 @@ import {
   normalizeRelPath,
   resolveCandidateScanPaths,
   TS_JS_FILE_RE
-} from "./workspace-scan-utils.js";
-import { notJudgedField } from "../third-party-source.js";
+} from "../../workspace/workspace-scan-utils.js";
+import { notJudgedField } from "../../workspace/third-party-source.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 
 const TS_JS_RE = TS_JS_FILE_RE;

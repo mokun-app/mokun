@@ -6,7 +6,7 @@ import { isEscapingRelative } from "@mokun/core";
 
 import { validateHunkBody } from "./workspace-git-hunk.js";
 import { gitDeadline } from "../platform/learned-exec.js";
-import { hostGitLearned, spawnHostGit } from "../tools/host-git.js";
+import { hostGitLearned, spawnHostGit } from "../workspace/host-git.js";
 import {
   noteSuppressedError,
   unknownErrorCode,

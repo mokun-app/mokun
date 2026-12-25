@@ -4,7 +4,7 @@ const plan = vi.hoisted(() => ({
   resolveShellSpawnPlan: vi.fn(),
   mode: "prefer" as "prefer" | "off"
 }));
-vi.mock("../tools/shell-sandbox/index.js", () => ({
+vi.mock("../sandbox/index.js", () => ({
   resolveShellSpawnPlan: plan.resolveShellSpawnPlan,
   getShellSandboxRuntimeConfig: () => ({ mode: plan.mode })
 }));

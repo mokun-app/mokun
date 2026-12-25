@@ -9,7 +9,7 @@ import {
   findAuthoredFiles,
   readScannableText,
   workspaceScanPath
-} from "./workspace/workspace-scan-utils.js";
+} from "../workspace/workspace-scan-utils.js";
 
 /**
  * Project Python files looked through for the folders to compile, shallow ones first.

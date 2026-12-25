@@ -3,7 +3,7 @@ import type {
   ReadOnlyDocument,
   SandboxWideningScope,
   ShellContainment
-} from "../../../shell-sandbox/types.js";
+} from "../../../../sandbox/types.js";
 import type { PtySession } from "./shell-pty.js";
 import type { ShellTaskOwner } from "./shell-task-owner.js";
 

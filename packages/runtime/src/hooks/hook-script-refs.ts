@@ -28,7 +28,7 @@ import { isPathInside } from "@mokun/core";
 import {
   expandShellCommandSegments,
   tokenizeSegment
-} from "../tools/shell/shell-command-segments.js";
+} from "../sandbox/shell/shell-command-segments.js";
 import {
   INTERPRETERS,
   LAUNCHERS,

@@ -24,8 +24,8 @@ import path from "node:path";
 import { gitDeadline } from "../platform/learned-exec.js";
 import type { WorkspaceOccupancy } from "./task-harness/task-harness-types.js";
 import { HARNESS_OWNED_DIRECTORIES } from "./policy/path-boundary-policy.js";
-import { hostGitLearned } from "../tools/host-git.js";
-import { DEFAULT_SCAN_IGNORED_DIRS } from "../tools/workspace/workspace-scan-utils.js";
+import { hostGitLearned } from "../workspace/host-git.js";
+import { DEFAULT_SCAN_IGNORED_DIRS } from "../workspace/workspace-scan-utils.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export interface WorkspaceScanSnapshot {

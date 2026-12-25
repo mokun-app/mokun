@@ -27,7 +27,7 @@ import {
 import { createFullScreenTracker, renderTerminalText } from "./terminal-text.js";
 import { interpretShellCommandResult } from "./shell-result-interpretation.js";
 import { resolveInteractiveShell } from "./interactive-shell.js";
-import { WithheldLaunchRefusal } from "../../../shell-sandbox/spawn-plan-seatbelt.js";
+import { WithheldLaunchRefusal } from "../../../../sandbox/spawn-plan-seatbelt.js";
 import { spawnPtySession } from "./shell-pty.js";
 import {
   buildFileBackedShellScripts,

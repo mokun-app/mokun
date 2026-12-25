@@ -11,7 +11,7 @@ import { approvedExternalReadRoots } from "../../approval/external-read-approval
 import { extractDocumentArtifact } from "../../document/extract-artifact.js";
 import { unitsForAnchor } from "../../document/read-window.js";
 import { tablesFromArtifact } from "../../run-analysis/run-analysis-tables.js";
-import { resolveWorkspaceToolAbsPath } from "../../workspace/workspace-path-resolve.js";
+import { resolveWorkspaceToolAbsPath } from "../../../workspace/workspace-path-resolve.js";
 import { splitAnalysisRef } from "./analysis-inputs.js";
 import type { AnalysisToolDeps } from "./analysis-tool-handlers.js";
 import {

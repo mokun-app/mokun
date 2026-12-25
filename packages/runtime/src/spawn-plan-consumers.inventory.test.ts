@@ -9,7 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { findWorkspaceFiles } from "./tools/workspace/workspace-scan-utils.js";
+import { findWorkspaceFiles } from "./workspace/workspace-scan-utils.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -24,8 +24,8 @@ const UNCHECKED_PLAN_ALLOW: Record<string, string> = {
 };
 
 const DEFINITION_AND_REEXPORT = new Set([
-  "packages/runtime/src/tools/shell-sandbox/resolve-shell-spawn-plan.ts",
-  "packages/runtime/src/tools/shell-sandbox/index.ts"
+  "packages/runtime/src/sandbox/resolve-shell-spawn-plan.ts",
+  "packages/runtime/src/sandbox/index.ts"
 ]);
 
 /** The plan owner and its wrapper `resolveShellPlan`, whose result carries `containment` instead of `sandboxed`. */

@@ -224,9 +224,9 @@ Extend these rather than creating Tauri-specific alternatives:
 | IPC actions, validation and wire state              | `packages/runtime/src/ipc/`                                     |
 | GUI server startup and project administration       | `packages/cli/src/gui-server.ts`, `packages/cli/src/gui/`       |
 | Tool labels, icons, citations and turn presentation | `packages/runtime/src/agent/presentation/`, `agent/formatters/` |
-| Workspace discovery and path normalization          | `packages/runtime/src/tools/workspace/workspace-scan-utils.ts`  |
+| Workspace discovery and path normalization          | `packages/runtime/src/workspace/workspace-scan-utils.ts`        |
 | User-write authorization and checkpoints            | existing runtime workspace write/checkpoint owners              |
-| Shell confinement                                   | `packages/runtime/src/tools/shell-sandbox/`                     |
+| Shell confinement                                   | `packages/runtime/src/sandbox/`                                 |
 | Untrusted subprocess launch                         | existing shell, analysis, MCP, LSP, hook and platform owners    |
 | Runtime/CLI bundle staging                          | existing bundle dependency registry and shared staging scripts  |
 | Quality ratchets                                    | existing runtime inventory tests and root scripts               |

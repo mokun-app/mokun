@@ -15,7 +15,7 @@ import { readdirSync } from "node:fs";
 import path from "node:path";
 
 import { gitDeadline } from "../platform/learned-exec.js";
-import { hostGitLearned } from "../tools/host-git.js";
+import { hostGitLearned } from "../workspace/host-git.js";
 import { WATCH_NOISE_DIRECTORY_NAMES } from "../tools/watch-noise-path.js";
 import { LruMap } from "../utils/lru-map.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

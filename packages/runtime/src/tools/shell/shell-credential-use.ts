@@ -15,9 +15,9 @@ import {
 import {
   segmentCommandWord,
   segmentContainsNestedShellExecution
-} from "./shell-command-segments.js";
+} from "../../sandbox/shell/shell-command-segments.js";
 import { escapeRegExp } from "../../utils/literal-string.js";
-import { hasInlineCodeFlag, shellWords, type ShellWord } from "./shell-words.js";
+import { hasInlineCodeFlag, shellWords, type ShellWord } from "../../sandbox/shell/shell-words.js";
 
 /** The names `utils/redaction.ts` owns, as a command-text pattern (key extensions have their own pattern in the safety plane). */
 const CREDENTIAL_NAME = `(?:${[

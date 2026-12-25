@@ -11,7 +11,7 @@ import {
   repoContextMapHeaderTokens
 } from "./render.js";
 import { boostRankedFilesWithSemantic } from "./semantic-rank.js";
-import { REPO_CONTEXT_MAP_FILE_RE } from "../../tools/workspace/workspace-scan-utils.js";
+import { REPO_CONTEXT_MAP_FILE_RE } from "../../workspace/workspace-scan-utils.js";
 import type { EmbeddingProvider } from "../../embeddings/embedding-provider.js";
 import type { FileIndexEntry } from "../../symbols/types.js";
 import type { RankedFileEntry } from "./types.js";

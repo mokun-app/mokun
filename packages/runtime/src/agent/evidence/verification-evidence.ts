@@ -15,7 +15,7 @@ import path from "node:path";
 import { isBrowserVerificationInfrastructureFailure } from "../../tools/browser-verify/infrastructure-failure.js";
 import { shouldRecordBrowserVerifyAsEvidenceSkip } from "../../tools/browser-verify/verify-evidence.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
-import { normalizeWorkspaceRelPath } from "../../tools/workspace/workspace-scan-utils.js";
+import { normalizeWorkspaceRelPath } from "../../workspace/workspace-scan-utils.js";
 
 export const VERIFICATION_EPOCH = "workspace";
 

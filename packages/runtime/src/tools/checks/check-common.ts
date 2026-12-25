@@ -8,7 +8,7 @@ import {
   describeUnavailable,
   runUserCommandDetailed,
   type UserCommandOutcome
-} from "../../platform/run-user-command.js";
+} from "../../sandbox/run-user-command.js";
 import { reportToolProgress } from "../tool-progress.js";
 import { phrase } from "../../display-catalog/render-phrase.js";
 import type { StepProseKey } from "../../display-catalog/step-prose-en.js";

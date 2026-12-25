@@ -4,7 +4,7 @@ import path from "node:path";
 import type { MemoryRecord } from "../memory/types.js";
 import { neutralizeControlMarkers } from "../utils/control-marker-neutralizer.js";
 import { readPlainWorkspaceFile } from "../utils/harness-fs.js";
-import { hostGitLearned } from "./host-git.js";
+import { hostGitLearned } from "../workspace/host-git.js";
 import { gitDeadline } from "../platform/learned-exec.js";
 import { isRecord } from "../utils/unknown-record.js";
 

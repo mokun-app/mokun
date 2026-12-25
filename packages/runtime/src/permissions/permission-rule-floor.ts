@@ -21,8 +21,8 @@ import {
   workspaceTrustKey,
   writeTrustStoreFile
 } from "../utils/trust-store-file.js";
-import { linkedWorktreeCommonDir } from "../tools/shell-sandbox/git-protected-paths.js";
-import { canonicalizeSandboxPath } from "../tools/shell-sandbox/sandbox-canonical-path.js";
+import { linkedWorktreeCommonDir } from "../sandbox/git-protected-paths.js";
+import { canonicalizeSandboxPath } from "../workspace/sandbox-canonical-path.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { checkPermissionRule, type ParsedPermissionRule } from "./permission-rules.js";
 

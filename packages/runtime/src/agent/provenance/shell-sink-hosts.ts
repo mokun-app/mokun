@@ -19,9 +19,9 @@ import {
   isPackageManagerInstallSegment,
   stripLeadingEnvAssignments,
   tokenizeSegment
-} from "../../tools/shell/shell-command-segments.js";
-import { parseShell } from "../../tools/shell/shell-parse.js";
-import { hasInlineCodeFlag, shellWords } from "../../tools/shell/shell-words.js";
+} from "../../sandbox/shell/shell-command-segments.js";
+import { parseShell } from "../../sandbox/shell/shell-parse.js";
+import { hasInlineCodeFlag, shellWords } from "../../sandbox/shell/shell-words.js";
 import { commandWord, FETCH_FLAGS } from "./shell-retrieval.js";
 
 /** Where a command puts the host it connects to. */

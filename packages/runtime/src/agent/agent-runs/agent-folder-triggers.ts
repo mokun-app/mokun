@@ -11,7 +11,7 @@
 // every other consumer.
 import { statSync } from "node:fs";
 import path from "node:path";
-import { expandHome } from "../../tools/workspace/workspace-path-resolve.js";
+import { expandHome } from "../../workspace/workspace-path-resolve.js";
 import { FILE_STABLE_MS } from "./due-policy.js";
 import { folderTriggerMatcher } from "./folder-pattern.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";

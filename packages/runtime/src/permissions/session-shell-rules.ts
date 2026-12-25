@@ -6,12 +6,12 @@
  */
 import path from "node:path";
 
-import type { SandboxWidening } from "../tools/shell-sandbox/types.js";
+import type { SandboxWidening } from "../sandbox/types.js";
 import {
   segmentCommandWord,
   stripLeadingEnvAssignments
-} from "../tools/shell/shell-command-segments.js";
-import { parseShell } from "../tools/shell/shell-parse.js";
+} from "../sandbox/shell/shell-command-segments.js";
+import { parseShell } from "../sandbox/shell/shell-parse.js";
 import { resolveGitCall } from "../tools/tool-selectors.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

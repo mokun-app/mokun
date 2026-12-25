@@ -7,7 +7,7 @@ import { makeTempDir } from "@mokun/core/test-support";
 
 import { hoverContentsToText } from "./client.js";
 import type { LspLocation } from "../contracts/lsp-types.js";
-import { findServerForExtension } from "../diagnostics/lsp-detect.js";
+import { findServerForExtension } from "./detect.js";
 import {
   describeSymbolType,
   findSymbolSites,

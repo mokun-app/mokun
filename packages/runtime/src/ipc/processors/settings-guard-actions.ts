@@ -3,7 +3,7 @@ import {
   prepareShellSandboxForWorkspace,
   setupOsSandbox,
   type OsSandboxReadiness
-} from "../../tools/shell-sandbox/index.js";
+} from "../../sandbox/index.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { OsSandboxStatus } from "../protocol.js";
 

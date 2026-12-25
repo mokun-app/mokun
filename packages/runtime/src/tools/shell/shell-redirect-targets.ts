@@ -8,8 +8,11 @@
  */
 
 import path from "node:path";
-import { isWriteRedirect, parseShell } from "./shell-parse.js";
-import { stripLeadingEnvAssignments, tokenizeSegment } from "./shell-command-segments.js";
+import { isWriteRedirect, parseShell } from "../../sandbox/shell/shell-parse.js";
+import {
+  stripLeadingEnvAssignments,
+  tokenizeSegment
+} from "../../sandbox/shell/shell-command-segments.js";
 
 /**
  * The command with every here-document body removed (the `<<EOF` operator and

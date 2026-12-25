@@ -16,7 +16,7 @@ const runUserCommand = vi.fn();
 let runContainment: unknown;
 let suiteScope: "affected" | "full" = "affected";
 let testLabel = "vitest-related";
-vi.mock("../../../platform/run-user-command.js", () => ({
+vi.mock("../../../sandbox/run-user-command.js", () => ({
   runUserCommand: (...args: unknown[]) => runUserCommand(...args),
   runUserCommandDetailed: async (...args: unknown[]) => ({
     result: await runUserCommand(...args),

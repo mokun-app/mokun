@@ -20,7 +20,7 @@ import { makeTempDir } from "@mokun/core/test-support";
 import { classifyToolResultOutcome } from "../../tool-result/tool-result-outcome.js";
 import { makeWorkspaceGrant, resolveWriteSandboxRoots } from "./sandbox-roots.js";
 import type { ShellTask } from "./shell/shell-task-types.js";
-import type { ShellContainment } from "../../shell-sandbox/types.js";
+import type { ShellContainment } from "../../../sandbox/types.js";
 
 const SEATBELT_OFFLINE: ShellContainment = { helper: "sandbox-exec", offline: true };
 

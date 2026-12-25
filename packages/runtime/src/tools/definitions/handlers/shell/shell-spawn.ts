@@ -1,14 +1,14 @@
 import { readFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { buildUserToolEnv } from "../../../../platform/user-tool-env.js";
-import { resolveShellSpawnPlan } from "../../../shell-sandbox/index.js";
-import { grantableReadRoots } from "../../../shell-sandbox/home-read-confinement.js";
-import { quotePosixShellArg } from "../../../shell-sandbox/linux-bwrap.js";
-import type { SandboxWideningScope, ShellContainment } from "../../../shell-sandbox/types.js";
+import { resolveShellSpawnPlan } from "../../../../sandbox/index.js";
+import { grantableReadRoots } from "../../../../sandbox/home-read-confinement.js";
+import { quotePosixShellArg } from "../../../../sandbox/linux-bwrap.js";
+import type { SandboxWideningScope, ShellContainment } from "../../../../sandbox/types.js";
 import {
   resolveAgentShellExecutable,
   wrapAgentShellCommand
-} from "../../../shell-sandbox/agent-shell-path.js";
+} from "../../../../sandbox/agent-shell-path.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../../../utils/unknown-error.js";
 
 /**
@@ -82,7 +82,7 @@ export interface ShellPlanInput {
  * loading) while still seeing their PATH, NVM, conda, etc. Resolution lives in
  * `platform/login-shell-env.ts` because the language-server installer needs the
  * same answer; the IPC-descriptor stripping that every spawn needs lives with
- * it in `platform/run-user-command.ts`.
+ * it in `sandbox/run-user-command.ts`.
  */
 export function resolveShellPlan(input: ShellPlanInput): {
   binary: string;

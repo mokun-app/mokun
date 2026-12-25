@@ -8,7 +8,7 @@
  * to the workspace root (the closed answer).
  */
 
-import { parseShell, type ShellUnit } from "./shell-parse.js";
+import { parseShell, type ShellUnit } from "../../sandbox/shell/shell-parse.js";
 
 /** Builtins that change the shell's directory or run text in this shell. */
 const CWD_CHANGING_BUILTINS = new Set(

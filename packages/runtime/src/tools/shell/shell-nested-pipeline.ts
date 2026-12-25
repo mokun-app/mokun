@@ -1,5 +1,5 @@
-import { MAX_NESTED_SHELL_DEPTH } from "./shell-command-segments.js";
-import { parseShell, type ShellParse } from "./shell-parse.js";
+import { MAX_NESTED_SHELL_DEPTH } from "../../sandbox/shell/shell-command-segments.js";
+import { parseShell, type ShellParse } from "../../sandbox/shell/shell-parse.js";
 
 /** `NAME=$(…)` or `NAME="$(…)"` and nothing else. */
 const ASSIGNED_SUBSTITUTION = /^[A-Za-z_]\w*="?\$\(.*\)"?$/s;

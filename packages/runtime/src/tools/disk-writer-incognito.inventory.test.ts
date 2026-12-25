@@ -11,6 +11,12 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 const TOOLS_DIR = path.dirname(fileURLToPath(import.meta.url));
+/** The tools and the two folders below them that tools write through. */
+const SCANNED_DIRS = [
+  TOOLS_DIR,
+  path.join(TOOLS_DIR, "../sandbox"),
+  path.join(TOOLS_DIR, "../workspace")
+];
 
 /** "incognito-flag": takes the flag and keeps the chat's content in memory. */
 const INCOGNITO_FLAG = ["web/web-search.ts", "document/artifact-cache.ts"];
@@ -79,15 +85,15 @@ const NO_CHAT_CONTENT = [
   "document/fixtures/cowork-corpus.ts",
   "document/fixtures/cowork-formats.ts",
   "document/media-transcription.ts",
-  "git-control-store.ts",
   "mcp-allowlist-policy.ts",
   "run-analysis/run-analysis-kernel.ts",
   "run-analysis/run-analysis-python-cache.ts",
   "shell/shell-allowlist-policy.ts",
-  "shell-sandbox/cache-paths.ts",
   "session-worktree.ts",
-  "shell-sandbox/sandbox-temp-paths.ts",
-  "skill-synthesis.ts"
+  "skill-synthesis.ts",
+  "../sandbox/cache-paths.ts",
+  "../sandbox/sandbox-temp-paths.ts",
+  "../workspace/git-control-store.ts"
 ];
 
 const WRITER_CALLS = new Set([
@@ -131,7 +137,7 @@ function callsAWriter(file: string): boolean {
   return found;
 }
 
-describe("disk writers under tools/ and incognito chats", () => {
+describe("disk writers of tools and incognito chats", () => {
   const classified = [
     ...INCOGNITO_FLAG,
     ...SESSION_ROOT,
@@ -139,7 +145,7 @@ describe("disk writers under tools/ and incognito chats", () => {
     ...CALL_SCRATCH,
     ...NO_CHAT_CONTENT
   ];
-  const writers = productFiles(TOOLS_DIR)
+  const writers = SCANNED_DIRS.flatMap(productFiles)
     .filter(callsAWriter)
     .map((file) => path.relative(TOOLS_DIR, file).split(path.sep).join("/"))
     .sort();

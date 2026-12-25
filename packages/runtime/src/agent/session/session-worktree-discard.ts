@@ -13,7 +13,7 @@ import path from "node:path";
 import { gitDeadline } from "../../platform/learned-exec.js";
 import { parseWorktreeListPorcelain } from "../../tools/git-workflow-policy.js";
 import { killShellTasksInside } from "../../tools/definitions/handlers/shell/shell-task-manager.js";
-import { hostGitLearned } from "../../tools/host-git.js";
+import { hostGitLearned } from "../../workspace/host-git.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import { updateSessionRecord } from "./session-store.js";
 import { canonicalizeSessionWorkspace } from "../../tools/workspace-write/session-workspace-scope.js";

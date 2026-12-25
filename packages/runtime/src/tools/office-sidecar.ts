@@ -13,7 +13,7 @@ import { existsSync } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { storedJsonIdentity } from "../utils/canonical-json.js";
-import { validateSandbox } from "./workspace-write/guards.js";
+import { validateSandbox } from "../workspace/guards.js";
 import { openHarnessOwnedDir, readHarnessOwnedTextBeside } from "../utils/harness-fs.js";
 import { writeFileAtomicAsync } from "../utils/atomic-write.js";
 import type { OfficeDroppedItem, OfficeDroppedKind } from "./office-dropped.js";

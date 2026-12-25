@@ -35,7 +35,7 @@ import {
 } from "../../../utils/path-identity.js";
 import { consentBearingTarget } from "../../../agent/policy/path-boundary-policy.js";
 import { projectControlEntry } from "../../../agent/policy/path-boundary-roots.js";
-import { validateWriteTarget } from "../../workspace-write/guards.js";
+import { validateWriteTarget } from "../../../workspace/guards.js";
 import {
   resolveValidatedWriteTarget,
   writeTargetRoots,

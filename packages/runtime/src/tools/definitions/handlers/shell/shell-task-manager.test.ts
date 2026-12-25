@@ -15,7 +15,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import {
   getShellSandboxRuntimeConfig,
   setShellSandboxRuntimeConfig
-} from "../../../shell-sandbox/sandbox-runtime-config.js";
+} from "../../../../sandbox/sandbox-runtime-config.js";
 
 const roots: string[] = [];
 

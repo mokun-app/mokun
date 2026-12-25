@@ -15,7 +15,7 @@
 
 import { listRunningShellTasks } from "../../../tools/definitions/handlers/shell/shell-task-manager.js";
 import { currentShellTaskOwner } from "../../../tools/definitions/handlers/shell/shell-task-owner.js";
-import { splitShellCommandSegments } from "../../../tools/shell/shell-command-segments.js";
+import { splitShellCommandSegments } from "../../../sandbox/shell/shell-command-segments.js";
 import { resolveEffectiveStrictness } from "../../policy/harness-strictness.js";
 import { resolveEffectiveShellToolName } from "../../../tools/shell/shell-task-actions.js";
 import { parseNormalizedToolArguments } from "../../../tools/tool-arg-normalize.js";

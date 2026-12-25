@@ -7,15 +7,15 @@
  */
 
 import type { StepProseKey } from "../../display-catalog/step-prose-en.js";
-import { expandShellCommandSegments } from "./shell-command-segments.js";
+import { expandShellCommandSegments } from "../../sandbox/shell/shell-command-segments.js";
 import {
   argvDestructiveReason,
   commandLineWords,
   commandOf,
   type CommandLine
-} from "./shell-safety-commands.js";
-import { looseWords, parseShell, type ShellWord } from "./shell-parse.js";
-import { SHELL_PROGRAMS } from "./shell-string-carriers.js";
+} from "../../sandbox/shell/shell-safety-commands.js";
+import { looseWords, parseShell, type ShellWord } from "../../sandbox/shell/shell-parse.js";
+import { SHELL_PROGRAMS } from "../../sandbox/shell/shell-string-carriers.js";
 
 type Reason = StepProseKey;
 

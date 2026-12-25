@@ -18,7 +18,7 @@ import {
   type PullRequestStatus
 } from "../tools/definitions/git-pr-tools.js";
 import { gitDeadline } from "../platform/learned-exec.js";
-import { hostGitLearned } from "../tools/host-git.js";
+import { hostGitLearned } from "../workspace/host-git.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
 
 const execFile = promisify(execFileCallback);

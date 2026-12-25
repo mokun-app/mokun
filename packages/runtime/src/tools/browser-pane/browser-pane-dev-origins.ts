@@ -12,7 +12,7 @@
 
 import { getShellManager } from "../definitions/handlers/shell/shell-task-manager.js";
 import { isLocalDevHost } from "./browser-pane-url.js";
-import { isSandboxLoopbackPortProtected } from "../shell-sandbox/network-policy.js";
+import { isSandboxLoopbackPortProtected } from "../../sandbox/network-policy.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { listenersOfTree, type PortListener } from "./listening-port-owner.js";
 

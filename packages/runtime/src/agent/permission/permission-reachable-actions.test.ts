@@ -8,7 +8,7 @@ import { buildPathAllowRules } from "../../permissions/path-allowlist.js";
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
 import { approvedExternalReadRoots } from "../../tools/approval/external-read-approval.js";
 import { planModeRefusal } from "../../permissions/approval-mode.js";
-import { validateSandbox } from "../../tools/workspace-write/guards.js";
+import { validateSandbox } from "../../workspace/guards.js";
 import {
   applySubAgentPerCallGuard,
   resolveSubAgentGuardContext

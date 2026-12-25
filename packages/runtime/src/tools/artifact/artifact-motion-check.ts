@@ -35,7 +35,7 @@ import {
   type MotionPageSources
 } from "./artifact-motion-source.js";
 import { isLocalReference, pageReferences, resolveContainedReference } from "../page-references.js";
-import { thirdPartyKindOfPath, thirdPartyKindOfText } from "../third-party-source.js";
+import { thirdPartyKindOfPath, thirdPartyKindOfText } from "../../workspace/third-party-source.js";
 
 /** Thumbnail scale of a sampled frame: 1280 px wide becomes 128. @provenance design */
 const THUMBNAIL_SCALE = 0.1;

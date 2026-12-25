@@ -10,7 +10,7 @@ import { validateBranchName, validateOperand } from "../git-workflow-policy.js";
 import {
   resetShellSandboxRuntimeConfig,
   setShellSandboxRuntimeConfig
-} from "../shell-sandbox/sandbox-runtime-config.js";
+} from "../../sandbox/sandbox-runtime-config.js";
 import { authorIdentityEnv, gitDiff, gitCommit, gitPush, gitStatus } from "./git-tools.js";
 
 /**

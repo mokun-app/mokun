@@ -12,7 +12,7 @@ import { existsSync, lstatSync, readdirSync, realpathSync } from "node:fs";
 import { lstat, opendir } from "node:fs/promises";
 import path from "node:path";
 
-import { hostGitBuffer } from "../../tools/host-git.js";
+import { hostGitBuffer } from "../../workspace/host-git.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { removeSubAgentWorktree } from "./sub-agent-worktree.js";
 import {

@@ -10,7 +10,7 @@ import path from "node:path";
 
 import { getGlobalConfigDirFromEnv } from "@mokun/core";
 
-import { isSandboxSecretPath } from "../../tools/shell-sandbox/cache-paths.js";
+import { isSandboxSecretPath } from "../../sandbox/cache-paths.js";
 import { canonicalPathKey } from "./agent-trust.js";
 
 /** Subtrees no agent may watch or read on its own: the OS and the machine's own state. */

@@ -28,7 +28,7 @@ import {
   scanTypedNoteMarkers,
   typedNoteMarkerSummary
 } from "../office-qa-typed-notes.js";
-import { FileLock } from "../workspace-write/guards.js";
+import { FileLock } from "../../workspace/guards.js";
 import { docxHeadingTexts, refreshTocAfterHeadingEdit } from "./docx-toc-refresh.js";
 import { applyDocxOp } from "./edit-docx-op.js";
 import {

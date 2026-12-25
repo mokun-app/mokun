@@ -10,7 +10,7 @@ import { buildSubAgentParentBrief } from "../../sub-agent/sub-agent-parent-conte
 import { sessionThinkingOf } from "../../warm-side-call.js";
 import { noteUntrustedProse } from "../../provenance/semantic-provenance.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
-import { isOsShellSandboxClosed } from "../../../tools/shell-sandbox/index.js";
+import { isOsShellSandboxClosed } from "../../../sandbox/index.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import { resolveRecoveryMoveExit, type ExecutedMove } from "../recovery/recovery-mode-exit.js";
 import { observeSubAgentCost, snapshotTaskBudget } from "../task-budget.js";

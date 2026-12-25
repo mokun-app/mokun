@@ -7,7 +7,7 @@
  * to reset the streak — governor gaming the harness created.
  */
 
-import { normalizeWorkspaceRelPath } from "../../tools/workspace/workspace-scan-utils.js";
+import { normalizeWorkspaceRelPath } from "../../workspace/workspace-scan-utils.js";
 import { delegatedToolName } from "../../tools/tool-selectors.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { readTargetPaths } from "./tool-call/tool-call-parsing.js";

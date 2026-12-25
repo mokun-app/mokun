@@ -5,16 +5,13 @@
  * user types there, the model cannot (`read_terminal` is read-only) — so
  * `git push`, `npm install` and ssh behave as in any terminal. The environment
  * is the user-tool one: login-shell PATH, with Mokun's own IPC / provider
- * credentials removed (`platform/run-user-command.ts` `buildUserToolEnv`).
+ * credentials removed (`sandbox/run-user-command.ts` `buildUserToolEnv`).
  */
 
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { buildUserToolEnv } from "../../../../platform/user-tool-env.js";
-import {
-  isCmdShell,
-  resolveAgentShellExecutable
-} from "../../../shell-sandbox/agent-shell-path.js";
+import { isCmdShell, resolveAgentShellExecutable } from "../../../../sandbox/agent-shell-path.js";
 
 export interface InteractiveShellPlan {
   file: string;

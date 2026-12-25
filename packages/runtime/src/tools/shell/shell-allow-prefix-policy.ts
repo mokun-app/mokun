@@ -1,7 +1,10 @@
 import { segmentCoveredByPrefix } from "./shell-allowlist-policy.js";
-import { splitShellCommandSegments, stripLeadingEnvAssignments } from "./shell-command-segments.js";
+import {
+  splitShellCommandSegments,
+  stripLeadingEnvAssignments
+} from "../../sandbox/shell/shell-command-segments.js";
 import { isBlanketSafeCommandBase } from "./shell-read-only.js";
-import { shellWords } from "./shell-words.js";
+import { shellWords } from "../../sandbox/shell/shell-words.js";
 
 export type ShellAllowRuleKind = "exact" | "partial" | "base";
 

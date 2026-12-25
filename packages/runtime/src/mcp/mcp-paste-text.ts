@@ -8,7 +8,7 @@
  * dropped by a link or a command line.
  */
 
-import { tokenizeSegment } from "../tools/shell/shell-command-segments.js";
+import { tokenizeSegment } from "../sandbox/shell/shell-command-segments.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { normalizeMcpServerEntry, normalizeMcpServers } from "./mcp-config-normalize.js";

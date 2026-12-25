@@ -9,7 +9,7 @@
  * invariant-recovery path, not a routing plan.
  */
 
-import { findWorkspaceFiles } from "../tools/workspace/workspace-scan-utils.js";
+import { findWorkspaceFiles } from "../workspace/workspace-scan-utils.js";
 import { WRITE_GATED_VERIFIER_WIRE_TOOLS } from "./harness-check-plan.js";
 
 /**

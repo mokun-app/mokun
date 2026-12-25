@@ -29,7 +29,7 @@ export type AttachResult =
   | { success: false; code: string; reason: string; error: string };
 
 /**
- * Measured OS-sandbox readiness (`tools/shell-sandbox/os-sandbox-readiness.ts`)
+ * Measured OS-sandbox readiness (`sandbox/os-sandbox-readiness.ts`)
  * plus the effective mode. `required` means local execution fails closed until
  * `ready`; `remediation` is the user-facing fix; `canSetUp` offers the Windows
  * one-time setup; `loopbackClosed` marks a ready Windows sandbox whose install

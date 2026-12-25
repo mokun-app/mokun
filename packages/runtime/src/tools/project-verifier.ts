@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { phrase } from "../display-catalog/render-phrase.js";
 import { formatFindingsPreview } from "./finding-priority.js";
-import { gitChangedFiles } from "./workspace/workspace-scan-utils.js";
+import { gitChangedFiles } from "../workspace/workspace-scan-utils.js";
 import { runNodeSyntaxCheck } from "./checks/node-syntax.js";
 import { runProjectChecks } from "./linter-runner.js";
 import {

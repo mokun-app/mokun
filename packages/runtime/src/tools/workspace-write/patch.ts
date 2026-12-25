@@ -5,7 +5,7 @@ import { recordWritten } from "./edit-preflight.js";
 import { assessWriteStructure } from "./structural-validation.js";
 import { decodeEditable, encodeEditable } from "../../utils/text-file-codec.js";
 import { prepareWriteContent, storedDiffersField } from "./write-content.js";
-import { FileLock, type ReadStateTracker, validateSandbox } from "./guards.js";
+import { FileLock, type ReadStateTracker, validateSandbox } from "../../workspace/guards.js";
 import { canonicalizeFsPath } from "../../utils/path-identity.js";
 import { buildReplaceDiagnosticError } from "./replace-diagnostic-error.js";
 import { cascadeReplace } from "../../utils/replacers.js";

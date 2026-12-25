@@ -2,8 +2,8 @@ import path from "node:path";
 
 import { renderBlockedRefusal } from "../../agent/policy/steering-render.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { validateSandbox } from "../workspace-write/guards.js";
-import { expandShellPath } from "./shell-command-segments.js";
+import { validateSandbox } from "../../workspace/guards.js";
+import { expandShellPath } from "../../sandbox/shell/shell-command-segments.js";
 
 /**
  * Model-supplied `working_directory` for shell_exec/shell_start. With write

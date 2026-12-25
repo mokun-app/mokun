@@ -17,7 +17,7 @@ import { promisify } from "node:util";
 import { hostSpawnCwd } from "../platform/host-spawn-cwd.js";
 import { getLoginShellEnv } from "../platform/login-shell-env.js";
 import { getLspServerConfig, pinnedNpmSpecs } from "./catalog.js";
-import { getManagedLspDir } from "../diagnostics/lsp-managed-dir.js";
+import { getManagedLspDir } from "./managed-dir.js";
 import { shutdownWorkspaceLsp } from "./server-session.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
 import { truncate } from "../utils/text-utils.js";

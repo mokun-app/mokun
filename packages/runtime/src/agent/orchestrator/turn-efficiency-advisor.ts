@@ -23,7 +23,7 @@ import {
   pagerReadTargets,
   looksLikeShellFileReadCommand
 } from "../../tools/shell/shell-file-read-policy.js";
-import { splitShellCommandSegments } from "../../tools/shell/shell-command-segments.js";
+import { splitShellCommandSegments } from "../../sandbox/shell/shell-command-segments.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 
 /**

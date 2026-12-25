@@ -8,7 +8,7 @@ import path from "node:path";
 
 import { isPathInsideOrSame } from "@mokun/core";
 
-import { canonicalizeSandboxPath } from "../tools/shell-sandbox/sandbox-canonical-path.js";
+import { canonicalizeSandboxPath } from "../workspace/sandbox-canonical-path.js";
 import { isRecord } from "../utils/unknown-record.js";
 import {
   restoredGrantId,

@@ -3,7 +3,7 @@
  *
  * A rule is matched against what the shell actually RUNS, not against the
  * text's head — the same segment owner every shell airlock uses
- * (`tools/shell/shell-command-segments.ts`):
+ * (`sandbox/shell/shell-command-segments.ts`):
  *
  *  - ALLOW is all-or-nothing: every top-level segment (`&&`, `||`, `;`, `|`,
  *    newline, `&`) must be covered by an allow rule, and the command may not
@@ -33,17 +33,17 @@ import {
   expandShellCommandSegments,
   shellCommandHasUnbalancedQuotes,
   tokenizeSegment
-} from "../tools/shell/shell-command-segments.js";
+} from "../sandbox/shell/shell-command-segments.js";
 import { segmentRedirectsToFile } from "../tools/shell/shell-redirect-targets.js";
-import { aliasedSubcommand, withoutGlobalOptions } from "../tools/shell/shell-global-options.js";
+import { aliasedSubcommand, withoutGlobalOptions } from "../sandbox/shell/shell-global-options.js";
 import {
   commandWordContext,
   isShellStringArgument,
   MAX_INLINE_CODE_DEPTH,
   runsFollowingOperands,
   skipAssignmentsAndWrappers
-} from "../tools/shell/shell-string-carriers.js";
-import { shellWords } from "../tools/shell/shell-words.js";
+} from "../sandbox/shell/shell-string-carriers.js";
+import { shellWords } from "../sandbox/shell/shell-words.js";
 import { coverableShellSegments } from "../tools/shell/shell-allowlist-policy.js";
 
 export interface ShellRulePattern {

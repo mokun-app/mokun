@@ -1,6 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { validateSandbox } from "../workspace-write/guards.js";
+import { validateSandbox } from "../../workspace/guards.js";
 import {
   JS_TS_CODE_FILE_RE,
   TS_JS_FILE_RE,
@@ -9,14 +9,14 @@ import {
   readScannableText,
   resolveCandidateScanPaths,
   workspaceScanPath
-} from "./workspace-scan-utils.js";
+} from "../../workspace/workspace-scan-utils.js";
 import { freeCapitalizedNames } from "../missing-imports.js";
 import { stripComments } from "../source-lexer.js";
 import {
   notJudgedField,
   thirdPartyKindOfPath,
   thirdPartyKindOfText
-} from "../third-party-source.js";
+} from "../../workspace/third-party-source.js";
 import {
   resolveEcosystemConsistencyPaths,
   runEcosystemConsistencyChecks

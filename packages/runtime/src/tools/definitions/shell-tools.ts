@@ -3,7 +3,7 @@ import { describeShellStartupWaitParam } from "./handlers/shell/shell-startup-wa
 import { STEP_DESCRIPTION_PARAM } from "./step-description-param.js";
 
 import { toolIcons } from "./tool-icons.js";
-import { agentShellDialect } from "../shell-sandbox/agent-shell-path.js";
+import { agentShellDialect } from "../../sandbox/agent-shell-path.js";
 
 /** The shell the tools spawn, resolved once, so the text names the syntax that works. */
 const SHELL = agentShellDialect();

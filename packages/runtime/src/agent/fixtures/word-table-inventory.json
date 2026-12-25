@@ -286,7 +286,7 @@
       "kind": "code-or-enum",
       "note": "curl option names and docker / kubectl verbs: CLI tokens, no human language — reviewed 2026-11-13"
     },
-    "tools/shell-sandbox/denial-signatures.ts": {
+    "sandbox/denial-signatures.ts": {
       "count": 1,
       "kind": "code-or-enum",
       "note": "literal denial output of named tools (libc, JDK, Go, npm, pip, git, RubyGems) — reviewed 2026-11-12"

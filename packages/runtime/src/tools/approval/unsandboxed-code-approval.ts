@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
-import { getShellSandboxRuntimeConfig } from "../shell-sandbox/sandbox-runtime-config.js";
-import { isOsShellSandboxActive } from "../shell-sandbox/sandbox-platform.js";
+import { getShellSandboxRuntimeConfig } from "../../sandbox/sandbox-runtime-config.js";
+import { isOsShellSandboxActive } from "../../sandbox/sandbox-platform.js";
 
 /**
  * A tool that runs model-written code (`executesCode` in `tool-effects.ts`)

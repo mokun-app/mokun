@@ -15,7 +15,7 @@ import {
   expandShellCommandSegments,
   resolvesInsideWorkspace,
   tokenizeSegment
-} from "./shell-command-segments.js";
+} from "../../sandbox/shell/shell-command-segments.js";
 
 /** `find` options that precede the start paths; `-D` and `-O` (when detached) take a value. */
 const FIND_LEADING_FLAGS = new Set(["-H", "-L", "-P", "-E", "-X", "-d", "-s", "-x"]);

@@ -1,7 +1,7 @@
 import {
   findWorkspaceFiles,
   REPO_CONTEXT_MAP_FILE_RE
-} from "../../tools/workspace/workspace-scan-utils.js";
+} from "../../workspace/workspace-scan-utils.js";
 import { failOpenBounds, withLearnedDeadline } from "../../utils/deadline.js";
 import { opClass } from "../../utils/learned-deadline.js";
 import {

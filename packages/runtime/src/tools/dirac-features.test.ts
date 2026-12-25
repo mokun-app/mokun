@@ -11,7 +11,7 @@ import {
   isToolInSnapshot
 } from "../agent/orchestrator/tool-snapshot.js";
 import { ToolRegistry } from "../agent/tool-registry.js";
-import { ReadStateTracker } from "./workspace-write/guards.js";
+import { ReadStateTracker } from "../workspace/guards.js";
 import type { ProviderMessage } from "../provider/openai-compatible-gateway.js";
 import { AgentEventEmitter } from "../agent/events.js";
 import { HistoryManager } from "../agent/orchestrator/history/history-manager.js";

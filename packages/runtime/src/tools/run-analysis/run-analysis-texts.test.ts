@@ -393,7 +393,7 @@ describe.skipIf(!hasStagedPython || process.platform !== "darwin" || !existsSync
       usePython();
       const os = await import("node:os");
       const { setShellSandboxRuntimeConfig } =
-        await import("../shell-sandbox/sandbox-runtime-config.js");
+        await import("../../sandbox/sandbox-runtime-config.js");
       setShellSandboxRuntimeConfig({ mode: "require", fullNetwork: false });
       const tmp = vi.spyOn(os.default, "tmpdir").mockReturnValue("/Users/Shared");
       const outside = await makeTempDir("mokun-approved-read-");

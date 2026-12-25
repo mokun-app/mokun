@@ -8,7 +8,7 @@ import path from "node:path";
 
 import picomatch from "picomatch";
 
-import { canonicalizeSandboxPath } from "../shell-sandbox/cache-paths.js";
+import { canonicalizeSandboxPath } from "../../sandbox/cache-paths.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { trimTrailing } from "../../utils/char-trim.js";
 

@@ -7,8 +7,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const testCommand: { outcome: { code: number; stdout: string; stderr: string } | null } = {
   outcome: null
 };
-vi.mock("../platform/run-user-command.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../platform/run-user-command.js")>()),
+vi.mock("../sandbox/run-user-command.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../sandbox/run-user-command.js")>()),
   runUserCommandDetailed: async () => ({ result: testCommand.outcome, timedOut: false })
 }));
 vi.mock("../tools/runnable-gate.js", () => ({ runStackRunnableChecks: async () => [] }));

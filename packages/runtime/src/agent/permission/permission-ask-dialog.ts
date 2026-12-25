@@ -15,7 +15,7 @@ import {
 import { gitRememberRule, parseWideningRule } from "../../permissions/session-shell-rules.js";
 import { suggestShellCommandAllowPrefixes } from "../../tools/shell/shell-allow-prefix-policy.js";
 import type { classifyWorkspaceShellFileAccess } from "../../tools/shell/shell-file-access.js";
-import { splitShellCommandDisplaySteps } from "../../tools/shell/shell-command-segments.js";
+import { splitShellCommandDisplaySteps } from "../../sandbox/shell/shell-command-segments.js";
 import { readToolCallPurpose } from "../../tools/tool-call-purpose.js";
 import { browserChatSiteRules, browserHostRememberRule } from "./permission-browser-ask.js";
 import type { BrowserApprovalPage } from "../formatters/tool-labels-browser-approval.js";

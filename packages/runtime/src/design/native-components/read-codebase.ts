@@ -5,7 +5,7 @@ import {
   DEFAULT_SCAN_IGNORED_DIRS,
   findWorkspaceFiles,
   isTestFilePath
-} from "../../tools/workspace/workspace-scan-utils.js";
+} from "../../workspace/workspace-scan-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { walk, type Arg, type Expr } from "./swift-expr.js";
 import { readSwiftModule } from "./swift-read.js";

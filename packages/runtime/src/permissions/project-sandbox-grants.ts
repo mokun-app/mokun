@@ -13,10 +13,10 @@
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 
-import { grantableCredentialFile } from "../tools/shell-sandbox/credential-deny.js";
+import { grantableCredentialFile } from "../sandbox/credential-deny.js";
 import { isRegistrableHost } from "../utils/public-suffix.js";
 import { WIDENING_MAX_ENTRIES } from "./session-shell-rules.js";
-import type { SandboxWidening } from "../tools/shell-sandbox/types.js";
+import type { SandboxWidening } from "../sandbox/types.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

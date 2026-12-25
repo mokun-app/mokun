@@ -2,8 +2,8 @@ import { lstatSync } from "node:fs";
 import { access, readdir, rename, stat } from "node:fs/promises";
 import path from "node:path";
 
-import { normalizeRelPath } from "../workspace/workspace-scan-utils.js";
-import { validateWriteTarget } from "../workspace-write/guards.js";
+import { normalizeRelPath } from "../../workspace/workspace-scan-utils.js";
+import { validateWriteTarget } from "../../workspace/guards.js";
 import {
   appendHarnessOwnedFile,
   openHarnessOwnedDir,

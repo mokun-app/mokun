@@ -1,4 +1,4 @@
-import { parseShell, type ShellWord } from "../tools/shell/shell-parse.js";
+import { parseShell, type ShellWord } from "../sandbox/shell/shell-parse.js";
 
 /**
  * The variables the shell wrapper exports for the chat's own folders. Their

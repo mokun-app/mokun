@@ -14,7 +14,7 @@ import {
   type PlotFinalizeResult
 } from "./run-analysis-plots.js";
 import type { RunAnalysisOptions } from "./run-analysis-types.js";
-import { validateSandbox } from "../workspace-write/guards.js";
+import { validateSandbox } from "../../workspace/guards.js";
 
 /** Remove what a staging dir still holds (unsupported leftovers) — the dir itself stays. */
 export async function emptyDir(dir: string): Promise<void> {

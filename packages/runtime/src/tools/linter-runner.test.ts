@@ -5,8 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const runUserCommand = vi.fn();
 const timedOutRun = { value: null as { cut: string } | null };
-vi.mock("../platform/run-user-command.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../platform/run-user-command.js")>()),
+vi.mock("../sandbox/run-user-command.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../sandbox/run-user-command.js")>()),
   runUserCommandDetailed: async (...args: unknown[]) =>
     timedOutRun.value
       ? { result: null, timedOut: true, cut: timedOutRun.value.cut }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { writeFileSync, readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
-import { wrapAgentShellCommand } from "../../shell-sandbox/agent-shell-path.js";
+import { wrapAgentShellCommand } from "../../../sandbox/agent-shell-path.js";
 import { buildFileBackedShellScripts } from "./shell-tool-handlers.js";
 import { interpretShellCommandResult } from "./shell/shell-result-interpretation.js";
 import { makeTempDirSync } from "@mokun/core/test-support";

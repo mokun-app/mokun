@@ -2,7 +2,7 @@
  * The per-chat folder for images a tool produced outside the workspace (an
  * MCP image block, a downloaded image URL): `<config dir>/generated-images/
  * <sanitized session id>/`. The shell sandbox already lets a command read this
- * folder (`shell-sandbox/cache-paths.ts`), and a path in it is a valid vision
+ * folder (`sandbox/cache-paths.ts`), and a path in it is a valid vision
  * and rail image.
  */
 

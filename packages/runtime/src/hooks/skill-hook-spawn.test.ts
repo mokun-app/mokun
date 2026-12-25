@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import * as sandbox from "../tools/shell-sandbox/index.js";
+import * as sandbox from "../sandbox/index.js";
 import {
   ProjectHookRunner,
   saveTrustedProjectHooksJson,
@@ -23,8 +23,8 @@ vi.mock("../platform/login-shell-env.js", () => ({
   getLoginShellEnv: () => ({ ...process.env })
 }));
 
-vi.mock("../tools/shell-sandbox/index.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../tools/shell-sandbox/index.js")>();
+vi.mock("../sandbox/index.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../sandbox/index.js")>();
   return { ...actual, resolveShellSpawnPlan: vi.fn(actual.resolveShellSpawnPlan) };
 });
 

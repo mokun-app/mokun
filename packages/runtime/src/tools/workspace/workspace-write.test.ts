@@ -13,7 +13,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { WorkspaceRead } from "./workspace-read.js";
-import { FileLock, ReadStateTracker } from "../workspace-write/guards.js";
+import { FileLock, ReadStateTracker } from "../../workspace/guards.js";
 import { isPartialReplaceCommit, WorkspaceWriteTools } from "./workspace-write.js";
 import { makeTempDir } from "@mokun/core/test-support";
 

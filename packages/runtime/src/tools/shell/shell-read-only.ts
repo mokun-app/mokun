@@ -11,11 +11,11 @@ import {
   isCommandWrapperWord,
   splitShellCommandSegments,
   commandContainsNestedShellExecution
-} from "./shell-command-segments.js";
+} from "../../sandbox/shell/shell-command-segments.js";
 import { realpathSync } from "node:fs";
 import path from "node:path";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { shellWords, type ShellWord } from "./shell-words.js";
+import { shellWords, type ShellWord } from "../../sandbox/shell/shell-words.js";
 
 /** Commands that only inspect — never write a workspace file (given no output redirect). */
 const INSPECT_ONLY_COMMANDS = new Set([

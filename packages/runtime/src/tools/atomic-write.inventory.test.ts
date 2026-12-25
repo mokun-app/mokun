@@ -66,10 +66,15 @@ describe("atomic file replacement", () => {
     expect(renamesOfTempFiles("x.ts", source)).toEqual(["x.ts:2", "x.ts:3"]);
   });
 
-  it("keeps hand-rolled temp+rename out of tools/ (use writeFileAtomic / writeFileAtomicAsync)", () => {
-    const hits = productFiles(TOOLS_DIR).flatMap((file) =>
-      renamesOfTempFiles(file, readFileSync(file, "utf8"))
-    );
+  it("keeps hand-rolled temp+rename out of tools/, sandbox/ and workspace/ (use writeFileAtomic / writeFileAtomicAsync)", () => {
+    const scanned = [
+      TOOLS_DIR,
+      path.join(TOOLS_DIR, "../sandbox"),
+      path.join(TOOLS_DIR, "../workspace")
+    ];
+    const hits = scanned
+      .flatMap(productFiles)
+      .flatMap((file) => renamesOfTempFiles(file, readFileSync(file, "utf8")));
     expect(hits.map((hit) => path.relative(TOOLS_DIR, hit))).toEqual([]);
   });
 });

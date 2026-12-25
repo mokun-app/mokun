@@ -13,7 +13,7 @@
 
 import { isUnsanctionedHarnessPath } from "../../policy/path-boundary-policy.js";
 import { parseShellEffects } from "../../../tools/shell/shell-effects.js";
-import { splitShellCommandSegments } from "../../../tools/shell/shell-command-segments.js";
+import { splitShellCommandSegments } from "../../../sandbox/shell/shell-command-segments.js";
 import {
   buildShellPathContext,
   resolveWorkspaceRelativePath
@@ -23,7 +23,7 @@ import {
   stripHeredocBodies
 } from "../../../tools/shell/shell-redirect-targets.js";
 import { parseNormalizedToolArguments } from "../../../tools/tool-arg-normalize.js";
-import { REPO_CONTEXT_MAP_FILE_RE } from "../../../tools/workspace/workspace-scan-utils.js";
+import { REPO_CONTEXT_MAP_FILE_RE } from "../../../workspace/workspace-scan-utils.js";
 import { callNeverRan } from "../turn-budget-rollback.js";
 import { resolveEffectiveStrictness } from "../../policy/harness-strictness.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";

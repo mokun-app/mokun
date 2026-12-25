@@ -1,4 +1,4 @@
-import { findWorkspaceFiles, isTestFilePath } from "../tools/workspace/workspace-scan-utils.js";
+import { findWorkspaceFiles, isTestFilePath } from "../workspace/workspace-scan-utils.js";
 import { readInputs } from "./code-components/inputs.js";
 import { stampRoots } from "./design-component-mark.js";
 import { formatHtml } from "./design-html-format.js";

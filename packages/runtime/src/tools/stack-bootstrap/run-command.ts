@@ -3,7 +3,7 @@ import {
   runUserCommandDetailed,
   type CommandDeadline,
   type UserCommandOutcome
-} from "../../platform/run-user-command.js";
+} from "../../sandbox/run-user-command.js";
 import { opClass, type LearnedDeadlineSpec } from "../../utils/learned-deadline.js";
 
 /** Install-class commands (rare per installation) keep this fixed deadline. */

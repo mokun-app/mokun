@@ -16,7 +16,7 @@
 import {
   commandContainsNestedShellExecution,
   splitShellCommandSegments
-} from "./shell-command-segments.js";
+} from "../../sandbox/shell/shell-command-segments.js";
 import { parseShellInvocation, redirectsToFile, segmentIsInspectOnly } from "./shell-read-only.js";
 
 type ValueCheck = (value: string) => boolean;

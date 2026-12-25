@@ -10,7 +10,7 @@ import {
 import { addProjectContextFile } from "../../../chat/project-context-files.js";
 import { setFileInContext } from "../../../chat/project-documents.js";
 import { currentToolCallSignal } from "../../../utils/tool-call-context.js";
-import { resolveWorkspaceToolAbsPath } from "../../workspace/workspace-path-resolve.js";
+import { resolveWorkspaceToolAbsPath } from "../../../workspace/workspace-path-resolve.js";
 import type { KnowledgeIndex } from "../../../project-knowledge/project-knowledge-index-types.js";
 import type { ProjectKnowledgeSource } from "../../../project-knowledge/project-knowledge-types.js";
 import {

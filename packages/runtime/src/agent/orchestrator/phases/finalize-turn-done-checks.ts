@@ -41,8 +41,8 @@ import { QA_CODE_FILE_RE } from "../../qa-gate.js";
 import {
   runUserCommandDetailed,
   runWithUserCommandAbort
-} from "../../../platform/run-user-command.js";
-import { showsSandboxDenial } from "../../../tools/shell-sandbox/denial-signatures.js";
+} from "../../../sandbox/run-user-command.js";
+import { showsSandboxDenial } from "../../../sandbox/denial-signatures.js";
 import {
   isTestableSourceChange,
   collectedNoTests,
@@ -51,7 +51,7 @@ import {
   type ResolvedProjectTest
 } from "../../../tools/project-test-resolve.js";
 import { environmentBlockedReason } from "../../../tools/test-environment.js";
-import { isTestFilePath } from "../../../tools/workspace/workspace-scan-utils.js";
+import { isTestFilePath } from "../../../workspace/workspace-scan-utils.js";
 import { truncate } from "../../../utils/text-utils.js";
 import {
   detectWorkspaceManifest,

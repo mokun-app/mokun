@@ -6,7 +6,7 @@ import { configureHuggingFaceModelStore } from "./models/huggingface-model-store
 import { configureModelsDevStore } from "./models/models-dev-store.js";
 import { configureTokenCalibrationStore } from "./models/token-calibration.js";
 import { configureWireSupportEvidenceStore } from "./provider/wire-support-evidence.js";
-import { configureGitControlStore } from "./tools/host-git.js";
+import { configureGitControlStore } from "./workspace/host-git.js";
 import { persistSharedLatencyModel } from "./utils/learned-deadline.js";
 import { clearEmptyFilesAt } from "./utils/misplaced-file.js";
 

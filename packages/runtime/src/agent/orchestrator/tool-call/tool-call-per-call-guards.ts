@@ -21,7 +21,7 @@ import {
   externalReadPaths
 } from "../../policy/path-boundary-policy.js";
 import { toolCallWritesFiles } from "../../../tools/tool-effects.js";
-import { toWorkspaceRelativePath } from "../../../tools/workspace/workspace-path-resolve.js";
+import { toWorkspaceRelativePath } from "../../../workspace/workspace-path-resolve.js";
 import {
   blocksOnEgress,
   blocksOnFileEgress,

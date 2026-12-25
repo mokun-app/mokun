@@ -13,7 +13,7 @@
  * (`PermissionAskHostContext.ownedResources`).
  */
 
-import { dockerContextName, resolveDockerSocketPaths } from "../shell-sandbox/docker-socket.js";
+import { dockerContextName, resolveDockerSocketPaths } from "../../sandbox/docker-socket.js";
 import { onSessionEnd } from "../../utils/session-end.js";
 import { resourceChangesOf, type OwnedResource } from "./owned-resource-commands.js";
 

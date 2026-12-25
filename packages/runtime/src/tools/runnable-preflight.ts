@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { describeUnavailable } from "../platform/run-user-command.js";
+import { describeUnavailable } from "../sandbox/run-user-command.js";
 import { venvCreators, venvExecutable } from "../platform/venv-paths.js";
 import { runCommandDetailed, tailOutput } from "./stack-bootstrap/run-command.js";
 import { resolveNodeBin } from "./project-test-resolve.js";

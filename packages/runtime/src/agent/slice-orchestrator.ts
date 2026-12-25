@@ -1,7 +1,7 @@
 /** Technology names that look like `*.js` paths but are not files. */
 const TECH_STACK_FILENAME_RE = /^[A-Z][A-Za-z0-9]*\.js$/i;
 
-import { normalizeWorkspaceRelPath } from "../tools/workspace/workspace-scan-utils.js";
+import { normalizeWorkspaceRelPath } from "../workspace/workspace-scan-utils.js";
 import { MENTIONED_FILE_PATH_RE } from "./greenfield-task-detection.js";
 import {
   filterPlannableMapPaths,

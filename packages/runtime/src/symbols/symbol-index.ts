@@ -5,7 +5,7 @@ import { projectStatePath, readProjectStateText } from "../project-state/project
 import {
   DEFAULT_SCAN_IGNORED_DIRS,
   findWorkspaceFiles
-} from "../tools/workspace/workspace-scan-utils.js";
+} from "../workspace/workspace-scan-utils.js";
 import { fitIndexToByteCap } from "./index-persist-cap.js";
 import type { Tree } from "web-tree-sitter";
 import {

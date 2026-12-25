@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   resetShellSandboxRuntimeConfig,
   setShellSandboxRuntimeConfig
-} from "../tools/shell-sandbox/sandbox-runtime-config.js";
+} from "../sandbox/sandbox-runtime-config.js";
 import {
   chatShellSandboxClosed,
   createSessionShellGrants,

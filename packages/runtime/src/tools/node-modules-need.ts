@@ -12,13 +12,13 @@ import { isRecord } from "../utils/unknown-record.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { PackageJsonShape } from "./project-tooling-probe.js";
 import { binaryOnPath } from "./project-test-resolve.js";
-import { commandLineWords, commandOf } from "./shell/shell-safety-commands.js";
-import { parseShell } from "./shell/shell-parse.js";
+import { commandLineWords, commandOf } from "../sandbox/shell/shell-safety-commands.js";
+import { parseShell } from "../sandbox/shell/shell-parse.js";
 import {
   findAuthoredFiles,
   readScannableText,
   workspaceScanPath
-} from "./workspace/workspace-scan-utils.js";
+} from "../workspace/workspace-scan-utils.js";
 
 /** Sources, pages, styles and configs: where a package is loaded by its name. */
 const LOADING_FILE = /\.(?:[cm]?[jt]sx?|vue|svelte|astro|mdx|html?|css|s[ac]ss|less|json|ya?ml)$/i;

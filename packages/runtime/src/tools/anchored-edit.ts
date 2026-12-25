@@ -4,7 +4,7 @@ import { stripHashes } from "../utils/line-hashing.js";
 import { AnchorStateManager } from "./anchor-state-manager.js";
 import { resolveAnchorTarget } from "./anchored-edit-resolve.js";
 import { resolveBlockRange } from "../symbols/block-range.js";
-import { FileLock } from "./workspace-write/guards.js";
+import { FileLock } from "../workspace/guards.js";
 import { decodeTextFile, encodeTextFile } from "../utils/text-file-codec.js";
 import { writeFileAtomicAsync } from "../utils/atomic-write.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";

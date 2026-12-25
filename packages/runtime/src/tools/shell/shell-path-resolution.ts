@@ -25,7 +25,10 @@ import os from "node:os";
 import path from "node:path";
 
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { segmentCommandWord, splitShellCommandSegments } from "./shell-command-segments.js";
+import {
+  segmentCommandWord,
+  splitShellCommandSegments
+} from "../../sandbox/shell/shell-command-segments.js";
 import { splitPureAndChain } from "./shell-and-chain.js";
 import { isShellSyntaxToken } from "./shell-syntax-tokens.js";
 import { segmentShellWriteTargets, stripHeredocBodies } from "./shell-redirect-targets.js";

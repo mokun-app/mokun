@@ -2,7 +2,7 @@ import { readFile as readFileAsync } from "node:fs/promises";
 import { commitPreparedTransaction } from "./batch.js";
 import { NO_CHANGE_NOTE, countLineChanges } from "./diff-preview.js";
 import { ensureEditable, recordWritten } from "./edit-preflight.js";
-import { FileLock, type ReadStateTracker } from "./guards.js";
+import { FileLock, type ReadStateTracker } from "../../workspace/guards.js";
 import { canonicalizeFsPath } from "../../utils/path-identity.js";
 import type { OfferedTools } from "../tool-result/tool-diagnostic-envelope.js";
 import { buildReplaceDiagnosticError } from "./replace-diagnostic-error.js";

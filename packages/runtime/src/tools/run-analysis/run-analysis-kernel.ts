@@ -50,8 +50,8 @@ export async function analysisKernelsExited(): Promise<void> {
 }
 
 const ANALYSIS_HARNESS_FOLDER = ".analysis-harness";
-import { isInUserDataArea, resolveShellSpawnPlan } from "../shell-sandbox/index.js";
-import { watchProcessTreeMemory } from "../shell-sandbox/process-tree-memory.js";
+import { isInUserDataArea, resolveShellSpawnPlan } from "../../sandbox/index.js";
+import { watchProcessTreeMemory } from "../../sandbox/process-tree-memory.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 
 export interface AnalysisProcessLimits {

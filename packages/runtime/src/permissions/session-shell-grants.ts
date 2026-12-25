@@ -18,13 +18,13 @@
 import { randomBytes } from "node:crypto";
 import path from "node:path";
 
-import { releaseProxyIdentity } from "../tools/shell-sandbox/registry-proxy.js";
-import { shellSandboxSettingsAreClosed } from "../tools/shell-sandbox/sandbox-platform.js";
-import type { SandboxWidening, SandboxWideningStore } from "../tools/shell-sandbox/types.js";
+import { releaseProxyIdentity } from "../sandbox/registry-proxy.js";
+import { shellSandboxSettingsAreClosed } from "../sandbox/sandbox-platform.js";
+import type { SandboxWidening, SandboxWideningStore } from "../sandbox/types.js";
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
 import { isShellCommandAllowed } from "../tools/shell/shell-allowlist-policy.js";
-import { segmentCommandWord } from "../tools/shell/shell-command-segments.js";
-import { parseShell } from "../tools/shell/shell-parse.js";
+import { segmentCommandWord } from "../sandbox/shell/shell-command-segments.js";
+import { parseShell } from "../sandbox/shell/shell-parse.js";
 import { suggestShellEscalationGrants } from "../tools/shell/shell-allow-prefix-policy.js";
 import { escalationOperationOf } from "../tools/shell/shell-escalation-operations.js";
 import { isBlanketSafeCommandBase } from "../tools/shell/shell-read-only.js";

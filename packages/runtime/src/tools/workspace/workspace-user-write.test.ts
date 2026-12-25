@@ -18,7 +18,7 @@ import {
   writeWorkspaceFileForUser
 } from "./workspace-user-write.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { FileLock } from "../workspace-write/guards.js";
+import { FileLock } from "../../workspace/guards.js";
 import type { UserChangeRecorder } from "../../checkpoints/checkpoint-user-runs.js";
 
 /** A recorder that only notes when a path was snapshotted. */

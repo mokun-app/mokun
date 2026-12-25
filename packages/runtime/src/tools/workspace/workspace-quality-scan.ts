@@ -8,9 +8,9 @@ import {
   isTestFilePath,
   MAX_SCANNED_FILE_BYTES,
   resolveCandidateScanPaths
-} from "./workspace-scan-utils.js";
+} from "../../workspace/workspace-scan-utils.js";
 import { lexSource, maskSource, type LexToken } from "../source-lexer.js";
-import { notJudgedField } from "../third-party-source.js";
+import { notJudgedField } from "../../workspace/third-party-source.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 const CODE_FILE_RE = BROAD_CODE_FILE_RE;

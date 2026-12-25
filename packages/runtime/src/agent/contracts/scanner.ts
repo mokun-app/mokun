@@ -4,7 +4,7 @@ import {
   BROAD_CODE_FILE_RE,
   findAuthoredFiles,
   normalizeRelPath
-} from "../../tools/workspace/workspace-scan-utils.js";
+} from "../../workspace/workspace-scan-utils.js";
 import { stripComments } from "../../tools/source-lexer.js";
 import type {
   ContractBinding,

@@ -7,7 +7,7 @@ import { parseProjectVerifyResult } from "../../../tools/project-verify-result.j
 import {
   expandShellCommandSegments,
   isPackageManagerInstallSegment
-} from "../../../tools/shell/shell-command-segments.js";
+} from "../../../sandbox/shell/shell-command-segments.js";
 import { isScaffoldEstablished } from "../../../tools/stack-bootstrap/scaffold-guard.js";
 import { shellCommandFromToolCall } from "../discovery-craft-policy.js";
 import { buildVerificationBlockedRecoveryMode } from "../../policy/recovery/recovery-mode.js";

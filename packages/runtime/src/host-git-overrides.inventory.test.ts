@@ -3,14 +3,14 @@
  * overrides (fsmonitor off, hooks off for inspect, no local-file protocol for a
  * fetch): the sandboxed shell can write the repository config the next host
  * call would otherwise obey. A file that starts `git` imports them from
- * `tools/host-git.ts`, or is a reviewed exception with its reason.
+ * `workspace/host-git.ts`, or is a reviewed exception with its reason.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { findWorkspaceFiles } from "./tools/workspace/workspace-scan-utils.js";
+import { findWorkspaceFiles } from "./workspace/workspace-scan-utils.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -68,7 +68,7 @@ describe("host git overrides", () => {
       for (const relative of files) {
         if (/\.test\.ts$|\.d\.ts$/.test(relative)) continue;
         const file = path.posix.join("packages", pkg, "src", relative);
-        if (file === "packages/runtime/src/tools/host-git.ts" || file in UNOVERRIDDEN_ALLOW) {
+        if (file === "packages/runtime/src/workspace/host-git.ts" || file in UNOVERRIDDEN_ALLOW) {
           continue;
         }
         if (startsGitWithoutOverrides(readFileSync(path.join(ROOT, file), "utf8"))) hits.push(file);
@@ -81,7 +81,7 @@ describe("host git overrides", () => {
     expect(startsGitWithoutOverrides(`execFile("git", ["status"]);`)).toBe(true);
     expect(
       startsGitWithoutOverrides(
-        `import { hostGitFetchArgs } from "../tools/host-git.js"; execFile("git", hostGitFetchArgs(a));`
+        `import { hostGitFetchArgs } from "../workspace/host-git.js"; execFile("git", hostGitFetchArgs(a));`
       )
     ).toBe(false);
     expect(startsGitWithoutOverrides(`execFile("node", ["-v"]);`)).toBe(false);

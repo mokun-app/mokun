@@ -20,7 +20,7 @@ import {
   unavailableCheck,
   type LintCheckResult
 } from "./check-common.js";
-import type { UserCommandOutcome, UserCommandResult } from "../../platform/run-user-command.js";
+import type { UserCommandOutcome, UserCommandResult } from "../../sandbox/run-user-command.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 export async function runPackageAudit(workspaceRoot: string): Promise<LintCheckResult> {

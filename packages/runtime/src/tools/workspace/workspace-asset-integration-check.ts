@@ -7,8 +7,8 @@ import {
   readScannableText,
   resolveCandidateScanPaths,
   workspaceScanPath
-} from "./workspace-scan-utils.js";
-import { notJudgedField } from "../third-party-source.js";
+} from "../../workspace/workspace-scan-utils.js";
+import { notJudgedField } from "../../workspace/third-party-source.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 type AssetSeverity = "error" | "warning";

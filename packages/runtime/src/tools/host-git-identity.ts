@@ -11,7 +11,7 @@ import path from "node:path";
 
 import { gitDeadline } from "../platform/learned-exec.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { hostToolEnv, runHostProgram } from "./host-git.js";
+import { hostToolEnv, runHostProgram } from "../workspace/host-git.js";
 
 const IDENTITY_KEYS = [
   ["user.name", "NAME"],

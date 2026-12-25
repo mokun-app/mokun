@@ -7,8 +7,8 @@ import {
   DEFAULT_SCAN_IGNORED_DIRS,
   findWorkspaceFiles,
   normalizeRelPath
-} from "./workspace-scan-utils.js";
-import { resolveWorkspaceToolPath } from "./workspace-path-resolve.js";
+} from "../../workspace/workspace-scan-utils.js";
+import { resolveWorkspaceToolPath } from "../../workspace/workspace-path-resolve.js";
 import { isCredentialFilePath, isCredentialTemplateName } from "../../utils/redaction.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { detectWorkspaceManifest } from "../runnable-preflight.js";

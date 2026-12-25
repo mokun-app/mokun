@@ -1,4 +1,4 @@
-import { isOsShellSandboxActive } from "../shell-sandbox/index.js";
+import { isOsShellSandboxActive } from "../../sandbox/index.js";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

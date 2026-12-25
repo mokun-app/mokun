@@ -13,7 +13,7 @@ import path from "node:path";
 
 import { classifyShellSafety } from "../shell/shell-safety-policy.js";
 import { splitPureAndChain } from "../shell/shell-and-chain.js";
-import { shellWords } from "../shell/shell-words.js";
+import { shellWords } from "../../sandbox/shell/shell-words.js";
 
 export type ContainerEngine = "docker" | "podman";
 export type OwnedResourceKind = "container" | "network" | "volume";

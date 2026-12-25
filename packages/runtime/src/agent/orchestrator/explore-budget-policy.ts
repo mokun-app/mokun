@@ -14,7 +14,7 @@
  * tiers in `discovery-*-policy.ts`, shell file touches in `shell-path-resolution.ts`).
  */
 
-import { normalizeWorkspaceRelPath } from "../../tools/workspace/workspace-scan-utils.js";
+import { normalizeWorkspaceRelPath } from "../../workspace/workspace-scan-utils.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { resolveEffectiveShellToolName } from "../../tools/shell/shell-task-actions.js";
 import { looksLikeShellFileReadCommand } from "../../tools/shell/shell-file-read-policy.js";

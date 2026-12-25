@@ -1,4 +1,4 @@
-import { findWorkspaceFiles, JS_TS_CODE_FILE_RE } from "./workspace/workspace-scan-utils.js";
+import { findWorkspaceFiles, JS_TS_CODE_FILE_RE } from "../workspace/workspace-scan-utils.js";
 
 /**
  * Time a whole-project check (tsc, ESLint) is expected to spend per source file

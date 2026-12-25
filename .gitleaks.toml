@@ -25,7 +25,7 @@ paths = [
   '''^packages/runtime/src/(replay|utils)/redaction\.test\.ts$''',
   '''^packages/runtime/src/backup/setup-bundle\.test\.ts$''',
   '''^packages/runtime/src/mcp/auto-onboarding-service\.test\.ts$''',
-  '''^packages/runtime/src/tools/shell-sandbox/shell-sandbox\.integration\.test\.ts$''',
+  '''^packages/runtime/src/sandbox/shell-sandbox\.integration\.test\.ts$''',
   '''^packages/runtime/src/tools/definitions/handlers/inline-widget-handlers\.test\.ts$''',
   '''^packages/runtime/src/utils/runtime-log\.test\.ts$''',
   '''^packages/runtime/src/agent/provenance/egress-destination-policy\.test\.ts$''',

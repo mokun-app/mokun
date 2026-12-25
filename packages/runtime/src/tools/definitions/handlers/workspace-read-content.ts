@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { validateSandbox } from "../../workspace-write/guards.js";
+import { validateSandbox } from "../../../workspace/guards.js";
 import { didYouMeanHint } from "../../workspace-read/utils.js";
 
 import { getWorkspaceReader, recordWorkspaceRead } from "../workspace-tools.js";

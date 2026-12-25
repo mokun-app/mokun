@@ -5,8 +5,8 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
-import { withGitControlApproval } from "../../git-control-tripwire.js";
-import { checkGitControl, withHostGitApproval } from "../../host-git.js";
+import { withGitControlApproval } from "../../../workspace/git-control-tripwire.js";
+import { checkGitControl, withHostGitApproval } from "../../../workspace/host-git.js";
 import { handleGitTool } from "./git-tool-handlers.js";
 
 const git = (cwd: string, ...args: string[]): string =>

@@ -7,7 +7,7 @@ import {
   commandContainsNestedShellExecution,
   shellCommandHasUnbalancedQuotes,
   splitShellCommandSegments
-} from "./shell-command-segments.js";
+} from "../../sandbox/shell/shell-command-segments.js";
 import { runnerCallLoadsForeignCode } from "./shell-read-only.js";
 import { classifyShellSafety, isPermanentlyAllowable } from "./shell-safety-policy.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";

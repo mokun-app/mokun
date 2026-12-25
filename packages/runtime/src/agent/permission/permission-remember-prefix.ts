@@ -4,7 +4,7 @@ import nodePath from "node:path";
 import {
   overlapsDeferredExecution,
   resolveDeferredExecutionPaths
-} from "../../tools/shell-sandbox/cache-paths.js";
+} from "../../sandbox/cache-paths.js";
 import { trimTrailing } from "../../utils/char-trim.js";
 
 /**

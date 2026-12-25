@@ -15,7 +15,7 @@
  * throws: each failure is logged with its pool name and the rest still run.
  */
 
-import { killLiveUserCommands } from "../platform/run-user-command.js";
+import { killLiveUserCommands } from "../sandbox/run-user-command.js";
 import { sharedLatencyModel } from "../utils/learned-deadline.js";
 import { shutdownAllLsp } from "../lsp/server-session.js";
 import { flushSymbolIndexes } from "../symbols/symbol-index.js";

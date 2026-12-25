@@ -7,11 +7,11 @@
 
 import path from "node:path";
 import { gitDeadline } from "../platform/learned-exec.js";
-import { runContainedExecFile } from "../platform/run-user-command.js";
+import { runContainedExecFile } from "../sandbox/run-user-command.js";
 import type { LearnedDeadlineSpec } from "../utils/learned-deadline.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { HOST_GIT_LOCALE_ENV, hostGitToolArgs } from "./host-git.js";
-import { validateSandbox } from "./workspace-write/guards.js";
+import { HOST_GIT_LOCALE_ENV, hostGitToolArgs } from "../workspace/host-git.js";
+import { validateSandbox } from "../workspace/guards.js";
 
 function execFile(
   file: string,

@@ -32,7 +32,7 @@ No concern in this table may acquire a second Tauri-only policy owner.
 ## 2. Sandbox decision
 
 The Tauri product must enforce required OS containment for untrusted local
-execution by extending `packages/runtime/src/tools/shell-sandbox/`. Platform
+execution by extending `packages/runtime/src/sandbox/`. Platform
 adapters:
 
 - **macOS** — Seatbelt via `/usr/bin/sandbox-exec` (existing).

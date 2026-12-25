@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GIT_NETWORK_CEILING_MS } from "../../platform/learned-exec.js";
-import type { HostProgramOptions } from "../host-git.js";
+import type { HostProgramOptions } from "../../workspace/host-git.js";
 
 const calls: Array<{ args: readonly string[]; options: HostProgramOptions }> = [];
 let respond: (args: readonly string[]) => string = () => "{}";
 
-vi.mock("../host-git.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../host-git.js")>()),
+vi.mock("../../workspace/host-git.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../workspace/host-git.js")>()),
   runHostProgram: async (_file: string, args: readonly string[], options: HostProgramOptions) => {
     calls.push({ args, options });
     return { stdout: respond(args), stderr: "" };

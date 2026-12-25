@@ -10,7 +10,7 @@ import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type { PolicyRefusal } from "./steering-render.js";
 import { noApprovalClause } from "./path-boundary-read.js";
-import { gitControlEntryOf } from "../../tools/shell-sandbox/git-protected-paths.js";
+import { gitControlEntryOf } from "../../sandbox/git-protected-paths.js";
 import { PROJECT_CONSENT_ENTRIES } from "../../utils/path-identity.js";
 import { isCodeMockupSegments } from "../../utils/code-mockups.js";
 

@@ -113,7 +113,8 @@ describe("MCP SDK surface inventory", () => {
       const sandboxed =
         allNodes(sf).some(
           (node) => ts.isIdentifier(node) && node.text === "resolveShellSpawnPlan"
-        ) || importSpecifiers(sf).some(({ specifier }) => specifier.includes("shell-sandbox/"));
+        ) ||
+        importSpecifiers(sf).some(({ specifier }) => /(^|\/)sandbox\/(?!shell\/)/.test(specifier));
       if (sandboxed) hits.push(rel);
     }
     expect(hits).toEqual([]);

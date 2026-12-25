@@ -7,12 +7,12 @@ import { createPermissionMiddleware, type PermissionController } from "./permiss
 
 const sandbox = vi.hoisted(() => ({ mode: "require", active: false }));
 
-vi.mock("../../tools/shell-sandbox/sandbox-runtime-config.js", async (importActual) => ({
-  ...(await importActual<typeof import("../../tools/shell-sandbox/sandbox-runtime-config.js")>()),
+vi.mock("../../sandbox/sandbox-runtime-config.js", async (importActual) => ({
+  ...(await importActual<typeof import("../../sandbox/sandbox-runtime-config.js")>()),
   getShellSandboxRuntimeConfig: () => ({ mode: sandbox.mode })
 }));
-vi.mock("../../tools/shell-sandbox/sandbox-platform.js", async (importActual) => ({
-  ...(await importActual<typeof import("../../tools/shell-sandbox/sandbox-platform.js")>()),
+vi.mock("../../sandbox/sandbox-platform.js", async (importActual) => ({
+  ...(await importActual<typeof import("../../sandbox/sandbox-platform.js")>()),
   isOsShellSandboxActive: () => sandbox.active
 }));
 

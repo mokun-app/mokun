@@ -9,7 +9,7 @@ import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Writable } from "node:stream";
 
-import { isWindowsSandboxSessionReady } from "../shell-sandbox/index.js";
+import { isWindowsSandboxSessionReady } from "../../sandbox/index.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 /** True when this process's spawns run under srt-win, whose children get no stdin. */

@@ -91,7 +91,7 @@ Live updates prefer lightweight patches (`messagesDelta`, live-turn deltas). Ful
 
 **Turn-Fidelity** (`ipc/turn-fidelity-plane.ts`) projects light messages with **per-source-row identity** (`WeakMap`), so a create-streak append only upserts new rows — remapping the whole viewport into phantom upserts (and forcing `messages_delta_unsafe` full-resync storms) is a class failure, not an expected soak cost. The same projection bounds one row: a user / assistant body over `MAX_CHAT_TEXT_WIRE_BYTES` (1 MiB, a rendering limit, not a transport one) ships as a preview with `textDeferred` (full text via `fetchMessageDetails`), so no single message can approach the frame cap. That cap, `IPC_WEBSOCKET_MESSAGE_BYTE_BUDGET` (64 MiB), is the receive limit the Mac and iOS clients set explicitly (`maximumMessageSize`); the open payload aims lower (`WIRE_VIEWPORT_BYTE_BUDGET`, 640 kB, for first paint). A `statePatch` over the cap is never sent: it takes the full-state path and is counted as `patch_over_budget` in the Broadcast-Fallback Plane; the full state is halved only as a last-resort guard and always keeps the newest row (a frame still over the cap logs a warning, never ships an empty window).
 
-Agent zsh uses `NO_NOMATCH` (`tools/shell-sandbox/agent-shell-path.ts`) so Next.js route dirs (`[slug]`) and unmatched globs stay literal instead of aborting `mkdir` mid-scaffold.
+Agent zsh uses `NO_NOMATCH` (`sandbox/agent-shell-path.ts`) so Next.js route dirs (`[slug]`) and unmatched globs stay literal instead of aborting `mkdir` mid-scaffold.
 
 ## Greenfield stack bootstrap
 

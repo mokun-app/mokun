@@ -5,7 +5,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 
 const state = vi.hoisted(() => ({ mode: "prefer" as "prefer" | "off", marker: "", throws: "" }));
 
-vi.mock("../tools/shell-sandbox/index.js", () => ({
+vi.mock("../sandbox/index.js", () => ({
   getShellSandboxRuntimeConfig: () => ({ mode: state.mode }),
   resolveShellSpawnPlan: (input: { env: NodeJS.ProcessEnv }) => {
     if (state.throws) throw new Error(state.throws);
@@ -22,7 +22,7 @@ vi.mock("../tools/shell-sandbox/index.js", () => ({
   }
 }));
 
-import { describeUnavailable, runUserCommandDetailed } from "./run-user-command.js";
+import { describeUnavailable, runUserCommandDetailed } from "../sandbox/run-user-command.js";
 
 describe("unattended runs without an OS sandbox", () => {
   afterEach(() => {

@@ -11,7 +11,7 @@ vi.mock("node:child_process", async (importOriginal) => {
   return { ...actual, execFile };
 });
 
-vi.mock("../diagnostics/lsp-managed-dir.js", async () => {
+vi.mock("./managed-dir.js", async () => {
   const { makeTempDirSync } = await import("@mokun/core/test-support");
   const dir = makeTempDirSync("mokun-lsp-install-");
   return { getManagedLspDir: () => dir, getManagedLspBinDir: () => dir };

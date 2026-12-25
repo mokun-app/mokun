@@ -21,7 +21,7 @@ import { mkdir, open, readlink, symlink, unlink } from "node:fs/promises";
 import path from "node:path";
 import { isPathInsideOrSame } from "@mokun/core";
 
-import { isSandboxSecretPath } from "../../tools/shell-sandbox/cache-paths.js";
+import { isSandboxSecretPath } from "../../sandbox/cache-paths.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 export type WorktreeEntry =

@@ -32,7 +32,7 @@ import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
-import { validateSandbox } from "../tools/workspace-write/guards.js";
+import { validateSandbox } from "../workspace/guards.js";
 import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 
 export interface DomCommentAnchor extends Partial<SlideRef> {

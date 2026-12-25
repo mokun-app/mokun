@@ -58,8 +58,14 @@ function bareFetchesOnVariableUrls(file: string): number[] {
 }
 
 describe("outbound fetch inventory", () => {
-  it("every bare fetch on a non-constant URL under tools/ is reviewed", () => {
-    const offenders = sourceFiles(TOOLS_DIR)
+  it("every bare fetch on a non-constant URL under tools/, sandbox/ and workspace/ is reviewed", () => {
+    const scanned = [
+      TOOLS_DIR,
+      path.join(TOOLS_DIR, "../sandbox"),
+      path.join(TOOLS_DIR, "../workspace")
+    ];
+    const offenders = scanned
+      .flatMap(sourceFiles)
       .map((file) => [path.relative(TOOLS_DIR, file), bareFetchesOnVariableUrls(file)] as const)
       .filter(([file, lines]) => lines.length > 0 && !(file in REVIEWED))
       .map(([file, lines]) => `${file}:${lines.join(",")}`);

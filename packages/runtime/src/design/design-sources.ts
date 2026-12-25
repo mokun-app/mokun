@@ -18,7 +18,7 @@ import {
   type GitRunner
 } from "../skills/registry/github-repo-fetch.js";
 import { buildUserToolEnv } from "../platform/user-tool-env.js";
-import { HOST_GIT_FETCH_ENV, hostGitFetchArgs } from "../tools/host-git.js";
+import { HOST_GIT_FETCH_ENV, hostGitFetchArgs } from "../workspace/host-git.js";
 import { MAX_DOCUMENT_ARCHIVE_EXPANDED_BYTES } from "../tools/document/source-admission.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { DesignRefusalError, refuse, type DesignRefusal } from "./design-error.js";

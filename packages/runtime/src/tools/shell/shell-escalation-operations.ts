@@ -26,9 +26,9 @@
 
 import path from "node:path";
 
-import { parseShell, type ShellUnit } from "./shell-parse.js";
+import { parseShell, type ShellUnit } from "../../sandbox/shell/shell-parse.js";
 import { workspaceRelativeFile } from "./shell-read-only.js";
-import { canonicalizeSandboxPath } from "../shell-sandbox/cache-paths.js";
+import { canonicalizeSandboxPath } from "../../sandbox/cache-paths.js";
 import { physicalPath } from "./shell-workspace-removal.js";
 
 type WordCheck = (word: string) => boolean;

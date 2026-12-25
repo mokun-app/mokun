@@ -1,4 +1,4 @@
-import { normalizeWorkspaceRelPath } from "../../../tools/workspace/workspace-scan-utils.js";
+import { normalizeWorkspaceRelPath } from "../../../workspace/workspace-scan-utils.js";
 import { lineBaselineOf, type LineBaseline } from "../../line-fingerprint.js";
 import { createWriteChurnLedger, type WriteChurnLedger } from "../write-churn-policy.js";
 

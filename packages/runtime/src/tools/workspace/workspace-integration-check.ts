@@ -5,7 +5,7 @@ import {
   readScannableText,
   resolveCandidateScanPaths,
   workspaceScanPath
-} from "./workspace-scan-utils.js";
+} from "../../workspace/workspace-scan-utils.js";
 import { findMissingRelativeImports } from "../reference-coherence.js";
 import {
   BOOT_EXPORT_RE,
@@ -21,7 +21,7 @@ import {
   parseReturnExports,
   type HtmlLocalRef
 } from "./workspace-integration-source.js";
-import { notJudgedField } from "../third-party-source.js";
+import { notJudgedField } from "../../workspace/third-party-source.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 type IntegrationSeverity = "error" | "warning";

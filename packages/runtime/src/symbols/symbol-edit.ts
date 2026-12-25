@@ -3,7 +3,7 @@ import path from "node:path";
 import { getIndexedSymbols, reindexSymbolFile } from "./symbol-index.js";
 import { describeFoundSymbols, getSymbolRange } from "./symbol-bridge.js";
 import type { SymbolLocation, SymbolReplacement } from "./types.js";
-import { FileLock } from "../tools/workspace-write/guards.js";
+import { FileLock } from "../workspace/guards.js";
 import { encodeEditable, readTextFile } from "../utils/text-file-codec.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 

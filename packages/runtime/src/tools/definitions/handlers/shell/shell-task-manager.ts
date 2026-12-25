@@ -14,7 +14,7 @@ import {
   refusedLaunchTask,
   type ShellLaunchHost
 } from "./shell-task-launch.js";
-import { WithheldLaunchRefusal } from "../../../shell-sandbox/spawn-plan-seatbelt.js";
+import { WithheldLaunchRefusal } from "../../../../sandbox/spawn-plan-seatbelt.js";
 import { notifyShellOutput, waitForShellChange } from "./shell-output-wait.js";
 import { shellOutputTotalChars } from "./shell-output-window.js";
 import { resizeShellTask, writeShellTaskInput } from "./shell-task-io.js";

@@ -7,7 +7,7 @@
 import { analyzeSourceDiagnostics } from "../../../diagnostics/post-edit-diagnostics.js";
 import { describeSymbolType } from "../../../lsp/navigation.js";
 import { runFrontdoorDelegate } from "../../frontdoor-delegation.js";
-import { validateSandbox } from "../../workspace-write/guards.js";
+import { validateSandbox } from "../../../workspace/guards.js";
 import { NAVIGATE_MODES, NAVIGATE_VIA_ARG, resolveNavigateCall } from "../../tool-selectors.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
 

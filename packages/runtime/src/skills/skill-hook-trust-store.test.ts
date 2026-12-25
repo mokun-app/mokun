@@ -9,8 +9,8 @@ import {
   canonicalizeSandboxPath,
   resolveSandboxTempPaths,
   resolveToolchainCachePaths
-} from "../tools/shell-sandbox/cache-paths.js";
-import { buildSeatbeltProfile } from "../tools/shell-sandbox/profile-generator.js";
+} from "../sandbox/cache-paths.js";
+import { buildSeatbeltProfile } from "../sandbox/profile-generator.js";
 import { isPathInsideRoot } from "./skill-package-links.js";
 import { computeSkillPackageDigest } from "./skill-hook-package-digest.js";
 import { defaultSkillHookSnapshotsRoot, skillHookSnapshotDir } from "./skill-hook-snapshot.js";

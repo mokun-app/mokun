@@ -12,7 +12,7 @@
  * Two things this plane is NOT:
  *  - a sandbox. A determined attacker can spell any command differently. This
  *    catches accidents and the obvious injection, which is what it is for. The
- *    boundary for credential files is the OS sandbox (`shell-sandbox/
+ *    boundary for credential files is the OS sandbox (`sandbox/
  *    credential-deny.ts`); with one active, naming a credential file in the
  *    project raises no dialog, and this classification is only the courtesy
  *    that remains when there is no sandbox.
@@ -25,15 +25,18 @@ import path from "node:path";
 import { phrase, renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import type { StepProseKey } from "../../display-catalog/step-prose-en.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
-import { expandShellCommandSegments, segmentCommandWord } from "./shell-command-segments.js";
+import {
+  expandShellCommandSegments,
+  segmentCommandWord
+} from "../../sandbox/shell/shell-command-segments.js";
 import { heredocDataLines, pipelineCodeReason, pipelinesOf } from "./shell-pipeline-code.js";
-import { skipAssignmentsAndWrappers } from "./shell-string-carriers.js";
+import { skipAssignmentsAndWrappers } from "../../sandbox/shell/shell-string-carriers.js";
 import { CREDENTIAL_NAME_RE, credentialUseIsHarmless } from "./shell-credential-use.js";
-import { shellWords, type ShellWord } from "./shell-words.js";
-import { canonicalizeSandboxPath } from "../shell-sandbox/cache-paths.js";
-import { linkedWorktreeCommonDir } from "../shell-sandbox/git-protected-paths.js";
+import { shellWords, type ShellWord } from "../../sandbox/shell/shell-words.js";
+import { canonicalizeSandboxPath } from "../../sandbox/cache-paths.js";
+import { linkedWorktreeCommonDir } from "../../sandbox/git-protected-paths.js";
 import { physicalPath, workspaceEntryRemovals } from "./shell-workspace-removal.js";
-import { expandHome } from "../workspace/workspace-path-resolve.js";
+import { expandHome } from "../../workspace/workspace-path-resolve.js";
 import {
   argvDestructiveReason,
   commandLineWords,
@@ -42,7 +45,7 @@ import {
   pipedStatementReason,
   stdinStatementReason,
   type CommandLine
-} from "./shell-safety-commands.js";
+} from "../../sandbox/shell/shell-safety-commands.js";
 
 export type ShellSafetyLevel = "none" | "destructive" | "secret_exposure" | "secret_write";
 

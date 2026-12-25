@@ -7,7 +7,7 @@
 
 import { execFileSync } from "node:child_process";
 
-import { parsePsTable } from "../shell-sandbox/process-tree-memory.js";
+import { parsePsTable } from "../../sandbox/process-tree-memory.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 /** Upper bound on one probe command; the callers are synchronous permission checks. @provenance cap */

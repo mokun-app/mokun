@@ -7,10 +7,7 @@ import { describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 
 import { CheckpointManager } from "../../../checkpoints/checkpoint-manager.js";
-import {
-  ensureSandboxSocketDir,
-  sandboxSocketDirFor
-} from "../../../tools/shell-sandbox/cache-paths.js";
+import { ensureSandboxSocketDir, sandboxSocketDirFor } from "../../../sandbox/cache-paths.js";
 import {
   attributeFailure,
   checkResultText,

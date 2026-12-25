@@ -2,8 +2,8 @@ import type { Dirent } from "node:fs";
 import { readdir, stat as fsStat } from "node:fs/promises";
 import * as path from "node:path";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { DEFAULT_SCAN_IGNORED_DIRS } from "../workspace/workspace-scan-utils.js";
-import { validateSandbox } from "../workspace-write/guards.js";
+import { DEFAULT_SCAN_IGNORED_DIRS } from "../../workspace/workspace-scan-utils.js";
+import { validateSandbox } from "../../workspace/guards.js";
 
 // Binary file extensions that should never be read as text
 const BINARY_EXTENSIONS = new Set([

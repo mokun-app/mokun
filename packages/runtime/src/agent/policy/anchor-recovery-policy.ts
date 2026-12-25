@@ -1,4 +1,4 @@
-import { normalizeWorkspaceRelPath } from "../../tools/workspace/workspace-scan-utils.js";
+import { normalizeWorkspaceRelPath } from "../../workspace/workspace-scan-utils.js";
 
 /**
  * Stale-write recovery helpers for the edit-recovery plane. The write tools own

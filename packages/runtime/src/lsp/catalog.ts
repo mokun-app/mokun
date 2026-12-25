@@ -17,7 +17,7 @@ import {
   resolveBinary,
   type DetectProbe,
   type LspServerSource
-} from "../diagnostics/lsp-detect.js";
+} from "./detect.js";
 import type { ServerConfig, ServerInstallSpec } from "../contracts/lsp-types.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 

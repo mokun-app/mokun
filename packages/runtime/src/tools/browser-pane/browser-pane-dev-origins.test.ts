@@ -7,7 +7,7 @@ import {
 } from "./browser-pane-dev-origins.js";
 import { devServerOriginsOfSession, devServersOfSession } from "./browser-pane-dev-origins.js";
 import { parseLsofListeners, parseNetstatListeners } from "./listening-port-owner.js";
-import { protectSandboxLoopbackPort } from "../shell-sandbox/network-policy.js";
+import { protectSandboxLoopbackPort } from "../../sandbox/network-policy.js";
 
 const fakeTasks = vi.hoisted(() => ({ list: [] as object[] }));
 vi.mock("../definitions/handlers/shell/shell-task-manager.js", () => ({

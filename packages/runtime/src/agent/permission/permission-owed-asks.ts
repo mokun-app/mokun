@@ -1,6 +1,6 @@
 import { egressAskOf, withEgressApproval } from "../../tools/approval/egress-approval.js";
 import { withExternalReadApproval } from "../../tools/approval/external-read-approval.js";
-import { resolveWorkspaceToolPath } from "../../tools/workspace/workspace-path-resolve.js";
+import { resolveWorkspaceToolPath } from "../../workspace/workspace-path-resolve.js";
 import {
   unsandboxedCodeNeedsApproval,
   withUnsandboxedCodeApproval
@@ -8,9 +8,13 @@ import {
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { TOOL_EFFECTS } from "../../tools/tool-effects.js";
 import { externalReadPaths } from "../policy/path-boundary-policy.js";
-import { summarizeControlChanges } from "../../tools/git-control-fingerprint.js";
-import { withGitControlApproval } from "../../tools/git-control-tripwire.js";
-import { checkGitControl, gitRunsProjectCode, withHostGitApproval } from "../../tools/host-git.js";
+import { summarizeControlChanges } from "../../workspace/git-control-fingerprint.js";
+import { withGitControlApproval } from "../../workspace/git-control-tripwire.js";
+import {
+  checkGitControl,
+  gitRunsProjectCode,
+  withHostGitApproval
+} from "../../workspace/host-git.js";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { RiskTier } from "../../permissions/policy-engine.js";
@@ -28,7 +32,7 @@ import type { PermissionRememberRule } from "./permission-ask-types.js";
  * A question a call owes the user whatever the rules and the approval mode say,
  * because it reaches beyond what the sandbox holds: a URL that leaves this
  * machine (`tools/approval/egress-approval.ts`), or git running hooks, filters
- * and config commands the agent wrote (`tools/git-control-tripwire.ts`). The
+ * and config commands the agent wrote (`workspace/git-control-tripwire.ts`). The
  * permission middleware asks it as a forced dialog and runs the call inside
  * `run`, which carries the answer to the handler — never a tool argument, so a
  * model cannot grant it to itself. An ask without a phrase forces no dialog:

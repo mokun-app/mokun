@@ -18,7 +18,7 @@ import {
   scanNoticeMarkers,
   unlistedNoticeMarkers
 } from "../../../../../scripts/release/product-source-scan.mjs";
-import { findWorkspaceFiles } from "../../tools/workspace/workspace-scan-utils.js";
+import { findWorkspaceFiles } from "../../workspace/workspace-scan-utils.js";
 import { HARNESS_NOTICE_HEADS } from "../../utils/control-notice-heads.js";
 import {
   SKILL_RECOVERY_MARKER,

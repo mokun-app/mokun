@@ -56,23 +56,23 @@ const TMPDIR_READ_ONLY: ReadonlyMap<string, string> = new Map([
     "probes case-insensitivity and aliasing of the temp root"
   ],
   [
-    "packages/runtime/src/tools/shell-sandbox/config-confinement.test.ts",
+    "packages/runtime/src/sandbox/config-confinement.test.ts",
     "the OS temp folder is a sandbox profile input under test"
   ],
   [
-    "packages/runtime/src/tools/shell-sandbox/project-consent-files.inventory.test.ts",
+    "packages/runtime/src/sandbox/project-consent-files.inventory.test.ts",
     "names a never-created project path under the temp root"
   ],
   [
-    "packages/runtime/src/tools/shell-sandbox/shell-sandbox.integration.test.ts",
+    "packages/runtime/src/sandbox/shell-sandbox.integration.test.ts",
     "sandbox escape checks name the system temp folder"
   ],
   [
-    "packages/runtime/src/tools/shell-sandbox/shell-sandbox.test.ts",
+    "packages/runtime/src/sandbox/shell-sandbox.test.ts",
     "canonicalizes the host temp folder as a sandbox input"
   ],
   [
-    "packages/runtime/src/tools/shell-sandbox/windows-sandbox.test.ts",
+    "packages/runtime/src/sandbox/windows-sandbox.test.ts",
     "asserts the system temp folder is not a writable root"
   ]
 ]);

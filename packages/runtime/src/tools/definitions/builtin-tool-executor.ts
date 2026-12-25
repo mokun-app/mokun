@@ -1,4 +1,4 @@
-import type { SandboxWideningStore } from "../shell-sandbox/types.js";
+import type { SandboxWideningStore } from "../../sandbox/types.js";
 import type { DesignMediumEntryDeps } from "../../design/design-medium-entry.js";
 import { currentToolWorkspace, outsideWorktreeSink } from "../tool-workspace-scope.js";
 import { type WorkbenchToolDeps } from "./handlers/workbench-tool-handlers.js";
@@ -45,7 +45,7 @@ import type { ResearchPlanner } from "../web/web-digest.js";
 import type { SkillPathLookup } from "../../skills/skill-path-resolve.js";
 import { type ChatDeliverableScope } from "../../chat/chat-session-layout.js";
 import type { ImageAttachment } from "../../image/types.js";
-import { baselineGitControl } from "../host-git.js";
+import { baselineGitControl } from "../../workspace/host-git.js";
 import { resolveEffectiveSessionToolName } from "../session-actions.js";
 import { finalizeShellGovernance, prepareShellGovernance } from "../shell/shell-governance.js";
 import {

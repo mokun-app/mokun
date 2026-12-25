@@ -20,7 +20,7 @@
 import { existsSync, lstatSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { cp, mkdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { FileLock, validateSandbox, validateWriteTarget } from "../workspace-write/guards.js";
+import { FileLock, validateSandbox, validateWriteTarget } from "../../workspace/guards.js";
 import { writeFileAtomicAsync } from "../../utils/atomic-write.js";
 import {
   canonicalizeFsPath,

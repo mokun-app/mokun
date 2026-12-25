@@ -21,7 +21,7 @@ import {
   splitShellCommandSegments,
   stripLeadingEnvAssignments,
   tokenizeSegment
-} from "./shell-command-segments.js";
+} from "../../sandbox/shell/shell-command-segments.js";
 import {
   looksLikeWorkspaceFileSearchSegment,
   searchPathOperands

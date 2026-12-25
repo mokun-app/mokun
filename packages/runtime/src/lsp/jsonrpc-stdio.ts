@@ -9,10 +9,7 @@ import {
   type DeadlineBounds,
   type OpClass
 } from "../utils/learned-deadline.js";
-import {
-  getShellSandboxRuntimeConfig,
-  resolveShellSpawnPlan
-} from "../tools/shell-sandbox/index.js";
+import { getShellSandboxRuntimeConfig, resolveShellSpawnPlan } from "../sandbox/index.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 
 /**

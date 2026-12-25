@@ -16,7 +16,7 @@ import {
 } from "../../../symbols/index.js";
 import { canonicalizePathBearingArgs } from "../../tool-arg-normalize.js";
 import { attachWrittenPaths } from "../../tool-effects.js";
-import { validateWriteTarget } from "../../workspace-write/guards.js";
+import { validateWriteTarget } from "../../../workspace/guards.js";
 import { resolveWriteTarget } from "../write-target.js";
 import type { ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
 import { notifyWorkspaceAgentEdit } from "../workspace-tools.js";

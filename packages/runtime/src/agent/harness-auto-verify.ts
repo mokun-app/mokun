@@ -36,7 +36,7 @@ import {
   recordVerificationEvidence
 } from "./evidence/verification-evidence.js";
 import { recordCountsAsPass, type EvidenceLedger } from "./evidence/evidence-ledger.js";
-import { runWithUserCommandAbort } from "../platform/run-user-command.js";
+import { runWithUserCommandAbort } from "../sandbox/run-user-command.js";
 
 import { buildCheckResult, servedSourceResult } from "./auto-verify-result.js";
 import {

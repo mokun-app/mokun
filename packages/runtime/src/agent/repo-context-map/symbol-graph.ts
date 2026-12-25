@@ -10,7 +10,7 @@ import type {
   WeightedEdge
 } from "./types.js";
 import { readProjectStateText } from "../../project-state/project-state-dir.js";
-import { admitIndexedRelPath } from "../../tools/workspace/workspace-scan-utils.js";
+import { admitIndexedRelPath } from "../../workspace/workspace-scan-utils.js";
 import { HARNESS_FILE_MAX_BYTES } from "../../utils/harness-fs.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 

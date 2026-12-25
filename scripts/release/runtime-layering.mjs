@@ -52,7 +52,10 @@ export const RUNTIME_LAYERS = [
       "speech",
       "docsync",
       "diagnostics",
-      "support"
+      "support",
+      "workspace",
+      "sandbox",
+      "lsp"
     ]
   },
   {
@@ -62,7 +65,6 @@ export const RUNTIME_LAYERS = [
       "permissions",
       "skills",
       "mcp",
-      "lsp",
       "checkpoints",
       "attachments",
       "project-knowledge",

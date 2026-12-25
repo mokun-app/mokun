@@ -1,4 +1,4 @@
-import { normalizeWorkspaceRelPath } from "../../tools/workspace/workspace-scan-utils.js";
+import { normalizeWorkspaceRelPath } from "../../workspace/workspace-scan-utils.js";
 import { foreignSourcePathsFromCall } from "./foreign-source-paths.js";
 import { listedFileBlocks } from "./listed-file-blocks.js";
 import { callListsMatchedFiles, capturesExternalPixels, readPathsOfCall } from "./result-origin.js";

@@ -29,10 +29,10 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
-import { expandShellCommandSegments } from "./shell-command-segments.js";
-import { parseShell, type ShellUnit, type ShellWord } from "./shell-parse.js";
+import { expandShellCommandSegments } from "../../sandbox/shell/shell-command-segments.js";
+import { parseShell, type ShellUnit, type ShellWord } from "../../sandbox/shell/shell-parse.js";
 import { isProvablyReadOnlyShellCommand } from "./shell-read-only.js";
-import { canonicalizeSandboxPath } from "../shell-sandbox/cache-paths.js";
+import { canonicalizeSandboxPath } from "../../sandbox/cache-paths.js";
 
 /** Builtins that move the shell without a `cd`, change how `cd` reads its operand, or run text the parser did not list. */
 const ENDS_PROOF = new Set(

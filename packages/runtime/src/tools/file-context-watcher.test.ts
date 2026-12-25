@@ -8,7 +8,7 @@ import {
   stopAllFileContextWatchers,
   type SessionReadTrackers
 } from "./file-context-watcher.js";
-import { ReadStateTracker } from "./workspace-write/guards.js";
+import { ReadStateTracker } from "../workspace/guards.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 describe("FileContextWatcher", () => {

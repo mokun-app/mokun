@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { runUserCommand } from "../../platform/run-user-command.js";
+import { runUserCommand } from "../../sandbox/run-user-command.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { opClass } from "../../utils/learned-deadline.js";
 import { satisfiesSemverRange } from "../../utils/semver-range.js";

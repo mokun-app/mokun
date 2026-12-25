@@ -38,7 +38,7 @@ import {
   toListingEntry
 } from "../../workspace/workspace-listing.js";
 import { didYouMeanHint } from "../../workspace-read/utils.js";
-import { validateSandbox } from "../../workspace-write/guards.js";
+import { validateSandbox } from "../../../workspace/guards.js";
 import { getWorkspaceReader } from "../workspace-tools.js";
 import { asStringArray } from "../../../utils/tool-arg-utils.js";
 import { runFrontdoorDelegate } from "../../frontdoor-delegation.js";

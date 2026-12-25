@@ -20,13 +20,13 @@
  * "quality Done-deny fails open".
  */
 
-import { normalizeWorkspaceRelPath } from "../../../tools/workspace/workspace-scan-utils.js";
+import { normalizeWorkspaceRelPath } from "../../../workspace/workspace-scan-utils.js";
 import {
   createSubAgentWorktree,
   removeSubAgentWorktree
 } from "../../sub-agent/sub-agent-worktree.js";
 import type { PreRunTreeSource } from "../types.js";
-import { withSandboxTempOf } from "../../../tools/shell-sandbox/index.js";
+import { withSandboxTempOf } from "../../../sandbox/index.js";
 import type { VerifyBaselineRunner } from "../../../tools/project-verify-baseline.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 

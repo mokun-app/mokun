@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { jsonrepair } from "jsonrepair";
 
-import { findWorkspaceFiles, isTestFilePath } from "../../tools/workspace/workspace-scan-utils.js";
+import { findWorkspaceFiles, isTestFilePath } from "../../workspace/workspace-scan-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { asRecord } from "../../utils/unknown-record.js";
 import type { ComponentProp } from "../design-system-components.js";

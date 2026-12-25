@@ -15,7 +15,7 @@ import path from "node:path";
 import ignoreModule, { type Ignore } from "ignore";
 
 import { gitDeadline } from "../../platform/learned-exec.js";
-import { hostGitLearned } from "../../tools/host-git.js";
+import { hostGitLearned } from "../../workspace/host-git.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { HARNESS_OWNED_DIRECTORIES } from "./path-boundary-policy.js";
 import { trimTrailing } from "../../utils/char-trim.js";

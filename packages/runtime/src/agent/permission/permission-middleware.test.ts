@@ -18,7 +18,7 @@ import { lookupMcpToolRisk } from "../../tools/mcp-tool-policy.js";
 import { runWithToolWorkspace } from "../../tools/tool-workspace-scope.js";
 import { runAsSubAgentWorker } from "../../tools/definitions/handlers/shell/shell-task-owner.js";
 import { textPhrase } from "../../display-catalog/render-phrase.js";
-import { resolveDeferredExecutionPaths } from "../../tools/shell-sandbox/cache-paths.js";
+import { resolveDeferredExecutionPaths } from "../../sandbox/cache-paths.js";
 import { resolvePermissionAskPreflight } from "./permission-ask-policy.js";
 import {
   createSessionShellGrants,

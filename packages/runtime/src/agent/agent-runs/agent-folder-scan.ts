@@ -4,7 +4,7 @@
 import { readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
-import { expandHome } from "../../tools/workspace/workspace-path-resolve.js";
+import { expandHome } from "../../workspace/workspace-path-resolve.js";
 import { folderPathProblem } from "./folder-scope.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 

@@ -82,7 +82,7 @@ enum GitPathStatus: Equatable {
 }
 
 /// The one argv prefix for a host-side `git` read. Mirrors the runtime's
-/// inspect overrides (`HOST_GIT_INSPECT_CONFIG` in `tools/host-git.ts`): a
+/// inspect overrides (`HOST_GIT_INSPECT_CONFIG` in `workspace/host-git.ts`): a
 /// sandboxed shell can write `.git/config`, and a later host `git status`
 /// would run whatever it names (`core.fsmonitor`, `core.hooksPath`).
 enum HostGit {
