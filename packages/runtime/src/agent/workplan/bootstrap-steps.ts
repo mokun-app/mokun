@@ -1,7 +1,7 @@
 import { readSpecGoal } from "./spec-distill.js";
 import { REQUEST_PLACEHOLDER_STEP_ID } from "./step-identity.js";
 import type { WorkplanEpoch, WorkplanStep } from "./types.js";
-import type { WorkspaceOccupancy } from "../task-harness/task-harness-types.js";
+import type { WorkspaceOccupancy } from "../../contracts/task-shape.js";
 
 const GENERIC_DEFAULT_STEPS: WorkplanStep[] = [
   {
@@ -47,7 +47,7 @@ export function seedImplementationSteps(
   _options: {
     userMessage: string;
     stackId?: string;
-    servingClass?: import("../task-harness/task-harness-types.js").ServingClass;
+    servingClass?: import("../../contracts/task-shape.js").ServingClass;
   }
 ): WorkplanEpoch {
   const hasPlanSteps = epoch.steps.some((step) => !Array.isArray(step.allowedPatterns));

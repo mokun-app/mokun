@@ -6,7 +6,7 @@
 
 import path from "node:path";
 import type { Node } from "web-tree-sitter";
-import { loadRequiredLanguageParsers } from "../symbols/language-parser.js";
+import { loadRequiredLanguageParsers } from "./language-parser.js";
 import { escapeRegExp } from "../utils/literal-string.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { truncate } from "../utils/text-utils.js";

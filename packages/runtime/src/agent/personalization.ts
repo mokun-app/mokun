@@ -7,7 +7,7 @@ import {
 } from "../settings/app-settings.js";
 import { graphemeCutIndex } from "../utils/text-segmentation.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { neutralizeControlMarkers } from "./provenance/control-marker-neutralizer.js";
+import { neutralizeControlMarkers } from "../utils/control-marker-neutralizer.js";
 import { stripHiddenText } from "./provenance/hidden-text-sanitizer.js";
 
 /**

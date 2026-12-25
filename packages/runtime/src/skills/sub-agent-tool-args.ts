@@ -8,9 +8,9 @@
  * MoE models emit.
  */
 
-import { latinEquivalentCutIndex } from "../../utils/text-segmentation.js";
-import type { SubAgentType } from "../sub-agent/types.js";
-import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
+import type { SubAgentType } from "../contracts/task-shape.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export interface SpawnSubAgentArgs {
   /** The full brief the sub-agent works from. */

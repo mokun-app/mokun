@@ -32,7 +32,7 @@ import {
   SNIFF_VIEW_EXAMPLES,
   decideActClassRefinement,
   scoreActClassSemantic
-} from "../../agent/task-harness/task-harness-semantic.js";
+} from "../task-harness-semantic.js";
 import {
   DELIVERABLE_FAMILY_ANTI,
   DELIVERABLE_FAMILY_EXAMPLES,

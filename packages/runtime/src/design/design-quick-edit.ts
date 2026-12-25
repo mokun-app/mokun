@@ -10,7 +10,7 @@
  * edited text out; the write is the Design tab's one user-write path.
  */
 
-import { neutralizeControlMarkers } from "../agent/provenance/control-marker-neutralizer.js";
+import { neutralizeControlMarkers } from "../utils/control-marker-neutralizer.js";
 import {
   pickedElementSelector,
   type PickedElement

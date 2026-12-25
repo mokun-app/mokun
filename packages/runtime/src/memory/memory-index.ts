@@ -8,7 +8,7 @@
  * same bytes on every submit.
  */
 
-import { neutralizeControlMarkers } from "../agent/provenance/control-marker-neutralizer.js";
+import { neutralizeControlMarkers } from "../utils/control-marker-neutralizer.js";
 import { countTokens } from "../utils/tokenizer.js";
 import { isHumanAuthored } from "./memory-write-pipeline.js";
 import type { MemoryRecord } from "./types.js";

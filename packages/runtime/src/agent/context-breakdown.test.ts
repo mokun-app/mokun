@@ -8,7 +8,7 @@ import { buildSystemPrompt } from "./prompts/system-prompts.js";
 import { wrapSkillBody } from "../skills/skill-history.js";
 import { CONTEXT_BRIDGE_HEADER } from "./orchestrator/history/history-manager-types.js";
 import { estimatePromptTokens } from "./orchestrator/provider-payload-policy.js";
-import { prepareControlInjection } from "./provenance/control-injection.js";
+import { prepareControlInjection } from "../utils/control-injection.js";
 
 function tool(name: string, description: string): ProviderToolDefinition {
   return {

@@ -1,4 +1,4 @@
-import { extractRegexSkeleton } from "../../file-skeleton.js";
+import { extractRegexSkeleton } from "../../../symbols/file-skeleton.js";
 import {
   describeFoundSymbols,
   getFileSkeletonAst,

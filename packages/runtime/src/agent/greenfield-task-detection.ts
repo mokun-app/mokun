@@ -26,7 +26,7 @@ import {
   applyGoalPin,
   refineActClassSemantic,
   refineQualityPassRequested
-} from "./task-harness/task-harness-semantic.js";
+} from "../embeddings/task-harness-semantic.js";
 import type { ContrastiveEmbedFn } from "../embeddings/contrastive-match.js";
 import type {
   ServingClass,

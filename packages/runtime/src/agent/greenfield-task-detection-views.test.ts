@@ -20,7 +20,7 @@ import {
   applyGoalPin,
   refineActClassSemantic,
   refineQualityPassRequested
-} from "./task-harness/task-harness-semantic.js";
+} from "../embeddings/task-harness-semantic.js";
 import {
   actClassRunGoal,
   resolveOpenRunGoal,

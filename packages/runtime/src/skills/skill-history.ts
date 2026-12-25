@@ -7,7 +7,7 @@
  * reducers that re-seat a still-active body after compaction.
  */
 
-import { FULLWIDTH_LEFT_BRACKET } from "../agent/provenance/control-marker-neutralizer.js";
+import { FULLWIDTH_LEFT_BRACKET } from "../utils/control-marker-neutralizer.js";
 
 const OPEN = "[skill body: ";
 const CLOSE = "[/skill body]";

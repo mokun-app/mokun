@@ -9,23 +9,11 @@
 
 import type { DeliverableFamily } from "./task-harness-deliverable-view.js";
 import type { RunGoal } from "../policy/run-goal-policy.js";
+import type { ServingClass, UserActClass, WorkspaceOccupancy } from "../../contracts/task-shape.js";
 
 export type { RunGoal };
 
-export type WorkspaceOccupancy = "empty" | "sparse" | "existing";
-
-/**
- * What the *user* asked this submit to do.
- * `greenfield_build` also requires empty/sparse occupancy — message language
- * alone is not enough on a live tree.
- */
-export type UserActClass = "ask" | "bounded_act" | "until_done" | "bug_report" | "greenfield_build";
-
-/**
- * How this submit is served — never a model-id fork (`gpt-5.6`, …).
- * Loopback + unknown/fragile → local_fragile (KV-safe defaults).
- */
-export type ServingClass = "local_fragile" | "local_capable" | "hosted";
+export type { ServingClass, UserActClass, WorkspaceOccupancy };
 
 export interface TaskHarnessContext {
   largeTask: boolean;

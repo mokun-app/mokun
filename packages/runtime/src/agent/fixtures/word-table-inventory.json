@@ -41,7 +41,7 @@
       "kind": "harness-vocabulary",
       "note": "bridge section format the harness asks for"
     },
-    "agent/provenance/control-notice-heads.ts": {
+    "utils/control-notice-heads.ts": {
       "count": 1,
       "kind": "code-or-enum",
       "note": "the harness's own notice-head tokens, kept equal to the source by control-markers.inventory.test.ts"

@@ -93,7 +93,7 @@ const CONTRASTIVE_CALLERS = new Set([
   "embeddings/index.ts",
   "embeddings/calibrate-contrastive-intent.ts",
   "embeddings/calibration/run-threshold-calibration.ts",
-  "agent/task-harness/task-harness-semantic.ts",
+  "embeddings/task-harness-semantic.ts",
   // Submit view: the spec-driven artifact family of a chat request (routing hint).
   "agent/task-harness/task-harness-deliverable-view.ts"
 ]);
@@ -105,13 +105,11 @@ describe("contrastive intent inventory", () => {
     );
     expect(callers.filter((rel) => !CONTRASTIVE_CALLERS.has(rel))).toEqual([]);
     // The act-class overlay is a real caller, not a lookalike.
-    expect(callers).toContain("agent/task-harness/task-harness-semantic.ts");
+    expect(callers).toContain("embeddings/task-harness-semantic.ts");
   });
 
   it("keeps cosine math out of the act-class overlay", () => {
-    const semantic = SOURCES.find(
-      ({ rel }) => rel === "agent/task-harness/task-harness-semantic.ts"
-    )!;
+    const semantic = SOURCES.find(({ rel }) => rel === "embeddings/task-harness-semantic.ts")!;
     expect(declaresFunctionNamed(semantic.rel, semantic.text, /^cosine/)).toBe(false);
   });
 
@@ -137,8 +135,7 @@ describe("contrastive intent inventory", () => {
   });
 
   it("never copies an act-class prototype into its anti set", async () => {
-    const { ACT_CLASS_ANTI, ACT_CLASS_EXAMPLES } =
-      await import("../agent/task-harness/task-harness-semantic.js");
+    const { ACT_CLASS_ANTI, ACT_CLASS_EXAMPLES } = await import("./task-harness-semantic.js");
     const labeled = new Set(ACT_CLASS_EXAMPLES.map((example) => example.text.trim().toLowerCase()));
     expect(ACT_CLASS_ANTI.filter((anti) => labeled.has(anti.trim().toLowerCase()))).toEqual([]);
   });

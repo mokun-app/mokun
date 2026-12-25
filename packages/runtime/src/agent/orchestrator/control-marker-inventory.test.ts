@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { MARKER_SIGNAL_KINDS, resolveControlSignal } from "./control-arbitration.js";
-import { HARNESS_NOTICE_HEADS, NOTICE_HEAD_TRAITS } from "../provenance/control-notice-heads.js";
+import { HARNESS_NOTICE_HEADS, NOTICE_HEAD_TRAITS } from "../../utils/control-notice-heads.js";
 
 describe("control marker inventory", () => {
   it("maps every registered marker to a structured family", () => {

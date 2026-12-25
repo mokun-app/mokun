@@ -11,7 +11,7 @@ import type { ProviderMessage } from "../../provider/openai-compatible-gateway.j
 import { buildComposerCommandContext, resolveComposerControlAction } from "../commands.js";
 import { handleSlashCommand } from "../slash-handlers.js";
 import { toStoreDocumentAttachment } from "./composer-resume.js";
-import { ensureTodoObligationEpoch } from "../todo-obligation-scope.js";
+import { ensureTodoObligationEpoch } from "../presentation/todo-obligation-scope.js";
 import { buildAttachmentEvidenceDirective } from "../attachment-evidence-directive.js";
 import { prepareTurnAttachments, turnAttachmentFacts } from "./send-composer-attachments.js";
 import { buildSkillTurnDirectives } from "../../skills/skill-turn-directives.js";

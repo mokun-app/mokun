@@ -15,8 +15,11 @@ import {
   segmentWords
 } from "../../utils/text-segmentation.js";
 import { removeSpans } from "../../utils/text-utils.js";
-import { NOTICE_HEAD_TRAITS } from "./control-notice-heads.js";
-import { controlInjectionBodies, textContainsControlCanary } from "./control-injection.js";
+import { NOTICE_HEAD_TRAITS } from "../../utils/control-notice-heads.js";
+import {
+  controlInjectionBodies,
+  textContainsControlCanary
+} from "../../utils/control-injection.js";
 
 const SYSTEM_REMINDER_OPEN_RE = /<system-reminder>/gi;
 const SYSTEM_REMINDER_CLOSE_RE = /<\/system-reminder>/gi;

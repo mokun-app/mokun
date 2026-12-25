@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { resetLanguageParserCacheForTests } from "../symbols/language-parser.js";
+import { resetLanguageParserCacheForTests } from "./language-parser.js";
 import { extractFileSkeleton, extractRegexSkeleton, extractSymbolRange } from "./file-skeleton.js";
 
 afterEach(() => resetLanguageParserCacheForTests());

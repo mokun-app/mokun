@@ -3,7 +3,7 @@
  * control markers defanged, secrets masked. Adapters call these and never
  * touch raw export text themselves.
  */
-import { neutralizeControlMarkers } from "../agent/provenance/control-marker-neutralizer.js";
+import { neutralizeControlMarkers } from "../utils/control-marker-neutralizer.js";
 import { stripHiddenText } from "../agent/provenance/hidden-text-sanitizer.js";
 import { redactSecretText } from "../utils/redaction.js";
 import { asRecord } from "../utils/unknown-record.js";

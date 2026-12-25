@@ -13,7 +13,7 @@ import type { SubmitInputHost } from "./host-submit-input-state.js";
 import { isAttachmentContextBlock } from "./tail-volatility.js";
 import { resolveRecoveryRunControl, resolveRunControlKey } from "./run-control-recovery.js";
 import { resolveControlSignal, type ControlSignalKind } from "./control-arbitration.js";
-import { createControlCanary, prepareControlInjection } from "../provenance/control-injection.js";
+import { createControlCanary, prepareControlInjection } from "../../utils/control-injection.js";
 import { deliverControlsToHistory } from "./run-control-delivery.js";
 import { enforceAutoKeyedRunControlCap } from "./run-control-pressure.js";
 import {

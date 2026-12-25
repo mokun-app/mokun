@@ -2,7 +2,7 @@ import { latinEquivalentCutIndex, latinEquivalentLength } from "../../utils/text
 import { access } from "node:fs/promises";
 import path from "node:path";
 
-import { neutralizeControlMarkers } from "../provenance/control-marker-neutralizer.js";
+import { neutralizeControlMarkers } from "../../utils/control-marker-neutralizer.js";
 import { classifySubAgentResult } from "./sub-agent-partial.js";
 import { isPathInsideRoot } from "../../skills/skill-package-links.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";

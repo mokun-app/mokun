@@ -2,7 +2,7 @@ import path from "node:path";
 import type { Node, QueryMatch } from "web-tree-sitter";
 import { formatLineForModel } from "../utils/line-hashing.js";
 import { AnchorStateManager } from "../tools/anchor-state-manager.js";
-import { extractSymbolRange } from "../tools/file-skeleton.js";
+import { extractSymbolRange } from "./file-skeleton.js";
 import { readDecodedText } from "../utils/text-file-codec.js";
 import { loadRequiredLanguageParsers, type LanguageParserMap } from "./language-parser.js";
 import { parseFileDefinitions } from "./parse-file.js";

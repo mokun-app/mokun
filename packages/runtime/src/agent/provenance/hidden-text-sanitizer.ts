@@ -19,7 +19,7 @@
  */
 
 import { stripToolVisionMarker } from "../../tools/tool-result-vision.js";
-import { neutralizeControlMarkers } from "./control-marker-neutralizer.js";
+import { neutralizeControlMarkers } from "../../utils/control-marker-neutralizer.js";
 
 const TAG_CHARACTERS_RE = /[\u{E0000}-\u{E007F}]/gu;
 const BIDI_CONTROLS_RE = /[\u202A-\u202E\u2066-\u2069\u200E\u200F\u061C]/gu;

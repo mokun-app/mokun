@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ContrastiveEmbedFn } from "../../embeddings/contrastive-match.js";
+import type { ContrastiveEmbedFn } from "./contrastive-match.js";
 import {
   ACT_CLASS_ANTI,
   ACT_CLASS_EXAMPLES,

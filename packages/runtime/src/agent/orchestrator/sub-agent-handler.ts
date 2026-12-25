@@ -28,7 +28,7 @@ import {
   parseSpawnSubAgentArgs,
   parseSubAgentTaskArgs,
   type SpawnSubAgentArgs
-} from "./sub-agent-tool-args.js";
+} from "../../skills/sub-agent-tool-args.js";
 import type { ResolveCapabilityCall } from "./capability-call-admission.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import {
@@ -54,7 +54,7 @@ import {
   type SubAgentEntry
 } from "./sub-agent-run-lifecycle.js";
 
-export { parseSpawnSubAgentArgs } from "./sub-agent-tool-args.js";
+export { parseSpawnSubAgentArgs } from "../../skills/sub-agent-tool-args.js";
 
 const MAX_KEPT_SESSIONS = 16; // @provenance cap
 

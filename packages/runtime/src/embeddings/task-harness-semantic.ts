@@ -14,9 +14,9 @@
 
 import { createHash } from "node:crypto";
 
-import { failOpenBounds, withLearnedDeadline } from "../../utils/deadline.js";
-import { opClass } from "../../utils/learned-deadline.js";
-import { EMBED_OVERLAY_DEADLINE_MS } from "../../embeddings/embedding-policy.js";
+import { failOpenBounds, withLearnedDeadline } from "../utils/deadline.js";
+import { opClass } from "../utils/learned-deadline.js";
+import { EMBED_OVERLAY_DEADLINE_MS } from "./embedding-policy.js";
 import {
   CONTRASTIVE_MIN_QUERY_CHARS,
   contrastiveQueryLength,
@@ -26,8 +26,8 @@ import {
   matchContrastiveIntents,
   type ContrastiveEmbedFn,
   type ContrastiveRankedMatch
-} from "../../embeddings/contrastive-match.js";
-import type { UserActClass, WorkspaceOccupancy } from "./task-harness-types.js";
+} from "./contrastive-match.js";
+import type { UserActClass, WorkspaceOccupancy } from "../contracts/task-shape.js";
 
 /**
  * Labeled prototypes. Short abstract defect shapes ("It doesn't open

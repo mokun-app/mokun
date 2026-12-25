@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseSpawnSubAgentArgs } from "./orchestrator/sub-agent-tool-args.js";
+import { parseSpawnSubAgentArgs } from "../skills/sub-agent-tool-args.js";
 import { forkSkillSpawnCall, loadSkillCallTarget } from "./skill-fork.js";
 
 const loadSkill = (args: unknown) => ({

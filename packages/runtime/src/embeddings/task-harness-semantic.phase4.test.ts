@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { ContrastiveEmbedFn } from "../../embeddings/contrastive-match.js";
-import { classifyUserActClass } from "./task-harness-act-class.js";
+import type { ContrastiveEmbedFn } from "./contrastive-match.js";
+import { classifyUserActClass } from "../agent/task-harness/task-harness-act-class.js";
 import {
   ACT_CLASS_ANTI,
   ACT_CLASS_BUG_VIEW_MIN_QUERY_CHARS,
@@ -14,7 +14,7 @@ import {
   refineActClassSemantic,
   type ActClassSemanticScores
 } from "./task-harness-semantic.js";
-import type { UserActClass } from "./task-harness-types.js";
+import type { UserActClass } from "../agent/task-harness/task-harness-types.js";
 
 /**
  * Controlled vectors: every prototype embeds to its LABEL's axis (looked up in
@@ -179,7 +179,10 @@ interface CalibrationFixture {
 }
 
 const fixture = JSON.parse(
-  readFileSync(new URL("../fixtures/act-class-gemma-calibration.json", import.meta.url), "utf8")
+  readFileSync(
+    new URL("../agent/fixtures/act-class-gemma-calibration.json", import.meta.url),
+    "utf8"
+  )
 ) as CalibrationFixture;
 
 function rowsIn(prefix: string) {

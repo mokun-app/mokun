@@ -28,16 +28,11 @@
 
 import type { RunControlEntry } from "./phases/types.js";
 import type { RunSteeringState } from "./loop-turn/loop-turn-steering-state.js";
-import { NOTICE_HEAD_TRAITS } from "../provenance/control-notice-heads.js";
+import { NOTICE_HEAD_TRAITS } from "../../utils/control-notice-heads.js";
 import { isAttachmentContextBlock } from "./tail-volatility.js";
+import type { ControlSignalKind } from "../../contracts/task-shape.js";
 
-export type ControlSignalKind =
-  | "safety_block"
-  | "recovery"
-  | "verification_follow_up"
-  | "task_follow_up"
-  | "optimization_nudge"
-  | "informational_note";
+export type { ControlSignalKind };
 
 export type ControlSignalPriority = 0 | 1 | 2 | 3 | 4 | 5;
 

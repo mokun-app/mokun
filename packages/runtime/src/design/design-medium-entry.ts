@@ -7,7 +7,7 @@ import {
   normalizeArtifactCraftFamily
 } from "../agent/artifact-craft-policy.js";
 import { designSkillsServeChat } from "../agent/harness-strictness.js";
-import type { ServingClass } from "../agent/task-harness/task-harness-types.js";
+import type { ServingClass } from "../contracts/task-shape.js";
 import type { OpenedSkill } from "../skills/types.js";
 import { scaleToolBudget } from "../utils/tool-call-context.js";
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../utils/text-segmentation.js";

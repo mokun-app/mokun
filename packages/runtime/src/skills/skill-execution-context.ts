@@ -14,8 +14,8 @@
  * the user switched it off), so the directive is conditional.
  */
 
-import type { SubAgentType } from "../agent/sub-agent/types.js";
-import { normalizeSubAgentType } from "../agent/orchestrator/sub-agent-tool-args.js";
+import type { SubAgentType } from "../contracts/task-shape.js";
+import { normalizeSubAgentType } from "./sub-agent-tool-args.js";
 
 export type SkillExecutionContext = "fork";
 

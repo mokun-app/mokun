@@ -7,7 +7,7 @@
  * "Today" lives on the Context Epoch date source, not this fragment.
  */
 
-import { neutralizeControlMarkers } from "../agent/provenance/control-marker-neutralizer.js";
+import { neutralizeControlMarkers } from "../utils/control-marker-neutralizer.js";
 import { isForeignMemoryWorkspace } from "./memory-link-scope.js";
 import type { MemoryRecord } from "./types.js";
 

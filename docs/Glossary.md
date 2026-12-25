@@ -19,7 +19,7 @@ Three words come up in every entry:
 ## Act class
 
 - **Meaning:** what the user asked this submit to do: `ask`, `bounded_act`, `until_done`, `bug_report` or `greenfield_build`. Decided from disk facts and pasted failure output, with the [contrastive overlay](#contrastive-overlay) as a hint, never from keyword lists.
-- **Owners:** `agent/task-harness/task-harness-act-class.ts`, `agent/task-harness/task-harness-semantic.ts`, `agent/task-harness/task-harness-types.ts` (`UserActClass`).
+- **Owners:** `agent/task-harness/task-harness-act-class.ts`, `embeddings/task-harness-semantic.ts`, `agent/task-harness/task-harness-types.ts` (`UserActClass`).
 - **Not to be confused with:** the _run goal_ (`change` or `investigate`, `agent/policy/run-goal-policy.ts`), which says what the request ends in (a workspace change or an answer); a [serving class](#serving-class), which describes the model, not the request.
 
 ## Agent run
@@ -74,7 +74,7 @@ Three words come up in every entry:
 ## Contrastive overlay
 
 - **Meaning:** an embedding-similarity hint that compares a user text with labeled examples and plain-chat counter-examples. It is language-independent, fails open, and only promotes a reading on a clear lead; it never classifies the job.
-- **Owners:** `embeddings/contrastive-match.ts`, `agent/task-harness/task-harness-semantic.ts`, `agent/task-harness/task-harness-deliverable-view.ts`; calibration rules in `packages/runtime/src/embeddings/AGENTS.md`.
+- **Owners:** `embeddings/contrastive-match.ts`, `embeddings/task-harness-semantic.ts`, `agent/task-harness/task-harness-deliverable-view.ts`; calibration rules in `packages/runtime/src/embeddings/AGENTS.md`.
 
 ## Design folder
 

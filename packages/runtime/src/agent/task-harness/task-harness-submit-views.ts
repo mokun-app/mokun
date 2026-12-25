@@ -8,7 +8,10 @@
  */
 
 import type { ContrastiveEmbedFn } from "../../embeddings/contrastive-match.js";
-import { refineInvestigateGoal, resolveWebIntentSemantic } from "./task-harness-semantic.js";
+import {
+  refineInvestigateGoal,
+  resolveWebIntentSemantic
+} from "../../embeddings/task-harness-semantic.js";
 import type {
   RunGoal,
   RunGoalSource,

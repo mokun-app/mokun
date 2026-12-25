@@ -6,7 +6,7 @@
  * turns kept when the budget runs out. Every cut says so in the text.
  * Readers: `mokun_read_chat` (external MCP clients) and `read_session`.
  */
-import { neutralizeControlMarkers } from "../provenance/control-marker-neutralizer.js";
+import { neutralizeControlMarkers } from "../../utils/control-marker-neutralizer.js";
 import {
   collectExportTurns,
   type ExportTurn,

@@ -9,7 +9,7 @@ import { extractWebCitations, withDeclaredSources } from "../formatters/citation
 import type { ToolResultAgentEvent } from "../events.js";
 import { normalizeTodoListInput } from "../../tools/todo-list-input.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
-import { tagTodosForActiveEpoch } from "../todo-obligation-scope.js";
+import { tagTodosForActiveEpoch } from "../presentation/todo-obligation-scope.js";
 import { truncate } from "../../utils/text-utils.js";
 import {
   buildToolPresentation,

@@ -21,7 +21,7 @@ import {
   decideActClassRefinement,
   scoreActClassSemantic,
   type ActClassSemanticScores
-} from "../agent/task-harness/task-harness-semantic.js";
+} from "./task-harness-semantic.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 
 const POSITIVES: Array<{ label: string; text: string }> = [

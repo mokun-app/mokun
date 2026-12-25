@@ -102,7 +102,7 @@ export interface StateSnapshot extends CatalogSnapshotFields {
   resumeUnavailableReason: string | undefined;
   activeSkills: Array<{ id: string; name: string }> | undefined;
   activeSubAgents: unknown[];
-  /** `WireTodo[]` (`agent/todo-obligation-scope.ts`): each item carries `current` — whether it belongs to the active submit. */
+  /** `WireTodo[]` (`agent/presentation/todo-obligation-scope.ts`): each item carries `current` — whether it belongs to the active submit. */
   todos: unknown[];
   activeTodoObligationEpochId: string | null;
   isPaused: boolean;

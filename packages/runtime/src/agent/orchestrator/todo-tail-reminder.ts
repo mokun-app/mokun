@@ -5,7 +5,7 @@
  */
 
 import { formatTodoListForPrompt, type TodoItem } from "../../tools/todo.js";
-import { filterTodosForActiveEpoch } from "../todo-obligation-scope.js";
+import { filterTodosForActiveEpoch } from "../presentation/todo-obligation-scope.js";
 import type { ToolRegistry } from "../tool-registry.js";
 
 export interface TodoTailHost {

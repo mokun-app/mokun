@@ -178,7 +178,7 @@ const CLASSIFIER_OWNERS = new Set([
   // The snapshot owner's submit-text views, split out for size only.
   "agent/task-harness/task-harness-submit-views.ts",
   "agent/task-harness/task-harness-act-class.ts",
-  "agent/task-harness/task-harness-semantic.ts",
+  "embeddings/task-harness-semantic.ts",
   "agent/standalone-html-policy.ts",
   "agent/policy/run-goal-policy.ts",
   "agent/verification-check-family.ts"

@@ -8,7 +8,7 @@ import path from "node:path";
 import type { AgentState, StoreDocumentAttachment } from "../store/agent-store.js";
 import type { ImageAttachment } from "../../image/types.js";
 import type { DocumentKind, DocumentUnit } from "../../tools/document/types.js";
-import { filterTodosForActiveEpoch } from "../todo-obligation-scope.js";
+import { filterTodosForActiveEpoch } from "../presentation/todo-obligation-scope.js";
 import { userAuthoredText } from "../user-authored-text.js";
 
 export interface DocumentAttachmentContext extends StoreDocumentAttachment {

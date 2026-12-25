@@ -19,12 +19,12 @@ import {
   unlistedNoticeMarkers
 } from "../../../../../scripts/release/product-source-scan.mjs";
 import { findWorkspaceFiles } from "../../tools/workspace/workspace-scan-utils.js";
-import { HARNESS_NOTICE_HEADS } from "./control-notice-heads.js";
+import { HARNESS_NOTICE_HEADS } from "../../utils/control-notice-heads.js";
 import {
   SKILL_RECOVERY_MARKER,
   parseSkillRecoveryReport
 } from "../../skills/skill-build-recovery.js";
-import { neutralizeControlMarkers } from "./control-marker-neutralizer.js";
+import { neutralizeControlMarkers } from "../../utils/control-marker-neutralizer.js";
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const REPO_ROOT = path.resolve(SRC, "../../..");
@@ -68,7 +68,7 @@ describe("control marker inventory", () => {
     const written = new Set<string>();
     for (const relative of files) {
       if (relative.endsWith(".test.ts") || relative.endsWith(".d.ts")) continue;
-      if (relative === "agent/provenance/control-notice-heads.ts") continue;
+      if (relative === "utils/control-notice-heads.ts") continue;
       if (NOT_NOTICE_SOURCES.some((prefix) => relative.startsWith(prefix))) continue;
       for (const text of lineInitialLiteralTexts(readFileSync(path.join(SRC, relative), "utf8"))) {
         for (const match of text.matchAll(HEAD_LOOKALIKE_RE)) {
@@ -130,7 +130,7 @@ describe("control marker inventory", () => {
     const baselined = new Set(UNLISTED_MARKER_BASELINE);
     expect(
       unlisted.filter((row) => !baselined.has(row)),
-      "A control marker needs a row in HARNESS_NOTICE_HEADS (agent/provenance/control-notice-heads.ts) and a mention in docs/Harness-Intentional-Exceptions.md; steering text prefers RecoveryMode / run-controls over a new marker."
+      "A control marker needs a row in HARNESS_NOTICE_HEADS (utils/control-notice-heads.ts) and a mention in docs/Harness-Intentional-Exceptions.md; steering text prefers RecoveryMode / run-controls over a new marker."
     ).toEqual([]);
     expect(
       UNLISTED_MARKER_BASELINE.filter((row) => !unlisted.includes(row)),

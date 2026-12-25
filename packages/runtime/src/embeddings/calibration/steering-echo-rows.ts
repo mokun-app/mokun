@@ -16,7 +16,7 @@ import {
   collectSteeringCorpus,
   type SteeringEchoAssessment
 } from "../../agent/provenance/steering-echo-policy.js";
-import { prepareControlInjection } from "../../agent/provenance/control-injection.js";
+import { prepareControlInjection } from "../../utils/control-injection.js";
 import { truncateTrimmed } from "../../utils/text-utils.js";
 import { TOOL_CONTEXT } from "./packs-steering-echo-negatives.js";
 import {

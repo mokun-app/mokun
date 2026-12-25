@@ -3,9 +3,9 @@ import { writeFile, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { applyAnchoredEditsToFile } from "./anchored-edit.js";
 import { hashLinesStateful } from "./anchor-state-manager.js";
-import { extractFileSkeleton } from "./file-skeleton.js";
+import { extractFileSkeleton } from "../symbols/file-skeleton.js";
 import { extractRelevantFilePaths, commitCompactionRehydration } from "./compaction-rehydration.js";
-import { prepareControlInjection } from "../agent/provenance/control-injection.js";
+import { prepareControlInjection } from "../utils/control-injection.js";
 import {
   createToolRequestSnapshot,
   isToolInSnapshot
@@ -69,10 +69,10 @@ describe("compaction rehydration paths", () => {
   it("parses relevant file paths from bridge summary", () => {
     const summary = `## Relevant Files
 - src/agent/orchestrator.ts: main loop
-- packages/runtime/src/tools/file-skeleton.ts: new helper`;
+- packages/runtime/src/symbols/file-skeleton.ts: new helper`;
     const paths = extractRelevantFilePaths(summary);
     expect(paths).toContain("src/agent/orchestrator.ts");
-    expect(paths).toContain("packages/runtime/src/tools/file-skeleton.ts");
+    expect(paths).toContain("packages/runtime/src/symbols/file-skeleton.ts");
   });
 
   it("commits identical RE-HYDRATION content only once (Lauf E duplicate class)", () => {

@@ -253,7 +253,7 @@ A `debt` row is not an exception: it names a table still to retire, and the list
 
 ### 20. Registered control heads
 
-Every bracketed head the runtime writes is in `HARNESS_NOTICE_HEADS` (`agent/provenance/control-notice-heads.ts`): foreign text that opens one is defanged, and the row's traits (`NOTICE_HEAD_TRAITS`) tell arbitration, tail order and the echo corpus what it is. `control-markers.inventory.test.ts` pins registry and source to each other and requires a mention here. Three classes (the _Structured form_ entries are proposals, not existing kinds, unless a row says _Already_):
+Every bracketed head the runtime writes is in `HARNESS_NOTICE_HEADS` (`utils/control-notice-heads.ts`): foreign text that opens one is defanged, and the row's traits (`NOTICE_HEAD_TRAITS`) tell arbitration, tail order and the echo corpus what it is. `control-markers.inventory.test.ts` pins registry and source to each other and requires a mention here. Three classes (the _Structured form_ entries are proposals, not existing kinds, unless a row says _Already_):
 
 - **Notice** — text that tells the model what to do next (steering, recovery, gate voice) or hands it derived context. Free-form today; the _Structured form_ column names what replaces it. New steering uses the structured form, not a new head.
 - **Data head** — a label inside tool output or a stored record that the tool formats itself, or a sentinel the runtime reads back. It carries no instruction and stays registered only so a forged copy is defanged.

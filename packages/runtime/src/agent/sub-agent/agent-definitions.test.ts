@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { parseSpawnSubAgentArgs } from "../orchestrator/sub-agent-tool-args.js";
+import { parseSpawnSubAgentArgs } from "../../skills/sub-agent-tool-args.js";
 import { createSubAgentToolDescriptors } from "../spawn-sub-agent-tool.js";
 import { buildSubAgentInitialMessage } from "./sub-agent-prompt-builder.js";
 import { prepareSubAgentTools } from "./sub-agent-tool-prep.js";

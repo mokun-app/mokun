@@ -10,7 +10,7 @@ import type { DocumentAttachmentContext } from "../agent/composer/composer-resum
 import { listZipArchive } from "../tools/document/archive-read.js";
 import { extractDocumentArtifact } from "../tools/document/extract-artifact.js";
 import type { DocumentArtifact } from "../tools/document/types.js";
-import { neutralizeControlMarkers } from "../agent/provenance/control-marker-neutralizer.js";
+import { neutralizeControlMarkers } from "../utils/control-marker-neutralizer.js";
 import { stripHiddenText } from "../agent/provenance/hidden-text-sanitizer.js";
 import { isInstructionShapedPayload } from "../agent/provenance/high-risk-action-guard.js";
 import { scanHiddenDocumentContent } from "../tools/document/hidden-content-scan.js";

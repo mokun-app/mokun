@@ -5,11 +5,7 @@ import type {
 import type { ProviderGateway } from "../../models/provider-types.js";
 import type { ModelRole, PrepareServingModel } from "../../models/types.js";
 
-/**
- * Sub-agent types. `explore` is read-only (investigate, locate, review, plan);
- * `general` gets the parent's code surface minus the sub-agent tools.
- */
-export type SubAgentType = "explore" | "general";
+export type { SubAgentType };
 
 /** Runtime result of model selection for a sub-agent role. */
 export interface ModelSelectionResult {
@@ -36,6 +32,7 @@ import type { SkillWorkspacePolicy } from "../../skills/skill-workspace-policy.j
 import type { SlicePlanState } from "../slice-orchestrator.js";
 import type { ToolMiddleware } from "../tool-middleware.js";
 import type { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
+import type { SubAgentType } from "../../contracts/task-shape.js";
 
 /** Parent harness snapshot — sub-agents inherit classification; no re-sniff. */
 export interface SubAgentParentHarness {

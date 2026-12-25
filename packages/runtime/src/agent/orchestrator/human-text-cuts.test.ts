@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EvidenceRecord } from "../evidence/types.js";
 import { formatEvidenceLines } from "./compaction-facts.js";
-import { parseSpawnSubAgentArgs } from "./sub-agent-tool-args.js";
+import { parseSpawnSubAgentArgs } from "../../skills/sub-agent-tool-args.js";
 import { coerceDynamicBrowserRecords } from "./web-collection-policy.js";
 
 // One unit per script: a Latin letter, a Han character (3 Latin equivalents),

@@ -1,6 +1,6 @@
 /** Pure edits of a live rail step's fields, shared by the tracker's transitions. */
 
-import { filterTodosForActiveEpoch } from "../todo-obligation-scope.js";
+import { filterTodosForActiveEpoch } from "./todo-obligation-scope.js";
 import type { TodoItem } from "../../tools/todo.js";
 import { graphemeCutIndex } from "../../utils/text-segmentation.js";
 import { sanitizeTerminalOutput } from "../../utils/text-utils.js";

@@ -1,6 +1,6 @@
 import { stat } from "node:fs/promises";
 import { readGuardedText } from "../workspace-read/text-source.js";
-import { extractRegexSkeleton } from "../file-skeleton.js";
+import { extractRegexSkeleton } from "../../symbols/file-skeleton.js";
 import { getFileSkeletonAst } from "../../symbols/symbol-bridge.js";
 import { fileLines } from "../workspace-write/diff.js";
 import { validateSandbox } from "../workspace-write/guards.js";

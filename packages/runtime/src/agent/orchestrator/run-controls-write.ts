@@ -3,7 +3,7 @@
 import type { ProviderControlBlock, RunControlEntry } from "./phases/types.js";
 import type { ControlSignalKind } from "./control-arbitration.js";
 import { resolveControlSignal } from "./control-arbitration.js";
-import { prepareControlInjection } from "../provenance/control-injection.js";
+import { prepareControlInjection } from "../../utils/control-injection.js";
 import { renderProviderControlBlock } from "./history/history-message-sanitizer.js";
 import { recordRunControlLifecycle } from "./run-control-lifecycle.js";
 import {

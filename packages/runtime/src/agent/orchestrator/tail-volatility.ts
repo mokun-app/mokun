@@ -7,8 +7,8 @@
  * larger stable blocks in front of it.
  */
 
-import { noticeTraitsOf } from "../provenance/control-notice-heads.js";
-import { SYSTEM_REMINDER_CLOSE, SYSTEM_REMINDER_OPEN } from "../provenance/control-injection.js";
+import { noticeTraitsOf } from "../../utils/control-notice-heads.js";
+import { SYSTEM_REMINDER_CLOSE, SYSTEM_REMINDER_OPEN } from "../../utils/control-injection.js";
 
 export type TailVolatility = 0 | 1 | 2;
 

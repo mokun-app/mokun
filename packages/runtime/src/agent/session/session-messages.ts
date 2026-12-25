@@ -48,7 +48,7 @@ import {
   type SessionDelivery
 } from "./session-message-delivery.js";
 import { chatStatus, sessionActivityOf, type ChatStatus } from "./session-activity.js";
-import { neutralizeControlMarkers } from "../provenance/control-marker-neutralizer.js";
+import { neutralizeControlMarkers } from "../../utils/control-marker-neutralizer.js";
 import type { SessionExportMessage } from "./session-export.js";
 import { renderTranscriptText } from "./session-transcript-text.js";
 import {

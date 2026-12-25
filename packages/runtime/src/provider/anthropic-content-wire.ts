@@ -31,7 +31,7 @@ import {
   type ContinuationItem,
   type ProviderContinuation
 } from "./provider-continuation.js";
-import { wrapControlInjection } from "../agent/provenance/control-injection.js";
+import { wrapControlInjection } from "../utils/control-injection.js";
 import { finishChoiceFields, mapAnthropicStopReason } from "./finish-reason.js";
 import { parseDataUrl } from "./data-url.js";
 import { isRecord, asScalarString } from "../utils/unknown-record.js";

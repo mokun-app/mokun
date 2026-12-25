@@ -6,7 +6,7 @@ import {
   steeringSpanShare,
   stripHarnessControlProse
 } from "./steering-echo-policy.js";
-import { controlCanaryMarker, prepareControlInjection } from "./control-injection.js";
+import { controlCanaryMarker, prepareControlInjection } from "../../utils/control-injection.js";
 
 describe("steering-echo-policy (control-audience backstop)", () => {
   it("strips system-reminder blocks and canary markers", () => {
