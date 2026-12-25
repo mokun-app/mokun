@@ -1,4 +1,4 @@
-import { absolutizeMarkdownUrls } from "../html-to-markdown.js";
+import { absolutizeMarkdownUrls } from "../../utils/html-to-markdown.js";
 
 /**
  * A page is an index (a table of contents, a link directory) when at least this

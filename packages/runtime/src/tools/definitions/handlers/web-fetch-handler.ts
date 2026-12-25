@@ -31,7 +31,7 @@ import { phrase } from "../../../display-catalog/render-phrase.js";
 import { missingTargetError } from "../../tool-arg-targets.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
 import { attachDualChannelTrailer } from "../../../agent/airlock/dual-channel.js";
-import { faviconOriginKey } from "../../browser-pane/browser-pane-favicon-image.js";
+import { faviconOriginKey } from "../../browser-pane/browser-pane-favicon-origin.js";
 
 import { truncate } from "../../../utils/text-utils.js";
 async function maybeRenderJavascript(

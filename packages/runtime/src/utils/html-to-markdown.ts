@@ -11,10 +11,10 @@ import type { Readability as ReadabilityClass } from "@mozilla/readability";
 import type * as Linkedom from "linkedom";
 import type TurndownService from "turndown";
 
-import { loadOnce } from "../utils/load-once.js";
-import { latinEquivalentLength } from "../utils/text-segmentation.js";
-import { noteSuppressedError } from "../utils/unknown-error.js";
-import { trimEnds } from "../utils/char-trim.js";
+import { loadOnce } from "./load-once.js";
+import { latinEquivalentLength } from "./text-segmentation.js";
+import { noteSuppressedError } from "./unknown-error.js";
+import { trimEnds } from "./char-trim.js";
 
 // The parser, article finder and writer load on the first conversion; a start without one never pays for them.
 const requireOwn = createRequire(import.meta.url);

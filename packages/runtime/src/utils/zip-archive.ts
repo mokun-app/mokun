@@ -26,8 +26,18 @@ import { inflateRawSync } from "node:zlib";
 import { isPathInside } from "@mokun/core";
 import { Unzip, UnzipInflate, Zip, ZipDeflate, ZipPassThrough, type UnzipFile } from "fflate";
 
-import { toError } from "../utils/unknown-error.js";
-import { isUnsafeZipEntry } from "./backup-include.js";
+import { toError } from "./unknown-error.js";
+
+export function toPosixRelative(relativePath: string): string {
+  return relativePath.replace(/\\/g, "/").replace(/^\.\//, "");
+}
+
+export function isUnsafeZipEntry(name: string): boolean {
+  const normalized = toPosixRelative(name);
+  if (!normalized) return true;
+  if (normalized.startsWith("/") || /^[a-zA-Z]:/.test(normalized)) return true;
+  return normalized.split("/").includes("..");
+}
 
 /**
  * Entries an archive may list before import refuses it.

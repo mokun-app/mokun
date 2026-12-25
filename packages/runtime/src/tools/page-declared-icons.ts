@@ -4,7 +4,7 @@
  * picks a source's icon from. Parsing only: nothing is fetched here.
  */
 
-import { parseHtmlTree } from "./html-to-markdown.js";
+import { parseHtmlTree } from "../utils/html-to-markdown.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 /**

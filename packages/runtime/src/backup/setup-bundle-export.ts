@@ -42,7 +42,7 @@ import {
 } from "./setup-bundle-secrets.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
 import { makeHostStagingDirSync } from "../platform/host-staging.js";
-import { zipDirectorySync } from "./zip-archive.js";
+import { zipDirectorySync } from "../utils/zip-archive.js";
 
 export interface SetupSkillCandidate {
   id: string;

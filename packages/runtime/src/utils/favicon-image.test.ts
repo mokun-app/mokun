@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   FAVICON_MAX_BYTES,
   faviconDataUrl,
-  faviconOriginKey,
   isFaviconDataUrl,
   sniffFavicon
-} from "./browser-pane-favicon-image.js";
+} from "./favicon-image.js";
+import { faviconOriginKey } from "../tools/browser-pane/browser-pane-favicon-origin.js";
 
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const bytes = (head: number[], length = head.length): Uint8Array => {

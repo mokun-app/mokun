@@ -14,7 +14,7 @@
  * insert, and the fingerprint only searches within that slide.
  */
 
-import { decodeEntities } from "../tools/html-to-markdown.js";
+import { decodeEntities } from "../utils/html-to-markdown.js";
 import { parseEditSelector } from "../design/design-edit-selector.js";
 import {
   allElements,

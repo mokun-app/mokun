@@ -19,7 +19,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 
-import { htmlToMarkdown, extractTitle } from "../html-to-markdown.js";
+import { htmlToMarkdown, extractTitle } from "../../utils/html-to-markdown.js";
 import { searchBrave, searchDuckDuckGo, searchSearXNG } from "./web-search-backends.js";
 import { searchExa } from "./web-search-exa.js";
 import { excerptSearchResults } from "./web-search-excerpt.js";

@@ -8,7 +8,7 @@ import { writeFileSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { decodeEntities } from "../html-to-markdown.js";
+import { decodeEntities } from "../../utils/html-to-markdown.js";
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../../utils/text-segmentation.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 

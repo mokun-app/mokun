@@ -20,7 +20,7 @@ import {
 import os from "node:os";
 import path from "node:path";
 
-import { extractZip, openZipEntries, type ZipLimits } from "../backup/zip-archive.js";
+import { extractZip, openZipEntries, type ZipLimits } from "../utils/zip-archive.js";
 import { makeHostStagingDirSync } from "../platform/host-staging.js";
 import {
   mcpbHostDirs,

@@ -43,7 +43,7 @@ import { normalizeSkillIdSegment } from "../utils/skill-identity.js";
 import { installSkillPackage, type ExistingSkillIdentity } from "../skills/skill-installer.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { canonicalJson } from "../utils/canonical-json.js";
-import { extractZip, readZipDirectory, type ZipLimits } from "./zip-archive.js";
+import { extractZip, readZipDirectory, type ZipLimits } from "../utils/zip-archive.js";
 import {
   parseSetupBundleManifest,
   SETUP_BUNDLE_MANIFEST,

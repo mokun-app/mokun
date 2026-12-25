@@ -57,7 +57,7 @@ import {
   readZipDirectory,
   zipDirectorySync,
   type ZipLimits
-} from "./zip-archive.js";
+} from "../utils/zip-archive.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { makeHostStagingDir } from "../platform/host-staging.js";
 

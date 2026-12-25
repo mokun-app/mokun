@@ -18,6 +18,7 @@ import {
   redactSettingsForPersistence
 } from "../settings/settings-redaction.js";
 import { isRecord } from "../utils/unknown-record.js";
+import { isUnsafeZipEntry, toPosixRelative } from "../utils/zip-archive.js";
 
 export const BACKUP_MANIFEST_NAME = "mokun-backup.json";
 /** 2 adds per-file checksums, the redaction level and the project state; 1 is still readable. */
@@ -54,16 +55,7 @@ export interface MokunBackupManifest {
   projects?: BackupProjectEntry[];
 }
 
-export function toPosixRelative(relativePath: string): string {
-  return relativePath.replace(/\\/g, "/").replace(/^\.\//, "");
-}
-
-export function isUnsafeZipEntry(name: string): boolean {
-  const normalized = toPosixRelative(name);
-  if (!normalized) return true;
-  if (normalized.startsWith("/") || /^[a-zA-Z]:/.test(normalized)) return true;
-  return normalized.split("/").includes("..");
-} /** Per-server MCP OAuth state (`provider/oauth/mcp-oauth-store.ts`) — tokens, sealed or not. */
+/** Per-server MCP OAuth state (`provider/oauth/mcp-oauth-store.ts`) — tokens, sealed or not. */
 const MCP_OAUTH_DIR = "mcp-oauth";
 
 const MACHINE_BOUND_SECRET_FILES: readonly string[] = [

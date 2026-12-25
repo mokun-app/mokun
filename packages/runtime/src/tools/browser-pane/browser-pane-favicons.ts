@@ -19,9 +19,9 @@ import {
   FAVICON_MAX_BYTES,
   FAVICON_SVG_MAX_BYTES,
   faviconDataUrl,
-  faviconOriginKey,
   sniffFavicon
-} from "./browser-pane-favicon-image.js";
+} from "../../utils/favicon-image.js";
+import { faviconOriginKey } from "./browser-pane-favicon-origin.js";
 import { racePageRead } from "./browser-pane-page-state.js";
 import type { BrowserPaneVisits } from "./browser-pane-visits.js";
 

@@ -10,7 +10,7 @@ import path from "node:path";
 import { describe, expect, it, vi, afterEach } from "vitest";
 
 import { chunkDocMarkdown } from "./doc-chunker.js";
-import { htmlToMarkdown, looksLikeHtml } from "../tools/html-to-markdown.js";
+import { htmlToMarkdown, looksLikeHtml } from "../utils/html-to-markdown.js";
 import { DocsIndexStore } from "./docs-index-store.js";
 import { HttpDocFetcher, normalizeFetchResult } from "./doc-fetcher.js";
 import { loadUserDocSources } from "./source-registry.js";

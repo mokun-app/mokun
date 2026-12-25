@@ -5,7 +5,7 @@
  */
 
 import { latinEquivalentLength } from "../../utils/text-segmentation.js";
-import { decodeEntities } from "../html-to-markdown.js";
+import { decodeEntities } from "../../utils/html-to-markdown.js";
 import { selectGoalPassages } from "./web-passage-select.js";
 import type { SearchResult } from "./web-search-types.js";
 

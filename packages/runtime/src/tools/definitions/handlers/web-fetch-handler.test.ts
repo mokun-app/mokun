@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
 import { splitDualChannelTrailer } from "../../../agent/airlock/dual-channel.js";
-import { faviconDataUrl } from "../../browser-pane/browser-pane-favicon-image.js";
+import { faviconDataUrl } from "../../../utils/favicon-image.js";
 import {
   webFetchErrorPage,
   webFetchPageFromContent,

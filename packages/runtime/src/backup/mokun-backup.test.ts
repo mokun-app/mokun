@@ -13,11 +13,8 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { defaultSettings } from "../settings/app-settings.js";
-import {
-  isUnsafeZipEntry,
-  redactBackupJsonValue,
-  shouldSkipBackupExport
-} from "./backup-include.js";
+import { redactBackupJsonValue, shouldSkipBackupExport } from "./backup-include.js";
+import { isUnsafeZipEntry } from "../utils/zip-archive.js";
 import { rewriteAsVersion1 } from "./backup-test-fixtures.js";
 import { exportMokunBackup, importMokunBackup } from "./mokun-backup.js";
 import { makeTempDir } from "@mokun/core/test-support";

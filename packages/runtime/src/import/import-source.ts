@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { openZipEntries } from "../backup/zip-archive.js";
+import { openZipEntries } from "../utils/zip-archive.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export interface ImportFile {

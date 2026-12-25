@@ -10,7 +10,7 @@ import {
 } from "../utils/guarded-fetch.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { DocSource, FetchedDocPage } from "./types.js";
-import { htmlToMarkdown, looksLikeHtml } from "../tools/html-to-markdown.js";
+import { htmlToMarkdown, looksLikeHtml } from "../utils/html-to-markdown.js";
 
 /** Per-page metadata from a previous sync, used for conditional fetching. */
 export interface PreviousPageMeta {

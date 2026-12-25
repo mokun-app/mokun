@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { faviconDataUrl } from "../browser-pane/browser-pane-favicon-image.js";
+import { faviconDataUrl } from "../../utils/favicon-image.js";
 import { declaredIconHrefs } from "../page-declared-icons.js";
 import { createPageFavicons, sameOriginCandidates, type IconFetch } from "./web-page-favicon.js";
 

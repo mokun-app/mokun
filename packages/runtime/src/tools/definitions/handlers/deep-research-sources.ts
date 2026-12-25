@@ -23,7 +23,7 @@
  * topic text.
  */
 
-import { decodeEntities } from "../../html-to-markdown.js";
+import { decodeEntities } from "../../../utils/html-to-markdown.js";
 import { parseWebSearchResults } from "../../../agent/formatters/citations.js";
 import type { SearchCallOptions } from "../../web/web-search.js";
 import { classifySourceHost, type SourceClass } from "../../web/web-search-filters.js";

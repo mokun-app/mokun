@@ -6,7 +6,7 @@
  */
 
 import { foldForMatch, segmentWords } from "../../utils/text-segmentation.js";
-import { faviconOriginKey } from "./browser-pane-favicon-image.js";
+import { faviconOriginKey } from "./browser-pane-favicon-origin.js";
 import {
   RECENT_PAGES_MAX,
   mergeRecentPages,

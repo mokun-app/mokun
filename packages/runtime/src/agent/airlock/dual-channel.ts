@@ -10,7 +10,7 @@
  */
 import { randomBytes } from "node:crypto";
 import { parseMcpAppChannel, type McpAppChannel } from "../../contracts/mcp-app-meta.js";
-import { isFaviconDataUrl } from "../../tools/browser-pane/browser-pane-favicon-image.js";
+import { isFaviconDataUrl } from "../../utils/favicon-image.js";
 import { truncateWithin } from "../../utils/text-utils.js";
 import { parseStepDetail, phraseOf } from "../presentation/step-detail.js";
 import type { DisplayPhrase, StepDetail } from "../../contracts/presentation-types.js";

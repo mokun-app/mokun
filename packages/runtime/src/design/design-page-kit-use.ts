@@ -22,7 +22,7 @@ import {
 import { readIconIndex } from "./design-system-icons.js";
 import { localTokenFileRef } from "./design-system-tokens.js";
 import type { Box } from "./office-slide-html/units.js";
-import { decodeEntities } from "../tools/html-to-markdown.js";
+import { decodeEntities } from "../utils/html-to-markdown.js";
 
 /**
  * Does a deck page use the design system's kit — its components and its icon

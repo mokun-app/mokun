@@ -5,7 +5,7 @@
  * files), the time stamp, then the answer as HTML. Cells name their chat only
  * through `gemini.google.com/app/<id>` links, which is also the signature.
  */
-import { decodeEntities, parseHtmlTree } from "../tools/html-to-markdown.js";
+import { decodeEntities, parseHtmlTree } from "../utils/html-to-markdown.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { numericCore } from "../utils/text-utils.js";
 import { isDateTime, normalizeStamp, resolveStampTimes } from "./gemini-activity-time.js";

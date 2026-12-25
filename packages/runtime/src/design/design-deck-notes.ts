@@ -8,7 +8,7 @@
 
 import { readFileSync, statSync } from "node:fs";
 
-import { decodeEntities } from "../tools/html-to-markdown.js";
+import { decodeEntities } from "../utils/html-to-markdown.js";
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../utils/text-segmentation.js";
 import { sha256 } from "./design-content-key.js";
 import { allElements, pickerSelectorOf, selectOneElement } from "./design-html-select.js";

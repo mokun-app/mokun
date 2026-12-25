@@ -14,7 +14,7 @@ import { countSearchMatchLines } from "../agent/presentation/result-evidence.js"
 import { extractUrlsFromText } from "../agent/provenance/egress-destination-policy.js";
 import { extractUrlsAndDomains } from "../agent/provenance/tool-result-provenance.js";
 import { isInertSvgLogo } from "../design/design-svg-logo.js";
-import { sniffFavicon } from "../tools/browser-pane/browser-pane-favicon-image.js";
+import { sniffFavicon } from "./favicon-image.js";
 import { extractRelevantFilePaths } from "../tools/compaction-rehydration.js";
 import { htmlToText } from "../tools/document/formats/email.js";
 import { linkedResultsOf } from "../tools/research-search-source.js";

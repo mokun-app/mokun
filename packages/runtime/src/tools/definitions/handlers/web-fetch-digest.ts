@@ -11,7 +11,7 @@ import { appendWebResearchNotes, RESEARCH_NOTES_REL } from "../../web/web-resear
 import type { WebToolHandlerDeps } from "./web-tool-handlers-types.js";
 import { progressHostLabel, reportToolProgress } from "../../tool-progress.js";
 import { phrase } from "../../../display-catalog/render-phrase.js";
-import { absolutizeMarkdownUrls } from "../../html-to-markdown.js";
+import { absolutizeMarkdownUrls } from "../../../utils/html-to-markdown.js";
 import { readablePageMarkdown } from "../../web/web-page-links.js";
 
 /**

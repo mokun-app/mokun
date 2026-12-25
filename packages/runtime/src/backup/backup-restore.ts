@@ -47,9 +47,9 @@ import {
   isMemoryDbFile,
   isSecretBackupPath,
   isSessionDbFile,
-  isUnsafeZipEntry,
   type MokunBackupManifest
 } from "./backup-include.js";
+import { isUnsafeZipEntry } from "../utils/zip-archive.js";
 import { SQLITE_SIDECAR_SUFFIXES, foldStagedSidecars } from "./backup-databases.js";
 import { PROJECT_INDEX_BACKUP_PATH, mergeProjectIndex } from "./backup-project-index.js";
 import { PENDING_GRANTS_FILE, type PendingFolderGrant } from "./restored-grant-store.js";

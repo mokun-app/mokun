@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { faviconDataUrl } from "./browser-pane-favicon-image.js";
+import { faviconDataUrl } from "../../utils/favicon-image.js";
 import { BrowserPaneFavicons, pickFavicon, type FaviconPage } from "./browser-pane-favicons.js";
 
 const png = (size = 60): Uint8Array => {

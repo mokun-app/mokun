@@ -13,7 +13,8 @@ import path from "node:path";
 import { writeFileAtomic } from "../../utils/atomic-write.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { isRecord } from "../../utils/unknown-record.js";
-import { faviconOriginKey, isFaviconDataUrl } from "./browser-pane-favicon-image.js";
+import { isFaviconDataUrl } from "../../utils/favicon-image.js";
+import { faviconOriginKey } from "./browser-pane-favicon-origin.js";
 
 const RECENT_PAGES_FILE = "browser-recent-pages.json";
 

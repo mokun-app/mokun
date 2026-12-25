@@ -4,7 +4,7 @@
  */
 
 import { hubStore } from "../models/huggingface-model-store.js";
-import { faviconDataUrl } from "../tools/browser-pane/browser-pane-favicon-image.js";
+import { faviconDataUrl } from "../utils/favicon-image.js";
 import { readCapped } from "../utils/guarded-fetch.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { asNonEmptyString, asRecord } from "../utils/unknown-record.js";

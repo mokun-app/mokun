@@ -6,7 +6,7 @@
  * its chat only through a `gemini.google.com/app/<id>` link. Every other
  * My Activity product shares the record keys, so the link is the signature.
  */
-import { htmlToMarkdown } from "../tools/html-to-markdown.js";
+import { htmlToMarkdown } from "../utils/html-to-markdown.js";
 import { asRecord } from "../utils/unknown-record.js";
 import type { SniffedFile } from "./detect-format.js";
 import { chatIdOfUrl, type Turn } from "./gemini-link.js";

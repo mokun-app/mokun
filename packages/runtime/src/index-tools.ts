@@ -329,7 +329,7 @@ export {
   type WarmTurnSurface,
   type WarmSideCall
 } from "./agent/warm-side-call.js";
-export { htmlToMarkdown, extractTitle } from "./tools/html-to-markdown.js";
+export { htmlToMarkdown, extractTitle } from "./utils/html-to-markdown.js";
 export { formatTodoListForPrompt, type TodoItem } from "./tools/todo.js";
 export {
   restoreSessionMessages,

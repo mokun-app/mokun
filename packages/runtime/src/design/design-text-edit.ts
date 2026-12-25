@@ -6,7 +6,7 @@
  * exactly once among the page's text nodes.
  */
 
-import { decodeEntities } from "../tools/html-to-markdown.js";
+import { decodeEntities } from "../utils/html-to-markdown.js";
 import { parseEditSelector } from "./design-edit-selector.js";
 import { refuse, type DesignRefusal } from "./design-error.js";
 import {
