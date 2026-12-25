@@ -5,7 +5,7 @@
  * calls; progress is kept for `getImportStatus`. An isolated
  * `streamChatCompletion` like the sorting pass (`import-sort.ts`).
  */
-import { StreamAccumulator } from "../agent/stream-accumulator.js";
+import { StreamAccumulator } from "../agent/dialect/stream-accumulator.js";
 import {
   EXTRACTION_FEW_SHOTS,
   NO_MEMORIES_TOKEN,

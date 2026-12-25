@@ -5,7 +5,7 @@
  */
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { normalizeXmlParameterRecord } from "../../tools/tool-arg-normalize.js";
+import { normalizeXmlParameterRecord } from "./tool-arg-json.js";
 import { maskQuotedMarkup } from "./quoted-markup.js";
 
 const WRAPPED_FUNCTION_RE =

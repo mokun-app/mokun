@@ -1,5 +1,5 @@
-import { parseJsonLenient } from "../../tools/json-repair.js";
-import { isRepairableJsonText } from "../../tools/tool-arg-normalize.js";
+import { parseJsonLenient } from "../dialect/json-repair.js";
+import { isRepairableJsonText } from "../dialect/tool-arg-json.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 

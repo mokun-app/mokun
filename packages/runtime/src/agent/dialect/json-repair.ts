@@ -13,7 +13,7 @@
  */
 
 import { jsonrepair } from "jsonrepair";
-import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
+import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 
 export type JsonRepairSuccess = {
   ok: true;

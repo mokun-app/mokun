@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
+import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { dedupeToolCallsBySignature, StreamAccumulator } from "./stream-accumulator.js";
 
 function toolCall(id: string, name: string, args: string): ProviderToolCall {

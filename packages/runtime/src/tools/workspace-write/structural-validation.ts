@@ -4,7 +4,7 @@ import { findAppendStructureErrors, findPlacementErrors } from "./structure-prol
 import { syntaxDiagnostics } from "./structure-syntax.js";
 import { assessToWarning, type WriteStructureAssessment } from "./write-structure.js";
 import { isOffered, type OfferedTools } from "../tool-result/tool-diagnostic-envelope.js";
-import { classifyJson } from "../json-repair.js";
+import { classifyJson } from "../../agent/dialect/json-repair.js";
 
 type WriteTransitionOperation = "write" | "create" | "replace";
 

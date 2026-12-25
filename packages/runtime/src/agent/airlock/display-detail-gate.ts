@@ -6,7 +6,7 @@
  * is the one place verbatim data may show directly. Pure and total.
  */
 
-import { parseJsonLenient } from "../../tools/json-repair.js";
+import { parseJsonLenient } from "../dialect/json-repair.js";
 import type { ToolDisplayCard } from "../../tools/tool-display-card.js";
 import { latinEquivalentLength } from "../../utils/text-segmentation.js";
 import { asRecord } from "../../utils/unknown-record.js";

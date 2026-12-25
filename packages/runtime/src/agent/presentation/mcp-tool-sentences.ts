@@ -10,7 +10,7 @@
 
 import { createHash } from "node:crypto";
 
-import { parseJsonLenient } from "../../tools/json-repair.js";
+import { parseJsonLenient } from "../dialect/json-repair.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import { truncateStart } from "../../utils/text-utils.js";
 import { ellipsizeToWidth, glyphWidthUnits } from "../../utils/text-segmentation.js";

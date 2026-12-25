@@ -23,7 +23,7 @@
  * `buildWarmSideCall`. See `docs/Harness-Intentional-Exceptions.md`.
  */
 
-import { StreamAccumulator } from "../agent/stream-accumulator.js";
+import { StreamAccumulator } from "../agent/dialect/stream-accumulator.js";
 import { unitDot, unitVector } from "../embeddings/contrastive-match.js";
 import type { ProviderGateway } from "../models/provider-types.js";
 import { failOpenBounds } from "../utils/deadline.js";

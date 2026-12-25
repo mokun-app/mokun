@@ -12,7 +12,7 @@ import type { ProviderGateway } from "../../models/provider-types.js";
 import type { ModelRole, PrepareServingModel } from "../../models/types.js";
 import type { ModelRuntimeProfile } from "../../models/model-runtime-profile.js";
 import { AgentEventEmitter } from "../events.js";
-import { StreamAccumulator } from "../stream-accumulator.js";
+import { StreamAccumulator } from "../dialect/stream-accumulator.js";
 import { ToolRegistry } from "../tool-registry.js";
 import type { ToolMiddleware } from "../tool-middleware.js";
 import type { ModelSelectionResult } from "../sub-agent.js";

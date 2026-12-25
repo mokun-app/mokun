@@ -3,7 +3,7 @@
  * grammars, and the parsing of what the planner answers.
  */
 
-import { parseJsonLenient } from "../../json-repair.js";
+import { parseJsonLenient } from "../../../agent/dialect/json-repair.js";
 import type { ResearchPlanner } from "../../web/web-digest.js";
 
 const PLAN_SYSTEM_PROMPT = `You plan web research, in depth. /no_think Do not reason at length.

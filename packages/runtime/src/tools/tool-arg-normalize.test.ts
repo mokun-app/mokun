@@ -3,13 +3,15 @@ import { describe, expect, it } from "vitest";
 import { normalizeTodoListInput, TodoListInputError } from "./todo-list-input.js";
 import {
   canonicalizePathBearingArgs,
+  parseNormalizedToolArguments,
+  parseToolArgumentsStrict
+} from "./tool-arg-normalize.js";
+import {
   coerceStringArray,
   normalizeXmlParameterRecord,
-  parseNormalizedToolArguments,
-  parseToolArgumentsStrict,
   preferStreamedToolArgumentsJson,
   unwrapTextWrapper
-} from "./tool-arg-normalize.js";
+} from "../agent/dialect/tool-arg-json.js";
 
 describe("tool-arg-normalize", () => {
   it("keeps streamed argument bytes when already valid JSON (KV prefix reuse)", () => {
@@ -338,5 +340,28 @@ describe("normalizeTodoListInput hostile checkbox lines", () => {
   it("reads a checkbox line with a long whitespace run and a line separator", () => {
     const todos = normalizeTodoListInput([`[ ]${"\t".repeat(100_000)}x\ry`, "[x] done"]);
     expect(todos.at(-1)?.content).toBe("done");
+  });
+});
+
+describe("parseArgumentObject", () => {
+  it("reads a call's arguments like the tool-aware parse does without a tool name", async () => {
+    const { parseArgumentObject } = await import("../agent/dialect/tool-arg-json.js");
+    const { parseNormalizedToolArguments } = await import("./tool-arg-normalize.js");
+    const inputs = [
+      "",
+      "   ",
+      "null",
+      "[1,2]",
+      "not json at all",
+      '{"path":"a.ts","limit":3}',
+      '"{\\"path\\":\\"a.ts\\"}"',
+      "{path: 'a.ts', paths: ['b.ts']}",
+      '{"old_string":"a","new_string":"b","edits":[{"path":"src/x.ts"}]}',
+      '{"old_string":"a","edits":[{"path":"x.ts"},{"path":"y.ts"}]}'
+    ];
+    for (const raw of inputs) {
+      expect(parseArgumentObject(raw), raw).toEqual(parseNormalizedToolArguments(raw));
+    }
+    expect(parseArgumentObject(inputs[8]!)).toMatchObject({ path: "src/x.ts" });
   });
 });

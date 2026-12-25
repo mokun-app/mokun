@@ -46,7 +46,7 @@ import type { ProviderGateway } from "../models/provider-types.js";
 import { sideCallCacheKey } from "../provider/host-cache-policy.js";
 import type { SamplingParams } from "../models/sampling-policy.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
-import { StreamAccumulator } from "./stream-accumulator.js";
+import { StreamAccumulator } from "./dialect/stream-accumulator.js";
 import { countTokens } from "../utils/tokenizer.js";
 import { StreamHandler } from "./orchestrator/stream-handler.js";
 import { AgentEventEmitter } from "./events.js";

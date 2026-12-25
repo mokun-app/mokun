@@ -1,4 +1,7 @@
-import { coerceLooseJsonValue, repairJsonLikeToolString } from "../tool-arg-normalize.js";
+import {
+  coerceLooseJsonValue,
+  repairJsonLikeToolString
+} from "../../agent/dialect/tool-arg-json.js";
 import { OFFICE_LIMITS } from "../office-spec-limits.js";
 import { coerceObject, unwrapRowCells } from "../office-table-normalize.js";
 import { normalizeChartSpec } from "../chart/chart-spec.js";

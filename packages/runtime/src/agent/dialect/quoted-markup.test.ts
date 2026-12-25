@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { stripXmlToolCallMarkup } from "../formatters/xml-tool-markup.js";
-import { StreamAccumulator } from "../stream-accumulator.js";
+import { StreamAccumulator } from "./stream-accumulator.js";
 import { getDialectDefinition } from "./dialect-registry.js";
 import type { Dialect } from "./dialect-types.js";
 import { normalizeForeignThinkingMarkup } from "./foreign-markup.js";

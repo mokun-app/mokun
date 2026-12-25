@@ -29,7 +29,7 @@ export { AgentEventEmitter } from "./events.js";
 
 export type { AgentEventType, AgentEventHandler, AgentStatus } from "./events.js";
 
-export { StreamAccumulator } from "./stream-accumulator.js";
+export { StreamAccumulator } from "./dialect/stream-accumulator.js";
 
 export type { ToolMiddleware, ToolRunner } from "./tool-middleware.js";
 

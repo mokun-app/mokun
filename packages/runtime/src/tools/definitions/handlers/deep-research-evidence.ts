@@ -12,7 +12,7 @@
  * degrades to "not cross-checked" — never a blocked run.
  */
 
-import { parseJsonLenient } from "../../json-repair.js";
+import { parseJsonLenient } from "../../../agent/dialect/json-repair.js";
 import {
   describePlannerFailure,
   type ResearchPlanner,

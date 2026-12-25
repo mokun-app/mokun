@@ -9,7 +9,7 @@ import { getTokenEstimateCalibration } from "../../models/token-calibration.js";
 import { truncate } from "../../utils/text-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { countTokens } from "../../utils/tokenizer.js";
-import type { StreamAccumulator } from "../stream-accumulator.js";
+import type { StreamAccumulator } from "../dialect/stream-accumulator.js";
 import { executeToolCallsWithScheduler } from "../orchestrator/tool-executor.js";
 import {
   resolveTruncatedWriteGate,

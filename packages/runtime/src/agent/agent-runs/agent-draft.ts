@@ -3,7 +3,7 @@
  * job into the fields of an agent definition. The request is built by the
  * utility-inference owner (`agent/warm-side-call.ts`, isolated form: a draft
  * has no live conversation to append to), the reply is read leniently
- * (`tools/json-repair.ts`) and every field then goes through the same
+ * (`agent/dialect/json-repair.ts`) and every field then goes through the same
  * validators a definition file does (`sub-agent/agent-definition-fields.ts`,
  * `isValidAgentName`, the permission-rule grammar). A part that does not
  * validate is dropped with a warning; the draft never carries a name, tool or
@@ -21,7 +21,7 @@ import {
   WEB_SEARCH_RULE,
   type ParsedPermissionRule
 } from "../../permissions/permission-rules.js";
-import { parseJsonLenient } from "../../tools/json-repair.js";
+import { parseJsonLenient } from "../dialect/json-repair.js";
 import { claudeToolFamily } from "../../skills/skill-tool-vocabulary.js";
 import { failOpenBounds, withLearnedDeadline } from "../../utils/deadline.js";
 import { opClass } from "../../utils/learned-deadline.js";

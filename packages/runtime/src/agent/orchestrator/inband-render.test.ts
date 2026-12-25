@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { renderParameterShape } from "./wire-spec-shapes.js";
+import { renderParameterShape } from "../dialect/wire-spec-shapes.js";
 import { BUILTIN_TOOLS } from "../../tools/agent-tools.js";
 import { buildFrozenWireToolSpecs } from "../wire-tool-specs.js";
 import { renderInbandToolPrompt, toInbandTools } from "./inband-render.js";
-import type { InbandTool } from "./dialect-types.js";
+import type { InbandTool } from "../dialect/dialect-types.js";
 
 const ITEM = {
   type: "object",

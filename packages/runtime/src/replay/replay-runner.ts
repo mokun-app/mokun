@@ -11,7 +11,7 @@ import {
 import os from "node:os";
 import path from "node:path";
 
-import { normalizeToolArgumentsJson } from "../tools/tool-arg-normalize.js";
+import { normalizeToolArgumentsJson } from "../agent/dialect/tool-arg-json.js";
 import { AIRLOCK_CONVERTED_TOOLS } from "../agent/airlock/converted-tools.js";
 import { adaptLegacyToolOutcome, presentToolOutcome } from "../agent/airlock/compatibility-shim.js";
 import { normalizeSemanticToolArguments } from "../agent/airlock/semantic-normalizer.js";

@@ -14,7 +14,7 @@ import {
   PATTERN_SHAPE_CODE,
   classifyStructuralPattern
 } from "../../tools/structural-pattern-craft.js";
-import { parseJsonLenient } from "../../tools/json-repair.js";
+import { parseJsonLenient } from "../dialect/json-repair.js";
 import {
   looksLikeShellFileReadCommand,
   shellFileDumpTargetsWorkspace

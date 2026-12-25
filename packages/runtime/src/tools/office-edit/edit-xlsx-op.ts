@@ -1,6 +1,6 @@
 /** `edit_document` Excel ops: cell values and arguments in, surgical `xlsx-ops` or ExcelJS library ops out. */
 
-import { exactScalarFromText } from "../tool-arg-normalize.js";
+import { exactScalarFromText } from "../../agent/dialect/tool-arg-json.js";
 import type { OpOutcome } from "./docx-ops.js";
 import type { Raw } from "./edit-document-types.js";
 import { firstPresent, num, parseJson, str, strings, VALUE_KEYS } from "./edit-op-args.js";

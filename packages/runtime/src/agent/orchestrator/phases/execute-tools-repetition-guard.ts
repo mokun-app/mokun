@@ -8,7 +8,7 @@
 import { isBrowserQaToolName } from "../../qa-gate.js";
 import { shouldOfferWebCollectionLoopRecovery } from "../web-collection-policy.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
-import { toolCallSignature } from "../../stream-accumulator.js";
+import { toolCallSignature } from "../../dialect/stream-accumulator.js";
 import { retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
 import { IDENTICAL_CALL_WARN_LIMIT, OBSERVATION_STALL_STEER_LIMIT } from "./loop-guard-budgets.js";
 import {

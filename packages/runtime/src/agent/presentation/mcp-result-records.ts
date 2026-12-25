@@ -5,7 +5,7 @@
  * come from the shape of the data (keys, nesting), never from a server's name.
  */
 
-import { parseJsonLenient } from "../../tools/json-repair.js";
+import { parseJsonLenient } from "../dialect/json-repair.js";
 import { parseMcpRawToolName, parseMcpServerId } from "../../tools/mcp-tool-policy.js";
 import { isRecord } from "../../utils/unknown-record.js";
 

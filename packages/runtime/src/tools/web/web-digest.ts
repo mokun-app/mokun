@@ -18,7 +18,7 @@ import {
   latinEquivalentCutIndex,
   segmentWords
 } from "../../utils/text-segmentation.js";
-import { StreamAccumulator } from "../../agent/stream-accumulator.js";
+import { StreamAccumulator } from "../../agent/dialect/stream-accumulator.js";
 import {
   buildWarmSideCall,
   looksLikeInBandToolCall,

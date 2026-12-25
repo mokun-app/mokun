@@ -10,7 +10,7 @@ import {
   encodeInbandToolHistory,
   renderInbandToolPrompt,
   toInbandTools
-} from "./inband-render.js";
+} from "../orchestrator/inband-render.js";
 import type { InbandScanEvent, InbandTool } from "./dialect-types.js";
 import {
   FabricationGuard,

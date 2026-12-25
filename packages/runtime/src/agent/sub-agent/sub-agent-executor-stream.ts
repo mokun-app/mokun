@@ -5,7 +5,7 @@ import type {
 import { resolveSamplingParams } from "../../models/sampling-policy.js";
 import { isModelOutputRejection } from "../../provider/provider-errors.js";
 import { rewriteInboundToolCalls } from "../../skills/skill-tool-vocabulary-rewrite.js";
-import { dedupeToolCallsBySignature, StreamAccumulator } from "../stream-accumulator.js";
+import { dedupeToolCallsBySignature, StreamAccumulator } from "../dialect/stream-accumulator.js";
 import {
   resolveStructuredToolEnvelope,
   STRUCTURED_TOOL_ENVELOPE_RESPONSE_FORMAT

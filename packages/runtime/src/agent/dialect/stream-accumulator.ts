@@ -9,26 +9,26 @@
 import type {
   ChatCompletionChunk,
   ProviderToolCall
-} from "../provider/openai-compatible-gateway.js";
-import { extractReasoningText } from "../provider/reasoning-channel.js";
-import { serverRunawayReason } from "../provider/server-runaway-stop.js";
-import { normalizeForeignToolMarkup } from "./dialect/foreign-markup.js";
-import { maskQuotedMarkup, outsideQuotes } from "./dialect/quoted-markup.js";
-import { extractXmlFunctionCalls } from "./dialect/xml-function-calls.js";
+} from "../../provider/openai-compatible-gateway.js";
+import { extractReasoningText } from "../../provider/reasoning-channel.js";
+import { serverRunawayReason } from "../../provider/server-runaway-stop.js";
+import { normalizeForeignToolMarkup } from "./foreign-markup.js";
+import { maskQuotedMarkup, outsideQuotes } from "./quoted-markup.js";
+import { extractXmlFunctionCalls } from "./xml-function-calls.js";
 import {
   mergeContinuations,
   type ProviderContinuation
-} from "../provider/provider-continuation.js";
-import { repairJsonText } from "../tools/json-repair.js";
-import { preferStreamedToolArgumentsJson } from "../tools/tool-arg-normalize.js";
-import { extractReactTextToolCalls as extractReactTextToolCallsFromText } from "./dialect/react-text-tool-markup.js";
-import type { Dialect, InbandDefect, InbandTool } from "./dialect/dialect-types.js";
+} from "../../provider/provider-continuation.js";
+import { repairJsonText } from "./json-repair.js";
+import { preferStreamedToolArgumentsJson } from "./tool-arg-json.js";
+import { extractReactTextToolCalls as extractReactTextToolCallsFromText } from "./react-text-tool-markup.js";
+import type { Dialect, InbandDefect, InbandTool } from "./dialect-types.js";
 import {
   extractInbandCalls,
   extractLeakedInbandCalls,
   type MalformedInbandCall
-} from "./dialect/inband-extract.js";
-import { noteSuppressedError } from "../utils/unknown-error.js";
+} from "./inband-extract.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 /**
  * Canonicalize a tool call into a content signature (name + key-sorted args)

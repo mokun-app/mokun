@@ -31,7 +31,7 @@ import { decayDialectLatchAfterCompaction } from "./reset-submit-scoped-state.js
 import { DEFAULT_AGENT_MAX_TURNS } from "../../settings/app-settings.js";
 import type { AgentOrchestratorConfig } from "./types.js";
 import type { RecoveryEvent } from "./recovery/recovery-engine.js";
-import type { StreamAccumulator } from "../stream-accumulator.js";
+import type { StreamAccumulator } from "../dialect/stream-accumulator.js";
 import type { DialectLatchState } from "./host-dialect-state.js";
 import type { RunHandleHost, RunHandleState } from "./host-run-state.js";
 import type { SubmitInputHost, SubmitInputState } from "./host-submit-input-state.js";

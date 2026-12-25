@@ -10,7 +10,7 @@
  * differently, the classification is fiction.
  */
 
-import { parseJsonLenient } from "./json-repair.js";
+import { parseJsonLenient } from "../agent/dialect/json-repair.js";
 
 /** Trimmed, lower-cased selector value; "" when absent or not a string. */
 export function normalizeSelector(value: unknown): string {

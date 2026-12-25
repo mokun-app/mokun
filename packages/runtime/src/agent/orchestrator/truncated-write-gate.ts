@@ -8,7 +8,7 @@ import { existsSync } from "node:fs";
 import { resolve as resolvePath, sep } from "node:path";
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { parseJsonLenient } from "../../tools/json-repair.js";
+import { parseJsonLenient } from "../dialect/json-repair.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import {

@@ -17,7 +17,7 @@
   "timerLiterals": {},
   "localLimitConstants": {},
   "rawToolArgumentParses": {
-    "packages/runtime/src/agent/stream-accumulator.ts": 1,
+    "packages/runtime/src/agent/dialect/stream-accumulator.ts": 1,
     "packages/runtime/src/provider/anthropic-content-wire.ts": 1,
     "packages/runtime/src/provider/gemini-content-wire.ts": 1
   },

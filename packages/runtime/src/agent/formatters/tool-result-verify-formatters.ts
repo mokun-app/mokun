@@ -5,7 +5,7 @@
 
 import { truncate } from "../../utils/text-utils.js";
 import { formatFindingsPreview, type RankableFinding } from "../../tools/finding-priority.js";
-import { parseJsonLenient } from "../../tools/json-repair.js";
+import { parseJsonLenient } from "../dialect/json-repair.js";
 import { phrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { cappedPhrase, chromePhrase, joinPhrases, linesOf } from "./result-phrase.js";

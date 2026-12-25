@@ -7,7 +7,7 @@ import {
   visibleContentText
 } from "./reasoning-channel.js";
 import { createSseParseState, parseSseEventToChunks } from "./openai-stream-parser.js";
-import { StreamAccumulator } from "../agent/stream-accumulator.js";
+import { StreamAccumulator } from "../agent/dialect/stream-accumulator.js";
 
 describe("extractReasoningText", () => {
   it("keeps native DeepSeek reasoning_content", () => {

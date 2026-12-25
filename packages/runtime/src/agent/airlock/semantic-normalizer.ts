@@ -1,5 +1,5 @@
 import { isRecord } from "../../utils/unknown-record.js";
-import { coerceLooseJsonValue } from "../../tools/tool-arg-normalize.js";
+import { coerceLooseJsonValue } from "../dialect/tool-arg-json.js";
 import {
   coerceFileContentArg,
   REPLACE_NEW_TEXT_KEYS,

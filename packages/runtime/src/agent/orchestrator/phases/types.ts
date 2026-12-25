@@ -18,7 +18,7 @@ import type { ModelRole, PrepareServingModel } from "../../../models/types.js";
 import type { ModelSelectionResult } from "../../sub-agent.js";
 import type { ModelRuntimeProfile } from "../../../models/model-runtime-profile.js";
 import type { AgentEventEmitter } from "../../events.js";
-import type { StreamAccumulator } from "../../stream-accumulator.js";
+import type { StreamAccumulator } from "../../dialect/stream-accumulator.js";
 import type { ToolRegistry } from "../../tool-registry.js";
 import type { ToolMiddleware } from "../../tool-middleware.js";
 import type { HistoryManager } from "../history/history-manager.js";

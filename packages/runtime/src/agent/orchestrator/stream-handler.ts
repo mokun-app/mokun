@@ -2,7 +2,7 @@ import type {
   ChatCompletionChunk,
   StreamingTelemetryCallbacks
 } from "../../provider/openai-compatible-gateway.js";
-import { StreamAccumulator } from "../stream-accumulator.js";
+import { StreamAccumulator } from "../dialect/stream-accumulator.js";
 import { FabricationGuard, truncateAtFabrication } from "../dialect/fabrication-guard.js";
 import { CallBlockProseFilter } from "../dialect/call-block-prose.js";
 import type { AgentEventEmitter } from "../events.js";

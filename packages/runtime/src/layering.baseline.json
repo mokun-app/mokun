@@ -1,6 +1,5 @@
 {
   "value": [
-    "agent/dialect/inband-render.ts -> agent/wire-tool-specs.ts",
     "agent/policy/pre-guard-policy.ts -> agent/orchestrator/create-on-existing-policy.ts",
     "agent/presentation/compaction-digest.ts -> agent/orchestrator/context-bridge-render.ts",
     "agent/presentation/open-work-card.ts -> agent/done-arbitration.ts",
@@ -20,7 +19,6 @@
     "hooks/project-hooks.ts -> agent/policy/steering-render.ts",
     "local-engine/hub-makers.ts -> tools/browser-pane/browser-pane-favicon-image.ts",
     "mcp/mcpb-install.ts -> backup/zip-archive.ts",
-    "memory/memory-consolidator.ts -> agent/stream-accumulator.ts",
     "models/serving-model-discovery.ts -> agent/dialect/dialect-registry.ts",
     "provider/serving-slots.ts -> agent/greenfield-task-detection.ts",
     "settings/global-provider-settings.ts -> agent/personalization.ts",
@@ -33,7 +31,6 @@
     "tools/definitions/handlers/session-message-tool-handlers.ts -> agent/session/session-messages.ts",
     "tools/definitions/mcp-task-tools.ts -> agent/wire-tool-specs.ts",
     "tools/project-verify-baseline.ts -> agent/orchestrator/phases/done-check-baseline.ts",
-    "tools/web/web-digest.ts -> agent/stream-accumulator.ts",
     "tools/web/web-digest.ts -> agent/warm-side-call.ts"
   ],
   "type": [

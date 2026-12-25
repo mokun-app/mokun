@@ -6,7 +6,7 @@
  * actions reads as one calm phrase. Structure only — no server or app is known.
  */
 
-import { parseJsonLenient } from "../../tools/json-repair.js";
+import { parseJsonLenient } from "../dialect/json-repair.js";
 import { asRecord } from "../../utils/unknown-record.js";
 import { phrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import { oneLine } from "./loose-list.js";

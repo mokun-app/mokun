@@ -6,7 +6,7 @@
  * or when a call fails or runs out of time, the candidates come back as they
  * are with `sorted: false` — the review list never waits on this.
  */
-import { StreamAccumulator } from "../agent/stream-accumulator.js";
+import { StreamAccumulator } from "../agent/dialect/stream-accumulator.js";
 import {
   IMPORT_SORT_SYSTEM_PROMPT,
   parseImportSortLines,

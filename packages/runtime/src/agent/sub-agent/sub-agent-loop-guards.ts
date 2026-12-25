@@ -22,7 +22,7 @@ import { isWriteCompletionCall } from "../orchestrator/write-completion-policy.j
 import { buildCutToolCallRecovery } from "../orchestrator/cut-tool-call-recovery.js";
 import { extractWritePathLenient } from "../orchestrator/truncated-write-gate.js";
 import type { ProviderUsageReport } from "../orchestrator/usage-ledger.js";
-import type { StreamAccumulator } from "../stream-accumulator.js";
+import type { StreamAccumulator } from "../dialect/stream-accumulator.js";
 import {
   renderRecoveryModeMessageWithEvidence,
   resolveSteeringForServingClass

@@ -9,7 +9,7 @@
 import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { recordStructuredEnvelopeLeak } from "../../../provider/wire-support-evidence.js";
-import { dedupeToolCallsBySignature } from "../../stream-accumulator.js";
+import { dedupeToolCallsBySignature } from "../../dialect/stream-accumulator.js";
 import { resolveStructuredToolEnvelope } from "../structured-tool-mode.js";
 import {
   isSubstantialAssistantAnswer,

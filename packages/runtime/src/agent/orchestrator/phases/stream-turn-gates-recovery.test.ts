@@ -7,7 +7,7 @@ import {
   MALFORMED_TOOL_JSON_RETRY_LIMIT
 } from "./stream-turn-gates-recovery.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
-import { StreamAccumulator } from "../../stream-accumulator.js";
+import { StreamAccumulator } from "../../dialect/stream-accumulator.js";
 import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { SubmitCounterState } from "../host-submit-counters-state.js";
 import { DialectLatchState } from "../host-dialect-state.js";

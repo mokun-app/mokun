@@ -5,7 +5,7 @@
  * is one of those. A shape that is none of them yields no body.
  */
 
-import { parseJsonLenient } from "../../tools/json-repair.js";
+import { parseJsonLenient } from "../dialect/json-repair.js";
 import { progressHostLabel } from "../../tools/tool-progress.js";
 import { truncate } from "../../utils/text-utils.js";
 import { asRecord } from "../../utils/unknown-record.js";

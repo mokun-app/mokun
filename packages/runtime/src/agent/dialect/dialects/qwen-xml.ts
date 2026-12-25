@@ -17,7 +17,7 @@
  * shared with Hermes, so a model that falls back to a JSON body still parses.
  */
 
-import { normalizeXmlParameterRecord } from "../../../tools/tool-arg-normalize.js";
+import { normalizeXmlParameterRecord } from "../tool-arg-json.js";
 import type { DialectDefinition, InbandDefect, InbandTool } from "../dialect-types.js";
 import {
   coerceInbandValue,

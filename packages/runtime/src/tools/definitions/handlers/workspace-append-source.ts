@@ -9,7 +9,7 @@
 import { stat } from "node:fs/promises";
 
 import { readGuardedText } from "../../workspace-read/text-source.js";
-import { strictJsonStructure } from "../../tool-arg-text-keys.js";
+import { strictJsonStructure } from "../../../agent/dialect/tool-arg-text-keys.js";
 import { fillSlots } from "../../workspace-write/slot-fill.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";
 import { resolveGrantedReadPath, type SandboxRootSource } from "./sandbox-roots.js";

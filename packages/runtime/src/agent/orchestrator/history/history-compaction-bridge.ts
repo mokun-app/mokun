@@ -11,7 +11,7 @@ import type {
 } from "../../../provider/openai-compatible-gateway.js";
 import type { ProviderGateway } from "../../../models/provider-types.js";
 import type { ModelRole } from "../../../models/types.js";
-import { StreamAccumulator } from "../../stream-accumulator.js";
+import { StreamAccumulator } from "../../dialect/stream-accumulator.js";
 import { buildWarmSideCall, readSideCallReply } from "../../warm-side-call.js";
 import { extractWorkplanExcerpt, type StructuredBridgeSeed } from "../context-bridge.js";
 import {

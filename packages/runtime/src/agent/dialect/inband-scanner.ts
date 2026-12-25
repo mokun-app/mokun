@@ -17,7 +17,7 @@
  * same plane as malformed native tool-call JSON — never delivered as prose.
  */
 
-import { TOOL_PLURAL_TWINS } from "../../tools/tool-arg-targets.js";
+import { TOOL_PLURAL_TWINS } from "../../contracts/tool-plural-twins.js";
 import type { InbandDefect, InbandScanEvent, InbandScanner } from "./dialect-types.js";
 
 export interface ParsedInbandCall {

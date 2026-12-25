@@ -18,7 +18,7 @@ import {
   applyInbandDialectToRequest,
   renderInbandToolPrompt,
   toInbandTools
-} from "../../dialect/inband-render.js";
+} from "../inband-render.js";
 import { createToolRequestSnapshot } from "../tool-snapshot.js";
 import {
   buildStructuredToolCatalogDelta,

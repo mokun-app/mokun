@@ -24,7 +24,7 @@
 
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { isExploreOnlyCall } from "../explore-budget-policy.js";
-import { toolCallSignature } from "../../stream-accumulator.js";
+import { toolCallSignature } from "../../dialect/stream-accumulator.js";
 import { isBackgroundLifecycleCall } from "../tool-call/tool-call-post-effects-background-wait.js";
 import type { PostEffectContext } from "../tool-call/tool-call-post-effects-context.js";
 import type { RecoveryModeState } from "../../policy/recovery/recovery-mode.js";

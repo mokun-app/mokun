@@ -2,7 +2,7 @@
 
 import { asScalarString } from "../../utils/unknown-record.js";
 import { toXmlText } from "../../utils/xml-lite.js";
-import { unwrapTextWrapper } from "../tool-arg-normalize.js";
+import { unwrapTextWrapper } from "../../agent/dialect/tool-arg-json.js";
 import { unwrapRowCells } from "../office-table-normalize.js";
 import type { DocxParagraphInput } from "./docx-ops.js";
 import type { EditDocumentFailure, Raw } from "./edit-document-types.js";

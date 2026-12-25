@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { ChatCompletionChunk } from "../../provider/openai-compatible-gateway.js";
-import { StreamAccumulator } from "../stream-accumulator.js";
+import { StreamAccumulator } from "../dialect/stream-accumulator.js";
 import { StreamHandler } from "./stream-handler.js";
 
 function reasoningChunk(reasoning: string): ChatCompletionChunk {

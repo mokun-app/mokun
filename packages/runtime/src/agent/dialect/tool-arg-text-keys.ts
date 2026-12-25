@@ -17,7 +17,7 @@
  * type anywhere may not join it.
  */
 
-import { noteSuppressedError } from "../utils/unknown-error.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 export const TEXT_SCALAR_KEYS: ReadonlySet<string> = new Set([
   "query",

@@ -1,4 +1,4 @@
-import { coerceStringArray } from "../../tools/tool-arg-normalize.js";
+import { coerceStringArray } from "../dialect/tool-arg-json.js";
 import {
   loadProjectMap,
   saveProjectMap,

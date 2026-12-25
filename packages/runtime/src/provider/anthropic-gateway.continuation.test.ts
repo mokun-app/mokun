@@ -1,7 +1,7 @@
 import { createServer, type IncomingHttpHeaders, type Server } from "node:http";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { StreamAccumulator } from "../agent/stream-accumulator.js";
+import { StreamAccumulator } from "../agent/dialect/stream-accumulator.js";
 import { AnthropicGateway } from "./anthropic-gateway.js";
 import type { ProviderMessage } from "./openai-provider-types.js";
 

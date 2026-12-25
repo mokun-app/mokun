@@ -10,7 +10,7 @@
  * Like GLM this carries values verbatim and types them from the schema.
  */
 
-import { normalizeXmlParameterRecord } from "../../../tools/tool-arg-normalize.js";
+import { normalizeXmlParameterRecord } from "../tool-arg-json.js";
 import type { DialectDefinition, InbandDefect, InbandTool } from "../dialect-types.js";
 import {
   coerceInbandValue,

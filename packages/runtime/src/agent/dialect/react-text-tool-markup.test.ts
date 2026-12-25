@@ -6,7 +6,7 @@ import {
   stripReactTextToolMarkup
 } from "./react-text-tool-markup.js";
 import { hasXmlToolCallMarkup, stripXmlToolCallMarkup } from "../formatters/xml-tool-markup.js";
-import { StreamAccumulator } from "../stream-accumulator.js";
+import { StreamAccumulator } from "./stream-accumulator.js";
 
 const leakedEnableGroup = [
   "[tools]",

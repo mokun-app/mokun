@@ -44,7 +44,7 @@ console.log('  ✓ tokenizer/json smoke');
 }
 
 run_office_tests() {
-  npm test -- packages/runtime/src/tools/json-repair.test.ts packages/runtime/src/tools/document-writer.test.ts packages/runtime/src/tools/document-extractor.test.ts packages/runtime/src/tools/document/extract-artifact.test.ts
+  npm test -- packages/runtime/src/agent/dialect/json-repair.test.ts packages/runtime/src/tools/document-writer.test.ts packages/runtime/src/tools/document-extractor.test.ts packages/runtime/src/tools/document/extract-artifact.test.ts
 }
 
 run_mcp_eval() {

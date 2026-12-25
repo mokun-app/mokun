@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { BUILTIN_TOOLS } from "./agent-tools.js";
+import { BUILTIN_TOOLS } from "../../tools/agent-tools.js";
 import { TEXT_MAP_KEYS, TEXT_SCALAR_KEYS } from "./tool-arg-text-keys.js";
 
 /** Every type a property name is declared with, anywhere in the builtin schemas. */

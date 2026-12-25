@@ -17,7 +17,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { StreamAccumulator } from "../agent/stream-accumulator.js";
+import { StreamAccumulator } from "../agent/dialect/stream-accumulator.js";
 import { splitThinkingContent } from "../agent/orchestrator/empty-turn-policy.js";
 import {
   buildProviderReasoningExtensions,

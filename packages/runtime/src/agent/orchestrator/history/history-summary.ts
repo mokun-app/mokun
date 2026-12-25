@@ -5,7 +5,7 @@ import type {
 import type { ProviderGateway } from "../../../models/provider-types.js";
 import type { ModelRole } from "../../../models/types.js";
 import type { ModelSelectionResult } from "../../sub-agent.js";
-import { StreamAccumulator } from "../../stream-accumulator.js";
+import { StreamAccumulator } from "../../dialect/stream-accumulator.js";
 import {
   buildWarmSideCall,
   looksLikeInBandToolCall,

@@ -10,7 +10,7 @@
  * so the draft withdraws instead of guessing.
  */
 
-import { parseJsonLenient } from "../tools/json-repair.js";
+import { parseJsonLenient } from "../agent/dialect/json-repair.js";
 import { replaceLiteral } from "../utils/literal-string.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { repairPartialHtml } from "./design-draft-html.js";

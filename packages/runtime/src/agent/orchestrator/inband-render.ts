@@ -14,10 +14,10 @@ import type {
 } from "../../provider/openai-compatible-gateway.js";
 import { messageContentText } from "../../provider/openai-provider-types.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
-import type { Dialect, InbandTool } from "./dialect-types.js";
-import { renderParameterShape } from "./wire-spec-shapes.js";
+import type { Dialect, InbandTool } from "../dialect/dialect-types.js";
+import { renderParameterShape } from "../dialect/wire-spec-shapes.js";
 import { canonicalizeSchemaText } from "../wire-tool-specs.js";
-import { getDialectDefinition } from "./dialect-registry.js";
+import { getDialectDefinition } from "../dialect/dialect-registry.js";
 
 export function toInbandTools(specs: readonly ProviderToolDefinition[]): InbandTool[] {
   return specs.map((spec) => ({

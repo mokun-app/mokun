@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
-import { fuzzParams } from "../fuzz-config.js";
+import { fuzzParams } from "../../fuzz-config.js";
 
 import {
   parseJsonLenient,

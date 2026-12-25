@@ -301,7 +301,7 @@
       "kind": "code-or-enum",
       "note": "program names and process / daemon / .NET host runtime error output — tool output only, never user text — reviewed 2026-11-28"
     },
-    "tools/tool-arg-text-keys.ts": {
+    "agent/dialect/tool-arg-text-keys.ts": {
       "count": 1,
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"

@@ -3,7 +3,7 @@
  * Local models stringify arrays and send {key,label} columns — one normalizer.
  */
 
-import { coerceLooseJsonValue, exactScalarFromText } from "./tool-arg-normalize.js";
+import { coerceLooseJsonValue, exactScalarFromText } from "../agent/dialect/tool-arg-json.js";
 import { OFFICE_LIMITS } from "./office-spec-limits.js";
 import type { OfficeDroppedItem } from "./office-dropped.js";
 import { truncate } from "../utils/text-utils.js";

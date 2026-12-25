@@ -9,7 +9,7 @@ import {
   type TodoDraft,
   type TodoItem
 } from "./todo.js";
-import { coerceLooseJsonValue } from "./tool-arg-normalize.js";
+import { coerceLooseJsonValue } from "../agent/dialect/tool-arg-json.js";
 
 const TODO_ITEM_KEYS: ReadonlySet<string> = new Set([
   "id",

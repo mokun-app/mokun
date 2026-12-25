@@ -55,7 +55,8 @@ export const RUNTIME_LAYERS = [
       "support",
       "workspace",
       "sandbox",
-      "lsp"
+      "lsp",
+      "agent/dialect"
     ]
   },
   {
@@ -75,7 +76,6 @@ export const RUNTIME_LAYERS = [
       "whiteboard-editor",
       "agent/airlock",
       "agent/contracts",
-      "agent/dialect",
       "agent/evidence",
       "agent/formatters",
       "agent/policy",

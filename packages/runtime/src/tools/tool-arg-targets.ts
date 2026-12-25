@@ -1,5 +1,6 @@
 import { BROWSER_PANE_ACTION_ALIASES } from "./browser-pane/browser-pane-call.js";
 import { coerceUrlArray } from "../utils/tool-arg-utils.js";
+import { TOOL_PLURAL_TWINS } from "../contracts/tool-plural-twins.js";
 
 /**
  * Target keys — the root arguments a tool cannot run without, of which a call
@@ -36,21 +37,7 @@ export const TOOL_TARGET_KEYS: Readonly<Record<string, readonly string[]>> = {
   request_user_input: ["questions"]
 };
 
-/**
- * Scalar/plural twins — a tool that takes one value (`query`) or a list of them
- * (`queries`). A call naming both asked for all of them: the airlock folds the
- * scalar into the list (`agent/airlock/declared-argument-rules.ts`), and an
- * in-band call repeating the scalar fills the list (`agent/dialect`). Only
- * tools whose plural is safe to widen to belong here: `workspace_delete` is
- * left out, so a repeated delete target is asked again. Every twin is a target
- * group of the same tool, checked in `tool-arg-targets.inventory.test.ts`.
- */
-export const TOOL_PLURAL_TWINS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  workspace_read: { path: "paths" },
-  web_search: { query: "queries" },
-  web_fetch: { url: "urls" },
-  web_collect: { url: "urls" }
-};
+export { TOOL_PLURAL_TWINS };
 
 /**
  * Optional filters whose unknown enum value is dropped, not refused: the call

@@ -6,7 +6,7 @@
  * no schema: only the envelope changes relative to native tool calling.
  */
 
-import { parseNormalizedToolArguments } from "../../../tools/tool-arg-normalize.js";
+import { parseArgumentObject } from "../tool-arg-json.js";
 import type { DialectDefinition, InbandTool } from "../dialect-types.js";
 import { createBlockScanner, type ParsedInbandCall } from "../inband-scanner.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
@@ -35,7 +35,7 @@ function readArgumentsField(payload: Record<string, unknown>): Record<string, un
   for (const key of ["arguments", "parameters", "args", "input"]) {
     const value = payload[key];
     if (typeof value === "string") {
-      const parsed = parseNormalizedToolArguments(value);
+      const parsed = parseArgumentObject(value);
       if (Object.keys(parsed).length > 0) return parsed;
       continue;
     }

@@ -1,7 +1,7 @@
 /** Summary of a `request_user_input` result: each question the user saw, then their answer. */
 
 import { normalizeRequestUserInputArgs } from "../../tools/user-input-request.js";
-import { parseJsonLenient } from "../../tools/json-repair.js";
+import { parseJsonLenient } from "../dialect/json-repair.js";
 import { asRecord } from "../../utils/unknown-record.js";
 import { textPhrase } from "../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";

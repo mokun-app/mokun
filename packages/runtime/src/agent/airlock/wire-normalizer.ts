@@ -1,4 +1,4 @@
-import { parseJsonLenient } from "../../tools/json-repair.js";
+import { parseJsonLenient } from "../dialect/json-repair.js";
 import {
   decodeStringifiedContainer,
   itemsMayBeText,
@@ -9,7 +9,7 @@ import {
   argumentKey,
   exactScalarFromText,
   parseToolArgumentsJson
-} from "../../tools/tool-arg-normalize.js";
+} from "../dialect/tool-arg-json.js";
 import { stripIntentField } from "./intent-field.js";
 import { leakedCallMarkupNotes } from "./leaked-call-markup.js";
 import { truncatedQuoteNotes } from "./truncated-quote.js";

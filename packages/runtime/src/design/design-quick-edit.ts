@@ -16,8 +16,8 @@ import {
   type PickedElement
 } from "../tools/browser-pane/browser-pane-pick-reference.js";
 import { extractLeakedInbandCalls } from "../agent/dialect/inband-extract.js";
-import { parseJsonLenient } from "../tools/json-repair.js";
-import { coerceLooseJsonValue } from "../tools/tool-arg-normalize.js";
+import { parseJsonLenient } from "../agent/dialect/json-repair.js";
+import { coerceLooseJsonValue } from "../agent/dialect/tool-arg-json.js";
 import { toolWritesFiles } from "../tools/tool-effects.js";
 import { scaleToolBudget } from "../utils/tool-call-context.js";
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../utils/text-segmentation.js";

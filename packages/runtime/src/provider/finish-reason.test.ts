@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { StreamAccumulator } from "../agent/stream-accumulator.js";
+import { StreamAccumulator } from "../agent/dialect/stream-accumulator.js";
 import type { ChatCompletionChunk } from "./openai-provider-types.js";
 import { AnthropicStreamParser } from "./anthropic-stream-parser.js";
 import { fromAnthropicResponse } from "./anthropic-content-wire.js";
