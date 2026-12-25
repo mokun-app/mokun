@@ -6,7 +6,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { readProjectMcpTrust } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { projectDisabled } from "./app-switches.js";
+import { projectDisabled } from "@mokun/runtime";
 import { mcpIpcDeps, mcpTargetWorkspace } from "./ipc-deps-mcp.js";
 import { McpServerManager } from "@mokun/runtime";
 import { loadEnabledMcpServers } from "@mokun/runtime";

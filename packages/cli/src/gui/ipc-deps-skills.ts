@@ -11,12 +11,7 @@ import {
   searchRegistrySkills,
   type IpcServerDeps
 } from "@mokun/runtime";
-import {
-  projectDisabled,
-  setProjectDisabled,
-  switchesOf,
-  type SwitchScope
-} from "./app-switches.js";
+import { projectDisabled, setProjectDisabled, switchesOf, type SwitchScope } from "@mokun/runtime";
 import { finishSkillInstall } from "./skill-install-wiring.js";
 import { skillsFor, skillTargetRoot } from "./skill-projects.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";

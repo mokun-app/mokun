@@ -11,7 +11,7 @@ import type {
   PendingFolderGrant,
   RestoredGrantRefusalCode
 } from "../../backup/restored-grant-store.js";
-import type { IpcSwitchScope } from "../switch-wire.js";
+import type { IpcSwitchScope } from "../../contracts/switch-wire.js";
 
 /** Why a backup call failed when the client can act on it: ask for a password, or say it is wrong. */
 export type BackupErrorCode =

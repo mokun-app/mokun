@@ -1,7 +1,7 @@
 // ── The switches of skills and connectors: app value, project override ──────
 // `mcpEnabled` and `skillsEnabled` have one app value for
 // Chat, Code and Design (`updateGlobalProjectDefaults`); a project stores an
-// override only to deviate (`provider-bootstrap.ts` resolves the two). The
+// override only to deviate (`project-settings.ts` resolves the two). The
 // wire speaks `scope: "global" | "project"`: global writes the app value,
 // project writes (or, cleared, drops) the named project's own. A change made
 // in any runtime reaches the others through the app file's watcher.
@@ -9,20 +9,20 @@ import { isDeepStrictEqual } from "node:util";
 
 import {
   GLOBAL_PROJECT_DEFAULT_KEYS,
-  loadStoredProjectScopedSettings,
-  getGlobalProviderSettingsPath,
-  noteSuppressedError,
+  getGlobalProviderSettingsPath
+} from "../settings/global-provider-settings.js";
+import { loadStoredProjectScopedSettings } from "../settings/settings-persistence.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
+import {
   pickGlobalProjectDefaults,
   resolveGlobalProjectDefaults,
   updateGlobalProjectDefaults,
-  type AppSettings,
-  type GlobalProjectDefaultKey,
-  type IpcSwitchScope,
-  type IpcSwitchesWire
-} from "@mokun/runtime";
+  type GlobalProjectDefaultKey
+} from "../settings/global-project-defaults.js";
+import type { AppSettings } from "../settings/app-settings.js";
+import type { IpcSwitchScope, IpcSwitchesWire } from "../contracts/switch-wire.js";
 
-import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { watchMcpConfig } from "@mokun/runtime";
+import { watchMcpConfig } from "../mcp/mcp-config-watch.js";
 import {
   clearProjectSettingsFor,
   persistProjectSettingsFor,
@@ -30,14 +30,19 @@ import {
   type ProjectSettingsHost,
   projectSwitchOverrides,
   switchOverrideRoot
-} from "@mokun/runtime";
+} from "./project-settings.js";
 
 export type SwitchScope = IpcSwitchScope;
 export type SwitchKey = GlobalProjectDefaultKey;
 
 const SKILL_SWITCHES: readonly SwitchKey[] = ["skillsEnabled"];
 
-type SwitchHost = GuiRuntimeContext;
+/** What a switch change reads and drives in the process: its settings, the connectors' stacks and the skill filter. */
+export interface SwitchHost extends ProjectSettingsHost {
+  mcpStacks: { reload(root?: string): Promise<void>; reloadAll(root?: string): Promise<void> };
+  applySkillFilter: (root?: string) => void;
+  bumpSkillsVersion: () => void;
+}
 
 /** The `keys` whose value in `after` differs from `before`. */
 function differingKeys<K extends keyof AppSettings>(

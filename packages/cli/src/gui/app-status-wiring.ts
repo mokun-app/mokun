@@ -15,7 +15,7 @@ import {
   type AppStatusSnapshot
 } from "@mokun/runtime";
 
-import { projectDisabled } from "./app-switches.js";
+import { projectDisabled } from "@mokun/runtime";
 import { ensurePermissionSettings } from "./permission-settings-wiring.js";
 import { getEffectiveWorkspaceRoot } from "./session-worktree-wiring.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";

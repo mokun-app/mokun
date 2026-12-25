@@ -19,7 +19,7 @@ import {
 import { permissionRulesIpcDeps } from "./permission-settings-wiring.js";
 import { setupShareIpcDeps } from "./setup-share-wiring.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { clearSwitchOverrides } from "./app-switches.js";
+import { clearSwitchOverrides } from "@mokun/runtime";
 import { connectedProvidersFor } from "./connected-providers-wiring.js";
 import { localLibraryFor } from "./local-library-wiring.js";
 import { projectSettingsFor, projectSettingsRoot, switchOverrideRoot } from "@mokun/runtime";

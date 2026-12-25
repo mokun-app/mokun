@@ -34,7 +34,7 @@ import { ReleaseGrace } from "@mokun/runtime";
 import { McpServerManager } from "@mokun/runtime";
 import { noticeMcpOAuth, mcpServerScope } from "./mcp-oauth-notice.js";
 import { focusedManagedRoot, mcpProjectRoot } from "@mokun/runtime";
-import { projectDisabled, watchAppSwitches } from "./app-switches.js";
+import { projectDisabled, watchAppSwitches } from "@mokun/runtime";
 import { projectSettingsFor } from "@mokun/runtime";
 import type { SessionScope } from "./session-scope.js";
 import { rediscoverProjectSkills } from "./skill-projects.js";

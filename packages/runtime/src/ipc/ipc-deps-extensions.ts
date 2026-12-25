@@ -9,7 +9,7 @@ import type { SkillFileContent, SkillFileNode } from "../skills/skill-files.js";
 import type { SkillService } from "../skills/service.js";
 import type { SkillInstallWireResult, SkillWireDetail, SkillWireRow } from "./skill-wire.js";
 import type { ProjectWorkspaceOp, ScopedProjectOp, WithProjectRoot } from "./project-op-types.js";
-import type { IpcSwitchScope, IpcSwitchesWire } from "./switch-wire.js";
+import type { IpcSwitchScope, IpcSwitchesWire } from "../contracts/switch-wire.js";
 
 /** One connector row of `listMcpServers`: its config fields plus the live state the host adds. */
 type McpServerRow = Record<string, unknown> & { name: string };

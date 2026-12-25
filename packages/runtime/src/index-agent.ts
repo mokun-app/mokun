@@ -281,7 +281,7 @@ export {
   STATE_FRAME_RESYNC_POLL_MS,
   STATE_FRAME_STUCK_EVICT_MS
 } from "./ipc/state-frame-backpressure.js";
-export type { IpcSwitchScope, IpcSwitchesWire } from "./ipc/switch-wire.js";
+export type { IpcSwitchScope, IpcSwitchesWire } from "./contracts/switch-wire.js";
 export type { CompanionAccess, CompanionDevice } from "./ipc/companion-access.js";
 export {
   companionSettingsFile,

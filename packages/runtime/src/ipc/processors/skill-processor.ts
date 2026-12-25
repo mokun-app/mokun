@@ -12,7 +12,7 @@ import {
 } from "../../tools/chat-tool-profiles.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
-import type { IpcSwitchScope } from "../switch-wire.js";
+import type { IpcSwitchScope } from "../../contracts/switch-wire.js";
 import { IPC_SKILL_METHODS, type IpcActionResult, type IpcMethod } from "../protocol.js";
 
 export interface SkillProcessorContext {

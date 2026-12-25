@@ -6,7 +6,7 @@ import {
   type McpStdioProbeTarget
 } from "../../mcp/mcp-preflight.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
-import type { IpcSwitchScope } from "../switch-wire.js";
+import type { IpcSwitchScope } from "../../contracts/switch-wire.js";
 import { IPC_MCP_METHODS, type IpcActionResult, type IpcMethod } from "../protocol.js";
 
 export interface McpProcessorContext {

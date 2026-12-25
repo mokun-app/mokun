@@ -33,7 +33,7 @@ import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { applyAgentsPauseChange } from "@mokun/runtime";
 import { reapplyAppDefault } from "@mokun/runtime";
 import { refreshedProjects } from "@mokun/runtime";
-import { applySwitchEffects } from "./app-switches.js";
+import { applySwitchEffects } from "@mokun/runtime";
 import {
   changedProjectScopedSettings,
   persistProjectSettingsFor,

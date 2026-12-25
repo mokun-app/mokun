@@ -29,7 +29,7 @@ import type { IpcExtensionDeps } from "./ipc-deps-extensions.js";
 import type { IpcProjectAddressedDeps } from "./project-addressed-deps.js";
 import type { IpcMethodMap } from "./protocol/method-map.js";
 import type { UpdateSettingsOptions } from "./project-op-types.js";
-import type { IpcSwitchScope } from "./switch-wire.js";
+import type { IpcSwitchScope } from "../contracts/switch-wire.js";
 
 /**
  * The conversation-bound part of the deps. Without an envelope `sessionId`

@@ -237,3 +237,4 @@ export * from "./agent/session/session-persist.js";
 export * from "./agent/session/session-serving.js";
 export * from "./agent/session/project-context.js";
 export * from "./chat/project-settings.js";
+export * from "./chat/app-switches.js";

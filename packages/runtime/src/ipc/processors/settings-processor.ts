@@ -27,7 +27,7 @@ import {
   updateProjectHooks
 } from "./settings-guard-actions.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
-import type { IpcSwitchScope } from "../switch-wire.js";
+import type { IpcSwitchScope } from "../../contracts/switch-wire.js";
 import { keepingRestoredGrants } from "./restored-grant-actions.js";
 import { hostKeyHandoff } from "../../provider/host-key-handoff.js";
 import { IPC_SETTINGS_METHODS, type IpcActionResult, type IpcMethod } from "../protocol.js";

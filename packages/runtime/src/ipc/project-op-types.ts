@@ -1,4 +1,4 @@
-import type { IpcSwitchScope } from "./switch-wire.js";
+import type { IpcSwitchScope } from "../contracts/switch-wire.js";
 
 /** A project-scoped call (MCP, skills): the trailing chat project root defaults to the focused chat's project. */
 export type ProjectWorkspaceOp<Args extends unknown[], Result = void> = (

@@ -1,5 +1,5 @@
 import type { PendingMcpServerWire } from "../../mcp/project-trust.js";
-import type { IpcSwitchScope, IpcSwitchesWire } from "../switch-wire.js";
+import type { IpcSwitchScope, IpcSwitchesWire } from "../../contracts/switch-wire.js";
 
 export interface IpcExtensionMethods {
   // Skills
