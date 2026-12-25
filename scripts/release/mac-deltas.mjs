@@ -121,7 +121,8 @@ async function main(argv) {
       repo: { type: "string" },
       work: { type: "string" },
       out: { type: "string" },
-      count: { type: "string", default: "3" }
+      // One takes 15 to 25 minutes on the release runner, whose step ends after 60.
+      count: { type: "string", default: "2" }
     }
   });
   for (const key of ["dmg", "version", "tool", "repo", "work", "out"]) {
