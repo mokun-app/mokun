@@ -1,27 +1,29 @@
 import { statSync } from "node:fs";
 import path from "node:path";
 
+import { PROJECT_DESIGN_SYSTEM_DIR } from "./design-pack.js";
 import {
-  PROJECT_DESIGN_SYSTEM_DIR,
   changedTokens,
   codeComponentHashes,
   codeComponentSources,
   designSystemSourceHash,
-  loadCodeDesignSystem,
-  noteSuppressedError,
-  readSystemSync,
   resyncCodeComponents,
   snippetHashes,
-  systemTokenValues,
+  systemTokenValues
+} from "./design-system-code-resync.js";
+import { loadCodeDesignSystem } from "./project-design-system.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
+import {
+  readSystemSync,
   withSystemChanges,
   writeSystemSync,
   type SystemDrift,
   type SystemSyncState
-} from "@mokun/runtime";
+} from "./design-system-drift.js";
 
-import { chatProjectSources } from "@mokun/runtime";
-import { copyRepoSystem, ownedRepoSystem } from "@mokun/runtime";
-import type { ProjectRecord } from "@mokun/runtime";
+import { chatProjectSources } from "../chat/chat-project-context.js";
+import { copyRepoSystem, ownedRepoSystem } from "../chat/design-folder-system.js";
+import type { ProjectRecord } from "../chat/chat-project-types.js";
 
 /**
  * A design whose system comes from a code workspace stays in step with it. The watcher is the freshness watcher of the

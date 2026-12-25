@@ -12,7 +12,7 @@ import { isOnUnmountedVolume } from "@mokun/core";
 import { listSessions, type CompanionAccess, type IpcServerDeps } from "@mokun/runtime";
 
 import { classifyChatSession } from "@mokun/runtime";
-import { findPhoneListenerLease } from "./lease.js";
+import { findPhoneListenerLease } from "@mokun/runtime";
 import { canonicalizePath } from "@mokun/runtime";
 
 type CodeProjects = Awaited<ReturnType<NonNullable<IpcServerDeps["listCodeProjects"]>>>;

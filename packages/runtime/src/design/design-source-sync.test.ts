@@ -3,10 +3,12 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { listProjectArtifactPreviews, readSystemSync } from "@mokun/runtime";
+import { listProjectArtifactPreviews } from "../chat/chat-artifact-previews.js";
+import { readSystemSync } from "./design-system-drift.js";
 
-import { updateChatProject } from "@mokun/runtime";
-import { findChatProject, type ProjectRecord } from "@mokun/runtime";
+import { updateChatProject } from "../chat/chat-project-admin.js";
+import { findChatProject } from "../chat/chat-project-index.js";
+import type { ProjectRecord } from "../chat/chat-project-types.js";
 import { openRepoInDesign } from "./design-to-chat.js";
 import { designSourcePlan, syncDesignSources, touchesDesignSources } from "./design-source-sync.js";
 

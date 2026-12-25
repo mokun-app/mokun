@@ -12,7 +12,7 @@ import {
   saveChatProject,
   writeManifest
 } from "@mokun/runtime";
-import { setChatProjectWorkingFolder } from "./chat-project-working-folder.js";
+import { setChatProjectWorkingFolder } from "@mokun/runtime";
 import { grantedFolderRoots } from "./granted-folders.js";
 import { chatProjectIpcDeps } from "./ipc-deps-project.js";
 import { applyChatWorkingFolder } from "./session-persist.js";

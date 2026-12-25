@@ -34,7 +34,7 @@ import {
 } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { hashWorkspace } from "@mokun/runtime";
-import { resolveMemoryFeatureEnabled } from "./memory-feature-gate.js";
+import { resolveMemoryFeatureEnabled } from "@mokun/runtime";
 import { resolveMemoryLinks, type ResolvedMemoryLinks } from "@mokun/runtime";
 import type { SessionScope } from "./session-scope.js";
 import { chatProjectRootFor } from "./session-worktree-wiring.js";

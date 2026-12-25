@@ -3,7 +3,7 @@ import { installRuntimeLogStamp } from "@mokun/runtime";
 import { routeConsoleToStderr } from "../headless-exec.js";
 import { getBuildHash } from "./build-info.js";
 import { registerHardShutdownHook } from "./hard-shutdown.js";
-import { startLeaseHeartbeat } from "./lease.js";
+import { startLeaseHeartbeat } from "@mokun/runtime";
 import { deleteLockfile, hashWorkspace, writeLockfile, type LeaseInfo } from "@mokun/runtime";
 import { killStaleProcesses } from "./lockfile-reaper.js";
 import { startParentDeathWatchdog } from "./parent-watchdog.js";

@@ -1,13 +1,11 @@
 import path from "node:path";
 
-import {
-  listStoredSessionFolders,
-  noteSuppressedError,
-  type ProjectKnowledgeSource
-} from "@mokun/runtime";
+import { listStoredSessionFolders } from "./session-list-store.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
+import type { ProjectKnowledgeSource } from "../../project-knowledge/project-knowledge-types.js";
 
-import { chatProjectSources } from "@mokun/runtime";
-import { readStoredChatProjectIndex } from "@mokun/runtime";
+import { chatProjectSources } from "../../chat/chat-project-context.js";
+import { readStoredChatProjectIndex } from "../../chat/chat-project-index.js";
 
 /**
  * The folders the shared chat index must keep rows for: every chat project on

@@ -20,7 +20,7 @@ import {
   type IpcClientIdentity
 } from "@mokun/runtime";
 
-import type { PhoneListenerLease } from "./lease.js";
+import type { PhoneListenerLease } from "@mokun/runtime";
 
 export interface ProxyAuditEvent {
   type: "ws_connect" | "ws_disconnect" | "approval";

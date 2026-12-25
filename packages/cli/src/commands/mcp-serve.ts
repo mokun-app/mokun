@@ -16,7 +16,7 @@ import {
 } from "@mokun/runtime";
 
 import { classifyChatSession } from "@mokun/runtime";
-import { listLiveRuntimeLeases } from "../gui/lease.js";
+import { listLiveRuntimeLeases } from "@mokun/runtime";
 import { hashWorkspace } from "@mokun/runtime";
 import { probeIncumbentHealth } from "../gui/lockfile-reaper.js";
 import { routeConsoleToStderr } from "../headless-exec.js";

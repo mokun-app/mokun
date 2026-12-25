@@ -8,14 +8,14 @@ import type { ProjectKnowledgeSource } from "@mokun/runtime";
 
 import { startDesignSourceSync } from "./design-source-sync-wiring.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { retainedKnowledgeRoots } from "./knowledge-retained-roots.js";
+import { retainedKnowledgeRoots } from "@mokun/runtime";
 import { projectKnowledgeSources, projectReadOnlyRoots } from "./knowledge-roots.js";
 import { effectiveWorkingFolder, projectRootOf } from "./project-context.js";
 import {
   CHAT_KNOWLEDGE_MAX_FILES,
   buildProjectKnowledgeConfig,
   knowledgeDocumentCacheDir
-} from "./project-knowledge-config.js";
+} from "@mokun/runtime";
 import { projectSettingsFor } from "./provider-bootstrap.js";
 
 /** Knowledge search is on for the project at `root` (it inherits the process value until it stores one). */

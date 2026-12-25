@@ -2,25 +2,29 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-import { normalizeDesignProjectFact } from "@mokun/runtime";
+import { normalizeDesignProjectFact } from "./design-project.js";
 
-import { withReadOnlyPath } from "@mokun/runtime";
-import { slugifyChatName } from "@mokun/runtime";
+import { withReadOnlyPath } from "../chat/chat-project-admin.js";
+import { slugifyChatName } from "../chat/chat-project-context.js";
 import {
   findChatProject,
-  isProjectFolderId,
   readChatProjectIndex,
-  saveChatProject,
-  type DesignFolderRecord
-} from "@mokun/runtime";
+  saveChatProject
+} from "../chat/chat-project-index.js";
+import { isProjectFolderId } from "../chat/chat-project-manifest.js";
+import type { DesignFolderRecord } from "../chat/chat-project-types.js";
 import {
   findDesignFolder,
   readDesignFolders,
   removeDesignFolderFromIndex,
   saveDesignFolder
-} from "@mokun/runtime";
-import { designFoldersRoot } from "@mokun/runtime";
-import { designSystemProblem, saveFolderWithSystem, withInheritedSystem } from "@mokun/runtime";
+} from "../chat/design-folder-index.js";
+import { designFoldersRoot } from "../chat/design-folder-manifest.js";
+import {
+  designSystemProblem,
+  saveFolderWithSystem,
+  withInheritedSystem
+} from "../chat/design-folder-system.js";
 
 /**
  * Design folders (UI: "Project"): the operations behind `createDesignFolder`,

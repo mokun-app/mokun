@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { IpcServer, createCompanionAccess, listSessions, saveSession } from "@mokun/runtime";
 
 import { companionDoor, gatewayIpcDeps } from "./companion-gateway.js";
-import { hiddenChatScreen } from "./companion-hidden-chats.js";
+import { hiddenChatScreen } from "@mokun/runtime";
 import { followCodeConversationIds } from "./companion-session-route.js";
 import { startPhoneListener, type PhoneListener } from "./phone-listener.js";
 import {

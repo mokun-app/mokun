@@ -12,7 +12,7 @@ import {
   updateChatProject
 } from "@mokun/runtime";
 import { buildChatWorkspaceSummary } from "@mokun/runtime";
-import { duplicateChatProject } from "./chat-project-duplicate.js";
+import { duplicateChatProject } from "@mokun/runtime";
 import { findChatProject, rebuildChatProjectIndex, readChatProjectIndex } from "@mokun/runtime";
 import { saveDesignFolder } from "@mokun/runtime";
 import {
@@ -23,7 +23,7 @@ import {
   listDesignFolders,
   moveDesignToFolder,
   updateDesignFolder
-} from "./design-folders.js";
+} from "@mokun/runtime";
 import { ProjectContexts, memoryEnabledFor, projectOf } from "./project-context.js";
 
 const dirs: string[] = [];

@@ -10,7 +10,7 @@ import {
   touchesDesignSources,
   type SourceBatch,
   type SyncOutcome
-} from "./design-source-sync.js";
+} from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { followKnownReadOnlyRoots, notifyProjectFilesChanged } from "./project-feed.js";
 

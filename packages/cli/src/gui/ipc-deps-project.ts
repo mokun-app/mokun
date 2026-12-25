@@ -15,7 +15,7 @@ import {
   warmDesignCatalogPreview,
   type IpcServerDeps
 } from "@mokun/runtime";
-import { CHAT_KNOWLEDGE_MAX_FILES } from "./project-knowledge-config.js";
+import { CHAT_KNOWLEDGE_MAX_FILES } from "@mokun/runtime";
 import { projectKnowledgeSources } from "./knowledge-roots.js";
 import {
   addressedProject,
@@ -43,13 +43,13 @@ import {
 } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { attachChatProjectDocument, removeChatProjectDocument } from "@mokun/runtime";
-import { addChatProjectLibraryFile } from "./chat-project-library-file.js";
-import { setChatProjectWorkingFolder } from "./chat-project-working-folder.js";
+import { addChatProjectLibraryFile } from "@mokun/runtime";
+import { setChatProjectWorkingFolder } from "@mokun/runtime";
 import { grantedFoldersChanged } from "./granted-folders.js";
 import { addPendingBriefFile } from "./design-brief-delivery.js";
-import { handOffDesignToChatProject, openInDesign, openRepoInDesign } from "./design-to-chat.js";
+import { handOffDesignToChatProject, openInDesign, openRepoInDesign } from "@mokun/runtime";
 import { purgeOrphanProjectChats } from "./orphan-project-chats.js";
-import { duplicateChatProject } from "./chat-project-duplicate.js";
+import { duplicateChatProject } from "@mokun/runtime";
 import { createDesignSystemSetupProject } from "./design-system-setup.js";
 import {
   attachDesignFolderReadOnlyPath,
@@ -58,7 +58,7 @@ import {
   listDesignFolders,
   moveDesignToFolder,
   updateDesignFolder
-} from "./design-folders.js";
+} from "@mokun/runtime";
 
 /** A folder operation's result for the wire: the designs it changed rebuild their context first. */
 function folderResultForWire<R extends { affectedDesignIds: string[] }>(

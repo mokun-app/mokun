@@ -6,14 +6,16 @@ import {
   CHAT_LIBRARY_DIR,
   CHAT_SESSION_AREAS,
   CHATS_DIR,
-  chatProjectDocumentsRoot,
-  isValidSessionId,
-  noteSuppressedError,
-  PROJECT_DESIGN_SYSTEM_DIR
-} from "@mokun/runtime";
+  chatProjectDocumentsRoot
+} from "./chat-session-layout.js";
+import { isValidSessionId } from "./session-id.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
+import { PROJECT_DESIGN_SYSTEM_DIR } from "../design/design-pack.js";
 
-import { getChatProject, uniqueProjectId } from "@mokun/runtime";
-import { findChatProject, projectsRoot, saveChatProject, type ProjectRecord } from "@mokun/runtime";
+import { getChatProject, uniqueProjectId } from "./chat-project-admin.js";
+import { findChatProject, saveChatProject } from "./chat-project-index.js";
+import { projectsRoot } from "./chat-project-manifest.js";
+import type { ProjectRecord } from "./chat-project-types.js";
 import { copyProjectTree, prefixRemap, type PathRemap } from "./project-tree-copy.js";
 
 /**

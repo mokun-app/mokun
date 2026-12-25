@@ -27,7 +27,7 @@ import {
   listCodeLeaseActivity,
   updateLeaseActivity,
   type CodeLeaseActivity
-} from "./lease.js";
+} from "@mokun/runtime";
 
 /** A chat's activity as the lease carries it: the flags, without the failure notice's text. */
 export type LeaseSessionActivity = Omit<SessionActivity, "error">;

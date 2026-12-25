@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { getCompanionTokenPath, getGlobalConfigDir, getSecretBlobDir } from "@mokun/core";
 import { resolveSandboxSecretDenyPaths } from "@mokun/runtime";
-import { findPhoneListenerLease, listLiveRuntimeLeases, refreshLease } from "./lease.js";
+import { findPhoneListenerLease, listLiveRuntimeLeases, refreshLease } from "@mokun/runtime";
 import { decideReap, deleteLockfile, writeLockfile } from "@mokun/runtime";
 import { killStaleProcesses } from "./lockfile-reaper.js";
 import { makeTempDirSync } from "@mokun/core/test-support";

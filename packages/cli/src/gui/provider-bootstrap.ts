@@ -33,10 +33,7 @@ import {
   type AppSettings
 } from "@mokun/runtime";
 
-import {
-  buildProjectKnowledgeConfig,
-  knowledgeDocumentCacheDir
-} from "./project-knowledge-config.js";
+import { buildProjectKnowledgeConfig, knowledgeDocumentCacheDir } from "@mokun/runtime";
 import { managedChatProjectRoot } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 

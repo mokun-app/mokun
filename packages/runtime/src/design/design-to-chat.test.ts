@@ -10,12 +10,20 @@ import {
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { listChatFiles, listProjectArtifactPreviews } from "@mokun/runtime";
+import { listChatFiles } from "../chat/chat-files.js";
+import { listProjectArtifactPreviews } from "../chat/chat-artifact-previews.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { createChatProject, getChatProject, updateChatProject } from "@mokun/runtime";
-import { buildChatWorkspaceSummary, renderChatWorkspaceSummary } from "@mokun/runtime";
-import { findChatProject, readChatProjectIndex } from "@mokun/runtime";
+import {
+  createChatProject,
+  getChatProject,
+  updateChatProject
+} from "../chat/chat-project-admin.js";
+import {
+  buildChatWorkspaceSummary,
+  renderChatWorkspaceSummary
+} from "../chat/chat-project-context.js";
+import { findChatProject, readChatProjectIndex } from "../chat/chat-project-index.js";
 import { createDesignFolder } from "./design-folders.js";
 import { handOffDesignToChatProject, openInDesign, openRepoInDesign } from "./design-to-chat.js";
 

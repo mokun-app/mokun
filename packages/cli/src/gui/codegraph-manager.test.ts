@@ -12,7 +12,7 @@ import {
   spawnCodegraph,
   startCodegraphAutoSync
 } from "./codegraph-manager.js";
-import { withCodegraphWriteLock } from "./codegraph-write-lock.js";
+import { withCodegraphWriteLock } from "@mokun/runtime";
 
 const spawned = vi.hoisted(() => ({
   calls: [] as string[][],

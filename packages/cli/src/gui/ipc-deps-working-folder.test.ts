@@ -6,7 +6,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { workingFolderIpcDeps } from "./ipc-deps-project.js";
-import { CHAT_KNOWLEDGE_MAX_FILES } from "./project-knowledge-config.js";
+import { CHAT_KNOWLEDGE_MAX_FILES } from "@mokun/runtime";
 
 function contextWith(parts: {
   index?: { clear: () => void; storage: () => { storageBytes: number } };

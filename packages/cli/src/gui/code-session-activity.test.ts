@@ -11,7 +11,7 @@ import {
   startCodeActivityPublisher,
   toLeaseActivity
 } from "./code-session-activity.js";
-import { listCodeLeaseActivity, updateLeaseActivity } from "./lease.js";
+import { listCodeLeaseActivity, updateLeaseActivity } from "@mokun/runtime";
 import { getRunDir, writeLockfile } from "@mokun/runtime";
 
 const idle: SessionActivity = {

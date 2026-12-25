@@ -7,7 +7,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { createChatProject } from "@mokun/runtime";
 import { findChatProject, readChatProjectIndex } from "@mokun/runtime";
-import { openInDesign, openRepoInDesign } from "./design-to-chat.js";
+import { openInDesign, openRepoInDesign } from "@mokun/runtime";
 
 const dirs: string[] = [];
 

@@ -1,14 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isPathInsideOrSame } from "@mokun/core";
-import { noteSuppressedError, validateWorkingFolderGrant } from "@mokun/runtime";
+import { noteSuppressedError } from "../utils/unknown-error.js";
+import { validateWorkingFolderGrant } from "./chat-working-folder-policy.js";
 
-import {
-  SHARED_CHAT_PROJECT_ID,
-  findChatProject,
-  saveChatProject,
-  type ProjectRecord
-} from "@mokun/runtime";
+import { SHARED_CHAT_PROJECT_ID } from "./chat-session-layout.js";
+import { findChatProject, saveChatProject } from "./chat-project-index.js";
+import type { ProjectRecord } from "./chat-project-types.js";
 
 /**
  * The project working folder: the one folder every chat of a chat project may

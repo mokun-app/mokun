@@ -11,7 +11,7 @@ import {
   listChatProjects,
   updateChatProject
 } from "@mokun/runtime";
-import { duplicateChatProject } from "./chat-project-duplicate.js";
+import { duplicateChatProject } from "@mokun/runtime";
 import { findChatProject, rebuildChatProjectIndex } from "@mokun/runtime";
 
 const dirs: string[] = [];

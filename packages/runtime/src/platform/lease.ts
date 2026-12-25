@@ -1,19 +1,19 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { noteSuppressedError } from "@mokun/runtime";
+import { noteSuppressedError } from "../utils/unknown-error.js";
 
 import {
   HEARTBEAT_STALE_MS,
   decideReap,
   getRunDir,
   lockfileName,
-  readPidStartTime,
   safeUnlink,
   writeLeaseFile,
   type LockfileData
-} from "@mokun/runtime";
-import { processIsAlive } from "@mokun/runtime";
+} from "./lockfile.js";
+import { readPidStartTime } from "../utils/process-identity.js";
+import { processIsAlive } from "./process-liveness.js";
 
 /** @provenance derived — a third of `HEARTBEAT_STALE_MS`: three missed beats make a lease stale. */
 export const LEASE_HEARTBEAT_MS = HEARTBEAT_STALE_MS / 3;

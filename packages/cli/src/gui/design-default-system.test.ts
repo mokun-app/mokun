@@ -14,7 +14,7 @@ import {
 import { createChatProject, updateChatProject } from "@mokun/runtime";
 import { SHARED_CHAT_PROJECT_ID, ensureChatProjectIndex, findChatProject } from "@mokun/runtime";
 import { reapplyAppDefault } from "@mokun/runtime";
-import { createDesignFolder, moveDesignToFolder } from "./design-folders.js";
+import { createDesignFolder, moveDesignToFolder } from "@mokun/runtime";
 
 const dirs: string[] = [];
 

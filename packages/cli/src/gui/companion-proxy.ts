@@ -32,12 +32,12 @@ import {
   type ProxyAuditEvent,
   type ProxyLeg
 } from "./companion-proxy-transport.js";
-import { actionIdOf, hiddenChatScreen, type HiddenChatScreen } from "./companion-hidden-chats.js";
+import { actionIdOf, hiddenChatScreen, type HiddenChatScreen } from "@mokun/runtime";
 import {
   findPhoneListenerLease,
   type PhoneListenerLease,
   type PhoneListenerMode
-} from "./lease.js";
+} from "@mokun/runtime";
 import { probeIncumbentHealth, type IncumbentHealthProbe } from "./lockfile-reaper.js";
 
 export const CODE_PROXY_PREFIX = "/code/";

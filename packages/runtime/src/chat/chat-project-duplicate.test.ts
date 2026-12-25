@@ -18,10 +18,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { createChatProject, updateChatProject } from "@mokun/runtime";
-import { findChatProject, readChatProjectIndex, projectsRoot } from "@mokun/runtime";
+import { createChatProject, updateChatProject } from "./chat-project-admin.js";
+import { findChatProject, readChatProjectIndex } from "./chat-project-index.js";
+import { projectsRoot } from "./chat-project-manifest.js";
 import { duplicateChatProject } from "./chat-project-duplicate.js";
-import { resolveLibraryDocument, setFileInContext } from "@mokun/runtime";
+import { resolveLibraryDocument, setFileInContext } from "./project-documents.js";
 
 const dirs: string[] = [];
 afterEach(() => {

@@ -5,7 +5,7 @@
 // is marked as started from outside in the Results inbox.
 import { LiveRuntimeClient, unknownErrorMessage, type AgentSummaryWire } from "@mokun/runtime";
 
-import { listLiveRuntimeLeases } from "../gui/lease.js";
+import { listLiveRuntimeLeases } from "@mokun/runtime";
 import { probeIncumbentHealth } from "../gui/lockfile-reaper.js";
 
 export const AGENT_EXTERNAL_USAGE = [

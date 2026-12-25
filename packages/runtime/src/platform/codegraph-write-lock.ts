@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-import { noteSuppressedError } from "@mokun/runtime";
+import { noteSuppressedError } from "../utils/unknown-error.js";
 
-import { processIsAlive } from "@mokun/runtime";
+import { processIsAlive } from "./process-liveness.js";
 
 // ── Cross-process write lock ─────────────────────────────────────────────────
 // One writer per project's codegraph DB. Two GUI runtimes (Mac + Tauri on the

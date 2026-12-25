@@ -4,37 +4,41 @@ import path from "node:path";
 
 import {
   DesignRefusalError,
-  handoffTargetProblem,
+  refuse,
+  type DesignDepsResult,
+  type DesignErrorCode
+} from "./design-error.js";
+import { handoffTargetProblem } from "./design-handoff.js";
+import {
   isDesignOutputType,
   normalizeDesignProjectFact,
-  refuse,
+  type DesignProjectFact
+} from "./design-project.js";
+import {
   seedDesignFromChatPage,
   seedDesignFromWorkspacePage,
-  unknownErrorMessage,
-  writeDesignToLibrary,
-  type DesignDepsResult,
-  type DesignErrorCode,
-  type ChatPageSeed,
-  type DesignProjectFact,
-  type LineageSource
-} from "@mokun/runtime";
+  type ChatPageSeed
+} from "./design-chat-seed.js";
+import { unknownErrorMessage } from "../utils/unknown-error.js";
+import { writeDesignToLibrary } from "./design-chat-handoff.js";
+import type { LineageSource } from "../chat/artifact-lineage.js";
 
 import {
   chatProjectSummary,
   createChatProject,
   withReadOnlyPath,
   type ChatProjectSummary
-} from "@mokun/runtime";
-import { withRepoSystem } from "@mokun/runtime";
+} from "../chat/chat-project-admin.js";
+import { withRepoSystem } from "../chat/design-folder-system.js";
 import { recordDesignSourceBaseline } from "./design-source-sync.js";
 import {
   findChatProject,
   readChatProjectIndex,
   removeChatProjectFromIndex,
-  saveChatProject,
-  type ProjectRecord
-} from "@mokun/runtime";
-import { findDesignFolder } from "@mokun/runtime";
+  saveChatProject
+} from "../chat/chat-project-index.js";
+import type { ProjectRecord } from "../chat/chat-project-types.js";
+import { findDesignFolder } from "../chat/design-folder-index.js";
 
 /**
  * Designs and chat projects hand work to each other, always as a copy:

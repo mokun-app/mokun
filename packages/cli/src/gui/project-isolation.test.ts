@@ -14,7 +14,7 @@ import {
   projectOf,
   projectRootOf
 } from "./project-context.js";
-import { openInDesign } from "./design-to-chat.js";
+import { openInDesign } from "@mokun/runtime";
 import { listFocusedProjectSessions } from "./session-lifecycle.js";
 import { sessionMessagingHost } from "./session-messaging-wiring.js";
 import { sessionWorkspaceGrants } from "./wire-builtin-tool-executor.js";

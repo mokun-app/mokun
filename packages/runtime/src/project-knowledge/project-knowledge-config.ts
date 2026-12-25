@@ -1,10 +1,10 @@
 import path from "node:path";
 
+import type { AppSettings } from "../settings/app-settings.js";
 import type {
-  AppSettings,
   ProjectKnowledgeRerankerConfig,
   ProjectKnowledgeRetrievalConfig
-} from "@mokun/runtime";
+} from "./project-knowledge-types.js";
 
 /**
  * Files per reconcile pass of the shared chat index (chat folders may hold

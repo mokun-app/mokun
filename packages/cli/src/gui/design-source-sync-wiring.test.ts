@@ -9,8 +9,8 @@ import {
   DESIGN_SOURCE_SYNC_DEBOUNCE_MS,
   startDesignSourceSync
 } from "./design-source-sync-wiring.js";
-import type { SyncOutcome } from "./design-source-sync.js";
-import { openRepoInDesign } from "./design-to-chat.js";
+import type { SyncOutcome } from "@mokun/runtime";
+import { openRepoInDesign } from "@mokun/runtime";
 import { ProjectContexts } from "./project-context.js";
 
 const dirs: string[] = [];

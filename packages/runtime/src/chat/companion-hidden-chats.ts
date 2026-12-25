@@ -6,7 +6,8 @@
 // - a request that names a hidden chat is not forwarded (many methods open or create
 //   whatever id they are given, so none of them may see it);
 // - nothing of a hidden chat is sent back, whether the phone asked or not.
-import { isRecord, noteSuppressedError } from "@mokun/runtime";
+import { isRecord } from "../utils/unknown-record.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export interface HiddenChatScreen {
   /** The hidden chat a request URL (path and query) names. */

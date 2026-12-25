@@ -10,7 +10,7 @@ import {
 } from "@mokun/runtime";
 
 import { buildCodegraphEnv, resolveCodegraphLauncher } from "./codegraph-launch.js";
-import { CODEGRAPH_CHILD_TIMEOUT_MS, withCodegraphWriteLock } from "./codegraph-write-lock.js";
+import { CODEGRAPH_CHILD_TIMEOUT_MS, withCodegraphWriteLock } from "@mokun/runtime";
 
 /**
  * Quiet time after the last source change before `codegraph sync` runs: a burst of saves or a
