@@ -13,7 +13,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import * as recoveryModes from "./recovery/recovery-mode.js";
+import * as recoveryModes from "../policy/recovery/recovery-mode.js";
 import {
   buildDiscoveryCraftRecoveryMode,
   isEffectiveHighRungDiscoveryCall,
@@ -28,7 +28,7 @@ import type {
   ProviderMessage,
   ProviderToolCall
 } from "../../provider/openai-compatible-gateway.js";
-import type { RecoveryModeState } from "./recovery/recovery-mode.js";
+import type { RecoveryModeState } from "../policy/recovery/recovery-mode.js";
 import {
   buildBackgroundWaitRecoveryMode,
   buildExploreRecoveryMode,
@@ -39,11 +39,11 @@ import {
   NEXT_ACTION_IMPERATIVES,
   refusalFromMode,
   renderSteerTraceFromMode
-} from "./recovery/recovery-mode.js";
+} from "../policy/recovery/recovery-mode.js";
 import { renderBlockedRefusal } from "../policy/steering-render.js";
 import { applyPolicySteerSuffix } from "./phases/execute-tools-record-results.js";
 import { classifyToolResultOutcome } from "../../tools/tool-result/tool-result-outcome.js";
-import { isCatalogEvidenceScope } from "./recovery/recovery-evidence-scope.js";
+import { isCatalogEvidenceScope } from "../policy/recovery/recovery-evidence-scope.js";
 
 const REGISTRY = [
   "search_project_knowledge",

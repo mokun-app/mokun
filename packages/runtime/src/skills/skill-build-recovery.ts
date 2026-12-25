@@ -23,7 +23,7 @@
 
 import path from "node:path";
 
-import { renderSteerTraceFromRemedy } from "../agent/orchestrator/recovery/recovery-mode.js";
+import { renderSteerTraceFromRemedy } from "../agent/policy/recovery/recovery-mode.js";
 import { neutralizeControlMarkers } from "../utils/control-marker-neutralizer.js";
 import { splitShellCommandSegments } from "../tools/shell/shell-command-segments.js";
 import { shellWords } from "../tools/shell/shell-words.js";

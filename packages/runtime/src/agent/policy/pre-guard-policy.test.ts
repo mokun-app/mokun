@@ -14,7 +14,7 @@ import {
   buildExploreRecoveryMode,
   refusalFromMode,
   renderSteerNote
-} from "../orchestrator/recovery/recovery-mode.js";
+} from "./recovery/recovery-mode.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 function makeCreateCall(id: string, filePath: string) {

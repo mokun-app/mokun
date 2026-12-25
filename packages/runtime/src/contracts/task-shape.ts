@@ -1,6 +1,6 @@
 // The plain vocabularies of a submit that every layer reads: how full the
 // workspace is, what the user asked for, how the model is served, which kind a
-// sub-agent is and which kind a control signal is.
+// sub-agent is, which kind a control signal is and how much proof a finish needs.
 
 export type WorkspaceOccupancy = "empty" | "sparse" | "existing";
 
@@ -30,3 +30,6 @@ export type ControlSignalKind =
   | "task_follow_up"
   | "optimization_nudge"
   | "informational_note";
+
+/** How much verification the strict done gate may demand before completion. */
+export type EvidenceRequirementTier = "none" | "trivial" | "standard" | "major";

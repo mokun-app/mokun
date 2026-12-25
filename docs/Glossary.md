@@ -170,7 +170,7 @@ Three words come up in every entry:
 ## Guard
 
 - **Meaning:** a check that runs on a tool call before it executes. Each guard is registered with a tier (`steer`, `recoverable_block`, `await_authorization`, `deny`) and a strictness class; safety guards fail closed, heuristic ones fail open.
-- **Owners:** `agent/policy/guard-registry.ts`, `agent/policy/pre-guard-policy.ts`, `agent/orchestrator/tool-call/tool-call-pre-guards.ts` (`PRE_GUARD_SEQUENCE`), `agent/harness-strictness.ts`.
+- **Owners:** `agent/policy/guard-registry.ts`, `agent/policy/pre-guard-policy.ts`, `agent/orchestrator/tool-call/tool-call-pre-guards.ts` (`PRE_GUARD_SEQUENCE`), `agent/policy/harness-strictness.ts`.
 - **Not to be confused with:** a [done gate](#done-gate) (checks the answer); a user `PreToolUse` hook (`hooks/project-hooks.ts`), which runs first in the same sequence.
 
 ## Harness
@@ -276,7 +276,7 @@ Three words come up in every entry:
 ## Recovery mode
 
 - **Meaning:** the structured message the harness sends when a run is off track: a `kind` (for example `explore_exhausted`, `write_recovery`, `verification_blocked`), a required next action and evidence. Every retry spends a finite recovery budget.
-- **Owners:** `agent/orchestrator/recovery/recovery-mode.ts`, `agent/orchestrator/recovery/recovery-mode-builders.ts`, `agent/orchestrator/recovery/recovery-facade.ts` (`recordRecovery`, budgets), `agent/harness-strictness-recovery-modes.ts`.
+- **Owners:** `agent/policy/recovery/recovery-mode.ts`, `agent/policy/recovery/recovery-mode-builders.ts`, `agent/orchestrator/recovery/recovery-facade.ts` (`recordRecovery`, budgets), `agent/policy/harness-strictness-recovery-modes.ts`.
 - **Related:** a recovery mode is delivered as a [run control](#run-control); a [guard](#guard) or [done gate](#done-gate) decides whether to arm it.
 
 ## Resting breath
@@ -298,7 +298,7 @@ Three words come up in every entry:
 ## Serving class
 
 - **Meaning:** how the live model is served: `local_fragile`, `local_capable` or `hosted`, resolved from the provider URL and reliability tier, never from a model name. It sizes grammar, contracts, steering verbosity and the _scaffold tier_ (how early bootstrap guidance and recovery arm); it never changes the tool set or the job.
-- **Owners:** `agent/harness-strictness.ts`, `agent/task-harness/task-harness-types.ts` (`ServingClass`), `models/model-runtime-profile.ts`, `agent/policy/steering-render.ts`.
+- **Owners:** `agent/policy/harness-strictness.ts`, `contracts/task-shape.ts` (`ServingClass`), `models/model-runtime-profile.ts`, `agent/policy/steering-render.ts`.
 - **Not to be confused with:** a guard's `strictnessClass` (`universal`, `evidence_gated`, `fragile_baseline`), which says how that guard reacts to a serving class.
 
 ## Slice

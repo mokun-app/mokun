@@ -57,8 +57,8 @@ import {
   detectWorkspaceManifest,
   workspaceRunnablePreflight
 } from "../../../tools/runnable-preflight.js";
-import { RECOVERY_EVIDENCE_SCOPE } from "../recovery/recovery-evidence-scope.js";
-import { buildVerificationBlockedRecoveryMode } from "../recovery/recovery-mode.js";
+import { RECOVERY_EVIDENCE_SCOPE } from "../../policy/recovery/recovery-evidence-scope.js";
+import { buildVerificationBlockedRecoveryMode } from "../../policy/recovery/recovery-mode.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import { retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
 import type { CompletionGateHost } from "./finalize-turn-qa-gate.js";

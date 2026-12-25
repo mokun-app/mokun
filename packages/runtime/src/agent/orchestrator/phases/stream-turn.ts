@@ -22,7 +22,7 @@ import { assertReplyRoom, type StreamStopHost } from "./stream-turn-gates-shared
 import { runStreamTurnGates, type StreamTurnGatesHost } from "./stream-turn-gates.js";
 import type { StreamTurnOutcome, OrchestratorHost, TurnContext } from "./types.js";
 import type { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
-import { isTransientRecoveryMode } from "../recovery/recovery-mode.js";
+import { isTransientRecoveryMode } from "../../policy/recovery/recovery-mode.js";
 import { rewriteInboundTurnToolCalls } from "./stream-turn-inbound-rewrite.js";
 
 export type StreamTurnHost = StreamProviderHost &

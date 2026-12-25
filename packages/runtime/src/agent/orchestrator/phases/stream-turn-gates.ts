@@ -4,7 +4,10 @@
 
 import type { StreamTurnOutcome, OrchestratorHost, TurnContext } from "./types.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
-import { buildStreamRetryRecoveryMode, type RecoveryModeState } from "../recovery/recovery-mode.js";
+import {
+  buildStreamRetryRecoveryMode,
+  type RecoveryModeState
+} from "../../policy/recovery/recovery-mode.js";
 import { handleAnswerChannelBackstop } from "./stream-turn-gates-answer-channel.js";
 import {
   handleFabricationCut,

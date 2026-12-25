@@ -10,10 +10,10 @@ import {
   buildCreateTargetExistsRefusal,
   resolveCreateOnExistingDisposition
 } from "../orchestrator/create-on-existing-policy.js";
-import type { RecoveryModeState } from "../orchestrator/recovery/recovery-mode.js";
-import { renderSteerNote } from "../orchestrator/recovery/recovery-mode.js";
+import type { RecoveryModeState } from "./recovery/recovery-mode.js";
+import { renderSteerNote } from "./recovery/recovery-mode.js";
 import type { HarnessPolicyEngine, GuardEvaluationContext } from "./policy-engine.js";
-import { resolveEffectiveGuardTier } from "../harness-strictness.js";
+import { resolveEffectiveGuardTier } from "./harness-strictness.js";
 import { getGuardDefinition } from "./guard-registry.js";
 import type { GuardDecision, GuardRemedy, GuardTier, GuardVerdict } from "./types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";

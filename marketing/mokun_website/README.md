@@ -206,24 +206,24 @@ node marketing/mokun_website/tools/build-pages.mjs                   # then rebu
 
 Read from the code, not from the docs — when one changes, change the copy:
 
-| Claim                                   | Source                                                             |
-| --------------------------------------- | ------------------------------------------------------------------ |
-| Context read from the server            | `packages/runtime/src/models/context-window-discovery.ts`          |
-| Smaller models guided closer            | `models/model-runtime-profile.ts`, `agent/harness-strictness.ts`   |
-| Strict tool schemas, JSON envelope      | `provider/strict-tools.ts`, `orchestrator/structured-tool-mode.ts` |
-| Sampling from model cards               | `packages/runtime/src/models/sampling-policy.ts`                   |
-| Bundled small models (names)            | `scripts/*-pin.json` (embedding, reranker, OCR, whisper, speech)   |
-| Apache 2.0                              | `LICENSE`, `package.json`                                          |
-| 28 provider types, ChatGPT plan sign-in | `packages/runtime/src/models/provider-types.ts`                    |
-| Done gated on checks                    | `packages/runtime/src/agent/qa-gate.ts`, `agent/evidence/`         |
-| Sandbox, no network but package hosts   | `packages/runtime/src/tools/shell-sandbox/`                        |
-| Checkpoints and rewind                  | `packages/runtime/src/checkpoints/`                                |
-| 77 connectors                           | `packages/runtime/src/mcp/connector-specs-*.ts`                    |
-| 147 design templates                    | the staged design pack (`example.html` per template)               |
-| Local servers found on their own        | `packages/runtime/src/provider/local-server-discovery.ts`          |
-| macOS 26 on Apple silicon, iOS 26       | Xcode deployment targets, `docs/Development.md`                    |
-| Windows / Linux on x64 and ARM          | `.github/workflows/desktop-apps.yml`                               |
-| Chrome, Edge and Brave                  | `apps/browser-extension/README.md`                                 |
+| Claim                                   | Source                                                                  |
+| --------------------------------------- | ----------------------------------------------------------------------- |
+| Context read from the server            | `packages/runtime/src/models/context-window-discovery.ts`               |
+| Smaller models guided closer            | `models/model-runtime-profile.ts`, `agent/policy/harness-strictness.ts` |
+| Strict tool schemas, JSON envelope      | `provider/strict-tools.ts`, `orchestrator/structured-tool-mode.ts`      |
+| Sampling from model cards               | `packages/runtime/src/models/sampling-policy.ts`                        |
+| Bundled small models (names)            | `scripts/*-pin.json` (embedding, reranker, OCR, whisper, speech)        |
+| Apache 2.0                              | `LICENSE`, `package.json`                                               |
+| 28 provider types, ChatGPT plan sign-in | `packages/runtime/src/models/provider-types.ts`                         |
+| Done gated on checks                    | `packages/runtime/src/agent/qa-gate.ts`, `agent/evidence/`              |
+| Sandbox, no network but package hosts   | `packages/runtime/src/tools/shell-sandbox/`                             |
+| Checkpoints and rewind                  | `packages/runtime/src/checkpoints/`                                     |
+| 77 connectors                           | `packages/runtime/src/mcp/connector-specs-*.ts`                         |
+| 147 design templates                    | the staged design pack (`example.html` per template)                    |
+| Local servers found on their own        | `packages/runtime/src/provider/local-server-discovery.ts`               |
+| macOS 26 on Apple silicon, iOS 26       | Xcode deployment targets, `docs/Development.md`                         |
+| Windows / Linux on x64 and ARM          | `.github/workflows/desktop-apps.yml`                                    |
+| Chrome, Edge and Brave                  | `apps/browser-extension/README.md`                                      |
 
 ## Before going public
 

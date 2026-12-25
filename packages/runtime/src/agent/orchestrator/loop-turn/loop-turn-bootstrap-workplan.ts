@@ -4,7 +4,7 @@ import {
   type TaskHarnessContext
 } from "../../greenfield-task-detection.js";
 import type { ProjectLayerBlock } from "../../project-layer-renderer.js";
-import type { HarnessContextStrictness } from "../../harness-strictness.js";
+import type { HarnessContextStrictness } from "../../policy/harness-strictness.js";
 import {
   activeWorkplanEpoch,
   ensureWorkplanForSubmit,

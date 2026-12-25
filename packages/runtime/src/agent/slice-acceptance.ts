@@ -6,7 +6,7 @@ import {
 import type { EvidenceLedger } from "./evidence/evidence-ledger.js";
 import type { RequirementStore } from "./evidence/requirement-store.js";
 import type { AdvisoryRunControl } from "./orchestrator/phases/types.js";
-import { dynamicEvidenceScope } from "./orchestrator/recovery/recovery-evidence-scope.js";
+import { dynamicEvidenceScope } from "./policy/recovery/recovery-evidence-scope.js";
 
 export type HarnessCheckName =
   | "workspace_consistency_check"

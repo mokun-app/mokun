@@ -20,7 +20,7 @@ import {
   fingerprintOpenWork,
   unverifiedOpenWorkItem
 } from "../../done-arbitration.js";
-import { buildOpenWorkRecoveryMode } from "../recovery/recovery-mode.js";
+import { buildOpenWorkRecoveryMode } from "../../policy/recovery/recovery-mode.js";
 import { setStructuredRunControl } from "../run-controls.js";
 import type { RecoveryEvent } from "../recovery/recovery-engine.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";

@@ -29,7 +29,7 @@ import {
   buildExploreRecoveryMode,
   familyOfNextAction,
   type RecoveryModeState
-} from "../recovery/recovery-mode.js";
+} from "../../policy/recovery/recovery-mode.js";
 import type { GuardExecutionState, PreGuardStep } from "./tool-call-pre-guards-types.js";
 import { isBuildPhaseScaffoldReadBatch } from "../build-phase-scaffold-policy.js";
 

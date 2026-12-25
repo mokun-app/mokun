@@ -30,7 +30,7 @@ import {
   buildStreamRetryRecoveryMode,
   buildVerificationBlockedRecoveryMode,
   buildWriteRecoveryMode
-} from "./recovery/recovery-mode.js";
+} from "../policy/recovery/recovery-mode.js";
 import { buildDiscoveryCraftRecoveryMode } from "./discovery-craft-policy.js";
 import { clearHighRungRecoveryEpisode } from "./discovery-auto-locate.js";
 import {

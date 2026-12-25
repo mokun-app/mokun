@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { NEXT_ACTION_IMPERATIVES } from "../recovery/recovery-mode.js";
+import { NEXT_ACTION_IMPERATIVES } from "../../policy/recovery/recovery-mode.js";
 import { UntrustedContentLedger } from "../../provenance/untrusted-content-ledger.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import {

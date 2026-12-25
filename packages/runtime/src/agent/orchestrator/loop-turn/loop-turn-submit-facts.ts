@@ -3,7 +3,7 @@ import type { DesignSelection } from "../../../design/design-selection-write-sco
 import type { EvidenceLedger } from "../../evidence/evidence-ledger.js";
 import type { WorkspaceEvidenceStore } from "../../evidence/workspace-evidence-store.js";
 import type { TaskHarnessContext } from "../../greenfield-task-detection.js";
-import type { HarnessContextStrictness } from "../../harness-strictness.js";
+import type { HarnessContextStrictness } from "../../policy/harness-strictness.js";
 import type { WorkplanScope } from "../../workplan/types.js";
 import type { ModelReliabilityTier } from "../../../models/model-runtime-profile.js";
 import type { RunGoal } from "../../policy/run-goal-policy.js";

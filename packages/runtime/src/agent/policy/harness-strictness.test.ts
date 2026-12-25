@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_GUARD_REGISTRY } from "./policy/guard-registry.js";
-import { HarnessPolicyEngine } from "./policy/policy-engine.js";
+import { DEFAULT_GUARD_REGISTRY } from "./guard-registry.js";
+import { HarnessPolicyEngine } from "./policy-engine.js";
 import {
   designSkillsServeChat,
   resolveReasoningOnlyRetryLimits,
@@ -16,7 +16,7 @@ import {
   formatGreenfieldBootstrapLayerBlock,
   shouldArmRecoveryMode
 } from "./harness-strictness.js";
-import type { RecoveryModeKind } from "./orchestrator/recovery/recovery-mode.js";
+import type { RecoveryModeKind } from "./recovery/recovery-mode.js";
 
 describe("remaining serving-class strictness contracts", () => {
   it("centralizes project-map and sub-agent adaptations", () => {

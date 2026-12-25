@@ -10,7 +10,7 @@ import type { RecoveryEvent } from "../recovery/recovery-engine.js";
 import type { DiscardReason, TurnDiscardAudit } from "../chat-draft-presentation.js";
 import { verificationOptOut } from "./completion-verification.js";
 import type { OrchestratorHost, StreamTurnOutcome, TurnContext } from "./types.js";
-import type { RecoveryModeState } from "../recovery/recovery-mode.js";
+import type { RecoveryModeState } from "../../policy/recovery/recovery-mode.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
 
 export interface StreamTurnGateInput {

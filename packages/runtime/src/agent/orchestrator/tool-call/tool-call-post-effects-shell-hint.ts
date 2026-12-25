@@ -25,7 +25,7 @@ import {
 import { parseNormalizedToolArguments } from "../../../tools/tool-arg-normalize.js";
 import { REPO_CONTEXT_MAP_FILE_RE } from "../../../tools/workspace/workspace-scan-utils.js";
 import { callNeverRan } from "../turn-budget-rollback.js";
-import { resolveEffectiveStrictness } from "../../harness-strictness.js";
+import { resolveEffectiveStrictness } from "../../policy/harness-strictness.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 
 const SHELL_EDIT_HINT_KEY = "shell-edit-hint";

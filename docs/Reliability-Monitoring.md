@@ -125,7 +125,7 @@ The **Compact tool data** setting (`toonOutput` + `toonDelimiter`) changes what 
 To optimize reliability for a specific local model:
 
 - **Adjust loop guard thresholds** — `packages/runtime/src/agent/orchestrator/loop-guards.ts` and the recovery limits in `orchestrator/phases/loop-guard-budgets.ts` / `orchestrator-facade-helpers.ts`
-- **Serving-class budgets** — `packages/runtime/src/agent/harness-strictness.ts` (one place for fragile vs capable/hosted limits)
+- **Serving-class budgets** — `packages/runtime/src/agent/policy/harness-strictness.ts` (one place for fragile vs capable/hosted limits)
 - **Adjust context compaction threshold** — `compactionThreshold` in `AgentOrchestratorConfig`, or Settings → Safety Buffer
-- **Tune corrective prompts** — `RecoveryMode` builders in `orchestrator/recovery/recovery-mode-builders.ts`; stop copy in `display-catalog/harness-stop.ts`
+- **Tune corrective prompts** — `RecoveryMode` builders in `policy/recovery/recovery-mode-builders.ts`; stop copy in `display-catalog/harness-stop.ts`
 - **Model runtime profiles** — catalog rows in `packages/runtime/src/models/model-runtime-catalog.ts`, resolved by `model-runtime-profile.ts` (context budgets, edit format)

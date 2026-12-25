@@ -7,7 +7,7 @@ import { AgentOrchestrator } from "../orchestrator.js";
 import { DialectLatchState } from "../orchestrator/host-dialect-state.js";
 import { LoopTurnContext } from "../orchestrator/loop-turn/loop-turn-context.js";
 import { setStructuredRunControl } from "../orchestrator/run-controls.js";
-import { buildWriteRecoveryMode } from "../orchestrator/recovery/recovery-mode.js";
+import { buildWriteRecoveryMode } from "../policy/recovery/recovery-mode.js";
 import { settleTodosAtRunEnd } from "../store/agent-store-reducers.js";
 import { isHarnessStopText } from "../../display-catalog/harness-stop.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";

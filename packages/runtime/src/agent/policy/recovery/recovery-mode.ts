@@ -5,8 +5,8 @@ import {
   recoveryModeVoice,
   resolveSteeringForServingClass,
   type PolicyRefusal
-} from "../../policy/steering-render.js";
-import type { ServingClass } from "../../task-harness/task-harness-types.js";
+} from "../steering-render.js";
+import type { ServingClass } from "../../../contracts/task-shape.js";
 import { isMatchingRecoveryPath } from "../anchor-recovery-policy.js";
 import { trimTrailing } from "../../../utils/char-trim.js";
 

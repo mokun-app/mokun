@@ -7,7 +7,7 @@ import {
   type FinalTurnGateAction,
   type FinalTurnGateInput
 } from "./final-turn-gates.js";
-import { resolveEffectiveStrictness } from "../harness-strictness.js";
+import { resolveEffectiveStrictness } from "../policy/harness-strictness.js";
 import { evidenceValues } from "../evidence/numeric-claims.js";
 
 function input(overrides: Partial<FinalTurnGateInput> = {}): FinalTurnGateInput {

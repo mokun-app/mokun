@@ -20,7 +20,7 @@ import { describe, expect, it, vi } from "vitest";
 import { parseSource, propertyAssignments } from "../../../../../scripts/release/source-ast.mjs";
 import { DEFAULT_GUARD_REGISTRY, getGuardDefinition } from "./guard-registry.js";
 import { HarnessPolicyEngine } from "./policy-engine.js";
-import { resolveEffectiveGuardTier } from "../harness-strictness.js";
+import { resolveEffectiveGuardTier } from "./harness-strictness.js";
 import { resolveGuardPolicyAction } from "./pre-guard-policy.js";
 
 const SRC_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");

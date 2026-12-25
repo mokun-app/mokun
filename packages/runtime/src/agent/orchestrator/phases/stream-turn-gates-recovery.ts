@@ -1,6 +1,6 @@
 import { buildStructuredToolModeInstruction } from "../structured-tool-mode.js";
 import { isSubstantialAssistantAnswer } from "../empty-turn-policy.js";
-import { buildRepetitionRetryRecoveryMode } from "../recovery/recovery-mode-builders.js";
+import { buildRepetitionRetryRecoveryMode } from "../../policy/recovery/recovery-mode-builders.js";
 import { buildStreamWritePathRecoveryMode } from "../stream-write-path-policy.js";
 import { preferredDialect } from "../../dialect/dialect-registry.js";
 import type { Dialect } from "../../dialect/dialect-types.js";

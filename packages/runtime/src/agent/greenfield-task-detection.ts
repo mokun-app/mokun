@@ -21,7 +21,7 @@ import { classifyUserActClass } from "./task-harness/task-harness-act-class.js";
 import {
   formatScaffoldBootstrapGuidance,
   type HarnessContextStrictness
-} from "./harness-strictness.js";
+} from "./policy/harness-strictness.js";
 import {
   applyGoalPin,
   refineActClassSemantic,

@@ -3,8 +3,8 @@
  * server runaway guard) cut open.
  */
 
-import type { RecoveryModeState } from "./recovery/recovery-mode.js";
-import { RECOVERY_EVIDENCE_SCOPE } from "./recovery/recovery-evidence-scope.js";
+import type { RecoveryModeState } from "../policy/recovery/recovery-mode.js";
+import { RECOVERY_EVIDENCE_SCOPE } from "../policy/recovery/recovery-evidence-scope.js";
 import { isRecord } from "../../utils/unknown-record.js";
 
 /**

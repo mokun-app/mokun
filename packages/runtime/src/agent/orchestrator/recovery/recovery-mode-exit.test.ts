@@ -2,9 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
-import { buildFailureRecoveryMode, buildToolCycleRecoveryMode } from "./recovery-mode-builders.js";
+import {
+  buildFailureRecoveryMode,
+  buildToolCycleRecoveryMode
+} from "../../policy/recovery/recovery-mode-builders.js";
 import { resolveRecoveryMoveExit } from "./recovery-mode-exit.js";
-import { buildPendingBackgroundWorkRecoveryMode } from "./recovery-mode-background-wait.js";
+import { buildPendingBackgroundWorkRecoveryMode } from "../../policy/recovery/recovery-mode-background-wait.js";
 import { SubmitInputState } from "../host-submit-input-state.js";
 
 vi.mock("../sub-agent-spawn-turn.js", () => ({

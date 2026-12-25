@@ -26,7 +26,7 @@ import {
 import {
   dynamicEvidenceScope,
   RECOVERY_EVIDENCE_SCOPE
-} from "../recovery/recovery-evidence-scope.js";
+} from "../../policy/recovery/recovery-evidence-scope.js";
 import { parseNormalizedToolArguments } from "../../../tools/tool-arg-normalize.js";
 import { hashEvidenceSubjects, hashEvidenceValue } from "../../evidence/evidence-ledger.js";
 

@@ -3,8 +3,11 @@ import {
   isRecoveryModeEvidenceLive,
   RECOVERY_MODE_CLASSIFICATION,
   shouldArmRecoveryMode
-} from "../../harness-strictness.js";
-import { resolveRecoveryArmPrecedence, type RecoveryModeState } from "../recovery/recovery-mode.js";
+} from "../../policy/harness-strictness.js";
+import {
+  resolveRecoveryArmPrecedence,
+  type RecoveryModeState
+} from "../../policy/recovery/recovery-mode.js";
 
 export type ArmRecoveryOutcome = "armed" | "steered" | "skipped";
 

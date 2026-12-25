@@ -8,7 +8,7 @@
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import path from "node:path";
 import { toolCallWritesFiles } from "../../tools/tool-effects.js";
-import { resolveSubAgentGuardBlocksExecution } from "../harness-strictness.js";
+import { resolveSubAgentGuardBlocksExecution } from "../policy/harness-strictness.js";
 import {
   boundaryRefusal,
   evaluateReadBoundary,

@@ -11,8 +11,8 @@
  */
 
 import { HARNESS_STOP_PROJECT_HOOK } from "../../../display-catalog/harness-stop.js";
-import { RECOVERY_EVIDENCE_SCOPE } from "../recovery/recovery-evidence-scope.js";
-import { buildVerificationBlockedRecoveryMode } from "../recovery/recovery-mode.js";
+import { RECOVERY_EVIDENCE_SCOPE } from "../../policy/recovery/recovery-evidence-scope.js";
+import { buildVerificationBlockedRecoveryMode } from "../../policy/recovery/recovery-mode.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import { settleUnlessAborted } from "../tool-executor.js";
 import { completeAbortedTurn } from "./abort-summary.js";

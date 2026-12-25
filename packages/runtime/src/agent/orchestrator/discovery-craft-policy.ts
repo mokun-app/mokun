@@ -9,7 +9,7 @@
 
 import { delegatedToolName, navigationToolMention } from "../../tools/tool-selectors.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import type { RecoveryModeState } from "./recovery/recovery-mode.js";
+import type { RecoveryModeState } from "../policy/recovery/recovery-mode.js";
 import {
   PATTERN_SHAPE_CODE,
   classifyStructuralPattern
@@ -20,7 +20,7 @@ import {
   shellFileDumpTargetsWorkspace
 } from "../../tools/shell/shell-file-read-policy.js";
 import { isToolResultClearSuccess } from "../../tools/tool-result/tool-result-outcome.js";
-import { RECOVERY_EVIDENCE_SCOPE } from "./recovery/recovery-evidence-scope.js";
+import { RECOVERY_EVIDENCE_SCOPE } from "../policy/recovery/recovery-evidence-scope.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 
 export {

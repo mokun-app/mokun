@@ -1,6 +1,6 @@
 import { buildSkillOutputWriteHint, skillOutputRelPath } from "../skills/skill-output-paths.js";
-import type { RecoveryModeState } from "./orchestrator/recovery/recovery-mode.js";
-import { RECOVERY_EVIDENCE_SCOPE } from "./orchestrator/recovery/recovery-evidence-scope.js";
+import type { RecoveryModeState } from "./policy/recovery/recovery-mode.js";
+import { RECOVERY_EVIDENCE_SCOPE } from "./policy/recovery/recovery-evidence-scope.js";
 
 export type ArtifactWriteRecoveryOptions = {
   skillOwnsOutput?: boolean;

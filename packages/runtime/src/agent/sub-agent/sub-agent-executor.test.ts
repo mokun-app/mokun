@@ -5,7 +5,7 @@ import { createSubAgentSession, runSubAgentSession } from "./sub-agent-executor.
 import { SUB_AGENT_WRITE_OWNER } from "./sub-agent-executor-helpers.js";
 import type { SubAgentConfig, SubAgentParentBrief, ToolDescriptor } from "./types.js";
 import { SAFE_DEFAULT_SUB_AGENT_HARNESS } from "./sub-agent-per-call-guards.js";
-import { resolveReasoningOnlyRetryLimits } from "../harness-strictness.js";
+import { resolveReasoningOnlyRetryLimits } from "../policy/harness-strictness.js";
 
 /** Spawn + one run, returning the run's output (what the handler formats). */
 async function runSubAgent(config: SubAgentConfig): Promise<string> {

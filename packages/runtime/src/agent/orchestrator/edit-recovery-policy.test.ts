@@ -15,7 +15,7 @@ import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.
 import { formatToolDiagnosticEnvelope } from "../../tools/tool-result/tool-diagnostic-envelope.js";
 import { applyEditFailureTracking } from "./tool-call/tool-call-post-effects-edit-recovery.js";
 import type { PostEffectContext } from "./tool-call/tool-call-post-effects-context.js";
-import { buildMatchMissStreakRecoveryMode } from "./recovery/recovery-mode.js";
+import { buildMatchMissStreakRecoveryMode } from "../policy/recovery/recovery-mode.js";
 
 function fakeLoopCtx(extra: Record<string, unknown> = {}): LoopTurnContext {
   return {

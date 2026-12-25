@@ -37,6 +37,7 @@ import {
   fingerprintLines,
   type LineFingerprint
 } from "./line-fingerprint.js";
+import type { EvidenceRequirementTier } from "../contracts/task-shape.js";
 
 export type AutoVerifyMilestone = "post_write" | 2 | 5 | "final";
 
@@ -382,8 +383,7 @@ export async function planHarnessAutoChecksFromEvidence(
 
 // ── Done-gate proportionality (ChangeMagnitude → EvidenceRequirementTier) ──
 
-/** How much verification the strict done gate may demand before completion. */
-export type EvidenceRequirementTier = "none" | "trivial" | "standard" | "major";
+export type { EvidenceRequirementTier };
 
 /** Single-session change shape — one derivation for done-gate proportionality. */
 export interface ChangeMagnitude {

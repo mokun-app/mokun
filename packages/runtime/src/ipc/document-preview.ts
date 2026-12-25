@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { isEscapingRelative } from "@mokun/core";
 
-import { CODE_MOCKUPS_SEGMENTS } from "../design/code-mockups.js";
+import { CODE_MOCKUPS_SEGMENTS } from "../utils/code-mockups.js";
 import { OFFICE_RENDER_EXTENSIONS, renderOfficeToPdf } from "../tools/document/office-render.js";
 import { openPdfDocument } from "../tools/document/pdfjs-loader.js";
 import { rasterizePdfPages } from "../tools/document/platform-services.js";

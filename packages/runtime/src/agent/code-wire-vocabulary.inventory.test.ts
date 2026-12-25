@@ -18,7 +18,7 @@ import {
 } from "./code-surface-policy.js";
 import { CHAT_PROJECT_ONLY_TOOLS } from "./prepare-tools.js";
 import { buildSystemPrompt } from "./prompts/system-prompts.js";
-import * as recoveryModeBuilders from "./orchestrator/recovery/recovery-mode-builders.js";
+import * as recoveryModeBuilders from "./policy/recovery/recovery-mode-builders.js";
 import { buildArtifactWriteRecoveryMode } from "./artifact-write-recovery.js";
 import { buildVerifyThrashRecoveryMode } from "./behavioral-bug-policy.js";
 import { buildCreateOnExistingRecoveryMode } from "./orchestrator/create-on-existing-policy.js";
@@ -29,7 +29,7 @@ import { buildWriteCompletionRecoveryMode } from "./orchestrator/write-completio
 import {
   buildRecoveryModeMessage,
   type RecoveryModeState
-} from "./orchestrator/recovery/recovery-mode.js";
+} from "./policy/recovery/recovery-mode.js";
 import { buildFrozenWireToolSpecs } from "./wire-tool-specs.js";
 
 const ROOT = path.resolve(import.meta.dirname, "..");

@@ -1,4 +1,4 @@
-import { resolveReasoningOnlyRetryLimits } from "../../harness-strictness.js";
+import { resolveReasoningOnlyRetryLimits } from "../../policy/harness-strictness.js";
 import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";
 import { retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
 import type { RecoveryEvent } from "../recovery/recovery-engine.js";

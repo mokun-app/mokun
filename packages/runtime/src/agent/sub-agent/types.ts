@@ -27,7 +27,7 @@ export interface ToolDescriptor {
 }
 
 import type { ServingClass, WorkspaceOccupancy } from "../task-harness/task-harness-types.js";
-import type { HarnessEnforcementTier } from "../harness-strictness.js";
+import type { HarnessEnforcementTier } from "../policy/harness-strictness.js";
 import type { SkillWorkspacePolicy } from "../../skills/skill-workspace-policy.js";
 import type { SlicePlanState } from "../slice-orchestrator.js";
 import type { ToolMiddleware } from "../tool-middleware.js";

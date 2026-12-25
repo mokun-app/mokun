@@ -39,7 +39,7 @@ import {
 } from "../truncated-write-gate.js";
 import { renderHarnessNote } from "../../../display-catalog/harness-stop.js";
 import { isSubstantialAssistantAnswer } from "../empty-turn-policy.js";
-import { buildCutAnswerRecoveryMode } from "../recovery/recovery-mode-builders.js";
+import { buildCutAnswerRecoveryMode } from "../../policy/recovery/recovery-mode-builders.js";
 import { appendRunOutput, retryAfterRecovery } from "./complete-turn.js";
 import { discardReason } from "../chat-draft-presentation.js";
 import { keepVisibleAnswerAndContinue } from "./finalize-turn-discard.js";

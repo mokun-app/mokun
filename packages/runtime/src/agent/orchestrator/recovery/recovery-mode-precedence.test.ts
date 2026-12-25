@@ -10,7 +10,7 @@ import {
   buildTransportRetryRecoveryMode,
   isTransientRecoveryMode,
   resolveRecoveryArmPrecedence
-} from "./recovery-mode.js";
+} from "../../policy/recovery/recovery-mode.js";
 import {
   defaultTaskHarnessContext,
   type ServingClass

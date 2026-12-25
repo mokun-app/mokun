@@ -10,7 +10,7 @@ import {
   buildRecoveryModeMessageResolved,
   buildVerificationBlockedRecoveryMode,
   type RecoveryModeState
-} from "./orchestrator/recovery/recovery-mode.js";
+} from "./policy/recovery/recovery-mode.js";
 import type { ServingClass } from "./task-harness/task-harness-types.js";
 import { buildRepairPacket, type RepairPacket } from "./repair-packet.js";
 import { defaultCheckRank } from "./verification-check-family.js";
@@ -18,7 +18,7 @@ import { MAX_QA_GATE_ABSOLUTE, MAX_QA_GATE_NUDGES, MAX_QA_GATE_TOTAL } from "./q
 import {
   dynamicEvidenceScope,
   RECOVERY_EVIDENCE_SCOPE
-} from "./orchestrator/recovery/recovery-evidence-scope.js";
+} from "./policy/recovery/recovery-evidence-scope.js";
 
 const MAX_OBSERVED = 4;
 const MAX_TARGETS = 4;

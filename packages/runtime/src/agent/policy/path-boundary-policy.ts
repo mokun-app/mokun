@@ -46,7 +46,7 @@ import {
   realpathFollowingLinks,
   relativeInside
 } from "../../tools/workspace-write/path-identity.js";
-import { isCodeMockupSegments } from "../../design/code-mockups.js";
+import { isCodeMockupSegments } from "../../utils/code-mockups.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import {
   buildHarnessOwnedPathRefusal,
@@ -163,7 +163,7 @@ export function isHarnessScratchPath(path: string): boolean {
 
 /**
  * `.mokun/mockups/<name>/…`: the code surface's durable design deliverables
- * (`design/code-mockups.ts` owns the segments). Written like project files, so
+ * (`utils/code-mockups.ts` owns the segments). Written like project files, so
  * no lifetime caveat — and exactly as strict as the scratch zone about spelling.
  */
 export function isCodeMockupPath(path: string): boolean {

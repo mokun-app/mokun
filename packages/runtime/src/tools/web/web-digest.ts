@@ -25,7 +25,7 @@ import {
   readSideCallReply,
   type WarmTurnSurface
 } from "../../agent/warm-side-call.js";
-import { structuredReplyUsesGrammar } from "../../agent/harness-strictness.js";
+import { structuredReplyUsesGrammar } from "../../agent/policy/harness-strictness.js";
 import type { ServingClass } from "../../contracts/task-shape.js";
 import type { ProviderGateway } from "../../models/provider-types.js";
 import { endpointDecodeWidth } from "../../provider/serving-slots.js";

@@ -6,7 +6,7 @@
 
 import { isMcpInfrastructureError } from "../../../mcp/mcp-server-health.js";
 import { parseMcpServerId } from "../../../tools/mcp-tool-policy.js";
-import { buildFailureRecoveryMode } from "../recovery/recovery-mode.js";
+import { buildFailureRecoveryMode } from "../../policy/recovery/recovery-mode.js";
 
 import { parseToolPath } from "./tool-call-parsing.js";
 import { isToolError } from "../tool-executor.js";
@@ -21,7 +21,7 @@ import {
   type PostEffectContext,
   type PostToolTurnAction
 } from "./tool-call-post-effects-context.js";
-import { resolveHarnessBudgetLimit } from "../../harness-strictness.js";
+import { resolveHarnessBudgetLimit } from "../../policy/harness-strictness.js";
 import {
   HARNESS_STOP_GUARD_REJECTIONS,
   HARNESS_STOP_TOOL_FAILURES

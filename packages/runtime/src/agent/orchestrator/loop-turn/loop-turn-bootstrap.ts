@@ -32,7 +32,7 @@ import {
   formatGreenfieldBootstrapLayerBlock,
   resolveHarnessContextStrictness,
   type HarnessContextStrictness
-} from "../../harness-strictness.js";
+} from "../../policy/harness-strictness.js";
 import type { ContrastiveEmbedFn } from "../../../embeddings/contrastive-match.js";
 import {
   recordAttachmentSourceAvailability,

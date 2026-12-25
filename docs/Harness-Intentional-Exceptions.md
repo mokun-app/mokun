@@ -160,7 +160,7 @@ Greenfield strictness is resolved in one place (`harness-strictness.ts`): servin
 
 **Not intentional exceptions:** serving-class forks via model-name strings; growing the stack catalog as the boundary for out-of-catalog requests; free-form bootstrap prose in the system-prompt prefix.
 
-Owners: `agent/harness-strictness.ts`, `agent/orchestrator/loop-turn/loop-turn-bootstrap.ts`, `tools/stack-bootstrap/` (`stack-selection.ts`, `scaffold-guard.ts`).
+Owners: `agent/policy/harness-strictness.ts`, `agent/orchestrator/loop-turn/loop-turn-bootstrap.ts`, `tools/stack-bootstrap/` (`stack-selection.ts`, `scaffold-guard.ts`).
 
 ### 11. Remaining prefix switches
 

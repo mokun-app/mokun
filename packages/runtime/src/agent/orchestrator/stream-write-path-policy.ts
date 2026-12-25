@@ -24,8 +24,8 @@ import {
   type SkillWorkspacePolicy
 } from "../../skills/skill-workspace-policy.js";
 import { renderBlockedRefusal } from "../policy/steering-render.js";
-import type { RecoveryModeState } from "./recovery/recovery-mode.js";
-import { RECOVERY_EVIDENCE_SCOPE } from "./recovery/recovery-evidence-scope.js";
+import type { RecoveryModeState } from "../policy/recovery/recovery-mode.js";
+import { RECOVERY_EVIDENCE_SCOPE } from "../policy/recovery/recovery-evidence-scope.js";
 
 export interface StreamWritePathPolicyContext {
   skillWorkspacePolicy?: SkillWorkspacePolicy;

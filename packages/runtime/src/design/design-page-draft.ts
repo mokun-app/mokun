@@ -20,7 +20,7 @@ import { resolveEffectiveArtifactToolName } from "../tools/artifact/artifact-act
 import { normalizeArtifactRequestedPath } from "../tools/definitions/handlers/artifact-path-utils.js";
 import { peekClosedPathFromPartialArgs } from "../agent/orchestrator/stream-write-path-policy.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { CODE_MOCKUPS_SEGMENTS, isCodeMockupSegments } from "./code-mockups.js";
+import { CODE_MOCKUPS_SEGMENTS, isCodeMockupSegments } from "../utils/code-mockups.js";
 import { DESIGN_DRAFT_MIN_INTERVAL_MS } from "./design-edit-properties.js";
 import { applyStreamedEdits, streamedArguments, streamedEditsOf } from "./design-draft-edit.js";
 import { isUntouchedStarterCopy } from "./design-starter-copy-check.js";

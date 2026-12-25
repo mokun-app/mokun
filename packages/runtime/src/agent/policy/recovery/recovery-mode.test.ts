@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { existingFileRewriteLane } from "../../../tools/workspace-write/edit-guidance.js";
-import { buildDiscoveryCraftRecoveryMode } from "../discovery-craft-policy.js";
+import { buildDiscoveryCraftRecoveryMode } from "../../orchestrator/discovery-craft-policy.js";
 import {
   buildDeliverableFidelityRecoveryMode,
   buildExploreRecoveryMode,

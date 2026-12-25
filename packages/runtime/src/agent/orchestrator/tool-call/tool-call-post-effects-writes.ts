@@ -9,14 +9,14 @@
 
 import { normalizeWorkspaceRelPath } from "../../../tools/workspace/workspace-scan-utils.js";
 import { isGreenfieldScaffoldPath } from "../../../tools/stack-bootstrap/scaffold-guard.js";
-import { isMatchingRecoveryPath } from "../anchor-recovery-policy.js";
+import { isMatchingRecoveryPath } from "../../policy/anchor-recovery-policy.js";
 import { isHarnessScratchPath } from "../../policy/path-boundary-policy.js";
 import { fingerprintAppendContent } from "./tool-call-parsing.js";
 import { buildWriteLedgerMessage } from "../write-ledger-message.js";
 import {
   buildWriteChurnRecoveryMode,
   shouldClearRecoveryOnSuccessfulWrite
-} from "../recovery/recovery-mode.js";
+} from "../../policy/recovery/recovery-mode.js";
 import {
   callRunsProjectCode,
   formatChurnEvidence,
@@ -25,7 +25,7 @@ import {
   type ChurnVerdict
 } from "../write-churn-policy.js";
 import { formatToolDiagnosticEnvelope } from "../../../tools/tool-result/tool-diagnostic-envelope.js";
-import { resolveHarnessBudgetLimit } from "../../harness-strictness.js";
+import { resolveHarnessBudgetLimit } from "../../policy/harness-strictness.js";
 import { EMPTY_LINE_BASELINE } from "../../line-fingerprint.js";
 import { isToolError } from "../tool-executor.js";
 import { callNeverRan } from "../turn-budget-rollback.js";
@@ -33,7 +33,7 @@ import { isPartialReplaceCommit } from "../../../tools/workspace/workspace-write
 import { type PostEffectContext, WRITE_TOOLS } from "./tool-call-post-effects-context.js";
 import { clearEditRecoveryForPath } from "../edit-recovery-policy.js";
 import { HISTORY_CHANNEL } from "../harness-message-channel.js";
-import { RECOVERY_EVIDENCE_SCOPE } from "../recovery/recovery-evidence-scope.js";
+import { RECOVERY_EVIDENCE_SCOPE } from "../../policy/recovery/recovery-evidence-scope.js";
 import {
   establishBuildPhaseScaffold,
   noteModelOwnedScaffold

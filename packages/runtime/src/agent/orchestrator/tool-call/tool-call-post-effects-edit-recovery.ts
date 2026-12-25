@@ -5,12 +5,15 @@
  */
 
 import { parseToolDiagnosticEnvelope } from "../../../tools/tool-result/tool-diagnostic-envelope.js";
-import { isMatchingRecoveryPath, normalizeRecoveryPath } from "../anchor-recovery-policy.js";
+import {
+  isMatchingRecoveryPath,
+  normalizeRecoveryPath
+} from "../../policy/anchor-recovery-policy.js";
 import {
   buildMatchMissStreakRecoveryMode,
   buildPrecisionEditRecoveryMode,
   buildWriteRecoveryMode
-} from "../recovery/recovery-mode.js";
+} from "../../policy/recovery/recovery-mode.js";
 import {
   detectPrecisionEditFailure,
   MAX_CONSECUTIVE_MATCH_MISS,

@@ -4,9 +4,9 @@
  * fragile-local contract and which arm for every serving class.
  */
 
-import type { RecoveryModeKind } from "./orchestrator/recovery/recovery-mode.js";
+import type { RecoveryModeKind } from "./recovery/recovery-mode.js";
 import type { StrictnessClass } from "./harness-strictness.js";
-import type { InterventionEvidence } from "./policy/types.js";
+import type { InterventionEvidence } from "./types.js";
 
 export interface RecoveryModeClassification {
   kind: RecoveryModeKind;

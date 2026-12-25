@@ -10,7 +10,7 @@ import {
 } from "../../../tools/shell/shell-command-segments.js";
 import { isScaffoldEstablished } from "../../../tools/stack-bootstrap/scaffold-guard.js";
 import { shellCommandFromToolCall } from "../discovery-craft-policy.js";
-import { buildVerificationBlockedRecoveryMode } from "../recovery/recovery-mode.js";
+import { buildVerificationBlockedRecoveryMode } from "../../policy/recovery/recovery-mode.js";
 import { isToolError } from "../tool-executor.js";
 import { resolveEffectiveShellToolName } from "../../../tools/shell/shell-task-actions.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";

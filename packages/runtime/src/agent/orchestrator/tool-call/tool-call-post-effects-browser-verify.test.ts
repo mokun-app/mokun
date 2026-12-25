@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { applyBrowserVerifyRecoveryEffects } from "./tool-call-post-effects-browser-verify.js";
 import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { buildVerifyThrashRecoveryMode } from "../../behavioral-bug-policy.js";
-import { buildExploreRecoveryMode } from "../recovery/recovery-mode.js";
+import { buildExploreRecoveryMode } from "../../policy/recovery/recovery-mode.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 
 function makeCtx(results: Array<{ name: string; id: string; content: string }>) {

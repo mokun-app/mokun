@@ -26,7 +26,7 @@ import type { StreamTurnOutcome, OrchestratorHost, TurnContext } from "./types.j
 import {
   buildProviderRetryRecoveryMode,
   type RecoveryModeState
-} from "../recovery/recovery-mode.js";
+} from "../../policy/recovery/recovery-mode.js";
 import type { RecoveryEvent } from "../recovery/recovery-engine.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import {

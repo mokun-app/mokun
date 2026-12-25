@@ -10,13 +10,13 @@ import {
   resolveLiveProviderContext
 } from "../../greenfield-task-detection.js";
 import { updateActiveEpochSliceState } from "../../workplan/tool.js";
-import { RECOVERY_MODE_CLASSIFICATION } from "../../harness-strictness.js";
+import { RECOVERY_MODE_CLASSIFICATION } from "../../policy/harness-strictness.js";
 import {
   buildExploreRecoveryMode,
   buildVerificationBlockedRecoveryMode,
   type RecoveryModeKind,
   type RecoveryModeState
-} from "../recovery/recovery-mode.js";
+} from "../../policy/recovery/recovery-mode.js";
 import type { ServingClass } from "../../task-harness/task-harness-types.js";
 import { makeTempDir } from "@mokun/core/test-support";
 

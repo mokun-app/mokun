@@ -11,7 +11,7 @@ import {
   collectAndAnnounceWrites
 } from "./tool-call-post-effects-writes.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
-import { buildPrecisionEditRecoveryMode } from "../recovery/recovery-mode-builders.js";
+import { buildPrecisionEditRecoveryMode } from "../../policy/recovery/recovery-mode-builders.js";
 import {
   consecutiveMatchMissCount,
   MAX_CONSECUTIVE_MATCH_MISS,

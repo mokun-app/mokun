@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_GUARD_REGISTRY } from "../../policy/guard-registry.js";
+import { DEFAULT_GUARD_REGISTRY } from "../guard-registry.js";
 import { buildVerifyThrashRecoveryMode } from "../../behavioral-bug-policy.js";
-import { buildDiscoveryCraftRecoveryMode } from "../discovery-craft-policy.js";
+import { buildDiscoveryCraftRecoveryMode } from "../../orchestrator/discovery-craft-policy.js";
 import {
   browseStallWriteMode,
   buildExploreRecoveryMode,

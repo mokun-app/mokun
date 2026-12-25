@@ -21,13 +21,13 @@
 
 import type { PreferredEditFormat } from "../../tools/workspace-write/edit-guidance.js";
 import { extractClaimNumbers, unverifiedClaims } from "../evidence/numeric-claims.js";
-import type { StrictnessClass } from "../harness-strictness.js";
+import type { StrictnessClass } from "../policy/harness-strictness.js";
 import type { InterventionEvidence } from "../policy/types.js";
 import {
   buildRecoveryModeMessageResolved,
   buildTextOnlyPlanRecoveryMode,
   buildPendingBackgroundWorkRecoveryMode
-} from "./recovery/recovery-mode.js";
+} from "../policy/recovery/recovery-mode.js";
 import {
   buildFinalTurnGateContext,
   type FinalTurnGateContext,

@@ -11,7 +11,7 @@ import {
   type DeliverableFamily
 } from "../../task-harness/task-harness-deliverable-view.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
-import { resolveEffectiveStrictness } from "../../harness-strictness.js";
+import { resolveEffectiveStrictness } from "../../policy/harness-strictness.js";
 import { collectSubmitDocumentEvidence } from "../../evidence/numeric-claims.js";
 import {
   buildFinalTurnGateContext,
@@ -27,7 +27,7 @@ import {
 import { historyIncludesWebResearchExecution } from "../web-research-policy.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import type { RecoveryEvent } from "../recovery/recovery-engine.js";
-import type { BackgroundTaskRef } from "../recovery/recovery-mode-background-wait.js";
+import type { BackgroundTaskRef } from "../../policy/recovery/recovery-mode-background-wait.js";
 import { rollbackAssistantTurnOutput, type FinalizedAnswer } from "./finalize-turn-discard.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 

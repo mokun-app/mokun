@@ -19,7 +19,7 @@ import type { ModelSelectionResult } from "../sub-agent.js";
 import type { RunHandleState } from "./host-run-state.js";
 import type { ToolSurfaceState } from "./host-tool-surface-state.js";
 import { toolWritesFiles } from "../../tools/tool-effects.js";
-import { NO_MUTATE_STALL_REMEDY_TEXT } from "./recovery/recovery-mode.js";
+import { NO_MUTATE_STALL_REMEDY_TEXT } from "../policy/recovery/recovery-mode.js";
 
 export interface RunLoopRecoveryOptions {
   stuckOn: string;

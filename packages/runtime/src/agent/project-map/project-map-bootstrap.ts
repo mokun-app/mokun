@@ -10,7 +10,7 @@ import { normalizeProjectPath } from "./path-roles.js";
 import { detectWorkspaceStack, PROJECT_ROOT_MANIFESTS } from "./stack-detection.js";
 import { getStackProfile } from "./stack-profiles.js";
 import type { ServingClass } from "../../contracts/task-shape.js";
-import { shouldUseAdvisoryProjectMapLayout } from "../harness-strictness.js";
+import { shouldUseAdvisoryProjectMapLayout } from "../policy/harness-strictness.js";
 import {
   loadProjectMap,
   projectMapExists,

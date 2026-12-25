@@ -18,7 +18,7 @@ import {
   clearHighRungRecoveryEpisode,
   markHighRungRecoveryArmed
 } from "../discovery-auto-locate.js";
-import { browseStallWriteMode } from "../recovery/recovery-mode.js";
+import { browseStallWriteMode } from "../../policy/recovery/recovery-mode.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 
 export function applyDiscoveryCraftPostEffects(ctx: PostEffectContext): void {

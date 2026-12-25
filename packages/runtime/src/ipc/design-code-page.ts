@@ -3,7 +3,7 @@
  * versions, element picks, edits and undo / redo): a session without chat project roots addresses a
  * page as `@fs/<absolute path>`, the way the preview route does, and the
  * review reaches only the mockups of its workspace — `<workspace>/.mokun/mockups/**`,
- * the declaration that a page is a design (`design/code-mockups.ts`). The
+ * the declaration that a page is a design (`utils/code-mockups.ts`). The
  * reach is the preview route's own (`artifactFileScopeFor`: the session's
  * roots, no dot segment outside the mockups subtree, no link out of it), so a
  * page is reviewable exactly when it is previewable and sits in a workspace
@@ -13,7 +13,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
-import { CODE_MOCKUPS_SEGMENTS, isCodeMockupSegments } from "../design/code-mockups.js";
+import { CODE_MOCKUPS_SEGMENTS, isCodeMockupSegments } from "../utils/code-mockups.js";
 import { artifactFileScopeFor, artifactFsPath } from "./artifact-files.js";
 import { relativeWithin } from "./document-preview.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";

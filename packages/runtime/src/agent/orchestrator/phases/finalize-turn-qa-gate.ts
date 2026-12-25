@@ -22,7 +22,7 @@
  * to the mode; the branch only supplies what it observed.
  */
 
-import { buildDeliverableFidelityRecoveryMode } from "../recovery/recovery-mode.js";
+import { buildDeliverableFidelityRecoveryMode } from "../../policy/recovery/recovery-mode.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import { HARNESS_STOP_DELIVERABLE_PARTIAL } from "../../../display-catalog/harness-stop.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";

@@ -24,7 +24,7 @@ import {
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { buildArtifactWriteRecoveryMode } from "../../artifact-write-recovery.js";
 import { buildVerifyThrashRecoveryMode } from "../../behavioral-bug-policy.js";
-import { RECOVERY_MODE_CLASSIFICATION } from "../../harness-strictness.js";
+import { RECOVERY_MODE_CLASSIFICATION } from "../../policy/harness-strictness.js";
 import {
   buildDiscoveryCraftRecoveryMode,
   requiresHighRungDiscovery
@@ -32,7 +32,7 @@ import {
 import {
   buildCutAnswerRecoveryMode,
   buildRepetitionRetryRecoveryMode
-} from "./recovery-mode-builders.js";
+} from "../../policy/recovery/recovery-mode-builders.js";
 import {
   buildBackgroundWaitRecoveryMode,
   buildChatContinuationRecoveryMode,
@@ -53,14 +53,14 @@ import {
   shouldClearRecoveryOnSuccessfulWrite,
   type RecoveryModeKind,
   type RecoveryModeState
-} from "./recovery-mode.js";
-import { buildPendingBackgroundWorkRecoveryMode } from "./recovery-mode-background-wait.js";
+} from "../../policy/recovery/recovery-mode.js";
+import { buildPendingBackgroundWorkRecoveryMode } from "../../policy/recovery/recovery-mode-background-wait.js";
 import {
   browseStallWriteMode,
   buildMatchMissStreakRecoveryMode,
   buildNoMutateToolCycleRecoveryMode
-} from "./recovery-mode-builders.js";
-import { NEXT_ACTION_IMPERATIVES } from "./recovery-mode.js";
+} from "../../policy/recovery/recovery-mode-builders.js";
+import { NEXT_ACTION_IMPERATIVES } from "../../policy/recovery/recovery-mode.js";
 import { isRecoveryMoveMade, type ExecutedMove } from "./recovery-mode-exit.js";
 import { buildStreamWritePathRecoveryMode } from "../stream-write-path-policy.js";
 import { buildWriteCompletionRecoveryMode } from "../write-completion-recovery.js";

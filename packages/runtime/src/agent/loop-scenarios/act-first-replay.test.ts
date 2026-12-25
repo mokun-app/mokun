@@ -15,9 +15,9 @@ import { LoopTurnContext } from "../orchestrator/loop-turn/loop-turn-context.js"
 import { filterRegularToolCalls } from "../orchestrator/tool-call/tool-call-pre-guards.js";
 import { HarnessPolicyEngine } from "../policy/policy-engine.js";
 import { decideOpenWorkYield, shouldAcceptOpenWorkBySteer } from "../done-arbitration.js";
-import { buildOpenWorkRecoveryMode } from "../orchestrator/recovery/recovery-mode.js";
+import { buildOpenWorkRecoveryMode } from "../policy/recovery/recovery-mode.js";
 import { getGuardDefinition } from "../policy/guard-registry.js";
-import { resolveEffectiveGuardTier } from "../harness-strictness.js";
+import { resolveEffectiveGuardTier } from "../policy/harness-strictness.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import { makeTempDir } from "@mokun/core/test-support";
 

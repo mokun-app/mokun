@@ -7,7 +7,7 @@ import {
   nextExploreOnlyTurns
 } from "./explore-budget-policy.js";
 import { isWorkspaceDiscoveryToolName } from "./tool-progress-classes.js";
-import { buildExploreRecoveryMode, refusalFromMode } from "./recovery/recovery-mode.js";
+import { buildExploreRecoveryMode, refusalFromMode } from "../policy/recovery/recovery-mode.js";
 import { renderBlockedRefusal } from "../policy/steering-render.js";
 
 describe("explore-budget-policy", () => {

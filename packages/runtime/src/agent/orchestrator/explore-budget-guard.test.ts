@@ -7,7 +7,7 @@ import { exploreBudgetLimit } from "./explore-budget-policy.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { buildVerifyThrashRecoveryMode } from "../behavioral-bug-policy.js";
 import { buildDiscoveryCraftRecoveryMode } from "./discovery-craft-policy.js";
-import { buildExploreRecoveryMode } from "./recovery/recovery-mode.js";
+import { buildExploreRecoveryMode } from "../policy/recovery/recovery-mode.js";
 import {
   isPrescribedRecoveryRemedyExploreBatch,
   settleExploreBudgetAfterRefusals

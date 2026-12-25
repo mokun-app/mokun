@@ -12,7 +12,7 @@ import type { PolicyRefusal } from "./steering-render.js";
 import { noApprovalClause } from "./path-boundary-read.js";
 import { gitControlEntryOf } from "../../tools/shell-sandbox/git-protected-paths.js";
 import { PROJECT_CONSENT_ENTRIES } from "../../tools/workspace-write/path-identity.js";
-import { isCodeMockupSegments } from "../../design/code-mockups.js";
+import { isCodeMockupSegments } from "../../utils/code-mockups.js";
 
 /** Directories Mokun owns inside a project; see `HARNESS_OWNED_DIRECTORIES` in the policy. */
 export const HARNESS_OWNED_DIRECTORY_NAMES = [".codegraph", ".mokun"] as const;

@@ -34,7 +34,7 @@ import type { HarnessPolicyEngine } from "../../policy/policy-engine.js";
 import type { ToolOutcomePresentation } from "../../airlock/types.js";
 import type { AgentOrchestratorConfig } from "../types.js";
 import type { SamplingParams } from "../../../models/sampling-policy.js";
-import type { RecoveryModeState } from "../recovery/recovery-mode.js";
+import type { RecoveryModeState } from "../../policy/recovery/recovery-mode.js";
 import type { RunControlOptions } from "../run-controls.js";
 import type { RunGoal } from "../../policy/run-goal-policy.js";
 import type { CompletedTurn, RetryTurn } from "./complete-turn.js";

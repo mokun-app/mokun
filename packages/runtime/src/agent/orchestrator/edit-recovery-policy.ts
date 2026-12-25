@@ -10,7 +10,7 @@ import type { ServingClass } from "../task-harness/task-harness-types.js";
 import { parseToolDiagnosticEnvelope } from "../../tools/tool-result/tool-diagnostic-envelope.js";
 import { classifyToolResultOutcome } from "../../tools/tool-result/tool-result-outcome.js";
 import { truncate } from "../../utils/text-utils.js";
-import { normalizeRecoveryPath } from "./anchor-recovery-policy.js";
+import { normalizeRecoveryPath } from "../policy/anchor-recovery-policy.js";
 
 /** Precision tools whose failures feed the recovery steer. */
 export const EDIT_RECOVERY_PRECISION_TOOLS = PRECISION_EDIT_TOOL_NAMES;

@@ -16,11 +16,11 @@
 import { listRunningShellTasks } from "../../../tools/definitions/handlers/shell/shell-task-manager.js";
 import { currentShellTaskOwner } from "../../../tools/definitions/handlers/shell/shell-task-owner.js";
 import { splitShellCommandSegments } from "../../../tools/shell/shell-command-segments.js";
-import { resolveEffectiveStrictness } from "../../harness-strictness.js";
+import { resolveEffectiveStrictness } from "../../policy/harness-strictness.js";
 import { resolveEffectiveShellToolName } from "../../../tools/shell/shell-task-actions.js";
 import { parseNormalizedToolArguments } from "../../../tools/tool-arg-normalize.js";
 import { callNeverRan } from "../turn-budget-rollback.js";
-import { buildBackgroundWaitRecoveryMode } from "../recovery/recovery-mode.js";
+import { buildBackgroundWaitRecoveryMode } from "../../policy/recovery/recovery-mode.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 
 /** Wait-shape commands before the escalation serves the background_wait RecoveryMode. */

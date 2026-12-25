@@ -14,7 +14,7 @@ import {
   type WriteCompletionStrategy
 } from "./write-completion-policy.js";
 import { buildWriteCompletionRecoveryMode } from "./write-completion-recovery.js";
-import type { RecoveryModeState } from "./recovery/recovery-mode.js";
+import type { RecoveryModeState } from "../policy/recovery/recovery-mode.js";
 import type { PolicyRefusal } from "../policy/steering-render.js";
 
 export type CreateOnExistingDisposition = { action: "host_upgrade" } | { action: "block" };

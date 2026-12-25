@@ -26,7 +26,7 @@ import { setStructuredRunControl, type RunControlHost } from "../run-controls.js
 import {
   buildToolCycleRecoveryMode,
   buildNoMutateToolCycleRecoveryMode
-} from "../recovery/recovery-mode.js";
+} from "../../policy/recovery/recovery-mode.js";
 import { isNoMutateStuckPattern } from "../loop-recovery.js";
 import { hasControlMomentum } from "../control-arbitration.js";
 

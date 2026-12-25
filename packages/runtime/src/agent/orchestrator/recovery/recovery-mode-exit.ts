@@ -27,7 +27,7 @@ import { isExploreOnlyCall } from "../explore-budget-policy.js";
 import { toolCallSignature } from "../../stream-accumulator.js";
 import { isBackgroundLifecycleCall } from "../tool-call/tool-call-post-effects-background-wait.js";
 import type { PostEffectContext } from "../tool-call/tool-call-post-effects-context.js";
-import type { RecoveryModeState } from "./recovery-mode.js";
+import type { RecoveryModeState } from "../../policy/recovery/recovery-mode.js";
 import { isToolError } from "../tool-executor.js";
 import { callNeverRan } from "../turn-budget-rollback.js";
 

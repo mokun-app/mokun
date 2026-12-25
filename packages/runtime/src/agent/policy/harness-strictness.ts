@@ -5,17 +5,17 @@
  * thresholds all resolve here instead of per-plane `if (model.includes(...))` forks.
  */
 
-import type { GuardDefinition, GuardTier } from "./policy/types.js";
-import { getGuardDefinition } from "./policy/guard-registry.js";
+import type { GuardDefinition, GuardTier } from "./types.js";
+import { getGuardDefinition } from "./guard-registry.js";
 import type {
+  EvidenceRequirementTier,
   ServingClass,
   UserActClass,
   WorkspaceOccupancy
-} from "./task-harness/task-harness-types.js";
-import type { RunGoal } from "./policy/run-goal-policy.js";
-import type { RecoveryModeKind } from "./orchestrator/recovery/recovery-mode.js";
+} from "../../contracts/task-shape.js";
+import type { RunGoal } from "./run-goal-policy.js";
+import type { RecoveryModeKind } from "./recovery/recovery-mode.js";
 import { RECOVERY_MODE_CLASSIFICATION } from "./harness-strictness-recovery-modes.js";
-import type { EvidenceRequirementTier } from "./harness-check-plan.js";
 
 export type StrictnessClass = "universal" | "evidence_gated" | "fragile_baseline";
 
@@ -41,7 +41,7 @@ export interface ResolveEffectiveStrictnessInput {
  */
 export function isRecoveryModeEvidenceLive(
   mode: Pick<
-    import("./orchestrator/recovery/recovery-mode.js").RecoveryModeState,
+    import("./recovery/recovery-mode.js").RecoveryModeState,
     "kind" | "summary" | "evidenceScope" | "subjectPaths" | "requiredNextAction"
   >
 ): boolean {
