@@ -164,6 +164,7 @@ export {
 export { resolveChatToolSurface } from "./tools/chat-tool-surface.js";
 export {
   resolveLiveProviderContext,
+  resolveLiveServingClass,
   resolveServingClass,
   type ServingClass
 } from "./agent/greenfield-task-detection.js";

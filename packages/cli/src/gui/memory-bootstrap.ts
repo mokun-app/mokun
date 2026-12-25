@@ -23,7 +23,7 @@ import { startProjectKnowledgeFreshness } from "./project-knowledge-wiring.js";
 import { memoryEnabledFor, projectMemoryHashes } from "./project-context.js";
 import { startSkills } from "./skill-projects.js";
 import { wireIdleForkAndConsolidation } from "./idle-fork-pass.js";
-import { liveModelServerUrls } from "./wire-agent-controller-serving.js";
+import { liveModelServerUrls } from "@mokun/runtime";
 
 export interface MemoryBootstrapResult {
   /** Stop the periodic project-knowledge re-sync (chat mode only). Call from cleanup(). */

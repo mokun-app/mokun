@@ -23,7 +23,7 @@ import type { McpServerListEntry } from "@mokun/runtime";
 import { memoryEnabledFor, projectOf, projectRootOf } from "./project-context.js";
 import { projectSettingsFor } from "./provider-bootstrap.js";
 import type { SessionScope } from "./session-scope.js";
-import { mainConnectionOf, mainPickOf } from "./wire-agent-controller-serving.js";
+import { mainConnectionOf, mainPickOf } from "@mokun/runtime";
 
 export interface ConnectorHealth {
   awaitingSignIn: ReadonlySet<string>;

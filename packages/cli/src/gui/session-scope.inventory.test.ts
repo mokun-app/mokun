@@ -20,7 +20,6 @@ const PER_SCOPE_MODULES = [
   "session-worktree-wiring.ts",
   "wire-builtin-tool-executor.ts",
   "wire-agent-controller.ts",
-  "wire-agent-controller-serving.ts",
   "attachment-wiring.ts",
   "session-messaging-wiring.ts",
   "project-context.ts"

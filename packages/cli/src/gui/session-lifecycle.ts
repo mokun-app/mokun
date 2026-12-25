@@ -35,7 +35,7 @@ import { startOrphanChatPurge } from "./orphan-project-chats.js";
 import { classifyChatSession } from "@mokun/runtime";
 import { readChatProjectIndex } from "@mokun/runtime";
 import { registerHardShutdownHook } from "./hard-shutdown.js";
-import { appDefaultPickOf, mainPickOf, sessionPickOf } from "./wire-agent-controller-serving.js";
+import { appDefaultPickOf, mainPickOf, sessionPickOf } from "@mokun/runtime";
 import type { FocusAudience } from "./focus-cell.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { isScopeBusy, type SessionScope } from "./session-scope.js";

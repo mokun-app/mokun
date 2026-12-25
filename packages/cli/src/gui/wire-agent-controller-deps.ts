@@ -39,7 +39,7 @@ import {
   resolveGuiMaxContextMessages,
   resolveMaxPromptTokens,
   resolveServedContextWindow
-} from "./wire-agent-controller-serving.js";
+} from "@mokun/runtime";
 import { sessionWorkspaceGrants } from "./wire-builtin-tool-executor.js";
 
 type McpSurface = ReturnType<ReturnType<GuiRuntimeContext["mcpStacks"]["stackFor"]>["surface"]>;

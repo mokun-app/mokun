@@ -68,7 +68,7 @@ import {
   mainGatewayOf,
   resolveGuiServingClass,
   resolveLiveModelProfile
-} from "./wire-agent-controller-serving.js";
+} from "@mokun/runtime";
 
 export type PendingUserInput = NonNullable<AgentState["pendingUserInput"]>;
 

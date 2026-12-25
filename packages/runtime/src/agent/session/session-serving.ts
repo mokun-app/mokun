@@ -6,49 +6,66 @@
 // Every adapter is bound to ONE session's store: its composer pick
 // (`activeProvider` + `activeModel`) decides the `main` gateway, endpoint and
 // window. Nothing here reads the settings provider as "the" main provider.
+import { DEFAULT_MAX_CONTEXT_TOKENS } from "../../../../core/dist/config/context-defaults.d.js";
 import {
-  DEFAULT_MAX_CONTEXT_TOKENS,
   LOCAL_DEFAULT_MAX_CONTEXT_MESSAGES,
+  resolveEffectiveReliabilityTier,
+  resolveMaxContextMessages,
+  resolveServingModelRuntimeProfile
+} from "../../models/model-runtime-profile.js";
+import {
   capabilityIdentityFromDescriptor,
-  contextWindowResolveOptions,
-  defaultMainModelPick,
-  forwardingGateway,
   getObservedServedModel,
-  getProviderConnectionInfo,
-  getServingModelDescriptor,
-  isSelfHostedProviderUrl,
-  modelsDevNeedsPriming,
-  primeModelsDevModel,
+  getServingModelDescriptor
+} from "../../models/serving-model-registry.js";
+import {
+  contextWindowResolveOptions,
   promptWindowTokens,
   resolveContextWindow,
-  resolveEffectiveReliabilityTier,
-  resolveLiveProviderContext,
-  resolveMaxContextMessages,
+  type ResolvedContextWindow
+} from "../../models/context-window-resolve.js";
+import {
+  defaultMainModelPick,
   resolvePickProvider,
-  resolveProviderSupport,
-  resolveServingClass,
-  resolveServingModelRuntimeProfile,
   resolveSessionMainModelPick,
-  type AgentControllerDeps,
-  type AgentStore,
-  type ForkServing,
-  type MainModelPick,
-  type ModelRole,
-  type ProbeHeaders,
-  type ProviderGateway,
-  type ResolvedContextWindow,
-  type ServingClass,
-  type WarmTurnSurface
-} from "@mokun/runtime";
+  type MainModelPick
+} from "../../models/role-provider-policy.js";
+import {
+  forwardingGateway,
+  type RoleGatewayRegistry
+} from "../../provider/role-gateway-registry.js";
+import { getProviderConnectionInfo } from "../../provider/provider-factory.js";
+import { isSelfHostedProviderUrl } from "../../models/provider-url-utils.js";
+import { modelsDevNeedsPriming, primeModelsDevModel } from "../../models/models-dev-catalog.js";
+import { resolveLiveServingClass } from "../greenfield-task-detection.js";
+import { resolveProviderSupport } from "../../provider/wire-support-evidence.js";
+import type { AgentControllerDeps } from "../controller/agent-controller-deps.js";
+import type { AppSettings } from "../../settings/app-settings.js";
+import type { ContextWindowCache } from "../../models/context-window-cache.js";
+import type { ModelSelectionStore } from "../../models/model-selection-store.js";
+import type { AgentStore } from "../store/agent-store.js";
+import type { ForkServing, WarmTurnSurface } from "../warm-side-call.js";
+import type { ModelRole } from "../../models/types.js";
+import type { ProbeHeaders } from "../../models/serving-metadata-probe.js";
+import type { ProviderGateway } from "../../models/provider-types.js";
+import type { ServingClass } from "../task-harness/task-harness-types.js";
 
-import type { GuiRuntimeContext } from "./gui-runtime-context.js";
+/** What the serving decisions read of the process that holds the chats. */
+export interface ServingHost {
+  settings: AppSettings;
+  selectionStore: Pick<ModelSelectionStore, "peekDefaultModel">;
+  roleGateways: RoleGatewayRegistry;
+  contextWindowCache: ContextWindowCache;
+  sessionHost: { liveScopes(): readonly { store: AgentStore }[] };
+  reportError(source: string, error: unknown): void;
+}
 
 type ServingContext = NonNullable<
   ReturnType<NonNullable<AgentControllerDeps["getServingContext"]>>
 >;
 
 /** The session's composer pick, read live from the store the caller is bound to. */
-export function mainPickOf(ctx: GuiRuntimeContext, store: AgentStore): MainModelPick {
+export function mainPickOf(ctx: ServingHost, store: AgentStore): MainModelPick {
   const state = store.getState();
   return {
     provider: state.activeProvider.trim() || defaultMainModelPick(ctx.settings).provider,
@@ -60,13 +77,13 @@ export function mainPickOf(ctx: GuiRuntimeContext, store: AgentStore): MainModel
  * The pick a new chat starts with. An empty `settings.defaultModel` falls back
  * to the selection store's default — never an empty `activeModel`.
  */
-export function appDefaultPickOf(ctx: GuiRuntimeContext): MainModelPick {
+export function appDefaultPickOf(ctx: ServingHost): MainModelPick {
   return defaultMainModelPick(ctx.settings, ctx.selectionStore.peekDefaultModel());
 }
 
 /** The pick a persisted chat resumes with (complete pick, else the app default). */
 export function sessionPickOf(
-  ctx: GuiRuntimeContext,
+  ctx: ServingHost,
   session: Parameters<typeof resolveSessionMainModelPick>[0]
 ): MainModelPick {
   return resolveSessionMainModelPick(session, ctx.settings, ctx.selectionStore.peekDefaultModel());
@@ -78,7 +95,7 @@ export function sessionPickOf(
  * The embedding model reads them to stay off a GPU a local server shares
  * (`resolveEmbeddingDevice`).
  */
-export function* liveModelServerUrls(ctx: GuiRuntimeContext): Generator<string> {
+export function* liveModelServerUrls(ctx: ServingHost): Generator<string> {
   const scopes = ctx.sessionHost.liveScopes();
   const picks =
     scopes.length > 0
@@ -92,7 +109,7 @@ export function* liveModelServerUrls(ctx: GuiRuntimeContext): Generator<string> 
 
 /** Gateway every role of this session runs on: its pick's provider. */
 export function gatewayForRoleIn(
-  ctx: GuiRuntimeContext,
+  ctx: ServingHost,
   store: AgentStore,
   _role: ModelRole
 ): ProviderGateway {
@@ -100,7 +117,7 @@ export function gatewayForRoleIn(
 }
 
 /** Stable handle on this session's `main` gateway; follows pick + provider hot-swaps. */
-export function mainGatewayOf(ctx: GuiRuntimeContext, store: AgentStore): ProviderGateway {
+export function mainGatewayOf(ctx: ServingHost, store: AgentStore): ProviderGateway {
   return forwardingGateway(() => gatewayForRoleIn(ctx, store, "main"));
 }
 
@@ -112,7 +129,7 @@ export function mainGatewayOf(ctx: GuiRuntimeContext, store: AgentStore): Provid
  * runs on this pick — the same warm prefix, no second model.
  */
 export function pinIdleForkServing(
-  ctx: GuiRuntimeContext,
+  ctx: ServingHost,
   store: AgentStore,
   surface: WarmTurnSurface | undefined
 ): ForkServing {
@@ -129,7 +146,7 @@ export function pinIdleForkServing(
  * redacted unless `redact: false` (host-side requests that must authenticate).
  */
 export function mainConnectionOf(
-  ctx: GuiRuntimeContext,
+  ctx: ServingHost,
   store: AgentStore,
   options: { redact?: boolean } = {}
 ): { baseUrl: string; apiKey: string } {
@@ -141,7 +158,7 @@ export function mainConnectionOf(
 
 /** Endpoint the session's main model is served from. */
 export function mainEndpointUrlOf(
-  ctx: GuiRuntimeContext,
+  ctx: ServingHost,
   store: AgentStore,
   gateway: ProviderGateway
 ): string {
@@ -150,7 +167,7 @@ export function mainEndpointUrlOf(
 
 /** The gateway a role runs on, or the explicit provider's (a sub-agent serving on another model). */
 function servingGatewayIn(
-  ctx: GuiRuntimeContext,
+  ctx: ServingHost,
   store: AgentStore,
   role: ModelRole,
   provider?: string
@@ -162,7 +179,7 @@ function servingGatewayIn(
 
 /** Base URL + key of the explicit provider, else of the session's main provider. */
 function servingConnectionOf(
-  ctx: GuiRuntimeContext,
+  ctx: ServingHost,
   store: AgentStore,
   provider?: string
 ): { baseUrl: string; apiKey: string } {
@@ -172,7 +189,7 @@ function servingConnectionOf(
 }
 
 function resolveLiveServingIdentity(
-  ctx: GuiRuntimeContext,
+  ctx: ServingHost,
   store: AgentStore,
   modelId: string,
   role: ModelRole = "main"
@@ -191,7 +208,7 @@ function resolveLiveServingIdentity(
 }
 
 export function resolveLiveModelProfile(
-  ctx: GuiRuntimeContext,
+  ctx: ServingHost,
   store: AgentStore,
   modelId: string,
   role?: ModelRole
@@ -202,7 +219,7 @@ export function resolveLiveModelProfile(
   );
 }
 
-function configuredPromptTokens(ctx: GuiRuntimeContext): number {
+function configuredPromptTokens(ctx: ServingHost): number {
   return Math.max(8_192, Number(ctx.settings.maxContextTokens ?? DEFAULT_MAX_CONTEXT_TOKENS));
 }
 
@@ -215,7 +232,7 @@ function configuredPromptTokens(ctx: GuiRuntimeContext): number {
  * can no longer disagree about how much room exists.
  */
 export function resolveServedContextWindowWithSource(
-  ctx: GuiRuntimeContext,
+  ctx: ServingHost,
   store: AgentStore,
   role: ModelRole = "main",
   modelId?: string,
@@ -243,7 +260,7 @@ export function resolveServedContextWindowWithSource(
 
 /** The served context window in tokens ({@link resolveServedContextWindowWithSource}). */
 export function resolveServedContextWindow(
-  ctx: GuiRuntimeContext,
+  ctx: ServingHost,
   store: AgentStore,
   role: ModelRole = "main",
   modelId?: string
@@ -252,7 +269,7 @@ export function resolveServedContextWindow(
 }
 
 /** Set the session's context meter from the cached window — no probe. */
-export function applyContextWindowMeter(ctx: GuiRuntimeContext, store: AgentStore): void {
+export function applyContextWindowMeter(ctx: ServingHost, store: AgentStore): void {
   const { tokens, source } = resolveServedContextWindowWithSource(ctx, store);
   store.setState((prev) =>
     prev.maxContextTokens === tokens && prev.contextWindowSource === source
@@ -267,7 +284,7 @@ export function applyContextWindowMeter(ctx: GuiRuntimeContext, store: AgentStor
  * same way the prompt budget does. Probe failures keep the configured window.
  */
 export async function refreshContextWindowMeter(
-  ctx: GuiRuntimeContext,
+  ctx: ServingHost,
   store: AgentStore,
   options: { force?: boolean } = {}
 ): Promise<void> {
@@ -298,7 +315,7 @@ export async function refreshContextWindowMeter(
  * A self-hosted server's window comes from the server, so only an unreported
  * one is primed there. The meter is re-applied once the lookup settled.
  */
-async function primeCatalogWindow(ctx: GuiRuntimeContext, store: AgentStore): Promise<void> {
+async function primeCatalogWindow(ctx: ServingHost, store: AgentStore): Promise<void> {
   const { model } = mainPickOf(ctx, store);
   const gateway = gatewayForRoleIn(ctx, store, "main");
   const endpoint = gateway.getEndpointUrl?.() ?? mainConnectionOf(ctx, store).baseUrl;
@@ -331,7 +348,7 @@ function probeHeadersOf(gateway: ProviderGateway): { headers?: ProbeHeaders } {
  * re-plans it when a hosted endpoint has reported a different served model (an
  * Azure deployment name, a relay alias) — the catalog lookup follows that id.
  */
-export function watchContextWindowMeter(ctx: GuiRuntimeContext, store: AgentStore): () => void {
+export function watchContextWindowMeter(ctx: ServingHost, store: AgentStore): () => void {
   const keyOf = (state: { activeProvider: string; activeModel: string }) =>
     `${state.activeProvider}\0${state.activeModel}`;
   const servedOf = () => {
@@ -369,7 +386,7 @@ export function watchContextWindowMeter(ctx: GuiRuntimeContext, store: AgentStor
 
 /** Prompt budget = served window minus the settings safety buffer (5–50 %). */
 export function resolveMaxPromptTokens(
-  ctx: GuiRuntimeContext,
+  ctx: ServingHost,
   store: AgentStore,
   pick?: MainModelPick
 ): number {
@@ -396,7 +413,7 @@ export const SEND_PROBE_WAIT_MS = 1_000;
  * prompt and sizes its retry from the answer, waits for the probe.
  */
 export async function prepareServingModel(
-  ctx: GuiRuntimeContext,
+  ctx: ServingHost,
   store: AgentStore,
   role: ModelRole,
   modelId: string,
@@ -428,7 +445,7 @@ export async function prepareServingModel(
  * that only the composition root knows.
  */
 export function buildServingContext(
-  ctx: GuiRuntimeContext,
+  ctx: ServingHost,
   store: AgentStore
 ): ServingContext | undefined {
   const modelId = store.getState().activeModel;
@@ -457,31 +474,28 @@ export function buildServingContext(
 }
 
 /** The live serving class of a session's main model (the endpoint it runs on and its reliability tier). */
-export function resolveGuiServingClass(ctx: GuiRuntimeContext, store: AgentStore): ServingClass {
+export function resolveGuiServingClass(ctx: ServingHost, store: AgentStore): ServingClass {
   const { baseUrl } = mainConnectionOf(ctx, store);
   const modelId = store.getState().activeModel;
   const mainGateway = gatewayForRoleIn(ctx, store, "main");
-  const live = resolveLiveProviderContext({
-    endpointUrl: mainGateway.getEndpointUrl?.(),
-    settingsBaseUrl: baseUrl,
-    gatewayIdentity: mainGateway.getProviderIdentity?.(),
-    settingsProvider: mainPickOf(ctx, store).provider
-  });
-  return resolveServingClass({
-    ...live,
-    ...(modelId
-      ? {
-          reliabilityTier: resolveEffectiveReliabilityTier(
-            resolveLiveModelProfile(ctx, store, modelId),
-            ctx.settings.modelReliabilityTierOverride
-          )
-        }
-      : {})
-  });
+  return resolveLiveServingClass(
+    {
+      endpointUrl: mainGateway.getEndpointUrl?.(),
+      settingsBaseUrl: baseUrl,
+      gatewayIdentity: mainGateway.getProviderIdentity?.(),
+      settingsProvider: mainPickOf(ctx, store).provider
+    },
+    modelId
+      ? resolveEffectiveReliabilityTier(
+          resolveLiveModelProfile(ctx, store, modelId),
+          ctx.settings.modelReliabilityTierOverride
+        )
+      : undefined
+  );
 }
 
 /** Recent-message restore limit, sized by the live serving class. */
-export function resolveGuiMaxContextMessages(ctx: GuiRuntimeContext, store: AgentStore): number {
+export function resolveGuiMaxContextMessages(ctx: ServingHost, store: AgentStore): number {
   const configured = ctx.settings.maxContextMessages ?? LOCAL_DEFAULT_MAX_CONTEXT_MESSAGES;
   return resolveMaxContextMessages(configured, resolveGuiServingClass(ctx, store));
 }

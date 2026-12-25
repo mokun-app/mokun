@@ -18,7 +18,7 @@ import { mcpProjectRoot } from "./project-context.js";
 import { focusedProject, memoryEnabledFor } from "./project-context.js";
 import { projectSettingsFor } from "./provider-bootstrap.js";
 import type { SessionScope } from "./session-scope.js";
-import { mainGatewayOf, pinIdleForkServing } from "./wire-agent-controller-serving.js";
+import { mainGatewayOf, pinIdleForkServing } from "@mokun/runtime";
 
 // One exclusive fork per idle window: the chat title, then its outline request
 // titles, sharing ONE captured chat-stable prefix and ONE abort signal; last,

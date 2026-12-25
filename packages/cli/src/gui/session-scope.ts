@@ -62,7 +62,7 @@ import {
   applyContextWindowMeter,
   refreshContextWindowMeter,
   watchContextWindowMeter
-} from "./wire-agent-controller-serving.js";
+} from "@mokun/runtime";
 import {
   applySessionWorktreeBinding,
   chatProjectRootFor,

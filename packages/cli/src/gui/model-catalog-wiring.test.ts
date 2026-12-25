@@ -9,9 +9,10 @@ import {
   unavailableModelsFor,
   wireModelCatalog
 } from "./model-catalog-wiring.js";
-import { refreshContextWindowMeter } from "./wire-agent-controller-serving.js";
+import { refreshContextWindowMeter } from "@mokun/runtime";
 
-vi.mock("./wire-agent-controller-serving.js", () => ({
+vi.mock("@mokun/runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@mokun/runtime")>()),
   gatewayForRoleIn: vi.fn(() => undefined),
   mainConnectionOf: vi.fn(() => ({ baseUrl: "http://127.0.0.1:1234/v1", apiKey: "" })),
   refreshContextWindowMeter: vi.fn(async () => undefined)

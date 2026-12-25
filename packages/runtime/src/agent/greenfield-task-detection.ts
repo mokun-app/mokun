@@ -417,9 +417,13 @@ export function resolveLiveProviderContext(input: {
 
 /** The serving class of the endpoint a gateway talks to, from its live facts. */
 export function resolveLiveServingClass(
-  input: Parameters<typeof resolveLiveProviderContext>[0]
-): ReturnType<typeof resolveServingClass> {
-  return resolveServingClass(resolveLiveProviderContext(input));
+  input: Parameters<typeof resolveLiveProviderContext>[0],
+  reliabilityTier?: ModelReliabilityTier
+): ServingClass {
+  return resolveServingClass({
+    ...resolveLiveProviderContext(input),
+    ...(reliabilityTier ? { reliabilityTier } : {})
+  });
 }
 
 export interface DetectTaskHarnessInput {

@@ -39,7 +39,7 @@ import { getEffectiveWorkspaceRoot } from "./session-worktree-wiring.js";
 import { applyEffectiveShellSandbox } from "./shell-sandbox-wiring.js";
 import { seedCodegraphAutoAttach } from "@mokun/runtime";
 import { attachToolImage } from "./attachment-wiring.js";
-import { resolveGuiServingClass } from "./wire-agent-controller-serving.js";
+import { resolveGuiServingClass } from "@mokun/runtime";
 import { type PendingUserInput } from "./wire-builtin-tool-executor.js";
 import {
   mcpDeps,

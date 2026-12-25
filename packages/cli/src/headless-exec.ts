@@ -33,7 +33,7 @@ import { setSessionPermissionRules } from "./gui/permission-settings-wiring.js";
 import { headlessRefusal } from "./headless-permission.js";
 import { openSessionScope } from "./gui/session-lifecycle.js";
 import type { SessionScope } from "./gui/session-scope.js";
-import { appDefaultPickOf } from "./gui/wire-agent-controller-serving.js";
+import { appDefaultPickOf } from "@mokun/runtime";
 
 export type ExecOutputFormat = "text" | "json" | "stream-json";
 

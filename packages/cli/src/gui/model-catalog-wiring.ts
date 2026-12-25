@@ -36,7 +36,7 @@ import {
   mainConnectionOf,
   prepareServingModel,
   refreshContextWindowMeter
-} from "./wire-agent-controller-serving.js";
+} from "@mokun/runtime";
 
 /**
  * The probe caches, reading `/models` facts from the catalog owner's listing

@@ -41,7 +41,7 @@ import {
   projectSettingsRoot
 } from "./provider-bootstrap.js";
 import { withProviderListInvariants } from "./provider-list-invariants.js";
-import { refreshContextWindowMeter } from "./wire-agent-controller-serving.js";
+import { refreshContextWindowMeter } from "@mokun/runtime";
 
 interface ApplyOptions {
   replaceAllowedCommands?: boolean;

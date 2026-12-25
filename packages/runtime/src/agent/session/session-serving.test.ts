@@ -1,16 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AgentStore } from "../store/agent-store.js";
+import { ContextWindowCache } from "../../models/context-window-cache.js";
+import { RoleGatewayRegistry } from "../../provider/role-gateway-registry.js";
+import { defaultSettings } from "../../settings/app-settings.js";
 import {
-  AgentStore,
-  ContextWindowCache,
-  RoleGatewayRegistry,
-  defaultSettings,
   recordObservedServedModel,
-  resetModelsDevCatalogCache,
-  resetServingModelDescriptors,
-  type ProviderGateway
-} from "@mokun/runtime";
+  resetServingModelDescriptors
+} from "../../models/serving-model-registry.js";
+import { resetModelsDevCatalogCache } from "../../models/models-dev-catalog.js";
+import type { ProviderGateway } from "../../models/provider-types.js";
 
-import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import {
   appDefaultPickOf,
   buildServingContext,
@@ -20,10 +19,11 @@ import {
   refreshContextWindowMeter,
   resolveMaxPromptTokens,
   sessionPickOf,
-  watchContextWindowMeter
-} from "./wire-agent-controller-serving.js";
+  watchContextWindowMeter,
+  type ServingHost
+} from "./session-serving.js";
 
-function fixture(settings: Partial<GuiRuntimeContext["settings"]> = {}) {
+function fixture(settings: Partial<ServingHost["settings"]> = {}) {
   const gateways = new Map<string, ProviderGateway>();
   const gatewayFor = (provider: string): ProviderGateway => {
     let gateway = gateways.get(provider);
@@ -47,7 +47,7 @@ function fixture(settings: Partial<GuiRuntimeContext["settings"]> = {}) {
       () => ({ ...defaultSettings, provider: "llamacpp" }),
       () => gatewayFor("llamacpp")
     )
-  } as unknown as GuiRuntimeContext;
+  } as unknown as ServingHost;
   return { ctx, store, gatewayFor };
 }
 
@@ -132,7 +132,7 @@ describe("context window meter", () => {
         get: () => cached
       },
       reportError: vi.fn()
-    } as unknown as GuiRuntimeContext;
+    } as unknown as ServingHost;
     return { ctx, store, refresh };
   }
 
@@ -207,7 +207,7 @@ describe("hosted window from models.dev", () => {
       roleGateways: { gatewayForPick: () => gateway },
       contextWindowCache: { refresh: async () => discovered, get: () => discovered },
       reportError: vi.fn()
-    } as unknown as GuiRuntimeContext;
+    } as unknown as ServingHost;
     return { ctx, store };
   }
 
@@ -286,7 +286,7 @@ describe("send-path window probe", () => {
       roleGateways: { gatewayForPick: () => gateway },
       contextWindowCache: cache,
       reportError: vi.fn()
-    } as unknown as GuiRuntimeContext;
+    } as unknown as ServingHost;
     return { ctx, store, cache };
   }
 
