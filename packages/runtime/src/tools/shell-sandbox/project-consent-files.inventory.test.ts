@@ -19,7 +19,7 @@ import { validateWriteTarget } from "../workspace-write/guards.js";
 import {
   PROJECT_CONSENT_ENTRIES,
   SANDBOX_LOCKED_CONSENT_ENTRIES
-} from "../workspace-write/path-identity.js";
+} from "../../utils/path-identity.js";
 import { canonicalizeSandboxPath } from "./cache-paths.js";
 import { projectConsentPaths } from "./git-protected-paths.js";
 

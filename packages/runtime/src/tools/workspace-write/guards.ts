@@ -3,7 +3,11 @@ import { lstatSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { stat } from "node:fs/promises";
 import * as path from "node:path";
 
-import { canonicalizeFsPath, projectConsentFileReason, relativeInside } from "./path-identity.js";
+import {
+  canonicalizeFsPath,
+  projectConsentFileReason,
+  relativeInside
+} from "../../utils/path-identity.js";
 import { protectedWriteReason } from "../../project-state/project-state-dir.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { expandHome } from "../workspace/workspace-path-resolve.js";

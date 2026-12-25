@@ -9,16 +9,9 @@ import path from "node:path";
 import { isRecord } from "../utils/unknown-record.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 import { normalizeMcpServers, type NormalizedMcpServer } from "./mcp-config-normalize.js";
+import { FOREIGN_MCP_CONFIG_FILES } from "../utils/foreign-mcp-config-files.js";
 
-/**
- * Project-relative paths in ascending precedence: on a name clash the later file
- * wins over the earlier one, and `.mokun/mcp.json` / `.mokun/mcp.d` win over all.
- */
-export const FOREIGN_MCP_CONFIG_FILES = [
-  ".vscode/mcp.json",
-  ".cursor/mcp.json",
-  ".mcp.json"
-] as const;
+export { FOREIGN_MCP_CONFIG_FILES };
 
 /** An input placeholder of the editor that wrote the file; only that editor can ask the user for it. */
 const UNRESOLVABLE_PLACEHOLDER = "${input:";

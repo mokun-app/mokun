@@ -26,7 +26,7 @@ import {
   canonicalizeFsPath,
   LEGACY_CHECKPOINT_STORE_SEGMENTS,
   relativeInside
-} from "../workspace-write/path-identity.js";
+} from "../../utils/path-identity.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 import { trimTrailing } from "../../utils/char-trim.js";
 import type { UserChangeRecorder } from "../../checkpoints/checkpoint-user-runs.js";

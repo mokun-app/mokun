@@ -23,7 +23,7 @@ import { countTokens } from "../../utils/tokenizer.js";
 import { resolveDefaultCompactionThreshold } from "../orchestrator/prompt-compaction-policy.js";
 
 import { getStaticSubAgentPrompt, getDynamicSubAgentContext } from "./prompts.js";
-import { generateSubAgentName } from "./name-generator.js";
+import { generateSubAgentName } from "../presentation/name-generator.js";
 import { buildSubAgentInitialMessage } from "./sub-agent-prompt-builder.js";
 import { prepareSubAgentTools } from "./sub-agent-tool-prep.js";
 import { formatParentMessage } from "./sub-agent-executor-helpers.js";

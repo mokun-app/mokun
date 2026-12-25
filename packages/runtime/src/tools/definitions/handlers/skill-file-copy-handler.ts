@@ -32,7 +32,7 @@ import {
   canonicalizeFsPath,
   relativeInside,
   type CanonicalPath
-} from "../../workspace-write/path-identity.js";
+} from "../../../utils/path-identity.js";
 import { consentBearingTarget } from "../../../agent/policy/path-boundary-policy.js";
 import { projectControlEntry } from "../../../agent/policy/path-boundary-roots.js";
 import { validateWriteTarget } from "../../workspace-write/guards.js";

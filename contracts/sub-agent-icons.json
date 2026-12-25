@@ -1,5 +1,5 @@
 {
-  "description": "Icons of spawned sub-agents. The runtime names each sub-agent from SUB_AGENT_NAMES (agent/sub-agent/name-generator.ts) in this order and sends the lowercase name as `icon` on the run record; every client maps that key to its asset. The canonical full-colour SVGs live in design/sub-agent-icons/<key>.svg and are copied into the Mac and iOS asset catalogs (sub-agent-<key>) and Tauri public/sub-agent-icons/ by scripts/sync-sub-agent-icons.mjs. `fallback` is the key a client draws for an unknown key.",
+  "description": "Icons of spawned sub-agents. The runtime names each sub-agent from SUB_AGENT_NAMES (agent/presentation/name-generator.ts) in this order and sends the lowercase name as `icon` on the run record; every client maps that key to its asset. The canonical full-colour SVGs live in design/sub-agent-icons/<key>.svg and are copied into the Mac and iOS asset catalogs (sub-agent-<key>) and Tauri public/sub-agent-icons/ by scripts/sync-sub-agent-icons.mjs. `fallback` is the key a client draws for an unknown key.",
   "fallback": "espresso",
   "icons": [
     {

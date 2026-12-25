@@ -23,7 +23,7 @@ import {
   ensureProjectStateDir,
   projectStatePath
 } from "../project-state/project-state-dir.js";
-import { LEGACY_CHECKPOINT_STORE_SEGMENTS } from "../tools/workspace-write/path-identity.js";
+import { LEGACY_CHECKPOINT_STORE_SEGMENTS } from "../utils/path-identity.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 

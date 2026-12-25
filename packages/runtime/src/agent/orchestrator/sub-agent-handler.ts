@@ -5,7 +5,7 @@ import {
   runSubAgentSession,
   type SubAgentSession
 } from "../sub-agent/sub-agent-executor.js";
-import { generateSubAgentName } from "../sub-agent/name-generator.js";
+import { generateSubAgentName } from "../presentation/name-generator.js";
 import type {
   ModelSelectionResult,
   SubAgentEventHandler,

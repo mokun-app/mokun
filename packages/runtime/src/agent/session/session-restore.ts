@@ -1,6 +1,6 @@
 import { withSessionOrigin } from "./session-message-origin.js";
 import { noteRestored } from "./session-prepared-messages.js";
-import { subAgentIconKey } from "../sub-agent/name-generator.js";
+import { subAgentIconKey } from "../presentation/name-generator.js";
 import { finishSubAgentRun } from "../presentation/sub-agent-run.js";
 import type { SubAgentRunPresentation } from "../../contracts/presentation-types.js";
 import type { SessionData } from "../theme.js";

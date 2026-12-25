@@ -12,7 +12,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { protectedWriteTargetReason } from "../../tools/workspace-write/path-identity.js";
+import { protectedWriteTargetReason } from "../../utils/path-identity.js";
 import { evaluateWriteCallBoundary } from "../policy/path-boundary-policy.js";
 import {
   createSubAgentWorktree,

@@ -8,7 +8,7 @@ import { noteSuppressedError } from "../../utils/unknown-error.js";
 import {
   LEGACY_CHECKPOINT_STORE_SEGMENTS,
   SANDBOX_LOCKED_CONSENT_ENTRIES
-} from "../workspace-write/path-identity.js";
+} from "../../utils/path-identity.js";
 import { canonicalizeSandboxPath } from "./cache-paths.js";
 import { DEPENDENCY_TREE_DIRECTORIES } from "./credential-deny.js";
 import {

@@ -35,7 +35,7 @@ import {
 } from "../chat/chat-files.js";
 import { CHATS_DIR, chatSessionRoot } from "../chat/chat-session-layout.js";
 import { isValidSessionId } from "../chat/session-id.js";
-import { canonicalizeFsPath, relativeInside } from "../tools/workspace-write/path-identity.js";
+import { canonicalizeFsPath, relativeInside } from "../utils/path-identity.js";
 import { docxWithTableWidths } from "../tools/office-edit/docx-table-grid.js";
 import { staticContentType } from "../tools/workspace/workspace-static-serve.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

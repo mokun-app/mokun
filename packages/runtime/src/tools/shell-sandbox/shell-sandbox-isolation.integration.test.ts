@@ -7,7 +7,7 @@ import { getGlobalConfigDir } from "@mokun/core";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
-import { PROJECT_CONSENT_ENTRIES } from "../workspace-write/path-identity.js";
+import { PROJECT_CONSENT_ENTRIES } from "../../utils/path-identity.js";
 import { wrapAgentShellCommand } from "./agent-shell-path.js";
 import { sandboxSocketDirFor } from "./cache-paths.js";
 import { resolveShellSpawnPlan } from "./resolve-shell-spawn-plan.js";

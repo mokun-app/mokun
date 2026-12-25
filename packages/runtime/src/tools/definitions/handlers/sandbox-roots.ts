@@ -28,7 +28,7 @@ import { mapPathToWorkingFolder } from "../../../chat/chat-deliverable-path-poli
 import type { ProjectKnowledgeSource } from "../../../project-knowledge/project-knowledge-types.js";
 import { resolveWorkspaceToolAbsPath } from "../../workspace/workspace-path-resolve.js";
 import { validateSandbox } from "../../workspace-write/guards.js";
-import { canonicalizeFsPath, relativeInside } from "../../workspace-write/path-identity.js";
+import { canonicalizeFsPath, relativeInside } from "../../../utils/path-identity.js";
 import type { ReadOnlyDocument } from "../../shell-sandbox/types.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import { trimTrailing } from "../../../utils/char-trim.js";

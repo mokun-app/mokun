@@ -24,7 +24,7 @@ import {
   workspaceTrustKey,
   writeTrustStoreFile
 } from "../../utils/trust-store-file.js";
-import { canonicalizeFsPath } from "../../tools/workspace-write/path-identity.js";
+import { canonicalizeFsPath } from "../../utils/path-identity.js";
 import { canonicalJson } from "../../utils/canonical-json.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { AGENT_PROMPT_MAX_CHARS, parseAgentFields } from "../sub-agent/agent-definition-fields.js";

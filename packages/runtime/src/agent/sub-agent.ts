@@ -13,7 +13,7 @@ export {
 
 export { getStaticSubAgentPrompt, getDynamicSubAgentContext } from "./sub-agent/prompts.js";
 
-export { generateSubAgentName } from "./sub-agent/name-generator.js";
+export { generateSubAgentName } from "./presentation/name-generator.js";
 
 export {
   createSubAgent,

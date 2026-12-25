@@ -22,7 +22,7 @@ import {
 import { endCard } from "../kit/end.js";
 
 export const HAND = "/marketing/mokun_website/assets/img/hand/sub-";
-// The names Mokun gives its sub-agents (packages/runtime/src/agent/sub-agent/name-generator.ts).
+// The names Mokun gives its sub-agents (packages/runtime/src/agent/presentation/name-generator.ts).
 const ALL = [
   "espresso",
   "ristretto",

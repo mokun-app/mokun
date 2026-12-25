@@ -1,6 +1,6 @@
 /**
  * Where checkpoint entries live — the checkpoint plane's view of the shared
- * canonical path identity (`tools/workspace-write/path-identity.ts`).
+ * canonical path identity (`utils/path-identity.ts`).
  *
  * A path is tracked when its canonical identity is strictly inside the
  * workspace root (entry path = workspace-relative) or inside an authorized
@@ -20,7 +20,7 @@ import {
   isCaseInsensitiveVolume,
   relativeInside,
   type CanonicalPath
-} from "../tools/workspace-write/path-identity.js";
+} from "../utils/path-identity.js";
 import { keptRestoreTarget } from "../chat/chat-kept.js";
 import { protectedWriteReason } from "../project-state/project-state-dir.js";
 import type { EntryPathSpace } from "./checkpoint-preimage.js";

@@ -6,7 +6,7 @@ import { assessWriteStructure } from "./structural-validation.js";
 import { decodeEditable, encodeEditable } from "../../utils/text-file-codec.js";
 import { prepareWriteContent, storedDiffersField } from "./write-content.js";
 import { FileLock, type ReadStateTracker, validateSandbox } from "./guards.js";
-import { canonicalizeFsPath } from "./path-identity.js";
+import { canonicalizeFsPath } from "../../utils/path-identity.js";
 import { buildReplaceDiagnosticError } from "./replace-diagnostic-error.js";
 import { cascadeReplace } from "../../utils/replacers.js";
 import type { OfferedTools } from "../tool-result/tool-diagnostic-envelope.js";

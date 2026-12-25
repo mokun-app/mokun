@@ -16,10 +16,7 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, statSync } from "nod
 import path from "node:path";
 
 import { mokunConfigDir } from "../utils/config-dir.js";
-import {
-  canonicalizeFsPath,
-  protectedWriteTargetReason
-} from "../tools/workspace-write/path-identity.js";
+import { canonicalizeFsPath, protectedWriteTargetReason } from "../utils/path-identity.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 

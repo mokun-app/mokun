@@ -11,7 +11,7 @@ import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type { PolicyRefusal } from "./steering-render.js";
 import { noApprovalClause } from "./path-boundary-read.js";
 import { gitControlEntryOf } from "../../tools/shell-sandbox/git-protected-paths.js";
-import { PROJECT_CONSENT_ENTRIES } from "../../tools/workspace-write/path-identity.js";
+import { PROJECT_CONSENT_ENTRIES } from "../../utils/path-identity.js";
 import { isCodeMockupSegments } from "../../utils/code-mockups.js";
 
 /** Directories Mokun owns inside a project; see `HARNESS_OWNED_DIRECTORIES` in the policy. */

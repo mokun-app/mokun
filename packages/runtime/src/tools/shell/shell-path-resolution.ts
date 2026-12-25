@@ -33,7 +33,7 @@ import {
   canonicalizeFsPath,
   relativeInside,
   type CanonicalPath
-} from "../workspace-write/path-identity.js";
+} from "../../utils/path-identity.js";
 
 /** Host vars safe to read during static command analysis (no process execution). */
 const SAFE_HOST_ENV_KEYS = new Set(["HOME", "USER", "LOGNAME", "TMPDIR", "TMP", "TEMP", "PWD"]);

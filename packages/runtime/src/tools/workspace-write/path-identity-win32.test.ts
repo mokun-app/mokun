@@ -10,7 +10,7 @@ import {
   foldWin32Aliases,
   isSamePath,
   protectedWriteTargetReason
-} from "./path-identity.js";
+} from "../../utils/path-identity.js";
 
 /** Win32 name aliases the OS folds onto the protected object. */
 const SETTINGS_ALIASES = [

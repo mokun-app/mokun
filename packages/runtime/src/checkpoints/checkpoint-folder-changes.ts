@@ -12,7 +12,7 @@
 
 import path from "node:path";
 
-import { canonicalizeFsPath, relativeInside } from "../tools/workspace-write/path-identity.js";
+import { canonicalizeFsPath, relativeInside } from "../utils/path-identity.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { lstatOrNull, type RunFileRow } from "./checkpoint-entry.js";
 import { rootIdentity } from "./checkpoint-paths.js";

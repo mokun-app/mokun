@@ -45,7 +45,7 @@ import {
   PROJECT_CONSENT_ENTRIES,
   realpathFollowingLinks,
   relativeInside
-} from "../../tools/workspace-write/path-identity.js";
+} from "../../utils/path-identity.js";
 import { isCodeMockupSegments } from "../../utils/code-mockups.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import {

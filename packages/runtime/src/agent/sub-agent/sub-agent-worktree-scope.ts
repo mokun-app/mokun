@@ -13,7 +13,7 @@
 import path from "node:path";
 
 import { workspaceHookScriptPaths } from "../../hooks/hook-script-refs.js";
-import { projectConsentFileReason } from "../../tools/workspace-write/path-identity.js";
+import { projectConsentFileReason } from "../../utils/path-identity.js";
 import { consentBearingTarget } from "../policy/path-boundary-policy.js";
 
 /** Mokun's own connector config, which the project consent entries do not name. */

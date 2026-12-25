@@ -15,7 +15,7 @@ import type {
   ChildFinishedAgentEvent,
   ChildProgressAgentEvent
 } from "../events.js";
-import { subAgentIconKey } from "../sub-agent/name-generator.js";
+import { subAgentIconKey } from "../presentation/name-generator.js";
 import { childDraftCallId } from "../../design/design-page-draft.js";
 import {
   applySubAgentProgress,

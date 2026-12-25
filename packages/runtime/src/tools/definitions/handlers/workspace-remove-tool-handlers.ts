@@ -20,7 +20,7 @@ import {
 } from "../../../chat/chat-deliverable-path-policy.js";
 import type { ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
 import { canonicalizePathBearingArgs } from "../../tool-arg-normalize.js";
-import { isSamePath } from "../../workspace-write/path-identity.js";
+import { isSamePath } from "../../../utils/path-identity.js";
 import { toWorkspaceRelativePath } from "../../workspace/workspace-path-resolve.js";
 import type { HandlerWriteContext } from "../tool-write-plane.js";
 import type { WorkspaceGrant } from "./sandbox-roots.js";
