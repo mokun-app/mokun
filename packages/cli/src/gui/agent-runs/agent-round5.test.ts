@@ -13,7 +13,7 @@ import { createSchedulerLock, schedulerLockPath } from "./agent-scheduler-lock.j
 import { orphanPatch, queuedRunVerdict } from "@mokun/runtime";
 import { harness, project, saveAgent } from "./agent-runs-test-harness.js";
 import { scheduledWorkspace } from "@mokun/runtime";
-import { scanTriggers } from "./agent-status.js";
+import { scanTriggers } from "@mokun/runtime";
 import { agentRunHub } from "./agent-run-hub.js";
 import { startAgentRun } from "./agent-run-launcher.js";
 import type { AgentRunStart } from "./agent-run-launcher.js";

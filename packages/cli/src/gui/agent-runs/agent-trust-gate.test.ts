@@ -9,7 +9,7 @@ import { folderPathProblem } from "@mokun/runtime";
 import { reapplyRunGrants } from "./agent-run-grants.js";
 import { startAgentRun } from "./agent-run-launcher.js";
 import { agentRunHub } from "./agent-run-hub.js";
-import { scanTriggers } from "./agent-status.js";
+import { scanTriggers } from "@mokun/runtime";
 import { harness, project, saveAgent } from "./agent-runs-test-harness.js";
 
 vi.mock("@mokun/runtime", async (importOriginal) => ({

@@ -172,3 +172,5 @@ export * from "./agent/agent-runs/agent-catalog.js";
 export * from "./agent/agent-runs/agent-catalog-watch.js";
 export * from "./agent/agent-runs/agent-workspace-schedule.js";
 export * from "./agent/agent-runs/agent-folder-scan.js";
+export * from "./agent/agent-runs/run-host-views.js";
+export * from "./agent/agent-runs/agent-status.js";

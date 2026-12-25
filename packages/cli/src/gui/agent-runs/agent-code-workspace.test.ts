@@ -7,7 +7,7 @@ import { agentDefinitionDirs } from "@mokun/runtime";
 import { scheduledAgents } from "@mokun/runtime";
 import { harness, saveAgent } from "./agent-runs-test-harness.js";
 import { createSchedulerLock, schedulerLockPath } from "./agent-scheduler-lock.js";
-import { scanTriggers, composeAgentsStatus } from "./agent-status.js";
+import { scanTriggers, composeAgentsStatus } from "@mokun/runtime";
 import { AgentRunLedger } from "@mokun/runtime";
 
 vi.mock("../ipc-session-deps.js", () => ({ openBackgroundSession: vi.fn() }));

@@ -3,20 +3,21 @@
 // scheduled runs and whether the runtime has to stay alive for triggers. The
 // definition scan is cached by the hub (it reads every chat project's agent
 // folder); the waiting list is rebuilt from the ledger and the live scopes.
-import {
-  agentConfigKey,
-  agentsTray,
-  alwaysAllowRule,
-  isUnreadRun,
-  toolNameLabel,
-  type AgentDiagnosticWire,
-  type AgentNextRunWire,
-  type AgentStatusEntryWire,
-  type AgentsStatusWire,
-  type AgentTriggerDiagnosticWire
-} from "@mokun/runtime";
+import { agentConfigKey } from "./preflight.js";
+import { agentsTray } from "./tray-summary.js";
+import { alwaysAllowRule } from "./dry-run.js";
+import { isUnreadRun } from "./run-policy.js";
+import { toolNameLabel } from "./grant-label.js";
+import type { AgentDiagnosticWire } from "./agents-wire.js";
+import type { AppSettings } from "../../settings/app-settings.js";
+import type {
+  AgentNextRunWire,
+  AgentStatusEntryWire,
+  AgentsStatusWire,
+  AgentTriggerDiagnosticWire
+} from "./agent-run-wire.js";
 
-import type { GuiRuntimeContext } from "../gui-runtime-context.js";
+import type { ConnectedTools, LiveChats } from "./run-host-views.js";
 import {
   agentOwnPaused,
   agentTitle,
@@ -29,10 +30,10 @@ import {
   runProjectOf,
   scheduledAgents,
   type AgentProject
-} from "@mokun/runtime";
-import type { AgentRunLedger } from "@mokun/runtime";
-import { pendingByAgent } from "@mokun/runtime";
-import { latestDidNotRun, recentEnds, runsByAgent } from "@mokun/runtime";
+} from "./agent-catalog.js";
+import type { AgentRunLedger } from "./agent-run-ledger.js";
+import { pendingByAgent } from "./agent-status-pending.js";
+import { latestDidNotRun, recentEnds, runsByAgent } from "./agent-status-runs.js";
 
 /** @provenance cap Agents one status carries; it rides every state snapshot. */
 const MAX_STATUS_AGENTS = 64;
@@ -58,8 +59,7 @@ export function titleKey(root: string, agent: string): string {
 }
 
 export function scanTriggers(
-  ctx: Pick<GuiRuntimeContext, "configDir" | "workspaceRoot" | "isChatMode"> &
-    Partial<Pick<GuiRuntimeContext, "settings">>,
+  ctx: { configDir: string; workspaceRoot: string; isChatMode: boolean; settings?: AppSettings },
   now: Date = new Date(),
   checks: PreflightChecks = new Map(),
   ledger?: Pick<AgentRunLedger, "pausedOf">
@@ -156,8 +156,13 @@ function pendingArguments(
 }
 
 export function composeAgentsStatus(
-  ctx: Pick<GuiRuntimeContext, "sessionHost" | "settings" | "workspaceRoot" | "isChatMode"> &
-    Partial<Pick<GuiRuntimeContext, "mcpStacks">>,
+  ctx: {
+    sessionHost: LiveChats;
+    settings: AppSettings;
+    workspaceRoot: string;
+    isChatMode: boolean;
+    mcpStacks?: ConnectedTools;
+  },
   ledger: AgentRunLedger,
   view: TriggerView,
   diagnostics: readonly AgentTriggerDiagnosticWire[] = []

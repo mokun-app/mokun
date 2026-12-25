@@ -25,7 +25,7 @@ import {
   titleKey,
   type PreflightChecks,
   type TriggerView
-} from "./agent-status.js";
+} from "@mokun/runtime";
 
 export interface AgentRunHub {
   readonly ledger: AgentRunLedger;
