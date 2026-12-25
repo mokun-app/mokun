@@ -18,7 +18,7 @@ import {
   type TurnFidelityPlane
 } from "@mokun/runtime";
 import { filterRunChats } from "./agent-runs/agent-run-chat-list.js";
-import { existingAgentRunHub } from "./agent-runs/agent-run-hub.js";
+import { existingAgentRunHub } from "@mokun/runtime";
 import { archivedProjectRoots } from "@mokun/runtime";
 import { classifyChatSession, isDesignProjectRoot } from "@mokun/runtime";
 import { codeRootState, isServableCodeRoot } from "./companion-code-projects.js";

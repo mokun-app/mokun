@@ -176,3 +176,5 @@ export * from "./agent/agent-runs/run-host-views.js";
 export * from "./agent/agent-runs/agent-status.js";
 export * from "./agent/agent-runs/agent-run-grants.js";
 export * from "./platform/process-liveness.js";
+export * from "./utils/host-change-signal.js";
+export * from "./agent/agent-runs/agent-run-hub.js";

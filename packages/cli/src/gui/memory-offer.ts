@@ -10,7 +10,7 @@ import {
   type MemoryOfferVerdict
 } from "@mokun/runtime";
 
-import { existingAgentRunHub } from "./agent-runs/agent-run-hub.js";
+import { existingAgentRunHub } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { projectOf } from "./project-context.js";
 import type { SessionScope } from "./session-scope.js";

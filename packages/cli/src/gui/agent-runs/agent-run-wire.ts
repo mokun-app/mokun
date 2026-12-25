@@ -11,7 +11,7 @@ import {
 
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import { sharedAgentProject } from "@mokun/runtime";
-import { agentRunHub } from "./agent-run-hub.js";
+import { agentRunHub } from "@mokun/runtime";
 import type { LedgerRun } from "@mokun/runtime";
 import { resolveAgentProject } from "./agent-project-resolve.js";
 

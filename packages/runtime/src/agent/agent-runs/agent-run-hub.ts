@@ -3,29 +3,28 @@
 // the cached `agentsStatus` clients receive by push. The status is recomputed
 // on a ledger or activity change and when a definition is saved or deleted,
 // never per state snapshot.
-import {
-  finalAnswerOf,
-  isTerminalStatus,
-  noteSuppressedError,
-  sessionActivityOf,
-  sessionStoredExists,
-  type AgentDiagnosticWire,
-  type AgentsStatusWire,
-  type AgentTriggerDiagnosticWire
-} from "@mokun/runtime";
+import { finalAnswerOf } from "./quiet-run.js";
+import { isTerminalStatus } from "./run-policy.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { sessionActivityOf } from "../session/session-activity.js";
+import { sessionStoredExists } from "../session/session-store.js";
+import type { AgentDiagnosticWire } from "./agents-wire.js";
+import type { AgentsStatusWire, AgentTriggerDiagnosticWire } from "./agent-run-wire.js";
 
-import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { bootedAt, processIsAlive, processStartedAt } from "@mokun/runtime";
-import { workbenchHub } from "../workbench-wiring.js";
-import { clearRunPowers } from "@mokun/runtime";
-import { AgentRunLedger } from "@mokun/runtime";
+import { bootedAt, processIsAlive, processStartedAt } from "../../platform/process-liveness.js";
+import { hostChangeSignal } from "../../utils/host-change-signal.js";
+import type { AppSettings } from "../../settings/app-settings.js";
+import type { ConnectedTools, LiveRunChats } from "./run-host-views.js";
+import type { GrantsHost } from "./agent-run-grants.js";
+import { clearRunPowers } from "./agent-run-grants.js";
+import { AgentRunLedger } from "./agent-run-ledger.js";
 import {
   composeAgentsStatus,
   scanTriggers,
   titleKey,
   type PreflightChecks,
   type TriggerView
-} from "@mokun/runtime";
+} from "./agent-status.js";
 
 export interface AgentRunHub {
   readonly ledger: AgentRunLedger;
@@ -64,14 +63,21 @@ function sameWire(a: unknown, b: unknown): boolean {
  */
 const PS_CONCURRENCY = 8;
 
-const hubs = new WeakMap<GuiRuntimeContext, AgentRunHub>();
+/** What the hub reads of its host: the open chats, the settings and where agents are defined. */
+export interface RunHubHost extends GrantsHost {
+  sessionHost: LiveRunChats;
+  settings: AppSettings;
+  mcpStacks?: ConnectedTools;
+}
+
+const hubs = new WeakMap<object, AgentRunHub>();
 
 /** The hub if this runtime already runs agents; the sweep settles whatever it missed. */
-export function existingAgentRunHub(ctx: GuiRuntimeContext): AgentRunHub | undefined {
+export function existingAgentRunHub(ctx: RunHubHost): AgentRunHub | undefined {
   return hubs.get(ctx);
 }
 
-export function agentRunHub(ctx: GuiRuntimeContext): AgentRunHub {
+export function agentRunHub(ctx: RunHubHost): AgentRunHub {
   const existing = hubs.get(ctx);
   if (existing) return existing;
   const ledger = new AgentRunLedger(ctx.configDir);
@@ -121,7 +127,7 @@ export function agentRunHub(ctx: GuiRuntimeContext): AgentRunHub {
     cached = compute();
     if (before && sameWire(before, cached)) return;
     // Clients get the status as a state patch: the workbench signal is that wire.
-    workbenchHub(ctx).notify();
+    hostChangeSignal(ctx).notify();
   };
 
   const followActivity = () => {

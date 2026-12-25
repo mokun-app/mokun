@@ -15,7 +15,7 @@ import { openBackgroundSession } from "../ipc-session-deps.js";
 import type { SessionScope } from "../session-scope.js";
 import type { AgentProject } from "@mokun/runtime";
 import { clearRunPowers } from "@mokun/runtime";
-import { agentRunHub } from "./agent-run-hub.js";
+import { agentRunHub } from "@mokun/runtime";
 import type { AgentRunLedger } from "@mokun/runtime";
 
 export interface RunChat {

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { openBackgroundSession } from "../ipc-session-deps.js";
 import { createAgentsHost } from "./agent-ipc-host.js";
-import { agentRunHub } from "./agent-run-hub.js";
+import { agentRunHub } from "@mokun/runtime";
 import { startAgentRun } from "./agent-run-launcher.js";
 import { runWire } from "./agent-run-wire.js";
 import { harness, project, saveAgent } from "./agent-runs-test-harness.js";

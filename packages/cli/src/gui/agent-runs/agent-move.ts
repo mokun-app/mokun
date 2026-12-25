@@ -24,7 +24,7 @@ import {
   runProjectOf,
   type AgentProject
 } from "@mokun/runtime";
-import { agentRunHub } from "./agent-run-hub.js";
+import { agentRunHub } from "@mokun/runtime";
 import { resolveAgentProject } from "./agent-project-resolve.js";
 
 type MoveParams = Parameters<AgentsHost["moveAgent"]>[0];

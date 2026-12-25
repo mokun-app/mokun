@@ -7,7 +7,7 @@ import { saveSessionScope } from "../session-persist.js";
 import { agentPauseKey } from "@mokun/runtime";
 import { createAgentsHost } from "./agent-ipc-host.js";
 import { advanceScheduleCursors, applyAgentsPauseChange } from "./agent-pause.js";
-import { agentRunHub } from "./agent-run-hub.js";
+import { agentRunHub } from "@mokun/runtime";
 import { startAgentRun } from "./agent-run-launcher.js";
 import { scheduleTriggerKey } from "./agent-scheduler.js";
 import { harness, project, saveAgent, type Harness } from "./agent-runs-test-harness.js";

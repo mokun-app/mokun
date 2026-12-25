@@ -12,7 +12,7 @@ import { folderAgentRule } from "./agent-dry-run.js";
 import { folderPathProblem } from "@mokun/runtime";
 import { pruneLedger } from "./agent-ledger-prune.js";
 import { createAgentsHost } from "./agent-ipc-host.js";
-import { agentRunHub } from "./agent-run-hub.js";
+import { agentRunHub } from "@mokun/runtime";
 import { startAgentRun, type AgentRunStart } from "./agent-run-launcher.js";
 import { AgentRunLedger } from "@mokun/runtime";
 import { applyRunRetention } from "@mokun/runtime";

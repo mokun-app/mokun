@@ -1,6 +1,7 @@
 // What the agent-run code reads of the app that hosts it: the chats it holds
 // open and the tools a project has connected. The GUI server passes its own
 // session host and MCP stacks; a test passes two small objects.
+import type { AgentController } from "../controller/agent-controller.js";
 import type { AgentStore } from "../store/agent-store.js";
 
 /** An open chat. */
@@ -21,4 +22,16 @@ export interface ConnectedTools {
   peek(
     root: string
   ): { readonly tools: readonly { name: string; serverId?: string }[] } | undefined;
+}
+
+/** An open chat a run may be queued in. */
+export interface LiveRunChat extends LiveChat {
+  readonly controller: Pick<AgentController, "flushItems">;
+}
+
+/** The open chats, and the signal that one of them changed its activity. */
+export interface LiveRunChats {
+  get(sessionId: string): LiveRunChat | undefined;
+  liveScopes(): readonly LiveRunChat[];
+  onActivityChange(listener: () => void): () => void;
 }

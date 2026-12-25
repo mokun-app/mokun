@@ -46,7 +46,7 @@ import {
 } from "./session-worktree-wiring.js";
 import { focusedProject, projectRootOf } from "./project-context.js";
 import { reapplyRunGrants } from "@mokun/runtime";
-import { agentRunHub } from "./agent-runs/agent-run-hub.js";
+import { agentRunHub } from "@mokun/runtime";
 import { restoreSessionPinsFromRecord } from "./session-pins-wiring.js";
 import {
   hydrateContextEpochFromSession,

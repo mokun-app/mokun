@@ -15,7 +15,7 @@ import { importedAgents, runProjectOf, scheduledAgents, servedProjects } from "@
 import { agentDefinitionDirs, AgentCatalogWatch } from "@mokun/runtime";
 import { AgentFolderTriggers } from "./agent-folder-triggers.js";
 import { isAgentPaused } from "./agent-pause.js";
-import { agentRunHub } from "./agent-run-hub.js";
+import { agentRunHub } from "@mokun/runtime";
 import { generatingChatCount } from "./agent-run-lane.js";
 import { startAgentRun } from "./agent-run-launcher.js";
 import { applyRunRetention } from "@mokun/runtime";

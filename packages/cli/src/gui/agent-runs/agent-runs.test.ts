@@ -17,7 +17,7 @@ import { workbenchHub } from "../workbench-wiring.js";
 import { filterRunChats } from "./agent-run-chat-list.js";
 import { reapplyRunGrants } from "@mokun/runtime";
 import { clearRunReadFolders, runReadFolders } from "@mokun/runtime";
-import { agentRunHub } from "./agent-run-hub.js";
+import { agentRunHub } from "@mokun/runtime";
 import { harness, MCP_TOOL, project, saveAgent, type Harness } from "./agent-runs-test-harness.js";
 import { buildRunPrompt, startAgentRun } from "./agent-run-launcher.js";
 import { createAgentsHost } from "./agent-ipc-host.js";

@@ -7,7 +7,7 @@ import {
   deleteChatSessionData
 } from "@mokun/runtime";
 
-import { existingAgentRunHub } from "./agent-runs/agent-run-hub.js";
+import { existingAgentRunHub } from "@mokun/runtime";
 import { deletedChatProjectIds, isOrphanProjectRoot, projectFolderIdOfRoot } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 

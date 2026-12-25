@@ -13,7 +13,7 @@ import { openBackgroundSession } from "../ipc-session-deps.js";
 import { saveSessionScope } from "../session-persist.js";
 import { dryRunOf, noteAllowedAsk } from "./agent-dry-run.js";
 import { createAgentsHost } from "./agent-ipc-host.js";
-import { agentRunHub } from "./agent-run-hub.js";
+import { agentRunHub } from "@mokun/runtime";
 import { harness, saveAgent } from "./agent-runs-test-harness.js";
 
 vi.mock("@mokun/runtime", async (importOriginal) => ({

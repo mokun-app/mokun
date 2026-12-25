@@ -24,7 +24,7 @@ import {
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import { agentTrustOf, type AgentProject } from "@mokun/runtime";
 import { folderPathProblem } from "@mokun/runtime";
-import { agentRunHub } from "./agent-run-hub.js";
+import { agentRunHub } from "@mokun/runtime";
 
 type FolderState = "ok" | "missing" | "unreadable";
 

@@ -27,7 +27,7 @@ import { parkPermissionAskDialog, resolveGuiPermissionAsk } from "../permission-
 import type { SessionScope } from "../session-scope.js";
 import type { AgentProject } from "@mokun/runtime";
 import { setDryRun } from "@mokun/runtime";
-import { agentRunHub } from "./agent-run-hub.js";
+import { agentRunHub } from "@mokun/runtime";
 
 export { dryRunOf, endDryRun } from "@mokun/runtime";
 

@@ -5,7 +5,7 @@ import { openBackgroundSession } from "../ipc-session-deps.js";
 import { saveSessionScope } from "../session-persist.js";
 import { createAgentsHost } from "./agent-ipc-host.js";
 import { setSessionPermissionGrants } from "@mokun/runtime";
-import { agentRunHub } from "./agent-run-hub.js";
+import { agentRunHub } from "@mokun/runtime";
 import { startAgentRun } from "./agent-run-launcher.js";
 import { harness, project, saveAgent } from "./agent-runs-test-harness.js";
 

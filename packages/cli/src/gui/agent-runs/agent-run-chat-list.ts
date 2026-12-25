@@ -6,7 +6,7 @@
 import { isListedInChatList, type AgentRunRecord, type SessionMeta } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
-import { agentRunHub } from "./agent-run-hub.js";
+import { agentRunHub } from "@mokun/runtime";
 
 export function filterRunChats<T extends Pick<SessionMeta, "id" | "origin" | "openedAt">>(
   ctx: GuiRuntimeContext,

@@ -8,6 +8,7 @@ import {
   BrowserPaneCookieJar,
   browserPaneCookieJarPath,
   GitStripMonitor,
+  hostChangeSignal,
   sharedSealingStore,
   unknownErrorMessage,
   workspaceChangeFeed,
@@ -33,14 +34,8 @@ const hubs = new WeakMap<GuiRuntimeContext, WorkbenchHub>();
 export function workbenchHub(ctx: GuiRuntimeContext): WorkbenchHub {
   let hub = hubs.get(ctx);
   if (!hub) {
-    const listeners = new Set<() => void>();
-    hub = {
-      listeners,
-      strips: new WeakMap(),
-      notify: () => {
-        for (const listener of listeners) listener();
-      }
-    };
+    const { listeners, notify } = hostChangeSignal(ctx);
+    hub = { listeners, strips: new WeakMap(), notify };
     hubs.set(ctx, hub);
   }
   return hub;
