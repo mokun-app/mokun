@@ -86,3 +86,7 @@ export function isLikelyRealProjectPath(candidate: string): boolean {
   const result = sanitizeMapPath(candidate);
   return result.path !== null && !BARE_LIBRARY_NAME_RE.test(result.path);
 }
+
+/** File paths mentioned in user text — one owner. */
+export const MENTIONED_FILE_PATH_RE =
+  /(?:^|[\s(`"'])([\w@./-]+\.(?:tsx|ts|jsx|mjs|cjs|json|yaml|yml|md|scss|css|html|svelte|vue|swift|py|rs|go|prisma|js))/gi;

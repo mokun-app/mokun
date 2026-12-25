@@ -12,7 +12,7 @@ import { workspaceIntegrationCheck } from "./workspace/workspace-integration-che
 import { formatToolResult } from "../agent/formatters/tool-results.js";
 import { buildBehavioralRecipe } from "./browser-verify/behavioral-verify-recipes.js";
 import { tryAdvanceSliceFromEvidence } from "../agent/orchestrator/slice-advance.js";
-import type { SlicePlanState } from "../agent/slice-orchestrator.js";
+import type { SlicePlanState } from "../agent/workplan/slice-orchestrator.js";
 import { EvidenceLedger } from "../agent/evidence/evidence-ledger.js";
 import { recordVerificationEvidence } from "../agent/evidence/verification-evidence.js";
 import { emptyWorkplan, saveWorkplan, upsertWorkplanEpoch } from "../agent/workplan/store.js";

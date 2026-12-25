@@ -1,4 +1,4 @@
-import type { SlicePlanState } from "../../slice-orchestrator.js";
+import type { SlicePlanState } from "../../workplan/slice-orchestrator.js";
 import type { WorkplanEpoch } from "../../workplan/types.js";
 
 /** The run's plan: the slice plan being worked through and the workplan epoch behind it. */

@@ -5,10 +5,8 @@ import path from "node:path";
 import { LoopTurnContext } from "./loop-turn-context.js";
 import { recommitSubmitContextAfterCompaction } from "../compaction-facts.js";
 import { buildDiscoveryCraftRecoveryMode } from "../discovery-craft-policy.js";
-import {
-  defaultTaskHarnessContext,
-  resolveLiveProviderContext
-} from "../../greenfield-task-detection.js";
+import { defaultTaskHarnessContext } from "../../greenfield-task-detection.js";
+import { resolveLiveProviderContext } from "../../../models/serving-class.js";
 import { updateActiveEpochSliceState } from "../../workplan/tool.js";
 import { RECOVERY_MODE_CLASSIFICATION } from "../../policy/harness-strictness.js";
 import {

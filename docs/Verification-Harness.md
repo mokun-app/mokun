@@ -164,7 +164,7 @@ The harness does not author slice plans. The model can create and change them th
 
 An active slice plan raises the change to the `major` evidence tier.
 
-Implementation: `packages/runtime/src/agent/slice-orchestrator.ts`, `agent/slice-acceptance.ts`, `agent/orchestrator/slice-advance.ts`, `agent/workplan/`
+Implementation: `packages/runtime/src/agent/workplan/slice-orchestrator.ts`, `agent/slice-acceptance.ts`, `agent/orchestrator/slice-advance.ts`, `agent/workplan/`
 
 ---
 

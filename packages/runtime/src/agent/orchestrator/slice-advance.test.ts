@@ -11,7 +11,7 @@ import { tryAdvanceSliceFromAutoVerify, tryAdvanceSliceFromEvidence } from "./sl
 import { advanceSliceFromToolEvidence } from "./tool-call/tool-call-post-effects-workplan.js";
 import type { PostEffectContext } from "./tool-call/tool-call-post-effects-context.js";
 import { makeTempDir } from "@mokun/core/test-support";
-import type { SlicePlanState } from "../slice-orchestrator.js";
+import type { SlicePlanState } from "../workplan/slice-orchestrator.js";
 
 function twoSlicePlan(): SlicePlanState {
   return {

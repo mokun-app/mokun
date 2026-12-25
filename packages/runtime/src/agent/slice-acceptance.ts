@@ -1,4 +1,4 @@
-import { pathMatchesScopePatterns, type WorkSlice } from "./slice-orchestrator.js";
+import { pathMatchesScopePatterns, type WorkSlice } from "./workplan/slice-orchestrator.js";
 import {
   hasFreshVerificationPass,
   requirementForVerification
@@ -7,20 +7,9 @@ import type { EvidenceLedger } from "./evidence/evidence-ledger.js";
 import type { RequirementStore } from "./evidence/requirement-store.js";
 import type { AdvisoryRunControl } from "./orchestrator/phases/types.js";
 import { dynamicEvidenceScope } from "./policy/recovery/recovery-evidence-scope.js";
+import type { HarnessCheckName } from "./workplan/types.js";
 
-export type HarnessCheckName =
-  | "workspace_consistency_check"
-  | "workspace_contract_check"
-  | "workspace_integration_check"
-  | "workspace_asset_integration_check"
-  | "workspace_standalone_html_policy"
-  | "workspace_web_smoke"
-  | "workspace_browser_verify"
-  | "behavioral_verify"
-  | "workspace_verify_project"
-  | "workspace_package_security_check"
-  | "workspace_quality_scan"
-  | "workspace_perf_scan";
+export type { HarnessCheckName };
 
 export interface SliceAcceptanceResult {
   satisfied: boolean;

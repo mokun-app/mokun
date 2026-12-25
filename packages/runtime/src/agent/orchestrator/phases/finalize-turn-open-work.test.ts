@@ -3,7 +3,7 @@ import { makeTempDir } from "@mokun/core/test-support";
 
 import { EvidenceLedger } from "../../evidence/evidence-ledger.js";
 import { recordVerificationEvidence } from "../../evidence/verification-evidence.js";
-import type { SlicePlanState } from "../../slice-orchestrator.js";
+import type { SlicePlanState } from "../../workplan/slice-orchestrator.js";
 import { updateActiveEpochSliceState } from "../../workplan/tool.js";
 import { runStructuralYieldGate } from "./finalize-turn-open-work.js";
 import type { CompletionGateOptions } from "./finalize-turn-qa-gate.js";

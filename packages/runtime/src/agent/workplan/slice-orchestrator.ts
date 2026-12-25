@@ -1,15 +1,15 @@
 /** Technology names that look like `*.js` paths but are not files. */
 const TECH_STACK_FILENAME_RE = /^[A-Z][A-Za-z0-9]*\.js$/i;
 
-import { normalizeWorkspaceRelPath } from "../workspace/workspace-scan-utils.js";
-import { MENTIONED_FILE_PATH_RE } from "./greenfield-task-detection.js";
+import { normalizeWorkspaceRelPath } from "../../workspace/workspace-scan-utils.js";
+import { MENTIONED_FILE_PATH_RE } from "../project-map/map-path-sanitizer.js";
 import {
   filterPlannableMapPaths,
   isLikelyRealProjectPath as isPlannableProjectPath
-} from "./project-map/map-path-sanitizer.js";
-import type { HarnessCheckName } from "./slice-acceptance.js";
-import { noteSuppressedError } from "../utils/unknown-error.js";
-import { foldForMatch, segmentWords } from "../utils/text-segmentation.js";
+} from "../project-map/map-path-sanitizer.js";
+import type { HarnessCheckName } from "./types.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { foldForMatch, segmentWords } from "../../utils/text-segmentation.js";
 
 export interface WorkSlice {
   id: string;

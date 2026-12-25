@@ -1,6 +1,6 @@
 import { rm } from "node:fs/promises";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { insertSlice, replanSlices, type SlicePlanState } from "../slice-orchestrator.js";
+import { insertSlice, replanSlices, type SlicePlanState } from "./slice-orchestrator.js";
 import { handleWorkplanToolCall, updateActiveEpochSliceState } from "./tool.js";
 import { makeTempDir } from "@mokun/core/test-support";
 

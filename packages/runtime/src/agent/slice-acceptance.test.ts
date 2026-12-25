@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { evaluateSliceAcceptanceFromEvidence } from "./slice-acceptance.js";
-import type { WorkSlice } from "./slice-orchestrator.js";
+import type { WorkSlice } from "./workplan/slice-orchestrator.js";
 import { EvidenceLedger } from "./evidence/evidence-ledger.js";
 import { recordVerificationEvidence } from "./evidence/verification-evidence.js";
 import { RequirementStore } from "./evidence/requirement-store.js";

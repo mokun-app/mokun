@@ -17,7 +17,7 @@ import {
 } from "./tool.js";
 import { handleWorkplanToolCall as handlePlanningFrontdoor } from "../../tools/definitions/handlers/workplan-tool-handlers.js";
 import { sliceStateFromEpoch } from "./slice-view.js";
-import type { SlicePlanState } from "../slice-orchestrator.js";
+import type { SlicePlanState } from "./slice-orchestrator.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 /** Single-conversation plan location (the pre-session path). */

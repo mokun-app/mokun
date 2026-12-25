@@ -8,7 +8,7 @@
 
 import { StreamHandler } from "../stream-handler.js";
 import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
-import { resolveLiveProviderContext } from "../../greenfield-task-detection.js";
+import { resolveLiveProviderContext } from "../../../models/serving-class.js";
 import { recordHarnessTurn } from "../../policy/intervention-telemetry.js";
 import { recordTokenEstimateObservation } from "../../../models/token-calibration.js";
 import { resolveEffectivePromptBudget } from "../provider-payload-policy.js";

@@ -11,7 +11,7 @@ import { listOpenTodos } from "../../todo-completion-gate.js";
 import { isVerifyKind } from "../../../tools/todo.js";
 import { classifyStructuralPlanOpenWork } from "../../plan-completion.js";
 import { hasFreshUnrunTestsOnly } from "../../evidence/verification-evidence.js";
-import { canAdvanceSlice, getActiveSlice } from "../../slice-orchestrator.js";
+import { canAdvanceSlice, getActiveSlice } from "../../workplan/slice-orchestrator.js";
 import { unverifiedSteps } from "../../workplan/tool.js";
 import {
   decideOpenWorkYield,

@@ -1,4 +1,7 @@
-import { isInventedBrownfieldDefaultPlan, type SlicePlanState } from "../../slice-orchestrator.js";
+import {
+  isInventedBrownfieldDefaultPlan,
+  type SlicePlanState
+} from "../../workplan/slice-orchestrator.js";
 import {
   formatSpecMarkdownHarnessMessage,
   type TaskHarnessContext

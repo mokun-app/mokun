@@ -1,5 +1,19 @@
 import type { Requirement } from "../evidence/types.js";
-import type { HarnessCheckName } from "../slice-acceptance.js";
+
+/** A verification a slice can require, named by the tool that runs it. */
+export type HarnessCheckName =
+  | "workspace_consistency_check"
+  | "workspace_contract_check"
+  | "workspace_integration_check"
+  | "workspace_asset_integration_check"
+  | "workspace_standalone_html_policy"
+  | "workspace_web_smoke"
+  | "workspace_browser_verify"
+  | "behavioral_verify"
+  | "workspace_verify_project"
+  | "workspace_package_security_check"
+  | "workspace_quality_scan"
+  | "workspace_perf_scan";
 
 /** Pre-session location; adopted (moved) by the first session that loads a plan. */
 export const WORKPLAN_REL = ".mokun/workplan.json";

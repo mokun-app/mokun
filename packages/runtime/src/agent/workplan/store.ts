@@ -17,7 +17,7 @@ import {
   type VersionedReadOutcome
 } from "../../utils/storage-kit.js";
 import type { Requirement } from "../evidence/types.js";
-import type { HarnessCheckName } from "../slice-acceptance.js";
+import type { HarnessCheckName } from "./types.js";
 import { WORKPLAN_REL, type Workplan, type WorkplanEpoch, type WorkplanScope } from "./types.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import { followedRoot } from "../../project-state/project-state-dir.js";

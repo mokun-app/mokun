@@ -5,7 +5,7 @@ import {
   replanSlices,
   setActiveSliceIndex,
   type SlicePlanState
-} from "../slice-orchestrator.js";
+} from "./slice-orchestrator.js";
 import { epochWithSliceState, sliceStateFromEpoch } from "./slice-view.js";
 import { withoutRequestPlaceholder } from "./step-identity.js";
 import type { WorkplanToolArgs } from "./tool.js";

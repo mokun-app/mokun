@@ -1,4 +1,4 @@
-import type { SlicePlanState, WorkSlice } from "../slice-orchestrator.js";
+import type { SlicePlanState, WorkSlice } from "./slice-orchestrator.js";
 import type { WorkplanEpoch, WorkplanStep } from "./types.js";
 
 /** A step carries slice scope when it has allowedPatterns (possibly empty after sanitize). */

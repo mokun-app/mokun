@@ -17,7 +17,7 @@ import {
 } from "../policy/path-boundary-policy.js";
 import { parseShellCommandFromToolCall } from "../provenance/verification-pre-guards.js";
 import { parseToolPath } from "../orchestrator/tool-call/tool-call-parsing.js";
-import type { SlicePlanState } from "../slice-orchestrator.js";
+import type { SlicePlanState } from "../workplan/slice-orchestrator.js";
 import {
   resolveSkillToolRefusal,
   type SkillWorkspacePolicy

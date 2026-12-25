@@ -15,7 +15,7 @@ import type {
 import type { AgentControllerDeps } from "../controller/agent-controller-deps.js";
 import type { AgentOrchestratorConfig } from "../orchestrator.js";
 import { buildSkillWorkspacePolicy } from "../../skills/skill-workspace-policy.js";
-import { resolveLiveProviderContext } from "../greenfield-task-detection.js";
+import { resolveLiveProviderContext } from "../../models/serving-class.js";
 import { isThinkingDemotedForSubmit, thinkingConfigForSession } from "../thinking-mode-config.js";
 import type { SendComposerHost } from "./send-composer-host.js";
 import { applyLiveSystemPrompt, type LiveSystemPromptHost } from "./send-composer-live-prompt.js";

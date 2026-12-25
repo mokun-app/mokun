@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import { REPO_ROOT, listProductTsFiles } from "../../../../scripts/release/product-source-scan.mjs";
 
 /** Modules (by base name) that may call `resolveServingClass` directly. */
-const ALLOWED_RESOLVE_SERVING = new Set(["greenfield-task-detection.ts"]);
+const ALLOWED_RESOLVE_SERVING = new Set(["greenfield-task-detection.ts", "serving-class.ts"]);
 
 /** Tool prepare needs no serving identity; `TaskHarnessContext` is owned by the loop. */
 const PREPARE_PATH_FILES = new Set(["agent-controller.ts", "agent-controller-tool-surface.ts"]);

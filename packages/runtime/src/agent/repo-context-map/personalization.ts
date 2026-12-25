@@ -1,5 +1,5 @@
 import path from "node:path";
-import { extractMentionedPaths } from "../slice-orchestrator.js";
+import { extractMentionedPaths } from "../workplan/slice-orchestrator.js";
 import { gitChangedFiles } from "../../workspace/workspace-scan-utils.js";
 import { getStackProfile } from "../project-map/stack-profiles.js";
 import { detectWorkspaceStack } from "../project-map/stack-detection.js";

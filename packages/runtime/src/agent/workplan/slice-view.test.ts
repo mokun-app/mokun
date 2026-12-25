@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { WorkplanEpoch } from "./types.js";
 import { epochWithSliceState, sliceStateFromEpoch } from "./slice-view.js";
-import type { SlicePlanState } from "../slice-orchestrator.js";
+import type { SlicePlanState } from "./slice-orchestrator.js";
 
 function baseEpoch(overrides: Partial<WorkplanEpoch> = {}): WorkplanEpoch {
   return {

@@ -1,7 +1,7 @@
-import type { WorkSlice } from "../slice-orchestrator.js";
+import type { WorkSlice } from "../workplan/slice-orchestrator.js";
 import type { AdvisoryRunControl } from "./phases/types.js";
 import { dynamicEvidenceScope } from "../policy/recovery/recovery-evidence-scope.js";
-import { isMokunHarnessPath, isPathAllowedForSlice } from "../slice-orchestrator.js";
+import { isMokunHarnessPath, isPathAllowedForSlice } from "../workplan/slice-orchestrator.js";
 import {
   FILE_WRITE_TOOLS,
   FULL_FILE_REWRITE_TOOLS as EFFECT_FULL_REWRITE

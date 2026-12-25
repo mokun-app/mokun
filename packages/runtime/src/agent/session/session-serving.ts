@@ -37,7 +37,7 @@ import {
 import { getProviderConnectionInfo } from "../../provider/provider-factory.js";
 import { isSelfHostedProviderUrl } from "../../models/provider-url-utils.js";
 import { modelsDevNeedsPriming, primeModelsDevModel } from "../../models/models-dev-catalog.js";
-import { resolveLiveServingClass } from "../greenfield-task-detection.js";
+import { resolveLiveServingClass } from "../../models/serving-class.js";
 import { resolveProviderSupport } from "../../provider/wire-support-evidence.js";
 import type { AgentControllerDeps } from "../controller/agent-controller-deps.js";
 import type { AppSettings } from "../../settings/app-settings.js";

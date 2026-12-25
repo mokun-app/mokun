@@ -5,7 +5,7 @@ import {
   type EvidenceRequirementTier
 } from "../../harness-check-plan.js";
 import type { LineBaseline } from "../../line-fingerprint.js";
-import type { SlicePlanState } from "../../slice-orchestrator.js";
+import type { SlicePlanState } from "../../workplan/slice-orchestrator.js";
 import type { TaskHarnessContext } from "../../greenfield-task-detection.js";
 
 /** The per-run facts the done-gate evidence tier is derived from. */

@@ -9,13 +9,12 @@ import {
   normalizeRelPath,
   REPO_CONTEXT_MAP_FILE_RE
 } from "../workspace/workspace-scan-utils.js";
-import { isSelfHostedProviderUrl } from "../models/provider-url-utils.js";
-import { isLocalProvider } from "../models/provider-types.js";
-import { isCustomProviderId } from "../settings/global-provider-settings.js";
 import type { ModelReliabilityTier } from "../models/model-runtime-profile.js";
+import { resolveServingClass } from "../models/serving-class.js";
 import {
   filterPlannableMapPaths,
-  isLikelyRealProjectPath
+  isLikelyRealProjectPath,
+  MENTIONED_FILE_PATH_RE
 } from "./project-map/map-path-sanitizer.js";
 import { classifyUserActClass } from "./task-harness/task-harness-act-class.js";
 import {
@@ -29,7 +28,6 @@ import {
 } from "../embeddings/task-harness-semantic.js";
 import type { ContrastiveEmbedFn } from "../embeddings/contrastive-match.js";
 import type {
-  ServingClass,
   TaskHarnessContext,
   UserActClass,
   WorkspaceOccupancy
@@ -58,10 +56,6 @@ export type {
   WorkspaceOccupancy
 } from "./task-harness/task-harness-types.js";
 export { defaultTaskHarnessContext } from "./task-harness/task-harness-types.js";
-
-/** File paths mentioned in user text — one owner (slice planning imports it). */
-export const MENTIONED_FILE_PATH_RE =
-  /(?:^|[\s(`"'])([\w@./-]+\.(?:tsx|ts|jsx|mjs|cjs|json|yaml|yml|md|scss|css|html|svelte|vue|swift|py|rs|go|prisma|js))/gi;
 
 const SPEC_MARKDOWN_BASENAMES =
   /^(?:design[_-]?document|spec(?:ification)?|requirements|blueprint|plan|readme)\.md$/i;
@@ -346,84 +340,6 @@ export async function resolveWorkspaceOccupancy(
 ): Promise<WorkspaceOccupancy> {
   const snapshot = await scanWorkspaceBootstrapSnapshot(workspaceRoot);
   return snapshot.occupancy;
-}
-
-export function resolveServingClass(input: {
-  providerUrl?: string;
-  provider?: string;
-  reliabilityTier?: ModelReliabilityTier;
-}): ServingClass {
-  const url = input.providerUrl?.trim() ?? "";
-  const provider = input.provider?.trim();
-  // Hosted registry identity is part of the live serving-class owner (URL +
-  // provider), not a model-name fork. A leftover loopback `providerUrl` from a
-  // previous local stack must not demote OpenRouter/OpenAI/….
-  if (isHostedRegistryProvider(provider)) return "hosted";
-  // Same predicate as the serving-model registry: a `custom` / OpenAI-compatible
-  // endpoint on a LAN, tailnet or `.local` host is a self-hosted stack.
-  const local = url.length === 0 || isSelfHostedProviderUrl(url);
-  if (!local) return "hosted";
-  if (input.reliabilityTier === "capable") return "local_capable";
-  return "local_fragile";
-}
-
-/** Whether the live provider facts name a cloud endpoint rather than a self-hosted stack. */
-export function isHostedServing(input: { providerUrl?: string; provider?: string }): boolean {
-  return resolveServingClass(input) === "hosted";
-}
-
-/** Settings `provider` ids that are cloud APIs (`custom` and its `custom:<slot>` ids stay URL-owned). */
-function isHostedRegistryProvider(provider?: string): boolean {
-  const normalized = provider?.trim().toLowerCase();
-  if (
-    !normalized ||
-    normalized === "custom" ||
-    normalized === "openai-compatible" ||
-    isCustomProviderId(normalized)
-  ) {
-    return false;
-  }
-  return !isLocalProvider(normalized);
-}
-
-/**
- * Live serving facts for {@link resolveServingClass}: hosted registry identity
- * and a non-loopback URL win over leftover localhost / generic gateway ids.
- */
-export function resolveLiveProviderContext(input: {
-  endpointUrl?: string | undefined;
-  settingsBaseUrl?: string | undefined;
-  gatewayIdentity?: string | undefined;
-  settingsProvider?: string | undefined;
-}): { providerUrl?: string; provider?: string } {
-  const settingsProvider = input.settingsProvider?.trim();
-  const gatewayIdentity = input.gatewayIdentity?.trim();
-  const provider = isHostedRegistryProvider(settingsProvider)
-    ? settingsProvider
-    : gatewayIdentity && gatewayIdentity !== "openai-compatible"
-      ? gatewayIdentity
-      : settingsProvider || undefined;
-
-  const urls = [input.endpointUrl, input.settingsBaseUrl]
-    .map((value) => value?.trim())
-    .filter((value): value is string => Boolean(value));
-  const hostedUrl = urls.find((url) => !isSelfHostedProviderUrl(url));
-  const providerUrl = hostedUrl ?? urls[0];
-  return {
-    ...(providerUrl ? { providerUrl } : {}),
-    ...(provider ? { provider } : {})
-  };
-}
-
-/** The serving class of the endpoint a gateway talks to, from its live facts. */
-export function resolveLiveServingClass(
-  input: Parameters<typeof resolveLiveProviderContext>[0],
-  reliabilityTier?: ModelReliabilityTier
-): ServingClass {
-  return resolveServingClass({
-    ...resolveLiveProviderContext(input),
-    ...(reliabilityTier ? { reliabilityTier } : {})
-  });
 }
 
 export interface DetectTaskHarnessInput {

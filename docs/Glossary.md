@@ -304,7 +304,7 @@ Three words come up in every entry:
 ## Slice
 
 - **Meaning:** one model-authored unit of work in a plan, with allowed path patterns and acceptance checks; slices live in the workplan and out-of-scope writes steer rather than block.
-- **Owners:** `agent/slice-orchestrator.ts` (`WorkSlice`, `SlicePlanState`), `agent/workplan/slice-view.ts`.
+- **Owners:** `agent/workplan/slice-orchestrator.ts` (`WorkSlice`, `SlicePlanState`), `agent/workplan/slice-view.ts`.
 - **Not to be confused with:** `Array.prototype.slice`, which appears in most TypeScript files and has nothing to do with plans.
 
 ## Slide

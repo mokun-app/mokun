@@ -19,7 +19,11 @@ import {
   type SliceAcceptanceResult
 } from "./slice-acceptance.js";
 import type { AdvisoryRunControl } from "./orchestrator/phases/types.js";
-import { canAdvanceSlice, getActiveSlice, type SlicePlanState } from "./slice-orchestrator.js";
+import {
+  canAdvanceSlice,
+  getActiveSlice,
+  type SlicePlanState
+} from "./workplan/slice-orchestrator.js";
 
 export interface PlanCompletionInput {
   workspaceRoot: string;

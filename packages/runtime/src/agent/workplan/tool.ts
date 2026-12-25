@@ -4,7 +4,7 @@ import {
   formatSlicePlanMessage,
   setActiveSliceIndex,
   type SlicePlanState
-} from "../slice-orchestrator.js";
+} from "./slice-orchestrator.js";
 import { applySliceAction, summarizeSlice } from "./slice-tool-actions.js";
 import { epochWithSliceState, sliceStateFromEpoch, stepHasSliceFields } from "./slice-view.js";
 import {

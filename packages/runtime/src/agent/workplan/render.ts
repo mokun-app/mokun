@@ -1,6 +1,6 @@
 import type { WorkplanEpoch } from "./types.js";
 import { sliceStateFromEpoch, stepHasSliceFields } from "./slice-view.js";
-import { isInventedBrownfieldDefaultPlan } from "../slice-orchestrator.js";
+import { isInventedBrownfieldDefaultPlan } from "./slice-orchestrator.js";
 import type { ProjectedStepStatus } from "./progress-projection.js";
 
 /** A step's position in the plan — the one status read by the prompt and the compaction bridge. */

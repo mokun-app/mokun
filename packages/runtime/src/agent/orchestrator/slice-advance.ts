@@ -16,7 +16,7 @@ import {
   getActiveSlice,
   type SlicePlanState,
   type WorkSlice
-} from "../slice-orchestrator.js";
+} from "../workplan/slice-orchestrator.js";
 import { formatWorkplanPrompt } from "../workplan/render.js";
 import { workSliceFromStep } from "../workplan/slice-view.js";
 import { unverifiedSteps, updateActiveEpochSliceState } from "../workplan/tool.js";

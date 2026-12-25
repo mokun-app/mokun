@@ -10,7 +10,7 @@ import {
   listOpenPlanWorkItems,
   classifyStructuralPlanOpenWork
 } from "./plan-completion.js";
-import type { SlicePlanState } from "./slice-orchestrator.js";
+import type { SlicePlanState } from "./workplan/slice-orchestrator.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 let root: string;

@@ -29,7 +29,7 @@ export interface ToolDescriptor {
 import type { ServingClass, WorkspaceOccupancy } from "../task-harness/task-harness-types.js";
 import type { HarnessEnforcementTier } from "../policy/harness-strictness.js";
 import type { SkillWorkspacePolicy } from "../../skills/skill-workspace-policy.js";
-import type { SlicePlanState } from "../slice-orchestrator.js";
+import type { SlicePlanState } from "../workplan/slice-orchestrator.js";
 import type { ToolMiddleware } from "../tool-middleware.js";
 import type { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
 import type { SubAgentType } from "../../contracts/task-shape.js";

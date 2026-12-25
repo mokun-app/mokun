@@ -8,10 +8,9 @@ import {
   formatOccupancyTailNotice,
   isSparseWorkspace,
   isSpecMarkdownPath,
-  resolveLiveProviderContext,
-  resolveServingClass,
   resolveWorkspaceOccupancy
 } from "./greenfield-task-detection.js";
+import { resolveLiveProviderContext, resolveServingClass } from "../models/serving-class.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 describe("greenfield-task-detection", () => {

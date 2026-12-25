@@ -6,7 +6,7 @@ import { buildPermissionCatalog } from "./permission-catalog.js";
 import { defaultMainModelPick } from "../../models/role-provider-policy.js";
 import { draftAgentFromDescription, type AgentDraftCatalog } from "./agent-draft.js";
 import { resolveChatToolSurface } from "../../tools/chat-tool-surface.js";
-import { resolveLiveServingClass } from "../greenfield-task-detection.js";
+import { resolveLiveServingClass } from "../../models/serving-class.js";
 import type { AgentsHost } from "./agents-wire.js";
 import type { AppSettings } from "../../settings/app-settings.js";
 import type { ModelEndpoints } from "./run-host-views.js";

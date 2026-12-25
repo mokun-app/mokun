@@ -4,7 +4,7 @@
  * the chat on a single-slot local server.
  */
 
-import { isHostedServing } from "../agent/greenfield-task-detection.js";
+import { isHostedServing } from "../models/serving-class.js";
 import {
   LOCAL_ENGINE_PROVIDER_ID,
   LOCAL_ENGINE_SLOTS

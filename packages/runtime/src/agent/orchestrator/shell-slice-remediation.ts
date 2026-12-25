@@ -7,8 +7,8 @@
  * "out of slice". Runnable-before-sprawl is smoke + reference coherence.
  */
 
-import type { SlicePlanState } from "../slice-orchestrator.js";
-import { getActiveSlice } from "../slice-orchestrator.js";
+import type { SlicePlanState } from "../workplan/slice-orchestrator.js";
+import { getActiveSlice } from "../workplan/slice-orchestrator.js";
 import {
   evaluateSliceWriteViolation,
   sliceScopeAdvisory,

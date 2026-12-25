@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectLargeTaskFromMessage as detectLargeTask } from "./greenfield-task-detection.js";
+import { detectLargeTaskFromMessage as detectLargeTask } from "../greenfield-task-detection.js";
 import {
   extractMentionedPaths,
   formatSlicePlanMessage,
