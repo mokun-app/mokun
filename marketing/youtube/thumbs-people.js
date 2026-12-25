@@ -1,11 +1,14 @@
-// The thumbnails that show Mokun around people: on the phone, on a trip, on a train, and
-// between a stranger's small print and your passwords.
+// The thumbnails from number 12 on; thumbs.js holds the ones before.
 import { C, ground, put } from "./kit/kit.js";
 import { bill, lens, stamp } from "./kit/guard.js";
 import { answer, cat, handset, said, step } from "./kit/phone.js";
+import { libraryWindow } from "./kit/library.js";
+import { modelBox } from "./kit/models.js";
+import { pointer } from "./kit/props.js";
 import { trainWindow } from "./kit/train-window.js";
+import { laptopSvg } from "./shorts/local.js";
 import { FACTS, folder, grandma, note } from "./shorts/memory.js";
-import { card, mokun, stage, tick, title } from "./thumb-kit.js";
+import { at, card, mokun, stage, tick, title } from "./thumb-kit.js";
 
 export const PEOPLE = {
   phone() {
@@ -63,5 +66,31 @@ export const PEOPLE = {
     put(lens(stage, 268, C.apricot), { x: 610, y: 1180 });
     put(stamp(stage, "BLOCKED", 600, 108), { x: 400, y: 1520, r: -7 });
     mokun(890, 1625, 3.7, { print: C.apricot, steam: 0, heart: 0 });
+  },
+  browser() {
+    ground(stage, "apricot");
+    title(["It uses", "*your browser.*"], 170);
+    const page = libraryWindow(stage, C.ink);
+    put(page, { x: 96, y: 780, s: 1.07 });
+    page.style.transformOrigin = "0 0";
+    [1, 1, 1, 0, 0].forEach((done, i) => page.row(i, done));
+    put(pointer(stage), { x: 800, y: 1330, s: 1.5 });
+    mokun(250, 1632, 2.8, { print: C.white, steam: 0, heart: 0 });
+  },
+  engine() {
+    ground(stage, "ink");
+    title(["Local AI,", "*built in.*"], 196, true);
+    const lid = at(60, 800, 0, 1.36);
+    lid.innerHTML = laptopSvg(C.apricot);
+    const box = modelBox(stage, {
+      w: 560,
+      h: 290,
+      size: "14 GB",
+      note: "Fits well",
+      fill: C.apricot,
+      print: C.ink
+    });
+    put(box, { x: 536, y: 1270, r: -4 });
+    mokun(880, 1625, 4, { print: C.apricot, steam: 0 });
   }
 };

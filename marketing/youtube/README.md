@@ -1,6 +1,6 @@
 # Mokun on YouTube
 
-Channel art and fifteen Shorts in the website's riso print look, all drawn from code.
+Channel art and seventeen Shorts in the website's riso print look, all drawn from code.
 
 ```bash
 node marketing/youtube/render.mjs                    # all Shorts and their covers → out/
@@ -34,12 +34,14 @@ node marketing/youtube/music-loops.mjs               # tempo, key and loop point
 | 13  | `memory`     | Projects and their memory                        | 22.5 s | Grandma hates _stairs._          |
 | 14  | `train`      | Phone app: a coding job on the computer at home  | 21.2 s | Bug report. You’re on a _train._ |
 | 15  | `security`   | Prompt injection and the sandbox                 | 22.0 s | A secret note _for your AI._     |
+| 16  | `browser`    | Browser extension: your own tabs                 | 22.0 s | Five books, _due tomorrow._      |
+| 17  | `engine`     | Own engine: picks, downloads and runs a model    | 19.6 s | Local AI is a lot of _homework._ |
 
-Every Short is 36 beats long and ends where it starts, in picture and in sound; its length follows from the tempo of its music. The hook is complete in frame 0, everything reads without sound, and the last bars say what Mokun is and where to get it. App pictures are captures of the real client with invented data; the quiz in `build`, the slide in `design` and the letter in `skills` are drawn. So are the scenes of `memory` and `security`, and the phone in `phone` and `train`, which stands for the iOS and the Android app alike.
+Every Short is 36 beats long and ends where it starts, in picture and in sound; its length follows from the tempo of its music. The hook is complete in frame 0, everything reads without sound, and the last bars say what Mokun is and where to get it. App pictures are captures of the real client with invented data; the quiz in `build`, the slide in `design` and the letter in `skills` are drawn. So are the scenes of `memory`, `security`, `browser` and `engine`, and the phone in `phone` and `train`, which stands for the iOS and the Android app alike.
 
 ## Music
 
-One piece per Short (`phone`, `memory`, `train` and `security` use a second stretch of the one in `crew`, `skills`, `receipts` and `monday`) by Kevin MacLeod (incompetech.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cut to a loop. The licence asks for credit, so each video description names the piece, the author and the licence. `music.js` lists the titles.
+One piece per Short (from `phone` on they use a second stretch of the one in an earlier Short) by Kevin MacLeod (incompetech.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cut to a loop. The licence asks for credit, so each video description names the piece, the author and the licence. `music.js` lists the titles.
 
 ## Rules the files follow
 

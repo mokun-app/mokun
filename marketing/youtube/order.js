@@ -15,5 +15,7 @@ export const ORDER = [
   "phone",
   "memory",
   "train",
-  "security"
+  "security",
+  "browser",
+  "engine"
 ];

@@ -77,5 +77,25 @@ export const MUSIC = {
     key: [2, "minor"]
   },
   train: { title: "Aces High", file: "aces-high", bpm: 102, from: 68.247, key: [9, "minor"] },
-  security: { title: "Long Stroll", file: "long-stroll", bpm: 98, from: 135.338, key: [9, "minor"] }
+  security: {
+    title: "Long Stroll",
+    file: "long-stroll",
+    bpm: 98,
+    from: 135.338,
+    key: [9, "minor"]
+  },
+  browser: {
+    title: "Fuzzball Parade",
+    file: "fuzzball-parade",
+    bpm: 98,
+    from: 147.894,
+    key: [9, "minor"]
+  },
+  engine: {
+    title: "The Show Must Be Go",
+    file: "the-show-must-be-go",
+    bpm: 110,
+    from: 11.194,
+    key: [9, "minor"]
+  }
 };
