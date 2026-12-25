@@ -12,7 +12,7 @@ import {
   type CompactionTrigger,
   type RetainedAnchor
 } from "../compaction-checkpoint.js";
-import { buildCompactionDigest } from "../presentation/compaction-digest.js";
+import { buildCompactionDigest } from "../session/compaction-digest.js";
 import { renderNoticeText } from "../../display-catalog/notices.js";
 import { BASE_DISPLAY_LOCALE } from "../../utils/display-locale.js";
 import { capMessages } from "./agent-store-reducers.js";

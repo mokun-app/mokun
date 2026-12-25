@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { DESIGN_DRAFT_MIN_INTERVAL_MS } from "./design-edit-properties.js";
-import { DESIGN_DRAFT_MAX_CHARS, DesignPageDraft } from "./design-page-draft.js";
+import { DESIGN_DRAFT_MAX_CHARS, DesignPageDraft } from "../agent/design-page-draft.js";
 
 const PAGE = [
   "<!doctype html><html><head><title>Harbor</title><style>body{margin:0}</style></head>",

@@ -2,7 +2,7 @@
 // The draft of a page the model is writing right now. The runtime publishes it
 // on the running write step (`TurnStepSnapshot.designDraft`, and
 // `SubAgentRunPresentation.steps[].designDraft` for a page a sub-agent writes,
-// runtime `design/design-page-draft.ts`) and serves it through the design route
+// runtime `agent/design-page-draft.ts`) and serves it through the design route
 // (`draft=1`); this decides when the preview shows it and how often it
 // reloads. While the page renders nothing yet (a script still streaming) the
 // preview shows the streamed source instead (`DesignDraftSourceFeed`). Mirrors

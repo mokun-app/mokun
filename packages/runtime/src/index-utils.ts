@@ -193,7 +193,7 @@ export {
   type DocumentUnit
 } from "./tools/document/index.js";
 export { copyFileWithUniqueName, safeUploadFilename } from "./chat/upload-files.js";
-export { exportDiagnosticsBundle } from "./support/diagnostics-export.js";
+export { exportDiagnosticsBundle } from "./backup/diagnostics-export.js";
 export { IpcRequestError } from "./ipc/ipc-request-error.js";
 export type { IpcClientIdentity } from "./ipc/companion-access.js";
 export type { IpcRouteExtension, IpcRouteServer } from "./ipc/route-extension.js";

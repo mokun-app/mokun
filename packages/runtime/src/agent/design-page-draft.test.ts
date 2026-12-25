@@ -5,7 +5,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { DESIGN_DRAFT_MIN_INTERVAL_MS } from "./design-edit-properties.js";
+import { DESIGN_DRAFT_MIN_INTERVAL_MS } from "../design/design-edit-properties.js";
 import {
   bindDesignDraft,
   childDraftCallId,
@@ -14,7 +14,10 @@ import {
   DesignPageDraft,
   draftTargetRef
 } from "./design-page-draft.js";
-import { noteStarterCopy, resetStarterCopiesForTests } from "./design-starter-copy-check.js";
+import {
+  noteStarterCopy,
+  resetStarterCopiesForTests
+} from "../design/design-starter-copy-check.js";
 
 const PAGE = [
   "<!doctype html><html><head><title>Cafe</title><style>body{margin:0}</style></head>",

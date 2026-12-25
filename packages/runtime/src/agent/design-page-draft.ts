@@ -18,13 +18,17 @@ import path from "node:path";
 
 import { resolveEffectiveArtifactToolName } from "../tools/artifact/artifact-actions.js";
 import { normalizeArtifactRequestedPath } from "../tools/definitions/handlers/artifact-path-utils.js";
-import { peekClosedPathFromPartialArgs } from "../agent/orchestrator/stream-write-path-policy.js";
+import { peekClosedPathFromPartialArgs } from "./orchestrator/stream-write-path-policy.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { CODE_MOCKUPS_SEGMENTS, isCodeMockupSegments } from "../utils/code-mockups.js";
-import { DESIGN_DRAFT_MIN_INTERVAL_MS } from "./design-edit-properties.js";
-import { applyStreamedEdits, streamedArguments, streamedEditsOf } from "./design-draft-edit.js";
-import { isUntouchedStarterCopy } from "./design-starter-copy-check.js";
-import { hasVisiblePartialContent, repairPartialHtml } from "./design-draft-html.js";
+import { DESIGN_DRAFT_MIN_INTERVAL_MS } from "../design/design-edit-properties.js";
+import {
+  applyStreamedEdits,
+  streamedArguments,
+  streamedEditsOf
+} from "../design/design-draft-edit.js";
+import { isUntouchedStarterCopy } from "../design/design-starter-copy-check.js";
+import { hasVisiblePartialContent, repairPartialHtml } from "../design/design-draft-html.js";
 
 /**
  * Past this size the draft stops following the stream and keeps its last state.

@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { bindDesignDraft, DesignPageDraft } from "../../design/design-page-draft.js";
+import { bindDesignDraft, DesignPageDraft } from "../design-page-draft.js";
 import { designDraftHtmlOf, serveDesignViewRequest } from "../../ipc/artifact-design-view.js";
 import { AgentEventBridge } from "./agent-event-bridge.js";
 import { AgentStore } from "../store/agent-store.js";

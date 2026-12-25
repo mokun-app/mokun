@@ -876,7 +876,7 @@ describe("IpcServer companion networking/auth", () => {
   it("serves the draft of a page the chat is still writing under the page's policy", async () => {
     const { mkdirSync } = await import("node:fs");
     const { join } = await import("node:path");
-    const { bindDesignDraft, DesignPageDraft } = await import("../design/design-page-draft.js");
+    const { bindDesignDraft, DesignPageDraft } = await import("../agent/design-page-draft.js");
     const root = makeTempDirSync("mokun-artifact-draft-");
     const sid = "11111111-2222-4333-8444-555555555555";
     mkdirSync(join(root, "chats", sid, "artifacts", "cafe"), { recursive: true });

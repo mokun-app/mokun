@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { DESIGN_PREVIEW_AGENT_BUNDLE } from "../tools/design-preview-agent-bundle.generated.js";
-import { bindDesignDraft, DesignPageDraft } from "../design/design-page-draft.js";
+import { bindDesignDraft, DesignPageDraft } from "../agent/design-page-draft.js";
 import {
   DESIGN_DRAFT_SOURCE_TAIL_CHARS,
   DESIGN_PREVIEW_SCRIPT_ATTRIBUTE,

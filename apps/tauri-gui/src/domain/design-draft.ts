@@ -1,7 +1,7 @@
 /**
  * The page Mokun is writing right now. A streaming file-write step carries
  * `designDraft { ref, revision, startedAt, visible, chars }` (runtime
- * `design/design-page-draft.ts`, live-only); the design view serves that state
+ * `agent/design-page-draft.ts`, live-only); the design view serves that state
  * at `?view=design&draft=1`, and the preview frame loads it again whenever
  * `revision` moves — at most every {@link DESIGN_DRAFT_MIN_INTERVAL_MS}, since
  * each load repairs and renders a whole page. A draft that renders nothing yet

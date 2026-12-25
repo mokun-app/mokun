@@ -156,7 +156,7 @@ function streamingStep(
 /**
  * Fold one progress event into the run. Finished runs never change.
  * `designDraft` is what the session's draft holder published for a
- * `tool_streaming` call (`design/design-page-draft.ts`); without one the call
+ * `tool_streaming` call (`agent/design-page-draft.ts`); without one the call
  * has no step until it executes. A step carries a draft only while its call
  * streams, so the turn's end drops the steps that still do (the executing
  * steps follow).

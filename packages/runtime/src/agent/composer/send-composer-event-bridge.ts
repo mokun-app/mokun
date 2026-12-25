@@ -11,7 +11,7 @@ import {
   bindDesignDraft,
   DesignPageDraft,
   type DesignFirstVisibleDraft
-} from "../../design/design-page-draft.js";
+} from "../design-page-draft.js";
 import { designMomentEvent } from "../../design/design-moments.js";
 
 /**

@@ -27,7 +27,7 @@ import { renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import { LiveTurnTracker, type LiveTurnPresentation } from "../presentation/index.js";
 import { activeStepTodo } from "../presentation/live-step-fields.js";
 import type { AttachmentCitationSource } from "../formatters/attachment-citations.js";
-import { childDraftCallId, type DesignPageDraft } from "../../design/design-page-draft.js";
+import { childDraftCallId, type DesignPageDraft } from "../design-page-draft.js";
 import type { SubAgentRunPresentation } from "../../contracts/presentation-types.js";
 
 export type { ServingContextInputs } from "./event-bridge-telemetry.js";

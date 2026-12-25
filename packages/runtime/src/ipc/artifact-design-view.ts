@@ -9,7 +9,7 @@
  *   state's bytes at the page's own URL, so its relative assets
  *   (`design-system/tokens.css`, fonts, images) resolve from the page folder;
  * - `draft=1` asks for the newest state of the page: while the chat's model is
- *   still writing it, the draft of that write (`design/design-page-draft.ts`,
+ *   still writing it, the draft of that write (`agent/design-page-draft.ts`,
  *   served even before the file exists), else the file itself; with `source=1`
  *   it answers the end of that write's raw source as plain text instead, for a
  *   client that has nothing to render yet (a script still streaming).
@@ -24,7 +24,7 @@
 import fs from "node:fs";
 
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { designDraftOf, type DesignPageDraft } from "../design/design-page-draft.js";
+import { designDraftOf, type DesignPageDraft } from "../agent/design-page-draft.js";
 import { DESIGN_PREVIEW_AGENT_BUNDLE } from "../tools/design-preview-agent-bundle.generated.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
 import {

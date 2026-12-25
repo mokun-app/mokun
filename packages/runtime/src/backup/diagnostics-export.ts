@@ -10,7 +10,7 @@ import path from "node:path";
 
 import { getGlobalConfigDirFromEnv, isPathInsideOrSame } from "@mokun/core";
 
-import { zipDirectory } from "../backup/mokun-backup.js";
+import { zipDirectory } from "./mokun-backup.js";
 import { ReplayRedactor } from "../utils/redaction.js";
 import { loadGlobalProviderSettings } from "../settings/global-provider-settings.js";
 import { unknownErrorCode } from "../utils/unknown-error.js";
@@ -18,9 +18,9 @@ import {
   projectSettingsForDiagnostics,
   redactDiagnosticText,
   renderPublicTimeline
-} from "./diagnostic-redaction.js";
-import { readLogTimeline } from "./log-timeline.js";
-import { collectSystemInfo } from "./system-info.js";
+} from "../support/diagnostic-redaction.js";
+import { readLogTimeline } from "../support/log-timeline.js";
+import { collectSystemInfo } from "../support/system-info.js";
 import { makeHostStagingDir } from "../platform/host-staging.js";
 
 /**

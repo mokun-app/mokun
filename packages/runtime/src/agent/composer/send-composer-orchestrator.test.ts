@@ -15,7 +15,7 @@ import { AgentStore } from "../store/agent-store.js";
 import { AgentController } from "../controller/agent-controller.js";
 import { truncateToUserMessage } from "../user-message-resubmit.js";
 import { ControllerSessionState } from "../controller/agent-controller-session-state.js";
-import { designDraftOf } from "../../design/design-page-draft.js";
+import { designDraftOf } from "../design-page-draft.js";
 import { designDraftHtmlOf, designDraftSourceOf } from "../../ipc/artifact-design-view.js";
 import { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
 import { renderSessionMessage } from "../session/session-messages.js";

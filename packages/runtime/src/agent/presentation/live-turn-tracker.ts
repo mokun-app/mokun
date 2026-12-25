@@ -265,7 +265,7 @@ export class LiveTurnTracker {
     argsPreview?: string;
     /** Length of the arguments streamed so far (while the model still writes them). */
     streamedArgsChars?: number;
-    /** The page this write is drafting (`design/design-page-draft.ts`). */
+    /** The page this write is drafting (`agent/design-page-draft.ts`). */
     designDraft?: StepDesignDraft;
   }): LiveTurnPresentation | null {
     this.ensureStarted();

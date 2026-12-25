@@ -1,12 +1,9 @@
 {
   "value": [
     "agent/policy/pre-guard-policy.ts -> agent/orchestrator/create-on-existing-policy.ts",
-    "agent/presentation/compaction-digest.ts -> agent/orchestrator/context-bridge-render.ts",
     "agent/presentation/open-work-card.ts -> agent/done-arbitration.ts",
-    "design/design-page-draft.ts -> agent/orchestrator/stream-write-path-policy.ts",
     "settings/global-provider-settings.ts -> agent/personalization.ts",
     "speech/speech-host.ts -> tools/document/transcribe-whisper.ts",
-    "support/diagnostics-export.ts -> backup/mokun-backup.ts",
     "symbols/symbol-bridge.ts -> tools/anchor-state-manager.ts",
     "tools/definitions/handlers/project-chat-tool-handlers.ts -> agent/project-chat-history.ts",
     "tools/definitions/handlers/session-message-tool-handlers.ts -> agent/session/session-messages.ts",
@@ -20,7 +17,6 @@
     "agent/policy/pre-guard-policy.ts -> agent/orchestrator/harness-message-channel.ts",
     "agent/policy/pre-guard-policy.ts -> agent/orchestrator/phases/types.ts",
     "agent/policy/pre-guard-policy.ts -> agent/orchestrator/run-controls.ts",
-    "agent/presentation/compaction-digest.ts -> agent/compaction-checkpoint-types.ts",
     "agent/presentation/companion-mood.ts -> agent/store/agent-store-types.ts",
     "agent/presentation/conversation-outline.ts -> agent/store/agent-store-types.ts",
     "agent/presentation/message-actions.ts -> agent/store/agent-store-types.ts",

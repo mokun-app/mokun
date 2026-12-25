@@ -482,7 +482,7 @@ export interface TurnStepSnapshot {
   /** Completed MCP tool step with an inline view — clients call `getMcpAppView`. */
   mcpApp?: McpAppStepBinding;
   /**
-   * A design page this running write is drafting (`design/design-page-draft.ts`):
+   * A design page this running write is drafting (`agent/design-page-draft.ts`):
    * the design view serves it at `?view=design&draft=1` once `visible`, and the
    * source streamed so far at `&source=1`. Live-only: absent once the call's
    * arguments are complete.

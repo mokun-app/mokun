@@ -1,6 +1,6 @@
 /**
  * `GET /api/diagnostics/export` — builds the diagnostics bundle (see
- * `support/diagnostics-export.ts`: allowlisted technical facts only) and
+ * `backup/diagnostics-export.ts`: allowlisted technical facts only) and
  * answers the zip. The client picks where it is saved, so the renderer never
  * names a path the runtime writes to. Paired phones do not get it.
  */
@@ -13,7 +13,7 @@ import { makeHostStagingDir } from "../platform/host-staging.js";
 import {
   exportDiagnosticsBundle,
   type DiagnosticsEnvironment
-} from "../support/diagnostics-export.js";
+} from "../backup/diagnostics-export.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
 
