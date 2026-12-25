@@ -4,7 +4,7 @@ import { PROJECT_SKILL_REL_DIRS } from "@mokun/runtime";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it, vi } from "vitest";
 
-import { ProjectSkillWatchers } from "./skill-projects.js";
+import { ProjectSkillWatchers } from "@mokun/runtime";
 
 describe("ProjectSkillWatchers", () => {
   it("watches a skill folder created after the project was first bound", async () => {

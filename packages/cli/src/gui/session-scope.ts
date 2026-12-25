@@ -71,7 +71,7 @@ import {
 import { restoreSessionPinsFromRecord } from "./session-pins-wiring.js";
 import { purgeIncognitoScope, registerIncognitoScope } from "./incognito-session-wiring.js";
 import { applyProjectToScope } from "@mokun/runtime";
-import { bindScopeSkills } from "./skill-projects.js";
+import { bindScopeSkills } from "@mokun/runtime";
 import {
   hydrateContextEpochFromSession,
   resolveWorkingFolder,

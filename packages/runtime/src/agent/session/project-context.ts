@@ -270,7 +270,9 @@ export function mcpProjectRoot(
 
 /** `managedProjectRootOf` for the focused chat (the process root without focus). */
 export function focusedManagedRoot(
-  ctx: Pick<ProjectHost, "isChatMode" | "configDir" | "workspaceRoot" | "sessionHost">
+  ctx: Pick<ProjectHost, "isChatMode" | "configDir" | "workspaceRoot"> & {
+    sessionHost: { hasFocus(): boolean; readonly focused: Pick<ProjectScope, "workspaceOverride"> };
+  }
 ): string {
   return managedProjectRootOf(
     ctx,

@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { settingsIpcDeps } from "./ipc-deps-settings.js";
 import { skillIpcDeps } from "./ipc-deps-skills.js";
 import { knowledgeIndexOf } from "./scoped-knowledge-index.js";
-import { applySkillFilter, bindScopeSkills } from "./skill-projects.js";
+import { applySkillFilter, bindScopeSkills } from "@mokun/runtime";
 import { createSettingsUpdater } from "./settings-apply.js";
 import { createSessionHostFixture, GatedGateway } from "./test-support/session-host-fixture.js";
 

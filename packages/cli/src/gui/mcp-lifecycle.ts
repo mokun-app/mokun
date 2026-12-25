@@ -37,7 +37,7 @@ import { focusedManagedRoot, mcpProjectRoot } from "@mokun/runtime";
 import { projectDisabled, watchAppSwitches } from "@mokun/runtime";
 import { projectSettingsFor } from "@mokun/runtime";
 import type { SessionScope } from "./session-scope.js";
-import { rediscoverProjectSkills } from "./skill-projects.js";
+import { rediscoverProjectSkills } from "@mokun/runtime";
 import { seedCodegraphAutoAttach } from "@mokun/runtime";
 import type { PendingUserInput } from "./wire-builtin-tool-executor.js";
 

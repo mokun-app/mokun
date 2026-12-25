@@ -238,3 +238,4 @@ export * from "./agent/session/session-serving.js";
 export * from "./agent/session/project-context.js";
 export * from "./chat/project-settings.js";
 export * from "./chat/app-switches.js";
+export * from "./agent/session/project-skills.js";

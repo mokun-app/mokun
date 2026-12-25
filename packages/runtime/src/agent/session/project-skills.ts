@@ -8,24 +8,23 @@ import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+import { DEFAULT_SKILL_SETTINGS } from "../../skills/types.js";
 import {
-  DEFAULT_SKILL_SETTINGS,
   PROJECT_SKILL_REL_DIRS,
-  SkillService,
-  claudePluginConfigFiles,
-  createWorkspaceWatcher,
   getMokunGlobalChatSkillsInstallDir,
   getMokunGlobalSkillsInstallDir,
   getGlobalSkillDiscoveryDirs,
   getProjectChatSkillsInstallDir,
   getProjectSkillsInstallDir
-} from "@mokun/runtime";
+} from "../../skills/skill-paths.js";
+import { SkillService } from "../../skills/service.js";
+import type { AppSettings } from "../../settings/app-settings.js";
+import { claudePluginConfigFiles } from "../../skills/claude-plugin-skills.js";
+import { createWorkspaceWatcher } from "../../tools/fs-watcher.js";
 
-import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { focusedManagedRoot, managedProjectRootOf, namedProjectRoot } from "@mokun/runtime";
-import type { SessionScope } from "./session-scope.js";
-import { projectDisabled } from "@mokun/runtime";
-import { projectSettingsFor } from "@mokun/runtime";
+import { focusedManagedRoot, managedProjectRootOf, namedProjectRoot } from "./project-context.js";
+import { projectDisabled } from "../../chat/app-switches.js";
+import { projectSettingsFor } from "../../chat/project-settings.js";
 
 /**
  * Quiet time after the last skill-folder change before project skills are rediscovered: an
@@ -34,17 +33,31 @@ import { projectSettingsFor } from "@mokun/runtime";
  */
 const SKILL_REDISCOVER_DEBOUNCE_MS = 400;
 
-export type SkillProjectHost = Pick<
-  GuiRuntimeContext,
-  | "settings"
-  | "isChatMode"
-  | "workspaceRoot"
-  | "configDir"
-  | "sessionHost"
-  | "skillService"
-  | "persistProjectSettings"
-  | "persistProjectSettingsOrThrow"
->;
+/** What the per-project skill views read of the process that holds the chats. */
+export interface SkillProjectHost {
+  settings: AppSettings;
+  isChatMode: boolean;
+  workspaceRoot: string;
+  configDir: string;
+  sessionHost: {
+    hasFocus(): boolean;
+    readonly focused: { workspaceOverride: string | null };
+  };
+  skillService: SkillService;
+  persistProjectSettings: (next: AppSettings) => void;
+  persistProjectSettingsOrThrow: (next: AppSettings) => void;
+}
+
+/** The host of the whole skill system: it also carries the filter and the clients' refresh signal the system installs. */
+export interface SkillSystemHost extends SkillProjectHost {
+  applySkillFilter: (root?: string) => void;
+  bumpSkillsVersion: () => void;
+  sessionHost: SkillProjectHost["sessionHost"] & {
+    liveScopes(): readonly { workspaceOverride: string | null }[];
+    onActivityChange(listener: () => void): () => void;
+    updateAppState(patch: { skillsVersion: number }): void;
+  };
+}
 
 /**
  * The project an IPC call acts on: the chat project it names (honoured only
@@ -137,7 +150,7 @@ export class ProjectSkillWatchers {
 /** Give a chat's skill view its project (chat mode): its own skills and switches from the first prompt on. */
 export function bindScopeSkills(
   ctx: SkillProjectHost,
-  scope: Pick<SessionScope, "workspaceOverride" | "skillService">
+  scope: { workspaceOverride: string | null; skillService: SkillService }
 ): void {
   if (!ctx.isChatMode) return;
   const root = managedProjectRootOf(ctx, scope);
@@ -148,7 +161,7 @@ export function bindScopeSkills(
 
 /** Re-discover `roots` (every known project when omitted), re-apply their switches, tell the clients. */
 export function rediscoverProjectSkills(
-  ctx: GuiRuntimeContext,
+  ctx: SkillSystemHost,
   roots: readonly string[] | undefined
 ): void {
   // Clear first: discovery results are cached for 2 s and would be stale.
@@ -165,7 +178,7 @@ export function rediscoverProjectSkills(
  * and the root's own), the live client refresh, and watchers — the global folders for every project, each
  * live chat project's own folders for that project alone.
  */
-export function startSkills(ctx: GuiRuntimeContext): void {
+export function startSkills(ctx: SkillSystemHost): void {
   ctx.skillService = new SkillService(
     {
       ...DEFAULT_SKILL_SETTINGS,

@@ -17,7 +17,7 @@ import {
   namedProjectRoot,
   ProjectContexts
 } from "@mokun/runtime";
-import { skillTargetRoot } from "./skill-projects.js";
+import { skillTargetRoot } from "@mokun/runtime";
 
 let memory: MemoryService | undefined;
 afterEach(() => memory?.close());

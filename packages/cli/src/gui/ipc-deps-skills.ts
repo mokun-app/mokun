@@ -13,7 +13,7 @@ import {
 } from "@mokun/runtime";
 import { projectDisabled, setProjectDisabled, switchesOf, type SwitchScope } from "@mokun/runtime";
 import { finishSkillInstall } from "./skill-install-wiring.js";
-import { skillsFor, skillTargetRoot } from "./skill-projects.js";
+import { skillsFor, skillTargetRoot } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 
 /** One project's skills: what the call names (else the focused chat's), discovered fresh. */

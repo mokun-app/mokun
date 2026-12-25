@@ -10,7 +10,7 @@ import {
 } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { skillsFor, skillTargetRoot, type SkillProjectHost } from "./skill-projects.js";
+import { skillsFor, skillTargetRoot, type SkillProjectHost } from "@mokun/runtime";
 
 type SkillInstallContext = SkillProjectHost &
   Pick<GuiRuntimeContext, "applySkillFilter" | "bumpSkillsVersion">;
