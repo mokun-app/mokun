@@ -12,11 +12,19 @@
 
 import { createHash } from "node:crypto";
 
-import { contrastOn } from "../packages/runtime/src/design/design-on-roles.ts";
-import { DESIGN_SYSTEM_MARKER } from "../packages/runtime/src/design/design-system-marker.ts";
-import { findTop, splitTopLevel } from "../packages/runtime/src/utils/css-rules.ts";
 import { findColorLiterals, withAlpha } from "./design-pack-color.mjs";
 import { COLOR_ROLES } from "./design-pack-template-schema.mjs";
+import { loadRuntimeSource } from "./lib/runtime-source.mjs";
+
+const { contrastOn } = await loadRuntimeSource(
+  () => import("../packages/runtime/src/design/design-on-roles.ts")
+);
+const { DESIGN_SYSTEM_MARKER } = await loadRuntimeSource(
+  () => import("../packages/runtime/src/design/design-system-marker.ts")
+);
+const { findTop, splitTopLevel } = await loadRuntimeSource(
+  () => import("../packages/runtime/src/utils/css-rules.ts")
+);
 
 /** The custom property a generated switch token carries: `--sw-` and eight hex digits of its pair. */
 export const SWITCH_TOKEN = /--sw-[0-9a-f]{8}(?![\w-])/;

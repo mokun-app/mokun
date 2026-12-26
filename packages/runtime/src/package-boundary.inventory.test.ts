@@ -3,8 +3,8 @@
  * Pins runtime barrel imports, CLI deep imports, core isolation, Tauri web
  * bundle isolation from the Node runtime barrel, package-level
  * dependency direction (no circular package deps), module import cycles
- * inside runtime, the import direction between runtime folders and mocked
- * module paths that name no module.
+ * inside runtime, the import direction between runtime folders, mocked
+ * module paths that name no module and how build scripts load package sources.
  */
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -12,11 +12,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
+import { committableFiles } from "../../../scripts/committable-files.mjs";
 import { danglingMockPaths } from "../../../scripts/release/move-check.mjs";
 import {
   LAYERING_BASELINE_PATH,
   measureLayering
 } from "../../../scripts/release/runtime-layering.mjs";
+import {
+  directSourceImports,
+  isBuildScript
+} from "../../../scripts/release/script-runtime-imports.mjs";
 import { importSpecifiers, parseSource } from "../../../scripts/release/source-ast.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -252,6 +257,43 @@ describe("package boundary inventory (Phase 2)", () => {
       cycle.map((abs) => path.relative(RUNTIME_SRC, abs).split(path.sep).join("/"))
     );
     expect(cycles).toEqual([]);
+  });
+
+  describe("build scripts load package sources through loadRuntimeSource", () => {
+    const found = (file: string, text: string): string[] =>
+      directSourceImports(parseSource(text, file), file).map(({ specifier }) => specifier);
+
+    it("has no direct import in any script", () => {
+      const direct = committableFiles(REPO_ROOT)
+        .filter(isBuildScript)
+        .flatMap((file) =>
+          found(file, readFileSync(path.join(REPO_ROOT, file), "utf8")).map(
+            (specifier) => `${file} -> ${specifier}`
+          )
+        );
+      expect(
+        direct,
+        "Plain Node cannot follow a source's .js imports: wrap the import() in loadRuntimeSource (scripts/lib/runtime-source.mjs)."
+      ).toEqual([]);
+    });
+
+    it.each([
+      'import { a } from "../packages/runtime/src/a.ts";',
+      'export * from "../packages/runtime/src/a.ts";',
+      'const a = await import("../packages/runtime/src/a.ts");',
+      'const P = "packages/runtime/src/a.ts"; await import(pathToFileURL(path.join(ROOT, P)).href);',
+      'await import(path.join(ROOT, "packages", "runtime", "src", "a.ts"));'
+    ])("finds %s", (text) => {
+      expect(found("scripts/x.mjs", text)).toHaveLength(1);
+    });
+
+    it.each([
+      'await loadRuntimeSource(() => import("../packages/runtime/src/a.ts"));',
+      'const entry = "packages/runtime/src/a.ts"; await build({ entryPoints: [entry] });',
+      'await import("../packages/runtime/dist/a.js");'
+    ])("allows %s", (text) => {
+      expect(found("scripts/x.mjs", text)).toEqual([]);
+    });
   });
 
   describe("runtime layers", () => {

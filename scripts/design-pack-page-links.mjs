@@ -7,8 +7,12 @@
  * `VisitedText` and `ActiveText` are the browser's own link colors, so the page looks as before.
  */
 
-import { DESIGN_SYSTEM_MARKER } from "../packages/runtime/src/design/design-system-marker.ts";
 import { scanPage } from "./design-pack-page-scan.mjs";
+import { loadRuntimeSource } from "./lib/runtime-source.mjs";
+
+const { DESIGN_SYSTEM_MARKER } = await loadRuntimeSource(
+  () => import("../packages/runtime/src/design/design-system-marker.ts")
+);
 
 const TOKEN = "--mokun-link";
 const DEFAULT_RULE =

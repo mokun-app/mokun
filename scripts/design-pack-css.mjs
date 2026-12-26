@@ -1,16 +1,15 @@
 /**
  * CSS reading for the template token contract. The tree of blocks and declarations with source
  * offsets (`parseCss`, so a rewrite splices text instead of re-printing it) is the runtime's own
- * reader, loaded as TypeScript source by Node's type stripping: the page CSS the runtime parses
+ * reader, loaded as TypeScript source: the page CSS the runtime parses
  * at run time and the CSS the stager rewrites go through one scanner. What is added here is the
  * contract's view of that tree: root and page rules, font families, edits.
  */
-import {
-  findTop,
-  parseCss,
-  skipString,
-  splitTopLevel
-} from "../packages/runtime/src/utils/css-rules.ts";
+import { loadRuntimeSource } from "./lib/runtime-source.mjs";
+
+const { findTop, parseCss, skipString, splitTopLevel } = await loadRuntimeSource(
+  () => import("../packages/runtime/src/utils/css-rules.ts")
+);
 
 export { parseCss, splitTopLevel };
 

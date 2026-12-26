@@ -5,8 +5,7 @@
  * quotes, parentheses, nested blocks) for the readers of a page's CSS
  * (`design-tokens.ts`, `design-page-kit-mask-icons.ts`, the slot fill of
  * `tools/workspace-write/slot-fill.ts`) and for the design-pack stager
- * (`scripts/design-pack-css.mjs`, which loads this file as plain Node; keep
- * it free of imports and of syntax that type stripping cannot erase).
+ * (`scripts/design-pack-css.mjs`).
  */
 
 export interface StyleRule {

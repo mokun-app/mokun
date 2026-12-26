@@ -5,7 +5,6 @@
  * stand for are written beside them.
  */
 
-import { DESIGN_SYSTEM_MARKER } from "../packages/runtime/src/design/design-system-marker.ts";
 import { paintedColors, withAlpha } from "./design-pack-color.mjs";
 import {
   applyEdits,
@@ -31,6 +30,11 @@ import { matchesSelector } from "./design-pack-selector-match.mjs";
 import { NUMERIC_PROPERTIES } from "./design-pack-switch.mjs";
 import { defaultStack, isPageSelector, noteFont } from "./design-pack-template-fonts.mjs";
 import { COLOR_ROLES, fontProperty, rootSnapshot } from "./design-pack-template-schema.mjs";
+import { loadRuntimeSource } from "./lib/runtime-source.mjs";
+
+const { DESIGN_SYSTEM_MARKER } = await loadRuntimeSource(
+  () => import("../packages/runtime/src/design/design-system-marker.ts")
+);
 
 const alphaKey = (color) => (color.alpha < 1 ? `${color.base}@${color.alpha}` : color.base);
 const isColorRole = (name) => name.startsWith("--") && COLOR_ROLES.includes(name.slice(2));

@@ -18,8 +18,11 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { loadRuntimeSource } from "./lib/runtime-source.mjs";
 
-import { BUILD_FROM_MOCKUP_BRIEF } from "../packages/runtime/src/design/design-handoff-brief.ts";
+const { BUILD_FROM_MOCKUP_BRIEF } = await loadRuntimeSource(
+  () => import("../packages/runtime/src/design/design-handoff-brief.ts")
+);
 
 export const CODE_SKILL_ID = "design-code";
 export const CODE_SKILL_SOURCE = "code-skill/SKILL.md";

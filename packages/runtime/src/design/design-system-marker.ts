@@ -4,8 +4,7 @@
  * `--ink: var(--design-system) var(--muted)` is valid only when a system is linked and
  * `var(--ink, <plain value>)` reads one value with a system and another without. The design-pack
  * stager compiles `system(<with>, <without>)` of a template's `roles.json` into that pattern
- * (`scripts/design-pack-switch.mjs`). The stager loads this file as plain Node: keep it free of
- * imports and of syntax that type stripping cannot erase.
+ * (`scripts/design-pack-switch.mjs`).
  */
 
 export const DESIGN_SYSTEM_MARKER = "--design-system";

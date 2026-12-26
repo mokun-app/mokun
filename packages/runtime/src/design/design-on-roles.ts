@@ -2,8 +2,7 @@
  * The roles that hold readable text on a role-colored ground. A system defines `--accent-on`; the
  * status grounds (`--success`, `--warn`, `--danger`) get `--success-on` / `--warn-on` /
  * `--danger-on` derived from the ground itself, so the pairing stays readable in every system.
- * The design-pack stager (`scripts/design-pack-template-*.mjs`) loads this file as plain Node:
- * keep it free of imports and of syntax that type stripping cannot erase.
+ * The design-pack stager reads it through `loadRuntimeSource` (`scripts/lib/runtime-source.mjs`).
  */
 
 /** Ground role → the role that holds text on it. */

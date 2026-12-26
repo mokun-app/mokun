@@ -249,6 +249,17 @@ describe("unused exports", () => {
     expect(result.unused.map((site) => site.name)).toEqual(["two"]);
   });
 
+  it("reads the names a script destructures from loadRuntimeSource", () => {
+    const result = find(
+      {
+        "src/a.ts": "export const one = 1; export const two = 2;",
+        "src/user.ts": 'const { one } = await loadRuntimeSource(() => import("./a.js"));'
+      },
+      ["src/a.ts"]
+    );
+    expect(result.unused.map((site) => site.name)).toEqual(["two"]);
+  });
+
   it("recognises barrel file names", () => {
     expect(isBarrel("packages/runtime/src/index.ts")).toBe(true);
     expect(isBarrel("packages/runtime/src/index-tools.ts")).toBe(true);

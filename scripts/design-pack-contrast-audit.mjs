@@ -17,8 +17,6 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 
-import { vendorSourceDirs } from "../packages/runtime/src/design/design-page-vendor.ts";
-
 import { attributeScript } from "./design-pack-contrast-attribute.mjs";
 import {
   COLOR_ROLES,
@@ -31,6 +29,11 @@ import {
   summarizeTemplate,
   weakVariants
 } from "./design-pack-contrast-report.mjs";
+import { loadRuntimeSource } from "./lib/runtime-source.mjs";
+
+const { vendorSourceDirs } = await loadRuntimeSource(
+  () => import("../packages/runtime/src/design/design-page-vendor.ts")
+);
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const INSPECT = "packages/runtime/dist/tools/browser-verify/render-inspect.js";

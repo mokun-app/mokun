@@ -19,12 +19,16 @@
  * on-role (its lightness is the template's), `contexts` maps that ink with `on(<expression>)`.
  */
 
-import { contrastOn, ON_ROLE_OF_GROUND } from "../packages/runtime/src/design/design-on-roles.ts";
 import { paintedColors } from "./design-pack-color.mjs";
 import { isDefaultsLayer, isPageRule, parseCss, styleRules } from "./design-pack-css.mjs";
 import { styleAttributes } from "./design-pack-page-scan.mjs";
 import { ROLE_NAMES } from "./design-pack-template-schema.mjs";
 import { elementsByStart, matchesSelector, selectorKey } from "./design-pack-selector-match.mjs";
+import { loadRuntimeSource } from "./lib/runtime-source.mjs";
+
+const { contrastOn, ON_ROLE_OF_GROUND } = await loadRuntimeSource(
+  () => import("../packages/runtime/src/design/design-on-roles.ts")
+);
 
 const VAR_ONLY = /^var\(\s*(--[\w-]+)\s*\)$/;
 

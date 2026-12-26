@@ -598,6 +598,22 @@ function localUses(sf, entry) {
   return count;
 }
 
+/** The names of `const { a, b } = await loadRuntimeSource(() => import("x"))`, else undefined. */
+function loadedNames(importCall) {
+  const load = importCall.parent;
+  const call =
+    load && ts.isArrowFunction(load) && load.body === importCall ? load.parent : undefined;
+  if (!call || !ts.isCallExpression(call) || call.expression.getText() !== "loadRuntimeSource") {
+    return undefined;
+  }
+  const declaration = ts.isAwaitExpression(call.parent) ? call.parent.parent : undefined;
+  if (!declaration || !ts.isVariableDeclaration(declaration)) return undefined;
+  if (!ts.isObjectBindingPattern(declaration.name)) return undefined;
+  const { elements } = declaration.name;
+  if (elements.some((element) => element.dotDotDotToken)) return undefined;
+  return elements.map((element) => (element.propertyName ?? element.name).getText());
+}
+
 /**
  * What one file imports: `{ target, names, all }` per resolved module.
  * `all` is set when the whole module is reachable (`export *`, dynamic `import()`,
@@ -664,7 +680,8 @@ export function importedNames(sf, resolve) {
       (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
         (ts.isIdentifier(node.expression) && node.expression.text === "require"))
     ) {
-      record(node.arguments[0].text, [], true);
+      const names = loadedNames(node);
+      record(node.arguments[0].text, names ?? [], !names);
     } else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) {
       const literal = node.argument.literal;
       if (ts.isStringLiteralLike(literal)) {

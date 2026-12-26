@@ -4,8 +4,12 @@
  * guaranteed-invalid in the plain page: `color-mix(in oklab, var(--success), …)` computes to black.
  */
 
-import { DESIGN_SYSTEM_MARKER } from "../packages/runtime/src/design/design-system-marker.ts";
 import { ROLE_NAMES } from "./design-pack-template-schema.mjs";
+import { loadRuntimeSource } from "./lib/runtime-source.mjs";
+
+const { DESIGN_SYSTEM_MARKER } = await loadRuntimeSource(
+  () => import("../packages/runtime/src/design/design-system-marker.ts")
+);
 
 /** A switch token (and any value that reads the marker) is guaranteed-invalid without a system by design; rule 8 checks where it is declared. */
 const SWITCH_TOKEN = /^--sw-[0-9a-f]{8}$/;

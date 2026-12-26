@@ -50,8 +50,6 @@ import {
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { withStatusOnRoles } from "../packages/runtime/src/design/design-on-roles.ts";
-import { withSystemMarker } from "../packages/runtime/src/design/design-system-marker.ts";
 import { fetchWithRetry, readBytes } from "./lib/fetch-with-retry.mjs";
 import { repairLines, repairStagedSystems } from "./design-pack-system-contrast.mjs";
 import { GENERIC_FAMILIES } from "./design-pack-css.mjs";
@@ -73,6 +71,14 @@ import {
   isComposedPrototypePage,
   markPrototypeTemplates
 } from "./design-pack-prototype-shell.mjs";
+import { loadRuntimeSource } from "./lib/runtime-source.mjs";
+
+const { withStatusOnRoles } = await loadRuntimeSource(
+  () => import("../packages/runtime/src/design/design-on-roles.ts")
+);
+const { withSystemMarker } = await loadRuntimeSource(
+  () => import("../packages/runtime/src/design/design-system-marker.ts")
+);
 
 export const DESIGN_PACK_PIN = "scripts/design-pack-pin.json";
 export const DESIGN_PACK_AUTHORED = "packages/runtime/design-pack";
