@@ -2,7 +2,7 @@
  * Video export of a design page: MP4 (H.264), GIF
  * and WebM of an animation, a 3D object or any page with running motion.
  * Frames are filmed deterministically (`artifact-video-capture.ts`) and
- * encoded by `artifact-video-encode.ts`. Which formats a unit offers is
+ * encoded by `artifact-video-encode.ts` (GIF, WebM) and `artifact-video-mp4.ts`. Which formats a unit offers is
  * decided here from structure — the project's output type and the page's
  * own motion machinery — and from what this machine can encode.
  *
@@ -18,7 +18,7 @@
  * (phone / tablet / desktop — the browser pane's device views).
  */
 
-import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -28,14 +28,13 @@ import {
   isDesignDevice,
   type DesignDevice
 } from "../../contracts/design-devices.js";
-import type { DesignOutputType } from "../../contracts/design-output-type.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
+import type { VideoCapture } from "./artifact-video-capture.js";
 import { motionSoundtrackFor } from "./artifact-motion-sound.js";
 import { parseWavPcm, type PcmAudio } from "./artifact-video-audio.js";
 import { resolvePlaywrightChromiumExecutable } from "../browser-verify/ensure-browsers.js";
 import { platformHelperInstalled } from "../document/platform-services.js";
-import { findFfmpeg, type Mp4Engine } from "./artifact-video-encode.js";
-import { isLocalReference, pageReferences, resolveContainedReference } from "../page-references.js";
+import { findFfmpeg, type Mp4Engine } from "./artifact-video-mp4.js";
 
 export const VIDEO_EXPORT_FORMATS = ["mp4", "gif", "webm"] as const;
 export type VideoExportFormat = (typeof VIDEO_EXPORT_FORMATS)[number];
@@ -72,13 +71,6 @@ const MAX_STAGE_FRAME_EDGE = Math.max(VIDEO_DEFAULT_VIEWPORT.width, VIDEO_DEFAUL
  */
 const MAX_STAGE_FRAME_PIXELS = VIDEO_DEFAULT_VIEWPORT.width * VIDEO_DEFAULT_VIEWPORT.height;
 
-/** Output types whose pages are motion by design. */
-const MOTION_OUTPUT_TYPES: ReadonlySet<DesignOutputType> = new Set(["animation", "object_3d"]);
-
-export function isMotionOutputType(type: DesignOutputType | undefined): boolean {
-  return type !== undefined && MOTION_OUTPUT_TYPES.has(type);
-}
-
 // ── What this machine can produce ───────────────────────────────────────────
 
 /** H.264 engines on this machine, best first. */
@@ -114,76 +106,6 @@ export function availableVideoExportFormats(now = Date.now()): VideoExportFormat
 /** Tests: forget the probe. */
 export function resetVideoExportFormats(): void {
   formatsCache = null;
-}
-
-// ── Motion on a page (structure: code tokens of the page, never prose) ──────
-
-const MOTION_PATTERNS: readonly RegExp[] = [
-  // The author's own clip length.
-  /\bdata-duration\s*=/i,
-  // CSS animations that never end.
-  /\banimation(?:-iteration-count)?\s*:[^;{}]*\binfinite\b/i,
-  // Script-driven loops: rAF, three.js render loops, endless WAAPI.
-  /\brequestAnimationFrame\s*\(/,
-  /\bsetAnimationLoop\s*\(/,
-  /\biterations\s*:\s*Infinity\b/,
-  // 3D canvases and autoplaying video.
-  /\bgetContext\s*\(\s*["']webgl2?["']/,
-  /<video\b[^>]*\bautoplay\b/i
-];
-
-/**
- * Bytes of a page (and each local script / stylesheet it loads) the motion scan reads.
- * @provenance cap
- */
-const MOTION_SCAN_BYTES = 2 * 1024 * 1024;
-
-export function sourceHasMotion(source: string): boolean {
-  return MOTION_PATTERNS.some((pattern) => pattern.test(source));
-}
-
-function readCapped(file: string): string {
-  const stat = statSync(file);
-  if (!stat.isFile()) return "";
-  const text = readFileSync(file, "utf8");
-  return text.length > MOTION_SCAN_BYTES ? text.slice(0, MOTION_SCAN_BYTES) : text;
-}
-
-/** Local scripts and stylesheets a page loads from its own folder. */
-function localAssetRefs(html: string): string[] {
-  return pageReferences(html)
-    .filter(({ kind, ref }) => kind !== "asset" && isLocalReference(ref))
-    .map(({ ref }) => ref);
-}
-
-const motionCache = new Map<string, boolean>();
-const MAX_MOTION_CACHE = 512; // @provenance cap
-
-/** Whether the page at `abs` runs motion (its source and its local scripts/styles); cached per page version. */
-export function pageHasMotion(abs: string, stat: { mtimeMs: number; size: number }): boolean {
-  const key = `${abs}:${stat.mtimeMs}:${stat.size}`;
-  const cached = motionCache.get(key);
-  if (cached !== undefined) return cached;
-  let motion = false;
-  try {
-    const html = readCapped(abs);
-    motion = sourceHasMotion(html);
-    const dir = path.dirname(abs);
-    const realDir = realpathSync(dir);
-    for (const ref of motion ? [] : localAssetRefs(html)) {
-      const file = resolveContainedReference(ref, dir, realDir);
-      if (!file) continue;
-      if (sourceHasMotion(readCapped(file))) {
-        motion = true;
-        break;
-      }
-    }
-  } catch (error) {
-    noteSuppressedError("artifact-video.motion-scan", error, "probe");
-  }
-  if (motionCache.size >= MAX_MOTION_CACHE) motionCache.clear();
-  motionCache.set(key, motion);
-  return motion;
 }
 
 // ── Export ──────────────────────────────────────────────────────────────────
@@ -293,6 +215,9 @@ export function serialized<T>(
   ]);
 }
 
+type Encoders = Pick<typeof import("./artifact-video-encode.js"), "encodeGif" | "encodeWebm"> &
+  Pick<typeof import("./artifact-video-mp4.js"), "encodeMp4">;
+
 interface FilmSound {
   /** The WAV in the work folder (ffmpeg and the platform helper read it from there). */
   file: string;
@@ -322,6 +247,45 @@ async function filmSound(
   }
 }
 
+/** The filmed frames as a file of `format`, with what the export could not do. */
+async function encodeCapture(
+  capture: VideoCapture,
+  format: VideoExportFormat,
+  {
+    encoders,
+    sound,
+    soundFailed,
+    work,
+    signal
+  }: {
+    encoders: Encoders;
+    sound: FilmSound | null;
+    soundFailed: boolean;
+    work: string;
+    signal: AbortSignal | undefined;
+  }
+): Promise<{ body: Buffer | null; notes: string[] }> {
+  const notes: string[] = [];
+  let body: Buffer | null;
+  if (format === "gif") body = await encoders.encodeGif(capture, signal);
+  else if (format === "webm") {
+    body = await encoders.encodeWebm(capture, signal, {
+      ...(sound ? { audio: sound.pcm } : {}),
+      onAudioSkipped: (reason) => notes.push(`sound-skipped=${reason}`)
+    });
+  } else {
+    const mp4 = await encoders.encodeMp4(capture, path.join(work, "clip.mp4"), {
+      engines: mp4Engines(),
+      ...(sound ? { audio: sound.file } : {}),
+      ...(signal ? { signal } : {})
+    });
+    body = mp4.body;
+    if (sound && !mp4.audio) notes.push("sound-skipped=encoder");
+  }
+  if (soundFailed) notes.push("sound-skipped=failed");
+  return { body, notes };
+}
+
 /** Film `html` (its assets resolve from `baseDir`) and encode it as `format`. */
 export function exportHtmlVideo(
   html: string,
@@ -345,6 +309,7 @@ export function exportHtmlVideo(
         if (signal?.aborted) return { ok: false, status: 499, message: "Video export cancelled" };
         const { captureArtifactFrames } = await import("./artifact-video-capture.js");
         const encode = await import("./artifact-video-encode.js");
+        const { encodeMp4 } = await import("./artifact-video-mp4.js");
         const { resolveFilmViewport } = await import("./artifact-film-viewport.js");
         const viewport = await resolveFilmViewport({
           html,
@@ -368,24 +333,13 @@ export function exportHtmlVideo(
             message: "The bundled Chromium renderer is not available"
           };
         }
-        const notes: string[] = [];
-        let body: Buffer | null;
-        if (format === "gif") body = await encode.encodeGif(capture, signal);
-        else if (format === "webm") {
-          body = await encode.encodeWebm(capture, signal, {
-            ...(sound ? { audio: sound.pcm } : {}),
-            onAudioSkipped: (reason) => notes.push(`sound-skipped=${reason}`)
-          });
-        } else {
-          const mp4 = await encode.encodeMp4(capture, path.join(work, "clip.mp4"), {
-            engines: mp4Engines(),
-            ...(sound ? { audio: sound.file } : {}),
-            ...(signal ? { signal } : {})
-          });
-          body = mp4.body;
-          if (sound && !mp4.audio) notes.push("sound-skipped=encoder");
-        }
-        if (soundFailed) notes.push("sound-skipped=failed");
+        const { body, notes } = await encodeCapture(capture, format, {
+          encoders: { ...encode, encodeMp4 },
+          sound,
+          soundFailed,
+          work,
+          signal
+        });
         if (!body) {
           return {
             ok: false,

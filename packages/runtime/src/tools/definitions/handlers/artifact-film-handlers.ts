@@ -16,7 +16,7 @@ import { parseStageBox, stageSize } from "../../artifact/artifact-motion-geometr
 import { STAGE_BOX_SCRIPT } from "../../artifact/artifact-motion-probe.js";
 import { captureArtifactStills } from "../../artifact/artifact-stills.js";
 import { resolveFilmViewport } from "../../artifact/artifact-film-viewport.js";
-import { isMotionOutputType } from "../../artifact/artifact-video.js";
+import { isMotionOutputType } from "../../artifact/artifact-motion-detect.js";
 import { saveToolScreenshot } from "../../browser-verify/verify-screenshots.js";
 import { appendBrowserVerifyVisionMarker } from "../../browser-verify/verify-vision.js";
 import { coerceLooseJsonValue } from "../../../agent/dialect/tool-arg-json.js";

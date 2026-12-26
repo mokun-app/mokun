@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,17 +19,16 @@ import {
   parseDeclaredDuration,
   resolveVideoDuration
 } from "./artifact-video-capture.js";
-import { encodeMp4, gifFrameDelaysMs, findFfmpeg } from "./artifact-video-encode.js";
+import { gifFrameDelaysMs } from "./artifact-video-encode.js";
+import { encodeMp4, findFfmpeg } from "./artifact-video-mp4.js";
 import { muxWebm } from "./artifact-video-webm.js";
 import {
   availableVideoExportFormats,
-  pageHasMotion,
   parseVideoExportQuery,
   resetVideoExportFormats,
   resolveVideoFps,
   resolveVideoViewport,
-  serialized,
-  sourceHasMotion
+  serialized
 } from "./artifact-video.js";
 import { disposeAllWarmBrowsers } from "../browser-verify/warm-session.js";
 import { resetPlatformCapabilities } from "../document/platform-services.js";
@@ -233,18 +232,6 @@ describe("video export decisions", () => {
     const delays = gifFrameDelaysMs(15, 15);
     expect(delays.reduce((a, b) => a + b, 0)).toBe(1000);
     expect(new Set(delays)).toEqual(new Set([60, 70]));
-  });
-
-  it("finds motion from code structure only", () => {
-    expect(sourceHasMotion("<style>.a{animation: spin 1s linear infinite}</style>")).toBe(true);
-    expect(sourceHasMotion("<style>.a{animation-iteration-count:infinite}</style>")).toBe(true);
-    expect(sourceHasMotion("<script>requestAnimationFrame(tick)</script>")).toBe(true);
-    expect(sourceHasMotion("<script>renderer.setAnimationLoop(draw)</script>")).toBe(true);
-    expect(sourceHasMotion('<html data-duration="8">')).toBe(true);
-    expect(sourceHasMotion("<video autoplay muted src=a.mp4>")).toBe(true);
-    // A one-shot entrance fade or a page that merely talks about animation is not motion.
-    expect(sourceHasMotion("<style>.a{animation: fade .4s ease-out}</style>")).toBe(false);
-    expect(sourceHasMotion("<p>Infinite animation ideas</p>")).toBe(false);
   });
 
   it("parses the export query and resolves fps and the device viewport", () => {
@@ -510,26 +497,6 @@ describe.skipIf(!chromiumAvailable())("video export (Chromium)", () => {
     },
     120_000
   );
-});
-
-describe("motion scan of a page's local files", () => {
-  it("reads a script in the folder but not one a link points outside of", () => {
-    const base = makeTempDirSync("mokun-motion-scan-");
-    const dir = path.join(base, "page");
-    mkdirSync(dir);
-    writeFileSync(path.join(base, "loop.js"), "requestAnimationFrame(tick);");
-    writeFileSync(path.join(dir, "own.js"), "requestAnimationFrame(tick);");
-    symlinkSync(path.join(base, "loop.js"), path.join(dir, "linked.js"));
-    const scan = (name: string): boolean => {
-      const abs = path.join(dir, `${name}.html`);
-      writeFileSync(abs, `<script src="${name}.js"></script>`);
-      return pageHasMotion(abs, statSync(abs));
-    };
-    writeFileSync(path.join(dir, "own.html"), "");
-    expect(scan("own")).toBe(true);
-    writeFileSync(path.join(dir, "linked.html"), "");
-    expect(scan("linked")).toBe(false);
-  });
 });
 
 describe("video export queue", () => {

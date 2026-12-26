@@ -29,7 +29,7 @@ import {
 } from "../../tools/browser-verify/render-export.js";
 import { PAGE_MEDIUM_ATTRIBUTE, pageMedium } from "../../tools/artifact/page-medium.js";
 import { isDesignOutputType, type DesignOutputType } from "../../contracts/design-output-type.js";
-import { isMotionOutputType } from "../../tools/artifact/artifact-video.js";
+import { isMotionOutputType } from "../../tools/artifact/artifact-motion-detect.js";
 import {
   checkMotionPage,
   formatMotionFindings,

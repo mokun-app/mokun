@@ -24,7 +24,7 @@ import {
 import { pageFileDrift, readSystemSync, type SystemDrift } from "../design/design-system-drift.js";
 import { pageSystemCopiesWrittenAt } from "../design/design-system-page-copy.js";
 import { pageHasSound } from "../tools/artifact/artifact-motion-sound.js";
-import { isMotionOutputType, pageHasMotion } from "../tools/artifact/artifact-video.js";
+import { isMotionOutputType, pageHasMotion } from "../tools/artifact/artifact-motion-detect.js";
 import { isUntouchedStarterCopy } from "../design/design-starter-copy-check.js";
 import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

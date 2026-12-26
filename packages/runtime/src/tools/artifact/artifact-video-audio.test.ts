@@ -8,7 +8,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { renderMotionSoundtrack } from "./motion-sound/index.js";
 import { audioFramesWithin, parseWavPcm } from "./artifact-video-audio.js";
 import type { VideoCapture } from "./artifact-video-capture.js";
-import { encodeMp4, ffmpegMp4Args, findFfmpeg, pickH264Encoder } from "./artifact-video-encode.js";
+import { encodeMp4, ffmpegMp4Args, findFfmpeg, pickH264Encoder } from "./artifact-video-mp4.js";
 import { muxWebm } from "./artifact-video-webm.js";
 
 const RATE = 48000;
