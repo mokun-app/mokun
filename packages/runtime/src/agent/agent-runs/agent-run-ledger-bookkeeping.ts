@@ -1,7 +1,7 @@
 // ── Agent run ledger bookkeeping ────────────────────────────────────────────
 // The ledger's state that is not a run: schedule cursors, files already handed
 // to a folder trigger, persistent chats, pauses, allowed reads, grant use.
-import { permissionRuleIdentity } from "../../permissions/permission-rules.js";
+import { permissionRuleIdentity } from "../../permissions/permission-rule-parse.js";
 import type { AllowedReadHits } from "./grant-suggestions.js";
 
 import { LedgerDb } from "./agent-run-ledger-db.js";

@@ -6,11 +6,11 @@ import { absoluteGlob } from "../tools/approval/permission-path-match.js";
 import {
   evaluatePermissionRules,
   extractPermissionFacts,
-  parsePermissionRule,
   resolveRuleName,
   type PermissionCallFacts,
   type PermissionRuleDecision
 } from "./permission-rules.js";
+import { parsePermissionRule } from "./permission-rule-parse.js";
 
 const ROOT = "/work/space";
 

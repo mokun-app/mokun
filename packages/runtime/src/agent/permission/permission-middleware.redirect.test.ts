@@ -9,7 +9,7 @@ vi.mock("node:dns/promises", () => ({
   lookup: vi.fn(async () => [{ address: "93.184.216.34", family: 4 }])
 }));
 
-import { parsePermissionRule } from "../../permissions/permission-rules.js";
+import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
 import { hopRefusal } from "../../permissions/redirect-admission.js";
 import { safeFetch } from "../../tools/web/web-search-ssrf.js";

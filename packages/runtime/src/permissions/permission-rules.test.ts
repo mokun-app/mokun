@@ -9,11 +9,13 @@ import { browserHostRememberRule } from "../agent/permission/permission-ask-poli
 import {
   checkPermissionRule,
   describeRuleRejection,
+  parsePermissionRule
+} from "./permission-rule-parse.js";
+import {
   evaluatePermissionRules,
   extractPermissionFacts,
   globToRegExp,
-  isAllowRuleTrusted,
-  parsePermissionRule
+  isAllowRuleTrusted
 } from "./permission-rules.js";
 
 const ROOT = "/ws";

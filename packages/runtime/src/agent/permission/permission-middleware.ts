@@ -1,10 +1,9 @@
 import { currentSubAgentWorker } from "../../tools/shell/shell-task-owner.js";
 import {
   createSessionShellGrants,
-  widenedRunNote,
-  withoutEscalate,
   type SessionShellGrants
 } from "../../permissions/session-shell-grants.js";
+import { widenedRunNote, withoutEscalate } from "../../permissions/session-shell-escalation.js";
 import { parseWideningRule } from "../../permissions/session-shell-rules.js";
 import { extractPermissionFacts } from "../../permissions/permission-rules.js";
 import {

@@ -23,13 +23,12 @@ import { unknownErrorMessage } from "../utils/unknown-error.js";
 import { parseApprovalMode, type ApprovalMode } from "./approval-mode.js";
 import {
   isAllowRuleTrusted,
-  checkPermissionRule,
-  describeRuleRejection,
   type ParsedPermissionRule,
   type PermissionRuleDecision,
   type PermissionRuleSource,
   UNREADABLE_RULE_TOOLS
 } from "./permission-rules.js";
+import { checkPermissionRule, describeRuleRejection } from "./permission-rule-parse.js";
 
 export interface PermissionSettingsFile {
   path: string;

@@ -10,7 +10,7 @@ import type { SQLInputValue } from "node:sqlite";
 
 import { isNothingNewAnswer } from "../sub-agent/quiet-run.js";
 import { isTerminalStatus, type AgentRunStartKind } from "./run-policy.js";
-import { permissionRuleIdentity } from "../../permissions/permission-rules.js";
+import { permissionRuleIdentity } from "../../permissions/permission-rule-parse.js";
 import type { AgentDiagnosticWire } from "./agents-wire.js";
 import type { DryRunNote } from "./dry-run.js";
 import type { SessionActivity } from "../session/session-activity.js";

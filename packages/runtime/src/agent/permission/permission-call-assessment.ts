@@ -9,9 +9,9 @@ import { hostContextForCall } from "./permission-browser-ask.js";
 import { currentToolWorkspace } from "../../tools/tool-workspace-scope.js";
 import {
   chatShellSandboxFacts,
-  downgradedEscalation,
-  type SessionShellGrants
-} from "../../permissions/session-shell-grants.js";
+  downgradedEscalation
+} from "../../permissions/session-shell-escalation.js";
+import { type SessionShellGrants } from "../../permissions/session-shell-grants.js";
 import { withWorkflowSteps } from "../../tools/browser-pane/browser-pane-permission.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import {

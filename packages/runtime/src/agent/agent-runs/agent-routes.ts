@@ -15,7 +15,7 @@ import {
 import { readSession } from "../../sessions/session-store.js";
 import { readAgentDefinition, type AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
-import { permissionRuleIdentity } from "../../permissions/permission-rules.js";
+import { permissionRuleIdentity } from "../../permissions/permission-rule-parse.js";
 import { suggestAgentHandle } from "./agent-handle.js";
 import type { AgentHomeParam, AgentsHost, AgentWriteScope } from "./agents-wire.js";
 

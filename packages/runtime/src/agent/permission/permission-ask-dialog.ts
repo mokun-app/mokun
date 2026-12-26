@@ -11,7 +11,7 @@ import type { PermissionRememberRule } from "./permission-ask-types.js";
 import {
   sessionEscalationRule,
   shellStartDirectory
-} from "../../permissions/session-shell-grants.js";
+} from "../../permissions/session-shell-escalation.js";
 import { gitRememberRule, parseWideningRule } from "../../permissions/session-shell-rules.js";
 import { suggestShellCommandAllowPrefixes } from "../../tools/shell/shell-allow-prefix-policy.js";
 import type { classifyWorkspaceShellFileAccess } from "../../tools/shell/shell-file-access.js";

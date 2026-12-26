@@ -14,7 +14,7 @@ import { removesOnlySessionOwned } from "../../tools/approval/owned-resource-com
 import {
   escalationGrantCovers,
   shellStartDirectory
-} from "../../permissions/session-shell-grants.js";
+} from "../../permissions/session-shell-escalation.js";
 import { isReadOnlyWithinRoots } from "../../tools/shell/shell-read-only.js";
 import {
   classifyShellSafety,

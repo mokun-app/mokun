@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parsePermissionRule } from "./permission-rules.js";
+import { parsePermissionRule } from "./permission-rule-parse.js";
 import { PermissionPolicyEngine } from "./policy-engine.js";
 
 describe("PermissionPolicyEngine", () => {

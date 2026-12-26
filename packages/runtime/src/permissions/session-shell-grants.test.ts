@@ -5,12 +5,12 @@ import {
 } from "../sandbox/sandbox-runtime-config.js";
 import {
   chatShellSandboxClosed,
-  createSessionShellGrants,
   escalationGrantCovers,
   sessionEscalationRule,
   downgradedEscalation,
   widenedRunNote
-} from "./session-shell-grants.js";
+} from "./session-shell-escalation.js";
+import { createSessionShellGrants } from "./session-shell-grants.js";
 import {
   gitGrantKey,
   parseSessionGitRule,

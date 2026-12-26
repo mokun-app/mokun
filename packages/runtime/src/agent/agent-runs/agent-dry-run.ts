@@ -12,7 +12,7 @@ import { expandHome } from "../../workspace/workspace-path-resolve.js";
 import { familyOfTools } from "./grant-summary.js";
 import { literalRulePath, type DryRunSession } from "./dry-run.js";
 import { mcpToolHint } from "../../tools/mcp-tool-policy.js";
-import { parsePermissionRule } from "../../permissions/permission-rules.js";
+import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
 import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
 import type { DryRunMcpAnswer, DryRunMcpQuestion } from "./dry-run-mcp.js";
 import type { PermissionController } from "../permission/permission-middleware.js";

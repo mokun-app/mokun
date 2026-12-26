@@ -6,7 +6,7 @@ import { DISPLAY_LOCALES } from "../../utils/display-locale.js";
 import { AGENT_TEMPLATE_TEXT_EN } from "../../display-catalog/agent-templates-en.js";
 import { loadAgentCatalog, isValidAgentName } from "../sub-agent/agent-definitions.js";
 import { saveAgentDefinition } from "../sub-agent/agent-definition-writer.js";
-import { parsePermissionRule } from "../../permissions/permission-rules.js";
+import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
 import { listAgentTemplates, templateConnectorIds } from "./agent-templates.js";
 
 /** The summaries are display words; a saved definition holds only the trigger's own fields. */

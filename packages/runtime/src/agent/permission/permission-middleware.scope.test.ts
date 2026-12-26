@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { parsePermissionRule } from "../../permissions/permission-rules.js";
+import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
 import { DEFAULT_TOOL_RISK_MAP } from "../turn/tool-call/tool-risk-map.js";
 import { createPermissionMiddleware } from "./permission-middleware.js";

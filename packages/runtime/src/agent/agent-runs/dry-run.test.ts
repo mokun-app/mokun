@@ -2,10 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   evaluatePermissionRules,
-  extractPermissionFacts,
-  parsePermissionRule
+  extractPermissionFacts
 } from "../../permissions/permission-rules.js";
-
+import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
 import { lookupMcpToolRisk } from "../../tools/mcp-tool-policy.js";
 import { composeMiddlewares } from "../tool-middleware.js";

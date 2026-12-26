@@ -10,7 +10,7 @@ import path from "node:path";
 
 import { loadAllowedPathEntries, saveAllowedPathEntries } from "../permissions/path-allowlist.js";
 import { absoluteGlob } from "../tools/approval/permission-path-match.js";
-import { parsePermissionRule } from "../permissions/permission-rules.js";
+import { parsePermissionRule } from "../permissions/permission-rule-parse.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { ownedGrant, passes, setAsideUnlessActive, type Sieve } from "./restored-grant-sieve.js";
 import { readJsonRecord, type RestoredGrant } from "./restored-grant-store.js";

@@ -18,13 +18,12 @@ import path from "node:path";
 import { isReadOnlyShellCall } from "../../permissions/approval-mode.js";
 import {
   evaluatePermissionRules,
-  exactShellRule,
   extractPermissionFacts,
-  parsePermissionRule,
   WEB_FETCH_RULE,
   WEB_SEARCH_RULE,
   type PermissionCallFacts
 } from "../../permissions/permission-rules.js";
+import { exactShellRule, parsePermissionRule } from "../../permissions/permission-rule-parse.js";
 import { claudeToolFamily, DELETE_TOOLS } from "../../skills/skill-tool-vocabulary.js";
 import { resolveEffectiveSessionToolName } from "../../tools/session-actions.js";
 import { resolveEffectiveShellToolName } from "../../tools/shell/shell-task-actions.js";

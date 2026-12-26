@@ -14,9 +14,9 @@ import { READ_TARGET_ARGUMENTS } from "../tools/tool-effects-read-targets.js";
 import {
   evaluatePermissionRules,
   extractPermissionFacts,
-  parsePermissionRule,
   type ParsedPermissionRule
 } from "./permission-rules.js";
+import { parsePermissionRule } from "./permission-rule-parse.js";
 
 const ROOT = "/work/space";
 

@@ -7,7 +7,7 @@
 import { formatToolLabel, toolLabelPhrase } from "../presentation/formatters/tool-labels.js";
 import type { DisplayLocale } from "../../utils/display-locale.js";
 import { renderStepPhrase } from "../../display-catalog/step-phrases.js";
-import { parsePermissionRule } from "../../permissions/permission-rules.js";
+import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
 
 export interface GrantLabel {
   rule: string;

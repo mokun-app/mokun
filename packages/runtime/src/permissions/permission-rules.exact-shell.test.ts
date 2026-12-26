@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import { evaluatePermissionRules } from "./permission-rules.js";
 import {
-  evaluatePermissionRules,
   exactShellRule,
   parsePermissionRule,
   permissionRuleIdentity
-} from "./permission-rules.js";
+} from "./permission-rule-parse.js";
 
 const allows = (rule: string, command: string): boolean => {
   const parsed = parsePermissionRule(rule, "allow", "session");

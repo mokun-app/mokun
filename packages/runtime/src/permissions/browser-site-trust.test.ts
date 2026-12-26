@@ -4,10 +4,10 @@ import {
   evaluatePermissionRules,
   extractPermissionFacts,
   isAllowRuleTrusted,
-  parsePermissionRule,
   type PermissionRuleDecision,
   type PermissionRuleSource
 } from "./permission-rules.js";
+import { parsePermissionRule } from "./permission-rule-parse.js";
 import {
   approvedPrivateNavigationHostsOf,
   isPrivateNavigationApproved,

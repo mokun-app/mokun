@@ -14,12 +14,8 @@
 import { existsSync, readFileSync } from "node:fs";
 
 import { writeFileAtomic } from "../utils/atomic-write.js";
-import {
-  isAllowRuleTrusted,
-  checkPermissionRule,
-  describeRuleRejection,
-  type PermissionRuleDecision
-} from "./permission-rules.js";
+import { isAllowRuleTrusted, type PermissionRuleDecision } from "./permission-rules.js";
+import { checkPermissionRule, describeRuleRejection } from "./permission-rule-parse.js";
 import {
   EDITABLE_PERMISSION_LAYERS,
   permissionSettingsFiles,

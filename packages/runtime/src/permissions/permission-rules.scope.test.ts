@@ -12,10 +12,10 @@ import {
   deniedListingPredicate,
   evaluatePermissionRules,
   extractPermissionFacts,
-  parsePermissionRule,
   type ParsedPermissionRule,
   type PermissionRuleDecision
 } from "./permission-rules.js";
+import { parsePermissionRule } from "./permission-rule-parse.js";
 
 const ROOT = "/work/space";
 

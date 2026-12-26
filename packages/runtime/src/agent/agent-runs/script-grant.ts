@@ -8,9 +8,9 @@
 
 import {
   evaluatePermissionRules,
-  parsePermissionRule,
   type ParsedPermissionRule
 } from "../../permissions/permission-rules.js";
+import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
 import { claudeToolFamily } from "../../skills/skill-tool-vocabulary.js";
 
 const SHELL_TOOL = claudeToolFamily("Bash")?.[0] ?? "shell_task";

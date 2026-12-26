@@ -11,9 +11,9 @@ import path from "node:path";
 import {
   evaluatePermissionRules,
   extractPermissionFacts,
-  parsePermissionRule,
   WEB_FETCH_RULE
 } from "../../permissions/permission-rules.js";
+import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { toolCallDeclaredReadOnly } from "../../tools/tool-effects-read-only.js";
 import { extractReadPathsFromArgs } from "../../tools/tool-effects-read-targets.js";

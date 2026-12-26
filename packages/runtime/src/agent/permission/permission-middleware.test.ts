@@ -4,7 +4,7 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it, vi } from "vitest";
 
-import { parsePermissionRule } from "../../permissions/permission-rules.js";
+import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
 import { buildPathAllowRules } from "../../permissions/path-allowlist.js";
 import { isPrivateNavigationApproved } from "../../tools/approval/private-navigation.js";

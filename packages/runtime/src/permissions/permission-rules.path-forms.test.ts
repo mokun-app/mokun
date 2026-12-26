@@ -4,7 +4,8 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
-import { evaluatePermissionRules, parsePermissionRule } from "./permission-rules.js";
+import { evaluatePermissionRules } from "./permission-rules.js";
+import { parsePermissionRule } from "./permission-rule-parse.js";
 
 function decisionFor(rule: string, decision: "deny" | "ask", root: string, target: string) {
   const parsed = parsePermissionRule(rule, decision, "project")!;

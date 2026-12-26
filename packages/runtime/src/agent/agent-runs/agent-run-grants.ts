@@ -5,10 +5,8 @@
 // when the run starts and again whenever its scope is opened from disk.
 import path from "node:path";
 import { isTerminalStatus, isUnattendedStart } from "./run-policy.js";
-import {
-  parsePermissionRule,
-  type ParsedPermissionRule
-} from "../../permissions/permission-rules.js";
+import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
+import { type ParsedPermissionRule } from "../../permissions/permission-rules.js";
 import type { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
 import type { SessionRunOrigin } from "../../sessions/session-run-origin.js";
 import type { SkillService } from "../../skills/service.js";

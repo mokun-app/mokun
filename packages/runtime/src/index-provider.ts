@@ -104,9 +104,9 @@ export {
 export {
   exactShellRule,
   parsePermissionRule,
-  permissionRuleIdentity,
-  type ParsedPermissionRule
-} from "./permissions/permission-rules.js";
+  permissionRuleIdentity
+} from "./permissions/permission-rule-parse.js";
+export { type ParsedPermissionRule } from "./permissions/permission-rules.js";
 export {
   allowedPathEntriesForProject,
   buildPathAllowRules,

@@ -15,8 +15,8 @@
 
 import type { ChatCompletionRequest } from "../../provider/openai-provider-types.js";
 import type { ProviderGateway } from "../../models/provider-types.js";
+import { checkPermissionRule } from "../../permissions/permission-rule-parse.js";
 import {
-  checkPermissionRule,
   WEB_FETCH_RULE,
   WEB_SEARCH_RULE,
   type ParsedPermissionRule

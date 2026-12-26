@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parsePermissionRule } from "../../permissions/permission-rules.js";
+import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
 import { buildPermissionCatalog, PERMISSION_FAMILIES } from "./permission-catalog.js";
 
 describe("buildPermissionCatalog", () => {

@@ -24,7 +24,8 @@ import {
 import { linkedWorktreeCommonDir } from "../sandbox/git-protected-paths.js";
 import { canonicalizeSandboxPath } from "../workspace/sandbox-canonical-path.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { checkPermissionRule, type ParsedPermissionRule } from "./permission-rules.js";
+import { checkPermissionRule } from "./permission-rule-parse.js";
+import { type ParsedPermissionRule } from "./permission-rules.js";
 
 const MEMORY_FILE = "project-permission-rules-accepted.json";
 /** The record's entry for the user's own file, which every project reads; no project key has this shape. */

@@ -78,6 +78,29 @@ function pathWithinPrefix(candidate: string, prefix: string): boolean {
   return normalized === normalizedPrefix || normalized.startsWith(`${normalizedPrefix}/`);
 }
 
+/** Whether an explicit policy rule's scope (risk, tool, folder, project, access) holds this action. */
+function explicitRuleApplies(rule: PolicyRule, action: PolicyAction): boolean {
+  if (rule.risk !== undefined && rule.risk !== action.risk) return false;
+  if (rule.tool !== undefined && rule.tool !== action.tool) return false;
+  if (rule.pathPrefix !== undefined) {
+    const subjects = action.paths ?? (action.path !== undefined ? [action.path] : []);
+    const prefix = rule.pathPrefix;
+    const inside = (p: string): boolean => pathWithinPrefix(p, prefix);
+    // A write also reaches the folder when its path is a folder above it (a recursive delete).
+    const contains = (p: string): boolean => pathWithinPrefix(prefix, p);
+    // An allow covers a call only when every path is inside; deny / ask fire on any.
+    const covered =
+      rule.decision === "allow"
+        ? subjects.every(inside)
+        : subjects.some((p) => inside(p) || (action.access === "write" && contains(p)));
+    if (subjects.length === 0 || !covered) return false;
+  }
+  if (rule.project !== undefined && rule.project !== action.project) return false;
+  // A read remember answers reads; a write remember answers both.
+  if (rule.access === "read" && action.access !== "read") return false;
+  return true;
+}
+
 export class PermissionPolicyEngine {
   /** Settings rules per workspace root (project layers differ per folder). */
   private readonly settingsRules = new Map<string, readonly ParsedPermissionRule[]>();
@@ -208,24 +231,7 @@ export class PermissionPolicyEngine {
     let best: PolicyEvaluation | undefined;
     let grantUsed: { sessionId: string; rule: string } | undefined;
     for (const rule of this.rules) {
-      if (rule.risk !== undefined && rule.risk !== action.risk) continue;
-      if (rule.tool !== undefined && rule.tool !== action.tool) continue;
-      if (rule.pathPrefix !== undefined) {
-        const subjects = action.paths ?? (action.path !== undefined ? [action.path] : []);
-        const prefix = rule.pathPrefix;
-        const inside = (p: string): boolean => pathWithinPrefix(p, prefix);
-        // A write also reaches the folder when its path is a folder above it (a recursive delete).
-        const contains = (p: string): boolean => pathWithinPrefix(prefix, p);
-        // An allow covers a call only when every path is inside; deny / ask fire on any.
-        const covered =
-          rule.decision === "allow"
-            ? subjects.every(inside)
-            : subjects.some((p) => inside(p) || (action.access === "write" && contains(p)));
-        if (subjects.length === 0 || !covered) continue;
-      }
-      if (rule.project !== undefined && rule.project !== action.project) continue;
-      // A read remember answers reads; a write remember answers both.
-      if (rule.access === "read" && action.access !== "read") continue;
+      if (!explicitRuleApplies(rule, action)) continue;
       if (!best || PRECEDENCE[rule.decision] > PRECEDENCE[best.decision]) {
         best = {
           decision: rule.decision,

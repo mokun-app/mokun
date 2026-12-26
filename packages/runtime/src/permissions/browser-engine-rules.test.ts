@@ -9,7 +9,8 @@ import {
 import { describeBrowserCallForApproval } from "../agent/presentation/formatters/tool-labels-browser-approval.js";
 import type { PermissionAskHostContext } from "../agent/permission/permission-ask-policy.js";
 import { extractPermissionFacts } from "./permission-facts.js";
-import { evaluatePermissionRules, parsePermissionRule } from "./permission-rules.js";
+import { evaluatePermissionRules } from "./permission-rules.js";
+import { parsePermissionRule } from "./permission-rule-parse.js";
 
 const ROOT = "/ws";
 const rule = (raw: string) => parsePermissionRule(raw, "allow", "user")!;

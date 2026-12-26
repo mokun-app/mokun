@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parsePermissionRule } from "../../permissions/permission-rules.js";
+import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
 import { createSessionShellGrants } from "../../permissions/session-shell-grants.js";
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
 import { DEFAULT_TOOL_RISK_MAP } from "../turn/tool-call/tool-risk-map.js";

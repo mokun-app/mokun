@@ -5,7 +5,7 @@
  * the mapping between rules and levels has exactly one place.
  */
 
-import { parsePermissionRule } from "../../permissions/permission-rules.js";
+import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
 import { familyOfTools, type GrantFamily } from "./grant-summary.js";
 
 export type GrantFolderFamily = "files_read" | "files_write" | "files_delete";

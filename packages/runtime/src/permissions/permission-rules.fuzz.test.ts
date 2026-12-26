@@ -7,10 +7,10 @@ import {
   evaluatePermissionRules,
   globToRegExp,
   pathGlobMatches,
-  parsePermissionRule,
   type ParsedPermissionRule,
   type PermissionCallFacts
 } from "./permission-rules.js";
+import { parsePermissionRule } from "./permission-rule-parse.js";
 
 const ROOT = "/work/proj";
 const NAMES = ["secrets", "src", "a", "b", ".env", "keys.pem", "node_modules", "x.ts"];

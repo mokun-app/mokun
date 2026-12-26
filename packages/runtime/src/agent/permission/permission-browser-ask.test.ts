@@ -9,9 +9,9 @@ import { browserHostRememberRule } from "./permission-browser-ask.js";
 import { resolveToolCallEffects } from "../../tools/tool-effects.js";
 import {
   evaluatePermissionRules,
-  extractPermissionFacts,
-  parsePermissionRule
+  extractPermissionFacts
 } from "../../permissions/permission-rules.js";
+import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
 import { normalizeBrowserPaneUrl } from "../../tools/browser-pane/browser-pane-url.js";
 import { resolveBrowserPermissionSubject } from "../../tools/browser-pane/browser-pane-permission.js";
 

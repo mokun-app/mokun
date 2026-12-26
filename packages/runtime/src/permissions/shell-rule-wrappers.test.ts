@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { evaluatePermissionRules, parsePermissionRule } from "./permission-rules.js";
-import { shellRuleMatchesOnlyBySuffix } from "./shell-rule-match.js";
+import { evaluatePermissionRules } from "./permission-rules.js";
+import { parsePermissionRule } from "./permission-rule-parse.js";
+import { shellRuleMatchesOnlyBySuffix } from "./shell-rule-suffix-match.js";
 
 const ROOT = "/ws";
 const shell = (command: string) => ({ toolName: "shell_exec", command });

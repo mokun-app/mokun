@@ -5,11 +5,8 @@
 
 import path from "node:path";
 import { extractPermissionFacts } from "../../permissions/permission-facts.js";
-import {
-  evaluatePermissionRules,
-  parsePermissionRule,
-  ruleHostOf
-} from "../../permissions/permission-rules.js";
+import { evaluatePermissionRules } from "../../permissions/permission-rules.js";
+import { parsePermissionRule, ruleHostOf } from "../../permissions/permission-rule-parse.js";
 import { isDevServerUrl } from "../../tools/browser-pane/browser-pane-dev-origins.js";
 import {
   isFileUrlInsideDir,

@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  parsePermissionRule,
-  type PermissionRuleDecision
-} from "../../permissions/permission-rules.js";
+import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
+import { type PermissionRuleDecision } from "../../permissions/permission-rules.js";
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { withholdDeniedListing } from "./permission-result-filter.js";
