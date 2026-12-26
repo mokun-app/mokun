@@ -9,7 +9,7 @@
  * lets the harness cut the stream and inject the same BLOCKED recovery used by
  * post-call pre-guards — token rescue when args actually stream.
  *
- * Authoritative full-JSON path checks remain in tool-call-per-call-guards.
+ * Authoritative full-JSON path checks remain in turn/tool-call/per-call-guards.ts.
  * This plane is an early deny only.
  */
 

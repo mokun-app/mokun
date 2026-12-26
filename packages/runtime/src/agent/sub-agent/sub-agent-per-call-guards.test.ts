@@ -326,3 +326,21 @@ describe("sub-agent parity with the parent write guards", () => {
     });
   }
 });
+
+describe("sub-agent loop per-call guards", () => {
+  it("applies a verdict of the shared list", async () => {
+    const ctx = resolveSubAgentGuardContext({
+      cwd: "/tmp/mokun-sub-agent-guards",
+      agentType: "general"
+    });
+    const result = await applySubAgentPerCallGuard(
+      call("workspace_read", { path: "/etc/mokun-outside.txt" }),
+      ctx
+    );
+    expect(result).toEqual({
+      blocked: true,
+      guardId: "path_boundary",
+      message: expect.stringContaining("[BLOCKED: outside_workspace]")
+    });
+  });
+});

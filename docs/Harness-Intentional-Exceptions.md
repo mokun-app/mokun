@@ -155,7 +155,7 @@ Greenfield strictness is resolved in one place (`harness-strictness.ts`): servin
 
 - **Reactive-first scaffold:** there is no call-time scaffold guard; a hand-written manifest or `npm install` is an ordinary action. `bootstrapRecovery` is `off` / `steer` only. Occupancy alone never forces a tool call or arms a RecoveryMode at submit start. The stack catalog is a menu — out-of-catalog stacks are model-owned scaffolds.
 - **Model-owned scaffold is a legal default**; `workspace_bootstrap_stack` is an opt-in fast path, never the only legal start. Either path resolves the mode through evidence (`isScaffoldEstablished`).
-- **Sub-agents** inherit the parent harness (`SubAgentParentHarness`) and guard classification via `resolveSubAgentGuardBlocksExecution` — not a second guard plane (`sub-agent-per-call-guards.ts`).
+- **Sub-agents** inherit the parent harness (`SubAgentParentHarness`) and guard classification via `resolveSubAgentGuardBlocksExecution` — not a second guard plane (`sub-agent-per-call-guards.ts` over the ordered list `agent/turn/tool-call/per-call-guards.ts`, which the parent loop runs too).
 - **Build-phase budget reset** applies to model-owned manifest writes via `establishBuildPhaseScaffold` in `tool-call-post-effects-writes.ts` (same mechanism as bootstrap-tool success).
 
 **Not intentional exceptions:** serving-class forks via model-name strings; growing the stack catalog as the boundary for out-of-catalog requests; free-form bootstrap prose in the system-prompt prefix.
@@ -232,7 +232,7 @@ trace rows (`type: "subagent"`). All of it is wired through the per-batch
 `SubAgentRunObserver` in `execute-tools-subagents.ts`. Guards may be
 asymmetric; the ledger may not.
 
-Owners: `agent/sub-agent/sub-agent-per-call-guards.ts`, `agent/orchestrator/phases/execute-tools-subagents.ts`.
+Owners: `agent/turn/tool-call/per-call-guards.ts`, `agent/sub-agent/sub-agent-per-call-guards.ts`, `agent/orchestrator/phases/execute-tools-subagents.ts`.
 
 ### 18. Browser Developer mode shapes the `browser` schema, latched per session
 
