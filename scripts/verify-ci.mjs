@@ -9,7 +9,7 @@
  *
  * It checks the working tree, which other sessions may share: a dirty tree is
  * named before the run, so a failure in someone else's edit is not read as
- * the push's. It is run by hand; no git hook calls it.
+ * the push's. `.githooks/pre-push` runs it with the remote's commit as the base.
  *
  *   node scripts/verify-ci.mjs [--base <rev>]
  */

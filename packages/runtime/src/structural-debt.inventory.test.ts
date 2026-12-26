@@ -1,13 +1,20 @@
 /**
- * Phase 5 — structural debt ratchet for handwritten ≥650 modules.
- * Fails when the ≥650 class grows or a new path enters without a waiver.
+ * Structural debt ratchets: file size (dated waivers from 650 lines, a
+ * shrink-only baseline from 400), function length, host surface, provenance.
  */
 
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { beforeAll, describe, expect, it } from "vitest";
+import {
+  FILE_LENGTH_BASELINE_PATH,
+  FILE_LENGTH_THRESHOLD,
+  FILE_LENGTH_WAIVER_AT,
+  baselinedFileLengths,
+  measureFileLengths
+} from "../../../scripts/release/file-length-ratchet.mjs";
 import { isUtcDateActive, isValidUtcDate } from "../../../scripts/release/quality-date.mjs";
 import {
   FUNCTION_LENGTH_THRESHOLD,
@@ -24,7 +31,6 @@ import {
 } from "../../../scripts/release/product-source-scan.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const ERROR_AT = 650;
 
 /**
  * Paths allowed to remain ≥650 with a dated extraction owner. The table IS the
@@ -42,59 +48,18 @@ export const GOD_FILE_WAIVERS: Record<string, { owner: string; expiresAt: string
     }
   };
 
-function countLines(content: string): number {
-  if (!content) return 0;
-  let count = 1;
-  for (let i = 0; i < content.length; i += 1) {
-    if (content.charCodeAt(i) === 10) count += 1;
-  }
-  return count;
-}
-
-function walkProduct(dir: string, out: string[] = []): string[] {
-  for (const name of readdirSync(dir)) {
-    if (name === "node_modules" || name === "dist" || name === "Resources" || name === "Fixtures") {
-      continue;
-    }
-    const abs = path.join(dir, name);
-    const st = statSync(abs);
-    if (st.isDirectory()) {
-      if (name.endsWith("Tests") || name === "PreviewSupport") continue;
-      // Translation catalogs are data, not logic; their size follows the UI's word count.
-      if (name === "catalogs" && path.basename(dir) === "i18n") continue;
-      walkProduct(abs, out);
-      continue;
-    }
-    if (
-      (name.endsWith(".ts") || name.endsWith(".tsx") || name.endsWith(".swift")) &&
-      !name.endsWith(".test.ts") &&
-      !name.endsWith(".test.tsx") &&
-      !name.endsWith(".d.ts") &&
-      !name.endsWith(".inventory.test.ts")
-    ) {
-      out.push(abs);
-    }
-  }
-  return out;
-}
-
 function listGodFiles(): string[] {
-  const roots = [
-    path.join(REPO_ROOT, "packages/runtime/src"),
-    path.join(REPO_ROOT, "packages/host/src"),
-    path.join(REPO_ROOT, "packages/swift-gui/Mokun"),
-    path.join(REPO_ROOT, "apps/tauri-gui/src")
-  ];
-  const hits: string[] = [];
-  for (const root of roots) {
-    for (const abs of walkProduct(root)) {
-      if (countLines(readFileSync(abs, "utf8")) >= ERROR_AT) {
-        hits.push(path.relative(REPO_ROOT, abs).replace(/\\/g, "/"));
-      }
-    }
-  }
-  return hits.sort();
+  return Object.keys(measureFileLengths(FILE_LENGTH_WAIVER_AT));
 }
+
+/**
+ * Line counts of the product files between the module size rule and the waiver
+ * line. Shrink-only: a file may not enter or grow, and a row whose file left
+ * the class is stale.
+ */
+const FILE_LENGTH_BASELINE: Record<string, number> = JSON.parse(
+  readFileSync(FILE_LENGTH_BASELINE_PATH, "utf8")
+);
 
 describe("structural debt inventory (Phase 5)", () => {
   it("drops waivers whose file fell below the threshold (no stale rows)", () => {
@@ -119,6 +84,25 @@ describe("structural debt inventory (Phase 5)", () => {
         `${file}: waiver expired or invalid (${waiver.expiresAt})`
       ).toBe(true);
     }
+  });
+
+  it(`lets no file reach ${FILE_LENGTH_THRESHOLD} lines or grow past its baseline`, () => {
+    const grown = Object.entries(baselinedFileLengths())
+      .filter(([file, lines]) => lines > (FILE_LENGTH_BASELINE[file] ?? 0))
+      .map(([file, lines]) => `${file}: ${lines} > baseline ${FILE_LENGTH_BASELINE[file] ?? 0}`);
+    expect(
+      grown,
+      `Split by domain into modules of at most ${FILE_LENGTH_THRESHOLD} lines; do not add or raise a baseline row.`
+    ).toEqual([]);
+  });
+
+  it("drops file-length baseline rows whose file left the class", () => {
+    const current = baselinedFileLengths();
+    const stale = Object.keys(FILE_LENGTH_BASELINE).filter((file) => !(file in current));
+    expect(
+      stale,
+      "Delete these rows from file-length.baseline.json (or run `npm run lint:file-length:baseline`) so the class only shrinks."
+    ).toEqual([]);
   });
 
   it("treats waiver dates as real UTC calendar deadlines", () => {

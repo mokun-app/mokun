@@ -1,0 +1,13 @@
+#!/bin/sh
+# Runs the CI checks before a branch leaves this machine. Git feeds one line per
+# pushed ref: <local ref> <local sha> <remote ref> <remote sha>.
+zero=0000000000000000000000000000000000000000
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in refs/heads/*) ;; *) continue ;; esac
+  [ "$local_sha" = "$zero" ] && continue
+  if [ "$remote_sha" = "$zero" ]; then
+    exec node scripts/verify-ci.mjs </dev/null
+  fi
+  exec node scripts/verify-ci.mjs --base "$remote_sha" </dev/null
+done
+exit 0
