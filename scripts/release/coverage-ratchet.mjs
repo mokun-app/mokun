@@ -38,6 +38,7 @@ export const CRITICAL_COVERAGE_TESTS = [
   "packages/host/src/headless-permission.contract.test.ts",
   "packages/host/src/gui-server.permissions.test.ts",
   "packages/runtime/src/utils/storage-kit.test.ts",
+  "packages/runtime/src/utils/storage-kit.failures.test.ts",
   "packages/runtime/src/agent/workplan/store.test.ts",
   "packages/runtime/src/ipc/protocol.test.ts",
   "packages/runtime/src/ipc/parameter-validation.test.ts"
