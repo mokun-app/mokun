@@ -1,4 +1,5 @@
 import type { NodeStackManifest } from "../../agent/project-map/stack-bootstrap-types.js";
+import { viteReactFiles } from "./node-scaffold-vite.js";
 
 const NEXT_TS_CONFIG = `{
   "compilerOptions": {
@@ -199,101 +200,7 @@ export const NODE_STACK_MANIFESTS: Record<string, NodeStackManifest> = {
       preview: "vite preview",
       typecheck: "tsc --noEmit"
     },
-    files: (projectName) => ({
-      ".npmrc": NPMRC,
-      ".gitignore": "node_modules\ndist\n.DS_Store\n*.local\n",
-      "index.html": `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>${projectName}</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
-`,
-      "tsconfig.json": `{
-  "compilerOptions": {
-    "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
-    "skipLibCheck": true,
-    "moduleResolution": "bundler",
-    "isolatedModules": true,
-    "jsx": "react-jsx",
-    "strict": true,
-    "noEmit": true
-  },
-  "include": ["src"]
-}
-`,
-      "tsconfig.app.json": `{
-  "compilerOptions": {
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
-    "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
-    "skipLibCheck": true,
-    "moduleResolution": "bundler",
-    "isolatedModules": true,
-    "jsx": "react-jsx",
-    "strict": true,
-    "noEmit": true
-  },
-  "include": ["src"]
-}
-`,
-      "tsconfig.node.json": `{
-  "compilerOptions": {
-    "target": "ES2022",
-    "lib": ["ES2022"],
-    "module": "ESNext",
-    "skipLibCheck": true,
-    "moduleResolution": "bundler",
-    "strict": true,
-    "noEmit": true
-  },
-  "include": ["vite.config.ts"]
-}
-`,
-      "vite.config.ts": `import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-
-export default defineConfig({
-  plugins: [react()],
-});
-`,
-      "src/main.tsx": `import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import App from "./App";
-import "./index.css";
-
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
-);
-`,
-      "src/App.tsx": `export default function App() {
-  return (
-    <main style={{ fontFamily: "system-ui", padding: "2rem" }}>
-      <h1>${projectName}</h1>
-      <p>Your Vite app is ready.</p>
-    </main>
-  );
-}
-`,
-      "src/index.css": `:root {
-  color-scheme: light dark;
-}
-body {
-  margin: 0;
-}
-`
-    })
+    files: (projectName) => ({ ".npmrc": NPMRC, ...viteReactFiles(projectName) })
   },
   "next-app": {
     id: "next-app",
