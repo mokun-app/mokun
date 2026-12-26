@@ -70,3 +70,42 @@ export function answerStep(text: string, messageId: string): TurnStepSnapshot {
     completedAt: now
   };
 }
+
+/**
+ * A rail rebuilt from the open user turn in transcript order. A persisted
+ * segment is cumulative from the turn start, so it replaces what came before
+ * it; tools and prose after it append (each once).
+ */
+export function seededRail(
+  entries: readonly LiveTurnSeedEntry[],
+  turnStartedAt: number
+): { steps: TurnStepSnapshot[]; toolStepIds: Map<string, string>; startedAt: number } {
+  let steps: TurnStepSnapshot[] = [];
+  const toolStepIds = new Map<string, string>();
+  let startedAt = turnStartedAt;
+  for (const entry of entries) {
+    if (entry.kind === "segment") {
+      steps = entry.steps.map((step) => ({ ...step }));
+      toolStepIds.clear();
+      for (const step of steps) {
+        if (step.toolCallId) toolStepIds.set(step.toolCallId, step.id);
+      }
+      const first = steps[0]?.startedAt;
+      if (first !== undefined) startedAt = Math.min(startedAt, first);
+      continue;
+    }
+    if (entry.kind === "answer") {
+      const text = entry.text.trim();
+      // A message a persisted rail already paints (a run stopped after mid-turn narration).
+      if (!text || steps.some((step) => step.messageId === entry.messageId)) continue;
+      steps.push(answerStep(text, entry.messageId));
+      continue;
+    }
+    if (toolStepIds.has(entry.toolCallId)) continue;
+    if (entry.startedAt !== undefined) startedAt = Math.min(startedAt, entry.startedAt);
+    const step = seededToolStep(entry, startedAt);
+    toolStepIds.set(entry.toolCallId, step.id);
+    steps.push(step);
+  }
+  return { steps, toolStepIds, startedAt };
+}

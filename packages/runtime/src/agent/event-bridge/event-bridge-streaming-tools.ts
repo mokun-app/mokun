@@ -7,7 +7,7 @@ import type { AgentEventBridge } from "./agent-event-bridge.js";
 import type { ContentAgentEvent } from "../events.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { buildToolPresentation, toolPresentationDisplayText } from "../presentation/index.js";
-import { argumentStreamActivity } from "../presentation/live-turn-tracker.js";
+import { argumentStreamActivity } from "../presentation/live-tool-steps.js";
 import type { StepDesignDraft } from "../../contracts/presentation-types.js";
 
 type StreamingToolCall = NonNullable<ContentAgentEvent["toolCalls"]>[number];

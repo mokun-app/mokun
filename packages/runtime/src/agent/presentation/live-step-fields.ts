@@ -2,6 +2,7 @@
 
 import { filterTodosForActiveEpoch } from "./todo-obligation-scope.js";
 import type { TodoItem } from "../../tools/todo.js";
+import type { StepTarget } from "./resolve-step-target.js";
 import { graphemeCutIndex } from "../../utils/text-segmentation.js";
 import { sanitizeTerminalOutput } from "../../utils/text-utils.js";
 import type {
@@ -114,4 +115,13 @@ export function activeStepTodo(
     (todo) => todo.status === "in_progress"
   );
   return active ? { id: active.id, content: active.content } : undefined;
+}
+
+/** The step with the file its running call resolved to, or without one. */
+export function withResolvedTarget(
+  step: TurnStepSnapshot,
+  target: StepTarget | undefined
+): TurnStepSnapshot {
+  const { resolvedPath: _prior, resolvedAccess: _priorAccess, ...rest } = step;
+  return target ? { ...rest, resolvedPath: target.path, resolvedAccess: target.access } : rest;
 }

@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { buildThinkingPresentation } from "./build-thinking-presentation.js";
 import { buildToolPresentation } from "./build-tool-presentation.js";
-import { outlineStamp } from "./conversation-outline.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type { StepTarget } from "./resolve-step-target.js";
 import { buildFilesChangedSummary, withDiffCounts } from "./build-files-changed-summary.js";
@@ -11,40 +10,32 @@ import type { LiveTurnSeedEntry } from "./live-turn-seed.js";
 import { reuseFilesChangedSummary, reuseTurnGroups } from "./presentation-identity.js";
 import type {
   LiveTurnPresentation,
-  StepPhrases,
-  StepDesignDraft,
   TurnFilesChangedSummary,
   TurnStepSnapshot
 } from "../../contracts/presentation-types.js";
 import type { TurnGroup, TurnStepTodo } from "../../contracts/turn-group-types.js";
 import type { ToolProgressUpdate } from "../../display-catalog/tool-progress.js";
-import { answerStep, seededToolStep } from "./live-step-builders.js";
+import { answerStep, seededRail } from "./live-step-builders.js";
 import { ThoughtEpisodes } from "./thought-episodes.js";
-import {
-  phrasesOf,
-  withActivityPhrase,
-  liveOutputTail,
-  withoutArgumentStream,
-  withoutLiveFields,
-  ACTIVITY_MAX_CHARS,
-  restampFrom
-} from "./live-step-fields.js";
+import { withResolvedTarget, withoutArgumentStream, restampFrom } from "./live-step-fields.js";
 import { toolCallWritesTodoList } from "../../tools/tool-effects.js";
-
-/** Expand log cap for progress lines; the oldest drop first. */
-const MAX_TOOL_PROGRESS_ACTIONS = 40; // @provenance cap
-/** Below this the arguments stream in well under a second — no progress line. */
-const ARGUMENT_STREAM_ACTIVITY_MIN_CHARS = 2_048; // @provenance design
-
-/**
- * Live line while the model is still writing a call's arguments. A 25 kB
- * create_document took ~200 s on a local model with nothing but "Building…"
- * on screen — the size says the model is working.
- */
-export function argumentStreamActivity(chars: number): string | undefined {
-  if (chars < ARGUMENT_STREAM_ACTIVITY_MIN_CHARS) return undefined;
-  return `Writing · ${Math.round(chars / 1024)} KB`;
-}
+import {
+  argumentStreamActivity,
+  cancelledStepFields,
+  settleInFlightSteps,
+  failedStepFields,
+  openedToolStep,
+  progressedToolStep,
+  restreamedToolStep,
+  settledToolStep,
+  type LiveToolInput,
+  type SettledToolPresentation
+} from "./live-tool-steps.js";
+import {
+  openedThinkingStep,
+  reopenedThinkingStep,
+  sealedThinkingStep
+} from "./live-thinking-steps.js";
 
 /**
  * The rail is the one ordering owner of a user turn: thinking, tools and
@@ -90,7 +81,11 @@ export class LiveTurnTracker {
     if (this.turnId) return;
     this.reset();
     const entries = this.transcriptSeed?.() ?? [];
-    if (entries.length > 0) this.seedFromTranscript(entries);
+    if (entries.length === 0) return;
+    const rail = seededRail(entries, this.startedAt);
+    this.steps = rail.steps;
+    this.startedAt = rail.startedAt;
+    for (const [toolCallId, stepId] of rail.toolStepIds) this.toolStepIds.set(toolCallId, stepId);
   }
 
   /** A new model call starts: its streamed tools are the ones its prose sits above. */
@@ -192,19 +187,7 @@ export class LiveTurnTracker {
         if (current.phase === "completed") {
           this.thinkingStepId = null;
         } else {
-          const {
-            completedAt: _completedAt,
-            thinkingDurationMs: _thinkingDurationMs,
-            ...base
-          } = current;
-          this.steps[index] = {
-            ...base,
-            reasoning,
-            title: presentation.title,
-            summary: presentation.summary,
-            ...phrasesOf(presentation),
-            phase: "running"
-          };
+          this.steps[index] = reopenedThinkingStep(current, reasoning, presentation);
           return this.getPresentation();
         }
       }
@@ -216,18 +199,7 @@ export class LiveTurnTracker {
     }
     const id = `step_think_${randomUUID().slice(0, 8)}`;
     this.thinkingStepId = id;
-    this.steps.push({
-      id,
-      kind: "thinking",
-      phase: "running",
-      title: presentation.title,
-      summary: presentation.summary,
-      ...phrasesOf(presentation),
-      icon: presentation.icon,
-      reasoning,
-      startedAt: Date.now(),
-      ...this.todoStamp()
-    });
+    this.steps.push({ ...openedThinkingStep(id, reasoning, presentation), ...this.todoStamp() });
     return this.getPresentation();
   }
 
@@ -238,35 +210,11 @@ export class LiveTurnTracker {
       : body
         ? this.steps.findLastIndex((step) => step.kind === "thinking")
         : -1;
-    if (index >= 0) {
-      const current = this.steps[index]!;
-      const completedAt = current.completedAt ?? Date.now();
-      const thinkingDurationMs =
-        current.thinkingDurationMs ??
-        (current.startedAt !== undefined
-          ? Math.max(0, completedAt - current.startedAt)
-          : undefined);
-      this.steps[index] = {
-        ...current,
-        phase: "completed",
-        completedAt,
-        ...(body ? { reasoning: body } : {}),
-        ...(thinkingDurationMs !== undefined ? { thinkingDurationMs } : {})
-      };
-    }
+    if (index >= 0) this.steps[index] = sealedThinkingStep(this.steps[index]!, body);
     this.thinkingStepId = null;
   }
 
-  upsertTool(input: {
-    toolCallId: string;
-    toolName: string;
-    args?: Record<string, unknown>;
-    argsPreview?: string;
-    /** Length of the arguments streamed so far (while the model still writes them). */
-    streamedArgsChars?: number;
-    /** The page this write is drafting (`agent/design-page-draft.ts`). */
-    designDraft?: StepDesignDraft;
-  }): LiveTurnPresentation | null {
+  upsertTool(input: LiveToolInput): LiveTurnPresentation | null {
     this.ensureStarted();
     this.completeThinking();
     const streamActivity =
@@ -290,33 +238,12 @@ export class LiveTurnTracker {
         if (current.phase !== "running" && current.phase !== "pending") {
           return this.getPresentation();
         }
-        const {
-          subtitle: _priorSubtitle,
-          targetPath: _priorPath,
-          resolvedPath: _priorResolved,
-          resolvedAccess: _priorAccess,
-          command: _priorCommand,
-          program: _priorProgram,
-          argsPreview: _priorArgs,
-          outline: _priorOutline,
-          ...base
-        } = current;
-        this.steps[index] = {
-          ...base,
-          title: presentation.title,
-          summary: presentation.summary,
-          ...phrasesOf(presentation),
-          phase: "running",
-          ...outlineStamp(presentation),
-          ...browser,
-          ...(presentation.subtitle ? { subtitle: presentation.subtitle } : {}),
-          ...(presentation.targetPath ? { targetPath: presentation.targetPath } : {}),
-          ...(presentation.command ? { command: presentation.command } : {}),
-          ...(presentation.program ? { program: presentation.program } : {}),
-          ...(input.argsPreview ? { argsPreview: input.argsPreview } : {}),
-          ...(streamActivity ? { activity: streamActivity } : {}),
-          ...(input.designDraft ? { designDraft: input.designDraft } : {})
-        };
+        this.steps[index] = restreamedToolStep(current, {
+          input,
+          presentation,
+          browser,
+          streamActivity
+        });
         if (streamActivity || input.designDraft) this.argumentStreamSteps.add(existingId);
         return this.getPresentation();
       }
@@ -325,27 +252,8 @@ export class LiveTurnTracker {
     this.toolStepIds.set(input.toolCallId, id);
     this.modelTurnToolStepIds.add(id);
     this.steps.push({
-      id,
-      kind: "tool",
-      phase: "running",
-      title: presentation.title,
-      summary: presentation.summary,
-      ...phrasesOf(presentation),
-      icon: presentation.icon,
-      toolCallId: input.toolCallId,
-      toolName: input.toolName,
-      startedAt: Date.now(),
-      ...outlineStamp(presentation),
-      ...browser,
-      ...this.todoStamp(),
-      ...(presentation.mcpServer ? { mcpServer: presentation.mcpServer } : {}),
-      ...(presentation.subtitle ? { subtitle: presentation.subtitle } : {}),
-      ...(presentation.targetPath ? { targetPath: presentation.targetPath } : {}),
-      ...(presentation.command ? { command: presentation.command } : {}),
-      ...(presentation.program ? { program: presentation.program } : {}),
-      ...(input.argsPreview ? { argsPreview: input.argsPreview } : {}),
-      ...(streamActivity ? { activity: streamActivity } : {}),
-      ...(input.designDraft ? { designDraft: input.designDraft } : {})
+      ...openedToolStep(id, { input, presentation, browser, streamActivity }),
+      ...this.todoStamp()
     });
     if (streamActivity || input.designDraft) this.argumentStreamSteps.add(id);
     return this.getPresentation();
@@ -363,10 +271,7 @@ export class LiveTurnTracker {
     ) {
       return false;
     }
-    const { resolvedPath: _prior, resolvedAccess: _priorAccess, ...rest } = current;
-    this.steps[index] = target
-      ? { ...rest, resolvedPath: target.path, resolvedAccess: target.access }
-      : rest;
+    this.steps[index] = withResolvedTarget(current, target);
     return true;
   }
 
@@ -396,38 +301,6 @@ export class LiveTurnTracker {
   }
 
   /**
-   * Rebuild the open user turn in transcript order. A persisted segment is
-   * cumulative from the turn start, so it replaces what came before it;
-   * tools and prose after it append (each once).
-   */
-  private seedFromTranscript(entries: readonly LiveTurnSeedEntry[]): void {
-    for (const entry of entries) {
-      if (entry.kind === "segment") {
-        this.steps = entry.steps.map((step) => ({ ...step }));
-        this.toolStepIds.clear();
-        for (const step of this.steps) {
-          if (step.toolCallId) this.toolStepIds.set(step.toolCallId, step.id);
-        }
-        const first = this.steps[0]?.startedAt;
-        if (first !== undefined) this.startedAt = Math.min(this.startedAt, first);
-        continue;
-      }
-      if (entry.kind === "answer") {
-        const text = entry.text.trim();
-        // A message a persisted rail already paints (a run stopped after mid-turn narration).
-        if (!text || this.steps.some((step) => step.messageId === entry.messageId)) continue;
-        this.steps.push(answerStep(text, entry.messageId));
-        continue;
-      }
-      if (this.toolStepIds.has(entry.toolCallId)) continue;
-      if (entry.startedAt !== undefined) this.startedAt = Math.min(this.startedAt, entry.startedAt);
-      const step = seededToolStep(entry, this.startedAt);
-      this.toolStepIds.set(entry.toolCallId, step.id);
-      this.steps.push(step);
-    }
-  }
-
-  /**
    * Live progress of a running tool (`display-catalog/tool-progress.ts`): `activity`
    * replaces the live line, `actions` extend the expand log (newest kept past
    * the cap), `output` replaces the step's live output with its last lines.
@@ -440,22 +313,10 @@ export class LiveTurnTracker {
     if (index < 0) return false;
     const current = this.steps[index]!;
     if (current.phase !== "running" && current.phase !== "pending") return false;
-    const activity = update.activity?.trim().slice(0, ACTIVITY_MAX_CHARS);
-    const added = (update.actions ?? []).map((line) => line.trim()).filter(Boolean);
-    const liveOutput = update.output === undefined ? undefined : liveOutputTail(update.output);
-    const printed = liveOutput !== undefined && liveOutput !== (current.liveOutput ?? "");
-    if (!activity && added.length === 0 && !printed) return false;
-    const actions =
-      added.length > 0
-        ? [...(current.actions ?? []), ...added].slice(-MAX_TOOL_PROGRESS_ACTIONS)
-        : current.actions;
-    this.steps[index] = {
-      ...(activity ? withActivityPhrase(current, update.activityPhrase) : current),
-      ...(activity ? { activity } : {}),
-      ...(actions?.length ? { actions } : {}),
-      ...(printed ? { liveOutput } : {})
-    };
-    if (activity) this.argumentStreamSteps.delete(stepId);
+    const progressed = progressedToolStep(current, update);
+    if (!progressed) return false;
+    this.steps[index] = progressed.step;
+    if (progressed.activity) this.argumentStreamSteps.delete(stepId);
     return true;
   }
 
@@ -464,26 +325,7 @@ export class LiveTurnTracker {
     /** How the call settled; `cancelled` is a stop the result declared itself (a dismissed question), not an error. */
     outcome: "completed" | "failed" | "cancelled" = "completed",
     stats?: { additions?: number; deletions?: number },
-    presentation?: {
-      title?: string;
-      summary?: string;
-      subtitle?: string;
-      /** Catalog keys behind the fields above (`StepPhrases`). */
-      phrases?: StepPhrases;
-      icon?: TurnStepSnapshot["icon"];
-      command?: string;
-      program?: string;
-      /** The collapsed row's result phrase; its catalog keys ride in `phrases.outcome`. */
-      outcome?: string;
-      /** UI-only unified diff — light wire strips this; expand restores via fetchTurnDetails. */
-      diff?: string;
-      /** What each file of a multi-file write changed. */
-      fileChanges?: TurnStepSnapshot["fileChanges"];
-      /** Dual-channel expand-only actions — never model history. */
-      actions?: string[];
-      /** MCP App view binding (no result body — that stays on the tool message). */
-      mcpApp?: TurnStepSnapshot["mcpApp"];
-    }
+    presentation?: SettledToolPresentation
   ): void {
     const stepId = this.toolStepIds.get(toolCallId);
     if (!stepId) return;
@@ -491,40 +333,7 @@ export class LiveTurnTracker {
     if (index < 0) return;
     const current = this.steps[index]!;
     if (current.phase === "cancelled") return;
-    const failed = outcome === "failed";
-    const additions =
-      stats?.additions !== undefined && stats.additions > 0 ? stats.additions : undefined;
-    const deletions =
-      stats?.deletions !== undefined && stats.deletions > 0 ? stats.deletions : undefined;
-    const {
-      subtitle: priorSubtitle,
-      command: _priorCommand,
-      diff: _priorDiff,
-      ...base
-    } = withoutLiveFields(current);
-    this.steps[index] = {
-      ...base,
-      phase: outcome,
-      completedAt: Date.now(),
-      ...(additions !== undefined ? { additions } : {}),
-      ...(deletions !== undefined ? { deletions } : {}),
-      ...(presentation?.title ? { title: presentation.title } : {}),
-      // A finished step's empty summary is deliberate: the running label ("Listing .") must not outlive the run.
-      ...(presentation?.summary !== undefined ? { summary: presentation.summary } : {}),
-      ...phrasesOf(presentation),
-      // A completion built without the call's arguments must not blank the target the running row showed.
-      ...(presentation?.subtitle || priorSubtitle
-        ? { subtitle: presentation?.subtitle ?? priorSubtitle }
-        : {}),
-      ...(presentation?.icon ? { icon: presentation.icon } : {}),
-      ...(presentation?.command ? { command: presentation.command } : {}),
-      ...(presentation?.program ? { program: presentation.program } : {}),
-      ...(presentation?.outcome ? { outcome: presentation.outcome } : {}),
-      ...(presentation?.diff ? { diff: presentation.diff } : {}),
-      ...(presentation?.fileChanges ? { fileChanges: presentation.fileChanges } : {}),
-      ...(presentation?.actions?.length ? { actions: presentation.actions } : {}),
-      ...(presentation?.mcpApp && !failed ? { mcpApp: presentation.mcpApp } : {})
-    };
+    this.steps[index] = settledToolStep(current, outcome, stats, presentation);
     if (outcome === "completed" && current.toolName && toolCallWritesTodoList(current.toolName)) {
       this.steps = restampFrom(this.steps, index, this.modelTurnToolStepIds, this.activeTodo?.());
     }
@@ -532,17 +341,8 @@ export class LiveTurnTracker {
 
   cancelInFlightTools(summary: string): string[] {
     const trimmed = summary.trim();
-    return this.settleInFlightTools("cancelled", (rebuilt) =>
-      rebuilt
-        ? {
-            title: rebuilt.title,
-            ...phrasesOf(rebuilt),
-            icon: rebuilt.icon,
-            summary: trimmed ? trimmed.slice(0, 280) : rebuilt.summary
-          }
-        : trimmed
-          ? { summary: trimmed.slice(0, 280) }
-          : {}
+    return settleInFlightSteps(this.steps, "cancelled", (rebuilt) =>
+      cancelledStepFields(rebuilt, trimmed)
     );
   }
 
@@ -554,50 +354,9 @@ export class LiveTurnTracker {
    */
   failInFlightTools(summary: string, copy?: DisplayPhrase): string[] {
     const trimmed = summary.trim();
-    return this.settleInFlightTools("failed", (rebuilt) => ({
-      ...(rebuilt ? { title: rebuilt.title, ...phrasesOf(rebuilt), icon: rebuilt.icon } : {}),
-      ...(copy ? { phrases: { ...rebuilt?.phrases, summary: copy, subtitle: copy } } : {}),
-      ...(trimmed
-        ? { summary: trimmed.slice(0, 280), subtitle: trimmed.slice(0, 120) }
-        : rebuilt?.summary
-          ? {
-              summary: rebuilt.summary,
-              ...(rebuilt.subtitle ? { subtitle: rebuilt.subtitle } : {})
-            }
-          : {})
-    }));
-  }
-
-  /** Moves every running / pending tool step to a terminal `phase`; returns their toolCallIds. */
-  private settleInFlightTools(
-    phase: "cancelled" | "failed",
-    terminalFields: (
-      rebuilt: ReturnType<typeof buildToolPresentation> | null
-    ) => Partial<TurnStepSnapshot>
-  ): string[] {
-    const settledIds: string[] = [];
-    const completedAt = Date.now();
-    for (let i = 0; i < this.steps.length; i++) {
-      const step = this.steps[i]!;
-      if (step.kind !== "tool") continue;
-      if (step.phase !== "running" && step.phase !== "pending") continue;
-      const rebuilt = step.toolName
-        ? buildToolPresentation({
-            toolName: step.toolName,
-            phase,
-            ...(phase === "failed" ? { isError: true } : {}),
-            ...(step.argsPreview ? { argsPreview: step.argsPreview } : {})
-          })
-        : null;
-      this.steps[i] = {
-        ...withoutLiveFields(step),
-        phase,
-        completedAt,
-        ...terminalFields(rebuilt)
-      };
-      if (step.toolCallId) settledIds.push(step.toolCallId);
-    }
-    return settledIds;
+    return settleInFlightSteps(this.steps, "failed", (rebuilt) =>
+      failedStepFields(rebuilt, trimmed, copy)
+    );
   }
 
   /**
