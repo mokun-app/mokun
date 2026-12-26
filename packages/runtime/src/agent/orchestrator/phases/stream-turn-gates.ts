@@ -30,6 +30,7 @@ import type {
   StreamTurnGateInput,
   StreamTurnGateMutableState
 } from "./stream-turn-gates-shared.js";
+import type { RunControlKey } from "../run-control-keys.js";
 
 export type StreamTurnGatesHost = RunControlHost &
   Pick<OrchestratorHost, "responseMode"> &
@@ -52,14 +53,14 @@ export async function runStreamTurnGates(
     content: input.content
   };
   const setRecoveryControl = (
-    key: string,
+    key: RunControlKey,
     mode: RecoveryModeState,
     options?: { oneShot?: boolean; ttlTurns?: number }
   ): void => {
     setStructuredRunControl(host, key, { kind: "recovery-mode", mode }, options);
   };
   const setStreamRetryText = (
-    key: string,
+    key: RunControlKey,
     summary: string,
     options?: { oneShot?: boolean; ttlTurns?: number; answerAllowed?: boolean }
   ): void => {

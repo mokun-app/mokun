@@ -340,6 +340,11 @@
       "count": 1,
       "kind": "code-or-enum",
       "note": "element / frame spec key names the reader takes — schema tokens, not human words"
+    },
+    "agent/orchestrator/run-control-keys.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "the run-control key identifiers the harness sets and retires — enum tokens, never matched against text"
     }
   }
 }

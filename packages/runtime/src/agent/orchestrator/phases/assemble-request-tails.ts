@@ -21,6 +21,7 @@ import type { AssembleContextBudgetInput } from "./context-budget-compaction.js"
 import type { OrchestratorHost } from "./types.js";
 import type { RunHandleHost } from "../host-run-state.js";
 import { buildOrchestratorTodoTailReminder } from "../orchestrator-facade-helpers.js";
+import type { RunControlKey } from "../run-control-keys.js";
 
 export function shouldInjectResearchModeTail(input: {
   researchOnlyTurn: boolean;
@@ -94,7 +95,7 @@ function collectTailControls(host: TailHost, input: TailInput): ServedControl[] 
     researchOnlyTurn,
     ...(actClass ? { actClass } : {})
   });
-  const sessionContextEntry = host.activeRunControls.get("session-context");
+  const sessionContextEntry = host.activeRunControls.get("session-context" satisfies RunControlKey);
   const sessionContextHasTodos =
     messageContentText(sessionContextEntry?.message.content).includes("todos:") ?? false;
   const todoTailReminder = buildOrchestratorTodoTailReminder(

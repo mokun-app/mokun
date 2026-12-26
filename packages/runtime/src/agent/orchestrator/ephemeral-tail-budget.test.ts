@@ -16,6 +16,10 @@ import type { RunControlEntry } from "./phases/run-control-types.js";
 import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import { RunHandleState } from "./host-run-state.js";
 import { SubmitInputState } from "./host-submit-input-state.js";
+import type { RunControlKey } from "./run-control-keys.js";
+
+/** A key outside the product list, for tests of the plane itself. */
+const testKey = (name: string): RunControlKey => name as RunControlKey;
 
 function runHandles(loopCtx: LoopTurnContext, canary: string): RunHandleState {
   const run = new RunHandleState();
@@ -76,9 +80,9 @@ describe("ephemeral tail byte budget", () => {
 
   it("withRunControls defers over-budget controls and serves a clamped tail", () => {
     const host = makeHost();
-    setRunControl(host, "contracts", "[PROJECT CONTRACTS] " + "stable.".repeat(30));
+    setRunControl(host, testKey("contracts"), "[PROJECT CONTRACTS] " + "stable.".repeat(30));
     for (let i = 0; i < 6; i++) {
-      setRunControl(host, `post-effect:${i}`, `scaffold block ${i} ` + "x".repeat(500));
+      setRunControl(host, testKey(`post-effect:${i}`), `scaffold block ${i} ` + "x".repeat(500));
     }
     const rawBytes = [...host.activeRunControls.values()].reduce(
       (n, e) => n + String(e.message.content ?? "").length,
@@ -100,11 +104,11 @@ describe("ephemeral tail byte budget", () => {
     const host = makeHost();
     setRunControl(
       host,
-      "attachment-evidence:current",
+      testKey("attachment-evidence:current"),
       "[ATTACHMENT_EVIDENCE]\n" + "i".repeat(1_100),
       { oneShot: true }
     );
-    setRunControl(host, "post-effect:deferred", "[TOOL CONTEXT] " + "d".repeat(1_100), {
+    setRunControl(host, testKey("post-effect:deferred"), "[TOOL CONTEXT] " + "d".repeat(1_100), {
       oneShot: true
     });
 
@@ -138,7 +142,7 @@ describe("ephemeral tail byte budget", () => {
     const directives = "[ACTIVE SKILL TURN DIRECTIVES]\n" + "visual variant rule. ".repeat(115);
     expect(Buffer.byteLength(directives, "utf8")).toBeGreaterThan(EPHEMERAL_TAIL_BYTE_BUDGET);
     beginRunControls(host, [{ role: "system", content: directives }]);
-    setRunControl(host, "post-effect:note", "[TOOL CONTEXT] " + "n".repeat(300), {
+    setRunControl(host, testKey("post-effect:note"), "[TOOL CONTEXT] " + "n".repeat(300), {
       oneShot: true
     });
 
@@ -165,7 +169,7 @@ describe("ephemeral tail byte budget", () => {
     const control = { key: "post-effect:note", message, commanding: false };
     expect(controlWriteBytes(host, control)).toBe(Buffer.byteLength(message.content, "utf8"));
 
-    setRunControl(host, "post-effect:note", message.content);
+    setRunControl(host, testKey("post-effect:note"), message.content);
     const held = host.activeRunControls.get("post-effect:note")!;
     withRunControls(host, []);
     const written = Buffer.byteLength(String(held.message.content), "utf8");
@@ -181,7 +185,7 @@ describe("ephemeral tail byte budget", () => {
       getActiveTodoObligationEpochId: undefined
     }) as unknown as Parameters<typeof appendEphemeralTails>[0] & Host;
     const input = { researchOnlyTurn: false } as Parameters<typeof appendEphemeralTails>[1];
-    setRunControl(host, "contracts", "[PROJECT CONTRACTS] " + "stable.".repeat(230));
+    setRunControl(host, testKey("contracts"), "[PROJECT CONTRACTS] " + "stable.".repeat(230));
 
     const first = withRunControls(host, []);
     expect(first).toHaveLength(1);
@@ -195,7 +199,7 @@ describe("ephemeral tail byte budget", () => {
 
   it("does not drop when the arbitrated tail already fits", () => {
     const host = makeHost();
-    setRunControl(host, "hint", "[TOOL CONTEXT] short");
+    setRunControl(host, testKey("hint"), "[TOOL CONTEXT] short");
     expect(withRunControls(host, []).length).toBe(1);
     expect(host.activeRunControls.has("hint")).toBe(true);
   });
@@ -358,7 +362,7 @@ describe("ephemeral tail byte budget", () => {
     });
     setRunControl(
       host,
-      "attachment-evidence:current",
+      testKey("attachment-evidence:current"),
       "[ATTACHMENT_EVIDENCE]\n" + "i".repeat(1_250)
     );
     const evidence = "The checker found a mismatch. ".repeat(30);

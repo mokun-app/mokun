@@ -24,6 +24,7 @@ import {
 } from "./run-controls-render.js";
 import { retireStaleRecoveryControls, selectRunControls } from "./run-controls-select.js";
 import { applyRunControl, makeRunControlEntry } from "./run-controls-write.js";
+import type { RunControlKey } from "./run-control-keys.js";
 
 /** Everything the run-control modules read or write on the host. */
 export type RunControlHost = Pick<
@@ -80,7 +81,7 @@ export function beginRunControls(host: RunControlHost, messages: ProviderMessage
 
 export function setRunControl(
   host: RunControlHost,
-  key: string,
+  key: RunControlKey,
   content: string,
   options?: RunControlOptions
 ): void {
@@ -89,7 +90,7 @@ export function setRunControl(
 
 export function setStructuredRunControl(
   host: RunControlHost,
-  key: string,
+  key: RunControlKey,
   state: RunControlState,
   options?: RunControlOptions
 ): void {
@@ -145,13 +146,21 @@ export function withRunControls(
   return deliverControlsToHistory(host, messages, selectRunControls(host));
 }
 
+/** Remove the control set under `key`; a key that is not set is left alone. */
+export function clearRunControl(
+  host: Pick<RunControlHost, "activeRunControls">,
+  key: RunControlKey
+): void {
+  host.activeRunControls.delete(key);
+}
+
 /**
  * Mark a recovery run-control resolved so the next `withRunControls` drops it.
  * Call sites that clear the underlying recovery condition (anchor write landed,
  * etc.) must retire the dominant control or it starves verification_follow_ups
  * for the rest of the submit.
  */
-export function retireRecoveryRunControl(host: RunControlHost, key: string): void {
+export function retireRecoveryRunControl(host: RunControlHost, key: RunControlKey): void {
   const entry = host.activeRunControls.get(key);
   if (!entry) return;
   entry.resolved = true;

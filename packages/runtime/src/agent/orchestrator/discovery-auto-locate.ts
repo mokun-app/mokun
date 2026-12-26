@@ -25,6 +25,7 @@ import { failOpenBounds, withLearnedDeadline } from "../../utils/deadline.js";
 import { opClass } from "../../utils/learned-deadline.js";
 import { latinEquivalentLength } from "../../utils/text-segmentation.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
+import type { RunControlKey } from "./run-control-keys.js";
 
 export const HIGH_RUNG_AUTO_LOCATE_CONTROL_KEY = "high-rung-auto-locate";
 
@@ -83,7 +84,7 @@ export async function maybeApplyHighRungAutoLocate(input: {
   workspaceRoot: string;
   /** Surface tools, so injected guidance names only reachable exits. */
   registryToolNames?: readonly string[];
-  inject: (key: string, text: string) => void;
+  inject: (key: RunControlKey, text: string) => void;
 }): Promise<HighRungAutoLocateResult> {
   const { loopCtx } = input;
   const exitTools = resolveHighRungExitTools(input.registryToolNames);

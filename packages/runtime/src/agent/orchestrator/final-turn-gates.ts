@@ -34,6 +34,7 @@ import {
   type FinalTurnGateInput,
   type FinalTurnSignals
 } from "./final-turn-gate-context.js";
+import type { RunControlKey } from "./run-control-keys.js";
 
 export {
   buildFinalTurnGateContext,
@@ -67,7 +68,7 @@ export type FinalTurnGateAction =
   | {
       kind: "discard_retry";
       code: string;
-      controlKey: string;
+      controlKey: RunControlKey;
       controlMessage: string;
     }
   /**

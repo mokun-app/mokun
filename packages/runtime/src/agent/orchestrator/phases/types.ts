@@ -43,6 +43,7 @@ import type { ToolSurfaceState } from "../host-tool-surface-state.js";
 import type { SubmitCounterState } from "../host-submit-counters-state.js";
 import type { SubmitInputState } from "../host-submit-input-state.js";
 import { type RunControlEntry } from "./run-control-types.js";
+import type { RunControlKey } from "../run-control-keys.js";
 
 /** Provider-neutral control stored before an adapter chooses its wire role. */
 export type { ProviderControlBlock } from "../../../provider/history-message-sanitizer.js";
@@ -141,7 +142,7 @@ export interface OrchestratorControl {
   /** The one post-compaction step — call after EVERY structural compaction (summary absent for retention). */
   afterStructuralCompaction(bridgeSummary?: string, rehydrationMaxTokens?: number): Promise<void>;
   resetSubmitRecoveryBudget(budgetKey: string): void;
-  setRunControl(key: string, content: string, options?: RunControlOptions): void;
+  setRunControl(key: RunControlKey, content: string, options?: RunControlOptions): void;
   setStatus(status: import("../types.js").OrchestratorStatus): void;
   withRunControls(messages: ProviderMessage[]): ProviderMessage[];
 }

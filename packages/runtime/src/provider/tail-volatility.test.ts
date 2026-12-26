@@ -12,7 +12,7 @@ describe("tail volatility (4-10)", () => {
     expect(classifyTailVolatility("## SESSION CONTEXT (harness)\nTurn 3")).toBe(2);
     expect(classifyTailVolatility("[CONTEXT BUDGET — 66% of ~20,000 tokens] …")).toBe(2);
     expect(classifyTailVolatility("[TASK TRACKER]\n- [ ] do the thing")).toBe(2);
-    expect(classifyTailVolatility("x", "session-manifest")).toBe(2);
+    expect(classifyTailVolatility("x", "session-context")).toBe(2);
     expect(classifyTailVolatility("x", "context-budget")).toBe(2);
   });
 
@@ -20,14 +20,13 @@ describe("tail volatility (4-10)", () => {
     expect(classifyTailVolatility("[TOOL CONTEXT]\ninventory …")).toBe(1);
     expect(classifyTailVolatility("[RESEARCH MODE] …")).toBe(1);
     expect(classifyTailVolatility("[WORKPLAN — HOST NORMALIZED] …")).toBe(1);
-    expect(classifyTailVolatility("x", "task-nudge")).toBe(1);
+    expect(classifyTailVolatility("x", "tool-context")).toBe(1);
   });
 
   it("ranks other blocks lowest (stable-first)", () => {
     expect(classifyTailVolatility("[PROJECT CONTRACTS] …")).toBe(0);
     expect(classifyTailVolatility("model family hint")).toBe(0);
-    expect(classifyTailVolatility("x", "occupancy")).toBe(0);
-    expect(isDerivedContextTailBlock("[WORKSPACE OCCUPANCY] empty.", "occupancy")).toBe(true);
+    expect(isDerivedContextTailBlock("x", "repo-context-map")).toBe(true);
   });
 
   it("sorts stable before volatile", () => {
@@ -35,10 +34,10 @@ describe("tail volatility (4-10)", () => {
       { content: "[TASK TRACKER]\ntodos", key: "todo" },
       { content: "[PROJECT CONTRACTS] …", key: "post-effect:0" },
       { content: "[TOOL CONTEXT]\ninventory", key: "tool" },
-      { content: "## SESSION CONTEXT\nTurn 9", key: "session-manifest" }
+      { content: "## SESSION CONTEXT\nTurn 9", key: "session-context" }
     ];
     const sorted = [...items].sort(compareTailVolatility);
-    expect(sorted.map((i) => i.key)).toEqual(["post-effect:0", "tool", "todo", "session-manifest"]);
+    expect(sorted.map((i) => i.key)).toEqual(["post-effect:0", "tool", "todo", "session-context"]);
   });
 
   it("recognizes attachment markers nested in collapsed submit context", () => {

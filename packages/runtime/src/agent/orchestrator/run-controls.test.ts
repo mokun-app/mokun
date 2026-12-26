@@ -41,6 +41,10 @@ import {
 import { formatAutoVerifyReport } from "../harness-auto-verify.js";
 import { RunHandleState } from "./host-run-state.js";
 import { SubmitInputState } from "./host-submit-input-state.js";
+import type { RunControlKey } from "./run-control-keys.js";
+
+/** A key outside the product list, for tests of the plane itself. */
+const testKey = (name: string): RunControlKey => name as RunControlKey;
 
 function runHandles(loopCtx: LoopTurnContext, canary: string): RunHandleState {
   const run = new RunHandleState();
@@ -117,8 +121,8 @@ describe("run controls", () => {
 
   it("serves every active control at the tail, stable before volatile (4-10)", () => {
     const host = makeHost();
-    setRunControl(host, "session-manifest", "## SESSION CONTEXT (harness)\nTurn 3");
-    setRunControl(host, "contracts", "[PROJECT CONTRACTS] ok");
+    setRunControl(host, "session-context", "## SESSION CONTEXT (harness)\nTurn 3");
+    setRunControl(host, testKey("contracts"), "[PROJECT CONTRACTS] ok");
     setRunControl(host, "context-budget", "[CONTEXT BUDGET — 66% of ~20,000 tokens] trim");
     expect(served(host)).toEqual([
       "[PROJECT CONTRACTS] ok",
@@ -222,8 +226,8 @@ describe("run controls", () => {
 
   it("replaces an expiring entry when it is re-set non-expiring with identical content", () => {
     const host = makeHost();
-    setRunControl(host, "detour", "browse now", { ttlTurns: 1 });
-    setRunControl(host, "detour", "browse now");
+    setRunControl(host, testKey("detour"), "browse now", { ttlTurns: 1 });
+    setRunControl(host, testKey("detour"), "browse now");
     expect(host.activeRunControls.get("detour")?.ttlTurns).toBeUndefined();
     expect(served(host)).toEqual(["browse now"]);
     expect(served(host)).toEqual(["browse now"]);
@@ -324,9 +328,9 @@ describe("run controls", () => {
 
   it("does not deduplicate expiring controls — re-setting them extends the TTL", () => {
     const host = makeHost();
-    setRunControl(host, "detour", "browse now", { ttlTurns: 2 });
+    setRunControl(host, testKey("detour"), "browse now", { ttlTurns: 2 });
     withRunControls(host, []); // timesServed → 1
-    setRunControl(host, "detour", "browse now", { ttlTurns: 2 });
+    setRunControl(host, testKey("detour"), "browse now", { ttlTurns: 2 });
     // Refreshed rather than skipped, so it survives another two turns.
     expect(served(host)).toEqual(["browse now"]);
     expect(served(host)).toEqual(["browse now"]);
@@ -335,8 +339,8 @@ describe("run controls", () => {
 
   it("lets a oneShot control through even when the text is already active", () => {
     const host = makeHost();
-    setRunControl(host, "ambient", "check the tests");
-    setRunControl(host, "urgent", "check the tests", { oneShot: true });
+    setRunControl(host, testKey("ambient"), "check the tests");
+    setRunControl(host, testKey("urgent"), "check the tests", { oneShot: true });
     expect(served(host)).toEqual(["check the tests", "check the tests"]);
     expect(served(host)).toEqual(["check the tests"]);
   });
@@ -477,7 +481,7 @@ describe("run controls", () => {
     ];
     for (const ordering of orderings) {
       const host = makeHost();
-      for (const [key, content] of ordering) setRunControl(host, key, content);
+      for (const [key, content] of ordering) setRunControl(host, testKey(key), content);
       const dominant = served(host).filter(
         (text) => text.includes("[RECOVERY MODE:") || text.includes("[AUTO VERIFY]")
       );
@@ -489,9 +493,13 @@ describe("run controls", () => {
 
   it("refreshes insertion order when an existing key is replaced", () => {
     const host = makeHost();
-    setRunControl(host, "first", "[RECOVERY MODE: first] first", { family: "recovery" });
-    setRunControl(host, "second", "[RECOVERY MODE: second] second", { family: "recovery" });
-    setRunControl(host, "first", "[RECOVERY MODE: first] refreshed", { family: "recovery" });
+    setRunControl(host, testKey("first"), "[RECOVERY MODE: first] first", { family: "recovery" });
+    setRunControl(host, testKey("second"), "[RECOVERY MODE: second] second", {
+      family: "recovery"
+    });
+    setRunControl(host, testKey("first"), "[RECOVERY MODE: first] refreshed", {
+      family: "recovery"
+    });
 
     const tail = served(host);
     expect(tail).toEqual(["[RECOVERY MODE: first] refreshed"]);
@@ -502,8 +510,14 @@ describe("run controls", () => {
     const first = buildWriteRecoveryMode("src/first.ts");
     const second = buildVerificationBlockedRecoveryMode("the final check failed");
 
-    setStructuredRunControl(host, "first-recovery", { kind: "recovery-mode", mode: first });
-    setStructuredRunControl(host, "second-recovery", { kind: "recovery-mode", mode: second });
+    setStructuredRunControl(host, testKey("first-recovery"), {
+      kind: "recovery-mode",
+      mode: first
+    });
+    setStructuredRunControl(host, testKey("second-recovery"), {
+      kind: "recovery-mode",
+      mode: second
+    });
 
     expect(host.run.activeLoopCtx?.activeRecoveryMode?.kind).toBe(second.kind);
     expect(host.activeRunControls.has("first-recovery")).toBe(false);
@@ -514,7 +528,7 @@ describe("run controls", () => {
   it("retires the model-facing recovery when the active mode is cleared", () => {
     const host = makeHost();
     const mode = buildWriteRecoveryMode("src/app.ts");
-    setStructuredRunControl(host, "recovery", { kind: "recovery-mode", mode });
+    setStructuredRunControl(host, testKey("recovery"), { kind: "recovery-mode", mode });
 
     host.run.activeLoopCtx!.clearRecoveryMode();
     expect(served(host)).toEqual([]);
@@ -614,7 +628,7 @@ describe("run controls", () => {
   it("retires a dominant recovery control via predicate without registrar help (docs §15.3)", () => {
     const host = makeHost();
     host.run.activeLoopCtx!.qaGateState.anchorRecoveryRequired = true;
-    setRunControl(host, "recovery:anchor-test", "[RECOVERY] fix the anchor", {
+    setRunControl(host, testKey("recovery:anchor-test"), "[RECOVERY] fix the anchor", {
       family: "recovery",
       isResolved: (ctx) => !ctx.anchorRecoveryRequired
     });
@@ -637,9 +651,14 @@ describe("run controls", () => {
         analysisReady: true
       }
     ]);
-    setRunControl(host, "safety-block", "[BLOCKED] resolve the blocking safety condition", {
-      family: "safety_block"
-    });
+    setRunControl(
+      host,
+      testKey("safety-block"),
+      "[BLOCKED] resolve the blocking safety condition",
+      {
+        family: "safety_block"
+      }
+    );
     setRunControl(host, "tabular-read-redirect", "[TABULAR READ REDIRECT] call run_analysis", {
       oneShot: true,
       family: "recovery",
@@ -673,10 +692,10 @@ describe("run controls", () => {
   it("retires a deferred streak advisory once progress clears its streak", () => {
     const host = makeHost();
     host.run.activeLoopCtx!.explore.setTurns(STREAK_LIMIT);
-    setRunControl(host, "recovery", "[RECOVERY MODE: write] act", { family: "recovery" });
+    setRunControl(host, testKey("recovery"), "[RECOVERY MODE: write] act", { family: "recovery" });
     setStructuredRunControl(
       host,
-      "streak-advisory",
+      testKey("streak-advisory"),
       {
         kind: "advisory",
         family: "optimization_nudge",
@@ -707,7 +726,7 @@ describe("run controls", () => {
     beginRunControls(host, [
       { role: "system", content: `[ATTACHMENT_EVIDENCE]\n${"x".repeat(3_000)}` }
     ]);
-    setRunControl(host, "streak-advisory", "[STREAK] stop rereading", {
+    setRunControl(host, testKey("streak-advisory"), "[STREAK] stop rereading", {
       oneShot: true,
       ttlTurns: 2,
       family: "optimization_nudge",
@@ -753,7 +772,7 @@ describe("run controls", () => {
     const mode = buildWriteRecoveryMode("src/a.ts");
     expect(ctx.armRecoveryMode(mode).outcome).toBe("armed");
     setStructuredRunControl(host, "write-recovery", { kind: "recovery-mode", mode });
-    setRunControl(host, "contracts", "[PROJECT CONTRACTS] ok");
+    setRunControl(host, testKey("contracts"), "[PROJECT CONTRACTS] ok");
     const first = served(host);
     expect(first.some((text) => text.includes("[RECOVERY MODE:"))).toBe(true);
     expect(host.activeRunControls.has("write-recovery")).toBe(true);
@@ -823,7 +842,10 @@ describe("run controls", () => {
     expect(ctx.activeRecoveryMode?.kind).toBe("precision_edit");
 
     const transient = buildStreamRetryRecoveryMode("The write path was cut off mid-argument.");
-    setStructuredRunControl(host, "stream-retry", { kind: "recovery-mode", mode: transient });
+    setStructuredRunControl(host, testKey("stream-retry"), {
+      kind: "recovery-mode",
+      mode: transient
+    });
     // The contract slot is untouched…
     expect(ctx.activeRecoveryMode?.kind).toBe("precision_edit");
     // …but the model still hears why its last generation failed, once.
@@ -882,7 +904,7 @@ describe("run controls", () => {
     (host as { traceRecorder?: unknown }).traceRecorder = {
       record: (e: { type: string }) => events.push(e as never)
     };
-    setRunControl(host, "test:lifecycle", "note text", { oneShot: true });
+    setRunControl(host, testKey("test:lifecycle"), "note text", { oneShot: true });
     withRunControls(host, []); // serves once
     withRunControls(host, []); // oneShot expiry
     const actions = events

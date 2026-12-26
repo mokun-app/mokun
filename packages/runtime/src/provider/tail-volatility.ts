@@ -13,15 +13,7 @@ import { SYSTEM_REMINDER_CLOSE, SYSTEM_REMINDER_OPEN } from "../utils/control-in
 export type TailVolatility = 0 | 1 | 2;
 
 /** Named run-control keys that are derived context, not incident steering. */
-const CONTEXT_TAIL_KEYS = new Set([
-  "session-context",
-  "session-manifest",
-  "tool-context",
-  "repo-context-map",
-  "contracts",
-  "dependency-budget",
-  "occupancy"
-]);
+const CONTEXT_TAIL_KEYS = new Set(["session-context", "tool-context", "repo-context-map"]);
 
 /**
  * Attachment-location blocks ([DOC_CONTEXT], [ATTACHMENT_EVIDENCE]) are the
@@ -46,7 +38,7 @@ export function isAttachmentContextBlock(content: string, key?: string): boolean
       (text.includes('path="') || text.includes("path=`") || text.includes("path="));
     return hasOnlyIdentity;
   }
-  return key?.startsWith("attachment-evidence:") === true;
+  return false;
 }
 
 /**
@@ -99,8 +91,8 @@ export function classifyTailBlock(content: string, key?: string): TailBlockClass
 
 /** Higher = more volatile = later in the served tail. */
 export function classifyTailVolatility(content: string, key?: string): TailVolatility {
-  if (key === "session-context" || key === "session-manifest" || key === "context-budget") return 2;
-  if (key === "task-nudge" || key === "tool-context") return 1;
+  if (key === "session-context" || key === "context-budget") return 2;
+  if (key === "tool-context") return 1;
 
   const text = unwrapTailControlBody(content);
   if (text.startsWith("## SESSION CONTEXT")) return 2;

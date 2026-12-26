@@ -13,6 +13,7 @@ import { verificationOptOut } from "./completion-verification.js";
 import type { OrchestratorHost, StreamTurnOutcome, TurnContext } from "./types.js";
 import type { RecoveryModeState } from "../../policy/recovery/recovery-mode.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
+import type { RunControlKey } from "../run-control-keys.js";
 
 export interface StreamTurnGateInput {
   toolCalls: ProviderToolCall[];
@@ -30,7 +31,7 @@ export interface StreamTurnGateHelpers {
   reasoningContentForTurn: string | undefined;
   finishVisibleChatTurn: () => void;
   setRecoveryControl: (
-    key: string,
+    key: RunControlKey,
     mode: RecoveryModeState,
     options?: { oneShot?: boolean; ttlTurns?: number }
   ) => void;
@@ -40,7 +41,7 @@ export interface StreamTurnGateHelpers {
    * exit with a visible answer instead of being told to call a tool.
    */
   setStreamRetryText: (
-    key: string,
+    key: RunControlKey,
     summary: string,
     options?: { oneShot?: boolean; ttlTurns?: number; answerAllowed?: boolean }
   ) => void;

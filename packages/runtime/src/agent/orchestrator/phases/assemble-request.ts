@@ -49,6 +49,7 @@ import { drainSteeredUserInput } from "./assemble-request-steer.js";
 import { renderProviderControlBlock } from "../../../provider/history-message-sanitizer.js";
 import { type TurnToolSurface, publishSettledRequest } from "./assemble-request-publish.js";
 import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
+import { clearRunControl } from "../run-controls.js";
 
 const MODEL_CACHE_TTL = 5 * 60 * 1000; // 5 minutes @provenance derived
 
@@ -165,8 +166,6 @@ export function refreshTurnRunControls(
     "bootstrapRecord" | "responseMode" | "taskHarness" | "workplanScope"
   >
 ): void {
-  host.activeRunControls.delete("occupancy");
-  host.activeRunControls.delete("session-manifest");
   if (loopCtx.responseMode === "code") {
     const sessionContext = resolveSessionContextTail(loopCtx, {
       ...(host.getTodos ? { getTodos: host.getTodos } : {}),
@@ -178,25 +177,25 @@ export function refreshTurnRunControls(
     if (sessionContext) {
       host.setRunControl("session-context", sessionContext, { family: "informational_note" });
     } else {
-      host.activeRunControls.delete("session-context");
+      clearRunControl(host, "session-context");
     }
   } else {
-    host.activeRunControls.delete("session-context");
+    clearRunControl(host, "session-context");
   }
   if (host.owner.getApprovalMode?.() === "plan") {
     host.setRunControl("plan-mode", PLAN_MODE_NOTICE, { family: "informational_note" });
   } else {
-    host.activeRunControls.delete("plan-mode");
+    clearRunControl(host, "plan-mode");
   }
   if (host.owner.getTalkMode?.()) {
     host.setRunControl("talk-mode", TALK_MODE_NOTICE, { family: "informational_note" });
   } else {
-    host.activeRunControls.delete("talk-mode");
+    clearRunControl(host, "talk-mode");
   }
   if (host.toolContextReminder) {
     host.setRunControl("tool-context", host.toolContextReminder, { family: "informational_note" });
   } else {
-    host.activeRunControls.delete("tool-context");
+    clearRunControl(host, "tool-context");
   }
 }
 

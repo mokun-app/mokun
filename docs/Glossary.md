@@ -293,7 +293,7 @@ Three words come up in every entry:
 ## Run control
 
 - **Meaning:** a model-facing steering item for one submit (a recovery mode, a todo reminder, a research note). Controls are selected each turn (expiry, one dominant [voice](#voice), a byte budget) and then written append-only into history where they were served, once per content, so the next request still starts with the previous one.
-- **Owners:** `agent/orchestrator/run-controls.ts`, `agent/orchestrator/control-arbitration.ts`, `agent/orchestrator/run-control-delivery.ts`, `agent/orchestrator/run-control-pressure.ts`.
+- **Owners:** `agent/orchestrator/run-controls.ts`, `agent/orchestrator/run-control-keys.ts` (every key, one list), `agent/orchestrator/control-arbitration.ts`, `agent/orchestrator/run-control-delivery.ts`, `agent/orchestrator/run-control-pressure.ts`.
 
 ## Served prefix
 

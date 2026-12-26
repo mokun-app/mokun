@@ -73,6 +73,7 @@ import {
   transitionTurnImpl
 } from "./orchestrator-delegates.js";
 import { runUserInitiatedCompaction } from "./user-compaction.js";
+import type { RunControlKey } from "./run-control-keys.js";
 
 export type { OrchestratorStatus, AgentOrchestratorConfig };
 export type { RunControlEntry };
@@ -297,7 +298,7 @@ export class AgentOrchestrator extends AgentOrchestratorState {
     this.submitInput.setAttachmentEvidenceTargets(targets);
   }
 
-  setRunControl(key: string, content: string, options?: RunControlOptions): void {
+  setRunControl(key: RunControlKey, content: string, options?: RunControlOptions): void {
     setRunControlImpl(this, key, content, options);
   }
 

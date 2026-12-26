@@ -18,6 +18,7 @@ import type { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { FILE_WRITE_TOOLS } from "../../../tools/tool-effects.js";
 import type { PreRunTreeSource } from "../types.js";
 import type { RecoveryCeiling, RecoveryEvent } from "../recovery/recovery-engine.js";
+import type { RunControlKey } from "../run-control-keys.js";
 
 export interface ExecutedToolResult {
   id: string;
@@ -94,12 +95,12 @@ export const FAILING_BATCHES_ABSOLUTE_KEY = "loop_global:failures_absolute";
 export interface PostToolEffectsSink {
   addSystemMessage(content: string): void;
   addStructuredControl(
-    key: string,
+    key: RunControlKey,
     state: import("../phases/run-control-types.js").RunControlState,
     options?: import("../run-controls.js").RunControlOptions
   ): void;
   /** Retire a recovery run-control once its condition has cleared. */
-  retireRunControl?(key: string): void;
+  retireRunControl?(key: RunControlKey): void;
 }
 
 export interface ApplyRegularToolPostEffectsOptions {

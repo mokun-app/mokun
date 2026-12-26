@@ -15,10 +15,11 @@ import {
   type GuardPolicyAction,
   type PolicyGuardSink
 } from "../../policy/pre-guard-policy.js";
+import type { RunControlKey } from "../run-control-keys.js";
 
 export interface ToolGuardSink extends PolicyGuardSink {
   addStructuredControl(
-    key: string,
+    key: RunControlKey,
     state: import("../phases/run-control-types.js").RunControlState,
     options?: import("../run-controls.js").RunControlOptions
   ): void;
