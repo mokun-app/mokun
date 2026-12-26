@@ -1,4 +1,4 @@
-# @mokun/cli
+# @mokun/host
 
 Purpose:
 

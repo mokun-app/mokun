@@ -10,7 +10,7 @@
     "outcome": "baseline-recorded",
     "assertions": [
       "Swift XCTest: RuntimeManager.isInert prevents side-effectful boot under XCTestConfigurationFilePath / MOKUN_INERT (L8)",
-      "packages/cli lockfile.test.ts: stale-lease reap requires identity mismatch or dead heartbeat, never assumption-kill"
+      "packages/host lockfile.test.ts: stale-lease reap requires identity mismatch or dead heartbeat, never assumption-kill"
     ]
   }
 }

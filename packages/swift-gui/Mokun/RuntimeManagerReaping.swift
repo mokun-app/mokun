@@ -191,9 +191,9 @@ extension RuntimeManager {
     private nonisolated static func killOrphanedRuntimeProcesses(skippingPids: Set<Int32>) {
         let ownPid = ProcessInfo.processInfo.processIdentifier
 
-        guard let candidatePids = runPgrep(arguments: ["-f", "cli-dist/bin.js gui run"]) else {
-            return
-        }
+        // An orphan an older app left behind still runs under the old folder name.
+        let candidatePids = ["host-dist/bin.js gui run", "cli-dist/bin.js gui run"]
+            .flatMap { runPgrep(arguments: ["-f", $0]) ?? [] }
 
         for pid in candidatePids where pid > 0 && pid != ownPid && !skippingPids.contains(pid) {
             guard processPpid(pid) == 1 else { continue }
@@ -249,6 +249,9 @@ extension RuntimeManager {
     private nonisolated static func isMokunRuntimeCommand(_ command: String) -> Bool {
         guard !command.isEmpty else { return false }
         let markers = [
+            "host/dist/bin.js",
+            "host-dist/bin.js",
+            // A runtime an older app started is still running under its old folder name.
             "cli/dist/bin.js",
             "cli-dist/bin.js",
             " gui run",

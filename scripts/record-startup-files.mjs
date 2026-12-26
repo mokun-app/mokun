@@ -18,12 +18,12 @@ const PRELOAD = path.join(
 );
 
 /**
- * Runs `<runtimeDir>/cli-dist/bin.js --version` with the staged Node and a
+ * Runs `<runtimeDir>/host-dist/bin.js --version` with the staged Node and a
  * load hook; its static import graph is what every start loads first. The
  * process runs in a throw-away home so it touches no user data. Returns the
  * recorded files.
  */
-export function recordStartupFiles({ runtimeDir, nodeExecutable, entry = "cli-dist/bin.js" }) {
+export function recordStartupFiles({ runtimeDir, nodeExecutable, entry = "host-dist/bin.js" }) {
   const out = path.join(runtimeDir, STARTUP_FILES_NAME);
   const home = mkdtempSync(path.join(os.tmpdir(), "mokun-startup-files-"));
   try {

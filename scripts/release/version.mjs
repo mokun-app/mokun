@@ -25,14 +25,14 @@ export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url
 const WORKSPACES = [
   "packages/core",
   "packages/runtime",
-  "packages/cli",
+  "packages/host",
   "packages/codegraph",
   "apps/tauri-gui"
 ];
 const OWN_PACKAGES = new Set([
   "@mokun/core",
   "@mokun/runtime",
-  "@mokun/cli",
+  "@mokun/host",
   "@mokun/codegraph",
   "@mokun/tauri-gui"
 ]);

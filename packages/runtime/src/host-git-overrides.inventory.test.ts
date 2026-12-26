@@ -59,7 +59,7 @@ export function startsGitWithoutOverrides(source: string): boolean {
 describe("host git overrides", () => {
   it("every file that starts git imports host-git or is a reviewed exception", async () => {
     const hits: string[] = [];
-    for (const pkg of ["runtime", "cli"]) {
+    for (const pkg of ["runtime", "host"]) {
       const files = await findWorkspaceFiles({
         workspaceRoot: path.join(ROOT, "packages", pkg, "src"),
         limit: Number.MAX_SAFE_INTEGER,

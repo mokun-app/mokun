@@ -332,7 +332,7 @@ describe("REQUIRED_SIDECAR_FILES", () => {
   it("lists only files a build of this repo produces", () => {
     const sourceOf = (required) => {
       const [dist, ...rest] = required.split("/");
-      const pkg = dist === "cli-dist" ? "cli" : "runtime";
+      const pkg = dist === "host-dist" ? "host" : "runtime";
       return path.join(
         fileURLToPath(new URL(`../../../packages/${pkg}/src`, import.meta.url)),
         rest.join("/").replace(/\.js$/, ".ts")

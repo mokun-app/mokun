@@ -9,7 +9,7 @@
   "expected": {
     "outcome": "baseline-recorded",
     "assertions": [
-      "packages/cli lockfile.test.ts: buildHash mismatch warns and protocolVersion mismatch blocks connect — dist drift is visible (L6)"
+      "packages/host lockfile.test.ts: buildHash mismatch warns and protocolVersion mismatch blocks connect — dist drift is visible (L6)"
     ]
   }
 }

@@ -228,7 +228,7 @@ export function pruneForeignNativeBinaries(nodeModulesDir, platform, arch, log) 
 /**
  * Drop `node_modules/.bin` shims and dangling symlinks.
  *
- * The backend is launched as `node cli-dist/bin.js`, never through a `.bin`
+ * The backend is launched as `node host-dist/bin.js`, never through a `.bin`
  * shim, and optional packages leave dangling bin entries (pruned targets,
  * skipped optional deps). Packaging tools that resolve every resource path
  * (Tauri) fail on dangling links, and the shims are dead weight regardless.
@@ -321,7 +321,7 @@ export function stageBackendBundle({
   log = console.error
 }) {
   const distSources = [
-    ["packages/cli/dist", "cli-dist"],
+    ["packages/host/dist", "host-dist"],
     ["packages/runtime/dist", "runtime-dist"],
     ["packages/core/dist", "core-dist"]
   ];
@@ -364,7 +364,7 @@ export function stageBackendBundle({
   if (!skipInstall) {
     const stage = mkdtempSync(path.join(os.tmpdir(), "mokun-backend-stage-"));
     try {
-      cpSync(path.join(root, "packages/cli/package.json"), path.join(stage, "package.json"), {
+      cpSync(path.join(root, "packages/host/package.json"), path.join(stage, "package.json"), {
         recursive: false
       });
       run(process.execPath, [

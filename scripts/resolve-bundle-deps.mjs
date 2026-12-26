@@ -66,7 +66,7 @@ for (const [name, version] of Object.entries(stagePkg.dependencies ?? {})) {
   const locked = exactFromLock(name);
   if (!locked) {
     console.error(
-      `✗ ${name} not found in monorepo package-lock.json — add it to packages/cli or packages/runtime and run npm install`
+      `✗ ${name} not found in monorepo package-lock.json — add it to packages/host or packages/runtime and run npm install`
     );
     process.exit(1);
   }

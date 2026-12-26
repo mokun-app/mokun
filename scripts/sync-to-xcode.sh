@@ -33,7 +33,7 @@ echo "▸ Building packages..."
 cd "$ROOT"
 npm run build --workspace packages/core    2>&1 | grep -v "^$" || true
 npm run build --workspace packages/runtime 2>&1 | grep -v "^$" || true
-npm run build --workspace packages/cli     2>&1 | grep -v "^$" || true
+npm run build --workspace packages/host     2>&1 | grep -v "^$" || true
 echo "  ✓ Build complete"
 
 # ── 2. Sync dist files ────────────────────────────────────────────────────────
@@ -45,24 +45,24 @@ rsync -a --delete --exclude 'symbols/*.wasm' \
   "$ROOT/packages/runtime/dist/" \
   "$DEST/runtime-dist/"
 
-# cli-dist: the @mokun/cli compiled output (gui-server.js, bin.js, etc.)
+# host-dist: the @mokun/host compiled output (gui-server.js, bin.js, etc.)
 rsync -a --delete \
-  "$ROOT/packages/cli/dist/" \
-  "$DEST/cli-dist/"
+  "$ROOT/packages/host/dist/" \
+  "$DEST/host-dist/"
 
 # core-dist: the @mokun/core compiled output
 rsync -a --delete \
   "$ROOT/packages/core/dist/" \
   "$DEST/core-dist/"
 
-# The code that runs: cli-dist imports the installed @mokun packages, not runtime-dist.
+# The code that runs: host-dist imports the installed @mokun packages, not runtime-dist.
 for pkg in runtime core; do
   rsync -a --delete "$ROOT/packages/$pkg/dist/" "$DEST/node_modules/@mokun/$pkg/dist/"
   cp "$ROOT/packages/$pkg/package.json" "$DEST/node_modules/@mokun/$pkg/package.json"
 done
 
 # Same exclusions as the full bundler (tests compile into dist; the app ships none).
-node "$ROOT/scripts/prune-dist-tests.mjs" "$DEST/runtime-dist" "$DEST/cli-dist" "$DEST/core-dist" \
+node "$ROOT/scripts/prune-dist-tests.mjs" "$DEST/runtime-dist" "$DEST/host-dist" "$DEST/core-dist" \
   "$DEST/node_modules/@mokun/runtime/dist" "$DEST/node_modules/@mokun/core/dist"
 
 # Same entry-point bundles as the full bundler.
@@ -75,7 +75,7 @@ echo "  ✓ Sync complete"
 # /health report identify this build (same fingerprint as bundle-runtime.sh).
 echo "▸ Refreshing manifest..."
 BUILD_HASH="$(
-  find "$DEST/cli-dist" "$DEST/runtime-dist" "$DEST/core-dist" -type f -name '*.js' -print0 2>/dev/null \
+  find "$DEST/host-dist" "$DEST/runtime-dist" "$DEST/core-dist" -type f -name '*.js' -print0 2>/dev/null \
     | LC_ALL=C sort -z \
     | xargs -0 shasum -a 256 2>/dev/null \
     | shasum -a 256 \
@@ -85,7 +85,7 @@ BUILD_HASH="$(
 cat > "$DEST/manifest.json" <<EOF
 {
   "version": "$(node -e "process.stdout.write(require('./package.json').version)" 2>/dev/null || echo "0.0.0")",
-  "entry": "cli-dist/bin.js",
+  "entry": "host-dist/bin.js",
   "buildHash": "$BUILD_HASH",
   "builtAt": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
 }

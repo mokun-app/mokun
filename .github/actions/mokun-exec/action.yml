@@ -55,10 +55,10 @@ runs:
         if [ "$MOKUN_VERSION" = "local" ]; then
           repo="$(cd "$GITHUB_ACTION_PATH/../../.." && pwd)"
           # The real build (runtime copies non-TS assets such as hash-anchors.dict).
-          (cd "$repo" && npm ci && npm run build -w packages/runtime && npm run build -w packages/cli)
-          echo "MOKUN_BIN=node $repo/packages/cli/dist/bin.js" >> "$GITHUB_ENV"
+          (cd "$repo" && npm ci && npm run build -w packages/runtime && npm run build -w packages/host)
+          echo "MOKUN_BIN=node $repo/packages/host/dist/bin.js" >> "$GITHUB_ENV"
         else
-          npm install -g "@mokun/cli@$MOKUN_VERSION"
+          npm install -g "@mokun/host@$MOKUN_VERSION"
           echo "MOKUN_BIN=mokun" >> "$GITHUB_ENV"
         fi
     - name: Run task

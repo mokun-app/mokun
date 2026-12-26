@@ -27,7 +27,7 @@ const check = (label, ok, detail = "") => {
 const child = spawn(
   "node",
   [
-    path.join(repoRoot, "packages/cli/dist/bin.js"),
+    path.join(repoRoot, "packages/host/dist/bin.js"),
     "gui",
     "run",
     "--workspace",
@@ -126,9 +126,7 @@ const deleteLabel = await page
   .first()
   .getAttribute("aria-label")
   .catch(() => null);
-const deleteBtn = page
-  .locator("[aria-label^='Delete '], [aria-label^='Delete e2e']")
-  .first();
+const deleteBtn = page.locator("[aria-label^='Delete '], [aria-label^='Delete e2e']").first();
 await deleteBtn.click();
 await page.waitForTimeout(300);
 const confirmBtn = page.locator("[aria-label^='Confirm delete']");
@@ -141,7 +139,10 @@ if ((await confirmBtn.count()) > 0) {
 }
 
 // ── 2. Memory ───────────────────────────────────────────────────────────────
-await page.getByRole("button", { name: /^Customize/ }).first().click();
+await page
+  .getByRole("button", { name: /^Customize/ })
+  .first()
+  .click();
 await page.getByRole("menuitem", { name: "Memory", exact: true }).click();
 await page.waitForTimeout(900);
 const memoryRows = await page.locator("[aria-label='Memories'] li").count();
@@ -162,8 +163,7 @@ if ((await firstMemory.count()) > 0) {
     const saved = await wireCall("listMemories", { query: "" });
     check(
       "memory edit persists",
-      Array.isArray(saved.memories) &&
-        saved.memories.some((m) => m.topic.endsWith("v2"))
+      Array.isArray(saved.memories) && saved.memories.some((m) => m.topic.endsWith("v2"))
     );
   } else {
     check("memory edit form opens", false, "no topic field");
@@ -174,7 +174,9 @@ if ((await firstMemory.count()) > 0) {
   const delLabel = await del.getAttribute("aria-label");
   await del.click();
   await page.waitForTimeout(200);
-  const confirmDel = page.locator(`[aria-label='Confirm delete memory ${delLabel?.slice("Delete memory ".length) ?? ""}']`);
+  const confirmDel = page.locator(
+    `[aria-label='Confirm delete memory ${delLabel?.slice("Delete memory ".length) ?? ""}']`
+  );
   if ((await confirmDel.count()) > 0) {
     await confirmDel.first().click();
     await page.waitForTimeout(1200);
@@ -196,12 +198,18 @@ if ((await clearAll.count()) > 0 && (await clearAll.isEnabled())) {
     await confirmClear.click();
     await page.waitForTimeout(1000);
     const afterClear = await wireCall("listMemories", { query: "" });
-    check("memory clear-all", Array.isArray(afterClear.memories) ? afterClear.memories.length === 0 : true);
+    check(
+      "memory clear-all",
+      Array.isArray(afterClear.memories) ? afterClear.memories.length === 0 : true
+    );
   }
 }
 
 // ── 3. MCP ──────────────────────────────────────────────────────────────────
-await page.getByRole("button", { name: /^Customize/ }).first().click();
+await page
+  .getByRole("button", { name: /^Customize/ })
+  .first()
+  .click();
 await page.getByRole("menuitem", { name: "MCP", exact: true }).click();
 await page.waitForTimeout(900);
 const switches = page.locator("[role=switch][aria-label^='Enable MCP server']");
@@ -227,7 +235,10 @@ if (mcpCount > 0) {
 }
 
 // ── 4. Skills ───────────────────────────────────────────────────────────────
-await page.getByRole("button", { name: /^Customize/ }).first().click();
+await page
+  .getByRole("button", { name: /^Customize/ })
+  .first()
+  .click();
 await page.getByRole("menuitem", { name: "Skills", exact: true }).click();
 await page.waitForTimeout(900);
 const skillSwitches = page.locator("[role=switch][aria-label^='Enable skill ']");
@@ -245,7 +256,11 @@ if ((await skillSwitches.count()) > 0) {
 
 // ── 5. Git review + terminal ────────────────────────────────────────────────
 // Files tab lives on the code surface (inspector). Open from chat via icon.
-await page.getByRole("tab", { name: "Files" }).first().click().catch(() => {});
+await page
+  .getByRole("tab", { name: "Files" })
+  .first()
+  .click()
+  .catch(() => {});
 await page.waitForTimeout(800);
 const gitRow = page.locator("[aria-label^='Show changes in ']").first();
 if ((await gitRow.count()) > 0) {
@@ -257,7 +272,11 @@ if ((await gitRow.count()) > 0) {
   check("git panel renders", (await page.getByText("Git working tree").count()) > 0);
 }
 
-await page.getByRole("tab", { name: "Terminal" }).first().click().catch(() => {});
+await page
+  .getByRole("tab", { name: "Terminal" })
+  .first()
+  .click()
+  .catch(() => {});
 await page.waitForTimeout(500);
 await page.locator("[aria-label='Shell command']").fill("echo e2e-terminal");
 await page.getByRole("button", { name: "Run", exact: true }).click();
@@ -273,10 +292,7 @@ await page.waitForTimeout(400);
 const darkRadio = page.getByRole("radio", { name: "Dark" });
 await darkRadio.click();
 await page.waitForTimeout(300);
-check(
-  "appearance theme switch",
-  (await darkRadio.getAttribute("aria-checked")) === "true"
-);
+check("appearance theme switch", (await darkRadio.getAttribute("aria-checked")) === "true");
 
 await page.getByRole("button", { name: "Shell & Hooks" }).first().click();
 await page.waitForTimeout(400);
@@ -284,7 +300,10 @@ const alwaysShow = page.getByRole("radio", { name: "Always show" });
 if ((await alwaysShow.count()) > 0) {
   await alwaysShow.click();
   await page.waitForTimeout(300);
-  check("shell inspector policy switch", (await alwaysShow.getAttribute("aria-checked")) === "true");
+  check(
+    "shell inspector policy switch",
+    (await alwaysShow.getAttribute("aria-checked")) === "true"
+  );
 }
 
 // Generic category: flip a scalar through the schema-driven section.

@@ -7,10 +7,10 @@ final class RuntimeStartupWarmTests: XCTestCase {
     func testListsTheRecordedFilesUnderTheRuntimeRoot() {
         let files = RuntimeStartupWarm.startupFiles(
             root: root,
-            list: "cli-dist/bin.js\nnode_modules/garden-kit/index.js\n\n"
+            list: "host-dist/bin.js\nnode_modules/garden-kit/index.js\n\n"
         )
         XCTAssertEqual(files.map(\.path), [
-            root.appendingPathComponent("cli-dist/bin.js").path,
+            root.appendingPathComponent("host-dist/bin.js").path,
             root.appendingPathComponent("node_modules/garden-kit/index.js").path
         ])
     }
@@ -18,7 +18,7 @@ final class RuntimeStartupWarmTests: XCTestCase {
     func testSkipsLinesThatLeaveTheRoot() {
         let files = RuntimeStartupWarm.startupFiles(
             root: root,
-            list: "../outside.js\n/etc/hosts\ncli-dist/../../escape.js\ncli-dist//bin.js\n"
+            list: "../outside.js\n/etc/hosts\nhost-dist/../../escape.js\nhost-dist//bin.js\n"
         )
         XCTAssertEqual(files, [])
     }

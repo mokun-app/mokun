@@ -16,7 +16,7 @@ the prose reference.
 
 ## Our license
 
-All first-party code (`packages/core`, `packages/runtime`, `packages/cli`,
+All first-party code (`packages/core`, `packages/runtime`, `packages/host`,
 `packages/swift-gui`, `packages/ios-gui`, `packages/MokunGUIKit`,
 `packages/platform-helper`, `apps/tauri-gui`, scripts) is **Apache-2.0**
 (`LICENSE`; root `package.json` → `"license": "Apache-2.0"`;
@@ -151,7 +151,7 @@ licence is recorded in `third-party-assets.json`.
 | wikipedia-mcp                | MIT                       |
 
 Root workspace dependencies (shipped): `clipboardy` (MIT).
-`packages/core` has no third-party runtime deps. `packages/cli` ships `packages/codegraph`: CodeGraph
+`packages/core` has no third-party runtime deps. `packages/host` ships `packages/codegraph`: CodeGraph
 0.9.9 (MIT, Colby Mchenry) imported from source and changed here (`packages/codegraph/UPSTREAM.md`);
 its own runtime dependencies are `chokidar` 4, `ignore` 7, `jsonc-parser` and `picomatch` (all MIT),
 plus the `tree-sitter-wasms` and `web-tree-sitter` copies the runtime uses.

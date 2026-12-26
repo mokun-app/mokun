@@ -107,7 +107,7 @@ describe("check-bundle-freshness", () => {
           lockfileVersion: 3,
           packages: {
             "": {
-              name: "@mokun/cli",
+              name: "@mokun/host",
               dependencies: {
                 "@mokun/runtime": "file:packages/runtime",
                 exceljs: "4.4.0"

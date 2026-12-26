@@ -102,13 +102,13 @@ describe("mokun_run_task — `mokun exec` in a child process", () => {
   });
 
   it("derives the app's runtime env only from a bundle layout", () => {
-    const entry = "/Applications/Mokun.app/Contents/Resources/Resources/runtime/cli-dist/bin.js";
+    const entry = "/Applications/Mokun.app/Contents/Resources/Resources/runtime/host-dist/bin.js";
     expect(bundleExecEnv(entry, {})).toMatchObject({
       MOKUN_RESOURCES: "/Applications/Mokun.app/Contents/Resources/Resources",
       MOKUN_BUNDLE_ROOT: "/Applications/Mokun.app/Contents/Resources/Resources/runtime",
       MOKUN_FORCE_FILE_BACKED_SHELL: "1"
     });
-    expect(bundleExecEnv("/repo/packages/cli/dist/bin.js", {})).toEqual({});
+    expect(bundleExecEnv("/repo/packages/host/dist/bin.js", {})).toEqual({});
     expect(bundleExecEnv(entry, { MOKUN_RESOURCES: "/mine" }).MOKUN_RESOURCES).toBe("/mine");
   });
 

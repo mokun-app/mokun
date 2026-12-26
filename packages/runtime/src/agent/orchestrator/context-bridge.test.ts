@@ -47,7 +47,7 @@ describe("context-bridge fidelity", () => {
     const seed = extractStructuredBridgeSeed([
       {
         role: "user",
-        content: "Edit packages/cli/src/gui-server.ts and keep chatReadOnlyRoots"
+        content: "Edit packages/host/src/gui-server.ts and keep chatReadOnlyRoots"
       }
     ]);
     const bad = `## Goal\n- work\n## Constraints & Preferences\n- (none)\n## Progress\n### Done\n- everything\n### In Progress\n- (none)\n### Blocked\n- (none)\n## Key Decisions\n- (none)\n## Next Steps\n- (none)\n## Critical Context\n- (none)\n## Relevant Files\n- (none)`;

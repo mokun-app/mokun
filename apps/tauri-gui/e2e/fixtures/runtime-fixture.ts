@@ -69,7 +69,7 @@ function isLiveMokunRuntime(pid: number): boolean {
             encoding: "utf8",
             timeout: 2_000
           });
-    return command.includes("cli-dist/bin.js gui run");
+    return command.includes("host-dist/bin.js gui run");
   } catch {
     return false;
   }

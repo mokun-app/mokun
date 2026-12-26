@@ -1,6 +1,6 @@
 //! Bounded UTF-8 ready-line parser for the sidecar startup handshake.
 //!
-//! The CLI (`packages/cli/src/gui-server.ts`) emits exactly one JSON line on
+//! The CLI (`packages/host/src/gui-server.ts`) emits exactly one JSON line on
 //! stdout: `{ port, pid, token, buildHash }`; diagnostics go to stderr. This
 //! parser fails closed on overflow, timeout, early EOF, or invalid JSON and
 //! never returns a partial payload. The token is forwarded to the native

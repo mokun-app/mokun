@@ -18,7 +18,7 @@ How it is wired:
   (default: the macOS presentation).
 - `fixtures/global-setup.ts` — one Vite dev server on a free port for all files.
 
-Run (needs `npm run build` of `packages/cli` once so `packages/cli/dist/bin.js` is current,
+Run (needs `npm run build` of `packages/host` once so `packages/host/dist/bin.js` is current,
 and Playwright's Chromium installed):
 
 ```bash

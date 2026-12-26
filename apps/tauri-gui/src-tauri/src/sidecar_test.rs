@@ -12,14 +12,14 @@ fn temp_dir(label: &str) -> PathBuf {
 fn resolve_finds_the_staged_bundle() {
     let root = temp_dir("resolve");
     let runtime = root.join("runtime");
-    fs::create_dir_all(runtime.join("cli-dist")).unwrap();
-    fs::write(runtime.join("cli-dist/bin.js"), "// entry").unwrap();
+    fs::create_dir_all(runtime.join("host-dist")).unwrap();
+    fs::write(runtime.join("host-dist/bin.js"), "// entry").unwrap();
     let node_name = format!("node{}", std::env::consts::EXE_SUFFIX);
     fs::write(runtime.join(&node_name), "// node").unwrap();
     fs::create_dir_all(runtime.join("node_modules")).unwrap();
 
     let paths = SidecarPaths::resolve(&root, &SidecarEnv::default()).expect("resolved");
-    assert_eq!(paths.cli_entry, runtime.join("cli-dist/bin.js"));
+    assert_eq!(paths.cli_entry, runtime.join("host-dist/bin.js"));
     assert_eq!(paths.node_executable, runtime.join(&node_name));
     assert_eq!(paths.node_modules, Some(runtime.join("node_modules")));
     fs::remove_dir_all(root).ok();

@@ -30,7 +30,7 @@ echo [debug] workspace : %WS%
 echo [debug] waiting for a line like  {"port":...}
 echo.
 cd /d "%RUNTIME%"
-"%RUNTIME%\node.exe" "%RUNTIME%\cli-dist\bin.js" gui run --workspace "%WS%" --port 0
+"%RUNTIME%\node.exe" "%RUNTIME%\host-dist\bin.js" gui run --workspace "%WS%" --port 0
 
 echo.
 echo [debug] backend exited with code %ERRORLEVEL%

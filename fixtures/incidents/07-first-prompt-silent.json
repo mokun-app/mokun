@@ -9,7 +9,7 @@
   "expected": {
     "outcome": "baseline-recorded",
     "assertions": [
-      "packages/cli lockfile.test.ts: authenticated /health handshake with heartbeat gate — a booting server yields to a live incumbent (L8)"
+      "packages/host lockfile.test.ts: authenticated /health handshake with heartbeat gate — a booting server yields to a live incumbent (L8)"
     ]
   }
 }

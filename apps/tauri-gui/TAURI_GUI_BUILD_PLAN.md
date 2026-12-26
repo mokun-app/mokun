@@ -97,7 +97,7 @@ React features
 Principles:
 
 - `packages/runtime` owns business logic and policy.
-- `packages/cli` composes and serves the backend.
+- `packages/host` composes and serves the backend.
 - Rust owns only native lifecycle, transport, credentials, capabilities, safe
   dialogs/opening, preview boundaries and updater integration.
 - React owns presentation and client interaction state.

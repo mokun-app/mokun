@@ -21,7 +21,7 @@ fn temp_dir(label: &str) -> PathBuf {
 fn paths() -> SidecarPaths {
     SidecarPaths {
         node_executable: PathBuf::from("/bundle/runtime/node"),
-        cli_entry: PathBuf::from("/bundle/runtime/cli-dist/bin.js"),
+        cli_entry: PathBuf::from("/bundle/runtime/host-dist/bin.js"),
         bundle_root: PathBuf::from("/bundle/runtime"),
         node_modules: Some(PathBuf::from("/bundle/runtime/node_modules")),
         resources: None,
@@ -51,7 +51,7 @@ fn companion_launch_mirrors_the_swift_argv_and_pins_bind_and_floor() {
     assert_eq!(
         args(&spec),
         [
-            "/bundle/runtime/cli-dist/bin.js",
+            "/bundle/runtime/host-dist/bin.js",
             "gui",
             "run",
             "--companion",
@@ -129,7 +129,7 @@ fn desktop_launch_has_no_companion_flags() {
     assert_eq!(
         args(&spec),
         [
-            "/bundle/runtime/cli-dist/bin.js",
+            "/bundle/runtime/host-dist/bin.js",
             "gui",
             "run",
             "--workspace",

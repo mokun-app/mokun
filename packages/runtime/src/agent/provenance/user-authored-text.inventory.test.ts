@@ -14,7 +14,7 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 const RUNTIME_SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const CLI_SRC = path.resolve(RUNTIME_SRC, "../../cli/src");
+const CLI_SRC = path.resolve(RUNTIME_SRC, "../../host/src");
 const OWNERS = new Set([
   "runtime/agent/session/session-messages.ts",
   "runtime/agent/provenance/user-authored-text.ts"
@@ -83,7 +83,7 @@ describe("user-authored text has one owner", () => {
     const offenders: string[] = [];
     for (const [label, root] of [
       ["runtime", RUNTIME_SRC],
-      ["cli", CLI_SRC]
+      ["host", CLI_SRC]
     ] as const) {
       for (const file of typeScriptFiles(root)) {
         const rel = `${label}/${path.relative(root, file).split(path.sep).join("/")}`;

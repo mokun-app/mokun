@@ -389,11 +389,11 @@ extension RuntimeManager {
 
     /// Single runtime resolution point (§7.7) with an explicit, logged order.
     ///
-    /// Debug builds prefer the repo's freshly built `packages/cli/dist`, so a
+    /// Debug builds prefer the repo's freshly built `packages/host/dist`, so a
     /// stale bundled copy inside Resources can never mask a fix.
     ///
     /// A **release** build resolves the bundled runtime or nothing. It used to
-    /// fall back to scanning `~/Developer/*/mokun/packages/cli/dist` as a last
+    /// fall back to scanning `~/Developer/*/mokun/packages/host/dist` as a last
     /// resort — meaning a shipped `/Applications/Mokun.app` with a damaged bundle
     /// would silently boot a developer checkout instead of saying it is broken.
     /// Set `MOKUN_DEV_RUNTIME=1` to opt back in for a release-configuration build
@@ -467,8 +467,8 @@ extension RuntimeManager {
             // its known entry path. There is intentionally no fallback to any
             // other copy — Resources/runtime is the only runtime in the app.
             let fallbackCandidates: [(URL, String)] = [
-                (resourceURL, "runtime/cli-dist/bin.js"),
-                (resourceURL, "Resources/runtime/cli-dist/bin.js")
+                (resourceURL, "runtime/host-dist/bin.js"),
+                (resourceURL, "Resources/runtime/host-dist/bin.js")
             ]
             for (base, entryRelative) in fallbackCandidates {
                 if let bundle = bundleAt(base: base, entryRelative: entryRelative) {
@@ -496,15 +496,15 @@ extension RuntimeManager {
     func devRuntimeBundle() -> RuntimeBundle? {
         let homeDir = FileManager.default.homeDirectoryForCurrentUser.path
         let devCandidates: [String] = [
-            "\(homeDir)/Developer/mokun/packages/cli/dist/bin.js",
-            "\(homeDir)/dev/mokun/packages/cli/dist/bin.js",
-            "\(homeDir)/projects/mokun/packages/cli/dist/bin.js",
-            "\(homeDir)/code/mokun/packages/cli/dist/bin.js",
+            "\(homeDir)/Developer/mokun/packages/host/dist/bin.js",
+            "\(homeDir)/dev/mokun/packages/host/dist/bin.js",
+            "\(homeDir)/projects/mokun/packages/host/dist/bin.js",
+            "\(homeDir)/code/mokun/packages/host/dist/bin.js",
         ]
         var entries = devCandidates
         let developerDir = URL(fileURLWithPath: homeDir).appendingPathComponent("Developer")
         let siblings = (try? FileManager.default.contentsOfDirectory(at: developerDir, includingPropertiesForKeys: nil)) ?? []
-        entries += siblings.map { $0.appendingPathComponent("mokun/packages/cli/dist/bin.js").path }
+        entries += siblings.map { $0.appendingPathComponent("mokun/packages/host/dist/bin.js").path }
         guard let found = entries.first(where: { FileManager.default.fileExists(atPath: $0) }) else { return nil }
         let rootURL = URL(fileURLWithPath: found).deletingLastPathComponent()
         let repoRootURL = rootURL.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()

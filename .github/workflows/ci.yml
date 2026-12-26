@@ -56,7 +56,7 @@ jobs:
         run: npm run deps:open-range:ratchet
 
   test:
-    name: Tests (runtime, cli, core)
+    name: Tests (runtime, host, core)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:

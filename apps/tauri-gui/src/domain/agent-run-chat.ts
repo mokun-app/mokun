@@ -3,7 +3,7 @@
  * stands in for the first user message, the short note of its sidebar row, and
  * the "Make an automation from this chat" pre-fill. Pure over the
  * session's `origin` and the runtime's seed; the run itself is the
- * runtime's (`packages/cli/src/gui/agent-runs/`).
+ * runtime's (`packages/host/src/gui/agent-runs/`).
  */
 
 import type { AgentPrefill } from "./agent-editor.js";

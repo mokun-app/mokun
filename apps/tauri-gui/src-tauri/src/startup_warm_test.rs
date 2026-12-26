@@ -7,12 +7,12 @@ fn lists_the_recorded_files_under_the_runtime_root() {
     let root = Path::new("runtime");
     let files = startup_files(
         root,
-        "cli-dist/bin.js\nnode_modules/garden-kit/index.js\n\n",
+        "host-dist/bin.js\nnode_modules/garden-kit/index.js\n\n",
     );
     assert_eq!(
         files,
         vec![
-            root.join("cli-dist/bin.js"),
+            root.join("host-dist/bin.js"),
             root.join("node_modules/garden-kit/index.js")
         ]
     );
@@ -23,7 +23,7 @@ fn skips_lines_that_leave_the_root() {
     let root = Path::new("runtime");
     let files = startup_files(
         root,
-        "../outside.js\n/etc/hosts\ncli-dist/../../escape.js\n",
+        "../outside.js\n/etc/hosts\nhost-dist/../../escape.js\n",
     );
     assert!(files.is_empty(), "{files:?}");
 }

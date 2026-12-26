@@ -77,8 +77,8 @@ jobs:
         include:
           - name: runtime
             args: --workspace packages/runtime
-          - name: cli
-            args: --workspace packages/cli
+          - name: host
+            args: --workspace packages/host
           - name: core
             args: --workspace packages/core
           - name: tauri web client

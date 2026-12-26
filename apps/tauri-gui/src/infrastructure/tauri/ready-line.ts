@@ -1,7 +1,7 @@
 /**
  * Bounded UTF-8 ready-line parser for the sidecar startup handshake.
  *
- * The CLI (`packages/cli/src/gui-server.ts`) emits exactly one JSON line on
+ * The CLI (`packages/host/src/gui-server.ts`) emits exactly one JSON line on
  * stdout: `{ port, pid, token, buildHash }`; diagnostics go to stderr. The
  * Rust `ready_line.rs` owner implements the same contract natively — this TS
  * mirror exists so the handshake is unit-testable in the web bundle and so

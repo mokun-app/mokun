@@ -87,7 +87,7 @@ describe("host staging", () => {
   it("no module stages under the OS temp dir outside the reviewed list", async () => {
     const hits: string[] = [];
     const seen = new Set<string>();
-    for (const directory of ["packages/runtime/src", "packages/cli/src"]) {
+    for (const directory of ["packages/runtime/src", "packages/host/src"]) {
       const files = await findWorkspaceFiles({
         workspaceRoot: path.join(ROOT, directory),
         limit: Number.MAX_SAFE_INTEGER,

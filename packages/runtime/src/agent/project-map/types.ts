@@ -7,7 +7,7 @@ export type ProjectMapEntryStatus = "exists" | "forbidden";
 export interface ProjectMapPackage {
   /** Package name from package.json when available */
   name: string;
-  /** Relative path from workspace root, e.g. packages/cli */
+  /** Relative path from workspace root, e.g. packages/host */
   root: string;
   stack?: string;
 }

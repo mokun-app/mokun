@@ -21,7 +21,7 @@ function write(file, text) {
   writeFileSync(file, text);
 }
 
-/** A staged runtime in miniature: cli-dist + node_modules/@mokun/runtime with a worker and an asset. */
+/** A staged runtime in miniature: host-dist + node_modules/@mokun/runtime with a worker and an asset. */
 function stagedRuntime() {
   const root = makeTempDirSync("mokun-bundle-js-");
   const dist = path.join(root, "node_modules", "@mokun", "runtime", "dist");
@@ -72,7 +72,7 @@ function stagedRuntime() {
     ].join("\n")
   );
   write(
-    path.join(root, "cli-dist", "bin.js"),
+    path.join(root, "host-dist", "bin.js"),
     [
       'import { asset, literal, umlaut, runJob, loadCold } from "@mokun/runtime";',
       'import { helper } from "./parts/helper.js";',
@@ -80,13 +80,16 @@ function stagedRuntime() {
       "console.log(JSON.stringify(out));"
     ].join("\n")
   );
-  write(path.join(root, "cli-dist", "parts", "helper.js"), 'export const helper = "cli helper";\n');
+  write(
+    path.join(root, "host-dist", "parts", "helper.js"),
+    'export const helper = "cli helper";\n'
+  );
   return { root, dist };
 }
 
 function runCli(root) {
   return JSON.parse(
-    execFileSync(process.execPath, [path.join(root, "cli-dist", "bin.js")], {
+    execFileSync(process.execPath, [path.join(root, "host-dist", "bin.js")], {
       cwd: root,
       encoding: "utf8"
     })
@@ -107,7 +110,7 @@ describe("bundleBackendJs", () => {
 
     expect(summary.map((s) => [s.label, s.entries])).toEqual([
       ["runtime", 2],
-      ["cli", 1]
+      ["host", 1]
     ]);
     expect(runCli(root)).toEqual(before);
     expect(before).toEqual({
@@ -131,7 +134,7 @@ describe("bundleBackendJs", () => {
 
     expect(runCli(moved)).toEqual(before);
     const outputs = [
-      path.join(moved, "cli-dist", "bin.js"),
+      path.join(moved, "host-dist", "bin.js"),
       ...readdirSync(path.join(moved, "node_modules/@mokun/runtime/dist/_chunks"))
         .filter((f) => f.endsWith(".js"))
         .map((f) => path.join(moved, "node_modules/@mokun/runtime/dist/_chunks", f))
@@ -151,7 +154,7 @@ describe("bundleBackendJs", () => {
         "}"
       ].join("\n")
     );
-    write(path.join(root, "cli-dist", "bin.js"), 'console.log("{}");\n');
+    write(path.join(root, "host-dist", "bin.js"), 'console.log("{}");\n');
     await bundleBackendJs(root, () => {});
 
     const { inPage } = await import(pathToFileURL(path.join(dist, "index.js")).href);

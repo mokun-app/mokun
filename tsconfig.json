@@ -11,7 +11,7 @@
       "path": "./packages/codegraph"
     },
     {
-      "path": "./packages/cli"
+      "path": "./packages/host"
     }
   ]
 }

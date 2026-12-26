@@ -18,7 +18,7 @@ const REPO_ROOT = path.resolve(path.dirname(SELF), "../../../..");
 const SCAN_ROOTS = [
   "packages/core/src",
   "packages/runtime/src",
-  "packages/cli/src",
+  "packages/host/src",
   "apps/tauri-gui/src",
   "scripts"
 ];

@@ -14,7 +14,7 @@ const repoRoot = path.resolve(import.meta.dirname, "../../../..");
 const child = spawn(
   "node",
   [
-    path.join(repoRoot, "packages/cli/dist/bin.js"),
+    path.join(repoRoot, "packages/host/dist/bin.js"),
     "gui",
     "run",
     "--workspace",
@@ -60,7 +60,10 @@ await page.goto(URL, { waitUntil: "domcontentloaded" });
 await page.waitForTimeout(2500);
 
 // The app boots on the chat view — open the in-window providers screen first.
-await page.getByRole("button", { name: /^Customize/ }).first().click();
+await page
+  .getByRole("button", { name: /^Customize/ })
+  .first()
+  .click();
 await page.getByRole("menuitem", { name: "Providers", exact: true }).click();
 await page.waitForTimeout(1200);
 

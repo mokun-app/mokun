@@ -14,7 +14,7 @@
 //
 // Fields are grouped by the domain that owns writing them; most callers only
 // ever read. This is intentionally a plain bag (no getters/setters) to match
-// the zero-ceremony style of the rest of `packages/cli/src/gui/*`.
+// the zero-ceremony style of the rest of `packages/host/src/gui/*`.
 import type {
   AgentController,
   AgentStore,

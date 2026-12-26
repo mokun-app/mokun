@@ -20,7 +20,7 @@ const REQUIRED_STRICT_FLAGS = {
 
 const PACKAGE_TSCONFIGS = [
   "packages/runtime/tsconfig.json",
-  "packages/cli/tsconfig.json",
+  "packages/host/tsconfig.json",
   "packages/core/tsconfig.json"
 ];
 

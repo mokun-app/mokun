@@ -11,7 +11,7 @@
 use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 
-/// Beside the runtime's `cli-dist`, one '/'-separated relative path per line.
+/// Beside the runtime's `host-dist`, one '/'-separated relative path per line.
 pub const STARTUP_FILES: &str = "startup-files.txt";
 
 /// The listed files under `runtime_root`; lines that are empty, absolute or

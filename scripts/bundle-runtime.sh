@@ -63,13 +63,13 @@ export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--max-old-space-size=4096"
 # The non-tsc files in dist (the runtime's hash-anchors.dict and the mokun-help skill)
 # are restored by the runtime build script; the whiteboard / design-preview bundles are
 # generated .ts in src.
-for PKG in core runtime codegraph cli; do
+for PKG in core runtime codegraph host; do
   rm -rf "$ROOT/packages/$PKG/dist"
 done
 npm run build --workspace packages/core    2>/dev/null || npx tsc -p packages/core/tsconfig.json
 npm run build --workspace packages/runtime 2>/dev/null || npx tsc -p packages/runtime/tsconfig.json
 npm run build --workspace packages/codegraph
-npm run build --workspace packages/cli     2>/dev/null || npx tsc -p packages/cli/tsconfig.json
+npm run build --workspace packages/host     2>/dev/null || npx tsc -p packages/host/tsconfig.json
 echo "  Build complete."
 
 # ── 3. Prepare destination ───────────────────────────────────────────────────
@@ -79,9 +79,9 @@ mkdir -p "$DEST"
 
 # ── 4. Copy built CLI dist ───────────────────────────────────────────────────
 echo "▸ Copying CLI dist..."
-cp -r "$ROOT/packages/cli/dist"         "$DEST/cli-dist"
-node "$ROOT/scripts/prune-dist-tests.mjs" "$DEST/cli-dist"
-cp    "$ROOT/packages/cli/package.json" "$DEST/cli-package.json"
+cp -r "$ROOT/packages/host/dist"         "$DEST/host-dist"
+node "$ROOT/scripts/prune-dist-tests.mjs" "$DEST/host-dist"
+cp    "$ROOT/packages/host/package.json" "$DEST/host-package.json"
 
 # ── 5. Copy runtime dist ─────────────────────────────────────────────────────
 echo "▸ Copying runtime dist..."
@@ -171,7 +171,7 @@ export PATH="$RESOURCES_DIR:$PATH"
 STAGE="$(mktemp -d)"
 # A failed or interrupted run must not leave its ~1.3 GB staging tree behind.
 trap 'rm -rf "$STAGE"' EXIT
-cp "$ROOT/packages/cli/package.json" "$STAGE/package.json"
+cp "$ROOT/packages/host/package.json" "$STAGE/package.json"
 VERSIONS_JSON="$STAGE/bundle-dep-versions.json"
 node "$ROOT/scripts/resolve-bundle-deps.mjs" \
   "$ROOT" "$STAGE/package.json" "$ROOT/packages/runtime/package.json" "$VERSIONS_JSON"
@@ -425,7 +425,7 @@ require_part_files "Web preview assets" \
 # /health, so an app talking to a stale bundled dist can be detected instead of
 # failing later as opaque decode errors (Harness 2.0 §7.3/§7.7).
 BUILD_HASH="$(
-  find "$DEST/cli-dist" "$DEST/runtime-dist" "$DEST/core-dist" -type f -name '*.js' -print0 2>/dev/null \
+  find "$DEST/host-dist" "$DEST/runtime-dist" "$DEST/core-dist" -type f -name '*.js' -print0 2>/dev/null \
     | LC_ALL=C sort -z \
     | xargs -0 shasum -a 256 2>/dev/null \
     | shasum -a 256 \
@@ -439,7 +439,7 @@ RERANK_DIGEST_REL="reranker-model-digests.json"
 cat > "$DEST/manifest.json" <<EOF
 {
   "version": "$(node -e "process.stdout.write(require('./package.json').version)"  2>/dev/null || echo "0.0.0")",
-  "entry": "cli-dist/bin.js",
+  "entry": "host-dist/bin.js",
   "buildHash": "$BUILD_HASH",
   "builtAt": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
   "dependencyDigests": "$DEP_DIGEST_REL",

@@ -58,7 +58,7 @@ const ENV_OMITTED_CEILING: Record<string, number> = {
   "packages/runtime/src/sandbox/os-sandbox-readiness.ts": 1,
   "packages/runtime/src/sandbox/process-tree-memory.ts": 1,
   "packages/runtime/src/tools/document/fixtures/cowork-formats.ts": 3,
-  "packages/cli/src/gui/codegraph-launch.ts": 1,
+  "packages/host/src/gui/codegraph-launch.ts": 1,
   "packages/runtime/src/platform/process-liveness.ts": 1
 };
 
@@ -183,7 +183,7 @@ function rawEnvSpawns(file: string, source: string, mode: "raw" | "omitted" = "r
 describe("child process environment", () => {
   it("no spawn hands a child the raw process.env outside the reviewed list", async () => {
     const hits: string[] = [];
-    for (const directory of ["packages/runtime/src", "packages/cli/src"]) {
+    for (const directory of ["packages/runtime/src", "packages/host/src"]) {
       const files = await findWorkspaceFiles({
         workspaceRoot: path.join(ROOT, directory),
         limit: Number.MAX_SAFE_INTEGER,
@@ -201,7 +201,7 @@ describe("child process environment", () => {
 
   it("no new spawn leaves env unset past the reviewed ceiling", async () => {
     const counts: Record<string, number> = {};
-    for (const directory of ["packages/runtime/src", "packages/cli/src"]) {
+    for (const directory of ["packages/runtime/src", "packages/host/src"]) {
       const files = await findWorkspaceFiles({
         workspaceRoot: path.join(ROOT, directory),
         limit: Number.MAX_SAFE_INTEGER,

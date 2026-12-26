@@ -21,7 +21,7 @@ export default tseslint.config(
   {
     files: [
       "packages/runtime/src/**/*.ts",
-      "packages/cli/src/**/*.ts",
+      "packages/host/src/**/*.ts",
       "packages/core/src/**/*.ts"
     ],
     extends: [js.configs.recommended, ...tseslint.configs.recommendedTypeChecked],

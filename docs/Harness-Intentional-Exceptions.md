@@ -194,7 +194,7 @@ Background sub-agent reports reuse the background-shell settle channel: one appe
 
 ### 14. Project agent catalog in the `spawn_subagent` schema
 
-Named agents (`.mokun/agents`, `<configDir>/agents`, read-only `.claude/agents` and plugin agents) extend `spawn_subagent`'s `agent_type` enum and append one catalog line each to its description. The schema therefore differs between workspaces, but it is read **once per conversation** (`packages/cli/src/gui/wire-agent-controller.ts` → `loadSubAgentDefinitions`) and never changes inside a session — an agent file added mid-session appears with the next conversation. Same rule as §13: no prompt text names the agents.
+Named agents (`.mokun/agents`, `<configDir>/agents`, read-only `.claude/agents` and plugin agents) extend `spawn_subagent`'s `agent_type` enum and append one catalog line each to its description. The schema therefore differs between workspaces, but it is read **once per conversation** (`packages/host/src/gui/wire-agent-controller.ts` → `loadSubAgentDefinitions`) and never changes inside a session — an agent file added mid-session appears with the next conversation. Same rule as §13: no prompt text names the agents.
 
 ### 15. User-hook feedback to a sub-agent
 

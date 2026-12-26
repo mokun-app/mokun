@@ -9,7 +9,7 @@ import { COMPONENT_MARK } from "./design-system-components.js";
 /**
  * What a design's system took from its source since its pages were written.
  * The sync of a design whose system comes from a codebase
- * (`cli/design/design-source-sync.ts`) records every component and token that
+ * (`design-source-sync.ts`) records every component and token that
  * changed in `.mokun-system-sync.json` at the design's root; a page is outdated
  * when it uses one of them and was written before the change. The fact is
  * report-only: nothing here rewrites a page, and a page rewritten later is no

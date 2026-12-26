@@ -1,5 +1,5 @@
 /**
- * Dependency contract the composition root (`packages/cli/src/gui/wire-agent-controller.ts`,
+ * Dependency contract the composition root (`packages/host/src/gui/wire-agent-controller.ts`,
  * headless eval runners, tests) hands to {@link AgentController}. Split from the
  * controller so the contract can grow without growing the façade.
  */

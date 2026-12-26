@@ -59,7 +59,7 @@ function runTypeAwareLint() {
       "-c",
       "eslint.typeaware.config.mjs",
       "packages/runtime/src",
-      "packages/cli/src",
+      "packages/host/src",
       "packages/core/src",
       "-f",
       "json"

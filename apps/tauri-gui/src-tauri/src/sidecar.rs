@@ -92,7 +92,7 @@ pub struct SidecarPaths {
 }
 
 impl SidecarPaths {
-    /// Folder the stager writes the runtime bundle into (cli-dist, node, the
+    /// Folder the stager writes the runtime bundle into (host-dist, node, the
     /// licence texts): `MOKUN_BUNDLE_ROOT`, else `<resources>/runtime`.
     pub fn bundle_root_for(resource_dir: &Path, env: &SidecarEnv) -> PathBuf {
         env.bundle_root
@@ -112,7 +112,7 @@ impl SidecarPaths {
             .cli_entry
             .as_ref()
             .map(PathBuf::from)
-            .unwrap_or_else(|| bundle_root.join("cli-dist/bin.js"));
+            .unwrap_or_else(|| bundle_root.join("host-dist/bin.js"));
         if !cli_entry.is_file() {
             return Err(SidecarError::BundleMissing(cli_entry.display().to_string()));
         }

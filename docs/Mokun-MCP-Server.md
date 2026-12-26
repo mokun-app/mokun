@@ -18,16 +18,16 @@ The app bundle ships the CLI next to its own Node:
 
 ```bash
 MOKUN_RES=/Applications/Mokun.app/Contents/Resources/Resources
-"$MOKUN_RES/node" "$MOKUN_RES/runtime/cli-dist/bin.js" mcp
+"$MOKUN_RES/node" "$MOKUN_RES/runtime/host-dist/bin.js" mcp
 ```
 
-From a checkout, after `npm run build`: `node packages/cli/dist/bin.js mcp` (or `mokun mcp` with the CLI linked onto your `PATH`). When started from the bundle, `mokun_run_task` hands its child the app's resource env (bundled Python, tools, models) the way the app does.
+From a checkout, after `npm run build`: `node packages/host/dist/bin.js mcp` (or `mokun mcp` with the CLI linked onto your `PATH`). When started from the bundle, `mokun_run_task` hands its child the app's resource env (bundled Python, tools, models) the way the app does.
 
 **Claude Code**
 
 ```bash
 claude mcp add mokun -- /Applications/Mokun.app/Contents/Resources/Resources/node \
-  /Applications/Mokun.app/Contents/Resources/Resources/runtime/cli-dist/bin.js mcp
+  /Applications/Mokun.app/Contents/Resources/Resources/runtime/host-dist/bin.js mcp
 # with `mokun` on PATH:
 claude mcp add mokun -- mokun mcp
 ```
@@ -37,7 +37,7 @@ claude mcp add mokun -- mokun mcp
 ```toml
 [mcp_servers.mokun]
 command = "/Applications/Mokun.app/Contents/Resources/Resources/node"
-args = ["/Applications/Mokun.app/Contents/Resources/Resources/runtime/cli-dist/bin.js", "mcp"]
+args = ["/Applications/Mokun.app/Contents/Resources/Resources/runtime/host-dist/bin.js", "mcp"]
 ```
 
 **Cursor** (`~/.cursor/mcp.json` or `.cursor/mcp.json`)
@@ -48,7 +48,7 @@ args = ["/Applications/Mokun.app/Contents/Resources/Resources/runtime/cli-dist/b
     "mokun": {
       "command": "/Applications/Mokun.app/Contents/Resources/Resources/node",
       "args": [
-        "/Applications/Mokun.app/Contents/Resources/Resources/runtime/cli-dist/bin.js",
+        "/Applications/Mokun.app/Contents/Resources/Resources/runtime/host-dist/bin.js",
         "mcp"
       ]
     }
@@ -71,4 +71,4 @@ args = ["/Applications/Mokun.app/Contents/Resources/Resources/runtime/cli-dist/b
 - **Secrets** — the IPC token is sent as the `X-Mokun-Token` header only; it never appears in a tool result or error. stdout carries only JSON-RPC; logs go to stderr and contain no chat or memory text.
 - **Memory** — searched through the memory service on the app's own `memories.db`; the tool never writes a memory, and a missing database is not created.
 
-Code: `packages/runtime/src/mokun-mcp-server/` (tools, backend, IPC client, settle rule, memory search), `packages/cli/src/commands/mcp-serve.ts` + `mcp-run-task.ts` (host wiring).
+Code: `packages/runtime/src/mokun-mcp-server/` (tools, backend, IPC client, settle rule, memory search), `packages/host/src/commands/mcp-serve.ts` + `mcp-run-task.ts` (host wiring).

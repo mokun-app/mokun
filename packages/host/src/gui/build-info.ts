@@ -34,7 +34,7 @@ function moduleDir(): string {
 
 function readManifestBuildHash(): string | undefined {
   const dir = moduleDir();
-  // build-info.js lives at <root>/cli-dist/gui/build-info.js in a bundle; the
+  // build-info.js lives at <root>/host-dist/gui/build-info.js in a bundle; the
   // manifest sits at the bundle root. Probe a few plausible ancestors.
   const candidates = [
     path.join(dir, "..", "..", "manifest.json"),

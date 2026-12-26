@@ -22,7 +22,7 @@ import { importSpecifiers, parseSource } from "../../../scripts/release/source-a
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const RUNTIME_SRC = path.join(REPO_ROOT, "packages/runtime/src");
 const CORE_SRC = path.join(REPO_ROOT, "packages/core/src");
-const CLI_SRC = path.join(REPO_ROOT, "packages/cli/src");
+const CLI_SRC = path.join(REPO_ROOT, "packages/host/src");
 const TAURI_SRC = path.join(REPO_ROOT, "apps/tauri-gui/src");
 
 const RUNTIME_BARREL = /^@mokun\/runtime/;
@@ -214,17 +214,17 @@ describe("package boundary inventory (Phase 2)", () => {
     const graph = {
       core: readPackageDeps("core"),
       runtime: readPackageDeps("runtime"),
-      cli: readPackageDeps("cli")
+      host: readPackageDeps("host")
     };
     expect(graph.core).toEqual([]);
     expect(graph.runtime).toContain("@mokun/core");
-    expect(graph.runtime).not.toContain("@mokun/cli");
-    expect(graph.cli).toContain("@mokun/runtime");
-    expect(graph.cli).toContain("@mokun/core");
+    expect(graph.runtime).not.toContain("@mokun/host");
+    expect(graph.host).toContain("@mokun/runtime");
+    expect(graph.host).toContain("@mokun/core");
     // No reverse edges that would close a cycle.
     expect(graph.core.includes("@mokun/runtime")).toBe(false);
-    expect(graph.core.includes("@mokun/cli")).toBe(false);
-    expect(graph.runtime.includes("@mokun/cli")).toBe(false);
+    expect(graph.core.includes("@mokun/host")).toBe(false);
+    expect(graph.runtime.includes("@mokun/host")).toBe(false);
   });
 
   it("finds import cycles as whole components and ignores acyclic chains", () => {

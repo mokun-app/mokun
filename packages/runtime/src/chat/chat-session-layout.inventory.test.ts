@@ -16,7 +16,7 @@ import { describe, expect, it } from "vitest";
 import { allNodes, parseSource, stringLiterals } from "../../../../scripts/release/source-ast.mjs";
 
 const RUNTIME_SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CLI_SRC = path.resolve(RUNTIME_SRC, "../../cli/src");
+const CLI_SRC = path.resolve(RUNTIME_SRC, "../../host/src");
 
 /** Names of the retired mapping plane — no module may define or call them again. */
 const RETIRED_MAPPING =

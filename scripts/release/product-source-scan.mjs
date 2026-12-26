@@ -48,7 +48,7 @@ export const SOURCE_RULES_BASELINE_PATH = path.join(
 
 const PRODUCT_ROOTS = [
   "packages/runtime/src",
-  "packages/cli/src",
+  "packages/host/src",
   "packages/core/src",
   "apps/tauri-gui/src"
 ];
@@ -665,10 +665,10 @@ export function scanProductSources(root = REPO_ROOT) {
 
 // ------------------------------------------------------------- unused exports
 
-const EXPORT_ROOTS = ["packages/runtime/src", "packages/cli/src"];
+const EXPORT_ROOTS = ["packages/runtime/src", "packages/host/src"];
 const IMPORTER_ROOTS = [
   "packages/runtime/src",
-  "packages/cli/src",
+  "packages/host/src",
   "packages/core/src",
   "apps/tauri-gui/src",
   "apps/browser-extension/src",

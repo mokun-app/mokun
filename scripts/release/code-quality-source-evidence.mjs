@@ -19,7 +19,7 @@ export function classifyEvidenceCodePath(filePath) {
   if (!CODE_EXT_RE.test(filePath) || /\.d\.ts$/i.test(filePath)) return null;
   let area;
   if (filePath.startsWith("packages/runtime/src/")) area = "runtime";
-  else if (filePath.startsWith("packages/cli/src/")) area = "cli";
+  else if (filePath.startsWith("packages/host/src/")) area = "cli";
   else if (filePath.startsWith("packages/core/src/")) area = "core";
   else if (
     filePath.startsWith("packages/swift-gui/Mokun/") ||
@@ -204,7 +204,7 @@ function scanBoundaryImport(filePath, source, node, findings) {
   if (filePath.startsWith("packages/runtime/src/") && specifier === "@mokun/runtime") {
     findings.runtimeInternalBarrelImports.push({ ...sourceSite(source, node), specifier });
   }
-  if (filePath.startsWith("packages/cli/src/") && /runtime\/src\//.test(specifier)) {
+  if (filePath.startsWith("packages/host/src/") && /runtime\/src\//.test(specifier)) {
     findings.cliDeepRuntimeImports.push({ ...sourceSite(source, node), specifier });
   }
 }

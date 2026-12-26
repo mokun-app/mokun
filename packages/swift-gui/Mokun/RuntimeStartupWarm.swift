@@ -11,7 +11,7 @@ import Foundation
 /// (`scripts/record-startup-files.mjs`); the Tauri shell's twin is `startup_warm.rs`. Without a scanner the
 /// reads are a few hundred milliseconds of background I/O.
 enum RuntimeStartupWarm {
-    /// Beside the runtime's `cli-dist`, one '/'-separated relative path per line.
+    /// Beside the runtime's `host-dist`, one '/'-separated relative path per line.
     static let listName = "startup-files.txt"
 
     /// The listed files under `root`; lines that are empty, absolute or climb out of the root are skipped.

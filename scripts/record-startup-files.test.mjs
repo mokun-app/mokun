@@ -13,9 +13,9 @@ function write(root, relative, text) {
 describe("recordStartupFiles", () => {
   it("lists the files the entry's static import graph loads, and nothing it never reaches", () => {
     const runtime = makeTempDirSync("startup-files-");
-    write(runtime, "cli-dist/bin.js", 'import "./commands.js";\nimport "garden-kit";\n');
-    write(runtime, "cli-dist/commands.js", "export const commands = [];\n");
-    write(runtime, "cli-dist/unused.js", "export const unused = true;\n");
+    write(runtime, "host-dist/bin.js", 'import "./commands.js";\nimport "garden-kit";\n');
+    write(runtime, "host-dist/commands.js", "export const commands = [];\n");
+    write(runtime, "host-dist/unused.js", "export const unused = true;\n");
     write(
       runtime,
       "node_modules/garden-kit/package.json",
@@ -27,15 +27,15 @@ describe("recordStartupFiles", () => {
 
     expect(files).toEqual(
       expect.arrayContaining([
-        "cli-dist/bin.js",
-        "cli-dist/commands.js",
+        "host-dist/bin.js",
+        "host-dist/commands.js",
         "node_modules/garden-kit/index.js"
       ])
     );
-    expect(files).not.toContain("cli-dist/unused.js");
+    expect(files).not.toContain("host-dist/unused.js");
     expect(files.every((file) => !file.includes("\\") && !file.startsWith(".."))).toBe(true);
     expect(readFileSync(path.join(runtime, STARTUP_FILES_NAME), "utf8")).toContain(
-      "cli-dist/commands.js"
+      "host-dist/commands.js"
     );
   });
 });

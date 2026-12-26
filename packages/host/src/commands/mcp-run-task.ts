@@ -19,7 +19,7 @@ const KILL_GRACE_MS = 3_000; // @provenance design: time the process group gets 
 
 /**
  * The env the macOS app hands its runtime, derived when this CLI runs from the
- * app bundle (`…/Resources/Resources/runtime/cli-dist/bin.js`) and the caller
+ * app bundle (`…/Resources/Resources/runtime/host-dist/bin.js`) and the caller
  * did not set it: bundled Python, tools and models resolve as in the app.
  */
 export function bundleExecEnv(
@@ -27,9 +27,10 @@ export function bundleExecEnv(
   env: NodeJS.ProcessEnv = process.env
 ): NodeJS.ProcessEnv {
   const next: NodeJS.ProcessEnv = { ...env };
-  const cliDist = path.dirname(entry);
-  const runtimeDir = path.dirname(cliDist);
-  if (path.basename(cliDist) !== "cli-dist" || path.basename(runtimeDir) !== "runtime") return next;
+  const hostDist = path.dirname(entry);
+  const runtimeDir = path.dirname(hostDist);
+  if (path.basename(hostDist) !== "host-dist" || path.basename(runtimeDir) !== "runtime")
+    return next;
   const resources = path.dirname(runtimeDir);
   if (!next.MOKUN_RESOURCES) next.MOKUN_RESOURCES = resources;
   if (!next.MOKUN_BUNDLE_ROOT) next.MOKUN_BUNDLE_ROOT = runtimeDir;

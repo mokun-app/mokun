@@ -307,8 +307,8 @@ async function productSources(
  */
 const SILENT_HANDLER_BASELINE: Record<string, number> = {
   "packages/runtime/src/utils/unknown-error.ts": 1,
-  "packages/cli/src/gui/memory-bootstrap.ts": 1,
-  "packages/cli/src/gui/idle-fork-pass.ts": 1,
+  "packages/host/src/gui/memory-bootstrap.ts": 1,
+  "packages/host/src/gui/idle-fork-pass.ts": 1,
   "packages/runtime/src/tools/browser-verify/run-core.ts": 4,
   "packages/runtime/src/design-preview-agent/inline-text.ts": 1,
   "packages/runtime/src/design-preview-agent/page-functions.ts": 1,
@@ -326,7 +326,7 @@ const SILENT_HANDLER_BASELINE: Record<string, number> = {
 
 describe("error observability inventory", () => {
   it("has no empty catch blocks in productive runtime and cli code", async () => {
-    const hits = (await productSources(["packages/runtime/src", "packages/cli/src"])).flatMap(
+    const hits = (await productSources(["packages/runtime/src", "packages/host/src"])).flatMap(
       ({ file, source }) => emptyCatches(file, source)
     );
     // Fix: `catch (error) { noteSuppressedError("<module>.<function>", error, "probe" | "best-effort"); }`
@@ -337,7 +337,7 @@ describe("error observability inventory", () => {
     const counts: Record<string, number> = {};
     for (const { file, source } of await productSources([
       "packages/runtime/src",
-      "packages/cli/src"
+      "packages/host/src"
     ])) {
       const hits = silentErrorHandlers(file, source);
       if (hits.length > 0) counts[file] = hits.length;

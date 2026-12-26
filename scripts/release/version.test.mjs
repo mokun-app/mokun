@@ -20,7 +20,7 @@ const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 function sampleTexts(version) {
   return {
     package: json({
-      name: "@mokun/cli",
+      name: "@mokun/host",
       version,
       devEngines: { runtime: { name: "node", version: "26.0.0" } },
       dependencies: { "@mokun/core": version, "left-pad": "1.3.0" }
@@ -32,7 +32,7 @@ function sampleTexts(version) {
       packages: {
         "": { name: "mokun", version },
         "packages/core": { name: "@mokun/core", version },
-        "packages/cli": { name: "@mokun/cli", version, dependencies: { "@mokun/core": version } },
+        "packages/host": { name: "@mokun/host", version, dependencies: { "@mokun/core": version } },
         "node_modules/@mokun/core": { resolved: "packages/core", link: true },
         "node_modules/left-pad": { version: "1.3.0" }
       }

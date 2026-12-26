@@ -110,7 +110,7 @@ packages/swift-gui/Mokun/Resources/ms-playwright/
 packages/swift-gui/Mokun/Resources/python/
 packages/swift-gui/Mokun/Resources/runtime/
 # Legacy bundle locations — removed 2026-07-14; Resources/runtime is the only runtime
-packages/swift-gui/Mokun/Resources/cli-dist/
+packages/swift-gui/Mokun/Resources/host-dist/
 packages/swift-gui/Mokun/Resources/runtime-dist/
 packages/swift-gui/Mokun/Resources/tools/
 packages/swift-gui/Mokun/Resources/llama-cpp/

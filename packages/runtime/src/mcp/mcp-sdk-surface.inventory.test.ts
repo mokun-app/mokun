@@ -95,7 +95,7 @@ describe("MCP SDK surface inventory", () => {
   });
 
   it("GUI lifecycle does not wire sampling", () => {
-    const lifecycle = parseFile(path.join(RUNTIME_SRC, "../../cli/src/gui/mcp-lifecycle.ts"));
+    const lifecycle = parseFile(path.join(RUNTIME_SRC, "../../host/src/gui/mcp-lifecycle.ts"));
     const wired = allNodes(lifecycle).filter(
       (node) =>
         (ts.isPropertyAssignment(node) || ts.isShorthandPropertyAssignment(node)) &&

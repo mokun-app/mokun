@@ -13,7 +13,7 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..
 const PERMANENT_PINS = [
   "packages/runtime/src/package-boundary.inventory.test.ts",
   "packages/runtime/src/swift-client-boundary.inventory.test.ts",
-  "packages/cli/src/gui/cli-runtime-import.inventory.test.ts",
+  "packages/host/src/gui/cli-runtime-import.inventory.test.ts",
   "packages/runtime/src/structural-debt.inventory.test.ts",
   "packages/runtime/src/function-length.baseline.json",
   "scripts/release/product-source-scan.mjs",

@@ -81,7 +81,7 @@ function walkProduct(dir: string, out: string[] = []): string[] {
 function listGodFiles(): string[] {
   const roots = [
     path.join(REPO_ROOT, "packages/runtime/src"),
-    path.join(REPO_ROOT, "packages/cli/src"),
+    path.join(REPO_ROOT, "packages/host/src"),
     path.join(REPO_ROOT, "packages/swift-gui/Mokun"),
     path.join(REPO_ROOT, "apps/tauri-gui/src")
   ];

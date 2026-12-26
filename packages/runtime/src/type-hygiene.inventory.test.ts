@@ -13,7 +13,7 @@ import { allNodes, parseSource } from "../../../scripts/release/source-ast.mjs";
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const PRODUCT_ROOTS = [
   path.join(REPO_ROOT, "packages/runtime/src"),
-  path.join(REPO_ROOT, "packages/cli/src"),
+  path.join(REPO_ROOT, "packages/host/src"),
   path.join(REPO_ROOT, "packages/core/src"),
   path.join(REPO_ROOT, "apps/tauri-gui/src")
 ];
@@ -35,7 +35,7 @@ const RECORD_HELPER_NAME = /^(?:isRecord|isObject|isPlainObject|asRecord)$/;
 
 /** Owner of `truncate` (grapheme-safe cut with an optional suffix). Tauri has no runtime import. */
 const TRUNCATE_OWNER = "packages/runtime/src/utils/text-utils.ts";
-const TRUNCATE_SCOPE_ROOTS = ["packages/runtime/src/", "packages/cli/src/", "packages/core/src/"];
+const TRUNCATE_SCOPE_ROOTS = ["packages/runtime/src/", "packages/host/src/", "packages/core/src/"];
 
 /** `catch (e: any)` clauses. */
 function hasCatchAny(sf: ts.SourceFile): boolean {

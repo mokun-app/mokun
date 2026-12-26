@@ -133,7 +133,7 @@ describe("human-text cuts", () => {
     expect(isHumanTextLayer("packages/runtime/src/settings/app-settings.ts")).toBe(true);
     expect(isHumanTextLayer("packages/runtime/src/settings/x.ts")).toBe(false);
     expect(isHumanTextLayer("packages/runtime/src/utils/x.ts")).toBe(false);
-    expect(isHumanTextLayer("packages/cli/src/x.ts")).toBe(false);
+    expect(isHumanTextLayer("packages/host/src/x.ts")).toBe(false);
   });
 });
 

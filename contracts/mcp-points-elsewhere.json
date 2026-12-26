@@ -1,5 +1,5 @@
 {
-  "description": "Whether an edited MCP server points somewhere else than the stored one, in which case its stored env variables and headers are dropped. Decided by `McpServerManager.updateServer` (packages/cli); the Tauri edit sheet announces it with `editPointsElsewhere`.",
+  "description": "Whether an edited MCP server points somewhere else than the stored one, in which case its stored env variables and headers are dropped. Decided by `McpServerManager.updateServer` (packages/host); the Tauri edit sheet announces it with `editPointsElsewhere`.",
   "cases": [
     {
       "name": "the same address",

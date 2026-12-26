@@ -14,7 +14,7 @@ const repoRoot = path.resolve(import.meta.dirname, "../../../..");
 const child = spawn(
   "node",
   [
-    path.join(repoRoot, "packages/cli/dist/bin.js"),
+    path.join(repoRoot, "packages/host/dist/bin.js"),
     "gui",
     "run",
     "--workspace",
@@ -58,7 +58,10 @@ const page = await browser.newPage({ viewport: { width: 1920, height: 1003 } });
 await page.goto(URL, { waitUntil: "domcontentloaded" });
 await page.waitForTimeout(2500);
 
-await page.getByRole("button", { name: /^Customize/ }).first().click();
+await page
+  .getByRole("button", { name: /^Customize/ })
+  .first()
+  .click();
 await page.getByRole("menuitem", { name: "Providers", exact: true }).click();
 await page.waitForTimeout(1200);
 await page.locator("button[aria-label*='llama.cpp']").first().click();
@@ -69,16 +72,19 @@ await field.fill("http://127.0.0.1:9999/v1");
 await page.locator("[aria-label='Save provider settings']").click();
 await page.waitForTimeout(1500);
 
-const saved = await page.evaluate(async ({ p, t }) => {
-  const res = await fetch(`http://127.0.0.1:${p}/api/action`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-mokun-token": t },
-    body: JSON.stringify({ id: "verify-slot", method: "getSettings", params: {} })
-  });
-  const body = await res.json();
-  const slot = (body.result?.customProviders ?? []).find((s) => s.name === "llama.cpp");
-  return slot?.baseUrl ?? null;
-}, { p: String(ready.port), t: ready.token });
+const saved = await page.evaluate(
+  async ({ p, t }) => {
+    const res = await fetch(`http://127.0.0.1:${p}/api/action`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-mokun-token": t },
+      body: JSON.stringify({ id: "verify-slot", method: "getSettings", params: {} })
+    });
+    const body = await res.json();
+    const slot = (body.result?.customProviders ?? []).find((s) => s.name === "llama.cpp");
+    return slot?.baseUrl ?? null;
+  },
+  { p: String(ready.port), t: ready.token }
+);
 console.log("[save] slot base URL persisted:", saved);
 
 await browser.close();

@@ -145,12 +145,12 @@ function anchorOutputs(outputs, outbase) {
 }
 
 /**
- * Bundle the staged runtime under `runtimeDir` in place: `cli-dist` and
+ * Bundle the staged runtime under `runtimeDir` in place: `host-dist` and
  * `node_modules/@mokun/runtime/dist`. Returns what was bundled.
  */
 export async function bundleBackendJs(runtimeDir, log = console.error) {
   const runtimeDist = path.join(runtimeDir, "node_modules", "@mokun", "runtime", "dist");
-  const cliDist = path.join(runtimeDir, "cli-dist");
+  const hostDist = path.join(runtimeDir, "host-dist");
   const runtimePackage = JSON.parse(
     readFileSync(path.join(runtimeDist, "..", "package.json"), "utf8")
   );
@@ -165,7 +165,7 @@ export async function bundleBackendJs(runtimeDir, log = console.error) {
   const summary = [];
   for (const [label, entries, outbase] of [
     ["runtime", runtimeEntries, runtimeDist],
-    ["cli", [path.join(cliDist, "bin.js")], cliDist]
+    ["host", [path.join(hostDist, "bin.js")], hostDist]
   ]) {
     const result = await esbuild.build(bundleOptions(entries, outbase));
     anchorOutputs(Object.keys(result.metafile.outputs), outbase);

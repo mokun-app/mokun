@@ -14,7 +14,7 @@ import { startStubProvider, type StubProvider, type StubScript } from "./stub-pr
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "../../../..");
-const CLI_BIN = path.join(REPO_ROOT, "packages/cli/dist/bin.js");
+const CLI_BIN = path.join(REPO_ROOT, "packages/host/dist/bin.js");
 
 export interface WorldOptions {
   script: StubScript;

@@ -86,7 +86,7 @@ export function dynamicLoads(file: string, source: string): string[] {
 describe("dynamic module loading", () => {
   it("no non-literal require/import outside the reviewed list", async () => {
     const hits: string[] = [];
-    for (const directory of ["packages/runtime/src", "packages/cli/src"]) {
+    for (const directory of ["packages/runtime/src", "packages/host/src"]) {
       const files = await findWorkspaceFiles({
         workspaceRoot: path.join(ROOT, directory),
         limit: Number.MAX_SAFE_INTEGER,

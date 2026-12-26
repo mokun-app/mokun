@@ -162,7 +162,7 @@ function regenerateBundleLock(refresh = []) {
   try {
     writeFileSync(
       path.join(stage, "package.json"),
-      readFileSync(path.join(root, "packages/cli/package.json"))
+      readFileSync(path.join(root, "packages/host/package.json"))
     );
     const versionsJson = path.join(stage, "bundle-dep-versions.json");
     run("node", [

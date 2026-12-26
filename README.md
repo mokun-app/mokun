@@ -218,7 +218,7 @@ Details: [Architecture — Security model](docs/Architecture.md#security-model),
 
 ```
 packages/runtime          Agent loop, tools, providers, memory, MCP, IPC — all business logic
-packages/cli              `mokun` CLI, GUI server, headless exec, MCP server host
+packages/host              `mokun` CLI, GUI server, headless exec, MCP server host
 packages/core             Shared config, paths, utilities
 packages/swift-gui        macOS app (SwiftUI)
 packages/ios-gui          iPhone app

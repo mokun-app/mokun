@@ -7,7 +7,7 @@
       "id": "runtime-code",
       "prefixes": [
         "runtime/runtime-dist",
-        "runtime/cli-dist",
+        "runtime/host-dist",
         "runtime/core-dist",
         "runtime/node_modules/@mokun",
         "runtime/manifest.json",

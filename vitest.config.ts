@@ -53,7 +53,7 @@ export default defineConfig({
       reportsDirectory: "coverage",
       include: [
         "packages/runtime/src/**/*.ts",
-        "packages/cli/src/**/*.ts",
+        "packages/host/src/**/*.ts",
         "packages/core/src/**/*.ts"
       ],
       exclude: [

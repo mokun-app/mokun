@@ -16,7 +16,7 @@ const repoRoot = path.resolve(import.meta.dirname, "../../../..");
 const child = spawn(
   "node",
   [
-    path.join(repoRoot, "packages/cli/dist/bin.js"),
+    path.join(repoRoot, "packages/host/dist/bin.js"),
     "gui",
     "run",
     "--workspace",
@@ -61,27 +61,30 @@ await page.goto(URL, { waitUntil: "domcontentloaded" });
 await page.waitForTimeout(2500);
 
 // What the backend serves right now.
-const wire = await page.evaluate(async ({ p, t }) => {
-  const call = async (method, params) => {
-    const res = await fetch(`http://127.0.0.1:${p}/api/action`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-mokun-token": t },
-      body: JSON.stringify({ id: "dbg", method, params })
-    });
-    const body = await res.json();
-    return body.result ?? { error: body.error };
-  };
-  const sessions = await call("listSessions", {});
-  const state = await fetch(`http://127.0.0.1:${p}/api/state`, {
-    headers: { "x-mokun-token": t }
-  }).then((r) => r.json());
-  return {
-    sessionCount: sessions?.sessions?.length ?? null,
-    firstSession: sessions?.sessions?.[0] ?? null,
-    stateSessionId: state?.sessionId ?? null,
-    stateMessageCount: Array.isArray(state?.messages) ? state.messages.length : null
-  };
-}, { p: String(ready.port), t: ready.token });
+const wire = await page.evaluate(
+  async ({ p, t }) => {
+    const call = async (method, params) => {
+      const res = await fetch(`http://127.0.0.1:${p}/api/action`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-mokun-token": t },
+        body: JSON.stringify({ id: "dbg", method, params })
+      });
+      const body = await res.json();
+      return body.result ?? { error: body.error };
+    };
+    const sessions = await call("listSessions", {});
+    const state = await fetch(`http://127.0.0.1:${p}/api/state`, {
+      headers: { "x-mokun-token": t }
+    }).then((r) => r.json());
+    return {
+      sessionCount: sessions?.sessions?.length ?? null,
+      firstSession: sessions?.sessions?.[0] ?? null,
+      stateSessionId: state?.sessionId ?? null,
+      stateMessageCount: Array.isArray(state?.messages) ? state.messages.length : null
+    };
+  },
+  { p: String(ready.port), t: ready.token }
+);
 console.log("[dbg] wire:", JSON.stringify(wire));
 
 console.log("[dbg] ui rows:", await page.locator("ul[aria-label=Sessions] li").count());
@@ -90,17 +93,23 @@ console.log("[dbg] ui empty state:", await page.getByText("No sessions yet").cou
 // Click New chat, then re-introspect.
 await page.getByRole("button", { name: "New chat", exact: true }).first().click();
 await page.waitForTimeout(1800);
-const wire2 = await page.evaluate(async ({ p, t }) => {
-  const res = await fetch(`http://127.0.0.1:${p}/api/action`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-mokun-token": t },
-    body: JSON.stringify({ id: "dbg2", method: "listSessions", params: {} })
-  });
-  const body = await res.json();
-  return JSON.stringify({ count: body.result?.sessions?.length ?? null });
-}, { p: String(ready.port), t: ready.token });
+const wire2 = await page.evaluate(
+  async ({ p, t }) => {
+    const res = await fetch(`http://127.0.0.1:${p}/api/action`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-mokun-token": t },
+      body: JSON.stringify({ id: "dbg2", method: "listSessions", params: {} })
+    });
+    const body = await res.json();
+    return JSON.stringify({ count: body.result?.sessions?.length ?? null });
+  },
+  { p: String(ready.port), t: ready.token }
+);
 console.log("[dbg] wire after create:", wire2);
-console.log("[dbg] ui rows after create:", await page.locator("ul[aria-label=Sessions] li").count());
+console.log(
+  "[dbg] ui rows after create:",
+  await page.locator("ul[aria-label=Sessions] li").count()
+);
 console.log("[dbg] untitled:", await page.getByText("Untitled chat").count());
 await page.screenshot({ path: "/tmp/e2e-dbg.png" });
 

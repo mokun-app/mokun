@@ -159,7 +159,7 @@ describe("sherpa-onnx native packages", () => {
 function fakeRepo() {
   const root = makeTempDirSync("mokun-stage-test-");
   for (const [rel, file] of [
-    ["packages/cli/dist", "bin.js"],
+    ["packages/host/dist", "bin.js"],
     ["packages/runtime/dist", "index.js"],
     ["packages/core/dist", "index.js"]
   ]) {
@@ -193,9 +193,9 @@ describe("stageBackendBundle", () => {
         skipInstall: true,
         log: () => {}
       });
-      expect(summary.dist).toEqual(["cli-dist", "runtime-dist", "core-dist"]);
+      expect(summary.dist).toEqual(["host-dist", "runtime-dist", "core-dist"]);
       expect(summary.nodeModules).toBe(false);
-      expect(existsSync(path.join(dest, "cli-dist/bin.js"))).toBe(true);
+      expect(existsSync(path.join(dest, "host-dist/bin.js"))).toBe(true);
       expect(existsSync(path.join(dest, "runtime-dist/index.js"))).toBe(true);
       expect(existsSync(path.join(dest, nodeBinaryName(process.platform)))).toBe(true);
       expect(existsSync(path.join(dest, "node_modules"))).toBe(false);

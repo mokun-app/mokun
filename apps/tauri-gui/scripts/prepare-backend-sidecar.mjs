@@ -105,11 +105,11 @@ if (!skipBuild) {
   runNpm(["run", "build"], { cwd: REPO_ROOT });
 }
 
-const cliPkg = readJson(path.join(REPO_ROOT, "packages/cli/package.json"));
+const cliPkg = readJson(path.join(REPO_ROOT, "packages/host/package.json"));
 const runtimePkg = readJson(path.join(REPO_ROOT, "packages/runtime/package.json"));
 const appPkg = readJson(path.join(APP_DIR, "package.json"));
 if (cliPkg.version !== runtimePkg.version) {
-  fail(`backend package versions differ: cli ${cliPkg.version} vs runtime ${runtimePkg.version}`);
+  fail(`backend package versions differ: host ${cliPkg.version} vs runtime ${runtimePkg.version}`);
 }
 
 const install = release || forceInstall;

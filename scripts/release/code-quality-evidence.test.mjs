@@ -106,7 +106,7 @@ describe("code quality evidence", () => {
         content: "test.only('x', () => { const value = {} as any; });\n"
       },
       {
-        path: "packages/cli/src/a.ts",
+        path: "packages/host/src/a.ts",
         content: 'import { x } from "../../runtime/src/x.js";\nvoid x;\n'
       },
       {

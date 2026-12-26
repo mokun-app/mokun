@@ -116,7 +116,7 @@ Every level carries the same scope: it compresses only conversational prose, in 
 
 ## TOON tool data
 
-The **Compact tool data** setting (`toonOutput` + `toonDelimiter`) changes what the model reads: web search results go into model context as a TOON table instead of JSON (`packages/cli/src/gui/wire-builtin-tool-executor.ts`, rows padded to a uniform key set with `padToonRows`). One encoder and one table decoder live in `packages/runtime/src/agent/presentation/formatters/toon-formatters.ts` (TOON spec: `[N]{fields}:` tables, delimiter declared in the bracket, spec quoting). Citations, prefetch URLs and display actions decode through `parseToonTables`. GUI tool summaries always use the TOON `key: value` form, independent of the setting.
+The **Compact tool data** setting (`toonOutput` + `toonDelimiter`) changes what the model reads: web search results go into model context as a TOON table instead of JSON (`packages/host/src/gui/wire-builtin-tool-executor.ts`, rows padded to a uniform key set with `padToonRows`). One encoder and one table decoder live in `packages/runtime/src/agent/presentation/formatters/toon-formatters.ts` (TOON spec: `[N]{fields}:` tables, delimiter declared in the bracket, spec quoting). Citations, prefetch URLs and display actions decode through `parseToonTables`. GUI tool summaries always use the TOON `key: value` form, independent of the setting.
 
 ---
 

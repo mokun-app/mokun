@@ -39,7 +39,7 @@ export const SIDECAR_RESOURCE_DIRS = Object.freeze({
  * the main thread again.
  */
 export const REQUIRED_SIDECAR_FILES = [
-  "cli-dist/bin.js",
+  "host-dist/bin.js",
   "runtime-dist/index.js",
   "runtime-dist/project-knowledge/project-knowledge-worker.js"
 ];

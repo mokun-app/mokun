@@ -222,7 +222,7 @@ Extend these rather than creating Tauri-specific alternatives:
 | Concern                                             | Existing owner                                                  |
 | --------------------------------------------------- | --------------------------------------------------------------- |
 | IPC actions, validation and wire state              | `packages/runtime/src/ipc/`                                     |
-| GUI server startup and project administration       | `packages/cli/src/gui-server.ts`, `packages/cli/src/gui/`       |
+| GUI server startup and project administration       | `packages/host/src/gui-server.ts`, `packages/host/src/gui/`     |
 | Tool labels, icons, citations and turn presentation | `packages/runtime/src/agent/presentation/`, `agent/formatters/` |
 | Workspace discovery and path normalization          | `packages/runtime/src/workspace/workspace-scan-utils.ts`        |
 | User-write authorization and checkpoints            | existing runtime workspace write/checkpoint owners              |

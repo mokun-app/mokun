@@ -207,7 +207,7 @@ export interface AppSettings {
    * Persistent memory in the general Mokun Chat space (Settings › Memory & search).
    * Projects and code workspaces always have memory; the general space only
    * after the user opts in — its own key, so `autoMemoryEnabled: true` already
-   * stored there never turns it on unasked. Owner: `cli/memory/memory-feature-gate.ts`.
+   * stored there never turns it on unasked. Owner: `memory/memory-feature-gate.ts`.
    */
   chatSpaceMemoryEnabled?: boolean;
   /** The one-time offer to turn that switch on was answered (either way); never user-facing. */

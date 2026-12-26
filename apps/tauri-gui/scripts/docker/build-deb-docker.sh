@@ -56,7 +56,7 @@ docker run --rm --platform "$PLATFORM" \
   -e MOKUN_TARGET="$TARGET" \
   -v "$REPO_ROOT":/work \
   -v "$(VOL root-node-modules)":/work/node_modules \
-  -v "$(VOL cli-node-modules)":/work/packages/cli/node_modules \
+  -v "$(VOL cli-node-modules)":/work/packages/host/node_modules \
   -v "$(VOL runtime-node-modules)":/work/packages/runtime/node_modules \
   -v "$(VOL core-node-modules)":/work/packages/core/node_modules \
   -v "$(VOL codegraph-node-modules)":/work/packages/codegraph/node_modules \
