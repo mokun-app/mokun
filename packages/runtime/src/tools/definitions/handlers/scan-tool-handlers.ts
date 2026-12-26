@@ -92,6 +92,59 @@ export interface WorkspaceScanToolDeps {
   browserPane?: BrowserPaneHost;
 }
 
+/** `workspace_web_smoke`: one static HTML smoke over the workspace and its grants. */
+function runWebSmoke(
+  workspaceRoot: string,
+  args: Record<string, unknown>,
+  deps: WorkspaceScanToolDeps
+) {
+  const requested = parseRequestedPaths(args);
+  return workspaceWebSmoke({
+    workspaceRoot,
+    grantRoots: resolveReadSandboxRoots({ grants: deps.grants ?? [] }),
+    ...(typeof args.html_path === "string" ? { htmlPath: args.html_path } : {}),
+    ...(requested && requested.length > 0 ? { paths: requested } : {})
+  });
+}
+
+/** `workspace_browser_verify`: a signed-in check of a remote page needs the user's approval. */
+async function runBrowserVerify(
+  workspaceRoot: string,
+  args: Record<string, unknown>,
+  deps: WorkspaceScanToolDeps
+): Promise<string> {
+  const comparedAddress =
+    typeof args.compare_to === "string" && /^https?:/i.test(args.compare_to)
+      ? args.compare_to
+      : undefined;
+  const remoteAddress = [args.url, comparedAddress].find(
+    (address): address is string => typeof address === "string" && !isLoopbackHttpUrl(address)
+  );
+  if (
+    args.storage_state === "session" &&
+    remoteAddress !== undefined &&
+    !isEgressApproved("signed_in_state", remoteAddress)
+  ) {
+    return JSON.stringify({
+      success: false,
+      summary: renderBlockedRefusal({
+        code: "signed_in_state",
+        body:
+          'storage_state "session" for a page outside localhost needs the user\'s approval, ' +
+          "which this call did not have. Drop storage_state to check the page signed out, or ask the user to open it in the browser pane."
+      })
+    });
+  }
+  const paneState = await resolvePaneVerifyState(args, deps);
+  return workspaceBrowserVerifyFromArgs(workspaceRoot, args, {
+    grantRoots: resolveReadSandboxRoots({ grants: deps.grants ?? [] }),
+    ...(deps.sessionId ? { sessionId: deps.sessionId } : {}),
+    ...(deps.attachImageFromPath ? { attachImageFromPath: deps.attachImageFromPath } : {}),
+    ...(deps.visionAvailable === false ? { visionAvailable: false } : {}),
+    ...(paneState ? { paneState } : {})
+  });
+}
+
 /** Dispatch workspace scan/verify tools. Returns null when `name` is not handled here. */
 export async function handleWorkspaceScanTool(
   name: string,
@@ -115,48 +168,9 @@ export async function handleWorkspaceScanTool(
     return workspaceAssetIntegrationCheck(workspaceRoot, args);
   }
 
-  if (name === "workspace_web_smoke") {
-    const requested = parseRequestedPaths(args);
-    return workspaceWebSmoke({
-      workspaceRoot,
-      grantRoots: resolveReadSandboxRoots({ grants: deps.grants ?? [] }),
-      ...(typeof args.html_path === "string" ? { htmlPath: args.html_path } : {}),
-      ...(requested && requested.length > 0 ? { paths: requested } : {})
-    });
-  }
+  if (name === "workspace_web_smoke") return runWebSmoke(workspaceRoot, args, deps);
 
-  if (name === "workspace_browser_verify") {
-    const comparedAddress =
-      typeof args.compare_to === "string" && /^https?:/i.test(args.compare_to)
-        ? args.compare_to
-        : undefined;
-    const remoteAddress = [args.url, comparedAddress].find(
-      (address): address is string => typeof address === "string" && !isLoopbackHttpUrl(address)
-    );
-    if (
-      args.storage_state === "session" &&
-      remoteAddress !== undefined &&
-      !isEgressApproved("signed_in_state", remoteAddress)
-    ) {
-      return JSON.stringify({
-        success: false,
-        summary: renderBlockedRefusal({
-          code: "signed_in_state",
-          body:
-            'storage_state "session" for a page outside localhost needs the user\'s approval, ' +
-            "which this call did not have. Drop storage_state to check the page signed out, or ask the user to open it in the browser pane."
-        })
-      });
-    }
-    const paneState = await resolvePaneVerifyState(args, deps);
-    return workspaceBrowserVerifyFromArgs(workspaceRoot, args, {
-      grantRoots: resolveReadSandboxRoots({ grants: deps.grants ?? [] }),
-      ...(deps.sessionId ? { sessionId: deps.sessionId } : {}),
-      ...(deps.attachImageFromPath ? { attachImageFromPath: deps.attachImageFromPath } : {}),
-      ...(deps.visionAvailable === false ? { visionAvailable: false } : {}),
-      ...(paneState ? { paneState } : {})
-    });
-  }
+  if (name === "workspace_browser_verify") return runBrowserVerify(workspaceRoot, args, deps);
 
   if (name === "workspace_package_security_check") {
     return workspacePackageSecurityCheck(workspaceRoot);
