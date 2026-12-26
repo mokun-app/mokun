@@ -72,7 +72,7 @@ async function listen(): Promise<string> {
 }
 
 async function page<T>(expression: string): Promise<T> {
-  const result = await host!.evaluate(expression);
+  const result = await host!.agent.evaluate(expression);
   if (!result.ok) throw new Error(result.error);
   return result.value as T;
 }
@@ -147,7 +147,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("pane clipboard (C
   it("pastes into the input of a focused iframe", async () => {
     if (!available) return;
     await pasteAt(SPOT.frameInput, "inside frame");
-    const inner = await host!.evaluate(
+    const inner = await host!.agent.evaluate(
       "document.querySelector('iframe').contentDocument.getElementById('fin').value"
     );
     expect(inner.value).toBe("inside frame");

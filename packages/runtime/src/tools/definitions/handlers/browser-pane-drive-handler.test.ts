@@ -18,6 +18,8 @@ function pane() {
     engine: {},
     recorder: { noteSnapshot: vi.fn(), isActive: () => false, add: vi.fn() }
   };
+  // The fake answers the agent's calls itself, so one set of spies serves both.
+  Object.assign(host, { agent: host });
   return { host: host as unknown as BrowserPaneHost & typeof host, drive };
 }
 

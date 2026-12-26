@@ -41,10 +41,10 @@ function newHost(): BrowserPaneHost {
 }
 
 async function reachSelf(host: BrowserPaneHost): Promise<{ fetched: unknown; socket: unknown }> {
-  const fetched = await host.evaluate(
+  const fetched = await host.agent.evaluate(
     `fetch("/status").then((r) => r.text(), () => "fetch failed")`
   );
-  const socket = await host.evaluate(
+  const socket = await host.agent.evaluate(
     `new Promise((resolve) => { const ws = new WebSocket("ws://" + location.host + "/"); ` +
       `ws.onopen = () => ws.send("ping"); ws.onmessage = (event) => resolve(event.data); ` +
       `ws.onerror = () => resolve("websocket failed"); })`

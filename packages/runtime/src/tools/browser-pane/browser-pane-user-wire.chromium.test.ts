@@ -62,7 +62,7 @@ async function listen(): Promise<string> {
 }
 
 async function page<T>(expression: string): Promise<T> {
-  const result = await host!.evaluate(expression);
+  const result = await host!.agent.evaluate(expression);
   if (!result.ok) throw new Error(result.error);
   return result.value as T;
 }
@@ -173,7 +173,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("pane user wire (C
   it("lets go of a held button when an agent action moves the pointer", async () => {
     if (!available) return;
     await send({ kind: "down", x: 60, y: 160 });
-    await host!.scroll({ deltaY: 0 });
+    await host!.agent.scroll({ deltaY: 0 });
     await send({ kind: "move", x: 70, y: 165 });
     const log = await page<Array<{ type: string }>>("window.log");
     expect(log.map((entry) => entry.type)).toContain("mouseup");
@@ -260,7 +260,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("pane user wire (C
     await send({ kind: "up", x: 60, y: 160 });
     const log = await page<Array<{ type: string; id: string }>>("window.log");
     expect(log.some((entry) => entry.type === "click" && entry.id === "box")).toBe(true);
-    const shot = await host!.screenshot();
+    const shot = await host!.agent.screenshot();
     expect({ width: shot.width, height: shot.height }).toEqual({ width: 640, height: 400 });
     const frame = await host!.nextFrame(0, { waitMs: 4_000 });
     expect(frame && { width: frame.width, height: frame.height }).toEqual({
@@ -287,7 +287,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("pane user wire (C
     if (!available) return;
     await new Promise((resolve) => setTimeout(resolve, 400));
     activity.length = 0;
-    const waited = host!.waitFor({ ms: 600 });
+    const waited = host!.agent.waitFor({ ms: 600 });
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(host!.state()!.agentActing).toBe(true);
     await waited;
@@ -295,7 +295,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("pane user wire (C
     expect(activity).toContain(true);
     expect(activity.at(-1)).toBe(false);
     expect(host!.state()!.agentActing).toBeUndefined();
-    await host!.click({ x: 60, y: 160 });
+    await host!.agent.click({ x: 60, y: 160 });
     const { lastAction } = host!.state()!;
     expect(lastAction?.ageMs).toBeGreaterThanOrEqual(0);
     expect(lastAction?.ageMs).toBeLessThanOrEqual(Date.now() - lastAction!.at + 5);

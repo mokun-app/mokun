@@ -2,6 +2,7 @@ import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
+import type { BrowserPaneAgentSurface } from "../../browser-pane/browser-pane-agent-surface.js";
 import type { BrowserPaneHost } from "../../browser-pane/browser-pane-host.js";
 import { parseToolVisionMarker } from "../../tool-result-vision.js";
 import { runWithToolCallSignal } from "../../../utils/tool-call-context.js";
@@ -19,7 +20,9 @@ import { BrowserPaneDrive } from "../../browser-pane/browser-pane-drive.js";
 
 const okResult = { ok: true, url: "http://localhost:3000/", title: "App" };
 
-function fakeHost(overrides: Partial<Record<keyof BrowserPaneHost, unknown>> = {}) {
+function fakeHost(
+  overrides: Partial<Record<keyof BrowserPaneHost | keyof BrowserPaneAgentSurface, unknown>> = {}
+) {
   const host = {
     navigate: vi.fn(async () => okResult),
     click: vi.fn(async () => okResult),
@@ -68,7 +71,9 @@ function fakeHost(overrides: Partial<Record<keyof BrowserPaneHost, unknown>> = {
         return prompt?.kind === "dialog" ? prompt : null;
       }
     });
-  return host as unknown as BrowserPaneHost & typeof host;
+  // The fake answers the agent's calls itself, so one set of spies serves both.
+  Object.assign(host, { agent: host });
+  return host as unknown as BrowserPaneHost & BrowserPaneAgentSurface & typeof host;
 }
 
 async function call(args: Record<string, unknown>, host = fakeHost()) {

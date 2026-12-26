@@ -72,11 +72,11 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("BrowserPaneHost (
       await host.navigate(`${base}/cb?code=AUTHCODE&state=s1#access_token=FRAGTOKEN`, "agent")
     );
     outputs.push(host.state());
-    outputs.push(await host.snapshot());
-    outputs.push(await host.readText());
-    outputs.push(await host.consoleLog());
-    outputs.push(await host.networkLog());
-    outputs.push(await host.waitFor({ ms: 10 }));
+    outputs.push(await host.agent.snapshot());
+    outputs.push(await host.agent.readText());
+    outputs.push(await host.agent.consoleLog());
+    outputs.push(await host.agent.networkLog());
+    outputs.push(await host.agent.waitFor({ ms: 10 }));
     const text = JSON.stringify(outputs);
     expect(text).toContain("welcome");
     expect(text).toContain("/cb?code=redacted");

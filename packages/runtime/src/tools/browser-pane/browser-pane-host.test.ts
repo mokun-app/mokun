@@ -16,13 +16,13 @@ describe("BrowserPaneHost without a page", () => {
     expect(host.isOpen()).toBe(false);
     expect(host.state()).toBeNull();
     expect(await host.nextFrame(0)).toBeNull();
-    const click = await host.click({ role: "button", name: "Go" });
+    const click = await host.agent.click({ role: "button", name: "Go" });
     expect(click).toMatchObject({ ok: false, url: "", title: "" });
     expect(click.error).toMatch(/No page is open/);
     expect((await host.back("user")).ok).toBe(false);
-    await expect(host.snapshot()).rejects.toThrow(/No page is open/);
-    await expect(host.readText()).rejects.toThrow(/No page is open/);
-    await expect(host.screenshot()).rejects.toThrow(/No page is open/);
+    await expect(host.agent.snapshot()).rejects.toThrow(/No page is open/);
+    await expect(host.agent.readText()).rejects.toThrow(/No page is open/);
+    await expect(host.agent.screenshot()).rejects.toThrow(/No page is open/);
     await host.userInput({ kind: "click", x: 1, y: 1 });
     expect(host.isOpen()).toBe(false);
     await host.dispose();

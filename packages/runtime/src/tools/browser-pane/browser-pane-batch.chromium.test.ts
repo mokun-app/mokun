@@ -84,7 +84,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("browser batch (Ch
     expect(lines[2]).toBe("3 screenshot ok");
     const shot = (result.output as { screenshot_path: string }).screenshot_path;
     expect(existsSync(path.join(workspaceRoot, shot))).toBe(true);
-    expect((await host!.readText()).text).toContain("Coupon SAVE5 applied");
+    expect((await host!.agent.readText()).text).toContain("Coupon SAVE5 applied");
   }, 60_000);
 
   it("stops at the first failing step and leaves the later ones unrun", async () => {
@@ -101,7 +101,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("browser batch (Ch
     );
     expect(result).toMatchObject({ success: false, ran: 0, failed_step: 1, not_run: 2 });
     expect((result.results as string[])[0]).toMatch(/^1 click FAILED: .*e9999/);
-    expect((await host!.readText()).text).toContain("No coupon");
+    expect((await host!.agent.readText()).text).toContain("No coupon");
   }, 60_000);
 
   it("stops before a navigation that is not the first step and runs the steps before it", async () => {
@@ -118,7 +118,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("browser batch (Ch
     expect(result.success).toBe(false);
     expect(result.stopped_before_step).toBe(2);
     expect(String(result.stopped_reason)).toMatch(/navigate can only be the first step/);
-    const input = await host!.snapshot({ target: { selector: "#coupon" } });
+    const input = await host!.agent.snapshot({ target: { selector: "#coupon" } });
     expect(input.snapshot).toContain("SAVE5");
   }, 60_000);
 

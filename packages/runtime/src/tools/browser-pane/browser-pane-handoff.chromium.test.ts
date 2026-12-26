@@ -143,7 +143,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("page border (Chro
       files: ["notes.txt", "second.txt"]
     });
     expect(direct.success).toBe(true);
-    expect(await host!.readText()).toMatchObject({
+    expect(await host!.agent.readText()).toMatchObject({
       text: expect.stringContaining("notes.txt,second.txt")
     });
 
@@ -154,7 +154,9 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("page border (Chro
     expect(host!.state()?.prompt?.kind).toBe("file");
     const viaChooser = await call(setup, { action: "upload", files: ["notes.txt"] });
     expect(viaChooser.success).toBe(true);
-    expect(await host!.readText()).toMatchObject({ text: expect.stringContaining("notes.txt") });
+    expect(await host!.agent.readText()).toMatchObject({
+      text: expect.stringContaining("notes.txt")
+    });
 
     await writeFile(path.join(setup.root, ".env"), "TOKEN=abc");
     await mkdir(path.join(setup.root, ".ssh"));
@@ -282,7 +284,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("page border (Chro
       password: "s3cret-pw"
     });
     expect(answered.ok).toBe(true);
-    await vi.waitFor(async () => expect((await host!.snapshot()).title).toBe("api-ok"), {
+    await vi.waitFor(async () => expect((await host!.agent.snapshot()).title).toBe("api-ok"), {
       timeout: 15_000
     });
     expect(JSON.stringify(host.state())).not.toContain("s3cret-pw");

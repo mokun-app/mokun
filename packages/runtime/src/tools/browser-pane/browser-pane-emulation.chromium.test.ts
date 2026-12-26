@@ -74,7 +74,7 @@ async function openShop(): Promise<{ base: string; host: BrowserPaneHost }> {
 }
 
 async function probe(shop: BrowserPaneHost): Promise<Probe> {
-  const result = await shop.evaluate("probe()");
+  const result = await shop.agent.evaluate("probe()");
   if (!result.ok) throw new Error(result.error);
   return result.value as Probe;
 }
@@ -147,17 +147,19 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
       if (!(await loadPlaywrightModule())) return;
       const { host: shop } = await openShop();
       // y=720 lies outside the 900x700 pane, so only the emulated viewport admits it.
-      expect((await shop.click({ x: 320, y: 720 })).error).toMatch(/outside the 900x700 viewport/);
+      expect((await shop.agent.click({ x: 320, y: 720 })).error).toMatch(
+        /outside the 900x700 viewport/
+      );
       await shop.interactions.emulate({ preset: "mobile" });
 
-      const shot = await shop.screenshot();
+      const shot = await shop.agent.screenshot();
       expect(shot).toMatchObject({ mime: "image/png", width: 375, height: 812 });
       expect(pngDimensions(Buffer.from(shot.base64, "base64"))).toEqual({
         width: 375,
         height: 812
       });
 
-      const clicked = await shop.click({ x: 320, y: 720 });
+      const clicked = await shop.agent.click({ x: 320, y: 720 });
       expect(clicked.ok).toBe(true);
       expect(clicked.title).toBe("bought");
     }, 40_000);
@@ -220,7 +222,9 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
       const { base, host: shop } = await openShop();
       await shop.interactions.emulate({ preset: "mobile" });
       // A zoomed capture is taken from the mobile render itself (device pixels of its scale).
-      const zoomed = await shop.screenshot({ region: { x: 0, y: 0, width: 300, height: 100 } });
+      const zoomed = await shop.agent.screenshot({
+        region: { x: 0, y: 0, width: 300, height: 100 }
+      });
       expect(zoomed.region).toMatchObject({ width: 300, height: 100 });
       expect(zoomed.width / zoomed.height).toBe(3);
       expect(await probe(shop)).toMatchObject({ width: 375, touchPoints: 5, coarse: true });

@@ -83,7 +83,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
     it("settles a navigation on the content the page fetches", async () => {
       if (!(await loadPlaywrightModule())) return;
       await openApp();
-      const read = await host!.readText();
+      const read = await host!.agent.readText();
       expect(read.text).toContain("Policy Table");
       expect(read.text).toContain("103.146.110.246");
     }, 30_000);
@@ -91,27 +91,27 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
     it("scopes a snapshot to a region and clicks the ref it gave", async () => {
       if (!(await loadPlaywrightModule())) return;
       await openApp();
-      const scoped = await host!.snapshot({ target: { selector: "[role=listbox]" } });
+      const scoped = await host!.agent.snapshot({ target: { selector: "[role=listbox]" } });
       expect(scoped.snapshot).toContain("listbox");
       expect(scoped.snapshot).toContain('option "Page 2"');
       expect(scoped.snapshot).not.toContain("Firewall");
       const ref = refOf(scoped.snapshot, /option "Page 2"/);
 
-      const clicked = await host!.click({ ref });
+      const clicked = await host!.agent.click({ ref });
       expect(clicked.ok).toBe(true);
       expect(clicked.detail).toContain("target selected=true");
-      const again = await host!.snapshot({ target: { ref } });
+      const again = await host!.agent.snapshot({ target: { ref } });
       expect(again.snapshot).toContain("[selected]");
     }, 30_000);
 
     it("says a stale ref is gone and a missing scope is missing", async () => {
       if (!(await loadPlaywrightModule())) return;
       await openApp();
-      await host!.snapshot();
-      const stale = await host!.click({ ref: "e9999" });
+      await host!.agent.snapshot();
+      const stale = await host!.agent.click({ ref: "e9999" });
       expect(stale.ok).toBe(false);
       expect(stale.error).toMatch(/Ref e9999 is not on the page.*snapshot again/i);
-      await expect(host!.snapshot({ target: { selector: "#nothing-here" } })).rejects.toThrow(
+      await expect(host!.agent.snapshot({ target: { selector: "#nothing-here" } })).rejects.toThrow(
         /No element matches/
       );
     }, 30_000);
@@ -119,15 +119,15 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
     it("waits for text a wrapper without a box shows, and finds cell text in a table and a frame", async () => {
       if (!(await loadPlaywrightModule())) return;
       await openApp();
-      const waited = await host!.waitFor({ text: "policy table", ms: 3_000 });
+      const waited = await host!.agent.waitFor({ text: "policy table", ms: 3_000 });
       expect(waited.ok).toBe(true);
 
-      const cell = await host!.click({ text: "103.146.110.246" });
+      const cell = await host!.agent.click({ text: "103.146.110.246" });
       expect(cell.ok).toBe(true);
 
-      const inFrame = await host!.waitFor({ text: "192.168.7.7", ms: 3_000 });
+      const inFrame = await host!.agent.waitFor({ text: "192.168.7.7", ms: 3_000 });
       expect(inFrame.ok).toBe(true);
-      const reboot = await host!.click({ role: "button", name: "Reboot" });
+      const reboot = await host!.agent.click({ role: "button", name: "Reboot" });
       expect(reboot.ok).toBe(true);
       expect(reboot.title).toBe("Gateway");
     }, 30_000);
@@ -135,8 +135,10 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
     it("tells what covers a target that cannot be clicked", async () => {
       if (!(await loadPlaywrightModule())) return;
       await openApp();
-      expect((await host!.click({ role: "button", name: "Customize Columns" })).ok).toBe(true);
-      const blocked = await host!.click({ role: "button", name: "Edit", nth: 0 });
+      expect((await host!.agent.click({ role: "button", name: "Customize Columns" })).ok).toBe(
+        true
+      );
+      const blocked = await host!.agent.click({ role: "button", name: "Edit", nth: 0 });
       expect(blocked.ok).toBe(false);
       expect(blocked.error).toMatch(/Click failed: .*Why: .*overlay.*intercepts pointer events/s);
     }, 30_000);
@@ -144,7 +146,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
     it("types into a field found by its placeholder and answers with the focused field", async () => {
       if (!(await loadPlaywrightModule())) return;
       await openApp();
-      const typed = await host!.type({ text: "Search clients" }, "alpha", {});
+      const typed = await host!.agent.type({ text: "Search clients" }, "alpha", {});
       expect(typed.ok).toBe(true);
       expect(typed.detail).toContain("matched by placeholder");
       expect(typed.detail).toContain("focus textbox “Search clients” value=“alpha”");

@@ -8,12 +8,14 @@ import { parseToolVisionMarker } from "../../tool-result-vision.js";
 import { handleWorkbenchTool, type WorkbenchToolDeps } from "./workbench-tool-handlers.js";
 
 const pane = {
-  screenshot: vi.fn(async () => ({
-    mime: "image/png",
-    base64: Buffer.from("png").toString("base64"),
-    width: 2,
-    height: 1
-  })),
+  agent: {
+    screenshot: vi.fn(async () => ({
+      mime: "image/png",
+      base64: Buffer.from("png").toString("base64"),
+      width: 2,
+      height: 1
+    }))
+  },
   state: vi.fn(() => ({ url: "http://localhost:3000/", title: "App" })),
   blockingPrompt: vi.fn(() => null),
   drive: new BrowserPaneDrive(() => undefined),

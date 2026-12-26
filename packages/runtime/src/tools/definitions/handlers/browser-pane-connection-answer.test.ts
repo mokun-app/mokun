@@ -74,6 +74,8 @@ function userBrowser(offer: { tabs?: Tab[]; lent?: boolean; refusal?: string; ot
     open = false;
     state = "connection_ended";
   };
+  // The fake answers the agent's calls itself, so one set of spies serves both.
+  Object.assign(host, { agent: host });
   return { host: host as unknown as BrowserPaneHost & typeof host, connect, drop };
 }
 

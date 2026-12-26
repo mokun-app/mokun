@@ -113,7 +113,7 @@ async function openWorkbench(): Promise<void> {
 }
 
 async function logLines(): Promise<string[]> {
-  const read = await host!.readText();
+  const read = await host!.agent.readText();
   const at = read.text.indexOf("Right-click zone");
   return read.text
     .slice(at)
@@ -131,10 +131,10 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("pointer actions (
     const hovered = await host!.interactions.hover({ role: "button", name: "Account" });
     expect(hovered.ok).toBe(true);
     expect(await logLines()).toContain("menu opened");
-    expect((await host!.click({ text: "Sign out" })).ok).toBe(true);
+    expect((await host!.agent.click({ text: "Sign out" })).ok).toBe(true);
 
     expect((await host!.interactions.hover({ role: "button", name: "Help" })).ok).toBe(true);
-    expect((await host!.click({ text: "Docs" })).ok).toBe(true);
+    expect((await host!.agent.click({ text: "Docs" })).ok).toBe(true);
 
     const point = await host!.interactions.hover({ x: 30, y: 200 });
     expect(point.ok).toBe(true);
@@ -180,7 +180,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("pointer actions (
   it("right-click reaches the page's own contextmenu handler", async () => {
     if (!(await loadPlaywrightModule())) return;
     await openWorkbench();
-    const clicked = await host!.click({ selector: "#zone" }, { button: "right" });
+    const clicked = await host!.agent.click({ selector: "#zone" }, { button: "right" });
     expect(clicked.ok).toBe(true);
     expect(await logLines()).toContain("contextmenu zone");
   }, 60_000);
@@ -188,8 +188,8 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("pointer actions (
   it("double-click selects the word; a middle click reaches auxclick", async () => {
     if (!(await loadPlaywrightModule())) return;
     await openWorkbench();
-    expect((await host!.click({ selector: "#word" }, { count: 2 })).ok).toBe(true);
-    expect((await host!.click({ selector: "#spot" }, { button: "middle" })).ok).toBe(true);
+    expect((await host!.agent.click({ selector: "#word" }, { count: 2 })).ok).toBe(true);
+    expect((await host!.agent.click({ selector: "#spot" }, { button: "middle" })).ok).toBe(true);
     const lines = await logLines();
     expect(lines).toContain("selected Quokka");
     expect(lines).toContain("auxclick button=1");
@@ -198,11 +198,13 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("pointer actions (
   it("holds modifiers during a click on an element and on a point", async () => {
     if (!(await loadPlaywrightModule())) return;
     await openWorkbench();
-    expect((await host!.click({ selector: "#spot" }, { modifiers: ["Shift"] })).ok).toBe(true);
+    expect((await host!.agent.click({ selector: "#spot" }, { modifiers: ["Shift"] })).ok).toBe(
+      true
+    );
     expect(
-      (await host!.click({ selector: "#spot" }, { modifiers: ["Meta", "Alt"], count: 2 })).ok
+      (await host!.agent.click({ selector: "#spot" }, { modifiers: ["Meta", "Alt"], count: 2 })).ok
     ).toBe(true);
-    expect((await host!.click({ x: 450, y: 350 }, { modifiers: ["Alt"] })).ok).toBe(true);
+    expect((await host!.agent.click({ x: 450, y: 350 }, { modifiers: ["Alt"] })).ok).toBe(true);
     const clicks = (await logLines()).filter((line) => line.startsWith("click spot"));
     expect(clicks).toEqual([
       "click spot mods=shift detail=1",
@@ -211,7 +213,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("pointer actions (
       "click spot mods=alt detail=1"
     ]);
     // A later plain click must not inherit the held keys.
-    expect((await host!.click({ selector: "#spot" })).ok).toBe(true);
+    expect((await host!.agent.click({ selector: "#spot" })).ok).toBe(true);
     expect((await logLines()).at(-1)).toBe("click spot mods=none detail=1");
   }, 60_000);
 });

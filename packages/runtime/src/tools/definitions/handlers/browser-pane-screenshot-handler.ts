@@ -47,11 +47,11 @@ export async function screenshotResult(
   const { region, scale } = call;
   const shot =
     region || scale !== undefined
-      ? await host.screenshot({
+      ? await host.agent.screenshot({
           ...(region ? { region } : {}),
           ...(scale !== undefined ? { scale } : {})
         })
-      : await host.screenshot();
+      : await host.agent.screenshot();
   const covered = shot.region ?? region;
   const state = host.state();
   const saved = await saveToolScreenshot(workspaceRoot, Buffer.from(shot.base64, "base64"));

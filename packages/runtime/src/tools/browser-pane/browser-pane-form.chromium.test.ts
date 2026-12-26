@@ -100,7 +100,7 @@ async function openForm(): Promise<void> {
 }
 
 async function logText(): Promise<string> {
-  return (await host!.readText()).text;
+  return (await host!.agent.readText()).text;
 }
 
 const set = (target: Record<string, unknown>, value: string | boolean | string[]) =>
@@ -126,7 +126,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("set_value (Chromi
   it("writes a text field named by a snapshot ref, as the model names it", async () => {
     if (!(await loadPlaywrightModule())) return;
     await openForm();
-    const snapshot = await host!.snapshot();
+    const snapshot = await host!.agent.snapshot();
     const ref = /textbox "Bio" [^\n]*?\[ref=(\w+)\]|textbox "Bio" \[ref=(\w+)\]/.exec(
       snapshot.snapshot!
     );

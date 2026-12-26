@@ -9,6 +9,7 @@
 import type { Page } from "playwright";
 import type { PageHistoryDirection, PaneActionOutcome } from "./browser-pane-actions.js";
 import type { BrowserPaneCookieJar } from "./browser-pane-cookie-jar.js";
+import { BrowserPaneActionNote } from "./browser-pane-action-note.js";
 import { BrowserPaneAgentSurface } from "./browser-pane-agent-surface.js";
 import { resolveBrowserPaneEngine, type BrowserPaneEngine } from "./browser-pane-engine.js";
 import { BrowserPaneNetworkGuard } from "./browser-pane-network-guard.js";
@@ -32,10 +33,8 @@ import {
   openPaneAddress,
   stepPaneHistory,
   type BrowserPaneNavigateOptions,
-  type PaneNavigationHooks,
   type PaneNavigationParts
 } from "./browser-pane-navigation.js";
-import { BrowserPaneAgentReads } from "./browser-pane-agent-reads.js";
 import { BrowserPaneDownloads } from "./browser-pane-downloads.js";
 import { BrowserPaneTabs } from "./browser-pane-tabs.js";
 import { BrowserPaneInteractions } from "./browser-pane-interactions.js";
@@ -75,22 +74,15 @@ export { clampBrowserPaneDisplay } from "./browser-pane-display.js";
 
 const STATE_NOTIFY_INTERVAL_MS = 250; // @provenance design state-change notifications are throttled to four per second
 
-export class BrowserPaneHost extends BrowserPaneAgentSurface {
+export class BrowserPaneHost {
   private readonly life: BrowserPaneLifecycle;
   private readonly localFiles = new BrowserPaneLocalFiles();
-  private lastAction: BrowserPaneState["lastAction"];
+  private readonly note = new BrowserPaneActionNote(() => this.notify());
   private readonly picker = new BrowserPanePicker();
-  /** Agent page opens while the pane was unwatched (`BrowserPaneState.revealSeq`). */
-  private revealSeq = 0;
   /** User input and picks, one at a time in arrival order. */
   private readonly input = new BrowserPaneInputLane();
   /** The agent's page actions, one at a time in call order; each is bounded, so none holds the lane for ever. */
   private readonly agentLane = new BrowserPaneInputLane();
-  protected readonly reads = new BrowserPaneAgentReads({
-    session: () => this.life.require(),
-    shownUrl: (session) => this.shownUrl(session),
-    lane: this.agentLane
-  });
   private readonly notify: ReturnType<typeof createThrottledNotifier>;
   /** The shared cookie profile this pane signs in with (none in incognito chats). */
   readonly cookies: BrowserPaneCookieJar | undefined;
@@ -108,13 +100,13 @@ export class BrowserPaneHost extends BrowserPaneAgentSurface {
   /** Files the pages download, saved into the chat's folder (`browser-pane-downloads.ts`). */
   readonly downloads: BrowserPaneDownloads;
   /** New, selected and closed tabs. */
-  protected readonly tabs = new BrowserPaneTabs({
+  private readonly tabs = new BrowserPaneTabs({
     live: () => this.life.live(),
     ensure: () => this.life.ensure(),
     arm: () => this.life.arm(),
     navigate: (url, actor, options) => this.navigate(url, actor, options),
     refresh: (session) => refreshPaneSession(session, this.notify),
-    record: (actor, label) => this.record(actor, label),
+    record: (actor, label) => this.note.record(actor, label),
     notify: () => this.notify(),
     result: (session, fields) => paneResult(this.localFiles, session, fields)
   });
@@ -122,7 +114,15 @@ export class BrowserPaneHost extends BrowserPaneAgentSurface {
   /** Where the browser comes from: the pane's own Chromium or the user's Chrome. */
   readonly engine: BrowserPaneEngine;
   /** Whether the agent is acting (`BrowserPaneState.agentActing`). */
-  protected readonly activity = new BrowserPaneAgentActivity(() => this.notify());
+  private readonly activity = new BrowserPaneAgentActivity(() => this.notify());
+  /** The agent's gestures, reads and diagnostics on the active tab. */
+  readonly agent = new BrowserPaneAgentSurface({
+    act: (run, budgetMs) => this.act(run, budgetMs),
+    session: () => this.life.require(),
+    shownUrl: (session) => this.shownUrl(session),
+    lane: this.agentLane,
+    activity: this.activity
+  });
   /** What the agent is about to do and where (`BrowserPaneState.agentIntent`). */
   private readonly intent = new BrowserPaneIntentTracker(() => this.notify());
   /** Whether the user drives; the agent's page calls wait for the hand-back. */
@@ -133,10 +133,8 @@ export class BrowserPaneHost extends BrowserPaneAgentSurface {
   readonly tools: BrowserPaneUserTools;
   /** What the navigation, agent-action and user-input functions work on. */
   private readonly parts: PaneNavigationParts & PaneAgentActionParts & PaneUserInputParts;
-  private readonly navigationHooks: PaneNavigationHooks;
 
   constructor(options: BrowserPaneHostOptions = {}) {
-    super();
     this.engine = resolveBrowserPaneEngine(options);
     this.visits = new BrowserPaneVisits(options.recentPages);
     const favicons = new BrowserPaneFavicons(this.visits, () => this.notify());
@@ -194,13 +192,6 @@ export class BrowserPaneHost extends BrowserPaneAgentSurface {
       drive: this.drive,
       recorder: this.recorder
     };
-    this.navigationHooks = {
-      reveal: () => {
-        this.revealSeq += 1;
-      },
-      record: (actor, label) => this.record(actor, label),
-      notify: () => this.notify()
-    };
     this.developerModeOf = options.developerMode;
     this.searchTemplateOf = options.searchTemplate;
     this.unsubscribeCookies = this.cookies?.subscribe(() => this.notify()) ?? (() => undefined);
@@ -238,8 +229,8 @@ export class BrowserPaneHost extends BrowserPaneAgentSurface {
       url: this.shownUrl(session),
       viewport: session.viewport,
       picking: this.picker.active,
-      revealSeq: this.revealSeq,
-      lastAction: this.lastAction,
+      revealSeq: this.note.revealSeq,
+      lastAction: this.note.lastAction,
       cookies: this.cookies,
       certificate: this.guard.certificates.warningFor(session.page),
       agentActing: this.activity.acting,
@@ -250,6 +241,25 @@ export class BrowserPaneHost extends BrowserPaneAgentSurface {
     });
   }
 
+  // ── tabs (the agent acts on the active one) ───────────────────────────────
+
+  /** A new tab, made active; opens `url` when given (the first tab launches the browser). */
+  newTab(
+    url: string | undefined,
+    actor: BrowserPaneActor,
+    options: BrowserPaneNavigateOptions = {}
+  ): Promise<BrowserPaneActionResult> {
+    return this.tabs.open(url, actor, options);
+  }
+
+  selectTab(id: string, actor: BrowserPaneActor): Promise<BrowserPaneActionResult> {
+    return this.tabs.select(id, actor, "select");
+  }
+
+  closeTab(id: string, actor: BrowserPaneActor): Promise<BrowserPaneActionResult> {
+    return this.tabs.select(id, actor, "close");
+  }
+
   // ── navigation (agent or user) ────────────────────────────────────────────
 
   navigate(
@@ -258,7 +268,7 @@ export class BrowserPaneHost extends BrowserPaneAgentSurface {
     options: BrowserPaneNavigateOptions = {}
   ): Promise<BrowserPaneActionResult> {
     return this.tracked(actor, () =>
-      openPaneAddress(this.parts, this.navigationHooks, url, actor, options, this.searchTemplateOf)
+      openPaneAddress(this.parts, this.note, url, actor, options, this.searchTemplateOf)
     );
   }
 
@@ -334,7 +344,7 @@ export class BrowserPaneHost extends BrowserPaneAgentSurface {
 
   async close(): Promise<void> {
     const session = this.life.release();
-    this.lastAction = undefined;
+    this.note.forget();
     this.drive.reset();
     this.picker.active = false;
     this.guard.reset();
@@ -354,11 +364,11 @@ export class BrowserPaneHost extends BrowserPaneAgentSurface {
 
   // ── internals ─────────────────────────────────────────────────────────────
 
-  protected act(
+  private act(
     run: (page: Page, session: BrowserPanePageSession) => Promise<PaneActionOutcome>,
     budgetMs?: number
   ): Promise<BrowserPaneActionResult> {
-    return runAgentAction(this.parts, this.navigationHooks, run, budgetMs);
+    return runAgentAction(this.parts, this.note, run, budgetMs);
   }
 
   /** `work` counts as the agent acting when `actor` is the agent. */
@@ -377,17 +387,10 @@ export class BrowserPaneHost extends BrowserPaneAgentSurface {
     actor: BrowserPaneActor,
     direction: PageHistoryDirection
   ): Promise<BrowserPaneActionResult> {
-    return this.tracked(actor, () =>
-      stepPaneHistory(this.parts, this.navigationHooks, actor, direction)
-    );
+    return this.tracked(actor, () => stepPaneHistory(this.parts, this.note, actor, direction));
   }
 
   private shownUrl(session: BrowserPanePageSession): string {
     return shownPaneUrl(this.localFiles, session);
-  }
-
-  private record(actor: BrowserPaneActor, label: string): void {
-    this.lastAction = { actor, label, at: Date.now() };
-    this.notify();
   }
 }

@@ -156,16 +156,16 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
       const opened = await host.proceedCertificate();
       expect(opened.ok).toBe(true);
       expect(host.state()?.certificate).toBeUndefined();
-      expect((await host.readText()).text).toContain("device ready");
-      expect((await host.readText()).title).toBe("script ran");
+      expect((await host.agent.readText()).text).toContain("device ready");
+      expect((await host.agent.readText()).title).toBe("script ran");
 
       // Redirects, cookies and websockets of the accepted host work; others stay refused.
       const login = await host.navigate(`${device.base}/login`, "agent");
       expect(login.ok).toBe(true);
       expect(login.url).toBe(`${device.base}/`);
       await host.navigate(`${device.base}/whoami`, "agent");
-      expect((await host.readText()).text).toContain("session=abc");
-      const echoed = await host.evaluate(
+      expect((await host.agent.readText()).text).toContain("session=abc");
+      const echoed = await host.agent.evaluate(
         `new Promise((resolve) => { const ws = new WebSocket("wss://" + location.host + "/"); ` +
           `ws.onopen = () => ws.send("ping"); ws.onmessage = (event) => resolve(event.data); ` +
           `ws.onerror = () => resolve("websocket failed"); ws.onclose = (e) => resolve("closed " + e.code + " " + e.reason); })`
@@ -197,7 +197,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
 
       await first.navigate(`${device.base}/`, "user");
       await first.proceedCertificate();
-      expect((await first.readText()).text).toContain("device ready");
+      expect((await first.agent.readText()).text).toContain("device ready");
 
       const blocked = await second.navigate(`${device.base}/`, "user");
       expect(blocked.ok).toBe(false);

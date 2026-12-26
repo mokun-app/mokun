@@ -184,23 +184,23 @@ describe.skipIf(SKIPPED || !BUILT)(
       expect(opened.ok).toBe(true);
       expect(opened.title).toBe("Seed packets");
 
-      const snapshot = await waiting.snapshot();
+      const snapshot = await waiting.agent.snapshot();
       expect(snapshot.snapshot).toContain("Seed packets");
       expect(snapshot.snapshot).toMatch(/button "Go"/);
-      expect((await waiting.type({ role: "textbox" }, "tulips")).ok).toBe(true);
-      expect((await waiting.click({ role: "button", name: "Go" })).ok).toBe(true);
-      expect((await waiting.readText()).text).toContain("found tulips");
+      expect((await waiting.agent.type({ role: "textbox" }, "tulips")).ok).toBe(true);
+      expect((await waiting.agent.click({ role: "button", name: "Go" })).ok).toBe(true);
+      expect((await waiting.agent.readText()).text).toContain("found tulips");
 
       // Second DevTools sessions (evaluate, logs) run as aliases of the tab's session.
-      expect(await waiting.evaluate("document.title")).toMatchObject({
+      expect(await waiting.agent.evaluate("document.title")).toMatchObject({
         ok: true,
         value: "Seed packets"
       });
-      expect((await waiting.consoleLog()).entries).toBeDefined();
+      expect((await waiting.agent.consoleLog()).entries).toBeDefined();
       // The page keeps the size of the user's window.
       expect(waiting.state()?.viewport.width).toBeGreaterThan(0);
 
-      const shot = await waiting.screenshot();
+      const shot = await waiting.agent.screenshot();
       expect(shot.width).toBeGreaterThan(0);
       expect(Buffer.from(shot.base64, "base64").subarray(1, 4).toString()).toBe("PNG");
 
@@ -219,7 +219,7 @@ describe.skipIf(SKIPPED || !BUILT)(
       const paired = chromeHost(user, pairing, { allow: false, pair: false });
       const again = await paired.navigate(`${base}/?again`, "agent");
       expect(again.ok).toBe(true);
-      expect((await paired.readText()).text).toContain("Seed packets");
+      expect((await paired.agent.readText()).text).toContain("Seed packets");
     }, 120_000);
 
     it("shows a tab the user picked, and opens other pages beside it", async () => {

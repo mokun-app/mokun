@@ -44,6 +44,8 @@ function pane(options: { start?: string; moveOnClick?: string; prompt?: unknown 
       return prompt?.kind === "dialog" ? prompt : null;
     }
   });
+  // The fake answers the agent's calls itself, so one set of spies serves both.
+  Object.assign(host, { agent: host });
   return host as unknown as BrowserPaneHost & typeof host;
 }
 

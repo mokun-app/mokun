@@ -49,6 +49,8 @@ function host(overrides: Record<string, unknown> = {}) {
       return prompt?.kind === "dialog" ? prompt : null;
     }
   });
+  // The fake answers the agent's calls itself, so one set of spies serves both.
+  Object.assign(value, { agent: value });
   return value as unknown as BrowserPaneHost & typeof value;
 }
 

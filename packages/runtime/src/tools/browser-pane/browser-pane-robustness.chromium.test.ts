@@ -88,25 +88,25 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("pane robustness (
   it("reads stop at a dialog that is open, and at one that opens during the read", async () => {
     if (!(await loadPlaywrightModule())) return;
     const base = await open("/dialog");
-    const clicked = await host!.click({ role: "button", name: "Open" });
+    const clicked = await host!.agent.click({ role: "button", name: "Open" });
     expect(clicked.detail).toContain("dialog");
     expect(host!.blockingPrompt()?.kind).toBe("dialog");
     for (const read of [
-      () => host!.snapshot(),
-      () => host!.readText(),
-      () => host!.screenshot(),
-      () => host!.evaluate("1 + 1")
+      () => host!.agent.snapshot(),
+      () => host!.agent.readText(),
+      () => host!.agent.screenshot(),
+      () => host!.agent.evaluate("1 + 1")
     ]) {
       await expect(read()).rejects.toThrow(/waiting for the user/);
     }
     await host!.answerPrompt(promptId(), { accept: true });
-    expect((await host!.readText()).text).toContain("dialog page");
+    expect((await host!.agent.readText()).text).toContain("dialog page");
 
     // The dialog opens while the read settles: the read does not wait for the user.
     const started = Date.now();
     const navigated = await host!.navigate(`${base}/late-dialog`, "agent");
     expect(navigated.ok).toBe(true);
-    await expect(host!.readText()).rejects.toThrow(/waiting for the user/);
+    await expect(host!.agent.readText()).rejects.toThrow(/waiting for the user/);
     expect(Date.now() - started).toBeLessThan(15_000);
     await host!.answerPrompt(promptId(), { accept: true });
   }, 60_000);
@@ -118,20 +118,20 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("pane robustness (
     setTimeout(() => controller.abort(), 150);
     const started = Date.now();
     const waited = await runWithToolCallSignal(controller.signal, () =>
-      host!.waitFor({ text: "never shown", ms: 30_000 })
+      host!.agent.waitFor({ text: "never shown", ms: 30_000 })
     );
     expect(waited.ok).toBe(false);
     expect(waited.error).toContain("Stopped");
     expect(Date.now() - started).toBeLessThan(5_000);
-    expect((await host!.readText()).text).toContain("home page");
+    expect((await host!.agent.readText()).text).toContain("home page");
   }, 60_000);
 
   it("runs agent actions in call order", async () => {
     if (!(await loadPlaywrightModule())) return;
     await open("/");
     const order: string[] = [];
-    const slow = host!.waitFor({ ms: 600 }).then(() => order.push("wait"));
-    const quick = host!.press("Shift").then(() => order.push("press"));
+    const slow = host!.agent.waitFor({ ms: 600 }).then(() => order.push("wait"));
+    const quick = host!.agent.press("Shift").then(() => order.push("press"));
     await Promise.all([slow, quick]);
     expect(order).toEqual(["wait", "press"]);
   }, 60_000);
@@ -145,17 +145,17 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("pane robustness (
     cdp.send("Page.crash").catch(() => undefined);
     await vi.waitFor(() => expect(host!.state()?.tabs[0]?.crashed).toBe(true), { timeout: 10_000 });
     expect(session.screencastRunning).toBe(false);
-    const refused = await host!.click({ x: 5, y: 5 });
+    const refused = await host!.agent.click({ x: 5, y: 5 });
     expect(refused.ok).toBe(false);
     expect(refused.error).toContain("crashed");
-    await expect(host!.readText()).rejects.toThrow(/crashed/);
+    await expect(host!.agent.readText()).rejects.toThrow(/crashed/);
 
     const reloaded = await host!.reload("agent");
     expect(reloaded.ok).toBe(true);
     expect(reloaded.url).toBe(`${base}/`);
     expect(host!.state()?.tabs).toHaveLength(1);
     expect(host!.state()?.tabs[0]?.crashed).toBeUndefined();
-    expect((await host!.readText()).text).toContain("home page");
+    expect((await host!.agent.readText()).text).toContain("home page");
   }, 60_000);
 
   it("goes closed when the browser dies, and the next navigate relaunches", async () => {
@@ -188,7 +188,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("pane robustness (
     await open("/popups");
     await host!.nextFrame(0, { waitMs: 100 });
     live.clear();
-    const clicked = await host!.click({ role: "button", name: "Both" });
+    const clicked = await host!.agent.click({ role: "button", name: "Both" });
     expect(clicked.ok).toBe(true);
     const session = sessionOf();
     await session.whenAdopted();
@@ -206,40 +206,40 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("pane robustness (
     if (!(await loadPlaywrightModule())) return;
     await open("/one-popup");
     const first = host!.state()!.tabs[0]!.id;
-    const opened = await host!.click({ role: "button", name: "Open B" });
+    const opened = await host!.agent.click({ role: "button", name: "Open B" });
     expect(opened.tabChange).toMatchObject({ opened: 1, count: 2 });
     await vi.waitFor(async () => {
-      const log = await host!.consoleLog();
+      const log = await host!.agent.consoleLog();
       expect(log.entries.some((entry) => entry.text.includes("from-popup-load"))).toBe(true);
     });
-    expect((await host!.consoleLog()).entries.some((e) => e.text.includes("from-opener"))).toBe(
-      false
-    );
+    expect(
+      (await host!.agent.consoleLog()).entries.some((e) => e.text.includes("from-opener"))
+    ).toBe(false);
     await host!.selectTab(first, "agent");
-    expect((await host!.consoleLog()).entries.some((e) => e.text.includes("from-opener"))).toBe(
-      true
-    );
+    expect(
+      (await host!.agent.consoleLog()).entries.some((e) => e.text.includes("from-opener"))
+    ).toBe(true);
   }, 60_000);
 
   it("says when a click closed the tab, and when the page threw", async () => {
     if (!(await loadPlaywrightModule())) return;
     const base = await open("/throws");
-    const boom = await host!.click({ role: "button", name: "Boom" });
+    const boom = await host!.agent.click({ role: "button", name: "Boom" });
     expect(boom.pageErrors).toMatchObject({ count: 1 });
     expect(boom.pageErrors?.first).toContain("kaboom in handler");
     expect(boom.pageErrors?.first).not.toContain("\n");
 
     expect((await host!.navigate(`${base}/closer`, "agent")).ok).toBe(true);
-    const opened = await host!.click({ role: "button", name: "Open popup" });
+    const opened = await host!.agent.click({ role: "button", name: "Open popup" });
     expect(opened.tabChange).toMatchObject({ opened: 1, count: 2 });
-    const closed = await host!.click({ role: "button", name: "Shut" });
+    const closed = await host!.agent.click({ role: "button", name: "Shut" });
     expect(closed.tabChange).toMatchObject({ closed: 1, count: 1 });
   }, 60_000);
 
   it("reads frames, cross-origin frames and shadow roots, not hidden or pixel frames", async () => {
     if (!(await loadPlaywrightModule())) return;
     await open("/shadow");
-    const read = await host!.readText();
+    const read = await host!.agent.readText();
     expect(read.text).toContain("light text");
     expect(read.text).toContain("shadow words");
     expect(read.text).toMatch(/\[frame inner\]\ninside the frame/);
@@ -251,7 +251,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("pane robustness (
     if (!(await loadPlaywrightModule())) return;
     await open("/cross");
     await vi.waitFor(async () => {
-      const read = await host!.readText();
+      const read = await host!.agent.readText();
       expect(read.text).toMatch(/\[frame far\]\ntext from another origin/);
     });
   }, 60_000);
@@ -259,28 +259,28 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("pane robustness (
   it("waits for text that appears in a frame added after the wait began", async () => {
     if (!(await loadPlaywrightModule())) return;
     await open("/late-frame");
-    const waited = await host!.waitFor({ text: "inside the frame", ms: 5_000 });
+    const waited = await host!.agent.waitFor({ text: "inside the frame", ms: 5_000 });
     expect(waited.ok).toBe(true);
   }, 60_000);
 
   it("fails a fill that cannot happen instead of typing elsewhere, and types long text at once", async () => {
     if (!(await loadPlaywrightModule())) return;
     await open("/form");
-    const locked = await host!.type({ selector: "#ro" }, "overwritten", {});
+    const locked = await host!.agent.type({ selector: "#ro" }, "overwritten", {});
     expect(locked.ok).toBe(false);
-    const free = await host!.evaluate(
+    const free = await host!.agent.evaluate(
       "document.getElementById('free').value + '|' + document.getElementById('ro').value"
     );
     expect(free).toEqual({ ok: true, value: "|keep" });
 
-    const clicked = await host!.click({ selector: "#area" });
+    const clicked = await host!.agent.click({ selector: "#area" });
     expect(clicked.ok).toBe(true);
     const long = "x".repeat(10_000);
     const started = Date.now();
-    const typed = await host!.type(undefined, long, {});
+    const typed = await host!.agent.type(undefined, long, {});
     expect(typed.ok).toBe(true);
     expect(Date.now() - started).toBeLessThan(5_000);
-    const length = await host!.evaluate("document.getElementById('area').value.length");
+    const length = await host!.agent.evaluate("document.getElementById('area').value.length");
     expect(length).toEqual({ ok: true, value: 10_000 });
   }, 60_000);
 });

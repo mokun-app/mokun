@@ -51,7 +51,7 @@ async function runInputAction(
       const { submit, clear } = call;
       return respond(
         action,
-        await host.type(call.target, call.value, {
+        await host.agent.type(call.target, call.value, {
           ...(submit !== undefined ? { submit } : {}),
           ...(clear !== undefined ? { clear } : {})
         })
@@ -59,12 +59,12 @@ async function runInputAction(
     }
     case "press":
       if (!call.key) return failure(action, "press needs a key (e.g. Enter, Tab, Escape).");
-      return respond(action, await host.press(call.key));
+      return respond(action, await host.agent.press(call.key));
     case "scroll": {
       const { deltaY, target } = call;
       return respond(
         action,
-        await host.scroll({
+        await host.agent.scroll({
           ...(deltaY !== undefined ? { deltaY } : {}),
           ...(target ? { target } : {})
         })
@@ -74,7 +74,7 @@ async function runInputAction(
       const { text, ms } = call;
       return respond(
         action,
-        await host.waitFor({ ...(text ? { text } : {}), ...(ms !== undefined ? { ms } : {}) })
+        await host.agent.waitFor({ ...(text ? { text } : {}), ...(ms !== undefined ? { ms } : {}) })
       );
     }
   }
@@ -104,7 +104,9 @@ async function runAction(
         return failure(action, "click needs a target: ref, role+name, text, selector, or x+y.");
       return respond(
         action,
-        call.options ? await host.click(call.target, call.options) : await host.click(call.target)
+        call.options
+          ? await host.agent.click(call.target, call.options)
+          : await host.agent.click(call.target)
       );
     }
     case "hover":

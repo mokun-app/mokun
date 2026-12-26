@@ -60,7 +60,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("find (Chromium)",
     const japanese = await host!.interactions.find({ target: { text: "カート" } });
     expect(japanese.matches).toHaveLength(1);
     expect(japanese.matches[0]).toMatchObject({ role: "button", name: "カートに追加" });
-    const clicked = await host!.click({ ref: japanese.matches[0]!.ref });
+    const clicked = await host!.agent.click({ ref: japanese.matches[0]!.ref });
     expect(clicked.ok).toBe(true);
     expect(clicked.title).toBe("hinzugefuegt");
 
@@ -76,7 +76,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("find (Chromium)",
     const inFrame = await host!.interactions.find({ target: { text: "rahmen" } });
     expect(inFrame.matches).toHaveLength(1);
     expect(inFrame.matches[0]!.ref).toMatch(/^f\d+e\d+$/);
-    expect((await host!.click({ ref: inFrame.matches[0]!.ref })).ok).toBe(true);
+    expect((await host!.agent.click({ ref: inFrame.matches[0]!.ref })).ok).toBe(true);
     expect((await host!.state())?.title).toBe("im-rahmen");
 
     const field = await host!.interactions.find({ target: { text: "Suche nach" } });
@@ -89,7 +89,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("find (Chromium)",
     const exact = await host!.interactions.find({ target: { text: "Schließen" } });
     expect(exact.matches).toHaveLength(1);
     expect(exact.matches[0]).toMatchObject({ role: "button", name: "×" });
-    expect((await host!.click({ ref: exact.matches[0]!.ref })).title).toBe("geschlossen");
+    expect((await host!.agent.click({ ref: exact.matches[0]!.ref })).title).toBe("geschlossen");
   }, 30_000);
 
   it("narrows by role and by selector, and lists what a selector matches", async () => {
@@ -125,11 +125,11 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("find (Chromium)",
   it("keeps the refs of the last snapshot valid", async () => {
     if (!(await loadPlaywrightModule())) return;
     await openShop();
-    const snapshot = (await host!.snapshot()).snapshot;
+    const snapshot = (await host!.agent.snapshot()).snapshot;
     const ref = /button "Weiter" \[ref=(\w+)\]/.exec(snapshot)?.[1];
     expect(ref).toBeTruthy();
     await host!.interactions.find({ target: { selector: "#box", text: "Willkommen" } });
     await host!.interactions.find({ target: { text: "Schließen" } });
-    expect((await host!.click({ ref: ref! })).ok).toBe(true);
+    expect((await host!.agent.click({ ref: ref! })).ok).toBe(true);
   }, 30_000);
 });

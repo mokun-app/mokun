@@ -50,17 +50,17 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
       if (!(await loadPlaywrightModule())) return;
       await openPage(2);
       const region = { x: 40, y: 30, width: 120, height: 60 };
-      const sharp = await host!.screenshot({ region });
+      const sharp = await host!.agent.screenshot({ region });
       expect(sizeOf(sharp.base64)).toEqual({ width: 240, height: 120 });
       expect([sharp.width, sharp.height]).toEqual([240, 120]);
       expect(sharp.region).toEqual(region);
 
-      const half = await host!.screenshot({ region, scale: 0.5 });
+      const half = await host!.agent.screenshot({ region, scale: 0.5 });
       expect(sizeOf(half.base64)).toEqual({ width: 120, height: 60 });
 
-      const plain = await host!.screenshot();
+      const plain = await host!.agent.screenshot();
       expect([plain.width, plain.height]).toEqual([800, 600]);
-      const whole = await host!.screenshot({ scale: 0.5 });
+      const whole = await host!.agent.screenshot({ scale: 0.5 });
       expect([whole.width, whole.height]).toEqual([800, 600]);
       expect(whole.region).toEqual({ x: 0, y: 0, width: 800, height: 600 });
     }, 30_000);
@@ -68,11 +68,13 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
     it("cuts a region at the viewport edge and fails for one outside it", async () => {
       if (!(await loadPlaywrightModule())) return;
       await openPage(2);
-      const edge = await host!.screenshot({ region: { x: 700, y: 500, width: 300, height: 300 } });
+      const edge = await host!.agent.screenshot({
+        region: { x: 700, y: 500, width: 300, height: 300 }
+      });
       expect(edge.region).toEqual({ x: 700, y: 500, width: 100, height: 100 });
       expect(sizeOf(edge.base64)).toEqual({ width: 200, height: 200 });
       await expect(
-        host!.screenshot({ region: { x: 900, y: 10, width: 50, height: 50 } })
+        host!.agent.screenshot({ region: { x: 900, y: 10, width: 50, height: 50 } })
       ).rejects.toThrow("The region lies outside the page's viewport (800x600).");
     }, 30_000);
   }

@@ -45,7 +45,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
       const deadline = Date.now() + 8_000;
       let text = "";
       while (Date.now() < deadline) {
-        text = (await host!.readText()).text;
+        text = (await host!.agent.readText()).text;
         if (text.includes(expected)) return;
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
@@ -117,10 +117,10 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
 
     it("lets the agent read and act on the frame", async () => {
       if (!available) return;
-      const { snapshot } = await host!.snapshot();
+      const { snapshot } = await host!.agent.snapshot();
       const ref = /button "Pay invoice"[^\n]*\[ref=(\w+)\]/.exec(snapshot)?.[1];
       expect(ref).toBeDefined();
-      const clicked = await host!.click({ ref: ref! });
+      const clicked = await host!.agent.click({ ref: ref! });
       expect(clicked.ok).toBe(true);
       await frameText("paid");
     }, 30_000);
@@ -129,7 +129,7 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
       if (!available) return;
       expect(await host!.tools.findInPage("paid", "next")).toEqual({ count: 1, current: 1 });
       await host!.tools.findInPage("", "clear");
-      const shot = await host!.screenshot();
+      const shot = await host!.agent.screenshot();
       expect(shot.width).toBeGreaterThan(0);
       const frame = await host!.nextFrame(0, { waitMs: 3_000 });
       expect(frame).toBeTruthy();

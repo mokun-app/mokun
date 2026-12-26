@@ -95,7 +95,7 @@ export async function runPageReadAction(
 ): Promise<string> {
   const { action } = call;
   if (call.action === "read_text") {
-    const read = await host.readText(
+    const read = await host.agent.readText(
       call.maxChars !== undefined ? { maxChars: call.maxChars } : {}
     );
     return JSON.stringify({
@@ -107,7 +107,7 @@ export async function runPageReadAction(
       truncated: read.truncated
     });
   }
-  const snap = await host.snapshot({
+  const snap = await host.agent.snapshot({
     ...(call.target ? { target: call.target } : {}),
     ...(call.depth !== undefined ? { depth: call.depth } : {})
   });
@@ -127,7 +127,7 @@ export async function runLogAction(
 ): Promise<string> {
   const { action } = call;
   if (!host.developerMode()) return failure(action, DEVELOPER_MODE_OFF);
-  const log = action === "console" ? await host.consoleLog() : await host.networkLog();
+  const log = action === "console" ? await host.agent.consoleLog() : await host.agent.networkLog();
   return JSON.stringify({
     success: true,
     action,
@@ -146,7 +146,7 @@ export async function runEvaluateAction(
   const { action } = call;
   if (!host.developerMode()) return failure(action, DEVELOPER_MODE_OFF);
   if (call.expression === undefined) return failure(action, "evaluate needs an expression.");
-  const result = await host.evaluate(call.expression);
+  const result = await host.agent.evaluate(call.expression);
   if (!result.ok) {
     return JSON.stringify({
       success: false,
