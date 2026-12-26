@@ -4,11 +4,9 @@
  */
 
 import { AttachmentAdmissionError } from "../../attachments/attachment-limits.js";
-import {
-  formatPickedElementReference,
-  type BrowserPaneHost,
-  type BrowserPaneUserInput
-} from "../../tools/browser-pane/browser-pane-host.js";
+import { formatPickedElementReference } from "../../tools/browser-pane/browser-pane-pick-reference.js";
+import type { BrowserPaneHost } from "../../tools/browser-pane/browser-pane-host.js";
+import type { BrowserPaneUserInput } from "../../tools/browser-pane/browser-pane-types.js";
 import { handleBrowserPaneTool } from "../../tools/definitions/handlers/browser-pane-tool-handlers.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { asRecordOrEmpty } from "../../utils/unknown-record.js";

@@ -7,10 +7,8 @@ import type { ImageAttachment } from "../../../image/types.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import { isRecord } from "../../../utils/unknown-record.js";
 import { currentToolCallSignal } from "../../../utils/tool-call-context.js";
-import type {
-  BrowserPaneActionResult,
-  BrowserPaneHost
-} from "../../browser-pane/browser-pane-host.js";
+import type { BrowserPaneActionResult } from "../../browser-pane/browser-pane-types.js";
+import type { BrowserPaneHost } from "../../browser-pane/browser-pane-host.js";
 import type { LocalFileResolver } from "../../browser-pane/browser-pane-local-files.js";
 import type { BrowserPaneToolAction } from "../browser-pane-tools.js";
 

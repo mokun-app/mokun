@@ -60,18 +60,6 @@ import {
   shownPaneUrl
 } from "./browser-pane-host-state.js";
 
-export * from "./browser-pane-types.js";
-export type { BrowserPaneEvaluateResult } from "./browser-pane-evaluate.js";
-export type { BrowserPaneLogEntry, BrowserPaneNetworkEntry } from "./browser-pane-log-entries.js";
-export {
-  formatPickedElementReference,
-  type PickedElementReference
-} from "./browser-pane-pick-reference.js";
-export { type PickedElement } from "./browser-pane-picked-element.js";
-export { normalizeBrowserPaneUrl } from "./browser-pane-url.js";
-export { BrowserPaneCookieJar } from "./browser-pane-cookie-jar.js";
-export { clampBrowserPaneDisplay } from "./browser-pane-display.js";
-
 const STATE_NOTIFY_INTERVAL_MS = 250; // @provenance design state-change notifications are throttled to four per second
 
 export class BrowserPaneHost {

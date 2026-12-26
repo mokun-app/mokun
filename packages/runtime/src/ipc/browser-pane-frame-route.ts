@@ -18,9 +18,9 @@
 import type { ServerResponse } from "node:http";
 import type {
   BrowserPaneFrame,
-  BrowserPaneHost,
   BrowserPaneState
-} from "../tools/browser-pane/browser-pane-host.js";
+} from "../tools/browser-pane/browser-pane-types.js";
+import type { BrowserPaneHost } from "../tools/browser-pane/browser-pane-host.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 import { resolveActionDeps } from "./action-deps.js";
 import { browserPaneClientState } from "./browser-pane-client-state.js";

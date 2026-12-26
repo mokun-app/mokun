@@ -3,11 +3,9 @@ import type { Page } from "playwright";
 import { DEFAULT_MAX_CONTEXT_TOKENS } from "@mokun/core";
 import { runWithToolContextBudget } from "../../utils/tool-call-context.js";
 import { capText, conciseError, keyChord, pageSnapshot, pageText } from "./browser-pane-actions.js";
-import {
-  BROWSER_PANE_WATCH_GRACE_MS,
-  BrowserPaneHost,
-  clampBrowserPaneDisplay
-} from "./browser-pane-host.js";
+import { BROWSER_PANE_WATCH_GRACE_MS } from "./browser-pane-types.js";
+import { BrowserPaneHost } from "./browser-pane-host.js";
+import { clampBrowserPaneDisplay } from "./browser-pane-display.js";
 
 describe("BrowserPaneHost without a page", () => {
   it("reports no state and no frames, and never launches for page actions", async () => {

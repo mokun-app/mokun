@@ -218,7 +218,8 @@ export {
   resolveSessionEventsPath,
   resolveSessionFilePath
 } from "./workspace/session-id.js";
-export { BrowserPaneHost, type BrowserPaneState } from "./tools/browser-pane/browser-pane-host.js";
+export { BrowserPaneHost } from "./tools/browser-pane/browser-pane-host.js";
+export type { BrowserPaneState } from "./tools/browser-pane/browser-pane-types.js";
 export { chromeEngineOptionsFor } from "./tools/browser-pane/chrome-extension/extension-engine.js";
 export { sharedExtensionProbe } from "./tools/browser-pane/chrome-extension/extension-probe.js";
 export { browserPaneDownloadFolder } from "./tools/browser-pane/browser-pane-downloads.js";

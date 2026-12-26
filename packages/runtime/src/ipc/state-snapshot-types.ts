@@ -15,7 +15,7 @@ import type { ProviderFailureKind } from "../provider/provider-error-copy.js";
 import type { SessionActivity } from "../agent/session/session-activity.js";
 import type { CompanionMood } from "../agent/presentation/companion-mood.js";
 import type { GitStripSnapshot } from "./workspace-git-strip.js";
-import type { BrowserPaneState } from "../tools/browser-pane/browser-pane-host.js";
+import type { BrowserPaneState } from "../tools/browser-pane/browser-pane-types.js";
 import type { ConversationOutline } from "../agent/presentation/conversation-outline.js";
 import type { AgentsStatusWire } from "../agent/agent-runs/agents-wire.js";
 import type { BackgroundTaskWire } from "./background-tasks-wire.js";
