@@ -10,7 +10,7 @@
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import { messageContentText } from "../../provider/openai-provider-types.js";
 import type { WorkplanStepProgress } from "../workplan/index.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { truncate } from "../../utils/text-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import {

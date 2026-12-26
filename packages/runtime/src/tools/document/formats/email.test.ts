@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 import { generateCoworkCorpus, type CoworkCorpus } from "../fixtures/cowork-corpus.js";
 import { extractDocumentArtifact } from "../extract-artifact.js";
-import { parseRefAnchor } from "../ref.js";
+import { parseRefAnchor } from "../../../utils/document-ref.js";
 import { readDocumentWindow } from "../read-window.js";
 import { htmlToText, parseMail, readEmailUnits, splitMbox } from "./email.js";
 

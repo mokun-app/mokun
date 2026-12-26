@@ -12,7 +12,7 @@ import { isBehavioralDoneEvidenceSatisfied } from "./behavioral-verify-ladder.js
 import {
   parseBrowserVerifyEvidenceWaiver,
   shouldRecordBrowserVerifyAsEvidenceSkip
-} from "../tools/browser-verify/verify-evidence.js";
+} from "./evidence/browser-verify-evidence.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 describe("behavioral verify ladder", () => {

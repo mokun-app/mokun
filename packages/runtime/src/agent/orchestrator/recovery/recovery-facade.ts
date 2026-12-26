@@ -16,7 +16,7 @@ import { recordIntervention } from "../../policy/intervention-telemetry.js";
 import type { RecoveryCeiling, RecoveryEvent, RecoveryScope } from "./recovery-engine.js";
 import type { OrchestratorHost } from "../phases/types.js";
 import type { RunHandleHost } from "../host-run-state.js";
-import { parseNormalizedToolArguments } from "../../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../../dialect/tool-arg-normalize.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
 
 export type RecoveryFacadeHost = Pick<OrchestratorHost, "id" | "recoveryEngine"> &

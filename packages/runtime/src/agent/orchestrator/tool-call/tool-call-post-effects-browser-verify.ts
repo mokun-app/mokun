@@ -5,7 +5,7 @@
 import path from "node:path";
 import { buildVerifyThrashRecoveryMode } from "../../behavioral-bug-policy.js";
 import { isBehavioralDoneEvidenceSatisfied } from "../../behavioral-verify-ladder.js";
-import { shouldRecordBrowserVerifyAsEvidenceSkip } from "../../../tools/browser-verify/verify-evidence.js";
+import { shouldRecordBrowserVerifyAsEvidenceSkip } from "../../evidence/browser-verify-evidence.js";
 import { type RecoveryModeState } from "../../policy/recovery/recovery-mode.js";
 import { outcomeFromVerificationResult } from "../../evidence/verification-evidence.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";

@@ -21,7 +21,7 @@ import {
   tokenizeSegment
 } from "../../sandbox/shell/shell-command-segments.js";
 import { segmentRedirectsToFile } from "../../tools/shell/shell-redirect-targets.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { resolveEffectiveSessionToolName } from "../../tools/session-actions.js";
 import { PACKAGE_MANAGER_DIRS } from "../../workspace/third-party-names.js";
 import { SHELL_WRITE_TOOLS } from "../../tools/tool-effects.js";

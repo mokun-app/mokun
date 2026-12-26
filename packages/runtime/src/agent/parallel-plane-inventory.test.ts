@@ -359,7 +359,7 @@ const TOOL_NAME_TABLE_ALLOWLIST: Record<string, number> = {
   "agent/code-surface-policy.ts": 3,
   "tools/compact-tool-schemas.ts": 1,
   "tools/workspace-write/edit-guidance.ts": 2,
-  "agent/evidence/numeric-claims.ts": 1,
+  "agent/orchestrator/submit-document-evidence.ts": 1,
   "agent/evidence/verification-evidence.ts": 2,
   "agent/presentation/formatters/tool-result-artifact-formatters.ts": 1,
   "agent/presentation/formatters/tool-result-shell-formatters.ts": 1,
@@ -405,7 +405,7 @@ const TOOL_NAME_TABLE_ALLOWLIST: Record<string, number> = {
   "tools/definitions/handlers/workspace-write-tool-handlers.ts": 1,
   "tools/shell/shell-allow-prefix-policy.ts": 1,
   "tools/shell/shell-governance.ts": 1,
-  "tools/tool-arg-normalize.ts": 2,
+  "agent/dialect/tool-arg-normalize.ts": 2,
   "tools/tool-call-purpose.ts": 1,
   "tools/tool-reranker.ts": 1
 };

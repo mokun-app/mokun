@@ -6,7 +6,7 @@
  */
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 
 export function parseShellCommandFromToolCall(toolCall: ProviderToolCall): string | null {
   if (toolCall.function.name !== "shell_exec" && toolCall.function.name !== "shell_start") {

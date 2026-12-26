@@ -4,7 +4,7 @@
  * the renderer expands these blocks instead of asking the model for OOXML.
  */
 
-import { formatRefAnchor, parseDocumentRef } from "./document/ref.js";
+import { formatRefAnchor, parseDocumentRef } from "../utils/document-ref.js";
 import type { OfficeDroppedItem } from "./office-dropped.js";
 import type { DocumentBlock, DocxSpec } from "./document-writer-types.js";
 

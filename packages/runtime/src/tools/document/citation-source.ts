@@ -9,7 +9,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { truncate } from "../../utils/text-utils.js";
-import { formatRefAnchor, parseRefAnchor, type RefAnchor } from "./ref.js";
+import { formatRefAnchor, parseRefAnchor, type RefAnchor } from "../../utils/document-ref.js";
 
 export interface LocalCitationSource {
   url: string;

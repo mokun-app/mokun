@@ -85,7 +85,7 @@ export interface FinalTurnGateInput {
    * Local-document evidence of this submit (chat): whether document tools ran
    * and every number their results contained — backs figures in the answer.
    */
-  documentEvidence?: import("../evidence/numeric-claims.js").SubmitDocumentEvidence;
+  documentEvidence?: import("./submit-document-evidence.js").SubmitDocumentEvidence;
   /**
    * This turn's text streamed to the user and a gate that is not about invalid
    * output keeps it visible (answer-commit plane): a revision appears below it.

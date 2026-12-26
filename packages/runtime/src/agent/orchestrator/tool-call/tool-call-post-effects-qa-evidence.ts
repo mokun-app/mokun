@@ -27,7 +27,7 @@ import {
   dynamicEvidenceScope,
   RECOVERY_EVIDENCE_SCOPE
 } from "../../policy/recovery/recovery-evidence-scope.js";
-import { parseNormalizedToolArguments } from "../../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../../dialect/tool-arg-normalize.js";
 import { hashEvidenceSubjects, hashEvidenceValue } from "../../evidence/evidence-ledger.js";
 
 /** Record QA marks, evidence, shell-touched paths, and skill-build recovery state. */

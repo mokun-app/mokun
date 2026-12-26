@@ -5,7 +5,7 @@
  */
 
 import { asScalarString } from "../utils/unknown-record.js";
-import { normalizeDocumentRef } from "./document/ref.js";
+import { normalizeDocumentRef } from "../utils/document-ref.js";
 import { normalizeChartSpec } from "./chart/chart-spec.js";
 import {
   applyFootnotes,

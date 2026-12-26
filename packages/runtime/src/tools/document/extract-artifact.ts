@@ -48,7 +48,7 @@ import {
   transcribeMedia,
   type TranscriptResult
 } from "./platform-services.js";
-import { formatRefAnchor } from "./ref.js";
+import { formatRefAnchor } from "../../utils/document-ref.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 
 /** Mails nested in mail attachments expand this deep (bounded recursion). */

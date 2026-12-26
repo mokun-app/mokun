@@ -18,7 +18,7 @@ import {
 import {
   BROWSER_VERIFY_INFRA_MESSAGE,
   looksLikeBrowserInfrastructureError
-} from "./infrastructure-failure.js";
+} from "../../agent/evidence/browser-verify-infrastructure-failure.js";
 import { measureDeviceOverflow } from "./verify-device.js";
 import { loadPlaywrightModule, verifyTimeouts } from "./playwright.js";
 import { captureVerifyScreenshot } from "./screenshot.js";

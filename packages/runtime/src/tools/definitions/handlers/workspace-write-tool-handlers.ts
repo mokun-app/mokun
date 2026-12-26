@@ -3,7 +3,7 @@ import { isNullSpelling } from "../../../agent/airlock/wire-normalizer.js";
 import { coerceFileContentArg, coerceJsonArray } from "../../../utils/tool-arg-utils.js";
 import { applyAnchoredEditsBatch, type AnchoredFileEdit } from "../../anchored-edit.js";
 import { validateWriteTarget } from "../../../workspace/guards.js";
-import { canonicalizePathBearingArgs } from "../../tool-arg-normalize.js";
+import { canonicalizePathBearingArgs } from "../../../agent/dialect/tool-arg-normalize.js";
 import { resolveWriteSandboxRoots, type WorkspaceGrant } from "./sandbox-roots.js";
 import { appendTmpSkillOutputWriteRecovery } from "../../../skills/skill-output-write-recovery.js";
 import type { ChatDeliverableScope } from "../../../chat/chat-session-layout.js";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseNormalizedToolArguments } from "../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../agent/dialect/tool-arg-normalize.js";
 import { extractPermissionFacts } from "./permission-rules.js";
 
 describe("browser upload file spellings", () => {

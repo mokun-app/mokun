@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { collectSubmitDocumentEvidence, unverifiedClaims } from "./numeric-claims.js";
+import { unverifiedClaims } from "./numeric-claims.js";
+import { collectSubmitDocumentEvidence } from "../orchestrator/submit-document-evidence.js";
 
 type Turn = { call?: { name: string; args: Record<string, unknown> }; result?: string };
 

@@ -11,7 +11,7 @@ import { modelCheckCall, repeatedModelPass } from "../evidence/verification-evid
 import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import type { GuardExecutionState } from "./tool-call/tool-call-pre-guards-types.js";
 import type { PolicyRefusal } from "../policy/steering-render.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 
 /** The page of a repeated static-page verify and its earlier passes; null for a URL target (server state is not tracked). */
 export function cachedVerifyPass(

@@ -15,7 +15,7 @@ import { ReuseAllowances } from "./reuse-allowances.js";
 import { SeenUrls } from "./seen-urls.js";
 import { UntrustedEmbeddings } from "./untrusted-embeddings.js";
 import { downloadedPathsFromToolResult } from "./shell-retrieval.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { cosineSimilarity } from "../../embeddings/contrastive-match.js";
 import {
   appendBounded,

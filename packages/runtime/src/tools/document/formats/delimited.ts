@@ -24,7 +24,7 @@ import {
   type CooperativeSteps
 } from "../../../utils/cooperative-slice.js";
 import { numericCore } from "../../../utils/text-utils.js";
-import { columnLetters, formatRange } from "../ref.js";
+import { columnLetters, formatRange } from "../../../utils/document-ref.js";
 import { detectHeaderRowIndex, tableToMarkdownSteps } from "../table-render.js";
 import type { DocumentTable, DocumentTableRow, DocumentUnit } from "../types.js";
 

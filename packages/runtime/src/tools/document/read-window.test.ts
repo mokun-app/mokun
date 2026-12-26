@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { DocumentArtifact, DocumentUnit } from "./types.js";
 import { readDocumentWindow } from "./read-window.js";
-import { parseDocumentRef, type RefAnchor } from "./ref.js";
+import { parseDocumentRef, type RefAnchor } from "../../utils/document-ref.js";
 import { runWithToolContextBudget } from "../../utils/tool-call-context.js";
 
 function unit(index: number, text: string): DocumentUnit {

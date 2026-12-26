@@ -28,7 +28,7 @@ import {
 import { claudeToolFamily, DELETE_TOOLS } from "../../skills/skill-tool-vocabulary.js";
 import { resolveEffectiveSessionToolName } from "../../tools/session-actions.js";
 import { resolveEffectiveShellToolName } from "../../tools/shell/shell-task-actions.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import {
   DRY_RUN_OBSERVING_SHELL_HANDLERS,
   CHAT_CARD_TOOLS,

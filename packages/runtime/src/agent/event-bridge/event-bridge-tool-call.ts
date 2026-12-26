@@ -1,7 +1,7 @@
 /** `tool_call` / `tool_progress` event handling for `AgentEventBridge` — streamed tool preview and live progress. */
 import type { AgentEventBridge } from "./agent-event-bridge.js";
 import type { ToolCallAgentEvent, ToolProgressAgentEvent } from "../events.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { finalizeStreamedToolCall } from "./event-bridge-streaming-tools.js";
 import { buildToolPresentation, toolPresentationDisplayText } from "../presentation/index.js";
 import { resolveStepTarget } from "../presentation/resolve-step-target.js";

@@ -14,7 +14,7 @@ import {
   parsePermissionRule,
   WEB_FETCH_RULE
 } from "../../permissions/permission-rules.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import {
   extractReadPathsFromArgs,
   toolCallDeclaredReadOnly

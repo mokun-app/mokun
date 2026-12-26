@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { PATH_ARG_ALIASES } from "./path-arg-aliases.js";
+import { PATH_ARG_ALIASES } from "../agent/dialect/path-arg-aliases.js";
 
 import { planModeRefusal } from "../permissions/approval-mode.js";
 import { createSubAgentToolDescriptors } from "../agent/spawn-sub-agent-tool.js";

@@ -3,7 +3,6 @@
   "type": [],
   "mutual": [
     "agent/airlock <-> tools",
-    "agent/evidence <-> tools",
     "agent/policy <-> tools",
     "agent/presentation <-> tools",
     "chat <-> design",

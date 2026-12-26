@@ -6,7 +6,7 @@
  * rewrite of every session file on app launch.
  */
 import type { StoreMessage } from "../../contracts/store-message.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { buildFilesChangedSummary, withDiffCounts } from "./build-files-changed-summary.js";
 import { turnCollapseFields } from "./build-turn-collapse-summary.js";
 import { buildDeliverableFiles } from "./build-deliverable-files.js";

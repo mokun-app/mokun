@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { BUILTIN_TOOLS } from "../../tools/agent-tools.js";
-import { parseToolArgumentsStrict } from "../../tools/tool-arg-normalize.js";
+import { parseToolArgumentsStrict } from "../dialect/tool-arg-normalize.js";
 import { prepareToolCallThroughAirlock } from "./tool-airlock.js";
 import { normalizeWireArguments } from "./wire-normalizer.js";
 

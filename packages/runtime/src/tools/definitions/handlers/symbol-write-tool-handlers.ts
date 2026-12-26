@@ -14,7 +14,7 @@ import {
   applySymbolReplacements,
   type SymbolReplacement
 } from "../../../symbols/index.js";
-import { canonicalizePathBearingArgs } from "../../tool-arg-normalize.js";
+import { canonicalizePathBearingArgs } from "../../../agent/dialect/tool-arg-normalize.js";
 import { attachWrittenPaths } from "../../tool-effects.js";
 import { validateWriteTarget } from "../../../workspace/guards.js";
 import { resolveWriteTarget } from "../write-target.js";

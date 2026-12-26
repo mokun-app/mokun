@@ -7,7 +7,7 @@
  * (`xlsx-formula-cache`).
  */
 
-import { columnIndex, columnLetters } from "../document/ref.js";
+import { columnIndex, columnLetters } from "../../utils/document-ref.js";
 import {
   formulaTextCells,
   looksLikeFormulaText,

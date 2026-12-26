@@ -12,7 +12,7 @@ import path from "node:path";
 
 import { unwrapMcpContentEnvelope } from "../../utils/mcp-content-envelope.js";
 import { extractDocumentArtifact } from "../document/extract-artifact.js";
-import type { RefAnchor } from "../document/ref.js";
+import type { RefAnchor } from "../../utils/document-ref.js";
 import { assertDocumentSourceAdmissible } from "../document/source-admission.js";
 import {
   looksLikeBinaryContent,

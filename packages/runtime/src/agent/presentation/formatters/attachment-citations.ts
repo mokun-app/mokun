@@ -13,7 +13,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { documentSource, documentSourceUrl } from "../../../tools/document/citation-source.js";
-import { formatRefAnchor, parseRefAnchor, type RefAnchor } from "../../../tools/document/ref.js";
+import { formatRefAnchor, parseRefAnchor, type RefAnchor } from "../../../utils/document-ref.js";
 
 import type { MessageCitation } from "../../../contracts/agent-state.js";
 import { carriedLabelCitations } from "./source-label-citations.js";
@@ -31,7 +31,7 @@ export interface AttachmentCitationSource {
 /**
  * `[A1]`, `[A2 p. 3]`, `[A1, S. 4]`, `[A3 slide 2]`, `[A1 Kosten!C14]`,
  * `[A1 table 2]` — unit words are marker syntax, not intent. The unit part is
- * parsed by the document ref grammar (`tools/document/ref.ts`).
+ * parsed by the document ref grammar (`utils/document-ref.ts`).
  */
 const ATTACHMENT_MARKER_RE = /\[(A\d{1,2})(?:\s*[,;:·#]?\s*([^[\]\n]{1,60}?))?\](?!\()/gi;
 /**

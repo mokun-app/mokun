@@ -1,4 +1,4 @@
-import { parseDocumentRef } from "./document/ref.js";
+import { parseDocumentRef } from "../../utils/document-ref.js";
 
 /**
  * Spellings a handler accepts for a path-bearing argument, per tool and

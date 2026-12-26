@@ -3,7 +3,7 @@ import type { ProviderToolCall } from "../../../provider/openai-compatible-gatew
 import { shellCommandFromToolCall } from "../discovery-craft-policy.js";
 import { isToolOutputArchiveCall } from "../explore-budget-policy.js";
 import { parseShellCommandFromToolCall } from "../../provenance/verification-pre-guards.js";
-import { parseNormalizedToolArguments } from "../../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../../dialect/tool-arg-normalize.js";
 import { canRunToolInParallel } from "../tool-executor.js";
 
 function call(name: string, args: string): ProviderToolCall {

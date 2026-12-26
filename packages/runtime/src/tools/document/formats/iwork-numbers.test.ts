@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 import { extractDocumentArtifact } from "../extract-artifact.js";
 import { readDocumentWindow } from "../read-window.js";
-import { parseRefAnchor } from "../ref.js";
+import { parseRefAnchor } from "../../../utils/document-ref.js";
 
 const STAGED = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),

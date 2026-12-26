@@ -12,7 +12,7 @@ import { isToolInSnapshot, type ToolRequestSnapshot } from "./tool-snapshot.js";
 import { type AirlockExecutionOptions } from "../airlock/tool-airlock.js";
 import type { AirlockMode } from "../airlock/types.js";
 import { extractUiDiff } from "../../tools/workspace-write/diff-preview.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { runWithToolProgress } from "../../display-catalog/tool-progress.js";
 import {
   runWithHandlerRefusalProbe,

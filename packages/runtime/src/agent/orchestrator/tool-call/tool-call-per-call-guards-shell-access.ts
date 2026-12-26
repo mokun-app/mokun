@@ -9,7 +9,7 @@ import {
   classifyWorkspaceShellFileAccess,
   SHELL_FILE_ACCESS_NOTE
 } from "../../../tools/shell/shell-file-access.js";
-import { parseNormalizedToolArguments } from "../../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../../dialect/tool-arg-normalize.js";
 import type { GuardExecutionState } from "./tool-call-pre-guards-types.js";
 
 function isEscalated(tc: ProviderToolCall): boolean {

@@ -11,7 +11,7 @@
  */
 
 import { asScalarString } from "../../../utils/unknown-record.js";
-import { columnLetters, formatRange } from "../ref.js";
+import { columnLetters, formatRange } from "../../../utils/document-ref.js";
 import { detectHeaderRowIndex, tableToMarkdown } from "../table-render.js";
 import type { DocumentTable, DocumentTableRow, DocumentUnit } from "../types.js";
 import {

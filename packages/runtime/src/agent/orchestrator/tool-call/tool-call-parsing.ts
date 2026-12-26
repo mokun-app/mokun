@@ -5,7 +5,7 @@ import type {
 import { messageContentText } from "../../../provider/openai-provider-types.js";
 import { asStringArray } from "../../../utils/tool-arg-utils.js";
 import { WORKSPACE_READ_MAX_PATHS } from "../../../tools/workspace-read/result-cap.js";
-import { parseNormalizedToolArguments } from "../../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../../dialect/tool-arg-normalize.js";
 import { extractWritePathsFromArgs } from "../../../tools/tool-effects.js";
 import { isSessionSourced } from "../../provenance/session-sourced.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";

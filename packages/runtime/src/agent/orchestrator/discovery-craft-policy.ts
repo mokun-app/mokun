@@ -21,7 +21,7 @@ import {
 } from "../../tools/shell/shell-file-read-policy.js";
 import { isToolResultClearSuccess } from "../../tools/tool-result/tool-result-outcome.js";
 import { RECOVERY_EVIDENCE_SCOPE } from "../policy/recovery/recovery-evidence-scope.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 
 export {
   classifyStructuralPattern,

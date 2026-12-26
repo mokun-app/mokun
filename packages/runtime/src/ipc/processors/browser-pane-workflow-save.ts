@@ -28,7 +28,7 @@ import {
   responseSuccess
 } from "../../tools/definitions/handlers/browser-pane-handler-shared.js";
 import { stepArgsFromCall } from "../../tools/definitions/handlers/browser-pane-workflow-handlers.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../../agent/dialect/tool-arg-normalize.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 

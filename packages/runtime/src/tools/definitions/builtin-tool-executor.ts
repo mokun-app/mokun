@@ -7,7 +7,7 @@ import type { ProjectChatHistory } from "./handlers/project-chat-tool-handlers.j
 import { incognitoRefusal } from "../durable-effects.js";
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { parseToolArgumentsStrict } from "../tool-arg-normalize.js";
+import { parseToolArgumentsStrict } from "../../agent/dialect/tool-arg-normalize.js";
 import { handleSynthesizeSkill, type InstallSynthesizedSkill } from "../skill-synthesis.js";
 import type { KnowledgeIndex } from "../../project-knowledge/project-knowledge-index-types.js";
 import type { ProjectKnowledgeSource } from "../../project-knowledge/project-knowledge-types.js";

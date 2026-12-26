@@ -6,8 +6,8 @@ import type { AgentEventHandler, AnyAgentEvent, EventSubscription } from "../eve
 
 const parseCalls = vi.hoisted(() => ({ count: 0 }));
 
-vi.mock("../../tools/tool-arg-normalize.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../tools/tool-arg-normalize.js")>();
+vi.mock("../dialect/tool-arg-normalize.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../dialect/tool-arg-normalize.js")>();
   return {
     ...actual,
     parseNormalizedToolArguments: (

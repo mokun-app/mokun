@@ -11,7 +11,7 @@
  *    date range and a short extract — the first level of two-level retrieval.
  */
 
-import { formatRange } from "../tools/document/ref.js";
+import { formatRange } from "../utils/document-ref.js";
 import type {
   DocumentArtifact,
   DocumentTable,

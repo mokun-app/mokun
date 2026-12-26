@@ -13,7 +13,7 @@ import {
   type SessionShellGrants
 } from "../../permissions/session-shell-grants.js";
 import { withWorkflowSteps } from "../../tools/browser-pane/browser-pane-permission.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import {
   DEFAULT_APPROVAL_MODE,
   planModeRefusal,

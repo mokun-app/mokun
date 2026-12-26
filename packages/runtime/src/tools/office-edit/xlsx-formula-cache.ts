@@ -8,7 +8,7 @@
  * uncalculated, never as an old number. Every other stored result stays.
  */
 
-import { columnLetters } from "../document/ref.js";
+import { columnLetters } from "../../utils/document-ref.js";
 import { evaluateSimpleFormula, type NameLookup } from "../xlsx-formula-eval.js";
 import { unescapeXml, type OoxmlPackage } from "./ooxml-package.js";
 import { formulaInputs, type CellRect, type FormulaScope } from "./xlsx-formula-refs.js";

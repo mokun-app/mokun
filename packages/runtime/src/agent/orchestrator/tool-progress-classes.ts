@@ -7,7 +7,7 @@
 
 import { toolCallWritesFiles, toolClosesTurn } from "../../tools/tool-effects.js";
 import { isToolError } from "./tool-result-report.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 
 /**
  * Tools that look at the workspace without changing it — the explore budget

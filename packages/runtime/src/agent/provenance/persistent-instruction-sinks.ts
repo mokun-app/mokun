@@ -10,7 +10,7 @@
  */
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { coerceLooseJsonValue } from "../dialect/tool-arg-json.js";
 import { toApprovalLine } from "../../tools/tool-call-purpose.js";
 import { isRecord } from "../../utils/unknown-record.js";

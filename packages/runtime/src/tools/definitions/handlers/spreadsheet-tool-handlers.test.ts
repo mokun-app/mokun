@@ -169,7 +169,8 @@ describe("create_spreadsheet handler", () => {
 
   it("writes the cells the model typed through the executor's argument parse (version 2.0 stays text)", async () => {
     const root = await tmpRoot();
-    const { parseToolArgumentsStrict } = await import("../../tool-arg-normalize.js");
+    const { parseToolArgumentsStrict } =
+      await import("../../../agent/dialect/tool-arg-normalize.js");
     const parsed = parseToolArgumentsStrict(
       JSON.stringify({
         path: "artifacts/documents/kits.xlsx",

@@ -38,7 +38,7 @@ import {
   type HandlerRefusalProbe
 } from "../../utils/tool-call-context.js";
 import { FULL_FILE_REWRITE_TOOLS, toolCallWritesFiles } from "../../tools/tool-effects.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { exploreCallReadOnly } from "./tool-utils.js";
 import { markProgramResult } from "./sub-agent-write-tracking.js";
 import { isToolError } from "../orchestrator/tool-result-report.js";

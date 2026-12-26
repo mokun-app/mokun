@@ -43,7 +43,7 @@ import {
 } from "../../tools/document/deliverable-figures-check.js";
 import { assessWriteStructure } from "../../tools/workspace-write/structural-validation.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { isCompleteHtmlPage } from "../../design/design-html-tree.js";
 
 /** Tools whose renderer already inspects the page it saves. */

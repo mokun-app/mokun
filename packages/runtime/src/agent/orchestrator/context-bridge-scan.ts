@@ -8,7 +8,7 @@ import {
   extractShellResultExitCode,
   shellResultOutputText
 } from "../../skills/skill-build-recovery.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { latinEquivalentCutIndex } from "../../utils/text-segmentation.js";
 import { isToolResultFailure } from "../../tools/tool-result/tool-result-outcome.js";
 import { isConfigKeysBullet } from "./context-bridge-config-keys.js";

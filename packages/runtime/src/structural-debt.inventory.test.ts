@@ -176,7 +176,7 @@ const SOURCE_RULE_GUIDANCE: Record<string, string> = {
   localLimitConstants:
     "A local limit / budget / deadline constant holds a bare number. Name it at module level with an @provenance tag (see Glossary: Provenance tag), derive it, or scale it with scaleToolBudget.",
   rawToolArgumentParses:
-    "JSON.parse of a provider's function.arguments outside the airlock. Use parseNormalizedToolArguments (tools/tool-arg-normalize.ts) so no tool silently narrows its input.",
+    "JSON.parse of a provider's function.arguments outside the airlock. Use parseNormalizedToolArguments (agent/dialect/tool-arg-normalize.ts) so no tool silently narrows its input.",
   humanTextCuts:
     "slice / substring / substr cuts human text by code units and can split a grapheme or a script. Use truncate (utils/text-utils.ts), graphemeCutIndex or latinEquivalentCutIndex (utils/text-segmentation.ts).",
   testEnvironmentBranches:

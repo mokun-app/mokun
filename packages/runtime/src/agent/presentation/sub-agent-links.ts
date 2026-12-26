@@ -4,7 +4,7 @@
  * The live path links them when the run starts (`AgentEventBridge.linkSubAgentStep`).
  */
 import type { StoreMessage } from "../../contracts/store-message.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import type {
   MessagePresentation,
   SubAgentRunPresentation,

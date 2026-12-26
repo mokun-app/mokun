@@ -22,7 +22,7 @@ import {
   segmentShellWriteTargets,
   stripHeredocBodies
 } from "../../../tools/shell/shell-redirect-targets.js";
-import { parseNormalizedToolArguments } from "../../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../../dialect/tool-arg-normalize.js";
 import { REPO_CONTEXT_MAP_FILE_RE } from "../../../workspace/workspace-scan-utils.js";
 import { callNeverRan } from "../turn-budget-rollback.js";
 import { resolveEffectiveStrictness } from "../../policy/harness-strictness.js";

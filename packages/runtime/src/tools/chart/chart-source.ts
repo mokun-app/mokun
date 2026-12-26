@@ -10,7 +10,7 @@
 
 import { asScalarString } from "../../utils/unknown-record.js";
 import { extractDocumentArtifact } from "../document/extract-artifact.js";
-import { formatRefAnchor } from "../document/ref.js";
+import { formatRefAnchor } from "../../utils/document-ref.js";
 import { splitAnalysisRef } from "../definitions/handlers/analysis-inputs.js";
 import {
   resolveGrantedReadPath,

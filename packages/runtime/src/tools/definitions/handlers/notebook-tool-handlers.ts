@@ -14,7 +14,7 @@ import {
   parseNotebook,
   serializeNotebook
 } from "../../notebook/notebook-document.js";
-import { canonicalizePathBearingArgs } from "../../tool-arg-normalize.js";
+import { canonicalizePathBearingArgs } from "../../../agent/dialect/tool-arg-normalize.js";
 import { transformWorkspaceFile } from "../../workspace-write/transform-file.js";
 import { getWriteTools, notifyWorkspaceAgentEdit } from "../workspace-tools.js";
 import { resolveWriteTarget } from "../write-target.js";

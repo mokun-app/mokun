@@ -1,7 +1,7 @@
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { extractPermissionFacts } from "../../permissions/permission-rules.js";
 import type { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { asRecord } from "../../utils/unknown-record.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { withholdListedBlocks } from "../provenance/listed-file-blocks.js";

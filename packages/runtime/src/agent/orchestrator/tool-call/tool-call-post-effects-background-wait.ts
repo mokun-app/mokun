@@ -18,7 +18,7 @@ import { currentShellTaskOwner } from "../../../tools/definitions/handlers/shell
 import { splitShellCommandSegments } from "../../../sandbox/shell/shell-command-segments.js";
 import { resolveEffectiveStrictness } from "../../policy/harness-strictness.js";
 import { resolveEffectiveShellToolName } from "../../../tools/shell/shell-task-actions.js";
-import { parseNormalizedToolArguments } from "../../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../../dialect/tool-arg-normalize.js";
 import { callNeverRan } from "../turn-budget-rollback.js";
 import { buildBackgroundWaitRecoveryMode } from "../../policy/recovery/recovery-mode.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";

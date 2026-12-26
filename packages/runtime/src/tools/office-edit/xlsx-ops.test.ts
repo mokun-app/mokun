@@ -1,7 +1,7 @@
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 
-import { columnIndex } from "../document/ref.js";
+import { columnIndex } from "../../utils/document-ref.js";
 import { OoxmlPackage } from "./ooxml-package.js";
 import { xlsxAppendRows, xlsxSetCells, xlsxSheets } from "./xlsx-ops.js";
 

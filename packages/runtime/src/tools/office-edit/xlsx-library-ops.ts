@@ -9,7 +9,7 @@
 import path from "node:path";
 
 import { isRecord } from "../../utils/unknown-record.js";
-import { columnIndex } from "../document/ref.js";
+import { columnIndex } from "../../utils/document-ref.js";
 import { formulaTextCells } from "../office-table-normalize.js";
 import { OoxmlPackage } from "./ooxml-package.js";
 import type { OpOutcome } from "./docx-ops.js";

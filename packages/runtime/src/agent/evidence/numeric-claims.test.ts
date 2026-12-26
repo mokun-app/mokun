@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { buildEvidencePassages, usableFactor } from "./numeric-derivation.js";
 import {
-  collectSubmitDocumentEvidence,
   evidenceValues,
   extractClaimNumbers,
   numberCandidates,
   unbackedClaims,
   unverifiedClaims
 } from "./numeric-claims.js";
+import { collectSubmitDocumentEvidence } from "../orchestrator/submit-document-evidence.js";
 
 describe("numeric claims", () => {
   it("reads a grouped figure with a zero tail whole: 19.000 is never 19", () => {

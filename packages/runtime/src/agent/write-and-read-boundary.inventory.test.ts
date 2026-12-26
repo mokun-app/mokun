@@ -3,7 +3,7 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
-import { PATH_ARG_ALIASES } from "../tools/path-arg-aliases.js";
+import { PATH_ARG_ALIASES } from "./dialect/path-arg-aliases.js";
 import { resolveToolCallEffects, TOOL_EFFECTS } from "../tools/tool-effects.js";
 import { resolveWriteReadBoundary, callPathSubject } from "./permission/permission-call-subject.js";
 

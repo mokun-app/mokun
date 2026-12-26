@@ -17,7 +17,7 @@ import { disposeShellGhost, type ShellGhost } from "../../checkpoints/shell-ghos
 import { appendShellEffects, withoutNoiseShellEffects } from "./shell-effects.js";
 import { isProvablyReadOnlyShellCommand } from "./shell-read-only.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
-import { parseNormalizedToolArguments } from "../tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../../agent/dialect/tool-arg-normalize.js";
 import { resolveEffectiveShellToolName } from "./shell-task-actions.js";
 import { getShellManager } from "../definitions/handlers/shell/shell-task-manager.js";
 

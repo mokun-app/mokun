@@ -1,7 +1,7 @@
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import { skillBodiesIn } from "../../../skills/skill-history.js";
 import { readIdentity } from "../../../tools/tool-effects-read-only.js";
-import { parseToolArgumentsStrict } from "../../../tools/tool-arg-normalize.js";
+import { parseToolArgumentsStrict } from "../../dialect/tool-arg-normalize.js";
 import {
   DOC_CONTEXT_SENTINEL,
   buildAgedDocumentContextStub

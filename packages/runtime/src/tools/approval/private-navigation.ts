@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
-import { parseNormalizedToolArguments } from "../tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../../agent/dialect/tool-arg-normalize.js";
 import { resolveBrowserPermissionSubject } from "../browser-pane/browser-pane-permission.js";
 import { isPrivateNetworkHost } from "../browser-verify/url-validation.js";
 

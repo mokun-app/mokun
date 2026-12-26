@@ -11,7 +11,7 @@
  * Pure: the caller extracts the artifact; this module shapes it.
  */
 
-import { parseRangeBounds, type RefAnchor } from "../document/ref.js";
+import { parseRangeBounds, type RefAnchor } from "../../utils/document-ref.js";
 import type { DocumentArtifact, DocumentTable, DocumentUnit } from "../document/types.js";
 
 export type AnalysisCell = string | number | boolean | null;

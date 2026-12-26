@@ -3,7 +3,7 @@ import {
   BROWSER_VERIFY_INFRA_MESSAGE,
   isBrowserVerificationInfrastructureFailure,
   looksLikeBrowserInfrastructureError
-} from "./infrastructure-failure.js";
+} from "./browser-verify-infrastructure-failure.js";
 
 describe("browser-verify infrastructure failure", () => {
   it("classifies missing executable / package as infrastructure", () => {

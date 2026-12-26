@@ -43,7 +43,7 @@ import {
   resolveObservedWritePaths,
   toolCallWritesFiles
 } from "../../../tools/tool-effects.js";
-import { parseNormalizedToolArguments } from "../../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../../dialect/tool-arg-normalize.js";
 
 /** One observed write; `partial` marks a replace whose later hunks did not land. */
 export type SuccessfulWrite = { path: string; tool: string; partial?: true };

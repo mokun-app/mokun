@@ -2,7 +2,7 @@ import type { DualChannelSource } from "../airlock/dual-channel.js";
 import type { DisplayPhrase, StepDetail } from "../../contracts/presentation-types.js";
 import type { McpAppChannel } from "../../contracts/mcp-app-meta.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { isBrowserVerificationInfrastructureFailure } from "../../tools/browser-verify/infrastructure-failure.js";
+import { isBrowserVerificationInfrastructureFailure } from "../evidence/browser-verify-infrastructure-failure.js";
 import { ToolRegistry } from "../tool-registry.js";
 import { type ToolRequestSnapshot } from "./tool-snapshot.js";
 import {
@@ -23,7 +23,7 @@ import type {
 } from "../airlock/types.js";
 import { extractUiDiff, UI_DIFF_SENTINEL } from "../../tools/workspace-write/diff-preview.js";
 import { isToolResultFailure } from "../../tools/tool-result/tool-result-outcome.js";
-import { parseToolArgumentsStrict } from "../../tools/tool-arg-normalize.js";
+import { parseToolArgumentsStrict } from "../dialect/tool-arg-normalize.js";
 import { type ToolProgressUpdate } from "../../display-catalog/tool-progress.js";
 import { type CollectTargets } from "../../utils/tool-call-context.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";

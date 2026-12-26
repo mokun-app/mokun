@@ -11,7 +11,7 @@ import {
   buildDeliverableFiles,
   openTurnMessages
 } from "../presentation/build-deliverable-files.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { stepPhrasesOf } from "../presentation/live-step-fields.js";
 import {
   type LiveTurnTracker,

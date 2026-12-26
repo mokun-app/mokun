@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizeTodoListInput, TodoListInputError } from "./todo-list-input.js";
+import { normalizeTodoListInput, TodoListInputError } from "../../tools/todo-list-input.js";
 import {
   canonicalizePathBearingArgs,
   parseNormalizedToolArguments,
@@ -11,7 +11,7 @@ import {
   normalizeXmlParameterRecord,
   preferStreamedToolArgumentsJson,
   unwrapTextWrapper
-} from "../agent/dialect/tool-arg-json.js";
+} from "./tool-arg-json.js";
 
 describe("tool-arg-normalize", () => {
   it("keeps streamed argument bytes when already valid JSON (KV prefix reuse)", () => {
@@ -345,7 +345,7 @@ describe("normalizeTodoListInput hostile checkbox lines", () => {
 
 describe("parseArgumentObject", () => {
   it("reads a call's arguments like the tool-aware parse does without a tool name", async () => {
-    const { parseArgumentObject } = await import("../agent/dialect/tool-arg-json.js");
+    const { parseArgumentObject } = await import("./tool-arg-json.js");
     const { parseNormalizedToolArguments } = await import("./tool-arg-normalize.js");
     const inputs = [
       "",

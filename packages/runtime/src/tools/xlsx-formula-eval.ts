@@ -8,7 +8,7 @@
  * reports it); a guess is never written.
  */
 
-import { columnIndex } from "./document/ref.js";
+import { columnIndex } from "../utils/document-ref.js";
 
 /**
  * A cell of the sheet being written (1-based row/col): its number, `null` when

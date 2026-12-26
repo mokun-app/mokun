@@ -478,7 +478,7 @@ describe("audio / video transcripts (Phase 12)", () => {
   it("turns transcript segments into t= sections a ref can open", async () => {
     const { extractDocumentArtifactUncached } = await import("./extract-artifact.js");
     const { readDocumentWindow } = await import("./read-window.js");
-    const { parseRefAnchor } = await import("./ref.js");
+    const { parseRefAnchor } = await import("../../utils/document-ref.js");
     const call = path.join(await makeTempDir("mokun-media-"), "Call.m4a");
     await writeFile(call, Buffer.from("fake audio"));
     process.env.MOKUN_PLATFORM_HELPER = await fakeHelper(`

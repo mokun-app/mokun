@@ -3,7 +3,7 @@
  * for a verdict that is partial without a failure, the parts that did not run.
  */
 
-import { isBrowserVerificationInfrastructureFailure } from "../tools/browser-verify/infrastructure-failure.js";
+import { isBrowserVerificationInfrastructureFailure } from "./evidence/browser-verify-infrastructure-failure.js";
 import { truncate } from "../utils/text-utils.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type {

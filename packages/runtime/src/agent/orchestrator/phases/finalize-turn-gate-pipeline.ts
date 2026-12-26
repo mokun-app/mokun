@@ -12,7 +12,7 @@ import {
 } from "../../task-harness/task-harness-deliverable-view.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import { resolveEffectiveStrictness } from "../../policy/harness-strictness.js";
-import { collectSubmitDocumentEvidence } from "../../evidence/numeric-claims.js";
+import { collectSubmitDocumentEvidence } from "../submit-document-evidence.js";
 import {
   buildFinalTurnGateContext,
   FINAL_TURN_GATES,

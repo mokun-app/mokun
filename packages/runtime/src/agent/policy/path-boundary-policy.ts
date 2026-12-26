@@ -31,7 +31,7 @@ import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type { PolicyRefusal } from "./steering-render.js";
 import { workspaceHookScriptPaths } from "../../hooks/hook-script-refs.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import {
   extractWritePathsFromArgs,
   extractWriteSubjectPaths,

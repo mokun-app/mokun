@@ -29,7 +29,7 @@ import { isIP } from "node:net";
 
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import { isPrivateNetworkHost } from "../../tools/browser-verify/url-validation.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { extractWritePathsFromArgs, resolveToolCallEffects } from "../../tools/tool-effects.js";
 import { browserNavigationUrls, browserUploadPaths } from "./browser-call-facts.js";
 import { isArtifactLibraryHost } from "../../tools/artifact/artifact-network-policy.js";

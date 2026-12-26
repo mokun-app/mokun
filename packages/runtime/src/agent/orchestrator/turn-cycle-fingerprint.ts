@@ -8,7 +8,7 @@ import { readIdentity } from "../../tools/tool-effects-read-only.js";
 import {
   parseNormalizedToolArguments,
   parseToolArgumentsStrict
-} from "../../tools/tool-arg-normalize.js";
+} from "../dialect/tool-arg-normalize.js";
 
 /** Shortest turn text (Latin-equivalent characters) that gets a fingerprint. */
 const MIN_TURN_TEXT_FINGERPRINT_LEN = 80;

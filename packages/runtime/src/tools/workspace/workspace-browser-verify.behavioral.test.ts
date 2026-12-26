@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isBehavioralVerifyComplete } from "../browser-verify/verify-evidence.js";
+import { isBehavioralVerifyComplete } from "../../agent/evidence/browser-verify-evidence.js";
 
 describe("isBehavioralVerifyComplete", () => {
   it("rejects shallow pass when console errors are present", () => {

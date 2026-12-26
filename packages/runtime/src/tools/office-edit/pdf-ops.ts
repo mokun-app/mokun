@@ -13,7 +13,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { openPdfDocument } from "../document/pdfjs-loader.js";
-import { parseDocumentRef } from "../document/ref.js";
+import { parseDocumentRef } from "../../utils/document-ref.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 type Raw = Record<string, unknown>;

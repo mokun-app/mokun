@@ -21,7 +21,7 @@ import {
 } from "./tool-effects.js";
 import { BUILTIN_TOOLS } from "./agent-tools.js";
 import { DEFAULT_TOOL_RISK_MAP, resolveToolCallRisk } from "../agent/orchestrator/tool-risk-map.js";
-import { parseNormalizedToolArguments } from "./tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../agent/dialect/tool-arg-normalize.js";
 
 /** The executor snapshots these from their arguments before the write. */
 function executorCheckpoints(toolName: string): boolean {

@@ -8,7 +8,7 @@
 import {
   BROWSER_VERIFY_INFRA_MESSAGE,
   looksLikeBrowserInfrastructureError
-} from "./infrastructure-failure.js";
+} from "../../agent/evidence/browser-verify-infrastructure-failure.js";
 import { ChromiumUnavailableError, launchChromiumEnsured } from "./chromium-install.js";
 import type { BrowserVerifyPage } from "./evaluate.js";
 import type { BrowserVerifyRunOptions, BrowserVerifyRunResult } from "./types.js";

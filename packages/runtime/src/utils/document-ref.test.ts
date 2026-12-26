@@ -9,7 +9,7 @@ import {
   parseDocumentRef,
   parseRangeBounds,
   parseRefAnchor
-} from "./ref.js";
+} from "./document-ref.js";
 
 describe("document ref grammar", () => {
   it("parses every canonical anchor", () => {

@@ -3,7 +3,7 @@
  * the first): the parent loop and a sub-agent share this one verdict.
  */
 import { extractWriteSubjectPaths } from "../../tools/tool-effects.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import {
   buildSkillArtifactRefusal,
   buildSkillOffScopeDeliverableRefusal,

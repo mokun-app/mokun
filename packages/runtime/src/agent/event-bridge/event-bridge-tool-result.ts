@@ -8,7 +8,7 @@ import type { AgentEventBridge } from "./agent-event-bridge.js";
 import { extractWebCitations, withDeclaredSources } from "../presentation/formatters/citations.js";
 import type { ToolResultAgentEvent } from "../events.js";
 import { normalizeTodoListInput } from "../../tools/todo-list-input.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { tagTodosForActiveEpoch } from "../presentation/todo-obligation-scope.js";
 import { truncate } from "../../utils/text-utils.js";
 import {

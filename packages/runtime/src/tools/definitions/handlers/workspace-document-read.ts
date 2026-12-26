@@ -18,7 +18,7 @@ import {
 } from "../../document/index.js";
 import { readDocumentWindow } from "../../document/read-window.js";
 import type { DocumentArtifact } from "../../document/types.js";
-import { parseDocumentRef, parseRefAnchor, type RefAnchor } from "../../document/ref.js";
+import { parseDocumentRef, parseRefAnchor, type RefAnchor } from "../../../utils/document-ref.js";
 import { attachDualChannelTrailer } from "../../../agent/airlock/dual-channel.js";
 import { documentSource } from "../../document/citation-source.js";
 import { appendToolVisionMarker } from "../../tool-result-vision.js";

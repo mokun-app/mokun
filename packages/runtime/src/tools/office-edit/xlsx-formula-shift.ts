@@ -10,7 +10,7 @@
  * literals and function names are left alone.
  */
 
-import { columnIndex, columnLetters } from "../document/ref.js";
+import { columnIndex, columnLetters } from "../../utils/document-ref.js";
 /**
  * Rows in an Excel worksheet.
  * @provenance external

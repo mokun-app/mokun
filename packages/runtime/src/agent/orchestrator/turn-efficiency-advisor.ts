@@ -24,7 +24,7 @@ import {
   looksLikeShellFileReadCommand
 } from "../../tools/shell/shell-file-read-policy.js";
 import { splitShellCommandSegments } from "../../sandbox/shell/shell-command-segments.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 
 /**
  * Single-call read-only turns in a row before advising when the read window is

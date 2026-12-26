@@ -1,5 +1,5 @@
 import type { RevertTransactionResult } from "../../../checkpoints/checkpoint-manager.js";
-import { canonicalizePathBearingArgs } from "../../tool-arg-normalize.js";
+import { canonicalizePathBearingArgs } from "../../../agent/dialect/tool-arg-normalize.js";
 
 interface CheckpointToolOwner {
   currentRunId?(): string | undefined;

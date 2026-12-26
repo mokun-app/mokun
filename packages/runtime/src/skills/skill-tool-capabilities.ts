@@ -33,7 +33,7 @@
  */
 
 import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
-import { parseNormalizedToolArguments } from "../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../agent/dialect/tool-arg-normalize.js";
 import {
   resolveToolCallEffects,
   TOOL_EFFECTS,

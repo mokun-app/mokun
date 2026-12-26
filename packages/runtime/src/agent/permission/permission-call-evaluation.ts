@@ -1,5 +1,5 @@
 import { extractPermissionFacts } from "../../permissions/permission-rules.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { approvalModeRequiresAsk, type ApprovalMode } from "../../permissions/approval-mode.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import type {

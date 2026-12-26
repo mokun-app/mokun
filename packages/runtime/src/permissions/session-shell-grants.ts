@@ -28,7 +28,7 @@ import { parseShell } from "../sandbox/shell/shell-parse.js";
 import { suggestShellEscalationGrants } from "../tools/shell/shell-allow-prefix-policy.js";
 import { escalationOperationOf } from "../tools/shell/shell-escalation-operations.js";
 import { isBlanketSafeCommandBase } from "../tools/shell/shell-read-only.js";
-import { parseNormalizedToolArguments } from "../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../agent/dialect/tool-arg-normalize.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import {
   isEmptyWidening,

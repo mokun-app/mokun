@@ -8,10 +8,10 @@
 import { realpathSync, statSync } from "node:fs";
 import nodePath from "node:path";
 import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { TOOL_EFFECTS } from "../../tools/tool-effects.js";
 import { EXTERNAL_READ_ARGUMENTS } from "../../tools/tool-effects-read-only.js";
-import { parseDocumentRef } from "../../tools/document/ref.js";
+import { parseDocumentRef } from "../../utils/document-ref.js";
 import { resolveWorkspaceToolPath } from "../../workspace/workspace-path-resolve.js";
 import { isCredentialReadPath } from "../../tools/approval/external-read-approval.js";
 import {

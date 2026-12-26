@@ -11,7 +11,7 @@ import {
   isMediaPath,
   mediaTranscriptionEnabledFor
 } from "../tools/document/media-transcription.js";
-import { parseRefAnchor } from "../tools/document/ref.js";
+import { parseRefAnchor } from "../utils/document-ref.js";
 import { resolvePreviewTarget } from "./document-preview.js";
 
 export interface MediaTranscriptLine {

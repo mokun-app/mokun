@@ -7,7 +7,7 @@ import type { SessionData } from "./session-data.js";
 import type { StoreMessage } from "../contracts/store-message.js";
 import type { TodoItem } from "../tools/todo.js";
 import { normalizeTodoListInput, TodoListInputError } from "../tools/todo-list-input.js";
-import { parseNormalizedToolArguments } from "../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../agent/dialect/tool-arg-normalize.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { buildCompactionDigest } from "./compaction-digest.js";
 import { settleRestoredCheckpoint, type CompactionCheckpoint } from "./compaction-checkpoint.js";

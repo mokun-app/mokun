@@ -34,7 +34,7 @@ import {
 } from "../../utils/tool-call-context.js";
 import { extractDocumentArtifact } from "./extract-artifact.js";
 import { unitsForAnchor } from "./read-window.js";
-import type { RefAnchor } from "./ref.js";
+import type { RefAnchor } from "../../utils/document-ref.js";
 import type { DocumentArtifact } from "./types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { escapeRegExp } from "../../utils/literal-string.js";

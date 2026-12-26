@@ -4,7 +4,7 @@ import type { GuardExecutionState } from "./tool-call-pre-guards-types.js";
 import { readTargetPaths } from "./tool-call-parsing.js";
 import type { PolicyRefusal } from "../../policy/steering-render.js";
 import { looksLikeTabularDataFile, measureTabularRead } from "../tabular-bulk-read.js";
-import { parseToolArgumentsStrict } from "../../../tools/tool-arg-normalize.js";
+import { parseToolArgumentsStrict } from "../../dialect/tool-arg-normalize.js";
 
 export type JsonArgs = Record<string, unknown>;
 

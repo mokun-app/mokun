@@ -5,7 +5,7 @@ import {
   writeBoundaryPaths,
   type PathBoundaryVerdict
 } from "../policy/path-boundary-policy.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { toolCallWritesFiles } from "../../tools/tool-effects.js";
 
 /**

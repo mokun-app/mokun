@@ -9,7 +9,7 @@
 
 import path from "node:path";
 
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { gitSegment, shellCommandOfCall } from "./result-origin.js";
 import {
   expandShellCommandSegments,

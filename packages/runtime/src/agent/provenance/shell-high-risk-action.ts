@@ -13,7 +13,7 @@ import {
 import { type LedgerScope, UntrustedContentLedger } from "./untrusted-content-ledger.js";
 import { isStandingInstructionPath } from "./persistent-instruction-sinks.js";
 import { isProvablyReadOnlyShellCommand } from "../../tools/shell/shell-read-only.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import {
   segmentCommandWord,
   splitShellCommandSegments

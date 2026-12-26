@@ -10,10 +10,10 @@ import {
   coerceStringArray,
   inferMissingReplacePath,
   parseToolArgumentsJson
-} from "../agent/dialect/tool-arg-json.js";
-import { stripReplaceEditChrome } from "../utils/replacers.js";
-import { unknownErrorMessage } from "../utils/unknown-error.js";
-import { asRecord } from "../utils/unknown-record.js";
+} from "./tool-arg-json.js";
+import { stripReplaceEditChrome } from "../../utils/replacers.js";
+import { unknownErrorMessage } from "../../utils/unknown-error.js";
+import { asRecord } from "../../utils/unknown-record.js";
 
 /** Optional execution context for coerce-on-strategy-switch. */
 export interface ToolArgNormalizeContext {

@@ -12,7 +12,7 @@
 
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
 import { mapSkillAgentToSubAgentType } from "../skills/skill-execution-context.js";
-import { parseNormalizedToolArguments } from "../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "./dialect/tool-arg-normalize.js";
 
 export interface ForkSkill {
   name: string;

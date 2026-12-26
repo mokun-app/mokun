@@ -10,7 +10,7 @@ import { callNeverRan } from "../turn-budget-rollback.js";
 import { parseWriteToolPaths } from "./tool-call-parsing.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
-import { parseNormalizedToolArguments } from "../../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../../dialect/tool-arg-normalize.js";
 
 function collectTouchedRelPaths(calls: readonly ProviderToolCall[]): string[] {
   const out: string[] = [];

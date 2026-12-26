@@ -13,7 +13,7 @@
  * `tool-effects-read-only.test.ts` ratchets that every builtin is classified.
  */
 
-import { parseDocumentRef } from "./document/ref.js";
+import { parseDocumentRef } from "../utils/document-ref.js";
 import { resolveEffectiveArtifactToolName } from "./artifact/artifact-actions.js";
 import { normalizeSelector } from "./tool-selectors.js";
 import {
@@ -22,7 +22,7 @@ import {
   toolCallIsReadOnly,
   type LiveStateObservation
 } from "./tool-effects.js";
-import { parseNormalizedToolArguments } from "./tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../agent/dialect/tool-arg-normalize.js";
 import { isObserveOnlyShellCommand } from "./shell/shell-live-probe.js";
 import { BUILTIN_EFFECT_WITHOUT_ROW } from "./tool-effects-unrowed.js";
 

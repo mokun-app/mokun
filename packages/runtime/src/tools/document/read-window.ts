@@ -14,7 +14,7 @@ import {
   parseRangeBounds,
   parseRefAnchor,
   type RefAnchor
-} from "./ref.js";
+} from "../../utils/document-ref.js";
 import { formatDocumentUnit } from "./disclosure.js";
 import type { DocumentArtifact, DocumentTable, DocumentUnit } from "./types.js";
 

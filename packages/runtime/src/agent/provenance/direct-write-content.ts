@@ -1,5 +1,5 @@
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { extractUrlsAndDomains } from "./tool-result-provenance.js";
 import { hostNamedByUser } from "./user-named-hosts.js";

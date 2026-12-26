@@ -6,7 +6,10 @@
  * New write-capable tools must declare effects here — registration alone is not enough.
  */
 
-import { canonicalizePathBearingArgs, parseNormalizedToolArguments } from "./tool-arg-normalize.js";
+import {
+  canonicalizePathBearingArgs,
+  parseNormalizedToolArguments
+} from "../agent/dialect/tool-arg-normalize.js";
 import { coerceStringArray } from "../agent/dialect/tool-arg-json.js";
 import { TOOL_EFFECTS } from "./tool-effects-rows.js";
 import { parseWorkspacePatch, workspacePatchPaths } from "./workspace-write/patch.js";

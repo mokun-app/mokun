@@ -1,7 +1,7 @@
 import { realpathSync } from "node:fs";
 import path from "node:path";
 import { runBrowserVerify, type BrowserVerifyRunOptions } from "../browser-verify-runner.js";
-import { isBrowserVerificationInfrastructureFailure } from "../browser-verify/infrastructure-failure.js";
+import { isBrowserVerificationInfrastructureFailure } from "../../agent/evidence/browser-verify-infrastructure-failure.js";
 import { prepareFakeCamera } from "../browser-verify/fake-camera.js";
 import {
   normalizeBrowserVerifyMode,
@@ -20,7 +20,7 @@ import {
   parseFillArgs,
   parseKeyboardArgs
 } from "../browser-verify/verify-args.js";
-import { isBehavioralComplete } from "../browser-verify/verify-evidence.js";
+import { isBehavioralComplete } from "../../agent/evidence/browser-verify-evidence.js";
 import {
   assessVerifyFailure,
   clearVerifyFailures

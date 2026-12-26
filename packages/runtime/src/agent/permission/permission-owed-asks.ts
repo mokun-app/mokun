@@ -18,7 +18,7 @@ import {
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { RiskTier } from "../../permissions/policy-engine.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { leavesSandbox, resolveGitCall } from "../../tools/tool-selectors.js";
 import { currentToolWorkspace } from "../../tools/tool-workspace-scope.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
