@@ -8,41 +8,31 @@ import { readFile } from "node:fs/promises";
 import { writeFileAtomicAsync } from "../../../utils/atomic-write.js";
 import path from "node:path";
 
-import {
-  formatDroppedWarning,
-  formatIgnoredWarning,
-  officeFidelity,
-  type OfficeDroppedItem,
-  type OfficeIgnoredItem
-} from "../../office-dropped.js";
+import { type OfficeDroppedItem, type OfficeIgnoredItem } from "../../office-dropped.js";
 import {
   applyIndexedPatch,
-  appliedPatchReport,
   officePatchInsert,
   type OfficePatchApplied,
   readMutableOfficeSidecar,
   readOfficeRenderBaseline,
   replacedEditsNote,
   resolveOfficeMode,
-  unappliedPatchNote,
   type OfficeMutateMode,
   saveOfficeSidecar
 } from "../../office-sidecar.js";
-import { markUnchangedWrite, unchangedWriteMessage } from "../../tool-effects.js";
 import { coerceArray, coerceObject, titleFileStem } from "../../office-table-normalize.js";
 import type {
   PresentationSpec,
   SlideSpec
 } from "../../presentation/presentation-generator-types.js";
 import { resolveDeliverableFileTarget } from "../../artifact/write-target.js";
-import type { PathRedirect } from "../../../workspace/chat-deliverable-path-policy.js";
-import { officeFiguresWarning } from "../../document/deliverable-figures-check.js";
 import type { WorkspaceGrant } from "../../sandbox-roots.js";
 import { resolveChartSources } from "../../chart/chart-source.js";
 import { resolveOfficeTemplate } from "./office-template.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
 
 import { truncate } from "../../../utils/text-utils.js";
+import { presentationWriteResult } from "./presentation-write-result.js";
 export interface PresentationToolDeps {
   workspaceRoot: string;
   checkpointManager?: {
@@ -50,14 +40,6 @@ export interface PresentationToolDeps {
   };
   /** Workspace grants — default output target + image sources. */
   grants?: readonly WorkspaceGrant[];
-}
-
-const SLIDE_IGNORED_HINT =
-  "One layout per slide — put table/quote/columns/image on their own slides.";
-
-/** The result's warning sentence: the notes that say something, in order. */
-function presentationWarning(notes: ReadonlyArray<string | undefined>): string {
-  return notes.filter(Boolean).join(" ");
 }
 
 type PresentationModule = typeof import("../../presentation/presentation-spec-normalizer.js");
@@ -245,77 +227,53 @@ async function applyTemplateMasters(
   }
 }
 
-/** What one create_presentation write produced, for the result the model reads. */
-interface PptxWriteOutcome {
-  mode: OfficeMutateMode;
-  target: { rel: string; abs: string; redirect?: PathRedirect };
-  incoming: DeckSpec;
-  incomingCount: number;
-  dropped: OfficeDroppedItem[];
-  ignored: OfficeIgnoredItem[];
-  patchDropped: OfficeDroppedItem[];
-  patchApplied: OfficePatchApplied[];
-  replacedNote: string;
-  templateNote: string;
-  result: { outputPath: string; slideCount: number };
-  unchanged: boolean;
+/** The call's arguments as the normalizer's input: only the deck fields the wire offers. */
+function incomingDeckSpec(args: Record<string, unknown>, physicalRel: string) {
+  return {
+    title: typeof args.title === "string" ? args.title : "Presentation",
+    slides: args.slides,
+    outputPath: physicalRel,
+    ...(typeof args.author === "string" ? { author: args.author } : {}),
+    ...(typeof args.company === "string" ? { company: args.company } : {}),
+    ...(typeof args.themePreset === "string" ? { themePreset: args.themePreset } : {}),
+    ...(args.theme && (typeof args.theme === "object" || typeof args.theme === "string")
+      ? { theme: args.theme }
+      : {}),
+    ...(args.slideNumber === true ? { slideNumber: true } : {})
+  };
 }
 
-/** The `create_presentation` result JSON: counts, fidelity and the message. */
-async function presentationWriteResult(
+/** Theme the deck from its template, render it over the target and store the spec beside it. */
+async function writeDeck(
   args: Record<string, unknown>,
-  o: PptxWriteOutcome
-): Promise<string> {
-  const { presentationSlideInventory } =
-    await import("../../presentation/presentation-spec-normalizer.js");
-  const { mode, target, incoming, dropped, ignored, result, unchanged, patchApplied } = o;
-  const warning = presentationWarning([
-    o.replacedNote,
-    unappliedPatchNote(mode, args),
-    formatDroppedWarning(dropped),
-    formatIgnoredWarning(ignored, { unit: "slide", hint: SLIDE_IGNORED_HINT }),
-    o.templateNote,
-    await officeFiguresWarning(target.abs)
-  ]);
-  const requestedSlides =
-    mode === "patch"
-      ? coerceArray(args.patch ?? args.patches).length
-      : coerceArray(args.slides).length;
-  const applied = mode === "patch" ? requestedSlides - o.patchDropped.length : o.incomingCount;
-  const inventory = presentationSlideInventory(incoming.slides);
-  const patchReport = appliedPatchReport(patchApplied, "slide");
-  return JSON.stringify(
-    markUnchangedWrite(
-      {
-        success: true,
-        outputPath: result.outputPath,
-        path: target.rel,
-        ...(target.redirect ? { path_redirected: target.redirect } : {}),
-        writtenPaths: [target.rel],
-        slideCount: result.slideCount,
-        mode,
-        status: dropped.length > 0 ? "partial" : "ok",
-        dropped,
-        ignored,
-        inventory,
-        ...patchReport.fields,
-        mutate: {
-          requested: requestedSlides,
-          applied,
-          total: incoming.slides.length
-        },
-        _fidelity: {
-          ...officeFidelity({ slides: requestedSlides }, { slides: applied }, dropped),
-          total: { slides: incoming.slides.length }
-        },
-        ...(warning ? { warning } : {}),
-        message: unchanged
-          ? `${unchangedWriteMessage(target.rel)}${warning ? ` WARNING: ${warning}` : ""}`
-          : `Presentation saved to ${result.outputPath} (${result.slideCount} slides)${mode === "append" ? ` — appended ${applied}, total ${incoming.slides.length}` : ""}.${patchReport.sentence}${warning ? ` WARNING: ${warning}` : ""} Use inventory[].index with mode "patch" to replace/delete/insert.`
-      },
-      unchanged
-    )
+  deps: PresentationToolDeps,
+  target: ReturnType<typeof resolvePptxTarget>,
+  mode: OfficeMutateMode,
+  deckSpec: DeckSpec
+) {
+  const { generatePresentation } = await import("../../presentation/presentation-generator.js");
+  const template = await resolveOfficeTemplate(args.template, deckSpec.template, {
+    workspaceRoot: deps.workspaceRoot,
+    grants: deps.grants ?? []
+  });
+  if ("error" in template) return { error: template.error };
+  const incoming = withTemplateTheme(deckSpec, template);
+  const baseline = await readOfficeRenderBaseline(target);
+  const replacedNote = mode === "create" ? replacedEditsNote(baseline) : "";
+  const result = await generatePresentation(incoming, deps.workspaceRoot, {
+    ...(deps.checkpointManager ? { checkpointManager: deps.checkpointManager } : {}),
+    ...(deps.grants ? { grants: deps.grants } : {}),
+    output: { abs: target.abs, rel: target.rel, checkpointPath: target.checkpointPath }
+  });
+  const templateNote = await applyTemplateMasters(target.abs, template.abs);
+  const { unchanged } = await saveOfficeSidecar(
+    target,
+    "pptx",
+    incoming,
+    deps.checkpointManager,
+    baseline
   );
+  return { incoming, replacedNote, templateNote, result, unchanged };
 }
 
 /** Dispatch create_presentation. Returns null when `name` is not handled here. */
@@ -336,7 +294,6 @@ export async function handlePresentationTool(
       ? path.basename(target.abs)
       : path.relative(deps.workspaceRoot, target.abs);
 
-    const { generatePresentation } = await import("../../presentation/presentation-generator.js");
     const { normalizePresentationSpecDetailed } =
       await import("../../presentation/presentation-spec-normalizer.js");
 
@@ -344,18 +301,7 @@ export async function handlePresentationTool(
       workspaceRoot: deps.workspaceRoot,
       grants: deps.grants ?? []
     });
-    const parsed = normalizePresentationSpecDetailed({
-      title: typeof args.title === "string" ? args.title : "Presentation",
-      slides: args.slides,
-      outputPath: physicalRel,
-      ...(typeof args.author === "string" ? { author: args.author } : {}),
-      ...(typeof args.company === "string" ? { company: args.company } : {}),
-      ...(typeof args.themePreset === "string" ? { themePreset: args.themePreset } : {}),
-      ...(args.theme && (typeof args.theme === "object" || typeof args.theme === "string")
-        ? { theme: args.theme }
-        : {}),
-      ...(args.slideNumber === true ? { slideNumber: true } : {})
-    });
+    const parsed = normalizePresentationSpecDetailed(incomingDeckSpec(args, physicalRel));
     let deck: MergedDeck = {
       incoming: parsed.spec,
       dropped: parsed.dropped,
@@ -377,27 +323,9 @@ export async function handlePresentationTool(
       );
     }
 
-    const template = await resolveOfficeTemplate(args.template, deck.incoming.template, {
-      workspaceRoot: deps.workspaceRoot,
-      grants: deps.grants ?? []
-    });
-    if ("error" in template) return fail(template.error);
-    const incoming = withTemplateTheme(deck.incoming, template);
-    const baseline = await readOfficeRenderBaseline(target);
-    const replacedNote = mode === "create" ? replacedEditsNote(baseline) : "";
-    const result = await generatePresentation(incoming, deps.workspaceRoot, {
-      ...(deps.checkpointManager ? { checkpointManager: deps.checkpointManager } : {}),
-      ...(deps.grants ? { grants: deps.grants } : {}),
-      output: { abs: target.abs, rel: target.rel, checkpointPath: target.checkpointPath }
-    });
-    const templateNote = await applyTemplateMasters(target.abs, template.abs);
-    const { unchanged } = await saveOfficeSidecar(
-      target,
-      "pptx",
-      incoming,
-      deps.checkpointManager,
-      baseline
-    );
+    const written = await writeDeck(args, deps, target, mode, deck.incoming);
+    if ("error" in written) return fail(written.error);
+    const { incoming, replacedNote, templateNote, result, unchanged } = written;
     return await presentationWriteResult(args, {
       mode,
       target,
