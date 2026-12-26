@@ -9,9 +9,9 @@ import {
   isGenericChatWorkspace,
   chatFolderFacts,
   renderChatWorkspaceSummary,
-  slugifyChatName,
   type ChatWorkspaceContext
 } from "./chat-project-context.js";
+import { slugifyChatName } from "./chat-name-slug.js";
 import { hashWorkspace } from "../utils/canonical-path.js";
 import { removeChatLibraryEntry } from "./library-remove.js";
 import { setFileInContext } from "./project-documents.js";

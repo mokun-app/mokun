@@ -21,7 +21,7 @@ import {
   type SystemSyncState
 } from "../design/design-system-drift.js";
 
-import { chatProjectSources } from "../chat/chat-project-context.js";
+import { chatProjectSources } from "../chat/chat-project-sources.js";
 import { copyRepoSystem, ownedRepoSystem } from "./design-folder-system.js";
 import type { ProjectRecord } from "../chat/chat-project-types.js";
 

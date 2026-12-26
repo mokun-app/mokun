@@ -84,7 +84,7 @@ Three words come up in every entry:
 ## Design folder
 
 - **Meaning:** a group of designs (Design tab; UI name "Project" / "Projekt") that owns what its designs share: one design system (`DESIGN.md` + `design-system/`, copied into every member that did not pick its own) and read-only sources every member reads. A design belongs through `design.folderId`; a design without one is loose. Deleting a folder makes its designs loose and never deletes a design.
-- **Owners:** `packages/runtime/src/projects/design-folders.ts` (operations behind the IPC methods), `design-folder-system.ts` (which system a design has: materialization), `chat-project-index.ts` (the only writer: `designFolders` in `Chat Projects/index.json`, manifest `.mokun-design-folder.json` in `Chat Projects/Design Folders/<id>/`), `chat-project-context.ts` (folder sources folded into a member's workspace summary).
+- **Owners:** `packages/runtime/src/projects/design-folders.ts` (operations behind the IPC methods), `design-folder-system.ts` (which system a design has: materialization), `chat-project-index.ts` (the only writer: `designFolders` in `Chat Projects/index.json`, manifest `.mokun-design-folder.json` in `Chat Projects/Design Folders/<id>/`), `chat-project-sources.ts` (folder sources folded into a member's workspace summary).
 - **Not to be confused with:** a chat project (a design is one; a folder is not and has no chats), or the chat `library/` of promoted artifacts.
 
 ## Display card

@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-import { slugifyChatName } from "../chat/chat-project-context.js";
+import { slugifyChatName } from "../chat/chat-name-slug.js";
 import { archiveRefusalOf, isArchivedProject } from "../chat/chat-project-archive.js";
 import { SHARED_CHAT_PROJECT_ID } from "../workspace/chat-session-layout.js";
 import {

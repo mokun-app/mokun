@@ -4,7 +4,7 @@ import { listStoredSessionFolders } from "./session-list-store.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { ProjectKnowledgeSource } from "../project-knowledge/project-knowledge-types.js";
 
-import { chatProjectSources } from "../chat/chat-project-context.js";
+import { chatProjectSources } from "../chat/chat-project-sources.js";
 import { readStoredChatProjectIndex } from "../chat/chat-project-index.js";
 
 /**

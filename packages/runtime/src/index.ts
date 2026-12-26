@@ -157,6 +157,8 @@ export { canonicalizePath, hashWorkspace } from "./utils/canonical-path.js";
 export * from "./chat/chat-project-documents.js";
 export * from "./chat/memory-links.js";
 export * from "./chat/chat-project-context.js";
+export { slugifyChatName } from "./chat/chat-name-slug.js";
+export { chatProjectSources } from "./chat/chat-project-sources.js";
 export * from "./projects/chat-project-admin.js";
 export * from "./chat/chat-project-archive.js";
 export * from "./chat/chat-project-order.js";
