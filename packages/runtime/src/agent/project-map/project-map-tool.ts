@@ -13,6 +13,7 @@ import {
 } from "./project-map-consistency.js";
 import { sanitizeMapPath } from "./map-path-sanitizer.js";
 import { formatProjectMapPrompt } from "./project-map-bootstrap.js";
+import type { ProjectMap } from "./types.js";
 
 export interface ProjectMapToolArgs {
   action?: string;
@@ -43,6 +44,66 @@ function parsePaths(
   return { paths, rejected };
 }
 
+function statusReport(map: ProjectMap | null): string {
+  if (!map) {
+    return JSON.stringify({
+      ok: true,
+      active: false,
+      message: "Project map not enabled for this workspace."
+    });
+  }
+  const promptLines = formatProjectMapPrompt(map).split("\n");
+  return JSON.stringify({
+    ok: true,
+    active: true,
+    stack: map.stack,
+    packages: map.packages ?? [],
+    entry_counts: {
+      exists: map.entries.filter((e) => e.status === "exists").length,
+      forbidden: map.entries.filter((e) => e.status === "forbidden").length
+    },
+    prompt_excerpt: promptLines.slice(0, 18).join("\n")
+  });
+}
+
+async function forbidPaths(
+  workspaceRoot: string,
+  current: ProjectMap,
+  args: ProjectMapToolArgs,
+  action: string
+): Promise<string> {
+  let map = current;
+  const { paths, rejected } = parsePaths(args, workspaceRoot);
+  if (paths.length === 0) {
+    return JSON.stringify({
+      ok: false,
+      error: "Provide paths[] to forbid.",
+      ...(rejected.length > 0 ? { rejected } : {})
+    });
+  }
+  const explicitPackage =
+    typeof args.package === "string" ? normalizeProjectPath(args.package) : "";
+  const note = typeof args.note === "string" ? args.note.trim() : "";
+  for (const relPath of paths) {
+    const pkg =
+      explicitPackage || (map.packages ? packageForPath(map.packages, relPath)?.root : undefined);
+    map = upsertEntry(map, {
+      path: relPath,
+      status: "forbidden",
+      ...(pkg ? { package: pkg } : {}),
+      ...(note ? { note } : {})
+    });
+  }
+  await saveProjectMap(workspaceRoot, map);
+  return JSON.stringify({
+    ok: true,
+    action,
+    updated: paths,
+    ...(rejected.length > 0 ? { rejected } : {}),
+    message: `Registered ${paths.length} path(s) as forbidden.`
+  });
+}
+
 export async function handleProjectMapTool(
   workspaceRoot: string,
   args: ProjectMapToolArgs
@@ -57,61 +118,11 @@ export async function handleProjectMapTool(
     });
   }
 
-  if (action === "status") {
-    if (!map) {
-      return JSON.stringify({
-        ok: true,
-        active: false,
-        message: "Project map not enabled for this workspace."
-      });
-    }
-    const promptLines = formatProjectMapPrompt(map).split("\n");
-    return JSON.stringify({
-      ok: true,
-      active: true,
-      stack: map.stack,
-      packages: map.packages ?? [],
-      entry_counts: {
-        exists: map.entries.filter((e) => e.status === "exists").length,
-        forbidden: map.entries.filter((e) => e.status === "forbidden").length
-      },
-      prompt_excerpt: promptLines.slice(0, 18).join("\n")
-    });
-  }
+  if (action === "status") return statusReport(map);
 
   if (!map) return JSON.stringify({ ok: false, error: "Project map missing." });
 
-  if (action === "forbid") {
-    const { paths, rejected } = parsePaths(args, workspaceRoot);
-    if (paths.length === 0) {
-      return JSON.stringify({
-        ok: false,
-        error: "Provide paths[] to forbid.",
-        ...(rejected.length > 0 ? { rejected } : {})
-      });
-    }
-    const explicitPackage =
-      typeof args.package === "string" ? normalizeProjectPath(args.package) : "";
-    const note = typeof args.note === "string" ? args.note.trim() : "";
-    for (const relPath of paths) {
-      const pkg =
-        explicitPackage || (map.packages ? packageForPath(map.packages, relPath)?.root : undefined);
-      map = upsertEntry(map, {
-        path: relPath,
-        status: "forbidden",
-        ...(pkg ? { package: pkg } : {}),
-        ...(note ? { note } : {})
-      });
-    }
-    await saveProjectMap(workspaceRoot, map);
-    return JSON.stringify({
-      ok: true,
-      action,
-      updated: paths,
-      ...(rejected.length > 0 ? { rejected } : {}),
-      message: `Registered ${paths.length} path(s) as forbidden.`
-    });
-  }
+  if (action === "forbid") return forbidPaths(workspaceRoot, map, args, action);
 
   if (action === "sync") {
     map = await syncProjectMapFromDisk(workspaceRoot, map);

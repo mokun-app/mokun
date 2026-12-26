@@ -60,7 +60,7 @@ export async function detectPackageStack(
   return resolvePackageStack(packageRoot, markers);
 }
 
-async function readStackMarkers(rootDir: string): Promise<{
+interface StackMarkers {
   hasNext?: boolean;
   hasReact?: boolean;
   hasExpress?: boolean;
@@ -73,22 +73,9 @@ async function readStackMarkers(rootDir: string): Promise<{
   hasXcodeProj?: boolean;
   hasPython?: boolean;
   hasVanilla?: boolean;
-}> {
-  const markers: {
-    hasNext?: boolean;
-    hasReact?: boolean;
-    hasExpress?: boolean;
-    hasDjango?: boolean;
-    hasRails?: boolean;
-    hasRust?: boolean;
-    hasRustLib?: boolean;
-    hasGo?: boolean;
-    hasSwift?: boolean;
-    hasXcodeProj?: boolean;
-    hasPython?: boolean;
-    hasVanilla?: boolean;
-  } = {};
+}
 
+async function readPackageJsonMarkers(rootDir: string, markers: StackMarkers): Promise<void> {
   try {
     const pkgRaw = await readFile(path.join(rootDir, "package.json"), "utf8");
     const pkg = JSON.parse(pkgRaw) as {
@@ -103,7 +90,9 @@ async function readStackMarkers(rootDir: string): Promise<{
     // no package.json
     noteSuppressedError("stack-detection.readStackMarkers#1", error, "probe");
   }
+}
 
+async function readPythonMarkers(rootDir: string, markers: StackMarkers): Promise<void> {
   try {
     await access(path.join(rootDir, "manage.py"), constants.F_OK);
     markers.hasDjango = true;
@@ -122,7 +111,9 @@ async function readStackMarkers(rootDir: string): Promise<{
       noteSuppressedError("stack-detection.readStackMarkers#3", error, "probe");
     }
   }
+}
 
+async function readNativeMarkers(rootDir: string, markers: StackMarkers): Promise<void> {
   try {
     const cargoToml = await readFile(path.join(rootDir, "Cargo.toml"), "utf8");
     markers.hasRust = true;
@@ -152,7 +143,9 @@ async function readStackMarkers(rootDir: string): Promise<{
   } catch (error) {
     noteSuppressedError("stack-detection.readStackMarkers#7", error, "probe");
   }
+}
 
+async function readWebEntryMarkers(rootDir: string, markers: StackMarkers): Promise<void> {
   try {
     await access(path.join(rootDir, "index.html"), constants.F_OK);
     if (!markers.hasNext && !markers.hasReact) {
@@ -161,7 +154,9 @@ async function readStackMarkers(rootDir: string): Promise<{
   } catch (error) {
     noteSuppressedError("stack-detection.readStackMarkers#8", error, "probe");
   }
+}
 
+async function readRailsMarkers(rootDir: string, markers: StackMarkers): Promise<void> {
   try {
     await access(path.join(rootDir, "config/routes.rb"), constants.F_OK);
     markers.hasRails = true;
@@ -174,6 +169,15 @@ async function readStackMarkers(rootDir: string): Promise<{
       noteSuppressedError("stack-detection.readStackMarkers#9", error, "probe");
     }
   }
+}
 
+async function readStackMarkers(rootDir: string): Promise<StackMarkers> {
+  const markers: StackMarkers = {};
+  await readPackageJsonMarkers(rootDir, markers);
+  await readPythonMarkers(rootDir, markers);
+  await readNativeMarkers(rootDir, markers);
+  // After package.json: a framework package rules the vanilla reading out.
+  await readWebEntryMarkers(rootDir, markers);
+  await readRailsMarkers(rootDir, markers);
   return markers;
 }
