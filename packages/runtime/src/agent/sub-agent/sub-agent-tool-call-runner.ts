@@ -211,7 +211,7 @@ async function runSubAgentToolCall(
   // User PreToolUse hooks first, like the parent's guard spine: a rewritten
   // input (`updatedInput`) then meets every sub-agent guard below.
   const hooked = await applyPreToolUseHook(modelCall, admission?.call ?? modelCall, config);
-  if ("refused" in hooked) return hooked.refused;
+  if ("refused" in hooked) return markRefusedCall(hooked.refused);
   const toolCall = hooked.call;
 
   if (
@@ -229,7 +229,7 @@ async function runSubAgentToolCall(
   const fromBrief = await answerFromEmbeddedContext(toolCall, ctx);
   if (fromBrief) return fromBrief;
   const refusedWrite = refuseConflictingWrite(toolCall, ctx);
-  if (refusedWrite) return refusedWrite;
+  if (refusedWrite) return markRefusedCall(refusedWrite);
 
   const tool =
     (admission && toolCall.function.name === admission.tool.name ? admission.tool : undefined) ??
@@ -254,7 +254,7 @@ async function runSubAgentToolCall(
   );
   if (guard.blocked) {
     mirrorGuardBlock(ctx, toolCall, guard);
-    return toolMessage(toolCall.id, guard.message);
+    return markRefusedCall(toolMessage(toolCall.id, guard.message));
   }
 
   return runThroughAirlock(tool, toolCall, ctx);
@@ -328,15 +328,17 @@ async function runThroughAirlock(
       prepared.rejectedOutcome.error,
       finalizeOptions
     );
-    return { role: "tool" as const, tool_call_id: toolCall.id, content: result.modelContent };
+    return markRefusedCall(toolMessage(toolCall.id, result.modelContent));
   }
   const executedCall = prepared?.toolCall ?? toolCall;
   const execute = tool.execute.bind(tool);
   // The shared parent chain includes permission middleware and lifecycle hooks.
   const probe: HandlerRefusalProbe = { refused: false };
-  const runner = composeMiddlewares(config.toolMiddlewares ?? [], async (call) =>
-    runWithHandlerRefusalProbe(probe, () => execute(call.function.arguments))
-  );
+  let handlerRan = false;
+  const runner = composeMiddlewares(config.toolMiddlewares ?? [], async (call) => {
+    handlerRan = true;
+    return runWithHandlerRefusalProbe(probe, () => execute(call.function.arguments));
+  });
 
   try {
     // A script the agent runs makes its calls through the agent's own chain.
@@ -350,7 +352,9 @@ async function runThroughAirlock(
     ).clean;
     const truncated = renderSubAgentResult(toolCall, output, prepared, finalizeOptions, config);
     const message = { role: "tool" as const, tool_call_id: toolCall.id, content: truncated };
-    return probe.programResult && !probe.refused ? markProgramResult(message) : message;
+    // As in the main loop (`harnessRefusal`): a middleware or the handler said no.
+    if (!handlerRan || probe.refused) return markRefusedCall(message);
+    return probe.programResult ? markProgramResult(message) : message;
   } catch (error) {
     return {
       role: "tool" as const,

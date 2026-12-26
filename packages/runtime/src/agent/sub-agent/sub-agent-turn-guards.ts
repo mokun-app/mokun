@@ -24,12 +24,19 @@ import {
   buildNarratedImplementationNudge,
   isSubAgentActingCall
 } from "./sub-agent-loop-guards.js";
-import { allToolCallsRefused, allToolResultsFailed } from "./sub-agent-write-tracking.js";
+import {
+  allToolCallsRefused,
+  allToolResultsFailed,
+  ranSuccessfully
+} from "./sub-agent-write-tracking.js";
 import { latinEquivalentLength } from "../../utils/text-segmentation.js";
 import type { SubAgentSession } from "./sub-agent-executor.js";
 import type { SubAgentRunProgress, SubAgentRunSetup } from "./sub-agent-executor-turns.js";
 
 export type TurnStep = "continue" | "break";
+
+/** How the abort marker names a spent malformed-call budget, from either of its two sources. */
+export const MALFORMED_CALLS = "malformed tool calls";
 
 const REASONING_ONLY: RecoveryIncident = {
   kind: "response_repair",
@@ -128,7 +135,7 @@ function retryEmptyTurn(
   return "break";
 }
 
-/** Calls whose arguments could not be repaired: re-asked within the main loop's malformed-call budget. */
+/** Calls whose arguments could not be repaired: re-asked within the run's malformed-call budget. */
 function retryMalformedCall(
   session: SubAgentSession,
   setup: SubAgentRunSetup,
@@ -139,7 +146,7 @@ function retryMalformedCall(
     .map((tc) => tc.function.name)
     .filter(Boolean)
     .join(", ");
-  const budget = RECOVERY_BUDGETS.malformedToolJson;
+  const budget = RECOVERY_BUDGETS.subAgentMalformedCall;
   const decision = spendRecovery(run.recovery, budget, {
     kind: "response_repair",
     subject: failedNames || "model output",
@@ -148,7 +155,7 @@ function retryMalformedCall(
     remedy: "call the tool again with valid arguments"
   });
   if (!decision.allowed) {
-    run.progress.output += "\n[sub-agent aborted after repeated malformed tool calls]";
+    run.progress.output += `\n[sub-agent aborted after repeated ${MALFORMED_CALLS}]`;
     return "break";
   }
   session.messages.push(buildMalformedToolJsonNudge(failedNames, setup.servingClass));
@@ -166,11 +173,13 @@ export function settleToolCallFreeTurn(
   const { progress } = run;
   const { servingClass } = setup;
   const messages = session.messages;
+  // As in the main loop's gate order: a turn that attempted a call is not a
+  // thinking-only turn, however much it reasoned.
+  if (acc.toolCalls.length > 0) return retryMalformedCall(session, setup, acc, run);
+
   if (content.trim().length === 0 && acc.reasoningContent.trim().length > 0) {
     return continueReasoningOnlyTurn(session, setup, acc, run);
   }
-
-  if (acc.toolCalls.length > 0) return retryMalformedCall(session, setup, acc, run);
 
   if (
     isNarratedImplementation(session, content, run) &&
@@ -194,8 +203,9 @@ export function settleToolCallFreeTurn(
 }
 
 /**
- * A batch refused as a whole without counting as failed (the explore read-only
- * refusals) spends the main loop's refused-batch budget.
+ * A batch of which no call ran (`allToolCallsRefused`) and whose results do not
+ * all read as failures spends the main loop's refused-batch budget; one that
+ * does read so is the failure guard's.
  */
 function applyRefusedBatchGuard(
   toolResults: ProviderMessage[],
@@ -227,6 +237,7 @@ export function applyFailureGuard(
   setup: SubAgentRunSetup,
   progress: SubAgentRunProgress
 ): TurnStep | "proceed" {
+  if (ranSuccessfully(toolResults)) recovery.giveBack(subAgentRefundKeys("executedBatch"));
   if (!allToolResultsFailed(toolResults)) {
     recovery.giveBack(subAgentRefundKeys("workingBatch"));
     return applyRefusedBatchGuard(toolResults, recovery, progress);

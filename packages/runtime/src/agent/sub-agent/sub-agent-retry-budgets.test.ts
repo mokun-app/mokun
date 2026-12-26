@@ -6,7 +6,9 @@ import { describe, expect, it } from "vitest";
 import type { ChatCompletionChunk } from "../../provider/openai-compatible-gateway.js";
 import { ProviderStreamError } from "../../provider/openai-error-mapping.js";
 import { classifySubAgentResult } from "../orchestrator/sub-agent-partial.js";
+import type { ToolMiddleware } from "../tool-middleware.js";
 import { createSubAgentSession, runSubAgentSession } from "./sub-agent-executor.js";
+import { SAFE_DEFAULT_SUB_AGENT_HARNESS } from "./sub-agent-per-call-guards.js";
 import type { SubAgentType, ToolDescriptor } from "./types.js";
 
 /**
@@ -19,9 +21,15 @@ interface Turn {
   calls?: Array<{ name: string; args: string }>;
   finish?: "stop" | "length";
   text?: string;
+  reasoning?: string;
   rejected?: true;
 }
 
+const explore: RunOptions = { agentType: "explore" };
+const write: Turn = {
+  calls: [{ name: "workspace_create", args: '{"path":"w.txt","content":"x"}' }]
+};
+const rejected: Turn = { rejected: true };
 const report: Turn = { text: "Findings: src/a.ts:12 owns the loop." };
 const read: Turn = { calls: [{ name: "workspace_read", args: '{"path":"src/a.ts"}' }] };
 const malformed: Turn = { calls: [{ name: "workspace_read", args: "]]]" }] };
@@ -45,7 +53,11 @@ function chunks(turn: Turn, id: number): ChatCompletionChunk[] {
     type: "function",
     function: { name: call.name, arguments: call.args }
   }));
-  const delta = toolCalls ? { tool_calls: toolCalls } : { content: turn.text };
+  const delta = {
+    ...(toolCalls ? { tool_calls: toolCalls } : {}),
+    ...(turn.text ? { content: turn.text } : {}),
+    ...(turn.reasoning ? { reasoning_content: turn.reasoning } : {})
+  };
   return [
     { choices: [{ index: 0, delta: delta as never, finish_reason: null }] },
     { choices: [{ index: 0, delta: {}, finish_reason: turn.finish ?? "stop" }] }
@@ -56,17 +68,34 @@ const tool = (name: string): ToolDescriptor => ({
   name,
   description: name,
   parameters: { type: "object", properties: { path: { type: "string" } } },
-  execute: async () => JSON.stringify({ success: true, content: "text" })
+  execute: async (raw) =>
+    JSON.stringify(
+      raw.includes("missing")
+        ? { success: false, error: "no such file" }
+        : { success: true, path: "w.txt", content: "text" }
+    )
 });
 
-async function run(script: Turn[], agentType: SubAgentType = "general") {
+interface RunOptions {
+  agentType?: SubAgentType;
+  servingClass?: "hosted";
+  /** A permission chain that answers every shell call itself, in words that are no failure. */
+  denyShell?: true;
+}
+
+const denyShell: ToolMiddleware = (next) => async (call) =>
+  call.function.name === "shell_run" ? "Held for later." : next(call);
+
+async function run(script: Turn[], options: RunOptions = {}) {
   const root = makeTempDirSync("sub-agent-retry-budgets-");
   for (const file of ["a", "b", "c", "d", "e", "f", "g"]) {
     writeFileSync(path.join(root, `${file}.txt`), "old bytes\n");
   }
   let requests = 0;
+  let lastRequest = "";
   const gateway = {
-    async *streamChatCompletion() {
+    async *streamChatCompletion(request: unknown) {
+      lastRequest = JSON.stringify(request);
       const turn = script[requests++] ?? report;
       if (turn.rejected) {
         throw new ProviderStreamError("repeated tool parameter", {
@@ -82,8 +111,16 @@ async function run(script: Turn[], agentType: SubAgentType = "general") {
       parentId: "parent",
       goal: "Look at the project",
       contextFiles: [],
-      agentType,
+      agentType: options.agentType ?? "general",
       cwd: root,
+      ...(options.denyShell ? { toolMiddlewares: [denyShell] } : {}),
+      ...(options.servingClass
+        ? {
+            parentBrief: {
+              harness: { ...SAFE_DEFAULT_SUB_AGENT_HARNESS, servingClass: options.servingClass }
+            }
+          }
+        : {}),
       parentTools: ["workspace_read", "workspace_create", "create_document", "shell_run"].map(tool),
       gateway: gateway as never,
       modelForRole: async () => ({
@@ -94,19 +131,20 @@ async function run(script: Turn[], agentType: SubAgentType = "general") {
       maxTurns: TURN_CAP
     })
   );
-  return { result, requests };
+  return { result, requests, lastRequest };
 }
 
-async function expectStopped(script: Turn[], after: number, reason: string, type?: SubAgentType) {
-  const { result, requests } = await run(script, type);
+async function expectStopped(script: Turn[], after: number, reason: string, options?: RunOptions) {
+  const { result, requests } = await run(script, options);
   expect(requests).toBe(after);
   expect(result.output).toContain(`[sub-agent aborted after repeated ${reason}]`);
   expect(result.completedNaturally).toBe(false);
   expect(classifySubAgentResult(result.output)).toBe("partial");
+  return result;
 }
 
-async function expectFinished(script: Turn[], type?: SubAgentType) {
-  const { result, requests } = await run(script, type);
+async function expectFinished(script: Turn[], options?: RunOptions) {
+  const { result, requests } = await run(script, options);
   expect(requests).toBe(script.length + 1);
   expect(result.completedNaturally).toBe(true);
   expect(result.output).not.toContain("sub-agent aborted");
@@ -118,7 +156,6 @@ describe("sub-agent — tool arguments that cannot be repaired", () => {
   });
 
   it("shares that budget with refused model output", async () => {
-    const rejected: Turn = { rejected: true };
     await expectStopped(
       [...times(rejected, 2), ...times(malformed, TURN_CAP)],
       5,
@@ -126,8 +163,41 @@ describe("sub-agent — tool arguments that cannot be repaired", () => {
     );
   });
 
-  it("lets a run that keeps working finish within the budget", async () => {
-    await expectFinished(times(malformed, 4).flatMap((turn) => [turn, read]));
+  it.each([
+    ["refused output", [...times(malformed, 4), rejected]],
+    ["unrepairable arguments", [...times(rejected, 4), malformed]]
+  ])("ends the same way when %s spends the last of it, keeping the work", async (_, tail) => {
+    const narrated: Turn = { ...write, text: "Created the file." };
+    const script = [narrated, ...tail];
+    const result = await expectStopped(script, 6, "malformed tool calls");
+    expect(result.output).not.toContain("<error>");
+    expect(result.output).toContain("Created the file.");
+    expect(result.filesWritten).toEqual(["w.txt"]);
+  });
+
+  it.each([undefined, "hosted" as const])(
+    "treats a broken call beside reasoning as a broken call (%s serving)",
+    async (servingClass) => {
+      const thinking: Turn = { ...malformed, reasoning: "Let me read it." };
+      const options = servingClass ? { servingClass } : {};
+      await expectStopped(times(thinking, TURN_CAP), 5, "malformed tool calls", options);
+      const retry = await run([thinking], options);
+      expect(retry.lastRequest).toContain("malformed JSON that could not be repaired");
+    }
+  );
+
+  it("gives the budget back after a batch that ran", async () => {
+    await expectFinished(times(malformed, 12).flatMap((turn) => [turn, read]));
+  });
+
+  it("stops a run that alternates for ever at the ceiling", async () => {
+    const script = times(malformed, TURN_CAP).flatMap((turn) => [turn, read]);
+    await expectStopped(script, 25, "malformed tool calls");
+  });
+
+  it("is not given back by a batch in which nothing ran", async () => {
+    const script = times(malformed, TURN_CAP).flatMap((turn) => [turn, refused]);
+    await expectStopped(script, 9, "malformed tool calls", explore);
   });
 });
 
@@ -144,6 +214,21 @@ describe("sub-agent — a turn whose only call was cut", () => {
 
   it("lets a run that sends the call again in parts finish", async () => {
     await expectFinished([...times(cutCall("create_document"), 2), read, read]);
+  });
+});
+
+describe("sub-agent — a cut call beside complete calls", () => {
+  const beside: Turn = {
+    calls: [...read.calls!, ...cutCall("create_document").calls!],
+    finish: "length"
+  };
+
+  it("spends the same budget, though the complete call runs", async () => {
+    await expectStopped(times(beside, TURN_CAP), 3, "cut-off tool calls");
+  });
+
+  it("lets a run within the budget finish", async () => {
+    await expectFinished([beside, beside, read]);
   });
 });
 
@@ -164,18 +249,50 @@ describe("sub-agent — a cut write that would replace existing bytes", () => {
 
 describe("sub-agent — an explore agent whose calls are all refused", () => {
   it("stops after the refused-batch budget", async () => {
-    await expectStopped(times(refused, TURN_CAP), 17, "refused tool calls", "explore");
+    await expectStopped(times(refused, TURN_CAP), 17, "refused tool calls", explore);
   });
 
   it("does not count a batch that also reads", async () => {
     const mixed: Turn = { calls: [refusedCall, ...read.calls!] };
-    await expectFinished(times(mixed, 20), "explore");
+    await expectFinished(times(mixed, 20), explore);
   });
 
   it("lets a run within the budget finish", async () => {
     await expectFinished(
       times(refused, 16).flatMap((turn) => [turn, read]),
-      "explore"
+      explore
     );
+  });
+
+  it.each([
+    ["a read that failed", { name: "workspace_read", args: '{"path":"missing"}' }],
+    ["a call that named no tool", { name: "no_such_tool", args: "{}" }]
+  ])("does not count a refusal beside %s", async (_, sibling) => {
+    await expectFinished(times({ calls: [refusedCall, sibling] }, 20), { denyShell: true });
+  });
+
+  it("counts a call the permission chain answered", async () => {
+    await expectStopped(times(refused, TURN_CAP), 17, "refused tool calls", { denyShell: true });
+  });
+});
+
+describe("sub-agent — the abort marker after many failed calls", () => {
+  it("stays where the parent looks for it", async () => {
+    const calls = Array.from({ length: 20 }, (_, i) => ({
+      name: "workspace_read",
+      args: `{"path":"missing-${i}-${"x".repeat(200)}"}`
+    }));
+    const { result } = await run(times({ calls }, TURN_CAP));
+    expect(result.output).toContain("consecutive tool failures");
+    expect(classifySubAgentResult(result.output)).toBe("partial");
+  });
+});
+
+describe("sub-agent — turns without text or call", () => {
+  it.each([
+    ["reasoning-only turns", { reasoning: "Let me think." }, 33],
+    ["empty responses", {}, 3]
+  ] as const)("ends a run of %s as partial", async (reason, turn, after) => {
+    await expectStopped(times(turn, TURN_CAP), after, reason);
   });
 });

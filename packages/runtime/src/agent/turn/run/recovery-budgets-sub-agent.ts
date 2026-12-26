@@ -1,15 +1,30 @@
 /**
  * The budgets only a sub-agent run spends, part of `RECOVERY_BUDGETS`. A run
  * counts them on an engine of its own (`RunRecovery`), so the "submit" of an
- * attempt is that run. Incidents it shares with the main loop at the main
- * loop's limit have no entry here: `malformedToolJson` (refused output and
- * unrepairable arguments), `truncatedWrite` (re-asks of a turn whose call the
- * output limit cut) and `refusedBatch` (turns refused as a whole).
+ * attempt is that run. Incidents counted by the main loop's rule have no entry
+ * here: `truncatedWrite` (a call the output limit cut, a cut write that cannot
+ * run) and `refusedBatch` (turns refused as a whole).
  */
 
 import type { BudgetDeclaration } from "./recovery-budgets.js";
 
+/** The limit of the main loop's `malformedToolJson`. @provenance derived */
+const MALFORMED_CALL_LIMIT = 4;
+
 export const SUB_AGENT_RECOVERY_BUDGETS = {
+  /**
+   * Refused model output and unrepairable arguments without a working batch
+   * between them: one budget, so alternating between the two cannot loop. The
+   * ceiling, never given back, keeps the ratio of `truncatedWrite` (three
+   * times the limit) and bounds a run that alternates with working batches.
+   * @provenance derived
+   */
+  subAgentMalformedCall: {
+    budgetKey: "sub_agent:malformed_call",
+    limit: MALFORMED_CALL_LIMIT,
+    ceiling: { budgetKey: "sub_agent:malformed_call:ceiling", limit: MALFORMED_CALL_LIMIT * 3 },
+    refundedBySubAgent: "executedBatch"
+  },
   /**
    * Thinking-only turns in a row. Limit: the window of
    * `resolveReasoningOnlyRetryLimits`, without the main loop's ceiling.

@@ -122,6 +122,12 @@ describe("recovery budget table", () => {
       deliverableFidelity: ["deliverable_fidelity", 2],
       qaGate: ["qa_global", 2, 1, 5, 6],
       rollback: ["rollback", 3],
+      subAgentMalformedCall: [
+        "sub_agent:malformed_call",
+        4,
+        "sub_agent:malformed_call:ceiling",
+        12
+      ],
       subAgentReasoningOnly: ["sub_agent:reasoning_only"],
       subAgentEmptyResponse: ["sub_agent:empty_response", 2],
       subAgentFailedTurns: ["sub_agent:failed_turns", 2],
@@ -146,6 +152,7 @@ describe("recovery budget table", () => {
       "sub_agent:empty_response"
     ]);
     expect(subAgentRefundKeys("workingBatch")).toEqual(["sub_agent:failed_turns"]);
+    expect(subAgentRefundKeys("executedBatch")).toEqual(["sub_agent:malformed_call"]);
     expect(subAgentRefundKeys("actingTurn")).toEqual(["sub_agent:explore_only"]);
   });
 

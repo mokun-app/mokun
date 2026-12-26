@@ -74,7 +74,8 @@ function reportStreamingCalls(
 
 /**
  * Streams one provider turn. A refused model output is nudged into `messages`
- * and answered with "retry" while the run's malformed-call budget lasts.
+ * and answered with "retry" while the run's malformed-call budget lasts, then
+ * with "exhausted".
  */
 export async function streamSubAgentTurn(
   config: SubAgentConfig,
@@ -82,7 +83,7 @@ export async function streamSubAgentTurn(
   messages: ProviderMessage[],
   recovery: RecoverySpender,
   onEvent?: SubAgentEventHandler
-): Promise<StreamedTurn | "retry"> {
+): Promise<StreamedTurn | "retry" | "exhausted"> {
   const { selectedModel, enableThinking, reasoningEffort, modelProfile } = setup;
   const { useStructuredToolMode, requestTools } = setup;
   const acc = new StreamAccumulator();
@@ -125,13 +126,9 @@ export async function streamSubAgentTurn(
     // The provider refused the model's own output (the main loop's
     // `retryRejectedModelOutput`): drop the partial turn, never run the
     // part of a call that streamed, and re-ask on a small budget.
-    if (
-      config.abortSignal?.aborted ||
-      !isModelOutputRejection(error) ||
-      !spendRecovery(recovery, RECOVERY_BUDGETS.malformedToolJson, REJECTED_OUTPUT).allowed
-    ) {
-      throw error;
-    }
+    if (config.abortSignal?.aborted || !isModelOutputRejection(error)) throw error;
+    const budget = RECOVERY_BUDGETS.subAgentMalformedCall;
+    if (!spendRecovery(recovery, budget, REJECTED_OUTPUT).allowed) return "exhausted";
     messages.push(
       buildRejectedModelOutputNudge(calledToolNames(acc.toolCalls), setup.servingClass)
     );

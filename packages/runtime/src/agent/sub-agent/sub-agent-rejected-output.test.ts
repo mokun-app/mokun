@@ -109,7 +109,7 @@ describe("sub-agent — provider refuses the model's output", () => {
     );
   });
 
-  it("stops re-asking after a small budget and reports the provider error", async () => {
+  it("stops re-asking after a small budget and ends as a partial run", async () => {
     let requests = 0;
     const gateway = {
       async *streamChatCompletion() {
@@ -120,7 +120,6 @@ describe("sub-agent — provider refuses the model's output", () => {
     };
     const result = await runSubAgentSession(createSubAgentSession(config(gateway, [])));
     expect(requests).toBe(5);
-    expect(result.output).toContain("<error>");
-    expect(result.output).toContain("model repeated tool parameter path");
+    expect(result.output).toBe("[sub-agent aborted after repeated malformed tool calls]");
   });
 });

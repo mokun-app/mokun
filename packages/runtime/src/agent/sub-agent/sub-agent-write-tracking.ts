@@ -75,22 +75,36 @@ export function markProgramResult(message: ProviderMessage): ProviderMessage {
   return message;
 }
 
-/** Refusals of a call that do not read as a failed result; a fact beside the message, never on the wire. */
+/** Results of calls refused before they ran (see `markRefusedCall`); a fact beside the message, never on the wire. */
 const refusedMessages = new WeakSet<ProviderMessage>();
 
+/**
+ * States that the call never ran: a guard, a hook, the permission chain, the
+ * airlock or the agent's own contract refused it, or the handler refused as the
+ * harness. A call answered as not found, cancelled or thrown is not one.
+ */
 export function markRefusedCall(message: ProviderMessage): ProviderMessage {
   refusedMessages.add(message);
   return message;
 }
 
-/** True when nothing of this turn ran: each result is a refusal or a block, at least one marked. */
+/** True when every call of the turn was refused before it ran; no result text is read. */
 export function allToolCallsRefused(toolResults: ProviderMessage[]): boolean {
+  return toolResults.length > 0 && toolResults.every((r) => refusedMessages.has(r));
+}
+
+/** A result that reads as a failure; a program's own report never does. */
+function isFailedResult(result: ProviderMessage): boolean {
   return (
-    toolResults.some((r) => refusedMessages.has(r)) &&
-    toolResults.every(
-      (r) => refusedMessages.has(r) || (typeof r.content === "string" && isToolError(r.content))
-    )
+    typeof result.content === "string" &&
+    !programResultMessages.has(result) &&
+    isToolError(result.content)
   );
+}
+
+/** True when a call of the turn ran and did not fail. */
+export function ranSuccessfully(toolResults: ProviderMessage[]): boolean {
+  return toolResults.some((r) => !refusedMessages.has(r) && !isFailedResult(r));
 }
 
 /**
@@ -99,9 +113,7 @@ export function allToolCallsRefused(toolResults: ProviderMessage[]): boolean {
  * program that ran and reported (any exit status) is not a failed call.
  */
 export function allToolResultsFailed(toolResults: ProviderMessage[]): boolean {
-  return toolResults.every(
-    (r) => typeof r.content === "string" && !programResultMessages.has(r) && isToolError(r.content)
-  );
+  return toolResults.every(isFailedResult);
 }
 
 /** The "saved changes so far" nudge appended after a successful write batch. */
