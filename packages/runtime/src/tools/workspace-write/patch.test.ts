@@ -3,7 +3,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { extractWritePathsFromArgs } from "../tool-effects.js";
-import { applyWorkspacePatch, parseWorkspacePatch } from "./patch.js";
+import { applyWorkspacePatch } from "./patch.js";
+import { parseWorkspacePatch } from "./patch-parse.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 async function rootWith(files: Record<string, string>): Promise<string> {

@@ -4,7 +4,8 @@ import { makeTempDir } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
 import { parseToolDiagnosticEnvelope } from "../tool-result/tool-diagnostic-envelope.js";
-import { applyWorkspacePatch, parseWorkspacePatch } from "./patch.js";
+import { applyWorkspacePatch } from "./patch.js";
+import { parseWorkspacePatch } from "./patch-parse.js";
 import { buildFailurePreview, diagnoseMiss } from "../../utils/replace-diagnosis.js";
 import { cascadeReplace } from "../../utils/replacers.js";
 import { assertJsonAppendAllowed } from "./structural-validation.js";

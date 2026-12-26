@@ -12,7 +12,7 @@ import {
 } from "../agent/dialect/tool-arg-normalize.js";
 import { coerceStringArray } from "../agent/dialect/tool-arg-json.js";
 import { TOOL_EFFECTS } from "./tool-effects-rows.js";
-import { parseWorkspacePatch, workspacePatchPaths } from "./workspace-write/patch.js";
+import { parseWorkspacePatch, workspacePatchPaths } from "./workspace-write/patch-parse.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import {
   extractWrittenPathsFromResult,
