@@ -6,7 +6,7 @@ import {
   parseDesignTokensCss,
   renderDesignTokensCss
 } from "./design-system-tokens.js";
-import { renderFigTokensCss } from "./fig-design-system-files.js";
+import { renderFigTokensCss } from "./fig-design-system-css.js";
 import type { FigDesignSystem } from "./fig-design-system.js";
 
 const HOSTILE_FAMILY = 'Evil"}\n:root{--injected:1}\r\n/* \\ </style><b>';
