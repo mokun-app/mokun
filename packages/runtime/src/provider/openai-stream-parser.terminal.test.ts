@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { SseEventStream } from "./sse-event-stream.js";
 import {
-  SseEventStream,
   createSseParseState,
   finishSseStream,
   parseSseEventToChunks,

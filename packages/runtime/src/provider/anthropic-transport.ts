@@ -1,7 +1,7 @@
 /**
  * Anthropic transport errors: HTTP errors keep their headers (Retry-After) and
  * SSE `error` events become provider errors. Retry is the shared gateway loop
- * in `hosted-transport-policy.ts`.
+ * in `gateway-retry.ts`.
  */
 
 import { ProviderNetworkError, makeProviderHttpError } from "./openai-error-mapping.js";

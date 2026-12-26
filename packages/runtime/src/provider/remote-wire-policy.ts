@@ -373,5 +373,3 @@ function applyModelCapabilityOverride(
     parameterMappings: { ...policy.parameterMappings, ...(patch.parameterMappings ?? {}) }
   };
 }
-
-export { applyHostedChatWire, type HostedReasoningEffort } from "./hosted-chat-wire.js";

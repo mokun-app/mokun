@@ -150,12 +150,11 @@ function applyKimiK3Thinking(args: HostedThinkingArgs): HostedReasoningEffort | 
   // Always-on. Official vocab is low|high|max (default max). none/minimal → low.
   const effort =
     mapLowHighMax(reasoningEffort, true, "low") ?? (enableThinking ? undefined : "low");
-  const wireEffort = effort ?? (enableThinking ? undefined : "low");
   if (args.useOpenRouterReasoning && args.allowReasoningObject) {
-    applyOpenRouterReasoning(payload, wireEffort, true);
+    applyOpenRouterReasoning(payload, effort, true);
     return undefined;
   }
-  return wireEffort;
+  return effort;
 }
 
 function applyKimiK2Thinking(args: HostedThinkingArgs): HostedReasoningEffort | undefined {
@@ -190,7 +189,6 @@ function applyToggleGlmThinking(args: HostedThinkingArgs): HostedReasoningEffort
     setThinking(payload, args.allowThinkingField, { type: "disabled" });
     if (args.useOpenRouterReasoning && args.allowReasoningObject) {
       applyOpenRouterReasoning(payload, "none", false);
-      return undefined;
     }
     return undefined;
   }
@@ -210,7 +208,6 @@ function applyMiniMaxM3Thinking(args: HostedThinkingArgs): HostedReasoningEffort
   if (args.allowThinkingField) payload.reasoning_split = true;
   if (args.useOpenRouterReasoning && args.allowReasoningObject) {
     applyOpenRouterReasoning(payload, on ? "high" : "none", on);
-    return undefined;
   }
   return undefined;
 }

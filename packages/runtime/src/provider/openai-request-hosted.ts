@@ -3,11 +3,8 @@
 import { applyHostCacheAndRouting } from "./host-cache-policy.js";
 import type { ChatCompletionRequest } from "./openai-provider-types.js";
 import type { ProviderPayloadTarget } from "./openai-request-build.js";
-import {
-  applyHostedChatWire,
-  type HostedReasoningEffort,
-  type RemoteWirePolicy
-} from "./remote-wire-policy.js";
+import { applyHostedChatWire, type HostedReasoningEffort } from "./hosted-chat-wire.js";
+import type { RemoteWirePolicy } from "./remote-wire-policy.js";
 
 /** Cache and routing fields of a hosted route, then its chat wire; returns the effort to send. */
 export function applyHostedRoute(

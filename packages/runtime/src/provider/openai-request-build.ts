@@ -12,7 +12,8 @@ import {
 } from "../models/serving-model-registry.js";
 import { shouldSendReasoningControls } from "../models/open-model-family-policy.js";
 import { toWireToolDefinitions } from "./strict-tools.js";
-import { resolveRemoteWirePolicy, type HostedReasoningEffort } from "./remote-wire-policy.js";
+import type { HostedReasoningEffort } from "./hosted-chat-wire.js";
+import { resolveRemoteWirePolicy } from "./remote-wire-policy.js";
 import { applyHostedRoute } from "./openai-request-hosted.js";
 import { loopbackReasoningFields } from "./openai-request-loopback.js";
 import {

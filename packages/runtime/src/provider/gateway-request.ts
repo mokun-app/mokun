@@ -2,7 +2,7 @@
  * The one HTTP skeleton under every gateway: connect timeout, idle timer,
  * abort listener, reader cancel, SSE chunking and JSON event parsing. A
  * gateway supplies its URL, headers, body, HTTP-error voice and an
- * event→chunk mapper; retry policy stays in `hosted-transport-policy.ts` and
+ * event→chunk mapper; retry policy stays in `gateway-retry.ts` and
  * error re-voicing in `describeFetchError`.
  *
  * A caller's cancel (Stop) ends a stream quietly and rejects a JSON call with

@@ -236,7 +236,7 @@ export class AnthropicGateway implements ProviderGateway {
     );
   }
 
-  /** The shared gateway retry loop (`hosted-transport-policy.ts`). */
+  /** The shared gateway retry loop (`gateway-retry.ts`). */
   private retryOptions(abortSignal?: AbortSignal): GatewayRetryOptions {
     return gatewayRetryOptions(this.config, abortSignal);
   }

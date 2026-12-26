@@ -1,6 +1,6 @@
 /**
  * Gemini transport errors. HTTP errors become the shared provider HTTP error
- * (status, body, headers) so the one retry loop in `hosted-transport-policy.ts`
+ * (status, body, headers) so the one retry loop in `gateway-retry.ts`
  * classifies them; Gemini puts its retry hint in the body
  * (`google.rpc.RetryInfo.retryDelay`, e.g. `"17s"`) rather than a header, so
  * it is lifted into `retry-after-ms`. An `error` object inside the SSE stream

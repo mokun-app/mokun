@@ -319,7 +319,7 @@ export class OpenAICompatibleGateway {
   }
 
   /**
-   * The shared retry loop (`hosted-transport-policy.ts`) plus this gateway's
+   * The shared retry loop (`gateway-retry.ts`) plus this gateway's
    * budget-free wire fallbacks and circuit breaker.
    */
   private retryOptions(

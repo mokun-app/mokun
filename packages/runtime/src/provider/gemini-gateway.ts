@@ -3,7 +3,7 @@
  * `models/{model}:streamGenerateContent?alt=sse`, `x-goog-api-key`).
  * Same `ProviderGateway` contract as the Anthropic gateway: the OpenAI wire
  * shape Mokun uses internally is translated by `gemini-content-wire.ts`;
- * retries go through the one gateway loop in `hosted-transport-policy.ts`;
+ * retries go through the one gateway loop in `gateway-retry.ts`;
  * thought signatures round-trip through `provider-continuation.ts`.
  *
  * The OpenAI-compat endpoint (`…/v1beta/openai`) stays on

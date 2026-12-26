@@ -27,8 +27,6 @@ import { buildNonStreamingToolFallbackChunks, wholeCompletion } from "./openai-w
 import type { SseEventStream } from "./sse-event-stream.js";
 import { asRecord } from "../utils/unknown-record.js";
 
-export { SseEventStream } from "./sse-event-stream.js";
-
 /** Promote provider error envelopes before the chunk parser's tolerant fallback. */
 function providerErrorFromSseEvent(
   eventType: string,
