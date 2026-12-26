@@ -43,7 +43,7 @@ import type { CodeRepairSession } from "../../../diagnostics/code-repair-session
 import { type SearchCallOptions } from "../../web/web-search.js";
 import type { ResearchPlanner } from "./web-digest.js";
 import type { SkillPathLookup } from "../../../utils/skill-grant-roots.js";
-import { type ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
+import { type ChatDeliverableScope } from "../../../workspace/chat-session-layout.js";
 import type { ImageAttachment } from "../../../image/types.js";
 import { baselineGitControl } from "../../../workspace/host-git.js";
 import { resolveEffectiveSessionToolName } from "../../session-actions.js";

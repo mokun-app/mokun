@@ -301,8 +301,8 @@ const SOURCE_AUDIENCE_ALLOWLIST = new Set([
   "tools/workspace-write/structural-validation.ts -> edit_document",
   // The chat overlay appends this sentence only when the tool is in the offered
   // set, and overlays never run on the code surface.
-  "chat/chat-surface-tool-overlays.ts -> get_artifact_craft",
-  "chat/chat-surface-tool-overlays.ts -> update_project_instructions",
+  "tools/chat-surface-tool-overlays.ts -> get_artifact_craft",
+  "tools/chat-surface-tool-overlays.ts -> update_project_instructions",
   // The note under over-long chat project instructions is written only when the
   // workspace has a chat project manifest, the fact that offers this tool.
   "tools/project-instructions.ts -> list_project_documents",

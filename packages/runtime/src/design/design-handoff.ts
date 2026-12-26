@@ -11,7 +11,7 @@ import path from "node:path";
 import { isPathInsideOrSame } from "@mokun/core";
 
 import { listProjectArtifactPreviews } from "../chat/chat-artifact-previews.js";
-import { chatSessionRoot } from "../chat/chat-session-layout.js";
+import { chatSessionRoot } from "../workspace/chat-session-layout.js";
 import { mokunConfigDir } from "../utils/config-dir.js";
 import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 import type { DesignErrorCode } from "./design-error.js";

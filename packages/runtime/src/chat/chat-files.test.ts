@@ -14,7 +14,7 @@ import {
 } from "./chat-files.js";
 import { copyArtifactUnit } from "../design/design-unit-copy.js";
 import { chatGeneratedImagesDir } from "../tools/chat-generated-images.js";
-import { chatProjectLibraryRoot, chatSessionRoot } from "./chat-session-layout.js";
+import { chatProjectLibraryRoot, chatSessionRoot } from "../workspace/chat-session-layout.js";
 
 function write(file: string, content = "x"): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });

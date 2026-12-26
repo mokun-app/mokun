@@ -6,7 +6,7 @@ import {
 } from "../../../utils/tool-arg-utils.js";
 import type { SkillPathLookup } from "../../../utils/skill-grant-roots.js";
 import type { ImageAttachment } from "../../../image/types.js";
-import type { ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
+import type { ChatDeliverableScope } from "../../../workspace/chat-session-layout.js";
 import type { WorkspaceGrant } from "../../sandbox-roots.js";
 import { resolveDocumentReadTarget } from "./workspace-document-read.js";
 import { resolveIncludeAnchors } from "../../workspace-write/edit-guidance.js";

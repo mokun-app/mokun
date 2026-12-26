@@ -7,13 +7,13 @@ import {
   chatProjectDocumentsRoot,
   chatProjectLibraryRoot,
   chatSessionRoot
-} from "./chat-session-layout.js";
+} from "../workspace/chat-session-layout.js";
 import { chatWorkspaceSummaryHead } from "./chat-workspace-summary.js";
 import type { ChatFolderFacts } from "../contracts/chat-folder-facts.js";
 import { type DesignProjectFact, normalizeDesignProjectFact } from "../design/design-project.js";
 import { foldLatinDiacritics } from "../utils/text-segmentation.js";
 import type { InContextFile } from "../tools/sandbox-roots.js";
-import { listKeptFiles } from "./chat-kept.js";
+import { listKeptFiles } from "../workspace/chat-kept.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { ProjectKnowledgeSource } from "../project-knowledge/project-knowledge-types.js";
 import { resolveLibraryDocument } from "./project-documents.js";

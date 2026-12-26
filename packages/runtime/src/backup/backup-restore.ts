@@ -22,7 +22,7 @@ import path from "node:path";
 
 import { isPathInside } from "@mokun/core";
 
-import { isValidSessionId } from "../chat/session-id.js";
+import { isValidSessionId } from "../workspace/session-id.js";
 import { openSessionDbFile, sessionDbPathFor } from "../sessions/session-db.js";
 import {
   replaceSessionsFromFiles,

@@ -5,8 +5,8 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { listChatFiles, listProjectArtifacts, resolveChatFileRef } from "./chat-files.js";
 import { keepChatArtifact } from "./chat-keep.js";
-import { readKeptMoves } from "./chat-kept.js";
-import { chatProjectLibraryRoot, chatSessionRoot } from "./chat-session-layout.js";
+import { readKeptMoves } from "../workspace/chat-kept.js";
+import { chatProjectLibraryRoot, chatSessionRoot } from "../workspace/chat-session-layout.js";
 import {
   DELETED_FILES_DIR,
   DELETED_RETENTION_MS,

@@ -13,7 +13,7 @@ import {
   CHAT_SESSION_AREAS,
   chatProjectLibraryRoot,
   chatSessionRoot
-} from "./chat-session-layout.js";
+} from "../workspace/chat-session-layout.js";
 import {
   lineageWireFields,
   readEntryLineage,
@@ -22,7 +22,7 @@ import {
   type Lineage
 } from "./artifact-lineage.js";
 import { lineageFactsReader, type LineageFacts } from "./artifact-lineage-facts.js";
-import { readKeptMoves } from "./chat-kept.js";
+import { readKeptMoves } from "../workspace/chat-kept.js";
 import type { LibraryOrigin } from "./library-origin.js";
 import { inContextRefs } from "./project-documents.js";
 import { chatGeneratedImagesDir } from "../tools/chat-generated-images.js";

@@ -4,7 +4,7 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
-import { chatProjectLibraryRoot, chatSessionRoot } from "../chat/chat-session-layout.js";
+import { chatProjectLibraryRoot, chatSessionRoot } from "../workspace/chat-session-layout.js";
 import { canvasPage, canvasPageKindAnswer } from "./canvas-page-kind.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
 

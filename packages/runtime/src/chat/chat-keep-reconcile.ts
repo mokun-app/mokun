@@ -14,14 +14,14 @@ import { folderVersion, unitVersion } from "../design/design-unit-copy.js";
 import { disconnectCopy } from "./artifact-copies-index.js";
 import { readEntryLineages, readLineage, writeLineage } from "./artifact-lineage.js";
 import { keptLineage, loosePlan, moveTree, retargetCopies } from "./chat-keep.js";
-import { recordKeptMoves } from "./chat-kept.js";
+import { recordKeptMoves } from "../workspace/chat-kept.js";
 import { promotionUnit } from "./chat-files.js";
 import {
   CHAT_LIBRARY_DIR,
   chatProjectLibraryRoot,
   chatSessionRoot
-} from "./chat-session-layout.js";
-import { isValidSessionId } from "./session-id.js";
+} from "../workspace/chat-session-layout.js";
+import { isValidSessionId } from "../workspace/session-id.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 /** A library entry and the chat unit it was copied from. */

@@ -10,7 +10,7 @@ import {
   isValidSessionId,
   resolveSessionEventsPath,
   resolveSessionFilePath
-} from "../chat/session-id.js";
+} from "../workspace/session-id.js";
 import { isValidSessionData } from "./session-data-shape.js";
 import {
   canonicalizeSessionWorkspace,

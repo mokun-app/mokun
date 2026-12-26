@@ -6,7 +6,7 @@ import { findLibraryCopyPairs, mergeLibraryCopyPair } from "../../chat/chat-keep
 import { resolveChatFileAcrossRoots, resolveChatFileRef } from "../../chat/chat-files.js";
 import { deletedStoreRoot } from "../../chat/library-deleted.js";
 import { removeChatLibraryEntry } from "../../chat/library-remove.js";
-import { chatProjectLibraryRoot } from "../../chat/chat-session-layout.js";
+import { chatProjectLibraryRoot } from "../../workspace/chat-session-layout.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 /** An answered call (never `handled: false`). */

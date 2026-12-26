@@ -8,7 +8,7 @@ import {
   CHAT_PROJECTS_DIR,
   SHARED_CHAT_PROJECT_ID,
   SHARED_CHAT_SUMMARY
-} from "./chat-session-layout.js";
+} from "../workspace/chat-session-layout.js";
 import {
   isProjectFolderId,
   nowSeconds,

@@ -11,8 +11,8 @@ import path from "node:path";
 import { readEntryLineages, readLineage, writeLineage } from "./artifact-lineage.js";
 import { assertRealContainment, libraryNameFor, resolveChatFileRef } from "./chat-files.js";
 import { moveTree } from "./chat-keep.js";
-import { pruneKeptMoves, readKeptMoves, recordKeptMoves } from "./chat-kept.js";
-import { chatProjectLibraryRoot, chatSessionRoot } from "./chat-session-layout.js";
+import { pruneKeptMoves, readKeptMoves, recordKeptMoves } from "../workspace/chat-kept.js";
+import { chatProjectLibraryRoot, chatSessionRoot } from "../workspace/chat-session-layout.js";
 import {
   deletedEntryFiles,
   deletedEntryRoot,
@@ -22,7 +22,7 @@ import {
 } from "./library-deleted.js";
 import { hasUserAddedMarker, libraryOriginOf } from "./library-origin.js";
 import { dropDocumentRefs } from "./project-documents.js";
-import { isValidSessionId } from "./session-id.js";
+import { isValidSessionId } from "../workspace/session-id.js";
 
 /** Moves one entry; a recorded move (checkpoint) or the plain one. */
 type EntryMover = (from: string, to: string) => void;

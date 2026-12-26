@@ -36,7 +36,7 @@ import {
   CHAT_UPLOADS_DIR,
   chatProjectLibraryRoot,
   chatSessionRoot
-} from "../chat/chat-session-layout.js";
+} from "../workspace/chat-session-layout.js";
 import { SOUNDTRACK_SUFFIX } from "../tools/artifact/artifact-motion-sound.js";
 import {
   ARTIFACT_EXPORT_FORMATS,

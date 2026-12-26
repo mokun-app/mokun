@@ -10,7 +10,7 @@ import {
   newestArtifactPreviewPage,
   readHtmlTitle
 } from "./chat-artifact-previews.js";
-import { chatSessionRoot } from "./chat-session-layout.js";
+import { chatSessionRoot } from "../workspace/chat-session-layout.js";
 
 function write(file: string, text: string, mtime?: number): void {
   mkdirSync(path.dirname(file), { recursive: true });

@@ -8,7 +8,7 @@
 import path from "node:path";
 
 import type { ImageAttachment } from "../../../image/types.js";
-import type { DesignOutputType } from "../../../design/design-project.js";
+import type { DesignOutputType } from "../../../contracts/design-output-type.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";
 import { composeFilmSheet } from "../../artifact/artifact-film-sheet.js";
 import { checkMotionPage, formatMotionFindings } from "../../artifact/artifact-motion-check.js";

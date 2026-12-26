@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { designProjectSentinel } from "../chat/chat-workspace-summary.js";
+import { designProjectSentinel } from "../contracts/design-project-sentinel.js";
 import {
   CHAT_TOOL_GROUP_LABELS,
   CHAT_TOOL_GROUP_MEMBERS,

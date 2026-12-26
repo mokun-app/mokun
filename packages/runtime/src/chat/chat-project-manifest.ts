@@ -5,7 +5,7 @@ import {
   CHAT_PROJECT_FOLDERS_DIR,
   CHAT_PROJECT_MANIFEST,
   CHAT_PROJECTS_DIR
-} from "./chat-session-layout.js";
+} from "../workspace/chat-session-layout.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { ProjectRecord } from "./chat-project-types.js";
 

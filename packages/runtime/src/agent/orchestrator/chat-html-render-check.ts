@@ -28,7 +28,7 @@ import {
   type RenderedPageInspection
 } from "../../tools/browser-verify/render-export.js";
 import { PAGE_MEDIUM_ATTRIBUTE, pageMedium } from "../../design/design-project-fact.js";
-import { isDesignOutputType, type DesignOutputType } from "../../design/design-project.js";
+import { isDesignOutputType, type DesignOutputType } from "../../contracts/design-output-type.js";
 import { isMotionOutputType } from "../../tools/artifact/artifact-video.js";
 import {
   checkMotionPage,

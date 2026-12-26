@@ -2,38 +2,7 @@ import { isAbsolute } from "node:path";
 
 import { normalizeLineageSource, type LineageSource } from "../chat/artifact-lineage.js";
 import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
-
-/**
- * Design projects: a chat project whose
- * user declared what it designs. The fact is a user declaration made in the
- * client — never inferred from chat text — and lives on the chat project
- * record (`packages/runtime/src/chat/chat-project-index.ts`).
- */
-
-/**
- * Output types of the Design tab, in the order clients show them (the start
- * page's template grid). Mirrors `OUTPUT_TYPE_SKILLS` in
- * `scripts/stage-design-pack.mjs`.
- */
-export const DESIGN_OUTPUT_TYPES = [
-  "auto",
-  "deck",
-  "app_mockup",
-  "website",
-  "document",
-  "dashboard",
-  "research",
-  "wireframe",
-  "animation",
-  "object_3d",
-  "resume",
-  "html_email",
-  "color_type",
-  "design_system",
-  "blank"
-] as const;
-
-export type DesignOutputType = (typeof DESIGN_OUTPUT_TYPES)[number];
+import { type DesignOutputType, isDesignOutputType } from "../contracts/design-output-type.js";
 
 /**
  * The type a new design starts with when the user picked none: the model
@@ -222,10 +191,6 @@ function normalizeOrigin(raw: unknown, legacyWorkspace: unknown): LineageSource 
   if (source || !legacyWorkspace || typeof legacyWorkspace !== "object") return undefined;
   const { path: root, page } = legacyWorkspace as Record<string, unknown>;
   return normalizeLineageSource({ kind: "workspace", path: root, ref: page }) ?? undefined;
-}
-
-export function isDesignOutputType(value: unknown): value is DesignOutputType {
-  return typeof value === "string" && (DESIGN_OUTPUT_TYPES as readonly string[]).includes(value);
 }
 
 /** Whitelist a client- or disk-provided design fact; anything malformed reads as "not a design project". */

@@ -8,13 +8,13 @@ import { readLineage } from "./artifact-lineage.js";
 import { keepChatArtifact, moveTree } from "./chat-keep.js";
 import { removeChatLibraryEntry } from "./library-remove.js";
 import { findLibraryCopyPairs, mergeLibraryCopyPair } from "./chat-keep-reconcile.js";
-import { keptLocation, readKeptMoves } from "./chat-kept.js";
+import { keptLocation, readKeptMoves } from "../workspace/chat-kept.js";
 import { listChatFiles, listProjectArtifacts, resolveChatFileRef } from "./chat-files.js";
 import {
   chatKeptRecordPath,
   chatProjectLibraryRoot,
   chatSessionRoot
-} from "./chat-session-layout.js";
+} from "../workspace/chat-session-layout.js";
 import { removeChatSessionTrees } from "../sessions/project-deletion.js";
 import { mokunConfigDir } from "../utils/config-dir.js";
 

@@ -6,7 +6,7 @@ import {
   CHAT_PROJECT_MANIFEST,
   chatProjectLibraryRoot,
   chatProjectRootOf
-} from "../../../chat/chat-session-layout.js";
+} from "../../../workspace/chat-session-layout.js";
 import { addProjectContextFile } from "../../../chat/project-context-files.js";
 import { setFileInContext } from "../../../chat/project-documents.js";
 import { currentToolCallSignal } from "../../../utils/tool-call-context.js";

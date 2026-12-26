@@ -17,7 +17,7 @@ import {
   CHAT_PROJECT_INDEX_FILE,
   CHAT_PROJECT_MANIFEST,
   CHAT_PROJECTS_DIR
-} from "../chat/chat-session-layout.js";
+} from "../workspace/chat-session-layout.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { collectChatGrants, sieveChats } from "./restored-grant-chats.js";
 import { permissionGrantsHere, sievePermissions } from "./restored-grant-permissions.js";

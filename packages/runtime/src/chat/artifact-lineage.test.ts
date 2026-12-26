@@ -14,7 +14,7 @@ import {
 } from "./artifact-lineage.js";
 import { listChatArtifactPreviews } from "./chat-artifact-previews.js";
 import { listChatFiles, listProjectArtifacts } from "./chat-files.js";
-import { chatSessionRoot } from "./chat-session-layout.js";
+import { chatSessionRoot } from "../workspace/chat-session-layout.js";
 
 function write(file: string, text: string): void {
   mkdirSync(path.dirname(file), { recursive: true });

@@ -7,7 +7,7 @@
  * a direct file write.
  */
 
-import type { ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
+import type { ChatDeliverableScope } from "../../../workspace/chat-session-layout.js";
 import { applyNotebookEdits, coerceNotebookEdits } from "../../notebook/notebook-edit.js";
 import {
   isNotebookPath,

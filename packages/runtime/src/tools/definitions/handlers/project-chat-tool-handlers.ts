@@ -1,4 +1,4 @@
-import { chatProjectRootOf } from "../../../chat/chat-session-layout.js";
+import { chatProjectRootOf } from "../../../workspace/chat-session-layout.js";
 import type { ProjectChatHistory } from "../../../sessions/project-chat-history.js";
 
 const PROJECT_CHAT_TOOL_NAMES = new Set(["list_project_chats", "read_project_chat"]);

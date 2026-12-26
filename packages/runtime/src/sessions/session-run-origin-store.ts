@@ -1,5 +1,5 @@
 import { ensureSessionDb, getSessionRow } from "./session-db.js";
-import { isValidSessionId } from "../chat/session-id.js";
+import { isValidSessionId } from "../workspace/session-id.js";
 import { updateSessionRecord } from "./session-store.js";
 import {
   applySessionOpened,

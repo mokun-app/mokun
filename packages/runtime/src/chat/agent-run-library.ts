@@ -11,7 +11,7 @@ import path from "node:path";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { assertRealContainment } from "./chat-files.js";
 import { AGENT_RUNS_LIBRARY_DIR, agentRunLibraryRef } from "./agent-run-layout.js";
-import { chatProjectLibraryRoot } from "./chat-session-layout.js";
+import { chatProjectLibraryRoot } from "../workspace/chat-session-layout.js";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 

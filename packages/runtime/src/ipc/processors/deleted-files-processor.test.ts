@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { chatProjectLibraryRoot } from "../../chat/chat-session-layout.js";
+import { chatProjectLibraryRoot } from "../../workspace/chat-session-layout.js";
 import { removeChatLibraryEntry } from "../../chat/library-remove.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { IPC_COMPANION_METHODS } from "../method-risk-map.js";

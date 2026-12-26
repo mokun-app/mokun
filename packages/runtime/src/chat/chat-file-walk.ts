@@ -12,7 +12,7 @@ import {
   CHAT_ARTIFACTS_DIR,
   CHAT_LIBRARY_DIR,
   CHAT_SKILL_OUTPUT_DIR
-} from "./chat-session-layout.js";
+} from "../workspace/chat-session-layout.js";
 import {
   lineageCovering,
   lineageWireFields,
@@ -20,7 +20,7 @@ import {
   type EntryLineage,
   type Lineage
 } from "./artifact-lineage.js";
-import { keptOriginOf, type KeptMove } from "./chat-kept.js";
+import { keptOriginOf, type KeptMove } from "../workspace/chat-kept.js";
 import { hasUserAddedMarker, libraryOriginOf, type LibraryOrigin } from "./library-origin.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { ChatFileArea } from "./chat-file-ref.js";

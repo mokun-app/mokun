@@ -5,7 +5,7 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { chatSessionRoot } from "../../chat/chat-session-layout.js";
+import { chatSessionRoot } from "../../workspace/chat-session-layout.js";
 import { FIG_SAMPLE_STRUCTURE } from "../../design/fixtures/figma/build-fig.js";
 import { buildSampleTemplate } from "../../design/fixtures/office/build-template.js";
 import { setQuickLookForTest } from "../../tools/document/office-render.js";

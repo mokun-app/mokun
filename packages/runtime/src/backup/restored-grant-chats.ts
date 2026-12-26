@@ -7,7 +7,7 @@ import type { DatabaseSync } from "node:sqlite";
 
 import { openSessionDbFile, sessionDbPathFor } from "../sessions/session-db.js";
 import { sessionWorkingFolder } from "../sessions/session-grants.js";
-import { isValidSessionId } from "../chat/session-id.js";
+import { isValidSessionId } from "../workspace/session-id.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { SESSION_DB_BACKUP_PATH } from "./backup-include.js";

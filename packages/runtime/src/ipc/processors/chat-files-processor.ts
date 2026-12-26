@@ -21,10 +21,10 @@ import {
   type ArtifactCommentsFile
 } from "../../chat/artifact-comments.js";
 import { artifactCommentsSend } from "../../chat/artifact-comments-send.js";
-import { chatProjectLibraryRoot } from "../../chat/chat-session-layout.js";
+import { chatProjectLibraryRoot } from "../../workspace/chat-session-layout.js";
 import { keepAction, mergeCopiesAction, removeEntryAction } from "./chat-keep-actions.js";
 import { projectRootOfArgs } from "./project-root-args.js";
-import { isValidSessionId } from "../../chat/session-id.js";
+import { isValidSessionId } from "../../workspace/session-id.js";
 import {
   openDesignBoard,
   setDesignPageBoardHidden,
@@ -278,7 +278,7 @@ async function designPageAction(
 
 /**
  * Chat files IPC — listing, keep and remove for every client. The runtime
- * owns the session/library layout (`chat/chat-session-layout.ts`); clients
+ * owns the session/library layout (`workspace/chat-session-layout.ts`); clients
  * never walk or write these folders themselves.
  */
 export async function handleChatFilesAction(

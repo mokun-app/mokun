@@ -7,7 +7,7 @@ import path from "node:path";
 import { existsSync, readFileSync, renameSync } from "node:fs";
 import { getGlobalConfigDirFromEnv } from "@mokun/core";
 import { writeVersionedStoreSync } from "../utils/storage-kit.js";
-import { isValidSessionId, resolveSessionFilePath } from "../chat/session-id.js";
+import { isValidSessionId, resolveSessionFilePath } from "../workspace/session-id.js";
 import { isValidSessionData } from "./session-data-shape.js";
 import { SessionStoreTranscriptCache } from "./session-store-transcript-cache.js";
 import type { SessionData } from "./session-store.js";

@@ -18,7 +18,7 @@ import { readFile } from "node:fs/promises";
 
 import type { ArtifactPreviewUnit } from "../chat/chat-artifact-previews.js";
 import { chatFileToolPath, resolveChatFileAcrossRoots } from "../chat/chat-files.js";
-import { chatSessionRoot } from "../chat/chat-session-layout.js";
+import { chatSessionRoot } from "../workspace/chat-session-layout.js";
 import { readBoardHidden } from "../tools/artifact/artifact-manifest.js";
 import {
   loadWhiteboardSpec,

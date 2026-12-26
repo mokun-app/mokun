@@ -6,12 +6,14 @@ import { isRecord } from "../utils/unknown-record.js";
 import {
   DEFAULT_DESIGN_OUTPUT_TYPE,
   DESIGN_OUTPUT_TYPE_PRESENTATION,
-  DESIGN_OUTPUT_TYPES,
-  isDesignOutputType,
-  type DesignOutputType,
   type DesignOutputTypePresentation,
   type DesignProjectFact
 } from "./design-project.js";
+import {
+  DESIGN_OUTPUT_TYPES,
+  isDesignOutputType,
+  type DesignOutputType
+} from "../contracts/design-output-type.js";
 import { resolveDesignPackDir } from "../utils/design-pack-dir.js";
 
 /**

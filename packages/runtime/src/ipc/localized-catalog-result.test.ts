@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SHARED_CHAT_PROJECT_ID, SHARED_CHAT_SUMMARY } from "../chat/chat-session-layout.js";
+import { SHARED_CHAT_PROJECT_ID, SHARED_CHAT_SUMMARY } from "../workspace/chat-session-layout.js";
 import { MCP_CONNECTOR_CATALOG } from "../mcp/connector-catalog.js";
 import { PROVIDER_REGISTRY } from "../models/provider-types.js";
 import { localizeActionResult } from "./localized-state.js";

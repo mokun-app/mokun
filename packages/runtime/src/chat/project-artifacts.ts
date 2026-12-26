@@ -13,7 +13,7 @@ import {
   CHATS_DIR,
   chatProjectLibraryRoot,
   chatSessionRoot
-} from "./chat-session-layout.js";
+} from "../workspace/chat-session-layout.js";
 import { artifactSpecKind } from "../tools/artifact/artifact-manifest.js";
 import { lineageWireFields, sessionLineageReader } from "./artifact-lineage.js";
 import { lineageFactsReader } from "./artifact-lineage-facts.js";
@@ -34,7 +34,7 @@ import {
 import type { ChatFileArea } from "./chat-file-ref.js";
 import type { ChatFileEntry } from "./chat-files.js";
 import { inContextRefs, storedDocumentFiles } from "./project-documents.js";
-import { isValidSessionId } from "./session-id.js";
+import { isValidSessionId } from "../workspace/session-id.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 /**

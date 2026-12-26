@@ -11,7 +11,7 @@ import {
   CHAT_PROJECT_INDEX_READABLE_VERSIONS,
   CHAT_PROJECTS_DIR,
   isChatProjectIdentity
-} from "../chat/chat-session-layout.js";
+} from "../workspace/chat-session-layout.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
 

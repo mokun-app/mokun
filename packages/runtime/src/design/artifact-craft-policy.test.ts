@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DESIGN_OUTPUT_TYPES } from "./design-project.js";
+import { DESIGN_OUTPUT_TYPES } from "../contracts/design-output-type.js";
 import {
   ARTIFACT_CRAFT_FAMILIES,
   buildArtifactCraftToolResult,

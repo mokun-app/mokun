@@ -38,7 +38,7 @@ import {
   findChatProject,
   readChatProjectIndex
 } from "../../chat/chat-project-index.js";
-import { SHARED_CHAT_PROJECT_ID } from "../../chat/chat-session-layout.js";
+import { SHARED_CHAT_PROJECT_ID } from "../../workspace/chat-session-layout.js";
 import type { ProjectRecord } from "../../chat/chat-project-types.js";
 import { isArchivedProject } from "../../chat/chat-project-archive.js";
 import type { AgentRunLedger } from "./agent-run-ledger.js";

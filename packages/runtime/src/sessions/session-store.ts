@@ -1,4 +1,4 @@
-import { assertValidSessionId, isValidSessionId } from "../chat/session-id.js";
+import { assertValidSessionId, isValidSessionId } from "../workspace/session-id.js";
 import { redactSessionRecordForPersistence } from "../settings/settings-redaction.js";
 import type { AppSettings } from "../settings/app-settings.js";
 import type { StoreMessage } from "../contracts/store-message.js";

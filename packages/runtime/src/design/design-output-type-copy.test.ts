@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { DISPLAY_LOCALES } from "../utils/display-locale.js";
 import { localizeActionResult } from "../ipc/localized-state.js";
 import { localizeDesignPackResult } from "./design-output-type-copy.js";
-import { DESIGN_OUTPUT_TYPE_PRESENTATION, DESIGN_OUTPUT_TYPES } from "./design-project.js";
+import { DESIGN_OUTPUT_TYPE_PRESENTATION } from "./design-project.js";
+import { DESIGN_OUTPUT_TYPES } from "../contracts/design-output-type.js";
 import { readDesignPackCatalog } from "./design-pack.js";
 
 const catalog = () => readDesignPackCatalog(null);

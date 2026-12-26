@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import path from "node:path";
 
 import type { LineageSource } from "../chat/artifact-lineage.js";
-import { CHAT_ARTIFACTS_DIR, chatSessionRoot } from "../chat/chat-session-layout.js";
+import { CHAT_ARTIFACTS_DIR, chatSessionRoot } from "../workspace/chat-session-layout.js";
 import { MAX_DOCUMENT_SOURCE_BYTES } from "../tools/document/source-admission.js";
 import { OoxmlPackage } from "../tools/office-edit/ooxml-package.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";

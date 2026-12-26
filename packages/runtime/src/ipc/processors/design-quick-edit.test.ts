@@ -4,7 +4,7 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { chatSessionRoot } from "../../chat/chat-session-layout.js";
+import { chatSessionRoot } from "../../workspace/chat-session-layout.js";
 import { CheckpointManager } from "../../checkpoints/checkpoint-manager.js";
 import type { ControllerWarmSideCallOutcome } from "../../agent/warm-side-call-host.js";
 import { createIpcActionProcessors } from "../action-router.js";

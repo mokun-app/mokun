@@ -11,7 +11,7 @@ import path from "node:path";
 
 import { loadSession, listSessions, type SessionData, type SessionMeta } from "./session-store.js";
 import { sessionBelongsToWorkspace } from "../tools/workspace-write/session-workspace-scope.js";
-import { CHAT_PROJECT_MANIFEST } from "../chat/chat-session-layout.js";
+import { CHAT_PROJECT_MANIFEST } from "../workspace/chat-session-layout.js";
 import { foldForMatch, graphemeCutIndex } from "../utils/text-segmentation.js";
 import { truncate } from "../utils/text-utils.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

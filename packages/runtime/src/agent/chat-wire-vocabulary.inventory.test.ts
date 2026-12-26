@@ -5,8 +5,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
-import { designProjectSentinel } from "../chat/chat-workspace-summary.js";
-import { DESIGN_OUTPUT_TYPES, type DesignOutputType } from "../design/design-project.js";
+import { designProjectSentinel } from "../contracts/design-project-sentinel.js";
+import { DESIGN_OUTPUT_TYPES, type DesignOutputType } from "../contracts/design-output-type.js";
 import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
 import {
   resolveChatClientProfile,

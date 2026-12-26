@@ -2,9 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { CHATS_DIR } from "../../chat/chat-session-layout.js";
+import { CHATS_DIR } from "../../workspace/chat-session-layout.js";
 import { canonicalizeSessionWorkspace } from "../../tools/workspace-write/session-workspace-scope.js";
-import { dropKeptMoves, readKeptMoves } from "../../chat/chat-kept.js";
+import { dropKeptMoves, readKeptMoves } from "../../workspace/chat-kept.js";
 import { listSessions, type updateSessionRecord } from "../../sessions/session-store.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import { normalizeWorkspaceGrants } from "../../tools/sandbox-roots.js";

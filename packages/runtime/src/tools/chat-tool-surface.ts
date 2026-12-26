@@ -15,8 +15,8 @@
  * workspace-conditional builtins (project-chat readers outside a dedicated chat
  * project) drop out there — a per-workspace fact, stable for the session.
  */
-import { designOutputTypeFromSummary } from "../chat/chat-workspace-summary.js";
-import type { DesignOutputType } from "../design/design-project.js";
+import { designOutputTypeFromSummary } from "../contracts/design-project-sentinel.js";
+import type { DesignOutputType } from "../contracts/design-output-type.js";
 import {
   CHAT_FILES_MEMORY,
   CHAT_FILES_WRITE,

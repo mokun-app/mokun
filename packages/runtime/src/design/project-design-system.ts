@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { createHash } from "node:crypto";
 
-import { chatProjectRootOf } from "../chat/chat-session-layout.js";
+import { chatProjectRootOf } from "../workspace/chat-session-layout.js";
 import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
 import { readPlainWorkspaceFile } from "../utils/harness-fs.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

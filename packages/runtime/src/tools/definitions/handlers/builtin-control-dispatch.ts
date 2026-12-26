@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { navigationToolMention } from "../../tool-selectors.js";
 import { toolImageDeps } from "../../tool-result-vision.js";
-import type { ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
+import type { ChatDeliverableScope } from "../../../workspace/chat-session-layout.js";
 import type { BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
 import { resolveWriteTarget } from "../write-target.js";
 import type { HandlerWriteContext } from "./tool-write-plane.js";

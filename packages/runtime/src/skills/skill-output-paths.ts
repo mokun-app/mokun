@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { pathGlobMatches } from "../tools/approval/permission-path-match.js";
-import { skillOutputRootOf } from "../chat/chat-session-layout.js";
+import { skillOutputRootOf } from "../workspace/chat-session-layout.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export const SKILL_OUTPUT_DIR = "skill_output";

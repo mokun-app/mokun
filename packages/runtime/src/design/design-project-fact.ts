@@ -1,18 +1,14 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
-import { CHAT_PROJECT_MANIFEST, chatProjectRootOf } from "../chat/chat-session-layout.js";
+import { CHAT_PROJECT_MANIFEST, chatProjectRootOf } from "../workspace/chat-session-layout.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { readRecordedMedium } from "../tools/artifact/artifact-manifest.js";
 import { PROJECT_DESIGN_SYSTEM_FILE } from "./design-pack.js";
 import { readRootAttributes } from "./design-html-attribute.js";
-import {
-  isDesignOutputType,
-  normalizeDesignProjectFact,
-  type DesignOutputType,
-  type DesignProjectFact
-} from "./design-project.js";
+import { normalizeDesignProjectFact, type DesignProjectFact } from "./design-project.js";
+import { isDesignOutputType, type DesignOutputType } from "../contracts/design-output-type.js";
 
 /** The runtime-visible mirror of a chat project (written by the CLI's project owner). */
 

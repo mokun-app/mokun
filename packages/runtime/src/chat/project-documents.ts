@@ -23,7 +23,7 @@ import {
   CHAT_LIBRARY_DIR,
   CHAT_PROJECT_MANIFEST,
   chatProjectLibraryRoot
-} from "./chat-session-layout.js";
+} from "../workspace/chat-session-layout.js";
 
 /**
  * Most documents one project keeps in context (the project admin's asset cap).

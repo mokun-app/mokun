@@ -17,7 +17,7 @@ import {
   CHAT_PROJECT_MANIFEST,
   CHAT_PROJECTS_DIR,
   isChatProjectIdentity
-} from "../chat/chat-session-layout.js";
+} from "../workspace/chat-session-layout.js";
 
 interface ProjectDeletionOptions {
   configDir: string;

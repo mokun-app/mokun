@@ -7,7 +7,7 @@ import { copyArtifactUnit } from "../design/design-unit-copy.js";
 import { listChatArtifactPreviews, listProjectArtifactPreviews } from "./chat-artifact-previews.js";
 import { resolveChatFileRef } from "./chat-files.js";
 import { keepChatArtifact } from "./chat-keep.js";
-import { chatProjectLibraryRoot, chatSessionRoot } from "./chat-session-layout.js";
+import { chatProjectLibraryRoot, chatSessionRoot } from "../workspace/chat-session-layout.js";
 
 function write(file: string, content: string): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });

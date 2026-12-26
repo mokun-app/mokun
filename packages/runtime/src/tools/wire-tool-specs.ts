@@ -14,7 +14,7 @@
 import { createHash } from "node:crypto";
 
 import type { ProviderToolDefinition } from "../provider/openai-compatible-gateway.js";
-import { applyChatSurfaceToolOverlays } from "../chat/chat-surface-tool-overlays.js";
+import { applyChatSurfaceToolOverlays } from "./chat-surface-tool-overlays.js";
 import { compactToolDefinitions } from "./compact-tool-schemas.js";
 import { injectIntentField } from "./intent-field.js";
 

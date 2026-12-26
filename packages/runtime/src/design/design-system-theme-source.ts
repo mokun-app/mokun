@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
-import { chatProjectRootOf } from "../chat/chat-session-layout.js";
+import { chatProjectRootOf } from "../workspace/chat-session-layout.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import {
   PROJECT_DESIGN_SYSTEM_DIR,

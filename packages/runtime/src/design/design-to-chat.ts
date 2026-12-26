@@ -9,11 +9,8 @@ import {
   type DesignErrorCode
 } from "./design-error.js";
 import { handoffTargetProblem } from "./design-handoff.js";
-import {
-  isDesignOutputType,
-  normalizeDesignProjectFact,
-  type DesignProjectFact
-} from "./design-project.js";
+import { normalizeDesignProjectFact, type DesignProjectFact } from "./design-project.js";
+import { isDesignOutputType } from "../contracts/design-output-type.js";
 import {
   seedDesignFromChatPage,
   seedDesignFromWorkspacePage,

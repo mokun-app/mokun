@@ -35,7 +35,7 @@ import {
   titleFileStem
 } from "../../office-table-normalize.js";
 import { resolveDeliverableFileTarget } from "../write-target.js";
-import type { PathRedirect } from "../../../chat/chat-deliverable-path-policy.js";
+import type { PathRedirect } from "../../../workspace/chat-deliverable-path-policy.js";
 import {
   checkpointSubjectPath,
   displayGrantedPath,

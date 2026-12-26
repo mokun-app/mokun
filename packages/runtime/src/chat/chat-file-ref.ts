@@ -22,8 +22,8 @@ import {
   CHAT_SESSION_AREAS,
   chatProjectLibraryRoot,
   chatSessionRoot
-} from "./chat-session-layout.js";
-import { keptLocation } from "./chat-kept.js";
+} from "../workspace/chat-session-layout.js";
+import { keptLocation } from "../workspace/chat-kept.js";
 import { chatGeneratedImagesDir } from "../tools/chat-generated-images.js";
 
 /**

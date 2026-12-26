@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { CheckpointManager } from "../checkpoints/checkpoint-manager.js";
-import { chatSessionRoot } from "../chat/chat-session-layout.js";
+import { chatSessionRoot } from "../workspace/chat-session-layout.js";
 import type { IpcServerDeps } from "../ipc/ipc-server-deps.js";
 import { handleDesignRequestAction } from "../ipc/processors/design-request-processor.js";
 import { designStringRows, designStrings, resolveDesignLocale } from "./design-locale-strings.js";

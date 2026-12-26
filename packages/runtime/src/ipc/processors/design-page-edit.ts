@@ -18,7 +18,7 @@ import {
   CHAT_LIBRARY_DIR,
   chatProjectLibraryRoot,
   chatSessionRoot
-} from "../../chat/chat-session-layout.js";
+} from "../../workspace/chat-session-layout.js";
 import { resolveChatFileAcrossRoots } from "../../chat/chat-files.js";
 import {
   applyDesignEdit,

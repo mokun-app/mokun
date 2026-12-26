@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { designProjectSentinel } from "../chat/chat-workspace-summary.js";
-import type { DesignOutputType } from "../design/design-project.js";
+import { designProjectSentinel } from "../contracts/design-project-sentinel.js";
+import type { DesignOutputType } from "../contracts/design-output-type.js";
 import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
 import { CHAT_TOOL_GROUP_MEMBERS } from "../tools/chat-tool-groups.js";
 import {

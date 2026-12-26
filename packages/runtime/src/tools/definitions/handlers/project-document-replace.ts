@@ -9,7 +9,7 @@
 import path from "node:path";
 import { readFileSync } from "node:fs";
 
-import { chatProjectLibraryRoot } from "../../../chat/chat-session-layout.js";
+import { chatProjectLibraryRoot } from "../../../workspace/chat-session-layout.js";
 import { hasUserAddedMarker } from "../../../chat/library-origin.js";
 import {
   libraryFileSegments,

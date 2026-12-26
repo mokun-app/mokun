@@ -5,7 +5,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it, vi } from "vitest";
 
 import { readLineage } from "../../chat/artifact-lineage.js";
-import { chatSessionRoot } from "../../chat/chat-session-layout.js";
+import { chatSessionRoot } from "../../workspace/chat-session-layout.js";
 import { CheckpointManager } from "../../checkpoints/checkpoint-manager.js";
 import { copyArtifactUnit, unitVersion } from "../../design/design-unit-copy.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";

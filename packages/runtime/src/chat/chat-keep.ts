@@ -14,13 +14,13 @@ import { looseArtifactFiles } from "../tools/artifact/artifact-loose-files.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { loadCopiesIndex, recordCopy } from "./artifact-copies-index.js";
 import { LINEAGE_FILE, readLineage, writeLineage, type Lineage } from "./artifact-lineage.js";
-import { keptLocation, recordKeptMoves, type KeptMove } from "./chat-kept.js";
+import { keptLocation, recordKeptMoves, type KeptMove } from "../workspace/chat-kept.js";
 import { libraryNameFor, promotionUnit, resolveChatFileRef } from "./chat-files.js";
 import {
   CHAT_LIBRARY_DIR,
   chatProjectLibraryRoot,
   chatSessionRoot
-} from "./chat-session-layout.js";
+} from "../workspace/chat-session-layout.js";
 
 /** Moves one file or folder; a recorded move (checkpoint) or the plain one. */
 export type KeepMover = (from: string, to: string) => void;

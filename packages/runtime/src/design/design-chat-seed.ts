@@ -22,7 +22,7 @@ import {
   CHAT_ARTIFACTS_DIR,
   chatProjectLibraryRoot,
   chatSessionRoot
-} from "../chat/chat-session-layout.js";
+} from "../workspace/chat-session-layout.js";
 import { planFolderCopy, skillFolderFiles } from "../skills/skill-folder-copy-plan.js";
 import { resolveRealPathInsideSkill } from "../skills/skill-package-links.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

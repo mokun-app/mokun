@@ -3,7 +3,7 @@
  * project a client names (the Mokun Chat space is a project too), through the
  * same `createWithSemanticDedup` every other write uses.
  */
-import { SHARED_CHAT_PROJECT_ID } from "../chat/chat-session-layout.js";
+import { SHARED_CHAT_PROJECT_ID } from "../workspace/chat-session-layout.js";
 import type { ImportHost } from "./import-host.js";
 import { normalizeMemoryTags } from "../memory/memory-store-schema.js";
 import type { MemoryService } from "../memory/memory-service.js";

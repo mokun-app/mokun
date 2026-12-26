@@ -17,7 +17,7 @@ import { writeFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
-import { normalizeKeptMove, type KeptMove } from "./chat-kept.js";
+import { normalizeKeptMove, type KeptMove } from "../workspace/chat-kept.js";
 import { parseLibraryOrigin, type LibraryOrigin } from "./library-origin.js";
 
 /** Where the store sits, relative to the project. */

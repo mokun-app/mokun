@@ -7,8 +7,8 @@ import {
   CHAT_SESSION_AREAS,
   CHATS_DIR,
   chatProjectDocumentsRoot
-} from "./chat-session-layout.js";
-import { isValidSessionId } from "./session-id.js";
+} from "../workspace/chat-session-layout.js";
+import { isValidSessionId } from "../workspace/session-id.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { PROJECT_DESIGN_SYSTEM_DIR } from "../design/design-pack.js";
 

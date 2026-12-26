@@ -7,8 +7,8 @@
 import path from "node:path";
 import { isEscapingRelative, isPathInsideOrSame } from "@mokun/core";
 
-import { mapPathToWorkingFolder } from "../../../chat/chat-deliverable-path-policy.js";
-import { keptLocation } from "../../../chat/chat-kept.js";
+import { mapPathToWorkingFolder } from "../../../workspace/chat-deliverable-path-policy.js";
+import { keptLocation } from "../../../workspace/chat-kept.js";
 import {
   displayGrantedPath,
   resolveReadSandboxRoots,

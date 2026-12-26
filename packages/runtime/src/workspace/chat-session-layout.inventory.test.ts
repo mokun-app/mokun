@@ -27,7 +27,7 @@ const CHATS_SEGMENT = /^chats(?:\/|$)/;
 
 /** Files that may spell the segment, with the reason. */
 const CHATS_SEGMENT_OWNERS = new Map<string, string>([
-  ["runtime/src/chat/chat-session-layout.ts", "the layout owner"],
+  ["runtime/src/workspace/chat-session-layout.ts", "the layout owner"],
   [
     "runtime/src/sessions/project-deletion.ts",
     "deletes a session folder after realpath validation"
@@ -110,7 +110,7 @@ describe("chat session layout inventory", () => {
   it("names the kept record's file only in the layout owner (chat-kept.ts reads it through chatKeptRecordPath)", () => {
     const offenders = files
       .map(packageRelative)
-      .filter((rel) => rel !== "runtime/src/chat/chat-session-layout.ts")
+      .filter((rel) => rel !== "runtime/src/workspace/chat-session-layout.ts")
       .filter((rel) => namesKeptRecord(parseFile(path.resolve(RUNTIME_SRC, "../..", rel))));
     expect(offenders).toEqual([]);
     expect(namesKeptRecord(parseSource('const f = ".mokun/kept.json";', "probe.ts"))).toBe(true);

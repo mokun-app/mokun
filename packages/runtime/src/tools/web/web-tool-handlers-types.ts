@@ -1,6 +1,6 @@
 import type { SearchCallOptions } from "./web-search.js";
 import type { WebFetchPageResult } from "./web-fetch-result.js";
-import type { ChatDeliverableScope } from "../../chat/chat-session-layout.js";
+import type { ChatDeliverableScope } from "../../workspace/chat-session-layout.js";
 import type { PassageEmbedder } from "./web-passage-select.js";
 import type { WorkspaceGrant } from "../sandbox-roots.js";
 

@@ -32,7 +32,7 @@ import {
   formatCrossSessionWriteWarning,
   noteSessionFileWrite
 } from "../../workspace-write/session-write-conflict.js";
-import { type ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
+import { type ChatDeliverableScope } from "../../../workspace/chat-session-layout.js";
 import { prepareDesignPageAssets } from "../../../design/design-system-page-assets.js";
 import { isToolResultFailure } from "../../tool-result/tool-result-outcome.js";
 import { versionArtifactPreImage } from "../../artifact/artifact-manifest.js";

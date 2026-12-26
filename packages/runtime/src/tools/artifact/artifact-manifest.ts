@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { copyFile, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { isDesignOutputType, type DesignOutputType } from "../../design/design-project.js";
+import { isDesignOutputType, type DesignOutputType } from "../../contracts/design-output-type.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { openHarnessOwnedDir } from "../../utils/harness-fs.js";
 import { writeFileAtomicAsync } from "../../utils/atomic-write.js";

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { keepChatArtifact } from "../../../chat/chat-keep.js";
-import { chatDeliverableScope } from "../../../chat/chat-session-layout.js";
+import { chatDeliverableScope } from "../../../workspace/chat-session-layout.js";
 import { resolveValidatedWriteTarget } from "../write-target.js";
 import {
   handleListArtifacts,

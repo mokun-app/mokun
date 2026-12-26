@@ -13,7 +13,7 @@ import type { StoreMessage } from "../contracts/store-message.js";
 import path from "node:path";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
-import { isValidSessionId } from "../chat/session-id.js";
+import { isValidSessionId } from "../workspace/session-id.js";
 import { redactSessionTranscript } from "../utils/redaction.js";
 import { redactSessionRecordForPersistence } from "../settings/settings-redaction.js";
 import { migrateTurnPresentations } from "../agent/presentation/turn-presentation-migrate.js";

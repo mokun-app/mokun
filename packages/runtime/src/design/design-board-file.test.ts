@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { listChatFiles, resolveChatFileAcrossRoots } from "../chat/chat-files.js";
 import { listProjectArtifactPreviews } from "../chat/chat-artifact-previews.js";
-import { chatSessionRoot } from "../chat/chat-session-layout.js";
+import { chatSessionRoot } from "../workspace/chat-session-layout.js";
 import type { IpcServerDeps } from "../ipc/ipc-server-deps.js";
 import { handleCanvasAction } from "../ipc/processors/canvas-processor.js";
 import { handleChatFilesAction } from "../ipc/processors/chat-files-processor.js";

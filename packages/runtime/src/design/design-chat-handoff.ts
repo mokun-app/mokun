@@ -10,7 +10,7 @@ import {
   CHAT_LIBRARY_DIR,
   chatProjectLibraryRoot,
   chatSessionRoot
-} from "../chat/chat-session-layout.js";
+} from "../workspace/chat-session-layout.js";
 
 import { PROJECT_DESIGN_SYSTEM_DIR, PROJECT_DESIGN_SYSTEM_FILE } from "./design-pack.js";
 import { copyArtifactUnit, safeFolderName, unitFolderName } from "./design-unit-copy.js";

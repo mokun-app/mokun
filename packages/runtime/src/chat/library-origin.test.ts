@@ -7,7 +7,7 @@ import { writeAgentRunToLibrary } from "./agent-run-library.js";
 import { writeLineage } from "./artifact-lineage.js";
 import { keepChatArtifact } from "./chat-keep.js";
 import { listChatFiles, listProjectArtifacts } from "./chat-files.js";
-import { chatProjectLibraryRoot, chatSessionRoot } from "./chat-session-layout.js";
+import { chatProjectLibraryRoot, chatSessionRoot } from "../workspace/chat-session-layout.js";
 import { parseLibraryOrigin } from "./library-origin.js";
 import { MAX_LIBRARY_ADD_BYTES, addFileToProjectLibrary } from "./library-add.js";
 

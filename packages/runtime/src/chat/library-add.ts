@@ -4,7 +4,7 @@ import { isPathInsideOrSame } from "@mokun/core";
 
 import { safeFolderName } from "../design/design-unit-copy.js";
 import { assertRealContainment, libraryNameFor } from "./chat-files.js";
-import { CHAT_LIBRARY_DIR, chatProjectLibraryRoot } from "./chat-session-layout.js";
+import { CHAT_LIBRARY_DIR, chatProjectLibraryRoot } from "../workspace/chat-session-layout.js";
 import { writeUserAddedMarker } from "./library-origin.js";
 
 /**

@@ -5,7 +5,7 @@
  * (`library-origin.ts`) both go through it.
  */
 
-import { CHAT_LIBRARY_DIR } from "./chat-session-layout.js";
+import { CHAT_LIBRARY_DIR } from "../workspace/chat-session-layout.js";
 
 export const AGENT_RUNS_LIBRARY_DIR = "agent-runs";
 

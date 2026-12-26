@@ -20,7 +20,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { CHAT_PROJECT_MANIFEST, chatProjectRootOf } from "../chat/chat-session-layout.js";
+import { CHAT_PROJECT_MANIFEST, chatProjectRootOf } from "../workspace/chat-session-layout.js";
 import { neutralizeControlMarkers } from "../utils/control-marker-neutralizer.js";
 import { readPlainWorkspaceFile } from "../utils/harness-fs.js";
 import { DEFAULT_SCAN_IGNORED_DIRS } from "../workspace/workspace-scan-utils.js";

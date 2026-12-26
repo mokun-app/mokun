@@ -24,10 +24,10 @@ import { resolveDesignPackDir } from "../utils/design-pack-dir.js";
 import { writeProjectDesignSystem } from "./design-pack-system-write.js";
 import {
   DESIGN_OUTPUT_TYPE_PRESENTATION,
-  DESIGN_OUTPUT_TYPES,
   designProjectSummaryLine,
   normalizeDesignProjectFact
 } from "./design-project.js";
+import { DESIGN_OUTPUT_TYPES } from "../contracts/design-output-type.js";
 
 const AUTHORED = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../design-pack");
 

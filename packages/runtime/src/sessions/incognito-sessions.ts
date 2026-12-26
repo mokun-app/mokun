@@ -32,14 +32,14 @@ import { removeSessionTaskState } from "../agent/workplan/store.js";
 import { keepDocumentsOffDisk } from "../tools/document/artifact-cache.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { chatSessionRoot } from "../chat/chat-session-layout.js";
+import { chatSessionRoot } from "../workspace/chat-session-layout.js";
 import { removeChatSessionTrees, resolveChatSessionTrees } from "./project-deletion.js";
 import {
   assertValidSessionId,
   isValidSessionId,
   resolveSessionEventsPath,
   resolveSessionFilePath
-} from "../chat/session-id.js";
+} from "../workspace/session-id.js";
 
 export const INCOGNITO_REGISTRY_DIR = "incognito";
 

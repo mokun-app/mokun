@@ -14,7 +14,7 @@ import {
   readDesignProjectFact,
   resolvePageMedium
 } from "../design/design-project-fact.js";
-import type { DesignOutputType } from "../design/design-project.js";
+import type { DesignOutputType } from "../contracts/design-output-type.js";
 import { readRecordedMedium } from "../tools/artifact/artifact-manifest.js";
 import {
   artifactExportFormatsFor,
@@ -31,13 +31,17 @@ import { noteSuppressedError } from "../utils/unknown-error.js";
 import { sessionLineageReader, type Lineage } from "./artifact-lineage.js";
 import { lineageFactsReader, type LineageFacts } from "./artifact-lineage-facts.js";
 import { isDesignSeedablePage, promotionUnit, walkFiles } from "./chat-files.js";
-import { CHAT_ARTIFACTS_DIR, CHATS_DIR, chatSessionRoot } from "./chat-session-layout.js";
+import {
+  CHAT_ARTIFACTS_DIR,
+  CHATS_DIR,
+  chatSessionRoot
+} from "../workspace/chat-session-layout.js";
 import {
   keptPreviewPages,
   libraryPreviewPages,
   type PreviewPageFile
 } from "./chat-artifact-previews-kept.js";
-import { isValidSessionId } from "./session-id.js";
+import { isValidSessionId } from "../workspace/session-id.js";
 
 export interface ArtifactPreviewPage {
   /** Session ref (`artifacts/<folder>/<page>.html`). */

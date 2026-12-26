@@ -21,7 +21,7 @@ export {
   SHARED_CHAT_PROJECT_ID,
   SHARED_CHAT_SUMMARY,
   isChatProjectIdentity
-} from "./chat/chat-session-layout.js";
+} from "./workspace/chat-session-layout.js";
 export {
   deleteChatProjectData,
   deleteChatSessionData,
@@ -40,10 +40,9 @@ export type { ChatFolderFacts } from "./agent/context-epoch/sources/chat-folder.
 export {
   DESIGN_OUTPUT_TYPES,
   isDesignOutputType,
-  normalizeDesignProjectFact,
-  type DesignOutputType,
-  type DesignProjectFact
-} from "./design/design-project.js";
+  type DesignOutputType
+} from "./contracts/design-output-type.js";
+export { normalizeDesignProjectFact, type DesignProjectFact } from "./design/design-project.js";
 export { listProjectArtifactPreviews } from "./chat/chat-artifact-previews.js";
 export type { Lineage, LineageSource, LineageTarget } from "./chat/artifact-lineage.js";
 export { writeDesignToLibrary, type DesignLibraryCopy } from "./design/design-chat-handoff.js";

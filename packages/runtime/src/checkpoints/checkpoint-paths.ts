@@ -21,7 +21,7 @@ import {
   relativeInside,
   type CanonicalPath
 } from "../utils/path-identity.js";
-import { keptRestoreTarget } from "../chat/chat-kept.js";
+import { keptRestoreTarget } from "../workspace/chat-kept.js";
 import { protectedWriteReason } from "../project-state/project-state-dir.js";
 import type { EntryPathSpace } from "./checkpoint-preimage.js";
 

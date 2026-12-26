@@ -5,7 +5,7 @@
  * server prefills only the brief. Every failure keeps the derived title.
  */
 
-import { isValidSessionId } from "../../chat/session-id.js";
+import { isValidSessionId } from "../../workspace/session-id.js";
 import type { ForkServing } from "../warm-side-call-run.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import { failOpenBounds } from "../../utils/deadline.js";

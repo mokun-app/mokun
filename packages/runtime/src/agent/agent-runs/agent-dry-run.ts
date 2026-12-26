@@ -6,7 +6,7 @@
 // (`AgentControllerDeps.getDryRun`), every other chat reads nothing.
 import path from "node:path";
 
-import { chatProjectLibraryRoot } from "../../chat/chat-session-layout.js";
+import { chatProjectLibraryRoot } from "../../workspace/chat-session-layout.js";
 import { classifyAllowedRead, withAllowedRead } from "./grant-suggestions.js";
 import { expandHome } from "../../workspace/workspace-path-resolve.js";
 import { familyOfTools } from "./grant-summary.js";

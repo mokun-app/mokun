@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { readLineage } from "../chat/artifact-lineage.js";
-import { chatSessionRoot } from "../chat/chat-session-layout.js";
+import { chatSessionRoot } from "../workspace/chat-session-layout.js";
 import { handoffTargetProblem, writeDesignHandoff } from "./design-handoff.js";
 
 function write(file: string, text: string): void {

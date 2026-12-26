@@ -13,8 +13,8 @@ import {
   type Lineage,
   type LineageTarget
 } from "./artifact-lineage.js";
-import { chatSessionRoot } from "./chat-session-layout.js";
-import { isValidSessionId } from "./session-id.js";
+import { chatSessionRoot } from "../workspace/chat-session-layout.js";
+import { isValidSessionId } from "../workspace/session-id.js";
 
 /**
  * What a listing can say about a copy's link to its source, in data only

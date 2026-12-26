@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { chatSessionRoot } from "../chat/chat-session-layout.js";
+import { chatSessionRoot } from "../workspace/chat-session-layout.js";
 import { HANDOFF_DELTA_HEADING } from "./design-handoff-brief.js";
 import { diffHandoffFiles, handoffFiles } from "./design-handoff-delta.js";
 import { writeDesignHandoff } from "./design-handoff.js";

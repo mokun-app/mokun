@@ -7,7 +7,7 @@ import { moveAgentDefinition } from "../sub-agent/agent-definition-writer.js";
 import { readAgentDefinition } from "../sub-agent/agent-definitions.js";
 import type { AgentsHost, AgentWriteScope } from "./agents-wire.js";
 
-import { SHARED_CHAT_PROJECT_ID } from "../../chat/chat-session-layout.js";
+import { SHARED_CHAT_PROJECT_ID } from "../../workspace/chat-session-layout.js";
 import type { RunHubHost } from "./agent-run-hub.js";
 
 /** The run hub's host, plus the project the clients show. */

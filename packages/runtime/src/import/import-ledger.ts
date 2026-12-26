@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { walkFiles } from "../chat/chat-file-walk.js";
-import { CHAT_PROJECT_MANIFEST, CHATS_DIR } from "../chat/chat-session-layout.js";
+import { CHAT_PROJECT_MANIFEST, CHATS_DIR } from "../workspace/chat-session-layout.js";
 import { updateFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { asRecord } from "../utils/unknown-record.js";

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { skillOutputRootOf, type ChatDeliverableScope } from "../chat/chat-session-layout.js";
+import { skillOutputRootOf, type ChatDeliverableScope } from "../workspace/chat-session-layout.js";
 import { quotePosixShellArg } from "../sandbox/linux-bwrap.js";
 import { escapeRegExp, replaceLiteral } from "../utils/literal-string.js";
 import { rewriteHarnessSkillInstallPaths } from "./skill-path-resolve.js";

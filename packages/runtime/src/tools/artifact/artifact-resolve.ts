@@ -2,8 +2,8 @@ import { existsSync, type Stats } from "node:fs";
 import { stat } from "node:fs/promises";
 import path from "node:path";
 import { isEscapingRelative } from "@mokun/core";
-import { keptLocation } from "../../chat/chat-kept.js";
-import { artifactsRootOf, CHAT_LIBRARY_DIR } from "../../chat/chat-session-layout.js";
+import { keptLocation } from "../../workspace/chat-kept.js";
+import { artifactsRootOf, CHAT_LIBRARY_DIR } from "../../workspace/chat-session-layout.js";
 import { resolveWorkspaceToolPath } from "../../workspace/workspace-path-resolve.js";
 import { validateSandbox } from "../../workspace/guards.js";
 import {

@@ -28,9 +28,9 @@ import {
   mapPathToWorkingFolder,
   resolveChatDeliverableWritePath,
   type PathRedirect
-} from "../../chat/chat-deliverable-path-policy.js";
-import { keptLocation } from "../../chat/chat-kept.js";
-import type { ChatDeliverableScope } from "../../chat/chat-session-layout.js";
+} from "../../workspace/chat-deliverable-path-policy.js";
+import { keptLocation } from "../../workspace/chat-kept.js";
+import type { ChatDeliverableScope } from "../../workspace/chat-session-layout.js";
 import { officeSidecarPath } from "../office-sidecar.js";
 import { toWorkspaceRelativePath } from "../../workspace/workspace-path-resolve.js";
 import { validateWriteTarget } from "../../workspace/guards.js";

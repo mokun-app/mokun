@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { slugifyChatName } from "./chat-project-context.js";
 import { archiveRefusalOf, isArchivedProject } from "./chat-project-archive.js";
-import { SHARED_CHAT_PROJECT_ID } from "./chat-session-layout.js";
+import { SHARED_CHAT_PROJECT_ID } from "../workspace/chat-session-layout.js";
 import {
   findChatProject,
   recoverChatProject,
@@ -14,7 +14,7 @@ import {
 } from "./chat-project-index.js";
 import { isProjectFolderId, projectsRoot } from "./chat-project-manifest.js";
 import type { ProjectRecord, ProjectWorkingFolder } from "./chat-project-types.js";
-import { CHAT_PROJECT_MANIFEST } from "./chat-session-layout.js";
+import { CHAT_PROJECT_MANIFEST } from "../workspace/chat-session-layout.js";
 import { designFactProblem } from "../design/design-pack.js";
 import { designSystemLibraryDir, readDesignCatalog } from "../design/design-system-library.js";
 import { normalizeDesignProjectFact, type DesignProjectFact } from "../design/design-project.js";

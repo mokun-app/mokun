@@ -11,7 +11,7 @@ import {
 } from "../../../design/design-pack.js";
 import type { ServingClass } from "../../../agent/task-harness/task-harness-types.js";
 import type { DesignMediumEntryDeps } from "../../../design/design-medium-entry.js";
-import { DESIGN_OUTPUT_TYPES } from "../../../design/design-project.js";
+import { DESIGN_OUTPUT_TYPES } from "../../../contracts/design-output-type.js";
 import { SkillService } from "../../../skills/service.js";
 import { ARTIFACT_INSPECT_TOOL_SCHEMAS } from "../artifact-inspect-tool-schemas.js";
 import { handleGetArtifactCraft } from "./artifact-template-handlers.js";

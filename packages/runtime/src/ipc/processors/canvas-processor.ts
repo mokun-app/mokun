@@ -3,7 +3,7 @@ import path from "node:path";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { IPC_CANVAS_METHODS, type IpcActionResult, type IpcMethod } from "../protocol.js";
 import { chatFileToolPath, resolveChatFileAcrossRoots } from "../../chat/chat-files.js";
-import { chatSessionRoot } from "../../chat/chat-session-layout.js";
+import { chatSessionRoot } from "../../workspace/chat-session-layout.js";
 import { buildWhiteboardDocument } from "../../whiteboard/whiteboard-document.js";
 import { WHITEBOARD_EDITOR_BUNDLE } from "../../whiteboard/whiteboard-editor-bundle.generated.js";
 import { normalizeWhiteboardSpec } from "../../whiteboard/whiteboard-spec.js";

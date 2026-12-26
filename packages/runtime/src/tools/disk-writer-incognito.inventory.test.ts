@@ -25,6 +25,8 @@ const INCOGNITO_FLAG = ["web/web-search.ts", "document/artifact-cache.ts"];
 
 /** Writes land in the chat's session root / workspace, purged with the chat or the user's own deliverable. */
 const SESSION_ROOT = [
+  "../workspace/chat-kept.ts",
+  "../workspace/chat-session-layout.ts",
   "anchored-edit.ts",
   "artifact/artifact-export-pptx.ts",
   "artifact/artifact-video-capture.ts",

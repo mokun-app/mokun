@@ -8,7 +8,7 @@
 import path from "node:path";
 
 import { readChatProjectIndex } from "./chat-project-index.js";
-import { SHARED_CHAT_PROJECT_ID } from "./chat-session-layout.js";
+import { SHARED_CHAT_PROJECT_ID } from "../workspace/chat-session-layout.js";
 import type { ProjectRecord } from "./chat-project-types.js";
 
 export function isArchivedProject(record: Pick<ProjectRecord, "archivedAt">): boolean {

@@ -2,9 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { isPathInsideOrSame } from "@mokun/core";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { validateWorkingFolderGrant } from "./chat-working-folder-policy.js";
+import { validateWorkingFolderGrant } from "../workspace/chat-working-folder-policy.js";
 
-import { SHARED_CHAT_PROJECT_ID } from "./chat-session-layout.js";
+import { SHARED_CHAT_PROJECT_ID } from "../workspace/chat-session-layout.js";
 import { findChatProject, saveChatProject } from "./chat-project-index.js";
 import type { ProjectRecord } from "./chat-project-types.js";
 

@@ -2,7 +2,7 @@ import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 import { isCompleteHtmlPage } from "./design-html-tree.js";
-import { chatProjectRootOf } from "../chat/chat-session-layout.js";
+import { chatProjectRootOf } from "../workspace/chat-session-layout.js";
 import { withDeadline } from "../utils/deadline.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { PROJECT_DESIGN_SYSTEM_DIR } from "./design-pack.js";

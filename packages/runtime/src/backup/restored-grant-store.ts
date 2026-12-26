@@ -15,8 +15,8 @@ import type { DatabaseSync } from "node:sqlite";
 
 import { openSessionDbFile, sessionDbPathFor } from "../sessions/session-db.js";
 import { sessionWorkingFolder } from "../sessions/session-grants.js";
-import { validateWorkingFolderGrant } from "../chat/chat-working-folder-policy.js";
-import { CHAT_PROJECTS_DIR, CHAT_PROJECT_INDEX_FILE } from "../chat/chat-session-layout.js";
+import { validateWorkingFolderGrant } from "../workspace/chat-working-folder-policy.js";
+import { CHAT_PROJECTS_DIR, CHAT_PROJECT_INDEX_FILE } from "../workspace/chat-session-layout.js";
 import { makeWorkspaceGrant } from "../tools/sandbox-roots.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

@@ -199,7 +199,7 @@ const REVIEWED_MKDIR = new Map<string, string>([
     "mkdir targets the library entry a unit moves to; the unit's `.mokun` entries move with it"
   ],
   [
-    "chat/chat-session-layout.ts",
+    "workspace/chat-session-layout.ts",
     "mkdir creates the chat's own folders; `.mokun` only names the kept record's path"
   ],
   [

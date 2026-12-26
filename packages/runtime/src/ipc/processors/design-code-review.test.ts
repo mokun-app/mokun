@@ -10,7 +10,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { artifactCommentsPath } from "../../chat/artifact-comments.js";
-import { chatSessionRoot } from "../../chat/chat-session-layout.js";
+import { chatSessionRoot } from "../../workspace/chat-session-layout.js";
 import { CheckpointManager } from "../../checkpoints/checkpoint-manager.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { handleChatFilesAction } from "./chat-files-processor.js";

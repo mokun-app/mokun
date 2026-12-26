@@ -1,5 +1,5 @@
 import type { SandboxRootSource } from "../../sandbox-roots.js";
-import { artifactsRootOf } from "../../../chat/chat-session-layout.js";
+import { artifactsRootOf } from "../../../workspace/chat-session-layout.js";
 import {
   mergeWhiteboardSpec,
   type WhiteboardChanges,

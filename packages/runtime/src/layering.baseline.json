@@ -1,5 +1,5 @@
 {
   "value": [],
   "type": [],
-  "mutual": ["chat <-> design", "chat <-> tools", "design <-> tools"]
+  "mutual": ["chat <-> design", "design <-> tools"]
 }

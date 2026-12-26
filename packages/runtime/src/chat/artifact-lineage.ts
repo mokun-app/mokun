@@ -6,8 +6,8 @@ import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
-import { chatProjectLibraryRoot, chatSessionRoot } from "./chat-session-layout.js";
-import { isValidSessionId } from "./session-id.js";
+import { chatProjectLibraryRoot, chatSessionRoot } from "../workspace/chat-session-layout.js";
+import { isValidSessionId } from "../workspace/session-id.js";
 
 /**
  * Lineage: where a copied artifact unit came from, kept with the copy in

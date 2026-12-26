@@ -6,8 +6,8 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { copyArtifactUnit } from "../design/design-unit-copy.js";
 import { readLineage } from "./artifact-lineage.js";
 import { findLibraryCopyPairs, mergeLibraryCopyPair } from "./chat-keep-reconcile.js";
-import { readKeptMoves } from "./chat-kept.js";
-import { chatProjectLibraryRoot, chatSessionRoot } from "./chat-session-layout.js";
+import { readKeptMoves } from "../workspace/chat-kept.js";
+import { chatProjectLibraryRoot, chatSessionRoot } from "../workspace/chat-session-layout.js";
 import { resolveChatFileRef } from "./chat-files.js";
 
 function write(file: string, content = "x"): void {

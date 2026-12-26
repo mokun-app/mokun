@@ -28,7 +28,7 @@ import {
   isDesignDevice,
   type DesignDevice
 } from "../../contracts/design-devices.js";
-import type { DesignOutputType } from "../../design/design-project.js";
+import type { DesignOutputType } from "../../contracts/design-output-type.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { motionSoundtrackFor } from "./artifact-motion-sound.js";
 import { parseWavPcm, type PcmAudio } from "./artifact-video-audio.js";

@@ -141,7 +141,7 @@
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
     },
-    "design/design-project.ts": {
+    "contracts/design-output-type.ts": {
       "count": 1,
       "kind": "code-or-enum",
       "note": "design output type ids (deck / website / dashboard …) — identifiers, reviewed 2026-10-10"

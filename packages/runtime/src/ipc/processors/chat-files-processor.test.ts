@@ -7,7 +7,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { artifactCommentsPath } from "../../chat/artifact-comments.js";
 import { loadCopiesIndex } from "../../chat/artifact-copies-index.js";
 import { listChatFiles } from "../../chat/chat-files.js";
-import { chatSessionRoot } from "../../chat/chat-session-layout.js";
+import { chatSessionRoot } from "../../workspace/chat-session-layout.js";
 import { writeUnitLineage } from "../../design/design-unit-copy.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { handleChatFilesAction } from "./chat-files-processor.js";

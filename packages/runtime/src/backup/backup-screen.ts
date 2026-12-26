@@ -11,7 +11,7 @@ import {
   CHAT_PROJECT_MANIFEST,
   CHAT_PROJECTS_DIR,
   isChatProjectIdentity
-} from "../chat/chat-session-layout.js";
+} from "../workspace/chat-session-layout.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { PROJECT_INDEX_BACKUP_PATH, readProjectIndex } from "./backup-project-index.js";
 import { PENDING_GRANTS_FILE, saveRestoredGrants } from "./restored-grant-store.js";

@@ -12,7 +12,7 @@
 
 import path from "node:path";
 
-import { CHAT_UPLOADS_DIR, chatSessionRoot } from "../chat/chat-session-layout.js";
+import { CHAT_UPLOADS_DIR, chatSessionRoot } from "../workspace/chat-session-layout.js";
 import type { AttachmentStoreLayout } from "./attachment-durable-store.js";
 
 export const CODE_ATTACHMENT_DIR = path.join(".mokun", "attachments");

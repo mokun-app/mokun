@@ -17,7 +17,7 @@ import {
   chatDeliverableScope,
   chatProjectLibraryRoot,
   ensureChatSessionRoot
-} from "../../chat/chat-session-layout.js";
+} from "../../workspace/chat-session-layout.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { webFetchPageFromContent } from "../web/web-fetch-result.js";
 import {

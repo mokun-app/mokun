@@ -16,8 +16,8 @@ import path from "node:path";
 import {
   shouldRedirectChatDeliverablePath,
   suggestChatArtifactPath
-} from "../../../chat/chat-deliverable-path-policy.js";
-import type { ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
+} from "../../../workspace/chat-deliverable-path-policy.js";
+import type { ChatDeliverableScope } from "../../../workspace/chat-session-layout.js";
 import { resolveRealPathInsideSkill } from "../../../skills/skill-package-links.js";
 import { normalizeSkillRelativePath } from "../../../skills/skill-path-resolve.js";
 import { type SkillPathLookup } from "../../../utils/skill-grant-roots.js";

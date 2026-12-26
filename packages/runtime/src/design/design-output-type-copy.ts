@@ -7,7 +7,7 @@
 
 import { isDisplayLocale, type DisplayLocale } from "../utils/display-locale.js";
 import { isRecord } from "../utils/unknown-record.js";
-import { isDesignOutputType, type DesignOutputType } from "./design-project.js";
+import { isDesignOutputType, type DesignOutputType } from "../contracts/design-output-type.js";
 
 interface OutputTypeCopy {
   title: string;

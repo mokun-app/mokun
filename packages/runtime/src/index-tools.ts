@@ -520,7 +520,7 @@ export {
   chatSessionRoot,
   ensureChatSessionRoot,
   type ChatDeliverableScope
-} from "./chat/chat-session-layout.js";
+} from "./workspace/chat-session-layout.js";
 export {
   listChatFiles,
   listProjectArtifacts,
@@ -548,7 +548,7 @@ export {
   type ProjectDocumentRow
 } from "./chat/project-documents.js";
 export { keepChatArtifact, type KeepResult } from "./chat/chat-keep.js";
-export { dropKeptMoves, listKeptFiles, readKeptMoves } from "./chat/chat-kept.js";
+export { dropKeptMoves, listKeptFiles, readKeptMoves } from "./workspace/chat-kept.js";
 export {
   isChatReservedWritePath,
   mapPathToWorkingFolder,
@@ -557,7 +557,7 @@ export {
   suggestChatArtifactPath,
   type ChatDeliverablePathPolicyOptions,
   type ChatDeliverablePathRedirect
-} from "./chat/chat-deliverable-path-policy.js";
+} from "./workspace/chat-deliverable-path-policy.js";
 export {
   buildWorkspaceGrants,
   makeWorkspaceGrant,
@@ -588,17 +588,17 @@ export {
   validateWorkingFolderGrant,
   type WorkingFolderGrantError,
   type WorkingFolderGrantResult
-} from "./chat/chat-working-folder-policy.js";
+} from "./workspace/chat-working-folder-policy.js";
 export {
   applyChatSurfaceToolOverlays,
   applyChatSurfaceControllerOverlays
-} from "./chat/chat-surface-tool-overlays.js";
+} from "./tools/chat-surface-tool-overlays.js";
 export {
   assertValidSessionId,
   isValidSessionId,
   resolveSessionEventsPath,
   resolveSessionFilePath
-} from "./chat/session-id.js";
+} from "./workspace/session-id.js";
 export { BrowserPaneHost, type BrowserPaneState } from "./tools/browser-pane/browser-pane-host.js";
 export { chromeEngineOptionsFor } from "./tools/browser-pane/chrome-extension/extension-engine.js";
 export { sharedExtensionProbe } from "./tools/browser-pane/chrome-extension/extension-probe.js";

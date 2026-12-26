@@ -13,14 +13,14 @@ import path from "node:path";
 import { isUntouchedStarterCopy } from "../design/design-starter-copy-check.js";
 import { readEntryLineages, type Lineage } from "./artifact-lineage.js";
 import { promotionUnit, walkFiles } from "./chat-files.js";
-import { listKeptFiles } from "./chat-kept.js";
+import { listKeptFiles } from "../workspace/chat-kept.js";
 import {
   CHAT_ARTIFACTS_DIR,
   CHAT_LIBRARY_DIR,
   chatProjectLibraryRoot,
   chatSessionRoot
-} from "./chat-session-layout.js";
-import { isValidSessionId } from "./session-id.js";
+} from "../workspace/chat-session-layout.js";
+import { isValidSessionId } from "../workspace/session-id.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 /** One page file a preview unit is built from. */

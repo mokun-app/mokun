@@ -8,7 +8,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 
-import { CHAT_ARTIFACTS_DIR, CHATS_DIR } from "../chat/chat-session-layout.js";
+import { CHAT_ARTIFACTS_DIR, CHATS_DIR } from "../workspace/chat-session-layout.js";
 import { pageReferences } from "../tools/page-references.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { PROJECT_DESIGN_SYSTEM_DIR } from "./design-pack.js";

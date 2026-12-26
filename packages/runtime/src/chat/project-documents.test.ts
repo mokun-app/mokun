@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { listChatFiles, listProjectArtifacts } from "./chat-files.js";
-import { chatProjectLibraryRoot } from "./chat-session-layout.js";
+import { chatProjectLibraryRoot } from "../workspace/chat-session-layout.js";
 import { addProjectContextFile } from "./project-context-files.js";
 import {
   MAX_PROJECT_DOCUMENTS,
