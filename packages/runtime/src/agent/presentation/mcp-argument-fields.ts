@@ -15,7 +15,8 @@ import { ellipsizeToWidth, glyphWidthUnits } from "../../utils/text-segmentation
 import { isRecord } from "../../utils/unknown-record.js";
 import { phrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import { humanizeIdentifier } from "./mcp-result-records.js";
-import type { DisplayPhrase, PermissionFieldPhrases } from "../../contracts/presentation-types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
+import type { PermissionFieldPhrases } from "../../contracts/permission-presentation.js";
 
 /** Fields one dialog lists before it counts the rest. @provenance cap */
 const MAX_FIELDS = 24;

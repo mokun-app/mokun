@@ -13,10 +13,9 @@ import type { StepProseKey } from "../../display-catalog/step-prose-en.js";
 import type {
   DisplayPhrase,
   PresentationIcon,
-  TurnGroup,
-  TurnGroupChip,
   TurnStepSnapshot
 } from "../../contracts/presentation-types.js";
+import type { TurnGroup, TurnGroupChip } from "../../contracts/turn-group-types.js";
 
 /**
  * Tool steps a group needs before it folds under a header. Thinking never counts: a thought plus one

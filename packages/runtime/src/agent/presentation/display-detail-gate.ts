@@ -11,12 +11,12 @@ import type { ToolDisplayCard } from "../../tools/definitions/tool-display-card.
 import { latinEquivalentLength } from "../../utils/text-segmentation.js";
 import { asRecord } from "../../utils/unknown-record.js";
 import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type {
-  DisplayPhrase,
   StepDetail,
   StepDetailList,
   StepDetailOutput
-} from "../../contracts/presentation-types.js";
+} from "../../contracts/step-detail-types.js";
 import { readableFields } from "./display-detail-list.js";
 import { errorLines, outputBlock } from "./display-detail-output.js";
 

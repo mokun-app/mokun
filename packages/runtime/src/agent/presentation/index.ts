@@ -6,12 +6,14 @@ export type {
   PresentationPhase,
   TurnFilesChangedFile,
   TurnFilesChangedSummary,
+  TurnStepSnapshot
+} from "../../contracts/presentation-types.js";
+export type {
   TurnGroup,
   TurnGroupRun,
   TurnRunRound,
-  TurnStepSnapshot,
   TurnStepTodo
-} from "../../contracts/presentation-types.js";
+} from "../../contracts/turn-group-types.js";
 export {
   buildAnswerPresentation,
   buildThinkingPresentation

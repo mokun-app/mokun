@@ -3,7 +3,8 @@
  * Runtime emits these fields once; Swift renders without re-parsing glyph strings.
  */
 
-import type { DisplayLocale } from "../utils/display-locale.js";
+import type { StepDetail } from "./step-detail-types.js";
+import type { TurnGroup, TurnStepTodo } from "./turn-group-types.js";
 
 export type PresentationPhase = "pending" | "running" | "completed" | "failed" | "cancelled";
 
@@ -75,101 +76,6 @@ export interface UserInputStepPhrases {
   placeholder?: DisplayPhrase;
   /** By option id. */
   options?: Readonly<Record<string, UserInputOptionPhrases>>;
-}
-
-/** The catalog phrases behind a permission dialog's runtime text (runtime-only, never on the wire). */
-export interface PermissionPromptPhrases {
-  reason?: DisplayPhrase;
-  safetyWarning?: DisplayPhrase;
-  /** The call's arguments as read-only form fields (`mcp-argument-fields.ts`). */
-  fields?: PermissionFieldPhrases[];
-  /** What the call does in one sentence per language (`mcp-tool-sentences.ts`). */
-  sentences?: Partial<Record<DisplayLocale, string>>;
-  /** The card's own text (`permission-card.ts`), re-rendered in each connection's language. */
-  card?: PermissionCardPhrases;
-}
-
-/** What a remembered "always" answer covers; the client calls the channel of its kind. */
-export type PermissionAlwaysKind = "path" | "rule" | "prefix" | "mcpTool" | "mode";
-
-/** One remembered scope as the dialog shows it. */
-export interface PermissionAlwaysOption {
-  /** One option per kind, so the kind names it. */
-  id: PermissionAlwaysKind;
-  kind: PermissionAlwaysKind;
-  label: string;
-  /** What choosing it does, for a tooltip. */
-  help: string;
-  /** The folder (`path`), the settings rule (`rule`), the approval mode to switch this chat to (`mode`) or the first name of `values`. */
-  value: string;
-  /** Every command prefix (`prefix`) or tool name (`mcpTool`) the choice saves. */
-  values?: string[];
-}
-
-/**
- * The text of a permission dialog, owned by the runtime so every client reads
- * the same title, tool label, command preview and "always" scopes. Sent on
- * `pendingPermission.presentation` in the connection's UI language.
- */
-export interface PermissionPresentation {
-  title: string;
-  /** "" when the card has nothing to say beside its title and preview. */
-  subtitle: string;
-  /** What will run (command, input, path); absent for a dry run's question. */
-  preview?: string;
-  /**
-   * The call's arguments as a read-only form, for a tool whose preview is not
-   * a command (an MCP tool): what the user is asked to let it send.
-   */
-  fields?: PermissionField[];
-  /** What the call does in one sentence, in this language; absent when none was learned. */
-  sentence?: string;
-  /** The button text: the scope itself when one rule is offered, else "Always". */
-  alwaysLabel: string;
-  /** All scopes in one order (path, rule, prefix or MCP tool); empty when nothing may be remembered. */
-  alwaysOptions: PermissionAlwaysOption[];
-}
-
-/** One argument of a call as the approval dialog shows it: a form field, read-only. */
-export interface PermissionField {
-  label: string;
-  /** "" for a group: the label heads the fields one level deeper. */
-  value: string;
-  /** The connector's own description of the field, for a tooltip. */
-  hint?: string;
-  /** Multi-line or long: shown as a block in a monospaced box. */
-  block?: true;
-  /** Nesting level; 0 for a top-level argument. */
-  depth: number;
-}
-
-/** `PermissionField` as catalog phrases (runtime-only). */
-export interface PermissionFieldPhrases {
-  label: DisplayPhrase;
-  value: DisplayPhrase;
-  hint?: DisplayPhrase;
-  block?: true;
-  depth: number;
-}
-
-export interface PermissionAlwaysOptionPhrases {
-  kind: PermissionAlwaysKind;
-  value: string;
-  values?: string[];
-  label: DisplayPhrase;
-  help: DisplayPhrase;
-}
-
-/** `PermissionPresentation` as catalog phrases (runtime-only). */
-export interface PermissionCardPhrases {
-  title: DisplayPhrase;
-  /** Absent when the tool has no phrase for its pending action. */
-  subtitle?: DisplayPhrase;
-  preview?: DisplayPhrase;
-  fields?: PermissionFieldPhrases[];
-  sentences?: Partial<Record<DisplayLocale, string>>;
-  alwaysLabel: DisplayPhrase;
-  alwaysOptions: PermissionAlwaysOptionPhrases[];
 }
 
 /** Structured presentation attached to committed transcript messages. */
@@ -248,89 +154,6 @@ export interface MessagePresentation {
   followUps?: import("./presentation-cards.js").FollowUpsPresentation;
   /** `show_places`: a map card with a numbered list and Apple / Google Maps buttons. */
   places?: import("./presentation-cards.js").PlacesPresentation;
-}
-
-/**
- * One labelled fact of a tool result. A label or value that is Mokun's own word
- * holds its base-language rendering with the phrase behind it (the wire shows
- * it in the client's language); data (a page title, a check name) has no phrase.
- */
-export interface StepDetailFact {
-  label: string;
-  value: string;
-  labelPhrase?: DisplayPhrase;
-  valuePhrase?: DisplayPhrase;
-}
-
-/**
- * Verbatim output in a monospace block, cut to a preview; `fetchMessageDetails` returns it whole.
- * Clients show it behind a control iff `detail.list` exists or `rawLabel` is set (label =
- * `rawLabel ?? list.rawLabel`); an output with neither is shown directly. They never parse
- * `preview` to build a view of their own.
- */
-export interface StepDetailOutput {
-  preview: string;
-  /** The preview is shorter than the output. */
-  truncated: boolean;
-  /** The command that produced it (shell tools). */
-  command?: string;
-  exitCode?: number;
-  /** Verbatim data, not something a person reads: the control that reveals it. */
-  rawLabel?: string;
-  rawLabelPhrase?: DisplayPhrase;
-}
-
-/** One record of a listed result: its name and a few readable values (data, never ids). */
-export interface StepDetailRecord {
-  title: string;
-  /** The page this record opens; clients draw the title as a link to it. */
-  url?: string;
-  /** The page's host without `www.`, shown quietly beside the title. */
-  site?: string;
-  /** A label that is Mokun's own word (a display card's) carries its phrase; a result's own key does not. */
-  fields?: { label: string; value: string; labelPhrase?: DisplayPhrase }[];
-}
-
-/**
- * A result that lists records, read for people (MCP JSON). When present it is
- * the body's default view and `output` is the verbatim text behind `rawLabel`.
- */
-export interface StepDetailList {
-  records: StepDetailRecord[];
-  /** "+3 more" when the result lists more records than shown. */
-  moreLabel?: string;
-  moreLabelPhrase?: DisplayPhrase;
-  /** The control that reveals the verbatim output. */
-  rawLabel: string;
-  rawLabelPhrase?: DisplayPhrase;
-}
-
-/**
- * One check a verifying tool ran, drawn as a pass / fail line. `label` is the
- * check's own name when it has one; `code` marks a label that is a selector or
- * an expression (drawn in monospace). `note` says why a failed check failed.
- */
-export interface StepDetailCheck {
-  label: string;
-  passed: boolean;
-  code?: boolean;
-  note?: string;
-}
-
-export interface StepDetail {
-  /** Labelled facts about the result, from the tool's data. */
-  facts?: StepDetailFact[];
-  /** The checks a verify run made, failed ones first. */
-  checks?: StepDetailCheck[];
-  list?: StepDetailList;
-  output?: StepDetailOutput;
-  /** The human-readable failure text; the light wire cuts it past a cap and sets `failureTruncated`. */
-  failure?: string;
-  /** Mokun's own wording of a failure that gave no reason; `failure` holds its base rendering. */
-  failurePhrase?: DisplayPhrase;
-  failureTruncated?: boolean;
-  /** Pictures this step read, made or captured: absolute or workspace-relative paths. */
-  images?: string[];
 }
 
 /** A completed MCP tool step that carries an interactive view (`ui://` resource). */
@@ -538,83 +361,6 @@ export interface TurnDeliverableFile {
   path: string;
   displayName: string;
   kind: DeliverableKind;
-}
-
-/** One chip of a group's collapsed header; `text` is the base-language rendering of `phrase`. */
-export interface TurnGroupChip {
-  phrase: DisplayPhrase;
-  text: string;
-  /** A failed-count chip (drawn in the danger tone). */
-  failed?: boolean;
-}
-
-/**
- * A run of non-answer steps between answer steps (`buildTurnGroups`): the unit a client folds under
- * one header. `id` is anchored on the first step, so a later step never changes it.
- */
-export interface TurnGroup {
-  id: string;
-  /** The group's steps in rail order — thinking and tool steps, running ones included. */
-  stepIds: string[];
-  /** Two or more tool steps: the group folds under its header; fewer stay plain rows. */
-  collapses: boolean;
-  /** The model's own description of the step now running, else of the last step done; absent when no step is described. */
-  headline?: DisplayPhrase;
-  /** Base-language rendering of `headline`. */
-  headlineText?: string;
-  /** Activity counts of the settled steps, in header order; empty when the group has none. */
-  chips: TurnGroupChip[];
-  /** Edit → check loops on one file; each folds into one rail chip (`contracts/rail-beats.json`). */
-  runs?: TurnGroupRun[];
-  /**
-   * Failed tool steps a later step of the group retried with success. Clients draw them as a quiet
-   * retry on the row after them, never in the danger tone.
-   */
-  recoveredStepIds?: string[];
-  /** The plan item every step of the group ran under; its content is the group's headline. */
-  todo?: TurnStepTodo;
-}
-
-/** A plan item (`update_todo_list`) as a step or group carries it. */
-export interface TurnStepTodo {
-  id: string;
-  content: string;
-}
-
-/** One edit → check round of a run: the steps up to and including the checks that close it. */
-export interface TurnRunRound {
-  /** Tool steps of the round in rail order: edits, lookups, checks, retried failures. */
-  stepIds: string[];
-  edits: number;
-  /** Reads and searches between the edits. */
-  lookups: number;
-  checks: number;
-  /** Failed steps of the round a later step retried with success. */
-  retries: number;
-  /** Finished thoughts that led into the round's steps. */
-  thoughts: number;
-  /** The round ends with a successful check; false for a trailing round nobody checked yet. */
-  checked: boolean;
-  /** How long the round's last check took (ms). */
-  checkMs?: number;
-}
-
-/**
- * A loop of edits and checks on one file (`build-turn-runs.ts`): at least two edits and one check.
- * `id` is anchored on its first step.
- */
-export interface TurnGroupRun {
-  id: string;
-  /** Every tool step of the run in rail order; thinking steps are counted on the rounds instead. */
-  stepIds: string[];
-  targetPath: string;
-  /** The file as every row of the turn names it. */
-  targetLabel: string;
-  /** What the run did — the title of its last edit (e.g. "Edited board"). */
-  title: string;
-  /** Catalog phrase behind `title`, when it is one. */
-  titlePhrase?: DisplayPhrase;
-  rounds: TurnRunRound[];
 }
 
 export interface LiveTurnPresentation {

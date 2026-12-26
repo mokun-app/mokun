@@ -10,7 +10,7 @@ import {
   formatToolResultChrome,
   type ToolResultChromeKind
 } from "../../tools/tool-result/tool-result-outcome.js";
-import type { StepDetailOutput } from "../../contracts/presentation-types.js";
+import type { StepDetailOutput } from "../../contracts/step-detail-types.js";
 import { countSearchMatchLines } from "./result-evidence.js";
 import { TOOL_OUTCOME_HEAD } from "../../contracts/tool-outcome-head.js";
 

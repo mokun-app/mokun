@@ -8,7 +8,7 @@ import type {
   StepDetail,
   StepDetailCheck,
   StepDetailFact
-} from "../../contracts/presentation-types.js";
+} from "../../contracts/step-detail-types.js";
 import { factsOfRecord, labelledFact } from "./display-detail-facts.js";
 import { outputBlock, withoutOutcomeLead } from "./display-detail-output.js";
 import { isRecord, asScalarString } from "../../utils/unknown-record.js";

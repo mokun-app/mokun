@@ -19,7 +19,7 @@ import type { BrowserPaneState } from "../tools/browser-pane/browser-pane-host.j
 import type { ConversationOutline } from "../agent/presentation/conversation-outline.js";
 import type { AgentsStatusWire } from "../agent/agent-runs/agents-wire.js";
 import type { BackgroundTaskWire } from "./background-tasks-wire.js";
-import type { PermissionPresentation } from "../contracts/presentation-types.js";
+import type { PermissionPresentation } from "../contracts/permission-presentation.js";
 
 export interface StateSnapshot extends CatalogSnapshotFields {
   /** Stable per-process id; changes only when the runtime restarts. */

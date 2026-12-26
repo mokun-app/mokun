@@ -68,7 +68,7 @@ export interface AirlockExecutionResult {
   /** MCP App view of this result (GUI only, `contracts/mcp-app-meta.ts`). */
   mcpApp?: import("../../contracts/mcp-app-meta.js").McpAppChannel;
   /** Expanded-row body of this result (GUI only, `display-detail.ts`). */
-  detail?: import("../../contracts/presentation-types.js").StepDetail;
+  detail?: import("../../contracts/step-detail-types.js").StepDetail;
   /** Harness-only evidence stripped from model/display content. */
   structuredEvidence?: { failingTests?: string[] };
 }

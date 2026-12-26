@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { diffLiveTurnPresentation, applyLiveTurnDelta } from "./live-turn-delta.js";
-import type {
-  LiveTurnPresentation,
-  TurnGroup,
-  TurnStepSnapshot
-} from "../contracts/presentation-types.js";
+import type { LiveTurnPresentation, TurnStepSnapshot } from "../contracts/presentation-types.js";
+import type { TurnGroup } from "../contracts/turn-group-types.js";
 
 function step(id: string, title = id): TurnStepSnapshot {
   return {

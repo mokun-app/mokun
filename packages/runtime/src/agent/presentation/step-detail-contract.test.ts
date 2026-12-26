@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { isStructuredText, sealStepDetail } from "./display-detail-gate.js";
 import { parseStepDetail } from "./step-detail.js";
-import type { StepDetail } from "../../contracts/presentation-types.js";
+import type { StepDetail } from "../../contracts/step-detail-types.js";
 
 interface ContractCase {
   name: string;

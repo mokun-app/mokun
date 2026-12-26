@@ -12,14 +12,14 @@ import { renderStepPhrase } from "../../display-catalog/step-phrases.js";
 import { BASE_DISPLAY_LOCALE, type DisplayLocale } from "../../utils/display-locale.js";
 import { resolveMcpRailTitle } from "./mcp-step-phrases.js";
 import { TOOL_RAIL_TITLES } from "./tool-rail-titles.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type {
-  DisplayPhrase,
   PermissionAlwaysOption,
   PermissionAlwaysOptionPhrases,
   PermissionCardPhrases,
   PermissionField,
   PermissionPresentation
-} from "../../contracts/presentation-types.js";
+} from "../../contracts/permission-presentation.js";
 
 type PendingAsk = NonNullable<AgentState["pendingPermission"]>;
 

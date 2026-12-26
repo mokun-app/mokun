@@ -8,9 +8,9 @@ import { thinkingDurationPhrase } from "./thinking-duration.js";
 import type {
   DisplayPhrase,
   LiveTurnPresentation,
-  TurnGroup,
   TurnStepSnapshot
 } from "../../contracts/presentation-types.js";
+import type { TurnGroup } from "../../contracts/turn-group-types.js";
 
 /** Finalize a live turn for persistence — no running phases remain. */
 export function finalizeTurnPresentation(

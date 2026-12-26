@@ -146,7 +146,7 @@ export interface ToolResultAgentEvent extends AgentEvent {
   /** MCP App view (binding + preserved result) — GUI only, never model history. */
   mcpApp?: import("../contracts/mcp-app-meta.js").McpAppChannel;
   /** Expanded-row body (facts / output / failure / images) — GUI only, never model history. */
-  detail?: import("../contracts/presentation-types.js").StepDetail;
+  detail?: import("../contracts/step-detail-types.js").StepDetail;
 }
 
 export interface TurnStartedAgentEvent extends AgentEvent {

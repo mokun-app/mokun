@@ -1,5 +1,6 @@
 import type { DualChannelSource } from "../../airlock/dual-channel.js";
-import type { DisplayPhrase, StepDetail } from "../../../contracts/presentation-types.js";
+import type { DisplayPhrase } from "../../../contracts/presentation-types.js";
+import type { StepDetail } from "../../../contracts/step-detail-types.js";
 import type { McpAppChannel } from "../../../contracts/mcp-app-meta.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { isBrowserVerificationInfrastructureFailure } from "../../evidence/browser-verify-infrastructure-failure.js";

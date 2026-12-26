@@ -14,10 +14,9 @@ import type {
   StepPhrases,
   StepDesignDraft,
   TurnFilesChangedSummary,
-  TurnGroup,
-  TurnStepSnapshot,
-  TurnStepTodo
+  TurnStepSnapshot
 } from "../../contracts/presentation-types.js";
+import type { TurnGroup, TurnStepTodo } from "../../contracts/turn-group-types.js";
 import type { ToolProgressUpdate } from "../../display-catalog/tool-progress.js";
 import { answerStep, seededToolStep } from "./live-step-builders.js";
 import { ThoughtEpisodes } from "./thought-episodes.js";

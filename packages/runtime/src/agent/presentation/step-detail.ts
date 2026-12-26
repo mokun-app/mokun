@@ -4,14 +4,14 @@
  */
 
 import { isRecord } from "../../utils/unknown-record.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type {
-  DisplayPhrase,
   StepDetail,
   StepDetailCheck,
   StepDetailFact,
   StepDetailList,
   StepDetailRecord
-} from "../../contracts/presentation-types.js";
+} from "../../contracts/step-detail-types.js";
 
 function phraseArgs(value: unknown): DisplayPhrase["args"] {
   if (!isRecord(value)) return undefined;

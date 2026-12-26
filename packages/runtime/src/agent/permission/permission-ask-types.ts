@@ -13,7 +13,8 @@ import type { SandboxWidening } from "../../sandbox/types.js";
 import type { BrowserApprovalPage } from "../presentation/formatters/tool-labels-browser-approval.js";
 import type { McpToolFacts } from "../../mcp/mcp-tool-ownership.js";
 import type { ToolSentences } from "../presentation/mcp-tool-sentences.js";
-import type { DisplayPhrase, PermissionFieldPhrases } from "../../contracts/presentation-types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
+import type { PermissionFieldPhrases } from "../../contracts/permission-presentation.js";
 import type {
   ShellReach,
   ShellSafetyLevel,

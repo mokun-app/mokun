@@ -7,9 +7,9 @@ import { sanitizeTerminalOutput } from "../../utils/text-utils.js";
 import type {
   DisplayPhrase,
   StepPhrases,
-  TurnStepSnapshot,
-  TurnStepTodo
+  TurnStepSnapshot
 } from "../../contracts/presentation-types.js";
+import type { TurnStepTodo } from "../../contracts/turn-group-types.js";
 
 /**
  * One rail line — long enough for a query, short enough for a collapsed row.

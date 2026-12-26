@@ -209,7 +209,7 @@ export interface AgentState {
         toolName: string;
         reason: string;
         /** Runtime-only phrases behind `reason` / `safetyWarning` (never on the wire). */
-        phrases?: import("./presentation-types.js").PermissionPromptPhrases;
+        phrases?: import("./permission-presentation.js").PermissionPromptPhrases;
         command?: string;
         commandSegments?: string[];
         suggestedPrefixes?: string[];

@@ -25,7 +25,8 @@ import {
   renderBasePhrase,
   textPhrase
 } from "../../display-catalog/render-phrase.js";
-import type { DisplayPhrase, PermissionFieldPhrases } from "../../contracts/presentation-types.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
+import type { PermissionFieldPhrases } from "../../contracts/permission-presentation.js";
 import { mcpArgumentFields } from "../presentation/mcp-argument-fields.js";
 import { fillMcpToolSentences, type ToolSentences } from "../presentation/mcp-tool-sentences.js";
 import { chatProjectInstructionsLength } from "../../tools/chat-project-instructions.js";
