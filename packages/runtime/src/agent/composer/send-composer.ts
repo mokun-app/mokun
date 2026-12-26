@@ -7,12 +7,9 @@
 
 import type { ImageAttachment } from "../../image/types.js";
 import type { AgentState } from "../store/agent-store.js";
-import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
-import { buildComposerCommandContext, resolveComposerControlAction } from "../commands.js";
-import { handleSlashCommand } from "./slash-handlers.js";
+import { buildComposerCommandContext } from "../commands.js";
 import { toStoreDocumentAttachment } from "./composer-resume.js";
 import { ensureTodoObligationEpoch } from "../presentation/todo-obligation-scope.js";
-import { buildAttachmentEvidenceDirective } from "../attachment-evidence-directive.js";
 import { prepareTurnAttachments, turnAttachmentFacts } from "./send-composer-attachments.js";
 import { buildSkillTurnDirectives } from "../../skills/skill-turn-directives.js";
 import { AnchorStateManager } from "../../workspace/anchor-state-manager.js";
@@ -22,91 +19,21 @@ import {
   providerErrorNoticePhrase
 } from "../../provider/provider-errors.js";
 import { failureNoticeExtras } from "../../provider/provider-failure-remedy.js";
-import { prepareSubmitTools } from "./send-composer-tool-setup.js";
-import { prepareSkillHooksWhileGenerating } from "./send-composer-skill-command.js";
-import { formatHookList, formatHooksNotRun } from "../hooks/project-hooks.js";
-import { buildTurnPromptContext } from "./send-composer-prompt.js";
-import { runOrchestratorTurn } from "./send-composer-orchestrator.js";
 import { holdUnsentSubmit, keepUnsentSubmits } from "./send-composer-unsent.js";
-import { slashCommandHostOf, submitUntrustedFields } from "./send-composer-seed.js";
+import { submitUntrustedFields } from "./send-composer-seed.js";
 import { awaitSubmitReadiness } from "../submit-readiness.js";
 import { hostKeyReadinessGate } from "../../provider/host-key-handoff.js";
 import type { SendComposerHost } from "./send-composer-host.js";
+import type { SendComposerOptions } from "./send-composer-submit-text.js";
+import { activateInvokedSkill, prepareSubmit } from "./send-composer-prepare.js";
 import {
-  composeSubmitText,
-  pinGoal,
-  resolveSubmitCommand,
-  type SendComposerOptions,
-  type SubmitCommand,
-  type SubmitText
-} from "./send-composer-submit-text.js";
+  type SubmitOptionsSettled,
+  type SubmitTurnArgs,
+  attachmentSourcePathsOf,
+  runSubmitTurn
+} from "./send-composer-turn.js";
 
 export type { SendComposerOptions } from "./send-composer-submit-text.js";
-
-/** The user's UserPromptSubmit hook: its notices and context for the turn, or `blocked`. */
-async function runPromptSubmitHook(
-  host: SendComposerHost,
-  modelText: string
-): Promise<{ blocked: boolean; messages: ProviderMessage[] }> {
-  const messages: ProviderMessage[] = [];
-  if (!host.deps.hookRunner) return { blocked: false, messages };
-  const promptHook = await host.deps.hookRunner.run("UserPromptSubmit", {
-    cwd: host.deps.workspaceRoot,
-    prompt: modelText
-  });
-  // A hook that could not run at all is never silent (its check did not happen).
-  const notRun = formatHooksNotRun(promptHook.notRun);
-  if (notRun) {
-    host.store.applyNotice("hook_not_run", { hooks: formatHookList(promptHook.notRun ?? []) });
-    messages.push({ role: "system", content: notRun });
-  }
-  if (promptHook.blocked) {
-    host.store.applyNotice(
-      "hook_blocked_prompt",
-      promptHook.reason !== undefined ? { reason: promptHook.reason } : {}
-    );
-    return { blocked: true, messages };
-  }
-  if (promptHook.additionalContext) {
-    messages.push({
-      role: "system",
-      content: `[PROJECT HOOK CONTEXT]\n${promptHook.additionalContext}`
-    });
-  }
-  return { blocked: false, messages };
-}
-
-/**
- * Activate the invoked skill: the prose after `/command` is the invocation's
- * `$ARGUMENTS`; its binding is committed to history by the run entry, never
- * written into the skill body. Same activation seam as `load_skill`:
- * ask about the skill's hooks before its section (and hooks notice) is
- * rendered into this turn's prompt — with the submit already generating, so a
- * send during the question queues.
- */
-async function activateInvokedSkill(
-  host: SendComposerHost,
-  command: SubmitCommand,
-  trimmed: string
-): Promise<string | undefined> {
-  const { commandHint, commandInput } = command;
-  host.deps.skillService?.prepareForPrompt?.({
-    maxPromptTokens: host.deps.getMaxPromptTokens?.()
-  });
-  const skillArgumentBinding =
-    commandHint?.source !== "skill"
-      ? undefined
-      : commandHint.skillId
-        ? host.deps.skillService?.activateForCommand?.(commandHint.skillId, commandInput)
-        : host.deps.skillService?.activateSlash?.(trimmed).argumentBinding;
-  const hookRunner = host.deps.hookRunner;
-  if (commandHint?.source === "skill" && hookRunner) {
-    await prepareSkillHooksWhileGenerating(host.store, () => hookRunner.prepareSkillHooks());
-  }
-  return skillArgumentBinding;
-}
-
-type SubmitOptionsSettled = SubmitText["submitOptions"];
 
 /**
  * The submit is admitted: the epoch advances, a checkpoint run opens, the todo
@@ -167,90 +94,6 @@ function admitSubmit(
   return { epoch, userRowId: undefined };
 }
 
-/** What the model turn of one admitted submit runs on. */
-interface SubmitTurnArgs {
-  submittedAtMs: number;
-  currentState: AgentState;
-  isResume: boolean;
-  modelText: string;
-  turnAttachments: Awaited<ReturnType<typeof prepareTurnAttachments>>;
-  commandContext: string | undefined;
-  skillArgumentBinding: string | undefined;
-  skillBodies: string[];
-  hookContextMessages: ProviderMessage[];
-  skillTurnDirectives: string | null;
-  skillActive: boolean;
-  chatMcpServersOverride: string[] | undefined;
-  submitOptions: SubmitOptionsSettled;
-  goalPinned: boolean;
-  epoch: number;
-  userRowId: string | undefined;
-}
-
-/** Durable paths of this turn's attachments — registered as untrusted sources. */
-function attachmentSourcePathsOf(
-  attachments: Pick<SubmitTurnArgs["turnAttachments"], "userImageAttachments" | "documents">
-): string[] {
-  return [
-    ...attachments.userImageAttachments.map((image) => image.originalPath),
-    ...attachments.documents.flatMap((doc) => (doc.originalPath ? [doc.originalPath] : []))
-  ];
-}
-
-/** Tools, prompt and the orchestrator turn of an admitted submit. */
-async function runSubmitTurn(host: SendComposerHost, args: SubmitTurnArgs): Promise<void> {
-  const { turnAttachments, modelText, currentState } = args;
-  const toolSetup = await prepareSubmitTools(host, {
-    modelText,
-    skillActive: args.skillActive,
-    ...(args.chatMcpServersOverride ? { chatMcpServersOverride: args.chatMcpServersOverride } : {})
-  });
-
-  const promptContext = await buildTurnPromptContext(host, {
-    currentState,
-    modelText,
-    routerTools: toolSetup.routerTools
-  });
-
-  // The manifest names only tools this turn actually offers.
-  const attachmentEvidenceDirective = buildAttachmentEvidenceDirective(
-    turnAttachments.evidenceTargets,
-    {
-      offeredTools: new Set(toolSetup.routerTools.map((tool) => tool.name)),
-      failures: turnAttachments.failures
-    }
-  );
-
-  await runOrchestratorTurn(host, {
-    submittedAtMs: args.submittedAtMs,
-    currentState,
-    isResume: args.isResume,
-    modelText,
-    imageAttachments: turnAttachments.imageAttachments,
-    routerTools: toolSetup.routerTools,
-    subAgentTools: toolSetup.subAgentTools,
-    systemPrompt: promptContext.systemPrompt,
-    toolContextReminder: promptContext.toolContextReminder,
-    promptChanged: promptContext.promptChanged,
-    isChatSurface: promptContext.isChatSurface,
-    ...promptContext.thinking,
-    maxTurns: promptContext.maxTurns,
-    commandContext: args.commandContext,
-    skillArgumentBinding: args.skillArgumentBinding,
-    skillBodies: args.skillBodies,
-    hookContextMessages: args.hookContextMessages,
-    documentContext: turnAttachments.documentContext,
-    skillTurnDirectives: args.skillTurnDirectives,
-    attachmentEvidenceDirective,
-    ...turnAttachmentFacts(turnAttachments),
-    ...submitUntrustedFields(args.submitOptions, modelText),
-    attachmentSourcePaths: attachmentSourcePathsOf(turnAttachments),
-    epoch: args.epoch,
-    userRowId: args.userRowId,
-    ...(args.goalPinned ? { goal: true } : {})
-  });
-}
-
 /** A failed submit: the provider reason on the streaming rows, the turn and the transcript. */
 function reportSubmitFailure(host: SendComposerHost, error: unknown): void {
   const message = formatProviderError(error);
@@ -272,57 +115,6 @@ function reportSubmitFailure(host: SendComposerHost, error: unknown): void {
   });
 }
 
-/** Everything a submit settles before the turn is admitted: the command, the model text and the prompt hook's messages. */
-interface PreparedSubmit {
-  command: ReturnType<typeof resolveSubmitCommand>;
-  currentState: ReturnType<SendComposerHost["store"]["getState"]>;
-  trimmed: string;
-  text: NonNullable<Awaited<ReturnType<typeof composeSubmitText>>>;
-  hookContextMessages: NonNullable<Awaited<ReturnType<typeof runPromptSubmitHook>>>["messages"];
-}
-
-/** `undefined` when the submit ends here: a control command, an empty input, or a blocking hook. */
-async function prepareSubmit(
-  host: SendComposerHost,
-  input: string,
-  options: SendComposerOptions
-): Promise<PreparedSubmit | undefined> {
-  const {
-    isResume = false,
-    imageAttachments = [],
-    documentAttachments = [],
-    attachmentFailures = []
-  } = options;
-  const { goal, trimmed } = pinGoal(input, options.goal);
-
-  // Harness controls (`/clear`, `/compact`) run outside the model turn — never
-  // as COMPOSER COMMAND intent injection.
-  if (!isResume) {
-    const control = resolveComposerControlAction(trimmed, options.commandHint);
-    if (control) {
-      await handleSlashCommand({ type: control }, host.deps, host.store, slashCommandHostOf(host));
-      return undefined;
-    }
-  }
-
-  const command = resolveSubmitCommand(host, trimmed, goal, options.commandHint, isResume);
-  const currentState = host.store.getState();
-  const hasAttachments =
-    imageAttachments.length > 0 || documentAttachments.length > 0 || attachmentFailures.length > 0;
-  if (!trimmed && !command.goalPinned && !isResume && !hasAttachments) return undefined;
-
-  const text = await composeSubmitText(host, input, options, command, {
-    currentState,
-    hasAttachments,
-    trimmed
-  });
-  if (!text) return undefined;
-
-  const hook = !isResume ? await runPromptSubmitHook(host, text.modelText) : null;
-  if (hook?.blocked) return undefined;
-  return { command, currentState, trimmed, text, hookContextMessages: hook?.messages ?? [] };
-}
-
 /** Failed / cancelled submits drop their slot hold without saving; only a run that settled on its own sends the next queued item. */
 async function settleSubmit(
   host: SendComposerHost,
@@ -338,14 +130,94 @@ async function settleSubmit(
   }
 }
 
+/** The admitted row stays retractable until its turn reaches the model. */
+function holdAdmittedSubmit(
+  host: SendComposerHost,
+  held: {
+    sessionId: AgentState["sessionId"];
+    userRowId: string;
+    epoch: number;
+    modelText: string;
+    turnAttachments: SubmitTurnArgs["turnAttachments"];
+    commandContext: string | undefined;
+    skillArgumentBinding: string | undefined;
+    submitOptions: SubmitOptionsSettled;
+  }
+): void {
+  const { turnAttachments, modelText, commandContext, skillArgumentBinding } = held;
+  holdUnsentSubmit(host, {
+    sessionId: held.sessionId,
+    userRowId: held.userRowId,
+    epoch: held.epoch,
+    modelText,
+    imageAttachments: turnAttachments.imageAttachments,
+    commandContext,
+    documentContext: turnAttachments.documentContext,
+    skillArgumentBinding,
+    ...turnAttachmentFacts(turnAttachments),
+    ...submitUntrustedFields(held.submitOptions, modelText),
+    attachmentSourcePaths: attachmentSourcePathsOf(turnAttachments)
+  });
+}
+
+/** Waits for the host to be ready; true when a Stop ended the submit meanwhile (its holds are released). */
+async function stoppedBeforeReady(
+  host: SendComposerHost,
+  epoch: number,
+  releaseIds: readonly string[]
+): Promise<boolean> {
+  await awaitSubmitReadiness([hostKeyReadinessGate, ...(host.deps.submitReadiness ?? [])]);
+  if (epoch === host.getEpoch()) return false;
+  await keepUnsentSubmits(host, epoch + 1);
+  if (releaseIds.length > 0) {
+    await host.deps.attachments?.releaseRun(releaseIds);
+  }
+  return true;
+}
+
+/** What the turn reads of the session's active skills. */
+function activeSkillState(host: SendComposerHost) {
+  // Every active skill's body: the run entry writes the ones history lacks.
+  const skillBodies = (host.deps.skillService?.renderActiveBodies?.() ?? []).map(
+    (body) => body.text
+  );
+  const skillActive = host.deps.skillService?.hasSessionActiveSkills?.() ?? false;
+  const skillPolicyInputs = host.deps.skillService?.getActiveSkillPolicyInputs?.() ?? [];
+  return { skillBodies, skillActive, skillPolicyInputs };
+}
+
+/** The submit's attachments as this turn's model gets them, and what the active skills say about them. */
+async function prepareAttachmentTurn(
+  host: SendComposerHost,
+  turn: {
+    state: AgentState;
+    isResume: boolean;
+    options: SendComposerOptions;
+    skillPolicyInputs: ReturnType<typeof activeSkillState>["skillPolicyInputs"];
+  }
+) {
+  const { imageAttachments = [], documentAttachments = [] } = turn.options;
+  const turnAttachments = await prepareTurnAttachments(host, {
+    state: turn.state,
+    isResume: turn.isResume,
+    imageAttachments,
+    documentAttachments,
+    failures: turn.options.attachmentFailures ?? []
+  });
+  const skillTurnDirectives = buildSkillTurnDirectives({
+    activeSkills: turn.skillPolicyInputs,
+    messages: host.store.getState().messages,
+    hasDocumentAttachments: turnAttachments.documents.length > 0
+  });
+  return { turnAttachments, skillTurnDirectives };
+}
+
 export async function sendComposerImpl(
   host: SendComposerHost,
   input: string,
   options: SendComposerOptions = {}
 ): Promise<void> {
   const { isResume = false, chatMcpServers: chatMcpServersOverride } = options;
-  const { imageAttachments = [], documentAttachments = [] } = options;
-  const attachmentFailures = options.attachmentFailures ?? [];
   const submittedAtMs = Date.now();
   const prepared = await prepareSubmit(host, input, options);
   if (!prepared) return;
@@ -353,24 +225,13 @@ export async function sendComposerImpl(
   const { modelText, submitOptions } = text;
 
   const skillArgumentBinding = await activateInvokedSkill(host, command, trimmed);
-  // Every active skill's body: the run entry writes the ones history lacks.
-  const skillBodies = (host.deps.skillService?.renderActiveBodies?.() ?? []).map(
-    (body) => body.text
-  );
+  const { skillBodies, skillActive, skillPolicyInputs } = activeSkillState(host);
   const commandContext = buildComposerCommandContext(command.commandHint);
-  const skillActive = host.deps.skillService?.hasSessionActiveSkills?.() ?? false;
-  const skillPolicyInputs = host.deps.skillService?.getActiveSkillPolicyInputs?.() ?? [];
-  const turnAttachments = await prepareTurnAttachments(host, {
+  const { turnAttachments, skillTurnDirectives } = await prepareAttachmentTurn(host, {
     state: currentState,
     isResume,
-    imageAttachments,
-    documentAttachments,
-    failures: attachmentFailures
-  });
-  const skillTurnDirectives = buildSkillTurnDirectives({
-    activeSkills: skillPolicyInputs,
-    messages: host.store.getState().messages,
-    hasDocumentAttachments: turnAttachments.documents.length > 0
+    options,
+    skillPolicyInputs
   });
 
   const { epoch, userRowId } = admitSubmit(host, {
@@ -384,32 +245,22 @@ export async function sendComposerImpl(
   });
 
   if (userRowId) {
-    holdUnsentSubmit(host, {
+    holdAdmittedSubmit(host, {
       sessionId: currentState.sessionId,
       userRowId,
       epoch,
       modelText,
-      imageAttachments: turnAttachments.imageAttachments,
+      turnAttachments,
       commandContext,
-      documentContext: turnAttachments.documentContext,
       skillArgumentBinding,
-      ...turnAttachmentFacts(turnAttachments),
-      ...submitUntrustedFields(submitOptions, modelText),
-      attachmentSourcePaths: attachmentSourcePathsOf(turnAttachments)
+      submitOptions
     });
   }
 
   // Admitted (row shown, phase "working"): host readiness is awaited here,
   // bounded, never before admission. A Stop while waiting ends the submit
   // before it took a KV slot or built anything.
-  await awaitSubmitReadiness([hostKeyReadinessGate, ...(host.deps.submitReadiness ?? [])]);
-  if (epoch !== host.getEpoch()) {
-    await keepUnsentSubmits(host, epoch + 1);
-    if (turnAttachments.releaseIds.length > 0) {
-      await host.deps.attachments?.releaseRun(turnAttachments.releaseIds);
-    }
-    return;
-  }
+  if (await stoppedBeforeReady(host, epoch, turnAttachments.releaseIds)) return;
 
   try {
     await runSubmitTurn(host, {

@@ -162,6 +162,35 @@ async function withDocumentVisionPreviews(
   return previews.length > 0 ? [...userImages, ...previews] : userImages;
 }
 
+function turnEvidenceTargets(
+  host: SendComposerHost,
+  turn: {
+    documents: DocumentAttachmentContext[];
+    userImages: ImageAttachment[];
+    supportsVision: boolean;
+    deliveredIds: ReadonlySet<string>;
+    budgets: ReturnType<typeof allocateDocumentTokenBudgets>;
+    maxPromptTokens: number | undefined;
+  }
+) {
+  const { documents, userImages, supportsVision, deliveredIds, budgets, maxPromptTokens } = turn;
+  return collectAttachmentEvidenceTargets({
+    workspaceRoot: host.deps.workspaceRoot,
+    documents: documents.map((doc) => ({
+      ...doc,
+      // Page pixels for a document only count when this model sees them.
+      visionCapable: supportsVision && doc.visionCapable === true
+    })),
+    images: userImages.map((image) => ({
+      ...image,
+      visionCapable: deliveredIds.has(image.id),
+      ...(supportsVision ? {} : { limitation: TEXT_ONLY_VISION_LIMITATION })
+    })),
+    budgets,
+    ...(maxPromptTokens !== undefined ? { maxPromptTokens } : {})
+  });
+}
+
 export async function prepareTurnAttachments(
   host: SendComposerHost,
   input: {
@@ -219,20 +248,13 @@ export async function prepareTurnAttachments(
     budgets,
     ...(maxPromptTokens !== undefined ? { maxPromptTokens } : {})
   });
-  const evidenceTargets = await collectAttachmentEvidenceTargets({
-    workspaceRoot: host.deps.workspaceRoot,
-    documents: documents.map((doc) => ({
-      ...doc,
-      // Page pixels for a document only count when this model sees them.
-      visionCapable: plan.supportsVision && doc.visionCapable === true
-    })),
-    images: userImages.map((image) => ({
-      ...image,
-      visionCapable: deliveredIds.has(image.id),
-      ...(plan.supportsVision ? {} : { limitation: TEXT_ONLY_VISION_LIMITATION })
-    })),
+  const evidenceTargets = await turnEvidenceTargets(host, {
+    documents,
+    userImages,
+    supportsVision: plan.supportsVision,
+    deliveredIds,
     budgets,
-    ...(maxPromptTokens !== undefined ? { maxPromptTokens } : {})
+    maxPromptTokens
   });
 
   return {
