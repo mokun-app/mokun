@@ -151,10 +151,8 @@ interface ChartData {
 
 /** Categories and series as the spec sends them (`data` shorthand or `series`), or why they cannot be read. */
 function readChartData(spec: RawChartSpec, type: ChartType): ChartData | string {
-  let categories =
-    (parseMaybeJson(spec.categories ?? spec.labels) as unknown[] | undefined)?.map((c) =>
-      asScalarString(c)
-    ) ?? [];
+  const labels = parseMaybeJson(spec.categories ?? spec.labels);
+  let categories = Array.isArray(labels) ? labels.map((c) => asScalarString(c)) : [];
   let series: ChartSeries[] = [];
   const data = parseMaybeJson(spec.data);
   if (Array.isArray(data) && data.every((d) => d && typeof d === "object" && !Array.isArray(d))) {
