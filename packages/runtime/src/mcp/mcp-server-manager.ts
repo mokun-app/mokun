@@ -2,29 +2,30 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { assertSupportedMcpTransport } from "./validator.js";
-import { expandMcpLaunchPath, resolveMcpLaunchCwd } from "./launch-path.js";
-import { isRecord } from "../utils/unknown-record.js";
 import { mcpBundlesRoot, removeMcpBundleDir } from "./mcpb-install.js";
-import { mcpServerLaunchDigest, withGlobalSwitches } from "./project-trust.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 import { parsePastedMcpText } from "./mcp-paste-text.js";
 import { readForeignMcpConfigs } from "./foreign-repo-config.js";
-import { readMcpConfigDocument } from "./mcp-config-normalize.js";
 import { sharedMcpSecretVault, type McpSecretVault } from "./mcp-secret-vault.js";
-import { updateFileAtomic } from "../utils/atomic-write.js";
 import type { McpOAuthConfig } from "../contracts/mcp-types.js";
 import type { McpProbeTarget, McpStdioProbeTarget } from "./mcp-preflight.js";
 
 import {
   BUNDLED_MCP_SERVERS,
   bundledMcpSeedConfig,
-  bundledMcpSurfaces,
-  isBundledMcpAvailableInSurface,
   isBundledMcpName,
   type BundledMcpSurface
 } from "./bundled-mcp.js";
 import { droppedSecretIds } from "./mcp-secret-sealing.js";
+import {
+  mutateMcpConfig,
+  readMcpConfigFile,
+  readStoredMcpConfig,
+  type McpConfig
+} from "./mcp-config-store.js";
+import { mergeEditedServer } from "./mcp-server-edit.js";
+import { composeMcpServerList } from "./mcp-server-listing.js";
+import { probeTargetOf } from "./mcp-probe-target.js";
 
 export type McpServerConfigLocal = {
   name: string;
@@ -61,71 +62,6 @@ export type McpServerListEntry = McpServerConfigLocal & {
   sourcePath?: string;
 };
 
-type McpConfig = {
-  schemaVersion: string;
-  servers: McpServerConfigLocal[];
-};
-
-/**
- * Launch fields the edit sheet does not show (args, env, headers, cwd,
- * timeoutMs): an edit whose JSON leaves one out keeps the stored
- * value instead of dropping it. The sheet always writes `startInProject`, so it
- * is not kept: leaving it out turns it off.
- */
-const FIELDS_KEPT_ON_EDIT = ["args", "env", "headers", "cwd", "timeoutMs"] as const;
-
-function editedServerObject(serverJson: string): Record<string, unknown> | undefined {
-  let document: unknown;
-  try {
-    document = JSON.parse(serverJson);
-  } catch (error) {
-    noteSuppressedError("mcp-server-manager.editedServerObject", error, "probe");
-    return undefined;
-  }
-  if (!isRecord(document)) return undefined;
-  if (isRecord(document.mcpServers)) {
-    const first = Object.values(document.mcpServers)[0];
-    return isRecord(first) ? first : undefined;
-  }
-  return document;
-}
-
-/**
- * Stored secrets (headers, env, OAuth) belong to the address or program they
- * were written for: an edit that points at another one starts without them.
- * `args` do not decide this: which argument names the program cannot be told
- * from a flag's value, and a wrong guess would delete a credential unasked.
- */
-function pointsElsewhere(updated: McpServerConfigLocal, existing: McpServerConfigLocal): boolean {
-  return (
-    updated.transport !== existing.transport ||
-    updated.url !== existing.url ||
-    updated.command !== existing.command
-  );
-}
-
-/** Credentials live in these files (as references), so only the owner reads them. */
-const OWNER_ONLY = { mode: 0o600 } as const;
-
-const KEPT_WHEN_POINTING_ELSEWHERE: ReadonlySet<string> = new Set(["timeoutMs"]);
-
-function keptLaunchFields(
-  serverJson: string,
-  updated: McpServerConfigLocal,
-  existing: McpServerConfigLocal
-): Partial<McpServerConfigLocal> {
-  const edited = editedServerObject(serverJson);
-  if (!edited) return {};
-  const elsewhere = pointsElsewhere(updated, existing);
-  const stored = existing as Record<string, unknown>;
-  const kept: Record<string, unknown> = {};
-  for (const field of FIELDS_KEPT_ON_EDIT) {
-    if (elsewhere && !KEPT_WHEN_POINTING_ELSEWHERE.has(field)) continue;
-    if (!(field in edited) && stored[field] !== undefined) kept[field] = stored[field];
-  }
-  return kept;
-}
-
 export class McpServerManager {
   /** A function root follows the host's active workspace; a string pins one project. */
   constructor(
@@ -148,59 +84,10 @@ export class McpServerManager {
   /** `scope: "global"` lists the app's servers only, whatever project this manager is pinned to. */
   listServers(surface?: BundledMcpSurface, scope?: "global" | "project"): McpServerListEntry[] {
     this.ensureBundledServersSeeded();
-    const decorate = (
-      server: McpServerConfigLocal,
-      scope: "global" | "project"
-    ): McpServerListEntry => {
-      if (!isBundledMcpName(server.name)) {
-        return { ...withoutClientSecret(server), scope };
-      }
-      return {
-        ...server,
-        scope,
-        bundled: true,
-        surfaces: [...bundledMcpSurfaces(server.name)]
-      };
-    };
-
     const appServers = this.readGlobal().servers;
-    const appByName = new Map(appServers.map((server) => [server.name, server]));
-    // Compared as stored: a row loses its client secret, which is part of the launch.
-    const underAppSwitches = (server: McpServerConfigLocal): McpServerConfigLocal =>
-      withGlobalSwitches(server, appByName.get(server.name));
-    const offInApp = (server: McpServerConfigLocal): { offInApp?: true } => {
-      const app = appByName.get(server.name);
-      return app && !app.enabled && mcpServerLaunchDigest(app) === mcpServerLaunchDigest(server)
-        ? { offInApp: true }
-        : {};
-    };
-    const global = appServers.map((server) => decorate(server, "global"));
-    const foreign =
-      scope === "global"
-        ? []
-        : readForeignMcpConfigs(this.projectRoot()).flatMap((file) =>
-            file.servers.map((server): McpServerListEntry => ({
-              ...withoutClientSecret(underAppSwitches(server)),
-              ...offInApp(server),
-              scope: "project",
-              readOnly: true,
-              sourcePath: file.relPath
-            }))
-          );
-    const project =
-      scope === "global"
-        ? []
-        : this.readProject().servers.map((server) => ({
-            ...decorate(underAppSwitches(server), "project"),
-            ...offInApp(server)
-          }));
-    const byName = new Map<string, McpServerListEntry>();
-    for (const server of [...global, ...foreign, ...project]) byName.set(server.name, server);
-    const all = [...byName.values()];
-    if (!surface) return all;
-    return all.filter(
-      (server) => !server.bundled || isBundledMcpAvailableInSurface(server.name, surface)
-    );
+    const foreign = scope === "global" ? [] : readForeignMcpConfigs(this.projectRoot());
+    const project = scope === "global" ? [] : this.readProject().servers;
+    return composeMcpServerList({ appServers, foreign, project }, surface);
   }
 
   /** Returns the servers written. */
@@ -232,29 +119,7 @@ export class McpServerManager {
   /** First server in pasted JSON, for the `probeMcpServer` preflight: remote when it has a url, else the stdio launch. */
   resolveProbeTarget(serverJson: string): McpProbeTarget | McpStdioProbeTarget {
     const servers = this.parsePastedServers(serverJson, true);
-    const remote = servers.find(
-      (server) => typeof server.url === "string" && server.url.length > 0
-    );
-    if (remote?.url) {
-      return {
-        url: remote.url,
-        transport: remote.transport === "sse" ? "sse" : "streamable-http",
-        ...(remote.headers ? { headers: remote.headers } : {}),
-        ...(remote.oauth ? { oauth: remote.oauth } : {})
-      };
-    }
-    const local = servers.find((server) => server.command?.trim());
-    if (!local?.command) throw new Error("Test connection needs a server with a url or a command.");
-    const root = this.projectRoot();
-    const cwd = resolveMcpLaunchCwd(local, root);
-    return {
-      command: expandMcpLaunchPath(local.command, root),
-      ...(local.args?.length
-        ? { args: local.args.map((arg) => expandMcpLaunchPath(arg, root)) }
-        : {}),
-      ...(local.env ? { env: local.env } : {}),
-      ...(cwd ? { cwd } : {})
-    };
+    return probeTargetOf(servers, () => this.projectRoot());
   }
 
   /** Returns where the edited server now lives. */
@@ -300,32 +165,7 @@ export class McpServerManager {
         throw new Error(`Another MCP server already uses the name: ${updated.name}`);
       }
 
-      result = {
-        ...updated,
-        ...keptLaunchFields(serverJson, updated, existing),
-        // JSON edit must not wipe a deny-list the tool toggles own, unless the
-        // pasted JSON explicitly includes disabledTools.
-        ...(updated.disabledTools
-          ? { disabledTools: updated.disabledTools }
-          : existing.disabledTools
-            ? { disabledTools: existing.disabledTools }
-            : {}),
-        // Same for OAuth client options: the GUI edit JSON does not carry them
-        // (they may hold a client secret), so an edit keeps the stored block.
-        ...(updated.oauth
-          ? {
-              oauth: pointsElsewhere(updated, existing)
-                ? updated.oauth
-                : keepStoredClientSecret(updated.oauth, existing.oauth)
-            }
-          : existing.oauth
-            ? {
-                oauth: pointsElsewhere(updated, existing)
-                  ? withoutSecret(existing.oauth)
-                  : existing.oauth
-              }
-            : {})
-      };
+      result = mergeEditedServer(serverJson, updated, existing);
       previous = existing;
       cfg.servers[existingIdx] = result;
     });
@@ -521,39 +361,13 @@ export class McpServerManager {
     return typeof this.workspaceRoot === "function" ? this.workspaceRoot() : this.workspaceRoot;
   }
 
-  /**
-   * Read-modify-write of one config file, atomic and against what is on disk
-   * now: several runtimes (every code workspace, the chat runtime) share the
-   * global file, and none may write back an older copy over another's change.
-   * `change` edits the config in place (a change that throws writes nothing)
-   * and may answer `false` for "nothing to do"; the file is written only when
-   * its content changed. A file that does not parse reads as empty and is never
-   * written over. Returns what `change` answered.
-   */
+  /** `mutateMcpConfig` on one scope's file; the project's `.mokun` is opened through harness-fs. */
   private mutate(scope: "global" | "project", change: (cfg: McpConfig) => boolean | void): boolean {
-    let outcome: boolean | undefined;
-    const configPath = this.configPath(scope);
-    updateFileAtomic(
-      configPath,
-      (current) => {
-        const stored = readStoredMcpConfig(current);
-        const cfg = stored ?? emptyMcpConfig();
-        outcome = change(cfg) !== false;
-        if (!outcome) return undefined;
-        if (!stored) {
-          throw new Error(
-            `${configPath} cannot be read as an MCP config, so it was not changed. Fix or remove the file, then try again.`
-          );
-        }
-        const next = JSON.stringify(cfg, null, 2);
-        if (current === undefined && cfg.servers.length === 0) return undefined;
-        // The project's `.mokun` is a folder of a repository someone else may have written: no link is followed.
-        if (scope === "project") openHarnessOwnedDirSync(this.projectRoot(), ".mokun");
-        return next;
-      },
-      OWNER_ONLY
+    return mutateMcpConfig(
+      this.configPath(scope),
+      scope === "project" ? () => this.projectRoot() : undefined,
+      change
     );
-    return outcome === true;
   }
 
   /** Pasted text in any form `parsePastedMcpText` reads: server JSON, a URL, an install link or command. */
@@ -567,54 +381,4 @@ export class McpServerManager {
     for (const server of servers) assertSupportedMcpTransport(server.transport);
     return servers;
   }
-}
-
-/**
- * Listings go to every client (incl. the iPhone companion over the LAN): a
- * pre-registered OAuth client secret never leaves mcp.json.
- */
-function withoutClientSecret<T extends { oauth?: McpOAuthConfig }>(server: T): T {
-  if (!server.oauth?.clientSecret) return server;
-  const { clientSecret: _omitted, ...oauth } = server.oauth;
-  return { ...server, oauth };
-}
-
-function withoutSecret(oauth: McpOAuthConfig): McpOAuthConfig {
-  const { clientSecret: _omitted, ...rest } = oauth;
-  return rest;
-}
-
-/** An edit that re-sends a listed block (secret stripped) keeps the stored secret. */
-function keepStoredClientSecret(
-  next: McpOAuthConfig,
-  stored: McpOAuthConfig | undefined
-): McpOAuthConfig {
-  if (next.clientSecret || !stored?.clientSecret) return next;
-  if (next.clientId && stored.clientId && next.clientId !== stored.clientId) return next;
-  return { ...next, clientSecret: stored.clientSecret };
-}
-
-const emptyMcpConfig = (): McpConfig => ({ schemaVersion: "1.0.0", servers: [] });
-
-/**
- * A stored `mcp.json`, read through the runtime's one normalizer: a
- * hand-written `mcpServers` file lists like a Mokun one (and is rewritten in
- * Mokun's shape on the next edit). No file, a blank one and `{}` are empty;
- * undefined = it holds something this cannot read.
- */
-function readStoredMcpConfig(text: string | undefined): McpConfig | undefined {
-  if (text === undefined || text.trim() === "") return emptyMcpConfig();
-  try {
-    const parsed: unknown = JSON.parse(text);
-    if (isRecord(parsed) && Object.keys(parsed).length === 0) return emptyMcpConfig();
-    return readMcpConfigDocument(parsed);
-  } catch (error) {
-    noteSuppressedError("mcp-server-manager.readStoredMcpConfig", error, "probe");
-    return undefined;
-  }
-}
-
-function readMcpConfigFile(configPath: string): McpConfig {
-  const text = fs.existsSync(configPath) ? fs.readFileSync(configPath, "utf-8") : undefined;
-  return readStoredMcpConfig(text) ?? emptyMcpConfig();
 }
