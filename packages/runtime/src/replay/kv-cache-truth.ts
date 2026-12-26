@@ -177,9 +177,11 @@ function timingsOf(responseBody: string): { cache: number; prompt: number } | nu
   return out;
 }
 
-export function collectKvCacheTruth(dbPath: string, cutoffMs = 0, endMs = 0): KvCacheTruthSummary {
-  const SEP = "\u0001";
-  const ROW = "\u0002";
+const FIELD_SEPARATOR = "\u0001";
+const ROW_SEPARATOR = "\u0002";
+
+/** The chat rows of the window as one delimited string. */
+function queryRequestRows(dbPath: string, cutoffMs: number, endMs: number): string {
   const endClause = endMs > 0 ? ` and rq.timestamp <= ${Number(endMs)}` : "";
   const sql = `select rq.timestamp, rs.status_code, rs.duration_ms, length(rq.body),
             json_extract(rq.body,'$.tool_choice'),
@@ -194,20 +196,27 @@ export function collectKvCacheTruth(dbPath: string, cutoffMs = 0, endMs = 0): Kv
 
   let raw: string;
   try {
-    raw = execFileSync("sqlite3", ["-newline", ROW, "-separator", SEP, dbPath, sql], {
-      encoding: "utf8",
-      maxBuffer: 1024 * 1024 * 1024
-    });
+    raw = execFileSync(
+      "sqlite3",
+      ["-newline", ROW_SEPARATOR, "-separator", FIELD_SEPARATOR, dbPath, sql],
+      {
+        encoding: "utf8",
+        maxBuffer: 1024 * 1024 * 1024
+      }
+    );
   } catch (error) {
     const message = unknownErrorMessage(error);
     throw new Error(`kv-cache-truth: sqlite3 failed on ${dbPath}: ${message}`);
   }
+  return raw;
+}
 
+function parseRequestRows(raw: string): KvCacheRequestTruth[] {
   const requests: KvCacheRequestTruth[] = [];
-  for (const row of raw.split(ROW)) {
+  for (const row of raw.split(ROW_SEPARATOR)) {
     if (!row.trim()) continue;
     const [ts, status, dur, bodyLen, toolChoice, nTools, kwargs, toolsJson, family, responseBody] =
-      row.split(SEP);
+      row.split(FIELD_SEPARATOR);
     const timings = timingsOf(responseBody ?? "");
     const cacheN = timings?.cache ?? null;
     const promptN = timings?.prompt ?? null;
@@ -232,11 +241,11 @@ export function collectKvCacheTruth(dbPath: string, cutoffMs = 0, endMs = 0): Kv
       reusePercent
     });
   }
+  return requests;
+}
 
-  if (requests.length === 0) {
-    throw new Error(`kv-cache-truth: no chat requests after cutoff ${cutoffMs} in ${dbPath}`);
-  }
-
+/** Totals, per-family sums and cold requests over the requests that report timings. */
+function sumTimings(requests: readonly KvCacheRequestTruth[]) {
   let totalCached = 0;
   let totalPrefilled = 0;
   let withTimings = 0;
@@ -260,6 +269,18 @@ export function collectKvCacheTruth(dbPath: string, cutoffMs = 0, endMs = 0): Kv
       coldByFamily[r.family] = (coldByFamily[r.family] ?? 0) + 1;
     }
   }
+  return { totalCached, totalPrefilled, withTimings, perFamily, coldByFamily, coldRequestCount };
+}
+
+export function collectKvCacheTruth(dbPath: string, cutoffMs = 0, endMs = 0): KvCacheTruthSummary {
+  const requests = parseRequestRows(queryRequestRows(dbPath, cutoffMs, endMs));
+
+  if (requests.length === 0) {
+    throw new Error(`kv-cache-truth: no chat requests after cutoff ${cutoffMs} in ${dbPath}`);
+  }
+
+  const { totalCached, totalPrefilled, withTimings, perFamily, coldByFamily, coldRequestCount } =
+    sumTimings(requests);
 
   // Only successful requests describe the wire we care about: a 502 carries no
   // kwargs, and counting its "-" as a second variant fails `--max-kwargs-variants 1`

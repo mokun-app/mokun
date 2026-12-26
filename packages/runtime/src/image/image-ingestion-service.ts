@@ -1,4 +1,5 @@
 import { createRequire } from "node:module";
+import type { Stats } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { copyFile, mkdir, readFile, rm, stat } from "node:fs/promises";
 import path from "node:path";
@@ -78,32 +79,13 @@ export class ImageIngestionService {
     try {
       sourceStats = await stat(sourcePath);
     } catch {
-      issues.push({
-        code: "file_not_found",
-        message: `Image file not found: ${sourcePath}`
-      });
+      issues.push(fileNotFoundIssue(sourcePath));
       return { issues };
     }
-    if (!sourceStats.isFile()) {
-      issues.push({ code: "unsupported_format", message: "Image source is not a regular file." });
-      return { issues };
-    }
-    if (sourceStats.size > MAX_IMAGE_SOURCE_BYTES) {
-      issues.push({
-        code: "budget_size_exceeded",
-        message: `Image source exceeds the ${MAX_IMAGE_SOURCE_BYTES}-byte ingestion limit.`,
-        remediation: "Resize or compress the image before attaching it."
-      });
-      return { issues };
-    }
-
     const sourceExt = path.extname(sourcePath).toLowerCase();
-    if (!ATTACHABLE_IMAGE_EXTENSIONS.has(sourceExt)) {
-      issues.push({
-        code: "unsupported_format",
-        message: `Unsupported extension: ${sourceExt || "(none)"}`,
-        remediation: "Use PNG, JPG/JPEG, WEBP, HEIC/HEIF, AVIF, BMP, GIF, or TIFF"
-      });
+    const problem = imageSourceProblem(sourceStats, sourceExt);
+    if (problem) {
+      issues.push(problem);
       return { issues };
     }
 
@@ -131,11 +113,7 @@ export class ImageIngestionService {
           await rm(workingPath, { force: true }).catch((error: unknown) => {
             noteSuppressedError("image-ingestion-service.ingestFromPath", error, "best-effort");
           });
-          issues.push({
-            code: "unsupported_format",
-            message: `Could not convert ${sourceExt} for vision (macOS sips failed)`,
-            remediation: "Re-export as PNG or JPEG, or open in Preview and export"
-          });
+          issues.push(conversionFailedIssue(sourceExt));
           return { issues };
         }
         workingPath = converted.path;
@@ -143,70 +121,39 @@ export class ImageIngestionService {
         mimeType = converted.mimeType;
       }
     } catch (err) {
-      issues.push({
-        code: "unsupported_format",
-        message: `Failed to prepare image: ${unknownErrorMessage(err)}`,
-        remediation: "Try re-attaching via the attach button"
-      });
+      issues.push(preparationFailedIssue(err));
       return { issues };
     }
 
-    const imageBuffer = await readFile(workingPath);
-    if (!imageBytesMatchMime(imageBuffer, mimeType)) {
-      await rm(workingPath, { force: true }).catch((error: unknown) => {
-        noteSuppressedError("image-ingestion-service.ingestFromPath-2", error, "best-effort");
-      });
-      issues.push({
-        code: "unsupported_format",
-        message: `Image bytes do not match the declared ${mimeType} format.`,
-        remediation: "Re-export the image as PNG or JPEG and attach it again."
-      });
-      return { issues };
-    }
-    let dimensions: { width?: number | undefined; height?: number | undefined };
-    try {
-      dimensions = imageSize().imageSize(imageBuffer);
-    } catch {
-      dimensions = {};
-    }
-    if (!dimensions.width || !dimensions.height) {
-      await rm(workingPath, { force: true }).catch((error: unknown) => {
-        noteSuppressedError("image-ingestion-service.ingestFromPath-3", error, "best-effort");
-      });
-      issues.push({
-        code: "unsupported_format",
-        message: `Not a readable image (${sourceStats.size} bytes) — the file may be a placeholder from an incomplete drag or copy`,
-        remediation: "Try re-attaching via the attach button"
-      });
+    const inspected = await inspectWorkingImage(workingPath, mimeType, sourceStats.size);
+    if ("issue" in inspected) {
+      issues.push(inspected.issue);
       return { issues };
     }
 
-    let finalWidth = dimensions.width;
-    let finalHeight = dimensions.height;
-    let finalSizeBytes = (await stat(workingPath)).size;
-    const downscaled = await this.maybeDownscale(workingPath, dimensions.width, dimensions.height);
-    if (downscaled) {
-      finalWidth = downscaled.width;
-      finalHeight = downscaled.height;
-      finalSizeBytes = downscaled.sizeBytes;
-    }
+    const final = await this.fitToVisionSize(workingPath, inspected.width, inspected.height);
 
-    const attachment: ImageAttachment = {
+    const attachment = attachmentFor({
       id: imageId,
       sessionId,
-      // Keep the user's original path for UI/resume; vision bytes live in tempPath.
-      originalPath: sourcePath,
       sourcePath,
       tempPath: workingPath,
       mimeType,
       extension,
-      sizeBytes: finalSizeBytes,
-      width: finalWidth,
-      height: finalHeight,
-      createdAt: Date.now()
-    };
+      size: final
+    });
 
     return { attachment, issues };
+  }
+
+  private async fitToVisionSize(
+    workingPath: string,
+    width: number,
+    height: number
+  ): Promise<{ width: number; height: number; sizeBytes: number }> {
+    const originalSizeBytes = (await stat(workingPath)).size;
+    const downscaled = await this.maybeDownscale(workingPath, width, height);
+    return downscaled ?? { width, height, sizeBytes: originalSizeBytes };
   }
 
   /**
@@ -299,6 +246,114 @@ export class ImageIngestionService {
       force: true
     });
   }
+}
+
+function attachmentFor(input: {
+  id: string;
+  sessionId: string;
+  sourcePath: string;
+  tempPath: string;
+  mimeType: ImageAttachment["mimeType"];
+  extension: NativeExt;
+  size: { width: number; height: number; sizeBytes: number };
+}): ImageAttachment {
+  const { id, sessionId, sourcePath, tempPath, mimeType, extension, size } = input;
+  return {
+    id,
+    sessionId,
+    // Keep the user's original path for UI/resume; vision bytes live in tempPath.
+    originalPath: sourcePath,
+    sourcePath,
+    tempPath,
+    mimeType,
+    extension,
+    sizeBytes: size.sizeBytes,
+    width: size.width,
+    height: size.height,
+    createdAt: Date.now()
+  };
+}
+
+function fileNotFoundIssue(sourcePath: string): ImageValidationIssue {
+  return { code: "file_not_found", message: `Image file not found: ${sourcePath}` };
+}
+
+function preparationFailedIssue(error: unknown): ImageValidationIssue {
+  return {
+    code: "unsupported_format",
+    message: `Failed to prepare image: ${unknownErrorMessage(error)}`,
+    remediation: "Try re-attaching via the attach button"
+  };
+}
+
+function conversionFailedIssue(sourceExt: string): ImageValidationIssue {
+  return {
+    code: "unsupported_format",
+    message: `Could not convert ${sourceExt} for vision (macOS sips failed)`,
+    remediation: "Re-export as PNG or JPEG, or open in Preview and export"
+  };
+}
+
+/** Why a stat'ed source cannot be ingested at all, or null. */
+function imageSourceProblem(sourceStats: Stats, sourceExt: string): ImageValidationIssue | null {
+  if (!sourceStats.isFile()) {
+    return { code: "unsupported_format", message: "Image source is not a regular file." };
+  }
+  if (sourceStats.size > MAX_IMAGE_SOURCE_BYTES) {
+    return {
+      code: "budget_size_exceeded",
+      message: `Image source exceeds the ${MAX_IMAGE_SOURCE_BYTES}-byte ingestion limit.`,
+      remediation: "Resize or compress the image before attaching it."
+    };
+  }
+  if (!ATTACHABLE_IMAGE_EXTENSIONS.has(sourceExt)) {
+    return {
+      code: "unsupported_format",
+      message: `Unsupported extension: ${sourceExt || "(none)"}`,
+      remediation: "Use PNG, JPG/JPEG, WEBP, HEIC/HEIF, AVIF, BMP, GIF, or TIFF"
+    };
+  }
+  return null;
+}
+
+/** The working copy's dimensions; a copy whose bytes are not that image is removed and named. */
+async function inspectWorkingImage(
+  workingPath: string,
+  mimeType: ImageAttachment["mimeType"],
+  sourceSize: number
+): Promise<{ width: number; height: number } | { issue: ImageValidationIssue }> {
+  const imageBuffer = await readFile(workingPath);
+  if (!imageBytesMatchMime(imageBuffer, mimeType)) {
+    await rm(workingPath, { force: true }).catch((error: unknown) => {
+      noteSuppressedError("image-ingestion-service.ingestFromPath-2", error, "best-effort");
+    });
+    return {
+      issue: {
+        code: "unsupported_format",
+        message: `Image bytes do not match the declared ${mimeType} format.`,
+        remediation: "Re-export the image as PNG or JPEG and attach it again."
+      }
+    };
+  }
+  let dimensions: { width?: number | undefined; height?: number | undefined };
+  try {
+    dimensions = imageSize().imageSize(imageBuffer);
+  } catch {
+    dimensions = {};
+  }
+  if (!dimensions.width || !dimensions.height) {
+    await rm(workingPath, { force: true }).catch((error: unknown) => {
+      noteSuppressedError("image-ingestion-service.ingestFromPath-3", error, "best-effort");
+    });
+    return {
+      issue: {
+        code: "unsupported_format",
+        message: `Not a readable image (${sourceSize} bytes) — the file may be a placeholder from an incomplete drag or copy`,
+        remediation: "Try re-attaching via the attach button"
+      }
+    };
+  }
+  return { width: dimensions.width, height: dimensions.height };
 }
 
 function imageBytesMatchMime(bytes: Buffer, mimeType: ImageAttachment["mimeType"]): boolean {
