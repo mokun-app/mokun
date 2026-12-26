@@ -30,7 +30,7 @@ import {
   type ObservedToolResult
 } from "../../utils/tool-call-context.js";
 import { extractDocumentArtifact } from "./extract-artifact.js";
-import { unitsForAnchor } from "./read-window.js";
+import { unitsForAnchor } from "./anchored-units.js";
 import type { RefAnchor } from "../../utils/document-ref.js";
 import type { DocumentArtifact } from "./types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";

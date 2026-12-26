@@ -134,11 +134,17 @@ function ownFormulaValue(cell: { value: unknown; formula?: string }): unknown {
 }
 
 /** Read one worksheet into an addressed sheet unit (or null when it is empty). */
-function readWorksheet(
+/** The non-empty rows of a sheet, read until the workbook's cell budget runs out. */
+function readSheetRows(
   worksheet: WorksheetLike,
-  sheetIndex: number,
   budget: { cells: number }
-): { unit: DocumentUnit | null; partial: boolean; uncalculated: number } {
+): {
+  rows: DocumentTableRow[];
+  hiddenRows: number[];
+  lastCol: number;
+  partial: boolean;
+  uncalculated: number;
+} {
   const rows: DocumentTableRow[] = [];
   const hiddenRows: number[] = [];
   let partial = false;
@@ -177,10 +183,11 @@ function readWorksheet(
       break;
     }
   }
-  if (rows.length === 0) return { unit: null, partial, uncalculated };
-  const columns = Array.from({ length: lastCol }, (_, i) => columnLetters(i + 1));
-  const name = String(worksheet.name ?? `Sheet${sheetIndex}`);
-  const quoted = /^[A-Za-z0-9_.]+$/.test(name) ? name : `'${name.replace(/'/g, "''")}'`;
+  return { rows, hiddenRows, lastCol, partial, uncalculated };
+}
+
+/** Cut every row to the used width, keep informative raw values and give it its ref. */
+function addressRows(rows: DocumentTableRow[], lastCol: number, quoted: string): void {
   for (const row of rows) {
     row.cells = row.cells.slice(0, lastCol);
     const rawValues = row.raw?.slice(0, lastCol);
@@ -195,6 +202,17 @@ function readWorksheet(
     }
     row.ref = `${quoted}!${formatRange({ firstRow: row.row, lastRow: row.row, firstCol: 1, lastCol })}`;
   }
+}
+
+/** The table sidecar of a sheet: its range, header row and hidden rows / columns. */
+function sheetTable(
+  worksheet: WorksheetLike,
+  sheet: { name: string; index: number },
+  rows: DocumentTableRow[],
+  hiddenRows: number[],
+  columns: string[]
+): { table: DocumentTable; range: string } {
+  const lastCol = columns.length;
   const hiddenColumns = columns.filter((_, i) => worksheet.getColumn(i + 1).hidden === true);
   const headerIndex = detectHeaderRowIndex(rows);
   const range = formatRange({
@@ -204,9 +222,9 @@ function readWorksheet(
     lastCol
   });
   const table: DocumentTable = {
-    sheet: name,
+    sheet: sheet.name,
     range,
-    index: sheetIndex,
+    index: sheet.index,
     columns,
     rows,
     ...(headerIndex !== undefined
@@ -215,6 +233,27 @@ function readWorksheet(
     ...(hiddenRows.length ? { hiddenRows } : {}),
     ...(hiddenColumns.length ? { hiddenColumns } : {})
   };
+  return { table, range };
+}
+
+function readWorksheet(
+  worksheet: WorksheetLike,
+  sheetIndex: number,
+  budget: { cells: number }
+): { unit: DocumentUnit | null; partial: boolean; uncalculated: number } {
+  const { rows, hiddenRows, lastCol, partial, uncalculated } = readSheetRows(worksheet, budget);
+  if (rows.length === 0) return { unit: null, partial, uncalculated };
+  const columns = Array.from({ length: lastCol }, (_, i) => columnLetters(i + 1));
+  const name = String(worksheet.name ?? `Sheet${sheetIndex}`);
+  const quoted = /^[A-Za-z0-9_.]+$/.test(name) ? name : `'${name.replace(/'/g, "''")}'`;
+  addressRows(rows, lastCol, quoted);
+  const { table, range } = sheetTable(
+    worksheet,
+    { name, index: sheetIndex },
+    rows,
+    hiddenRows,
+    columns
+  );
   const hidden = worksheet.state === "hidden" || worksheet.state === "veryHidden";
   const notes = [
     hidden ? "[hidden sheet]" : "",
