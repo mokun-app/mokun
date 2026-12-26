@@ -75,6 +75,17 @@ function n(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
+/** The speech bubble: a rounded body with a tail to the bottom left. */
+function calloutPath(l: number, t: number, r: number, b: number, w: number, h: number): string {
+  const body = t + h * 0.8;
+  const k = Math.max(0, Math.min(12, w / 4, (body - t) / 3));
+  return (
+    `M ${n(l + k)} ${n(t)} H ${n(r - k)} Q ${n(r)} ${n(t)} ${n(r)} ${n(t + k)} V ${n(body - k)} Q ${n(r)} ${n(body)} ${n(r - k)} ${n(body)} ` +
+    `H ${n(l + w * 0.36)} L ${n(l + w * 0.16)} ${n(b)} L ${n(l + w * 0.2)} ${n(body)} ` +
+    `H ${n(l + k)} Q ${n(l)} ${n(body)} ${n(l)} ${n(body - k)} V ${n(t + k)} Q ${n(l)} ${n(t)} ${n(l + k)} ${n(t)} Z`
+  );
+}
+
 /**
  * Outline in box-local pixels (0,0 = box top-left), inset by half the stroke
  * so the border stays inside the box. `radius` applies to roundRect.
@@ -139,15 +150,8 @@ export function shapePath(
         `M ${n(l)} ${n(t + ry)} A ${n(rx)} ${n(ry)} 0 0 0 ${n(r)} ${n(t + ry)}`
       );
     }
-    case "callout": {
-      const body = t + h * 0.8;
-      const k = Math.max(0, Math.min(12, w / 4, (body - t) / 3));
-      return (
-        `M ${n(l + k)} ${n(t)} H ${n(r - k)} Q ${n(r)} ${n(t)} ${n(r)} ${n(t + k)} V ${n(body - k)} Q ${n(r)} ${n(body)} ${n(r - k)} ${n(body)} ` +
-        `H ${n(l + w * 0.36)} L ${n(l + w * 0.16)} ${n(b)} L ${n(l + w * 0.2)} ${n(body)} ` +
-        `H ${n(l + k)} Q ${n(l)} ${n(body)} ${n(l)} ${n(body - k)} V ${n(t + k)} Q ${n(l)} ${n(t)} ${n(l + k)} ${n(t)} Z`
-      );
-    }
+    case "callout":
+      return calloutPath(l, t, r, b, w, h);
     case "blockArrow": {
       const head = Math.min(w * 0.4, h);
       const shaftTop = t + h * 0.25;
@@ -219,6 +223,32 @@ export function shapeTextBox(
   }
 }
 
+function calloutOutline(width: number, height: number): Array<{ x: number; y: number }> {
+  const body = height * 0.8;
+  return [
+    { x: 0, y: 0 },
+    { x: width, y: 0 },
+    { x: width, y: body },
+    { x: width * 0.36, y: body },
+    { x: width * 0.16, y: height },
+    { x: width * 0.2, y: body },
+    { x: 0, y: body }
+  ];
+}
+
+function blockArrowOutline(width: number, height: number): Array<{ x: number; y: number }> {
+  const head = Math.min(width * 0.4, height);
+  return [
+    { x: 0, y: height * 0.25 },
+    { x: width - head, y: height * 0.25 },
+    { x: width - head, y: 0 },
+    { x: width, y: height / 2 },
+    { x: width - head, y: height },
+    { x: width - head, y: height * 0.75 },
+    { x: 0, y: height * 0.75 }
+  ];
+}
+
 /**
  * The outline as a polygon in box-local pixels (curves sampled) — what a
  * connector end touches. A roundRect, cylinder, and line attach at their box.
@@ -281,30 +311,10 @@ export function shapeOutline(
         const k = index % 2 === 0 ? 1 : 0.46;
         return { x: cx + Math.cos(angle) * cx * k, y: cy + Math.sin(angle) * cy * k };
       });
-    case "callout": {
-      const body = height * 0.8;
-      return [
-        { x: 0, y: 0 },
-        { x: width, y: 0 },
-        { x: width, y: body },
-        { x: width * 0.36, y: body },
-        { x: width * 0.16, y: height },
-        { x: width * 0.2, y: body },
-        { x: 0, y: body }
-      ];
-    }
-    case "blockArrow": {
-      const head = Math.min(width * 0.4, height);
-      return [
-        { x: 0, y: height * 0.25 },
-        { x: width - head, y: height * 0.25 },
-        { x: width - head, y: 0 },
-        { x: width, y: cy },
-        { x: width - head, y: height },
-        { x: width - head, y: height * 0.75 },
-        { x: 0, y: height * 0.75 }
-      ];
-    }
+    case "callout":
+      return calloutOutline(width, height);
+    case "blockArrow":
+      return blockArrowOutline(width, height);
     default:
       return box;
   }
