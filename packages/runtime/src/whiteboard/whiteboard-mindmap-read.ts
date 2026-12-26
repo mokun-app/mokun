@@ -16,6 +16,7 @@ import { isRecord } from "../utils/unknown-record.js";
 import { parseJsonText } from "./whiteboard-input-coerce.js";
 
 import { truncate } from "../utils/text-utils.js";
+import { looseWords } from "./whiteboard-refs.js";
 import { WHITEBOARD_LIMITS } from "./whiteboard-spec-types.js";
 type Raw = Record<string, unknown>;
 
@@ -59,8 +60,6 @@ const TREE_KEYS = ["children", "branches"];
 /** `kind`/`type` values that name a mind map: mindmap, mind_map, mind-map, "mind map". */
 const MIND_KIND_RE = /^mind[\s_-]?map$/i;
 /** Local models JSON-stringify arrays and objects: accept both forms. */
-const coerceJson = (value: unknown): unknown => parseJsonText(value);
-
 /** `kind`/`type` keys of `raw` that name a mind map. */
 export function mindKindKeys(raw: Raw): string[] {
   return ["kind", "type"].filter((key) => {
@@ -82,7 +81,7 @@ export function isMindMapInput(value: unknown): value is Raw {
   )
     return true;
   const hasTree = TREE_KEYS.some((key) => {
-    const list = coerceJson(value[key]);
+    const list = parseJsonText(value[key]);
     return Array.isArray(list) && list.length > 0;
   });
   return hasTree && nodeWords(value) !== undefined;
@@ -100,7 +99,7 @@ export function nodeWords(raw: Raw): string | undefined {
 /** The key holding an item's children, and the list (an array, or a map `{"Features": ["a", "b"]}`). */
 export function childEntries(raw: Raw): { key?: string; list: unknown[] } {
   for (const key of MIND_CHILD_KEYS) {
-    const value = coerceJson(raw[key]);
+    const value = parseJsonText(raw[key]);
     if (Array.isArray(value)) return { key, list: value };
     if (isRecord(value))
       return { key, list: Object.entries(value).map(([text, children]) => ({ text, children })) };
@@ -119,7 +118,7 @@ interface ReadBudget {
 }
 
 function parseNode(value: unknown, depth: number, budget: ReadBudget): MindTree | undefined {
-  const input = coerceJson(value);
+  const input = parseJsonText(value);
   let text: string | undefined;
   let id: string | undefined;
   let children: unknown[] = [];
@@ -134,10 +133,10 @@ function parseNode(value: unknown, depth: number, budget: ReadBudget): MindTree 
       !text &&
       keys.length === 1 &&
       !MIND_CHILD_KEYS.includes(keys[0]!) &&
-      Array.isArray(coerceJson(input[keys[0]!]))
+      Array.isArray(parseJsonText(input[keys[0]!]))
     ) {
       text = keys[0]!;
-      children = coerceJson(input[keys[0]!]) as unknown[];
+      children = parseJsonText(input[keys[0]!]) as unknown[];
     }
   }
   if (!text) {
@@ -169,7 +168,7 @@ function parseChildren(
 ): void {
   let previous: MindTree | undefined;
   for (const child of children) {
-    const list = coerceJson(child);
+    const list = parseJsonText(child);
     if (Array.isArray(list)) {
       // A list with no node right before it belongs to nothing the model named.
       if (!previous) budget.unread += list.length;
@@ -192,14 +191,14 @@ export function parseMindMapInput(raw: Raw): {
 } {
   const budget: ReadBudget = { nodes: MIND_MAX_NODES, cut: 0, unread: 0, long: [] };
   const key = MIND_KEYS.find((item) => raw[item] !== undefined);
-  let value = key ? coerceJson(raw[key]) : undefined;
+  let value = key ? parseJsonText(raw[key]) : undefined;
   let rootRaw: Raw = { ...raw };
   for (const item of mindKindKeys(raw)) delete rootRaw[item];
   // `{type: "mindmap", root: {text, children}}`: with no topic named, the root object is the topic node.
   if (value === undefined || value === true) {
-    const rootKey = ["root", "topic", "center"].find((item) => isRecord(coerceJson(raw[item])));
+    const rootKey = ["root", "topic", "center"].find((item) => isRecord(parseJsonText(raw[item])));
     if (rootKey) {
-      value = coerceJson(raw[rootKey]);
+      value = parseJsonText(raw[rootKey]);
       delete rootRaw[rootKey];
     }
   }
@@ -209,7 +208,7 @@ export function parseMindMapInput(raw: Raw): {
     const inner = MIND_KEYS.find(
       (item) => value !== undefined && isRecord(value) && value[item] !== undefined
     );
-    value = inner ? coerceJson((value as Raw)[inner]) : undefined;
+    value = inner ? parseJsonText((value as Raw)[inner]) : undefined;
   }
   if (typeof value === "string") rootRaw.text = value;
   for (const item of MIND_KEYS) delete rootRaw[item];
@@ -224,9 +223,4 @@ export function treeWords(tree: MindTree | undefined, into = new Set<string>()):
   into.add(looseWords(tree.text));
   for (const child of tree.children) treeWords(child, into);
   return into;
-}
-
-/** Words compared without case and spacing. */
-export function looseWords(text: string): string {
-  return text.replace(/\s+/g, " ").trim().toLowerCase();
 }

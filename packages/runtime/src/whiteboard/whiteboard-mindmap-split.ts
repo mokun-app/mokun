@@ -5,25 +5,23 @@
  */
 
 import { isRecord } from "../utils/unknown-record.js";
-import { coerceWhiteboardInput, parseJsonText } from "./whiteboard-input-coerce.js";
+import { coerceWhiteboardInput, parseJsonText, without } from "./whiteboard-input-coerce.js";
 import { linkListTrees } from "./whiteboard-mindmap-links.js";
 import {
   childEntries,
   isMindMapInput,
-  looseWords,
   MIND_KEYS,
   mindKindKeys,
   nodeWords,
   parseMindMapInput,
   treeWords
 } from "./whiteboard-mindmap-read.js";
+import { looseWords } from "./whiteboard-refs.js";
 import { namedElementKind } from "./whiteboard-shorthand.js";
 
 type Raw = Record<string, unknown>;
 
 /** Local models JSON-stringify arrays and objects: accept both forms. */
-const coerceJson = (value: unknown): unknown => parseJsonText(value);
-
 /** A board input with its maps pulled out as ops, applied after the rest through the ops plane. */
 export interface MindMapSplit {
   rest: Raw;
@@ -32,12 +30,6 @@ export interface MindMapSplit {
   labels: string[];
   /** How the input was read: saved, but not as sent. */
   notes: string[];
-}
-
-function without(record: Raw, keys: ReadonlyArray<string>): Raw {
-  const next = { ...record };
-  for (const key of keys) delete next[key];
-  return next;
 }
 
 /**
@@ -50,7 +42,7 @@ function namedMaps(record: Raw): { items: Raw[]; keys: string[] } | undefined {
   const kinds = mindKindKeys(record);
   const childKey = childEntries(record).key;
   if (!key && !(kinds.length > 0 && childKey)) return undefined;
-  const value = key ? coerceJson(record[key]) : undefined;
+  const value = key ? parseJsonText(record[key]) : undefined;
   if (Array.isArray(value))
     return { items: (value as unknown[]).map((item) => ({ mindmap: item })), keys: [key!] };
   const topic =
@@ -81,7 +73,7 @@ function linkElements(
   elements: unknown,
   where: string
 ): { items?: unknown[]; deferred: Raw[] } {
-  const list = coerceJson(elements);
+  const list = parseJsonText(elements);
   if (!Array.isArray(list)) return { deferred: [] };
   const linked = linkListTrees(list, where);
   scan.notes.push(...linked.notes);
@@ -142,8 +134,8 @@ function splitFrame(scan: MapScan, frame: unknown, index: number): unknown {
   const own = namedMaps(frame);
   let next = own ? without(frame, own.keys) : frame;
   // A frame's `children` (no mind marker on it) are what it holds: its elements.
-  if (!own && next.elements === undefined && Array.isArray(coerceJson(next.children))) {
-    next = { ...without(next, ["children"]), elements: coerceJson(next.children) };
+  if (!own && next.elements === undefined && Array.isArray(parseJsonText(next.children))) {
+    next = { ...without(next, ["children"]), elements: parseJsonText(next.children) };
   }
   const named = typeof next.name === "string" && next.name.trim() ? next.name.trim() : undefined;
   const id = typeof next.id === "string" && next.id.trim() ? next.id.trim() : undefined;
@@ -211,7 +203,7 @@ export function splitMindMapInput(raw: Raw): MindMapSplit {
     const free = pullMaps(scan, items, undefined, "board elements");
     if (free) rest.elements = free;
   }
-  const frames = coerceJson(input.frames);
+  const frames = parseJsonText(input.frames);
   if (Array.isArray(frames)) {
     rest.frames = (frames as unknown[]).map((frame, index) => splitFrame(scan, frame, index));
   }

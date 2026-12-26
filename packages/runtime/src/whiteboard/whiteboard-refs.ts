@@ -50,7 +50,8 @@ export function boardItemIds(board: BoardItems): Set<string> {
   return ids;
 }
 
-function looseWords(text: string): string {
+/** Text with whitespace runs collapsed, trimmed and lower-cased. */
+export function looseWords(text: string): string {
   return text.replace(/\s+/g, " ").trim().toLowerCase();
 }
 

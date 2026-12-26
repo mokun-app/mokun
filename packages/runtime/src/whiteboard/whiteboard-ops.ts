@@ -19,7 +19,7 @@
  * same primitives as the full-spec merge. A bad op is reported, never silent.
  */
 
-import { asScalarString } from "../utils/unknown-record.js";
+import { asScalarString, isRecord } from "../utils/unknown-record.js";
 import { WhiteboardEditSession, type WhiteboardEditResult } from "./whiteboard-edit.js";
 import { mergeWhiteboardSpec } from "./whiteboard-edit-merge.js";
 import { coerceWhiteboardInput, parseJsonText } from "./whiteboard-input-coerce.js";
@@ -34,17 +34,13 @@ import { OP_ALIASES, WHITEBOARD_OP_NAMES } from "./whiteboard-op-names.js";
 
 type Raw = Record<string, unknown>;
 
-function isRaw(value: unknown): value is Raw {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
 /**
  * Local models often JSON-stringify arrays — the op list, one op, or a list
  * inside an op (`points`, `elements`, a `{x, y}` end): accept every form.
  */
 export function coerceWhiteboardOps(value: unknown): unknown[] {
   const parsed = coerceWhiteboardInput(value);
-  const list = Array.isArray(parsed) ? parsed : isRaw(parsed) ? [parsed] : [];
+  const list = Array.isArray(parsed) ? parsed : isRecord(parsed) ? [parsed] : [];
   return list.map((op) => coerceWhiteboardInput(parseJsonText(op, "object")));
 }
 
@@ -311,7 +307,7 @@ function applyOp(
   index: number,
   label: string
 ): void {
-  if (!isRaw(value)) {
+  if (!isRecord(value)) {
     session.errors.push(`${label}: not an object`);
     return;
   }
@@ -348,7 +344,7 @@ function applyOp(
       const board = strip(raw, "title");
       const merged = mergeWhiteboardSpec(session.spec, {
         ...(raw.title !== undefined ? { title: raw.title } : {}),
-        board: isRaw(raw.board) ? raw.board : board
+        board: isRecord(raw.board) ? raw.board : board
       });
       session.dropped.push(...merged.dropped.map((note) => `${label}: ${note}`));
       session.spec.title = merged.spec.title;

@@ -78,7 +78,7 @@ function normalizeContent(value: unknown): string | WhiteboardText {
   return "";
 }
 
-export type Flowed =
+type Flowed =
   | ((size: { width?: number; height: number }) => {
       x: number;
       y: number;

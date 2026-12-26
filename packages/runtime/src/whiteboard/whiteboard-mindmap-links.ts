@@ -6,7 +6,9 @@
 
 import { isRecord } from "../utils/unknown-record.js";
 import { WHITEBOARD_MIND_MAP_FORM, WHITEBOARD_MIND_NODE_OP } from "./whiteboard-element-forms.js";
-import { childEntries, looseWords, MIND_CHILD_KEYS, nodeWords } from "./whiteboard-mindmap-read.js";
+import { without } from "./whiteboard-input-coerce.js";
+import { childEntries, MIND_CHILD_KEYS, nodeWords } from "./whiteboard-mindmap-read.js";
+import { looseWords } from "./whiteboard-refs.js";
 
 type Raw = Record<string, unknown>;
 
@@ -38,12 +40,6 @@ function parentRef(raw: Raw): string | undefined {
     if (typeof value === "number" && Number.isFinite(value)) return String(value);
   }
   return undefined;
-}
-
-function without(raw: Raw, keys: ReadonlyArray<string>): Raw {
-  const next = { ...raw };
-  for (const key of keys) delete next[key];
-  return next;
 }
 
 /** Per item with id-ref children: its children in order — another item's index, or a literal child. */

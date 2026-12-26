@@ -95,7 +95,8 @@ const BOARD_COLOR_ALIASES = ["background", "backgroundColor", "background_color"
 /** Spec keys a model nests under `board` ({board: {title, frames}}): they belong one level up. */
 const SPEC_KEYS_UNDER_BOARD = ["title", "frames", "elements", "connectors", "tweaks", "comments"];
 
-function without(record: Raw, keys: ReadonlyArray<string>): Raw {
+/** `record` without `keys`. */
+export function without(record: Raw, keys: ReadonlyArray<string>): Raw {
   const next = { ...record };
   for (const key of keys) delete next[key];
   return next;

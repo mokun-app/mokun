@@ -18,7 +18,7 @@ import { sameRich, type htmlToRich } from "./rich-text.js";
 import { storedSize, type TextTarget } from "./text-edit-target.js";
 
 /** What the closing field held. */
-export interface FieldResult {
+interface FieldResult {
   target: TextTarget;
   isNew: boolean;
   original: string | WhiteboardText;

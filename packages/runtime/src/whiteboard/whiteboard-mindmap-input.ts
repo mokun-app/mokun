@@ -29,8 +29,8 @@ import {
   type MindLayoutNode,
   type MindPlacement
 } from "./whiteboard-mindmap-tree-layout.js";
+import { looseWords } from "./whiteboard-refs.js";
 import {
-  looseWords,
   MIND_MAX_DEPTH,
   MIND_MAX_NODES,
   parseMindMapInput,
