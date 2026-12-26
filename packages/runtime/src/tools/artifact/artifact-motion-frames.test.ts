@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  analyzeTextBoxes,
   blankFirstFrame,
   deadStretches,
   deadStretchMinSpan,
@@ -10,9 +9,7 @@ import {
   revisitTimes,
   scrubbedBackFindings,
   type PictureEntry,
-  stageDistortion,
   type FrameSample,
-  type StageBox,
   type TextBox
 } from "./artifact-motion-frames.js";
 
@@ -135,124 +132,6 @@ describe("dead stretches", () => {
     expect(
       deadStretches([moving(0, 0), moving(0.5, 1), moving(1, 1), moving(1.5, 2), moving(2, 3)])
     ).toEqual([]);
-  });
-});
-
-describe("text boxes at rest", () => {
-  const rest = (...boxes: TextBox[]): FrameSample[] => [sample(1, boxes), sample(1.5, boxes)];
-
-  it("flags two resting text boxes laid over each other", () => {
-    const found = analyzeTextBoxes(rest(box("title", 100, 100), box("lede", 140, 120)));
-    expect(found).toHaveLength(1);
-    expect(found[0]).toMatchObject({ code: "text_overlap", at: 1.5 });
-    expect(found[0]!.line).toContain("p.title and p.lede overlap by");
-  });
-
-  it("does not flag a styled word against the heading that holds it", () => {
-    // "After" in <span class="accent"> inside the heading's own text: one block of text.
-    const heading = box("title", 100, 100);
-    const accent = box("accent", 110, 104, { within: [heading.key] });
-    expect(analyzeTextBoxes(rest(heading, accent))).toEqual([]);
-  });
-
-  it("does not flag boxes that are apart, moving, or faded", () => {
-    expect(analyzeTextBoxes(rest(box("a", 100, 100), box("b", 100, 300)))).toEqual([]);
-    const moving: FrameSample[] = [
-      sample(1, [box("a", 100, 100), box("b", 100, 100)]),
-      sample(1.5, [box("a", 100, 100), box("b", 160, 100)])
-    ];
-    expect(analyzeTextBoxes(moving)).toEqual([]);
-    expect(
-      analyzeTextBoxes(rest(box("a", 100, 100), box("b", 120, 110, { opacity: 0.2 })))
-    ).toEqual([]);
-  });
-
-  it("flags text partly outside its clip, but not text parked off the stage", () => {
-    const clip = { x: 0, y: 0, w: 400, h: 800 };
-    const cut = analyzeTextBoxes(rest(box("wide", 250, 100, { clip })));
-    expect(cut[0]).toMatchObject({ code: "text_cut_off" });
-    expect(cut[0]!.line).toContain("50% hidden");
-    expect(analyzeTextBoxes(rest(box("parked", 900, 100, { clip })))).toEqual([]);
-    expect(analyzeTextBoxes(rest(box("inside", 50, 100, { clip })))).toEqual([]);
-  });
-
-  describe("against the stage element", () => {
-    const stageBox: StageBox = { name: "div#stage", x: 0, y: 0, w: 1280, h: 720, declared: null };
-    const open = { x: 0, y: 0, w: 4000, h: 800 };
-    const onStage = (...boxes: TextBox[]): FrameSample[] =>
-      [1, 1.5].map((at) => ({ ...sample(at, boxes), stage: stageBox }));
-
-    it("flags text of the stage that runs off its box, and says so", () => {
-      const found = analyzeTextBoxes(
-        onStage(box("title", 1200, 100, { clip: open, inStage: true }))
-      );
-      expect(found).toEqual([
-        expect.objectContaining({
-          code: "text_cut_off",
-          at: 1.5,
-          line: expect.stringContaining("p.title runs off the stage (73% outside)")
-        })
-      ]);
-    });
-
-    it("leaves text inside the stage, parked beyond it, or outside the stage element alone", () => {
-      expect(analyzeTextBoxes(onStage(box("in", 100, 100, { clip: open, inStage: true })))).toEqual(
-        []
-      );
-      expect(
-        analyzeTextBoxes(onStage(box("parked", 1500, 100, { clip: open, inStage: true })))
-      ).toEqual([]);
-      expect(
-        analyzeTextBoxes(onStage(box("caption", 1200, 100, { clip: open, inStage: false })))
-      ).toEqual([]);
-      expect(analyzeTextBoxes(onStage(box("caption", 1200, 100, { clip: open })))).toEqual([]);
-    });
-
-    it("reports a box cut by a clipping container once, not twice", () => {
-      const clip = { x: 0, y: 0, w: 1300, h: 800 };
-      const found = analyzeTextBoxes(onStage(box("wide", 1200, 100, { clip, inStage: true })));
-      expect(found).toHaveLength(1);
-    });
-  });
-
-  it("flags text covered by an opaque element and names it", () => {
-    const found = analyzeTextBoxes(rest(box("price", 100, 100, { coveredBy: "div.card" })));
-    expect(found).toEqual([
-      expect.objectContaining({ code: "text_covered", line: expect.stringContaining("div.card") })
-    ]);
-  });
-
-  it("reports each problem once, at its first resting sample", () => {
-    const samples = [
-      sample(1, [box("a", 100, 100), box("b", 120, 100)]),
-      sample(1.5, [box("a", 100, 100), box("b", 120, 100)]),
-      sample(2, [box("a", 100, 100), box("b", 120, 100)])
-    ];
-    const found = analyzeTextBoxes(samples);
-    expect(found).toHaveLength(1);
-    expect(found[0]!.at).toBe(1.5);
-  });
-});
-
-describe("stage distortion", () => {
-  const at = (stage: StageBox | null): FrameSample[] => [{ ...sample(0), stage }];
-  const declared = { w: 1920, h: 1080 };
-
-  it("names a stage that renders in another aspect than it declares", () => {
-    const found = stageDistortion(at({ name: "div#stage", x: 0, y: 40, w: 853, h: 720, declared }));
-    expect(found).toMatchObject({ code: "stage_distorted", at: 0 });
-    expect(found!.line).toContain("declared 1920×1080 but renders 853×720");
-    expect(found!.line).toContain("flex: none");
-  });
-
-  it("accepts a scaled stage in its own aspect, an undeclared stage and no stage", () => {
-    expect(
-      stageDistortion(at({ name: "div#stage", x: 0, y: 40, w: 1280, h: 720, declared }))
-    ).toBeNull();
-    expect(
-      stageDistortion(at({ name: "div#stage", x: 0, y: 0, w: 853, h: 720, declared: null }))
-    ).toBeNull();
-    expect(stageDistortion(at(null))).toBeNull();
   });
 });
 

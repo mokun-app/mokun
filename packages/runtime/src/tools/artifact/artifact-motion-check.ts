@@ -14,19 +14,21 @@ import { isRecord } from "../../utils/unknown-record.js";
 import { resolveFilmViewport } from "./artifact-film-viewport.js";
 import { captureArtifactStills } from "./artifact-stills.js";
 import {
-  analyzeTextBoxes,
   blankFirstFrame,
   deadStretches,
   motionSampleTimes,
-  replacedTransformFindings,
   revisitTimes,
   scrubbedBackFindings,
-  stageDistortion,
   type FrameSample,
   type PictureEntry,
   type ReplacedTransform,
   type TextBox
 } from "./artifact-motion-frames.js";
+import {
+  analyzeTextBoxes,
+  replacedTransformFindings,
+  stageDistortion
+} from "./artifact-motion-layout.js";
 import { parseStageBox } from "./artifact-motion-geometry.js";
 import { PICTURE_STATE_SCRIPT, TEXT_BOXES_SCRIPT } from "./artifact-motion-probe.js";
 import {

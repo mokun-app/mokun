@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  analyzeTextBoxes,
-  replacedTransformFindings,
-  type FrameSample,
-  type StageBox,
-  type TextBox
-} from "./artifact-motion-frames.js";
+import type { FrameSample, StageBox, TextBox } from "./artifact-motion-frames.js";
+import { analyzeTextBoxes, replacedTransformFindings } from "./artifact-motion-layout.js";
 import {
   boxSpan,
   frameName,
