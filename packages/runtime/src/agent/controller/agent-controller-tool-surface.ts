@@ -20,21 +20,21 @@ import {
 } from "../../tools/chat-tool-profiles.js";
 import { resolveChatDeferredToolNames } from "../../tools/chat-tool-surface.js";
 import { ControllerMcpSurface } from "./controller-mcp-surface.js";
-import { mcpActivationPoolFromTools } from "../../tools/mcp-tool-policy.js";
+import type { McpServerHold } from "../../tools/mcp-server-hold.js";
 import { parseMcpServerId } from "../../tools/mcp-tool-names.js";
 import {
   prepareControllerTools,
   readChatProjectFacts,
-  type ChatProjectFacts
+  type ChatProjectFacts,
+  type ToolDiagnostics
 } from "../prepare-tools.js";
 import { buildFrozenWireToolSpecs } from "../../tools/wire-tool-specs.js";
 import { sharesSerialLane } from "../../provider/serving-slots.js";
 import { withSerialLaneNote } from "../spawn-sub-agent-tool.js";
 import { readCodeSessionFacts, resolveCodeDeferredToolNames } from "../code-surface-policy.js";
 import { CHAT_SURFACE_SENTINEL } from "../prepare-tools-shared.js";
-import { matchDeclaredMcpServersToPool } from "../../skills/skill-tool-vocabulary-declared.js";
 
-export class ControllerToolSurface extends ControllerMcpSurface {
+export class ControllerToolSurface {
   /**
    * Router tool names already exposed in this session, in first-exposure order.
    * Keeps the tool surface monotonic so a follow-up never drops or reorders the
@@ -94,11 +94,70 @@ export class ControllerToolSurface extends ControllerMcpSurface {
    */
   private sessionSerialSubAgents: boolean | undefined;
 
+  /** Task-enabled, pinned and held MCP servers, and the diagnostics snapshot. */
+  private readonly mcp: ControllerMcpSurface;
+
   constructor(
-    deps: AgentControllerDeps,
+    private readonly deps: AgentControllerDeps,
     private readonly store: AgentStore
   ) {
-    super(deps);
+    this.mcp = new ControllerMcpSurface(deps);
+  }
+
+  get toolDiagnostics(): ToolDiagnostics {
+    return this.mcp.toolDiagnostics;
+  }
+
+  get taskEnabledMcpServers(): Set<string> {
+    return this.mcp.taskEnabledMcpServers;
+  }
+
+  set taskEnabledMcpServers(servers: Set<string>) {
+    this.mcp.taskEnabledMcpServers = servers;
+  }
+
+  get sessionComposerMcpPins(): Set<string> {
+    return this.mcp.sessionComposerMcpPins;
+  }
+
+  set sessionComposerMcpPins(pins: Set<string>) {
+    this.mcp.sessionComposerMcpPins = pins;
+  }
+
+  get mcpServerHold(): McpServerHold {
+    return this.mcp.mcpServerHold;
+  }
+
+  applyMcpToolsUpdate(...update: Parameters<ControllerMcpSurface["applyMcpToolsUpdate"]>): void {
+    this.mcp.applyMcpToolsUpdate(...update);
+  }
+
+  applyMcpDisabledTools(disabledToolsByServer: Record<string, string[]>): void {
+    this.mcp.applyMcpDisabledTools(disabledToolsByServer);
+  }
+
+  stripMcpServer(serverId: string): boolean {
+    return this.mcp.stripMcpServer(serverId);
+  }
+
+  isMcpServerAvailable(serverId: string): boolean {
+    return this.mcp.isMcpServerAvailable(serverId);
+  }
+
+  refreshMcpCatalogSnapshot(): void {
+    this.mcp.refreshMcpCatalogSnapshot();
+  }
+
+  resolveMcpUnavailableServers(): string[] {
+    return this.mcp.resolveMcpUnavailableServers();
+  }
+
+  seedAutoAttachedMcpServers(serverIds: Iterable<string>): void {
+    this.mcp.seedAutoAttachedMcpServers(serverIds);
+  }
+
+  setInspectorTaskEnabledMcpServers(servers: string[]): void {
+    this.mcp.setInspectorTaskEnabledMcpServers(servers);
   }
 
   /**
@@ -113,27 +172,8 @@ export class ControllerToolSurface extends ControllerMcpSurface {
       const event = log[index];
       if (event?.type === "created") usedToolNames.push(event.toolName);
     }
-    this.mcpServerHold.noteUsedToolNames(usedToolNames);
-    this.mcpServerHold.pruneUnused();
+    this.mcp.releaseUnusedServers(usedToolNames);
     this.autoSurfaceUseWatermark = log.length;
-
-    const pinned = new Set([
-      ...this.sessionComposerMcpPins,
-      ...(this.deps.getChatMcpServers?.() ?? [])
-    ]);
-    const skillMcpKeep = matchDeclaredMcpServersToPool(
-      this.deps.skillService?.getActiveSkillDeclaredMcpServers?.() ?? [],
-      mcpActivationPoolFromTools(this.deps.mcpTools, this.deps.mcpDisabledServerNames)
-    );
-    const keep = new Set<string>([
-      ...pinned,
-      ...(this.inspectorTaskEnabledMcpServers ?? []),
-      ...this.mcpServerHold.active(),
-      ...skillMcpKeep
-    ]);
-    for (const server of [...this.taskEnabledMcpServers]) {
-      if (!keep.has(server)) this.taskEnabledMcpServers.delete(server);
-    }
     this.sessionExposedToolNames = this.sessionExposedToolNames.filter((name) => {
       const server = parseMcpServerId(name);
       return server ? this.taskEnabledMcpServers.has(server) : true;
@@ -147,13 +187,10 @@ export class ControllerToolSurface extends ControllerMcpSurface {
    * silently reshape the next session's tool block.
    */
   resetForSession(): void {
-    this.mcpServerHold.clear();
+    this.mcp.resetForSession();
     this.mcpDescriptionPins.clear();
     this.sessionExposedToolNames = [];
-    this.inspectorTaskEnabledMcpServers = null;
-    this.sessionComposerMcpPins.clear();
     this.autoSurfaceUseWatermark = 0;
-    this.taskEnabledMcpServers.clear();
     this.deferredBuiltinTools = [];
     this.deferredWireCards.clear();
     this.sessionDeferred = undefined;
@@ -276,7 +313,7 @@ export class ControllerToolSurface extends ControllerMcpSurface {
       deferredToolNotice: [...deferredToolNames].sort(),
       chatProjectFacts: this.sessionChatProjectFacts
     });
-    this.toolDiagnostics = result.toolDiagnostics;
+    this.mcp.toolDiagnostics = result.toolDiagnostics;
     const deferred = result.subAgentTools.filter((tool) => deferredToolNames.has(tool.name));
     this.cacheDeferredWireCards(result.routerTools, deferred, chatSurface);
     this.deferredBuiltinTools = deferred.map((tool) => ({

@@ -8,6 +8,7 @@ import {
 } from "../../tools/mcp-tool-policy.js";
 import { parseMcpServerId } from "../../tools/mcp-tool-names.js";
 import { summarizeMcpServers, type ToolDiagnostics } from "../prepare-tools.js";
+import { matchDeclaredMcpServersToPool } from "../../skills/skill-tool-vocabulary-declared.js";
 
 function emptyToolDiagnostics(): ToolDiagnostics {
   return {
@@ -34,6 +35,24 @@ function emptyToolDiagnostics(): ToolDiagnostics {
 }
 
 /**
+ * What the MCP surface reads from the controller's dependencies. The server and
+ * tool lists are also written here: a hot reload or a circuit-open strip
+ * replaces them for every reader of the same object.
+ */
+export type McpSurfaceDeps = Pick<
+  AgentControllerDeps,
+  | "mcpTools"
+  | "pinnedMcpToolNames"
+  | "mcpConfiguredServerNames"
+  | "mcpConnectedServerNames"
+  | "mcpDisabledServerNames"
+  | "mcpDisabledToolsByServer"
+  | "getMcpUnavailableServers"
+  | "getChatMcpServers"
+  | "skillService"
+>;
+
+/**
  * The MCP half of a conversation's tool surface: which servers are task-enabled,
  * pinned or held, and the catalog snapshot the GUI reads.
  */
@@ -53,7 +72,43 @@ export class ControllerMcpSurface {
   sessionComposerMcpPins = new Set<string>();
   /** MCP servers the model loaded mid-session, held until compaction. */
   mcpServerHold = new McpServerHold();
-  constructor(protected readonly deps: AgentControllerDeps) {}
+
+  constructor(private readonly deps: McpSurfaceDeps) {}
+
+  /** Session switch: enables, pins and holds belong to the conversation that made them. */
+  resetForSession(): void {
+    this.mcpServerHold.clear();
+    this.inspectorTaskEnabledMcpServers = null;
+    this.sessionComposerMcpPins.clear();
+    this.taskEnabledMcpServers.clear();
+  }
+
+  /**
+   * Compaction: release the task-enabled servers nothing pins and nothing used
+   * this epoch. `usedToolNames` are the tool calls made since the last prune.
+   */
+  releaseUnusedServers(usedToolNames: readonly string[]): void {
+    this.mcpServerHold.noteUsedToolNames(usedToolNames);
+    this.mcpServerHold.pruneUnused();
+
+    const pinned = new Set([
+      ...this.sessionComposerMcpPins,
+      ...(this.deps.getChatMcpServers?.() ?? [])
+    ]);
+    const skillMcpKeep = matchDeclaredMcpServersToPool(
+      this.deps.skillService?.getActiveSkillDeclaredMcpServers?.() ?? [],
+      this.resolveMcpActivationPool()
+    );
+    const keep = new Set<string>([
+      ...pinned,
+      ...(this.inspectorTaskEnabledMcpServers ?? []),
+      ...this.mcpServerHold.active(),
+      ...skillMcpKeep
+    ]);
+    for (const server of [...this.taskEnabledMcpServers]) {
+      if (!keep.has(server)) this.taskEnabledMcpServers.delete(server);
+    }
+  }
 
   /** Hot-reloaded MCP tool set (toggle / add / remove server). */
   applyMcpToolsUpdate(
@@ -157,7 +212,7 @@ export class ControllerMcpSurface {
   }
 
   /** Connected minus settings-disabled — the only servers a session or the model may load. */
-  protected resolveMcpActivationPool(): Set<string> {
+  private resolveMcpActivationPool(): Set<string> {
     return mcpActivationPoolFromTools(this.deps.mcpTools, this.deps.mcpDisabledServerNames);
   }
 
