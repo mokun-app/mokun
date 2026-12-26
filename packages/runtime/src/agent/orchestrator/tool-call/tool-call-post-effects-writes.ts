@@ -11,7 +11,10 @@ import { normalizeWorkspaceRelPath } from "../../../workspace/workspace-scan-uti
 import { isGreenfieldScaffoldPath } from "../../../tools/stack-bootstrap/scaffold-guard.js";
 import { isMatchingRecoveryPath } from "../../policy/anchor-recovery-policy.js";
 import { isHarnessScratchPath } from "../../../workspace/harness-owned-paths.js";
-import { fingerprintAppendContent } from "../../turn/tool-call/tool-call-parsing.js";
+import {
+  fingerprintAppendContent,
+  parseWriteToolPaths
+} from "../../turn/tool-call/tool-call-parsing.js";
 import { buildWriteLedgerMessage } from "../../turn/write/write-ledger-message.js";
 import {
   buildWriteChurnRecoveryMode,
@@ -188,10 +191,7 @@ export function bookObservedToolWrites(ctx: PostEffectContext): void {
 
 /** A write that succeeded resolves the standing contract it was asked for. */
 function clearRecoveryByWrite(ctx: PostEffectContext, completedPaths: string[]): void {
-  if (
-    completedPaths.length > 0 &&
-    shouldClearRecoveryOnSuccessfulWrite(ctx.loopCtx.activeRecoveryMode, completedPaths)
-  ) {
+  if (shouldClearRecoveryOnSuccessfulWrite(ctx.loopCtx.activeRecoveryMode, completedPaths)) {
     ctx.loopCtx.clearRecoveryMode();
   }
 }
@@ -211,14 +211,21 @@ function clearAnchorRecoveryByWrite(ctx: PostEffectContext, writtenPaths: string
 }
 
 /**
- * A previewed write resolves the model's repair state as a successful one does.
- * Nothing landed, so it is not booked, verified or counted as a workspace change.
+ * A previewed call of a writing tool resolves the model's repair state as its
+ * success would and starts the turn cycle over. Its paths come from its
+ * arguments only, so a path-bound repair stands when the tool names its target
+ * in its result alone. Nothing landed: no booking, check or workspace change.
  */
 export function settlePreviewedWrites(ctx: PostEffectContext): void {
-  const paths = ctx.regularCalls.flatMap((tc, index) => {
-    const res = ctx.results[index];
-    return res?.simulated ? (landedWritePaths(tc, res) ?? []) : [];
-  });
+  const writes = ctx.regularCalls.filter(
+    (tc, index) =>
+      ctx.results[index]?.simulated && toolCallWritesFiles(tc.function.name, tc.function.arguments)
+  );
+  if (writes.length === 0) return;
+  ctx.loopGuard?.notchPreviewedWrite(writes);
+  const paths = writes.flatMap((tc) =>
+    parseWriteToolPaths(tc.function.name, tc.function.arguments)
+  );
   for (const p of paths) clearEditRecoveryForPath(ctx.loopCtx.editRecovery, p);
   clearRecoveryByWrite(ctx, paths);
   clearAnchorRecoveryByWrite(ctx, paths);
@@ -317,7 +324,7 @@ export function collectAndAnnounceWrites(ctx: PostEffectContext): WriteBatchSumm
   ctx.loopGuard?.notchWorkspaceMutation();
   // A partial replace did not land in full: it satisfies nothing for its own path.
   const completedPaths = successfulWrites.filter((w) => !w.partial).map((w) => w.path);
-  clearRecoveryByWrite(ctx, completedPaths);
+  if (completedPaths.length > 0) clearRecoveryByWrite(ctx, completedPaths);
   // After the generic clear, so a churn verdict from THIS batch survives it —
   // a write is exactly what a churning run keeps producing.
   armWriteChurnRecovery(ctx, churn);

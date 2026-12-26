@@ -113,6 +113,7 @@ export class LoopGuard {
   private consecutiveTrulyEmptyTurns = 0;
   private warnedRepetition = false;
   private warnedTurnCycle = false;
+  private previewedSigs = new Set<string>();
 
   /** `keepProgramRun`: a recovery clears the streak of calls that did not execute, not the run of failing programs (only a success ends that). */
   reset(options: { keepProgramRun?: true } = {}) {
@@ -126,6 +127,7 @@ export class LoopGuard {
     this.consecutiveTrulyEmptyTurns = 0;
     this.warnedRepetition = false;
     this.warnedTurnCycle = false;
+    this.previewedSigs.clear();
   }
 
   recordTurn(hasToolCalls: boolean) {
@@ -288,6 +290,19 @@ export class LoopGuard {
     this.recentToolSigs = [];
     this.warnedRepetition = false;
     this.observation = null;
+    this.recentTurnCycles = [];
+    this.warnedTurnCycle = false;
+  }
+
+  /**
+   * The model previewed a write: it acted, so the turn cycle starts over. The
+   * identical-call ring stays, and a preview already given starts nothing over,
+   * as a rewrite of the same content changes nothing.
+   */
+  notchPreviewedWrite(toolCalls: ProviderToolCall[]): void {
+    const fresh = toolCalls.map(callFingerprint).filter((sig) => !this.previewedSigs.has(sig));
+    if (fresh.length === 0) return;
+    for (const sig of fresh) this.previewedSigs.add(sig);
     this.recentTurnCycles = [];
     this.warnedTurnCycle = false;
   }

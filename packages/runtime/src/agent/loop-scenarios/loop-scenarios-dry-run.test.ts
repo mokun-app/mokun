@@ -12,7 +12,14 @@ import { createDryRunMiddleware, type DryRunSession } from "../agent-runs/dry-ru
 import { AgentOrchestrator } from "../orchestrator/orchestrator.js";
 import type { ToolMiddleware } from "../tool-middleware.js";
 import { RECOVERY_BUDGETS } from "../turn/run/recovery-budgets.js";
-import { createLoopRecorder, ScriptedGateway, type ScriptedTurn } from "./scripted-gateway.js";
+import {
+  contentChunk,
+  createLoopRecorder,
+  finishChunk,
+  ScriptedGateway,
+  toolCallChunk,
+  type ScriptedTurn
+} from "./scripted-gateway.js";
 
 const PARAMETERS = {
   type: "object",
@@ -130,6 +137,42 @@ describe("loop — a previewed call is a success that changed nothing", () => {
   it("still stops an identical previewed write sent again and again", async () => {
     const result = await run([...Array<ScriptedTurn>(8).fill(write(0)), ANSWER], "preview");
     expect(result.recoveries).toContain("identical_tool_call_warn");
+  });
+
+  const look = (text: string, name: string, args: Record<string, unknown>): ScriptedTurn => ({
+    chunks: [
+      contentChunk(text),
+      toolCallChunk({ name, arguments: args, id: `${name}-${JSON.stringify(args)}` }),
+      finishChunk("tool_calls")
+    ]
+  });
+  /** Read, edit, read again, with the same words around each step. */
+  const editLoop = (edit: (index: number) => string) =>
+    Array.from({ length: 5 }, (_, index) => [
+      look(
+        "Let me look at the current contents of the base module again before I make the next change to it.",
+        "workspace_read",
+        {
+          path: "notes.txt"
+        }
+      ),
+      look(
+        "Now I will change the next line of the base module so that it matches the plan I described.",
+        "workspace_create",
+        {
+          path: "base.txt",
+          content: edit(index)
+        }
+      )
+    ]).flat();
+
+  it("starts the turn cycle over for each previewed edit", async () => {
+    await expectFinished(editLoop((index) => `v${index}`));
+  });
+
+  it("does not for the same edit previewed again", async () => {
+    const result = await run([...editLoop(() => "v1"), ANSWER], "preview");
+    expect(result.recoveries).toContain("reasoning_tool_cycle");
   });
 
   it("still charges arguments the airlock refuses as a refused batch", async () => {

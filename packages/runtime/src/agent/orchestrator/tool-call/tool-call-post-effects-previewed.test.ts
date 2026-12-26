@@ -5,24 +5,31 @@
 import { describe, expect, it, vi } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 
-import { buildWriteRecoveryMode } from "../../policy/recovery/recovery-mode.js";
+import {
+  buildExploreRecoveryMode,
+  buildWriteRecoveryMode
+} from "../../policy/recovery/recovery-mode.js";
 import { LoopGuard } from "../loop-guards.js";
 import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { applyRegularToolPostEffects } from "./tool-call-post-effects.js";
 
 const PREVIEW = "[dry run] not run: the user is previewing this agent.";
 
-async function previewedBatch() {
+type Call = readonly [string, Record<string, unknown>];
+
+const BATCH: readonly Call[] = [
+  ["workspace_create", { path: "src/a.ts", content: "x" }],
+  ["workspace_verify_project", {}],
+  ["run_analysis", { path: "data.csv", code: "rows.length" }]
+];
+
+async function previewedBatch(batch: readonly Call[] = BATCH) {
   const workspaceRoot = await makeTempDir("mokun-previewed-effects-");
   const loopCtx = new LoopTurnContext();
-  const calls = [
-    ["workspace_create", { path: "src/a.ts", content: "x" }],
-    ["workspace_verify_project", {}],
-    ["run_analysis", { path: "data.csv", code: "rows.length" }]
-  ].map(([name, args], index) => ({
+  const calls = batch.map(([name, args], index) => ({
     id: `call-${index}`,
     type: "function" as const,
-    function: { name: name as string, arguments: JSON.stringify(args) }
+    function: { name, arguments: JSON.stringify(args) }
   }));
   const results = calls.map((call) => ({
     id: call.id,
@@ -76,5 +83,30 @@ describe("post-effects of a previewed batch", () => {
     expect(loopCtx.activeRecoveryMode).toBeFalsy();
     expect(loopCtx.qaGateState.anchorRecoveryRequired).toBe(false);
     expect(retireRunControl).toHaveBeenCalledWith("write-recovery");
+  });
+
+  it.each([
+    ["a tool that names its target in its arguments", "workspace_create"],
+    ["a tool that reports its target in its result", "create_document"]
+  ])("resolves a repair bound to no path: %s", async (_, name) => {
+    const { loopCtx, run } = await previewedBatch([[name, { path: "a.docx" }]]);
+    loopCtx.armRecoveryMode(buildExploreRecoveryMode(6));
+    expect(loopCtx.activeRecoveryMode).toBeTruthy();
+    await run();
+    expect(loopCtx.activeRecoveryMode).toBeFalsy();
+  });
+
+  it("leaves a path-bound repair standing without its path", async () => {
+    const { loopCtx, run } = await previewedBatch([["create_document", { title: "Plan" }]]);
+    loopCtx.armRecoveryMode(buildWriteRecoveryMode("src/a.ts", "replace"));
+    await run();
+    expect(loopCtx.activeRecoveryMode?.kind).toBe("write_recovery");
+  });
+
+  it("leaves the repair standing for a call that writes nothing", async () => {
+    const { loopCtx, run } = await previewedBatch([["shell_exec", { command: "ls" }]]);
+    loopCtx.armRecoveryMode(buildExploreRecoveryMode(6));
+    await run();
+    expect(loopCtx.activeRecoveryMode).toBeTruthy();
   });
 });
