@@ -1,4 +1,5 @@
 import type { HtmlArtifactComment } from "../../chat/artifact-comments.js";
+import type { DesignErrorCode } from "../../design/design-error.js";
 
 /** Pins of one HTML artifact as the clients receive them. */
 export interface ArtifactCommentsResult {
@@ -48,3 +49,10 @@ export interface OsSandboxStatus {
   loopbackClosed?: boolean;
   checkedAt: number;
 }
+
+/**
+ * A failed design method result also carries `code` (stable, language-free) and
+ * `error` in the caller's UI language (`design/design-error.ts`). Errors that
+ * come from a dependency (a fetch, an import) have no `code` yet.
+ */
+export type DesignResultCode = { code?: DesignErrorCode };
