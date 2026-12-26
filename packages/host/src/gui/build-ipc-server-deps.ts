@@ -43,11 +43,8 @@ import { inspectorIpcDeps } from "./ipc-deps-inspector.js";
 import { mcpIpcDeps } from "./ipc-deps-mcp.js";
 import { mcpBundleIpcDeps } from "./ipc-deps-mcp-bundle.js";
 import { secretStoreIpcDeps } from "./ipc-deps-secret-store.js";
-import {
-  chatProjectIpcDeps,
-  designLibraryIpcDeps,
-  workingFolderIpcDeps
-} from "./ipc-deps-project.js";
+import { chatProjectIpcDeps, workingFolderIpcDeps } from "./ipc-deps-project.js";
+import { designFolderIpcDeps, designLibraryIpcDeps } from "./ipc-deps-design.js";
 import { connectedProvidersFor } from "./connected-providers-wiring.js";
 import { sessionIpcDeps } from "./ipc-deps-session.js";
 import { sessionRemovalIpcDeps } from "./ipc-deps-session-removal.js";
@@ -244,6 +241,7 @@ export function buildIpcServerDeps(
     settingsIpcDeps(ctx, extras.settingsUpdater),
     sessionIpcDeps(ctx, turnFidelity, view.focus),
     chatProjectIpcDeps(ctx),
+    designFolderIpcDeps(ctx),
     designLibraryIpcDeps(ctx),
     workingFolderIpcDeps(ctx),
     sessionRemovalIpcDeps(ctx, view.focus),

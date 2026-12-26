@@ -90,38 +90,17 @@ function listProviderRows(ctx: GuiRuntimeContext) {
   return { providers: [...registry, ...extras] };
 }
 
-/** Settings reads and serialized updates, providers, project hooks, permission rules, setup share. */
-export function settingsIpcDeps(
+/** Reading and writing the settings object, its writes in one queue. */
+function settingsWriteIpcDeps(
   ctx: GuiRuntimeContext,
   settingsUpdater: SettingsUpdater
 ): Pick<
   IpcServerDeps,
-  | "getSettings"
-  | "updateSettings"
-  | "changeSettings"
-  | "resetSettings"
-  | "removeProvider"
-  | "gatewayForProvider"
-  | "discoverProviderModels"
-  | "revalidateProviderCatalogs"
-  | "getProjectHooks"
-  | "listCommandFiles"
-  | "updateProjectHooks"
-  | "trustImportedHooks"
-  | "listSkillHookTrust"
-  | "revokeSkillHookTrust"
-  | "listProviders"
-  | "chatgptPlan"
-  | "getPermissionRules"
-  | "editPermissionRule"
-  | "setupShare"
-  | "claudePlugins"
-  | "localLibrary"
+  "changeSettings" | "getSettings" | "updateSettings" | "resetSettings" | "removeProvider"
 > {
   const enqueueUpdate = (apply: () => Promise<void>): Promise<void> =>
     enqueueSettingsWrite(ctx, apply);
   return {
-    localLibrary: localLibraryFor(ctx, settingsUpdater),
     changeSettings: (change, options) => settingsUpdater.changeSettings(change, options),
     getSettings: (options) => {
       settingsUpdater.syncInMemorySettingsFromGlobalProvider();
@@ -168,19 +147,24 @@ export function settingsIpcDeps(
         switchedTo = moved && live.provider && live.model ? live : null;
       });
       return { switchedTo };
-    },
-    gatewayForProvider: (provider: string) => ctx.roleGateways.gatewayForProvider(provider),
-    discoverProviderModels: async (provider: string) =>
-      (await ctx.modelDiscovery.discover({ provider, trigger: "explicit" })).models,
-    revalidateProviderCatalogs: () => {
-      void ctx.modelDiscovery.revalidateOnOpen(
-        connectedProvidersFor(ctx).map((row) => row.provider),
-        { automatic: ctx.settings.autoRefreshModels !== false }
-      );
-    },
+    }
+  };
+}
+
+/** Project hooks, custom commands and the user's consent to the hooks skills bring. */
+function hookAndCommandIpcDeps(
+  ctx: GuiRuntimeContext
+): Pick<
+  IpcServerDeps,
+  | "getProjectHooks"
+  | "listCommandFiles"
+  | "updateProjectHooks"
+  | "trustImportedHooks"
+  | "listSkillHookTrust"
+  | "revokeSkillHookTrust"
+> {
+  return {
     getProjectHooks: () => describeProjectHooks(ctx.configDir, ctx.workspaceRoot),
-    ...permissionRulesIpcDeps(ctx),
-    ...setupShareIpcDeps(ctx),
     listCommandFiles: () =>
       ctx.isChatMode
         ? []
@@ -202,7 +186,53 @@ export function settingsIpcDeps(
     // runner's workspace (revoke is high-risk for companions).
     listSkillHookTrust: () => listSkillHookApprovals(ctx.workspaceRoot, ctx.configDir),
     revokeSkillHookTrust: (skillId: string) =>
-      revokeSkillHookApproval(ctx.workspaceRoot, skillId, ctx.configDir),
+      revokeSkillHookApproval(ctx.workspaceRoot, skillId, ctx.configDir)
+  };
+}
+
+/** Settings reads and serialized updates, providers, project hooks, permission rules, setup share. */
+export function settingsIpcDeps(
+  ctx: GuiRuntimeContext,
+  settingsUpdater: SettingsUpdater
+): Pick<
+  IpcServerDeps,
+  | "getSettings"
+  | "updateSettings"
+  | "changeSettings"
+  | "resetSettings"
+  | "removeProvider"
+  | "gatewayForProvider"
+  | "discoverProviderModels"
+  | "revalidateProviderCatalogs"
+  | "getProjectHooks"
+  | "listCommandFiles"
+  | "updateProjectHooks"
+  | "trustImportedHooks"
+  | "listSkillHookTrust"
+  | "revokeSkillHookTrust"
+  | "listProviders"
+  | "chatgptPlan"
+  | "getPermissionRules"
+  | "editPermissionRule"
+  | "setupShare"
+  | "claudePlugins"
+  | "localLibrary"
+> {
+  return {
+    localLibrary: localLibraryFor(ctx, settingsUpdater),
+    ...settingsWriteIpcDeps(ctx, settingsUpdater),
+    gatewayForProvider: (provider: string) => ctx.roleGateways.gatewayForProvider(provider),
+    discoverProviderModels: async (provider: string) =>
+      (await ctx.modelDiscovery.discover({ provider, trigger: "explicit" })).models,
+    revalidateProviderCatalogs: () => {
+      void ctx.modelDiscovery.revalidateOnOpen(
+        connectedProvidersFor(ctx).map((row) => row.provider),
+        { automatic: ctx.settings.autoRefreshModels !== false }
+      );
+    },
+    ...hookAndCommandIpcDeps(ctx),
+    ...permissionRulesIpcDeps(ctx),
+    ...setupShareIpcDeps(ctx),
     listProviders: () => listProviderRows(ctx),
     chatgptPlan: chatgptPlanSession()
   };

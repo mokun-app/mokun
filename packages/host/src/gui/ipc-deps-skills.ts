@@ -119,6 +119,40 @@ function getSkillDetail(ctx: GuiRuntimeContext, id: string, requested: string | 
   };
 }
 
+/** Searching the skills.sh registry and installing from it. */
+function skillRegistryIpcDeps(
+  ctx: GuiRuntimeContext
+): Required<
+  Pick<IpcServerDeps, "searchSkillRegistry" | "getRegistrySkill" | "installFromRegistry">
+> {
+  return {
+    searchSkillRegistry: async ({ query, page }) =>
+      searchRegistrySkills({
+        ...(query !== undefined ? { query } : {}),
+        ...(page !== undefined ? { page } : {})
+      }),
+    getRegistrySkill: async ({ namespace, slug }) => getRegistrySkillDetail({ namespace, slug }),
+    installFromRegistry: async ({
+      namespace,
+      slug,
+      scope = "global",
+      acknowledgedRisks,
+      workspaceRoot
+    }) => {
+      const { root, service } = projectSkills(ctx, workspaceRoot);
+      const result = await installSkillFromRegistry({
+        namespace,
+        slug,
+        targetRoot: skillInstallRoot(root, scope),
+        scope,
+        acknowledgedRisks,
+        existingSkills: service.listDiscoveredIdentities()
+      });
+      return finishSkillInstall(ctx, result, root);
+    }
+  };
+}
+
 /** Skill listing, install / delete / export, and the skills.sh registry. */
 export function skillIpcDeps(
   ctx: GuiRuntimeContext
@@ -181,29 +215,6 @@ export function skillIpcDeps(
         })
       );
     },
-    searchSkillRegistry: async ({ query, page }) =>
-      searchRegistrySkills({
-        ...(query !== undefined ? { query } : {}),
-        ...(page !== undefined ? { page } : {})
-      }),
-    getRegistrySkill: async ({ namespace, slug }) => getRegistrySkillDetail({ namespace, slug }),
-    installFromRegistry: async ({
-      namespace,
-      slug,
-      scope = "global",
-      acknowledgedRisks,
-      workspaceRoot
-    }) => {
-      const { root, service } = projectSkills(ctx, workspaceRoot);
-      const result = await installSkillFromRegistry({
-        namespace,
-        slug,
-        targetRoot: skillInstallRoot(root, scope),
-        scope,
-        acknowledgedRisks,
-        existingSkills: service.listDiscoveredIdentities()
-      });
-      return finishSkillInstall(ctx, result, root);
-    }
+    ...skillRegistryIpcDeps(ctx)
   };
 }
