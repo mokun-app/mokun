@@ -12,7 +12,7 @@ import { TOOL_PLURAL_TWINS } from "../contracts/tool-plural-twins.js";
  * Two readers, one declaration:
  *  - the handler's error when a call names no target ({@link missingTargetError}),
  *  - the airlock's order evidence (`foreclosedTargetNotes` in
- *    `agent/airlock/wire-normalizer.ts`): on a grammar that writes keys in
+ *    `agent/airlock/grammar-key-order.ts`): on a grammar that writes keys in
  *    declared order, a call without any target that carries a key declared
  *    after one lost it to the grammar, not to the model.
  *

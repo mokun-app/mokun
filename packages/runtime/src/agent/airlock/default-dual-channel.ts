@@ -177,6 +177,48 @@ function lineActions(body: string, limit: number): string[] {
     .slice(0, limit);
 }
 
+function deepResearchActions(body: string): string[] {
+  const record = tryParseJsonObject(body);
+  if (record) {
+    const actions = pathishActions(record);
+    const notes = record.notes ?? record.findings ?? record.summary;
+    if (typeof notes === "string" && notes.trim()) {
+      actions.push(truncateWithin(notes.trim(), 160));
+    } else if (Array.isArray(notes)) {
+      for (const note of notes.slice(0, 6)) {
+        if (typeof note === "string" && note.trim()) actions.push(truncateWithin(note.trim(), 120));
+      }
+    }
+    return actions.slice(0, MAX_ACTIONS);
+  }
+  const actions: string[] = [];
+  const complete = body.match(/^Deep research complete:\s*(.+)$/m)?.[1]?.trim();
+  if (complete) actions.push(complete);
+  actions.push(...deepResearchSourceActions(body));
+  actions.push(...deepResearchFindingActions(body));
+  return actions.slice(0, MAX_ACTIONS);
+}
+
+/** Exit code, folder and command of a shell or git result; its first lines otherwise. */
+function shellActions(body: string, args?: Record<string, unknown>): string[] {
+  const record = tryParseJsonObject(body);
+  if (record) {
+    const actions: string[] = [];
+    const exit = record.exitCode ?? record.exit_code ?? record.code;
+    if (typeof exit === "number" || typeof exit === "string") {
+      actions.push(`Exit: ${exit}`);
+    }
+    const cwd = stringField(record, "cwd", "workdir");
+    if (cwd) actions.push(`cwd: ${cwd}`);
+    const cmd =
+      stringField(record, "command") ??
+      (typeof args?.command === "string" ? args.command.trim() : undefined);
+    if (cmd) actions.push(cmd.length > 120 ? `${cmd.slice(0, 117)}…` : cmd);
+    if (actions.length) return actions.slice(0, MAX_ACTIONS);
+  }
+  return lineActions(body, 4);
+}
+
 /**
  * Expand-only action lines for known tool families. Empty when there is no
  * structured signal worth showing — GUI then relies on displaySummary alone.
@@ -211,26 +253,7 @@ export function deriveDisplayActions(
   }
 
   if (toolName === "deep_research") {
-    const record = tryParseJsonObject(body);
-    if (record) {
-      const actions = pathishActions(record);
-      const notes = record.notes ?? record.findings ?? record.summary;
-      if (typeof notes === "string" && notes.trim()) {
-        actions.push(truncateWithin(notes.trim(), 160));
-      } else if (Array.isArray(notes)) {
-        for (const note of notes.slice(0, 6)) {
-          if (typeof note === "string" && note.trim())
-            actions.push(truncateWithin(note.trim(), 120));
-        }
-      }
-      return actions.slice(0, MAX_ACTIONS);
-    }
-    const actions: string[] = [];
-    const complete = body.match(/^Deep research complete:\s*(.+)$/m)?.[1]?.trim();
-    if (complete) actions.push(complete);
-    actions.push(...deepResearchSourceActions(body));
-    actions.push(...deepResearchFindingActions(body));
-    return actions.slice(0, MAX_ACTIONS);
+    return deepResearchActions(body);
   }
 
   if (
@@ -248,22 +271,7 @@ export function deriveDisplayActions(
   }
 
   if (toolName.startsWith("shell_") || toolName.startsWith("git_")) {
-    const record = tryParseJsonObject(body);
-    if (record) {
-      const actions: string[] = [];
-      const exit = record.exitCode ?? record.exit_code ?? record.code;
-      if (typeof exit === "number" || typeof exit === "string") {
-        actions.push(`Exit: ${exit}`);
-      }
-      const cwd = stringField(record, "cwd", "workdir");
-      if (cwd) actions.push(`cwd: ${cwd}`);
-      const cmd =
-        stringField(record, "command") ??
-        (typeof args?.command === "string" ? args.command.trim() : undefined);
-      if (cmd) actions.push(cmd.length > 120 ? `${cmd.slice(0, 117)}…` : cmd);
-      if (actions.length) return actions.slice(0, MAX_ACTIONS);
-    }
-    return lineActions(body, 4);
+    return shellActions(body, args);
   }
 
   if (

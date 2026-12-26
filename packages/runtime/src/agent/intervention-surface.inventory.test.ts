@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_GUARD_REGISTRY } from "./policy/guard-registry.js";
 import { RECOVERY_MODE_CLASSIFICATION } from "./policy/harness-strictness.js";
 import { FINAL_TURN_GATES } from "./orchestrator/final-turn-gates.js";
-import { AIRLOCK_REJECTION_EVIDENCE } from "./airlock/tool-airlock.js";
+import { AIRLOCK_REJECTION_EVIDENCE } from "./airlock/airlock-rejection.js";
 import type { InterventionEvidence } from "./policy/types.js";
 
 /** Every guard-registry id. */

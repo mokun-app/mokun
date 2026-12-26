@@ -4,6 +4,7 @@ import type {
   ToolOutcome,
   ToolOutcomePresentation
 } from "../../contracts/tool-outcome.js";
+import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 /**
  * Airlock types — input validation, outcome, and dual-channel tool results.
  *
@@ -74,3 +75,14 @@ export interface AirlockExecutionResult {
 }
 
 export type { FidelityReport, OutcomeNote, ToolOutcome, ToolOutcomePresentation };
+
+export interface PreparedAirlockCall {
+  toolCall: ProviderToolCall;
+  args: Record<string, unknown>;
+  requestedArgs: Record<string, unknown>;
+  input: AirlockInputReport;
+  semanticNormalizations: string[];
+  /** Top-level keys the tool's schema does not declare (they reach the handler, which may ignore them). */
+  undeclaredArguments?: string[];
+  rejectedOutcome?: ToolOutcome;
+}

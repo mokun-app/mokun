@@ -42,7 +42,7 @@ Three words come up in every entry:
 ## Airlock
 
 - **Meaning:** the single boundary every tool call crosses. It normalizes and validates the model's arguments, refuses to silently narrow them, reports [fidelity](#fidelity), and renders the result for the model and the GUI ([dual channel](#dual-channel)).
-- **Owners:** `agent/airlock/tool-airlock.ts` (entry), `wire-normalizer.ts`, `semantic-normalizer.ts`, `schema-validator.ts`, `truncated-quote.ts`, `outcome-renderer.ts`.
+- **Owners:** `agent/airlock/tool-airlock.ts` (entry), `wire-normalizer.ts`, `grammar-key-order.ts`, `airlock-rejection.ts`, `semantic-normalizer.ts`, `schema-validator.ts`, `truncated-quote.ts`, `outcome-renderer.ts`.
 - **Not to be confused with:** the OS shell sandbox (`tools/shell-sandbox/`), which isolates processes; the airlock only handles tool arguments and results.
 
 ## Asleep workspace

@@ -1,10 +1,8 @@
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { asScalarString } from "../../utils/unknown-record.js";
 import type {
   NormalizationAggressiveness,
   ResultRendering
-} from "../../models/model-adaptivity.js";
-import type { InterventionEvidence } from "../policy/types.js";
+} from "../../models/model-runtime-profile.js";
 import { applyDeclaredArgumentRules } from "./declared-argument-rules.js";
 import { adaptLegacyToolOutcome, notExecutedOutcome } from "./compatibility-shim.js";
 import { appendModelAttachments, splitDualChannelTrailer } from "./dual-channel.js";
@@ -14,26 +12,20 @@ import {
   normalizeSemanticToolArguments
 } from "./semantic-normalizer.js";
 import { renderModelContent } from "./outcome-renderer.js";
-import {
-  capErrorLines,
-  undeclaredArgumentKeys,
-  validateToolArguments
-} from "./schema-validator.js";
-import { attributeRepairedContainerErrors } from "./string-container.js";
+import { undeclaredArgumentKeys, validateToolArguments } from "./schema-validator.js";
 import type {
   AirlockExecutionResult,
   AirlockInputReport,
   AirlockMode,
-  ToolOutcome
+  PreparedAirlockCall
 } from "./types.js";
-import { leakedCallMarkupArguments, leakedCallMarkupAt } from "./leaked-call-markup.js";
-import { truncatedQuoteArguments } from "./truncated-quote.js";
+import { AIRLOCK_REJECTION, reject, rejectUnrunnableArguments } from "./airlock-rejection.js";
+import { normalizeWireArguments } from "./wire-normalizer.js";
 import {
   foreclosedTargetNotes,
   foreclosedTargets,
-  normalizeWireArguments,
   unrecoveredMangledArguments
-} from "./wire-normalizer.js";
+} from "./grammar-key-order.js";
 import {
   formatTargetKeys,
   toolCompanionKeys,
@@ -41,17 +33,6 @@ import {
 } from "../../tools/tool-arg-targets.js";
 import { inbandCallNotes } from "../dialect/inband-call-notes.js";
 import { resolveToolAirlockMode } from "./converted-tools.js";
-
-export interface PreparedAirlockCall {
-  toolCall: ProviderToolCall;
-  args: Record<string, unknown>;
-  requestedArgs: Record<string, unknown>;
-  input: AirlockInputReport;
-  semanticNormalizations: string[];
-  /** Top-level keys the tool's schema does not declare (they reach the handler, which may ignore them). */
-  undeclaredArguments?: string[];
-  rejectedOutcome?: ToolOutcome;
-}
 
 export interface AirlockPrepareOptions {
   /** How aggressively to apply lossy semantic normalization. */
@@ -113,48 +94,14 @@ export function prepareToolCallThroughAirlock(
     ...semantic.normalizations
   ];
   input.validationErrors = finalValidation.errors;
-  // Text a straight quote cut off never runs: the call would write half a sentence.
-  const cut = truncatedQuoteArguments(input.normalizations);
-  if (mode === "enforce" && cut.length > 0) {
-    const tail = asScalarString(valueAt(wireArgs, cut[0]!)).slice(-40);
-    return reject(
-      toolCall,
-      input,
-      AIRLOCK_REJECTION.truncatedQuote,
-      `${cut.map((name) => `\`${name}\``).join(", ")} ${cut.length === 1 ? "ends" : "end"} right after an opening quotation mark ("…${tail}"): a straight " inside the text ended the string there, so the rest of the text never arrived. Nothing was run. Re-send the call with the full text and close quotations with their own mark („…“ “…” »…«) or write \\" for a straight quote.`,
-      mode
-    );
-  }
-  // A call block's own delimiters at the end of a value would be written as content.
-  const leaked = leakedCallMarkupArguments(input.normalizations);
-  if (mode === "enforce" && leaked.length > 0) {
-    const name = leaked[0]!;
-    const leak = leakedCallMarkupAt(asScalarString(valueAt(wireArgs, name)));
-    return reject(
-      toolCall,
-      input,
-      AIRLOCK_REJECTION.leakedCallMarkup,
-      `\`${name}\` ends in tool-call markup (\`${leak?.token ?? ""}\` at character ${leak?.index ?? 0}): the call block was closed inside the value, so the rest of the call was read as text. Nothing was run. Re-send the call with the complete value and without call delimiters in it.`,
-      mode
-    );
-  }
-  if (mode === "enforce" && !finalValidation.valid && !finalValidation.unsupported) {
-    return reject(
-      toolCall,
-      input,
-      AIRLOCK_REJECTION.schemaValidation,
-      `Invalid arguments — fix them and retry this tool (do not invent unrelated params): ${capErrorLines(
-        attributeRepairedContainerErrors(
-          finalValidation.errors,
-          wire.normalizations,
-          toolCall.function.arguments
-        )
-      )
-        .map((error) => `${error.path} ${error.message}`)
-        .join("; ")}`,
-      mode
-    );
-  }
+  const refused = rejectUnrunnableArguments({
+    toolCall,
+    input,
+    wire,
+    finalValidation,
+    mode
+  });
+  if (refused) return refused;
   // Observe mode records the canonical candidate but preserves byte-for-byte
   // legacy execution. Enforce mode executes only the validated canonical form.
   const executedArguments =
@@ -263,68 +210,6 @@ export function finalizeToolCallThroughAirlock(
     ...(channel.structuredEvidence?.failingTests?.length
       ? { structuredEvidence: channel.structuredEvidence }
       : {})
-  };
-}
-
-/** The value at an argument path (`ops/0/find`). */
-function valueAt(args: Record<string, unknown>, path: string): unknown {
-  return path
-    .split("/")
-    .filter(Boolean)
-    .reduce<unknown>(
-      (node, key) =>
-        node && typeof node === "object" ? (node as Record<string, unknown>)[key] : undefined,
-      args
-    );
-}
-
-/** Why the airlock refuses a call before it runs: the `code` of the refusal envelope. */
-const AIRLOCK_REJECTION = {
-  invalidJson: "invalid_json",
-  truncatedQuote: "truncated_quote",
-  leakedCallMarkup: "leaked_call_markup",
-  schemaValidation: "schema_validation_failed"
-} as const;
-
-type AirlockRejectionCode = (typeof AIRLOCK_REJECTION)[keyof typeof AIRLOCK_REJECTION];
-
-/** Why each refusal exists; pinned by intervention-surface.inventory.test.ts. */
-export const AIRLOCK_REJECTION_EVIDENCE: Readonly<
-  Record<AirlockRejectionCode, InterventionEvidence>
-> = {
-  invalid_json: {
-    kind: "safety",
-    note: "Arguments that do not parse would run a different call than the model wrote."
-  },
-  truncated_quote: {
-    kind: "safety",
-    note: "A cut-off quoted string would write a silently narrowed value."
-  },
-  leaked_call_markup: {
-    kind: "safety",
-    note: "A value that ends in the call's own wire markup would be written as file content."
-  },
-  schema_validation_failed: {
-    kind: "safety",
-    note: "A call outside the tool schema must not run with silently dropped fields."
-  }
-};
-
-function reject(
-  toolCall: ProviderToolCall,
-  input: AirlockInputReport,
-  code: AirlockRejectionCode,
-  message: string,
-  mode: AirlockMode
-): PreparedAirlockCall {
-  const outcome: ToolOutcome = { status: "error", error: { code, message, retryable: true } };
-  return {
-    toolCall,
-    args: {},
-    requestedArgs: {},
-    input: { ...input, validationErrors: [{ path: "/", message }] },
-    semanticNormalizations: [],
-    ...(mode === "enforce" ? { rejectedOutcome: outcome } : {})
   };
 }
 

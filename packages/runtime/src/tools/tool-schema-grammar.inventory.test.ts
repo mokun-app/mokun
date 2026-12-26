@@ -40,7 +40,7 @@
  * window in 6/17 calls (path first: 1/17 lost the path), and filters last in
  * web_search lost `query` — measure before moving a key. A target lost that
  * way (workspace_read without `path` but with `limit`) is caught at run time
- * instead: `foreclosedTargetNotes` in `agent/airlock/wire-normalizer.ts` reads
+ * instead: `foreclosedTargetNotes` in `agent/airlock/grammar-key-order.ts` reads
  * it as order evidence and the session moves to the text transport.
  */
 

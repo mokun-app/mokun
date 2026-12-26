@@ -12,7 +12,7 @@ import {
   isArgumentOrderEvidence,
   MANGLED_KEY_NOTE,
   writesDeclaredKeysOutOfOrder
-} from "../../airlock/wire-normalizer.js";
+} from "../../airlock/grammar-key-order.js";
 import { STREAM_REPETITION_ABSOLUTE_LIMIT } from "../orchestrator-facade-helpers.js";
 import { completeTurn } from "./complete-turn.js";
 import { verificationOptOut } from "./completion-verification.js";

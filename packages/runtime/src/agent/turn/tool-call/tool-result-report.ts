@@ -11,8 +11,7 @@ import {
   planToolCallAirlock,
   refuseThroughAirlock,
   type AirlockExecutionOptions,
-  type AirlockFinalizeOptions,
-  type PreparedAirlockCall
+  type AirlockFinalizeOptions
 } from "../../airlock/tool-airlock.js";
 import { presentToolOutcome } from "../../airlock/compatibility-shim.js";
 import { appendModelAttachments, splitDualChannelTrailer } from "../../airlock/dual-channel.js";
@@ -20,6 +19,7 @@ import { deriveDefaultDualChannel } from "../../airlock/default-dual-channel.js"
 import type {
   AirlockExecutionResult,
   AirlockMode,
+  PreparedAirlockCall,
   ToolOutcomePresentation
 } from "../../airlock/types.js";
 import { extractUiDiff, UI_DIFF_SENTINEL } from "../../../tools/workspace-write/diff-preview.js";

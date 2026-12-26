@@ -16,6 +16,7 @@ import {
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const EMIT_SITES = [
   "agent/airlock/wire-normalizer.ts",
+  "agent/airlock/grammar-key-order.ts",
   "agent/airlock/declared-argument-rules.ts",
   "agent/airlock/semantic-normalizer.ts",
   "agent/airlock/fidelity-registry.ts",
