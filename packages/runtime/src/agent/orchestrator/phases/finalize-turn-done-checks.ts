@@ -146,6 +146,54 @@ async function rerunAffectedTests(
   return { text: `${result.stdout}\n${result.stderr}`, failed: result.code !== 0 };
 }
 
+type CommandResult = NonNullable<Awaited<ReturnType<typeof runUserCommandDetailed>>["result"]>;
+
+function recordAffectedTestsOutcome(
+  ledger: EvidenceLedger,
+  run: {
+    changed: string[];
+    identity: Parameters<EvidenceLedger["append"]>[0]["identity"];
+    resolved: ResolvedProjectTest & { scope: string };
+    result: CommandResult;
+    passed: boolean;
+  }
+): void {
+  const { changed, identity, resolved, result, passed } = run;
+  ledger.append({
+    checkId: AFFECTED_TESTS_CHECK_ID,
+    checkVersion: "1",
+    subject: changed,
+    outcome: passed ? "pass" : "fail",
+    summary:
+      result.code !== 0 && passed
+        ? `${resolved.label} (${resolved.scope}) exit ${result.code}: only failures that existed before this run`
+        : `${resolved.label} (${resolved.scope}) exit ${result.code}`,
+    identity
+  });
+}
+
+/** The red run as a done-check failure: this run's own failures first, then the output tail. */
+function affectedTestsFailure(
+  resolved: ResolvedProjectTest,
+  exitCode: CommandResult["code"],
+  output: string,
+  own: Awaited<ReturnType<typeof ownFailures>>
+): DoneCheckFailure {
+  const tail = `${formatOwnFailures(own)}\n\n${output.slice(-MAX_FAILURE_OUTPUT_CHARS)}`;
+  return {
+    checkId: AFFECTED_TESTS_CHECK_ID,
+    causeCode: "affected_tests_failed",
+    cause: `${resolved.label} exited ${exitCode}`,
+    remedy: "fix the failing tests, then finish",
+    headline: "Tests affected by your changes fail.",
+    stopHeading: `Tests still fail (${resolved.label}):`,
+    evidence: `$ ${[resolved.command, ...resolved.args].join(" ")}\n${tail}`,
+    limit: AFFECTED_TESTS_RETRY_LIMIT,
+    noteLabel: `Affected tests (${resolved.label})`,
+    noteDetail: noteDetailOf(own)
+  };
+}
+
 async function runAffectedTests(
   options: DoneCheckGateOptions,
   changed: string[]
@@ -214,32 +262,16 @@ async function runAffectedTests(
           rerunAffectedTests(resolved, root)
         );
   const passed = own.length === 0;
-  loopCtx.evidenceLedger.append({
-    checkId: AFFECTED_TESTS_CHECK_ID,
-    checkVersion: "1",
-    subject: changed,
-    outcome: passed ? "pass" : "fail",
-    summary:
-      result.code !== 0 && passed
-        ? `${resolved.label} (${resolved.scope}) exit ${result.code}: only failures that existed before this run`
-        : `${resolved.label} (${resolved.scope}) exit ${result.code}`,
-    identity
+  recordAffectedTestsOutcome(loopCtx.evidenceLedger, {
+    changed,
+    identity,
+    resolved,
+    result,
+    passed
   });
   if (passed) return null;
 
-  const tail = `${formatOwnFailures(own)}\n\n${output.slice(-MAX_FAILURE_OUTPUT_CHARS)}`;
-  return {
-    checkId: AFFECTED_TESTS_CHECK_ID,
-    causeCode: "affected_tests_failed",
-    cause: `${resolved.label} exited ${result.code}`,
-    remedy: "fix the failing tests, then finish",
-    headline: "Tests affected by your changes fail.",
-    stopHeading: `Tests still fail (${resolved.label}):`,
-    evidence: `$ ${[resolved.command, ...resolved.args].join(" ")}\n${tail}`,
-    limit: AFFECTED_TESTS_RETRY_LIMIT,
-    noteLabel: `Affected tests (${resolved.label})`,
-    noteDetail: noteDetailOf(own)
-  };
+  return affectedTestsFailure(resolved, result.code, output, own);
 }
 
 function isFullSuiteOverBudget(ledger: EvidenceLedger, checkArgsHash: string): boolean {

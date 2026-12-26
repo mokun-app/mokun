@@ -233,6 +233,34 @@ function runPreGuards(
   });
 }
 
+/** The per-call side tables of one batch: the guards' notes plus what the airlock reports. */
+function createBatchTables(
+  guardSteerNotes: Map<string, string[]>,
+  guardDisplayNotes: Map<string, DisplayPhrase[]>
+): BatchTables {
+  return {
+    guardSteerNotes,
+    guardDisplayNotes,
+    airlockOutcomes: new Map<string, ToolOutcomePresentation>(),
+    airlockInputs: new Map<string, AirlockInputReport>()
+  };
+}
+
+/** After execution: climb the tool transport on argument-order evidence, then record results. */
+function settleExecutedBatch(
+  host: Parameters<typeof adoptTextToolTransportOnArgumentOrderEvidence>[0] &
+    Pick<OrchestratorHost, "transitionTurn">,
+  regularCalls: readonly ProviderToolCall[],
+  airlockInputs: BatchTables["airlockInputs"]
+): void {
+  // One response climbs at most one transport rung, however many of its calls lost a key.
+  adoptTextToolTransportOnArgumentOrderEvidence(
+    host,
+    [...airlockInputs.values()].flatMap((input) => input.normalizations)
+  );
+  if (regularCalls.length > 0) host.transitionTurn("recording", "tool_results");
+}
+
 export type ToolGuardAndExecuteHost = ToolGuardSinkHost &
   PreGuardHost &
   ExecutionHooksHost &
@@ -297,12 +325,7 @@ export async function runToolGuardAndExecute(
     host.toolSurface.activeToolSnapshot,
     admitted
   );
-  const tables: BatchTables = {
-    guardSteerNotes,
-    guardDisplayNotes,
-    airlockOutcomes: new Map<string, ToolOutcomePresentation>(),
-    airlockInputs: new Map<string, AirlockInputReport>()
-  };
+  const tables = createBatchTables(guardSteerNotes, guardDisplayNotes);
   const results =
     regularCalls.length > 0
       ? (host.transitionTurn("executing", "tool_batch"),
@@ -325,12 +348,7 @@ export async function runToolGuardAndExecute(
             )
         ))
       : [];
-  // One response climbs at most one transport rung, however many of its calls lost a key.
-  adoptTextToolTransportOnArgumentOrderEvidence(
-    host,
-    [...tables.airlockInputs.values()].flatMap((input) => input.normalizations)
-  );
-  if (regularCalls.length > 0) host.transitionTurn("recording", "tool_results");
+  settleExecutedBatch(host, regularCalls, tables.airlockInputs);
 
   return { outcome: null, regularCalls, results, guardSteerNotes };
 }
