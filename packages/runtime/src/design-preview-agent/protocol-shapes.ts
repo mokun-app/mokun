@@ -4,7 +4,7 @@ import { record, type DesignPreviewRect, type DesignPreviewSize } from "./protoc
 
 /**
  * The element facts of a pick — the shape `parsePickedElement`
- * (`tools/browser-pane/browser-pane-pick-reference.ts`) validates, with
+ * (`tools/browser-pane/browser-pane-picked-element.ts`) validates, with
  * `role` / `name` read from ARIA attributes.
  */
 export interface DesignPreviewElement {

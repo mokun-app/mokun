@@ -340,11 +340,7 @@ function scoredReport(checks: ArtifactQualityCheck[]): ArtifactQualityReport {
   };
 }
 
-export function htmlQualityReport(
-  content: string,
-  rel: string,
-  stateKey: string
-): ArtifactQualityReport {
+export function htmlQualityReport(content: string, stateKey: string): ArtifactQualityReport {
   const checks: ArtifactQualityCheck[] = [
     ...documentChecks(content),
     ...inputStateChecks(content, stateKey),

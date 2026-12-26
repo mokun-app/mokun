@@ -18,6 +18,8 @@ export const CRITICAL_FILES = [
   "packages/runtime/src/agent/permission/permission-ask-policy.ts",
   "packages/runtime/src/permissions/permission-resolution.ts",
   "packages/runtime/src/tools/shell/shell-safety-policy.ts",
+  "packages/runtime/src/tools/shell/shell-secret-exposure.ts",
+  "packages/runtime/src/tools/shell/shell-target-scope.ts",
   "packages/runtime/src/tools/shell/shell-allowlist-policy.ts",
   "packages/runtime/src/permissions/policy-engine.ts",
   "packages/runtime/src/utils/unknown-error.ts",

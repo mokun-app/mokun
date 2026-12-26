@@ -8,7 +8,7 @@
  * lives here and in the runtime; hosts only relay (`protocol.ts`).
  */
 
-import { pickedElementSelector } from "../tools/browser-pane/browser-pane-pick-reference.js";
+import { pickedElementSelector } from "../tools/browser-pane/browser-pane-picked-element.js";
 import { moveDeck, readDeckPosition } from "./deck-sync.js";
 import { escapeBelongsToPage, hostChordOf, pageKeyOf } from "./agent-keys.js";
 import {

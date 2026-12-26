@@ -1,9 +1,10 @@
 /** Waiting on a running shell task: the `shell_wait` waits and the foreground wait of `shell_exec`. */
 
-import { sandboxHintContextFor } from "../../../shell/shell-result-interpretation.js";
+import { sandboxHintContextFor } from "../../../shell/shell-sandbox-hint.js";
 import { appendSkillBuildRecoveryHint } from "./shell-recovery-hint.js";
 import { tryShellWaitReadiness } from "./shell-readiness-wait.js";
-import { getShellManager, type ShellTask } from "../../../shell/shell-task-manager.js";
+import { type ShellTask } from "../../../shell/shell-task-manager.js";
+import { getShellManager } from "../../../shell/shell-task-registry.js";
 import { currentToolCallSignal, toolCallAborted } from "../../../../utils/tool-call-context.js";
 import { shellPromptHint, toShellTaskView } from "./shell-task-view.js";
 import { shellLiveOutputReporter } from "./shell-live-output.js";

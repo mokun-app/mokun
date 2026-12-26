@@ -1,7 +1,8 @@
 /**
- * The one write site of the whiteboard canvas: spec sidecar, board HTML and
- * manifest pointer, one writer per board at a time, checked against the
- * revision the caller built on.
+ * Saving the whiteboard canvas: spec sidecar, board HTML and manifest pointer,
+ * one writer per board at a time, checked against the revision the caller
+ * built on. The read side rewrites the sidecar only when it adopts an
+ * externally edited board (`artifact-whiteboard-read.ts`).
  */
 
 import { readFile } from "node:fs/promises";

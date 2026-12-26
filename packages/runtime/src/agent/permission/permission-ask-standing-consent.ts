@@ -15,7 +15,7 @@ import {
   escalationGrantCovers,
   shellStartDirectory
 } from "../../permissions/session-shell-escalation.js";
-import { isReadOnlyWithinRoots } from "../../tools/shell/shell-read-only.js";
+import { isReadOnlyWithinRoots } from "../../tools/shell/shell-read-only-roots.js";
 import {
   classifyShellSafety,
   classifyShellStdinSafety,

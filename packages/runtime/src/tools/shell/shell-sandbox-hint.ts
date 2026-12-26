@@ -4,13 +4,10 @@
  * chat's widening state.
  */
 
-import {
-  refusedHostsHint,
-  sandboxDenialFacts,
-  sandboxEscalateHint,
-  showsSandboxDenial,
-  storePlaceholderNote
-} from "../../sandbox/denial-signatures.js";
+import { showsSandboxDenial, storePlaceholderNote } from "../../sandbox/denial-signatures.js";
+import { sandboxEscalateHint } from "../../sandbox/escalate-guidance.js";
+import { sandboxDenialFacts } from "../../sandbox/denial-targets.js";
+import { refusedHostsHint } from "../../sandbox/escalate-guidance.js";
 import { inSandboxSwitchNote } from "../../sandbox/in-sandbox-switches.js";
 import type {
   ReadOnlyDocument,
@@ -18,7 +15,8 @@ import type {
   SandboxWideningScope,
   ShellContainment
 } from "../../sandbox/types.js";
-import { proxyRefusedSince, takeProxyRefusals } from "../../sandbox/registry-proxy.js";
+import { takeProxyRefusals } from "../../sandbox/registry-proxy-grants.js";
+import { proxyRefusedSince } from "../../sandbox/registry-proxy-grants.js";
 import type { ShellTask } from "./shell-task-types.js";
 
 /** The spawn was sandboxed and failed — enough to suspect a denial the adapter words its own way. */

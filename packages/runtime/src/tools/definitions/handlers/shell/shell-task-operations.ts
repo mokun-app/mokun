@@ -1,11 +1,9 @@
 /** The actions on an existing shell task: read, stdin, kill and list. */
 
-import {
-  appendOsSandboxHint,
-  sandboxHintContextFor
-} from "../../../shell/shell-result-interpretation.js";
+import { sandboxHintContextFor } from "../../../shell/shell-sandbox-hint.js";
+import { appendOsSandboxHint } from "../../../shell/shell-sandbox-hint.js";
 import { guardShellStdinPackagePolicies } from "./shell-policies.js";
-import { getShellManager } from "../../../shell/shell-task-manager.js";
+import { getShellManager } from "../../../shell/shell-task-registry.js";
 import { refuseAsHarness } from "../../../../utils/tool-call-context.js";
 import { toShellTaskView } from "./shell-task-view.js";
 import { readModelShellWindow } from "../../../shell/terminal-text.js";

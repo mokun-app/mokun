@@ -30,12 +30,10 @@ import { heredocDataLines, pipelineCodeReason } from "./shell-pipeline-code.js";
 import { shellWords } from "../../sandbox/shell/shell-words.js";
 import { linkedWorktreeCommonDir } from "../../sandbox/git-protected-paths.js";
 import { workspaceEntryRemovals } from "./shell-workspace-removal.js";
-import {
-  argvDestructiveReason,
-  heredocStatementReason,
-  pipedStatementReason,
-  stdinStatementReason
-} from "../../sandbox/shell/shell-safety-commands.js";
+import { argvDestructiveReason } from "../../sandbox/shell/shell-safety-commands.js";
+import { stdinStatementReason } from "../../sandbox/shell/shell-safety-statements.js";
+import { pipedStatementReason } from "../../sandbox/shell/shell-safety-statements.js";
+import { heredocStatementReason } from "../../sandbox/shell/shell-safety-statements.js";
 import {
   credentialFileReason,
   dumpsEnvironment,

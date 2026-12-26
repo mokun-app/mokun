@@ -27,6 +27,8 @@
       "packages/runtime/src/agent/permission/permission-ask-policy.ts",
       "packages/runtime/src/permissions/permission-resolution.ts",
       "packages/runtime/src/tools/shell/shell-safety-policy.ts",
+      "packages/runtime/src/tools/shell/shell-secret-exposure.ts",
+      "packages/runtime/src/tools/shell/shell-target-scope.ts",
       "packages/runtime/src/tools/shell/shell-allowlist-policy.ts",
       "packages/runtime/src/permissions/policy-engine.ts",
       "packages/runtime/src/utils/unknown-error.ts",
@@ -55,6 +57,16 @@
     "packages/runtime/src/tools/shell/shell-safety-policy.ts": {
       "lines": 100,
       "branches": 90.27,
+      "functions": 100
+    },
+    "packages/runtime/src/tools/shell/shell-secret-exposure.ts": {
+      "lines": 95.83,
+      "branches": 73.91,
+      "functions": 90.32
+    },
+    "packages/runtime/src/tools/shell/shell-target-scope.ts": {
+      "lines": 100,
+      "branches": 89.28,
       "functions": 100
     },
     "packages/runtime/src/tools/shell/shell-allowlist-policy.ts": {

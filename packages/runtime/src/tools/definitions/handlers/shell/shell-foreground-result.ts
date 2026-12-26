@@ -1,12 +1,12 @@
 /** The result of a shell task that ran to its end, and the verdict it states about itself. */
 
 import {
-  appendOsSandboxHint,
   interpretShellCommandResult,
   outputIsOsSandboxDenialOnly,
-  reportsProgramExit,
-  sandboxHintContextFor
+  reportsProgramExit
 } from "../../../shell/shell-result-interpretation.js";
+import { sandboxHintContextFor } from "../../../shell/shell-sandbox-hint.js";
+import { appendOsSandboxHint } from "../../../shell/shell-sandbox-hint.js";
 import { appendSkillBuildRecoveryHint } from "./shell-recovery-hint.js";
 import { type ShellTask } from "../../../shell/shell-task-manager.js";
 import { reportProgramResult } from "../../../../utils/tool-call-context.js";

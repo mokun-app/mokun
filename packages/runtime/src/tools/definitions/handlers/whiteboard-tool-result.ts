@@ -7,7 +7,7 @@ import { findFrameRef } from "../../../whiteboard/whiteboard-refs.js";
 import { whiteboardSpecRelPath, type WhiteboardSpec } from "../../../whiteboard/whiteboard-spec.js";
 import { unchangedWriteMessage } from "../../write-result-contract.js";
 import { markUnchangedWrite } from "../../write-result-contract.js";
-import { saveWhiteboardContent } from "../../artifact/artifact-save.js";
+import { saveWhiteboardContent } from "../../artifact/artifact-whiteboard-save.js";
 
 export function resultJson(result: {
   rel: string;

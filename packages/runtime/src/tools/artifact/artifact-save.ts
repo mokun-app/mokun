@@ -222,7 +222,7 @@ export async function saveArtifactContent(
   const quality =
     options.rendererQuality ??
     (type === "html" && stateKey && !designPage
-      ? htmlQualityReport(finalContent, rel, stateKey)
+      ? htmlQualityReport(finalContent, stateKey)
       : undefined);
   const manifest = buildSavedManifest({
     rel,

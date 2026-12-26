@@ -307,11 +307,7 @@ export async function handleValidateArtifact(
   }
   const quality =
     type === "html"
-      ? htmlQualityReport(
-          content,
-          target.rel,
-          manifest?.localStorageKey ?? artifactStateKey(target.rel)
-        )
+      ? htmlQualityReport(content, manifest?.localStorageKey ?? artifactStateKey(target.rel))
       : undefined;
   const needsFixes = hasActionableArtifactQualityFindings(quality);
   return withFilmEvidence(

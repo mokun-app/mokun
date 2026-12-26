@@ -10,7 +10,8 @@ import {
   resolveShellStartupWaitMs
 } from "../../shell/shell-startup-wait.js";
 import { guardShellPackagePolicies, type ShellPolicyOptions } from "./shell/shell-policies.js";
-import { getShellManager, type ShellStartOptions } from "../../shell/shell-task-manager.js";
+import { type ShellStartOptions } from "../../shell/shell-task-manager.js";
+import { getShellManager } from "../../shell/shell-task-registry.js";
 import { currentShellTaskOwner } from "../../shell/shell-task-owner.js";
 import { refuseAsHarness, toolCallAborted } from "../../../utils/tool-call-context.js";
 import { runFrontdoorDelegate } from "../../frontdoor-delegation.js";

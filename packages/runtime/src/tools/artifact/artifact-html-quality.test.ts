@@ -2,11 +2,8 @@ import { describe, expect, it } from "vitest";
 import { compactHtmlArtifactContent, htmlQualityReport } from "./artifact-html-quality.js";
 
 function statusOf(html: string, id: string): string | undefined {
-  return htmlQualityReport(
-    html,
-    "artifacts/garden-log/index.html",
-    "mokun:garden-log:state"
-  ).checks.find((check) => check.id === id)?.status;
+  return htmlQualityReport(html, "mokun:garden-log:state").checks.find((check) => check.id === id)
+    ?.status;
 }
 
 const SHELL = (head: string, body: string) =>
@@ -51,7 +48,6 @@ describe("htmlQualityReport state checks", () => {
   it("never asks a page for a theme toggle or dark palette", () => {
     const ids = htmlQualityReport(
       SHELL("", "<p>Opening hours</p>"),
-      "artifacts/garden-log/index.html",
       "mokun:garden-log:state"
     ).checks.map((check) => check.id);
     expect(ids).not.toContain("theme");
@@ -85,9 +81,7 @@ describe("htmlQualityReport generic page checks", () => {
   });
 
   it("no longer emits renderer-only checks", () => {
-    const ids = htmlQualityReport(SHELL("", "<p>x</p>"), "a/index.html", "k").checks.map(
-      (c) => c.id
-    );
+    const ids = htmlQualityReport(SHELL("", "<p>x</p>"), "k").checks.map((c) => c.id);
     expect(ids.some((id) => id.startsWith("planner-") || id === "template-scaffold")).toBe(false);
     expect(ids).not.toContain("signature-data");
   });
@@ -139,11 +133,7 @@ describe("htmlQualityReport false-warning guards", () => {
 
 describe("htmlQualityReport warnings say where", () => {
   const report = (html: string, id: string) =>
-    htmlQualityReport(
-      html,
-      "artifacts/garden-log/index.html",
-      "mokun:garden-log:state"
-    ).checks.find((check) => check.id === id);
+    htmlQualityReport(html, "mokun:garden-log:state").checks.find((check) => check.id === id);
 
   it("names the line and element of a placeholder link", () => {
     const html = [
@@ -181,7 +171,7 @@ describe.each(SPLIT_CASES)("grapheme-safe cuts (%s)", (_script, cluster, broken)
       `<a href="#">${"x".repeat(67)}${cluster}</a>`,
       "</body></html>"
     ].join("\n");
-    const message = htmlQualityReport(html, "artifacts/a/index.html", "mokun:a:state").checks.find(
+    const message = htmlQualityReport(html, "mokun:a:state").checks.find(
       (check) => check.id === "dead-controls"
     )?.message;
     expect(message).toContain("Found at line 2:");
@@ -218,11 +208,7 @@ describe("htmlQualityReport malformed closing tags", () => {
 
   it("checks a closing tag followed by a long run of white space in linear time", () => {
     const start = performance.now();
-    htmlQualityReport(
-      `</a${"\t".repeat(200_000)}${"<style".repeat(20_000)}`,
-      "artifacts/x/index.html",
-      "k"
-    );
+    htmlQualityReport(`</a${"\t".repeat(200_000)}${"<style".repeat(20_000)}`, "k");
     expect(performance.now() - start).toBeLessThan(2000);
   });
 });

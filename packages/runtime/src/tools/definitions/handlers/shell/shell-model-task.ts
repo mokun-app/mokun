@@ -1,6 +1,7 @@
 /** The model's view of shell tasks: which it may see, and that it has seen them. */
 
-import { getShellManager, type ShellTask } from "../../../shell/shell-task-manager.js";
+import { type ShellTask } from "../../../shell/shell-task-manager.js";
+import { getShellManager } from "../../../shell/shell-task-registry.js";
 
 /**
  * Model-facing task lookup: the user's inspector terminal is never visible to

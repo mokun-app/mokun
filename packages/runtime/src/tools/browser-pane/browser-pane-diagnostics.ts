@@ -12,7 +12,7 @@
  * keeps the recent window — and never stores request headers (they carry
  * `Authorization` / `Cookie`). URLs keep their shape but sensitive query
  * values are redacted, because the pane's URLs routinely carry tokens.
- * */
+ */
 
 import type { CDPSession } from "playwright";
 import { truncate } from "../../utils/text-utils.js";

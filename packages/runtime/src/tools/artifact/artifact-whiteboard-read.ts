@@ -1,7 +1,8 @@
 /**
  * Reading a saved whiteboard: its spec sidecar, the board embedded in its HTML,
- * which of the two is current, and the revision a writer checks against. The
- * one write site is `artifact-whiteboard-save.ts`.
+ * which of the two is current, and the revision a writer checks against. A
+ * board whose HTML was edited outside Mokun is adopted here: its sidecar is
+ * rewritten from the HTML. Every other write is `artifact-whiteboard-save.ts`.
  */
 
 import { createHash } from "node:crypto";

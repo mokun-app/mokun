@@ -501,17 +501,5 @@
   "packages/runtime/src/speech/speech-playback-queue.ts#createSpeechPlaybackQueue": 96,
   "packages/runtime/src/speech/speech-synthesizer.ts#createSpeechSynthesizer": 135,
   "packages/runtime/src/speech/talk/talk-session.ts#createTalkSession": 144,
-  "packages/runtime/src/symbols/symbol-edit.ts#applySymbolReplacements": 85,
-  "packages/runtime/src/tools/artifact/artifact-export.ts#exportHtmlArtifact": 98,
-  "packages/runtime/src/tools/artifact/artifact-html-quality.ts#htmlQualityReport": 130,
-  "packages/runtime/src/tools/artifact/artifact-save.ts#saveArtifactContent": 88,
-  "packages/runtime/src/tools/artifact/artifact-video.ts#exportHtmlVideo": 89,
-  "packages/runtime/src/tools/browser-pane/browser-pane-call.ts#resolveBrowserPaneCall": 121,
-  "packages/runtime/src/tools/browser-verify/interactions.ts#runKeyboardInteractions": 90,
-  "packages/runtime/src/tools/browser-verify/render-inspect.ts#lowContrastScript": 145,
-  "packages/runtime/src/tools/browser-verify/run-core.ts#runBrowserVerifyCore": 118,
-  "packages/runtime/src/tools/chart/chart-spec.ts#normalizeChartSpec": 110,
-  "packages/runtime/src/tools/chart/design-chart-declaration.ts#parseDesignChartDeclaration": 99,
-  "packages/runtime/src/tools/shell/shell-allow-prefix-policy.ts#suggestShellAllowRules": 105,
-  "packages/runtime/src/tools/shell/shell-safety-policy.ts#classifyShellSafety": 85
+  "packages/runtime/src/symbols/symbol-edit.ts#applySymbolReplacements": 85
 }

@@ -41,11 +41,7 @@ export function statusForExit(
     : "completed";
 }
 
-export type FinishTask = (
-  status: ShellTaskStatus,
-  code?: number | null,
-  signal?: string | null
-) => void;
+type FinishTask = (status: ShellTaskStatus, code?: number | null, signal?: string | null) => void;
 
 /**
  * Settle-once bookkeeping shared by every transport: `finish` records the end

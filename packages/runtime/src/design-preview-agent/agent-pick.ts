@@ -5,12 +5,10 @@ import {
   PICKED_STYLE_PROPERTIES,
   SELECTION_MAX_ELEMENTS
 } from "../design/design-edit-properties.js";
-import {
-  parsePickedElement,
-  type PickedElement,
-  pickedElementLabel,
-  pickedElementSelector
-} from "../tools/browser-pane/browser-pane-pick-reference.js";
+import { pickedElementLabel } from "../tools/browser-pane/browser-pane-pick-reference.js";
+import { pickedElementSelector } from "../tools/browser-pane/browser-pane-picked-element.js";
+import { type PickedElement } from "../tools/browser-pane/browser-pane-picked-element.js";
+import { parsePickedElement } from "../tools/browser-pane/browser-pane-picked-element.js";
 import { ownTextRuns } from "./inline-text.js";
 import {
   ariaOf,
