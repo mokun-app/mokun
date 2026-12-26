@@ -112,6 +112,36 @@ function spawnHookChild(
   return { child, stop: () => killProcessGroup(child.pid) };
 }
 
+/** Claude's exit semantics for a hook that ran to its end. */
+function hookExitResult(
+  command: string,
+  code: number | null,
+  stdout: string,
+  stdoutCut: boolean,
+  stderr: string
+): HookRunResult {
+  if (code === 2) {
+    return {
+      blocked: true,
+      reason: stderr.trim() || stdout.trim() || "Hook blocked the action"
+    };
+  }
+  if (code !== null && COMMAND_NOT_RUN_EXIT_CODES.has(code)) {
+    const why = `exit ${code}, ${code === 127 ? "command not found" : "not executable"}`;
+    const notRun = describeNotRun(command, stderr.trim() ? `${why}: ${stderr.trim()}` : why);
+    return { blocked: false, systemMessage: notRun, notRun: [notRun] };
+  }
+  if (code !== 0) {
+    const detail = stderr.trim() || `Hook exited with code ${code}`;
+    const notRun = describeNotRun(
+      command,
+      code === null ? "killed by a signal" : `exit ${code}: ${detail}`
+    );
+    return { blocked: false, systemMessage: detail, notRun: [notRun] };
+  }
+  return parseHookOutputOrCut(command, stdout, stdoutCut);
+}
+
 export async function runCommandHook(
   hook: MokunCommandHook,
   workspaceRoot: string,
@@ -164,32 +194,7 @@ export async function runCommandHook(
     });
     child.on("close", (code) => {
       clearTimeout(timer);
-      if (code === 2) {
-        resolve({
-          blocked: true,
-          reason: stderr.trim() || stdout.trim() || "Hook blocked the action"
-        });
-        return;
-      }
-      if (code !== null && COMMAND_NOT_RUN_EXIT_CODES.has(code)) {
-        const why = `exit ${code}, ${code === 127 ? "command not found" : "not executable"}`;
-        const notRun = describeNotRun(
-          hook.command,
-          stderr.trim() ? `${why}: ${stderr.trim()}` : why
-        );
-        resolve({ blocked: false, systemMessage: notRun, notRun: [notRun] });
-        return;
-      }
-      if (code !== 0) {
-        const detail = stderr.trim() || `Hook exited with code ${code}`;
-        const notRun = describeNotRun(
-          hook.command,
-          code === null ? "killed by a signal" : `exit ${code}: ${detail}`
-        );
-        resolve({ blocked: false, systemMessage: detail, notRun: [notRun] });
-        return;
-      }
-      resolve(parseHookOutputOrCut(hook.command, stdout, stdoutCut));
+      resolve(hookExitResult(hook.command, code, stdout, stdoutCut, stderr));
     });
     // A hook that never reads stdin may exit first; the late write then fails
     // with EPIPE, which without a listener is an uncaught exception.
