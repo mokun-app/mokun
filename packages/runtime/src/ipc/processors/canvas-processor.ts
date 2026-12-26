@@ -100,6 +100,102 @@ async function saveBoardForUser(
 }
 
 /**
+ * Chat: the board is a file of the session root or the project library;
+ * `rel` is the spelling the tools use for it. Code: `artifacts/` of the root.
+ */
+function boardTargetOf(
+  deps: Pick<IpcServerDeps, "resolveChatProjectRoots" | "workspaceRoot">,
+  sessionId: string | undefined,
+  requestedPath: string
+): BoardTarget {
+  const projectRoots = sessionId ? (deps.resolveChatProjectRoots?.(sessionId) ?? []) : [];
+  if (sessionId && projectRoots.length > 0) {
+    const file = resolveChatFileAcrossRoots(projectRoots, sessionId, requestedPath);
+    if (file.area === "session" && !file.ref.startsWith("artifacts/")) {
+      throw new Error("a board lives under artifacts/ or the project library");
+    }
+    const saveRoot = chatSessionRoot(file.projectRoot, sessionId);
+    return { saveRoot, abs: file.abs, rel: chatFileToolPath(file) };
+  }
+  return {
+    saveRoot: deps.workspaceRoot,
+    ...resolveArtifactPath(deps.workspaceRoot, requestedPath)
+  };
+}
+
+async function loadBoard(abs: string, args: Record<string, unknown>): Promise<IpcActionResult> {
+  const board = await loadWhiteboardSpec(abs);
+  if (!board) return { handled: true, result: { success: false, notWhiteboard: true } };
+  if (typeof args.ifRevisionNot === "string" && args.ifRevisionNot === board.revision) {
+    return {
+      handled: true,
+      result: { success: true, unchanged: true, revision: board.revision }
+    };
+  }
+  return {
+    handled: true,
+    result: { success: true, spec: board.spec, revision: board.revision }
+  };
+}
+
+async function renderBoardEditor(abs: string, rel: string): Promise<IpcActionResult> {
+  const board = await loadWhiteboardSpec(abs);
+  if (!board) return { handled: true, result: { success: false, notWhiteboard: true } };
+  const html = buildWhiteboardDocument(board.spec, {
+    boardId: await boardIdFor(abs, rel),
+    bundle: WHITEBOARD_EDITOR_BUNDLE,
+    hostMode: true,
+    revision: board.revision
+  });
+  return { handled: true, result: { success: true, html, revision: board.revision } };
+}
+
+/** An export written beside the board: the editor's bytes, or the board as an editable page. */
+async function exportBoard(
+  abs: string,
+  rel: string,
+  args: Record<string, unknown>
+): Promise<IpcActionResult> {
+  let name: string | null;
+  let bytes: Buffer;
+  if (args.format === "html") {
+    const board = args.spec
+      ? { spec: normalizeWhiteboardSpec(args.spec).spec }
+      : await loadWhiteboardSpec(abs);
+    if (!board) return { handled: true, result: { success: false, error: "not a whiteboard" } };
+    name = safeExportName(`${path.basename(abs, path.extname(abs))}-editable.html`);
+    bytes = Buffer.from(
+      buildWhiteboardDocument(board.spec, {
+        boardId: await boardIdFor(abs, rel),
+        bundle: WHITEBOARD_EDITOR_BUNDLE
+      }),
+      "utf8"
+    );
+  } else {
+    name = safeExportName(args.name);
+    const data = typeof args.data === "string" ? args.data : "";
+    bytes = args.encoding === "base64" ? Buffer.from(data, "base64") : Buffer.from(data, "utf8");
+  }
+  if (!name)
+    return {
+      handled: true,
+      result: { success: false, error: "export name must end in .png, .pdf, .json, or .html" }
+    };
+  if (bytes.length === 0 || bytes.length > EXPORT_MAX_BYTES) {
+    return {
+      handled: true,
+      result: { success: false, error: "export is empty or too large" }
+    };
+  }
+  const folder = path.join(path.dirname(abs), "exports");
+  await mkdir(folder, { recursive: true });
+  const target = path.join(folder, name);
+  await writeFile(target, bytes);
+  const logical = path.posix.join(path.posix.dirname(rel), "exports", name);
+  return { handled: true, result: { success: true, path: logical, absolutePath: target } };
+}
+
+/**
  * Whiteboard IPC — the host side of the one editor core every client runs:
  * load (with revision), the Mac editor page, revision-checked save through the
  * ONE runtime save site (`saveWhiteboardContent`), and exports written next to
@@ -118,55 +214,20 @@ export async function handleCanvasAction(
   if (!requestedPath)
     return { handled: true, result: { success: false, error: "path is required" } };
 
-  // Chat: the board is a file of the session root or the project library;
-  // `rel` is the spelling the tools use for it. Code: `artifacts/` of the root.
-  const projectRoots = sessionId ? (deps.resolveChatProjectRoots?.(sessionId) ?? []) : [];
-  let abs: string;
-  let rel: string;
-  let saveRoot = deps.workspaceRoot;
+  let target: BoardTarget;
   try {
-    if (sessionId && projectRoots.length > 0) {
-      const file = resolveChatFileAcrossRoots(projectRoots, sessionId, requestedPath);
-      if (file.area === "session" && !file.ref.startsWith("artifacts/")) {
-        throw new Error("a board lives under artifacts/ or the project library");
-      }
-      abs = file.abs;
-      rel = chatFileToolPath(file);
-      saveRoot = chatSessionRoot(file.projectRoot, sessionId);
-    } else {
-      ({ abs, rel } = resolveArtifactPath(deps.workspaceRoot, requestedPath));
-    }
+    target = boardTargetOf(deps, sessionId, requestedPath);
   } catch (error) {
     return failure(error, "invalid path");
   }
+  const { saveRoot, abs, rel } = target;
 
   switch (method) {
-    case "loadWhiteboard": {
-      const board = await loadWhiteboardSpec(abs);
-      if (!board) return { handled: true, result: { success: false, notWhiteboard: true } };
-      if (typeof args.ifRevisionNot === "string" && args.ifRevisionNot === board.revision) {
-        return {
-          handled: true,
-          result: { success: true, unchanged: true, revision: board.revision }
-        };
-      }
-      return {
-        handled: true,
-        result: { success: true, spec: board.spec, revision: board.revision }
-      };
-    }
+    case "loadWhiteboard":
+      return loadBoard(abs, args);
 
-    case "renderWhiteboardEditor": {
-      const board = await loadWhiteboardSpec(abs);
-      if (!board) return { handled: true, result: { success: false, notWhiteboard: true } };
-      const html = buildWhiteboardDocument(board.spec, {
-        boardId: await boardIdFor(abs, rel),
-        bundle: WHITEBOARD_EDITOR_BUNDLE,
-        hostMode: true,
-        revision: board.revision
-      });
-      return { handled: true, result: { success: true, html, revision: board.revision } };
-    }
+    case "renderWhiteboardEditor":
+      return renderBoardEditor(abs, rel);
 
     case "saveWhiteboard": {
       try {
@@ -182,45 +243,7 @@ export async function handleCanvasAction(
 
     case "exportWhiteboard": {
       try {
-        let name: string | null;
-        let bytes: Buffer;
-        if (args.format === "html") {
-          const board = args.spec
-            ? { spec: normalizeWhiteboardSpec(args.spec).spec }
-            : await loadWhiteboardSpec(abs);
-          if (!board)
-            return { handled: true, result: { success: false, error: "not a whiteboard" } };
-          name = safeExportName(`${path.basename(abs, path.extname(abs))}-editable.html`);
-          bytes = Buffer.from(
-            buildWhiteboardDocument(board.spec, {
-              boardId: await boardIdFor(abs, rel),
-              bundle: WHITEBOARD_EDITOR_BUNDLE
-            }),
-            "utf8"
-          );
-        } else {
-          name = safeExportName(args.name);
-          const data = typeof args.data === "string" ? args.data : "";
-          bytes =
-            args.encoding === "base64" ? Buffer.from(data, "base64") : Buffer.from(data, "utf8");
-        }
-        if (!name)
-          return {
-            handled: true,
-            result: { success: false, error: "export name must end in .png, .pdf, .json, or .html" }
-          };
-        if (bytes.length === 0 || bytes.length > EXPORT_MAX_BYTES) {
-          return {
-            handled: true,
-            result: { success: false, error: "export is empty or too large" }
-          };
-        }
-        const folder = path.join(path.dirname(abs), "exports");
-        await mkdir(folder, { recursive: true });
-        const target = path.join(folder, name);
-        await writeFile(target, bytes);
-        const logical = path.posix.join(path.posix.dirname(rel), "exports", name);
-        return { handled: true, result: { success: true, path: logical, absolutePath: target } };
+        return await exportBoard(abs, rel, args);
       } catch (error) {
         return failure(error, "whiteboard export failed");
       }
