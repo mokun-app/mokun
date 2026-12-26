@@ -252,6 +252,44 @@ function entryOf(
   };
 }
 
+/** The browser bundle every rendered component came from, with its declarations. */
+function addBundleFiles(
+  out: CodeComponents,
+  bundle: Bundle,
+  namespace: string,
+  components: readonly ComponentCandidate[],
+  keys: readonly string[]
+): void {
+  out.files.set(`${DIR}/bundle.js`, encoder.encode(bundle.js));
+  out.files.set(`${DIR}/bundle.css`, encoder.encode(bundle.css));
+  out.namespace = namespace;
+  if (bundle.tailwind) out.tailwind = bundle.tailwind;
+  const declared = components.flatMap((component, at) =>
+    bundle.failed.has(keys[at]!) ? [] : [{ key: keys[at]!, props: component.props }]
+  );
+  out.files.set(`${DIR}/bundle.d.ts`, encoder.encode(bundleDeclarations(namespace, declared)));
+}
+
+/** One README per catalog entry; `built` pairs with `out.index` in order. */
+function addReadmes(
+  out: CodeComponents,
+  built: ReadonlyArray<{ component: ComponentCandidate; key: string }>,
+  bundle: Bundle | null
+): void {
+  for (const [at, { component, key }] of built.entries()) {
+    const entry = out.index[at]!;
+    const mounted = out.namespace !== null && !bundle?.failed.has(key);
+    const readme = componentReadme({
+      entry,
+      mountKey: mounted ? key : null,
+      namespace: out.namespace,
+      exportName: exportOf(component)
+    });
+    entry.readme = `${DIR}/${entry.id}.md`;
+    out.files.set(entry.readme, encoder.encode(readme));
+  }
+}
+
 /** The components of the codebase under `root` as design-system files; null when it holds no component (its tokens are only read along with components). */
 export async function codeComponentFiles(
   input: CodeComponentsInput
@@ -295,14 +333,10 @@ export async function codeComponentFiles(
     const key = keys[at]!;
     if (wanted && !wanted.has(key)) continue;
     const failure = bundle?.failed.get(key);
-    const snippet = snippetOf(
-      component,
-      id,
-      renders?.get(key),
-      failure ? `not bundled: ${failure}` : why
-    );
+    const unrendered = failure ? `not bundled: ${failure}` : why;
+    const snippet = snippetOf(component, id, renders?.get(key), unrendered);
     if (!snippet) {
-      dropped.push(reasonOf(renders?.get(key), failure ? `not bundled: ${failure}` : why));
+      dropped.push(reasonOf(renders?.get(key), unrendered));
       continue;
     }
     out.files.set(`${DIR}/${id}.html`, encoder.encode(`${formatHtml(snippet.html)}\n`));
@@ -314,28 +348,8 @@ export async function codeComponentFiles(
     out.index.push(entryOf(component, id, snippet, readInputs(input.root, files, hashes)));
     built.push({ component, key });
   }
-  if (bundle && out.rendered > 0) {
-    out.files.set(`${DIR}/bundle.js`, encoder.encode(bundle.js));
-    out.files.set(`${DIR}/bundle.css`, encoder.encode(bundle.css));
-    out.namespace = namespace;
-    if (bundle.tailwind) out.tailwind = bundle.tailwind;
-    const declared = found.components.flatMap((component, at) =>
-      bundle.failed.has(keys[at]!) ? [] : [{ key: keys[at]!, props: component.props }]
-    );
-    out.files.set(`${DIR}/bundle.d.ts`, encoder.encode(bundleDeclarations(namespace, declared)));
-  }
-  for (const [at, { component, key }] of built.entries()) {
-    const entry = out.index[at]!;
-    const mounted = out.namespace !== null && !bundle?.failed.has(key);
-    const readme = componentReadme({
-      entry,
-      mountKey: mounted ? key : null,
-      namespace: out.namespace,
-      exportName: exportOf(component)
-    });
-    entry.readme = `${DIR}/${entry.id}.md`;
-    out.files.set(entry.readme, encoder.encode(readme));
-  }
+  if (bundle && out.rendered > 0) addBundleFiles(out, bundle, namespace, found.components, keys);
+  addReadmes(out, built, bundle);
   if (out.index.length > 0) {
     out.files.set(COMPONENTS_FILE, encoder.encode(`${JSON.stringify(out.index, null, 2)}\n`));
   }
