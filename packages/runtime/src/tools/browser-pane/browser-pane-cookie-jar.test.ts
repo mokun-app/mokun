@@ -5,7 +5,8 @@ import { makeTempDir } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
 import { createMemorySecretStore } from "../../utils/os-secret-store.js";
-import { BrowserPaneCookieJar, type CookieJarContext } from "./browser-pane-cookie-jar.js";
+import { BrowserPaneCookieJar } from "./browser-pane-cookie-jar.js";
+import type { CookieJarContext } from "./browser-pane-cookie-set.js";
 import { BrowserCookieImporter } from "./cookie-import/browser-cookie-import.js";
 import type { BrowserCookieSource, PaneCookie } from "./cookie-import/browser-cookie-types.js";
 

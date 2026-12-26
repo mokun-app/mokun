@@ -15,7 +15,7 @@
  * Incognito chats never attach (`SessionScope`).
  */
 
-import { readFile, rm } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import type { OsSecretStore } from "../../utils/os-secret-store.js";
@@ -39,13 +39,19 @@ import {
   groupCookiesBySite
 } from "./cookie-import/browser-cookie-import.js";
 import type { PaneCookie } from "./cookie-import/browser-cookie-types.js";
-
-/** The slice of Playwright's `BrowserContext` the jar drives. */
-export interface CookieJarContext {
-  cookies(): Promise<PaneCookie[]>;
-  addCookies(cookies: PaneCookie[]): Promise<void>;
-  clearCookies(): Promise<void>;
-}
+import {
+  addAccepted,
+  cookieKey,
+  fingerprint,
+  isPaneCookie,
+  type CookieJarContext
+} from "./browser-pane-cookie-set.js";
+import {
+  FILE_VERSION,
+  readStorageSnapshot,
+  removeStorageSnapshot,
+  writeStorageSnapshot
+} from "./browser-pane-storage-state.js";
 
 export interface BrowserPaneCookieJarOptions {
   /** Null keeps everything in memory (evals, tests). */
@@ -66,15 +72,12 @@ export interface BrowserPaneCookieStatus {
 }
 
 export const BROWSER_PANE_COOKIE_KEY_ACCOUNT = "browser-pane-cookie-key";
-export const BROWSER_PANE_STORAGE_KEY_ACCOUNT = "browser-pane-storage-key";
 /** Directory under the global config dir; never backed up (`backup-include.ts`). */
 export const BROWSER_PANE_COOKIE_DIR = "browser-pane";
 
 export function browserPaneCookieJarPath(configDir: string): string {
   return path.join(configDir, BROWSER_PANE_COOKIE_DIR, "cookie-jar.json");
 }
-const FILE_VERSION = 1;
-const ADD_CHUNK = 200;
 const SAVE_DEBOUNCE_MS = 1_000; // @provenance design a burst of cookie changes coalesces into one write
 const DEFAULT_CAPTURE_INTERVAL_MS = 30_000;
 
@@ -85,72 +88,11 @@ interface JarFile {
   sealed?: SealedBlob;
 }
 
-interface StorageStateFile {
-  version: typeof FILE_VERSION;
-  sealed: SealedBlob;
-}
-
-/** The sealed storage snapshot lives beside its jar file. */
-function storageStatePathOf(jarFilePath: string): string {
-  return path.join(path.dirname(jarFilePath), "storage-state.json");
-}
-
 interface Attachment {
   context: CookieJarContext;
   /** key → fingerprint of the cookies this pane last agreed with the jar on. */
   baseline: Map<string, string>;
   timer: ReturnType<typeof setInterval> | undefined;
-}
-
-function cookieKey(cookie: PaneCookie): string {
-  return [cookie.domain, cookie.path, cookie.name, cookie.partitionKey ?? ""].join("\t");
-}
-
-function fingerprint(cookie: PaneCookie): string {
-  return JSON.stringify([
-    cookie.value,
-    cookie.expires,
-    cookie.httpOnly,
-    cookie.secure,
-    cookie.sameSite
-  ]);
-}
-
-function isPaneCookie(value: unknown): value is PaneCookie {
-  return (
-    isRecord(value) &&
-    typeof value.name === "string" &&
-    typeof value.value === "string" &&
-    typeof value.domain === "string" &&
-    typeof value.path === "string" &&
-    typeof value.expires === "number"
-  );
-}
-
-/** Adds in chunks; a chunk Chromium refuses is retried cookie by cookie. Returns what was accepted. */
-async function addAccepted(
-  context: CookieJarContext,
-  cookies: readonly PaneCookie[]
-): Promise<PaneCookie[]> {
-  const accepted: PaneCookie[] = [];
-  for (let start = 0; start < cookies.length; start += ADD_CHUNK) {
-    const chunk = cookies.slice(start, start + ADD_CHUNK);
-    try {
-      await context.addCookies(chunk);
-      accepted.push(...chunk);
-    } catch (chunkError) {
-      noteSuppressedError("browser-pane-cookies.add-chunk", chunkError, "probe");
-      for (const cookie of chunk) {
-        try {
-          await context.addCookies([cookie]);
-          accepted.push(cookie);
-        } catch (error) {
-          noteSuppressedError("browser-pane-cookies.add", error, "probe");
-        }
-      }
-    }
-  }
-  return accepted;
 }
 
 export class BrowserPaneCookieJar {
@@ -315,43 +257,14 @@ export class BrowserPaneCookieJar {
     await this.ready;
     if (epoch !== this.signOuts) return;
     if (!this.filePath || !this.store || !this.persist) return;
-    try {
-      const key = await ensureSealKey(this.store, BROWSER_PANE_STORAGE_KEY_ACCOUNT);
-      const doc: StorageStateFile = {
-        version: FILE_VERSION,
-        sealed: sealJson(state, key, BROWSER_PANE_STORAGE_KEY_ACCOUNT)
-      };
-      await writeOwnerOnlyFileAtomic(storageStatePathOf(this.filePath), JSON.stringify(doc));
-    } catch (error) {
-      noteSuppressedError("browser-pane-cookies.storage-save", error, "best-effort");
-    }
+    await writeStorageSnapshot(this.filePath, this.store, state);
   }
 
   /** The sealed storage snapshot as JSON for Playwright `newContext({storageState})`, or none. */
   async loadStorageState(): Promise<string | null> {
     await this.ready;
     if (!this.filePath || !this.store || !this.persist) return null;
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(await readFile(storageStatePathOf(this.filePath), "utf8"));
-    } catch (error) {
-      if (unknownErrorCode(error) !== "ENOENT") {
-        noteSuppressedError("browser-pane-cookies.storage-load", error, "probe");
-      }
-      return null;
-    }
-    if (!isRecord(parsed) || parsed.version !== FILE_VERSION || !isSealedBlob(parsed.sealed)) {
-      return null;
-    }
-    try {
-      const key = await readSealKey(this.store, BROWSER_PANE_STORAGE_KEY_ACCOUNT);
-      if (!key) return null;
-      const state = unsealJson(parsed.sealed, key);
-      return typeof state === "object" && state !== null ? JSON.stringify(state) : null;
-    } catch (error) {
-      noteSuppressedError("browser-pane-cookies.storage-load", error, "probe");
-      return null;
-    }
+    return readStorageSnapshot(this.filePath, this.store);
   }
 
   // ── internals ─────────────────────────────────────────────────────────────
@@ -422,12 +335,7 @@ export class BrowserPaneCookieJar {
 
   /** The sealed snapshot holds the same sign-ins as the jar; it goes wherever the jar's content goes. */
   private async removeStorageState(): Promise<void> {
-    if (!this.filePath) return;
-    try {
-      await rm(storageStatePathOf(this.filePath), { force: true });
-    } catch (error) {
-      noteSuppressedError("browser-pane-cookies.storage-remove", error, "best-effort");
-    }
+    if (this.filePath) await removeStorageSnapshot(this.filePath);
   }
 
   private async write(): Promise<void> {
