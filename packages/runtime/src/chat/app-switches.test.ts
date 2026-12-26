@@ -2,7 +2,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { defaultSettings, type AppSettings } from "../settings/app-settings.js";
+import { type AppSettings } from "../settings/app-settings.js";
+import { defaultSettings } from "../settings/default-settings.js";
 import { loadGlobalProjectDefaults } from "../settings/global-project-defaults.js";
 import { describe, expect, it, vi } from "vitest";
 

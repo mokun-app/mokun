@@ -1,7 +1,7 @@
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
-import { GLOBAL_PROJECT_DEFAULT_KEYS } from "../settings/global-provider-settings.js";
+import { GLOBAL_PROJECT_DEFAULT_KEYS } from "../settings/global-setting-keys.js";
 import {
   PROJECT_SCOPED_SETTING_KEYS,
   clearProjectScopedSettingsOrThrow,

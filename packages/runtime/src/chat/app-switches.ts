@@ -7,10 +7,8 @@
 // in any runtime reaches the others through the app file's watcher.
 import { isDeepStrictEqual } from "node:util";
 
-import {
-  GLOBAL_PROJECT_DEFAULT_KEYS,
-  getGlobalProviderSettingsPath
-} from "../settings/global-provider-settings.js";
+import { getGlobalProviderSettingsPath } from "../settings/global-provider-settings.js";
+import { GLOBAL_PROJECT_DEFAULT_KEYS } from "../settings/global-setting-keys.js";
 import { loadStoredProjectScopedSettings } from "../settings/settings-persistence.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import {

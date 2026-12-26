@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { defaultSettings } from "../settings/app-settings.js";
+import { defaultSettings } from "../settings/default-settings.js";
 import { saveSession } from "./session-store.js";
 import { createChatProject } from "../projects/chat-project-admin.js";
 import { attachChatProjectReadOnlyPath } from "../projects/chat-project-read-only-paths.js";

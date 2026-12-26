@@ -2,7 +2,8 @@
 // per project root, inherit from the process root until the project stores one.
 import fs from "node:fs";
 import path from "node:path";
-import { defaultSettings, type AppSettings } from "../settings/app-settings.js";
+import { type AppSettings } from "../settings/app-settings.js";
+import { defaultSettings } from "../settings/default-settings.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it, vi } from "vitest";
 

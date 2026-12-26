@@ -72,7 +72,6 @@ export {
 } from "./models/custom-provider-id.js";
 export {
   GLOBAL_PROVIDER_SETTINGS_FILE,
-  GLOBAL_PROVIDER_SETTING_KEYS,
   getGlobalProviderSettingsPath,
   hasGlobalProviderSettings,
   pickGlobalProviderSettings,
@@ -80,14 +79,19 @@ export {
   mergeGlobalProviderSettings,
   loadGlobalProviderSettings,
   saveGlobalProviderSettings,
-  resolveSettingsWithGlobalProvider,
-  GLOBAL_PROJECT_DEFAULT_KEYS,
+  resolveSettingsWithGlobalProvider
+} from "./settings/global-provider-settings.js";
+export {
+  GLOBAL_PROVIDER_SETTING_KEYS,
+  GLOBAL_PROJECT_DEFAULT_KEYS
+} from "./settings/global-setting-keys.js";
+export {
   listCustomProviderSlots,
   resolveCustomSlot,
   declareEnabledModelOverrides,
   enabledModelsForPicker,
   migrateProviderCatalog
-} from "./settings/global-provider-settings.js";
+} from "./settings/provider-catalog-settings.js";
 export {
   loadGlobalProjectDefaults,
   pickGlobalProjectDefaults,

@@ -2,27 +2,29 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { defaultSettings } from "./app-settings.js";
+import { defaultSettings } from "./default-settings.js";
 import {
   declaredModelOverride,
   modelIdentityRefTarget,
   resetModelIdentityRefs
 } from "../models/model-identity.js";
 import {
-  declareEnabledModelOverrides,
-  enabledModelsForPicker,
   hasGlobalProviderSettings,
   loadGlobalProviderSettings,
   mergeGlobalProviderSettings,
-  migrateProviderCatalog,
   migrateSeededProvider,
   migrateUntouchedWebSearch,
   pickGlobalProviderSettings,
-  resolveCustomSlot,
   resolveSettingsWithGlobalProvider,
   saveGlobalProviderSettings,
   stripGlobalProviderSettings
 } from "./global-provider-settings.js";
+import {
+  declareEnabledModelOverrides,
+  enabledModelsForPicker,
+  migrateProviderCatalog,
+  resolveCustomSlot
+} from "./provider-catalog-settings.js";
 import { customProviderWireId, parseCustomSlotId } from "../models/custom-provider-id.js";
 import { makeTempDir } from "@mokun/core/test-support";
 

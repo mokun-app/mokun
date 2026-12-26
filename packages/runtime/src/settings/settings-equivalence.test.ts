@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultSettings } from "./app-settings.js";
+import { defaultSettings } from "./default-settings.js";
 import {
   normalizeSettingsForCompare,
   providerConnectionChanged,

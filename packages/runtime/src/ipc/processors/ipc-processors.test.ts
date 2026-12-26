@@ -6,7 +6,7 @@ import { handleGenerationAction } from "./generation-processor.js";
 import { handleInteractionAction } from "./interaction-processor.js";
 import { handleMcpAction } from "./mcp-processor.js";
 import { handleMemoryAction } from "./memory-processor.js";
-import { defaultSettings } from "../../settings/app-settings.js";
+import { defaultSettings } from "../../settings/default-settings.js";
 import type { AppSettings } from "../../settings/app-settings.js";
 import { handleProviderAction } from "./provider-processor.js";
 import { handleSettingsAction } from "./settings-processor.js";

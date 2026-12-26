@@ -1,7 +1,6 @@
-import { DEFAULT_REQUEST_TIMEOUT_MS } from "@mokun/core";
 import type { LocalEngineSettings } from "../local-engine/local-engine-settings.js";
-import { DEFAULT_MAX_CONTEXT_TOKENS } from "../models/context-window-discovery.js";
 import type { ChatThinkingMode } from "../contracts/model-run-types.js";
+import type { CustomProviderSlot, EnabledProviderModel } from "./provider-entry-types.js";
 
 export type CavemanLevel = "off" | "lite" | "full" | "ultra";
 export type ToonOutput = "off" | "on";
@@ -330,35 +329,6 @@ export interface AppSettings {
   npmIgnoreScripts: boolean;
 }
 
-/** Named Custom OpenAI-compat slot (LibreChat-style extra endpoints). */
-export interface CustomProviderSlot {
-  id: string;
-  name: string;
-  baseUrl: string;
-  apiKey?: string;
-}
-
-/** One checked model in the cross-provider chat catalog. */
-export interface EnabledProviderModel {
-  provider: string;
-  model: string;
-  /**
-   * Optional user overrides (`models/model-identity.ts`): the context window
-   * and output cap this model is served with, and the catalog model a custom
-   * name stands for. They win over catalogs; a smaller window the server
-   * reports still caps the context.
-   */
-  contextTokens?: number;
-  outputTokens?: number;
-  ref?: string;
-  /**
-   * The name the user gave this model in the pickers. Display only: the model
-   * stays identified by `provider` + `model`, so a renamed model is never
-   * checked twice and still reaches its server under its own id.
-   */
-  label?: string;
-}
-
 /** Normalize legacy TUI theme ids and unknown values to Swift appearance modes. */
 export function normalizeAppearanceThemeId(raw: unknown): AppearanceThemeId {
   if (raw === "system" || raw === "light" || raw === "dark") return raw;
@@ -409,153 +379,5 @@ export const DEFAULT_PERSONALIZATION: PersonalizationSettings = {
  * @provenance cap
  */
 export const DEFAULT_AGENT_MAX_TURNS = 2000;
-
-/**
- * The `providerApiKey` of settings nobody typed a key into: local servers that
- * want any bearer get it, but it is not a key the user holds.
- */
-export const PLACEHOLDER_PROVIDER_API_KEY = "lm-studio";
-
-export const defaultSettings: AppSettings = {
-  themeId: "system",
-  maxContextTokens: DEFAULT_MAX_CONTEXT_TOKENS,
-  autoDetectContextLength: true,
-  autoRefreshModels: true,
-  showTokenCounts: true,
-  providerUrl: process.env.MOKUN_BASE_URL ?? "",
-  providerApiKey: process.env.MOKUN_API_KEY ?? PLACEHOLDER_PROVIDER_API_KEY,
-  provider: "",
-  requestTimeoutMs: DEFAULT_REQUEST_TIMEOUT_MS,
-  maxRetries: 2,
-  safetyBufferPercent: 10,
-  maxTurns: DEFAULT_AGENT_MAX_TURNS,
-  // 20MB matches DEFAULT_IMAGE_BUDGET_POLICY; 5MB rejected normal phone photos.
-  maxImageSizeMb: 20,
-  defaultModel: "",
-  docSyncEnabled: false,
-  docSyncTech: "",
-  mcpEnabled: true,
-  cavemanLevel: "off",
-  ...DEFAULT_PERSONALIZATION,
-  toonOutput: "off",
-  toonDelimiter: "comma",
-  sessionAutoSave: true,
-  sessionPath: "",
-  maxContextMessages: 30,
-  skillsEnabled: true,
-  chatThinkingMode: "auto",
-  chatStreamRevealMode: "smooth",
-  companionPetEnabled: false,
-  mapLookupOnline: true,
-  notificationLevel: "all",
-  writeReviewMode: "off",
-  browserDeveloperMode: false,
-  browserSearchEngine: "duckduckgo",
-  browserSearchEngineCustomUrl: "",
-  designEverywhere: true,
-  chatDisabledTools: [],
-  chatEnabledTools: [],
-  exaEnabled: false,
-  autoMemoryEnabled: true,
-  chatSpaceMemoryEnabled: false,
-  chatSpaceMemoryOffered: false,
-  semanticMemoryEnabled: true,
-  searchBackend: "duckduckgo",
-  braveApiKey: "",
-  searxngBaseUrl: "",
-  webFetchEngine: "auto",
-  donsetchSearch: true,
-  allowedCommands: [
-    "npm",
-    "npx",
-    "node",
-    "yarn",
-    "pnpm",
-    "bun",
-    "git",
-    "gh",
-    "ls",
-    "cat",
-    "echo",
-    "pwd",
-    "find",
-    "grep",
-    "head",
-    "tail",
-    "wc",
-    "mkdir",
-    "cp",
-    "mv",
-    "touch",
-    "tsc",
-    "eslint",
-    "prettier",
-    "cargo",
-    "rustc",
-    "python",
-    "python3",
-    "pip",
-    "pip3",
-    "go",
-    "gofmt",
-    "brew",
-    "curl",
-    "wget",
-    "make",
-    "cmake",
-    "docker",
-    "docker-compose",
-    "swift",
-    "swiftc",
-    "ruby",
-    "gem",
-    "bundle",
-    "java",
-    "javac",
-    "mvn",
-    "gradle"
-  ],
-  shellAutoApprove: false,
-  shellOsSandboxMode:
-    process.platform === "darwin" || process.platform === "linux" || process.platform === "win32"
-      ? "prefer"
-      : "off",
-  shellSandboxFullNetwork: false,
-  shellSandboxLocalServers: true,
-  shellSandboxDockerAccess: false,
-  shellSandboxFilesystem: "workspace-write",
-  modelReliabilityTierOverride: "auto",
-  projectKnowledgeEnabled: true,
-  projectRerankerEnabled: false,
-  npmIgnoreScripts: false,
-  customProviders: [],
-  enabledModels: [],
-  providerOrder: []
-};
-
-/**
- * Caveman levels compress only conversational prose. The shared scope keeps
- * what must stay exact or readable out of the compression (code and tool-written
- * content untouched, plain sentences where a fragment could hurt) and is
- * language-neutral because replies follow the user's language.
- */
-export const CAVEMAN_RULES: Record<CavemanLevel, string> = {
-  off: "",
-  lite: "Lite: professional but tight. Keep full sentences; drop filler words, hedging and pleasantries.",
-  full: "Full: terse, like a smart caveman. Drop articles, filler and pleasantries; fragments are fine; prefer short synonyms.",
-  ultra:
-    "Ultra: telegraph style. Drop articles and conjunctions, abbreviate common technical words in prose (DB, auth, config, req/res, fn, impl), use → for cause and effect, one word when one word is enough."
-};
-
-const CAVEMAN_SCOPE = [
-  "Compress only your conversational prose, in whatever language you are replying in: drop that language's equivalents of articles and filler.",
-  "Never compress: code, commands, paths, identifiers and quoted error text (keep them exact); file, document and artifact contents you write; commit messages and PR descriptions; any summary, extraction or fixed output format the app requests.",
-  "Use clear full sentences for security warnings, before destructive or irreversible actions, for multi-step instructions where fragments could be misread, and when the user seems confused."
-].join("\n");
-
-export function getCavemanSystemPrompt(level: CavemanLevel): string {
-  if (level === "off") return "";
-  return `RESPONSE STYLE — ${CAVEMAN_RULES[level]}\n${CAVEMAN_SCOPE}`;
-}
 
 export type { ChatThinkingMode };

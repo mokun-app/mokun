@@ -2,7 +2,7 @@
 
 import type { AppSettings } from "../settings/app-settings.js";
 import { hasSelectedProvider } from "../models/role-provider-policy.js";
-import { enabledModelsForPicker } from "../settings/global-provider-settings.js";
+import { enabledModelsForPicker } from "../settings/provider-catalog-settings.js";
 import { LOCAL_ENGINE_PROVIDER_ID } from "./local-engine-settings.js";
 
 const isModel =

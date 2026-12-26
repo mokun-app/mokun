@@ -9,7 +9,8 @@ import {
   isLocalProvider
 } from "../models/provider-registry.js";
 import { providerCredentialKey } from "../settings/settings-redaction.js";
-import { defaultSettings, type AppSettings } from "../settings/app-settings.js";
+import { type AppSettings } from "../settings/app-settings.js";
+import { defaultSettings } from "../settings/default-settings.js";
 
 let server: Server | null = null;
 

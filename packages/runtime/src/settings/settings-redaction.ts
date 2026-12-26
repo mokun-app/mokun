@@ -1,4 +1,5 @@
-import type { AppSettings, CustomProviderSlot } from "./app-settings.js";
+import type { AppSettings } from "./app-settings.js";
+import type { CustomProviderSlot } from "./provider-entry-types.js";
 // Type-only imports below it keep the registry browser-safe.
 import { isKeyedCredentialProvider } from "../models/provider-registry.js";
 

@@ -7,7 +7,8 @@ import {
 import { afterEach, describe, expect, it } from "vitest";
 
 import { StreamAccumulator } from "../agent/dialect/stream-accumulator.js";
-import { defaultSettings, type AppSettings } from "../settings/app-settings.js";
+import { type AppSettings } from "../settings/app-settings.js";
+import { defaultSettings } from "../settings/default-settings.js";
 import { fetchContextWindow } from "../models/context-window-discovery.js";
 import { parseGeminiModelServingCatalog } from "../models/serving-model-discovery.js";
 import {

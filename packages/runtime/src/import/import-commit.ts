@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 
 import { withNormalizedPersonalization } from "../settings/personalization.js";
-import { defaultSettings } from "../settings/app-settings.js";
+import { defaultSettings } from "../settings/default-settings.js";
 import type { AppSettings } from "../settings/app-settings.js";
 import type { ImportHost } from "./import-host.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

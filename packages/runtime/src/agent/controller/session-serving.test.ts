@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentStore } from "../store/agent-store.js";
 import { ContextWindowCache } from "../../models/context-window-cache.js";
 import { RoleGatewayRegistry } from "../../provider/role-gateway-registry.js";
-import { defaultSettings } from "../../settings/app-settings.js";
+import { defaultSettings } from "../../settings/default-settings.js";
 import {
   recordObservedServedModel,
   resetServingModelDescriptors

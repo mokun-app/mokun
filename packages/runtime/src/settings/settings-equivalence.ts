@@ -7,7 +7,8 @@
  * models on the connect critical path. Compare a normalized snapshot instead.
  */
 
-import { defaultSettings, type AppSettings } from "./app-settings.js";
+import { type AppSettings } from "./app-settings.js";
+import { defaultSettings } from "./default-settings.js";
 import { API_KEY_FIELDS } from "./settings-redaction.js";
 
 function sortedStrings(value: unknown): string[] {

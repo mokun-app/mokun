@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { defaultSettings } from "../../settings/app-settings.js";
+import { defaultSettings } from "../../settings/default-settings.js";
 import { createGateway, getProviderConnectionInfo } from "../provider-factory.js";
 import { PROVIDER_REGISTRY } from "../../models/provider-registry.js";
 import { ChatgptPlanGateway } from "./chatgpt-plan-gateway.js";

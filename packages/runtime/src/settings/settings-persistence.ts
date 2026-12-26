@@ -2,7 +2,8 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { createHash } from "node:crypto";
 import { readFileSync, existsSync, realpathSync, statSync } from "node:fs";
-import { defaultSettings, normalizeAppearanceThemeId, type AppSettings } from "./app-settings.js";
+import { normalizeAppearanceThemeId, type AppSettings } from "./app-settings.js";
+import { defaultSettings } from "./default-settings.js";
 import {
   readTrustStoreFile,
   workspaceTrustKey,
@@ -14,7 +15,7 @@ import {
   GLOBAL_PROJECT_DEFAULT_KEYS,
   GLOBAL_PROVIDER_SETTING_KEYS,
   GLOBAL_UNSEEDABLE_KEYS
-} from "./global-provider-settings.js";
+} from "./global-setting-keys.js";
 import {
   PROJECT_ONLY_SETTING_KEYS,
   PROJECT_SAFE_SETTING_KEYS,

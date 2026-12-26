@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { defaultSettings } from "../settings/app-settings.js";
+import { defaultSettings } from "../settings/default-settings.js";
 import { RoleGatewayRegistry, forwardingGateway } from "./role-gateway-registry.js";
 import type { ProviderGateway } from "../models/provider-types.js";
 

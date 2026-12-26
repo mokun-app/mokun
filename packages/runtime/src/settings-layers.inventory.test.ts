@@ -9,7 +9,7 @@ import {
   GLOBAL_PROVIDER_SETTING_KEYS,
   GLOBAL_SEEDABLE_KEYS,
   GLOBAL_UNSEEDABLE_KEYS
-} from "./settings/global-provider-settings.js";
+} from "./settings/global-setting-keys.js";
 import {
   PROJECT_SAFE_SETTING_KEYS,
   USER_CONSENT_SETTING_KEYS

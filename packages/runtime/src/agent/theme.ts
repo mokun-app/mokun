@@ -9,14 +9,15 @@ export {
   type AnswerTone,
   type PersonalizationSettings,
   DEFAULT_PERSONALIZATION,
-  type CustomProviderSlot,
-  type EnabledProviderModel,
   normalizeAppearanceThemeId,
-  DEFAULT_AGENT_MAX_TURNS,
-  defaultSettings,
-  CAVEMAN_RULES,
-  getCavemanSystemPrompt
+  DEFAULT_AGENT_MAX_TURNS
 } from "../settings/app-settings.js";
+export {
+  type CustomProviderSlot,
+  type EnabledProviderModel
+} from "../settings/provider-entry-types.js";
+export { CAVEMAN_RULES, getCavemanSystemPrompt } from "../settings/caveman-prompt.js";
+export { defaultSettings } from "../settings/default-settings.js";
 
 export {
   type SessionData,

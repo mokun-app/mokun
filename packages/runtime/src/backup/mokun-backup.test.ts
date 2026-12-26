@@ -12,7 +12,7 @@ import { rm } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { defaultSettings } from "../settings/app-settings.js";
+import { defaultSettings } from "../settings/default-settings.js";
 import { redactBackupJsonValue, shouldSkipBackupExport } from "./backup-include.js";
 import { isUnsafeZipEntry } from "../utils/zip-archive.js";
 import { rewriteAsVersion1 } from "./backup-test-fixtures.js";

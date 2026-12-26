@@ -29,11 +29,11 @@ import { PROVIDER_REGISTRY, isLocalProvider } from "../models/provider-registry.
 import { UnselectedProviderGateway } from "../models/unselected-provider-gateway.js";
 import { defaultProviderId, hasSelectedProvider } from "../models/role-provider-policy.js";
 import type { AppSettings } from "../settings/app-settings.js";
-import { PLACEHOLDER_PROVIDER_API_KEY } from "../settings/app-settings.js";
+import { PLACEHOLDER_PROVIDER_API_KEY } from "../settings/default-settings.js";
 import {
   listCustomProviderSlots,
   resolveCustomSlot
-} from "../settings/global-provider-settings.js";
+} from "../settings/provider-catalog-settings.js";
 import {
   customProviderWireId,
   isCustomProviderId,

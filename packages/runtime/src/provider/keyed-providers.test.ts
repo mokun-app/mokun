@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { defaultSettings, type AppSettings } from "../settings/app-settings.js";
+import { type AppSettings } from "../settings/app-settings.js";
+import { defaultSettings } from "../settings/default-settings.js";
 import { mergeGlobalProviderSettings } from "../settings/global-provider-settings.js";
 import { providerConnectionChanged } from "../settings/settings-equivalence.js";
 import {

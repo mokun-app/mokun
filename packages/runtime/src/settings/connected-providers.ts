@@ -13,7 +13,7 @@ import {
   enabledModelsForPicker,
   listCustomProviderSlots,
   resolveCustomSlot
-} from "./global-provider-settings.js";
+} from "./provider-catalog-settings.js";
 import {
   customProviderWireId,
   isCustomProviderId,

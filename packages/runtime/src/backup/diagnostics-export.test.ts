@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { getGlobalConfigDir } from "@mokun/core";
 import { makeTempDir } from "@mokun/core/test-support";
-import { defaultSettings } from "../settings/app-settings.js";
+import { defaultSettings } from "../settings/default-settings.js";
 import { saveGlobalProviderSettings } from "../settings/global-provider-settings.js";
 import { exportDiagnosticsBundle, resolveDiagnosticsLogDir } from "./diagnostics-export.js";
 

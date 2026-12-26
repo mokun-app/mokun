@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { defaultSettings } from "../settings/app-settings.js";
+import { defaultSettings } from "../settings/default-settings.js";
 import { describe, expect, it } from "vitest";
 
 import {

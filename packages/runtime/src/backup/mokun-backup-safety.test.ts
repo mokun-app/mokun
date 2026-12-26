@@ -13,7 +13,7 @@ import { makeTempDir } from "@mokun/core/test-support";
 import { handleBackupAction } from "../ipc/processors/backup-processor.js";
 import { ensureSessionDb } from "../sessions/session-db.js";
 import { getSessionsDir, saveSession } from "../sessions/session-store.js";
-import { defaultSettings } from "../settings/app-settings.js";
+import { defaultSettings } from "../settings/default-settings.js";
 import { MemoryStore } from "../memory/memory-store.js";
 import { BackupCryptoError, decryptBackupFile, encryptBackupFile } from "./backup-crypto.js";
 import { rewriteAsVersion1 } from "./backup-test-fixtures.js";

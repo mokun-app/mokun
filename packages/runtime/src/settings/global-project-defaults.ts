@@ -10,12 +10,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 
-import { defaultSettings, type AppSettings } from "./app-settings.js";
+import { type AppSettings } from "./app-settings.js";
+import { defaultSettings } from "./default-settings.js";
 import { updateFileAtomic } from "../utils/atomic-write.js";
-import {
-  GLOBAL_PROJECT_DEFAULT_KEYS,
-  getGlobalProviderSettingsPath
-} from "./global-provider-settings.js";
+import { getGlobalProviderSettingsPath } from "./global-provider-settings.js";
+import { GLOBAL_PROJECT_DEFAULT_KEYS } from "./global-setting-keys.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export type GlobalProjectDefaultKey = (typeof GLOBAL_PROJECT_DEFAULT_KEYS)[number];

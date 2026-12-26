@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import WebSocket from "ws";
 
-import { defaultSettings, type AppSettings } from "../settings/app-settings.js";
+import { type AppSettings } from "../settings/app-settings.js";
+import { defaultSettings } from "../settings/default-settings.js";
 import { IpcServer } from "./ipc-server.js";
 import { ComposerAdmissionLedger } from "../agent/composer/composer-admission-ledger.js";
 import { lightweightPatch } from "./state-patch.js";

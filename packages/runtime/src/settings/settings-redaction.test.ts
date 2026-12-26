@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { defaultSettings, type AppSettings } from "./app-settings.js";
+import { type AppSettings } from "./app-settings.js";
+import { defaultSettings } from "./default-settings.js";
 import {
   customSlotCredentialKey,
   isCredentialStoreKey,

@@ -15,7 +15,7 @@ import {
   loadSession,
   saveSession
 } from "../sessions/session-store.js";
-import { defaultSettings } from "../settings/app-settings.js";
+import { defaultSettings } from "../settings/default-settings.js";
 import { rewriteAsVersion1 } from "./backup-test-fixtures.js";
 import { exportMokunBackup, importMokunBackup } from "./mokun-backup.js";
 
