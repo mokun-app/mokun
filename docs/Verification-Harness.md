@@ -120,7 +120,7 @@ Harness 2.0 separates three concepts: a **Requirement** says what must be true, 
 
 ### Evidence tiers
 
-Each Done attempt derives an evidence tier from the session's change (`resolveEvidenceRequirementTier` in `agent/harness-check-plan.ts`). Tiers are model-independent — the serving class changes who runs checks, not what proof is required.
+Each Done attempt derives an evidence tier from the session's change (`resolveEvidenceRequirementTier` in `agent/change-magnitude.ts`). Tiers are model-independent — the serving class changes who runs checks, not what proof is required.
 
 | Tier       | When                                                                                                 |
 | ---------- | ---------------------------------------------------------------------------------------------------- |
@@ -142,7 +142,7 @@ Each Done attempt derives an evidence tier from the session's change (`resolveEv
 
 ### What holds Done
 
-Only **fact checks** hold Done (`checkBlocksDone` in `agent/harness-check-plan.ts`): integration, runnable preflight (compile), web smoke, project verify, package security, regression ledger — plus the Done-check compile floor and affected tests. A blocking failure gets a bounded, outcome-aware repair nudge (refunded on progress); when the budget is spent the run ends as a `blocked` soft-stop that states the verification status and keeps the model's answer.
+Only **fact checks** hold Done (`checkBlocksDone` in `agent/change-magnitude.ts`): integration, runnable preflight (compile), web smoke, project verify, package security, regression ledger — plus the Done-check compile floor and affected tests. A blocking failure gets a bounded, outcome-aware repair nudge (refunded on progress); when the budget is spent the run ends as a `blocked` soft-stop that states the verification status and keeps the model's answer.
 
 Contract, consistency, asset integration, quality and perf scans, the standalone-HTML policy, and harness-authored behavioral asserts are **reported, never enforced**.
 
