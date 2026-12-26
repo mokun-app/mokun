@@ -24,7 +24,6 @@ import {
 } from "../../project-map/index.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 import type { WriteBatchSummary } from "./tool-call-post-effects-writes.js";
-import { HISTORY_CHANNEL } from "../harness-message-channel.js";
 import { runChatHtmlRenderCheck } from "../chat-html-render-check.js";
 import {
   observedToolResultsFrom,
@@ -47,7 +46,7 @@ function checkDesignPageAssets(
     workspaceRoot: ctx.workspaceRoot,
     writes,
     runKey: ctx.loopCtx,
-    report: (message) => ctx.sink.addSystemMessage(message, HISTORY_CHANNEL),
+    report: (message) => ctx.sink.addSystemMessage(message),
     onChecked: (check, subject, outcome, findings) =>
       ctx.traceRecorder?.record({
         type: "verification_check",
@@ -75,7 +74,7 @@ function checkSelectionWriteScope(
     selections: ctx.loopCtx.designSelections,
     readPreImage: ctx.preRunTree?.currentRunPreImageText?.bind(ctx.preRunTree),
     runKey: ctx.loopCtx,
-    report: (message) => ctx.sink.addSystemMessage(message, HISTORY_CHANNEL),
+    report: (message) => ctx.sink.addSystemMessage(message),
     onChecked: (subject, outcome, findings) =>
       ctx.traceRecorder?.record({
         type: "verification_check",
@@ -108,7 +107,7 @@ async function checkChatPages(ctx: PostEffectContext, writes: SuccessfulWrites):
         workspaceRoot: ctx.workspaceRoot,
         writes,
         runKey: ctx.loopCtx,
-        report: (message) => ctx.sink.addSystemMessage(message, HISTORY_CHANNEL)
+        report: (message) => ctx.sink.addSystemMessage(message)
       });
       return renderCheckChatPages(ctx, writes);
     }
@@ -120,7 +119,7 @@ function renderCheckChatPages(ctx: PostEffectContext, writes: SuccessfulWrites):
     runKey: ctx.loopCtx,
     workspaceRoot: ctx.workspaceRoot,
     writes,
-    report: (message) => ctx.sink.addSystemMessage(message, HISTORY_CHANNEL),
+    report: (message) => ctx.sink.addSystemMessage(message),
     onChecked: (subject, outcome, findings) =>
       ctx.traceRecorder?.record({
         type: "verification_check",
@@ -211,7 +210,7 @@ async function settleAutoVerifyReport(
   registryToolNames: RegistryToolNames
 ): Promise<void> {
   const { loopCtx, workspaceRoot, sink } = ctx;
-  sink.addSystemMessage(report.message, HISTORY_CHANNEL);
+  sink.addSystemMessage(report.message);
   traceAutoVerifyChecks(ctx, report);
   // Verified progress needs a check that really ran and passed: an empty plan or
   // only skipped / partly unchecked results are not a green state.
@@ -232,7 +231,7 @@ async function settleAutoVerifyReport(
       registryToolNames
     });
     if (advance.systemMessage) {
-      sink.addSystemMessage(advance.systemMessage, HISTORY_CHANNEL);
+      sink.addSystemMessage(advance.systemMessage);
     }
     if (advance.control)
       sink.addStructuredControl(advance.control.key, advance.control.state, ONE_SHOT);
@@ -290,7 +289,7 @@ async function checkProjectMapConsistency(
         .slice(0, 3)
         .map((issue) => issue.message)
         .join(" ");
-      sink.addSystemMessage(formatProjectMapRequirement(summary, "continue"), HISTORY_CHANNEL);
+      sink.addSystemMessage(formatProjectMapRequirement(summary, "continue"));
     }
   }
 }

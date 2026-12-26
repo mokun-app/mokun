@@ -30,7 +30,7 @@ export type RunControlHost = Pick<
   OrchestratorHost,
   "activeRunControls" | "controlDeliveries" | "history" | "policyEngine" | "traceRecorder"
 > &
-  RunHandleHost<"activeLoopCtx" | "beginControls" | "controlCanary" | "nextControlSeq"> &
+  RunHandleHost<"activeLoopCtx" | "beginControls" | "controlCanary"> &
   SubmitInputHost<"traceSubmitId">;
 
 export interface RunControlOptions {
@@ -131,10 +131,6 @@ export function setStructuredRunControl(
     familyOfState(resolvedState)
   );
   if (entry) entry.state = resolvedState;
-}
-
-export function nextRunControlKey(host: RunControlHost, prefix: string): string {
-  return `${prefix}:${host.run.nextControlSeq()}`;
 }
 
 /**

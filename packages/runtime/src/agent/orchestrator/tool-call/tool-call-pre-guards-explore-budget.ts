@@ -24,7 +24,6 @@ import {
   type RefusalReadableResult
 } from "../turn-budget-rollback.js";
 import type { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
-import { recordRecoveryWithCeiling } from "../recovery/recovery-facade.js";
 import {
   buildExploreRecoveryMode,
   familyOfNextAction,
@@ -107,8 +106,7 @@ function spendExploreExhaustedSteer(state: GuardExecutionState, role: string): b
     .update(loopCtx.explore.fingerprint?.key ?? "none")
     .digest("hex")
     .slice(0, 12);
-  const event = recordRecoveryWithCeiling(
-    record,
+  const event = record(
     {
       kind: "loop_recovery",
       subject: role,

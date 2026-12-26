@@ -1,11 +1,10 @@
 import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 
-/** The handles of the run in flight: its abort slot, its loop context and the run-control sequence and canary. */
+/** The handles of the run in flight: its abort slot, its loop context and the run-control canary. */
 export class RunHandleState {
   private abort: AbortController | null = null;
   private loopCtx: LoopTurnContext | undefined;
   private canary: string | null = null;
-  private controlSeq = 0;
   private recoverySubmitId = "";
 
   get abortController(): AbortController | null {
@@ -23,10 +22,6 @@ export class RunHandleState {
    */
   get controlCanary(): string | null {
     return this.canary;
-  }
-
-  get runControlSeq(): number {
-    return this.controlSeq;
   }
 
   get activeRecoverySubmitId(): string {
@@ -54,20 +49,14 @@ export class RunHandleState {
     this.loopCtx = undefined;
   }
 
-  /** A new run-control set starts: keys count from zero under a fresh canary. */
+  /** A new run-control set starts under a fresh canary. */
   beginControls(canary: string): void {
-    this.controlSeq = 0;
     this.canary = canary;
   }
 
   /** The run's controls are gone, so is their canary. */
   clearControlCanary(): void {
     this.canary = null;
-  }
-
-  /** The next auto-key number of a run control; returns the number before it advances. */
-  nextControlSeq(): number {
-    return this.controlSeq++;
   }
 
   /** The submit scope that recovery budgets are keyed to. */

@@ -12,7 +12,6 @@ import {
   retireRecoveryRunControl,
   type RunControlHost
 } from "../run-controls.js";
-import { routeHarnessMessage } from "../harness-message-channel.js";
 import {
   FAILING_BATCHES_TOTAL_KEY,
   type ApplyRegularToolPostEffectsOptions,
@@ -174,17 +173,9 @@ type PostEffectsSinkHost = RunControlHost & Pick<OrchestratorHost, "history" | "
 /** Where the post-effects write: history notices, run controls. */
 function buildPostEffectsSink(host: PostEffectsSinkHost): PostToolEffectsSink {
   return {
-    addSystemMessage: (msgContent, channel) =>
-      routeHarnessMessage(
-        {
-          onHistory: (content) => {
-            host.history.addSystemNoticeOnce(content);
-          },
-          onSteering: (controlKey, content) => host.setRunControl(controlKey, content)
-        },
-        msgContent,
-        channel
-      ),
+    addSystemMessage: (content) => {
+      host.history.addSystemNoticeOnce(content);
+    },
     addStructuredControl: (key, state, options) =>
       setStructuredRunControl(host, key, state, options),
     retireRunControl: (key) => retireRecoveryRunControl(host, key)

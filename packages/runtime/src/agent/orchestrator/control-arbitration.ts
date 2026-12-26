@@ -22,8 +22,7 @@
  *    and cannot lose a control it did not replace.
  *
  * Set time keeps exactly one job: **repeat collapse**. Same family ⇒ the newest
- * statement replaces the older one, which auto-keyed emitters (`post-effect:N`
- * mints a fresh key every call) can never get from key equality alone.
+ * statement replaces the older one, whatever key it was set under.
  */
 
 import type { RunControlEntry } from "./phases/run-control-types.js";

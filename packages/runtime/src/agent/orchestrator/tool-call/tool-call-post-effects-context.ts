@@ -15,7 +15,6 @@ import type { UnrunReason } from "../../turn/tool-call/tool-result-report.js";
 import type { HistoryManager } from "../history/history-manager.js";
 import type { LoopGuard } from "../loop-guards.js";
 import type { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
-import type { HarnessMessageChannel } from "../harness-message-channel.js";
 import { FILE_WRITE_TOOLS } from "../../../tools/tool-effects.js";
 import type { PreRunTreeSource } from "../types.js";
 import type { RecoveryCeiling, RecoveryEvent } from "../recovery/recovery-engine.js";
@@ -93,7 +92,7 @@ export const FAILING_BATCHES_TOTAL_KEY = "loop_global:failures_total";
 export const FAILING_BATCHES_ABSOLUTE_KEY = "loop_global:failures_absolute";
 
 export interface PostToolEffectsSink {
-  addSystemMessage(content: string, channel: HarnessMessageChannel): void;
+  addSystemMessage(content: string): void;
   addStructuredControl(
     key: string,
     state: import("../phases/run-control-types.js").RunControlState,

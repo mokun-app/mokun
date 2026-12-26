@@ -19,7 +19,6 @@ import type { OrchestratorHost, TurnOutcome } from "./types.js";
 import type { RunHandleHost } from "../host-run-state.js";
 import type { DisplayPhrase } from "../../../contracts/presentation-types.js";
 import { stampPolicyDecisionHarness } from "../policy-decision-stamp.js";
-import { routeHarnessMessage } from "../harness-message-channel.js";
 import type { RefusalReadableResult } from "../turn-budget-rollback.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import { overlayAdmittedTools, type AdmittedTool } from "../capability-call-admission.js";
@@ -131,17 +130,6 @@ function buildToolGuardSink(
   return {
     addToolMessage: (toolCallId, msgContent) =>
       host.history.addMessage({ role: "tool", tool_call_id: toolCallId, content: msgContent }),
-    addSystemMessage: (msgContent, channel) =>
-      routeHarnessMessage(
-        {
-          onHistory: (content) => {
-            host.history.addSystemNoticeOnce(content);
-          },
-          onSteering: (controlKey, content) => host.setRunControl(controlKey, content)
-        },
-        msgContent,
-        channel
-      ),
     addStructuredControl: (key, state, options) =>
       setStructuredRunControl(host, key, state, options),
     emitToolCall: (tc) =>

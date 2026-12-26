@@ -50,7 +50,6 @@ function makeSink(): ToolGuardSink & { systemMessages: string[] } {
   return {
     systemMessages,
     addToolMessage: vi.fn(),
-    addSystemMessage: (content) => systemMessages.push(content),
     emitToolCall: vi.fn(),
     emitToolResult: vi.fn(),
     addStructuredControl: (_key, state) =>

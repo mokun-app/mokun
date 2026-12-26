@@ -127,7 +127,6 @@ async function expectManifestWritePassesUnsteered(
     policyEngine: new HarnessPolicyEngine(),
     sink: {
       addToolMessage: (_id, content) => toolMessages.push(content),
-      addSystemMessage: () => undefined,
       emitToolCall: () => undefined,
       emitToolResult: () => undefined,
       addSteerNote: (_id, note) => steerNotes.push(note),

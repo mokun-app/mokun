@@ -62,7 +62,6 @@ function readCall(path: string): ProviderToolCall {
 function makeSink(): ToolGuardSink {
   return {
     addToolMessage: vi.fn(),
-    addSystemMessage: vi.fn(),
     addStructuredControl: vi.fn(),
     emitToolCall: vi.fn(),
     emitToolResult: vi.fn(),

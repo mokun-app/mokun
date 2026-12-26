@@ -6,14 +6,11 @@ import { filterRegularToolCalls, type ToolGuardSink } from "./tool-call/tool-cal
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { HarnessPolicyEngine } from "../policy/policy-engine.js";
 
-function makeSink(): ToolGuardSink & { systemMessages: string[]; controls: unknown[] } {
-  const systemMessages: string[] = [];
+function makeSink(): ToolGuardSink & { controls: unknown[] } {
   const controls: unknown[] = [];
   return {
-    systemMessages,
     controls,
     addToolMessage: vi.fn(),
-    addSystemMessage: (content) => systemMessages.push(content),
     addStructuredControl: (_key, state) => controls.push(state),
     emitToolCall: vi.fn(),
     emitToolResult: vi.fn(),

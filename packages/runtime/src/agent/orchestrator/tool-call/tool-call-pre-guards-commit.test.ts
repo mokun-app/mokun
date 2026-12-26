@@ -37,10 +37,8 @@ function harness(servingClass: ServingClass = "local_fragile", actClass?: UserAc
     }
   });
   const controls: string[] = [];
-  const notes: string[] = [];
   const sink: ToolGuardSink = {
     addToolMessage: () => undefined,
-    addSystemMessage: (content) => notes.push(content),
     emitToolCall: () => undefined,
     emitToolResult: () => undefined,
     addSteerNote: () => undefined,
@@ -77,7 +75,7 @@ function harness(servingClass: ServingClass = "local_fragile", actClass?: UserAc
     expect(loopCtx.explore.turns).toBe(turns);
     controls.length = 0;
   };
-  return { loopCtx, controls, notes, run, warmTo };
+  return { loopCtx, controls, run, warmTo };
 }
 
 const rejectAll: PreGuardStep = (state) => {

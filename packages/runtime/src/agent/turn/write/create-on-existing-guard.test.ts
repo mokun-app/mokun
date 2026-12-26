@@ -31,7 +31,6 @@ function makeSink(): PolicyGuardSink & {
     addToolMessage: (_id, content) => {
       toolMessages.push(content);
     },
-    addSystemMessage: () => undefined,
     emitToolCall: () => undefined,
     emitToolResult: () => undefined,
     recordGuardDecision: (_tc, decision) => {

@@ -32,7 +32,6 @@ import { callNeverRan } from "../turn-budget-rollback.js";
 import { isPartialReplaceCommit } from "../../../tools/workspace/workspace-write.js";
 import { type PostEffectContext, WRITE_TOOLS } from "./tool-call-post-effects-context.js";
 import { clearEditRecoveryForPath } from "../edit-recovery-policy.js";
-import { HISTORY_CHANNEL } from "../harness-message-channel.js";
 import { RECOVERY_EVIDENCE_SCOPE } from "../../policy/recovery/recovery-evidence-scope.js";
 import {
   establishBuildPhaseScaffold,
@@ -309,8 +308,7 @@ export function collectAndAnnounceWrites(ctx: PostEffectContext): WriteBatchSumm
       writes: successfulWrites,
       isCodeMode,
       preferredEditFormat
-    }),
-    HISTORY_CHANNEL
+    })
   );
 
   // Scratch under .mokun/tmp/ is not project source: it neither counts toward a

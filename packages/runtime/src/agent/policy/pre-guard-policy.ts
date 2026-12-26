@@ -1,6 +1,5 @@
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
-import type { HarnessMessageChannel } from "./types.js";
 import type { RecoveryModeState } from "./recovery/recovery-mode.js";
 import { renderSteerNote } from "./recovery/recovery-mode.js";
 import type { HarnessPolicyEngine, GuardEvaluationContext } from "./policy-engine.js";
@@ -11,7 +10,6 @@ import { renderBlockedRefusal, type PolicyRefusal } from "./steering-render.js";
 
 export interface PolicyGuardSink {
   addToolMessage(toolCallId: string, content: string): void;
-  addSystemMessage(content: string, channel: HarnessMessageChannel): void;
   emitToolCall(toolCall: ProviderToolCall): void;
   emitToolResult(toolCall: ProviderToolCall, output: string): void;
   recordGuardBlock?(toolCall: ProviderToolCall, reason: string, guardId?: string): void;

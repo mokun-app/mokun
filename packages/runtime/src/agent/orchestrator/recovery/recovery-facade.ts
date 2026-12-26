@@ -42,22 +42,6 @@ export function recordRecovery(
   return host.recoveryEngine.attempt({ ...input, scopeId }, limit, ceiling);
 }
 
-type RecoveryInput = Omit<RecoveryEvent, "attempt" | "allowed" | "limit" | "scopeId">;
-
-/**
- * Ceiling recovery through a host-provided `recordRecovery` (guard options).
- * The record function must forward the ceiling to the facade: one attempt,
- * one event, both budgets charged.
- */
-export function recordRecoveryWithCeiling(
-  record: (input: RecoveryInput, limit: number, ceiling?: RecoveryCeiling) => RecoveryEvent,
-  input: RecoveryInput,
-  limit: number,
-  ceiling: RecoveryCeiling
-): RecoveryEvent {
-  return record(input, limit, ceiling);
-}
-
 export function recoveryCount(
   host: RecoveryFacadeHost,
   budgetKey: string,

@@ -20,7 +20,6 @@ function makeSink() {
   const steerNotes: string[] = [];
   const sink: ToolGuardSink = {
     addToolMessage: (id, content) => toolMessages.push({ id, content }),
-    addSystemMessage: vi.fn(),
     emitToolCall: vi.fn(),
     emitToolResult: vi.fn(),
     addSteerNote: (_id, note) => steerNotes.push(note),

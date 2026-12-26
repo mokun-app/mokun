@@ -38,7 +38,6 @@ function makeSink(): ToolGuardSink & { toolMessages: string[]; displayNotes: Dis
     displayNotes,
     addDisplayNote: (_id, note) => displayNotes.push(note),
     addToolMessage: (_id, content) => toolMessages.push(content),
-    addSystemMessage: vi.fn(),
     emitToolCall: vi.fn(),
     emitToolResult: vi.fn(),
     addSteerNote: vi.fn(),

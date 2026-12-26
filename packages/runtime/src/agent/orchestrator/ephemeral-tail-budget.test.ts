@@ -61,7 +61,7 @@ describe("ephemeral tail byte budget", () => {
     const volatile = entry("## SESSION CONTEXT (harness)\n" + "turn.".repeat(80));
     const ranked: Array<[string, RunControlEntry]> = [
       ["contracts", stable],
-      ["post-effect:0", fatAuto],
+      ["context:0", fatAuto],
       ["session-manifest", volatile]
     ];
     const before = ranked.reduce((n, [, e]) => n + String(e.message.content).length, 0);
@@ -70,7 +70,7 @@ describe("ephemeral tail byte budget", () => {
     const { kept, droppedKeys } = clampRankedRunControlsToByteBudget(ranked);
     const after = kept.reduce((n, [, e]) => n + String(e.message.content).length, 0);
     expect(after).toBeLessThanOrEqual(EPHEMERAL_TAIL_BYTE_BUDGET);
-    expect(droppedKeys).toContain("post-effect:0");
+    expect(droppedKeys).toContain("context:0");
     expect(kept.map(([k]) => k)).toContain("contracts");
   });
 

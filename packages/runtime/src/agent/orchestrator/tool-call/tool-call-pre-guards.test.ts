@@ -90,7 +90,6 @@ function makeSink(): ToolGuardSink & {
     systemMessages,
     steerNotes,
     addToolMessage: (_id, content) => toolMessages.push(content),
-    addSystemMessage: (content) => systemMessages.push(content),
     emitToolCall: vi.fn(),
     emitToolResult: vi.fn(),
     addSteerNote: (_id, note) => steerNotes.push(note),

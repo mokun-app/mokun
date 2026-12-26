@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   beginRunControls,
-  nextRunControlKey,
   retireRecoveryRunControl,
   setRunControl,
   setStructuredRunControl,
@@ -39,11 +38,6 @@ import {
   controlCanaryMarker,
   isControlInjectionWrapped
 } from "../../utils/control-injection.js";
-import {
-  routeHarnessMessage,
-  steeringChannel,
-  type HarnessMessageChannel
-} from "./harness-message-channel.js";
 import { formatAutoVerifyReport } from "../harness-auto-verify.js";
 import { RunHandleState } from "./host-run-state.js";
 import { SubmitInputState } from "./host-submit-input-state.js";
@@ -105,13 +99,7 @@ const stateOf = (host: Host, key: string): RunControlState | undefined =>
   host.activeRunControls.get(key)?.state;
 
 function listAutoCount(host: Host): number {
-  return [...host.activeRunControls.keys()].filter(
-    (key) =>
-      key.startsWith("post-effect:") ||
-      key.startsWith("tool-guard:") ||
-      key.startsWith("bootstrap:") ||
-      key.startsWith("context:")
-  ).length;
+  return [...host.activeRunControls.keys()].filter((key) => key.startsWith("context:")).length;
 }
 
 const STREAK_LIMIT = 2;
@@ -171,31 +159,30 @@ describe("run controls", () => {
     expect(completeRequest.filter((block) => /\[BLOCKED:|\[STEER\]/u.test(block))).toHaveLength(0);
   });
 
-  it("skips a new auto-key whose text is already active", () => {
+  it("skips a second key whose text is already active", () => {
     const host = makeHost();
-    setRunControl(host, nextRunControlKey(host, "post-effect"), "scaffold left an orphan");
-    setRunControl(host, nextRunControlKey(host, "post-effect"), "scaffold left an orphan");
+    setRunControl(host, "context:0", "scaffold left an orphan");
+    setRunControl(host, "context:1", "scaffold left an orphan");
 
     // The duplicate must not become a second tail block: the whole map is
     // re-served every turn, so it would re-prefill for nothing.
     expect(served(host)).toEqual(["scaffold left an orphan"]);
   });
 
-  it("collapses a restated command family across auto-keys, newest wins", () => {
+  it("collapses a restated command family across keys, newest wins", () => {
     const host = makeHost();
-    setRunControl(host, nextRunControlKey(host, "post-effect"), "[AUTO VERIFY — 2] ok");
-    setRunControl(host, nextRunControlKey(host, "post-effect"), "[AUTO VERIFY — 5] changed");
+    setRunControl(host, "context:0", "[AUTO VERIFY — 2] ok");
+    setRunControl(host, "context:1", "[AUTO VERIFY — 5] changed");
 
-    // `post-effect:N` mints a fresh key every call, so key equality can never
-    // collapse these — the family does. Stacked verify blocks were re-prefilled
+    // The keys differ, so key equality cannot collapse these — the family does. Stacked verify blocks were re-prefilled
     // on every tool-loop turn and said nothing new.
     expect(served(host)).toEqual(["[AUTO VERIFY — 5] changed"]);
   });
 
   it("keeps distinct informational context payloads side by side", () => {
     const host = makeHost();
-    setRunControl(host, nextRunControlKey(host, "post-effect"), "[PROJECT HOOK CONTEXT] lint hook");
-    setRunControl(host, nextRunControlKey(host, "post-effect"), "[PROJECT HOOK CONTEXT] test hook");
+    setRunControl(host, "context:0", "[PROJECT HOOK CONTEXT] lint hook");
+    setRunControl(host, "context:1", "[PROJECT HOOK CONTEXT] test hook");
 
     // Notes are context, not commands: collapsing them would lose information.
     expect(served(host)).toHaveLength(2);
@@ -354,15 +341,13 @@ describe("run controls", () => {
     expect(served(host)).toEqual(["check the tests"]);
   });
 
-  it("seeds submit context and resets the auto-key counter", () => {
+  it("seeds submit context", () => {
     const host = makeHost();
-    for (let seq = 0; seq < 7; seq += 1) host.run.nextControlSeq();
     beginRunControls(host, [
       { role: "system", content: "ctx one" },
       { role: "system", content: "ctx two" }
     ]);
     expect(served(host)).toEqual(["ctx one", "ctx two"]);
-    expect(nextRunControlKey(host, "post-effect")).toBe("post-effect:0");
   });
 
   it("classifies attachment evidence as informational and keeps it with a dominant recovery", () => {
@@ -408,7 +393,7 @@ describe("run controls", () => {
   it("caps auto-keyed controls so a long tool loop cannot unbounded-grow the tail", () => {
     const host = makeHost();
     for (let i = 0; i < MAX_AUTO_KEYED_RUN_CONTROLS + 8; i++) {
-      setRunControl(host, nextRunControlKey(host, "post-effect"), `scaffold note ${i}`);
+      setRunControl(host, `context:${i}`, `scaffold note ${i}`);
     }
     expect(listAutoCount(host)).toBe(MAX_AUTO_KEYED_RUN_CONTROLS);
     // Oldest entries dropped first — the newest remain.
@@ -426,7 +411,7 @@ describe("run controls", () => {
       }
     ]);
     for (let i = 0; i < MAX_AUTO_KEYED_RUN_CONTROLS + 4; i++) {
-      setRunControl(host, nextRunControlKey(host, "post-effect"), `scaffold note ${i}`);
+      setRunControl(host, `context:${i + 1}`, `scaffold note ${i}`);
     }
     expect(host.activeRunControls.has("context:0")).toBe(true);
     expect(String(host.activeRunControls.get("context:0")?.message.content)).toContain(
@@ -437,7 +422,7 @@ describe("run controls", () => {
   it("enforceAutoKeyedRunControlCap is idempotent at the limit", () => {
     const host = makeHost();
     for (let i = 0; i < MAX_AUTO_KEYED_RUN_CONTROLS; i++) {
-      setRunControl(host, `post-effect:${i}`, `note ${i}`);
+      setRunControl(host, `context:${i}`, `note ${i}`);
     }
     expect(enforceAutoKeyedRunControlCap(host)).toBe(0);
     expect(listAutoCount(host)).toBe(MAX_AUTO_KEYED_RUN_CONTROLS);
@@ -735,32 +720,6 @@ describe("run controls", () => {
     host.run.activeLoopCtx!.explore.setTurns(0);
     expect(served(host).some((text) => text.includes("[STREAK]"))).toBe(false);
     expect(host.activeRunControls.has("streak-advisory")).toBe(false);
-  });
-
-  it("routes steering-channel messages to run-controls, not history (docs §17.2)", () => {
-    const host = makeHost();
-    const historyAppends: string[] = [];
-    const sink = {
-      addSystemMessage: (content: string, channel: HarnessMessageChannel) =>
-        routeHarnessMessage(
-          {
-            onHistory: (c) => historyAppends.push(c),
-            onSteering: (controlKey, c) => setRunControl(host, controlKey, c)
-          },
-          content,
-          channel
-        )
-    };
-    sink.addSystemMessage("[NUDGE] prefer targeted edits", steeringChannel("nudge:test"));
-    expect(historyAppends).toHaveLength(0);
-    expect(host.activeRunControls.has("nudge:test")).toBe(true);
-  });
-
-  it("steeringChannel requires a named controlKey (A4 migration helper)", () => {
-    expect(steeringChannel("recovery-mode")).toEqual({
-      channel: "steering",
-      controlKey: "recovery-mode"
-    });
   });
 
   it("does not stale-delete a suppressed verification_follow_up (L25)", () => {

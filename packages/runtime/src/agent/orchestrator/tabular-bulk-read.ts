@@ -22,7 +22,6 @@ import { extractDocumentArtifact } from "../../tools/document/extract-artifact.j
 import type { DocumentArtifact } from "../../tools/document/types.js";
 import { isExtractableDocumentPath } from "../../tools/definitions/handlers/workspace-document-read.js";
 import { countTokens, truncateToTokenLimit } from "../../utils/tokenizer.js";
-import { recordRecoveryWithCeiling } from "./recovery/recovery-facade.js";
 import type { GuardExecutionState } from "./tool-call/tool-call-pre-guards-types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { PolicyRefusal } from "../policy/steering-render.js";
@@ -270,8 +269,7 @@ export function buildTabularReadRefusal(
 export function spendBulkReadRedirect(state: GuardExecutionState, tablePath: string): boolean {
   const record = state.options.recordRecovery;
   if (!record) return true;
-  return recordRecoveryWithCeiling(
-    record,
+  return record(
     {
       kind: "loop_recovery",
       subject: tablePath,

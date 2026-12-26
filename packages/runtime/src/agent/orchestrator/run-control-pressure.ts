@@ -14,12 +14,8 @@ type PressureHost = {
   readonly run: { readonly activeLoopCtx?: LoopTurnContext | undefined };
 };
 
-const AUTO_KEYED_RUN_CONTROL_PREFIXES = [
-  "post-effect:",
-  "tool-guard:",
-  "bootstrap:",
-  "context:"
-] as const;
+/** Submit context blocks are keyed by position (`beginRunControls`), so their number is open. */
+const SUBMIT_CONTEXT_KEY_PREFIX = "context:";
 
 export const MAX_AUTO_KEYED_RUN_CONTROLS = 16; // @provenance cap
 
@@ -43,7 +39,7 @@ export function isMandatoryRunControl(
 }
 
 export function isAutoKeyedRunControl(key: string): boolean {
-  return AUTO_KEYED_RUN_CONTROL_PREFIXES.some((prefix) => key.startsWith(prefix));
+  return key.startsWith(SUBMIT_CONTEXT_KEY_PREFIX);
 }
 
 function optionalDropRank(key: string, entry: Pick<RunControlEntry, "message" | "signal">): number {

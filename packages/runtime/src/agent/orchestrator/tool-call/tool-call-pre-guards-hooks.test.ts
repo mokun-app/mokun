@@ -10,7 +10,6 @@ function sink(): ToolGuardSink & { toolMessages: string[] } {
   return {
     toolMessages,
     addToolMessage: (_id, content) => toolMessages.push(content),
-    addSystemMessage: vi.fn(),
     emitToolCall: vi.fn(),
     emitToolResult: vi.fn(),
     addSteerNote: vi.fn(),

@@ -65,9 +65,8 @@ export function applyRunControl(
   content = prepareControlInjection(content, { canary: host.run.controlCanary });
 
   // Repeat collapse: the newest statement of a family replaces the older one.
-  // Auto-keyed emitters (`post-effect:N` mints a fresh key every call) cannot
-  // get this from key equality, so `[AUTO VERIFY — 2]` and `[AUTO VERIFY — 5]`
-  // would stack in the tail and re-prefill on every turn.
+  // Two keys can state the same family, so key equality alone would let
+  // `[AUTO VERIFY — 2]` and `[AUTO VERIFY — 5]` stack and re-prefill on every turn.
   // Informational notes are context payloads, not commands: two different
   // hook contexts must both survive. Only families that *tell the model what
   // to do* collapse, because restating a command is the problem.
