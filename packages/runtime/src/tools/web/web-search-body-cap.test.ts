@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { decodeResponseText } from "./web-search.js";
+import { decodeResponseText } from "./web-fetch-page.js";
 import { TEXT_BODY_MAX_BYTES } from "./web-search-page-fetch.js";
 
 const CHUNK_BYTES = 1024 * 1024;

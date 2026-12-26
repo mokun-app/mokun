@@ -36,7 +36,7 @@ const MIGRATED_DIR_WRITERS = [
   "agent/project-map/stack-marker.ts",
   "tools/stack-bootstrap/scaffold-utils.ts",
   "tools/web/web-research-ledger.ts",
-  "tools/web/web-search.ts",
+  "tools/web/web-search-cache.ts",
   "tools/browser-pane/browser-pane-downloads.ts",
   "tools/browser-verify/verify-screenshots.ts",
   "tools/browser-pane/browser-pane-workflows.ts"
@@ -159,7 +159,7 @@ const REVIEWED_RAW_READS = new Map<string, string>([
   ],
   ["tools/stack-bootstrap/scaffold-utils.ts", "reads the app's own shipped template files"],
   ["tools/office-sidecar.ts", "sha256 of the Office file itself, not the sidecar"],
-  ["tools/web/web-search.ts", "search cache below Mokun's own state dir"],
+  ["tools/web/web-search-cache.ts", "search cache below Mokun's own state dir"],
   ["tools/browser-pane/browser-pane-downloads.ts", "streams a download the browser pane saved"]
 ]);
 

@@ -3,7 +3,7 @@
  * Each returns `null` when the backend could not answer (transport error,
  * non-2xx, unreadable body, a challenge or rate-limit page where a result list
  * should be) and `[]` only when it answered with no hits, so the caller's
- * failover chain (WebSearch.backendChain in web-search.ts) moves on either way
+ * failover chain (`web-search-engines.ts`) moves on either way
  * but can tell "nothing found" from "nothing reachable".
  */
 

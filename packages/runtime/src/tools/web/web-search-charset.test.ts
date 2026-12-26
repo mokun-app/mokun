@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decodeResponseText } from "./web-search.js";
+import { decodeResponseText } from "./web-fetch-page.js";
 
 const SHIFT_JIS_HTML = Buffer.from(
   "3c6d65746120636861727365743d2253686966745f4a4953223e93fa967b8cea",

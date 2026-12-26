@@ -21,7 +21,7 @@ const SCANNED_DIRS = [
 ];
 
 /** "incognito-flag": takes the flag and keeps the chat's content in memory. */
-const INCOGNITO_FLAG = ["web/web-search.ts", "document/artifact-cache.ts"];
+const INCOGNITO_FLAG = ["web/web-search-cache.ts", "document/artifact-cache.ts"];
 
 /** Writes land in the chat's session root / workspace, purged with the chat or the user's own deliverable. */
 const SESSION_ROOT = [
