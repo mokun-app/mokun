@@ -9,7 +9,10 @@ import {
   htmlQualityReport
 } from "../../artifact/artifact-html-quality.js";
 import { artifactSummary, readArtifactManifest } from "../../artifact/artifact-manifest.js";
-import { artifactStateKey, inferArtifactTypeFromContent } from "../../artifact/artifact-page-identity.js";
+import {
+  artifactStateKey,
+  inferArtifactTypeFromContent
+} from "../../artifact/artifact-page-identity.js";
 import {
   libraryRoots,
   resolveArtifactPath,
@@ -23,7 +26,7 @@ import {
   type WorkspaceGrant,
   type SandboxRootSource
 } from "../../sandbox-roots.js";
-import { loadWhiteboardSpec } from "../../artifact/artifact-save.js";
+import { loadWhiteboardSpec } from "../../artifact/artifact-whiteboard-read.js";
 import { pageMedium } from "../../artifact/page-medium.js";
 import {
   outlineWhiteboard,

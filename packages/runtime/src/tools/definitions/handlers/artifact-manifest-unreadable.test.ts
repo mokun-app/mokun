@@ -4,12 +4,9 @@ import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { artifactSummary, readArtifactManifest } from "../../artifact/artifact-manifest.js";
-import {
-  loadWhiteboardSpec,
-  saveArtifactContent,
-  saveWhiteboardContent,
-  setArtifactBoardHidden
-} from "../../artifact/artifact-save.js";
+import { saveArtifactContent, setArtifactBoardHidden } from "../../artifact/artifact-save.js";
+import { saveWhiteboardContent } from "../../artifact/artifact-whiteboard-save.js";
+import { loadWhiteboardSpec } from "../../artifact/artifact-whiteboard-read.js";
 import { handleCreateWhiteboardArtifact } from "./whiteboard-tool-handler.js";
 
 const rel = "artifacts/harbor/harbor.html";

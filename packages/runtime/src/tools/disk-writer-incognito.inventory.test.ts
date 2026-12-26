@@ -40,6 +40,8 @@ const SESSION_ROOT = [
   "artifact/artifact-manifest.ts",
   "definitions/handlers/artifact-pdf-export.ts",
   "artifact/artifact-save.ts",
+  "artifact/artifact-whiteboard-read.ts",
+  "artifact/artifact-whiteboard-save.ts",
   "definitions/handlers/document-tool-handlers.ts",
   "definitions/handlers/presentation-tool-handlers.ts",
   "shell/shell-task-launch.ts",

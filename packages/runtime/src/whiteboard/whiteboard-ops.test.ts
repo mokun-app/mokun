@@ -7,7 +7,7 @@ import { formatToolResult } from "../agent/presentation/formatters/tool-results.
 import { handleCanvasAction } from "../ipc/processors/canvas-processor.js";
 import type { IpcServerDeps } from "../ipc/ipc-server-deps.js";
 import { executeBuiltinTool } from "../tools/definitions/handlers/builtin-tool-executor.js";
-import { loadWhiteboardSpec } from "../tools/artifact/artifact-save.js";
+import { loadWhiteboardSpec } from "../tools/artifact/artifact-whiteboard-read.js";
 import { buildWhiteboardDocument } from "./whiteboard-document.js";
 import { hasActionableArtifactQualityFindings } from "../tools/artifact/artifact-html-quality.js";
 import { mergeWhiteboardSpec } from "./whiteboard-edit-merge.js";

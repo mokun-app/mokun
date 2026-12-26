@@ -9,11 +9,10 @@ import { WHITEBOARD_EDITOR_BUNDLE } from "../../whiteboard/whiteboard-editor-bun
 import { normalizeWhiteboardSpec } from "../../whiteboard/whiteboard-spec.js";
 import { resolveArtifactPath } from "../../tools/artifact/artifact-resolve.js";
 import {
-  boardIdFor,
-  loadWhiteboardSpec,
   saveWhiteboardContent,
   WhiteboardRevisionConflict
-} from "../../tools/artifact/artifact-save.js";
+} from "../../tools/artifact/artifact-whiteboard-save.js";
+import { boardIdFor, loadWhiteboardSpec } from "../../tools/artifact/artifact-whiteboard-read.js";
 import { truncate } from "../../utils/text-utils.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 

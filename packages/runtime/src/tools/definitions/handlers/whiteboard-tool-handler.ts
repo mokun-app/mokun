@@ -19,11 +19,13 @@ import {
   type WhiteboardSpec
 } from "../../../whiteboard/whiteboard-spec.js";
 import {
-  latestSpecArtifactPath,
-  loadWhiteboardSpec,
   saveWhiteboardContent,
   WhiteboardRevisionConflict
-} from "../../artifact/artifact-save.js";
+} from "../../artifact/artifact-whiteboard-save.js";
+import {
+  latestSpecArtifactPath,
+  loadWhiteboardSpec
+} from "../../artifact/artifact-whiteboard-read.js";
 import {
   artifactNamingOnDisk,
   coerceArtifactSpec,

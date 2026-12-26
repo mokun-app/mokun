@@ -12,7 +12,8 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { readArtifactComments, updateArtifactComments } from "./artifact-comments.js";
 import { readLineage } from "../tools/artifact/artifact-lineage.js";
-import { loadWhiteboardSpec, saveWhiteboardContent } from "../tools/artifact/artifact-save.js";
+import { saveWhiteboardContent } from "../tools/artifact/artifact-whiteboard-save.js";
+import { loadWhiteboardSpec } from "../tools/artifact/artifact-whiteboard-read.js";
 import { copyArtifactUnit, unitVersion } from "./design-unit-copy.js";
 
 function write(file: string, text: string): void {

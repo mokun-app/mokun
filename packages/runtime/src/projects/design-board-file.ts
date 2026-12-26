@@ -20,12 +20,12 @@ import type { ArtifactPreviewUnit } from "../chat/chat-artifact-previews.js";
 import { chatFileToolPath, resolveChatFileAcrossRoots } from "../chat/chat-files.js";
 import { chatSessionRoot } from "../workspace/chat-session-layout.js";
 import { readBoardHidden } from "../tools/artifact/artifact-manifest.js";
+import { setArtifactBoardHidden } from "../tools/artifact/artifact-save.js";
 import {
-  loadWhiteboardSpec,
   saveWhiteboardContent,
-  setArtifactBoardHidden,
   WhiteboardRevisionConflict
-} from "../tools/artifact/artifact-save.js";
+} from "../tools/artifact/artifact-whiteboard-save.js";
+import { loadWhiteboardSpec } from "../tools/artifact/artifact-whiteboard-read.js";
 import { readWhiteboardDocument } from "../whiteboard/whiteboard-document.js";
 import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import { emptyDesignBoard, reconcileDesignBoard } from "./design-board.js";

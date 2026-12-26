@@ -227,10 +227,6 @@ const REVIEWED_MKDIR = new Map<string, string>([
     "mkdir targets the skill state root below Mokun's own config dir; `.mokun/skills*` are path getters"
   ],
   [
-    "tools/artifact/artifact-save.ts",
-    "remaining mkdir creates the artifact's own folder (validated by the caller, may be a library path); `.mokun` sidecars open through harness-fs"
-  ],
-  [
     "utils/atomic-write.ts",
     "generic helper whose callers validate the path; `.mokun` appears in a comment"
   ],
