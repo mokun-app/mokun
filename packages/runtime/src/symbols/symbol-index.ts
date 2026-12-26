@@ -1,26 +1,15 @@
-import { readFile, stat } from "node:fs/promises";
+import { stat } from "node:fs/promises";
 import path from "node:path";
-import { HARNESS_FILE_MAX_BYTES } from "../utils/harness-fs.js";
-import { projectStatePath, readProjectStateText } from "../project-state/project-state-dir.js";
-import {
-  DEFAULT_SCAN_IGNORED_DIRS,
-  findWorkspaceFiles
-} from "../workspace/workspace-scan-utils.js";
-import { fitIndexToByteCap } from "./index-persist-cap.js";
-import type { Tree } from "web-tree-sitter";
-import {
-  isSupportedSymbolExtension,
-  loadRequiredLanguageParsers,
-  type LanguageParserMap
-} from "./language-parser.js";
+import { findWorkspaceFiles } from "../workspace/workspace-scan-utils.js";
+import { loadRequiredLanguageParsers, type LanguageParserMap } from "./language-parser.js";
+import { groupByName, indexFile, type IndexedSymbol } from "./index-file.js";
+import { EXCLUDED_DIRS_AT_ANY_DEPTH, shouldIndexFile } from "./index-file-filter.js";
+import { persistIndex, readPersistedEntries } from "./index-persist.js";
+import { splitQualifiedSymbol } from "./qualified-symbol.js";
 import type { FileIndexEntry, SymbolLocation } from "./types.js";
-import { writeFileAtomicAsync } from "../utils/atomic-write.js";
 import { LruMap } from "../utils/lru-map.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
-const INDEX_DIR = "symbol-index";
-const INDEX_FILE = "index.json";
-const MAX_FILE_SIZE = 1024 * 1024; // @provenance cap
 /**
  * Files one scan indexes at most.
  * @provenance cap
@@ -31,63 +20,6 @@ const MAX_INDEXED_FILES = 100_000;
  * @provenance design
  */
 const SAVE_DEBOUNCE_MS = 2000;
-
-/** Build output and scratch directories: only the workspace's own top level, since `src/build/` is source. */
-const TOP_LEVEL_EXCLUDED_DIRS = new Set([
-  "out",
-  "dist",
-  "build",
-  "target",
-  "bin",
-  "obj",
-  "coverage",
-  "tmp",
-  "temp",
-  "vendor",
-  "generated",
-  "artifacts"
-]);
-
-/** Dependency, VCS and tool-state directories hold no project source at any depth. */
-const EXCLUDED_DIRS_AT_ANY_DEPTH = new Set([
-  ...[...DEFAULT_SCAN_IGNORED_DIRS].filter((name) => !TOP_LEVEL_EXCLUDED_DIRS.has(name)),
-  "__pycache__",
-  "venv"
-]);
-
-const EXCLUDED_FILES = new Set([
-  "package-lock.json",
-  "yarn.lock",
-  "pnpm-lock.yaml",
-  "composer.lock",
-  "Gemfile.lock",
-  "Cargo.lock",
-  "go.sum"
-]);
-
-/**
- * `MyClass.handleClick`, `Mod::run` and `pkg.Type.method` name a member by its
- * owner; the index stores identifiers, so every lookup reduces such a name to
- * its leaf. The index keeps no owner per symbol, so the owner cannot narrow
- * the hits here (SCIP symbols do carry it, see `scip-index.ts`).
- */
-export function splitQualifiedSymbol(symbol: string): { leaf: string; owner?: string } {
-  const parts = symbol
-    .split(/::|\./)
-    .map((part) => part.trim())
-    .filter(Boolean);
-  const leaf = parts.pop();
-  if (leaf === undefined) return { leaf: symbol.trim() };
-  const owner = parts.pop();
-  return owner === undefined ? { leaf } : { leaf, owner };
-}
-
-interface PersistentIndex {
-  version: number;
-  files: Record<string, FileIndexEntry>;
-}
-
-type IndexedSymbol = FileIndexEntry["symbols"][number];
 
 class SymbolIndexStore {
   private projectRoot = "";
@@ -149,23 +81,10 @@ class SymbolIndexStore {
     });
   }
 
-  private indexPath(): string {
-    return path.join(projectStatePath(this.projectRoot, INDEX_DIR), INDEX_FILE);
-  }
-
   private loadFromDisk(): void {
     try {
-      const raw = readProjectStateText(
-        this.projectRoot,
-        path.join(INDEX_DIR, INDEX_FILE),
-        HARNESS_FILE_MAX_BYTES
-      );
-      if (raw === null) return;
-      const parsed = JSON.parse(raw) as PersistentIndex;
-      if (parsed.version === 1 && parsed.files) {
-        for (const [relPath, entry] of Object.entries(parsed.files)) {
-          this.setEntry(relPath, entry);
-        }
+      for (const [relPath, entry] of readPersistedEntries(this.projectRoot)) {
+        this.setEntry(relPath, entry);
       }
     } catch (error) {
       // no index yet
@@ -178,13 +97,7 @@ class SymbolIndexStore {
     if (previous) this.unindexNames(relPath, previous);
     else this.fileOrder.set(relPath, this.nextOrder++);
     this.files.set(relPath, entry);
-    const grouped = new Map<string, IndexedSymbol[]>();
-    for (const sym of entry.symbols) {
-      const list = grouped.get(sym.n);
-      if (list) list.push(sym);
-      else grouped.set(sym.n, [sym]);
-    }
-    for (const [name, syms] of grouped) {
+    for (const [name, syms] of groupByName(entry.symbols)) {
       let perFile = this.byName.get(name);
       if (!perFile) this.byName.set(name, (perFile = new Map<string, IndexedSymbol[]>()));
       perFile.set(relPath, syms);
@@ -253,39 +166,19 @@ class SymbolIndexStore {
 
   private async writeIndex(): Promise<void> {
     try {
-      // A removed workspace is not resurrected just to hold its cache.
-      await stat(this.projectRoot);
-      const { files, dropped } = fitIndexToByteCap(this.files, HARNESS_FILE_MAX_BYTES);
-      if (dropped.length > 0 && !this.warnedOversize) {
+      await persistIndex(this.projectRoot, this.files, (dropped) => {
+        if (this.warnedOversize) return;
         this.warnedOversize = true;
         noteSuppressedError(
           "symbol-index.persist-cap",
-          new Error(
-            `${dropped.length} largest files are not persisted: index exceeds the read cap`
-          ),
+          new Error(`${dropped} largest files are not persisted: index exceeds the read cap`),
           "best-effort"
         );
-      }
-      const payload: PersistentIndex = { version: 1, files };
-      await writeFileAtomicAsync(this.indexPath(), JSON.stringify(payload), { durable: false });
+      });
     } catch (error) {
       // persistence is best-effort
       noteSuppressedError("symbol-index.saveToDisk", error);
     }
-  }
-
-  private shouldIndexFile(relPath: string): boolean {
-    const parts = relPath.split(path.sep);
-    for (const [index, part] of parts.entries()) {
-      if (EXCLUDED_DIRS_AT_ANY_DEPTH.has(part)) return false;
-      const isDirectory = index < parts.length - 1;
-      if (isDirectory && index === 0 && TOP_LEVEL_EXCLUDED_DIRS.has(part)) return false;
-      if (part.startsWith(".")) return false;
-    }
-    const fileName = path.basename(relPath);
-    if (EXCLUDED_FILES.has(fileName)) return false;
-    const ext = path.extname(relPath).toLowerCase().slice(1);
-    return isSupportedSymbolExtension(ext);
   }
 
   private async runBackgroundScan(): Promise<void> {
@@ -310,7 +203,7 @@ class SymbolIndexStore {
       ignoredDirs: EXCLUDED_DIRS_AT_ANY_DEPTH,
       accept: (rel) => {
         const relPath = rel.split("/").join(path.sep);
-        return inScope(relPath) && this.shouldIndexFile(relPath);
+        return inScope(relPath) && shouldIndexFile(relPath);
       }
     });
     let languageParsers: LanguageParserMap = {};
@@ -388,7 +281,7 @@ class SymbolIndexStore {
   async updateFile(absolutePath: string): Promise<void> {
     if (!this.projectRoot) return;
     const relPath = path.relative(this.projectRoot, absolutePath);
-    if (!this.shouldIndexFile(relPath)) return;
+    if (!shouldIndexFile(relPath)) return;
     const isNewest = this.beginChange(relPath);
     try {
       const languageParsers = await loadRequiredLanguageParsers([absolutePath]);
@@ -410,52 +303,6 @@ class SymbolIndexStore {
     const relPath = path.relative(this.projectRoot, absolutePath);
     this.beginChange(relPath);
     if (this.deleteEntry(relPath)) this.markDirty();
-  }
-}
-
-async function indexFile(
-  absolutePath: string,
-  languageParsers: LanguageParserMap
-): Promise<FileIndexEntry | null> {
-  try {
-    const stats = await stat(absolutePath);
-    if (stats.size > MAX_FILE_SIZE) return null;
-
-    const fileContent = await readFile(absolutePath, "utf8");
-    const ext = path.extname(absolutePath).toLowerCase().slice(1);
-    const { parser, query } = languageParsers[ext] || {};
-    if (!parser || !query) return null;
-
-    let tree: Tree | null = null;
-    try {
-      tree = parser.parse(fileContent);
-      if (!tree?.rootNode) return null;
-
-      const symbols: FileIndexEntry["symbols"] = [];
-      for (const capture of query.captures(tree.rootNode)) {
-        const { node, name } = capture;
-        if (name === "name.reference" || name.includes("name.definition")) {
-          symbols.push({
-            n: fileContent.slice(node.startIndex, node.endIndex),
-            t: name.includes("name.definition") ? "d" : "r",
-            ...(name.split(".").pop() ? { k: name.split(".").pop()! } : {}),
-            r: [
-              node.startPosition.row,
-              node.startPosition.column,
-              node.endPosition.row,
-              node.endPosition.column
-            ]
-          });
-        }
-      }
-
-      return { mtime: stats.mtimeMs, size: stats.size, symbols };
-    } finally {
-      tree?.delete();
-    }
-  } catch (error) {
-    noteSuppressedError("symbol-index.indexFile", error, "probe");
-    return null;
   }
 }
 

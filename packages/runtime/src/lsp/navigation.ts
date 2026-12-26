@@ -14,7 +14,7 @@
 
 import path from "node:path";
 
-import { splitQualifiedSymbol } from "../symbols/symbol-index.js";
+import { splitQualifiedSymbol } from "../symbols/qualified-symbol.js";
 import { LSP_REQUEST_PRIOR_MS } from "./jsonrpc-stdio.js";
 import { getLspClientForFile } from "./server-session.js";
 import { resolveLspSymbolSeed, type LspSymbolSeed } from "./symbol-seed.js";

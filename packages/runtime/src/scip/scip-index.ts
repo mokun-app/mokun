@@ -26,7 +26,7 @@ import {
   scipSymbolName,
   type ScipIndex
 } from "./scip-proto.js";
-import { splitQualifiedSymbol } from "../symbols/symbol-index.js";
+import { splitQualifiedSymbol } from "../symbols/qualified-symbol.js";
 import { escapeRegExp } from "../utils/literal-string.js";
 import { LruMap } from "../utils/lru-map.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

@@ -9,9 +9,9 @@ import {
   getIndexedSymbolsWhenScanned,
   getSymbolIndexStore,
   MAX_RESIDENT_SYMBOL_INDEXES,
-  reindexSymbolFile,
-  splitQualifiedSymbol
+  reindexSymbolFile
 } from "./symbol-index.js";
+import { splitQualifiedSymbol } from "./qualified-symbol.js";
 
 /**
  * Keeps the next parser load for a file below `root` back: the first one of a

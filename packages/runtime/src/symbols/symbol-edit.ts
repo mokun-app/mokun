@@ -184,6 +184,69 @@ function spliceReplacements(before: string, ranges: readonly PlannedReplacement[
   return content;
 }
 
+/** One file's replacements resolved against its current symbols: what failed, and the plan or conflict. */
+async function planFileReplacement(
+  workspaceRoot: string,
+  relPath: string,
+  batch: readonly SymbolReplacement[]
+): Promise<{ errors: SymbolEditResult[]; conflict?: SymbolEditResult; plan?: FileRewritePlan }> {
+  const errors: SymbolEditResult[] = [];
+  const absPath = path.resolve(workspaceRoot, relPath);
+  let snapshot: string;
+  const ranges: PlannedReplacement[] = [];
+  try {
+    snapshot = (await readTextFile(absPath)).text;
+    for (const r of batch) {
+      const range = await getSymbolRange(absPath, r.symbol, r.type);
+      if (!range) {
+        errors.push({
+          path: relPath,
+          success: false,
+          message: `Symbol '${r.symbol}' not found in ${relPath}. ${await describeFoundSymbols(absPath)}`
+        });
+        continue;
+      }
+      ranges.push({
+        startIndex: range.startIndex,
+        endIndex: range.endIndex,
+        text: r.text,
+        symbol: r.symbol
+      });
+    }
+  } catch (err) {
+    errors.push({
+      path: relPath,
+      success: false,
+      message: unknownErrorMessage(err, "replace failed")
+    });
+    return { errors };
+  }
+  if (ranges.length === 0) return { errors };
+  const overlap = findOverlap(ranges);
+  if (overlap) {
+    return {
+      errors,
+      conflict: {
+        path: relPath,
+        success: false,
+        message: `Nothing was written: ${overlap} in ${relPath}. Replace the outer symbol alone, or the inner ones, not both.`
+      }
+    };
+  }
+  return {
+    errors,
+    plan: {
+      relPath,
+      absPath,
+      successMessage: `Successfully replaced symbols ${ranges.map((r) => `'${r.symbol}'`).join(", ")} in ${relPath}. Hash anchors for these symbols are now stale.`,
+      rewrite: (before) => {
+        if (before !== snapshot) throw new Error(`${relPath} changed while the edit was planned`);
+        return spliceReplacements(before, ranges);
+      }
+    }
+  };
+}
+
 export async function applySymbolReplacements(
   workspaceRoot: string,
   replacements: SymbolReplacement[],
@@ -202,55 +265,10 @@ export async function applySymbolReplacements(
   const conflicts: SymbolEditResult[] = [];
 
   for (const [relPath, batch] of fileBatches) {
-    const absPath = path.resolve(workspaceRoot, relPath);
-    let snapshot: string;
-    const ranges: PlannedReplacement[] = [];
-    try {
-      snapshot = (await readTextFile(absPath)).text;
-      for (const r of batch) {
-        const range = await getSymbolRange(absPath, r.symbol, r.type);
-        if (!range) {
-          results.push({
-            path: relPath,
-            success: false,
-            message: `Symbol '${r.symbol}' not found in ${relPath}. ${await describeFoundSymbols(absPath)}`
-          });
-          continue;
-        }
-        ranges.push({
-          startIndex: range.startIndex,
-          endIndex: range.endIndex,
-          text: r.text,
-          symbol: r.symbol
-        });
-      }
-    } catch (err) {
-      results.push({
-        path: relPath,
-        success: false,
-        message: unknownErrorMessage(err, "replace failed")
-      });
-      continue;
-    }
-    if (ranges.length === 0) continue;
-    const overlap = findOverlap(ranges);
-    if (overlap) {
-      conflicts.push({
-        path: relPath,
-        success: false,
-        message: `Nothing was written: ${overlap} in ${relPath}. Replace the outer symbol alone, or the inner ones, not both.`
-      });
-      continue;
-    }
-    plans.push({
-      relPath,
-      absPath,
-      successMessage: `Successfully replaced symbols ${ranges.map((r) => `'${r.symbol}'`).join(", ")} in ${relPath}. Hash anchors for these symbols are now stale.`,
-      rewrite: (before) => {
-        if (before !== snapshot) throw new Error(`${relPath} changed while the edit was planned`);
-        return spliceReplacements(before, ranges);
-      }
-    });
+    const planned = await planFileReplacement(workspaceRoot, relPath, batch);
+    results.push(...planned.errors);
+    if (planned.conflict) conflicts.push(planned.conflict);
+    if (planned.plan) plans.push(planned.plan);
   }
 
   if (conflicts.length > 0) {
