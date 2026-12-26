@@ -1,6 +1,5 @@
 import {
   DEFAULT_WEB_RESEARCH_GOAL,
-  findResearchRunSection,
   resolveResearchNotesPath,
   type ResearchRunSection
 } from "../../web/web-research-ledger.js";
@@ -32,8 +31,8 @@ import { missingTargetError } from "../../tool-arg-targets.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
 import { attachDualChannelTrailer } from "../../../agent/airlock/dual-channel.js";
 import { faviconOriginKey } from "../../browser-pane/browser-pane-favicon-origin.js";
-
 import { truncate } from "../../../utils/text-utils.js";
+import { isPlainReRead, researchRunSections, renderRunSection } from "./web-fetch-reread.js";
 async function maybeRenderJavascript(
   url: string,
   fetchStatic: () => Promise<WebFetchPageResult>,
@@ -208,6 +207,85 @@ function renderPageRead(read: WebPageRead): string {
   );
 }
 
+/**
+ * The notes file the call names, as the ledger resolved it. The pages are what
+ * was asked for: a file the ledger cannot take is skipped with a note instead of
+ * failing the reads.
+ */
+function requestedResearchNotes(
+  args: Record<string, unknown>,
+  deps: WebToolHandlerDeps
+): { notesPath: string | undefined; notesNote: string } {
+  const requestedNotes =
+    typeof args.notes_path === "string" && args.notes_path.trim()
+      ? args.notes_path.trim()
+      : undefined;
+  let notesPath: string | undefined;
+  let notesNote = "";
+  if (requestedNotes) {
+    try {
+      notesPath = resolveResearchNotesPath(deps.workspaceRoot, requestedNotes).rel;
+    } catch (error) {
+      notesNote = `\n\n[notes_path not used: ${unknownErrorMessage(error)}]`;
+    }
+  }
+  return { notesPath, notesNote };
+}
+
+interface CrawlLimits {
+  depth: number;
+  maxPages: number;
+  sameHost: boolean;
+}
+
+function parseCrawlLimits(args: Record<string, unknown>): CrawlLimits {
+  const crawlDepthRaw = Number(args.crawl_depth ?? args.crawlDepth);
+  const depth = Number.isFinite(crawlDepthRaw)
+    ? Math.max(0, Math.min(3, Math.floor(crawlDepthRaw)))
+    : 0;
+  const crawlMaxRaw = Number(args.crawl_max_pages ?? args.crawlMaxPages);
+  const maxPages = Number.isFinite(crawlMaxRaw)
+    ? Math.max(1, Math.min(12, Math.floor(crawlMaxRaw)))
+    : 6;
+  const sameHost = args.crawl_same_host !== false && args.crawlSameHost !== false;
+  return { depth, maxPages, sameHost };
+}
+
+/** `crawl_depth`: the pages linked from the start URLs, each read like a single page. */
+async function crawlPages(
+  urls: string[],
+  crawl: CrawlLimits,
+  read: {
+    goal: string;
+    deps: WebToolHandlerDeps;
+    fetchPage: (url: string) => Promise<WebFetchPageResult>;
+    ledger: ReturnType<typeof researchLedgerPath>;
+    notesNote: string;
+  }
+): Promise<string> {
+  const { goal, deps, fetchPage, ledger, notesNote } = read;
+  const graph = await crawlFetchGraph({
+    startUrls: urls,
+    fetchUrl: fetchPage,
+    maxDepth: crawl.depth,
+    maxPages: crawl.maxPages,
+    sameHost: crawl.sameHost
+  });
+  const bodies: string[] = [];
+  for (const page of graph) {
+    const excerpt =
+      unreadExcerpt(page) ??
+      (await processWebFetchPage(page.content, page.url, goal, deps)).excerpt;
+    bodies.push(`=== ${page.url} (depth ${page.depth}) ===\n${excerpt}`);
+  }
+  return (
+    `${bodies.join("\n\n")}\n\n` +
+    `---\nCrawl graph: ${graph.length} page(s), depth ${crawl.depth}, same_host=${crawl.sameHost}.` +
+    (ledger ? ` Accumulated research notes: ${ledger}` : "") +
+    notesNote
+  );
+}
+
 export async function handleWebFetch(
   workspaceRoot: string,
   args: Record<string, unknown>,
@@ -230,22 +308,7 @@ export async function handleWebFetch(
     (typeof args.goal === "string" && args.goal.trim()) ||
     (typeof args.research_goal === "string" && args.research_goal.trim()) ||
     DEFAULT_WEB_RESEARCH_GOAL;
-  const requestedNotes =
-    typeof args.notes_path === "string" && args.notes_path.trim()
-      ? args.notes_path.trim()
-      : undefined;
-  // The pages are what was asked for; a notes file the ledger cannot take is
-  // skipped with a note instead of failing the reads. A taken one is named by
-  // the path the ledger resolved it to, so the model learns where it lives.
-  let notesPath: string | undefined;
-  let notesNote = "";
-  if (requestedNotes) {
-    try {
-      notesPath = resolveResearchNotesPath(deps.workspaceRoot, requestedNotes).rel;
-    } catch (error) {
-      notesNote = `\n\n[notes_path not used: ${unknownErrorMessage(error)}]`;
-    }
-  }
+  const { notesPath, notesNote } = requestedResearchNotes(args, deps);
   const fetchDeps: WebToolHandlerDeps = notesPath
     ? { ...deps, researchNotesPath: notesPath }
     : deps;
@@ -253,37 +316,10 @@ export async function handleWebFetch(
   const wantJs = args.render_javascript === true || args.renderJavascript === true;
   const extraHeaders = sanitizeFetchAuthHeaders(args.headers, args.cookie);
   const fetchPage = boundFetch(workspaceRoot, fetchDeps, extraHeaders, wantJs);
-  const crawlDepthRaw = Number(args.crawl_depth ?? args.crawlDepth);
-  const crawlDepth = Number.isFinite(crawlDepthRaw)
-    ? Math.max(0, Math.min(3, Math.floor(crawlDepthRaw)))
-    : 0;
-  const crawlMaxRaw = Number(args.crawl_max_pages ?? args.crawlMaxPages);
-  const crawlMaxPages = Number.isFinite(crawlMaxRaw)
-    ? Math.max(1, Math.min(12, Math.floor(crawlMaxRaw)))
-    : 6;
-  const crawlSameHost = args.crawl_same_host !== false && args.crawlSameHost !== false;
+  const crawl = parseCrawlLimits(args);
 
-  if (crawlDepth > 0) {
-    const graph = await crawlFetchGraph({
-      startUrls: urls,
-      fetchUrl: fetchPage,
-      maxDepth: crawlDepth,
-      maxPages: crawlMaxPages,
-      sameHost: crawlSameHost
-    });
-    const bodies: string[] = [];
-    for (const page of graph) {
-      const excerpt =
-        unreadExcerpt(page) ??
-        (await processWebFetchPage(page.content, page.url, goal, fetchDeps)).excerpt;
-      bodies.push(`=== ${page.url} (depth ${page.depth}) ===\n${excerpt}`);
-    }
-    return (
-      `${bodies.join("\n\n")}\n\n` +
-      `---\nCrawl graph: ${graph.length} page(s), depth ${crawlDepth}, same_host=${crawlSameHost}.` +
-      (ledger ? ` Accumulated research notes: ${ledger}` : "") +
-      notesNote
-    );
+  if (crawl.depth > 0) {
+    return crawlPages(urls, crawl, { goal, deps: fetchDeps, fetchPage, ledger, notesNote });
   }
 
   const known = isPlainReRead(args)
@@ -334,49 +370,4 @@ export function withPageIcons(
     sources.push({ url, favicon });
   }
   return sources.length > 0 ? attachDualChannelTrailer(output, { sources }) : output;
-}
-
-/**
- * Arguments that shape how a page is read. A call that sets none of them asks
- * for the page as such; strict-schema models send every optional field, so
- * an empty string, an empty list or `false` counts as unset.
- */
-const READ_SHAPING_ARGS = [
-  "goal",
-  "research_goal",
-  "fields",
-  "selectors",
-  "render_javascript",
-  "renderJavascript",
-  "use_crawl4ai",
-  "headers",
-  "cookie"
-] as const;
-
-function isPlainReRead(args: Record<string, unknown>): boolean {
-  return READ_SHAPING_ARGS.every((key) => {
-    const value = args[key];
-    if (value === undefined || value === null || value === false) return true;
-    if (typeof value === "string") return value.trim() === "";
-    if (Array.isArray(value)) return value.length === 0;
-    return typeof value === "object" && Object.keys(value).length === 0;
-  });
-}
-
-/** Pages a deep_research run in this workspace already read, by requested URL. */
-async function researchRunSections(
-  workspaceRoot: string,
-  urls: readonly string[],
-  notesPath: string | undefined
-): Promise<Map<string, ResearchRunSection>> {
-  const found = new Map<string, ResearchRunSection>();
-  for (const url of urls) {
-    const kept = await findResearchRunSection(workspaceRoot, url, notesPath);
-    if (kept) found.set(url, kept);
-  }
-  return found;
-}
-
-function renderRunSection(kept: ResearchRunSection): string {
-  return `[already read by deep_research: source ${kept.label} in ${kept.report} — not fetched again; a \`goal\` reads the live page for other passages]\n${kept.section}`;
 }
