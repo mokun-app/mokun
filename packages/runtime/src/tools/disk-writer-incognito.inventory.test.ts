@@ -52,8 +52,8 @@ const SESSION_ROOT = [
   "document/office-render.ts",
   "document/platform-raster.ts",
   "npm-lifecycle-baseline.ts",
-  "office-edit/edit-document.ts",
   "office-edit/edit-pdf-document.ts",
+  "office-edit/edit-write-check.ts",
   "office-edit/pdf-lib-engine.ts",
   "office-edit/pdf-lib-pages.ts",
   "office-sidecar.ts",
@@ -79,7 +79,11 @@ const SESSION_ROOT = [
 const PURGED_WITH_CHAT = ["chat-generated-images.ts"];
 
 /** Writes into a private temp folder that the same call removes in its `finally`: nothing outlives the call. */
-const CALL_SCRATCH = ["browser-verify/fake-camera.ts", "../speech/transcribe-whisper.ts"];
+const CALL_SCRATCH = [
+  "browser-verify/fake-camera.ts",
+  "document/quicklook-render.ts",
+  "../speech/transcribe-whisper.ts"
+];
 
 /** Host settings or tool setup: no query, page or message of a chat. Durable tools are refused in incognito by `durable-effects.ts`. */
 const NO_CHAT_CONTENT = [
@@ -93,7 +97,7 @@ const NO_CHAT_CONTENT = [
   "document/fixtures/cowork-formats.ts",
   "document/media-transcription.ts",
   "mcp-allowlist-policy.ts",
-  "run-analysis/run-analysis-kernel.ts",
+  "run-analysis/run-analysis-kernel-spawn.ts",
   "run-analysis/run-analysis-python-cache.ts",
   "shell/shell-allowlist-policy.ts",
   "session-worktree.ts",
