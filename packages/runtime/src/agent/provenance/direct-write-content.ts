@@ -14,14 +14,7 @@ import { resolveWriteTargetPath } from "./write-target-path.js";
  * the rest from the file itself; URLs of hosts the user named are the user's.
  */
 export function judgedWriteText(write: DirectTextWrite, namedHosts: ReadonlySet<string>): string {
-  let text = write.content;
-  if (write.replaces !== undefined) {
-    const carried = new Set(write.replaces.split("\n").map((line) => line.trim()));
-    text = text
-      .split("\n")
-      .filter((line) => !carried.has(line.trim()))
-      .join("\n");
-  }
+  let text = addedText(write);
   if (namedHosts.size === 0) return text;
   for (const url of extractUrlsAndDomains(text).urls) {
     if (hostNamedByUser(urlHost(url), namedHosts)) text = text.split(url).join(" ");
@@ -38,6 +31,36 @@ function urlHost(url: string): string {
   }
 }
 
+/** The text an edit adds: the lines of its new text its replaced text did not hold. */
+function addedText(write: DirectTextWrite): string {
+  if (write.replaces === undefined) return write.content;
+  const carried = new Set(write.replaces.split("\n").map((line) => line.trim()));
+  return write.content
+    .split("\n")
+    .filter((line) => !carried.has(line.trim()))
+    .join("\n");
+}
+
+/**
+ * The pieces a call puts into one file, in write order, as one text: a sentence
+ * cut into short pieces reads as none of them. Pieces that end up on lines of
+ * their own and pieces that touch are two readings.
+ */
+function joinedPerFile(writes: ResolvedTextWrite[]): ResolvedTextWrite[] {
+  const files = new Map<string, ResolvedTextWrite[]>();
+  for (const write of writes) files.set(write.path, [...(files.get(write.path) ?? []), write]);
+  return [...files.values()].flatMap((pieces) => {
+    if (pieces.length < 2) return [];
+    const { path, aliases } = pieces[0]!;
+    const added = pieces.map(addedText);
+    return [...new Set([added.join("\n"), added.join("")])].map((content) => ({
+      path,
+      content,
+      ...(aliases ? { aliases } : {})
+    }));
+  });
+}
+
 /** A write with its target resolved, as the checks classify it. */
 export type ResolvedTextWrite = DirectTextWrite & { aliases?: string[] };
 
@@ -51,10 +74,11 @@ export function extractDirectTextWrites(
   try {
     const { name, arguments: raw } = toolCall.function;
     const sent = () => parseNormalizedToolArguments(raw, { toolName: name });
-    return reader(executedWriteArguments(toolCall), sent).flatMap((write) => {
+    const writes = reader(executedWriteArguments(toolCall), sent).flatMap((write) => {
       const target = resolveWriteTargetPath(write.path, site);
       return target ? [{ ...write, ...target }] : [];
     });
+    return [...writes, ...joinedPerFile(writes)];
   } catch (error) {
     noteSuppressedError("direct-write-content.extractDirectTextWrites", error, "probe");
     return [];
