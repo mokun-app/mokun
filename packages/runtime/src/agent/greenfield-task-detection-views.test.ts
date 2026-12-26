@@ -12,15 +12,17 @@ import {
   resolveDeliverableFamily
 } from "./task-harness/task-harness-deliverable-view.js";
 import {
-  ACT_CLASS_ANTI,
-  ACT_CLASS_EXAMPLES,
-  SNIFF_ANTI,
   SNIFF_VIEW_EXAMPLES,
   WEB_VIEW_ANTI,
   applyGoalPin,
   refineActClassSemantic,
   refineQualityPassRequested
 } from "../embeddings/task-harness-semantic.js";
+import {
+  ACT_CLASS_ANTI,
+  ACT_CLASS_EXAMPLES,
+  SNIFF_ANTI
+} from "../embeddings/act-class-prototypes.js";
 import {
   actClassRunGoal,
   resolveOpenRunGoal,

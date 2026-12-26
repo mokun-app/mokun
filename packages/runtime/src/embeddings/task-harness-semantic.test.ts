@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import type { ContrastiveEmbedFn } from "./contrastive-match.js";
 import {
-  ACT_CLASS_ANTI,
-  ACT_CLASS_EXAMPLES,
   applyGoalPin,
   refineActClassSemantic,
   SNIFF_VIEW_EXAMPLES,
@@ -11,6 +9,7 @@ import {
   refineInvestigateGoal,
   resolveWebIntentSemantic
 } from "./task-harness-semantic.js";
+import { ACT_CLASS_ANTI, ACT_CLASS_EXAMPLES } from "./act-class-prototypes.js";
 
 function fakeEmbed(text: string): number[] {
   const t = text.toLowerCase();

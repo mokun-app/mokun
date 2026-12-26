@@ -3,17 +3,19 @@ import { describe, expect, it } from "vitest";
 import type { ContrastiveEmbedFn } from "./contrastive-match.js";
 import { classifyUserActClass } from "../agent/task-harness/task-harness-act-class.js";
 import {
-  ACT_CLASS_ANTI,
   ACT_CLASS_BUG_VIEW_MIN_QUERY_CHARS,
-  ACT_CLASS_EXAMPLES,
   ACT_VIEW_MIN_LEAD,
-  actClassPrototypeHash,
   decideActClassRefinement,
   FEATURE_DEFECT_DEMOTION_MARGIN,
   FEATURE_DEFECT_PROMOTION_MARGIN,
   refineActClassSemantic,
   type ActClassSemanticScores
 } from "./task-harness-semantic.js";
+import {
+  ACT_CLASS_ANTI,
+  ACT_CLASS_EXAMPLES,
+  actClassPrototypeHash
+} from "./act-class-prototypes.js";
 import type { UserActClass } from "../agent/task-harness/task-harness-types.js";
 
 /**

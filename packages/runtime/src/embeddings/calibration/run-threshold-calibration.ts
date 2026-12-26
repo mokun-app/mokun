@@ -28,11 +28,11 @@ import {
   type ContrastiveEmbedFn
 } from "../contrastive-match.js";
 import {
-  SNIFF_ANTI,
   SNIFF_VIEW_EXAMPLES,
   decideActClassRefinement,
   scoreActClassSemantic
 } from "../task-harness-semantic.js";
+import { SNIFF_ANTI } from "../act-class-prototypes.js";
 import {
   DELIVERABLE_FAMILY_ANTI,
   DELIVERABLE_FAMILY_EXAMPLES,

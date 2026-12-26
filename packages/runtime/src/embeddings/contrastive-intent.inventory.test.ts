@@ -135,7 +135,7 @@ describe("contrastive intent inventory", () => {
   });
 
   it("never copies an act-class prototype into its anti set", async () => {
-    const { ACT_CLASS_ANTI, ACT_CLASS_EXAMPLES } = await import("./task-harness-semantic.js");
+    const { ACT_CLASS_ANTI, ACT_CLASS_EXAMPLES } = await import("./act-class-prototypes.js");
     const labeled = new Set(ACT_CLASS_EXAMPLES.map((example) => example.text.trim().toLowerCase()));
     expect(ACT_CLASS_ANTI.filter((anti) => labeled.has(anti.trim().toLowerCase()))).toEqual([]);
   });

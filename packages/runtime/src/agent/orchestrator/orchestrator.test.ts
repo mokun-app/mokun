@@ -27,7 +27,8 @@ import {
   resetLearnedProviderContextLimit
 } from "../turn/history/prompt-compaction-policy.js";
 import { makeTempDir, makeTempDirSync } from "@mokun/core/test-support";
-import { ACT_CLASS_EXAMPLES, SNIFF_VIEW_EXAMPLES } from "../../embeddings/task-harness-semantic.js";
+import { SNIFF_VIEW_EXAMPLES } from "../../embeddings/task-harness-semantic.js";
+import { ACT_CLASS_EXAMPLES } from "../../embeddings/act-class-prototypes.js";
 
 const profile: ModelRuntimeProfile = {
   idPattern: /test/,

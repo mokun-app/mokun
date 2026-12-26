@@ -17,11 +17,11 @@ import { fileURLToPath } from "node:url";
 import { getLocalEmbeddingProvider } from "./local-embedding-provider.js";
 import { cosineSimilarity } from "./contrastive-match.js";
 import {
-  actClassPrototypeHash,
   decideActClassRefinement,
   scoreActClassSemantic,
   type ActClassSemanticScores
 } from "./task-harness-semantic.js";
+import { actClassPrototypeHash } from "./act-class-prototypes.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 
 const POSITIVES: Array<{ label: string; text: string }> = [
