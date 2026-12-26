@@ -4,6 +4,7 @@
  * from the catalog's types and logic so the list can grow.
  */
 
+import { BUSINESS_CONNECTORS } from "./connector-specs-business.js";
 import { CREATIVE_CONNECTORS } from "./connector-specs-creative.js";
 import { DEVELOPER_CONNECTORS } from "./connector-specs-developer.js";
 import { WORK_CONNECTORS } from "./connector-specs-work.js";
@@ -28,6 +29,7 @@ export type RemoteSpec = {
  */
 export const REMOTE_CONNECTORS: readonly RemoteSpec[] = [
   ...WORK_CONNECTORS,
+  ...BUSINESS_CONNECTORS,
   ...DEVELOPER_CONNECTORS,
   ...CREATIVE_CONNECTORS
 ];

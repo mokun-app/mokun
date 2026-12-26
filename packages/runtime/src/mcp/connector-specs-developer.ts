@@ -1,4 +1,4 @@
-/** Developer services: code, deploy, cloud, databases, observability, search and scraping. Listed after the work apps (`connector-catalog-specs.ts`). */
+/** Developer services: code, deploy, cloud, databases, observability, search and scraping. Listed after the work and business apps (`connector-catalog-specs.ts`). */
 
 import type { RemoteSpec } from "./connector-catalog-specs.js";
 
