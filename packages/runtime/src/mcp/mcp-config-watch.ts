@@ -26,6 +26,19 @@ export function projectMcpConfigPaths(root: string): string[] {
   ];
 }
 
+/**
+ * Change stamp of the project MCP config. The workspace watcher skips `.mokun`,
+ * so a repo edit of it would otherwise wait for an unrelated reload.
+ */
+export function projectMcpConfigStamp(root: string): string {
+  return projectMcpConfigPaths(root)
+    .map((file) => {
+      const stat = fs.statSync(file, { throwIfNoEntry: false });
+      return stat ? `${stat.mtimeMs}:${stat.size}` : "-";
+    })
+    .join("|");
+}
+
 /** What to watch for `target`: itself when it is a directory, else the nearest existing ancestor, filtered to the child on the way to it. */
 function watchPlan(target: string): { dir: string; only?: string } {
   if (fs.statSync(target, { throwIfNoEntry: false })?.isDirectory()) return { dir: target };

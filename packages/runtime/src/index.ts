@@ -240,6 +240,7 @@ export * from "./mcp/mcp-runtime.js";
 export * from "./mcp/codegraph-server-identity.js";
 export * from "./mcp/mcp-connected-servers.js";
 export * from "./mcp/mcp-stack.js";
+export type { McpSurface, McpStackIo, McpStackHost } from "./mcp/mcp-stack-host.js";
 export * from "./agent/session/live-session-host.js";
 export * from "./agent/session/session-project-move.js";
 export * from "./agent/controller/session-persist.js";

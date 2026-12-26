@@ -3,27 +3,17 @@
 // bridge that lists their tools, and the surface derived from both. A server
 // another project launches identically is the same pooled client
 // (`McpClientPool`), so a global server runs once per runtime.
-import fs from "node:fs";
 
 import { McpToolBridge } from "./mcp-tool-bridge.js";
 import { createMcpToolOwnership, type McpToolOwnership } from "./mcp-tool-ownership.js";
-import { createToolSurfaceTrust, pendingToolSurfaces } from "./mcp-tool-surface-trust.js";
+import { pendingToolSurfaces } from "./mcp-tool-surface-trust.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { sharedOsSecretStore } from "../utils/os-secret-store.js";
-import type { McpClientHandlers, McpListKind } from "./mcp-capabilities.js";
-import type { McpClientPool } from "./mcp-client-pool.js";
-import type { mirrorMcpServerSkills, removeMcpSkillMirror } from "./mcp-skill-mirror.js";
-import type { StdioMcpClient } from "./stdio-client.js";
-import type { ToolImageDeps } from "../tools/tool-result-vision.js";
+import type { McpListKind } from "./mcp-capabilities.js";
 
-import { projectMcpConfigPaths } from "./mcp-config-watch.js";
-import { CODEGRAPH_SERVER_ID, isCodegraphServer } from "./codegraph-server-identity.js";
+import { projectMcpConfigStamp } from "./mcp-config-watch.js";
 import { createMcpListChangeScheduler, replaceServerTools } from "./mcp-list-change.js";
 import {
-  type createEnabledMcpClient,
   type loadEnabledMcpServers,
-  mcpClientKey,
-  mcpOAuthStorageDir,
   resolveMcpDisabledServerNames,
   type EnabledMcpServer
 } from "./mcp-runtime.js";
@@ -32,70 +22,8 @@ import {
   defaultPinnedMcpToolNames,
   type BridgedMcpTool
 } from "./mcp-connected-servers.js";
-
-/** What a chat of the project is handed: tools and the name lists that describe them, derived once. */
-export interface McpSurface {
-  tools: BridgedMcpTool[];
-  pinned: string[];
-  configured: string[];
-  connected: string[];
-  disabledNames: string[];
-  disabledTools: Record<string, string[]>;
-}
-
-/** The disk and process work of a stack. */
-export interface McpStackIo {
-  loadEnabledServers: typeof loadEnabledMcpServers;
-  createClient: typeof createEnabledMcpClient;
-  mirrorSkills: typeof mirrorMcpServerSkills;
-  removeSkillMirror: typeof removeMcpSkillMirror;
-}
-
-/** What a stack needs from the runtime around it. */
-export interface McpStackHost {
-  readonly configDir: string;
-  readonly isChatMode: boolean;
-  readonly workspaceRoot: string;
-  readonly pool: McpClientPool<McpStack>;
-  /** The project's own `mcpEnabled` (it inherits the process value until it stores one). */
-  mcpEnabled(root: string): boolean;
-  /** Server names the project switched off for itself (its own settings file). */
-  disabledServersOf(root: string): string[];
-  /** Handlers for a pooled client, answering for every stack that holds it. */
-  handlersFor(holders: () => ReadonlySet<McpStack>): McpClientHandlers;
-  /** The stack's surface changed: push it to the project's chats. */
-  surfaceChanged(stack: McpStack): void;
-  /** A server's circuit opened: the project's running chats drop its tools. */
-  serverUnavailable(stack: McpStack, serverId: string): void;
-  /** The project's mirrored MCP server skills changed on disk: its skill catalog is discovered again. */
-  skillsChanged(root: string): void;
-  /** A newer stack of the project exists: the mirror on disk is its, not the released stack's. */
-  projectHasStack(root: string): boolean;
-  /** The set of stacks holding pooled servers changed, and with it the roots those servers see. */
-  rootsChanged(): void;
-  reportError(source: string, error: unknown): void;
-  /** Where an image in a tool result of `sessionId` is attached. */
-  imageDepsFor(sessionId: string | undefined): ToolImageDeps;
-  /** Reading the server config, starting a client and mirroring server skills: done by the host. */
-  readonly io: McpStackIo;
-  /** The workspace's code index, made ready before the first launch in code mode. */
-  ensureCodegraphReady(root: string): Promise<void>;
-  /** The client of the workspace's own CodeGraph server, attached under `id`. */
-  createCodegraphClient(root: string, id: string): StdioMcpClient;
-}
-
-/**
- * Change stamp of the project MCP config. The workspace watcher skips `.mokun`,
- * so a repo edit of it would otherwise wait for an unrelated reload.
- */
-function projectMcpConfigStamp(root: string): string {
-  return projectMcpConfigPaths(root)
-    .map((file) => {
-      const stat = fs.statSync(file, { throwIfNoEntry: false });
-      return stat ? `${stat.mtimeMs}:${stat.size}` : "-";
-    })
-    .join("|");
-}
+import { attachStackClients } from "./mcp-stack-clients.js";
+import type { McpStackHost, McpSurface } from "./mcp-stack-host.js";
 
 /**
  * Reload attempts after a server fails to connect.
@@ -354,56 +282,10 @@ export class McpStack {
     this.host.surfaceChanged(this);
   }
 
-  /** The bridge's clients for the config just read: pooled ones are shared, the rest are this stack's. */
-  private async attachClients(mcp: {
-    enabled: EnabledMcpServer[];
-    mcpOn: boolean;
-    awaitingTrust: string[];
-  }): Promise<void> {
-    const { bridge, host } = this;
-    await bridge.shutdown();
-    bridge.clearClients();
-    bridge.getHealth().reset();
-    for (const name of mcp.awaitingTrust) bridge.getHealth().markAwaitingTrust(name);
-    // Changed tools park under the workspace the pending list reads them from.
-    bridge.setToolSurfaceTrust(createToolSurfaceTrust(host.configDir, this.root));
-    const keep = new Set<string>();
-    if (mcp.mcpOn) {
-      for (const server of mcp.enabled) {
-        const key = mcpClientKey(server, this.root);
-        const { client, handle } = host.pool.acquire(key, this, (holders) =>
-          host.io.createClient(server, {
-            oauthStorageDir: mcpOAuthStorageDir(host.configDir),
-            // OAuth tokens sealed under a Keychain / Secret Service key.
-            oauthSecretStore: sharedOsSecretStore(),
-            workspaceRoot: this.root,
-            handlers: host.handlersFor(holders)
-          })
-        );
-        bridge.addClient(client, handle, {
-          hostOwned: server.kind === "stdio" && server.hostOwned === true
-        });
-        keep.add(key);
-      }
-      this.attachCodeWorkspaceCodegraph(mcp.enabled);
-    }
-    await host.pool.retain(this, keep);
-  }
-
-  /** Chat never auto-attaches CodeGraph: its watcher writes the shared SQLite DB of a source root open elsewhere. */
-  private attachCodeWorkspaceCodegraph(enabled: EnabledMcpServer[]): void {
-    if (this.host.isChatMode || enabled.some(isCodegraphServer)) return;
-    this.bridge.addClient(
-      this.host.createCodegraphClient(this.root, CODEGRAPH_SERVER_ID),
-      undefined,
-      { hostOwned: true }
-    );
-  }
-
   private async load(): Promise<void> {
     try {
       const mcp = await this.readConfig();
-      await this.attachClients(mcp);
+      await attachStackClients(this, this.host, mcp);
       await this.bridge.initialize();
       // A server with withheld tools waits for the user's approval: it is
       // neither a failure nor worth a retry, and clients see it as unavailable.
