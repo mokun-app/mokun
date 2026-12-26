@@ -1,5 +1,5 @@
 import { setSessionApprovalMode } from "../../agent/session/session-approval-mode.js";
-import { orderSessionList } from "../../agent/session/session-list-filing.js";
+import { orderSessionList } from "../../sessions/session-list-filing.js";
 import { DEFAULT_APPROVAL_MODE } from "../../permissions/approval-mode.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import { IpcRequestError } from "../ipc-request-error.js";

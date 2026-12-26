@@ -50,7 +50,7 @@ struct AgentState: Codable, Sendable {
     var activeTodoObligationEpochId: String?
     var isPaused: Bool
     var sessionId: String
-    /// Incognito chat (runtime `agent/session/incognito-sessions.ts`): never saved, deleted
+    /// Incognito chat (runtime `sessions/incognito-sessions.ts`): never saved, deleted
     /// when left. Fixed per session — it changes only with `sessionId`.
     var incognito: Bool
     var streamingText: String?

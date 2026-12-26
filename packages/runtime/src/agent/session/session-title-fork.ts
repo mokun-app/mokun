@@ -13,9 +13,9 @@ import { opClass, recordDuration, resolveDeadline } from "../../utils/learned-de
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { normalizeForeignThinkingMarkup } from "../dialect/foreign-markup.js";
 import { outsideQuotes } from "../dialect/quoted-markup.js";
-import { ensureSessionDb, getSessionRow } from "./session-db.js";
-import { updateSessionRecord } from "./session-store.js";
-import { cleanModelTitle, sessionTitleIsDerived } from "./session-title.js";
+import { ensureSessionDb, getSessionRow } from "../../sessions/session-db.js";
+import { updateSessionRecord } from "../../sessions/session-store.js";
+import { cleanModelTitle, sessionTitleIsDerived } from "../../sessions/session-title.js";
 import { buildWarmSideCall, looksLikeInBandToolCall } from "../warm-side-call.js";
 
 /**

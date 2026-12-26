@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { AgentStore } from "../agent/store/agent-store.js";
+import { sessionMessaging } from "../agent/session/session-messaging-port.js";
 import type {
   SessionMessageEndpoint,
   SessionMessagingHost
@@ -56,7 +57,7 @@ async function run(deps: BuiltinToolExecutorDeps, name: string, args: Record<str
 describe("session frontdoor", () => {
   const deps = {
     workspaceRoot: "/nonexistent",
-    sessionMessaging: messagingHost()
+    sessionMessaging: sessionMessaging(messagingHost())
   } as BuiltinToolExecutorDeps;
 
   it("routes each action to the handler of the legacy tool and returns its result", async () => {

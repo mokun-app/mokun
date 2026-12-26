@@ -14,7 +14,7 @@
 
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import { resolveSessionEventsPath, isValidSessionId } from "../../chat/session-id.js";
-import { getSessionsDir } from "../session/session-store.js";
+import { getSessionsDir } from "../../sessions/session-store.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { ProviderUsageReport } from "../../contracts/provider-usage.js";
 import type { UsageScopeTotals, UsageLedgerView } from "../../contracts/usage-ledger.js";

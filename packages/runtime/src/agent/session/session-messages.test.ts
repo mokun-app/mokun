@@ -19,9 +19,10 @@ import {
   type SessionWrites
 } from "./session-messages.js";
 import { isSessionSourced } from "../provenance/session-sourced.js";
-import type { SessionMeta } from "./session-list-store.js";
-import type { SessionExportMessage } from "./session-export.js";
+import type { SessionMeta } from "../../sessions/session-list-store.js";
+import type { SessionExportMessage } from "../../sessions/session-export.js";
 import { handleSessionMessageTool } from "../../tools/definitions/handlers/session-message-tool-handlers.js";
+import { sessionMessaging } from "./session-messaging-port.js";
 
 function userRow(text: string, extra: Partial<StoreMessage> = {}): StoreMessage {
   return { id: `m_${text}`, order: 1, createdAt: 1, role: "user", text, ...extra };
@@ -251,7 +252,7 @@ describe("session messages", () => {
       handleSessionMessageTool(
         "send_session_message",
         { sessionId: "sess-b", text: "hello", intent: "request" },
-        host(a, [b])
+        sessionMessaging(host(a, [b]))
       )!
     );
     expect(ok).toMatchObject({ success: true, to: "sess-b", delivery: "started" });
@@ -259,18 +260,22 @@ describe("session messages", () => {
       handleSessionMessageTool(
         "send_session_message",
         { to: "sess-a", message: "hi", intent: "request" },
-        host(a, [b])
+        sessionMessaging(host(a, [b]))
       )!
     );
     expect(refused).toMatchObject({ success: false, code: "self" });
-    const listed = JSON.parse(handleSessionMessageTool("list_sessions", {}, host(a, [b]))!);
+    const listed = JSON.parse(
+      handleSessionMessageTool("list_sessions", {}, sessionMessaging(host(a, [b])))!
+    );
     expect(listed.sessions.map((peer: { sessionId: string }) => peer.sessionId)).toEqual([
       "sess-b"
     ]);
     expect(JSON.parse(handleSessionMessageTool("list_sessions", {}, undefined)!).success).toBe(
       false
     );
-    expect(handleSessionMessageTool("workspace_read", {}, host(a, [b]))).toBeNull();
+    expect(
+      handleSessionMessageTool("workspace_read", {}, sessionMessaging(host(a, [b])))
+    ).toBeNull();
   });
 
   it("read_session shows a running peer's failed step and its notice, and says what is cut", () => {
@@ -299,7 +304,11 @@ describe("session messages", () => {
       ]
     });
     const read = JSON.parse(
-      handleSessionMessageTool("read_session", { sessionId: "sess-b", lastTurns: 3 }, host(a, [b]))!
+      handleSessionMessageTool(
+        "read_session",
+        { sessionId: "sess-b", lastTurns: 3 },
+        sessionMessaging(host(a, [b]))
+      )!
     );
     expect(read).toMatchObject({
       success: true,
@@ -320,7 +329,7 @@ describe("session messages", () => {
       handleSessionMessageTool(
         "read_session",
         { sessionId: "sess-b", lastTurns: 5, skipTurns: 3 },
-        host(a, [b])
+        sessionMessaging(host(a, [b]))
       )!
     );
     expect(older.transcript).toContain("[Notice] Request failed (HTTP 503).");
@@ -348,7 +357,7 @@ describe("session messages", () => {
     };
     const h = host(a, [], { saved, stored });
     const read = JSON.parse(
-      handleSessionMessageTool("read_session", { session_id: "sess-saved" }, h)!
+      handleSessionMessageTool("read_session", { session_id: "sess-saved" }, sessionMessaging(h))!
     );
     expect(read).toMatchObject({
       success: true,
@@ -365,9 +374,9 @@ describe("session messages", () => {
       ["", "empty"]
     ];
     for (const [sessionId, code] of cases) {
-      expect(JSON.parse(handleSessionMessageTool("read_session", { sessionId }, h)!)).toMatchObject(
-        { success: false, code }
-      );
+      expect(
+        JSON.parse(handleSessionMessageTool("read_session", { sessionId }, sessionMessaging(h))!)
+      ).toMatchObject({ success: false, code });
     }
     expect(
       JSON.parse(handleSessionMessageTool("read_session", { sessionId: "x" }, undefined)!).success
@@ -414,7 +423,7 @@ describe("session messages", () => {
         handleSessionMessageTool(
           "send_session_message",
           { to: "sess-b", message: "hello" },
-          host(a, [b])
+          sessionMessaging(host(a, [b]))
         )!
       );
       expect(viaTool).toMatchObject({ success: false, code: "intent_required" });
@@ -482,7 +491,7 @@ describe("session messages", () => {
         handleSessionMessageTool(
           "send_session_message",
           { to: "sess-b", message: "Run the e2e tests", intent: "request" },
-          host(a, [b])
+          sessionMessaging(host(a, [b]))
         )!
       );
       expect(out).toMatchObject({ success: true, delivery: "started", intent: "request" });
@@ -494,7 +503,7 @@ describe("session messages", () => {
         handleSessionMessageTool(
           "send_session_message",
           { to: "sess-b", message: "FYI", intent: "inform" },
-          host(chat("sess-c"), [chat("sess-b")])
+          sessionMessaging(host(chat("sess-c"), [chat("sess-b")]))
         )!
       );
       expect(fyi.note).toContain("was not started");
@@ -675,7 +684,7 @@ describe("session messages", () => {
         handleSessionMessageTool(
           "send_session_message",
           { to: "sess-b", message: "FYI", intent: "inform" },
-          host(a, [b], { writes })
+          sessionMessaging(host(a, [b], { writes }))
         )!
       );
       expect(out.overlappingFiles).toEqual(["src/main.js"]);

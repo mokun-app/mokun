@@ -9,15 +9,13 @@ import {
   locateCheckpointBoundary,
   type CompactionBridgeSource,
   type CompactionCheckpoint,
-  type CompactionStatus,
   type CompactionTrigger,
   type RetainedAnchor
-} from "../compaction-checkpoint.js";
-import { buildCompactionDigest } from "../session/compaction-digest.js";
-import { renderNoticeText } from "../../display-catalog/notices.js";
-import { BASE_DISPLAY_LOCALE } from "../../utils/display-locale.js";
+} from "../../sessions/compaction-checkpoint.js";
+import { buildCompactionDigest } from "../../sessions/compaction-digest.js";
 import { capMessages } from "./agent-store-reducers.js";
 import { isModelVisibleStoreMessage } from "../history-utils.js";
+import { compactionRowFields } from "../../sessions/compaction-row.js";
 
 type MessageMeta = { id: string; order: number; createdAt: number };
 
@@ -32,20 +30,6 @@ export type CompactionChange =
       retained: readonly RetainedAnchor[];
     }
   | { kind: "settle" };
-
-/** The fields of a checkpoint row that follow from its checkpoint (live commit and restore alike). */
-export function compactionRowFields(
-  checkpoint: CompactionCheckpoint
-): Pick<StoreMessage, "text" | "noticeArgs" | "compaction"> {
-  const status: CompactionStatus = checkpoint.status;
-  const replacedMessages = status === "completed" ? checkpoint.replacedMessages : undefined;
-  const noticeArgs = { status, ...(replacedMessages ? { replacedMessages } : {}) };
-  return {
-    text: renderNoticeText(BASE_DISPLAY_LOCALE, "context_compacted", noticeArgs) ?? "",
-    noticeArgs,
-    compaction: checkpoint
-  };
-}
 
 function rowFor(
   base: Pick<StoreMessage, "id" | "order" | "createdAt"> & Partial<StoreMessage>,

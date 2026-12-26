@@ -7,7 +7,7 @@ import { finalAnswerOf } from "./quiet-run.js";
 import { isTerminalStatus } from "./run-policy.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { sessionActivityOf } from "../session/session-activity.js";
-import { sessionStoredExists } from "../session/session-store.js";
+import { sessionStoredExists } from "../../sessions/session-store.js";
 import type { AgentDiagnosticWire } from "./agents-wire.js";
 import type { AgentsStatusWire, AgentTriggerDiagnosticWire } from "./agent-run-wire.js";
 

@@ -109,7 +109,7 @@ const SYSTEM_ARTIFACT_BUILDERS: Record<string, "predicate" | "bridge-source"> = 
 const ROLE_COUNTING_ONLY = new Set([
   "agent/orchestrator/history/history-compaction.ts",
   "agent/orchestrator/prompt-compaction-policy.ts",
-  "agent/compaction-checkpoint.ts"
+  "sessions/compaction-checkpoint.ts"
 ]);
 
 function importedNames(source: string, specifierEnd: string): Set<string> {

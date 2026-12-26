@@ -4,8 +4,8 @@
 import type { AgentController } from "../controller/agent-controller.js";
 import type { AgentStore } from "../store/agent-store.js";
 import type { AttachmentRegistry } from "../../attachments/attachment-registry.js";
-import type { renameSession } from "../session/session-store.js";
-import type { setSessionOrigin } from "../session/session-run-origin-store.js";
+import type { renameSession } from "../../sessions/session-store.js";
+import type { setSessionOrigin } from "../../sessions/session-run-origin-store.js";
 import type { SkillService } from "../../skills/service.js";
 import type { runAgentScript } from "./script-run.js";
 import type { checkModelReachable } from "../../provider/model-reachability.js";

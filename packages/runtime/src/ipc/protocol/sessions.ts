@@ -1,6 +1,6 @@
 import type { FolderTranscriptionPlan } from "../../tools/document/media-transcription.js";
 import type { FolderIndexPlan } from "../../project-knowledge/project-knowledge-plan.js";
-import type { DiscardSessionWorktreeFailureCode } from "../../agent/session/session-worktree-discard.js";
+import type { DiscardSessionWorktreeFailureCode } from "../../sessions/session-worktree-discard.js";
 import type { MoveSessionToProjectResult } from "../../agent/session/session-project-move.js";
 
 /** Why `discardSessionWorktree` did nothing (or stopped half-way, see `unbind_failed`). */
@@ -87,7 +87,7 @@ export interface IpcSessionMethods {
    * `useWorktree` binds the new session to its own git worktree (`provisionSessionWorktree`).
    * `background: true` creates it without focusing it (the window keeps its chat).
    * `incognito: true` (chat mode) starts a chat that is never saved and is
-   * purged when the user leaves it (`agent/session/incognito-sessions.ts`).
+   * purged when the user leaves it (`sessions/incognito-sessions.ts`).
    * `projectId` (a phone on a code runtime's listener, alone): a new chat in that runtime's
    * own repo, shown in the phone's view and never in the window's.
    */
@@ -163,7 +163,7 @@ export interface IpcSessionMethods {
   renameSession: { params: { id: string; title: string }; result: { success: boolean } };
   deleteSession: { params: { id: string }; result: { success: boolean } };
   /**
-   * Session filing (`agent/session/session-list-filing.ts`): non-destructive, reversible,
+   * Session filing (`sessions/session-list-filing.ts`): non-destructive, reversible,
    * never cancels a run. `listSessions` rows carry `archivedAt` / `pinnedAt` and
    * arrive in the one sidebar order — clients render, never re-sort.
    */

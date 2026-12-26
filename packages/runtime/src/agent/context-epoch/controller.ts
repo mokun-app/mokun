@@ -24,7 +24,7 @@ import {
   isPersistedContextEpoch,
   type ContextOpening,
   type PersistedContextEpoch
-} from "./persist.js";
+} from "../../sessions/context-epoch-persist.js";
 import {
   baselineSnapshot,
   createEmptyContextSnapshot,

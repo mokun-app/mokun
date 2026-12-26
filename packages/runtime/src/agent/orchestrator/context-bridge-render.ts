@@ -11,37 +11,13 @@
 import { looksLikeInBandToolCall } from "../warm-side-call.js";
 import type { StructuredBridgeSeed } from "./context-bridge.js";
 import { renderConfigKeysBullet } from "./context-bridge-config-keys.js";
-
-/**
- * The user's own messages, verbatim and newest first, carry their constraints
- * and preferences across compaction in any language.
- */
-export const USER_WORDS_SECTION = "User Words (verbatim)";
-
-/** The bridge's own placeholders for a section without content; display digests drop them. */
-export const BRIDGE_EMPTY_MARKER = "(none)";
-export const BRIDGE_UNKNOWN_MARKER = "(unknown)";
-
-/** Heading of the section that lists the identifiers a model summary dropped. */
-export const FIDELITY_ANCHORS_SECTION = "Fidelity Anchors (deterministic)";
-
-/** Sections whose items are identifiers rather than prose. */
-export const RELEVANT_FILES_SECTION = "Relevant Files";
-export const TOOL_RECEIPTS_SECTION = "Tool Receipts";
-
-export const BRIDGE_SECTION_HEADINGS = [
-  "Goal",
-  "Constraints & Preferences",
-  "Progress",
-  "Done",
-  "In Progress",
-  "Blocked",
-  "Key Decisions",
-  "Next Steps",
-  "Critical Context",
-  RELEVANT_FILES_SECTION,
-  TOOL_RECEIPTS_SECTION
-] as const;
+import {
+  BRIDGE_EMPTY_MARKER,
+  BRIDGE_SECTION_HEADINGS,
+  BRIDGE_UNKNOWN_MARKER,
+  FIDELITY_ANCHORS_SECTION,
+  USER_WORDS_SECTION
+} from "../../contracts/context-bridge-sections.js";
 
 /** Markdown bridge built without an LLM — used as the fidelity baseline. */
 export function formatStructuredContextBridge(seed: StructuredBridgeSeed): string {

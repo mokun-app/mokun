@@ -1,5 +1,5 @@
 /**
- * An incognito chat leaves nothing behind (`agent/session/incognito-sessions.ts`). A tool
+ * An incognito chat leaves nothing behind (`sessions/incognito-sessions.ts`). A tool
  * that writes to disk is therefore one of: inside the chat's session root (purged
  * with the chat), a cache that takes the incognito flag, or a store that holds no
  * conversation content. A new writer fails here until it is classified.

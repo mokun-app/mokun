@@ -19,8 +19,8 @@ import {
   requestTitle
 } from "../presentation/conversation-outline.js";
 import { askTitleModel, visibleTitleReply } from "./session-title-fork.js";
-import { cleanModelTitle } from "./session-title.js";
-import { updateSessionRecord } from "./session-store.js";
+import { cleanModelTitle } from "../../sessions/session-title.js";
+import { updateSessionRecord } from "../../sessions/session-store.js";
 
 /**
  * Requests titled per side call, newest first: an old chat fills in over a few

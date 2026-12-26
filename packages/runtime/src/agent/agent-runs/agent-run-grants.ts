@@ -10,7 +10,7 @@ import {
   type ParsedPermissionRule
 } from "../../permissions/permission-rules.js";
 import type { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
-import type { SessionRunOrigin } from "../session/session-run-origin.js";
+import type { SessionRunOrigin } from "../../sessions/session-run-origin.js";
 import type { SkillService } from "../../skills/service.js";
 
 import { agentTrustOf, findAgentEntry, loadProjectAgents } from "./agent-catalog.js";

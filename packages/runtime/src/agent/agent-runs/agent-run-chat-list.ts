@@ -4,7 +4,7 @@
 // user); the rest stays in its agent's run history. Chats without an origin are
 // never touched.
 import { isListedInChatList, type AgentRunRecord } from "./run-policy.js";
-import type { SessionMeta } from "../session/session-list-store.js";
+import type { SessionMeta } from "../../sessions/session-list-store.js";
 
 import { agentRunHub, type RunHubHost } from "./agent-run-hub.js";
 

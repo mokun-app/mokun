@@ -70,6 +70,7 @@ export const RUNTIME_LAYERS = [
       "attachments",
       "project-knowledge",
       "chat",
+      "sessions",
       "design",
       "app-help",
       "whiteboard",

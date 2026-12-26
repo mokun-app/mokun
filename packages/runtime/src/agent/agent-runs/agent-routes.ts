@@ -12,7 +12,7 @@ import {
   saveAgentDefinition,
   type AgentDefinitionInput
 } from "../sub-agent/agent-definition-writer.js";
-import { readSession } from "../session/session-store.js";
+import { readSession } from "../../sessions/session-store.js";
 import { readAgentDefinition, type AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import { permissionRuleIdentity } from "../../permissions/permission-rules.js";

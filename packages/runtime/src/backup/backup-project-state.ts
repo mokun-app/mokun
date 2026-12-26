@@ -12,7 +12,7 @@ import { DatabaseSync } from "node:sqlite";
 import { isPathInside } from "@mokun/core";
 
 import { projectStateId, rootIdentity } from "../project-state/project-state-dir.js";
-import { sessionDbPathFor } from "../agent/session/session-db.js";
+import { sessionDbPathFor } from "../sessions/session-db.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 import {

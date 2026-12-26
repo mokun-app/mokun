@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
-import { openSessionDbFile, sessionDbPathFor } from "../agent/session/session-db.js";
+import { openSessionDbFile, sessionDbPathFor } from "../sessions/session-db.js";
 import { exportMokunBackup } from "./mokun-backup.js";
 
 describe("chat previews in a redacted backup", () => {

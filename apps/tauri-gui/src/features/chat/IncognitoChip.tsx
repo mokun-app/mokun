@@ -2,7 +2,7 @@
  * The chip over an incognito chat's transcript (Swift `IncognitoChip`): ghost glyph and
  * "Incognito · deleted when you leave", centered on the window axis. Clicking asks first, then
  * leaves — a normal chat starts and the runtime purges the incognito one
- * (`agent/session/incognito-sessions.ts`).
+ * (`sessions/incognito-sessions.ts`).
  */
 
 import { useState, type JSX } from "react";

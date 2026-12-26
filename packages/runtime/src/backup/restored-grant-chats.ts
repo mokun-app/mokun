@@ -5,8 +5,8 @@ import { rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 
-import { openSessionDbFile, sessionDbPathFor } from "../agent/session/session-db.js";
-import { sessionWorkingFolder } from "../agent/session/session-grants.js";
+import { openSessionDbFile, sessionDbPathFor } from "../sessions/session-db.js";
+import { sessionWorkingFolder } from "../sessions/session-grants.js";
 import { isValidSessionId } from "../chat/session-id.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";

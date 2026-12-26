@@ -153,7 +153,7 @@ struct ChatMessage: Codable, Identifiable, Hashable {
     /// plan card renders on this row. Removed by the runtime once answered.
     var planApproval: Bool? = nil
     /// Compaction checkpoint on a `context_compacted` system row, updated in
-    /// place by the runtime (`agent/compaction-checkpoint.ts`); `text` is its
+    /// place by the runtime (`sessions/compaction-checkpoint.ts`); `text` is its
     /// localized title.
     var compaction: CompactionCheckpointPresentation? = nil
     /// Sub-agent run record on a run's start notice, updated in place by the runtime; the rail's

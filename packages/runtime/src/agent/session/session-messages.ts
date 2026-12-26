@@ -48,14 +48,14 @@ import {
 } from "./session-message-delivery.js";
 import { chatStatus, sessionActivityOf, type ChatStatus } from "./session-activity.js";
 import { neutralizeControlMarkers } from "../../utils/control-marker-neutralizer.js";
-import type { SessionExportMessage } from "./session-export.js";
-import { renderTranscriptText } from "./session-transcript-text.js";
+import type { SessionExportMessage } from "../../sessions/session-export.js";
+import { renderTranscriptText } from "../../sessions/session-transcript-text.js";
 import {
   deriveSessionTitle,
   resolvePersistedSessionTitle,
   sessionTitleIsDerived
-} from "./session-title.js";
-import type { SessionMeta } from "./session-list-store.js";
+} from "../../sessions/session-title.js";
+import type { SessionMeta } from "../../sessions/session-list-store.js";
 import type { SendComposerOptions } from "../composer/send-composer.js";
 import { truncate } from "../../utils/text-utils.js";
 import { asRecord } from "../../utils/unknown-record.js";

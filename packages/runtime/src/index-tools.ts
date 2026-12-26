@@ -227,9 +227,9 @@ export {
   type AppScopedState
 } from "./agent/store/agent-store-session-reducers.js";
 export { extractWebCitations } from "./agent/formatters/citations.js";
-export { setSessionOrigin, markSessionOpened } from "./agent/session/session-run-origin-store.js";
-export type { SessionRunOrigin, SessionRunTrigger } from "./agent/session/session-run-origin.js";
-export { SessionSearchService, type SessionSearchHit } from "./agent/session/session-search.js";
+export { setSessionOrigin, markSessionOpened } from "./sessions/session-run-origin-store.js";
+export type { SessionRunOrigin, SessionRunTrigger } from "./sessions/session-run-origin.js";
+export { SessionSearchService, type SessionSearchHit } from "./sessions/session-search.js";
 export {
   GlobalSearchService,
   type GlobalSearchParams,
@@ -238,7 +238,7 @@ export {
 export { AgentController, type AgentControllerDeps } from "./agent/controller/agent-controller.js";
 export { DocSyncController, type DocSyncControllerState } from "./docsync/docsync-controller.js";
 export { handleSlashCommand } from "./agent/slash-handlers.js";
-export { sessionDbPathFor } from "./agent/session/session-db.js";
+export { sessionDbPathFor } from "./sessions/session-db.js";
 export { surfaceStorageEvents } from "./agent/storage-notices.js";
 export {
   getCavemanSystemPrompt,
@@ -279,7 +279,7 @@ export {
   EMPTY_SESSION_PINS,
   normalizeSessionPins,
   type SessionComposerPins
-} from "./agent/session/session-pins.js";
+} from "./sessions/session-pins.js";
 export {
   exportSessionTranscript,
   exportSessionJson,
@@ -287,8 +287,8 @@ export {
   type SessionExportFormat,
   type SessionExportResult,
   type SessionJsonExportInput
-} from "./agent/session/session-export.js";
-export { sliceMessagesThroughUserMessage } from "./agent/session/session-fork.js";
+} from "./sessions/session-export.js";
+export { sliceMessagesThroughUserMessage } from "./sessions/session-fork.js";
 export {
   adoptPeerMainModelPick,
   defaultMainModelPick,
@@ -335,7 +335,7 @@ export {
   restoreSessionMessages,
   restoreTodosFromSession,
   parseTodosFromRaw
-} from "./agent/session/session-restore.js";
+} from "./sessions/session-restore.js";
 export {
   createSessionWorktree,
   resolveSessionEffectiveWorkspace,
@@ -347,12 +347,12 @@ export {
   unbindSessionWorktree,
   type DiscardSessionWorktreeFailureCode,
   type DiscardSessionWorktreeOutcome
-} from "./agent/session/session-worktree-discard.js";
+} from "./sessions/session-worktree-discard.js";
 export {
   registerActiveSessionWriteScope,
   unregisterActiveSessionWriteScope
 } from "./tools/workspace-write/session-write-conflict.js";
-export { removeSessionScratch } from "./agent/session/session-scratch.js";
+export { removeSessionScratch } from "./sessions/session-scratch.js";
 export {
   migrateTurnPresentations,
   type TurnPresentationMigrateResult
@@ -573,8 +573,8 @@ export {
   type WorkspaceGrantAccess,
   type WorkspaceGrantOrigin
 } from "./tools/definitions/handlers/sandbox-roots.js";
-export { sessionGrantPaths, sessionWorkingFolder } from "./agent/session/session-grants.js";
-export { listStoredSessionFolders } from "./agent/session/session-list-store.js";
+export { sessionGrantPaths, sessionWorkingFolder } from "./sessions/session-grants.js";
+export { listStoredSessionFolders } from "./sessions/session-list-store.js";
 export { configureDocumentArtifactDiskCache } from "./tools/document/artifact-cache.js";
 export {
   planFolderTranscription,
@@ -613,7 +613,7 @@ export { captureBaselinesOnFirstWrite } from "./tools/browser-pane/browser-pane-
 export { createRecentPagesStore } from "./tools/browser-pane/browser-pane-recent-pages.js";
 export { devServerOriginsOfSession } from "./tools/browser-pane/browser-pane-dev-origins.js";
 export { ownedResourcesOfSession } from "./tools/approval/session-owned-resources.js";
-export { sessionScratchRel } from "./agent/session/session-scratch.js";
+export { sessionScratchRel } from "./sessions/session-scratch.js";
 export {
   GitStripMonitor,
   readGitStripLocal,

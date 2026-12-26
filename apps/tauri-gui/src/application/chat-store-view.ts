@@ -92,7 +92,7 @@ export interface ChatStoreView {
   approvalMode: ApprovalMode;
   /**
    * The focused chat is incognito (never saved, purged when focus leaves it —
-   * runtime `agent/session/incognito-sessions.ts`). Full-snapshot field: it changes
+   * runtime `sessions/incognito-sessions.ts`). Full-snapshot field: it changes
    * only together with `sessionId`.
    */
   incognito: boolean;

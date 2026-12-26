@@ -23,13 +23,13 @@ import path from "node:path";
 import { isPathInside } from "@mokun/core";
 
 import { isValidSessionId } from "../chat/session-id.js";
-import { openSessionDbFile, sessionDbPathFor } from "../agent/session/session-db.js";
+import { openSessionDbFile, sessionDbPathFor } from "../sessions/session-db.js";
 import {
   replaceSessionsFromFiles,
   restoreSessionRows,
   snapshotSessionDb,
   storedSessionIdsIn
-} from "../agent/session/session-db-transfer.js";
+} from "../sessions/session-db-transfer.js";
 import { MemoryStore } from "../memory/memory-store.js";
 import { mergeMemoryDatabase } from "../memory/memory-store-merge.js";
 import { isSqliteFile, replaceSqliteContents, snapshotSqliteFile } from "../utils/sqlite-file.js";

@@ -3,7 +3,7 @@
 // user never opened are archived (hidden from the chat list, never deleted).
 // The pick is the runtime's (`pickRunsToArchive`); this files the chats and
 // remembers that it did.
-import { fileSession } from "../session/session-store.js";
+import { fileSession } from "../../sessions/session-store.js";
 import { pickRunsToArchive } from "./run-policy.js";
 
 import type { AgentRunLedger } from "./agent-run-ledger.js";

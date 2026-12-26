@@ -86,7 +86,7 @@ struct StoreMessage: Codable, Identifiable {
     var subAgentRun: SubAgentRunPresentation? = nil
     /// Compaction checkpoint on a `context_compacted` row — the stored side of a
     /// committed context bridge, updated in place by the runtime
-    /// (`agent/compaction-checkpoint.ts`).
+    /// (`sessions/compaction-checkpoint.ts`).
     var compaction: CompactionCheckpointPresentation? = nil
     /// Plan-mode answer awaiting the runtime's `resolvePlanApproval` decision;
     /// the plan card renders on this row. Removed by the runtime once answered.

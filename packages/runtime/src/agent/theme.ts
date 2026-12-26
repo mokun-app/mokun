@@ -35,13 +35,13 @@ export {
   onSessionRecordUpdated,
   updateSessionRecord,
   type SessionRecordUpdate
-} from "./session/session-store.js";
+} from "../sessions/session-store.js";
 export {
   deleteSession,
   deleteSessionsForWorkspace,
   type DeleteSessionResult
-} from "./session/session-store-delete.js";
-export { setSessionOrigin, markSessionOpened } from "./session/session-run-origin-store.js";
+} from "../sessions/session-store-delete.js";
+export { setSessionOrigin, markSessionOpened } from "../sessions/session-run-origin-store.js";
 
 export {
   canonicalizeSessionWorkspace,

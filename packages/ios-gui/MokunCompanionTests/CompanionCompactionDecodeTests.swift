@@ -2,7 +2,7 @@ import XCTest
 @testable import MokunCompanion
 import MokunGUIKit
 
-/// Compaction checkpoint rows (`agent/compaction-checkpoint.ts`): a
+/// Compaction checkpoint rows (`sessions/compaction-checkpoint.ts`): a
 /// `context_compacted` system message carrying the checkpoint record.
 final class CompanionCompactionDecodeTests: XCTestCase {
     private func decode(_ json: String) throws -> ChatMessage {

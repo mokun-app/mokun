@@ -3,7 +3,7 @@ import type { DesignMediumEntryDeps } from "../../design/design-medium-entry.js"
 import { currentToolWorkspace, outsideWorktreeSink } from "../tool-workspace-scope.js";
 import { type WorkbenchToolDeps } from "./handlers/workbench-tool-handlers.js";
 import type { MemoryOfferVerdict } from "./handlers/memory-tool-handlers.js";
-import type { ProjectChatSearch } from "../../agent/project-chat-history.js";
+import type { ProjectChatHistory } from "./handlers/project-chat-tool-handlers.js";
 import { incognitoRefusal } from "../durable-effects.js";
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
@@ -116,8 +116,8 @@ export interface BuiltinToolExecutorDeps
   offerMemory?: () => Promise<MemoryOfferVerdict>;
   workspaceHash?: string;
   memoryWorkspaceHashes?: string[];
-  /** The app's session search, for a project chat lookup by wording and meaning. */
-  searchChats?: ProjectChatSearch;
+  /** The project's other chats, for `list_project_chats` / `read_project_chat`. */
+  projectChats?: ProjectChatHistory;
   sessionId?: string;
   /** Incognito chat: durable tools are refused (`tools/durable-effects.ts`). */
   incognito?: boolean;

@@ -48,7 +48,7 @@ import {
   SEMANTIC_REPO_CONTEXT_LIMITS,
   fileDocText
 } from "../../agent/repo-context-map/semantic-rank.js";
-import { SESSION_SEMANTIC_MIN_SCORE } from "../../agent/session/session-search.js";
+import { SESSION_SEMANTIC_MIN_SCORE } from "../../sessions/session-search.js";
 import type { FileIndexEntry } from "../../symbols/types.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import {

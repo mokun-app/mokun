@@ -30,7 +30,9 @@ import {
   type SearchCallOptions,
   type WorkspaceGrant,
   webFetchErrorPage,
-  pageFavicon
+  pageFavicon,
+  sessionMessaging,
+  projectChatHistory
 } from "@mokun/runtime";
 
 import { runReadFolders } from "@mokun/runtime";
@@ -360,15 +362,16 @@ export function createBoundExecuteBuiltinTool(
         commitRunGoal: (goal, meta) => scope.controller?.commitRunGoal(goal, meta),
         ...latestUserAttachmentDeps(store),
         ...memoryToolDeps(ctx, scope, project),
-        searchChats: (query, sessions, limit) =>
-          ctx.sessionSearchService.search(query, limit, { sessions, conversationOnly: true }),
+        projectChats: projectChatHistory((query, sessions, limit) =>
+          ctx.sessionSearchService.search(query, limit, { sessions, conversationOnly: true })
+        ),
         sessionId,
         ...(scope.incognito ? { incognito: true } : {}),
         sessionWriteScope: {
           repoRoot: getSessionRepoRoot(ctx, scope),
           onConflictWarning: (warning) => scope.controller?.noteCrossSessionWriteWarning(warning)
         },
-        sessionMessaging: sessionMessagingHost(ctx, scope),
+        sessionMessaging: sessionMessaging(sessionMessagingHost(ctx, scope)),
         analysisKernels: scope.analysisKernels,
         ...browserPanesOf(scope),
         // The terminal panel runs in the process root; a worktree chat's tools do not.

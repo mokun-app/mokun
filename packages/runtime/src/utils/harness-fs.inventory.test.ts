@@ -101,7 +101,7 @@ const REVIEWED_MOKUN_CONSTANT_USERS = new Map<string, string>([
   ["index-utils.ts", REEXPORT],
   ["agent/orchestrator/explore-budget-policy.ts", "reads the path only to classify it"],
   [
-    "agent/session/session-scratch.ts",
+    "sessions/session-scratch.ts",
     "names a session's .mokun/tmp folder; removes it only as a real directory when the chat closes"
   ],
   [

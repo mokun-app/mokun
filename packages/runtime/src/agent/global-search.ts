@@ -35,7 +35,7 @@ import {
   type ProjectArtifactEntry,
   type ProjectArtifactsListing
 } from "../chat/chat-files.js";
-import type { SessionMeta } from "./session/session-list-store.js";
+import type { SessionMeta } from "../sessions/session-list-store.js";
 import type {
   GlobalSearchDeps,
   GlobalSearchHit,

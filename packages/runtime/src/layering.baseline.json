@@ -3,8 +3,6 @@
     "agent/policy/pre-guard-policy.ts -> agent/orchestrator/create-on-existing-policy.ts",
     "agent/presentation/open-work-card.ts -> agent/done-arbitration.ts",
     "symbols/symbol-bridge.ts -> tools/anchor-state-manager.ts",
-    "tools/definitions/handlers/project-chat-tool-handlers.ts -> agent/project-chat-history.ts",
-    "tools/definitions/handlers/session-message-tool-handlers.ts -> agent/session/session-messages.ts",
     "tools/web/web-digest.ts -> agent/warm-side-call.ts"
   ],
   "type": [
@@ -20,7 +18,6 @@
     "import/import-undo.ts -> ipc/ipc-server-deps.ts",
     "import/import-undo.ts -> ipc/protocol/import.ts",
     "memory/memory-offer.ts -> tools/definitions/handlers/user-input-tool-handlers.ts",
-    "tools/definitions/builtin-tool-executor.ts -> agent/project-chat-history.ts",
     "tools/definitions/builtin-tool-executor.ts -> agent/warm-side-call.ts",
     "tools/workspace/workspace-vision-inject.ts -> agent/orchestrator/history/history-manager.ts",
     "utils/tool-call-context.ts -> provider/openai-compatible-gateway.ts"

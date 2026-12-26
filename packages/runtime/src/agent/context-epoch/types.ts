@@ -1,3 +1,4 @@
+import type { ContextSourceKey, ContextSnapshot } from "../../contracts/context-snapshot.js";
 /**
  * Context-Source Registry + Context Epoch — shared types.
  *
@@ -5,9 +6,6 @@
  * (`MODEL_BRIDGE_EPOCH_TURNS`). This plane owns ambient baseline identity
  * (env, date, mode, …).
  */
-
-/** Namespaced stable key, e.g. `mokun/env`. */
-export type ContextSourceKey = string;
 
 /** Sentinel when a source cannot load; distinct from a loaded empty/absent value. */
 export const UNAVAILABLE: unique symbol = Symbol.for("mokun.context-epoch.unavailable");
@@ -49,11 +47,6 @@ export interface ContextSource<T> {
   equal?(a: T, b: T): boolean;
 }
 
-/** Last admitted serialized values keyed by ContextSourceKey. */
-export interface ContextSnapshot {
-  readonly values: Readonly<Record<ContextSourceKey, unknown>>;
-}
-
 export type InitializeResult =
   | { tag: "Ready"; baseline: string; snapshot: ContextSnapshot }
   | { tag: "InitializationBlocked"; missingKeys: ContextSourceKey[] };
@@ -87,3 +80,5 @@ export type ReplaceResult =
 
 /** Joiner for multi-source baseline sections and update notices. */
 export const CONTEXT_EPOCH_JOIN = "\n\n";
+
+export type { ContextSourceKey, ContextSnapshot };

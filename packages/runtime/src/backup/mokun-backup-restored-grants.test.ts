@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 import { defaultSettings } from "../settings/app-settings.js";
-import { sessionDbPathFor, openSessionDbFile } from "../agent/session/session-db.js";
+import { sessionDbPathFor, openSessionDbFile } from "../sessions/session-db.js";
 import {
   confirmRestoredGrants,
   dropRestoredGrants,

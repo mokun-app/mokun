@@ -23,7 +23,7 @@ public struct CompactionDigestSection: Codable, Hashable, Sendable {
     }
 }
 
-/// Runtime `CompactionCheckpoint` (`agent/compaction-checkpoint.ts`): the record a
+/// Runtime `CompactionCheckpoint` (`sessions/compaction-checkpoint.ts`): the record a
 /// `context_compacted` transcript row carries, updated in place by the runtime.
 public struct CompactionCheckpointPresentation: Codable, Hashable, Sendable {
     /// `running` | `completed` | `failed`

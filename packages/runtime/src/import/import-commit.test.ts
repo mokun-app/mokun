@@ -12,7 +12,7 @@ import {
   saveSession
 } from "../agent/theme.js";
 import type { AppSettings } from "../settings/app-settings.js";
-import { deleteChatProjectData } from "../agent/session/project-deletion.js";
+import { deleteChatProjectData } from "../sessions/project-deletion.js";
 import type { EmbeddingProvider } from "../embeddings/embedding-provider.js";
 import { MemoryService } from "../memory/memory-service.js";
 import type { ImportBundle } from "./import-bundle.js";

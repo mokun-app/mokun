@@ -10,11 +10,11 @@ import { randomUUID } from "node:crypto";
 import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 
-import type { SessionData, SessionMeta } from "../agent/session/session-store.js";
-import { listSessions, readSession } from "../agent/session/session-store.js";
-import type { SessionExportMessage } from "../agent/session/session-export.js";
+import type { SessionData, SessionMeta } from "../sessions/session-store.js";
+import { listSessions, readSession } from "../sessions/session-store.js";
+import type { SessionExportMessage } from "../sessions/session-export.js";
 import { waitForTurn, type SubmitMark, type TurnVerdict } from "./chat-settle.js";
-import { renderTranscriptText } from "../agent/session/session-transcript-text.js";
+import { renderTranscriptText } from "../sessions/session-transcript-text.js";
 import type { MokunMemoryHit } from "./mokun-mcp-memory.js";
 import { chatStatus, type ChatStatus } from "../agent/session/session-activity.js";
 import {

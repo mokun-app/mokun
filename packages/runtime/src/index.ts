@@ -26,12 +26,12 @@ export {
   deleteChatProjectData,
   deleteChatSessionData,
   resolveChatSessionTrees
-} from "./agent/session/project-deletion.js";
+} from "./sessions/project-deletion.js";
 export {
   purgeIncognitoSession,
   registerIncognitoSession,
   sweepOrphanedIncognitoSessions
-} from "./agent/session/incognito-sessions.js";
+} from "./sessions/incognito-sessions.js";
 export {
   chatWorkspaceSummaryHead,
   type ChatWorkspaceSummaryHead
@@ -219,7 +219,7 @@ export * from "./design/design-source-sync.js";
 export * from "./design/design-to-chat.js";
 export * from "./platform/lease.js";
 export * from "./platform/codegraph-write-lock.js";
-export * from "./agent/session/knowledge-retained-roots.js";
+export * from "./sessions/knowledge-retained-roots.js";
 export * from "./project-knowledge/project-knowledge-config.js";
 export * from "./memory/memory-feature-gate.js";
 export * from "./settings/migrations-journal.js";

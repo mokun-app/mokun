@@ -26,7 +26,7 @@ enum IncognitoEmptyCopy {
         let detail: String
     }
 
-    /// Runtime contract: `agent/session/incognito-sessions.ts`.
+    /// Runtime contract: `sessions/incognito-sessions.ts`.
     static let title = String(localized: "Incognito. Nothing sticks.")
     static let facts = [
         Fact(label: String(localized: "Not saved"), detail: String(localized: "Never shows up in the sidebar, search or a backup.")),

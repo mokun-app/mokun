@@ -3,7 +3,7 @@ import { formatOccupancyTailNotice } from "../greenfield-task-detection.js";
 import type { WorkspaceOccupancy } from "../task-harness/task-harness-types.js";
 import { countPendingTodos, type TodoTailHost } from "../orchestrator/todo-tail-reminder.js";
 import { HARNESS_SCRATCH_PREFIX } from "../policy/path-boundary-policy.js";
-import { openSessionScratch, sessionScratchRel } from "./session-scratch.js";
+import { openSessionScratch, sessionScratchRel } from "../../sessions/session-scratch.js";
 import {
   listLiveSessionPeers,
   type LiveSessionPeer

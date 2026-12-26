@@ -75,9 +75,9 @@ export async function dispatchKnowledgeTools(
     | "noteDocumentsTouched"
     | "offerMemory"
     | "projectKnowledgeIndex"
+    | "projectChats"
     | "projectKnowledgeSources"
     | "refreshChatWorkspaceContext"
-    | "searchChats"
     | "sessionId"
     | "workspaceHash"
   >,
@@ -106,7 +106,7 @@ export async function dispatchKnowledgeTools(
   return handleProjectChatTool(name, args, {
     workspaceRoot,
     ...(sessionId ? { currentSessionId: sessionId } : {}),
-    ...(deps.searchChats ? { searchChats: deps.searchChats } : {})
+    ...(deps.projectChats ? { projectChats: deps.projectChats } : {})
   });
 }
 

@@ -189,7 +189,7 @@ Tools: `list_project_chats`, `read_project_chat`, `list_project_documents`, `sav
 
 ## Chat list: pin and archive
 
-Every client (Mac sidebar, Windows/Linux sidebar, iPhone companion) can **Pin** a chat (it leads the list) and **Archive** it (it leaves the list for the collapsible **Archived** section; Unarchive restores it). Archiving is filing, not deletion: it asks for no confirmation (Mac and Windows/Linux offer Undo in place), a chat that is still generating keeps running, and a new message from you in an archived chat brings it back. Delete stays available and still confirms. The runtime owns the order — pinned, then most recent, archived chats most recently archived first (`agent/session/session-list-filing.ts`, IPC `setSessionArchived` / `setSessionPinned`) — clients render it as sent.
+Every client (Mac sidebar, Windows/Linux sidebar, iPhone companion) can **Pin** a chat (it leads the list) and **Archive** it (it leaves the list for the collapsible **Archived** section; Unarchive restores it). Archiving is filing, not deletion: it asks for no confirmation (Mac and Windows/Linux offer Undo in place), a chat that is still generating keeps running, and a new message from you in an archived chat brings it back. Delete stays available and still confirms. The runtime owns the order — pinned, then most recent, archived chats most recently archived first (`sessions/session-list-filing.ts`, IPC `setSessionArchived` / `setSessionPinned`) — clients render it as sent.
 
 ---
 

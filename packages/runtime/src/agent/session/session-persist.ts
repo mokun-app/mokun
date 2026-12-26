@@ -8,15 +8,15 @@ import type { StoreMessage } from "../../contracts/store-message.js";
 import type { AppSettings } from "../../settings/app-settings.js";
 import { timeSessionOp } from "../../utils/session-timing.js";
 import { chatProjectRootFor } from "./project-context.js";
-import type { SessionComposerPins } from "./session-pins.js";
-import type { SessionData } from "./session-data.js";
-import { sessionWorkingFolder } from "./session-grants.js";
+import type { SessionComposerPins } from "../../sessions/session-pins.js";
+import type { SessionData } from "../../sessions/session-data.js";
+import { sessionWorkingFolder } from "../../sessions/session-grants.js";
 import {
   loadSession,
   saveSession,
   sessionStoredExists,
   sessionStoredUpdatedAt
-} from "./session-store.js";
+} from "../../sessions/session-store.js";
 
 /** What persistence reads and marks on a live conversation. */
 export interface PersistedScope {

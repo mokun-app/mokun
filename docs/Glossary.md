@@ -25,7 +25,7 @@ Three words come up in every entry:
 ## Agent run
 
 - **Meaning:** one chat started by an agent definition (`.mokun/agents/<name>.md`) rather than typed by the user. The chat carries an _origin_ (`agent`, `trigger`: `mention` / `schedule` / `folder` / `manual` / `test` / `external`, `scheduledFor`, `dryRun` for a preview whose writes were only listed) and an `openedAt` once the user first looks at it; the run ledger records its status (`running`, `waiting`, `completed`, `failed`, `cancelled`, `skipped`, `blocked`; a run that answered nothing new carries the `quiet` flag) and the occurrences that were skipped. Runs live in the agent's run history and join the normal chat list only while they wait, have failed, were started with `@`, or were opened by the user; the last 50 per agent stay, older never-opened ones are archived. See [Trigger](#trigger) and [Grant](#grant).
-- **Owners:** `agent/session/session-run-origin.ts` (origin on the chat), `agent/agent-runs/run-policy.ts` (skip-while-waiting, list relevance, retention pick), `packages/runtime/src/agent/agent-runs/agent-run-launcher.ts` (start), `agent-run-ledger.ts` (state).
+- **Owners:** `sessions/session-run-origin.ts` (origin on the chat), `agent/agent-runs/run-policy.ts` (skip-while-waiting, list relevance, retention pick), `packages/runtime/src/agent/agent-runs/agent-run-launcher.ts` (start), `agent-run-ledger.ts` (state).
 - **Not to be confused with:** a [submit](#submit) (one user message and its loop) or a run goal; a _sub-agent_ run (`agent/sub-agent/`), which is a helper the code agent spawns inside its own turn and has no chat of its own — both read the same definition files, but an agent run is a chat the user can open.
 
 ## Agent trust
@@ -62,7 +62,7 @@ Three words come up in every entry:
 ## Compaction checkpoint
 
 - **Meaning:** the stored side of a committed [bridge](#bridge): one `context_compacted` transcript row whose `compaction` record carries the bridge text, the `order` of the first stored message the bridge did not replace, the trigger (auto / manual / overflow) and a status (running / completed / failed). It is saved with the transcript, so a rewind that removes the row removes the checkpoint; a cold start seeds `[bridge] + stored messages from the boundary`. The row is also the "Context compacted" divider the clients draw.
-- **Owners:** `agent/compaction-checkpoint.ts` (boundary alignment, restore), `agent/store/agent-store-compaction-reducers.ts` (row transitions), `agent/history-utils.ts` (`toProviderHistoryMessages`, `resolveHistoryAfterConversationTruncate`), `agent/event-bridge/event-bridge-run-events.ts`.
+- **Owners:** `sessions/compaction-checkpoint.ts` (boundary alignment, restore), `agent/store/agent-store-compaction-reducers.ts` (row transitions), `agent/history-utils.ts` (`toProviderHistoryMessages`, `resolveHistoryAfterConversationTruncate`), `agent/event-bridge/event-bridge-run-events.ts`.
 - **Not to be confused with:** the file checkpoints of `/rewind` (`checkpointRunId`, `checkpoint_restored`), which snapshot workspace files.
 
 ## Components draft

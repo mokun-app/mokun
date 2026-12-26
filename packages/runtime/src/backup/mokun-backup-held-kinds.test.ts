@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
-import { openSessionDbFile, sessionDbPathFor } from "../agent/session/session-db.js";
+import { openSessionDbFile, sessionDbPathFor } from "../sessions/session-db.js";
 import { defaultSettings } from "../settings/app-settings.js";
 import type { IpcServerDeps } from "../ipc/ipc-server-deps.js";
 import { confirmRestoredGrants } from "../ipc/processors/restored-grant-actions.js";

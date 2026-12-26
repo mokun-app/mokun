@@ -1,12 +1,9 @@
-import {
-  restoreSessionMessages,
-  restoreTodosFromSession
-} from "../../agent/session/session-restore.js";
+import { restoreSessionMessages, restoreTodosFromSession } from "../../sessions/session-restore.js";
 import {
   exportSessionJson,
   exportSessionTranscript,
   normalizeExportFormat
-} from "../../agent/session/session-export.js";
+} from "../../sessions/session-export.js";
 import { toProviderHistoryMessages } from "../../agent/history-utils.js";
 import {
   findTurnInMessages,

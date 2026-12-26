@@ -29,7 +29,7 @@ const CHATS_SEGMENT = /^chats(?:\/|$)/;
 const CHATS_SEGMENT_OWNERS = new Map<string, string>([
   ["runtime/src/chat/chat-session-layout.ts", "the layout owner"],
   [
-    "runtime/src/agent/session/project-deletion.ts",
+    "runtime/src/sessions/project-deletion.ts",
     "deletes a session folder after realpath validation"
   ],
   [

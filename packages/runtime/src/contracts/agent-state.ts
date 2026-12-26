@@ -291,7 +291,7 @@ export interface AgentState {
   isPaused: boolean;
   sessionId: string;
   /**
-   * Incognito chat (`agent/session/incognito-sessions.ts`): never saved, purged when it
+   * Incognito chat (`sessions/incognito-sessions.ts`): never saved, purged when it
    * ends. Fixed for the session's lifetime — set when its store is created.
    */
   incognito?: boolean;

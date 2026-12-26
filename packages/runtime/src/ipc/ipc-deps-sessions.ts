@@ -67,7 +67,7 @@ export interface IpcSessionDeps {
     branchName?: string;
     /** Create without focusing it: the window keeps its chat (headless session control). */
     background?: boolean;
-    /** Chat mode: never saved, purged when it ends (`agent/session/incognito-sessions.ts`). */
+    /** Chat mode: never saved, purged when it ends (`sessions/incognito-sessions.ts`). */
     incognito?: boolean;
     /** A phone on a code listener: a new chat in its own repo. */
     projectId?: string;

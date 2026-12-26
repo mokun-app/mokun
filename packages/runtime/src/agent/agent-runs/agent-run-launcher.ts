@@ -17,7 +17,7 @@ import { sessionActivityOf } from "../session/session-activity.js";
 import { withSessionThinkingState } from "../store/agent-store-session-reducers.js";
 import { wrapOutsideContent } from "../provenance/user-authored-text.js";
 import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
-import type { SessionRunOrigin } from "../session/session-run-origin.js";
+import type { SessionRunOrigin } from "../../sessions/session-run-origin.js";
 import type { SubmitUntrustedInput } from "../provenance/untrusted-content-ledger.js";
 
 import { ownProcessStartedAt } from "../../platform/process-liveness.js";

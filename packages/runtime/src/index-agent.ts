@@ -411,6 +411,8 @@ export {
   type SessionPeer,
   type SessionWrites
 } from "./agent/session/session-messages.js";
+export { sessionMessaging } from "./agent/session/session-messaging-port.js";
+export { projectChatHistory } from "./sessions/project-chat-history.js";
 export { userAuthoredText, wrapOutsideContent } from "./agent/provenance/user-authored-text.js";
 export {
   TurnFidelityPlane,

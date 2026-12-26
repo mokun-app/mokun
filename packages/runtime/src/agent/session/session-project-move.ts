@@ -5,13 +5,13 @@ import { pathToFileURL } from "node:url";
 import { CHATS_DIR } from "../../chat/chat-session-layout.js";
 import { canonicalizeSessionWorkspace } from "../../tools/workspace-write/session-workspace-scope.js";
 import { dropKeptMoves, readKeptMoves } from "../../chat/chat-kept.js";
-import { listSessions, type updateSessionRecord } from "./session-store.js";
+import { listSessions, type updateSessionRecord } from "../../sessions/session-store.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import { normalizeWorkspaceGrants } from "../../tools/definitions/handlers/sandbox-roots.js";
-import { resolveChatSessionTrees } from "./project-deletion.js";
-import { sessionWorkingFolder } from "./session-grants.js";
+import { resolveChatSessionTrees } from "../../sessions/project-deletion.js";
+import { sessionWorkingFolder } from "../../sessions/session-grants.js";
 import type { AgentStore } from "../store/agent-store.js";
-import type { SessionData } from "./session-data.js";
+import type { SessionData } from "../../sessions/session-data.js";
 
 import { findChatProject } from "../../chat/chat-project-index.js";
 import type { ProjectRecord } from "../../chat/chat-project-types.js";

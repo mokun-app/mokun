@@ -30,7 +30,7 @@ export {
   CONTEXT_EPOCH_PERSIST_SCHEMA_VERSION,
   isPersistedContextEpoch,
   type PersistedContextEpoch
-} from "./persist.js";
+} from "../../sessions/context-epoch-persist.js";
 export { AmbientInputStore, createDefaultContextSourceRegistry } from "./default-registry.js";
 export type {
   ContextEpochAmbientInputs,
