@@ -28,6 +28,7 @@ import type { APIResponse, BrowserContext, Request, Response, Route } from "play
 import { defaultResolveHost, type ResolveHost } from "../../utils/url-guard.js";
 import type { BrowserPaneActor } from "./browser-pane-types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { fetchNavigationHop, refusedRedirectHop } from "./browser-pane-navigation-redirects.js";
 import { BrowserPaneHttpAuth } from "./browser-pane-http-auth.js";
 import { BrowserPaneCertificates } from "./browser-pane-certificates.js";
 import type { BrowserPanePrompts } from "./browser-pane-prompts.js";
@@ -48,14 +49,6 @@ import {
 export type BrowserPaneAdmission = { ok: true; url: string } | { ok: false; reason: string };
 
 const REFUSED_CLASSES = ["metadata", "link-local", "private"] as const;
-
-const REDIRECT_STATUSES: ReadonlySet<number> = new Set([301, 302, 303, 307, 308]);
-
-/**
- * Redirect hops followed when vetting a navigation, Chromium's own limit.
- * @provenance external
- */
-const MAX_REDIRECT_HOPS = 20;
 
 const LOOPBACK_NAME_REASON =
   "A public name that resolves to this machine's loopback address is not opened; type the address yourself to open it.";
@@ -342,89 +335,22 @@ export class BrowserPaneNetworkGuard {
       await route.fallback();
       return undefined;
     }
-    const refusal = await this.refusedHop(route, request, first);
+    const refusal = await refusedRedirectHop(request, first, {
+      mainFrameNavigation: this.requesterOf(request).mainFrameNavigation,
+      admit: (url, requester) => this.admit(url, requester),
+      fetchHop: (url, method) => this.fetchHop(route, request, url, method)
+    });
     if (refusal === undefined) await route.fulfill({ response: first });
     return refusal;
   }
 
-  /** One hop of a navigation, unredirected; a host with an accepted certificate is fetched past its TLS errors. */
   private fetchHop(
     route: Route,
     request: Request,
     url: string,
     method: string = request.method()
   ): Promise<APIResponse> {
-    const excepted = this.certificates.isExcepted(url);
-    // The sign-in of the hop's own origin only: a redirect elsewhere gets none.
-    const signedIn = this.auth.headersFor(url, () => request.headers());
-    if (this.context && method !== request.method()) {
-      // A redirect turned the request into a bodiless GET: probe it as the browser will send it.
-      const headers = signedIn ?? request.headers();
-      delete headers["content-length"];
-      delete headers["content-type"];
-      return this.context.request.fetch(url, {
-        method,
-        headers,
-        maxRedirects: 0,
-        ...(excepted ? { ignoreHTTPSErrors: true } : {})
-      });
-    }
-    if (!this.context || !excepted) {
-      return route.fetch({ url, maxRedirects: 0, ...(signedIn ? { headers: signedIn } : {}) });
-    }
-    const options = { ignoreHTTPSErrors: true, maxRedirects: 0 };
-    return url === request.url() && !signedIn
-      ? this.context.request.fetch(request, options)
-      : this.context.request.fetch(url, {
-          ...options,
-          method: request.method(),
-          headers: signedIn ?? request.headers()
-        });
-  }
-
-  /**
-   * The reason a redirect hop after `first` is refused. Chromium follows every
-   * hop after the first without asking the route, so the chain is walked here;
-   * a hop is probed only while the browser will send a bodiless GET/HEAD (a
-   * 301/302/303 turns a POST into a GET). A 307/308 keeps the method and body,
-   * and re-sending those to a hop would submit them twice, so the walk stops
-   * after the first Location it has vetted.
-   */
-  private async refusedHop(
-    route: Route,
-    request: Request,
-    first: APIResponse
-  ): Promise<string | undefined> {
-    const { mainFrameNavigation } = this.requesterOf(request);
-    let method = request.method();
-    let current = first;
-    let base = request.url();
-    for (let hop = 0; hop < MAX_REDIRECT_HOPS; hop += 1) {
-      const location = current.headers().location;
-      const status = current.status();
-      if (!REDIRECT_STATUSES.has(status) || !location) return undefined;
-      let next: string;
-      try {
-        next = new URL(location, base).href;
-      } catch (error) {
-        noteSuppressedError("browser-pane-network-guard.location", error, "probe");
-        return undefined;
-      }
-      const verdict = await this.admit(next, { pageUrl: base, mainFrameNavigation });
-      if (!verdict.ok) return verdict.reason;
-      const bodiless = method === "GET" || method === "HEAD";
-      const becomesGet =
-        status === 303 || ((status === 301 || status === 302) && method === "POST");
-      if (!bodiless && !becomesGet) return undefined;
-      if (!bodiless) method = "GET";
-      try {
-        current = await this.fetchHop(route, request, next, method);
-      } catch (error) {
-        noteSuppressedError("browser-pane-network-guard.probe", error, "probe");
-        return undefined;
-      }
-      base = next;
-    }
-    return undefined;
+    const session = { context: this.context, certificates: this.certificates, auth: this.auth };
+    return fetchNavigationHop(session, route, request, url, method);
   }
 }
