@@ -11,17 +11,11 @@
 // Code mode keeps one project per process: the only context is the process
 // root's, and it carries no chat data.
 import path from "node:path";
-import {
-  designProjectAdmissibleSkillIds,
-  designProjectSkillIds
-} from "../../design/design-pack.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { AppSettings } from "../../settings/app-settings.js";
 import type { MemoryContextInjector } from "../../memory/memory-context-injector.js";
 import type { MemoryService } from "../../memory/memory-service.js";
 import type { SkillService } from "../../skills/service.js";
-import type { DesignProjectFact } from "../../tools/artifact/design-project.js";
-import type { MemoryProjectScope } from "../../memory/memory-injection-config.js";
 
 import {
   buildChatWorkspaceSummary,
@@ -31,13 +25,12 @@ import {
   type ChatWorkspaceContext
 } from "../../chat/chat-project-context.js";
 import {
-  findChatProject,
   managedChatProjectRoot,
   projectWorkingFolderPathOf
 } from "../../chat/chat-project-index.js";
 import { hashWorkspace } from "../../utils/canonical-path.js";
-import { resolveMemoryFeatureEnabled } from "../../memory/memory-feature-gate.js";
 import { resolveMemoryLinks, type ResolvedMemoryLinks } from "../../chat/memory-links.js";
+import { memoryEnabledFor } from "./project-memory.js";
 
 /** What project resolution reads of a live conversation. */
 export interface ProjectScope {
@@ -366,41 +359,6 @@ export function chatScopeSummary(
   return project.chat ? renderChatWorkspaceSummary(project.chat, project.root) : null;
 }
 
-/** Persistent memory runs for this project (`memory-feature-gate.ts`): projects always, the Mokun Chat space after the opt-in, designs never. */
-export function memoryEnabledFor(
-  ctx: Pick<ProjectHost, "isChatMode" | "settings">,
-  project: Pick<ProjectContext, "genericChatSpace" | "designProject">
-): boolean {
-  return resolveMemoryFeatureEnabled({
-    isChatMode: ctx.isChatMode,
-    genericChatSpace: project.genericChatSpace,
-    designProject: project.designProject,
-    settings: ctx.settings
-  });
-}
-
-export function projectDesign(project: ProjectContext): DesignProjectFact | null {
-  return project.chat?.design ?? null;
-}
-
-/** The project's own workspace plus the linked workspaces it may read — nothing else. */
-export function projectMemoryHashes(project: ProjectContext): string[] {
-  const linked = project.chat?.memoryWorkspaceHashes ?? project.codeLinks.hashes;
-  return [...new Set([project.hash, ...linked])];
-}
-
-export function projectMemoryScope(
-  ctx: Pick<ProjectHost, "isChatMode" | "settings">,
-  project: ProjectContext
-): MemoryProjectScope {
-  return {
-    workspaceHash: project.hash,
-    workspaceHashes: projectMemoryHashes(project),
-    workspaceLabels: project.chat?.memoryWorkspaceLabels ?? project.codeLinks.labels,
-    enabled: memoryEnabledFor(ctx, project)
-  };
-}
-
 /** The memory of the project a client named: its scope hash and, unless memory is off there, the shared service. */
 export function namedProjectMemory(
   ctx: Pick<ProjectHost, "isChatMode" | "configDir" | "workspaceRoot" | "projects" | "settings"> &
@@ -413,66 +371,4 @@ export function namedProjectMemory(
     memoryService: memoryEnabledFor(ctx, project) ? (ctx.memoryService ?? null) : null,
     workspaceHash: project.hash
   };
-}
-
-/**
- * Give a chat its project's structural skills and memory scope (chat mode;
- * code mode keeps the process-wide defaults). Runs at scope creation and
- * whenever the project's context is rebuilt — an unchanged set costs nothing.
- */
-export function applyProjectToScope(
-  ctx: Pick<ProjectHost, "isChatMode" | "workspaceRoot" | "projects" | "settings">,
-  scope: Pick<ProjectScope, "workspaceOverride" | "skillService" | "memoryInjector">
-): void {
-  if (!ctx.isChatMode) return;
-  const project = projectOf(ctx, scope);
-  const design = projectDesign(project);
-  // A design project keeps its output type's pack skill active (Design tab);
-  // an `auto` project may load the type skill it picks.
-  scope.skillService.setStructuralSkills(
-    designProjectSkillIds(design),
-    designProjectAdmissibleSkillIds(design)
-  );
-  scope.memoryInjector?.setProjectScope(projectMemoryScope(ctx, project));
-}
-
-/** Re-apply every live chat of `project` (its context was rebuilt) — or of every project. */
-export function applyProjectToLiveScopes(ctx: ProjectHost, project?: ProjectContext): void {
-  if (!ctx.isChatMode && project) {
-    // Code mode: one workspace, one injector shared by every session of the process.
-    ctx.memoryInjector?.setWorkspaceHashes(projectMemoryHashes(project));
-    ctx.memoryInjector?.setWorkspaceLabels(project.codeLinks.labels);
-  }
-  for (const scope of ctx.sessionHost.liveScopes()) {
-    if (!project || projectRootOf(ctx, scope) === project.root) applyProjectToScope(ctx, scope);
-  }
-}
-
-/**
- * A client edited project `id` (manifest, documents, read-only paths): a
- * project this runtime serves rebuilds its context now, so its chats see the
- * change on their next submit. Passes the edit's result through.
- */
-export function refreshedProject<T>(
-  ctx: Pick<ProjectHost, "configDir" | "projects" | "refreshWorkspaceSummary">,
-  id: string,
-  result: T
-): T {
-  const root = findChatProject(ctx.configDir, id)?.rootPath;
-  if (root && ctx.projects.has(root)) {
-    void ctx.refreshWorkspaceSummary(root).catch((error: unknown) => {
-      noteSuppressedError("project-context.refreshedProject", error, "best-effort");
-    });
-  }
-  return result;
-}
-
-/** `refreshedProject` for several projects (a design folder's members). */
-export function refreshedProjects<T>(
-  ctx: Pick<ProjectHost, "configDir" | "projects" | "refreshWorkspaceSummary">,
-  ids: readonly string[],
-  result: T
-): T {
-  for (const id of ids) refreshedProject(ctx, id, undefined);
-  return result;
 }

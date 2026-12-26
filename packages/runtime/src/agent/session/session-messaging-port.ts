@@ -1,10 +1,7 @@
 import type { SessionMessaging } from "../../tools/definitions/handlers/session-message-tool-handlers.js";
-import {
-  listSessionPeers,
-  readSessionTranscript,
-  sendSessionMessage,
-  type SessionMessagingHost
-} from "./session-messages.js";
+import { sendSessionMessage, type SessionMessagingHost } from "./session-messages.js";
+import { listSessionPeers } from "./session-message-peers.js";
+import { readSessionTranscript } from "./session-message-read.js";
 
 /** One conversation's host as the session tools reach it. */
 export function sessionMessaging(host: SessionMessagingHost): SessionMessaging {

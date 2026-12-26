@@ -10,7 +10,6 @@ import { noteUntrustedProse } from "../provenance/semantic-provenance.js";
 import { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
 import {
   MAX_SESSION_MESSAGE_HOPS,
-  listSessionPeers,
   renderSessionMessage,
   sendSessionMessage,
   sessionMessageHop,
@@ -18,6 +17,7 @@ import {
   type SessionMessagingHost,
   type SessionWrites
 } from "./session-messages.js";
+import { listSessionPeers } from "./session-message-peers.js";
 import { isSessionSourced } from "../provenance/session-sourced.js";
 import type { SessionMeta } from "../../sessions/session-list-store.js";
 import type { SessionExportMessage } from "../../sessions/session-export.js";

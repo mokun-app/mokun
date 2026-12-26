@@ -108,15 +108,14 @@ export {
 export { normalizeComposerQueueItem } from "./agent/composer-queue.js";
 export {
   MAX_SESSION_MESSAGE_HOPS,
-  listSessionPeers,
   renderSessionMessage,
   sendSessionMessage,
   sessionMessageHop,
   type SessionMessageEndpoint,
   type SessionMessagingHost,
-  type SessionPeer,
   type SessionWrites
 } from "./agent/session/session-messages.js";
+export { listSessionPeers, type SessionPeer } from "./agent/session/session-message-peers.js";
 export { sessionMessaging } from "./agent/session/session-messaging-port.js";
 export { projectChatHistory } from "./sessions/project-chat-history.js";
 export { userAuthoredText, wrapOutsideContent } from "./agent/provenance/user-authored-text.js";

@@ -41,7 +41,6 @@ import type {
 } from "../../contracts/store-message.js";
 import type { ComposerQueueItem } from "../composer-queue.js";
 import {
-  deliverHarnessNotice,
   deliverSessionMessage,
   watchRequestRun,
   type SessionDelivery
@@ -49,17 +48,14 @@ import {
 import { chatStatus, sessionActivityOf, type ChatStatus } from "./session-activity.js";
 import { neutralizeControlMarkers } from "../../utils/control-marker-neutralizer.js";
 import type { SessionExportMessage } from "../../sessions/session-export.js";
-import { renderTranscriptText } from "../../sessions/session-transcript-text.js";
-import {
-  deriveSessionTitle,
-  resolvePersistedSessionTitle,
-  sessionTitleIsDerived
-} from "../../sessions/session-title.js";
 import type { SessionMeta } from "../../sessions/session-list-store.js";
 import type { SendComposerOptions } from "../send-composer-options.js";
-import { truncate } from "../../utils/text-utils.js";
-import { asRecord } from "../../utils/unknown-record.js";
-import { UNTITLED_SESSION } from "../presentation/session-message-result.js";
+import {
+  repliesFrom,
+  reportUnansweredRequest,
+  reportWaitingRequest
+} from "./session-message-reports.js";
+import { titleOf, ownTitleOf } from "./session-message-titles.js";
 
 /**
  * Messages one chain may carry before the next send is refused; the refusal text names it.
@@ -68,14 +64,6 @@ import { UNTITLED_SESSION } from "../presentation/session-message-result.js";
 export const MAX_SESSION_MESSAGE_HOPS = 6;
 // @provenance contract the refusal text names it
 export const MAX_SESSION_MESSAGE_CHARS = 16_000;
-// @provenance contract default of the list_sessions limit schema
-const DEFAULT_LIST_LIMIT = 20;
-// @provenance contract maximum of the list_sessions limit schema
-const MAX_LIST_LIMIT = 50;
-/** @provenance design */
-const DEFAULT_READ_TURNS = 20;
-/** @provenance cap */
-const MAX_READ_TURNS = 100;
 
 export interface SessionMessageController {
   enqueueComposerFollowUp(item: ComposerQueueItem): void;
@@ -125,23 +113,6 @@ export interface SessionPeek {
   state?: AgentState;
 }
 
-export interface SessionPeer {
-  sessionId: string;
-  title: string;
-  status: ChatStatus;
-  /** Live in this runtime now; a saved chat is reopened by a message. */
-  live: boolean;
-  /** Shown in the app window. */
-  focused?: true;
-  updatedAt?: string;
-  /** The latest request there — what it is working on. */
-  lastRequest?: string;
-  /** Files it wrote lately in this checkout: look here before writing the same ones. */
-  recentFiles?: string[];
-  /** When those writes began. */
-  recentFilesSince?: string;
-}
-
 /** The chain position of a conversation: its latest user-role row's hop (user → 0). */
 export function sessionMessageHop(messages: readonly StoreMessage[]): number {
   for (let i = messages.length - 1; i >= 0; i--) {
@@ -189,61 +160,6 @@ export function parseSessionMessageIntent(value: unknown): SessionMessageIntent 
   return SESSION_MESSAGE_INTENTS.find((intent) => intent === token);
 }
 
-export function listSessionPeers(
-  host: SessionMessagingHost,
-  input: { query?: string; limit?: number } = {}
-): SessionPeer[] {
-  const limit = Math.max(
-    1,
-    Math.min(MAX_LIST_LIMIT, Math.floor(input.limit ?? DEFAULT_LIST_LIMIT))
-  );
-  const saved = host.savedSessions();
-  const savedById = new Map(saved.map((meta) => [meta.id, meta]));
-  const live = host.liveSessions().filter(({ state }) => state.sessionId !== host.sessionId);
-  const liveIds = new Set(live.map(({ state }) => state.sessionId));
-  const peers: SessionPeer[] = live.map(({ state, focused }) => {
-    const meta = savedById.get(state.sessionId);
-    const lastRequest = latestRequest(state.messages);
-    const writes = host.recentWrites?.(state.sessionId);
-    return {
-      sessionId: state.sessionId,
-      title: titleOf(meta, state.messages),
-      status: chatStatus(sessionActivityOf(state)),
-      live: true,
-      ...(focused ? { focused: true as const } : {}),
-      ...(meta ? { updatedAt: new Date(meta.updatedAt).toISOString() } : {}),
-      ...(lastRequest ? { lastRequest } : {}),
-      ...(writes
-        ? { recentFiles: writes.files, recentFilesSince: new Date(writes.since).toISOString() }
-        : {})
-    };
-  });
-  // Busy ones first: a running teammate is what a coordinator looks for.
-  peers.sort((a, b) => statusRank(a.status) - statusRank(b.status));
-  const rest = saved
-    .filter(
-      (meta) =>
-        meta.id !== host.sessionId &&
-        !liveIds.has(meta.id) &&
-        meta.messageCount > 0 &&
-        meta.archivedAt === undefined
-    )
-    .sort((a, b) => b.updatedAt - a.updatedAt)
-    .map((meta): SessionPeer => ({
-      sessionId: meta.id,
-      title: titleOf(meta, []),
-      status: "idle",
-      live: false,
-      updatedAt: new Date(meta.updatedAt).toISOString()
-    }));
-  const needle = input.query?.trim().toLowerCase();
-  const all = [...peers, ...rest];
-  const matching = needle
-    ? all.filter((peer) => `${peer.title} ${peer.lastRequest ?? ""}`.toLowerCase().includes(needle))
-    : all;
-  return matching.slice(0, limit);
-}
-
 export type SessionMessageSendResult =
   | {
       ok: true;
@@ -266,6 +182,66 @@ export type SessionMessageSendResult =
 export const SESSION_MESSAGE_INTENT_ERROR =
   'Say what the message is with intent: "inform" (nothing is asked of the other session; it starts no run), ' +
   '"request" (asks it to do work; it starts one) or "reply" (answers a request it sent you).';
+
+/** Delivers the message; a request that starts or joins a run reports back when it goes unanswered or waits. */
+function deliverAndWatchRequest(
+  host: SessionMessagingHost,
+  target: SessionMessageEndpoint,
+  message: {
+    to: string;
+    text: string;
+    delivered: SessionMessageOrigin;
+    intent: NonNullable<ReturnType<typeof parseSessionMessageIntent>>;
+    self: ReturnType<SessionMessagingHost["selfState"]>;
+    targetMeta: ReturnType<SessionMessagingHost["savedSessions"]>[number] | undefined;
+    state: ReturnType<SessionMessageEndpoint["store"]["getState"]>;
+  }
+) {
+  const { to, text, delivered, intent, self, targetMeta, state } = message;
+  const repliesBefore = repliesFrom(self.messages, to);
+  const report = (outcome: RunOutcome | undefined): void =>
+    reportUnansweredRequest(host, {
+      to,
+      title: ownTitleOf(targetMeta, state.messages),
+      outcome,
+      repliesBefore
+    });
+  const { delivery, queuedId, sent } = deliverSessionMessage(target, text, delivered);
+  if (intent === "request" && delivery !== "noted") {
+    watchRequestRun(target.store, {
+      queuedId,
+      sent,
+      onSettled: report,
+      onWaiting: (waitingFor) =>
+        reportWaitingRequest(host, {
+          to,
+          title: ownTitleOf(targetMeta, state.messages),
+          waitingFor
+        })
+    });
+  }
+  return delivery;
+}
+
+/** Who the message is from, as the receiver reads it. */
+function sessionMessageOrigin(
+  sessionId: string,
+  saved: ReturnType<SessionMessagingHost["savedSessions"]>,
+  self: ReturnType<SessionMessagingHost["selfState"]>,
+  intent: NonNullable<SessionMessageOrigin["intent"]>,
+  hop: number
+): SessionMessageOrigin {
+  const selfTitle = ownTitleOf(
+    saved.find((meta) => meta.id === sessionId),
+    self.messages
+  );
+  return {
+    sessionId: sessionId,
+    ...(selfTitle ? { title: selfTitle } : {}),
+    intent,
+    hop
+  };
+}
 
 export function sendSessionMessage(
   host: SessionMessagingHost,
@@ -305,16 +281,7 @@ export function sendSessionMessage(
     };
   }
   const saved = host.savedSessions();
-  const selfTitle = ownTitleOf(
-    saved.find((meta) => meta.id === host.sessionId),
-    self.messages
-  );
-  const origin: SessionMessageOrigin = {
-    sessionId: host.sessionId,
-    ...(selfTitle ? { title: selfTitle } : {}),
-    intent,
-    hop
-  };
+  const origin = sessionMessageOrigin(host.sessionId, saved, self, intent, hop);
   const text = renderSessionMessage(body, origin);
   const delivered: SessionMessageOrigin = {
     ...origin,
@@ -326,28 +293,15 @@ export function sendSessionMessage(
   const title = titleOf(targetMeta, state.messages);
   const overlappingFiles = overlapOf(host.recentWrites?.(host.sessionId), host.recentWrites?.(to));
   try {
-    const repliesBefore = repliesFrom(self.messages, to);
-    const report = (outcome: RunOutcome | undefined): void =>
-      reportUnansweredRequest(host, {
-        to,
-        title: ownTitleOf(targetMeta, state.messages),
-        outcome,
-        repliesBefore
-      });
-    const { delivery, queuedId, sent } = deliverSessionMessage(target, text, delivered);
-    if (intent === "request" && delivery !== "noted") {
-      watchRequestRun(target.store, {
-        queuedId,
-        sent,
-        onSettled: report,
-        onWaiting: (waitingFor) =>
-          reportWaitingRequest(host, {
-            to,
-            title: ownTitleOf(targetMeta, state.messages),
-            waitingFor
-          })
-      });
-    }
+    const delivery = deliverAndWatchRequest(host, target, {
+      to,
+      text,
+      delivered,
+      intent,
+      self,
+      targetMeta,
+      state
+    });
     return {
       ok: true,
       to,
@@ -370,188 +324,4 @@ function overlapOf(
   if (!mine || !theirs) return [];
   const other = new Set(theirs.files);
   return mine.files.filter((file) => other.has(file));
-}
-
-/** Rows in `messages` that session `from` sent. */
-function repliesFrom(messages: ReadonlyArray<{ fromSession?: unknown }>, from: string): number {
-  return messages.filter((message) => asRecord(message.fromSession)?.sessionId === from).length;
-}
-
-const OUTCOME_PHRASE: Record<RunOutcome, string> = {
-  completed: "its run finished",
-  blocked: "its run was blocked",
-  failed: "its run failed",
-  cancelled: "its run was stopped"
-};
-
-const WAITING_PHRASE = {
-  permission: "a permission ask the user has not answered",
-  answer: "a question the user has not answered"
-} as const;
-
-/**
- * The harness tells the sender how its request went: a notice the user reads in
- * their language plus a sentence for the model — never a message that looks
- * like it came from the receiving chat. It starts no run.
- */
-function noteSender(
-  host: SessionMessagingHost,
-  notice: NonNullable<ComposerQueueItem["notice"]>,
-  text: string
-): void {
-  const endpoint = host.open(host.sessionId);
-  if (!endpoint) return;
-  try {
-    deliverHarnessNotice(endpoint, notice, text);
-  } finally {
-    endpoint.release?.();
-  }
-}
-
-/** What the sender's notices call the receiving chat: its real title, else its id. */
-interface RequestParty {
-  to: string;
-  title: string | undefined;
-}
-
-/**
- * The request's run ended and the receiver sent nothing back: the sender is told
- * once — an unanswered request is never silence.
- */
-function reportUnansweredRequest(
-  host: SessionMessagingHost,
-  input: RequestParty & { outcome: RunOutcome | undefined; repliesBefore: number }
-): void {
-  const peek = host.peek(host.sessionId);
-  if (peek && repliesFrom(peek.messages, input.to) > input.repliesBefore) return;
-  const how = input.outcome ? OUTCOME_PHRASE[input.outcome] : "its run ended";
-  noteSender(
-    host,
-    {
-      kind: "session_request_unanswered",
-      args: { chat: input.title ?? input.to, reason: input.outcome ?? "ended" }
-    },
-    `Session ${input.to} sent no reply to your request: ${how}. ` +
-      "Read the session to see what it did, or ask again."
-  );
-}
-
-/** The receiver's run stopped on the user: it ends only when they answer, so the sender hears it now. */
-function reportWaitingRequest(
-  host: SessionMessagingHost,
-  input: RequestParty & { waitingFor: "permission" | "answer" }
-): void {
-  noteSender(
-    host,
-    {
-      kind: "session_request_waiting",
-      args: { chat: input.title ?? input.to, reason: input.waitingFor }
-    },
-    `Session ${input.to} is working on your request but waits on ${WAITING_PHRASE[input.waitingFor]}. ` +
-      "Nothing moves until the user answers there."
-  );
-}
-
-export type SessionReadResult =
-  | {
-      ok: true;
-      sessionId: string;
-      title: string;
-      status: ChatStatus;
-      live: boolean;
-      /** Visible turns the transcript shows, and the ones before / after them it leaves out. */
-      shownTurns: number;
-      omittedEarlierTurns: number;
-      omittedLaterTurns: number;
-      transcript: string;
-    }
-  | { ok: false; code: "empty" | "self" | "not_found"; error: string };
-
-/**
- * A peer's visible transcript for the model: newest turns, `skipTurns` set
- * aside to page back, within `maxChars`. Reaches exactly what `open` reaches.
- */
-export function readSessionTranscript(
-  host: SessionMessagingHost,
-  input: { sessionId: string; lastTurns?: number; skipTurns?: number; maxChars: number }
-): SessionReadResult {
-  const sessionId = input.sessionId.trim();
-  if (!sessionId) return { ok: false, code: "empty", error: "No session id given." };
-  if (sessionId === host.sessionId) {
-    return {
-      ok: false,
-      code: "self",
-      error: "That is this conversation's own id; its transcript is already in context."
-    };
-  }
-  const peek = host.peek(sessionId);
-  if (!peek) {
-    return {
-      ok: false,
-      code: "not_found",
-      error: `No conversation with id ${sessionId}. List the other sessions for their ids.`
-    };
-  }
-  const rendered = renderTranscriptText(peek.messages, {
-    lastTurns: Math.max(
-      1,
-      Math.min(MAX_READ_TURNS, Math.floor(input.lastTurns ?? DEFAULT_READ_TURNS))
-    ),
-    maxChars: input.maxChars,
-    ...(input.skipTurns !== undefined ? { skipTurns: input.skipTurns } : {})
-  });
-  return {
-    ok: true,
-    sessionId,
-    title: titleOf(
-      host.savedSessions().find((meta) => meta.id === sessionId),
-      peek.messages
-    ),
-    status: peek.state ? chatStatus(sessionActivityOf(peek.state)) : "idle",
-    live: peek.state !== undefined,
-    shownTurns: rendered.shownTurns,
-    omittedEarlierTurns: rendered.omittedTurns,
-    omittedLaterTurns: rendered.omittedLaterTurns,
-    transcript: rendered.text
-  };
-}
-
-function titleOf(
-  meta: SessionMeta | undefined,
-  messages: ReadonlyArray<{ role?: string; text?: string }>
-): string {
-  const title =
-    meta?.title?.trim() ||
-    resolvePersistedSessionTitle({
-      messages: messages.map(({ role, text }) => ({ role: role ?? "", text: text ?? "" }))
-    });
-  return truncate(title?.replace(/\s+/g, " ") ?? "", 80, "") || UNTITLED_SESSION;
-}
-
-/**
- * The title the user or the model gave a conversation — what a receiver may
- * read as its name. A title that is only the first prompt cut short is user
- * text (often an imperative), so it is no name: the envelope carries the id.
- */
-function ownTitleOf(
-  meta: SessionMeta | undefined,
-  messages: ReadonlyArray<{ role?: string; text?: string }>
-): string | undefined {
-  const title = meta?.title?.trim();
-  if (!title) return undefined;
-  const turns = messages.map(({ role, text }) => ({ role: role ?? "", text: text ?? "" }));
-  if (sessionTitleIsDerived(title, turns)) return undefined;
-  return truncate(title.replace(/\s+/g, " "), 80, "") || undefined;
-}
-
-function latestRequest(messages: readonly StoreMessage[]): string | undefined {
-  for (let i = messages.length - 1; i >= 0; i--) {
-    const message = messages[i];
-    if (message?.role === "user" && message.text.trim()) return deriveSessionTitle(message.text);
-  }
-  return undefined;
-}
-
-function statusRank(status: ChatStatus): number {
-  return status === "running" ? 0 : status === "waiting_for_user" ? 1 : status === "failed" ? 2 : 3;
 }

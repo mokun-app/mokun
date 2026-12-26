@@ -264,6 +264,8 @@ export * from "./agent/session/session-project-move.js";
 export * from "./agent/controller/session-persist.js";
 export * from "./agent/controller/session-serving.js";
 export * from "./agent/session/project-context.js";
+export * from "./agent/session/project-memory.js";
+export * from "./agent/session/project-refresh.js";
 export * from "./chat/project-settings.js";
 export * from "./chat/app-switches.js";
 export * from "./agent/session/project-skills.js";
