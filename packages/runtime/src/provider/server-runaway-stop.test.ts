@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildNonStreamingToolFallbackChunks } from "./openai-stream-parser.js";
+import { buildNonStreamingToolFallbackChunks } from "./openai-whole-completion.js";
 import { serverRunawayReason } from "./server-runaway-stop.js";
 
 describe("serverRunawayReason", () => {

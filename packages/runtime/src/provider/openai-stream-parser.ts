@@ -6,16 +6,9 @@
  *    `data:` lines and `event:`-tagged Responses events).
  *  - `parseSseEventToChunks` normalizes one SSE event (telemetry or chunk) into
  *    zero or more `ChatCompletionChunk`s, firing telemetry callbacks in the process.
- *  - `buildNonStreamingToolFallbackChunks` re-packages a non-streaming
- *    `ChatCompletionResponse` as the same chunk shape, for providers where
- *    tool-call streaming is unreliable (see gateway `streamChatCompletion`).
  */
 
-import type {
-  ChatCompletionChunk,
-  ChatCompletionResponse,
-  StreamingTelemetryCallbacks
-} from "./openai-provider-types.js";
+import type { ChatCompletionChunk, StreamingTelemetryCallbacks } from "./openai-provider-types.js";
 import {
   createOpenAiResponsesStreamState,
   mapOpenAiResponsesSseEvent,
@@ -26,14 +19,10 @@ import { normalizeProviderUsage, reportProviderUsage } from "./provider-usage.js
 import {
   flushStreamCacheStats,
   noteStreamCacheStats,
-  promptCacheStats,
   type PromptCacheStreamState
 } from "./prompt-cache-stats.js";
-import {
-  extractReasoningText,
-  foldChunkReasoningAliases,
-  visibleContentText
-} from "./reasoning-channel.js";
+import { foldChunkReasoningAliases } from "./reasoning-channel.js";
+import { buildNonStreamingToolFallbackChunks, wholeCompletion } from "./openai-whole-completion.js";
 
 import type { SseEventStream } from "./sse-event-stream.js";
 import { asRecord } from "../utils/unknown-record.js";
@@ -268,13 +257,6 @@ function isLlamaCppEnd(value: unknown): boolean {
   return event?.stop === true && !event.choices;
 }
 
-/** The payload as a non-streaming `ChatCompletionResponse`: a first choice with a `message` and no `delta`. */
-function wholeCompletion(value: unknown): ChatCompletionResponse | undefined {
-  const choices = asRecord(value)?.choices;
-  const first = Array.isArray(choices) ? asRecord(choices[0]) : undefined;
-  return asRecord(first?.message) && !first?.delta ? (value as ChatCompletionResponse) : undefined;
-}
-
 /**
  * Normalize one decoded SSE event (LM Studio telemetry/tool event, LM Studio
  * chat event, or a standard OpenAI-style chunk) into zero or more
@@ -358,103 +340,4 @@ export function* finishSseStream(
   throw new ProviderNetworkError(
     "Provider stream connection lost before the response finished (no finish_reason or [DONE] received)"
   );
-}
-
-/**
- * Non-streaming fallback for tool calls on loopback providers only (an LM Studio
- * bug — see gateway `streamChatCompletion`). Re-packages a full
- * `ChatCompletionResponse` as the same `ChatCompletionChunk` shape the
- * streaming path yields, plus any KV-cache telemetry it carries.
- */
-export function buildNonStreamingToolFallbackChunks(
-  response: ChatCompletionResponse,
-  telemetry?: StreamingTelemetryCallbacks
-): ChatCompletionChunk[] {
-  if (response.usage?.completion_tokens !== undefined) {
-    telemetry?.onCompletionTokens?.(-response.usage.completion_tokens);
-  }
-  if (response.usage) {
-    reportProviderUsage(normalizeProviderUsage(response.usage, "openai_chat"), telemetry);
-  }
-
-  // Non-streaming responses carry the same usage / `timings` — the main path
-  // for tool turns (nonStreamingTools defaults to true), so KV-cache telemetry
-  // must be captured here as well.
-  const responseCacheStats = promptCacheStats(response);
-  if (responseCacheStats) telemetry?.onPromptCacheStats?.(responseCacheStats);
-
-  const chunks: ChatCompletionChunk[] = [];
-  const choice = response.choices[0];
-  if (!choice) return chunks;
-
-  // Emit reasoning/thinking first so the UI shows the thought process
-  // and the orchestrator's spawn-intent detection can read it.
-  // Different providers use different field names — check all variants.
-  // `reasoning_details` rides along verbatim so the continuation collector
-  // sees the same fields on this path as on a streamed response.
-  const reasoningText = extractReasoningText(choice.message);
-  const reasoningDetails = (choice.message as { reasoning_details?: unknown }).reasoning_details;
-  if (reasoningText || Array.isArray(reasoningDetails)) {
-    chunks.push({
-      choices: [
-        {
-          index: 0,
-          delta: {
-            ...(reasoningText ? { reasoning_content: reasoningText } : {}),
-            ...(Array.isArray(reasoningDetails) ? { reasoning_details: reasoningDetails } : {})
-          },
-          finish_reason: null
-        }
-      ]
-    });
-  }
-
-  const mainContent = visibleContentText(choice.message.content);
-  if (mainContent) {
-    chunks.push({ choices: [{ index: 0, delta: { content: mainContent }, finish_reason: null }] });
-  }
-
-  if (choice.message.continuation?.length) {
-    chunks.push({
-      choices: [
-        { index: 0, delta: { continuation: choice.message.continuation }, finish_reason: null }
-      ]
-    });
-  }
-
-  if (choice.message.tool_calls?.length) {
-    chunks.push({
-      choices: [
-        {
-          index: 0,
-          delta: {
-            tool_calls: choice.message.tool_calls.map((tc, idx) => {
-              const extra = (tc as { extra_content?: Record<string, unknown> }).extra_content;
-              return {
-                index: idx,
-                id: tc.id,
-                function: { name: tc.function.name, arguments: tc.function.arguments },
-                ...(extra ? { extra_content: extra } : {})
-              };
-            })
-          },
-          finish_reason: null
-        }
-      ]
-    });
-  }
-
-  chunks.push({
-    choices: [
-      {
-        index: 0,
-        delta: {},
-        finish_reason: choice.finish_reason ?? "stop",
-        ...(choice.stop_reason !== undefined ? { stop_reason: choice.stop_reason } : {})
-      }
-    ],
-    ...(response.usage ? { usage: response.usage } : {})
-  });
-
-  return chunks;
 }

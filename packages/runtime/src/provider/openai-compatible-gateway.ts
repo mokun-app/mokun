@@ -16,7 +16,7 @@ import {
   type GatewayRetryOptions
 } from "./gateway-retry.js";
 import { getLearnedOmittedWireFields, observeContinuationReplay } from "./wire-support-evidence.js";
-import { buildNonStreamingToolFallbackChunks } from "./openai-stream-parser.js";
+import { buildNonStreamingToolFallbackChunks } from "./openai-whole-completion.js";
 import { parseOpenAiResponsesResponse } from "./openai-responses-response.js";
 import {
   captureChatContinuation,
