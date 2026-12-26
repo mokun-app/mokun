@@ -69,7 +69,6 @@ describe("act-class overlay rule (controlled vectors)", () => {
     const promote = async (bug: number, bounded: number) =>
       refineActClassSemantic({
         lexical: "bounded_act",
-        occupancy: "existing",
         userMessage: LONG_MESSAGE,
         embedTexts: controlledEmbed(mixWithGap(bug, bounded))
       });
@@ -85,7 +84,6 @@ describe("act-class overlay rule (controlled vectors)", () => {
     const demote = async (bug: number, bounded: number) =>
       refineActClassSemantic({
         lexical: "bug_report",
-        occupancy: "existing",
         userMessage: LONG_MESSAGE,
         embedTexts: controlledEmbed(mixWithGap(bug, bounded))
       });
@@ -101,7 +99,6 @@ describe("act-class overlay rule (controlled vectors)", () => {
     await expect(
       refineActClassSemantic({
         lexical: "bounded_act",
-        occupancy: "existing",
         userMessage: LONG_MESSAGE,
         embedTexts: controlledEmbed({ bug_report: 0.6, bounded_act: 0.3, anti: 0.59 })
       })
@@ -114,7 +111,6 @@ describe("act-class overlay rule (controlled vectors)", () => {
     await expect(
       refineActClassSemantic({
         lexical: "bounded_act",
-        occupancy: "existing",
         userMessage: short,
         embedTexts: controlledEmbed(mixWithGap(0.8, 0.5))
       })
@@ -122,7 +118,6 @@ describe("act-class overlay rule (controlled vectors)", () => {
     await expect(
       refineActClassSemantic({
         lexical: "bounded_act",
-        occupancy: "existing",
         userMessage: "wait",
         embedTexts: controlledEmbed({ until_done: 0.9, anti: 0.3 })
       })
@@ -130,7 +125,6 @@ describe("act-class overlay rule (controlled vectors)", () => {
     await expect(
       refineActClassSemantic({
         lexical: "bounded_act",
-        occupancy: "existing",
         userMessage: "hmm",
         embedTexts: controlledEmbed(mixWithGap(0.9, 0.1))
       })
@@ -159,7 +153,6 @@ describe("act-class overlay rule (controlled vectors)", () => {
     await expect(
       refineActClassSemantic({
         lexical: "greenfield_build",
-        occupancy: "empty",
         userMessage: "summarize the README for me please",
         embedTexts: controlledEmbed({ ask: 0.9, anti: 0.2 })
       })
@@ -167,7 +160,6 @@ describe("act-class overlay rule (controlled vectors)", () => {
     await expect(
       refineActClassSemantic({
         lexical: "greenfield_build",
-        occupancy: "empty",
         userMessage: "build me a small todo app with tests",
         embedTexts: controlledEmbed(mixWithGap(0.9, 0.1))
       })

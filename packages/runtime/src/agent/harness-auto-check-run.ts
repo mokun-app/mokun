@@ -5,10 +5,8 @@ import { workspaceBrowserVerify } from "../tools/workspace/workspace-browser-ver
 import { runRegressionLedger } from "./regression-ledger.js";
 import type { HarnessAutoCheckName } from "./harness-check-plan.js";
 import { sniffVerificationContext } from "./verification-router.js";
-import {
-  type QualitySessionDelta,
-  workspaceQualityScan
-} from "../tools/workspace/workspace-quality-scan.js";
+import { workspaceQualityScan } from "../tools/workspace/workspace-quality-scan.js";
+import { type QualitySessionDelta } from "../tools/workspace/workspace-quality-god-file.js";
 import type { VerifyBaselineRunner } from "../tools/project-verify-baseline.js";
 import { workspaceConsistencyCheck } from "../tools/workspace/workspace-consistency-check.js";
 import { workspaceContractCheck } from "./contracts/index.js";

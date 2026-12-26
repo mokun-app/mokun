@@ -136,36 +136,33 @@ function commitEndedTurn(
     return;
   }
   const commitPresentation = endedCommitPresentation(bridge, endedEvent, content, shape);
-  if (bridge.openTurnAssistantId) {
-    const assistantId = bridge.openTurnAssistantId;
+  const openId = bridge.openTurnAssistantId;
+  if (openId) {
     bridge.store.finalizeAssistantMessage(
-      assistantId,
+      openId,
       finalText,
       "main",
       finalReasoning,
       endedEvent.toolCalls,
       commitPresentation
     );
-    // Mid-tool narration: put a muted one-liner on the turn rail so
-    // users see *why* the next tools are being called (Cursor-style).
-    if (finalText.trim() && workFollows) {
-      bridge.liveTurnTracker.appendAnswerStatus(finalText, assistantId);
-      bridge.syncLiveTurnPresentation();
-    }
-    bridge.openTurnAssistantId = null;
-  } else {
-    const committedId = bridge.store.applyAssistantMessage(
-      finalText,
-      "main",
-      finalReasoning,
-      endedEvent.toolCalls,
-      commitPresentation
-    );
-    if (finalText.trim() && workFollows) {
-      bridge.liveTurnTracker.appendAnswerStatus(finalText, committedId);
-      bridge.syncLiveTurnPresentation();
-    }
   }
+  const committedId =
+    openId ??
+    bridge.store.applyAssistantMessage(
+      finalText,
+      "main",
+      finalReasoning,
+      endedEvent.toolCalls,
+      commitPresentation
+    );
+  // Mid-tool narration: put a muted one-liner on the turn rail so
+  // users see *why* the next tools are being called (Cursor-style).
+  if (finalText.trim() && workFollows) {
+    bridge.liveTurnTracker.appendAnswerStatus(finalText, committedId);
+    bridge.syncLiveTurnPresentation();
+  }
+  bridge.openTurnAssistantId = null;
   bridge.lastTurnEndedCommittedAssistant = true;
 }
 

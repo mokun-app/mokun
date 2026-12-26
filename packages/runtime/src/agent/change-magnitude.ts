@@ -7,7 +7,7 @@ import {
   EMPTY_LINE_BASELINE,
   fingerprintLines
 } from "./line-fingerprint.js";
-import { normalizeQualityRelPath } from "../tools/workspace/workspace-quality-scan.js";
+import { normalizeQualityRelPath } from "../tools/workspace/workspace-quality-god-file.js";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { hasPackageManifestChanges } from "./qa-gate.js";

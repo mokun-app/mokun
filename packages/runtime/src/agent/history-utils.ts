@@ -249,9 +249,9 @@ function userProviderMessage(m: StoreMessage): ProviderMessage {
   // Cold-start identity stub for document attachments: the extracted
   // full text was never stored (by design — the store is a display
   // projection), but the model must still KNOW the attachment existed
-  // and where it lives, or it starts hunting uploads/ (session
-  // 4a45c6c5). Path-preserving stub only — never model content; the
-  // model reads the file on demand through its path= (workspace_read / run_analysis).
+  // and where it lives, or it starts hunting uploads/. Path-preserving
+  // stub only — never model content; the model reads the file on demand
+  // through its path= (workspace_read / run_analysis).
   if (m.documentAttachments?.length) {
     text = `${text}\n${documentIdentityStub(m.documentAttachments)}`;
   }

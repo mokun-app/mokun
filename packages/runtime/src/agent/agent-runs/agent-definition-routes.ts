@@ -15,7 +15,7 @@ import {
 import { type AgentTrustState, agentTrustSubjectOfInput } from "./agent-trust.js";
 import { agentTrustDigestOf, recordAgentConsent, agentTrustOf } from "./agent-consent.js";
 import type { AgentsHost } from "./agents-ipc-wire.js";
-import { permissionRuleIdentity } from "../../permissions/permission-rules.js";
+import { permissionRuleIdentity } from "../../permissions/permission-rule-parse.js";
 import { isUnattendedTrigger, applyAgentGrants } from "./agent-run-grants.js";
 
 /** The definition in `file`, read on its own: a twin of the same name in another scope is not mistaken for it. */

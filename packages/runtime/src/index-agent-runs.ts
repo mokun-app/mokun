@@ -106,7 +106,6 @@ export type {
   AgentTriggerDiagnosticWire,
   AgentRunWire,
   AgentSummaryWire,
-  AgentsHost,
   AgentsStatusWire,
   AgentWaitingWire,
   AgentWouldDoWire,
@@ -117,6 +116,7 @@ export type {
   ScheduledWorkspacePlanWire,
   AgentsTrayWire
 } from "./agent/agent-runs/agents-wire.js";
+export type { AgentsHost } from "./agent/agent-runs/agents-ipc-wire.js";
 export {
   AGENT_RUN_RETENTION,
   decideRunStart,

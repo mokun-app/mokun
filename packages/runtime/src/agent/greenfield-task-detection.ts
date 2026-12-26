@@ -1,7 +1,7 @@
 import { resolveDeliverableFamily } from "./task-harness/task-harness-deliverable-view.js";
 
 import { latinEquivalentLength } from "../utils/text-segmentation.js";
-import type { ModelReliabilityTier } from "../models/model-runtime-profile.js";
+import type { ModelReliabilityTier } from "../models/model-adaptivity.js";
 import { resolveServingClass } from "../models/serving-class.js";
 import {
   filterPlannableMapPaths,
@@ -102,7 +102,6 @@ async function resolveActClass(input: {
   });
   const refined = await refineActClassSemantic({
     lexical,
-    occupancy: input.occupancy,
     userMessage: input.userMessage,
     ...(input.embedTexts ? { embedTexts: input.embedTexts } : {})
   });

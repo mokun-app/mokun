@@ -86,7 +86,6 @@ async function sequentialViews(message: string, embedTexts: ContrastiveEmbedFn) 
   const lexical = classifyUserActClass(message, "existing", { hasSpecDocument: false });
   const refined = await refineActClassSemantic({
     lexical,
-    occupancy: "existing",
     userMessage: message,
     embedTexts
   });

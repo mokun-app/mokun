@@ -1,10 +1,10 @@
 import type { PermissionDecisionSink } from "./permission-user-ask.js";
 import {
   createSessionShellGrants,
-  widenedRunNote,
-  withoutEscalate,
   type SessionShellGrants
 } from "../../permissions/session-shell-grants.js";
+import { withoutEscalate } from "../../permissions/session-shell-escalation.js";
+import { widenedRunNote } from "../../permissions/session-shell-escalation.js";
 import { extractPermissionFacts } from "../../permissions/permission-rules.js";
 import { assessCall, assessedAsks, type AssessmentDeps } from "./permission-call-assessment.js";
 import { currentToolBatch, modeAskMemberOf, type BatchAskPlan } from "./permission-batch-ask.js";

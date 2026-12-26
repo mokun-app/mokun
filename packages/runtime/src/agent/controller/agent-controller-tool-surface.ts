@@ -20,7 +20,8 @@ import {
 } from "../../tools/chat-tool-profiles.js";
 import { resolveChatDeferredToolNames } from "../../tools/chat-tool-surface.js";
 import { ControllerMcpSurface } from "./controller-mcp-surface.js";
-import { mcpActivationPoolFromTools, parseMcpServerId } from "../../tools/mcp-tool-policy.js";
+import { mcpActivationPoolFromTools } from "../../tools/mcp-tool-policy.js";
+import { parseMcpServerId } from "../../tools/mcp-tool-names.js";
 import {
   prepareControllerTools,
   readChatProjectFacts,
@@ -31,7 +32,7 @@ import { sharesSerialLane } from "../../provider/serving-slots.js";
 import { withSerialLaneNote } from "../spawn-sub-agent-tool.js";
 import { readCodeSessionFacts, resolveCodeDeferredToolNames } from "../code-surface-policy.js";
 import { CHAT_SURFACE_SENTINEL } from "../prepare-tools-shared.js";
-import { matchDeclaredMcpServersToPool } from "../../skills/skill-tool-vocabulary.js";
+import { matchDeclaredMcpServersToPool } from "../../skills/skill-tool-vocabulary-declared.js";
 
 export class ControllerToolSurface extends ControllerMcpSurface {
   /**

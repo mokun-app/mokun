@@ -4,9 +4,9 @@ import {
   buildMcpServerCatalog,
   filterMcpServersToPool,
   mcpActivationPoolFromTools,
-  omitDisabledMcpTools,
-  parseMcpServerId
+  omitDisabledMcpTools
 } from "../../tools/mcp-tool-policy.js";
+import { parseMcpServerId } from "../../tools/mcp-tool-names.js";
 import { summarizeMcpServers, type ToolDiagnostics } from "../prepare-tools.js";
 
 function emptyToolDiagnostics(): ToolDiagnostics {

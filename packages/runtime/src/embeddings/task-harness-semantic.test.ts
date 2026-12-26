@@ -65,7 +65,6 @@ describe("refineActClassSemantic", () => {
   it("promotes French until-done on a bounded_act miss", async () => {
     const actClass = await refineActClassSemantic({
       lexical: "bounded_act",
-      occupancy: "existing",
       userMessage: FR_UNTIL_DONE,
       embedTexts: actEmbed
     });
@@ -75,7 +74,6 @@ describe("refineActClassSemantic", () => {
   it("promotes a crash report that lexical EN/DE missed", async () => {
     const actClass = await refineActClassSemantic({
       lexical: "bounded_act",
-      occupancy: "existing",
       userMessage: FR_CRASH,
       embedTexts: actEmbed
     });
@@ -85,7 +83,6 @@ describe("refineActClassSemantic", () => {
   it("does not promote OmniTool polish to bug_report", async () => {
     const actClass = await refineActClassSemantic({
       lexical: "bounded_act",
-      occupancy: "existing",
       userMessage: POLISH,
       embedTexts: actEmbed
     });
@@ -95,13 +92,11 @@ describe("refineActClassSemantic", () => {
   it("does not promote greenfield_build — occupancy/lexical own that class", async () => {
     const empty = await refineActClassSemantic({
       lexical: "bounded_act",
-      occupancy: "empty",
       userMessage: FR_GREENFIELD,
       embedTexts: actEmbed
     });
     const existing = await refineActClassSemantic({
       lexical: "bounded_act",
-      occupancy: "existing",
       userMessage: FR_GREENFIELD,
       embedTexts: actEmbed
     });
@@ -112,7 +107,6 @@ describe("refineActClassSemantic", () => {
   it("does not demote a high-precision lexical hit", async () => {
     const actClass = await refineActClassSemantic({
       lexical: "until_done",
-      occupancy: "existing",
       userMessage: POLISH,
       embedTexts: actEmbed
     });
@@ -122,7 +116,6 @@ describe("refineActClassSemantic", () => {
   it("leaves lexical unchanged when embeddings are missing", async () => {
     const actClass = await refineActClassSemantic({
       lexical: "bounded_act",
-      occupancy: "existing",
       userMessage: FR_UNTIL_DONE
     });
     expect(actClass).toBe("bounded_act");

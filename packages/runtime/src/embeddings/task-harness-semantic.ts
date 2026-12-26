@@ -26,7 +26,7 @@ import {
   type ContrastiveEmbedFn,
   type ContrastiveRankedMatch
 } from "./contrastive-match.js";
-import type { UserActClass, WorkspaceOccupancy } from "../contracts/task-shape.js";
+import type { UserActClass } from "../contracts/task-shape.js";
 
 export function applyGoalPin(
   actClass: UserActClass,
@@ -182,7 +182,6 @@ export function decideActClassRefinement(
 
 export async function refineActClassSemantic(input: {
   lexical: UserActClass;
-  occupancy: WorkspaceOccupancy;
   userMessage: string;
   embedTexts?: ContrastiveEmbedFn;
 }): Promise<UserActClass> {
@@ -195,7 +194,6 @@ export async function refineActClassSemantic(input: {
   }
   if (!input.embedTexts) return input.lexical;
   if (!input.userMessage.trim()) return input.lexical;
-  void input.occupancy;
   const scores = await scoreActClassSemantic(input.userMessage, input.embedTexts);
   return scores ? decideActClassRefinement(input.lexical, scores) : input.lexical;
 }

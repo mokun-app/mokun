@@ -181,7 +181,14 @@ export * from "./agent/agent-runs/agent-run-ledger-db.js";
 export * from "./agent/agent-runs/agent-run-ledger-doc.js";
 export * from "./agent/agent-runs/agent-run-ledger-due.js";
 export * from "./agent/agent-runs/agent-run-ledger-import.js";
-export * from "./agent/agent-runs/agent-run-ledger-rows.js";
+export {
+  INSERT_RUN,
+  patchClause,
+  rowToRun,
+  RUN_COLUMN_DDL,
+  RUN_SELECT,
+  runParams
+} from "./agent/agent-runs/agent-run-ledger-rows.js";
 export * from "./agent/agent-runs/agent-run-ledger-store.js";
 export * from "./agent/agent-runs/agent-run-ledger.js";
 export * from "./agent/agent-runs/agent-run-settle.js";
@@ -191,7 +198,22 @@ export * from "./agent/agent-runs/agent-run-read-folders.js";
 export * from "./agent/agent-runs/agent-run-retention.js";
 export * from "./agent/agent-runs/agent-status-pending.js";
 export * from "./agent/agent-runs/agent-status-runs.js";
-export * from "./agent/agent-runs/agent-catalog.js";
+export {
+  agentHomeOf,
+  type AgentProject,
+  agentTitle,
+  findAgentEntry,
+  homeRefusal,
+  importedAgents,
+  loadProjectAgents,
+  resolveAgentProject,
+  runProjectOf,
+  scheduledAgents,
+  servedAgentCatalog,
+  servedProjects,
+  servesProjectAgents,
+  sharedAgentProject
+} from "./agent/agent-runs/agent-catalog.js";
 export * from "./agent/agent-runs/agent-consent.js";
 export * from "./agent/agent-runs/agent-trigger-state.js";
 export * from "./agent/agent-runs/agent-summary.js";
@@ -222,12 +244,13 @@ export * from "./agent/agent-runs/agent-run-inbox.js";
 export * from "./agent/permission/permission-ask-transport.js";
 export * from "./agent/agent-runs/agent-dry-run.js";
 export * from "./agent/agent-runs/agent-run-chat.js";
-export * from "./agent/agent-runs/agent-script-run.js";
+export { executeScriptRun, scriptVerdict } from "./agent/agent-runs/agent-script-run.js";
 export * from "./agent/agent-runs/agent-run-launcher.js";
 export * from "./agent/agent-runs/agent-run-prompt.js";
 export * from "./agent/agent-runs/agent-automation.js";
 export * from "./agent/agent-runs/agent-draft-host.js";
 export * from "./agent/agent-runs/agent-routes.js";
+export type { AgentRoutesHost } from "./agent/agent-runs/agent-route-host.js";
 export * from "./mcp/bundled-mcp.js";
 export * from "./mcp/mcp-secret-sealing.js";
 export * from "./mcp/mcp-config-watch.js";
@@ -260,10 +283,37 @@ export * from "./mcp/mcp-connected-servers.js";
 export * from "./mcp/mcp-stack.js";
 export type { McpSurface, McpStackIo, McpStackHost } from "./mcp/mcp-stack-host.js";
 export * from "./agent/session/live-session-host.js";
-export * from "./agent/session/session-project-move.js";
+export {
+  type MovableScope,
+  type MoveFileOps,
+  moveSessionBetweenProjects,
+  type MoveSessionToProjectCode,
+  type MoveSessionToProjectResult,
+  type SessionMoveHost
+} from "./agent/session/session-project-move.js";
 export * from "./agent/controller/session-persist.js";
-export * from "./agent/controller/session-model-pick.js";
-export * from "./agent/controller/session-context-window.js";
+export {
+  appDefaultPickOf,
+  gatewayForRoleIn,
+  liveModelServerUrls,
+  mainConnectionOf,
+  mainEndpointUrlOf,
+  mainGatewayOf,
+  mainPickOf,
+  pinIdleForkServing,
+  type ServingHost,
+  sessionPickOf
+} from "./agent/controller/session-model-pick.js";
+export {
+  applyContextWindowMeter,
+  prepareServingModel,
+  refreshContextWindowMeter,
+  resolveMaxPromptTokens,
+  resolveServedContextWindow,
+  resolveServedContextWindowWithSource,
+  SEND_PROBE_WAIT_MS,
+  watchContextWindowMeter
+} from "./agent/controller/session-context-window.js";
 export * from "./agent/controller/session-serving.js";
 export * from "./agent/session/project-context.js";
 export * from "./agent/session/project-memory.js";

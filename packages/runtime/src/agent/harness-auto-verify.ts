@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { isHarnessScratchPath } from "../workspace/harness-owned-paths.js";
 
-import type { QualitySessionDelta } from "../tools/workspace/workspace-quality-scan.js";
+import type { QualitySessionDelta } from "../tools/workspace/workspace-quality-god-file.js";
 import type { QaGateState } from "./qa-gate.js";
 import { sniffVerificationContext } from "./verification-router.js";
 import {
