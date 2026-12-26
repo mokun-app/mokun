@@ -2,7 +2,7 @@ import type { FakeCamera } from "./fake-camera.js";
 import type { BrowserContext } from "playwright";
 
 import type { DesignDevice } from "../../contracts/design-devices.js";
-import type { RawPageCapture } from "../../design/design-website-page-script.js";
+import type { RawPageCapture } from "./website-page-script.js";
 
 export interface BrowserVerifyEvaluate {
   expression: string;

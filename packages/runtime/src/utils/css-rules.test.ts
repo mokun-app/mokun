@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { declarationsOf, parseCss, styleRules } from "./design-css-rules.js";
+import { declarationsOf, parseCss, styleRules } from "./css-rules.js";
 
 const inLayerOrMedia = (prelude: string): boolean => /^@(?:layer|media)\b/i.test(prelude);
 

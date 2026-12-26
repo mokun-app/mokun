@@ -9,7 +9,8 @@ import {
   readDesignPackSystemMarkdown
 } from "./design-pack.js";
 import { resolveDesignPackDir } from "../utils/design-pack-dir.js";
-import { designSystemApplies, readDesignProjectFact } from "./design-project-fact.js";
+import { designSystemApplies } from "./design-project-fact.js";
+import { readDesignProjectFact } from "../tools/artifact/page-medium.js";
 import { designThemeFromCss, designThemeFromTokens } from "./design-system-theme.js";
 import type { DesignSystemTheme, ProjectDesignSystemTheme } from "./design-system-theme-types.js";
 import { parseDesignTokens } from "./design-system-tokens.js";

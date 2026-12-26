@@ -4,13 +4,13 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { readLineage } from "../chat/artifact-lineage.js";
+import { readLineage } from "../tools/artifact/artifact-lineage.js";
 import { isDesignSeedablePage } from "../chat/chat-files.js";
 import { chatSessionRoot } from "../workspace/chat-session-layout.js";
 import { isDeckStagePage } from "../tools/artifact/artifact-export.js";
 import { OoxmlPackage } from "../tools/office-edit/ooxml-package.js";
 import { seedDesignFromChatPage, seedDesignFromWorkspacePage } from "./design-chat-seed.js";
-import { readDeckSlideNotes } from "./design-deck-notes.js";
+import { readDeckSlideNotes } from "../tools/artifact/design-deck-notes.js";
 import { DesignRefusalError } from "./design-error.js";
 import { deckFromPresentation } from "./design-office-deck.js";
 import { resetDesignPackCacheForTests } from "./design-pack.js";

@@ -12,7 +12,11 @@ import path from "node:path";
 
 import { folderVersion, unitVersion } from "../design/design-unit-copy.js";
 import { disconnectCopy } from "./artifact-copies-index.js";
-import { readEntryLineages, readLineage, writeLineage } from "./artifact-lineage.js";
+import {
+  readEntryLineages,
+  readLineage,
+  writeLineage
+} from "../tools/artifact/artifact-lineage.js";
 import { keptLineage, loosePlan, moveTree, retargetCopies } from "./chat-keep.js";
 import { recordKeptMoves } from "../workspace/chat-kept.js";
 import { promotionUnit } from "./chat-files.js";

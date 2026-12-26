@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { frame, type DeckSpec } from "../fixtures/office/build-slide-deck.js";
 import { convertDeck as convert } from "../fixtures/office/convert-slide.js";
 import { probe } from "../fixtures/office/slide-probe.js";
-import { parseDesignChartDeclaration } from "../design-chart-declaration.js";
+import { parseDesignChartDeclaration } from "../../tools/chart/design-chart-declaration.js";
 
 const CHART_URI = "http://schemas.openxmlformats.org/drawingml/2006/chart";
 const A = "http://schemas.openxmlformats.org/drawingml/2006/main";

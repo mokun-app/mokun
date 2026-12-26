@@ -1,12 +1,12 @@
 /**
  * Two measured pages, side by side: the values a mockup uses against the ones
- * the running product uses. Counting is `design/design-website-tokens.ts`
+ * the running product uses. Counting is `tools/browser-verify/website-tokens.ts`
  * (`summarizeCapture`); this file only lines the two summaries up, grouped by
  * kind. A report, never a verdict — the model decides which difference is a
  * deliberate design choice and which one is drift.
  */
 
-import type { RoleSummary, WebsiteTokens } from "../../design/design-website-tokens.js";
+import type { RoleSummary, WebsiteTokens } from "./website-tokens.js";
 import { scaleToolBudget } from "../../utils/tool-call-context.js";
 
 export const STYLE_DIFF_KINDS = [

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { applyDesignEdit, readDesignTweaks, readEditRules } from "./design-edits.js";
-import { readRootAttributes, setRootAttribute } from "./design-html-attribute.js";
+import { setRootAttribute } from "./design-html-attribute.js";
+import { readRootAttributes } from "../utils/html-root-attributes.js";
 import { parseDesignTweaks } from "./design-tweaks.js";
 
 const DECLARATION = {

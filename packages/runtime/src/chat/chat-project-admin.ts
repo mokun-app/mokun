@@ -17,7 +17,10 @@ import type { ProjectRecord, ProjectWorkingFolder } from "./chat-project-types.j
 import { CHAT_PROJECT_MANIFEST } from "../workspace/chat-session-layout.js";
 import { designFactProblem } from "../design/design-pack.js";
 import { designSystemLibraryDir, readDesignCatalog } from "../design/design-system-library.js";
-import { normalizeDesignProjectFact, type DesignProjectFact } from "../design/design-project.js";
+import {
+  normalizeDesignProjectFact,
+  type DesignProjectFact
+} from "../tools/artifact/design-project.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import {
   withAppDefaultSystem,

@@ -1,4 +1,4 @@
-import type { Lineage } from "../../chat/artifact-lineage.js";
+import type { Lineage } from "../../tools/artifact/artifact-lineage.js";
 
 /** One change of a page in its undo / redo history (`designPageHistory`). */
 export interface DesignPageChange {
@@ -11,7 +11,7 @@ export interface DesignPageChange {
   /** The run's label: the request that started a model run, else the kind of change in English. Empty for `copy`: clients word it from `lineage`. */
   label: string;
   startedAt: number;
-  /** `copy` only: where the page was copied from and at which version (`chat/artifact-lineage.ts`). */
+  /** `copy` only: where the page was copied from and at which version (`tools/artifact/artifact-lineage.ts`). */
   lineage?: Lineage;
 }
 

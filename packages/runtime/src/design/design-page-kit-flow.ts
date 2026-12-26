@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
-import { parseHtmlTree, type HtmlElement } from "./design-html-tree.js";
+import { parseHtmlTree, type HtmlElement } from "../utils/html-tree.js";
 import { COMPONENT_MARK, isCodeEntry, readComponentIndex } from "./design-system-components.js";
 
 /**

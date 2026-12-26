@@ -20,7 +20,7 @@
  * owner (`render-export.ts` `withArtifactPage`).
  */
 
-import { readDeckSlideLayouts, readDeckSlideNotes } from "../../design/design-deck-notes.js";
+import { readDeckSlideLayouts, readDeckSlideNotes } from "./design-deck-notes.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import { FINISH_ANIMATIONS_SCRIPT } from "../browser-verify/render-page.js";
 import { withArtifactPage, type RenderPage } from "../browser-verify/render-export.js";

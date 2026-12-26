@@ -21,8 +21,8 @@ import type { StoreAttachmentReference } from "../attachments/attachment-types.j
 import { diffHunks } from "../tools/workspace-write/diff.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { selectionRanges } from "./design-selection-context.js";
-import { pickerSelectorOf } from "./design-html-select.js";
-import { parseHtmlTree, type HtmlElement } from "./design-html-tree.js";
+import { pickerSelectorOf } from "../tools/artifact/design-html-select.js";
+import { parseHtmlTree, type HtmlElement } from "../utils/html-tree.js";
 
 /** The elements of one page file a request named, whole selection. */
 export interface DesignSelection {

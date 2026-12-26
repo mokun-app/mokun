@@ -1,8 +1,8 @@
-import { maskUrlTokens, styleRules } from "./design-css-rules.js";
-import { parseEditSelector } from "./design-edit-selector.js";
+import { maskUrlTokens, styleRules } from "../utils/css-rules.js";
+import { parseEditSelector } from "../tools/artifact/design-edit-selector.js";
 import { iconSized, isSvgSource } from "./design-page-kit-icon-size.js";
-import { allElements, selectElements } from "./design-html-select.js";
-import type { HtmlElement } from "./design-html-tree.js";
+import { allElements, selectElements } from "../tools/artifact/design-html-select.js";
+import type { HtmlElement } from "../utils/html-tree.js";
 import { localTokenFileRef } from "./design-system-tokens.js";
 
 /**

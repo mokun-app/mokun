@@ -8,11 +8,11 @@
 
 import { readFileSync, statSync } from "node:fs";
 
-import { decodeEntities } from "../utils/html-to-markdown.js";
-import { latinEquivalentCutIndex, latinEquivalentLength } from "../utils/text-segmentation.js";
+import { decodeEntities } from "../../utils/html-to-markdown.js";
+import { latinEquivalentCutIndex, latinEquivalentLength } from "../../utils/text-segmentation.js";
 import { sha256 } from "./design-content-key.js";
 import { allElements, pickerSelectorOf, selectOneElement } from "./design-html-select.js";
-import { RAW_TEXT_TAGS, parseHtmlTree, type HtmlElement } from "./design-html-tree.js";
+import { RAW_TEXT_TAGS, parseHtmlTree, type HtmlElement } from "../../utils/html-tree.js";
 
 export interface DeckSlideNotes {
   /** Zero-based position among the stage's slides. */

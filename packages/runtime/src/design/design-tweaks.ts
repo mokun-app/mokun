@@ -20,14 +20,14 @@
 
 import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
 import { isRecord } from "../utils/unknown-record.js";
-import { isBalancedCssValue, isSafeCssPiece } from "./design-css-value.js";
+import { isBalancedCssValue, isSafeCssPiece } from "../tools/chart/design-css-value.js";
 import {
   DESIGN_TWEAK_ATTRIBUTE_PATTERN,
   DESIGN_TWEAKS_SCRIPT_ID
 } from "./design-edit-properties.js";
 import { refuse, type DesignRefusal } from "./design-error.js";
-import { allElements } from "./design-html-select.js";
-import { parseHtmlTree } from "./design-html-tree.js";
+import { allElements } from "../tools/artifact/design-html-select.js";
+import { parseHtmlTree } from "../utils/html-tree.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export type DesignTweakKind = "range" | "select" | "toggle" | "color";

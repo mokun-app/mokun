@@ -11,7 +11,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { readLineage } from "../chat/artifact-lineage.js";
+import { readLineage } from "../tools/artifact/artifact-lineage.js";
 import { resetDesignPackCacheForTests } from "./design-pack.js";
 import { seedDesignFromTemplate, seedDesignFromWorkspacePage } from "./design-chat-seed.js";
 

@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { readArtifactComments, updateArtifactComments } from "../chat/artifact-comments.js";
-import { readLineage } from "../chat/artifact-lineage.js";
+import { readLineage } from "../tools/artifact/artifact-lineage.js";
 import { loadWhiteboardSpec, saveWhiteboardContent } from "../tools/artifact/artifact-save.js";
 import { copyArtifactUnit, unitVersion } from "./design-unit-copy.js";
 

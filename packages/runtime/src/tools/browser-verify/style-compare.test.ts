@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { RawPageCapture, RawStyleSample } from "../../design/design-website-page-script.js";
-import { summarizeCapture, type WebsiteTokens } from "../../design/design-website-tokens.js";
+import type { RawPageCapture, RawStyleSample } from "./website-page-script.js";
+import { summarizeCapture, type WebsiteTokens } from "./website-tokens.js";
 import { compareStyleTokens } from "./style-compare.js";
 
 const sample = (over: Partial<RawStyleSample>): RawStyleSample => ({

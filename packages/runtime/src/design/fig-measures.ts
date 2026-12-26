@@ -12,7 +12,7 @@ import {
   str,
   type FigNode,
   type FigTree
-} from "./fig-nodes.js";
+} from "../tools/artifact/fig-nodes.js";
 import type { KiwiValue } from "./fig-kiwi.js";
 import type { SlugRegistry } from "./fig-slug.js";
 

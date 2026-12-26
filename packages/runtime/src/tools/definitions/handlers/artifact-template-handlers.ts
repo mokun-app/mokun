@@ -6,7 +6,7 @@ import {
   resolveEntryMedium,
   type DesignMediumEntryDeps
 } from "../../../design/design-medium-entry.js";
-import { readDesignProjectFact } from "../../../design/design-project-fact.js";
+import { readDesignProjectFact } from "../../artifact/page-medium.js";
 import { chatCatalogToolsNotOffered } from "../../chat-tool-surface.js";
 
 export function handleGetArtifactCraft(

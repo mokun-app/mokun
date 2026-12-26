@@ -1,8 +1,8 @@
 import { isAbsolute } from "node:path";
 
-import { normalizeLineageSource, type LineageSource } from "../chat/artifact-lineage.js";
-import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
-import { type DesignOutputType, isDesignOutputType } from "../contracts/design-output-type.js";
+import { normalizeLineageSource, type LineageSource } from "./artifact-lineage.js";
+import { latinEquivalentCutIndex } from "../../utils/text-segmentation.js";
+import { type DesignOutputType, isDesignOutputType } from "../../contracts/design-output-type.js";
 
 /**
  * The type a new design starts with when the user picked none: the model

@@ -26,8 +26,8 @@
 import type { DirectEdit } from "./design-direct-edit.js";
 import { SPACING_SIDES } from "./design-direct-edit.js";
 import { refuse, type DesignRefusal } from "./design-error.js";
-import { pickerSelectorOf, selectOneElement } from "./design-html-select.js";
-import { parseHtmlTree, type HtmlElement } from "./design-html-tree.js";
+import { pickerSelectorOf, selectOneElement } from "../tools/artifact/design-html-select.js";
+import { parseHtmlTree, type HtmlElement } from "../utils/html-tree.js";
 
 /** Rules of the edits block: selector → property → value (`design-edits.ts` `EditRules`). */
 type Rules = ReadonlyMap<string, ReadonlyMap<string, string>>;

@@ -1,4 +1,4 @@
-import type { HtmlElement } from "./design-html-tree.js";
+import type { HtmlElement } from "../utils/html-tree.js";
 import { CANVAS, type Box } from "./office-slide-html/units.js";
 
 /**

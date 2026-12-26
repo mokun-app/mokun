@@ -1,4 +1,4 @@
-import { VOID_TAGS } from "../design-html-tree.js";
+import { VOID_TAGS } from "../../utils/html-tree.js";
 import { escapeHtml } from "../office-slide-html/html.js";
 import type { JsxNode } from "./jsx.js";
 

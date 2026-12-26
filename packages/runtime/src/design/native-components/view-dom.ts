@@ -1,4 +1,4 @@
-import { VOID_TAGS } from "../design-html-tree.js";
+import { VOID_TAGS } from "../../utils/html-tree.js";
 import { escapeAttr, escapeHtml } from "../office-slide-html/html.js";
 
 /** The web recreation of a SwiftUI view while it is built: an element tree with inline styles. */

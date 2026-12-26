@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { writeAgentRunToLibrary } from "./agent-run-library.js";
-import { writeLineage } from "./artifact-lineage.js";
+import { writeLineage } from "../tools/artifact/artifact-lineage.js";
 import { keepChatArtifact } from "./chat-keep.js";
 import { listChatFiles, listProjectArtifacts } from "./chat-files.js";
 import { chatProjectLibraryRoot, chatSessionRoot } from "../workspace/chat-session-layout.js";

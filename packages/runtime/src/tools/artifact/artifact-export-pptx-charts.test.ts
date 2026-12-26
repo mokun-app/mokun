@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   parseDesignChartDeclaration,
   type DesignChartDeclaration
-} from "../../design/design-chart-declaration.js";
+} from "../chart/design-chart-declaration.js";
 import { newPptxDeck } from "./artifact-export-pptx.js";
 import {
   chartColorHex,

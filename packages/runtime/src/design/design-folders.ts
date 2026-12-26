@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-import { normalizeDesignProjectFact } from "./design-project.js";
+import { normalizeDesignProjectFact } from "../tools/artifact/design-project.js";
 
 import { withReadOnlyPath } from "../chat/chat-project-admin.js";
 import { slugifyChatName } from "../chat/chat-project-context.js";

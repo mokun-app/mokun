@@ -5,16 +5,7 @@
  */
 
 import { DESIGN_TWEAK_ATTRIBUTE_PATTERN } from "./design-edit-properties.js";
-import { parseHtmlTree, type HtmlElement } from "./design-html-tree.js";
-
-function htmlElement(source: string): HtmlElement | null {
-  const root = parseHtmlTree(source);
-  return root.children.find((child): child is HtmlElement => child.kind === "element") ?? null;
-}
-
-export function readRootAttributes(source: string): Map<string, string> {
-  return htmlElement(source)?.attrs ?? new Map<string, string>();
-}
+import { htmlElement } from "../utils/html-root-attributes.js";
 
 /** Attribute spans of a start tag's text, in order, quoted values taken whole. */
 function attributeSpans(

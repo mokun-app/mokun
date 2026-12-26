@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { copyArtifactUnit } from "../design/design-unit-copy.js";
-import { readLineage } from "./artifact-lineage.js";
+import { readLineage } from "../tools/artifact/artifact-lineage.js";
 import { findLibraryCopyPairs, mergeLibraryCopyPair } from "./chat-keep-reconcile.js";
 import { readKeptMoves } from "../workspace/chat-kept.js";
 import { chatProjectLibraryRoot, chatSessionRoot } from "../workspace/chat-session-layout.js";

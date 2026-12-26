@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { parseHtmlTree, type HtmlElement } from "./design-html-tree.js";
+import { parseHtmlTree, type HtmlElement } from "../utils/html-tree.js";
 import { keepsGeometry, topLevelBoxes } from "./design-page-kit-boxes.js";
 import {
   layoutFinding,

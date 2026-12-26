@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { isDeckStagePage } from "../tools/artifact/artifact-export.js";
-import { readDeckSlideNotes } from "./design-deck-notes.js";
+import { readDeckSlideNotes } from "../tools/artifact/design-deck-notes.js";
 
 /** The starter a deck is copied from: the opening of a complete, still open page. */
 const STARTER = readFileSync(

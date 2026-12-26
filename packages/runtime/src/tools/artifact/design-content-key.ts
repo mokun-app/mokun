@@ -9,8 +9,8 @@ import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
-import { resolveServedFile, type ArtifactMount } from "../tools/browser-verify/served-files.js";
-import { noteSuppressedError } from "../utils/unknown-error.js";
+import { resolveServedFile, type ArtifactMount } from "../browser-verify/served-files.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 export const sha256 = (data: string | Uint8Array): string =>
   createHash("sha256").update(data).digest("hex");

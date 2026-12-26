@@ -17,7 +17,10 @@ import { copyDesignSystem } from "../design/design-system-write.js";
 import { loadCodeDesignSystem } from "../design/project-design-system.js";
 import { loadGlobalProviderSettings } from "../settings/global-provider-settings.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { normalizeDesignProjectFact, type DesignProjectFact } from "../design/design-project.js";
+import {
+  normalizeDesignProjectFact,
+  type DesignProjectFact
+} from "../tools/artifact/design-project.js";
 import { seedDesignFromTemplate } from "../design/design-chat-seed.js";
 import { writeProjectDesignSystem } from "../design/design-pack-system-write.js";
 

@@ -12,7 +12,7 @@ import {
   type EntryLineage,
   type Lineage,
   type LineageTarget
-} from "./artifact-lineage.js";
+} from "../tools/artifact/artifact-lineage.js";
 import { chatSessionRoot } from "../workspace/chat-session-layout.js";
 import { isValidSessionId } from "../workspace/session-id.js";
 

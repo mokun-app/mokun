@@ -50,7 +50,7 @@ const FAMILY_ALIASES: Record<string, ArtifactCraftFamily> = {
   page: "interactive_page",
   landing: "interactive_page",
   tool: "interactive_page",
-  // Design tab output types (design/design-project.ts) resolve to the existing doctrine.
+  // Design tab output types (tools/artifact/design-project.ts) resolve to the existing doctrine.
   website: "interactive_page",
   prototype: "interactive_page",
   mockup: "interactive_page",

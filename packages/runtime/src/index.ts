@@ -42,9 +42,12 @@ export {
   isDesignOutputType,
   type DesignOutputType
 } from "./contracts/design-output-type.js";
-export { normalizeDesignProjectFact, type DesignProjectFact } from "./design/design-project.js";
+export {
+  normalizeDesignProjectFact,
+  type DesignProjectFact
+} from "./tools/artifact/design-project.js";
 export { listProjectArtifactPreviews } from "./chat/chat-artifact-previews.js";
-export type { Lineage, LineageSource, LineageTarget } from "./chat/artifact-lineage.js";
+export type { Lineage, LineageSource, LineageTarget } from "./tools/artifact/artifact-lineage.js";
 export { writeDesignToLibrary, type DesignLibraryCopy } from "./design/design-chat-handoff.js";
 export {
   seedDesignFromChatPage,

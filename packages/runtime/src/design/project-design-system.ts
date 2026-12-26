@@ -12,7 +12,7 @@ import {
   PROJECT_DESIGN_SYSTEM_DIR,
   PROJECT_DESIGN_SYSTEM_FILE
 } from "./design-pack.js";
-import { readDesignProjectFact } from "./design-project-fact.js";
+import { readDesignProjectFact } from "../tools/artifact/page-medium.js";
 import {
   readDesignSystemComponents,
   type DesignSystemComponents

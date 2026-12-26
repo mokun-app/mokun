@@ -14,13 +14,8 @@
  * - The `data-slot` attributes stay, for later edits and the export.
  */
 
-import { cssUrl, maskUrlTokens } from "../../design/design-css-rules.js";
-import {
-  VOID_TAGS,
-  parseHtmlTree,
-  scanStartTag,
-  type HtmlElement
-} from "../../design/design-html-tree.js";
+import { cssUrl, maskUrlTokens } from "../../utils/css-rules.js";
+import { VOID_TAGS, parseHtmlTree, scanStartTag, type HtmlElement } from "../../utils/html-tree.js";
 
 export type SlotFillResult = { ok: true; text: string } | { ok: false; error: string };
 

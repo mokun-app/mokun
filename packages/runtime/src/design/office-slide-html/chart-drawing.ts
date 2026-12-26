@@ -4,7 +4,7 @@ import {
   renderChartSvg,
   type ChartDrawOptions
 } from "../../tools/chart/chart-svg.js";
-import type { DesignChartDeclaration } from "../design-chart-declaration.js";
+import type { DesignChartDeclaration } from "../../tools/chart/design-chart-declaration.js";
 
 /**
  * The drawing of a declared chart: the chart plane's one SVG drawing

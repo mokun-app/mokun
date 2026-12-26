@@ -5,9 +5,9 @@ import { makeTempDir } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
 import { parseEditSelector } from "./design-edit-selector.js";
-import { applyDesignEdit } from "./design-edits.js";
+import { applyDesignEdit } from "../../design/design-edits.js";
 import { selectOneElement } from "./design-html-select.js";
-import { parseHtmlTree } from "./design-html-tree.js";
+import { parseHtmlTree } from "../../utils/html-tree.js";
 import {
   readDeckSlideLayouts,
   readDeckSlideNotes,

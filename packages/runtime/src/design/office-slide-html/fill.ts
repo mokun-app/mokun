@@ -1,4 +1,4 @@
-import { cssGradientAngle } from "../design-system-office-palette.js";
+import { cssGradientAngle } from "../../tools/artifact/design-system-office-palette.js";
 import { cssColor, readColor, type ColorScope, type ColorTokens, type Rgba } from "./colors.js";
 import { definition } from "./html.js";
 import { degrees, fmt, POSITION_UNIT } from "./units.js";

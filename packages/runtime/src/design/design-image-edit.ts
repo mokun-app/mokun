@@ -8,12 +8,12 @@
  */
 
 import { DESIGN_IMAGE_FOLDER, EDITABLE_ATTRIBUTES } from "./design-edit-properties.js";
-import { parseEditSelector } from "./design-edit-selector.js";
+import { parseEditSelector } from "../tools/artifact/design-edit-selector.js";
 import { refuse, type DesignRefusal } from "./design-error.js";
 import { rewriteStartTag } from "./design-html-attribute.js";
 import { latinEquivalentLength } from "../utils/text-segmentation.js";
-import { selectElements } from "./design-html-select.js";
-import { parseHtmlTree, type HtmlElement } from "./design-html-tree.js";
+import { selectElements } from "../tools/artifact/design-html-select.js";
+import { parseHtmlTree, type HtmlElement } from "../utils/html-tree.js";
 
 export interface ImageEdit {
   kind: "image";

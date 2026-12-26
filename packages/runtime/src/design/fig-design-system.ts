@@ -21,7 +21,7 @@ import {
   type FigColor,
   type FigNode,
   type FigTree
-} from "./fig-nodes.js";
+} from "../tools/artifact/fig-nodes.js";
 import {
   figFrequencies,
   figShadows,

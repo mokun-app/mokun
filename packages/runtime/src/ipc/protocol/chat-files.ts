@@ -5,7 +5,7 @@ export interface IpcChatFileMethods {
   // files and its project library for every client; refs are `artifacts/…`,
   // `skill_output/…`, `uploads/…` (session) and `library/…` (project).
   //
-  // Lineage (`chat/artifact-lineage.ts`): every copy of an artifact unit (open
+  // Lineage (`tools/artifact/artifact-lineage.ts`): every copy of an artifact unit (open
   // in Design, a workspace page into Design, a design handed to a chat project
   // or to code, a chat promotion) records where it came from in
   // `<copy root>/.mokun/lineage.json`; `lineage` is that record, optional on

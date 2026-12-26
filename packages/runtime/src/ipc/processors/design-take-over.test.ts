@@ -4,7 +4,7 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it, vi } from "vitest";
 
-import { readLineage } from "../../chat/artifact-lineage.js";
+import { readLineage } from "../../tools/artifact/artifact-lineage.js";
 import { chatSessionRoot } from "../../workspace/chat-session-layout.js";
 import { CheckpointManager } from "../../checkpoints/checkpoint-manager.js";
 import { copyArtifactUnit, unitVersion } from "../../design/design-unit-copy.js";

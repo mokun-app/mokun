@@ -11,7 +11,7 @@ import type {
   FigRole
 } from "./fig-design-system.js";
 import { FIG_ROLE_NAMES } from "./fig-design-system.js";
-import { luminance, round } from "./fig-nodes.js";
+import { luminance, round } from "../tools/artifact/fig-nodes.js";
 import { SlugRegistry } from "./fig-slug.js";
 
 /**

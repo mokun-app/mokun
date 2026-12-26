@@ -1,6 +1,6 @@
 /**
  * The page script that finds the charts a deck slide declares for itself
- * (`design/design-chart-declaration.ts`; editable PowerPoint export,
+ * (`tools/chart/design-chart-declaration.ts`; editable PowerPoint export,
  * `artifact-export-pptx-chart-capture.ts`). It runs before the text read: it
  * returns, per `[data-mokun-chart]` element, the declaration's text, the
  * element's frame and the look of the text the chart shows. The export checks

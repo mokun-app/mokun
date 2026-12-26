@@ -138,7 +138,7 @@ click-through of both apps and the acceptance tasks with users.
 ### Stage 2: identity and capability (runtime + clients)
 
 - [x] **2.1 Lineage note** written by `design/design-unit-copy.ts` for every copy (source, base
-      run, target), exposed on the preview listings. (`e6e1577ea`. `chat/artifact-lineage.ts`,
+      run, target), exposed on the preview listings. (`e6e1577ea`. `tools/artifact/artifact-lineage.ts`,
       stored in `<copy>/.mokun/lineage.json`; base is a content hash, not a run id. Open: no reverse
       index yet, so a source does not list its copies; 3.1 needs one.)
 - [x] **2.2 Comments and pins travel** with a copied unit; earlier history is summarized.

@@ -19,7 +19,7 @@ import {
   readEntryLineages,
   type EntryLineage,
   type Lineage
-} from "./artifact-lineage.js";
+} from "../tools/artifact/artifact-lineage.js";
 import { keptOriginOf, type KeptMove } from "../workspace/chat-kept.js";
 import { hasUserAddedMarker, libraryOriginOf, type LibraryOrigin } from "./library-origin.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

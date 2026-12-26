@@ -24,10 +24,10 @@
   "humanTextCuts": {
     "packages/runtime/src/agent/airlock/default-dual-channel.ts": 1,
     "packages/runtime/src/agent/hooks/project-hooks.ts": 1,
-    "packages/runtime/src/design/motion-sound/abc.ts": 1,
     "packages/runtime/src/design/native-components/swift-expr.ts": 1,
     "packages/runtime/src/tools/artifact/artifact-path-utils.ts": 1,
     "packages/runtime/src/tools/artifact/artifact-video.ts": 1,
+    "packages/runtime/src/tools/artifact/motion-sound/abc.ts": 1,
     "packages/runtime/src/tools/document/extract-artifact.ts": 1,
     "packages/runtime/src/tools/document/formats/pdf.ts": 1,
     "packages/runtime/src/tools/run-analysis/run-analysis-delimited.ts": 1,

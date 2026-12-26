@@ -19,7 +19,7 @@ import { UNAVAILABLE } from "../types.js";
 import { defineContextSource } from "../source.js";
 import type { AmbientInputStore } from "../ambient-inputs.js";
 import { componentListingLines } from "../../../design/design-system-component-listing.js";
-import { DESIGN_OUTPUT_TYPE_NAMES } from "../../../design/design-project.js";
+import { DESIGN_OUTPUT_TYPE_NAMES } from "../../../tools/artifact/design-project.js";
 import type { ProjectOfficeTemplate } from "../../../design/project-office-template.js";
 import {
   NO_STYLESHEET_OUTPUT_TYPES,

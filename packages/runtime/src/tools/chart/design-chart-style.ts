@@ -6,7 +6,7 @@
  * plane's drawing and by the deck export's native chart. Pure.
  */
 
-import { isRecord } from "../utils/unknown-record.js";
+import { isRecord } from "../../utils/unknown-record.js";
 import { isSafeCssPiece } from "./design-css-value.js";
 
 export type DesignChartLabelPosition = "outside" | "inside" | "center";

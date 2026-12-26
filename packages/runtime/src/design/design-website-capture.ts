@@ -17,8 +17,8 @@ import {
   type WebsiteGuard
 } from "./design-website-fetch.js";
 import { isInertSvgLogo } from "./design-svg-logo.js";
-import { PAGE_SCRIPT, type RawPageCapture } from "./design-website-page-script.js";
-import { summarizeCapture, type WebsiteTokens } from "./design-website-tokens.js";
+import { PAGE_SCRIPT, type RawPageCapture } from "../tools/browser-verify/website-page-script.js";
+import { summarizeCapture, type WebsiteTokens } from "../tools/browser-verify/website-tokens.js";
 import { truncate } from "../utils/text-utils.js";
 import { trimEnds } from "../utils/char-trim.js";
 

@@ -4,13 +4,12 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
+import { designSystemApplies, hasChatProjectDesignSystem } from "./design-project-fact.js";
 import {
-  designSystemApplies,
-  hasChatProjectDesignSystem,
   pageMedium,
   readDesignProjectFact,
   resolvePageMedium
-} from "./design-project-fact.js";
+} from "../tools/artifact/page-medium.js";
 
 const SESSION = "35d76c35-ca04-4e06-b60e-e89c676d9476";
 

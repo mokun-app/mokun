@@ -1,5 +1,9 @@
-import type { ThemeColorSlot, ThemeScheme } from "../tools/office-edit/template-theme.js";
-import type { OfficeColorUsage, UsedColor, UsedGradient } from "./design-system-office-usage.js";
+import type { ThemeColorSlot, ThemeScheme } from "../office-edit/template-theme.js";
+import type {
+  OfficeColorUsage,
+  UsedColor,
+  UsedGradient
+} from "../../design/design-system-office-usage.js";
 import { chroma, contrast, NEUTRAL_CHROMA, parseCssColor, type FigColor } from "./fig-nodes.js";
 
 /**

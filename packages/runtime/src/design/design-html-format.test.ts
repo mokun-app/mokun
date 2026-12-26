@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { FORMAT_LINE_BOUND, formatHtml } from "./design-html-format.js";
 import { latinEquivalentLength } from "../utils/text-segmentation.js";
-import { parseHtmlTree, type HtmlElement } from "./design-html-tree.js";
+import { parseHtmlTree, type HtmlElement } from "../utils/html-tree.js";
 import { richSlideHtml } from "./fixtures/office/rich-slide.js";
 
 const lines = (markup: string): string[] => markup.split("\n");

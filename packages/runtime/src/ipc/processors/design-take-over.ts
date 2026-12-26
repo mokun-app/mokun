@@ -17,7 +17,7 @@ import path from "node:path";
 
 import { loadCopiesIndex } from "../../chat/artifact-copies-index.js";
 import { copySource } from "../../chat/artifact-lineage-facts.js";
-import { pageCopy, type PageCopy } from "../../chat/artifact-lineage.js";
+import { pageCopy, type PageCopy } from "../../tools/artifact/artifact-lineage.js";
 import { readBasePage } from "../../design/design-unit-base.js";
 import { refreshCopyBase } from "../../design/design-unit-copy.js";
 import { designFailure, type DesignFailure } from "../../design/design-error.js";

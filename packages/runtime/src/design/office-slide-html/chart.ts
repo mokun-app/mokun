@@ -1,7 +1,7 @@
 import { resolvePartPath } from "../../tools/document/zip-read.js";
 import { parseXml } from "../../utils/xml-lite.js";
 import { rels } from "../../tools/office-edit/pptx-template-master.js";
-import { parseDesignChartDeclaration } from "../design-chart-declaration.js";
+import { parseDesignChartDeclaration } from "../../tools/chart/design-chart-declaration.js";
 import { schemeHex } from "../design-system-office-color.js";
 import { cssColor, type ColorScope } from "./colors.js";
 import { drawChart } from "./chart-drawing.js";

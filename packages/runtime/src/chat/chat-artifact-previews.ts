@@ -13,7 +13,7 @@ import {
   declaredPageMedium,
   readDesignProjectFact,
   resolvePageMedium
-} from "../design/design-project-fact.js";
+} from "../tools/artifact/page-medium.js";
 import type { DesignOutputType } from "../contracts/design-output-type.js";
 import { readRecordedMedium } from "../tools/artifact/artifact-manifest.js";
 import {
@@ -28,7 +28,7 @@ import { isMotionOutputType, pageHasMotion } from "../tools/artifact/artifact-vi
 import { isUntouchedStarterCopy } from "../design/design-starter-copy-check.js";
 import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { sessionLineageReader, type Lineage } from "./artifact-lineage.js";
+import { sessionLineageReader, type Lineage } from "../tools/artifact/artifact-lineage.js";
 import { lineageFactsReader, type LineageFacts } from "./artifact-lineage-facts.js";
 import { isDesignSeedablePage, promotionUnit, walkFiles } from "./chat-files.js";
 import {

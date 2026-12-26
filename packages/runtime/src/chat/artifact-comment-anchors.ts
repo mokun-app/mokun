@@ -15,19 +15,19 @@
  */
 
 import { decodeEntities } from "../utils/html-to-markdown.js";
-import { parseEditSelector } from "../design/design-edit-selector.js";
+import { parseEditSelector } from "../tools/artifact/design-edit-selector.js";
 import {
   allElements,
   pickerSelectorOf,
   selectElements,
   visibleTextNodes
-} from "../design/design-html-select.js";
+} from "../tools/artifact/design-html-select.js";
 import {
   deckSlideElements,
   deckSlidesAt,
   readDeckSlideNotes
-} from "../design/design-deck-notes.js";
-import { parseHtmlTree, type HtmlElement } from "../design/design-html-tree.js";
+} from "../tools/artifact/design-deck-notes.js";
+import { parseHtmlTree, type HtmlElement } from "../utils/html-tree.js";
 import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
 
 export interface ElementFingerprint {

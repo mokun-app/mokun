@@ -29,7 +29,7 @@ import {
   type ChatToolGroupId
 } from "./chat-tool-groups.js";
 
-/** Design tab project of one declared output type (`design/design-project.ts`). */
+/** Design tab project of one declared output type (`tools/artifact/design-project.ts`). */
 export type DesignToolProfile = `design-project:${DesignOutputType}`;
 
 /**

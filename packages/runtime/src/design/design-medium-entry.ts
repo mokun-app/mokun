@@ -11,9 +11,10 @@ import type { ServingClass } from "../contracts/task-shape.js";
 import type { OpenedSkill } from "../skills/types.js";
 import { scaleToolBudget } from "../utils/tool-call-context.js";
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../utils/text-segmentation.js";
-import { hasChatProjectDesignSystem, PAGE_MEDIUM_ATTRIBUTE } from "./design-project-fact.js";
+import { hasChatProjectDesignSystem } from "./design-project-fact.js";
+import { PAGE_MEDIUM_ATTRIBUTE } from "../tools/artifact/page-medium.js";
 import { PROTOTYPE_TEMPLATE_NOTE, readDesignPackCatalog } from "./design-pack.js";
-import { type DesignProjectFact } from "./design-project.js";
+import { type DesignProjectFact } from "../tools/artifact/design-project.js";
 import { isDesignOutputType, type DesignOutputType } from "../contracts/design-output-type.js";
 
 /**

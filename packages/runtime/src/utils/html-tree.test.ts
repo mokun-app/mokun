@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { parseEditSelector } from "./design-edit-selector.js";
-import { documentParts, parseHtmlTree } from "./design-html-tree.js";
-import { allElements, selectElements, visibleTextNodes } from "./design-html-select.js";
+import { parseEditSelector } from "../tools/artifact/design-edit-selector.js";
+import { documentParts, parseHtmlTree } from "./html-tree.js";
+import {
+  allElements,
+  selectElements,
+  visibleTextNodes
+} from "../tools/artifact/design-html-select.js";
 
 function pick(html: string, selector: string): string[] {
   const compounds = parseEditSelector(selector);

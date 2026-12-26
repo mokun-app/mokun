@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseDesignChartDeclaration } from "../../design/design-chart-declaration.js";
+import { parseDesignChartDeclaration } from "../chart/design-chart-declaration.js";
 import { exportNote } from "./artifact-export.js";
 import { chartFontUsage, readSlideCharts } from "./artifact-export-pptx-chart-capture.js";
 import type { RenderPage } from "../browser-verify/render-export.js";

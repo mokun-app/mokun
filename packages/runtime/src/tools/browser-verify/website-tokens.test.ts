@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { RawPageCapture, RawStyleSample } from "./design-website-page-script.js";
-import { parseColor, summarizeCapture } from "./design-website-tokens.js";
+import type { RawPageCapture, RawStyleSample } from "./website-page-script.js";
+import { parseColor, summarizeCapture } from "./website-tokens.js";
 
 const sample = (over: Partial<RawStyleSample>): RawStyleSample => ({
   tag: "a",

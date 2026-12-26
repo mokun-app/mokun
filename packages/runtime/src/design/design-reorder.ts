@@ -12,8 +12,8 @@
  */
 
 import { refuse, type DesignRefusal } from "./design-error.js";
-import { selectOneElement, pickerSelectorOf } from "./design-html-select.js";
-import { parseHtmlTree, type HtmlElement } from "./design-html-tree.js";
+import { selectOneElement, pickerSelectorOf } from "../tools/artifact/design-html-select.js";
+import { parseHtmlTree, type HtmlElement } from "../utils/html-tree.js";
 
 export interface ReorderEdit {
   selector: string;

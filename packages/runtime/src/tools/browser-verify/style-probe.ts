@@ -2,8 +2,8 @@
 
 import type { Page } from "playwright";
 
-import type { RawPageCapture } from "../../design/design-website-page-script.js";
-import { PAGE_SCRIPT } from "../../design/design-website-page-script.js";
+import type { RawPageCapture } from "./website-page-script.js";
+import { PAGE_SCRIPT } from "./website-page-script.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { FINISH_ANIMATIONS_SCRIPT, settleFonts } from "./render-page.js";
 

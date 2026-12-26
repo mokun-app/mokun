@@ -15,7 +15,7 @@ import {
   chatSessionRoot
 } from "../workspace/chat-session-layout.js";
 import { artifactSpecKind } from "../tools/artifact/artifact-manifest.js";
-import { lineageWireFields, sessionLineageReader } from "./artifact-lineage.js";
+import { lineageWireFields, sessionLineageReader } from "../tools/artifact/artifact-lineage.js";
 import { lineageFactsReader } from "./artifact-lineage-facts.js";
 import {
   isChatWorkFile,

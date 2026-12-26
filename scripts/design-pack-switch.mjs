@@ -14,7 +14,7 @@ import { createHash } from "node:crypto";
 
 import { contrastOn } from "../packages/runtime/src/design/design-on-roles.ts";
 import { DESIGN_SYSTEM_MARKER } from "../packages/runtime/src/design/design-system-marker.ts";
-import { findTop, splitTopLevel } from "../packages/runtime/src/design/design-css-rules.ts";
+import { findTop, splitTopLevel } from "../packages/runtime/src/utils/css-rules.ts";
 import { findColorLiterals, withAlpha } from "./design-pack-color.mjs";
 import { COLOR_ROLES } from "./design-pack-template-schema.mjs";
 

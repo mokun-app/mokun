@@ -1,4 +1,4 @@
-import type { HtmlElement } from "./design-html-tree.js";
+import type { HtmlElement } from "../utils/html-tree.js";
 import { ICON_MAX_SIDE_FRACTION } from "./design-system-icons.js";
 import { CANVAS } from "./office-slide-html/units.js";
 

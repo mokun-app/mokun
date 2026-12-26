@@ -9,7 +9,10 @@ import {
   type DesignErrorCode
 } from "./design-error.js";
 import { handoffTargetProblem } from "./design-handoff.js";
-import { normalizeDesignProjectFact, type DesignProjectFact } from "./design-project.js";
+import {
+  normalizeDesignProjectFact,
+  type DesignProjectFact
+} from "../tools/artifact/design-project.js";
 import { isDesignOutputType } from "../contracts/design-output-type.js";
 import {
   seedDesignFromChatPage,
@@ -18,7 +21,7 @@ import {
 } from "./design-chat-seed.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 import { writeDesignToLibrary } from "./design-chat-handoff.js";
-import type { LineageSource } from "../chat/artifact-lineage.js";
+import type { LineageSource } from "../tools/artifact/artifact-lineage.js";
 
 import {
   chatProjectSummary,

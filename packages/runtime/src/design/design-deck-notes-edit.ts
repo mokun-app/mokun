@@ -7,9 +7,14 @@
 
 import { refuse } from "./design-error.js";
 import type { DesignEditResult } from "./design-edits.js";
-import { deckSlideElements, elementEnd, insideNotes, isNotes } from "./design-deck-notes.js";
-import { allElements } from "./design-html-select.js";
-import { parseHtmlTree } from "./design-html-tree.js";
+import {
+  deckSlideElements,
+  elementEnd,
+  insideNotes,
+  isNotes
+} from "../tools/artifact/design-deck-notes.js";
+import { allElements } from "../tools/artifact/design-html-select.js";
+import { parseHtmlTree } from "../utils/html-tree.js";
 
 const escapeText = (text: string): string =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

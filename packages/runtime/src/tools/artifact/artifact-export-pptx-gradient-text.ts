@@ -8,7 +8,7 @@
  * shape; a shape whose run count is not the one written stays as it is.
  */
 
-import { ooxmlGradientAngle } from "../../design/design-system-office-palette.js";
+import { ooxmlGradientAngle } from "./design-system-office-palette.js";
 import { escapeRegExp } from "../../utils/literal-string.js";
 import type { DeckTextBox } from "../deck/deck-slide-text-script.js";
 import type { DeckTextGradient } from "../deck/deck-text-gradient.js";

@@ -7,7 +7,7 @@
  * page's default and yields to an unlayered one of any stylesheet.
  */
 
-import { declarationsOf, styleRules } from "./design-css-rules.js";
+import { declarationsOf, styleRules } from "../utils/css-rules.js";
 
 export type DesignTokenKind = "color" | "length" | "number" | "text";
 

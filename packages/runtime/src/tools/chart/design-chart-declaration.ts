@@ -22,14 +22,9 @@
  * export falls back to a picture. Pure functions.
  */
 
-import {
-  MAX_CATEGORIES,
-  MAX_SERIES,
-  normalizeChartSpec,
-  type ChartSpec
-} from "../tools/chart/chart-spec.js";
-import { latinEquivalentLength } from "../utils/text-segmentation.js";
-import { isRecord } from "../utils/unknown-record.js";
+import { MAX_CATEGORIES, MAX_SERIES, normalizeChartSpec, type ChartSpec } from "./chart-spec.js";
+import { latinEquivalentLength } from "../../utils/text-segmentation.js";
+import { isRecord } from "../../utils/unknown-record.js";
 import { isSafeCssPiece } from "./design-css-value.js";
 import {
   MAX_HOLE_PERCENT,

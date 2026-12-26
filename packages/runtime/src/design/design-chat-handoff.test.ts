@@ -7,7 +7,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { keepChatArtifact } from "../chat/chat-keep.js";
 import { listChatFiles } from "../chat/chat-files.js";
 import { chatSessionRoot } from "../workspace/chat-session-layout.js";
-import { normalizeDesignProjectFact } from "./design-project.js";
+import { normalizeDesignProjectFact } from "../tools/artifact/design-project.js";
 import { seedDesignFromChatPage } from "./design-chat-seed.js";
 import { writeDesignToLibrary } from "./design-chat-handoff.js";
 

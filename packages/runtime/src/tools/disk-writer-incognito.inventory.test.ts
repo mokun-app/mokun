@@ -29,6 +29,7 @@ const SESSION_ROOT = [
   "../workspace/chat-session-layout.ts",
   "anchored-edit.ts",
   "artifact/artifact-export-pptx.ts",
+  "artifact/artifact-lineage.ts",
   "artifact/artifact-video-capture.ts",
   "artifact/artifact-video.ts",
   "browser-pane/browser-pane-baselines.ts",

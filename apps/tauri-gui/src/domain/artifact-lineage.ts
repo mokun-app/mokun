@@ -2,7 +2,7 @@
  * Where a copied artifact came from (`lineage` on `listChatFiles`,
  * `listProjectArtifacts` and `listChatArtifactPreviews` pages, and on the
  * `copy` entry of `designPageHistory`): the runtime's record of every move of a
- * page between surfaces (`chat/artifact-lineage.ts`). A copy, never a live
+ * page between surfaces (`tools/artifact/artifact-lineage.ts`). A copy, never a live
  * link. Decode only; the runtime owns the record, clients word it.
  */
 

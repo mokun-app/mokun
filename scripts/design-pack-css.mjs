@@ -10,7 +10,7 @@ import {
   parseCss,
   skipString,
   splitTopLevel
-} from "../packages/runtime/src/design/design-css-rules.ts";
+} from "../packages/runtime/src/utils/css-rules.ts";
 
 export { parseCss, splitTopLevel };
 

@@ -1,7 +1,7 @@
 /**
  * The charts of an editable deck slide: the page lists its `data-mokun-chart`
  * elements (`deck-chart-script.ts`), each declaration is checked here
- * (`design/design-chart-declaration.ts`), the page resolves the colors of the
+ * (`tools/chart/design-chart-declaration.ts`), the page resolves the colors of the
  * ones taken and marks them native, and the export writes them as PowerPoint
  * charts (`artifact-export-pptx-charts.ts`). A chart that is refused — no data
  * block, a declaration that breaks a rule, an element the page rotates or fades
@@ -13,7 +13,7 @@ import {
   parseDesignChartDeclaration,
   type DesignChartDeclaration,
   type DesignChartRefusalReason
-} from "../../design/design-chart-declaration.js";
+} from "../chart/design-chart-declaration.js";
 import type { RenderPage } from "../browser-verify/render-export.js";
 import { chartColorHex, type ChartLook, type SlideChart } from "./artifact-export-pptx-charts.js";
 import { DECK_CHART_API, type DeckChartRead } from "../deck/deck-chart-script.js";

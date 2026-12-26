@@ -5,7 +5,7 @@ import { mokunConfigDir } from "../utils/config-dir.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
-import { hasLineage, removeLineage } from "./artifact-lineage.js";
+import { hasLineage, removeLineage } from "../tools/artifact/artifact-lineage.js";
 
 /**
  * The reverse side of lineage: which copies a source unit has. A lineage lives

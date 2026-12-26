@@ -5,7 +5,7 @@
  * page-rule matcher of `design-pack-css.mjs`; what is added here is the structure around it:
  * combinators (descendant, `>`, `+`, `~`) and the positional pseudo-classes.
  */
-import { parseHtmlTree } from "../packages/runtime/src/design/design-html-tree.ts";
+import { parseHtmlTree } from "../packages/runtime/src/utils/html-tree.ts";
 import { matchesElement, splitTopLevel } from "./design-pack-css.mjs";
 
 const POSITIONAL =

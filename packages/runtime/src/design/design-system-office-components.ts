@@ -14,7 +14,7 @@ import {
   type DeckSlide
 } from "./design-system-office-components-read.js";
 import { iconSourceOf, type TemplateIcons } from "./design-system-office-icons.js";
-import type { ColorToken } from "./design-system-office-palette.js";
+import type { ColorToken } from "../tools/artifact/design-system-office-palette.js";
 import type { RenderDeckPages } from "./design-system-office-render.js";
 import { renderSlidePictures } from "./design-system-office-slide-pictures.js";
 import {
@@ -23,7 +23,7 @@ import {
   type ComponentEntry
 } from "./design-system-components.js";
 import { formatHtml } from "./design-html-format.js";
-import { parseHtmlTree } from "./design-html-tree.js";
+import { parseHtmlTree } from "../utils/html-tree.js";
 import { isElement, markElements, writtenRoots } from "./design-component-mark.js";
 import { SlugRegistry } from "./fig-slug.js";
 import { convertSlideToHtml, type ResolvedMedia } from "./office-slide-html/index.js";

@@ -7,7 +7,7 @@ import {
 } from "../tools/browser-pane/browser-pane-pick-reference.js";
 import { CHAT_TOOL_GROUP_MEMBERS } from "../tools/chat-tool-groups.js";
 import { isToolAllowedForClientProfile } from "../tools/chat-tool-surface.js";
-import { readDeckSlideNotes } from "./design-deck-notes.js";
+import { readDeckSlideNotes } from "../tools/artifact/design-deck-notes.js";
 import {
   budgetSelection,
   selectionScope,

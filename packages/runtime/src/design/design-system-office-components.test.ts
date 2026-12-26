@@ -14,7 +14,7 @@ import { OoxmlPackage } from "../tools/office-edit/ooxml-package.js";
 import { readTemplateAssets } from "./design-system-office-assets.js";
 import { readTemplateStructure } from "./design-system-office-catalog.js";
 import { officeComponentFiles, stampComponent } from "./design-system-office-components.js";
-import { parseHtmlTree, type HtmlElement } from "./design-html-tree.js";
+import { parseHtmlTree, type HtmlElement } from "../utils/html-tree.js";
 import { readTemplateIcons } from "./design-system-office-icons.js";
 import { officeReadme } from "./design-system-office-files.js";
 import type { RenderDeckPages } from "./design-system-office-render.js";

@@ -3,7 +3,7 @@ import {
   RAW_TEXT_TAGS,
   type HtmlChild,
   type HtmlElement
-} from "./design-html-tree.js";
+} from "../utils/html-tree.js";
 import {
   hard,
   layoutPieces,

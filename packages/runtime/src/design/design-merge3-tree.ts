@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
 import { lexicalWordSet, wordSetOverlap } from "../utils/text-segmentation.js";
-import { parseHtmlTree, VOID_TAGS, type HtmlElement } from "./design-html-tree.js";
+import { parseHtmlTree, VOID_TAGS, type HtmlElement } from "../utils/html-tree.js";
 
 /**
  * The view of a page the three-way take-over (`design-merge3.ts`) compares: the

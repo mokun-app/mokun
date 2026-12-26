@@ -7,8 +7,8 @@
  * `error` and never fails the verify of the first.
  */
 
-import type { RawPageCapture } from "../../design/design-website-page-script.js";
-import { summarizeCapture } from "../../design/design-website-tokens.js";
+import type { RawPageCapture } from "./website-page-script.js";
+import { summarizeCapture } from "./website-tokens.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import { runBrowserVerify } from "../browser-verify-runner.js";
 import { resolveStaticPageRoot } from "../workspace/workspace-static-serve.js";

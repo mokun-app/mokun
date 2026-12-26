@@ -20,7 +20,7 @@ import {
   sessionLineageReader,
   type DesignHandoffSource,
   type Lineage
-} from "./artifact-lineage.js";
+} from "../tools/artifact/artifact-lineage.js";
 import { lineageFactsReader, type LineageFacts } from "./artifact-lineage-facts.js";
 import { readKeptMoves } from "../workspace/chat-kept.js";
 import type { LibraryOrigin } from "./library-origin.js";

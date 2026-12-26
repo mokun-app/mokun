@@ -1,5 +1,5 @@
 import { latinEquivalentLength } from "../utils/text-segmentation.js";
-import { scanStartTag, type StartTagAttribute } from "./design-html-tree.js";
+import { scanStartTag, type StartTagAttribute } from "../utils/html-tree.js";
 
 /**
  * The line layout of the HTML formatter (`design-html-format.ts`) and the

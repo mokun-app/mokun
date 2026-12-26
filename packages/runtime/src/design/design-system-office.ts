@@ -16,7 +16,7 @@ import { officeComponentFiles } from "./design-system-office-components.js";
 import { officeCatalog, officeReadme, officeTokens } from "./design-system-office-files.js";
 import { readEmbeddedFonts } from "./design-system-office-embedded-fonts.js";
 import { fontReport, planFonts } from "./design-system-office-fonts.js";
-import { buildPalette } from "./design-system-office-palette.js";
+import { buildPalette } from "../tools/artifact/design-system-office-palette.js";
 import { readColorUsage, slidePartsOf } from "./design-system-office-usage.js";
 import { renderLayoutPictures, type RenderDeckPages } from "./design-system-office-render.js";
 import { OFFICE_TEMPLATE_FILE } from "./project-office-template.js";

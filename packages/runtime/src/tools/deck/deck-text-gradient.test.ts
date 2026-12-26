@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cssGradientAngle, ooxmlGradientAngle } from "../../design/design-system-office-palette.js";
+import { cssGradientAngle, ooxmlGradientAngle } from "../artifact/design-system-office-palette.js";
 import { DECK_TEXT_GRADIENT_SOURCE, type DeckTextGradient } from "./deck-text-gradient.js";
 
 type Parse = (css: string, boxW?: number, boxH?: number) => DeckTextGradient | null;

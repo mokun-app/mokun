@@ -1,7 +1,10 @@
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
-import type { RawPageCapture, RawStyleSample } from "../../design/design-website-page-script.js";
+import type {
+  RawPageCapture,
+  RawStyleSample
+} from "../../tools/browser-verify/website-page-script.js";
 import {
   BrowserPaneBaselines,
   baselineKey

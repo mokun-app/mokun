@@ -1,4 +1,4 @@
-import { MAX_HOLE_PERCENT, MIN_HOLE_PERCENT } from "../design-chart-style.js";
+import { MAX_HOLE_PERCENT, MIN_HOLE_PERCENT } from "../../tools/chart/design-chart-style.js";
 import { withColorMap } from "../design-system-office-color.js";
 import { cssColor, type ColorScope } from "./colors.js";
 import type { RenderEnv } from "./env.js";
@@ -8,7 +8,7 @@ import { EMPTY, at, attr, childElements, firstChild, numAttr, type XmlElement } 
 
 /**
  * The look a chart part states for itself, as the fields of a chart
- * declaration (`design/design-chart-style.ts`): bar gap and overlap, doughnut
+ * declaration (`tools/chart/design-chart-style.ts`): bar gap and overlap, doughnut
  * hole, the chart's text, plot area fill, value label placement and format, and
  * the value axis' units. Colors resolve through the part's own color map.
  */

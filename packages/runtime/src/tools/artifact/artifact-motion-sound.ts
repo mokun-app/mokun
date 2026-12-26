@@ -14,10 +14,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 
-import {
-  renderMotionSoundtrack,
-  type MotionSoundtrackInput
-} from "../../design/motion-sound/index.js";
+import { renderMotionSoundtrack, type MotionSoundtrackInput } from "./motion-sound/index.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { renderDeadline } from "../browser-verify/render-page.js";
 import { MOTION_READY_BOUND_MS } from "./artifact-video-capture.js";

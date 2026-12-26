@@ -2,7 +2,7 @@ import path from "node:path";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { IPC_CHAT_FILE_METHODS, type IpcActionResult, type IpcMethod } from "../protocol.js";
 import { disconnectCopy } from "../../chat/artifact-copies-index.js";
-import { pageLineageRoot } from "../../chat/artifact-lineage.js";
+import { pageLineageRoot } from "../../tools/artifact/artifact-lineage.js";
 import {
   listChatFiles,
   listProjectArtifacts,
@@ -34,7 +34,7 @@ import { boardFlows } from "../../design/design-board-flow.js";
 import { isDesignDevice } from "../../contracts/design-devices.js";
 import { designDeckThumbnail, designPageThumbnail } from "../../design/design-thumbnails.js";
 import { readPageDesignTokens, readPageDesignTweaks } from "../../design/design-page-tokens.js";
-import { readPageDeckSlideNotes } from "../../design/design-deck-notes.js";
+import { readPageDeckSlideNotes } from "../../tools/artifact/design-deck-notes.js";
 import { designFailure, refusalFailure } from "../../design/design-error.js";
 import { resolveReviewPage, type ReviewPage } from "./design-page-edit.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";

@@ -8,7 +8,7 @@ import {
   rec,
   str,
   type FigTree
-} from "./fig-nodes.js";
+} from "../tools/artifact/fig-nodes.js";
 
 /**
  * What a Figma file holds besides tokens: its components (component sets

@@ -23,7 +23,7 @@ import { scaleToolBudget } from "../utils/tool-call-context.js";
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../utils/text-segmentation.js";
 import { countTokens } from "../utils/tokenizer.js";
 import { isRecord } from "../utils/unknown-record.js";
-import { VOID_TAGS } from "./design-html-tree.js";
+import { VOID_TAGS } from "../utils/html-tree.js";
 import { budgetSelection, mergeRanges, sourceOuterRange } from "./design-selection-context.js";
 import { formatDesignViewState, type DesignViewState } from "./design-view-state.js";
 

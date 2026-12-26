@@ -5,7 +5,7 @@
  * as. Read-only: nothing on the page is changed.
  */
 
-import { PAGE_SCRIPT, type RawPageCapture } from "../../design/design-website-page-script.js";
+import { PAGE_SCRIPT, type RawPageCapture } from "../browser-verify/website-page-script.js";
 import type { BaselineDevice } from "./browser-pane-baselines.js";
 import { screenshotActiveTab } from "./browser-pane-host-state.js";
 import type { BrowserPanePageSession } from "./browser-pane-page-session.js";

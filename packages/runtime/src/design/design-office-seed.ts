@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import type { LineageSource } from "../chat/artifact-lineage.js";
+import type { LineageSource } from "../tools/artifact/artifact-lineage.js";
 import { CHAT_ARTIFACTS_DIR, chatSessionRoot } from "../workspace/chat-session-layout.js";
 import { MAX_DOCUMENT_SOURCE_BYTES } from "../tools/document/source-admission.js";
 import { OoxmlPackage } from "../tools/office-edit/ooxml-package.js";

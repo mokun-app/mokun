@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { findWorkspaceFiles } from "../../workspace/workspace-scan-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { declarationsOf, styleRules } from "../design-css-rules.js";
+import { declarationsOf, styleRules } from "../../utils/css-rules.js";
 import { contrastRatio } from "../../utils/design-system-contrast.js";
 import { parseDesignTokensCss } from "../design-system-tokens.js";
 import { tokenKind } from "../design-tokens.js";

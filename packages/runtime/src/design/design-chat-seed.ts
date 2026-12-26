@@ -11,7 +11,7 @@ import {
 import path from "node:path";
 import { isPathInsideOrSame } from "@mokun/core";
 
-import { readEntryLineages, type LineageSource } from "../chat/artifact-lineage.js";
+import { readEntryLineages, type LineageSource } from "../tools/artifact/artifact-lineage.js";
 import { readHtmlTitle } from "../chat/chat-artifact-previews.js";
 import {
   isDesignSeedablePage,

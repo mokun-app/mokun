@@ -12,7 +12,7 @@ import { lstatSync, readFileSync, rmSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 
-import type { RawPageCapture } from "../../design/design-website-page-script.js";
+import type { RawPageCapture } from "../browser-verify/website-page-script.js";
 import { sessionTaskStateDir } from "../../agent/workplan/store.js";
 import { writeFileAtomic } from "../../utils/atomic-write.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";

@@ -1,5 +1,5 @@
 /**
- * A chart a deck page declared (`design/design-chart-declaration.ts`) as the
+ * A chart a deck page declared (`tools/chart/design-chart-declaration.ts`) as the
  * arguments of a native PowerPoint chart: `slide.addChart(type, data, options)`
  * with the declared data in its data sheet and the page's own look — fonts,
  * text and grid colours, series colours — in place of a library default. The
@@ -12,8 +12,8 @@ import type {
   DesignChartDeclaration,
   DesignChartLegend,
   DesignChartShape
-} from "../../design/design-chart-declaration.js";
-import type { DesignChartLabelPosition } from "../../design/design-chart-style.js";
+} from "../chart/design-chart-declaration.js";
+import type { DesignChartLabelPosition } from "../chart/design-chart-style.js";
 import { chartData, numberFormat, type PptxChartSeries } from "../chart/chart-pptx-data.js";
 
 /** The chart element's box in the slide's pixel space. */

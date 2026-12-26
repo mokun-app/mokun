@@ -330,7 +330,7 @@ final class DesignTabStore {
 
     // MARK: - Create
 
-    /// The runtime's output type for capturing a design system (`design/design-project.ts`).
+    /// The runtime's output type for capturing a design system (`tools/artifact/design-project.ts`).
     static let designSystemOutputType = "design_system"
 
     /// Back to the composer with the brief focused (after a template or system pick).

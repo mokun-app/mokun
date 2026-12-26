@@ -1,5 +1,5 @@
 import { COMPONENT_MARK } from "./design-system-components.js";
-import { parseHtmlTree, type HtmlChild, type HtmlElement } from "./design-html-tree.js";
+import { parseHtmlTree, type HtmlChild, type HtmlElement } from "../utils/html-tree.js";
 
 /**
  * The `data-component` mark of a component snippet: written into the start tags

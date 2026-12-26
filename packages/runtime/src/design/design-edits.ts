@@ -23,16 +23,17 @@
  * Pure string functions.
  */
 
-import { isBalancedCssValue, isSafeCssPiece } from "./design-css-value.js";
+import { isBalancedCssValue, isSafeCssPiece } from "../tools/chart/design-css-value.js";
 import { SPACING_SIDES, type DirectEdit } from "./design-direct-edit.js";
 import { directEditPatches } from "./design-direct-edits.js";
 import { DESIGN_EDITS_STYLE_ID, EDITABLE_STYLE_PROPERTIES } from "./design-edit-properties.js";
-import { parseEditSelector } from "./design-edit-selector.js";
+import { parseEditSelector } from "../tools/artifact/design-edit-selector.js";
 import { refuse, type DesignRefusal } from "./design-error.js";
-import { readRootAttributes, setRootAttribute } from "./design-html-attribute.js";
-import { documentParts, parseHtmlTree } from "./design-html-tree.js";
+import { setRootAttribute } from "./design-html-attribute.js";
+import { readRootAttributes } from "../utils/html-root-attributes.js";
+import { documentParts, parseHtmlTree } from "../utils/html-tree.js";
 import { reorderSiblings } from "./design-reorder.js";
-import { selectElements } from "./design-html-select.js";
+import { selectElements } from "../tools/artifact/design-html-select.js";
 import { isSystemSwitchToken } from "./design-system-marker.js";
 import {
   editAttribute,

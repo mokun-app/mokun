@@ -9,7 +9,7 @@ import { readTemplateStructure } from "./design-system-office-catalog.js";
 import { applyColorOps } from "./design-system-office-color.js";
 import { emptyCensus } from "./design-system-office-fonts.js";
 import { readOfficeImport } from "./design-system-office.js";
-import { buildPalette, cssGradientAngle } from "./design-system-office-palette.js";
+import { buildPalette, cssGradientAngle } from "../tools/artifact/design-system-office-palette.js";
 import { readColorUsage, type OfficeColorUsage } from "./design-system-office-usage.js";
 import {
   parseDesignTokens,

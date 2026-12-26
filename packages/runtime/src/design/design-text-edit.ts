@@ -7,15 +7,15 @@
  */
 
 import { decodeEntities } from "../utils/html-to-markdown.js";
-import { parseEditSelector } from "./design-edit-selector.js";
+import { parseEditSelector } from "../tools/artifact/design-edit-selector.js";
 import { refuse, type DesignRefusal } from "./design-error.js";
 import {
   RAW_TEXT_TAGS,
   parseHtmlTree,
   type HtmlElement,
   type HtmlText
-} from "./design-html-tree.js";
-import { selectElements, visibleTextNodes } from "./design-html-select.js";
+} from "../utils/html-tree.js";
+import { selectElements, visibleTextNodes } from "../tools/artifact/design-html-select.js";
 import { TEXT_RUN_INLINE_TAGS } from "./design-edit-properties.js";
 
 export interface TextEdit {

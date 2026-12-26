@@ -8,7 +8,7 @@ import {
   DESIGN_OUTPUT_TYPE_PRESENTATION,
   type DesignOutputTypePresentation,
   type DesignProjectFact
-} from "./design-project.js";
+} from "../tools/artifact/design-project.js";
 import {
   DESIGN_OUTPUT_TYPES,
   isDesignOutputType,

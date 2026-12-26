@@ -1,4 +1,4 @@
-import type { RawPageCapture, RawStyleSample } from "./design-website-page-script.js";
+import type { RawPageCapture, RawStyleSample } from "./website-page-script.js";
 
 /**
  * Raw measurements of a captured page → the `extracted.json` a design-system

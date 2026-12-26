@@ -28,7 +28,7 @@ import {
   type SandboxRootSource
 } from "../../sandbox-roots.js";
 import { loadWhiteboardSpec } from "../../artifact/artifact-save.js";
-import { pageMedium } from "../../../design/design-project-fact.js";
+import { pageMedium } from "../../artifact/page-medium.js";
 import {
   outlineWhiteboard,
   whiteboardHints,

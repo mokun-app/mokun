@@ -27,7 +27,7 @@ import {
   inspectRenderedPage,
   type RenderedPageInspection
 } from "../../tools/browser-verify/render-export.js";
-import { PAGE_MEDIUM_ATTRIBUTE, pageMedium } from "../../design/design-project-fact.js";
+import { PAGE_MEDIUM_ATTRIBUTE, pageMedium } from "../../tools/artifact/page-medium.js";
 import { isDesignOutputType, type DesignOutputType } from "../../contracts/design-output-type.js";
 import { isMotionOutputType } from "../../tools/artifact/artifact-video.js";
 import {
@@ -44,7 +44,7 @@ import {
 import { assessWriteStructure } from "../../tools/workspace-write/structural-validation.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
-import { isCompleteHtmlPage } from "../../design/design-html-tree.js";
+import { isCompleteHtmlPage } from "../../utils/html-tree.js";
 
 /** Tools whose renderer already inspects the page it saves. */
 const RENDERER_CHECKED_TOOLS = new Set(["create_whiteboard_artifact"]);

@@ -1,5 +1,5 @@
-import { contrastRatio, relativeLuminance } from "../utils/design-system-contrast.js";
-import type { KiwiValue } from "./fig-kiwi.js";
+import { contrastRatio, relativeLuminance } from "../../utils/design-system-contrast.js";
+import type { KiwiValue } from "../../design/fig-kiwi.js";
 
 /**
  * Typed reads over a decoded Figma document (`fig-file.ts`): the node list as

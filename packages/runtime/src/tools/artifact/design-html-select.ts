@@ -9,8 +9,8 @@ import {
   type SelectorCompound,
   type SelectorPart
 } from "./design-edit-selector.js";
-import { cssEscapeIdentifier } from "../tools/browser-pane/browser-pane-pick-reference.js";
-import { RAW_TEXT_TAGS, type HtmlElement, type HtmlText } from "./design-html-tree.js";
+import { cssEscapeIdentifier } from "../browser-pane/browser-pane-pick-reference.js";
+import { RAW_TEXT_TAGS, type HtmlElement, type HtmlText } from "../../utils/html-tree.js";
 
 const lowerClassList = (el: HtmlElement): string[] =>
   (el.attrs.get("class") ?? "").split(/\s+/).filter(Boolean);

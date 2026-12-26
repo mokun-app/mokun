@@ -5,7 +5,7 @@ import { writeFileAtomic } from "../utils/atomic-write.js";
 import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 import { automationOfLibraryRef } from "./agent-run-layout.js";
 import { isRecord } from "../utils/unknown-record.js";
-import type { Lineage } from "./artifact-lineage.js";
+import type { Lineage } from "../tools/artifact/artifact-lineage.js";
 
 /**
  * Where a project-library file came from, as one structured fact a client can

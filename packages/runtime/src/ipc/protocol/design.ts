@@ -1,4 +1,4 @@
-import type { Lineage } from "../../chat/artifact-lineage.js";
+import type { Lineage } from "../../tools/artifact/artifact-lineage.js";
 import type { DesignErrorCode } from "../../design/design-error.js";
 import type { DesignPackCatalog } from "../../design/design-pack.js";
 import type { DesignPageChange } from "./design-history-methods.js";
@@ -538,7 +538,7 @@ export interface IpcDesignMethods extends IpcDesignHistoryMethods {
     params: { sessionId: string; path: string };
     result: {
       success: boolean;
-      slides?: import("../../design/design-deck-notes.js").DeckSlideNotes[];
+      slides?: import("../../tools/artifact/design-deck-notes.js").DeckSlideNotes[];
       error?: string;
     } & DesignResultCode;
   };

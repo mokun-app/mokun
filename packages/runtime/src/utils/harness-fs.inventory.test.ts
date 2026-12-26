@@ -22,7 +22,7 @@ const MIGRATED_DIR_WRITERS = [
   "tools/session-worktree.ts",
   "agent/workplan/store.ts",
   "chat/artifact-comments.ts",
-  "chat/artifact-lineage.ts",
+  "tools/artifact/artifact-lineage.ts",
   "design/design-cover.ts",
   "design/design-handoff.ts",
   "design/design-thumbnails.ts",
@@ -141,7 +141,10 @@ const REVIEWED_RAW_READS = new Map<string, string>([
     "chat/artifact-comments.ts",
     "chat library below Mokun's own state dir, not a cloned repository"
   ],
-  ["chat/artifact-lineage.ts", "chat library below Mokun's own state dir, not a cloned repository"],
+  [
+    "tools/artifact/artifact-lineage.ts",
+    "chat library below Mokun's own state dir, not a cloned repository"
+  ],
   ["design/design-cover.ts", "design units below the chat library, not a cloned repository"],
   ["design/design-thumbnails.ts", "design units below the chat library, not a cloned repository"],
   ["design/design-handoff.ts", "owner marker of a folder the handoff itself owns"],
@@ -508,7 +511,7 @@ describe("host readers fed by a request path", () => {
     const serving = [
       "tools/workspace/workspace-static-serve.ts",
       "tools/browser-verify/artifact-page.ts",
-      "design/design-content-key.ts"
+      "tools/artifact/design-content-key.ts"
     ];
     for (const rel of serving) {
       const source = readFileSync(path.join(SRC, rel), "utf8");

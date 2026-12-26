@@ -1,7 +1,7 @@
 /**
  * Which file a page's relative reference reaches: the one rule behind both the
  * asset server a rendered page loads from (`artifact-page.ts`) and the content
- * key of a picture drawn from it (`design/design-content-key.ts`), so a key
+ * key of a picture drawn from it (`tools/artifact/design-content-key.ts`), so a key
  * covers exactly the files the page can load.
  */
 

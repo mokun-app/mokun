@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { writeFileAtomic } from "../utils/atomic-write.js";
-import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
-import { noteSuppressedError } from "../utils/unknown-error.js";
-import { isRecord } from "../utils/unknown-record.js";
-import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
-import { chatProjectLibraryRoot, chatSessionRoot } from "../workspace/chat-session-layout.js";
-import { isValidSessionId } from "../workspace/session-id.js";
+import { writeFileAtomic } from "../../utils/atomic-write.js";
+import { latinEquivalentCutIndex } from "../../utils/text-segmentation.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { isRecord } from "../../utils/unknown-record.js";
+import { openHarnessOwnedDirSync } from "../../utils/harness-fs.js";
+import { chatProjectLibraryRoot, chatSessionRoot } from "../../workspace/chat-session-layout.js";
+import { isValidSessionId } from "../../workspace/session-id.js";
 
 /**
  * Lineage: where a copied artifact unit came from, kept with the copy in

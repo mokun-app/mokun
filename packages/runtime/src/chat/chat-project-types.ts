@@ -1,4 +1,4 @@
-import type { DesignProjectFact } from "../design/design-project.js";
+import type { DesignProjectFact } from "../tools/artifact/design-project.js";
 
 export interface ProjectRecord {
   id: string;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { readDeckSlideNotes } from "./design-deck-notes.js";
+import { readDeckSlideNotes } from "../tools/artifact/design-deck-notes.js";
 import { editDeckNotes } from "./design-deck-notes-edit.js";
 import { applyDesignEdit } from "./design-edits.js";
 

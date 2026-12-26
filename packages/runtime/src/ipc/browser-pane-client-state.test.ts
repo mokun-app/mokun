@@ -6,7 +6,7 @@ import { getShellManager, killAllShellTasks } from "../tools/shell/shell-task-ma
 import type { BrowserPaneHost } from "../tools/browser-pane/browser-pane-host.js";
 import type { BrowserPaneState } from "../tools/browser-pane/browser-pane-types.js";
 import { BrowserPaneBaselines, baselineKey } from "../tools/browser-pane/browser-pane-baselines.js";
-import type { RawPageCapture } from "../design/design-website-page-script.js";
+import type { RawPageCapture } from "../tools/browser-verify/website-page-script.js";
 import { browserPaneClientState } from "./browser-pane-client-state.js";
 
 afterEach(() => killAllShellTasks());

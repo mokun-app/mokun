@@ -3,7 +3,7 @@ import { unescapeXml, type OoxmlPackage } from "../tools/office-edit/ooxml-packa
 import { rels } from "../tools/office-edit/pptx-template-master.js";
 import type { TemplateStructure } from "./design-system-office-catalog.js";
 import { prepareIconSvg, type PreparedIcon } from "./design-system-office-icons-svg.js";
-import { sha256 } from "./design-content-key.js";
+import { sha256 } from "../tools/artifact/design-content-key.js";
 import { formatHtml } from "./design-html-format.js";
 import { designWarning, type DesignWarning } from "./design-warning.js";
 import {
@@ -12,7 +12,7 @@ import {
   type PhInfo
 } from "./office-slide-html/placeholders.js";
 import { slideInheritance } from "./office-slide-html/slide.js";
-import type { ColorToken } from "./design-system-office-palette.js";
+import type { ColorToken } from "../tools/artifact/design-system-office-palette.js";
 import { slidePartsOf } from "./design-system-office-usage.js";
 import { attrOf, GroupScales, numAttr, tail, walkTags } from "./design-system-office-xml.js";
 import { truncate } from "../utils/text-utils.js";

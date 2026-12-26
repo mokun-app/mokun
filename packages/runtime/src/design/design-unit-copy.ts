@@ -23,7 +23,7 @@ import {
   type LineageBase,
   type LineageSource,
   type LineageTarget
-} from "../chat/artifact-lineage.js";
+} from "../tools/artifact/artifact-lineage.js";
 import { looseArtifactFiles } from "../tools/artifact/artifact-loose-files.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
@@ -36,7 +36,7 @@ import { trimLeading, trimTrailing } from "../utils/char-trim.js";
  * knows a loose page travels with the local files it references, that comment
  * pins travel with their page and a whiteboard with its board spec while
  * thumbnails and the rest of `.mokun/` stay with the chat, and that every copy gets its lineage record
- * (`chat/artifact-lineage.ts`) with the source's version at copy time.
+ * (`tools/artifact/artifact-lineage.ts`) with the source's version at copy time.
  */
 
 const HTML_PAGE = /\.html?$/i;

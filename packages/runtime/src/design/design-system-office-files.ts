@@ -1,7 +1,7 @@
 import type { ThemeScheme } from "../tools/office-edit/template-theme.js";
 import type { TemplateAsset } from "./design-system-office-assets.js";
 import type { TemplateStructure } from "./design-system-office-catalog.js";
-import { paletteLines, type Palette } from "./design-system-office-palette.js";
+import { paletteLines, type Palette } from "../tools/artifact/design-system-office-palette.js";
 import {
   COMPONENTS_FILE,
   componentItem,

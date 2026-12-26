@@ -5,7 +5,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { renderMotionSoundtrack } from "../../design/motion-sound/index.js";
+import { renderMotionSoundtrack } from "./motion-sound/index.js";
 import { audioFramesWithin, parseWavPcm } from "./artifact-video-audio.js";
 import type { VideoCapture } from "./artifact-video-capture.js";
 import { encodeMp4, ffmpegMp4Args, findFfmpeg, pickH264Encoder } from "./artifact-video-encode.js";

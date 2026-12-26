@@ -11,7 +11,10 @@
  * `mokun/chat-folder` source (`agent/context-epoch/sources/chat-folder.ts`).
  */
 
-import { designProjectSummaryLine, type DesignProjectFact } from "../design/design-project.js";
+import {
+  designProjectSummaryLine,
+  type DesignProjectFact
+} from "../tools/artifact/design-project.js";
 import { trimTrailing } from "../utils/char-trim.js";
 import { designProjectSentinel } from "../contracts/design-project-sentinel.js";
 
@@ -26,7 +29,7 @@ export interface ChatWorkspaceSummaryHead {
   /** The project folder holds a manifest — the fact `update_project_instructions` and `save_project_document` need. */
   hasProjectManifest?: boolean;
   linkedProjectNames?: ReadonlyArray<string>;
-  /** Set for Design tab projects (`design/design-project.ts`). */
+  /** Set for Design tab projects (`tools/artifact/design-project.ts`). */
   design?: DesignProjectFact | null;
 }
 

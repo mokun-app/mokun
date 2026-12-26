@@ -20,7 +20,7 @@ import type { AppSettings } from "../../settings/app-settings.js";
 import type { MemoryContextInjector } from "../../memory/memory-context-injector.js";
 import type { MemoryService } from "../../memory/memory-service.js";
 import type { SkillService } from "../../skills/service.js";
-import type { DesignProjectFact } from "../../design/design-project.js";
+import type { DesignProjectFact } from "../../tools/artifact/design-project.js";
 import type { MemoryProjectScope } from "../../memory/memory-injection-config.js";
 
 import {

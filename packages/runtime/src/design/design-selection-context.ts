@@ -15,10 +15,10 @@ import {
 } from "../tools/browser-pane/browser-pane-pick-reference.js";
 import { scaleToolBudget } from "../utils/tool-call-context.js";
 import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
-import { deckSlidesAt } from "./design-deck-notes.js";
-import { parseEditSelector } from "./design-edit-selector.js";
-import { selectElements } from "./design-html-select.js";
-import { parseHtmlTree, VOID_TAGS } from "./design-html-tree.js";
+import { deckSlidesAt } from "../tools/artifact/design-deck-notes.js";
+import { parseEditSelector } from "../tools/artifact/design-edit-selector.js";
+import { selectElements } from "../tools/artifact/design-html-select.js";
+import { parseHtmlTree, VOID_TAGS } from "../utils/html-tree.js";
 
 /**
  * Markup of the whole selection at the core default window: about thirty

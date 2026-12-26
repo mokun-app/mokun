@@ -7,7 +7,10 @@ import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { contrastOn } from "./design-on-roles.js";
 import { writeProjectDesignSystem } from "./design-pack-system-write.js";
-import { designProjectSummaryLine, normalizeDesignProjectFact } from "./design-project.js";
+import {
+  designProjectSummaryLine,
+  normalizeDesignProjectFact
+} from "../tools/artifact/design-project.js";
 import { opaqueHexColor } from "./design-system-compose.js";
 import {
   readDesignSystem,

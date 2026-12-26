@@ -13,7 +13,12 @@ import path from "node:path";
 import { looseArtifactFiles } from "../tools/artifact/artifact-loose-files.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { loadCopiesIndex, recordCopy } from "./artifact-copies-index.js";
-import { LINEAGE_FILE, readLineage, writeLineage, type Lineage } from "./artifact-lineage.js";
+import {
+  LINEAGE_FILE,
+  readLineage,
+  writeLineage,
+  type Lineage
+} from "../tools/artifact/artifact-lineage.js";
 import { keptLocation, recordKeptMoves, type KeptMove } from "../workspace/chat-kept.js";
 import { libraryNameFor, promotionUnit, resolveChatFileRef } from "./chat-files.js";
 import {

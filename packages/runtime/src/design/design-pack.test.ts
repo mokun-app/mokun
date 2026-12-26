@@ -26,7 +26,7 @@ import {
   DESIGN_OUTPUT_TYPE_PRESENTATION,
   designProjectSummaryLine,
   normalizeDesignProjectFact
-} from "./design-project.js";
+} from "../tools/artifact/design-project.js";
 import { DESIGN_OUTPUT_TYPES } from "../contracts/design-output-type.js";
 
 const AUTHORED = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../design-pack");

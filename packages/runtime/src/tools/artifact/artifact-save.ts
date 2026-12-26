@@ -22,11 +22,7 @@ import {
   type ArtifactManifest,
   type ArtifactQualityReport
 } from "./artifact-manifest.js";
-import {
-  declaredPageMedium,
-  readDesignProjectFact,
-  resolvePageMedium
-} from "../../design/design-project-fact.js";
+import { declaredPageMedium, readDesignProjectFact, resolvePageMedium } from "./page-medium.js";
 import {
   buildWhiteboardDocument,
   readWhiteboardDocument

@@ -1,4 +1,4 @@
-import { documentParts } from "./design-html-tree.js";
+import { documentParts } from "../utils/html-tree.js";
 import { PROJECT_DESIGN_SYSTEM_DIR } from "./design-pack.js";
 import { designSystemRefs } from "./design-system-page-copy.js";
 import { topLevelStylesheets } from "./project-design-system.js";

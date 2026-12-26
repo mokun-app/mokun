@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { copyArtifactUnit, writeUnitLineage } from "../design/design-unit-copy.js";
+import { copyArtifactUnit, writeUnitLineage } from "../../design/design-unit-copy.js";
 import {
   lineageCovering,
   normalizeLineageSource,
@@ -12,9 +12,9 @@ import {
   writeLineage,
   type Lineage
 } from "./artifact-lineage.js";
-import { listChatArtifactPreviews } from "./chat-artifact-previews.js";
-import { listChatFiles, listProjectArtifacts } from "./chat-files.js";
-import { chatSessionRoot } from "../workspace/chat-session-layout.js";
+import { listChatArtifactPreviews } from "../../chat/chat-artifact-previews.js";
+import { listChatFiles, listProjectArtifacts } from "../../chat/chat-files.js";
+import { chatSessionRoot } from "../../workspace/chat-session-layout.js";
 
 function write(file: string, text: string): void {
   mkdirSync(path.dirname(file), { recursive: true });
