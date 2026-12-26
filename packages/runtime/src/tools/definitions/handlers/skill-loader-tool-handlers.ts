@@ -46,6 +46,49 @@ export interface SkillLoaderToolDeps extends SandboxRootSource {
   noteSkillFileRead?: (relativePath: string) => string | null;
 }
 
+async function enableMcpServer(
+  args: Record<string, unknown>,
+  deps: SkillLoaderToolDeps
+): Promise<string> {
+  const server = typeof args.server === "string" ? args.server.trim() : "";
+  const reason = typeof args.reason === "string" ? args.reason.trim() : undefined;
+  if (!server) throw new Error("enable_mcp_server requires server");
+  if (!deps.enableMcpServerForTask) {
+    return JSON.stringify({
+      success: false,
+      error: "MCP lazy loading is not available in this runtime."
+    });
+  }
+  return await deps.enableMcpServerForTask(server, reason);
+}
+
+/** `load_skill`: the verdict, followed by the skill's body when it fit the budget. */
+async function loadSkillForCall(
+  args: Record<string, unknown>,
+  deps: SkillLoaderToolDeps
+): Promise<string> {
+  const skillId =
+    typeof args.skill_id === "string"
+      ? args.skill_id.trim()
+      : typeof args.name === "string"
+        ? args.name.trim()
+        : "";
+  if (!skillId) throw new Error("load_skill requires skill_id");
+  if (!deps.loadSkill) {
+    return JSON.stringify({
+      success: false,
+      error: "Skill loading is not available in this runtime."
+    });
+  }
+  const { body, ...result } = await deps.loadSkill(skillId);
+  // The body is the tool result, so it lands in history where the skill was
+  // loaded and the request prefix stays untouched.
+  if (!result.success) return JSON.stringify(result);
+  return body
+    ? `${result.message}\n\n${body}`
+    : `${result.message}\nIts instructions could not be placed in the conversation (budget or unreadable file): read SKILL.md with read_skill_file.`;
+}
+
 /** Dispatch skill/MCP lazy-loading tools. Returns null when `name` is not handled here. */
 export async function handleSkillLoaderTool(
   name: string,
@@ -55,41 +98,9 @@ export async function handleSkillLoaderTool(
 ): Promise<string | null> {
   if (!SKILL_LOADER_TOOL_NAMES.has(name)) return null;
 
-  if (name === "enable_mcp_server") {
-    const server = typeof args.server === "string" ? args.server.trim() : "";
-    const reason = typeof args.reason === "string" ? args.reason.trim() : undefined;
-    if (!server) throw new Error("enable_mcp_server requires server");
-    if (!deps.enableMcpServerForTask) {
-      return JSON.stringify({
-        success: false,
-        error: "MCP lazy loading is not available in this runtime."
-      });
-    }
-    return await deps.enableMcpServerForTask(server, reason);
-  }
+  if (name === "enable_mcp_server") return enableMcpServer(args, deps);
 
-  if (name === "load_skill") {
-    const skillId =
-      typeof args.skill_id === "string"
-        ? args.skill_id.trim()
-        : typeof args.name === "string"
-          ? args.name.trim()
-          : "";
-    if (!skillId) throw new Error("load_skill requires skill_id");
-    if (!deps.loadSkill) {
-      return JSON.stringify({
-        success: false,
-        error: "Skill loading is not available in this runtime."
-      });
-    }
-    const { body, ...result } = await deps.loadSkill(skillId);
-    // The body is the tool result, so it lands in history where the skill was
-    // loaded and the request prefix stays untouched.
-    if (!result.success) return JSON.stringify(result);
-    return body
-      ? `${result.message}\n\n${body}`
-      : `${result.message}\nIts instructions could not be placed in the conversation (budget or unreadable file): read SKILL.md with read_skill_file.`;
-  }
+  if (name === "load_skill") return loadSkillForCall(args, deps);
 
   const relativePath = typeof args.path === "string" ? args.path.trim() : "";
   if (!relativePath) throw new Error("read_skill_file requires path");

@@ -127,6 +127,34 @@ function folderPairs(
   }));
 }
 
+/** The first destination a copy may not write, as the call's failure answer; null when all are fine. */
+function destinationRefusal(
+  pairs: readonly CopyPair[],
+  ctx: SkillFileCopyContext,
+  target: WriteTargetContext
+): string | null {
+  const writeRoots = writeTargetRoots(target);
+  const roots = [ctx.workspaceRoot, ...writeRoots].map((root) => canonicalizeFsPath(root));
+  for (const pair of pairs) {
+    validateWriteTarget(ctx.workspaceRoot, pair.to, writeRoots);
+    // The policy plane judged `to` only; a folder copy places siblings too.
+    const control =
+      consentBearingTarget(pair.to, ctx.workspaceRoot) ?? projectControlEntry(pair.to);
+    if (control) {
+      return failure(
+        `A skill copy never writes ${control} (a consent-bearing project file). Copy to a folder that holds only the template's own files.`
+      );
+    }
+    const link = symlinkOnPath(roots, pair.to);
+    if (link) {
+      return failure(
+        `${displayGrantedPath(link, target)} is a symbolic link — a copy never writes through one. Choose another destination.`
+      );
+    }
+  }
+  return null;
+}
+
 export function copySkillPackagePath(
   skill: SkillPathLookup,
   relativePath: string,
@@ -163,25 +191,8 @@ export function copySkillPackagePath(
       ? folderPairs(skill, rel, dest.absPath, isDirectory(dest.absPath))
       : [{ from: sourceAbs, to: dest.absPath }];
     if (pairs.length === 0) return failure(`${rel} holds no files to copy`);
-    const writeRoots = writeTargetRoots(target);
-    const roots = [ctx.workspaceRoot, ...writeRoots].map((root) => canonicalizeFsPath(root));
-    for (const pair of pairs) {
-      validateWriteTarget(ctx.workspaceRoot, pair.to, writeRoots);
-      // The policy plane judged `to` only; a folder copy places siblings too.
-      const control =
-        consentBearingTarget(pair.to, ctx.workspaceRoot) ?? projectControlEntry(pair.to);
-      if (control) {
-        return failure(
-          `A skill copy never writes ${control} (a consent-bearing project file). Copy to a folder that holds only the template's own files.`
-        );
-      }
-      const link = symlinkOnPath(roots, pair.to);
-      if (link) {
-        return failure(
-          `${displayGrantedPath(link, target)} is a symbolic link — a copy never writes through one. Choose another destination.`
-        );
-      }
-    }
+    const refusal = destinationRefusal(pairs, ctx, target);
+    if (refusal) return refusal;
     const written: string[] = [];
     let bytes = 0;
     for (const pair of pairs) {

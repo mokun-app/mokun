@@ -91,50 +91,55 @@ function normalizeSymbolReplacement(raw: unknown): SymbolReplacement | null {
   };
 }
 
-export async function handleSymbolWriteTool(
-  name: "workspace_replace_symbol" | "workspace_rename_symbol",
-  rawArgs: Record<string, unknown>,
-  deps: SymbolWriteToolDeps
+type ValidateTarget = (rel: string) => ReturnType<typeof validateWriteTarget>;
+
+/** `workspace_replace_symbol`: whole bodies replaced by name; unreadable entries are reported too. */
+async function replaceSymbols(
+  args: Record<string, unknown>,
+  deps: SymbolWriteToolDeps,
+  validate: ValidateTarget
 ): Promise<string> {
   const { workspaceRoot } = deps;
-  const args = canonicalizePathBearingArgs(name, rawArgs);
-  const writeRoots = resolveWriteSandboxRoots(deps);
-  const validate = (rel: string) => validateWriteTarget(workspaceRoot, rel, writeRoots);
-
-  if (name === "workspace_replace_symbol") {
-    // Same physical target the executor write plane checkpointed (write-target.ts).
-    const targetContext = {
-      workspaceRoot,
-      workingFolder: deps.workingFolder ?? null,
-      ...(deps.grants ? { grants: deps.grants } : {}),
-      deliverableScope: deps.deliverableScope ?? null
-    };
-    const coerced = coerceSymbolReplacements(args);
-    const replacements = coerced.replacements.map((replacement) => ({
-      ...replacement,
-      path: resolveWriteTarget(replacement.path, targetContext, "edit").path
-    }));
-    if (replacements.length === 0 && coerced.invalid.length === 0) {
-      return (
-        "Error: workspace_replace_symbol requires replacements[] " +
-        "with {path, symbol, text}, or a single flat {path, symbol, text} call."
-      );
-    }
-    const results = [
-      ...coerced.invalid.map((entry) => ({
-        path: `replacements[${entry.index}]`,
-        success: false,
-        message: entry.message
-      })),
-      ...(await applySymbolReplacements(workspaceRoot, replacements, validate))
-    ];
-    for (const r of results) {
-      if (r.success) notifyWorkspaceAgentEdit(workspaceRoot, r.path, deps.sessionId ?? "");
-    }
-    const allOk = results.every((r) => r.success);
-    return JSON.stringify({ success: allOk, results });
+  // Same physical target the executor write plane checkpointed (write-target.ts).
+  const targetContext = {
+    workspaceRoot,
+    workingFolder: deps.workingFolder ?? null,
+    ...(deps.grants ? { grants: deps.grants } : {}),
+    deliverableScope: deps.deliverableScope ?? null
+  };
+  const coerced = coerceSymbolReplacements(args);
+  const replacements = coerced.replacements.map((replacement) => ({
+    ...replacement,
+    path: resolveWriteTarget(replacement.path, targetContext, "edit").path
+  }));
+  if (replacements.length === 0 && coerced.invalid.length === 0) {
+    return (
+      "Error: workspace_replace_symbol requires replacements[] " +
+      "with {path, symbol, text}, or a single flat {path, symbol, text} call."
+    );
   }
+  const results = [
+    ...coerced.invalid.map((entry) => ({
+      path: `replacements[${entry.index}]`,
+      success: false,
+      message: entry.message
+    })),
+    ...(await applySymbolReplacements(workspaceRoot, replacements, validate))
+  ];
+  for (const r of results) {
+    if (r.success) notifyWorkspaceAgentEdit(workspaceRoot, r.path, deps.sessionId ?? "");
+  }
+  const allOk = results.every((r) => r.success);
+  return JSON.stringify({ success: allOk, results });
+}
 
+/** `workspace_rename_symbol`: the language server's rename, the syntax tree's without one. */
+async function renameSymbol(
+  args: Record<string, unknown>,
+  deps: SymbolWriteToolDeps,
+  validate: ValidateTarget
+): Promise<string> {
+  const { workspaceRoot } = deps;
   const existingSymbol =
     typeof args.existing_symbol === "string" ? args.existing_symbol.trim() : "";
   const newSymbol = typeof args.new_symbol === "string" ? args.new_symbol.trim() : "";
@@ -181,4 +186,18 @@ export async function handleSymbolWriteTool(
       allOk ? undefined : "rename_not_applied"
     )
   );
+}
+
+export async function handleSymbolWriteTool(
+  name: "workspace_replace_symbol" | "workspace_rename_symbol",
+  rawArgs: Record<string, unknown>,
+  deps: SymbolWriteToolDeps
+): Promise<string> {
+  const { workspaceRoot } = deps;
+  const args = canonicalizePathBearingArgs(name, rawArgs);
+  const writeRoots = resolveWriteSandboxRoots(deps);
+  const validate = (rel: string) => validateWriteTarget(workspaceRoot, rel, writeRoots);
+
+  if (name === "workspace_replace_symbol") return replaceSymbols(args, deps, validate);
+  return renameSymbol(args, deps, validate);
 }
