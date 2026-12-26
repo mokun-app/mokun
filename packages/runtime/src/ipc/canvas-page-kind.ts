@@ -18,7 +18,7 @@ import { isRecord } from "../utils/unknown-record.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { artifactFileScopeFor, artifactFsPath } from "./artifact-files.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
-import { isHtmlRef, resolveReviewPage } from "./processors/design-page-edit.js";
+import { isHtmlRef, resolveReviewPage } from "./processors/design-page-access.js";
 import type { IpcActionResult } from "./protocol.js";
 
 export type CanvasPageKind =

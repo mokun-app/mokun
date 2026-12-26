@@ -34,7 +34,7 @@ import {
   resolveDesignPage,
   writeDesignPage,
   type DesignPage
-} from "./design-page-edit.js";
+} from "./design-page-access.js";
 
 const handled = (result: unknown): IpcActionResult => ({ handled: true, result });
 

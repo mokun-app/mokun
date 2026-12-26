@@ -36,7 +36,7 @@ import { designDeckThumbnail, designPageThumbnail } from "../../design/design-th
 import { readPageDesignTokens, readPageDesignTweaks } from "../../design/design-page-tokens.js";
 import { readPageDeckSlideNotes } from "../../tools/artifact/design-deck-notes.js";
 import { designFailure, refusalFailure } from "../../design/design-error.js";
-import { resolveReviewPage, type ReviewPage } from "./design-page-edit.js";
+import { resolveReviewPage, type ReviewPage } from "./design-page-access.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 
 export interface ChatFilesProcessorContext {

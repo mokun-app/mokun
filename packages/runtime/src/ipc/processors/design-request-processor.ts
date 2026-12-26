@@ -33,12 +33,11 @@ import {
   parseQuickEditRequest,
   tryQuickEdit
 } from "./design-quick-edit.js";
+import { designMomentSink, isHtmlRef } from "./design-page-access.js";
 import {
   addDesignSystemToLibrary,
-  designMomentSink,
   designPageVersions,
-  editDesignPage,
-  isHtmlRef
+  editDesignPage
 } from "./design-page-edit.js";
 import { sendArtifactComments } from "./design-comment-send.js";
 import { sendOutcome, type RequestOutcome } from "./design-send-outcome.js";

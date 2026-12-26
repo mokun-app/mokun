@@ -33,7 +33,7 @@ import {
   resolveReviewPage,
   writeDesignPage,
   type ReviewPage
-} from "./design-page-edit.js";
+} from "./design-page-access.js";
 
 const handled = (result: unknown): IpcActionResult => ({ handled: true, result });
 

@@ -33,7 +33,7 @@ import {
   isHtmlRef,
   resolveReviewPage,
   writeDesignPage
-} from "./design-page-edit.js";
+} from "./design-page-access.js";
 
 export const DESIGN_QUICK_EDIT_KIND = "quickEdit";
 
