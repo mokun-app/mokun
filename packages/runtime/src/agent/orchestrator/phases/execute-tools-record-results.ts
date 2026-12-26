@@ -323,7 +323,9 @@ export async function recordToolResults(
 
   const retryAfterEffects = await refreshSurfaceOnMissingTool(host, loopCtx, compactedResults);
   for (const toolCall of regularCalls) {
-    for (const write of extractDirectTextWrites(toolCall)) {
+    for (const write of extractDirectTextWrites(toolCall, {
+      workspaceRoot: host.workspaceRoot
+    })) {
       host.untrustedContentLedger.noteWrite(write.path, write.content);
     }
   }

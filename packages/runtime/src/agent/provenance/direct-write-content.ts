@@ -5,6 +5,8 @@ import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { hostNamedByUser } from "./user-named-hosts.js";
 import { DIRECT_WRITE_READERS, type DirectTextWrite } from "./direct-write-readers.js";
 import { executedWriteArguments } from "./executed-write-arguments.js";
+import type { WriteSite } from "../../tools/workspace-write/write-site.js";
+import { resolveWriteTargetPath } from "./write-target-path.js";
 
 /**
  * The text a write introduces, as provenance judges it: the lines of an edit's
@@ -36,15 +38,23 @@ function urlHost(url: string): string {
   }
 }
 
+/** A write with its target resolved, as the checks classify it. */
+export type ResolvedTextWrite = DirectTextWrite & { aliases?: string[] };
+
 /** Every (target path, written text) pair the call's arguments carry (`direct-write-readers.ts`). */
-export function extractDirectTextWrites(toolCall: ProviderToolCall): DirectTextWrite[] {
+export function extractDirectTextWrites(
+  toolCall: ProviderToolCall,
+  site?: WriteSite
+): ResolvedTextWrite[] {
   const reader = DIRECT_WRITE_READERS[toolCall.function.name];
   if (!reader) return [];
   try {
     const { name, arguments: raw } = toolCall.function;
-    return reader(executedWriteArguments(toolCall), () =>
-      parseNormalizedToolArguments(raw, { toolName: name })
-    );
+    const sent = () => parseNormalizedToolArguments(raw, { toolName: name });
+    return reader(executedWriteArguments(toolCall), sent).flatMap((write) => {
+      const target = resolveWriteTargetPath(write.path, site);
+      return target ? [{ ...write, ...target }] : [];
+    });
   } catch (error) {
     noteSuppressedError("direct-write-content.extractDirectTextWrites", error, "probe");
     return [];

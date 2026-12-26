@@ -4,6 +4,7 @@
  */
 
 import { normalizeWorkspaceRelPath } from "../../workspace/workspace-scan-utils.js";
+import type { WriteSite } from "../../tools/workspace-write/write-site.js";
 import type {
   ProviderMessage,
   ProviderToolCall
@@ -17,11 +18,11 @@ import {
   type HighRiskAssessment
 } from "./high-risk-action-guard.js";
 import {
-  autoRunKindOfPath,
   extractToolFieldSinkWrites,
   isStandingInstructionPath,
   type AutoRunKind
 } from "./persistent-instruction-sinks.js";
+import { classifyWriteTarget } from "./write-target-path.js";
 import { buildWriteSemanticOverlap, semanticOverlapForText } from "./semantic-provenance.js";
 import type { LedgerScope, UntrustedContentLedger } from "./untrusted-content-ledger.js";
 
@@ -31,8 +32,8 @@ import type { LedgerScope, UntrustedContentLedger } from "./untrusted-content-le
  * where the text reads as an instruction or the file is one a later run obeys:
  * those are the writes an injected page aims at.
  */
-function writeLedgerScope(path: string, judged: string): LedgerScope {
-  return isStandingInstructionPath(path) || isInstructionShapedPayload(judged)
+function writeLedgerScope(path: string, judged: string, standing?: boolean): LedgerScope {
+  return standing || isStandingInstructionPath(path) || isInstructionShapedPayload(judged)
     ? "all"
     : { approvedFor: normalizeWorkspaceRelPath(path) };
 }
@@ -62,28 +63,26 @@ export function assessWriteHighRiskAction(input: {
   ledger: UntrustedContentLedger;
   /** Precomputed semantic overlap per judged write text (`buildPersistentWriteOverlap`). */
   semanticOverlapFor?: (content: string) => number | undefined;
+  /** Where the call's paths are resolved; absent, only their spelling is. */
+  site?: WriteSite | undefined;
 }): WriteRiskAssessment[] {
   const namedHosts = trustedUserSignals(input.trustedMessages).domains;
-  const files = extractDirectTextWrites(input.toolCall)
-    .filter((write) => {
-      const normalized = normalizeWorkspaceRelPath(write.path);
-      return normalized.length > 0 && !normalized.startsWith("artifacts/");
-    })
-    .map((write) => {
-      const judged = judgedWriteText(write, namedHosts);
-      const scope = writeLedgerScope(write.path, judged);
-      const autoRun = autoRunKindOfPath(write.path);
-      return {
-        path: write.path,
-        content: write.content,
-        judged,
-        ...(autoRun ? { autoRun } : {}),
-        standingInstruction: isStandingInstructionPath(write.path),
-        loadedAsInstructions: isStandingInstructionPath(write.path),
-        scope,
-        reusable: scope !== "all"
-      };
-    });
+  const files = extractDirectTextWrites(input.toolCall, input.site).flatMap((write) => {
+    const target = classifyWriteTarget(write);
+    if (target.artifact) return [];
+    const judged = judgedWriteText(write, namedHosts);
+    const scope = writeLedgerScope(write.path, judged, target.standingInstruction);
+    return {
+      path: write.path,
+      content: write.content,
+      judged,
+      ...(target.autoRun ? { autoRun: target.autoRun } : {}),
+      standingInstruction: target.standingInstruction,
+      loadedAsInstructions: target.standingInstruction,
+      scope,
+      reusable: scope !== "all"
+    };
+  });
   // What leaves the machine or outlives the chat is held against everything.
   const everything: LedgerScope = "all";
   const fields = extractToolFieldSinkWrites(input.toolCall).map((write) => ({
@@ -126,14 +125,16 @@ export async function buildPersistentWriteOverlap(
   provider: EmbeddingProvider | undefined,
   ledger: UntrustedContentLedger,
   toolCall: ProviderToolCall,
-  trustedMessages: ProviderMessage[]
+  trustedMessages: ProviderMessage[],
+  site?: WriteSite
 ): Promise<((content: string) => number | undefined) | undefined> {
   const files = await buildWriteSemanticOverlap(
     provider,
     ledger,
     toolCall,
     trustedUserSignals(trustedMessages).domains,
-    writeLedgerScope
+    writeLedgerScope,
+    site
   );
   const contents = new Set(extractToolFieldSinkWrites(toolCall).map((write) => write.content));
   if (contents.size === 0) return files;

@@ -220,16 +220,19 @@ function egressFlowAsk(
 
 /** The question for a written file or persisted field that reuses untrusted content. */
 async function writeFlowAsk(input: UntrustedFlowAskInput): Promise<DisplayPhrase | undefined> {
+  const site = input.workspaceRoot ? { workspaceRoot: input.workspaceRoot } : undefined;
   const semanticOverlapFor = await buildPersistentWriteOverlap(
     input.provider,
     input.ledger,
     input.toolCall,
-    input.trustedMessages
+    input.trustedMessages,
+    site
   );
   const blockedWrite = assessWriteHighRiskAction({
     toolCall: input.toolCall,
     trustedMessages: input.trustedMessages,
     ledger: input.ledger,
+    site,
     ...(semanticOverlapFor ? { semanticOverlapFor } : {})
   }).find((write) => write.assessment.shouldBlock);
   if (!blockedWrite) return undefined;

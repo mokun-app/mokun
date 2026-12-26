@@ -290,7 +290,8 @@ function renderSubAgentResult(
     { stripHidden: provenanceClass === "untrusted_origin", defang: true }
   );
   if (provenanceContext) {
-    for (const write of extractDirectTextWrites(toolCall)) {
+    const site = config.cwd ? { workspaceRoot: config.cwd } : undefined;
+    for (const write of extractDirectTextWrites(toolCall, site)) {
       provenanceContext.ledger.noteWrite(write.path, write.content);
     }
     // As in the parent loop: the text the model reads, not the raw output behind it.

@@ -229,16 +229,19 @@ const writeReuse: PerCallGuard = {
     const dialogDecides = facts.hasPermissionChannel && !facts.rules.recordsProvenance;
     if (!provenance || dialogDecides) return undefined;
     const { ledger, trustedMessages } = provenance;
+    const site = { workspaceRoot: facts.workspaceRoot };
     const semanticOverlapFor = await buildPersistentWriteOverlap(
       provenance.embeddingProvider ?? provenanceEmbeddingProvider(),
       ledger,
       call,
-      trustedMessages
+      trustedMessages,
+      site
     );
     const risky = assessWriteHighRiskAction({
       toolCall: call,
       trustedMessages,
       ledger,
+      site,
       ...(semanticOverlapFor ? { semanticOverlapFor } : {})
     });
     return writeReuseFinding(risky, facts.hasPermissionChannel);
