@@ -12,7 +12,8 @@ import {
 } from "../agent/hooks/hook-layers.js";
 import type { SetupMcpServer } from "./setup-bundle-format.js";
 import { exportSetupBundle, listSetupExportCandidates } from "./setup-bundle-export.js";
-import { importSetupBundle, previewSetupBundle } from "./setup-bundle-import.js";
+import { importSetupBundle } from "./setup-bundle-import.js";
+import { previewSetupBundle } from "./setup-bundle-preview.js";
 import { readSetupImports } from "./setup-import-ledger.js";
 
 function write(file: string, content: unknown): void {

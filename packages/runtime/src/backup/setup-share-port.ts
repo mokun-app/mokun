@@ -15,7 +15,8 @@ import type {
   SetupExportCandidates,
   SetupExportSelection
 } from "./setup-bundle-export.js";
-import type { ImportSetupBundleResult, SetupBundlePreview } from "./setup-bundle-import.js";
+import type { ImportSetupBundleResult } from "./setup-bundle-import.js";
+import type { SetupBundlePreview } from "./setup-bundle-preview.js";
 import type { SetupSecretDecision } from "./setup-bundle-secrets.js";
 
 export interface SetupSharePort {

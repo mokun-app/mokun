@@ -212,16 +212,14 @@ function planFileItems(input: ExportSetupBundleInput): PlannedFileItem[] {
   return items;
 }
 
-export function exportSetupBundle(input: ExportSetupBundleInput): ExportSetupBundleResult {
-  const destinationPath = input.destinationPath;
-  if (destinationPath !== undefined && !path.isAbsolute(destinationPath)) {
-    throw new Error("destinationPath must be an absolute path");
-  }
-  const fileItems = planFileItems(input);
+function collectExportFindings(
+  input: ExportSetupBundleInput,
+  fileItems: PlannedFileItem[],
+  hooks: SetupExportCandidates["hooks"]
+) {
   const findings: SetupSecretFinding[] = fileItems.flatMap((item) =>
     scanItemFiles(item.kind, item.name, item.root, item.files)
   );
-  const hooks = input.selection.hooks ? input.candidates.hooks : undefined;
   if (hooks) {
     findings.push(
       ...scanItemFiles("hooks", "", path.dirname(hooks.path), [path.basename(hooks.path)])
@@ -231,19 +229,85 @@ export function exportSetupBundle(input: ExportSetupBundleInput): ExportSetupBun
     .filter((server) => input.selection.mcpServers?.includes(server.name))
     .map((server) => sanitizeSetupMcpServer(server));
   for (const entry of servers) findings.push(...entry.findings);
+  return { findings, servers };
+}
+
+function isLocationExcluded(
+  decisions: ExportSetupBundleInput["decisions"],
+  itemId: string,
+  location: string
+): boolean {
+  return isExcluded(decisions, `${itemId}#${location}`);
+}
+
+function isItemDropped(
+  findings: SetupSecretFinding[],
+  decisions: ExportSetupBundleInput["decisions"],
+  itemId: string
+): boolean {
+  return findings.some(
+    (f) =>
+      f.itemId === itemId &&
+      !f.blocked &&
+      f.kind !== "skill" &&
+      isLocationExcluded(decisions, itemId, f.location)
+  );
+}
+
+/** Copies the kept files of each picked item into `staging` and lists the item in the manifest. */
+function stageFileItems(
+  staging: string,
+  fileItems: PlannedFileItem[],
+  findings: SetupSecretFinding[],
+  decisions: ExportSetupBundleInput["decisions"],
+  manifest: SetupBundleManifest
+): void {
+  for (const item of fileItems) {
+    const itemId = setupItemId(item.kind, item.name);
+    if (
+      item.kind === "skill"
+        ? isLocationExcluded(decisions, itemId, "SKILL.md")
+        : isItemDropped(findings, decisions, itemId)
+    )
+      continue;
+    for (const rel of item.files) {
+      if (item.kind === "skill" && isLocationExcluded(decisions, itemId, rel)) continue;
+      const dest =
+        item.kind === "skill"
+          ? path.join(staging, ...item.bundlePath.split("/"), ...rel.split("/"))
+          : path.join(staging, ...item.bundlePath.split("/"));
+      mkdirSync(path.dirname(dest), { recursive: true });
+      copyFileSync(path.join(item.root, ...rel.split("/")), dest);
+    }
+    if (item.kind === "skill") {
+      manifest.skills.push({
+        name: item.name,
+        dir: item.bundlePath,
+        ...(item.description ? { description: item.description } : {})
+      });
+    } else {
+      manifest[item.kind === "command" ? "commands" : "agents"].push({
+        name: item.name,
+        file: item.bundlePath
+      });
+    }
+  }
+}
+
+export function exportSetupBundle(input: ExportSetupBundleInput): ExportSetupBundleResult {
+  const destinationPath = input.destinationPath;
+  if (destinationPath !== undefined && !path.isAbsolute(destinationPath)) {
+    throw new Error("destinationPath must be an absolute path");
+  }
+  const fileItems = planFileItems(input);
+  const hooks = input.selection.hooks ? input.candidates.hooks : undefined;
+  const { findings, servers } = collectExportFindings(input, fileItems, hooks);
 
   if (undecidedFindings(findings, input.decisions).length > 0) {
     return { status: "needs_decisions", findings };
   }
   if (destinationPath === undefined) return { status: "ready", findings };
   const decisions = input.decisions;
-  const excluded = (itemId: string, location: string) =>
-    isExcluded(decisions, `${itemId}#${location}`);
-  const itemDropped = (itemId: string) =>
-    findings.some(
-      (f) => f.itemId === itemId && !f.blocked && f.kind !== "skill" && excluded(itemId, f.location)
-    );
-
   const staging = makeHostStagingDirSync("mokun-setup-export-");
   try {
     const manifest: SetupBundleManifest = {
@@ -255,36 +319,12 @@ export function exportSetupBundle(input: ExportSetupBundleInput): ExportSetupBun
       agents: [],
       mcpServers: []
     };
-    for (const item of fileItems) {
-      const itemId = setupItemId(item.kind, item.name);
-      if (item.kind === "skill" ? excluded(itemId, "SKILL.md") : itemDropped(itemId)) continue;
-      for (const rel of item.files) {
-        if (item.kind === "skill" && excluded(itemId, rel)) continue;
-        const dest =
-          item.kind === "skill"
-            ? path.join(staging, ...item.bundlePath.split("/"), ...rel.split("/"))
-            : path.join(staging, ...item.bundlePath.split("/"));
-        mkdirSync(path.dirname(dest), { recursive: true });
-        copyFileSync(path.join(item.root, ...rel.split("/")), dest);
-      }
-      if (item.kind === "skill") {
-        manifest.skills.push({
-          name: item.name,
-          dir: item.bundlePath,
-          ...(item.description ? { description: item.description } : {})
-        });
-      } else {
-        manifest[item.kind === "command" ? "commands" : "agents"].push({
-          name: item.name,
-          file: item.bundlePath
-        });
-      }
-    }
+    stageFileItems(staging, fileItems, findings, decisions, manifest);
     for (const entry of servers) {
-      if (!itemDropped(setupItemId("mcp", entry.server.name)))
+      if (!isItemDropped(findings, decisions, setupItemId("mcp", entry.server.name)))
         manifest.mcpServers.push(entry.server);
     }
-    if (hooks && !itemDropped("hooks")) {
+    if (hooks && !isItemDropped(findings, decisions, "hooks")) {
       copyFileSync(hooks.path, path.join(staging, "hooks.json"));
       manifest.hooks = { file: "hooks.json", commandCount: hooks.commandCount };
     }

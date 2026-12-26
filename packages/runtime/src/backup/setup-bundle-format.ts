@@ -10,8 +10,8 @@
  *   hooks.json            the user's hooks (Mokun format), optional
  *
  * MCP entries live inline in the manifest. Export: `setup-bundle-export.ts`;
- * secret findings: `setup-bundle-secrets.ts`; preview + import:
- * `setup-bundle-import.ts`. Unlike the whole-tree backup (`mokun-backup.ts`)
+ * secret findings: `setup-bundle-secrets.ts`; preview:
+ * `setup-bundle-preview.ts`; import: `setup-bundle-import.ts`. Unlike the whole-tree backup (`mokun-backup.ts`)
  * nothing machine-local travels: no sessions, memories, settings or tokens.
  */
 

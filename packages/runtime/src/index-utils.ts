@@ -122,7 +122,8 @@ export {
   type SetupExportCandidates,
   type SetupSkillCandidate
 } from "./backup/setup-bundle-export.js";
-export { importSetupBundle, previewSetupBundle } from "./backup/setup-bundle-import.js";
+export { importSetupBundle } from "./backup/setup-bundle-import.js";
+export { previewSetupBundle } from "./backup/setup-bundle-preview.js";
 export type { SetupMcpServer } from "./backup/setup-bundle-format.js";
 export type { ClaudePluginPort, SetupSharePort } from "./backup/setup-share-port.js";
 export {
