@@ -12,6 +12,7 @@ import type { AgentEventBridge } from "../event-bridge/agent-event-bridge.js";
 import type { SendComposerHost } from "../composer/send-composer-host.js";
 import type { McpTaskToolsHost } from "./mcp-task-tools.js";
 import type { ControllerToolSurface } from "./agent-controller-tool-surface.js";
+import type { RunGoal } from "../policy/run-goal-policy.js";
 import { kvSlotLeaseFor, type KvSlotTicket } from "../kv-slot-session-guard.js";
 import { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
 import { hasSteeredComposerItems } from "../composer-queue.js";
@@ -71,10 +72,45 @@ export class ControllerSessionState {
     return this.currentOrchestrator ?? this.sessionOrchestrator;
   }
 
+  /** The live loop's run goal and how often it was overridden; null outside an active loop. */
+  runGoalState(): { current: RunGoal; overrideCount: number } | null {
+    const loopCtx = this.currentOrchestrator?.run.activeLoopCtx;
+    if (!loopCtx) return null;
+    return { current: loopCtx.runGoal, overrideCount: loopCtx.runGoalOverrideCount };
+  }
+
+  applyRunGoal(goal: RunGoal): void {
+    this.currentOrchestrator?.run.activeLoopCtx?.applyRunGoalOverride(goal);
+  }
+
+  /** The turn state machine's terminal phase; undefined while a run is under way. */
+  lastRunOutcome(): "completed" | "blocked" | "cancelled" | "failed" | undefined {
+    const phase = this.activeOrchestrator()?.turnState?.current;
+    return phase === "completed" ||
+      phase === "blocked" ||
+      phase === "cancelled" ||
+      phase === "failed"
+      ? phase
+      : undefined;
+  }
+
   resetContextEpoch(): void {
     this.contextEpochController.reset();
     this.contextEpochAmbientInputs.clear();
   }
+}
+
+/** Loads the slot KV of the conversation in `store` ahead of its next submit. */
+export function prefetchSessionKvSlot(
+  deps: Pick<AgentControllerDeps, "getProviderBaseUrl" | "getProviderApiKey">,
+  store: AgentStore
+): void {
+  const baseUrl = deps.getProviderBaseUrl?.()?.trim();
+  if (!baseUrl) return;
+  const state = store.getState();
+  kvSlotLeaseFor(baseUrl).prefetch(state.sessionId, deps.getProviderApiKey?.(), {
+    persist: state.incognito !== true
+  });
 }
 
 export interface ControllerHostInput {

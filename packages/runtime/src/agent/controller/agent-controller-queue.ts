@@ -17,31 +17,35 @@ import { ComposerItemTracker } from "../composer/composer-item-tracker.js";
 import { takeSteeredComposerInputs } from "../composer/composer-queue-steer.js";
 import type { SteeredUserInput } from "../orchestrator/types.js";
 import type { SendComposerOptions } from "../composer/send-composer.js";
-import { ControllerToolSurface } from "./agent-controller-tool-surface.js";
-import { ControllerSessionState } from "./agent-controller-session-state.js";
+import type { ControllerToolSurface } from "./agent-controller-tool-surface.js";
+import type { ControllerSessionState } from "./agent-controller-session-state.js";
+
+/** What the composer queue reads and drives on its controller. */
+export interface ComposerQueueHost {
+  store: AgentStore;
+  deps: Pick<AgentControllerDeps, "attachments" | "hookRunner" | "workspaceRoot">;
+  session: ControllerSessionState;
+  /** MCP servers the running submit offers. */
+  toolSurface: Pick<ControllerToolSurface, "taskEnabledMcpServers" | "sessionComposerMcpPins">;
+  /** How many times the user pressed Stop. */
+  stopCount: () => number;
+  /** The full submit pipeline, for a queued item that starts its own run. */
+  send: (input: string, options: SendComposerOptions) => Promise<void>;
+}
 
 /**
  * The composer queue of one conversation: follow-ups, steering, and the notes
- * an idle chat takes without a run. Submitting is the subclass's.
+ * an idle chat takes without a run.
  */
-export abstract class AgentControllerQueue {
-  protected readonly session = new ControllerSessionState();
-  public readonly flushItems = new ComposerItemTracker(() => this.store.getState().composerQueue);
-  /** Bumped by every Stop — a flushed run the user stopped ends the chain. */
-  protected stopCount = 0;
-  protected abstract readonly toolSurface: ControllerToolSurface;
+export class ControllerComposerQueue {
+  readonly flushItems = new ComposerItemTracker(() => this.host.store.getState().composerQueue);
 
-  constructor(
-    public store: AgentStore,
-    protected deps: AgentControllerDeps
-  ) {}
-
-  public abstract sendComposer(input: string, options?: SendComposerOptions): Promise<void>;
+  constructor(private readonly host: ComposerQueueHost) {}
 
   /** Enqueue a follow-up while a turn is generating (FIFO; never replaces). */
   public enqueueComposerFollowUp(item: ComposerQueueItem): void {
     const stamped = withComposerSteerability(item, this.composerSteerContext());
-    this.store.setState((prev) => ({
+    this.host.store.setState((prev) => ({
       ...prev,
       composerQueue: appendComposerQueue(prev.composerQueue, stamped)
     }));
@@ -49,7 +53,7 @@ export abstract class AgentControllerQueue {
 
   /** Remove one queued item, or all of them when `id` is omitted. */
   public clearComposerQueue(id?: string): void {
-    this.store.setState((prev) => ({
+    this.host.store.setState((prev) => ({
       ...prev,
       composerQueue: removeComposerQueueItem(prev.composerQueue, id)
     }));
@@ -58,7 +62,7 @@ export abstract class AgentControllerQueue {
   /** Edit one queued item in place (same id and position). */
   public replaceComposerQueueItem(item: ComposerQueueItem): void {
     const stamped = withComposerSteerability(item, this.composerSteerContext());
-    this.store.setState((prev) => ({
+    this.host.store.setState((prev) => ({
       ...prev,
       composerQueue: replaceComposerQueueItem(prev.composerQueue, stamped)
     }));
@@ -70,15 +74,15 @@ export abstract class AgentControllerQueue {
    * item is sent right away through the full submit pipeline instead.
    */
   public steerComposerQueue(id: string): SteerComposerQueueResult {
-    const queue = this.store.getState().composerQueue;
-    if (!this.store.getState().generating) {
+    const queue = this.host.store.getState().composerQueue;
+    if (!this.host.store.getState().generating) {
       if (!queue?.some((item) => item.id === id)) return { ok: false, reason: "not_found" };
       void this.flushComposerQueue(id);
       return { ok: true, queue: [...queue] };
     }
     const result = steerComposerQueueItem(queue, id, this.composerSteerContext());
     if (!result.ok) return result;
-    this.store.setState((prev) => ({ ...prev, composerQueue: result.queue }));
+    this.host.store.setState((prev) => ({ ...prev, composerQueue: result.queue }));
     return result;
   }
 
@@ -89,11 +93,11 @@ export abstract class AgentControllerQueue {
    */
   public takeSteeredComposerInputs(): Promise<SteeredUserInput[]> {
     return takeSteeredComposerInputs({
-      store: this.store,
-      hookRunner: this.deps.hookRunner ?? undefined,
-      workspaceRoot: this.deps.workspaceRoot,
-      getEpoch: () => this.session.epoch,
-      splitLiveTurn: () => this.session.eventBridge?.splitLiveTurnBeforeSteer()
+      store: this.host.store,
+      hookRunner: this.host.deps.hookRunner ?? undefined,
+      workspaceRoot: this.host.deps.workspaceRoot,
+      getEpoch: () => this.host.session.epoch,
+      splitLiveTurn: () => this.host.session.eventBridge?.splitLiveTurnBeforeSteer()
     });
   }
 
@@ -101,8 +105,8 @@ export abstract class AgentControllerQueue {
   private composerSteerContext(): ComposerSteerContext {
     return {
       activeMcpServers: new Set([
-        ...this.toolSurface.taskEnabledMcpServers,
-        ...this.toolSurface.sessionComposerMcpPins
+        ...this.host.toolSurface.taskEnabledMcpServers,
+        ...this.host.toolSurface.sessionComposerMcpPins
       ])
     };
   }
@@ -111,12 +115,12 @@ export abstract class AgentControllerQueue {
   public async flushComposerQueue(id?: string): Promise<void> {
     return flushComposerQueue(
       {
-        store: this.store,
-        attachments: this.deps.attachments,
+        store: this.host.store,
+        attachments: this.host.deps.attachments,
         flushItems: this.flushItems,
-        epoch: () => this.session.epoch,
-        stopCount: () => this.stopCount,
-        send: (input, options) => this.sendComposer(input, options),
+        epoch: () => this.host.session.epoch,
+        stopCount: this.host.stopCount,
+        send: this.host.send,
         note: (item) => this.noteQueuedItem(item)
       },
       id
@@ -125,21 +129,21 @@ export abstract class AgentControllerQueue {
 
   /** An FYI from another session, kept in this idle chat without a run (`session-message-note.ts`). */
   public noteSessionMessage(text: string, origin: SessionMessageOrigin): void {
-    recordSessionNote(this.store, this.session, text, origin);
+    recordSessionNote(this.host.store, this.host.session, text, origin);
   }
 
   /** Puts FYIs from other sessions that no run took into the transcript (a chat about to be released keeps nothing in its queue). */
   public settlePassiveQueue(): void {
-    settlePassiveQueueItems(this.store, (item) => this.noteQueuedItem(item));
+    settlePassiveQueueItems(this.host.store, (item) => this.noteQueuedItem(item));
   }
 
-  protected noteQueuedItem(item: ComposerQueueItem): void {
+  private noteQueuedItem(item: ComposerQueueItem): void {
     if (item.notice) this.noteHarnessNotice(item.notice, item.text);
     else if (item.fromSession) this.noteSessionMessage(item.text, item.fromSession);
   }
 
   /** A note from the harness to an idle chat: the user reads it in their language, the model reads `text` (`session-message-note.ts`). */
   public noteHarnessNotice(notice: NonNullable<ComposerQueueItem["notice"]>, text: string): void {
-    recordHarnessNote(this.store, this.session, notice, text);
+    recordHarnessNote(this.host.store, this.host.session, notice, text);
   }
 }

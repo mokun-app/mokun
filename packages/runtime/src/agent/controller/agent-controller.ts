@@ -3,19 +3,18 @@ import type { ToolDescriptor } from "../sub-agent.js";
 import type { WarmTurnSurface } from "../side-call/warm-side-call.js";
 import type { AgentStore, StoreMessage } from "../store/agent-store.js";
 import type { AgentControllerDeps } from "./agent-controller-deps.js";
-import { cancelAllPermissionAsks } from "../permission/permission-ask-queue.js";
-import { kvSlotLeaseFor } from "../kv-slot-session-guard.js";
-import { cancelAllUserInputAsks } from "../user-input-ask-queue.js";
-import { settlePassiveQueueItems } from "./agent-controller-composer-flush.js";
 import {
   cutAssistantTextInHistory,
   restoreConversationHistory,
   truncateConversationHistory
 } from "./agent-controller-history.js";
-import { unsteerComposerQueue } from "../composer-queue.js";
 import type { ToolDiagnostics } from "../prepare-tools.js";
 import type { DocumentAttachmentContext } from "../composer/composer-resume.js";
-import { AgentControllerQueue } from "./agent-controller-queue.js";
+import { ControllerComposerQueue } from "./agent-controller-queue.js";
+import type { ComposerItemTracker } from "../composer/composer-item-tracker.js";
+import type { ComposerQueueItem, SteerComposerQueueResult } from "../composer-queue.js";
+import type { SessionMessageOrigin } from "../../contracts/store-message.js";
+import type { SteeredUserInput } from "../orchestrator/types.js";
 import { sendComposerImpl, type SendComposerOptions } from "../composer/send-composer.js";
 import { ComposerAdmissionLedger } from "../composer/composer-admission-ledger.js";
 import type { SendComposerHost } from "../composer/send-composer-host.js";
@@ -27,36 +26,50 @@ import {
 } from "./mcp-task-tools.js";
 import { callMcpToolForTask, searchMcpToolsForTask } from "../composer/mcp-capability-tools.js";
 import { runMcpScriptForTask } from "./mcp-script-tool.js";
+import { stopConversationRun } from "./agent-controller-stop.js";
 import { wireCodeRepairSession, wireSkillHookConsent } from "./agent-controller-wiring.js";
 import { ControllerToolSurface } from "./agent-controller-tool-surface.js";
 import {
   buildMcpTaskToolsHost,
   buildSendComposerHost,
+  ControllerSessionState,
+  prefetchSessionKvSlot,
   type ControllerHostInput
 } from "./agent-controller-session-state.js";
-import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { warmSideCallLane } from "./warm-side-call-host.js";
 import { DesignMomentRecorder } from "./design-moment-recorder.js";
-import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
 
-export type { ToolDiagnostics };
-export type { DocumentAttachmentContext };
-export type { AgentControllerDeps };
+export type { ToolDiagnostics, DocumentAttachmentContext, AgentControllerDeps };
 
 /**
  * Façade the IPC server and CLI drive. Owns no policy: tool-surface state lives
  * in {@link ControllerToolSurface}, per-conversation run state in
- * {@link ControllerSessionState}, and submit behavior in `send-composer*.ts`.
+ * {@link ControllerSessionState}, queued follow-ups in
+ * {@link ControllerComposerQueue}, and submit behavior in `send-composer*.ts`.
  */
-export class AgentController extends AgentControllerQueue {
-  protected readonly toolSurface: ControllerToolSurface;
+export class AgentController {
+  private readonly session = new ControllerSessionState();
+  private readonly toolSurface: ControllerToolSurface;
+  private readonly composerQueue: ControllerComposerQueue;
+  /** Bumped by every Stop — a flushed run the user stopped ends the chain. */
+  private stopCount = 0;
   /** This conversation's idempotent-send ledger (`clientMessageId`). */
   public readonly composerAdmissions = new ComposerAdmissionLedger();
   private readonly designMoments: DesignMomentRecorder;
 
-  constructor(store: AgentStore, deps: AgentControllerDeps) {
-    super(store, deps);
+  constructor(
+    public store: AgentStore,
+    private deps: AgentControllerDeps
+  ) {
     this.toolSurface = new ControllerToolSurface(deps, store);
+    this.composerQueue = new ControllerComposerQueue({
+      store,
+      deps,
+      session: this.session,
+      toolSurface: this.toolSurface,
+      stopCount: () => this.stopCount,
+      send: (input, options) => this.sendComposer(input, options)
+    });
     this.designMoments = new DesignMomentRecorder(deps, () => this.store, this.session);
     wireCodeRepairSession(deps, this.session);
     this.toolSurface.refreshMcpCatalogSnapshot();
@@ -161,13 +174,8 @@ export class AgentController extends AgentControllerQueue {
   }
 
   /** Snapshot for `request_run_goal` — null outside an active loop. */
-  public getRunGoalState(): {
-    current: import("../policy/run-goal-policy.js").RunGoal;
-    overrideCount: number;
-  } | null {
-    const loopCtx = this.session.currentOrchestrator?.run.activeLoopCtx;
-    if (!loopCtx) return null;
-    return { current: loopCtx.runGoal, overrideCount: loopCtx.runGoalOverrideCount };
+  public getRunGoalState() {
+    return this.session.runGoalState();
   }
 
   /** Apply a `request_run_goal` override onto the live loop. */
@@ -175,9 +183,7 @@ export class AgentController extends AgentControllerQueue {
     goal: import("../policy/run-goal-policy.js").RunGoal,
     _meta: { reason?: string }
   ): void {
-    const loopCtx = this.session.currentOrchestrator?.run.activeLoopCtx;
-    if (!loopCtx) return;
-    loopCtx.applyRunGoalOverride(goal);
+    this.session.applyRunGoal(goal);
   }
 
   /** The folder this conversation's tools and shells run in (kept current by `syncWorkspaceRoot`). */
@@ -217,12 +223,7 @@ export class AgentController extends AgentControllerQueue {
    * lease skips it while another chat is mid-submit on the endpoint).
    */
   public prefetchKvSlot(): void {
-    const baseUrl = this.deps.getProviderBaseUrl?.()?.trim();
-    if (!baseUrl) return;
-    const state = this.store.getState();
-    kvSlotLeaseFor(baseUrl).prefetch(state.sessionId, this.deps.getProviderApiKey?.(), {
-      persist: state.incognito !== true
-    });
+    prefetchSessionKvSlot(this.deps, this.store);
   }
 
   /** Cold-start restore of a stored conversation (`agent-controller-history.ts`). */
@@ -261,6 +262,46 @@ export class AgentController extends AgentControllerQueue {
     return sendComposerImpl(this.sendComposerHost(), input, options);
   }
 
+  public get flushItems(): ComposerItemTracker {
+    return this.composerQueue.flushItems;
+  }
+
+  public enqueueComposerFollowUp(item: ComposerQueueItem): void {
+    this.composerQueue.enqueueComposerFollowUp(item);
+  }
+
+  public clearComposerQueue(id?: string): void {
+    this.composerQueue.clearComposerQueue(id);
+  }
+
+  public replaceComposerQueueItem(item: ComposerQueueItem): void {
+    this.composerQueue.replaceComposerQueueItem(item);
+  }
+
+  public steerComposerQueue(id: string): SteerComposerQueueResult {
+    return this.composerQueue.steerComposerQueue(id);
+  }
+
+  public takeSteeredComposerInputs(): Promise<SteeredUserInput[]> {
+    return this.composerQueue.takeSteeredComposerInputs();
+  }
+
+  public async flushComposerQueue(id?: string): Promise<void> {
+    return this.composerQueue.flushComposerQueue(id);
+  }
+
+  public noteSessionMessage(text: string, origin: SessionMessageOrigin): void {
+    this.composerQueue.noteSessionMessage(text, origin);
+  }
+
+  public settlePassiveQueue(): void {
+    this.composerQueue.settlePassiveQueue();
+  }
+
+  public noteHarnessNotice(notice: NonNullable<ComposerQueueItem["notice"]>, text: string): void {
+    this.composerQueue.noteHarnessNotice(notice, text);
+  }
+
   private hostInput(): ControllerHostInput {
     return {
       deps: this.deps,
@@ -283,42 +324,16 @@ export class AgentController extends AgentControllerQueue {
   }
 
   public cancel(options: { silent?: boolean } = {}): void {
-    this.session.epoch += 1;
     this.stopCount += 1;
-    this.session.eventBridge?.cancelInFlightTools("Stopped by user");
-    // The orchestrator's cancel stops the shell commands its model and
-    // sub-agents are waiting on — never their background handles, the user's
-    // inspector terminal or another chat's work, so no process-global kill here.
-    this.session.currentOrchestrator?.cancel();
-    // MCP / other host-owned side effects (disconnect stdio clients, etc.).
-    try {
-      this.deps.cancelSideEffects?.();
-    } catch (error) {
-      noteSuppressedError("agent-controller.cancel", error);
-    }
-    const state = this.store.getState();
-    if (state.pendingPermission) {
-      cancelAllPermissionAsks(this.store);
-    }
-    if (state.pendingUserInput) {
-      cancelAllUserInputAsks(this.store);
-    }
-    this.session.eventBridge?.settleStoppedTurn();
-    this.store.setLoading(false);
-    const stopped = phrase("error.stopped_by_user");
-    this.store.setGenerationOutcome(
-      "stopped",
-      options.silent ? undefined : renderBasePhrase(stopped),
-      undefined,
-      options.silent ? undefined : stopped
+    stopConversationRun(
+      {
+        store: this.store,
+        session: this.session,
+        deps: this.deps,
+        settlePassiveQueue: () => this.settlePassiveQueue()
+      },
+      options
     );
-    // Steered items not yet injected fall back to "send after the run"; the
-    // queue itself stays (the cancelled submit's finally does not flush it).
-    this.store.setState((prev) => {
-      const composerQueue = unsteerComposerQueue(prev.composerQueue);
-      return { ...prev, isPaused: false, ...(composerQueue ? { composerQueue } : {}) };
-    });
-    settlePassiveQueueItems(this.store, (item) => this.noteQueuedItem(item));
   }
 
   /**
@@ -361,14 +376,8 @@ export class AgentController extends AgentControllerQueue {
   }
 
   /** How the last run ended — the turn state machine's terminal phase (headless exit codes). */
-  public lastRunOutcome(): "completed" | "blocked" | "cancelled" | "failed" | undefined {
-    const phase = this.session.activeOrchestrator()?.turnState?.current;
-    return phase === "completed" ||
-      phase === "blocked" ||
-      phase === "cancelled" ||
-      phase === "failed"
-      ? phase
-      : undefined;
+  public lastRunOutcome() {
+    return this.session.lastRunOutcome();
   }
 
   public noteSessionFileWriteBaseline(relPath: string, preWriteContent: string | null): void {
