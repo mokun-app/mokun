@@ -7,18 +7,18 @@
 
 import { readFile } from "node:fs/promises";
 import {
-  autoVerifyFailuresResolvedPredicate,
   presentChangedFiles,
   runHarnessAutoVerification,
   type HarnessAutoVerifyReport
 } from "../../harness-auto-verify.js";
+import { autoVerifyFailuresResolvedPredicate } from "../../harness-auto-verify-report.js";
 import { tryAdvanceSliceFromAutoVerify } from "../slice-advance.js";
 import { traceAutoVerifyChecks } from "../tool-call/tool-call-post-effects-write-verify.js";
 import {
   buildOutstandingVerificationPlan,
   sliceRequiresBrowserVerification
 } from "../../verification-router.js";
-import { checkBlocksDone, shouldRunFinalAutoVerifyForTier } from "../../harness-check-plan.js";
+import { checkBlocksDone, shouldRunFinalAutoVerifyForTier } from "../../change-magnitude.js";
 import { formatQaGateFailureStop, MAX_QA_GATE_NUDGES } from "../../qa-gate.js";
 import { decodeOpenWorkNote, unverifiedOpenWorkItem } from "../../done-arbitration.js";
 import { retireRecoveryRunControl, setStructuredRunControl } from "../run-controls.js";

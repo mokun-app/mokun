@@ -3,11 +3,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { makeTempDirSync, makeTempDir } from "@mokun/core/test-support";
 import { createQaGateState } from "./qa-gate.js";
-import {
-  formatAutoVerifyReport,
-  presentChangedFiles,
-  runHarnessAutoVerification
-} from "./harness-auto-verify.js";
+import { presentChangedFiles, runHarnessAutoVerification } from "./harness-auto-verify.js";
+import { formatAutoVerifyReport } from "./harness-auto-verify-report.js";
 
 describe("harness-auto-verify", () => {
   let tmpDir: string;

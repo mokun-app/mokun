@@ -7,10 +7,10 @@ import {
 import {
   planHarnessAutoChecks,
   planHarnessAutoChecksFromEvidence,
-  filterHarnessChecksForEvidenceTier,
   type EvidenceRequirementTier,
   type HarnessAutoCheckName
 } from "./harness-check-plan.js";
+import { filterHarnessChecksForEvidenceTier } from "./change-magnitude.js";
 import { QA_CODE_FILE_RE, QA_WEB_CONFIG_RE, QA_WEB_FILE_RE, type QaGateState } from "./qa-gate.js";
 import type { UserActClass } from "./task-harness/task-harness-types.js";
 import type { EvidenceLedger } from "./evidence/evidence-ledger.js";

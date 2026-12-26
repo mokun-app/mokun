@@ -18,7 +18,8 @@ import { EvidenceLedger } from "../agent/evidence/evidence-ledger.js";
 import { recordVerificationEvidence } from "../agent/evidence/verification-evidence.js";
 import { createQaGateState } from "../agent/qa-gate.js";
 import { evaluateSliceAcceptanceFromEvidence } from "../agent/slice-acceptance.js";
-import { checkBlocksDone, planHarnessAutoChecksFromEvidence } from "../agent/harness-check-plan.js";
+import { planHarnessAutoChecksFromEvidence } from "../agent/harness-check-plan.js";
+import { checkBlocksDone } from "../agent/change-magnitude.js";
 import {
   buildOutstandingVerificationPlan,
   type VerificationSniff

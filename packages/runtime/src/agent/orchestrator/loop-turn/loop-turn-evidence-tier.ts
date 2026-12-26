@@ -1,9 +1,9 @@
+import { type EvidenceRequirementTier } from "../../harness-check-plan.js";
 import {
   deriveChangeMagnitude,
   readCurrentLineFingerprints,
-  resolveEvidenceRequirementTier,
-  type EvidenceRequirementTier
-} from "../../harness-check-plan.js";
+  resolveEvidenceRequirementTier
+} from "../../change-magnitude.js";
 import type { LineBaseline } from "../../line-fingerprint.js";
 import type { SlicePlanState } from "../../workplan/slice-orchestrator.js";
 import type { TaskHarnessContext } from "../../greenfield-task-detection.js";

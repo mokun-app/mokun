@@ -2,15 +2,15 @@ import { rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { planHarnessAutoChecks } from "./harness-check-plan.js";
 import {
   deriveChangeMagnitude,
   filterHarnessChecksForEvidenceTier,
-  planHarnessAutoChecks,
   readCurrentLineFingerprints,
   resolveEvidenceRequirementTier,
   shouldRunFinalAutoVerifyForTier,
   TRIVIAL_DONE_MAX_LINES
-} from "./harness-check-plan.js";
+} from "./change-magnitude.js";
 import { fingerprintLines } from "./line-fingerprint.js";
 import { createQaGateState } from "./qa-gate.js";
 import type { VerificationSniff } from "./verification-router.js";

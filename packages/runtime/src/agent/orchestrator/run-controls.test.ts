@@ -38,7 +38,7 @@ import {
   controlCanaryMarker,
   isControlInjectionWrapped
 } from "../../utils/control-injection.js";
-import { formatAutoVerifyReport } from "../harness-auto-verify.js";
+import { formatAutoVerifyReport } from "../harness-auto-verify-report.js";
 import { RunHandleState } from "./host-run-state.js";
 import { SubmitInputState } from "./host-submit-input-state.js";
 import type { RunControlKey } from "./run-control-keys.js";

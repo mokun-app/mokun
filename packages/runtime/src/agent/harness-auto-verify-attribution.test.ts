@@ -25,8 +25,8 @@ vi.mock("./sub-agent/sub-agent-worktree.js", () => ({
   removeSubAgentWorktree: async () => undefined
 }));
 
-const { runHarnessAutoVerification, autoVerifyFailuresResolvedPredicate } =
-  await import("./harness-auto-verify.js");
+const { runHarnessAutoVerification } = await import("./harness-auto-verify.js");
+const { autoVerifyFailuresResolvedPredicate } = await import("./harness-auto-verify-report.js");
 const { createBaselineMemo } = await import("./turn/run/done-check-baseline.js");
 const { createQaGateState, latestEvidenceOutcome } = await import("./qa-gate.js");
 

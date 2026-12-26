@@ -3,10 +3,8 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { EvidenceLedger } from "./evidence/evidence-ledger.js";
-import {
-  autoVerifyFailuresResolvedPredicate,
-  runHarnessAutoVerification
-} from "./harness-auto-verify.js";
+import { runHarnessAutoVerification } from "./harness-auto-verify.js";
+import { autoVerifyFailuresResolvedPredicate } from "./harness-auto-verify-report.js";
 import { createQaGateState } from "./qa-gate.js";
 import { makeTempDir } from "@mokun/core/test-support";
 

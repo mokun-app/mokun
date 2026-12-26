@@ -1,5 +1,5 @@
 import { formatVerificationFixRequirement, type QaGateState } from "../../qa-gate.js";
-import { checkBlocksDone } from "../../harness-check-plan.js";
+import { checkBlocksDone } from "../../change-magnitude.js";
 import type { EvidenceLedger } from "../../evidence/evidence-ledger.js";
 import { openFailedChecks } from "../../evidence/verification-evidence.js";
 import { fingerprintBlockerTexts } from "../../verification-enablement.js";
