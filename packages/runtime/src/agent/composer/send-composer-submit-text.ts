@@ -10,7 +10,7 @@ import {
   splitCommandFile,
   type CommandFile
 } from "../command-files.js";
-import type { AgentState } from "../store/agent-store.js";
+import type { AgentState } from "../../contracts/agent-state.js";
 import {
   composerCommandFromInput,
   parseComposerInput,

@@ -39,19 +39,6 @@ import {
 } from "./agent-store-message-reducers.js";
 import { finishLiveTurnPresentationState } from "./agent-store-assistant-reducers.js";
 
-// Re-exported for the public API (`index.ts`); the shapes live in `contracts/`.
-export type {
-  AgentState,
-  MessageCitation,
-  StoreAttachment,
-  StoreDocumentAttachment,
-  SubAgentInfo
-} from "../../contracts/agent-state.js";
-export type {
-  InlineWidget,
-  SessionMessageOrigin,
-  StoreMessage
-} from "../../contracts/store-message.js";
 import type {
   AgentState,
   GenerationPhase,

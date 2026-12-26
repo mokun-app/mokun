@@ -1,7 +1,8 @@
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import type { ToolDescriptor } from "../sub-agent.js";
 import type { WarmTurnSurface } from "../side-call/warm-side-call.js";
-import type { AgentStore, StoreMessage } from "../store/agent-store.js";
+import type { AgentStore } from "../store/agent-store.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import type { AgentControllerDeps } from "./agent-controller-deps.js";
 import {
   cutAssistantTextInHistory,

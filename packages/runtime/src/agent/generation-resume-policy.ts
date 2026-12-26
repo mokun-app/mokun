@@ -1,4 +1,4 @@
-import type { AgentState } from "./store/agent-store.js";
+import type { AgentState } from "../contracts/agent-state.js";
 import type { ProviderFailureKind } from "../provider/provider-error-copy.js";
 import { phrase, renderBasePhrase } from "../display-catalog/render-phrase.js";
 import type { StatusProseKey } from "../display-catalog/status-prose-en.js";

@@ -6,7 +6,7 @@
  */
 
 import type { ImageAttachment } from "../../image/types.js";
-import type { AgentState } from "../store/agent-store.js";
+import type { AgentState } from "../../contracts/agent-state.js";
 import { buildComposerCommandContext } from "../commands.js";
 import { toStoreDocumentAttachment } from "./composer-resume.js";
 import { ensureTodoObligationEpoch } from "../presentation/todo-obligation-scope.js";

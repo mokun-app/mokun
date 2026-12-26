@@ -5,7 +5,8 @@
 
 import path from "node:path";
 
-import type { AgentState, StoreDocumentAttachment } from "../store/agent-store.js";
+import type { StoreDocumentAttachment } from "../../contracts/attachment-types.js";
+import type { AgentState } from "../../contracts/agent-state.js";
 import type { ImageAttachment } from "../../image/types.js";
 import { filterTodosForActiveEpoch } from "../presentation/todo-obligation-scope.js";
 import { userAuthoredText } from "../provenance/user-authored-text.js";

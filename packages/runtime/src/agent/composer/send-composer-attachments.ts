@@ -29,7 +29,7 @@ import {
   TEXT_ONLY_VISION_LIMITATION,
   type AttachmentEvidenceTarget
 } from "../attachment-evidence-policy.js";
-import type { AgentState } from "../store/agent-store.js";
+import type { AgentState } from "../../contracts/agent-state.js";
 import type { DocumentAttachmentContext } from "./composer-resume.js";
 import {
   allocateDocumentTokenBudgets,

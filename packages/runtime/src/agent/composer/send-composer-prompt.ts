@@ -9,7 +9,7 @@ import { folderAmbientInput } from "../context-epoch/ambient-inputs.js";
 import { editedEmailDrafts } from "../context-epoch/sources/email-drafts.js";
 import { FOLDER_LADDER_TOOLS } from "../context-epoch/sources/folder.js";
 import { buildMemoryRetrievalQuery } from "../../memory/memory-context-injector.js";
-import type { AgentState } from "../store/agent-store.js";
+import type { AgentState } from "../../contracts/agent-state.js";
 import type { ToolDescriptor } from "../sub-agent.js";
 import type { ChatThinkingMode } from "../theme.js";
 import { DEFAULT_AGENT_MAX_TURNS } from "../theme.js";

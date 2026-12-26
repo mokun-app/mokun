@@ -1,15 +1,11 @@
 // ---------------------------------------------------------------------------
 // Agent store, controller, stored sessions and settings
 // ---------------------------------------------------------------------------
-export {
-  AgentStore,
-  type AgentState,
-  type StoreMessage,
-  type StoreAttachment,
-  type MessageCitation,
-  type SessionMessageOrigin,
-  type SubAgentInfo
-} from "./agent/store/agent-store.js";
+export { AgentStore } from "./agent/store/agent-store.js";
+export type { AgentState, SubAgentInfo } from "./contracts/agent-state.js";
+export type { SessionMessageOrigin, StoreMessage } from "./contracts/store-message.js";
+export type { MessageCitation } from "./contracts/message-citation.js";
+export type { StoreAttachment } from "./contracts/attachment-types.js";
 export {
   APP_SCOPED_STATE_KEYS,
   appScopedState,

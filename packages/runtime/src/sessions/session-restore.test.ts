@@ -5,7 +5,7 @@ import {
   restoreTodosFromSession
 } from "./session-restore.js";
 import type { SessionData } from "../agent/theme.js";
-import type { StoreMessage } from "../agent/store/agent-store.js";
+import type { StoreMessage } from "../contracts/store-message.js";
 
 describe("session-restore", () => {
   it("restoreSessionMessages filters roles and assigns ids", () => {

@@ -5,7 +5,7 @@
  */
 import { resolveEffectiveArtifactToolName } from "../../tools/artifact/artifact-actions.js";
 import { asScalarString } from "../../utils/unknown-record.js";
-import type { InlineWidget } from "../store/agent-store.js";
+import type { InlineWidget } from "../../contracts/store-message.js";
 import { normalizeChartSpec } from "../../tools/chart/chart-spec.js";
 import { chartWithoutTitle, renderChartSvg } from "../../tools/chart/chart-svg.js";
 import { INLINE_WIDGET_KINDS } from "../../tools/definitions/handlers/inline-widget-handlers.js";

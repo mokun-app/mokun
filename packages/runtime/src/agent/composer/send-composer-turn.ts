@@ -1,6 +1,6 @@
 // The model turn of one admitted submit: tools, prompt, orchestrator.
 import type { SubmitText } from "./send-composer-submit-text.js";
-import type { AgentState } from "../store/agent-store.js";
+import type { AgentState } from "../../contracts/agent-state.js";
 import { prepareTurnAttachments, turnAttachmentFacts } from "./send-composer-attachments.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import type { SendComposerHost } from "./send-composer-host.js";

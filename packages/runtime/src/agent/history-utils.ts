@@ -1,5 +1,6 @@
 import type { ProviderMessage } from "../provider/openai-compatible-gateway.js";
-import type { AgentState, StoreMessage } from "./store/agent-store.js";
+import type { StoreMessage } from "../contracts/store-message.js";
+import type { AgentState } from "../contracts/agent-state.js";
 import { buildAgedDocumentContextStub } from "./document-attachment-context.js";
 import { latestCompletedCheckpoint } from "../sessions/compaction-checkpoint.js";
 import {

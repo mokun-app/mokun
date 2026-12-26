@@ -4,7 +4,7 @@
 
 import type { ImageAttachment } from "../../image/types.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
-import type { AgentState } from "../store/agent-store.js";
+import type { AgentState } from "../../contracts/agent-state.js";
 import type { ChatThinkingMode } from "../theme.js";
 import type { ToolDescriptor } from "../sub-agent.js";
 import type { AttachmentEvidenceTarget } from "../attachment-evidence-policy.js";

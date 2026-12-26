@@ -5,7 +5,8 @@
 
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import { messageContentText } from "../../provider/openai-provider-types.js";
-import type { AgentStore, StoreMessage } from "../store/agent-store.js";
+import type { AgentStore } from "../store/agent-store.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import type { AgentControllerDeps } from "./agent-controller-deps.js";
 import type { ControllerSessionState } from "./agent-controller-session-state.js";
 import type { ControllerToolSurface } from "./agent-controller-tool-surface.js";
