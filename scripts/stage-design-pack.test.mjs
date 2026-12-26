@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import {
   adaptDeckExample,
@@ -1453,4 +1455,13 @@ describe("staged pack against the template token contract", () => {
       }
     }
   );
+});
+
+describe("the stager under plain Node", () => {
+  // Vitest maps the runtime's `.js` specifiers itself, so only a child process shows a missing loader.
+  it("loads its whole import graph", () => {
+    const script = fileURLToPath(new URL("./stage-design-pack.mjs", import.meta.url));
+    const run = spawnSync(process.execPath, [script], { encoding: "utf8" });
+    expect(run.stderr).toContain("usage:");
+  });
 });
