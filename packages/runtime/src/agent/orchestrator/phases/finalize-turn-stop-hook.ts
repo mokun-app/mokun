@@ -108,6 +108,7 @@ export async function runStopHookGate(options: {
     remedy: "address the Stop hook's reason, then finish"
   });
   if (!recovery.allowed) {
+    // No discard: the stop text publishes the draft, so the answer appears there once.
     return stopWithAnswer(
       host,
       tctx,

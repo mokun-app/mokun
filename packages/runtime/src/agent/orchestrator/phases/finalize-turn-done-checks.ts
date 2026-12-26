@@ -321,6 +321,7 @@ function blockDone(
     remedy: failure.remedy
   });
   if (!recovery.allowed) {
+    // No discard: the stop text publishes the draft, so the answer appears there once.
     return stopWithAnswer(
       host,
       tctx,
