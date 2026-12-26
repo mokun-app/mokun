@@ -7,11 +7,11 @@ import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
 import {
   loadProjectInstructions,
   clearProjectInstructionsCache,
-  resolveNearestInstructionFile,
   collectNestedInstructionAdmits,
-  loadNestedInstructionNotice,
-  extractAgentsMdCheckCommands
+  loadNestedInstructionNotice
 } from "./project-instructions.js";
+import { extractAgentsMdCheckCommands } from "./project-check-commands.js";
+import { resolveNearestInstructionFile } from "./project-instruction-files.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 async function tmpRoot(): Promise<string> {

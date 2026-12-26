@@ -16,10 +16,10 @@ import { toApprovalLine } from "../../tools/definitions/tool-call-purpose.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import { CONVENTION_FILES } from "../../tools/project-conventions.js";
 import {
-  CHAT_PROJECT_MANIFEST,
   INSTRUCTION_BASENAMES,
   ROOT_ONLY_INSTRUCTION_REL_PATHS
-} from "../../tools/project-instructions.js";
+} from "../../tools/project-instruction-files.js";
+import { CHAT_PROJECT_MANIFEST } from "../../tools/project-instructions.js";
 import { PROJECT_AGENT_DEFINITION_REL_DIRS } from "../../contracts/agent-definition-dirs.js";
 import { SKILL_FILE } from "../../skills/skill-discovery-walk.js";
 import { HOME_SKILL_REL_DIRS, PROJECT_SKILL_REL_DIRS } from "../../utils/skill-paths.js";

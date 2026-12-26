@@ -164,7 +164,7 @@ const REVIEWED_RAW_READS = new Map<string, string>([
 ]);
 
 const WORKSPACE_FILE_LOADERS = [
-  "tools/project-instructions.ts",
+  "tools/project-instruction-read.ts",
   "tools/project-conventions.ts",
   "design/project-design-system.ts",
   "design/design-system-write.ts",

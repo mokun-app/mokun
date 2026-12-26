@@ -13,9 +13,9 @@ import { EvidenceLedger, hashEvidenceValue } from "../agent/evidence/evidence-le
 import { WorkspaceEvidenceStore } from "../agent/evidence/workspace-evidence-store.js";
 import {
   extractAgentsMdCheckCommands,
-  INSTRUCTION_BASENAMES,
   loadProjectCheckCommands
-} from "./project-instructions.js";
+} from "./project-check-commands.js";
+import { INSTRUCTION_BASENAMES } from "./project-instruction-files.js";
 import type { EvidenceRecord } from "../agent/evidence/types.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import {

@@ -307,7 +307,7 @@ const SOURCE_AUDIENCE_ALLOWLIST = new Set([
   "tools/chat-surface-tool-overlays.ts -> update_project_instructions",
   // The note under over-long chat project instructions is written only when the
   // workspace has a chat project manifest, the fact that offers this tool.
-  "tools/project-instructions.ts -> list_project_documents",
+  "tools/chat-project-instructions.ts -> list_project_documents",
   // The working-folder pre-localization block runs only in chat with a folder and
   // names the search tool only when `offeredToolNames` has it.
   "agent/code-localization.ts -> search_project_knowledge",
