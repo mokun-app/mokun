@@ -28,7 +28,7 @@ import fs from "node:fs";
 import { resolveRealPathInsideSkill } from "./skill-package-links.js";
 import { rewriteSkillDynamicContext } from "./skill-dynamic-context.js";
 import { formatSkillForkDirective } from "./skill-execution-context.js";
-import { formatSkillHooksNotice } from "./skill-hooks.js";
+import { formatSkillHooksNotice } from "./skill-hook-notice.js";
 import { sortSkillsByPriority } from "./skill-priority.js";
 import { countTokens } from "../utils/tokenizer.js";
 import { skillOwnsVisualOutput } from "./skill-output-policy.js";

@@ -13,7 +13,8 @@ import type { NoticeArgsByKind } from "../contracts/agent-state.js";
 import { renderNoticeText } from "../display-catalog/notices.js";
 import { ProjectHookRunner, saveProjectHooksJson } from "../agent/hooks/project-hooks.js";
 import type { ParkUserInput } from "../mcp/mcp-elicitation.js";
-import { buildSkillHookConsentQuestion, SkillHookConsent } from "./skill-hook-consent.js";
+import { SkillHookConsent } from "./skill-hook-consent.js";
+import { buildSkillHookConsentQuestion } from "./skill-hook-consent-question.js";
 import {
   computeSkillHookTrustHash,
   parseSkillHooks,

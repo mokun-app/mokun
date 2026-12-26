@@ -10,7 +10,7 @@ import {
   SKILL_HOOK_DENY_OPTION,
   buildSkillHookConsentQuestion,
   skillHookConsentQuestionPhrase
-} from "../skills/skill-hook-consent.js";
+} from "../skills/skill-hook-consent-question.js";
 import { localizeStateSnapshot, snapshotDisplayPhrases } from "./localized-state.js";
 import type { StateSnapshot } from "./state-snapshot-types.js";
 

@@ -6,7 +6,6 @@ import { saveProjectHooksJson } from "../agent/hooks/project-hooks.js";
 import {
   buildSkillHookGroups,
   computeSkillHookTrustHash,
-  formatSkillHooksNotice,
   isSkillHookSourceEligible,
   parseSkillHooks,
   planSkillHooks,
@@ -15,6 +14,7 @@ import {
   SKILL_HOOK_MAX_RUNNABLE_ENTRIES,
   type SkillHookOwner
 } from "./skill-hooks.js";
+import { formatSkillHooksNotice } from "./skill-hook-notice.js";
 import { grantSkillHookTrust } from "./skill-hook-trust-store.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
