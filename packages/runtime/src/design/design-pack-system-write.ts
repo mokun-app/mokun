@@ -8,11 +8,8 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import {
-  PROJECT_DESIGN_SYSTEM_FILE,
-  readDesignPackSystemMarkdown,
-  resolveDesignPackDir
-} from "./design-pack.js";
+import { PROJECT_DESIGN_SYSTEM_FILE, readDesignPackSystemMarkdown } from "./design-pack.js";
+import { resolveDesignPackDir } from "../utils/design-pack-dir.js";
 import { writeDesignSystem } from "./design-system-import.js";
 
 /**

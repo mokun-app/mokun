@@ -14,7 +14,7 @@ import type { AnyAgentEvent } from "../../events.js";
 /** Retry waits taken, in order; a held wait lasts until the run is cancelled. */
 const waits = vi.hoisted(() => Object.assign([] as number[], { hold: false }));
 
-vi.mock("../../../provider/abort-delay.js", () => ({
+vi.mock("../../../utils/abort-delay.js", () => ({
   delayMs: (ms: number, signal?: AbortSignal): Promise<void> => {
     waits.push(ms);
     if (!waits.hold) return Promise.resolve();

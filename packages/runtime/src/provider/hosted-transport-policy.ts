@@ -6,7 +6,7 @@
  * steer the wire (stalls, mid-stream turn recovery, completion caps).
  */
 
-import { delayMs } from "./abort-delay.js";
+import { delayMs } from "../utils/abort-delay.js";
 import {
   CircuitOpenError,
   isLocalRequestFailure,

@@ -9,7 +9,8 @@ import { unknownErrorMessage } from "../utils/unknown-error.js";
 import type { ChatPageSeed } from "./design-chat-seed.js";
 import { DesignRefusalError, refuse } from "./design-error.js";
 import { deckFromPresentation, type DeckFromPresentation } from "./design-office-deck.js";
-import { designPackSkillDir, resolveDesignPackDir } from "./design-pack.js";
+import { designPackSkillDir } from "./design-pack.js";
+import { resolveDesignPackDir } from "../utils/design-pack-dir.js";
 import { isMacroEnabled, titleOf } from "./design-system-office.js";
 import { safeFolderName, writeUnitLineage } from "./design-unit-copy.js";
 

@@ -4,7 +4,7 @@
  * per user (one file in the Mokun config dir), not per chat.
  */
 
-import { openInBrowser } from "../oauth/oauth-provider.js";
+import { openInBrowser } from "../../platform/open-in-browser.js";
 import { sharedSealingStore } from "../../utils/os-secret-store.js";
 import { mokunConfigDir } from "../../utils/config-dir.js";
 import {

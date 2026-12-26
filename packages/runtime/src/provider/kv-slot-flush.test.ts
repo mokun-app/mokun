@@ -1,18 +1,20 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
-  buildLlamaSlotActionUrl,
   eraseLlamaCppKvSlot,
   expandHomePath,
   hasLlamaSlotSaveFile,
   isKvSlotExpectedSoftFail,
   isKvSlotFlushEnabled,
   isKvSlotPersistEnabled,
-  parseLlamaSlotStates,
   resolveLlamaSlotSaveDir,
   sessionSlotFilename,
   transitionLlamaCppKvSlot
 } from "./kv-slot-flush.js";
+import {
+  buildLlamaSlotActionUrl,
+  parseLlamaSlotStates
+} from "../local-engine/llama-slot-client.js";
 
 describe("kv-slot-flush", () => {
   it("builds erase URL from a /v1 base", () => {

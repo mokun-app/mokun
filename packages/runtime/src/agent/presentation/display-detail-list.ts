@@ -15,7 +15,7 @@ import {
   isOpaqueToken,
   parseMcpJson,
   resultRows
-} from "../presentation/mcp-result-records.js";
+} from "./mcp-result-records.js";
 import type { StepDetailList, StepDetailRecord } from "../../contracts/presentation-types.js";
 
 /** Records shown before "N more". @provenance cap */

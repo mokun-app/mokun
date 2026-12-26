@@ -12,6 +12,7 @@ import {
   type DesignOutputTypePresentation,
   type DesignProjectFact
 } from "./design-project.js";
+import { resolveDesignPackDir } from "../utils/design-pack-dir.js";
 
 /**
  * The staged Design tab content pack (`scripts/stage-design-pack.mjs`):
@@ -74,21 +75,6 @@ const EMPTY_CATALOG: DesignPackCatalog = {
   templates: [],
   designSystems: []
 };
-
-export function resolveDesignPackDir(env: NodeJS.ProcessEnv = process.env): string | null {
-  const explicit = env.MOKUN_DESIGN_PACK_DIR?.trim();
-  const resources = env.MOKUN_RESOURCES?.trim();
-  const candidates = [
-    ...(explicit ? [explicit] : []),
-    ...(resources
-      ? [
-          path.join(resources, "runtime", "design-pack"),
-          path.join(resources, "Resources", "runtime", "design-pack")
-        ]
-      : [])
-  ];
-  return candidates.find((dir) => existsSync(path.join(dir, "index.json"))) ?? null;
-}
 
 const text = (value: unknown): string => (typeof value === "string" ? value : "");
 

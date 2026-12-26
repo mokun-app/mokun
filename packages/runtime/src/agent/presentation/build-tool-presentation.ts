@@ -28,7 +28,7 @@ import { resolveEffectiveSessionToolName } from "../../tools/session-actions.js"
 import { sessionStepPhrases } from "./session-message-result.js";
 import { resolveStepDescription } from "./step-description.js";
 import { railOutcome, resolveRailTitle, stoppedStepTitle } from "./tool-rail-titles.js";
-import { deriveStepOutcome, type StepOutcome } from "../airlock/display-outcome.js";
+import { deriveStepOutcome, type StepOutcome } from "./display-outcome.js";
 import { BUILTIN_TOOL_ICONS } from "../../tools/builtin-tool-icons.js";
 import { resolveShellTaskHandlerName } from "../../tools/shell/shell-task-actions.js";
 import type {

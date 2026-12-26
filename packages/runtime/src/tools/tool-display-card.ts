@@ -47,7 +47,7 @@ export interface DisplayOutcomeSpec {
 /**
  * How a tool's result is drawn in the expanded row. Declared beside the tool's
  * definition (`<FAMILY>_DISPLAY`, merged by `builtin-tool-display.ts`) and read
- * by `agent/airlock/display-detail.ts`; a tool without a card keeps the generic
+ * by `agent/presentation/display-detail.ts`; a tool without a card keeps the generic
  * reading of its result.
  */
 export type ToolDisplayCard =

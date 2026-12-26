@@ -8,9 +8,7 @@ import type {
   OutcomeNote,
   ToolOutcome
 } from "./types.js";
-
-/** The head of every harness line the model reads about a call's outcome; never user text. */
-export const TOOL_OUTCOME_HEAD = "[TOOL OUTCOME]";
+import { TOOL_OUTCOME_HEAD } from "../../contracts/tool-outcome-head.js";
 
 function renderFields(fields: Record<string, string | number> | undefined): string {
   return Object.entries(fields ?? {})

@@ -209,7 +209,7 @@ export {
   MEMORY_RELATED_SIMILARITY
 } from "./memory/memory-embedding-service.js";
 export { IdlePromptForkGate } from "./agent/orchestrator/idle-prompt-fork.js";
-export { endpointBusyInOtherProcess } from "./provider/kv-slot-endpoint-presence.js";
+export { endpointBusyInOtherProcess } from "./models/kv-slot-endpoint-presence.js";
 
 export {
   AgentStore,

@@ -21,7 +21,7 @@ import { browserStepFacts } from "../presentation/browser-step-card.js";
 import { formatToolResultBody } from "../presentation/formatters/tool-results.js";
 import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import type { DisplayPhrase, StepDetail } from "../../contracts/presentation-types.js";
-import { deriveStepDetail } from "../airlock/display-detail.js";
+import { deriveStepDetail } from "../presentation/display-detail.js";
 import { extractUiDiff } from "../../tools/workspace-write/diff-preview.js";
 import { extractArtifactQualityWidget, extractInlineWidget } from "./event-bridge-tool-widgets.js";
 import {

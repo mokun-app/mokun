@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { isStructuredText, sealStepDetail } from "../airlock/display-detail-gate.js";
+import { isStructuredText, sealStepDetail } from "./display-detail-gate.js";
 import { parseStepDetail } from "./step-detail.js";
 import type { StepDetail } from "../../contracts/presentation-types.js";
 

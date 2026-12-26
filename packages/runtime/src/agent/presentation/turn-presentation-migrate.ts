@@ -21,8 +21,8 @@ import {
 } from "./turn-presentation-reconstruct.js";
 import { backfillSubAgentLinks } from "./sub-agent-links.js";
 import { answerSourceList, turnToolCitations } from "./formatters/attachment-citations.js";
-import { deriveStepDetail } from "../airlock/display-detail.js";
-import { deriveStepOutcome } from "../airlock/display-outcome.js";
+import { deriveStepDetail } from "./display-detail.js";
+import { deriveStepOutcome } from "./display-outcome.js";
 import type {
   LiveTurnPresentation,
   MessagePresentation,

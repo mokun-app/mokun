@@ -122,7 +122,7 @@ describe("fields cards", () => {
   });
 
   it("take plain strings as list titles and keep long paths whole", () => {
-    const path = "packages/runtime/src/agent/airlock/display-detail-gate.ts";
+    const path = "packages/runtime/src/agent/presentation/display-detail-gate.ts";
     expect(derive("card_list", { rows: [path] })?.list?.records).toEqual([{ title: path }]);
   });
 

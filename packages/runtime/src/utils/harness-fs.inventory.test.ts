@@ -179,7 +179,7 @@ const REVIEWED_MKDIR = new Map<string, string>([
     "mkdir targets the user's config dir (bundled-removed list); the project's `.mokun` opens through harness-fs"
   ],
   [
-    "provider/kv-slot-endpoint-presence.ts",
+    "models/kv-slot-endpoint-presence.ts",
     "mkdir targets ~/.mokun/run/endpoint-busy (the home run dir beside the leases), never a project"
   ],
   [

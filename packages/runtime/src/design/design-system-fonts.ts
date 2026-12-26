@@ -5,7 +5,8 @@ import path from "node:path";
 import { mokunConfigDir } from "../utils/config-dir.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
-import { PROJECT_DESIGN_SYSTEM_DIR, resolveDesignPackDir } from "./design-pack.js";
+import { PROJECT_DESIGN_SYSTEM_DIR } from "./design-pack.js";
+import { resolveDesignPackDir } from "../utils/design-pack-dir.js";
 import { readCacheQuiet, writeCache, type CachedFamily } from "./design-system-font-cache.js";
 import { bundledFontFamily, type BundledFamily } from "./design-system-bundled-fonts.js";
 import {

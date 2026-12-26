@@ -9,7 +9,7 @@ import { parseJsonLenient } from "../dialect/json-repair.js";
 import { progressHostLabel } from "../../display-catalog/tool-progress.js";
 import { truncate } from "../../utils/text-utils.js";
 import { asRecord } from "../../utils/unknown-record.js";
-import { parseToonTables } from "../presentation/formatters/toon-formatters.js";
+import { parseToonTables } from "./formatters/toon-formatters.js";
 import type { StepDetail, StepDetailRecord } from "../../contracts/presentation-types.js";
 import { detailList, MAX_LIST_RECORDS } from "./display-detail-list.js";
 

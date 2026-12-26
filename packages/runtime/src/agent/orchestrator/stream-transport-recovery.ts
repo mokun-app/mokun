@@ -6,7 +6,7 @@
  * duplicate an orphaned turn.
  */
 
-import { delayMs } from "../../provider/abort-delay.js";
+import { delayMs } from "../../utils/abort-delay.js";
 import {
   delaySeconds,
   extractRetryAfterMs,

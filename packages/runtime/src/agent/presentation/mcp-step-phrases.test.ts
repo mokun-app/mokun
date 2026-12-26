@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deriveStepDetail } from "../airlock/display-detail.js";
+import { deriveStepDetail } from "./display-detail.js";
 import { buildToolPresentation } from "./build-tool-presentation.js";
 import { bridgedMcpToolName, setLiveMcpServerIds } from "../../tools/mcp-tool-policy.js";
 import { resolveMcpRailTitle } from "./mcp-step-phrases.js";

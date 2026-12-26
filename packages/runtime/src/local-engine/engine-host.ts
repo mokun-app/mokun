@@ -25,7 +25,7 @@ import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { countOpenEndpointSubmits } from "../provider/kv-slot-endpoint-presence.js";
+import { countOpenEndpointSubmits } from "../models/kv-slot-endpoint-presence.js";
 import {
   encodeHostMessage,
   hostMessageReader,

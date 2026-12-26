@@ -1,4 +1,3 @@
-import { spawn } from "node:child_process";
 import path from "node:path";
 import type {
   OAuthClientMetadata,
@@ -18,6 +17,7 @@ import {
 } from "./mcp-oauth-store.js";
 import { sealingStore, type OsSecretStore } from "../../utils/os-secret-store.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { openInBrowser } from "../../platform/open-in-browser.js";
 
 export { OAuthAuthorizationIncompleteError };
 export {
@@ -423,36 +423,4 @@ function assertOpenableAuthorizationUrl(url: URL, serverHost: string | null): vo
   throw new Error(
     `Refusing to open authorization URL with scheme "${url.protocol}" on host "${url.hostname}": it must be https (http only for the MCP server's own loopback host)`
   );
-}
-
-/** Argv-only openers: the URL never passes through a shell, so `&` and quotes stay data. */
-function browserOpeners(url: string): Array<{ command: string; args: string[] }> {
-  if (process.platform === "darwin") {
-    return [
-      { command: "open", args: [url] },
-      { command: "open", args: ["-u", url] }
-    ];
-  }
-  if (process.platform === "win32") {
-    return [{ command: "rundll32", args: ["url.dll,FileProtocolHandler", url] }];
-  }
-  return [
-    { command: "xdg-open", args: [url] },
-    { command: "gio", args: ["open", url] }
-  ];
-}
-
-export function openInBrowser(url: string): void {
-  for (const attempt of browserOpeners(url)) {
-    try {
-      const child = spawn(attempt.command, attempt.args, { detached: true, stdio: "ignore" });
-      child.on("error", (error) =>
-        noteSuppressedError("oauth-provider.open#spawn", error, "probe")
-      );
-      child.unref();
-      return;
-    } catch (error) {
-      noteSuppressedError("oauth-provider.open#try", error, "probe");
-    }
-  }
 }

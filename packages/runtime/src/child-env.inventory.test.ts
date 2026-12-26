@@ -43,8 +43,8 @@ const FULL_ENV_ALLOW: Record<string, string> = {
 const ENV_OMITTED_CEILING: Record<string, number> = {
   "packages/runtime/src/backup/backup-test-fixtures.ts": 1,
   "packages/runtime/src/diagnostics/post-edit-diagnostics.ts": 1,
-  "packages/runtime/src/provider/oauth/oauth-provider.ts": 1,
   "packages/runtime/src/platform/login-shell-env.ts": 1,
+  "packages/runtime/src/platform/open-in-browser.ts": 1,
   "packages/runtime/src/platform/process-group.ts": 1,
   "packages/runtime/src/skills/skill-exporter.ts": 1,
   "packages/runtime/src/skills/skill-package-source.ts": 1,

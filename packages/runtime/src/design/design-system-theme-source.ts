@@ -6,9 +6,9 @@ import { noteSuppressedError } from "../utils/unknown-error.js";
 import {
   PROJECT_DESIGN_SYSTEM_DIR,
   PROJECT_DESIGN_SYSTEM_FILE,
-  readDesignPackSystemMarkdown,
-  resolveDesignPackDir
+  readDesignPackSystemMarkdown
 } from "./design-pack.js";
+import { resolveDesignPackDir } from "../utils/design-pack-dir.js";
 import { designSystemApplies, readDesignProjectFact } from "./design-project-fact.js";
 import { designThemeFromCss, designThemeFromTokens } from "./design-system-theme.js";
 import type { DesignSystemTheme, ProjectDesignSystemTheme } from "./design-system-theme-types.js";

@@ -5,7 +5,7 @@
  * function instead of being stored twice.
  */
 
-import { deriveStepDetail } from "../agent/airlock/display-detail.js";
+import { deriveStepDetail } from "../agent/presentation/display-detail.js";
 import { parseNormalizedToolArguments } from "../tools/tool-arg-normalize.js";
 import { isRecord } from "../utils/unknown-record.js";
 import type { HeavyMessageDetails } from "./turn-fidelity-plane.js";

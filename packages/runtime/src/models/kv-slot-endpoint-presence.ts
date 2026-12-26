@@ -18,7 +18,7 @@ import path from "node:path";
 
 import { getRuntimeRunDir } from "@mokun/core";
 
-import { isSelfHostedProviderUrl, providerServerRoot } from "../models/provider-url-utils.js";
+import { isSelfHostedProviderUrl, providerServerRoot } from "./provider-url-utils.js";
 import { isPidRunning } from "../utils/process-identity.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 

@@ -28,9 +28,9 @@ import { isRecord } from "../utils/unknown-record.js";
 import {
   PROJECT_DESIGN_SYSTEM_DIR,
   readDesignPackCatalog,
-  resolveDesignPackDir,
   type DesignPackSystem
 } from "./design-pack.js";
+import { resolveDesignPackDir } from "../utils/design-pack-dir.js";
 import type { DesignThemePalette } from "./design-system-theme-types.js";
 import { readDesignSystemFolderTheme } from "./design-system-theme-source.js";
 import { designSystemLibraryDir, readDesignSystemLibraryEntry } from "./design-system-library.js";

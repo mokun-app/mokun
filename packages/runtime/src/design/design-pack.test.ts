@@ -18,9 +18,9 @@ import {
   designProjectSkillIds,
   PROTOTYPE_TEMPLATE_NOTE,
   readDesignPackCatalog,
-  resetDesignPackCacheForTests,
-  resolveDesignPackDir
+  resetDesignPackCacheForTests
 } from "./design-pack.js";
+import { resolveDesignPackDir } from "../utils/design-pack-dir.js";
 import { writeProjectDesignSystem } from "./design-pack-system-write.js";
 import {
   DESIGN_OUTPUT_TYPE_PRESENTATION,

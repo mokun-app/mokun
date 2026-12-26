@@ -11,8 +11,8 @@ import {
   type ToolResultChromeKind
 } from "../../tools/tool-result/tool-result-outcome.js";
 import type { StepDetailOutput } from "../../contracts/presentation-types.js";
-import { countSearchMatchLines } from "../presentation/result-evidence.js";
-import { TOOL_OUTCOME_HEAD } from "./outcome-renderer.js";
+import { countSearchMatchLines } from "./result-evidence.js";
+import { TOOL_OUTCOME_HEAD } from "../../contracts/tool-outcome-head.js";
 
 const CHROME_KINDS: readonly ToolResultChromeKind[] = ["success", "failure", "warning", "info"];
 const LEADS = [...CHROME_KINDS.map(formatToolResultChrome), "Error:", "[✗]", "[✓]"];

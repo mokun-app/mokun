@@ -31,7 +31,7 @@ import {
 } from "./skill-metadata.js";
 import { getGlobalSkillDiscoveryDirs, getHomeDir } from "../utils/skill-paths.js";
 import { skillSurfacesOverlap } from "./skill-surface.js";
-import { resolveDesignPackDir } from "../design/design-pack.js";
+import { resolveDesignPackDir } from "../utils/design-pack-dir.js";
 import { resolveAppHelpSkillDir } from "../app-help/app-help-skill.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 

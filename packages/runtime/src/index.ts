@@ -79,11 +79,11 @@ export {
   PROJECT_DESIGN_SYSTEM_DIR,
   PROJECT_DESIGN_SYSTEM_FILE,
   readDesignPackCatalog,
-  resolveDesignPackDir,
   type DesignPackCatalog,
   type DesignPackSystem,
   type DesignPackTemplate
 } from "./design/design-pack.js";
+export { resolveDesignPackDir } from "./utils/design-pack-dir.js";
 export { writeProjectDesignSystem } from "./design/design-pack-system-write.js";
 export { handoffTargetProblem } from "./design/design-handoff.js";
 export {

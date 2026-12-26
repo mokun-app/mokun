@@ -4,9 +4,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { deriveStepDetail } from "../agent/airlock/display-detail.js";
-import { isStructuredText, MAX_OUTCOME_CHARS } from "../agent/airlock/display-detail-gate.js";
-import { deriveStepOutcome } from "../agent/airlock/display-outcome.js";
+import { deriveStepDetail } from "../agent/presentation/display-detail.js";
+import { isStructuredText, MAX_OUTCOME_CHARS } from "../agent/presentation/display-detail-gate.js";
+import { deriveStepOutcome } from "../agent/presentation/display-outcome.js";
 import type { StepDetail } from "../contracts/presentation-types.js";
 import { BUILTIN_TOOLS } from "./agent-tools.js";
 import { BUILTIN_TOOL_DISPLAY, toolDisplayCard } from "./builtin-tool-display.js";

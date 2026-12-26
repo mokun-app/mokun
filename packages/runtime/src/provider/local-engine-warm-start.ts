@@ -15,7 +15,7 @@ import type { SavedStates } from "../local-engine/saved-states.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { fetchGatewayJson, streamGatewaySse } from "./openai-gateway-http.js";
-import { llamaSlotFile } from "./kv-slot-flush.js";
+import { llamaSlotFile } from "../local-engine/llama-slot-client.js";
 import type { StreamingTelemetryCallbacks } from "./openai-provider-types.js";
 import { providerServerRoot } from "../models/provider-url-utils.js";
 

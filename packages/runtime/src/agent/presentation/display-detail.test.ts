@@ -3,16 +3,16 @@ import { describe, expect, it } from "vitest";
 import { appendToolVisionMarker } from "../../tools/tool-result-vision.js";
 import type { ImageAttachment } from "../../image/types.js";
 import type { StoreMessage } from "../../contracts/store-message.js";
-import { migrateTurnPresentations } from "../presentation/turn-presentation-migrate.js";
-import { localizeWireMessages } from "../presentation/localize-wire.js";
+import { migrateTurnPresentations } from "./turn-presentation-migrate.js";
+import { localizeWireMessages } from "./localize-wire.js";
 import type { StepDetail } from "../../contracts/presentation-types.js";
 import { withFullStepDetail } from "../../ipc/step-detail-fetch.js";
 import { MAX_STEP_FAILURE_WIRE_CHARS, TurnFidelityPlane } from "../../ipc/turn-fidelity-plane.js";
-import { attachDualChannelTrailer, splitDualChannelTrailer } from "./dual-channel.js";
-import { deriveDefaultDualChannel } from "./default-dual-channel.js";
+import { attachDualChannelTrailer, splitDualChannelTrailer } from "../airlock/dual-channel.js";
+import { deriveDefaultDualChannel } from "../airlock/default-dual-channel.js";
 import { deriveStepDetail } from "./display-detail.js";
-import { renderHarnessAnswer } from "./outcome-renderer.js";
-import { finalizeToolCallThroughAirlock } from "./tool-airlock.js";
+import { renderHarnessAnswer } from "../airlock/outcome-renderer.js";
+import { finalizeToolCallThroughAirlock } from "../airlock/tool-airlock.js";
 
 const derive = (
   toolName: string,

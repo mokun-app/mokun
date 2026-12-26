@@ -1,8 +1,8 @@
 import vm from "node:vm";
 import { describe, expect, it } from "vitest";
 
-import { outputBlock } from "../agent/airlock/display-detail-output.js";
-import { readStepResult } from "../agent/airlock/display-step-result.js";
+import { outputBlock } from "../agent/presentation/display-detail-output.js";
+import { readStepResult } from "../agent/presentation/display-step-result.js";
 import {
   attachDualChannelTrailer,
   splitDualChannelTrailer

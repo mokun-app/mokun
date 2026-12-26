@@ -26,11 +26,8 @@ import {
 import { planFolderCopy, skillFolderFiles } from "../skills/skill-folder-copy-plan.js";
 import { resolveRealPathInsideSkill } from "../skills/skill-package-links.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import {
-  PROJECT_DESIGN_SYSTEM_DIR,
-  readDesignPackCatalog,
-  resolveDesignPackDir
-} from "./design-pack.js";
+import { PROJECT_DESIGN_SYSTEM_DIR, readDesignPackCatalog } from "./design-pack.js";
+import { resolveDesignPackDir } from "../utils/design-pack-dir.js";
 import { vendorReferences, vendorSourcePaths } from "./design-page-vendor.js";
 import { copyDesignSystemNextToPage } from "./design-system-page-copy.js";
 import { linkSystemStylesheet, pageStylesheetOf } from "./design-system-page-link.js";

@@ -21,7 +21,7 @@ import {
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { truncateWithin } from "../../utils/text-utils.js";
 import { isToolResultFailure } from "../../tools/tool-result/tool-result-outcome.js";
-import { deriveStepDetail } from "./display-detail.js";
+import { deriveStepDetail } from "../presentation/display-detail.js";
 
 const MAX_ACTIONS = 12; // @provenance cap
 

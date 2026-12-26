@@ -85,13 +85,13 @@ Three words come up in every entry:
 ## Display card
 
 - **Meaning:** a tool's declaration of how its result is drawn in the expanded row: `none` (the row says it all), `owned` (a builder in `agent/airlock` writes the body), `program` (the output block is what a program printed), `text` (plain text read as it is) or `fields` (facts, items, text named by result key, labelled only with `detail.*` catalog phrases). Declared in the `<stem>.display.ts` beside the tool's definition file (`<FAMILY>_DISPLAY`, merged by `tools/builtin-tool-display.ts`), with one invented result per tool in `<stem>.display-examples.ts`. Every detail then leaves through one exit gate (`sealStepDetail`) that turns structured data into readable text or puts it behind the raw control.
-- **Owners:** `tools/tool-display-card.ts` (types), `tools/builtin-tool-display.ts` (registry), `agent/airlock/display-detail-card.ts` (interpreter), `agent/airlock/display-detail-gate.ts` (exit gate), `contracts/step-detail.json` (what clients draw).
+- **Owners:** `tools/tool-display-card.ts` (types), `tools/builtin-tool-display.ts` (registry), `agent/presentation/display-detail-card.ts` (interpreter), `agent/presentation/display-detail-gate.ts` (exit gate), `contracts/step-detail.json` (what clients draw).
 - **Not to be confused with:** a chat card (`show_places`-style presentation cards in the transcript) or the browser step card.
 
 ## Row outcome
 
 - **Meaning:** the one short counted phrase a finished tool row shows at its right edge ("8 results", "2 errors · 1 warning", "5 of 6 passed", "exit 1"): `MessagePresentation.outcome` / `TurnStepSnapshot.outcome`, with its `outcome.*` catalog keys in `phrases.outcome`. A `fields` display card declares what is counted (`outcome`); owned builders and a program's exit code count by their own rules. Set when the result arrives, never while the step runs, and sealed by `sealStepOutcome` (one line, never structured text, at most 40 characters).
-- **Owners:** `agent/airlock/display-outcome.ts` (`deriveStepOutcome`), `agent/airlock/display-detail-gate.ts` (`sealStepOutcome`), `display-catalog/outcome-prose-*.ts` (words), `tools/tool-display-card.ts` (`DisplayOutcomeSpec`).
+- **Owners:** `agent/presentation/display-outcome.ts` (`deriveStepOutcome`), `agent/presentation/display-detail-gate.ts` (`sealStepOutcome`), `display-catalog/outcome-prose-*.ts` (words), `tools/tool-display-card.ts` (`DisplayOutcomeSpec`).
 - **Not to be confused with:** a tool outcome (`ToolOutcome`: ok / error / ok_partial in the airlock) or the rail's `railOutcome` (completed / failed / cancelled).
 
 ## Done gate

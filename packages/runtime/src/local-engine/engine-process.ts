@@ -9,7 +9,7 @@ import { existsSync } from "node:fs";
 
 import { hostSpawnCwd } from "../platform/host-spawn-cwd.js";
 import { signalProcessGroup } from "../platform/process-group.js";
-import { llamaSlotFile } from "../provider/kv-slot-flush.js";
+import { llamaSlotFile } from "./llama-slot-client.js";
 import { isPidRunning, readPidStartTime } from "../utils/process-identity.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { asRecord } from "../utils/unknown-record.js";
