@@ -7,16 +7,11 @@
 import { WHITEBOARD_LIMITS, type WhiteboardComment } from "../whiteboard/whiteboard-spec-types.js";
 import type { Actions } from "./actions.js";
 import { limitField } from "./ui-limits.js";
-import {
-  commentTargetLabel,
-  removeComment,
-  sendableComments,
-  updateComment
-} from "./commands-board.js";
+import { commentTargetLabel, removeComment, updateComment } from "./commands-board.js";
 import type { EditorContext } from "./context.js";
-import { clear, h, svg } from "./dom.js";
-import { iconMarkup } from "./icons.js";
+import { clear, h } from "./dom.js";
 import { commentPoint } from "./overlay-marks.js";
+import { commentRow, sendFooter, type CommentRowHandlers } from "./ui-comment-panel.js";
 import { iconButton } from "./ui-kit.js";
 
 /**
@@ -25,18 +20,18 @@ import { iconButton } from "./ui-kit.js";
  */
 const COMMENT_TEXT_SAVE_DEBOUNCE_MS = 250;
 
+interface CommentCard {
+  id: string;
+  node: HTMLDivElement;
+  field: HTMLTextAreaElement;
+  head: HTMLDivElement;
+  foot: HTMLDivElement;
+  /** Undo step that added this comment, when the card opened on a just-added one. */
+  createdStep: number | undefined;
+}
+
 export class CommentsUI {
-  private card:
-    | {
-        id: string;
-        node: HTMLDivElement;
-        field: HTMLTextAreaElement;
-        head: HTMLDivElement;
-        foot: HTMLDivElement;
-        /** Undo step that added this comment, when the card opened on a just-added one. */
-        createdStep: number | undefined;
-      }
-    | undefined;
+  private card: CommentCard | undefined;
   private readonly panel = h("div", {
     class: "wb-surface wb-panel",
     style: { right: "14px", top: "66px" }
@@ -44,6 +39,10 @@ export class CommentsUI {
   private showResolved = false;
   private textTimer = 0;
   private panelSignature = "";
+  private readonly rowHandlers: CommentRowHandlers = {
+    resolve: (id) => this.resolve(id),
+    remove: (id) => this.remove(id)
+  };
 
   constructor(
     private readonly context: EditorContext,
@@ -74,39 +73,8 @@ export class CommentsUI {
       this.closeCard();
       return;
     }
-    if (!this.card || this.card.id !== comment.id) {
-      this.closeCard();
-      const field = limitField(
-        h("textarea", { attrs: { rows: "3", placeholder: "Add a comment for Mokun…" } }),
-        WHITEBOARD_LIMITS.commentChars
-      );
-      field.value = comment.text;
-      field.readOnly = this.state.readOnly;
-      field.addEventListener("input", () => this.scheduleText(comment.id, field.value));
-      field.addEventListener("keydown", (event) => {
-        event.stopPropagation();
-        if (event.isComposing) return;
-        if ((event.key === "Enter" && !event.shiftKey) || event.key === "Escape") {
-          event.preventDefault();
-          this.closeActive();
-        }
-      });
-      const head = h("div", { class: "wb-card-head" });
-      const foot = h("div", { class: "wb-card-foot" });
-      const node = h("div", { class: "wb-surface wb-card" }, head, field, foot);
-      node.addEventListener("pointerdown", (event) => event.stopPropagation());
-      this.card = {
-        id: comment.id,
-        node,
-        field,
-        head,
-        foot,
-        createdStep: this.actions.takeFreshComment(comment.id)
-      };
-      this.context.layers.chrome.append(node);
-      requestAnimationFrame(() => field.focus());
-    }
-    const { field, head, foot } = this.card;
+    const card = this.card?.id === comment.id ? this.card : this.openCard(comment);
+    const { field, head, foot } = card;
     if (
       document.activeElement !== field &&
       this.context.layers.shadow.activeElement !== field &&
@@ -114,6 +82,51 @@ export class CommentsUI {
     ) {
       field.value = comment.text;
     }
+    this.fillCardChrome(comment, head, foot);
+    this.position();
+  }
+
+  private openCard(comment: WhiteboardComment): CommentCard {
+    this.closeCard();
+    const field = limitField(
+      h("textarea", { attrs: { rows: "3", placeholder: "Add a comment for Mokun…" } }),
+      WHITEBOARD_LIMITS.commentChars
+    );
+    field.value = comment.text;
+    field.readOnly = this.state.readOnly;
+    field.addEventListener("input", () => this.scheduleText(comment.id, field.value));
+    field.addEventListener("keydown", (event) => {
+      event.stopPropagation();
+      if (event.isComposing) return;
+      if ((event.key === "Enter" && !event.shiftKey) || event.key === "Escape") {
+        event.preventDefault();
+        this.closeActive();
+      }
+    });
+    const head = h("div", { class: "wb-card-head" });
+    const foot = h("div", { class: "wb-card-foot" });
+    const node = h("div", { class: "wb-surface wb-card" }, head, field, foot);
+    node.addEventListener("pointerdown", (event) => event.stopPropagation());
+    const card: CommentCard = {
+      id: comment.id,
+      node,
+      field,
+      head,
+      foot,
+      createdStep: this.actions.takeFreshComment(comment.id)
+    };
+    this.card = card;
+    this.context.layers.chrome.append(node);
+    requestAnimationFrame(() => field.focus());
+    return card;
+  }
+
+  /** Head and foot of the open card: number, author, target, and its actions. */
+  private fillCardChrome(
+    comment: WhiteboardComment,
+    head: HTMLDivElement,
+    foot: HTMLDivElement
+  ): void {
     clear(head);
     clear(foot);
     const number =
@@ -164,7 +177,6 @@ export class CommentsUI {
         on: { click: () => this.closeActive() }
       })
     );
-    this.position();
   }
 
   position(): void {
@@ -282,7 +294,9 @@ export class CommentsUI {
         })
       );
     }
-    open.forEach((comment, index) => body.append(this.row(comment, index + 1)));
+    open.forEach((comment, index) =>
+      body.append(commentRow(this.context, this.actions, comment, index + 1, this.rowHandlers))
+    );
     if (resolved.length > 0) {
       body.append(
         h("button", {
@@ -299,102 +313,12 @@ export class CommentsUI {
           }
         })
       );
-      if (this.showResolved) resolved.forEach((comment) => body.append(this.row(comment, 0)));
+      if (this.showResolved)
+        resolved.forEach((comment) =>
+          body.append(commentRow(this.context, this.actions, comment, 0, this.rowHandlers))
+        );
     }
     this.panel.append(body);
-    if (this.context.host.canSendToChat) {
-      const count = sendableComments(state.spec).length;
-      const send = h(
-        "button",
-        {
-          class: "wb-primary",
-          attrs: { type: "button" },
-          on: { click: () => void this.actions.sendComments() }
-        },
-        svg(iconMarkup("send", 16)),
-        h("span", {
-          text: count === 1 ? "Send 1 comment to Mokun" : `Send ${count} comments to Mokun`
-        })
-      );
-      send.disabled = count === 0;
-      send.style.justifyContent = "center";
-      this.panel.append(
-        h(
-          "div",
-          { class: "wb-panel-foot" },
-          send,
-          h("div", { class: "wb-hint", text: "Mokun applies them on the board and resolves them." })
-        )
-      );
-    }
-  }
-
-  private row(comment: WhiteboardComment, number: number): HTMLDivElement {
-    const state = this.state;
-    const row = h("div", {
-      class: `wb-row${comment.id === state.activeCommentId ? " is-active" : ""}`,
-      on: {
-        click: () => {
-          if (comment.resolved) return;
-          this.context.store.set({ activeCommentId: comment.id }, "selection");
-          const point = commentPoint(this.context, comment.anchor);
-          const view = this.context.viewportRect();
-          if (
-            point &&
-            (point.x < 80 ||
-              point.y < 80 ||
-              point.x > view.width - 80 ||
-              point.y > view.height - 80)
-          ) {
-            const camera = state.camera;
-            this.context.animateCamera({
-              ...camera,
-              x: camera.x + view.width / 2 - point.x,
-              y: camera.y + view.height / 2 - point.y
-            });
-          }
-        }
-      }
-    });
-    const badgeClass =
-      comment.author === "mokun"
-        ? " is-mokun"
-        : comment.sentAt || comment.excluded || comment.resolved
-          ? " is-muted"
-          : "";
-    row.append(
-      h("div", {
-        class: `wb-row-badge${badgeClass}`,
-        text: comment.resolved ? "✓" : String(number)
-      }),
-      h(
-        "div",
-        { class: "wb-row-main" },
-        h("div", {
-          class: "wb-row-sub",
-          text: `${comment.author === "mokun" ? "Mokun · " : ""}${commentTargetLabel(state.spec, comment.anchor)}${comment.sentAt ? " · sent" : ""}`
-        }),
-        h("div", {
-          class: `wb-row-text${comment.text ? "" : " is-empty"}`,
-          text: comment.text || "Empty comment"
-        })
-      )
-    );
-    if (!state.readOnly) {
-      row.append(
-        comment.resolved
-          ? iconButton(
-              "undo",
-              "Reopen",
-              () => this.actions.commit(updateComment(state.spec, comment.id, { resolved: false })),
-              { small: true }
-            )
-          : iconButton("check", "Resolve", () => this.resolve(comment.id), { small: true })
-      );
-      row.append(
-        iconButton("trash", "Delete", () => this.remove(comment.id), { small: true, danger: true })
-      );
-    }
-    return row;
+    if (this.context.host.canSendToChat) this.panel.append(sendFooter(this.actions, state.spec));
   }
 }
