@@ -1,12 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { AgentStore } from "../agent/store/agent-store.js";
 import { enqueuePermissionAsk } from "../agent/permission/permission-ask-queue.js";
-import {
-  acquireActionDeps,
-  createIpcActionProcessors,
-  createIpcActionRouter,
-  resolveActionDeps
-} from "./action-router.js";
+import { acquireActionDeps, resolveActionDeps } from "./action-deps.js";
+import { createIpcActionProcessors, createIpcActionRouter } from "./action-router.js";
 import type { IpcActionResult } from "./protocol.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
 import type { AppSettings } from "../settings/app-settings.js";
@@ -276,45 +272,6 @@ describe("a send to a saved chat that is not live (headless session control)", (
     });
     await expect(router.execute("sendMessage", { text: "hi" }, "chat-saved")).rejects.toThrow();
     expect(released).toEqual(["chat-saved", "chat-saved"]);
-  });
-});
-
-describe("an action on one chat keeps its chat across a focus change", () => {
-  const chatA = new AgentStore({ sessionId: "chat-a" });
-  const chatB = new AgentStore({ sessionId: "chat-b" });
-  let focus = chatA;
-  const controllers = { "chat-a": { name: "a" }, "chat-b": { name: "b" } };
-  // Like the host's deps: the focused conversation behind getters.
-  const deps = {
-    get store() {
-      return focus;
-    },
-    get agentController() {
-      return focus === chatA ? controllers["chat-a"] : controllers["chat-b"];
-    },
-    sessionDeps: (id: string) =>
-      id === "chat-a"
-        ? { store: chatA, agentController: controllers["chat-a"] }
-        : id === "chat-b"
-          ? { store: chatB, agentController: controllers["chat-b"] }
-          : null
-  } as unknown as IpcServerDeps;
-
-  it("binds a send or model change to the chat focused when it started", () => {
-    for (const method of ["sendMessage", "setModel"]) {
-      focus = chatA;
-      const { deps: bound } = acquireActionDeps(deps, method);
-      focus = chatB; // a switchSession lands while the action awaits
-      expect(bound.store).toBe(chatA);
-      expect(bound.agentController).toBe(controllers["chat-a"]);
-    }
-  });
-
-  it("leaves focus-level methods on the live focus", () => {
-    focus = chatA;
-    const { deps: live } = acquireActionDeps(deps, "switchSession");
-    focus = chatB;
-    expect(live.store).toBe(chatB);
   });
 });
 

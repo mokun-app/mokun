@@ -22,7 +22,7 @@ import type {
   BrowserPaneState
 } from "../tools/browser-pane/browser-pane-host.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
-import { resolveActionDeps } from "./action-router.js";
+import { resolveActionDeps } from "./action-deps.js";
 import { browserPaneClientState } from "./browser-pane-client-state.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
 
