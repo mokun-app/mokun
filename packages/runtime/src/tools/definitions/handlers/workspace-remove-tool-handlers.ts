@@ -13,7 +13,7 @@
 
 import { lstatSync, readdirSync, type Stats } from "node:fs";
 
-import { notifyWorkspaceAgentEdit } from "../workspace-tools.js";
+import { notifyWorkspaceAgentEdit } from "../../workspace/workspace-tools.js";
 import {
   shouldRedirectChatDeliverablePath,
   suggestChatArtifactPath
@@ -25,7 +25,10 @@ import { toWorkspaceRelativePath } from "../../../workspace/workspace-path-resol
 import type { HandlerWriteContext } from "./tool-write-plane.js";
 import type { WorkspaceGrant } from "../../sandbox-roots.js";
 import { CheckpointRefusedError } from "./tool-write-plane.js";
-import { resolveValidatedWriteTarget, type WriteTargetContext } from "../write-target.js";
+import {
+  resolveValidatedWriteTarget,
+  type WriteTargetContext
+} from "../../artifact/write-target.js";
 import { missingTargetError } from "../../tool-arg-targets.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../../utils/unknown-error.js";
 

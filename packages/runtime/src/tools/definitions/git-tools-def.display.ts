@@ -1,4 +1,4 @@
-import type { ToolDisplayMap } from "../tool-display-card.js";
+import type { ToolDisplayMap } from "./tool-display-card.js";
 
 // One card for every action; each action's result carries its own keys (`git-tools.ts`, `git-pr-tools.ts`).
 export const GIT_TOOLS_DEF_DISPLAY: ToolDisplayMap = {

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 import type { BrowserPaneHost } from "../../browser-pane/browser-pane-host.js";
 import { shortenParameterDescription } from "../../parameter-description-shortener.js";
-import { TOOL_CALL_PURPOSE_ARGUMENT } from "../../tool-call-purpose.js";
+import { TOOL_CALL_PURPOSE_ARGUMENT } from "../tool-call-purpose.js";
 import { browserPaneToolDefinition } from "../browser-pane-tools.js";
 import { handleBrowserPaneTool } from "./browser-pane-tool-handlers.js";
 import { BrowserPaneDrive } from "../../browser-pane/browser-pane-drive.js";

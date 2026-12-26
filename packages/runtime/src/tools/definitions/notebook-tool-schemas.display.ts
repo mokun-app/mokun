@@ -1,4 +1,4 @@
-import type { ToolDisplayMap } from "../tool-display-card.js";
+import type { ToolDisplayMap } from "./tool-display-card.js";
 
 export const NOTEBOOK_TOOL_SCHEMAS_DISPLAY: ToolDisplayMap = {
   notebook_edit: {

@@ -5,7 +5,7 @@ import {
   OFFICE_INDEX_PATCH_PROPERTIES,
   OFFICE_MUTATE_MODE_SCHEMA
 } from "./artifact-spec-schemas.js";
-import { OFFICE_LIMITS } from "../office-spec-limits.js";
+import { OFFICE_LIMITS } from "./office-spec-limits.js";
 
 import { toolIcons } from "./tool-icons.js";
 export const PRESENTATION_TOOLS: ProviderToolDefinition[] = [

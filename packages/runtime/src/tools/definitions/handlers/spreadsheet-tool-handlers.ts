@@ -34,7 +34,7 @@ import {
   type FormulaTextCell,
   titleFileStem
 } from "../../office-table-normalize.js";
-import { resolveDeliverableFileTarget } from "../write-target.js";
+import { resolveDeliverableFileTarget } from "../../artifact/write-target.js";
 import type { PathRedirect } from "../../../workspace/chat-deliverable-path-policy.js";
 import {
   checkpointSubjectPath,

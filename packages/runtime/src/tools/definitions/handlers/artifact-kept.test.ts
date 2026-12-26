@@ -5,7 +5,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { keepChatArtifact } from "../../../chat/chat-keep.js";
 import { chatDeliverableScope } from "../../../workspace/chat-session-layout.js";
-import { resolveValidatedWriteTarget } from "../write-target.js";
+import { resolveValidatedWriteTarget } from "../../artifact/write-target.js";
 import {
   handleListArtifacts,
   handleReadArtifact,

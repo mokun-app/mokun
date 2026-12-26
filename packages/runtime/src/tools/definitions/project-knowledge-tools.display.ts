@@ -1,4 +1,4 @@
-import type { ToolDisplayMap } from "../tool-display-card.js";
+import type { ToolDisplayMap } from "./tool-display-card.js";
 
 export const PROJECT_KNOWLEDGE_TOOLS_DISPLAY: ToolDisplayMap = {
   search_project_knowledge: {

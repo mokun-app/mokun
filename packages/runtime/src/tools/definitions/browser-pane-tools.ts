@@ -1,5 +1,5 @@
 import type { ProviderToolDefinition } from "../../provider/openai-compatible-gateway.js";
-import { TOOL_CALL_PURPOSE_ARGUMENT, TOOL_CALL_PURPOSE_PARAMETER } from "../tool-call-purpose.js";
+import { TOOL_CALL_PURPOSE_ARGUMENT, TOOL_CALL_PURPOSE_PARAMETER } from "./tool-call-purpose.js";
 
 import { toolIcons } from "./tool-icons.js";
 export const BROWSER_PANE_ACTIONS = [

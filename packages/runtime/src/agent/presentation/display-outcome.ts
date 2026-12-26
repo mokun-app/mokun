@@ -9,7 +9,10 @@
  */
 
 import { toolDisplayCard } from "../../tools/builtin-tool-display.js";
-import type { DisplayOutcomeSpec, ToolDisplayCard } from "../../tools/tool-display-card.js";
+import type {
+  DisplayOutcomeSpec,
+  ToolDisplayCard
+} from "../../tools/definitions/tool-display-card.js";
 import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import { countSearchMatchLines, HARNESS_NOTE_LINE_RE } from "./result-evidence.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";

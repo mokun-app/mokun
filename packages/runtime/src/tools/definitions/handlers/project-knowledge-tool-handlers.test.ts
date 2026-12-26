@@ -4,10 +4,10 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
-  CHAT_PROJECT_INSTRUCTIONS_MAX_CHARS,
   loadProjectInstructions,
   clearProjectInstructionsCache
 } from "../../project-instructions.js";
+import { CHAT_PROJECT_INSTRUCTIONS_MAX_CHARS } from "../chat-project-limits.js";
 import type { KnowledgeIndex } from "../../../project-knowledge/project-knowledge-index-types.js";
 import { runWithToolCallSignal } from "../../../utils/tool-call-context.js";
 import { handleProjectKnowledgeTool } from "./project-knowledge-tool-handlers.js";

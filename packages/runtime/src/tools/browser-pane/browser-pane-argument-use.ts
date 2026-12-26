@@ -5,7 +5,7 @@
  * silence for success.
  */
 
-import { TOOL_CALL_PURPOSE_ARGUMENT } from "../tool-call-purpose.js";
+import { TOOL_CALL_PURPOSE_ARGUMENT } from "../definitions/tool-call-purpose.js";
 import type { BrowserPaneToolAction } from "../definitions/browser-pane-tools.js";
 import { normalizeBrowserPaneArgs, coerceBrowserPaneAction } from "./browser-pane-call.js";
 

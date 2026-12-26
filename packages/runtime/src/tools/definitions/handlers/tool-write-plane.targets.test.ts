@@ -17,7 +17,7 @@ import type { ProviderToolCall } from "../../../provider/openai-compatible-gatew
 import { webFetchPageFromContent } from "../../web/web-fetch-result.js";
 import { executeBuiltinTool, type BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
 import { ToolWriteSession } from "./tool-write-plane.js";
-import { getWriteTools } from "../workspace-tools.js";
+import { getWriteTools } from "../../workspace/workspace-tools.js";
 import { runWithToolWorkspace } from "../../tool-workspace-scope.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 

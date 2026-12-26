@@ -10,7 +10,7 @@ import {
   readGitStripLocal,
   sumNumstat
 } from "./workspace-git-strip.js";
-import type { PullRequestStatus } from "../tools/definitions/git-pr-tools.js";
+import type { PullRequestStatus } from "../tools/git/git-pr-tools.js";
 
 function git(cwd: string, ...args: string[]): void {
   execFileSync("git", args, { cwd, stdio: "ignore" });

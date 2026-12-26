@@ -1,7 +1,7 @@
 /** The create_spreadsheet spec: sheets, charts and cell parsing, inventory and the row/source notes. */
 
 import { type DocumentTheme, type XlsxSheetSpec, type XlsxSpec } from "../../document-writer.js";
-import { OFFICE_LIMITS } from "../../office-spec-limits.js";
+import { OFFICE_LIMITS } from "../office-spec-limits.js";
 import {
   capWithDropped,
   type OfficeDroppedItem,

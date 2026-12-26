@@ -63,6 +63,7 @@ export const RUNTIME_LAYERS = [
     name: "tools and surfaces",
     folders: [
       "tools",
+      "tools/definitions",
       "permissions",
       "skills",
       "mcp",

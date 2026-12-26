@@ -21,7 +21,7 @@ import {
   type OfficeCellValue,
   type OfficeSheetCell
 } from "../office-table-normalize.js";
-import { OFFICE_LIMITS } from "../office-spec-limits.js";
+import { OFFICE_LIMITS } from "../definitions/office-spec-limits.js";
 import { capWithDropped, formatDroppedWarning, type OfficeDroppedItem } from "../office-dropped.js";
 
 export interface XlsxOutputPreview {

@@ -1,4 +1,4 @@
-import { toolDisplay, type ToolDisplayMap } from "../tool-display-card.js";
+import { toolDisplay, type ToolDisplayMap } from "./tool-display-card.js";
 
 export const CHAT_PROJECT_TOOLS_DISPLAY: ToolDisplayMap = {
   ...toolDisplay({ none: ["update_project_instructions"] }),

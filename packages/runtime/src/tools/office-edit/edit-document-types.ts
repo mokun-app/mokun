@@ -1,6 +1,6 @@
 import type { OfficeIgnoredItem } from "../office-dropped.js";
+import type { EditableKind } from "../../contracts/editable-kind.js";
 
-export type EditableKind = "docx" | "xlsx" | "pptx" | "pdf";
 export const MAX_EDIT_DOCUMENT_OPS = 100; // @provenance contract edit_document tells the model to batch by it
 
 export type Raw = Record<string, unknown>;
@@ -26,3 +26,5 @@ export interface EditDocumentOutcome {
   /** Additional files written (PDF split / extract). */
   extraOutputs?: string[];
 }
+
+export type { EditableKind };

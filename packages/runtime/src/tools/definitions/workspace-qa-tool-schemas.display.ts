@@ -5,7 +5,7 @@ import {
   type DisplayOutcomeSpec,
   type ToolDisplayCard,
   type ToolDisplayMap
-} from "../tool-display-card.js";
+} from "./tool-display-card.js";
 
 /** A scan's findings as a checklist: errors and warnings fail, notes pass. */
 const FINDINGS: DisplayItemsSpec = {

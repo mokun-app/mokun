@@ -76,7 +76,7 @@ describe("host-side git spawns", () => {
 
   it("find the git spawns this ratchet is about", () => {
     expect(starters.length).toBeGreaterThan(5);
-    expect(starters.map((entry) => entry.rel)).toContain("tools/definitions/git-tools.ts");
+    expect(starters.map((entry) => entry.rel)).toContain("tools/git/git-tools.ts");
   });
 
   it("go through workspace/host-git.ts", () => {

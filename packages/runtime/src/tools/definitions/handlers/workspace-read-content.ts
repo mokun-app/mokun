@@ -4,7 +4,7 @@ import path from "node:path";
 import { validateSandbox } from "../../../workspace/guards.js";
 import { didYouMeanHint } from "../../workspace-read/utils.js";
 
-import { getWorkspaceReader, recordWorkspaceRead } from "../workspace-tools.js";
+import { getWorkspaceReader, recordWorkspaceRead } from "../../workspace/workspace-tools.js";
 
 import {
   formatErrorEnvelope,

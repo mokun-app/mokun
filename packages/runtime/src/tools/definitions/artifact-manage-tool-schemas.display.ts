@@ -1,4 +1,4 @@
-import type { ToolDisplayCard, ToolDisplayMap } from "../tool-display-card.js";
+import type { ToolDisplayCard, ToolDisplayMap } from "./tool-display-card.js";
 
 /**
  * The QA checks of a page (`quality.checks`, `status`) or an Office file (`office.findings`,

@@ -4,7 +4,7 @@
  */
 
 import { coerceLooseJsonValue, exactScalarFromText } from "../agent/dialect/tool-arg-json.js";
-import { OFFICE_LIMITS } from "./office-spec-limits.js";
+import { OFFICE_LIMITS } from "./definitions/office-spec-limits.js";
 import type { OfficeDroppedItem } from "./office-dropped.js";
 import { truncate } from "../utils/text-utils.js";
 import { isRecord, asScalarString } from "../utils/unknown-record.js";

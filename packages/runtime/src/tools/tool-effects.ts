@@ -92,7 +92,7 @@ export interface ToolEffectSpec {
   parallelSafe?: boolean;
   /**
    * How a write tool's argument paths map to physical targets — the shared
-   * resolver in `tools/definitions/write-target.ts`, used identically by the
+   * resolver in `tools/artifact/write-target.ts`, used identically by the
    * handler and the executor's checkpoint capture.
    */
   targetProfile?: "author" | "edit" | "entry";

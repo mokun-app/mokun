@@ -1,4 +1,4 @@
-import type { DisplayFactSpec, ToolDisplayMap } from "../tool-display-card.js";
+import type { DisplayFactSpec, ToolDisplayMap } from "./tool-display-card.js";
 
 const WRITE_FACTS: readonly DisplayFactSpec[] = [
   { keys: ["warning"], label: "detail.warnings" },

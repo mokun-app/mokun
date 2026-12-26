@@ -36,7 +36,7 @@ import type { ResearchSearchSource } from "../../research-search-source.js";
 import { handleTodoToolCall } from "./todo-tool-handlers.js";
 import { type AnalysisKernelDeps } from "./analysis-tool-handlers.js";
 import type { MemoryService } from "../../../memory/memory-service.js";
-import { notifyWorkspaceAgentEdit } from "../workspace-tools.js";
+import { notifyWorkspaceAgentEdit } from "../../workspace/workspace-tools.js";
 import { toolCallIsReadOnly } from "../../tool-effects.js";
 import { invalidateDocumentFileListings } from "../../workspace/workspace-document-search.js";
 import type { CodeRepairSession } from "../../../diagnostics/code-repair-session.js";

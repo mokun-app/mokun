@@ -4,7 +4,7 @@
  * carries back. The wire description names only the common ops.
  */
 
-import type { EditableKind } from "./edit-document-types.js";
+import type { EditableKind } from "../../contracts/editable-kind.js";
 
 const WORD_OP_SIGNATURES: Record<string, string> = {
   replace_text: '{op:"replace_text", find, replace, track?}',

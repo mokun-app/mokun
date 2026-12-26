@@ -34,7 +34,7 @@ import type {
   PresentationSpec,
   SlideSpec
 } from "../../presentation/presentation-generator-types.js";
-import { resolveDeliverableFileTarget } from "../write-target.js";
+import { resolveDeliverableFileTarget } from "../../artifact/write-target.js";
 import type { PathRedirect } from "../../../workspace/chat-deliverable-path-policy.js";
 import { officeFiguresWarning } from "../../document/deliverable-figures-check.js";
 import type { WorkspaceGrant } from "../../sandbox-roots.js";

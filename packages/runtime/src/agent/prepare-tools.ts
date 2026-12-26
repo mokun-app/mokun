@@ -1,7 +1,7 @@
 import type { ProviderToolDefinition } from "../provider/openai-compatible-gateway.js";
 import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
 import { withBrowserSurface } from "../tools/definitions/browser-pane-tools.js";
-import { withDeferredToolNotice } from "../tools/definitions/mcp-task-tools.js";
+import { withDeferredToolNotice } from "../tools/mcp-deferred-tool-notice.js";
 import { resolveChatClientProfile } from "../tools/chat-tool-profiles.js";
 import { CHAT_SURFACE_ARTIFACT_TOOL_SET } from "./artifact-tool-names.js";
 import {

@@ -5,7 +5,7 @@ import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import type { ChatDeliverableScope } from "../../../workspace/chat-session-layout.js";
-import { resolveValidatedWriteTarget } from "../write-target.js";
+import { resolveValidatedWriteTarget } from "../../artifact/write-target.js";
 import {
   checkpointSubjectPath,
   displayGrantedPath,

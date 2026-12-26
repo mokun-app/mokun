@@ -66,13 +66,6 @@ export const ROOT_ONLY_INSTRUCTION_REL_PATHS = [
 const MAX_PROJECT_CHARS = 32_768; // @provenance external
 const MAX_GLOBAL_CHARS = 6_000;
 /**
- * Longest chat project instruction text that is stored: what
- * `update_project_instructions` accepts (the tool card and the handler's
- * refusal share it) and what a save from a client keeps.
- * @provenance cap
- */
-export const CHAT_PROJECT_INSTRUCTIONS_MAX_CHARS = 32_000;
-/**
  * How much of the chat project instructions every request carries. A longer
  * text shows this much and says how to read the rest, so a long rule book does
  * not weigh on each turn.

@@ -1,4 +1,4 @@
-import type { ToolDisplayMap } from "../tool-display-card.js";
+import type { ToolDisplayMap } from "./tool-display-card.js";
 
 export const BOOTSTRAP_STACK_TOOLS_DISPLAY: ToolDisplayMap = {
   workspace_bootstrap_stack: {

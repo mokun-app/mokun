@@ -35,7 +35,7 @@ import {
 } from "../chat/chat-project-order.js";
 import { sanitizeDocuments } from "../chat/chat-project-documents.js";
 import { admitMemoryLinks } from "../chat/memory-links.js";
-import { CHAT_PROJECT_INSTRUCTIONS_MAX_CHARS } from "../tools/project-instructions.js";
+import { CHAT_PROJECT_INSTRUCTIONS_MAX_CHARS } from "../tools/definitions/chat-project-limits.js";
 
 /**
  * Chat-project operations behind the IPC methods every client uses (Mac,

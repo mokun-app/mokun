@@ -4,7 +4,7 @@
  */
 
 import type { DocumentBlock } from "./document-writer-types.js";
-import { OFFICE_LIMITS } from "./office-spec-limits.js";
+import { OFFICE_LIMITS } from "./definitions/office-spec-limits.js";
 import { coerceArray, coerceObject, normalizeBulletText } from "./office-table-normalize.js";
 
 import { truncate } from "../utils/text-utils.js";

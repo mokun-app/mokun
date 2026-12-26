@@ -1,4 +1,4 @@
-import { toolDisplay, type ToolDisplayMap } from "../tool-display-card.js";
+import { toolDisplay, type ToolDisplayMap } from "./tool-display-card.js";
 
 export const ARTIFACT_INSPECT_TOOL_SCHEMAS_DISPLAY: ToolDisplayMap = {
   ...toolDisplay({ none: ["read_artifact", "get_artifact_craft"] }),

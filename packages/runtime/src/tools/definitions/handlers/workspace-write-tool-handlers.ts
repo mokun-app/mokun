@@ -1,4 +1,4 @@
-import { getWriteTools, notifyWorkspaceAgentEdit } from "../workspace-tools.js";
+import { getWriteTools, notifyWorkspaceAgentEdit } from "../../workspace/workspace-tools.js";
 import { isNullSpelling } from "../../../agent/airlock/wire-normalizer.js";
 import { coerceFileContentArg, coerceJsonArray } from "../../../utils/tool-arg-utils.js";
 import { applyAnchoredEditsBatch, type AnchoredFileEdit } from "../../anchored-edit.js";
@@ -8,7 +8,11 @@ import { resolveWriteSandboxRoots, type WorkspaceGrant } from "../../sandbox-roo
 import { appendTmpSkillOutputWriteRecovery } from "../../../skills/skill-output-write-recovery.js";
 import type { ChatDeliverableScope } from "../../../workspace/chat-session-layout.js";
 import type { PathRedirect } from "../../../workspace/chat-deliverable-path-policy.js";
-import { resolveWriteTarget, type WriteTarget, type WriteTargetProfile } from "../write-target.js";
+import {
+  resolveWriteTarget,
+  type WriteTarget,
+  type WriteTargetProfile
+} from "../../artifact/write-target.js";
 import type { EditFileResult } from "../../workspace-write/write-results.js";
 import { chooseAppendSource, readAppendSourceText } from "./workspace-append-source.js";
 import { formatTargetKeys, toolTargetKeys } from "../../tool-arg-targets.js";

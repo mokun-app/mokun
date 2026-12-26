@@ -1,4 +1,4 @@
-import type { ToolDisplayMap } from "../tool-display-card.js";
+import type { ToolDisplayMap } from "./tool-display-card.js";
 
 export const NAVIGATE_TOOL_SCHEMAS_DISPLAY: ToolDisplayMap = {
   workspace_navigate: {

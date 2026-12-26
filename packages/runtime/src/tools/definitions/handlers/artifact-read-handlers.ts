@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { recordWorkspaceRead } from "../workspace-tools.js";
+import { recordWorkspaceRead } from "../../workspace/workspace-tools.js";
 import {
   clampArtifactReadLimit,
   compactHtmlArtifactContent,
@@ -21,7 +21,7 @@ import {
 } from "../../artifact/artifact-resolve.js";
 import { readOfficeArtifactView } from "./artifact-office-read.js";
 import { isOfficeQaPath, officeQaReport } from "../../office-qa.js";
-import { officeSidecarCandidates } from "../write-target.js";
+import { officeSidecarCandidates } from "../../artifact/write-target.js";
 import {
   tryResolveGrantedReadPath,
   type WorkspaceGrant,

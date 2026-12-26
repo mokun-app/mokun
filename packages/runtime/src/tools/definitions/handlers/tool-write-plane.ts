@@ -47,14 +47,14 @@ import {
   type ToolEffectSpec
 } from "../../tool-effects.js";
 import { coerceFileContentArg } from "../../../utils/tool-arg-utils.js";
-import { notifyWorkspaceAgentEdit } from "../workspace-tools.js";
+import { notifyWorkspaceAgentEdit } from "../../workspace/workspace-tools.js";
 import {
   composeWriteResult,
   evaluateWrittenSubjects,
   isRegularFile,
   readTextOrNull
-} from "../tool-write-evaluation.js";
-import { resolveValidatedWriteTarget, writeTargetRoots } from "../write-target.js";
+} from "../../workspace-write/tool-write-evaluation.js";
+import { resolveValidatedWriteTarget, writeTargetRoots } from "../../artifact/write-target.js";
 import {
   inContextFileUnder,
   resolveWorkspaceGrants,

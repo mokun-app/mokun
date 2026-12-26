@@ -1,9 +1,5 @@
-import {
-  ARTIFACT_ACTION_HANDLERS,
-  ARTIFACT_FRONTDOOR,
-  handlerForSelector,
-  resolveFrontdoorName
-} from "../tool-selectors.js";
+import { ARTIFACT_FRONTDOOR, handlerForSelector, resolveFrontdoorName } from "../tool-selectors.js";
+import { ARTIFACT_ACTION_HANDLERS } from "../definitions/artifact-action-handlers.js";
 
 export { ARTIFACT_ACTION_HANDLERS, ARTIFACT_FRONTDOOR };
 

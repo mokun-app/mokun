@@ -9,7 +9,7 @@ import { lstatSync, readFileSync } from "node:fs";
 import type { CodeRepairSession } from "../../diagnostics/code-repair-session.js";
 import { runPostEditDiagnostics } from "../../diagnostics/post-edit-diagnostics.js";
 import { runQuickLintOnFile } from "../checks/eslint.js";
-import { attachUiDiff, buildWriteDiffPreview } from "../workspace-write/diff-preview.js";
+import { attachUiDiff, buildWriteDiffPreview } from "./diff-preview.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 export interface EvaluatedSubject {

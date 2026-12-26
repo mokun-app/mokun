@@ -1,6 +1,6 @@
 /**
  * Builds the expanded body of a tool whose display card is `none`, `text` or
- * `fields` (`tools/tool-display-card.ts`): the card names the result keys that
+ * `fields` (`tools/definitions/tool-display-card.ts`): the card names the result keys that
  * are facts, the items that become a list or a pass / fail checklist and the
  * text that is the output block. Nothing is guessed from key names; a key the
  * card does not name stays out.
@@ -10,7 +10,7 @@ import type {
   DisplayFactSpec,
   DisplayItemsSpec,
   ToolDisplayCard
-} from "../../tools/tool-display-card.js";
+} from "../../tools/definitions/tool-display-card.js";
 import { truncate } from "../../utils/text-utils.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";

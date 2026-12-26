@@ -1,4 +1,11 @@
-import { gitStatus, gitDiff, gitCommit, gitLog, gitPush, gitPrReview } from "../git-tools.js";
+import {
+  gitStatus,
+  gitDiff,
+  gitCommit,
+  gitLog,
+  gitPush,
+  gitPrReview
+} from "../../git/git-tools.js";
 import { hostGitApprovalRefusal, runBehindGitControl } from "../../../workspace/host-git.js";
 import {
   GIT_ACTIONS,

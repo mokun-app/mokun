@@ -8,7 +8,7 @@ import type { Frame, Locator, Page } from "playwright";
 import { phrase } from "../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
-import { toApprovalLine } from "../tool-call-purpose.js";
+import { toApprovalLine } from "../definitions/tool-call-purpose.js";
 import { paneDeadlineMs } from "./browser-pane-deadline.js";
 import type { BrowserPaneTarget } from "./browser-pane-types.js";
 

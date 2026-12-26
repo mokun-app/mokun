@@ -21,7 +21,7 @@ import {
 } from "./document-block-fields.js";
 import type { DocumentBlock, DocumentTheme } from "./document-writer-types.js";
 import { capWithDropped, type OfficeDroppedItem } from "./office-dropped.js";
-import { OFFICE_LIMITS } from "./office-spec-limits.js";
+import { OFFICE_LIMITS } from "./definitions/office-spec-limits.js";
 import {
   coerceArray,
   coerceObject,

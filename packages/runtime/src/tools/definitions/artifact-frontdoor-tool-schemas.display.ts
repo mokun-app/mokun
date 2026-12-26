@@ -1,4 +1,4 @@
-import type { ToolDisplayMap } from "../tool-display-card.js";
+import type { ToolDisplayMap } from "./tool-display-card.js";
 
 /**
  * The frontdoor's own card covers the actions that report QA (save, patch, validate);

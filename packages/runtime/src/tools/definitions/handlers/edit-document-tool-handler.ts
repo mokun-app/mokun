@@ -8,7 +8,7 @@ import { existsSync } from "node:fs";
 
 import { formatIgnoredWarning } from "../../office-dropped.js";
 import { editDocument } from "../../office-edit/edit-document.js";
-import { editOpSignatureHint } from "../../office-edit/edit-op-signatures.js";
+import { editOpSignatureHint } from "../edit-op-signatures.js";
 import {
   checkpointSubjectPath,
   displayGrantedPath,

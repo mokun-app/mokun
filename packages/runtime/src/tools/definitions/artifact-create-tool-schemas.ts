@@ -10,7 +10,7 @@ import {
   OFFICE_PROPERTIES_SCHEMA,
   SPREADSHEET_MODE_SCHEMA
 } from "./artifact-spec-schemas.js";
-import { OFFICE_LIMITS } from "../office-spec-limits.js";
+import { OFFICE_LIMITS } from "./office-spec-limits.js";
 
 import { toolIcons } from "./tool-icons.js";
 /** 0-based merge ranges, row 0 = header row (docx tables and sheets). */

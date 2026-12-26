@@ -1,4 +1,4 @@
-import { toolDisplay, type ToolDisplayCard, type ToolDisplayMap } from "../tool-display-card.js";
+import { toolDisplay, type ToolDisplayCard, type ToolDisplayMap } from "./tool-display-card.js";
 
 const LISTING: ToolDisplayCard = {
   kind: "fields",

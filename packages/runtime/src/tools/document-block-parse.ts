@@ -24,7 +24,7 @@ import {
   type OfficeDroppedItem,
   type OfficeIgnoredItem
 } from "./office-dropped.js";
-import { OFFICE_LIMITS } from "./office-spec-limits.js";
+import { OFFICE_LIMITS } from "./definitions/office-spec-limits.js";
 import { coerceArray, coerceObject } from "./office-table-normalize.js";
 
 import { truncate } from "../utils/text-utils.js";

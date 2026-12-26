@@ -34,11 +34,8 @@ import type { ChatDeliverableScope } from "../../workspace/chat-session-layout.j
 import { officeSidecarPath } from "../office-sidecar.js";
 import { toWorkspaceRelativePath } from "../../workspace/workspace-path-resolve.js";
 import { validateWriteTarget } from "../../workspace/guards.js";
-import {
-  isArtifactsWorkspacePath,
-  normalizeArtifactRequestedPath
-} from "../artifact/artifact-path-utils.js";
-import { artifactNamingOnDisk, resolveArtifactPath } from "../artifact/artifact-resolve.js";
+import { isArtifactsWorkspacePath, normalizeArtifactRequestedPath } from "./artifact-path-utils.js";
+import { artifactNamingOnDisk, resolveArtifactPath } from "./artifact-resolve.js";
 import {
   displayGrantedPath,
   primaryWriteGrantPath,

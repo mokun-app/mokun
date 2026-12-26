@@ -2,7 +2,10 @@ import path from "node:path";
 import { normalizeRelPath } from "../../../workspace/workspace-scan-utils.js";
 import { latinEquivalentLength } from "../../../utils/text-segmentation.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
-import { resolveValidatedWriteTarget, type WriteTargetContext } from "../write-target.js";
+import {
+  resolveValidatedWriteTarget,
+  type WriteTargetContext
+} from "../../artifact/write-target.js";
 import { displayGrantedPath } from "../../sandbox-roots.js";
 
 import { truncate } from "../../../utils/text-utils.js";

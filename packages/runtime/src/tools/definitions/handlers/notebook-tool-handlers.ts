@@ -16,8 +16,8 @@ import {
 } from "../../notebook/notebook-document.js";
 import { canonicalizePathBearingArgs } from "../../../agent/dialect/tool-arg-normalize.js";
 import { transformWorkspaceFile } from "../../workspace-write/transform-file.js";
-import { getWriteTools, notifyWorkspaceAgentEdit } from "../workspace-tools.js";
-import { resolveWriteTarget } from "../write-target.js";
+import { getWriteTools, notifyWorkspaceAgentEdit } from "../../workspace/workspace-tools.js";
+import { resolveWriteTarget } from "../../artifact/write-target.js";
 import { resolveWriteSandboxRoots, type WorkspaceGrant } from "../../sandbox-roots.js";
 
 export interface NotebookToolDeps {

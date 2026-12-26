@@ -221,7 +221,8 @@ describe("extractTestFailureCatalog", () => {
 
 describe("startup_wait_ms schema text", () => {
   it("states the clamp range and the learned default", async () => {
-    const { describeShellStartupWaitParam } = await import("./shell-startup-wait.js");
+    const { describeShellStartupWaitParam } =
+      await import("../definitions/shell-startup-wait-param.js");
     const { SHELL_TOOLS } = await import("../definitions/shell-tools.js");
     const text = describeShellStartupWaitParam();
     const max = resolveShellStartupWaitMs("echo hi", "/w", {

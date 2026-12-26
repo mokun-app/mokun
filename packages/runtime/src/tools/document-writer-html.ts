@@ -21,7 +21,7 @@ import type {
   DocxSpec
 } from "./document-writer-types.js";
 import { tryResolveGrantedReadPath, type GrantPathContext } from "./sandbox-roots.js";
-import { officeSidecarCandidates } from "./definitions/write-target.js";
+import { officeSidecarCandidates } from "./artifact/write-target.js";
 import { officeFileMatchesSidecar, readOfficeSidecar } from "./office-sidecar.js";
 import { detectTextLanguage } from "../utils/chat-language-quality.js";
 import { isRtlLanguage } from "../utils/language-tags.js";

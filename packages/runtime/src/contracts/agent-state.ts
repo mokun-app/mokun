@@ -235,7 +235,7 @@ export interface AgentState {
          */
         forced?: boolean;
         /**
-         * The model's stated reason (`tools/tool-call-purpose.ts`) — a claim,
+         * The model's stated reason (`tools/definitions/tool-call-purpose.ts`) — a claim,
          * shown attributed to the agent below `reason`, never instead of it.
          */
         purpose?: string;

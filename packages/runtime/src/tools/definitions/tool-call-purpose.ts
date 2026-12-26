@@ -10,7 +10,7 @@
  * never instead of them.
  */
 
-import { stripHiddenText } from "../utils/hidden-text.js";
+import { stripHiddenText } from "../../utils/hidden-text.js";
 
 export const TOOL_CALL_PURPOSE_ARGUMENT = "purpose";
 

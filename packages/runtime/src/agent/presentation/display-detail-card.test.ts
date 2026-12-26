@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { ToolDisplayCard } from "../../tools/tool-display-card.js";
+import type { ToolDisplayCard } from "../../tools/definitions/tool-display-card.js";
 
 const CARDS: Record<string, ToolDisplayCard> = {
   card_facts: {

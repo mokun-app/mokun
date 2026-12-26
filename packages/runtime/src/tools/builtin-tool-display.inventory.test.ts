@@ -10,7 +10,7 @@ import { deriveStepOutcome } from "../agent/presentation/display-outcome.js";
 import type { StepDetail } from "../contracts/presentation-types.js";
 import { BUILTIN_TOOLS } from "./agent-tools.js";
 import { BUILTIN_TOOL_DISPLAY, toolDisplayCard } from "./builtin-tool-display.js";
-import type { DisplayBlock, ToolDisplayExamples } from "./tool-display-examples.js";
+import type { DisplayBlock, ToolDisplayExamples } from "./definitions/tool-display-examples.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BLOCKS: readonly DisplayBlock[] = ["facts", "checks", "list", "output", "images"];

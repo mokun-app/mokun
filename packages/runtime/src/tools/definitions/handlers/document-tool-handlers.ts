@@ -40,7 +40,7 @@ import {
 } from "../../office-qa-typed-notes.js";
 import { markUnchangedWrite, unchangedWriteMessage } from "../../tool-effects.js";
 import { coerceArray, coerceObject, titleFileStem } from "../../office-table-normalize.js";
-import { resolveDeliverableFileTarget } from "../write-target.js";
+import { resolveDeliverableFileTarget } from "../../artifact/write-target.js";
 import type { PathRedirect } from "../../../workspace/chat-deliverable-path-policy.js";
 import { officeFiguresWarning } from "../../document/deliverable-figures-check.js";
 import type { WorkspaceGrant } from "../../sandbox-roots.js";

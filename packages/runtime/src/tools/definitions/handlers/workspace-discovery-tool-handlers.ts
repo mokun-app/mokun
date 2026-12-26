@@ -39,7 +39,7 @@ import {
 } from "../../workspace/workspace-listing.js";
 import { didYouMeanHint } from "../../workspace-read/utils.js";
 import { validateSandbox } from "../../../workspace/guards.js";
-import { getWorkspaceReader } from "../workspace-tools.js";
+import { getWorkspaceReader } from "../../workspace/workspace-tools.js";
 import { asStringArray } from "../../../utils/tool-arg-utils.js";
 import { runFrontdoorDelegate } from "../../frontdoor-delegation.js";
 import type { WorkspaceReadToolDeps } from "./workspace-read-tool-handlers.js";

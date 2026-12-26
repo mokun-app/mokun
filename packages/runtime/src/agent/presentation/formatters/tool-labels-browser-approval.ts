@@ -27,7 +27,7 @@ import type {
   BrowserPaneTab,
   BrowserPaneTarget
 } from "../../../tools/browser-pane/browser-pane-types.js";
-import { toApprovalLine } from "../../../tools/tool-call-purpose.js";
+import { toApprovalLine } from "../../../tools/definitions/tool-call-purpose.js";
 import type { DisplayPhrase } from "../../../contracts/presentation-types.js";
 import {
   joinedPhrase,

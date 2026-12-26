@@ -1,4 +1,4 @@
-import { toolDisplay } from "../tool-display-card.js";
+import { toolDisplay } from "./tool-display-card.js";
 
 export const SHELL_TOOLS_DISPLAY = toolDisplay({
   program: [

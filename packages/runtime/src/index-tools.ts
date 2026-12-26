@@ -361,7 +361,7 @@ export { toProviderHistoryMessages } from "./agent/history-utils.js";
 export {
   refreshWorkspaceSummaryFn,
   releaseWorkspaceReadState
-} from "./tools/definitions/workspace-tools.js";
+} from "./tools/workspace/workspace-tools.js";
 export { executeBuiltinTool } from "./tools/definitions/handlers/builtin-tool-executor.js";
 export {
   TOOL_EFFECTS,

@@ -1,4 +1,4 @@
-import type { ToolDisplayMap } from "../tool-display-card.js";
+import type { ToolDisplayMap } from "./tool-display-card.js";
 
 export const SESSION_MESSAGE_TOOLS_DISPLAY: ToolDisplayMap = {
   list_sessions: {

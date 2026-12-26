@@ -1,6 +1,6 @@
 import type { ProviderToolDefinition } from "../../provider/openai-compatible-gateway.js";
 
-import { EDIT_DOCUMENT_OP_NAMES } from "../office-edit/edit-op-signatures.js";
+import { EDIT_DOCUMENT_OP_NAMES } from "./edit-op-signatures.js";
 import { toolIcons } from "./tool-icons.js";
 /**
  * `edit_document` — one edit contract for existing Word / Excel / PowerPoint

@@ -26,18 +26,11 @@ import {
   type OpClass
 } from "../../utils/learned-deadline.js";
 import type { ShellTask } from "./shell-task-manager.js";
+import {
+  MAX_STARTUP_WAIT_MS,
+  MIN_STARTUP_WAIT_MS
+} from "../definitions/shell-startup-wait-param.js";
 
-/**
- * Lower clamp of a wait the model sets itself; the tool card states it.
- * @provenance contract
- */
-const MIN_STARTUP_WAIT_MS = 100;
-/**
- * The longest a call may hold the turn, and the wait before any run of a kind
- * was seen.
- * @provenance cap
- */
-const MAX_STARTUP_WAIT_MS = 120_000;
 /**
  * A learned wait never drops below this: a kind that usually takes 200 ms must
  * not background on its first slower run.
@@ -57,17 +50,6 @@ const OUTLIVED_BOUNDS = { floorMs: 1, ceilingMs: 1, priorMs: 1 };
 /** Builtins that only set up the shell for the command that follows. */
 const SETUP_BUILTINS = new Set(["cd", "pushd", "popd", "export", "unset", "source", ".", "set"]);
 const COMMAND_OPERATORS = new Set(["|", "|&", "&&", "||", ";", "&"]);
-
-/**
- * Model-facing `startup_wait_ms` description. The default is learned, so only
- * the clamp range is a number.
- */
-export function describeShellStartupWaitParam(): string {
-  return (
-    `Optional foreground wait before auto-backgrounding (${MIN_STARTUP_WAIT_MS}-${MAX_STARTUP_WAIT_MS} ms). ` +
-    "Default: the maximum when timeout_ms is set (the command ends by then or is killed), else how long earlier commands of the same kind took on this machine, up to the maximum until that is known."
-  );
-}
 
 function wordsOfFirstProducer(command: string): string[] {
   const parse = parseShell(command);

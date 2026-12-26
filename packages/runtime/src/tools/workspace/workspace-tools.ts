@@ -7,9 +7,9 @@ import {
   describePythonEnvLine,
   describeXcodeToolchainLine
 } from "../session-worktree.js";
-import { WorkspaceRead } from "../workspace/workspace-read.js";
+import { WorkspaceRead } from "./workspace-read.js";
 import { findWorkspaceFiles } from "../../workspace/workspace-scan-utils.js";
-import { WorkspaceWriteTools, ReadStateTracker } from "../workspace/workspace-write.js";
+import { WorkspaceWriteTools, ReadStateTracker } from "./workspace-write.js";
 import { validateSandbox } from "../../workspace/guards.js";
 import { getFileContextWatcher, type SessionReadTrackers } from "../file-context-watcher.js";
 import { readPackageJsonShape } from "../project-tooling-probe.js";

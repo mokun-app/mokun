@@ -13,7 +13,7 @@ import type {
   DisplayFactFormat,
   DisplayFactSpec,
   DisplayLabelKey
-} from "../../tools/tool-display-card.js";
+} from "../../tools/definitions/tool-display-card.js";
 
 type FactLabel = DisplayLabelKey;
 type FactFormat = DisplayFactFormat;

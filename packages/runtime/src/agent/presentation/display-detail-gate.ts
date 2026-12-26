@@ -7,7 +7,7 @@
  */
 
 import { parseJsonLenient } from "../dialect/json-repair.js";
-import type { ToolDisplayCard } from "../../tools/tool-display-card.js";
+import type { ToolDisplayCard } from "../../tools/definitions/tool-display-card.js";
 import { latinEquivalentLength } from "../../utils/text-segmentation.js";
 import { asRecord } from "../../utils/unknown-record.js";
 import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";

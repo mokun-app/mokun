@@ -1,4 +1,4 @@
-import type { ToolDisplayMap } from "../tool-display-card.js";
+import type { ToolDisplayMap } from "./tool-display-card.js";
 
 export const MCP_TASK_TOOLS_DISPLAY: ToolDisplayMap = {
   // The MCP reading of `deriveStepDetail` (records as a list, the verbatim output behind it).

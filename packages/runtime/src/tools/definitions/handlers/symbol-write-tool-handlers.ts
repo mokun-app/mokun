@@ -17,9 +17,9 @@ import {
 import { canonicalizePathBearingArgs } from "../../../agent/dialect/tool-arg-normalize.js";
 import { attachWrittenPaths } from "../../tool-effects.js";
 import { validateWriteTarget } from "../../../workspace/guards.js";
-import { resolveWriteTarget } from "../write-target.js";
+import { resolveWriteTarget } from "../../artifact/write-target.js";
 import type { ChatDeliverableScope } from "../../../workspace/chat-session-layout.js";
-import { notifyWorkspaceAgentEdit } from "../workspace-tools.js";
+import { notifyWorkspaceAgentEdit } from "../../workspace/workspace-tools.js";
 import { resolveWriteSandboxRoots, type WorkspaceGrant } from "../../sandbox-roots.js";
 import { asStringArray, coerceJsonArray, pickStringArg } from "../../../utils/tool-arg-utils.js";
 

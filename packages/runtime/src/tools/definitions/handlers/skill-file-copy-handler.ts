@@ -38,7 +38,7 @@ import {
   resolveValidatedWriteTarget,
   writeTargetRoots,
   type WriteTargetContext
-} from "../write-target.js";
+} from "../../artifact/write-target.js";
 import {
   checkpointSubjectPath,
   displayGrantedPath,

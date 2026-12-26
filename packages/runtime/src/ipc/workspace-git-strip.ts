@@ -13,10 +13,7 @@ import { execFile as execFileCallback } from "node:child_process";
 import { lstat, open } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import {
-  readPullRequestStatus,
-  type PullRequestStatus
-} from "../tools/definitions/git-pr-tools.js";
+import { readPullRequestStatus, type PullRequestStatus } from "../tools/git/git-pr-tools.js";
 import { gitDeadline } from "../platform/learned-exec.js";
 import { hostGitLearned } from "../workspace/host-git.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";

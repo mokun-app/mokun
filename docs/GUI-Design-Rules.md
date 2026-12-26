@@ -50,7 +50,7 @@ canvas, settings) supports the conversation.
   `features/interactions/`), driven by runtime `pendingPermission`
   (`shell-safety-policy.ts`). The description (`reason`) is the runtime's own
   reading of the call; a tool that declares `purpose`
-  (`tools/tool-call-purpose.ts`, e.g. `browser`) adds the agent's stated reason
+  (`tools/definitions/tool-call-purpose.ts`, e.g. `browser`) adds the agent's stated reason
   below it, labelled "Agent:" — a claim, never in place of the facts.
 - **P9 · Continuity over lifecycle.** The user's message, row or document stays
   on screen while work continues. Internal steps ("Preparing…", "Creating…") are

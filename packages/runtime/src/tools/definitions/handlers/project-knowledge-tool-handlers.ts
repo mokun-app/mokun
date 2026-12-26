@@ -13,10 +13,8 @@ import { currentToolCallSignal } from "../../../utils/tool-call-context.js";
 import { resolveWorkspaceToolAbsPath } from "../../../workspace/workspace-path-resolve.js";
 import type { KnowledgeIndex } from "../../../project-knowledge/project-knowledge-index-types.js";
 import type { ProjectKnowledgeSource } from "../../../project-knowledge/project-knowledge-types.js";
-import {
-  CHAT_PROJECT_INSTRUCTIONS_MAX_CHARS,
-  clearProjectInstructionsCache
-} from "../../project-instructions.js";
+import { clearProjectInstructionsCache } from "../../project-instructions.js";
+import { CHAT_PROJECT_INSTRUCTIONS_MAX_CHARS } from "../chat-project-limits.js";
 import { safeUploadFilename } from "../../../chat/upload-files.js";
 import {
   displayGrantedPath,

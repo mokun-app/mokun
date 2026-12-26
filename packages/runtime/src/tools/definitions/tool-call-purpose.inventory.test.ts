@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { shortenParameterDescription } from "./parameter-description-shortener.js";
-import { BUILTIN_TOOLS } from "./agent-tools.js";
+import { shortenParameterDescription } from "../parameter-description-shortener.js";
+import { BUILTIN_TOOLS } from "../agent-tools.js";
 import {
   PURPOSE_DECLARING_TOOLS,
   readToolCallPurpose,

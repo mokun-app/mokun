@@ -1,4 +1,4 @@
-import type { ToolDisplayCard, ToolDisplayMap } from "../tool-display-card.js";
+import type { ToolDisplayCard, ToolDisplayMap } from "./tool-display-card.js";
 
 /** The static-QA checks of a saved page or board: what did not pass comes first, with its message. */
 const QUALITY_CHECKS = {

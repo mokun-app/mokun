@@ -1,4 +1,4 @@
-import { toolDisplay, type ToolDisplayMap } from "../tool-display-card.js";
+import { toolDisplay, type ToolDisplayMap } from "./tool-display-card.js";
 
 export const SKILL_TOOLS_DISPLAY: ToolDisplayMap = {
   ...toolDisplay({ none: ["load_skill"], text: ["read_skill_file"] }),

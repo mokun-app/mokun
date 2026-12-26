@@ -1,5 +1,5 @@
-import type { ToolDisplayMap } from "../tool-display-card.js";
-import { toolDisplay } from "../tool-display-card.js";
+import type { ToolDisplayMap } from "../definitions/tool-display-card.js";
+import { toolDisplay } from "../definitions/tool-display-card.js";
 
 export const WEB_SEARCH_TOOL_DEFINITIONS_DISPLAY: ToolDisplayMap = {
   // `web_search` lists its hits through the owned builder (`display-detail-web.ts`).

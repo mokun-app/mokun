@@ -1,4 +1,4 @@
-import type { ToolDisplayExamples } from "../tool-display-examples.js";
+import type { ToolDisplayExamples } from "./tool-display-examples.js";
 
 export const DISPLAY_EXAMPLES: ToolDisplayExamples = {
   create_inline_widget: {

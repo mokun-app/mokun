@@ -6,8 +6,8 @@ import { describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 import { buildArtifactCraftToolResult } from "../../design/artifact-craft-policy.js";
 import { applyChatSurfaceToolOverlays } from "../chat-surface-tool-overlays.js";
-import { EDIT_DOCUMENT_TOOLS } from "../definitions/edit-document-tools.js";
-import { handleEditDocumentTool } from "../definitions/handlers/edit-document-tool-handler.js";
+import { EDIT_DOCUMENT_TOOLS } from "./edit-document-tools.js";
+import { handleEditDocumentTool } from "./handlers/edit-document-tool-handler.js";
 import {
   EDIT_DOCUMENT_CRAFT_DOCTRINE,
   EDIT_DOCUMENT_OP_NAMES,

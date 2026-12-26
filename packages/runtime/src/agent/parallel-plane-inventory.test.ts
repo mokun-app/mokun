@@ -406,7 +406,7 @@ const TOOL_NAME_TABLE_ALLOWLIST: Record<string, number> = {
   "tools/shell/shell-allow-prefix-policy.ts": 1,
   "tools/shell/shell-governance.ts": 1,
   "agent/dialect/tool-arg-normalize.ts": 2,
-  "tools/tool-call-purpose.ts": 1,
+  "tools/definitions/tool-call-purpose.ts": 1,
   "tools/tool-reranker.ts": 1
 };
 

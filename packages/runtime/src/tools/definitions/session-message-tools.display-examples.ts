@@ -1,4 +1,4 @@
-import type { ToolDisplayExamples } from "../tool-display-examples.js";
+import type { ToolDisplayExamples } from "./tool-display-examples.js";
 
 const NOT_FOUND = JSON.stringify({
   success: false,

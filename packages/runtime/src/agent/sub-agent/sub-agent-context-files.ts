@@ -14,7 +14,7 @@ import path from "node:path";
 import { readFile, stat } from "node:fs/promises";
 
 import { DEFAULT_MAX_CONTEXT_TOKENS } from "../../models/context-window-discovery.js";
-import { recordWorkspaceRead } from "../../tools/definitions/workspace-tools.js";
+import { recordWorkspaceRead } from "../../tools/workspace/workspace-tools.js";
 import { fileLines } from "../../tools/workspace-write/diff.js";
 import { isBinaryFile } from "../../tools/workspace-read/utils.js";
 import { countTokens } from "../../utils/tokenizer.js";

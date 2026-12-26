@@ -1,4 +1,4 @@
-import type { ToolDisplayMap } from "../tool-display-card.js";
+import type { ToolDisplayMap } from "./tool-display-card.js";
 
 export const MEMORY_TOOLS_DISPLAY: ToolDisplayMap = {
   extract_memory: {

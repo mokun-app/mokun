@@ -11,6 +11,7 @@
  */
 
 import { parseJsonLenient } from "../agent/dialect/json-repair.js";
+import { ARTIFACT_ACTION_HANDLERS } from "./definitions/artifact-action-handlers.js";
 
 /** Trimmed, lower-cased selector value; "" when absent or not a string. */
 export function normalizeSelector(value: unknown): string {
@@ -194,18 +195,6 @@ export function resolveNavigateCall(
   const handler = handlerForSelector(NAVIGATE_MODE_HANDLERS, mode);
   return handler ? { mode, handler } : undefined;
 }
-
-// ── artifact ──────────────────────────────────────────────────────────────
-
-/** Canonical `artifact` actions and the handlers that implement them (chat keeps those names behind the frontdoor). */
-export const ARTIFACT_ACTION_HANDLERS: Readonly<Record<string, string>> = {
-  create: "create_artifact",
-  read: "read_artifact",
-  list: "list_artifacts",
-  update: "update_artifact",
-  patch: "patch_artifact",
-  validate: "validate_artifact"
-};
 
 export const ARTIFACT_FRONTDOOR: FrontdoorSelector = {
   tool: "artifact",

@@ -12,7 +12,7 @@
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { coerceLooseJsonValue } from "../dialect/tool-arg-json.js";
-import { toApprovalLine } from "../../tools/tool-call-purpose.js";
+import { toApprovalLine } from "../../tools/definitions/tool-call-purpose.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import { CONVENTION_FILES } from "../../tools/project-conventions.js";
 import {

@@ -9,7 +9,7 @@ import { ANCHOR_DELIMITER, withHashlineDisclosure } from "../../../utils/line-ha
 import { validateSandbox } from "../../../workspace/guards.js";
 
 import { readGuardedText } from "../../workspace-read/text-source.js";
-import { recordWorkspaceRead } from "../workspace-tools.js";
+import { recordWorkspaceRead } from "../../workspace/workspace-tools.js";
 
 import { asStringArray } from "../../../utils/tool-arg-utils.js";
 
