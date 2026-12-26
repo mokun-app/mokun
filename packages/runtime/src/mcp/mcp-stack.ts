@@ -10,7 +10,7 @@ import { pendingToolSurfaces } from "./mcp-tool-surface-trust.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { McpListKind } from "./mcp-capabilities.js";
 
-import { projectMcpConfigStamp } from "./mcp-config-watch.js";
+import { projectMcpConfigStamp } from "./mcp-config-stamp.js";
 import { createMcpListChangeScheduler, replaceServerTools } from "./mcp-list-change.js";
 import {
   type loadEnabledMcpServers,
