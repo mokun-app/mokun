@@ -2,8 +2,8 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-import { slugifyChatName } from "./chat-project-context.js";
-import { archiveRefusalOf, isArchivedProject } from "./chat-project-archive.js";
+import { slugifyChatName } from "../chat/chat-project-context.js";
+import { archiveRefusalOf, isArchivedProject } from "../chat/chat-project-archive.js";
 import { SHARED_CHAT_PROJECT_ID } from "../workspace/chat-session-layout.js";
 import {
   findChatProject,
@@ -11,9 +11,9 @@ import {
   readChatProjectIndex,
   saveChatProject,
   saveChatProjectOrder
-} from "./chat-project-index.js";
-import { isProjectFolderId, projectsRoot } from "./chat-project-manifest.js";
-import type { ProjectRecord, ProjectWorkingFolder } from "./chat-project-types.js";
+} from "../chat/chat-project-index.js";
+import { isProjectFolderId, projectsRoot } from "../chat/chat-project-manifest.js";
+import type { ProjectRecord, ProjectWorkingFolder } from "../chat/chat-project-types.js";
 import { CHAT_PROJECT_MANIFEST } from "../workspace/chat-session-layout.js";
 import { designFactProblem } from "../design/design-pack.js";
 import { designSystemLibraryDir, readDesignCatalog } from "../design/design-system-library.js";
@@ -28,9 +28,13 @@ import {
   withProjectSystem,
   withUpdatedDesign
 } from "./design-folder-system.js";
-import { isReorderable, orderedChatProjects, reorderedProjectIds } from "./chat-project-order.js";
-import { sanitizeDocuments } from "./chat-project-documents.js";
-import { admitMemoryLinks } from "./memory-links.js";
+import {
+  isReorderable,
+  orderedChatProjects,
+  reorderedProjectIds
+} from "../chat/chat-project-order.js";
+import { sanitizeDocuments } from "../chat/chat-project-documents.js";
+import { admitMemoryLinks } from "../chat/memory-links.js";
 import { CHAT_PROJECT_INSTRUCTIONS_MAX_CHARS } from "../tools/project-instructions.js";
 
 /**

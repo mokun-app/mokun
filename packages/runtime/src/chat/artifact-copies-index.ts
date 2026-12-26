@@ -11,7 +11,7 @@ import { hasLineage, removeLineage } from "../tools/artifact/artifact-lineage.js
  * The reverse side of lineage: which copies a source unit has. A lineage lives
  * with the copy, so a source cannot know its copies without scanning every
  * project — and it must never be written into (a chat, a workspace). The index
- * sits in Mokun's config dir, is appended by `design/design-unit-copy.ts`
+ * sits in Mokun's config dir, is appended by `chat/design-unit-copy.ts`
  * `writeUnitLineage` (the one lineage writer) and drops a record when its copy
  * is gone. It is a cache of facts the copies themselves hold: a missing record
  * hides a "newer version" fact, nothing else.

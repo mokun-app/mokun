@@ -5,7 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { defaultSettings } from "../settings/app-settings.js";
 import { saveSession } from "./session-store.js";
-import { attachChatProjectReadOnlyPath, createChatProject } from "../chat/chat-project-admin.js";
+import {
+  attachChatProjectReadOnlyPath,
+  createChatProject
+} from "../projects/chat-project-admin.js";
 import { retainedKnowledgeRoots } from "./knowledge-retained-roots.js";
 
 let configDir: string;

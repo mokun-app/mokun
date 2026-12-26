@@ -10,7 +10,7 @@ import {
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { listChatProjects } from "./chat-project-admin.js";
-import { readChatProjectIndex } from "./chat-project-index.js";
+import { readChatProjectIndex } from "../chat/chat-project-index.js";
 import {
   attachChatProjectReadOnlyPath,
   removeChatProjectReadOnlyPath,
@@ -18,7 +18,10 @@ import {
   getChatProject,
   updateChatProject
 } from "./chat-project-admin.js";
-import { attachChatProjectDocument, removeChatProjectDocument } from "./chat-project-documents.js";
+import {
+  attachChatProjectDocument,
+  removeChatProjectDocument
+} from "../chat/chat-project-documents.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import {
   designSystemLibraryDir,

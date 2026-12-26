@@ -17,7 +17,7 @@ import type { ArtifactPreviewUnit } from "../chat/chat-artifact-previews.js";
 import { WhiteboardEditSession } from "../whiteboard/whiteboard-edit.js";
 import { elementBoardRect, type Rect } from "../whiteboard/whiteboard-geometry.js";
 import { boardOwner, elementOwners, type ElementOwner } from "../whiteboard/whiteboard-owners.js";
-import { applyDerivedFlows, type DerivedFlow } from "./design-board-links.js";
+import { applyDerivedFlows, type DerivedFlow } from "../design/design-board-links.js";
 import { defaultPageBox, parseWhiteboardPage } from "../whiteboard/whiteboard-page-ref.js";
 import { normalizeWhiteboardSpec, WHITEBOARD_LIMITS } from "../whiteboard/whiteboard-spec.js";
 import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";

@@ -29,7 +29,7 @@ import {
 import { readWhiteboardDocument } from "../whiteboard/whiteboard-document.js";
 import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import { emptyDesignBoard, reconcileDesignBoard } from "./design-board.js";
-import { readDesignFlows } from "./design-board-links.js";
+import { readDesignFlows } from "../design/design-board-links.js";
 
 /** The board's ref, as the whiteboard IPC and the chat file grammar name it. */
 export const DESIGN_BOARD_REF = "library/.design-board/board.html";

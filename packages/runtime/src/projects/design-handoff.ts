@@ -14,14 +14,14 @@ import { listProjectArtifactPreviews } from "../chat/chat-artifact-previews.js";
 import { chatSessionRoot } from "../workspace/chat-session-layout.js";
 import { mokunConfigDir } from "../utils/config-dir.js";
 import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
-import type { DesignErrorCode } from "./design-error.js";
+import type { DesignErrorCode } from "../design/design-error.js";
 import {
   BUILD_FROM_MOCKUP_BRIEF,
   HANDOFF_DELTA_BRIEF,
   HANDOFF_DELTA_HEADING,
   handoffDeltaPrompt,
   handoffPrompt
-} from "./design-handoff-brief.js";
+} from "../design/design-handoff-brief.js";
 import {
   deltaAreaLines,
   deltaIsEmpty,
@@ -30,13 +30,13 @@ import {
   isPageFile,
   type HandoffDelta,
   type HandoffFiles
-} from "./design-handoff-delta.js";
+} from "../design/design-handoff-delta.js";
 import {
   HANDOFF_DIR,
   PROJECT_DESIGN_SYSTEM_DIR,
   PROJECT_DESIGN_SYSTEM_FILE
-} from "./design-pack.js";
-import { copyArtifactUnit, safeFolderName, unitFolderName } from "./design-unit-copy.js";
+} from "../design/design-pack.js";
+import { copyArtifactUnit, safeFolderName, unitFolderName } from "../chat/design-unit-copy.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 
 /**

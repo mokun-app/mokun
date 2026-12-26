@@ -14,11 +14,7 @@ import { listChatFiles } from "../chat/chat-files.js";
 import { listProjectArtifactPreviews } from "../chat/chat-artifact-previews.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import {
-  createChatProject,
-  getChatProject,
-  updateChatProject
-} from "../chat/chat-project-admin.js";
+import { createChatProject, getChatProject, updateChatProject } from "./chat-project-admin.js";
 import {
   buildChatWorkspaceSummary,
   renderChatWorkspaceSummary

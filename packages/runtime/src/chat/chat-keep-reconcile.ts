@@ -10,7 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { folderVersion, unitVersion } from "../design/design-unit-copy.js";
+import { folderVersion, unitVersion } from "./design-unit-copy.js";
 import { disconnectCopy } from "./artifact-copies-index.js";
 import {
   readEntryLineages,

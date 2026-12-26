@@ -6,7 +6,7 @@ import {
   listChatProjects,
   reorderChatProjects,
   updateChatProject
-} from "./chat-project-admin.js";
+} from "../projects/chat-project-admin.js";
 import { rebuildChatProjectIndex, removeChatProjectFromIndex } from "./chat-project-index.js";
 
 const dirs: string[] = [];

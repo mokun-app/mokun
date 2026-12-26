@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { createChatProject } from "./chat-project-admin.js";
+import { createChatProject } from "../projects/chat-project-admin.js";
 import { addChatProjectLibraryFile } from "./chat-project-library-file.js";
 
 describe("addChatProjectLibraryFile", () => {

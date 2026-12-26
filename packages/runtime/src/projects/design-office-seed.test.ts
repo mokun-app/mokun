@@ -11,16 +11,16 @@ import { isDeckStagePage } from "../tools/artifact/artifact-export.js";
 import { OoxmlPackage } from "../tools/office-edit/ooxml-package.js";
 import { seedDesignFromChatPage, seedDesignFromWorkspacePage } from "./design-chat-seed.js";
 import { readDeckSlideNotes } from "../tools/artifact/design-deck-notes.js";
-import { DesignRefusalError } from "./design-error.js";
-import { deckFromPresentation } from "./design-office-deck.js";
-import { resetDesignPackCacheForTests } from "./design-pack.js";
+import { DesignRefusalError } from "../design/design-error.js";
+import { deckFromPresentation } from "../design/design-office-deck.js";
+import { resetDesignPackCacheForTests } from "../design/design-pack.js";
 import {
   buildSlideDeck,
   pic,
   para,
   sp,
   type DeckSpec
-} from "./fixtures/office/build-slide-deck.js";
+} from "../design/fixtures/office/build-slide-deck.js";
 
 const STAGE = readFileSync(
   new URL("../../design-pack/parts/deck-stage.html", import.meta.url),

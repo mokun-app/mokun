@@ -26,14 +26,14 @@ import {
 import { planFolderCopy, skillFolderFiles } from "../skills/skill-folder-copy-plan.js";
 import { resolveRealPathInsideSkill } from "../skills/skill-package-links.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { PROJECT_DESIGN_SYSTEM_DIR, readDesignPackCatalog } from "./design-pack.js";
+import { PROJECT_DESIGN_SYSTEM_DIR, readDesignPackCatalog } from "../design/design-pack.js";
 import { resolveDesignPackDir } from "../utils/design-pack-dir.js";
-import { vendorReferences, vendorSourcePaths } from "./design-page-vendor.js";
-import { copyDesignSystemNextToPage } from "./design-system-page-copy.js";
-import { linkSystemStylesheet, pageStylesheetOf } from "./design-system-page-link.js";
-import { NO_STYLESHEET_OUTPUT_TYPES } from "./project-design-system.js";
+import { vendorReferences, vendorSourcePaths } from "../design/design-page-vendor.js";
+import { copyDesignSystemNextToPage } from "../design/design-system-page-copy.js";
+import { linkSystemStylesheet, pageStylesheetOf } from "../design/design-system-page-link.js";
+import { NO_STYLESHEET_OUTPUT_TYPES } from "../design/project-design-system.js";
 import { isPresentationRef, seedDesignFromPresentation } from "./design-office-seed.js";
-import { copyArtifactUnit, safeFolderName, unitFolderName } from "./design-unit-copy.js";
+import { copyArtifactUnit, safeFolderName, unitFolderName } from "../chat/design-unit-copy.js";
 
 /**
  * "Open in Design": the page of a chat, copied into a design's chat folder so

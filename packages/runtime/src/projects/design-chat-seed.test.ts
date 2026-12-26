@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { readLineage } from "../tools/artifact/artifact-lineage.js";
-import { resetDesignPackCacheForTests } from "./design-pack.js";
+import { resetDesignPackCacheForTests } from "../design/design-pack.js";
 import { seedDesignFromTemplate, seedDesignFromWorkspacePage } from "./design-chat-seed.js";
 
 const SESSION = "35d76c35-ca04-4e06-b60e-e89c676d9476";

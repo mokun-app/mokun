@@ -12,7 +12,7 @@ import { isValidSessionId } from "../../workspace/session-id.js";
 /**
  * Lineage: where a copied artifact unit came from, kept with the copy in
  * `<copy root>/.mokun/lineage.json` — the one record every copy site writes
- * through `design/design-unit-copy.ts` (open in Design, a repo or code mockup
+ * through `chat/design-unit-copy.ts` (open in Design, a repo or code mockup
  * into Design, a design handed to a chat project's library or to code), and the
  * record of a file a chat kept in the project (`kept`, written by
  * `chat/chat-keep.ts`; a move, not a copy). A copy, never a live link: the record only says what the copy
@@ -335,7 +335,7 @@ export function pageLineage(
 export interface PageCopy {
   lineage: Lineage;
   copyRoot: string;
-  /** `/`-separated, as the copy's base snapshot (`design/design-unit-base.ts`) names the page. */
+  /** `/`-separated, as the copy's base snapshot (`chat/design-unit-base.ts`) names the page. */
   rel: string;
 }
 

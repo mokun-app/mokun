@@ -19,8 +19,8 @@ import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
-import { designSystemRefs } from "./design-system-page-copy.js";
-import { localTokenFileRef } from "./design-system-tokens.js";
+import { designSystemRefs } from "../design/design-system-page-copy.js";
+import { localTokenFileRef } from "../design/design-system-tokens.js";
 
 const COVER_DIR = ".mokun";
 const COVER_IMAGE = "design-cover.jpg";

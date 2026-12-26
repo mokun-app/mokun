@@ -113,7 +113,7 @@ export interface IpcChatFileMethods {
     result: { success: boolean; jpegBase64?: string | null; error?: string };
   };
   /**
-   * The design's board (`design/design-board-file.ts`): a whiteboard of `page`
+   * The design's board (`projects/design-board-file.ts`): a whiteboard of `page`
    * elements in the project library. The first call lays the project's pages
    * out (a row per artifact folder, titled); later calls place pages added
    * since in the next free slot and mark page elements whose page is gone

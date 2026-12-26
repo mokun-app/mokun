@@ -21,12 +21,16 @@ import {
   normalizeDesignProjectFact,
   type DesignProjectFact
 } from "../tools/artifact/design-project.js";
-import { seedDesignFromTemplate } from "../design/design-chat-seed.js";
+import { seedDesignFromTemplate } from "./design-chat-seed.js";
 import { writeProjectDesignSystem } from "../design/design-pack-system-write.js";
 
-import { readChatProjectIndex, saveChatProject } from "./chat-project-index.js";
-import type { DesignFolderRecord, ProjectRecord } from "./chat-project-types.js";
-import { findDesignFolder, readDesignFolders, saveDesignFolder } from "./design-folder-index.js";
+import { readChatProjectIndex, saveChatProject } from "../chat/chat-project-index.js";
+import type { DesignFolderRecord, ProjectRecord } from "../chat/chat-project-types.js";
+import {
+  findDesignFolder,
+  readDesignFolders,
+  saveDesignFolder
+} from "../chat/design-folder-index.js";
 
 /**
  * The one owner of "which design system a design has". A pack or library

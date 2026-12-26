@@ -48,13 +48,13 @@ export {
 } from "./tools/artifact/design-project.js";
 export { listProjectArtifactPreviews } from "./chat/chat-artifact-previews.js";
 export type { Lineage, LineageSource, LineageTarget } from "./tools/artifact/artifact-lineage.js";
-export { writeDesignToLibrary, type DesignLibraryCopy } from "./design/design-chat-handoff.js";
+export { writeDesignToLibrary, type DesignLibraryCopy } from "./projects/design-chat-handoff.js";
 export {
   seedDesignFromChatPage,
   seedDesignFromTemplate,
   seedDesignFromWorkspacePage,
   type ChatPageSeed
-} from "./design/design-chat-seed.js";
+} from "./projects/design-chat-seed.js";
 export { loadCodeDesignSystem } from "./design/project-design-system.js";
 export {
   SYSTEM_SYNC_FILE,
@@ -87,7 +87,7 @@ export {
 } from "./design/design-pack.js";
 export { resolveDesignPackDir } from "./utils/design-pack-dir.js";
 export { writeProjectDesignSystem } from "./design/design-pack-system-write.js";
-export { handoffTargetProblem } from "./design/design-handoff.js";
+export { handoffTargetProblem } from "./projects/design-handoff.js";
 export {
   designFailure,
   DesignRefusalError,
@@ -150,10 +150,10 @@ export { canonicalizePath, hashWorkspace } from "./utils/canonical-path.js";
 export * from "./chat/chat-project-documents.js";
 export * from "./chat/memory-links.js";
 export * from "./chat/chat-project-context.js";
-export * from "./chat/chat-project-admin.js";
+export * from "./projects/chat-project-admin.js";
 export * from "./chat/chat-project-archive.js";
 export * from "./chat/chat-project-order.js";
-export * from "./chat/design-folder-system.js";
+export * from "./projects/design-folder-system.js";
 export * from "./chat/design-folder-index.js";
 export * from "./agent/agent-runs/agent-run-ledger-bookkeeping.js";
 export * from "./agent/agent-runs/agent-run-ledger-db.js";
@@ -215,10 +215,10 @@ export * from "./chat/companion-hidden-chats.js";
 export * from "./chat/chat-project-working-folder.js";
 export * from "./chat/chat-project-library-file.js";
 export * from "./chat/project-tree-copy.js";
-export * from "./chat/chat-project-duplicate.js";
-export * from "./design/design-folders.js";
-export * from "./design/design-source-sync.js";
-export * from "./design/design-to-chat.js";
+export * from "./projects/chat-project-duplicate.js";
+export * from "./projects/design-folders.js";
+export * from "./projects/design-source-sync.js";
+export * from "./projects/design-to-chat.js";
 export * from "./platform/lease.js";
 export * from "./platform/codegraph-write-lock.js";
 export * from "./sessions/knowledge-retained-roots.js";

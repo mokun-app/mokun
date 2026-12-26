@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { isPathInsideOrSame } from "@mokun/core";
 
-import { safeFolderName } from "../design/design-unit-copy.js";
+import { safeFolderName } from "./design-unit-copy.js";
 import { assertRealContainment, libraryNameFor } from "./chat-files.js";
 import { CHAT_LIBRARY_DIR, chatProjectLibraryRoot } from "../workspace/chat-session-layout.js";
 import { writeUserAddedMarker } from "./library-origin.js";

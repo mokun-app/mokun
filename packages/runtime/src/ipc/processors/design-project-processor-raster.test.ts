@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 
-vi.mock("../../design/design-cover.js", () => ({
+vi.mock("../../projects/design-cover.js", () => ({
   designProjectCover: vi.fn(async () => {
     throw new Error("raster crashed");
   })

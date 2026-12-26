@@ -12,8 +12,8 @@ import {
   chatSessionRoot
 } from "../workspace/chat-session-layout.js";
 
-import { PROJECT_DESIGN_SYSTEM_DIR, PROJECT_DESIGN_SYSTEM_FILE } from "./design-pack.js";
-import { copyArtifactUnit, safeFolderName, unitFolderName } from "./design-unit-copy.js";
+import { PROJECT_DESIGN_SYSTEM_DIR, PROJECT_DESIGN_SYSTEM_FILE } from "../design/design-pack.js";
+import { copyArtifactUnit, safeFolderName, unitFolderName } from "../chat/design-unit-copy.js";
 
 /**
  * Hand a design to a chat project: a copy of the design's newest pages and

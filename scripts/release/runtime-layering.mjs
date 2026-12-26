@@ -87,10 +87,11 @@ export const RUNTIME_LAYERS = [
     ]
   },
   {
-    // The handlers run a tool call: they sit on the tool knowledge and the
-    // planes, and nothing below the agent reads them.
-    name: "tool execution",
-    folders: ["tools/definitions/handlers"]
+    // What acts on the layer below: the handlers run a tool call on the tool
+    // knowledge and the planes; project administration creates, changes and
+    // hands over chat and Design projects on chat storage and design knowledge.
+    name: "tool execution and project administration",
+    folders: ["tools/definitions/handlers", "projects"]
   },
   {
     name: "agent",

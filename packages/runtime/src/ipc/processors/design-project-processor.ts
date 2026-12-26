@@ -1,11 +1,11 @@
 import { designCatalogPreview } from "../../design/design-catalog-preview.js";
-import { designProjectCover } from "../../design/design-cover.js";
+import { designProjectCover } from "../../projects/design-cover.js";
 import { designFailure, refusalFailure, typedFailure } from "../../design/design-error.js";
 import { readDesignPackCatalog } from "../../design/design-pack.js";
 import { fetchDesignSource } from "../../design/design-sources.js";
 import { prepareDesignSystemSetup } from "../../design/design-sources-setup.js";
 import { ensureHarnessOwnedExclude } from "../../workspace/harness-owned-exclude.js";
-import { handoffTargetProblem, writeDesignHandoff } from "../../design/design-handoff.js";
+import { handoffTargetProblem, writeDesignHandoff } from "../../projects/design-handoff.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { IPC_DESIGN_PROJECT_METHODS, type IpcActionResult, type IpcMethod } from "../protocol.js";

@@ -15,8 +15,8 @@ import {
 } from "node:fs";
 import path from "node:path";
 
-import { carryOpenArtifactComments } from "../chat/artifact-comments.js";
-import { recordCopy } from "../chat/artifact-copies-index.js";
+import { carryOpenArtifactComments } from "./artifact-comments.js";
+import { recordCopy } from "./artifact-copies-index.js";
 import {
   writeLineage,
   type Lineage,

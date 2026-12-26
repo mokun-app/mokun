@@ -192,7 +192,7 @@ export interface AppSettings {
   /**
    * The design system a design or chat project takes when nothing more specific
    * names one (id as the Design picker lists it: a pack system or a library
-   * system). Absent = no default. Resolved by `runtime/src/chat/design-folder-system.ts`.
+   * system). Absent = no default. Resolved by `runtime/src/projects/design-folder-system.ts`.
    */
   defaultDesignSystem?: string;
 

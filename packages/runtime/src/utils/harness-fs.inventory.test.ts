@@ -23,8 +23,8 @@ const MIGRATED_DIR_WRITERS = [
   "agent/workplan/store.ts",
   "chat/artifact-comments.ts",
   "tools/artifact/artifact-lineage.ts",
-  "design/design-cover.ts",
-  "design/design-handoff.ts",
+  "projects/design-cover.ts",
+  "projects/design-handoff.ts",
   "design/design-thumbnails.ts",
   "diagnostics/post-edit-diagnostics.ts",
   "mcp/effective-config-writer.ts",
@@ -78,7 +78,7 @@ const REVIEWED_RAW_WRITES = new Map<string, string>([
     "copyFile with COPYFILE_EXCL into the version folder fails on any existing entry"
   ],
   [
-    "design/design-handoff.ts",
+    "projects/design-handoff.ts",
     "cpSync copies the user's design system into a folder the handoff just recreated (rmSync + openHarnessOwnedDirSync); verbatimSymlinks keeps links as links"
   ]
 ]);
@@ -112,7 +112,7 @@ const REVIEWED_MOKUN_CONSTANT_USERS = new Map<string, string>([
     "chat/chat-keep.ts",
     "moves a unit's own .mokun entries into the library; the lineage goes through writeLineage"
   ],
-  ["design/design-handoff.ts", "writes through harness-fs / writeFileAtomic*"],
+  ["projects/design-handoff.ts", "writes through harness-fs / writeFileAtomic*"],
   ["design/project-design-system.ts", "loads through readPlainWorkspaceFile"],
   [
     "agent/session/session-manifest.ts",
@@ -145,9 +145,9 @@ const REVIEWED_RAW_READS = new Map<string, string>([
     "tools/artifact/artifact-lineage.ts",
     "chat library below Mokun's own state dir, not a cloned repository"
   ],
-  ["design/design-cover.ts", "design units below the chat library, not a cloned repository"],
+  ["projects/design-cover.ts", "design units below the chat library, not a cloned repository"],
   ["design/design-thumbnails.ts", "design units below the chat library, not a cloned repository"],
-  ["design/design-handoff.ts", "owner marker of a folder the handoff itself owns"],
+  ["projects/design-handoff.ts", "owner marker of a folder the handoff itself owns"],
   ["diagnostics/post-edit-diagnostics.ts", "reads the file the agent just wrote, for diagnostics"],
   [
     "tools/artifact/artifact-manifest.ts",
@@ -206,11 +206,11 @@ const REVIEWED_MKDIR = new Map<string, string>([
     "mkdir creates the chat's own folders; `.mokun` only names the kept record's path"
   ],
   [
-    "design/design-chat-seed.ts",
+    "projects/design-chat-seed.ts",
     "mkdir targets the chat's artifacts folder; `.mokun` appears in a comment"
   ],
   [
-    "design/design-unit-copy.ts",
+    "chat/design-unit-copy.ts",
     "mkdir targets the copy destination; `.mokun` is filtered out of the copy"
   ],
   [

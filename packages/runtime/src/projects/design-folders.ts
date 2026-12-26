@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { normalizeDesignProjectFact } from "../tools/artifact/design-project.js";
 
-import { withReadOnlyPath } from "../chat/chat-project-admin.js";
+import { withReadOnlyPath } from "./chat-project-admin.js";
 import { slugifyChatName } from "../chat/chat-project-context.js";
 import {
   findChatProject,
@@ -24,7 +24,7 @@ import {
   designSystemProblem,
   saveFolderWithSystem,
   withInheritedSystem
-} from "../chat/design-folder-system.js";
+} from "./design-folder-system.js";
 
 /**
  * Design folders (UI: "Project"): the operations behind `createDesignFolder`,

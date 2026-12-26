@@ -29,7 +29,7 @@ import {
   openDesignBoard,
   setDesignPageBoardHidden,
   showHiddenDesignPages
-} from "../../design/design-board-file.js";
+} from "../../projects/design-board-file.js";
 import { boardFlows } from "../../design/design-board-flow.js";
 import { isDesignDevice } from "../../contracts/design-devices.js";
 import { designDeckThumbnail, designPageThumbnail } from "../../design/design-thumbnails.js";
@@ -141,7 +141,7 @@ function listProjectArtifactsAction(
   }
 }
 
-/** The design's board, laid out or brought up to date with the project's pages (`design/design-board-file.ts`). */
+/** The design's board, laid out or brought up to date with the project's pages (`projects/design-board-file.ts`). */
 async function getDesignBoardAction(
   context: ChatFilesProcessorContext,
   projectRoots: readonly string[],
@@ -174,7 +174,7 @@ async function getDesignBoardAction(
   };
 }
 
-/** Keep a design page off the board, or put it back (`design/design-board-file.ts`). */
+/** Keep a design page off the board, or put it back (`projects/design-board-file.ts`). */
 async function hideDesignPageAction(
   deps: IpcServerDeps,
   projectRoots: readonly string[],

@@ -8,7 +8,7 @@ import type { ArtifactPreviewPage, ArtifactPreviewUnit } from "../chat/chat-arti
 import { pageLinks } from "../tools/page-references.js";
 import { WhiteboardEditSession } from "../whiteboard/whiteboard-edit.js";
 import type { WhiteboardConnector } from "../whiteboard/whiteboard-spec-types.js";
-import { reconcileDesignBoard } from "./design-board.js";
+import { reconcileDesignBoard } from "../projects/design-board.js";
 import { deriveFlows, readDesignFlows } from "./design-board-links.js";
 
 const SHOP = "artifacts/shop";

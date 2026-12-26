@@ -5,7 +5,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { CheckpointManager } from "../../checkpoints/checkpoint-manager.js";
 import { findLibraryCopyPairs } from "../../chat/chat-keep-reconcile.js";
-import { copyArtifactUnit } from "../../design/design-unit-copy.js";
+import { copyArtifactUnit } from "../../chat/design-unit-copy.js";
 import { keptLocation } from "../../workspace/chat-kept.js";
 import { chatProjectLibraryRoot, chatSessionRoot } from "../../workspace/chat-session-layout.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";

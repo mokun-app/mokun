@@ -7,7 +7,7 @@ import {
   refuse,
   type DesignDepsResult,
   type DesignErrorCode
-} from "./design-error.js";
+} from "../design/design-error.js";
 import { handoffTargetProblem } from "./design-handoff.js";
 import {
   normalizeDesignProjectFact,
@@ -28,8 +28,8 @@ import {
   createChatProject,
   withReadOnlyPath,
   type ChatProjectSummary
-} from "../chat/chat-project-admin.js";
-import { withRepoSystem } from "../chat/design-folder-system.js";
+} from "./chat-project-admin.js";
+import { withRepoSystem } from "./design-folder-system.js";
 import { recordDesignSourceBaseline } from "./design-source-sync.js";
 import {
   findChatProject,

@@ -1,7 +1,7 @@
 import { statSync } from "node:fs";
 import path from "node:path";
 
-import { PROJECT_DESIGN_SYSTEM_DIR } from "./design-pack.js";
+import { PROJECT_DESIGN_SYSTEM_DIR } from "../design/design-pack.js";
 import {
   changedTokens,
   codeComponentHashes,
@@ -10,8 +10,8 @@ import {
   resyncCodeComponents,
   snippetHashes,
   systemTokenValues
-} from "./design-system-code-resync.js";
-import { loadCodeDesignSystem } from "./project-design-system.js";
+} from "../design/design-system-code-resync.js";
+import { loadCodeDesignSystem } from "../design/project-design-system.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import {
   readSystemSync,
@@ -19,10 +19,10 @@ import {
   writeSystemSync,
   type SystemDrift,
   type SystemSyncState
-} from "./design-system-drift.js";
+} from "../design/design-system-drift.js";
 
 import { chatProjectSources } from "../chat/chat-project-context.js";
-import { copyRepoSystem, ownedRepoSystem } from "../chat/design-folder-system.js";
+import { copyRepoSystem, ownedRepoSystem } from "./design-folder-system.js";
 import type { ProjectRecord } from "../chat/chat-project-types.js";
 
 /**

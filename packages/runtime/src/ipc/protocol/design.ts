@@ -42,12 +42,12 @@ export interface IpcDesignMethods extends IpcDesignHistoryMethods {
   };
   /**
    * A design project's overview cover: a JPEG of its newest HTML page across
-   * all its chats, rendered on request and cached (`design/design-cover.ts`).
+   * all its chats, rendered on request and cached (`projects/design-cover.ts`).
    */
   getDesignProjectCover: {
     params: { id: string };
     result: {
-      cover: import("../../design/design-cover.js").DesignCover | null;
+      cover: import("../../projects/design-cover.js").DesignCover | null;
       success?: false;
       error?: string;
     } & DesignResultCode;
@@ -62,7 +62,7 @@ export interface IpcDesignMethods extends IpcDesignHistoryMethods {
     result: { success: boolean; error?: string } & DesignResultCode;
   };
   /**
-   * "Continue in Code" (`design/design-handoff.ts`): the design system and every
+   * "Continue in Code" (`projects/design-handoff.ts`): the design system and every
    * design's newest pages gathered into the picked code folder `target`
    * (`<target>/.mokun/design-handoff/<project>/`) with a HANDOFF.md, and the
    * prompt for that folder's Code tab composer (names the hand-off relative to `target`).

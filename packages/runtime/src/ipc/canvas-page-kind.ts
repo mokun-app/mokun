@@ -13,7 +13,7 @@ import path from "node:path";
 
 import { resolveChatFileAcrossRoots } from "../chat/chat-files.js";
 import { designFailure } from "../design/design-error.js";
-import { isPresentationRef } from "../design/design-office-seed.js";
+import { isPresentationRef } from "../projects/design-office-seed.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { artifactFileScopeFor, artifactFsPath } from "./artifact-files.js";

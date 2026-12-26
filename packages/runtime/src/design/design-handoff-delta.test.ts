@@ -6,7 +6,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { chatSessionRoot } from "../workspace/chat-session-layout.js";
 import { HANDOFF_DELTA_HEADING } from "./design-handoff-brief.js";
 import { diffHandoffFiles, handoffFiles } from "./design-handoff-delta.js";
-import { writeDesignHandoff } from "./design-handoff.js";
+import { writeDesignHandoff } from "../projects/design-handoff.js";
 
 function write(file: string, text: string): void {
   mkdirSync(path.dirname(file), { recursive: true });

@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { copyArtifactUnit, unitVersion } from "../design/design-unit-copy.js";
+import { copyArtifactUnit, unitVersion } from "./design-unit-copy.js";
 import { readLineage } from "../tools/artifact/artifact-lineage.js";
 import { keepChatArtifact, moveTree } from "./chat-keep.js";
 import { removeChatLibraryEntry } from "./library-remove.js";

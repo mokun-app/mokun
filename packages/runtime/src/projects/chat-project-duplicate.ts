@@ -13,10 +13,10 @@ import { noteSuppressedError } from "../utils/unknown-error.js";
 import { PROJECT_DESIGN_SYSTEM_DIR } from "../design/design-pack.js";
 
 import { getChatProject, uniqueProjectId } from "./chat-project-admin.js";
-import { findChatProject, saveChatProject } from "./chat-project-index.js";
-import { projectsRoot } from "./chat-project-manifest.js";
-import type { ProjectRecord } from "./chat-project-types.js";
-import { copyProjectTree, prefixRemap, type PathRemap } from "./project-tree-copy.js";
+import { findChatProject, saveChatProject } from "../chat/chat-project-index.js";
+import { projectsRoot } from "../chat/chat-project-manifest.js";
+import type { ProjectRecord } from "../chat/chat-project-types.js";
+import { copyProjectTree, prefixRemap, type PathRemap } from "../chat/project-tree-copy.js";
 
 /**
  * Duplicate a chat project as "Save as": a new project with the same design

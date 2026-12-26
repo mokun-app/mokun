@@ -19,7 +19,7 @@ Four classes explain the findings. Fix the class, not the instance.
 
 1. **No identity across surfaces.** All five moves between surfaces are copies (`openInDesign`,
    `openRepoInDesign`, hand-off to a chat project, hand-off to code). No copy shows its source, no
-   source knows its copies. Comments and pins stay behind (`design/design-unit-copy.ts`), version
+   source knows its copies. Comments and pins stay behind (`chat/design-unit-copy.ts`), version
    history restarts, a second click on "Open in Design" from Code creates a second design.
 2. **Tools depend on where a file lives.** Chat page, code mockup, other repo HTML and design page
    each get a different toolbar. A mockup in the code Canvas has no export and no route to Design.
@@ -137,7 +137,7 @@ click-through of both apps and the acceptance tasks with users.
 
 ### Stage 2: identity and capability (runtime + clients)
 
-- [x] **2.1 Lineage note** written by `design/design-unit-copy.ts` for every copy (source, base
+- [x] **2.1 Lineage note** written by `chat/design-unit-copy.ts` for every copy (source, base
       run, target), exposed on the preview listings. (`e6e1577ea`. `tools/artifact/artifact-lineage.ts`,
       stored in `<copy>/.mokun/lineage.json`; base is a content hash, not a run id. Open: no reverse
       index yet, so a source does not list its copies; 3.1 needs one.)

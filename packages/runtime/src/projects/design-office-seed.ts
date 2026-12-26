@@ -7,12 +7,12 @@ import { MAX_DOCUMENT_SOURCE_BYTES } from "../tools/document/source-admission.js
 import { OoxmlPackage } from "../tools/office-edit/ooxml-package.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 import type { ChatPageSeed } from "./design-chat-seed.js";
-import { DesignRefusalError, refuse } from "./design-error.js";
-import { deckFromPresentation, type DeckFromPresentation } from "./design-office-deck.js";
-import { designPackSkillDir } from "./design-pack.js";
+import { DesignRefusalError, refuse } from "../design/design-error.js";
+import { deckFromPresentation, type DeckFromPresentation } from "../design/design-office-deck.js";
+import { designPackSkillDir } from "../design/design-pack.js";
 import { resolveDesignPackDir } from "../utils/design-pack-dir.js";
-import { isMacroEnabled, titleOf } from "./design-system-office.js";
-import { safeFolderName, writeUnitLineage } from "./design-unit-copy.js";
+import { isMacroEnabled, titleOf } from "../design/design-system-office.js";
+import { safeFolderName, writeUnitLineage } from "../chat/design-unit-copy.js";
 
 /**
  * "Open in Design" for a PowerPoint file (`.pptx`) of a chat or a code

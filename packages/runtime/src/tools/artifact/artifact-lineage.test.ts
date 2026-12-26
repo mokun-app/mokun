@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { copyArtifactUnit, writeUnitLineage } from "../../design/design-unit-copy.js";
+import { copyArtifactUnit, writeUnitLineage } from "../../chat/design-unit-copy.js";
 import {
   lineageCovering,
   normalizeLineageSource,

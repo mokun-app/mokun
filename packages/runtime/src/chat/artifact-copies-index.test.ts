@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { copyArtifactUnit } from "../design/design-unit-copy.js";
+import { copyArtifactUnit } from "./design-unit-copy.js";
 import { mokunConfigDir } from "../utils/config-dir.js";
 import { COPIES_INDEX_FILE, loadCopiesIndex, recordCopy } from "./artifact-copies-index.js";
 

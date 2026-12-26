@@ -1,7 +1,7 @@
 /**
  * Which files of a skill-package folder go where when the folder is copied
  * into a chat. Shared by `read_skill_file … to` (the model's copy) and the
- * host's template seed (`design/design-chat-seed.ts`), so both place a
+ * host's template seed (`projects/design-chat-seed.ts`), so both place a
  * template the same way.
  */
 

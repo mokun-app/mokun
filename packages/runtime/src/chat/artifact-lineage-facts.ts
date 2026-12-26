@@ -1,11 +1,6 @@
 import path from "node:path";
 
-import {
-  folderVersion,
-  unitStamp,
-  unitVersion,
-  type UnitStamp
-} from "../design/design-unit-copy.js";
+import { folderVersion, unitStamp, unitVersion, type UnitStamp } from "./design-unit-copy.js";
 import { loadCopiesIndex, type CopiesIndex } from "./artifact-copies-index.js";
 import {
   readLineage,
