@@ -269,8 +269,10 @@ describe("the spawn turn and the background notice read the outcome", () => {
       },
       {
         loopCtx: {
-          filesModifiedThisSession: new Map<string, string>(),
-          fileWriteGenerations: new Map<string, number>(),
+          files: {
+            filesModifiedThisSession: new Map<string, string>(),
+            fileWriteGenerations: new Map<string, number>()
+          },
           verify: { noteWorkspaceChanged: () => {} },
           flushEvidence: async () => {}
         }
