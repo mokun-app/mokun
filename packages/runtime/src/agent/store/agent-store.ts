@@ -8,7 +8,8 @@ import type {
   MessagePresentation,
   SubAgentRunPresentation
 } from "../../contracts/presentation-types.js";
-import { AgentStoreTranscript } from "./agent-store-transcript.js";
+import { ObservableAgentState } from "./agent-store-observable.js";
+import { TranscriptWriter } from "./agent-store-transcript.js";
 import {
   setCompactingActivityState,
   setGenerationOutcomeState,
@@ -30,11 +31,9 @@ import {
   reprojectToolCallRecordsState
 } from "./agent-store-harness-reducers.js";
 import { beginSessionState, maxMessageOrder } from "./agent-store-session-reducers.js";
-import { applyCompactionChange, type CompactionChange } from "./agent-store-compaction-reducers.js";
 import type { MainModelPick } from "../../models/role-provider-policy.js";
 import type { ProviderFailureKind } from "../../provider/provider-error-copy.js";
 import {
-  applySystemMessageState,
   updateSubAgentRunState,
   updateToolPresentationByCallIdState
 } from "./agent-store-message-reducers.js";
@@ -42,37 +41,26 @@ import { finishLiveTurnPresentationState } from "./agent-store-assistant-reducer
 
 // Re-exported for the public API (`index.ts`); the shapes live in `contracts/`.
 export type {
-  ActiveSkillSnapshot,
   AgentState,
-  ComposerQueueState,
-  GenerationPhase,
-  InlineWidgetKind,
   MessageCitation,
-  PendingUserInputOption,
-  PendingUserInputResolution,
-  PendingUserInputStep,
-  PendingUserInputStepAnswer,
-  ProviderHealth,
-  StateListener,
   StoreAttachment,
   StoreDocumentAttachment,
-  SubAgentInfo,
-  SubAgentStatus,
-  SubAgentType
+  SubAgentInfo
 } from "../../contracts/agent-state.js";
 export type {
   InlineWidget,
-  InlineWidgetChoice,
-  InlineWidgetColumn,
-  InlineWidgetItem,
-  InlineWidgetMetric,
   SessionMessageOrigin,
-  StoreMessage,
-  StoreMessageAudience,
-  StoreRole
+  StoreMessage
 } from "../../contracts/store-message.js";
-import type { AgentState, GenerationPhase, SubAgentInfo } from "../../contracts/agent-state.js";
-import type { StoreMessage } from "../../contracts/store-message.js";
+import type {
+  AgentState,
+  GenerationPhase,
+  NoticeArgsByKind,
+  NoticeKind,
+  StateListener,
+  SubAgentInfo
+} from "../../contracts/agent-state.js";
+import type { StoreMessage, StoreMessageAudience } from "../../contracts/store-message.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type { SubmitTopic } from "../presentation/submit-topic.js";
 
@@ -80,7 +68,112 @@ import type { SubmitTopic } from "../presentation/submit-topic.js";
  * A lightweight reactive store for the agent state.
  * Allows decoupling the core orchestration loop from client surfaces.
  */
-export class AgentStore extends AgentStoreTranscript {
+export class AgentStore {
+  private readonly observable: ObservableAgentState;
+  private readonly transcript = new TranscriptWriter({
+    getState: () => this.getState(),
+    setState: (updater) => this.setState(updater)
+  });
+
+  constructor(initialState: Partial<AgentState> = {}) {
+    this.observable = new ObservableAgentState(initialState);
+  }
+
+  public getState(): AgentState {
+    return this.observable.getState();
+  }
+
+  public setState(updater: (prev: AgentState) => AgentState): void {
+    this.observable.setState(updater);
+  }
+
+  public subscribe(listener: StateListener): () => void {
+    return this.observable.subscribe(listener);
+  }
+
+  public resetMessageCounter(value: number): void {
+    this.transcript.resetMessageCounter(value);
+  }
+
+  public applyUserMessage(...args: Parameters<TranscriptWriter["applyUserMessage"]>): void {
+    this.transcript.applyUserMessage(...args);
+  }
+
+  public applySteeredUserMessage(
+    ...args: Parameters<TranscriptWriter["applySteeredUserMessage"]>
+  ): void {
+    this.transcript.applySteeredUserMessage(...args);
+  }
+
+  public commitStreamingTurnStub(
+    ...args: Parameters<TranscriptWriter["commitStreamingTurnStub"]>
+  ): string {
+    return this.transcript.commitStreamingTurnStub(...args);
+  }
+
+  public patchAssistantMessage(
+    ...args: Parameters<TranscriptWriter["patchAssistantMessage"]>
+  ): void {
+    this.transcript.patchAssistantMessage(...args);
+  }
+
+  public setRequestTitles(titles: ReadonlyMap<string, string>): void {
+    this.transcript.setRequestTitles(titles);
+  }
+
+  public finalizeAssistantMessage(
+    ...args: Parameters<TranscriptWriter["finalizeAssistantMessage"]>
+  ): void {
+    this.transcript.finalizeAssistantMessage(...args);
+  }
+
+  public applyAssistantMessage(
+    ...args: Parameters<TranscriptWriter["applyAssistantMessage"]>
+  ): string {
+    return this.transcript.applyAssistantMessage(...args);
+  }
+
+  public discardLastAssistantMessage(): void {
+    this.transcript.discardLastAssistantMessage();
+  }
+
+  public discardAssistantMessage(messageId: string): void {
+    this.transcript.discardAssistantMessage(messageId);
+  }
+
+  public preserveDiscardedAssistantMessage(
+    ...args: Parameters<TranscriptWriter["preserveDiscardedAssistantMessage"]>
+  ): string | null {
+    return this.transcript.preserveDiscardedAssistantMessage(...args);
+  }
+
+  public applySystemMessage(...args: Parameters<TranscriptWriter["applySystemMessage"]>): void {
+    this.transcript.applySystemMessage(...args);
+  }
+
+  public applyNotice<K extends NoticeKind>(
+    kind: K,
+    args: NoticeArgsByKind[K],
+    audience?: StoreMessageAudience,
+    modelText?: string
+  ): void {
+    this.transcript.applyNotice(kind, args, audience, modelText);
+  }
+
+  public applyToolMessage(...args: Parameters<TranscriptWriter["applyToolMessage"]>): void {
+    this.transcript.applyToolMessage(...args);
+  }
+
+  public applySubAgentRunNotice(
+    ...args: Parameters<TranscriptWriter["applySubAgentRunNotice"]>
+  ): void {
+    this.transcript.applySubAgentRunNotice(...args);
+  }
+
+  public applyCompaction(...args: Parameters<TranscriptWriter["applyCompaction"]>): void {
+    this.transcript.applyCompaction(...args);
+  }
+
   /**
    * Point the store at a different chat: adopt its transcript and clear every
    * session-scoped field (see `beginSessionState`). The single entry point for
@@ -125,24 +218,12 @@ export class AgentStore extends AgentStoreTranscript {
     this.setState((prev) => updateSubAgentCurrentActionState(prev, id, currentAction));
   }
 
-  /** Start notice of a sub-agent run, carrying its structured run record. */
-  public applySubAgentRunNotice(text: string, run: SubAgentRunPresentation): void {
-    const meta = this.nextMessageMeta();
-    this.setState((prev) => applySystemMessageState(prev, meta, text, undefined, run));
-  }
-
   /** Update the open run of `agentId` in place (no-op once it finished). */
   public updateSubAgentRun(
     agentId: string,
     update: (run: SubAgentRunPresentation) => SubAgentRunPresentation
   ): void {
     this.setState((prev) => updateSubAgentRunState(prev, agentId, update));
-  }
-
-  /** Open, complete or settle the compaction checkpoint row. */
-  public applyCompaction(change: CompactionChange): void {
-    const meta = this.nextMessageMeta();
-    this.setState((prev) => applyCompactionChange(prev, meta, change));
   }
 
   public applyTodoUpdate(todos: TodoItem[]): void {

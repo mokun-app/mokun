@@ -4,7 +4,6 @@ import type {
   LiveTurnPresentation,
   MessagePresentation
 } from "../../contracts/presentation-types.js";
-import { createInitialAgentState } from "./agent-store-initial-state.js";
 import {
   applySystemMessageState,
   applyToolMessageState,
@@ -26,7 +25,6 @@ import {
 import type {
   AgentState,
   MessageCitation,
-  StateListener,
   StoreDocumentAttachment
 } from "../../contracts/agent-state.js";
 import type { InlineWidget, SessionMessageOrigin } from "../../contracts/store-message.js";
@@ -35,49 +33,28 @@ import type { StoreMessageAudience } from "../../contracts/store-message.js";
 import { renderNoticeText, splitNoticeArgs } from "../../display-catalog/notices.js";
 import { BASE_DISPLAY_LOCALE } from "../../utils/display-locale.js";
 
+import { applyCompactionChange, type CompactionChange } from "./agent-store-compaction-reducers.js";
+import type { SubAgentRunPresentation } from "../../contracts/presentation-types.js";
+/** What the transcript writer reads and changes on the store that owns the state. */
+export interface TranscriptWriterDeps {
+  getState(): AgentState;
+  setState(updater: (prev: AgentState) => AgentState): void;
+}
+
 /**
- * The observable state and its transcript: every write that creates, changes or
- * drops a message row, with the row order counter.
+ * The writes that add message rows, numbered by the order counter this owns,
+ * and those that rewrite or drop assistant rows and request titles.
  */
-export class AgentStoreTranscript {
-  private state: AgentState;
-  private listeners: Set<StateListener> = new Set();
+export class TranscriptWriter {
   private messageOrderCounter = 0;
 
-  constructor(initialState: Partial<AgentState> = {}) {
-    this.state = { ...createInitialAgentState(), ...initialState };
-  }
-
-  public getState(): AgentState {
-    return this.state;
-  }
-
-  public setState(updater: (prev: AgentState) => AgentState): void {
-    const nextState = updater(this.state);
-    if (nextState !== this.state) {
-      this.state = nextState;
-      this.emit();
-    }
-  }
-
-  public subscribe(listener: StateListener): () => void {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
-  }
-
-  private emit(): void {
-    for (const listener of this.listeners) {
-      listener(this.state);
-    }
-  }
-
-  // --- Helpers for updating specific parts of the state ---
+  constructor(private readonly deps: TranscriptWriterDeps) {}
 
   public resetMessageCounter(value: number): void {
     this.messageOrderCounter = value;
   }
 
-  protected nextMessageMeta(): { id: string; order: number; createdAt: number } {
+  private nextMessageMeta(): { id: string; order: number; createdAt: number } {
     this.messageOrderCounter += 1;
     const createdAt = Date.now();
     return {
@@ -95,7 +72,7 @@ export class AgentStoreTranscript {
     origin?: { fromSession?: SessionMessageOrigin; untrustedInput?: SubmitUntrustedInput }
   ): void {
     const meta = this.nextMessageMeta();
-    this.setState((prev) =>
+    this.deps.setState((prev) =>
       applyUserMessageState(
         prev,
         meta,
@@ -119,7 +96,9 @@ export class AgentStoreTranscript {
     fromSession?: SessionMessageOrigin
   ): void {
     const meta = this.nextMessageMeta();
-    this.setState((prev) => applySteeredUserMessageState(prev, meta, text, split, fromSession));
+    this.deps.setState((prev) =>
+      applySteeredUserMessageState(prev, meta, text, split, fromSession)
+    );
   }
 
   /**
@@ -133,7 +112,7 @@ export class AgentStoreTranscript {
     presentation?: MessagePresentation
   ): string {
     const meta = this.nextMessageMeta();
-    this.setState((prev) =>
+    this.deps.setState((prev) =>
       commitStreamingTurnStubState(prev, meta, text, reasoning, agentId, presentation)
     );
     return meta.id;
@@ -148,11 +127,11 @@ export class AgentStoreTranscript {
       turnPresentation?: LiveTurnPresentation;
     }
   ): void {
-    this.setState((prev) => patchAssistantMessageState(prev, id, patch));
+    this.deps.setState((prev) => patchAssistantMessageState(prev, id, patch));
   }
 
   public setRequestTitles(titles: ReadonlyMap<string, string>): void {
-    this.setState((prev) => setRequestTitlesState(prev, titles));
+    this.deps.setState((prev) => setRequestTitlesState(prev, titles));
   }
 
   public finalizeAssistantMessage(
@@ -167,7 +146,7 @@ export class AgentStoreTranscript {
     }>,
     presentation?: AssistantCommitPresentation
   ): void {
-    this.setState((prev) =>
+    this.deps.setState((prev) =>
       finalizeAssistantMessageState(
         prev,
         messageId,
@@ -192,37 +171,37 @@ export class AgentStoreTranscript {
     presentation?: AssistantCommitPresentation
   ): string {
     const meta = this.nextMessageMeta();
-    this.setState((prev) =>
+    this.deps.setState((prev) =>
       applyAssistantMessageState(prev, meta, text, agentId, reasoning, toolCalls, presentation)
     );
     return meta.id;
   }
 
   public discardLastAssistantMessage(): void {
-    this.setState(discardLastAssistantMessageState);
+    this.deps.setState(discardLastAssistantMessageState);
   }
 
   public discardAssistantMessage(messageId: string): void {
-    this.setState((prev) => discardAssistantMessageState(prev, messageId));
+    this.deps.setState((prev) => discardAssistantMessageState(prev, messageId));
   }
 
   /** `reasoning` is the cumulative text of the call; the store field holds only the open thought. */
   public preserveDiscardedAssistantMessage(reasoning?: string): string | null {
     // The message-order counter only advances when the streamed text/reasoning
     // is actually visible — mirrors the previous inline lazy-eval behavior.
-    const current = this.getState();
+    const current = this.deps.getState();
     const shouldCommitStreaming =
       (current.streamingText ?? "").trim().length > 0 ||
       (reasoning ?? current.streamingReasoning ?? "").trim().length > 0;
     const meta = shouldCommitStreaming ? this.nextMessageMeta() : undefined;
-    this.setState((prev) => preserveDiscardedAssistantMessageState(prev, meta, reasoning));
+    this.deps.setState((prev) => preserveDiscardedAssistantMessageState(prev, meta, reasoning));
     return meta?.id ?? null;
   }
 
   /** A plain system message without a notice kind (harness lines, legacy callers). */
   public applySystemMessage(text: string, audience?: StoreMessageAudience): void {
     const meta = this.nextMessageMeta();
-    this.setState((prev) => applySystemMessageState(prev, meta, text, audience));
+    this.deps.setState((prev) => applySystemMessageState(prev, meta, text, audience));
   }
 
   /**
@@ -238,7 +217,7 @@ export class AgentStoreTranscript {
     const { scalars, phrases } = splitNoticeArgs(args);
     const text = renderNoticeText(BASE_DISPLAY_LOCALE, kind, { ...scalars, ...phrases }) ?? "";
     const meta = this.nextMessageMeta();
-    this.setState((prev) =>
+    this.deps.setState((prev) =>
       applySystemMessageState(
         prev,
         meta,
@@ -266,7 +245,7 @@ export class AgentStoreTranscript {
     modelText?: string
   ): void {
     const meta = this.nextMessageMeta();
-    this.setState((prev) =>
+    this.deps.setState((prev) =>
       applyToolMessageState(
         prev,
         meta,
@@ -280,5 +259,17 @@ export class AgentStoreTranscript {
         modelText
       )
     );
+  }
+
+  /** Start notice of a sub-agent run, carrying its structured run record. */
+  public applySubAgentRunNotice(text: string, run: SubAgentRunPresentation): void {
+    const meta = this.nextMessageMeta();
+    this.deps.setState((prev) => applySystemMessageState(prev, meta, text, undefined, run));
+  }
+
+  /** Open, complete or settle the compaction checkpoint row. */
+  public applyCompaction(change: CompactionChange): void {
+    const meta = this.nextMessageMeta();
+    this.deps.setState((prev) => applyCompactionChange(prev, meta, change));
   }
 }
