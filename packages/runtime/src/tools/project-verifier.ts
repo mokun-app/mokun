@@ -212,23 +212,23 @@ async function judgeTestCheck(
   });
 }
 
-export async function workspaceProjectVerify(options: ProjectVerifyOptions): Promise<string> {
+/** Every check this request runs, in order, with the two facts about the folder the verdict needs. */
+async function collectVerifyChecks(
+  options: ProjectVerifyOptions,
+  selectedChecks: readonly ProjectVerifyCheckId[]
+): Promise<{
+  checks: ProjectVerifyCheck[];
+  vanillaStatic: boolean;
+  scaffoldPackageOnly: boolean;
+}> {
   const {
     workspaceRoot,
     paths,
     includeQualityScan = true,
-    checks: requestedChecks,
-    profile,
     includeIntegrationCheck: includeIntegrationCheckOption = true
   } = options;
 
   const checks: ProjectVerifyCheck[] = [];
-  const selectedChecks = await resolveRequestedChecks(
-    requestedChecks,
-    profile,
-    workspaceRoot,
-    paths
-  );
   const hasExplicitQuality = selectedChecks.includes("quality");
   const hasExplicitIntegration = selectedChecks.includes("integration");
   const hasExplicitWebSmoke = selectedChecks.includes("web_smoke");
@@ -277,6 +277,60 @@ export async function workspaceProjectVerify(options: ProjectVerifyOptions): Pro
       ))
     );
   }
+  return { checks, vanillaStatic, scaffoldPackageOnly };
+}
+
+interface VerifyReportParts {
+  success: boolean;
+  partial: boolean;
+  onlyTestsUnrun: boolean;
+  selectedChecks: readonly ProjectVerifyCheckId[];
+  summary: string;
+  checks: readonly ProjectVerifyCheck[];
+  executed: readonly ProjectVerifyCheck[];
+  skipped: readonly ProjectVerifyCheck[];
+  failures: readonly ProjectVerifyCheck[];
+  notes: ProjectVerifyCheck[];
+  attribution: Awaited<ReturnType<typeof attributeToBaseline>>;
+}
+
+function renderVerifyReport(parts: VerifyReportParts): string {
+  const { success, partial, onlyTestsUnrun, selectedChecks, summary } = parts;
+  const { checks, executed, skipped, failures, notes, attribution } = parts;
+  return JSON.stringify({
+    success,
+    partial,
+    ...(onlyTestsUnrun ? { unrun_tests_only: true } : {}),
+    ...(selectedChecks.length > 0 ? { requested_checks: selectedChecks } : {}),
+    summary,
+    check_count: executed.length,
+    executed_count: executed.length,
+    skipped_count: skipped.length,
+    skipped_checks: skipped.map((c) => c.check),
+    failed_checks: failures.map((f) => f.check),
+    findings: failures.map(failureFinding),
+    ...(attribution.preexisting.length > 0
+      ? { preexisting_failures: attribution.preexisting.map(failureNote) }
+      : {}),
+    ...(attribution.unavailable ? { baseline_unavailable: true } : {}),
+    ...(notes.length > 0 ? { notes: notes.map(failureNote) } : {}),
+    checks: checks.map(checkEntry)
+  });
+}
+
+export async function workspaceProjectVerify(options: ProjectVerifyOptions): Promise<string> {
+  const { workspaceRoot, paths, checks: requestedChecks, profile } = options;
+
+  const selectedChecks = await resolveRequestedChecks(
+    requestedChecks,
+    profile,
+    workspaceRoot,
+    paths
+  );
+  const { checks, vanillaStatic, scaffoldPackageOnly } = await collectVerifyChecks(
+    options,
+    selectedChecks
+  );
 
   const executed = checks.filter((c) => !c.skipped);
   const skipped = checks.filter((c) => c.skipped);
@@ -322,23 +376,17 @@ export async function workspaceProjectVerify(options: ProjectVerifyOptions): Pro
       ? " The test definition was changed earlier in this project and has not run since."
       : "");
 
-  return JSON.stringify({
+  return renderVerifyReport({
     success,
     partial,
-    ...(onlyTestsUnrun ? { unrun_tests_only: true } : {}),
-    ...(selectedChecks.length > 0 ? { requested_checks: selectedChecks } : {}),
+    onlyTestsUnrun,
+    selectedChecks,
     summary,
-    check_count: executed.length,
-    executed_count: executed.length,
-    skipped_count: skipped.length,
-    skipped_checks: skipped.map((c) => c.check),
-    failed_checks: failures.map((f) => f.check),
-    findings: failures.map(failureFinding),
-    ...(attribution.preexisting.length > 0
-      ? { preexisting_failures: attribution.preexisting.map(failureNote) }
-      : {}),
-    ...(attribution.unavailable ? { baseline_unavailable: true } : {}),
-    ...(notes.length > 0 ? { notes: notes.map(failureNote) } : {}),
-    checks: checks.map(checkEntry)
+    checks,
+    executed,
+    skipped,
+    failures,
+    notes,
+    attribution
   });
 }

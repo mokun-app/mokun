@@ -110,6 +110,17 @@ export interface ProjectVerifyCheck {
   preexisting?: boolean;
 }
 
+function noWebSmokeTargetCheck(): ProjectVerifyCheck {
+  return {
+    check: PROJECT_VERIFY_TOOL_NAMES.web_smoke,
+    success: true,
+    skipped: true,
+    skipReason: "no HTML entry in the project",
+    notApplicable: true,
+    output: "No HTML entry in the project — nothing to serve."
+  };
+}
+
 export async function runRequestedStaticChecks(
   workspaceRoot: string,
   checks: readonly ProjectVerifyCheckId[],
@@ -163,14 +174,7 @@ export async function runRequestedStaticChecks(
         break;
       case "web_smoke":
         if (!(await hasWebSmokeTarget(workspaceRoot, paths))) {
-          results.push({
-            check: PROJECT_VERIFY_TOOL_NAMES.web_smoke,
-            success: true,
-            skipped: true,
-            skipReason: "no HTML entry in the project",
-            notApplicable: true,
-            output: "No HTML entry in the project — nothing to serve."
-          });
+          results.push(noWebSmokeTargetCheck());
           continue;
         }
         raw = await workspaceWebSmoke({

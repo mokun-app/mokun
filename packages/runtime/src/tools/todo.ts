@@ -54,6 +54,34 @@ function contentMatchKey(content: string, obligationEpochId?: string): string {
   return `${obligationEpochId ?? ""}\0${content.trim()}`;
 }
 
+/** Takes the item with the same content out of `unused`: same epoch first, else the trimmed text. */
+function takePreviousByContent(
+  unused: TodoItem[],
+  content: string,
+  obligationEpochId?: string
+): TodoItem | undefined {
+  const exactKey = contentMatchKey(content, obligationEpochId);
+  let idx = unused.findIndex((t) => contentMatchKey(t.content, t.obligationEpochId) === exactKey);
+  if (idx < 0) {
+    const trimmed = content.trim();
+    idx = unused.findIndex((t) => t.content.trim() === trimmed);
+  }
+  if (idx < 0) return undefined;
+  return unused.splice(idx, 1)[0];
+}
+
+/** A content-hash id that no earlier item of this list holds. */
+function mintTodoId(content: string, index: number, usedIds: ReadonlySet<string>): string {
+  const base = `todo-${stableContentHash(content)}-${index}`;
+  let id = base;
+  let suffix = 0;
+  while (usedIds.has(id)) {
+    suffix += 1;
+    id = `${base}-${suffix}`;
+  }
+  return id;
+}
+
 /**
  * Assign stable ids across a full-list replace.
  * Prefer supplied unique ids; else preserve previous id by content (+ epoch);
@@ -72,22 +100,6 @@ export function assignTodoIds(
     return prevUnused.splice(idx, 1)[0];
   };
 
-  const takePreviousByContent = (
-    content: string,
-    obligationEpochId?: string
-  ): TodoItem | undefined => {
-    const exactKey = contentMatchKey(content, obligationEpochId);
-    let idx = prevUnused.findIndex(
-      (t) => contentMatchKey(t.content, t.obligationEpochId) === exactKey
-    );
-    if (idx < 0) {
-      const trimmed = content.trim();
-      idx = prevUnused.findIndex((t) => t.content.trim() === trimmed);
-    }
-    if (idx < 0) return undefined;
-    return prevUnused.splice(idx, 1)[0];
-  };
-
   return next.map((draft, index) => {
     let id: string | undefined;
     let inherited: TodoItem | undefined;
@@ -102,7 +114,7 @@ export function assignTodoIds(
     }
 
     if (!id) {
-      const matched = takePreviousByContent(draft.content, draft.obligationEpochId);
+      const matched = takePreviousByContent(prevUnused, draft.content, draft.obligationEpochId);
       if (matched && !usedIds.has(matched.id)) {
         id = matched.id;
         inherited = matched;
@@ -113,15 +125,7 @@ export function assignTodoIds(
       id = suppliedId;
     }
 
-    if (!id) {
-      const base = `todo-${stableContentHash(draft.content)}-${index}`;
-      id = base;
-      let suffix = 0;
-      while (usedIds.has(id)) {
-        suffix += 1;
-        id = `${base}-${suffix}`;
-      }
-    }
+    if (!id) id = mintTodoId(draft.content, index, usedIds);
 
     usedIds.add(id);
     // Inherit kind when the model omits it on a status/content-preserving replace;

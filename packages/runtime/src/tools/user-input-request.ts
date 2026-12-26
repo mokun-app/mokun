@@ -128,6 +128,33 @@ function resolveKind(
   return options.length > 0 ? "choice" : "text";
 }
 
+function normalizeFormFields(fields: unknown): NormalizedUserInputFormField[] {
+  const fieldsRaw: unknown[] = Array.isArray(fields) ? fields : [];
+  const formFields: NormalizedUserInputFormField[] = [];
+  for (let i = 0; i < Math.min(fieldsRaw.length, USER_INPUT_MAX_FORM_FIELDS); i++) {
+    const field = fieldsRaw[i];
+    if (!field || typeof field !== "object") continue;
+    const record = field as Record<string, unknown>;
+    const label = typeof record.label === "string" ? record.label.trim() : "";
+    if (!label) continue;
+    const fieldKind = record.kind === "choice" ? "choice" : "text";
+    const fieldOptions = normalizeOptions(record.options);
+    formFields.push({
+      id: typeof record.id === "string" && record.id.trim() ? record.id.trim() : `field_${i + 1}`,
+      kind: fieldKind,
+      label: truncate(label, 120, "…"),
+      ...(fieldOptions.length ? { options: fieldOptions } : {}),
+      ...(typeof record.allow_freeform === "boolean"
+        ? { allowFreeform: record.allow_freeform }
+        : {}),
+      ...(typeof record.placeholder === "string" && record.placeholder.trim()
+        ? { placeholder: truncate(record.placeholder.trim(), 160, "…") }
+        : {})
+    });
+  }
+  return formFields;
+}
+
 function normalizeStep(
   raw: Record<string, unknown>,
   index: number,
@@ -185,29 +212,7 @@ function normalizeStep(
   }
 
   if (kind === "form") {
-    const fieldsRaw: unknown[] = Array.isArray(raw.fields) ? raw.fields : [];
-    const formFields: NormalizedUserInputFormField[] = [];
-    for (let i = 0; i < Math.min(fieldsRaw.length, USER_INPUT_MAX_FORM_FIELDS); i++) {
-      const field = fieldsRaw[i];
-      if (!field || typeof field !== "object") continue;
-      const record = field as Record<string, unknown>;
-      const label = typeof record.label === "string" ? record.label.trim() : "";
-      if (!label) continue;
-      const fieldKind = record.kind === "choice" ? "choice" : "text";
-      const fieldOptions = normalizeOptions(record.options);
-      formFields.push({
-        id: typeof record.id === "string" && record.id.trim() ? record.id.trim() : `field_${i + 1}`,
-        kind: fieldKind,
-        label: truncate(label, 120, "…"),
-        ...(fieldOptions.length ? { options: fieldOptions } : {}),
-        ...(typeof record.allow_freeform === "boolean"
-          ? { allowFreeform: record.allow_freeform }
-          : {}),
-        ...(typeof record.placeholder === "string" && record.placeholder.trim()
-          ? { placeholder: truncate(record.placeholder.trim(), 160, "…") }
-          : {})
-      });
-    }
+    const formFields = normalizeFormFields(raw.fields);
     if (formFields.length === 0) {
       return { error: `questions[${index}] form requires fields[]` };
     }
