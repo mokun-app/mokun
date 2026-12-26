@@ -25,6 +25,150 @@ import { resolveGeneratingAfterAssistantCommit } from "../store/agent-store-redu
 import { resolveTurnDiscardNotice } from "../turn-discard-policy.js";
 import { toolClosesTurn } from "../../tools/tool-effects.js";
 
+/** The turn's answer and thinking as the transcript shows them, with the sources the answer cites. */
+function endedTurnContent(bridge: AgentEventBridge, endedEvent: TurnEndedAgentEvent) {
+  const rawText = stripXmlToolCallMarkup(endedEvent.content || "");
+  // Presentation airlock: drop harness chrome that must not appear as chat.
+  const sanitizedText = isHarnessChromeOnlyAssistantText(rawText)
+    ? ""
+    : sanitizeUserVisibleAssistantText(rawText);
+  const turnCitations = answerCitationBase(
+    bridge.store.getState().messages.filter((message) => message.id !== bridge.openTurnAssistantId),
+    sanitizedText
+  );
+  // Tool source labels `[S3]` → the turn-wide numbers clients render; then
+  // `[A1 p. 3]` attachment markers → numbered sources after the tool sources.
+  const cited = resolveAttachmentCitations(
+    resolveSourceLabelMarkers(sanitizedText, turnCitations),
+    bridge.attachmentCitationSources,
+    turnCitations
+  );
+  // File references (`src/app.ts:42`) → `file://…#L42` links the clients open.
+  const finalText = resolveFileReferenceLinks(cited.text, {
+    workspaceRoot: bridge.workspaceRoot ?? "",
+    grants: bridge.fileLinkGrants()
+  });
+  // Same airlock for thinking — capable models dump AGENT MODE into
+  // the reasoning channel the same way they dump it into answers.
+  const sanitizedReasoning = endedEvent.reasoningContent
+    ? sanitizeUserVisibleAssistantText(endedEvent.reasoningContent)
+    : undefined;
+  const finalReasoning = sanitizedReasoning?.trim() ? sanitizedReasoning : undefined;
+  return { turnCitations, cited, finalText, finalReasoning };
+}
+
+/**
+ * What the commit carries beside the text. A commit that ends the run drains the
+ * live rail; one before more tools keeps it.
+ */
+function endedCommitPresentation(
+  bridge: AgentEventBridge,
+  endedEvent: TurnEndedAgentEvent,
+  content: ReturnType<typeof endedTurnContent>,
+  shape: { hasUpcomingTools: boolean; workFollows: boolean }
+) {
+  const { turnCitations, cited, finalText, finalReasoning } = content;
+  const { hasUpcomingTools, workFollows } = shape;
+  // Mirror store commit policy: only drain live chrome when this commit ends
+  // the run. Mid-tool / reasoning-only micro-turns keep the live rail.
+  const endsRun = !resolveGeneratingAfterAssistantCommit({
+    hasToolCalls: hasUpcomingTools,
+    hasVisibleText: Boolean(finalText.trim()),
+    ...(finalReasoning !== undefined ? { reasoning: finalReasoning } : {}),
+    prevGenerationPhase: bridge.store.getState().generationPhase,
+    prevGenerationNotice: bridge.store.getState().generationNotice
+  }).generating;
+  const completeReasoning =
+    finalReasoning ?? bridge.store.getState().streamingReasoning ?? undefined;
+  const finishedTurnPresentation = endsRun
+    ? bridge.consumeFinishedTurnPresentation(completeReasoning)
+    : null;
+  if (!endsRun && (finalText.trim() || hasUpcomingTools)) {
+    bridge.liveTurnTracker.completeThinking(completeReasoning);
+    bridge.syncLiveTurnPresentation();
+  }
+  // Narration before more tools hands the turn's sources on to the answer.
+  const answerSources =
+    finalText.trim() && !workFollows
+      ? answerSourceList(turnCitations, cited.citations)
+      : cited.citations;
+  const answerPresentation = finalText.trim()
+    ? buildAnswerPresentation({ text: finalText, phase: "completed" })
+    : undefined;
+  // Plan mode ends with a concrete plan: mark the turn so the approval
+  // card renders on it and `resolvePlanApproval` has one owner to answer.
+  // A harness stop (guard_rejections, max_turns, …) or the user's Stop ends the run without one.
+  const markPlanApproval =
+    endsRun &&
+    Boolean(finalText.trim()) &&
+    !endedEvent.stopCode &&
+    bridge.store.getState().generationPhase !== "stopped" &&
+    bridge.store.getState().approvalMode === "plan";
+  return {
+    ...(endsRun ? { finishedTurnPresentation } : {}),
+    ...(markPlanApproval ? { planApproval: true as const } : {}),
+    ...(answerPresentation ? { presentation: answerPresentation } : {}),
+    ...(answerSources.length > 0 ? { citations: answerSources } : {}),
+    ...(endedEvent.stopCode ? { stopCode: endedEvent.stopCode } : {}),
+    ...(endedEvent.harnessBlocks ? { harnessBlocks: endedEvent.harnessBlocks } : {})
+  };
+}
+
+/** A turn that said, thought or called something: commit its assistant row, or drop an empty one. */
+function commitEndedTurn(
+  bridge: AgentEventBridge,
+  endedEvent: TurnEndedAgentEvent,
+  shape: { hasUpcomingTools: boolean; workFollows: boolean }
+): void {
+  const { hasUpcomingTools, workFollows } = shape;
+  const content = endedTurnContent(bridge, endedEvent);
+  const { finalText, finalReasoning } = content;
+  const hasVisibleContent =
+    Boolean(finalText.trim()) || Boolean(finalReasoning?.trim()) || hasUpcomingTools;
+  if (!hasVisibleContent) {
+    if (bridge.openTurnAssistantId) {
+      bridge.store.discardAssistantMessage(bridge.openTurnAssistantId);
+      bridge.openTurnAssistantId = null;
+    }
+    bridge.store.setStreamingText(null);
+    bridge.store.setStreamingReasoning(null);
+    bridge.lastTurnEndedCommittedAssistant = false;
+    return;
+  }
+  const commitPresentation = endedCommitPresentation(bridge, endedEvent, content, shape);
+  if (bridge.openTurnAssistantId) {
+    const assistantId = bridge.openTurnAssistantId;
+    bridge.store.finalizeAssistantMessage(
+      assistantId,
+      finalText,
+      "main",
+      finalReasoning,
+      endedEvent.toolCalls,
+      commitPresentation
+    );
+    // Mid-tool narration: put a muted one-liner on the turn rail so
+    // users see *why* the next tools are being called (Cursor-style).
+    if (finalText.trim() && workFollows) {
+      bridge.liveTurnTracker.appendAnswerStatus(finalText, assistantId);
+      bridge.syncLiveTurnPresentation();
+    }
+    bridge.openTurnAssistantId = null;
+  } else {
+    const committedId = bridge.store.applyAssistantMessage(
+      finalText,
+      "main",
+      finalReasoning,
+      endedEvent.toolCalls,
+      commitPresentation
+    );
+    if (finalText.trim() && workFollows) {
+      bridge.liveTurnTracker.appendAnswerStatus(finalText, committedId);
+      bridge.syncLiveTurnPresentation();
+    }
+  }
+  bridge.lastTurnEndedCommittedAssistant = true;
+}
+
 export function handleTurnEndedEvent(
   bridge: AgentEventBridge,
   endedEvent: TurnEndedAgentEvent
@@ -39,121 +183,7 @@ export function handleTurnEndedEvent(
     (call) => !toolClosesTurn(call.function.name)
   );
   if (endedEvent.content || endedEvent.reasoningContent || hasUpcomingTools) {
-    const rawText = stripXmlToolCallMarkup(endedEvent.content || "");
-    // Presentation airlock: drop harness chrome that must not appear as chat.
-    const sanitizedText = isHarnessChromeOnlyAssistantText(rawText)
-      ? ""
-      : sanitizeUserVisibleAssistantText(rawText);
-    const turnCitations = answerCitationBase(
-      bridge.store
-        .getState()
-        .messages.filter((message) => message.id !== bridge.openTurnAssistantId),
-      sanitizedText
-    );
-    // Tool source labels `[S3]` → the turn-wide numbers clients render; then
-    // `[A1 p. 3]` attachment markers → numbered sources after the tool sources.
-    const cited = resolveAttachmentCitations(
-      resolveSourceLabelMarkers(sanitizedText, turnCitations),
-      bridge.attachmentCitationSources,
-      turnCitations
-    );
-    // File references (`src/app.ts:42`) → `file://…#L42` links the clients open.
-    const finalText = resolveFileReferenceLinks(cited.text, {
-      workspaceRoot: bridge.workspaceRoot ?? "",
-      grants: bridge.fileLinkGrants()
-    });
-    // Same airlock for thinking — capable models dump AGENT MODE into
-    // the reasoning channel the same way they dump it into answers.
-    const sanitizedReasoning = endedEvent.reasoningContent
-      ? sanitizeUserVisibleAssistantText(endedEvent.reasoningContent)
-      : undefined;
-    const finalReasoning = sanitizedReasoning?.trim() ? sanitizedReasoning : undefined;
-    const hasVisibleContent =
-      Boolean(finalText.trim()) || Boolean(finalReasoning?.trim()) || hasUpcomingTools;
-    if (!hasVisibleContent) {
-      if (bridge.openTurnAssistantId) {
-        bridge.store.discardAssistantMessage(bridge.openTurnAssistantId);
-        bridge.openTurnAssistantId = null;
-      }
-      bridge.store.setStreamingText(null);
-      bridge.store.setStreamingReasoning(null);
-      bridge.lastTurnEndedCommittedAssistant = false;
-    } else {
-      // Mirror store commit policy: only drain live chrome when this commit ends
-      // the run. Mid-tool / reasoning-only micro-turns keep the live rail.
-      const endsRun = !resolveGeneratingAfterAssistantCommit({
-        hasToolCalls: hasUpcomingTools,
-        hasVisibleText: Boolean(finalText.trim()),
-        ...(finalReasoning !== undefined ? { reasoning: finalReasoning } : {}),
-        prevGenerationPhase: bridge.store.getState().generationPhase,
-        prevGenerationNotice: bridge.store.getState().generationNotice
-      }).generating;
-      const completeReasoning =
-        finalReasoning ?? bridge.store.getState().streamingReasoning ?? undefined;
-      const finishedTurnPresentation = endsRun
-        ? bridge.consumeFinishedTurnPresentation(completeReasoning)
-        : null;
-      if (!endsRun && (finalText.trim() || hasUpcomingTools)) {
-        bridge.liveTurnTracker.completeThinking(completeReasoning);
-        bridge.syncLiveTurnPresentation();
-      }
-      // Narration before more tools hands the turn's sources on to the answer.
-      const answerSources =
-        finalText.trim() && !workFollows
-          ? answerSourceList(turnCitations, cited.citations)
-          : cited.citations;
-      const answerPresentation = finalText.trim()
-        ? buildAnswerPresentation({ text: finalText, phase: "completed" })
-        : undefined;
-      // Plan mode ends with a concrete plan: mark the turn so the approval
-      // card renders on it and `resolvePlanApproval` has one owner to answer.
-      // A harness stop (guard_rejections, max_turns, …) or the user's Stop ends the run without one.
-      const markPlanApproval =
-        endsRun &&
-        Boolean(finalText.trim()) &&
-        !endedEvent.stopCode &&
-        bridge.store.getState().generationPhase !== "stopped" &&
-        bridge.store.getState().approvalMode === "plan";
-      const commitPresentation = {
-        ...(endsRun ? { finishedTurnPresentation } : {}),
-        ...(markPlanApproval ? { planApproval: true as const } : {}),
-        ...(answerPresentation ? { presentation: answerPresentation } : {}),
-        ...(answerSources.length > 0 ? { citations: answerSources } : {}),
-        ...(endedEvent.stopCode ? { stopCode: endedEvent.stopCode } : {}),
-        ...(endedEvent.harnessBlocks ? { harnessBlocks: endedEvent.harnessBlocks } : {})
-      };
-      if (bridge.openTurnAssistantId) {
-        const assistantId = bridge.openTurnAssistantId;
-        bridge.store.finalizeAssistantMessage(
-          assistantId,
-          finalText,
-          "main",
-          finalReasoning,
-          endedEvent.toolCalls,
-          commitPresentation
-        );
-        // Mid-tool narration: put a muted one-liner on the turn rail so
-        // users see *why* the next tools are being called (Cursor-style).
-        if (finalText.trim() && workFollows) {
-          bridge.liveTurnTracker.appendAnswerStatus(finalText, assistantId);
-          bridge.syncLiveTurnPresentation();
-        }
-        bridge.openTurnAssistantId = null;
-      } else {
-        const committedId = bridge.store.applyAssistantMessage(
-          finalText,
-          "main",
-          finalReasoning,
-          endedEvent.toolCalls,
-          commitPresentation
-        );
-        if (finalText.trim() && workFollows) {
-          bridge.liveTurnTracker.appendAnswerStatus(finalText, committedId);
-          bridge.syncLiveTurnPresentation();
-        }
-      }
-      bridge.lastTurnEndedCommittedAssistant = true;
-    }
+    commitEndedTurn(bridge, endedEvent, { hasUpcomingTools, workFollows });
   } else {
     bridge.openTurnAssistantId = null;
     bridge.store.setStreamingText(null);

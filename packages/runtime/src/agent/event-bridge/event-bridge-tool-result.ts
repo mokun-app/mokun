@@ -139,15 +139,12 @@ function resolveDetail(
   });
 }
 
-function settleToolResult(
-  bridge: AgentEventBridge,
+/** What a finished call's output says: sources, widget, how it ended and what it changed. */
+function settledResultFacts(
   resultEvent: ToolResultAgentEvent,
-  summaryOverride?: ResultBody
-): void {
-  const args = resultEvent.toolCallId ? resolveCallArgs(bridge, resultEvent.toolCallId) : undefined;
-  if (resultEvent.toolCallId) bridge.toolCallArgs.delete(resultEvent.toolCallId);
-  const body = resolveResultBody(resultEvent, args, summaryOverride);
-  const resultSummary = body.text;
+  args: Record<string, unknown> | undefined,
+  resultSummary: string
+) {
   // Web sources parsed from the output + the sources the tool declared
   // through the dual channel (a file URL + unit anchor, a loaded page's icon).
   const citations = withDeclaredSources(
@@ -163,7 +160,11 @@ function settleToolResult(
     !cancelled &&
     (isPresentedToolResultError(resultEvent.output, resultEvent.outcome) ||
       isPresentedToolResultError(resultSummary, resultEvent.outcome));
-  const phase = cancelled ? "cancelled" : failed ? "failed" : "completed";
+  const phase: "cancelled" | "failed" | "completed" = cancelled
+    ? "cancelled"
+    : failed
+      ? "failed"
+      : "completed";
   const visionAttach =
     !failed &&
     resultEvent.toolName === "workspace_read" &&
@@ -189,6 +190,26 @@ function settleToolResult(
             : resultEvent.output,
           ...(args ? { args } : {})
         });
+  return {
+    citations,
+    inlineWidget,
+    cancelled,
+    failed,
+    phase,
+    visionAttach,
+    fileChanges,
+    diffStats
+  };
+}
+
+/** The settled step as the clients render it. */
+function settledPresentation(
+  bridge: AgentEventBridge,
+  resultEvent: ToolResultAgentEvent,
+  args: Record<string, unknown> | undefined,
+  facts: ReturnType<typeof settledResultFacts>
+) {
+  const { cancelled, failed, phase, visionAttach, fileChanges, diffStats } = facts;
   const presentation = buildToolPresentation({
     toolName: resultEvent.toolName,
     phase,
@@ -225,6 +246,69 @@ function settleToolResult(
   if (detail) presentation.detail = detail;
   const subAgentId = bridge.subAgentIdFor(resultEvent.toolName, resultEvent.toolCallId, args);
   if (subAgentId) presentation.subAgentId = subAgentId;
+  return { presentation, mcpAppBinding, detail, subAgentId };
+}
+
+/** Closes the call's record and its step on the live rail. */
+function finishToolCallStep(
+  bridge: AgentEventBridge,
+  resultEvent: ToolResultAgentEvent,
+  toolCallId: string,
+  step: {
+    args: Record<string, unknown> | undefined;
+    resultSummary: string;
+    failed: boolean;
+    phase: ReturnType<typeof settledResultFacts>["phase"];
+    diffStats: ReturnType<typeof settledResultFacts>["diffStats"];
+  } & ReturnType<typeof settledPresentation>
+): void {
+  const { args, resultSummary, failed, phase, diffStats } = step;
+  const { presentation, mcpAppBinding, detail, subAgentId } = step;
+  bridge.recordToolCallFinished(
+    toolCallId,
+    resultEvent.output,
+    failed ? truncate(resultSummary, 500, "") : undefined
+  );
+  bridge.liveTurnTracker.completeTool(toolCallId, phase, diffStats ?? undefined, {
+    title: presentation.title,
+    summary: presentation.summary,
+    ...(presentation.phrases ? { phrases: presentation.phrases } : {}),
+    icon: presentation.icon,
+    ...(presentation.subtitle ? { subtitle: presentation.subtitle } : {}),
+    ...(presentation.command ? { command: presentation.command } : {}),
+    ...(presentation.program ? { program: presentation.program } : {}),
+    ...(presentation.outcome ? { outcome: presentation.outcome } : {}),
+    ...(presentation.diff ? { diff: presentation.diff } : {}),
+    ...(presentation.fileChanges ? { fileChanges: presentation.fileChanges } : {}),
+    ...(presentation.actions?.length ? { actions: presentation.actions } : {}),
+    ...(mcpAppBinding ? { mcpApp: mcpAppBinding } : {})
+  });
+  if (subAgentId) bridge.liveTurnTracker.setStepFields(toolCallId, { subAgentId });
+  const browser =
+    resultEvent.toolName === "browser"
+      ? browserStepFacts({ args, output: resultEvent.output, images: detail?.images })
+      : undefined;
+  if (browser) bridge.liveTurnTracker.setStepFields(toolCallId, { browser });
+  bridge.syncLiveTurnPresentation();
+}
+
+function settleToolResult(
+  bridge: AgentEventBridge,
+  resultEvent: ToolResultAgentEvent,
+  summaryOverride?: ResultBody
+): void {
+  const args = resultEvent.toolCallId ? resolveCallArgs(bridge, resultEvent.toolCallId) : undefined;
+  if (resultEvent.toolCallId) bridge.toolCallArgs.delete(resultEvent.toolCallId);
+  const body = resolveResultBody(resultEvent, args, summaryOverride);
+  const resultSummary = body.text;
+  const facts = settledResultFacts(resultEvent, args, resultSummary);
+  const { citations, inlineWidget, failed, phase, diffStats } = facts;
+  const { presentation, mcpAppBinding, detail, subAgentId } = settledPresentation(
+    bridge,
+    resultEvent,
+    args,
+    facts
+  );
   bridge.store.applyToolMessage(
     resultSummary,
     resultEvent.toolName,
@@ -239,32 +323,17 @@ function settleToolResult(
     resultEvent.output !== resultSummary ? resultEvent.output : undefined
   );
   if (resultEvent.toolCallId) {
-    bridge.recordToolCallFinished(
-      resultEvent.toolCallId,
-      resultEvent.output,
-      failed ? truncate(resultSummary, 500, "") : undefined
-    );
-    bridge.liveTurnTracker.completeTool(resultEvent.toolCallId, phase, diffStats ?? undefined, {
-      title: presentation.title,
-      summary: presentation.summary,
-      ...(presentation.phrases ? { phrases: presentation.phrases } : {}),
-      icon: presentation.icon,
-      ...(presentation.subtitle ? { subtitle: presentation.subtitle } : {}),
-      ...(presentation.command ? { command: presentation.command } : {}),
-      ...(presentation.program ? { program: presentation.program } : {}),
-      ...(presentation.outcome ? { outcome: presentation.outcome } : {}),
-      ...(presentation.diff ? { diff: presentation.diff } : {}),
-      ...(presentation.fileChanges ? { fileChanges: presentation.fileChanges } : {}),
-      ...(presentation.actions?.length ? { actions: presentation.actions } : {}),
-      ...(mcpAppBinding ? { mcpApp: mcpAppBinding } : {})
+    finishToolCallStep(bridge, resultEvent, resultEvent.toolCallId, {
+      args,
+      resultSummary,
+      failed,
+      phase,
+      diffStats,
+      presentation,
+      mcpAppBinding,
+      detail,
+      subAgentId
     });
-    if (subAgentId) bridge.liveTurnTracker.setStepFields(resultEvent.toolCallId, { subAgentId });
-    const browser =
-      resultEvent.toolName === "browser"
-        ? browserStepFacts({ args, output: resultEvent.output, images: detail?.images })
-        : undefined;
-    if (browser) bridge.liveTurnTracker.setStepFields(resultEvent.toolCallId, { browser });
-    bridge.syncLiveTurnPresentation();
   }
   bridge.store.recordHarnessToolOutcome(resultEvent.outcome);
   bridge.store.setActiveTool(null);
