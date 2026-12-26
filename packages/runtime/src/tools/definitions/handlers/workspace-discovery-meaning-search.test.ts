@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { navigationToolMention } from "../../tool-selectors.js";
-import { meaningSearchCallShape } from "./workspace-discovery-tool-handlers.js";
+import { meaningSearchCallShape } from "./workspace-search-tool-handler.js";
 
 describe("empty exact-word search names the offered meaning search", () => {
   it("names the navigate frontdoor call shape on the code wire", () => {
